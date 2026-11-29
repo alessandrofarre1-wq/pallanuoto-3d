@@ -1,0 +1,39 @@
+{
+  "base": "abc41b40fc49d762afb33568cba914ce30d40f46",
+  "versione": "0.95.0",
+  "runtimeSHA256": {
+    "package-lock.json": "ab1feedbabe7f3535590034626dfaa437dde4589dc9b7ea7b9009295477eb415",
+    "package.json": "9d82de517cae52c87d15301fa3f88dd66c6063b5be3595b0bc8f1ca25d3e5e62",
+    "src/entrate.js": "895e4e90667f42f801913eb49333d45e68e06fbdaa9ac0a16162a1ff33807f12",
+    "src/ia.js": "126b982726a6028fb25599c389aa95b5c2940c2f020a1afa13d90e19deaefd36",
+    "src/ritmo-attacco.js": "560a34a38c1b2d99bfe35676994e487f4b95d08820a90e73452f3f223f786444",
+    "src/taratura.js": "724f6e244120e28fb6d58ef08a7ae1ded28a1a8dd1e1c1d7ebccaa27c544654a",
+    "src/tiri.js": "c0f2d7e9452dd3d374610169580416845581b52de6adfbb220a06c40c9d36218"
+  },
+  "testSHA256": {
+    "tests/attacco-coordinato-v095.mjs": "319590f197d2f85b9fad4e277a07ce27cf3b6c8f425c211c64a3fe2759f0fd33",
+    "tests/ritmo-v094.mjs": "486a8ca8632164faab525062a3126b231d9317b116da7a0a6cbc924ca73c0b9a",
+    "tests/schemi-v094.mjs": "1273b1d18af413d78111da60e8feb6f80ec7894ea61fdf980d3a169f0747b501"
+  },
+  "workflowSHA256": "16e7d15cde3c4c7aabe6f81cbe59b845e9c8e95ff6df1252db582a9842399a68",
+  "sondaSHA256": "f5620ba1071efcbf386091d3684dcfe69bea042ad374e3a38b11037e81a15053",
+  "modelloSHA256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "modelloBaselineSHA256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "fasi": {
+    "baseline": "../v094/sonda-finale.json",
+    "candidato1": "candidato1.json",
+    "candidato2": "candidato2.json",
+    "finale": "partite-finali.json",
+    "candidato3": "candidato3.json"
+  },
+  "metodo": "due gare diagnostiche semi33/40 4x180s;RAF+rigoriginale;soloGPU sospesa;nessun esito imposto;sei gare standard soloCI",
+  "modelloConservato": true,
+  "sondaAllaCatturaSHA256": "81b7ec398c212d39e38a64c4832eef07dff78ea5d095a86e4be4e4645f9aac66",
+  "notaSonda": "Correzione successiva del solo conteggio preparazioni annullate: escluso dal confronto, grezzi conservati. Nessuna modifica al runtime fra campione e fonte consegnata.",
+  "evidenzeSHA256": {
+    "partite-finali.json": "704e83134be49fc82cf9509728ac437c03dc86e6eef9c21097afea361b842e6a",
+    "attacco.json": "1327a1c671639f2b6a6d052122a94d33fa88b20614aee1b9a0263d1b3a615830",
+    "schemi.json": "873acf100d9a4f1d405abbd90b07cb24999a852620923acd2982ef64cb9159d9",
+    "confronto.json": "d5c31b0b30d0de95a78e77e4a50e12d18a696ef748fd3ea7895ca038f652b8bf"
+  }
+}

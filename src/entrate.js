@@ -51,7 +51,7 @@ export function latoTecnico(p,ala){return p.mano==='S'&&ala.mano==='S'||Math.min
 export function sceltaBlocco(t){
   const h=ball.holder;if(!h||h.team!==t||h.isGK||Math.min(game.shot,game.clock)<E.durata)return null;
   const gx=goalX(t),scelte=[];
-  for(const [posto,ala] of [[4,2],[5,3]]){
+  for(const [posto,ala] of [[4,2],[4,6],[5,3],[5,6]]){
     const p=occupanteAttacco(t,posto),m=occupanteAttacco(t,ala);
     if(!disponibile(p)||!disponibile(m)||p===h||m===h||p===ctrl||m===ctrl||p===centroAttacco(t)||
       profondita(p)<3.8||profondita(p)>10.5)continue;
@@ -60,14 +60,18 @@ export function sceltaBlocco(t){
     const dx=arrivo.x-d.x,dz=arrivo.z-d.z,L=Math.hypot(dx,dz)||1;
     const punto={x:d.x+dx/L*.95,z:d.z+dz/L*.95},metri=dist(m,punto);
     if(metri>M.preparaBloccoMetri||dist(p,punto)<1.1||profondita({x:punto.x,team:t})<2.2)continue;
-    scelte.push({p,m,punto,side,metri,costo:metri+Math.abs(h.z-p.z)*.18});
+    const copertura=ala===6?t.players.filter(q=>disponibile(q)&&q!==p&&q!==m&&q!==h&&q!==ctrl)
+      .sort((a,b)=>Math.hypot(gx-t.dir*8.4-a.x,a.z)-Math.hypot(gx-t.dir*8.4-b.x,b.z))[0]:null;
+    if(ala===6&&!copertura)continue;
+    scelte.push({p,m,punto,side,metri,copertura,costo:metri+Math.abs(h.z-p.z)*.18});
   }
   return scelte.sort((a,b)=>a.costo-b.costo)[0]||null;
 }
 export function preparazioneBlocco(t){
   const c=chiamataAttuale(t);
   if(c?.tipo!=='P'||game.state!=='play'||!ball.holder||ball.holder.team!==t||profondita(ball.holder)>E.attacco)return null;
-  return {...c,pronto:dist(c.m,c.punto)<.65};
+  const coperta=!c.copertura||profondita(c.copertura)>=6.8&&Math.abs(c.copertura.z)<2;
+  return {...c,pronto:dist(c.m,c.punto)<.65&&coperta};
 }
 function memorizzaBlocco(t,scelta,automatica){
   t.preparaEntrata=null;
@@ -124,7 +128,8 @@ export function chiamataAttuale(t){
   const c=t.chiamataAttacco;if(!c)return null;
   if(game.possTeam!==t||!pari(t)||game.period!==c.periodo||game.possT!==c.possT||
     game.time>c.fino||!disponibile(c.p)||!disponibile(c.m)||
-    c.tipo==='P'&&(game.time>c.preparaFino||Math.min(game.shot,game.clock)<=4.5||c.p===ctrl||c.m===ctrl||ball.holder===c.p||ball.holder===c.m)||
+    c.tipo==='P'&&(game.time>c.preparaFino||Math.min(game.shot,game.clock)<=4.5||c.p===ctrl||c.m===ctrl||ball.holder===c.p||ball.holder===c.m||
+      c.copertura&&(!disponibile(c.copertura)||!t.players.includes(c.copertura)))||
     !t.players.includes(c.p)||!t.players.includes(c.m)||['menu','over','countdown'].includes(game.state)){
     t.chiamataAttacco=null;
     if(t.preparaEntrata?.chiamata===c)t.preparaEntrata=null;
@@ -274,6 +279,7 @@ export function targetEntrata(p){
   if(prepara?.tipo==='P'){
     if(p===prepara.m)return {...prepara.punto,sprint:true,deciso:true};
     if(p===prepara.p)return {...prepara.partenza};
+    if(p===prepara.copertura)return {x:gx-t.dir*8.4,z:0,sprint:true,deciso:true};
   }
   if(c?.coordinata){
     if(game.time-c.t0>E.durata){p.cut=null;return null;}

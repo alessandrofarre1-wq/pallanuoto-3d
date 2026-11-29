@@ -33,7 +33,9 @@ export function registraCircolazione(p,q){
   if(m.passaggi.length>6)m.passaggi.shift();
 }
 export function penalitaRitorno(p,q,{interno=false,palese=false,taglio=false,occasione=false,press=99}={}){
-  if(interno||palese||taglio||occasione||press<R.pressione)return 0;
+  // Una marcatura vicina non equivale a un contrasto in corso: nel pressing
+  // tutti erano vicini, quindi l'eccezione spegneva sempre l'anti-ritorno.
+  if(interno||palese||taglio||occasione||press<R.pressione&&p.pressatoUntil>game.time)return 0;
   const v=memoria(p.team).passaggi, ultimo=v.at(-1);
   if(!ultimo||ultimo.da!==q||ultimo.a!==p||game.time-ultimo.t>R.ritorno)return 0;
   // Il compagno può essersi liberato o avanzato dopo il passaggio: il dai e vai

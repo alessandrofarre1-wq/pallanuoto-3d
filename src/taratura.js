@@ -118,9 +118,9 @@ export const RITMO_ATTACCO=Object.freeze({ ritorno:3.2, penalitaRitorno:1.8, pen
   progresso:1, pressione:1.25, chiusura:4.5, preparazione:0.65, rischioPassaggio:0.3 });
 export const FINALE=Object.freeze({ da:120, recuperoAvversario:8, minimo:6, massimo:16,
   prepara:3, pariCostruzione:14, rischio:0.28, ritmoDifesa:0.75, insisteDifesa:0.18, riservaTimeout:60 });
-export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:3.2, bloccoDurata:3.2, bloccoSosta:0.6,
-  bloccoScarto:1.05, uscitaDurata:2.2, uscitaProfondita:4.15, uscitaLato:3.1, spazioCentro:1.25,
-  preparaBlocco:3.2, preparaBloccoMetri:6 });
+export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:1.15, bloccoDurata:3.2, bloccoSosta:0.6,
+  bloccoScarto:1.35, bloccoArrivo:.3, bloccoLatoMin:1, uscitaDurata:2.2, uscitaProfondita:4.15, uscitaLato:3.1, spazioCentro:1.25,
+  preparaBlocco:3.2, preparaBloccoMetri:6, riprovaUscita:.2, usciteAlternative:[[5,3.8],[4.3,4.8],[3.8,3.4]] });
 // SUPERIORITÀ del computer (v0.58): pronta = secondi prima di cercare il tiro; dopoCambio = per quanti secondi dopo un passaggio
 // che ha cambiato lato si tira subito (da cambioDa secondi in poi); libero = da quando si tira se davvero liberi; attesa/rampa = la
 // voglia di tirare cresce da «attesa» ad «attesa + rampa» secondi. Reale: 52% di superiorità trasformate (Mondiali 2025).

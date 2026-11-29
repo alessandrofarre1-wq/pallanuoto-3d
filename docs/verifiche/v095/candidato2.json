@@ -1,0 +1,88 @@
+{
+  "fase": "candidato2",
+  "metodo": {
+    "simulazione": "RAF originale 60Hz; rig a ogni tick; solo GPU sospesa. Nessuna scena imposta.",
+    "schierata": "parita senza uscenti, almeno6s di possesso e palla entro9,2m dalla linea di porta",
+    "ritorno": "due passaggi consecutivi A-B-A entro3,5s; secondo ricevente non guadagna almeno0,7m verso porta e non e boa/entrante",
+    "compagni": "tempo integrato con almeno una coppia sotto1m/1,6m e somma coppie-secondi, solo schierata",
+    "posti": "indice occupantiAttacco; fallback indice atleta se tabella non ancora inizializzata (non numero calotta)",
+    "foto": "v0.95: primo servizio CPU reale a uno dei due partecipanti di un blocco, a difesa schierata; cinque foto a0/0,25/0,5/1/2s di RAF. Si segue ricezione/conclusione senza imporle. Camera originale e rig a ogni tick; GPU solo per snapshot. Tempo effettivo separato dal RAF. Se manca il servizio, nessuna sequenza viene inventata."
+  },
+  "semi": [
+    33,
+    40
+  ],
+  "esitoTecnico": "completo",
+  "riepiloghi": [
+    {
+      "seme": 33,
+      "possessi": 48,
+      "azioni": 77,
+      "passaggi": 454,
+      "ritorni": 150,
+      "ritorniSenzaProgresso": 87,
+      "scadenze": 0,
+      "passaggiUltimi3s": 6,
+      "entrate": 27,
+      "entrateRicevute": 6,
+      "entrateConTiro": 6,
+      "blocchi": 6,
+      "blocchiFatti": 3,
+      "blocchiConRicezione": 0,
+      "blocchiConTiro": 0,
+      "passaggiBoa": 45,
+      "entrateConScarico": 0,
+      "secondiSchierata": 237.8833,
+      "secondiCoppiaSotto1": 18.8167,
+      "secondiCoppiaSotto16": 46.1833,
+      "squadre": [
+        {
+          "squadra": "ITA",
+          "gol": 9,
+          "tiri": 19
+        },
+        {
+          "squadra": "HUN",
+          "gol": 8,
+          "tiri": 21
+        }
+      ]
+    },
+    {
+      "seme": 40,
+      "possessi": 33,
+      "azioni": 66,
+      "passaggi": 443,
+      "ritorni": 130,
+      "ritorniSenzaProgresso": 83,
+      "scadenze": 0,
+      "passaggiUltimi3s": 9,
+      "entrate": 30,
+      "entrateRicevute": 1,
+      "entrateConTiro": 1,
+      "blocchi": 10,
+      "blocchiFatti": 8,
+      "blocchiConRicezione": 0,
+      "blocchiConTiro": 0,
+      "passaggiBoa": 45,
+      "entrateConScarico": 0,
+      "secondiSchierata": 303.6667,
+      "secondiCoppiaSotto1": 21.15,
+      "secondiCoppiaSotto16": 53.9,
+      "squadre": [
+        {
+          "squadra": "ITA",
+          "gol": 2,
+          "tiri": 16
+        },
+        {
+          "squadra": "HUN",
+          "gol": 8,
+          "tiri": 19
+        }
+      ]
+    }
+  ],
+  "sha256Grezzi": "70ce20d9344e996313369af8c6af9dffb0aa1de328f70c93288e849a48033afd",
+  "nota": "Variante esplorativa prima delle correzioni ultime; non attribuire questi numeri al codice consegnato. Non conservato un commit separato del runtime candidato."
+}

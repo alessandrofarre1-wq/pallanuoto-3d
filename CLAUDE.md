@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.94). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.95). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -289,7 +289,22 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Mondiali (24 disponibili, 16 estratte per fasce, la scelta di Ale sempre dentro) ed Europei (16), campagna salvata tra le gare,
   bacheca e premiazione.
 
-## Stato v0.94 — attacco, passaggi e finali (Codex)
+## Stato v0.95 — blocchi, spazi e occasioni (Codex)
+
+Base main `abc41b40` (PR77 v0.94 unita, CI46261556373 verde), ramo `codex/v095-blocchi-e-spazi`, versione0.95.0. Ale autorizza la chiusura autonoma dei punti residui dell'attacco, con consumo contenuto. [Rapporto](docs/versioni/v095-blocchi-spazi.md), [prove e dati](docs/verifiche/v095/README.md).
+
+Blocchi spontanei soltanto con bloccante già entro1,15m; P prepara ala o punto attuale, con copertura centrale reale prima del taglio se sale il punto. Copertura sulla corsia vacata, waypoint laterale1,35m e superamento effettivo della spalla. Uscita scelta dalla difesa e dai compagni presenti: niente percorsi attraverso un corpo; se chiusi si aspetta e si rivaluta ogni0,2s, la prima uscita valida resta stabile. Tutte le mete entro6,5m dalla porta. Il ricevente CPU conclude nella finestra reale: solo il suo marcatore superato può essere alle spalle, gli altri aiuti e il portiere restano considerati. Nessun passaggio/gol imposto, controllo umano e due tentativi conservati.
+
+Anti-ritorno: l'esenzione nel pressing richiede pressione effettiva (`pressatoUntil`), non semplice vicinanza. Boa: misurare occasioni realmente servibili; i servizi assoluti non dimostrano un peggioramento (v09478/850=9,18% contro precedente85/977=8,70%). Nessun aumento artificiale del bonus. Scene accoppiate delle uscite: vecchio codice0/4conclusioni, corretto4/4con presa/tiro; otto chiusure rispettate. Quattro occasioni boa servite e quattro corridoi chiusi evitati. Campione finale e CI dell'ultimoSHA nella PR, separati dai candidati. GLB/rig/asset/UI e parametri globali tiro/nuoto invariati; difesa v093, uomo in più e ripartenze conservati. Sempre<100calls/<150000triangoli,14corpi, anche2cambi/replay. Nessun merge/deploy.
+
+
+Ultime correzioni emerse nelle partite: la copertura centrale può ricevere palla e restare selezionata senza annullare il P, poi mantiene il proprio compito durante il blocco. La semplice circolazione CPU rispetta preparatori e bloccante anche durante la sosta; occasione palese, boa e scelte umane prevalgono. Il bloccante usa lo sprint esistente per uscire se spazio e stamina lo permettono. Dopo un servizio effettivamente partito, il riferimento tattico resta valido fino al tempo di volo più la finestra di ricezione; nessun tempo aggiunto al possesso, intercetto/cambio possesso lo annullano normalmente.
+
+Prove per fasi: 82/82 prima delle ultime correzioni, poi 7/7 mirate e 3/3 controlli; sul runtime definitivo 9/9 suite interessate e tre controlli Node PASS, lint e aspetto completo PASS. Due gare diagnostiche accoppiate: blocchi con ricezione/tiro 0/0 → 3/3, ritorni senza progresso 23,18% → 16,06%, tempo schierato con una coppia sotto 1 m 6,32% → 4,85%; servizi boa 78/850 → 89/872. Dati misti: altre entrate con ricezione/tiro 3/2 → 2/1; gol/tiri 28/70 → 25/66. I tre tiri dal blocco sono tutti nel seme 33. Nessun bilanciamento generale da due gare. Sequenza vera: servizio, presa, tiro respinto e recupero difensivo; nessun contatto del blocco osservato in quella specifica sequenza.
+
+iPhone nelle scene finali: foto fino a 56 chiamate / 146336 triangoli, due cambi reali 68/139200, replay 49/136678; 14 corpi completi più due comparse nei cambi. Cinque confronti immagini bloccanti locali FAIL e ispezionati, riferimenti/tolleranze invariati; CI screenshot non bloccante già su main. CI completa dell'ultimo SHA nella PR. Nessun merge/deploy.
+
+## Stato precedente v0.94 — attacco, passaggi e finali (Codex)
 
 Base main `db79a335` (PR76 v0.93 unita da Ale; CI75/75 e pubblicazione riuscite), ramo `codex/v094-attacco-e-passaggi`, versione0.94.0. Richiesta: CPU meno ripetitiva, blocchi con uscita e sbocco, passaggio alla boa leggibile, urgenza nei finali equilibrati. [Rapporto](docs/versioni/v094-attacco-passaggi-finali.md), [misure e fasi](docs/verifiche/v094/README.md). Nuovi `ritmo-attacco.js`, test mira/ritmo/schemi e sonda; aiCarrier/entrate/tiri/controllo/indicatore aggiornati. Modello, rig e animazioni artistiche conservati; correzione della rotazione fisica della boa, nuovi comandi P/speciali e riprese dopo fallo. Coordinatore difensivo v0.93 conservato; niente taratura globale di tiro.
 

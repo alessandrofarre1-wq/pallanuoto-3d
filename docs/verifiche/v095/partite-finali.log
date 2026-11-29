@@ -1,0 +1,11 @@
+Seme33: 1°tempo
+Seme33: 2°tempo
+Seme33: 3°tempo
+Seme33: 4°tempo
+{"seme":33,"stato":"over","possessi":43,"azioni":71,"passaggi":435,"ritorni":140,"ritorniSenzaProgresso":69,"scadenze":0,"passaggiUltimi3s":3,"entrate":37,"entrateRicevute":1,"entrateConTiro":0,"blocchi":13,"blocchiFatti":9,"blocchiConRicezione":3,"blocchiConTiro":3,"passaggiBoa":41,"chiamateP":13,"preparazioniAnnullate":7,"entrateConScarico":0,"squadre":[{"squadra":"ITA","gol":5,"tiri":16},{"squadra":"HUN","gol":6,"tiri":19}],"errori":[]}
+Seme40: 1°tempo
+Seme40: 2°tempo
+Seme40: 3°tempo
+Seme40: 4°tempo
+{"seme":40,"stato":"over","possessi":42,"azioni":68,"passaggi":437,"ritorni":134,"ritorniSenzaProgresso":71,"scadenze":0,"passaggiUltimi3s":5,"entrate":35,"entrateRicevute":1,"entrateConTiro":1,"blocchi":13,"blocchiFatti":6,"blocchiConRicezione":0,"blocchiConTiro":0,"passaggiBoa":48,"chiamateP":13,"preparazioniAnnullate":67,"entrateConScarico":0,"squadre":[{"squadra":"ITA","gol":5,"tiri":17},{"squadra":"HUN","gol":9,"tiri":14}],"errori":[]}
+Sondacompleto in151.48s · /tmp/v095-release.json

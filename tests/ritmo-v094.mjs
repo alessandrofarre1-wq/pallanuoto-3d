@@ -91,14 +91,16 @@ try{
       passa(p,q);
       const primo=T.penalitaRitorno(q,p),cpuDopo=T.bestPassTarget(q,false),umanoDopo=T.humanPassTarget(q,0,0);
       passa(q,p);passa(p,q);
-      const ripetuto=T.penalitaRitorno(q,p),pressione=T.penalitaRitorno(q,p,{press:.8});
+      const ripetuto=T.penalitaRitorno(q,p),vicinanza=T.penalitaRitorno(q,p,{press:.8});
+      const pressionePrima=q.pressatoUntil;q.pressatoUntil=G.time+.2;
+      const pressione=T.penalitaRitorno(q,p,{press:.8});q.pressatoUntil=pressionePrima;
       const x=p.x,z=p.z;put(p,5.5,3,dir);const progresso=T.penalitaRitorno(q,p);p.x=x;p.z=z;
       const occasione=T.penalitaRitorno(q,p,{occasione:true});
       G.time+=4;const scaduto=T.penalitaRitorno(q,p);
       passa(p,q);ST.chiudiAzione('persa');ST.apriAzione(a);const nuovaAzione=T.penalitaRitorno(q,p);
       passa(p,q);G.possT+=.1;const nuovoPossesso=T.penalitaRitorno(q,p);
       memoria.push({idx,cpuPrima:cpuPrima?.i,cpuDopo:cpuDopo?.i,ritorno:p.i,alternativa:terzo.i,
-        umanoPrima:umanoPrima?.i,umanoDopo:umanoDopo?.i,primo,ripetuto,pressione,progresso,occasione,scaduto,nuovaAzione,nuovoPossesso});
+        umanoPrima:umanoPrima?.i,umanoDopo:umanoDopo?.i,primo,ripetuto,vicinanza,pressione,progresso,occasione,scaduto,nuovaAzione,nuovoPossesso});
     }
     const rilascioDinamico=[];
     for(const idx of [0,1])for(const caso of ['taglio-lontano','taglio-pronto','linea-chiusa','rischio-alto','umano-intenzionale']){
@@ -221,6 +223,7 @@ try{
   assert.ok(Math.abs(risultato.budgetTrascorso.chiusura-3)<1e-6,'dopo13s di un budget16s restano3s, non0');
   for(const m of risultato.memoria){
     assert.ok(m.primo>0&&m.ripetuto>m.primo,'il ritorno ripetuto pesa più di quello singolo '+JSON.stringify(m));
+    assert.ok(m.vicinanza>0,'la sola marcatura stretta non annulla il controllo dei ritorni');
     assert.ok(m.cpuPrima===m.ritorno&&m.cpuDopo===m.alternativa,'la CPU sceglie un altro appoggio sicuro, anziché ripetere il ritorno '+JSON.stringify(m));
     assert.equal(m.umanoPrima,m.umanoDopo,'PASSA neutro umano non viene dirottato dal controllo anti-ritorno');
     for(const k of ['pressione','progresso','occasione','scaduto','nuovaAzione','nuovoPossesso'])assert.equal(m[k],0,k+' azzera la penalità '+JSON.stringify(m));

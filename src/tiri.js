@@ -209,6 +209,9 @@ export function occasioneBoa(p,m=centroAttacco(p.team)){
 }
 export function bestPassTarget(p,variabile=true,{assistita=false}={}){
   let best=null,bs=-1e9; const sup=manUp(p.team),schema=schemaSquadra(p.team),gx=goalX(p.team),press=openness(p);
+  const c=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.chiamataAttacco:null;
+  const preparaP=c?.tipo==='P'&&c.possT===game.possT&&c.periodo===game.period&&game.time<=c.preparaFino;
+  const blocco=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.blocco:null;
   for(const m of p.team.players){
     if(m===p||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
     if(sostitutoLontano(m)) continue;      // v0.82: il sostituto appena entrato da metà campo riceve quando arriva in attacco
@@ -224,6 +227,10 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
     const taglio=!!m.cut&&entrataPronta(m);
     // v0.91: il compagno libero davanti alla porta (OCCASIONE_PALESE) è la prima scelta, anche se non è vicino nella circolazione
     const palese=linea&&risk<OCCASIONE_PALESE.rischio&&liberoDavanti(m);
+    // Non disfare il blocco per un semplice appoggio a chi lo sta ancora
+    // preparando. Un'occasione già aperta prevale comunque sullo schema.
+    if(preparaP&&(m===c.p||m===c.m)&&!palese&&!boaChiara)continue;
+    if(blocco?.possT===game.possT&&game.time<=blocco.fino&&m===blocco.chi&&!palese&&!boaChiara)continue;
     if(m.cut&&!palese&&(!taglio||!linea||risk>0.25)) continue;
     if(interno){
       const def=!sup?difensoreCentro(m):other(p.team).players.filter(q=>!q.excluded&&!q.isGK).sort((a,b)=>dist(a,m)-dist(b,m))[0];
