@@ -1,0 +1,389 @@
+{
+  "casi": [
+    {
+      "nome": "timeout 0/-2: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0/-1: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0/0: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0/1: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0/2: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: ultimo conservato",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: due reti urgenti",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: ultimo minuto",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: terzo periodo",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: fuori finale",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: tre reti",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: possesso gia lungo",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: controllo umano",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: non interrompe occasione chiara",
+      "ok": true
+    },
+    {
+      "nome": "timeout 0: il portiere lo chiama nel gioco reale",
+      "ok": true,
+      "clockPrima": 30,
+      "clockFermo": 29.983333333333334
+    },
+    {
+      "nome": "timeout 0: cronometro fermo e ripresa preparata",
+      "ok": true,
+      "clockRipresa": 29.983333333333334,
+      "xPortiere": -0.4
+    },
+    {
+      "nome": "timeout 0: una chiamata per possesso",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-2: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.61875,
+        "fallo": 0.1575
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 0/-2: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-2: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-2: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-1: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.61875,
+        "fallo": 0.1575
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 0/-1: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-1: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/-1: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/0: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.4021875,
+        "fallo": 0.10237500000000001
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 0/0: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/0: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/0: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/1: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1,
+        "fallo": 0
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 0/1: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/1: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/1: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/2: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1,
+        "fallo": 0
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 0/2: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/2: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 0/2: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1/-2: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1/-1: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1/0: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1/1: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1/2: occasione di preparare",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: ultimo conservato",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: due reti urgenti",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: ultimo minuto",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: terzo periodo",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: fuori finale",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: tre reti",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: possesso gia lungo",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: controllo umano",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: non interrompe occasione chiara",
+      "ok": true
+    },
+    {
+      "nome": "timeout 1: il portiere lo chiama nel gioco reale",
+      "ok": true,
+      "clockPrima": 30,
+      "clockFermo": 29.983333333333334
+    },
+    {
+      "nome": "timeout 1: cronometro fermo e ripresa preparata",
+      "ok": true,
+      "clockRipresa": 29.983333333333334,
+      "xPortiere": 0.4
+    },
+    {
+      "nome": "timeout 1: una chiamata per possesso",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-2: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.61875,
+        "fallo": 0.1575
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 1/-2: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-2: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-2: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-1: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.61875,
+        "fallo": 0.1575
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 1/-1: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-1: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/-1: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/0: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1.4021875,
+        "fallo": 0.10237500000000001
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 1/0: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/0: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/0: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/1: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1,
+        "fallo": 0
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 1/1: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/1: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/1: difensore umano conservato",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/2: un solo difensore",
+      "ok": true,
+      "uno": {
+        "ritmo": 1,
+        "fallo": 0
+      },
+      "due": {
+        "ritmo": 1,
+        "fallo": 0
+      }
+    },
+    {
+      "nome": "intensita 1/2: niente regalo da dietro o palla alta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/2: ripresa protetta",
+      "ok": true
+    },
+    {
+      "nome": "intensita 1/2: difensore umano conservato",
+      "ok": true
+    }
+  ],
+  "errori": []
+}

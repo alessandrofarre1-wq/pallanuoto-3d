@@ -3,6 +3,20 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.94
+- PASSA confrontava la direzione sul piano dell’acqua dopo la sola rotazione della camera → i comandi e l’indicatore confrontano la direzione nella prospettiva visibile; la locomozione non cambia. Tra compagni quasi allineati si preferisce quello molto più vicino, senza una precedenza fissa alla boa o un veto al rischio scelto dall’utente.
+- Ritorno al passatore penalizzato solo nei primi0,35s → memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso anche dopo il normale tempo della circolazione; scarico sotto pressione e vantaggi reali conservati. Superiorità e scelta manuale assistita escluse dalla nuova penalità.
+- Tagliante e bloccante inseguivano obiettivi mobili senza uscita → punto di blocco fermo, passaggio a lato e uscita distinta; nessuno stun automatico. Il contatto usa la separazione fisica reale, non una distanza irraggiungibile. Coperture dal posto occupato anziché dall’indice dell’atleta.
+- Solo l’appoggio iniziale poteva riconoscere lo sbocco A/B/C → anche chi riceve uno scarico può leggere il vantaggio reale; boa e ala lasciano corridoi distinti. Il passaggio resta dipendente da linea, mano e vantaggio.
+- Scelte basate sul solo cronometro di possesso → tempo utile minimo fra periodo e possesso, prima delle attese per uno schema. Nel quarto tempo equilibrato gli attacchi sotto di1/2gol riservano tempo per altri possessi; chi è avanti non riceve l’obbligo di affrettarsi. Potenza, mira, velocità e regole invariati.
+
+- Passaggio CPU già preparato verso un appoggio che nel frattempo entra → nuova entrata rivalidata prima del rilascio, identità/linea/rischio ricontrollati; una ricezione ancora lontana non interrompe più il taglio per un piano ormai vecchio. La direzione manuale non subisce questo veto.
+- Due/tre chiamate e blocchi solo spontanei → A/C/P normalmente disponibili, anche B con lato tecnico; P prepara il bloccante prima della partenza. Anche la CPU usa P e può tentare uno schema diverso, rispettando massimo2; la vecchia pausa12s non annulla più il secondo schema dovuto dopo7s.
+- Spostamento immediato90cm del difensore al fallo → arresto senza cambiare coordinate e arretramento fisico. L’autobattuta consente di nuotare ma obbliga a passare prima di tirare, anche fuori6m; verifica d’interferenza alla battuta effettiva, senza immunità generale.
+- Palombella sempre prioritaria e occasione di nuoto riletta dopo la verticalizzazione → il breve tocco conserva l’occasione di schizzo/colonnello e rivalida la difesa; tenuta normale e PALOMB esplicito. Il tasto resta valido attraversando6m ed è nascosto se non può essere eseguito.
+- Tipo di tiro della boa dal difensore più vicino mentre il corpo legge quello assegnato → stessa lettura per gesto e postura, senza sopprimere la protezione laterale originale del busto. Girata scelta dal corridoio e aperta soltanto dopo spostamento/vantaggio; rientro del marcatore distinto dal semplice essere vicino.
+- Un solo timeout finale pari/−1 entro90s → ultimo120s scarto±2, uno per possesso, anche dal portiere; riserva dell’ultimo fino60s salvo−2. Pressione finale aumentata sul solo marcatore in contrasto, pari/sotto, con rischi regolamentari; niente aggressività extra da dietro/palla alta o alla squadra avanti.
+
 ## v0.93
 - Cambio locale sul tagliante guardando solo il difensore vicino → valutazione delle due consegne, tutela della seconda minaccia e permanenza; vale anche sullo sfuggito senza `cut`.
 - Aiuti indipendenti dal taglio, dalla zona e da ogni marcatore lontano → un solo aiuto di squadra; non si somma a raddoppio manuale o copertura di un cambio volante. Una semplice vicinanza non costituisce una consegna.

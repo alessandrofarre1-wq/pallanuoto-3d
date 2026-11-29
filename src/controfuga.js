@@ -3,12 +3,11 @@
 // - SCHIZZO (descrizione di Ale): si resta distesi; la mano debole sta sotto la palla a pelo d'acqua e la mano forte la
 //   colpisce di schiaffo, in un solo gesto. Palla bassa e tesa, senza caricamento: il portiere la legge male.
 // - COLONNELLO: la mano forte prende la palla dall'acqua, la porta vicino alla spalla e la spinge in avanti.
-// v0.88 (Ale: «se è in controfuga può scegliere anche lo schizzo (se non è troppo stanco e se ha qualità nel gioco) o il colonnello (se
-// è meno stanco e qualità nel gioco)»): niente più tasto a comparsa per lo schizzo e il colonnello. Dentro l'area (PALOMBELLA.area) TIRO
-// li sceglie da solo, con l'energia e la Precisione del tiratore (SPECIALI); fuori dall'area si tira normale. Stessa regola per il
-// computer.
-// PALOMBELLA (v0.88, Ale: «puoi anche togliere il tasto della palomba»): dentro l'area è un tipo di tiro, scelto da TIRO quando il
-// portiere è fuori dai pali; fuori area compare il tasto PALOMBELLA (a comparsa) se il portiere è fuori dai pali e il tiratore è in
+// v0.94: il tocco di TIRO conserva il gesto in avanzamento disponibile quando
+// viene premuto; al rilascio ricontrolla la situazione. La tenuta prepara il
+// tiro normale e le finte. PALOMB. resta una scelta esplicita del giocatore.
+// PALOMBELLA (v0.88, Ale: «puoi anche togliere il tasto della palomba»): dentro l'area è un tipo di tiro, scelto dal tocco di TIRO
+// senza una controfuga valida quando il portiere è fuori dai pali; il tasto PALOMBELLA compare se il portiere è fuori e il tiratore è in
 // buona posizione: va premuto subito e non è detto che sia gol. Il portiere esce dai pali nella controfuga avversaria (ia.js gkTarget,
 // USCITA_PORTIERE), nel 7 contro 6 e quando rientra dalla metà campo.
 import { clamp, rnd } from './costanti.js';
@@ -16,24 +15,28 @@ import { difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, game, goalX, other, ownGoalX } from './stato.js';
 import { diSchiena, doShoot, shotKind, startAct } from './tiri.js';
 import { PALOMBELLA, QTE, SPECIALI, pesata } from './taratura.js';      // numeri del bilanciamento
+import { tiroLiberoVietato } from './regole.js';
 export { PALOMBELLA, QTE, SPECIALI };
 const distanzaPorta = p => Math.hypot(goalX(p.team) - p.x, p.z);
 const puoTirare = p => ball.holder === p && !p.isGK && game.penalty !== p && game.state === 'play' &&
-  !(p.freeThrow && Math.abs(goalX(p.team) - p.x) < 6) && !(p.pressatoUntil > game.time);
+  !tiroLiberoVietato(p) && !(p.pressatoUntil > game.time);
 // la controfuga vera (v0.81): in nuotata verso la porta, senza difensori davanti, poco dopo il recupero della palla
-export function controfugaVera(p) {
+export function controfugaVera(p,{preparata=false}={}) {
   if (!puoTirare(p) || game.time - (game.possT || 0) > QTE.eta) return false;
   const d = distanzaPorta(p);
   if (d < QTE.min || d > QTE.max) return false;
-  const inNuotata = (p.oriz || 0) > 0.35 || Math.hypot(p.vx, p.vz) > 0.9;
-  const velocita = Math.hypot(p.vx, p.vz), versoPorta = ((goalX(p.team) - p.x) * p.vx - p.z * p.vz) / (d * velocita || 1);
+  const inNuotata = preparata&&p.charging || (p.oriz || 0) > 0.35 || Math.hypot(p.vx, p.vz) > 0.9;
+  const velocita = Math.hypot(p.vx, p.vz),avanza=velocita>.05;
+  if(!avanza&&!preparata)return false;
+  const dx=avanza?p.vx:p.fx||0,dz=avanza?p.vz:p.fz||0;
+  const versoPorta=((goalX(p.team)-p.x)*dx-p.z*dz)/(d*Math.hypot(dx,dz)||1);
   // Schizzo e colonnello sono conclusioni in avanzamento verso la porta.
   // Allontanandosi ci si alza per il tiro normale, senza torcere il crawl a 180°.
   return inNuotata && versoPorta >= 0.5 && difensoriDavanti(p) === 0;
 }
 // che tiro speciale si può fare adesso (o null): dentro l'area, con l'energia e la Precisione che servono (v0.88)
-export function occasioneControfuga(p) {
-  if (!controfugaVera(p) || distanzaPorta(p) > PALOMBELLA.area || (p.s?.pre ?? 60) < SPECIALI.qualita) return null;
+export function occasioneControfuga(p,opzioni) {
+  if (!controfugaVera(p,opzioni) || distanzaPorta(p) > PALOMBELLA.area || (p.s?.pre ?? 60) < SPECIALI.qualita) return null;
   const energia = p.stamina ?? 1;
   return energia >= SPECIALI.colonnello ? 'colonnello' : energia >= SPECIALI.schizzo ? 'schizzo' : null;
 }
@@ -43,12 +46,17 @@ export function portiereFuori(t) {
   if (!gk) return true;
   return Math.abs(gk.x - ownGoalX(gk.team)) > PALOMBELLA.portiereFuori || Math.abs(gk.z) > PALOMBELLA.fuoriLato;
 }
-// dentro l'area TIRO sceglie da solo: palombella con il portiere fuori dai pali (se il tiratore non è di spalle alla porta), schizzo o
-// colonnello nella controfuga vera, altrimenti null (tiro normale: tocco = polso, tenuto = tiro potente e teso)
-export function sceltaTiroArea(p) {
+// Dentro l'area il tocco di TIRO sceglie schizzo/colonnello nella controfuga
+// vera, poi palombella con portiere fuori e tiratore non di spalle, oppure null.
+export function sceltaTiroArea(p,{avvio=null}={}) {
   if (!puoTirare(p) || distanzaPorta(p) > PALOMBELLA.area) return null;
+  // Un breve tocco comincia in nuotata, ma la preparazione di TIRO fa alzare
+  // il corpo. Conservare quell'occasione non regala il vantaggio: porta,
+  // difensori, energia e verso di avanzamento devono essere ancora validi.
+  const speciale=occasioneControfuga(p,{preparata:avvio==='schizzo'||avvio==='colonnello'});
+  if(speciale)return speciale;
   if (portiereFuori(p.team) && !diSchiena(shotKind(p))) return 'lob';
-  return occasioneControfuga(p);
+  return null;
 }
 // fuori area: c'è l'occasione per la palombella? portiere fuori dai pali e tiratore in buona posizione
 export function occasionePalombella(p) {
@@ -59,11 +67,20 @@ export function occasionePalombella(p) {
   if (!portiereFuori(p.team)) return false;
   return !allPlayers.some(q => q.team !== p.team && !q.excluded && !q.isGK && Math.hypot(q.x - p.x, q.z - p.z) < PALOMBELLA.libero);
 }
-// tasto a comparsa per il giocatore (v0.88: la palombella fuori area): si accende quando nasce l'occasione, si spegne dopo
-// PALOMBELLA.durata o se l'occasione finisce
+// Il tasto esplicito resta utilizzabile anche passando dai 6 m: è la stessa
+// occasione, non una diversa regola nascosta fra un fotogramma e il tap.
+export function palombellaDisponibile(p){
+  return puoTirare(p)&&!diSchiena(shotKind(p))&&
+    (distanzaPorta(p)<=PALOMBELLA.area?portiereFuori(p.team):occasionePalombella(p));
+}
+// Fuori area il tasto dura PALOMBELLA.durata; dentro resta disponibile finché
+// dura l'occasione. Un gesto già impegnato lo nasconde, salvo la propria finta.
 export function aggiornaQte(p) {
-  const tipo = occasionePalombella(p) ? 'lob' : null;
+  const occupato=p.act&&!p.act.done&&p.act.kind!=='fake';
+  const tipo = !occupato&&palombellaDisponibile(p) ? 'lob' : null;
   if (!tipo) { p.qte = null; return null; }
+  if(distanzaPorta(p)<=PALOMBELLA.area){p.qte={tipo,fino:Infinity};return p.qte;}
+  if(p.qte?.fino===Infinity)p.qte={tipo,fino:game.time+PALOMBELLA.durata};
   if (p.qte && game.time > p.qte.fino) { p.qte = null; p.qteDopo = game.time + PALOMBELLA.pausa; return null; }
   if (!p.qte && game.time >= (p.qteDopo || 0)) p.qte = { tipo, fino: game.time + PALOMBELLA.durata };
   return p.qte;

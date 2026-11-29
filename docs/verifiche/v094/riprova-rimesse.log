@@ -1,0 +1,10 @@
+
+> pallanuoto-3d@0.94.0 rimesse
+> node tests/rimesse-v072.mjs
+
+PASS rimesse v0.72: 56 voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

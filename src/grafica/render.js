@@ -35,7 +35,12 @@ export function render(dt,now){
     // presa (v0.56): la palla disegnata non salta nella mano, ci arriva in RACCORDO_PRESA secondi da dove l'ha presa
     const rp=ball.raccordoPresa, u=rp?(game.time-rp.t)/RACCORDO_PRESA:1;
     if(rp&&u>=0&&u<1){ const k=1-u*u*(3-2*u); ball3d.position.x+=(rp.x-ball3d.position.x)*k; ball3d.position.y+=(rp.y-ball3d.position.y)*k; ball3d.position.z+=(rp.z-ball3d.position.z)*k; by=ball3d.position.y; }
-    else if(rp) ball.raccordoPresa=null; }
+    else if(rp) ball.raccordoPresa=null;
+    // Piccola autobattuta nel palmo prima di riprendere il nuoto: solo
+    // disegno, nessun teletrasporto della palla fisica o nuovo oggetto.
+    const autoU=(game.time-(h.autoBattutaT??-99))/.34;
+    if(autoU>=0&&autoU<1){ball3d.position.y+=.14*4*autoU*(1-autoU);by=ball3d.position.y;}
+  }
   else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
   const raccordo=ball.raccordoVista;
   if(ball.state==='flight'&&raccordo&&ball.flightT<raccordo.durata){
@@ -79,7 +84,7 @@ export function render(dt,now){
   // indicatore del compagno a cui passeresti
   passMark.visible=false;
   if(ctrl&&ball.holder===ctrl&&game.state==='play'){
-    const m=humanPassTarget(ctrl,inp.x,inp.z);
+    const m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
     if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
   }
   // telecamera

@@ -1,0 +1,36 @@
+
+> pallanuoto-3d@0.94.0 prove
+> node tests/prove.mjs --solo=lint,schemi-attacco,chiamate-attacco,entrate-integrazione,tiro-comando,tiri-centro
+
+costruisco il gioco, poi 6 passi della CI (la verifica a parte: npm run verifica)
+ 1/6 npm run lint ... PASS (3 s)
+ 2/6 npm run tiro-comando ... PASS (13 s)
+ 3/6 npm run chiamate-attacco ... PASS (9 s)
+ 4/6 npm run entrate-integrazione -- --no-build ... PASS (15 s)
+ 5/6 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... FAIL (7 s)
+   ultime righe:
+   |     at file:///workspace/pallanuoto-v094/tests/schemi-v094.mjs:203:10 {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: 1,
+   |   expected: 0,
+   |   operator: 'strictEqual',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 6/6 npm run tiri-centro -- --no-build ... PASS (8 s)
+
+RIEPILOGO: 5 PASS, 1 FAIL su 6 passi in 1.0 minuti
+falliti: schemi-attacco
+registri completi: /tmp/prove-dyCZW7
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

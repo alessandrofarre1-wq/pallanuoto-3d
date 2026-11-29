@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "0.93.0",
+  "version": "0.94.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -112,7 +112,14 @@
     "tiro-comando": "node tests/tiro-comando-v075.mjs",
     "finta-fluida": "node tests/finta-fluida-v076.mjs",
     "scatto-inizio": "node tests/scatto-inizio-v075.mjs",
-    "difesa-coordinata": "node tests/difesa-coordinata-v093.mjs"
+    "difesa-coordinata": "node tests/difesa-coordinata-v093.mjs",
+    "mira-passaggi": "node tests/passaggi-v094.mjs",
+    "ritmo-attacco": "node tests/ritmo-v094.mjs",
+    "schemi-attacco": "node tests/schemi-v094.mjs",
+    "fallo-ripresa": "node tests/fallo-ripresa-v094.mjs",
+    "speciali": "node tests/speciali-v094.mjs",
+    "boa-movimenti": "node tests/boa-movimenti-v094.mjs",
+    "finali-intensita": "node tests/finali-intensita-v094.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

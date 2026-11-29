@@ -1,7 +1,10 @@
 import { registraTiroReplay } from './replay.js';
+import { Vector3 } from 'three';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
-import { controllaInterferenza } from './regole.js';
+import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
+import { RITMO_ATTACCO } from './taratura.js';
+import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FIRMA, firma, firmaFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO } from './finta-movimento.js';
@@ -20,9 +23,9 @@ import { paloCoperto } from './muro.js';
 import { P } from './fisica-palla/parametri.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
 export function startAct(p,kind,wind,fn,aim){
+  if(kind!=='pass'&&kind!=='fake'&&game.penalty!==p&&tiroLiberoVietato(p))return false;
   // sotto pressione (contrasto di disturbo) non si tira: si può solo passare o proteggere la palla; il rigore no
   if(kind!=='pass'&&kind!=='fake'&&p.pressatoUntil>game.time&&game.penalty!==p) return false;
-  if(p.freeThrow) controllaInterferenza(p);      // chi ha fatto fallo è rimasto addosso a chi batte il tiro libero?
   const gx=goalX(p.team);
   if(!aim) aim = diSchiena(kind) ? [2*p.x-gx,2*p.z] : [gx,0];
   // chi sta ancora nuotando disteso deve prima raddrizzarsi: piccolo ritardo (non per il colonnello, che si tira in nuotata)
@@ -64,7 +67,7 @@ export function updateActs(dt){
   for(const p of allPlayers){
     const a=p.act; if(!a) continue;
     a.t+=dt;
-    if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play') a.fn(); }
+    if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play'){controllaInterferenza(p);a.fn();} }
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }
@@ -150,7 +153,7 @@ export function shotKind(p){
   // Centroboa spalle alla porta: la beduina esce dal lato del braccio, la
   // sciarpa attraversa il corpo. Decide lo spazio reale, non i tiri precedenti.
   if(Math.hypot(goalX(p.team)-p.x,p.z)<4.5){
-    const def=other(p.team).players.filter(q=>!q.excluded&&!q.isGK).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+    const def=centroAttacco(p.team)===p?difensoreCentro(p):other(p.team).players.filter(q=>!q.excluded&&!q.isGK).sort((a,b)=>dist(a,p)-dist(b,p))[0];
     const lettura=leggiCentro(p,def,p),dx=goalX(p.team)-p.x,dz=-p.z;
     const fronte=(p.fx*dx+p.fz*dz)/(Math.hypot(dx,dz)||1);
     if((lettura.spalle||lettura.addosso)&&fronte<-.2){
@@ -211,6 +214,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
     if(sostitutoLontano(m)) continue;      // v0.82: il sostituto appena entrato da metà campo riceve quando arriva in attacco
     const d=dist(p,m); if(d<1.2) continue;
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);
+    if(!assistita&&(!p.team.human||game.autoplay)&&(!linea||risk>=RITMO_ATTACCO.rischioPassaggio))continue;
     const interno=(!sup&&centroAttacco(p.team)===m)||(sup&&paloUomo(m));
     const boaChiara=!sup&&interno&&occasioneBoa(p,m);
     // Il portiere può intercettare (controllato sopra); la sua distanza dalla
@@ -246,34 +250,61 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
       (dg<Math.hypot(gx-p.x,p.z)-1||sup&&Math.sign(m.z)!==Math.sign(p.z));
     if(occasione&&linea&&risk<0.18) s+=2.6;
     // Un ritorno può essere la risposta corretta alla difesa: si limita solo il ping-pong senza progresso.
-    if(m===p.daChi&&ball.holdTime<0.35&&!interno) s-=0.35;
+    if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press});
     if(variabile) s+=(rnd()-0.5)*clamp((99-pesata(p.s.vis))/59,0,1)*0.8;
     if(s>bs){ bs=s; best=m; }
   }
   return best;
 }
-export function humanPassTarget(p,ix,iz){
+const passanteVista=new Vector3(),riceventeVista=new Vector3();
+export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
   if(il<0.3){
     const passabile=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPronta(m))&&
       laneClear(a,m.x,m.z,p.team,.55)&&passLaneRisk(a,m)<.25&&openness(m)>1.1;
     return passaggioChiamato(p,passabile)||destinatarioEntrata(p,passabile)||bestPassTarget(p,false,{assistita:true});
   }
-  // v0.55 (Ale: «più di una volta ho passato la palla al portiere quando ero in attacco»; «fatico a dare la palla al centro»):
-  // il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione; con la levetta verso
-  // la porta avversaria il centroboa (o il palo con l'uomo in più) ha la precedenza se è nel cono
+  // Il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione.
   const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<12.5;
-  let best=null, bs=-1e9, portiere=null;
+  let miraX=ix/il,miraZ=iz/il;
+  if(camera){
+    // input.js ruota la levetta sul piano dell'acqua per il nuoto. Qui si
+    // ricostruisce il comando sullo schermo: è lì che il giocatore punta il
+    // compagno, con profondità e prospettiva compresse dalla camera reale.
+    const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
+    miraX=(ix*rx+iz*rz)/il;miraZ=(-ix*rz+iz*rx)/il;
+    passanteVista.set(p.x,.2,p.z).project(camera);
+  }
+  let best=null, bs=-1e9, portiere=null, angoloBest=0, distanzaBest=0;
+  const vicini=[];
   for(const m of p.team.players){
     if(m===p||m.excluded||m.uscendo) continue;
     const dx=m.x-p.x, dz=m.z-p.z, d=Math.hypot(dx,dz)||1;
-    const c=(dx*ix+dz*iz)/(d*il); if(c<0.35) continue;
+    let c=(dx*ix+dz*iz)/(d*il);
+    if(camera){
+      riceventeVista.set(m.x,.2,m.z).project(camera);
+      const sx=(riceventeVista.x-passanteVista.x)*camera.aspect,sz=passanteVista.y-riceventeVista.y,sl=Math.hypot(sx,sz);
+      if(sl<1e-6)continue;
+      c=(sx*miraX+sz*miraZ)/sl;
+    }
+    if(c<0.35) continue;
     if(m.isGK&&!setteControSei(p.team)){ if(!inAttacco&&c>0.8) portiere=m; continue; }
     const boa=(!manUp(p.team)&&centroAttacco(p.team)===m)||(manUp(p.team)&&paloUomo(m));
     // v0.79 (Ale: «troppi passaggi sbagliati»): conta la direzione della levetta (MIRA_PASSAGGIO). Prima un compagno più vicino o
     // più libero spostato di 25-30°, o il centroboa entro 60° verso la porta, vinceva su quello puntato
     const s=c*MIRA_PASSAGGIO.direzione - d*MIRA_PASSAGGIO.distanza + (laneClear(p,m.x,m.z,p.team)?MIRA_PASSAGGIO.libero:0) + (boa&&versoPorta>0.55&&c>MIRA_PASSAGGIO.boaCono?MIRA_PASSAGGIO.boa:0);
-    if(s>bs){ bs=s; best=m; }
+    if(s>bs){ bs=s; best=m; angoloBest=Math.acos(clamp(c,-1,1)); distanzaBest=d; }
+    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1))});
+  }
+  // Due compagni quasi in fila non si distinguono con il solo coseno: una
+  // piccola imprecisione della levetta spediva la palla oltre la boa fino
+  // all'ala opposta. Nel solo cono ambiguo si serve il compagno più vicino.
+  // Non è una precedenza alla boa: vale per ogni atleta e non sostituisce
+  // un puntamento chiaramente distinto, neppure per evitare un intercetto.
+  if(best){
+    const M=MIRA_PASSAGGIO, ambigui=vicini.filter(q=>q.angolo<=M.conoVicino&&q.angolo<=angoloBest+M.scartoVicino&&
+      q.d<=distanzaBest/M.rapportoVicino&&distanzaBest-q.d>=M.metriVicino);
+    if(ambigui.length){ ambigui.sort((a,b)=>a.d-b.d||a.angolo-b.angolo); best=ambigui[0].m; }
   }
   return best||portiere||bestPassTarget(p,false);
 }
@@ -285,11 +316,12 @@ export { PASSAGGI };
 // +1,2 entro 60° verso la porta) il compagno puntato riceveva nel 54% dei casi e il 31% dei passaggi finiva al centroboa senza
 // volerlo; contando solo la direzione 79% e 6% (quando due compagni sono quasi in fila decide il più allineato). La precedenza
 // al centroboa della v0.55 è superata: il centro si serve puntandolo.
-export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1 };
+export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1,
+  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2 };
 // v0.79 (Ale): che passaggio fare, morbido sull'acqua o alto e teso (PASSAGGI in taratura.js). d = lunghezza del passaggio
 export function tipoPassaggio(p,m,d){
   if(manUp(p.team)) return 'teso';                                          // uomo in più
-  if(game.shot<=PASSAGGI.ultimi) return 'teso';                              // si palleggia veloce prima della chiusura
+  if(Math.min(game.shot,game.clock)<=PASSAGGI.ultimi) return 'teso';          // vale anche prima della fine del periodo
   if(d>PASSAGGI.lungo) return 'teso';                                        // cambio di zona
   if(Math.abs(p.z-m.z)>PASSAGGI.lato&&Math.sign(p.z||1)!==Math.sign(m.z||1)) return 'teso';      // cambio di lato
   if(Math.abs(goalX(p.team)-p.x)>PASSAGGI.transizione) return 'teso';        // transizione: palla veloce in avanti
@@ -297,6 +329,12 @@ export function tipoPassaggio(p,m,d){
   // compagno libero in posizione di tiro: alla mano, per tirare subito (anche il centroboa che si è liberato, v0.55)
   if(Math.hypot(goalX(p.team)-m.x,m.z)<PASSAGGI.tiro&&!other(p.team).players.some(o=>!o.excluded&&!o.isGK&&dist(o,m)<PASSAGGI.libero)) return 'teso';
   return 'morbido';
+}
+export function tempoVoloPassaggio(p,m){
+  const d=dist(p,m);
+  const boa=!manUp(p.team)&&centroAttacco(p.team)===m&&Math.hypot(goalX(m.team)-m.x,m.z)<6;
+  const morbido=tipoPassaggio(p,m,d)==='morbido'||boa&&leggiCentro(m,difensoreCentro(m),p).tipo!=='libero';
+  return Math.max(boa&&morbido?0.3:0.25,d/(morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas));
 }
 export function doPass(p,m){
   if(!m) return;
@@ -331,6 +369,7 @@ export function doPass(p,m){
     if(lett.tipo==='anticipo'&&def) anticipo=def;
   }
   registraPassaggioEntrata(p,m);
+  registraCircolazione(p,m);
   launch(p,tx,ty,tz,t,'pass'); ball.tipoPassaggio=tipoFinale; ball.anticipoBattuto=anticipo; ball.target=m; ball.tx=tx; ball.tz=tz; ball.dopoFinta=p.fakeUntil>game.time||game.time<(p.fintaFino||0); ball.firma=firma(p,'pass'); if(ball.firma) p.ultimaFintaT=-9;
   game.passaggi=(game.passaggi||0)+1; if(Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1)) game.cambiLato=(game.cambiLato||0)+1;
   m.daChi=p; ball.cambioLato=Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1);      // passaggio da un lato all'altro: chi riceve può tirare al volo
@@ -359,6 +398,9 @@ export function situazioneTiro(p){
 const mira = pre => pre>=90 ? MIRA.base-(pre-90)/9*MIRA.sopra : MIRA.base+Math.pow((90-pre)/30,MIRA.curva)*MIRA.scala;
 // o = variante: polso (tiro di solo polso, poco caricato), dopoFinta, torsione (finta di busto sul primo palo e chiusura in diagonale), volo
 export function doShoot(p,power,lob,aimZ,o){
+  if(game.penalty!==p&&(tiroLiberoVietato(p)||p.pressatoUntil>game.time)){
+    p.act=null;p.charging=false;p.chargeT=0;return false;
+  }
   // misura (v0.59, solo con window.__logTiri nelle sonde): perché e dopo quanto tempo d'azione tira il computer
   if(typeof window!=='undefined'&&window.__logTiri){ const az=azioneAperta(); window.__logTiri.push({m:p.motivoTiro||(p.team.human?'giocatore':'altro'),t:az?game.time-az.t0:-1,tipo:az?.tipo||'-',d:Math.hypot(goalX(p.team)-p.x,p.z),g:p.act?p.act.kind:'shot',boa:p===centroAttacco(p.team)}); }      // v0.79: anche il gesto (g) e se tira il centro (boa)
   p.motivoTiro=null;

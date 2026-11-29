@@ -1,0 +1,173 @@
+
+> pallanuoto-3d@0.94.0 prove
+> node tests/prove.mjs
+
+costruisco il gioco, poi 81 passi della CI (la verifica a parte: npm run verifica)
+ 1/81 npm run lint ... PASS (3 s)
+ 2/81 npm run contatto-portiere ... FAIL (1 s)
+   ultime righe:
+   | PASS deviazione tiro: piena indietro, sfiorata ancora in porta, simmetria ed energia
+   | <anonymous_script>:4
+   |   const dopoFallo=targetDopoFallo(p);if(dopoFallo)return dopoFallo;
+   |                   ^
+   | 
+   | ReferenceError: targetDopoFallo is not defined
+   |     at aiTarget (eval at <anonymous> (file:///workspace/pallanuoto-v094/tests/lettura-portiere-v071.mjs:22:16), <anonymous>:4:19)
+   |     at file:///workspace/pallanuoto-v094/tests/lettura-portiere-v071.mjs:46:22
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 3/81 npm run traiettorie ... FAIL (1 s)
+   ultime righe:
+   | 
+   | <anonymous_script>:238
+   | const passanteVista=new Vector3(),riceventeVista=new Vector3();
+   |                     ^
+   | 
+   | ReferenceError: Vector3 is not defined
+   |     at eval (eval at <anonymous> (file:///workspace/pallanuoto-v094/tests/traiettorie-v071.mjs:67:12), <anonymous>:238:21)
+   |     at file:///workspace/pallanuoto-v094/tests/traiettorie-v071.mjs:67:105
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 4/81 npm run portiere -- --salva=tests/screenshot/portiere-v071.json ... PASS (13 s)
+ 5/81 npm run tiro-visuale ... PASS (0 s)
+ 6/81 npm run tiro-registrato ... PASS (7 s)
+ 7/81 npm run tiro-comando ... PASS (13 s)
+ 8/81 npm run finta-fluida ... PASS (19 s)
+ 9/81 npm run scatto-inizio ... PASS (8 s)
+10/81 npm run rig-mani ... PASS (1 s)
+11/81 npm run rimesse ... FAIL (0 s)
+   ultime righe:
+   | > pallanuoto-3d@0.94.0 rimesse
+   | > node tests/rimesse-v072.mjs
+   | 
+   | file:///workspace/pallanuoto-v094/src/controllo.js:13
+   | import { camera } from './grafica/scena.js';
+   |          ^^^^^^
+   | SyntaxError: The requested module './grafica/scena.js' does not provide an export named 'camera'
+   |     at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+   |     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+   |     at async node:internal/modules/esm/loader:647:26
+   |     at async file:///workspace/pallanuoto-v094/tests/rimesse-v072.mjs:31:47
+   | 
+   | Node.js v24.22.1
+12/81 npm run dimensioni-palla -- --salva=tests/screenshot/dimensioni-v072.json --foto=tests/screenshot/dimensioni-v072 ... PASS (18 s)
+13/81 npm run regia-tiro -- --no-build ... PASS (11 s)
+14/81 npm run tornei-menu -- --no-build ... PASS (43 s)
+15/81 npm run rigori-finali -- --no-build ... PASS (10 s)
+16/81 npm run gameplay -- --no-build ... FAIL (6 s)
+   ultime righe:
+   |     at file:///workspace/pallanuoto-v094/tests/gameplay-v040.mjs:106:10 {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: 'shot',
+   |   expected: 'shot',
+   |   operator: 'notStrictEqual',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+17/81 npm run centroboa -- --no-build ... FAIL (7 s)
+   ultime righe:
+   |     at file:///workspace/pallanuoto-v094/tests/centroboa-v041.mjs:134:134 {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: false,
+   |   expected: true,
+   |   operator: '==',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+18/81 npm run tattica -- --no-build ... PASS (7 s)
+19/81 npm run espulsioni-tempi ... PASS (9 s)
+20/81 npm run rigori-regole ... PASS (0 s)
+21/81 npm run rigori-reali ... PASS (23 s)
+22/81 npm run boa-fronte ... PASS (8 s)
+23/81 npm run chiamate-attacco ... PASS (9 s)
+24/81 npm run servizio-boa ... PASS (8 s)
+25/81 npm run gesti-fluidi ... PASS (9 s)
+26/81 npm run difesa-cambi ... PASS (1 s)
+27/81 npm run entrate -- --no-build ... PASS (7 s)
+28/81 npm run entrate-integrazione -- --no-build ... PASS (14 s)
+29/81 npm run area-movimento -- --no-build ... PASS (7 s)
+30/81 npm run strategie -- --no-build ... PASS (21 s)
+31/81 npm run nuoto -- --no-build ... PASS (7 s)
+32/81 npm run nuoto-coerente -- --no-build ... PASS (10 s)
+33/81 npm run gioco-fermo -- --no-build ... PASS (9 s)
+34/81 npm run posizioni ... PASS (0 s)
+35/81 npm run orientamento -- --no-build ... PASS (28 s)
+36/81 npm run finta -- --no-build ... PASS (11 s)
+37/81 npm run desktop -- --no-build ... PASS (7 s)
+38/81 npm run gesti -- --no-build ... PASS (9 s)
+39/81 npm run costumi -- --no-build ... PASS (68 s)
+40/81 npm run home -- --no-build ... PASS (14 s)
+41/81 npm run replay -- --no-build ... PASS (38 s)
+42/81 npm run replay-ui -- --no-build ... PASS (10 s)
+43/81 npm run fisica-palla -- --no-build ... PASS (8 s)
+44/81 npm run fisica-acqua ... PASS (2 s)
+45/81 npm run sezione1 -- --no-build ... PASS (18 s)
+46/81 npm run sezione2 -- --no-build ... PASS (15 s)
+47/81 npm run sezione3 -- --no-build ... PASS (9 s)
+48/81 npm run sezione4 -- --no-build ... PASS (9 s)
+49/81 npm run sezione5 -- --no-build ... PASS (39 s)
+50/81 npm run uomo -- --no-build ... PASS (19 s)
+51/81 npm run inferiorita ... PASS (12 s)
+52/81 npm run v046 -- --no-build ... PASS (10 s)
+53/81 npm run sezione6 -- --no-build ... PASS (12 s)
+54/81 npm run dati-tesi -- --no-build ... PASS (22 s)
+55/81 npm run statistiche -- --no-build ... PASS (19 s)
+56/81 npm run azione -- --no-build ... PASS (10 s)
+57/81 npm run aspetto -- --no-build --solo-gioco ... PASS (109 s)
+58/81 npm run cronaca -- --no-build --solo-controlli ... PASS (120 s)
+59/81 npm run menu -- --no-build --solo-controlli ... PASS (39 s)
+60/81 npm run comandi-interfaccia -- --no-build ... PASS (14 s)
+61/81 npm run passaggi -- --no-build ... PASS (10 s)
+62/81 npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json ... PASS (7 s)
+63/81 npm run fallo-ripresa -- --salva=tests/screenshot/fallo-v094.json ... PASS (7 s)
+64/81 npm run speciali -- --salva=tests/screenshot/speciali-v094.json ... PASS (17 s)
+65/81 npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json ... PASS (6 s)
+66/81 npm run finali-intensita -- --salva=tests/screenshot/finali-v094.json ... PASS (8 s)
+67/81 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... PASS (10 s)
+68/81 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... PASS (6 s)
+69/81 npm run difesa-coordinata -- --misure=tests/screenshot/difesa-v093.json ... PASS (6 s)
+70/81 npm run cambi-marcatura -- --no-build ... PASS (9 s)
+71/81 npm run tiri-centro -- --no-build ... PASS (9 s)
+72/81 npm run cambi-volanti -- --no-build ... PASS (10 s)
+73/81 npm run timeout -- --no-build ... PASS (9 s)
+74/81 npm run rigore -- --no-build ... PASS (9 s)
+75/81 npm run finte -- --no-build ... PASS (12 s)
+76/81 npm run finte-mano -- --no-build ... PASS (9 s)
+77/81 npm run rose -- --no-build ... PASS (9 s)
+78/81 npm run palombella -- --no-build ... PASS (9 s)
+79/81 npm run ritocchi -- --no-build ... PASS (9 s)
+80/81 npm run attacco -- --no-build ... PASS (10 s)
+81/81 npm run uomo-movimento -- --no-build ... PASS (10 s)
+
+RIEPILOGO: 76 PASS, 5 FAIL su 81 passi in 19.6 minuti
+falliti: contatto-portiere, traiettorie, rimesse, gameplay, centroboa
+registri completi: /tmp/prove-Uug9ou
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

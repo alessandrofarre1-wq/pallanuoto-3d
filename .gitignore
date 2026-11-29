@@ -17,3 +17,11 @@ tests/screenshot/difesa-v093.json
 tests/screenshot/dimensioni-v072.json
 tests/screenshot/dimensioni-v072/
 __pycache__/
+
+tests/screenshot/mira-v094.json
+tests/screenshot/ritmo-v094.json
+tests/screenshot/schemi-v094.json
+tests/screenshot/fallo-v094.json
+tests/screenshot/speciali-v094.json
+tests/screenshot/boa-v094.json
+tests/screenshot/finali-v094.json

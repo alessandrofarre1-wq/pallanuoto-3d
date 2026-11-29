@@ -16,6 +16,9 @@ const gkTarget=new Function(...Object.keys(contesto),corpo+'\nreturn gkTarget;')
 const corpoTarget=sorgente.slice(sorgente.indexOf('export function aiTarget('),sorgente.indexOf('// ultimo minuto dell\'ultimo tempo,')).replace('export ','');
 const chiamate=[],game={possTeam:null};let sette=false,vagante=true,inseguitore=null;
 const contestoTarget={ball,game,gkTarget,
+  // Questa fixture legge il portiere senza una ripresa dopo fallo; quel
+  // percorso è verificato separatamente da fallo-ripresa-v094.mjs.
+  targetDopoFallo:()=>null,
   setteControSei:()=>{chiamate.push('7v6');return sette;},goalX:t=>12.5*t.dir,
   pallaVagante:()=>{chiamate.push('vagante');return vagante;},
   chiVaSullaPalla:()=>{chiamate.push('inseguitore');return {chi:new Set([inseguitore]),x:10,z:.7};}};

@@ -1,6 +1,6 @@
 // Lettura geometrica del duello: FIN, Dentro la pallanuoto, PDF pp. 23–37 e 42–50.
 // I numeri di campo restano quelli del gioco; non sono numeri di cuffia.
-import { HW, clamp } from './costanti.js';
+import { HL, HW, clamp } from './costanti.js';
 import { ball, game, goalX, other } from './stato.js';
 import { difensoreEntrata, postoCentro } from './entrate.js';
 import { CENTRO_PALLA } from './taratura.js';      // numeri del bilanciamento
@@ -64,12 +64,72 @@ export function anticipoTarget(def,boa){
   return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8};
 }
 
+function distanzaSegmento(p,a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz;
+  const u=L2?clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/L2,0,1):0;
+  return Math.hypot(p.x-a.x-u*dx,p.z-a.z-u*dz);
+}
+function trattoGirataLibero(boa,def,a,b){
+  if(Math.abs(b.x)>HL-.3||Math.abs(b.z)>HW-.4||distanzaSegmento(def,a,b)<.75)return false;
+  for(const t of [boa.team,other(boa.team)])for(const p of t.players){
+    if(p===boa||p===def||p.excluded||p.uscendo)continue;
+    // Leggere i corpi lungo il tragitto, non solo il punto finale: il
+    // centroboa non attraversa un secondo marcatore per completare il gesto.
+    if(distanzaSegmento(p,a,b)<(p.isGK?1.05:p.team===boa.team?.8:.86))return false;
+  }
+  return true;
+}
+function fronteLibero(boa,x=boa.x,z=boa.z){
+  const gx=goalX(boa.team),dx=gx-x,dz=-z,L2=dx*dx+dz*dz;
+  if(L2<.01)return false;
+  return !other(boa.team).players.some(d=>{
+    if(d.isGK||d.excluded||d.uscendo)return false;
+    const u=((d.x-x)*dx+(d.z-z)*dz)/L2;
+    return u>.03&&u<.98&&Math.hypot(d.x-x-u*dx,d.z-z-u*dz)<.65;
+  });
+}
+export function girataAncoraAperta(boa,def){
+  if(!fronteLibero(boa))return false;
+  if(!def||def.excluded||def.uscendo||Math.hypot(boa.x-def.x,boa.z-def.z)>1.8)return true;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z),dx=boa.x-def.x,dz=boa.z-def.z;
+  // Dopo una girata vera il marcatore può essere ancora vicino, ma alle
+  // spalle dell'attaccante. Il solo raggio del duello non annulla il vantaggio.
+  // Si apre oltre .22; si richiude solo al rientro quasi al fianco (.08),
+  // così la stessa posizione che ha appena aperto il giro resta valida.
+  return (dx*g.x+dz*g.z)/Math.max(.001,Math.hypot(dx,dz))>.08;
+}
+
+// Confrontare i due corridoi prima di impegnarsi. La mano decide soltanto
+// una parità geometrica: non autorizza una girata nel corpo del difensore.
+export function viaGirata(boa,def){
+  if(!def)return null;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z),a=Math.atan2(boa.z-def.z,boa.x-def.x);
+  let migliore=null;
+  for(const verso of [-1,1]){
+    let da=boa,libera=true,progresso=0,aperta=false;
+    for(let k=1;k<=18;k++){
+      const ang=a+verso*.15*k,punto={x:def.x+Math.cos(ang)*1.02,z:def.z+Math.sin(ang)*1.02};
+      if(!trattoGirataLibero(boa,def,da,punto)){libera=false;break;}
+      progresso=Math.max(progresso,(punto.x-boa.x)*g.x+(punto.z-boa.z)*g.z);
+      const porta=unita(goalX(boa.team)-punto.x,-punto.z);
+      const vantaggio=((punto.x-def.x)*porta.x+(punto.z-def.z)*porta.z)/1.02;
+      if(vantaggio>.22&&Math.hypot(punto.x-boa.x,punto.z-boa.z)>.25&&fronteLibero(boa,punto.x,punto.z)){
+        aperta=true;break;
+      }
+      da=punto;
+    }
+    if(!libera||!aperta||progresso<.3)continue;
+    const preferito=boa.mano==='S'?-1:1,punteggio=progresso+(verso===preferito?.001:0);
+    if(!migliore||punteggio>migliore.punteggio)migliore={verso,punteggio};
+  }
+  return migliore;
+}
+
 export function avviaGirata(boa,def){
   if(boa.girata||ball.holder!==boa||boa.act||boa.freeThrow||boa.pressatoUntil>game.time||boa.stunUntil>game.time||!def||def.excluded) return false;
   if(Math.hypot(def.x-boa.x,def.z-boa.z)>1.6) return false;
-  const g=unita(goalX(boa.team)-boa.x,-boa.z),dx=boa.x-def.x,dz=boa.z-def.z;
-  const lato=Math.sign(-g.z*dx+g.x*dz)||(boa.mano==='S'?-1:1);
-  boa.girata={def,inizio:game.time,possT:game.possT,verso:-lato,aperta:false};
+  const via=viaGirata(boa,def);if(!via)return false;
+  boa.girata={def,inizio:game.time,possT:game.possT,verso:via.verso,aperta:false,x0:boa.x,z0:boa.z};
   return true;
 }
 
@@ -78,16 +138,19 @@ export function passoGirata(boa){
   const giro=boa.girata;if(!giro) return null;
   const def=giro.def;
   if(ball.holder!==boa||game.possTeam!==boa.team||giro.possT!==game.possT||game.time<giro.inizio||
-    game.time-giro.inizio>2.4||boa.pressatoUntil>game.time||boa.stunUntil>game.time||def.excluded||boa.excluded||boa.uscendo||game.state!=='play'){
+    game.time-giro.inizio>CENTRO_PALLA.girataDurata||boa.pressatoUntil>game.time||boa.stunUntil>game.time||def.excluded||boa.excluded||boa.uscendo||game.state!=='play'){
     boa.girata=null;return null;
   }
   const g=unita(goalX(boa.team)-boa.x,-boa.z),dx=boa.x-def.x,dz=boa.z-def.z,r=Math.hypot(dx,dz)||0.001;
   const superato=(dx*g.x+dz*g.z)/r;
-  const spazioTiro=Math.abs(dx*g.z-dz*g.x);
-  if(superato>0.22||(superato>-.35&&spazioTiro>.8)){
+  const spostato=Math.hypot(boa.x-giro.x0,boa.z-giro.z0);
+  if(superato>.22&&spostato>.25&&fronteLibero(boa)){
     giro.aperta=true;boa.girata=null;boa.turnedUntil=game.time+1.1;
+    boa.giroVerso=giro.verso;boa.giroRuotaUntil=boa.turnedUntil;boa.giroRuotaPossT=game.possT;
     return null;
   }
   const a=Math.atan2(dz,dx)+giro.verso*0.45;
-  return {x:def.x+Math.cos(a)*1.02,z:def.z+Math.sin(a)*1.02};
+  const target={x:def.x+Math.cos(a)*1.02,z:def.z+Math.sin(a)*1.02};
+  if(!trattoGirataLibero(boa,def,boa,target)){boa.girata=null;return null;}
+  return target;
 }

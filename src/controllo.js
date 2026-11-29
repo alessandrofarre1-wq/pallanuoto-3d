@@ -4,12 +4,13 @@ import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, released } from './input.js';
 import { fightOn, girata } from './lotta.js';
-import { contrasto, doFake } from './regole.js';
+import { contrasto, doFake, tiroLiberoVietato } from './regole.js';
 import { FINTA_RITMO, fintaDi } from './finte.js';
 import { TIRO_COMANDO } from './tiro-comando.js';
-import { aggiornaQte, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { ball, ctrl, fight, game, goalX, ownGoalX, setCtrl, teams } from './stato.js';
+import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
+import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
+import { camera } from './grafica/scena.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
@@ -26,7 +27,7 @@ function annullaTiroTenuto(){
 }
 export function resetTap(){ tapT=-9; pendingQuick=null; intenzione=null; annullaTiroTenuto(); desktopPass=null; }
 const tiroLecito=p=>ball.holder===p&&ctrl===p&&game.state==='play'&&!game.penalty&&!p.excluded&&!p.isGK&&
-  !(p.freeThrow&&Math.abs(goalX(p.team)-p.x)<6)&&!(p.pressatoUntil>game.time);
+  !tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time);
 const tenutaValida=c=>tiroLecito(c.p)&&game.possT===c.possT&&inputEpoch===c.epoch&&c.p.num===c.numero&&c.p.scheda===c.scheda;
 function verificaIntenzione(){
   if(intenzione && (game.state!=='play'||game.penalty||ctrl!==intenzione.p||ball.holder!==intenzione.p||
@@ -39,13 +40,13 @@ function verificaIntenzione(){
 // interrompe per un vecchio rilascio. Finta e tiro condividono la stessa tenuta.
 function aggiornaTiroTenuto(p,dt,passa,lob){
   if(pressed('shoot')&&tiroLecito(p)&&(!p.act||p.act.done)){
-    tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,
+    tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
       prossimaFinta:game.time+TIRO_COMANDO.primaFinta,act:null};
     p.act=null;p.charging=true;p.chargeT=0;p.mira0=0;
   }
   if(!tiroTenuto)return false;
   if(tiroTenuto.p!==p)return false;
-  if(!tenutaValida(tiroTenuto)||passa||(lob&&p.qte?.tipo==='lob')||pressed('cmd')||(!inp.shoot&&!released('shoot'))){ annullaTiroTenuto();return false; }
+  if(!tenutaValida(tiroTenuto)||passa||lob||pressed('cmd')||(!inp.shoot&&!released('shoot'))){ annullaTiroTenuto();return false; }
   const c=tiroTenuto,aimZ=Math.abs(inp.z)>.3?inp.z:null;
   p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+(inp.shoot?Math.max(0,dt):0));
   if(!p.mira0&&aimZ!==null)p.mira0=Math.sign(aimZ);
@@ -53,12 +54,12 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
     const carica=p.chargeT,kind=shotKind(p),dopoFinta=game.time<(p.fintaFino||0);
     if(p.act===c.act)p.act=null;
     tiroTenuto=null;p.voloPronto=false;pendingQuick=null;tapT=game.time;
-    // v0.88 (Ale): dentro l'area TIRO sceglie da solo la palombella con il portiere fuori dai pali (tocco o tenuto) e, nella controfuga
-    // vera, con un tocco lo schizzo o il colonnello secondo energia e Precisione (controfuga.js); tenuto resta il tiro normale (v0.81).
-    // Prima lo speciale partiva con un tocco durante il tasto a comparsa e la palombella aveva il suo tasto.
-    const scelta=sceltaTiroArea(p);
-    if(scelta==='lob'){ palombella(p,aimZ); return true; }
+    // v0.94: il tocco conserva schizzo/colonnello dalla controfuga iniziale;
+    // altrimenti, dentro l'area, sceglie la palombella con il portiere fuori.
+    // TIRO tenuto prepara sempre il tiro normale; PALOMB. è la scelta esplicita.
     if(carica<TIRO_POLSO){
+      const scelta=sceltaTiroArea(p,{avvio:c.avvio});
+      if(scelta==='lob'){ palombella(p,aimZ); return true; }
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
       const pw=.42;p.chargeT=pw*TIRO_COMANDO.carica;
@@ -124,12 +125,17 @@ export function humanControl(p,dt){
   if(!riceveTaglio)p.cut=null;
   // v0.88: il tasto a comparsa è la PALOMBELLA fuori area (portiere fuori dai pali e tiratore in buona posizione, controfuga.js); il
   // comando palombella (tasto, L, Y del controller) vale solo mentre è comparso
-  if(hasBall&&tiroLecito(p)) aggiornaQte(p); else if(!hasBall) p.qte=null;
-  if(lob&&!(hasBall&&p.qte?.tipo==='lob')) lob=false;
+  const palombaIndicata=p.qte?.tipo==='lob';
+  if(hasBall&&tiroLecito(p)) aggiornaQte(p); else p.qte=null;
+  if(lob&&!(hasBall&&(palombaIndicata||p.qte?.tipo==='lob')&&palombellaDisponibile(p))) lob=false;
   if(aggiornaTiroTenuto(p,dt,passa,lob))return;
+  // Come il rilascio di TIRO, PALOMB. può chiudere la propria finta subito.
+  // I passaggi e i tiri già preparati nascondono il tasto: non promettere un
+  // comando che rimarrebbe ignorato finché un altro gesto possiede la palla.
+  if(lob&&p.act?.kind==='fake'&&!p.act.done){p.act=null;p.fintaPronto=0;}
   if(p.act&&!p.act.done){
     const resto=p.act.wind+p.act.frusta-p.act.t;
-    const lobLecito=!p.isGK&&!(p.freeThrow&&Math.abs(goalX(p.team)-p.x)<6)&&!(p.pressatoUntil>game.time);
+    const lobLecito=!p.isGK&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time);
     if(hasBall&&p===ctrl&&game.state==='play'&&!game.penalty&&resto<=0.2&&resto>0 && (passa||(lob&&lobLecito))){
       intenzione={p,act:p.act,possT:game.possT,epoch:inputEpoch,kind:passa?'pass':'lob',x:ix,z:iz,fino:game.time+0.24};
     }
@@ -138,11 +144,11 @@ export function humanControl(p,dt){
   if(intenzione){
     const c=intenzione; intenzione=null;
     // Un comando nuovo sostituisce quello anticipato; altrimenti si usa la direzione del tocco.
-    if(!passa&&!lob&&!pressed('legacyShoot')&&!pressed('desktopShoot')&&!pressed('cmd')){ passa=c.kind==='pass'; lob=c.kind==='lob'&&p.qte?.tipo==='lob'; ix=c.x; iz=c.z; }
+    if(!passa&&!lob&&!pressed('legacyShoot')&&!pressed('desktopShoot')&&!pressed('cmd')){ passa=c.kind==='pass'; lob=c.kind==='lob'&&palombellaDisponibile(p); ix=c.x; iz=c.z; }
   }
   if(pressed('cmd') && hasBall && fightOn(p,fight.def) && fight.boa===p && !(p.turnedUntil>game.time)){ girata(p,fight.def); return; }
   if(pressed('cmd')){
-    if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Taglio',{p:m}); } }
+    if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Taglio',{p:m}); } }
     else if(ball.holder&&ball.holder.team!==p.team){
       let b=null,bd=1e9;
       for(const m of p.team.players){ if(m===p||m.excluded||m.isGK||MARK[m.i]===ball.holder.i) continue; const d=dist(m,ball.holder); if(d<bd){bd=d;b=m;} }
@@ -151,11 +157,11 @@ export function humanControl(p,dt){
   }
   if(hasBall){
     const aimZ=Math.abs(iz)>0.3?iz:null;
-    const ftBlock = p.freeThrow && Math.abs(goalX(p.team)-p.x)<6;
+    const ftBlock = tiroLiberoVietato(p);
     // v0.79: si ricorda la levetta usata per mirare: se resta tenuta così, chi riceve va lo stesso incontro alla palla (aiutoGuida)
-    if(passa){ pendingQuick=null; const m=humanPassTarget(p,ix,iz), mx=ix, mz=iz;
+    if(passa){ pendingQuick=null; const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
       if(m) startAct(p,'pass',0.05,()=>{ doPass(p,m); if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===m&&Math.hypot(mx,mz)>=0.3) ball.levettaMira={x:mx,z:mz}; },[m.x,m.z]); return; }
-    if(ftBlock && (lob||pressed('shoot'))){ annuncia('avviso','Tiro libero dentro i 6 metri',{dettaglio:'devi passare o uscire oltre i 6',durata:1.6}); return; }
+    if(ftBlock && (lob||pressed('shoot'))){ annuncia('avviso',p.freeThrow?'Tiro libero dentro i 6 metri':'Dopo l’autobattuta devi passare',{dettaglio:p.freeThrow?'devi passare o uscire oltre i 6':'servi un compagno prima del tiro',durata:1.6}); return; }
     if(ftBlock){ p.charging=false; p.chargeT=0; pendingQuick=null; }
     // sotto pressione non si tira: si passa o ci si allontana proteggendo la palla
     if(p.pressatoUntil>game.time && !p.isGK){ p.charging=false; p.chargeT=0; p.voloPronto=false; pendingQuick=null;

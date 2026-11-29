@@ -1,0 +1,2551 @@
+{
+  "casi": [
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "colonnello",
+      "atteso": "colonnello",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.7309129855937195,
+        "oriz": 1,
+        "velocita": 1.3681337121707828,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.557706480415156,
+        "oriz": 0.2000000000000002,
+        "velocita": 0.5481455737267922,
+        "scelta": "lob",
+        "carica": 0.19999999999999998,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "colonnello",
+        "tiene": false,
+        "distanza": 4.310824096048672,
+        "oriz": 1,
+        "velocita": 1.1507093893953693,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "colonnello",
+            "lob": false,
+            "t": 0.5333333333337578,
+            "velocita": 18.885155210828284,
+            "potenza": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "schizzo",
+      "atteso": "schizzo",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.731907268505233,
+        "oriz": 1,
+        "velocita": 1.3308184451482008,
+        "scelta": "schizzo",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: schizzo",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.565611627015655,
+        "oriz": 0.20000000000000154,
+        "velocita": 0.5176497404375873,
+        "scelta": "lob",
+        "carica": 0.1999999999999996,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "schizzo",
+        "tiene": false,
+        "distanza": 4.368818204982303,
+        "oriz": 0.9142857142857146,
+        "velocita": 1.0140602998617634,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: schizzo",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "schizzo",
+            "lob": false,
+            "t": 0.5000000000003979,
+            "velocita": 16.158416589155284,
+            "potenza": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "tenuto",
+      "primaRilascio": {
+        "gesto": "fake",
+        "tiene": true,
+        "distanza": 4.35470918563806,
+        "oriz": 0,
+        "velocita": 0.28753552400700955,
+        "scelta": "lob",
+        "carica": 0.8000000000000029,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "shot",
+        "tiene": false,
+        "distanza": 4.2966774494711055,
+        "oriz": 0.047619047619047186,
+        "velocita": 0.36705547840358216,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "shot",
+            "lob": false,
+            "t": 1.0500000000008356,
+            "velocita": 22.61122394988325,
+            "potenza": 0.8888888888888922
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "palomba-oltre-confine",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 5.990518088512407,
+        "oriz": 1,
+        "velocita": 1.3457835344429523,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 5.94953407887056,
+        "oriz": 0.8666666666666678,
+        "velocita": 1.1229961108210003,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 5.68922959591164,
+        "oriz": 0.047619047619047186,
+        "velocita": 0.3800106515230371,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "PALOMBELLA",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.6666666666671972,
+            "velocita": 8.727297021895623,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "palomba-durante-finta",
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 4.759156329943544,
+        "oriz": 0.7666666666666678,
+        "velocita": 1.0651747852358129,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 4.637162769152823,
+        "oriz": 0,
+        "velocita": 0.012655810078743206,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "PALOMBELLA",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.5333333333337578,
+            "velocita": 7.184184940681923,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "passaggio-occupato",
+      "dopo": {
+        "gesto": "pass",
+        "tiene": true,
+        "distanza": 4.8,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "difensore-rientrato",
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.557575102506287,
+        "oriz": 0.20000000000000712,
+        "velocita": 0.5491823902452102,
+        "scelta": null,
+        "carica": 0.1999999999999982,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "polso",
+        "tiene": false,
+        "distanza": 4.462989537560588,
+        "oriz": 0.047619047619047186,
+        "velocita": 0.40354148071741625,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "polso",
+            "lob": false,
+            "t": 0.48333333333289374,
+            "velocita": 17.127652648583826,
+            "potenza": 0.42
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": 1,
+      "nome": "autobattuta",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.5,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.459156329943545,
+        "oriz": 0.7666666666666678,
+        "velocita": 1.0651747852358129,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.335770013568305,
+        "oriz": 0,
+        "velocita": 0.00012100981808148639,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "colonnello",
+      "atteso": "colonnello",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.730915344818467,
+        "oriz": 1,
+        "velocita": 1.367971441515119,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.558118568952251,
+        "oriz": 0.19999999999998552,
+        "velocita": 0.5451897615301586,
+        "scelta": "lob",
+        "carica": 0.20000000000000362,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "colonnello",
+        "tiene": false,
+        "distanza": 4.3190832757111535,
+        "oriz": 1,
+        "velocita": 1.1372324123011666,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "colonnello",
+            "lob": false,
+            "t": 0.5333333333328483,
+            "velocita": 18.87934297863303,
+            "potenza": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "schizzo",
+      "atteso": "schizzo",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.731907273600951,
+        "oriz": 1,
+        "velocita": 1.3308180875003892,
+        "scelta": "schizzo",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: schizzo",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.565612058549528,
+        "oriz": 0.19999999999998552,
+        "velocita": 0.5176485712309286,
+        "scelta": "lob",
+        "carica": 0.20000000000000362,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "schizzo",
+        "tiene": false,
+        "distanza": 4.368811401039268,
+        "oriz": 0.9142857142857126,
+        "velocita": 1.0140880292871708,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: schizzo",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "schizzo",
+            "lob": false,
+            "t": 0.49999999999954525,
+            "velocita": 16.08681685424897,
+            "potenza": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "tenuto",
+      "primaRilascio": {
+        "gesto": "fake",
+        "tiene": true,
+        "distanza": 4.354709534472912,
+        "oriz": 0,
+        "velocita": 0.28753618697058725,
+        "scelta": "lob",
+        "carica": 0.8000000000000136,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "shot",
+        "tiene": false,
+        "distanza": 4.296676927863633,
+        "oriz": 0.047619047619048484,
+        "velocita": 0.3670574871643187,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "palombella",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "shot",
+            "lob": false,
+            "t": 1.049999999999045,
+            "velocita": 22.687150994575923,
+            "potenza": 0.8888888888889039
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "palomba-oltre-confine",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 5.990517752323109,
+        "oriz": 1,
+        "velocita": 1.3457898506333086,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 5.949533354072715,
+        "oriz": 0.8666666666666643,
+        "velocita": 1.1230029405553763,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 5.68920806163399,
+        "oriz": 0.047619047619048484,
+        "velocita": 0.38002908346238,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "palombella",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.6666666666660603,
+            "velocita": 8.492624000711624,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "palomba-durante-finta",
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 4.7591563299435435,
+        "oriz": 0.7666666666666643,
+        "velocita": 1.0651747852358047,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 4.637162769152825,
+        "oriz": 0,
+        "velocita": 0.012655810078741534,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "palombella",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.5333333333328483,
+            "velocita": 7.501858537950381,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "passaggio-occupato",
+      "dopo": {
+        "gesto": "pass",
+        "tiene": true,
+        "distanza": 4.8,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "difensore-rientrato",
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.55757510807051,
+        "oriz": 0.20000000000001847,
+        "velocita": 0.5491824026465713,
+        "scelta": null,
+        "carica": 0.19999999999999538,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "polso",
+        "tiene": false,
+        "distanza": 4.462989473824375,
+        "oriz": 0.04761904761904589,
+        "velocita": 0.403541801796013,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "polso",
+            "lob": false,
+            "t": 0.48333333333289374,
+            "velocita": 17.083127496497912,
+            "potenza": 0.42
+          }
+        ]
+      }
+    },
+    {
+      "width": 844,
+      "dir": -1,
+      "nome": "autobattuta",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.5,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.4591563299435455,
+        "oriz": 0.7666666666666716,
+        "velocita": 1.0651747852358207,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.335770013568305,
+        "oriz": 0,
+        "velocita": 0.000121009818081539,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "colonnello",
+      "atteso": "colonnello",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.73091553047636,
+        "oriz": 1,
+        "velocita": 1.367958680854174,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.558150119706591,
+        "oriz": 0.20000000000002946,
+        "velocita": 0.5449653417097851,
+        "scelta": "lob",
+        "carica": 0.19999999999999266,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "colonnello",
+        "tiene": false,
+        "distanza": 4.319706958002457,
+        "oriz": 1,
+        "velocita": 1.1361948953958876,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "colonnello",
+            "lob": false,
+            "t": 0.5333333333328483,
+            "velocita": 19.007424947586504,
+            "potenza": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "schizzo",
+      "atteso": "schizzo",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.731907274107016,
+        "oriz": 1,
+        "velocita": 1.3308180863253856,
+        "scelta": "schizzo",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: schizzo",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.56561201305297,
+        "oriz": 0.20000000000002946,
+        "velocita": 0.5176487726599623,
+        "scelta": "lob",
+        "carica": 0.19999999999999266,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "schizzo",
+        "tiene": false,
+        "distanza": 4.368811579766235,
+        "oriz": 0.9142857142857178,
+        "velocita": 1.0140864478617277,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: schizzo",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "schizzo",
+            "lob": false,
+            "t": 0.49999999999954525,
+            "velocita": 16.157129084351933,
+            "potenza": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "tenuto",
+      "primaRilascio": {
+        "gesto": "fake",
+        "tiene": true,
+        "distanza": 4.354709743787466,
+        "oriz": 0,
+        "velocita": 0.2875361529603128,
+        "scelta": "lob",
+        "carica": 0.7999999999999706,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "shot",
+        "tiene": false,
+        "distanza": 4.296677133127477,
+        "oriz": 0.04761904761904589,
+        "velocita": 0.36705747716115117,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "shot",
+            "lob": false,
+            "t": 1.049999999999045,
+            "velocita": 22.628258296533716,
+            "potenza": 0.8888888888888562
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "palomba-oltre-confine",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 5.990518144009077,
+        "oriz": 1,
+        "velocita": 1.3457824999971664,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 5.949534195288694,
+        "oriz": 0.8666666666666716,
+        "velocita": 1.1229949946883575,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 5.689233703436048,
+        "oriz": 0.04761904761904589,
+        "velocita": 0.3800064321854414,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "PALOMBELLA",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.6666666666660603,
+            "velocita": 9.067502755785169,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "palomba-durante-finta",
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 4.759156329943545,
+        "oriz": 0.7666666666666716,
+        "velocita": 1.0651747852358207,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 4.637162769152822,
+        "oriz": 0,
+        "velocita": 0.012655810078744844,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "PALOMBELLA",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.5333333333328483,
+            "velocita": 7.116028948556188,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "passaggio-occupato",
+      "dopo": {
+        "gesto": "pass",
+        "tiene": true,
+        "distanza": 4.8,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "difensore-rientrato",
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.557575111293117,
+        "oriz": 0.20000000000002946,
+        "velocita": 0.5491823593782266,
+        "scelta": null,
+        "carica": 0.19999999999999266,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "polso",
+        "tiene": false,
+        "distanza": 4.462989547194523,
+        "oriz": 0.04761904761904589,
+        "velocita": 0.4035414684604897,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "polso",
+            "lob": false,
+            "t": 0.48333333333289374,
+            "velocita": 17.055545798862788,
+            "potenza": 0.42
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": 1,
+      "nome": "autobattuta",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.5,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.4591563299435455,
+        "oriz": 0.7666666666666716,
+        "velocita": 1.0651747852358207,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.335770013568305,
+        "oriz": 0,
+        "velocita": 0.000121009818081539,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "colonnello",
+      "atteso": "colonnello",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.730915343954573,
+        "oriz": 1,
+        "velocita": 1.3679714730340462,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.558118566313346,
+        "oriz": 0.20000000000002946,
+        "velocita": 0.5451897591749252,
+        "scelta": "lob",
+        "carica": 0.19999999999999266,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "colonnello",
+        "tiene": false,
+        "distanza": 4.3190833394034085,
+        "oriz": 1,
+        "velocita": 1.1372323516701697,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "COLONNELLO",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "colonnello",
+            "lob": false,
+            "t": 0.5333333333328483,
+            "velocita": 18.927377648373238,
+            "potenza": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "schizzo",
+      "atteso": "schizzo",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.731907273016305,
+        "oriz": 1,
+        "velocita": 1.3308181088766857,
+        "scelta": "schizzo",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: schizzo",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.565612056933554,
+        "oriz": 0.20000000000002946,
+        "velocita": 0.5176485661558243,
+        "scelta": "lob",
+        "carica": 0.19999999999999266,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "schizzo",
+        "tiene": false,
+        "distanza": 4.36881144342277,
+        "oriz": 0.9142857142857178,
+        "velocita": 1.014087974987536,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: schizzo",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "schizzo",
+            "lob": false,
+            "t": 0.49999999999954525,
+            "velocita": 16.15768347094378,
+            "potenza": 0.85
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "tenuto",
+      "primaRilascio": {
+        "gesto": "fake",
+        "tiene": true,
+        "distanza": 4.354709526763994,
+        "oriz": 0,
+        "velocita": 0.2875361937751912,
+        "scelta": "lob",
+        "carica": 0.7999999999999706,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "shot",
+        "tiene": false,
+        "distanza": 4.2966769184030555,
+        "oriz": 0.04761904761905109,
+        "velocita": 0.36705749567825136,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "shot",
+            "lob": false,
+            "t": 1.049999999999045,
+            "velocita": 22.66974964860201,
+            "potenza": 0.8888888888888562
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "palomba-oltre-confine",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 5.9905177533393745,
+        "oriz": 1,
+        "velocita": 1.345789831928596,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": true,
+        "larghezza": 46,
+        "altezza": 46,
+        "qte": "lob",
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 5.949533356125777,
+        "oriz": 0.8666666666666569,
+        "velocita": 1.1230029207251229,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 5.689208125995577,
+        "oriz": 0.04761904761905109,
+        "velocita": 0.38002901990576654,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "palombella",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.6666666666660603,
+            "velocita": 8.516189915141693,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "palomba-durante-finta",
+      "primaRilascio": {
+        "gesto": "lob",
+        "tiene": true,
+        "distanza": 4.759156329943542,
+        "oriz": 0.766666666666657,
+        "velocita": 1.0651747852357885,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "lob",
+        "tiene": false,
+        "distanza": 4.637162769152826,
+        "oriz": 0,
+        "velocita": 0.012655810078738196,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "PALOMBELLA",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "lob",
+            "lob": true,
+            "t": 0.5333333333328483,
+            "velocita": 7.284386668618248,
+            "potenza": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "passaggio-occupato",
+      "dopo": {
+        "gesto": "pass",
+        "tiene": true,
+        "distanza": 4.8,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": "colonnello",
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: colonnello",
+        "lanci": []
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "difensore-rientrato",
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 4.557575103146061,
+        "oriz": 0.19999999999994156,
+        "velocita": 0.5491824223647687,
+        "scelta": null,
+        "carica": 0.20000000000001458,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "Rilascia",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": "polso",
+        "tiene": false,
+        "distanza": 4.468415282064229,
+        "oriz": 0.04761904761905109,
+        "velocita": 0.40917030182062775,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": [
+          {
+            "kind": "shot",
+            "gesto": "polso",
+            "lob": false,
+            "t": 0.46666666666624224,
+            "velocita": 17.114492819070573,
+            "potenza": 0.42
+          }
+        ]
+      }
+    },
+    {
+      "width": 667,
+      "dir": -1,
+      "nome": "autobattuta",
+      "prima": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.5,
+        "oriz": 0.9,
+        "velocita": 1.4,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "primaRilascio": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.459156329943542,
+        "oriz": 0.766666666666657,
+        "velocita": 1.0651747852357885,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      },
+      "dopo": {
+        "gesto": null,
+        "tiene": true,
+        "distanza": 7.335770013568308,
+        "oriz": 0,
+        "velocita": 0.00012100981808141394,
+        "scelta": null,
+        "carica": 0,
+        "bottone": false,
+        "larghezza": 0,
+        "altezza": 0,
+        "qte": null,
+        "scritta": "tocco: polso",
+        "lanci": []
+      }
+    }
+  ],
+  "tocchi": [
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "lob",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": null,
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1,
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        1
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": null,
+      "attivi": [],
+      "cambiati": [
+        1
+      ]
+    },
+    {
+      "tipo": "touchstart",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [
+        2
+      ],
+      "cambiati": [
+        2
+      ]
+    },
+    {
+      "tipo": "touchend",
+      "vero": true,
+      "tasto": "shoot",
+      "attivi": [],
+      "cambiati": [
+        2
+      ]
+    }
+  ],
+  "errori": []
+}

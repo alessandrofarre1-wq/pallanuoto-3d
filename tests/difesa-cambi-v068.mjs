@@ -26,7 +26,10 @@ const stub=new Map([
   ['cronaca.js','export const annuncia=()=>{};'],
   ['replay.js','export const registraTiroReplay=()=>{};'],
   ['palla.js','export const RAGGIO=.1106,QUOTA_GALLEGGIA=.15,passoPalla=()=>{},velocitaDiLancio=()=>20;'],
-  ['regole.js',`export const ${['doFake','falloSenzaPalla','timeout','controllaInterferenza','anticipoBattuto','cornerThrow','giveBall','goalScored','goalThrow','sfondamento','sideOut'].map(n=>n+'=()=>{}').join(',')};`],
+  // Le scene dei cambi non contengono tiri liberi o autobattute: le nuove
+  // dipendenze delle regole restano neutre, come gli altri servizi estranei.
+  ['regole.js',`export const targetDopoFallo=()=>null,tiroLiberoVietato=()=>false,autoBatti=()=>false,controllaAutoBattuta=()=>false;
+    export const ${['doFake','falloSenzaPalla','timeout','controllaInterferenza','anticipoBattuto','cornerThrow','giveBall','goalScored','goalThrow','sfondamento','sideOut'].map(n=>n+'=()=>{}').join(',')};`],
 ]);
 registerHooks({load(url,context,next){
   const base=new URL('../src/',import.meta.url).href;

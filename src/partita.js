@@ -4,7 +4,7 @@ import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
 import { DIFF, GW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
 import { movePlayer, separate, updateBall } from './fisica.js';
 import { annuncia } from './cronaca.js';
-import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, closestTo, steer, uomoDi } from './ia.js';
+import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, closestTo, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { endMatch } from './menu.js';
@@ -238,8 +238,9 @@ export function update(dt){
           // stessa regola del giocatore: disturbo a tocchi; il terzo tocco ravvicinato è fallo, e il computer insiste di rado
           // (di più chi ha poca Disciplina)
           const recenti=(p.colpi||[]).filter(t=>game.time-t<1.5).length;
+          const finale=intensitaContrastoFinale(p,c,lato,palla);
           // (tarato sulla v0.28: circa 30 falli e 12-13 espulsioni per squadra a partita, come prima del contrasto a tocchi)
-          if(rnd()<dt*CONTR_AI.ritmo*(recenti>=1?CONTR_AI.insiste:1)*voglia*(p.team.defPlay===2?1.2:1) && (recenti<2 || rnd()<CONTR_AI.fallo+CONTR_AI.indisciplina*(1-dis))) contrasto(p,c);
+          if(rnd()<dt*CONTR_AI.ritmo*finale.ritmo*(recenti>=1?CONTR_AI.insiste:1)*voglia*(p.team.defPlay===2?1.2:1) && (recenti<2 || rnd()<CONTR_AI.fallo+finale.fallo+CONTR_AI.indisciplina*(1-dis))) contrasto(p,c);
         }
       }
       if(game.state!=='play') return;

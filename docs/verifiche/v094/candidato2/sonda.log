@@ -1,0 +1,11 @@
+Seme33: 1°tempo
+Seme33: 2°tempo
+Seme33: 3°tempo
+Seme33: 4°tempo
+{"seme":33,"stato":"over","possessi":45,"azioni":69,"passaggi":429,"ritorni":163,"ritorniSenzaProgresso":84,"scadenze":0,"passaggiUltimi3s":3,"entrate":35,"entrateRicevute":1,"entrateConTiro":1,"blocchi":20,"blocchiFatti":10,"blocchiConRicezione":2,"blocchiConTiro":1,"passaggiBoa":39,"entrateConScarico":0,"squadre":[{"squadra":"ITA","gol":4,"tiri":15},{"squadra":"HUN","gol":7,"tiri":16}],"errori":[]}
+Seme40: 1°tempo
+Seme40: 2°tempo
+Seme40: 3°tempo
+Seme40: 4°tempo
+{"seme":40,"stato":"over","possessi":45,"azioni":68,"passaggi":442,"ritorni":164,"ritorniSenzaProgresso":97,"scadenze":0,"passaggiUltimi3s":2,"entrate":34,"entrateRicevute":2,"entrateConTiro":2,"blocchi":11,"blocchiFatti":8,"blocchiConRicezione":1,"blocchiConTiro":1,"passaggiBoa":28,"entrateConScarico":0,"squadre":[{"squadra":"ITA","gol":6,"tiri":18},{"squadra":"HUN","gol":13,"tiri":18}],"errori":[]}
+Sondacompleto in147.28s · /tmp/v094-finale.json
