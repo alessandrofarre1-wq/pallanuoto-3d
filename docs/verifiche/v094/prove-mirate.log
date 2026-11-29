@@ -1,0 +1,23 @@
+
+> pallanuoto-3d@0.94.0 prove
+> node tests/prove.mjs --solo=lint,tattica,entrate,entrate-integrazione,attacco,uomo-movimento,difesa-coordinata,cambi-marcatura,ritmo-attacco,schemi-attacco
+
+costruisco il gioco, poi 10 passi della CI (la verifica a parte: npm run verifica)
+ 1/10 npm run lint ... PASS (3 s)
+ 2/10 npm run tattica -- --no-build ... PASS (7 s)
+ 3/10 npm run entrate -- --no-build ... PASS (6 s)
+ 4/10 npm run entrate-integrazione -- --no-build ... PASS (14 s)
+ 5/10 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... PASS (8 s)
+ 6/10 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... PASS (6 s)
+ 7/10 npm run difesa-coordinata -- --misure=tests/screenshot/difesa-v093.json ... PASS (7 s)
+ 8/10 npm run cambi-marcatura -- --no-build ... PASS (10 s)
+ 9/10 npm run attacco -- --no-build ... PASS (11 s)
+10/10 npm run uomo-movimento -- --no-build ... PASS (11 s)
+
+RIEPILOGO: 10 PASS, 0 FAIL su 10 passi in 1.4 minuti
+registri completi: /tmp/prove-cMSHQQ
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

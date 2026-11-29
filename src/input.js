@@ -15,6 +15,8 @@ addEventListener('keydown',e=>{
   const pausaReplay=e.target?.closest?.('#replayOverlay')&&['Escape','KeyP'].includes(e.code);
   if((editing(e)&&!pausaReplay)||e.isComposing||(e.repeat&&!keys[e.code])) return;
   keys[e.code]=true;
+  if(['KeyR','Digit5'].includes(e.code)&&!e.repeat&&game.state==='play'&&chiamaAttacco(teams[0],'P'))
+    annuncia('avviso','Blocco e uscita: aspetta il blocco, poi scegli chi riceve',{durata:1.4,registro:false});
   if(['play','stop','countdown'].includes(game.state)&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   if(e.code==='KeyB' && !e.repeat && ['play','stop','countdown'].includes(game.state)) cambioRapido();      // cambio consigliato, subito
   if((e.code==='Escape'||e.code==='KeyP') && !e.repeat){ if(registroAperto()) chiudiRegistro(); else togglePause(); }
@@ -134,7 +136,8 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
     e.preventDefault();e.stopPropagation();
     if(chiamaAttacco(teams[0],b.dataset.chiamata)){
       $('chiamateAttacco').hidden=true;document.body.classList.remove('chiamate-visibili');
-      annuncia('avviso',`${CHIAMATE[b.dataset.chiamata].nome}: prepara l’appoggio`,{durata:1.4,registro:false});
+      const c=CHIAMATE[b.dataset.chiamata];
+      annuncia('avviso',`${c.nome}: ${c.id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio'}`,{durata:1.4,registro:false});
     }
   };
   $('chiamateAttacco').addEventListener('pointerdown',chiama);

@@ -11,7 +11,8 @@ const originale=prima?fs.readFileSync(prima,'utf8'):null;
 const stub=new Map([
   ['grafica/modello.js','export const makePlayerMesh=()=>({g:{visible:true}}),coloraGiocatore=()=>{};'],
   ['grafica/costumi.js','export const profiloCostume=()=>({});'],
-  ['grafica/scena.js','export const spawnFoam=()=>{};'],
+  // Input sempre neutro: questa suite di rimesse non usa mira o rendering.
+  ['grafica/scena.js','export const camera=null,spawnFoam=()=>{};'],
   ['cronaca.js','export const eventi=[];export const annuncia=(tipo,testo,opzioni={})=>eventi.push({tipo,testo,...opzioni});'],
   ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=()=>false,released=()=>false,rumble=()=>{},pollInput=()=>{};'],
   ['menu.js','export const endMatch=()=>{};'],

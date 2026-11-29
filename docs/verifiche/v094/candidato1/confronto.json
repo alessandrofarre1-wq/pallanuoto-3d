@@ -1,0 +1,207 @@
+{
+  "metodo": "stessi due semi33/40;4x180s;diagnostica non bilanciamento",
+  "prima": {
+    "possessi": 84,
+    "azioni": 125,
+    "passaggi": 977,
+    "ritorni": 403,
+    "ritorniSenzaProgresso": 259,
+    "scadenze": 1,
+    "passaggiUltimi3s": 25,
+    "entrate": 73,
+    "entrateRicevute": 2,
+    "entrateConTiro": 1,
+    "blocchi": 25,
+    "blocchiFatti": 0,
+    "blocchiConRicezione": 3,
+    "blocchiConTiro": 1,
+    "passaggiBoa": 85,
+    "entrateConScarico": 1,
+    "secondiSchierata": 654.6166,
+    "secondiCoppiaSotto1": 34.1333,
+    "secondiCoppiaSotto16": 124.25,
+    "coppieSecondiSotto1": 34.3667,
+    "coppieSecondiSotto16": 135.3834,
+    "gol": 25,
+    "tiri": 57,
+    "ritorniSenzaProgressoPct": 26.509723643807575,
+    "ritorniPct": 41.24872057318321,
+    "coppiaSotto1Pct": 5.214242962980163,
+    "coppiaSotto16Pct": 18.98057580574645,
+    "coppieMedie1": 0.052498974208720045,
+    "coppieMedie16": 0.20681327054645424,
+    "tiriPerSquadra": 14.25,
+    "golPerSquadra": 6.25,
+    "conversionePct": 43.85964912280702
+  },
+  "dopo": {
+    "possessi": 96,
+    "azioni": 135,
+    "passaggi": 990,
+    "ritorni": 359,
+    "ritorniSenzaProgresso": 223,
+    "scadenze": 0,
+    "passaggiUltimi3s": 13,
+    "entrate": 71,
+    "entrateRicevute": 5,
+    "entrateConTiro": 2,
+    "blocchi": 9,
+    "blocchiFatti": 1,
+    "blocchiConRicezione": 2,
+    "blocchiConTiro": 0,
+    "passaggiBoa": 94,
+    "entrateConScarico": 3,
+    "secondiSchierata": 625.2665999999999,
+    "secondiCoppiaSotto1": 13.5167,
+    "secondiCoppiaSotto16": 46.8834,
+    "coppieSecondiSotto1": 13.75,
+    "coppieSecondiSotto16": 52.900000000000006,
+    "gol": 34,
+    "tiri": 65,
+    "ritorniSenzaProgressoPct": 22.525252525252526,
+    "ritorniPct": 36.26262626262626,
+    "coppiaSotto1Pct": 2.1617498839694944,
+    "coppiaSotto16Pct": 7.498145591016697,
+    "coppieMedie1": 0.02199061968126876,
+    "coppieMedie16": 0.08460391135557219,
+    "tiriPerSquadra": 16.25,
+    "golPerSquadra": 8.5,
+    "conversionePct": 52.30769230769231
+  },
+  "perSeme": [
+    {
+      "seme": 33,
+      "prima": {
+        "possessi": 43,
+        "azioni": 60,
+        "passaggi": 496,
+        "ritorni": 203,
+        "ritorniSenzaProgresso": 133,
+        "scadenze": 0,
+        "passaggiUltimi3s": 13,
+        "entrate": 39,
+        "entrateRicevute": 1,
+        "entrateConTiro": 0,
+        "blocchi": 10,
+        "blocchiFatti": 0,
+        "blocchiConRicezione": 2,
+        "blocchiConTiro": 0,
+        "passaggiBoa": 42,
+        "entrateConScarico": 1,
+        "sovrapposizione1Pct": 2.195475019939123,
+        "sovrapposizione16Pct": 18.12951614299565,
+        "squadre": [
+          {
+            "squadra": "ITA",
+            "gol": 3,
+            "tiri": 13
+          },
+          {
+            "squadra": "HUN",
+            "gol": 8,
+            "tiri": 13
+          }
+        ]
+      },
+      "dopo": {
+        "possessi": 49,
+        "azioni": 72,
+        "passaggi": 502,
+        "ritorni": 184,
+        "ritorniSenzaProgresso": 109,
+        "scadenze": 0,
+        "passaggiUltimi3s": 8,
+        "entrate": 37,
+        "entrateRicevute": 3,
+        "entrateConTiro": 1,
+        "blocchi": 5,
+        "blocchiFatti": 0,
+        "blocchiConRicezione": 1,
+        "blocchiConTiro": 0,
+        "passaggiBoa": 48,
+        "entrateConScarico": 2,
+        "sovrapposizione1Pct": 1.74960503075217,
+        "sovrapposizione16Pct": 6.6441496314546935,
+        "squadre": [
+          {
+            "squadra": "ITA",
+            "gol": 7,
+            "tiri": 14
+          },
+          {
+            "squadra": "HUN",
+            "gol": 9,
+            "tiri": 19
+          }
+        ]
+      }
+    },
+    {
+      "seme": 40,
+      "prima": {
+        "possessi": 41,
+        "azioni": 65,
+        "passaggi": 481,
+        "ritorni": 200,
+        "ritorniSenzaProgresso": 126,
+        "scadenze": 1,
+        "passaggiUltimi3s": 12,
+        "entrate": 34,
+        "entrateRicevute": 1,
+        "entrateConTiro": 1,
+        "blocchi": 15,
+        "blocchiFatti": 0,
+        "blocchiConRicezione": 1,
+        "blocchiConTiro": 1,
+        "passaggiBoa": 43,
+        "entrateConScarico": 0,
+        "sovrapposizione1Pct": 8.63379763616395,
+        "sovrapposizione16Pct": 19.944626405802175,
+        "squadre": [
+          {
+            "squadra": "ITA",
+            "gol": 5,
+            "tiri": 12
+          },
+          {
+            "squadra": "HUN",
+            "gol": 9,
+            "tiri": 19
+          }
+        ]
+      },
+      "dopo": {
+        "possessi": 47,
+        "azioni": 63,
+        "passaggi": 488,
+        "ritorni": 175,
+        "ritorniSenzaProgresso": 114,
+        "scadenze": 0,
+        "passaggiUltimi3s": 5,
+        "entrate": 34,
+        "entrateRicevute": 2,
+        "entrateConTiro": 1,
+        "blocchi": 4,
+        "blocchiFatti": 1,
+        "blocchiConRicezione": 1,
+        "blocchiConTiro": 0,
+        "passaggiBoa": 46,
+        "entrateConScarico": 1,
+        "sovrapposizione1Pct": 2.556221248497183,
+        "sovrapposizione16Pct": 8.31552071735831,
+        "squadre": [
+          {
+            "squadra": "ITA",
+            "gol": 6,
+            "tiri": 13
+          },
+          {
+            "squadra": "HUN",
+            "gol": 12,
+            "tiri": 19
+          }
+        ]
+      }
+    }
+  ]
+}

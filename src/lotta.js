@@ -6,13 +6,14 @@ import { spawnFoam } from './grafica/scena.js';
 import { annuncia } from './cronaca.js';
 import { aiPass, aiShoot, closestTo } from './ia.js';
 import { inp } from './input.js';
-import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle } from './regole.js';
+import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
 import { bestPassTarget } from './tiri.js';
-import { avviaGirata, boaFrontePorta, difensoreCentro, leggiCentro } from './centroboa.js';
+import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
+import { pianoAttacco } from './ritmo-attacco.js';
 import { azioneAperta, chiudiAzione } from './statistiche.js';
-import { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_PALLA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_PALLA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
 export function fightOn(a,b){
@@ -68,8 +69,9 @@ function lottaSenzaPalla(b,d,lettura,dt){
 export function boaHold(b,d,dt){
   fight.holdT+=dt;
   if(b.act) return;
-  if(b.girata) return;
-  if(b.turnedUntil>game.time&&leggiCentro(b,d,b).spalle) b.turnedUntil=0;
+  const vietato=tiroLiberoVietato(b);
+  if(b.girata){if(!vietato)return;b.girata=null;}
+  if(b.turnedUntil>game.time&&!girataAncoraAperta(b,d)){b.turnedUntil=0;b.giroRuotaUntil=0;}
   const fronte=boaFrontePorta(b);
   if(fronte||b.turnedUntil>game.time){
     // La finestra nasce dall'aggiramento fisico. Il rigore richiede un contrasto effettivo,
@@ -78,7 +80,8 @@ export function boaHold(b,d,dt){
     // v0.81: girato con il marcatore ancora nella lotta gli serve un attimo per alzarsi e tirare (CENTRO_PALLA.girarsi): se intanto
     // il marcatore rientra tra lui e la porta si torna alla lotta
     const pronto=ball.holdTime>=(dist(b,d)<CENTRO_PALLA.addosso?CENTRO_PALLA.girarsi:.12);
-    if(b!==ctrl&&!b.freeThrow&&b.pressatoUntil<=game.time&&(!fronte||pronto)){
+    if(b!==ctrl&&vietato){scaricaRipresa(b,dt);return;}
+    if(b!==ctrl&&!vietato&&b.pressatoUntil<=game.time&&fronte&&pronto){
       b.motivoTiro=fronte?'boa fronte porta':'girata'; aiShoot(b,0.75,false);
     }
     return;
@@ -103,14 +106,25 @@ export function boaHold(b,d,dt){
     if(r<(rE+rF+rO+rS)*dt){ giveBall(d); annuncia('possesso','Palla rubata al centroboa',{p:d}); return; }
   }
   if(b===ctrl) return;
+  if(vietato){scaricaRipresa(b,dt);return;}
+  // Quando finiscono i secondi utili si conclude di spalle: una nuova girata
+  // o lo scarico potrebbero consumare tutto il tempo rimasto prima della sirena.
+  if(pianoAttacco(b.team).chiusura<=FINE_AZIONE.secondi&&ball.holdTime>=.3&&b.pressatoUntil<=game.time&&b.stunUntil<=game.time){
+    b.motivoTiro='fine azione centroboa';aiShoot(b,.75,false);return;
+  }
   // centroboa gestito dal computer: beduina o sciarpa di spalle, girata o scarico (v0.81, CENTRO_PALLA; prima la girata al
   // 35% e il tiro al 15% solo dopo 0,8 s: le girate finivano in tiri di fronte e le beduine erano zero)
   fight.decT-=dt; if(fight.decT>0) return;
   fight.decT=0.45+rnd()*0.4;
   const C=CENTRO_PALLA;
-  if(fight.holdT>C.tiroDa&&!b.freeThrow&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
+  if(fight.holdT>C.tiroDa&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
   if(fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata){ girata(b,d); return; }
   if(fight.holdT>C.scarico||(v<-0.4&&rnd()<0.5)){ const m=bestPassTarget(b); if(m) aiPass(b,m); }
+}
+function scaricaRipresa(b,dt){
+  fight.decT-=dt;if(fight.decT>0)return;
+  fight.decT=.2;
+  const m=bestPassTarget(b,false);if(m)aiPass(b,m);
 }
 export function girata(b,d){
   if(!avviaGirata(b,d)) return false;

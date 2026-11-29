@@ -14,7 +14,7 @@ import { nomePosizione, numeroPosizione } from './schemi.js';
 import { postoAttacco } from './entrate.js';
 import { etichettaChiamata, offertaChiamate } from './chiamate-attacco.js';
 import { prontezzaTiro } from './tiro-comando.js';
-import { sceltaTiroArea } from './controfuga.js';
+import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, ultimoBip=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
@@ -51,7 +51,8 @@ export function updateHUD(){
     ultimoBip=urg?n:null; }
   // tasto a comparsa (v0.88: la PALOMBELLA fuori area, controfuga.js): pillola con il tasto, sul telefono compare il pulsante PALOMB.
   // illuminato (body.palomba); prima era il tocco di TIRO per lo schizzo o il colonnello in controfuga
-  { const q=ctrl&&ctrl.qte&&ctrl.qte.tipo==='lob'&&game.state==='play'&&ball.holder===ctrl?ctrl.qte:null, el=$('qte'), b=document.querySelector('.tb[data-b="lob"]');
+  { const q=ctrl&&ctrl.qte&&ctrl.qte.tipo==='lob'&&palombellaDisponibile(ctrl)&&
+      (!ctrl.act||ctrl.act.done||ctrl.act.kind==='fake')?ctrl.qte:null, el=$('qte'), b=document.querySelector('.tb[data-b="lob"]');
     const t=q?`Palombella!<small>(L) · il portiere è fuori dai pali</small>`:"";
     if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=t; el.classList.toggle('on',!!q); }
     if(document.body.classList.contains('palomba')!==!!q) document.body.classList.toggle('palomba',!!q);
@@ -96,7 +97,7 @@ export function updateHUD(){
     const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:'tocco: polso';
     const small=btn.querySelector('small'); if(small.textContent!==label) small.textContent=label;
     const stato=carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
-    const aria=stato||'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare';
+    const aria=stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
     if(btn.getAttribute('aria-label')!==aria) btn.setAttribute('aria-label',aria);
     if($('tiroStato').textContent!==stato) $('tiroStato').textContent=stato;
   }
@@ -163,6 +164,7 @@ function aggiornaChiamate(){
   const el=$('chiamateAttacco');if(!el)return;
   const opzioni=offertaChiamate(teams[0]);
   const visibile=opzioni.length>0;
+  el.classList.toggle('quattro',opzioni.length===4);
   el.hidden=!visibile;
   document.body.classList.toggle('chiamate-visibili',visibile);
   const stato=$('tCambi')?.dataset.stato;

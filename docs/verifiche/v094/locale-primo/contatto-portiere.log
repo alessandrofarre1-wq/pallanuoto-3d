@@ -1,0 +1,22 @@
+
+> pallanuoto-3d@0.94.0 contatto-portiere
+> node tests/contatto-portiere-v071.mjs && node tests/profilo-portiere-v071.mjs && node tests/decisione-parata-v071.mjs && node tests/deviazione-tiro-v071.mjs && node tests/lettura-portiere-v071.mjs
+
+PASS contatto portiere v0.71: 51 scene, sweep3D relativo, 30/60/120Hz, lati liberi e nessun riurto uscente
+PASS profilo portiere v0.71: 26 sfere, portata, reazione ravvicinata/deviazione, raccordo e recupero, due versi, 30/60/120Hz e indipendenza dal rendering; massimo mano 6.6481m/s
+PASS decisione parata: finte facoltative, portata, respinte e prese ravvicinate
+PASS deviazione tiro: piena indietro, sfiorata ancora in porta, simmetria ed energia
+<anonymous_script>:4
+  const dopoFallo=targetDopoFallo(p);if(dopoFallo)return dopoFallo;
+                  ^
+
+ReferenceError: targetDopoFallo is not defined
+    at aiTarget (eval at <anonymous> (file:///workspace/pallanuoto-v094/tests/lettura-portiere-v071.mjs:22:16), <anonymous>:4:19)
+    at file:///workspace/pallanuoto-v094/tests/lettura-portiere-v071.mjs:46:22
+
+Node.js v24.22.1
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

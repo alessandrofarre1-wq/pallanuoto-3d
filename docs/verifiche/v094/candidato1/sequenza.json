@@ -1,0 +1,3105 @@
+{
+  "metodo": "una sequenza CPU vera: prima entrata con vantaggio effettivo o blocco in corso a difesa schierata, altrimenti prima entrata dopo300s. Prenotata prima del servizio, cinque foto a0/1/2/3/5s di RAF. Camera originale e rig aggiornati ogni tick; GPU riattivata solo per snapshot canvas. Registrati sia offsetRAF sia tempo effettivo (stop/replay possono differire). Nessun esito imposto.",
+  "foto": [
+    {
+      "seme": 33,
+      "file": "seme-33-entrata-t0.png",
+      "iniziale": {
+        "periodo": 1,
+        "clock": 157.35,
+        "shot": 19.5,
+        "tempo": 26.8667,
+        "punteggio": [
+          0,
+          0
+        ],
+        "frame": 1877,
+        "giocatore": {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014
+        },
+        "motivo": "blocco-reale",
+        "secondoDalTaglio": 0,
+        "vantaggio": -0.3481,
+        "spazio": 1.6783,
+        "marcatore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817
+        },
+        "passaggi": 5
+      },
+      "offsetSecondi": 0,
+      "offsetGioco": 0,
+      "frame": 1877,
+      "periodo": 1,
+      "clock": 157.35,
+      "shot": 19.5,
+      "tempo": 26.8667,
+      "punteggio": [
+        0,
+        0
+      ],
+      "stato": "play",
+      "replayAttivo": false,
+      "possesso": "HUN",
+      "stessoPossesso": true,
+      "entrante": {
+        "id": "HUN:p_4955d61c5b5148b0",
+        "uid": 11,
+        "num": 4,
+        "nome": "Nagy Akos",
+        "posto": 4,
+        "x": -5.975,
+        "z": -4.091,
+        "distanzaPorta": 7.7014,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.3343,
+        "vz": -0.5681,
+        "target": {
+          "x": -5.0722,
+          "z": -0.5141,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": {
+          "tipo": "libera",
+          "fase": 0,
+          "tratto": null,
+          "t0": 26.8667,
+          "x": -9.9,
+          "z": -1.7,
+          "guarda": null,
+          "via": {
+            "x": -7.45597841692749,
+            "z": -3.277847250514988
+          }
+        }
+      },
+      "marcatore": {
+        "id": "ITA:p_fd84d8ffa43f6538",
+        "uid": 5,
+        "num": 2,
+        "nome": "Cassia",
+        "posto": 5,
+        "x": -6.3231,
+        "z": -2.4491,
+        "distanzaPorta": 18.9817,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.6065,
+        "vz": -0.4244,
+        "target": {
+          "x": 8.1,
+          "z": -4.1803,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "vantaggio": -0.3481,
+      "ricezioneDopoT0": false,
+      "blocco": {
+        "fase": "blocco",
+        "fatto": false,
+        "fino": 30.0667,
+        "chi": {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.9638,
+          "z": -4.9436,
+          "distanzaPorta": 6.0782,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.0309,
+          "vz": -0.5514,
+          "target": {
+            "x": -8.1,
+            "z": -6.7048,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "entrante": "HUN:p_4955d61c5b5148b0",
+        "difensore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6065,
+          "vz": -0.4244,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "punto": {
+          "x": -7.243261144808611,
+          "z": -2.2496199594249764
+        },
+        "via": {
+          "x": -7.45597841692749,
+          "z": -3.277847250514988
+        },
+        "uscita": {
+          "x": -8.35,
+          "z": -3.1
+        }
+      },
+      "palla": {
+        "stato": "held",
+        "tipo": null,
+        "x": -3.6764,
+        "y": 0.15,
+        "z": 4.0472,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "portatore": "HUN:p_9efc4284b6e6032e",
+        "tiratore": "HUN:p_a525ff4f44e8bfdb",
+        "destinatario": null,
+        "tx": -3.4329,
+        "tz": 4.0384
+      },
+      "attaccanti": [
+        {
+          "id": "HUN:p_1c48dcab7b49b51a",
+          "uid": 7,
+          "num": 13,
+          "nome": "Vogel",
+          "posto": 0,
+          "x": 11.7997,
+          "z": 0.2803,
+          "distanzaPorta": 24.3013,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": 11.7997,
+            "z": -0.1805,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_7ccf33569014803c",
+          "uid": 8,
+          "num": 12,
+          "nome": "Batizi",
+          "posto": 1,
+          "x": -8.0823,
+          "z": 0.9652,
+          "distanzaPorta": 4.5219,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.8067,
+          "vz": -0.0178,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.9638,
+          "z": -4.9436,
+          "distanzaPorta": 6.0782,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.0309,
+          "vz": -0.5514,
+          "target": {
+            "x": -8.1,
+            "z": -6.7048,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_332d9585a71119cd",
+          "uid": 10,
+          "num": 3,
+          "nome": "Manhercz",
+          "posto": 6,
+          "x": -1.3147,
+          "z": 0.7251,
+          "distanzaPorta": 11.2088,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.102,
+          "vz": -0.1394,
+          "target": {
+            "x": -1.839,
+            "z": 1.3507,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3343,
+          "vz": -0.5681,
+          "target": {
+            "x": -5.0722,
+            "z": -0.5141,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": {
+            "tipo": "libera",
+            "fase": 0,
+            "tratto": null,
+            "t0": 26.8667,
+            "x": -9.9,
+            "z": -1.7,
+            "guarda": null,
+            "via": {
+              "x": -7.45597841692749,
+              "z": -3.277847250514988
+            }
+          }
+        },
+        {
+          "id": "HUN:p_9efc4284b6e6032e",
+          "uid": 12,
+          "num": 10,
+          "nome": "Vigvari Vendel",
+          "posto": 5,
+          "x": -3.6764,
+          "z": 4.0472,
+          "distanzaPorta": 9.7075,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.5617,
+          "vz": 0.0954,
+          "target": {
+            "x": -7.5,
+            "z": 4.6538,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": {
+            "tipo": "pass",
+            "tempo": 0.2167,
+            "concluso": false
+          },
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_a525ff4f44e8bfdb",
+          "uid": 13,
+          "num": 14,
+          "nome": "Angyal",
+          "posto": 3,
+          "x": -7.3505,
+          "z": 5.5442,
+          "distanzaPorta": 7.5667,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3551,
+          "vz": 0.6277,
+          "target": {
+            "x": -11.6,
+            "z": 6.0814,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "difensori": [
+        {
+          "id": "ITA:p_d08b6b54507b0d09",
+          "uid": 0,
+          "num": 13,
+          "nome": "Nicosia",
+          "posto": 0,
+          "x": -11.7998,
+          "z": 0.233,
+          "distanzaPorta": 24.3009,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0001,
+          "vz": 0,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_620512f49b9060b1",
+          "uid": 1,
+          "num": 3,
+          "nome": "Bruni",
+          "posto": 1,
+          "x": -1.1262,
+          "z": -0.0536,
+          "distanzaPorta": 13.6263,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.1382,
+          "vz": -0.1934,
+          "target": {
+            "x": 7.8143,
+            "z": -1.0675,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_1d4c42c35a972e70",
+          "uid": 2,
+          "num": 12,
+          "nome": "Carnesecchi",
+          "posto": 4,
+          "x": -7.6272,
+          "z": 4.6331,
+          "distanzaPorta": 20.6535,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3599,
+          "vz": 0.3215,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_da2c30aeb9fd636e",
+          "uid": 3,
+          "num": 14,
+          "nome": "Alesiani",
+          "posto": 6,
+          "x": -8.0759,
+          "z": 0.1647,
+          "distanzaPorta": 20.5765,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.2015,
+          "vz": -0.0487,
+          "target": {
+            "x": 5.8,
+            "z": 0.1596,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_561579055dfadae9",
+          "uid": 4,
+          "num": 5,
+          "nome": "Ferrero",
+          "posto": 2,
+          "x": -3.468,
+          "z": 3.1614,
+          "distanzaPorta": 16.278,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.0437,
+          "vz": 1.097,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6065,
+          "vz": -0.4244,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_cd8b769afef1996b",
+          "uid": 6,
+          "num": 9,
+          "nome": "Iocchi Gratta",
+          "posto": 3,
+          "x": -8.6855,
+          "z": -3.3062,
+          "distanzaPorta": 21.4419,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.3593,
+          "vz": 0.308,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "eventiPossesso": {
+        "passaggi": [],
+        "ricezioni": [],
+        "tiri": []
+      },
+      "camera": {
+        "posizione": [
+          -2.2984365554689132,
+          10.679045354326536,
+          14.272724168469075
+        ],
+        "quaternion": [
+          -0.3850769840497973,
+          0.04880297567640953,
+          0.020396751482417843,
+          0.921367439434021
+        ],
+        "fov": 40
+      },
+      "budget": {
+        "chiamate": 56,
+        "triangoli": 146336,
+        "corpiCompleti": true
+      }
+    },
+    {
+      "seme": 33,
+      "file": "seme-33-entrata-t1.png",
+      "iniziale": {
+        "periodo": 1,
+        "clock": 157.35,
+        "shot": 19.5,
+        "tempo": 26.8667,
+        "punteggio": [
+          0,
+          0
+        ],
+        "frame": 1877,
+        "giocatore": {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014
+        },
+        "motivo": "blocco-reale",
+        "secondoDalTaglio": 0,
+        "vantaggio": -0.3481,
+        "spazio": 1.6783,
+        "marcatore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817
+        },
+        "passaggi": 5
+      },
+      "offsetSecondi": 1,
+      "offsetGioco": 1,
+      "frame": 1937,
+      "periodo": 1,
+      "clock": 156.35,
+      "shot": 18.5,
+      "tempo": 27.8667,
+      "punteggio": [
+        0,
+        0
+      ],
+      "stato": "play",
+      "replayAttivo": false,
+      "possesso": "HUN",
+      "stessoPossesso": true,
+      "entrante": {
+        "id": "HUN:p_4955d61c5b5148b0",
+        "uid": 11,
+        "num": 4,
+        "nome": "Nagy Akos",
+        "posto": 4,
+        "x": -6.3022,
+        "z": -4.2422,
+        "distanzaPorta": 7.5106,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.6885,
+        "vz": -0.0903,
+        "target": {
+          "x": -7.5,
+          "z": -4.4158,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "marcatore": {
+        "id": "ITA:p_fd84d8ffa43f6538",
+        "uid": 5,
+        "num": 2,
+        "nome": "Cassia",
+        "posto": 5,
+        "x": -6.5822,
+        "z": -3.2995,
+        "distanzaPorta": 19.3654,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.4017,
+        "vz": -1.4159,
+        "target": {
+          "x": 8.1,
+          "z": -4.1803,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "vantaggio": -0.28,
+      "ricezioneDopoT0": true,
+      "blocco": {
+        "fase": "uscita",
+        "fatto": false,
+        "fino": 29.6333,
+        "chi": {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.2607,
+          "z": -3.5257,
+          "distanzaPorta": 5.5138,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.1223,
+          "vz": 1.2302,
+          "target": {
+            "x": -8.1,
+            "z": -6.7048,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "entrante": "HUN:p_4955d61c5b5148b0",
+        "difensore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.5822,
+          "z": -3.2995,
+          "distanzaPorta": 19.3654,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.4017,
+          "vz": -1.4159,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "punto": {
+          "x": -7.243261144808611,
+          "z": -2.2496199594249764
+        },
+        "via": {
+          "x": -7.45597841692749,
+          "z": -3.277847250514988
+        },
+        "uscita": {
+          "x": -8.35,
+          "z": -3.1
+        }
+      },
+      "palla": {
+        "stato": "held",
+        "tipo": null,
+        "x": -6.3022,
+        "y": 0.15,
+        "z": -4.2422,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "portatore": "HUN:p_4955d61c5b5148b0",
+        "tiratore": "HUN:p_9efc4284b6e6032e",
+        "destinatario": null,
+        "tx": -6.1227,
+        "tz": -4.2702
+      },
+      "attaccanti": [
+        {
+          "id": "HUN:p_1c48dcab7b49b51a",
+          "uid": 7,
+          "num": 13,
+          "nome": "Vogel",
+          "posto": 0,
+          "x": 11.7998,
+          "z": -0.2528,
+          "distanzaPorta": 24.3011,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": 11.7997,
+            "z": -0.1805,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_7ccf33569014803c",
+          "uid": 8,
+          "num": 12,
+          "nome": "Batizi",
+          "posto": 1,
+          "x": -8.9272,
+          "z": 1.0928,
+          "distanzaPorta": 3.7362,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.2345,
+          "vz": 0.2222,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.2607,
+          "z": -3.5257,
+          "distanzaPorta": 5.5138,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.1223,
+          "vz": 1.2302,
+          "target": {
+            "x": -8.1,
+            "z": -6.7048,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_332d9585a71119cd",
+          "uid": 10,
+          "num": 3,
+          "nome": "Manhercz",
+          "posto": 6,
+          "x": -2.6912,
+          "z": 0.5448,
+          "distanzaPorta": 9.8239,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.6853,
+          "vz": -0.1464,
+          "target": {
+            "x": -1.839,
+            "z": 1.3507,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -6.3022,
+          "z": -4.2422,
+          "distanzaPorta": 7.5106,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6885,
+          "vz": -0.0903,
+          "target": {
+            "x": -7.5,
+            "z": -4.4158,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_9efc4284b6e6032e",
+          "uid": 12,
+          "num": 10,
+          "nome": "Vigvari Vendel",
+          "posto": 5,
+          "x": -4.9412,
+          "z": 4.252,
+          "distanzaPorta": 8.6727,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.5576,
+          "vz": 0.1972,
+          "target": {
+            "x": -7.5,
+            "z": 4.6538,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_a525ff4f44e8bfdb",
+          "uid": 13,
+          "num": 14,
+          "nome": "Angyal",
+          "posto": 3,
+          "x": -8.033,
+          "z": 5.737,
+          "distanzaPorta": 7.271,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.7515,
+          "vz": 0.0422,
+          "target": {
+            "x": -11.6,
+            "z": 6.0814,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "difensori": [
+        {
+          "id": "ITA:p_d08b6b54507b0d09",
+          "uid": 0,
+          "num": 13,
+          "nome": "Nicosia",
+          "posto": 0,
+          "x": -11.7999,
+          "z": -0.4849,
+          "distanzaPorta": 24.3047,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0001,
+          "vz": 0,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_620512f49b9060b1",
+          "uid": 1,
+          "num": 3,
+          "nome": "Bruni",
+          "posto": 1,
+          "x": -1.9799,
+          "z": -0.1161,
+          "distanzaPorta": 14.4804,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6497,
+          "vz": -0.0196,
+          "target": {
+            "x": 7.8143,
+            "z": -1.0675,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_1d4c42c35a972e70",
+          "uid": 2,
+          "num": 12,
+          "nome": "Carnesecchi",
+          "posto": 4,
+          "x": -8.0689,
+          "z": 4.5854,
+          "distanzaPorta": 21.0738,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6967,
+          "vz": -1.5864,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_da2c30aeb9fd636e",
+          "uid": 3,
+          "num": 14,
+          "nome": "Alesiani",
+          "posto": 6,
+          "x": -7.9306,
+          "z": 0.1908,
+          "distanzaPorta": 20.4315,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.232,
+          "vz": 0.0302,
+          "target": {
+            "x": 5.8,
+            "z": 0.1596,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_561579055dfadae9",
+          "uid": 4,
+          "num": 5,
+          "nome": "Ferrero",
+          "posto": 2,
+          "x": -4.5269,
+          "z": 3.3211,
+          "distanzaPorta": 17.3477,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.2087,
+          "vz": -0.0774,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.5822,
+          "z": -3.2995,
+          "distanzaPorta": 19.3654,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.4017,
+          "vz": -1.4159,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_cd8b769afef1996b",
+          "uid": 6,
+          "num": 9,
+          "nome": "Iocchi Gratta",
+          "posto": 3,
+          "x": -9.062,
+          "z": -3.6687,
+          "distanzaPorta": 21.8719,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.1372,
+          "vz": 0.2922,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "eventiPossesso": {
+        "passaggi": [
+          {
+            "periodo": 1,
+            "clock": 157.3333,
+            "shot": 19.4833,
+            "tempo": 26.8833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_9efc4284b6e6032e",
+              "uid": 12,
+              "num": 10,
+              "nome": "Vigvari Vendel",
+              "posto": 5,
+              "x": -3.6863,
+              "z": 4.0489,
+              "distanzaPorta": 9.6993
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -5.9805,
+              "z": -4.1002,
+              "distanzaPorta": 7.7016
+            },
+            "boa": false,
+            "entrata": true,
+            "rischio": 0.3865,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          }
+        ],
+        "ricezioni": [
+          {
+            "periodo": 1,
+            "clock": 156.8,
+            "shot": 18.95,
+            "tempo": 27.4167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.0645,
+              "z": -4.2143,
+              "distanzaPorta": 7.6925
+            },
+            "inEntrata": true
+          }
+        ],
+        "tiri": []
+      },
+      "camera": {
+        "posizione": [
+          -3.196853922474726,
+          10.326666046638639,
+          10.829780769387384
+        ],
+        "quaternion": [
+          -0.3782927234859005,
+          0.08046660573901142,
+          0.03302978532770219,
+          0.9215903504267331
+        ],
+        "fov": 40
+      },
+      "budget": {
+        "chiamate": 56,
+        "triangoli": 146336,
+        "corpiCompleti": true
+      }
+    },
+    {
+      "seme": 33,
+      "file": "seme-33-entrata-t2.png",
+      "iniziale": {
+        "periodo": 1,
+        "clock": 157.35,
+        "shot": 19.5,
+        "tempo": 26.8667,
+        "punteggio": [
+          0,
+          0
+        ],
+        "frame": 1877,
+        "giocatore": {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014
+        },
+        "motivo": "blocco-reale",
+        "secondoDalTaglio": 0,
+        "vantaggio": -0.3481,
+        "spazio": 1.6783,
+        "marcatore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817
+        },
+        "passaggi": 5
+      },
+      "offsetSecondi": 2,
+      "offsetGioco": 2,
+      "frame": 1997,
+      "periodo": 1,
+      "clock": 155.35,
+      "shot": 17.5,
+      "tempo": 28.8667,
+      "punteggio": [
+        0,
+        0
+      ],
+      "stato": "play",
+      "replayAttivo": false,
+      "possesso": "HUN",
+      "stessoPossesso": true,
+      "entrante": {
+        "id": "HUN:p_4955d61c5b5148b0",
+        "uid": 11,
+        "num": 4,
+        "nome": "Nagy Akos",
+        "posto": 4,
+        "x": -6.6135,
+        "z": -4.4502,
+        "distanzaPorta": 7.3794,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.2116,
+        "vz": -0.3445,
+        "target": {
+          "x": -7.5,
+          "z": -4.472,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "marcatore": {
+        "id": "ITA:p_fd84d8ffa43f6538",
+        "uid": 5,
+        "num": 2,
+        "nome": "Cassia",
+        "posto": 5,
+        "x": -7.0018,
+        "z": -3.7286,
+        "distanzaPorta": 19.8551,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.3918,
+        "vz": -0.355,
+        "target": {
+          "x": 8.1,
+          "z": -4.1803,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "vantaggio": -0.3883,
+      "ricezioneDopoT0": true,
+      "blocco": {
+        "fase": "uscita",
+        "fatto": false,
+        "fino": 29.6333,
+        "chi": {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.3303,
+          "z": -3.1771,
+          "distanzaPorta": 5.2422,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0421,
+          "vz": 0.143,
+          "target": {
+            "x": -9.15,
+            "z": -3.1,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "entrante": "HUN:p_4955d61c5b5148b0",
+        "difensore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -7.0018,
+          "z": -3.7286,
+          "distanzaPorta": 19.8551,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3918,
+          "vz": -0.355,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        "punto": {
+          "x": -7.243261144808611,
+          "z": -2.2496199594249764
+        },
+        "via": {
+          "x": -7.45597841692749,
+          "z": -3.277847250514988
+        },
+        "uscita": {
+          "x": -8.35,
+          "z": -3.1
+        }
+      },
+      "palla": {
+        "stato": "held",
+        "tipo": null,
+        "x": -8.3303,
+        "y": 0.15,
+        "z": -3.1771,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "portatore": "HUN:p_03529c53b86d944b",
+        "tiratore": "HUN:p_4955d61c5b5148b0",
+        "destinatario": null,
+        "tx": -8.3497,
+        "tz": -3.1719
+      },
+      "attaccanti": [
+        {
+          "id": "HUN:p_1c48dcab7b49b51a",
+          "uid": 7,
+          "num": 13,
+          "nome": "Vogel",
+          "posto": 0,
+          "x": 11.7998,
+          "z": -0.171,
+          "distanzaPorta": 24.3004,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": 11.7997,
+            "z": -0.1805,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_7ccf33569014803c",
+          "uid": 8,
+          "num": 12,
+          "nome": "Batizi",
+          "posto": 1,
+          "x": -9.7114,
+          "z": 1.234,
+          "distanzaPorta": 3.0494,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0736,
+          "vz": 0.0133,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.3303,
+          "z": -3.1771,
+          "distanzaPorta": 5.2422,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0421,
+          "vz": 0.143,
+          "target": {
+            "x": -9.15,
+            "z": -3.1,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_332d9585a71119cd",
+          "uid": 10,
+          "num": 3,
+          "nome": "Manhercz",
+          "posto": 6,
+          "x": -3.8944,
+          "z": 0.4335,
+          "distanzaPorta": 8.6166,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.8209,
+          "vz": -0.1008,
+          "target": {
+            "x": -1.839,
+            "z": 1.3507,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -6.6135,
+          "z": -4.4502,
+          "distanzaPorta": 7.3794,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.2116,
+          "vz": -0.3445,
+          "target": {
+            "x": -7.5,
+            "z": -4.472,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_9efc4284b6e6032e",
+          "uid": 12,
+          "num": 10,
+          "nome": "Vigvari Vendel",
+          "posto": 5,
+          "x": -5.5451,
+          "z": 4.736,
+          "distanzaPorta": 8.4143,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.2855,
+          "vz": 0.6649,
+          "target": {
+            "x": -7.5,
+            "z": 4.6538,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_a525ff4f44e8bfdb",
+          "uid": 13,
+          "num": 14,
+          "nome": "Angyal",
+          "posto": 3,
+          "x": -8.7855,
+          "z": 5.7726,
+          "distanzaPorta": 6.8645,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.7527,
+          "vz": 0.04,
+          "target": {
+            "x": -11.6,
+            "z": 6.0814,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "difensori": [
+        {
+          "id": "ITA:p_d08b6b54507b0d09",
+          "uid": 0,
+          "num": 13,
+          "nome": "Nicosia",
+          "posto": 0,
+          "x": -11.8,
+          "z": -0.5739,
+          "distanzaPorta": 24.3067,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_620512f49b9060b1",
+          "uid": 1,
+          "num": 3,
+          "nome": "Bruni",
+          "posto": 1,
+          "x": -2.6264,
+          "z": -0.0695,
+          "distanzaPorta": 15.1266,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6552,
+          "vz": 0.0206,
+          "target": {
+            "x": 7.8143,
+            "z": -1.0675,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_1d4c42c35a972e70",
+          "uid": 2,
+          "num": 12,
+          "nome": "Carnesecchi",
+          "posto": 4,
+          "x": -9.3033,
+          "z": 2.4617,
+          "distanzaPorta": 21.9419,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -1.6482,
+          "vz": -1.9835,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_da2c30aeb9fd636e",
+          "uid": 3,
+          "num": 14,
+          "nome": "Alesiani",
+          "posto": 6,
+          "x": -8.7999,
+          "z": 0.2853,
+          "distanzaPorta": 21.3019,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.9542,
+          "vz": 0.0935,
+          "target": {
+            "x": 5.8,
+            "z": 0.1596,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_561579055dfadae9",
+          "uid": 4,
+          "num": 5,
+          "nome": "Ferrero",
+          "posto": 2,
+          "x": -5.5427,
+          "z": 3.4055,
+          "distanzaPorta": 18.3612,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.7402,
+          "vz": 0.0855,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -7.0018,
+          "z": -3.7286,
+          "distanzaPorta": 19.8551,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3918,
+          "vz": -0.355,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_cd8b769afef1996b",
+          "uid": 6,
+          "num": 9,
+          "nome": "Iocchi Gratta",
+          "posto": 3,
+          "x": -9.1057,
+          "z": -3.3741,
+          "distanzaPorta": 21.8675,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0522,
+          "vz": 0.2145,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "eventiPossesso": {
+        "passaggi": [
+          {
+            "periodo": 1,
+            "clock": 157.3333,
+            "shot": 19.4833,
+            "tempo": 26.8833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_9efc4284b6e6032e",
+              "uid": 12,
+              "num": 10,
+              "nome": "Vigvari Vendel",
+              "posto": 5,
+              "x": -3.6863,
+              "z": 4.0489,
+              "distanzaPorta": 9.6993
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -5.9805,
+              "z": -4.1002,
+              "distanzaPorta": 7.7016
+            },
+            "boa": false,
+            "entrata": true,
+            "rischio": 0.3865,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          },
+          {
+            "periodo": 1,
+            "clock": 156.0333,
+            "shot": 18.1833,
+            "tempo": 28.1833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.4589,
+              "z": -4.2903,
+              "distanzaPorta": 7.4095
+            },
+            "a": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.2978,
+              "z": -3.284,
+              "distanzaPorta": 5.3332
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0.184,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          }
+        ],
+        "ricezioni": [
+          {
+            "periodo": 1,
+            "clock": 156.8,
+            "shot": 18.95,
+            "tempo": 27.4167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.0645,
+              "z": -4.2143,
+              "distanzaPorta": 7.6925
+            },
+            "inEntrata": true
+          },
+          {
+            "periodo": 1,
+            "clock": 155.8667,
+            "shot": 18.0167,
+            "tempo": 28.35,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.3051,
+              "z": -3.2506,
+              "distanzaPorta": 5.307
+            },
+            "inEntrata": false
+          }
+        ],
+        "tiri": []
+      },
+      "camera": {
+        "posizione": [
+          -4.339934746761381,
+          10.135991788080938,
+          10.387797919319151
+        ],
+        "quaternion": [
+          -0.37764112237275493,
+          0.11161316089147372,
+          0.0459120638279212,
+          0.9180532486756534
+        ],
+        "fov": 40
+      },
+      "budget": {
+        "chiamate": 56,
+        "triangoli": 146336,
+        "corpiCompleti": true
+      }
+    },
+    {
+      "seme": 33,
+      "file": "seme-33-entrata-t3.png",
+      "iniziale": {
+        "periodo": 1,
+        "clock": 157.35,
+        "shot": 19.5,
+        "tempo": 26.8667,
+        "punteggio": [
+          0,
+          0
+        ],
+        "frame": 1877,
+        "giocatore": {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014
+        },
+        "motivo": "blocco-reale",
+        "secondoDalTaglio": 0,
+        "vantaggio": -0.3481,
+        "spazio": 1.6783,
+        "marcatore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817
+        },
+        "passaggi": 5
+      },
+      "offsetSecondi": 3,
+      "offsetGioco": 3,
+      "frame": 2057,
+      "periodo": 1,
+      "clock": 154.35,
+      "shot": 16.5,
+      "tempo": 29.8667,
+      "punteggio": [
+        0,
+        0
+      ],
+      "stato": "play",
+      "replayAttivo": false,
+      "possesso": "HUN",
+      "stessoPossesso": true,
+      "entrante": {
+        "id": "HUN:p_4955d61c5b5148b0",
+        "uid": 11,
+        "num": 4,
+        "nome": "Nagy Akos",
+        "posto": 4,
+        "x": -6.8363,
+        "z": -4.6754,
+        "distanzaPorta": 7.3442,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.2843,
+        "vz": -0.2145,
+        "target": {
+          "x": -7.5,
+          "z": -4.8106,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "marcatore": {
+        "id": "ITA:p_fd84d8ffa43f6538",
+        "uid": 5,
+        "num": 2,
+        "nome": "Cassia",
+        "posto": 5,
+        "x": -7.3227,
+        "z": -4.0402,
+        "distanzaPorta": 20.2302,
+        "escluso": false,
+        "uscendo": false,
+        "vx": -0.3031,
+        "vz": -0.2384,
+        "target": {
+          "x": 8.1,
+          "z": -4.1803,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "vantaggio": -0.4863,
+      "ricezioneDopoT0": true,
+      "blocco": null,
+      "palla": {
+        "stato": "held",
+        "tipo": null,
+        "x": -6.8363,
+        "y": 0.15,
+        "z": -4.6754,
+        "vx": 0,
+        "vy": 0,
+        "vz": 0,
+        "portatore": "HUN:p_4955d61c5b5148b0",
+        "tiratore": "HUN:p_03529c53b86d944b",
+        "destinatario": null,
+        "tx": -6.7232,
+        "tz": -4.6355
+      },
+      "attaccanti": [
+        {
+          "id": "HUN:p_1c48dcab7b49b51a",
+          "uid": 7,
+          "num": 13,
+          "nome": "Vogel",
+          "posto": 0,
+          "x": 11.7998,
+          "z": -0.2707,
+          "distanzaPorta": 24.3013,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": 11.7997,
+            "z": -0.1805,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_7ccf33569014803c",
+          "uid": 8,
+          "num": 12,
+          "nome": "Batizi",
+          "posto": 1,
+          "x": -9.6685,
+          "z": 1.2082,
+          "distanzaPorta": 3.0785,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.3071,
+          "vz": -0.1645,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -8.3468,
+          "z": -3.2322,
+          "distanzaPorta": 5.2628,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.129,
+          "vz": -0.6166,
+          "target": {
+            "x": -9.15,
+            "z": -3.1,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_332d9585a71119cd",
+          "uid": 10,
+          "num": 3,
+          "nome": "Manhercz",
+          "posto": 6,
+          "x": -4.6984,
+          "z": 0.26,
+          "distanzaPorta": 7.8059,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.7497,
+          "vz": -0.2894,
+          "target": {
+            "x": -1.839,
+            "z": 1.3507,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -6.8363,
+          "z": -4.6754,
+          "distanzaPorta": 7.3442,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.2843,
+          "vz": -0.2145,
+          "target": {
+            "x": -7.5,
+            "z": -4.8106,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_9efc4284b6e6032e",
+          "uid": 12,
+          "num": 10,
+          "nome": "Vigvari Vendel",
+          "posto": 5,
+          "x": -6.0537,
+          "z": 4.6417,
+          "distanzaPorta": 7.9436,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6953,
+          "vz": -0.4194,
+          "target": {
+            "x": -7.5,
+            "z": 4.6538,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_a525ff4f44e8bfdb",
+          "uid": 13,
+          "num": 14,
+          "nome": "Angyal",
+          "posto": 3,
+          "x": -9.5401,
+          "z": 5.8366,
+          "distanzaPorta": 6.5442,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.7472,
+          "vz": 0.1059,
+          "target": {
+            "x": -11.6,
+            "z": 6.0814,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "difensori": [
+        {
+          "id": "ITA:p_d08b6b54507b0d09",
+          "uid": 0,
+          "num": 13,
+          "nome": "Nicosia",
+          "posto": 0,
+          "x": -11.8,
+          "z": -0.6431,
+          "distanzaPorta": 24.3085,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_620512f49b9060b1",
+          "uid": 1,
+          "num": 3,
+          "nome": "Bruni",
+          "posto": 1,
+          "x": -3.2816,
+          "z": -0.0431,
+          "distanzaPorta": 15.7817,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.6555,
+          "vz": 0.0176,
+          "target": {
+            "x": 7.8143,
+            "z": -1.0675,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_1d4c42c35a972e70",
+          "uid": 2,
+          "num": 12,
+          "nome": "Carnesecchi",
+          "posto": 4,
+          "x": -9.8234,
+          "z": 2.6631,
+          "distanzaPorta": 22.4817,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.0446,
+          "vz": 0.7578,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_da2c30aeb9fd636e",
+          "uid": 3,
+          "num": 14,
+          "nome": "Alesiani",
+          "posto": 6,
+          "x": -9.3877,
+          "z": 0.3405,
+          "distanzaPorta": 21.8903,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.1477,
+          "vz": 0.0168,
+          "target": {
+            "x": 5.8,
+            "z": 0.1596,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_561579055dfadae9",
+          "uid": 4,
+          "num": 5,
+          "nome": "Ferrero",
+          "posto": 2,
+          "x": -7.2298,
+          "z": 4.061,
+          "distanzaPorta": 20.1434,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -2.3568,
+          "vz": 0.963,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -7.3227,
+          "z": -4.0402,
+          "distanzaPorta": 20.2302,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3031,
+          "vz": -0.2384,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_cd8b769afef1996b",
+          "uid": 6,
+          "num": 9,
+          "nome": "Iocchi Gratta",
+          "posto": 3,
+          "x": -9.1301,
+          "z": -3.0699,
+          "distanzaPorta": 21.8469,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.0767,
+          "vz": 0.369,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "eventiPossesso": {
+        "passaggi": [
+          {
+            "periodo": 1,
+            "clock": 157.3333,
+            "shot": 19.4833,
+            "tempo": 26.8833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_9efc4284b6e6032e",
+              "uid": 12,
+              "num": 10,
+              "nome": "Vigvari Vendel",
+              "posto": 5,
+              "x": -3.6863,
+              "z": 4.0489,
+              "distanzaPorta": 9.6993
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -5.9805,
+              "z": -4.1002,
+              "distanzaPorta": 7.7016
+            },
+            "boa": false,
+            "entrata": true,
+            "rischio": 0.3865,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          },
+          {
+            "periodo": 1,
+            "clock": 156.0333,
+            "shot": 18.1833,
+            "tempo": 28.1833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.4589,
+              "z": -4.2903,
+              "distanzaPorta": 7.4095
+            },
+            "a": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.2978,
+              "z": -3.284,
+              "distanzaPorta": 5.3332
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0.184,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          },
+          {
+            "periodo": 1,
+            "clock": 155.0667,
+            "shot": 17.2167,
+            "tempo": 29.15,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.338,
+              "z": -3.148,
+              "distanzaPorta": 5.2185
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.6597,
+              "z": -4.5415,
+              "distanzaPorta": 7.3983
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0.6606,
+            "ritorno": true,
+            "ritornoSenzaProgresso": true
+          }
+        ],
+        "ricezioni": [
+          {
+            "periodo": 1,
+            "clock": 156.8,
+            "shot": 18.95,
+            "tempo": 27.4167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.0645,
+              "z": -4.2143,
+              "distanzaPorta": 7.6925
+            },
+            "inEntrata": true
+          },
+          {
+            "periodo": 1,
+            "clock": 155.8667,
+            "shot": 18.0167,
+            "tempo": 28.35,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.3051,
+              "z": -3.2506,
+              "distanzaPorta": 5.307
+            },
+            "inEntrata": false
+          },
+          {
+            "periodo": 1,
+            "clock": 154.9,
+            "shot": 17.05,
+            "tempo": 29.3167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.6687,
+              "z": -4.5637,
+              "distanzaPorta": 7.4048
+            },
+            "inEntrata": false
+          }
+        ],
+        "tiri": []
+      },
+      "camera": {
+        "posizione": [
+          -3.8920697185607938,
+          10.055232006633814,
+          9.823269246406825
+        ],
+        "quaternion": [
+          -0.3796629272728817,
+          0.093979347796895,
+          0.03880334160219464,
+          0.9195206601935382
+        ],
+        "fov": 40
+      },
+      "budget": {
+        "chiamate": 56,
+        "triangoli": 146336,
+        "corpiCompleti": true
+      }
+    },
+    {
+      "seme": 33,
+      "file": "seme-33-entrata-t5.png",
+      "iniziale": {
+        "periodo": 1,
+        "clock": 157.35,
+        "shot": 19.5,
+        "tempo": 26.8667,
+        "punteggio": [
+          0,
+          0
+        ],
+        "frame": 1877,
+        "giocatore": {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -5.975,
+          "z": -4.091,
+          "distanzaPorta": 7.7014
+        },
+        "motivo": "blocco-reale",
+        "secondoDalTaglio": 0,
+        "vantaggio": -0.3481,
+        "spazio": 1.6783,
+        "marcatore": {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -6.3231,
+          "z": -2.4491,
+          "distanzaPorta": 18.9817
+        },
+        "passaggi": 5
+      },
+      "offsetSecondi": 5,
+      "offsetGioco": 4.1833,
+      "frame": 2177,
+      "periodo": 1,
+      "clock": 153.1667,
+      "shot": 15.3167,
+      "tempo": 31.05,
+      "punteggio": [
+        0,
+        0
+      ],
+      "stato": "play",
+      "replayAttivo": false,
+      "possesso": "HUN",
+      "stessoPossesso": true,
+      "entrante": {
+        "id": "HUN:p_4955d61c5b5148b0",
+        "uid": 11,
+        "num": 4,
+        "nome": "Nagy Akos",
+        "posto": 4,
+        "x": -6.9862,
+        "z": -4.8475,
+        "distanzaPorta": 7.3416,
+        "escluso": false,
+        "uscendo": false,
+        "vx": 0.5611,
+        "vz": -0.1989,
+        "target": {
+          "x": -7.5,
+          "z": -4.9257,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": {
+          "tipo": "pass",
+          "tempo": 0.4333,
+          "concluso": true
+        },
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "marcatore": {
+        "id": "ITA:p_fd84d8ffa43f6538",
+        "uid": 5,
+        "num": 2,
+        "nome": "Cassia",
+        "posto": 5,
+        "x": -7.9978,
+        "z": -3.5135,
+        "distanzaPorta": 20.7967,
+        "escluso": false,
+        "uscendo": false,
+        "vx": 0.0646,
+        "vz": -0.0998,
+        "target": {
+          "x": 8.1,
+          "z": -4.1803,
+          "sprint": false,
+          "nuota": false
+        },
+        "gesto": null,
+        "motivoTiro": null,
+        "tiroDopoFinta": false,
+        "entrata": null
+      },
+      "vantaggio": -1.0116,
+      "ricezioneDopoT0": true,
+      "blocco": null,
+      "palla": {
+        "stato": "held",
+        "tipo": null,
+        "x": -9.4399,
+        "y": 0.2333,
+        "z": -4.927,
+        "vx": -8.0923,
+        "vy": -2.8967,
+        "vz": -1.4237,
+        "portatore": "HUN:p_03529c53b86d944b",
+        "tiratore": "HUN:p_4955d61c5b5148b0",
+        "destinatario": null,
+        "tx": -9.7264,
+        "tz": -4.9774
+      },
+      "attaccanti": [
+        {
+          "id": "HUN:p_1c48dcab7b49b51a",
+          "uid": 7,
+          "num": 13,
+          "nome": "Vogel",
+          "posto": 0,
+          "x": 11.7998,
+          "z": -0.2508,
+          "distanzaPorta": 24.3011,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": 11.7997,
+            "z": -0.1805,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_7ccf33569014803c",
+          "uid": 8,
+          "num": 12,
+          "nome": "Batizi",
+          "posto": 1,
+          "x": -9.1156,
+          "z": 0.995,
+          "distanzaPorta": 3.5276,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.1359,
+          "vz": -0.1469,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_03529c53b86d944b",
+          "uid": 9,
+          "num": 2,
+          "nome": "Burian",
+          "posto": 2,
+          "x": -9.8658,
+          "z": -4.9476,
+          "distanzaPorta": 5.6051,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.2593,
+          "vz": -0.1494,
+          "target": {
+            "x": -9.15,
+            "z": -3.1,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_332d9585a71119cd",
+          "uid": 10,
+          "num": 3,
+          "nome": "Manhercz",
+          "posto": 6,
+          "x": -5.0572,
+          "z": 0.0555,
+          "distanzaPorta": 7.443,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.4607,
+          "vz": -0.0724,
+          "target": {
+            "x": -1.839,
+            "z": 1.3507,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_4955d61c5b5148b0",
+          "uid": 11,
+          "num": 4,
+          "nome": "Nagy Akos",
+          "posto": 4,
+          "x": -6.9862,
+          "z": -4.8475,
+          "distanzaPorta": 7.3416,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.5611,
+          "vz": -0.1989,
+          "target": {
+            "x": -7.5,
+            "z": -4.9257,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": {
+            "tipo": "pass",
+            "tempo": 0.4333,
+            "concluso": true
+          },
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_9efc4284b6e6032e",
+          "uid": 12,
+          "num": 10,
+          "nome": "Vigvari Vendel",
+          "posto": 5,
+          "x": -6.6331,
+          "z": 4.3086,
+          "distanzaPorta": 7.2791,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": {
+            "x": -7.5,
+            "z": 4.6538,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "HUN:p_a525ff4f44e8bfdb",
+          "uid": 13,
+          "num": 14,
+          "nome": "Angyal",
+          "posto": 3,
+          "x": -10.607,
+          "z": 6.324,
+          "distanzaPorta": 6.6012,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3972,
+          "vz": -0.0554,
+          "target": {
+            "x": -11.6,
+            "z": 6.0814,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "difensori": [
+        {
+          "id": "ITA:p_d08b6b54507b0d09",
+          "uid": 0,
+          "num": 13,
+          "nome": "Nicosia",
+          "posto": 0,
+          "x": -11.8,
+          "z": -1.2,
+          "distanzaPorta": 24.3296,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0,
+          "vz": 0,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_620512f49b9060b1",
+          "uid": 1,
+          "num": 3,
+          "nome": "Bruni",
+          "posto": 1,
+          "x": -4.3334,
+          "z": -0.3293,
+          "distanzaPorta": 16.8367,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.3591,
+          "vz": -0.133,
+          "target": {
+            "x": 7.8143,
+            "z": -1.0675,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_1d4c42c35a972e70",
+          "uid": 2,
+          "num": 12,
+          "nome": "Carnesecchi",
+          "posto": 4,
+          "x": -10.1678,
+          "z": 3.7069,
+          "distanzaPorta": 22.9689,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.2936,
+          "vz": 0.6568,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_da2c30aeb9fd636e",
+          "uid": 3,
+          "num": 14,
+          "nome": "Alesiani",
+          "posto": 6,
+          "x": -9.0036,
+          "z": 0.197,
+          "distanzaPorta": 21.5045,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.1481,
+          "vz": -0.1328,
+          "target": {
+            "x": 5.8,
+            "z": 0.1596,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_561579055dfadae9",
+          "uid": 4,
+          "num": 5,
+          "nome": "Ferrero",
+          "posto": 2,
+          "x": -9.8339,
+          "z": 4.8148,
+          "distanzaPorta": 22.8469,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 1.4362,
+          "vz": -0.441,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_fd84d8ffa43f6538",
+          "uid": 5,
+          "num": 2,
+          "nome": "Cassia",
+          "posto": 5,
+          "x": -7.9978,
+          "z": -3.5135,
+          "distanzaPorta": 20.7967,
+          "escluso": false,
+          "uscendo": false,
+          "vx": 0.0646,
+          "vz": -0.0998,
+          "target": {
+            "x": 8.1,
+            "z": -4.1803,
+            "sprint": false,
+            "nuota": false
+          },
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        },
+        {
+          "id": "ITA:p_cd8b769afef1996b",
+          "uid": 6,
+          "num": 9,
+          "nome": "Iocchi Gratta",
+          "posto": 3,
+          "x": -9.7438,
+          "z": -3.5619,
+          "distanzaPorta": 22.5272,
+          "escluso": false,
+          "uscendo": false,
+          "vx": -0.4621,
+          "vz": -0.5439,
+          "target": null,
+          "gesto": null,
+          "motivoTiro": null,
+          "tiroDopoFinta": false,
+          "entrata": null
+        }
+      ],
+      "eventiPossesso": {
+        "passaggi": [
+          {
+            "periodo": 1,
+            "clock": 157.3333,
+            "shot": 19.4833,
+            "tempo": 26.8833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_9efc4284b6e6032e",
+              "uid": 12,
+              "num": 10,
+              "nome": "Vigvari Vendel",
+              "posto": 5,
+              "x": -3.6863,
+              "z": 4.0489,
+              "distanzaPorta": 9.6993
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -5.9805,
+              "z": -4.1002,
+              "distanzaPorta": 7.7016
+            },
+            "boa": false,
+            "entrata": true,
+            "rischio": 0.3865,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          },
+          {
+            "periodo": 1,
+            "clock": 156.0333,
+            "shot": 18.1833,
+            "tempo": 28.1833,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.4589,
+              "z": -4.2903,
+              "distanzaPorta": 7.4095
+            },
+            "a": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.2978,
+              "z": -3.284,
+              "distanzaPorta": 5.3332
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0.184,
+            "ritorno": false,
+            "ritornoSenzaProgresso": false
+          },
+          {
+            "periodo": 1,
+            "clock": 155.0667,
+            "shot": 17.2167,
+            "tempo": 29.15,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.338,
+              "z": -3.148,
+              "distanzaPorta": 5.2185
+            },
+            "a": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.6597,
+              "z": -4.5415,
+              "distanzaPorta": 7.3983
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0.6606,
+            "ritorno": true,
+            "ritornoSenzaProgresso": true
+          },
+          {
+            "periodo": 1,
+            "clock": 153.4167,
+            "shot": 15.5667,
+            "tempo": 30.8,
+            "punteggio": [
+              0,
+              0
+            ],
+            "da": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -7.0756,
+              "z": -4.8047,
+              "distanzaPorta": 7.2464
+            },
+            "a": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -9.8806,
+              "z": -4.8705,
+              "distanzaPorta": 5.5302
+            },
+            "boa": false,
+            "entrata": false,
+            "rischio": 0,
+            "ritorno": true,
+            "ritornoSenzaProgresso": true
+          }
+        ],
+        "ricezioni": [
+          {
+            "periodo": 1,
+            "clock": 156.8,
+            "shot": 18.95,
+            "tempo": 27.4167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.0645,
+              "z": -4.2143,
+              "distanzaPorta": 7.6925
+            },
+            "inEntrata": true
+          },
+          {
+            "periodo": 1,
+            "clock": 155.8667,
+            "shot": 18.0167,
+            "tempo": 28.35,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -8.3051,
+              "z": -3.2506,
+              "distanzaPorta": 5.307
+            },
+            "inEntrata": false
+          },
+          {
+            "periodo": 1,
+            "clock": 154.9,
+            "shot": 17.05,
+            "tempo": 29.3167,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_4955d61c5b5148b0",
+              "uid": 11,
+              "num": 4,
+              "nome": "Nagy Akos",
+              "posto": 4,
+              "x": -6.6687,
+              "z": -4.5637,
+              "distanzaPorta": 7.4048
+            },
+            "inEntrata": false
+          },
+          {
+            "periodo": 1,
+            "clock": 153.1667,
+            "shot": 15.3167,
+            "tempo": 31.05,
+            "punteggio": [
+              0,
+              0
+            ],
+            "giocatore": {
+              "id": "HUN:p_03529c53b86d944b",
+              "uid": 9,
+              "num": 2,
+              "nome": "Burian",
+              "posto": 2,
+              "x": -9.8658,
+              "z": -4.9476,
+              "distanzaPorta": 5.6051
+            },
+            "inEntrata": false
+          }
+        ],
+        "tiri": []
+      },
+      "camera": {
+        "posizione": [
+          -4.287797789833498,
+          10.009018035236696,
+          9.563896953063983
+        ],
+        "quaternion": [
+          -0.3777874569979458,
+          0.11104695956367615,
+          0.0456958997996429,
+          0.9180724888853763
+        ],
+        "fov": 40
+      },
+      "budget": {
+        "chiamate": 55,
+        "triangoli": 146320,
+        "corpiCompleti": true
+      }
+    }
+  ],
+  "nota": "Esito reale riportato nelle foto e negli eventi; nessun tiro o gol garantito."
+}

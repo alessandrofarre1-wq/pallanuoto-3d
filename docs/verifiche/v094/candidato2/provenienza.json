@@ -1,0 +1,50 @@
+{
+  "base": "db79a335a60e213a92104255aeb31b6c7afca0a4",
+  "versione": "0.94.0",
+  "data": "2026-11-29",
+  "runtimeSHA256": {
+    "index.html": "70e53296894b2898a7544d8f5340a746d49d0c2077a1dcda5258dee7807ac6bb",
+    "package-lock.json": "53bbf69e8dea9a8d0effd2cc47b5425ec44baad8c721da0edb4435afdcd0234a",
+    "package.json": "6b199a939b56dbf3c8e9bfa8f10c6fcc5746d273a7dcbf7541df827e4ab60b83",
+    "src/centroboa.js": "3a667aaa0d094359f75d6078914c4b0b75dcebb76ebb52209faaebf9e086b255",
+    "src/chiamate-attacco.js": "4069f436266e7186cf0691fff21e9e4c251f863906eaab16724db3f7be076210",
+    "src/controfuga.js": "dd411d319e3c1214351d85874229592b2191d846e6a2440707367120bfb9ded5",
+    "src/controllo.js": "626699f8aae23889edb663f2a9a9252777d7ed2ad84b22d78ab60b9c24638ea4",
+    "src/entrate.js": "7d8c7125520638bc59331f6bbb306a93e57fc9765f687623c30b71c4df3c6c9d",
+    "src/fisica.js": "fa56e5e1beff23a0ed60322c7cff70c131ef5f8a4874515e96655f5d55068b44",
+    "src/grafica/render.js": "758e74fbe563b0da91ab41cedde4b66875eb42c6aa8faaa874f826d0c789850b",
+    "src/hud.js": "bbebffc16a20bdb06d1ec48f0a1c60db1a63179b82cbedc89911f518d89fc3ea",
+    "src/ia.js": "4fae87cbfab08a6358fbc6d2fd9952890f1278f95595bb6d14c64da4cd7c604e",
+    "src/input.js": "94f48cde38a04e67b441273226dd54cce79f17190d2e7e13ce2fcad90631b2f1",
+    "src/lotta.js": "e58615a7aaab580573359e4038f5540c8510e3873ef45272a02ed9e4d57b0536",
+    "src/main.js": "d3ca0d1ced0b68c68bff404ab2e925f0162f88e0cd592b2610b6a1827243f5d7",
+    "src/partita.js": "a03ce10c08db530ddbb0d36bcb4859b47dfc482dd3faa981e058e057a2bb0fd5",
+    "src/regole.js": "453c429cc1b2e1f91b1ef490992654c13584122f6071c4df778be4fb73b48054",
+    "src/stile.css": "b5a2e41e9bad37db8e1149ceee19fcd17e6ea41a1d9b463536f862b4c3e91ee9",
+    "src/taratura.js": "37b857399dbea3efe549daf4ae71b6797b6a1d66a2ab144d09f3e070704dae20",
+    "src/tiri.js": "ecb07bb9427e9338e0115a829f5562b88d2e12202299938f6874b9eb2fb77e8c",
+    "src/ritmo-attacco.js": "d4946be024639313501956e10ff5bcbd913e909caf1fb06038cc4b6d55af71a2"
+  },
+  "modelloSHA256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "metodo": "Due gare accoppiate ITA-HUN semi33/40,4x180s,RAF+rig60Hz,soloGPU sospesa;nessuna scena imposta. Non bilanciamento generale. Baseline build /tmp/v094-dist-prima, finale dist.",
+  "fasi": {
+    "baseline": "sonda-prima.json",
+    "candidatoPreCallback": "candidato1/confronto.json",
+    "finale": "sonda-finale.json"
+  },
+  "vincoli": "iPhone<100calls/<150000triangoli anche2cambi/replay,14corpi;nessunmerge/deploy;nessuna nuova prova facciale",
+  "testSHA256": {
+    "tests/boa-movimenti-v094.mjs": "44b6e724ca166b3cc7b21cd63b3bb70677d53b26275c0520f3ecf735b68bd8f7",
+    "tests/fallo-ripresa-v094.mjs": "9444695f54a1134e260212a2ea154cdab1d294acaa0b2c39ef2c29fbb73589db",
+    "tests/finali-intensita-v094.mjs": "3e96f1bb6b0787ac87bd3db462b187d5f5064a6b8efe0899dcc95f9468132feb",
+    "tests/passaggi-v094.mjs": "3a198e61045cfd20b13c99d86c896e45dfe96519a61f430573b42a314f643df0",
+    "tests/ritmo-v094.mjs": "275c8eb83cef0c839fb7869544e40fa8e4deb4b099e82a9de784c803f5bd588c",
+    "tests/schemi-v094.mjs": "a2fcb981995c220e440afdea1040992535a94e9bc0357e89a4e02a93ca037b28",
+    "tests/speciali-v094.mjs": "ca6607ee0a22d4637e715310feda4cc607ee917e2b5a0c6375db7b93ff65bafa",
+    "tests/entrate-integrazione-v068.mjs": "8ee665401cc93e1147e73803d9045114a40983a51f88e172ee7177589f21c054"
+  },
+  "workflowSHA256": "515ecd5e6b5a63896f1804551c69fc1257e301d612ac2de3c8556872660d1d11",
+  "sondaSHA256": "130e528b74017e795df2cb3394d29c7c531cd2d5beb47cbec32dccffb933df49",
+  "baselineModelloSHA256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "modelloConservato": true
+}

@@ -1,0 +1,1037 @@
+{
+  "policy": [
+    {
+      "idx": 0,
+      "scarto": -2,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 0,
+      "scarto": -2,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 8.666666666666666,
+      "eta": 4,
+      "chiusura": 4.666666666666666,
+      "costruzione": 5.666666666666666
+    },
+    {
+      "idx": 0,
+      "scarto": -2,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 6,
+      "eta": 4,
+      "chiusura": 2,
+      "costruzione": 3
+    },
+    {
+      "idx": 0,
+      "scarto": -1,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 0,
+      "scarto": -1,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 0,
+      "scarto": -1,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 14,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 11
+    },
+    {
+      "idx": 0,
+      "scarto": 0,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 14
+    },
+    {
+      "idx": 0,
+      "scarto": 0,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 14
+    },
+    {
+      "idx": 0,
+      "scarto": 0,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 14
+    },
+    {
+      "idx": 0,
+      "scarto": 1,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 0,
+      "scarto": 1,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 0,
+      "scarto": 1,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 18
+    },
+    {
+      "idx": 0,
+      "scarto": 2,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 0,
+      "scarto": 2,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 0,
+      "scarto": 2,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": -2,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 1,
+      "scarto": -2,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 8.666666666666666,
+      "eta": 4,
+      "chiusura": 4.666666666666666,
+      "costruzione": 5.666666666666666
+    },
+    {
+      "idx": 1,
+      "scarto": -2,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 6,
+      "eta": 4,
+      "chiusura": 2,
+      "costruzione": 3
+    },
+    {
+      "idx": 1,
+      "scarto": -1,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 1,
+      "scarto": -1,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 16,
+      "eta": 4,
+      "chiusura": 12,
+      "costruzione": 13
+    },
+    {
+      "idx": 1,
+      "scarto": -1,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": true,
+      "pari": false,
+      "budget": 14,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 11
+    },
+    {
+      "idx": 1,
+      "scarto": 0,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 14
+    },
+    {
+      "idx": 1,
+      "scarto": 0,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 14
+    },
+    {
+      "idx": 1,
+      "scarto": 0,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": true,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 14
+    },
+    {
+      "idx": 1,
+      "scarto": 1,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": 1,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": 1,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": 2,
+      "clock": 90,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": 2,
+      "clock": 30,
+      "tempo": 28,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 28,
+      "costruzione": 18
+    },
+    {
+      "idx": 1,
+      "scarto": 2,
+      "clock": 10,
+      "tempo": 10,
+      "finale": true,
+      "recupera": false,
+      "pari": false,
+      "budget": null,
+      "eta": 4,
+      "chiusura": 10,
+      "costruzione": 18
+    }
+  ],
+  "normale": {
+    "tempo": 28,
+    "scarto": -2,
+    "finale": false,
+    "recupera": false,
+    "pari": false,
+    "budget": null,
+    "eta": 4,
+    "chiusura": 28,
+    "costruzione": 18
+  },
+  "presto": {
+    "tempo": 28,
+    "scarto": -2,
+    "finale": false,
+    "recupera": false,
+    "pari": false,
+    "budget": null,
+    "eta": 4,
+    "chiusura": 28,
+    "costruzione": 18
+  },
+  "distante": {
+    "tempo": 28,
+    "scarto": -3,
+    "finale": false,
+    "recupera": false,
+    "pari": false,
+    "budget": null,
+    "eta": 4,
+    "chiusura": 28,
+    "costruzione": 18
+  },
+  "budgetIniziale": {
+    "tempo": 28,
+    "scarto": -2,
+    "finale": true,
+    "recupera": true,
+    "pari": false,
+    "budget": 16,
+    "eta": 0,
+    "chiusura": 16,
+    "costruzione": 13
+  },
+  "budgetTrascorso": {
+    "tempo": 15,
+    "scarto": -2,
+    "finale": true,
+    "recupera": true,
+    "pari": false,
+    "budget": 16,
+    "eta": 13,
+    "chiusura": 3,
+    "costruzione": 13
+  },
+  "memoria": [
+    {
+      "idx": 0,
+      "cpuPrima": 4,
+      "cpuDopo": 5,
+      "ritorno": 4,
+      "alternativa": 5,
+      "umanoPrima": 4,
+      "umanoDopo": 4,
+      "primo": 1.8,
+      "ripetuto": 3.4,
+      "pressione": 0,
+      "progresso": 0,
+      "occasione": 0,
+      "scaduto": 0,
+      "nuovaAzione": 0,
+      "nuovoPossesso": 0
+    },
+    {
+      "idx": 1,
+      "cpuPrima": 4,
+      "cpuDopo": 5,
+      "ritorno": 4,
+      "alternativa": 5,
+      "umanoPrima": 4,
+      "umanoDopo": 4,
+      "primo": 1.8,
+      "ripetuto": 3.4,
+      "pressione": 0,
+      "progresso": 0,
+      "occasione": 0,
+      "scaduto": 0,
+      "nuovaAzione": 0,
+      "nuovoPossesso": 0
+    }
+  ],
+  "rilascioDinamico": [
+    {
+      "idx": 0,
+      "caso": "taglio-lontano",
+      "armato": true,
+      "pronto": false,
+      "linea": true,
+      "rischio": 0,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 0,
+      "caso": "taglio-pronto",
+      "armato": true,
+      "pronto": true,
+      "linea": true,
+      "rischio": 0,
+      "lanciato": true,
+      "trattenuta": false,
+      "annullato": false
+    },
+    {
+      "idx": 0,
+      "caso": "linea-chiusa",
+      "armato": true,
+      "pronto": false,
+      "linea": false,
+      "rischio": 0.9999999999999996,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 0,
+      "caso": "rischio-alto",
+      "armato": true,
+      "pronto": false,
+      "linea": true,
+      "rischio": 0.36677571584780483,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 0,
+      "caso": "umano-intenzionale",
+      "armato": false,
+      "pronto": false,
+      "linea": false,
+      "rischio": 0.9999999999999996,
+      "lanciato": true,
+      "trattenuta": false,
+      "annullato": true
+    },
+    {
+      "idx": 1,
+      "caso": "taglio-lontano",
+      "armato": true,
+      "pronto": false,
+      "linea": true,
+      "rischio": 0,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 1,
+      "caso": "taglio-pronto",
+      "armato": true,
+      "pronto": true,
+      "linea": true,
+      "rischio": 0,
+      "lanciato": true,
+      "trattenuta": false,
+      "annullato": false
+    },
+    {
+      "idx": 1,
+      "caso": "linea-chiusa",
+      "armato": true,
+      "pronto": false,
+      "linea": false,
+      "rischio": 0.9999999999999996,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 1,
+      "caso": "rischio-alto",
+      "armato": true,
+      "pronto": false,
+      "linea": true,
+      "rischio": 0.36283276271841625,
+      "lanciato": false,
+      "trattenuta": true,
+      "annullato": true
+    },
+    {
+      "idx": 1,
+      "caso": "umano-intenzionale",
+      "armato": false,
+      "pronto": false,
+      "linea": false,
+      "rischio": 0.9999999999999996,
+      "lanciato": true,
+      "trattenuta": false,
+      "annullato": true
+    }
+  ],
+  "scene": [
+    {
+      "idx": 0,
+      "mano": "D",
+      "caso": "sirena",
+      "lancio": {
+        "kind": "shot",
+        "da": 4,
+        "t": 0.31666666666637866,
+        "clock": 1.8833333333333346
+      },
+      "azioni": [
+        {
+          "kind": "shot",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 1.8833333333333346,
+      "stato": "play"
+    },
+    {
+      "idx": 0,
+      "mano": "D",
+      "caso": "tiro-libero",
+      "lancio": {
+        "kind": "pass",
+        "da": 4,
+        "a": 6,
+        "t": 0.1999999999998181,
+        "clock": 2.000000000000001
+      },
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 2.000000000000001,
+      "stato": "play"
+    },
+    {
+      "idx": 0,
+      "mano": "D",
+      "caso": "inizio-lontano",
+      "lancio": null,
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.7166666666660149
+        }
+      ],
+      "clock0": 90,
+      "clock": 89.25000000000004,
+      "stato": "play"
+    },
+    {
+      "idx": 0,
+      "mano": "S",
+      "caso": "sirena",
+      "lancio": {
+        "kind": "shot",
+        "da": 4,
+        "t": 0.31666666666637866,
+        "clock": 1.883333333333333
+      },
+      "azioni": [
+        {
+          "kind": "shot",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 1.883333333333333,
+      "stato": "play"
+    },
+    {
+      "idx": 0,
+      "mano": "S",
+      "caso": "tiro-libero",
+      "lancio": {
+        "kind": "pass",
+        "da": 4,
+        "a": 6,
+        "t": 0.1999999999998181,
+        "clock": 2.000000000000001
+      },
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 2.000000000000001,
+      "stato": "play"
+    },
+    {
+      "idx": 0,
+      "mano": "S",
+      "caso": "inizio-lontano",
+      "lancio": null,
+      "azioni": [],
+      "clock0": 90,
+      "clock": 89.25000000000004,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "D",
+      "caso": "sirena",
+      "lancio": {
+        "kind": "shot",
+        "da": 4,
+        "t": 0.31666666666637866,
+        "clock": 1.8833333333333346
+      },
+      "azioni": [
+        {
+          "kind": "shot",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 1.8833333333333346,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "D",
+      "caso": "tiro-libero",
+      "lancio": {
+        "kind": "pass",
+        "da": 4,
+        "a": 6,
+        "t": 0.1999999999998181,
+        "clock": 2.000000000000001
+      },
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 2.000000000000001,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "D",
+      "caso": "inizio-lontano",
+      "lancio": null,
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.6333333333327573
+        }
+      ],
+      "clock0": 90,
+      "clock": 89.25000000000004,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "S",
+      "caso": "sirena",
+      "lancio": {
+        "kind": "shot",
+        "da": 4,
+        "t": 0.31666666666637866,
+        "clock": 1.8833333333333337
+      },
+      "azioni": [
+        {
+          "kind": "shot",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 1.8833333333333337,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "S",
+      "caso": "tiro-libero",
+      "lancio": {
+        "kind": "pass",
+        "da": 4,
+        "a": 6,
+        "t": 0.1999999999998181,
+        "clock": 1.9999999999999956
+      },
+      "azioni": [
+        {
+          "kind": "pass",
+          "t": 0.01666666666665151
+        }
+      ],
+      "clock0": 2.2,
+      "clock": 1.9999999999999956,
+      "stato": "play"
+    },
+    {
+      "idx": 1,
+      "mano": "S",
+      "caso": "inizio-lontano",
+      "lancio": null,
+      "azioni": [],
+      "clock0": 90,
+      "clock": 89.25000000000004,
+      "stato": "play"
+    }
+  ],
+  "confrontoFinale": [
+    {
+      "finale": false,
+      "seme": 7919,
+      "periodo": 3,
+      "scarto": 0,
+      "iniziali": {
+        "portatore": 6,
+        "distanza": 7.8,
+        "distanzaDifensore": 0.9219544457292892,
+        "immobili": 0,
+        "motore": {
+          "spd": 0.8593220338983051,
+          "sht": 0.9203389830508475,
+          "pas": 0.908135593220339,
+          "def": 0.9264406779661016,
+          "frz": 0.9310169491525424
+        },
+        "schema": "arco",
+        "mano": "D"
+      },
+      "piano": {
+        "tempo": 27,
+        "scarto": 0,
+        "finale": false,
+        "recupera": false,
+        "pari": false,
+        "budget": null,
+        "eta": 1,
+        "chiusura": 27,
+        "costruzione": 18
+      },
+      "durata": 17.599999999983993,
+      "tempoReale": 18.4,
+      "clock": 12.39999999999987,
+      "shot": 11.949999999999488,
+      "tiro": {
+        "da": 4,
+        "t": 17.599999999983993,
+        "motivo": null,
+        "velocita": 25.56365592184495,
+        "distanza": 4.461489103056603
+      },
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.7499999999993179
+        },
+        {
+          "da": 5,
+          "a": 6,
+          "t": 2.2499999999979536
+        },
+        {
+          "da": 6,
+          "a": 4,
+          "t": 3.7499999999965894
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 5.733333333328119
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 6.483333333327437
+        },
+        {
+          "da": 3,
+          "a": 5,
+          "t": 7.549999999993133
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 8.566666666658875
+        },
+        {
+          "da": 3,
+          "a": 5,
+          "t": 10.083333333324163
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 11.649999999989404
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 12.349999999988768
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 13.349999999987858
+        },
+        {
+          "da": 3,
+          "a": 6,
+          "t": 15.149999999986221
+        },
+        {
+          "da": 6,
+          "a": 5,
+          "t": 15.999999999985448
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 16.833333333318024
+        }
+      ],
+      "finte": 0,
+      "esito": "tiro",
+      "pause": [
+        {
+          "stato": "stop",
+          "t": 3.5499999999967713,
+          "clock": 26.450000000000202,
+          "shot": 23.450000000000202,
+          "fotogrammi": 49,
+          "coinvolti": [
+            {
+              "squadra": 0,
+              "i": 1
+            },
+            {
+              "squadra": 1,
+              "i": 6
+            }
+          ]
+        }
+      ],
+      "falli": [
+        {
+          "squadra": "Italia",
+          "falli": 1
+        },
+        {
+          "squadra": "Ungheria",
+          "falli": 0
+        }
+      ],
+      "difensoriMossi": 6
+    },
+    {
+      "finale": true,
+      "seme": 7919,
+      "periodo": 4,
+      "scarto": -2,
+      "iniziali": {
+        "portatore": 6,
+        "distanza": 7.8,
+        "distanzaDifensore": 0.9219544457292892,
+        "immobili": 0,
+        "motore": {
+          "spd": 0.8593220338983051,
+          "sht": 0.9203389830508475,
+          "pas": 0.908135593220339,
+          "def": 0.9264406779661016,
+          "frz": 0.9310169491525424
+        },
+        "schema": "arco",
+        "mano": "D"
+      },
+      "piano": {
+        "tempo": 27,
+        "scarto": -2,
+        "finale": true,
+        "recupera": true,
+        "pari": false,
+        "budget": 7.666666666666667,
+        "eta": 1,
+        "chiusura": 6.666666666666667,
+        "costruzione": 4.666666666666667
+      },
+      "durata": 3.31666666666365,
+      "tempoReale": 3.3,
+      "clock": 26.683333333332815,
+      "shot": 23.683333333332815,
+      "tiro": {
+        "da": 4,
+        "t": 3.31666666666365,
+        "motivo": null,
+        "velocita": 23.802036134677667,
+        "distanza": 7.430059198144732
+      },
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.7499999999993179
+        },
+        {
+          "da": 5,
+          "a": 6,
+          "t": 1.9166666666649235
+        },
+        {
+          "da": 6,
+          "a": 4,
+          "t": 2.549999999997681
+        }
+      ],
+      "finte": 0,
+      "esito": "tiro",
+      "pause": [],
+      "falli": [
+        {
+          "squadra": "Italia",
+          "falli": 0
+        },
+        {
+          "squadra": "Ungheria",
+          "falli": 0
+        }
+      ],
+      "difensoriMossi": 6
+    }
+  ],
+  "errori": []
+}

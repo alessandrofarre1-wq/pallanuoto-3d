@@ -3,7 +3,7 @@
 import { MARK, dist } from './costanti.js';
 import { ball, ctrl, game, goalX, other } from './stato.js';
 import { schemaSquadra } from './schemi.js';
-import { ENTRATA, ENTRATE_REATTIVE as E, SCHEMI_PRESSING as SP } from './taratura.js';
+import { ENTRATA, ENTRATE_REATTIVE as E, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M } from './taratura.js';
 import { resetEntrantiCambio } from './difesa-cambi.js';
 
 const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
@@ -46,6 +46,37 @@ export function difensoreEntrata(p){
 }
 const atletico=p=>((p.s?.vel??70)+(p.s?.pre??70)+(p.s?.frz??70))/3;
 export function latoTecnico(p,ala){return p.mano==='S'&&ala.mano==='S'||Math.min(atletico(p),atletico(ala))>=E.manoAbile;}
+// Il blocco chiamato usa due posti attuali, non due numeri di calotta. Il
+// preparatore può ancora essere lontano: prima nuota al punto, poi parte il taglio.
+export function sceltaBlocco(t){
+  const h=ball.holder;if(!h||h.team!==t||h.isGK||Math.min(game.shot,game.clock)<E.durata)return null;
+  const gx=goalX(t),scelte=[];
+  for(const [posto,ala] of [[4,2],[5,3]]){
+    const p=occupanteAttacco(t,posto),m=occupanteAttacco(t,ala);
+    if(!disponibile(p)||!disponibile(m)||p===h||m===h||p===ctrl||m===ctrl||p===centroAttacco(t)||
+      profondita(p)<3.8||profondita(p)>10.5)continue;
+    const d=difensoreEntrata(p);if(!disponibile(d))continue;
+    const side=Math.sign(p.z)||t.dir*(posto===4?1:-1),arrivo={x:gx-t.dir*2.6,z:side*1.7};
+    const dx=arrivo.x-d.x,dz=arrivo.z-d.z,L=Math.hypot(dx,dz)||1;
+    const punto={x:d.x+dx/L*.95,z:d.z+dz/L*.95},metri=dist(m,punto);
+    if(metri>M.preparaBloccoMetri||dist(p,punto)<1.1||profondita({x:punto.x,team:t})<2.2)continue;
+    scelte.push({p,m,punto,side,metri,costo:metri+Math.abs(h.z-p.z)*.18});
+  }
+  return scelte.sort((a,b)=>a.costo-b.costo)[0]||null;
+}
+export function preparazioneBlocco(t){
+  const c=chiamataAttuale(t);
+  if(c?.tipo!=='P'||game.state!=='play'||!ball.holder||ball.holder.team!==t||profondita(ball.holder)>E.attacco)return null;
+  return {...c,pronto:dist(c.m,c.punto)<.65};
+}
+function memorizzaBlocco(t,scelta,automatica){
+  t.preparaEntrata=null;
+  t.chiamataAttacco={...scelta,tipo:'P',automatica,contata:automatica,t0:game.time,fino:game.time+E.durata,
+    preparaFino:game.time+M.preparaBlocco,partenza:{x:scelta.p.x,z:scelta.p.z},possT:game.possT,periodo:game.period};
+  if(automatica)segnaSchema(t,'P');
+  else t.chiamataPossesso={possT:game.possT,periodo:game.period};
+  return true;
+}
 const pressato=p=>{const d=difensoreEntrata(p);return !!d&&(dist(d,p)<E.pressing||p.pressatoUntil>game.time||
   p.freeThrow&&game.time-(p.falloT??-9)<4&&dist(d,p)<3);};
 // SCHEMI CONTRO IL PRESSING (v0.90, Ale: «a volte i due giocatori esterni rimangono a palleggiare facendo scadere il tempo dell'azione
@@ -60,7 +91,7 @@ const contatoreSchemi=t=>t.schemiPossesso?.possT===game.possT?t.schemiPossesso:(
 export function schemaDovuto(t){
   const c=contatoreSchemi(t);
   const ok=automatico(t)&&game.state==='play'&&game.possTeam===t&&other(t).defPlay===2&&pari(t)&&!t.entrataAzione&&!t.rotazioneCentro&&
-    !t.players.some(p=>p.cut)&&!chiamataAttuale(t)&&game.shot>=SP.tempo&&c.n<SP.massimo&&
+    !t.players.some(p=>p.cut)&&!chiamataAttuale(t)&&Math.min(game.shot,game.clock)>=SP.tempo&&c.n<SP.massimo&&
     (c.n===0?game.time-game.possT>=E.circolazione&&(game.passaggi||0)>=E.passaggi:game.time>=c.ultimo+SP.intervallo);
   if(!ok){ c.dovutoDa=null; return false; }
   if(c.dovutoDa==null) c.dovutoDa=game.time;
@@ -68,7 +99,16 @@ export function schemaDovuto(t){
 }
 // secondi da quando lo schema è dovuto senza essere partito (-1 se non è dovuto)
 export const attesaSchema=t=>schemaDovuto(t)?game.time-contatoreSchemi(t).dovutoDa:-1;
-export function segnaSchema(t){ const c=contatoreSchemi(t); c.n++; c.ultimo=game.time; c.dovutoDa=null; }
+export function segnaSchema(t,tipo='taglio'){ const c=contatoreSchemi(t); c.n++; c.ultimo=game.time; c.ultimoTipo=tipo; c.dovutoDa=null; }
+export function preparaBloccoAutomatico(t){
+  if(ball.state!=='held'||!ball.holder||ball.holder.team!==t||ball.holder.isGK||ball.holder.freeThrow||!schemaDovuto(t))return false;
+  const c=contatoreSchemi(t),pos=postoAttacco(ball.holder);
+  // Dal punto e dal mezzo destro restano A/B/C come prima scelta. Dall'altro
+  // lato, o dopo un primo taglio non concluso, si può preparare il pick.
+  // Un tentativo senza arrivo conta comunque: non ricomincia fino alla sirena.
+  if(c.ultimoTipo==='P'||c.n===0&&(pos===6||pos===4))return false;
+  const scelta=sceltaBlocco(t);return !!scelta&&memorizzaBlocco(t,scelta,true);
+}
 export function appoggioPerSchema(p,passabile){
   const t=p.team; if(p===ctrl||!schemaDovuto(t)||profondita(p)>SP.profondita+2) return null;
   const pos=postoAttacco(p); if(pos===6||pos===4) return null;      // da qui lo schema parte da preparaEntrata
@@ -84,6 +124,7 @@ export function chiamataAttuale(t){
   const c=t.chiamataAttacco;if(!c)return null;
   if(game.possTeam!==t||!pari(t)||game.period!==c.periodo||game.possT!==c.possT||
     game.time>c.fino||!disponibile(c.p)||!disponibile(c.m)||
+    c.tipo==='P'&&(game.time>c.preparaFino||Math.min(game.shot,game.clock)<=4.5||c.p===ctrl||c.m===ctrl||ball.holder===c.p||ball.holder===c.m)||
     !t.players.includes(c.p)||!t.players.includes(c.m)||['menu','over','countdown'].includes(game.state)){
     t.chiamataAttacco=null;
     if(t.preparaEntrata?.chiamata===c)t.preparaEntrata=null;
@@ -93,8 +134,12 @@ export function chiamataAttuale(t){
 }
 export function chiamaEntrata(t,tipo){
   posti(t);
-  if(!t.human||game.autoplay||!['A','B','C'].includes(tipo)||!valida(t,false,true)||chiamataAttuale(t)||
+  if(!t.human||game.autoplay||!['A','B','C','P'].includes(tipo)||!valida(t,false,true)||chiamataAttuale(t)||
     t.chiamataPossesso?.possT===game.possT&&t.chiamataPossesso.periodo===game.period)return false;
+  if(tipo==='P'){
+    const scelta=sceltaBlocco(t);if(!scelta)return false;
+    return memorizzaBlocco(t,scelta,false);
+  }
   const p=occupanteAttacco(t,tipo==='C'?4:6),m=occupanteAttacco(t,tipo==='B'?5:tipo==='C'?6:4);
   const ala=occupanteAttacco(t,2);
   if(!disponibile(p)||!disponibile(m)||tipo==='B'&&(!disponibile(ala)||!latoTecnico(p,ala)))return false;
@@ -105,7 +150,7 @@ export function chiamaEntrata(t,tipo){
 }
 export function passaggioChiamato(p,passabile){
   const t=p.team;posti(t);const c=chiamataAttuale(t);
-  if(!c||c.p!==p||ball.holder!==p||!valida(t,false,true)||profondita(p)>E.attacco||
+  if(!c||c.tipo==='P'||c.p!==p||ball.holder!==p||!valida(t,false,true)||profondita(p)>E.attacco||
     dist(p,c.m)<1.8||dist(p,c.m)>=E.appoggio||!passabile(p,c.m,false))return null;
   t.preparaEntrata={...c,fino:Math.min(c.fino,game.time+.7),chiamata:c};return c.m;
 }
@@ -131,7 +176,7 @@ export function preparaEntrata(p,passabile){
   }
   const scelta=scelte.find(s=>dist(p,s.m)>=1.8&&dist(p,s.m)<E.appoggio&&passabile(p,s.m));
   if(!scelta)return null;
-  t.preparaEntrata={...scelta,p,fino:game.time+0.7,possT:game.possT};return scelta.m;
+  t.preparaEntrata={...scelta,p,dovuto,fino:game.time+0.7,possT:game.possT};return scelta.m;
 }
 function scambia(t,a,b){const f=posti(t),ia=f.indexOf(a),ib=f.indexOf(b);if(ia>0&&ib>0)[f[ia],f[ib]]=[f[ib],f[ia]];}
 function inizia(p,tipo,appoggio,side,arrivo=null){
@@ -141,7 +186,7 @@ function inizia(p,tipo,appoggio,side,arrivo=null){
   if(arrivo){c.x=arrivo.x;c.z=arrivo.z;}
   p.cut=c;p.cutT=game.time;t.copertura=null;t.blocco=null;t.entrataDopo=game.time+ENTRATA.ogni;
   t.entrataAzione={tipo,entrante:p,appoggio,ala,esterno,side,t0:game.time,possT:game.possT,allargata:false};
-  segnaSchema(t);
+  segnaSchema(t,tipo);
   if(tipo==='A'||tipo==='B'){
     // 3 entra sul lato opposto, l'esterno copre 3 e l'ala sale nel posto lasciato dall'esterno.
     scambia(t,p,esterno);scambia(t,p,ala);
@@ -150,9 +195,11 @@ function inizia(p,tipo,appoggio,side,arrivo=null){
 }
 export function registraPassaggioEntrata(p,m){
   const t=p.team,c=chiamataAttuale(t),diretto=c&&c.p===p&&c.m===m&&profondita(p)<=E.attacco&&dist(p,m)>=1.8&&dist(p,m)<E.appoggio;
+  if(c?.tipo==='P')return false;
   const s=t.preparaEntrata||(diretto?{...c,chiamata:c}:null);t.preparaEntrata=null;
   const chiamata=s?.chiamata&&chiamataAttuale(t)===s.chiamata;
-  if(!s||s.p!==p||s.m!==m||s.possT!==game.possT||game.time>s.fino||!valida(t,false,!!chiamata)||p===ctrl&&!chiamata)return false;
+  const dovuto=s?.dovuto&&schemaDovuto(t);
+  if(!s||s.p!==p||s.m!==m||s.possT!==game.possT||game.time>s.fino||!valida(t,false,!!chiamata||dovuto)||p===ctrl&&!chiamata)return false;
   const avviata=inizia(p,s.tipo,m,s.side);
   if(avviata&&chiamata){t.entrataAzione.chiamata=s.tipo;t.chiamataAttacco=null;}
   return avviata;
@@ -223,17 +270,26 @@ export function limiteAreaEntrata(p,x,z){
 }
 export function targetEntrata(p){
   const t=p.team,a=t.entrataAzione,c=p.cut,r=t.rotazioneCentro,gx=goalX(t);
+  const prepara=chiamataAttuale(t);
+  if(prepara?.tipo==='P'){
+    if(p===prepara.m)return {...prepara.punto,sprint:true,deciso:true};
+    if(p===prepara.p)return {...prepara.partenza};
+  }
   if(c?.coordinata){
     if(game.time-c.t0>E.durata){p.cut=null;return null;}
     let x=c.x,z=c.z;
     if(c.tratto===0){x=gx-t.dir*E.diagonale;z=Math.sign(c.z)*E.corridoio;
       if(Math.hypot(x-p.x,z-p.z)<1){c.tratto=1;x=c.x;z=c.z;}}
     if(Math.hypot(c.x-p.x,c.z-p.z)<.65){c.phase=1;c.t1??=game.time;}
-    return {...limiteAreaEntrata(p,x,z),sprint:c.phase===0};
+    return {...limiteAreaEntrata(p,x,z),sprint:c.phase===0,deciso:c.phase===0};
   }
   if(a&&game.time-a.t0<E.durata){
+    // Il secondo uomo sui due metri lascia la corsia del taglio: non aspetta
+    // l'entrante nello stesso fazzoletto. È un obiettivo di nuoto, non un riordino.
+    if(p===centroAttacco(t)&&p!==a.entrante&&p!==a.appoggio&&p!==ball.holder&&a.tipo!=='D')
+      return {...limiteAreaEntrata(p,gx-t.dir*2.7,-a.side*M.spazioCentro*t.dir),deciso:true};
     if(p===a.ala&&p!==a.entrante){
-      const d=a.allargata?E.alaSale:4.7,z=a.side*(a.allargata?3.1:5.5)*t.dir;
+      const d=a.allargata?E.alaSale:4.7,z=a.side*(a.allargata?3.6:5.5)*t.dir;
       return {x:gx-t.dir*d,z,sprint:Math.hypot(gx-t.dir*d-p.x,z-p.z)>1.6};
     }
     if(a.tipo!=='D'&&p===a.esterno&&p!==a.entrante&&p!==a.appoggio)return {x:gx-t.dir*7.4,z:0,sprint:false};
@@ -251,16 +307,20 @@ export function targetEntrata(p){
 }
 export function destinatarioEntrata(p,passabile){
   const a=p.team.entrataAzione;if(!a||a.possT!==game.possT||game.time-a.t0>E.durata)return null;
-  if(p!==a.appoggio)return null;
-  if(a.entrante.cut&&passabile(p,a.entrante,true))return a.entrante;
-  if(a.allargata&&disponibile(a.ala)&&a.ala!==a.entrante&&profondita(a.ala)>2.8&&Math.abs(a.ala.z)<4.15&&passabile(p,a.ala,false))return a.ala;
+  // Uno scarico per evitare il pressing non cancella lo sbocco. La geometria
+  // della nuova linea si rivaluta dal portatore attuale, senza passaggi imposti.
+  if(a.entrante!==p&&a.entrante.cut&&passabile(p,a.entrante,true))return a.entrante;
+  if(a.allargata&&disponibile(a.ala)&&a.ala!==p&&a.ala!==a.entrante&&profondita(a.ala)>2.8&&Math.abs(a.ala.z)<4.15&&passabile(p,a.ala,false))return a.ala;
   return null;
 }
 export function attesaEntrata(p){
+  const c=chiamataAttuale(p.team);
+  if(c?.tipo==='P'&&c.automatica&&ball.holder===p&&!p.freeThrow&&Math.min(game.shot,game.clock)>4.5)return true;
   const a=p.team.entrataAzione;
-  return !!a&&a.appoggio===p&&a.entrante.cut&&game.time-a.t0<E.attesaAppoggio&&!p.freeThrow;
+  return !!a&&a.appoggio===p&&a.entrante.cut&&game.time-a.t0<E.attesaAppoggio&&
+    Math.min(game.shot,game.clock)>4.5&&!p.freeThrow;
 }
 export function ricezioneAla(p){
-  const a=p.team.entrataAzione;return !!a&&a.allargata&&a.ala===p&&p.daChi===a.appoggio&&
+  const a=p.team.entrataAzione;return !!a&&a.allargata&&a.ala===p&&p.daChi?.team===p.team&&p.ricevutoT>=a.t0&&
     p.ricevutoPassaggio&&game.time-(p.ricevutoT??-9)<ENTRATA.tiro;
 }

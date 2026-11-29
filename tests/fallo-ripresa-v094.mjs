@@ -1,0 +1,117 @@
+// Fischio senza spostamenti imposti e autobattuta con obbligo di passaggio.
+// RAF/rig reali; GPU sospesa durante i passi che misurano soltanto movimento.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+
+const arg=k=>process.argv.find(a=>a.startsWith(`--${k}=`))?.slice(k.length+3);
+const server=await createServer({logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false}});
+let browser;
+try{
+  await server.listen();
+  browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const pg=await browser.newPage({viewport:{width:844,height:390}}),errori=[];
+  pg.on('pageerror',e=>errori.push(e.message));
+  await pg.addInitScript(()=>{
+    let ora=0;window.__rnd=()=>.5;
+    performance.now=()=>ora;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
+    window.__passoFallo=()=>{
+      const H=window.__pallanuoto,render=H.renderer.render;H.renderer.render=()=>{};
+      try{ora+=1000/60;window.__raf(ora);}finally{H.renderer.render=render;}
+    };
+  });
+  await pg.goto(server.resolvedUrls.local[0]);
+  await pg.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{timeout:120000,polling:100});
+  const misure=await pg.evaluate(async()=>{
+    const [R,E,ST,IN,TI,Q]=await Promise.all(['regole','entrate','statistiche','input','tiri','schemi'].map(n=>import('/src/'+n+'.js')));
+    const H=window.__pallanuoto,G=H.game,B=H.ball,[a,o]=H.teams,esiti=[];
+    H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
+    let scena=0;
+    const dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+    const check=(nome,ok,dati={})=>esiti.push({nome,ok:!!ok,...dati});
+    function setup(dir,profondita=6.8){
+      H.replay.interrompiReplay();IN.resetInput();ST.azzeraStatistiche();
+      Object.assign(G,{state:'play',after:null,fermoFallo:null,time:200+(++scena)*20,period:1,clock:120,shot:20,
+        possTeam:a,autoplay:false,penalty:null,rigoriFinali:null,rigoreDifferito:null,scattando:false});
+      a.dir=dir;o.dir=-dir;
+      for(const t of H.teams){
+        Q.applicaSchema(t,Q.copiaSchema('arco'));E.resetDisposizioneTattica(t);
+        Object.assign(t,{human:t===a,timeouts:0,contro:null,coda:[],cambio:null,prossimoControllo:Infinity,vuoleTimeout:false});
+      }
+      for(const p of H.allPlayers){
+        Object.assign(p,{excluded:false,uscendo:false,act:null,charging:false,chargeT:0,freeThrow:false,autobattuta:null,
+          allontanaFallo:null,falloDa:null,stunUntil:G.time+100,tackleCD:99,colpi:[],lunge:0,stamina:1,
+          vx:0,vz:0,fx:dir,fz:0,oriz:0,cut:null,girata:null,rientro:null,areaT:0,pressatoUntil:0,
+          fintaPronto:0,fakeUsed:false,fakeCount:0,shootNext:false});
+        if(p.scheda){p.scheda.pf=0;p.scheda.fuori=false;}
+        p.x=(p.team===a?-8:8)*dir;p.z=p.isGK?0:(p.i-3)*2.5;
+      }
+      const c=a.players[4],d=o.players[5],q=a.players[2];
+      Object.assign(c,{x:(12.5-profondita)*dir,z:0,stunUntil:0});
+      Object.assign(d,{x:c.x+dir*.8,z:0,stunUntil:0});
+      Object.assign(q,{x:dir*.5,z:7.5,stunUntil:0});
+      R.giveBall(c);G.possT=G.time-10;G.shot=20;ST.azioneAperta().tipo='parita';
+      H.__setCtrl(c);B.holdTime=.5;
+      return {c,d,q};
+    }
+    for(const dir of [1,-1]){
+      {
+        const {c,d,q}=setup(dir),prima=H.allPlayers.map(p=>[p.x,p.z]);
+        c.vx=dir;d.vx=-dir;q.vx=dir*.7;
+        R.foul(d,c);
+        check(`fischio ${dir}: nessun corpo riposizionato`,prima.every(([x,z],i)=>H.allPlayers[i].x===x&&H.allPlayers[i].z===z));
+        check(`fischio ${dir}: solo autore e vittima arrestati`,c.vx===0&&d.vx===0&&q.vx===dir*.7&&G.fermoFallo.includes(c)&&G.fermoFallo.includes(d));
+        const qc={x:q.x,z:q.z},cc={x:c.x,z:c.z},dd={x:d.x,z:d.z};
+        for(let k=0;k<20;k++)window.__passoFallo();
+        check(`fischio ${dir}: altri continuano, coinvolti fermi`,dist(q,qc)>.02&&dist(c,cc)<1e-8&&dist(d,dd)<1e-8,{altro:dist(q,qc),vittima:dist(c,cc),autore:dist(d,dd)});
+        let maxPasso=0,primaD={x:d.x,z:d.z};
+        for(let k=0;k<100;k++){
+          window.__passoFallo();maxPasso=Math.max(maxPasso,dist(d,primaD));primaD={x:d.x,z:d.z};
+          if(d.excluded)break;
+        }
+        check(`fischio ${dir}: allontanamento nuotato`,maxPasso<.08&&dist(d,c)>1.04&&!d.excluded,{maxPasso,distanza:dist(d,c)});
+      }
+      {
+        const {c,q}=setup(dir);
+        c.freeThrow=true;
+        check(`diretto ${dir}: libero fuori6 prima di autobattere`,!R.tiroLiberoVietato(c));
+        H.prova.movePlayer(c,dir,0,false,1/60);
+        check(`autobattuta ${dir}: movimento la batte, palla ancora sua`,!!c.autobattuta&&!c.freeThrow&&B.holder===c&&R.tiroLiberoVietato(c));
+        const tiri0=H.statistiche[0].tiri;
+        TI.doShoot(c,.7,false,null);
+        check(`autobattuta ${dir}: tiro diretto impedito anche fuori6`,B.state==='held'&&B.holder===c&&H.statistiche[0].tiri===tiri0);
+        B.state='free';B.holder=null;B.kind=null;R.giveBall(c);
+        check(`autobattuta ${dir}: autopresa non cancella obbligo`,R.tiroLiberoVietato(c));
+        TI.doPass(c,q);R.giveBall(q);TI.doPass(q,c);R.giveBall(c);
+        check(`autobattuta ${dir}: passaggio e ritorno riaprono il tiro`,!R.tiroLiberoVietato(c)&&!c.autobattuta);
+        c.freeThrow=true;R.autoBatti(c);R.giveBall(o.players[3]);R.giveBall(c);
+        check(`autobattuta ${dir}: recupero nuovo senza vincolo vecchio`,!R.tiroLiberoVietato(c));
+        c.freeThrow=true;R.autoBatti(c);B.state='dead';B.holder=null;R.giveBall(c);c.freeThrow=true;
+        check(`autobattuta ${dir}: nuova ripresa non eredita il vincolo`,!R.tiroLiberoVietato(c));
+        c.freeThrow=true;R.autoBatti(c);const scheda=c.scheda;c.scheda={...scheda};
+        check(`autobattuta ${dir}: sostituto non eredita obbligo`,!R.tiroLiberoVietato(c));c.scheda=scheda;
+        c.autobattuta=null;c.freeThrow=true;G.state='stop';
+        check(`autobattuta ${dir}: non parte prima della ripresa`,!R.autoBatti(c)&&!c.autobattuta);
+      }
+      for(const caso of ['arretra','rimane','controllato']){
+        const {c,d}=setup(dir);R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;
+        const old=R.ARBITRI.interferenza;R.ARBITRI.interferenza=50;
+        R.autoBatti(c);
+        const prima=R.controllaAutoBattuta(c);
+        check(`interferenza ${caso} ${dir}: verifica differita`,!prima&&!d.excluded);
+        G.time+=.2;
+        if(caso!=='rimane'){d.x+=dir*.08;d.vx=dir*.4;d.vz=0;d.act=null;if(d.J)d.J.alzato=false;}
+        if(caso==='controllato')H.__setCtrl(d);
+        const fischio=R.controllaAutoBattuta(c);R.ARBITRI.interferenza=old;
+        check(`interferenza ${caso} ${dir}: niente immunita indebita`,caso==='arretra'?!fischio&&!d.excluded:fischio&&d.excluded,{fischio,escluso:d.excluded});
+      }
+    }
+    return esiti;
+  });
+  if(arg('salva'))fs.writeFileSync(arg('salva'),JSON.stringify({casi:misure,errori},null,2)+'\n');
+  for(const r of misure)console.log(`${r.ok?'PASS':'FAIL'} ${r.nome}${r.ok?'':' '+JSON.stringify(r)}`);
+  assert.deepEqual(errori,[]);
+  assert.equal(misure.filter(r=>!r.ok).length,0,'prove fallo/autobattuta fallite');
+  console.log(`PASS ripresa fallo v0.94: ${misure.length} casi, entrambi i versi, nessun errore browser`);
+}finally{await browser?.close();await server.close();}

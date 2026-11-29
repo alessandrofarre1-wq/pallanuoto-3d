@@ -1,0 +1,10 @@
+
+> pallanuoto-3d@0.94.0 boa-movimenti
+> node tests/boa-movimenti-v094.mjs --salva=tests/screenshot/boa-v094.json
+
+PASS boa v0.94: 16 geometrie,8 girate fisiche/rig (4 con lotta),4 scelte accoppiate con doppia marcatura,8 rientri,8 autobattute,4 conclusioni prima della sirena
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

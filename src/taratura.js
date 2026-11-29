@@ -112,6 +112,15 @@ export const PAZIENZA=[25,2.5];
 // FINE_AZIONE (v0.64, prima scritti in ia.js): negli ultimi «secondi» del possesso si tira con probabilità «voglia» a ogni decisione,
 // negli ultimi «ultimi» secondi con probabilità «ultima» (qualunque sia l'occasione). v0.64: secondi 6 → 4,5.
 export const FINE_AZIONE={ secondi:4.5, voglia:0.35, ultimi:2.5, ultima:0.9 };
+// v0.94, Ale: niente palleggio senza sbocco e finali giocati con il cronometro.
+// Scelte tattiche in secondi/metri, non aumenti di velocità, mira o potenza.
+export const RITMO_ATTACCO=Object.freeze({ ritorno:3.2, penalitaRitorno:1.8, penalitaRipetuto:3.4,
+  progresso:1, pressione:1.25, chiusura:4.5, preparazione:0.65, rischioPassaggio:0.3 });
+export const FINALE=Object.freeze({ da:120, recuperoAvversario:8, minimo:6, massimo:16,
+  prepara:3, pariCostruzione:14, rischio:0.28, ritmoDifesa:0.75, insisteDifesa:0.18, riservaTimeout:60 });
+export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:3.2, bloccoDurata:3.2, bloccoSosta:0.6,
+  bloccoScarto:1.05, uscitaDurata:2.2, uscitaProfondita:4.15, uscitaLato:3.1, spazioCentro:1.25,
+  preparaBlocco:3.2, preparaBloccoMetri:6 });
 // SUPERIORITÀ del computer (v0.58): pronta = secondi prima di cercare il tiro; dopoCambio = per quanti secondi dopo un passaggio
 // che ha cambiato lato si tira subito (da cambioDa secondi in poi); libero = da quando si tira se davvero liberi; attesa/rampa = la
 // voglia di tirare cresce da «attesa» ad «attesa + rampa» secondi. Reale: 52% di superiorità trasformate (Mondiali 2025).
@@ -150,7 +159,8 @@ export const CENTRO_ATTESA={ da:3, a:9, ingresso:1.2 };
 // decisione (0,45-0,85 s), dopo «tiroDa» s di lotta tira di beduina o di sciarpa con probabilità «tiro», dopo «girataDa» s prova a
 // girarsi nuotando attorno al marcatore con probabilità «girata», dopo «scarico» s scarica al perimetro. girarsi = secondi di palla
 // in mano prima del tiro quando riceve già girato verso la porta con il marcatore ancora nella lotta (prima 0,12 s: tirava subito).
-export const CENTRO_PALLA={ addosso:1.8, tiroDa:0.4, tiro:0.3, girataDa:0.6, girata:0.15, scarico:1.8, girarsi:0.45 };
+// girataDurata: il giro reale da dietro richiede circa 2,6 s con l'inerzia ordinaria; 2,4 s lo interrompeva prima del vantaggio.
+export const CENTRO_PALLA={ addosso:1.8, tiroDa:0.4, tiro:0.3, girataDa:0.6, girata:0.15, girataDurata:3, scarico:1.8, girarsi:0.45 };
 // ENTRATA, il taglio verso la porta (v0.66, punto 4 di Ale: «gol su entrata quasi zero»; `strumenti/sonda-entrate.mjs`): il
 // computer non entrava mai (giocava sempre l'«Arco», che non ha tagliante) e, con lo schema «Entrata», a chi entrava la palla
 // arrivava appena partito, a 7,7 m dalla porta, e il taglio finiva lì (una entrata su 25 finiva con un tiro).
@@ -345,10 +355,11 @@ export const RIGORE_TIRO={ fermo:0.5 };
 export const RIGORE_SCHIERA=Object.freeze({ difensori:2, attaccanti:2, meta:0.6, larghezza:6 });
 // TIME-OUT (v0.83, Ale: «chiamato quando si subisce un break, o negli ultimi minuti per preparare un attacco; i giocatori si
 // schierano nella metà campo avversaria; l'arbitro dà la palla al portiere a metà campo, che la passa al compagno libero e torna in
-// porta nuotando»). finale = negli ultimi «finale» secondi dell'ultimo tempo il computer pari o sotto di un gol chiama il time-out
+// porta nuotando»). v0.94: ultimi120s con scarto±2, viaggio da evitare; ultimo timeout conservato fino60s salvo−2.
+// finale = finestra dell’ultimo tempo per preparare un nuovo attacco
 // per preparare l'attacco, appena riprende la palla (entro «eta» secondi dal recupero); recupero = energia recuperata nel minuto di
 // time-out. Il break (tre gol di fila subiti) c'era già (regole.js).
-export const TIMEOUT={ finale:90, eta:4, recupero:0.4 };
+export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // PANCHINA (v0.32): recupero = stamina recuperata al secondo in panchina; stanco/fresco = soglie del consiglio di cambio;
 // controllo = ogni quanti secondi il computer guarda la panchina; pausaComputer = secondi minimi tra due cambi del computer;
 // stancoComputer = sotto questa stamina il computer cambia; stancoPozzetto = soglia del cambio dal pozzetto; velBordo, cinque,

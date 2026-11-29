@@ -1,0 +1,58 @@
+
+> pallanuoto-3d@0.94.0 prove
+> node tests/prove.mjs --solo=lint,ritmo-attacco,passaggi,entrate,entrate-integrazione,chiamate-attacco,servizio-boa,attacco,tattica,strategie,schemi-attacco,uomo-movimento
+
+costruisco il gioco, poi 12 passi della CI (la verifica a parte: npm run verifica)
+ 1/12 npm run lint ... PASS (4 s)
+ 2/12 npm run tattica -- --no-build ... PASS (8 s)
+ 3/12 npm run chiamate-attacco ... PASS (9 s)
+ 4/12 npm run servizio-boa ... PASS (7 s)
+ 5/12 npm run entrate -- --no-build ... PASS (7 s)
+ 6/12 npm run entrate-integrazione -- --no-build ... FAIL (16 s)
+   ultime righe:
+   |     at process.processImmediate (node:internal/timers:541:9) {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: false,
+   |   expected: true,
+   |   operator: '==',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 7/12 npm run strategie -- --no-build ... PASS (20 s)
+ 8/12 npm run passaggi -- --no-build ... PASS (10 s)
+ 9/12 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... FAIL (9 s)
+   ultime righe:
+   |     at process.processImmediate (node:internal/timers:541:9) {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: null,
+   |   expected: true,
+   |   operator: '==',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+10/12 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... PASS (7 s)
+11/12 npm run attacco -- --no-build ... PASS (11 s)
+12/12 npm run uomo-movimento -- --no-build ... PASS (9 s)
+
+RIEPILOGO: 10 PASS, 2 FAIL su 12 passi in 2.0 minuti
+falliti: entrate-integrazione, ritmo-attacco
+registri completi: /tmp/prove-BrrRoS
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

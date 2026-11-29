@@ -1,3 +1,19 @@
+# Passaggio WATERPOLO7 — v0.94 attacco, riprese e finali (Codex)
+
+Base main `db79a335` (PR76 v0.93 unita da Ale, CI75/75). Ramo `codex/v094-attacco-e-passaggi`, worktree `/workspace/pallanuoto-v094`, versione0.94.0. Riallineato il29novembre2026: main invariato, vecchi worktree preservati. Prima di altro lavoro leggere main/PR/CI/diff e [CLAUDE](../CLAUDE.md), [rapporto](versioni/v094-attacco-passaggi-finali.md), [verifiche](verifiche/v094/README.md). Esiti completi dell’ultimo SHA nella PR; nessun merge/deploy.
+
+Mira manuale sullo schermo per controlli/indicatore, cono ambiguo vicino; CPU memoria dei passaggi e rilascio rivalidato. Quarta chiamata P con preparazione reale e due sbocchi, anche CPU e massimo2tentativi; secondo schema dovuto corretto. Foul senza teleport90cm, autobattuta e divieto di tiro fino al tocco altrui; interferenza alla battuta effettiva. TIROtap conserva colonnello/schizzo dell’avvio nuotato, tiene la lettura difensiva; TIROtenuto potente, PALOMB tappabile attraversando6m. Boa usa assegnato per gesto/postura, girata fisica e verso coerente. Finali120s con scarto±2, budget di possesso, timeout senza viaggio e contrasti del solo difensore vicino (niente extra da dietro/palla alta/leader o controllo umano).
+
+Misure: mira esatta54/100→92/100, distinti±7°98/126→126/126;38casi fallo,74finali,32speciali multitouchtrusted,48boa,89schemi. Non sommare le fixture a una simulazione completa. Due gare accoppiate per versione180s/tempo, semi33/40: ritorni259/977→197/850, ultimi3s25→10, scadenze1→0. Vicinanze sotto1m5,21→6,32%, sotto1,6m18,98→18,58%; servizi boa85→78. Dati misti dichiarati, non bilanciamento generale; gol/tiri25/57→28/70. Foto vere mostrano blocco e scarico, non tiro del tagliante. Primo candidato e suo errore al rilascio sono separati dal finale.
+
+Nessun asset/rig/pose artistica/viso cambiato; niente nuove prove facciali. Il busto conserva la protezione laterale originale (±1,2rad) letta sul più vicino, mentre il gesto fisico usa il marcatore assegnato: non irrigidire il modello per una soglia del test. Le fixture corrette e i fallimenti originali sono nelle verifiche, assert storici e casi chiusi conservati. Sempre<100chiamate/<150000triangoli iPhone anche2cambi/replay,14corpi completi; camera unica/SPEED1/logoC/CAMBI basso e controllo umano preservati. Riferimenti screenshot/tolleranze conservati (precedente rifiuto di sovrascrittura automatica); ispezione e risultati reali nella PR. Una sola Chromium pesante; sei gare standard solo nella CI finale. Restano iPhone fisico, giudizio di Ale e bilanciamento generale.
+
+Chiusura: giro locale76/81 seguito da12/12riprove verdi (tre harness con import aggiornati, pressione rivalidata al rilascio, girata fisica fino3s e boa che conclude di spalle vicino alla sirena). Boa48casi. Due gare definitive:197/850ritorni senza progresso,10passaggi negli ultimi3s,0scadenze,28gol/70tiri. **Da valutare ancora l’efficacia dei blocchi:32tentativi,19contatti,0ricezioni/tiri associati nel campione finale; nessuna promessa di blocco riuscito.** Candidato2 e finale separati.
+
+Verifiche finali aggiuntive: lint PASS; aspetto completo per fasi PASS, gambe0/8136,0/4515,0/1461; iPhone59/132388, due cambi reali68/139200, replay49/136678,14corpi completi. Cinque confronti immagini locali bloccanti FAIL e ispezionati, riferimenti/soglie conservati; CI immagini non bloccanti già su main. Esiti completi e sei gare della CI sull’ultimoSHA nella PR.
+
+---
+
 # Passaggio WATERPOLO7 — v0.93 difesa coordinata (Codex)
 
 Base main `3e04bb5`, PR75 v0.92 unita e CI46124432130 verde. Ramo `codex/v093-difesa-coordinata`, worktree `/workspace/pallanuoto-v093`, versione 0.93.0. Prima di continuare riallineare main, PR/CI e diff: preservare Claude e i worktree precedenti. Nessun merge/deploy.

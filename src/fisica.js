@@ -10,7 +10,7 @@ import { avanzaTentativoPortiere, concludiTentativoPortiere, creaTentativoPortie
 import { probabilitaPresa, probabilitaTentativo } from './decisione-parata.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
-import { anticipoBattuto, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
+import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
 import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { diSchiena, shotKind } from './tiri.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
@@ -24,6 +24,8 @@ function centroDiSpalle(p){
   const l=leggiCentro(p,difensoreCentro(p),p); return l.spalle||l.addosso;
 }
 export function movePlayer(p,dx,dz,sprint,dt){
+  if(Math.hypot(dx,dz)>.2&&p.freeThrow&&ball.holder===p&&!p.act&&!p.charging)autoBatti(p);
+  controllaAutoBattuta(p);
   // La girata usa lo stesso movimento e gli stessi collisori del nuoto ordinario.
   const giroTarget=passoGirata(p);
   if(giroTarget){ const gx=giroTarget.x-p.x,gz=giroTarget.z-p.z,l=Math.hypot(gx,gz)||1;dx=gx/l;dz=gz/l;sprint=false; }
@@ -131,6 +133,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // Rotazione continua: remata rapida in verticale e curva breve da distesi, senza scatti di orientamento.
   const ang=Math.atan2(p.fz,p.fx), dest=Math.atan2(tfz,tfx);
   let diff=dest-ang; while(diff>Math.PI) diff-=2*Math.PI; while(diff<-Math.PI) diff+=2*Math.PI;
+  if(p.giroRuotaPossT===game.possT&&p.giroRuotaUntil>game.time&&p.turnedUntil>game.time&&Math.abs(diff)>Math.PI-.25&&p.giroVerso)diff=Math.abs(diff)*p.giroVerso;
   const o=p.oriz||0, veloce=clamp(sp/1.4,0,1);
   const omega=(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce))*dt;
   const risposta=nuotoDiretto?1-Math.exp(-dt*(gestoAttivo?14:13)):Math.min(1,dt*(p.act?14:9));

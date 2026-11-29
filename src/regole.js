@@ -26,6 +26,45 @@ import { ANTICIPO, ARBITRI, ESPULSIONI, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIM
 export { RIGORE_TIRO };
 export { ANTICIPO, ARBITRI, ESPULSIONI, RIGORI };
 const serieAttiva = () => game.rigoriFinali && !game.rigoriFinali.terminati;
+// L'autobattuta riapre il nuoto, non un tiro diretto. Il vincolo appartiene
+// all'atleta e a quel possesso: una sostituzione non lo eredita.
+const autoBattutaValida=p=>{
+  const a=p?.autobattuta;
+  return !!a&&a.scheda===p.scheda&&a.numero===p.num&&a.possT===game.possT&&a.periodo===game.period;
+};
+export const tiroLiberoVietato=p=>!!p&&(autoBattutaValida(p)||p.freeThrow&&Math.abs(goalX(p.team)-p.x)<6);
+export function autoBatti(p){
+  if(!p?.freeThrow||p.excluded||game.state!=='play'||game.penalty||ball.state!=='held'||ball.holder!==p)return false;
+  p.freeThrow=false;p.autoBattutaT=game.time;
+  p.autobattuta={scheda:p.scheda,numero:p.num,possT:game.possT,periodo:game.period,verificaA:game.time+.18,verificata:false};
+  return true;
+}
+export function controllaAutoBattuta(p){
+  const a=p?.autobattuta;
+  if(game.state!=='play'||ball.holder!==p||!autoBattutaValida(p)||a.verificata||game.time<a.verificaA)return false;
+  return controllaInterferenza(p);
+}
+// Prima il fischio spostava il difensore di 90 cm in un solo fotogramma.
+// Ora conserva le coordinate e raggiunge un punto vicino col normale nuoto.
+// Il giocatore controllato può sempre scegliere da sé dove muoversi.
+export function targetDopoFallo(p){
+  const a=p?.allontanaFallo;
+  if(!a)return null;
+  if(game.state!=='play'||p===ctrl)return null;
+  if(game.time>a.fino||p.excluded||p.uscendo||a.vittima.excluded||a.scheda!==a.vittima.scheda||
+    a.possT!==game.possT||ball.holder!==a.vittima||dist(p,a.vittima)>=1.15&&!a.vittima.freeThrow){p.allontanaFallo=null;return null;}
+  return {x:a.x,z:a.z,sprint:false};
+}
+function preparaAllontanamento(d,c){
+  const dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz),ux=L?dx/L:d.team.dir,uz=L?dz/L:0;
+  const passo=Math.max(0,1.2-L),candidati=[[ux,uz],[-uz,ux],[uz,-ux]];
+  let punto=null,spazio=-Infinity;
+  for(const [x,z] of candidati){
+    const q={x:clamp(d.x+x*passo,-HL+.3,HL-.3),z:clamp(d.z+z*passo,-HW+.3,HW-.3)},s=dist(q,c);
+    if(s>spazio){punto=q;spazio=s;}
+  }
+  d.allontanaFallo={...punto,vittima:c,scheda:c.scheda,possT:game.possT,t0:game.time,distanza:L,fino:game.time+4};
+}
 export function deadBall(t,fn,fermi=null){
   game.state='stop'; game.timer=t; game.after=fn||null;
   game.fermoFallo=fermi?[...new Set(fermi.filter(Boolean))]:null;
@@ -104,12 +143,15 @@ export function giveBall(p){
     game.possTeam=p.team; resetTap(); return;
   }
   const changed = game.possTeam!==p.team; if(changed) chiudiAzione('persa');
+  const nuovaRipresa=ball.state==='dead';
   const daPassaggio = ball.kind==='pass' && ball.state==='flight' && !changed;
   ball.state='held'; ball.inUscita=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null; ball.holder=p; ball.holdTime=0; ball.kind=null; ball.target=null; ball.lastTeam=p.team;
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
   p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
-  for(const q of allPlayers) q.freeThrow=false;
+  // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
+  // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
+  for(const q of allPlayers){q.freeThrow=false;if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;}
   resetTap();
   if(changed){
     game.possTeam=p.team; game.shot=SHOT_CLOCK;
@@ -425,9 +467,8 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   }
   c.falloDa=d; c.falloT=game.time;      // chi ha fatto fallo deve allontanarsi prima di alzare il braccio (interferenza, WP 20.2)
   whistle(0.22); rumble(120,0.5); registraFallo(d.team);
-  d.stunUntil=game.time+0.9;
-  const dx=d.x-c.x, dz=d.z-c.z, l=Math.hypot(dx,dz)||1; d.x+=dx/l*0.9; d.z+=dz/l*0.9; d.vx=d.vz=0;
-  c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.decideT=0.25;
+  preparaAllontanamento(d,c);
+  c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.autobattuta=null;c.decideT=0.25;
   annuncia('fallo','Fallo',{p:d,dettaglio:`tiro libero ${c.team.short}`});
   deadBall(0.8,null,[d,c]);
 }
@@ -532,8 +573,17 @@ export function doFake(p,{continua=false}={}){
 // INTERFERENZA sul tiro libero (WP 20.2 e 22.5, v0.45): chi ha commesso il fallo deve allontanarsi di circa 1 m prima di alzare il
 // braccio; se resta addosso a chi batte il tiro libero viene espulso. Chiamata quando chi ha subito il fallo rimette in gioco.
 export function controllaInterferenza(c){
-  const d=c.falloDa; if(!d||!c.freeThrow||game.time-(c.falloT||0)>4||d.excluded) return false;
+  const auto=autoBattutaValida(c);
+  if(auto)c.autobattuta.verificata=true;
+  const d=c.falloDa; if(!d||!c.freeThrow&&!auto||game.time-(c.falloT||0)>4||d.excluded) return false;
   c.falloDa=null;
+  const a=d.allontanaFallo,dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz)||1;
+  const siAllontana=a?.vittima===c&&a.possT===game.possT&&game.time-a.t0<.6&&d!==ctrl&&
+    !d.charging&&!d.act&&!d.J?.alzato&&!(d.lunge>game.time)&&!(d.colpi||[]).some(t=>t>a.t0)&&
+    L>a.distanza+.02&&((d.vx||0)*dx+(d.vz||0)*dz)/L>.03;
+  // Chi sta davvero arretrando non interferisce per il solo fatto che il corpo
+  // non ha ancora percorso il metro. Nessuna immunità a muro/contrasto/controllo.
+  if(siAllontana)return false;
   if(dist(d,c)<1.0&&rnd()<ARBITRI.interferenza*ARBITRO){ exclude(d,c,'interferenza sul tiro libero','altro'); return true; }
   return false;
 }

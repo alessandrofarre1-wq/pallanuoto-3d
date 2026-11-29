@@ -1,0 +1,48 @@
+{
+  "fonte": "sonda-finale.json prima delle correzioni emerse nella verifica completa (candidato2)",
+  "seme": 40,
+  "partitaIndice": 1,
+  "bloccoIndice": 4,
+  "tipologia": "entrata libera associata a blocco con contatto osservato; nessuna prova controfattuale della causa",
+  "inizio": {
+    "tempo": 312.8,
+    "periodo": 2,
+    "clock": 55.75,
+    "bloccante": "Nagy Adam #6 (Pos5)",
+    "entrante": "Vigvari Vendel #10 (Pos4)",
+    "difensore": "Cannella #4"
+  },
+  "contatto": {
+    "osservato": true,
+    "tempoEsattoNonSalvato": true
+  },
+  "servizio": {
+    "tempo": 314.5167,
+    "da": "Zalanki #8 (Pos2)",
+    "a": "Vigvari Vendel #10",
+    "rischio": 0
+  },
+  "ricezione": {
+    "tempo": 315.0333,
+    "inEntrata": true,
+    "distanzaPorta": 2.7745
+  },
+  "tiro": {
+    "tempo": 315.5167,
+    "tipo": "entrata",
+    "distanzaPorta": 2.9102
+  },
+  "seguito": {
+    "tempo": 315.65,
+    "punteggioPrima": [
+      1,
+      5
+    ],
+    "punteggioDopo": [
+      1,
+      6
+    ],
+    "unicoTiroDelPossesso": true
+  },
+  "limiti": "Questo episodio non è quello delle cinque fotografie; i due blocchi con tiro sono inclusi nei tre tagli con tiro, non cinque azioni distinte. Nessuna prova di chiamata A/B/C/P specifica."
+}

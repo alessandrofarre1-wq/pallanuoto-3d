@@ -1,0 +1,15 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"dir":1,"mano":"D","libero":false,"caso":"boa-vicina","scelto":3,"atteso":1,"giusto":false,"angoloVicino":7.594643368591495,"rischio":0,"controllo":true,"nessunoSpostamento":true,"posti":true}
+    at file:///workspace/pallanuoto-v094/tests/passaggi-v094.mjs:116:12 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

@@ -1,0 +1,52 @@
+
+> pallanuoto-3d@0.94.0 prove
+> node tests/prove.mjs --solo=lint,boa-movimenti,speciali,entrate-integrazione,ritmo-attacco,timeout
+
+costruisco il gioco, poi 6 passi della CI (la verifica a parte: npm run verifica)
+ 1/6 npm run lint ... PASS (3 s)
+ 2/6 npm run entrate-integrazione -- --no-build ... PASS (15 s)
+ 3/6 npm run speciali -- --salva=tests/screenshot/speciali-v094.json ... FAIL (7 s)
+   ultime righe:
+   | 
+   | cdpSession.send: Protocol error (Input.dispatchTouchEvent): Must send a TouchStart first to start a new touch.
+   |     at invia (/workspace/pallanuoto-v094/tests/speciali-v094.mjs:67:33)
+   |     at prepara (/workspace/pallanuoto-v094/tests/speciali-v094.mjs:93:35)
+   |     at /workspace/pallanuoto-v094/tests/speciali-v094.mjs:99:15 {
+   |   log: [],
+   |   name: 'Error'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 4/6 npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json ... FAIL (6 s)
+   ultime righe:
+   |     at file:///workspace/pallanuoto-v094/tests/boa-movimenti-v094.mjs:127:29 {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: false,
+   |   expected: true,
+   |   operator: '==',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 5/6 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... PASS (11 s)
+ 6/6 npm run timeout -- --no-build ... PASS (10 s)
+
+RIEPILOGO: 4 PASS, 2 FAIL su 6 passi in 0.9 minuti
+falliti: speciali, boa-movimenti
+registri completi: /tmp/prove-E1Sjig
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

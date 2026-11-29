@@ -1,0 +1,1139 @@
+{
+  "geometria": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "fianco-non-e-girata",
+      "avviata": true,
+      "target": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "corridoio-1",
+      "blocco": 1,
+      "verso": -1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "corridoio--1",
+      "blocco": -1,
+      "verso": 1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "due-corridoi-chiusi",
+      "blocco": 0,
+      "avviata": false,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "fianco-non-e-girata",
+      "avviata": true,
+      "target": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "corridoio-1",
+      "blocco": 1,
+      "verso": -1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "corridoio--1",
+      "blocco": -1,
+      "verso": 1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "due-corridoi-chiusi",
+      "blocco": 0,
+      "avviata": false,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "fianco-non-e-girata",
+      "avviata": true,
+      "target": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "corridoio-1",
+      "blocco": 1,
+      "verso": -1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "corridoio--1",
+      "blocco": -1,
+      "verso": 1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "due-corridoi-chiusi",
+      "blocco": 0,
+      "avviata": false,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "fianco-non-e-girata",
+      "avviata": true,
+      "target": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "corridoio-1",
+      "blocco": 1,
+      "verso": -1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "corridoio--1",
+      "blocco": -1,
+      "verso": 1,
+      "avviata": true,
+      "aperta": false,
+      "immutato": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "due-corridoi-chiusi",
+      "blocco": 0,
+      "avviata": false,
+      "aperta": false,
+      "immutato": true
+    }
+  ],
+  "movimenti": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "conLotta": false,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045744,
+        "verso": 1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": 9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": -1,
+          "fz": 1.2246467991473532e-16,
+          "corpo": -0.9945796775128147,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": 10.168682306196919,
+          "z": 0.007945768575664204,
+          "fx": -0.9999992413667341,
+          "fz": 0.001231773500335621,
+          "corpo": -0.983644479046584,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": 10.317699269645232,
+          "z": 0.0243480831413775,
+          "fx": 0.998886504663956,
+          "fz": -0.047177863455487815,
+          "corpo": 0.28943836065188144,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": 10.319501319587024,
+          "z": 0.024551174388896223,
+          "fx": 0.9999360353815433,
+          "fz": -0.011310399879803399,
+          "corpo": 0.3621844511399136,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": 10.31952133855359,
+          "z": 0.02455343052886185,
+          "fx": -0.987991022424981,
+          "fz": -0.15451129281589918,
+          "corpo": -0.8999634498376125,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": 10.319521560944223,
+          "z": 0.024553455592312916,
+          "fx": -0.9999393911799752,
+          "fz": 0.011009721459712496,
+          "corpo": -0.9413211338769796,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "conLotta": true,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045744,
+        "verso": 1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": 9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": -1,
+          "fz": 1.2246467991473532e-16,
+          "corpo": -0.9945796775128147,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": 10.168682306196919,
+          "z": 0.007945768575664204,
+          "fx": -0.9999992413667341,
+          "fz": 0.001231773500335621,
+          "corpo": -0.983644479046584,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": 10.317699269645232,
+          "z": 0.0243480831413775,
+          "fx": 0.998886504663956,
+          "fz": -0.047177863455487815,
+          "corpo": 0.28943836065188183,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": 10.319501319587024,
+          "z": 0.024551174388896223,
+          "fx": 0.9999360353815433,
+          "fz": -0.011310399879803399,
+          "corpo": 0.3621844511399136,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": 10.31952133855359,
+          "z": 0.02455343052886185,
+          "fx": -0.987991022424981,
+          "fz": -0.15451129281589918,
+          "corpo": -0.8999634498376128,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": 10.319521560944223,
+          "z": 0.024553455592312916,
+          "fx": -0.9999393911799752,
+          "fz": 0.011009721459712496,
+          "corpo": -0.9413211338769796,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "conLotta": false,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045744,
+        "verso": 1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": 9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": -1,
+          "fz": 1.2246467991473532e-16,
+          "corpo": -0.36236321129218624,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": 10.168682306196919,
+          "z": 0.007945768575664204,
+          "fx": -0.9999992413667341,
+          "fz": 0.001231773500335621,
+          "corpo": -0.3648704008031268,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": 10.317699269645232,
+          "z": 0.0243480831413775,
+          "fx": 0.998886504663956,
+          "fz": -0.047177863455487815,
+          "corpo": 0.9551417668242588,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": 10.319501319587024,
+          "z": 0.024551174388896223,
+          "fx": 0.9999360353815433,
+          "fz": -0.011310399879803399,
+          "corpo": 0.9415641396320742,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": 10.31952133855359,
+          "z": 0.02455343052886185,
+          "fx": -0.987991022424981,
+          "fz": -0.15451129281589918,
+          "corpo": -0.6008725907184262,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": 10.319521560944223,
+          "z": 0.024553455592312916,
+          "fx": -0.9999393911799752,
+          "fz": 0.011009721459712496,
+          "corpo": -0.3631174101380516,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "conLotta": true,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045744,
+        "verso": 1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": 9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": -1,
+          "fz": 1.2246467991473532e-16,
+          "corpo": -0.36236321129218624,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": 10.168682306196919,
+          "z": 0.007945768575664204,
+          "fx": -0.9999992413667341,
+          "fz": 0.001231773500335621,
+          "corpo": -0.36487040080312677,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": 10.317699269645232,
+          "z": 0.0243480831413775,
+          "fx": 0.998886504663956,
+          "fz": -0.047177863455487815,
+          "corpo": 0.9551417668242586,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": 10.319501319587024,
+          "z": 0.024551174388896223,
+          "fx": 0.9999360353815433,
+          "fz": -0.011310399879803399,
+          "corpo": 0.9415641396320742,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": 10.31952133855359,
+          "z": 0.02455343052886185,
+          "fx": -0.987991022424981,
+          "fz": -0.15451129281589918,
+          "corpo": -0.6008725907184262,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": 10.319521560944223,
+          "z": 0.024553455592312916,
+          "fx": -0.9999393911799752,
+          "fz": 0.011009721459712496,
+          "corpo": -0.3631174101380516,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "conLotta": false,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045747,
+        "verso": -1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": -9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": 1,
+          "fz": 0,
+          "corpo": -0.36236321129218607,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": -10.168682306196919,
+          "z": 0.007945768575664222,
+          "fx": 0.9999992413667341,
+          "fz": 0.0012317735003355844,
+          "corpo": -0.36487040080312727,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": -10.317699269645232,
+          "z": 0.024348083141377517,
+          "fx": -0.998886504663956,
+          "fz": -0.04717786345548739,
+          "corpo": 0.9551417668242586,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": -10.319501319587024,
+          "z": 0.02455117438889624,
+          "fx": -0.9999360353815433,
+          "fz": -0.011310399879802951,
+          "corpo": 0.9415641396320736,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": -10.31952133855359,
+          "z": 0.02455343052886187,
+          "fx": 0.987991022424981,
+          "fz": -0.15451129281589923,
+          "corpo": -0.6008725907184261,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": -10.319521560944223,
+          "z": 0.024553455592312933,
+          "fx": 0.9999393911799752,
+          "fz": 0.011009721459712936,
+          "corpo": -0.3631174101380503,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "conLotta": true,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045747,
+        "verso": -1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": -9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": 1,
+          "fz": 0,
+          "corpo": -0.36236321129218657,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": -10.168682306196919,
+          "z": 0.007945768575664222,
+          "fx": 0.9999992413667341,
+          "fz": 0.0012317735003355844,
+          "corpo": -0.36487040080312727,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": -10.317699269645232,
+          "z": 0.024348083141377517,
+          "fx": -0.998886504663956,
+          "fz": -0.04717786345548739,
+          "corpo": 0.9551417668242586,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": -10.319501319587024,
+          "z": 0.02455117438889624,
+          "fx": -0.9999360353815433,
+          "fz": -0.011310399879802951,
+          "corpo": 0.9415641396320736,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": -10.31952133855359,
+          "z": 0.02455343052886187,
+          "fx": 0.987991022424981,
+          "fz": -0.15451129281589923,
+          "corpo": -0.6008725907184261,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": -10.319521560944223,
+          "z": 0.024553455592312933,
+          "fx": 0.9999393911799752,
+          "fz": 0.011009721459712936,
+          "corpo": -0.3631174101380503,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "conLotta": false,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045747,
+        "verso": -1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": -9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": 1,
+          "fz": 0,
+          "corpo": -0.9945796775128147,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": -10.168682306196919,
+          "z": 0.007945768575664222,
+          "fx": 0.9999992413667341,
+          "fz": 0.0012317735003355844,
+          "corpo": -0.9836444790465838,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": -10.317699269645232,
+          "z": 0.024348083141377517,
+          "fx": -0.998886504663956,
+          "fz": -0.04717786345548739,
+          "corpo": 0.2894383606518826,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": -10.319501319587024,
+          "z": 0.02455117438889624,
+          "fx": -0.9999360353815433,
+          "fz": -0.011310399879802951,
+          "corpo": 0.36218445113991404,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": -10.31952133855359,
+          "z": 0.02455343052886187,
+          "fx": 0.987991022424981,
+          "fz": -0.15451129281589923,
+          "corpo": -0.8999634498376123,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": -10.319521560944223,
+          "z": 0.024553455592312933,
+          "fx": 0.9999393911799752,
+          "fz": 0.011009721459712936,
+          "corpo": -0.9413211338769796,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "conLotta": true,
+      "avviata": true,
+      "aperta": true,
+      "apertaSenzaMuoversi": false,
+      "maxPasso": 0.015788577206359164,
+      "minD": 0.9504242325579193,
+      "flag": {
+        "spostamento": 0.3298106286485274,
+        "vantaggio": 0.23823214560045747,
+        "verso": -1
+      },
+      "campioni": [
+        {
+          "t": 0,
+          "x": -9.900687331546965,
+          "z": -0.000015218230703334541,
+          "fx": 1,
+          "fz": 0,
+          "corpo": -0.9945796775128147,
+          "girata": true
+        },
+        {
+          "t": 0.5,
+          "x": -10.168682306196919,
+          "z": 0.007945768575664222,
+          "fx": 0.9999992413667341,
+          "fz": 0.0012317735003355844,
+          "corpo": -0.9836444790465838,
+          "girata": true
+        },
+        {
+          "t": 1,
+          "x": -10.317699269645232,
+          "z": 0.024348083141377517,
+          "fx": -0.998886504663956,
+          "fz": -0.04717786345548739,
+          "corpo": 0.2894383606518826,
+          "girata": false
+        },
+        {
+          "t": 1.5,
+          "x": -10.319501319587024,
+          "z": 0.02455117438889624,
+          "fx": -0.9999360353815433,
+          "fz": -0.011310399879802951,
+          "corpo": 0.36218445113991404,
+          "girata": false
+        },
+        {
+          "t": 2,
+          "x": -10.31952133855359,
+          "z": 0.02455343052886187,
+          "fx": 0.987991022424981,
+          "fz": -0.15451129281589923,
+          "corpo": -0.8999634498376122,
+          "girata": false
+        },
+        {
+          "t": 2.5,
+          "x": -10.319521560944223,
+          "z": 0.024553455592312933,
+          "fx": 0.9999393911799752,
+          "fz": 0.011009721459712936,
+          "corpo": -0.9413211338769796,
+          "girata": false
+        }
+      ],
+      "frameFinestra": 67,
+      "annullataPrimaDelTermine": false,
+      "difensore": 0,
+      "rigReale": true,
+      "finiti": true
+    }
+  ],
+  "gesti": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "assegnato-dietro-piu-anticipo",
+      "controllo": {
+        "secondo": false,
+        "gesto": "sciarpa",
+        "asse": {
+          "x": -0.3623577544766736,
+          "z": 0.9320390859672263
+        },
+        "fronte": -1,
+        "corpo": -0.3623577544766736,
+        "assegnato": true,
+        "secondoPiuVicino": false,
+        "rigReale": true
+      },
+      "secondo": {
+        "secondo": true,
+        "gesto": "sciarpa",
+        "asse": {
+          "x": -0.3623577544766735,
+          "z": -0.9320390859672263
+        },
+        "fronte": -1,
+        "corpo": -0.3623577544766735,
+        "assegnato": true,
+        "secondoPiuVicino": true,
+        "rigReale": true
+      },
+      "scartoPorta": 1.1102230246251565e-16,
+      "scartoAsse": 2.4
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "assegnato-dietro-piu-anticipo",
+      "controllo": {
+        "secondo": false,
+        "gesto": "beduina",
+        "asse": {
+          "x": -0.36235775447667345,
+          "z": -0.9320390859672263
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667345,
+        "assegnato": true,
+        "secondoPiuVicino": false,
+        "rigReale": true
+      },
+      "secondo": {
+        "secondo": true,
+        "gesto": "beduina",
+        "asse": {
+          "x": -0.36235775447667334,
+          "z": 0.9320390859672265
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667334,
+        "assegnato": true,
+        "secondoPiuVicino": true,
+        "rigReale": true
+      },
+      "scartoPorta": 1.1102230246251565e-16,
+      "scartoAsse": 2.4000000000000004
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "assegnato-dietro-piu-anticipo",
+      "controllo": {
+        "secondo": false,
+        "gesto": "beduina",
+        "asse": {
+          "x": 0.36235775447667323,
+          "z": -0.9320390859672264
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667323,
+        "assegnato": true,
+        "secondoPiuVicino": false,
+        "rigReale": true
+      },
+      "secondo": {
+        "secondo": true,
+        "gesto": "beduina",
+        "asse": {
+          "x": 0.36235775447667323,
+          "z": 0.9320390859672264
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667323,
+        "assegnato": true,
+        "secondoPiuVicino": true,
+        "rigReale": true
+      },
+      "scartoPorta": 0,
+      "scartoAsse": 2.4000000000000004
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "assegnato-dietro-piu-anticipo",
+      "controllo": {
+        "secondo": false,
+        "gesto": "beduina",
+        "asse": {
+          "x": 0.36235775447667323,
+          "z": 0.9320390859672264
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667323,
+        "assegnato": true,
+        "secondoPiuVicino": false,
+        "rigReale": true
+      },
+      "secondo": {
+        "secondo": true,
+        "gesto": "beduina",
+        "asse": {
+          "x": 0.36235775447667373,
+          "z": -0.9320390859672263
+        },
+        "fronte": -1,
+        "corpo": -0.36235775447667373,
+        "assegnato": true,
+        "secondoPiuVicino": true,
+        "rigReale": true
+      },
+      "scartoPorta": 4.996003610813204e-16,
+      "scartoAsse": 2.4
+    }
+  ],
+  "rientri": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "fianco",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "tra-boa-e-porta",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "fianco",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "tra-boa-e-porta",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "fianco",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "tra-boa-e-porta",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "fianco",
+      "tenuta": true,
+      "chiusa": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "tra-boa-e-porta",
+      "tenuta": true,
+      "chiusa": true
+    }
+  ],
+  "riprese": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "fronte": false,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "fronte": true,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "fronte": false,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "fronte": true,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "fronte": false,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "fronte": true,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "fronte": false,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "fronte": true,
+      "battuta": true,
+      "gesto": "pass",
+      "passaggio": true,
+      "vincoloFinito": true
+    }
+  ],
+  "finali": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "fronte": -1,
+      "pallaTenuta": true,
+      "gesto": "beduina",
+      "motivo": "fine azione centroboa",
+      "girata": false,
+      "rilascio": {
+        "clock": 1.6500000000000012,
+        "shot": 19.65000000000002,
+        "palla": [
+          10.280251878636616,
+          0.6673204740889774,
+          -0.3851584083550155
+        ],
+        "velocita": [
+          17.641354301524405,
+          -3.0112423143060987,
+          -0.13934375060886076
+        ],
+        "fronte": -1,
+        "origine": 0
+      },
+      "rigReale": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "fronte": -1,
+      "pallaTenuta": true,
+      "gesto": "beduina",
+      "motivo": "fine azione centroboa",
+      "girata": false,
+      "rilascio": {
+        "clock": 1.6500000000000012,
+        "shot": 19.65000000000002,
+        "palla": [
+          10.280251878636616,
+          0.6647823485565133,
+          0.3851584083550154
+        ],
+        "velocita": [
+          16.651361298317887,
+          -2.75870176872722,
+          -5.910028197723404
+        ],
+        "fronte": -1,
+        "origine": 0
+      },
+      "rigReale": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "fronte": -1,
+      "pallaTenuta": true,
+      "gesto": "beduina",
+      "motivo": "fine azione centroboa",
+      "girata": false,
+      "rilascio": {
+        "clock": 1.6500000000000012,
+        "shot": 19.65000000000002,
+        "palla": [
+          -10.280251878636616,
+          0.6616280770643169,
+          0.38515840835501547
+        ],
+        "velocita": [
+          -16.651392618687265,
+          -2.734994182665309,
+          -5.910039314187857
+        ],
+        "fronte": -1,
+        "origine": 0
+      },
+      "rigReale": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "fronte": -1,
+      "pallaTenuta": true,
+      "gesto": "beduina",
+      "motivo": "fine azione centroboa",
+      "girata": false,
+      "rilascio": {
+        "clock": 1.6500000000000012,
+        "shot": 19.65000000000002,
+        "palla": [
+          -10.280251878636616,
+          0.6579768930299794,
+          -0.38515840835501547
+        ],
+        "velocita": [
+          -17.641431132324215,
+          -2.936834890717157,
+          -0.13934435747223436
+        ],
+        "fronte": -1,
+        "origine": 0
+      },
+      "rigReale": true
+    }
+  ],
+  "errori": []
+}

@@ -1,0 +1,39 @@
+PASS fischio 1: nessun corpo riposizionato
+PASS fischio 1: solo autore e vittima arrestati
+PASS fischio 1: altri continuano, coinvolti fermi
+PASS fischio 1: allontanamento nuotato
+PASS diretto 1: libero fuori6 prima di autobattere
+PASS autobattuta 1: movimento la batte, palla ancora sua
+PASS autobattuta 1: tiro diretto impedito anche fuori6
+PASS autobattuta 1: autopresa non cancella obbligo
+PASS autobattuta 1: passaggio e ritorno riaprono il tiro
+PASS autobattuta 1: recupero nuovo senza vincolo vecchio
+PASS autobattuta 1: nuova ripresa non eredita il vincolo
+PASS autobattuta 1: sostituto non eredita obbligo
+PASS autobattuta 1: non parte prima della ripresa
+PASS interferenza arretra 1: verifica differita
+PASS interferenza arretra 1: niente immunita indebita
+PASS interferenza rimane 1: verifica differita
+PASS interferenza rimane 1: niente immunita indebita
+PASS interferenza controllato 1: verifica differita
+PASS interferenza controllato 1: niente immunita indebita
+PASS fischio -1: nessun corpo riposizionato
+PASS fischio -1: solo autore e vittima arrestati
+PASS fischio -1: altri continuano, coinvolti fermi
+PASS fischio -1: allontanamento nuotato
+PASS diretto -1: libero fuori6 prima di autobattere
+PASS autobattuta -1: movimento la batte, palla ancora sua
+PASS autobattuta -1: tiro diretto impedito anche fuori6
+PASS autobattuta -1: autopresa non cancella obbligo
+PASS autobattuta -1: passaggio e ritorno riaprono il tiro
+PASS autobattuta -1: recupero nuovo senza vincolo vecchio
+PASS autobattuta -1: nuova ripresa non eredita il vincolo
+PASS autobattuta -1: sostituto non eredita obbligo
+PASS autobattuta -1: non parte prima della ripresa
+PASS interferenza arretra -1: verifica differita
+PASS interferenza arretra -1: niente immunita indebita
+PASS interferenza rimane -1: verifica differita
+PASS interferenza rimane -1: niente immunita indebita
+PASS interferenza controllato -1: verifica differita
+PASS interferenza controllato -1: niente immunita indebita
+PASS ripresa fallo v0.94: 38 casi, entrambi i versi, nessun errore browser

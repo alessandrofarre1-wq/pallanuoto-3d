@@ -1,0 +1,509 @@
+{
+  "casi": [
+    {
+      "nome": "blocco 1: avvio senza spostamenti",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: due compiti separati",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: punto fermo, non inseguimento",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: liberazione di due sbocchi",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: boa lascia il corridoio",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: nessun difensore congelato",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: uscita libera servibile",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: annullato al recupero senza riordino",
+      "ok": true
+    },
+    {
+      "nome": "blocco 1: rispetto del bloccante selezionato",
+      "ok": true
+    },
+    {
+      "nome": "fallback 1: entra chi occupa il posto",
+      "ok": true
+    },
+    {
+      "nome": "schema A 1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema A 1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema A 1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema A 1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "schema B 1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema B 1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema B 1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema B 1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "schema C 1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema C 1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema C 1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema C 1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "P 1: almeno tre movimenti senza coppia mancina",
+      "ok": true
+    },
+    {
+      "nome": "P 1: quattro movimenti con il lato tecnico",
+      "ok": true
+    },
+    {
+      "nome": "P 1: preparazione prima del taglio",
+      "ok": true
+    },
+    {
+      "nome": "P 1: nessun salto o passaggio automatico",
+      "ok": true
+    },
+    {
+      "nome": "P 1: parte con il bloccante realmente arrivato",
+      "ok": true
+    },
+    {
+      "nome": "P 1: annullabile col controllo umano",
+      "ok": true
+    },
+    {
+      "nome": "P 1: preparazione senza esito scade",
+      "ok": true
+    },
+    {
+      "nome": "P 1: annullato alla perdita",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: preparazione reale e un solo tentativo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: avvio contato una volta",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: non ripete lo stesso schema",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: secondo tentativo differente",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: massimo due tentativi",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta presto",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta un-passaggio",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta poco-tempo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta poco-periodo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta in-volo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU 1: rispetta zona",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: avvio senza spostamenti",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: due compiti separati",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: punto fermo, non inseguimento",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: liberazione di due sbocchi",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: boa lascia il corridoio",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: nessun difensore congelato",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: uscita libera servibile",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: annullato al recupero senza riordino",
+      "ok": true
+    },
+    {
+      "nome": "blocco -1: rispetto del bloccante selezionato",
+      "ok": true
+    },
+    {
+      "nome": "fallback -1: entra chi occupa il posto",
+      "ok": true
+    },
+    {
+      "nome": "schema A -1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema A -1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema A -1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema A -1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "schema B -1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema B -1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema B -1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema B -1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "schema C -1: parte al servizio reale",
+      "ok": true
+    },
+    {
+      "nome": "schema C -1: tre corridoi distinti",
+      "ok": true
+    },
+    {
+      "nome": "schema C -1: sbocco leggibile anche dopo scarico",
+      "ok": true
+    },
+    {
+      "nome": "schema C -1: niente attesa oltre la sirena",
+      "ok": true
+    },
+    {
+      "nome": "P -1: almeno tre movimenti senza coppia mancina",
+      "ok": true
+    },
+    {
+      "nome": "P -1: quattro movimenti con il lato tecnico",
+      "ok": true
+    },
+    {
+      "nome": "P -1: preparazione prima del taglio",
+      "ok": true
+    },
+    {
+      "nome": "P -1: nessun salto o passaggio automatico",
+      "ok": true
+    },
+    {
+      "nome": "P -1: parte con il bloccante realmente arrivato",
+      "ok": true
+    },
+    {
+      "nome": "P -1: annullabile col controllo umano",
+      "ok": true
+    },
+    {
+      "nome": "P -1: preparazione senza esito scade",
+      "ok": true
+    },
+    {
+      "nome": "P -1: annullato alla perdita",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: preparazione reale e un solo tentativo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: avvio contato una volta",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: non ripete lo stesso schema",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: secondo tentativo differente",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: massimo due tentativi",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta presto",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta un-passaggio",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta poco-tempo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta poco-periodo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta in-volo",
+      "ok": true
+    },
+    {
+      "nome": "P CPU -1: rispetta zona",
+      "ok": true
+    },
+    {
+      "nome": "P layout 667 safe0",
+      "ok": true,
+      "width": 667,
+      "height": 375,
+      "safe": 0,
+      "bottoni": [
+        {
+          "x": 220,
+          "y": 210,
+          "r": 331,
+          "b": 254,
+          "w": 111,
+          "h": 44
+        },
+        {
+          "x": 336,
+          "y": 210,
+          "r": 447,
+          "b": 254,
+          "w": 111,
+          "h": 44
+        },
+        {
+          "x": 220,
+          "y": 259,
+          "r": 331,
+          "b": 303,
+          "w": 111,
+          "h": 44
+        },
+        {
+          "x": 336,
+          "y": 259,
+          "r": 447,
+          "b": 303,
+          "w": 111,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "nome": "P layout 667 safe47",
+      "ok": true,
+      "width": 667,
+      "height": 375,
+      "safe": 47,
+      "bottoni": [
+        {
+          "x": 267,
+          "y": 210,
+          "r": 331,
+          "b": 254,
+          "w": 64,
+          "h": 44
+        },
+        {
+          "x": 336,
+          "y": 210,
+          "r": 400,
+          "b": 254,
+          "w": 64,
+          "h": 44
+        },
+        {
+          "x": 267,
+          "y": 259,
+          "r": 331,
+          "b": 303,
+          "w": 64,
+          "h": 44
+        },
+        {
+          "x": 336,
+          "y": 259,
+          "r": 400,
+          "b": 303,
+          "w": 64,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "nome": "P layout 844 safe0",
+      "ok": true,
+      "width": 844,
+      "height": 390,
+      "safe": 0,
+      "bottoni": [
+        {
+          "x": 257,
+          "y": 274,
+          "r": 335.75,
+          "b": 318,
+          "w": 78.75,
+          "h": 44
+        },
+        {
+          "x": 340.75,
+          "y": 274,
+          "r": 419.5,
+          "b": 318,
+          "w": 78.75,
+          "h": 44
+        },
+        {
+          "x": 424.5,
+          "y": 274,
+          "r": 503.25,
+          "b": 318,
+          "w": 78.75,
+          "h": 44
+        },
+        {
+          "x": 508.25,
+          "y": 274,
+          "r": 587,
+          "b": 318,
+          "w": 78.75,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "nome": "P layout 844 safe47",
+      "ok": true,
+      "width": 844,
+      "height": 390,
+      "safe": 47,
+      "bottoni": [
+        {
+          "x": 267,
+          "y": 274,
+          "r": 340.75,
+          "b": 318,
+          "w": 73.75,
+          "h": 44
+        },
+        {
+          "x": 345.75,
+          "y": 274,
+          "r": 419.5,
+          "b": 318,
+          "w": 73.75,
+          "h": 44
+        },
+        {
+          "x": 424.5,
+          "y": 274,
+          "r": 498.25,
+          "b": 318,
+          "w": 73.75,
+          "h": 44
+        },
+        {
+          "x": 503.25,
+          "y": 274,
+          "r": 577,
+          "b": 318,
+          "w": 73.75,
+          "h": 44
+        }
+      ]
+    },
+    {
+      "nome": "P chiamata touch reale",
+      "ok": true
+    },
+    {
+      "nome": "P scorciatoia r",
+      "ok": true
+    },
+    {
+      "nome": "P scorciatoia 5",
+      "ok": true
+    }
+  ],
+  "errori": []
+}

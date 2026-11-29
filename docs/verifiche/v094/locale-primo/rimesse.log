@@ -1,0 +1,14 @@
+
+> pallanuoto-3d@0.94.0 rimesse
+> node tests/rimesse-v072.mjs
+
+file:///workspace/pallanuoto-v094/src/controllo.js:13
+import { camera } from './grafica/scena.js';
+         ^^^^^^
+SyntaxError: The requested module './grafica/scena.js' does not provide an export named 'camera'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async file:///workspace/pallanuoto-v094/tests/rimesse-v072.mjs:31:47
+
+Node.js v24.22.1

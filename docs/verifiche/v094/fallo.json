@@ -1,0 +1,179 @@
+{
+  "casi": [
+    {
+      "nome": "fischio 1: nessun corpo riposizionato",
+      "ok": true
+    },
+    {
+      "nome": "fischio 1: solo autore e vittima arrestati",
+      "ok": true
+    },
+    {
+      "nome": "fischio 1: altri continuano, coinvolti fermi",
+      "ok": true,
+      "altro": 0.5443003623570682,
+      "vittima": 0,
+      "autore": 0
+    },
+    {
+      "nome": "fischio 1: allontanamento nuotato",
+      "ok": true,
+      "maxPasso": 0.010510767301322055,
+      "distanza": 1.1236413823493354
+    },
+    {
+      "nome": "diretto 1: libero fuori6 prima di autobattere",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: movimento la batte, palla ancora sua",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: tiro diretto impedito anche fuori6",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: autopresa non cancella obbligo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: passaggio e ritorno riaprono il tiro",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: recupero nuovo senza vincolo vecchio",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: nuova ripresa non eredita il vincolo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: sostituto non eredita obbligo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta 1: non parte prima della ripresa",
+      "ok": true
+    },
+    {
+      "nome": "interferenza arretra 1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza arretra 1: niente immunita indebita",
+      "ok": true,
+      "fischio": false,
+      "escluso": false
+    },
+    {
+      "nome": "interferenza rimane 1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza rimane 1: niente immunita indebita",
+      "ok": true,
+      "fischio": true,
+      "escluso": true
+    },
+    {
+      "nome": "interferenza controllato 1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza controllato 1: niente immunita indebita",
+      "ok": true,
+      "fischio": true,
+      "escluso": true
+    },
+    {
+      "nome": "fischio -1: nessun corpo riposizionato",
+      "ok": true
+    },
+    {
+      "nome": "fischio -1: solo autore e vittima arrestati",
+      "ok": true
+    },
+    {
+      "nome": "fischio -1: altri continuano, coinvolti fermi",
+      "ok": true,
+      "altro": 0.5134615343827117,
+      "vittima": 0,
+      "autore": 0
+    },
+    {
+      "nome": "fischio -1: allontanamento nuotato",
+      "ok": true,
+      "maxPasso": 0.010510767301321167,
+      "distanza": 1.1236413823493328
+    },
+    {
+      "nome": "diretto -1: libero fuori6 prima di autobattere",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: movimento la batte, palla ancora sua",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: tiro diretto impedito anche fuori6",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: autopresa non cancella obbligo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: passaggio e ritorno riaprono il tiro",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: recupero nuovo senza vincolo vecchio",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: nuova ripresa non eredita il vincolo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: sostituto non eredita obbligo",
+      "ok": true
+    },
+    {
+      "nome": "autobattuta -1: non parte prima della ripresa",
+      "ok": true
+    },
+    {
+      "nome": "interferenza arretra -1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza arretra -1: niente immunita indebita",
+      "ok": true,
+      "fischio": false,
+      "escluso": false
+    },
+    {
+      "nome": "interferenza rimane -1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza rimane -1: niente immunita indebita",
+      "ok": true,
+      "fischio": true,
+      "escluso": true
+    },
+    {
+      "nome": "interferenza controllato -1: verifica differita",
+      "ok": true
+    },
+    {
+      "nome": "interferenza controllato -1: niente immunita indebita",
+      "ok": true,
+      "fischio": true,
+      "escluso": true
+    }
+  ],
+  "errori": []
+}

@@ -83,10 +83,14 @@ try{
         }
         const centro=E.difensoreEntrata(E.centroAttacco(t));put(centro,3.4,(tipo==='A'?-1:1)*1.8,dir);
       } else {
-        // v0.91: anche qui il centroboa resta marcato: libero a 2,5 m dalla porta sarebbe un'occasione palese (OCCASIONE_PALESE)
-        // fermo 1,4 m davanti a lui verso il campo: la scena isola sempre il duello (gli altri difensori restano lontani)
+        // La positiva isola il duello dell'entrante mantenendo marcata la boa
+        // sul lato che ora libera il corridoio. Il vecchio terzo corpo fermo
+        // a d4,z0 intercettava la diagonale durante la preparazione del passaggio.
+        // Le scene chiuse conservano esattamente le posizioni precedenti.
         const centro=E.difensoreEntrata(E.centroAttacco(t));
-        if(centro&&centro!==E.difensoreEntrata(h)){put(centro,4,0,dir);centro.stunUntil=G.time+99;}
+        if(centro&&centro!==E.difensoreEntrata(h)){
+          put(centro,chiuso?4:3.4,chiuso?0:(tipo==='A'?1:-1)*1.8,dir);centro.stunUntil=G.time+99;
+        }
       }
       const d=E.difensoreEntrata(h);d.s.vel=chiuso?99:55;d.st=H.prova.valoriMotore(d.s);
       // Il difensore ora nuota davvero sul taglio. Nel caso di vantaggio,
@@ -109,6 +113,12 @@ try{
           if(T.entrataPronta(h)){
             misura.consegneAllaScelta=o.players.filter(q=>!q.isGK).map(q=>({i:q.i,x:q.x,z:q.z,uomo:A.uomoDi(q).i,
               target:A.markTarget(q),aiuto:o.aiutoStato?.p===q}));
+            if(!chiuso&&!misura.precondizioneCentro){
+              const boa=E.centroAttacco(t),c=E.difensoreEntrata(boa),dx=h.x-m.x,dz=h.z-m.z,L2=dx*dx+dz*dz||1;
+              const u=((c.x-m.x)*dx+(c.z-m.z)*dz)/L2,scarto=Math.hypot(c.x-m.x-u*dx,c.z-m.z-u*dz);
+              misura.precondizioneCentro={calotta:c.num,assegnato:A.uomoDi(c)===boa,distanza:Math.hypot(c.x-boa.x,c.z-boa.z),
+                proiezione:u,scarto,fuoriCorridoio:u<.05||u>.95||scarto>.55};
+            }
           }
           if(Math.hypot(h.x-m.act.aim[0],h.z-m.act.aim[1])<.15&&!T.entrataPronta(h))misura.decisioniNonPronte++;
         }
@@ -270,7 +280,11 @@ try{
     assert.equal(x.taglio,x.tipo,nome+': tipo riconosciuto');assert.ok(x.appoggioRiceve,nome+': primo passaggio ricevuto');
     assert.deepEqual(x.passaggi[0]&&[x.passaggi[0].da,x.passaggi[0].a],[x.tipo==='C'?4:6,x.tipo==='B'?5:x.tipo==='C'?6:4],nome+': primo passaggio al vicino previsto');
     assert.ok(x.nuotoD>.5&&x.metriH>1&&x.nuotoM>.1,nome+': atleti e appoggio mobili');assert.ok(x.maxPasso<.12,nome+': nuoto continuo');
-    if(!x.chiuso)assert.ok(x.ritorno!==null&&x.ricezione,nome+': appoggio legge il vantaggio e serve il tagliante');
+    if(!x.chiuso){
+      assert.ok(x.precondizioneCentro?.assegnato&&x.precondizioneCentro.distanza<1.3&&x.precondizioneCentro.fuoriCorridoio,
+        nome+': boa marcata sul proprio lato, nessun terzo corpo isolato sulla diagonale');
+      assert.ok(x.ritorno!==null&&x.ricezione,nome+': appoggio legge il vantaggio e serve il tagliante');
+    }
     if(x.difesa==='schierata')assert.ok(x.attesaCoperto>0,nome+': appoggio osservato con taglio ancora coperto');
     assert.equal(x.decisioniNonPronte,0,nome+': nessun servizio deciso sul tagliante ancora coperto');
     if(x.difesa==='schierata'&&x.tipo==='B')assert.equal(x.ritorno,null,nome+': copertura completa toglie il ritorno');
