@@ -79,15 +79,23 @@ try{
         const fermo=A.attackTarget(bl);metti(d,3,-3,dir);
         check(`blocco ${dir}: punto fermo, non inseguimento`,distanza(fermo,A.attackTarget(bl))<1e-9);
         const primaStun=d.stunUntil;
+        // Fase geometrica con entrambi arrivati: prima il bloccante era
+        // ancora a un metro dal punto, proprio addosso al waypoint del tagliante.
+        Object.assign(bl,{x:b.punto.x,z:b.punto.z});
         Object.assign(e,{x:b.via.x,z:b.via.z});G.time+=.1;A.aggiornaSchemi(t);
-        G.time+=.7;A.aggiornaSchemi(t);
+        // La scelta dell'uscita deve leggere il difensore già in chiusura sul
+        // tagliante; spostarlo dopo avrebbe chiuso artificialmente la nuova uscita.
+        metti(d,2.1,2.35,dir);G.time+=.7;A.aggiornaSchemi(t);
+        // Il tagliante ha poi liberato la corsia: una sosta prudente non deve
+        // diventare un'attesa immobile fino alla fine dell'azione.
+        Object.assign(e,{x:e.cut.x,z:e.cut.z});G.time+=.21;A.aggiornaSchemi(t);
         const uscita=A.attackTarget(bl),palo=A.attackTarget(e),centro=A.attackTarget(E.centroAttacco(t));
         check(`blocco ${dir}: liberazione di due sbocchi`,distanza(uscita,b.punto)>.8&&distanza(uscita,palo)>2);
         check(`blocco ${dir}: boa lascia il corridoio`,distanza(centro,palo)>2);
         check(`blocco ${dir}: nessun difensore congelato`,d.stunUntil===primaStun);
         Object.assign(bl,{x:uscita.x,z:uscita.z});Object.assign(e,{x:palo.x,z:palo.z});
         metti(d,2.1,2.35,dir);
-        check(`blocco ${dir}: uscita libera servibile`,A.destinatarioBlocco?.(B.holder)===bl);
+        check(`blocco ${dir}: uscita libera servibile`,A.destinatarioBlocco?.(B.holder)===bl,{uscita,chiusa:t.blocco?.uscitaChiusa,pronta:A.uscitaBloccoPronta?.(bl),fase:t.blocco?.fase});
         const cambia=foto();G.possTeam=o;G.possT=G.time;A.aggiornaSchemi(t);
         check(`blocco ${dir}: annullato al recupero senza riordino`,!t.blocco&&!e.cut&&JSON.stringify(cambia)===JSON.stringify(foto()));
       }else for(const n of ['punto fermo','liberazione','boa','nessuno stun','servizio','annullamento'])check(`blocco ${dir}: ${n}`,false);
@@ -144,13 +152,18 @@ try{
       preparaPCpu(dir);const parteCpu=E.preparaBloccoAutomatico(t),cp=t.chiamataAttacco;
       check(`P CPU ${dir}: preparazione reale e un solo tentativo`,parteCpu&&cp?.automatica&&t.schemiPossesso?.n===1&&!cp.p.cut&&E.attesaEntrata(B.holder));
       if(cp){
-        Object.assign(cp.m,{x:cp.punto.x,z:cp.punto.z});A.aggiornaSchemi(t);
+        Object.assign(cp.m,{x:cp.punto.x,z:cp.punto.z});
+        if(cp.copertura){const tg=E.targetEntrata(cp.copertura);Object.assign(cp.copertura,{x:tg.x,z:tg.z});}
+        A.aggiornaSchemi(t);
         check(`P CPU ${dir}: avvio contato una volta`,t.blocco?.chiamata==='P'&&t.schemiPossesso.n===1);
         t.blocco=null;for(const p of t.players)p.cut=null;G.time+=8;
         check(`P CPU ${dir}: non ripete lo stesso schema`,!E.preparaBloccoAutomatico(t));
-        palla(t.players[6]);const appoggio=E.preparaEntrata(B.holder,()=>true);
+        // Se il punto ha fatto il blocco, è ancora avanzato: il secondo
+        // schema parte dal mezzo senza ricollocare istantaneamente il punto.
+        const atteso=cp.m.i===6?'C':'A';palla(E.occupanteAttacco(t,atteso==='C'?4:6));
+        const appoggio=E.preparaEntrata(B.holder,()=>true);
         if(appoggio)E.registraPassaggioEntrata(B.holder,appoggio);
-        check(`P CPU ${dir}: secondo tentativo differente`,t.entrataAzione?.tipo==='A'&&t.schemiPossesso.n===2);
+        check(`P CPU ${dir}: secondo tentativo differente`,t.entrataAzione?.tipo===atteso&&t.schemiPossesso.n===2);
         t.entrataAzione=null;for(const p of t.players)p.cut=null;G.time+=8;
         check(`P CPU ${dir}: massimo due tentativi`,!E.preparaBloccoAutomatico(t)&&t.schemiPossesso.n===2);
       }else for(const n of ['avvio','non ripete','secondo diverso','massimo due'])check(`P CPU ${dir}: ${n}`,false);

@@ -1,0 +1,2023 @@
+
+> pallanuoto-3d@0.95.0 entrate-integrazione
+> node tests/entrate-integrazione-v068.mjs --no-build
+
+{
+  "zone": [
+    {
+      "dir": 1,
+      "lasciaPeriferico": true,
+      "escludeBoa": true,
+      "latoDopoRotazione": true,
+      "zonaMControBoaForte": true
+    },
+    {
+      "dir": -1,
+      "lasciaPeriferico": true,
+      "escludeBoa": true,
+      "latoDopoRotazione": true,
+      "zonaMControBoaForte": true
+    }
+  ],
+  "scene": [
+    {
+      "tipo": "A",
+      "dir": 1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": 1.8833333333316205,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 6,
+          "t": 1.883,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.048337978825029985,
+      "stato": "play",
+      "attesaCoperto": 51,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.627678543361324,
+      "nuotoM": 1.1859951931938333,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": 5.979679704870978,
+          "z": -0.5621871156908687,
+          "uomo": 6,
+          "target": {
+            "x": 8.333551344333632,
+            "z": -1.4517596480881285
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": -6.984844125937403,
+          "z": 3.93395686564466,
+          "uomo": 3,
+          "target": {
+            "x": 9.494179495696025,
+            "z": -3.9533603749548
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": -6.267846108423539,
+          "z": 5.964482439012291,
+          "uomo": 2,
+          "target": {
+            "x": 11.003825544077644,
+            "z": 5.678575821747924
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": -7.123886699753578,
+          "z": 5.786557050710878,
+          "uomo": 5,
+          "target": {
+            "x": 6.905312741299211,
+            "z": -1.9489225912579522
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": -6.45737013737771,
+          "z": 7.770435395938135,
+          "uomo": 4,
+          "target": {
+            "x": 7.794946992829731,
+            "z": 4.2687306689426565
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": 9.116228307690772,
+          "z": 1.5758665517335133,
+          "uomo": 1,
+          "target": {
+            "x": 9.223442681951125,
+            "z": 1.9354277032543035,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8016766041574261,
+        "proiezione": 0.45695698881693936,
+        "scarto": 1.476561264880703,
+        "fuoriCorridoio": true
+      },
+      "metriH": 4.709600299922391,
+      "metriD": 4.587743979985339,
+      "metriM": 0.5106497308207036,
+      "fine": {
+        "holder": 6,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.292579132731346,
+          -1.9375498378799145
+        ],
+        "posD": [
+          7.222825766123262,
+          -1.020404082604324
+        ]
+      }
+    },
+    {
+      "tipo": "A",
+      "dir": 1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 2,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 2,
+          "a": 1,
+          "t": 5.4,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04816469669288389,
+      "stato": "stop",
+      "attesaCoperto": 187,
+      "decisioniNonPronte": 0,
+      "nuotoD": 5.970483673144592,
+      "nuotoM": 2.200750554943749,
+      "metriH": 4.9727252450169965,
+      "metriD": 4.98510017298098,
+      "metriM": 0.3740610188733919,
+      "fine": {
+        "state": "dead",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          9.67327840741415,
+          -1.6995485545361781
+        ],
+        "posD": [
+          10.738752157937551,
+          -1.1990418210845246
+        ]
+      }
+    },
+    {
+      "tipo": "A",
+      "dir": 1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 3.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 4.467,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 2,
+          "t": 5.667,
+          "pronto": null
+        },
+        {
+          "da": 2,
+          "a": 4,
+          "t": 6.7,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.048165008683231154,
+      "stato": "play",
+      "attesaCoperto": 188,
+      "decisioniNonPronte": 0,
+      "nuotoD": 6.15787157782895,
+      "nuotoM": 1.4061937808568594,
+      "metriH": 5.572158358815149,
+      "metriD": 5.100123985915166,
+      "metriM": 0.2585468122542512,
+      "fine": {
+        "holder": 4,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.145297694564228,
+          -2.138892332499599
+        ],
+        "posD": [
+          10.906150216759324,
+          -0.974538187526681
+        ]
+      }
+    },
+    {
+      "tipo": "A",
+      "dir": -1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": 1.8833333333316205,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 6,
+          "t": 1.883,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.048339112245914306,
+      "stato": "play",
+      "attesaCoperto": 52,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.628117819915773,
+      "nuotoM": 1.362345132933617,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": -5.974678150508421,
+          "z": 0.5660132557327883,
+          "uomo": 6,
+          "target": {
+            "x": -8.308657788432058,
+            "z": 1.4630983310255237
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": 6.987559150980054,
+          "z": -3.92830614689449,
+          "uomo": 3,
+          "target": {
+            "x": -9.483293709594937,
+            "z": 3.993388231421952
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": 6.270571914605039,
+          "z": -5.951687517680853,
+          "uomo": 2,
+          "target": {
+            "x": -11.00892260800583,
+            "z": -5.511449697273832
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": 7.1265945237869825,
+          "z": -5.7789571835432705,
+          "uomo": 5,
+          "target": {
+            "x": -6.887783729594997,
+            "z": 1.9669239966355319
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": 6.462061139115015,
+          "z": -7.746600646936656,
+          "uomo": 4,
+          "target": {
+            "x": -7.847976948824867,
+            "z": -4.107420020095399
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": -9.114051109992088,
+          "z": -1.5498908178331252,
+          "uomo": 1,
+          "target": {
+            "x": -9.221603711429614,
+            "z": -1.921965827420666,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8019604693466102,
+        "proiezione": 0.4488801865955701,
+        "scarto": 1.465080660140952,
+        "fuoriCorridoio": true
+      },
+      "metriH": 4.717118816615236,
+      "metriD": 4.584727881039612,
+      "metriM": 0.54785189584079,
+      "fine": {
+        "holder": 6,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.323763084680154,
+          -1.8858108912673823
+        ],
+        "posD": [
+          7.218838046730102,
+          -1.0243125769409727
+        ]
+      }
+    },
+    {
+      "tipo": "A",
+      "dir": -1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 2,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 2,
+          "a": 1,
+          "t": 5.25,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04816567599125036,
+      "stato": "play",
+      "attesaCoperto": 188,
+      "decisioniNonPronte": 0,
+      "nuotoD": 6.5821471930592494,
+      "nuotoM": 2.1316530161002785,
+      "metriH": 4.6501329236754625,
+      "metriD": 4.372545800387384,
+      "metriM": 0.1337810212987466,
+      "fine": {
+        "holder": 6,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          9.514225619741078,
+          -1.1160211744961603
+        ],
+        "posD": [
+          10.22740353105972,
+          -0.6266860903652
+        ]
+      }
+    },
+    {
+      "tipo": "A",
+      "dir": -1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "A",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 4,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 3.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 4.467,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 2,
+          "t": 5.483,
+          "pronto": null
+        },
+        {
+          "da": 2,
+          "a": 4,
+          "t": 6.483,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.0481573772412064,
+      "stato": "play",
+      "attesaCoperto": 189,
+      "decisioniNonPronte": 0,
+      "nuotoD": 6.086310965902253,
+      "nuotoM": 1.7904353101223514,
+      "metriH": 5.58886379256332,
+      "metriD": 5.080562525254503,
+      "metriM": 0.23369389069027932,
+      "fine": {
+        "holder": 4,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.14789665591964,
+          -2.1759040676915533
+        ],
+        "posD": [
+          10.87384788269054,
+          -1.035834355906017
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": 1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": 1.8833333333316205,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 6,
+          "t": 1.883,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.04833341365873947,
+      "stato": "play",
+      "attesaCoperto": 52,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.627650591044197,
+      "nuotoM": 1.2904634867831004,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": 5.976773764323332,
+          "z": 0.5734688696212156,
+          "uomo": 6,
+          "target": {
+            "x": 8.319261668880776,
+            "z": 1.4676910466255932
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": -7.0434652924365135,
+          "z": 3.824056401615944,
+          "uomo": 3,
+          "target": {
+            "x": 11.00390317038861,
+            "z": -5.675969368675842
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": -6.314611920225992,
+          "z": 5.794996211814691,
+          "uomo": 2,
+          "target": {
+            "x": 9.46793408050361,
+            "z": 3.9721249776307905
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": -7.220761446551984,
+          "z": 5.595529035602031,
+          "uomo": 5,
+          "target": {
+            "x": 7.821928030750827,
+            "z": -4.139920570959313
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": -6.526530008194389,
+          "z": 7.5122302480787395,
+          "uomo": 4,
+          "target": {
+            "x": 6.874865190919724,
+            "z": 1.9123854888792216
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": 9.11446289779848,
+          "z": -1.5504664915440398,
+          "uomo": 1,
+          "target": {
+            "x": 9.218986720326313,
+            "z": -1.9197449465954324,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8019612383511193,
+        "proiezione": 0.4494864242977805,
+        "scarto": 1.4693914487368622,
+        "fuoriCorridoio": true
+      },
+      "metriH": 4.684387899425915,
+      "metriD": 4.587781961834298,
+      "metriM": 0.5706299025056798,
+      "fine": {
+        "holder": 6,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.287670241190233,
+          1.8866303016488495
+        ],
+        "posD": [
+          7.220929878388101,
+          1.0288485563331065
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": 1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 1,
+          "t": 5.25,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.048149920717835984,
+      "stato": "stop",
+      "attesaCoperto": 188,
+      "decisioniNonPronte": 0,
+      "nuotoD": 5.832409154072622,
+      "nuotoM": 1.8702270327996269,
+      "metriH": 5.200397670626679,
+      "metriD": 4.963649462500937,
+      "metriM": 0.1291526068648552,
+      "fine": {
+        "state": "dead",
+        "cut": true,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.910543037049555,
+          1.7119296171114975
+        ],
+        "posD": [
+          10.718457967323227,
+          1.1917545064841024
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": 1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 3.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 4.45,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 5.633,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 5,
+          "t": 6.667,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04815043162775087,
+      "stato": "play",
+      "attesaCoperto": 189,
+      "decisioniNonPronte": 0,
+      "nuotoD": 6.142546351290639,
+      "nuotoM": 2.0417151580496746,
+      "metriH": 5.57508884914943,
+      "metriD": 5.09336608665954,
+      "metriM": 0.032213637785531296,
+      "fine": {
+        "holder": 5,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.145296755851946,
+          2.1465174050376934
+        ],
+        "posD": [
+          10.895492554752437,
+          0.9936962454122911
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": -1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": 1.8833333333316205,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 6,
+          "t": 1.883,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.04833983339115002,
+      "stato": "play",
+      "attesaCoperto": 52,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.628545775480303,
+      "nuotoM": 1.3993146028287387,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": -5.977806557483294,
+          "z": -0.5673611810995073,
+          "uomo": 6,
+          "target": {
+            "x": -8.329531471060763,
+            "z": -1.4463650800774455
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": 7.0277655358943925,
+          "z": -3.8507427885656744,
+          "uomo": 3,
+          "target": {
+            "x": -11.015960200364148,
+            "z": 5.293359566085934
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": 6.314533229369993,
+          "z": -5.789911159347891,
+          "uomo": 2,
+          "target": {
+            "x": -9.471537695290197,
+            "z": -3.954264805524903
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": 7.211317934196834,
+          "z": -5.611612833479285,
+          "uomo": 5,
+          "target": {
+            "x": -7.82924003397247,
+            "z": 4.194648226406196
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": 6.523360685188716,
+          "z": -7.527046581678994,
+          "uomo": 4,
+          "target": {
+            "x": -6.911093633084241,
+            "z": -1.9573615552334085
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": -9.114690682688522,
+          "z": 1.5736650436726543,
+          "uomo": 1,
+          "target": {
+            "x": -9.226520628237463,
+            "z": 1.9380437053945903,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8017161808517181,
+        "proiezione": 0.4570719543199536,
+        "scarto": 1.467263557745042,
+        "fuoriCorridoio": true
+      },
+      "metriH": 4.762017357412412,
+      "metriD": 4.588572599865573,
+      "metriM": 0.47242469885811716,
+      "fine": {
+        "holder": 6,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.3515403592917,
+          1.934142138973388
+        ],
+        "posD": [
+          7.223256603530003,
+          1.022239631012379
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": -1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 1,
+          "t": 5.25,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04816142759865255,
+      "stato": "play",
+      "attesaCoperto": 188,
+      "decisioniNonPronte": 0,
+      "nuotoD": 5.917318176691127,
+      "nuotoM": 2.1971953934272044,
+      "metriH": 5.527522646896624,
+      "metriD": 4.947693694194615,
+      "metriM": 0.25482703139142077,
+      "fine": {
+        "holder": 1,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.074967825174536,
+          2.190481267986171
+        ],
+        "posD": [
+          10.691131602286609,
+          1.2347999275768167
+        ]
+      }
+    },
+    {
+      "tipo": "B",
+      "dir": -1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "S",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "B",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 6,
+          "a": 5,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 4,
+          "t": 3.2,
+          "pronto": null
+        },
+        {
+          "da": 4,
+          "a": 5,
+          "t": 4.467,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 5.7,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 5,
+          "t": 6.717,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.048146274004084263,
+      "stato": "play",
+      "attesaCoperto": 189,
+      "decisioniNonPronte": 0,
+      "nuotoD": 6.090705725514375,
+      "nuotoM": 1.8905749002191596,
+      "metriH": 5.596905928980882,
+      "metriD": 5.102978023021502,
+      "metriM": 0.2779865661170004,
+      "fine": {
+        "holder": 5,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.151458206834352,
+          2.188112044914601
+        ],
+        "posD": [
+          10.907201698220641,
+          0.9840304145588052
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": 1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": 1.3666666666654237,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 4,
+          "t": 1.367,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.04835543665307385,
+      "stato": "play",
+      "attesaCoperto": 19,
+      "decisioniNonPronte": 0,
+      "nuotoD": 3.0432820732818935,
+      "nuotoM": 0.6325718965416494,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": -8.207073109547043,
+          "z": 4.388230711244276,
+          "uomo": 6,
+          "target": {
+            "x": 5.9318511405795595,
+            "z": 0.2470684526768056
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": -8.152224885523948,
+          "z": 5.292806909462199,
+          "uomo": 3,
+          "target": {
+            "x": 11.000587126015116,
+            "z": -4.5652943159538735
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": -7.893227540647444,
+          "z": 6.595120283167889,
+          "uomo": 2,
+          "target": {
+            "x": 9.765659649132557,
+            "z": 4.7857898976798365
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": -8.194244345941469,
+          "z": 7.282061971326773,
+          "uomo": 5,
+          "target": {
+            "x": 7.319756314719098,
+            "z": -4.228303602949688
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": 6.37838302746892,
+          "z": 4.107381632397083,
+          "uomo": 4,
+          "target": {
+            "x": 8.618904259273583,
+            "z": 3.0552016110358875
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": 9.092510511254122,
+          "z": -1.5278775653810952,
+          "uomo": 1,
+          "target": {
+            "x": 8.857932454228912,
+            "z": -1.1311696285199486,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8664658087787036,
+        "proiezione": 0.37843332308966515,
+        "scarto": 3.6261224552337796,
+        "fuoriCorridoio": true
+      },
+      "metriH": 3.4057138113828906,
+      "metriD": 3.020747081307771,
+      "metriM": 0.37184093723547385,
+      "fine": {
+        "holder": 4,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.302322012342147,
+          2.4030005213647194
+        ],
+        "posD": [
+          7.314015448297273,
+          3.639620678510835
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": 1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 5,
+          "t": 3.317,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 5.017,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 1,
+          "t": 6.617,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04797835485220981,
+      "stato": "play",
+      "attesaCoperto": 122,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.94200907010857,
+      "nuotoM": 1.977179238188627,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": -5.691023545136133,
+          "z": 3.1697904240914005,
+          "uomo": 6,
+          "target": {
+            "x": 6.460264732564747,
+            "z": 0.13164197977009115
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": -5.55109223048375,
+          "z": 4.2709342543392,
+          "uomo": 3,
+          "target": {
+            "x": 10.973697684432627,
+            "z": -4.6580702368386415
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": -5.085088697683221,
+          "z": 5.91983079915311,
+          "uomo": 2,
+          "target": {
+            "x": 8.844928131373559,
+            "z": 4.712735199681907
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": -5.939149957715417,
+          "z": 5.865845641965188,
+          "uomo": 5,
+          "target": {
+            "x": 7.319572667303073,
+            "z": -4.231587392237185
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": 8.240706779990864,
+          "z": 3.1699080301319693,
+          "uomo": 4,
+          "target": {
+            "x": 9.062201192080183,
+            "z": 2.3410008925289265
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": 8.617158124501286,
+          "z": -0.09960562346188717,
+          "uomo": 1,
+          "target": {
+            "x": 8.865859489097355,
+            "z": -0.9523303858894023,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "metriH": 4.264509080930537,
+      "metriD": 4.411583443847346,
+      "metriM": 0.2573837619120295,
+      "fine": {
+        "state": "flight",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.168521864793663,
+          2.1189933948521382
+        ],
+        "posD": [
+          10.188291047777074,
+          1.027491366836874
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": 1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 5,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 4.867,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04797835471127744,
+      "stato": "play",
+      "attesaCoperto": 151,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.940448963459307,
+      "nuotoM": 2.8709239171493355,
+      "metriH": 4.2904194609977555,
+      "metriD": 4.501788575069763,
+      "metriM": 0.5447619304227521,
+      "fine": {
+        "holder": 3,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.174870708533122,
+          2.0834601711304472
+        ],
+        "posD": [
+          10.192045978546968,
+          0.919320983877141
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": -1,
+      "difesa": "testa-avanti",
+      "chiuso": false,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": 1.3666666666654237,
+      "ricezione": true,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 4,
+          "t": 1.367,
+          "pronto": true
+        }
+      ],
+      "maxPasso": 0.04835554102102039,
+      "stato": "play",
+      "attesaCoperto": 20,
+      "decisioniNonPronte": 0,
+      "nuotoD": 2.9737697605362547,
+      "nuotoM": 0.723991670771182,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": 8.198224479083112,
+          "z": -4.404117097359569,
+          "uomo": 6,
+          "target": {
+            "x": -6.036141059008401,
+            "z": -0.5040495765690258
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": 8.156152438458218,
+          "z": -5.284867189725933,
+          "uomo": 3,
+          "target": {
+            "x": -10.996780765120285,
+            "z": 4.726340941337881
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": 7.890500847767763,
+          "z": -6.593818678004335,
+          "uomo": 2,
+          "target": {
+            "x": -9.751649299742745,
+            "z": -4.879756354053577
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": 8.200704955303646,
+          "z": -7.276660835217747,
+          "uomo": 5,
+          "target": {
+            "x": -7.3265304687461335,
+            "z": 4.300669467387861
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": -6.376005360138024,
+          "z": -4.098485956548943,
+          "uomo": 4,
+          "target": {
+            "x": -8.624528570614753,
+            "z": -3.035248935851144
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": -9.092510239590657,
+          "z": 1.527877614898604,
+          "uomo": 1,
+          "target": {
+            "x": -8.85793240954133,
+            "z": 1.1311697415432862,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "precondizioneCentro": {
+        "calotta": 14,
+        "assegnato": true,
+        "distanza": 0.8664625385231011,
+        "proiezione": 0.3670780083214852,
+        "scarto": 3.7136845818487747,
+        "fuoriCorridoio": true
+      },
+      "metriH": 3.371473142991884,
+      "metriD": 2.952873717637401,
+      "metriM": 0.4195470053517912,
+      "fine": {
+        "holder": 4,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "allargata": false,
+        "pronto": false,
+        "posH": [
+          9.29400713662277,
+          2.4464080866919775
+        ],
+        "posD": [
+          7.250444343610625,
+          3.66353074228089
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": -1,
+      "difesa": "davanti",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 5,
+          "t": 3.317,
+          "pronto": null
+        },
+        {
+          "da": 5,
+          "a": 3,
+          "t": 5.05,
+          "pronto": null
+        },
+        {
+          "da": 3,
+          "a": 1,
+          "t": 6.667,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04793313612291733,
+      "stato": "play",
+      "attesaCoperto": 118,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.867667415529352,
+      "nuotoM": 1.986482366587672,
+      "consegneAllaScelta": [
+        {
+          "i": 1,
+          "x": 5.813529246455515,
+          "z": -3.2481662106538716,
+          "uomo": 6,
+          "target": {
+            "x": -6.48600797595393,
+            "z": -0.3549604042759612
+          },
+          "aiuto": false
+        },
+        {
+          "i": 2,
+          "x": 5.68253989002582,
+          "z": -4.331750721628516,
+          "uomo": 3,
+          "target": {
+            "x": -10.962835269923131,
+            "z": 4.771941183847467
+          },
+          "aiuto": false
+        },
+        {
+          "i": 3,
+          "x": 5.218617420109862,
+          "z": -5.990005272640824,
+          "uomo": 2,
+          "target": {
+            "x": -8.87723457184726,
+            "z": -4.791422716128324
+          },
+          "aiuto": false
+        },
+        {
+          "i": 4,
+          "x": 6.101064020851876,
+          "z": -5.875775651156502,
+          "uomo": 5,
+          "target": {
+            "x": -7.312659459010437,
+            "z": 4.355722892731101
+          },
+          "aiuto": false
+        },
+        {
+          "i": 5,
+          "x": -8.133075696268422,
+          "z": -3.367029117198118,
+          "uomo": 4,
+          "target": {
+            "x": -8.926779816074886,
+            "z": -2.43342823441958
+          },
+          "aiuto": false
+        },
+        {
+          "i": 6,
+          "x": -8.616014057091034,
+          "z": 0.09289388079750535,
+          "uomo": 1,
+          "target": {
+            "x": -8.87481358760424,
+            "z": 0.9187208080338325,
+            "sprint": false
+          },
+          "aiuto": false
+        }
+      ],
+      "metriH": 4.288150204812804,
+      "metriD": 4.390209601195573,
+      "metriM": 0.2678748058526979,
+      "fine": {
+        "state": "flight",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.158146593781868,
+          2.0643631342499065
+        ],
+        "posD": [
+          10.123490348008596,
+          1.0075166241251376
+        ]
+      }
+    },
+    {
+      "tipo": "C",
+      "dir": -1,
+      "difesa": "schierata",
+      "chiuso": true,
+      "mano": "D",
+      "palmoReale": true,
+      "preparato": true,
+      "primaDelRilascio": true,
+      "rilascio": 0.1999999999998181,
+      "taglio": "C",
+      "appoggioRiceve": true,
+      "ritorno": null,
+      "ricezione": false,
+      "passaggi": [
+        {
+          "da": 4,
+          "a": 6,
+          "t": 0.2,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 2,
+          "t": 3.783,
+          "pronto": null
+        },
+        {
+          "da": 2,
+          "a": 6,
+          "t": 4.9,
+          "pronto": null
+        },
+        {
+          "da": 6,
+          "a": 5,
+          "t": 6.283,
+          "pronto": null
+        }
+      ],
+      "maxPasso": 0.04786886673711417,
+      "stato": "play",
+      "attesaCoperto": 181,
+      "decisioniNonPronte": 0,
+      "nuotoD": 4.713173458266055,
+      "nuotoM": 1.8116184995193458,
+      "metriH": 4.28420364997139,
+      "metriD": 4.3067695599435805,
+      "metriM": 0.2861102187732294,
+      "fine": {
+        "holder": 5,
+        "team": 0,
+        "state": "held",
+        "cut": false,
+        "pronto": false,
+        "posH": [
+          10.171428416180756,
+          2.089305740285976
+        ],
+        "posD": [
+          9.991418503845521,
+          1.018187388776198
+        ]
+      }
+    }
+  ],
+  "mezze": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "taglio": true,
+      "metriTarget": 1.4,
+      "distanzaTarget": 4.551738437844658,
+      "palmoReale": true,
+      "passaggioAutonomo": true,
+      "ricezione": true,
+      "tiro": true,
+      "scarico": false,
+      "prontaAllaScelta": true,
+      "esternoLaterale": 4.309108055267948,
+      "maxPasso": 0.048271243376068786,
+      "nuotoD": 1.4778598612788976,
+      "passaggi": [
+        {
+          "tipo": "pass",
+          "da": 6,
+          "a": 2,
+          "t": 0.7
+        },
+        {
+          "tipo": "shot",
+          "da": 2,
+          "t": 1.7
+        }
+      ],
+      "stato": "play",
+      "metri": 1.799141982258307
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "taglio": true,
+      "metriTarget": 1.4,
+      "distanzaTarget": 4.551738437844658,
+      "palmoReale": true,
+      "passaggioAutonomo": true,
+      "ricezione": true,
+      "tiro": true,
+      "scarico": false,
+      "prontaAllaScelta": true,
+      "esternoLaterale": 4.250095060837784,
+      "maxPasso": 0.04827108090545571,
+      "nuotoD": 1.4791513962426948,
+      "passaggi": [
+        {
+          "tipo": "pass",
+          "da": 6,
+          "a": 2,
+          "t": 0.7
+        },
+        {
+          "tipo": "shot",
+          "da": 2,
+          "t": 1.7
+        }
+      ],
+      "stato": "play",
+      "metri": 1.800935698069783
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "taglio": true,
+      "metriTarget": 1.4,
+      "distanzaTarget": 4.551738437844658,
+      "palmoReale": true,
+      "passaggioAutonomo": true,
+      "ricezione": true,
+      "tiro": true,
+      "scarico": false,
+      "prontaAllaScelta": true,
+      "esternoLaterale": 4.899645391452124,
+      "maxPasso": 0.04827138707850142,
+      "nuotoD": 1.482279270919238,
+      "passaggi": [
+        {
+          "tipo": "pass",
+          "da": 6,
+          "a": 2,
+          "t": 0.7
+        },
+        {
+          "tipo": "shot",
+          "da": 2,
+          "t": 1.717
+        }
+      ],
+      "stato": "play",
+      "metri": 1.7691133343116792
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "taglio": true,
+      "metriTarget": 1.4,
+      "distanzaTarget": 4.551738437844658,
+      "palmoReale": true,
+      "passaggioAutonomo": true,
+      "ricezione": true,
+      "tiro": true,
+      "scarico": false,
+      "prontaAllaScelta": true,
+      "esternoLaterale": 4.755808960423428,
+      "maxPasso": 0.048271237934996644,
+      "nuotoD": 1.4628921552421588,
+      "passaggi": [
+        {
+          "tipo": "pass",
+          "da": 6,
+          "a": 2,
+          "t": 0.7
+        },
+        {
+          "tipo": "shot",
+          "da": 2,
+          "t": 1.7
+        }
+      ],
+      "stato": "play",
+      "metri": 1.7521535770641228
+    }
+  ],
+  "mezzeChiuse": [
+    {
+      "motivo": "ala-larga",
+      "partenza": false,
+      "maxPasso": 0.012286321009253134
+    },
+    {
+      "motivo": "difensore-davanti",
+      "partenza": false,
+      "maxPasso": 0.012159712510280989
+    }
+  ],
+  "qualifiche": [
+    {
+      "dir": 1,
+      "primoToccoFermo": true,
+      "primaCircolazioneFerma": true,
+      "costruita": true,
+      "ripartenzaConservata": true,
+      "dopoFallo": true
+    },
+    {
+      "dir": -1,
+      "primoToccoFermo": true,
+      "primaCircolazioneFerma": true,
+      "costruita": true,
+      "ripartenzaConservata": true,
+      "dopoFallo": true
+    }
+  ],
+  "riposizionamenti": [
+    {
+      "dir": 1,
+      "schema": "arco",
+      "ripresa": "placeHalves",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 1,
+      "dopoForte": 1,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": 1,
+      "schema": "arco",
+      "ripresa": "kickoff",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 1,
+      "dopoForte": 1,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": 1,
+      "schema": "falso-centro",
+      "ripresa": "placeHalves",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 6,
+      "dopoForte": 6,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": 1,
+      "schema": "falso-centro",
+      "ripresa": "kickoff",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 6,
+      "dopoForte": 6,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": -1,
+      "schema": "arco",
+      "ripresa": "placeHalves",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 1,
+      "dopoForte": 1,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": -1,
+      "schema": "arco",
+      "ripresa": "kickoff",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 1,
+      "dopoForte": 1,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": -1,
+      "schema": "falso-centro",
+      "ripresa": "placeHalves",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 6,
+      "dopoForte": 6,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    },
+    {
+      "dir": -1,
+      "schema": "falso-centro",
+      "ripresa": "kickoff",
+      "liveConservaMappe": true,
+      "liveConservaCoordinate": true,
+      "resetMappe": true,
+      "resetAzione": true,
+      "invarianti": true,
+      "memoriaCambioPrima": true,
+      "memoriaCambioPulita": true,
+      "riferimentiAllineati": true,
+      "primaForte": 4,
+      "centro": 6,
+      "dopoForte": 6,
+      "forteSulCentro": true,
+      "postiRicostruiti": true
+    }
+  ]
+}
+PASS entrate: ciclo reale A/B/C/D, due direzioni, mani D/S, marcatori mobili e zona/falso centro
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

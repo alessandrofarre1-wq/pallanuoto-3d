@@ -1,0 +1,485 @@
+{
+  "fase": "candidato3",
+  "metodo": {
+    "simulazione": "RAF originale 60Hz; rig a ogni tick; solo GPU sospesa. Nessuna scena imposta.",
+    "schierata": "parita senza uscenti, almeno6s di possesso e palla entro9,2m dalla linea di porta",
+    "ritorno": "due passaggi consecutivi A-B-A entro3,5s; secondo ricevente non guadagna almeno0,7m verso porta e non e boa/entrante",
+    "compagni": "tempo integrato con almeno una coppia sotto1m/1,6m e somma coppie-secondi, solo schierata",
+    "posti": "indice occupantiAttacco; fallback indice atleta se tabella non ancora inizializzata (non numero calotta)",
+    "foto": "v0.95: primo servizio CPU reale a uno dei due partecipanti di un blocco, a difesa schierata; cinque foto a0/0,25/0,5/1/2s di RAF. Si segue ricezione/conclusione senza imporle. Camera originale e rig a ogni tick; GPU solo per snapshot. Tempo effettivo separato dal RAF. Se manca il servizio, nessuna sequenza viene inventata."
+  },
+  "semi": [
+    33,
+    40
+  ],
+  "esitoTecnico": "completo",
+  "riepiloghi": [
+    {
+      "seme": 33,
+      "possessi": 48,
+      "azioni": 79,
+      "passaggi": 462,
+      "ritorni": 152,
+      "ritorniSenzaProgresso": 90,
+      "scadenze": 0,
+      "passaggiUltimi3s": 1,
+      "entrate": 34,
+      "entrateRicevute": 0,
+      "entrateConTiro": 0,
+      "blocchi": 13,
+      "blocchiFatti": 7,
+      "blocchiConRicezione": 3,
+      "blocchiConTiro": 0,
+      "passaggiBoa": 46,
+      "chiamateP": 13,
+      "preparazioniAnnullate": 8,
+      "entrateConScarico": 0,
+      "squadre": [
+        {
+          "squadra": "ITA",
+          "gol": 6,
+          "tiri": 16,
+          "statistiche": {
+            "azioni": {
+              "parita": {
+                "n": 24,
+                "durata": 283.7666666667424,
+                "gol": 1,
+                "tiro": 7,
+                "persa": 5,
+                "falloAttacco": 3,
+                "espulsione": 8,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "falloAttacco": 70.2666666666455,
+                  "tiro": 103.91666666673268,
+                  "persa": 36.94999999998163,
+                  "espulsione": 60.166666666684705,
+                  "gol": 12.466666666697847
+                }
+              },
+              "controfuga": {
+                "n": 1,
+                "durata": 9.433333333324754,
+                "gol": 0,
+                "tiro": 0,
+                "persa": 0,
+                "falloAttacco": 0,
+                "espulsione": 1,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "espulsione": 9.433333333324754
+                }
+              },
+              "superiorita": {
+                "n": 10,
+                "durata": 68.48333333340469,
+                "gol": 5,
+                "tiro": 3,
+                "persa": 1,
+                "falloAttacco": 0,
+                "espulsione": 1,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "persa": 2.3166666666645597,
+                  "tiro": 37.83333333342796,
+                  "gol": 26.983333333308792,
+                  "espulsione": 1.3500000000033765
+                }
+              }
+            },
+            "difesa": [
+              0,
+              0,
+              238.09999999977978,
+              0
+            ],
+            "tiri": 16,
+            "inPorta": 11,
+            "gol": 6,
+            "parate": 10,
+            "espulsioni": 10,
+            "espCentro": 0,
+            "espFuga": 0,
+            "espAltro": 10,
+            "superiorita": 10,
+            "superioritaGol": 5,
+            "rigori": 0,
+            "rigoriGol": 0,
+            "palleRubate": 6,
+            "intercetti": 4,
+            "falli": 19,
+            "tiriLontani": 0,
+            "golLontani": 0,
+            "tiriSoli": 0,
+            "golCostruiti": 6,
+            "passaggiGol": 76,
+            "timeout": 2,
+            "etaPossesso": 322.6833333336789,
+            "gesti": {
+              "shot": 15,
+              "polso": 1
+            },
+            "golTipo": {
+              "perimetro": 1,
+              "superiorita": 5,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 0,
+              "rigore": 0
+            },
+            "tiriTipo": {
+              "perimetro": 8,
+              "superiorita": 8,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 0,
+              "rigore": 0
+            }
+          }
+        },
+        {
+          "squadra": "HUN",
+          "gol": 7,
+          "tiri": 19,
+          "statistiche": {
+            "azioni": {
+              "parita": {
+                "n": 30,
+                "durata": 231.06666666666746,
+                "gol": 2,
+                "tiro": 7,
+                "persa": 8,
+                "falloAttacco": 1,
+                "espulsione": 10,
+                "rigore": 2,
+                "tempo": 0,
+                "durate": {
+                  "persa": 53.449999999975034,
+                  "espulsione": 107.58333333337146,
+                  "falloAttacco": 25.349999999976944,
+                  "tiro": 21.35000000003174,
+                  "rigore": 19.733333333315386,
+                  "gol": 3.599999999996726
+                }
+              },
+              "controfuga": {
+                "n": 0,
+                "durata": 0,
+                "gol": 0,
+                "tiro": 0,
+                "persa": 0,
+                "falloAttacco": 0,
+                "espulsione": 0,
+                "rigore": 0,
+                "tempo": 0
+              },
+              "superiorita": {
+                "n": 12,
+                "durata": 104.23333333335553,
+                "gol": 5,
+                "tiro": 5,
+                "persa": 1,
+                "falloAttacco": 1,
+                "espulsione": 0,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "tiro": 51.26666666664232,
+                  "gol": 46.66666666669744,
+                  "persa": 2.2000000000055024,
+                  "falloAttacco": 4.1000000000102546
+                }
+              }
+            },
+            "difesa": [
+              0,
+              96.26666666664353,
+              140.83333333319797,
+              66.84999999997765
+            ],
+            "tiri": 19,
+            "inPorta": 17,
+            "gol": 7,
+            "parate": 5,
+            "espulsioni": 10,
+            "espCentro": 4,
+            "espFuga": 2,
+            "espAltro": 4,
+            "superiorita": 10,
+            "superioritaGol": 4,
+            "rigori": 2,
+            "rigoriGol": 2,
+            "palleRubate": 5,
+            "intercetti": 1,
+            "falli": 9,
+            "tiriLontani": 4,
+            "golLontani": 0,
+            "tiriSoli": 0,
+            "golCostruiti": 7,
+            "passaggiGol": 103,
+            "timeout": 2,
+            "etaPossesso": 282.28333333337594,
+            "gesti": {
+              "shot": 15,
+              "polso": 2,
+              "beduina": 2
+            },
+            "golTipo": {
+              "perimetro": 1,
+              "superiorita": 4,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 0,
+              "rigore": 2
+            },
+            "tiriTipo": {
+              "perimetro": 6,
+              "superiorita": 9,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 2,
+              "rigore": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seme": 40,
+      "possessi": 44,
+      "azioni": 66,
+      "passaggi": 443,
+      "ritorni": 120,
+      "ritorniSenzaProgresso": 54,
+      "scadenze": 0,
+      "passaggiUltimi3s": 7,
+      "entrate": 31,
+      "entrateRicevute": 0,
+      "entrateConTiro": 0,
+      "blocchi": 13,
+      "blocchiFatti": 7,
+      "blocchiConRicezione": 0,
+      "blocchiConTiro": 0,
+      "passaggiBoa": 47,
+      "chiamateP": 13,
+      "preparazioniAnnullate": 10,
+      "entrateConScarico": 0,
+      "squadre": [
+        {
+          "squadra": "ITA",
+          "gol": 2,
+          "tiri": 11,
+          "statistiche": {
+            "azioni": {
+              "parita": {
+                "n": 20,
+                "durata": 269.4333333334297,
+                "gol": 0,
+                "tiro": 7,
+                "persa": 5,
+                "falloAttacco": 3,
+                "espulsione": 5,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "persa": 36.88333333333128,
+                  "falloAttacco": 58.48333333329845,
+                  "tiro": 125.85000000010189,
+                  "espulsione": 48.21666666669796
+                }
+              },
+              "controfuga": {
+                "n": 0,
+                "durata": 0,
+                "gol": 0,
+                "tiro": 0,
+                "persa": 0,
+                "falloAttacco": 0,
+                "espulsione": 0,
+                "rigore": 0,
+                "tempo": 0
+              },
+              "superiorita": {
+                "n": 6,
+                "durata": 46.30000000001755,
+                "gol": 2,
+                "tiro": 2,
+                "persa": 1,
+                "falloAttacco": 0,
+                "espulsione": 1,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "persa": 1.116666666665651,
+                  "espulsione": 7.1833333333268,
+                  "tiro": 23.333333333371797,
+                  "gol": 14.666666666653327
+                }
+              }
+            },
+            "difesa": [
+              0,
+              0,
+              268.0166666663426,
+              0
+            ],
+            "tiri": 11,
+            "inPorta": 3,
+            "gol": 2,
+            "parate": 7,
+            "espulsioni": 13,
+            "espCentro": 1,
+            "espFuga": 0,
+            "espAltro": 12,
+            "superiorita": 6,
+            "superioritaGol": 2,
+            "rigori": 0,
+            "rigoriGol": 0,
+            "palleRubate": 2,
+            "intercetti": 4,
+            "falli": 21,
+            "tiriLontani": 0,
+            "golLontani": 0,
+            "tiriSoli": 0,
+            "golCostruiti": 2,
+            "passaggiGol": 18,
+            "timeout": 2,
+            "etaPossesso": 201.21666666683495,
+            "gesti": {
+              "sciarpa": 1,
+              "shot": 8,
+              "torsione": 1,
+              "lob": 1
+            },
+            "golTipo": {
+              "perimetro": 0,
+              "superiorita": 2,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 0,
+              "rigore": 0
+            },
+            "tiriTipo": {
+              "perimetro": 6,
+              "superiorita": 4,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 1,
+              "rigore": 0
+            }
+          }
+        },
+        {
+          "squadra": "HUN",
+          "gol": 6,
+          "tiri": 18,
+          "statistiche": {
+            "azioni": {
+              "parita": {
+                "n": 23,
+                "durata": 250.4499999999445,
+                "gol": 2,
+                "tiro": 4,
+                "persa": 3,
+                "falloAttacco": 2,
+                "espulsione": 11,
+                "rigore": 1,
+                "tempo": 0,
+                "durate": {
+                  "espulsione": 106.25000000001626,
+                  "falloAttacco": 35.59999999998706,
+                  "rigore": 11.166666666666032,
+                  "tiro": 52.549999999953684,
+                  "gol": 18.33333333332135,
+                  "persa": 26.55000000000001
+                }
+              },
+              "controfuga": {
+                "n": 0,
+                "durata": 0,
+                "gol": 0,
+                "tiro": 0,
+                "persa": 0,
+                "falloAttacco": 0,
+                "espulsione": 0,
+                "rigore": 0,
+                "tempo": 0
+              },
+              "superiorita": {
+                "n": 14,
+                "durata": 122.46666666676273,
+                "gol": 4,
+                "tiro": 8,
+                "persa": 0,
+                "falloAttacco": 0,
+                "espulsione": 2,
+                "rigore": 0,
+                "tempo": 0,
+                "durate": {
+                  "tiro": 65.81666666669196,
+                  "espulsione": 19.15000000000319,
+                  "gol": 37.50000000006759
+                }
+              }
+            },
+            "difesa": [
+              0,
+              79.16666666659293,
+              158.56666666658268,
+              36.150000000007125
+            ],
+            "tiri": 18,
+            "inPorta": 13,
+            "gol": 6,
+            "parate": 1,
+            "espulsioni": 6,
+            "espCentro": 2,
+            "espFuga": 0,
+            "espAltro": 4,
+            "superiorita": 13,
+            "superioritaGol": 4,
+            "rigori": 1,
+            "rigoriGol": 0,
+            "palleRubate": 3,
+            "intercetti": 3,
+            "falli": 4,
+            "tiriLontani": 0,
+            "golLontani": 0,
+            "tiriSoli": 1,
+            "golCostruiti": 6,
+            "passaggiGol": 65,
+            "timeout": 1,
+            "etaPossesso": 330.03333333335684,
+            "gesti": {
+              "shot": 16,
+              "polso": 1,
+              "sciarpa": 1
+            },
+            "golTipo": {
+              "perimetro": 0,
+              "superiorita": 4,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 2,
+              "rigore": 0
+            },
+            "tiriTipo": {
+              "perimetro": 2,
+              "superiorita": 12,
+              "controfuga": 0,
+              "entrata": 0,
+              "centroboa": 3,
+              "rigore": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sha256Grezzi": "9cae125790221ab045aeb3081fc23896ec401c301abade84d52c6868eab87448",
+  "nota": "Prima delle ultime correzioni sosta/sprint/finestra. Tre ricezioni e zero tiri, foto diagnostiche. Nessun commit autonomo del candidato."
+}

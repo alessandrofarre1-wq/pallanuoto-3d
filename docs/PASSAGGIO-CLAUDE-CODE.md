@@ -1,3 +1,19 @@
+# Passaggio WATERPOLO7 — v0.95 blocchi e spazi (Codex)
+
+Base main abc41b40(PR77v094 unita, CI46261556373 verde), ramo codex/v095-blocchi-e-spazi, versione0.95.0. Leggere main/PR/CI/diff prima di altro lavoro. [Rapporto](versioni/v095-blocchi-spazi.md), [verifiche](verifiche/v095/README.md). Preservare vecchi worktree.
+
+Correzioni mirate: blocco spontaneo solo già vicino, P anche col punto e copertura reale preventiva, corsia vacata e passaggio laterale del tagliante, uscita con spazio/linea realmente praticabili e ripiego fermo che rivaluta. Ricezione del bloccante conclude se marcatore davvero superato; aiuti e portiere conservati. AntiABA escluso soltanto per contrasto effettivo, non marcatura vicina. Boa già corretta nelle occasioni aperte; nessun bonus per gonfiare il numero dei servizi. Quattro uscite con passaggio/presa/tiro contro0sul codice precedente, otto chiusure rispettate; scene distinte dal campione in partita.
+
+GLB/rig/pose/UI/controlli e parametri globali tiro/velocità invariati. Sempre<100calls/<150000triangoli anche2cambi/replay,14corpi. Nessuna nuova prova facciale. Riferimenti/tolleranze screenshot invariati. Campione e CI effettivi dell'ultimoSHA nelle verifiche/PR, nessun risultato del candidato trasferito al finale. Una sola Chromium pesante, sei gare standard solo nella CI finale. Nessun merge/deploy.
+
+Ultime correzioni emerse nelle partite: la copertura centrale può ricevere palla e restare selezionata senza annullare il P, poi mantiene il proprio compito durante il blocco. La semplice circolazione CPU rispetta preparatori e bloccante anche durante la sosta; occasione palese, boa e scelte umane prevalgono. Il bloccante usa lo sprint esistente per uscire se spazio e stamina lo permettono. Dopo un servizio effettivamente partito, il riferimento tattico resta valido fino al tempo di volo più la finestra di ricezione; nessun tempo aggiunto al possesso, intercetto/cambio possesso lo annullano normalmente.
+
+Prove per fasi: 82/82 prima delle ultime correzioni, poi 7/7 mirate e 3/3 controlli; sul runtime definitivo 9/9 suite interessate e tre controlli Node PASS, lint e aspetto completo PASS. Due gare diagnostiche accoppiate: blocchi con ricezione/tiro 0/0 → 3/3, ritorni senza progresso 23,18% → 16,06%, tempo schierato con una coppia sotto 1 m 6,32% → 4,85%; servizi boa 78/850 → 89/872. Dati misti: altre entrate con ricezione/tiro 3/2 → 2/1; gol/tiri 28/70 → 25/66. I tre tiri dal blocco sono tutti nel seme 33. Nessun bilanciamento generale da due gare. Sequenza vera: servizio, presa, tiro respinto e recupero difensivo; nessun contatto del blocco osservato in quella specifica sequenza.
+
+iPhone nelle scene finali: foto fino a 56 chiamate / 146336 triangoli, due cambi reali 68/139200, replay 49/136678; 14 corpi completi più due comparse nei cambi. Cinque confronti immagini bloccanti locali FAIL e ispezionati, riferimenti/tolleranze invariati; CI screenshot non bloccante già su main. CI completa dell'ultimo SHA nella PR. Nessun merge/deploy.
+
+---
+
 # Passaggio WATERPOLO7 — v0.94 attacco, riprese e finali (Codex)
 
 Base main `db79a335` (PR76 v0.93 unita da Ale, CI75/75). Ramo `codex/v094-attacco-e-passaggi`, worktree `/workspace/pallanuoto-v094`, versione0.94.0. Riallineato il29novembre2026: main invariato, vecchi worktree preservati. Prima di altro lavoro leggere main/PR/CI/diff e [CLAUDE](../CLAUDE.md), [rapporto](versioni/v094-attacco-passaggi-finali.md), [verifiche](verifiche/v094/README.md). Esiti completi dell’ultimo SHA nella PR; nessun merge/deploy.

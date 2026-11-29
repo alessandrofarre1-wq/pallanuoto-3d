@@ -1,0 +1,18 @@
+
+> pallanuoto-3d@0.95.0 nuoto-coerente
+> node tests/nuoto-coerente-v050.mjs --no-build
+
+{"casi":96,"campioniNuoto":4286,"campioniPalla":1996,"inversi":0,"pallaDietro":0,"peggiorBodyDot":0.678197,"peggiorPalla":0.187798}
+giro90 {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.922751,"occasione":null}
+giro180 {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.850538,"occasione":null}
+rilascioPallaDietro {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.688563,"occasione":null}
+ricezione {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.849042,"occasione":null}
+colonnelloOpposto {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.678197,"occasione":null}
+colonnelloAvanti {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.996637,"occasione":"colonnello"}
+colonnelloInversione {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.922109,"occasione":"colonnello"}
+schizzoInversione {"inversi":0,"pallaDietro":0,"maxDurata":0,"minDot":0.92197,"occasione":"schizzo"}
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

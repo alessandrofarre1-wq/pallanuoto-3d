@@ -1,0 +1,35 @@
+
+> pallanuoto-3d@0.95.0 prove
+> node tests/prove.mjs --solo=ritmo-attacco,schemi-attacco,attacco-coordinato,entrate-integrazione,servizio-boa
+
+costruisco il gioco, poi 5 passi della CI (la verifica a parte: npm run verifica)
+ 1/5 npm run servizio-boa ... PASS (10 s)
+ 2/5 npm run entrate-integrazione -- --no-build ... PASS (15 s)
+ 3/5 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... PASS (10 s)
+ 4/5 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... FAIL (7 s)
+   ultime righe:
+   |     at file:///workspace/pallanuoto-v095/tests/schemi-v094.mjs:206:10 {
+   |   generatedMessage: false,
+   |   code: 'ERR_ASSERTION',
+   |   actual: 6,
+   |   expected: 0,
+   |   operator: 'strictEqual',
+   |   diff: 'simple'
+   | }
+   | 
+   | Node.js v24.22.1
+   | npm notice
+   | npm notice New major version of npm available! 11.9.0 -> 12.2.3
+   | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+   | npm notice To update run: npm install -g npm@12.2.3
+   | npm notice
+ 5/5 npm run attacco-coordinato -- --salva=tests/screenshot/attacco-v095.json ... PASS (18 s)
+
+RIEPILOGO: 4 PASS, 1 FAIL su 5 passi in 1.0 minuti
+falliti: schemi-attacco
+registri completi: /tmp/prove-U97BKJ
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

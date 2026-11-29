@@ -25,3 +25,5 @@ tests/screenshot/fallo-v094.json
 tests/screenshot/speciali-v094.json
 tests/screenshot/boa-v094.json
 tests/screenshot/finali-v094.json
+
+tests/screenshot/attacco-v095.json

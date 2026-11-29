@@ -1,0 +1,11 @@
+
+> pallanuoto-3d@0.95.0 gioco-fermo
+> node tests/gioco-fermo-v050.mjs --no-build
+
+DOPO gioco fermo v0.50 {"primaFallo":{"velocitaMax":1.4,"orizMax":1,"fase":0.09766666666666665,"verticaleTestaBacino":0.6991135664325963},"immediato":{"velocitaMax":1.4,"orizMax":1,"fase":0.09766666666666665,"verticaleTestaBacino":0.6991135664325963},"dopoFallo":{"velocitaMax":2.6104504385125757,"orizMax":1,"fase":0.09766666666666665,"verticaleTestaBacino":0.9822457233534652},"movimentoCompagno":0.6687822083469648,"movimentoUmano":0.46735221147961514,"rientroSuFallo":{"possesso":true,"spostamento":-0.46315654171064935,"velocita":-1.9207635002229049},"rientroSenzaPalla":{"possesso":true,"spostamento":-0.5040055998435129,"velocita":-2.0397724772117987},"deltaFaseFallo":0,"gestoAnnullato":true,"countdown":{"velocitaMax":0,"orizMax":0,"fase":0.09766666666666711,"verticaleTestaBacino":0.6991135664325963},"rigore":{"velocitaMax":0,"orizMax":0,"fase":0.09766666666666576,"verticaleTestaBacino":0.699113566432596},"esclusioneViva":true,"spostamentoComparsa":0.17999999999999705,"faseComparsaViva":true,"recuperoGol":true,"replayCongelato":true}
+✓ arresti regolamentari, setup, cambi, espulsione viva, follow-through e replay
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

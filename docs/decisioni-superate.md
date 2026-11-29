@@ -3,6 +3,16 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.95 — blocchi e lettura delle occasioni
+
+- Prima blocchi spontanei fino3,2m dal preparatore e tagliante già in movimento; ora servono1,15m, mentre P conserva preparazione reale. P può usare il punto solo con copertura centrale pronta.
+- Prima copertura sulla corsia del giocatore che copriva; ora sul posto vacato, oppure centro se sale il punto. Passaggio laterale effettivo prima di sciogliere il blocco.
+- Prima uscita fissa e finestra esclusa da qualsiasi difensore vicino; ora uscita praticabile scelta dalla situazione e marcatore superato distinto dagli aiuti. Nessuna uscita utile: attesa/rivalutazione, nessun attraversamento di compagni.
+- Prima vicinanza nel pressing annullava l'antiABA; ora l'eccezione richiede contrasto effettivo. Dai-e-vai e vantaggio reale conservati.
+- La copertura P può avere palla ed essere selezionata: non è un preparatore da escludere. CPU rispetta chi sta ancora preparando/bloccando, sosta compresa; mantiene il riferimento fino alla ricezione di un servizio reale e usa lo sprint esistente per uscire; occasione palese o scelta umana possono interrompere legittimamente il piano.
+- Il numero assoluto dei servizi boa non dimostra occasione ignorata: v094quota9,18%contro8,70%precedente. Nessun aumento forzato del bonus senza evidenza.
+
+
 ## v0.94
 - PASSA confrontava la direzione sul piano dell’acqua dopo la sola rotazione della camera → i comandi e l’indicatore confrontano la direzione nella prospettiva visibile; la locomozione non cambia. Tra compagni quasi allineati si preferisce quello molto più vicino, senza una precedenza fissa alla boa o un veto al rischio scelto dall’utente.
 - Ritorno al passatore penalizzato solo nei primi0,35s → memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso anche dopo il normale tempo della circolazione; scarico sotto pressione e vantaggi reali conservati. Superiorità e scelta manuale assistita escluse dalla nuova penalità.

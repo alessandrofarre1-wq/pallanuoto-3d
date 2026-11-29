@@ -33,13 +33,13 @@ if(arg('rielabora')){
   console.log(JSON.stringify(d.partite.map(p=>({seme:p.seme,...p.riepilogo}))));process.exit(0);
 }
 const server=await preview({root,logLevel:'warn',build:{outDir:dist},preview:{port:+arg('porta',4794),host:'127.0.0.1',strictPort:true}});
-const out={versioneSonda:'0.94',dist,semi,secondiPerTempo:180,metodo:{
+const out={versioneSonda:'0.95',dist,semi,secondiPerTempo:180,metodo:{
   simulazione:'RAF originale 60Hz; rig a ogni tick; solo GPU sospesa. Nessuna scena imposta.',
   schierata:'parita senza uscenti, almeno6s di possesso e palla entro9,2m dalla linea di porta',
   ritorno:'due passaggi consecutivi A-B-A entro3,5s; secondo ricevente non guadagna almeno0,7m verso porta e non e boa/entrante',
   compagni:'tempo integrato con almeno una coppia sotto1m/1,6m e somma coppie-secondi, solo schierata',
   posti:'indice occupantiAttacco; fallback indice atleta se tabella non ancora inizializzata (non numero calotta)',
-  foto:'una sequenza CPU vera: prima entrata con vantaggio effettivo o blocco in corso a difesa schierata, altrimenti prima entrata dopo300s. Prenotata prima del servizio, cinque foto a0/1/2/3/5s di RAF. Camera originale e rig aggiornati ogni tick; GPU riattivata solo per snapshot canvas. Registrati sia offsetRAF sia tempo effettivo (stop/replay possono differire). Nessun esito imposto.',
+  foto:'v0.95: primo servizio CPU reale a uno dei due partecipanti di un blocco, a difesa schierata; cinque foto a0/0,25/0,5/1/2s di RAF. Si segue ricezione/conclusione senza imporle. Camera originale e rig a ogni tick; GPU solo per snapshot. Tempo effettivo separato dal RAF. Se manca il servizio, nessuna sequenza viene inventata.',
 },partite:[],foto:[]};
 let browser;
 let fotoPrenotate=false;
@@ -63,7 +63,7 @@ try{
       H.scegliSquadre('ITA','HUN');H.imposta('len','180');g.autoplay=true;T.forEach(t=>t.human=false);document.getElementById('goBtn').click();
       if(g.clock!==180)throw Error(`Clock iniziale ${g.clock}, atteso180`);
       H.senzaCorpi=false;const disegna=H.renderer.render;H.renderer.render=()=>{};
-      const r={seme,clockInizialeVerificato:g.clock,frame:0,possessi:[],azioni:[],movimenti:[],blocchi:[],
+      const r={seme,clockInizialeVerificato:g.clock,frame:0,possessi:[],azioni:[],movimenti:[],blocchi:[],preparazioni:[],
         secondiSchierata:0,secondiCoppiaSotto1:0,secondiCoppiaSotto16:0,coppieSecondiSotto1:0,coppieSecondiSotto16:0,
         massimoCoppieSotto1:0,massimoCoppieSotto16:0,esempiSovrapposizione:[]};
       const id=p=>p?`${p.team.short}:${p.scheda?.id??p.uid}`:null;
@@ -72,14 +72,14 @@ try{
       const punto=p=>p?{id:id(p),uid:p.uid,num:p.num,nome:p.name,posto:posto(p),x:n(p.x),z:n(p.z),distanzaPorta:n(dp(p))}:null;
       const stat=()=>({periodo:g.period,clock:n(g.clock),shot:n(g.shot),tempo:n(g.time),punteggio:T.map(t=>t.score)});
       let poss=null,key='',azione=null,recAz=null,prevPass=0,prevBallKind=null,prevBallState=null,prevShooter=null,ultimaFoto=-99;
-      const tagli=new Map(),bloccati=new Map();
+      const tagli=new Map(),bloccati=new Map(),preparazioni=new Map();
       let sequenzaFoto=null;
       const schierata=t=>g.state==='play'&&g.possTeam===t&&g.time-g.possT>=6&&
         !T.some(s=>s.players.some(p=>p.excluded||p.uscendo))&&Math.abs(t.dir*12.5-B.x)<=9.2;
       const marcatore=p=>T[1-p.team.idx].players.find(d=>!d.isGK&&!d.excluded&&d.team.accoppiamenti?.uomini[d.i]===p)||null;
       const descrivi=p=>p?{...punto(p),escluso:!!p.excluded,uscendo:!!p.uscendo,vx:n(p.vx),vz:n(p.vz),
         target:p.target?{x:n(p.target.x),z:n(p.target.z),sprint:!!p.target.sprint,nuota:!!p.target.nuota}:null,
-        gesto:p.act?{tipo:p.act.kind,tempo:n(p.act.t),concluso:!!p.act.done}:null,motivoTiro:p.motivoTiro??null,
+        gesto:p.act?{tipo:p.act.kind,tempo:n(p.act.t),concluso:!!p.act.done}:null,motivoTiro:p.motivoTiro??null,pressione:p.pressatoUntil>g.time,stordito:p.stunUntil>g.time,
         tiroDopoFinta:!!p.shootNext,entrata:p.cut?{tipo:p.cut.tipo??'libera',fase:p.cut.phase,tratto:p.cut.tratto??null,
           t0:n(p.cut.t0),x:n(p.cut.x),z:n(p.cut.z),guarda:id(p.cut.guarda),via:p.cut.via?{...p.cut.via}:null}:null}:null;
       function prenotaFoto(){
@@ -87,14 +87,15 @@ try{
         const t=g.possTeam;if(!t||!schierata(t))return;
         const b=t.blocco;
         for(const p of t.players){
-          if(!p.cut||p.excluded||p.uscendo)continue;
+          const servizio=cercaFoto==='servito'&&b&&B.state==='flight'&&B.kind==='pass'&&B.target===p&&[b.chi,b.entrante].includes(p);
+          if(cercaFoto==='servito'&&!servizio||!p.cut&&!servizio||p.excluded||p.uscendo)continue;
           const d=marcatore(p),vantaggio=d?(p.x-d.x)*t.dir:99,spazio=Math.min(...T[1-t.idx].players.filter(q=>!q.isGK&&!q.excluded).map(q=>Math.hypot(q.x-p.x,q.z-p.z)));
           const blocco=b?.entrante===p&&['blocco','rilascio','uscita'].includes(b.fase??'blocco');
           const effettivo=dp(p)<6&&(vantaggio>=.8||spazio>=2);
-          if(!blocco&&!effettivo&&g.time<300)continue;
-          sequenzaFoto={frame0:r.frame,tempo0:g.time,prossima:0,offset:[0,60,120,180,300],t,entrante:p,
-            iniziale:{...stat(),frame:r.frame,giocatore:punto(p),motivo:blocco?'blocco-reale':effettivo?'vantaggio-reale':'prima-entrata-disponibile-dopo300s',
-              secondoDalTaglio:n(g.time-p.cut.t0),vantaggio:n(vantaggio),spazio:n(spazio),marcatore:punto(d),passaggi:g.passaggi||0},
+          if(!servizio&&!blocco&&!effettivo&&g.time<300)continue;
+          sequenzaFoto={frame0:r.frame,tempo0:g.time,prossima:0,offset:servizio?[0,15,30,60,120]:[0,60,120,180,300],t,entrante:p,
+            iniziale:{...stat(),frame:r.frame,giocatore:punto(p),motivo:servizio?'servizio-blocco':blocco?'blocco-reale':effettivo?'vantaggio-reale':'prima-entrata-disponibile-dopo300s',
+              ruoloSequenza:servizio&&p===b.chi?'uscita':'tagliante',secondoDalTaglio:p.cut?n(g.time-p.cut.t0):null,vantaggio:n(vantaggio),spazio:n(spazio),marcatore:punto(d),passaggi:g.passaggi||0},
             ricevutoPrima:p.ricevutoT};
           break;
         }
@@ -117,7 +118,7 @@ try{
                 e.ritornoSenzaProgresso=e.ritorno&&!e.boa&&!e.entrata&&e.a.distanzaPorta>=prec.da.distanzaPorta-.7;
                 poss.passaggi.push(e);if(recAz)recAz.passaggi++;
                 for(const t of tagli.values())if(t.giocatore.id===e.a.id)t.servizi.push({tempo:e.tempo,passaggio:poss.passaggi.length-1});
-                for(const b of bloccati.values())if([b.chi.id,b.entrante.id].includes(e.a.id))b.servizi.push({tempo:e.tempo,ricevente:e.a.id});
+                for(const b of bloccati.values())if([b.chi.id,b.entrante.id].includes(e.a.id))b.servizi.push({tempo:e.tempo,ricevente:e.a.id,fase:b.ref.fase});
               }
             }
             prevPass=g.passaggi||0;
@@ -139,7 +140,13 @@ try{
             for(const t of T){
               const b=t.blocco,old=bloccati.get(t);
               if(old&&(b!==old.ref||g.possTeam!==t)){old.fine=stat();old.durata=n(g.time-old.inizio.tempo);old.fatto=!!old.ref.fatto;delete old.ref;r.blocchi.push(old);bloccati.delete(t);}
-              if(b&&!bloccati.has(t)&&g.possTeam===t){bloccati.set(t,{ref:b,inizio:stat(),chi:punto(b.chi),entrante:punto(b.entrante),difensore:punto(b.su),servizi:[],ricezioni:[],tiri:[]});if(poss)poss.blocchi++;}
+              if(b&&!bloccati.has(t)&&g.possTeam===t){bloccati.set(t,{ref:b,chiamata:b.chiamata??null,inizio:stat(),chi:punto(b.chi),entrante:punto(b.entrante),difensore:punto(b.su),servizi:[],ricezioni:[],tiri:[]});if(poss)poss.blocchi++;}
+              const c=t.chiamataAttacco?.tipo==='P'?t.chiamataAttacco:null,prep=preparazioni.get(t);
+              if(prep&&(prep.ref!==c||g.possTeam!==t)){
+                prep.fine=stat();prep.esito=g.possTeam!==t?'persa':b?.chiamata==='P'&&id(b.entrante)===prep.entrante.id?'avviata':'annullata';
+                prep.ultimoPortatore=punto(B.holder);delete prep.ref;r.preparazioni.push(prep);preparazioni.delete(t);
+              }
+              if(c&&g.possTeam===t&&!preparazioni.has(t))preparazioni.set(t,{ref:c,inizio:stat(),entrante:punto(c.p),bloccante:punto(c.m),copertura:punto(c.copertura)});
             }
             if(g.state==='play'&&g.possTeam&&g.time-g.possT>=6&&!T.some(t=>t.players.some(p=>p.excluded||p.uscendo))&&Math.abs(g.possTeam.dir*12.5-B.x)<=9.2){
               const a=g.possTeam.players.filter(p=>!p.isGK),coppie=[];let sotto1=0,sotto16=0;
@@ -177,14 +184,17 @@ try{
         },
         risultato(){
           chiudiPoss();chiudiAz();for(const t of tagli.values()){termine(t,'fine-gara');delete t.ref;r.movimenti.push(t);}for(const b of bloccati.values()){b.fine=stat();b.fatto=!!b.ref.fatto;delete b.ref;r.blocchi.push(b);}
+          for(const p of preparazioni.values()){p.fine=stat();p.esito='fine-gara';delete p.ref;r.preparazioni.push(p);}
           r.statoFinale=g.state;r.squadre=T.map((t,i)=>({squadra:t.short,gol:t.score,tiri:H.v046.statPartita.squadre[i].tiri,statistiche:H.v046.statPartita.squadre[i]}));
           r.sequenzaFoto=sequenzaFoto?{iniziale:sequenzaFoto.iniziale,fotogrammi:sequenzaFoto.prossima}:null;
           for(const k of ['secondiSchierata','secondiCoppiaSotto1','secondiCoppiaSotto16','coppieSecondiSotto1','coppieSecondiSotto16'])r[k]=n(r[k]);
           r.riepilogo={possessi:r.possessi.length,azioni:r.azioni.length,passaggi:r.possessi.reduce((s,p)=>s+p.passaggi.length,0),ritorni:r.possessi.reduce((s,p)=>s+p.passaggi.filter(e=>e.ritorno).length,0),ritorniSenzaProgresso:r.possessi.reduce((s,p)=>s+p.passaggi.filter(e=>e.ritornoSenzaProgresso).length,0),scadenze:r.azioni.filter(a=>a.esito==='tempo').length,passaggiUltimi3s:r.possessi.reduce((s,p)=>s+p.passaggi.filter(e=>Math.min(e.shot,e.clock)<3).length,0),entrate:r.movimenti.length,entrateRicevute:r.movimenti.filter(e=>e.ricezioni.length).length,entrateConTiro:r.movimenti.filter(e=>e.tiri.length).length,blocchi:r.blocchi.length,blocchiFatti:r.blocchi.filter(b=>b.fatto).length,blocchiConRicezione:r.blocchi.filter(b=>b.ricezioni.length).length,blocchiConTiro:r.blocchi.filter(b=>b.tiri.length).length,passaggiBoa:r.possessi.reduce((s,p)=>s+p.passaggi.filter(e=>e.boa).length,0)};
+          r.riepilogo.chiamateP=r.blocchi.filter(b=>b.chiamata==='P').length;
+          r.riepilogo.preparazioniAnnullate=r.preparazioni.filter(p=>p.esito!=='avviata').length;
           return r;
         },
       };
-    },{seme:semi[k],cercaFoto:!!foto&&!fotoPrenotate});
+    },{seme:semi[k],cercaFoto:foto&&!fotoPrenotate?'servito':false});
     let fine=false,periodo=0;while(!fine){
       const s=await pg.evaluate(()=>window.__sondaAttacco.avanza(600));fine=s.fine;
       if(s.periodo!==periodo){periodo=s.periodo;console.log(`Seme${semi[k]}: ${periodo}°tempo`);}

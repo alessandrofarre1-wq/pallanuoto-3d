@@ -1,0 +1,20 @@
+
+> pallanuoto-3d@0.95.0 prove
+> node tests/prove.mjs --solo=attacco-coordinato,schemi-attacco,ritmo-attacco,mira-passaggi,entrate-integrazione,servizio-boa,passaggi
+
+costruisco il gioco, poi 7 passi della CI (la verifica a parte: npm run verifica)
+ 1/7 npm run servizio-boa ... PASS (12 s)
+ 2/7 npm run entrate-integrazione -- --no-build ... PASS (16 s)
+ 3/7 npm run passaggi -- --no-build ... PASS (11 s)
+ 4/7 npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json ... PASS (8 s)
+ 5/7 npm run ritmo-attacco -- --salva=tests/screenshot/ritmo-v094.json ... PASS (11 s)
+ 6/7 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... PASS (7 s)
+ 7/7 npm run attacco-coordinato -- --salva=tests/screenshot/attacco-v095.json ... PASS (18 s)
+
+RIEPILOGO: 7 PASS, 0 FAIL su 7 passi in 1.4 minuti
+registri completi: /tmp/prove-2M8Snd
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

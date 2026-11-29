@@ -1,0 +1,129 @@
+{
+  "geometria": [],
+  "scene": [],
+  "boa": [],
+  "uscite": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": null,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    }
+  ],
+  "ripieghi": [],
+  "errori": []
+}
