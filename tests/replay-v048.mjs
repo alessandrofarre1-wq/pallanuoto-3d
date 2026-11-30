@@ -29,7 +29,11 @@ try{
     const H=window.__pallanuoto,G=S.game,B=S.ball,dt=1/60, real=W.renderer.render;
     const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
     const D=window.__replay048={S,T,F,P,R,M,J,V,W,Q,A,I,PN,H,G,B,need,gpu:false,draws:0,riprese:0};
-    W.renderer.render=function(...args){D.draws++;need(args[1]===W.camera,'una sola camera condivisa');if(D.gpu)return real.apply(this,args);};
+    W.renderer.render=function(...args){
+      D.draws++;need(args[1]===W.camera,'una sola camera condivisa');
+      const result=D.gpu?real.apply(this,args):undefined;
+      D.sondaDraw?.();return result;
+    };
     H.replay.forzaRegistrazione=true;
     H.cronaca.ascoltatori.push((tipo,titolo)=>{if(tipo==='ripresa'&&titolo==='Ripresa dal centro')D.riprese++;});
     D.paint=(dd=dt)=>{window.__now+=dd*1000;W.scene.updateMatrixWorld(true);const n=D.draws;V.render(dd,window.__now);need(D.draws===n+1,'un solo renderer.render per fotogramma');};
@@ -112,6 +116,61 @@ try{
     return {nuoto,stop,archivio:A.diagnosticaReplay(),marcatore:info.nome};
   });
   console.log('✓ gol fisico, replay dei corpi, identità, ripristino e tempi',JSON.stringify(core));
+  // v0.97: anche il PRIMO draw passa dalla preparazione con camera/pose del
+  // replay. Le comparse registrate possono essere ormai nascoste nella partita:
+  // il loro limite deve seguire la clip, non l'ultima posizione del cambio.
+  const primoDraw=await page.evaluate(async()=>{
+    const D=window.__replay048,L=await import('/src/grafica/limiti-disegno.js');
+    D.prepare();D.W.renderer.setPixelRatio(1.5);D.W.setDpr(1.5);
+    for(const t of D.S.teams){
+      const p=t.players[2],g=t.rosa.find(g=>!g.inAcqua&&g.ruolo!==0);p.x=0;p.z=-9.5;
+      D.H.panchina.chiediCambio(t,p,g,true);
+    }
+    D.G.cambiLiberi=false;D.G.state='stop';D.G.timer=10;D.G.after=null;D.P.update(1/60);D.G.state='play';
+    D.p=D.S.teams[0].players[1];Object.assign(D.p,{x:10.2,z:0,fx:-1,fz:0,vx:0,vz:0});
+    Object.assign(D.S.teams[1].players[0],{x:12,z:2.4});D.step(70);
+    D.need(D.PN.comparseVisibili().length===2,'due cambi reali prima della clip del primo draw');
+    D.T.startAct(D.c,'pass',.08,()=>D.T.doPass(D.c,D.p),[D.p.x,D.p.z]);
+    for(let i=0;i<150&&D.B.holder!==D.p;i++)D.step();
+    D.need(D.B.holder===D.p,'ricezione reale prima del primo draw');D.S.setCtrl(D.p);
+    D.T.startAct(D.p,'beduina',.12,()=>D.T.doShoot(D.p,.85,false,0));
+    for(let i=0;i<180&&D.S.teams[0].score===0;i++)D.step();
+    D.need(D.B.inRete,'gol fisico prima della regressione primo draw');D.step(70);
+    D.need(D.Q.statoReplay()?.fase==='diretta'&&!D.Q.trattieniMondoReplay(),'sonda prima di attivare la riproduzione');
+    for(const t of D.S.teams)D.PN.annullaCambio(t);
+    D.need(D.PN.comparseVisibili().length===0,'cambi terminati nel presente, ancora registrati nella clip');
+    // Ultima sfera al presente lontana dalla posa storica: senza aggiornamento
+    // durante il replay questi corpi sarebbero esclusi erroneamente dal frustum.
+    for(const c of D.PN.comparsePerReplay)c.mesh.g.position.set(100,0,100);
+    L.aggiornaLimitiGiocatori([],D.PN.comparsePerReplay);
+    let misura=null;D.gpu=true;
+    D.sondaDraw=()=>{
+      if(misura||!D.Q.trattieniMondoReplay())return;
+      const storiche=D.PN.comparsePerReplay.filter(c=>c.mesh.g.visible);
+      D.need(storiche.length===2&&storiche.every(c=>!c.visibile),'il primo draw ricostruisce due comparse fisicamente nascoste');
+      let corpi=0,vertici=0;
+      for(const p of [...D.S.allPlayers,...storiche]){
+        if(!p.mesh.g.visible)continue;
+        p.mesh.g.traverse(m=>{
+          if(!m.isSkinnedMesh)return;
+          D.need(m.frustumCulled&&m.boundingSphere,'sfera disponibile nel primo draw storico');
+          const s=m.boundingSphere.clone().applyMatrix4(m.matrixWorld),v=m.position.clone();
+          for(let i=0;i<m.geometry.attributes.position.count;i+=599){
+            m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld);
+            D.need(s.containsPoint(v),'il primo draw contiene i vertici della posa storica, inclusa la comparsa');vertici++;
+          }
+          corpi++;
+        });
+      }
+      const inf=D.W.renderer.info.render;
+      D.need(corpi===16,'14 corpi completi e2 comparse nel primo draw');
+      D.need(inf.calls>0&&inf.calls<100&&inf.triangles<150000,'budget GPU del PRIMO draw replay');
+      misura={corpi,vertici,calls:inf.calls,tri:inf.triangles};D.gpu=false;
+    };
+    try{D.step(4);}finally{D.sondaDraw=null;D.gpu=false;}
+    D.need(!!misura,'sonda attraversata al primo draw del replay');return misura;
+  });
+  console.log('✓ primo draw replay, limiti storici di due comparse nascoste e budget GPU',JSON.stringify(primoDraw));
   const casi=await page.evaluate(()=>{
     const D=window.__replay048,{S,T,Q,A,G,R,P,need}=D;
     const firme=[];

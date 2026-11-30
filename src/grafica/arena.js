@@ -234,16 +234,21 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   const file=8, larghezza=44, fronte=-PZ-5.4, passo=0.82, salita=0.52;
   for(let r=0;r<file;r++){
     const y=0.3+(r+1)*salita, z=fronte-r*passo;
-    piano(larghezza,passo,'cemento',0,y,z-passo/2);
-    pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',0,y-salita/2,z);
+    // Le pose sedute originali hanno le gambe distese davanti alla sedia.
+    // Pedate più profonde nelle tre file occupate; la fila vuota davanti
+    // resta un passaggio senza sedili, così le scarpe non tagliano lo schienale.
+    const spazio=pubblicoPacchetto&&[0,3,6].includes(r)?.52:0;
+    piano(larghezza,passo+spazio,'cemento',0,y,z-(passo-spazio)/2);
+    pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',0,y-salita/2,z+spazio);
     for(const x of [-7.5,7.5]) piano(1.35,passo,'scala',x,y+0.006,z-passo/2);
     for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]){
+      if(pubblicoPacchetto&&[2,5].includes(r))continue;
       piano(w,0.34,'seduta',x,y+(pubblicoPacchetto?.38:.14),z-passo*0.44);
       pezzo(new THREE.PlaneGeometry(w,0.43),'seduta',x,y+(pubblicoPacchetto?.62:.38),z-passo*0.76,-0.12);
       if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(w,1.06),'pubblico'+(r%2),x,y+0.39,z-passo*0.48);
     }
   }
-  for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]) scatola(w,0.8,0.18,'parapetto',x,0.7,fronte+0.06);
+  for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]) scatola(w,0.8,0.18,'parapetto',x,0.7,fronte+0.06+(pubblicoPacchetto?.52:0));
   for(const x of [-7.5,7.5]) pezzo(new THREE.PlaneGeometry(1.25,0.35),'accesso',x,4.83,fronte-file*passo+0.09);
   scatola(larghezza,0.7,0.16,'parapetto',0,4.82,fronte-file*passo);
   scatola(larghezza,0.09,0.25,'cimasa',0,5.22,fronte-file*passo);
@@ -305,15 +310,17 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     scatola(profondita+0.4,0.08,larghezza+0.4,'cemento',s*(fronteX+profondita/2),0.30,centroZ);
     for(let r=0;r<file;r++){
       const y=base+(r+1)*salita, x=fronteX+(r+0.5)*passo;
-      piano(passo,larghezza,'cemento',s*x,y,centroZ);
-      pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',s*(fronteX+r*passo),y-salita/2,centroZ,0,-s*Math.PI/2);
+      const spazio=pubblicoPacchetto&&[0,2].includes(r)?.40:0;
+      piano(passo+spazio,larghezza,'cemento',s*(x-spazio/2),y,centroZ);
+      pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',s*(fronteX+r*passo-spazio),y-salita/2,centroZ,0,-s*Math.PI/2);
       piano(passo,0.9,'scala',s*x,y+0.006,centroZ+larghezza/2-0.7);
+      if(pubblicoPacchetto&&r===1)continue;
       const sedili=new THREE.PlaneGeometry(12.9,.38);
       pezzo(sedili,'seduta',s*(x+.18),y+(pubblicoPacchetto?.55:.29),centroZ-.55,0,-s*Math.PI/2);
       pezzo(new THREE.PlaneGeometry(12.9,.30),'seduta',s*x,y+(pubblicoPacchetto?.38:.12),centroZ-.55,-Math.PI/2,0,s*Math.PI/2);
       if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(13.2,1.1),'pubblico'+(r%2),s*x,y+0.28,centroZ-0.6,0,-s*Math.PI/2);
     }
-    scatola(0.12,0.38,larghezza,'parapetto',s*(fronteX-0.04),base+0.19,centroZ);
+    scatola(0.12,0.38,larghezza,'parapetto',s*(fronteX-0.04-(pubblicoPacchetto?.40:0)),base+0.19,centroZ);
     scatola(0.12,0.45,larghezza,'parapetto',s*(retro+0.04),alto+0.225,centroZ);
     pezzo(new THREE.PlaneGeometry(larghezza,file*salita),'cemento',s*retro,base+file*salita/2,centroZ,0,s*Math.PI/2);
     // Chiusure a gradini: sotto la tribuna non si vede il vuoto nelle riprese di tre quarti.

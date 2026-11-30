@@ -22,17 +22,18 @@ const clipEvento=(tipo,testo,n)=>{
   return null;
 };
 
-export function creaArbitro(scene,gltf){
+export function creaArbitro(scene,gltf,geometriaOriginale=null){
   const obj=new THREE.Group();obj.name='Arbitro';obj.position.set(0,.30,-13.55);
   // Il GLB è già in metri, piedi a0 e fronte+Z:nessuna correzione del rig.
   const modello=clonaConScheletro(gltf.scene);obj.add(modello);scene.add(obj);
-  let triangoli=0,ossa=0,mesh=0;
+  let triangoli=0,ossa=0,mesh=0,corpo=null;
   modello.traverse(o=>{
     if(!o.isMesh)return;
     o.frustumCulled=false;mesh++;
     triangoli+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
-    if(o.skeleton)ossa+=o.skeleton.bones.length;
+    if(o.skeleton){ossa+=o.skeleton.bones.length;corpo=o;}
   });
+  const geometriaLeggera=corpo?.geometry;
   const mixer=new THREE.AnimationMixer(modello),clips=new Map((gltf.animations||[]).map(c=>[c.name,c]));
   const azioni=new Map(),conteggi={};
   let attuale=null,nome=null,segnale=null,cammina=false,destinazione=0,ultimoEvento=null;
@@ -86,9 +87,19 @@ export function creaArbitro(scene,gltf){
     mixer.update(dt);
   }
   function diagnosi(){
+    const dettaglio=!!(geometriaOriginale&&corpo?.geometry===geometriaOriginale);
+    const tri=triangoli+(dettaglio?(geometriaOriginale.index.count-geometriaLeggera.index.count)/3:0);
     return {clip:nome,segnale,cammina,x:obj.position.x,y:obj.position.y,z:obj.position.z,yaw:obj.rotation.y,
       destinazione,tempoClip:attuale?.time||0,tempo:mixer.time,ultimoEvento,conteggi:{...conteggi},
-      scala:modello.scale.toArray(),triangoli,ossa,mesh,clipDisponibili:[...clips.keys()]};
+      scala:modello.scale.toArray(),triangoli:tri,originale:dettaglio,ossa,mesh,clipDisponibili:[...clips.keys()]};
   }
-  return {obj,aggiorna,evento,diagnosi};
+  const profondita=new THREE.Vector3();
+  function prepara(camera,altezza){
+    if(!geometriaOriginale||!corpo)return;
+    const z=-profondita.copy(obj.position).applyMatrix4(camera.matrixWorldInverse).z;
+    const px=z>0?1.8*altezza/(2*Math.tan(camera.fov*Math.PI/360)*z):Infinity;
+    const vicino=corpo.geometry===geometriaOriginale;
+    corpo.geometry=px>(vicino?72:80)?geometriaOriginale:geometriaLeggera;
+  }
+  return {obj,aggiorna,evento,diagnosi,prepara};
 }

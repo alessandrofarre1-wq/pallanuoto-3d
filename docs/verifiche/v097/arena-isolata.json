@@ -1,0 +1,270 @@
+{
+  "scene": [
+    {
+      "nome": "bordo",
+      "calls": 15,
+      "tri": 32260,
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 0,
+          "triangoli": 0,
+          "chiamate": 0,
+          "qualitaRidotta": 0,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 0,
+          "base": {
+            "triangoli": 32260,
+            "chiamate": 15
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 0,
+            "mid1200": 0,
+            "near4000": 0,
+            "original": 0
+          },
+          "massimoPixelRidotto": 0,
+          "tempo": 0,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0,
+          "tempo": 0,
+          "ultimoEvento": null,
+          "conteggi": {},
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 7864,
+          "originale": true,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "nome": "panchina",
+      "calls": 15,
+      "tri": 32260,
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 0,
+          "triangoli": 0,
+          "chiamate": 0,
+          "qualitaRidotta": 0,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 0,
+          "base": {
+            "triangoli": 32260,
+            "chiamate": 15
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 0,
+            "mid1200": 0,
+            "near4000": 0,
+            "original": 0
+          },
+          "massimoPixelRidotto": 0,
+          "tempo": 0,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0,
+          "tempo": 0,
+          "ultimoEvento": null,
+          "conteggi": {},
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 7864,
+          "originale": true,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "nome": "tribuna",
+      "calls": 30,
+      "tri": 122758,
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 14,
+          "triangoli": 90498,
+          "chiamate": 15,
+          "qualitaRidotta": 0,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 0,
+          "base": {
+            "triangoli": 32260,
+            "chiamate": 15
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 0,
+            "mid1200": 0,
+            "near4000": 7,
+            "original": 7
+          },
+          "massimoPixelRidotto": 0,
+          "tempo": 0,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0,
+          "tempo": 0,
+          "ultimoEvento": null,
+          "conteggi": {},
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 7864,
+          "originale": true,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "nome": "tribuna-lato",
+      "calls": 36,
+      "tri": 148028,
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 59,
+          "triangoli": 115768,
+          "chiamate": 21,
+          "qualitaRidotta": 37,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 32,
+          "base": {
+            "triangoli": 32260,
+            "chiamate": 15
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 0,
+            "mid1200": 43,
+            "near4000": 16,
+            "original": 0
+          },
+          "massimoPixelRidotto": 599.9230713936297,
+          "tempo": 0,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0,
+          "tempo": 0,
+          "ultimoEvento": null,
+          "conteggi": {},
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 7864,
+          "originale": true,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    }
+  ],
+  "errori": [],
+  "nota": "Arena isolata; non budget della partita con14corpi"
+}
