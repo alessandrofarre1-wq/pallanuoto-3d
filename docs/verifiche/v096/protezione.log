@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@0.96.0 protezione-palla
+> node tests/protezione-palla-v096.mjs --confronta=/tmp/v096-prima.json --salva=/tmp/v096-dopo.json --foto=/tmp/v096-foto-dopo
+
+{"scene":36,"conformi":36,"maxToraceRadS":1.10506089523573,"maxBraccioRadS":5.352556706358323,"maxPallaMetriS":1.4812188969779967,"fisicaInvariata":true,"errori":[]}

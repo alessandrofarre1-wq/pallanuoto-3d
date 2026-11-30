@@ -1,0 +1,6 @@
+CI88a55c7:57comandi npm PASS, poi uomo-in-piu fixture FAIL.
+Riprodotto locale: prima di callPlay(1), possesso HUN, stato stop, Angyal portatore, ungherese3ancora escluso.
+La successiva ferma() ripristinava ITA, mascherando il contesto della chiamata.
+Math.random condiviso con gli UUID Three rendeva il caso della partita dipendente dagli asset.
+Correzione solo test:window.__rnd; mantenimento per frame della scena a possesso fermo, cancellazione riprese/replay/rigore precedenti come uomo-v092. Tutti gli assert e le soglie conservati.
+Produzione invariata rispetto88a55c7: nessuna modifica alle regole o all’IA.

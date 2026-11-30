@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@0.96.0 folla
+> node tests/folla-v096.mjs
+
+PASS folla: {"persone":390,"triangoli":1956,"evento":4,"tempo":6.1} 4 persone,9 gesti,16 frame; reazioni, sedute, corridoi e shader.

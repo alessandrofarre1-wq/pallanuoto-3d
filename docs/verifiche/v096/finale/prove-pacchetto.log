@@ -1,0 +1,15 @@
+
+> pallanuoto-3d@0.96.0 prove
+> node tests/prove.mjs --solo=lint,folla,arbitro-eventi,ambiente-animato,arena-materiali,passaggio-ricezione,boa-movimenti
+
+costruisco il gioco, poi 7 passi della CI (la verifica a parte: npm run verifica)
+ 1/7 npm run lint ... PASS (3 s)
+ 2/7 npm run folla ... PASS (0 s)
+ 3/7 npm run arbitro-eventi ... PASS (0 s)
+ 4/7 npm run ambiente-animato ... PASS (15 s)
+ 5/7 npm run arena-materiali ... PASS (0 s)
+ 6/7 npm run passaggio-ricezione -- --salva=tests/screenshot/passaggio-ricezione-v096.json ... PASS (22 s)
+ 7/7 npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json ... PASS (7 s)
+
+RIEPILOGO: 7 PASS, 0 FAIL su 7 passi in 0.8 minuti
+registri completi: /tmp/prove-jLGcsn

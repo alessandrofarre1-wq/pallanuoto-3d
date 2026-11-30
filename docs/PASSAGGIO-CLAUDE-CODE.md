@@ -1,3 +1,24 @@
+## Passaggio v0.96 — continuità dell’azione e ambiente animato (Codex)
+
+È un’estensione della **stessa PR79, versione 0.96.0**. Base originaria `6f509a69`; prima consegna della PR sullo SHA `104e458`. Preparazione nel worktree locale `codex/v097-azione-completa`, pubblicazione nel ramo della PR `codex/v096-continuita-azione`: non è una release v0.97. Ale autorizza movimenti, IA, controlli e grafica, poi aggiunge il pacchetto ZIP di tifosi e arbitri. Leggere [rapporto](versioni/v096-protezione-fluida.md) e [verifiche](verifiche/v096/README.md) per fasi, SHA ed esiti finali.
+
+Protezione visuale: 36/36 casi contro 12/36 della v0.95, con convergenza verificata e `J`/`ballW` invariati. Ricezione visuale: 24/24 contro 0/24 della base `104e458`; mano a 1,267 m/s, escursione 10,99 cm, `J`/`ballW` invariati. Queste misure riguardano le scene controllate, non certificano la naturalezza di ogni azione.
+
+IA: rientro sul posto attuale in parità, conservando `p.i` in superiorità; 436/436 contro 374/436, con 96 assert del 6 contro 5 invariati. PASSA anticipato: 49 scene e 8 calibrazioni fisiche per passaggi tesi/morbidi, mani D/S e due versi. La base fallisce il **primo caso**, con 0 passaggi contro 1 atteso: non dichiarare 0/49.
+
+Materiali: oltre 10 finiture differenziate sulla stessa mesh e sullo stesso atlante. Il controllo dei buffer conferma la geometria originale prima dell’integrazione degli asset. Il nuovo pubblico usa 390 impostori ricavati da 4 GLB, 9 gesti e 16 fotogrammi per gesto: un atlante 3072 × 2592, 1.956 triangoli comprese 98 pedane. Non integrare direttamente il `crowd.js` allegato: supererebbe 400.000 triangoli. Preparazione riproducibile con `strumenti/prepara-folla-v096.mjs`, con hash delle fonti; prova Node della folla PASS.
+
+Un arbitro: 1.984 triangoli, skin da 23 ossa, 8 clip, 3 materiali e PNG 2048² con byte originali identici. Preparazione con `strumenti/prepara-arbitro-v096.mjs` e hash della fonte. L’animazione ascolta il vero wrapper `cronaca.annuncia` e riceve i metadati come terzo argomento del listener, senza cambiare le regole. Prova Node dell’arbitro: 40 controlli PASS.
+
+Prima dei nuovi asset: 20/20 suite PASS in 3,8 minuti. Prima CI su `104e458`: 66 PASS, poi fallimento della fixture boa; corretta preparando due difensori prima del disegno, con soglie e 40 fotogrammi invariati, poi 48 casi boa PASS. Estensione:7/7suite PASS,6segnali WebGL PASS; aspetto completo per fasi PASS, gambe0/7117,0/5500,0/1341. iPhone64/135940, viste fino148948tri, due cambi73/142752, replay54/140230. Cinque screenshot locali FAIL ispezionati (riferimenti/tolleranze invariati); CI91comandi e6gare sull’ultimo SHA nella PR. Non trasferire alla nuova estensione i vecchi risultati di aspetto o budget della sola protezione.
+
+Giocatore GLB SHA256 `8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745`, rig, pesi, Plask e volto invariati; nessuna nuova prova facciale. Camera unica, SPEED 1, logo C e CAMBI conservati. Vincoli: 14 corpi completi, meno di 100 chiamate e meno di 150.000 triangoli anche durante due cambi e replay. FPS su iPhone fisico da Ale; qualità professionale non certificata. Riferimenti e tolleranze screenshot invariati; sei partite standard solo nella CI finale, una Chromium pesante alla volta. Nessun merge o deploy.
+
+
+Aggiornamento CI88a55c7:57comandi PASS, poi la vecchia fixture uomo-in-piu chiamava lo schema con palla già all’Ungheria (diagnosi locale confermata). Corretto solo il test: seme del gioco in window.__rnd separato dagli UUID Three e scena a possesso fermo mantenuta per frame, come uomo-v092; niente callback/replay/rigore precedente. Tutti gli assert/soglie conservati; prova uomo completa locale PASS. Produzione invariata rispetto88a55c7; nessuna nuova simulazione locale. La CI completa viene ripetuta dopo la correzione della fixture, con le sei gare previste dal workflow in ogni run; non sono una nuova taratura. Esito dell’ultimo SHA nella PR79.
+
+---
+
 # Passaggio WATERPOLO7 — v0.95 blocchi e spazi (Codex)
 
 Base main abc41b40(PR77v094 unita, CI46261556373 verde), ramo codex/v095-blocchi-e-spazi, versione0.95.0. Leggere main/PR/CI/diff prima di altro lavoro. [Rapporto](versioni/v095-blocchi-spazi.md), [verifiche](verifiche/v095/README.md). Preservare vecchi worktree.

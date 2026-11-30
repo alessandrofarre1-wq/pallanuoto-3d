@@ -1,0 +1,16 @@
+
+> pallanuoto-3d@0.96.0 prove
+> node tests/prove.mjs --solo=protezione-palla,gesti-fluidi,tiro-visuale,finta-fluida,ritocchi,nuoto-coerente,gioco-fermo,replay
+
+costruisco il gioco, poi 8 passi della CI (la verifica a parte: npm run verifica)
+ 1/8 npm run tiro-visuale ... PASS (0 s)
+ 2/8 npm run finta-fluida ... PASS (21 s)
+ 3/8 npm run gesti-fluidi ... PASS (8 s)
+ 4/8 npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json ... PASS (11 s)
+ 5/8 npm run nuoto-coerente -- --no-build ... PASS (8 s)
+ 6/8 npm run gioco-fermo -- --no-build ... PASS (9 s)
+ 7/8 npm run replay -- --no-build ... PASS (42 s)
+ 8/8 npm run ritocchi -- --no-build ... PASS (10 s)
+
+RIEPILOGO: 8 PASS, 0 FAIL su 8 passi in 1.8 minuti
+registri completi: /tmp/prove-lpcgZ2

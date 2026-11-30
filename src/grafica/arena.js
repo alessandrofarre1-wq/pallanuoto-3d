@@ -6,6 +6,16 @@ import { GH, GW, HL, HW, rndGrafica } from '../costanti.js';
 import { sottAcqua } from './sottacqua.js';
 
 const Y=new THREE.Vector3(0,1,0);
+// Esponente del riflesso e intensità rispetto allo speculare comune: cemento e
+// tessuti opachi, scocche satinate, acciaio con un riflesso più stretto e misurato.
+// La finitura segue la tessera: nessuna texture o suddivisione della mesh in più.
+const FINITURE_ARENA={
+  bordo:[14,.28], cimasa:[30,.62], griglia:[34,.80], cemento:[5,.07],
+  parapetto:[22,.38], pubblico0:[4,.025], pubblico1:[4,.025], accesso:[12,.18],
+  acciaio:[58,1.50], scuro:[12,.20], schermo:[42,.70], giallo:[14,.25],
+  teli:[4,.035], tappeto:[3,.045], seduta:[34,.90], tavolo:[18,.35],
+  ufficiale:[5,.06], pelle:[14,.25], scala:[8,.13], cartelloni:[16,.28],
+};
 function unisci(pezzi){
   const g=mergeGeometries(pezzi); pezzi.forEach(p=>p.dispose()); return g;
 }
@@ -148,12 +158,13 @@ function atlanteArena(){
   return {tex,celle};
 }
 
-export function creaArena(scene,PX,PZ){
+export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   const {tex,celle}=atlanteArena(), pezzi=[];
   function pezzo(g,cella,x,y,z,rx=0,ry=0,rz=0){
     const piano=g.type==='PlaneGeometry', wP=g.parameters?.width, hP=g.parameters?.height;
     g=trasforma(g,x,y,z,rx,ry,rz);
     const [a,b,w,h]=celle[cella], uv=g.attributes.uv, rettangoli=[];
+    const finitura=FINITURE_ARENA[cella], finiture=new Float32Array(uv.count*2);
     for(let i=0;i<uv.count;i++){
       let u=uv.getX(i), v=uv.getY(i);
       if(piano&&cella==='bordo'){ u*=wP/2.4; v*=hP/2.4; }
@@ -164,8 +175,10 @@ export function creaArena(scene,PX,PZ){
         u*=Math.max(wP,hP)/(cella==='griglia'?0.45:1.2);
       }
       uv.setXY(i,u,v); rettangoli.push(a/1024,1-(b+h)/1024,w/1024,h/1024);
+      finiture[i*2]=finitura[0]; finiture[i*2+1]=finitura[1];
     }
     g.setAttribute('aRettangolo',new THREE.Float32BufferAttribute(rettangoli,4));
+    g.setAttribute('aFinitura',new THREE.BufferAttribute(finiture,2));
     pezzi.push(g);
   }
   const scatola=(w,h,d,c,x,y,z,ry=0)=>{
@@ -225,9 +238,9 @@ export function creaArena(scene,PX,PZ){
     pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',0,y-salita/2,z);
     for(const x of [-7.5,7.5]) piano(1.35,passo,'scala',x,y+0.006,z-passo/2);
     for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]){
-      piano(w,0.34,'seduta',x,y+0.14,z-passo*0.44);
-      pezzo(new THREE.PlaneGeometry(w,0.43),'seduta',x,y+0.38,z-passo*0.76,-0.12);
-      pezzo(new THREE.PlaneGeometry(w,1.06),'pubblico'+(r%2),x,y+0.39,z-passo*0.48);
+      piano(w,0.34,'seduta',x,y+(pubblicoPacchetto?.38:.14),z-passo*0.44);
+      pezzo(new THREE.PlaneGeometry(w,0.43),'seduta',x,y+(pubblicoPacchetto?.62:.38),z-passo*0.76,-0.12);
+      if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(w,1.06),'pubblico'+(r%2),x,y+0.39,z-passo*0.48);
     }
   }
   for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]) scatola(w,0.8,0.18,'parapetto',x,0.7,fronte+0.06);
@@ -296,9 +309,9 @@ export function creaArena(scene,PX,PZ){
       pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',s*(fronteX+r*passo),y-salita/2,centroZ,0,-s*Math.PI/2);
       piano(passo,0.9,'scala',s*x,y+0.006,centroZ+larghezza/2-0.7);
       const sedili=new THREE.PlaneGeometry(12.9,.38);
-      pezzo(sedili,'seduta',s*(x+.18),y+.29,centroZ-.55,0,-s*Math.PI/2);
-      pezzo(new THREE.PlaneGeometry(12.9,.30),'seduta',s*x,y+.12,centroZ-.55,-Math.PI/2,0,s*Math.PI/2);
-      pezzo(new THREE.PlaneGeometry(13.2,1.1),'pubblico'+(r%2),s*x,y+0.28,centroZ-0.6,0,-s*Math.PI/2);
+      pezzo(sedili,'seduta',s*(x+.18),y+(pubblicoPacchetto?.55:.29),centroZ-.55,0,-s*Math.PI/2);
+      pezzo(new THREE.PlaneGeometry(12.9,.30),'seduta',s*x,y+(pubblicoPacchetto?.38:.12),centroZ-.55,-Math.PI/2,0,s*Math.PI/2);
+      if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(13.2,1.1),'pubblico'+(r%2),s*x,y+0.28,centroZ-0.6,0,-s*Math.PI/2);
     }
     scatola(0.12,0.38,larghezza,'parapetto',s*(fronteX-0.04),base+0.19,centroZ);
     scatola(0.12,0.45,larghezza,'parapetto',s*(retro+0.04),alto+0.225,centroZ);
@@ -345,7 +358,7 @@ export function creaArena(scene,PX,PZ){
     // Targa luminosa della lunghezza di gara, arretrata rispetto alle corde.
     scatola(.55,.75,.08,'scuro',s*(PX+.84),.70,-7.85);
     pezzo(new THREE.PlaneGeometry(.46,.44),'schermo',s*(PX+.79),.84,-7.85,0,-s*Math.PI/2);
-    ufficiale(s*5.6,-PZ-1.05);
+    if(!pubblicoPacchetto)ufficiale(s*5.6,-PZ-1.05);
     // Proiettori sulle spalle delle tribune, con pannelli chiari nell'atlante:
     // silhouette sportiva senza aggiungere luci o passaggi di render.
     scatola(.12,5.9,.12,'acciaio',s*21.8,3.25,fronte-1.1);
@@ -362,12 +375,15 @@ export function creaArena(scene,PX,PZ){
   // Ripete ogni tessera entro il suo rettangolo, così una griglia lunga trenta
   // metri conserva fessure piccole senza creare altri oggetti o grandi immagini.
   m.onBeforeCompile=sh=>{
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n attribute vec4 aRettangolo; varying vec4 vRettangolo;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n vRettangolo=aRettangolo;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n varying vec4 vRettangolo;')
-      .replace('#include <map_fragment>','vec4 sampledDiffuseColor=texture2D(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw); diffuseColor*=sampledDiffuseColor;');
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n attribute vec4 aRettangolo; varying vec4 vRettangolo;\n attribute vec2 aFinitura; varying vec2 vFinitura;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vRettangolo=aRettangolo; vFinitura=aFinitura;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n varying vec4 vRettangolo; varying vec2 vFinitura;')
+      .replace('#include <map_fragment>','vec4 sampledDiffuseColor=texture2D(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw); diffuseColor*=sampledDiffuseColor;')
+      // Three inizializza il materiale qui, prima di sommare le luci: cambia
+      // solo il riflesso locale, lasciando colore e trasparenza dell'atlante.
+      .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\n material.specularShininess=vFinitura.x; material.specularColor*=vFinitura.y;');
   };
-  m.customProgramCacheKey=()=>'arena-atlante-ripetuto-v068';
+  m.customProgramCacheKey=()=>'arena-atlante-finiture-v096';
   m.forceSinglePass=true;
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
   return arena;

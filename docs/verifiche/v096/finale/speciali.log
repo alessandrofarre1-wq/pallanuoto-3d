@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@0.96.0 speciali
+> node tests/speciali-v094.mjs --salva=tests/screenshot/speciali-v094.json
+
+PASS speciali v0.94: 32 scene touch844/667 e due direzioni, speciali/palombella/tenuta/regole

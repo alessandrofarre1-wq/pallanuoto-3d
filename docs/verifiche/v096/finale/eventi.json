@@ -1,0 +1,579 @@
+{
+  "risultati": [
+    {
+      "evento": "fallo",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 0.6000000000000002
+        },
+        "arbitro": {
+          "clip": "signal_foul",
+          "segnale": "signal_foul",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 0.6000000000000002,
+          "ultimoEvento": "fallo",
+          "conteggi": {
+            "signal_foul": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 3.099999999999994
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.3000000000000003,
+          "tempo": 3.099999999999994,
+          "ultimoEvento": "fallo",
+          "conteggi": {
+            "signal_foul": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "evento": "espulsione",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 3.6999999999999917
+        },
+        "arbitro": {
+          "clip": "signal_exclusion",
+          "segnale": "signal_exclusion",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 3.6999999999999917,
+          "ultimoEvento": "espulsione",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 6.199999999999983
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.6999999999999988,
+          "tempo": 6.199999999999983,
+          "ultimoEvento": "espulsione",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "evento": "rigore",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 6.799999999999981
+        },
+        "arbitro": {
+          "clip": "signal_penalty",
+          "segnale": "signal_penalty",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 6.799999999999981,
+          "ultimoEvento": "rigore",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 9.300000000000042
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.483333333333333,
+          "tempo": 9.300000000000042,
+          "ultimoEvento": "rigore",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "evento": "giallo",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 9.900000000000071
+        },
+        "arbitro": {
+          "clip": "signal_card_yellow",
+          "segnale": "signal_card_yellow",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 9.900000000000071,
+          "ultimoEvento": "info",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 12.400000000000196
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.3000000000000003,
+          "tempo": 12.400000000000196,
+          "ultimoEvento": "info",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "evento": "inizio",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 4,
+          "tempo": 13.000000000000226
+        },
+        "arbitro": {
+          "clip": "signal_goal_start",
+          "segnale": "signal_goal_start",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 13.000000000000226,
+          "ultimoEvento": "ripresa",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1,
+            "signal_goal_start": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 0,
+          "tempo": 15.50000000000035
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.3000000000000003,
+          "tempo": 15.50000000000035,
+          "ultimoEvento": "ripresa",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1,
+            "signal_goal_start": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    },
+    {
+      "evento": "gol",
+      "durante": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 3,
+          "tempo": 16.100000000000367
+        },
+        "arbitro": {
+          "clip": "signal_goal_start",
+          "segnale": "signal_goal_start",
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 0.6000000000000002,
+          "tempo": 16.100000000000367,
+          "ultimoEvento": "gol",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1,
+            "signal_goal_start": 2
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "pausaFerma": true,
+      "fisicaInvariata": true,
+      "dopo": {
+        "pronto": true,
+        "folla": {
+          "persone": 390,
+          "triangoli": 1956,
+          "evento": 3,
+          "tempo": 18.600000000000225
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": 0,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": 0,
+          "tempoClip": 1.3000000000000003,
+          "tempo": 18.600000000000225,
+          "ultimoEvento": "gol",
+          "conteggi": {
+            "signal_foul": 1,
+            "signal_exclusion": 1,
+            "signal_penalty": 1,
+            "signal_card_yellow": 1,
+            "signal_goal_start": 2
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      }
+    }
+  ],
+  "errori": []
+}

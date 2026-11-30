@@ -1,0 +1,28 @@
+{
+  "base": "6f509a69b8418ea80568e97d8c6f766706f5ce08",
+  "versione": "0.96.0",
+  "runtime": {
+    "src/grafica/gesto-vista.js": "a486fd87cead853d775b196b920bec7b003f5298d48699b00ea00013ba1f284b",
+    "src/grafica/pose.js": "d016ede1fd4ca9bd6d7eac960f2341564cc678102e840f0dabee92706dc1d31d"
+  },
+  "testSHA256": "f86375d5b29f9ed8e53da3553a154e22353fa647ed395c3a7ab90e355e98e278",
+  "modelloSHA256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "clipSHA256": "d8927a8c60a10070fd3b33cf4d3015e2bdfe3ac317448a42691ce771d29d3aca",
+  "nota": "Entrambi invariati da main; nessun intervento a IA, controlli, regole o geometria.",
+  "workflowSHA256": "95646bccbf3ce7624c33ce90f3ca09f6fb376c78dc405728cb5ed0621e1cdde2",
+  "datiSHA256": {
+    "prima.json": "4ed19109b615a45c1c12b3435909b55048cf1363f8dd5d9e6741949d5006471a",
+    "dopo.json": "fef1765ac36ff269c0be1465d8720a27df5de8d15b8c818491f095fb54facf76",
+    "confronto.json": "70864a4f7a488ca4ba3377d8462369427cc9c3dbd23f8e04b86bef8d8ddc954e",
+    "partita-prima.json": "605ec819d029bd18d7ca58a12696ebc9dbb2dc3f80d5f2fd58156af541870a8d"
+  },
+  "esitiLocali": {
+    "baseline-aspetto": 0,
+    "prove": 0,
+    "aspetto": 0,
+    "verifica": 1,
+    "budget": 0,
+    "protezione": 0
+  },
+  "noteEsiti": "verifica exit1 soltanto immagini storiche bloccanti; funzionale e controlli di consegna PASS"
+}

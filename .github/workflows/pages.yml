@@ -54,11 +54,18 @@ jobs:
       - run: npm run chiamate-attacco
       - run: npm run servizio-boa
       - run: npm run gesti-fluidi
+      - run: npm run folla
+      - run: npm run arbitro-eventi
+      - run: npm run ambiente-animato
+      - run: npm run arena-materiali
+      - run: npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json
+      - run: npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json
       - run: npm run difesa-cambi
       - run: npm run entrate -- --no-build
       - run: npm run entrate-integrazione -- --no-build
       - run: npm run area-movimento -- --no-build
       - run: npm run strategie -- --no-build
+      - run: npm run rientro-posizioni -- --salva=tests/screenshot/rientro-v096.json
       - run: npm run nuoto -- --no-build
       - run: npm run nuoto-coerente -- --no-build
       - run: npm run gioco-fermo -- --no-build
@@ -91,6 +98,7 @@ jobs:
       - run: npm run comandi-interfaccia -- --no-build
       - run: npm run passaggi -- --no-build
       - run: npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json
+      - run: npm run passaggio-ricezione -- --salva=tests/screenshot/passaggio-ricezione-v096.json
       - run: npm run fallo-ripresa -- --salva=tests/screenshot/fallo-v094.json
       - run: npm run speciali -- --salva=tests/screenshot/speciali-v094.json
       - run: npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json

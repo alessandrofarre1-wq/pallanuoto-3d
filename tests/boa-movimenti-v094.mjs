@@ -24,7 +24,7 @@ try{
     let n=0;
     const punto=p=>[p.x,p.z];
     const distanza=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-    function prepara(dir,mano,tempo){
+    function prepara(dir,mano,tempo,disegna=true){
       const time=tempo??300+(n+1)*20;n++;
       Object.assign(G,{state:'play',time,possT:time-10,period:1,clock:180,shot:20,
         autoplay:false,penalty:null,after:null,possTeam:S.teams[0]});
@@ -46,7 +46,7 @@ try{
       Object.assign(d,{x:b.x+dir*.9,z:0,fx:-dir,fz:0});
       for(const team of S.teams)Object.assign(team.players[0],{x:S.ownGoalX(team)+team.dir*.7,z:0});
       R.giveBall(b);B.x=b.x;B.z=b.z;B.holdTime=.5;S.setCtrl(b);
-      for(const p of S.allPlayers)P.updateRig(p,dt,G.time);
+      if(disegna)for(const p of S.allPlayers)P.updateRig(p,dt,G.time);
       return {b,d,t,o,altri};
     }
     function asseCorpo(b){
@@ -132,7 +132,10 @@ try{
         // non deve girare la boa che il suo marcatore tiene ancora di spalle.
         const tempo=G.time+20,coppia=[];
         for(const secondo of [false,true]){
-          const {b,d,altri}=prepara(dir,mano,tempo);
+          // La posa di riposo va inizializzata con entrambi gli uomini già al
+          // loro posto. Disegnarla prima misurava invece metà del raccordo
+          // transitorio v096; tempi e soglie della verifica restano identici.
+          const {b,d,altri}=prepara(dir,mano,tempo,false);
           Object.assign(d,{x:b.x+dir*1.2,z:b.z});
           if(secondo)Object.assign(altri[0],{x:b.x-dir*.9,z:b.z});
           for(let k=0;k<40;k++){G.time+=dt;F.movePlayer(b,0,0,false,dt);P.updateRig(b,dt,G.time);}

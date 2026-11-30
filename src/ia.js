@@ -443,8 +443,12 @@ export function attackTarget(p){
   if(p.isGK) return { x:gx-t.dir*8.6, z:2.6 };      // 7 contro 6: il portiere avanzato sta dietro l'arco (non ha un posto nello schema)
   // NON SBILANCIARSI IN ATTACCO (manuale USA: «do not over commit to offense»): appena parte il tiro il punto e i mezzi cominciano
   // a rientrare, così la controfuga avversaria trova la difesa già in transizione (nelle partite vere le controfughe sono poche)
-  if(ball.kind==='shot'&&ball.state==='flight'&&ball.shooter?.team===t&&!ball.rigore&&(p.i===6||p.i===4||p.i===5)&&!p.isGK&&ball.shooter!==p)
-    return { x:gx-t.dir*(p.i===6?15:12.5), z:p.z*0.6, sprint:true };
+  // Dopo la ripartenza i posti possono appartenere ad altri atleti: rientra
+  // chi fa ora il punto o il mezzo, non chi aveva quel ruolo all'inizio.
+  // In superiorità lo schema assegna invece i posti per indice dell'atleta.
+  const posto=manUp(t)?p.i:postoAttacco(p);
+  if(ball.kind==='shot'&&ball.state==='flight'&&ball.shooter?.team===t&&!ball.rigore&&(posto===6||posto===4||posto===5)&&!p.isGK&&ball.shooter!==p)
+    return { x:gx-t.dir*(posto===6?15:12.5), z:p.z*0.6, sprint:true };
   const coordinato=targetEntrata(p);if(coordinato)return coordinato;
   { const b=t.blocco;
     if(b&&b.chi===p&&game.time<b.fino){

@@ -1,0 +1,20 @@
+{
+  "prima": {
+    "scene": 36,
+    "conformi": 12,
+    "maxToraceRadS": 78.04676367849603,
+    "maxPallaMetriS": 43.704310158129005,
+    "maxToraceGradiFrame60": 37.26458468958584,
+    "maxPallaCmFrame60": 42.13277151337134
+  },
+  "dopo": {
+    "scene": 36,
+    "conformi": 36,
+    "maxToraceRadS": 1.10506089523573,
+    "maxPallaMetriS": 1.4812188969779967,
+    "maxToraceGradiFrame60": 1.0509148321382322,
+    "maxPallaCmFrame60": 2.4496347974162678
+  },
+  "fisicaInvariata": true,
+  "nota": "Fixture del rig, non partite. Stop congelano il tempo di gioco, non quello di rendering."
+}

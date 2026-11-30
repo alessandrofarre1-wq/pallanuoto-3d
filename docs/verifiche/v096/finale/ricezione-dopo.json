@@ -1,0 +1,270 @@
+{
+  "scene": [
+    {
+      "fps": 30,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.056462932836093924,
+      "finale": 0.00009850227554841336,
+      "maxPasso": 0.022279112050207415,
+      "ok": true,
+      "fisicaSHA256": "5b1095b2aa7b0e272decfee9842ff57a0bc0c6540e035f89efb1cbb470ab9e17"
+    },
+    {
+      "fps": 30,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.10847319987971879,
+      "finale": 0.00018923666355033806,
+      "maxPasso": 0.04223033514605224,
+      "ok": true,
+      "fisicaSHA256": "5b1095b2aa7b0e272decfee9842ff57a0bc0c6540e035f89efb1cbb470ab9e17"
+    },
+    {
+      "fps": 30,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.10847319987971879,
+      "finale": 0.00018923666355033806,
+      "maxPasso": 0.04223033514605224,
+      "ok": true,
+      "fisicaSHA256": "2a6b7fc3f520418a166468f2f0023e287409dfb8e05e19d765ec44854149e786"
+    },
+    {
+      "fps": 30,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.056462932836093924,
+      "finale": 0.00009850227554841336,
+      "maxPasso": 0.022279112050207415,
+      "ok": true,
+      "fisicaSHA256": "2a6b7fc3f520418a166468f2f0023e287409dfb8e05e19d765ec44854149e786"
+    },
+    {
+      "fps": 30,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.10847319987971879,
+      "finale": 0.00018923666355033806,
+      "maxPasso": 0.04223033514605224,
+      "ok": true,
+      "fisicaSHA256": "7dc63a8195f344a698cf252cd48a31cea6a4580a300b8a5821c70c12458398b5"
+    },
+    {
+      "fps": 30,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.056462932836093924,
+      "finale": 0.00009850227554841336,
+      "maxPasso": 0.022279112050207415,
+      "ok": true,
+      "fisicaSHA256": "7dc63a8195f344a698cf252cd48a31cea6a4580a300b8a5821c70c12458398b5"
+    },
+    {
+      "fps": 30,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.056462932836093924,
+      "finale": 0.00009850227554841336,
+      "maxPasso": 0.022279112050207415,
+      "ok": true,
+      "fisicaSHA256": "dfabddc28837050401f38d5e1a6d47735b777ebba097e86b03ff66f3ae969dd2"
+    },
+    {
+      "fps": 30,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.10847319987971879,
+      "finale": 0.00018923666355033806,
+      "maxPasso": 0.04223033514605224,
+      "ok": true,
+      "fisicaSHA256": "dfabddc28837050401f38d5e1a6d47735b777ebba097e86b03ff66f3ae969dd2"
+    },
+    {
+      "fps": 60,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.05709874279074268,
+      "finale": 0.00010789115371331931,
+      "maxPasso": 0.011025409498333617,
+      "ok": true,
+      "fisicaSHA256": "ef473b0b7d31b257af4cdf42117ed87bc77b587146dc4c7309bf147024129f1d"
+    },
+    {
+      "fps": 60,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.10969467982827791,
+      "finale": 0.00020727401312948873,
+      "maxPasso": 0.02085777568278623,
+      "ok": true,
+      "fisicaSHA256": "ef473b0b7d31b257af4cdf42117ed87bc77b587146dc4c7309bf147024129f1d"
+    },
+    {
+      "fps": 60,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.10969467982827791,
+      "finale": 0.00020727401312948873,
+      "maxPasso": 0.02085777568278623,
+      "ok": true,
+      "fisicaSHA256": "61bd630499a2bd8c36ffe020740e96a1733adc6fdd5aee1cc1d74cafadbcf2d3"
+    },
+    {
+      "fps": 60,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.05709874279074268,
+      "finale": 0.00010789115371331931,
+      "maxPasso": 0.011025409498333617,
+      "ok": true,
+      "fisicaSHA256": "61bd630499a2bd8c36ffe020740e96a1733adc6fdd5aee1cc1d74cafadbcf2d3"
+    },
+    {
+      "fps": 60,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.10969467982827791,
+      "finale": 0.00020727401312948873,
+      "maxPasso": 0.02085777568278623,
+      "ok": true,
+      "fisicaSHA256": "c5011d67d7e29053c36d60bbb01a4a4055d4aa3ed7c60a13645a89c2e8e83f22"
+    },
+    {
+      "fps": 60,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.05709874279074268,
+      "finale": 0.00010789115371331931,
+      "maxPasso": 0.011025409498333617,
+      "ok": true,
+      "fisicaSHA256": "c5011d67d7e29053c36d60bbb01a4a4055d4aa3ed7c60a13645a89c2e8e83f22"
+    },
+    {
+      "fps": 60,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.05709874279074268,
+      "finale": 0.00010789115371331931,
+      "maxPasso": 0.011025409498333617,
+      "ok": true,
+      "fisicaSHA256": "0fe2d2183c11a690233422bd5cad127c89fb640cb3e28b6494bc70617051a852"
+    },
+    {
+      "fps": 60,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.10969467982827791,
+      "finale": 0.00020727401312948873,
+      "maxPasso": 0.02085777568278623,
+      "ok": true,
+      "fisicaSHA256": "0fe2d2183c11a690233422bd5cad127c89fb640cb3e28b6494bc70617051a852"
+    },
+    {
+      "fps": 120,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.05721640268865481,
+      "finale": 0.00011448675201131496,
+      "maxPasso": 0.005502372739538241,
+      "ok": true,
+      "fisicaSHA256": "d3acfc9ce8d8ac8b5d66253eb01b368c0658b5fef7fda69700061287662eb86e"
+    },
+    {
+      "fps": 120,
+      "mano": "D",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.10992072096682629,
+      "finale": 0.00021994508097109017,
+      "maxPasso": 0.010398296586091996,
+      "ok": true,
+      "fisicaSHA256": "d3acfc9ce8d8ac8b5d66253eb01b368c0658b5fef7fda69700061287662eb86e"
+    },
+    {
+      "fps": 120,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.10992072096682629,
+      "finale": 0.00021994508097109017,
+      "maxPasso": 0.010398296586091996,
+      "ok": true,
+      "fisicaSHA256": "fea503da105a79732e212c846307a46b00d8f853f7fa9a97ef11651cdd332651"
+    },
+    {
+      "fps": 120,
+      "mano": "D",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.05721640268865481,
+      "finale": 0.00011448675201131496,
+      "maxPasso": 0.005502372739538241,
+      "ok": true,
+      "fisicaSHA256": "fea503da105a79732e212c846307a46b00d8f853f7fa9a97ef11651cdd332651"
+    },
+    {
+      "fps": 120,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": 1,
+      "picco": 0.10992072096682629,
+      "finale": 0.00021994508097109017,
+      "maxPasso": 0.010398296586091996,
+      "ok": true,
+      "fisicaSHA256": "f72cfeaf5449b01a5fa6c3763449b2261620fcef92c369f47eeca035f76bb277"
+    },
+    {
+      "fps": 120,
+      "mano": "S",
+      "dir": 1,
+      "latoArrivo": -1,
+      "picco": 0.05721640268865481,
+      "finale": 0.00011448675201131496,
+      "maxPasso": 0.005502372739538241,
+      "ok": true,
+      "fisicaSHA256": "f72cfeaf5449b01a5fa6c3763449b2261620fcef92c369f47eeca035f76bb277"
+    },
+    {
+      "fps": 120,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": 1,
+      "picco": 0.05721640268865481,
+      "finale": 0.00011448675201131496,
+      "maxPasso": 0.005502372739538241,
+      "ok": true,
+      "fisicaSHA256": "f82e5450875a1b7f5c66940217951e88de3c07473cc0fa8269f689f6a20e00ba"
+    },
+    {
+      "fps": 120,
+      "mano": "S",
+      "dir": -1,
+      "latoArrivo": -1,
+      "picco": 0.10992072096682629,
+      "finale": 0.00021994508097109017,
+      "maxPasso": 0.010398296586091996,
+      "ok": true,
+      "fisicaSHA256": "f82e5450875a1b7f5c66940217951e88de3c07473cc0fa8269f689f6a20e00ba"
+    }
+  ],
+  "errori": [],
+  "fisicaInvariata": true
+}
