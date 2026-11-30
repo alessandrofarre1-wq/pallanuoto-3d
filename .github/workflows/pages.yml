@@ -54,6 +54,7 @@ jobs:
       - run: npm run chiamate-attacco
       - run: npm run servizio-boa
       - run: npm run gesti-fluidi
+      - run: npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json
       - run: npm run difesa-cambi
       - run: npm run entrate -- --no-build
       - run: npm run entrate-integrazione -- --no-build

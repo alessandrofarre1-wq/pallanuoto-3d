@@ -1,0 +1,18 @@
+
+> pallanuoto-3d@0.96.0 aspetto
+> node tests/aspetto.mjs /tmp/v096-aspetto-dopo --no-build --confronta=/tmp/v096-partita-prima.json
+
+OK  partita simulata arrivata alla fine
+   gambe sopra l'acqua (verticale): 0 campioni su 7333 (0%)
+   gambe sopra l'acqua (in nuotata): 0 campioni su 5549 (0%)
+   gambe sopra l'acqua (a metà): 0 campioni su 1286 (0%)
+   punto delle gambe più alto: 0 cm sopra la superficie
+OK  partita simulata identica a quella di v096-partita-prima.json
+   iphone-orizzontale: 59 oggetti disegnati, 132388 triangoli
+   iphone-piccolo: 59 oggetti disegnati, 132388 triangoli
+   nuoto-lato: 49 oggetti disegnati, 145396 triangoli
+   nuoto-alto: 39 oggetti disegnati, 143130 triangoli
+   verticale-lato: 47 oggetti disegnati, 145392 triangoli
+   gruppo-alto: 45 oggetti disegnati, 145194 triangoli
+
+Tutto a posto.

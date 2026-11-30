@@ -1,3 +1,13 @@
+## Passaggio v0.96 — protezione della palla continua (Codex)
+
+Base main `6f509a69` (PR78 v095 unita), ramo `codex/v096-continuita-azione`, versione 0.96.0. Ale autorizza il lavoro sulla qualità della partita: movimenti, IA, controlli e grafica. Primo intervento misurato sullo scatto del busto quando cambia il lato della protezione o l'avversario più vicino. [Rapporto](versioni/v096-protezione-fluida.md), [verifiche](verifiche/v096/README.md).
+
+Solo posa visuale: rotazione della protezione con velocità limitata e risposta graduale; si spegne durante gesto, perdita palla, nuoto e parata. Reset del fermo separato da identità/tempo/teleport, evitando un riavvio al fischio. Modello/rig/pesi/clip Plask e volto conservati; nessuna nuova prova facciale. Produzione: grafica/gesto-vista.js e grafica/pose.js. IA, controlli, regole e parametri globali invariati.
+
+36 casi del rig a 30/60/120 Hz, due versi e mani D/S: 12/36→36/36, J/ballW identici frame per frame. Otto suite locali, lint e aspetto PASS; partita intera con statistiche identiche alla v095, gambe0/7333,0/5549,0/1286; due cambi68/139200 e replay49/136678. Cinque confronti screenshot FAIL ispezionati, stesse percentuali della v095, riferimenti invariati. A60Hz torace circa37°→1,1° per frame, palla42→meno2,5cm. Distinguere fixture controllate da partita e FPS reali. Esiti della partita completa/aspetto, suite, budget e CI dell'ultimo SHA nelle verifiche/PR. Limiti iPhone<100calls/<150000tri,14corpi anche due cambi/replay; camera/SPEED1/logoC/CAMBI e controlli preservati. Screenshot riferimenti/tolleranze invariati; sei partite standard solo nella CI. Nessun merge/deploy. Non dichiarare completati gli altri aspetti di qualità: vedi rapporto.
+
+---
+
 # Passaggio WATERPOLO7 — v0.95 blocchi e spazi (Codex)
 
 Base main abc41b40(PR77v094 unita, CI46261556373 verde), ramo codex/v095-blocchi-e-spazi, versione0.95.0. Leggere main/PR/CI/diff prima di altro lavoro. [Rapporto](versioni/v095-blocchi-spazi.md), [verifiche](verifiche/v095/README.md). Preservare vecchi worktree.

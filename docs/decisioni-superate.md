@@ -3,6 +3,11 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.96 — continuità della protezione
+
+- Prima il corpo applicava immediatamente il nuovo angolo di protezione quando cambiava il difensore più vicino o il calcolo attraversava ±π; ora raggiunge la posa con velocità limitata. Giunture fisiche e punto di lancio invariati.
+- La memoria della protezione sopravvive ai reset ripetuti della posa ferma; identità/tempo/teleport la invalidano. Fuori dalla protezione converge a zero. Nessun cambio del modello, della clip, dei limiti di torsione o dei tempi di tiro.
+
 ## v0.95 — blocchi e lettura delle occasioni
 
 - Prima blocchi spontanei fino3,2m dal preparatore e tagliante già in movimento; ora servono1,15m, mentre P conserva preparazione reale. P può usare il punto solo con copertura centrale pronta.

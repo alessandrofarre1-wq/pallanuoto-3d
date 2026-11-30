@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.95). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.96). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -289,7 +289,15 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Mondiali (24 disponibili, 16 estratte per fasce, la scelta di Ale sempre dentro) ed Europei (16), campagna salvata tra le gare,
   bacheca e premiazione.
 
-## Stato v0.95 — blocchi, spazi e occasioni (Codex)
+## Stato v0.96 — protezione della palla continua (Codex)
+
+Base main `6f509a69` (PR78 v095 unita), ramo `codex/v096-continuita-azione`, versione 0.96.0. Ale autorizza il lavoro sulla qualità della partita: movimenti, IA, controlli e grafica. Primo intervento misurato sullo scatto del busto quando cambia il lato della protezione o l'avversario più vicino. [Rapporto](docs/versioni/v096-protezione-fluida.md), [verifiche](docs/verifiche/v096/README.md).
+
+Solo posa visuale: rotazione della protezione con velocità limitata e risposta graduale; si spegne durante gesto, perdita palla, nuoto e parata. Reset del fermo separato da identità/tempo/teleport, evitando un riavvio al fischio. Modello/rig/pesi/clip Plask e volto conservati; nessuna nuova prova facciale. Produzione: grafica/gesto-vista.js e grafica/pose.js. IA, controlli, regole e parametri globali invariati.
+
+36 casi del rig a 30/60/120 Hz, due versi e mani D/S: 12/36→36/36, J/ballW identici frame per frame. Otto suite locali, lint e aspetto PASS; partita intera con statistiche identiche alla v095, gambe0/7333,0/5549,0/1286; due cambi68/139200 e replay49/136678. Cinque confronti screenshot FAIL ispezionati, stesse percentuali della v095, riferimenti invariati. A60Hz torace circa37°→1,1° per frame, palla42→meno2,5cm. Distinguere fixture controllate da partita e FPS reali. Esiti della partita completa/aspetto, suite, budget e CI dell'ultimo SHA nelle verifiche/PR. Limiti iPhone<100calls/<150000tri,14corpi anche due cambi/replay; camera/SPEED1/logoC/CAMBI e controlli preservati. Screenshot riferimenti/tolleranze invariati; sei partite standard solo nella CI. Nessun merge/deploy. Non dichiarare completati gli altri aspetti di qualità: vedi rapporto.
+
+## Stato precedente v0.95 — blocchi, spazi e occasioni (Codex)
 
 Base main `abc41b40` (PR77 v0.94 unita, CI46261556373 verde), ramo `codex/v095-blocchi-e-spazi`, versione0.95.0. Ale autorizza la chiusura autonoma dei punti residui dell'attacco, con consumo contenuto. [Rapporto](docs/versioni/v095-blocchi-spazi.md), [prove e dati](docs/verifiche/v095/README.md).
 

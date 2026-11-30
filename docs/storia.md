@@ -10,6 +10,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v0.96 — protezione della palla continua (Codex):** primo intervento sulla qualità della partita chiesta da Ale. Solo grafica/gesto-vista e pose: rotazione con velocità limitata, memoria distinta dai reset del fermo e rilascio nei gesti/nuoto. Rig originale, controlli/IA/regole conservati. 36 casi:12→36PASS, J/ballW identici; a60Hz torace37°→1,1°/frame e palla42→meno2,5cm. [Rapporto](versioni/v096-protezione-fluida.md), [prove, limiti e nonfatto](verifiche/v096/README.md). Nessun merge/deploy.
+
 - **v0.95 — blocchi e spazi (Codex):** Ale autorizza il completamento autonomo dell'attacco residuo. Preparazione/cover P, corsia vacata, waypoint laterale, uscite secondo difesa e compagni, seguito ricezione/tiro e antiABA nel pressing. Nessun ritocco globale di tiro/nuoto o agli asset. [Rapporto](versioni/v095-blocchi-spazi.md), [prove e fasi](verifiche/v095/README.md); blocchi con ricezione/tiro 0/0→3/3, ritorni 23,18%→16,06%, coppie sotto1m 6,32%→4,85%; altre entrate 3/2→2/1 e campione limitato dichiarati. Lint/aspetto PASS; due cambi68/139200, replay49/136678. CI completa e nonfatto nelle verifiche/PR. Nessun merge/deploy.
 
 

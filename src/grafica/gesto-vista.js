@@ -8,6 +8,17 @@ export const GIUNTI_GESTO_VISTA=['hip','chest','head','sR','sL','eR','eL','hR','
 // della frusta del tiro). Prima era
 // sempre 0,08 s anche quando il braccio passava dalla carica sopra la testa alla palla davanti in acqua (circa un metro).
 export const RACCORDO_VISTA=Object.freeze({ velocita:3, massimo:0.4 });
+// Il lato da proteggere può cambiare di colpo quando il difensore attraversa
+// l'asse del braccio o diventa più vicino un altro uomo. Il busto raggiunge la
+// nuova posa con velocità limitata, senza cambiare direzione o giunture fisiche.
+export const PROTEZIONE_VISTA=Object.freeze({velocita:2.8,risposta:8});
+export function rotazioneProtezioneVista(s,target,dt){
+  if(!Number.isFinite(s.protezione))s.protezione=target;
+  const D=Math.max(0,dt),passo=(target-s.protezione)*(1-Math.exp(-PROTEZIONE_VISTA.risposta*D));
+  const massimo=PROTEZIONE_VISTA.velocita*D;
+  s.protezione+=Math.max(-massimo,Math.min(massimo,passo));
+  return s.protezione;
+}
 const memorie=new WeakMap();
 const vettori=()=>Object.fromEntries(GIUNTI_GESTO_VISTA.map(k=>[k,[0,0,0]]));
 const copia=(a,b)=>{for(const k of GIUNTI_GESTO_VISTA)for(let i=0;i<3;i++)a[k][i]=b[k][i];};
@@ -47,9 +58,11 @@ export function preparaGestoVista(p,a,hold,gameTime,dt,renderTime,resetForzato=f
   }
   // Il playback disegna soltanto le matrici: non tocca questa memoria live.
   // Un intervallo nel tempo reale, con game.time congelato, non la invalida.
-  const reset=resetForzato||s.numero!==p.num||s.scheda!==p.scheda||gameTime<(s.gameTime??gameTime)||gameTime-(s.gameTime??gameTime)>.25||
+  const discontinua=s.numero!==p.num||s.scheda!==p.scheda||gameTime<(s.gameTime??gameTime)||gameTime-(s.gameTime??gameTime)>.25||
     renderTime<(s.renderTime??renderTime)||
     Math.hypot(p.x-(s.x??p.x),p.z-(s.z??p.z))>2;
+  const reset=resetForzato||discontinua;
+  if(discontinua)s.protezione=undefined;
   // v0.90: la presa raccorda la posa di ricezione con quella della palla in mano (prima azzerava il raccordo: il corpo scattava e la
   // palla arrivava nella mano già alta in 0,12 s, «traslata»)
   const presaNuova=hold&&s.hold===false;
