@@ -78,7 +78,7 @@ assert.ok(inizializza>=0&&inizializza<esponente&&esponente<intensita&&intensita<
 assert.equal(m.customProgramCacheKey(),'arena-atlante-finiture-v096','cache aggiornata con il nuovo attributo');
 
 const nuovaScena=new THREE.Scene(),conPacchetto=creaArena(nuovaScena,15,12.5,{pubblicoPacchetto:true});
-assert.equal(conPacchetto.geometry.attributes.position.count/3,1804,'vecchie strisce di pubblico e due arbitri statici rimossi');
+assert.equal(conPacchetto.geometry.attributes.position.count/3,1772,'v097: 1804 meno32tri dei sedili nelle file vuote davanti alle gambe; pubblico e arbitri statici rimossi');
 assert.equal(nuovaScena.children.length,1,'gradoni e sedute adattate restano fusi nella stessa mesh');
 conPacchetto.geometry.dispose();conPacchetto.material.map.dispose();conPacchetto.material.dispose();
 g.dispose(); m.map.dispose(); m.dispose();

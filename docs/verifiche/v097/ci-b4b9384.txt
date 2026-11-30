@@ -1,0 +1,18 @@
+2026-11-30T22:12:19.5561450Z   partita 1            : 0-11, 19 tiri, 830 s
+2026-11-30T22:13:33.2549329Z   partita 2            : 0-14, 26 tiri, 838 s
+2026-11-30T22:14:51.0089229Z   partita 3            : 0-12, 26 tiri, 847 s
+2026-11-30T22:17:40.3935979Z   partita 1 con comandi: 1-15, 58 tiri, 874 s
+2026-11-30T22:19:11.5712488Z   partita 2 con comandi: 3-19, 61 tiri, 917 s
+2026-11-30T22:20:35.3783748Z   partita 3 con comandi: 2-16, 53 tiri, 884 s
+2026-11-30T22:20:35.3800237Z   totale: 93 gol su 243 tiri = 38% di conversione
+2026-11-30T22:20:42.6490007Z   ! 1-menu.png: 4.15% (scarto medio 7.7 su 255) dei punti diverso dal riferimento (solo avviso)
+2026-11-30T22:20:52.0811586Z   ! 2-sprint-iniziale.png: 42.98% (scarto medio 20.1 su 255) dei punti diverso dal riferimento (solo avviso)
+2026-11-30T22:21:04.8812368Z   ! 3-azione.png: 61.48% (scarto medio 49.5 su 255) dei punti diverso dal riferimento (solo avviso)
+2026-11-30T22:21:15.0550830Z   ! 4-iphone-piccolo.png: 35.88% (scarto medio 26.2 su 255) dei punti diverso dal riferimento (solo avviso)
+2026-11-30T22:21:25.5214922Z   ! 5-iphone-orizzontale.png: 38.17% (scarto medio 28.7 su 255) dei punti diverso dal riferimento (solo avviso)
+2026-11-30T22:21:26.0857364Z ✓ Verifica superata
+2026-11-30T22:23:28.5273883Z ##[group]Run npm run arena-materiali
+2026-11-30T22:23:28.6935811Z 1772 !== 1804
+2026-11-30T22:23:28.6937145Z   actual: 1772,
+2026-11-30T22:23:28.6937279Z   expected: 1804,
+
