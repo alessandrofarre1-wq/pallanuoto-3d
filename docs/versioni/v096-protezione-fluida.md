@@ -26,3 +26,6 @@ CI originale104e458:66comandi verdi, poi FAIL della fixture boa che aggiungeva i
 Produzione: grafica/gesto-vista,pose,arena,scena,render; nuovi folla,arbitro,ambiente-animato; controllo,regole,ia,cronaca,main; public/modelli. Strumenti riproducibili, test, CI e documenti aggiornati. La cronaca offre ai nuovi ascoltatori un terzo argomento di soli metadati visuali.
 
 Non fatto: volto/modello del giocatore, nuove modalità, pubblico interamente3D, secondo arbitro animato, taratura generale o certificazione di qualità professionale. Restano il giudizio di Ale sulle azioni umane e gli FPS sul suo iPhone; il browser di verifica non misura quel dispositivo.
+
+
+Aggiornamento CI88a55c7:57comandi PASS, poi la vecchia fixture uomo-in-piu chiamava lo schema con palla già all’Ungheria (diagnosi locale confermata). Corretto solo il test: seme del gioco in window.__rnd separato dagli UUID Three e scena a possesso fermo mantenuta per frame, come uomo-v092; niente callback/replay/rigore precedente. Tutti gli assert/soglie conservati; prova uomo completa locale PASS. Produzione invariata rispetto88a55c7; nessuna nuova simulazione locale. La CI completa viene ripetuta dopo la correzione della fixture, con le sei gare previste dal workflow in ogni run; non sono una nuova taratura. Esito dell’ultimo SHA nella PR79.

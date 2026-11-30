@@ -309,6 +309,9 @@ Fasi delle prove: 20/20 suite locali PASS in circa 3,8 minuti **prima degli asse
 
 GLB del pallanuotista (SHA `8fd658a8…`), rig, pesi, clip Plask e volto conservati; nessuna nuova prova facciale. Camera, SPEED1, logo C, CAMBI e 14 corpi completi conservati. Restano vincolanti meno di 100 chiamate e 150.000 triangoli anche con due cambi e nei replay; gli FPS su iPhone fisico spettano alla prova di Ale. Screenshot di riferimento e tolleranze invariati; sei partite standard solo nella CI. Nessun merge/deploy e nessuna certificazione di qualità professionale raggiunta.
 
+
+Aggiornamento CI88a55c7:57comandi PASS, poi la vecchia fixture uomo-in-piu chiamava lo schema con palla già all’Ungheria (diagnosi locale confermata). Corretto solo il test: seme del gioco in window.__rnd separato dagli UUID Three e scena a possesso fermo mantenuta per frame, come uomo-v092; niente callback/replay/rigore precedente. Tutti gli assert/soglie conservati; prova uomo completa locale PASS. Produzione invariata rispetto88a55c7; nessuna nuova simulazione locale. La CI completa viene ripetuta dopo la correzione della fixture, con le sei gare previste dal workflow in ogni run; non sono una nuova taratura. Esito dell’ultimo SHA nella PR79.
+
 ## Stato precedente v0.95 — blocchi, spazi e occasioni (Codex)
 
 Base main `abc41b40` (PR77 v0.94 unita, CI46261556373 verde), ramo `codex/v095-blocchi-e-spazi`, versione0.95.0. Ale autorizza la chiusura autonoma dei punti residui dell'attacco, con consumo contenuto. [Rapporto](docs/versioni/v095-blocchi-spazi.md), [prove e dati](docs/verifiche/v095/README.md).

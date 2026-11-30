@@ -1,0 +1,33 @@
+2026-11-30T11:38:39.5190953Z ##[group]Run npm run uomo -- --no-build
+2026-11-30T11:38:39.5191227Z [36;1mnpm run uomo -- --no-build[0m
+2026-11-30T11:38:39.5220369Z shell: /usr/bin/bash -e {0}
+2026-11-30T11:38:39.5220597Z ##[endgroup]
+2026-11-30T11:38:39.6078211Z 
+2026-11-30T11:38:39.6078939Z > pallanuoto-3d@0.96.0 uomo
+2026-11-30T11:38:39.6079473Z > node tests/uomo-in-piu.mjs --no-build
+2026-11-30T11:38:39.6079740Z 
+2026-11-30T11:38:44.1467410Z ✓ libreria: 10 schemi validi dai documenti (4-2 classico (1), 3-3 (1), 3-3 che diventa 4-2 (2), 4-2 che diventa 3-3 (2), Rotazione verso Pos. 5 (2), 4-2 → 3-3 → 4-2 dall’altro lato (3), Uscita del 4 (2), Rotazione con la tasca (2), 3-3 con entrata della Pos. 1 (2), Uscita del 6 (4-2 › 3-3) (3))
+2026-11-30T11:38:44.1470108Z ✓ un posto dentro l'area di porta viene portato fuori (2.1,0)
+2026-11-30T11:38:44.1471766Z ✓ posto fuori vasca riportato dentro, ruolo della palla non valido = palla libera
+2026-11-30T11:38:44.1472774Z ✓ rifiutati: più di 4 fasi, nome vuoto
+2026-11-30T11:38:45.0398549Z node:internal/modules/run_main:123
+2026-11-30T11:38:45.0399185Z     triggerUncaughtException(
+2026-11-30T11:38:45.0399754Z     ^
+2026-11-30T11:38:45.0399919Z 
+2026-11-30T11:38:45.0400325Z page.evaluate: TypeError: Cannot read properties of null (reading 'fasi')
+2026-11-30T11:38:45.0400952Z     at eval (eval at evaluate (:311:30), <anonymous>:18:26)
+2026-11-30T11:38:45.0401448Z     at UtilityScript.evaluate (<anonymous>:313:16)
+2026-11-30T11:38:45.0401919Z     at UtilityScript.<anonymous> (<anonymous>:1:44)
+2026-11-30T11:38:45.0402674Z     at /home/runner/work/pallanuoto-3d/pallanuoto-3d/tests/uomo-in-piu.mjs:44:26 {
+2026-11-30T11:38:45.0403242Z   log: []
+2026-11-30T11:38:45.0403468Z }
+2026-11-30T11:38:45.0403594Z 
+2026-11-30T11:38:45.0403705Z Node.js v22.23.5
+2026-11-30T11:38:45.0678124Z ##[error]Process completed with exit code 1.
+2026-11-30T11:38:45.0819254Z ##[group]Run actions/upload-artifact@v4
+2026-11-30T11:38:45.0819494Z with:
+2026-11-30T11:38:45.0819657Z   name: screenshot
+2026-11-30T11:38:45.0819843Z   path: tests/screenshot
+2026-11-30T11:38:45.0820037Z   if-no-files-found: warn
+2026-11-30T11:38:45.0820228Z   compression-level: 6
+2026-11-30T11:38:45.0820406Z   overwrite: false

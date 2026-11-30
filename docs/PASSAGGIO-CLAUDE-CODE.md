@@ -14,6 +14,9 @@ Prima dei nuovi asset: 20/20 suite PASS in 3,8 minuti. Prima CI su `104e458`: 66
 
 Giocatore GLB SHA256 `8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745`, rig, pesi, Plask e volto invariati; nessuna nuova prova facciale. Camera unica, SPEED 1, logo C e CAMBI conservati. Vincoli: 14 corpi completi, meno di 100 chiamate e meno di 150.000 triangoli anche durante due cambi e replay. FPS su iPhone fisico da Ale; qualità professionale non certificata. Riferimenti e tolleranze screenshot invariati; sei partite standard solo nella CI finale, una Chromium pesante alla volta. Nessun merge o deploy.
 
+
+Aggiornamento CI88a55c7:57comandi PASS, poi la vecchia fixture uomo-in-piu chiamava lo schema con palla già all’Ungheria (diagnosi locale confermata). Corretto solo il test: seme del gioco in window.__rnd separato dagli UUID Three e scena a possesso fermo mantenuta per frame, come uomo-v092; niente callback/replay/rigore precedente. Tutti gli assert/soglie conservati; prova uomo completa locale PASS. Produzione invariata rispetto88a55c7; nessuna nuova simulazione locale. La CI completa viene ripetuta dopo la correzione della fixture, con le sei gare previste dal workflow in ogni run; non sono una nuova taratura. Esito dell’ultimo SHA nella PR79.
+
 ---
 
 # Passaggio WATERPOLO7 — v0.95 blocchi e spazi (Codex)

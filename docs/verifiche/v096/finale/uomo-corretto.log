@@ -1,0 +1,30 @@
+
+> pallanuoto-3d@0.96.0 uomo
+> node tests/uomo-in-piu.mjs --no-build
+
+✓ libreria: 10 schemi validi dai documenti (4-2 classico (1), 3-3 (1), 3-3 che diventa 4-2 (2), 4-2 che diventa 3-3 (2), Rotazione verso Pos. 5 (2), 4-2 → 3-3 → 4-2 dall’altro lato (3), Uscita del 4 (2), Rotazione con la tasca (2), 3-3 con entrata della Pos. 1 (2), Uscita del 6 (4-2 › 3-3) (3))
+✓ un posto dentro l'area di porta viene portato fuori (2.1,0)
+✓ posto fuori vasca riportato dentro, ruolo della palla non valido = palla libera
+✓ rifiutati: più di 4 fasi, nome vuoto
+✓ il giocatore non ha uno schema imposto subito: nei primi 2 s chiama lui (poi parte da solo il suo primo schema che si muove, v0.92)
+✓ all'inizio della superiorità la barra mostra gli schemi da chiamare («6c5 ▴1 4-22 3-3›4-23 Doppio lato4 Base»)
+✓ tasto 2 = secondo schema scelto: u33-42, fase 1
+✓ i compagni nuotano verso i posti della fase 1 (distanza media 15.41 → 10.20 m)
+✓ la fase 1 dura 2.5 s ma aspetta i compagni ancora lontani (al massimo 3 s in più): si passa alla seconda dopo 5.5 s
+✓ e i compagni vanno ai nuovi posti (2.97 → 0.34 m)
+✓ pali riconosciuti dalla fase in corso: il mezzo sinistro entrato sul palo è palo, il punto uscito no
+✓ la barra indica la fase in corso («6c5 ▴1 4-22 3-3›4-2 2/23 Doppio lato4 Base»)
+✓ pausa 6c5: mostra i propri schemi e la fase reale, senza carte della parità
+✓ pausa 6c5: lavagna e pali corrispondono ai posti della seconda fase con la numerazione del 4–2
+✓ pausa 6c5: scelta e ritorno alla base funzionano senza cambiare il piano prepartita
+✓ tasto 4 = 4-2 base; a superiorità finita lo schema si spegne
+✓ il computer in superiorità sceglie uno dei suoi schemi (u42-33-42)
+✓ sezione «Uomo in più» dalla schermata Squadre: 10 schemi, 3 scelti (u42, u33-42, u42-33-42)
+✓ con 3 schemi scelti il pulsante «Scegli» degli altri è spento: un quarto non entra
+✓ togliendone uno si può scegliere un altro (u33-42, u42-33-42, u33)
+✓ schema nuovo salvato con 2 fasi, il punto spostato nella seconda e la palla a lui ({"id":"pmx378lsg","sigla":"Rombo","fasi":2,"palla":6,"mosso":true,"inLista":true})
+✓ dopo aver ricaricato lo schema personale resta (Mio rombo)
+✓ scelti dopo il ricaricamento, compreso lo schema nuovo: 3-3 che diventa 4-2, 4-2 → 3-3 → 4-2 dall’altro lato, Mio rombo
+✓ nessun errore nella pagina
+
+Uomo in più: tutte le prove superate

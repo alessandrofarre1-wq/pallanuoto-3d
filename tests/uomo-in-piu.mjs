@@ -12,9 +12,10 @@ const server = await preview({ root: ROOT, logLevel: 'warn', preview: { port: 43
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let ok = true; const prova = (bene, testo) => { console.log(`${bene ? '✓' : '✗'} ${testo}`); if (!bene) ok = false; };
 const init = (foto = false) => {
-  let a = 21; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  // Il caso del gioco è separato dagli UUID di Three e dagli asset caricati.
+  let a = 21; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   let now = 0; performance.now = () => now; window.requestAnimationFrame = cb => { window.__raf = cb; return 1; };
-  window.__salta = n => { const R = window.__pallanuoto.renderer; const d = R.render; R.render = () => {}; for (let i = 0; i < n; i++) { now += 1000 / 60; window.__raf(now); } now += 1000 / 60; if (foto) R.render = d; window.__raf(now); R.render = d; };
+  window.__salta = n => { const R = window.__pallanuoto.renderer; const d = R.render; R.render = () => {}; for (let i = 0; i < n; i++) { window.__tieni?.(); now += 1000 / 60; window.__raf(now); } window.__tieni?.(); now += 1000 / 60; if (foto) R.render = d; window.__raf(now); R.render = d; };
 };
 const errori = [];
 const pg = await browser.newPage({ viewport: { width: 852, height: 393 }, isMobile: true, hasTouch: true });
@@ -48,9 +49,13 @@ const partita = await pg.evaluate(() => {
   // superiorità per l'Italia: un difensore ungherese escluso, palla al nostro portiere (ferma)
   const esp = O.players[3]; esp.excluded = true; esp.exclUntil = H.game.time + 999; esp.alPozzetto = false; esp.puoRientrare = false; esp.x = -30;
   // palla ferma al mezzo destro (4) in attacco, a 5 metri: nessun contrasto avversario, così il possesso non cambia
-  const gk = t.players[4], ferma = () => { if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.x = 12.5 * t.dir - t.dir * 5.6; gk.z = 2.5 * t.dir; gk.decideT = 99; gk.reazioneT = 99; gk.act = null; H.ball.holdTime = 0; esp.excluded = true; esp.exclUntil = H.game.time + 999; esp.puoRientrare = false; H.game.shot = 25;
+  const gk = t.players[4], ferma = () => {
+    // Scena di schema a possesso fermo, come uomo-v092: nessuna ripresa
+    // precedente può dare palla all'altra squadra mentre misuriamo le fasi.
+    H.replay.interrompiReplay(); H.game.state='play'; H.game.after=null; H.game.penalty=null;
+    if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.x = 12.5 * t.dir - t.dir * 5.6; gk.z = 2.5 * t.dir; gk.decideT = 99; gk.reazioneT = 99; gk.act = null; H.ball.holdTime = 0; esp.excluded = true; esp.exclUntil = H.game.time + 999; esp.puoRientrare = false; H.game.shot = 25;
     for (const q of O.players) { q.tackleCD = 9; q.colpi = []; } H.fight.active = false; };
-  ferma(); window.__salta(30);
+  window.__tieni=ferma; ferma(); window.__salta(30);
   const r = { prima: t.uomo ? t.uomo.schema.id : null, barra: document.getElementById('tac').textContent };
   // il giocatore chiama il secondo dei suoi tre schemi (3-3 che diventa 4-2, due fasi)
   H.regole.callPlay(1); ferma();
@@ -90,7 +95,7 @@ const partita = await pg.evaluate(() => {
   // 4 = torna al 4-2 base
   H.regole.callPlay(3); r.base = t.uomo; ferma(); window.__salta(5);
   // finita la superiorità lo schema si spegne
-  esp.excluded = false; window.__salta(5); r.finito = t.uomo;
+  window.__tieni=null; esp.excluded = false; window.__salta(5); r.finito = t.uomo;
   return r;
 });
 prova(partita.prima === null, 'il giocatore non ha uno schema imposto subito: nei primi 2 s chiama lui (poi parte da solo il suo primo schema che si muove, v0.92)');
