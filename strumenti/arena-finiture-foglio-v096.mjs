@@ -17,13 +17,14 @@ try{
  await pg.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
  await pg.goto(server.resolvedUrls.local[0]);await pg.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:60000,polling:100});
  const scene=[{nome:'bordo',pos:[8,2.34,11.3],look:[7,.34,12.7],fov:42},{nome:'panchina',pos:[10.6,3.17,-15.7],look:[9.6,.7,-14.3],fov:45},{nome:'tribuna',pos:[7,3.5,-16],look:[8.23,2.7,-21],fov:48}];
+ if(process.argv.includes('--tridimensionale'))scene.push({nome:'tribuna-lato',pos:[13,3.4,-19],look:[8.23,2.7,-21],fov:48});
  const dati=[];
  for(const s of scene){const r=await pg.evaluate(async s=>{
   const H=window.__pallanuoto,{render}=await import('/src/grafica/render.js');
   document.getElementById('menu').style.display='none';H.game.state='menu';H.__setCtrl(null);H.ball3d.visible=false;
   for(const p of H.allPlayers)p.mesh.g.visible=false;
   H.vista=s;H.renderer.info.reset();render(0,0);
-  return {png:H.renderer.domElement.toDataURL('image/png'),calls:H.renderer.info.render.calls,tri:H.renderer.info.render.triangles};
+  return {png:H.renderer.domElement.toDataURL('image/png'),calls:H.renderer.info.render.calls,tri:H.renderer.info.render.triangles,ambiente:H.ambiente?.()};
  },s);fs.writeFileSync(path.join(out,s.nome+'.png'),Buffer.from(r.png.split(',')[1],'base64'));delete r.png;dati.push({nome:s.nome,...r});}
  assert.deepEqual(errori,[],'shader WebGL senza errori');fs.writeFileSync(path.join(out,'misure.json'),JSON.stringify({scene:dati,errori,nota:'Arena isolata; non budget della partita con14corpi'},null,2)+'\n');
  console.log(JSON.stringify({scene:dati,errori}));

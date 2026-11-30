@@ -1,0 +1,32 @@
+
+> pallanuoto-3d@0.97.0 aspetto
+> node tests/aspetto.mjs /tmp/v097-aspetto --confronta=docs/verifiche/v096/finale/partita.json --salva=/tmp/v097-partita.json
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 6000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[IMPORT_IS_UNDEFINED] [0mImport `CubeUVReflectionMapping` will always be undefined because there is no matching export in '../pallanuoto-3d/node_modules/three/build/three.module.js'
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/grafica/limiti-disegno.js:209:67 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m209 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249mc[0m[38;5;249mo[0m[38;5;249ms[0m[38;5;249mt[0m[38;5;249mo[0m[38;5;249m.[0m[38;5;249mt[0m[38;5;249mr[0m[38;5;249mi[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249mg[0m[38;5;249mo[0m[38;5;249ml[0m[38;5;249mi[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m [0m[38;5;249ms[0m[38;5;249mc[0m[38;5;249me[0m[38;5;249mn[0m[38;5;249me[0m[38;5;249m.[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249mg[0m[38;5;249mr[0m[38;5;249mo[0m[38;5;249mu[0m[38;5;249mn[0m[38;5;249md[0m[38;5;249m.[0m[38;5;249mi[0m[38;5;249ms[0m[38;5;249mC[0m[38;5;249mu[0m[38;5;249mb[0m[38;5;249me[0m[38;5;249mT[0m[38;5;249me[0m[38;5;249mx[0m[38;5;249mt[0m[38;5;249mu[0m[38;5;249mr[0m[38;5;249me[0m[38;5;249m [0m[38;5;249m|[0m[38;5;249m|[0m[38;5;249m [0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mp[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m [0mTHREE.CubeUVReflectionMapping[38;5;249m [0m[38;5;249m|[0m[38;5;249m|[0m[38;5;249m [0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mp[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m [0m[38;5;249mT[0m[38;5;249mH[0m[38;5;249mR[0m[38;5;249mE[0m[38;5;249mE[0m[38;5;249m.[0m[38;5;249mE[0m[38;5;249mq[0m[38;5;249mu[0m[38;5;249mi[0m[38;5;249mr[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249mg[0m[38;5;249mu[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249mR[0m[38;5;249me[0m[38;5;249mf[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249mi[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mM[0m[38;5;249ma[0m[38;5;249mp[0m[38;5;249mp[0m[38;5;249mi[0m[38;5;249mn[0m[38;5;249mg[0m[38;5;249m [0m[38;5;249m|[0m[38;5;249m|[0m[38;5;249m [0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mp[0m[38;5;249mp[0m[38;5;249ma[0m[38;5;249m [0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m=[0m[38;5;249m [0m[38;5;249mT[0m[38;5;249mH[0m[38;5;249mR[0m[38;5;249mE[0m[38;5;249mE[0m[38;5;249m.[0m[38;5;249mE[0m[38;5;249mq[0m[38;5;249mu[0m[38;5;249mi[0m[38;5;249mr[0m[38;5;249me[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249mg[0m[38;5;249mu[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249mR[0m[38;5;249me[0m[38;5;249mf[0m[38;5;249mr[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mt[0m[38;5;249mi[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mM[0m[38;5;249ma[0m[38;5;249mp[0m[38;5;249mp[0m[38;5;249mi[0m[38;5;249mn[0m[38;5;249mg[0m[38;5;249m [0m[38;5;249m?[0m[38;5;249m [0m[38;5;249m1[0m[38;5;249m2[0m[38;5;249m [0m[38;5;249m:[0m[38;5;249m [0m[38;5;249m2[0m[38;5;249m;[0m
+ [38;5;240m    │[0m                                                                   ──────────────┬──────────────  
+ [38;5;240m    │[0m                                                                                 ╰──────────────── 
+[38;5;246m─────╯[0m
+
+OK  partita simulata arrivata alla fine
+   gambe sopra l'acqua (verticale): 0 campioni su 7117 (0%)
+   gambe sopra l'acqua (in nuotata): 0 campioni su 5500 (0%)
+   gambe sopra l'acqua (a metà): 0 campioni su 1341 (0%)
+   punto delle gambe più alto: 0 cm sopra la superficie
+   statistiche salvate in /tmp/v097-partita.json
+OK  partita simulata identica a quella di partita.json
+   iphone-orizzontale: 67 oggetti disegnati, 147624 triangoli
+   iphone-piccolo: 62 oggetti disegnati, 133200 triangoli
+   nuoto-lato: 55 oggetti disegnati, 133712 triangoli
+   nuoto-alto: 38 oggetti disegnati, 117110 triangoli
+   verticale-lato: 54 oggetti disegnati, 149008 triangoli
+   gruppo-alto: 44 oggetti disegnati, 112542 triangoli
+
+Tutto a posto.

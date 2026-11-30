@@ -1,0 +1,266 @@
+{
+  "dati": [
+    {
+      "scena": "azione",
+      "gpu": {
+        "calls": 69,
+        "tri": 149138
+      },
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 14,
+          "triangoli": 15936,
+          "chiamate": 6,
+          "qualitaRidotta": 2,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 1,
+          "base": {
+            "triangoli": 133202,
+            "chiamate": 63
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 1,
+            "mid1200": 13,
+            "near4000": 0,
+            "original": 0
+          },
+          "massimoPixelRidotto": 42.45519652251785,
+          "tempo": 30.000000000000224,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": -1.073333333333329,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": -1.148670476679885,
+          "tempoClip": 1.216666571299232,
+          "tempo": 30.000000000000224,
+          "ultimoEvento": "fallo",
+          "conteggi": {
+            "signal_goal_start": 1,
+            "signal_exclusion": 1,
+            "signal_foul": 1
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "originale": false,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "testa": {
+        "x": 338.99329154324244,
+        "y": -21.9902165567584,
+        "z": 0.9935253246284473
+      },
+      "palla": {
+        "x": 324.6502038839845,
+        "y": 91.92092181938047,
+        "z": 0.9916568853646095
+      },
+      "corpi": 14,
+      "bounds": {
+        "fuori": 0,
+        "maxEccesso": 0
+      }
+    },
+    {
+      "scena": "fischio",
+      "gpu": {
+        "calls": 72,
+        "tri": 149402
+      },
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 69,
+          "triangoli": 16200,
+          "chiamate": 9,
+          "qualitaRidotta": 69,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 1,
+          "base": {
+            "triangoli": 133202,
+            "chiamate": 63
+          },
+          "livelli": {
+            "far180-profile": 39,
+            "far300-profile": 30,
+            "mid1200": 0,
+            "near4000": 0,
+            "original": 0
+          },
+          "massimoPixelRidotto": 41.323966356536914,
+          "tempo": 31.200000000000156,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "signal_foul",
+          "segnale": "signal_foul",
+          "cammina": false,
+          "x": -1.073333333333329,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": -1.148670476679885,
+          "tempoClip": 1.2000000000000006,
+          "tempo": 31.200000000000156,
+          "ultimoEvento": "fallo",
+          "conteggi": {
+            "signal_goal_start": 1,
+            "signal_exclusion": 1,
+            "signal_foul": 2
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "originale": false,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "testa": {
+        "x": 338.58931805896873,
+        "y": 44.681284780754524,
+        "z": 0.9937567827676826
+      },
+      "palla": {
+        "x": 345.07099165469447,
+        "y": 185.22009143991806,
+        "z": 0.9901310555802261
+      },
+      "corpi": 14,
+      "bounds": {
+        "fuori": 0,
+        "maxEccesso": 0
+      }
+    },
+    {
+      "scena": "ripresa",
+      "gpu": {
+        "calls": 70,
+        "tri": 149426
+      },
+      "ambiente": {
+        "pronto": true,
+        "folla": {
+          "persone": 130,
+          "visibili": 14,
+          "triangoli": 15936,
+          "chiamate": 6,
+          "qualitaRidotta": 2,
+          "budgetEsclusi": 0,
+          "massimoPixelEscluso": 0,
+          "viciniSemplificati": 1,
+          "base": {
+            "triangoli": 133490,
+            "chiamate": 64
+          },
+          "livelli": {
+            "far180-profile": 0,
+            "far300-profile": 1,
+            "mid1200": 13,
+            "near4000": 0,
+            "original": 0
+          },
+          "massimoPixelRidotto": 42.45372305941352,
+          "tempo": 35.19999999999993,
+          "evento": 0,
+          "tipo": "personaggi-3d"
+        },
+        "arbitro": {
+          "clip": "idle_watch",
+          "segnale": null,
+          "cammina": false,
+          "x": -1.073333333333329,
+          "y": 0.3,
+          "z": -13.55,
+          "yaw": 0,
+          "destinazione": -1.148670476679885,
+          "tempoClip": 0.999999904632566,
+          "tempo": 35.19999999999993,
+          "ultimoEvento": "fallo",
+          "conteggi": {
+            "signal_goal_start": 1,
+            "signal_exclusion": 1,
+            "signal_foul": 2
+          },
+          "scala": [
+            1,
+            1,
+            1
+          ],
+          "triangoli": 1984,
+          "originale": false,
+          "ossa": 23,
+          "mesh": 3,
+          "clipDisponibili": [
+            "idle_watch",
+            "walk_patrol",
+            "signal_foul",
+            "signal_exclusion",
+            "signal_penalty",
+            "signal_goal_start",
+            "signal_card_yellow",
+            "signal_card_red"
+          ]
+        }
+      },
+      "testa": {
+        "x": 338.99272251699523,
+        "y": -21.92213080186647,
+        "z": 0.9935254853238029
+      },
+      "palla": {
+        "x": 345.10702520347,
+        "y": 134.76626587410004,
+        "z": 0.9905466698881704
+      },
+      "corpi": 14,
+      "bounds": {
+        "fuori": 0,
+        "maxEccesso": 0
+      }
+    }
+  ],
+  "errori": []
+}

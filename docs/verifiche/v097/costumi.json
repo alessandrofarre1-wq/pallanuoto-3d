@@ -1,0 +1,830 @@
+{
+  "atlante": {
+    "larghezza": 768,
+    "altezza": 768,
+    "nazionali": [
+      {
+        "codice": "ESP",
+        "colori": 22,
+        "hash": 268060364,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "HUN",
+        "colori": 30,
+        "hash": 3070157114,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "GRE",
+        "colori": 35,
+        "hash": 3974405338,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "SRB",
+        "colori": 19,
+        "hash": 4111136073,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "CRO",
+        "colori": 31,
+        "hash": 366727007,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "MNE",
+        "colori": 19,
+        "hash": 1382918397,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "ITA",
+        "colori": 33,
+        "hash": 3251497832,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "USA",
+        "colori": 70,
+        "hash": 802444188,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "JPN",
+        "colori": 25,
+        "hash": 1339863380,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "ROU",
+        "colori": 37,
+        "hash": 2038127484,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "CAN",
+        "colori": 23,
+        "hash": 477832130,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "BRA",
+        "colori": 43,
+        "hash": 1284141465,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "AUS",
+        "colori": 51,
+        "hash": 192253327,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "CHN",
+        "colori": 24,
+        "hash": 1924755300,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "SGP",
+        "colori": 37,
+        "hash": 1398419402,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "RSA",
+        "colori": 74,
+        "hash": 1527794307,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "FRA",
+        "colori": 32,
+        "hash": 3541707704,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "GEO",
+        "colori": 8,
+        "hash": 614697285,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "NED",
+        "colori": 36,
+        "hash": 2071598035,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "SVK",
+        "colori": 40,
+        "hash": 3956445794,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "SLO",
+        "colori": 39,
+        "hash": 1407862770,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "TUR",
+        "colori": 48,
+        "hash": 1864096887,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "MLT",
+        "colori": 24,
+        "hash": 947828728,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      },
+      {
+        "codice": "ISR",
+        "colori": 11,
+        "hash": 2750188123,
+        "uniformi": true,
+        "cuffie": true,
+        "hud": true
+      }
+    ]
+  },
+  "matrice": {
+    "casi": [
+      {
+        "cod": "ITA",
+        "lato": 0,
+        "mano": "D",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "ITA",
+        "lato": 0,
+        "mano": "S",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "ITA",
+        "lato": 1,
+        "mano": "D",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "ITA",
+        "lato": 1,
+        "mano": "S",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "GRE",
+        "lato": 0,
+        "mano": "D",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "GRE",
+        "lato": 0,
+        "mano": "S",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "GRE",
+        "lato": 1,
+        "mano": "D",
+        "corpi": 14,
+        "verificati": true
+      },
+      {
+        "cod": "GRE",
+        "lato": 1,
+        "mano": "S",
+        "corpi": 14,
+        "verificati": true
+      }
+    ],
+    "stessaNazioneDueLati": true
+  },
+  "cambi": {
+    "portiere": true,
+    "pozzetto": true,
+    "corrette": true,
+    "comparse": 1
+  },
+  "budget": [
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "dpr": 1.5,
+      "doppi": 2,
+      "calls": 74,
+      "triangles": 149498,
+      "senzaPubblico": {
+        "calls": 65,
+        "triangles": 133538
+      },
+      "campioni": [
+        {
+          "fase": "azione",
+          "frame": 55,
+          "calls": 72,
+          "triangles": 149488,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 16254
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 56,
+          "calls": 65,
+          "triangles": 148650,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 6,
+            "triangoli": 15948
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 57,
+          "calls": 66,
+          "triangles": 148728,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 12,
+            "triangoli": 33152
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 58,
+          "calls": 62,
+          "triangles": 147250,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 17,
+            "triangoli": 57352
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 59,
+          "calls": 74,
+          "triangles": 149498,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 15960
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 60,
+          "calls": 67,
+          "triangles": 149312,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 7,
+            "triangoli": 24672
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 61,
+          "calls": 73,
+          "triangles": 149004,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18372
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 62,
+          "calls": 74,
+          "triangles": 148884,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 10,
+            "triangoli": 18252
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 63,
+          "calls": 73,
+          "triangles": 148704,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18072
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 64,
+          "calls": 73,
+          "triangles": 149482,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18850
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 65,
+          "calls": 73,
+          "triangles": 149482,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18850
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 66,
+          "calls": 73,
+          "triangles": 149482,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18850
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 67,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 68,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 69,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 70,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 71,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 72,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 73,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 74,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 75,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 76,
+          "calls": 73,
+          "triangles": 149170,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 18538
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "dpr": 1.5,
+      "doppi": 2,
+      "calls": 75,
+      "triangles": 149458,
+      "senzaPubblico": {
+        "calls": 64,
+        "triangles": 133234
+      },
+      "campioni": [
+        {
+          "fase": "azione",
+          "frame": 55,
+          "calls": 69,
+          "triangles": 149458,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 6,
+            "triangoli": 16224
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 56,
+          "calls": 67,
+          "triangles": 149160,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 9,
+            "triangoli": 24824
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 57,
+          "calls": 66,
+          "triangles": 149004,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 12,
+            "triangoli": 33428
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 58,
+          "calls": 62,
+          "triangles": 148686,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 20,
+            "triangoli": 67352
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 59,
+          "calls": 69,
+          "triangles": 148530,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 15524
+          }
+        },
+        {
+          "fase": "azione",
+          "frame": 60,
+          "calls": 68,
+          "triangles": 147388,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 22748
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 61,
+          "calls": 70,
+          "triangles": 147780,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 6,
+            "triangoli": 17148
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 62,
+          "calls": 71,
+          "triangles": 146760,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 7,
+            "triangoli": 16128
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 63,
+          "calls": 72,
+          "triangles": 148480,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 17848
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 64,
+          "calls": 72,
+          "triangles": 147458,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 16826
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 65,
+          "calls": 72,
+          "triangles": 147458,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 16826
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 66,
+          "calls": 72,
+          "triangles": 147458,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 16826
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 67,
+          "calls": 72,
+          "triangles": 147458,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 8,
+            "triangoli": 16826
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 68,
+          "calls": 74,
+          "triangles": 149358,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 10,
+            "triangoli": 18726
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 69,
+          "calls": 74,
+          "triangles": 149358,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 10,
+            "triangoli": 18726
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 70,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 71,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 72,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 73,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 74,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 75,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        },
+        {
+          "fase": "doppi-cambi",
+          "frame": 76,
+          "calls": 75,
+          "triangles": 149238,
+          "points": 0,
+          "lines": 0,
+          "pubblico": {
+            "chiamate": 11,
+            "triangoli": 18606
+          }
+        }
+      ]
+    }
+  ],
+  "errori": []
+}

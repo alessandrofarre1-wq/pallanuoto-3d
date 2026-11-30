@@ -54,8 +54,12 @@ jobs:
       - run: npm run chiamate-attacco
       - run: npm run servizio-boa
       - run: npm run gesti-fluidi
+      - run: npm run limiti-disegno
+      - run: npm run inquadratura-arbitro
+      - run: npm run dettaglio-palla
       - run: npm run folla
       - run: npm run arbitro-eventi
+      - run: npm run arbitro-dettaglio
       - run: npm run ambiente-animato
       - run: npm run arena-materiali
       - run: npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json

@@ -10,21 +10,34 @@ import { animateWater, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, pass
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget } from '../tiri.js';
-import { comparseVisibili } from '../panchina.js';
+import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
-import {aggiornaAmbienteAnimato} from './ambiente-animato.js';
+import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} from './ambiente-animato.js';
+import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
+import {inquadraArbitro} from './inquadratura-arbitro.js';
+import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
-let camLargo=0;
+let camLargo=0,mostraArbitro=0;
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
+// Il replay applica camera e pose prima di invocare questa callback, anche
+// nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
+function disegnaScena(){
+  const altezza=renderer.domElement.clientHeight||innerHeight;
+  aggiornaDettaglioPalla(ball3d,camera,altezza);
+  preparaArbitro(camera,altezza);
+  aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
+  preparaPubblico(camera,altezza,stimacostoScena(scene,camera));
+  renderer.render(scene,camera);
+}
 export function render(dt,now){
   if(trattieniMondoReplay()){
     renderer.info.reset();
-    if(presentaReplay(()=>renderer.render(scene,camera),now)) return;
+    if(presentaReplay(disegnaScena,now)) return;
   }
   const t=now*0.001;
   aggiornaAmbienteAnimato(dt);
@@ -105,8 +118,12 @@ export function render(dt,now){
   // posizione resta un po' verso il centro. Alle porte nasce così una
   // diagonale speculare, con orizzonte stabile e senza cambi di modalità.
   const far=(portrait?1.9:1)*k, sz=ball.z*0.45/k;
-  camPos.lerp(_cv.set(fx*0.65,10*far,11.7*far+sz),Math.min(1,dt*2.5));
-  camLook.lerp(_cv.set(fx,0,1.9*far+sz),Math.min(1,dt*3));
+  mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
+  const quadro=inquadraArbitro({far,fx,sz,ballX:ball.x,ballZ:ball.z,ballY:ball.y,ampiezza:mostraArbitro,portrait});
+  camPos.lerp(_cv.set(fx*0.65,quadro.cameraY,11.7*far+sz),Math.min(1,dt*2.5));
+  camLook.lerp(_cv.set(fx,quadro.lookY,1.9*far+sz),Math.min(1,dt*3));
+  const fov=camera.fov+(quadro.fov-camera.fov)*Math.min(1,dt*2.5);
+  if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }
@@ -115,8 +132,8 @@ export function render(dt,now){
   camera.updateMatrixWorld();
   aggiornaOmbreAcqua(allPlayers);
   renderer.info.reset();
-  if(!presentaReplay(()=>renderer.render(scene,camera),now)){
-    renderer.render(scene,camera);
+  if(!presentaReplay(disegnaScena,now)){
+    disegnaScena();
     registraDirettaReplay(dt,now,renderer.info.render.calls>0||!!window.__pallanuoto?.replay?.forzaRegistrazione);
   }
 }

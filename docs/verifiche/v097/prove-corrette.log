@@ -1,0 +1,12 @@
+
+> pallanuoto-3d@0.97.0 prove
+> node tests/prove.mjs --solo=lint,arbitro-dettaglio,costumi,replay
+
+costruisco il gioco, poi 4 passi della CI (la verifica a parte: npm run verifica)
+ 1/4 npm run lint ... PASS (4 s)
+ 2/4 npm run arbitro-dettaglio ... PASS (0 s)
+ 3/4 npm run costumi -- --no-build ... PASS (90 s)
+ 4/4 npm run replay -- --no-build ... PASS (54 s)
+
+RIEPILOGO: 4 PASS, 0 FAIL su 4 passi in 2.5 minuti
+registri completi: /tmp/prove-IAkd13

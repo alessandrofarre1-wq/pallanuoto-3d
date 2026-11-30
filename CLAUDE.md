@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.96). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.97). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -66,7 +66,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js` e `replay-camera.js`, `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
-  `ambiente-animato.js`, `folla.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
+  `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
 - Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/bandiere.js`.
 
 ## Decisioni in vigore
@@ -270,8 +270,10 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera; numero sulla cuffia; niente loghi o stemmi.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso completo solo in qualità alta. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
-- Ambiente v0.96 dal pacchetto ZIP di Ale: 390 tifosi animati ottenuti dai quattro GLB originali, nove gesti e 16 fotogrammi per gesto, in un atlante 3072×2592. Sono impostori orientati verso la vasca, senza centinaia di scheletri in partita: 1956 triangoli compresi 98 poggiapiedi. Un arbitro GLB da 1984 triangoli, 23 ossa, otto clip e tre materiali conserva rig, animazioni, cartellini e PNG originali. Preparazione riproducibile con hash delle fonti in `strumenti/prepara-folla-v096.mjs` e `strumenti/prepara-arbitro-v096.mjs`; non caricare direttamente `crowd.js` del pacchetto, che supererebbe il budget con oltre 400.000 triangoli.
-- Folla e arbitro ascoltano gli annunci veri della cronaca, con metadati nel terzo argomento degli ascoltatori, e modificano solo l'animazione. Il terzo fallo personale non diventa un cartellino rosso: il giallo segue l'evento reale, il rosso resta una clip disponibile senza nuova regola. Pausa/replay congelano l'ambiente. GLB, rig, pesi, clip Plask e volto del pallanuotista conservati; i 23 giunti dell'arbitro appartengono al nuovo asset di contorno. Controlli, camera e acqua conservati da questa integrazione; verifiche finali e limiti nello stato sotto.
+- Ambiente v0.97: pubblico veramente 3D dal pacchetto di Ale, massimo130persone. Cinque geometrie per modello: originale,4000,1200,300,180tri; mai sagome o piani per le persone. Originale esatto nei primi piani; il livello4000 protegge tutti i triangoli di testa/mani e il raccordo. PNG,23ossa,34clip per ciascuno dei4personaggi conservati; pose lontane su paletteHalf a60Hz (errore limitato a1,569mm, non una nuova animazione). Il dettaglio e la densità lontana si adattano al costo reale del resto della scena: nelle viste pesanti anche persone sopra38px possono scendere di dettaglio; non promettere originali a tutti. Pedate e file vuote davanti ai seduti lasciano spazio ai piedi delle pose originali. Fonti e strumenti in `dati-sorgente/` e `strumenti/prepara-pubblico-3d-v097.mjs`; atlante/impostori v096 rimossi dal runtime.
+- Arbitro a bordo lontano, piedi a quota0,30m,z−13,55m, cammino verso l’azione. Gli8gesti/23ossa/materiali/cartellini del pacchetto sono conservati. Corpo1984tri da lontano,7864tri originali sopra80px (ritorno sotto72), stessa skin/mixer/texture. Camera TV unica: al segnale apre dolcemente il bordo lontano e torna all’azione, palla entro la fascia utile; nessun taglio di camera in diretta. Non è sempre visibile se resta all’estremità opposta. `prepara-arbitro-dettaglio-v097.mjs` conserva la geometria originale con hash raw.
+- Budget v097: corpi dei14atleti completi e rig invariati; solo sfere conservative per il normale frustum culling, dalle influenze reali delle ossa. Si aggiornano anche le due comparse storiche dei replay a cambio concluso. Preparazione di dettaglio/budget nel callback comune del draw, incluso primo fotogramma replay. Palla: stesso raggio/materiale/fisica,720tri sotto36px,1472tri nei primi piani sopra40px; scarto geometrico sotto0,3px alla soglia. Il pubblico usa il margine residuo fino149500tri; si riduce prima lo sfondo piccolo. I vincoli Ale restano stretti <100/<150000, nessuna deroga.
+- Folla e arbitro ascoltano gli annunci veri della cronaca, con metadati nel terzo argomento degli ascoltatori, e modificano solo l'animazione. Il terzo fallo personale non diventa un cartellino rosso: il giallo segue l'evento reale, il rosso resta una clip disponibile senza nuova regola. Pausa/replay congelano l'ambiente. GLB, rig, pesi, clip Plask e volto del pallanuotista conservati; i 23 giunti dell'arbitro appartengono al nuovo asset di contorno. Controlli e acqua conservati; la camera può rivelare il segnale dell’arbitro come indicato sopra. Verifiche e limiti nello stato corrente.
 ### Squadre, tornei, valutazioni
 - 24 nazionali; giocatori veri dal database di Ale (`npm run rose-db`, metodo in `docs/riferimenti/valutazioni.md`), nomi veri
   autorizzati; statistiche 40-99 che cambiano davvero le prestazioni. Rose v0.86 (Ale): tutti i convocati della nazionale in almeno un
@@ -413,3 +415,12 @@ partite); Codex misurava 16,1 e 41,4 nella v0.70 e 17,4 e 43,3 nella v0.71 (8 pa
 40,1, v0.88 19,9 e 39,9, v0.89 17,6 e 39,9, v0.90 18,9 e 40,9, v0.91 17,8 e 42,4, v0.92 18,8 e 42,0 (16 partite).
 
 Stato precedente (v0.77, Codex): avvio fluido della finta, [rapporto](docs/versioni/v077-avvio-finta.md).
+
+
+## Stato v0.97 — pubblico tridimensionale e arbitro inquadrato (Codex)
+
+Base main `75ba90f` (PR79/v096 unita). Ale rifiuta i tifosi piatti e la perdita di dettagli; chiede una regia che mostri l’arbitro sul bordo. Nuova release0.97.0, ramo `codex/v097-pubblico-tridimensionale`. [Rapporto](docs/versioni/v097-pubblico-tridimensionale.md), [verifiche](docs/verifiche/v097/README.md). Lo stato v096 sopra è storico e non descrive più la folla corrente.
+
+Il controllo costumi conserva il limite storico69/148734 sulla scena senza il nuovo pubblico e aggiunge il totale effettivo <100/<150000. Nessuna soglia screenshot o immagine di riferimento aggiornata. Prove estese del replay mantengono gli assert precedenti e controllano il primo draw con16corpi e due comparse fisicamente nascoste nel presente. Risultati misurati e fasi nel rapporto; CI completa sull’ultimoSHA collegata nella PR. Nessun merge/deploy. Nessuna modifica a IA, regole, controlli, modello/rig/pesi/Plask/viso dei giocatori; nessuna nuova prova del volto. FPS e memoria su iPhone fisico da valutare sul dispositivo.
+
+Misure v097: aspetto finale67calls/147624tri iPhone grande,62/133200 piccolo, massimo149008nelle sei viste; gambe0/7117,0/5500,0/1341 e partita identica alla v096. Telefono al fischio72/149438; replay fino148776e due cambi fino75/149498 (questi ultimi prima del solo riassetto pedate). CI b4b9384:33npm PASS incluse sei gare, poi attesoarena1804non aggiornato a1772; corretta solo la costante esatta del test, produzione invariata. CI finale e stato nella PR80.

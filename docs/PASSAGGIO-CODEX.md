@@ -1,3 +1,17 @@
+## Passaggio v0.97 — pubblico 3D e arbitro inquadrato (Codex)
+
+Leggere prima [rapporto](versioni/v097-pubblico-tridimensionale.md) e [verifiche/fasi](verifiche/v097/README.md). Base main `75ba90f` (PR79/v096 unita), ramo `codex/v097-pubblico-tridimensionale`, release0.97.0. Questa è una nuova PR dopo79, non una riapertura di096. Ale rifiuta i tifosi piatti e la perdita di dettagli; autorizza una regia utile per l’arbitro. Il testo v096 più sotto resta storico.
+
+Sostituiti i390impostori con massimo130personaggi3D, quattro GLB originali, cinque livelli di dettaglio,23ossa/34clip per ciascuno, PNG originali condivisi. Il livello4000 protegge tutti i triangoli di testa/mani e raccordo; l’originale è byte esatto e torna da molto vicino. PaletteHalf/60Hz per le figure lontane, errore conservativo≤1,569mm. Budget dinamico: i personaggi possono perdere dettaglio nelle scene pesanti e le figure lontane piccole possono essere escluse. Non reintrodurre planes o densità390 per riempire le tribune. Pedate/file vuote adattate alle gambe delle pose originali, non viceversa.
+
+Arbitro sul bordo lontano a y0,30/z−13,55: 1984tri da lontano,7864originali da vicino, stessi23giunti/8clip/materiali/cartellini. Camera TV unica con apertura graduale ai segnali, ritorno all’azione, palla entro fascia utile. Può uscire lateralmente all’estremità opposta. Nessuna visuale tagliata in diretta, nessun arbitro sospeso sopra l’acqua.
+
+14corpi dei giocatori/rig/pesi/Plask/viso conservati. Sfere conservative per il normale culling dalle influenze ossee, cache condivisa senza scan dei vertici perframe. Callback comune di disegno applica LOD/budget dopo le pose del replay ANCHE al primo draw; aggiorna le due comparsePerReplay anche se c.visibile fisico è giàfalse. Non sostituire con comparseVisibili nel draw storico. La regressione controlla16corpi e240vertici in questo caso. Palla: stesso raggio/materiale/fisica,720tri se piccola, originale1472 nei primi piani, isteresi36/40px. Non ridimensionarla.
+
+Vincoli Ale invariati: <100chiamate/<150000tri iPhone, due cambi e replay compresi,14corpi. Nessuna deroga. Il test costumi mantiene69/148734 sulla scena escluso il nuovo pubblico e aggiunge il totale effettivo100/150000. Nessuna baseline/tolleranza screenshot modificata. Un solo Chromium locale pesante; sei gare standard una volta nella CI finale, verifica locale --partite=0. Test selettivi e risultati CI distinti nei documenti. FPS/memoria sul telefono fisico non misurati. Nessun merge/deploy. Nessuna modifica IA/regole/controlli né nuovi esperimenti sul volto.
+
+---
+
 ## Passaggio v0.96 — continuità dell’azione e ambiente animato (Codex)
 
 È un’estensione della **stessa PR79, versione 0.96.0**. Base originaria `6f509a69`; prima consegna della PR sullo SHA `104e458`. Preparazione nel worktree locale `codex/v097-azione-completa`, pubblicazione nel ramo della PR `codex/v096-continuita-azione`: non è una release v0.97. Ale autorizza movimenti, IA, controlli e grafica, poi aggiunge il pacchetto ZIP di tifosi e arbitri. Leggere [rapporto](versioni/v096-protezione-fluida.md) e [verifiche](verifiche/v096/README.md) per fasi, SHA ed esiti finali.

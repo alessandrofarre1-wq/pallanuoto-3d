@@ -3,6 +3,14 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.97 — pubblico 3D e regia del bordo
+
+- Ale rifiuta i390impostori animati della v096 perché piatti e privati di dettagli. Ora massimo130persone 3D, cinque livelli di geometria e animazioni originali, dettagli protetti vicino. La densità inferiore è una scelta esplicita per i vincoli iPhone; nei piani più larghi può ridursi ancora lo sfondo piccolo. Nessun nuovo atlante raster delle persone.
+- I14corpi non sono più forzati a disegnarsi anche fuori campo: il culling usa limiti conservativi della posa reale, senza cambiare geometria o visibility. Sia il primo frame replay sia le comparse storiche hanno la preparazione corretta prima del draw.
+- Arbitro prima solo1984tri e spesso fuori schermo: nei primi piani torna il corpo originale7864tri; la camera TV rivela il bordo durante i segnali e rientra gradualmente. Non si sposta l’arbitro sopra l’acqua.
+- La palla lontana usa720tri con raggio e materiali identici; sopra40px torna originale1472tri. Non è un cambiamento delle proporzioni.
+- Il limite storico del test costumi resta per la scena escluso il nuovo pubblico; si aggiunge il limite totale vincolante di Ale. Riferimenti/tolleranze screenshot invariati.
+
 ## v0.96 — continuità dell'azione e ambiente animato, stessa PR79
 
 - Prima il corpo applicava immediatamente il nuovo angolo di protezione quando cambiava il difensore più vicino o il calcolo attraversava ±π; ora raggiunge la posa con velocità limitata. Giunture fisiche e punto di lancio invariati.

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "sourceArchive": "dati-sorgente/spectator_crowd_complete.zip",
+  "sourceEntry": "spectator_crowd/referees/referee_man.glb",
+  "sourceSHA256": "32ca7f5531e1d276cc65f736fc2dd8510101a34ed4a2ffd46396b876e9d6ad7f",
+  "sourceGeometrySHA256": "9df9183fd040f888d45a93174755de00bbbbbb739f8c214c7e6e74dc77fb97e4",
+  "sourceJointOrder": [
+    "Hips",
+    "Spine02",
+    "Spine01",
+    "Spine",
+    "neck",
+    "Head",
+    "headfront",
+    "LeftShoulder",
+    "LeftArm",
+    "LeftForeArm",
+    "LeftHand",
+    "RightShoulder",
+    "RightArm",
+    "RightForeArm",
+    "RightHand",
+    "LeftUpLeg",
+    "LeftLeg",
+    "LeftFoot",
+    "LeftToeBase",
+    "RightUpLeg",
+    "RightLeg",
+    "RightFoot",
+    "RightToeBase"
+  ],
+  "sourceInverseBindSHA256": "70e19447141a2b871bf508287bf461fbb8efb6f65f2337fb0479b1ac0d52d1d3",
+  "file": "arbitro-corpo-originale.glb",
+  "bytes": 310416,
+  "sha256": "a2897e607949b9a99ad8f5d1c56e2cf8c5ac87e4f85cf6794ce63eea868d4a7b",
+  "mesh": "corpo_originale",
+  "triangoli": 7840,
+  "vertici": 4664,
+  "attributes": {
+    "POSITION": {
+      "type": "VEC3",
+      "componentType": 5126,
+      "normalized": false,
+      "count": 4664,
+      "sha256": "f017094f57a7331b426c9b483192e79bfd32f33f1445feec6b7b42a4c2bbdcfd"
+    },
+    "NORMAL": {
+      "type": "VEC3",
+      "componentType": 5126,
+      "normalized": false,
+      "count": 4664,
+      "sha256": "10a309b1cff87bc951ab6f91549651923ad1b8ee382e4b075c771d9d05702bc1"
+    },
+    "TEXCOORD_0": {
+      "type": "VEC2",
+      "componentType": 5126,
+      "normalized": false,
+      "count": 4664,
+      "sha256": "dee5c796d3387ca6a8d6f8113d5d38a8fb32b135f5ff9f8be1ea2db357398d95"
+    },
+    "JOINTS_0": {
+      "type": "VEC4",
+      "componentType": 5123,
+      "normalized": false,
+      "count": 4664,
+      "sha256": "90020666a90d628064de8dd515e43aa9ea6a32698d88f44b81c98f78c14c9559"
+    },
+    "WEIGHTS_0": {
+      "type": "VEC4",
+      "componentType": 5126,
+      "normalized": false,
+      "count": 4664,
+      "sha256": "effdaebdf77ab1b2d622272459837926c64abdc87e5234512e4e825cf123edfc"
+    }
+  },
+  "indices": {
+    "type": "SCALAR",
+    "componentType": 5123,
+    "normalized": false,
+    "count": 23520,
+    "sha256": "b2c12846a76d6310b6825ffd3e0e967a45ee66ce7d7eb3800f585d14afcd9d72"
+  },
+  "jointCount": 23,
+  "maxJoint": 22,
+  "weightSum": [
+    0.9999998984858394,
+    1.000000157393515
+  ],
+  "exactRawGeometry": true,
+  "threeLoaderPreservesSkinAttributesWithoutSkin": true,
+  "sourceLoaderWeightNormalizationMaxDifference": 1.1920928955078125e-7,
+  "skins": 0,
+  "clips": 0,
+  "materials": 0,
+  "textures": 0,
+  "script": {
+    "file": "strumenti/prepara-arbitro-dettaglio-v097.mjs",
+    "sha256": "ecd1458d7feeac9c6a3ecf5a92dca3449cec37240a04e154ed3e25bc7960d090"
+  }
+}

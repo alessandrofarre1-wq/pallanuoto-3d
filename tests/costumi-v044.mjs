@@ -106,18 +106,24 @@ try{
     const p=await apri(viewport);
     const b=await p.evaluate(triangoliRiserva=>{
       const H=window.__pallanuoto;H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();const campioni=[];
-      for(let f=0;f<1800;f++){window.__passi(1);if(f%300===299){window.__passi(1,true);campioni.push({fase:'azione',...H.renderer.info.render});}}
+      // Il limite storico riguarda corpi/costumi e riserve. Il pubblico 3D
+      // aggiunto in v097 ha un costo proprio: conserva quel controllo storico
+      // e verifica ANCHE il totale effettivo contro i vincoli iPhone di Ale.
+      const campione=fase=>{const f=H.ambiente().folla;campioni.push({fase,...H.renderer.info.render,pubblico:{chiamate:f.chiamate,triangoli:f.triangoli}});};
+      for(let f=0;f<1800;f++){window.__passi(1);if(f%300===299){window.__passi(1,true);campione('azione');}}
       H.game.state='play';H.game.clock=300;H.game.after=null;H.game.cambiLiberi=false;
       for(const t of H.teams){
         t.coda=[];t.cambio=null;t.prossimoControllo=H.game.time+100;
         const p=t.players.find(p=>!p.isGK&&!p.excluded&&H.ball.holder!==p),g=t.rosa.find(g=>!g.inAcqua&&g.ruolo!==0&&!g.fuori);H.panchina.chiediCambio(t,p,g,true);
       }
-      window.__passi(1,true);campioni.push({fase:'doppi-cambi',...H.renderer.info.render});
+      window.__passi(1,true);campione('doppi-cambi');
       let doppi=0;H.allPlayers[0].mesh.g.parent.traverse(o=>{if(!o.isSkinnedMesh||o.geometry.index.count/3!==triangoliRiserva)return;for(let z=o;z;z=z.parent)if(!z.visible)return;doppi++;});
-      for(let f=0;f<180;f++){window.__passi(1);if(f%12===11){window.__passi(1,true);campioni.push({fase:'doppi-cambi',...H.renderer.info.render});}}
-      return {dpr:H.renderer.getPixelRatio(),doppi,calls:Math.max(...campioni.map(c=>c.calls)),triangles:Math.max(...campioni.map(c=>c.triangles)),campioni};
+      for(let f=0;f<180;f++){window.__passi(1);if(f%12===11){window.__passi(1,true);campione('doppi-cambi');}}
+      return {dpr:H.renderer.getPixelRatio(),doppi,calls:Math.max(...campioni.map(c=>c.calls)),triangles:Math.max(...campioni.map(c=>c.triangles)),senzaPubblico:{calls:Math.max(...campioni.map(c=>c.calls-c.pubblico.chiamate)),triangles:Math.max(...campioni.map(c=>c.triangles-c.pubblico.triangoli))},campioni};
     },rig.triangoli);
-    risultati.budget.push({viewport,...b});prova(b.doppi===2&&b.calls<=69&&b.triangles<=148734,`iPhone ${viewport.width}: ${b.calls} chiamate / ${b.triangles} triangoli, ${b.doppi} riserve visibili (limiti v0.43: 69 / 148734)`);
+    risultati.budget.push({viewport,...b});
+    prova(b.doppi===2&&b.calls<100&&b.triangles<150000,`iPhone ${viewport.width}: totale ${b.calls} chiamate / ${b.triangles} triangoli, ${b.doppi} riserve visibili (vincoli Ale: <100 / <150000)`);
+    prova(b.senzaPubblico.calls<=69&&b.senzaPubblico.triangles<=148734,`iPhone ${viewport.width}: corpi/costumi e scena senza pubblico ${b.senzaPubblico.calls} / ${b.senzaPubblico.triangles} (limiti storici v0.43: 69 / 148734)`);
     await p.context().close();
   }
   prova(errori.length===0,`nessun errore pagina/WebGL/shader (${errori.length})`);
