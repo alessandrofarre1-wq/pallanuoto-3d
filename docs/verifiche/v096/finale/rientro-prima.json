@@ -1,0 +1,1950 @@
+{
+  "totale": 436,
+  "passati": 374,
+  "falliti": [
+    {
+      "nome": "0/1/ala-punto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/ala-punto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/ali-mezzi: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/ali-mezzi: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/ali-mezzi: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 6.7,
+          "z": 4.774549603863737,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/ali-mezzi: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": 6.7,
+          "z": -4.760966221741357,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/rotazione: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/rotazione: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/rotazione: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 2.76,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/rotazione: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 6.7,
+          "z": -4.425450396136262,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/rotazione: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": 5,
+          "z": -0.1609662217413569,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ala-punto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ala-punto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ali-mezzi: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ali-mezzi: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ali-mezzi: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -6.7,
+          "z": -4.425450396136262,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ali-mezzi: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": -6.7,
+          "z": 4.439033778258643,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/rotazione: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/rotazione: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/rotazione: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -2.76,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/rotazione: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -6.7,
+          "z": 4.774549603863737,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/rotazione: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": -5,
+          "z": -0.1609662217413569,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/ala-punto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/ala-punto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/ali-mezzi: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/ali-mezzi: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/ali-mezzi: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 6.7,
+          "z": 4.532284312786536,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/ali-mezzi: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": 6.7,
+          "z": -4.925537082565366,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/rotazione: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/rotazione: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/rotazione: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 2.76,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/rotazione: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 6.7,
+          "z": -4.667715687213463,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/rotazione: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": 5,
+          "z": -0.3255370825653666,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ala-punto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ala-punto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ali-mezzi: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ali-mezzi: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ali-mezzi: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -6.7,
+          "z": -4.667715687213463,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ali-mezzi: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": -6.7,
+          "z": 4.274462917434633,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/rotazione: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 5,
+        "target": {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/rotazione: posto 3",
+      "ok": false,
+      "dati": {
+        "atleta": 4,
+        "target": {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/rotazione: posto 4",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -2.76,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/rotazione: posto 5",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -6.7,
+          "z": 4.532284312786536,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/rotazione: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 3,
+        "target": {
+          "x": -5,
+          "z": -0.3255370825653666,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/ripartenza: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/ripartenza: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ripartenza: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/ripartenza: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/ripartenza: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/ripartenza: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ripartenza: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/ripartenza: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/1/sostituto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/1/sostituto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "0/-1/sostituto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "0/-1/sostituto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/1/sostituto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/1/sostituto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/-1/sostituto: posto 2",
+      "ok": false,
+      "dati": {
+        "atleta": 6,
+        "target": {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      }
+    },
+    {
+      "nome": "1/-1/sostituto: posto 6",
+      "ok": false,
+      "dati": {
+        "atleta": 2,
+        "target": {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        }
+      }
+    },
+    {
+      "nome": "1/false: punto riassegnato rientra nuotando",
+      "ok": false,
+      "dati": {
+        "avanzamento": 0
+      }
+    },
+    {
+      "nome": "-1/false: punto riassegnato rientra nuotando",
+      "ok": false,
+      "dati": {
+        "avanzamento": 0
+      }
+    }
+  ],
+  "misure": [
+    {
+      "scena": "0/1/iniziale",
+      "dir": 1,
+      "posti": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 10.8,
+          "z": 6.374549603863738,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.360966221741357,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/1/ala-punto",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.360966221741357,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/1/ali-mezzi",
+      "dir": 1,
+      "posti": [
+        1,
+        4,
+        5,
+        2,
+        3,
+        6
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 6.7,
+          "z": 4.774549603863737,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 6.7,
+          "z": -4.760966221741357,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/1/rotazione",
+      "dir": 1,
+      "posti": [
+        1,
+        5,
+        6,
+        3,
+        2,
+        4
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 6.7,
+          "z": -4.425450396136262,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 5,
+          "z": -0.1609662217413569,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 2.76,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/iniziale",
+      "dir": -1,
+      "posti": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -10.8,
+          "z": -6.025450396136263,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 6.039033778258643,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/ala-punto",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 6.039033778258643,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/ali-mezzi",
+      "dir": -1,
+      "posti": [
+        1,
+        4,
+        5,
+        2,
+        3,
+        6
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -6.7,
+          "z": -4.425450396136262,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -6.7,
+          "z": 4.439033778258643,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/rotazione",
+      "dir": -1,
+      "posti": [
+        1,
+        5,
+        6,
+        3,
+        2,
+        4
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -6.7,
+          "z": 4.774549603863737,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -5,
+          "z": -0.1609662217413569,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -2.76,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/iniziale",
+      "dir": 1,
+      "posti": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 10.8,
+          "z": 6.1322843127865365,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.525537082565367,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/ala-punto",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.525537082565367,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/ali-mezzi",
+      "dir": 1,
+      "posti": [
+        1,
+        4,
+        5,
+        2,
+        3,
+        6
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 6.7,
+          "z": 4.532284312786536,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 6.7,
+          "z": -4.925537082565366,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/rotazione",
+      "dir": 1,
+      "posti": [
+        1,
+        5,
+        6,
+        3,
+        2,
+        4
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 6.7,
+          "z": -4.667715687213463,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 5,
+          "z": -0.3255370825653666,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 2.76,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/iniziale",
+      "dir": -1,
+      "posti": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -10.8,
+          "z": -6.267715687213464,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 5.8744629174346334,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/ala-punto",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 5.8744629174346334,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/ali-mezzi",
+      "dir": -1,
+      "posti": [
+        1,
+        4,
+        5,
+        2,
+        3,
+        6
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -6.7,
+          "z": -4.667715687213463,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -6.7,
+          "z": 4.274462917434633,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": 0,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/rotazione",
+      "dir": -1,
+      "posti": [
+        1,
+        5,
+        6,
+        3,
+        2,
+        4
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -6.7,
+          "z": 4.532284312786536,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -5,
+          "z": -0.3255370825653666,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -3.7199999999999998,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -2.76,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/1/ripartenza",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.360966221741357,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/ripartenza",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 6.039033778258643,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/ripartenza",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.525537082565367,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/ripartenza",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 5.8744629174346334,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/1/sostituto",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.360966221741357,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "0/-1/sostituto",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": 0.1745496038637379,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 6.039033778258643,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/1/sostituto",
+      "dir": 1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": 9.9,
+          "z": 0
+        },
+        {
+          "x": 5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 10.8,
+          "z": -6.525537082565367,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": -2.5,
+          "z": 3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "1/-1/sostituto",
+      "dir": -1,
+      "posti": [
+        1,
+        6,
+        3,
+        4,
+        5,
+        2
+      ],
+      "rientri": [
+        {
+          "x": -9.9,
+          "z": 0
+        },
+        {
+          "x": -5,
+          "z": -0.06771568721346397,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": -10.8,
+          "z": 5.8744629174346334,
+          "sprint": false,
+          "nuota": false
+        },
+        {
+          "x": 0,
+          "z": -2.76,
+          "sprint": true
+        },
+        {
+          "x": 0,
+          "z": 2.76,
+          "sprint": true
+        },
+        {
+          "x": 2.5,
+          "z": -3.7199999999999998,
+          "sprint": true
+        }
+      ]
+    },
+    {
+      "scena": "nuoto",
+      "dir": 1,
+      "umano": false,
+      "avanzamento": 0,
+      "maxPasso": 0.05069648569057428
+    },
+    {
+      "scena": "nuoto",
+      "dir": 1,
+      "umano": true,
+      "avanzamento": 0.23868539201840822,
+      "maxPasso": 0.05069648569057428
+    },
+    {
+      "scena": "nuoto",
+      "dir": -1,
+      "umano": false,
+      "avanzamento": 0,
+      "maxPasso": 0.05069648569057428
+    },
+    {
+      "scena": "nuoto",
+      "dir": -1,
+      "umano": true,
+      "avanzamento": 0.23868539201840822,
+      "maxPasso": 0.05069648569057428
+    },
+    {
+      "scena": "respinta",
+      "idx": 0,
+      "dir": 1,
+      "frame": 8,
+      "bersaglioRespinta": {
+        "x": 5,
+        "z": 0.14974774357741363,
+        "sprint": false,
+        "nuota": false
+      },
+      "bersaglioDifesa": {
+        "x": -8.3,
+        "z": 0,
+        "sprint": true,
+        "nuota": false
+      }
+    },
+    {
+      "scena": "respinta",
+      "idx": 0,
+      "dir": -1,
+      "frame": 8,
+      "bersaglioRespinta": {
+        "x": -5,
+        "z": 0.14974774357741363,
+        "sprint": false,
+        "nuota": false
+      },
+      "bersaglioDifesa": {
+        "x": 8.3,
+        "z": 0,
+        "sprint": true,
+        "nuota": false
+      }
+    },
+    {
+      "scena": "respinta",
+      "idx": 1,
+      "dir": 1,
+      "frame": 8,
+      "bersaglioRespinta": {
+        "x": 5,
+        "z": -0.094940774215746,
+        "sprint": false,
+        "nuota": false
+      },
+      "bersaglioDifesa": {
+        "x": -8.3,
+        "z": 0,
+        "sprint": true,
+        "nuota": false
+      }
+    },
+    {
+      "scena": "respinta",
+      "idx": 1,
+      "dir": -1,
+      "frame": 8,
+      "bersaglioRespinta": {
+        "x": -5,
+        "z": -0.094940774215746,
+        "sprint": false,
+        "nuota": false
+      },
+      "bersaglioDifesa": {
+        "x": 8.3,
+        "z": 0,
+        "sprint": true,
+        "nuota": false
+      }
+    }
+  ]
+}

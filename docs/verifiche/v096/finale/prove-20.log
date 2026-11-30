@@ -1,0 +1,28 @@
+
+> pallanuoto-3d@0.96.0 prove
+> node tests/prove.mjs --solo=lint,protezione-palla,ricezione-vista,rientro-posizioni,passaggio-ricezione,arena-materiali,boa-movimenti,passaggi,mira-passaggi,gesti-fluidi,finta-fluida,gioco-fermo,nuoto-coerente,replay,entrate-integrazione,schemi-attacco,attacco-coordinato,difesa-coordinata,fallo-ripresa,speciali
+
+costruisco il gioco, poi 20 passi della CI (la verifica a parte: npm run verifica)
+ 1/20 npm run lint ... PASS (3 s)
+ 2/20 npm run finta-fluida ... PASS (20 s)
+ 3/20 npm run gesti-fluidi ... PASS (9 s)
+ 4/20 npm run arena-materiali ... PASS (0 s)
+ 5/20 npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json ... PASS (8 s)
+ 6/20 npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json ... PASS (10 s)
+ 7/20 npm run entrate-integrazione -- --no-build ... PASS (15 s)
+ 8/20 npm run rientro-posizioni -- --salva=tests/screenshot/rientro-v096.json ... PASS (1 s)
+ 9/20 npm run nuoto-coerente -- --no-build ... PASS (9 s)
+10/20 npm run gioco-fermo -- --no-build ... PASS (9 s)
+11/20 npm run replay -- --no-build ... PASS (38 s)
+12/20 npm run passaggi -- --no-build ... PASS (11 s)
+13/20 npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json ... PASS (8 s)
+14/20 npm run passaggio-ricezione -- --salva=tests/screenshot/passaggio-ricezione-v096.json ... PASS (25 s)
+15/20 npm run fallo-ripresa -- --salva=tests/screenshot/fallo-v094.json ... PASS (7 s)
+16/20 npm run speciali -- --salva=tests/screenshot/speciali-v094.json ... PASS (19 s)
+17/20 npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json ... PASS (6 s)
+18/20 npm run schemi-attacco -- --misure=tests/screenshot/schemi-v094.json ... PASS (6 s)
+19/20 npm run attacco-coordinato -- --salva=tests/screenshot/attacco-v095.json ... PASS (17 s)
+20/20 npm run difesa-coordinata -- --misure=tests/screenshot/difesa-v093.json ... PASS (7 s)
+
+RIEPILOGO: 20 PASS, 0 FAIL su 20 passi in 3.8 minuti
+registri completi: /tmp/prove-nKcl25

@@ -45,7 +45,7 @@ export function annuncia(tipo,titolo,o={}){
   const n={ tipo, titolo, p:o.p||null, squadra, dettaglio:o.dettaglio||'', durata:o.durata||DURATA[tipo]||1.5, pri:PRI[tipo]||2, eta:0, attesa:0, extra:o.extra||null };
   n.chiave=tipo+'|'+titolo+'|'+chi(n.p);
   const piano=[NOMI[tipo]&&!titolo.toLowerCase().startsWith(NOMI[tipo].toLowerCase())?NOMI[tipo]:'',titolo,chi(n.p),o.dettaglio||''].filter(Boolean).join(' · ');
-  for(const f of ascoltatori) f(tipo,piano);
+  for(const f of ascoltatori) f(tipo,piano,n);
   if(o.registro!==false && tipo!=='avviso' && tipo!=='conto')
     registro.push({ periodo:game.period, tempo:fmt(game.clock), tipo, colore:squadra?squadra.css:null,
       testo:[NOMI[tipo]&&!titolo.toLowerCase().startsWith(NOMI[tipo].toLowerCase())?NOMI[tipo]:'',titolo].filter(Boolean).join(': '),

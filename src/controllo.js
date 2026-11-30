@@ -11,11 +11,14 @@ import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sc
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
+import { PRESA } from './taratura.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
 // Una sola intenzione negli ultimi 200 ms del gesto: non si accodano tiri speciali o cariche.
 let intenzione=null;
+// Un solo tocco vicino alla presa reale; tenere PASSA non ripete il comando.
+let passaggioRicezione=null;
 let tiroTenuto=null, desktopPass=null;
 function annullaTiroTenuto(){
   if(tiroTenuto){
@@ -25,13 +28,45 @@ function annullaTiroTenuto(){
   }
   tiroTenuto=null;
 }
-export function resetTap(){ tapT=-9; pendingQuick=null; intenzione=null; annullaTiroTenuto(); desktopPass=null; }
+export function resetTap(ricezione=null){
+  const c=passaggioRicezione;
+  if(c&&ricezione?.p===c.p&&ricezione.shooter===c.shooter&&ricezione.revisione===c.revisione&&
+    validaRicezione(c)&&ball.holder===c.p&&!c.ricevuta) c.ricevuta=true;
+  else passaggioRicezione=null;
+  tapT=-9; pendingQuick=null; intenzione=null; annullaTiroTenuto(); desktopPass=null;
+}
 const tiroLecito=p=>ball.holder===p&&ctrl===p&&game.state==='play'&&!game.penalty&&!p.excluded&&!p.isGK&&
   !tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time);
 const tenutaValida=c=>tiroLecito(c.p)&&game.possT===c.possT&&inputEpoch===c.epoch&&c.p.num===c.numero&&c.p.scheda===c.scheda;
+function validaRicezione(c){
+  return game.state==='play'&&!game.penalty&&!game.autoplay&&ctrl===c.p&&!c.p.excluded&&!c.p.uscendo&&
+    c.p.num===c.numero&&c.p.scheda===c.scheda&&game.possTeam===c.p.team&&game.possT===c.possT&&
+    inputEpoch===c.epoch&&game.time<=c.fino;
+}
+function passaggioInArrivo(p){
+  return ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&ball.shooter?.team===p.team&&!ball.holder;
+}
+function presaVicina(p){
+  if(!passaggioInArrivo(p))return false;
+  // Tempo fino all'ingresso nella portata della mano, sulla traiettoria
+  // attuale rispetto a chi riceve. Non si anticipa una palla lontana o mancata.
+  const dx=p.x-ball.x,dz=p.z-ball.z,vx=ball.vx-(p.vx||0),vz=ball.vz-(p.vz||0),v2=vx*vx+vz*vz;
+  if(v2<.01)return false;
+  const t=(dx*vx+dz*vz)/v2,r=p.isGK?PRESA.portiere:PRESA.raggio;
+  if(t<0)return false;
+  const sx=dx-vx*t,sz=dz-vz*t,margine=r*r-sx*sx-sz*sz;
+  if(margine<0)return false;
+  const arrivo=Math.max(0,t-Math.sqrt(margine/v2));
+  return arrivo<=.2&&ball.flightT+arrivo>=.15&&ball.y+ball.vy*arrivo<PRESA.alto;
+}
 function verificaIntenzione(){
   if(intenzione && (game.state!=='play'||game.penalty||ctrl!==intenzione.p||ball.holder!==intenzione.p||
     game.possT!==intenzione.possT||intenzione.p.act!==intenzione.act||inputEpoch!==intenzione.epoch||game.time>intenzione.fino)) intenzione=null;
+  if(passaggioRicezione){
+    const c=passaggioRicezione;
+    if(!validaRicezione(c)||pressed('shoot')||pressed('lob')||pressed('cmd')||pressed('desktopPass')||
+      (c.ricevuta?ball.holder!==c.p:!passaggioInArrivo(c.p)||ball.shooter!==c.shooter||ball.revisioneTiro!==c.revisione)) passaggioRicezione=null;
+  }
   if(tiroTenuto&&!tenutaValida(tiroTenuto)) annullaTiroTenuto();
   if(desktopPass&&!(game.state==='play'&&!game.penalty&&ctrl===desktopPass.p&&ball.holder===desktopPass.p&&
     game.possT===desktopPass.possT&&inputEpoch===desktopPass.epoch)) desktopPass=null;
@@ -117,6 +152,22 @@ export function humanControl(p,dt){
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
   if(pressed('desktopPass')&&hasBall&&!p.excluded&&game.state==='play'&&!game.penalty) desktopPass={p,possT:game.possT,epoch:inputEpoch};
   if(released('desktopPass')&&desktopPass?.p===p){ passa=true; desktopPass=null; }
+  if(hasBall&&passaggioRicezione?.ricevuta){
+    const c=passaggioRicezione;passaggioRicezione=null;
+    // Un nuovo tocco punta con la direzione attuale; altrimenti resta quella
+    // scelta prima della presa, anche se nel frattempo la levetta è tornata ferma.
+    if(!passa){
+      const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
+      passa=true;ix=c.x*rx-c.z*rz;iz=c.x*rz+c.z*rx;
+    }
+  }
+  if(!hasBall&&passa&&!pressed('shoot')&&!pressed('lob')&&!pressed('cmd')&&p===ctrl&&
+    game.state==='play'&&!game.penalty&&!p.excluded&&!p.uscendo&&game.possTeam===p.team&&presaVicina(p)){
+    const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
+    passaggioRicezione={p,numero:p.num,scheda:p.scheda,possT:game.possT,epoch:inputEpoch,
+      shooter:ball.shooter,revisione:ball.revisioneTiro,x:ix*rx+iz*rz,z:-ix*rz+iz*rx,fino:game.time+.24,ricevuta:false};
+    p.voloPronto=false;p.voloTocco=-9;
+  }
   // Il passaggio porta automaticamente il controllo al ricevente mentre la
   // palla è ancora in volo. Non cancellare in quel momento l'entrata chiamata:
   // la presa deve conservarne il contesto. Una direzione manuale prevale subito.

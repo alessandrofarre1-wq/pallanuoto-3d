@@ -29,3 +29,7 @@ tests/screenshot/finali-v094.json
 tests/screenshot/attacco-v095.json
 
 tests/screenshot/protezione-v096.json
+
+tests/screenshot/ricezione-v096.json
+tests/screenshot/rientro-v096.json
+tests/screenshot/passaggio-ricezione-v096.json

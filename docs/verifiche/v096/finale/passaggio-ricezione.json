@@ -1,0 +1,550 @@
+{
+  "calibrazioni": [
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "fotogrammi": 18,
+      "presaY": 1.00804603099823
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "S",
+      "fotogrammi": 18,
+      "presaY": 1.008256435394287
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "D",
+      "fotogrammi": 18,
+      "presaY": 1.0081087350845337
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "S",
+      "fotogrammi": 18,
+      "presaY": 1.0082905292510986
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "D",
+      "fotogrammi": 25,
+      "presaY": 0.24082082509994507
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "S",
+      "fotogrammi": 25,
+      "presaY": 0.24087902903556824
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "D",
+      "fotogrammi": 25,
+      "presaY": 0.24081487953662872
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "S",
+      "fotogrammi": 25,
+      "presaY": 0.2408532053232193
+    }
+  ],
+  "risultati": [
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tocco",
+      "anticipo": 0.06666666666666288,
+      "presaY": 1.008076786994934,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0081162452697754,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.008161187171936,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "troppo-presto",
+      "anticipo": 0.30000000000023874,
+      "presaY": 1.0082091093063354,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "S",
+      "caso": "tocco",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0082982778549194,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "S",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0083304643630981,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "S",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0083485841751099,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "S",
+      "caso": "troppo-presto",
+      "anticipo": 0.30000000000023874,
+      "presaY": 1.0083528757095337,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "D",
+      "caso": "tocco",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0081273317337036,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "D",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.0081580877304077,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "D",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666671972,
+      "presaY": 1.008196234703064,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "D",
+      "caso": "troppo-presto",
+      "anticipo": 0.30000000000023874,
+      "presaY": 1.0082422494888306,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "S",
+      "caso": "tocco",
+      "anticipo": 0.06666666666660603,
+      "presaY": 1.0083369016647339,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "S",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666660603,
+      "presaY": 1.0083794593811035,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "S",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666660603,
+      "presaY": 1.008412480354309,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "teso",
+      "dir": -1,
+      "mano": "S",
+      "caso": "troppo-presto",
+      "anticipo": 0.29999999999972715,
+      "presaY": 1.008433222770691,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tocco",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24082444608211517,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24083375930786133,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "D",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24084746837615967,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "D",
+      "caso": "troppo-presto",
+      "anticipo": 0.4333333333329392,
+      "presaY": 0.17805267870426178,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "S",
+      "caso": "tocco",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24089349806308746,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "S",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.2409055531024933,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "S",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24091339111328125,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": 1,
+      "mano": "S",
+      "caso": "troppo-presto",
+      "anticipo": 0.4333333333329392,
+      "presaY": 0.1781097948551178,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "D",
+      "caso": "tocco",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24081194400787354,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "D",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.2408161163330078,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "D",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24082472920417786,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "D",
+      "caso": "troppo-presto",
+      "anticipo": 0.4499999999995907,
+      "presaY": 0.11280147731304169,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "S",
+      "caso": "tocco",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24086984992027283,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "S",
+      "caso": "tenuto",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24088400602340698,
+      "lanci": 1,
+      "tipiUscita": [
+        "teso"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "S",
+      "caso": "nuova-direzione",
+      "anticipo": 0.06666666666660603,
+      "presaY": 0.24089618027210236,
+      "lanci": 1,
+      "tipiUscita": [
+        "morbido"
+      ]
+    },
+    {
+      "tipo": "morbido",
+      "dir": -1,
+      "mano": "S",
+      "caso": "troppo-presto",
+      "anticipo": 0.4499999999995907,
+      "presaY": 0.112873375415802,
+      "lanci": 0,
+      "tipiUscita": []
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "blur",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "pausa",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "touchcancel",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "reset",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "controllo",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "numero",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "scheda",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "possesso",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "revisione",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tiratore",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "destinatario",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "libera",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "scadenza",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "tiro",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "lob",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "cmd",
+      "lanci": 0
+    },
+    {
+      "tipo": "teso",
+      "dir": 1,
+      "mano": "D",
+      "caso": "intercetto-con-PASSA-ancora-premuto",
+      "lanci": 0
+    }
+  ],
+  "errori": []
+}

@@ -1,0 +1,17 @@
+
+> pallanuoto-3d@0.96.0 aspetto
+> node tests/aspetto.mjs /tmp/v096-aspetto-finale --solo-foto
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 6000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+   iphone-orizzontale: 64 oggetti disegnati, 135940 triangoli
+   iphone-piccolo: 64 oggetti disegnati, 135940 triangoli
+   nuoto-lato: 54 oggetti disegnati, 148948 triangoli
+   nuoto-alto: 44 oggetti disegnati, 146682 triangoli
+   verticale-lato: 52 oggetti disegnati, 148944 triangoli
+   gruppo-alto: 50 oggetti disegnati, 148746 triangoli
+
+Tutto a posto.

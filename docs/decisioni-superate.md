@@ -3,10 +3,17 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
-## v0.96 — continuità della protezione
+## v0.96 — continuità dell'azione e ambiente animato, stessa PR79
 
 - Prima il corpo applicava immediatamente il nuovo angolo di protezione quando cambiava il difensore più vicino o il calcolo attraversava ±π; ora raggiunge la posa con velocità limitata. Giunture fisiche e punto di lancio invariati.
 - La memoria della protezione sopravvive ai reset ripetuti della posa ferma; identità/tempo/teleport la invalidano. Fuori dalla protezione converge a zero. Nessun cambio del modello, della clip, dei limiti di torsione o dei tempi di tiro.
+- Prima il cedimento della mano dopo la presa veniva sovrascritto dalla successiva posa protetta; ora viene applicato dopo di essa, per 0,18 s con peso 0,35. Pesca e nuovi gesti prevalgono; presa fisica, J e ballW restano uguali.
+- Prima PASSA toccato poco prima della presa veniva perso; ora un solo tocco entro 0,2 s dall'arrivo previsto di un passaggio del compagno può essere conservato e consumato soltanto dopo la presa reale. Direzione, identità di palla e ricevente e contesto sono verificati; altri comandi, cambio del possesso, controllo o reset lo annullano. Nessuna ripetizione tenendo il tasto.
+- Prima il rientro preventivo sul tiro riconosceva punto e mezzi dal vecchio indice dell'atleta anche in parità; ora usa il posto attualmente occupato. In superiorità conserva `p.i`, perché lo schema del 6 contro 5 assegna così i propri posti. Destinazioni, velocità e esclusione di tiratore/portiere conservate.
+- Prima tutte le tessere dell'arena avevano lo stesso riflesso Phong; ora un attributo per vertice distingue metallo, griglia, sedute, bordo, cemento e tessuti. Questo ritocco conserva mesh, atlante 1024², geometria, normali e UV; l'aggiunta degli asset sotto appartiene alla successiva richiesta ZIP.
+- Prima il pubblico era dipinto in file statiche nell'atlante e gli arbitri a bordo erano volumi fusi nell'arena; su richiesta di Ale vengono sostituiti da 390 impostori animati ricavati da quattro GLB originali e da un arbitro animato a 1984 triangoli. L'atlante del pubblico e i suoi appoggi sono nuovi asset di contorno; il modello del pallanuotista resta originale. I vecchi conteggi delle sei mesh statiche v0.68 restano storici: va misurato il budget dell'insieme con i nuovi asset.
+- Gli ascoltatori della cronaca ricevono anche i metadati dell'annuncio come terzo argomento, per animare folla e arbitro senza cambiare regole o testo delle notifiche. Terzo fallo personale ed espulsione non assegnano un rosso; le otto clip disponibili non introducono sanzioni nuove.
+- L'estensione continua nella release 0.96.0 e nella stessa PR79. Il ramo locale chiamato `codex/v097-azione-completa` non comporta una release v0.97; risultati della prima consegna e prove prima degli asset non certificano l'integrazione finale.
 
 ## v0.95 — blocchi e lettura delle occasioni
 

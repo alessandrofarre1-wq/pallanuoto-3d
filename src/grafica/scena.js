@@ -64,7 +64,7 @@ export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,
   pareti.forEach(g=>g.dispose());
 }
 // Bordo, griglie, panchine, tavolo ufficiali e tribune a gradoni condividono un atlante.
-creaArena(scene,PX,PZ);
+creaArena(scene,PX,PZ,{pubblicoPacchetto:true});
 // Onde e riflessi in un solo passaggio, sincronizzati con l'immersione dei corpi.
 export const acqua=creaSuperficie(PX*2,PZ*2,tempoAcqua);
 scene.add(acqua);

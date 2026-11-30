@@ -145,6 +145,7 @@ export function giveBall(p){
   const changed = game.possTeam!==p.team; if(changed) chiudiAzione('persa');
   const nuovaRipresa=ball.state==='dead';
   const daPassaggio = ball.kind==='pass' && ball.state==='flight' && !changed;
+  const ricezione=daPassaggio&&ball.target===p?{p,shooter:ball.shooter,revisione:ball.revisioneTiro}:null;
   ball.state='held'; ball.inUscita=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null; ball.holder=p; ball.holdTime=0; ball.kind=null; ball.target=null; ball.lastTeam=p.team;
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
@@ -152,7 +153,7 @@ export function giveBall(p){
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
   for(const q of allPlayers){q.freeThrow=false;if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;}
-  resetTap();
+  resetTap(ricezione);
   if(changed){
     game.possTeam=p.team; game.shot=SHOT_CLOCK;
     game.passaggi=0; game.cambiLato=0;      // passaggi e cambi di lato di questa azione (per le statistiche)

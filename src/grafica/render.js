@@ -13,6 +13,7 @@ import { humanPassTarget } from '../tiri.js';
 import { comparseVisibili } from '../panchina.js';
 import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
+import {aggiornaAmbienteAnimato} from './ambiente-animato.js';
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
@@ -26,6 +27,7 @@ export function render(dt,now){
     if(presentaReplay(()=>renderer.render(scene,camera),now)) return;
   }
   const t=now*0.001;
+  aggiornaAmbienteAnimato(dt);
   animateWater(t);
   for(const p of allPlayers) updateRig(p,dt,t);
   for(const c of comparseVisibili()) updateRig(c,dt,t);      // chi entra o esce con un cambio

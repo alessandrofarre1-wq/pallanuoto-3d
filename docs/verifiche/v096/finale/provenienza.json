@@ -1,0 +1,30 @@
+{
+  "versione": "0.96.0",
+  "pr": 79,
+  "base": "6f509a69b8418ea80568e97d8c6f766706f5ce08",
+  "prima_consegna": "104e458a1a11c6fd75fda91aa091cd3e39da6251",
+  "fonte_zip": {
+    "nome": "94yZySZuaeS-ewcZ9kEcS_spectator_crowd_complete.zip",
+    "sha256": "5c96c2fdad42a3bf967c16122359e3198763a1363ab8a0e76690312d8a15dd29",
+    "percorso_repo": "dati-sorgente/spectator_crowd_complete.zip"
+  },
+  "files": {
+    "public/modelli/arbitro.glb": "ff4db0ccc31415b2d6dbafe9f75b6ac07aa4cc667ac105ed6ab1099702a33bb5",
+    "public/modelli/folla/pubblico.json": "a1eff0099f7d1fb819b1fac2288f6be038f3948bf0007109239d1a80ed8d7851",
+    "public/modelli/folla/pubblico.png": "4148a2ef11da082070d6362a4691b2012dbdf23f8010000183e11064052d5ea5",
+    "src/grafica/arbitro.js": "ae1ce4dd5f77c711d8bc615fee8904b44f7ec2d765017fc8d9da2199459ae849",
+    "src/grafica/folla.js": "51509aacd15d7f9d95e8644e5d676d1c02468efd1f23e62706bd1ad9dca58ea1",
+    "src/grafica/ambiente-animato.js": "e6efb6dab9aaf06b6ce59f5d168747ad11253f6f9545ec9fd917b4d714abd9d3",
+    "src/grafica/pose.js": "29ad76f3883baf5e305a8e8077edb2537df61cdd8e0712ae21b56f75615c8226",
+    "src/grafica/gesto-vista.js": "a486fd87cead853d775b196b920bec7b003f5298d48699b00ea00013ba1f284b",
+    "src/grafica/arena.js": "bc9e091d11a43639194316db049cd468895a7ec5ad52daeb054e087d45161582",
+    "src/ia.js": "e572ab09c0dd5fa5683fbeba327a5afe3d19cf7966ab0e279a16f69cb66b166a",
+    "src/controllo.js": "5bb367fa355b0ddbc822b41609846c2d5ed87f12f35003fcfa5895eca8619752",
+    "src/regole.js": "774ad3894da2b0fb44f118617e9f9870f07edeeccb366cc548c9dee60f8c2465",
+    "src/cronaca.js": "fd266c2d5049d7effc19a3be33ed9e0739d16ef260cb4256414899d8cc1b3c47",
+    "src/grafica/render.js": "56057f2087b2e37e0029b082f32b7d01f28edf4d13f91c48e952d3f1c0cc4372",
+    "src/grafica/scena.js": "b2c9041c2f557fb6a6878dd75cab55861b65c328b9d7f86b938f471d7b788f1e",
+    "src/main.js": "f526efaf3bf396f9bf6c7c25f4570e435387a53db69a3c2dc45cbdb2d7855e37"
+  },
+  "nota": "Dati finale per fasi nel README; CI collegata all’ultimo SHA nella PR. Versione097 nel nome del worktree non è una nuova release."
+}

@@ -1,25 +1,41 @@
-# Verifiche v0.96
+# Verifiche v0.96 — PR79 estesa
 
-Base main6f509a69, PR78 unita; ramo codex/v096-continuita-azione. Fonte precedente nella v095 locale conservata, stesso albero del merge. Non riutilizzare numeri dei candidati come esiti del definitivo.
+Base main `6f509a69`, prima consegna `104e458`; versione0.96.0. I file in questa cartella fuori da `finale/` e le prime immagini documentano la sola protezione. **Non sono i risultati complessivi della nuova integrazione.** Dati dell’estensione in [finale](finale/), riepilogo nel [rapporto](../../versioni/v096-protezione-fluida.md).
 
-## Diagnosi del rig
+## Movimenti, IA e controlli
 
-Stesso test sul codice prima e dopo: 36 scene controllate, con difensore che attraversa il lato palla, scambio dell'uomo più vicino, fischio/fermo/ripresa. Mani D/S, due direzioni, 30/60/120Hz. Il moto del difensore è imposto nella fixture: non si tratta di una partita completa o di una prova della scelta difensiva dell'IA. Nessuna verifica nuova di espressioni facciali.
+- Protezione: [prima](finale/protezione-prima.json)12/36, [dopo](finale/protezione-dopo.json)36/36. Mani D/S, due versi,30/60/120Hz, attraversamento difensore/cambio uomo/fischio. J/ballW identici; massimo errore della posa assestata1,04e-7rad, quindi il filtro converge e non congela il corpo. A60Hz torace37°→1,1°/frame e palla42→meno2,5cm. Fixture del rig, non FPS reali.
+- Ricezione: [prima](finale/ricezione-prima.json)0/24, [dopo](finale/ricezione-dopo.json)24/24, stessa matrice di mani/versi/frequenze/lato arrivo. Escursione massima10,99cm, velocità mano1,267m/s; ritorno entro0,6s, J/ballW invariati. La prima variante ampia da31cm è stata scartata, non è il definitivo.
+- Rientro: [baseline104e](finale/rientro-prima.json)374/436→[corretto](finale/rientro-dopo.json)436/436. Posti riassegnati, entrambi i versi/squadre, palle respinte vere e ritorno al possesso. Nei96assert del6v5 il comportamento originario è preservato. Punto attuale CPU arretra0,252m in0,3s contro0prima; input umano opposto avanza0,239m, passo massimo0,0507m.
+- PASSA anticipato: [49scene e8calibrazioni](finale/passaggio-ricezione.json), prese e secondo passaggio fisici, teso/morbido, D/S e due versi. Tocco valido67ms prima della presa, troppo presto300–450ms ignorato; annullamenti/nuovo comando/intercetto verificati. Una sola intenzione, nessuna catena o contrasto spontaneo. Baseline ferma al primo caso fallito:0passaggi contro1, non0/49. Errori applicativi zero; escluso soltanto l’avviso Chromium nativo esatto su touchcancel non annullabile.
 
-[Prima](prima.json):12/36 conformi; [dopo](dopo.json):36/36. Limiti indipendenti sul moto osservato di torace, braccia, palla e spalle. Tutti gli hash delle tracce fisiche J/ballW coincidono. A60Hz torace circa37°→1,1° per frame e palla42→meno2,5cm; le frequenze sono simulate, non FPS su iPhone. Massimo sulle frequenze: torace78,05→1,11rad/s, braccio300,45→5,36rad/s, palla43,71→1,49m/s. Le foto sono fixture isolate con due corpi, non misure del budget della partita.
+20suite mirate prima del pacchetto: [20/20PASS](finale/prove-20.log),3,8minuti. Nuovo giro sull’integrazione definitiva: [7/7PASS](finale/prove-pacchetto.log),0,8minuti, lint/folla/arbitro/ambiente/materiali/PASSA/boa. Log individuali con prefisso `pacchetto-`.
 
-Primo candidato: scatto già ridotto, ma reset ripetuto al fermo e memoria congelata fuori dalla protezione trovati dall'audit. Corretti separando la discontinuità dal reset della posa e facendo convergere la memoria a zero nei gesti/perdita/nuoto/parata. Il prima aveva12positivi; la prima diagnosi minima a60Hz comprendeva soltanto8casi, distinta dai36finali.
+## Asset ed eventi
 
-## Verifiche di consegna
+[Provenienza e hash](finale/provenienza.json). Originale archiviato in `dati-sorgente/spectator_crowd_complete.zip` per conservare anche varianti, arbitra e clip non attivate dalle regole correnti; il gioco non scarica lo ZIP. Per riprodurre: estrarre in una cartella, passare `--pacchetto=.../spectator_crowd` allo strumento della folla e il GLB originale allo strumento dell’arbitro. Gli script del pacchetto non sono eseguiti.390impostori animati,4personaggi×9gesti×16frame, atlante3072×2592;1956tri inclusi98poggiapiedi. Un arbitro1984tri/23ossa/8clip/3materiali; fonte e texture conservate dallo strumento, nessun giocatore modificato. Arena statica1804tri contro2192: vecchie strisce e due arbitri rimossi, sedute adattate. Il confronto dei buffer identici riguarda le sole finiture **prima** di questa sostituzione, non l’arena finale.
 
-Partita completa ITA–USA sulla build v095 conservata: PASS; sulla v096: PASS e statistiche identiche byte per byte ([baseline](partita-prima.json), [log](aspetto.log)). Gambe fuori acqua 0/7333 verticale, 0/5549 nuoto, 0/1286 misto. Si tratta di un confronto di regressione della stessa partita, non di taratura generale.
+Arbitro40casi Node PASS sul GLB reale: eventi, priorità, cammino, fine clip, cartellini, scala, fonte immutata. Folla Node PASS; finiture/shader PASS. [Integrazione WebGL](finale/ambiente.log):6segnali, fallo/espulsione dalle regole vere; rigore/giallo/inizio/gol tramite notifiche controllate. Non sono prove di assegnazione regolamentare di rigori/cartellini. Pausa e ritorno idle PASS; coordinate/stato fisico invariati durante l’animazione, zero errori GLB/shader/JS. Il rosso non ha una nuova regola: disponibile nell’asset/API, non mostrato al terzo fallo.
 
-Otto suite locali del definitivo PASS: tiro visuale, finta fluida, gesti fluidi, nuova protezione, nuoto coerente, gioco fermo, replay e ritocchi ([riepilogo](prove.log)). Lint PASS. La restante suite completa e sei partite standard sono demandate a una sola CI finale sull'ultimo SHA, per evitare duplicazioni; esito nella PR. Nessun assert storico abbassato.
+[Prima/dopo arena](../../immagini/v096/arena-prima-dopo.jpg), [segnali](../../immagini/v096/arbitro-segnali.jpg), [aspetto finale](../../immagini/v096/aspetto-finale.jpg). Immagini ispezionate. Primo candidato del pubblico mostrava puntini da troncamento dell’indice interpolato2,999999: arrotondamento corretto e rifotografato. Atlante iniziale64×96per cella sostituito da96×144; i numeri geometrici non cambiano. I tifosi restano uno sfondo su piani, non modelli per primi piani.
 
-Aspetto completo e sei viste PASS, immagini ispezionate: [foglio](../../immagini/v096/aspetto.jpg). iPhone grande/piccolo59chiamate/132388triangoli; vista nuoto laterale49/145396. Due cambi reali PASS: massimo68/139200,14corpi completi più due comparse. Replay PASS,14corpi, massimo49/136678. Sono scene misurate, non FPS di un telefono reale; geometria/materiali invariati. Limiti vincolanti sempre<100/<150000.
+## Partita, grafica e budget
 
-`verifica --partite=0` funzionale PASS; cinque confronti immagini bloccanti FAIL, ispezionati nel [foglio](../../immagini/v096/confronti.jpg): menu4,78%, scatto0,74%, azione56,58%, iPhone piccolo34,26%, grande34,95%. Stesse percentuali già documentate sulla v095 nel medesimo ambiente; riferimenti e tolleranze non cambiati, avvisi CI non bloccanti già presenti su main. Nessuna baseline sovrascritta. Questo controllo non dichiara raggiunta la qualità artistica professionale.
+Aspetto completo per fasi PASS: [partita](finale/partita.json), [log partita/gambe](finale/aspetto.log), [sei viste finali](finale/aspetto-foto.log). Gambe fuori acqua0/7117verticale,0/5500nuoto,0/1341misto. Partita completa dopo le modifiche logiche; poi solo correzione indice shader e risoluzione dell’atlante, con sei viste rifatte senza duplicare la partita. Nessun confronto di statistiche identiche alla v095 per l’estensione: l’IA è cambiata. Non è una taratura generale.
 
-[Prima/dopo della protezione](../../immagini/v096/protezione-prima-dopo.jpg): frame59/60/66/90, stessa traiettoria controllata del difensore; la sequenza mostra il cambiamento graduale invece del salto. Gli otto PNG originali sono nella stessa cartella. Le prime catture diagnostiche erano prive della posizione aggiornata della palla: sono state scartate; quelle consegnate usano il render del gioco e mostrano la palla sul palmo.
+| Scena finale | Chiamate | Triangoli |
+|---|---:|---:|
+| iPhone grande/piccolo |64|135940|
+| Nuoto laterale |54|148948|
+| Due cambi reali, vista ampia |73|142752|
+| Replay, massimo campionato |54|140230|
 
-Non fatto: nessuna nuova modalità, modifica IA/controlli/regole o revisione artistica del modello. L'obiettivo dei quattro aspetti resta un lavoro per interventi successivi, non è dichiarato completato da questa PR. Resta da giudicare su iPhone una sequenza umana completa circolazione→ricezione→finta→tiro→rientro. Nessuna nuova prova facciale. Nessun merge/deploy.
+14giocatori completi, due comparse durante i cambi, più l’arbitro. Il contatore generico degli scheletri della prova cambi ora legge17, compreso l’arbitro, non17giocatori. [Cambi](finale/budget.log), [replay](finale/replay-finale.log). Tutte le scene misurate <100/<150000; non sono gli FPS di un iPhone fisico. Arena isolata17calls/28368tri: questi numeri non sono il budget della partita.
+
+## Verifica e CI
+
+[Verifica locale](finale/verifica.log): qualità/tornei PASS; partite0, riservate alla sola CI finale. Cinque confronti screenshot bloccanti FAIL, tutti ispezionati: menu4,78%, scatto0,74%, azione56,60%, iPhone piccolo34,43%, grande35,26%. Menu/scatto hanno gli stessi scarti storici; l’azione inquadra una fase diversa, mentre nei telefoni cambiano anche contorno e disposizioni. [Confronti](../../immagini/v096/confronti-finali.jpg). Riferimenti/tolleranze invariati. La CI usa gli avvisi non bloccanti già presenti su main; non scambiare quel comportamento per cinque confronti identici.
+
+Prima CI104e: [run46375752225](https://github.com/alessandrofarre1-wq/pallanuoto-3d/actions/runs/46375752225),66comandi PASS poi fixture boa FAIL. La fixture disegnava con un difensore e aggiungeva l’altro dopo: ora si prepara tutta la scena prima del primo disegno.40frame e assert conservati,48scene boa PASS. CI completa dell’estensione:91comandi npm e sei gare standard una sola volta, **esito sull’ultimo SHA nella PR79**. Nessun merge/deploy.
+
+Restano da Ale: naturalezza dell’insieme nelle sue partite, resa sui replay e FPS del dispositivo. Nessuna nuova prova del volto, nessuna promessa di qualità professionale già raggiunta.

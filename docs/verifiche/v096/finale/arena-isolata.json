@@ -1,0 +1,21 @@
+{
+  "scene": [
+    {
+      "nome": "bordo",
+      "calls": 17,
+      "tri": 28368
+    },
+    {
+      "nome": "panchina",
+      "calls": 17,
+      "tri": 28368
+    },
+    {
+      "nome": "tribuna",
+      "calls": 17,
+      "tri": 28368
+    }
+  ],
+  "errori": [],
+  "nota": "Arena isolata; non budget della partita con14corpi"
+}

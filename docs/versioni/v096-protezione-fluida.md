@@ -1,23 +1,28 @@
-# v0.96 — protezione della palla senza scatti
+# v0.96 — continuità dell’azione e ambiente animato
 
-Base main `6f509a69b8418ea80568e97d8c6f766706f5ce08`, PR78 v095 unita da Ale. Ramo `codex/v096-continuita-azione`, versione 0.96.0. Worktree precedenti conservati. Nessun merge/deploy.
+Stessa PR79, versione **0.96.0**, base main `6f509a69` (PR78). Il primo commit `104e458` correggeva soltanto la protezione e non completava la richiesta di Ale. Questa estensione interviene sui quattro aspetti e aggiunge il pacchetto di pubblico/arbitro allegato da Ale. Nessun merge/deploy.
 
-## Richiesta e primo intervento
+## Cambiamenti
 
-Ale concentra il lavoro su movimenti, scelte IA, controlli e grafica, con la sensazione di vivere una vera partita. Questo è un primo intervento circoscritto sulla continuità del corpo; non dichiara completati tutti e quattro gli aspetti.
+- **Movimenti:** protezione della palla graduale al cambio lato, difensore e fischio; ritorno alla posa stabile verificato. La ricezione ora assorbe leggermente la presa: prima era calcolata e poi sovrascritta dal braccio d’attesa. Accenno0,18s/peso35%, interrotto da gesto o raccolta dall’acqua. Solo disegno: modello/rig/pesi/Plask/volto del giocatore conservati.
+- **IA:** sul tiro rientrano gli occupanti attuali dei posti di copertura, anche dopo tagli/scambi. In superiorità resta l’indice previsto dal6contro5. Nessun riordino, teletrasporto o override umano; parametri globali conservati.
+- **Controlli:** PASSA entro200ms dalla presa attesa conserva una sola intenzione per240ms e la direzione sullo schermo. Pausa, cambio controllo/identità, deviazione/intercetto, scadenza e altro comando la cancellano. Tenere il tasto non ripete passaggi.
+- **Grafica:** riflessi distinti per acciaio, sedute, piastrelle, cemento e tessuti nello stesso atlante. Il pacchetto sostituisce pubblico disegnato e due arbitri statici con390tifosi animati, un arbitro3D a bordo vasca, sedute adattate e poggiapiedi.
 
-Difetto riprodotto: quando il difensore attraversava l'asse del braccio che protegge la palla, il calcolo dell'angolo passava da un estremo all'altro. Anche il cambio dell'avversario più vicino poteva cambiare la posa in un solo frame. Il raccordo dei gesti non interveniva perché il giocatore non aveva iniziato un nuovo gesto.
+## Pacchetto
 
-La sola posa visuale ora raggiunge la nuova rotazione con risposta graduale e velocità limitata. Spalle, braccia e mano seguono la medesima rotazione. Quando parte un gesto, si perde palla o si torna al nuoto, la memoria della protezione converge a zero. Il reset della posa ferma resta distinto dalle discontinuità vere (identità, tempo, teleport): al fischio non si riavvia continuamente la protezione. Limite di torsione precedente conservato.
+Gli spettatori originali hanno8654–9068triangoli ciascuno:390copie complete supererebbero3milioni di triangoli. Il pacchetto originale è conservato in `dati-sorgente/spectator_crowd_complete.zip`, fuori dagli asset scaricati dal gioco. Il dimostrativo allegato non viene eseguito. `prepara-folla-v096.mjs` rasterizza4persone×9gesti×16frame in un atlante3072×2592. In partita si usano impostori animati, non390scheletri3D. Folla e98poggiapiedi:1956triangoli/2mesh. Dettaglio destinato allo sfondo, non ai primi piani. Si campiona `_p0` e si distribuiscono le fasi, invece di caricare tutte le varianti `_pN`.
 
-Produzione: `src/grafica/gesto-vista.js`, `src/grafica/pose.js`. Test nuovo `tests/protezione-palla-v096.mjs`, comando `protezione-palla`, CI aggiornata; package/lock e documenti. GLB, rig, pesi, clip Plask di Ale, espressioni e geometrie conservati. Nessuna nuova prova del viso. IA, controlli, velocità, potenza, precisione e regole non cambiano in questo primo intervento.
+`prepara-arbitro-v096.mjs` riduce l’arbitro7864→1984triangoli, conservando23ossa,8clip,3materiali, texture e cartellini. Un arbitro alto1,80m, piedi sul bordo a0,30m, segue la palla lungo il bordo lontano e si ferma per fallo, espulsione, rigore, gol/inizio. Il giallo esistente per simulazioni ripetute ha il suo gesto; il rosso resta nell’asset/API senza inventare una regola. Rigore assegnato distinto dagli esiti della serie. Pubblico: reazioni a gol, parate e inizio, poi attesa. Pausa/replay congelano l’ambiente insieme alla scena.
 
-## Misure e verifiche
+## Verifiche e limiti
 
-[Prove e dati](../verifiche/v096/README.md). 36 pose controllate: tre situazioni, destri/mancini, due direzioni, 30/60/120 Hz. Prima 12/36 conformi, dopo 36/36; errori browser zero. A 60 Hz lo scatto massimo del torace scende da circa 37° a 1,1° per frame; la palla da circa 42 cm a meno di 2,5 cm. Tutte le tracce di giunture fisiche `p.J` e punti di lancio `ballW` coincidono prima/dopo, frame per frame. Sono fixture del rig, non partite né prove degli FPS di un telefono.
+[Dati, fasi e immagini](../verifiche/v096/README.md). Protezione36/36 contro12/36; ricezione24/24 contro0/24, escursione10,99cm/mano1,267m/s; hash J/ballW uguali prima/dopo nelle fixture visuali. Rientro436/436 contro374/436, inclusi96assert6v5 invariati. PASSA anticipato49scene+8prese di calibrazione reali, teso/morbido, D/S e due versi. Baseline fermata al primo caso fallito, non valutata su tutta la matrice.
 
-La variante iniziale aveva già ridotto gli scatti, ma l'audit ha trovato la memoria riavviata durante gli stop e conservata troppo a lungo fuori dalla protezione. Entrambi corretti prima della consegna. Nessuna soglia storica abbassata, nessun riferimento screenshot sovrascritto. Otto suite mirate, lint e aspetto completo PASS; partita intera identica alla baseline. iPhone59/132388, due cambi68/139200, replay49/136678. Cinque screenshot FAIL e ispezionati, stessi scarti già presenti sulla v095 e riferimenti invariati; dettagli nelle verifiche. CI completa sull'ultimo SHA nella PR.
+20suite PASS prima del pacchetto; arbitro40casi Node, folla/materiali e6segnali WebGL PASS (fallo/espulsione dalle regole vere). Aspetto completo PASS: gambe0/7117,0/5500,0/1341. Scene misurate: iPhone64calls/135940tri, massimo nelle viste148948tri; due cambi73/142752, replay54/140230.14giocatori completi più comparse e arbitro. CI dell’ultimo SHA ed esiti finali nella PR/rapporto, distinti dalle fasi precedenti.
 
-## Limiti e seguito
+CI originale104e458:66comandi verdi, poi FAIL della fixture boa che aggiungeva il secondo difensore dopo il primo disegno. Ora entrambi sono preparati prima del disegno;40frame/assert conservati,48scene boa PASS. Riferimenti screenshot e tolleranze invariati.
 
-Sempre meno di 100 chiamate e 150000 triangoli su iPhone nelle scene verificate, con 14 corpi completi anche durante cambi/replay. Questa correzione non aggiunge geometria o materiali. Restano qualità delle altre transizioni, efficacia/ritmo IA, intenzioni touch e resa artistica complessiva da valutare per sequenze complete; il giudizio di Ale e gli FPS sul suo telefono restano necessari. Non è una dichiarazione di qualità professionale raggiunta.
+Produzione: grafica/gesto-vista,pose,arena,scena,render; nuovi folla,arbitro,ambiente-animato; controllo,regole,ia,cronaca,main; public/modelli. Strumenti riproducibili, test, CI e documenti aggiornati. La cronaca offre ai nuovi ascoltatori un terzo argomento di soli metadati visuali.
+
+Non fatto: volto/modello del giocatore, nuove modalità, pubblico interamente3D, secondo arbitro animato, taratura generale o certificazione di qualità professionale. Restano il giudizio di Ale sulle azioni umane e gli FPS sul suo iPhone; il browser di verifica non misura quel dispositivo.

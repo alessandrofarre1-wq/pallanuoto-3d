@@ -47,7 +47,8 @@ try{
    };
    const sample=()=>{p.mesh.g.updateWorldMatrix(true,true);const C=p.mesh.corpo,O=C.ossa,s=mano==='D'?'D':'S';return {spalle:[O.bracD.quaternion.toArray(),O.bracS.quaternion.toArray()],torace:C.schiena.at(-1).quaternion.toArray(),ball:p.ballVistaW?.slice(),mano:O['mano'+s].getWorldPosition(p.mesh.g.position.clone()).toArray(),shoulders:[p.giuntiVista.sR.slice(),p.giuntiVista.sL.slice()],fisica:{J:structuredClone(p.J),ballW:p.ballW?.slice()}};};
    place(0);for(let n=0;n<fps*1.5;n++){H.game.time+=dt;updateRig(p,dt,H.game.time);}
-   let last=sample(),maxTorace=0,maxSpalle=0,maxPalla=0,maxJ=0,frameMax=0;
+   const iniziale=sample();
+   let last=iniziale,maxTorace=0,maxSpalle=0,maxPalla=0,maxJ=0,frameMax=0;
    const frames=[];
    for(let i=0;i<=N;i++){
     place(i);
@@ -65,14 +66,19 @@ try{
      render(0,renderTime*1000);foto.push({i,png:H.renderer.domElement.toDataURL('image/png')});
     }
    }
-   scenes.push({fps,mano,dir,tipo,maxTorace,maxSpalle,maxPalla,maxJ,frameMax,frames});
+   // Il corpo deve anche finire il movimento, non soltanto muoversi piano.
+   // Si ferma il difensore e si confronta la posa assestata con quella iniziale.
+   for(let i=0;i<fps*1.5;i++){H.game.time+=dt;updateRig(p,dt,time+1.5+(N+2+i)*dt);}
+   const ferma=sample(),escursione=qdist(iniziale.torace,ferma.torace);
+   scenes.push({fps,mano,dir,tipo,maxTorace,maxSpalle,maxPalla,maxJ,frameMax,frames,
+     toraceAssestato:ferma.torace,escursione});
   }
   return {scenes,foto};
  });
  for(const s of result.scenes){
   s.fisicaSHA256=createHash('sha256').update(JSON.stringify(s.frames.map(f=>f.fisica))).digest('hex');
   s.frames=s.frames.filter(f=>[0,s.fps-1,s.fps,s.fps+6,s.fps*1.5,s.fps*2].includes(f.i)).map(({fisica,...f})=>f);
-  s.ok=s.maxTorace*s.fps<2.2&&s.maxSpalle*s.fps<12&&s.maxPalla*s.fps<3.5&&s.maxJ*s.fps<2;
+  s.ok=s.maxTorace*s.fps<2.2&&s.maxSpalle*s.fps<12&&s.maxPalla*s.fps<3.5&&s.maxJ*s.fps<2&&(s.tipo==='fischio'?s.escursione<.05:s.escursione>.1);
  }
  result.errori=errors;
  result.foto=result.foto.map(f=>{
@@ -83,6 +89,9 @@ try{
  if(arg('confronta')){
   const prima=JSON.parse(fs.readFileSync(arg('confronta'),'utf8'));
   result.fisicaInvariata=result.scenes.every((s,i)=>s.fisicaSHA256===prima.scenes[i].fisicaSHA256);
+  const angolo=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((v,x,i)=>v+x*b[i],0))));
+  result.maxErrorePosaAssestata=Math.max(...result.scenes.map((s,i)=>angolo(s.toraceAssestato,prima.scenes[i].toraceAssestato)));
+  assert.ok(result.maxErrorePosaAssestata<.02,'La posa finale deve conservare la protezione originale');
   assert.ok(result.fisicaInvariata,'Giunture fisiche e ballW devono coincidere col prima, frame per frame');
  }
  if(arg('salva'))fs.writeFileSync(arg('salva'),JSON.stringify(result,null,2)+'\n');

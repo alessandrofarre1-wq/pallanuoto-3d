@@ -1,0 +1,94 @@
+
+> pallanuoto-3d@0.96.0 schemi-attacco
+> node tests/schemi-v094.mjs --misure=tests/screenshot/schemi-v094.json
+
+PASS blocco 1: avvio senza spostamenti
+PASS blocco 1: due compiti separati
+PASS blocco 1: punto fermo, non inseguimento
+PASS blocco 1: liberazione di due sbocchi
+PASS blocco 1: boa lascia il corridoio
+PASS blocco 1: nessun difensore congelato
+PASS blocco 1: uscita libera servibile
+PASS blocco 1: annullato al recupero senza riordino
+PASS blocco 1: rispetto del bloccante selezionato
+PASS fallback 1: entra chi occupa il posto
+PASS schema A 1: parte al servizio reale
+PASS schema A 1: tre corridoi distinti
+PASS schema A 1: sbocco leggibile anche dopo scarico
+PASS schema A 1: niente attesa oltre la sirena
+PASS schema B 1: parte al servizio reale
+PASS schema B 1: tre corridoi distinti
+PASS schema B 1: sbocco leggibile anche dopo scarico
+PASS schema B 1: niente attesa oltre la sirena
+PASS schema C 1: parte al servizio reale
+PASS schema C 1: tre corridoi distinti
+PASS schema C 1: sbocco leggibile anche dopo scarico
+PASS schema C 1: niente attesa oltre la sirena
+PASS P 1: almeno tre movimenti senza coppia mancina
+PASS P 1: quattro movimenti con il lato tecnico
+PASS P 1: preparazione prima del taglio
+PASS P 1: nessun salto o passaggio automatico
+PASS P 1: parte con il bloccante realmente arrivato
+PASS P 1: annullabile col controllo umano
+PASS P 1: preparazione senza esito scade
+PASS P 1: annullato alla perdita
+PASS P CPU 1: preparazione reale e un solo tentativo
+PASS P CPU 1: avvio contato una volta
+PASS P CPU 1: non ripete lo stesso schema
+PASS P CPU 1: secondo tentativo differente
+PASS P CPU 1: massimo due tentativi
+PASS P CPU 1: rispetta presto
+PASS P CPU 1: rispetta un-passaggio
+PASS P CPU 1: rispetta poco-tempo
+PASS P CPU 1: rispetta poco-periodo
+PASS P CPU 1: rispetta in-volo
+PASS P CPU 1: rispetta zona
+PASS blocco -1: avvio senza spostamenti
+PASS blocco -1: due compiti separati
+PASS blocco -1: punto fermo, non inseguimento
+PASS blocco -1: liberazione di due sbocchi
+PASS blocco -1: boa lascia il corridoio
+PASS blocco -1: nessun difensore congelato
+PASS blocco -1: uscita libera servibile
+PASS blocco -1: annullato al recupero senza riordino
+PASS blocco -1: rispetto del bloccante selezionato
+PASS fallback -1: entra chi occupa il posto
+PASS schema A -1: parte al servizio reale
+PASS schema A -1: tre corridoi distinti
+PASS schema A -1: sbocco leggibile anche dopo scarico
+PASS schema A -1: niente attesa oltre la sirena
+PASS schema B -1: parte al servizio reale
+PASS schema B -1: tre corridoi distinti
+PASS schema B -1: sbocco leggibile anche dopo scarico
+PASS schema B -1: niente attesa oltre la sirena
+PASS schema C -1: parte al servizio reale
+PASS schema C -1: tre corridoi distinti
+PASS schema C -1: sbocco leggibile anche dopo scarico
+PASS schema C -1: niente attesa oltre la sirena
+PASS P -1: almeno tre movimenti senza coppia mancina
+PASS P -1: quattro movimenti con il lato tecnico
+PASS P -1: preparazione prima del taglio
+PASS P -1: nessun salto o passaggio automatico
+PASS P -1: parte con il bloccante realmente arrivato
+PASS P -1: annullabile col controllo umano
+PASS P -1: preparazione senza esito scade
+PASS P -1: annullato alla perdita
+PASS P CPU -1: preparazione reale e un solo tentativo
+PASS P CPU -1: avvio contato una volta
+PASS P CPU -1: non ripete lo stesso schema
+PASS P CPU -1: secondo tentativo differente
+PASS P CPU -1: massimo due tentativi
+PASS P CPU -1: rispetta presto
+PASS P CPU -1: rispetta un-passaggio
+PASS P CPU -1: rispetta poco-tempo
+PASS P CPU -1: rispetta poco-periodo
+PASS P CPU -1: rispetta in-volo
+PASS P CPU -1: rispetta zona
+PASS P layout 667 safe0
+PASS P layout 667 safe47
+PASS P layout 844 safe0
+PASS P layout 844 safe47
+PASS P chiamata touch reale
+PASS P scorciatoia r
+PASS P scorciatoia 5
+Schemi v0.94: 89/89, errori browser 0

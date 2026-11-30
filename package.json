@@ -121,7 +121,14 @@
     "boa-movimenti": "node tests/boa-movimenti-v094.mjs",
     "finali-intensita": "node tests/finali-intensita-v094.mjs",
     "attacco-coordinato": "node tests/attacco-coordinato-v095.mjs",
-    "protezione-palla": "node tests/protezione-palla-v096.mjs"
+    "protezione-palla": "node tests/protezione-palla-v096.mjs",
+    "rientro-posizioni": "node tests/rientro-posizioni-v096.mjs",
+    "passaggio-ricezione": "node tests/passaggio-ricezione-v096.mjs",
+    "ricezione-vista": "node tests/ricezione-vista-v096.mjs",
+    "arena-materiali": "node tests/arena-materiali-v096.mjs",
+    "folla": "node tests/folla-v096.mjs",
+    "arbitro-eventi": "node tests/arbitro-eventi-v096.mjs",
+    "ambiente-animato": "node tests/ambiente-animato-v096.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
