@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.97). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.98). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -424,3 +424,8 @@ Base main `75ba90f` (PR79/v096 unita). Ale rifiuta i tifosi piatti e la perdita 
 Il controllo costumi conserva il limite storico69/148734 sulla scena senza il nuovo pubblico e aggiunge il totale effettivo <100/<150000. Nessuna soglia screenshot o immagine di riferimento aggiornata. Prove estese del replay mantengono gli assert precedenti e controllano il primo draw con16corpi e due comparse fisicamente nascoste nel presente. Risultati misurati e fasi nel rapporto; CI completa sull’ultimoSHA collegata nella PR. Nessun merge/deploy. Nessuna modifica a IA, regole, controlli, modello/rig/pesi/Plask/viso dei giocatori; nessuna nuova prova del volto. FPS e memoria su iPhone fisico da valutare sul dispositivo.
 
 Misure v097: aspetto finale67calls/147624tri iPhone grande,62/133200 piccolo, massimo149008nelle sei viste; gambe0/7117,0/5500,0/1341 e partita identica alla v096. Telefono al fischio72/149438; replay fino148776e due cambi fino75/149498 (questi ultimi prima del solo riassetto pedate). CI b4b9384:33npm PASS incluse sei gare, poi attesoarena1804non aggiornato a1772; corretta solo la costante esatta del test, produzione invariata. CI finale e stato nella PR80.
+
+
+## Stato v0.98 — verifica dei rigori finali (Codex)
+
+Base main636f4bb (PR80 unita). Fallimento intermittente di rigori-finali dopo il merge: stessa produzione già95/95verde su c9779a2, ma il test casuale pretendeva esito entro80frame. Riproduzione isolata192: palla respinta libera a1,05387m/s, chiusura fisica corretta alframe82,penT2,31667s. Solo test/versione/documenti: seediniziale1, reset192 e partita nuova; attesa esito massimo4s, assert originali conservati più esito fisico/penT<11 per escluderewatchdog. Non modificare la fisica o forzare una chiusura anticipata della respinta: perderebbe palo-gol/deviazione-gol. [Rapporto](docs/versioni/v098-rigori-finali-stabili.md), [prove](docs/verifiche/v098/README.md). Baseline80FAIL0!=1→82PASS; semi192 ripetuto e1/8 nei log. CI finale/stato nella nuova PR. Nessun src/public/controlli/GLB/rig/pesi/Plask/viso modificato, nessun merge/deploy.

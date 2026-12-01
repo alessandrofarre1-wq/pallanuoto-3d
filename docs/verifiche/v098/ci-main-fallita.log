@@ -1,0 +1,28 @@
+##[group]Run npm run rigori-finali -- --no-build
+2026-11-30T23:13:24.9349118Z [36;1mnpm run rigori-finali -- --no-build[0m
+2026-11-30T23:13:24.9380018Z shell: /usr/bin/bash -e {0}
+2026-11-30T23:13:24.9380239Z ##[endgroup]
+2026-11-30T23:13:25.0108031Z 
+2026-11-30T23:13:25.0108474Z > pallanuoto-3d@0.97.0 rigori-finali
+2026-11-30T23:13:25.0108855Z > node tests/rigori-finali.mjs --no-build
+2026-11-30T23:13:25.0109070Z 
+2026-11-30T23:13:30.1911386Z node:internal/modules/run_main:123
+2026-11-30T23:13:30.1912065Z     triggerUncaughtException(
+2026-11-30T23:13:30.1912336Z     ^
+2026-11-30T23:13:30.1912439Z 
+2026-11-30T23:13:30.1912686Z AssertionError [ERR_ASSERTION]: gol, parata o fuori chiudono il tiro
+2026-11-30T23:13:30.1912895Z 
+2026-11-30T23:13:30.1912980Z 0 !== 1
+2026-11-30T23:13:30.1913076Z 
+2026-11-30T23:13:30.1913410Z     at file:///home/runner/work/pallanuoto-3d/pallanuoto-3d/tests/rigori-finali.mjs:70:10 {
+2026-11-30T23:13:30.1913896Z   generatedMessage: false,
+2026-11-30T23:13:30.1914259Z   code: 'ERR_ASSERTION',
+2026-11-30T23:13:30.1914487Z   actual: 0,
+2026-11-30T23:13:30.1914703Z   expected: 1,
+2026-11-30T23:13:30.1914897Z   operator: 'strictEqual',
+2026-11-30T23:13:30.1915102Z   diff: 'simple'
+2026-11-30T23:13:30.1915288Z }
+2026-11-30T23:13:30.1915379Z 
+2026-11-30T23:13:30.1915460Z Node.js v22.23.5
+2026-11-30T23:13:30.2075815Z ##[error]Process completed with exit code 1.
+2026-11-30T23:13:30.2359390Z 

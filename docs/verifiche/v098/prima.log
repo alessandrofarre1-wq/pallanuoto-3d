@@ -1,0 +1,19 @@
+Tiro fisico {"seme":192,"carica":0.9,"prima":true,"gesto":"shot","lanciata":true,"frame":80,"a80":{"tentativi":0,"stato":"free","tipo":"rebound","velocita":1.0538718179694715},"penT":2.2833333333333394,"tentativi":[],"score":[7,7],"clock":0,"time":90.01666666666667}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: gol, parata o fuori chiudono il tiro
+
+0 !== 1
+
+    at file:///workspace/pallanuoto-rigori098/tests/.rigori-finali-baseline098.mjs:84:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

@@ -3,6 +3,8 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { creaSerieRigori, preparaRigoreFinale, registraRigoreFinale } from '../src/rigoriFinali.js';
 
+const SEME=Number(process.argv.find(a=>a.startsWith('--seme='))?.slice(7)||192);
+assert.ok(Number.isInteger(SEME)&&SEME>=0,'seme ripetibile valido');
 const tiratori=[0,1].map(s=>[1,2,3,4,5].map(num=>({num:num+s*10,nome:`Tiratore ${s}-${num}`})));
 function tiro(s,gol){ const p=preparaRigoreFinale(s); assert.ok(p,'il prossimo tiro esiste'); registraRigoreFinale(s,gol); return p; }
 const anticipata=creaSerieRigori(tiratori);
@@ -29,6 +31,9 @@ try{
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const errori=[]; page.on('pageerror',e=>errori.push(e.message));
   await page.addInitScript(()=>{
+    // La casualità del gioco è separata dai codici casuali di Three.
+    let a=1;window.__setSeme=s=>{a=s;};
+    window.__rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     performance.now=()=>0; window.__f=0;
     window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__step=n=>{const R=window.__pallanuoto.renderer,draw=R.render;R.render=()=>{};
@@ -36,9 +41,11 @@ try{
   });
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:60000});
+  // Partita nuova prima della fine del quarto: niente stato residuo della home.
+  await page.evaluate(seme=>{window.__setSeme(seme);document.getElementById('goBtn').click();},SEME);
   const avvio=await page.evaluate(()=>{
     const H=window.__pallanuoto;
-    // Fine quarto tempo reale nel ciclo del gioco; nessuna dipendenza dai pulsanti della home.
+    // Fine quarto tempo reale nel ciclo del gioco, dopo la preparazione della partita.
     document.getElementById('menu').style.display='none';
     H.game.state='play'; H.game.period=4; H.game.clock=.001; H.game.time=90; H.game.shot=20;
     H.game.torneoMatch={id:'test-rigori',tipo:'mondiali',nazionale:H.teams[0].codice};
@@ -62,12 +69,21 @@ try{
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'})); window.__step(55);
     const carica=p.chargeT,prima=H.ball.holder===p;
     window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'})); window.__step(1);
-    const gesto=p.act?.kind; let lanciata=false;
-    for(let i=0;i<80&&s.fase==='tiro';i++){window.__step(1);if(H.ball.state==='flight')lanciata=true;}
-    return {carica,prima,gesto,lanciata,tentativi:s.tentativi,score:H.teams.map(t=>t.score),clock:H.game.clock,time:H.game.time};
+    const gesto=p.act?.kind;let lanciata=false,frame=0,a80=null;
+    // Una respinta può essere ancora valida dopo80frame: conserva palo-gol
+    // e deviazioni. Attendi l'esito fisico, al massimo4s dal rilascio, ben
+    // prima del watchdog11s. Non modificare la durata o le regole del gioco.
+    for(;frame<240&&s.fase==='tiro';frame++){
+      window.__step(1);if(H.ball.state==='flight')lanciata=true;
+      if(frame===79)a80={tentativi:s.tentativi.length,stato:H.ball.state,tipo:H.ball.kind,velocita:Math.hypot(H.ball.vx,H.ball.vz)};
+    }
+    return {carica,prima,gesto,lanciata,frame,a80,penT:H.game.penT,tentativi:s.tentativi,score:H.teams.map(t=>t.score),clock:H.game.clock,time:H.game.time};
   });
   assert.ok(reale.prima&&reale.carica>.85&&reale.gesto==='shot'&&reale.lanciata,'TIRO carica, rilascia e lancia un vero rigore');
+  console.log('Tiro fisico',JSON.stringify({seme:SEME,...reale}));
   assert.equal(reale.tentativi.length,1,'gol, parata o fuori chiudono il tiro');
+  assert.ok(reale.penT<11,'il rigore si conclude fisicamente prima del watchdog');
+  assert.ok(['gol','parata','fuori','respinta'].includes(reale.tentativi[0].esito),'esito fisico, senza scadenza del tiro in mano');
   assert.deepEqual(reale.score,[7,7],'i gol della serie non modificano il punteggio regolare');
   assert.equal(reale.clock,0); assert.equal(reale.time,avvio.time);
   const casi=await page.evaluate(()=>{

@@ -1,4 +1,6 @@
-Ultima versione di lavoro: [v0.97 — pubblico tridimensionale e arbitro inquadrato](versioni/v097-pubblico-tridimensionale.md), [verifiche](verifiche/v097/README.md). Release0.97.0 su main75ba90f, dopo PR79 unita.
+Ultima versione di lavoro: [v0.98 — verifica ripetibile dei rigori finali](versioni/v098-rigori-finali-stabili.md), [prove](verifiche/v098/README.md). Correzione del solo test dopo il mergePR80; gioco e grafica invariati.
+
+Versione precedente: [v0.97 — pubblico tridimensionale e arbitro inquadrato](versioni/v097-pubblico-tridimensionale.md), [verifiche](verifiche/v097/README.md). Release0.97.0 su main75ba90f, dopo PR79 unita.
 
 Versione precedente: [v0.96 — continuità dell'azione e ambiente animato](versioni/v096-protezione-fluida.md), [verifiche e fasi](verifiche/v096/README.md). Release **0.96.0, stessa PR79**: protezione, ricezione, PASSA anticipato, rientro dai posti attuali, materiali e asset di folla/arbitro forniti da Ale. Le prove prima degli asset sono distinte dall'integrazione WebGL, dall'aspetto, dal budget complessivo e dalla CI ancora in corso; risultati finali nei due documenti collegati. Precedente: [v0.95 — blocchi e spazi](versioni/v095-blocchi-spazi.md).
 
