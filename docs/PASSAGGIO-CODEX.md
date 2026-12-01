@@ -1,3 +1,9 @@
+## Passaggio v0.98 — rigori-finali ripetibile
+
+Base636f4bb dopo mergePR80. [Rapporto](versioni/v098-rigori-finali-stabili.md), [prove](verifiche/v098/README.md). Il fallimento successivo è del test casuale80frame; stessa produzione c9779a2 già95/95verde. Freshseed192 (RNG iniziale1, reset192 e nuova partita) riproduce respinta libera1,05387m/s all80, chiusura fisica al82/penT2,31667. Solo tests/rigori-finali.mjs, versione0.98.0 e documenti; src/public invariati. Attesa esito max4s, vecchi assert conservati, esito fisico/penT<11 escludono watchdog. Non anticipare la chiusura nel gioco: palo-gol/deviazioni restano valide. BaselineFAIL→PASS e altri semi nei log; CI completa dell’ultimoSHA nella PR. Nessun merge/deploy.
+
+---
+
 ## Passaggio v0.97 — pubblico 3D e arbitro inquadrato (Codex)
 
 Leggere prima [rapporto](versioni/v097-pubblico-tridimensionale.md) e [verifiche/fasi](verifiche/v097/README.md). Base main `75ba90f` (PR79/v096 unita), ramo `codex/v097-pubblico-tridimensionale`, release0.97.0. Questa è una nuova PR dopo79, non una riapertura di096. Ale rifiuta i tifosi piatti e la perdita di dettagli; autorizza una regia utile per l’arbitro. Il testo v096 più sotto resta storico.

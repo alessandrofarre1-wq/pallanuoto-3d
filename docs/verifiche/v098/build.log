@@ -1,0 +1,23 @@
+
+> pallanuoto-3d@0.98.0 build
+> vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 110 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/icona-flusso-B5yhVX4R.svg         0.32 kB │ gzip:     0.24 kB
+dist/assets/comandi-D5Q7jZdM.webp            27.02 kB
+dist/index.html                              41.51 kB │ gzip:    10.76 kB
+dist/assets/giocatore-home-Danc6W9k.webp    104.54 kB
+dist/assets/pallanuotista-02MAzCHv.glb    4,523.89 kB
+dist/assets/index-uPy2q5ed.css               92.59 kB │ gzip:    20.45 kB
+dist/assets/index-C-j16xfr.js             6,299.96 kB │ gzip: 2,430.43 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 6000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.09s

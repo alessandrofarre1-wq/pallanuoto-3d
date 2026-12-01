@@ -1,0 +1,6 @@
+
+> pallanuoto-3d@0.98.0 rigori-finali
+> node tests/rigori-finali.mjs --no-build
+
+Tiro fisico {"seme":192,"carica":0.9,"prima":true,"gesto":"shot","lanciata":true,"frame":82,"a80":{"tentativi":0,"stato":"free","tipo":"rebound","velocita":1.0538718179694715},"penT":2.3166666666666726,"tentativi":[{"squadra":0,"indice":1,"num":3,"nome":"Bruni","gol":false,"esito":"parata"}],"score":[7,7],"clock":0,"time":90.01666666666667}
+OK rigori finali: chiusura anticipata, oltranza, ordine e JSON; browser TIRO reale, gol/parata/timeout, pausa e cronometri fermi.

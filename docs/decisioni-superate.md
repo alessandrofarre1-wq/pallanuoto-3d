@@ -3,6 +3,10 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.98 — attesa del rigore nel test
+
+- Superata la fixture senza seme che pretendeva la chiusura entro80frame. Una respinta valida può rallentare sotto1m/s solo dopo; caso192 chiude alframe82. Ora seed e avvio ripetibili, attesa fisica limitata4s e penT<11 per non usare il watchdog. Tutti gli assert di regole, punteggio e cronometri conservati; nessun timer o regola di produzione cambiato.
+
 ## v0.97 — pubblico 3D e regia del bordo
 
 - Ale rifiuta i390impostori animati della v096 perché piatti e privati di dettagli. Ora massimo130persone 3D, cinque livelli di geometria e animazioni originali, dettagli protetti vicino. La densità inferiore è una scelta esplicita per i vincoli iPhone; nei piani più larghi può ridursi ancora lo sfondo piccolo. Nessun nuovo atlante raster delle persone.
