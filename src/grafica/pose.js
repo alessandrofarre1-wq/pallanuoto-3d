@@ -18,6 +18,7 @@ import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
+import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 //<POSE>
 export const L1=0.30, L2=0.29;
 export function ik(S,H,l1,l2,hint){
@@ -592,7 +593,9 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     giroPass=clamp(-angPass*k,-PASSAGGIO_VISTA.max,PASSAGGIO_VISTA.max);
     T.testaGiro=clamp(-Math.atan2(laM,av),-PASSAGGIO_VISTA.testa,PASSAGGIO_VISTA.testa)*carica*(1-rientra);
   }
-  const twist=((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
+  // v0.99: beduina e sciarpa hanno una loro linea del tempo (schiena-vista.js): busto, braccio, palmo e polso coordinati
+  const sv=gestoSchiena(kind)?posaSchiena(kind,th,faseSchiena(p,a,game.time)):null;
+  const twist=sv?sv.twist*lato:((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
   const centro=mix3(V.sL,V.sR,0.5), mezzo=Math.hypot(V.sR[0]-V.sL[0],V.sR[2]-V.sL[2])/2;
   for(const s of [1,-1]){
     const spalla=V[s>0?'sR':'sL'];
@@ -600,7 +603,7 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     spalla[1]+=0.018*carica*(1-chiudeV)*(s===lato?1:-0.3);
   }
   T.torsioneVista=twist*(1-e*0.6);
-  const avanti=(-0.025*carica*(1-busto)+0.035*busto)*(1-chiudeV);
+  const avanti=sv?sv.avanti:(-0.025*carica*(1-busto)+0.035*busto)*(1-chiudeV);
   V.chest[0]+=avanti; V.head[0]+=avanti*0.6;
   // Il peso passa dal lato dominante arretrato al piede controlaterale avanti;
   // il core conclude la rotazione con un piccolo piegamento, restando verticale.
@@ -663,11 +666,15 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     const ruota=v=>[v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c];
     off=ruota(off); hint=ruota(hint); n=ruota(n);
   }
+  // v0.99: la chiusura di beduina e sciarpa riporta da sé la mano in acqua (niente rientro verso la posa di prima)
+  if(sv){ off=sv.off; hint=sv.hint; T.testaGiro=sv.testa*lato; }
   const spalla=V['s'+suff], target=add3(spalla,locale(off));
   // v0.63: dopo passaggio e palombella la mano rientra in acqua di lato (FINE_LEGGERO) invece di tornare davanti al mento
   const fine=kind==='pass'||kind==='lob'?add3(spalla,locale(FINE_LEGGERO)):V['h'+suff];
-  let mano=mix3(target,fine,rientra), hintM=locale(hint), nM=locale(n);
-  let flex=manoFinta?manoFinta.polso:(-0.46*carica*(1-polso)+0.54*polso)*(1-ease(chiude))+(ACCOMPAGNA[kind]?0.38:0.20)*ease(chiude);
+  let mano=sv?target:mix3(target,fine,rientra), hintM=locale(hint), nM=locale(n);
+  // v0.99: palmo dalla rotazione naturale dell'avambraccio attorno al gomito disegnato (nel sistema del destro, poi specchiato)
+  if(sv){ const S0=locale(spalla), H0=locale(target), E0=ik(S0,H0,L1,L2,sv.hint)[0]; nM=locale(palmoDaGomito(S0,E0,H0,sv.pron)); }
+  let flex=sv?sv.flex:manoFinta?manoFinta.polso:(-0.46*carica*(1-polso)+0.54*polso)*(1-ease(chiude))+(ACCOMPAGNA[kind]?0.38:0.20)*ease(chiude);
   // PESCA (v0.63, punto 9: Mandić nel video di Ale). Chi tira, passa o finta mentre nuota con la palla davanti alla testa prima la
   // prende dall'acqua: la mano arriva sulla palla, ci passa sotto e la porta di lato all'altezza della spalla, poi la carica di
   // sempre. La palla disegnata resta in acqua finché la mano non la raccoglie (prima saltava di colpo nella mano). Solo disegno: la

@@ -3,6 +3,17 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v0.99 — beduina, sciarpa e avambracci senza salti
+
+- Beduina e sciarpa disegnate con la posa generica del tiro (palmo chiesto in direzioni fisse, carica `CARICA_VISTA`, rilascio e
+  chiusura `THROW.R/F`, rientro verso la posa di prima) → linea del tempo propria nel disegno (`SCHIENA_VISTA` in
+  `grafica/schiena-vista.js`), palmo dalla rotazione naturale dell'avambraccio (`palmoDaGomito`), chiusura che riporta la mano alla
+  remata; rilascio della sciarpa disegnato 10 cm più avanti e a sinistra (la palla disegnata raggiunge quella vera con il
+  `raccordoVista` già esistente). Gioco invariato: `THROW`, `p.ballW`, tempi e punto di rilascio del gioco.
+- Avambraccio disegnato che, con il palmo chiesto oltre ±120°, si fermava al limite dalla parte del palmo e saltava all'altro estremo
+  quando il palmo passava dietro (722 salti in 25 s di partita) → resta dalla parte da cui arriva e gira al massimo di 30 rad/s
+  (`ROT_VEL` in `corpo.js`), per tutte le braccia.
+
 ## v0.98 — attesa del rigore nel test
 
 - Superata la fixture senza seme che pretendeva la chiusura entro80frame. Una respinta valida può rallentare sotto1m/s solo dopo; caso192 chiude alframe82. Ora seed e avvio ripetibili, attesa fisica limitata4s e penT<11 per non usare il watchdog. Tutti gli assert di regole, punteggio e cronometri conservati; nessun timer o regola di produzione cambiato.

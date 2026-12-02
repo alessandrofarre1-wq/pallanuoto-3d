@@ -10,6 +10,22 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v0.99 — beduina e sciarpa coordinate, avambracci senza salti; verifica v0.93-v0.98 (Claude Code, 01/12/2026):** Ale chiede di
+  verificare il lavoro di Codex e di capire insieme cosa migliorare (movimenti naturali, IA che si muove e si posiziona come i
+  giocatori veri), poi segnala beduina e sciarpa «totalmente scoordinate e innaturali; il braccio, il polso e la mano si muovono in
+  modo innaturale», infine chiede la PR. Verifica: difesa coordinata buona (liberi in parità entro 6,5 m 7,3 → 2,0 a partita),
+  transizioni e uomo in più conservati, scatti del corpo invariati; **espulsioni raddoppiate** (23,0 a squadra contro 10,6 e 11
+  veri): 8,3 a squadra per interferenza sul tiro libero (0 nella v0.92), dall'autopassaggio della v0.94 con l'autore del fallo
+  fermo durante il fischio; non corretto qui. Beduina e sciarpa: avambraccio e palmo saltavano di circa 120° in un fotogramma 3-4
+  volte per gesto (fino a 7900°/s), nella sciarpa mano e avambraccio dentro la testa per 0,17 s; in partita 722 salti
+  dell'avambraccio in 25 s, quasi tutti nella remata senza palla. Cambiamenti solo nel disegno: linea del tempo propria per i due
+  gesti (`grafica/schiena-vista.js`, `SCHIENA_VISTA`, pose dalla tesi del Politecnico di Torino), palmo dalla rotazione naturale
+  dell'avambraccio (`palmoDaGomito`), rilascio della sciarpa disegnato 10 cm più in là dalla testa, avambraccio che non salta più per
+  nessun braccio (`corpo.js`, `ROT_VEL`). Dopo: 0 salti nei due gesti e in partita (722 → 0), sciarpa fuori dalla testa (+5 cm),
+  partita simulata identica (`aspetto --confronta`). Decisioni superate: posa generica del tiro per i due gesti; avambraccio fermo
+  al limite dalla parte del palmo chiesto. Non fatto: espulsioni, giri del corpo troppo veloci, tattica in parità (proposte ad Ale);
+  rovesciata invariata. [Rapporto](versioni/v099-beduina-sciarpa.md).
+
 - **v0.98 — verifica ripetibile dei rigori finali (Codex):** Ale segnala rigori-finali fallito dopo mergePR80; stessa produzione prima95/95verde. Base636f4bb. Test casuale con esito preteso entro80frame: seme192 mostra palla respinta a1,05387m/s e chiusura corretta alframe82,senza watchdog11s. Solo test/package/docs: seed e partita ripetibili, attesa dell’esito fisico massimo4s, assert conservati più guardie esito/penT<11. Baseline80FAIL0!=1→82PASS, semi1/8 e192ripetuto nei [log](verifiche/v098/README.md); nessun cambiamento a gioco/asset o timer. [Rapporto](versioni/v098-rigori-finali-stabili.md), CI dell’ultimoSHA nella PR, nessun merge/deploy.
 
 
