@@ -10,6 +10,27 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna (Claude Code, 02/12/2026):** Ale chiede di
+  lavorare sull'inquadratura del replay: «far vedere il gesto tecnico almeno tre volte da tre angolature diverse in modo che si
+  capisca cosa è successo», «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; poi «nell'esultanza
+  puoi utilizzare anche un modello con più triangoli», «uno sfondo più reale alla piscina: ora sembra sospesa nel vuoto» e, sulla
+  piscina all'aperto, «ispirati a quella di Recco a Punta Sant'Anna». Cambiamenti (solo disegno e regia): rete in diretta 0,6 s,
+  esultanza dal vivo in primo piano fino a 2,4 s (dentro l'attesa regolamentare del gol, il mondo continua), replay a mondo fermo
+  di 7 s con lo stesso gesto in tre riprese (TV 2,8 s, linea di tiro 2,2 s, dalla porta 2,0 s, ognuna dal rilascio alla rete con il
+  suo rallentatore), lampi agli stacchi e sigla con il logo, sovrimpressione GOL/REPLAY con «2/3 · LINEA DI TIRO» e tacche;
+  marcatore suddiviso nel primo piano (8366 → 16.592 triangoli, stessi vertici, pesi e viso) se la scena resta nel limite; dintorni
+  di Punta Sant'Anna (mare, scogli, paese ligure, Appennino, Portofino e Camogli, cielo legato all'orizzonte) in un solo oggetto di
+  circa 1100 triangoli al posto dello sfondo, nebbia 90/520 m; risultato e premiazione che aspettano anche la diretta del gol sulla
+  sirena. File: `replay.js`, `replay-regia.js`, `replay-ui.js`, `stile.css`, `menu.js`, `grafica/replay.js`,
+  `grafica/replay-camera.js`, `grafica/scena.js`, nuovi `grafica/esultanza-vista.js`, `grafica/corpo-hd.js`,
+  `grafica/dintorni.js`; prove `replay-v048`, `replay-ui-v047`, `gioco-fermo-v050`. Numeri: partita simulata identica alla v0.99;
+  dal gol alla ripresa 10,58 s; leggibilità in 18 scenari (palla almeno 4,18 px, testa del marcatore nell'esultanza almeno 2,41
+  volte quella dell'azione TV, tiratore nella linea di tiro almeno 1,73 volte, tre riprese ad almeno 0,48 rad al rilascio); iPhone:
+  esultanza 44/149.235, riprese fino a 54/147.545, gioco 67/148.655 (massimo 149.139 nelle sei viste); @@PROVE@@ Decisioni superate:
+  replay di 7,6 s con il primo piano registrato alla fine, una sola ripresa dell'azione, sfondo fisso sullo schermo e nebbia
+  70/170 m. Non fatto: striscione «MILANO» → «RECCO» (file di Codex), opzione del replay, proposte della v0.99 (espulsioni, giri del
+  corpo, tattica in parità). [Rapporto](versioni/v100-replay-esultanza-recco.md).
+
 - **v0.99 — beduina e sciarpa coordinate, avambracci senza salti; verifica v0.93-v0.98 (Claude Code, 01/12/2026):** Ale chiede di
   verificare il lavoro di Codex e di capire insieme cosa migliorare (movimenti naturali, IA che si muove e si posiziona come i
   giocatori veri), poi segnala beduina e sciarpa «totalmente scoordinate e innaturali; il braccio, il polso e la mano si muovono in

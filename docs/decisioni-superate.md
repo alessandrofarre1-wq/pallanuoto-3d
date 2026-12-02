@@ -3,6 +3,23 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna
+
+- Replay del gol di 7,6 s (1,2 s di diretta + 5,2 s di replay con l'azione TV e il primo piano registrato dell'esultanza + 1,2 s di
+  ripresa, v0.63) → 10,6 s: 0,6 s di rete in diretta, esultanza dal vivo fino a 2,4 s, 7,0 s di replay a mondo fermo in tre
+  riprese, 1,2 s di ripresa; si può saltare già dall'esultanza. L'attesa regolamentare del gol resta 2,6 s.
+- Primo piano del marcatore che esulta registrato alla fine del replay (1,15 s registrati dopo la rete, 38% del replay) → primo
+  piano dal vivo prima del replay; la clip conserva solo 0,5 s dopo la rete.
+- Un'unica ripresa TV dell'azione → lo stesso gesto tre volte: TV, linea di tiro, dalla porta, ciascuna dal rilascio alla rete con
+  il suo rallentatore; lampo a ogni stacco, sigla con il logo prima e dopo il replay. Le camere linea e porta usano il fit
+  prospettico traslato della TV sull'intera fascia libera e restano sopra la vasca; la linea di tiro si allontana dalla
+  direzione della TV (preferenza da 0,6 rad; al rilascio le tre riprese distano almeno 0,48 rad).
+- Primo piano con il modello del gioco → nel solo primo piano dell'esultanza il marcatore suddiviso (16.592 triangoli invece di
+  8366), se la scena resta sotto il limite `ESULTANZA_HD`.
+- Sfondo: gradiente fisso sullo schermo (`scene.background`) e nebbia 70/170 m → dintorni di Punta Sant'Anna in un solo oggetto,
+  cielo legato all'orizzonte, nebbia 90/520 m.
+- Risultato e premiazione che aspettavano solo il replay → aspettano anche la diretta del gol sulla sirena che lo precede.
+
 ## v0.99 — beduina, sciarpa e avambracci senza salti
 
 - Beduina e sciarpa disegnate con la posa generica del tiro (palmo chiesto in direzioni fisse, carica `CARICA_VISTA`, rilascio e
