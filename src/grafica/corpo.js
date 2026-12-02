@@ -218,7 +218,7 @@ function orienta(osso,qMondo,peso){
 const _R=new THREE.Vector3(), _X=new THREE.Vector3(), _ml=new THREE.Matrix4(), _mw=new THREE.Matrix4(), _qa=new THREE.Quaternion();
 const _asseLocale=new THREE.Vector3(),_rifLocale=new THREE.Vector3(),_asseMondo=new THREE.Vector3();
 const _cg=new THREE.Vector3(), _pn=new THREE.Vector3(), _pt=new THREE.Vector3(), _fd=new THREE.Vector3(), _hw=new THREE.Vector3();
-const POLSO_FLEX=0.22, ROT_MAX=2.1;
+const POLSO_FLEX=0.22, ROT_MAX=2.1, ROT_VEL=30;      // v0.99: rad/s massimi della rotazione dell'avambraccio disegnato
 // orienta l'osso perché il suo asse (aLoc, nel suo sistema) vada su asseW e il riferimento rLoc vada verso rifW (nel mondo)
 function allinea(osso,aLoc,rLoc,asseW,rifW){
   _asseMondo.copy(asseW).normalize();
@@ -255,7 +255,7 @@ const _spallaVera=new THREE.Vector3(),_gomitoVero=new THREE.Vector3(),_manoVera=
 // resta più disteso di quanto chiederebbe la posa. Con 1 la distanza spalla-mano recupera il 42% di quanto manca al braccio teso,
 // quindi il gomito si apre e le braccia girano larghe e morbide; il braccio che tira e la bracciata del crawl lo usano poco.
 export const BRACCIO_MORBIDO=0.42;
-function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_FLEX,morbido=0){
+function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_FLEX,morbido=0,dt=0){
   const B=C.bracci[lato];
   brac.getWorldPosition(_spallaVera);C.radice.getWorldScale(_scalaCorpo);
   const l1=B.lunghezzaSu*_scalaCorpo.x,l2=B.lunghezzaGiu*_scalaCorpo.x;
@@ -279,7 +279,15 @@ function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_F
   _pn.copy(giu).multiplyScalar(B.neutro.x).addScaledVector(_cg,B.neutro.y).addScaledVector(_fd,B.neutro.z).normalize();
   if(palmoLoc){ _pt.set(palmoLoc[0],palmoLoc[1],palmoLoc[2]).applyQuaternion(_qg); _pt.addScaledVector(giu,-_pt.dot(giu)); }
   let ang=0;
-  if(palmoLoc&&_pt.lengthSq()>1e-4){ _pt.normalize(); ang=Math.atan2(_X.crossVectors(_pn,_pt).dot(giu),_pn.dot(_pt)); ang=Math.max(-ROT_MAX,Math.min(ROT_MAX,ang)); }
+  if(palmoLoc&&_pt.lengthSq()>1e-4){ _pt.normalize(); ang=Math.atan2(_X.crossVectors(_pn,_pt).dot(giu),_pn.dot(_pt));
+    // v0.99 (Ale: «il braccio, il polso e la mano si muovono in modo innaturale»): un palmo chiesto oltre il limite tiene
+    // l'avambraccio dalla parte da cui arriva, e l'avambraccio non gira mai più veloce di ROT_VEL. Prima, quando il palmo chiesto
+    // passava dietro, l'avambraccio saltava da +120° a −120° in un fotogramma (5000-7500°/s nella beduina, nella sciarpa e
+    // nella remata delle braccia senza palla). Solo disegno.
+    const prec=B.angolo;
+    if(Math.abs(ang)>ROT_MAX) ang=prec===undefined?Math.sign(ang)*ROT_MAX:prec>=0?ROT_MAX:-ROT_MAX;
+    if(prec!==undefined&&dt>0){ const m=ROT_VEL*dt; ang=Math.max(prec-m,Math.min(prec+m,ang)); } }
+  B.angolo=ang;
   _hw.copy(_cg).applyAxisAngle(giu,ang*0.5); allinea(avam,B.avam.a,B.avam.r,giu,_hw);
   // mano: palmo ruotato dell'angolo intero (l'altra metà la fa il polso); dita appena piegate verso il palmo (mano a coppa)
   _pn.applyAxisAngle(giu,ang);
@@ -386,8 +394,8 @@ export function muoviCorpo(R,J,T,dt){
     }
   }
   // --- braccia: gomito e mano dove li mette pose.js; gomito che si piega come un cardine, avambraccio e polso che ruotano ---
-  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1);
-  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1);
+  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dt);
+  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dt);
   // --- testa alta e ferma, che guarda avanti: sia da fermi sia in nuotata ---
   // v0.55: la testa può girarsi rispetto al corpo (T.testaGiro, rad attorno alla verticale, smussato in pose.js): per esempio verso
   // la porta mentre si protegge la palla (Ale: «l'attaccante non può guardare il difensore in faccia con il braccio teso indietro»)

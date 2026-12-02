@@ -1,3 +1,24 @@
+## Passaggio v0.99 — beduina, sciarpa e avambracci senza salti (Claude Code)
+
+Base `db6cb8f` (main v0.98), ramo `claude/gracious-rubin-rcvklk`. [Rapporto](versioni/v099-beduina-sciarpa.md). Solo disegno:
+`aspetto --confronta` dà la partita simulata identica alla v0.98.
+
+- `grafica/schiena-vista.js` (nuovo): linea del tempo di beduina e sciarpa (0 presa, 1 rilascio, 2 fine chiusura), pose chiave nel
+  sistema del busto, palmo dalla pronazione attorno al gomito disegnato (`palmoDaGomito`). `THROW.beduina/sciarpa`, `p.ballW`, tempi e
+  punto di rilascio del gioco invariati; nella sciarpa la mano disegnata al rilascio è spostata di 10 cm (`scarto`) e il
+  `raccordoVista` già esistente unisce la palla disegnata a quella vera. Con TIRO tenuto (atto senza carica) la frusta parte dalla
+  posa caricata. La rovesciata resta sul percorso generico.
+- `grafica/pose.js`: in `articolaVista` i due gesti prendono giro del busto, mano, gomito, palmo, polso, busto in avanti e testa da
+  `posaSchiena`; niente rientro verso la posa precedente (la chiusura torna da sé alla remata).
+- `grafica/corpo.js` (tutte le braccia): oltre ±120° l'avambraccio resta dalla parte da cui arriva e gira al massimo di
+  `ROT_VEL` = 30 rad/s (`B.angolo`, `dt` passato a `braccio`). Prima saltava da un estremo all'altro: 722 salti in 25 s di partita,
+  ora 0.
+- Verifica del lavoro v0.93-v0.98 nel rapporto: **espulsioni 23,0 a squadra** (v0.92 10,6, vero 11); 8,3 a squadra per
+  interferenza sul tiro libero: `autoBatti` (v0.94) fa ripartire chi batte appena si muove, l'autore del fallo è fermo nel fischio
+  (`fermoFallo`) e `controllaInterferenza` 0,18 s dopo lo trova entro 1 m (probabilità 0,45). Non corretto: proposta ad Ale.
+
+---
+
 ## Passaggio v0.98 — rigori-finali ripetibile
 
 Base636f4bb dopo mergePR80. [Rapporto](versioni/v098-rigori-finali-stabili.md), [prove](verifiche/v098/README.md). Il fallimento successivo è del test casuale80frame; stessa produzione c9779a2 già95/95verde. Freshseed192 (RNG iniziale1, reset192 e nuova partita) riproduce respinta libera1,05387m/s all80, chiusura fisica al82/penT2,31667. Solo tests/rigori-finali.mjs, versione0.98.0 e documenti; src/public invariati. Attesa esito max4s, vecchi assert conservati, esito fisico/penT<11 escludono watchdog. Non anticipare la chiusura nel gioco: palo-gol/deviazioni restano valide. BaselineFAIL→PASS e altri semi nei log; CI completa dell’ultimoSHA nella PR. Nessun merge/deploy.

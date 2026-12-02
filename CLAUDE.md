@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.98). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.99). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -36,7 +36,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - **Misurare prima di correggere**: `npm run taratura` (8 partite ITA–HUN tre alla volta, gioco contro realtà; `--salva=` e
   `--confronta=` per il prima e dopo), `npm run bilancio` (`--partite=8 --squadre=ITA,HUN --paralleli=3`, anche `--dist=` e
   `--porta=` per girare in sottofondo), sonde in `strumenti/` (`sonda-tiri` anche per gesto, `sonda-tipi-passaggio`, `sonda-azioni`, `sonda-superiorita`, `sonda-entrate`, `sonda-scatti`,
-  `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `foglio-tiro-v061`). Tra due giri da 8 partite c'è qualche punto di variazione:
+  `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
+  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
   con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `lotta-foglio`).
@@ -162,6 +163,15 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Traiettorie v0.71: palombella più tesa (CPU dopo una finta, nessun nuovo obbligo umano); forte alto verso le quadrelle con rotazione da tiro, mirino nominale coerente e suono sordo solo su urto reale palo/traversa. Rimbalzo mirato prima del portiere dalla fisica dell’acqua, solo con distanza/spazio adatti. Parametri in `TRAIETTORIE_TIRO`. Il corpo del portiere segue la stessa lettura delle mani, anche sui tiri deviati ancora in arrivo; aspetta la propria reazione e non anticipa il lato vero. Fattore rigore0,41→0,7 per la sola lettura, non per assegnare una parata:188/240gol nel controllo,78,3%; coefficienti globali di precisione/potenza conservati.
 - Tiro classico v0.72: gambe asimmetriche con perno controlaterale e dominante arretrata, anche che anticipano il braccio, core e mano libera (spazzata→trazione), gomito alto. Solo disegno su ossa esistenti; posa fisica, polso/frusta e tempi conservati. Fonte Solum2008 nel rapporto; non è un riferimento regolamentare.
 - Tiro Plask v0.74: `grafica/tiro-plask-vista` applica solo disegno dopo `muoviCorpo`/mani; piedi/punte e dita inclusi, assi calibrati, mancino speculare senza scala negativa. Originale6,917s integro nel ramo di consegna; i dati comprendono tutta la sequenza1/60–6,917s, esclusa solo la Tpose artificiale a0;415pose/52ossa. Dalla v0.77 nella tenuta umana si raccorda la posa in acqua alla carica senza attraversare accelerato il prefisso; parte registrata di rilascio conservata, percorso CPU/diretto precedente invariato. Solo tre ossa del braccio raccordate5,9–6,1s dove la mano esce dal video; rilascio originale non misurabile. Tempi fisici e carica0,9s conservati. Esultanza: palmo davanti e polso quasi neutro, nessun cambio al modello. Volto rimandato da Ale. Dettagli nel rapporto v0.74. Dalla v0.87 nella tenuta e nella carica il palmo della posa si corregge verso la regola della mano (finte v0.87).
+- Beduina e sciarpa v0.99 (Ale: «totalmente scoordinati e innaturali; il braccio, il polso e la mano si muovono in modo innaturale»;
+  `grafica/schiena-vista.js`, `SCHIENA_VISTA`, solo disegno): linea del tempo propria dalla presa al rilascio e alla chiusura, pose nel
+  sistema del busto (il busto guida), palmo dalla rotazione naturale dell'avambraccio attorno al gomito (`palmoDaGomito`, mai
+  direzioni fisse). Beduina: palla presa davanti, portata di lato a gomito alto, arco dal basso verso l'alto e rilascio sopra la
+  spalla (rotazione esterna di busto e spalla); sciarpa: braccio lungo a destra, spazzata davanti lontana dal viso, rotazione
+  interna del busto, braccio che avvolge la testa; rilascio disegnato 10 cm più in là del punto del gioco (`raccordoVista` esistente)
+  e testa girata dall'altra parte. Dopo TIRO tenuto la frusta parte dalla posa caricata. `THROW`, `p.ballW` e tempi invariati.
+- Avambracci v0.99 (`corpo.js`, `ROT_VEL`, tutte le braccia): oltre ±120° l'avambraccio resta dalla parte da cui arriva e non gira
+  più di 30 rad/s; mai più salti da un estremo all'altro (prima 722 in 25 s di partita, quasi tutti nella remata senza palla).
 ### Attacco del computer
 - v0.94 (Ale: ritorni1–2/3–4 senza sbocco, sovrapposizioni negli schemi, finali senza urgenza): memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso; scarico sotto pressione, compagno avanzato e occasione vera conservati. La penalità non cambia la scelta umana assistita né la superiorità. Le scelte CPU escludono linee chiuse/rischio≥0,3; `aiPass` rivaluta anche al rilascio, prima di servire chi nel frattempo è partito in taglio, è coperto o è stato sostituito. `doPass` umano resta intenzionale, anche rischioso.
 - Blocchi v0.94: punto fermo, passaggio laterale del tagliante e uscita distinta del bloccante; uscita mantenuta dopo la ricezione del compagno. Nessuno stun assegnato al difensore. Contatto con distanza/separazione fisiche e `contactT`, fallo solo con avanzamento addosso; la difesa può aggirare/consegnare. Coperture e fallback dai posti occupati. Boa e ala liberano corridoi distinti, A/B/C leggono lo sbocco anche dopo scarico. Non garantire ricezioni/tiri/gol.
@@ -429,3 +439,20 @@ Misure v097: aspetto finale67calls/147624tri iPhone grande,62/133200 piccolo, ma
 ## Stato v0.98 — verifica dei rigori finali (Codex)
 
 Base main636f4bb (PR80 unita). Fallimento intermittente di rigori-finali dopo il merge: stessa produzione già95/95verde su c9779a2, ma il test casuale pretendeva esito entro80frame. Riproduzione isolata192: palla respinta libera a1,05387m/s, chiusura fisica corretta alframe82,penT2,31667s. Solo test/versione/documenti: seediniziale1, reset192 e partita nuova; attesa esito massimo4s, assert originali conservati più esito fisico/penT<11 per escluderewatchdog. Non modificare la fisica o forzare una chiusura anticipata della respinta: perderebbe palo-gol/deviazione-gol. [Rapporto](docs/versioni/v098-rigori-finali-stabili.md), [prove](docs/verifiche/v098/README.md). Baseline80FAIL0!=1→82PASS; semi192 ripetuto e1/8 nei log. CI finale/stato nella nuova PR. Nessun src/public/controlli/GLB/rig/pesi/Plask/viso modificato, nessun merge/deploy.
+
+
+## Stato v0.99 — beduina, sciarpa, avambracci; verifica v0.93-v0.98 (Claude Code)
+
+Base main `db6cb8f` (v0.98), ramo `claude/gracious-rubin-rcvklk`. [Rapporto](docs/versioni/v099-beduina-sciarpa.md). Solo disegno: partita
+simulata identica alla v0.98 (`aspetto --confronta`). Beduina e sciarpa rifatte (regole sopra); salti dell'avambraccio 3-4 per gesto
+→ 0, sciarpa fuori dalla testa (prima dentro per 0,17 s), in partita 722 → 0 salti in 25 s. Fonti: tesi del Politecnico di Torino
+(fasi della beduina e della sciarpa, tabella del tiro di schiena), nel rapporto.
+
+Verifica del lavoro di Codex (v0.93-v0.98): difesa coordinata buona (liberi in parità entro 6,5 m 7,3 → 2,0 a partita), transizioni
+e uomo in più conservati. **Da correggere: espulsioni 23,0 a squadra** (v0.92 10,6, vero 11; dal centro 37%, vero 66%; 85 azioni a
+partita, vere 50): 8,3 a squadra per interferenza sul tiro libero (0 nella v0.92), perché dalla v0.94 chi subisce fallo riparte
+nuotando (`autoBatti`), l'autore del fallo resta fermo nel fischio e 0,18 s dopo `controllaInterferenza` lo trova entro 1 m (0,45);
+anche il difensore di Ale non può allontanarsi. Proposte ad Ale, da scegliere insieme: 1) espulsioni (difensore che si allontana
+nuotando nel fischio, interferenza solo se ostacola), 2) corpo più naturale (giri oltre 300°/s 213 al minuto, passaggi nervosi tra
+disteso e dritto 43 al minuto), 3) tattica in parità (azioni di 12,5 s contro 21, movimenti senza palla, lato debole). iPhone: con il
+pubblico 3D fino a circa 149.500 triangoli, FPS da provare sul telefono di Ale.
