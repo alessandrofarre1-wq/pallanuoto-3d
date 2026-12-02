@@ -34,12 +34,16 @@ const FACCIATE=['#e3b04f','#f0c766','#dc8a4f','#e8a99a','#e29373','#f1dcae','#c9
 const PERSIANE=['#3f6b4c','#2f5a3e','#4d7a55','#6f4b32'];
 
 function tela(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+// Tele disegnate una volta al via dal processore (willReadFrequently): migliaia di piccole forme con ritagli e la lettura della
+// riga di bordo. Con la tela accelerata il browser delle prove (scheda grafica simulata) impiegava circa 25 s a ogni apertura
+// della pagina (3,6 s prima dei dintorni); un browser vero le disegna comunque in pochi millisecondi.
+function pennello(c){ return c.getContext('2d',{willReadFrequently:true}); }
 function texture(c){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
 
 // Cielo equirettangolare: azzurro intenso allo zenit, chiaro e velato sull'orizzonte; sotto l'orizzonte il mare lontano nella foschia.
 // Varia solo con l'altezza, quindi basta una striscia di 8 pixel (riga = altezza sull'orizzonte, come nelle mappe equirettangolari).
 export function cieloDintorni(){
-  const c=tela(8,512), x=c.getContext('2d');
+  const c=tela(8,512), x=pennello(c);
   const su=x.createLinearGradient(0,0,0,256);
   su.addColorStop(0,'#2a6fc2'); su.addColorStop(0.444,'#3a86d3'); su.addColorStop(0.722,'#5ca2e0');
   su.addColorStop(0.889,'#94c7ee'); su.addColorStop(0.967,'#c3e0f4'); su.addColorStop(1,'#d8ebf6');
@@ -301,7 +305,7 @@ function dipingiPonente(x,[ox,oy,w,hc]){
 }
 
 function atlanteLontano(){
-  const c=tela(2048,1024), x=c.getContext('2d');
+  const c=tela(2048,1024), x=pennello(c);
   dipingiPaese(x,CELLE_LONTANE.paese);
   dipingiAppennino(x,CELLE_LONTANE.appennino);
   dipingiPortofino(x,CELLE_LONTANE.portofino);
@@ -330,7 +334,7 @@ function nastro(n,cella,altezza,segmenti){
 // ---------- atlante vicino (512×512, celle da 128): muri, scogli, ringhiera, facciate, lastre, palme ----------
 const CELLE_VICINE={ bianco:[0,0], muro:[1,0], roccia:[2,0], ringhiera:[3,0], facciata:[0,1], lastre:[1,1], palma:[2,1] };
 function atlanteVicino(){
-  const c=tela(512,512), x=c.getContext('2d');
+  const c=tela(512,512), x=pennello(c);
   const cella=(nome,f)=>{ const [i,j]=CELLE_VICINE[nome]; x.save(); x.translate(i*128,j*128); x.beginPath(); x.rect(0,0,128,128); x.clip(); f(); x.restore(); };
   cella('bianco',()=>{ x.fillStyle='#fff'; x.fillRect(0,0,128,128); for(let i=0;i<300;i++){ x.fillStyle=`rgba(0,0,0,${0.02+h(i)*0.03})`; x.fillRect(h(i*2+1)*128,h(i*2+2)*128,2,2); } });
   cella('muro',()=>{

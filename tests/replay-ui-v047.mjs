@@ -147,6 +147,18 @@ try {
   await page.evaluate(d => window.__uiV047.U.mostraReplay(d, 'gol'), info);
   const { larghezza: _l1, ...gol } = await modo();
   assert.deepEqual(gol, { modo: 'gol', badge: 'GOL', etichetta: 'Gol', barra: 'hidden', ripresa: '', ripresaVisibile: false, tacche: [null, null], focus: 'replaySalta' }, 'esultanza: badge GOL, senza barra, ripresa e tacche');
+  // Un tasto inviato alla finestra (come fa il giocatore finto di `npm run verifica`: il bersaglio è window, non un nodo) viene
+  // fermato prima del gioco come gli altri, senza errori. Prima della correzione: «Failed to execute 'contains'» e il tasto
+  // arrivava al gioco. Una spia registrata dopo il gioco vede solo i tasti che nessuno ha fermato.
+  const finestra = await page.evaluate(() => {
+    const arrivati = [], spia = e => arrivati.push(e.code);
+    window.addEventListener('keydown', spia);
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', cancelable: true }));
+    window.removeEventListener('keydown', spia);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+    return { arrivati, focus: document.activeElement.id };
+  });
+  assert.deepEqual(finestra, { arrivati: [], focus: 'replaySalta' }, 'un tasto inviato alla finestra durante l’esultanza si ferma senza errori ' + JSON.stringify(finestra));
   await page.evaluate(() => window.__uiV047.U.aggiornaReplay(.2, { passo: 0, riprese: 3, etichetta: 'TV' }));
   assert.equal((await modo()).ripresaVisibile, false, 'nessuna ripresa indicata durante l’esultanza');
   const riprese = [{ inizio: 0 }, { inizio: .4 }, { inizio: .714 }];

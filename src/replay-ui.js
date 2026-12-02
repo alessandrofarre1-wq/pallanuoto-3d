@@ -63,9 +63,10 @@ function creaUI() {
     el.addEventListener(tipo, e => e.stopPropagation(), { passive: true });
   el.addEventListener('touchmove', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
   el.addEventListener('click', e => e.stopPropagation());
-  // Protegge anche un eventuale focus spostato dal browser fuori dal dialogo.
+  // Protegge anche un eventuale focus spostato dal browser fuori dal dialogo. v1.00: il bersaglio può non essere un nodo (un tasto
+  // inviato alla finestra, come fa il giocatore finto delle prove): è fuori dal dialogo e si ferma come gli altri.
   window.addEventListener('keydown', e => {
-    if (!visibile || el.contains(e.target) || e.code === 'Escape' || e.code === 'KeyP') return;
+    if (!visibile || (e.target instanceof Node && el.contains(e.target)) || e.code === 'Escape' || e.code === 'KeyP') return;
     e.preventDefault();
     e.stopImmediatePropagation();
     ui.salta.focus({ preventScroll: true });
