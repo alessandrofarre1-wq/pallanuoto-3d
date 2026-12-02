@@ -486,8 +486,10 @@ disegno e regia: partita simulata identica alla v0.99 (`aspetto --confronta`), a
 schermi: esultanza in vista senza scatti, tre riprese con testa, mano e palla leggibili, angolature diverse, camera sopra la vasca)
 e `npm run replay-ui`. Numeri: dal gol alla ripresa 10,58 s; palla almeno 4,18 px, testa dell'esultanza almeno 2,41 volte
 quella della TV, tre riprese ad almeno 0,48 rad al rilascio (18 scenari); iPhone: esultanza con il marcatore suddiviso 44/149.235,
-riprese fino a 54/147.545, gioco 67/148.655 e massimo 149.139 nelle sei viste. Prove: giro finale di `npm run prove` in corso, esito nella PR. Dopo la prima CI su GitHub corretti un errore della tastiera
+riprese fino a 54/147.545, gioco 67/148.655 e massimo 149.139 nelle sei viste. Prove: `npm run prove` 94/94 PASS in 21,1 minuti, verifica locale e su GitHub PASS. Dopo la prima CI su GitHub corretti un errore della tastiera
 con la scritta GOL (tasto inviato alla finestra dal giocatore finto della verifica) e l'avvio lento della pagina nelle prove;
-riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Proposte aperte ad Ale: striscione «MILANO» → «RECCO»
+riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Versione mostrata sempre con due cifre («v1.00»;
+dalla v1.01 `npm version 1.N.0`, regola sopra). I tempi della CI di GitHub cambiano con la macchina (qui una partita senza disegno
+costa uguale nella v0.99 e nella v1.00). Proposte aperte ad Ale: striscione «MILANO» → «RECCO»
 (`arena.js`, file di Codex, cambia le foto), opzione del replay (completo, breve, spento) e le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
 parità).

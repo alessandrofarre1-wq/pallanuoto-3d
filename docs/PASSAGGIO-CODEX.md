@@ -31,10 +31,15 @@ regia: `aspetto --confronta` dà la partita simulata identica alla v0.99.
   inviato alla finestra; `tests/gioco-fermo-v050.mjs` aspetta l'inizio del replay invece di 1,2 s fissi. `arena.js` (striscione
   «MILANO») non toccato.
 - Immagini di riferimento di `npm run verifica` aggiornate dopo il controllo dei confronti (erano della v0.91, prima del pubblico 3D,
-  dell'arbitro e dei dintorni): ora la verifica locale le trova identiche. Nella CI di GitHub, senza i caratteri aggiuntivi, il menu
+  dell'arbitro e dei dintorni), il menu di nuovo dopo l'etichetta «v1.00»: ora la verifica locale le trova identiche (nell'azione
+  può restare qualche decimo di punto per la notizia «GOL!» che sfuma con l'orologio vero). Nella CI di GitHub, senza i caratteri aggiuntivi, il menu
   differisce già del 4% (anche nella v0.99): lì restano avvisi non bloccanti.
 - Le partite della verifica con il giocatore finto non sono più uguali a quelle della v0.99: la scritta GOL dell'esultanza azzera e
   ferma i suoi tasti come prima il replay. Le partite senza comandi sono identiche.
+- Tempi della CI: le macchine di GitHub cambiano da una corsa all'altra (sul commit `6f69fec` ogni passo era 1,5-1,8 volte più
+  lento della CI della v0.99, sul `32e6f82` la verifica ha impiegato 13,0 minuti contro 10,4). Prima di cercare un rallentamento
+  nel gioco confrontare un passo semplice come `portiere`; qui una partita intera senza disegno costa 81,7 s nella v0.99 e 80,2 s
+  nella v1.00.
 - Versioni dalla v1.00: `npm version 1.N.0 --no-git-tag-version` (v1.01 = `1.1.0`, v1.10 = `1.10.0`: semver non ammette lo zero
   davanti). `vite.config.js` mostra sempre due cifre dopo il punto («v1.00», «v1.01»; prima toglieva solo lo `.0` finale e la
   1.0.0 sarebbe comparsa come «v1.0»).

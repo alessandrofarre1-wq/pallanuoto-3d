@@ -27,7 +27,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   `replay-ui-v047`, `gioco-fermo-v050`. Numeri: partita simulata identica alla v0.99;
   dal gol alla ripresa 10,58 s; leggibilità in 18 scenari (palla almeno 4,18 px, testa del marcatore nell'esultanza almeno 2,41
   volte quella dell'azione TV, tiratore nella linea di tiro almeno 1,73 volte, tre riprese ad almeno 0,48 rad al rilascio); iPhone:
-  esultanza 44/149.235, riprese fino a 54/147.545, gioco 67/148.655 (massimo 149.139 nelle sei viste); giro finale di `npm run prove` in corso (esito nella PR). Dopo la prima CI su GitHub: corretti un errore della
+  esultanza 44/149.235, riprese fino a 54/147.545, gioco 67/148.655 (massimo 149.139 nelle sei viste); `npm run prove` 94/94 PASS in 21,1 minuti, verifica locale e su GitHub PASS. Dopo la prima CI su GitHub: corretti un errore della
   tastiera con la scritta GOL (tasti del giocatore finto inviati alla finestra) e l'avvio lento della pagina nel browser delle prove
   (28 → 4 s, tele dei dintorni dipinte con il processore); riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Decisioni superate:
   replay di 7,6 s con il primo piano registrato alla fine, una sola ripresa dell'azione, sfondo fisso sullo schermo e nebbia

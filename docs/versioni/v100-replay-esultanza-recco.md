@@ -128,7 +128,9 @@ a ovest, la costa verso Genova. È un'ispirazione, non una copia.
 
 ## 6. Verifiche
 - `npm run lint`: PASS.
-- `npm run prove` (i 94 passi della CI in locale): giro finale in corso, esito nella PR.
+- `npm run prove` (i 94 passi della CI in locale, sul codice del commit `6f69fec`; dopo sono cambiati solo l'etichetta della
+  versione e un commento): 94 PASS, 0 FAIL in 21,1 minuti (il primo giro, prima delle correzioni sotto, 93 PASS in 59 minuti più
+  `uomo-movimento` PASS a parte).
 - `npm run aspetto`: «Tutto a posto», partita identica alla v0.99, sei viste nei limiti (§5).
 - `npm run verifica -- --partite=1` (una partita normale e una con il giocatore finto, dopo le correzioni sotto): nessun errore
   nella pagina; la partita normale è identica alla v0.99 (0-11, 19 tiri, 830 s), quella con il giocatore finto finisce 1-20 con
@@ -138,20 +140,29 @@ a ovest, la costa verso Genova. È un'ispirazione, non una copia.
   34,36%, grande 37,47% fuori tolleranza: i riferimenti erano della v0.91. Le differenze guardate nei confronti sono il pubblico 3D
   e l'arbitro (v0.97), le finiture dei materiali (v0.96), un momento di gioco diverso nell'azione (il gioco è cambiato dalla v0.91)
   e, ai bordi, i dintorni. Riferimenti aggiornati con `npm run verifica:aggiorna -- --partite=0`; ripetuta la verifica, le cinque
-  immagini sono identiche al riferimento.
+  immagini sono identiche al riferimento. Dopo l'etichetta «v1.00» (sotto, §7): nel menu cambiano 34 punti, la scritta «v1.0» →
+  «v1.00», e ho aggiornato il solo riferimento del menu; nell'azione 0,25% (dentro la tolleranza) è la notizia «GOL!» in alto a
+  sinistra che sta sfumando, un'animazione della pagina che segue l'orologio vero: riferimento lasciato com'era.
 - **Due correzioni dopo la prima CI su GitHub** (la CI era sul commit `2bcd900`, le correzioni sono nel commit `6f69fec`):
   1. La CI è fallita nella verifica: «Failed to execute 'contains' on 'Node'». Il giocatore finto delle sei partite manda i tasti
      alla finestra (il bersaglio non è un elemento della pagina) e, con la scritta GOL visibile durante l'esultanza, il filtro della
      tastiera del replay andava in errore. Ora un bersaglio che non è un elemento si ferma come gli altri (`src/replay-ui.js`);
      nuovo controllo in `replay-ui-v047` (prima FAIL: il tasto arrivava al gioco con l'errore; ora PASS). Con la tastiera vera il
      bersaglio è sempre un elemento: nel gioco l'errore non si vedeva.
-  2. Le prove erano circa due volte più lente (su GitHub la verifica 10,4 → 20,7 minuti, `scatto-inizio` 5 → 22 s; qui il giro
-     completo 21 → 59 minuti). Causa: l'apertura della pagina era passata da 3,6 a 28 s nel browser delle prove, 25 s solo per
+  2. Le prove erano circa due volte più lente (qui il giro completo 21 → 59 minuti; su GitHub `scatto-inizio` 5 → 22 s e la
+     verifica 10,4 → 20,7 minuti). Causa: l'apertura della pagina era passata da 3,6 a 28 s nel browser delle prove, 25 s solo per
      dipingere l'atlante lontano dei dintorni (2048×1024, migliaia di forme) sulla tela accelerata da una scheda grafica simulata.
-     Le tre tele dei dintorni ora si dipingono con il processore (`willReadFrequently`): apertura 4,0 s. I fotogrammi costano come
-     nella v0.99 (1,3-1,9 s ogni 600 senza disegno in entrambe). Un telefono vero dipinge comunque queste tele in pochi millisecondi.
+     Le tre tele dei dintorni ora si dipingono con il processore (`willReadFrequently`): apertura 4,0 s, giro completo di nuovo
+     21,1 minuti, `scatto-inizio` su GitHub 5 s. I fotogrammi costano come nella v0.99: una partita intera senza disegno, qui,
+     81,7 s nella v0.99 e 80,2 s nella v1.00 (stesso risultato, 0-13). Un telefono vero dipinge comunque queste tele in pochi
+     millisecondi.
 - CI su GitHub del commit `2bcd900` (prima delle correzioni): le tre partite senza comandi uguali a quelle della v0.99 (0-11 con
   19 tiri, 0-14 con 26, 0-12 con 26), le tre con il giocatore finto diverse per il motivo detto sopra; esito FAIL per l'errore nella
+  pagina.
+- CI su GitHub del commit `6f69fec`: stesse sei partite, interrotta durante le immagini dal commit successivo (si ferma sempre la
+  CI vecchia). Quella macchina era più lenta in tutto (`portiere` 22 s contro 12,5 s della CI della v0.99), quindi anche la verifica
+  (circa 18 minuti).
+- CI su GitHub del commit `32e6f82`: verifica superata in 13,0 minuti (v0.99 10,4 su una macchina più veloce), nessun errore nella
   pagina. CI finale sull'ultimo commit: nella PR.
 
 ## 7. Decisioni superate
