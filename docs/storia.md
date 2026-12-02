@@ -23,12 +23,15 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   circa 1100 triangoli al posto dello sfondo, nebbia 90/520 m; risultato e premiazione che aspettano anche la diretta del gol sulla
   sirena. File: `replay.js`, `replay-regia.js`, `replay-ui.js`, `stile.css`, `menu.js`, `grafica/replay.js`,
   `grafica/replay-camera.js`, `grafica/scena.js`, nuovi `grafica/esultanza-vista.js`, `grafica/corpo-hd.js`,
-  `grafica/dintorni.js`; prove `replay-v048`, `replay-ui-v047`, `gioco-fermo-v050`. Numeri: partita simulata identica alla v0.99;
+  `grafica/dintorni.js`, `vite.config.js` (versione mostrata con due cifre, «v1.00»; dalla v1.01 `1.N.0`); prove `replay-v048`,
+  `replay-ui-v047`, `gioco-fermo-v050`. Numeri: partita simulata identica alla v0.99;
   dal gol alla ripresa 10,58 s; leggibilità in 18 scenari (palla almeno 4,18 px, testa del marcatore nell'esultanza almeno 2,41
   volte quella dell'azione TV, tiratore nella linea di tiro almeno 1,73 volte, tre riprese ad almeno 0,48 rad al rilascio); iPhone:
-  esultanza 44/149.235, riprese fino a 54/147.545, gioco 67/148.655 (massimo 149.139 nelle sei viste); @@PROVE@@ Decisioni superate:
+  esultanza 44/149.235, riprese fino a 54/147.545, gioco 67/148.655 (massimo 149.139 nelle sei viste); giro finale di `npm run prove` in corso (esito nella PR). Dopo la prima CI su GitHub: corretti un errore della
+  tastiera con la scritta GOL (tasti del giocatore finto inviati alla finestra) e l'avvio lento della pagina nel browser delle prove
+  (28 → 4 s, tele dei dintorni dipinte con il processore); riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Decisioni superate:
   replay di 7,6 s con il primo piano registrato alla fine, una sola ripresa dell'azione, sfondo fisso sullo schermo e nebbia
-  70/170 m. Non fatto: striscione «MILANO» → «RECCO» (file di Codex), opzione del replay, proposte della v0.99 (espulsioni, giri del
+  70/170 m, versione `0.xx.0` mostrata senza lo `.0` finale. Non fatto: striscione «MILANO» → «RECCO» (file di Codex), opzione del replay, proposte della v0.99 (espulsioni, giri del
   corpo, tattica in parità). [Rapporto](versioni/v100-replay-esultanza-recco.md).
 
 - **v0.99 — beduina e sciarpa coordinate, avambracci senza salti; verifica v0.93-v0.98 (Claude Code, 01/12/2026):** Ale chiede di

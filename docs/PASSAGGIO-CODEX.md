@@ -18,13 +18,26 @@ regia: `aspetto --confronta` dà la partita simulata identica alla v0.99.
   (`direzioneTV`: sotto `diversa` 0,6 rad costa `pesoDiversa` per radiante, è una preferenza; al rilascio la prova chiede
   almeno 0,4 rad tra le tre riprese, misurati almeno 0,48). `ripreseReplay()` e `ultimaRegiaReplay()` per prove e interfaccia.
 - `replay-ui.js`/`stile.css`: `mostraReplay(info,modo,riprese)` con modo `gol` (badge GOL dorato, niente barra) o `replay` (badge,
-  «2/3 · LINEA DI TIRO», tacche); `#replaySigla` fuori dal dialogo, z-index 36, senza tocchi.
+  «2/3 · LINEA DI TIRO», tacche); `#replaySigla` fuori dal dialogo, z-index 36, senza tocchi. Il filtro dei tasti in cattura
+  controlla `e.target instanceof Node` prima di `el.contains`: la scritta GOL compare anche nelle partite senza disegno della
+  verifica e il giocatore finto manda i tasti a `window` (prima della correzione «Failed to execute 'contains' on 'Node'»).
 - `grafica/dintorni.js` (nuovo) e `scena.js`: un oggetto per mare, scogli, paese, Appennino, Portofino e cielo (circa 1100 triangoli,
   prende il posto di `scene.background`); nebbia 90/520 m; hash fisso al posto del caso (la sequenza di `rndGrafica` non cambia).
+  Le tre tele si dipingono con il processore (`pennello()`, `willReadFrequently`): con la tela accelerata da SwiftShader l'atlante
+  lontano costava circa 25 s a ogni apertura della pagina nelle prove (apertura 3,6 → 28 s; ora 4,0 s).
 - `menu.js`: il risultato a fine partita aspetta anche la diretta del gol sulla sirena che precede il replay.
 - Prove: `tests/replay-v048.mjs` riscritta per il nuovo ordine (esultanza, tre riprese, leggibilità in 18 scenari, budget anche
-  nell'esultanza con il modello suddiviso); `tests/replay-ui-v047.mjs` estesa ai due modi, alle tacche e alla sigla. `arena.js`
-  (striscione «MILANO») non toccato.
+  nell'esultanza con il modello suddiviso); `tests/replay-ui-v047.mjs` estesa ai due modi, alle tacche, alla sigla e al tasto
+  inviato alla finestra; `tests/gioco-fermo-v050.mjs` aspetta l'inizio del replay invece di 1,2 s fissi. `arena.js` (striscione
+  «MILANO») non toccato.
+- Immagini di riferimento di `npm run verifica` aggiornate dopo il controllo dei confronti (erano della v0.91, prima del pubblico 3D,
+  dell'arbitro e dei dintorni): ora la verifica locale le trova identiche. Nella CI di GitHub, senza i caratteri aggiuntivi, il menu
+  differisce già del 4% (anche nella v0.99): lì restano avvisi non bloccanti.
+- Le partite della verifica con il giocatore finto non sono più uguali a quelle della v0.99: la scritta GOL dell'esultanza azzera e
+  ferma i suoi tasti come prima il replay. Le partite senza comandi sono identiche.
+- Versioni dalla v1.00: `npm version 1.N.0 --no-git-tag-version` (v1.01 = `1.1.0`, v1.10 = `1.10.0`: semver non ammette lo zero
+  davanti). `vite.config.js` mostra sempre due cifre dopo il punto («v1.00», «v1.01»; prima toglieva solo lo `.0` finale e la
+  1.0.0 sarebbe comparsa come «v1.0»).
 
 ---
 

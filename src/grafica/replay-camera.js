@@ -287,7 +287,8 @@ function posizioneVista(camera,piano,vista,V,u,dest){
 // Sceglie una volta l'angolo della ripresa 'linea' o 'porta' (alla prima immagine, con la fascia dell'interfaccia già misurata).
 // d: punti,n = da tenere in vista; palla,nPalla,raggio = palla nella ripresa; tiratore,mano,arrivo = [x,y,z] al rilascio e della
 // palla in porta (mano null se il marcatore non è noto); bersagli = punti da non coprire; ostacoli = teste e radici degli altri;
-// evita = direzione della ripresa TV al rilascio (facoltativa): la linea di tiro se ne allontana di almeno REGIA_REPLAY.linea.diversa
+// evita = direzione della ripresa TV al rilascio (facoltativa): la linea di tiro preferisce restarne lontana (sotto
+// REGIA_REPLAY.linea.diversa paga pesoDiversa per radiante mancante; è un costo, non un divieto)
 export function preparaVistaReplay(camera,piano,vista,d){
   aggiornaFascia(camera,piano);
   const P=REGIA_REPLAY[vista], dir=Math.sign(d.dir)||1, centroV=centroPunti(d.punti,d.n);

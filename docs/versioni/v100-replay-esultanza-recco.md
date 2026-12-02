@@ -127,7 +127,32 @@ a ovest, la costa verso Genova. È un'ispirazione, non una copia.
   chiamata in più; il pubblico, che usa il margine che resta, ha circa 1100 triangoli in meno.
 
 ## 6. Verifiche
-@@VERIFICHE@@
+- `npm run lint`: PASS.
+- `npm run prove` (i 94 passi della CI in locale): giro finale in corso, esito nella PR.
+- `npm run aspetto`: «Tutto a posto», partita identica alla v0.99, sei viste nei limiti (§5).
+- `npm run verifica -- --partite=1` (una partita normale e una con il giocatore finto, dopo le correzioni sotto): nessun errore
+  nella pagina; la partita normale è identica alla v0.99 (0-11, 19 tiri, 830 s), quella con il giocatore finto finisce 1-20 con
+  50 tiri (v0.99: 1-15, 58). La differenza viene dai comandi: durante l'esultanza la scritta GOL azzera e ferma i tasti del
+  giocatore finto come prima faceva il replay; senza comandi la partita è la stessa.
+- Immagini (`npm run verifica -- --partite=0`): menu 0,01% (dentro la tolleranza), scatto 42,38%, azione 60,95%, iPhone piccolo
+  34,36%, grande 37,47% fuori tolleranza: i riferimenti erano della v0.91. Le differenze guardate nei confronti sono il pubblico 3D
+  e l'arbitro (v0.97), le finiture dei materiali (v0.96), un momento di gioco diverso nell'azione (il gioco è cambiato dalla v0.91)
+  e, ai bordi, i dintorni. Riferimenti aggiornati con `npm run verifica:aggiorna -- --partite=0`; ripetuta la verifica, le cinque
+  immagini sono identiche al riferimento.
+- **Due correzioni dopo la prima CI su GitHub** (la CI era sul commit `2bcd900`, le correzioni sono nel commit `6f69fec`):
+  1. La CI è fallita nella verifica: «Failed to execute 'contains' on 'Node'». Il giocatore finto delle sei partite manda i tasti
+     alla finestra (il bersaglio non è un elemento della pagina) e, con la scritta GOL visibile durante l'esultanza, il filtro della
+     tastiera del replay andava in errore. Ora un bersaglio che non è un elemento si ferma come gli altri (`src/replay-ui.js`);
+     nuovo controllo in `replay-ui-v047` (prima FAIL: il tasto arrivava al gioco con l'errore; ora PASS). Con la tastiera vera il
+     bersaglio è sempre un elemento: nel gioco l'errore non si vedeva.
+  2. Le prove erano circa due volte più lente (su GitHub la verifica 10,4 → 20,7 minuti, `scatto-inizio` 5 → 22 s; qui il giro
+     completo 21 → 59 minuti). Causa: l'apertura della pagina era passata da 3,6 a 28 s nel browser delle prove, 25 s solo per
+     dipingere l'atlante lontano dei dintorni (2048×1024, migliaia di forme) sulla tela accelerata da una scheda grafica simulata.
+     Le tre tele dei dintorni ora si dipingono con il processore (`willReadFrequently`): apertura 4,0 s. I fotogrammi costano come
+     nella v0.99 (1,3-1,9 s ogni 600 senza disegno in entrambe). Un telefono vero dipinge comunque queste tele in pochi millisecondi.
+- CI su GitHub del commit `2bcd900` (prima delle correzioni): le tre partite senza comandi uguali a quelle della v0.99 (0-11 con
+  19 tiri, 0-14 con 26, 0-12 con 26), le tre con il giocatore finto diverse per il motivo detto sopra; esito FAIL per l'errore nella
+  pagina. CI finale sull'ultimo commit: nella PR.
 
 ## 7. Decisioni superate
 - Replay del gol 7,6 s (1,2 diretta + 5,2 replay con primo piano registrato dell'esultanza + 1,2 ripresa) → 10,6 s (0,6 rete +
@@ -140,6 +165,9 @@ a ovest, la costa verso Genova. È un'ispirazione, non una copia.
 - Sfondo: gradiente fisso sullo schermo e nebbia 70/170 m → dintorni di Punta Sant'Anna con il cielo legato all'orizzonte e nebbia
   90/520 m.
 - Risultato e premiazione dopo il solo replay → anche dopo la diretta e l'esultanza che lo precedono.
+- Versione `0.xx.0` mostrata togliendo lo `.0` finale (la 1.0.0 sarebbe comparsa come «v1.0») → versione `1.N.0` dalla v1.00 (la
+  v1.01 sarà `1.1.0`, perché il numero non può cominciare con zero), mostrata in home e in pausa sempre con due cifre: «v1.00»
+  (`vite.config.js`).
 
 ## 8. Non fatto
 - Striscione «MILANO» → «RECCO» (file di Codex, cambia le foto): da decidere con Ale.

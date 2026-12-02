@@ -19,6 +19,8 @@ completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in
 - Sfondo: gradiente fisso sullo schermo (`scene.background`) e nebbia 70/170 m → dintorni di Punta Sant'Anna in un solo oggetto,
   cielo legato all'orizzonte, nebbia 90/520 m.
 - Risultato e premiazione che aspettavano solo il replay → aspettano anche la diretta del gol sulla sirena che lo precede.
+- Versione `0.xx.0` mostrata togliendo lo `.0` finale (la 1.0.0 sarebbe comparsa come «v1.0») → dalla v1.00 versione `1.N.0` (v1.01 =
+  `1.1.0`) mostrata sempre con due cifre dopo il punto («v1.00», «v1.01»; `vite.config.js`).
 
 ## v0.99 — beduina, sciarpa e avambracci senza salti
 

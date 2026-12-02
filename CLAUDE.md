@@ -14,8 +14,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 ## Come lavorare
 - **Prima di ogni sviluppo**: Ale lavora anche con Codex. Scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice
   ATTUALE dei file coinvolti; se il codice non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 0.xx.0 --no-git-tag-version`: `package.json` e lock sono
-  l'unica fonte, il gioco la mostra in home e in pausa) e ha il titolo «v0.xx: …». Ogni PR: rapporto in `docs/versioni/`, una voce
+- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: dalla v1.00 la v1.01 è `1.1.0`,
+  la v1.10 è `1.10.0`, perché il numero non può cominciare con zero; `package.json` e lock sono l'unica fonte, il gioco la mostra in
+  home e in pausa sempre con due cifre, «v1.01») e ha il titolo «v1.xx: …». Ogni PR: rapporto in `docs/versioni/`, una voce
   in cima a «Versioni dopo il riordino» in `docs/storia.md` (richiesta di Ale, cambiamenti, file, numeri misurati, decisioni
   superate, verifiche, non fatto) e aggiornamento qui delle sezioni toccate; ogni decisione cambiata va segnalata nella PR e in
   `docs/decisioni-superate.md`.
@@ -293,6 +294,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   tribuna il paese ligure con campanile, viadotto e ulivi, poi l'Appennino; Portofino con Camogli a est, la costa verso Genova a
   ovest. Un solo oggetto (circa 1100 triangoli) con il cielo legato all'orizzonte, al posto di `scene.background`; nebbia 90/520 m
   (vasca, tribune e pubblico senza nebbia). Disegni con un hash fisso, mai `rndGrafica` (la sequenza di arena, corpi e acqua resta).
+  Le tele si dipingono con il processore (`willReadFrequently`): con la tela accelerata il browser delle prove apriva la pagina in
+  28 s invece di 4.
 - Esultanza v1.00 (Ale: «nell'esultanza puoi utilizzare anche un modello con più triangoli»; `grafica/corpo-hd.js`, `ESULTANZA_HD`):
   nel solo primo piano dal vivo il marcatore è la sua maglia suddivisa dove la sagoma era spigolosa (8366 → 16.592 triangoli;
   vertici, uv, pesi e forme del viso originali, nessun file nuovo), solo se la scena senza pubblico resta sotto 136.000 triangoli
@@ -483,6 +486,8 @@ disegno e regia: partita simulata identica alla v0.99 (`aspetto --confronta`), a
 schermi: esultanza in vista senza scatti, tre riprese con testa, mano e palla leggibili, angolature diverse, camera sopra la vasca)
 e `npm run replay-ui`. Numeri: dal gol alla ripresa 10,58 s; palla almeno 4,18 px, testa dell'esultanza almeno 2,41 volte
 quella della TV, tre riprese ad almeno 0,48 rad al rilascio (18 scenari); iPhone: esultanza con il marcatore suddiviso 44/149.235,
-riprese fino a 54/147.545, gioco 67/148.655 e massimo 149.139 nelle sei viste. @@PROVE@@ Proposte aperte ad Ale: striscione «MILANO» → «RECCO» (`arena.js`, file di Codex, cambia le
-foto), opzione del replay (completo, breve, spento) e le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
+riprese fino a 54/147.545, gioco 67/148.655 e massimo 149.139 nelle sei viste. Prove: giro finale di `npm run prove` in corso, esito nella PR. Dopo la prima CI su GitHub corretti un errore della tastiera
+con la scritta GOL (tasto inviato alla finestra dal giocatore finto della verifica) e l'avvio lento della pagina nelle prove;
+riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Proposte aperte ad Ale: striscione «MILANO» → «RECCO»
+(`arena.js`, file di Codex, cambia le foto), opzione del replay (completo, breve, spento) e le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
 parità).
