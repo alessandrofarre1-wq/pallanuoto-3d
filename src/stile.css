@@ -1119,6 +1119,24 @@ body.replay :is(#hud,#espulsioni,#tac,#cronaca,#qte,#fight,#player,#tCambi,#tLog
 .replay-progresso i{display:block;width:100%;height:100%;background:var(--r-ciano);transform:scaleX(var(--replay-progresso,0));transform-origin:left center}
 #replaySalta{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));display:flex;align-items:center;justify-content:center;gap:9px;min-width:88px;min-height:44px;padding:10px 13px;border:1px solid #c6e5ee66;border-radius:4px;background:#091b2be8;color:#f4faff;font:800 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #replaySalta svg{width:15px;height:15px;color:var(--r-ciano);flex:none}
+/* v1.00: esultanza dal vivo (badge GOL dorato, senza barra) e riprese del replay (1/3 · TV, tacche degli stacchi nella barra) */
+#replayOverlay[data-modo="gol"] .replay-badge{background:var(--r-oro);color:#2a1d00}
+#replayOverlay[data-modo="gol"] .replay-badge svg{display:none}
+#replayOverlay[data-modo="gol"] .replay-progresso{visibility:hidden}
+.replay-ripresa{display:none;align-items:center;min-width:0;min-height:29px;padding:0 9px;border:1px solid #c6e5ee26;border-radius:4px;background:#091b2be8;color:var(--r-ciano);font-size:10px;font-weight:900;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replayOverlay[data-modo="replay"] .replay-ripresa:not(:empty){display:flex}
+.replay-progresso{position:relative}
+.replay-tacca{position:absolute;top:0;bottom:0;left:calc(var(--inizio,0) * 100%);width:2px;margin-left:-1px;background:#07131d}
+.replay-tacca[hidden]{display:none}
+/* sigla: banda inclinata con il logo che attraversa lo schermo e lo copre tutto a metà (0,62 s) */
+#replaySigla{position:fixed;inset:0;z-index:36;pointer-events:none;overflow:hidden;visibility:hidden}
+#replaySigla.vai{visibility:visible}
+.replay-sigla-banda{position:absolute;top:-30%;bottom:-30%;left:-35%;width:170%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#57e2df 0 5%,#0a2133 5% 95%,#57e2df 95%);transform:translateX(-115%) skewX(-16deg)}
+#replaySigla.vai .replay-sigla-banda{animation:replaySigla .62s cubic-bezier(.65,0,.35,1) both}
+.replay-sigla-logo{width:min(260px,38vw);transform:skewX(16deg)}
+.replay-sigla-logo .logo{display:block;width:100%;height:auto}
+@keyframes replaySigla{0%{transform:translateX(-115%) skewX(-16deg)}45%,55%{transform:translateX(0) skewX(-16deg)}100%{transform:translateX(115%) skewX(-16deg)}}
+@media (prefers-reduced-motion:reduce){#replaySigla.vai .replay-sigla-banda{animation:replaySiglaFissa .62s linear both}@keyframes replaySiglaFissa{0%,100%{opacity:0;transform:none}40%,60%{opacity:1;transform:none}}}
 #replaySalta:focus-visible{outline:3px solid var(--r-oro);outline-offset:3px}
 #replaySalta:active{background:#17424c;border-color:var(--r-ciano)}
 @media (max-height:360px){

@@ -1,12 +1,16 @@
-// Regia del replay (v0.61). Ale, con il replay della finale olimpica: «ha senso che l'inquadratura cambi. Non come la stai
-// facendo ora che è statica». In TV: ripresa alta che gira attorno all'azione e la segue, poi dissolvenza su un primo piano a
-// pelo d'acqua del marcatore che esulta, con il nome in sovrimpressione. Qui due inquadrature:
-// 1) AZIONE: camera alta che gira da un lato del campo verso dietro il tiratore e intanto scende. A ogni fotogramma la distanza
-//    si ricalcola sulle proiezioni (palla, tiratore, portiere e porta sempre dentro la fascia libera dall'interfaccia); attorno
-//    al rilascio la ripresa si stringe sui soli punti del tiro. Resta sempre sul lato della giuria (mai girata di 180°).
-// 2) PRIMO PIANO: dopo la rete, taglio su una camera quasi a pelo d'acqua davanti al marcatore (tra più angoli quello con meno
-//    corpi in mezzo), con un lento avvicinamento e un piccolo arco laterale.
-// Non modifica fov o qualità: si muovono soltanto posizione e direzione della camera.
+// Regia del replay (v0.61, v1.00). Ale, con il replay della finale olimpica: «ha senso che l'inquadratura cambi. Non come la
+// stai facendo ora che è statica». v1.00 (Ale: «far vedere il gesto tecnico almeno tre volte da tre angolature diverse in modo
+// che si capisca cosa è successo»): lo stesso gesto in tre riprese, ognuna scelta sulla sequenza registrata.
+// 1) TV: camera alta che gira da un lato del campo verso dietro il tiratore e intanto scende. A ogni fotogramma la distanza si
+//    ricalcola sulle proiezioni (palla, tiratore, portiere e porta sempre dentro la fascia libera dall'interfaccia); attorno al
+//    rilascio la ripresa si stringe sui soli punti del tiro. Resta sempre sul lato della giuria (mai girata di 180°).
+// 2) LINEA DI TIRO: alle spalle di chi tira, un po' di lato (dalla parte della mano che tira) e in alto, verso la porta; la camera
+//    si avvicina e intanto scivola dietro il tiratore. Su una beduina o una sciarpa mostra il tiratore di fronte.
+// 3) DALLA PORTA: controcampo dall'angolo della porta, sopra l'acqua tra la linea di porta e il bordo vasca: il tiratore di fronte,
+//    il portiere di spalle e la palla che arriva.
+// Le riprese 2 e 3 non devono restare sul lato della giuria: sono controcampi dichiarati dall'etichetta. Tra più angoli si sceglie
+// quello senza corpi tra la camera e il gesto e dentro la vasca. PRIMO PIANO: l'esultanza (dal vivo dalla v1.00) inquadra la testa
+// e la mano alzata del marcatore, quasi a pelo d'acqua. Non si modificano fov o qualità: si muovono posizione e direzione.
 import * as THREE from 'three';
 import { HL, HW } from '../costanti.js';
 
@@ -22,11 +26,28 @@ export const REGIA_REPLAY=Object.freeze({
   // La fascia esclude già i pannelli con7px di margine e la testa ha un
   // involucro di20cm. Nel primo piano basta un ulteriore2% di sicurezza;
   // l'arco e il gesto muovono la ripresa senza rimpicciolire il viso.
+  // v1.00: angoli fino a 1,35 (quasi di profilo) quando un difensore sta davanti al viso; davanti/scena: un corpo nell'inquadratura
+  // più vicino alla camera di davanti × la distanza del marcatore costa fino a scena (per punto: radice e testa)
   primoPiano:Object.freeze({quota:-0.05,margine:Object.freeze([1.00,1.00]),sicurezza:1.02,arco:0.18,minimo:1.5,
-    angoli:Object.freeze([0.3,0.65,1.0,-0.3,-0.65,-1.0]),vicino:1.5})
+    angoli:Object.freeze([0.3,0.65,1.0,1.35,-0.3,-0.65,-1.0,-1.35]),vicino:1.5,davanti:1.05,scena:1.5}),
+  // v1.00. angoli: scarto dalla linea di tiro (rad; 0 = esattamente dietro chi tira o davanti alla porta); quote: altezza della
+  // camera sopra l'orizzonte (rad); finoA: quanto dell'angolo resta alla fine (la camera scivola verso la linea); scendi: quota
+  // persa durante la ripresa; carrello: distanza iniziale rispetto a quella minima (la camera si avvicina); minimo: distanza
+  // minima (m); quotaMin: altezza minima della camera (m); davanti/dietro: per la porta, quanto la camera sta davanti o dietro la
+  // linea di porta (m: dietro c'è acqua fino al bordo vasca, a 2,5 m); preferito: scarto più bello a parità di vista libera
+  // diversa/pesoDiversa (solo linea): sotto questo angolo (rad) dalla direzione della ripresa TV allo stesso istante la linea di
+  // tiro costerebbe pesoDiversa per radiante mancante: un tiro dall'ala vicina alla giuria avrebbe altrimenti la stessa angolatura
+  // della TV, solo più vicina. Gli angoli piccoli della porta (0,2 e 0,35) servono ai tiri dalle ali: la camera resta in vasca,
+  // lungo la linea di porta, invece di finire sulle tribune dietro la porta
+  linea:Object.freeze({angoli:Object.freeze([0.3,-0.3,0.46,-0.46,0.62,-0.62,0.8,-0.8]),quote:Object.freeze([0.30,0.42,0.54]),
+    finoA:0.72,scendi:0.04,carrello:1.15,minimo:2.6,quotaMin:1.15,preferito:0.42,diversa:0.6,pesoDiversa:1.2}),
+  porta:Object.freeze({angoli:Object.freeze([0.2,-0.2,0.35,-0.35,0.55,-0.55,0.75,-0.75,0.95,-0.95,1.15,-1.15,1.35,-1.35]),quote:Object.freeze([0.38,0.5,0.62,0.74]),
+    finoA:0.88,scendi:0.05,carrello:1.08,minimo:3,quotaMin:1.7,davanti:1.4,dietro:2.4,preferito:0.8})
 });
+// Limiti della camera nelle riprese 2 e 3: sopra l'acqua, dentro la vasca (fino al bordo: oltre ci sono cartelloni e tribune)
+const LIMITI=Object.freeze({x:HL+2.4,z:HW+1.6,alto:7.5});
 const su=new THREE.Vector3(0,1,0), cam=new THREE.Vector3(), camB=new THREE.Vector3(), camFit=new THREE.Vector3(), camFitB=new THREE.Vector3(), centro=new THREE.Vector3();
-const puntiPrimo=new Float32Array(14*3);
+const puntiPrimo=new Float32Array(14*3), prova=new THREE.Vector3(), provaB=new THREE.Vector3(), dirTV=new THREE.Vector3();
 
 function fasciaVisibile(){
   const fascia={...FASCIA_REPLAY};
@@ -94,7 +115,9 @@ function distanzaMinima(camera,piano,punti,n,c,lato=true,minimo=2,sicurezza=1.04
 
 // Fit prospettico minimo: trasla anche il bersaglio sui due assi dello schermo, usando tutta la fascia asimmetrica.
 // Ogni coppia di vincoli dà un limite lineare alla distanza; la posizione resta continua mentre l'orbita ruota.
-function posizioneMinima(camera,piano,punti,n,c,dest){
+// giuria: la camera resta sul lato della giuria (ripresa TV); minimo: distanza minima (m); k ≥ 1: distanza moltiplicata (carrello
+// delle riprese 2 e 3), con lo spostamento laterale ricalcolato per la nuova distanza: i punti restano tutti nella fascia.
+function posizioneMinima(camera,piano,punti,n,c,dest,{giuria=true,minimo=2,k=1}={}){
   const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/camera.zoom,th=tv*camera.aspect;
   const xmin=(2*piano.fascia.left-1)*th,xmax=(2*piano.fascia.right-1)*th;
   const ymin=(1-2*piano.fascia.bottom)*tv,ymax=(1-2*piano.fascia.top)*tv;
@@ -108,8 +131,8 @@ function posizioneMinima(camera,piano,punti,n,c,dest){
     C=Math.max(C,y+ymax*z);D=Math.min(D,y+ymin*z);zmax=Math.max(zmax,z);
   }
   const x0=(A+B)/2,y0=(C+D)/2,sx=(xmax+xmin)/2,sy=(ymax+ymin)/2;
-  const giuria=(0.5-c.z-piano.destra.z*x0-piano.alto.z*y0)/(piano.indietro.z-piano.destra.z*sx-piano.alto.z*sy);
-  const d=Math.max(2,(A-B)/(xmax-xmin),(C-D)/(ymax-ymin),zmax+camera.near*2,giuria)*1.045;
+  const lato=giuria?(0.5-c.z-piano.destra.z*x0-piano.alto.z*y0)/(piano.indietro.z-piano.destra.z*sx-piano.alto.z*sy):-Infinity;
+  const d=Math.max(minimo,(A-B)/(xmax-xmin),(C-D)/(ymax-ymin),zmax+camera.near*2,lato)*1.045*Math.max(1,k);
   return dest.copy(c).addScaledVector(piano.indietro,d).addScaledVector(piano.destra,x0-sx*d).addScaledVector(piano.alto,y0-sy*d);
 }
 
@@ -153,16 +176,27 @@ export function preparaPrimoPiano(piano,m,altri,gx,faccia){
       if(wx*wx+wz*wz<P.vicino*P.vicino){ costo+=6; continue; }      // un corpo attaccato alla camera copre tutto
       const t=(wx*vx+wy*vy+wz*vz)/l2;
       if(t<0.05||t>0.92) continue;
-      const qx=vx*t-wx,qy=vy*t-wy,qz=vz*t-wz;
-      if(qx*qx+qy*qy+qz*qz<0.45*0.45) costo+=3;
+      const qx=vx*t-wx,qy=vy*t-wy,qz=vz*t-wz, q2=qx*qx+qy*qy+qz*qz;
+      if(q2<0.45*0.45) costo+=3;
+      // v1.00, esultanza dal vivo: un corpo dentro l'inquadratura e più vicino alla camera del marcatore sembra più grande di lui e
+      // gli ruba la scena anche senza coprirlo; alla sua stessa distanza o dietro di lui va bene
+      else if(t<P.davanti&&q2<t*t*l2*0.6) costo+=P.scena*Math.min(1,(P.davanti-t)/0.35);
     }
-    if(!migliore||costo<migliore.costo) migliore={costo,ang,verso:Math.sign(a)||1};
+    // l'arco dell'esultanza allarga il tre quarti; dal quasi profilo invece torna verso il viso
+    if(!migliore||costo<migliore.costo) migliore={costo,ang,verso:(Math.abs(a)>1.1?-1:1)*(Math.sign(a)||1)};
   }
   piano.primo=migliore;
   return migliore;
 }
 
-function applicaPrimoPiano(camera,piano,m,k){
+// Piano vuoto per il solo primo piano (esultanza dal vivo): stessi vettori e stessa fascia delle riprese del replay.
+export function pianoPrimoPiano(){
+  return {indietro:new THREE.Vector3(),destra:new THREE.Vector3(),alto:new THREE.Vector3(),chiave:'',fascia:FASCIA_REPLAY,primo:null};
+}
+
+// m = [radice, testa, mano destra, mano sinistra] del marcatore in questo fotogramma; k 0..1 dentro il primo piano
+export function applicaPrimoPiano(camera,piano,m,k){
+  aggiornaFascia(camera,piano);
   const P=REGIA_REPLAY.primoPiano, pp=piano.primo, e=THREE.MathUtils.smootherstep(k,0,1);
   const ang=pp.ang+pp.verso*P.arco*e;
   // la mano più alta (quella che esulta) e la testa
@@ -186,14 +220,18 @@ function applicaPrimoPiano(camera,piano,m,k){
   return e;
 }
 
-// stato: azione 0..1 (avanzamento dell'orbita), tiro 0..1 (quanto stringere sul tiro), primo = null oppure
-// {m: 12 numeri del marcatore in questo fotogramma, k 0..1 dentro il primo piano}
+// Direzione (dalla scena verso la camera) della ripresa TV all'avanzamento u dell'orbita: la camera guarda sempre in senso opposto
+export function direzioneTV(piano,u,dest=new THREE.Vector3()){
+  const O=REGIA_REPLAY.orbita, a=THREE.MathUtils.smootherstep(THREE.MathUtils.clamp(u,0,1),0,1);
+  const giro=piano.giroDa+O.giro*a, quota=THREE.MathUtils.lerp(O.quotaDa,O.quotaA,a);
+  return dest.set(-piano.dir*Math.sin(giro)*Math.cos(quota),Math.sin(quota),Math.cos(giro)*Math.cos(quota));
+}
+
+// RIPRESA TV. stato: azione 0..1 (avanzamento dell'orbita), tiro 0..1 (quanto stringere sul tiro)
 export function applicaCameraReplay(camera,piano,stato){
   aggiornaFascia(camera,piano);
-  if(stato.primo&&piano.primo) return applicaPrimoPiano(camera,piano,stato.primo.m,stato.primo.k);
-  const O=REGIA_REPLAY.orbita, a=THREE.MathUtils.smootherstep(THREE.MathUtils.clamp(stato.azione,0,1),0,1);
-  const giro=piano.giroDa+O.giro*a, quota=THREE.MathUtils.lerp(O.quotaDa,O.quotaA,a);
-  orienta(piano,-piano.dir*Math.sin(giro)*Math.cos(quota),Math.sin(quota),Math.cos(giro)*Math.cos(quota));
+  direzioneTV(piano,stato.azione,dirTV);
+  orienta(piano,dirTV.x,dirTV.y,dirTV.z);
   cam.copy(piano.centro).addScaledVector(piano.indietro,distanzaMinima(camera,piano,piano.punti,piano.n,piano.centro));
   const w=piano.nTiro?THREE.MathUtils.clamp(stato.tiro||0,0,1):0;
   if(w>0){
@@ -205,4 +243,89 @@ export function applicaCameraReplay(camera,piano,stato){
   camera.position.copy(cam); camera.lookAt(cam.x-piano.indietro.x,cam.y-piano.indietro.y,cam.z-piano.indietro.z);
   camera.updateMatrixWorld(true);
   return 0;
+}
+
+// ---------- v1.00: riprese LINEA DI TIRO e DALLA PORTA ----------
+// Profondità massima a cui la palla resta di almeno REGIA_REPLAY.pallaMinima pixel CSS.
+function profonditaPalla(camera,raggio){
+  const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/camera.zoom;
+  return innerHeight*raggio/(tv*REGIA_REPLAY.pallaMinima*1.045);
+}
+function dentroVasca(v,vista,dir){
+  const P=REGIA_REPLAY[vista];
+  if(!(Math.abs(v.x)<=LIMITI.x&&Math.abs(v.z)<=LIMITI.z&&v.y>=P.quotaMin&&v.y<=LIMITI.alto)) return false;
+  const oltre=v.x*dir-HL;      // > 0: dietro la linea di porta
+  return vista==='porta'?oltre<=P.dietro&&oltre>=-P.davanti:oltre<=-0.5;
+}
+// Corpi tra la camera e i bersagli (segmento a meno di 45 cm); un corpo attaccato all'obiettivo copre tutto
+function coperture(v,bersagli,ostacoli){
+  let costo=0;
+  for(let i=0;i<ostacoli.length;i+=3){
+    const ox=ostacoli[i]-v.x, oy=ostacoli[i+1]-v.y, oz=ostacoli[i+2]-v.z;
+    if(ox*ox+oz*oz<1.3*1.3&&oy>-1.6){ costo+=6; continue; }
+    for(let j=0;j<bersagli.length;j+=3){
+      const bx=bersagli[j]-v.x, by=bersagli[j+1]-v.y, bz=bersagli[j+2]-v.z, l2=bx*bx+by*by+bz*bz;
+      const t=(ox*bx+oy*by+oz*bz)/l2;
+      if(t<0.05||t>0.92) continue;
+      const qx=bx*t-ox, qy=by*t-oy, qz=bz*t-oz;
+      if(qx*qx+qy*qy+qz*qz<0.45*0.45) costo+=2;
+    }
+  }
+  return costo;
+}
+// Posizione della ripresa all'avanzamento u (0..1): l'angolo scivola verso la linea di tiro (finoA), la camera scende un poco
+// e si avvicina (carrello). La distanza si ricalcola a ogni fotogramma sui punti della ripresa: tutto resta nella fascia.
+function posizioneVista(camera,piano,vista,V,u,dest){
+  const P=REGIA_REPLAY[vista], e=THREE.MathUtils.smootherstep(THREE.MathUtils.clamp(u,0,1),0,1);
+  const ang=V.base+V.a*THREE.MathUtils.lerp(1,P.finoA,e), q=V.quota-P.scendi*e;
+  orienta(piano,Math.cos(ang)*Math.cos(q),Math.sin(q),Math.sin(ang)*Math.cos(q));
+  // come la ripresa TV vicino al tiro: il punto guardato si sposta per usare tutta la fascia libera (su un telefono piccolo la
+  // fascia è stretta e asimmetrica; guardando il centro dei punti la camera si allontanava fino alle tribune)
+  return posizioneMinima(camera,piano,V.punti,V.n,V.centro,dest,{giuria:false,minimo:P.minimo,k:THREE.MathUtils.lerp(P.carrello,1,e)});
+}
+
+// Sceglie una volta l'angolo della ripresa 'linea' o 'porta' (alla prima immagine, con la fascia dell'interfaccia già misurata).
+// d: punti,n = da tenere in vista; palla,nPalla,raggio = palla nella ripresa; tiratore,mano,arrivo = [x,y,z] al rilascio e della
+// palla in porta (mano null se il marcatore non è noto); bersagli = punti da non coprire; ostacoli = teste e radici degli altri;
+// evita = direzione della ripresa TV al rilascio (facoltativa): la linea di tiro preferisce restarne lontana (sotto
+// REGIA_REPLAY.linea.diversa paga pesoDiversa per radiante mancante; è un costo, non un divieto)
+export function preparaVistaReplay(camera,piano,vista,d){
+  aggiornaFascia(camera,piano);
+  const P=REGIA_REPLAY[vista], dir=Math.sign(d.dir)||1, centroV=centroPunti(d.punti,d.n);
+  let ux=d.arrivo[0]-d.tiratore[0], uz=d.arrivo[2]-d.tiratore[2]; const l=Math.hypot(ux,uz);
+  if(l>0.3){ ux/=l; uz/=l; } else { ux=dir; uz=0; }
+  // dalla scena verso la camera: alle spalle del tiratore oppure oltre la porta
+  const base=vista==='linea'?Math.atan2(-uz,-ux):Math.atan2(uz,ux);
+  // lato della mano che tira rispetto alla linea di tiro: la camera della linea sta da quella parte (il braccio si vede di profilo)
+  const lato=d.mano?Math.sign((d.mano[0]-d.tiratore[0])*-uz+(d.mano[2]-d.tiratore[2])*ux):0;
+  const massima=profonditaPalla(camera,d.raggio);
+  let migliore=null;
+  for(const a of P.angoli) for(const quota of P.quote){
+    const V={vista,a,base,quota,centro:centroV,punti:d.punti,n:d.n};
+    let costo=0.5*Math.abs(Math.abs(a)-P.preferito)+0.8*(quota-P.quote[0]);
+    if(vista==='linea'&&lato&&-Math.sign(a)!==lato) costo+=0.3;
+    for(const u of [0,0.5,1]){
+      const v=posizioneVista(camera,piano,vista,V,u,prova);
+      if(!dentroVasca(v,vista,dir)) costo+=100;
+      let lontana=0;
+      for(let i=0;i<d.nPalla*3;i+=3) lontana=Math.max(lontana,(v.x-d.palla[i])*piano.indietro.x+(v.y-d.palla[i+1])*piano.indietro.y+(v.z-d.palla[i+2])*piano.indietro.z);
+      if(lontana>massima) costo+=4;
+      costo+=coperture(v,d.bersagli,d.ostacoli)/3;
+      if(d.evita&&P.diversa){ const scarto=piano.indietro.angleTo(d.evita); if(scarto<P.diversa) costo+=P.pesoDiversa*(P.diversa-scarto); }
+      if(u===1) costo+=0.03*provaB.copy(v).sub(centroV).length();      // a parità di tutto, più vicina
+    }
+    if(!migliore||costo<migliore.costo){ V.costo=costo; migliore=V; }
+  }
+  piano[vista]=migliore;
+  return migliore;
+}
+
+export function applicaVistaReplay(camera,piano,vista,u){
+  aggiornaFascia(camera,piano);
+  const V=piano[vista];
+  if(!V) return false;
+  posizioneVista(camera,piano,vista,V,u,cam);
+  camera.position.copy(cam); camera.lookAt(cam.x-piano.indietro.x,cam.y-piano.indietro.y,cam.z-piano.indietro.z);
+  camera.updateMatrixWorld(true);
+  return true;
 }

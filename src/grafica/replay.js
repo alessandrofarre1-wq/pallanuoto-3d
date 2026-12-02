@@ -7,10 +7,10 @@ import { comparsePerReplay } from '../panchina.js';
 import { ball3d, camera, contatti, freccia, mirino, passMark, ring, scene, schiuma, shadow } from './scena.js';
 import { gocceMesh } from './acqua-eventi.js';
 import { tempoAcqua } from './sottacqua.js';
-import { applicaCameraReplay, FASCIA_REPLAY, preparaCameraReplay, preparaPrimoPiano, REGIA_REPLAY } from './replay-camera.js';
+import { applicaCameraReplay, applicaVistaReplay, direzioneTV, FASCIA_REPLAY, preparaCameraReplay, preparaVistaReplay, REGIA_REPLAY } from './replay-camera.js';
 
-// v0.63 (punto 10, esultanza più lunga): archivio di 4,2 s (prima 3,5) e clip fino a 3,6 s (prima 3), perché dopo la rete si
-// registra 1,15 s di esultanza invece di 0,56 senza togliere azione prima del gol
+// v0.63: archivio di 4,2 s e clip fino a 3,6 s. v1.00: la clip si fissa all'inizio dell'esultanza (0,6 s dopo la rete), così
+// l'archivio conserva 3,6 s di azione prima del gol anche se la diretta ora dura 2,4 s
 const HZ=30, PASSO=1/HZ, CAPACITA=Math.ceil(4.2*HZ)+1, SECONDI_CLIP=3.6;
 const MAX_CLIP=Math.ceil(SECONDI_CLIP*HZ)+3, MAX_TEXTURE=32, TRASFORMA=11;
 const corpi=[...allPlayers,...comparsePerReplay];
@@ -22,14 +22,23 @@ const metadati=new Int32Array(CAPACITA*META), metaClip=new Int32Array(MAX_CLIP*M
 const numeri=new Uint16Array(CAPACITA*corpi.length), numeriClip=new Uint16Array(MAX_CLIP*corpi.length);
 const nomi=new Array(CAPACITA*corpi.length).fill(null),nomiClip=new Array(MAX_CLIP*corpi.length).fill(null);
 const posizioni=new Float32Array(CAPACITA*POSIZIONI), posizioniClip=new Float32Array(MAX_CLIP*POSIZIONI);
-const tempoSchermo=new Float64Array(MAX_CLIP);
 const puntiPrincipali=new Float32Array((MAX_CLIP*32+16)*3), puntiTiro=new Float32Array(puntiPrincipali.length);
 const puntiPalla=new Float32Array(MAX_CLIP*3);
-// v0.61: il replay è diviso in due inquadrature (replay-camera.js): l'azione fino a poco dopo la rete (TAGLIO s dopo il gol) occupa
-// la prima parte dello schermo (QUOTA_AZIONE), il primo piano di chi esulta il resto, al rallentatore.
-// v0.63 (Ale: «esultanza più lunga nel replay»): 1,15 s registrati dopo la rete (prima 0,56) e primo piano al 38% del replay
-// (prima 30%): circa 2 s di schermo per l'esultanza
-const TAGLIO=0.1, QUOTA_AZIONE=0.62, DOPO_GOL=1.15, m12=new Float64Array(12);
+const puntiLinea=new Float32Array(puntiPrincipali.length), puntiPorta=new Float32Array(puntiPrincipali.length);
+const pallaLinea=new Float32Array(MAX_CLIP*3), pallaPorta=new Float32Array(MAX_CLIP*3);
+// v1.00 (Ale: «far vedere il gesto tecnico almeno tre volte da tre angolature diverse in modo che si capisca cosa è successo»;
+// «prima farei l'esultanza e poi farei partire i replay»): l'esultanza è in diretta (replay-regia.js), il replay mostra il gesto
+// in tre riprese (replay-camera.js). schermo = secondi di schermo (in proporzione: in tutto TEMPI_REPLAY.clip); prima/dopo =
+// secondi registrati prima del rilascio e dopo la rete; lento = rallentatore in più (1 = il doppio del tempo) nel volo della palla,
+// attorno al rilascio e attorno alla rete. Prima (v0.61-v0.99): una ripresa TV dell'azione (62% del replay) e il primo piano del
+// marcatore, con 1,15 s registrati dopo la rete.
+export const RIPRESE_REPLAY=Object.freeze([
+  Object.freeze({vista:'tv',etichetta:'TV',schermo:2.8,prima:2.4,dopo:0.4,lento:Object.freeze({volo:0.9,ril:0,gol:0})}),
+  Object.freeze({vista:'linea',etichetta:'LINEA DI TIRO',schermo:2.2,prima:0.8,dopo:0.25,lento:Object.freeze({volo:0.6,ril:1.4,gol:0})}),
+  Object.freeze({vista:'porta',etichetta:'DALLA PORTA',schermo:2.0,prima:0.6,dopo:0.35,lento:Object.freeze({volo:0.5,ril:0.6,gol:1.2})}),
+]);
+// secondi registrati dopo la rete: la palla nella rete e il primo gesto del marcatore
+const DOPO_GOL=0.5, MINIMO_PRIMA=Object.freeze({tv:0.9,linea:0.35,porta:0.3});
 const nomiBersagli=['palla','testa','manoDestra','manoSinistra','tiratore','portaBassoSinistra','portaAltoSinistra','portaBassoDestra','portaAltoDestra'];
 const bersagliUltimi=new Float64Array(nomiBersagli.length*6), posizioneCameraUltima=new Float64Array(3);
 let nodi=[], numerici=[], materiali=[], scheletri=[], skinned=[], derivati=[], riferimenti=[], effetti=[], istanze=[];
@@ -40,7 +49,7 @@ let mappe=[], mappeClip=[], mappeAttuali=[];
 let stride=0, testa=0, count=0, countClip=0, tempo=0, accumulo=PASSO, inDisegno=false;
 const textureCongelate=[];
 let eventi={ricezione:null,rilascio:null,gol:null}, infoClip=null, pianoCamera=null, marcatore=-1;
-let reazioneIdentificata=false, ultimoDisegno=null, taglio=null;
+let ultimoDisegno=null, riprese=[];
 
 function liberaMappe(a){
   for(let i=0;i<a.length;i++){
@@ -58,11 +67,14 @@ function pulisciTexture(tutte=false){
 function svuotaArchivio(){
   liberaMappe(mappe); testa=0; count=0; accumulo=PASSO;
 }
+// v1.00: solo l'archivio circolare. Un buco nella registrazione (esultanza disegnata dal vivo, prove senza disegno) non deve
+// unire due azioni, ma la clip già fissata per il replay in arrivo resta intatta.
+export function svuotaArchivioReplay(){ svuotaArchivio(); }
 export function azzeraArchivioReplay(){
   svuotaArchivio(); liberaMappe(mappeClip); countClip=0; tempo=0;
   pulisciTexture(true);
   eventi={ricezione:null,rilascio:null,gol:null}; infoClip=null; pianoCamera=null; marcatore=-1;
-  reazioneIdentificata=false; ultimoDisegno=null;
+  ultimoDisegno=null; riprese=[];
   nomi.fill(null);nomiClip.fill(null);
 }
 
@@ -244,7 +256,7 @@ export function preparaClipReplay(info={}){
       }
     }
   }
-  // Poco più di un secondo reale dopo il gol (DOPO_GOL) conserva anche l'esultanza, senza inventare pose.
+  // Mezzo secondo reale dopo il gol (DOPO_GOL): la palla in rete e il primo gesto del marcatore, senza inventare pose.
   const fine=gol>=0?tempi[indice(gol)]+DOPO_GOL:tempi[indice(count-1)]-0.1;
   let ultimo=count-1;
   while(ultimo>1&&tempi[indice(ultimo)]>fine+1e-9) ultimo--;
@@ -295,98 +307,144 @@ function applica(a,b,k){
   }
 }
 
+// Peso del rallentatore: secondi di schermo per secondo registrato, prima della normalizzazione sulla durata della ripresa
+function pesoRipresa(R,t,ril,gol){
+  const L=R.lento, S=THREE.MathUtils.smootherstep;
+  return 1+L.volo*S(t,ril-0.22,ril+0.03)*(1-S(t,gol,gol+0.12))
+    +L.ril*S(t,ril-0.3,ril-0.05)*(1-S(t,ril+0.08,ril+0.3))
+    +L.gol*S(t,gol-0.3,gol-0.06)*(1-S(t,gol+0.04,gol+0.25));
+}
+// Finestra registrata di una ripresa e tempo di schermo cumulato (T secondi registrati, S schermo). Se la finestra intera
+// andrebbe più veloce del vero, si accorcia l'inizio (mai oltre MINIMO_PRIMA prima del rilascio): il replay non accelera.
+function preparaRipresa(R,ril,gol,fine){
+  const t1=Math.min(fine,gol+R.dopo);
+  let t0=Math.max(0,ril-R.prima);
+  if(R.vista==='tv'&&eventi.ricezione!==null) t0=Math.max(t0,eventi.ricezione-0.55);
+  const limite=Math.max(0,Math.min(t1-0.3,ril-MINIMO_PRIMA[R.vista]));
+  const integra=da=>{ let w=0; const n=24, h=(t1-da)/n; for(let i=0;i<n;i++) w+=pesoRipresa(R,da+(i+0.5)*h,ril,gol)*h; return w; };
+  for(let i=0;i<6&&t0<limite;i++){
+    const eccesso=integra(t0)-R.schermo;
+    if(eccesso<=0) break;
+    t0=Math.min(limite,t0+eccesso);
+  }
+  t0=Math.min(t0,Math.max(0,t1-0.3));
+  const T=[t0];
+  for(let f=0;f<countClip;f++){ const t=tempiClip[f]-tempiClip[0]; if(t>t0+1e-6&&t<t1-1e-6) T.push(t); }
+  T.push(t1);
+  const S=new Float64Array(T.length);
+  for(let i=1;i<T.length;i++) S[i]=S[i-1]+(T[i]-T[i-1])*pesoRipresa(R,(T[i]+T[i-1])/2,ril,gol);
+  return {...R,t0,t1,T:Float64Array.from(T),S,p0:0,p1:1};
+}
+// Frazione di schermo della ripresa R già passata all'istante registrato t (0..1)
+function avanzamentoRipresa(R,t){
+  const T=R.T, S=R.S;
+  if(t<=T[0]) return 0;
+  if(t>=T[T.length-1]) return 1;
+  let j=0; while(j<T.length-2&&T[j+1]<t) j++;
+  const k=(t-T[j])/Math.max(1e-9,T[j+1]-T[j]);
+  return (S[j]+(S[j+1]-S[j])*k)/Math.max(1e-9,S[S.length-1]);
+}
+// indice del fotogramma registrato più vicino al tempo t
+function fotogramma(t){
+  let f=0; while(f<countClip-1&&tempiClip[f+1]-tempiClip[0]<=t) f++;
+  if(f<countClip-1&&tempiClip[f+1]-tempiClip[0]-t<t-(tempiClip[f]-tempiClip[0])) f++;
+  return f;
+}
+function posizioneCorpo(f,i,o){ const b=f*POSIZIONI+i*12+o; return [posizioniClip[b],posizioniClip[b+1],posizioniClip[b+2]]; }
+
 function preparaRegia(info){
   infoClip=info||{}; marcatore=corpi.findIndex(p=>p.uid===infoClip.uid);
   const dir=Math.sign(infoClip.dir)||1, gx=dir*HL;
   const offsetPalla=nodi.find(n=>n.oggetto===ball3d).offset;
   const portiere=corpi.findIndex(p=>p.isGK&&(marcatore>=0?p.team!==corpi[marcatore].team:p.team.dir===-dir));
-  let n=0,nTiro=0,nPalla=0,minDist=Infinity,maxZ=0;
-  const aggiungi=(dest,x,y,z)=>{
-    let i=dest===puntiPrincipali?n++:nTiro++;
-    i*=3;dest[i]=x;dest[i+1]=y;dest[i+2]=z;
-  };
-  const sfera=(dest,x,y,z,r)=>{
-    aggiungi(dest,x,y,z);
-    aggiungi(dest,x-r,y,z);aggiungi(dest,x+r,y,z);
-    aggiungi(dest,x,y-r,z);aggiungi(dest,x,y+r,z);
-    aggiungi(dest,x,y,z-r);aggiungi(dest,x,y,z+r);
-  };
-  const porta=dest=>{for(const y of [-0.06,GH+0.1])for(const z of [-GW-0.12,GW+0.12])aggiungi(dest,gx,y,z);};
-  porta(puntiPrincipali);
   const fineClip=tempiClip[countClip-1]-tempiClip[0];
-  taglio=eventi.gol!==null&&eventi.gol+TAGLIO<fineClip-0.15?eventi.gol+TAGLIO:null;
-  reazioneIdentificata=marcatore>=0&&taglio!==null;
-  const inizioTiro=eventi.rilascio!==null?eventi.rilascio-REGIA_REPLAY.stretta.prima:Infinity;
-  for(let f=0;f<countClip;f++){
-    const t=tempiClip[f]-tempiClip[0], dopo=taglio!==null&&t>=taglio-PASSO;
-    const capGiusto=identitaCorretta(f);
-    const visibile=marcatore>=0&&!!clip[f*stride+riferimenti[marcatore].offset+10];
-    if(dopo&&(!capGiusto||!visibile)) reazioneIdentificata=false;
-    // l'azione si inquadra fino al taglio; la ripresa del tiro solo dal rilascio in poi
-    if(taglio!==null&&t>taglio+PASSO) continue;
-    const bp=f*stride+offsetPalla;
-    puntiPalla.set(clip.subarray(bp,bp+3),nPalla++*3);
-    for(const dest of t>=inizioTiro-PASSO?[puntiPrincipali,puntiTiro]:[puntiPrincipali]){
-      const b=f*stride+offsetPalla;
-      sfera(dest,clip[b],clip[b+1],clip[b+2],0.23);
-      if(marcatore>=0){
-        const p=f*POSIZIONI+marcatore*12;
-        aggiungi(dest,posizioniClip[p],posizioniClip[p+1],posizioniClip[p+2]);
-        sfera(dest,posizioniClip[p+3],posizioniClip[p+4],posizioniClip[p+5],0.24);
-        aggiungi(dest,posizioniClip[p+6],posizioniClip[p+7],posizioniClip[p+8]);
-        aggiungi(dest,posizioniClip[p+9],posizioniClip[p+10],posizioniClip[p+11]);
-        minDist=Math.min(minDist,HL-posizioniClip[p]*dir);maxZ=Math.max(maxZ,Math.abs(posizioniClip[p+2]));
-      }else{
-        const sx=Number.isFinite(infoClip.tiroX)?infoClip.tiroX:gx-dir*5,sz=Number.isFinite(infoClip.tiroZ)?infoClip.tiroZ:0;
-        sfera(dest,sx,0.8,sz,0.5);
-      }
-      if(portiere>=0){const p=f*POSIZIONI+portiere*12+3;sfera(dest,posizioniClip[p],posizioniClip[p+1],posizioniClip[p+2],0.22);}
+  // istanti di riferimento anche senza eventi riconosciuti (gol senza tiratore, rimpallo): la fine della clip e mezzo secondo prima
+  const gol=eventi.gol!==null?eventi.gol:Math.max(0,fineClip-0.1);
+  const ril=eventi.rilascio!==null?eventi.rilascio:Math.max(0,gol-0.45);
+  riprese=RIPRESE_REPLAY.map(R=>preparaRipresa(R,ril,gol,fineClip));
+  const totale=riprese.reduce((n,R)=>n+R.schermo,0);
+  let p=0;for(const R of riprese){ R.p0=p; p+=R.schermo/totale; R.p1=p; }
+  riprese[riprese.length-1].p1=1;
+  const pallaIn=f=>{ const b=f*stride+offsetPalla; return [clip[b],clip[b+1],clip[b+2]]; };
+  const raggioPalla=ball3d.geometry.parameters.radius*ball3d.getWorldScale(punto).x;
+  const contatori={tv:0,tiro:0,palla:0,linea:0,porta:0,pallaLinea:0,pallaPorta:0};
+  const aggiungi=(dest,nome,x,y,z)=>{ const i=contatori[nome]++*3; dest[i]=x;dest[i+1]=y;dest[i+2]=z; };
+  const sfera=(dest,nome,x,y,z,r)=>{
+    aggiungi(dest,nome,x,y,z);
+    aggiungi(dest,nome,x-r,y,z);aggiungi(dest,nome,x+r,y,z);
+    aggiungi(dest,nome,x,y-r,z);aggiungi(dest,nome,x,y+r,z);
+    aggiungi(dest,nome,x,y,z-r);aggiungi(dest,nome,x,y,z+r);
+  };
+  const porta=(dest,nome)=>{for(const y of [-0.06,GH+0.1])for(const z of [-GW-0.12,GW+0.12])aggiungi(dest,nome,gx,y,z);};
+  // corpo del tiratore (o un segnaposto sul punto di tiro), palla e testa del portiere in un fotogramma
+  const corpoTiro=(dest,nome,f)=>{
+    if(marcatore>=0){
+      const q=f*POSIZIONI+marcatore*12;
+      aggiungi(dest,nome,posizioniClip[q],posizioniClip[q+1],posizioniClip[q+2]);
+      sfera(dest,nome,posizioniClip[q+3],posizioniClip[q+4],posizioniClip[q+5],0.24);
+      aggiungi(dest,nome,posizioniClip[q+6],posizioniClip[q+7],posizioniClip[q+8]);
+      aggiungi(dest,nome,posizioniClip[q+9],posizioniClip[q+10],posizioniClip[q+11]);
+    }else{
+      const sx=Number.isFinite(infoClip.tiroX)?infoClip.tiroX:gx-dir*5,sz=Number.isFinite(infoClip.tiroZ)?infoClip.tiroZ:0;
+      sfera(dest,nome,sx,0.8,sz,0.5);
     }
+    if(portiere>=0){const q=f*POSIZIONI+portiere*12+3;sfera(dest,nome,posizioniClip[q],posizioniClip[q+1],posizioniClip[q+2],0.22);}
+  };
+  const [tv,linea,vistaPorta]=riprese;
+  porta(puntiPrincipali,'tv');
+  const inizioTiro=eventi.rilascio!==null?eventi.rilascio-REGIA_REPLAY.stretta.prima:Infinity;
+  let minDist=Infinity,maxZ=0;
+  for(let f=0;f<countClip;f++){
+    const t=tempiClip[f]-tempiClip[0], [bx,by,bz]=pallaIn(f);
+    // RIPRESA TV: tutta la sua finestra; la stretta sul tiro solo dal rilascio in poi
+    if(t>=tv.t0-PASSO&&t<=tv.t1+PASSO){
+      aggiungi(puntiPalla,'palla',bx,by,bz);
+      for(const [dest,nome] of t>=inizioTiro-PASSO?[[puntiPrincipali,'tv'],[puntiTiro,'tiro']]:[[puntiPrincipali,'tv']]){
+        sfera(dest,nome,bx,by,bz,0.23); corpoTiro(dest,nome,f);
+      }
+      if(marcatore>=0){ const q=f*POSIZIONI+marcatore*12; minDist=Math.min(minDist,HL-posizioniClip[q]*dir); maxZ=Math.max(maxZ,Math.abs(posizioniClip[q+2])); }
+    }
+    if(t>=linea.t0-PASSO&&t<=linea.t1+PASSO){ sfera(puntiLinea,'linea',bx,by,bz,0.23); corpoTiro(puntiLinea,'linea',f); aggiungi(pallaLinea,'pallaLinea',bx,by,bz); }
+    if(t>=vistaPorta.t0-PASSO&&t<=vistaPorta.t1+PASSO){ sfera(puntiPorta,'porta',bx,by,bz,0.23); corpoTiro(puntiPorta,'porta',f); aggiungi(pallaPorta,'pallaPorta',bx,by,bz); }
   }
-  if(nTiro) porta(puntiTiro);
+  if(contatori.tiro) porta(puntiTiro,'tiro');
+  porta(puntiLinea,'linea');
   // La piccola diagonale non deve invertire un tiro da posizione molto laterale.
   const laterale=Number.isFinite(minDist)?Math.max(0,Math.min(0.18,minDist*0.3/(maxZ+1))):0.12;
-  const raggioPalla=ball3d.geometry.parameters.radius*ball3d.getWorldScale(punto).x;
-  pianoCamera=preparaCameraReplay(puntiPrincipali,n,puntiTiro,nTiro,dir,laterale,{punti:puntiPalla,n:nPalla,raggio:raggioPalla});
-  if(reazioneIdentificata){
-    // angolo del primo piano scelto sul fotogramma del taglio, con le teste e i corpi degli altri come possibili ostacoli
-    let f=0;while(f<countClip-1&&tempiClip[f]-tempiClip[0]<taglio)f++;
-    const base=f*POSIZIONI, altri=[];
-    for(let i=0;i<corpi.length;i++){
-      if(i===marcatore||!clip[f*stride+riferimenti[i].offset+10]) continue;
-      for(const o of [0,3]) altri.push(posizioniClip[base+i*12+o],Math.max(posizioniClip[base+i*12+o+1],0.15),posizioniClip[base+i*12+o+2]);
-    }
-    // direzione del corpo registrata: l'asse x locale del gruppo è il fronte del giocatore (updateRig in pose.js)
-    const o=f*stride+riferimenti[marcatore].offset+3;
-    qA.set(clip[o],clip[o+1],clip[o+2],clip[o+3]); punto.set(1,0,0).applyQuaternion(qA);
-    const faccia=Math.hypot(punto.x,punto.z)>0.2?Math.atan2(punto.z,punto.x):undefined;
-    if(!preparaPrimoPiano(pianoCamera,posizioniClip.subarray(base+marcatore*12,base+marcatore*12+12),altri,gx,faccia)) reazioneIdentificata=false;
+  pianoCamera=preparaCameraReplay(puntiPrincipali,contatori.tv,puntiTiro,contatori.tiro,dir,laterale,{punti:puntiPalla,n:contatori.palla,raggio:raggioPalla});
+  // dati delle riprese 2 e 3: l'angolo si sceglie al primo disegno, con la fascia dell'interfaccia già misurata
+  const fR=fotogramma(ril), fG=fotogramma(gol), fV=fotogramma((ril+gol)/2);
+  const tiratore=marcatore>=0?posizioneCorpo(fR,marcatore,0):eventi.rilascio!==null?pallaIn(fR):
+    [Number.isFinite(infoClip.tiroX)?infoClip.tiroX:gx-dir*5,0.8,Number.isFinite(infoClip.tiroZ)?infoClip.tiroZ:0];
+  let mano=null;
+  if(marcatore>=0){
+    const b=pallaIn(fR), d=posizioneCorpo(fR,marcatore,6), sn=posizioneCorpo(fR,marcatore,9);
+    mano=Math.hypot(d[0]-b[0],d[1]-b[1],d[2]-b[2])<=Math.hypot(sn[0]-b[0],sn[1]-b[1],sn[2]-b[2])?d:sn;
   }
-  tempoSchermo[0]=0;
-  let indiceTaglio=-1;
-  for(let f=1;f<countClip;f++){
-    const a=tempiClip[f-1]-tempiClip[0],b=tempiClip[f]-tempiClip[0],m=(a+b)/2;
-    let peso=1;
-    if(eventi.rilascio!==null&&eventi.gol!==null){
-      const entra=THREE.MathUtils.smootherstep(m,eventi.rilascio-0.22,eventi.rilascio+0.03);
-      const esce=1-THREE.MathUtils.smootherstep(m,eventi.gol,eventi.gol+0.12);
-      peso+=2.4*entra*esce;
-    }
-    tempoSchermo[f]=tempoSchermo[f-1]+(b-a)*peso;
-    if(taglio!==null&&indiceTaglio<0&&b>=taglio-1e-7) indiceTaglio=f;
+  const arrivo=eventi.gol!==null?pallaIn(fG):[gx,0.45,0], volo=pallaIn(fV), ostacoli=[];
+  for(let i=0;i<corpi.length;i++){
+    if(i===marcatore||!clip[fR*stride+riferimenti[i].offset+10]) continue;
+    for(const o of [0,3]){ const [x,y,z]=posizioneCorpo(fR,i,o); ostacoli.push(x,Math.max(y,0.15),z); }
   }
-  const totale=tempoSchermo[countClip-1],pre=indiceTaglio>0?tempoSchermo[indiceTaglio]:0,post=totale-pre;
-  for(let f=0;f<countClip;f++){
-    // L'azione fino al taglio occupa QUOTA_AZIONE dello schermo; il resto è il primo piano della reazione registrata.
-    tempoSchermo[f]=pre>0&&post>0?(f<=indiceTaglio?tempoSchermo[f]/pre*QUOTA_AZIONE:QUOTA_AZIONE+(tempoSchermo[f]-pre)/post*(1-QUOTA_AZIONE)):tempoSchermo[f]/totale;
-  }
+  const testa=marcatore>=0?posizioneCorpo(fR,marcatore,3):tiratore;
+  const comuni={tiratore,mano,arrivo,ostacoli,dir,raggio:raggioPalla};
+  // la linea di tiro non ripete l'angolatura che la ripresa TV ha al rilascio
+  linea.dati={...comuni,punti:puntiLinea,n:contatori.linea,palla:pallaLinea,nPalla:contatori.pallaLinea,
+    bersagli:[...arrivo,gx,0.45,0,...volo],evita:direzioneTV(pianoCamera,avanzamentoRipresa(tv,ril))};
+  vistaPorta.dati={...comuni,punti:puntiPorta,n:contatori.porta,palla:pallaPorta,nPalla:contatori.pallaPorta,
+    bersagli:[...testa,...(mano||tiratore),...volo]};
 }
 
 function campioneReplay(progresso){
   const p=THREE.MathUtils.clamp(Number.isFinite(progresso)?progresso:0,0,1);
-  let a=0;while(a<countClip-2&&tempoSchermo[a+1]<p)a++;
-  const b=a+1,k=THREE.MathUtils.clamp((p-tempoSchermo[a])/Math.max(1e-9,tempoSchermo[b]-tempoSchermo[a]),0,1);
-  return {p,a,b,k,t:THREE.MathUtils.lerp(tempiClip[a],tempiClip[b],k)-tempiClip[0]};
+  let i=0;while(i<riprese.length-1&&p>=riprese[i].p1)i++;
+  const R=riprese[i], u=THREE.MathUtils.clamp((p-R.p0)/Math.max(1e-9,R.p1-R.p0),0,1);
+  const obiettivo=u*R.S[R.S.length-1];
+  let j=0;while(j<R.T.length-2&&R.S[j+1]<obiettivo)j++;
+  const t=THREE.MathUtils.lerp(R.T[j],R.T[j+1],THREE.MathUtils.clamp((obiettivo-R.S[j])/Math.max(1e-9,R.S[j+1]-R.S[j]),0,1));
+  let a=0;while(a<countClip-2&&tempiClip[a+1]-tempiClip[0]<t)a++;
+  const b=a+1,k=THREE.MathUtils.clamp((t-(tempiClip[a]-tempiClip[0]))/Math.max(1e-9,tempiClip[b]-tempiClip[a]),0,1);
+  return {p,passo:i,vista:R.vista,u,a,b,k,t};
 }
 
 function identitaCorretta(frame){
@@ -394,14 +452,18 @@ function identitaCorretta(frame){
     (!infoClip.nome||nomiClip[frame*corpi.length+marcatore]===infoClip.nome);
 }
 
-function primoPianoAttivo(s){ return reazioneIdentificata&&taglio!==null&&s.t>=taglio; }
-function descriviRegia(s,cameraK=0){
+function descriviRegia(s){
   const fase=eventi.gol!==null&&s.t>=eventi.gol?(s.t<eventi.gol+0.06?'gol':'reazione'):
     eventi.rilascio!==null&&s.t>=eventi.rilascio?'tiro':'ricezione';
-  const primo=primoPianoAttivo(s);
+  const R=riprese[s.passo];
   return {fase,sorgente:s.t,ricezione:eventi.ricezione,rilascio:eventi.rilascio,gol:eventi.gol,
-    taglio:primo,tempoTaglio:taglio,faseCamera:primo?'primoPiano':'principale',avvicinamento:cameraK,
+    passo:s.passo,riprese:riprese.length,vista:s.vista,etichetta:R.etichetta,faseCamera:s.vista,avanzamentoRipresa:s.u,finestra:[R.t0,R.t1],
     marcatoreIdentificato:marcatore>=0,durataClip:tempiClip[countClip-1]-tempiClip[0]};
+}
+
+// Inizio di ogni ripresa nella barra del replay (0..1), per le tacche
+export function ripreseReplay(){
+  return riprese.map(R=>({vista:R.vista,etichetta:R.etichetta,inizio:R.p0,fine:R.p1,finestra:[R.t0,R.t1]}));
 }
 
 // Senza toccare la scena: utile per collocare gli eventi nella barra del replay.
@@ -443,20 +505,20 @@ export function disegnaClipReplay(progresso,info,draw){
   try{
     applica(a,b,k);
     for(const e of effetti) e.visible=false;
-    const S=REGIA_REPLAY.stretta;
-    const tiro=eventi.rilascio!==null?THREE.MathUtils.smootherstep(s.t,eventi.rilascio-S.prima,eventi.rilascio+S.dopo):0;
-    let primo=null;
-    if(primoPianoAttivo(s)){
-      const pa=a*POSIZIONI+marcatore*12,pb=b*POSIZIONI+marcatore*12;
-      for(let j=0;j<12;j++) m12[j]=THREE.MathUtils.lerp(posizioniClip[pa+j],posizioniClip[pb+j],k);
-      primo={m:m12,k:THREE.MathUtils.clamp((s.p-QUOTA_AZIONE)/(1-QUOTA_AZIONE),0,1)};
-      // da vicino i numeri sopra le teste sarebbero enormi: nel primo piano si leggono quelli sulla cuffia
+    const R=riprese[s.passo];
+    if(R.vista==='tv'){
+      const S=REGIA_REPLAY.stretta;
+      const tiro=eventi.rilascio!==null?THREE.MathUtils.smootherstep(s.t,eventi.rilascio-S.prima,eventi.rilascio+S.dopo):0;
+      applicaCameraReplay(camera,pianoCamera,{azione:s.u,tiro});
+    }else{
+      // da vicino i numeri sopra le teste sarebbero grandi e coprirebbero il gesto: si leggono quelli sulla cuffia
       // (sono nodi registrati: il finally li riporta come erano)
       for(const p of corpi) if(p.mesh?.spr) p.mesh.spr.visible=false;
+      if(!pianoCamera[R.vista]) preparaVistaReplay(camera,pianoCamera,R.vista,R.dati);
+      applicaVistaReplay(camera,pianoCamera,R.vista,s.u);
     }
-    const cameraK=applicaCameraReplay(camera,pianoCamera,{azione:THREE.MathUtils.clamp(s.p/QUOTA_AZIONE,0,1),tiro,primo});
     scene.updateMatrixWorld(true);
-    ultimoDisegno=descriviRegia(s,cameraK);
+    ultimoDisegno=descriviRegia(s);
     const frame=k<0.5?a:b;
     ultimoDisegno.marcatoreIdentificato=identitaCorretta(frame);
     camera.position.toArray(posizioneCameraUltima);
@@ -503,11 +565,12 @@ export function diagnosticaReplay(){
     count, fotogrammi:count, clip:countClip, nodi:nodi.length, textures:textureCongelate.length,
     strideFloats:stride, falangiCompatte:nodi.filter(n=>n.soloRotazione).length, effettiRegistrati:istanze.length,
     eventi:{...eventi},marcatoreIdentificato:ultimoDisegno?.marcatoreIdentificato??(countClip>0&&identitaCorretta(0)),faseCamera:ultimoDisegno?.faseCamera||null,
+    riprese:ripreseReplay(),
     durata:count>1?tempi[(testa-1+CAPACITA)%CAPACITA]-tempi[(testa-count+CAPACITA)%CAPACITA]:0,
     durataClip:countClip>1?tempiClip[countClip-1]-tempiClip[0]:0,
     bytes:dati.byteLength+clip.byteLength+attuale.byteLength+matrici.byteLength+matriciDisegno.byteLength+tempi.byteLength+tempiClip.byteLength+
       metadati.byteLength+metaClip.byteLength+numeri.byteLength+numeriClip.byteLength+posizioni.byteLength+posizioniClip.byteLength+
-      tempoSchermo.byteLength+puntiPrincipali.byteLength+puntiTiro.byteLength+puntiPalla.byteLength+bersagliUltimi.byteLength+posizioneCameraUltima.byteLength+(nomi.length+nomiClip.length)*8+
+      puntiPrincipali.byteLength+puntiTiro.byteLength+puntiPalla.byteLength+puntiLinea.byteLength+puntiPorta.byteLength+pallaLinea.byteLength+pallaPorta.byteLength+bersagliUltimi.byteLength+posizioneCameraUltima.byteLength+(nomi.length+nomiClip.length)*8+
       istanze.reduce((n,i)=>n+i.blocchi.reduce((s,b)=>s+b.salvati.byteLength,0),0)+textureCongelate.reduce((n,r)=>n+r.tex.image.width*r.tex.image.height*4,0),
   };
 }

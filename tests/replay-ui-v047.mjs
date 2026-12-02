@@ -1,4 +1,5 @@
 // Replay UI con tocchi e tastiera reali; la simulazione resta ferma durante le misure DOM.
+// v1.00: anche i due modi della sovrimpressione (GOL nell'esultanza, REPLAY con ripresa e tacche) e la sigla con il logo.
 // Uso: node tests/replay-ui-v047.mjs [--foto]
 // Le foto facoltative finiscono in docs/immagini/v047-replay-ui-*.png.
 import assert from 'node:assert/strict';
@@ -125,6 +126,70 @@ try {
     assert.equal(await page.locator('#replayProgresso').getAttribute('aria-valuenow'), String(atteso));
   }
 
+  // v1.00: la stessa sovrimpressione ha due modi. 'gol' durante l'esultanza dal vivo: badge GOL, niente barra né ripresa.
+  // 'replay' nelle tre riprese: badge REPLAY, ripresa «2/3 · LINEA DI TIRO» accanto al punteggio, tacche degli stacchi.
+  await nascondi();
+  await page.locator('#replayFocusPrima').focus();
+  const modo = () => page.evaluate(() => {
+    const el = document.getElementById('replayOverlay'), barra = document.getElementById('replayProgresso').getBoundingClientRect();
+    return {
+      modo: el.dataset.modo, badge: document.getElementById('replayBadge').textContent, etichetta: el.getAttribute('aria-label'),
+      barra: getComputedStyle(document.getElementById('replayProgresso')).visibility,
+      ripresa: document.getElementById('replayRipresa').textContent, ripresaVisibile: getComputedStyle(document.getElementById('replayRipresa')).display !== 'none',
+      tacche: [...document.querySelectorAll('.replay-tacca')].map(t => {
+        if (getComputedStyle(t).display === 'none') return null;
+        const r = t.getBoundingClientRect();
+        return (r.left + r.width / 2 - barra.left) / barra.width;
+      }),
+      larghezza: barra.width, focus: document.activeElement.id
+    };
+  });
+  await page.evaluate(d => window.__uiV047.U.mostraReplay(d, 'gol'), info);
+  const { larghezza: _l1, ...gol } = await modo();
+  assert.deepEqual(gol, { modo: 'gol', badge: 'GOL', etichetta: 'Gol', barra: 'hidden', ripresa: '', ripresaVisibile: false, tacche: [null, null], focus: 'replaySalta' }, 'esultanza: badge GOL, senza barra, ripresa e tacche');
+  // Un tasto inviato alla finestra (come fa il giocatore finto di `npm run verifica`: il bersaglio è window, non un nodo) viene
+  // fermato prima del gioco come gli altri, senza errori. Prima della correzione: «Failed to execute 'contains'» e il tasto
+  // arrivava al gioco. Una spia registrata dopo il gioco vede solo i tasti che nessuno ha fermato.
+  const finestra = await page.evaluate(() => {
+    const arrivati = [], spia = e => arrivati.push(e.code);
+    window.addEventListener('keydown', spia);
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp', cancelable: true }));
+    window.removeEventListener('keydown', spia);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+    return { arrivati, focus: document.activeElement.id };
+  });
+  assert.deepEqual(finestra, { arrivati: [], focus: 'replaySalta' }, 'un tasto inviato alla finestra durante l’esultanza si ferma senza errori ' + JSON.stringify(finestra));
+  await page.evaluate(() => window.__uiV047.U.aggiornaReplay(.2, { passo: 0, riprese: 3, etichetta: 'TV' }));
+  assert.equal((await modo()).ripresaVisibile, false, 'nessuna ripresa indicata durante l’esultanza');
+  const riprese = [{ inizio: 0 }, { inizio: .4 }, { inizio: .714 }];
+  await page.evaluate(([d, r]) => window.__uiV047.U.mostraReplay(d, 'replay', r), [info, riprese]);
+  let m = await modo();
+  assert.ok(m.modo === 'replay' && m.badge === 'REPLAY' && m.etichetta === 'Replay del gol' && m.barra === 'visible' && m.ripresa === '' && !m.ripresaVisibile, 'replay: badge REPLAY e barra, ripresa ancora vuota ' + JSON.stringify(m));
+  assert.ok(m.tacche.every((t, i) => Math.abs(t - riprese[i + 1].inizio) * m.larghezza <= 1.5), 'tacche nella barra all’inizio della seconda e della terza ripresa ' + JSON.stringify(m.tacche));
+  for (const [passo, etichetta, atteso] of [[0, 'TV', '1/3 · TV'], [1, 'Linea di tiro', '2/3 · LINEA DI TIRO'], [2, 'Dalla porta', '3/3 · DALLA PORTA']]) {
+    await page.evaluate(([p, e]) => window.__uiV047.U.aggiornaReplay(.5, { passo: p, riprese: 3, etichetta: e }), [passo, etichetta]);
+    m = await modo();
+    assert.ok(m.ripresa === atteso && m.ripresaVisibile, 'indicazione della ripresa ' + atteso + ' ' + JSON.stringify(m));
+  }
+  await page.evaluate(() => window.__uiV047.U.aggiornaReplay(.6, { passo: 'x', riprese: 3 }));
+  assert.equal((await modo()).ripresa, '3/3 · DALLA PORTA', 'una regia incompleta non cancella la ripresa');
+  assert.equal(m.focus, 'replaySalta', 'il passaggio da GOL a REPLAY tiene il focus sul comando');
+  for (const r of [null, [{ inizio: 0 }, { inizio: 1.2 }, { inizio: NaN }], [{ inizio: 0 }, { inizio: 0 }]]) {
+    await page.evaluate(([d, x]) => window.__uiV047.U.mostraReplay(d, 'replay', x), [info, r]);
+    assert.deepEqual((await modo()).tacche, [null, null], 'nessuna tacca senza riprese valide ' + JSON.stringify(r));
+  }
+  await nascondi();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'replayFocusPrima', 'il focus torna dove era prima del gol, dopo esultanza e replay');
+  // Sigla con il logo: fuori dal dialogo, sopra il gioco ma sotto la maschera di rotazione, mai un bersaglio dei tocchi.
+  await page.evaluate(() => { window.__uiV047.U.siglaReplay(); window.__uiV047.U.siglaReplay(); });
+  const sigla = await page.evaluate(() => {
+    const s = document.getElementById('replaySigla'), c = getComputedStyle(s);
+    return { n: document.querySelectorAll('#replaySigla').length, aria: s.getAttribute('aria-hidden'), vai: s.classList.contains('vai'), visibile: c.visibility,
+      pointer: c.pointerEvents, z: +c.zIndex, ruota: +getComputedStyle(document.getElementById('ruota')).zIndex, fuori: !document.getElementById('replayOverlay').contains(s),
+      sotto: !document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#replaySigla') };
+  });
+  assert.deepEqual(sigla, { n: 1, aria: 'true', vai: true, visibile: 'visible', pointer: 'none', z: 36, ruota: 40, fuori: true, sotto: true }, 'sigla unica, decorativa e senza tocchi');
+
   // IPhone piccolo, barre Safari e margini sicuri simulati, poi iPhone 15.
   if (FOTO) fs.mkdirSync(fotoDir, { recursive: true });
   for (const [width, height] of [[667, 300], [852, 393]]) {
@@ -134,10 +199,15 @@ try {
         for (const [chiave, valore] of Object.entries(v)) document.documentElement.style.setProperty(chiave, valore + 'px');
       }, { '--sl': sl, '--sr': sr, '--st': st, '--sb': sb });
       await mostra({ ...info, nome: 'Giocatore con un cognome molto lungo da mantenere nella fascia' });
+      // v1.00: con l'indicazione più lunga della ripresa accanto al punteggio
+      await page.evaluate(() => window.__uiV047.U.aggiornaReplay(.5, { passo: 1, riprese: 3, etichetta: 'Linea di tiro' }));
       const misure = await page.evaluate(() => {
         const rett = s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
-        return { salta: rett('#replaySalta'), fascia: rett('.replay-fascia'), testa: rett('.replay-testa'), logo: rett('.replay-marchio') };
+        return { salta: rett('#replaySalta'), fascia: rett('.replay-fascia'), testa: rett('.replay-testa'), logo: rett('.replay-marchio'), ripresa: rett('#replayRipresa') };
       });
+      const ripresaIntera = await page.evaluate(() => { const r = document.getElementById('replayRipresa'); return r.textContent === '2/3 · LINEA DI TIRO' && r.scrollWidth <= r.clientWidth + 1; });
+      assert.ok(ripresaIntera && misure.ripresa.width > 0, `${width}×${height}, margini ${sl}/${sr}/${sb}: indicazione della ripresa leggibile per intero`);
+      assert.ok(misure.ripresa.right <= misure.testa.right + 0.5 && misure.ripresa.right < misure.logo.x, 'ripresa nella testata, separata dal logo');
       for (const [nome, r] of Object.entries(misure)) assert.ok(r.x >= sl && r.y >= st && r.right <= width - sr && r.bottom <= height - sb, `${width}×${height}, margini ${sl}/${sr}/${sb}: ${nome} dentro l'area sicura (${JSON.stringify(r)})`);
       assert.ok(misure.salta.width >= 44 && misure.salta.height >= 44, 'Salta ha un bersaglio di almeno 44×44 px');
       assert.ok(misure.fascia.right < misure.salta.x, 'fascia e Salta restano separati');
@@ -226,7 +296,7 @@ try {
     assert.equal(await page.evaluate(() => document.body.classList.contains('replay')), false, 'la pausa rimuove la classe replay');
   }
   assert.deepEqual(errors, [], 'nessun errore JavaScript');
-  console.log('PASS replay UI v0.47: score casa/ospite, marcatore, firme, escaping, safe area, tocchi, tastiera, salto singolo, focus, pausa e rotazione');
+  console.log('PASS replay UI v0.47-v1.00: score casa/ospite, marcatore, firme, escaping, modi GOL/REPLAY, riprese e tacche, sigla, safe area, tocchi, tastiera, salto singolo, focus, pausa e rotazione');
   await context.close();
 } finally {
   await browser?.close();

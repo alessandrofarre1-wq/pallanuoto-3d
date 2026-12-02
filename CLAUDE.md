@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v0.99). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.00). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -14,8 +14,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 ## Come lavorare
 - **Prima di ogni sviluppo**: Ale lavora anche con Codex. Scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice
   ATTUALE dei file coinvolti; se il codice non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 0.xx.0 --no-git-tag-version`: `package.json` e lock sono
-  l'unica fonte, il gioco la mostra in home e in pausa) e ha il titolo «v0.xx: …». Ogni PR: rapporto in `docs/versioni/`, una voce
+- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: dalla v1.00 la v1.01 è `1.1.0`,
+  la v1.10 è `1.10.0`, perché il numero non può cominciare con zero; `package.json` e lock sono l'unica fonte, il gioco la mostra in
+  home e in pausa sempre con due cifre, «v1.01») e ha il titolo «v1.xx: …». Ogni PR: rapporto in `docs/versioni/`, una voce
   in cima a «Versioni dopo il riordino» in `docs/storia.md` (richiesta di Ale, cambiamenti, file, numeri misurati, decisioni
   superate, verifiche, non fatto) e aggiornamento qui delle sezioni toccate; ogni decisione cambiata va segnalata nella PR e in
   `docs/decisioni-superate.md`.
@@ -66,7 +67,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Comandi: `input.js`, `controllo.js`. Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
-  `replay.js` e `replay-camera.js`, `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
+  `replay.js` e `replay-camera.js`, `esultanza-vista.js` e `corpo-hd.js` (primo piano dell'esultanza), `dintorni.js`, `sottacqua.js`,
+  `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
 - Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/bandiere.js`.
 
@@ -81,10 +83,17 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   centro (`cronaca.js`); colori con significato fisso (oro = tu e azioni richieste, rosso = sanzioni e urgenza, ciano = servizio).
 - Chiamate in parità: dopo5,5s dal possesso (compreso il viaggio), se la boa non è davvero servibile, scelte touch A/B/C/P in basso al centro (A/C/P normali, B con mano/abilità adeguate). Una scelta le nasconde; area44px, CAMBI rapido conservato; pausa nasconde le proposte. Il testo indica appoggio e avanzamento; i passaggi restano manuali.
 - Energia del selezionato: «#N Cognome», barra e percentuale sempre visibili durante il gioco (v0.78, richiesta di Ale; riquadro su telefono 170 px, iPhone piccoli 152); posto/ruolo e statistiche restano temporanei. Vale in attacco e difesa, senza mostrare un pannello grande permanente.
-- Replay del gol: 7,6 s saltabili (1,2 s diretta + 5,2 s replay + 1,2 s ripresa), motore fermo durante la clip; camera che gira di
-  circa 35° attorno all'azione e scende, poi taglio con lampo sul primo piano a pelo d'acqua del marcatore che esulta (si alza e
-  agita il pugno; 1,15 s registrati dopo la rete, 38% del replay; niente primo piano se è appena stato sostituito). Prova
-  `npm run replay`. La camera misura il raggio grafico effettivo, mantiene almeno4pxCSS in azione e il viso del primo piano almeno2× rispetto all’azione, dentro la fascia libera. La scala cartoon comune di palla e corpi viene dalle proporzioni, non dal test del replay; FOV/orbita conservati.
+- Replay del gol v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto
+  tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): 10,6 s, saltabili dall'esultanza in poi.
+  Rete in diretta 0,6 s; esultanza dal vivo fino a 2,4 s (dentro i 2,6 s regolamentari del gol: il mondo continua) in primo piano a
+  pelo d'acqua davanti al viso del marcatore (niente primo piano se è stato sostituito o a partita finita); replay a mondo fermo di
+  7 s in tre riprese dello stesso gesto, ognuna dal rilascio alla rete: TV 2,8 s (orbita di circa 32° che scende), linea di tiro
+  2,2 s (bassa dietro il tiratore, lontana dall'angolatura della TV), dalla porta 2,0 s (camera sempre sopra la vasca); lampo a ogni stacco,
+  sigla con il logo prima e dopo il replay; poi 1,2 s di ripresa. Sovrimpressione GOL nell'esultanza, REPLAY con «2/3 · LINEA DI
+  TIRO» e tacche nel replay. Risultato e premiazione aspettano diretta e replay. Prove `npm run replay` e `npm run replay-ui`. La
+  camera misura il raggio grafico effettivo: palla almeno 4 px CSS in ogni ripresa, testa, mano e palla fuori dalle
+  sovrimpressioni, viso dell'esultanza almeno 2× rispetto all'azione TV. La scala cartoon comune di palla e corpi viene dalle
+  proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
 ### Comandi
@@ -280,6 +289,17 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera; numero sulla cuffia; niente loghi o stemmi.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso completo solo in qualità alta. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
+- Dintorni v1.00 (Ale: «sembra che sia sospesa nel vuoto»; «ispirati a quella di Recco a Punta Sant'Anna»; `grafica/dintorni.js`,
+  `DINTORNI`): piscina all'aperto su una punta sul mare, ispirazione e non copia: mare, muri e scogli sotto il bordo, dietro la
+  tribuna il paese ligure con campanile, viadotto e ulivi, poi l'Appennino; Portofino con Camogli a est, la costa verso Genova a
+  ovest. Un solo oggetto (circa 1100 triangoli) con il cielo legato all'orizzonte, al posto di `scene.background`; nebbia 90/520 m
+  (vasca, tribune e pubblico senza nebbia). Disegni con un hash fisso, mai `rndGrafica` (la sequenza di arena, corpi e acqua resta).
+  Le tele si dipingono con il processore (`willReadFrequently`): con la tela accelerata il browser delle prove apriva la pagina in
+  28 s invece di 4.
+- Esultanza v1.00 (Ale: «nell'esultanza puoi utilizzare anche un modello con più triangoli»; `grafica/corpo-hd.js`, `ESULTANZA_HD`):
+  nel solo primo piano dal vivo il marcatore è la sua maglia suddivisa dove la sagoma era spigolosa (8366 → 16.592 triangoli;
+  vertici, uv, pesi e forme del viso originali, nessun file nuovo), solo se la scena senza pubblico resta sotto 136.000 triangoli
+  con 4000 di margine; una scelta per esultanza, senza sfarfallio. Gioco e replay con il modello di sempre.
 - Ambiente v0.97: pubblico veramente 3D dal pacchetto di Ale, massimo130persone. Cinque geometrie per modello: originale,4000,1200,300,180tri; mai sagome o piani per le persone. Originale esatto nei primi piani; il livello4000 protegge tutti i triangoli di testa/mani e il raccordo. PNG,23ossa,34clip per ciascuno dei4personaggi conservati; pose lontane su paletteHalf a60Hz (errore limitato a1,569mm, non una nuova animazione). Il dettaglio e la densità lontana si adattano al costo reale del resto della scena: nelle viste pesanti anche persone sopra38px possono scendere di dettaglio; non promettere originali a tutti. Pedate e file vuote davanti ai seduti lasciano spazio ai piedi delle pose originali. Fonti e strumenti in `dati-sorgente/` e `strumenti/prepara-pubblico-3d-v097.mjs`; atlante/impostori v096 rimossi dal runtime.
 - Arbitro a bordo lontano, piedi a quota0,30m,z−13,55m, cammino verso l’azione. Gli8gesti/23ossa/materiali/cartellini del pacchetto sono conservati. Corpo1984tri da lontano,7864tri originali sopra80px (ritorno sotto72), stessa skin/mixer/texture. Camera TV unica: al segnale apre dolcemente il bordo lontano e torna all’azione, palla entro la fascia utile; nessun taglio di camera in diretta. Non è sempre visibile se resta all’estremità opposta. `prepara-arbitro-dettaglio-v097.mjs` conserva la geometria originale con hash raw.
 - Budget v097: corpi dei14atleti completi e rig invariati; solo sfere conservative per il normale frustum culling, dalle influenze reali delle ossa. Si aggiornano anche le due comparse storiche dei replay a cambio concluso. Preparazione di dettaglio/budget nel callback comune del draw, incluso primo fotogramma replay. Palla: stesso raggio/materiale/fisica,720tri sotto36px,1472tri nei primi piani sopra40px; scarto geometrico sotto0,3px alla soglia. Il pubblico usa il margine residuo fino149500tri; si riduce prima lo sfondo piccolo. I vincoli Ale restano stretti <100/<150000, nessuna deroga.
@@ -456,3 +476,20 @@ anche il difensore di Ale non può allontanarsi. Proposte ad Ale, da scegliere i
 nuotando nel fischio, interferenza solo se ostacola), 2) corpo più naturale (giri oltre 300°/s 213 al minuto, passaggi nervosi tra
 disteso e dritto 43 al minuto), 3) tattica in parità (azioni di 12,5 s contro 21, movimenti senza palla, lato debole). iPhone: con il
 pubblico 3D fino a circa 149.500 triangoli, FPS da provare sul telefono di Ale.
+
+
+## Stato v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna (Claude Code)
+
+Base main `7ea1979` (v0.99), ramo `claude/gracious-rubin-rcvklk`. [Rapporto](docs/versioni/v100-replay-esultanza-recco.md). Solo
+disegno e regia: partita simulata identica alla v0.99 (`aspetto --confronta`), attesa regolamentare del gol invariata (2,6 s più
+1,2 s di ripresa). Regole sopra: replay del gol, dintorni, esultanza. Prove `npm run replay` (18 scenari in due direzioni e tre
+schermi: esultanza in vista senza scatti, tre riprese con testa, mano e palla leggibili, angolature diverse, camera sopra la vasca)
+e `npm run replay-ui`. Numeri: dal gol alla ripresa 10,58 s; palla almeno 4,18 px, testa dell'esultanza almeno 2,41 volte
+quella della TV, tre riprese ad almeno 0,48 rad al rilascio (18 scenari); iPhone: esultanza con il marcatore suddiviso 44/149.235,
+riprese fino a 54/147.545, gioco 67/148.655 e massimo 149.139 nelle sei viste. Prove: `npm run prove` 94/94 PASS in 21,1 minuti, verifica locale e su GitHub PASS. Dopo la prima CI su GitHub corretti un errore della tastiera
+con la scritta GOL (tasto inviato alla finestra dal giocatore finto della verifica) e l'avvio lento della pagina nelle prove;
+riferimenti delle immagini aggiornati dopo il controllo (erano della v0.91). Versione mostrata sempre con due cifre («v1.00»;
+dalla v1.01 `npm version 1.N.0`, regola sopra). I tempi della CI di GitHub cambiano con la macchina (qui una partita senza disegno
+costa uguale nella v0.99 e nella v1.00). Proposte aperte ad Ale: striscione «MILANO» → «RECCO»
+(`arena.js`, file di Codex, cambia le foto), opzione del replay (completo, breve, spento) e le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
+parità).

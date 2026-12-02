@@ -1,4 +1,6 @@
-Ultima versione di lavoro: [v0.99 — beduina e sciarpa coordinate, avambracci senza salti](versioni/v099-beduina-sciarpa.md). Solo disegno (partita identica); verifica del lavoro v0.93-v0.98 con le espulsioni raddoppiate da correggere.
+Ultima versione di lavoro: [v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna](versioni/v100-replay-esultanza-recco.md). Solo disegno e regia (partita identica): prima l'esultanza dal vivo con il marcatore più dettagliato, poi il gesto da tre angolature (TV, linea di tiro, dalla porta); la piscina all'aperto sul mare come a Recco.
+
+Versione precedente: [v0.99 — beduina e sciarpa coordinate, avambracci senza salti](versioni/v099-beduina-sciarpa.md). Solo disegno (partita identica); verifica del lavoro v0.93-v0.98 con le espulsioni raddoppiate da correggere.
 
 Versione precedente: [v0.98 — verifica ripetibile dei rigori finali](versioni/v098-rigori-finali-stabili.md), [prove](verifiche/v098/README.md). Correzione del solo test dopo il mergePR80; gioco e grafica invariati.
 
