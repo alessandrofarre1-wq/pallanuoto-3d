@@ -1,8 +1,11 @@
 // Regia del replay: osserva il gol, senza cambiare tiri, probabilità o cronometri.
 import { ball, game, teams } from './stato.js';
 
-// v0.63 (punto 10): diretta dopo il gol 1,2 s (prima 0,6), così l'archivio contiene l'esultanza da mostrare nel primo piano
-export const TEMPI_REPLAY=Object.freeze({diretta:1.2,clip:5.2,attesaGol:2.6});
+// v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto tecnico
+// almeno tre volte da tre angolature diverse»): la rete in diretta per `gol` secondi, poi l'esultanza dal vivo in primo piano
+// fino a `diretta`, sempre dentro i 2,6 s regolamentari del gol (`attesaGol`: il mondo continua come prima); infine il replay a
+// mondo fermo, `clip` secondi in tre riprese del gesto. Prima (v0.63): 1,2 s di diretta e 5,2 s di replay con il primo piano.
+export const TEMPI_REPLAY=Object.freeze({gol:0.6,diretta:2.4,clip:7.0,attesaGol:2.6});
 const FIRME={beduina:'BEDUINA',schizzo:'SCHIZZO',colonnello:'COLONNELLO',rovesciata:'ROVESCIATA',sciarpa:'SCIARPA'};
 let sessione=null, progressivo=0, salto=false;
 export let generazioneReplay=0;
@@ -41,13 +44,14 @@ export function statoReplay(){
   if(game.rigoriFinali||(!normale&&!sirena)){
     sessione=null; salto=false; return null;
   }
-  const eta=sessione.eta;
-  return {id:sessione.id,info:sessione.info,fase:eta<TEMPI_REPLAY.diretta?'diretta':'replay',
+  const eta=sessione.eta, diretta=eta<TEMPI_REPLAY.diretta;
+  // esultanza: la parte della diretta in cui la regia mostra il marcatore (e si può già saltare tutto)
+  return {id:sessione.id,info:sessione.info,eta,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol,
     progresso:Math.max(0,Math.min(1,(eta-TEMPI_REPLAY.diretta)/TEMPI_REPLAY.clip))};
 }
 
 export function interrompiReplay(){ if(sessione) sessione.consumato=true; salto=false; }
-export function richiediSaltoReplay(){ if(statoReplay()?.fase==='replay') salto=true; }
+export function richiediSaltoReplay(){ const s=statoReplay(); if(s&&(s.fase==='replay'||s.esultanza)) salto=true; }
 export function attivaRiproduzioneReplay(){ if(sessione&&!sessione.consumato) sessione.attiva=true; }
 // Il tempo aggiuntivo appartiene soltanto al filmato: nessun recupero, cambio,
 // esclusione o cronometro avanza durante la sua riproduzione.
@@ -56,6 +60,7 @@ export function trattieniMondoReplay(){ return !!sessione?.attiva&&statoReplay()
 // Salta solo il resto dell'attesa del gol: la callback originale prepara la
 // rimessa UNA volta e rimangono gli 1,2 s di ripresa. Recupero e cambi avanzano
 // degli stessi secondi non giocati; nessun comando premuto viene conservato.
+// Durante l'esultanza il mondo non è fermo: si salta comunque solo l'attesa rimasta.
 export function eseguiSaltoReplay(avanza){
   const automatico=sessione?.attiva&&sessione.eta>=TEMPI_REPLAY.diretta+TEMPI_REPLAY.clip;
   if(!salto&&!automatico) return 0;

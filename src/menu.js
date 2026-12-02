@@ -1,4 +1,4 @@
-import { azzeraReplay, trattieniMondoReplay } from './replay.js';
+import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
 // Schermate: home → squadre (passo 1) → impostazioni (passo 2, facoltativo) → partita. A parte: comandi, opzioni, pausa, fine.
 // Dalla home a Italia–Ungheria in campo bastano tre tocchi (PARTITA VELOCE, CONTINUA, GIOCA). Indietro conserva le scelte.
@@ -448,8 +448,10 @@ export function endMatch(){
   $('rigioca').querySelector('b').textContent=torneoAttivo?'Vai al centro torneo':'Rigioca';
   $('rigioca').querySelector('small').textContent=torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
   const mostraFine=()=>{
-    // La premiazione deve cominciare davanti al giocatore, dopo il replay.
-    if(trattieniMondoReplay()){ fineTimer=setTimeout(mostraFine,100); return; }
+    // La premiazione deve cominciare davanti al giocatore, dopo il replay. v1.00: anche durante la diretta del gol sulla sirena che
+    // precede il replay (2,4 s; prima 1,2 s, finita prima di questo primo controllo). eta>0: la diretta scorre davvero.
+    const r=statoReplay();
+    if(trattieniMondoReplay()||(r?.fase==='diretta'&&r.eta>0)){ fineTimer=setTimeout(mostraFine,100); return; }
     fineTimer=null; if(premiazione) avviaCerimonia(torneoAttivo); else apriMenu('fine');
   };
   fineTimer=setTimeout(mostraFine,1500);

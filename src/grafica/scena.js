@@ -7,6 +7,7 @@ import { sottAcqua, tempoAcqua } from './sottacqua.js';
 import { creaSuperficie } from './superficie.js';
 import { illuminaArena, creaOmbreAcqua } from './illuminazione.js';
 import { creaArena, creaCorde, creaPorta } from './arena.js';
+import { creaDintorni, DINTORNI } from './dintorni.js';
 // ================= SCENA =================
 export const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.info.autoReset=false;   // il conteggio degli oggetti disegnati si azzera a mano una volta per fotogramma (render.js)
@@ -23,8 +24,11 @@ export function canvasTex(w,h,draw,rx,ry){
   if(rx){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); }
   return t;
 }
-scene.background = canvasTex(16,256,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#2f7fd0'); g.addColorStop(0.6,'#a6d4f4'); g.addColorStop(1,'#e9f5fc'); x.fillStyle=g; x.fillRect(0,0,w,h); });
-scene.fog = new THREE.Fog(0xcfe6f5,70,170);
+// v1.00: il cielo non è più lo sfondo di Three.js ma fa parte dei dintorni di Punta Sant'Anna (dintorni.js, stessa chiamata), legato
+// all'orizzonte vero; il colore di pulizia è quello della foschia. La nebbia sfuma i dintorni fino all'orizzonte; entro 90 m (vasca,
+// tribune, pubblico) niente nebbia, come prima entro 70 m.
+renderer.setClearColor(DINTORNI.nebbia.colore,1);
+scene.fog = new THREE.Fog(DINTORNI.nebbia.colore,DINTORNI.nebbia.vicino,DINTORNI.nebbia.lontano);
 export const camera = new THREE.PerspectiveCamera(innerWidth<innerHeight?62:40,innerWidth/innerHeight,0.1,300);
 camera.layers.enable(1);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?62:40;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
@@ -65,6 +69,7 @@ export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,
 }
 // Bordo, griglie, panchine, tavolo ufficiali e tribune a gradoni condividono un atlante.
 creaArena(scene,PX,PZ,{pubblicoPacchetto:true});
+export const dintorni=creaDintorni(scene,PX,PZ,tempoAcqua);
 // Onde e riflessi in un solo passaggio, sincronizzati con l'immersione dei corpi.
 export const acqua=creaSuperficie(PX*2,PZ*2,tempoAcqua);
 scene.add(acqua);
