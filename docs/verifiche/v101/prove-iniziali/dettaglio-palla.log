@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 dettaglio-palla
+> node tests/dettaglio-palla-v097.mjs
+
+PASS palla: raggio/materiale/proporzioni invariati, primo piano originale, isteresi e limite0,3px.

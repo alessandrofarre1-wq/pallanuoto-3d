@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 telecronaca-audio
+> node tests/telecronaca-audio-v101.mjs
+
+PASS telecronaca audio v1.01: 18 casi mock, clip intere/offline, mixer, race, budget e abort; nessun browser

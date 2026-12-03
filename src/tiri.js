@@ -1,4 +1,6 @@
 import { registraTiroReplay } from './replay.js';
+import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
+import { snapshotPlayer, snapshotShot } from './telecronaca/contesto.js';
 import { Vector3 } from 'three';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
@@ -97,6 +99,8 @@ export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   ball.flightT=0; ball.intercept=new Set(); ball.saveChecked=false; ball.pickupCD=0.3; ball.tipoPassaggio=null; ball.levettaMira=null;
   ball.skip=false; ball.skipped=false; ball.schizzi=0; ball.daTiro=kind==='shot'; ball.inRete=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null;
   p.charging=false; p.chargeT=0;
+  if(kind==='pass'&&haOsservatori())emettiSegnale('pass_released',Object.freeze({
+    shooter:snapshotPlayer(p),revision:ball.revisioneTiro}));
 }
 // OCCASIONE PALESE (v0.91, OCCASIONE_PALESE in taratura.js): libero davanti alla porta, vicino, con un buon angolo, nessun difensore di
 // movimento entro «spazio» m (il portiere entro «portiere» m) e la traiettoria verso la porta libera
@@ -480,4 +484,5 @@ export function doShoot(p,power,lob,aimZ,o){
   ball.dopoCambio=q.dopoCambio; ball.daFermo=q.daFermo&&!o.polso&&!o.torsione;
   if(o.torsione) ball.gkZ0-=Math.sign(az||1)*0.4;
   p.stamina=Math.max(0,p.stamina-0.04);
+  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball)}));
 }

@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 replay-ui
+> node tests/replay-ui-v047.mjs --no-build
+
+PASS replay UI v0.47-v1.00: score casa/ospite, marcatore, firme, escaping, modi GOL/REPLAY, riprese e tacche, sigla, safe area, tocchi, tastiera, salto singolo, focus, pausa e rotazione

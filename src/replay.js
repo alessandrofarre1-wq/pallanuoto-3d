@@ -50,6 +50,18 @@ export function statoReplay(){
     progresso:Math.max(0,Math.min(1,(eta-TEMPI_REPLAY.diretta)/TEMPI_REPLAY.clip))};
 }
 
+// Lettura senza effetti collaterali per gli osservatori: statoReplay(), usato
+// dalla regia, può eliminare una sessione diventata invalida. La telecronaca
+// deve soltanto sapere se le immagini sono realmente in riproduzione.
+export function osservaReplay(){
+  if(!sessione||sessione.consumato||game.state==='paused')return null;
+  const normale=game.after===sessione.riprendi&&game.state==='stop';
+  const sirena=sessione.info.finePeriodo&&['stop','countdown','over'].includes(game.state);
+  if(game.rigoriFinali||(!normale&&!sirena))return null;
+  const eta=sessione.eta,diretta=eta<TEMPI_REPLAY.diretta;
+  return {id:sessione.id,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol};
+}
+
 export function interrompiReplay(){ if(sessione) sessione.consumato=true; salto=false; }
 export function richiediSaltoReplay(){ const s=statoReplay(); if(s&&(s.fase==='replay'||s.esultanza)) salto=true; }
 export function attivaRiproduzioneReplay(){ if(sessione&&!sessione.consumato) sessione.attiva=true; }

@@ -1,0 +1,18 @@
+
+> pallanuoto-3d@1.1.0 sezione6
+> node tests/sezione6.mjs --no-build
+
+✓ l'espulso nuota al pozzetto: da 20.5 m a 0.40 m in 8.4 s
+✓ nel pozzetto è fuori dal campo di gioco (z -10.7) e si vede
+✓ intanto la partita va avanti (play)
+✓ nel pozzetto recupera in fretta: da 30% a 66% in 5 s
+✓ a tempo scaduto ma lontano dal pozzetto non rientra ancora
+✓ rientra appena arriva al pozzetto, dal bordo (z -9.5)
+✓ al rientro, con la palla, riparte in controfuga (fuga, 3.5 m avanti in 1,5 s)
+✓ al rientro, palla avversaria vicino alla porta: va su chi ha la palla (difesa, da 8.4 a 4.6 m)
+✓ palla riconquistata: l'espulso nel pozzetto rientra subito
+✓ cambio dal pozzetto: esce #4, entra #9; l'espulsione continua («entra #9 Kovacs, esce #4 · dal pozzetto»)
+✓ senza cinque, e solo dopo essere arrivato al pozzetto
+✓ il computer cambia dal pozzetto l'espulso stanco (esce #10, entra #4)
+
+Sezione 6: tutte le prove superate

@@ -1,0 +1,19 @@
+
+> pallanuoto-3d@1.1.0 finte-mano
+> node tests/finte-v087.mjs --no-build
+
+✓ computer: palla dietro la testa = palmo al cielo, a vassoio (69 fotogrammi, palmo in su 0.95 in media, minimo 0.61)
+✓ computer: mano davanti alla testa = polso girato, palmo in giù (5 fotogrammi, palmo in su al massimo -0.57)
+✓ computer: la palla resta attaccata al palmo (centro a 0.104-0.108 m dal palmo)
+✓ computer: la finta torna alla carica e il braccio resta carico nell'attesa (palla -0.64 m dietro la testa al massimo, 12 fotogrammi di attesa)
+✓ giocatore che tiene TIRO: palla dietro la testa = palmo al cielo, a vassoio (109 fotogrammi, palmo in su 0.93 in media, minimo 0.68)
+✓ giocatore che tiene TIRO: mano davanti alla testa = polso girato, palmo in giù (6 fotogrammi, palmo in su al massimo -0.83)
+✓ giocatore che tiene TIRO: la palla resta attaccata al palmo (centro a 0.108-0.108 m dal palmo)
+✓ marchio di fabbrica: lo stesso giocatore con un altro numero di calottina ha la stessa finta (228 giocatori di movimento)
+✓ versi preferiti tra i giocatori: da destra verso sinistra 0.478, avanti e indietro 0.32, da sinistra verso destra 0.202 (pesi 0,5, 0,3 e 0,2)
+✓ ogni finta nel verso del giocatore 70 volte su 100; nel complesso da destra verso sinistra 0.447, da sinistra verso destra 0.225, avanti e indietro 0.328
+✓ finte diverse tra i giocatori: braccio piegato per 46 su 100, 65 giocatori con la finta ampia e 97 con la stretta
+✓ scheda: la finta di ognuno con verso e braccio (21 schede, per esempio «Finta di bomba · da destra a sinistra · braccio teso»)
+✓ nessun errore nella pagina
+
+Finte v0.87: tutte le prove superate

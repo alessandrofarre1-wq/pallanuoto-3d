@@ -27,9 +27,14 @@ jobs:
       # solo il browser, senza pacchetti di sistema: il server di GitHub ha già ciò che serve, e scaricare
       # quei pacchetti (caratteri aggiuntivi) falliva quando i loro archivi non erano raggiungibili
       - run: npx playwright install chromium
+      - run: npm run telecronaca-dati
+      - run: npm run telecronaca-core
+      - run: npm run telecronaca-audio
+      - run: npm run telecronaca-adapter
       - run: npm run contatto-portiere
       - run: npm run traiettorie
       - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json
+      - run: npm run telecronaca-integrazione -- --no-build
       - run: npm run tiro-visuale
       - run: npm run tiro-registrato
       - run: npm run tiro-comando

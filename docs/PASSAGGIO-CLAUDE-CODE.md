@@ -1,3 +1,43 @@
+## Passaggio v1.01 — primo incremento telecronaca dinamica (Codex)
+
+Base main `3cb4bee5756e22d72863e87ed51a82cffbe390b2` (v1.00/PR83), ramo `codex/v101-telecronaca-dinamica`, package **1.1.0**.
+Leggere [rapporto](versioni/v101-telecronaca-dinamica.md), [architettura](telecronaca/architettura.md) e [backlog](telecronaca/backlog.md).
+Esultanza dal vivo, tre riprese e dintorni v1.00 di Claude sono conservati.
+
+- Originale di 798 frasi / 174 eventi intatto: SHA-256 `bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3`.
+  Audit: 73 allow, 666 guarded, 59 disabled. Mapping: 18 supported, 79 derived, 61 instrumentation, 16 unavailable.
+  Aggiunte 213 frasi (149 A / 64 B), inventario 1.011 testi e 448 fatti noti: non sono tutte clip o categorie attivate.
+- `src/telecronaca/`: adapter, snapshot, memoria, regia, selettore, scheduler e audio. Timer da 250 ms separato dal rendering;
+  tre hook in sola lettura in tiri/regole, nessun consumo RNG. Il getter puro `replay.osservaReplay()` evita la pulizia del getter
+  della regia. Eccezioni isolate. A chiama; B risponde alla stessa catena in pausa/replay. Gol e sanzioni urgenti interrompono B;
+  serie dei rigori controllata separatamente da risultato regolare. TTL, cooldown e nessuna sovrapposizione.
+- `?telecronaca=1`, poi Opzioni per attivazione, volume e frequenza; `debugTelecronaca=1` mostra la diagnosi nel menu.
+  Flag spento: nessun motore, timer o download vocale. Quattro clip intere (gol, parata, time out, replay B), testo e voce esatti,
+  senza frammenti di nomi/numeri o TTS in partita. Clip mancante silenziosa; volume voce separato, fischio/bip preservati, cache 24 MiB.
+- Verifiche specifiche: 24 core / 16 dati / 18 audio / 14 adapter PASS. Browser: 30 s identici su 14 atleti, palla e statistiche,
+  417 chiamate RNG, 67 draw / 148.999 triangoli nella stessa scena, quattro clip da 106.356 B / cache da 2.185.528 B.
+  Gol A → replay B senza rete, pausa e on/off verificati. La prima fixture replay non forzava la registrazione: corretto solo
+  l’harness, senza allentare assert o cambiare regole.
+- Build: dist 37.107.756 → 39.907.497 B; JS iniziale 6.344.029 → 6.353.316 B, gzip 2.423.881 → 2.427.516 B;
+  CSS 94.326 → 95.184 B. Catalogo differito circa 353 KB. p95 Node dei giri di chiusura 0,231–0,341 ms su 150 eventi:
+  non FPS iPhone. Vincoli Ale invariati: meno di 100 chiamate e meno di 150.000 triangoli, anche con due cambi e replay.
+- Due demo da 72,288 / 73,104 s su copione inventato, con ASR, ricette e hash. Otto piccoli job TTS e quattro ASR,
+  stima circa 0,177 USD, non fattura. Voci originali da descrizione, non clonate né approvate. Pronunce, compreso Nagy,
+  e identità vocale persistente non certificate. La produzione audio massiva richiede approvazione di Ale.
+
+**Verifiche locali:**99passi attraversati:97PASS/2FAIL; i due fallimenti sono chiusi nel giro finale mirato8/8PASS.
+Confronto immagini verso riferimenti FAIL anche su main, con gli stessi scarti; confronto diretto senza regressione (tre scene identiche,
+una differenza massima1/255, menu solo versione). Nessun riferimento aggiornato. Dettagli/log: [verifiche](verifiche/v101/README.md).
+Aspetto fotografie PASS: sei viste, massimo149.139triangoli. CI del commit pubblicato: esito nella PR; sei partite standard una volta in CI.
+Una sola Chromium pesante locale. Non dichiarare verdi i confronti verso riferimenti: il FAIL di base è documentato separatamente.
+
+**Rinviato:** circa 1.289 testi verso 2.300, clip/voci e pronunce definitive, letture tattiche aggiuntive, episodi unici di superiorità,
+digiuni, Competition Context, qualificazioni/titoli/precedenti, installazione offline completa e misure iPhone. Non usare il conteggio
+delle espulsioni come denominatore delle opportunità di superiorità, né inventare statistiche individuali o meriti da preset tattico.
+Fisica, AI, controlli, camera, SPEED, 14 corpi, rig, Plask, viso, logo C e CAMBI invariati. Nessun merge/deploy.
+
+---
+
 ## Passaggio v0.98 — rigori-finali ripetibile
 
 Base636f4bb dopo mergePR80. [Rapporto](versioni/v098-rigori-finali-stabili.md), [prove](verifiche/v098/README.md). Il fallimento successivo è del test casuale80frame; stessa produzione c9779a2 già95/95verde. Freshseed192 (RNG iniziale1, reset192 e nuova partita) riproduce respinta libera1,05387m/s all80, chiusura fisica al82/penT2,31667. Solo tests/rigori-finali.mjs, versione0.98.0 e documenti; src/public invariati. Attesa esito max4s, vecchi assert conservati, esito fisico/penT<11 escludono watchdog. Non anticipare la chiusura nel gioco: palo-gol/deviazioni restano valide. BaselineFAIL→PASS e altri semi nei log; CI completa dell’ultimoSHA nella PR. Nessun merge/deploy.

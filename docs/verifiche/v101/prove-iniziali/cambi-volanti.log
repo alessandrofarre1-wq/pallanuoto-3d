@@ -1,0 +1,15 @@
+
+> pallanuoto-3d@1.1.0 cambi-volanti
+> node tests/cambi-volanti-v082.mjs --no-build
+
+✓ il cambio volante si fa in transizione (palla appena recuperata: true, palla nella propria metà: true, a 6 m dalla propria porta)
+✓ ad attacco impostato non si cambia (false)
+✓ in difesa non si cambia (false)
+✓ ad attacco impostato il computer mette in coda il cambio del giocatore stanco e aspetta (in coda: true, partito: false)
+✓ in transizione il cambio parte, con il cinque (esce → cinque → uscita)
+✓ il cinque avviene vicino alla metà campo, nella propria metà: a 11.5 m dalla propria linea di porta (zona a 11 m)
+✓ chi è appena entrato a 17.2 m dalla porta non riceve la palla (scelto: false)
+✓ a gioco fermo con i cambi liberi il computer cambia subito i due stanchi (#2, #4 → #5, #8)
+✓ nessun errore nella pagina
+
+Cambi volanti v0.82: tutte le prove superate

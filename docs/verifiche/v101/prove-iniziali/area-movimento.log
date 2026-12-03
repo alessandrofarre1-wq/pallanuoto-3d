@@ -1,0 +1,6 @@
+
+> pallanuoto-3d@1.1.0 area-movimento
+> node tests/area-movimento-v068.mjs --no-build
+
+Misure rientro: [{"dir":1,"maxStep":0.042734108755891766,"uscita":0.8833333333333333,"distanzaPorta":2.7463469181375277,"stato":"play"},{"dir":-1,"maxStep":0.04273771061851597,"uscita":0.8833333333333333,"distanzaPorta":2.807943150571516,"stato":"play"}]
+PASS area, due direzioni: [{"dir":1,"maxStep":0.042734108755891766,"uscita":0.8833333333333333,"distanzaPorta":2.7463469181375277,"stato":"play"},{"dir":-1,"maxStep":0.04273771061851597,"uscita":0.8833333333333333,"distanzaPorta":2.807943150571516,"stato":"play"}]

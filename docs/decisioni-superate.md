@@ -3,6 +3,17 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v1.01 — telecronaca osservativa e campioni locali
+
+- Solo notifiche/registro testuali e quattro effetti sintetici → resta tutto disponibile, con una telecronaca sonora sperimentale
+  separata e spenta di base. Si abilita tramite flag e Opzioni; nessun refactoring del gameplay per produrre battute.
+- Categoria evento sufficiente per riprodurre una frase → evento canonico con fatti confermati, identità congelate, binding per
+  frase, pertinenza/scadenza, priorità e memoria. Respinta e legno non provano da soli un esito senza gol; replay non è una rete nuova.
+- Effetti tutti diretti alla destinazione senza distinzione → voce con volume autonomo e attenuazione dei soli effetti decorativi,
+  preservando fischio e segnali del tempo. File interi locali, mancanti silenziosi; nessuna TTS obbligatoria durante la partita.
+- Il database resta originale immutato; 213 aggiunte e criteri stanno in copie derivate. Inventario1.011 non significa1.011 clip:
+  solo quattro clip sperimentali. Demo/voci da approvare; produzione estesa non autorizzata. [Rapporto](versioni/v101-telecronaca-dinamica.md).
+
 ## v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna
 
 - Replay del gol di 7,6 s (1,2 s di diretta + 5,2 s di replay con l'azione TV e il primo piano registrato dell'esultanza + 1,2 s di

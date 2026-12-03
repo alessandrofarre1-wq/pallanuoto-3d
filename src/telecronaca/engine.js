@@ -1,0 +1,187 @@
+import { createMemory } from './memoria.js';
+import { selectPhrase } from './selettore.js';
+import { createScheduler } from './scheduler.js';
+import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, prepareEvent, speechDelay, staleReason } from './regia.js';
+
+// Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
+// Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
+export function createCommentaryEngine({ phrases = [], clock = () => 0, output, config = {}, onDebug } = {}) {
+  let settings = { ...DEFAULT_CONFIG, ...config };
+  const catalog = immutableSnapshot(phrases);
+  const memory = createMemory({ historyLimit: settings.historyLimit, seed: settings.seed });
+  let context = immutableSnapshot({}), queue = [], debug = [], enabled = true, paused = false, disposed = false;
+  let sequence = 0, utteranceSequence = 0, lastNow = 0, lastFinishedAt = null, pumping = false, seen = new Map();
+  const limit = (value, maximum) => Math.max(1, Math.min(maximum, Math.floor(Number(value) || maximum)));
+  function now() {
+    const value = Number(clock());
+    if (Number.isFinite(value)) lastNow = Math.max(lastNow, value);
+    return lastNow;
+  }
+  function report(item) {
+    const entry = immutableSnapshot({ time: now(), ...item });
+    debug.push(entry);
+    if (debug.length > limit(settings.debugLimit, 128)) debug.splice(0, debug.length - limit(settings.debugLimit, 128));
+    try { onDebug?.(entry); } catch { /* La diagnosi non può fermare la telecronaca. */ }
+  }
+  const scheduler = createScheduler({ output, clock: now, onDebug: report, onFinish: () => { lastFinishedAt = now(); } });
+  function clear(reason) {
+    scheduler.stop(reason);
+    if (queue.length) report({ reason, dropped: queue.length });
+    queue = [];
+  }
+  const editorialPriority = item => item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
+  function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
+  function prune(time) {
+    queue = queue.filter(item => {
+      const reason = staleReason(item.event, context, time, settings);
+      if (reason) report({ reason, eventId: item.event.id });
+      return !reason;
+    });
+    const active = scheduler.getActive();
+    if (active) {
+      const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true });
+      if (reason) scheduler.stop(reason);
+    }
+  }
+  function candidateUtterance(event, selected) {
+    const phrase = selected.phrase;
+    return immutableSnapshot({
+      id: `${event.context.matchId ?? 'match'}:${++utteranceSequence}`,
+      eventId: event.id, phraseId: phrase.id, text: selected.text,
+      speaker: phrase.speaker, intensity: phrase.intensity,
+      context: event.context, chainId: event.chainId, priority: phrase.speaker === 'analyst' ? Math.min(event.priority, 50) : event.priority,
+      expiresAt: event.expiresAt, family: phrase.family || phrase.event,
+      sourceEvent: event,
+    });
+  }
+  function pump() {
+    if (disposed || !enabled || paused || pumping || context.phase === 'menu') return null;
+    pumping = true;
+    try {
+      const time = now();
+      prune(time);
+      if (scheduler.getActive()) return null;
+      sortQueue();
+      for (let index = 0; index < queue.length; index++) {
+        const item = queue[index], event = item.event;
+        const allowAnalyst = analystAllowed(event, context, memory.getHistory());
+        if (item.analysis && !allowAnalyst) continue;
+        const stats = memory.getStats();
+        const ratio = Math.min(1, Math.max(0, Number(settings.analystRatio) || 0));
+        // Il replay è un nuovo fatto editoriale della stessa azione. Può
+        // rispondere con B alla chiamata A già ascoltata anche se eventId cambia.
+        // La quota si corregge soltanto in una finestra utile, senza inventare
+        // interventi o imporre la voce tecnica quando non c’è un asset adatto.
+        const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0
+          && stats.analyst < stats.total * ratio;
+        const analysis = item.analysis || linkedReplay;
+        // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
+        // al medesimo fatto/catena, nella successiva finestra editoriale.
+        const types = new Set([event.type, ...event.alternativeTypes]);
+        let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        let delayed = false;
+        while (pool.length) {
+          const rejected = new Set();
+          const selected = selectPhrase({ phrases: pool, event, memory, now: time, config: settings,
+            speaker: analysis ? 'analyst' : undefined,
+            onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
+          // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
+          // ciascuna clip mancante nella ricerca del fallback audio.
+          if (rejected.size) pool = pool.filter(phrase => !rejected.has(phrase.id));
+          if (!selected) break;
+          const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), settings, analysis ? 0 : event.priority, lastFinishedAt);
+          if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
+          const utterance = candidateUtterance(event, selected);
+          const unavailable = scheduler.availability(utterance);
+          if (unavailable) {
+            report({ reason: unavailable, eventId: event.id, phraseId: selected.phrase.id, text: utterance.text, priority: utterance.priority });
+            pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
+            continue;
+          }
+          const result = scheduler.start(utterance);
+          if (!result.ok) {
+            pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
+            continue;
+          }
+          memory.record(utterance, time);
+          queue.splice(index, 1);
+          report({ reason: 'played', eventId: event.id, phraseId: utterance.phraseId, speaker: utterance.speaker,
+            text: utterance.text, priority: utterance.priority, chainId: utterance.chainId,
+            context: { score: event.context.score, period: event.context.period, clock: event.context.clock, phase: event.context.phase } });
+          // Un eventuale commento B resta sullo stesso fatto/catena e ha il TTL originale.
+          const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
+          if (!item.analysis && utterance.speaker === 'play_by_play'
+              && catalog.some(phrase => phrase.speaker === 'analyst' && [event.type, ...event.alternativeTypes].includes(phrase.event))
+              && memory.random() < followChance) {
+            queue.push({ event, analysis: true });
+            sortQueue();
+            while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
+          }
+          return utterance;
+        }
+        if (!delayed) {
+          queue.splice(index--, 1);
+          report({ reason: 'no-eligible-phrase', eventId: event.id });
+        }
+      }
+      return null;
+    } finally { pumping = false; }
+  }
+  function push(event) {
+    if (disposed || !enabled || paused) { report({ reason: disposed ? 'disposed' : paused ? 'paused' : 'disabled', eventId: event?.id }); return false; }
+    if (!event || !['string', 'number'].includes(typeof event.id) || !event.type || typeof event.type !== 'string') {
+      report({ reason: 'invalid-event' }); return false;
+    }
+    const time = now();
+    if (seen.has(String(event.id))) { report({ reason: 'duplicate-event', eventId: String(event.id) }); return false; }
+    const prepared = prepareEvent(event, context, time, settings, ++sequence);
+    const reason = staleReason(prepared, context, time, settings);
+    if (reason) { report({ reason, eventId: prepared.id }); return false; }
+    seen.set(prepared.id, true);
+    if (seen.size > 256) seen.delete(seen.keys().next().value);
+    const active = scheduler.getActive()?.utterance;
+    if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
+      scheduler.stop('priority-interrupt');
+    }
+    if (isGoalEvent(prepared)) {
+      if (active && (active.speaker === 'analyst' || active.priority < prepared.priority)) scheduler.stop('goal-interrupt');
+      queue = queue.filter(item => {
+        const drop = item.analysis || item.event.priority <= 40;
+        if (drop) report({ reason: 'superseded-by-goal', eventId: item.event.id });
+        return !drop;
+      });
+    }
+    queue.push({ event: prepared, analysis: false });
+    sortQueue();
+    while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
+    if (settings.autoPump !== false) pump();
+    return true;
+  }
+  function setContext(next = {}) {
+    if (disposed) return;
+    context = immutableSnapshot({ ...context, ...next });
+    if (context.phase === 'menu') clear('menu');
+    else prune(now());
+  }
+  function reset(matchId) {
+    if (disposed) return;
+    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0;
+    memory.reset(settings.seed); lastFinishedAt = null;
+    context = immutableSnapshot({ matchId });
+    report({ reason: 'reset', matchId });
+  }
+  return Object.freeze({
+    push, setContext, pump, reset,
+    setEnabled(value) { if (disposed) return; enabled = !!value; if (!enabled) clear('disabled'); },
+    setPaused(value) { if (disposed) return; paused = !!value; if (paused) clear('paused'); },
+    configure(next = {}) {
+      if (disposed) return;
+      settings = { ...settings, ...immutableSnapshot(next) };
+      while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
+    },
+    getMemory: () => immutableSnapshot({ history: memory.getHistory(), stats: memory.getStats() }),
+    getDebug: () => immutableSnapshot({ enabled, paused, disposed, context, queue: queue.map(item => ({ event: item.event, analysis: item.analysis })),
+      active: scheduler.getActive()?.utterance ?? null, log: debug }),
+    dispose() { if (disposed) return; clear('disposed'); disposed = true; scheduler.dispose(); },
+  });
+}

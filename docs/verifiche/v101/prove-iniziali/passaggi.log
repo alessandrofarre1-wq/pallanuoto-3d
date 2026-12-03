@@ -1,0 +1,18 @@
+
+> pallanuoto-3d@1.1.0 passaggi
+> node tests/passaggi.mjs --no-build
+
+✓ circolazione tranquilla, linea libera: passaggio morbido (morbido)
+✓ con l'uomo in più: alto e teso (teso)
+✓ negli ultimi secondi del possesso: alto e teso (teso)
+✓ cambio di lato lungo (8.2 m): alto e teso (teso)
+✓ con un avversario vicino alla linea: alto e teso (teso)
+✓ al centroboa marcato: morbido in acqua davanti a lui (morbido)
+✓ al compagno libero in posizione di tiro: alto e teso, in mano (teso)
+✓ levetta puntata su ciascun compagno (±7°): riceve quello puntato 15 volte su 15
+✓ puntando l'ala con il centroboa a 34°: riceve l'ala, non il centroboa
+✓ levetta tenuta verso il compagno anche dopo il passaggio: preso 8 volte su 8
+✓ chi riceve non si allontana dal punto d'arrivo della palla (8 su 8)
+✓ nessun errore nella pagina
+
+Passaggi: tutte le prove superate

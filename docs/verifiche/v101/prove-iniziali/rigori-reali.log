@@ -1,0 +1,279 @@
+
+> pallanuoto-3d@1.1.0 rigori-reali
+> node tests/rigori-reali-v069.mjs
+
+{
+  "anticipo": [
+    {
+      "dir": 1,
+      "chiamate": 50,
+      "rigori": 0,
+      "falli": 0,
+      "espulso": false,
+      "stato": "play",
+      "pallaAncoraSua": true,
+      "attesa": false
+    },
+    {
+      "dir": -1,
+      "chiamate": 50,
+      "rigori": 0,
+      "falli": 0,
+      "espulso": false,
+      "stato": "play",
+      "pallaAncoraSua": true,
+      "attesa": false
+    }
+  ],
+  "negativi": [
+    {
+      "dir": 1,
+      "caso": "fuori6",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": 1,
+      "caso": "palla-altrove",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": 1,
+      "caso": "passaggio",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": 1,
+      "caso": "tiro-libero",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": 1,
+      "caso": "senza-contatto",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": 1,
+      "caso": "aiuto-in-linea",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "fuori6",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "palla-altrove",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "passaggio",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "tiro-libero",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "senza-contatto",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    },
+    {
+      "dir": -1,
+      "caso": "aiuto-in-linea",
+      "esito": false,
+      "rigori": 0,
+      "falli": 0,
+      "stato": "play",
+      "possessoConservato": true,
+      "differito": false
+    }
+  ],
+  "contrasti": [
+    {
+      "dir": 1,
+      "esito": "rigore",
+      "rigori": 1,
+      "falli": 1,
+      "stato": "stop",
+      "differito": false,
+      "timer": 1.7000000000000004
+    },
+    {
+      "dir": -1,
+      "esito": "rigore",
+      "rigori": 1,
+      "falli": 1,
+      "stato": "stop",
+      "differito": false,
+      "timer": 1.7000000000000004
+    }
+  ],
+  "voli": [
+    {
+      "dir": 1,
+      "accettato": true,
+      "volo": true,
+      "partenza": 0.26666666666642413,
+      "frameVolo": {
+        "differito": true,
+        "rigori": 0,
+        "stato": "play"
+      },
+      "gol": 0,
+      "rigori": 1,
+      "falli": 1,
+      "pending": false,
+      "stato": "stop"
+    },
+    {
+      "dir": -1,
+      "accettato": true,
+      "volo": true,
+      "partenza": 0.26666666666642413,
+      "frameVolo": {
+        "differito": true,
+        "rigori": 0,
+        "stato": "play"
+      },
+      "gol": 0,
+      "rigori": 1,
+      "falli": 1,
+      "pending": false,
+      "stato": "stop"
+    }
+  ],
+  "controllore": [
+    {
+      "dir": 1,
+      "esito": "gol",
+      "accettato": true,
+      "duranteGesto": true,
+      "volo": true,
+      "duranteVolo": true,
+      "rilascio": 0.26666666666642413,
+      "gol": 1,
+      "rigori": 0,
+      "falli": 0,
+      "pending": false
+    },
+    {
+      "dir": 1,
+      "esito": "rimessa",
+      "accettato": true,
+      "duranteGesto": true,
+      "volo": true,
+      "duranteVolo": true,
+      "rilascio": 0.26666666666642413,
+      "gol": 0,
+      "rigori": 1,
+      "falli": 1,
+      "pending": false
+    },
+    {
+      "dir": -1,
+      "esito": "gol",
+      "accettato": true,
+      "duranteGesto": true,
+      "volo": true,
+      "duranteVolo": true,
+      "rilascio": 0.26666666666642413,
+      "gol": 1,
+      "rigori": 0,
+      "falli": 0,
+      "pending": false
+    },
+    {
+      "dir": -1,
+      "esito": "rimessa",
+      "accettato": true,
+      "duranteGesto": true,
+      "volo": true,
+      "duranteVolo": true,
+      "rilascio": 0.26666666666642413,
+      "gol": 0,
+      "rigori": 1,
+      "falli": 1,
+      "pending": false
+    }
+  ],
+  "fineTempo": [
+    {
+      "dir": 1,
+      "scadutoSenzaPerdita": true,
+      "volo": true,
+      "clock": 0,
+      "rigori": 1,
+      "falli": 1,
+      "stato": "stop"
+    },
+    {
+      "dir": -1,
+      "scadutoSenzaPerdita": true,
+      "volo": true,
+      "clock": 0,
+      "rigori": 1,
+      "falli": 1,
+      "stato": "stop"
+    }
+  ]
+}
+PASS rigori reali v0.69: anticipo senza sanzione, guardie, contrasto, tiro fisico e controllore differito nei due versi

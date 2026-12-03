@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 mira-passaggi
+> node tests/passaggi-v094.mjs --no-build --salva=tests/screenshot/mira-v094.json
+
+PASS mira umana v0.94: 56 casi di profondità e300 puntamenti in pixel,844/667,2versi; {"esatti":92,"esattiTot":100,"separati":132,"separatiTot":132,"errore7":172,"errore7Tot":200}

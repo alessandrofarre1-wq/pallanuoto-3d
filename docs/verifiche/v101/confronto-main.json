@@ -1,0 +1,67 @@
+{
+  "baseline": "3cb4bee5756e22d72863e87ed51a82cffbe390b2",
+  "comparison": "main v1.00 vs feature branch, same environment",
+  "changedReferenceImages": false,
+  "rows": [
+    {
+      "file": "1-menu.png",
+      "identicalPixels": false,
+      "differentBounds": [
+        146,
+        691,
+        152,
+        699
+      ],
+      "changedPixels": 46,
+      "changedPercent": 0.004991,
+      "changedOver24": 38,
+      "changedOver24Percent": 0.004123,
+      "maxChannelDifference": 113
+    },
+    {
+      "file": "2-sprint-iniziale.png",
+      "identicalPixels": true,
+      "differentBounds": null,
+      "changedPixels": 0,
+      "changedPercent": 0.0,
+      "changedOver24": 0,
+      "changedOver24Percent": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "file": "3-azione.png",
+      "identicalPixels": true,
+      "differentBounds": null,
+      "changedPixels": 0,
+      "changedPercent": 0.0,
+      "changedOver24": 0,
+      "changedOver24Percent": 0.0,
+      "maxChannelDifference": 0
+    },
+    {
+      "file": "4-iphone-piccolo.png",
+      "identicalPixels": false,
+      "differentBounds": [
+        3,
+        1,
+        1334,
+        361
+      ],
+      "changedPixels": 1168,
+      "changedPercent": 0.116742,
+      "changedOver24": 0,
+      "changedOver24Percent": 0.0,
+      "maxChannelDifference": 1
+    },
+    {
+      "file": "5-iphone-orizzontale.png",
+      "identicalPixels": true,
+      "differentBounds": null,
+      "changedPixels": 0,
+      "changedPercent": 0.0,
+      "changedOver24": 0,
+      "changedOver24Percent": 0.0,
+      "maxChannelDifference": 0
+    }
+  ]
+}

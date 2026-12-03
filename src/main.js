@@ -1,4 +1,6 @@
 import * as replay from './replay.js';
+import { installaTelecronaca } from './telecronaca/avvio.js';
+import './telecronaca/stile.css';
 import { diagnosticaReplay } from './grafica/replay.js';
 import { chiudiPresentazioneReplay } from './replay-regia.js';
 // Punto d'ingresso: carica i moduli nell'ordine giusto e fa girare il ciclo di gioco
@@ -27,7 +29,7 @@ import * as input from './input.js';
 import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
-import { SPEED } from './costanti.js';
+import { SPEED, PERIOD_LEN } from './costanti.js';
 import { render } from './grafica/render.js';
 import { ball3d, camera, contatti, dpr, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
 import { LIMITI, gocceAttive, gocceMesh } from './grafica/acqua-eventi.js';
@@ -89,4 +91,13 @@ function loop(now){
 window.__pallanuoto = { imposta, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, bestPassTarget, passLaneRisk, shotKind, attackTarget, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, panchina:{ chiediCambio, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
 // scena iniziale dietro al menu
 kickoff(); game.state='menu';
+const telecronaca = installaTelecronaca({
+  readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN,
+    replay: replay.osservaReplay(), generation: replay.generazioneReplay }),
+  subscribeAnnouncements(listener) {
+    cronaca.ascoltatori.push(listener);
+    return () => { const i = cronaca.ascoltatori.indexOf(listener); if (i >= 0) cronaca.ascoltatori.splice(i, 1); };
+  },
+});
+if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

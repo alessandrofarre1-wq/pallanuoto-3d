@@ -1,0 +1,16 @@
+
+> pallanuoto-3d@1.1.0 tiri-centro
+> node tests/tiri-centro-v081.mjs --no-build
+
+✓ marcatore dietro: il centroboa resta di spalle alla porta (orientamento -1.00) e il suo tiro è beduina
+✓ marcatore fianco: il centroboa resta di spalle alla porta (orientamento -1.00) e il suo tiro è beduina
+✓ marcatore fianco a 1,5 m: il centroboa resta di spalle alla porta (orientamento -1.00) e il suo tiro è beduina
+✓ marcatore anticipo: il centroboa si gira verso la porta (orientamento 1.00) e tira di fronte (shot)
+✓ marcatore lontano: il centroboa si gira verso la porta (orientamento 1.00) e tira di fronte (shot)
+✓ il centroboa del computer nella lotta tira di spalle: sciarpa, sciarpa, sciarpa, sciarpa
+✓ libero a 4,5 m davanti alla porta, 3 s dopo l'inizio dell'azione: tira subito (shot, occasione chiara)
+✓ con un avversario a 1,4 m non è un'occasione chiara (nessun gesto, -)
+✓ a 6,5 m non è un'occasione chiara (nessun gesto, -)
+✓ nessun errore nella pagina
+
+Tiri v0.81: tutte le prove superate

@@ -1,0 +1,28 @@
+
+> pallanuoto-3d@1.1.0 sezione5
+> node tests/sezione5.mjs --no-build
+
+✓ rosa: 7 in acqua e 7 in panchina
+✓ in panchina si recupera: da 30% a 55% in 10 s
+✓ schermata Panchina dalla pausa: 14 giocatori (7 in acqua, 7 riserve)
+✓ suggerimento per chi è stanco: «Esce Filippo Ferrero (Mezzo sx · 77) → entra Giacomo Cannella (Mezzo sx · 73)stanco (20%)Cambia»
+✓ cambio programmato con un tocco: 5->4
+✓ cambio fatto: esce #5, entra #4 (ora in campo #4) in 6.5 s
+✓ fasi del cambio: esce → cinque → uscita (con il cinque)
+✓ il gioco non si è mai fermato per il cambio
+✓ dopo un gol (o nel time-out) il cambio è immediato (in campo #5)
+✓ i falli gravi restano a chi li ha fatti (uscito: 2, entrato: 0)
+✓ il portiere non si cambia con un giocatore di movimento
+✓ il computer cambia chi è stanco: 14 cambi in 6 minuti di gioco (stamina media in acqua 82%, minima 29%)
+✓ pulsante CAMBI: non dorato se nessuno è stanco o con 2 falli gravi (vuoto)
+✓ pulsante CAMBI: dorato con il cambio consigliato per chi è stanco («cambio consigliato · stancoCannella → Ferrero Mezzo sx 77»)
+✓ un tocco e il cambio volante parte subito, senza elenchi e senza fermare il gioco (stato corso)
+✓ cambio scelto in pausa: con la squadra in difesa vicino alla porta e il giocatore vicino alla palla aspetta
+✓ appena è il momento utile (palla nostra, lui lontano dall'azione) il cambio volante parte
+✓ nessun cambio consigliato nei primi 90 s di partita (stato vuoto)
+✓ nessun cambio consigliato mentre la squadra difende (stato vuoto)
+✓ in attacco il cambio per chi è stanco torna consigliato (stato consiglio)
+✓ schermata Squadre: i 7 posti in acqua con la panchina sotto
+✓ formazione scelta: all'ala destra #8 al posto di #12, ed è lui a partire in acqua
+
+Sezione 5: tutte le prove superate

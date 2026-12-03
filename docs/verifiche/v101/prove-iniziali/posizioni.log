@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 posizioni
+> node tests/posizioni-v050.mjs
+
+Posizioni v0.50: mapping, campo invertito, fasi, miniature e selettore PASS

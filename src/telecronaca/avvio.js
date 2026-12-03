@@ -1,0 +1,159 @@
+// L'ingresso resta piccolo: catalogo, osservatori e audio si caricano soltanto
+// quando la funzione sperimentale è disponibile E viene attivata nelle Opzioni.
+import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
+
+const FREQUENZE = Object.freeze({
+  discreta: { minGapMs: 2600, analystGapMs: 3800, maxPerMinute: 7 },
+  normale: { minGapMs: 1400, analystGapMs: 2800, maxPerMinute: 12 },
+  vivace: { minGapMs: 850, analystGapMs: 2000, maxPerMinute: 17 },
+});
+const CHIAVE = 'waterpolo7-telecronaca-v1';
+export function leggiPreferenze(storage) {
+  let saved;
+  try { saved = JSON.parse(storage?.getItem(CHIAVE) || '{}'); } catch { saved = {}; }
+  return {
+    enabled: saved?.enabled === true,
+    volume: Number.isFinite(saved?.volume) ? Math.min(1, Math.max(0, saved.volume)) : 0.8,
+    frequency: Object.hasOwn(FREQUENZE, saved?.frequency) ? saved.frequency : 'normale',
+  };
+}
+export function disponibileTelecronaca(search = globalThis.location?.search || '', buildFlag = import.meta.env?.VITE_TELECRONACA) {
+  return new URLSearchParams(search).get('telecronaca') === '1' || buildFlag === '1';
+}
+
+export function installaTelecronaca({ readState, subscribeAnnouncements, clock = () => performance.now() } = {}) {
+  if (!disponibileTelecronaca()) return null;
+  let storage;
+  try { storage = localStorage; } catch { /* Safari privato: preferenze soltanto in memoria. */ }
+  const preferences = leggiPreferenze(storage);
+  const diagnostic = new URLSearchParams(location.search).get('debugTelecronaca') === '1';
+  let runtime = null, loading = null, disposed = false, timer = null, token = 0;
+  let status = 'Spenta', events = [], errors = [], polls = 0, cpuMs = 0, maxCpuMs = 0;
+  const perf = [];
+  const panel = document.createElement('section');
+  panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni';
+  panel.innerHTML = `<h3>Telecronaca · prova</h3>
+    <label class="tc-riga"><span>Due voci italiane <small>Primo pacchetto di voci, copertura limitata</small></span><input id="tcAttiva" type="checkbox"></label>
+    <label class="tc-riga" for="tcVolume">Volume <input id="tcVolume" type="range" min="0" max="100" step="5"></label>
+    <label class="tc-riga" for="tcFrequenza">Frequenza <select id="tcFrequenza"><option value="discreta">Discreta</option><option value="normale">Normale</option><option value="vivace">Vivace</option></select></label>
+    <p id="tcStato" role="status" aria-live="polite"></p>
+    <a class="azione-secondaria" href="./telecronaca-demo.html">Confronta le voci di prova ›</a>`;
+  document.querySelector('#vOpzioni .imp')?.append(panel);
+  const toggle = panel.querySelector('#tcAttiva'), volume = panel.querySelector('#tcVolume');
+  const frequency = panel.querySelector('#tcFrequenza'), note = panel.querySelector('#tcStato');
+  toggle.checked = preferences.enabled; volume.value = String(preferences.volume * 100); frequency.value = preferences.frequency;
+  let debugEl;
+  if (diagnostic) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary'); summary.textContent = 'Diagnosi telecronaca';
+    debugEl = document.createElement('pre'); debugEl.id = 'tcDebug';
+    details.append(summary, debugEl); panel.append(details);
+    details.addEventListener('toggle', renderDebug);
+  }
+  function report(error) { errors.push(String(error?.message || error)); errors = errors.slice(-12); }
+  function save() { try { storage?.setItem(CHIAVE, JSON.stringify(preferences)); } catch { /* Non blocca il gioco. */ } }
+  function show(message) { status = message; note.textContent = message; }
+  function renderDebug() {
+    if (!debugEl?.parentElement.open) return;
+    const debug = runtime?.engine.getDebug();
+    debugEl.textContent = JSON.stringify({ status, context: debug?.context,
+      active: debug?.active, queue: debug?.queue?.length || 0,
+      recentSpoken: runtime?.engine.getMemory().history.slice(-6),
+      events: events.slice(-4), decisions: debug?.log?.slice(-10), errors,
+      audio: runtime?.audio.getMetrics(), polls, cpuMs, maxCpuMs }, null, 2);
+  }
+  function poll() {
+    if (!runtime || !preferences.enabled || disposed) return;
+    const start = performance.now();
+    try { runtime.adapter.poll(); runtime.engine.pump(); }
+    catch (error) { report(error); runtime.engine.setPaused(true); show('Telecronaca sospesa: consulta la diagnosi.'); }
+    const cost = performance.now() - start;
+    polls++; cpuMs += cost; maxCpuMs = Math.max(maxCpuMs, cost);
+    perf.push(cost); if (perf.length > 512) perf.shift();
+    renderDebug();
+  }
+  async function activate() {
+    if (disposed || !preferences.enabled) return;
+    if (runtime) { runtime.engine.setEnabled(true); return; }
+    if (loading) return loading;
+    const generation = ++token;
+    show('Caricamento delle voci…');
+    loading = (async () => {
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest] = await Promise.all([
+        import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
+        import('./dati/catalogo-v101.json'), import('./dati/audio-v101.json'),
+      ]);
+      if (disposed || generation !== token || !preferences.enabled) return;
+      const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
+        manifest: manifest.default, volume: preferences.volume, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
+      const engine = createCommentaryEngine({ phrases: catalog.default.phrases, clock, output: audio,
+        // Il callback del gioco cattura i fatti e può fermare una voce urgente;
+        // selezione e avvio avvengono solo nel pump del timer indipendente.
+        config: { autoPump: false, ...FREQUENZE[preferences.frequency] } });
+      let matchId;
+      const adapter = createCommentaryAdapter({ now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
+        onContext(context) {
+          if (context.matchId !== matchId) { matchId = context.matchId; engine.reset(matchId); }
+          engine.setContext(context);
+          const stopped = document.hidden || innerHeight > innerWidth || context.phase === 'menu' || context.state === 'paused';
+          engine.setPaused(stopped);
+        },
+        onEvent(event) {
+          events.push({ id: event.id, type: event.type, priority: event.priority, facts: event.facts, variables: event.variables, context: event.context });
+          events = events.slice(-64); engine.push(event);
+        },
+      });
+      runtime = { engine, audio, adapter }; poll();
+      timer = setInterval(poll, 250);
+      show('Voci di prova attive. Le frasi senza audio restano in silenzio.');
+      prepare();
+    })().catch(error => { report(error); show('Voci non disponibili. La partita continua.'); }).finally(() => {
+      loading = null;
+      if (!disposed && preferences.enabled && generation !== token && !runtime) activate();
+    });
+    return loading;
+  }
+  function prepare() {
+    if (!runtime || !getAudioContext()) return;
+    runtime.audio.prepare().then(metrics => {
+      if (!disposed && preferences.enabled) show(metrics.cachedClips ? 'Voci di prova pronte.' : 'Audio non disponibile: la partita continua.');
+    }).catch(error => { report(error); show('Audio non disponibile: la partita continua.'); });
+  }
+  function changeEnabled() {
+    preferences.enabled = toggle.checked; save();
+    if (preferences.enabled) { initAudio(); activate(); }
+    else {
+      token++; clearInterval(timer); timer = null;
+      runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
+      show('Spenta');
+    }
+  }
+  toggle.addEventListener('change', changeEnabled);
+  volume.addEventListener('input', () => { preferences.volume = Number(volume.value) / 100; save(); runtime?.audio.setVolume(preferences.volume); });
+  frequency.addEventListener('change', () => { preferences.frequency = frequency.value; save(); runtime?.engine.configure(FREQUENZE[preferences.frequency]); });
+  // Capture mantiene l'unlock dentro il gesto umano, prima di ogni await/import.
+  function unlock(event) {
+    if (!preferences.enabled || !(event.target instanceof Element) || !event.target.closest('button,input,select,a')) return;
+    initAudio(); prepare();
+  }
+  function suspend() { if (document.hidden || innerHeight > innerWidth) { runtime?.engine.setPaused(true); runtime?.audio.stop(); } }
+  function pagehide() { runtime?.engine.setPaused(true); runtime?.audio.stop(); }
+  document.addEventListener('click', unlock, true);
+  document.addEventListener('visibilitychange', suspend);
+  window.addEventListener('resize', suspend);
+  window.addEventListener('pagehide', pagehide);
+  if (preferences.enabled) activate(); else show('Spenta');
+  return Object.freeze({
+    ready: () => loading || Promise.resolve(), poll,
+    setEnabled(enabled) { toggle.checked = !!enabled; changeEnabled(); return loading || Promise.resolve(); },
+    getDebug() { return { available: true, preferences: { ...preferences }, status, events: events.slice(), errors: errors.slice(),
+      engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(),
+      performance: { polls, cpuMs, maxCpuMs, samples: perf.slice() } }; },
+    dispose() {
+      if (disposed) return; disposed = true; token++; clearInterval(timer);
+      runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
+      document.removeEventListener('click', unlock, true); document.removeEventListener('visibilitychange', suspend);
+      window.removeEventListener('resize', suspend); window.removeEventListener('pagehide', pagehide); panel.remove();
+    },
+  });
+}

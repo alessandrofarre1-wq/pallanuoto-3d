@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 limiti-disegno
+> node tests/limiti-disegno-v097.mjs
+
+PASS limiti disegno v097: skinning con pesi misti, shear e cache condivisa; fail-open, frustum, gruppi, drawRange, istanze e materiali.

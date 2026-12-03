@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 regia-tiro
+> node tests/regia-tiro.mjs --no-build
+
+OK regia e tiro: {"regia":{"left":-0.21594691759729276,"right":0.24318811841468319,"roll":-1.3877787807814457e-17,"dot":1,"secondo":1.0000000000007958,"tabellone":8},"carica":{"trattenuta":true,"max":true,"testo":"PRONTO","carica":0.9,"azione":"shot","potenza":1,"escursione":0.05584458830834547,"gesto":true,"lanciata":true},"speciali":[{"tipo":"shot","accento":true,"ampiezza":0.16308989458350806},{"tipo":"beduina","accento":true,"ampiezza":0.002650188381772823},{"tipo":"schizzo","accento":true,"ampiezza":0.09656603957913983},{"tipo":"colonnello","accento":true,"ampiezza":0.09656603957913983}]}

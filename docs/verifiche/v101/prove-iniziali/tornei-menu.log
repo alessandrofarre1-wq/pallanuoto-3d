@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 tornei-menu
+> node tests/tornei-menu.mjs --no-build
+
+PASS integrazione: 24 scelte Mondiali incluse FRA/MLT, torneo a 16 con MLT salvato/reload, Europei solo europee, pausa congelata, uscita avvisata, 8 gare con FRA fino al titolo, cerimonia saltabile, bacheca persistente e singola indipendente.

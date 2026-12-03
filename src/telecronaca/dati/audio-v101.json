@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "status": "experimental-audition-not-user-approved",
+  "model": "fal-ai/qwen-3-tts/voice-design/1.7b",
+  "notes": [
+    "Quattro clip intere, voci originali create da descrizione. Nessun voice ID persistente: timbro fra richieste da approvare.",
+    "Nessuna TTS in partita, nessuna composizione di parole. Copertura audio limitata a queste quattro frasi.",
+    "Naturalezza, pronunce e intensità non ancora approvate da Ale."
+  ],
+  "clips": [
+    {
+      "id": "goal_471",
+      "speaker": "play_by_play",
+      "text": "Pallone in fondo alla rete!",
+      "sourceURL": "https://v3b.fal.media/files/b/0ab4fd34/fUf8iqalswp-hljU5ziG9_rn9nsqqz.mp3",
+      "requestId": "01a23de2-8101-7361-9344-45affb5806fd",
+      "phraseId": "goal_471",
+      "url": "./audio/telecronaca/v101/clips/goal_471.mp3",
+      "bytes": 23733,
+      "sha256": "eaad4ae2525499b9c81a53295bc10cac06db38277e538aa93298e87a596c5e2d",
+      "duration": 2.448
+    },
+    {
+      "id": "save_467",
+      "speaker": "play_by_play",
+      "text": "Il portiere si oppone al tentativo!",
+      "sourceURL": "https://v3b.fal.media/files/b/0ab4fd34/iliozLBDxf5ykImP0Cg6S_R7lE7vYN.mp3",
+      "requestId": "01a23de2-80f3-7c81-bef9-f89deb8f0a52",
+      "phraseId": "save_467",
+      "url": "./audio/telecronaca/v101/clips/save_467.mp3",
+      "bytes": 23733,
+      "sha256": "1250d6ba8b3e2a73e907d70dc8a2a8a96c1113c64df866f40f00918574c6da35",
+      "duration": 2.448
+    },
+    {
+      "id": "timeout_105",
+      "speaker": "play_by_play",
+      "text": "Il gioco si ferma per le indicazioni dalla panchina.",
+      "sourceURL": "https://v3b.fal.media/files/b/0ab4fd33/QIoE5M-VPKFBsH6toAoG__dfE7Aof7.mp3",
+      "requestId": "01a23de2-80a1-7e92-ae99-7a2eb6e3930a",
+      "phraseId": "timeout_105",
+      "url": "./audio/telecronaca/v101/clips/timeout_105.mp3",
+      "bytes": 28821,
+      "sha256": "23919760df460f3aeee614a8db39d30776dd20ef74676f3601a9bf0f7d5b1b7c",
+      "duration": 3.72
+    },
+    {
+      "id": "w7v101_replay_182",
+      "speaker": "analyst",
+      "text": "Riguardiamo lo sviluppo dell’azione.",
+      "sourceURL": "https://v3b.fal.media/files/b/0ab4fd33/q3P3WeZku7JEdYgKuK1SX_r3gKwnGF.mp3",
+      "requestId": "01a23de2-809d-7642-be6b-7b5d902aa497",
+      "phraseId": "w7v101_replay_182",
+      "url": "./audio/telecronaca/v101/clips/w7v101_replay_182.mp3",
+      "bytes": 30069,
+      "sha256": "d0c6396e7b4b0676337692cb29087ff563c0371ce8bd4c18235f90b937e07bc5",
+      "duration": 4.032
+    }
+  ]
+}

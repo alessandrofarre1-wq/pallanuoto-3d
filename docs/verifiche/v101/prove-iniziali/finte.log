@@ -1,0 +1,16 @@
+
+> pallanuoto-3d@1.1.0 finte
+> node tests/finte-v085.mjs --no-build
+
+✓ computer: dopo la finta il gesto successivo parte a braccio tornato carico più l'attesa (lob a 0.95 s, minimo 0.949; lob a 0.933 s, minimo 0.924; lob a 0.933 s, minimo 0.924; fake a 0.95 s, minimo 0.947; lob a 0.95 s, minimo 0.942; lob a 0.95 s, minimo 0.933)
+✓ computer: il gesto dopo la finta arriva comunque (entro 0.95 s)
+✓ giocatore che tiene TIRO: una finta ogni 1.05 e 1.016 s (accenno + ritorno + attesa, almeno 0,9 s)
+✓ finte nel verso del giocatore (avanti) 67 volte su 100 (FINTA_FIRMA.verso 70), le altre negli altri due (traverso 34, fuori 19 su 160)
+✓ stretta e veloce, ampia e lenta: accenno 0.346 contro 0.465 s, ritorno 0.364 contro 0.435 s
+✓ davanti alla porta più strette e veloci: larghezza 0.373 a 3,5 m contro 0.625 a 8 m (accenno 0.415 s)
+✓ disegno: braccio dritto disteso, piegato raccolto (gomito: dritto 159° e 144°, piegato 102° e 116°)
+✓ disegno: la finta di lato larga va più verso il palo della stretta (mano di lato: dritto 0.15 contro 0.07 m, piegato 0.23 contro 0.12 m)
+✓ disegno: nelle finte scelte dal gioco ci sono braccio dritto e piegato (gomito 124, 108, 99, 99, 99, 99, 99, 99, 148, 99, 99, 99, 150, 145, 107, 99, 149, 99°)
+✓ nessun errore nella pagina
+
+Finte v0.85: tutte le prove superate

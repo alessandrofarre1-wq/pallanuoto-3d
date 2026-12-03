@@ -1,0 +1,953 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-03",
+  "status": "two-dialogue-comparisons-assembled-asr-assisted-not-user-approved",
+  "endpoint": "fal-ai/qwen-3-tts/voice-design/1.7b",
+  "operation": "voice-design-from-description",
+  "language": "Italian",
+  "voiceCloning": false,
+  "parameters": {
+    "language": "Italian",
+    "temperature": 0.75,
+    "maxNewTokensByRole": {
+      "A": 4096,
+      "B": 3072
+    },
+    "requestedPauseBetweenParagraphsSeconds": 1.8
+  },
+  "scenario": "Copione dimostrativo inventato Italia-Ungheria; non cronaca di una partita del motore e non risultato storico.",
+  "script": {
+    "A": [
+      "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.",
+      "Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.",
+      "Parte la conclusione! Nagy respinge, la palla resta in gioco!",
+      "Varga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.",
+      "Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.",
+      "Di Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!"
+    ],
+    "B": [
+      "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.",
+      "Nagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.",
+      "Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione."
+    ],
+    "intendedOrder": [
+      "A1",
+      "A2",
+      "B1",
+      "A3",
+      "B2",
+      "A4",
+      "A5",
+      "A6",
+      "B3"
+    ],
+    "intendedDialogueDurationSeconds": [
+      60,
+      90
+    ]
+  },
+  "sources": [
+    {
+      "file": "coppia1-a-originale.mp3",
+      "bytes": 164757,
+      "sha256": "eabf9b9395f262d3d7e42a19851bb4cc4a43fe965a1fef992cdad102cb59aabf",
+      "containerDurationSeconds": 37.704,
+      "sampleRate": 24000,
+      "channels": 1,
+      "levelsDbfs": {
+        "mean_volume": -19.4,
+        "max_volume": -4.1
+      },
+      "role": "A",
+      "pair": 1,
+      "sourceUrl": "https://v3b.fal.media/files/b/0ab4f068/YKJCF8TAzmie4qp5aq3lY_OH73BCk8.mp3",
+      "requestId": "01a23bee-a9b9-7a43-8192-54e80b599913",
+      "providerReportedDurationSeconds": 37.63375,
+      "voiceProfile": "Voce A: uomo adulto38anni,baritonomediochiaro,cronistaitalianodinamicoconparlataconnessa,naturale; golpiùemozionanti,ma nonurlacontinue.",
+      "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.\n\nCannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.\n\nParte la conclusione! Nagy respinge, la palla resta in gioco!\n\nVarga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.\n\nTime out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.\n\nDi Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!",
+      "paragraphs": [
+        "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.",
+        "Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.",
+        "Parte la conclusione! Nagy respinge, la palla resta in gioco!",
+        "Varga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.",
+        "Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.",
+        "Di Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!"
+      ],
+      "silenceDetection": {
+        "noiseDb": -38,
+        "minimumSeconds": 0.25,
+        "intervals": [
+          {
+            "start": 16.901667,
+            "end": 17.180542,
+            "duration": 0.278875
+          },
+          {
+            "start": 23.549375,
+            "end": 23.825083,
+            "duration": 0.275708
+          }
+        ],
+        "paragraphBoundariesCertified": "ASR-assisted; not human audition"
+      },
+      "quality": {
+        "formatVerified": true,
+        "audioAuditionVerified": false,
+        "fullTextTranscriptionVerified": "ASR only; names unresolved",
+        "pronunciationVerified": false,
+        "identityConsistencyBetweenJobsVerified": false,
+        "userApproved": false
+      },
+      "semanticBoundaries": {
+        "method": "ASR word anchors plus minimum5ms PCM RMS strictly between previous and next whole word",
+        "cuts": [
+          {
+            "time": 5.0395,
+            "previousWord": {
+              "text": "pari.",
+              "start": 4.36,
+              "end": 4.74
+            },
+            "nextWord": {
+              "text": "Cannella",
+              "start": 5.1,
+              "end": 5.6
+            },
+            "local5msRmsDbfs": -74.22,
+            "withinAsrGap": true
+          },
+          {
+            "time": 11.4625,
+            "previousWord": {
+              "text": "tirooo.",
+              "start": 10.5,
+              "end": 11.36
+            },
+            "nextWord": {
+              "text": "Parte",
+              "start": 11.54,
+              "end": 12.04
+            },
+            "local5msRmsDbfs": -71.65,
+            "withinAsrGap": true
+          },
+          {
+            "time": 17.1415,
+            "previousWord": {
+              "text": "gioco.",
+              "start": 16.2,
+              "end": 16.86
+            },
+            "nextWord": {
+              "text": "Varga",
+              "start": 17.24,
+              "end": 17.62
+            },
+            "local5msRmsDbfs": -68.88,
+            "withinAsrGap": true
+          },
+          {
+            "time": 23.8015,
+            "previousWord": {
+              "text": "otto.",
+              "start": 22.94,
+              "end": 23.5
+            },
+            "nextWord": {
+              "text": "Time",
+              "start": 23.86,
+              "end": 24.1
+            },
+            "local5msRmsDbfs": -74.94,
+            "withinAsrGap": true
+          },
+          {
+            "time": 30.6095,
+            "previousWord": {
+              "text": "attacco.",
+              "start": 29.44,
+              "end": 30.28
+            },
+            "nextWord": {
+              "text": "Di",
+              "start": 30.68,
+              "end": 30.8
+            },
+            "local5msRmsDbfs": -71.35,
+            "withinAsrGap": true
+          }
+        ],
+        "audioAuditionVerified": false
+      },
+      "transcription": {
+        "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "requestId": "01a23de4-b561-7c23-82c3-67dfc7ce8d35",
+        "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari. Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tirooo. Parte la conclusione. Negri respinge, la palla resta in gioco. Varga riceve e alza il braccio, goal. L'Ungheria passa avanti, nove a otto. Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco. Di Fulvio riceve e tira. Rete, nove pari, a dodici secondi dalla fine",
+        "wordCount": 72,
+        "recognitionNotHumanTranscript": true
+      },
+      "effectiveDecodedDurationSeconds": 37.63395833333333
+    },
+    {
+      "file": "coppia1-b-originale.mp3",
+      "bytes": 108213,
+      "sha256": "8040740080c12db1db0ee5691383ce769b4c70e0e15b1cb173883d7179c50d86",
+      "containerDurationSeconds": 23.568,
+      "sampleRate": 24000,
+      "channels": 1,
+      "levelsDbfs": {
+        "mean_volume": -25.0,
+        "max_volume": -6.8
+      },
+      "role": "B",
+      "pair": 1,
+      "sourceUrl": "https://v3b.fal.media/files/b/0ab4f06a/fDj6HqBJPlsN0bkfSUK6l_1vZf2Ivp.mp3",
+      "requestId": "01a23bee-a9bf-7db0-9e6d-b27e17e4895a",
+      "providerReportedDurationSeconds": 23.496875,
+      "voiceProfile": "Voce B: uomo adulto50anni,bassobaritonocaldoleggermenterauco,analistaexgiocatoreprofessionista,pacatoecompetente.",
+      "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.\n\nNagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.\n\nDi Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione.",
+      "paragraphs": [
+        "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.",
+        "Nagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.",
+        "Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione."
+      ],
+      "silenceDetection": {
+        "noiseDb": -38,
+        "minimumSeconds": 0.25,
+        "intervals": [
+          {
+            "start": 3.080375,
+            "end": 3.4895,
+            "duration": 0.409125
+          },
+          {
+            "start": 5.296917,
+            "end": 5.780417,
+            "duration": 0.4835
+          },
+          {
+            "start": 7.54325,
+            "end": 8.078458,
+            "duration": 0.535208
+          },
+          {
+            "start": 9.688875,
+            "end": 10.352583,
+            "duration": 0.663708
+          },
+          {
+            "start": 12.239292,
+            "end": 12.875167,
+            "duration": 0.635875
+          },
+          {
+            "start": 15.000208,
+            "end": 15.978042,
+            "duration": 0.977833
+          },
+          {
+            "start": 17.635667,
+            "end": 18.246917,
+            "duration": 0.61125
+          },
+          {
+            "start": 20.693667,
+            "end": 21.483792,
+            "duration": 0.790125
+          }
+        ],
+        "paragraphBoundariesCertified": "ASR-assisted; not human audition"
+      },
+      "quality": {
+        "formatVerified": true,
+        "audioAuditionVerified": false,
+        "fullTextTranscriptionVerified": "ASR only; names unresolved",
+        "pronunciationVerified": false,
+        "identityConsistencyBetweenJobsVerified": false,
+        "userApproved": false
+      },
+      "semanticBoundaries": {
+        "method": "ASR word anchors plus minimum5ms PCM RMS strictly between previous and next whole word",
+        "cuts": [
+          {
+            "time": 8.0055,
+            "previousWord": {
+              "text": "posizione.",
+              "start": 6.86,
+              "end": 7.56
+            },
+            "nextWord": {
+              "text": "Nagi",
+              "start": 8.119,
+              "end": 8.4
+            },
+            "local5msRmsDbfs": -80.05,
+            "withinAsrGap": true
+          },
+          {
+            "time": 15.9255,
+            "previousWord": {
+              "text": "possesso.",
+              "start": 14.5,
+              "end": 15.1
+            },
+            "nextWord": {
+              "text": "Di",
+              "start": 16.02,
+              "end": 16.12
+            },
+            "local5msRmsDbfs": -82.24,
+            "withinAsrGap": true
+          }
+        ],
+        "audioAuditionVerified": false
+      },
+      "transcription": {
+        "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "requestId": "01a23de4-b561-7e62-8e6c-5298cec31d4b",
+        "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione. Nagi ha respinto senza bloccare. I compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso. Di Fulvio è a tre gol su sei tiri, stavolta ha ricevuto già orientato verso la porta. Un dettaglio che accorcia la preparazione",
+        "wordCount": 63,
+        "recognitionNotHumanTranscript": true
+      },
+      "effectiveDecodedDurationSeconds": 23.497958333333333
+    },
+    {
+      "file": "coppia2-a-originale.mp3",
+      "bytes": 162837,
+      "sha256": "6d31e39e946198a8d61a8af9339859ae0db4664f400804af0d1ce32a3abba64f",
+      "containerDurationSeconds": 37.224,
+      "sampleRate": 24000,
+      "channels": 1,
+      "levelsDbfs": {
+        "mean_volume": -23.0,
+        "max_volume": -4.6
+      },
+      "role": "A",
+      "pair": 2,
+      "sourceUrl": "https://v3b.fal.media/files/b/0ab4f070/WMbQmSmyuXGFXoYYaSF4__mBxYiN1W.mp3",
+      "requestId": "01a23bee-ac66-7b03-bc3e-6598db7d05bd",
+      "providerReportedDurationSeconds": 37.15375,
+      "voiceProfile": "Voce A: donna adulta36anni,mezzosopranocaldo,cronistaitalianadinamicaenaturale;golpiùemozionanti,ma nonurlacontinue.",
+      "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.\n\nCannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.\n\nParte la conclusione! Nagy respinge, la palla resta in gioco!\n\nVarga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.\n\nTime out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.\n\nDi Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!",
+      "paragraphs": [
+        "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.",
+        "Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.",
+        "Parte la conclusione! Nagy respinge, la palla resta in gioco!",
+        "Varga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.",
+        "Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.",
+        "Di Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!"
+      ],
+      "silenceDetection": {
+        "noiseDb": -38,
+        "minimumSeconds": 0.25,
+        "intervals": [
+          {
+            "start": 2.051458,
+            "end": 2.535625,
+            "duration": 0.484167
+          },
+          {
+            "start": 4.754458,
+            "end": 5.33825,
+            "duration": 0.583792
+          },
+          {
+            "start": 7.068375,
+            "end": 7.564125,
+            "duration": 0.49575
+          },
+          {
+            "start": 8.688708,
+            "end": 8.988708,
+            "duration": 0.3
+          },
+          {
+            "start": 10.21875,
+            "end": 10.910125,
+            "duration": 0.691375
+          },
+          {
+            "start": 12.119167,
+            "end": 12.537333,
+            "duration": 0.418167
+          },
+          {
+            "start": 17.223583,
+            "end": 17.614833,
+            "duration": 0.39125
+          },
+          {
+            "start": 18.272875,
+            "end": 18.724208,
+            "duration": 0.451333
+          },
+          {
+            "start": 20.029292,
+            "end": 20.489042,
+            "duration": 0.45975
+          },
+          {
+            "start": 21.41675,
+            "end": 21.952292,
+            "duration": 0.535542
+          },
+          {
+            "start": 23.367417,
+            "end": 23.947667,
+            "duration": 0.58025
+          },
+          {
+            "start": 25.702833,
+            "end": 26.037625,
+            "duration": 0.334792
+          },
+          {
+            "start": 28.684375,
+            "end": 28.951167,
+            "duration": 0.266792
+          },
+          {
+            "start": 30.909708,
+            "end": 32.010292,
+            "duration": 1.100583
+          },
+          {
+            "start": 33.322125,
+            "end": 34.095458,
+            "duration": 0.773333
+          }
+        ],
+        "paragraphBoundariesCertified": "ASR-assisted; not human audition"
+      },
+      "quality": {
+        "formatVerified": true,
+        "audioAuditionVerified": false,
+        "fullTextTranscriptionVerified": "ASR only; names unresolved",
+        "pronunciationVerified": false,
+        "identityConsistencyBetweenJobsVerified": false,
+        "userApproved": false
+      },
+      "semanticBoundaries": {
+        "method": "ASR word anchors plus minimum5ms PCM RMS strictly between previous and next whole word",
+        "cuts": [
+          {
+            "time": 5.2455,
+            "previousWord": {
+              "text": "pari.",
+              "start": 4.48,
+              "end": 4.78
+            },
+            "nextWord": {
+              "text": "Cannella",
+              "start": 5.38,
+              "end": 5.82
+            },
+            "local5msRmsDbfs": -76.74,
+            "withinAsrGap": true
+          },
+          {
+            "time": 10.8255,
+            "previousWord": {
+              "text": "tiro.",
+              "start": 9.94,
+              "end": 10.26
+            },
+            "nextWord": {
+              "text": "Parte",
+              "start": 10.92,
+              "end": 11.2
+            },
+            "local5msRmsDbfs": -79.24,
+            "withinAsrGap": true
+          },
+          {
+            "time": 15.2275,
+            "previousWord": {
+              "text": "gioco.",
+              "start": 14.46,
+              "end": 14.84
+            },
+            "nextWord": {
+              "text": "Varga",
+              "start": 15.34,
+              "end": 15.6
+            },
+            "local5msRmsDbfs": -73.14,
+            "withinAsrGap": true
+          },
+          {
+            "time": 21.885542,
+            "previousWord": {
+              "text": "otto.",
+              "start": 21.12,
+              "end": 21.42
+            },
+            "nextWord": {
+              "text": "Time",
+              "start": 21.98,
+              "end": 22.36
+            },
+            "local5msRmsDbfs": -77.18,
+            "withinAsrGap": true
+          },
+          {
+            "time": 28.9055,
+            "previousWord": {
+              "text": "attacco.",
+              "start": 27.8,
+              "end": 28.4
+            },
+            "nextWord": {
+              "text": "Di",
+              "start": 28.96,
+              "end": 29.14
+            },
+            "local5msRmsDbfs": -75.35,
+            "withinAsrGap": true
+          }
+        ],
+        "audioAuditionVerified": false
+      },
+      "transcription": {
+        "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "requestId": "01a23de4-b563-7503-a303-7e53a408146a",
+        "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari. Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro. Parte la conclusione. Negy respinge, la palla resta in gioco. Varga riceve e alza il braccio. Goool! L'Ungheria passa avanti. Nove a otto. Time out dell'Italia. Restano trentacinque secondi. Si prepara il prossimo attacco. Di Fulvio riceve e tira. Rete! Nove pari a dodici secondi dalla fine",
+        "wordCount": 72,
+        "recognitionNotHumanTranscript": true
+      },
+      "effectiveDecodedDurationSeconds": 37.153958333333335
+    },
+    {
+      "file": "coppia2-b-originale.mp3",
+      "bytes": 113493,
+      "sha256": "6f8daabf4776f26da634c4c77b824b50442b28756f6df8be6996023d54c18345",
+      "containerDurationSeconds": 24.888,
+      "sampleRate": 24000,
+      "channels": 1,
+      "levelsDbfs": {
+        "mean_volume": -18.6,
+        "max_volume": -2.7
+      },
+      "role": "B",
+      "pair": 2,
+      "sourceUrl": "https://v3b.fal.media/files/b/0ab4f06c/O2Lw7YvBvauPsF8oZG6XL_G0XAK5WG.mp3",
+      "requestId": "01a23bee-aa11-7e61-83d1-21f617065cf1",
+      "providerReportedDurationSeconds": 24.83375,
+      "voiceProfile": "Voce B: uomo adulto45anni,baritonomediobassocaldoevellutato,leggeragranatura,analistacalmoconritmoconversazionale.",
+      "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.\n\nNagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.\n\nDi Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione.",
+      "paragraphs": [
+        "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.",
+        "Nagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.",
+        "Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione."
+      ],
+      "silenceDetection": {
+        "noiseDb": -38,
+        "minimumSeconds": 0.25,
+        "intervals": [
+          {
+            "start": 2.47275,
+            "end": 3.141542,
+            "duration": 0.668792
+          },
+          {
+            "start": 15.304958,
+            "end": 15.748375,
+            "duration": 0.443417
+          },
+          {
+            "start": 18.021417,
+            "end": 18.386333,
+            "duration": 0.364917
+          },
+          {
+            "start": 24.40725,
+            "end": 24.83375,
+            "duration": 0.4265
+          }
+        ],
+        "paragraphBoundariesCertified": "ASR-assisted; not human audition"
+      },
+      "quality": {
+        "formatVerified": true,
+        "audioAuditionVerified": false,
+        "fullTextTranscriptionVerified": "ASR only; names unresolved",
+        "pronunciationVerified": false,
+        "identityConsistencyBetweenJobsVerified": false,
+        "userApproved": false
+      },
+      "semanticBoundaries": {
+        "method": "ASR word anchors plus minimum5ms PCM RMS strictly between previous and next whole word",
+        "cuts": [
+          {
+            "time": 7.2555,
+            "previousWord": {
+              "text": "posizione.",
+              "start": 6.34,
+              "end": 7.14
+            },
+            "nextWord": {
+              "text": "Naji",
+              "start": 7.58,
+              "end": 7.88
+            },
+            "local5msRmsDbfs": -74.22,
+            "withinAsrGap": true
+          },
+          {
+            "time": 15.3755,
+            "previousWord": {
+              "text": "possesso.",
+              "start": 14.64,
+              "end": 15.32
+            },
+            "nextWord": {
+              "text": "Di",
+              "start": 15.78,
+              "end": 15.9
+            },
+            "local5msRmsDbfs": -70.56,
+            "withinAsrGap": true
+          }
+        ],
+        "audioAuditionVerified": false
+      },
+      "transcription": {
+        "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "requestId": "01a23de4-b563-78e2-8f5e-4d564df96e16",
+        "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione. Naji ha respinto senza bloccare. I compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso. Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta, un dettaglio che accorcia la preparazione",
+        "wordCount": 63,
+        "recognitionNotHumanTranscript": true
+      },
+      "effectiveDecodedDurationSeconds": 24.83375
+    }
+  ],
+  "cost": {
+    "newGenerationCount": 4,
+    "billingVerified": false,
+    "priceMetadataUsdPer1000TextCharacters": 0.09,
+    "textCharacters": 1636,
+    "arithmeticEstimateUsd": 0.14724,
+    "notes": "Stima aritmetica sui testi alle tariffe lette durante audit; non fattura né conferma di addebito. Nessuna generazione aggiuntiva durante il montaggio."
+  },
+  "constraints": [
+    "Nessun riferimento vocale umano o nome di telecronista reale nei prompt.",
+    "I quattro originali sono byte-identici ai download.",
+    "Montaggio di paragrafi completi: ancoraggio ASR e minimo RMS tra parole; nessuna concatenazione interna di cognomi, numeri o parole.",
+    "Le pause1,8secondi richieste a Qwen non sono state rispettate; pause del montaggio esplicite1,2secondi.",
+    "ASR non equivale ad ascolto umano: Nagy è riconosciuto come Negri/Negy/Nagi/Naji e va verificato.",
+    "Copione inventato, non acquisizione di una vera sequenza del motore; queste tracce non sono asset di telecronaca attivi nel gioco.",
+    "Due confronti di60–90secondi pronti all’ascolto; naturalezza, pronunce e preferenza delle voci restano da approvare."
+  ],
+  "asr": {
+    "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+    "count": 4,
+    "priceMetadataUsdPerMinute": 0.008,
+    "totalContainerMinutes": 2.0564,
+    "arithmeticEstimateUsd": 0.016451,
+    "billingVerified": false,
+    "noKeytermsPremium": true
+  },
+  "demos": [
+    {
+      "pair": 1,
+      "file": "coppia1-confronto.mp3",
+      "bytes": 867788,
+      "sha256": "d24f82a95ff5a84919b59f1946f2c3776c53f4adef587e0a5552300884a0209b",
+      "containerDurationSeconds": 72.288,
+      "expectedDecodedDurationSeconds": 72.231917,
+      "turns": [
+        {
+          "id": "A1",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 0,
+          "sourceEnd": 5.0395,
+          "duration": 5.0395,
+          "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.",
+          "start": 0.5,
+          "end": 5.5395
+        },
+        {
+          "id": "A2",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 5.0395,
+          "sourceEnd": 11.4625,
+          "duration": 6.423,
+          "text": "Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.",
+          "start": 6.7395,
+          "end": 13.1625
+        },
+        {
+          "id": "B1",
+          "role": "B",
+          "source": "coppia1-b-originale.mp3",
+          "sourceStart": 0,
+          "sourceEnd": 8.0055,
+          "duration": 8.0055,
+          "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.",
+          "start": 14.3625,
+          "end": 22.368
+        },
+        {
+          "id": "A3",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 11.4625,
+          "sourceEnd": 17.1415,
+          "duration": 5.679,
+          "text": "Parte la conclusione! Nagy respinge, la palla resta in gioco!",
+          "start": 23.568,
+          "end": 29.247
+        },
+        {
+          "id": "B2",
+          "role": "B",
+          "source": "coppia1-b-originale.mp3",
+          "sourceStart": 8.0055,
+          "sourceEnd": 15.9255,
+          "duration": 7.92,
+          "text": "Nagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.",
+          "start": 30.447,
+          "end": 38.367
+        },
+        {
+          "id": "A4",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 17.1415,
+          "sourceEnd": 23.8015,
+          "duration": 6.66,
+          "text": "Varga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.",
+          "start": 39.567,
+          "end": 46.227
+        },
+        {
+          "id": "A5",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 23.8015,
+          "sourceEnd": 30.6095,
+          "duration": 6.808,
+          "text": "Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.",
+          "start": 47.427,
+          "end": 54.235
+        },
+        {
+          "id": "A6",
+          "role": "A",
+          "source": "coppia1-a-originale.mp3",
+          "sourceStart": 30.6095,
+          "sourceEnd": 37.63395833333333,
+          "duration": 7.024458333333332,
+          "text": "Di Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!",
+          "start": 55.435,
+          "end": 62.459458
+        },
+        {
+          "id": "B3",
+          "role": "B",
+          "source": "coppia1-b-originale.mp3",
+          "sourceStart": 15.9255,
+          "sourceEnd": 23.497958333333333,
+          "duration": 7.5724583333333335,
+          "text": "Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione.",
+          "start": 63.659458,
+          "end": 71.231917
+        }
+      ],
+      "voiceOverlap": false,
+      "gapSeconds": 1.2,
+      "loudnessTargetLufs": -18,
+      "loudnessTruePeakTargetDbtp": -1.5,
+      "sourceLoudnessFirstPass": {
+        "A": {
+          "input_i": "-19.11",
+          "input_tp": "-4.14",
+          "input_lra": "1.50",
+          "input_thresh": "-29.15",
+          "output_i": "-17.90",
+          "output_tp": "-2.16",
+          "output_lra": "1.30",
+          "output_thresh": "-27.93",
+          "normalization_type": "dynamic",
+          "target_offset": "-0.10"
+        },
+        "B": {
+          "input_i": "-24.75",
+          "input_tp": "-6.76",
+          "input_lra": "3.00",
+          "input_thresh": "-35.55",
+          "output_i": "-17.80",
+          "output_tp": "-1.50",
+          "output_lra": "2.40",
+          "output_thresh": "-28.56",
+          "normalization_type": "dynamic",
+          "target_offset": "-0.20"
+        }
+      },
+      "outputLoudnessMeasured": {
+        "integratedLufs": -18.47,
+        "truePeakDbtp": -1.9,
+        "loudnessRangeLu": 3.6,
+        "method": "ffmpeg loudnorm analysis; input_* reports encoded MP3 before any new normalization"
+      },
+      "editingMethod": "whole-paragraph trims + inserted silence + concat; no mixing or word splices",
+      "audioAuditionVerified": false,
+      "pronunciationApproved": false,
+      "userApproved": false
+    },
+    {
+      "pair": 2,
+      "file": "coppia2-confronto.mp3",
+      "bytes": 877580,
+      "sha256": "16259eae14295bceb78c2c49c0301d78e65cb6967809419946282a6312da5c1c",
+      "containerDurationSeconds": 73.104,
+      "expectedDecodedDurationSeconds": 73.087708,
+      "turns": [
+        {
+          "id": "A1",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 0,
+          "sourceEnd": 5.2455,
+          "duration": 5.2455,
+          "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari.",
+          "start": 0.5,
+          "end": 5.7455
+        },
+        {
+          "id": "A2",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 5.2455,
+          "sourceEnd": 10.8255,
+          "duration": 5.58,
+          "text": "Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro.",
+          "start": 6.9455,
+          "end": 12.5255
+        },
+        {
+          "id": "B1",
+          "role": "B",
+          "source": "coppia2-b-originale.mp3",
+          "sourceStart": 0,
+          "sourceEnd": 7.2555,
+          "duration": 7.2555,
+          "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione.",
+          "start": 13.7255,
+          "end": 20.981
+        },
+        {
+          "id": "A3",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 10.8255,
+          "sourceEnd": 15.2275,
+          "duration": 4.401999999999999,
+          "text": "Parte la conclusione! Nagy respinge, la palla resta in gioco!",
+          "start": 22.181,
+          "end": 26.583
+        },
+        {
+          "id": "B2",
+          "role": "B",
+          "source": "coppia2-b-originale.mp3",
+          "sourceStart": 7.2555,
+          "sourceEnd": 15.3755,
+          "duration": 8.120000000000001,
+          "text": "Nagy ha respinto senza bloccare: i compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso.",
+          "start": 27.783,
+          "end": 35.903
+        },
+        {
+          "id": "A4",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 15.2275,
+          "sourceEnd": 21.885542,
+          "duration": 6.658042000000002,
+          "text": "Varga riceve, alza il braccio... gol! L'Ungheria passa avanti: nove a otto.",
+          "start": 37.103,
+          "end": 43.761042
+        },
+        {
+          "id": "A5",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 21.885542,
+          "sourceEnd": 28.9055,
+          "duration": 7.019957999999999,
+          "text": "Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco.",
+          "start": 44.961042,
+          "end": 51.981
+        },
+        {
+          "id": "A6",
+          "role": "A",
+          "source": "coppia2-a-originale.mp3",
+          "sourceStart": 28.9055,
+          "sourceEnd": 37.153958333333335,
+          "duration": 8.248458333333335,
+          "text": "Di Fulvio riceve e tira... rete! Nove pari, a dodici secondi dalla fine!",
+          "start": 53.181,
+          "end": 61.429458
+        },
+        {
+          "id": "B3",
+          "role": "B",
+          "source": "coppia2-b-originale.mp3",
+          "sourceStart": 15.3755,
+          "sourceEnd": 24.83375,
+          "duration": 9.458249999999998,
+          "text": "Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta: un dettaglio che accorcia la preparazione.",
+          "start": 62.629458,
+          "end": 72.087708
+        }
+      ],
+      "voiceOverlap": false,
+      "gapSeconds": 1.2,
+      "loudnessTargetLufs": -18,
+      "loudnessTruePeakTargetDbtp": -1.5,
+      "sourceLoudnessFirstPass": {
+        "A": {
+          "input_i": "-21.86",
+          "input_tp": "-4.50",
+          "input_lra": "4.70",
+          "input_thresh": "-32.34",
+          "output_i": "-17.89",
+          "output_tp": "-1.50",
+          "output_lra": "5.00",
+          "output_thresh": "-28.42",
+          "normalization_type": "dynamic",
+          "target_offset": "-0.11"
+        },
+        "B": {
+          "input_i": "-18.40",
+          "input_tp": "-2.72",
+          "input_lra": "2.40",
+          "input_thresh": "-28.92",
+          "output_i": "-17.75",
+          "output_tp": "-1.50",
+          "output_lra": "1.60",
+          "output_thresh": "-28.26",
+          "normalization_type": "dynamic",
+          "target_offset": "-0.25"
+        }
+      },
+      "outputLoudnessMeasured": {
+        "integratedLufs": -18.48,
+        "truePeakDbtp": -1.92,
+        "loudnessRangeLu": 4.9,
+        "method": "ffmpeg loudnorm analysis; input_* reports encoded MP3 before any new normalization"
+      },
+      "editingMethod": "whole-paragraph trims + inserted silence + concat; no mixing or word splices",
+      "audioAuditionVerified": false,
+      "pronunciationApproved": false,
+      "userApproved": false
+    }
+  ],
+  "ffmpegVersion": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "sourceIntegrityVerified": true,
+  "ttsAndAsrArithmeticEstimateUsd": 0.163691
+}

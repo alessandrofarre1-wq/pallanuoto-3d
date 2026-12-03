@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 boa-movimenti
+> node tests/boa-movimenti-v094.mjs --salva=tests/screenshot/boa-v094.json
+
+PASS boa v0.94: 16 geometrie,8 girate fisiche/rig (4 con lotta),4 scelte accoppiate con doppia marcatura,8 rientri,8 autobattute,4 conclusioni prima della sirena

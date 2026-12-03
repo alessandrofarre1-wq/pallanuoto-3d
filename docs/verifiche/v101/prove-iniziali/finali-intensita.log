@@ -1,0 +1,79 @@
+
+> pallanuoto-3d@1.1.0 finali-intensita
+> node tests/finali-intensita-v094.mjs --salva=tests/screenshot/finali-v094.json
+
+PASS timeout 0/-2: occasione di preparare
+PASS timeout 0/-1: occasione di preparare
+PASS timeout 0/0: occasione di preparare
+PASS timeout 0/1: occasione di preparare
+PASS timeout 0/2: occasione di preparare
+PASS timeout 0: ultimo conservato
+PASS timeout 0: due reti urgenti
+PASS timeout 0: ultimo minuto
+PASS timeout 0: terzo periodo
+PASS timeout 0: fuori finale
+PASS timeout 0: tre reti
+PASS timeout 0: possesso gia lungo
+PASS timeout 0: controllo umano
+PASS timeout 0: non interrompe occasione chiara
+PASS timeout 0: il portiere lo chiama nel gioco reale
+PASS timeout 0: cronometro fermo e ripresa preparata
+PASS timeout 0: una chiamata per possesso
+PASS intensita 0/-2: un solo difensore
+PASS intensita 0/-2: niente regalo da dietro o palla alta
+PASS intensita 0/-2: ripresa protetta
+PASS intensita 0/-2: difensore umano conservato
+PASS intensita 0/-1: un solo difensore
+PASS intensita 0/-1: niente regalo da dietro o palla alta
+PASS intensita 0/-1: ripresa protetta
+PASS intensita 0/-1: difensore umano conservato
+PASS intensita 0/0: un solo difensore
+PASS intensita 0/0: niente regalo da dietro o palla alta
+PASS intensita 0/0: ripresa protetta
+PASS intensita 0/0: difensore umano conservato
+PASS intensita 0/1: un solo difensore
+PASS intensita 0/1: niente regalo da dietro o palla alta
+PASS intensita 0/1: ripresa protetta
+PASS intensita 0/1: difensore umano conservato
+PASS intensita 0/2: un solo difensore
+PASS intensita 0/2: niente regalo da dietro o palla alta
+PASS intensita 0/2: ripresa protetta
+PASS intensita 0/2: difensore umano conservato
+PASS timeout 1/-2: occasione di preparare
+PASS timeout 1/-1: occasione di preparare
+PASS timeout 1/0: occasione di preparare
+PASS timeout 1/1: occasione di preparare
+PASS timeout 1/2: occasione di preparare
+PASS timeout 1: ultimo conservato
+PASS timeout 1: due reti urgenti
+PASS timeout 1: ultimo minuto
+PASS timeout 1: terzo periodo
+PASS timeout 1: fuori finale
+PASS timeout 1: tre reti
+PASS timeout 1: possesso gia lungo
+PASS timeout 1: controllo umano
+PASS timeout 1: non interrompe occasione chiara
+PASS timeout 1: il portiere lo chiama nel gioco reale
+PASS timeout 1: cronometro fermo e ripresa preparata
+PASS timeout 1: una chiamata per possesso
+PASS intensita 1/-2: un solo difensore
+PASS intensita 1/-2: niente regalo da dietro o palla alta
+PASS intensita 1/-2: ripresa protetta
+PASS intensita 1/-2: difensore umano conservato
+PASS intensita 1/-1: un solo difensore
+PASS intensita 1/-1: niente regalo da dietro o palla alta
+PASS intensita 1/-1: ripresa protetta
+PASS intensita 1/-1: difensore umano conservato
+PASS intensita 1/0: un solo difensore
+PASS intensita 1/0: niente regalo da dietro o palla alta
+PASS intensita 1/0: ripresa protetta
+PASS intensita 1/0: difensore umano conservato
+PASS intensita 1/1: un solo difensore
+PASS intensita 1/1: niente regalo da dietro o palla alta
+PASS intensita 1/1: ripresa protetta
+PASS intensita 1/1: difensore umano conservato
+PASS intensita 1/2: un solo difensore
+PASS intensita 1/2: niente regalo da dietro o palla alta
+PASS intensita 1/2: ripresa protetta
+PASS intensita 1/2: difensore umano conservato
+PASS finali v0.94: 74 casi, due squadre, cronometro/ripresa reali e nessun errore browser

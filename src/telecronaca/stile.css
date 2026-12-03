@@ -1,0 +1,11 @@
+.tc-opzioni { width:100%; box-sizing:border-box; border-top:1px solid #ffffff24; padding:16px 12px 0; margin-top:12px; }
+.tc-opzioni h3 { margin:0 0 12px; font-size:17px; }
+.tc-riga { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:48px; color:#e4f6fb; }
+.tc-riga small { display:block; font-size:11px; opacity:.72; }
+.tc-riga input[type=checkbox] { width:24px; height:24px; accent-color:#52dcd0; }
+.tc-riga input[type=range] { width:140px; min-height:44px; accent-color:#52dcd0; }
+.tc-riga select { max-width:140px; min-height:44px; border:1px solid #ffffff38; border-radius:8px; padding:6px; background:#123342; color:white; }
+.tc-opzioni p { font-size:12px; opacity:.8; }
+.tc-opzioni details { margin-top:16px; }
+.tc-opzioni summary { min-height:44px; cursor:pointer; }
+.tc-opzioni pre { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; text-align:left; }

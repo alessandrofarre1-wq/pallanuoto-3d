@@ -10,6 +10,20 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.01 — primo incremento della telecronaca dinamica (Codex, 03/12/2026):** Ale fornisce 798 frasi / 174 eventi da 15 fonti e chiede
+  due voci originali, contesto reale, memoria, pause e integrazione progressiva offline senza alterare la partita. Base 3cb4bee v1.00,
+  package 1.1.0, ramo codex/v101-telecronaca-dinamica. Originale byte esatto, audit 73 allow / 666 guarded / 59 disabled, mapping 18 supported /
+  79 derived / 61 instrumentation / 16 unavailable. 213 nuove frasi, 149 A / 64 B portano l’inventario a1.011, non clip, con448 fatti noti.
+  Moduli in src/telecronaca, tre segnali in sola lettura tiri/regole, ingresso main, getter puro replay.osservaReplay e mixer audio;
+  strumenti/catalogo/audit, piccoli asset, suite/CI e documenti. Motore dietroflag, timer da 250 ms, priorità/gol, TTL/cooldown,
+  identità stabili, dialogo A→B sulla stessa azione, fallback silenzioso; quattro clip locali e due coppie dimostrative72,288/73,104s.
+  22 core / 15 dati / 18 audio / 12 adapter e integrazione browser PASS: 30 s identici, 417 chiamate RNG,14 atleti/palla/statistiche,67 draw / 148.999 triangoli,
+  clip da 106.356 B / cache da 2.185.528 B, gol A → replay B senza rete. Dist+2798590B, JS gzip iniziale+3613B; non misure FPS sul telefono.
+  Prove 99 passi in corso; verifica0 partite/aspetto/CI dell’ultimo SHA ancora da registrare. Superata la sola cronaca testuale come unico
+  commento disponibile; nessuna decisione di gameplay cambiata. Restano produzione dei 2.300 testi e degli asset, voci/pronunce, PP/competizioni,
+  narrazione più ampia e misure iPhone. Non approvata la qualità premium o la produzione massiva, nessun merge/deploy.
+  [Rapporto](versioni/v101-telecronaca-dinamica.md), [architettura e backlog](telecronaca/README.md).
+
 - **v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna (Claude Code, 02/12/2026):** Ale chiede di
   lavorare sull'inquadratura del replay: «far vedere il gesto tecnico almeno tre volte da tre angolature diverse in modo che si
   capisca cosa è successo», «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; poi «nell'esultanza

@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 strategie
+> node tests/strategie-v041.mjs --no-build
+
+PASS strategie v0.41: editor→storage→IA, due fasi, cambio campo, sostituzione, validazione e avvio torneo.

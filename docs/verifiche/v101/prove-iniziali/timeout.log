@@ -1,0 +1,13 @@
+
+> pallanuoto-3d@1.1.0 timeout
+> node tests/timeout-v083.mjs --no-build
+
+✓ time-out chiamato e gioco ripreso (true, true)
+✓ alla ripresa la palla è al portiere a metà campo, nella sua metà (a -0.4 m dalla metà campo)
+✓ i compagni sono schierati nella metà campo avversaria (9.9, 10.8, 10.8, 6.7, 6.7, 4 m oltre la metà campo)
+✓ i difensori sono sul loro uomo (distanze 1, 1, 1, 1, 1, 1 m)
+✓ il portiere passa a un compagno e torna verso la porta nuotando (3.3 m più vicino in 4 s)
+✓ pari nell'ultimo minuto e mezzo il computer chiama il time-out appena riprende la palla (true)
+✓ nessun errore nella pagina
+
+Time-out v0.83: tutte le prove superate

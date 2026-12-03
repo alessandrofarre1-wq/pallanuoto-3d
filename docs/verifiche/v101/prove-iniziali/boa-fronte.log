@@ -1,0 +1,115 @@
+
+> pallanuoto-3d@1.1.0 boa-fronte
+> node tests/boa-fronte-v069.mjs
+
+{
+  "tiri": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "fronte": true,
+      "contrastoConsentito": true,
+      "tiro": "shot",
+      "secondi": 0.6833333333338771,
+      "motivo": null,
+      "palmoReale": true,
+      "origine": 0.3462287189620956,
+      "maxPasso": 0.04762034743725843,
+      "rigore": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "fronte": true,
+      "contrastoConsentito": true,
+      "tiro": "shot",
+      "secondi": 0.6833333333338771,
+      "motivo": null,
+      "palmoReale": true,
+      "origine": 0.3456902258437297,
+      "maxPasso": 0.04762035438302393,
+      "rigore": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "fronte": true,
+      "contrastoConsentito": true,
+      "tiro": "shot",
+      "secondi": 0.6833333333327118,
+      "motivo": null,
+      "palmoReale": true,
+      "origine": 0.3456880647865057,
+      "maxPasso": 0.04761998713573837,
+      "rigore": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "fronte": true,
+      "contrastoConsentito": true,
+      "tiro": "shot",
+      "secondi": 0.6833333333327118,
+      "motivo": null,
+      "palmoReale": true,
+      "origine": 0.34622324068599697,
+      "maxPasso": 0.04762000104438743,
+      "rigore": false
+    }
+  ],
+  "rinunce": [
+    {
+      "dir": 1,
+      "caso": "spalle",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": 1,
+      "caso": "linea-chiusa",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": 1,
+      "caso": "tiro-libero",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": 1,
+      "caso": "lontano",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": -1,
+      "caso": "spalle",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": -1,
+      "caso": "linea-chiusa",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": -1,
+      "caso": "tiro-libero",
+      "fronte": false,
+      "gesto": "pass"
+    },
+    {
+      "dir": -1,
+      "caso": "lontano",
+      "fronte": false,
+      "gesto": "pass"
+    }
+  ],
+  "umano": {
+    "controllo": true,
+    "gesto": null
+  }
+}
+PASS boa fronteporta: 4 tiri reali, 8 rinunce geometriche/regolamentari, controllo umano

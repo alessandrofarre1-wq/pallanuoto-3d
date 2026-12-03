@@ -1,0 +1,428 @@
+
+> pallanuoto-3d@1.1.0 centroboa
+> node tests/centroboa-v041.mjs --no-build
+
+{
+  "geometria": [
+    {
+      "dietro": {
+        "tipo": "dietro",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 1,
+        "lato": 0,
+        "spalle": true,
+        "addosso": true
+      },
+      "anticipo": {
+        "tipo": "anticipo",
+        "ricevibile": false,
+        "apertura": 3.3306690738754696e-16,
+        "vantaggio": -0.9499999999999995,
+        "lato": 0,
+        "spalle": false,
+        "addosso": false
+      },
+      "lato": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 0.8,
+        "lato": 1,
+        "spalle": false,
+        "addosso": true
+      },
+      "libero": {
+        "tipo": "libero",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 1,
+        "lato": 0,
+        "spalle": false,
+        "addosso": false
+      },
+      "editor": {
+        "x": 3.5,
+        "z": 7
+      },
+      "atteso": {
+        "x": 3.5,
+        "z": 7
+      }
+    },
+    {
+      "dietro": {
+        "tipo": "dietro",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 1,
+        "lato": 0,
+        "spalle": true,
+        "addosso": true
+      },
+      "anticipo": {
+        "tipo": "anticipo",
+        "ricevibile": false,
+        "apertura": 3.3306690738754696e-16,
+        "vantaggio": -0.9499999999999995,
+        "lato": 0,
+        "spalle": false,
+        "addosso": false
+      },
+      "lato": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 0.8,
+        "lato": -1,
+        "spalle": false,
+        "addosso": true
+      },
+      "libero": {
+        "tipo": "libero",
+        "ricevibile": true,
+        "apertura": 1,
+        "vantaggio": 1,
+        "lato": 0,
+        "spalle": false,
+        "addosso": false
+      },
+      "editor": {
+        "x": -3.5,
+        "z": -7
+      },
+      "atteso": {
+        "x": -3.5,
+        "z": -7
+      }
+    }
+  ],
+  "movimento": [
+    {
+      "lettura": {
+        "tipo": "anticipo",
+        "ricevibile": false,
+        "apertura": 0.1243468975735641,
+        "vantaggio": -0.7634290200166303,
+        "lato": 1,
+        "spalle": false,
+        "addosso": false
+      },
+      "min": 0.8834399327917462,
+      "maxPasso": 0.018052505099783428,
+      "obliquo": 0.48
+    },
+    {
+      "lettura": {
+        "tipo": "anticipo",
+        "ricevibile": false,
+        "apertura": 0.1214310357178402,
+        "vantaggio": -0.7676011791509361,
+        "lato": -1,
+        "spalle": false,
+        "addosso": false
+      },
+      "min": 0.8859989994411692,
+      "maxPasso": 0.017455093663229396,
+      "obliquo": 0.48
+    }
+  ],
+  "giri": [
+    {
+      "parte": true,
+      "istantaneo": {
+        "distanza": 0,
+        "orientamento": 0,
+        "rigore": false
+      },
+      "min": 0.9000288367713475,
+      "maxPasso": 0.021867575641806795,
+      "aperta": 2.5833333333333335,
+      "lettura": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 0.836358778342888,
+        "vantaggio": 0.4895412835211905,
+        "lato": 1,
+        "spalle": false,
+        "addosso": true
+      },
+      "recupero": true
+    },
+    {
+      "parte": true,
+      "istantaneo": {
+        "distanza": 0,
+        "orientamento": 0,
+        "rigore": false
+      },
+      "min": 0.9000288367713475,
+      "maxPasso": 0.021867575641806795,
+      "aperta": 2.5833333333333335,
+      "lettura": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 0.836358778342888,
+        "vantaggio": 0.4895412835211905,
+        "lato": -1,
+        "spalle": false,
+        "addosso": true
+      },
+      "recupero": true
+    },
+    {
+      "parte": true,
+      "istantaneo": {
+        "distanza": 0,
+        "orientamento": 0,
+        "rigore": false
+      },
+      "min": 0.9000288367713475,
+      "maxPasso": 0.021867575641806795,
+      "aperta": 2.5833333333333335,
+      "lettura": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 0.836358778342888,
+        "vantaggio": 0.4895412835211905,
+        "lato": 1,
+        "spalle": false,
+        "addosso": true
+      },
+      "recupero": true
+    },
+    {
+      "parte": true,
+      "istantaneo": {
+        "distanza": 0,
+        "orientamento": 0,
+        "rigore": false
+      },
+      "min": 0.9000288367713475,
+      "maxPasso": 0.021867575641806795,
+      "aperta": 2.5833333333333335,
+      "lettura": {
+        "tipo": "lato",
+        "ricevibile": true,
+        "apertura": 0.836358778342888,
+        "vantaggio": 0.4895412835211905,
+        "lato": -1,
+        "spalle": false,
+        "addosso": true
+      },
+      "recupero": true
+    }
+  ],
+  "posture": [
+    {
+      "fronte": 1,
+      "origine": 0,
+      "obliquo": 0.48,
+      "paloFronte": 1,
+      "lottaAlPalo": false
+    },
+    {
+      "fronte": 1,
+      "origine": 0,
+      "obliquo": 0.48,
+      "paloFronte": 1,
+      "lottaAlPalo": false
+    }
+  ],
+  "passaggi": [
+    {
+      "ti": 0,
+      "mano": "D",
+      "direzione": "destra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054126,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9997140816258934,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.3000000000000001,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 0,
+      "mano": "D",
+      "direzione": "sinistra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054123,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9992142239768326,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.29000000000000004
+    },
+    {
+      "ti": 0,
+      "mano": "D",
+      "direzione": "dietro",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054124,
+      "palmoDiretto": 1,
+      "palmoDisegnato": 0.9998517209797476,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 0,
+      "mano": "S",
+      "direzione": "destra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054123,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9992142239768326,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.3000000000000001,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 0,
+      "mano": "S",
+      "direzione": "sinistra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054126,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9997140816258934,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.3000000000000001,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 0,
+      "mano": "S",
+      "direzione": "dietro",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054124,
+      "palmoDiretto": 1,
+      "palmoDisegnato": 0.9989616666408485,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.3000000000000001,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "D",
+      "direzione": "destra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054126,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9997140816258933,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "D",
+      "direzione": "sinistra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054123,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9992142239768326,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "D",
+      "direzione": "dietro",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054124,
+      "palmoDiretto": 1,
+      "palmoDisegnato": 0.9998517209797478,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "S",
+      "direzione": "destra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054123,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9992142239768325,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "S",
+      "direzione": "sinistra",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054126,
+      "palmoDiretto": 1.0000000000000002,
+      "palmoDisegnato": 0.9997140816258934,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.30000000000000004,
+      "maxAvambraccio": 0.2900000000000001
+    },
+    {
+      "ti": 1,
+      "mano": "S",
+      "direzione": "dietro",
+      "fronte": 1,
+      "manoDiretta": 0.9984603532054123,
+      "palmoDiretto": 1,
+      "palmoDisegnato": 0.9989616666408483,
+      "origine": 0,
+      "finiti": true,
+      "maxBraccio": 0.3000000000000001,
+      "maxAvambraccio": 0.2900000000000001
+    }
+  ],
+  "negativi": [
+    {
+      "vincolo": "tiroLibero",
+      "avviata": false,
+      "attiva": false,
+      "fronte": false,
+      "rigore": false
+    },
+    {
+      "vincolo": "pressione",
+      "avviata": false,
+      "attiva": false,
+      "fronte": false,
+      "rigore": false
+    },
+    {
+      "vincolo": "stordito",
+      "avviata": false,
+      "attiva": false,
+      "fronte": false,
+      "rigore": false
+    },
+    {
+      "vincolo": "possessoPerso",
+      "avviata": true,
+      "attiva": false,
+      "fronte": false,
+      "rigore": false
+    },
+    {
+      "vincolo": "pressioneDurante",
+      "avviata": true,
+      "attiva": false,
+      "fronte": false,
+      "rigore": false
+    }
+  ]
+}
+Centroboa v0.41: tutte le prove superate

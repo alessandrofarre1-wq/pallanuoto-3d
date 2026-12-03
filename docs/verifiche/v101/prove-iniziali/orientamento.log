@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 orientamento
+> node tests/orientamento-v052.mjs --no-build
+
+✓ orientamento dopo ripristino del replay: 70/70 corpi nel verso della fisica (peggiore 1)

@@ -1,0 +1,16 @@
+
+> pallanuoto-3d@1.1.0 azione
+> node tests/azione.mjs --no-build
+
+OK  primo possesso: 28 secondi  (28.0)
+OK  palla agli avversari: 28 secondi  (28.0)
+OK  espulsione con 7 secondi rimasti: 18 secondi  (18.0)
+OK  espulsione con 23 secondi rimasti: restano 23  (23.0)
+OK  tiro d'angolo: 18 secondi  (18.0)
+OK  rimbalzo ripreso dall'attacco: 18 secondi  (18.0)
+OK  rimbalzo ripreso dalla difesa: 28 secondi  (28.0)
+OK  due secondi di gioco tolgono due secondi  (2.00)
+OK  allo scadere palla agli avversari con 28 secondi  (HUN 28.0)
+OK  ultimi 5 secondi: numero in evidenza  (5)
+
+Tempo per l'azione: tutte le prove superate

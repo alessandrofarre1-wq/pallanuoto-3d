@@ -1,0 +1,15 @@
+{
+  "scope": "Node isolato; non FPS iPhone",
+  "cases": 24,
+  "benchmark": {
+    "events": 150,
+    "p50Ms": 0.118,
+    "p95Ms": 0.223,
+    "maxMs": 2.013
+  },
+  "bounded": {
+    "queue": 0,
+    "debug": 128,
+    "memory": 0
+  }
+}

@@ -1,0 +1,26 @@
+
+> pallanuoto-3d@1.1.0 fisica-palla
+> node tests/fisica-palla.mjs --no-build
+
+✓ Mira del tiro
+    errore 0.69 cm · partenza 18.23 m/s, arrivo 15.69 m/s (l'aria la frena)
+✓ Mira del passaggio
+    errore 0.92 cm
+✓ Palo pieno: torna in campo
+    urti: palo · velocità di ritorno 10.36 m/s · finisce a x=8.82
+✓ Palo interno: entra
+    urti: palo, rete, rete · passa la linea a z=1.09, quota 0.39
+✓ Traversa piena: rimbalza
+    urti: traversa · dopo l'urto vx=-10, vy=1.16
+✓ Gol: la palla resta nella rete
+    urti: rete · ferma a x=12.8 (linea 12.5, fondo rete 13.3), velocità 0 m/s
+✓ Tiro a schizzo: rimbalza sull'acqua
+    acqua: impatto, schizzo · dopo lo schizzo sale a 1.72 m/s e avanza a 14.65 m/s
+✓ Palombella: tonfo e galleggia
+    punto più alto 2.57 m · acqua: impatto, schizzo, impatto · alla fine quota 0.07 m, velocità 0.04 m/s
+✓ Effetto: la rotazione all'indietro sostiene la palla
+    dopo 0,6 s: senza rotazione 0.51 m, con rotazione 0.84 m di altezza
+✓ Corpi: la palla vagante rimbalza su un giocatore
+    urto sì · la palla finisce a x=-0.13 (giocatore a 0.9)
+
+✓ Fisica della palla: tutte le prove superate
