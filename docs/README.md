@@ -1,4 +1,4 @@
-Ultima versione di lavoro: [v1.02 — Algieba e Orus, registrazioni locali con varianti](versioni/v102-telecronaca-voci-varianti.md),
+Ultima versione di lavoro: [v1.03 — telecronaca visibile nelle Opzioni](versioni/v103-telecronaca-opzioni.md),
 [indice degli audit e del prototipo](telecronaca/README.md), [voci scelte](telecronaca/voci-scelte.md). Originale v015 conservato,
 174 eventi mappati, 1.025 testi distinti, motore dietro flag e26registrazioni locali con varianti. Algieba cronista e Orus tecnico
 approvati da Ale; esiti delle verifiche nel [registro v1.02](verifiche/v102/README.md). Nessun merge/deploy.

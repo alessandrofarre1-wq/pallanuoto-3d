@@ -1,5 +1,5 @@
 // L'ingresso resta piccolo: catalogo, osservatori e audio si caricano soltanto
-// quando la funzione sperimentale è disponibile E viene attivata nelle Opzioni.
+// quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
 
 const FREQUENZE = Object.freeze({
@@ -18,7 +18,7 @@ export function leggiPreferenze(storage) {
   };
 }
 export function disponibileTelecronaca(search = globalThis.location?.search || '', buildFlag = import.meta.env?.VITE_TELECRONACA) {
-  return new URLSearchParams(search).get('telecronaca') === '1' || buildFlag === '1';
+  return new URLSearchParams(search).get('telecronaca') !== '0' && buildFlag !== '0';
 }
 // Il catalogo storico resta editoriale: in partita si possono scegliere solo
 // frasi intere abbinate esattamente a una registrazione del pacchetto locale.

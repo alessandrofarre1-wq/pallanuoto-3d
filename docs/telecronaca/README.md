@@ -1,4 +1,4 @@
-# Telecronaca italiana WATERPOLO 7 — v1.02
+# Telecronaca italiana WATERPOLO 7 — v1.03
 
 Motore osservativo dietro flag, audit completo e **26 registrazioni locali** con le voci scelte da Ale: Algieba cronista, Orus tecnico. Base editoriale di 1.011 testi conservata, più 14 aggiunte brevi: 1.025 testi distinti, non altrettante clip. La resa premium e la produzione audio completa restano da validare per incrementi.
 
@@ -22,9 +22,9 @@ L’[originale v0.15](../../dati-sorgente/telecronaca/waterpolo7_telecronaca_v01
 
 ## Provare il prototipo
 
-Aprire il gioco con `?telecronaca=1`, entrare in **Opzioni → Telecronaca · Algieba e Orus** e attivare «Voci registrate». Sono disponibili volume e frequenza Discreta/Normale/Vivace. Copertura iniziale: gol, parate definitive, falli ordinari e in attacco, espulsioni semplici, rigori assegnati, timeout, replay, fine periodo e fine partita. Gli eventi fuori dal pacchetto rimangono silenziosi. Ale ha approvato voci e ruoli; l’ascolto esteso durante vere partite e su iPhone resta da completare.
+Aprire normalmente il gioco, entrare in **Opzioni → Telecronaca · Algieba e Orus** e attivare «Voci registrate». Dalla v1.03 non serve un parametro nell’URL: il pannello è visibile, la voce inizialmente spenta. Sono disponibili volume e frequenza Discreta/Normale/Vivace. Copertura iniziale: gol, parate definitive, falli ordinari e in attacco, espulsioni semplici, rigori assegnati, timeout, replay, fine periodo e fine partita. Gli eventi fuori dal pacchetto rimangono silenziosi. Ale ha approvato voci e ruoli; l’ascolto esteso durante vere partite e su iPhone resta da completare.
 
-Per la diagnosi usare `?telecronaca=1&debugTelecronaca=1`: il pannello nel menu mostra contesto, eventi, scelte, scarti, priorità, code e audio. Non aggiunge informazioni sopra palla o giocatori. Senza flag non vengono creati motore, timer o download delle voci. Il flag di build equivalente è `VITE_TELECRONACA=1`.
+Per la diagnosi usare `?debugTelecronaca=1`: il pannello nel menu mostra contesto, eventi, scelte, scarti, priorità, code e audio. Non aggiunge informazioni sopra palla o giocatori. Con voce spenta non vengono creati motore, timer o download delle voci. Per disabilitare tecnicamente anche il pannello usare `?telecronaca=0` oppure `VITE_TELECRONACA=0`: ogni0 prevale, anche con preferenza salvata vera. I vecchi flag1 restano compatibili ma non accendono la voce da soli.
 
 La pagina locale `telecronaca-demo.html`, raggiungibile dalle Opzioni, permette di ascoltare tutte le nuove registrazioni singolarmente. Le vecchie coppie Qwen restano archiviate in `demo.md`; non sono più le voci del runtime. Il nuovo pacchetto non pronuncia cognomi o statistiche variabili.
 

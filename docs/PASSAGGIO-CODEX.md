@@ -1,3 +1,12 @@
+## Passaggio v1.03 — telecronaca visibile nell’URL normale
+
+Ale non vedeva l’opzione dopo il merge85. Mainbb9da9f/v1.02 è pubblicata (CI323verifica+pubblicaSUCCESS): era il flag1 a nascondere
+il pannello. Ora default disponibile, voci opt-in; zero runtime/osservatori/timer/download vocali prima dell’attivazione. Flag0
+come veto assoluto, preferenze conservate. Versione1.3.0, ramo `codex/v103-telecronaca-opzioni`.
+[Rapporto](versioni/v103-telecronaca-opzioni.md), [prove](verifiche/v103/README.md). Mirata browser3statiPASS: URLnormale+checkbox
+spenta, veto con preferenzavera, voceattivasenzaflag;14corpi/417RNG identici,67draw/148.999tri,26clip da pulsante e offline.
+Suite e CI complete sull’ultimoSHA nellaPR. Nessuna nuova TTS, modifica al gameplay o asset; nessun merge/deploy.
+
 ## Passaggio v1.02 — Algieba e Orus registrati, varianti locali
 
 Ale ha approvato **opzione A: Algieba cronista / Orus tecnico**, preset `google/gemini-3.8-flash-tts`.

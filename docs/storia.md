@@ -10,6 +10,13 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.03 — Telecronaca nelle Opzioni senza parametri (Codex, 04/12/2026):** Ale non vede il pannello dopo il merge85; mainv1.02
+  è pubblicata, ma l’accesso richiedeva il flag1. Ora pannello sempre visibile, audio ancora opt-in e zero runtime/download da spento;
+  flag0 come veto. Due file di produzione circoscritti, test browser esteso a tre stati. MirataPASS:14corpi/417RNG identici,
+  67draw/148.999tri, zero audio prima dell’attivazione,26clip preparate dal pulsante normale e offline conservato. Esiti completi
+  dell’ultimoSHA nellaPR. Nessun nuovo audio o costoTTS, nessuna modifica al gameplay, nessun merge/deploy.
+  [Rapporto](versioni/v103-telecronaca-opzioni.md).
+
 - **v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex, 04/12/2026):** Ale sceglie l’opzione A e chiede lo sviluppo
   della telecronaca con file preregistrati e variabilità, senza AI durante la partita.26clip (19A/7B),530.776B MP3,1,128–2,472s;
   base1.011testi conservata più14nuovi=1.025distinti. Sidecar/manifestv102, filtro ID/voce/testo in `avvio.js`, importer atomico locale,
