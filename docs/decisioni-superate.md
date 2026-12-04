@@ -3,6 +3,26 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v1.04 — viso e sette esultanze dal pacchetto v12
+
+- Modello del pallanuotista intoccabile (SHA `8fd658a8…` dalla v0.74, «volto rimandato da Ale») → Ale chiede il viso del pacchetto
+  v12: nuovo file (SHA `599e6f2d…`) con bocca, denti e quattro forme della bocca del pacchetto e le normali di tutte le forme; corpo,
+  scheletro, pesi e immagine invariati. Le prove `tiro-registrato` e `rig-mani-v073` controllano il nuovo file.
+- Le 18 forme del viso originali → 14 originali e 4 del pacchetto (`bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s`).
+- Bocca aperta fino a 1 nell'urlo del gol e nella rabbia → al massimo 0,75 (`BOCCA_MAX`), come raccomanda il pacchetto.
+- Esultanza del marcatore calcolata osso per osso (si alza e agita il pugno con il braccio alzato, v0.63-v1.02) → sette esultanze registrate del pacchetto
+  sul corpo del gioco, scelte dal giocatore e dal numero del gol; la posa calcolata resta per i corpi senza modello.
+- Primo piano dell'esultanza inquadrato su testa e mano più alta (v1.00) → con un'esultanza registrata, sullo spazio che i polsi
+  useranno per tutto il primo piano, con l'inquadratura stretta su testa e braccia; la camera della v1.00 resta per le esultanze
+  calcolate.
+- Prova del replay con l'esultanza scelta per il marcatore → i 18 casi passano a turno tutte e sette le esultanze registrate e
+  controllano che sia davvero quella in primo piano.
+- Prova `esultanza-mano` (v0.74, mano rovesciata segnalata da Ale) sulla posa calcolata: palmo della mano alzata dritto in avanti
+  (prodotto con la direzione di gioco oltre 0,8) → palmo e polso fedeli alle sette clip del pacchetto, destro e mancino, nei due sensi
+  del campo, confrontati con la clip originale nello stesso istante (palmo entro 4°, polso entro 2°; misurati 1,63° e 0,13°); restano
+  la mano alzata sopra la testa e il polso sotto i 15° nel «braccio alzato», il cui palmo nella clip guarda in avanti e un po' verso
+  l'interno (0,30-0,67). Una mano girata di 28,6° per prova viene fermata. [Rapporto](versioni/v104-viso-esultanze.md).
+
 ## v1.02 — voci scelte e registrazioni con varianti
 
 - Scelta vocale aperta, coppie Qwen da approvare → Algieba cronista e Orus tecnico approvati da Ale nell’opzione A del test breve.

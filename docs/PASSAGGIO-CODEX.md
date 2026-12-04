@@ -1,3 +1,26 @@
+## Passaggio v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
+
+Base `bb9da9f` (main v1.02), ramo `claude/gracious-rubin-rcvklk`, package 1.4.0: la v1.03 è la PR86 di Codex (telecronaca nelle
+Opzioni), aperta prima; i due rami si toccano solo in versione e documenti. [Rapporto](versioni/v104-viso-esultanze.md). Solo
+disegno: `aspetto --confronta` dà la partita simulata identica alla v1.02. Il modello del pacchetto v12 **non** sostituisce il nostro.
+
+- `src/grafica/modelli/pallanuotista.glb` nuovo, SHA `599e6f2d…` (prima `8fd658a8…`), da `strumenti/viso-v12.mjs` (file v1.02 +
+  pacchetto in `dati-sorgente/modelli/pallanuotista-v12/`, con manifest e SHA): cambiano solo interno della bocca e denti (dato
+  `_bocca`, 423 triangoli), le forme `bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s` e le normali di tutte le 18 forme (forme
+  sparse: file da 4,5 a 2,95 MB). Corpo, rig, pesi, immagine invariati. `tiro-registrato` e `rig-mani-v073` controllano SHA e
+  provenienza; `riserva-indici.json` rigenerato (`riserva-leggera.mjs` lascia fuori la bocca). `corpo.js` colora denti e interno,
+  `espressioni.js` `BOCCA_MAX=0.75`. Il corpo suddiviso dell'esultanza (`corpo-hd.js`) passa da 16.592 a 16.779 triangoli.
+- `src/grafica/esultanza-registrata.js` con `dati/esultanze-v12.js` (da `strumenti/estrai-esultanze-v12.mjs`): sette esultanze del
+  marcatore, applicate da `pose.js` sulle sole ossa disegnate e su `p.Jv` mentre `statoReplay()` è in diretta o replay del gol;
+  scelta con un hash di giocatore e numero del gol (mai `rnd`), `window.__esultanza` nelle prove. `esultanza-vista.js` passa
+  l'inviluppo dei polsi (`inviluppoEsultanza`) ad `applicaPrimoPiano` di `replay-camera.js`, che con l'inviluppo usa
+  `posizioneMinima` (nuova opzione `sicurezza`); senza corpo vero resta la posa e la camera della v1.00. `acqua-eventi.js`: evento
+  `schiaffo` (mano sull'acqua a più di 1 m/s nell'esultanza, stessi `LIMITI`).
+- Prove: `replay-v048` fa girare le sette esultanze nei 18 casi e controlla che in primo piano ci sia davvero la clip scelta. Foglio
+  `node strumenti/esultanze-foglio.mjs [--mancino] [--dir=-1] [--clip=N]` (sei foto e misure per esultanza, in
+  `tests/screenshot/esultanze/`, ignorata da git).
+- Non toccati: regole, IA, controlli, fisica, telecronaca, arena, pubblico, arbitro, clip Plask del tiro.
+
 ## Passaggio v1.02 — Algieba e Orus registrati, varianti locali
 
 Ale ha approvato **opzione A: Algieba cronista / Orus tecnico**, preset `google/gemini-3.8-flash-tts`.
