@@ -10,6 +10,17 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex, 04/12/2026):** Ale sceglie l’opzione A e chiede lo sviluppo
+  della telecronaca con file preregistrati e variabilità, senza AI durante la partita.26clip (19A/7B),530.776B MP3,1,128–2,472s;
+  base1.011testi conservata più14nuovi=1.025distinti. Sidecar/manifestv102, filtro ID/voce/testo in `avvio.js`, importer atomico locale,
+  pagina di ascolto, prove importer/runtime e integrazione estesa.26job piccoli,825caratteri parlati; stima prudenziale0,35136USD,
+  non fattura. Browser PASS:26preload,7.410.504B decodificati,67draw/148.999tri,14corpi/417RNG identici, gol→replay e3eventi nativi
+  offline. VecchiQwen archiviati, nessun fallback. Suite102/102PASS in27,7min, aspetto gioco/fotoPASS, immagini localiFAIL nella
+  classe già nota su main e riferimenti invariati; esiti esatti nel
+  [registro](verifiche/v102/README.md); nessun merge/deploy. Non fatto: copertura estesa, circa1.275testi verso2.300, nomi/statistiche
+  pronunciati, serie rigori finali, analisi tattica approfondita, Competition Context, demo narrativa lunga, iPhone fisico/offline
+  dell’intera app. [Rapporto](versioni/v102-telecronaca-voci-varianti.md).
+
 - **Chiusura CI v1.01/PR84:** prima corsa fallita perché `telecronaca-integrazione --no-build` precedeva la prima build;
   il test portiere usa createServer. Aggiunta build esplicita e preflight immediato; prova negativa e integrazione locale PASS.
   Nessun cambiamento al gioco, nessun assert allentato; workflow aggiornato100passi, esito nuovo SHA nella PR.

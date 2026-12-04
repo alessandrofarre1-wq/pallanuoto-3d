@@ -3,6 +3,16 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v1.02 — voci scelte e registrazioni con varianti
+
+- Scelta vocale aperta, coppie Qwen da approvare → Algieba cronista e Orus tecnico approvati da Ale nell’opzione A del test breve.
+- Quattro clip Qwen nel runtime e ricerca fra1.011testi →26nuove registrazioni Gemini, selezione dal solo sidecar registrato con
+  guardie conservate e corrispondenza esatta ID/voce/testo. I vecchi file e la loro provenienza restano archivio, senza fallback.
+- Preparazione manuale del piccolo pacchetto → importer locale senza rete, dry-run predefinito e manifest atomico su un lotto
+  completo di enunciati interi misurati. Nessuna TTS in partita e nessuna autorizzazione alla produzione massiva.
+- L’inventario non diventa una promessa di copertura:1.025testi distinti e26clip. Analisi tattica approfondita, nomi, statistiche
+  dinamiche, serie dei rigori finali e copertura estesa restano da realizzare/validare. [Rapporto](versioni/v102-telecronaca-voci-varianti.md).
+
 ## v1.01 — telecronaca osservativa e campioni locali
 
 - Solo notifiche/registro testuali e quattro effetti sintetici → resta tutto disponibile, con una telecronaca sonora sperimentale

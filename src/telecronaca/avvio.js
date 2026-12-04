@@ -20,6 +20,13 @@ export function leggiPreferenze(storage) {
 export function disponibileTelecronaca(search = globalThis.location?.search || '', buildFlag = import.meta.env?.VITE_TELECRONACA) {
   return new URLSearchParams(search).get('telecronaca') === '1' || buildFlag === '1';
 }
+// Il catalogo storico resta editoriale: in partita si possono scegliere solo
+// frasi intere abbinate esattamente a una registrazione del pacchetto locale.
+export function frasiRegistrate(phrases = [], clips = []) {
+  const keys = new Set(clips.map(clip => JSON.stringify([clip.phraseId, clip.speaker, clip.text])));
+  return phrases.filter(phrase => phrase.mode !== 'disabled'
+    && keys.has(JSON.stringify([phrase.id, phrase.speaker, phrase.text])));
+}
 
 export function installaTelecronaca({ readState, subscribeAnnouncements, clock = () => performance.now() } = {}) {
   if (!disponibileTelecronaca()) return null;
@@ -32,12 +39,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   const perf = [];
   const panel = document.createElement('section');
   panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni';
-  panel.innerHTML = `<h3>Telecronaca · prova</h3>
-    <label class="tc-riga"><span>Due voci italiane <small>Primo pacchetto di voci, copertura limitata</small></span><input id="tcAttiva" type="checkbox"></label>
+  panel.innerHTML = `<h3>Telecronaca · Algieba e Orus</h3>
+    <label class="tc-riga"><span>Voci registrate <small>Primo pacchetto · copertura limitata</small></span><input id="tcAttiva" type="checkbox"></label>
     <label class="tc-riga" for="tcVolume">Volume <input id="tcVolume" type="range" min="0" max="100" step="5"></label>
     <label class="tc-riga" for="tcFrequenza">Frequenza <select id="tcFrequenza"><option value="discreta">Discreta</option><option value="normale">Normale</option><option value="vivace">Vivace</option></select></label>
     <p id="tcStato" role="status" aria-live="polite"></p>
-    <a class="azione-secondaria" href="./telecronaca-demo.html">Confronta le voci di prova ›</a>`;
+    <a class="azione-secondaria" href="./telecronaca-demo.html">Ascolta Algieba e Orus ›</a>`;
   document.querySelector('#vOpzioni .imp')?.append(panel);
   const toggle = panel.querySelector('#tcAttiva'), volume = panel.querySelector('#tcVolume');
   const frequency = panel.querySelector('#tcFrequenza'), note = panel.querySelector('#tcStato');
@@ -81,12 +88,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     loading = (async () => {
       const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/catalogo-v101.json'), import('./dati/audio-v101.json'),
+        import('./dati/frasi-audio-v102.json'), import('./dati/audio-v102.json'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
         manifest: manifest.default, volume: preferences.volume, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
-      const engine = createCommentaryEngine({ phrases: catalog.default.phrases, clock, output: audio,
+      const engine = createCommentaryEngine({ phrases: frasiRegistrate(catalog.default.phrases, manifest.default.clips), clock, output: audio,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nel pump del timer indipendente.
         config: { autoPump: false, ...FREQUENZE[preferences.frequency] } });
@@ -105,7 +112,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       });
       runtime = { engine, audio, adapter }; poll();
       timer = setInterval(poll, 250);
-      show('Voci di prova attive. Le frasi senza audio restano in silenzio.');
+      show('Algieba e Orus attivi. Copertura limitata alle frasi registrate.');
       prepare();
     })().catch(error => { report(error); show('Voci non disponibili. La partita continua.'); }).finally(() => {
       loading = null;
@@ -116,7 +123,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   function prepare() {
     if (!runtime || !getAudioContext()) return;
     runtime.audio.prepare().then(metrics => {
-      if (!disposed && preferences.enabled) show(metrics.cachedClips ? 'Voci di prova pronte.' : 'Audio non disponibile: la partita continua.');
+      if (!disposed && preferences.enabled) show(metrics.cachedClips
+        ? `Algieba e Orus pronti: ${metrics.cachedClips} frasi registrate. Copertura limitata.`
+        : 'Audio non disponibile: la partita continua.');
     }).catch(error => { report(error); show('Audio non disponibile: la partita continua.'); });
   }
   function changeEnabled() {

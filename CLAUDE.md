@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.01). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.02). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -99,7 +99,11 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
-### Audio e telecronaca dinamica v1.01
+### Audio e telecronaca dinamica v1.02
+- **Voci scelte da Ale il 4 dicembre 2026, opzione A:** `google/gemini-3.8-flash-tts`, **Algieba** cronista
+  (`play_by_play`, circa70%), **Orus** tecnico (`analyst`, circa30%). [Decisione e campione](docs/telecronaca/voci-scelte.md),
+  [configurazione editoriale](docs/telecronaca/voci-scelte.json). Tono sobrio e ritmo vivace; obiettivo chiamate1–3s, analisi nelle
+  pause. Scelta voci/ruoli conclusa; runtime ora con26nuoveclip Gemini (19A/7B), nessun fallback Qwen. Produzione massiva non autorizzata.
 - Primo incremento autorizzato da Ale: audit dei 174 eventi e delle 798 frasi originali, matrice completa, motore osservativo e
   piccolo confronto vocale prima della produzione estesa. Non alterare fisica/AI/regole per attivare battute; niente API key o
   chiamate obbligatorie a servizi AI in partita, niente clonazione di telecronisti reali. La produzione audio massiva richiede
@@ -115,11 +119,16 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - A descrive; B risponde nella stessa catena durante pausa regolamentare/replay (70/30 morbido). Gol precede/interrompe analisi,
   niente voci sovrapposte, TTL prima dell’avvio, contesto superato può fermare una clip già iniziata. Cooldown frase120s/famiglia10s,
   coda24/storia256/debug128; silenzio dalla fine reale del file. Respinte/legni possono ancora diventare gol: attendere esito certo.
-- Quattro clip intere sperimentali (gol/parata/time out/replay B), testo e voce esatti, nessuna composizione di nomi o numeri;
-  clip assente=>silenzio con diagnosi. Preload esplicito/cache massimo24 MiB, unico WebAudio, volume voce separato; attenuare solo
-  effetti decorativi, non fischio/bip. Due demo72,288/73,104s su copione inventato, non ancora approvate: pronuncia di Nagy e
-  identità vocale riproducibile da validare. Nessun service worker/offline garantito al primo accesso dell’intero gioco.
-- Prove `telecronaca-catalogo`, `telecronaca-dati`, `telecronaca-core`, `telecronaca-audio`, `telecronaca-integrazione`; adapter
+- Pacchetto v1.02:26enunciati interi (gol/parata/falli/espulsione semplice/rigore assegnato/timeout/replay/fine periodo e partita),
+  530.776B MP3, durate1,128–2,472s (totale43,512s). Sidecar `frasi-audio-v102.json`, manifest `audio-v102.json`; solo ID/voce/testo
+  esatti, guardie conservate. Base1.011testi intatta più14nuovi=1.025 distinti: non1.025clip. Le4clip e2demo Qwen v1.01 restano
+  archivio, non runtime. Nessuna composizione di nomi/numeri; clip assente=>silenzio con diagnosi. Preload esplicito/cache massimo24MiB,
+  unico WebAudio, volume voce separato; attenuare solo effetti decorativi, non fischio/bip. Il piccolo lotto26 usa825caratteri parlati;
+  listino0,045USD/1000car, stima prudenziale0,35136USD contando7.808caratteri input, non fattura. Nessuna ulteriore TTS in partita.
+  Importer locale `strumenti/importa-audio-telecronaca.mjs`: dry-run di base, `--importa` per file già disponibili, durate/hash/byte
+  misurati, lotti immutabili e manifest atomico. Non genera voci né usa rete/chiavi. Nessun service worker/offline garantito al primo
+  accesso dell’intero gioco. Pronunce, naturalezza su sessioni lunghe e iPhone fisico ancora da verificare.
+- Prove `telecronaca-catalogo`, `telecronaca-dati`, `telecronaca-core`, `telecronaca-audio`, `telecronaca-importa`, `telecronaca-runtime`, `telecronaca-integrazione`; adapter
   incluso nelle verifiche. Rapporti e limiti: [indice](docs/telecronaca/README.md), [release](docs/versioni/v101-telecronaca-dinamica.md).
 
 - CI della telecronaca: build esplicita prima di `telecronaca-integrazione -- --no-build`. Le prove precedenti del portiere
@@ -525,14 +534,17 @@ costa uguale nella v0.99 e nella v1.00). Proposte aperte ad Ale: striscione «MI
 parità).
 
 
-## Stato v1.01 — primo incremento telecronaca dinamica (Codex)
+## Stato v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex)
 
-Base main `3cb4bee` v1.00/PR83, ramo `codex/v101-telecronaca-dinamica`, package 1.1.0. [Rapporto](docs/versioni/v101-telecronaca-dinamica.md).
-22 gruppi core / 15 dati / 18 audio / 12 adapter PASS. Browser: 30 s identici flag spento/acceso, 417 chiamate RNG,
-14 giocatori, palla e statistiche; 67 draw / 148.999 triangoli nella stessa scena. Quattro clip da 106.356 B, cache da 2.185.528 B;
-gol A → replay B senza rete e stop/riattivazione. Dist 37.107.756 → 39.906.346 B; JS gzip iniziale 2.423.881 → 2.427.494 B
-(+3.613 B), catalogo differito circa 353 KB. Il microbenchmark Node non misura iPhone.
-Prove: 99 passi in corso; verifica locale con 0 partite, aspetto con foto e CI dell’ultimo SHA da completare/registrare nel rapporto.
-Non fatto: produzione delle 2.300 frasi e degli asset, voci/pronunce finali, episodi di superiorità/digiuni, ulteriori letture tattiche,
-Competition Context, offline dell’intera applicazione e FPS su iPhone. Vincoli grafici, 14 corpi, rig, Plask, controlli, SPEED,
-camera, logo C e CAMBI invariati. Nessun merge/deploy.
+Base main `2460c10` v1.01/PR84, ramo `codex/v102-telecronaca-voci-varianti`, package1.2.0.
+[Rapporto](docs/versioni/v102-telecronaca-voci-varianti.md), [prove per fase](docs/verifiche/v102/README.md).
+26nuoveclip locali,19Algieba/7Orus,530.776B MP3;14testi nuovi piùbase1.011intatta=1.025distinti. Originale798SHAconservato.
+Importer locale senza rete, manifest atomico; scelta solo fra testi registrati esatti con guardie conservate. No fallbackQwen.
+Browser PASS:26preload,7.410.504B decodificati,67draw/148.999tri,14corpi/417RNG identici, gol→replay stessa catena,
+timeout/fallo/espulsione nativi offline, zero richieste esterne. Core24/audio18/adapter14, importer13gruppi e runtime26PASS.
+Suite generale102/102PASS in27,7min; lint finale e integrazione dopo rifinitura diagnosticaPASS. CPU nativa120poll:p95 0,5ms,
+max7,2ms (nonFPS iPhone). Aspetto giocoPASS0/7117,0/5500,0/1341;6fotoPASS max149.139tri. Verifica locale immaginiFAIL
+4,78/0,59/1,12/1,70/1,35%, ispezionati, stessa categoria di scarti già su main verso riferimenti, non aggiornati. CI ultimoSHA nellaPR.
+Voci/ruoli approvati da Ale; copertura e ascolto estesi, circa1.275testi verso2.300, nomi/statistiche/rigori finali pronunciati,
+letture tattiche approfondite, Competition Context, demo narrativa lunga, offline completo e iPhone fisico restano fuori.
+Nessun merge/deploy; produzione audio massiva non autorizzata. Regole, AI, controlli, corpi/rig/Plask, camera e arena invariati.

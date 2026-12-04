@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 1,
+  "version": "v1.02",
+  "status": "prepared-not-generated",
+  "decisionDate": "2026-12-04",
+  "purpose": "Primo pacchetto locale autorizzato:26enunciati interi brevi, con varianti legate ai soli eventi e fatti osservati.",
+  "model": "google/gemini-3.8-flash-tts",
+  "language": "it",
+  "voiceDecision": "docs/telecronaca/voci-scelte.md",
+  "phraseCatalog": "src/telecronaca/dati/frasi-audio-v102.json",
+  "speakers": {
+    "play_by_play": {
+      "voice": "Algieba",
+      "targetShare": 0.7
+    },
+    "analyst": {
+      "voice": "Orus",
+      "targetShare": 0.3
+    }
+  },
+  "counts": {
+    "total": 26,
+    "bySpeaker": {
+      "play_by_play": 19,
+      "analyst": 7
+    },
+    "byOrigin": {
+      "reused": 12,
+      "editorial": 14
+    },
+    "byEvent": {
+      "goal": 6,
+      "save": 3,
+      "ordinary_foul": 2,
+      "offensive_foul": 2,
+      "exclusion": 2,
+      "penalty_awarded": 2,
+      "timeout": 4,
+      "replay": 3,
+      "period_end": 1,
+      "match_end": 1
+    }
+  },
+  "generation": {
+    "unit": "Una richiesta e una clip per enunciato intero; nessun assemblaggio di parole, nomi o numeri.",
+    "actionCallTargetSeconds": {
+      "min": 1,
+      "max": 3,
+      "measured": false
+    },
+    "direction": "Italiano naturale, tono sobrio, ritmo vivace. Algieba descrive il fatto, Orus risponde nelle pause. Intensità high energica e contenuta, nessun urlo prolungato. Non accelerare artificialmente frasi lunghe.",
+    "measureAfterGeneration": [
+      "duration",
+      "bytes",
+      "sha256",
+      "text-voice-event-correspondence",
+      "listening"
+    ],
+    "assetsCreated": false
+  },
+  "editorialRules": {
+    "requiredFacts": "Guardie esatte del motore; fatto assente equivale a falso. Le frasi riusate conservano ID, testo, ruolo, famiglia, binding e guardie del catalogo v101.",
+    "variables": "Nessun placeholder in queste26frasi. Nomi, squadre, tempi e punteggi non vengono composti né inventati.",
+    "ordinaryFoul": "ordinary_foul viene emesso solo dalla notifica nativa Fallo, fuori dalla serie di rigori. Il tipo evento è la guardia; l’adapter non pubblica fatti specifici aggiuntivi. Le due chiamate restano sul solo fischio di fallo.",
+    "analyst": "Solo phase pause/replay con una chiamata A già ascoltata nello stesso eventId o chainId. Si applicano TTL, contesto aggiornato, assenza di sovrapposizioni e gap dalla fine reale della clip.",
+    "families": "Le famiglie delle risposte B differiscono dalla chiamata A per consentire il seguito nella pausa senza aggirare il cooldown delle varianti della stessa famiglia.",
+    "selection": "70/30 è una quota morbida degli interventi.19/7 è la composizione del catalogo, non una promessa della distribuzione ascoltata. Il pool gol ha4chiamate A e2risposte B contestuali.",
+    "content": "Varianti semantiche dove esistono fatti distintivi: pareggio, passaggio in vantaggio, allungo a due gol, respinta confermata, sanzione temporanea e timeout nel finale. Le alternative lessicali di fallo/replay restano essenziali, senza inventare una lettura tattica.",
+    "replayShot": "Il testo sul momento del tiro è limitato al replay nativo del gol, creato da segnalaGolReplay in src/replay.js; non afferma un cambio di ripresa o un dettaglio tecnico non esposto."
+  },
+  "runtimeScope": {
+    "nativeEvents": [
+      "goal",
+      "save",
+      "ordinary_foul",
+      "offensive_foul",
+      "exclusion",
+      "penalty_awarded",
+      "timeout",
+      "replay",
+      "period_end",
+      "match_end"
+    ],
+    "goalAlternatives": "Le frasi goal sono utilizzabili anche sugli eventi che espongono alternativeTypes goal; le guardie di pareggio/allungo restano obbligatorie.",
+    "notIncluded": [
+      "pass",
+      "shot",
+      "shot_clock_low",
+      "second_personal_foul",
+      "third_personal_foul",
+      "penalty_saved",
+      "match_end_draw",
+      "shootout_win"
+    ],
+    "coverageNotes": [
+      "I due testi exclusion coprono il tipo nativo exclusion. Il secondo e terzo personale hanno tipi distinti e restano fuori da questo primo pacchetto.",
+      "La chiamata match_end non copre pareggio o vittoria ai rigori.",
+      "Orus su replay parte solo quando il replay attivo è collegato a una chiamata A realmente ascoltata.",
+      "Alcune varianti con guardie aggiuntive rimangono in silenzio quando il fatto non è osservato."
+    ]
+  },
+  "clips": [
+    {
+      "id": "goal_471",
+      "phraseId": "goal_471",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Pallone in fondo alla rete!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:goal:a4bc5dba0f",
+      "mode": "allow",
+      "semanticFocus": "Esito del tiro: pallone in rete; conserva le guardie originali su gol e identità del marcatore.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "goal_471"
+      }
+    },
+    {
+      "id": "w7v102_goal_score_001",
+      "phraseId": "w7v102_goal_score_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È gol! Battuto il portiere.",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:goal:a4bc5dba0f",
+      "mode": "guarded",
+      "semanticFocus": "Gol confermato, chiamata breve sull’esito della conclusione.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_goal_level_analysis_001",
+      "phraseId": "w7v102_goal_level_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Questa rete riporta le squadre in parità.",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:goal:level-analysis",
+      "mode": "guarded",
+      "semanticFocus": "Effetto di un pareggio confermato, solo in risposta alla chiamata A della stessa catena.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "w7v102_goal_two_margin_analysis_001",
+      "phraseId": "w7v102_goal_two_margin_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "La rete porta il vantaggio a due gol.",
+      "requiredFacts": [
+        "goal.confirmed",
+        "lead_extended",
+        "two_goal_gap"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:goal:two-margin-analysis",
+      "mode": "guarded",
+      "semanticFocus": "Allungo a due reti verificato: variante di contenuto rispetto alla rete generica.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "w7v102_goal_equalizer_001",
+      "phraseId": "w7v102_goal_equalizer_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gol! Arriva il pareggio.",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:goal:a4bc5dba0f",
+      "mode": "guarded",
+      "semanticFocus": "Variante della chiamata A per un pareggio confermato rispetto allo svantaggio precedente.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_goal_lead_001",
+      "phraseId": "w7v102_goal_lead_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gol! È la rete del vantaggio.",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:goal:a4bc5dba0f",
+      "mode": "guarded",
+      "semanticFocus": "Variante della chiamata A per una squadra che passa effettivamente in vantaggio.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "save_467",
+      "phraseId": "save_467",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il portiere si oppone al tentativo!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:save:0a25b52ef9",
+      "mode": "allow",
+      "semanticFocus": "Intervento del portiere, dopo esito definitivo senza gol.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "save_467"
+      }
+    },
+    {
+      "id": "save_530",
+      "phraseId": "save_530",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Si oppone il portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:save:0a25b52ef9",
+      "mode": "allow",
+      "semanticFocus": "Chiamata essenziale del portiere: alternativa lessicale alla chiamata completa.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "save_530"
+      }
+    },
+    {
+      "id": "w7v102_save_rebound_001",
+      "phraseId": "w7v102_save_rebound_001",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Parata, il portiere respinge!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:save:2506d86cb4",
+      "mode": "guarded",
+      "semanticFocus": "Specifico esito di respinta, soltanto dopo che il possibile gol è escluso.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_ordinary_foul_001",
+      "phraseId": "w7v102_ordinary_foul_001",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fischiato un fallo.",
+      "requiredFacts": [],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:ordinary-foul",
+      "mode": "allow",
+      "semanticFocus": "Decisione arbitrale ordinaria già ricevuta dal canale nativo; nessuna inferenza sulla causa.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_ordinary_foul_002",
+      "phraseId": "w7v102_ordinary_foul_002",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "L’arbitro fischia fallo.",
+      "requiredFacts": [],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:ordinary-foul",
+      "mode": "allow",
+      "semanticFocus": "Alternativa lessicale sullo stesso unico fatto osservato; nessun esito di possesso presunto.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "offensive_foul_017",
+      "phraseId": "offensive_foul_017",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fallo in attacco, pallone agli avversari.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:offensive_foul:f7ce49f509",
+      "mode": "allow",
+      "semanticFocus": "Conseguenza del controfallo: pallone assegnato agli avversari.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "offensive_foul_017"
+      }
+    },
+    {
+      "id": "offensive_foul_556",
+      "phraseId": "offensive_foul_556",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "L’arbitro fischia contro chi attacca.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:offensive_foul:f7ce49f509",
+      "mode": "allow",
+      "semanticFocus": "Decisione arbitrale contro chi attacca.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "offensive_foul_556"
+      }
+    },
+    {
+      "id": "exclusion_548",
+      "phraseId": "exclusion_548",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fischio arbitrale, arriva un’espulsione.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:exclusion:fc55aaaedf",
+      "mode": "allow",
+      "semanticFocus": "Sanzione di espulsione confermata, senza attribuire una superiorità numerica.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "exclusion_548"
+      }
+    },
+    {
+      "id": "exclusion_481",
+      "phraseId": "exclusion_481",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il direttore di gara indica l’espulsione temporanea.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v015:exclusion:e3706a2c30",
+      "mode": "guarded",
+      "semanticFocus": "Carattere temporaneo soltanto con personale sotto il terzo e uscita non definitiva.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "exclusion_481"
+      }
+    },
+    {
+      "id": "penalty_awarded_131",
+      "phraseId": "penalty_awarded_131",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "L’arbitro indica i cinque metri!",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:penalty_awarded:e82c5e7e19",
+      "mode": "allow",
+      "semanticFocus": "Segnale arbitrale e distanza regolamentare del rigore già assegnato.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "penalty_awarded_131"
+      }
+    },
+    {
+      "id": "penalty_awarded_132",
+      "phraseId": "penalty_awarded_132",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ci sarà un tiro di rigore.",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "bindings": {},
+      "intensity": "high",
+      "family": "v015:penalty_awarded:e82c5e7e19",
+      "mode": "allow",
+      "semanticFocus": "Prossima esecuzione del rigore assegnato, senza anticiparne il risultato.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "penalty_awarded_132"
+      }
+    },
+    {
+      "id": "w7v102_timeout_pause_001",
+      "phraseId": "w7v102_timeout_pause_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Timeout, il gioco si ferma.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v015:timeout:f83d8c1815",
+      "mode": "guarded",
+      "semanticFocus": "Interruzione regolamentare effettivamente iniziata.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_timeout_request_001",
+      "phraseId": "w7v102_timeout_request_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La panchina chiama il timeout.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v015:timeout:f83d8c1815",
+      "mode": "guarded",
+      "semanticFocus": "Richiesta di timeout verificata, senza specificare squadra o tecnico.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    },
+    {
+      "id": "w7v102_timeout_analysis_001",
+      "phraseId": "w7v102_timeout_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Una pausa per preparare la ripresa.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:timeout:pause-analysis",
+      "mode": "guarded",
+      "semanticFocus": "Possibilità offerta dalla pausa, senza descrivere una scelta tattica o un movimento.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "w7v102_timeout_late_analysis_001",
+      "phraseId": "w7v102_timeout_late_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il timeout arriva nel finale di partita.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:timeout:late-analysis",
+      "mode": "guarded",
+      "semanticFocus": "Collocazione temporale verificata: ultimo periodo regolamentare, orologio entro120secondi.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "replay_064",
+      "phraseId": "replay_064",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Rivediamo come si è sviluppata l'azione.",
+      "requiredFacts": [
+        "replay.actualPlaybackActive"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v015:replay:general",
+      "mode": "allow",
+      "semanticFocus": "Invito a rivedere lo sviluppo dell’azione già collegata alla chiamata A.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "replay_064"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "w7v101_replay_182",
+      "phraseId": "w7v101_replay_182",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Riguardiamo lo sviluppo dell’azione.",
+      "requiredFacts": [],
+      "bindings": {},
+      "intensity": "low",
+      "family": "replay",
+      "mode": "allow",
+      "semanticFocus": "Alternativa breve di raccordo alle immagini; nessuna spiegazione tecnica aggiunta.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "w7v101_replay_182"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "w7v102_replay_same_action_001",
+      "phraseId": "w7v102_replay_same_action_001",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Torniamo sul momento del tiro.",
+      "requiredFacts": [
+        "replay.actualPlaybackActive"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v102:replay:same-action",
+      "mode": "guarded",
+      "semanticFocus": "Raccordo al tiro nel replay nativo del gol, senza affermare un cambio di angolazione.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      },
+      "allowedPhases": [
+        "pause",
+        "replay"
+      ],
+      "requiresPlayByPlayInSameEventOrChain": true
+    },
+    {
+      "id": "period_end_562",
+      "phraseId": "period_end_562",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Si chiude qui il periodo.",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty"
+      ],
+      "bindings": {},
+      "intensity": "low",
+      "family": "v015:period_end:d98f2a8646",
+      "mode": "allow",
+      "semanticFocus": "Chiusura del periodo dopo il completamento degli eventuali tiri o rigori pendenti.",
+      "source": {
+        "type": "catalog-reuse",
+        "path": "src/telecronaca/dati/catalogo-v101.json",
+        "phraseId": "period_end_562"
+      }
+    },
+    {
+      "id": "w7v102_match_end_001",
+      "phraseId": "w7v102_match_end_001",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La partita è finita.",
+      "requiredFacts": [
+        "match.finalResultConfirmed"
+      ],
+      "bindings": {},
+      "intensity": "medium",
+      "family": "v102:match-end",
+      "mode": "guarded",
+      "semanticFocus": "Fine definitiva confermata: nessun vincitore, punteggio o giudizio letto nella clip.",
+      "source": {
+        "type": "v102-editorial",
+        "path": "src/telecronaca/dati/frasi-audio-v102.json"
+      }
+    }
+  ],
+  "editorialFreeze": {
+    "status": "texts-final",
+    "date": "2026-12-04",
+    "note": "26testi definitivi dopo revisione root: quattro chiamate A di gol, sette risposte B, nessun ulteriore cambiamento del testo previsto durante la generazione."
+  }
+}

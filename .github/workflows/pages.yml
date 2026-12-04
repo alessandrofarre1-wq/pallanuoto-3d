@@ -31,6 +31,14 @@ jobs:
       - run: npm run telecronaca-core
       - run: npm run telecronaca-audio
       - run: npm run telecronaca-adapter
+      - name: Strumenti locali per i file audio preregistrati
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - run: npm run telecronaca-importa
+      - run: npm run telecronaca-runtime
       - run: npm run contatto-portiere
       - run: npm run traiettorie
       - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json
