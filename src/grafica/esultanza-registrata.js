@@ -17,6 +17,33 @@ const N=dati.bones.length,STRIDE=N*4;
 // fa lo schizzo dello schiaffo, dal più piccolo al pieno (pose.js, evento 'schiaffo' di acqua-eventi.js)
 export const ESULTANZA_REGISTRATA=Object.freeze({ ritardo:0.06, ingresso:0.3, uscita:0.15, giro:0.3, bacino:-0.16, ginocchio:-0.10, piede:-0.12, schiaffo:[1.0,3.0] });
 export const ESULTANZE=Object.freeze(dati.clips.map(c=>c.name));
+// MANI (v1.06, Ale: «le mani nelle esultanze sono flosce oppure hanno delle posizioni innaturali»). Le dita delle clip del pacchetto
+// hanno due soli stati: la posa di riposo del modello (dita tese e aperte a ventaglio, rigide) e un pugno con il pollice dritto che
+// pende lungo il polso; la mano che non fa il gesto resta a ventaglio per tutta l'esultanza (anche nel «doppio pugno» e nell'«arco
+// verso il cielo», dove dovrebbe chiudersi o indicare). Il nostro modello le riproduceva fedelmente (entro 7° per nocca,
+// strumenti/mani-esultanze-foglio.mjs). Ora le dita prendono forme naturali della mano con i tempi della clip: quanto è chiusa la
+// mano nella clip (la seconda nocca di medio, anulare e mignolo; quella dell'indice a parte, così l'indice teso resta teso) la porta
+// dalla forma aperta al pugno, con il pollice che si chiude sopra indice e medio. Forme in gradi per falange, con gli assi delle ossa
+// di mani.js (piega attorno a x verso il palmo; alla prima nocca apertura attorno a z, positiva verso il mignolo): [piega 1ª, 2ª, 3ª,
+// apertura]. La posa di riposo ha già le dita a ventaglio (indice 9° verso il pollice, medio, anulare e mignolo 6°, 16° e 19° verso
+// l'esterno): le aperture le avvicinano; ha anche le dita un po' piegate (circa 3-11° a nocca), per questo la pala e l'indice
+// che indica hanno pieghe negative (le raddrizzano). Il pollice (Thumb) si muove in tutt'altro modo (nel pugno si chiude sopra indice e medio):
+// direzione del metacarpo e verso del polpastrello nel sistema della mano [verso le nocche, verso il palmo, verso il pollice], poi
+// piega delle due falangi verso il polpastrello: [direzione ×3, polpastrello ×3, piega 2ª, piega 3ª].
+// chiusura: angolo della seconda nocca nella clip (gradi) da mano aperta a pugno; clip: base della mano aperta ('pala' per lo schiaffo:
+// dita unite e tese, ferme) e mano sinistra che segue la destra (doppio pugno; Bolt indica con tutte e due). indica: la mano che
+// indica (indice aperto e le altre dita chiuse), con l'indice dritto invece che rilassato e il pollice appoggiato sul medio piegato
+// accanto all'indice (con il pollice del pugno restava un buco tra pollice e indice).
+export const MANI_ESULTANZA=Object.freeze({
+  forme:{
+    rilassata:{ Thumb:[0.72,0.38,0.58, -0.25,0.88,-0.40, 12,15], Index:[18,25,10,6], Middle:[22,30,12,-6], Ring:[26,34,14,-11], Pinky:[30,36,15,-12] },
+    pala:     { Thumb:[0.86,0.18,0.47, -0.15,0.95,-0.27, 4,4],    Index:[0,-7,0,8],   Middle:[2,-7,0,-5],   Ring:[2,-7,0,-12],   Pinky:[-3,-4,0,-15] },
+    pugno:    { Thumb:[0.74,0.62,0.26, 0.42,-0.08,-0.90, 50,42], Index:[82,100,55,7], Middle:[88,100,55,-5], Ring:[90,98,55,-9], Pinky:[90,92,50,-9] },
+  },
+  indica:{ Index:[-3,-8,0,4], Thumb:[0.95,0.25,0.18, 0.05,0.50,-0.86, 25,20] },
+  chiusura:[14,100],
+  clip:{ celebrate_water_slap:{base:'pala'}, celebrate_double_fist_pump:{sinistra:'destra'}, celebrate_bolt_to_di_world:{sinistra:'destra'} },
+});
 // punti dei polsi per l'inquadratura: due per fotogramma della clip (30 al secondo) per i 1,8 s del primo piano, più il raccordo
 export const MAX_PUNTI=160;
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -89,12 +116,28 @@ export function preparaEsultanzaRegistrata(R,C){
     const axis=desc.child?punto(vicino).sub(pos):pos.sub(punto(vicino));
     const f=frame(axis,desc.reference==='up'?up:front),bind=osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(qg);
     const mirror=dati.bones.findIndex(x=>x.target===opposite(desc.target));
-    return {osso,index,mirror:mirror<0?index:mirror,tail:f.invert().multiply(bind),obiettivo:new THREE.Quaternion()};
+    // dita: forma naturale della mano invece della clip (MANI_ESULTANZA), sulla rotazione di riposo dell'osso
+    const d=/^(left|right)Hand(Thumb|Index|Middle|Ring|Pinky)([123])$/.exec(desc.target);
+    const dito=d?{lato:d[1]==='right'?'D':'S',nome:d[2],k:+d[3]-1,riposo:osso.quaternion.clone()}:null;
+    return {osso,index,mirror:mirror<0?index:mirror,tail:f.invert().multiply(bind),obiettivo:new THREE.Quaternion(),dito};
   });
+  // sistema di ogni mano nell'osso della mano, dal riposo: verso le nocche, verso il palmo, verso il pollice (per il pollice)
+  const sistema={};
+  for(const [lato,pre,mano] of [['D','rightHand',C.ossa.manoD],['S','leftHand',C.ossa.manoS]]){
+    const p=n=>punto(C.radice.getObjectByName(pre+n)),h=punto(mano),inv=mano.getWorldQuaternion(new THREE.Quaternion()).premultiply(qg).invert();
+    const avanti=p('Middle1').sub(h).normalize(),segno=lato==='D'?1:-1;
+    const palmo=new THREE.Vector3().crossVectors(p('Index1').sub(p('Pinky1')),avanti).multiplyScalar(segno);
+    palmo.addScaledVector(avanti,-palmo.dot(avanti)).normalize();
+    const pollice=new THREE.Vector3().crossVectors(avanti,palmo).multiplyScalar(segno);
+    sistema[lato]=[avanti,palmo,pollice].map(v=>v.applyQuaternion(inv));
+  }
+  // quanto è chiusa ogni mano nella clip: prima e seconda falange di ogni dito (indici della clip)
+  const falangi=lato=>Object.fromEntries(['Index','Middle','Ring','Pinky'].map(n=>[n,[1,2].map(k=>dati.bones.findIndex(b=>b.source===lato+'Hand'+n+k))]));
   // le rotazioni passano dal mondo all'osso dal padre al figlio: il padre deve venire prima
   nodi.forEach((n,i)=>{const padre=nodi.findIndex(x=>x.osso===n.osso.parent);if(padre>i)throw new Error('Ordine delle ossa inatteso: '+n.osso.name);});
   const spalle=punto(C.ossa.bracD).add(punto(C.ossa.bracS)).multiplyScalar(0.5);
-  return {nodi,pose:nodi.map(()=>new THREE.Quaternion()),altra:nodi.map(()=>new THREE.Quaternion()),
+  return {nodi,pose:nodi.map(()=>new THREE.Quaternion()),altra:nodi.map(()=>new THREE.Quaternion()),falangi:{right:falangi('right'),left:falangi('left')},sistema,
+    chiusura:{D:{altre:0,indice:0},S:{altre:0,indice:0}},
     salita:spalle.distanceTo(punto(C.ossa.bacino))/dati.torsoMm,      // unità del gruppo del giocatore per millimetro della clip
     peso:0,daPeso:0,eta:0,attivo:false,tempo:0,clip:-1,gol:null,uid:null,numero:null,scheda:null,manoS:false,mani:new Float32Array(MAX_PUNTI*3),nMani:0,chiave:'',
     footD:new THREE.Quaternion(),toeD:new THREE.Quaternion(),footS:new THREE.Quaternion(),toeS:new THREE.Quaternion()};
@@ -107,6 +150,42 @@ function abbassaEstremo(osso,figlio,y){
   qd.setFromUnitVectors(old,c);osso.getWorldQuaternion(qc).premultiply(qd);mondo(osso,qc);return true;
 }
 const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'avamS',hR:'manoD',hL:'manoS',kR:'gambaD',kL:'gambaS',fR:'piedeD',fL:'piedeS'};
+// MANI: quanto è chiusa ogni mano della clip in questo istante (0 aperta, 1 pugno), per le dita in genere e per l'indice, nel
+// sistema delle mani del giocatore (mancino: la sua destra fa la sinistra della clip); poi la forma di ogni falangina.
+const RAD=Math.PI/180,AX=new THREE.Vector3(1,0,0),AZ=new THREE.Vector3(0,0,1),qf=new THREE.Quaternion();
+const angoloClip=(s,i,j)=>2*Math.acos(Math.min(1,Math.abs(s.pose[i].dot(s.pose[j]))))/RAD;
+function chiusuraClip(s){
+  const M=MANI_ESULTANZA,[a0,a1]=M.chiusura,cfg=M.clip[dati.clips[s.clip].name]||{};
+  const leggi=lato=>{
+    const F=s.falangi[lato],k=n=>clamp((angoloClip(s,F[n][0],F[n][1])-a0)/(a1-a0));
+    return {altre:(k('Middle')+k('Ring')+k('Pinky'))/3,indice:k('Index')};
+  };
+  const destra=leggi('right'),sinistra=cfg.sinistra==='destra'?destra:leggi('left'),[D,S]=s.manoS?[sinistra,destra]:[destra,sinistra];
+  Object.assign(s.chiusura.D,D);Object.assign(s.chiusura.S,S);s.base=cfg.base||'rilassata';
+}
+// rotazione dell'osso del dito: riposo, apertura alla prima nocca (attorno a z, verso il mignolo), piega (attorno a x, verso il
+// palmo); la mano sinistra è lo specchio della destra (l'apertura cambia verso, la piega no, come in mani.js)
+const _dir=new THREE.Vector3(),_pad=new THREE.Vector3(),_lato=new THREE.Vector3();
+function formaDito(s,n,out){
+  const {lato,nome,k,riposo}=n.dito,M=MANI_ESULTANZA,F=M.forme,ch=s.chiusura[lato],aperta=F[s.base][nome],pugno=F.pugno[nome];
+  // la mano che indica: quanto le altre dita sono più chiuse dell'indice (piena da 0,8); l'indice aperto è dritto, il pollice
+  // chiuso sta sul medio
+  const w=clamp((ch.altre-ch.indice)*1.25),I=M.indica[nome],da=i=>nome==='Index'&&w>0?aperta[i]+(I[i]-aperta[i])*w:aperta[i];
+  const a=i=>nome==='Thumb'&&w>0?pugno[i]+(I[i]-pugno[i])*w:pugno[i];
+  const u=nome==='Index'?ch.indice:ch.altre,v=i=>da(i)+(a(i)-da(i))*u;
+  if(nome==='Thumb'){
+    // pollice: le due falangi si piegano verso il polpastrello; il metacarpo ha direzione e polpastrello dal sistema della mano
+    if(k>0)return out.setFromAxisAngle(AX,v(5+k)*RAD);
+    const [A,P,L]=s.sistema[lato];
+    _dir.set(0,0,0).addScaledVector(A,v(0)).addScaledVector(P,v(1)).addScaledVector(L,v(2)).normalize();
+    _pad.set(0,0,0).addScaledVector(A,v(3)).addScaledVector(P,v(4)).addScaledVector(L,v(5));
+    _pad.addScaledVector(_dir,-_pad.dot(_dir)).normalize();
+    return out.setFromRotationMatrix(matrix.makeBasis(_lato.crossVectors(_dir,_pad),_dir,_pad));
+  }
+  out.copy(riposo);
+  if(k===0)out.multiply(qf.setFromAxisAngle(AZ,(lato==='D'?1:-1)*v(3)*RAD));
+  return out.multiply(qf.setFromAxisAngle(AX,v(k)*RAD));
+}
 
 // esulta: { tempo: secondi dal gol se p è il marcatore che esulta, altrimenti null; gol: quanti gol nella partita }.
 // J: le giunture disegnate (Jv), aggiornate dal modello come nel tiro registrato. true se la posa è stata applicata.
@@ -125,11 +204,16 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
   const su=campionaEsultanza(s.clip,s.tempo,s.pose,s.altra)*s.salita*peso,manoS=s.manoS=p.mano==='S';
   R.g.getWorldQuaternion(qg);
   for(const n of s.nodi){
+    if(n.dito)continue;
     // mancino: la clip del lato opposto vista allo specchio (come il tiro registrato)
     qa.copy(s.pose[manoS?n.mirror:n.index]);if(manoS)qa.set(-qa.x,-qa.y,qa.z,qa.w);
     n.obiettivo.copy(qa.multiply(n.tail).premultiply(qg));
   }
-  for(const n of s.nodi){n.osso.parent.getWorldQuaternion(qp).invert();qa.copy(n.obiettivo).premultiply(qp).normalize();n.osso.quaternion.slerp(qa,peso);}
+  chiusuraClip(s);
+  for(const n of s.nodi){
+    if(n.dito){n.osso.quaternion.slerp(formaDito(s,n,qa),peso);continue;}
+    n.osso.parent.getWorldQuaternion(qp).invert();qa.copy(n.obiettivo).premultiply(qp).normalize();n.osso.quaternion.slerp(qa,peso);
+  }
   // spalle dove le mette il gioco, più la salita della clip in proporzione al busto; il bacino non sale oltre E.bacino
   const O=C.ossa,pv=O.bacino.position;pv.set(0,0,0);
   O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);C.radice.worldToLocal(a);
