@@ -1,0 +1,22 @@
+2026-12-03T22:39:56.6483177Z ##[group]Run npm run telecronaca-integrazione -- --no-build
+2026-12-03T22:39:56.6483584Z [36;1mnpm run telecronaca-integrazione -- --no-build[0m
+2026-12-03T22:39:56.6515069Z shell: /usr/bin/bash -e {0}
+2026-12-03T22:39:56.6515294Z ##[endgroup]
+2026-12-03T22:39:56.7318348Z
+2026-12-03T22:39:56.7319343Z > pallanuoto-3d@1.1.0 telecronaca-integrazione
+2026-12-03T22:39:56.7320220Z > node tests/telecronaca-integrazione-v101.mjs --no-build
+2026-12-03T22:39:56.7320734Z
+2026-12-03T22:40:57.4057902Z node:internal/modules/run_main:123
+2026-12-03T22:40:57.4058364Z     triggerUncaughtException(
+2026-12-03T22:40:57.4058678Z     ^
+2026-12-03T22:40:57.4058844Z
+2026-12-03T22:40:57.4059112Z page.waitForFunction: Timeout 60000ms exceeded.
+2026-12-03T22:40:57.4059757Z     at open (/home/runner/work/pallanuoto-3d/pallanuoto-3d/tests/telecronaca-integrazione-v101.mjs:35:14)
+2026-12-03T22:40:57.4060564Z     at async file:///home/runner/work/pallanuoto-3d/pallanuoto-3d/tests/telecronaca-integrazione-v101.mjs:41:54 {
+2026-12-03T22:40:57.4061134Z   log: [],
+2026-12-03T22:40:57.4061302Z   name: 'TimeoutError'
+2026-12-03T22:40:57.4061483Z }
+2026-12-03T22:40:57.4061571Z
+2026-12-03T22:40:57.4061642Z Node.js v22.23.5
+2026-12-03T22:40:57.4253905Z ##[error]Process completed with exit code 1.
+2026-12-03T22:40:57.4539356Z

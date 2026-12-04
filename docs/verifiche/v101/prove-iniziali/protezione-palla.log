@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 protezione-palla
+> node tests/protezione-palla-v096.mjs --salva=tests/screenshot/protezione-v096.json
+
+{"scene":36,"conformi":36,"maxToraceRadS":1.1050608974405494,"maxBraccioRadS":5.352556699761647,"maxPallaMetriS":1.4812188969779967,"errori":[]}

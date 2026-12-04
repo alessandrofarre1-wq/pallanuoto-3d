@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 ambiente-animato
+> node tests/ambiente-animato-v096.mjs
+
+PASS ambiente animato:6segnali in WebGL,2da regole vere, pausa, ritorno idle, fisica immutata; errori0.

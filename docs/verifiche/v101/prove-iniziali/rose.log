@@ -1,0 +1,21 @@
+
+> pallanuoto-3d@1.1.0 rose
+> node tests/rose-v086.mjs --no-build
+
+✓ 24 nazionali con tutti i disponibili (ESP 24, HUN 26, GRE 20, SRB 27, CRO 34, MNE 25, ITA 25, USA 20, JPN 15, ROU 20, CAN 20, BRA 19, AUS 20, CHN 24, SGP 22, RSA 22, FRA 15, GEO 15, NED 15, SVK 14, SLO 15, TUR 15, MLT 15, ISR 15)
+✓ nessun giocatore due volte (stessa data di nascita e stesso nome: ESP 1; i gemelli Hessels restano due)
+✓ in partita 14 per squadra, 12 di movimento e 2 portieri (14/2)
+✓ la panchina copre i ruoli: posti senza riserva nessuno
+✓ Italia: 14 in lista con numeri diversi (#13 Nicosia, #3 Bruni, #12 Carnesecchi, #14 Alesiani, #5 Ferrero, #2 Cassia, #9 Iocchi Gratta, #1 Baggi Necchi, #8 Gianazza, #11 Condemi, #15 Campopiano, #4 Cannella, #7 Dolce, #10 Del Basso)
+✓ Italia: tra i 25 disponibili ci sono Di Fulvio e Di Somma
+✓ Italia: i titolari sono i più forti nel ruolo (Bruni, Carnesecchi, Alesiani, Ferrero, Cassia, Iocchi Gratta)
+✓ schermata Squadre: 7 in acqua, 7 in panchina, 11 altri disponibili
+✓ panchina ↔ altri disponibili: lo scambio entra nella lista e viene ricordato
+✓ «Scelta automatica» torna ai più forti per ruolo
+✓ torneo: 15 convocati proposti (2 portieri), riquadro per cambiarli
+✓ convocazione: con 14 non si conferma; scambiato un giocatore e confermato, si torna al torneo
+✓ in partita di torneo i 14 vengono dai 15 convocati
+✓ di nuovo in partita veloce: tutti i disponibili (11 altri)
+✓ nessun errore nella pagina
+
+Rose v0.86: tutte le prove superate

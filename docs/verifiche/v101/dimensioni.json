@@ -1,0 +1,34 @@
+{
+  "v100": {
+    "distBytes": 37107756,
+    "initialAssets": [
+      {
+        "file": "index-BJtqa-rJ.css",
+        "bytes": 94326,
+        "gzipBytes": 20557
+      },
+      {
+        "file": "index-DVkcsCc3.js",
+        "bytes": 6344029,
+        "gzipBytes": 2423881
+      }
+    ]
+  },
+  "v101": {
+    "distBytes": 39907497,
+    "initialAssets": [
+      {
+        "file": "index-DQZTTbol.js",
+        "bytes": 6353316,
+        "gzipBytes": 2427516
+      },
+      {
+        "file": "index-DO6XaSPz.css",
+        "bytes": 95184,
+        "gzipBytes": 20749
+      }
+    ]
+  },
+  "deltaDistBytes": 2799741,
+  "compression": "gzip level 9, mtime=0; raw bytes not rounded"
+}

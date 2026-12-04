@@ -1,0 +1,21 @@
+
+> pallanuoto-3d@1.1.0 telecronaca-dati
+> node tests/telecronaca-dati-v101.mjs
+
+PASS originale byte esatto e conteggi dichiarati verificati sui dati
+PASS mapping completo e disgiunto, nessuna categoria inventata o persa
+PASS eligibilità esatta dei 798 ID, ontologia chiusa e originale conservato nel catalogo
+PASS 213 nuove frasi curate, voci 149/64 e nessun riempitivo identico normalizzato
+PASS nelle nuove parate il tiratore nominato è distinto dal portiere attore
+PASS tutti i segnaposto hanno un binding risolvibile, senza concatenazioni o valori inventati
+PASS player nella parata distingue tiratore e portiere; cambio distingue uscente ed entrante
+PASS frasi allow non aggirano guardie dell’esito e una guardia mancante esclude la frase
+PASS compilazione ripetibile e non mutante
+PASS rifiuta byte sorgente alterati anche quando il JSON resta valido
+PASS rifiuta mapping incompleto o duplicato
+PASS rifiuta ID aggiunti duplicati e categoria senza mapping
+PASS rifiuta fatti sconosciuti o deduzioni testuali autorizzate per errore
+PASS rifiuta segnaposto non dichiarati, inutilizzati o malformati
+PASS rifiuta bindings incompleti e ruoli inventati
+PASS catalogo versionato aggiornato esattamente al compilatore
+PASS telecronaca dati: 16 gruppi, 1011 frasi, 174 eventi, SHA sorgente invariato

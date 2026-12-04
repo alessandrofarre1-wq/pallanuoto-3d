@@ -1,0 +1,34 @@
+# Telecronaca — backlog verificabile
+
+Il primo incremento consegna infrastruttura osservativa, dati auditati e un campione audio ristretto. I prossimi passi dipendono da prove concrete e approvazione delle voci, senza modificare il gameplay per provocare battute.
+
+| Fase richiesta | Stato v1.01 | Criterio del prossimo incremento |
+| --- | --- | --- |
+| 1. Audit repository | Completato sulla base v1.00 | Mantenere mapping e lacune allineati quando il motore aggiunge fatti. 174 eventi: 18 supported, 79 derived, 61 instrumentation, 16 unavailable. |
+| 2. Audit ed espansione | 798 originali conservati; audit assistito e 213 aggiunte curate | Inventario 1.011; circa **1.289** ulteriori frasi verso 2.300. Espandere prima gli eventi frequenti già osservabili; 30–50/20–30/10–20/5–10 varianti sono obiettivi editoriali, non quote da riempire con sinonimi. |
+| 3. Due personalità | Ruoli A/B, preferenza 70/30 e due coppie di prova | Ale sceglie timbri, ritmo e intensità; verificare pronunce e stabilità del fornitore. Nessuna voce reale clonata. |
+| 4. Motore modulare | Adapter, contesto, regia, memoria, selettore, scheduler e audio integrati dietro flag | Ampliare il sottoinsieme confermato; Competition Context ancora escluso. |
+| 5. Intelligenza narrativa | Fatti elementari, alcuni esiti/punteggi derivati e continuità A→B | Episodi di superiorità, digiuni, statistiche sufficientemente campionate, letture tattiche confermate e contesto torneo. Non dedurre il merito dal preset. |
+| 6. Tempi | Priorità, scadenze, interruzioni, cooldown, silenzi e pause | Valutare all’ascolto sequenze di partite reali lunghe: equilibrio silenzio/ritmo, ritorno da replay e diversità semantica. |
+| 7. Audio | Audit provider, due demo e quattro clip locali sperimentali | Scegliere un fornitore con identità vocale riproducibile, condizioni d’uso e dizionario di pronunce verificati; stimare dimensioni/costi prima di chiedere approvazione della produzione estesa. |
+| 8. Demo e prototipo | Due copioni audio da 72,288/73,104 s, debug e opzioni; integrazione verificata separatamente | Una demo narrativa ricavata da eventi reali del motore, dopo un pacchetto più ampio di clip compatibili. Misurare su iPhone fisico. |
+| 9. Validazione | Suite automatiche core/dati/audio/adapter/browser predisposte | CI verde sull’ultimo SHA e valutazione d’ascolto di Ale; prove di sessione lunga e offline del pacchetto distribuito. |
+
+## Ordine consigliato
+
+1. **Scegliere le voci e correggere le pronunce.** Ascoltare le due coppie nello stesso copione. «Nagy» non è certificato dall’ASR. Verificare anche i cognomi delle 24 nazionali: l’inventario attuale non ha metadati fonetici. Conservare trascrizioni e parametri; non sostituire cognomi con frammenti incollati.
+2. **Ampliare il pacchetto degli eventi frequenti.** Gol, parate definitive, tiri, falli, espulsioni, rigori e pause, con frasi intere e più varianti per famiglia. Oggi soltanto quattro frasi hanno asset nel gioco: 1.011 testi non equivalgono a 1.011 clip disponibili.
+3. **Completare la strumentazione tattica osservativa.** Ricezione al centro, entrata e sua conseguenza, cambio di marcatura, blocco e liberazione richiedono identità e sequenze reali. Separare tentativo, ricezione, tiro ed esito; rifiutare i racconti non dimostrati. La fisica e le decisioni AI restano indipendenti.
+4. **Censire opportunità e statistiche mancanti.** Un episodio unico di superiorità deve avere inizio/fine/esito prima di calcolare percentuali o serie fallite: il numero di espulsioni non è un denominatore equivalente. Assist, parate individuali e digiuni richiedono una storia affidabile; riattivare a metà gara non deve crearne una fittizia.
+5. **Aggiungere Competition Context in sola lettura.** Collegare la partita al tabellone reale e a risultati consolidati per distinguere qualificazione, finale, bronzo e titolo. Non usare la bacheca locale come archivio storico reale. Andata/ritorno, VAR e carriera «ex» restano non disponibili finché non esistono nel gioco.
+6. **Misurare e ascoltare sessioni lunghe.** Ripetizioni per frase e famiglia, distribuzione A/B, numero di battute al minuto, interruzioni e scarti, cache, CPU, peso del pacchetto, ritorno da background e fluidità iPhone. Nessuna deroga ai limiti grafici di Ale.
+
+## Decisioni e parti escluse
+
+- Non è attiva una rete generativa che inventa testo durante la partita. La regia sceglie testi verificati su fatti espliciti.
+- Nessuna chiamata obbligatoria a TTS/AI durante la partita; nessuna chiave nel repository o nel client.
+- Le generazioni svolte sono campioni di confronto, non approvazione della produzione massiva. Quest’ultima richiede il consenso di Ale su voce, costo e dimensioni.
+- Nomi e numeri dinamici richiederanno varianti di enunciati interi o un’altra soluzione da validare. TTS nativo opzionale e concatenazione di frammenti non sono implementati; la seconda non è la strategia scelta.
+- Il fallback corrente è il silenzio con diagnosi. Non usa una voce diversa o online di nascosto.
+- Non sono stati aggiunti service worker, musica o rumore di pubblico inesistenti al sistema audio. La completa installazione offline resta un lavoro distinto.
+- Nessun refactoring generale di gioco, nuove meccaniche arcade, nuove competizioni, modifica delle regole o della frequenza di rendering.

@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 finta-fluida
+> node tests/finta-fluida-v076.mjs
+
+Finta v0.76: {"scene":24,"rilasciPrecoci":4,"massimi":{"anca":2.9802322387695312e-8,"torso":0.006934124625325104,"passoMano":0.07907179058373054,"percorsoAnca":2.9802322387695312e-8,"percorsoTorso":0.19997545052667762,"derivaAnca":0,"derivaTorso":0,"ditaMaxDelta":5.960464477539063e-8,"ditaMaxPasso":5.960464477539063e-8},"massimiAvvio":{"anca":0.022301855935936497,"torso":0.03170473983427367,"braccio":0.4348291579246264,"avambraccio":0.31254408554111734,"mano":0.8223092405249346,"passoMano":0.07412508675883353},"violazioni":0}

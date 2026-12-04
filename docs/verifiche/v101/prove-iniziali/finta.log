@@ -1,0 +1,21 @@
+
+> pallanuoto-3d@1.1.0 finta
+> node tests/finta-v055.mjs --no-build
+
+✓ un tocco e rilascio su TIRO = polso, senza finta (polso, finte 0)
+✓ TIRO tenuto = finte continue con la palla in mano (3 in 4 s)
+✓ finte: di lato nei due sensi o avanti e indietro, più spesso nel verso del giocatore (0, 0, -1, -1, 0; il suo: avanti, 3 su 5)
+✓ con la levetta inclinata la prima finta va già da quella parte (lato 1)
+✓ il portiere che abbocca alla finta di lato si sposta verso quel palo (0.45 m)
+✓ tenuto 0,25 s e lasciato = tiro di polso (partito: sì, palla flight)
+✓ tenuto 0,9 s e lasciato = tiro caricato (partito: sì, palla flight)
+✓ passaggio teso al compagno libero vicino alla porta: 15.9 m/s alla partenza (v0.79: morbido solo nella circolazione tranquilla)
+✓ un tocco su TIRO mentre arriva il passaggio = tiro al volo di chi riceve (shot, flight)
+✓ in attacco la levetta verso la propria porta non passa al portiere
+✓ levetta verso la porta avversaria: passaggio al centroboa
+✓ al centroboa marcato la palla arriva bassa, in acqua davanti a lui (0.17 m)
+✓ al centroboa libero arriva alta, in mano (1.03 m)
+✓ anticipo battuto senza fallo: nessuna sanzione automatica (0/20)
+✓ nessun errore nella pagina
+
+Finta e tiro al volo: tutte le prove superate

@@ -1,4 +1,9 @@
-Ultima versione di lavoro: [v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna](versioni/v100-replay-esultanza-recco.md). Solo disegno e regia (partita identica): prima l'esultanza dal vivo con il marcatore più dettagliato, poi il gesto da tre angolature (TV, linea di tiro, dalla porta); la piscina all'aperto sul mare come a Recco.
+Ultima versione di lavoro: [v1.01 — primo incremento della telecronaca dinamica](versioni/v101-telecronaca-dinamica.md),
+[indice degli audit e del prototipo](telecronaca/README.md), [demo vocali](telecronaca/demo.md). Originale v015 conservato,
+174 eventi mappati, 1.011 testi, motore dietro flag e quattro clip locali di prova. Verifiche specifiche PASS; prove generali,
+confronti/aspetto e CI finale da completare come indicato nel rapporto. Voci non ancora approvate; nessun merge/deploy.
+
+Versione precedente: [v1.00 — esultanza in diretta, replay in tre riprese, dintorni di Punta Sant'Anna](versioni/v100-replay-esultanza-recco.md). Solo disegno e regia (partita identica): prima l'esultanza dal vivo con il marcatore più dettagliato, poi il gesto da tre angolature (TV, linea di tiro, dalla porta); la piscina all'aperto sul mare come a Recco.
 
 Versione precedente: [v0.99 — beduina e sciarpa coordinate, avambracci senza salti](versioni/v099-beduina-sciarpa.md). Solo disegno (partita identica); verifica del lavoro v0.93-v0.98 con le espulsioni raddoppiate da correggere.
 

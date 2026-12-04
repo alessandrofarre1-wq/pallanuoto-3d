@@ -1,0 +1,99 @@
+// Regole editoriali pure: nessun accesso al mondo, al DOM o al caso del gioco.
+export const DEFAULT_CONFIG = Object.freeze({
+  autoPump: true,
+  phraseCooldownMs: 120000, familyCooldownMs: 10000, analystRatio: 0.3,
+  minGapMs: 1200, analystGapMs: 3000, maxPerMinute: 12,
+  defaultTtlMs: 3500, goalTtlMs: 9000, goalReplayGraceMs: 9000,
+  queueLimit: 24, historyLimit: 256, debugLimit: 128, seed: 1,
+});
+
+const GOALS = new Set([
+  'goal', 'equalizer', 'late_equalizer', 'lead_change', 'lead_extended',
+  'deficit_reduced', 'maximum_lead', 'scoring_run', 'comeback',
+  'penalty_goal', 'shootout_goal', 'goal_beduina', 'goal_skip',
+  'goal_assisted', 'goal_close_range', 'goal_deflected', 'goal_rebound',
+  'goal_milestone_three', 'goal_milestone_four', 'goal_milestone_five',
+]);
+export const isGoalEvent = event => GOALS.has(event.type) || event.alternativeTypes?.includes('goal');
+
+export function priorityForEvent(event) {
+  if (isGoalEvent(event)) return 100;
+  if (Number.isFinite(event.priority)) return event.priority;
+  if (event.type === 'penalty_awarded') return 85;
+  if (event.type === 'exclusion' || event.type === 'third_personal_foul') return 75;
+  if (event.type === 'save' || event.type === 'penalty_saved' || event.type === 'shootout_save') return 60;
+  if (event.type === 'shot' || event.type.startsWith('shot_')) return 40;
+  if (event.type === 'pass' || event.type === 'cross_pass' || event.type === 'center_entry') return 10;
+  return 50;
+}
+
+export function immutableSnapshot(value, seen = new WeakMap()) {
+  if (value === null || typeof value !== 'object') return value;
+  if (seen.has(value)) return seen.get(value);
+  const copy = Array.isArray(value) ? [] : {};
+  seen.set(value, copy);
+  for (const [key, item] of Object.entries(value)) copy[key] = immutableSnapshot(item, seen);
+  return Object.freeze(copy);
+}
+
+export function prepareEvent(event, context, now, config, sequence) {
+  const time = Number.isFinite(event.time) ? event.time : now;
+  const ttl = Number.isFinite(event.ttl) ? Math.max(0, event.ttl)
+    : isGoalEvent(event) ? config.goalTtlMs : config.defaultTtlMs;
+  return immutableSnapshot({
+    ...event, id: String(event.id), time, ttl, expiresAt: time + ttl, sequence,
+    priority: priorityForEvent(event), chainId: event.chainId ?? String(event.id),
+    context: { ...context, ...event.context },
+    facts: Array.isArray(event.facts) ? event.facts.filter(fact => typeof fact === 'string') : [],
+    variables: event.variables || {}, roles: event.roles || {},
+    alternativeTypes: Array.isArray(event.alternativeTypes) ? event.alternativeTypes.slice() : [],
+  });
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function staleReason(event, current, now, config, { playing = false } = {}) {
+  // Il TTL limita l’avvio: una frase già iniziata può concludersi, salvo contesto
+  // superato, pausa o interruzione prioritaria. Non si taglia una parola al TTL.
+  if (!playing && now >= event.expiresAt) return 'expired';
+  const before = event.context || {};
+  if (before.matchId != null && current.matchId != null && before.matchId !== current.matchId) return 'stale-match';
+  if (before.score && current.score && !same(before.score, current.score)) return 'stale-score';
+  if (before.shootout && current.shootout) {
+    if (before.shootout.score && current.shootout.score && !same(before.shootout.score, current.shootout.score)) return 'stale-shootout-score';
+    const previousAttempts = before.shootout.attempts?.length, currentAttempts = current.shootout.attempts?.length;
+    if (Number.isInteger(previousAttempts) && Number.isInteger(currentAttempts) && previousAttempts !== currentAttempts) return 'stale-shootout-attempt';
+  }
+  if (before.period != null && current.period != null && before.period !== current.period) return 'stale-period';
+  if (current.phase === 'menu') return 'menu';
+  // Il TTL è soltanto un limite massimo: dopo presa/esito o un nuovo lancio
+  // non si avvia più la descrizione del vecchio rilascio, anche a pari possesso.
+  if (!playing && (event.type === 'shot' || event.alternativeTypes?.includes('shot'))
+      && before.ball && current.ball) {
+    if (current.ball.state !== 'flight' || current.ball.kind !== 'shot'
+        || before.ball.shot?.revision !== current.ball.shot?.revision) return 'stale-shot';
+  }
+  if (isGoalEvent(event)) {
+    if (current.phase === 'replay' && now - event.time >= config.goalReplayGraceMs) return 'stale-goal-replay';
+    return null;
+  }
+  if (event.priority < 75 && before.possession != null && current.possession != null
+      && !same(before.possession, current.possession)) return 'stale-possession';
+  if (before.phase === 'live' && ['replay', 'ended'].includes(current.phase)) return 'stale-phase';
+  return null;
+}
+
+export function analystAllowed(event, context, history) {
+  if (!['pause', 'replay'].includes(context.phase)) return false;
+  return history.some(item => item.speaker === 'play_by_play'
+    && (item.eventId === event.id || item.chainId === event.chainId));
+}
+
+export function speechDelay(speaker, now, history, config, priority = 0, lastFinishedAt = null) {
+  if (!history.length || priority >= 85) return null;
+  const last = history.at(-1);
+  const gap = speaker === 'analyst' ? config.analystGapMs : config.minGapMs;
+  if (now - Math.max(last.time, lastFinishedAt ?? last.time) < gap) return 'silence-gap';
+  const recent = history.filter(item => now - item.time < 60000);
+  if (config.maxPerMinute > 0 && recent.length >= config.maxPerMinute) return 'frequency-limit';
+  return null;
+}

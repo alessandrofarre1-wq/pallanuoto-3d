@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 arbitro-eventi
+> node tests/arbitro-eventi-v096.mjs
+
+PASS arbitro eventi v0.96: 40casi Node,GLB reale1984tri/23ossa/8clip,eventi/one-shot/cammino/carte e fonte immutata

@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 ricezione-vista
+> node tests/ricezione-vista-v096.mjs --salva=tests/screenshot/ricezione-v096.json
+
+{"scene":24,"conformi":24,"piccoMassimo":0.10992072096682629,"passoMax":1.2669100543815672,"errori":[]}

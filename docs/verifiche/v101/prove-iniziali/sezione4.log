@@ -1,0 +1,26 @@
+
+> pallanuoto-3d@1.1.0 sezione4
+> node tests/sezione4.mjs --no-build
+
+✓ mano dal database (6 mancini su 28; sconosciuta = destra)
+✓ mancino all'ala sinistra spostato all'ala destra (al posto 2 c'è il n. 14, al posto 3 il n. 12)
+✓ pannello del giocatore: icona della mano accanto al mancino (Pos. 2#14 AlesianiMancinoS · Destra fuori)
+✓ palla in mano: destro a destra (0.35 m), mancino a sinistra (-0.35 m)
+✓ caricando il tiro: destro 0.35 m, mancino -0.35 m (gesto specchiato)
+✓ controfuga a 5 m, fresco e preciso: nessun tasto a comparsa, TIRO dice «tocco: colonnello» e il tocco fa il colonnello (colonnello)
+✓ un po' stanco: TIRO dice «tocco: schizzo» e il tocco fa lo schizzo (schizzo), palla in volo a 0.33 m dall'acqua
+✓ v0.81: tenendo premuto TIRO per 0,6 s nella stessa controfuga parte il tiro normale (shot)
+✓ v0.88: fuori dall'area (7 m) niente speciali, il tocco è il polso (polso)
+✓ troppo stanco o con poca Precisione: niente speciali (polso, polso)
+✓ con un difensore davanti niente speciali (polso)
+✓ v0.81: nell'attacco schierato (palla presa 15 s prima) niente speciali, solo nella controfuga vera (polso)
+✓ AI su ricezione libera a 4,2 m in nuotata, un po' stanco: schizzo
+✓ AI su ricezione libera a 4,2 m in nuotata: colonnello
+✓ AI: il tiro classico resta disponibile nella stessa controfuga (shot)
+✓ AI: nessuno speciale con vincolo lontano (torsione)
+✓ AI: nessuno speciale con vincolo marcato (nessun tiro)
+✓ AI: nessuno speciale con vincolo libero (nessun tiro)
+✓ AI: nessuno speciale con vincolo pressione (nessun tiro)
+✓ AI: nessuno speciale con vincolo vecchio (nessun tiro)
+
+Sezione 4: tutte le prove superate

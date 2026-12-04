@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 rientro-posizioni
+> node tests/rientro-posizioni-v096.mjs --salva=tests/screenshot/rientro-v096.json
+
+Rientro posizioni v0.96: 436/436 PASS; 24 disposizioni in parità, 12 in superiorità, 4 sequenze di nuoto, 4 respinte reali.

@@ -1,0 +1,2800 @@
+{
+  "schema_version": "1.01",
+  "language": "it-IT",
+  "authoring_notes": [
+    "Primo incremento editoriale originale: 213 frasi, 149 play_by_play e 64 analyst. Non sostituisce né modifica il database sorgente v015.",
+    "Ogni event identifica un fatto confermato. requiredFacts è una congiunzione: tutte le condizioni elencate devono essere vere e verificabili; dati assenti rendono la frase non selezionabile.",
+    "Le variables elencano soltanto i segnaposto effettivamente presenti nel testo, in ordine di prima occorrenza. Ogni valore deve essere disponibile e riferito allo stesso evento.",
+    "family identifica il nucleo informativo per il controllo delle ripetizioni: le varianti con la stessa family non sono nuove situazioni di gioco.",
+    "full_history richiede una cronologia completa dall’inizio della gara; non basta il segmento successivo all’attivazione della telecronaca.",
+    "I dati goals e shots delle frasi di goal e shot si riferiscono a player; run conta le reti consecutive di team. score è il punteggio della fase corrente, distinto tra gara e serie dei rigori.",
+    "team è la squadra cui si riferisce l’evento: su penalty_saved e shootout_save è quella del tiratore, non quella del portiere. Su substitution player è l’uscente e receiver l’entrante; player_tired si riferisce all’uscente.",
+    "exclusion è ammesso solo per espulsione temporanea prima del terzo personale; third_personal_foul e second_personal_foul hanno eventi dedicati.",
+    "save richiede esito finale confermato di parata; post e crossbar descrivono soltanto il contatto con il legno. shot, shot_lob e shot_beduina descrivono il rilascio, senza anticiparne l’esito.",
+    "Gli eventi di punteggio derivati, massimo vantaggio, parziale, fine gara e ultimo possesso devono essere certificati dal motore. Non ricavarli dal solo tono del testo o da un fotogramma.",
+    "Nessuna registrazione, sintesi vocale o chiamata TTS eseguita; nessuna fonte audiovisiva inventata. Obiettivo di circa 2.300 frasi da raggiungere per incrementi verificati, senza riempitivi a variazione cosmetica.",
+    "maximum_lead indica il massimo vantaggio raggiunto fino a quel momento; i testi sono validi anche se il valore eguaglia un massimo già toccato, senza asserire un record strettamente nuovo."
+  ],
+  "entries": [
+    {
+      "id": "w7v101_goal_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La rete è di {player}, a segno per {team}!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "goal_announcement",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_goal_002",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol di {player}: il tabellone indica {score}.",
+      "variables": [
+        "player",
+        "score"
+      ],
+      "family": "goal_score",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_goal_003",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} segna ancora e porta il vantaggio a {margin} reti!",
+      "variables": [
+        "team",
+        "margin"
+      ],
+      "family": "lead_extension",
+      "requiredFacts": [
+        "lead_extended"
+      ]
+    },
+    {
+      "id": "w7v101_goal_004",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Terza rete personale: {player} firma la tripletta!",
+      "variables": [
+        "player"
+      ],
+      "family": "player_hat_trick",
+      "requiredFacts": [
+        "player_hat_trick",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_005",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Sono quattro per {player}! Un altro gol nel suo conto personale.",
+      "variables": [
+        "player"
+      ],
+      "family": "player_four_goals",
+      "requiredFacts": [
+        "player_four_goals",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_006",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Quinto centro di {player}, che arriva a quota cinque!",
+      "variables": [
+        "player"
+      ],
+      "family": "player_five_goals",
+      "requiredFacts": [
+        "player_five_goals",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_007",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} realizza con il giocatore in più!",
+      "variables": [
+        "team"
+      ],
+      "family": "power_play_conversion",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_goal_008",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È {player} a trasformare la superiorità numerica in gol!",
+      "variables": [
+        "player"
+      ],
+      "family": "power_play_scorer",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_goal_009",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} va a bersaglio dalla distanza!",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_goal",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_goal_010",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Da vicino, {player} trova la rete per {team}!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "close_range_goal",
+      "requiredFacts": [
+        "close_range"
+      ]
+    },
+    {
+      "id": "w7v101_goal_011",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} segna partendo con le spalle alla porta!",
+      "variables": [
+        "player"
+      ],
+      "family": "back_to_goal_finish",
+      "requiredFacts": [
+        "back_to_goal"
+      ]
+    },
+    {
+      "id": "w7v101_goal_012",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il pallonetto di {player} vale il gol!",
+      "variables": [
+        "player"
+      ],
+      "family": "lob_goal",
+      "requiredFacts": [
+        "lob"
+      ]
+    },
+    {
+      "id": "w7v101_goal_013",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "A segno la beduina di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "beduina_goal",
+      "requiredFacts": [
+        "beduina"
+      ]
+    },
+    {
+      "id": "w7v101_goal_014",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Tiro a rimbalzo e rete di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "skip_goal",
+      "requiredFacts": [
+        "skip"
+      ]
+    },
+    {
+      "id": "w7v101_goal_015",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Arriva il gol di {player}: {team} sale a più due!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "two_goal_lead",
+      "requiredFacts": [
+        "lead_extended",
+        "two_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_goal_016",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} aggiorna il proprio bottino: {goals} gol fin qui.",
+      "variables": [
+        "player",
+        "goals"
+      ],
+      "family": "scoring_tally",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_017",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La superiorità numerica produce una rete: possesso convertito per {team}.",
+      "variables": [
+        "team"
+      ],
+      "family": "power_play_conversion",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_goal_018",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "{player} tiene un rendimento alto al tiro: {goals} gol su {shots} conclusioni.",
+      "variables": [
+        "player",
+        "goals",
+        "shots"
+      ],
+      "family": "high_shot_conversion",
+      "requiredFacts": [
+        "high_shot_conversion",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_019",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Per {player} arriva una rete, pur con un rendimento al tiro ancora basso nel complesso.",
+      "variables": [
+        "player"
+      ],
+      "family": "low_shot_conversion",
+      "requiredFacts": [
+        "low_shot_conversion",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_020",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La tripletta porta la firma di {player}: tre reti nel bilancio personale.",
+      "variables": [
+        "player"
+      ],
+      "family": "player_hat_trick",
+      "requiredFacts": [
+        "player_hat_trick",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_goal_021",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Una rete dalla distanza entra nel conto di {team}.",
+      "variables": [
+        "team"
+      ],
+      "family": "long_range_goal",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_goal_022",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La conclusione vincente nasce con {player} rivolto di spalle alla porta.",
+      "variables": [
+        "player"
+      ],
+      "family": "back_to_goal_finish",
+      "requiredFacts": [
+        "back_to_goal"
+      ]
+    },
+    {
+      "id": "w7v101_goal_023",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La soluzione a rimbalzo si conclude con il gol: questa è la scelta di tiro di {player}.",
+      "variables": [
+        "player"
+      ],
+      "family": "skip_goal",
+      "requiredFacts": [
+        "skip"
+      ]
+    },
+    {
+      "id": "w7v101_goal_024",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il nuovo margine è di due reti: ora un solo gol avversario non basterebbe a pareggiare.",
+      "variables": [],
+      "family": "two_goal_lead",
+      "requiredFacts": [
+        "lead_extended",
+        "two_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_025",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} riporta la partita in parità!",
+      "variables": [
+        "team"
+      ],
+      "family": "equalizer",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_equalizer_026",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il gol del pareggio ha la firma di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "equalizer",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_equalizer_027",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nuovo equilibrio sul {score}: {team} ha pareggiato.",
+      "variables": [
+        "score",
+        "team"
+      ],
+      "family": "equalizer_score",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_equalizer_028",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} pareggia quando il tempo rimasto è poco!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_equalizer",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_029",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Parità nel quarto periodo: {team} riscrive il finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "final_period_equalizer",
+      "requiredFacts": [
+        "final_period"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_030",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Pareggio in superiorità numerica per {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "power_play_equalizer",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_031",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Dalla distanza, {player} firma la rete della parità!",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_equalizer",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_032",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Con questa rete nessuna delle due squadre ha più un vantaggio nel punteggio.",
+      "variables": [],
+      "family": "equalizer",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_equalizer_033",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il pareggio arriva nel finale: il tempo per costruire un nuovo vantaggio è ridotto.",
+      "variables": [],
+      "family": "late_equalizer",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_equalizer_034",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La superiorità numerica porta il gol che cancella lo svantaggio.",
+      "variables": [],
+      "family": "power_play_equalizer",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_035",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Adesso davanti c’è {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "lead_change",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_lead_change_036",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} segna il gol che porta {team} al comando!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "lead_change",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_lead_change_037",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Cambia la squadra in vantaggio: sul {score} guida {team}.",
+      "variables": [
+        "score",
+        "team"
+      ],
+      "family": "lead_change_score",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_lead_change_038",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} passa avanti nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_lead_change",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_039",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nel quarto periodo il vantaggio passa a {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "final_period_lead_change",
+      "requiredFacts": [
+        "final_period"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_040",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La superiorità numerica vale il sorpasso di {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "power_play_lead_change",
+      "requiredFacts": [
+        "power_play_goal"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_041",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Sorpasso con il pallonetto di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "lob_lead_change",
+      "requiredFacts": [
+        "lob"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_042",
+      "event": "lead_change",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il vantaggio ora è di {team}; agli avversari serve una risposta nel punteggio.",
+      "variables": [
+        "team"
+      ],
+      "family": "lead_change",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_lead_change_043",
+      "event": "lead_change",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il vantaggio cambia nel finale, con meno tempo a disposizione per la risposta.",
+      "variables": [],
+      "family": "late_lead_change",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_lead_change_044",
+      "event": "lead_change",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "{team} passa avanti di una rete: il margine resta quello minimo.",
+      "variables": [
+        "team"
+      ],
+      "family": "one_goal_lead",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_deficit_reduced_045",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} accorcia le distanze!",
+      "variables": [
+        "team"
+      ],
+      "family": "deficit_reduced",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_deficit_reduced_046",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La rete di {player} riduce il distacco: siamo sul {score}.",
+      "variables": [
+        "player",
+        "score"
+      ],
+      "family": "deficit_reduced_score",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_deficit_reduced_047",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} torna a una sola rete dagli avversari!",
+      "variables": [
+        "team"
+      ],
+      "family": "one_goal_deficit",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_deficit_reduced_048",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il gol di {player} porta {team} a meno due.",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "two_goal_deficit",
+      "requiredFacts": [
+        "two_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_deficit_reduced_049",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} riduce lo svantaggio nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_deficit_reduced",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_deficit_reduced_050",
+      "event": "deficit_reduced",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il distacco si riduce, ma {team} deve ancora raggiungere la parità.",
+      "variables": [
+        "team"
+      ],
+      "family": "deficit_reduced",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_deficit_reduced_051",
+      "event": "deficit_reduced",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Ora manca una sola rete per tornare sullo stesso punteggio.",
+      "variables": [],
+      "family": "one_goal_deficit",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_deficit_reduced_052",
+      "event": "deficit_reduced",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Restano due reti da recuperare per {team}.",
+      "variables": [
+        "team"
+      ],
+      "family": "two_goal_deficit",
+      "requiredFacts": [
+        "two_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_053",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{run} reti consecutive per {team}!",
+      "variables": [
+        "run",
+        "team"
+      ],
+      "family": "scoring_run",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_054",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Tre gol di fila senza risposta: è il parziale di {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "three_goal_run",
+      "requiredFacts": [
+        "three_goal_run",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_055",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} aggiunge un altro gol alla serie di {team}!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "scoring_run",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_056",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il parziale di {team} allarga il vantaggio a {margin} reti!",
+      "variables": [
+        "team",
+        "margin"
+      ],
+      "family": "scoring_run_lead",
+      "requiredFacts": [
+        "lead_extended",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_057",
+      "event": "scoring_run",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il dato è una serie di {run} gol consecutivi per {team}.",
+      "variables": [
+        "run",
+        "team"
+      ],
+      "family": "scoring_run",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_scoring_run_058",
+      "event": "scoring_run",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Sono tre le reti consecutive di {team}, senza gol avversari nel mezzo.",
+      "variables": [
+        "team"
+      ],
+      "family": "three_goal_run",
+      "requiredFacts": [
+        "three_goal_run",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_059",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} raggiunge il suo massimo vantaggio: più {margin}!",
+      "variables": [
+        "team",
+        "margin"
+      ],
+      "family": "maximum_lead",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_060",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Sul {score}, {team} tocca il margine più ampio della sua partita.",
+      "variables": [
+        "score",
+        "team"
+      ],
+      "family": "maximum_lead",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_061",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La rete di {player} porta {team} al suo massimo vantaggio!",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "maximum_lead",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_062",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Massimo vantaggio di {team} proprio nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_maximum_lead",
+      "requiredFacts": [
+        "late_game",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_063",
+      "event": "maximum_lead",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Questo è il margine più ampio raggiunto finora da {team} nella gara.",
+      "variables": [
+        "team"
+      ],
+      "family": "maximum_lead",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_maximum_lead_064",
+      "event": "maximum_lead",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il margine arriva a {margin}: è il valore più alto raggiunto da {team}.",
+      "variables": [
+        "margin",
+        "team"
+      ],
+      "family": "maximum_lead",
+      "requiredFacts": [
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_save_065",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "C’è l’intervento di {goalkeeper} sulla conclusione!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_save_066",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il tiro di {player} trova la parata di {goalkeeper}.",
+      "variables": [
+        "player",
+        "goalkeeper"
+      ],
+      "family": "save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_save_067",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Risposta del portiere: la parata è di {goalkeeper}!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_save_068",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{goalkeeper} para la conclusione dalla distanza.",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "long_range_save",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_save_069",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Da vicino tira {player}, ma arriva la parata di {goalkeeper}!",
+      "variables": [
+        "player",
+        "goalkeeper"
+      ],
+      "family": "close_range_save",
+      "requiredFacts": [
+        "close_range"
+      ]
+    },
+    {
+      "id": "w7v101_save_070",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il pallonetto di {player} viene parato da {goalkeeper}.",
+      "variables": [
+        "player",
+        "goalkeeper"
+      ],
+      "family": "lob_save",
+      "requiredFacts": [
+        "lob"
+      ]
+    },
+    {
+      "id": "w7v101_save_071",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Parata di {goalkeeper} in questo finale!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "late_save",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_save_072",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Su questa conclusione il duello premia {goalkeeper}.",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_save_073",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La conclusione arrivava dalla distanza e trova la risposta di {goalkeeper}.",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "long_range_save",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_save_074",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "{goalkeeper} interviene su un tiro partito da posizione ravvicinata.",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "close_range_save",
+      "requiredFacts": [
+        "close_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_075",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} fa partire la conclusione!",
+      "variables": [
+        "player"
+      ],
+      "family": "shot",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_076",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} conclude con {player}!",
+      "variables": [
+        "team",
+        "player"
+      ],
+      "family": "shot",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_077",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} lascia partire il tiro dalla distanza!",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_shot",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_078",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Conclusione ravvicinata di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "close_range_shot",
+      "requiredFacts": [
+        "close_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_079",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} conclude con le spalle alla porta!",
+      "variables": [
+        "player"
+      ],
+      "family": "back_to_goal_shot",
+      "requiredFacts": [
+        "back_to_goal"
+      ]
+    },
+    {
+      "id": "w7v101_shot_080",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} sceglie il tiro a rimbalzo!",
+      "variables": [
+        "player"
+      ],
+      "family": "skip_shot",
+      "requiredFacts": [
+        "skip"
+      ]
+    },
+    {
+      "id": "w7v101_shot_081",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} prende il tiro nel finale!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_shot",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_shot_082",
+      "event": "shot",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "{player} sceglie di concludere dalla distanza.",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_shot",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_083",
+      "event": "shot",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La posizione di partenza del tiro è di spalle alla porta.",
+      "variables": [],
+      "family": "back_to_goal_shot",
+      "requiredFacts": [
+        "back_to_goal"
+      ]
+    },
+    {
+      "id": "w7v101_shot_084",
+      "event": "shot",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "{player} aggiunge un tentativo a un bilancio al tiro fin qui poco produttivo.",
+      "variables": [
+        "player"
+      ],
+      "family": "low_shot_conversion",
+      "requiredFacts": [
+        "low_shot_conversion",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_shot_beduina_085",
+      "event": "shot_beduina",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} scocca la beduina!",
+      "variables": [
+        "player"
+      ],
+      "family": "beduina_release",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_beduina_086",
+      "event": "shot_beduina",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Beduina da posizione ravvicinata per {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "close_range_beduina",
+      "requiredFacts": [
+        "close_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_beduina_087",
+      "event": "shot_beduina",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nel finale {player} si affida alla beduina!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_beduina",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_shot_beduina_088",
+      "event": "shot_beduina",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Per la conclusione {player} sceglie il gesto della beduina.",
+      "variables": [
+        "player"
+      ],
+      "family": "beduina_technique",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_lob_089",
+      "event": "shot_lob",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Pallonetto tentato da {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "lob_release",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_lob_090",
+      "event": "shot_lob",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} prova il pallonetto dalla distanza!",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_lob",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_shot_lob_091",
+      "event": "shot_lob",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La scelta di {player} nel finale è il pallonetto!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_lob",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_shot_lob_092",
+      "event": "shot_lob",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "{player} opta per una traiettoria a pallonetto.",
+      "variables": [
+        "player"
+      ],
+      "family": "lob_technique",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_post_093",
+      "event": "post",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il pallone colpisce il palo!",
+      "variables": [],
+      "family": "post",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_post_094",
+      "event": "post",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Palo sulla conclusione di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "post",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_post_095",
+      "event": "post",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il tiro dalla distanza di {player} tocca il palo!",
+      "variables": [
+        "player"
+      ],
+      "family": "long_range_post",
+      "requiredFacts": [
+        "long_range"
+      ]
+    },
+    {
+      "id": "w7v101_post_096",
+      "event": "post",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il palo viene colpito proprio in questo finale!",
+      "variables": [],
+      "family": "late_post",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_post_097",
+      "event": "post",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Sul tiro di {player} c’è l’impatto con il palo.",
+      "variables": [
+        "player"
+      ],
+      "family": "post",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_crossbar_098",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il pallone urta la traversa!",
+      "variables": [],
+      "family": "crossbar",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_crossbar_099",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La conclusione di {player} colpisce la traversa!",
+      "variables": [
+        "player"
+      ],
+      "family": "crossbar",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_crossbar_100",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Pallonetto di {player} sulla traversa!",
+      "variables": [
+        "player"
+      ],
+      "family": "lob_crossbar",
+      "requiredFacts": [
+        "lob"
+      ]
+    },
+    {
+      "id": "w7v101_crossbar_101",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Traversa colpita in questo finale di gara!",
+      "variables": [],
+      "family": "late_crossbar",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_crossbar_102",
+      "event": "crossbar",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La conclusione di {player} arriva contro la traversa.",
+      "variables": [
+        "player"
+      ],
+      "family": "crossbar",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_offensive_foul_103",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fallo in attacco per {team}: il possesso passa agli avversari.",
+      "variables": [
+        "team"
+      ],
+      "family": "offensive_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_offensive_foul_104",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fischiato fallo offensivo a {player}.",
+      "variables": [
+        "player"
+      ],
+      "family": "offensive_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_offensive_foul_105",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Fallo in attacco di {team} nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_offensive_foul",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_offensive_foul_106",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fallo offensivo per {team}, che è in vantaggio.",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_offensive_foul",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_offensive_foul_107",
+      "event": "offensive_foul",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il fallo offensivo chiude questo possesso con una perdita di palla.",
+      "variables": [],
+      "family": "offensive_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_offensive_foul_108",
+      "event": "offensive_foul",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Nel finale il fallo in attacco toglie a {team} la possibilità di concludere questo possesso.",
+      "variables": [
+        "team"
+      ],
+      "family": "late_offensive_foul",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_exclusion_109",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} deve andare nel pozzetto per l’espulsione temporanea.",
+      "variables": [
+        "player"
+      ],
+      "family": "temporary_exclusion",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_exclusion_110",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Espulsione temporanea per {team}: esce {player}.",
+      "variables": [
+        "team",
+        "player"
+      ],
+      "family": "temporary_exclusion",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_exclusion_111",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} è espulso temporaneamente in questo finale!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_temporary_exclusion",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_exclusion_112",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Espulsione temporanea di {player} nel quarto periodo.",
+      "variables": [
+        "player"
+      ],
+      "family": "final_period_exclusion",
+      "requiredFacts": [
+        "final_period"
+      ]
+    },
+    {
+      "id": "w7v101_exclusion_113",
+      "event": "exclusion",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Per {player} è un’uscita temporanea: potrà rientrare secondo le condizioni previste dal regolamento.",
+      "variables": [
+        "player"
+      ],
+      "family": "temporary_exclusion",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_exclusion_114",
+      "event": "exclusion",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "L’espulsione arriva con poco tempo ancora da giocare.",
+      "variables": [],
+      "family": "late_temporary_exclusion",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_third_personal_foul_115",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Terzo fallo personale per {player}: la sua partita finisce qui.",
+      "variables": [
+        "player"
+      ],
+      "family": "third_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_third_personal_foul_116",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} perde {player}, arrivato al terzo fallo personale.",
+      "variables": [
+        "team",
+        "player"
+      ],
+      "family": "third_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_third_personal_foul_117",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nel finale arriva il terzo personale di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "late_third_foul",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_third_personal_foul_118",
+      "event": "third_personal_foul",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "{player} ha esaurito i falli personali consentiti e non può più rientrare.",
+      "variables": [
+        "player"
+      ],
+      "family": "third_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_third_personal_foul_119",
+      "event": "third_personal_foul",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Da questo momento {team} deve fare a meno di {player} per il resto della gara.",
+      "variables": [
+        "team",
+        "player"
+      ],
+      "family": "third_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_second_personal_foul_120",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Sale a due il conto dei falli personali di {player}.",
+      "variables": [
+        "player"
+      ],
+      "family": "second_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_second_personal_foul_121",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Secondo personale per {player}: il prossimo sarà il terzo.",
+      "variables": [
+        "player"
+      ],
+      "family": "second_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_second_personal_foul_122",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Due falli personali per {player} in questo finale.",
+      "variables": [
+        "player"
+      ],
+      "family": "late_second_foul",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_second_personal_foul_123",
+      "event": "second_personal_foul",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Con due personali, {player} è a un altro fallo dall’esclusione definitiva.",
+      "variables": [
+        "player"
+      ],
+      "family": "second_personal_foul",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_awarded_124",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Rigore assegnato a {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "penalty_awarded",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_awarded_125",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La decisione è il tiro di rigore!",
+      "variables": [],
+      "family": "penalty_awarded",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_awarded_126",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "C’è un rigore per {team} nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_penalty_award",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_awarded_127",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} è a una rete di distanza e ottiene un rigore!",
+      "variables": [
+        "team"
+      ],
+      "family": "one_goal_penalty_award",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_awarded_128",
+      "event": "penalty_awarded",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "{team} avrà a disposizione un tiro di rigore.",
+      "variables": [
+        "team"
+      ],
+      "family": "penalty_awarded",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_awarded_129",
+      "event": "penalty_awarded",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "La decisione assegna un rigore quando il tempo a disposizione è ormai poco.",
+      "variables": [],
+      "family": "late_penalty_opportunity",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_goal_130",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} realizza il tiro di rigore!",
+      "variables": [
+        "player"
+      ],
+      "family": "penalty_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_goal_131",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Rigore trasformato: il risultato passa a {score}.",
+      "variables": [
+        "score"
+      ],
+      "family": "penalty_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_goal_132",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} va a segno su rigore nel finale!",
+      "variables": [
+        "team"
+      ],
+      "family": "late_penalty_goal",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_goal_133",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Dal rigore arriva la terza rete personale di {player}!",
+      "variables": [
+        "player"
+      ],
+      "family": "penalty_hat_trick",
+      "requiredFacts": [
+        "player_hat_trick",
+        "full_history"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_goal_134",
+      "event": "penalty_goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il tiro di rigore si conclude con una rete per {team}.",
+      "variables": [
+        "team"
+      ],
+      "family": "penalty_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_saved_135",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{goalkeeper} para il rigore!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "penalty_saved",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_saved_136",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Rigore di {player}, parata di {goalkeeper}!",
+      "variables": [
+        "player",
+        "goalkeeper"
+      ],
+      "family": "penalty_saved",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_saved_137",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Rigore parato da {goalkeeper} nel finale!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "late_penalty_save",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_penalty_saved_138",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il rigore di {team} viene parato!",
+      "variables": [
+        "team"
+      ],
+      "family": "penalty_saved",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_penalty_saved_139",
+      "event": "penalty_saved",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il tiro di rigore trova la risposta del portiere e non produce una rete.",
+      "variables": [],
+      "family": "penalty_saved",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_timeout_140",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} chiama il timeout.",
+      "variables": [
+        "team"
+      ],
+      "family": "timeout",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_timeout_141",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Timeout per {team} in questo finale.",
+      "variables": [
+        "team"
+      ],
+      "family": "late_timeout",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_timeout_142",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team}, avanti nel punteggio, chiama il timeout.",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_timeout",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_timeout_143",
+      "event": "timeout",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il timeout offre a {team} una pausa per organizzare le prossime scelte.",
+      "variables": [
+        "team"
+      ],
+      "family": "timeout",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_timeout_144",
+      "event": "timeout",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Resta poco tempo: il timeout permette di preparare quello che viene dopo la ripresa.",
+      "variables": [],
+      "family": "late_timeout",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_period_start_145",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Si apre il periodo numero {period}.",
+      "variables": [
+        "period"
+      ],
+      "family": "period_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_period_start_146",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Riprende il gioco sul punteggio di {score}.",
+      "variables": [
+        "score"
+      ],
+      "family": "period_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_period_start_147",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Comincia il quarto periodo!",
+      "variables": [],
+      "family": "final_period_start",
+      "requiredFacts": [
+        "final_period"
+      ]
+    },
+    {
+      "id": "w7v101_period_start_148",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Via al periodo {period}, con {team} davanti.",
+      "variables": [
+        "period",
+        "team"
+      ],
+      "family": "leading_period_start",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_period_start_149",
+      "event": "period_start",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il riferimento alla ripresa è il {score} del tabellone.",
+      "variables": [
+        "score"
+      ],
+      "family": "period_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_period_end_150",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Si chiude il periodo {period}.",
+      "variables": [
+        "period"
+      ],
+      "family": "period_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_period_end_151",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fine periodo: il punteggio è {score}.",
+      "variables": [
+        "score"
+      ],
+      "family": "period_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_period_end_152",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} arriva alla fine del periodo in vantaggio.",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_period_end",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_period_end_153",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Periodo concluso con una sola rete tra le due squadre.",
+      "variables": [],
+      "family": "one_goal_period_end",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_period_end_154",
+      "event": "period_end",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Al termine del periodo, {team} è avanti: più {margin}.",
+      "variables": [
+        "team",
+        "margin"
+      ],
+      "family": "period_end_margin",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_match_end_155",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La partita è finita: vince {winner}!",
+      "variables": [
+        "winner"
+      ],
+      "family": "match_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_156",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Successo di {winner} per {score_winner} a {score_loser}.",
+      "variables": [
+        "winner",
+        "score_winner",
+        "score_loser"
+      ],
+      "family": "match_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_157",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Si conclude la gara: {loser} deve cedere a {winner}.",
+      "variables": [
+        "loser",
+        "winner"
+      ],
+      "family": "match_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_158",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{winner} chiude con una vittoria di misura, un gol di scarto!",
+      "variables": [
+        "winner"
+      ],
+      "family": "one_goal_win",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_match_end_159",
+      "event": "match_end",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il risultato finale assegna la vittoria a {winner}.",
+      "variables": [
+        "winner"
+      ],
+      "family": "match_end",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_160",
+      "event": "match_end",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Due reti separano {winner} e {loser} al termine della gara.",
+      "variables": [
+        "winner",
+        "loser"
+      ],
+      "family": "two_goal_win",
+      "requiredFacts": [
+        "two_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_match_end_draw_161",
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "È finita in parità: {score}.",
+      "variables": [
+        "score"
+      ],
+      "family": "match_end_draw",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_draw_162",
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La gara si chiude senza una squadra vincitrice.",
+      "variables": [],
+      "family": "match_end_draw",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_match_end_draw_163",
+      "event": "match_end_draw",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il risultato finale lascia le due squadre sullo stesso numero di reti.",
+      "variables": [],
+      "family": "match_end_draw",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_start_164",
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Si apre la serie dei tiri di rigore!",
+      "variables": [],
+      "family": "shootout_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_start_165",
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La partita verrà decisa dalla serie dei rigori.",
+      "variables": [],
+      "family": "shootout_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_start_166",
+      "event": "shootout_start",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Si passa alla sequenza dei tiri di rigore prevista per decidere la gara.",
+      "variables": [],
+      "family": "shootout_start",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_goal_167",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{player} trasforma il suo tiro nella serie!",
+      "variables": [
+        "player"
+      ],
+      "family": "shootout_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_goal_168",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Rigore della serie a segno per {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "shootout_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_goal_169",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Dentro il rigore: nella serie il punteggio è {score}.",
+      "variables": [
+        "score"
+      ],
+      "family": "shootout_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_goal_170",
+      "event": "shootout_goal",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Il tentativo di {player} aggiunge una realizzazione alla serie di {team}.",
+      "variables": [
+        "player",
+        "team"
+      ],
+      "family": "shootout_goal",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_save_171",
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Parata di {goalkeeper} nella serie dei rigori!",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "shootout_save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_save_172",
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nella serie {player} tira, {goalkeeper} para!",
+      "variables": [
+        "player",
+        "goalkeeper"
+      ],
+      "family": "shootout_save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_save_173",
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il tentativo di {team} nella serie è parato!",
+      "variables": [
+        "team"
+      ],
+      "family": "shootout_save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_save_174",
+      "event": "shootout_save",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Questo tiro della serie non aggiunge una realizzazione: c’è la parata di {goalkeeper}.",
+      "variables": [
+        "goalkeeper"
+      ],
+      "family": "shootout_save",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_win_175",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{winner} vince la serie dei rigori!",
+      "variables": [
+        "winner"
+      ],
+      "family": "shootout_win",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_win_176",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La gara va a {winner} dopo i tiri di rigore!",
+      "variables": [
+        "winner"
+      ],
+      "family": "shootout_win",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_win_177",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La serie si chiude: {loser} cede ai rigori a {winner}.",
+      "variables": [
+        "loser",
+        "winner"
+      ],
+      "family": "shootout_win",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shootout_win_178",
+      "event": "shootout_win",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Sono stati i tiri di rigore ad assegnare questa vittoria a {winner}.",
+      "variables": [
+        "winner"
+      ],
+      "family": "shootout_win",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_replay_179",
+      "event": "replay",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Rivediamo l’azione appena proposta.",
+      "variables": [],
+      "family": "replay",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_replay_180",
+      "event": "replay",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Torniamo alle immagini di questa azione.",
+      "variables": [],
+      "family": "replay",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_replay_181",
+      "event": "replay",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Il replay ripropone la sequenza.",
+      "variables": [],
+      "family": "replay",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_replay_182",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Riguardiamo lo sviluppo dell’azione.",
+      "variables": [],
+      "family": "replay",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_pass_183",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Passaggio completato: da {player} a {receiver}.",
+      "variables": [
+        "player",
+        "receiver"
+      ],
+      "family": "completed_pass",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_pass_184",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "{receiver} riceve il pallone servito da {player}.",
+      "variables": [
+        "receiver",
+        "player"
+      ],
+      "family": "completed_pass",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_pass_185",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Nel finale il pallone passa da {player} a {receiver}.",
+      "variables": [
+        "player",
+        "receiver"
+      ],
+      "family": "late_completed_pass",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_pass_186",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "{team} è avanti e completa il passaggio a {receiver}.",
+      "variables": [
+        "team",
+        "receiver"
+      ],
+      "family": "leading_completed_pass",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_pass_187",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "{player}, affaticato, consegna il pallone a {receiver}.",
+      "variables": [
+        "player",
+        "receiver"
+      ],
+      "family": "tired_completed_pass",
+      "requiredFacts": [
+        "player_tired"
+      ]
+    },
+    {
+      "id": "w7v101_pass_188",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La trasmissione è completata e il possesso resta a {team}.",
+      "variables": [
+        "team"
+      ],
+      "family": "completed_pass",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_pass_189",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il passaggio riesce anche con {player} in condizioni di affaticamento.",
+      "variables": [
+        "player"
+      ],
+      "family": "tired_completed_pass",
+      "requiredFacts": [
+        "player_tired"
+      ]
+    },
+    {
+      "id": "w7v101_center_entry_190",
+      "event": "center_entry",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Pallone arrivato al centroboa: riceve {receiver}.",
+      "variables": [
+        "receiver"
+      ],
+      "family": "center_entry",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_center_entry_191",
+      "event": "center_entry",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{player} serve {receiver} in posizione di centroboa.",
+      "variables": [
+        "player",
+        "receiver"
+      ],
+      "family": "center_entry",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_center_entry_192",
+      "event": "center_entry",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Nel finale {team} fa arrivare palla al centroboa.",
+      "variables": [
+        "team"
+      ],
+      "family": "late_center_entry",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_center_entry_193",
+      "event": "center_entry",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team}, in vantaggio, completa il passaggio al centroboa.",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_center_entry",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_center_entry_194",
+      "event": "center_entry",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il passaggio raggiunge il centroboa: {team} ha portato il possesso nella zona centrale dell’attacco.",
+      "variables": [
+        "team"
+      ],
+      "family": "center_entry",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_center_entry_195",
+      "event": "center_entry",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il riferimento interno è {receiver}, che ha ricevuto il pallone.",
+      "variables": [
+        "receiver"
+      ],
+      "family": "center_entry",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_substitution_196",
+      "event": "substitution",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Cambio per {team}: esce {player}, entra {receiver}.",
+      "variables": [
+        "team",
+        "player",
+        "receiver"
+      ],
+      "family": "substitution",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_substitution_197",
+      "event": "substitution",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} effettua un cambio nel finale.",
+      "variables": [
+        "team"
+      ],
+      "family": "late_substitution",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_substitution_198",
+      "event": "substitution",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Lascia l’acqua {player}, affaticato: al suo posto c’è {receiver}.",
+      "variables": [
+        "player",
+        "receiver"
+      ],
+      "family": "tired_substitution",
+      "requiredFacts": [
+        "player_tired"
+      ]
+    },
+    {
+      "id": "w7v101_substitution_199",
+      "event": "substitution",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La sostituzione porta {receiver} in acqua al posto di {player}.",
+      "variables": [
+        "receiver",
+        "player"
+      ],
+      "family": "substitution",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_substitution_200",
+      "event": "substitution",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il cambio riguarda {player}, che aveva un livello di affaticamento elevato.",
+      "variables": [
+        "player"
+      ],
+      "family": "tired_substitution",
+      "requiredFacts": [
+        "player_tired"
+      ]
+    },
+    {
+      "id": "w7v101_shot_clock_low_201",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Cronometro del possesso a {shot_clock}: {team} deve tirare!",
+      "variables": [
+        "shot_clock",
+        "team"
+      ],
+      "family": "shot_clock_low",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_clock_low_202",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il tempo di possesso di {team} sta per esaurirsi!",
+      "variables": [
+        "team"
+      ],
+      "family": "shot_clock_low",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_shot_clock_low_203",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Nel finale, possesso a {shot_clock}: {team} deve concludere!",
+      "variables": [
+        "shot_clock",
+        "team"
+      ],
+      "family": "late_shot_clock",
+      "requiredFacts": [
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_shot_clock_low_204",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "{team} è avanti, ma deve fare i conti con il possesso in scadenza.",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_shot_clock",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_shot_clock_low_205",
+      "event": "shot_clock_low",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Con il tempo di possesso ridotto, la conclusione deve arrivare prima della scadenza.",
+      "variables": [],
+      "family": "shot_clock_low",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_close_finish_206",
+      "event": "close_finish",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Finale ancora aperto sul {score}!",
+      "variables": [
+        "score"
+      ],
+      "family": "close_finish_open",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_close_finish_207",
+      "event": "close_finish",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Una rete di scarto in questo finale di partita!",
+      "variables": [],
+      "family": "one_goal_close_finish",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_close_finish_208",
+      "event": "close_finish",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Con un solo gol tra le squadre, ogni rete può cambiare la condizione del punteggio.",
+      "variables": [],
+      "family": "one_goal_close_finish",
+      "requiredFacts": [
+        "one_goal_gap"
+      ]
+    },
+    {
+      "id": "w7v101_close_finish_209",
+      "event": "close_finish",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Ci sono due reti di distanza e resta poco tempo per modificarle.",
+      "variables": [],
+      "family": "two_goal_close_finish",
+      "requiredFacts": [
+        "two_goal_gap",
+        "late_game"
+      ]
+    },
+    {
+      "id": "w7v101_last_possession_210",
+      "event": "last_possession",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È l’ultimo possesso: pallone a {team}!",
+      "variables": [
+        "team"
+      ],
+      "family": "last_possession",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_last_possession_211",
+      "event": "last_possession",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Cronometro a {seconds_left}: è l’ultimo possesso per {team}!",
+      "variables": [
+        "seconds_left",
+        "team"
+      ],
+      "family": "last_possession",
+      "requiredFacts": []
+    },
+    {
+      "id": "w7v101_last_possession_212",
+      "event": "last_possession",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "{team} è in vantaggio e gestisce l’ultimo possesso!",
+      "variables": [
+        "team"
+      ],
+      "family": "leading_last_possession",
+      "requiredFacts": [
+        "team_leading"
+      ]
+    },
+    {
+      "id": "w7v101_last_possession_213",
+      "event": "last_possession",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Siamo all’ultimo possesso disponibile nel tempo di gioco.",
+      "variables": [],
+      "family": "last_possession",
+      "requiredFacts": []
+    }
+  ]
+}

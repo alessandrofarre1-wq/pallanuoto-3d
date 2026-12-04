@@ -1,0 +1,998 @@
+
+> pallanuoto-3d@1.1.0 attacco-coordinato
+> node tests/attacco-coordinato-v095.mjs --salva=tests/screenshot/attacco-v095.json
+
+{
+  "geometria": [
+    {
+      "dir": 1,
+      "bloccoInRitardo": false,
+      "coperturaZ": 4.6,
+      "zVuoto": 4.6,
+      "compiti": [
+        {
+          "i": 4,
+          "target": {
+            "x": 9.9,
+            "z": 1.7,
+            "sprint": true,
+            "deciso": true
+          }
+        },
+        {
+          "i": 2,
+          "target": {
+            "x": 10.8,
+            "z": 6.510073685760982,
+            "sprint": false,
+            "nuota": true
+          }
+        },
+        {
+          "i": 5,
+          "target": {
+            "x": 5.7,
+            "z": 4.6
+          }
+        }
+      ]
+    },
+    {
+      "dir": -1,
+      "bloccoInRitardo": false,
+      "coperturaZ": -4.6,
+      "zVuoto": -4.6,
+      "compiti": [
+        {
+          "i": 4,
+          "target": {
+            "x": -9.9,
+            "z": -1.7,
+            "sprint": true,
+            "deciso": true
+          }
+        },
+        {
+          "i": 2,
+          "target": {
+            "x": -10.8,
+            "z": -5.851235789407379,
+            "sprint": false,
+            "nuota": true
+          }
+        },
+        {
+          "i": 5,
+          "target": {
+            "x": -5.7,
+            "z": -4.6
+          }
+        }
+      ]
+    }
+  ],
+  "scene": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "difesa": 2,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 2.2499999999979536,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 3.3333333333303017,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 5.366666666661786,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 6.716666666660558,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 7.699999999992997,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 8.49999999999227,
+          "da": 6,
+          "a": 4,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.6238478433437578,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "difesa": 3,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.5166666666652873,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.1333333333304836,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [
+        {
+          "t": 3.799999999996544,
+          "da": 2,
+          "distanza": 6.167033066436367,
+          "tipo": "perimetro"
+        }
+      ],
+      "minCoppia": 1.2521258292982653,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "difesa": 0,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.7833333333326209,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.8833333333316205,
+          "da": 5,
+          "a": 1,
+          "boa": true
+        },
+        {
+          "t": 5.733333333328119,
+          "da": 1,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 7.39999999999327,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        },
+        {
+          "t": 7.9833333333260725,
+          "da": 2,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 8.583333333325527,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.1939362509780995,
+      "boaApertaFrame": 0,
+      "boaServita": 1
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "difesa": 2,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.6999999999984539,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 2.7999999999974534,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 3.8833333333298015,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 4.733333333329028,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 5.816666666661376,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 6.799999999993815,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        },
+        {
+          "t": 9.61666666665792,
+          "da": 2,
+          "a": 4,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.6238517976474205,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "difesa": 3,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.4999999999986358,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.149999999997135,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [
+        {
+          "t": 3.799999999996544,
+          "da": 2,
+          "distanza": 6.161100689679303,
+          "tipo": "perimetro"
+        }
+      ],
+      "minCoppia": 1.2713266387427649,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "difesa": 0,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.7833333333326209,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 2.2166666666646506,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.1999999999970896,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 3.8166666666631954,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 5.133333333328665,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 6.366666666660876,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 7.433333333326573,
+          "da": 6,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 8.133333333325936,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.1943982547508751,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "difesa": 2,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 3.0999999999971806,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 3.9499999999964075,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 5.0333333333287555,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 6.083333333327801,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 6.733333333327209,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 7.899999999992815,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 8.799999999991996,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 9.999999999990905,
+          "da": 6,
+          "a": 1,
+          "boa": true
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.5980998562193902,
+      "boaApertaFrame": 0,
+      "boaServita": 1
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "difesa": 3,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.5166666666652873,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.1333333333304836,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [
+        {
+          "t": 3.7833333333298924,
+          "da": 2,
+          "distanza": 6.164887935070328,
+          "tipo": "perimetro"
+        }
+      ],
+      "minCoppia": 1.2507663023682263,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "difesa": 0,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.7833333333326209,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.899999999998272,
+          "da": 5,
+          "a": 1,
+          "boa": true
+        },
+        {
+          "t": 5.74999999999477,
+          "da": 1,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 7.416666666659921,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        },
+        {
+          "t": 7.9833333333260725,
+          "da": 2,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 8.73333333332539,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.1941336198550243,
+      "boaApertaFrame": 0,
+      "boaServita": 1
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "difesa": 2,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.7166666666651054,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 2.816666666664105,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 3.9166666666631045,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 4.766666666662331,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 5.9833333333278915,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 6.9666666666603305,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        },
+        {
+          "t": 9.649999999991223,
+          "da": 2,
+          "a": 4,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.598710565465425,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "difesa": 3,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita"
+      ],
+      "passaggi": [
+        {
+          "t": 0.1999999999998181,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 1.5166666666652873,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.1333333333304836,
+          "da": 6,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [
+        {
+          "t": 3.7833333333298924,
+          "da": 2,
+          "distanza": 6.161916272127757,
+          "tipo": "perimetro"
+        }
+      ],
+      "minCoppia": 1.2541504428684949,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "difesa": 0,
+      "chiamato": true,
+      "fasi": [
+        "prepara",
+        "blocco",
+        "sosta",
+        "uscita",
+        "nessuno"
+      ],
+      "passaggi": [
+        {
+          "t": 0.7833333333326209,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 2.2166666666646506,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 3.183333333330438,
+          "da": 6,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 3.8166666666631954,
+          "da": 5,
+          "a": 3,
+          "boa": false
+        },
+        {
+          "t": 5.166666666661968,
+          "da": 3,
+          "a": 5,
+          "boa": false
+        },
+        {
+          "t": 6.216666666661013,
+          "da": 5,
+          "a": 6,
+          "boa": false
+        },
+        {
+          "t": 7.166666666660149,
+          "da": 6,
+          "a": 4,
+          "boa": false
+        },
+        {
+          "t": 7.833333333326209,
+          "da": 4,
+          "a": 2,
+          "boa": false
+        }
+      ],
+      "tiri": [],
+      "minCoppia": 1.1944068990570766,
+      "boaApertaFrame": 0,
+      "boaServita": 0
+    }
+  ],
+  "boa": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "chiusa": false,
+      "chiara": true,
+      "scelto": 1,
+      "boa": 1,
+      "passaggio": 1,
+      "presa": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "chiusa": true,
+      "chiara": false,
+      "scelto": 2,
+      "boa": 1,
+      "passaggio": 6,
+      "presa": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "chiusa": false,
+      "chiara": true,
+      "scelto": 1,
+      "boa": 1,
+      "passaggio": 1,
+      "presa": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "chiusa": true,
+      "chiara": false,
+      "scelto": 2,
+      "boa": 1,
+      "passaggio": 6,
+      "presa": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "chiusa": false,
+      "chiara": true,
+      "scelto": 1,
+      "boa": 1,
+      "passaggio": 1,
+      "presa": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "chiusa": true,
+      "chiara": false,
+      "scelto": 2,
+      "boa": 1,
+      "passaggio": 6,
+      "presa": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "chiusa": false,
+      "chiara": true,
+      "scelto": 1,
+      "boa": 1,
+      "passaggio": 1,
+      "presa": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "chiusa": true,
+      "chiara": false,
+      "scelto": 2,
+      "boa": 1,
+      "passaggio": 6,
+      "presa": false
+    }
+  ],
+  "uscite": [
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": true,
+      "passaggio": 2,
+      "presa": true,
+      "tiro": true
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "D",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": true,
+      "passaggio": 2,
+      "presa": true,
+      "tiro": true
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": 1,
+      "mano": "S",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": true,
+      "passaggio": 2,
+      "presa": true,
+      "tiro": true
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "D",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "libera",
+      "chiusa": false,
+      "pronta": true,
+      "passaggio": 2,
+      "presa": true,
+      "tiro": true
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "davanti",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    },
+    {
+      "dir": -1,
+      "mano": "S",
+      "caso": "aiuto-dietro",
+      "chiusa": true,
+      "pronta": false,
+      "passaggio": 4,
+      "presa": false,
+      "tiro": false
+    }
+  ],
+  "ripieghi": [
+    {
+      "dir": 1,
+      "fermo": true,
+      "riprende": true,
+      "tiroUtile": true,
+      "nessunSalto": true
+    },
+    {
+      "dir": -1,
+      "fermo": true,
+      "riprende": true,
+      "tiroUtile": true,
+      "nessunSalto": true
+    }
+  ],
+  "preparazioni": [
+    {
+      "dir": 1,
+      "avvio": true,
+      "punto": true,
+      "rispettaCompiti": true,
+      "preservata": true,
+      "centrale": true,
+      "nessunSalto": true,
+      "controllo": true,
+      "nonAnticipaSosta": true
+    },
+    {
+      "dir": -1,
+      "avvio": true,
+      "punto": true,
+      "rispettaCompiti": true,
+      "preservata": true,
+      "centrale": true,
+      "nessunSalto": true,
+      "controllo": true,
+      "nonAnticipaSosta": true
+    }
+  ],
+  "errori": []
+}
+PASS attacco coordinato: 2 geometrie, 12 schemi reali, 8 servizi boa, 12 letture/seguiti uscita

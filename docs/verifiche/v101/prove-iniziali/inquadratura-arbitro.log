@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 inquadratura-arbitro
+> node tests/inquadratura-arbitro-v097.mjs
+
+408 proiezioni TV: testa y=0.009…0.379, palla y≤0.780. 22 arbitri all’estremità opposta fuori lateralmente; la fascia HUD resta da valutare nel DOM.

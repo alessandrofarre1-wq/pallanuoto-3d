@@ -1,0 +1,12 @@
+
+> pallanuoto-3d@1.1.0 rigore
+> node tests/rigore-v084.mjs --no-build
+
+✓ v0.88: prima del gesto la palla è in acqua dietro chi tira, con il braccio dietro la schiena (altezza 0.13 m, -0.47 m dietro)
+✓ caricando la palla viene pescata dall'acqua e alzata (da 0.06 a 0.8 m)
+✓ carica e rilascio in un solo movimento: il tiro parte (shot)
+✓ fermo a braccio carico oltre mezzo secondo: controfallo, palla al portiere avversario (true)
+✓ il rigore del computer parte con un movimento continuo (true)
+✓ nessun errore nella pagina
+
+Rigore v0.84: tutte le prove superate

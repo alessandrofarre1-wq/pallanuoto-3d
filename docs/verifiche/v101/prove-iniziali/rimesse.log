@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 rimesse
+> node tests/rimesse-v072.mjs
+
+PASS rimesse v0.72: 56 voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta

@@ -1,4 +1,6 @@
 import { datiGolReplay, segnalaGolReplay } from './replay.js';
+import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
+import { snapshotPlayer } from './telecronaca/contesto.js';
 // ================= REGOLE / FASI =================
 import { CONTRO, attackTarget, chiLasciare, chiamaUomo, manUp, markTarget, passaAZona, scegliDifesa, setteControSei, uomoDi } from './ia.js';
 import { siglaUomo } from './uomo-in-piu.js';
@@ -133,6 +135,7 @@ export function placeHalves(){
   riallineaRiferimenti();
 }
 export function giveBall(p){
+  const scattoOsservato=haOsservatori()&&!!game.scattando;
   game.scattando=false;
   if(serieAttiva() && game.rigoriFinali.fase==='tiro' && game.rigoriFinali.tiro){
     if(p.team.idx!==game.rigoriFinali.tiro.squadra || p.num!==game.rigoriFinali.tiro.num || ball.daTiro){
@@ -176,6 +179,8 @@ export function giveBall(p){
   if(!azioneAperta()) apriAzione(p.team);      // nuova azione: cambio di possesso o rimbalzo ripreso dopo un tiro
   ball.afterShot=false;
   if(p.team!==teams[0]) autoSwitch(p);
+  if(haOsservatori())emettiSegnale('ball_received',{receiver:snapshotPlayer(p),wasSprint:scattoOsservato,
+    changed,passRevision:ricezione?.revisione??null});
 }
 export function reenter(p,keepPos){
   p.excluded=false; p.alPozzetto=false; p.puoRientrare=false;

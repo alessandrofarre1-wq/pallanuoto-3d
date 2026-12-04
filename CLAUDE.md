@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.00). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.01). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -70,6 +70,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   `replay.js` e `replay-camera.js`, `esultanza-vista.js` e `corpo-hd.js` (primo piano dell'esultanza), `dintorni.js`, `sottacqua.js`,
   `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
+- Telecronaca dinamica (prova v1.01): `telecronaca/avvio.js`, `adapter.js`, `contesto.js`, `segnali.js`, `engine.js`,
+  `regia.js`, `memoria.js`, `selettore.js`, `scheduler.js`, `audio.js`; catalogo derivato in `telecronaca/dati/`, originale intatto
+  in `dati-sorgente/telecronaca/`, audit/mapping/architettura/backlog in `docs/telecronaca/`, clip locali in `public/audio/`.
 - Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/bandiere.js`.
 
 ## Decisioni in vigore
@@ -96,6 +99,33 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
+### Audio e telecronaca dinamica v1.01
+- Primo incremento autorizzato da Ale: audit dei 174 eventi e delle 798 frasi originali, matrice completa, motore osservativo e
+  piccolo confronto vocale prima della produzione estesa. Non alterare fisica/AI/regole per attivare battute; niente API key o
+  chiamate obbligatorie a servizi AI in partita, niente clonazione di telecronisti reali. La produzione audio massiva richiede
+  approvazione di Ale. Resa premium non ancora certificata.
+- Funzione spenta di base, disponibile con `?telecronaca=1` o build `VITE_TELECRONACA=1`, poi Opzioni per attivare, volume e
+  frequenza. `debugTelecronaca=1` mostra evento, contesto, priorità e scarti solo nel menu. Nessun motore/timer/download se il
+  flag è spento. Timer separato250ms e tre segnali in sola lettura dopo passaggio/tiro/ricezione; getter puro `replay.osservaReplay()`.
+  Le eccezioni degli osservatori non devono arrivare al gioco, nessun consumo di `rnd` o riordino del ciclo fisico.
+- Originale v015 byte esatto (SHA256 `bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3`), 798 frasi;
+  213 aggiunte curate (149 A/64 B), totale1.011 testi, non clip. Mapping18 supported / 79 derived / 61 instrumentation / 16 unavailable.
+  Originali 73 allow / 666 guarded / 59 disabled; ontologia427+21=448 fatti. Fatti mancanti falsi, niente deduzione dalla frase; binding
+  per ID distinguono tiratore/portiere/uscente/entrante. Identità nazionale+scheda.id, non corpo grafico riutilizzato nei cambi.
+- A descrive; B risponde nella stessa catena durante pausa regolamentare/replay (70/30 morbido). Gol precede/interrompe analisi,
+  niente voci sovrapposte, TTL prima dell’avvio, contesto superato può fermare una clip già iniziata. Cooldown frase120s/famiglia10s,
+  coda24/storia256/debug128; silenzio dalla fine reale del file. Respinte/legni possono ancora diventare gol: attendere esito certo.
+- Quattro clip intere sperimentali (gol/parata/time out/replay B), testo e voce esatti, nessuna composizione di nomi o numeri;
+  clip assente=>silenzio con diagnosi. Preload esplicito/cache massimo24 MiB, unico WebAudio, volume voce separato; attenuare solo
+  effetti decorativi, non fischio/bip. Due demo72,288/73,104s su copione inventato, non ancora approvate: pronuncia di Nagy e
+  identità vocale riproducibile da validare. Nessun service worker/offline garantito al primo accesso dell’intero gioco.
+- Prove `telecronaca-catalogo`, `telecronaca-dati`, `telecronaca-core`, `telecronaca-audio`, `telecronaca-integrazione`; adapter
+  incluso nelle verifiche. Rapporti e limiti: [indice](docs/telecronaca/README.md), [release](docs/versioni/v101-telecronaca-dinamica.md).
+
+- CI della telecronaca: build esplicita prima di `telecronaca-integrazione -- --no-build`. Le prove precedenti del portiere
+  usano il server dei sorgenti e non producono `dist`; il test rifiuta subito una build assente. Workflow corretto100passi;
+  il primo giro locale99passi resta storico. Correzione solo di pipeline/test, senza cambi al gioco.
+
 ### Comandi
 - Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente; tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
 - PASSA; con la palla agli avversari lo stesso tasto diventa CONTRASTA (v0.78: scritta, icona a mano, rosa, «3° = fallo»): 1-2 tocchi in 1,5 s disturbano, il terzo ravvicinato è fallo. Tasti colorati per funzione su bordo e icona (TIRO arancione, PASSA blu, CONTRASTA rosa, PALOMB. viola, SPRINT verde, CAMBIA bianco), lontani da oro/rosso/ciano; premuto e azioni richieste restano oro; prova `npm run comandi-interfaccia`. SPRINT a tocchi, CAMBIA al più vicino alla palla. TAGLIO tolto dal touch su richiesta di Ale; chiamate A/B/C conservate. T.O. e pausa conservati. TIRO durante un passaggio in arrivo conserva il tiro al volo; alla boa spalle alla porta sceglie beduina/sciarpa dalla situazione. Procedura dei rigori conservata.
@@ -493,3 +523,16 @@ dalla v1.01 `npm version 1.N.0`, regola sopra). I tempi della CI di GitHub cambi
 costa uguale nella v0.99 e nella v1.00). Proposte aperte ad Ale: striscione «MILANO» → «RECCO»
 (`arena.js`, file di Codex, cambia le foto), opzione del replay (completo, breve, spento) e le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
 parità).
+
+
+## Stato v1.01 — primo incremento telecronaca dinamica (Codex)
+
+Base main `3cb4bee` v1.00/PR83, ramo `codex/v101-telecronaca-dinamica`, package 1.1.0. [Rapporto](docs/versioni/v101-telecronaca-dinamica.md).
+22 gruppi core / 15 dati / 18 audio / 12 adapter PASS. Browser: 30 s identici flag spento/acceso, 417 chiamate RNG,
+14 giocatori, palla e statistiche; 67 draw / 148.999 triangoli nella stessa scena. Quattro clip da 106.356 B, cache da 2.185.528 B;
+gol A → replay B senza rete e stop/riattivazione. Dist 37.107.756 → 39.906.346 B; JS gzip iniziale 2.423.881 → 2.427.494 B
+(+3.613 B), catalogo differito circa 353 KB. Il microbenchmark Node non misura iPhone.
+Prove: 99 passi in corso; verifica locale con 0 partite, aspetto con foto e CI dell’ultimo SHA da completare/registrare nel rapporto.
+Non fatto: produzione delle 2.300 frasi e degli asset, voci/pronunce finali, episodi di superiorità/digiuni, ulteriori letture tattiche,
+Competition Context, offline dell’intera applicazione e FPS su iPhone. Vincoli grafici, 14 corpi, rig, Plask, controlli, SPEED,
+camera, logo C e CAMBI invariati. Nessun merge/deploy.

@@ -1,5 +1,27 @@
 // ================= AUDIO =================
 export let actx=null;
+// La telecronaca usa lo stesso contesto sbloccato dal gesto Gioca. Il bus degli
+// effetti decorativi nasce solo quando una voce comincia: funzionalità spenta,
+// percorso originale e nessun nodo aggiuntivo. Fischi e sirena restano diretti.
+let decorativeBus=null,decorativeContext=null;
+export const getAudioContext=()=>actx;
+export function duckDecorative(active){
+  if(!actx)return;
+  try{
+    if(decorativeContext!==actx){
+      decorativeBus?.disconnect(); decorativeBus=null; decorativeContext=actx;
+    }
+    if(!decorativeBus){
+      if(!active)return;
+      decorativeBus=actx.createGain(); decorativeBus.gain.value=1;
+      decorativeBus.connect(actx.destination);
+    }
+    const t=actx.currentTime;
+    decorativeBus.gain.cancelScheduledValues(t);
+    decorativeBus.gain.setTargetAtTime(active?0.45:1,t,0.04);
+  }catch(e){}
+}
+const decorativeDestination=()=>decorativeContext===actx&&decorativeBus||actx.destination;
 export function whistle(len=0.35){
   if(!actx) return;
   try{
@@ -33,7 +55,7 @@ export function accentoGol(firma='GOL'){
       o.type='triangle'; o.frequency.value=frequenza;
       g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.018,t+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.19);
+      o.connect(g); g.connect(decorativeDestination()); o.start(t); o.stop(t+0.19);
       o.onended=()=>{ o.disconnect(); g.disconnect(); };
     });
   }catch(e){}
@@ -49,7 +71,7 @@ export function urtoLegno(velocita=20,tipo='palo'){
       const o=actx.createOscillator(),g=actx.createGain();
       o.type='triangle';o.frequency.setValueAtTime(frequenza,t);o.frequency.exponentialRampToValueAtTime(frequenza*0.65,t+0.10);
       g.gain.setValueAtTime(volume/(1+i*2),t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.13-i*0.03);
-      o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.15);
+      o.connect(g);g.connect(decorativeDestination());o.start(t);o.stop(t+0.15);
       o.onended=()=>{o.disconnect();g.disconnect();};
     }
   }catch(e){}

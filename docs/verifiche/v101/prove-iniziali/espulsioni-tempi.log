@@ -1,0 +1,460 @@
+
+> pallanuoto-3d@1.1.0 espulsioni-tempi
+> node tests/espulsioni-tempi-v069.mjs
+
+{
+  "scene": [
+    {
+      "k": 0,
+      "dir": 1,
+      "nostra": false,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": true,
+        "falli": 1,
+        "vecchioFuori": false
+      }
+    },
+    {
+      "k": 0,
+      "dir": 1,
+      "nostra": true,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": null
+    },
+    {
+      "k": 0,
+      "dir": -1,
+      "nostra": false,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": true,
+        "falli": 1,
+        "vecchioFuori": false
+      }
+    },
+    {
+      "k": 0,
+      "dir": -1,
+      "nostra": true,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": null
+    },
+    {
+      "k": 1,
+      "dir": 1,
+      "nostra": false,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": true,
+        "falli": 1,
+        "vecchioFuori": false
+      }
+    },
+    {
+      "k": 1,
+      "dir": 1,
+      "nostra": true,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": null
+    },
+    {
+      "k": 1,
+      "dir": -1,
+      "nostra": false,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": true,
+        "falli": 1,
+        "vecchioFuori": false
+      }
+    },
+    {
+      "k": 1,
+      "dir": -1,
+      "nostra": true,
+      "falli": 1,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 1,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 1,
+        "scattando": false
+      },
+      "scadenza": null
+    },
+    {
+      "k": 0,
+      "dir": 1,
+      "nostra": false,
+      "falli": 3,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 3,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 3,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": false,
+        "falli": 0,
+        "vecchioFuori": true
+      }
+    },
+    {
+      "k": 0,
+      "dir": 1,
+      "nostra": true,
+      "falli": 3,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 3,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": false,
+        "falli": 0,
+        "scattando": false
+      },
+      "scadenza": null
+    },
+    {
+      "k": 1,
+      "dir": -1,
+      "nostra": false,
+      "falli": 3,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 3,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": false,
+      "primaPresa": {
+        "squadra": 0,
+        "escluso": true,
+        "attivi": 6,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": true,
+        "falli": 3,
+        "scattando": false
+      },
+      "scadenza": {
+        "atteso": 17.96666666666667,
+        "trascorso": 17.98333333333231,
+        "escluso": false,
+        "attivi": 7,
+        "identita": false,
+        "falli": 0,
+        "vecchioFuori": true
+      }
+    },
+    {
+      "k": 1,
+      "dir": -1,
+      "nostra": true,
+      "falli": 3,
+      "fuoriAllaSirena": true,
+      "residuoSirena": 17.96666666666667,
+      "inizio": {
+        "periodo": 2,
+        "escluso": true,
+        "nelPozzetto": true,
+        "distanzaPozzetto": 0,
+        "residuo": 17.96666666666667,
+        "falli": 3,
+        "identita": true
+      },
+      "intervalloFermo": true,
+      "residuoAlVia": 17.96666666666667,
+      "clockAlVia": 480,
+      "durataScatto": 3.9999999999999907,
+      "uscitoNelloScatto": true,
+      "primaPresa": {
+        "squadra": 1,
+        "escluso": false,
+        "attivi": 7,
+        "residuo": 17.96666666666667,
+        "clock": 480,
+        "identita": false,
+        "falli": 0,
+        "scattando": false
+      },
+      "scadenza": null
+    }
+  ],
+  "nuova": {
+    "nessunEspulso": true,
+    "deadlinePulite": true,
+    "primoTempo": true,
+    "countdown": true,
+    "scattoNuovo": true
+  }
+}
+PASS espulsioni/tempi: 12 scatti reali, residui, terzo fallo e nuova partita

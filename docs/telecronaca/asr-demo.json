@@ -1,0 +1,1410 @@
+{
+  "schemaVersion": 1,
+  "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+  "input": {
+    "language_code": "ita",
+    "diarize": false,
+    "tag_audio_events": false
+  },
+  "priceMetadataUsdPerMinute": 0.008,
+  "records": [
+    {
+      "index": 0,
+      "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+      "requestId": "01a23de4-b561-7c23-82c3-67dfc7ce8d35",
+      "result": {
+        "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari. Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tirooo. Parte la conclusione. Negri respinge, la palla resta in gioco. Varga riceve e alza il braccio, goal. L'Ungheria passa avanti, nove a otto. Time out dell'Italia. Restano trentacinque secondi, si prepara il prossimo attacco. Di Fulvio riceve e tira. Rete, nove pari, a dodici secondi dalla fine",
+        "language_code": "ita",
+        "language_probability": 1,
+        "words": [
+          {
+            "text": "Ultimo",
+            "start": 0.16,
+            "end": 0.5
+          },
+          {
+            "text": "minuto",
+            "start": 0.54,
+            "end": 0.9
+          },
+          {
+            "text": "del",
+            "start": 0.94,
+            "end": 1.08
+          },
+          {
+            "text": "quarto",
+            "start": 1.12,
+            "end": 1.44
+          },
+          {
+            "text": "tempo.",
+            "start": 1.5,
+            "end": 1.86
+          },
+          {
+            "text": "Italia",
+            "start": 2.24,
+            "end": 2.76
+          },
+          {
+            "text": "e",
+            "start": 2.8,
+            "end": 2.84
+          },
+          {
+            "text": "Ungheria",
+            "start": 2.88,
+            "end": 3.36
+          },
+          {
+            "text": "sono",
+            "start": 3.44,
+            "end": 3.64
+          },
+          {
+            "text": "sull'otto",
+            "start": 3.7,
+            "end": 4.28
+          },
+          {
+            "text": "pari.",
+            "start": 4.36,
+            "end": 4.74
+          },
+          {
+            "text": "Cannella",
+            "start": 5.1,
+            "end": 5.6
+          },
+          {
+            "text": "allarga",
+            "start": 5.64,
+            "end": 6.14
+          },
+          {
+            "text": "per",
+            "start": 6.2,
+            "end": 6.34
+          },
+          {
+            "text": "Di",
+            "start": 6.4,
+            "end": 6.48
+          },
+          {
+            "text": "Fulvio.",
+            "start": 6.58,
+            "end": 7.08
+          },
+          {
+            "text": "La",
+            "start": 7.42,
+            "end": 7.52
+          },
+          {
+            "text": "palla",
+            "start": 7.58,
+            "end": 8.08
+          },
+          {
+            "text": "torna",
+            "start": 8.16,
+            "end": 8.52
+          },
+          {
+            "text": "fuori,",
+            "start": 8.58,
+            "end": 8.96
+          },
+          {
+            "text": "c'è",
+            "start": 9.1,
+            "end": 9.28
+          },
+          {
+            "text": "spazio",
+            "start": 9.4,
+            "end": 10.06
+          },
+          {
+            "text": "per",
+            "start": 10.14,
+            "end": 10.26
+          },
+          {
+            "text": "il",
+            "start": 10.3,
+            "end": 10.44
+          },
+          {
+            "text": "tirooo.",
+            "start": 10.5,
+            "end": 11.36
+          },
+          {
+            "text": "Parte",
+            "start": 11.54,
+            "end": 12.04
+          },
+          {
+            "text": "la",
+            "start": 12.1,
+            "end": 12.2
+          },
+          {
+            "text": "conclusione.",
+            "start": 12.26,
+            "end": 13.36
+          },
+          {
+            "text": "Negri",
+            "start": 13.7,
+            "end": 14.06
+          },
+          {
+            "text": "respinge,",
+            "start": 14.12,
+            "end": 14.8
+          },
+          {
+            "text": "la",
+            "start": 14.88,
+            "end": 14.96
+          },
+          {
+            "text": "palla",
+            "start": 15.08,
+            "end": 15.48
+          },
+          {
+            "text": "resta",
+            "start": 15.56,
+            "end": 15.96
+          },
+          {
+            "text": "in",
+            "start": 16,
+            "end": 16.14
+          },
+          {
+            "text": "gioco.",
+            "start": 16.2,
+            "end": 16.86
+          },
+          {
+            "text": "Varga",
+            "start": 17.24,
+            "end": 17.62
+          },
+          {
+            "text": "riceve",
+            "start": 17.68,
+            "end": 18.3
+          },
+          {
+            "text": "e",
+            "start": 18.32,
+            "end": 18.32
+          },
+          {
+            "text": "alza",
+            "start": 18.48,
+            "end": 18.8
+          },
+          {
+            "text": "il",
+            "start": 18.84,
+            "end": 18.94
+          },
+          {
+            "text": "braccio,",
+            "start": 19,
+            "end": 19.42
+          },
+          {
+            "text": "goal.",
+            "start": 19.56,
+            "end": 20.06
+          },
+          {
+            "text": "L'Ungheria",
+            "start": 20.36,
+            "end": 21.02
+          },
+          {
+            "text": "passa",
+            "start": 21.12,
+            "end": 21.44
+          },
+          {
+            "text": "avanti,",
+            "start": 21.48,
+            "end": 22.18
+          },
+          {
+            "text": "nove",
+            "start": 22.34,
+            "end": 22.7
+          },
+          {
+            "text": "a",
+            "start": 22.76,
+            "end": 22.82
+          },
+          {
+            "text": "otto.",
+            "start": 22.94,
+            "end": 23.5
+          },
+          {
+            "text": "Time",
+            "start": 23.86,
+            "end": 24.1
+          },
+          {
+            "text": "out",
+            "start": 24.2,
+            "end": 24.38
+          },
+          {
+            "text": "dell'Italia.",
+            "start": 24.42,
+            "end": 25.36
+          },
+          {
+            "text": "Restano",
+            "start": 25.7,
+            "end": 26.2
+          },
+          {
+            "text": "trentacinque",
+            "start": 26.26,
+            "end": 27
+          },
+          {
+            "text": "secondi,",
+            "start": 27.06,
+            "end": 27.68
+          },
+          {
+            "text": "si",
+            "start": 27.98,
+            "end": 28.08
+          },
+          {
+            "text": "prepara",
+            "start": 28.14,
+            "end": 28.64
+          },
+          {
+            "text": "il",
+            "start": 28.7,
+            "end": 28.8
+          },
+          {
+            "text": "prossimo",
+            "start": 28.86,
+            "end": 29.36
+          },
+          {
+            "text": "attacco.",
+            "start": 29.44,
+            "end": 30.28
+          },
+          {
+            "text": "Di",
+            "start": 30.68,
+            "end": 30.8
+          },
+          {
+            "text": "Fulvio",
+            "start": 30.88,
+            "end": 31.28
+          },
+          {
+            "text": "riceve",
+            "start": 31.34,
+            "end": 31.82
+          },
+          {
+            "text": "e",
+            "start": 31.86,
+            "end": 31.92
+          },
+          {
+            "text": "tira.",
+            "start": 32.02,
+            "end": 32.54
+          },
+          {
+            "text": "Rete,",
+            "start": 32.88,
+            "end": 33.52
+          },
+          {
+            "text": "nove",
+            "start": 33.88,
+            "end": 34.26
+          },
+          {
+            "text": "pari,",
+            "start": 34.34,
+            "end": 34.78
+          },
+          {
+            "text": "a",
+            "start": 35.1,
+            "end": 35.18
+          },
+          {
+            "text": "dodici",
+            "start": 35.3,
+            "end": 35.84
+          },
+          {
+            "text": "secondi",
+            "start": 35.92,
+            "end": 36.46
+          },
+          {
+            "text": "dalla",
+            "start": 36.52,
+            "end": 36.72
+          },
+          {
+            "text": "fine",
+            "start": 36.8,
+            "end": 37.22
+          }
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+      "requestId": "01a23de4-b561-7e62-8e6c-5298cec31d4b",
+      "result": {
+        "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione. Nagi ha respinto senza bloccare. I compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso. Di Fulvio è a tre gol su sei tiri, stavolta ha ricevuto già orientato verso la porta. Un dettaglio che accorcia la preparazione",
+        "language_code": "ita",
+        "language_probability": 1,
+        "words": [
+          {
+            "text": "Il",
+            "start": 0.1,
+            "end": 0.2
+          },
+          {
+            "text": "passaggio",
+            "start": 0.26,
+            "end": 0.66
+          },
+          {
+            "text": "laterale",
+            "start": 0.7,
+            "end": 1.5
+          },
+          {
+            "text": "ha",
+            "start": 1.56,
+            "end": 1.62
+          },
+          {
+            "text": "spostato",
+            "start": 1.68,
+            "end": 2.44
+          },
+          {
+            "text": "il",
+            "start": 2.54,
+            "end": 2.68
+          },
+          {
+            "text": "muro.",
+            "start": 2.78,
+            "end": 3.12
+          },
+          {
+            "text": "Ora",
+            "start": 3.56,
+            "end": 3.64
+          },
+          {
+            "text": "il",
+            "start": 3.68,
+            "end": 3.76
+          },
+          {
+            "text": "tiratore",
+            "start": 3.8,
+            "end": 4.26
+          },
+          {
+            "text": "può",
+            "start": 4.3,
+            "end": 4.38
+          },
+          {
+            "text": "vedere",
+            "start": 4.42,
+            "end": 4.68
+          },
+          {
+            "text": "la",
+            "start": 4.72,
+            "end": 4.82
+          },
+          {
+            "text": "porta,",
+            "start": 4.86,
+            "end": 5.26
+          },
+          {
+            "text": "ma",
+            "start": 5.8,
+            "end": 5.84
+          },
+          {
+            "text": "il",
+            "start": 5.88,
+            "end": 5.94
+          },
+          {
+            "text": "portiere",
+            "start": 5.98,
+            "end": 6.34
+          },
+          {
+            "text": "è",
+            "start": 6.4,
+            "end": 6.42
+          },
+          {
+            "text": "ancora",
+            "start": 6.48,
+            "end": 6.72
+          },
+          {
+            "text": "in",
+            "start": 6.76,
+            "end": 6.82
+          },
+          {
+            "text": "posizione.",
+            "start": 6.86,
+            "end": 7.56
+          },
+          {
+            "text": "Nagi",
+            "start": 8.119,
+            "end": 8.4
+          },
+          {
+            "text": "ha",
+            "start": 8.42,
+            "end": 8.48
+          },
+          {
+            "text": "respinto",
+            "start": 8.52,
+            "end": 8.92
+          },
+          {
+            "text": "senza",
+            "start": 8.96,
+            "end": 9.2
+          },
+          {
+            "text": "bloccare.",
+            "start": 9.22,
+            "end": 9.76
+          },
+          {
+            "text": "I",
+            "start": 10.38,
+            "end": 10.42
+          },
+          {
+            "text": "compagni",
+            "start": 10.46,
+            "end": 10.84
+          },
+          {
+            "text": "devono",
+            "start": 10.88,
+            "end": 11.12
+          },
+          {
+            "text": "recuperare",
+            "start": 11.16,
+            "end": 11.64
+          },
+          {
+            "text": "quella",
+            "start": 11.68,
+            "end": 11.88
+          },
+          {
+            "text": "palla.",
+            "start": 11.92,
+            "end": 12.26
+          },
+          {
+            "text": "Prima",
+            "start": 12.88,
+            "end": 13.1
+          },
+          {
+            "text": "di",
+            "start": 13.14,
+            "end": 13.22
+          },
+          {
+            "text": "partire",
+            "start": 13.26,
+            "end": 13.58
+          },
+          {
+            "text": "in",
+            "start": 13.6,
+            "end": 13.66
+          },
+          {
+            "text": "avanti",
+            "start": 13.72,
+            "end": 14.06
+          },
+          {
+            "text": "serve",
+            "start": 14.14,
+            "end": 14.36
+          },
+          {
+            "text": "il",
+            "start": 14.38,
+            "end": 14.46
+          },
+          {
+            "text": "possesso.",
+            "start": 14.5,
+            "end": 15.1
+          },
+          {
+            "text": "Di",
+            "start": 16.02,
+            "end": 16.12
+          },
+          {
+            "text": "Fulvio",
+            "start": 16.18,
+            "end": 16.5
+          },
+          {
+            "text": "è",
+            "start": 16.54,
+            "end": 16.56
+          },
+          {
+            "text": "a",
+            "start": 16.6,
+            "end": 16.64
+          },
+          {
+            "text": "tre",
+            "start": 16.68,
+            "end": 16.8
+          },
+          {
+            "text": "gol",
+            "start": 16.86,
+            "end": 17
+          },
+          {
+            "text": "su",
+            "start": 17.06,
+            "end": 17.14
+          },
+          {
+            "text": "sei",
+            "start": 17.18,
+            "end": 17.32
+          },
+          {
+            "text": "tiri,",
+            "start": 17.38,
+            "end": 17.64
+          },
+          {
+            "text": "stavolta",
+            "start": 18.3,
+            "end": 18.66
+          },
+          {
+            "text": "ha",
+            "start": 18.7,
+            "end": 18.74
+          },
+          {
+            "text": "ricevuto",
+            "start": 18.78,
+            "end": 19.22
+          },
+          {
+            "text": "già",
+            "start": 19.26,
+            "end": 19.38
+          },
+          {
+            "text": "orientato",
+            "start": 19.42,
+            "end": 19.88
+          },
+          {
+            "text": "verso",
+            "start": 19.92,
+            "end": 20.16
+          },
+          {
+            "text": "la",
+            "start": 20.2,
+            "end": 20.26
+          },
+          {
+            "text": "porta.",
+            "start": 20.32,
+            "end": 20.7
+          },
+          {
+            "text": "Un",
+            "start": 21.52,
+            "end": 21.58
+          },
+          {
+            "text": "dettaglio",
+            "start": 21.62,
+            "end": 22.02
+          },
+          {
+            "text": "che",
+            "start": 22.04,
+            "end": 22.12
+          },
+          {
+            "text": "accorcia",
+            "start": 22.16,
+            "end": 22.5
+          },
+          {
+            "text": "la",
+            "start": 22.54,
+            "end": 22.6
+          },
+          {
+            "text": "preparazione",
+            "start": 22.62,
+            "end": 23.3
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+      "requestId": "01a23de4-b563-7503-a303-7e53a408146a",
+      "result": {
+        "text": "Ultimo minuto del quarto tempo. Italia e Ungheria sono sull'otto pari. Cannella allarga per Di Fulvio. La palla torna fuori, c'è spazio per il tiro. Parte la conclusione. Negy respinge, la palla resta in gioco. Varga riceve e alza il braccio. Goool! L'Ungheria passa avanti. Nove a otto. Time out dell'Italia. Restano trentacinque secondi. Si prepara il prossimo attacco. Di Fulvio riceve e tira. Rete! Nove pari a dodici secondi dalla fine",
+        "language_code": "ita",
+        "language_probability": 1,
+        "words": [
+          {
+            "text": "Ultimo",
+            "start": 0.16,
+            "end": 0.56
+          },
+          {
+            "text": "minuto",
+            "start": 0.6,
+            "end": 0.98
+          },
+          {
+            "text": "del",
+            "start": 1.02,
+            "end": 1.16
+          },
+          {
+            "text": "quarto",
+            "start": 1.22,
+            "end": 1.52
+          },
+          {
+            "text": "tempo.",
+            "start": 1.58,
+            "end": 2.04
+          },
+          {
+            "text": "Italia",
+            "start": 2.6,
+            "end": 3
+          },
+          {
+            "text": "e",
+            "start": 3.02,
+            "end": 3.06
+          },
+          {
+            "text": "Ungheria",
+            "start": 3.1,
+            "end": 3.58
+          },
+          {
+            "text": "sono",
+            "start": 3.66,
+            "end": 3.86
+          },
+          {
+            "text": "sull'otto",
+            "start": 3.92,
+            "end": 4.4
+          },
+          {
+            "text": "pari.",
+            "start": 4.48,
+            "end": 4.78
+          },
+          {
+            "text": "Cannella",
+            "start": 5.38,
+            "end": 5.82
+          },
+          {
+            "text": "allarga",
+            "start": 5.88,
+            "end": 6.32
+          },
+          {
+            "text": "per",
+            "start": 6.38,
+            "end": 6.48
+          },
+          {
+            "text": "Di",
+            "start": 6.52,
+            "end": 6.62
+          },
+          {
+            "text": "Fulvio.",
+            "start": 6.68,
+            "end": 7.12
+          },
+          {
+            "text": "La",
+            "start": 7.58,
+            "end": 7.68
+          },
+          {
+            "text": "palla",
+            "start": 7.74,
+            "end": 8
+          },
+          {
+            "text": "torna",
+            "start": 8.06,
+            "end": 8.34
+          },
+          {
+            "text": "fuori,",
+            "start": 8.4,
+            "end": 8.68
+          },
+          {
+            "text": "c'è",
+            "start": 9.02,
+            "end": 9.12
+          },
+          {
+            "text": "spazio",
+            "start": 9.2,
+            "end": 9.62
+          },
+          {
+            "text": "per",
+            "start": 9.66,
+            "end": 9.76
+          },
+          {
+            "text": "il",
+            "start": 9.8,
+            "end": 9.88
+          },
+          {
+            "text": "tiro.",
+            "start": 9.94,
+            "end": 10.26
+          },
+          {
+            "text": "Parte",
+            "start": 10.92,
+            "end": 11.2
+          },
+          {
+            "text": "la",
+            "start": 11.24,
+            "end": 11.32
+          },
+          {
+            "text": "conclusione.",
+            "start": 11.38,
+            "end": 12.14
+          },
+          {
+            "text": "Negy",
+            "start": 12.62,
+            "end": 12.92
+          },
+          {
+            "text": "respinge,",
+            "start": 12.96,
+            "end": 13.5
+          },
+          {
+            "text": "la",
+            "start": 13.58,
+            "end": 13.66
+          },
+          {
+            "text": "palla",
+            "start": 13.72,
+            "end": 13.96
+          },
+          {
+            "text": "resta",
+            "start": 14.02,
+            "end": 14.3
+          },
+          {
+            "text": "in",
+            "start": 14.34,
+            "end": 14.42
+          },
+          {
+            "text": "gioco.",
+            "start": 14.46,
+            "end": 14.84
+          },
+          {
+            "text": "Varga",
+            "start": 15.34,
+            "end": 15.6
+          },
+          {
+            "text": "riceve",
+            "start": 15.64,
+            "end": 16.12
+          },
+          {
+            "text": "e",
+            "start": 16.14,
+            "end": 16.14
+          },
+          {
+            "text": "alza",
+            "start": 16.26,
+            "end": 16.5
+          },
+          {
+            "text": "il",
+            "start": 16.56,
+            "end": 16.62
+          },
+          {
+            "text": "braccio.",
+            "start": 16.68,
+            "end": 17.18
+          },
+          {
+            "text": "Goool!",
+            "start": 17.64,
+            "end": 18.14
+          },
+          {
+            "text": "L'Ungheria",
+            "start": 18.74,
+            "end": 19.26
+          },
+          {
+            "text": "passa",
+            "start": 19.32,
+            "end": 19.56
+          },
+          {
+            "text": "avanti.",
+            "start": 19.62,
+            "end": 20.04
+          },
+          {
+            "text": "Nove",
+            "start": 20.58,
+            "end": 20.9
+          },
+          {
+            "text": "a",
+            "start": 20.96,
+            "end": 21.02
+          },
+          {
+            "text": "otto.",
+            "start": 21.12,
+            "end": 21.42
+          },
+          {
+            "text": "Time",
+            "start": 21.98,
+            "end": 22.36
+          },
+          {
+            "text": "out",
+            "start": 22.44,
+            "end": 22.62
+          },
+          {
+            "text": "dell'Italia.",
+            "start": 22.68,
+            "end": 23.36
+          },
+          {
+            "text": "Restano",
+            "start": 23.98,
+            "end": 24.4
+          },
+          {
+            "text": "trentacinque",
+            "start": 24.44,
+            "end": 25.16
+          },
+          {
+            "text": "secondi.",
+            "start": 25.2,
+            "end": 25.7
+          },
+          {
+            "text": "Si",
+            "start": 26.1,
+            "end": 26.22
+          },
+          {
+            "text": "prepara",
+            "start": 26.26,
+            "end": 26.84
+          },
+          {
+            "text": "il",
+            "start": 26.96,
+            "end": 27.12
+          },
+          {
+            "text": "prossimo",
+            "start": 27.18,
+            "end": 27.72
+          },
+          {
+            "text": "attacco.",
+            "start": 27.8,
+            "end": 28.4
+          },
+          {
+            "text": "Di",
+            "start": 28.96,
+            "end": 29.14
+          },
+          {
+            "text": "Fulvio",
+            "start": 29.24,
+            "end": 29.66
+          },
+          {
+            "text": "riceve",
+            "start": 29.7,
+            "end": 30.26
+          },
+          {
+            "text": "e",
+            "start": 30.3,
+            "end": 30.38
+          },
+          {
+            "text": "tira.",
+            "start": 30.52,
+            "end": 30.96
+          },
+          {
+            "text": "Rete!",
+            "start": 32.68,
+            "end": 33.3
+          },
+          {
+            "text": "Nove",
+            "start": 34.16,
+            "end": 34.5
+          },
+          {
+            "text": "pari",
+            "start": 34.56,
+            "end": 35.02
+          },
+          {
+            "text": "a",
+            "start": 35.08,
+            "end": 35.16
+          },
+          {
+            "text": "dodici",
+            "start": 35.24,
+            "end": 35.68
+          },
+          {
+            "text": "secondi",
+            "start": 35.74,
+            "end": 36.18
+          },
+          {
+            "text": "dalla",
+            "start": 36.24,
+            "end": 36.46
+          },
+          {
+            "text": "fine",
+            "start": 36.54,
+            "end": 36.94
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+      "requestId": "01a23de4-b563-78e2-8f5e-4d564df96e16",
+      "result": {
+        "text": "Il passaggio laterale ha spostato il muro. Ora il tiratore può vedere la porta, ma il portiere è ancora in posizione. Naji ha respinto senza bloccare. I compagni devono recuperare quella palla. Prima di partire in avanti serve il possesso. Di Fulvio è a tre gol su sei tiri. Stavolta ha ricevuto già orientato verso la porta, un dettaglio che accorcia la preparazione",
+        "language_code": "ita",
+        "language_probability": 1,
+        "words": [
+          {
+            "text": "Il",
+            "start": 0.34,
+            "end": 0.42
+          },
+          {
+            "text": "passaggio",
+            "start": 0.48,
+            "end": 0.86
+          },
+          {
+            "text": "laterale",
+            "start": 0.9,
+            "end": 1.34
+          },
+          {
+            "text": "ha",
+            "start": 1.36,
+            "end": 1.42
+          },
+          {
+            "text": "spostato",
+            "start": 1.5,
+            "end": 1.92
+          },
+          {
+            "text": "il",
+            "start": 1.96,
+            "end": 2.04
+          },
+          {
+            "text": "muro.",
+            "start": 2.1,
+            "end": 2.48
+          },
+          {
+            "text": "Ora",
+            "start": 3.24,
+            "end": 3.34
+          },
+          {
+            "text": "il",
+            "start": 3.38,
+            "end": 3.44
+          },
+          {
+            "text": "tiratore",
+            "start": 3.48,
+            "end": 4
+          },
+          {
+            "text": "può",
+            "start": 4.04,
+            "end": 4.14
+          },
+          {
+            "text": "vedere",
+            "start": 4.18,
+            "end": 4.46
+          },
+          {
+            "text": "la",
+            "start": 4.5,
+            "end": 4.6
+          },
+          {
+            "text": "porta,",
+            "start": 4.66,
+            "end": 4.98
+          },
+          {
+            "text": "ma",
+            "start": 5.02,
+            "end": 5.08
+          },
+          {
+            "text": "il",
+            "start": 5.12,
+            "end": 5.2
+          },
+          {
+            "text": "portiere",
+            "start": 5.26,
+            "end": 5.66
+          },
+          {
+            "text": "è",
+            "start": 5.7,
+            "end": 5.72
+          },
+          {
+            "text": "ancora",
+            "start": 5.78,
+            "end": 6.16
+          },
+          {
+            "text": "in",
+            "start": 6.22,
+            "end": 6.3
+          },
+          {
+            "text": "posizione.",
+            "start": 6.34,
+            "end": 7.14
+          },
+          {
+            "text": "Naji",
+            "start": 7.58,
+            "end": 7.88
+          },
+          {
+            "text": "ha",
+            "start": 7.9,
+            "end": 7.96
+          },
+          {
+            "text": "respinto",
+            "start": 8,
+            "end": 8.5
+          },
+          {
+            "text": "senza",
+            "start": 8.58,
+            "end": 8.88
+          },
+          {
+            "text": "bloccare.",
+            "start": 8.94,
+            "end": 9.58
+          },
+          {
+            "text": "I",
+            "start": 9.96,
+            "end": 10.02
+          },
+          {
+            "text": "compagni",
+            "start": 10.08,
+            "end": 10.6
+          },
+          {
+            "text": "devono",
+            "start": 10.64,
+            "end": 10.92
+          },
+          {
+            "text": "recuperare",
+            "start": 10.94,
+            "end": 11.52
+          },
+          {
+            "text": "quella",
+            "start": 11.58,
+            "end": 11.8
+          },
+          {
+            "text": "palla.",
+            "start": 11.84,
+            "end": 12.3
+          },
+          {
+            "text": "Prima",
+            "start": 12.74,
+            "end": 13.02
+          },
+          {
+            "text": "di",
+            "start": 13.06,
+            "end": 13.16
+          },
+          {
+            "text": "partire",
+            "start": 13.2,
+            "end": 13.56
+          },
+          {
+            "text": "in",
+            "start": 13.6,
+            "end": 13.66
+          },
+          {
+            "text": "avanti",
+            "start": 13.7,
+            "end": 14.14
+          },
+          {
+            "text": "serve",
+            "start": 14.2,
+            "end": 14.46
+          },
+          {
+            "text": "il",
+            "start": 14.5,
+            "end": 14.6
+          },
+          {
+            "text": "possesso.",
+            "start": 14.64,
+            "end": 15.32
+          },
+          {
+            "text": "Di",
+            "start": 15.78,
+            "end": 15.9
+          },
+          {
+            "text": "Fulvio",
+            "start": 15.96,
+            "end": 16.4
+          },
+          {
+            "text": "è",
+            "start": 16.46,
+            "end": 16.48
+          },
+          {
+            "text": "a",
+            "start": 16.52,
+            "end": 16.58
+          },
+          {
+            "text": "tre",
+            "start": 16.62,
+            "end": 16.76
+          },
+          {
+            "text": "gol",
+            "start": 16.82,
+            "end": 17.08
+          },
+          {
+            "text": "su",
+            "start": 17.14,
+            "end": 17.26
+          },
+          {
+            "text": "sei",
+            "start": 17.32,
+            "end": 17.5
+          },
+          {
+            "text": "tiri.",
+            "start": 17.58,
+            "end": 18.02
+          },
+          {
+            "text": "Stavolta",
+            "start": 18.46,
+            "end": 18.92
+          },
+          {
+            "text": "ha",
+            "start": 18.96,
+            "end": 19.02
+          },
+          {
+            "text": "ricevuto",
+            "start": 19.06,
+            "end": 19.64
+          },
+          {
+            "text": "già",
+            "start": 19.7,
+            "end": 19.86
+          },
+          {
+            "text": "orientato",
+            "start": 19.92,
+            "end": 20.5
+          },
+          {
+            "text": "verso",
+            "start": 20.54,
+            "end": 20.84
+          },
+          {
+            "text": "la",
+            "start": 20.88,
+            "end": 20.96
+          },
+          {
+            "text": "porta,",
+            "start": 21.02,
+            "end": 21.52
+          },
+          {
+            "text": "un",
+            "start": 21.94,
+            "end": 22.04
+          },
+          {
+            "text": "dettaglio",
+            "start": 22.08,
+            "end": 22.62
+          },
+          {
+            "text": "che",
+            "start": 22.66,
+            "end": 22.74
+          },
+          {
+            "text": "accorcia",
+            "start": 22.82,
+            "end": 23.28
+          },
+          {
+            "text": "la",
+            "start": 23.32,
+            "end": 23.4
+          },
+          {
+            "text": "preparazione",
+            "start": 23.44,
+            "end": 24.4
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 telecronaca-integrazione
+> node tests/telecronaca-integrazione-v101.mjs --no-build
+
+PASS integrazione telecronaca: flag, caricamento locale,30s identici, gol nativo, pausa, on/off {"checked":"2026-12-03","gpu":{"calls":67,"triangles":148999},"rngCalls":417,"eventCount":21,"observedTypes":["period_start","sprint_won","pass","ordinary_foul","exclusion","shot","post"],"audio":{"downloads":4,"cacheHits":1,"played":1,"stopped":0,"errors":0,"skipped":0,"prepared":true,"preparing":false,"disposed":false,"volume":0.8,"decodedBytes":2185528,"maxDecodedBytes":25165824,"cachedClips":4,"manifestClips":4,"activeSources":1},"selected":[{"time":33616.666666666664,"reason":"played","eventId":"match:1:24","phraseId":"w7v101_replay_182","speaker":"analyst","text":"Riguardiamo lo sviluppo dell’azione.","priority":20,"chainId":"match:1:shot:18","context":{"score":[1,0],"period":1,"clock":158.84999999999044,"phase":"replay"}}],"pauseStopped":true,"offlinePlayback":true,"noGameplayDifference":true}

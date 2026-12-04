@@ -1,0 +1,19 @@
+
+> pallanuoto-3d@1.1.0 telecronaca-adapter
+> node tests/telecronaca-adapter-v101.mjs
+
+PASS snapshot immutabile e identità del profilo distinta dal corpo
+PASS contesto aggiornato prima del gol e rilascio conservato dopo cambio
+PASS passaggio solo dopo ricezione e sender congelato al lancio
+PASS muro non è una parata del portiere
+PASS respinta che diventa gol non annunciata come tiro fallito
+PASS respinta risolta soltanto quando il pallone è ripreso
+PASS palo non certifica un esito senza gol
+PASS falli personali mantengono temporanea e definitiva distinte
+PASS storia incompleta non produce massimo vantaggio o parziale
+PASS replay condivide catena gol e fine gara lo aspetta
+PASS rigori finali non modificano il punteggio dei regolamentari
+PASS avviso cronometro unico nella stessa finestra bassa
+PASS rigore realizzato conserva gesto e transizione del punteggio
+PASS serie usa il proprio punteggio senza qualificatori del quarto periodo
+Telecronaca adapter: 14 scenari PASS + isolamento osservatori

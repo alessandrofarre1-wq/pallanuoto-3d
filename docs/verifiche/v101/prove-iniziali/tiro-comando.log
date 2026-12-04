@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 tiro-comando
+> node tests/tiro-comando-v075.mjs
+
+PASS tiro v0.75: touch vero, Space/K/controller, polso, finte e ossa in movimento, rilascio, boa e annullamenti {"misure":[{"canale":"touch","braccio":1.46,"busto":0.098,"finte":2},{"canale":"Space","braccio":1.61,"busto":0.093,"finte":2},{"canale":"k","braccio":1.687,"busto":0.091,"finte":2},{"canale":"pad","braccio":1.361,"busto":0.094,"finte":2}],"budget":[],"ricezioniBoa":[{"dir":1,"mano":"D","coperto":true,"volo":false,"gesto":"sciarpa"},{"dir":-1,"mano":"S","coperto":true,"volo":false,"gesto":"sciarpa"},{"dir":1,"mano":"S","coperto":false,"volo":false,"gesto":"beduina"},{"dir":-1,"mano":"D","coperto":false,"volo":false,"gesto":"beduina"},{"dir":1,"mano":"D","coperto":true,"volo":true,"gesto":"sciarpa"},{"dir":1,"mano":"D","coperto":false,"volo":true,"gesto":"beduina"}]}

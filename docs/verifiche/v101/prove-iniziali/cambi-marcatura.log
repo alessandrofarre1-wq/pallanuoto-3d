@@ -1,0 +1,12 @@
+
+> pallanuoto-3d@1.1.0 cambi-marcatura
+> node tests/cambi-marcatura.mjs --no-build
+
+✓ all'inizio l'attaccante scappato è del suo marcatore (rimasto indietro)
+✓ nel rientro lo prende il difensore vicino alla porta (scambio di marcatura)
+✓ l'attaccante non resta libero davanti alla porta (0.00 s nell'ultimo secondo)
+✓ con la palla vicina alla porta (difesa schierata) i rientri non scambiano
+✓ l'attaccante scappato non va al difensore comandato dal giocatore (che si muove da sé): lo prende un compagno del computer (libero 0.00 s)
+✓ nessun errore nella pagina
+
+Cambi di marcatura: tutte le prove superate

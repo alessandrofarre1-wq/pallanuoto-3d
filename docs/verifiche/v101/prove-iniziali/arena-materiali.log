@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 arena-materiali
+> node tests/arena-materiali-v096.mjs
+
+OK: arena 1 mesh / 2192 triangoli / atlante 1024²; 19 tessere con finitura; buffer SHA256 bdd959321604ac373f48d6ef5838530d899db910f8b499eef097680d5c1659a7; hook Phong compatibile.

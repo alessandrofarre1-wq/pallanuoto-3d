@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 passaggio-ricezione
+> node tests/passaggio-ricezione-v096.mjs --salva=tests/screenshot/passaggio-ricezione-v096.json
+
+PASS passaggio-ricezione v0.96: 49 scene,8 prese di controllo,teso/morbido reali,2versi/2mani,touch vero e annullamenti

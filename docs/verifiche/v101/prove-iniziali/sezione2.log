@@ -1,0 +1,15 @@
+
+> pallanuoto-3d@1.1.0 sezione2
+> node tests/sezione2.mjs --no-build
+
+✓ tenendo premuto: scatto solo per il 15% dei 2 secondi (poi velocità normale)
+✓ un tocco ogni 0,66 s: scatto per il 59% del tempo
+✓ un tocco ogni 0,16 s: scatto per il 100% del tempo
+✓ 1 tocco: l'attaccante è sotto pressione e non può tirare (pressione true, tiro bloccato)
+✓ 1 tocco: nessun fallo (0)
+✓ l'attaccante si gira di spalle al difensore a proteggere la palla
+✓ 3 tocchi in 1,5 s: Fallo
+✓ il computer in difesa mette sotto pressione chi ha palla: 23 volte su 30
+✓ il computer insiste fino al fallo di rado: 8 falli su 30 prove
+
+Sezione 2: tutte le prove superate

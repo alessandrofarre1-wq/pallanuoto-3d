@@ -1,0 +1,44 @@
+
+> pallanuoto-3d@1.1.0 fisica-acqua
+> node tests/fisica-acqua.mjs
+
+ 1. Caduta verticale da 1,5 m
+    misurato:    arrivo 5.27 m/s, affonda 13.1 cm, esce a 1.19 m/s dopo 0.150 s, evento impatto,schizzo,impatto,schizzo,impatto
+    riferimento: arrivo 5,34 m/s, affonda 14 cm, esce a 1,4 m/s dopo 0,145 s (de Mestre 2004)   → vicino
+ 2. Palla ferma che galleggia
+    misurato:    3.7 cm sott'acqua dopo 4 s (raggio 0.1106 m), spostamento 0.0 cm
+    riferimento: 3,7 cm sott'acqua con raggio 0,11 m (de Mestre 2004, verificato in vasca)   → vicino
+ 3. Spinta orizzontale a 3 m/s
+    misurato:    percorre 1.22 m in 5 s, finisce a 0.039 m/s, sale e scende di 1.8 cm
+    riferimento: nessuna misura (da confrontare con video)
+ 4. Palombella
+    misurato:    arriva a 1.8 cm dal punto mirato (partenza 8.51 m/s)
+    riferimento: entro 5 cm   → vicino
+ 5. Tiro teso (situazione della tesi)
+    misurato:    dopo 5 m va a 12.21 m/s
+    riferimento: 12,2 ± 0,25 m/s (tesi Patumi)   → vicino
+ 6. Schizzo radente (18 m/s, 10°)
+    misurato:    impatto, schizzo, impatto, schizzo, impatto; esce a 14.24 avanti e 1.61 su (tiene il 83% della velocità orizzontale)
+    riferimento: esce verso l'alto tenendo il 50–80% della velocità orizzontale (da confermare con video)   → LONTANO
+ 7. Schizzo ad angolo alto (30° e 50°)
+    misurato:    30°: impatto,schizzo,impatto, esce a 5.95 avanti e 1.32 su; 50°: impatto,schizzo,impatto, esce, affonda 6.0 cm
+    riferimento: 30°: esce a 6,6 ± 1 avanti e 1,8 ± 0,7 su (misura di de Mestre 2004)   → vicino
+ 8. Impatto con rotazione
+    misurato:    in avanti: esce a 12.81 m/s; nessuna: esce a 12.78 m/s; all'indietro: esce a 12.75 m/s
+    riferimento: velocità di uscita in calo da «in avanti» a «all'indietro» (comportamento atteso, senza misure)   → vicino
+ 9. Palo e traversa
+    misurato:    energia dopo l'urto 32% di quella prima (rimbalzo combinato 0.61 → atteso 37%, meno quanto va in rotazione); attraversamenti a 30 m/s: 0 su 1000
+    riferimento: nessun attraversamento; energia dopo l'urto tra 20% e 60% (rimbalzo sul palo non misurato: da video)   → vicino
+    nota: a palla ferma la velocità verticale segnata resta 0.028 m/s (gravità e galleggiamento si alternano a ogni passo)
+10. Palla sott'acqua che risale
+    misurato:    sale fino a 0.247 m (centro), salta 13.6 cm fuori, ferma dopo 4.92 s a 0.071 m
+    riferimento: torna in superficie e si ferma al galleggiamento (quanto salta fuori: nessuna misura, da video)   → vicino
+11. Energia persa e angolo (14 m/s)
+    misurato:    5°: 44%, 10°: 44%, 20°: 56%, 30°: 60%, 45°: 91%
+    riferimento: l'energia persa cresce con l'angolo (Lyu 2021, forma; θc = 18°/√SG)   → vicino
+
+Controlli: due giri uguali → stessi numeri. Caduta con spinta, distanza dopo 3 s: 3.52 / 3.52 / 3.52 m a 30 / 60 / 120 passi al secondo (scarto 0.0%; obiettivo del nuovo modello: sotto il 2%)
+Traiettorie: tests/screenshot/fisica-acqua.svg
+
+Riferimenti: 10 vicini, 1 lontani, 1 senza riferimento.
+Nessun comportamento impossibile.

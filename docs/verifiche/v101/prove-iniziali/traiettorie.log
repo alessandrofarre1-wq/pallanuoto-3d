@@ -1,0 +1,13 @@
+
+> pallanuoto-3d@1.1.0 traiettorie
+> node tests/traiettorie-v071.mjs
+
+<anonymous_script>:463
+  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball)}));
+  ^
+
+ReferenceError: haOsservatori is not defined
+    at Object.doShoot (eval at <anonymous> (file:///workspace/pallanuoto-telecronaca/tests/traiettorie-v071.mjs:71:12), <anonymous>:463:3)
+    at file:///workspace/pallanuoto-telecronaca/tests/traiettorie-v071.mjs:75:6
+
+Node.js v24.22.1

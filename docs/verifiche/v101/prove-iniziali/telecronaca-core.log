@@ -1,0 +1,25 @@
+
+> pallanuoto-3d@1.1.0 telecronaca-core
+> node tests/telecronaca-core-v101.mjs
+
+PASS una sola voce; seconda frase attende la fine della prima
+PASS gol interrompe analisi, elimina vecchio tiro e ignora callback tardiva
+PASS TTL elimina intervento in coda, non tronca una frase già iniziata
+PASS tutti i fatti richiesti devono essere espliciti, anche in modalità allow
+PASS nessun placeholder sconosciuto o dato non finito raggiunge la voce
+PASS snapshot di punteggio e identità restano coerenti; una nuova rete rende vecchia la frase
+PASS cooldown di frase e famiglia; una diversa famiglia rimane disponibile
+PASS silenzio misurato dalla fine reale del clip; urgenza gol può interromperlo
+PASS B risponde soltanto alla stessa catena in pausa/replay, mai prima della chiamata A
+PASS pausa tecnica, disabilitazione, menu, reset e dispose fermano voce e coda
+PASS cambio possesso/tempo/partita elimina tiro obsoleto; gol tollera ripresa breve
+PASS fine partita usa il risultato definitivo e non riparte dopo dispose
+PASS asset assente: tenta una variante intera compatibile; assenza totale resta silenziosa
+PASS errore sincrono di output non registra un intervento pronunciato
+PASS scheduler regge callback di fine sincrona e reset rientrante senza sorgenti orfane
+PASS code, memoria e debug sono limitati; lo stesso evento non viene detto due volte
+PASS sequenza deterministica privata; nessun consumo del caso del gioco
+PASS frequenza limita le chiamate ordinarie ma non sopprime un gol
+PASS la quota B converge senza imporre voce tecnica alle azioni concitate
+PASS replay con nuovo ID: B risponde al gol della stessa catena usando il pacchetto reale
+{"cases":20,"benchmark":{"events":150,"p50Ms":0.11,"p95Ms":0.243,"maxMs":1.371},"bounded":{"queue":0,"debug":128,"memory":0}}

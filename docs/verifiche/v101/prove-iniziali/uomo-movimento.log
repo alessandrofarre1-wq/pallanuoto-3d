@@ -1,0 +1,13 @@
+
+> pallanuoto-3d@1.1.0 uomo-movimento
+> node tests/uomo-v092.mjs --no-build
+
+✓ schemi del computer tutti con più fasi (u42-33 2, u33-42 2, u42-33-42 3, u6esce 3, utasca 2)
+✓ nei primi secondi il giocatore può chiamare lui: nessuno schema imposto subito
+✓ senza chiamata dopo 2 s parte da solo il primo schema che si muove (u33-42, 2 fasi; atteso u33-42)
+✓ scelta la base (tasto 4) lo schema automatico non parte (nessuno schema)
+✓ dopo l'ultima fase si ricomincia dalla prima (fasi 1 → 2 → 1 → 2, ripetizioni 1)
+✓ al cambio di fase chi deve spostarsi nuota deciso: in 2 s 77% della strada (5 giocatori; senza il nuoto deciso 72%)
+✓ nessun errore nella pagina
+
+Uomo in più v0.92: tutte le prove superate

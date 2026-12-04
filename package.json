@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -132,7 +132,13 @@
     "limiti-disegno": "node tests/limiti-disegno-v097.mjs",
     "inquadratura-arbitro": "node tests/inquadratura-arbitro-v097.mjs",
     "dettaglio-palla": "node tests/dettaglio-palla-v097.mjs",
-    "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs"
+    "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs",
+    "telecronaca-dati": "node tests/telecronaca-dati-v101.mjs",
+    "telecronaca-core": "node tests/telecronaca-core-v101.mjs",
+    "telecronaca-audio": "node tests/telecronaca-audio-v101.mjs",
+    "telecronaca-integrazione": "node tests/telecronaca-integrazione-v101.mjs",
+    "telecronaca-catalogo": "node strumenti/prepara-telecronaca.mjs --check",
+    "telecronaca-adapter": "node tests/telecronaca-adapter-v101.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

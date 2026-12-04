@@ -1,0 +1,1545 @@
+
+> pallanuoto-3d@1.1.0 portiere
+> node tests/portiere-v071.mjs --salva=tests/screenshot/portiere-v071.json
+
+{
+  "prima": false,
+  "mirati": [
+    {
+      "nome": "centro-torace-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 3,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.367006301879883,
+        0.4085105359554291,
+        -1.4037076324012568e-17
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.490263486020899,
+          0.4057994617774865,
+          0
+        ],
+        "normale": [
+          -0.9999944372030675,
+          -0.0033355004003235537,
+          -2.6441124680402066e-17
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 3,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.665726029535776,
+        0.6543037680682642,
+        -2.6441124680402135e-20
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.666036010812872,
+          0.6533530254070518,
+          0
+        ],
+        "normale": [
+          -0.30998127709704715,
+          0.950742661212425,
+          -2.6441124680402134e-17
+        ],
+        "velocita": 24.278836223101642
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.5753265023231506,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2658272063335561,
+        "riuscita": false,
+        "progresso": 0.009040709037773998
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.5753265023231506,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2658272063335561,
+        "riuscita": false,
+        "progresso": 0.009040709037775967
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.6953265070915222,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.02532853292137994
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra-1-30",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.6953265070915222,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.02532853292137996
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "centro-torace-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 5,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.489263491583696,
+        0.40579612627708617,
+        -2.6441124680402066e-20
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.490263486020899,
+          0.4057994617774865,
+          0
+        ],
+        "normale": [
+          -0.9999944372030675,
+          -0.003335500400323336,
+          -2.6441124680402066e-17
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 6,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.665726029535776,
+        0.6543037680682643,
+        -2.644112468040214e-20
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.666036010812872,
+          0.6533530254070519,
+          0
+        ],
+        "normale": [
+          -0.3099812770970472,
+          0.9507426612124247,
+          -2.644112468040214e-17
+        ],
+        "velocita": 24.278836223101642
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.5753265023231506,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2658272063335561,
+        "riuscita": false,
+        "progresso": 0.009040709037774921
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.5753265023231506,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2658272063335561,
+        "riuscita": false,
+        "progresso": 0.009040709037776658
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.6953265070915222,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.025328532921381628
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra-1-60",
+      "dir": 1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.795089721679688,
+        0.6953265070915222,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.02532853292138164
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "centro-torace-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 10,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.489262432842871,
+        0.4059610551458055,
+        -2.6441124680402078e-20
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.49026243142002,
+          0.40596274206695765,
+          0
+        ],
+        "normale": [
+          -0.9999985771475011,
+          -0.001686921152178595,
+          -2.6441124680402078e-17
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 11,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.666572041836353,
+        0.6544214134419075,
+        -2.6441124680402165e-20
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.666878714991354,
+          0.6534695985565427,
+          0
+        ],
+        "normale": [
+          -0.3066731550005104,
+          0.9518148853648135,
+          -2.6441124680402164e-17
+        ],
+        "velocita": 24.3899747925826
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.596256256103516,
+        0.5818669199943542,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2633463890205663,
+        "riuscita": false,
+        "progresso": 0.0010763405439086662
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.596256256103516,
+        0.5818669199943542,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.26334638902056634,
+        "riuscita": false,
+        "progresso": 0.0010763405439098278
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.596256256103516,
+        0.7018669247627258,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5154519132736486,
+        "riuscita": false,
+        "progresso": 0.003215614589692516
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra-1-120",
+      "dir": 1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        12.596256256103516,
+        0.7018669247627258,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5154519132736486,
+        "riuscita": false,
+        "progresso": 0.003215614589692516
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "centro-torace--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 3,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.367006301879883,
+        0.4085105359554291,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.490263486020899,
+          0.4057994617774865,
+          0
+        ],
+        "normale": [
+          0.9999944372030675,
+          -0.0033355004003244866,
+          0
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 3,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.665726029535776,
+        0.6543037680682643,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.666036010812872,
+          0.6533530254070519,
+          0
+        ],
+        "normale": [
+          0.3099812770970472,
+          0.9507426612124247,
+          0
+        ],
+        "velocita": 24.278836223101642
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.5753265023231506,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.26582720633355617,
+        "riuscita": false,
+        "progresso": 0.009040709037775497
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.5753265023231506,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.26582720633355617,
+        "riuscita": false,
+        "progresso": 0.009040709037775497
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.6953265070915222,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.025328532921381628
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra--1-30",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 4,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.6953265070915222,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.025328532921381628
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "centro-torace--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 5,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.489263491583696,
+        0.40579612627708617,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.490263486020899,
+          0.4057994617774865,
+          0
+        ],
+        "normale": [
+          0.9999944372030675,
+          -0.003335500400322018,
+          0
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 6,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.665726029535778,
+        0.6543037680682642,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.666036010812874,
+          0.6533530254070518,
+          0
+        ],
+        "normale": [
+          0.30998127709704026,
+          0.9507426612124271,
+          0
+        ],
+        "velocita": 24.278836223101642
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.5753265023231506,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.26582720633355605,
+        "riuscita": false,
+        "progresso": 0.009040709037774037
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.5753265023231506,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.26582720633355605,
+        "riuscita": false,
+        "progresso": 0.009040709037774037
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.6953265070915222,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.0253285329213747
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra--1-60",
+      "dir": -1,
+      "fps": 60,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 8,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.795089721679688,
+        0.6953265070915222,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5157403731982915,
+        "riuscita": false,
+        "progresso": 0.02532853292138846
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "centro-torace--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 10,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.489262432842871,
+        0.4059610551458055,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.49026243142002,
+          0.40596274206695765,
+          0
+        ],
+        "normale": [
+          0.9999985771475011,
+          -0.0016869211521733343,
+          0
+        ],
+        "velocita": 24.50242803434133
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "centro-testa--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.65,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 11,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.666572041836357,
+        0.6544214134419074,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.666878714991357,
+          0.6534695985565426,
+          0
+        ],
+        "normale": [
+          0.30667315500049613,
+          0.951814885364818,
+          0
+        ],
+        "velocita": 24.3899747925826
+      },
+      "tentativo": {
+        "probabilita": 0.5151602225168722,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto"
+    },
+    {
+      "nome": "lato-destro--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        1.15
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.596256256103516,
+        0.5818669199943542,
+        -1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2633463890205662,
+        "riuscita": false,
+        "progresso": 0.0010763405439063306
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "lato-sinistro--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.6,
+        -1.15
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.596256256103516,
+        0.5818669199943542,
+        1.149999976158142
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.2633463890205662,
+        "riuscita": false,
+        "progresso": 0.0010763405439063306
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-destra--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        0.38
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.596256256103516,
+        0.7018669247627258,
+        -0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5154519132736486,
+        "riuscita": false,
+        "progresso": 0.0032156145896824694
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "sopra-spalla-sinistra--1-120",
+      "dir": -1,
+      "fps": 120,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.72,
+        -0.38
+      ],
+      "esito": "GOL",
+      "frames": 15,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -12.596256256103516,
+        0.7018669247627258,
+        0.3799999952316284
+      ],
+      "golNelFrame": true,
+      "controlloPortiere": true,
+      "contatto": null,
+      "tentativo": {
+        "probabilita": 0.5154519132736486,
+        "riuscita": false,
+        "progresso": 0.0032156145896824694
+      },
+      "atteso": "gol"
+    },
+    {
+      "nome": "stesso-frame-1",
+      "dir": 1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 1,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        11.62493896484375,
+        0.4041903018951416,
+        -1.481330922827723e-17
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          11.75,
+          0.4,
+          0
+        ],
+        "normale": [
+          -0.9999124934546677,
+          0.013228961911997048,
+          -2.7489665265109655e-17
+        ],
+        "velocita": 24.869825225383874
+      },
+      "tentativo": {
+        "probabilita": 0.39420013037809654,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto",
+      "stessoFrame": true
+    },
+    {
+      "nome": "stesso-frame--1",
+      "dir": -1,
+      "fps": 30,
+      "distanza": 3,
+      "potenza": 0.9,
+      "velocita": 25,
+      "bersaglio": [
+        0.4,
+        0
+      ],
+      "esito": "RESPINTA",
+      "frames": 1,
+      "movimentoGK": 0,
+      "pallaFinale": [
+        -11.62493896484375,
+        0.4041903018951416,
+        0
+      ],
+      "golNelFrame": false,
+      "controlloPortiere": true,
+      "contatto": {
+        "parte": "testa",
+        "punto": [
+          -11.75,
+          0.4,
+          0
+        ],
+        "normale": [
+          0.9999124934546677,
+          0.013228961911997048,
+          0
+        ],
+        "velocita": 24.869825225383874
+      },
+      "tentativo": {
+        "probabilita": 0.39420013037809654,
+        "riuscita": false,
+        "progresso": 0
+      },
+      "atteso": "contatto",
+      "stessoFrame": true
+    }
+  ],
+  "muri": [
+    {
+      "nome": "muro-striscio-1",
+      "tipo": "striscio",
+      "dir": 1,
+      "deviazione": {
+        "frame": 9,
+        "punto": [
+          7.951360702514648,
+          0.736492931842804,
+          0
+        ],
+        "prima": [
+          22.336875915527344,
+          0.31987786293029785,
+          0
+        ],
+        "dopo": [
+          20.811178390721775,
+          0.1393692322603756,
+          -0.4838798550794165
+        ],
+        "portiere": false,
+        "stessaDirezione": true
+      },
+      "esito": "GOL",
+      "movimentoDifensore": 0,
+      "controlloDifensore": true,
+      "portiereLaterale": 6.903810770260779,
+      "contattoPortiere": null,
+      "pendingGK": false,
+      "parataRegistrata": false,
+      "gol": 1,
+      "parate": 0
+    },
+    {
+      "nome": "muro-pieno-1",
+      "tipo": "pieno",
+      "dir": 1,
+      "deviazione": {
+        "frame": 9,
+        "punto": [
+          7.951360702514648,
+          0.736492931842804,
+          0
+        ],
+        "prima": [
+          22.336875915527344,
+          0.31987786293029785,
+          0
+        ],
+        "dopo": [
+          -6.634970286590017,
+          -0.4729503847108838,
+          0
+        ],
+        "portiere": false,
+        "stessaDirezione": false
+      },
+      "esito": "TORNA_IN_CAMPO",
+      "movimentoDifensore": 0,
+      "controlloDifensore": true,
+      "portiereLaterale": 6.8590433406189115,
+      "contattoPortiere": null,
+      "pendingGK": false,
+      "parataRegistrata": false,
+      "gol": 0,
+      "parate": 0
+    },
+    {
+      "nome": "muro-striscio--1",
+      "tipo": "striscio",
+      "dir": -1,
+      "deviazione": {
+        "frame": 9,
+        "punto": [
+          -7.951360702514648,
+          0.736492931842804,
+          0
+        ],
+        "prima": [
+          -22.336875915527344,
+          0.31987786293029785,
+          0
+        ],
+        "dopo": [
+          -20.811178390721775,
+          0.1393692322603756,
+          0.4838798550794165
+        ],
+        "portiere": false,
+        "stessaDirezione": true
+      },
+      "esito": "GOL",
+      "movimentoDifensore": 0,
+      "controlloDifensore": true,
+      "portiereLaterale": -6.903810770260779,
+      "contattoPortiere": null,
+      "pendingGK": false,
+      "parataRegistrata": false,
+      "gol": 1,
+      "parate": 0
+    },
+    {
+      "nome": "muro-pieno--1",
+      "tipo": "pieno",
+      "dir": -1,
+      "deviazione": {
+        "frame": 9,
+        "punto": [
+          -7.951360702514648,
+          0.736492931842804,
+          0
+        ],
+        "prima": [
+          -22.336875915527344,
+          0.31987786293029785,
+          0
+        ],
+        "dopo": [
+          6.634970286590017,
+          -0.4729503847108838,
+          0
+        ],
+        "portiere": false,
+        "stessaDirezione": false
+      },
+      "esito": "TORNA_IN_CAMPO",
+      "movimentoDifensore": 0,
+      "controlloDifensore": true,
+      "portiereLaterale": -6.8590433406189115,
+      "contattoPortiere": null,
+      "pendingGK": false,
+      "parataRegistrata": false,
+      "gol": 0,
+      "parate": 0
+    }
+  ],
+  "gruppi": [
+    {
+      "distanza": 3,
+      "potenza": 0.42,
+      "n": 80,
+      "esiti": {
+        "PRESA": 0,
+        "RESPINTA": 0,
+        "GOL": 80,
+        "FUORI": 0,
+        "ACQUA": 0,
+        "NESSUN_ESITO": 0
+      },
+      "squadre": [
+        {
+          "n": 40,
+          "prese": 0,
+          "gol": 40
+        },
+        {
+          "n": 40,
+          "prese": 0,
+          "gol": 40
+        }
+      ],
+      "preseDirette": 0
+    },
+    {
+      "distanza": 3,
+      "potenza": 0.9,
+      "n": 80,
+      "esiti": {
+        "PRESA": 0,
+        "RESPINTA": 0,
+        "GOL": 80,
+        "FUORI": 0,
+        "ACQUA": 0,
+        "NESSUN_ESITO": 0
+      },
+      "squadre": [
+        {
+          "n": 40,
+          "prese": 0,
+          "gol": 40
+        },
+        {
+          "n": 40,
+          "prese": 0,
+          "gol": 40
+        }
+      ],
+      "preseDirette": 0
+    },
+    {
+      "distanza": 8,
+      "potenza": 0.42,
+      "n": 80,
+      "esiti": {
+        "PRESA": 6,
+        "RESPINTA": 34,
+        "GOL": 40,
+        "FUORI": 0,
+        "ACQUA": 0,
+        "NESSUN_ESITO": 0
+      },
+      "squadre": [
+        {
+          "n": 40,
+          "prese": 3,
+          "gol": 20
+        },
+        {
+          "n": 40,
+          "prese": 3,
+          "gol": 20
+        }
+      ],
+      "preseDirette": 0.075
+    },
+    {
+      "distanza": 8,
+      "potenza": 0.9,
+      "n": 80,
+      "esiti": {
+        "PRESA": 6,
+        "RESPINTA": 26,
+        "GOL": 48,
+        "FUORI": 0,
+        "ACQUA": 0,
+        "NESSUN_ESITO": 0
+      },
+      "squadre": [
+        {
+          "n": 40,
+          "prese": 3,
+          "gol": 24
+        },
+        {
+          "n": 40,
+          "prese": 3,
+          "gol": 24
+        }
+      ],
+      "preseDirette": 0.075
+    }
+  ],
+  "simmetria": {
+    "coppie": 160,
+    "esitiDiversi": 0,
+    "differenze": []
+  }
+}
+PASS portiere v0.71: 38 scene reali RAF, 4 muri con seguito reale e 320 tiri diagnostici, primo esito e controllo umano

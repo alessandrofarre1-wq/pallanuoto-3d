@@ -1,0 +1,23 @@
+
+> pallanuoto-3d@1.1.0 palombella
+> node tests/palombella-v088.mjs --no-build
+
+✓ dentro l'area con il portiere in porta: TIRO tira normale (scritta «tocco: polso», niente tasto palombella)
+✓ un tocco di TIRO = tiro di polso, non palombella (polso, palombella null)
+✓ dentro l'area con il portiere fuori dai pali TIRO sceglie la palombella (scritta «palombella»)
+✓ TIRO fa la palombella (gesto lob, palla in volo a parabola: true)
+✓ fuori area con il portiere fuori dai pali compare il tasto PALOMB. (lob, visibile true)
+✓ premuto subito: palombella (gesto lob, palla a parabola: true)
+✓ non premuto entro 1,2 s il tasto sparisce (null, visibile false)
+✓ fuori area con il portiere in porta niente tasto e L non tira (null, gesto null)
+✓ niente tasto da 11 m o troppo angolati (null, null)
+✓ controfuga, fresco e preciso: il tocco fa il colonnello (colonnello, scritta «tocco: colonnello»)
+✓ controfuga, un po' stanco: schizzo (schizzo)
+✓ troppo stanco o poca Precisione: tiro normale (polso, polso)
+✓ controfuga, TIRO tenuto: tiro normale (v0.81: shot)
+✓ nell'attacco schierato niente speciali (null)
+✓ il portiere esce dai pali nella controfuga, di più con Uscita alta: 2.08 m dalla linea con Uscita 95, 1.37 m con Uscita 40
+✓ esce anche se il difensore battuto insegue da dietro (2.07 m), resta se c'è un difensore davanti (0.7 m)
+✓ nessun errore nella pagina
+
+Palombella v0.88: tutte le prove superate

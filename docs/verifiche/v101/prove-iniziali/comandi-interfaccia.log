@@ -1,0 +1,23 @@
+
+> pallanuoto-3d@1.1.0 comandi-interfaccia
+> node tests/comandi-interfaccia.mjs --no-build
+
+✓ iPhone 14, attacco: il tasto dice PASSA (Passa)
+✓ iPhone 14: barra dell'energia con «#5 Ferrero» e 100%
+✓ iPhone 14: numero e cognome si leggono per intero
+✓ iPhone 14, difesa: il tasto dice CONTRASTA (Contrasta: uno o due tocchi disturbano i…)
+✓ iPhone 14: CONTRASTA ha un colore suo (#6d86ff → #ff7cc8)
+✓ iPhone 14: sei colori diversi (#ff8a1f #6d86ff #c7a0ff #4fe393 #e9eef5 #ff7cc8)
+✓ iPhone 14: nessun tasto usa l'oro, il rosso o il ciano dell'interfaccia
+✓ iPhone 14: tornata la palla, il tasto torna PASSA
+✓ iPhone SE, attacco: il tasto dice PASSA (Passa)
+✓ iPhone SE: barra dell'energia con «#5 Ferrero» e 100%
+✓ iPhone SE: numero e cognome si leggono per intero
+✓ iPhone SE, difesa: il tasto dice CONTRASTA (Contrasta: uno o due tocchi disturbano i…)
+✓ iPhone SE: CONTRASTA ha un colore suo (#6d86ff → #ff7cc8)
+✓ iPhone SE: sei colori diversi (#ff8a1f #6d86ff #c7a0ff #4fe393 #e9eef5 #ff7cc8)
+✓ iPhone SE: nessun tasto usa l'oro, il rosso o il ciano dell'interfaccia
+✓ iPhone SE: tornata la palla, il tasto torna PASSA
+✓ nessun errore nella pagina
+
+Comandi e interfaccia: tutte le prove superate

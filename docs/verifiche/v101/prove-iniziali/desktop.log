@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 desktop
+> node tests/desktop-v044.mjs --no-build
+
+OK desktop v0.44: frecce, D al rilascio, SPACE finta/tiro, C, QWE, editor, blur, reset, vincoli e touch invariato

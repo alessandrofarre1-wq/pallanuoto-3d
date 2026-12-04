@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.1.0 rigori-regole
+> node tests/decisione-rigore-v069.mjs
+
+PASS decisione rigore v0.69: 40 casi, due versi, fallo reale/possesso/6m/fronte/aiuti e tiro differito

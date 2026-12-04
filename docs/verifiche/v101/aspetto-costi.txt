@@ -1,0 +1,6 @@
+iphone-orizzontale: 67 oggetti disegnati, 148655 triangoli
+iphone-piccolo: 62 oggetti disegnati, 134231 triangoli
+nuoto-lato: 55 oggetti disegnati, 134743 triangoli
+nuoto-alto: 38 oggetti disegnati, 118141 triangoli
+verticale-lato: 54 oggetti disegnati, 149139 triangoli
+gruppo-alto: 44 oggetti disegnati, 113573 triangoli
