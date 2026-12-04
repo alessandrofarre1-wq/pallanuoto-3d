@@ -65,6 +65,9 @@ export function staleReason(event, current, now, config, { playing = false } = {
   }
   if (before.period != null && current.period != null && before.period !== current.period) return 'stale-period';
   if (current.phase === 'menu') return 'menu';
+  if (!playing && event.type === 'pass' && !event.commentaryAnalysis
+      && before.ball?.holder?.identity && current.ball
+      && before.ball.holder.identity !== current.ball.holder?.identity) return 'stale-pass';
   // Il TTL è soltanto un limite massimo: dopo presa/esito o un nuovo lancio
   // non si avvia più la descrizione del vecchio rilascio, anche a pari possesso.
   if (!playing && (event.type === 'shot' || event.alternativeTypes?.includes('shot'))
@@ -83,7 +86,8 @@ export function staleReason(event, current, now, config, { playing = false } = {
 }
 
 export function analystAllowed(event, context, history) {
-  if (!['pause', 'replay'].includes(context.phase)) return false;
+  const quietPass=context.phase==='live'&&event.type==='pass'&&context.quietAnalysisAllowed===true;
+  if (!quietPass&&!['pause', 'replay'].includes(context.phase)) return false;
   return history.some(item => item.speaker === 'play_by_play'
     && (item.eventId === event.id || item.chainId === event.chainId));
 }

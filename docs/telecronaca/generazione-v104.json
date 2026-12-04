@@ -1,0 +1,565 @@
+{
+  "date": "2026-12-04",
+  "provider": "fal",
+  "endpoint": "google/gemini-3.8-flash-tts",
+  "batch": {
+    "requested": 32,
+    "completed": 32,
+    "reusedWithoutReencoding": 26
+  },
+  "status": "generated-imported-awaiting-human-long-session-listening",
+  "estimateUsd": 0.330795,
+  "estimateIsInvoice": false,
+  "spokenCharacters": 773,
+  "inputCharacters": 7351,
+  "totalRuntimeClips": 58,
+  "mp3Bytes": 1075352,
+  "containerSeconds": 88.008,
+  "originals": "Cartella esterna /workspace/telecronaca-v104-generazione; non distribuita. Piano congelato prima della generazione.",
+  "jobs": [
+    {
+      "phraseId": "w7v104_pass_play_by_play_001",
+      "requestId": "01a2420f-38ac-7900-a03c-e2bc7bb81521",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Fa girare la palla.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/Nb1s8wqPCtpDKFZZpqBjo_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 62480
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_002",
+      "requestId": "01a2420f-391e-70b0-b8fe-c90f6235b35e",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Si appoggia al compagno.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/73GfEtk56Fh6R29WewHhv_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 65840
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_003",
+      "requestId": "01a2420f-38d2-77e3-b7c8-ca18c0a85ca5",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Prosegue la circolazione.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/GLz9RuFXiYYPmfss5XMuh_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 73040
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_004",
+      "requestId": "01a2420f-38e4-7213-bf15-87d96c9b7743",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Pallone sul perimetro.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/OOLZyvlB3K8vSUOgBhfP1_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 59120
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_005",
+      "requestId": "01a2420f-3903-7b41-bf17-a6aa055ccbc6",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Cambia lato.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/NNihPnbWESeaZ5QMQl68Y_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 54320
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_006",
+      "requestId": "01a2420f-3931-7863-a4a7-55a3798e438c",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Passaggio lungo.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/Iwp0_y0bb3glWiFiDCFno_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 51920
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_007",
+      "requestId": "01a2420f-38bb-7b72-bb9e-beabc61fae3e",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Riceve al centro.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/7tf-PaPpKDCAzItrcma67_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 55760
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_play_by_play_008",
+      "requestId": "01a2420f-394e-7d50-9f5f-333162605e66",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "La palla torna fuori.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab5188e/vo5REteFxb_4qsDuKVo0i_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 57680
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_001",
+      "requestId": "01a2420f-70a5-7150-a1ab-839f6a9a9ddb",
+      "input": {
+        "voice": "Orus",
+        "prompt": "La circolazione serve a cercare spazio.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/DlffV1J2uEmZt7opF8Q2l_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 114800
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_002",
+      "requestId": "01a2420f-712f-7621-b9c4-c3c569d6164c",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Contano velocità e precisione nei passaggi.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/oiz7TRMQF7INoYcemZLbe_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 111440
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_003",
+      "requestId": "01a2420f-71fa-7e81-8f8e-bc8cc5676af0",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Meglio un appoggio sicuro che un pallone forzato.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/O6WTkeXWnXJ0Qbh3FzKFB_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 125360
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_004",
+      "requestId": "01a2420f-71f7-7cf2-8d7a-42d40c2c537d",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Chi riceve deve avere già una soluzione.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/4zFtF2eKAISRPl4ijFi3s_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 105200
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_005",
+      "requestId": "01a2420f-720d-7703-86b9-45601aa49999",
+      "input": {
+        "voice": "Orus",
+        "prompt": "La precisione dei passaggi resta fondamentale.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/9Asss1F8OnUCo-9CEFUSl_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 106160
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_pass_analyst_006",
+      "requestId": "01a2420f-7180-7351-ba63-c1d0fe425269",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Senza palla bisogna offrire un nuovo appoggio.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Commento tecnico competente e caldo, senza enfasi pubblicitaria."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/-yzHMJ9fwpl6qEdAoT1nl_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 109520
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_shot_play_by_play_001",
+      "requestId": "01a2420f-71f6-7702-a51b-c5bc2d1a92bb",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Tira!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/J4H9_WKfbmtn4fQkgRLQn_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 29840
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_shot_play_by_play_002",
+      "requestId": "01a2420f-71f4-78e1-a932-30bff63cc5df",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Ci prova!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/lrwGfMu_xxdUvIXHqvjxC_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 46640
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_shot_lob_play_by_play_001",
+      "requestId": "01a2420f-7c4c-71e3-8713-0ace50aa131a",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Prova la palombella.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/eVuhyzmvCD2eeM2UTrA8Q_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 69680
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_shot_beduina_play_by_play_001",
+      "requestId": "01a2420f-7c90-7322-a422-dd477734a547",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Tenta la beduina.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/GVpsy5vlQ251t2RM3VSWy_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 63440
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_post_hit_play_by_play_001",
+      "requestId": "01a2420f-7d1c-7eb2-bd58-679032e768b5",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Palo!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Azione importante: partecipe e incisivo senza urlare o allungare le vocali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/-__yv44wU7YKcjmBwbI2L_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 46640
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_crossbar_hit_play_by_play_001",
+      "requestId": "01a2420f-7d02-7003-8b05-6a8d18df46b2",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Traversa!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Azione importante: partecipe e incisivo senza urlare o allungare le vocali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/XmD21QSLtkTRfIcNsBc-4_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 49520
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_second_personal_foul_play_by_play_001",
+      "requestId": "01a2420f-7c75-7682-995e-49f5b3cb799c",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Secondo fallo personale.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/WoHr1hLkbS3iJomFGmcs3_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 66320
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_third_personal_foul_play_by_play_001",
+      "requestId": "01a2420f-7c9d-7ad1-98eb-c98d43fc2538",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Terzo fallo personale. Partita finita per lui.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/UdlNRBck-nDwpgR7rSDGz_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 108560
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_penalty_saved_play_by_play_001",
+      "requestId": "01a2420f-7ca5-7c90-b9e8-c6df5f5d49f3",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Rigore parato!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Azione importante: partecipe e incisivo senza urlare o allungare le vocali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/pyH9M8b5tyJ2F6PBtJe8h_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 63440
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_period_start_play_by_play_001",
+      "requestId": "01a2420f-7c6b-7461-86a7-444e535afd71",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Comincia il periodo.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/mR9OUjJLdyvvX0LNaPkTx_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 59120
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_period_start_play_by_play_002",
+      "requestId": "01a2420f-8768-7c10-b7d7-a784e7d58967",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Si riparte per un nuovo tempo.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/_C-5BT1g65YM29xOGlvei_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 71600
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_sprint_won_play_by_play_001",
+      "requestId": "01a2420f-87a6-77f0-94c7-496c0343e35f",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Pallone conquistato allo scatto.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/N2tcGz_qLgToQplYkUYT5_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 78320
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_ordinary_foul_play_by_play_001",
+      "requestId": "01a2420f-87bb-7531-925f-7124e5392d6a",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "C’è un fallo.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/8RMUsLlFqfpPtu3pWQ6_k_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 55760
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_ordinary_foul_play_by_play_002",
+      "requestId": "01a2420f-875b-7dc0-869e-802717304a3c",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Interviene l’arbitro. È fallo.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/z7y50I24LZjjyP47_LPz3_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 88400
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_ordinary_foul_play_by_play_003",
+      "requestId": "01a2420f-877b-7921-8f94-a08010275b40",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Fallo, si riparte da qui.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/lC5ju0HzU8CvvnQiBFi9j_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 64880
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_save_play_by_play_001",
+      "requestId": "01a2420f-8729-7610-82e0-d7d867b67bf1",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Il portiere blocca.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/3a8M44vPcnCn-Q6_XouFe_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 55760
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_save_play_by_play_002",
+      "requestId": "01a2420f-87f9-7961-ba54-1ec7c6dd7480",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Respinta del portiere.",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/t37-gHrG53XsLaPmTDSYn_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 71600
+        }
+      }
+    },
+    {
+      "phraseId": "w7v104_save_play_by_play_003",
+      "requestId": "01a2420f-876a-7c30-8503-7758c950e879",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "C’è la parata!",
+        "style_instructions": "Italiano naturale, telecronaca sportiva sobria, ritmo vivace circa190parole al minuto. Frase breve, senza pause iniziali o finali, nessuna musica. Descrivi il fatto con prontezza, senza sensazionalismo."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab51890/ruRAjO-m8dHy_kE4dZ1Ib_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 50480
+        }
+      }
+    }
+  ]
+}

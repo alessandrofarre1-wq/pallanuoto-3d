@@ -39,6 +39,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     });
     const active = scheduler.getActive();
     if (active) {
+      if (active.utterance.speaker === 'analyst' && active.utterance.sourceEvent.context.phase === 'live'
+          && context.phase === 'live' && context.quietAnalysisAllowed === false) {
+        scheduler.stop('analysis-window-closed');
+        return;
+      }
       const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true });
       if (reason) scheduler.stop(reason);
     }
@@ -108,12 +113,15 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           report({ reason: 'played', eventId: event.id, phraseId: utterance.phraseId, speaker: utterance.speaker,
             text: utterance.text, priority: utterance.priority, chainId: utterance.chainId,
             context: { score: event.context.score, period: event.context.period, clock: event.context.clock, phase: event.context.phase } });
-          // Un eventuale commento B resta sullo stesso fatto/catena e ha il TTL originale.
+          // B resta sullo stesso fatto/catena. Solo l'analisi di principio dopo
+          // un passaggio ha una finestra propria, mai il play-by-play del tiro.
           const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
           if (!item.analysis && utterance.speaker === 'play_by_play'
               && catalog.some(phrase => phrase.speaker === 'analyst' && [event.type, ...event.alternativeTypes].includes(phrase.event))
               && memory.random() < followChance) {
-            queue.push({ event, analysis: true });
+            const followEvent = event.type === 'pass'
+              ? immutableSnapshot({ ...event, commentaryAnalysis: true, ttl: 6500, expiresAt: event.time + 6500 }) : event;
+            queue.push({ event: followEvent, analysis: true });
             sortQueue();
             while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
           }
@@ -140,6 +148,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     seen.set(prepared.id, true);
     if (seen.size > 256) seen.delete(seen.keys().next().value);
     const active = scheduler.getActive()?.utterance;
+    if (active?.speaker === 'analyst' && context.phase === 'live'
+        && (prepared.type === 'shot' || prepared.alternativeTypes.includes('shot') || (prepared.priority >= 50 && prepared.priority < 75))) {
+      scheduler.stop('action-interrupt');
+    }
+    if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
       scheduler.stop('priority-interrupt');
     }

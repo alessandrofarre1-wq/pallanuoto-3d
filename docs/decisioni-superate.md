@@ -1,3 +1,7 @@
+## v1.05 — frequenza e finestre della telecronaca
+
+Superati il pacchetto runtime di26clip, il cooldown unico120s e B soltanto in pausa/replay: ora58clip, chiamateA45s/analisiB90s, famiglie distinte e analisi di principio dopo passaggi reali anche in finestre live verificate. Tiro/pressione/fischio interrompono B; i tiri conservanoTTL1,1s. Voci, originalev015, assetv102 e assenza diAI in partita invariati. [Rapporto](versioni/v105-telecronaca-continua.md). DopoPR87 la release è1.05; il lotto audio congelato continua a chiamarsiv104.
+
 # Decisioni superate
 
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto

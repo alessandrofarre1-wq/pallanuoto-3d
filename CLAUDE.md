@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.04). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.05). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -103,6 +103,17 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
+### Telecronaca v1.05 — stato corrente
+- Main finale93d3ef4/PR87 conservato integralmente; solo conflitto nella consegna risolto tenendo entrambe. Package1.5.0, audio lotto v104 immutato. Misure iniziali precedenti all’unione; suite/CI finali del codice combinato nellaPR88.
+- [Rapporto](docs/versioni/v105-telecronaca-continua.md), [misure per fasi](docs/verifiche/v104/README.md). Base main dec2b41/PR86, package 1.4.0.
+- 58 clip locali (45 Algieba A / 13 Orus B), 26 precedenti identiche più 32 nuove. 1.075.352 byte MP3; cache osservata 14.923.272 byte, tetto 24 MiB conservato. Nessuna AI in partita o audio massivo.
+- Passaggi solo dopo presa, geometria e identità congelate; circolazione dopo due ricezioni nello stesso possesso. Tiri TTL 1,1 s, passaggi 1,6 s; sola analisi generale collegata al passaggio fino a 6,5 s.
+- B può rispondere anche in una finestra live tranquilla verificata; tiro, pressione, fischio o gol la interrompono. Principi tecnici, niente tattiche/statistiche inventate. Replay e pausa conservati.
+- Override runtime: frase A 45 s/B 90 s, famiglie passaggi 5 s/tiri 3 s/legni 4 s/analisi 15 s/default 10 s; frequenza Normale gap 750 ms, B 1.600 ms, massimo 22/min. Default del core conservati per gli altri cataloghi.
+- Flusso CPU identico 120 s, uscita temporizzata sulle durate registrate: 5 → 23 chiamate, 7,871 → 27,648 s parlati; nessuna B nel campione. Integrazione reale: dialogo gol/replay e offline PASS, 14 corpi/417 RNG identici, 67 draw/148.999 triangoli; poll p95 0,8 ms, max 7,6 ms.
+- Nuove prove `telecronaca-continuita` e `telecronaca-densita` in CI; esiti completi sull'ultimo SHA nella PR. Riferimenti screenshot e assert conservati; sei gare standard una volta in CI. Non certifica FPS iPhone fisico o naturalezza con ascolto lungo.
+- Superate le limitazioni runtime v1.02-v1.03 sotto: 26 clip, cooldown unico 120 s, B soltanto in pausa. Originale v015, catalogo v101 e asset v102 intatti; nessuna modifica a gameplay, controlli o grafica. Voci, preferenze, flag0 e attivazione dalle Opzioni invariati.
+
 ### Audio e telecronaca dinamica v1.03
 - **Voci scelte da Ale il 4 dicembre 2026, opzione A:** `google/gemini-3.8-flash-tts`, **Algieba** cronista
   (`play_by_play`, circa70%), **Orus** tecnico (`analyst`, circa30%). [Decisione e campione](docs/telecronaca/voci-scelte.md),

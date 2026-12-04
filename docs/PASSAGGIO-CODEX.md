@@ -1,3 +1,17 @@
+## Allineamento finale v1.05 dopo PR87
+
+Durante la chiusura è stata unita PR87 (main `93d3ef4`), mentre il candidato della telecronaca `0cb64f0` aveva già CI105/105 e suite locale104/104 verdi. Unione del nuovo main senza modificare il suo codice grafico; unico conflitto documentale in PASSAGGIO-CODEX risolto conservando entrambe le consegne. Package1.5.0 per distinguere la release1.04 di Claude. Il lotto audio v104 rimane congelato con ID, hash, byte e registrazioni identici: è il pacchetto della telecronaca incluso nella release1.05. Le misure iniziali nel rapporto e in verifiche/v104 precedono questa unione; le verifiche finali del codice combinato e la CI dell'ultimo SHA sono nella PR88. Nessun merge della PR88 o deploy da parte di Codex.
+
+## Passaggio v1.05 — telecronaca più presente
+
+Base main dec2b41 / PR86 unita, package 1.4.0, ramo `codex/v104-telecronaca-continua`.
+[Rapporto](versioni/v105-telecronaca-continua.md), [fasi e numeri](verifiche/v104/README.md).
+58 clip locali Algieba/Orus: 26 riusate identiche, 32 nuove; 1.075.352 byte MP3, cache browser 14.923.272 byte.
+Nuovi passaggi confermati e tiri/legni/scatto/sanzioni, frequenza normale più presente, B dopo A in finestre tranquille.
+Stesso flusso CPU 120 s: 5 → 23 chiamate, 7,871 → 27,648 s di parlato temporizzato; in quel campione nessuna B.
+Integrazione reale gol/replay/offline e tre stati Opzioni PASS, 14 corpi/417 RNG identici, 67 draw/148.999 triangoli.
+Core, adapter, runtime storico e continuità PASS; suite complete e CI finale nella PR. Gameplay/GLB/rig/viso invariati.
+Non fatto: nomi/statistiche/competizioni pronunciate, audio massivo, ascolto lungo e iPhone fisico. Nessun merge/deploy.
 ## Passaggio v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
 
 Base `bb9da9f` (main v1.02), ramo `claude/gracious-rubin-rcvklk`, package 1.4.0: la v1.03 è la PR86 di Codex (telecronaca nelle

@@ -1,3 +1,7 @@
+## Incremento v1.04 completato nel candidato
+
+[Rapporto](../versioni/v105-telecronaca-continua.md): 58 registrazioni locali, passaggi/tiri/legni/scatto e ulteriori sanzioni; frequenza e finestre B riviste. Confronto della regia su 120 s CPU: 5 → 23 chiamate. Integrazione/offline e guardie PASS; suite completa e CI finale nella PR. Nessuna produzione massiva. Restano ascolto esteso, iPhone fisico, nomi/statistiche/competizioni, espansione editoriale/audio successiva. Le quantità dei pacchetti precedenti sotto sono storiche.
+
 # Telecronaca — backlog verificabile
 
 Il primo incremento consegna infrastruttura osservativa, dati auditati e un campione audio ristretto. I prossimi passi dipendono da prove concrete e approvazione delle voci, senza modificare il gameplay per provocare battute.

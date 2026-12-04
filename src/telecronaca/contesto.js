@@ -22,14 +22,24 @@ export function snapshotShot(ball){
     lob:!!ball.lob,skip:!!ball.rimbalzo,actionType:ball.tipoTiro||null,
     shooter:replay?{name:replay.nome||null,code:replay.squadra??null,num:replay.numero??null}:null});
 }
-export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0}){
+export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null}){
   const shootout=game.rigoriFinali;
   const phase=game.state==='menu'?'menu':game.state==='paused'?'pause':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
+  const team=game.possTeam, holder=ball.holder, inPass=ball.state==='flight'&&ball.kind==='pass';
+  const bx=holder?.x??ball.x,bz=holder?.z??ball.z;
+  const nearby=team&&Number.isFinite(halfLength)&&Number.isFinite(bx)&&Number.isFinite(bz)?teams.filter(t=>t.idx!==team.idx)
+    .flatMap(t=>t.players).some(p=>!p.excluded&&Math.abs(p.x)<=halfLength+.5&&Math.hypot(p.x-bx,p.z-bz)<(inPass?3:1.8)):true;
+  const closeFinal=game.period===4&&game.clock<=120&&Math.abs(teams[0].score-teams[1].score)<=2;
+  const quietAnalysisAllowed=phase==='live'&&game.state==='play'&&!shootout&&!closeFinal&&game.shot>=12&&game.clock>=12
+    &&team&&Number.isFinite(halfLength)&&Number.isFinite(team.dir)&&Math.abs(halfLength*team.dir-bx)>6.5&&!nearby
+    &&((ball.state==='held'&&holder&&!holder.isGK)||inPass);
   return frozen({matchId:`match:${generation}`,phase,state:game.state,period:game.period,
+    quietAnalysisAllowed:!!quietAnalysisAllowed,
     clock:finite(game.clock),shotClock:finite(game.shot),gameTime:finite(game.time),periodLength,
     playedSeconds:Math.max(0,(game.period-1)*periodLength+periodLength-finite(game.clock)),
     score:teams.map(t=>finite(t.score)),possession:game.possTeam?.idx??null,
-    teams:teams.map(t=>({idx:t.idx,name:t.name,code:t.codice||t.short,players:t.players.map(snapshotPlayer)})),
+    teams:teams.map(t=>({idx:t.idx,name:t.name,code:t.codice||t.short,
+      goalX:Number.isFinite(halfLength)&&Number.isFinite(t.dir)?halfLength*t.dir:null,players:t.players.map(snapshotPlayer)})),
     stats:(stat?.squadre||[]).map(s=>({shots:finite(s.tiri),goals:finite(s.gol),saves:finite(s.parate),
       exclusions:finite(s.espulsioni),penalties:finite(s.rigori),penaltyGoals:finite(s.rigoriGol),
       powerPlayGoals:finite(s.superioritaGol),steals:finite(s.palleRubate),interceptions:finite(s.intercetti)})),

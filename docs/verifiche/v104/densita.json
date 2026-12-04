@@ -1,0 +1,715 @@
+{
+  "seconds": 120,
+  "method": "Stessa sequenza CPU,regie parallele,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano",
+  "events": [
+    {
+      "time": 3000,
+      "type": "period_start",
+      "quiet": false
+    },
+    {
+      "time": 7216.666666666667,
+      "type": "sprint_won",
+      "quiet": false
+    },
+    {
+      "time": 8033.333333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 9633.333333333334,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 11400,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 12233.333333333334,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 13500,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 15250,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 16616.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 17650,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 18666.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 19683.333333333332,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 21150,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 23650,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 26916.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 27750,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 30866.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 32366.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 33433.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 34550,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 35316.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 35550,
+      "type": "offensive_foul",
+      "quiet": false
+    },
+    {
+      "time": 37066.666666666664,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 38700,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 43866.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 44500,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 47233.333333333336,
+      "type": "save",
+      "quiet": false
+    },
+    {
+      "time": 48166.666666666664,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 48250,
+      "type": "offensive_foul",
+      "quiet": false
+    },
+    {
+      "time": 50250,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 51466.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 52166.666666666664,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 53716.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 54383.333333333336,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 56050,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 57900,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 60633.333333333336,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 62316.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 63183.333333333336,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 63400,
+      "type": "lead_change",
+      "quiet": false
+    },
+    {
+      "time": 68833.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 70616.66666666667,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 72133.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 73466.66666666667,
+      "type": "exclusion",
+      "quiet": true
+    },
+    {
+      "time": 74083.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 74733.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 75833.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 77466.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 78183.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 79633.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 80483.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 81600,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 82433.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 83450,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 84150,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 85316.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 86733.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 87316.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 88800,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 89616.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 90266.66666666667,
+      "type": "shot_clock_low",
+      "quiet": false
+    },
+    {
+      "time": 90866.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 91583.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 92033.33333333333,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 92316.66666666667,
+      "type": "post",
+      "quiet": false
+    },
+    {
+      "time": 96650,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 97850,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 99550,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 101400,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 102500,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 103766.66666666667,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 105433.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 106683.33333333333,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 108166.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 109483.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 110316.66666666667,
+      "type": "exclusion",
+      "quiet": false
+    },
+    {
+      "time": 110816.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 112033.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 113250,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 114583.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 115433.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 116516.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 117466.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 118916.66666666667,
+      "type": "pass",
+      "quiet": false
+    }
+  ],
+  "previous": {
+    "calls": [
+      {
+        "time": 47266.666666666664,
+        "text": "Il portiere si oppone al tentativo!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "duration": 1.56,
+        "playedMs": 983.3333333333358,
+        "chainId": "match:1:shot:23"
+      },
+      {
+        "time": 63516.666666666664,
+        "text": "Gol! È la rete del vantaggio.",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "duration": 1.512,
+        "playedMs": 1512,
+        "chainId": "match:1:shot:34"
+      },
+      {
+        "time": 73516.66666666667,
+        "text": "Il direttore di gara indica l’espulsione temporanea.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "duration": 2.448,
+        "playedMs": 2448,
+        "chainId": "match:1:shot:34"
+      },
+      {
+        "time": 106766.66666666667,
+        "text": "Fischiato un fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:shot:56"
+      },
+      {
+        "time": 110516.66666666667,
+        "text": "Fischio arbitrale, arriva un’espulsione.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "duration": 1.8,
+        "playedMs": 1800,
+        "chainId": "match:1:shot:56"
+      }
+    ],
+    "peak": 1,
+    "spoken": 5,
+    "callsPerMinute": 2.5,
+    "speechSeconds": 7.871333333333335,
+    "byEvent": {
+      "save": 1,
+      "lead_change": 1,
+      "exclusion": 2,
+      "ordinary_foul": 1
+    }
+  },
+  "current": {
+    "calls": [
+      {
+        "time": 3016.6666666666665,
+        "text": "Comincia il periodo.",
+        "speaker": "play_by_play",
+        "event": "period_start",
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:event:1"
+      },
+      {
+        "time": 7266.666666666667,
+        "text": "Pallone conquistato allo scatto.",
+        "speaker": "play_by_play",
+        "event": "sprint_won",
+        "duration": 1.536,
+        "playedMs": 1536,
+        "chainId": "match:1:event:2"
+      },
+      {
+        "time": 9766.666666666666,
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:2"
+      },
+      {
+        "time": 15266.666666666666,
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:6"
+      },
+      {
+        "time": 21266.666666666668,
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:11"
+      },
+      {
+        "time": 27016.666666666668,
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:13"
+      },
+      {
+        "time": 34766.666666666664,
+        "text": "Cambia lato.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.032,
+        "playedMs": 783.3333333333358,
+        "chainId": "match:1:pass:18"
+      },
+      {
+        "time": 44016.666666666664,
+        "text": "Passaggio lungo.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 0.984,
+        "playedMs": 984,
+        "chainId": "match:1:pass:22"
+      },
+      {
+        "time": 47266.666666666664,
+        "text": "Si oppone il portiere!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "duration": 1.536,
+        "playedMs": 983.3333333333358,
+        "chainId": "match:1:shot:23"
+      },
+      {
+        "time": 56266.666666666664,
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:30"
+      },
+      {
+        "time": 62516.666666666664,
+        "text": "Riceve al centro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.056,
+        "playedMs": 883.3333333333358,
+        "chainId": "match:1:pass:33"
+      },
+      {
+        "time": 63516.666666666664,
+        "text": "Gol! È la rete del vantaggio.",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "duration": 1.512,
+        "playedMs": 1512,
+        "chainId": "match:1:shot:34"
+      },
+      {
+        "time": 69016.66666666667,
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:35"
+      },
+      {
+        "time": 73516.66666666667,
+        "text": "Fischio arbitrale, arriva un’espulsione.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "duration": 1.8,
+        "playedMs": 1800,
+        "chainId": "match:1:shot:34"
+      },
+      {
+        "time": 76266.66666666667,
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:40"
+      },
+      {
+        "time": 81766.66666666667,
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:45"
+      },
+      {
+        "time": 92266.66666666667,
+        "text": "Tira!",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "duration": 0.528,
+        "playedMs": 528,
+        "chainId": "match:1:shot:56"
+      },
+      {
+        "time": 93766.66666666667,
+        "text": "Palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "duration": 0.864,
+        "playedMs": 566.666666666657,
+        "chainId": "match:1:shot:56"
+      },
+      {
+        "time": 101516.66666666667,
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:60"
+      },
+      {
+        "time": 106766.66666666667,
+        "text": "Fallo, si riparte da qui.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:shot:56"
+      },
+      {
+        "time": 110516.66666666667,
+        "text": "Il direttore di gara indica l’espulsione temporanea.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "duration": 2.448,
+        "playedMs": 2448,
+        "chainId": "match:1:shot:56"
+      },
+      {
+        "time": 113766.66666666667,
+        "text": "La palla torna fuori.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.104,
+        "playedMs": 1104,
+        "chainId": "match:1:pass:68"
+      },
+      {
+        "time": 119016.66666666667,
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "duration": 1.2,
+        "playedMs": 983.3333333333285,
+        "chainId": "match:1:pass:73"
+      }
+    ],
+    "peak": 1,
+    "spoken": 23,
+    "callsPerMinute": 11.5,
+    "speechSeconds": 27.64799999999999,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 14,
+      "save": 1,
+      "lead_change": 1,
+      "exclusion": 2,
+      "shot": 1,
+      "post": 1,
+      "ordinary_foul": 1
+    }
+  },
+  "score": [
+    1,
+    0
+  ]
+}

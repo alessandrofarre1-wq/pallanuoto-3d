@@ -10,6 +10,11 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.05 — telecronaca più presente (Codex)
+
+Ale sentiva poche chiamate. 58 clip locali Algieba/Orus, 26 riusate e 32 nuove; passaggi ricevuti, tiri, legni, scatto e ulteriori sanzioni; analisi collegate in finestre tranquille, nuovi cooldown e priorità. Contesto/adapter/regia/engine/memoria/avvio, sidecar/manifest/audio e test aggiornati. Primo candidato: stesso flusso120s 5→23 chiamate, 1.075.352B MP3, cache14.923.272B; locale104/104 eCI105/105 PASS su0cb64f0. Durante la chiusura unitaPR87: mantenuto tutto il suo codice, risolto il solo conflitto documentale e alzata la versione1.5.0. Verifiche combinate finali nellaPR88, [rapporto](versioni/v105-telecronaca-continua.md). Superati26clip/cooldown unico120s/B solo in pausa. Non fatto: nomi/statistiche/competizioni pronunciate, audio massivo, ascolto esteso e iPhone fisico. Nessun merge/deploy dellaPR88.
+
+
 - **v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code, 04/12/2026):** Ale manda il pacchetto
   `water-polo-player-claude-code-v12.zip`: «è un nuovo modello che ha anche delle esultanze. Verifica se è meglio o peggio di quello
   che c'è già montato e nel caso procedi con la sostituzione»; «un modello con più alta definizione da usare nei replay e in

@@ -1,0 +1,25 @@
+PASS una sola voce; seconda frase attende la fine della prima
+PASS callback osservativo accoda soltanto; selezione e voce attendono il pump indipendente
+PASS presa o nuovo lancio rendono obsoleto il tiro in coda anche senza cambio possesso
+PASS gol interrompe analisi, elimina vecchio tiro e ignora callback tardiva
+PASS TTL elimina intervento in coda, non tronca una frase già iniziata
+PASS tutti i fatti richiesti devono essere espliciti, anche in modalità allow
+PASS nessun placeholder sconosciuto o dato non finito raggiunge la voce
+PASS snapshot di punteggio e identità restano coerenti; una nuova rete rende vecchia la frase
+PASS cooldown di frase e famiglia; una diversa famiglia rimane disponibile
+PASS silenzio misurato dalla fine reale del clip; urgenza gol può interromperlo
+PASS B risponde soltanto alla stessa catena in pausa/replay, mai prima della chiamata A
+PASS pausa tecnica, disabilitazione, menu, reset e dispose fermano voce e coda
+PASS cambio possesso/tempo/partita elimina tiro obsoleto; gol tollera ripresa breve
+PASS fine partita usa il risultato definitivo e non riparte dopo dispose
+PASS asset assente: tenta una variante intera compatibile; assenza totale resta silenziosa
+PASS errore sincrono di output non registra un intervento pronunciato
+PASS scheduler regge callback di fine sincrona e reset rientrante senza sorgenti orfane
+PASS code, memoria e debug sono limitati; lo stesso evento non viene detto due volte
+PASS sequenza deterministica privata; nessun consumo del caso del gioco
+PASS frequenza limita le chiamate ordinarie ma non sopprime un gol
+PASS la quota B converge senza imporre voce tecnica alle azioni concitate
+PASS replay con nuovo ID: B risponde al gol della stessa catena usando il pacchetto reale
+PASS un nuovo rigore finale risolto rende obsoleti punteggio e tentativo, anche a reti regolari ferme
+PASS rigore urgente interrompe B; una chiamata ordinaria attende senza tagliare l’analisi
+{"cases":24,"benchmark":{"events":150,"p50Ms":0.217,"p95Ms":0.516,"maxMs":3.153},"bounded":{"queue":0,"debug":128,"memory":0}}

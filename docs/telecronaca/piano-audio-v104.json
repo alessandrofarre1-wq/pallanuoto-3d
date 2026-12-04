@@ -1,0 +1,685 @@
+{
+  "schemaVersion": 1,
+  "version": "v1.04",
+  "status": "prepared-not-generated",
+  "decisionDate": "2026-12-04",
+  "purpose": "Estensione limitata di32frasi intere; le26clip precedenti restano identiche.",
+  "model": "google/gemini-3.8-flash-tts",
+  "language": "it",
+  "voiceDecision": "docs/telecronaca/voci-scelte.md",
+  "phraseCatalog": "src/telecronaca/dati/frasi-audio-v104.json",
+  "speakers": {
+    "play_by_play": {
+      "voice": "Algieba",
+      "targetShare": 0.7
+    },
+    "analyst": {
+      "voice": "Orus",
+      "targetShare": 0.3
+    }
+  },
+  "counts": {
+    "total": 32,
+    "bySpeaker": {
+      "play_by_play": 26,
+      "analyst": 6
+    }
+  },
+  "generation": {
+    "unit": "Una richiesta e una clip per enunciato intero; nessun assemblaggio di parole, nomi o numeri.",
+    "actionCallTargetSeconds": {
+      "min": 1,
+      "max": 3,
+      "measured": false
+    },
+    "direction": "Italiano naturale, tono sobrio, ritmo vivace. Algieba descrive il fatto, Orus risponde nelle pause. Intensità high energica e contenuta, nessun urlo prolungato. Non accelerare artificialmente frasi lunghe.",
+    "measureAfterGeneration": [
+      "duration",
+      "bytes",
+      "sha256",
+      "text-voice-event-correspondence",
+      "listening"
+    ],
+    "assetsCreated": false
+  },
+  "editorialRules": {
+    "requiredFacts": "Guardie esatte del motore; fatto assente equivale a falso. Le frasi riusate conservano ID, testo, ruolo, famiglia, binding e guardie del catalogo v101.",
+    "variables": "Nessun placeholder in queste26frasi. Nomi, squadre, tempi e punteggi non vengono composti né inventati.",
+    "ordinaryFoul": "ordinary_foul viene emesso solo dalla notifica nativa Fallo, fuori dalla serie di rigori. Il tipo evento è la guardia; l’adapter non pubblica fatti specifici aggiuntivi. Le due chiamate restano sul solo fischio di fallo.",
+    "analyst": "Intervento di principio dopo passaggi effettivi confermati, solo dopo A nella stessa catena, in fase live tranquilla verificata; si interrompe su tiro, pericolo o fischio.",
+    "families": "Le famiglie delle risposte B differiscono dalla chiamata A per consentire il seguito nella pausa senza aggirare il cooldown delle varianti della stessa famiglia.",
+    "selection": "70/30 è una quota morbida degli interventi.19/7 è la composizione del catalogo, non una promessa della distribuzione ascoltata. Il pool gol ha4chiamate A e2risposte B contestuali.",
+    "content": "Varianti semantiche dove esistono fatti distintivi: pareggio, passaggio in vantaggio, allungo a due gol, respinta confermata, sanzione temporanea e timeout nel finale. Le alternative lessicali di fallo/replay restano essenziali, senza inventare una lettura tattica.",
+    "replayShot": "Il testo sul momento del tiro è limitato al replay nativo del gol, creato da segnalaGolReplay in src/replay.js; non afferma un cambio di ripresa o un dettaglio tecnico non esposto."
+  },
+  "runtimeScope": {
+    "nativeEvents": [
+      "goal",
+      "save",
+      "ordinary_foul",
+      "offensive_foul",
+      "exclusion",
+      "penalty_awarded",
+      "timeout",
+      "replay",
+      "period_end",
+      "match_end"
+    ],
+    "goalAlternatives": "Le frasi goal sono utilizzabili anche sugli eventi che espongono alternativeTypes goal; le guardie di pareggio/allungo restano obbligatorie.",
+    "notIncluded": [
+      "pass",
+      "shot",
+      "shot_clock_low",
+      "second_personal_foul",
+      "third_personal_foul",
+      "penalty_saved",
+      "match_end_draw",
+      "shootout_win"
+    ],
+    "coverageNotes": [
+      "I due testi exclusion coprono il tipo nativo exclusion. Il secondo e terzo personale hanno tipi distinti e restano fuori da questo primo pacchetto.",
+      "La chiamata match_end non copre pareggio o vittoria ai rigori.",
+      "Orus su replay parte solo quando il replay attivo è collegato a una chiamata A realmente ascoltata.",
+      "Alcune varianti con guardie aggiuntive rimangono in silenzio quando il fatto non è osservato."
+    ]
+  },
+  "clips": [
+    {
+      "id": "w7v104_pass_play_by_play_001",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Fa girare la palla.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_002",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Si appoggia al compagno.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_002",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_003",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Prosegue la circolazione.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_003",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_004",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Pallone sul perimetro.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_004",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_005",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Cambia lato.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_005",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_006",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Passaggio lungo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_006",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_007",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Riceve al centro.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_007",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_play_by_play_008",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La palla torna fuori.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_pass_play_by_play_008",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_pass_analyst_001",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "La circolazione serve a cercare spazio.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_001",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_pass_analyst_002",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Contano velocità e precisione nei passaggi.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_002",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_pass_analyst_003",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Meglio un appoggio sicuro che un pallone forzato.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_003",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_pass_analyst_004",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Chi riceve deve avere già una soluzione.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_004",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_pass_analyst_005",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "La precisione dei passaggi resta fondamentale.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_005",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_pass_analyst_006",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Senza palla bisogna offrire un nuovo appoggio.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "phraseId": "w7v104_pass_analyst_006",
+      "voice": "Orus"
+    },
+    {
+      "id": "w7v104_shot_play_by_play_001",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Tira!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_shot_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_shot_play_by_play_002",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Ci prova!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_shot_play_by_play_002",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_shot_lob_play_by_play_001",
+      "event": "shot_lob",
+      "speaker": "play_by_play",
+      "text": "Prova la palombella.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_shot_lob_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_shot_beduina_play_by_play_001",
+      "event": "shot_beduina",
+      "speaker": "play_by_play",
+      "text": "Tenta la beduina.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gestureIsBeduina"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_shot_beduina_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_post_hit_play_by_play_001",
+      "event": "post",
+      "speaker": "play_by_play",
+      "text": "Palo!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:frame",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_post_hit_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_crossbar_hit_play_by_play_001",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "text": "Traversa!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:frame",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_crossbar_hit_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_second_personal_foul_play_by_play_001",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Secondo fallo personale.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:second_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_second_personal_foul_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_third_personal_foul_play_by_play_001",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Terzo fallo personale. Partita finita per lui.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:third_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_third_personal_foul_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_penalty_saved_play_by_play_001",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Rigore parato!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:penalty_saved",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_penalty_saved_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_period_start_play_by_play_001",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Comincia il periodo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_period_start_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_period_start_play_by_play_002",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Si riparte per un nuovo tempo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_period_start_play_by_play_002",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_sprint_won_play_by_play_001",
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "Pallone conquistato allo scatto.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:sprint_won",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_sprint_won_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_001",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "C’è un fallo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_ordinary_foul_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_002",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Interviene l’arbitro. È fallo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_ordinary_foul_play_by_play_002",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_003",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo, si riparte da qui.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_ordinary_foul_play_by_play_003",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_save_play_by_play_001",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere blocca.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_save_play_by_play_001",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_save_play_by_play_002",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Respinta del portiere.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_save_play_by_play_002",
+      "voice": "Algieba"
+    },
+    {
+      "id": "w7v104_save_play_by_play_003",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "C’è la parata!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v104_save_play_by_play_003",
+      "voice": "Algieba"
+    }
+  ],
+  "editorialFreeze": {
+    "status": "texts-final",
+    "date": "2026-12-04",
+    "note": "26testi definitivi dopo revisione root: quattro chiamate A di gol, sette risposte B, nessun ulteriore cambiamento del testo previsto durante la generazione."
+  }
+}

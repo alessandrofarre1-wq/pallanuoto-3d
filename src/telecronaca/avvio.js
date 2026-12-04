@@ -2,11 +2,12 @@
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
 
-const FREQUENZE = Object.freeze({
-  discreta: { minGapMs: 2600, analystGapMs: 3800, maxPerMinute: 7 },
-  normale: { minGapMs: 1400, analystGapMs: 2800, maxPerMinute: 12 },
-  vivace: { minGapMs: 850, analystGapMs: 2000, maxPerMinute: 17 },
+export const FREQUENZE = Object.freeze({
+  discreta: { minGapMs: 1700, analystGapMs: 2800, maxPerMinute: 12 },
+  normale: { minGapMs: 750, analystGapMs: 1600, maxPerMinute: 22 },
+  vivace: { minGapMs: 450, analystGapMs: 1200, maxPerMinute: 28 },
 });
+export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000 });
 const CHIAVE = 'waterpolo7-telecronaca-v1';
 export function leggiPreferenze(storage) {
   let saved;
@@ -40,7 +41,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   const panel = document.createElement('section');
   panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni';
   panel.innerHTML = `<h3>Telecronaca · Algieba e Orus</h3>
-    <label class="tc-riga"><span>Voci registrate <small>Primo pacchetto · copertura limitata</small></span><input id="tcAttiva" type="checkbox"></label>
+    <label class="tc-riga"><span>Voci registrate <small>Azioni, passaggi e commento tecnico</small></span><input id="tcAttiva" type="checkbox"></label>
     <label class="tc-riga" for="tcVolume">Volume <input id="tcVolume" type="range" min="0" max="100" step="5"></label>
     <label class="tc-riga" for="tcFrequenza">Frequenza <select id="tcFrequenza"><option value="discreta">Discreta</option><option value="normale">Normale</option><option value="vivace">Vivace</option></select></label>
     <p id="tcStato" role="status" aria-live="polite"></p>
@@ -88,7 +89,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     loading = (async () => {
       const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v102.json'), import('./dati/audio-v102.json'),
+        import('./dati/frasi-audio-v104.json'), import('./dati/audio-v104.json'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
@@ -96,7 +97,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const engine = createCommentaryEngine({ phrases: frasiRegistrate(catalog.default.phrases, manifest.default.clips), clock, output: audio,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nel pump del timer indipendente.
-        config: { autoPump: false, ...FREQUENZE[preferences.frequency] } });
+        config: { autoPump: false, familyCooldownMs: FAMIGLIE, ...FREQUENZE[preferences.frequency] } });
       let matchId;
       const adapter = createCommentaryAdapter({ now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
         onContext(context) {

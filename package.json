@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -140,7 +140,9 @@
     "telecronaca-catalogo": "node strumenti/prepara-telecronaca.mjs --check",
     "telecronaca-adapter": "node tests/telecronaca-adapter-v101.mjs",
     "telecronaca-importa": "node tests/telecronaca-importa-v102.mjs",
-    "telecronaca-runtime": "node tests/telecronaca-runtime-v102.mjs"
+    "telecronaca-runtime": "node tests/telecronaca-runtime-v102.mjs",
+    "telecronaca-continuita": "node tests/telecronaca-continuita-v104.mjs",
+    "telecronaca-densita": "node tests/telecronaca-densita-v104.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

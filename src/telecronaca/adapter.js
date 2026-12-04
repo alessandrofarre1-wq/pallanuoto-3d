@@ -17,6 +17,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
   let state=null,sequence=0,disposed=false,fullHistory=false,previousScore=null;
   let lastShot=null,lastPass=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
+  let observedPossession=null,confirmedPasses=0,observedPeriod=null;
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
   const safe=f=>(...args)=>{if(disposed)return;try{return f(...args);}catch(e){report('adapter-error',{message:String(e)});}};
   function read(){
@@ -26,7 +27,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       fullHistory=snapshot.period===1&&snapshot.gameTime<=0.01&&snapshot.score.every(n=>n===0);
       previousScore=snapshot.score.slice();lastShot=null;lastPass=null;pendingSave=null;
       runTeam=null;run=0;maxMargins=[0,0];lastReplay=null;ended=false;shotWarningPossession=null;sequence=0;
+      observedPossession=null;confirmedPasses=0;observedPeriod=null;
     }
+    if(snapshot.period!==observedPeriod||(snapshot.possession!=null&&snapshot.possession!==observedPossession))confirmedPasses=0;
+    if(snapshot.possession!=null)observedPossession=snapshot.possession;
+    observedPeriod=snapshot.period;
     state=frozen({...snapshot,fullHistory});
     onContext(state);
     return state;
@@ -63,7 +68,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       team:penalty?pending.shot?.shooter.team:pending.goalkeeper.team,priority:60,
       chainId:pending.shot?.chainId,ttl:3500,facts:[
         'shot.goalkeeperContactConfirmed','contact.playerIsGoalkeeper','shot.finalOutcomeResolved','shot.finalOutcomeNoGoal',
-        ...(pending.rebound?['save.actualReboundNotHeld']:[]),...(penalty?['shot.wasRegulationPenalty']:[])]});
+        ...(pending.rebound?['save.actualReboundNotHeld']:[]),
+        ...(pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
+        ...(penalty?['shot.wasRegulationPenalty']:[])]});
   }
   function shotReleased(payload){
     read();
@@ -90,9 +97,21 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     // reusable body ID. A missing release is deliberately not called a pass.
     if(payload.passRevision!=null&&lastPass?.revision===payload.passRevision&&
       payload.receiver.team===lastPass.shooter.team&&lastPass.shooter.identity){
+      confirmedPasses++;
+      const from=lastPass.shooter,to=payload.receiver,goalX=teamOf(state,to.team)?.goalX;
+      const facts=['pass.receptionConfirmed','pass.sameSequenceIdentity'];
+      if(confirmedPasses>=2)facts.push('pass.circulationEstablished');
+      if(Math.hypot(to.x-from.x,to.z-from.z)>=7)facts.push('pass.longConfirmed');
+      if(from.z*to.z<0&&Math.abs(to.z-from.z)>=5)facts.push('pass.crossedWidth');
+      if(Number.isFinite(goalX)){
+        const before=Math.abs(goalX-from.x),after=Math.abs(goalX-to.x);
+        if(after>=6)facts.push('pass.perimeterReception');
+        if(after<=4.2&&Math.abs(to.z)<=2.5)facts.push('pass.centerReception');
+        if(before<=4.2&&after>=6)facts.push('pass.returnedOutside');
+      }
       emit('pass',{actor:lastPass.shooter,receiver:payload.receiver,team:payload.receiver.team,
         chainId:`${state.matchId}:pass:${lastPass.revision}`,ttl:1600,
-        facts:['pass.receptionConfirmed','pass.sameSequenceIdentity']});
+        facts});
     }
     lastPass=null;
   }

@@ -1,0 +1,1199 @@
+{
+  "schemaVersion": 1,
+  "version": "v1.04",
+  "purpose": "58 frasi intere locali: 26 riusate senza ricodifica, 32 nuove; fatti verificati e analisi nelle finestre tranquille.",
+  "sourceCatalog": "src/telecronaca/dati/catalogo-v101.json",
+  "sourceSha256": "bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3",
+  "phrases": [
+    {
+      "id": "goal_471",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Pallone in fondo alla rete!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_goal_score_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È gol! Battuto il portiere.",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_goal_level_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Questa rete riporta le squadre in parità.",
+      "variables": [],
+      "family": "v102:goal:level-analysis",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v102_goal_two_margin_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La rete porta il vantaggio a due gol.",
+      "variables": [],
+      "family": "v102:goal:two-margin-analysis",
+      "requiredFacts": [
+        "goal.confirmed",
+        "lead_extended",
+        "two_goal_gap"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v102_goal_equalizer_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol! Arriva il pareggio.",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_goal_lead_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol! È la rete del vantaggio.",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "save_467",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il portiere si oppone al tentativo!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "save_530",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Si oppone il portiere!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_save_rebound_001",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Parata, il portiere respinge!",
+      "variables": [],
+      "family": "v015:save:2506d86cb4",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_ordinary_foul_001",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Fischiato un fallo.",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_ordinary_foul_002",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "L’arbitro fischia fallo.",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "offensive_foul_017",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fallo in attacco, pallone agli avversari.",
+      "variables": [],
+      "family": "v015:offensive_foul:f7ce49f509",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "offensive_foul_556",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "L’arbitro fischia contro chi attacca.",
+      "variables": [],
+      "family": "v015:offensive_foul:f7ce49f509",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "exclusion_548",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fischio arbitrale, arriva un’espulsione.",
+      "variables": [],
+      "family": "v015:exclusion:fc55aaaedf",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "exclusion_481",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il direttore di gara indica l’espulsione temporanea.",
+      "variables": [],
+      "family": "v015:exclusion:e3706a2c30",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "penalty_awarded_131",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "L’arbitro indica i cinque metri!",
+      "variables": [],
+      "family": "v015:penalty_awarded:e82c5e7e19",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "penalty_awarded_132",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Ci sarà un tiro di rigore.",
+      "variables": [],
+      "family": "v015:penalty_awarded:e82c5e7e19",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_timeout_pause_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Timeout, il gioco si ferma.",
+      "variables": [],
+      "family": "v015:timeout:f83d8c1815",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_timeout_request_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "La panchina chiama il timeout.",
+      "variables": [],
+      "family": "v015:timeout:f83d8c1815",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_timeout_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Una pausa per preparare la ripresa.",
+      "variables": [],
+      "family": "v102:timeout:pause-analysis",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v102_timeout_late_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il timeout arriva nel finale di partita.",
+      "variables": [],
+      "family": "v102:timeout:late-analysis",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "replay_064",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Rivediamo come si è sviluppata l'azione.",
+      "variables": [],
+      "family": "v015:replay:general",
+      "requiredFacts": [
+        "replay.actualPlaybackActive"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v101_replay_182",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Riguardiamo lo sviluppo dell’azione.",
+      "variables": [],
+      "family": "replay",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v102_replay_same_action_001",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Torniamo sul momento del tiro.",
+      "variables": [],
+      "family": "v102:replay:same-action",
+      "requiredFacts": [
+        "replay.actualPlaybackActive"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "period_end_562",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Si chiude qui il periodo.",
+      "variables": [],
+      "family": "v015:period_end:d98f2a8646",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty"
+      ],
+      "bindings": {},
+      "mode": "allow",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v102_match_end_001",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La partita è finita.",
+      "variables": [],
+      "family": "v102:match-end",
+      "requiredFacts": [
+        "match.finalResultConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_001",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Fa girare la palla.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_002",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Si appoggia al compagno.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_003",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Prosegue la circolazione.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_004",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Pallone sul perimetro.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_005",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Cambia lato.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_006",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Passaggio lungo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_007",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Riceve al centro.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_play_by_play_008",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La palla torna fuori.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_pass_analyst_001",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "La circolazione serve a cercare spazio.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_pass_analyst_002",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Contano velocità e precisione nei passaggi.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_pass_analyst_003",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Meglio un appoggio sicuro che un pallone forzato.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_pass_analyst_004",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Chi riceve deve avere già una soluzione.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_pass_analyst_005",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "La precisione dei passaggi resta fondamentale.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_pass_analyst_006",
+      "event": "pass",
+      "speaker": "analyst",
+      "text": "Senza palla bisogna offrire un nuovo appoggio.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000
+    },
+    {
+      "id": "w7v104_shot_play_by_play_001",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Tira!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_shot_play_by_play_002",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Ci prova!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_shot_lob_play_by_play_001",
+      "event": "shot_lob",
+      "speaker": "play_by_play",
+      "text": "Prova la palombella.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_shot_beduina_play_by_play_001",
+      "event": "shot_beduina",
+      "speaker": "play_by_play",
+      "text": "Tenta la beduina.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gestureIsBeduina"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_post_hit_play_by_play_001",
+      "event": "post",
+      "speaker": "play_by_play",
+      "text": "Palo!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:frame",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_crossbar_hit_play_by_play_001",
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "text": "Traversa!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:frame",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_second_personal_foul_play_by_play_001",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Secondo fallo personale.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:second_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_third_personal_foul_play_by_play_001",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Terzo fallo personale. Partita finita per lui.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v104:third_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_penalty_saved_play_by_play_001",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Rigore parato!",
+      "intensity": "high",
+      "variables": [],
+      "family": "v104:penalty_saved",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_period_start_play_by_play_001",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Comincia il periodo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_period_start_play_by_play_002",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Si riparte per un nuovo tempo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_sprint_won_play_by_play_001",
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "Pallone conquistato allo scatto.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v104:sprint_won",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_001",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "C’è un fallo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_002",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Interviene l’arbitro. È fallo.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_ordinary_foul_play_by_play_003",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo, si riparte da qui.",
+      "intensity": "low",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_save_play_by_play_001",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere blocca.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_save_play_by_play_002",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Respinta del portiere.",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    },
+    {
+      "id": "w7v104_save_play_by_play_003",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "C’è la parata!",
+      "intensity": "medium",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000
+    }
+  ],
+  "provenance": {
+    "goal_471": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "goal_471"
+    },
+    "w7v102_goal_score_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_goal_level_analysis_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_goal_two_margin_analysis_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "save_467": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "save_467"
+    },
+    "save_530": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "save_530"
+    },
+    "w7v102_save_rebound_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_ordinary_foul_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_ordinary_foul_002": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "offensive_foul_017": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "offensive_foul_017"
+    },
+    "offensive_foul_556": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "offensive_foul_556"
+    },
+    "exclusion_548": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "exclusion_548"
+    },
+    "exclusion_481": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "exclusion_481"
+    },
+    "penalty_awarded_131": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "penalty_awarded_131"
+    },
+    "penalty_awarded_132": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "penalty_awarded_132"
+    },
+    "w7v102_timeout_pause_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_timeout_request_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_timeout_analysis_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_timeout_late_analysis_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "replay_064": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "replay_064"
+    },
+    "w7v101_replay_182": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "w7v101_replay_182"
+    },
+    "w7v102_replay_same_action_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "period_end_562": {
+      "type": "catalog-reuse",
+      "path": "src/telecronaca/dati/catalogo-v101.json",
+      "phraseId": "period_end_562"
+    },
+    "w7v102_match_end_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_goal_equalizer_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v102_goal_lead_001": {
+      "type": "v102-editorial",
+      "path": "src/telecronaca/dati/frasi-audio-v102.json"
+    },
+    "w7v104_pass_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_003": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_004": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_005": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_006": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_007": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_play_by_play_008": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_003": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_004": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_005": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_pass_analyst_006": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_shot_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_shot_play_by_play_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_shot_lob_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_shot_beduina_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_post_hit_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_crossbar_hit_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_second_personal_foul_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_third_personal_foul_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_penalty_saved_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_period_start_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_period_start_play_by_play_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_sprint_won_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_ordinary_foul_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_ordinary_foul_play_by_play_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_ordinary_foul_play_by_play_003": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_save_play_by_play_001": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_save_play_by_play_002": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    },
+    "w7v104_save_play_by_play_003": {
+      "type": "v104-editorial",
+      "path": "docs/telecronaca/piano-audio-v104.json"
+    }
+  }
+}
