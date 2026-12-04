@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.03). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.04). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -41,7 +41,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
-  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `lotta-foglio`).
+  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `lotta-foglio`,
+  `esultanze-foglio` per le sette esultanze: bacino, gambe, salti delle ossa, camera e mani che battono l'acqua).
 - **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
   `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
   prendono dalla tela (`__ridisegna()` + `toDataURL`); un gol in una scena fa partire il replay che congela il gioco
@@ -54,7 +55,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle
   regole, `curl` sì.
 - **Ambiente**: npm funziona, cdnjs no; Blender si usa come modulo Python (`pip install bpy`) per i modelli
-  (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui.
+  (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui (nella
+  v1.04 l'ha chiesto per bocca e denti del pacchetto v12: prove del modello in `rig-mani-v073`, nessuna prova delle espressioni).
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
@@ -67,7 +69,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Comandi: `input.js`, `controllo.js`. Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
-  `replay.js` e `replay-camera.js`, `esultanza-vista.js` e `corpo-hd.js` (primo piano dell'esultanza), `dintorni.js`, `sottacqua.js`,
+  `replay.js` e `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js` ed `esultanza-registrata.js`
+  con `dati/esultanze-v12.js` (primo piano e sette esultanze registrate), `dintorni.js`, `sottacqua.js`,
   `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
 - Telecronaca dinamica (prova v1.01): `telecronaca/avvio.js`, `adapter.js`, `contesto.js`, `segnali.js`, `engine.js`,
@@ -89,11 +92,12 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Replay del gol v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto
   tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): 10,6 s, saltabili dall'esultanza in poi.
   Rete in diretta 0,6 s; esultanza dal vivo fino a 2,4 s (dentro i 2,6 s regolamentari del gol: il mondo continua) in primo piano a
-  pelo d'acqua davanti al viso del marcatore (niente primo piano se è stato sostituito o a partita finita); replay a mondo fermo di
+  pelo d'acqua davanti al viso del marcatore, che esulta con una delle sette esultanze registrate (v1.04, sotto in Grafica; niente
+  primo piano se è stato sostituito o a partita finita); replay a mondo fermo di
   7 s in tre riprese dello stesso gesto, ognuna dal rilascio alla rete: TV 2,8 s (orbita di circa 32° che scende), linea di tiro
   2,2 s (bassa dietro il tiratore, lontana dall'angolatura della TV), dalla porta 2,0 s (camera sempre sopra la vasca); lampo a ogni stacco,
   sigla con il logo prima e dopo il replay; poi 1,2 s di ripresa. Sovrimpressione GOL nell'esultanza, REPLAY con «2/3 · LINEA DI
-  TIRO» e tacche nel replay. Risultato e premiazione aspettano diretta e replay. Prove `npm run replay` e `npm run replay-ui`. La
+  TIRO» e tacche nel replay. Risultato e premiazione aspettano diretta e replay. Prove `npm run replay` (i 18 casi passano a turno le sette esultanze) e `npm run replay-ui`. La
   camera misura il raggio grafico effettivo: palla almeno 4 px CSS in ogni ripresa, testa, mano e palla fuori dalle
   sovrimpressioni, viso dell'esultanza almeno 2× rispetto all'azione TV. La scala cartoon comune di palla e corpi viene dalle
   proporzioni, non dal test del replay; FOV conservato.
@@ -212,7 +216,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Portiere v0.71: il sorteggio decide il tentativo, non una presa senza contatto. Sagoma numerica condivisa con il disegno, sweep3D e reazione/velocità delle mani limitate; corpo/testa respingono, le prese ravvicinate richiedono la mano e sono rare. Stesse regole per le due squadre. Proporzioni v0.72: campo25×20m, porta3×0,90m e palla22,12cm nello stesso mondo. Scala delle giuntureVIS1,45→1,10: modello base2,547→1,932m in bind, profili individuali conservati. Sagoma/mani del portiere, palla sul palmo, ombra e contatto acqua seguono il corpo. Il punto fisico di lancio segue necessariamente la nuova altezza; tempi e velocità del tiro conservati.
 - Traiettorie v0.71: palombella più tesa (CPU dopo una finta, nessun nuovo obbligo umano); forte alto verso le quadrelle con rotazione da tiro, mirino nominale coerente e suono sordo solo su urto reale palo/traversa. Rimbalzo mirato prima del portiere dalla fisica dell’acqua, solo con distanza/spazio adatti. Parametri in `TRAIETTORIE_TIRO`. Il corpo del portiere segue la stessa lettura delle mani, anche sui tiri deviati ancora in arrivo; aspetta la propria reazione e non anticipa il lato vero. Fattore rigore0,41→0,7 per la sola lettura, non per assegnare una parata:188/240gol nel controllo,78,3%; coefficienti globali di precisione/potenza conservati.
 - Tiro classico v0.72: gambe asimmetriche con perno controlaterale e dominante arretrata, anche che anticipano il braccio, core e mano libera (spazzata→trazione), gomito alto. Solo disegno su ossa esistenti; posa fisica, polso/frusta e tempi conservati. Fonte Solum2008 nel rapporto; non è un riferimento regolamentare.
-- Tiro Plask v0.74: `grafica/tiro-plask-vista` applica solo disegno dopo `muoviCorpo`/mani; piedi/punte e dita inclusi, assi calibrati, mancino speculare senza scala negativa. Originale6,917s integro nel ramo di consegna; i dati comprendono tutta la sequenza1/60–6,917s, esclusa solo la Tpose artificiale a0;415pose/52ossa. Dalla v0.77 nella tenuta umana si raccorda la posa in acqua alla carica senza attraversare accelerato il prefisso; parte registrata di rilascio conservata, percorso CPU/diretto precedente invariato. Solo tre ossa del braccio raccordate5,9–6,1s dove la mano esce dal video; rilascio originale non misurabile. Tempi fisici e carica0,9s conservati. Esultanza: palmo davanti e polso quasi neutro, nessun cambio al modello. Volto rimandato da Ale. Dettagli nel rapporto v0.74. Dalla v0.87 nella tenuta e nella carica il palmo della posa si corregge verso la regola della mano (finte v0.87).
+- Tiro Plask v0.74: `grafica/tiro-plask-vista` applica solo disegno dopo `muoviCorpo`/mani; piedi/punte e dita inclusi, assi calibrati, mancino speculare senza scala negativa. Originale6,917s integro nel ramo di consegna; i dati comprendono tutta la sequenza1/60–6,917s, esclusa solo la Tpose artificiale a0;415pose/52ossa. Dalla v0.77 nella tenuta umana si raccorda la posa in acqua alla carica senza attraversare accelerato il prefisso; parte registrata di rilascio conservata, percorso CPU/diretto precedente invariato. Solo tre ossa del braccio raccordate5,9–6,1s dove la mano esce dal video; rilascio originale non misurabile. Tempi fisici e carica0,9s conservati. Esultanza: palmo davanti e polso quasi neutro, nessun cambio al modello (fino alla v1.02; dalla v1.04 palmo e polso delle clip registrate, prova `esultanza-mano`). Volto rimandato da Ale fino alla v1.04 (viso del pacchetto v12). Dettagli nel rapporto v0.74. Dalla v0.87 nella tenuta e nella carica il palmo della posa si corregge verso la regola della mano (finte v0.87).
 - Beduina e sciarpa v0.99 (Ale: «totalmente scoordinati e innaturali; il braccio, il polso e la mano si muovono in modo innaturale»;
   `grafica/schiena-vista.js`, `SCHIENA_VISTA`, solo disegno): linea del tempo propria dalla presa al rilascio e alla chiusura, pose nel
   sistema del busto (il busto guida), palmo dalla rotazione naturale dell'avambraccio attorno al gomito (`palmoDaGomito`, mai
@@ -326,7 +330,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   giocatore e per il computer (che aspetta in coda); il sostituto appena entrato riceve la palla solo a 10,5 m dalla porta
   d'attacco (`sostitutoLontano`); a gioco fermo con i cambi liberi il computer cambia subito fino a due giocatori sotto il 45%.
 ### Grafica
-- Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni), colorato per squadra; aspetto dal database (pelle,
+- Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni; viso con i denti del pacchetto v12 dalla v1.04), colorato per squadra; aspetto dal database (pelle,
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera; numero sulla cuffia; niente loghi o stemmi.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso completo solo in qualità alta. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
@@ -339,12 +343,28 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   28 s invece di 4.
 - Esultanza v1.00 (Ale: «nell'esultanza puoi utilizzare anche un modello con più triangoli»; `grafica/corpo-hd.js`, `ESULTANZA_HD`):
   nel solo primo piano dal vivo il marcatore è la sua maglia suddivisa dove la sagoma era spigolosa (8366 → 16.592 triangoli;
-  vertici, uv, pesi e forme del viso originali, nessun file nuovo), solo se la scena senza pubblico resta sotto 136.000 triangoli
-  con 4000 di margine; una scelta per esultanza, senza sfarfallio. Gioco e replay con il modello di sempre.
+  vertici, uv, pesi e forme del viso originali, nessun file nuovo; con il viso v1.04 8365 → 16.779), solo se la scena senza pubblico
+  resta sotto 136.000 triangoli con 4000 di margine; una scelta per esultanza, senza sfarfallio. Gioco e replay con il modello di sempre.
+- Viso v1.04 (Ale: «il nuovo modello ha i denti e può aprire la bocca e cambiare espressione [...] si può prendere solo quella
+  miglioria?»; `strumenti/viso-v12.mjs`): i modelli del pacchetto v12 non sostituiscono il nostro (più spigolosi; quello «replay»
+  costa il 30% in più). Dal pacchetto solo interno della bocca e denti (423 triangoli come la bocca di prima, ogni vertice del
+  pacchetto) e le forme `bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s`; le altre 14 forme restano le nostre, tutte e 18 con
+  le normali. Corpo, scheletro, pesi, immagine e calottine invariati; GLB SHA `599e6f2d…` (prima `8fd658a8…`). Bocca aperta al
+  massimo 0,75 (`BOCCA_MAX` in `espressioni.js`). I due corpi leggeri dei cambi lasciano fuori la bocca.
+- Esultanze v1.04 (Ale: «in più ci sono le esultanze»; `esultanza-registrata.js`, `ESULTANZA_REGISTRATA`, `dati/esultanze-v12.js`
+  da `strumenti/estrai-esultanze-v12.mjs`): le sette esultanze del marcatore del pacchetto (braccio alzato, doppio pugno, pugno in
+  alto, indica il compagno, schiaffo all'acqua, arco verso il cielo, carica e pugno; 1,6-3,4 s) sul corpo del gioco con il metodo
+  del tiro Plask: ogni osso nella direzione anatomica della clip, spalle dal gioco più la salita della clip, bacino ≤ −16 cm,
+  ginocchia ≤ −10, piedi ≤ −12, mancini allo specchio. Dal gol alla ripresa (rete, primo piano, replay): entrata 0,3 s dopo 0,06 s,
+  uscita 0,15 s; «braccio alzato» si ripete. Scelta fissa dal giocatore e dal numero del gol (hash, mai `rnd`/`rndGrafica`;
+  `window.__esultanza` nelle prove). Primo piano: camera sullo spazio dei polsi di tutta la clip, stretta su testa e braccia,
+  sempre sopra l'acqua. Mano che batte l'acqua a più di 1 m/s = evento `schiaffo` (gocce basse, sotto il viso). Corpi senza modello
+  (`senzaCorpi`): posa calcolata di prima. Solo disegno: `p.J`, `p.ballW` e la partita invariati. Le due esultanze del portiere e le
+  altre clip del pacchetto restano fuori.
 - Ambiente v0.97: pubblico veramente 3D dal pacchetto di Ale, massimo130persone. Cinque geometrie per modello: originale,4000,1200,300,180tri; mai sagome o piani per le persone. Originale esatto nei primi piani; il livello4000 protegge tutti i triangoli di testa/mani e il raccordo. PNG,23ossa,34clip per ciascuno dei4personaggi conservati; pose lontane su paletteHalf a60Hz (errore limitato a1,569mm, non una nuova animazione). Il dettaglio e la densità lontana si adattano al costo reale del resto della scena: nelle viste pesanti anche persone sopra38px possono scendere di dettaglio; non promettere originali a tutti. Pedate e file vuote davanti ai seduti lasciano spazio ai piedi delle pose originali. Fonti e strumenti in `dati-sorgente/` e `strumenti/prepara-pubblico-3d-v097.mjs`; atlante/impostori v096 rimossi dal runtime.
 - Arbitro a bordo lontano, piedi a quota0,30m,z−13,55m, cammino verso l’azione. Gli8gesti/23ossa/materiali/cartellini del pacchetto sono conservati. Corpo1984tri da lontano,7864tri originali sopra80px (ritorno sotto72), stessa skin/mixer/texture. Camera TV unica: al segnale apre dolcemente il bordo lontano e torna all’azione, palla entro la fascia utile; nessun taglio di camera in diretta. Non è sempre visibile se resta all’estremità opposta. `prepara-arbitro-dettaglio-v097.mjs` conserva la geometria originale con hash raw.
 - Budget v097: corpi dei14atleti completi e rig invariati; solo sfere conservative per il normale frustum culling, dalle influenze reali delle ossa. Si aggiornano anche le due comparse storiche dei replay a cambio concluso. Preparazione di dettaglio/budget nel callback comune del draw, incluso primo fotogramma replay. Palla: stesso raggio/materiale/fisica,720tri sotto36px,1472tri nei primi piani sopra40px; scarto geometrico sotto0,3px alla soglia. Il pubblico usa il margine residuo fino149500tri; si riduce prima lo sfondo piccolo. I vincoli Ale restano stretti <100/<150000, nessuna deroga.
-- Folla e arbitro ascoltano gli annunci veri della cronaca, con metadati nel terzo argomento degli ascoltatori, e modificano solo l'animazione. Il terzo fallo personale non diventa un cartellino rosso: il giallo segue l'evento reale, il rosso resta una clip disponibile senza nuova regola. Pausa/replay congelano l'ambiente. GLB, rig, pesi, clip Plask e volto del pallanuotista conservati; i 23 giunti dell'arbitro appartengono al nuovo asset di contorno. Controlli e acqua conservati; la camera può rivelare il segnale dell’arbitro come indicato sopra. Verifiche e limiti nello stato corrente.
+- Folla e arbitro ascoltano gli annunci veri della cronaca, con metadati nel terzo argomento degli ascoltatori, e modificano solo l'animazione. Il terzo fallo personale non diventa un cartellino rosso: il giallo segue l'evento reale, il rosso resta una clip disponibile senza nuova regola. Pausa/replay congelano l'ambiente. GLB, rig, pesi, clip Plask e volto del pallanuotista conservati (il viso cambia poi nella v1.04); i 23 giunti dell'arbitro appartengono al nuovo asset di contorno. Controlli e acqua conservati; la camera può rivelare il segnale dell’arbitro come indicato sopra. Verifiche e limiti nello stato corrente.
 ### Squadre, tornei, valutazioni
 - 24 nazionali; giocatori veri dal database di Ale (`npm run rose-db`, metodo in `docs/riferimenti/valutazioni.md`), nomi veri
   autorizzati; statistiche 40-99 che cambiano davvero le prestazioni. Rose v0.86 (Ale): tutti i convocati della nazionale in almeno un
@@ -545,3 +565,19 @@ preferenza salvata vera. Nessun nuovo audio, evento o refactoring. Testesteso3st
 zero audio prima dell’attivazione;26clip dal pulsante e spegnimento, offline/pause invariati. Suite complete e CI ultimoSHA nellaPR.
 Pacchetto vociv1.02 invariato:26clip/530.776BMP3, AlgiebaA/OrusB, cache24MiB; backlog narrativo/nomi/statistiche/rigori finali,
 ascolto lungo, offline completo e iPhonefisico conservato. Nessun merge/deploy; nessuna generazione TTS o produzione massiva.
+
+
+## Stato v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
+
+Base main `bb9da9f` (v1.02) con la v1.03 di Codex unita dopo (`dec2b41`, PR86, telecronaca nelle Opzioni), ramo
+`claude/gracious-rubin-rcvklk`, package 1.4.0. [Rapporto](docs/versioni/v104-viso-esultanze.md). Solo disegno: partita simulata identica alla v1.02
+(`aspetto --confronta`). Regole sopra (Grafica: viso ed esultanze v1.04; replay del gol). Il modello del pacchetto non sostituisce il
+nostro; del pacchetto restano nel repository solo il file con le esultanze (`dati-sorgente/modelli/pallanuotista-v12/`, con manifest
+e SHA) e i dati estratti. Numeri: fogli delle sette esultanze in tre varianti (destro, mancino, altra porta) con bacino almeno 32 cm
+sotto il pelo, polsi entro 7 cm dallo spazio inquadrato, camera al massimo 1,3 cm e 0,0145 rad per fotogramma; replay con tutte e
+sette, testa nell'esultanza almeno 2,68 volte quella dell'azione TV; iPhone fino a 51/149.486 nei fogli, 54/146.786 nel replay,
+67/149.127 nelle sei viste. Verifiche: lint PASS; `prove` 101/102 (fallito solo `tiro-registrato` con la vecchia prova della mano, PASS con la nuova);
+dopo l'unione con la v1.03 12/12 PASS; `verifica --partite=0` cinque immagini entro la tolleranza (al massimo 0,02%); `replay`,
+`replay-ui`, `aspetto` PASS; CI nella PR. Da provare da Ale sull'iPhone: FPS con `?fps` durante un gol. Proposte
+aperte ad Ale: esultanza del portiere dopo una parata (le due clip del pacchetto), striscione «MILANO» → «RECCO», opzione del
+replay, le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in parità).

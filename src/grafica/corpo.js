@@ -10,6 +10,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { preparaMani } from './mani.js';
 import { preparaTiroRegistrato } from './tiro-plask-vista.js';
+import { preparaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
 
@@ -110,8 +111,11 @@ function attaccaFumetto(R,colori,num,seme){
             float dens=uBarba<1.5?0.45:(uBarba<2.5?0.78:0.97), forza=uBarba<1.5?0.35:(uBarba<2.5?0.55:0.75);
             float pelo=step(1.0-dens,n)*zona*pelle;
             diffuseColor.rgb=mix(diffuseColor.rgb,uCapelli*0.7,pelo*forza); }
-          // interno della bocca (modello v2, dato _bocca): 1 = cavità scura, 2-3 = denti
-          if(vBocca>1.5) diffuseColor.rgb=vec3(0.86,0.84,0.78); else if(vBocca>0.5 || !gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`); };      // l'interno della testa (visto dalla bocca aperta) è scuro
+          // bocca del viso v12 (v1.04, dato _bocca): da 1 a 1,4 l'interno, dal fondo scuro al bordo delle labbra; 2-3 i denti.
+          // Colori del pacchetto di Ale (materiali bocca_interno e denti, con i colori dei vertici dell'interno).
+          if(vBocca>1.5) diffuseColor.rgb=vec3(0.96,0.93,0.85);
+          else if(vBocca>0.5) diffuseColor.rgb=vec3(0.55,0.17,0.16)*mix(0.392,1.0,clamp((vBocca-1.0)/0.4,0.0,1.0));
+          else if(!gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`); };      // l'interno della testa (visto dalla bocca aperta) è scuro
   // sott'acqua il corpo prende il colore dell'acqua secondo la profondità e ondeggia appena; linea bagnata sul pelo dell'acqua
   sottAcqua(mat,{ ondeggia:1, bagnato:1, chiave:'corpo' });
   K.u=u;
@@ -143,6 +147,7 @@ function attaccaFumetto(R,colori,num,seme){
     K.normaliPrese[lato]=palmoBind.clone().applyQuaternion(presa.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
   }
   K.tiroRegistrato=preparaTiroRegistrato(R,K);
+  K.esultanzaRegistrata=preparaEsultanzaRegistrata(R,K);      // v1.04: esultanze del pacchetto v12
   return K;
 }
 // R = "manichino" del giocatore creato in modello.js; colori = { costume, calottina, paraorecchie, testo }

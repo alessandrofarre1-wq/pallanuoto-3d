@@ -10,6 +10,36 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code, 04/12/2026):** Ale manda il pacchetto
+  `water-polo-player-claude-code-v12.zip`: «è un nuovo modello che ha anche delle esultanze. Verifica se è meglio o peggio di quello
+  che c'è già montato e nel caso procedi con la sostituzione»; «un modello con più alta definizione da usare nei replay e in
+  inquadrature ravvicinate e una da utilizzare durante la partita. In più ci sono le esultanze»; «il nuovo modello ha i denti e può
+  aprire la bocca e cambiare espressione. Puoi verificare? Nel caso si può prendere solo quella miglioria?». Confronto con le stesse
+  foto: i due corpi del pacchetto non sono meglio (quello «partita», 7546 triangoli, più spigoloso; quello «replay», 10.890, il 30% in
+  più e con spigoli su avambraccio e mano), il viso sì. Cambiamenti (solo disegno): viso del pacchetto trapiantato sul nostro modello
+  (interno della bocca e denti, 423 triangoli come la bocca di prima; forme `bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s`;
+  normali di tutte le 18 forme; bocca aperta al massimo 0,75) con corpo, scheletro, pesi e immagine invariati (GLB `8fd658a8…` →
+  `599e6f2d…`, da 4,5 a 2,95 MB); sette esultanze del marcatore del pacchetto sul corpo del gioco con il metodo del tiro Plask,
+  scelte dal giocatore e dal numero del gol, dal gol alla ripresa; primo piano stretto sullo spazio dei polsi di tutta l'esultanza;
+  schizzo basso quando le mani battono l'acqua. Numerata v1.04 perché la v1.03 è la PR86 di Codex (telecronaca nelle Opzioni), aperta
+  e unita prima: il ramo la comprende. File: nuovi `grafica/esultanza-registrata.js`, `grafica/dati/esultanze-v12.js`, `strumenti/viso-v12.mjs`,
+  `strumenti/estrai-esultanze-v12.mjs`, `strumenti/esultanze-foglio.mjs`, `dati-sorgente/modelli/pallanuotista-v12/` (il file del
+  pacchetto con le esultanze, manifest e SHA), `modelli-sorgente/pallanuotista/v104/viso-v12.json`; modificati
+  `grafica/modelli/pallanuotista.glb`, `riserva-indici.json`, `corpo.js`, `espressioni.js`, `pose.js`, `esultanza-vista.js`,
+  `replay-camera.js`, `acqua-eventi.js`, `strumenti/riserva-leggera.mjs`; prove `tiro-registrato`, `esultanza-mano`, `rig-mani-v073`, `replay-v048`.
+  Numeri: partita simulata identica alla v1.02; nelle 21 esultanze dei fogli (sette, in tre varianti) il bacino resta almeno 32 cm
+  sotto il pelo e i piedi 76 cm, polsi entro 7 cm dallo spazio inquadrato, camera al massimo 1,3 cm e 0,0145 rad per fotogramma,
+  mani dello schiaffo a 4,35-4,85 m/s; replay con tutte e sette: testa nell'esultanza almeno 2,68 volte quella dell'azione TV (v1.00:
+  2,41); iPhone: fogli fino a 51/149.486, replay fino a 54/146.786, sei viste fino a 67/149.127; corpo suddiviso del primo piano
+  16.592 → 16.779 triangoli. Decisioni superate: modello intoccabile → viso del pacchetto; 18 forme originali → 14 più 4 del
+  pacchetto; bocca fino a 1 → 0,75; esultanza calcolata → sette registrate; primo piano su testa e mano → sullo spazio dei polsi;
+  prova del replay con un'esultanza → con tutte e sette; prova della mano dell'esultanza sulla posa calcolata (palmo alzato oltre 0,8
+  in avanti) → sulle sette clip del pacchetto (palmo entro 4°, polso entro 2°). Verifiche: lint PASS; `prove` 101/102 sul ramo prima dell'unione con la v1.03 (fallito solo `tiro-registrato` con la vecchia prova
+  della mano, poi PASS con la nuova: palmo entro 1,63°, polso entro 0,13°); dopo l'unione 12/12 PASS (lint, telecronaca, build,
+  integrazione, `tiro-registrato`, `home`, `menu`); `verifica --partite=0` con le cinque immagini entro la tolleranza (al massimo
+  0,02%); `replay`, `replay-ui` e `aspetto` PASS; CI sull'ultimo SHA nella PR. Non fatto: le due esultanze del portiere, le
+  altre clip del pacchetto, i modelli del pacchetto, gli FPS sull'iPhone vero. [Rapporto](versioni/v104-viso-esultanze.md).
+
 - **v1.03 — Telecronaca nelle Opzioni senza parametri (Codex, 04/12/2026):** Ale non vede il pannello dopo il merge85; mainv1.02
   è pubblicata, ma l’accesso richiedeva il flag1. Ora pannello sempre visibile, audio ancora opt-in e zero runtime/download da spento;
   flag0 come veto. Due file di produzione circoscritti, test browser esteso a tre stati. MirataPASS:14corpi/417RNG identici,

@@ -6,7 +6,7 @@ import { aggiornaNumero, muoviCorpo } from './corpo.js';
 import { setSeg } from './modello.js';
 import { contatto, spawnFoam } from './scena.js';
 import { evento } from './acqua-eventi.js';
-import { allPlayers, ball, fight, game, goalX } from '../stato.js';
+import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
 import { shotKind } from '../tiri.js';
 import { braccioMuro, braccioVerso } from '../muro.js';
 import { visoGiocatore } from './espressioni.js';
@@ -17,6 +17,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
+import { ESULTANZA_REGISTRATA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 //<POSE>
@@ -398,6 +399,12 @@ function attoDisegnato(p,hold){
   const f=ultimeFinte.get(p);
   return f&&game.state==='play'&&game.time<(p.fintaPronto||0)&&(p.oriz||0)<0.3?f:null;
 }
+// ESULTANZA del marcatore: secondi dal suo gol finché la regia non rimette le squadre a metà campo (placeHalves azzera inRete e
+// shooter), altrimenti null. Con il corpo vero la posa è quella registrata (v1.04, esultanza-registrata.js).
+function tempoEsultanza(p,hold){
+  return !hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
+}
+const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 function articolaVista(p,J,T,t,gestoVista,dt){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
@@ -472,7 +479,8 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     }
     // ESULTANZA (v0.63, punto 10): dopo il gol chi ha segnato si alza con la bicicletta e agita il pugno con il braccio alzato
     // (prima alzava solo il braccio). È quello che il replay mostra nel primo piano. Solo disegno, a gioco fermo.
-    if(!hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&e<0.4&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num){
+    // v1.04: con il corpo vero esulta con le clip del pacchetto v12 (esultanza-registrata.js); questa resta senza corpo.
+    if(e<0.4&&tempoEsultanza(p,hold)!==null&&!esultanzaRegistrata(p)){
       const te=2.6-game.timer, k=ease(clamp((te-0.06)/0.3,0,1))*(1-e), pugno=ease(clamp((te-0.35)/0.25,0,1));
       for(const j of JK) V[j][1]+=ESULTA.su*k;
       const batte=Math.sin(Math.max(0,te-0.35)*2*Math.PI*ESULTA.ritmo)*pugno;
@@ -768,7 +776,8 @@ export function updateRig(p,dt,t){
     p.pallaAcquaVista=(p.pallaAcquaVista||0)+((T.pallaInAcqua||0)-(p.pallaAcquaVista||0))*kb; T.pallaInAcqua=p.pallaAcquaVista; }
   { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
-  if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){ muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt); } }
+  if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){ muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
+    applicaEsultanzaRegistrata(R,p,T,Jv,{tempo:tempoEsultanza(p,ball.holder===p),gol:teams[0].score+teams[1].score},dt); } }
   else {
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);
@@ -826,11 +835,14 @@ export function updateRig(p,dt,t){
     const i=p.iContatto??(p.iContatto=allPlayers.indexOf(p)), sforzo=clamp((J.chest[1]+0.06)/0.26,0,1);
     const forza=(1-e)*(0.22+0.5*sforzo+0.3*vel)+e*(0.3+0.6*vel);
     contatto(i,p.x+VIS*(mx*c+mz*sn),p.z+VIS*(-mx*sn+mz*c),R.g.rotation.y,(0.5+0.12*e)*scalaAtleta,(0.5-0.08*e)*scalaAtleta,R.g.visible?forza:0,R.g.visible?e*vel:0); }
-  // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso
+  // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso.
+  // v1.04: nell'esultanza registrata una mano che batte forte sull'acqua fa lo schizzo dello schiaffo
   if(R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
-    const Y=p.maniY||(p.maniY=[0,0]);
+    const Y=p.maniY||(p.maniY=[0,0]), es=R.corpo.esultanzaRegistrata, [v0,v1]=ESULTANZA_REGISTRATA.schiaffo;
     [R.corpo.ossa.manoD,R.corpo.ossa.manoS].forEach((o,k)=>{ o.getWorldPosition(_mano);
-      if(Y[k]>0.04&&_mano.y<=0.04) evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz);
+      if(Y[k]>0.04&&_mano.y<=0.04){ const giu=dt>0?(Y[k]-_mano.y)/dt:0;
+        if(es&&es.attivo&&es.clip>=0&&giu>v0) evento('schiaffo',_mano.x,0,_mano.z,clamp((giu-v0)/(v1-v0),0.25,1));
+        else evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz); }
       Y[k]=_mano.y; });
   }
   // scia: nasce ogni 0,28 m percorsi (non a tempo), dietro il corpo e allungata nel verso in cui ci si sposta davvero; più grande
