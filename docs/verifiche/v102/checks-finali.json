@@ -1,0 +1,10 @@
+[
+  {
+    "check": "verifica",
+    "exit_code": 1
+  },
+  {
+    "check": "aspetto-foto",
+    "exit_code": 0
+  }
+]

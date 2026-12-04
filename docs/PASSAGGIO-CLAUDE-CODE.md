@@ -1,3 +1,17 @@
+## Passaggio v1.02 — Algieba e Orus registrati, varianti locali
+
+Ale ha approvato **opzione A: Algieba cronista / Orus tecnico**, preset `google/gemini-3.8-flash-tts`.
+[Decisione e campione](telecronaca/voci-scelte.md), [rapporto v1.02](versioni/v102-telecronaca-voci-varianti.md),
+[registro prove](verifiche/v102/README.md). Base main2460c10/PR84, ramo `codex/v102-telecronaca-voci-varianti`, package1.2.0.
+Runtime ora con26nuoveclip (19A/7B),530.776B MP3/43,512s, sidecar con guardie e abbinamento ID/voce/testo esatti; vecchi4Qwen solo
+archivio. Originale798 e base1.011 integri;14testi nuovi=1.025distinti. Importer offline dry-run/atomico, nessuna generazione in gioco.
+Browser PASS:26preload,7.410.504B decodificati,67draw/148.999tri,417RNG e14corpi identici su30s; gol→replay stessa catena e3eventi
+nativi offline, zero richieste esterne. Generati26piccoli job,825caratteri; stima prudenziale0,35136USD non fattura, produzione massiva
+non autorizzata. Suite102/102PASS in27,7min; lint finale e integrazione dopo rifinitura diagnosticaPASS. CPU120poll:p95 0,5ms,
+max7,2ms; foto Opzioni corretta. Aspetto giocoPASS0/7117,0/5500,0/1341;6fotoPASS max149.139tri. Verifica immagini localeFAIL
+4,78/0,59/1,12/1,70/1,35%, già nella classe di scarti nota su main; ispezionati, riferimenti/tolleranze invariati. CI ultimoSHA nellaPR.
+Nessun merge/deploy.
+
 ## Passaggio v1.01 — primo incremento telecronaca dinamica (Codex)
 
 PR84: prima CI47219566440 fallita all'avvio dell'integrazione per build `dist` assente (portiere usa createServer).

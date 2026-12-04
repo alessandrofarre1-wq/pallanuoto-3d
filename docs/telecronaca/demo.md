@@ -1,5 +1,9 @@
 # Confronto delle voci — primo campione v1.01
 
+**Aggiornamento del 4 dicembre 2026:** Ale ha superato questi confronti scegliendo **Algieba cronista / Orus tecnico**, opzione A
+del successivo test breve Gemini. [Decisione e campione approvato](voci-scelte.md). I dati e i file Qwen descritti sotto restano
+archivio della fase precedente: non sono le nuove voci e non sono stati rietichettati o sostituiti.
+
 Sono disponibili due montaggi dello **stesso copione**, con nove turni e due voci per montaggio. Sono un confronto da ascoltare e approvare: non dimostrano ancora la qualità premium né la sincronizzazione con una vera partita del motore.
 
 | Campione | Voci progettate da descrizione | Durata misurata | Ascolto |

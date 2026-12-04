@@ -1,0 +1,11 @@
+
+> pallanuoto-3d@1.2.0 aspetto
+> node tests/aspetto.mjs --no-build --solo-gioco
+
+OK  partita simulata arrivata alla fine
+   gambe sopra l'acqua (verticale): 0 campioni su 7117 (0%)
+   gambe sopra l'acqua (in nuotata): 0 campioni su 5500 (0%)
+   gambe sopra l'acqua (a metà): 0 campioni su 1341 (0%)
+   punto delle gambe più alto: 0 cm sopra la superficie
+
+Tutto a posto.

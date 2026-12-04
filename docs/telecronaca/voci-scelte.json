@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Scelta editoriale per la futura produzione, non manifest runtime",
+  "decisionDate": "2026-12-04",
+  "status": "user-approved-voices-and-roles",
+  "selectedOption": "A",
+  "endpointId": "google/gemini-3.8-flash-tts",
+  "language": "it",
+  "speakers": {
+    "play_by_play": { "voice": "Algieba", "targetShare": 0.7 },
+    "analyst": { "voice": "Orus", "targetShare": 0.3 }
+  },
+  "approvedSample": {
+    "file": "audizioni/opzione-a-algieba-orus.mp3",
+    "sourceURL": "https://v3b.fal.media/files/b/0ab50b46/XAiktAhW7ueX3Pxex-Qad_A-dialogo.mp3",
+    "bytes": 43628,
+    "durationSeconds": 5.424,
+    "sha256": "cf457a88dc1e002bec064c8abcaa718d15348fbf6e908e289bff5360079bd269",
+    "scriptedAudition": true,
+    "runtimeEligible": false
+  },
+  "runtimePackageReplaced": true,
+  "runtimeManifest": "../../src/telecronaca/dati/audio-v102.json",
+  "massPaidGenerationApproved": false
+}

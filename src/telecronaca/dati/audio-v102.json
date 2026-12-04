@@ -1,0 +1,981 @@
+{
+  "version": 2,
+  "status": "local-import-awaiting-listening-review",
+  "model": "google/gemini-3.8-flash-tts",
+  "language": "it",
+  "planSha256": "28509f5469f326c0ddaf8b60fb7ddbc3f928e5ce3255a141d45fdbaa866fa97b",
+  "format": {
+    "codec": "mp3",
+    "sampleRate": 24000,
+    "channels": 1,
+    "bitrateKbps": 96
+  },
+  "notes": [
+    "Frasi intere preregistrate importate localmente. Nessuna generazione in partita.",
+    "Originali e ricevute restano nella cartella sorgente esterna al pacchetto. Durate misurate con ffprobe."
+  ],
+  "clips": [
+    {
+      "id": "goal_471",
+      "phraseId": "goal_471",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Pallone in fondo alla rete!",
+      "voice": "Algieba",
+      "duration": 1.56,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 19052,
+      "sha256": "518beed18c7cd9413cab82cc84a52da91f01d0d77c2f28836b771749d9b2081a",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.47,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "name": "goal_471.wav",
+        "bytes": 79280,
+        "sha256": "f261185c2378c45bdc2ce6f05e9ea4f0554b494a085aa0a8af8c99745f40fe8d",
+        "duration": 1.49,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "goal_471.json",
+        "bytes": 738,
+        "sha256": "44667f1170b947ca9c374aa91d2d310bb25f6bf2c89a4cabe34c0bd6b0ad894c"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/goal_471.mp3"
+    },
+    {
+      "id": "w7v102_goal_score_001",
+      "phraseId": "w7v102_goal_score_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "È gol! Battuto il portiere.",
+      "voice": "Algieba",
+      "duration": 1.92,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 23372,
+      "sha256": "54eb6666f0e8c041e7d3fe8e41e050b17a4a1b2c4225de6b4e4e8c0bb040c2b3",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.27,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "w7v102_goal_score_001.wav",
+        "bytes": 97520,
+        "sha256": "aad09c87f5b17918a5e7147e7b7a1b0ea10bf98975f460bb9a1b5fb734659222",
+        "duration": 1.87,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_goal_score_001.json",
+        "bytes": 739,
+        "sha256": "49b5d263f22a96d032ba8ae394823718248669fe7b2c11347e7137c0b27c6d5e"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_goal_score_001.mp3"
+    },
+    {
+      "id": "w7v102_goal_level_analysis_001",
+      "phraseId": "w7v102_goal_level_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "text": "Questa rete riporta le squadre in parità.",
+      "voice": "Orus",
+      "duration": 1.824,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 22220,
+      "sha256": "7dffef9a387ebba9c2b8c4d1fc2622ca118e14864b0473f2e4ce3975240b4d02",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.93,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "w7v102_goal_level_analysis_001.wav",
+        "bytes": 92720,
+        "sha256": "0078a9657dbbafa6f3734d183d4c8bc95f7f788db14d02f3e8feb187d6076507",
+        "duration": 1.77,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_goal_level_analysis_001.json",
+        "bytes": 751,
+        "sha256": "dc4579b75307dc6a0e08ec4bdc585601dd70c08c3a080171958a92dfe4280dbd"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_goal_level_analysis_001.mp3"
+    },
+    {
+      "id": "w7v102_goal_two_margin_analysis_001",
+      "phraseId": "w7v102_goal_two_margin_analysis_001",
+      "event": "goal",
+      "speaker": "analyst",
+      "text": "La rete porta il vantaggio a due gol.",
+      "voice": "Orus",
+      "duration": 2.064,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 25100,
+      "sha256": "9da65cbffc9f99536d45e9fdf728234fa3b6074a9904b7b167c89035919ed75c",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.31,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "name": "w7v102_goal_two_margin_analysis_001.wav",
+        "bytes": 103760,
+        "sha256": "a75fccac797deff7ecaf01c89931a206f60d36a4c5ce0faa69a57650382231b5",
+        "duration": 2,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_goal_two_margin_analysis_001.json",
+        "bytes": 747,
+        "sha256": "fe71c01c28429c178cff5da50bbdb2c8e20bc42d09098512d46c284eb75fdbd5"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_goal_two_margin_analysis_001.mp3"
+    },
+    {
+      "id": "w7v102_goal_equalizer_001",
+      "phraseId": "w7v102_goal_equalizer_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Gol! Arriva il pareggio.",
+      "voice": "Algieba",
+      "duration": 2.472,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 29996,
+      "sha256": "214ae872c1fdd3adc5aed39a49998f47814470afb08e51022dd94b32295ed8c9",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -12.91,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "name": "w7v102_goal_equalizer_001.wav",
+        "bytes": 123440,
+        "sha256": "7405bf01adf08b62a97919d265a3006babea1e6eacaf48f7306f60e051a07b81",
+        "duration": 2.41,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_goal_equalizer_001.json",
+        "bytes": 736,
+        "sha256": "7d013111ed21d38f8ddfa27ff55474c9ac55e9293e3042aa892ca7b5c863b3ff"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_goal_equalizer_001.mp3"
+    },
+    {
+      "id": "w7v102_goal_lead_001",
+      "phraseId": "w7v102_goal_lead_001",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Gol! È la rete del vantaggio.",
+      "voice": "Algieba",
+      "duration": 1.512,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 18476,
+      "sha256": "8ef7033292cbace43ae7ce8b7e8d71aef17cd611c2f98e72badb6c389015c05a",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.83,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "w7v102_goal_lead_001.wav",
+        "bytes": 77360,
+        "sha256": "4d1423f569140a95621ca564251d6f7b430b163e9fc5d7b88b92348efa5e7fc2",
+        "duration": 1.45,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_goal_lead_001.json",
+        "bytes": 741,
+        "sha256": "854387668fea5a72e72ca48cd3bac078d122437e3c992cddbb065df62228fd6b"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_goal_lead_001.mp3"
+    },
+    {
+      "id": "save_467",
+      "phraseId": "save_467",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere si oppone al tentativo!",
+      "voice": "Algieba",
+      "duration": 1.56,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 19052,
+      "sha256": "886f96aa2e196a37b01205f8dd6752114ad6bf9fa9d6a4cb98d4557fb5e2998b",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.8,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "save_467.wav",
+        "bytes": 80240,
+        "sha256": "3c2da6a174519a6fb9c40e70931bdc49a97a5c8f9f40edac6a424760e782f05a",
+        "duration": 1.51,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "save_467.json",
+        "bytes": 724,
+        "sha256": "ce0a3cf74ddfaf7a11744c2cfceec151473eb5b692bd25b0c078a656524c7dbd"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/save_467.mp3"
+    },
+    {
+      "id": "save_530",
+      "phraseId": "save_530",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Si oppone il portiere!",
+      "voice": "Algieba",
+      "duration": 1.536,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 18764,
+      "sha256": "60bdc8b8b09aca16e7440e6bdd0f237e92e05dcfce0e1534e329c270dc0929da",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -12.65,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "save_530.wav",
+        "bytes": 78800,
+        "sha256": "8c525080d458e54f3ff0316467a2497269f73216229cef4e92081c2b9c0f9a5c",
+        "duration": 1.48,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "save_530.json",
+        "bytes": 711,
+        "sha256": "f512e3e446d9f81be1195e31846d979cbf64bacfde7c14d22fd36fd2345c4f50"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/save_530.mp3"
+    },
+    {
+      "id": "w7v102_save_rebound_001",
+      "phraseId": "w7v102_save_rebound_001",
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Parata, il portiere respinge!",
+      "voice": "Algieba",
+      "duration": 1.584,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 19340,
+      "sha256": "5488ff90fb903d0ba4570e0e698f0f6559a5b88c61469a5aaf2a364d5c538f02",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.5,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "w7v102_save_rebound_001.wav",
+        "bytes": 80720,
+        "sha256": "4e8a5cdbf2a11da994ddafcf0ea7acdc6d2136a4a8e7ee3e092a12a221972d0a",
+        "duration": 1.52,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_save_rebound_001.json",
+        "bytes": 718,
+        "sha256": "faaac261d8f38c1cfed6211ba35481fced03feec93553c032c73a0ea1c18b5e7"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_save_rebound_001.mp3"
+    },
+    {
+      "id": "w7v102_ordinary_foul_001",
+      "phraseId": "w7v102_ordinary_foul_001",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fischiato un fallo.",
+      "voice": "Algieba",
+      "duration": 1.128,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 13868,
+      "sha256": "bb3cf8aacb70dbd8a1ced9f930c4c057023552ac7d9afa6b47d50c90e6b412c2",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.31,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "name": "w7v102_ordinary_foul_001.wav",
+        "bytes": 59120,
+        "sha256": "e11e6d9fcea1175667460600a74d80c5fc60da44f28f7b2780d5d95a64f7d8ed",
+        "duration": 1.07,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_ordinary_foul_001.json",
+        "bytes": 715,
+        "sha256": "d19d7424ee74e30b9067b202e31c260b3f1caa07b8ab65ac2fcae71ac8faf0b3"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_ordinary_foul_001.mp3"
+    },
+    {
+      "id": "w7v102_ordinary_foul_002",
+      "phraseId": "w7v102_ordinary_foul_002",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "L’arbitro fischia fallo.",
+      "voice": "Algieba",
+      "duration": 1.272,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 15596,
+      "sha256": "e75ac57bc94856416320197d4038dc0c75ef08c5b44fe0160db7261922e29198",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.63,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "name": "w7v102_ordinary_foul_002.wav",
+        "bytes": 65840,
+        "sha256": "11784c3d811cdd36b65af1463997279b5082319179f647daccc46a0e59ee279e",
+        "duration": 1.21,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_ordinary_foul_002.json",
+        "bytes": 722,
+        "sha256": "e3e70416795e53e62b1e715cfe582412e147a0f52bac1637fd9b4f125a2de967"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_ordinary_foul_002.mp3"
+    },
+    {
+      "id": "offensive_foul_017",
+      "phraseId": "offensive_foul_017",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo in attacco, pallone agli avversari.",
+      "voice": "Algieba",
+      "duration": 1.776,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 21644,
+      "sha256": "c63584d58b1df13cb47565d93eee4e273e7a5d2e1396588d84fac3f7546ce71d",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.44,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "name": "offensive_foul_017.wav",
+        "bytes": 90320,
+        "sha256": "ae8b900ac4001941b92a1a4efb5a78d28dcfcd75bb65215d5d959d7cbf7fd112",
+        "duration": 1.72,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "offensive_foul_017.json",
+        "bytes": 730,
+        "sha256": "c64399a8b7d832896d7627b7caea0ea1c8c82a8394172e7fe3a2ca38746ae6f9"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/offensive_foul_017.mp3"
+    },
+    {
+      "id": "offensive_foul_556",
+      "phraseId": "offensive_foul_556",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "L’arbitro fischia contro chi attacca.",
+      "voice": "Algieba",
+      "duration": 1.872,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 22796,
+      "sha256": "5b0efd379214655067cfb650079df0ee8fc373d27e1f4d758d3a8f45d023062e",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -17.4,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "offensive_foul_556.wav",
+        "bytes": 94640,
+        "sha256": "503831c607ba516c98230d6f12ee969c95d4acb65cb424866d9e92a5e2ef634e",
+        "duration": 1.81,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "offensive_foul_556.json",
+        "bytes": 728,
+        "sha256": "74ac496e12df8d8aa45bbf970b3118f63e8dd4382ad06035d3ea9d261402601a"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/offensive_foul_556.mp3"
+    },
+    {
+      "id": "exclusion_548",
+      "phraseId": "exclusion_548",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Fischio arbitrale, arriva un’espulsione.",
+      "voice": "Algieba",
+      "duration": 1.8,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 21932,
+      "sha256": "84c60f7da3facb5cc747e2f197750d9a6d617058c0f2e7c738be0260f5290047",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.16,
+        "outputIntegratedLufs": -18
+      },
+      "source": {
+        "name": "exclusion_548.wav",
+        "bytes": 91280,
+        "sha256": "3377d3b4814d475ad5aade398f0b7fc578a0282509dc270bb3a864ef8ef565ec",
+        "duration": 1.74,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "exclusion_548.json",
+        "bytes": 731,
+        "sha256": "ca6b1575edb55ea71eda406a5127c6eb7bc642d2d5ac9eae7b949d9acc9a9aee"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/exclusion_548.mp3"
+    },
+    {
+      "id": "exclusion_481",
+      "phraseId": "exclusion_481",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Il direttore di gara indica l’espulsione temporanea.",
+      "voice": "Algieba",
+      "duration": 2.448,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 29708,
+      "sha256": "e819a2bed87027e2481d3e71c94c2b0ea133159a431a5ffd1157093e2173b6f2",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.07,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "name": "exclusion_481.wav",
+        "bytes": 122480,
+        "sha256": "c0785eb3f0d68de2555e2419d830c22982253229f7b5c41dd3f9ba7a42fd9bd7",
+        "duration": 2.39,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "exclusion_481.json",
+        "bytes": 744,
+        "sha256": "4b36fb5eb5b4eac6eeb2882263f62596b66a0df7a86397d9735702df9b01d984"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/exclusion_481.mp3"
+    },
+    {
+      "id": "penalty_awarded_131",
+      "phraseId": "penalty_awarded_131",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "L’arbitro indica i cinque metri!",
+      "voice": "Algieba",
+      "duration": 1.752,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 21356,
+      "sha256": "1bc020f14f8b45a63f107e3f0b1cfece317262e03d32ab98ca68ce9012606d44",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.65,
+        "outputIntegratedLufs": -17.98
+      },
+      "source": {
+        "name": "penalty_awarded_131.wav",
+        "bytes": 89360,
+        "sha256": "3f36d0a2b4817bf7a673286c512288ad16f83c6bfb3a0ce2ff2a821498bb9a91",
+        "duration": 1.7,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "penalty_awarded_131.json",
+        "bytes": 745,
+        "sha256": "5330743d0339ead120ff037d82fa692d05ede4b3b0592844f5b03fb1deed811a"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/penalty_awarded_131.mp3"
+    },
+    {
+      "id": "penalty_awarded_132",
+      "phraseId": "penalty_awarded_132",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "Ci sarà un tiro di rigore.",
+      "voice": "Algieba",
+      "duration": 1.32,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 16172,
+      "sha256": "5402ba77e719c0ec4524f0a78fa503341e480ff1487d5efe60ae3d6fa7ff0505",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.24,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "name": "penalty_awarded_132.wav",
+        "bytes": 68240,
+        "sha256": "88ac2bfc5887be264836bc252f6fd906c2d8923215709f7b8432a84eacabd695",
+        "duration": 1.26,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "penalty_awarded_132.json",
+        "bytes": 738,
+        "sha256": "416d93dbfc0a307ab1245a4a16ae00af4fb43957e5d207d87e406036db416610"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/penalty_awarded_132.mp3"
+    },
+    {
+      "id": "w7v102_timeout_pause_001",
+      "phraseId": "w7v102_timeout_pause_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Timeout, il gioco si ferma.",
+      "voice": "Algieba",
+      "duration": 1.608,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 19628,
+      "sha256": "9ee3a2fa4eb3627b83a43b58a516fa9ae7048f8d2f982514a6c0e7070a6ee1de",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -19.53,
+        "outputIntegratedLufs": -19.06
+      },
+      "source": {
+        "name": "w7v102_timeout_pause_001.wav",
+        "bytes": 82640,
+        "sha256": "5f4c81c9f822a92e2c4cb9f4a379cac4a129eff6458b9b16d082cc4566ee82ce",
+        "duration": 1.56,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_timeout_pause_001.json",
+        "bytes": 723,
+        "sha256": "ab8e973bfc4ba32b264ae56727a90721830448edbc2ed5fbdd949e594ce34a67"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_timeout_pause_001.mp3"
+    },
+    {
+      "id": "w7v102_timeout_request_001",
+      "phraseId": "w7v102_timeout_request_001",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "La panchina chiama il timeout.",
+      "voice": "Algieba",
+      "duration": 1.584,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 19340,
+      "sha256": "e242bd936fdbc0ca4249b811d6ca9566c9bfb68bff80e42ee660e81de116fe45",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.09,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "name": "w7v102_timeout_request_001.wav",
+        "bytes": 81200,
+        "sha256": "ea9f1c977ab52ad97190c08843608d87652ba60917a64e3cd2fdc657f38d78ec",
+        "duration": 1.53,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_timeout_request_001.json",
+        "bytes": 726,
+        "sha256": "244cf655f9f88bf9ec8518f54379d33d40aae1cd0ac6239599319a0a095382dc"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_timeout_request_001.mp3"
+    },
+    {
+      "id": "w7v102_timeout_analysis_001",
+      "phraseId": "w7v102_timeout_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Una pausa per preparare la ripresa.",
+      "voice": "Orus",
+      "duration": 1.752,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 21356,
+      "sha256": "b186c44adf8763bbdbbbd535223d544adb5da680743a158abf2601a0438fefc2",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.56,
+        "outputIntegratedLufs": -17.98
+      },
+      "source": {
+        "name": "w7v102_timeout_analysis_001.wav",
+        "bytes": 88880,
+        "sha256": "0208561f160520fb9a4441dc5061ca9ab5ab78a08f98e5865b838eca3f093cf5",
+        "duration": 1.69,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_timeout_analysis_001.json",
+        "bytes": 744,
+        "sha256": "13d06e3f526e4236f277f2dc4b320b7aedca047a1b642f40b348701a0c63e959"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_timeout_analysis_001.mp3"
+    },
+    {
+      "id": "w7v102_timeout_late_analysis_001",
+      "phraseId": "w7v102_timeout_late_analysis_001",
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Il timeout arriva nel finale di partita.",
+      "voice": "Orus",
+      "duration": 2.088,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 25388,
+      "sha256": "2aafd0bc277deaad4bef9e212caca1a939891820d161a28a90b08e8ddf0fb2fb",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.08,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "name": "w7v102_timeout_late_analysis_001.wav",
+        "bytes": 104720,
+        "sha256": "517c5482b0069cf85d39fdd1702f657d3b9b12dff060778a39086e4c7a408477",
+        "duration": 2.02,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_timeout_late_analysis_001.json",
+        "bytes": 750,
+        "sha256": "997384335e4f8aef0015eda2176fa687f5d6d6268129b28a5448c2f591be9162"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_timeout_late_analysis_001.mp3"
+    },
+    {
+      "id": "replay_064",
+      "phraseId": "replay_064",
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Rivediamo come si è sviluppata l'azione.",
+      "voice": "Orus",
+      "duration": 1.968,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 23948,
+      "sha256": "979d814ab6652164d1fdbdbbdafcd88ede3d147c938adc92f38d25fd2b1686bb",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.59,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "name": "replay_064.wav",
+        "bytes": 99920,
+        "sha256": "bd52ace21897420f1207b7707d15ffed8ce4b9bb1b580f94dca8d8ab8767d623",
+        "duration": 1.92,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "replay_064.json",
+        "bytes": 750,
+        "sha256": "ddd4902bf96af7a277364c16c704bdb864acae74acc153839f2323053db86000"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/replay_064.mp3"
+    },
+    {
+      "id": "w7v101_replay_182",
+      "phraseId": "w7v101_replay_182",
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Riguardiamo lo sviluppo dell’azione.",
+      "voice": "Orus",
+      "duration": 1.488,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 18188,
+      "sha256": "bac2a12ba63c593bf2fae107c6136e7efb05a4252c485f876a7e5f36a4c9701a",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.14,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "name": "w7v101_replay_182.wav",
+        "bytes": 76880,
+        "sha256": "b33dc86996ca8463be21cbbe8c57bd887a4cf09f8f665e7ec2e3b0f8da7ed3ec",
+        "duration": 1.44,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v101_replay_182.json",
+        "bytes": 747,
+        "sha256": "b2be133d0167cf604113e6b74acb9007baf1f4055b1759725cfa637bffc62770"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v101_replay_182.mp3"
+    },
+    {
+      "id": "w7v102_replay_same_action_001",
+      "phraseId": "w7v102_replay_same_action_001",
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Torniamo sul momento del tiro.",
+      "voice": "Orus",
+      "duration": 1.272,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 15596,
+      "sha256": "cbd15a7de175e680ffbef9b48bc5ae45df52512e6d124ec8ff828ee3319e4002",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.95,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "name": "w7v102_replay_same_action_001.wav",
+        "bytes": 65840,
+        "sha256": "0053116330849a9476b68b8e4140f71a401ab1dd44840dd1f995326c8dc83df7",
+        "duration": 1.21,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_replay_same_action_001.json",
+        "bytes": 739,
+        "sha256": "45ff5e86e726b0f8abae0559237d86c4cdb2453045a1e227cf47215338b1fe9d"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_replay_same_action_001.mp3"
+    },
+    {
+      "id": "period_end_562",
+      "phraseId": "period_end_562",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "text": "Si chiude qui il periodo.",
+      "voice": "Algieba",
+      "duration": 1.176,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 14444,
+      "sha256": "72cb5a1909f778ccac4f046df59db69d7a7195a4caea955245ead9c08bde9c8f",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.93,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "name": "period_end_562.wav",
+        "bytes": 61520,
+        "sha256": "eb46050be6a8c55707de91d7ac6b689f59e70646ef88e70a16b6f25bbf063e63",
+        "duration": 1.12,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "period_end_562.json",
+        "bytes": 721,
+        "sha256": "44daed4308dca59f215881a25d6c1f06fb7c9655dfeafbd31e019c2b4b2bc4a9"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/period_end_562.mp3"
+    },
+    {
+      "id": "w7v102_match_end_001",
+      "phraseId": "w7v102_match_end_001",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "La partita è finita.",
+      "voice": "Algieba",
+      "duration": 1.176,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 14444,
+      "sha256": "8d1d251a3b6d8928b76be20744850db55d4b0c62c1940cc46c962901833763ee",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.23,
+        "outputIntegratedLufs": -17.98
+      },
+      "source": {
+        "name": "w7v102_match_end_001.wav",
+        "bytes": 61520,
+        "sha256": "5339cdf819355e99538ef5b59c8f6427f416564e509dd49c5190b137df52b16f",
+        "duration": 1.12,
+        "codec": "pcm_s16le",
+        "sampleRate": 24000,
+        "channels": 1
+      },
+      "receipt": {
+        "name": "w7v102_match_end_001.json",
+        "bytes": 710,
+        "sha256": "54d8709a8e054405dc148a5f6e7265d75c99ec5b7a3437accea43508053667ce"
+      },
+      "url": "./audio/telecronaca/v102/lotti/ebac7cf62e9f2604cb8d/clips/w7v102_match_end_001.mp3"
+    }
+  ]
+}

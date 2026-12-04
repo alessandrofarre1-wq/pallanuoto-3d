@@ -1,0 +1,482 @@
+{
+  "date": "2026-12-04",
+  "scope": "Primo piccolo pacchetto registrato, non produzione estesa",
+  "pricingEstimate": {
+    "speechCharacters": 825,
+    "allInputStringCharacters": 7808,
+    "listedRateUsdPer1000": 0.045,
+    "estimateSpeechOnlyUsd": 0.037125,
+    "conservativeInputStringsUsd": 0.35136,
+    "invoiceAvailable": false
+  },
+  "clips": [
+    {
+      "id": "goal_471",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4938-72f1-8834-887e81fa0f99",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Pallone in fondo alla rete!",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/0nw5TS8_FqFHKFDTxIT1y_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 79280
+        }
+      }
+    },
+    {
+      "id": "w7v102_goal_score_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4a40-73f0-ab4d-e784de0221e5",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "È gol! Battuto il portiere.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/tIbHsqpGoOzIl2vfqXJJD_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 97520
+        }
+      }
+    },
+    {
+      "id": "w7v102_goal_level_analysis_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4934-75a3-a42a-0f4268efe29c",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Questa rete riporta le squadre in parità.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/rGjWSIOFj2rnypHbRoM5r_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 92720
+        }
+      }
+    },
+    {
+      "id": "w7v102_goal_two_margin_analysis_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4931-76c2-9337-33b7da32b90d",
+      "input": {
+        "voice": "Orus",
+        "prompt": "La rete porta il vantaggio a due gol.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/hAwv_lEFsp7l8uxlNmBl1_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 103760
+        }
+      }
+    },
+    {
+      "id": "w7v102_goal_equalizer_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4a3f-7781-8caa-f9b0ba90415c",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Gol! Arriva il pareggio.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/osuwhl_3MAkkLuc-972qJ_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 123440
+        }
+      }
+    },
+    {
+      "id": "w7v102_goal_lead_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4973-7210-b5bf-441b1475a10a",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Gol! È la rete del vantaggio.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/ovBKuVCCn7wfxhYA045wb_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 77360
+        }
+      }
+    },
+    {
+      "id": "save_467",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-4a3f-7e23-86ed-ccf2e521f719",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Il portiere si oppone al tentativo!",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/EW27p6-Bo05oIaY2s1TV7_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 80240
+        }
+      }
+    },
+    {
+      "id": "save_530",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-498b-7420-a473-dcd52744a81d",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Si oppone il portiere!",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d37/JRwv05pNBmZUyapBGI-0B_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 78800
+        }
+      }
+    },
+    {
+      "id": "w7v102_save_rebound_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b16b-7841-8921-a0bdedeeb540",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Parata, il portiere respinge!",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/N2y9yYqD6R19v9-cXCzjn_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 80720
+        }
+      }
+    },
+    {
+      "id": "w7v102_ordinary_foul_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b26b-7962-a118-c2093967fd28",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Fischiato un fallo.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: calmo e interessato, conversazione sportiva, senza enfasi artificiale."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/z0j_CBApA1a4P0l2NnaL2_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 59120
+        }
+      }
+    },
+    {
+      "id": "w7v102_ordinary_foul_002",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b25f-73f3-b3e6-ee7c9b080bda",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "L’arbitro fischia fallo.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: calmo e interessato, conversazione sportiva, senza enfasi artificiale."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/EYsO1nHp6If85f8qKPTzl_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 65840
+        }
+      }
+    },
+    {
+      "id": "offensive_foul_017",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b274-7442-a054-194611a1dbed",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Fallo in attacco, pallone agli avversari.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/g4-9WFLa9uWEOPa4TwIQY_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 90320
+        }
+      }
+    },
+    {
+      "id": "offensive_foul_556",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b261-79e1-b598-05abab1f511b",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "L’arbitro fischia contro chi attacca.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/BE-aS9Pn-IRUPvitYVi3i_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 94640
+        }
+      }
+    },
+    {
+      "id": "exclusion_548",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b074-7e42-8cd9-acc98f2e4aeb",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Fischio arbitrale, arriva un’espulsione.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/-AvPECsIvrneVC5Ppzj1n_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 91280
+        }
+      }
+    },
+    {
+      "id": "exclusion_481",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b233-7621-a448-5644cb865fe7",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Il direttore di gara indica l’espulsione temporanea.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/AConu6DhIMkYaVGXOq296_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 122480
+        }
+      }
+    },
+    {
+      "id": "penalty_awarded_131",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-b24c-7d32-b5e1-db4ca884ad02",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "L’arbitro indica i cinque metri!",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/78_Y7Uz8YBxELo5b4obTW_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 89360
+        }
+      }
+    },
+    {
+      "id": "penalty_awarded_132",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bedf-74b3-9725-a2a010ce4698",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Ci sarà un tiro di rigore.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: emozione presente e sobria, accenti vivaci, senza urlare né allungare la parola gol."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/HzX9_AbvTa-GsFaxvReYP_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 68240
+        }
+      }
+    },
+    {
+      "id": "w7v102_timeout_pause_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bf38-7fa2-beb3-03c059af3896",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Timeout, il gioco si ferma.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: calmo e interessato, conversazione sportiva, senza enfasi artificiale."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/ZVJxOS74azimEsXan7p_x_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 82640
+        }
+      }
+    },
+    {
+      "id": "w7v102_timeout_request_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bf0f-78e1-ad12-75f7b944f7de",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "La panchina chiama il timeout.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: calmo e interessato, conversazione sportiva, senza enfasi artificiale."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/SeNQWPf9D7L4CXsbKWs8X_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 81200
+        }
+      }
+    },
+    {
+      "id": "w7v102_timeout_analysis_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bf11-7d73-97ac-9ac88c9d56ea",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Una pausa per preparare la ripresa.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/PjAxyWXTRkCh_hpQaUwpk_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 88880
+        }
+      }
+    },
+    {
+      "id": "w7v102_timeout_late_analysis_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bf14-7222-80dc-09b96d9bd6c2",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Il timeout arriva nel finale di partita.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/U65FHQAReq1_Dr-s7c9Mr_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 104720
+        }
+      }
+    },
+    {
+      "id": "replay_064",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bedb-74e3-baf4-ec72d551a78f",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Rivediamo come si è sviluppata l'azione.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/RocQNfJdH99Dv8CtOWS7l_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 99920
+        }
+      }
+    },
+    {
+      "id": "w7v101_replay_182",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-be67-7cf0-9c99-a637a4f1421f",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Riguardiamo lo sviluppo dell’azione.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/f50Lg0pRX0JrqvGty4dpp_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 76880
+        }
+      }
+    },
+    {
+      "id": "w7v102_replay_same_action_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-bf31-75d1-9ace-79dee93bff71",
+      "input": {
+        "voice": "Orus",
+        "prompt": "Torniamo sul momento del tiro.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Commentatore tecnico: competente e caldo, calma partecipe, frase legata senza pause artificiali."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3a/T43H1HELN71XT-FAFWd4O_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 65840
+        }
+      }
+    },
+    {
+      "id": "period_end_562",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-cc1a-7780-b242-543e1026772e",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "Si chiude qui il periodo.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: calmo e interessato, conversazione sportiva, senza enfasi artificiale."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3b/Qoh1efgXhgyHdfnHke0YC_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 61520
+        }
+      }
+    },
+    {
+      "id": "w7v102_match_end_001",
+      "endpoint_id": "google/gemini-3.8-flash-tts",
+      "request_id": "01a24054-cc13-7f10-bc3c-1c5feaa33b07",
+      "input": {
+        "voice": "Algieba",
+        "prompt": "La partita è finita.",
+        "style_instructions": "Telecronaca italiana dal vivo. Ritmo rapido e fluido, circa190 parole al minuto; tono naturale e colloquiale, senza voce pubblicitaria. Pronuncia soltanto il testo in italiano. Cronista: attento e vivace, descrizione breve e precisa, senza esagerare."
+      },
+      "result": {
+        "audio": {
+          "url": "https://v3b.fal.media/files/b/0ab50d3b/HQaH9lPe7b2u_166HZRGi_gemini_tts_output.wav",
+          "content_type": "audio/wav",
+          "file_name": "gemini_tts_output.wav",
+          "file_size": 61520
+        }
+      }
+    }
+  ]
+}
