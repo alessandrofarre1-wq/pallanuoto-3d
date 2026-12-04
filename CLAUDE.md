@@ -122,6 +122,10 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Prove `telecronaca-catalogo`, `telecronaca-dati`, `telecronaca-core`, `telecronaca-audio`, `telecronaca-integrazione`; adapter
   incluso nelle verifiche. Rapporti e limiti: [indice](docs/telecronaca/README.md), [release](docs/versioni/v101-telecronaca-dinamica.md).
 
+- CI della telecronaca: build esplicita prima di `telecronaca-integrazione -- --no-build`. Le prove precedenti del portiere
+  usano il server dei sorgenti e non producono `dist`; il test rifiuta subito una build assente. Workflow corretto100passi;
+  il primo giro locale99passi resta storico. Correzione solo di pipeline/test, senza cambi al gioco.
+
 ### Comandi
 - Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente; tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
 - PASSA; con la palla agli avversari lo stesso tasto diventa CONTRASTA (v0.78: scritta, icona a mano, rosa, «3° = fallo»): 1-2 tocchi in 1,5 s disturbano, il terzo ravvicinato è fallo. Tasti colorati per funzione su bordo e icona (TIRO arancione, PASSA blu, CONTRASTA rosa, PALOMB. viola, SPRINT verde, CAMBIA bianco), lontani da oro/rosso/ciano; premuto e azioni richieste restano oro; prova `npm run comandi-interfaccia`. SPRINT a tocchi, CAMBIA al più vicino alla palla. TAGLIO tolto dal touch su richiesta di Ale; chiamate A/B/C conservate. T.O. e pausa conservati. TIRO durante un passaggio in arrivo conserva il tiro al volo; alla boa spalle alla porta sceglie beduina/sciarpa dalla situazione. Procedura dei rigori conservata.

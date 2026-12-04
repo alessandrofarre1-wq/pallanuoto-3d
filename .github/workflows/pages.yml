@@ -34,6 +34,8 @@ jobs:
       - run: npm run contatto-portiere
       - run: npm run traiettorie
       - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json
+      # Portiere usa il server dei sorgenti: un checkout pulito non ha ancora dist.
+      - run: npm run build
       - run: npm run telecronaca-integrazione -- --no-build
       - run: npm run tiro-visuale
       - run: npm run tiro-registrato

@@ -31,3 +31,9 @@ La CI usa già `--screenshot-non-bloccanti` sulla base: conserva gli avvisi, men
 - Due demo da72,288s e73,104s, ricette/hash e limiti di pronuncia in [demo](../../telecronaca/demo.md). Nessuna approvazione umana della resa vocale.
 
 Le ulteriori guardie narrative e la diagnosi sono state chiuse con il giro mirato finale; non alterano il gioco. La verifica generale sull'ultimo commit resta quella della CI della PR. Nessun merge o deploy eseguito.
+
+## Correzione del primo avvio CI
+
+Il run [47219566440](https://github.com/alessandrofarre1-wq/pallanuoto-3d/actions/runs/47219566440), SHA `686ba58`, passa dati/core/audio/adapter/traiettorie/portiere ma fallisce prima di caricare l'app nel nuovo test d'integrazione. Mancava `dist`: il test precedente del portiere usa `createServer` sui sorgenti, mentre l'integrazione era stata chiamata con `--no-build`. In locale la build iniziale di `prove` nascondeva l'errore d'ordine. [Estratto del log](ci-primo-fallimento.log).
+
+Correzione limitata a pipeline e diagnosi del test: build esplicita immediatamente prima dell'integrazione; controllo di `dist/index.html` prima di aprire server e browser. PASS: senza build l'errore è immediato; build e integrazione ripetuti con successo, invariati 30s/RNG/14atleti/GPU/audio offline/pausa. Il workflow corretto contiene100passi riconosciuti da `prove`; il precedente giro99passi è conservato con la sua fase reale. Nessuna modifica al gioco o allentamento di assert/timeout.

@@ -1,5 +1,10 @@
 ## Passaggio v1.01 — primo incremento telecronaca dinamica (Codex)
 
+PR84: prima CI47219566440 fallita all'avvio dell'integrazione per build `dist` assente (portiere usa createServer).
+Pipeline corretta con build esplicita prima di `--no-build`; preflight del test rifiuta subito dist mancante.
+Verifica negativa e build+integrazione locale PASS. Workflow ora100passi; giro99passi documentato come fase precedente.
+Runtime invariato; esito del nuovo SHA nella PR. Nessun merge/deploy.
+
 Base main `3cb4bee5756e22d72863e87ed51a82cffbe390b2` (v1.00/PR83), ramo `codex/v101-telecronaca-dinamica`, package **1.1.0**.
 Leggere [rapporto](versioni/v101-telecronaca-dinamica.md), [architettura](telecronaca/architettura.md) e [backlog](telecronaca/backlog.md).
 Esultanza dal vivo, tre riprese e dintorni v1.00 di Claude sono conservati.

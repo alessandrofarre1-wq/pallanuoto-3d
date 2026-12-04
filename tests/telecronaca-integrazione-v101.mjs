@@ -10,6 +10,8 @@ assert.equal(disponibileTelecronaca('', '1'), true);
 assert.deepEqual(leggiPreferenze({ getItem: () => '{oops' }), { enabled: false, volume: .8, frequency: 'normale' });
 assert.deepEqual(leggiPreferenze({ getItem: () => '{"enabled":true,"volume":9,"frequency":"wrong"}' }), { enabled: true, volume: 1, frequency: 'normale' });
 if (!process.argv.includes('--no-build')) await build({ logLevel: 'warn' });
+assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
+  'Build dist assente: eseguire npm run build prima del test con --no-build.');
 const server = await preview({ logLevel: 'warn', preview: { host: '127.0.0.1', port: 4391 } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const results = {};

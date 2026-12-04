@@ -10,6 +10,10 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **Chiusura CI v1.01/PR84:** prima corsa fallita perché `telecronaca-integrazione --no-build` precedeva la prima build;
+  il test portiere usa createServer. Aggiunta build esplicita e preflight immediato; prova negativa e integrazione locale PASS.
+  Nessun cambiamento al gioco, nessun assert allentato; workflow aggiornato100passi, esito nuovo SHA nella PR.
+
 - **v1.01 — primo incremento della telecronaca dinamica (Codex, 03/12/2026):** Ale fornisce 798 frasi / 174 eventi da 15 fonti e chiede
   due voci originali, contesto reale, memoria, pause e integrazione progressiva offline senza alterare la partita. Base 3cb4bee v1.00,
   package 1.1.0, ramo codex/v101-telecronaca-dinamica. Originale byte esatto, audit 73 allow / 666 guarded / 59 disabled, mapping 18 supported /

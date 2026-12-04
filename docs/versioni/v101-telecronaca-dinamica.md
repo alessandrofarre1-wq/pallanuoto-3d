@@ -60,3 +60,7 @@ La sola cronaca testuale e i quattro effetti sintetici diventano affiancabili da
 Restano circa 1.289 testi verso l’obiettivo 2.300, la produzione audio completa, pronunce e voci finali, dialoghi tattici più ricchi, episodi unici di superiorità, digiuni e statistiche mancanti, Competition Context, qualifica/titoli/precedenti, sessioni lunghe e misure iPhone reali. Nessun service worker o promessa di offline al primo accesso dell’intera applicazione; le clip già precaricate suonano senza rete. Nessuna nuova musica o folla sonora. [Architettura](../telecronaca/architettura.md), [backlog per le nove fasi](../telecronaca/backlog.md), [indice completo](../telecronaca/README.md).
 
 Log, fasi e confronto diretto della base: [verifiche v1.01](../verifiche/v101/README.md). Le guardie finali includono fine del tiro anche a possesso invariato e selezione soltanto nel timer, separata dai callback del gioco. La diagnosi conserva testo pronunciato, priorità e contesto anche dopo la pausa.
+
+### Correzione della pipeline della PR84
+
+La prima CI `47219566440` fallisce nell'avvio dell'integrazione: il checkout pulito non conteneva `dist`, perché le prove precedenti usano il server dei sorgenti. Aggiunta build esplicita prima di `--no-build` e diagnosi immediata se manca `dist/index.html`; nessun cambio al runtime. Verifica negativa senza build e nuova integrazione locale PASS prima del push correttivo. Il workflow aggiornato enumera100passi; il campione generale99passi sopra resta quello realmente eseguito. Esito della CI corretta nella PR, senza merge/deploy.
