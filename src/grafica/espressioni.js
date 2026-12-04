@@ -1,6 +1,8 @@
 // ESPRESSIONI DEL VISO (solo disegno: non tocca mai il gioco e non usa numeri casuali).
 // Il modello può avere delle forme alternative del viso (morph target, fatte in Blender: strumenti/blender/scheletro.py,
-// funzioni interno_bocca ed espressioni) e una bocca che si apre, con cavità e denti. Qui un piccolo controller mescola le forme
+// funzioni interno_bocca ed espressioni) e una bocca che si apre, con interno e denti. Dalla v1.03 bocca, denti, quattro forme
+// della bocca e la luce di tutte le forme vengono dal pacchetto v12 di Ale (strumenti/viso-v12.mjs): la bocca si apre al
+// massimo a 0,75 (BOCCA_MAX: il pacchetto avverte che a 1 gli angoli della bocca si rovinano). Qui un piccolo controller mescola le forme
 // per ottenere sette espressioni, con passaggi morbidi e ritorno al viso neutro. Se il modello non ha le forme (o ne ha solo
 // alcune) si usano solo quelle che il file .glb contiene davvero, lette al caricamento; senza forme non succede nulla.
 import { ball, game, fight, teams, goalX } from '../stato.js';
@@ -12,15 +14,16 @@ export const ESPRESSIONI = {
   focus:        { sopracciglia_giu: 0.75, sopracciglia_aggrottate: 0.35, occhi_stretti: 0.3, labbra_strette: 0.7, mento_su: 0.6, bocca_giu: 0.25 },     // determinato
   effort:       { sopracciglia_aggrottate: 0.8, sopracciglia_giu: 0.3, occhi_stretti: 0.85, naso_arricciato: 0.6, guance_su: 0.6, labbro_su: 0.55,
                   bocca_larga: 0.9, bocca_aperta: 0.06 },                                                                                         // sforzo: denti stretti
-  anger:        { sopracciglia_aggrottate: 1, sopracciglia_giu: 0.5, occhi_stretti: 0.55, naso_arricciato: 1, guance_su: 0.5, bocca_aperta: 1,
+  anger:        { sopracciglia_aggrottate: 1, sopracciglia_giu: 0.5, occhi_stretti: 0.55, naso_arricciato: 1, guance_su: 0.5, bocca_aperta: 0.75,
                   labbro_su: 1, bocca_larga: 0.35, bocca_giu: 0.35 },                                                                            // rabbia: l'urlo
-  euphoria:     { bocca_aperta: 1, labbro_su: 0.7, bocca_larga: 0.55, sorriso_d: 0.85, sorriso_s: 0.85, guance_su: 0.9, sopracciglia_su: 1,
+  euphoria:     { bocca_aperta: 0.75, labbro_su: 0.7, bocca_larga: 0.55, sorriso_d: 0.85, sorriso_s: 0.85, guance_su: 0.9, sopracciglia_su: 1,
                   occhi_stretti: 0.25 },                                                                                                          // euforia: l'urlo del gol
   celebrate:    { sorriso_d: 1, sorriso_s: 1, guance_su: 0.8, labbro_su: 0.6, bocca_aperta: 0.4, bocca_larga: 0.6, sopracciglia_su: 0.55,
                   occhi_stretti: 0.25 },                                                                                                          // sorriso largo
   wink:         { occhio_chiuso_s: 1, sorriso_d: 1, sorriso_s: 0.25, guance_su: 0.4, sopracciglia_su: 0.3, labbro_su: 0.35, bocca_aperta: 0.1 },  // occhiolino
   disappointed: { sopracciglia_su_interno: 1, bocca_giu: 1, mento_su: 0.6, occhio_chiuso_d: 0.2, occhio_chiuso_s: 0.2 },                         // delusione
 };
+export const BOCCA_MAX = 0.75;      // apertura massima della bocca (viso v12)
 const ENTRA = 7, ESCE = 4;      // velocità dei passaggi (per secondo): si entra un po' più in fretta di quanto si esca
 
 // da chiamare una volta per corpo: trova le forme che il modello ha davvero. null = nessuna espressione disponibile.
@@ -31,7 +34,7 @@ export function preparaViso(maglia) {
   const ricette = {};
   for (const [nome, r] of Object.entries(ESPRESSIONI)) {
     const usabili = Object.entries(r).filter(([f]) => f in D);
-    if (usabili.length) ricette[nome] = usabili.map(([f, w]) => [D[f], Math.min(1, Math.max(0, w))]);
+    if (usabili.length) ricette[nome] = usabili.map(([f, w]) => [D[f], Math.min(f === 'bocca_aperta' ? BOCCA_MAX : 1, Math.max(0, w))]);
   }
   if (!Object.keys(ricette).length) return null;
   const pesi = maglia.morphTargetInfluences; pesi.fill(0);

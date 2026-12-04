@@ -184,44 +184,134 @@ for(const side of ['left','right']){
 for(const [k,sign] of [[0,-1],[1,1],[2,1]])vicino(movimenti[0].delta[k],movimenti[1].delta[k]*sign,1e-5,'curl speculare componente '+k);
 g.reset();
 
-// Le 18 forme preesistenti e ogni loro vertice attivo devono restare uguali.
-// Il confronto usa posizione/normale/tipo bocca e l'intero vettore delle 18
-// forme: le UV possono essere ripacchettate, ma non il movimento del viso.
+// Le 18 forme del viso. Fino alla v1.02 dovevano restare tutte quelle originali. Dalla v1.03 (Ale: «il nuovo modello ha i
+// denti e può aprire la bocca e cambiare espressione [...] si può prendere solo quella miglioria?») il viso viene dal
+// pacchetto v12 (strumenti/viso-v12.mjs): interno della bocca e denti nuovi, quattro forme della bocca ritoccate e le normali
+// di tutte le forme. Le altre 14 forme e ogni loro vertice attivo restano quelle originali; le quattro nuove devono essere
+// esattamente quelle del pacchetto (stessa testa, scalata all'altezza del modello); interno e denti sono i suoi, semplificati.
+// Il confronto usa posizione/normale/tipo bocca: le UV possono essere ripacchettate, ma non il movimento del viso.
 // Conserva anche labbra coincidenti che hanno spostamenti morph diversi.
 assert.equal(g.jointNames.length,54,'24 joint originali e 30 falangi; nessun nuovo rig facciale');
-assert.ok(!g.jointNames.some(n=>/^face[._]/i.test(n)),'il lavoro facciale rimane escluso');
+assert.ok(!g.jointNames.some(n=>/^face[._]/i.test(n)),'nessun osso facciale: il viso si muove solo con le 18 forme');
 const morphNames=g.mesh.extras?.targetNames||[];
 assert.equal(morphNames.length,18,'18 forme originali conservate');
 assert.deepEqual(morphNames,base.mesh.extras?.targetNames,'nomi e ordine delle forme originali');
 assert.equal(g.p.targets.length,18,'18 target reali');
+const CAMBIATE=['bocca_aperta','bocca_larga','sorriso_d','sorriso_s'];
+const cambiate=CAMBIATE.map(n=>morphNames.indexOf(n)),uguali=morphNames.map((_,i)=>i).filter(i=>!cambiate.includes(i));
+assert.ok(cambiate.every(i=>i>=0)&&uguali.length===14,'quattro forme della bocca dal pacchetto, quattordici originali');
 const normals=g.accessor(g.p.attributes.NORMAL),mouth=g.accessor(g.p.attributes._BOCCA);
 const baseNormals=base.accessor(base.p.attributes.NORMAL),baseMouth=base.accessor(base.p.attributes._BOCCA);
 const targets=g.p.targets.map(t=>g.accessor(t.POSITION)),baseTargets=base.p.targets.map(t=>base.accessor(t.POSITION));
 const key=(p,n,kind)=>[...p.map(x=>x.toFixed(7)),...n.map(x=>x.toFixed(5)),kind.toFixed(4)].join('|');
 const source=new Map(),runtime=new Map();
 for(let i=0;i<base.pos.length;i++){
+  if(baseMouth[i][0]>0.5)continue;
   const k=key(base.pos[i],baseNormals[i],baseMouth[i][0]);
   if(!source.has(k))source.set(k,[]);source.get(k).push(i);
 }
 for(let i=0;i<g.pos.length;i++){
+  if(mouth[i][0]>0.5)continue;
   const k=key(g.pos[i],normals[i],mouth[i][0]);
   if(!runtime.has(k))runtime.set(k,[]);runtime.get(k).push(i);
 }
-const active=(T,i)=>T.some(t=>t[i].some(x=>Math.abs(x)>1e-9));
-const sameMorph=(i,j)=>targets.every((t,k)=>t[i].every((x,c)=>Math.abs(x-baseTargets[k][j][c])<1e-8));
+const active=(T,i,forme)=>forme.some(t=>T[t][i].some(x=>Math.abs(x)>1e-9));
+const sameMorph=(i,j)=>uguali.every(k=>targets[k][i].every((x,c)=>Math.abs(x-baseTargets[k][j][c])<1e-8));
 let activeRuntime=0,activeOriginal=0;
-for(let i=0;i<g.pos.length;i++)if(active(targets,i)){
+for(let i=0;i<g.pos.length;i++)if(mouth[i][0]<0.5&&active(targets,i,uguali)){
   const k=key(g.pos[i],normals[i],mouth[i][0]);
   assert.ok((source.get(k)||[]).some(j=>sameMorph(i,j)),'deformazione originale del viso identica al vertice runtime '+i);
   activeRuntime++;
 }
 const originalUsed=new Set(base.accessor(base.p.indices).map(row=>row[0]));
-for(const j of originalUsed)if(active(baseTargets,j)){
+for(const j of originalUsed)if(baseMouth[j][0]<0.5&&active(baseTargets,j,uguali)){
   const k=key(base.pos[j],baseNormals[j],baseMouth[j][0]);
   assert.ok((runtime.get(k)||[]).some(i=>sameMorph(i,j)),'nessun vertice espressivo originale rimosso: '+j);
   activeOriginal++;
 }
 assert.ok(activeRuntime>100&&activeOriginal>100,'forme preesistenti realmente preservate, non vuote');
+
+// Pacchetto v12 (dati-sorgente): stessa testa scalata; le quattro forme della bocca e la bocca intera vengono da lì.
+const pac=leggiGLB(path.join(ROOT,'dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb'));
+assert.equal(createHash('sha256').update(pac.raw).digest('hex'),'fe5e9dca122dc0440be179a766ffc5b340622ddce2349f970f7f3d2a9095d149','pacchetto v12 di Ale (sha del suo manifest.json)');
+assert.deepEqual(pac.mesh.extras?.targetNames,morphNames,'stesse 18 forme nel pacchetto');
+const scala=Math.max(...pac.pos.map(p=>p[1]))/Math.max(...g.pos.map(p=>p[1]));
+const pacTargets=pac.p.targets.map(t=>pac.accessor(t.POSITION));
+const griglia=new Map(),cella=k=>k.map(x=>Math.floor(x/0.001)).join(',');
+pac.pos.forEach((p,j)=>{const k=cella(p.map(x=>x/scala));if(!griglia.has(k))griglia.set(k,[]);griglia.get(k).push(j);});
+const stesso=(p,raggio)=>{
+  const c=p.map(x=>Math.floor(x/0.001)),out=[];
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let d=-1;d<=1;d++)for(const j of griglia.get([c[0]+a,c[1]+b,c[2]+d].join(','))||[])
+    if(Math.hypot(...pac.pos[j].map((x,k)=>x/scala-p[k]))<=raggio)out.push(j);
+  return out;
+};
+let coincidenti=0,daVicini=0,scartoCambiate=0;
+for(let i=0;i<g.pos.length;i++){
+  if(mouth[i][0]>0.5)continue;
+  const c=stesso(g.pos[i],0.0005);
+  if(c.length){
+    coincidenti++;
+    const scarto=Math.min(...c.map(j=>Math.max(...cambiate.flatMap(t=>targets[t][i].map((x,k)=>Math.abs(x-pacTargets[t][j][k]/scala))))));
+    scartoCambiate=Math.max(scartoCambiate,scarto);
+  }else if(active(targets,i,cambiate))daVicini++;
+}
+assert.ok(scartoCambiate<1e-6,'quattro forme della bocca uguali a quelle del pacchetto: '+scartoCambiate);
+assert.ok(coincidenti>6000&&daVicini<=8,'pelle del viso coincidente con il pacchetto: '+coincidenti+' coincidenti, '+daVicini+' da vicini');
+// Interno e denti del pacchetto (953 triangoli) sono semplificati dallo strumento fino al costo della bocca del v1.02: i 14
+// giocatori non tolgono triangoli al pubblico. Ogni vertice resta un vertice del pacchetto (posizione, normale e forme) e la
+// superficie resta vicina a quella del pacchetto, a bocca chiusa e in ogni forma piena (sotto).
+const triangoliBocca=g.accessor(g.p.indices).flat(),inBocca=[];
+for(let t=0;t<triangoliBocca.length;t+=3)if([0,1,2].every(k=>mouth[triangoliBocca[t+k]][0]>0.5))inBocca.push(t);
+// Bocca e corpo del modello v1.02 (sha 8fd658a8, base v1.03 di strumenti/viso-v12.mjs): 424 triangoli di bocca su 8366.
+const boccaV102=424;
+assert.ok(triangles<=8366,'il viso v12 non costa più triangoli del modello v1.02: '+triangles);
+const pacBocca=[3,4].map(k=>pac.mesh.primitives[k]);
+const triangoliPacchetto=pacBocca.reduce((s,p)=>s+pac.accessor(p.indices).length/3,0);
+assert.equal(triangoliPacchetto,953,'interno e denti del pacchetto');
+assert.ok(inBocca.length<=boccaV102&&inBocca.length>=0.9*boccaV102,'bocca semplificata al costo di quella del v1.02: '+inBocca.length+' triangoli contro '+boccaV102);
+const pacBoccaVert=pacBocca.flatMap((p,parte)=>{
+  const P=pac.accessor(p.attributes.POSITION),N=pac.accessor(p.attributes.NORMAL),T=p.targets.map(t=>pac.accessor(t.POSITION));
+  return P.map((q,i)=>({parte,p:q.map(x=>x/scala),n:N[i],f:T.map(t=>t[i].map(x=>x/scala))}));
+});
+let verticiBocca=0;
+for(let i=0;i<g.pos.length;i++)if(mouth[i][0]>0.5){
+  verticiBocca++;
+  assert.ok(pacBoccaVert.some(v=>v.p.every((x,k)=>Math.abs(x-g.pos[i][k])<1e-6)&&v.n.every((x,k)=>Math.abs(x-normals[i][k])<1e-6)
+    &&v.f.every((d,t)=>d.every((x,k)=>Math.abs(x-targets[t][i][k])<1e-6))),'vertice della bocca dal pacchetto, normale e forme comprese: '+i);
+  const ossa=g.ji[i].filter((_,k)=>g.sw[i][k]>1e-6).map(j=>g.jointNames[j]);
+  assert.ok(ossa.every(n=>n==='head'||n==='neck_01'),'bocca legata a testa e collo: '+ossa);
+}
+const tipiBocca=new Set(mouth.filter(m=>m[0]>0.5).map(m=>m[0]>1.5?Math.round(m[0]):1));
+assert.deepEqual([...tipiBocca].sort(),[1,2,3],'interno (1-1,4), denti di sopra (2) e di sotto (3)');
+// Scarto: ogni punto della bocca del pacchetto sta vicino alla bocca del gioco (l'interno all'interno, i denti ai denti), a bocca
+// chiusa e in ogni forma piena che la muove; misura indipendente con THREE.Triangle.
+const scartoBocca=[0,0],punto=new THREE.Vector3(),vicinoTri=new THREE.Vector3();
+const formeBocca=morphNames.map((_,t)=>t).filter(t=>pacBoccaVert.some(v=>v.f[t].some(x=>Math.abs(x)>1e-6)));
+for(const t of [-1,...formeBocca]){
+  const q=i=>new THREE.Vector3(...g.pos[i].map((x,k)=>x+(t<0?0:targets[t][i][k])));
+  const tri=[[],[]];
+  for(const s of inBocca)tri[mouth[triangoliBocca[s]][0]>1.5?1:0].push(new THREE.Triangle(q(triangoliBocca[s]),q(triangoliBocca[s+1]),q(triangoliBocca[s+2])));
+  const fatti=new Set();
+  for(const v of pacBoccaVert){
+    const x=v.p.map((c,k)=>c+(t<0?0:v.f[t][k])),chiave=v.parte+':'+x.join(',');
+    if(fatti.has(chiave))continue;fatti.add(chiave);
+    punto.set(...x);
+    let d=Infinity;for(const tr of tri[v.parte]){tr.closestPointToPoint(punto,vicinoTri);d=Math.min(d,vicinoTri.distanceTo(punto));}
+    scartoBocca[v.parte]=Math.max(scartoBocca[v.parte],d);
+  }
+}
+assert.ok(formeBocca.length>=8&&scartoBocca[0]<0.002&&scartoBocca[1]<0.001,'bocca semplificata vicina a quella del pacchetto (interno 2 mm, denti 1 mm): '+scartoBocca.map(x=>(x*1000).toFixed(2)+' mm')+' su '+formeBocca.length+' forme');
+// Normali di tutte le forme (calcolate dallo strumento): presenti, finite, solo dove il viso si muove.
+let normaliForme=0;
+for(const [t,tg] of g.p.targets.entries()){
+  assert.ok(tg.NORMAL!==undefined,'normali della forma '+morphNames[t]);
+  const dn=g.accessor(tg.NORMAL);
+  for(const [i,d] of dn.entries())if(d.some(x=>x!==0)){
+    assert.ok(d.every(Number.isFinite)&&Math.hypot(...d)<=2+1e-6,'normale della forma finita '+morphNames[t]+' '+i);
+    normaliForme++;
+  }
+}
+assert.ok(normaliForme>5000,'normali delle forme non vuote: '+normaliForme);
 
 // Il controller deve animare solo le falangi: scelta D/S, apertura graduale al
 // rilascio e pausa, senza modificare le giunture che determinano il gameplay.
@@ -274,8 +364,8 @@ g.reset();
 assert.equal(preparaMani(new THREE.Group()),null,'compatibilità col modello precedente senza falangi');
 aggiornaMani(null,physical,{},1/60);
 
-const report={sha256:createHash('sha256').update(g.raw).digest('hex'),triangles,vertices:g.pos.length,joints:g.jointNames.length,bindError,bounds:bb,fingers:support,fingerProbes:movimenti,morphOriginals:{count:18,activeRuntimeVertices:activeRuntime,activeOriginalVertices:activeOriginal},controller,
+const report={sha256:createHash('sha256').update(g.raw).digest('hex'),triangles,vertices:g.pos.length,joints:g.jointNames.length,bindError,bounds:bb,fingers:support,fingerProbes:movimenti,morphOriginals:{count:14,activeRuntimeVertices:activeRuntime,activeOriginalVertices:activeOriginal},visoV12:{formeCambiate:CAMBIATE,coincidenti,daVicini,scartoCambiate,verticiBocca,triangoliBocca:inBocca.length,triangoliBoccaV102:boccaV102,scartoBoccaMm:scartoBocca.map(x=>+(x*1000).toFixed(3)),normaliForme},controller,
   limite:'Verifica Node indipendente di mesh/skin e controller mani; nessuna verifica della mimica facciale, nessun rendering o misura FPS.'};
 if(argomento('salva'))fs.writeFileSync(path.resolve(argomento('salva')),JSON.stringify(report,null,2)+'\n');
-console.log('PASS mani v0.73: budget, 24 giunture originali, skin reale, falangi indipendenti/speculari, 18 morph originali e presa/rilascio D/S');
+console.log('PASS mani v0.73: budget, 24 giunture originali, skin reale, falangi indipendenti/speculari, 14 morph originali, viso v12 (4 forme, bocca, normali) e presa/rilascio D/S');
 console.log(JSON.stringify(report,null,2));

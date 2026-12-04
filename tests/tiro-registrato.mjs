@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import dati from '../src/grafica/dati/tiro-plask-01.js';
 import {campionaPosaRegistrata,preparaTiroRegistrato,applicaTiroRegistrato} from '../src/grafica/tiro-plask-vista.js';
 const raw=fs.readFileSync(new URL('../src/grafica/modelli/pallanuotista.glb',import.meta.url));
-assert.equal(createHash('sha256').update(raw).digest('hex'),'8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745','modello, rig e pesi originali invariati');
+// v1.03: nuovo file per il solo viso del pacchetto v12 (strumenti/viso-v12.mjs); rig e pesi del corpo invariati (rig-mani-v073)
+assert.equal(createHash('sha256').update(raw).digest('hex'),'599e6f2dc1f58c3338bf53ec7779ce0fc57bfb0d36a9c535acf996e0f1bfbc8b','modello, rig e pesi originali invariati (viso v12 dalla v1.03)');
 assert.equal(dati.bones.length,52,'intero scheletro registrato, comprese mani e piedi');
 assert.ok(dati.source.start<=1/60&&Math.abs(dati.source.end-dati.source.fullDuration)<1e-6,'tutta la clip, esclusa soltanto la T-pose artificiale');
 assert.ok(dati.frames>=415,'nessun taglio della preparazione registrata');
