@@ -13,8 +13,9 @@ const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)va
 const N=dati.bones.length,STRIDE=N*4;
 // ritardo: reazione al gol; ingresso: dalla posa in acqua alla clip; uscita: se il gol smette di valere per il marcatore (cambio,
 // nuotata); giro: raccordo quando una clip più corta dell'esultanza ricomincia; bacino/ginocchio/piede: quote massime (m) nel mondo,
-// come il tiro da fuori (bacino a 16 cm sotto il pelo dell'acqua)
-export const ESULTANZA_REGISTRATA=Object.freeze({ ritardo:0.06, ingresso:0.3, uscita:0.15, giro:0.3, bacino:-0.16, ginocchio:-0.10, piede:-0.12 });
+// come il tiro da fuori (bacino a 16 cm sotto il pelo dell'acqua); schiaffo: velocità (m/s) con cui una mano che entra in acqua
+// fa lo schizzo dello schiaffo, dal più piccolo al pieno (pose.js, evento 'schiaffo' di acqua-eventi.js)
+export const ESULTANZA_REGISTRATA=Object.freeze({ ritardo:0.06, ingresso:0.3, uscita:0.15, giro:0.3, bacino:-0.16, ginocchio:-0.10, piede:-0.12, schiaffo:[1.0,3.0] });
 export const ESULTANZE=Object.freeze(dati.clips.map(c=>c.name));
 // punti dei polsi per l'inquadratura: due per fotogramma della clip (30 al secondo) per i 1,8 s del primo piano, più il raccordo
 export const MAX_PUNTI=160;

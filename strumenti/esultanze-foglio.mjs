@@ -68,7 +68,7 @@ try {
       const O = p.mesh.corpo.ossa, v = new W.camera.position.constructor(), q0 = new W.camera.quaternion.constructor();
       const ossa = { braccio: [O.bracD, O.bracS, O.avamD, O.avamS], mano: [O.manoD, O.manoS], dita: [] };
       p.mesh.corpo.radice.traverse(o => { if (/Hand(Thumb|Index|Middle|Ring|Pinky)\d$/.test(o.name)) ossa.dita.push(o); });
-      const prima = new Map(), m = { fuori: 0, n: 0, bacino: -Infinity, ginocchio: -Infinity, piede: -Infinity, salto: { braccio: 0, mano: 0, dita: 0 }, passo: 0, giro: 0, testaPx: Infinity, clip: null, ultima: null };
+      const prima = new Map(), m = { fuori: 0, n: 0, bacino: -Infinity, ginocchio: -Infinity, piede: -Infinity, salto: { braccio: 0, mano: 0, dita: 0 }, passo: 0, giro: 0, testaPx: Infinity, clip: null, ultima: null, maniY: null, schiaffi: [] };
       const foto = [];
       D.sonda = () => {
         const st = Q.statoReplay();
@@ -83,6 +83,10 @@ try {
             m.fuori = Math.max(m.fuori, d);
           }
         }
+        // mani che entrano in acqua: istante e velocità verso il basso (m/s); da 1 m/s in su fanno lo schizzo dello schiaffo
+        const yMani = [O.manoD.getWorldPosition(v).y, O.manoS.getWorldPosition(v).y];
+        if (m.maniY) yMani.forEach((y, k) => { if (m.maniY[k] > 0.04 && y <= 0.04) m.schiaffi.push([+(2.6 - G.timer).toFixed(2), +((m.maniY[k] - y) * 60).toFixed(2)]); });
+        m.maniY = yMani;
         m.bacino = Math.max(m.bacino, O.bacino.getWorldPosition(v).y);
         m.ginocchio = Math.max(m.ginocchio, O.gambaD.getWorldPosition(v).y, O.gambaS.getWorldPosition(v).y);
         m.piede = Math.max(m.piede, O.piedeD.getWorldPosition(v).y, O.piedeS.getWorldPosition(v).y);
@@ -110,10 +114,10 @@ try {
       }
       D.sonda = null;
       const r2 = x => +x.toFixed(3);
-      return { foto, misure: { fotogrammi: m.n, clip: m.clip, bacinoMax: r2(m.bacino), ginocchioMax: r2(m.ginocchio), piedeMax: r2(m.piede), saltiGradi: Object.fromEntries(Object.entries(m.salto).map(([g, x]) => [g, +x.toFixed(1)])), polsiLontaniMm: Math.round(m.fuori), cameraPasso: r2(m.passo), cameraPassoA: m.passoA, cameraGiro: +m.giro.toFixed(4) } };
+      return { foto, misure: { fotogrammi: m.n, clip: m.clip, bacinoMax: r2(m.bacino), ginocchioMax: r2(m.ginocchio), piedeMax: r2(m.piede), saltiGradi: Object.fromEntries(Object.entries(m.salto).map(([g, x]) => [g, +x.toFixed(1)])), polsiLontaniMm: Math.round(m.fuori), cameraPasso: r2(m.passo), cameraPassoA: m.passoA, cameraGiro: +m.giro.toFixed(4), maniInAcqua: m.schiaffi } };
     }, { indice, mancino, dir, MOMENTI });
     if (r.errore) { console.log(nome, r.errore); continue; }
-    r.foto.forEach((f, i) => fs.writeFileSync(path.join(uscita, `${indice}-${nome}${mancino ? '-mancino' : ''}-${i}.jpg`), Buffer.from(f.img.split(',')[1], 'base64')));
+    r.foto.forEach((f, i) => fs.writeFileSync(path.join(uscita, `${indice}-${nome}${mancino ? '-mancino' : ''}${dir < 0 ? '-sinistra' : ''}-${i}.jpg`), Buffer.from(f.img.split(',')[1], 'base64')));
     risultati.push({ indice, nome, ...r.misure, budget: r.foto.map(f => [f.calls, f.tri]) });
     console.log(JSON.stringify(risultati.at(-1)));
     risultati.at(-1).foto = r.foto.map(f => ({ te: f.te, img: f.img }));

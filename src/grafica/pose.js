@@ -17,7 +17,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
-import { applicaEsultanzaRegistrata } from './esultanza-registrata.js';
+import { ESULTANZA_REGISTRATA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 //<POSE>
@@ -835,11 +835,14 @@ export function updateRig(p,dt,t){
     const i=p.iContatto??(p.iContatto=allPlayers.indexOf(p)), sforzo=clamp((J.chest[1]+0.06)/0.26,0,1);
     const forza=(1-e)*(0.22+0.5*sforzo+0.3*vel)+e*(0.3+0.6*vel);
     contatto(i,p.x+VIS*(mx*c+mz*sn),p.z+VIS*(-mx*sn+mz*c),R.g.rotation.y,(0.5+0.12*e)*scalaAtleta,(0.5-0.08*e)*scalaAtleta,R.g.visible?forza:0,R.g.visible?e*vel:0); }
-  // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso
+  // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso.
+  // v1.03: nell'esultanza registrata una mano che batte forte sull'acqua fa lo schizzo dello schiaffo
   if(R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
-    const Y=p.maniY||(p.maniY=[0,0]);
+    const Y=p.maniY||(p.maniY=[0,0]), es=R.corpo.esultanzaRegistrata, [v0,v1]=ESULTANZA_REGISTRATA.schiaffo;
     [R.corpo.ossa.manoD,R.corpo.ossa.manoS].forEach((o,k)=>{ o.getWorldPosition(_mano);
-      if(Y[k]>0.04&&_mano.y<=0.04) evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz);
+      if(Y[k]>0.04&&_mano.y<=0.04){ const giu=dt>0?(Y[k]-_mano.y)/dt:0;
+        if(es&&es.attivo&&es.clip>=0&&giu>v0) evento('schiaffo',_mano.x,0,_mano.z,clamp((giu-v0)/(v1-v0),0.25,1));
+        else evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz); }
       Y[k]=_mano.y; });
   }
   // scia: nasce ogni 0,28 m percorsi (non a tempo), dietro il corpo e allungata nel verso in cui ci si sposta davvero; più grande
