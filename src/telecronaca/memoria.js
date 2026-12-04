@@ -50,7 +50,8 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
 
   function canUse(phrase, now, config = {}) {
     if (!phrase || !Number.isFinite(now)) return { ok: false, reason: 'invalid-cooldown-query' };
-    const phraseWait = Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
+    const phraseWait = Number.isFinite(phrase.cooldownMs) ? Math.max(0, phrase.cooldownMs)
+      : Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
     const family = phrase.family || phrase.event;
     const familyWait = cooldownForFamily(config, family);
     for (let index = history.length - 1; index >= 0; index--) {

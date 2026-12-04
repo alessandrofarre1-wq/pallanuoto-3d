@@ -1,3 +1,7 @@
+## Aggiornamento v1.04
+
+Il [rapporto corrente](../versioni/v104-telecronaca-continua.md) supera i default runtime descritti sotto: 58 clip, cooldown distinti, famiglia passaggi a 5 s, B consentita dopo A su passaggi reali anche in finestre live tranquille verificate. In diretta un tiro interrompe B; in replay resta valido il comportamento precedente. Solo l'analisi generale di un passaggio usa una finestra di 6,5 s, senza prolungare il TTL dei tiri. Integrazione e dati originali restano osservativi; `main.js` fornisce soltanto la semilunghezza campo al contesto.
+
 # Telecronaca dinamica — architettura del primo incremento v1.01
 
 Il prototipo introduce una regia editoriale osservativa e un piccolo pacchetto audio locale. La qualità premium resta l’obiettivo: questo incremento verifica contratti, tempi e integrazione, senza dichiarare già raggiunte naturalezza vocale, copertura tattica o varietà definitiva.

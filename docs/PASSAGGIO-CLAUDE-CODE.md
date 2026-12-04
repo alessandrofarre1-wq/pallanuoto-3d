@@ -1,3 +1,14 @@
+## Passaggio v1.04 — telecronaca più presente
+
+Base main dec2b41 / PR86 unita, package 1.4.0, ramo `codex/v104-telecronaca-continua`.
+[Rapporto](versioni/v104-telecronaca-continua.md), [fasi e numeri](verifiche/v104/README.md).
+58 clip locali Algieba/Orus: 26 riusate identiche, 32 nuove; 1.075.352 byte MP3, cache browser 14.923.272 byte.
+Nuovi passaggi confermati e tiri/legni/scatto/sanzioni, frequenza normale più presente, B dopo A in finestre tranquille.
+Stesso flusso CPU 120 s: 5 → 23 chiamate, 7,871 → 27,648 s di parlato temporizzato; in quel campione nessuna B.
+Integrazione reale gol/replay/offline e tre stati Opzioni PASS, 14 corpi/417 RNG identici, 67 draw/148.999 triangoli.
+Core, adapter, runtime storico e continuità PASS; suite complete e CI finale nella PR. Gameplay/GLB/rig/viso invariati.
+Non fatto: nomi/statistiche/competizioni pronunciate, audio massivo, ascolto lungo e iPhone fisico. Nessun merge/deploy.
+
 ## Passaggio v1.03 — telecronaca visibile nell’URL normale
 
 Ale non vedeva l’opzione dopo il merge85. Mainbb9da9f/v1.02 è pubblicata (CI323verifica+pubblicaSUCCESS): era il flag1 a nascondere

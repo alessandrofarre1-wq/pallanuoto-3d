@@ -13,8 +13,8 @@ assert.equal(disponibileTelecronaca('?telecronaca=0', '1'), false);
 assert.equal(disponibileTelecronaca('?telecronaca=1', '0'), false);
 assert.deepEqual(leggiPreferenze({ getItem: () => '{oops' }), { enabled: false, volume: .8, frequency: 'normale' });
 assert.deepEqual(leggiPreferenze({ getItem: () => '{"enabled":true,"volume":9,"frequency":"wrong"}' }), { enabled: true, volume: 1, frequency: 'normale' });
-const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v102.json', import.meta.url), 'utf8'));
-const phrases = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v102.json', import.meta.url), 'utf8')).phrases;
+const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v104.json', import.meta.url), 'utf8'));
+const phrases = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v104.json', import.meta.url), 'utf8')).phrases;
 assert.equal(manifest.clips.length, phrases.length, 'ogni frase runtime ha la propria registrazione');
 const clipCount = manifest.clips.length;
 const phraseIds = (event, speaker) => new Set(manifest.clips.filter(c => c.event === event && c.speaker === speaker).map(c => c.phraseId));
@@ -138,9 +138,9 @@ try {
       const prepared = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
       assert.equal(prepared.manifestClips, clipCount); assert.equal(prepared.cachedClips, clipCount);
       assert.equal(audioRequests.length, clipCount, 'prepare scarica soltanto le clip del nuovo pacchetto');
-      assert.ok(audioRequests.every(url => /\/audio\/telecronaca\/v102\//.test(url)), 'nessun fallback alle vecchie voci');
+      assert.ok(audioRequests.every(url => /\/audio\/telecronaca\/v10[24]\//.test(url)), 'nessun fallback alle vecchie voci');
       assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Algieba e Orus'));
-      assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('copertura limitata'));
+      assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Azioni, passaggi e commento tecnico'));
       const beforeNetwork = audioRequests.length;
       await context.setOffline(true);
       const goal = await page.evaluate(() => {

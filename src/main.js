@@ -29,7 +29,7 @@ import * as input from './input.js';
 import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
-import { SPEED, PERIOD_LEN } from './costanti.js';
+import { SPEED, PERIOD_LEN, HL } from './costanti.js';
 import { render } from './grafica/render.js';
 import { ball3d, camera, contatti, dpr, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
 import { LIMITI, gocceAttive, gocceMesh } from './grafica/acqua-eventi.js';
@@ -92,7 +92,7 @@ window.__pallanuoto = { imposta, ball3d, cronaca, camera, game, teams, ball, all
 // scena iniziale dietro al menu
 kickoff(); game.state='menu';
 const telecronaca = installaTelecronaca({
-  readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN,
+  readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN, halfLength: HL,
     replay: replay.osservaReplay(), generation: replay.generazioneReplay }),
   subscribeAnnouncements(listener) {
     cronaca.ascoltatori.push(listener);
