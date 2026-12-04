@@ -23,6 +23,13 @@ completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in
   la mano alzata sopra la testa e il polso sotto i 15° nel «braccio alzato», il cui palmo nella clip guarda in avanti e un po' verso
   l'interno (0,30-0,67). Una mano girata di 28,6° per prova viene fermata. [Rapporto](versioni/v104-viso-esultanze.md).
 
+## v1.03 — opzione telecronaca accessibile
+
+- Pannello nascosto senza `?telecronaca=1`/build1 → pannello presente nell’URL normale; voce spenta finché non viene attivata,
+  con preferenze conservate e zero motore/timer/download vocali da spenta. I flag0 restano un veto tecnico assoluto.
+- Prova browser limitata a flag assente/presente → tre casi: veto esplicito, Opzioni normali con opt-in/off e voce attiva senza
+  flag di abilitazione, conservando confronto fisico, offline e budget. [Rapporto](versioni/v103-telecronaca-opzioni.md).
+
 ## v1.02 — voci scelte e registrazioni con varianti
 
 - Scelta vocale aperta, coppie Qwen da approvare → Algieba cronista e Orus tecnico approvati da Ale nell’opzione A del test breve.

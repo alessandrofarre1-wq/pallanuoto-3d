@@ -103,7 +103,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
-### Audio e telecronaca dinamica v1.02
+### Audio e telecronaca dinamica v1.03
 - **Voci scelte da Ale il 4 dicembre 2026, opzione A:** `google/gemini-3.8-flash-tts`, **Algieba** cronista
   (`play_by_play`, circa70%), **Orus** tecnico (`analyst`, circa30%). [Decisione e campione](docs/telecronaca/voci-scelte.md),
   [configurazione editoriale](docs/telecronaca/voci-scelte.json). Tono sobrio e ritmo vivace; obiettivo chiamate1–3s, analisi nelle
@@ -112,9 +112,11 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   piccolo confronto vocale prima della produzione estesa. Non alterare fisica/AI/regole per attivare battute; niente API key o
   chiamate obbligatorie a servizi AI in partita, niente clonazione di telecronisti reali. La produzione audio massiva richiede
   approvazione di Ale. Resa premium non ancora certificata.
-- Funzione spenta di base, disponibile con `?telecronaca=1` o build `VITE_TELECRONACA=1`, poi Opzioni per attivare, volume e
-  frequenza. `debugTelecronaca=1` mostra evento, contesto, priorità e scarti solo nel menu. Nessun motore/timer/download se il
-  flag è spento. Timer separato250ms e tre segnali in sola lettura dopo passaggio/tiro/ricezione; getter puro `replay.osservaReplay()`.
+- **Pannello sempre visibile nelle Opzioni dalla v1.03**, senza parametri nell’URL. Le voci restano spente finché l’utente non le
+  attiva; preferenze già salvate conservate. Volume/frequenza e diagnosi nel menu con `?debugTelecronaca=1`. Nessun motore,
+  osservatore di partita, timer o download vocale prima dell’attivazione. I flag tecnici `?telecronaca=0` o `VITE_TELECRONACA=0`
+  nascondono e disabilitano tutto anche con preferenza salvata vera; ogni0 prevale sugli1 storici. Timer separato250ms e tre segnali
+  in sola lettura dopo passaggio/tiro/ricezione; getter puro `replay.osservaReplay()`.
   Le eccezioni degli osservatori non devono arrivare al gioco, nessun consumo di `rnd` o riordino del ciclo fisico.
 - Originale v015 byte esatto (SHA256 `bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3`), 798 frasi;
   213 aggiunte curate (149 A/64 B), totale1.011 testi, non clip. Mapping18 supported / 79 derived / 61 instrumentation / 16 unavailable.
@@ -554,26 +556,21 @@ costa uguale nella v0.99 e nella v1.00). Proposte aperte ad Ale: striscione «MI
 parità).
 
 
-## Stato v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex)
+## Stato v1.03 — accesso alla telecronaca nelle Opzioni
 
-Base main `2460c10` v1.01/PR84, ramo `codex/v102-telecronaca-voci-varianti`, package1.2.0.
-[Rapporto](docs/versioni/v102-telecronaca-voci-varianti.md), [prove per fase](docs/verifiche/v102/README.md).
-26nuoveclip locali,19Algieba/7Orus,530.776B MP3;14testi nuovi piùbase1.011intatta=1.025distinti. Originale798SHAconservato.
-Importer locale senza rete, manifest atomico; scelta solo fra testi registrati esatti con guardie conservate. No fallbackQwen.
-Browser PASS:26preload,7.410.504B decodificati,67draw/148.999tri,14corpi/417RNG identici, gol→replay stessa catena,
-timeout/fallo/espulsione nativi offline, zero richieste esterne. Core24/audio18/adapter14, importer13gruppi e runtime26PASS.
-Suite generale102/102PASS in27,7min; lint finale e integrazione dopo rifinitura diagnosticaPASS. CPU nativa120poll:p95 0,5ms,
-max7,2ms (nonFPS iPhone). Aspetto giocoPASS0/7117,0/5500,0/1341;6fotoPASS max149.139tri. Verifica locale immaginiFAIL
-4,78/0,59/1,12/1,70/1,35%, ispezionati, stessa categoria di scarti già su main verso riferimenti, non aggiornati. CI ultimoSHA nellaPR.
-Voci/ruoli approvati da Ale; copertura e ascolto estesi, circa1.275testi verso2.300, nomi/statistiche/rigori finali pronunciati,
-letture tattiche approfondite, Competition Context, demo narrativa lunga, offline completo e iPhone fisico restano fuori.
-Nessun merge/deploy; produzione audio massiva non autorizzata. Regole, AI, controlli, corpi/rig/Plask, camera e arena invariati.
+Base mainbb9da9f/PR85(v1.02 pubblicata), ramo `codex/v103-telecronaca-opzioni`, package1.3.0.
+[Rapporto](docs/versioni/v103-telecronaca-opzioni.md), [mirata e fasi](docs/verifiche/v103/README.md).
+Correzione avvio.js: pannello default disponibile senza URLspeciale, audio ancora opt-in; ogni flag0 disabilita tutto anche con
+preferenza salvata vera. Nessun nuovo audio, evento o refactoring. Testesteso3statiPASS:14corpi/417RNG,67draw/148.999tri,
+zero audio prima dell’attivazione;26clip dal pulsante e spegnimento, offline/pause invariati. Suite complete e CI ultimoSHA nellaPR.
+Pacchetto vociv1.02 invariato:26clip/530.776BMP3, AlgiebaA/OrusB, cache24MiB; backlog narrativo/nomi/statistiche/rigori finali,
+ascolto lungo, offline completo e iPhonefisico conservato. Nessun merge/deploy; nessuna generazione TTS o produzione massiva.
 
 
 ## Stato v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
 
-Base main `bb9da9f` (v1.02), ramo `claude/gracious-rubin-rcvklk`, package 1.4.0: la v1.03 è la PR86 di Codex (telecronaca nelle
-Opzioni), aperta prima. [Rapporto](docs/versioni/v104-viso-esultanze.md). Solo disegno: partita simulata identica alla v1.02
+Base main `bb9da9f` (v1.02) con la v1.03 di Codex unita dopo (`dec2b41`, PR86, telecronaca nelle Opzioni), ramo
+`claude/gracious-rubin-rcvklk`, package 1.4.0. [Rapporto](docs/versioni/v104-viso-esultanze.md). Solo disegno: partita simulata identica alla v1.02
 (`aspetto --confronta`). Regole sopra (Grafica: viso ed esultanze v1.04; replay del gol). Il modello del pacchetto non sostituisce il
 nostro; del pacchetto restano nel repository solo il file con le esultanze (`dati-sorgente/modelli/pallanuotista-v12/`, con manifest
 e SHA) e i dati estratti. Numeri: fogli delle sette esultanze in tre varianti (destro, mancino, altra porta) con bacino almeno 32 cm

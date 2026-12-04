@@ -1,7 +1,7 @@
 ## Passaggio v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
 
 Base `bb9da9f` (main v1.02), ramo `claude/gracious-rubin-rcvklk`, package 1.4.0: la v1.03 è la PR86 di Codex (telecronaca nelle
-Opzioni), aperta prima; i due rami si toccano solo in versione e documenti. [Rapporto](versioni/v104-viso-esultanze.md). Solo
+Opzioni), unita in main prima di questa e poi in questo ramo (`dec2b41`); i due rami si toccano solo in versione e documenti. [Rapporto](versioni/v104-viso-esultanze.md). Solo
 disegno: `aspetto --confronta` dà la partita simulata identica alla v1.02. Il modello del pacchetto v12 **non** sostituisce il nostro.
 
 - `src/grafica/modelli/pallanuotista.glb` nuovo, SHA `599e6f2d…` (prima `8fd658a8…`), da `strumenti/viso-v12.mjs` (file v1.02 +
@@ -23,6 +23,15 @@ disegno: `aspetto --confronta` dà la partita simulata identica alla v1.02. Il m
   `node strumenti/esultanze-foglio.mjs [--mancino] [--dir=-1] [--clip=N]` (sei foto e misure per esultanza, in
   `tests/screenshot/esultanze/`, ignorata da git).
 - Non toccati: regole, IA, controlli, fisica, telecronaca, arena, pubblico, arbitro, clip Plask del tiro.
+
+## Passaggio v1.03 — telecronaca visibile nell’URL normale
+
+Ale non vedeva l’opzione dopo il merge85. Mainbb9da9f/v1.02 è pubblicata (CI323verifica+pubblicaSUCCESS): era il flag1 a nascondere
+il pannello. Ora default disponibile, voci opt-in; zero runtime/osservatori/timer/download vocali prima dell’attivazione. Flag0
+come veto assoluto, preferenze conservate. Versione1.3.0, ramo `codex/v103-telecronaca-opzioni`.
+[Rapporto](versioni/v103-telecronaca-opzioni.md), [prove](verifiche/v103/README.md). Mirata browser3statiPASS: URLnormale+checkbox
+spenta, veto con preferenzavera, voceattivasenzaflag;14corpi/417RNG identici,67draw/148.999tri,26clip da pulsante e offline.
+Suite e CI complete sull’ultimoSHA nellaPR. Nessuna nuova TTS, modifica al gameplay o asset; nessun merge/deploy.
 
 ## Passaggio v1.02 — Algieba e Orus registrati, varianti locali
 

@@ -22,7 +22,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   `599e6f2d…`, da 4,5 a 2,95 MB); sette esultanze del marcatore del pacchetto sul corpo del gioco con il metodo del tiro Plask,
   scelte dal giocatore e dal numero del gol, dal gol alla ripresa; primo piano stretto sullo spazio dei polsi di tutta l'esultanza;
   schizzo basso quando le mani battono l'acqua. Numerata v1.04 perché la v1.03 è la PR86 di Codex (telecronaca nelle Opzioni), aperta
-  prima. File: nuovi `grafica/esultanza-registrata.js`, `grafica/dati/esultanze-v12.js`, `strumenti/viso-v12.mjs`,
+  e unita prima: il ramo la comprende. File: nuovi `grafica/esultanza-registrata.js`, `grafica/dati/esultanze-v12.js`, `strumenti/viso-v12.mjs`,
   `strumenti/estrai-esultanze-v12.mjs`, `strumenti/esultanze-foglio.mjs`, `dati-sorgente/modelli/pallanuotista-v12/` (il file del
   pacchetto con le esultanze, manifest e SHA), `modelli-sorgente/pallanuotista/v104/viso-v12.json`; modificati
   `grafica/modelli/pallanuotista.glb`, `riserva-indici.json`, `corpo.js`, `espressioni.js`, `pose.js`, `esultanza-vista.js`,
@@ -36,6 +36,13 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   prova del replay con un'esultanza → con tutte e sette; prova della mano dell'esultanza sulla posa calcolata (palmo alzato oltre 0,8
   in avanti) → sulle sette clip del pacchetto (palmo entro 4°, polso entro 2°). Verifiche: ESITI_VERIFICHE. Non fatto: le due esultanze del portiere, le
   altre clip del pacchetto, i modelli del pacchetto, gli FPS sull'iPhone vero. [Rapporto](versioni/v104-viso-esultanze.md).
+
+- **v1.03 — Telecronaca nelle Opzioni senza parametri (Codex, 04/12/2026):** Ale non vede il pannello dopo il merge85; mainv1.02
+  è pubblicata, ma l’accesso richiedeva il flag1. Ora pannello sempre visibile, audio ancora opt-in e zero runtime/download da spento;
+  flag0 come veto. Due file di produzione circoscritti, test browser esteso a tre stati. MirataPASS:14corpi/417RNG identici,
+  67draw/148.999tri, zero audio prima dell’attivazione,26clip preparate dal pulsante normale e offline conservato. Esiti completi
+  dell’ultimoSHA nellaPR. Nessun nuovo audio o costoTTS, nessuna modifica al gameplay, nessun merge/deploy.
+  [Rapporto](versioni/v103-telecronaca-opzioni.md).
 
 - **v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex, 04/12/2026):** Ale sceglie l’opzione A e chiede lo sviluppo
   della telecronaca con file preregistrati e variabilità, senza AI durante la partita.26clip (19A/7B),530.776B MP3,1,128–2,472s;

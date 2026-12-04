@@ -1,9 +1,10 @@
 Ultima versione di lavoro: [v1.04 — viso con i denti e sette esultanze dal pacchetto v12](versioni/v104-viso-esultanze.md). Solo
 disegno (partita identica): dal pacchetto di Ale il viso (bocca con interno e denti, quattro forme della bocca) sul nostro modello,
-che resta quello del gioco, e le sette esultanze del marcatore nel primo piano dopo il gol. La v1.03 è la PR86 di Codex (telecronaca
-nelle Opzioni), aperta prima.
+che resta quello del gioco, e le sette esultanze del marcatore nel primo piano dopo il gol.
 
-Versione precedente: [v1.02 — Algieba e Orus, registrazioni locali con varianti](versioni/v102-telecronaca-voci-varianti.md),
+Versione precedente: [v1.03 — telecronaca visibile nelle Opzioni](versioni/v103-telecronaca-opzioni.md) (Codex: pannello
+nelle Opzioni senza parametri, voci spente finché non si attivano); prima [v1.02 — Algieba e Orus, registrazioni locali con
+varianti](versioni/v102-telecronaca-voci-varianti.md),
 [indice degli audit e del prototipo](telecronaca/README.md), [voci scelte](telecronaca/voci-scelte.md). Originale v015 conservato,
 174 eventi mappati, 1.025 testi distinti, motore dietro flag e26registrazioni locali con varianti. Algieba cronista e Orus tecnico
 approvati da Ale; esiti delle verifiche nel [registro v1.02](verifiche/v102/README.md). Nessun merge/deploy.
