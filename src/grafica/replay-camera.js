@@ -47,7 +47,7 @@ export const REGIA_REPLAY=Object.freeze({
 // Limiti della camera nelle riprese 2 e 3: sopra l'acqua, dentro la vasca (fino al bordo: oltre ci sono cartelloni e tribune)
 const LIMITI=Object.freeze({x:HL+2.4,z:HW+1.6,alto:7.5});
 const su=new THREE.Vector3(0,1,0), cam=new THREE.Vector3(), camB=new THREE.Vector3(), camFit=new THREE.Vector3(), camFitB=new THREE.Vector3(), centro=new THREE.Vector3();
-const puntiPrimo=new Float32Array(14*3), prova=new THREE.Vector3(), provaB=new THREE.Vector3(), dirTV=new THREE.Vector3();
+const puntiPrimo=new Float32Array(180*3), prova=new THREE.Vector3(), provaB=new THREE.Vector3(), dirTV=new THREE.Vector3();
 
 function fasciaVisibile(){
   const fascia={...FASCIA_REPLAY};
@@ -194,19 +194,26 @@ export function pianoPrimoPiano(){
   return {indietro:new THREE.Vector3(),destra:new THREE.Vector3(),alto:new THREE.Vector3(),chiave:'',fascia:FASCIA_REPLAY,primo:null};
 }
 
-// m = [radice, testa, mano destra, mano sinistra] del marcatore in questo fotogramma; k 0..1 dentro il primo piano
-export function applicaPrimoPiano(camera,piano,m,k){
+// m = [radice, testa, mano destra, mano sinistra] del marcatore in questo fotogramma; k 0..1 dentro il primo piano.
+// altri (v1.03): nAltri punti in più da tenere nell'inquadratura (lo spazio delle braccia per tutta l'esultanza registrata)
+export function applicaPrimoPiano(camera,piano,m,k,altri=null,nAltri=0){
   aggiornaFascia(camera,piano);
   const P=REGIA_REPLAY.primoPiano, pp=piano.primo, e=THREE.MathUtils.smootherstep(k,0,1);
   const ang=pp.ang+pp.verso*P.arco*e;
-  // la mano più alta (quella che esulta) e la testa
-  const alta=m[7]>=m[10]?6:9;
+  // la mano più alta (quella che esulta) e la testa. v1.03: nelle esultanze a due braccia le mani passano l'una sopra l'altra; tra
+  // 15 cm sotto e 15 cm sopra il centro scivola da una mano all'altra invece di saltare (prima: sempre e solo la più alta)
+  const w=THREE.MathUtils.smoothstep(m[7]-m[10],-0.15,0.15);
   let n=0;const metti=(x,y,z)=>{puntiPrimo[n*3]=x;puntiPrimo[n*3+1]=y;puntiPrimo[n*3+2]=z;n++;};
   const r=0.2;
   metti(m[3],m[4],m[5]); metti(m[3]-r,m[4],m[5]); metti(m[3]+r,m[4],m[5]); metti(m[3],m[4]+r,m[5]); metti(m[3],m[4]-r,m[5]);
   metti(m[3],m[4],m[5]-r); metti(m[3],m[4],m[5]+r);
   metti(m[6],m[7],m[8]); metti(m[9],m[10],m[11]); metti(m[0],Math.max(m[1],0),m[2]);
-  centro.set(m[3]*0.65+m[alta]*0.35,m[4]*0.65+m[alta+1]*0.35,m[5]*0.65+m[alta+2]*0.35);
+  for(let i=0;i<Math.min(nAltri,170);i++) metti(altri[i*3],altri[i*3+1],altri[i*3+2]);
+  centro.set(m[9]+(m[6]-m[9])*w,m[10]+(m[7]-m[10])*w,m[11]+(m[8]-m[11])*w);
+  // con lo spazio delle braccia dell'esultanza registrata la camera guarda il suo centro, che si muove solo con il corpo, invece
+  // della mano di adesso (che nello «schiaffo all'acqua» sale e scende di 70 cm in un attimo)
+  if(nAltri>0){ centro.set(0,0,0); for(let i=0;i<nAltri;i++) centro.x+=altri[i*3]/nAltri, centro.y+=altri[i*3+1]/nAltri, centro.z+=altri[i*3+2]/nAltri; }
+  centro.set(m[3]*0.65+centro.x*0.35,m[4]*0.65+centro.y*0.35,m[5]*0.65+centro.z*0.35);
   let quota=P.quota;
   for(let giro=0;giro<2;giro++){
     orienta(piano,Math.cos(ang)*Math.cos(quota),Math.sin(quota),Math.sin(ang)*Math.cos(quota));

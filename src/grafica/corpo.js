@@ -10,6 +10,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { preparaMani } from './mani.js';
 import { preparaTiroRegistrato } from './tiro-plask-vista.js';
+import { preparaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
 
@@ -146,6 +147,7 @@ function attaccaFumetto(R,colori,num,seme){
     K.normaliPrese[lato]=palmoBind.clone().applyQuaternion(presa.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
   }
   K.tiroRegistrato=preparaTiroRegistrato(R,K);
+  K.esultanzaRegistrata=preparaEsultanzaRegistrata(R,K);      // v1.03: esultanze del pacchetto v12
   return K;
 }
 // R = "manichino" del giocatore creato in modello.js; colori = { costume, calottina, paraorecchie, testo }

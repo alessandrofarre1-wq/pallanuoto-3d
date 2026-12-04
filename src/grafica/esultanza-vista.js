@@ -13,6 +13,8 @@ import { camera, freccia, mirino, passMark, ring, scene } from './scena.js';
 import { applicaPrimoPiano, pianoPrimoPiano, preparaPrimoPiano } from './replay-camera.js';
 import { geometriaAltaDefinizione } from './corpo-hd.js';
 import { stimacostoScena } from './limiti-disegno.js';
+import { MAX_PUNTI, inviluppoEsultanza } from './esultanza-registrata.js';
+import { TEMPI_REPLAY } from '../replay.js';
 
 // limite: triangoli della scena senza pubblico (marcatore già suddiviso compreso) oltre i quali il primo piano resta con il
 // modello normale; il pubblico ha il resto fino a 149.500. Una sola scelta per esultanza, senza sfarfallio tra i due modelli:
@@ -73,7 +75,7 @@ export function preparaEsultanza(info){
     const hd=geometriaAltaDefinizione(o.geometry);
     if(hd) maglie.push({o,base:o.geometry,hd,extra:hd.index.count/3-o.geometry.index.count/3});
   });
-  return {p,info,piano,m,maglie,hd:false};
+  return {p,info,piano,m,maglie,hd:false,braccia:new Float64Array(MAX_PUNTI*3)};
 }
 
 // Il marcatore suddiviso per il solo disegno di questo fotogramma, se la scena resta nel limite; false = modello normale.
@@ -97,7 +99,9 @@ export function disegnaEsultanza(e,k,draw){
   for(let i=0;i<allPlayers.length;i++){ const s=allPlayers[i].mesh?.spr; numeriVisibili[i]=s?.visible?1:0; if(s) s.visible=false; }
   let vestito=false;
   try{
-    applicaPrimoPiano(camera,e.piano,e.m,THREE.MathUtils.clamp(k,0,1));
+    // v1.03: lo spazio che le braccia occuperanno in tutta l'esultanza registrata, per una camera ferma (esultanza-registrata.js)
+    const nb=inviluppoEsultanza(e.p.mesh,TEMPI_REPLAY.gol,TEMPI_REPLAY.diretta,e.braccia);
+    applicaPrimoPiano(camera,e.piano,e.m,THREE.MathUtils.clamp(k,0,1),e.braccia,nb);
     vestito=e.hd=vestiAltaDefinizione(e);
     draw();
     return true;
