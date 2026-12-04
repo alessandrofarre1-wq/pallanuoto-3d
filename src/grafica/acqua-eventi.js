@@ -2,7 +2,8 @@
 // dove le regole di visibilità lo limitano. Rapporto: https://claude.ai/artifact/1k9M3FJbkdVyGzd7ihFWLz
 //
 // Eventi: bracciata (mano che entra in acqua), appoggio (mano libera nel tiro), elevazione e ricaduta del busto, lotta, parata,
-// palla (impatto e schizzo), scia (chi nuota, a distanza percorsa). La bicicletta non fa gocce: è sott'acqua.
+// palla (impatto e schizzo), scia (chi nuota, a distanza percorsa), schiaffo (v1.04: mano che batte forte sull'acqua
+// nell'esultanza). La bicicletta non fa gocce: è sott'acqua.
 // Regole di visibilità: zona protetta attorno alla palla, meno effetti secondari quando ci sono tanti giocatori vicini alla palla,
 // tetti a numero, dimensione, opacità e durata. Solo disegno: si usa rndGrafica, mai il caso del gioco.
 import * as THREE from 'three';
@@ -115,6 +116,10 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
     case 'lotta':          // acqua mossa tra due corpi
       lancia(1 + 3 * k, x, 0.05, z, 0.8 + 0.8 * k, 0.8, 0, 0, 0.03);
       spawnFoam(x, z, 0.12 + 0.08 * k, 0.5); break;
+    case 'schiaffo':       // v1.04: mano che batte sull'acqua nell'esultanza: schizzo largo e basso attorno alla mano (le gocce
+                           // salgono al massimo una ventina di centimetri: il viso del primo piano resta libero), anello
+      lancia(3 + 7 * k, x, 0.03, z, 0.6 + 0.8 * k, 1.5, 0, 0, 0.035 + 0.01 * k);
+      spawnFoam(x, z, 0.16 + 0.12 * k, 0.65); break;
     case 'parata':         // nel punto delle mani del portiere
       lancia(4 + 8 * k, x, Math.min(y, 0.4), z, 1.2 + 1.2 * k, 1.0, 0, 0, 0.04);
       spawnFoam(x, z, 0.25 + 0.15 * k, 0.8); break;

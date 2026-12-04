@@ -1,4 +1,8 @@
-# v1.04 — più azioni raccontate
+## Allineamento finale v1.05 dopo PR87
+
+Durante la chiusura è stata unita PR87 (main `93d3ef4`), mentre il candidato della telecronaca `0cb64f0` aveva già CI105/105 e suite locale104/104 verdi. Unione del nuovo main senza modificare il suo codice grafico; unico conflitto documentale in PASSAGGIO-CODEX risolto conservando entrambe le consegne. Package1.5.0 per distinguere la release1.04 di Claude. Il lotto audio v104 rimane congelato con ID, hash, byte e registrazioni identici: è il pacchetto della telecronaca incluso nella release1.05. Le misure iniziali nel rapporto e in verifiche/v104 precedono questa unione; le verifiche finali del codice combinato e la CI dell'ultimo SHA sono nella PR88. Nessun merge della PR88 o deploy da parte di Codex.
+
+# v1.05 — più azioni raccontate
 
 Base `main` dec2b41 (PR86 unita), ramo `codex/v104-telecronaca-continua`, package 1.4.0. Ale sentiva troppo pochi eventi. Il pacchetto passa da 26 a **58 registrazioni intere locali**, con le voci approvate Algieba e Orus: 45 chiamate A e 13 interventi B. Le 26 clip precedenti sono riusate byte per byte.
 

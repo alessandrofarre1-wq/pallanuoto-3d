@@ -1,8 +1,8 @@
-# Telecronaca italiana WATERPOLO 7 — v1.04
+# Telecronaca italiana WATERPOLO 7 — v1.05
 
 Motore osservativo dietro flag, audit completo e **58 registrazioni locali** con le voci scelte da Ale: Algieba cronista, Orus tecnico. Base editoriale di 1.011 testi conservata, più gli incrementi editoriali documentati; testi e clip restano quantità diverse. La resa premium e la produzione audio completa restano da validare per incrementi.
 
-[Incremento corrente v1.04](../versioni/v104-telecronaca-continua.md): 32 clip nuove, passaggi/tiri/legni e chiamate più presenti, 26 audio precedenti riusati intatti. [Piano](piano-audio-v104.json), [generazione](generazione-v104.json), [manifest corrente](../../src/telecronaca/dati/audio-v104.json).
+[Incremento corrente v1.05](../versioni/v105-telecronaca-continua.md): 32 clip nuove, passaggi/tiri/legni e chiamate più presenti, 26 audio precedenti riusati intatti. [Piano](piano-audio-v104.json), [generazione](generazione-v104.json), [manifest corrente](../../src/telecronaca/dati/audio-v104.json).
 
 ## Documenti
 

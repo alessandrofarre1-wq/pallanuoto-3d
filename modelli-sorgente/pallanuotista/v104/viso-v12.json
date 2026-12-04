@@ -1,0 +1,190 @@
+{
+ "base": {
+  "sha256": "8fd658a8a89ad0dd242100133daf920eb6cfa492af8f39e95f6ff92124ba6745",
+  "vertici": 8599,
+  "triangoli": 8366
+ },
+ "pacchetto": {
+  "file": "dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb",
+  "sha256": "fe5e9dca122dc0440be179a766ffc5b340622ddce2349f970f7f3d2a9095d149",
+  "scala": 1.073116
+ },
+ "uscita": {
+  "sha256": "599e6f2dc1f58c3338bf53ec7779ce0fc57bfb0d36a9c535acf996e0f1bfbc8b",
+  "byte": 2952384,
+  "vertici": 8021,
+  "triangoli": 8365
+ },
+ "boccaVecchia": {
+  "vertici": 1042,
+  "triangoli": 424
+ },
+ "boccaNuova": [
+  {
+   "parte": "interno",
+   "verticiPacchetto": 924,
+   "triangoliPacchetto": 461,
+   "punti": 263,
+   "obiettivo": 150,
+   "triangoli": 149,
+   "vertici": 222,
+   "scartoMassimoMm": 1.46,
+   "pesoForme": 20,
+   "bordoFermo": true,
+   "formeConsiderate": [
+    "bocca_aperta",
+    "labbro_su",
+    "bocca_larga",
+    "sorriso_d",
+    "sorriso_s",
+    "bocca_giu",
+    "labbra_strette",
+    "mento_su",
+    "guance_su"
+   ]
+  },
+  {
+   "parte": "denti",
+   "verticiPacchetto": 980,
+   "triangoliPacchetto": 492,
+   "punti": 250,
+   "obiettivo": 274,
+   "triangoli": 274,
+   "vertici": 242,
+   "scartoMassimoMm": 0.47,
+   "pesoForme": 1,
+   "bordoFermo": false,
+   "formeConsiderate": [
+    "bocca_aperta",
+    "labbro_su",
+    "bocca_larga",
+    "sorriso_d",
+    "sorriso_s",
+    "bocca_giu",
+    "labbra_strette",
+    "mento_su"
+   ]
+  }
+ ],
+ "meshoptimizer": "1.3.0",
+ "formeCambiate": [
+  "bocca_aperta",
+  "bocca_larga",
+  "sorriso_d",
+  "sorriso_s"
+ ],
+ "formeUguali": [
+  "labbro_su",
+  "bocca_giu",
+  "labbra_strette",
+  "mento_su",
+  "sopracciglia_giu",
+  "sopracciglia_aggrottate",
+  "sopracciglia_su",
+  "sopracciglia_su_interno",
+  "occhi_stretti",
+  "occhi_spalancati",
+  "occhio_chiuso_d",
+  "occhio_chiuso_s",
+  "guance_su",
+  "naso_arricciato"
+ ],
+ "corrispondenza": {
+  "verticiCoincidenti": 6032,
+  "verticiInterpolati": 5,
+  "distanzaMassimaMm": 0.173,
+  "scartoMassimoFormeUgualiMm": 0.0016
+ },
+ "normaliDelleForme": {
+  "bocca_aperta": {
+   "normaliCambiate": 1755,
+   "scartoMassimo": 1.997,
+   "rovesciateEscluse": 0
+  },
+  "labbro_su": {
+   "normaliCambiate": 364,
+   "scartoMassimo": 1.963,
+   "rovesciateEscluse": 0
+  },
+  "bocca_larga": {
+   "normaliCambiate": 548,
+   "scartoMassimo": 0.499,
+   "rovesciateEscluse": 0
+  },
+  "sorriso_d": {
+   "normaliCambiate": 508,
+   "scartoMassimo": 0.476,
+   "rovesciateEscluse": 0
+  },
+  "sorriso_s": {
+   "normaliCambiate": 501,
+   "scartoMassimo": 0.537,
+   "rovesciateEscluse": 0
+  },
+  "bocca_giu": {
+   "normaliCambiate": 589,
+   "scartoMassimo": 0.65,
+   "rovesciateEscluse": 0
+  },
+  "labbra_strette": {
+   "normaliCambiate": 661,
+   "scartoMassimo": 0.302,
+   "rovesciateEscluse": 0
+  },
+  "mento_su": {
+   "normaliCambiate": 495,
+   "scartoMassimo": 0.82,
+   "rovesciateEscluse": 0
+  },
+  "sopracciglia_giu": {
+   "normaliCambiate": 841,
+   "scartoMassimo": 0.962,
+   "rovesciateEscluse": 0
+  },
+  "sopracciglia_aggrottate": {
+   "normaliCambiate": 848,
+   "scartoMassimo": 1.216,
+   "rovesciateEscluse": 0
+  },
+  "sopracciglia_su": {
+   "normaliCambiate": 884,
+   "scartoMassimo": 0.716,
+   "rovesciateEscluse": 0
+  },
+  "sopracciglia_su_interno": {
+   "normaliCambiate": 807,
+   "scartoMassimo": 0.583,
+   "rovesciateEscluse": 0
+  },
+  "occhi_stretti": {
+   "normaliCambiate": 714,
+   "scartoMassimo": 0.474,
+   "rovesciateEscluse": 0
+  },
+  "occhi_spalancati": {
+   "normaliCambiate": 711,
+   "scartoMassimo": 0.287,
+   "rovesciateEscluse": 0
+  },
+  "occhio_chiuso_d": {
+   "normaliCambiate": 376,
+   "scartoMassimo": 1.995,
+   "rovesciateEscluse": 0
+  },
+  "occhio_chiuso_s": {
+   "normaliCambiate": 351,
+   "scartoMassimo": 1.141,
+   "rovesciateEscluse": 0
+  },
+  "guance_su": {
+   "normaliCambiate": 1126,
+   "scartoMassimo": 0.302,
+   "rovesciateEscluse": 0
+  },
+  "naso_arricciato": {
+   "normaliCambiate": 568,
+   "scartoMassimo": 0.408,
+   "rovesciateEscluse": 0
+  }
+ }
+}

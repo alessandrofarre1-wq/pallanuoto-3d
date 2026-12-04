@@ -1,13 +1,42 @@
-## Passaggio v1.04 — telecronaca più presente
+## Allineamento finale v1.05 dopo PR87
+
+Durante la chiusura è stata unita PR87 (main `93d3ef4`), mentre il candidato della telecronaca `0cb64f0` aveva già CI105/105 e suite locale104/104 verdi. Unione del nuovo main senza modificare il suo codice grafico; unico conflitto documentale in PASSAGGIO-CODEX risolto conservando entrambe le consegne. Package1.5.0 per distinguere la release1.04 di Claude. Il lotto audio v104 rimane congelato con ID, hash, byte e registrazioni identici: è il pacchetto della telecronaca incluso nella release1.05. Le misure iniziali nel rapporto e in verifiche/v104 precedono questa unione; le verifiche finali del codice combinato e la CI dell'ultimo SHA sono nella PR88. Nessun merge della PR88 o deploy da parte di Codex.
+
+## Passaggio v1.05 — telecronaca più presente
 
 Base main dec2b41 / PR86 unita, package 1.4.0, ramo `codex/v104-telecronaca-continua`.
-[Rapporto](versioni/v104-telecronaca-continua.md), [fasi e numeri](verifiche/v104/README.md).
+[Rapporto](versioni/v105-telecronaca-continua.md), [fasi e numeri](verifiche/v104/README.md).
 58 clip locali Algieba/Orus: 26 riusate identiche, 32 nuove; 1.075.352 byte MP3, cache browser 14.923.272 byte.
 Nuovi passaggi confermati e tiri/legni/scatto/sanzioni, frequenza normale più presente, B dopo A in finestre tranquille.
 Stesso flusso CPU 120 s: 5 → 23 chiamate, 7,871 → 27,648 s di parlato temporizzato; in quel campione nessuna B.
 Integrazione reale gol/replay/offline e tre stati Opzioni PASS, 14 corpi/417 RNG identici, 67 draw/148.999 triangoli.
 Core, adapter, runtime storico e continuità PASS; suite complete e CI finale nella PR. Gameplay/GLB/rig/viso invariati.
 Non fatto: nomi/statistiche/competizioni pronunciate, audio massivo, ascolto lungo e iPhone fisico. Nessun merge/deploy.
+## Passaggio v1.04 — viso con i denti e sette esultanze dal pacchetto v12 (Claude Code)
+
+Base `bb9da9f` (main v1.02), ramo `claude/gracious-rubin-rcvklk`, package 1.4.0: la v1.03 è la PR86 di Codex (telecronaca nelle
+Opzioni), unita in main prima di questa e poi in questo ramo (`dec2b41`); i due rami si toccano solo in versione e documenti. [Rapporto](versioni/v104-viso-esultanze.md). Solo
+disegno: `aspetto --confronta` dà la partita simulata identica alla v1.02. Il modello del pacchetto v12 **non** sostituisce il nostro.
+
+- `src/grafica/modelli/pallanuotista.glb` nuovo, SHA `599e6f2d…` (prima `8fd658a8…`), da `strumenti/viso-v12.mjs` (file v1.02 +
+  pacchetto in `dati-sorgente/modelli/pallanuotista-v12/`, con manifest e SHA): cambiano solo interno della bocca e denti (dato
+  `_bocca`, 423 triangoli), le forme `bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s` e le normali di tutte le 18 forme (forme
+  sparse: file da 4,5 a 2,95 MB). Corpo, rig, pesi, immagine invariati. `tiro-registrato` e `rig-mani-v073` controllano SHA e
+  provenienza; `riserva-indici.json` rigenerato (`riserva-leggera.mjs` lascia fuori la bocca). `corpo.js` colora denti e interno,
+  `espressioni.js` `BOCCA_MAX=0.75`. Il corpo suddiviso dell'esultanza (`corpo-hd.js`) passa da 16.592 a 16.779 triangoli.
+- `src/grafica/esultanza-registrata.js` con `dati/esultanze-v12.js` (da `strumenti/estrai-esultanze-v12.mjs`): sette esultanze del
+  marcatore, applicate da `pose.js` sulle sole ossa disegnate e su `p.Jv` mentre `statoReplay()` è in diretta o replay del gol;
+  scelta con un hash di giocatore e numero del gol (mai `rnd`), `window.__esultanza` nelle prove. `esultanza-vista.js` passa
+  l'inviluppo dei polsi (`inviluppoEsultanza`) ad `applicaPrimoPiano` di `replay-camera.js`, che con l'inviluppo usa
+  `posizioneMinima` (nuova opzione `sicurezza`); senza corpo vero resta la posa e la camera della v1.00. `acqua-eventi.js`: evento
+  `schiaffo` (mano sull'acqua a più di 1 m/s nell'esultanza, stessi `LIMITI`).
+- Prove: `replay-v048` fa girare le sette esultanze nei 18 casi e controlla che in primo piano ci sia davvero la clip scelta.
+  `esultanza-mano` (dentro `npm run tiro-registrato`) non misura più la posa calcolata con il palmo alzato oltre 0,8 in avanti: confronta
+  palmo e polso delle sette esultanze, destro e mancino nei due sensi, con la clip del pacchetto caricata nel browser (entro 4° e 2°;
+  misurati 1,63° e 0,13°), e tiene la mano alzata sopra la testa con il polso sotto i 15° nel «braccio alzato». Foglio
+  `node strumenti/esultanze-foglio.mjs [--mancino] [--dir=-1] [--clip=N]` (sei foto e misure per esultanza, in
+  `tests/screenshot/esultanze/`, ignorata da git).
+- Non toccati: regole, IA, controlli, fisica, telecronaca, arena, pubblico, arbitro, clip Plask del tiro.
 
 ## Passaggio v1.03 — telecronaca visibile nell’URL normale
 
