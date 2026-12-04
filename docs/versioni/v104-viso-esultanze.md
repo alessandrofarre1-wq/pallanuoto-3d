@@ -130,7 +130,24 @@ numeri (i mancini sono allo specchio): la tabella dà il valore più alto del co
 - Limiti iPhone nelle 126 foto dei fogli: al massimo 51 oggetti disegnati e 149.486 triangoli.
 
 ## 6. Verifiche
-DA MISURARE
+Sul ramo della v1.04, prima di unire la v1.03 di Codex:
+- `npm run prove` (i 102 passi della CI): 101 PASS e 1 FAIL in 25,1 minuti. Il passo fallito è `tiro-registrato`, partito con la
+  vecchia prova della mano (§8): chiedeva il palmo della mano alzata oltre 0,8 in avanti, e la clip «braccio alzato» lo tiene a
+  0,30. Con la prova nuova `npm run tiro-registrato` passa: tiro completo e mano dell'esultanza in 28 casi (sette esultanze, destro
+  e mancino, due sensi del campo) e 3200 fotogrammi, con il palmo entro 1,63° e il polso entro 0,13° dalla clip del pacchetto; mano
+  alzata sopra la testa con il polso entro 10,9°. Controprova: con la mano girata di 28,6° nel codice la prova fallisce.
+- `npm run replay` (18 casi: tre schermi, due direzioni, le sette esultanze a turno): PASS. Palla almeno 4,18 px, testa
+  nell'esultanza almeno 2,68 volte quella dell'azione TV, iPhone fino a 54 oggetti e 146.786 triangoli. `npm run replay-ui`: PASS.
+- `npm run aspetto`: PASS. Partita simulata identica alla v1.02 (§7), gambe fuori dall'acqua 0 su 7117, 0 su 5500 e 0 su 1341.
+  iPhone grande 67 oggetti e 148.641 triangoli, iPhone piccolo 62 e 134.217; nelle sei viste al massimo 149.127 triangoli.
+
+Dopo l'unione con la v1.03 di Codex (`e0d21cf`, telecronaca nelle Opzioni; in comune con questa versione solo memoria, documenti e
+versione):
+- lint, le sei prove della telecronaca, build, integrazione della telecronaca nel browser, `tiro-registrato`, `home` e `menu`:
+  12 PASS su 12 in 1,8 minuti.
+- `npm run verifica -- --partite=0`: le cinque immagini sono entro la tolleranza (0,00%, 0,00%, 0,02%, 0,00% e 0,00% di punti
+  diversi). Ho guardato i confronti e non ho aggiornato i riferimenti. Le sei partite le gioca la CI.
+- La CI di GitHub sull'ultimo SHA è nella PR.
 
 ## 7. Partita identica
 `node tests/aspetto.mjs <cartella> --dist=<build di main bb9da9f, v1.02> --salva=v104-prima.json`, poi

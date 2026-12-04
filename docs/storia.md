@@ -34,7 +34,10 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   16.592 → 16.779 triangoli. Decisioni superate: modello intoccabile → viso del pacchetto; 18 forme originali → 14 più 4 del
   pacchetto; bocca fino a 1 → 0,75; esultanza calcolata → sette registrate; primo piano su testa e mano → sullo spazio dei polsi;
   prova del replay con un'esultanza → con tutte e sette; prova della mano dell'esultanza sulla posa calcolata (palmo alzato oltre 0,8
-  in avanti) → sulle sette clip del pacchetto (palmo entro 4°, polso entro 2°). Verifiche: ESITI_VERIFICHE. Non fatto: le due esultanze del portiere, le
+  in avanti) → sulle sette clip del pacchetto (palmo entro 4°, polso entro 2°). Verifiche: lint PASS; `prove` 101/102 sul ramo prima dell'unione con la v1.03 (fallito solo `tiro-registrato` con la vecchia prova
+  della mano, poi PASS con la nuova: palmo entro 1,63°, polso entro 0,13°); dopo l'unione 12/12 PASS (lint, telecronaca, build,
+  integrazione, `tiro-registrato`, `home`, `menu`); `verifica --partite=0` con le cinque immagini entro la tolleranza (al massimo
+  0,02%); `replay`, `replay-ui` e `aspetto` PASS; CI sull'ultimo SHA nella PR. Non fatto: le due esultanze del portiere, le
   altre clip del pacchetto, i modelli del pacchetto, gli FPS sull'iPhone vero. [Rapporto](versioni/v104-viso-esultanze.md).
 
 - **v1.03 — Telecronaca nelle Opzioni senza parametri (Codex, 04/12/2026):** Ale non vede il pannello dopo il merge85; mainv1.02

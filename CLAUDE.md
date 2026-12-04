@@ -576,6 +576,8 @@ nostro; del pacchetto restano nel repository solo il file con le esultanze (`dat
 e SHA) e i dati estratti. Numeri: fogli delle sette esultanze in tre varianti (destro, mancino, altra porta) con bacino almeno 32 cm
 sotto il pelo, polsi entro 7 cm dallo spazio inquadrato, camera al massimo 1,3 cm e 0,0145 rad per fotogramma; replay con tutte e
 sette, testa nell'esultanza almeno 2,68 volte quella dell'azione TV; iPhone fino a 51/149.486 nei fogli, 54/146.786 nel replay,
-67/149.127 nelle sei viste. Verifiche: ESITI_VERIFICHE. Da provare da Ale sull'iPhone: FPS con `?fps` durante un gol. Proposte
+67/149.127 nelle sei viste. Verifiche: lint PASS; `prove` 101/102 (fallito solo `tiro-registrato` con la vecchia prova della mano, PASS con la nuova);
+dopo l'unione con la v1.03 12/12 PASS; `verifica --partite=0` cinque immagini entro la tolleranza (al massimo 0,02%); `replay`,
+`replay-ui`, `aspetto` PASS; CI nella PR. Da provare da Ale sull'iPhone: FPS con `?fps` durante un gol. Proposte
 aperte ad Ale: esultanza del portiere dopo una parata (le due clip del pacchetto), striscione «MILANO» → «RECCO», opzione del
 replay, le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in parità).
