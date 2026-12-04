@@ -16,7 +16,10 @@ disegno: `aspetto --confronta` dà la partita simulata identica alla v1.02. Il m
   l'inviluppo dei polsi (`inviluppoEsultanza`) ad `applicaPrimoPiano` di `replay-camera.js`, che con l'inviluppo usa
   `posizioneMinima` (nuova opzione `sicurezza`); senza corpo vero resta la posa e la camera della v1.00. `acqua-eventi.js`: evento
   `schiaffo` (mano sull'acqua a più di 1 m/s nell'esultanza, stessi `LIMITI`).
-- Prove: `replay-v048` fa girare le sette esultanze nei 18 casi e controlla che in primo piano ci sia davvero la clip scelta. Foglio
+- Prove: `replay-v048` fa girare le sette esultanze nei 18 casi e controlla che in primo piano ci sia davvero la clip scelta.
+  `esultanza-mano` (dentro `npm run tiro-registrato`) non misura più la posa calcolata con il palmo alzato oltre 0,8 in avanti: confronta
+  palmo e polso delle sette esultanze, destro e mancino nei due sensi, con la clip del pacchetto caricata nel browser (entro 4° e 2°;
+  misurati 1,63° e 0,13°), e tiene la mano alzata sopra la testa con il polso sotto i 15° nel «braccio alzato». Foglio
   `node strumenti/esultanze-foglio.mjs [--mancino] [--dir=-1] [--clip=N]` (sei foto e misure per esultanza, in
   `tests/screenshot/esultanze/`, ignorata da git).
 - Non toccati: regole, IA, controlli, fisica, telecronaca, arena, pubblico, arbitro, clip Plask del tiro.

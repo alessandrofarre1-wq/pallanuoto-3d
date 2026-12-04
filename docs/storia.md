@@ -26,14 +26,15 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   `strumenti/estrai-esultanze-v12.mjs`, `strumenti/esultanze-foglio.mjs`, `dati-sorgente/modelli/pallanuotista-v12/` (il file del
   pacchetto con le esultanze, manifest e SHA), `modelli-sorgente/pallanuotista/v104/viso-v12.json`; modificati
   `grafica/modelli/pallanuotista.glb`, `riserva-indici.json`, `corpo.js`, `espressioni.js`, `pose.js`, `esultanza-vista.js`,
-  `replay-camera.js`, `acqua-eventi.js`, `strumenti/riserva-leggera.mjs`; prove `tiro-registrato`, `rig-mani-v073`, `replay-v048`.
+  `replay-camera.js`, `acqua-eventi.js`, `strumenti/riserva-leggera.mjs`; prove `tiro-registrato`, `esultanza-mano`, `rig-mani-v073`, `replay-v048`.
   Numeri: partita simulata identica alla v1.02; nelle 21 esultanze dei fogli (sette, in tre varianti) il bacino resta almeno 32 cm
   sotto il pelo e i piedi 76 cm, polsi entro 7 cm dallo spazio inquadrato, camera al massimo 1,3 cm e 0,0145 rad per fotogramma,
   mani dello schiaffo a 4,35-4,85 m/s; replay con tutte e sette: testa nell'esultanza almeno 2,68 volte quella dell'azione TV (v1.00:
   2,41); iPhone: fogli fino a 51/149.486, replay fino a 54/146.786, sei viste fino a 67/149.127; corpo suddiviso del primo piano
   16.592 → 16.779 triangoli. Decisioni superate: modello intoccabile → viso del pacchetto; 18 forme originali → 14 più 4 del
   pacchetto; bocca fino a 1 → 0,75; esultanza calcolata → sette registrate; primo piano su testa e mano → sullo spazio dei polsi;
-  prova del replay con un'esultanza → con tutte e sette. Verifiche: ESITI_VERIFICHE. Non fatto: le due esultanze del portiere, le
+  prova del replay con un'esultanza → con tutte e sette; prova della mano dell'esultanza sulla posa calcolata (palmo alzato oltre 0,8
+  in avanti) → sulle sette clip del pacchetto (palmo entro 4°, polso entro 2°). Verifiche: ESITI_VERIFICHE. Non fatto: le due esultanze del portiere, le
   altre clip del pacchetto, i modelli del pacchetto, gli FPS sull'iPhone vero. [Rapporto](versioni/v104-viso-esultanze.md).
 
 - **v1.02 — Algieba e Orus, registrazioni locali con varianti (Codex, 04/12/2026):** Ale sceglie l’opzione A e chiede lo sviluppo
