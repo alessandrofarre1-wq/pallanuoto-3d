@@ -1,4 +1,4 @@
-// Foglio delle esultanze (v1.03): per ognuna delle sette esultanze del pacchetto v12 (esultanza-registrata.js) un gol vero da
+// Foglio delle esultanze (v1.04): per ognuna delle sette esultanze del pacchetto v12 (esultanza-registrata.js) un gol vero da
 // fuori, poi il primo piano dal vivo fotografato in sei momenti, con le misure di ogni fotogramma dell'esultanza: quota di bacino,
 // ginocchia e piedi (sempre sott'acqua), salti delle ossa tra due fotogrammi (braccia, mani, dita), passo e giro della camera.
 // Uso: node strumenti/esultanze-foglio.mjs [--uscita=tests/screenshot/esultanze] [--mancino] [--clip=0,3] [--dir=-1]
@@ -126,7 +126,7 @@ try {
   const p2 = await context.newPage();
   await p2.setViewportSize({ width: 1500, height: 400 });
   await p2.setContent(`<body style="margin:0;background:#222;color:#fd8;font:14px sans-serif">${risultati.map(r => `<div style="padding:4px 6px">${r.indice} · ${r.nome}${mancino ? ' · mancino' : ''} · bacino ${r.bacinoMax} m, ginocchia ${r.ginocchioMax}, piedi ${r.piedeMax} · salti ${JSON.stringify(r.saltiGradi)} · camera ${r.cameraPasso} m/${r.cameraGiro} rad</div><div style="display:flex">${r.foto.map(f => `<div style="position:relative"><img src="${f.img}" style="width:250px;display:block"><span style="position:absolute;left:4px;top:2px;background:#0008;padding:1px 4px">${f.te} s</span></div>`).join('')}</div>`).join('')}</body>`);
-  const file = path.join(uscita, `v103-esultanze${mancino ? '-mancino' : ''}${dir < 0 ? '-sinistra' : ''}.jpg`);
+  const file = path.join(uscita, `v104-esultanze${mancino ? '-mancino' : ''}${dir < 0 ? '-sinistra' : ''}.jpg`);
   await p2.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 85 });
   fs.writeFileSync(file.replace(/\.jpg$/, '.json'), JSON.stringify(risultati.map(({ foto, ...r }) => r), null, 1));
   console.log('foglio: ' + path.relative(ROOT, file) + (errori.length ? ' · errori: ' + errori.join(' | ') : ''));

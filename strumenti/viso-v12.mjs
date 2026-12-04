@@ -1,4 +1,4 @@
-// Viso del pacchetto v12 di Ale sul modello del gioco (v1.03). Ale: «il nuovo modello ha i denti e può aprire la bocca e
+// Viso del pacchetto v12 di Ale sul modello del gioco (v1.04). Ale: «il nuovo modello ha i denti e può aprire la bocca e
 // cambiare espressione [...] si può prendere solo quella miglioria?». Si prende solo il viso: corpo, scheletro, pesi, immagine
 // dei colori e le 14 forme del viso che il pacchetto non ha cambiato restano quelle del modello v1.02.
 //  1. Interno della bocca e denti del pacchetto al posto di cavità e denti del modello v2, nella stessa maglia e con lo stesso
@@ -15,7 +15,7 @@
 //     scure sul mento con la bocca aperta).
 // Le forme sono scritte «sparse» (solo i vertici che si muovono): il file è più leggero da scaricare.
 // Uso: node strumenti/viso-v12.mjs [--base=<modello v1.02>] [--pacchetto=<player_pool_celebrations_anim.glb>]
-//      [--uscita=src/grafica/modelli/pallanuotista.glb] [--rapporto=modelli-sorgente/pallanuotista/v103/viso-v12.json]
+//      [--uscita=src/grafica/modelli/pallanuotista.glb] [--rapporto=modelli-sorgente/pallanuotista/v104/viso-v12.json]
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -346,7 +346,7 @@ const rapporto = {
   corrispondenza: { verticiCoincidenti: misure.coincidenti, verticiInterpolati: misure.interpolati, distanzaMassimaMm: +(misure.distanzaMassima * 1000).toFixed(3), scartoMassimoFormeUgualiMm: +(misure.scartoFormeUguali * 1000).toFixed(4) },
   normaliDelleForme: misureNormali,
 };
-const fileRapporto = path.resolve(arg('rapporto') || path.join(ROOT, 'modelli-sorgente/pallanuotista/v103/viso-v12.json'));
+const fileRapporto = path.resolve(arg('rapporto') || path.join(ROOT, 'modelli-sorgente/pallanuotista/v104/viso-v12.json'));
 fs.mkdirSync(path.dirname(fileRapporto), { recursive: true });
 fs.writeFileSync(fileRapporto, JSON.stringify(rapporto, null, 1) + '\n');
 console.log(JSON.stringify({ uscita: rapporto.uscita, boccaVecchia: rapporto.boccaVecchia, boccaNuova: rapporto.boccaNuova, corrispondenza: rapporto.corrispondenza }));

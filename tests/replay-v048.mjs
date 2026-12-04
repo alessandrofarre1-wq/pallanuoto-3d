@@ -333,10 +333,10 @@ try{
     }
   }
   const leggibilita=[];
-  for(const [width,height,sl,sr,sb] of [[844,390,0,0,0],[667,300,0,0,0],[667,300,44,44,21]]){
+  for(const [vi,[width,height,sl,sr,sb]] of [[844,390,0,0,0],[667,300,0,0,0],[667,300,44,44,21]].entries()){
     await page.setViewportSize({width,height});
     await page.evaluate(v=>{for(const [k,n] of Object.entries(v))document.documentElement.style.setProperty(k,n+'px');},{'--sl':sl,'--sr':sr,'--sb':sb});
-    const misure=await page.evaluate(()=>{
+    const misure=await page.evaluate(vi=>{
       const D=window.__replay048,risultati=[];
       const proietta=p=>{const v=p.clone().project(D.W.camera);return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2,z:v.z};};
       const css=getComputedStyle(document.documentElement),inset=k=>parseFloat(css.getPropertyValue(k))||0;
@@ -349,7 +349,11 @@ try{
         D.need(!cop.some(b=>q.x>b.left-5&&q.x<b.right+5&&q.y>b.top-5&&q.y<b.bottom+5),`${dove}: ${etichetta} sotto overlay ${JSON.stringify(q)}`);
       };
       const HL=12.5,HW=10;
+      // v1.04: i 18 scenari passano a turno le sette esultanze registrate del pacchetto v12 (esultanza-registrata.js), ognuna in
+      // almeno due schermi o direzioni diversi; tutte devono restare leggibili come l'esultanza della v1.00
+      let quale=vi*6;
       for(const dir of [-1,1])for(const [nome,x,z,lob] of [['da fuori',5,0,false],['ala',10,6.2,false],['palombella',7,-2,true]]){
+        const clip=window.__esultanza=(quale++)%7;
         D.prepare();D.S.teams[0].dir=dir;D.S.teams[1].dir=-dir;
         for(const p of D.S.allPlayers)Object.assign(p,{x:-dir*8,z:-9,vx:0,vz:0});
         Object.assign(D.p,{x:dir*x,z,fx:dir,fz:0,s:{...D.p.s,pre:99,pot:95},st:{...D.p.st,sht:1}});
@@ -362,10 +366,11 @@ try{
         D.need(D.B.inRete&&D.S.teams[0].score===1,'scenario fisico '+nome+' dir'+dir+' '+JSON.stringify({state:D.B.state,kind:D.B.kind,x:D.B.x,y:D.B.y,z:D.B.z,save:D.B.saveChecked,score:D.S.teams[0].score}));
         // ESULTANZA dal vivo (v1.00; prima era il primo piano registrato alla fine del replay): testa e mano alzata del marcatore
         // in vista, grandi, fuori dalle sovrimpressioni, con una camera che si muove senza scatti e resta sopra l'acqua.
-        const es={n:0,testa:Infinity,passo:0,giro:0,quota:Infinity,ultima:null};
+        const es={n:0,testa:Infinity,passo:0,giro:0,quota:Infinity,ultima:null,clip:new Set(),peso:0};
         D.sondaDraw=()=>{
           if(D.Q.statoReplay()?.fase!=='diretta'||!D.RG.statoPresentazioneReplay()?.esultanza)return;
-          const c=D.W.camera,v=c.position.clone(),O=D.p.mesh.corpo.ossa,cop=coperture(),dove=`${nome} dir${dir} esultanza f${es.n}`;
+          const c=D.W.camera,v=c.position.clone(),O=D.p.mesh.corpo.ossa,cop=coperture(),dove=`${nome} dir${dir} esultanza ${clip} f${es.n}`;
+          const er=D.p.mesh.corpo.esultanzaRegistrata;es.clip.add(er?.clip);es.peso=Math.max(es.peso,er?.peso||0);
           const testa=O.testa.getWorldPosition(v.clone()),mD=O.manoD.getWorldPosition(v.clone()),mS=O.manoS.getWorldPosition(v.clone());
           controlla('testa',testa,cop,dove);controlla('mano alzata',mD.y>=mS.y?mD:mS,cop,dove);
           es.testa=Math.min(es.testa,diametro(testa,.12));es.quota=Math.min(es.quota,c.position.y);
@@ -374,6 +379,7 @@ try{
         };
         try{D.stepFino(()=>D.Q.trattieniMondoReplay(),200,'replay dopo l’esultanza '+nome);}finally{D.sondaDraw=null;}
         D.need(es.n>=100,`${nome} dir${dir}: esultanza in primo piano per quasi tutti gli 1,8 s (${es.n} fotogrammi)`);
+        D.need(es.clip.size===1&&es.clip.has(clip)&&es.peso>0.99,`${nome} dir${dir}: nel primo piano il marcatore esulta davvero con la clip ${clip} (${[...es.clip]}, peso ${es.peso.toFixed(2)})`);
         D.need(es.passo<=.08&&es.giro<=.02&&es.quota>=.2,`${nome} dir${dir}: esultanza senza scatti e sopra l'acqua (passo ${es.passo.toFixed(3)} m, giro ${es.giro.toFixed(4)} rad, quota ${es.quota.toFixed(2)} m)`);
         // REPLAY: tre riprese dello stesso gesto. In ciascuna testa, mano che tira e palla restano in vista e fuori dalle
         // sovrimpressioni, la palla resta leggibile e la camera si muove senza scatti; due soli stacchi, nell'ordine.
@@ -413,10 +419,11 @@ try{
         D.need(angoli.every(a=>a>=0.4),`${nome} dir${dir}: tre angolature davvero diverse al rilascio (${angoli.map(a=>a.toFixed(2))} rad)`);
         const ev=D.A.diagnosticaReplay().eventi;
         D.need(D.A.ripreseReplay().every(r=>r.finestra[0]<=ev.rilascio+1e-6&&r.finestra[1]>=ev.gol-1e-6),`${nome} dir${dir}: ogni ripresa mostra rilascio e rete`);
-        risultati.push({nome,dir,esultanza:{n:es.n,testa:+es.testa.toFixed(1)},riprese:R.map(X=>({vista:X.vista,n:X.n,palla:+X.palla.toFixed(2),testa:[+X.testaMin.toFixed(1),+X.testaMax.toFixed(1)],passo:+X.passo.toFixed(2),giro:+X.giro.toFixed(3)})),giroTV:+giro.toFixed(3),angoli:angoli.map(a=>+a.toFixed(2))});
+        risultati.push({nome,dir,esultanza:{clip,n:es.n,testa:+es.testa.toFixed(1)},riprese:R.map(X=>({vista:X.vista,n:X.n,palla:+X.palla.toFixed(2),testa:[+X.testaMin.toFixed(1),+X.testaMax.toFixed(1)],passo:+X.passo.toFixed(2),giro:+X.giro.toFixed(3)})),giroTV:+giro.toFixed(3),angoli:angoli.map(a=>+a.toFixed(2))});
       }
+      window.__esultanza=null;
       return risultati;
-    });
+    },vi);
     leggibilita.push({viewport:[width,height],insets:[sl,sr,sb],scenari:misure});
   }
   console.log('✓ leggibilità di esultanza e tre riprese, nessuna copertura o scatto, due direzioni',JSON.stringify(leggibilita));

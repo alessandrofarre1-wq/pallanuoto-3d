@@ -116,8 +116,9 @@ function distanzaMinima(camera,piano,punti,n,c,lato=true,minimo=2,sicurezza=1.04
 // Fit prospettico minimo: trasla anche il bersaglio sui due assi dello schermo, usando tutta la fascia asimmetrica.
 // Ogni coppia di vincoli dà un limite lineare alla distanza; la posizione resta continua mentre l'orbita ruota.
 // giuria: la camera resta sul lato della giuria (ripresa TV); minimo: distanza minima (m); k ≥ 1: distanza moltiplicata (carrello
-// delle riprese 2 e 3), con lo spostamento laterale ricalcolato per la nuova distanza: i punti restano tutti nella fascia.
-function posizioneMinima(camera,piano,punti,n,c,dest,{giuria=true,minimo=2,k=1}={}){
+// delle riprese 2 e 3), con lo spostamento laterale ricalcolato per la nuova distanza: i punti restano tutti nella fascia;
+// sicurezza: margine sulla distanza (1,045 nel replay; il primo piano dell'esultanza registrata usa il suo, v1.04).
+function posizioneMinima(camera,piano,punti,n,c,dest,{giuria=true,minimo=2,k=1,sicurezza=1.045}={}){
   const tv=Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/camera.zoom,th=tv*camera.aspect;
   const xmin=(2*piano.fascia.left-1)*th,xmax=(2*piano.fascia.right-1)*th;
   const ymin=(1-2*piano.fascia.bottom)*tv,ymax=(1-2*piano.fascia.top)*tv;
@@ -132,7 +133,7 @@ function posizioneMinima(camera,piano,punti,n,c,dest,{giuria=true,minimo=2,k=1}=
   }
   const x0=(A+B)/2,y0=(C+D)/2,sx=(xmax+xmin)/2,sy=(ymax+ymin)/2;
   const lato=giuria?(0.5-c.z-piano.destra.z*x0-piano.alto.z*y0)/(piano.indietro.z-piano.destra.z*sx-piano.alto.z*sy):-Infinity;
-  const d=Math.max(minimo,(A-B)/(xmax-xmin),(C-D)/(ymax-ymin),zmax+camera.near*2,lato)*1.045*Math.max(1,k);
+  const d=Math.max(minimo,(A-B)/(xmax-xmin),(C-D)/(ymax-ymin),zmax+camera.near*2,lato)*sicurezza*Math.max(1,k);
   return dest.copy(c).addScaledVector(piano.indietro,d).addScaledVector(piano.destra,x0-sx*d).addScaledVector(piano.alto,y0-sy*d);
 }
 
@@ -195,12 +196,12 @@ export function pianoPrimoPiano(){
 }
 
 // m = [radice, testa, mano destra, mano sinistra] del marcatore in questo fotogramma; k 0..1 dentro il primo piano.
-// altri (v1.03): nAltri punti in più da tenere nell'inquadratura (lo spazio delle braccia per tutta l'esultanza registrata)
+// altri (v1.04): nAltri punti in più da tenere nell'inquadratura (lo spazio delle braccia per tutta l'esultanza registrata)
 export function applicaPrimoPiano(camera,piano,m,k,altri=null,nAltri=0){
   aggiornaFascia(camera,piano);
   const P=REGIA_REPLAY.primoPiano, pp=piano.primo, e=THREE.MathUtils.smootherstep(k,0,1);
   const ang=pp.ang+pp.verso*P.arco*e;
-  // la mano più alta (quella che esulta) e la testa. v1.03: nelle esultanze a due braccia le mani passano l'una sopra l'altra; tra
+  // la mano più alta (quella che esulta) e la testa. v1.04: nelle esultanze a due braccia le mani passano l'una sopra l'altra; tra
   // 15 cm sotto e 15 cm sopra il centro scivola da una mano all'altra invece di saltare (prima: sempre e solo la più alta)
   const w=THREE.MathUtils.smoothstep(m[7]-m[10],-0.15,0.15);
   let n=0;const metti=(x,y,z)=>{puntiPrimo[n*3]=x;puntiPrimo[n*3+1]=y;puntiPrimo[n*3+2]=z;n++;};
@@ -215,9 +216,20 @@ export function applicaPrimoPiano(camera,piano,m,k,altri=null,nAltri=0){
   if(nAltri>0){ centro.set(0,0,0); for(let i=0;i<nAltri;i++) centro.x+=altri[i*3]/nAltri, centro.y+=altri[i*3+1]/nAltri, centro.z+=altri[i*3+2]/nAltri; }
   centro.set(m[3]*0.65+centro.x*0.35,m[4]*0.65+centro.y*0.35,m[5]*0.65+centro.z*0.35);
   let quota=P.quota;
-  for(let giro=0;giro<2;giro++){
+  const margine=THREE.MathUtils.lerp(P.margine[0],P.margine[1],e);
+  // v1.04: con lo spazio delle braccia di un'esultanza registrata la camera stringe sull'insieme di testa e braccia (fit minimo, come
+  // nelle riprese del replay) invece di tenere la testa al centro: nello «schiaffo all'acqua», con le mani sott'acqua ai fianchi, la
+  // testa era poco più della metà di quella delle altre esultanze. La testa resta comunque intera nell'inquadratura (i suoi sette
+  // punti); se il fit porta la camera troppo in basso, la camera sale finché resta sopra l'acqua.
+  if(nAltri>0) for(let giro=0;giro<4;giro++){
     orienta(piano,Math.cos(ang)*Math.cos(quota),Math.sin(quota),Math.sin(ang)*Math.cos(quota));
-    const d=distanzaMinima(camera,piano,puntiPrimo,n,centro,false,P.minimo,P.sicurezza)*THREE.MathUtils.lerp(P.margine[0],P.margine[1],e);
+    posizioneMinima(camera,piano,puntiPrimo,n,centro,cam,{giuria:false,minimo:P.minimo,k:margine,sicurezza:P.sicurezza});
+    if(cam.y>=0.22||quota>=0.5) break;
+    quota=Math.min(0.5,quota+Math.asin(THREE.MathUtils.clamp((0.23-cam.y)/Math.max(0.5,cam.distanceTo(centro)),0,0.5)));
+  }
+  else for(let giro=0;giro<2;giro++){
+    orienta(piano,Math.cos(ang)*Math.cos(quota),Math.sin(quota),Math.sin(ang)*Math.cos(quota));
+    const d=distanzaMinima(camera,piano,puntiPrimo,n,centro,false,P.minimo,P.sicurezza)*margine;
     cam.copy(centro).addScaledVector(piano.indietro,d);
     if(cam.y>=0.22||giro) break;
     quota=Math.asin(THREE.MathUtils.clamp((0.22-centro.y)/d,-0.5,0.5));      // la camera resta sopra l'acqua

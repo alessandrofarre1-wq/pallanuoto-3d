@@ -1,4 +1,4 @@
-// Esultanze del pacchetto v12 di Ale (v1.03) sul modello del gioco. Solo disegno.
+// Esultanze del pacchetto v12 di Ale (v1.04) sul modello del gioco. Solo disegno.
 // Ale: «è un nuovo modello che ha anche delle esultanze». Il modello resta quello del gioco; delle sette esultanze del marcatore
 // (strumenti/estrai-esultanze-v12.mjs) si prende la posa completa delle 52 ossa, con lo stesso metodo del tiro registrato
 // (tiro-plask-vista.js): ogni osso segue la sua direzione anatomica nella clip, quindi ossa, pesi e maglia non cambiano.

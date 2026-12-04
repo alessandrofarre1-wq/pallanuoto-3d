@@ -1,6 +1,6 @@
 // ESPRESSIONI DEL VISO (solo disegno: non tocca mai il gioco e non usa numeri casuali).
 // Il modello può avere delle forme alternative del viso (morph target, fatte in Blender: strumenti/blender/scheletro.py,
-// funzioni interno_bocca ed espressioni) e una bocca che si apre, con interno e denti. Dalla v1.03 bocca, denti, quattro forme
+// funzioni interno_bocca ed espressioni) e una bocca che si apre, con interno e denti. Dalla v1.04 bocca, denti, quattro forme
 // della bocca e la luce di tutte le forme vengono dal pacchetto v12 di Ale (strumenti/viso-v12.mjs): la bocca si apre al
 // massimo a 0,75 (BOCCA_MAX: il pacchetto avverte che a 1 gli angoli della bocca si rovinano). Qui un piccolo controller mescola le forme
 // per ottenere sette espressioni, con passaggi morbidi e ritorno al viso neutro. Se il modello non ha le forme (o ne ha solo

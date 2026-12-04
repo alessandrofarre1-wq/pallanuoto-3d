@@ -9,7 +9,7 @@ const doc=await new NodeIO().read(new URL('../src/grafica/modelli/pallanuotista.
 const primitive=doc.getRoot().listMeshes().flatMap(m=>m.listPrimitives());
 if(primitive.length!==1) throw new Error('Il modello deve avere una sola primitiva');
 const p=primitive[0], pos=p.getAttribute('POSITION').getArray(), original=new Uint32Array(p.getIndices().getArray());
-// I due corpi dei cambi sono sempre lontani: interno della bocca e denti (dato _bocca, v1.03) non si vedono e non devono
+// I due corpi dei cambi sono sempre lontani: interno della bocca e denti (dato _bocca, v1.04) non si vedono e non devono
 // togliere triangoli al resto del corpo nella semplificazione.
 const bocca=p.getAttribute('_BOCCA')?.getArray(), pelle=[];
 for(let t=0;t<original.length;t+=3) if(!bocca||[0,1,2].some(k=>bocca[original[t+k]]<0.5)) pelle.push(original[t],original[t+1],original[t+2]);

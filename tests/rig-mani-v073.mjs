@@ -184,7 +184,7 @@ for(const side of ['left','right']){
 for(const [k,sign] of [[0,-1],[1,1],[2,1]])vicino(movimenti[0].delta[k],movimenti[1].delta[k]*sign,1e-5,'curl speculare componente '+k);
 g.reset();
 
-// Le 18 forme del viso. Fino alla v1.02 dovevano restare tutte quelle originali. Dalla v1.03 (Ale: «il nuovo modello ha i
+// Le 18 forme del viso. Fino alla v1.02 dovevano restare tutte quelle originali. Dalla v1.04 (Ale: «il nuovo modello ha i
 // denti e può aprire la bocca e cambiare espressione [...] si può prendere solo quella miglioria?») il viso viene dal
 // pacchetto v12 (strumenti/viso-v12.mjs): interno della bocca e denti nuovi, quattro forme della bocca ritoccate e le normali
 // di tutte le forme. Le altre 14 forme e ogni loro vertice attivo restano quelle originali; le quattro nuove devono essere
@@ -262,7 +262,7 @@ assert.ok(coincidenti>6000&&daVicini<=8,'pelle del viso coincidente con il pacch
 // superficie resta vicina a quella del pacchetto, a bocca chiusa e in ogni forma piena (sotto).
 const triangoliBocca=g.accessor(g.p.indices).flat(),inBocca=[];
 for(let t=0;t<triangoliBocca.length;t+=3)if([0,1,2].every(k=>mouth[triangoliBocca[t+k]][0]>0.5))inBocca.push(t);
-// Bocca e corpo del modello v1.02 (sha 8fd658a8, base v1.03 di strumenti/viso-v12.mjs): 424 triangoli di bocca su 8366.
+// Bocca e corpo del modello v1.02 (sha 8fd658a8, base v1.04 di strumenti/viso-v12.mjs): 424 triangoli di bocca su 8366.
 const boccaV102=424;
 assert.ok(triangles<=8366,'il viso v12 non costa più triangoli del modello v1.02: '+triangles);
 const pacBocca=[3,4].map(k=>pac.mesh.primitives[k]);

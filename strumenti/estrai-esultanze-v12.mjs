@@ -1,4 +1,4 @@
-// Esultanze del pacchetto v12 di Ale (v1.03): pose complete delle 52 ossa per le sette esultanze del marcatore, nessuna mesh.
+// Esultanze del pacchetto v12 di Ale (v1.04): pose complete delle 52 ossa per le sette esultanze del marcatore, nessuna mesh.
 // Ale: «è un nuovo modello che ha anche delle esultanze [...] verifica se è meglio o peggio di quello che c'è già montato»: il
 // modello resta quello del gioco (più leggero e già verificato), si prendono il viso (strumenti/viso-v12.mjs) e le esultanze.
 // Stesso metodo del tiro registrato (strumenti/estrai-tiro-plask.mjs): per ogni osso la sua direzione anatomica (verso il figlio,

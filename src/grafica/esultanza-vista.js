@@ -99,7 +99,7 @@ export function disegnaEsultanza(e,k,draw){
   for(let i=0;i<allPlayers.length;i++){ const s=allPlayers[i].mesh?.spr; numeriVisibili[i]=s?.visible?1:0; if(s) s.visible=false; }
   let vestito=false;
   try{
-    // v1.03: lo spazio che le braccia occuperanno in tutta l'esultanza registrata, per una camera ferma (esultanza-registrata.js)
+    // v1.04: lo spazio che le braccia occuperanno in tutta l'esultanza registrata, per una camera ferma (esultanza-registrata.js)
     const nb=inviluppoEsultanza(e.p.mesh,TEMPI_REPLAY.gol,TEMPI_REPLAY.diretta,e.braccia);
     applicaPrimoPiano(camera,e.piano,e.m,THREE.MathUtils.clamp(k,0,1),e.braccia,nb);
     vestito=e.hd=vestiAltaDefinizione(e);

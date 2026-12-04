@@ -111,7 +111,7 @@ function attaccaFumetto(R,colori,num,seme){
             float dens=uBarba<1.5?0.45:(uBarba<2.5?0.78:0.97), forza=uBarba<1.5?0.35:(uBarba<2.5?0.55:0.75);
             float pelo=step(1.0-dens,n)*zona*pelle;
             diffuseColor.rgb=mix(diffuseColor.rgb,uCapelli*0.7,pelo*forza); }
-          // bocca del viso v12 (v1.03, dato _bocca): da 1 a 1,4 l'interno, dal fondo scuro al bordo delle labbra; 2-3 i denti.
+          // bocca del viso v12 (v1.04, dato _bocca): da 1 a 1,4 l'interno, dal fondo scuro al bordo delle labbra; 2-3 i denti.
           // Colori del pacchetto di Ale (materiali bocca_interno e denti, con i colori dei vertici dell'interno).
           if(vBocca>1.5) diffuseColor.rgb=vec3(0.96,0.93,0.85);
           else if(vBocca>0.5) diffuseColor.rgb=vec3(0.55,0.17,0.16)*mix(0.392,1.0,clamp((vBocca-1.0)/0.4,0.0,1.0));
@@ -147,7 +147,7 @@ function attaccaFumetto(R,colori,num,seme){
     K.normaliPrese[lato]=palmoBind.clone().applyQuaternion(presa.getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
   }
   K.tiroRegistrato=preparaTiroRegistrato(R,K);
-  K.esultanzaRegistrata=preparaEsultanzaRegistrata(R,K);      // v1.03: esultanze del pacchetto v12
+  K.esultanzaRegistrata=preparaEsultanzaRegistrata(R,K);      // v1.04: esultanze del pacchetto v12
   return K;
 }
 // R = "manichino" del giocatore creato in modello.js; colori = { costume, calottina, paraorecchie, testo }

@@ -400,7 +400,7 @@ function attoDisegnato(p,hold){
   return f&&game.state==='play'&&game.time<(p.fintaPronto||0)&&(p.oriz||0)<0.3?f:null;
 }
 // ESULTANZA del marcatore: secondi dal suo gol finché la regia non rimette le squadre a metà campo (placeHalves azzera inRete e
-// shooter), altrimenti null. Con il corpo vero la posa è quella registrata (v1.03, esultanza-registrata.js).
+// shooter), altrimenti null. Con il corpo vero la posa è quella registrata (v1.04, esultanza-registrata.js).
 function tempoEsultanza(p,hold){
   return !hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
 }
@@ -479,7 +479,7 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     }
     // ESULTANZA (v0.63, punto 10): dopo il gol chi ha segnato si alza con la bicicletta e agita il pugno con il braccio alzato
     // (prima alzava solo il braccio). È quello che il replay mostra nel primo piano. Solo disegno, a gioco fermo.
-    // v1.03: con il corpo vero esulta con le clip del pacchetto v12 (esultanza-registrata.js); questa resta senza corpo.
+    // v1.04: con il corpo vero esulta con le clip del pacchetto v12 (esultanza-registrata.js); questa resta senza corpo.
     if(e<0.4&&tempoEsultanza(p,hold)!==null&&!esultanzaRegistrata(p)){
       const te=2.6-game.timer, k=ease(clamp((te-0.06)/0.3,0,1))*(1-e), pugno=ease(clamp((te-0.35)/0.25,0,1));
       for(const j of JK) V[j][1]+=ESULTA.su*k;
@@ -836,7 +836,7 @@ export function updateRig(p,dt,t){
     const forza=(1-e)*(0.22+0.5*sforzo+0.3*vel)+e*(0.3+0.6*vel);
     contatto(i,p.x+VIS*(mx*c+mz*sn),p.z+VIS*(-mx*sn+mz*c),R.g.rotation.y,(0.5+0.12*e)*scalaAtleta,(0.5-0.08*e)*scalaAtleta,R.g.visible?forza:0,R.g.visible?e*vel:0); }
   // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso.
-  // v1.03: nell'esultanza registrata una mano che batte forte sull'acqua fa lo schizzo dello schiaffo
+  // v1.04: nell'esultanza registrata una mano che batte forte sull'acqua fa lo schizzo dello schiaffo
   if(R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const Y=p.maniY||(p.maniY=[0,0]), es=R.corpo.esultanzaRegistrata, [v0,v1]=ESULTANZA_REGISTRATA.schiaffo;
     [R.corpo.ossa.manoD,R.corpo.ossa.manoS].forEach((o,k)=>{ o.getWorldPosition(_mano);
