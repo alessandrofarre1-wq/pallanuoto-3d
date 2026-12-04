@@ -3,6 +3,13 @@
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
 
+## v1.03 — opzione telecronaca accessibile
+
+- Pannello nascosto senza `?telecronaca=1`/build1 → pannello presente nell’URL normale; voce spenta finché non viene attivata,
+  con preferenze conservate e zero motore/timer/download vocali da spenta. I flag0 restano un veto tecnico assoluto.
+- Prova browser limitata a flag assente/presente → tre casi: veto esplicito, Opzioni normali con opt-in/off e voce attiva senza
+  flag di abilitazione, conservando confronto fisico, offline e budget. [Rapporto](versioni/v103-telecronaca-opzioni.md).
+
 ## v1.02 — voci scelte e registrazioni con varianti
 
 - Scelta vocale aperta, coppie Qwen da approvare → Algieba cronista e Orus tecnico approvati da Ale nell’opzione A del test breve.

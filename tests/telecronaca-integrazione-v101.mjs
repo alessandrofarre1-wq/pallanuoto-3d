@@ -4,9 +4,13 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { leggiPreferenze, disponibileTelecronaca } from '../src/telecronaca/avvio.js';
 
-assert.equal(disponibileTelecronaca('', ''), false);
+assert.equal(disponibileTelecronaca('', ''), true);
 assert.equal(disponibileTelecronaca('?telecronaca=1', ''), true);
 assert.equal(disponibileTelecronaca('', '1'), true);
+assert.equal(disponibileTelecronaca('?telecronaca=0', ''), false);
+assert.equal(disponibileTelecronaca('', '0'), false);
+assert.equal(disponibileTelecronaca('?telecronaca=0', '1'), false);
+assert.equal(disponibileTelecronaca('?telecronaca=1', '0'), false);
 assert.deepEqual(leggiPreferenze({ getItem: () => '{oops' }), { enabled: false, volume: .8, frequency: 'normale' });
 assert.deepEqual(leggiPreferenze({ getItem: () => '{"enabled":true,"volume":9,"frequency":"wrong"}' }), { enabled: true, volume: 1, frequency: 'normale' });
 const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v102.json', import.meta.url), 'utf8'));
@@ -22,7 +26,7 @@ assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
 const server = await preview({ logLevel: 'warn', preview: { host: '127.0.0.1', port: 4391 } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const results = {};
-async function open(enabled) {
+async function open(enabled, search) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors = [], audioRequests = [], externalRequests = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -57,14 +61,24 @@ async function open(enabled) {
     };
     localStorage.setItem('waterpolo7-telecronaca-v1', JSON.stringify({ enabled, volume: .8, frequency: 'normale' }));
   }, enabled);
-  await page.goto(server.resolvedUrls.local[0] + (enabled ? '?telecronaca=1&debugTelecronaca=1' : ''));
+  await page.goto(server.resolvedUrls.local[0] + search);
   await page.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__raf, null, { timeout: 60000, polling: 100 });
-  if (enabled) await page.evaluate(() => window.__pallanuoto.telecronaca.ready());
+  if (enabled) await page.evaluate(() => window.__pallanuoto.telecronaca?.ready());
   return { page, context, errors, audioRequests, externalRequests };
 }
 try {
-  for (const enabled of [false, true]) {
-    const { page, context, errors, audioRequests, externalRequests } = await open(enabled);
+  for (const mode of ['unavailable', 'default', 'active']) {
+    const enabled = mode === 'active';
+    const search = mode === 'unavailable' ? '?telecronaca=0' : enabled ? '?debugTelecronaca=1' : '';
+    const { page, context, errors, audioRequests, externalRequests } = await open(mode !== 'default', search);
+    if (mode === 'default') {
+      await page.evaluate(() => document.querySelector('#vHome [data-va="opzioni"]').click());
+      await page.locator('#vOpzioni.on').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#telecronacaOpzioni').isVisible(), true, 'Opzioni visibili dall’URL normale');
+      assert.equal(await page.locator('#tcAttiva').isChecked(), false, 'la voce resta una scelta esplicita');
+      const save = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
+      if (save) await page.screenshot({ path: save.replace(/\.png$/, '-senza-parametri.png'), animations: 'disabled' });
+    }
     const snapshot = await page.evaluate(() => {
       const H = window.__pallanuoto;
       H.scegliSquadre('ITA', 'HUN'); H.game.autoplay = true; H.teams.forEach(t => { t.human = false; });
@@ -80,10 +94,38 @@ try {
     });
     assert.equal(snapshot.players.length, 14, 'i corpi dei giocatori restano14');
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
-    if (!enabled) {
+    if (mode === 'unavailable') {
       assert.equal(snapshot.debug, null); assert.equal(audioRequests.length, 0, 'flag spento: nessun audio scaricato');
       assert.equal(await page.locator('#telecronacaOpzioni').count(), 0);
       results.baseline = snapshot;
+    } else if (mode === 'default') {
+      assert.equal(audioRequests.length, 0, 'pannello disponibile, voce spenta: nessun file vocale');
+      assert.equal(snapshot.debug.preferences.enabled, false);
+      assert.equal(snapshot.debug.engine, undefined);
+      assert.equal(snapshot.debug.audio, undefined);
+      assert.equal(snapshot.debug.performance.polls, 0, 'nessun timer del commento prima dell’attivazione');
+      const baseline = { ...results.baseline }, inactive = { ...snapshot }; delete baseline.debug; delete inactive.debug;
+      assert.deepEqual(inactive, baseline, 'pannello disponibile e voce spenta non cambiano la partita');
+      await page.evaluate(() => {
+        const H = window.__pallanuoto;
+        H.replay.interrompiReplay(); window.__step(1);
+        if (H.game.state !== 'paused') H.pausa();
+        document.querySelector('#vPausa [data-va="opzioni"]').click();
+        document.getElementById('tcAttiva').click();
+      });
+      await page.evaluate(() => window.__pallanuoto.telecronaca.ready());
+      await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared,
+        null, { timeout: 20000, polling: 100 });
+      const activated = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+      assert.equal(activated.audio.cachedClips, clipCount, 'il pulsante dalle Opzioni normali prepara tutte le voci');
+      assert.equal(activated.preferences.enabled, true);
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('waterpolo7-telecronaca-v1')).enabled), true);
+      await page.evaluate(() => document.getElementById('tcAttiva').click());
+      const stopped = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+      assert.equal(stopped.engine, undefined); assert.equal(stopped.audio, undefined);
+      assert.equal(stopped.preferences.enabled, false);
+      results.defaultOptions = { visibleWithoutQuery: true, initiallyOff: true, downloadsBeforeOptIn: 0,
+        simulationUnchanged: true, optInPreparesClips: activated.audio.cachedClips, optOutDisposesRuntime: true };
     } else {
       const baseline = { ...results.baseline }, active = { ...snapshot }; delete baseline.debug; delete active.debug;
       assert.deepEqual(active, baseline, '30 secondi reali, RNG, statistiche, palla e14corpi identici con telecronaca attiva');
@@ -179,7 +221,7 @@ try {
     assert.deepEqual(externalRequests, [], 'nessuna richiesta a servizi esterni');
     await context.close();
   }
-  const output = { checked: '2026-12-04', ...results.active };
+  const output = { checked: '2026-12-04', defaultOptions: results.defaultOptions, ...results.active };
   const path = process.argv.find(a => a.startsWith('--salva='))?.slice(8);
   if (path) fs.writeFileSync(path, JSON.stringify(output, null, 2) + '\n');
   console.log(`PASS integrazione telecronaca:${clipCount}clip locali,30s identici, gol/replay e3eventi nativi offline, pausa, on/off`, JSON.stringify(output));
