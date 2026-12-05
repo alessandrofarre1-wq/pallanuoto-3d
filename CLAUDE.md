@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.07). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.08). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -161,6 +161,13 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Mirate Node PASS; mani12,4008→6,6247m/s nel raccordo fallito,810raccordi max6,6486; risposta netta0,1105s invariata nei9voli diagnostici. Sono misure della fase mirata, non dei test finali: campione8gare e suite/CI finali nellaPR.
 - Storico PRE-unione PR89, base v1.05 e checkpoint Codex v1.06 (non il combinato): campione accoppiato8gare da480s/tempo per versione (semi4–11): gol19,3125→18,875, tiri44,375→45,625, conversione43,52→41,37%, espulsioni22,3125→24,125. Tutte16finite; non dichiarare equilibrio risolto, falli alti persistenti e aumento osservato. Browser4tiri/6scene PASS; suite/CI finali nellaPR.
 - Non fatto: copione dedicato6v4, occlusione mesh/braccia/FOV, nuove3fatiche o rating specialistici, altri interventi dell'audit. Arte/Plask/viso/esultanze/telecronaca/camera/controlli invariati; non proclamare completati tutti20punti.
+
+### Installazione app v1.08 — Android e iPhone
+
+- Base mainbe8ba35/PR90, package1.8.0. Manifest relativo a GitHub Pages con id/scope/start_url stabili, display standalone, landscape, icone192/512/maskable e apple180 derivate dall'icona esistente. [Rapporto](docs/versioni/v108-installazione-pwa.md).
+- Informazioni: istruzioni Chrome/Android e Safari/iPhone, pulsante soltanto con prompt disponibile e tocco dell'utente; installazione accettata distinta da completata. Nessun nuovo controllo sul campo, nessun service worker/cache/offline o reload automatico. Connessione necessaria; normali cacheHTTP, niente garanzia di aggiornamento istantaneo.
+- Margine inferiore speciale solo per navigator.standalone iOS, Android mantiene safe area. Storage non modificato; iPhone può separare app e Safari. Non promettere migrazione salvataggi o fullscreen in una scheda normale.
+- Mirate locali/lint/build PASS: CDP installabilityErrors=[] su root e /pallanuoto-3d/, icone/zona sicura, prompt simulato e safe area. Informazioni844×390/390×844 ispezionata. Test installazione in CI; installazione fisica Android/iPhone ancora da provare dopo pubblicazione. Esiti finali dell'ultimo SHA nella PR. Gioco/IA/asset3D invariati.
 
 ### Comandi
 - Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente; tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
