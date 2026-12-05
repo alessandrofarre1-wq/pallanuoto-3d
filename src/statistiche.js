@@ -1,6 +1,7 @@
 // Numeri della partita, per squadra: servono al bilanciamento (prove automatiche) e, più avanti, al tabellino.
 import { ball, game, teams, other } from './stato.js';
 import { centroAttacco } from './entrate.js';
+import { situazioneNumerica } from './situazione-numerica.js';
 
 const TIPI=['perimetro','superiorita','controfuga','entrata','centroboa','rigore'];
 const ESITI=['gol','tiro','persa','falloAttacco','espulsione','rigore','tempo'];
@@ -29,7 +30,7 @@ export function vantaggioNumerico(t){
 export function tipoDiTiro(p,ball){
   const t=p.team, dif=other(t), gx=t.dir*12.5, dPorta=Math.hypot(gx-p.x,p.z);
   if(game.penalty===p) return 'rigore';
-  if(dif.players.some(q=>q.excluded)) return 'superiorita';
+  if(situazioneNumerica(t,dif).scarto>0) return 'superiorita';
   if(p===centroAttacco(t) && dPorta<4.6) return 'centroboa';
   // controfuga: possesso appena conquistato e al massimo due difensori (portiere escluso) tra chi tira e la porta
   if(game.time-(game.possT||0)<6 && vantaggioNumerico(t)) return 'controfuga';
@@ -51,6 +52,7 @@ export function registraGol(t,ball){
   if(tipo==='rigore') s.rigoriGol++;
 }
 export function registraParata(att,dif){ di(att).inPorta++; di(dif).parate++; }
+// Denominatore storico: esclusioni avversarie, non opportunità con vantaggio effettivo.
 // v1.06: anche il motivo (interferenza sul tiro libero, fallo su chi palleggia, contrasto...), per le misure; il gioco non lo legge
 export function registraEspulsione(d,origine,motivo){ const s=di(d.team); s.espulsioni++; s[origine==='centro'?'espCentro':origine==='fuga'?'espFuga':'espAltro']++; di(other(d.team)).superiorita++;
   const m=motivo||(origine==='centro'?'lotta al centro':origine==='fuga'?'fallo in controfuga':'contrasto'); s.espMotivi[m]=(s.espMotivi[m]||0)+1; }
@@ -65,14 +67,14 @@ export const squadreStat=()=>teams.map(t=>({ nome:t.name, ...di(t) }));
 // ---------------------------------------------------------------- esito di ogni azione (v0.45)
 // Un'azione è un possesso: comincia quando una squadra prende palla (o riparte dopo un'espulsione procurata o un tiro respinto
 // ripreso) e finisce con un esito: gol, tiro (parato, fuori, murato), palla persa, fallo in attacco, espulsione procurata, rigore
-// procurato, tempo dell'azione scaduto. Tipo: superiorità se l'avversario ha un espulso all'inizio; controfuga se nei primi 11 s
+// procurato, tempo dell'azione scaduto. Tipo: superiorità se si hanno più giocatori di movimento all'inizio; controfuga se nei primi 11 s
 // chi ha la palla arriva entro 9 m dalla porta con al massimo due difensori davanti (stessa regola dei tiri in controfuga);
 // altrimenti parità. Fonti dei confronti: Lupo, Condello, Tessitore 2012 (Mondiali 2009); Lupo et al. 2012 (Euro League).
 let azione=null, ultimaChiusa=null;
 export const azioneAperta=()=>azione;
 export function apriAzione(t){
   if(game.penalty) return;
-  azione={ t, t0:game.time, tipo:other(t).players.some(q=>q.excluded)?'superiorita':'parita' };
+  azione={ t, t0:game.time, tipo:situazioneNumerica(t,other(t)).scarto>0?'superiorita':'parita' };
 }
 export function chiudiAzione(esito){
   if(!azione) return; const a=azione; azione=null;
@@ -84,7 +86,7 @@ export const ultimaAzioneChiusa=()=>ultimaChiusa;      // per le sonde (solo let
 // a ogni fotogramma di gioco: apre l'azione se manca e riconosce la controfuga
 export function aggiornaAzione(dt=0){
   if(game.state!=='play'||!game.possTeam) return;
-  { const dif=other(game.possTeam); if(!dif.players.some(q=>q.excluded)) di(dif).difesa[dif.defPlay]+=dt; }      // tempo in ogni difesa (parità)
+  { const dif=other(game.possTeam); if(situazioneNumerica(game.possTeam,dif).scarto===0) di(dif).difesa[dif.defPlay]+=dt; }      // comprende la parità ridotta
   const h=ball.holder;
   // l'azione si riapre da sola solo con la palla in mano alla squadra in possesso (per esempio dopo un'espulsione procurata):
   // dopo un tiro la palla è in volo o vagante e la nuova azione nasce con chi la riprende (giveBall)

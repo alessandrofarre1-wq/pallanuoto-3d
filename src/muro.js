@@ -5,6 +5,7 @@
 // Quale braccio: quello dalla parte del palo da coprire. Visto dal tiratore: braccio sinistro del difensore = palo destro,
 // braccio destro = palo sinistro (il difensore lo guarda in faccia, quindi destra e sinistra si scambiano).
 // Funzioni pure: nessun numero casuale, la stessa risposta per il gioco e per il disegno.
+import { effettivi } from './situazione-numerica.js';
 export const LATERALE = 1.2;      // metri dal centro oltre i quali il tiratore è "di lato"
 // palo coperto (segno della z del mondo: +1 o -1) contro il tiratore h
 export function paloCoperto(h){
@@ -18,7 +19,7 @@ export function paloCoperto(h){
 // (destro → braccio sinistro del difensore, mancino → destro), proprio davanti alla palla; l'incrociato lo copre il centrale
 // tra i pali (braccioVerso con il palo lontano). In parità resta la regola v0.30 (braccio dalla parte del palo coperto).
 export function braccioMuro(d,h){
-  if(d.team&&d.team.players&&d.team.players.some(q=>q.excluded)) return h.mano==='S'?'D':'S';
+  if(d.team?.players&&h.team?.players&&effettivi(d.team)<effettivi(h.team)) return h.mano==='S'?'D':'S';
   return braccioVerso(d,paloCoperto(h),h.team.dir||1);
 }
 // braccio dalla parte del palo con z di segno «palo», per il difensore d girato come (fx, fz); dirAtt = verso dell'attacco

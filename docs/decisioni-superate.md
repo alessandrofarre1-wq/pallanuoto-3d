@@ -1,3 +1,13 @@
+## v1.07 — lettura del tiro e numeri in acqua
+
+Secondo raccordo del fronte durante tiro da nuoto a16rad/s → stesso GIRO_TIRO6rad/s. Fixture attacco con palla rimasta sul tiro precedente → palla ricollocata insieme al recuperatore; assert e corsie AI conservati.
+
+Superati: GK che usa crossZ già perturbato per il lato della finta, muro disponibile durante lo stun, superiorità dalla sola presenza di un avversario escluso. Ora osservazioni visibili, occlusione3D numerica e confronto effettivi relativi;6v6 distinto da5v5/4v4. Slot, riferimenti vivi, controllo umano e preset conservati; la lettura non assegna una parata senza contatto. Invariati potenza/precisione,regole,asset e controlli. [Rapporto e limiti](versioni/v107-portiere-parita-integrazione.md). Conservate le decisioni v1.06 di Claude, inclusi arbitraggio, mani e giro del tiro.
+
+## v1.05 — frequenza e finestre della telecronaca
+
+Superati il pacchetto runtime di26clip, il cooldown unico120s e B soltanto in pausa/replay: ora58clip, chiamateA45s/analisiB90s, famiglie distinte e analisi di principio dopo passaggi reali anche in finestre live verificate. Tiro/pressione/fischio interrompono B; i tiri conservanoTTL1,1s. Voci, originalev015, assetv102 e assenza diAI in partita invariati. [Rapporto](versioni/v105-telecronaca-continua.md). DopoPR87 la release è1.05; il lotto audio congelato continua a chiamarsiv104.
+
 # Decisioni superate
 
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto

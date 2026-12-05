@@ -63,6 +63,10 @@ function aggiornaSagoma(t,gk){
 function disegnaTentativo(t,gk,B){
   const tempo=Math.max(0,(B.flightT||0)-t.voloInizio),n=Math.hypot(gk.fx||0,gk.fz||0);
   const c=n>1e-9?gk.fx/n:-(gk.team?.dir||1),s=n>1e-9?gk.fz/n:0;t.fx=c;t.fz=s;
+  if(t.inAttesaLettura){
+    for(const key of GIUNTI)for(let i=0;i<3;i++)t.giunti[key][i]=t.giuntiInizio[key][i];
+    aggiornaSagoma(t,gk);return;
+  }
   // Un'anticipazione sbagliata porta peso e braccio sul lato letto male:
   // rallentare soltanto verso il bersaglio giusto copriva ancora le quadrelle.
   // La sagoma rimane sempre un ostacolo, anche quando il portiere è spiazzato.
@@ -151,21 +155,29 @@ function limitaVelocita(t,gk,B){
   }
 }
 
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null}){
+export function stimaArrivoPortiere(gk,B){
   const [c,s]=orientamento(gk),vel=(B.vx||0)*c+(B.vz||0)*s;
   const distanza=(gk.x+c*.35-B.x)*c+(gk.z+s*.35-B.z)*s;
   const residuo=vel<-.001?clamp(distanza/vel,.001,1.5):.25;
+  return {residuo,bersaglio:[B.x+(B.vx||0)*residuo,B.y+(B.vy||0)*residuo-G*.5*residuo*residuo,B.z+(B.vz||0)*residuo]};
+}
+// In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
+// non la palla viva con velocità e destinazione note al simulatore.
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0}){
+  const {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
     time>=precedente.time&&time-precedente.time<=.5;
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,tempoVolo:Math.max(0,B.flightT||0),
     probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),
     arrivoStimato:Math.max(0,B.flightT||0)+residuo,
-    reazione:P.reazioneMin+P.reazioneRiflessi*(1-rif)+P.reazioneStanchezza*(1-stamina)+clamp(ritardoFinta,0,.15),
+    // L'acquisizione visiva fa già parte della risposta: il tiro libero non
+    // paga una seconda reazione dopo il campione iniziale a60Hz.
+    reazione:Math.max(0,P.reazioneMin+P.reazioneRiflessi*(1-rif)+P.reazioneStanchezza*(1-stamina)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita)),
     durataBraccio:P.durataMinima,
     liftInizio:valido?precedente.lift:.18,leanInizio:valido?precedente.lean:0,
     giuntiInizio:valido?copiaGiunti(precedente.giunti):null,
-    bersaglio:[B.x+(B.vx||0)*residuo,B.y+(B.vy||0)*residuo-G*.5*residuo*residuo,B.z+(B.vz||0)*residuo],
+    bersaglio,
     giunti:Object.fromEntries(GIUNTI.map(k=>[k,nuovoVettore()])),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
   Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
   // La durata dipende dalla strada da percorrere e dalla velocità massima,
@@ -178,6 +190,29 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   t.durataBraccio=Math.max(P.durataMinima,1.5*strada/P.velocitaMano);t.riuscita=riuscita;
   limitaVelocita(t,gk,B);
   disegnaTentativo(t,gk,B);copiaSfere(t.sfere,t.sferePrima);return t;
+}
+
+// Sagoma pronta anche senza aver ancora visto la traiettoria: il corpo resta
+// fisico, ma non sceglie un lato. L'attesa non passa dalla scansione del gesto
+// con reazione infinita e tutti i suoi punti rimangono numeri finiti.
+export function creaAttesaPortiere(gk,B,{time,precedente=null}){
+  const [c,s]=orientamento(gk);
+  const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda;
+  const J=valido?copiaGiunti(precedente.giunti):Object.fromEntries(GIUNTI.map(k=>[k,nuovoVettore()]));
+  if(!valido){
+    punto(J.hip,-.06,Math.max(-.22/VIS,-.42),0);punto(J.chest,.02,.12,0);punto(J.head,.05,.34,0);
+    for(const lato of [1,-1]){
+      const S=J[lato>0?'sR':'sL'],H=J[lato>0?'hR':'hL'];
+      punto(S,.02,.12,.2*lato);punto(H,S[0]+.14,S[1]+.34,S[2]+.36*lato);
+    }
+    braccio(J.sR,J.hR,J.eR,1);braccio(J.sL,J.hL,J.eL,-1);
+  }
+  const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,
+    tempoVolo:Math.max(0,B.flightT||0),inAttesaLettura:true,riuscita:true,probabilita:0,reazione:Infinity,
+    bersaglio:null,progresso:0,lift:valido?precedente.lift:.18,lean:valido?precedente.lean:0,
+    fx:c,fz:s,giunti:J,giuntiInizio:copiaGiunti(J),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
+  Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
+  aggiornaSagoma(t,gk);copiaSfere(t.sfere,t.sferePrima);return t;
 }
 
 export function concludiTentativoPortiere(t,time){

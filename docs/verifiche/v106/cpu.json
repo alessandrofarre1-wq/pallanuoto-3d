@@ -1,0 +1,8 @@
+{
+  "scope": "Microbenchmark Node,14corpi,tiroalto libero,scansione completa; nonFPSiPhone",
+  "calls": 5000,
+  "medianMs": 0.00988399999999956,
+  "p95Ms": 0.057864999999992506,
+  "maxMs": 43.231268000000014,
+  "sumMs": 159.44652900000062
+}

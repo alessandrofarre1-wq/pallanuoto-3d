@@ -10,6 +10,10 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.07 — portiere, muro e numeri sul main di Claude (Codex)
+
+Ale autorizza gli spunti tecnici delle quindici fonti e segnala l’unione della PR89 durante le verifiche. Integrato main43b7246, conservando mani delle esultanze, posa Plask, limite del giro, allontanamento al fallo, contatori dei motivi e taratura arbitrale di Claude. Primo incremento: lettura del portiere da palla visibile, sagoma passiva, mani limitate sul gesto effettivo, muro disponibile, effettivi relativi e parità ridotta; consegne/controllo umano/preset conservati. [Audit20spunti](gameplay/spunti-telecronache-audit-v106.md), [rapporto v1.07](versioni/v107-portiere-parita-integrazione.md). I16incontri e le prove del checkpoint Codex v1.06 restano storici sulla base v1.05: non rappresentano il combinato. La CI precedente aveva fallito il caso transizione di attacco (coppia1,56m, compagno intorno al portatore84/119): diagnosi e risultati finali nellaPR. Nessun merge/deploy della PR Codex.
+
 - **v1.06 — mani delle esultanze, niente giro prima del tiro, chi fa fallo si allontana (Claude Code, 05/12/2026):** Ale, dopo le
   tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in parità): «Ok e allora cerchiamo di sistemare le cose però ho
   notato anche altre cose da sistemare: 1) le mani nelle esultanze sono flosce oppure hanno delle posizioni innaturali 2) il

@@ -118,11 +118,47 @@ try{
       partito=S.ball.state==='flight'||S.ball.holder!==p;
       giri.push({ kind, ango:deg(ango), dir, mano, ok:ok!==false, partito, vmax:deg(vmax), scarto:scarto===null?null:deg(scarto), carica:act?.wind??null });
     }
-    return {casi,giri};
+    // v1.07: da nuoto resta inerzia in una direzione diversa dalla mira. Il
+    // raccordo del fronte alla velocità non deve scavalcare GIRO_TIRO: prima
+    // usava ancora16rad/s dopo il primo clamp a6. Copriamo anche i due gesti
+    // che possono partire distesi e la carica tenuta dal giocatore.
+    const giriNuoto=[];
+    for(const [kind,wind] of [['shot',.12],['polso',.04],['colonnello',.08],['schizzo',.08],['tenuta',0]])for(const ango of [Math.PI/2,Math.PI])for(const dir of [1,-1])for(const mano of ['D','S']){
+      const t=S.teams[0],o=S.teams[1];t.dir=dir;o.dir=-dir;
+      Object.assign(S.game,{state:'play',time:4000+ ++numero*10,possT:1,possTeam:t,penalty:null,rigoriFinali:null,autoplay:false});S.fight.active=false;
+      for(const q of S.allPlayers)Object.assign(q,{x:-8+q.i,z:q.team.idx?8:-8,vx:0,vz:0,fx:q.team.dir,fz:0,act:null,charging:false,chargeT:0,oriz:0,orizPrec:0,phase:0,
+        J:null,palmi:null,spina:null,giuntiVista:null,bracciaVista:null,ballW:null,ballVistaW:null,excluded:false,uscendo:false,freeThrow:false,pressatoUntil:0,
+        stunUntil:0,contactT:0,turnedUntil:0,pesca:null,pescaDi:null,ricevutoPassaggio:false,fintaPronto:0,fakeUntil:0,autobattuta:null,pressatoDa:null,perno:false,stamina:1});
+      const p=t.players[4],gx=12.5*dir,a0=(dir>0?0:Math.PI)+ango*(mano==='S'?-1:1),ux=Math.cos(a0),uz=Math.sin(a0);
+      Object.assign(p,{x:gx-dir*3,z:0,mano,fx:dir,fz:0,vx:ux*1.6,vz:uz*1.6,oriz:1,orizPrec:1});
+      Object.assign(S.ball,{state:'held',holder:p,lastTeam:t,kind:null,target:null,daTiro:false,inRete:false,holdTime:.5,x:p.x,y:.8,z:p.z,flightT:0,intercept:new Set()});
+      R.giveBall(p);
+      let vmax=0,passiDistesi=0,campioni=0,finito=true;
+      const passo=atti=>{
+        S.game.time+=dt;if(atti)A.updateActs(dt);
+        const limita=p.charging||p.act&&!p.act.done&&p.act.kind!=='pass'&&p.act.kind!=='fake',prima=Math.atan2(p.fz,p.fx);
+        H.prova.movePlayer(p,ux,uz,false,dt);P.updateRig(p,dt,S.game.time);
+        if(limita){
+          campioni++;vmax=Math.max(vmax,Math.abs(giro(Math.atan2(p.fz,p.fx)-prima))/dt);
+          if(p.oriz>.5&&Math.hypot(p.vx,p.vz)>.3)passiDistesi++;
+        }
+        finito=finito&&[p.x,p.z,p.fx,p.fz,p.vx,p.vz].every(Number.isFinite);
+      };
+      if(kind==='tenuta'){
+        for(let n=0;n<42;n++){p.charging=true;p.chargeT+=dt;passo(false);}
+        p.charging=false;
+      }
+      const ok=A.startAct(p,kind==='tenuta'?'shot':kind,wind,()=>A.doShoot(p,.8,false,0));
+      const act=p.act;
+      for(let n=0;n<120&&!act?.done;n++)passo(true);
+      giriNuoto.push({kind,ango:deg(ango),dir,mano,ok:ok!==false,partito:!!act?.done&&(S.ball.state==='flight'||S.ball.holder!==p),
+        vmax:deg(vmax),passiDistesi,campioni,finito});
+    }
+    return {casi,giri,giriNuoto};
   });
   assert.deepEqual(errori,[]);
 }finally{ await browser.close(); await server.close(); }
-const {giri}=r; r=r.casi;
+const {giri,giriNuoto}=r; r=r.casi;
 const peggio={};
 for(const c of r){ const k=c.nome; const w=peggio[k]||(peggio[k]={velocita:0,escursione:0,anche:0,casi:0}); w.casi++;
   for(const m of ['velocita','escursione','anche']) w[m]=Math.max(w[m],c[m]); }
@@ -152,4 +188,11 @@ for(const g of giri){
   assert.ok(g.vmax<=GIRO_MAX,`corpo oltre ${GIRO_MAX.toFixed(0)}°/s nel tiro: ${nome} ${g.vmax.toFixed(0)}`);
   assert.ok(g.scarto<=SCARTO_MAX,`al rilascio il corpo non guarda il bersaglio: ${nome} ${g.scarto.toFixed(0)}°`);
 }
-console.log(prima?'(confronto: soglie non applicate)':`PASS rotazione prima del tiro: ${r.length} casi, spalle ≤ ${SOGLIE.velocita}°/s e ≤ ${SOGLIE.escursione}°, anche ≤ ${SOGLIE.anche}°, p.J e p.ballW invariati; giro del corpo ${giri.length} casi ≤ ${GIRO_MAX.toFixed(0)}°/s, al rilascio entro ${SCARTO_MAX}°`);
+for(const g of giriNuoto){
+  const nome=`${g.kind} da nuoto con velocità a${g.ango.toFixed(0)}° dalla mira verso ${g.dir} mano ${g.mano}`;
+  assert.ok(g.ok&&g.partito&&g.finito,'il tiro da nuoto parte con stato finito: '+nome);
+  assert.ok(g.campioni>0&&g.passiDistesi>0,'la scena esercita il raccordo del fronte da disteso: '+nome);
+  assert.ok(g.vmax<=GIRO_MAX,`corpo oltre ${GIRO_MAX.toFixed(0)}°/s nel tiro da nuoto: ${nome} ${g.vmax.toFixed(0)}`);
+}
+console.log(`Giro da nuoto (${giriNuoto.length} casi): fino a${Math.max(...giriNuoto.map(g=>g.vmax)).toFixed(0)}°/s durante tiro/carica`);
+console.log(prima?'(confronto: soglie non applicate)':`PASS rotazione prima del tiro: ${r.length} casi, spalle ≤ ${SOGLIE.velocita}°/s e ≤ ${SOGLIE.escursione}°, anche ≤ ${SOGLIE.anche}°, p.J e p.ballW invariati; giro del corpo ${giri.length} casi ≤ ${GIRO_MAX.toFixed(0)}°/s, al rilascio entro ${SCARTO_MAX}°; ${giriNuoto.length} tiri/cariche da nuoto ≤ ${GIRO_MAX.toFixed(0)}°/s`);
