@@ -12,6 +12,10 @@
 - Tiro diretto Plask v1.06 con la palla protetta: la posa registrata girava tutte le spalle nel suo ingresso (fino a 1.600°/s) →
   spalle sulla strada tra posa protetta e registrata fino al rilascio (`PROTEZIONE_TIRO`).
 
+## v1.08 — installazione e margine inferiore
+
+Soli meta tag per la Home → manifest con identità, icone, avvio e scope relativi alla sottocartella GitHub Pages, display standalone e istruzioni per Android/iPhone. Il margine inferiore azzerato per qualunque display-mode standalone → azzerato soltanto per navigator.standalone iOS; Android conserva i propri margini. Nessun service worker o nuova cache; offline separato. [Rapporto](versioni/v108-installazione-pwa.md).
+
 ## v1.07 — lettura del tiro e numeri in acqua
 
 Secondo raccordo del fronte durante tiro da nuoto a16rad/s → stesso GIRO_TIRO6rad/s. Fixture attacco con palla rimasta sul tiro precedente → palla ricollocata insieme al recuperatore; assert e corsie AI conservati.
