@@ -473,7 +473,7 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   if(c.team===game.possTeam&&ball.holder===c&&azioneAperta()?.tipo==='controfuga'&&Math.abs(goalX(c.team)-c.x)<12&&difensoriDavanti(c)<=1){
     d.stunUntil=game.time+0.6; c.vx*=0.85; c.vz*=0.85; annuncia('avviso','Vantaggio',{durata:0.9}); return;
   }
-  c.falloDa=d; c.falloT=game.time;      // chi ha fatto fallo deve allontanarsi prima di alzare il braccio (interferenza, WP 20.2)
+  c.falloDa=d; c.falloT=game.time;      // chi ha fatto fallo deve allontanarsi di 1 m prima di alzare il braccio (interferenza, regole 2026 parte sesta 10.1.1.3)
   whistle(0.22); rumble(120,0.5); registraFallo(d.team);
   preparaAllontanamento(d,c);
   c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.autobattuta=null;c.decideT=0.25;
@@ -595,9 +595,11 @@ export function controllaInterferenza(c){
   // solo se ostacola davvero (sotto).
   const siAllontana=a?.vittima===c&&a.possT===game.possT&&d!==ctrl&&!disturba&&L>a.distanza+.02&&((d.vx||0)*dx+(d.vz||0)*dz)/L>.03;
   if(siAllontana)return false;
-  // v1.06 (WP 21.10, «interferire con l'esecuzione del tiro libero»): espulsione solo se entro 1 m ostacola davvero la battuta: davanti
-  // a chi batte nella direzione del gioco (passaggio, tiro o nuotata con la palla), a contatto o con il braccio alzato o un contrasto.
-  // Prima bastava essere entro 1 m, anche dietro o di fianco.
+  // v1.06 (regole World Aquatics 2026, parte sesta, 10.1.1 e 12.7.2.1: interferire con il tiro libero; non è fallo allontanarsi senza
+  // ritardo e senza alzare il braccio): espulsione solo se entro 1 m ostacola davvero la battuta: davanti a chi batte nella direzione
+  // del gioco (passaggio, tiro o nuotata con la palla), a contatto, con il braccio alzato, un contrasto o uno slancio. Prima bastava
+  // essere entro 1 m, anche dietro o di fianco. Dietro, fermo e con il braccio giù l'arbitro lascia giocare (proposta della v0.99
+  // accettata da Ale): la regola scritta chiede comunque di allontanarsi di 1 m.
   if(L>=1.0) return false;
   const gx=goalX(c.team), mira=c.act?.aim, v=Math.hypot(c.vx||0,c.vz||0);
   const fx=mira?mira[0]-c.x:v>.3?c.vx:gx-c.x, fz=mira?mira[1]-c.z:v>.3?c.vz:-c.z, fl=Math.hypot(fx,fz)||1;

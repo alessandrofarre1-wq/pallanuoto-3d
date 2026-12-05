@@ -1,11 +1,31 @@
-## v1.05 — frequenza e finestre della telecronaca
-
-Superati il pacchetto runtime di26clip, il cooldown unico120s e B soltanto in pausa/replay: ora58clip, chiamateA45s/analisiB90s, famiglie distinte e analisi di principio dopo passaggi reali anche in finestre live verificate. Tiro/pressione/fischio interrompono B; i tiri conservanoTTL1,1s. Voci, originalev015, assetv102 e assenza diAI in partita invariati. [Rapporto](versioni/v105-telecronaca-continua.md). DopoPR87 la release è1.05; il lotto audio congelato continua a chiamarsiv104.
-
 # Decisioni superate
 
 Ogni riga dice com'era prima e cosa vale dopo, dalla versione più recente. Le regole in vigore sono in `CLAUDE.md`; il contesto
 completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in `docs/versioni/`.
+
+## v1.06 — mani delle esultanze, giro prima del tiro, espulsioni per interferenza
+
+- Dita delle esultanze come nelle clip del pacchetto v12 (v1.04: ventaglio rigido o pugno con il pollice lungo il polso; la mano
+  che non fa il gesto sempre a ventaglio) → forme naturali della mano con i tempi della clip: rilassata, pala nello schiaffo, pugno
+  con il pollice sopra le dita, indice dritto quando indica; la sinistra chiude nel «doppio pugno» e indica nell'«arco verso il cielo».
+- Tiro diretto (computer, tiro al volo, rigore del computer) che nella carica ripercorre il prefisso registrato del tiro Plask
+  (v0.74-v1.05: busto che gira di circa 150° fino a 2.600°/s) → parte dalla posa caricata come la tenuta di TIRO dalla v0.77; la posa
+  registrata entra in tutta la carica (prima sempre 0,10 s, ora 0,10-0,30 s).
+- Torsione della palla protetta e del busto del rigore registrata con il segno opposto al giro delle spalle (bacino che gira il
+  doppio e torna indietro di 94° all'avvio del tiro) → stesso segno delle spalle, bacino e gambe al 40% (`GIRO_BACINO_VISTA`).
+- Nel tiro il corpo si gira verso il bersaglio a 16 rad/s come in ogni gesto → al massimo 6 rad/s (`GIRO_TIRO`) e la carica dura
+  quanto serve al giro oltre 0,5 rad. Passaggi, finte, beduina e sciarpa come prima.
+- Ripresa dopo fallo v0.94 «autore e vittima si arrestano, gli altri continuano» → al fischio si ferma solo chi ha subito il fallo;
+  chi l'ha fatto smette di spingere e si allontana nuotando già durante il fischio, anche il difensore di Ale se non usa la levetta.
+- Chi si allontana dal tiro libero scusato solo nei primi 0,6 s dal fallo (cioè mai: il fischio dura 0,8 s) → sempre, finché si
+  allontana senza ostacolare.
+- Interferenza sul tiro libero per la sola distanza (entro 1 m, anche dietro o di fianco a chi batte) → solo se ostacola: davanti
+  nella direzione del gioco, a contatto (sotto 0,85 m), braccio alzato, contrasto o slancio (proposta della v0.99 accettata da Ale).
+  [Rapporto](versioni/v106-mani-tiro-espulsioni.md).
+
+## v1.05 — frequenza e finestre della telecronaca
+
+Superati il pacchetto runtime di26clip, il cooldown unico120s e B soltanto in pausa/replay: ora58clip, chiamateA45s/analisiB90s, famiglie distinte e analisi di principio dopo passaggi reali anche in finestre live verificate. Tiro/pressione/fischio interrompono B; i tiri conservanoTTL1,1s. Voci, originalev015, assetv102 e assenza diAI in partita invariati. [Rapporto](versioni/v105-telecronaca-continua.md). DopoPR87 la release è1.05; il lotto audio congelato continua a chiamarsiv104.
 
 ## v1.04 — viso e sette esultanze dal pacchetto v12
 
