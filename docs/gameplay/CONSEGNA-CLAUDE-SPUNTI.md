@@ -30,6 +30,7 @@ Non ripristinare il vecchio crossZ perturbato per la lettura del portiere, le in
 ## Ordine di lavoro consigliato
 
 1. **Movimenti e orientamento:** completare il corpo più naturale già individuato da Claude: giri della protezione, raccordi nuoto/verticale, preparazione/passaggio/finta. Isolare disegno e fisica; niente ricostruzione del modello o delle clip di Ale. Servono sequenze vere, non soltanto un limite numerico.
+   **Stato v1.09 (Claude):** fatti, solo disegno e partita identica: uscita dal dorso in 0,3 s (anche mentre la mano va incontro al passaggio), palla dalla testa alla mano lungo tutta la pesca e dal punto dove è disegnata, busto protetto che si scioglie fino al rilascio (anche nel tiro Plask diretto). Prova `npm run naturalezza` in CI, sonda `sonda-naturalezza` e sequenze vere prima/dopo con `sequenza-naturalezza`. Restano, perché cambiano il gioco e vanno decisi con Ale: cariche corte del passaggio dal nuoto (0,18 s) e con la palla protetta (0,08 s) e del tiro di polso (0,04 s), giri del fronte della fisica a 630°/s, sfarfallio tra disteso e dritto. [Rapporto v1.09](../versioni/v109-corpo-naturale.md).
 2. **Boa, passaggio e gioco senza palla:** punti 4, 9 e 5 sotto, per ottenere linee utili e liberare davvero chi deve ricevere e tirare. Correggere una lacuna misurata per incremento.
 3. **Transizioni e difesa coordinata:** punti 8 e 6; poi completare l'organizzazione numerica del punto 7 senza rifare quanto esiste.
 4. **Ritmo e bilanciamento:** diagnosticare perché le azioni sono troppe e brevi, misurando scelte, tempi e disponibilità dei ricevitori. Non abbassare mira, potenza o arbitro per nascondere decisioni sbagliate. Proporre ad Ale una scelta concreta quando serve cambiare un comportamento tattico o un controllo già concordato.
@@ -194,3 +195,5 @@ Le priorità P0–P3 sono quelle della proposta. Non significano che il sistema 
 ## Prima consegna utile di Claude
 
 Leggere lo stato attuale, scegliere la prima lacuna concreta di movimento o del duello boa/passaggio, documentare una riproduzione breve e correggerla preservando v1.06/v1.07. Consegnare un prima/dopo leggibile, verifiche pertinenti e una PR dal contenuto limitato. Aggiornare questa lista a completamenti reali: “presente” non equivale a naturale o rifinito.
+
+v1.09 (Claude): consegnato il punto 1 dell’ordine di lavoro per le parti di solo disegno (sopra). Il prossimo punto è il 2, boa, passaggio e gioco senza palla.

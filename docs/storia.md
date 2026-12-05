@@ -10,6 +10,36 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto protetto (Claude Code)
+
+Ale (05/12/2026): «Leggi la consegna di Codex, riallineati al main aggiornato e continua dalle priorità immediate. Preserva le PR #89
+e #90 ed evita di rifare interventi già completati. Porta avanti solo il prossimo punto della lista»; poi «Puoi concludere?» e «Per
+favore porta a termine le modifiche». Il punto è il primo dell'ordine di lavoro della consegna: «Movimenti e orientamento [...]
+Servono sequenze vere, non soltanto un limite numerico». Base consegna `67f875a` sopra il main v1.07 (PR90 con la PR89); a
+lavoro finito unito il main con la v1.08 di Codex (PR91, installazione come app, senza cambi al gioco), quindi questa è la v1.09.
+Ramo `claude/gracious-rubin-rcvklk`, package 1.9.0. Solo disegno: partita simulata identica alla v1.07 (`aspetto --confronta`).
+
+Cambiamenti: il dorso di attesa disegnato esce in 0,3 s invece che in un fotogramma e, con un passaggio in arrivo, si scioglie mentre
+la mano va incontro alla palla (`DORSO_VISTA`, `dorsoVista` fuori dalla regione POSE, che resta identica: impronta `bd1833d8…`); la
+palla lascia l'acqua lungo tutta la pesca e dal punto dove è disegnata, passa dalla testa alla mano (e ritorno, gesto interrotto) in
+0,15 s, e la pesca di un gesto interrotto non la tiene più nella mano (`PESCA`, `DAVANTI_VISTA`); la rotazione della palla protetta si
+scioglie fino al rilascio per tutto il gesto (`residuoProtezioneVista`) e nel tiro Plask diretto le spalle vanno dalla posa protetta
+alla registrata entro il rilascio (`PROTEZIONE_TIRO`). File: `grafica/pose.js`, `grafica/gesto-vista.js`,
+`grafica/tiro-plask-vista.js`; prova nuova `tests/naturalezza-v109.mjs` (`npm run naturalezza`, in CI); strumenti nuovi
+`sonda-naturalezza` (giri, sfarfallio e scatti del corpo disegnato in partita) e `sequenza-naturalezza` (sequenze vere prima/dopo).
+
+Numeri. Scene ferme (prova nuova, v1.07 → v1.09): dorso → nuoto 13,8° → 7,7° in un fotogramma, dorso → marcatura 15,5° → 4,1°;
+palla davanti → passaggio 37,6 → 23,5 cm in un fotogramma (sbalzo 35,9 → 15,0), → tiro 28,7 → 17,7 cm; palla protetta → tiro del
+computer 1766 → 881°/s, → passaggio 1686 → 1367°/s. @@STORIA_PARTITA@@ iPhone fino a 64/149.484, gambe 0 su 7506/5121/1359.
+
+Decisioni superate: dorso disegnato che esce in un fotogramma → 0,3 s; palla fuori dall'acqua solo per un quinto della pesca → tutta
+la pesca, dal punto disegnato; palla dalla testa alla mano in un fotogramma → 0,15 s; protezione azzerata all'avvio del gesto → si
+scioglie fino al rilascio; posa Plask che gira tutte le spalle nel suo ingresso → strada tra posa protetta e registrata. Verifiche:
+lint, `naturalezza` e 16 prove del disegno e dei gesti PASS; `aspetto` PASS (partita identica); `verifica --partite=0` cinque
+immagini entro la tolleranza (al massimo 0,36%, l'azione); suite completa con le sei partite una volta nella CI della PR. Non fatto (cambia il gioco, proposte ad Ale): cariche corte del passaggio dal nuoto (0,18 s), con la palla
+protetta (0,08 s) e del tiro di polso (0,04 s); giri del fronte della fisica a 630°/s; sfarfallio tra disteso e dritto. Prossimo
+punto della consegna: boa, passaggio e gioco senza palla. [Rapporto](versioni/v109-corpo-naturale.md).
+
 ### v1.07 — portiere, muro e numeri sul main di Claude (Codex)
 
 Ale autorizza gli spunti tecnici delle quindici fonti e segnala l’unione della PR89 durante le verifiche. Integrato main43b7246, conservando mani delle esultanze, posa Plask, limite del giro, allontanamento al fallo, contatori dei motivi e taratura arbitrale di Claude. Primo incremento: lettura del portiere da palla visibile, sagoma passiva, mani limitate sul gesto effettivo, muro disponibile, effettivi relativi e parità ridotta; consegne/controllo umano/preset conservati. [Audit20spunti](gameplay/spunti-telecronache-audit-v106.md), [rapporto v1.07](versioni/v107-portiere-parita-integrazione.md). I16incontri e le prove del checkpoint Codex v1.06 restano storici sulla base v1.05: non rappresentano il combinato. La CI precedente aveva fallito il caso transizione di attacco (coppia1,56m, compagno intorno al portatore84/119): diagnosi e risultati finali nellaPR. Nessun merge/deploy della PR Codex.

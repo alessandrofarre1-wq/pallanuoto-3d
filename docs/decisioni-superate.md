@@ -1,3 +1,17 @@
+## v1.09 — corpo più naturale (solo disegno)
+
+- Dorso disegnato uguale a quello del gioco, che esce in un fotogramma (busto da 33° all'indietro a 27° in avanti in circa 0,1 s) →
+  esce in 0,3 s (`DORSO_VISTA`); entrata come prima; con un passaggio in arrivo il dorso disegnato si scioglie mentre la mano si allunga.
+- Pesca v0.63: palla che lascia l'acqua solo mentre la mano le passa sotto (un quinto della pesca, 0,03 s in un passaggio partito
+  nuotando) → da quando la mano arriva sopra fino alla fine della pesca; pesca che parte sempre dal punto davanti alla testa → da dove
+  la palla è disegnata.
+- Palla dalla testa alla mano (e ritorno) in un fotogramma all'avvio o all'interruzione del gesto → in 0,15 s (`DAVANTI_VISTA`); la
+  pesca di un gesto interrotto non tiene più la palla nella mano mentre il giocatore nuota.
+- Protezione v0.96: rotazione azzerata nel raccordo d'ingresso del gesto (0,08-0,2 s) e solo sotto 0,7 di assetto → si scioglie fino
+  al rilascio, per tutto il gesto (`residuoProtezioneVista`).
+- Tiro diretto Plask v1.06 con la palla protetta: la posa registrata girava tutte le spalle nel suo ingresso (fino a 1.600°/s) →
+  spalle sulla strada tra posa protetta e registrata fino al rilascio (`PROTEZIONE_TIRO`).
+
 ## v1.07 — lettura del tiro e numeri in acqua
 
 Secondo raccordo del fronte durante tiro da nuoto a16rad/s → stesso GIRO_TIRO6rad/s. Fixture attacco con palla rimasta sul tiro precedente → palla ricollocata insieme al recuperatore; assert e corsie AI conservati.
