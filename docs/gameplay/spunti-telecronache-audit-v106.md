@@ -4,6 +4,10 @@ Audit del codice su `main` **433b2f4 / v1.05**, precedente alle modifiche della 
 
 Le osservazioni riportate dalle quindici fonti sono spunti tecnici; i video non sono stati analizzati qui fotogramma per fotogramma. Timestamp, frequenze, coefficienti biomeccanici e priorità proposte non diventano misurazioni scientifiche. Le regole adottate restano World Aquatics **18 febbraio 2026**: campo 25 m, possesso 28 s, reset ed espulsioni 18 s. Fonti di stagioni diverse non cambiano automaticamente questo regolamento.
 
+## Riallineamento dopo PR89
+
+Main43b7246/v1.06 di Claude migliora mani/esultanze, posa Plask del tiro, giro e carica, allontanamento al fallo, interferenza reale e taratura espulsioni/rigori. Sono conservati nella v1.07; la tabella seguente resta la fotografia dell’audit iniziale v1.05. Il campione Codex8+8 su quella base è storico, non il bilancio del combinato. L’incremento attuale aggiunge lettura visiva del portiere, muro disponibile, effettivi relativi e parità ridotta; [fasi e limiti v1.07](../versioni/v107-portiere-parita-integrazione.md). Nessun nuovo corpo/rig o modifica del ritmo per completare questi punti.
+
 ## I venti interventi
 
 I riferimenti indicano il codice della base analizzata. «Presente» significa che la funzione richiesta ha già un percorso eseguibile; non certifica che il comportamento sia ottimale in ogni partita.

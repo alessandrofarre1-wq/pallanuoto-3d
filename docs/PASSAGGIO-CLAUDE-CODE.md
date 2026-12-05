@@ -1,3 +1,7 @@
+## Allineamento v1.07 dopo PR89
+
+Main43b7246/v1.06 di Claude integrato nel ramo codex/v107-gioco-tattico, package1.7.0. Conservare integralmente mani/esultanze, Plask, giro tiro, allontanamento/interferenza e taratura arbitrale. Unico conflitto funzionale in statistiche risolto tenendo sia scarto effettivi sia motivi espulsioni/rigori. Vecchio campione16gare su v1.05 e CI d2dfed0 (fallita transizione attacco) NON sono verifiche finali. Leggere [rapporto v1.07](versioni/v107-portiere-parita-integrazione.md) e PR per misure sul combinato. Nessun merge/deploy.
+
 ## Passaggio v1.06 — primo incremento dagli spunti tecnici
 
 Base main433b2f4/v1.05; branchcodex/v106-gioco-tattico, package1.6.0. [Audit20spunti](gameplay/spunti-telecronache-audit-v106.md), [rapporto](versioni/v106-lettura-portiere-parita.md). GK da osservazioni visibili, occlusione3D e sagoma passiva; muro fisicamente disponibile, numeri relativi e parità ridotta coerenti, ctrl e rientri preservati. Nuovi test portiere-percezione/numeri-gioco/gioco-tattico. Mirate Node PASS, integrazione/campioni/suite finali da leggere nellaPR, senza confondere fasi. Base8gare interrotta dopo3senza riepilogo; nuovo campione accoppiato semi4–11 con checkpointesterno e buildv1.05 immutabile. Non aggiungere asset o fingere fatti tutti20interventi: limiti e backlog nell'audit. Nessun merge/deploy.

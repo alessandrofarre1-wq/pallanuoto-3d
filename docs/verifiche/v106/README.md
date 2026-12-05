@@ -1,4 +1,6 @@
-# Verifiche v1.06, per fasi
+# Verifiche storiche del checkpoint Codex v1.06
+
+Dati PRE-unione della PR89 di Claude: non descrivono il combinato v1.07. La consegna corrente è nel [rapporto v1.07](../../versioni/v107-portiere-parita-integrazione.md) e nella relativa PR.
 
 ## Base e riproducibilità
 

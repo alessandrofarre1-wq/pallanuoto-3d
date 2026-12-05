@@ -2,7 +2,8 @@
 import { ALZATA } from './costanti.js';
 import { allPlayers, game } from './stato.js';
 
-// Solo autore e vittima si arrestano sul fallo; gli altri possono riposizionarsi.
+// Sul fallo si arresta solo chi è nella lista del fischio (dalla v1.06 la vittima; prima anche l'autore, che ora si allontana);
+// gli altri possono riposizionarsi.
 export const puoMuoversiSuFallo=p=>game.state==='stop'&&!!game.fermoFallo?.length&&!game.fermoFallo.includes(p);
 
 export function aggiornaGiocoFermo(dt=0,istantaneo=false,giocatori=allPlayers){

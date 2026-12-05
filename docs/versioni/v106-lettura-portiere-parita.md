@@ -1,4 +1,6 @@
-# v1.06 — lettura del portiere e parità numerica
+# Checkpoint Codex v1.06 — portiere e parità, poi integrato nella v1.07
+
+Documento storico del ramo prima dell’unione della PR89 di Claude. Le misure sotto NON descrivono il codice combinato. La release consegnata è la [v1.07](v107-portiere-parita-integrazione.md).
 
 Base `main` 433b2f4 / v1.05, ramo `codex/v106-gioco-tattico`, package 1.6.0. Ale ha autorizzato di integrare nel gameplay gli spunti delle quindici fonti di telecronaca, distinguendo proposte ed evidenze e confrontandoli con quanto già esiste.
 

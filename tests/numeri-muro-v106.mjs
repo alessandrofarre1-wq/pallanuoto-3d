@@ -68,7 +68,7 @@ for(const dir of [1,-1])for(const [nostri,loro,n,a] of casi){
 for(const dir of [1,-1])for(const [nostri,loro,n,a] of casi){
   const {t,o,ball,game,confini}=scena(dir);
   const S=carica('statistiche',['stat','tipoDiTiro','apriAzione','azioneAperta','aggiornaAzione',
-    'annullaAzione','registraEspulsione'],confini);
+    'annullaAzione','registraEspulsione','registraRigore'],confini);
   escludi(t,nostri);escludi(o,loro);game.possT=0;
   const tiratore=t.players[4];
   assert.equal(S.tipoDiTiro(tiratore,ball),n>a?'superiorita':'perimetro',`categoria tiro ${n}v${a}, verso ${dir}`);
@@ -82,6 +82,15 @@ for(const dir of [1,-1])for(const [nostri,loro,n,a] of casi){
   S.annullaAzione();S.apriAzione(t);assert.equal(S.azioneAperta(),null);
   // Il denominatore storico continua a registrare ogni esclusione.
   S.registraEspulsione(o.players[3]);assert.equal(S.stat.squadre[t.idx].superiorita,1);
+  // Integrazione PR89: i motivi restano disponibili insieme alle categorie
+  // corrette per gli effettivi; il conteggio storico non viene sostituito.
+  const difesa=S.stat.squadre[o.idx],attacco=S.stat.squadre[t.idx];
+  assert.equal(difesa.espMotivi.contrasto,1);
+  S.registraEspulsione(o.players[3],'centro','interferenza');
+  assert.equal(attacco.superiorita,2);assert.equal(difesa.espCentro,1);
+  assert.equal(difesa.espMotivi.interferenza,1);
+  S.registraRigore(t,'tiro da dietro');assert.equal(attacco.rigori,1);
+  assert.equal(attacco.rigMotivi['tiro da dietro'],1);
   const d=o.players[1],h=t.players[4];d.fx=-dir;
   for(const mano of ['D','S']){
     h.mano=mano;h.z=(mano==='D'?-dir:dir)*3;

@@ -17,8 +17,8 @@ import { diSchiena, shotKind } from './tiri.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, INTERCETTO, PARATA_PORTIERE, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
-export { CON_PALLA, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
+import { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_PORTIERE, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
   if(p!==centroAttacco(p.team)||game.penalty===p||Math.hypot(goalX(p.team)-p.x,p.z)>=4.5||other(p.team).players.some(q=>q.excluded)) return false;
@@ -136,7 +136,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   let diff=dest-ang; while(diff>Math.PI) diff-=2*Math.PI; while(diff<-Math.PI) diff+=2*Math.PI;
   if(p.giroRuotaPossT===game.possT&&p.giroRuotaUntil>game.time&&p.turnedUntil>game.time&&Math.abs(diff)>Math.PI-.25&&p.giroVerso)diff=Math.abs(diff)*p.giroVerso;
   const o=p.oriz||0, veloce=clamp(sp/1.4,0,1);
-  const omega=(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce))*dt;
+  // v1.06 (GIRO_TIRO): nel tiro, gesto o carica di TIRO, il corpo si gira al massimo a GIRO_TIRO.velocita (prima 16 rad/s come ogni gesto)
+  const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||!!p.charging;
+  const omega=Math.min(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce),tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
   const risposta=nuotoDiretto?1-Math.exp(-dt*(gestoAttivo?14:13)):Math.min(1,dt*(p.act?14:9));
   const giro=clamp(diff*risposta,-omega,omega);
   let na=ang+giro;
@@ -147,9 +149,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
     const avanzamento=Math.atan2(p.vz,p.vx);
     const scarto=Math.atan2(Math.sin(na-avanzamento),Math.cos(na-avanzamento));
     const voluto=avanzamento+clamp(scarto,-Math.PI/3,Math.PI/3);
-    // Il rientro nel settore ±60° resta continuo: in tutto il corpo non gira più di 16 rad/s (la rotazione
-    // dei gesti). Un taglio secco lo girava fino a 73° in un fotogramma (strumenti/misura-rotazioni-v050.mjs).
-    const resto=Math.atan2(Math.sin(voluto-ang),Math.cos(voluto-ang)), passo=16*dt;
+    // Il rientro nel settore ±60° resta continuo: massimo16rad/s, con lo stesso tetto GIRO_TIRO
+    // durante tiro/carica. Il secondo raccordo non deve scavalcare il limite applicato sopra.
+    const resto=Math.atan2(Math.sin(voluto-ang),Math.cos(voluto-ang)), passo=Math.min(16,tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
     na=ang+clamp(resto,-passo,passo);
   }
   p.fx=Math.cos(na); p.fz=Math.sin(na);

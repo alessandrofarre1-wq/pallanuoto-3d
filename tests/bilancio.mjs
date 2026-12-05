@@ -83,6 +83,13 @@ console.log(`  gol ${r1(sintesi.gol)} · tiri ${r1(sintesi.tiri)} · tiri in gol
 console.log('  per squadra: ' + [0, 1].map(i => `${sintesi.nomi[i]} gol ${r1(sintesi.golPerSquadra[i])}, tiri ${r1(sintesi.tiriPerSquadra[i])}, in gol ${r1(sintesi.conversionePerSquadra[i])}%, nello specchio ${r1(sintesi.specchioPerSquadra[i])}%`).join(' · '));
 console.log(`  espulsioni ${r1(sintesi.espulsioni)} · superiorità trasformate ${r1(sintesi.superioritaTrasformate)}% · rigori ${r1(sintesi.rigori)} (segnati ${r1(sintesi.rigoriSegnati)}%) · palle rubate ${r1(sintesi.palleRubate)} · falli ${r1(sintesi.falli)} · time-out ${r1(sintesi.timeout)}`);
 console.log(`  espulsioni per origine: lotta al centro ${r1(sintesi.espCentro)}% · fallo tattico in controfuga ${r1(sintesi.espFuga)}% · altri contrasti ${r1(100 - sintesi.espCentro - sintesi.espFuga)}%`);
+// v1.06: espulsioni per motivo, a squadra a partita (interferenza sul tiro libero, fallo su chi palleggia, contrasto, lotta al centro...)
+{ const m = {}; for (const x of tutte) for (const k in (x.espMotivi || {})) m[k] = (m[k] || 0) + x.espMotivi[k];
+  sintesi.espMotivi = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v / tutte.length]));
+  if (Object.keys(m).length) console.log('  espulsioni per motivo (a squadra a partita): ' + Object.entries(sintesi.espMotivi).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${r1(v)}`).join(' · ')); }
+{ const m = {}; for (const x of tutte) for (const k in (x.rigMotivi || {})) m[k] = (m[k] || 0) + x.rigMotivi[k];
+  sintesi.rigMotivi = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v / tutte.length]));
+  if (Object.keys(m).length) console.log('  rigori per momento e motivo (a squadra a partita): ' + Object.entries(sintesi.rigMotivi).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${r1(v)}`).join(' · ')); }
 { const g = {}; for (const x of tutte) for (const k in x.gesti) g[k] = (g[k] || 0) + x.gesti[k]; const tt = S('tiri');
   console.log('  tiri per tipo di azione: ' + tipi.map(t => `${t} ${r1(100 * tutte.reduce((s, x) => s + x.tiriTipo[t], 0) / tt)}%`).join(' · '));
   console.log(`  tiro dopo ${r1(S('etaPossesso') / tt)} s di possesso in media · gesti: ` + Object.entries(g).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${r1(100 * v / tt)}%`).join(' · ')); }

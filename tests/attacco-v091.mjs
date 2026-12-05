@@ -100,7 +100,11 @@ const tr = await pg.evaluate(() => {
   for (const q of dif.players) if (!q.isGK) metti(q, D[q.i]);
   att.players[0].x = -gx + att.dir * 0.7; att.players[0].z = 0; dif.players[0].x = gx - att.dir * 0.7; dif.players[0].z = 0;
   att.occupantiAttacco = null;
-  g.possTeam = dif; H.regole.giveBall(att.players[4]);
+  // La scena sposta gli atleti dalla conclusione precedente alla propria metà:
+  // sposta anche la palla recuperata. Lasciarla sul vecchio tiro a2m faceva
+  // terminare subito l'apertura appena creata, prima dell'aggiornamento held.
+  const recupera=att.players[4];Object.assign(b,{x:recupera.x,y:.15,z:recupera.z});
+  g.possTeam = dif; H.regole.giveBall(recupera);
   const zDi = q => q.z * att.dir;
   const out = { minCoppia: 99, attraversa: [], intorno: 0, campioni: 0, posti: null, contro: !!att.contro };
   const z0 = Object.fromEntries(att.players.map(q => [q.i, zDi(q)]));
