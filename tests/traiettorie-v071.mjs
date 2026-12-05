@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { Vector3 } from 'three';
 import { profiloTraiettoria } from '../src/profili-traiettorie.js';
 import { P } from '../src/fisica-palla/parametri.js';
-import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, MIRA, PALOMBELLA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata } from '../src/taratura.js';
+import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, GIRO_TIRO, MIRA, PALOMBELLA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata } from '../src/taratura.js';
 import { FINTA_MOVIMENTO } from '../src/finta-movimento.js';
 import { emettiSegnale, haOsservatori } from '../src/telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
@@ -64,7 +64,7 @@ const corpo=sorgente.replace(/^import .*;.*\n/gm,'').replace(/^export \{.*\};.*\
 const ball={},game={time:10,state:'play',penalty:null},teams=[{idx:0,dir:1,human:true,short:'ITA',players:[]},{idx:1,dir:-1,short:'HUN',players:[]}],allPlayers=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
-const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,
+const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,
