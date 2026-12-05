@@ -41,6 +41,9 @@ jobs:
       - run: npm run telecronaca-runtime
       - run: npm run telecronaca-continuita
       - run: npm run telecronaca-densita
+      - run: npm run portiere-percezione
+      - run: npm run numeri-gioco
+      - run: npm run gioco-tattico
       - run: npm run contatto-portiere
       - run: npm run traiettorie
       - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json

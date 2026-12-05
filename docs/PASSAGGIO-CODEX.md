@@ -1,3 +1,7 @@
+## Passaggio v1.06 — primo incremento dagli spunti tecnici
+
+Base main433b2f4/v1.05; branchcodex/v106-gioco-tattico, package1.6.0. [Audit20spunti](gameplay/spunti-telecronache-audit-v106.md), [rapporto](versioni/v106-lettura-portiere-parita.md). GK da osservazioni visibili, occlusione3D e sagoma passiva; muro fisicamente disponibile, numeri relativi e parità ridotta coerenti, ctrl e rientri preservati. Nuovi test portiere-percezione/numeri-gioco/gioco-tattico. Mirate Node PASS, integrazione/campioni/suite finali da leggere nellaPR, senza confondere fasi. Base8gare interrotta dopo3senza riepilogo; nuovo campione accoppiato semi4–11 con checkpointesterno e buildv1.05 immutabile. Non aggiungere asset o fingere fatti tutti20interventi: limiti e backlog nell'audit. Nessun merge/deploy.
+
 ## Allineamento finale v1.05 dopo PR87
 
 Durante la chiusura è stata unita PR87 (main `93d3ef4`), mentre il candidato della telecronaca `0cb64f0` aveva già CI105/105 e suite locale104/104 verdi. Unione del nuovo main senza modificare il suo codice grafico; unico conflitto documentale in PASSAGGIO-CODEX risolto conservando entrambe le consegne. Package1.5.0 per distinguere la release1.04 di Claude. Il lotto audio v104 rimane congelato con ID, hash, byte e registrazioni identici: è il pacchetto della telecronaca incluso nella release1.05. Le misure iniziali nel rapporto e in verifiche/v104 precedono questa unione; le verifiche finali del codice combinato e la CI dell'ultimo SHA sono nella PR88. Nessun merge della PR88 o deploy da parte di Codex.

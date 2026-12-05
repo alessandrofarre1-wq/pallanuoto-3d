@@ -6,7 +6,8 @@ import { annuncia } from './cronaca.js';
 import { urtoLegno } from './audio.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
-import { avanzaTentativoPortiere, concludiTentativoPortiere, creaTentativoPortiere } from './parata-portiere.js';
+import { avanzaTentativoPortiere, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
+import { osservaPallaPortiere } from './lettura-portiere.js';
 import { probabilitaPresa, probabilitaTentativo } from './decisione-parata.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
@@ -220,9 +221,9 @@ function lineaDiPorta(px,py=ball.y,pz=ball.z){
 function distSegmento(x,z,ax,az,bx,bz){ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz; const u=L2>1e-9?clamp(((x-ax)*dx+(z-az)*dz)/L2,0,1):0; return Math.hypot(x-ax-u*dx,z-az-u*dz); }
 // finta e portiere: dritta = para un quarto in meno (come prima); di lato (v0.59) = para molto meno sul lato opposto, un po' di più
 // sullo stesso lato
-function gkFinta(gk){
+function gkFinta(gk,zOsservata){
   const fl=fintaLatoAttiva(gk);
-  if(fl) return Math.sign(ball.crossZ||0)===fl?-FINTA_LATO.parataVicino:FINTA_LATO.parataLontano;
+  if(fl) return Math.sign(zOsservata||0)===fl?-FINTA_LATO.parataVicino:FINTA_LATO.parataLontano;
   return gk.fakedUntil>game.time?0.25:0;
 }
 
@@ -243,27 +244,47 @@ function portiereSulTiro(dt){
   const gk=valido?other(att).players[0]:null;
   const arriva=gk&&!gk.excluded&&!gk.uscendo&&ball.vx*att.dir>0&&Math.abs(ball.x)<HL+RAGGIO;
   for(const t of teams){const q=t.players[0],p=q.tentativoPortiere;
+    if(!arriva||q!==gk)q.letturaPallaPortiere=null;
     if(p?.attiva&&(!arriva||q!==gk)){
       concludiTentativoPortiere(p,tempoPortieri);avanzaTentativoPortiere(p,q,ball,tempoPortieri);
     }
   }
   if(!arriva)return gk&&gk.tentativoPortiere?.attiva?gk:null;
   let t=ball.tentativoPortiere;
-  if(!t?.attiva||t.gid!==gk.uid||t.num!==gk.num||t.scheda!==gk.scheda||t.revisione!==ball.revisioneTiro){
+  if(!t?.attiva||t.gid!==gk.uid||t.num!==gk.num||t.scheda!==gk.scheda||t.revisione!==ball.revisioneTiro||game.time<t.oraGioco){
     const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-    // Il sorteggio sceglie il tentativo e il suo ritardo. Non assegna mai una
-    // presa: soltanto le parti realmente incontrate possono toccare la palla.
-    t=creaTentativoPortiere(gk,ball,{probabilita:1,caso:0,time:tempoPortieri,precedente,
-      ritardoFinta:Math.max(0,gkFinta(gk))*.2+(ball.deviataInPorta?.08:0)});
-    t.revisione=ball.revisioneTiro;
-    const prob=probabilitaTentativo({riflessi:rif01(gk),stamina:gk.stamina,tempoVolo:t.arrivoStimato,
+    gk.letturaPallaPortiere=null;
+    t=creaAttesaPortiere(gk,ball,{time:tempoPortieri,precedente});t.revisione=ball.revisioneTiro;
+    t.oraGioco=game.time;
+    // Anche senza vedere la traiettoria il portiere ha un corpo: i tiri
+    // ravvicinati possono incontrarlo prima che inizi il gesto volontario.
+    for(let i=0;i<t.sfere.length;i++){
+      const c=t.sfere[i].centro,prima=precedente?.sfere[i]?.centro;
+      if(prima){c[0]=prima[0];c[1]=prima[1];c[2]=prima[2];}
+      else {c[0]-=(gk.vx||0)*dt;c[2]-=(gk.vz||0)*dt;}
+    }
+    ball.tentativoPortiere=t;gk.tentativoPortiere=t;
+  }
+  if(t.inAttesaLettura){
+    const osservazione=osservaPallaPortiere(gk,ball,allPlayers,gk.letturaPallaPortiere,game.time);
+    gk.letturaPallaPortiere=osservazione;
+    const lettura=osservazione.lettura;
+    if(!lettura)return gk;
+    const precedente=t,previsione=stimaArrivoPortiere(gk,lettura),finta=gkFinta(gk,previsione.bersaglio[2]);
+    const prob=probabilitaTentativo({riflessi:rif01(gk),stamina:gk.stamina,tempoVolo:lettura.flightT+previsione.residuo,
       distanzaTiro:ball.distTiro||6,angolo:ball.angoloTiro??1,marcato:ball.marcato||0,
       daFermo:!!ball.daFermo,dopoCambio:!!ball.dopoCambio,liberato:!!ball.liberato,
-      tipoTiro:ball.tipoTiro,parataSuperiorita:PARATA_SUP,zPalla:t.bersaglio[2],yPalla:t.bersaglio[1],
+      tipoTiro:ball.tipoTiro,parataSuperiorita:PARATA_SUP,zPalla:previsione.bersaglio[2],yPalla:previsione.bersaglio[1],
       zPrima:ball.gkZ0??gk.z,vzPrima:ball.gkVz0||0,forza:ball.shotPower??.7,lob:!!ball.lob,
-      finta:gkFinta(gk),schizzo:!!ball.skipped,sorpresa:ball.sorpresa||0,difficolta:gk.team.human?1:DIFF_GK(),
+      finta,schizzo:!!ball.skipped,sorpresa:ball.sorpresa||0,difficolta:gk.team.human?1:DIFF_GK(),
       rigore:!!ball.rigore,fuoriPosto:ball.gkFuoriPosto||0});
-    t.probabilita=prob;t.riuscita=rnd()<prob;
+    // Il sorteggio sceglie il lato letto, mai una presa. La durata viene
+    // limitata sul gesto effettivo, incluso il raccordo se legge il lato errato.
+    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,
+      osservazioneAssorbita:lettura.osservazioneAssorbita,
+      ritardoFinta:Math.max(0,finta)*.2+(ball.deviataInPorta?.08:0)});
+    t.revisione=ball.revisioneTiro;
+    t.oraGioco=game.time;
     // Anche al cambio di traiettoria conserviamo il punto di partenza del
     // movimento: lo sweep deve vedere il portiere spostarsi, non teletrasportarlo.
     for(let i=0;i<t.sfere.length;i++){

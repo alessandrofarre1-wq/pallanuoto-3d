@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -142,7 +142,10 @@
     "telecronaca-importa": "node tests/telecronaca-importa-v102.mjs",
     "telecronaca-runtime": "node tests/telecronaca-runtime-v102.mjs",
     "telecronaca-continuita": "node tests/telecronaca-continuita-v104.mjs",
-    "telecronaca-densita": "node tests/telecronaca-densita-v104.mjs"
+    "telecronaca-densita": "node tests/telecronaca-densita-v104.mjs",
+    "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
+    "numeri-gioco": "node tests/numeri-muro-v106.mjs",
+    "gioco-tattico": "node tests/gioco-tattico-v106.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

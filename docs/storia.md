@@ -10,6 +10,11 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.06 — portiere, muro e parità numerica (Codex)
+
+Ale autorizza gli spunti delle15fonti oltre l'audio. [Audit20interventi](gameplay/spunti-telecronache-audit-v106.md), [rapporto](versioni/v106-lettura-portiere-parita.md). Primo incremento in verifica: GK legge posizioni visibili con occlusione3D, sagoma passiva fisica; finte senza punto d'arrivo nascosto, mani limitate sul gesto definitivo. Superiorità relativa, parità5v5/4v4, consegnevive/ctrl e preset al rientro preservati; falso muro stordito eliminato, statistiche/braccio coerenti. Mirate PASS, mano12,4008→6,6247m/s nel caso fallito; campione/suite/CI finali nellaPR. Proxytorso/testa,6v4senza copione nuovo, statisticheopportunitànoncomplete, altri17interventi non dichiarati fatti. Nessun asset/rig/Plask/grafica/controllo/audio cambiato, nessun merge/deploy.
+
+
 ### v1.05 — telecronaca più presente (Codex)
 
 Ale sentiva poche chiamate. 58 clip locali Algieba/Orus, 26 riusate e 32 nuove; passaggi ricevuti, tiri, legni, scatto e ulteriori sanzioni; analisi collegate in finestre tranquille, nuovi cooldown e priorità. Contesto/adapter/regia/engine/memoria/avvio, sidecar/manifest/audio e test aggiornati. Primo candidato: stesso flusso120s 5→23 chiamate, 1.075.352B MP3, cache14.923.272B; locale104/104 eCI105/105 PASS su0cb64f0. Durante la chiusura unitaPR87: mantenuto tutto il suo codice, risolto il solo conflitto documentale e alzata la versione1.5.0. Verifiche combinate finali nellaPR88, [rapporto](versioni/v105-telecronaca-continua.md). Superati26clip/cooldown unico120s/B solo in pausa. Non fatto: nomi/statistiche/competizioni pronunciate, audio massivo, ascolto esteso e iPhone fisico. Nessun merge/deploy dellaPR88.

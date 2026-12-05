@@ -3,6 +3,7 @@ import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { ARBITRO, DEF_DOWN, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra } from './schemi.js';
+import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
@@ -18,7 +19,11 @@ import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePal
 import { bestPassTarget, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
-export function manUp(t){ return other(t).players.some(q=>q.excluded); }
+// Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
+// 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
+export function manUp(t){ return situazioneNumerica(t,other(t)).scarto>0; }
+export function manDown(t){ return situazioneNumerica(t,other(t)).scarto<0; }
+export function paritaPiena(t){ return situazioneNumerica(t,other(t)).paritaPiena; }
 // l'uomo che marca p: di regola quello del ruolo (MARK); dopo un CAMBIO DI MARCATURA su un'entrata («time switching», Nitzkowski e
 // manuale USA Water Polo) i due difensori si scambiano gli uomini per qualche secondo
 export function uomoDi(p){
@@ -35,6 +40,7 @@ export function uomoDi(p){
     }
     t.scambio=null;
   }
+  a.uomini=riparaAccoppiamenti(t,o,a.uomini,ctrl);
   a.tempo=game.time;return a.uomini[p.i]||o.players[MARK[p.i]];
 }
 // Uomo in più (v0.44): posti della fase in corso dello schema chiamato, altrimenti il 4-2 della strategia
@@ -55,7 +61,7 @@ export function chiamaUomo(t,i){
 }
 export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
-  if(p.isGK||p.excluded||p.uscendo||ball.holder===p||manUp(p.team)||manUp(other(p.team))||p.team.players.some(q=>q!==p&&q.cut)) return false;
+  if(p.isGK||p.excluded||p.uscendo||ball.holder===p||!paritaPiena(p.team)||p.team.players.some(q=>q!==p&&q.cut)) return false;
   if(preparato){
     const bl=preparato.bloccante,pt=preparato.punto;
     if(!bl||bl===ctrl||bl===ball.holder||bl.isGK||bl.excluded||bl.uscendo||!pt||
@@ -92,7 +98,7 @@ export function startCut(p,dovuto=false,preparato=null){
 }
 function aggiornaBlocco(t){
   const b=t.blocco;if(!b)return;
-  const valido=game.possTeam===t&&game.possT===b.possT&&!manUp(t)&&!manUp(other(t))&&
+  const valido=game.possTeam===t&&game.possT===b.possT&&paritaPiena(t)&&
     [b.chi,b.su,b.entrante].every(p=>!p.excluded&&!p.uscendo)&&b.chi!==ctrl&&
     (b.entrante.cut||ball.holder===b.entrante||b.fase!=='blocco');
   if(!valido||game.time>b.fino){
@@ -187,7 +193,7 @@ export function aggiornaSchemi(t){
     // v0.66: il computer, in ENTRATA.azione delle sue azioni in parità, manda in entrata un mezzo (Pos. 2 o 3) anche se lo schema
     // non la prevede (prima giocava sempre l'«Arco» e non entrava mai); lo schema del giocatore resta quello che ha scelto lui.
     // Con l'uomo in più o in meno non si entra: lì il sorteggio non si fa (la sequenza del caso resta quella di prima)
-    const pari=game.possTeam===t&&!manUp(t)&&!manUp(other(t));
+    const pari=game.possTeam===t&&paritaPiena(t);
     const entrata=s.entrata||(pari&&(!t.human||game.autoplay)&&rnd()<ENTRATA.azione?(rnd()<0.5?4:5):0);
     t.schemaStato={possT:game.possT,schema:s,next:game.time+0.6,entrata}; t.copertura=null; t.aiutoStato=null;
     for(const p of t.players) p.cut=null;
@@ -198,8 +204,9 @@ export function aggiornaSchemi(t){
   if(preparato?.pronto&&startCut(preparato.p,true,{bloccante:preparato.m,punto:preparato.punto,copertura:preparato.copertura,chiamata:'P'})){
     t.chiamataAttacco=null;if(!preparato.contata)segnaSchema(t,'P');
   }
-  // v0.66: con l'uomo in più (o in meno) l'entrata finisce subito: si va ai posti del 6 contro 5
-  for(const p of t.players) if(p.cut&&(p.excluded||p.uscendo||game.time-p.cut.t0>6.4||manUp(t)||manUp(other(t)))) p.cut=null;
+  // Tagli e blocchi di parità richiedono tutti i sei giocatori per parte.
+  // In 5v5/4v4 restano i posti degli atleti vivi, senza riempire il sesto slot.
+  for(const p of t.players) if(p.cut&&(p.excluded||p.uscendo||game.time-p.cut.t0>6.4||!paritaPiena(t))) p.cut=null;
   if(game.possTeam!==t){ t.copertura=null; for(const p of t.players) p.cut=null; return; }
   if(t.copertura&&(!(t.copertura.entrante.cut||t.copertura.punto&&t.blocco)||t.copertura.chi.excluded||!t.copertura.punto&&t.copertura.chi===ball.holder)) t.copertura=null;
   if(t.chiamataAttacco)return;      // la preparazione scelta precede i tagli spontanei del preset
@@ -211,7 +218,7 @@ export function aggiornaSchemi(t){
     const lato=h.z*t.dir>0?5:4, q=occupanteAttacco(t,lato);
     if(q&&q!==h&&q!==ctrl&&!q.excluded&&!q.uscendo&&dist(h,q)>=3&&startCut(q,true)){ segnaSchema(t); st.next=game.time+ENTRATA.ogni; return; }
   }
-  if(t.entrataAzione||t.rotazioneCentro||game.time<(t.entrataDopo||0)||!st.entrata||manUp(t)||!h||h.team!==t||h.isGK||!p||p===h||p===ctrl||p.excluded||p.uscendo||p.cut||game.time<st.next||
+  if(t.entrataAzione||t.rotazioneCentro||game.time<(t.entrataDopo||0)||!st.entrata||!paritaPiena(t)||!h||h.team!==t||h.isGK||!p||p===h||p===ctrl||p.excluded||p.uscendo||p.cut||game.time<st.next||
     Math.abs(goalX(t)-h.x)>8.5||dist(h,p)<3||t.players.some(q=>q.cut)) return;
   // Entrare dietro il difensore che si è abbassato o quando il lato opposto tiene la palla.
   const def=other(t).players.find(q=>!q.excluded&&!q.isGK&&uomoDi(q)===p);
@@ -651,7 +658,7 @@ function aiutoDifensivo(p){
 }
 export function markTarget(p){
   const t=p.team, ogx=ownGoalX(t);
-  if(t.players.some(q=>q.excluded)){            // uomo in meno: tre sulla linea dei 2 metri negli spazi tra i quattro attaccanti, due davanti ai pali
+  if(manDown(t)){            // inferiorità reale: in parità ridotta si conservano le marcature vive
     const posto=postiInferiorita(t).get(p); if(posto) return posto;
   }
   if(t.doubleP===p && game.time<t.doubleUntil && ball.holder && ball.holder.team!==t) return {x:ball.holder.x,z:ball.holder.z,sprint:true};
@@ -704,7 +711,7 @@ export function markTarget(p){
   }
   return { x:ax+dx/l*gap, z:az+dz/l*gap+sp };
 }
-export function blockR(p){ return ball.kind==='shot' && (p.team.defPlay===1 || p.team.defPlay===3 || p.team.players.some(q=>q.excluded)) ? (p.team.defPlay===3?1.0:0.85) : 0.6; }
+export function blockR(p){ return ball.kind==='shot' && (p.team.defPlay===1 || p.team.defPlay===3 || manDown(p.team)) ? (p.team.defPlay===3?1.0:0.85) : 0.6; }
 // Portiere. L'80% del lavoro è la posizione (docs/riferimenti/tecnica.md): sta sulla linea tra la palla e il centro della porta e la segue
 // spostandosi DURANTE i passaggi, non quando sono già arrivati. Quanto in fretta lo capisce e quanto velocemente si sposta
 // dipendono dalla statistica Posizione: sulle diagonali lunghe (da 2 a 5, da 4 a 1) un portiere scarso resta indietro.
@@ -717,7 +724,9 @@ export function postoPortiere(t,bx,bz){
 // c'è un difensore a fare muro davanti a chi ha la palla? (allora lui copre il primo palo e il portiere l'angolo lungo)
 export function muroSu(h){
   const t=other(h.team), ogx=ownGoalX(t);
-  for(const q of t.players){ if(q.isGK||q.excluded) continue;
+  // La fisica non può murare durante lo stun. Orientamento e uscita non
+  // impediscono invece il contatto in fisica.js: qui non si aggiungono soglie.
+  for(const q of t.players){ if(q.isGK||q.excluded||!(game.time>=q.stunUntil)) continue;
     if(dist(q,h)<1.7 && Math.abs(q.x-ogx)<Math.abs(h.x-ogx)+0.3) return q; }
   return null;
 }
@@ -885,7 +894,7 @@ export function aggiornaDifesa(t,dt){
     if((t.defPlay===1||t.defPlay===3)&&(!t.lasciato||game.time>(t.lasciatoT||0))){t.lasciato=chiLasciare(t);t.lasciatoT=game.time+0.8;}
     return;
   }
-  if(t.human||game.possTeam!==other(t)||t.defPlay!==2||game.shot>22||inRientro(t)||t.players.some(q=>q.excluded)) return;
+  if(t.human||game.possTeam!==other(t)||t.defPlay!==2||game.shot>22||inRientro(t)||manDown(t)) return;
   const inDifficolta=fight.active&&fight.def&&fight.def.team===t&&fight.v>0.2;
   // Mondiali 2009 (Lupo et al. 2012): pressing 40-60% del tempo, zone 30-65%, zona a M 6-9%: la zona arriva spesso nella seconda
   // parte dell'azione; la zona a M solo contro un centroboa forte
@@ -957,10 +966,10 @@ export function occasioneChiara(p,dGoal=Math.hypot(goalX(p.team)-p.x,p.z)){
   if(p.pressatoUntil>game.time||tiroLiberoVietato(p)||game.penalty) return false;
   return situazioneTiro(p).vicino>C.spazio&&laneClear(p,gx,0,p.team,C.corridoio);
 }
-function inCostruzione(t){ const az=azioneAperta(),p=pianoAttacco(t); return !!az&&az.t===t&&az.tipo==='parita'&&!manUp(t)&&game.time-az.t0<p.costruzione&&p.chiusura>8&&!vantaggioAttacco(t); }
+function inCostruzione(t){ const az=azioneAperta(),p=pianoAttacco(t); return !!az&&az.t===t&&az.tipo==='parita'&&paritaPiena(t)&&game.time-az.t0<p.costruzione&&p.chiusura>8&&!vantaggioAttacco(t); }
 // VANTAGGIO (v0.91, taratura.js): nei primi secondi del possesso, più attaccanti che difensori vicino alla porta (portieri esclusi)
 export function vantaggioAttacco(t){
-  if(manUp(t)||manUp(other(t))||game.time-(game.possT||0)>VANTAGGIO.eta) return false;
+  if(!paritaPiena(t)||game.time-(game.possT||0)>VANTAGGIO.eta) return false;
   const gx=goalX(t), v=r=>q=>!q.isGK&&!q.excluded&&Math.hypot(gx-q.x,q.z)<r;
   return t.players.filter(v(9)).length>other(t).players.filter(v(10.5)).length;
 }

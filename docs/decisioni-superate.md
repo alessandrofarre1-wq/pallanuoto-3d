@@ -1,3 +1,7 @@
+## v1.06 — lettura del tiro e numeri in acqua
+
+Superati: GK che usa crossZ già perturbato per il lato della finta, muro disponibile durante lo stun, superiorità dalla sola presenza di un avversario escluso. Ora osservazioni visibili, occlusione3D numerica e confronto effettivi relativi;6v6 distinto da5v5/4v4. Slot, riferimenti vivi, controllo umano e preset conservati; la lettura non assegna una parata senza contatto. Invariati potenza/precisione,regole,asset e controlli. [Rapporto e limiti](versioni/v106-lettura-portiere-parita.md).
+
 ## v1.05 — frequenza e finestre della telecronaca
 
 Superati il pacchetto runtime di26clip, il cooldown unico120s e B soltanto in pausa/replay: ora58clip, chiamateA45s/analisiB90s, famiglie distinte e analisi di principio dopo passaggi reali anche in finestre live verificate. Tiro/pressione/fischio interrompono B; i tiri conservanoTTL1,1s. Voci, originalev015, assetv102 e assenza diAI in partita invariati. [Rapporto](versioni/v105-telecronaca-continua.md). DopoPR87 la release è1.05; il lotto audio congelato continua a chiamarsiv104.

@@ -425,6 +425,19 @@ export const PARATA_PORTIERE = {
   letturaRigore: 0.7,
 };
 
+// v1.06, LETTURA DEL PORTIERE — ipotesi progettuale, non misura scientifica.
+// Due posizioni visibili distanti almeno un passo a60Hz stimano il volo.
+// Questa acquisizione rientra nella reazione motoria già presente sopra.
+// Occlusione3D: torso/testa derivano dalle pose numeriche e dai raggi della
+// sagoma; gli occhi sono davanti al centro della testa. Il margine richiede
+// che sia coperta anche una parte del pallone, non il solo raggio centrale.
+export const LETTURA_PORTIERE = {
+  osservazione: 1/60,
+  occhioAvanti: 0.11,
+  occhioSu: 0.035,
+  marginePalla: 0.055,
+};
+
 // v0.71: profili di tiro richiesti da Ale. Palombella prima 4,5+d*0,15 m/s
 // (8m: 1,40s/picco3,17m); ora circa 1,02s/picco2,08m con il medesimo spin.
 // Quadrella nominale dentro il centro-palla utile della porta (±1,389m/0,789m);
