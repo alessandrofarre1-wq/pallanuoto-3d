@@ -21,7 +21,9 @@ completo di ogni versione è in `docs/storia.md` e, dalla v0.46, nei rapporti in
   allontana senza ostacolare.
 - Interferenza sul tiro libero per la sola distanza (entro 1 m, anche dietro o di fianco a chi batte) → solo se ostacola: davanti
   nella direzione del gioco, a contatto (sotto 0,85 m), braccio alzato, contrasto o slancio (proposta della v0.99 accettata da Ale).
-  [Rapporto](versioni/v106-mani-tiro-espulsioni.md).
+- Arbitro tarato quando c'erano le espulsioni per interferenza: lotta al centro `ESPULSIONI.centro` 9, altri contrasti 0,21, fallo
+  su chi palleggia `ARBITRI.palleggio` 0,28, rigori `RIGORI` 0,45/0,25/0,5 → 5,2, 0,15, 0,13 e 0,27/0,15/0,3 (16 partite: espulsioni
+  23,0 → 13,0 a squadra, dalla lotta al centro 37% → 67%, rigori 2,6 → 2,1). [Rapporto](versioni/v106-mani-tiro-espulsioni.md).
 
 ## v1.05 — frequenza e finestre della telecronaca
 

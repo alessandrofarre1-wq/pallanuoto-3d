@@ -7,8 +7,8 @@ Ale (04/12/2026), dopo le tre proposte della v0.99 (espulsioni, corpo più natur
 > tirare e questa cosa non va bene»
 
 Poi: «Puoi proseguire». In questa versione: le mani (§1), il giro prima del tiro (§2) e la prima delle tre proposte, le espulsioni
-(§3). Il corpo più naturale (giri troppo veloci e passaggi nervosi tra disteso e dritto) è il lavoro della prossima versione; la
-tattica in parità cambia il ritmo della partita e va prima proposta ad Ale (§8).
+(§3), con l'arbitro ritarato sulle nuove regole (§4). Il corpo più naturale (giri troppo veloci e passaggi nervosi tra disteso e
+dritto) è il lavoro della prossima versione; la tattica in parità cambia il ritmo della partita e va prima proposta ad Ale (§8).
 
 ## 1. Le mani nelle esultanze (solo disegno; `src/grafica/esultanza-registrata.js`, `MANI_ESULTANZA`)
 **Perché erano flosce.** Le dita delle sette clip del pacchetto v12 hanno due soli stati: la posa di riposo del modello (dita tese e
@@ -83,7 +83,25 @@ Con l'avversario vicino, prima, le anche giravano di 90-126° (fino a 214° in p
 7° (polso), 3° (torsione), 0° (tenuta); la carica dura 0,18-0,43 s. Resta la carica rapida del computer, circa 38° nei suoi 0,12 s
 (fino a circa 730°/s per due o tre fotogrammi): è il tempo del gioco, non del disegno; la prova lo tiene sotto 800°/s e 55°.
 
-**Misure in partita** (sonda, 2 partite da 480 s, ITA–HUN): MISURE_SONDA
+**Misure in partita** (sonda, 2 partite da 480 s, ITA–HUN, computer contro computer; per ogni tiro l'ultimo secondo prima del
+rilascio: quanto gira la linea delle spalle e la sua velocità più alta; valori mediani, tra parentesi il 90% dei tiri sta sotto).
+La colonna «solo disegno» è la v1.05 con le due correzioni del disegno: stessa partita, stessi tiri. La v1.06 cambia anche il gioco
+(il giro del tiro e i falli), quindi i tiri sono altri.
+
+| | v1.05 | solo disegno | v1.06 |
+| --- | --- | --- | --- |
+| tutti i tiri: spalle | 147°, 2.382°/s (2.976) | 54°, 725°/s (1.383) | 55°, 678°/s (1.216) |
+| entro 4 m dalla porta: spalle | 185°, 2.910°/s (3.422) | 149°, 1.223°/s (2.767) | 128°, 848°/s (1.375) |
+| entro 4 m: anche | 134°, 1.258°/s | 127°, 1.038°/s | 102°, 535°/s |
+| entro 4 m: spalle rispetto al fronte (torsione) | 153°, 2.487°/s | 61°, 800°/s | 75°, 755°/s |
+| entro 6 m con la palla protetta prima: spalle | 161°, 2.436°/s (3.313) | 105°, 1.015°/s (2.161) | 132°, 870°/s (1.543) |
+| tiri (entro 4 m) | 169 (29) | 169 (29) | 167 (35) |
+
+Su tutti i tiri resta circa il gesto vero (le spalle che girano in avanti nel tiro, 55°). Vicino alla porta, con il difensore
+addosso, chi protegge la palla ha le spalle girate e al tiro si gira verso la porta: ora più lentamente, ma è ancora il movimento più
+veloce del tiro. I casi peggiori arrivano a 1.500-2.250°/s nel primo decimo di secondo del tiro, quando la posa della palla protetta
+lascia il posto a quella del tiro. Il fronte della fisica tocca ancora 630°/s, ma prima del tiro: è il giro di chi nuota con la palla
+(11 rad/s, come ogni nuotata), non il tiro. Il resto è il lavoro del corpo più naturale (§8).
 
 ## 3. Espulsioni: chi fa fallo si allontana (`src/regole.js`, `src/partita.js`, `INTERFERENZA` in `src/taratura.js`)
 **Il problema** (verifica della v0.99). Dalla v0.94 al fischio di un fallo si fermavano sia chi l'aveva subito sia chi l'aveva fatto.
@@ -115,10 +133,55 @@ casi dietro chi batte (fermo con il braccio giù: nessun fischio; con il braccio
 versi, PASS.
 
 ## 4. Partita: prima e dopo (16 partite ITA–HUN, `npm run taratura`)
-MISURE_TARATURA
+Prima ho misurato le due correzioni del gioco una alla volta, con gli stessi semi, poi ho ritarato l'arbitro. Colonne: la v1.05;
+solo «chi fa fallo si allontana» con la nuova interferenza (giro del tiro come prima); con anche il giro del tiro; la v1.06 con la
+ritaratura. Numeri per squadra a partita.
+
+| voce | v1.05 | chi fa fallo si allontana | + giro del tiro | v1.06 ritarata | reale |
+| --- | --- | --- | --- | --- | --- |
+| tiri | 44,0 | 42,4 | 42,8 | 40,1 | 33 |
+| gol | 18,9 | 18,7 | 18,4 | 15,1 | 13,3 |
+| tiri in gol | 43,0% | 44,0% | 42,9% | 37,7% | 40% |
+| espulsioni | 23,0 | 18,0 | 18,5 | **13,0** | 11 |
+| · per interferenza sul tiro libero | 8,3 | 0,2 | 0,3 | 0,2 | |
+| · su chi palleggia | 4,0 | 5,1 | 5,2 | 2,3 | |
+| · dalla lotta al centro | 37,4% | 56,2% | 58,0% | **66,7%** | 66% |
+| rigori | 2,6 | 3,3 | 3,5 | **2,1** | 1,8 |
+| superiorità a partita | 27,8 | 21,3 | 22,4 | 15,8 | circa 11 |
+| superiorità trasformate | 47,9% | 46,8% | 45,2% | 44,3% | 52% |
+| azioni a partita | 84,6 | 80,5 | 82,1 | 72,5 | 50 |
+| azioni in parità | 65,1% | 71,4% | 70,5% | 76,6% | circa 74% |
+| parità: durata | 12,5 s | 13,1 s | 12,9 s | 14,3 s | 21 s |
+| parità: espulsione procurata | 37,8% | 28,6% | 29,4% | **21,9%** | 22% |
+| parità: tiro sbagliato | 22,6% | 24,6% | 24,0% | 30,1% | 32% |
+| falli | 46,9 | 50,4 | 48,1 | 56,3 | |
+| voci a posto su 15 | 4 | 3 | 4 | **9** | |
+
+- **Chi fa fallo si allontana.** Le espulsioni per interferenza spariscono (8,3 → 0,2) e le espulsioni scendono a 18,0. Si gioca
+  di più in parità, così crescono quelle su chi palleggia (4,0 → 5,1) e i rigori (2,6 → 3,3): falli vicino alla porta in azioni che
+  prima finivano presto con un'espulsione per interferenza.
+- **Il giro del tiro** non cambia l'equilibrio: le differenze tra le colonne 2 e 3 stanno nella variazione tra due gruppi di 16
+  partite; nessun rigore fischiato durante il tiro (0,0).
+- **Ritaratura dell'arbitro** (`src/taratura.js`): lotta al centro `ESPULSIONI.centro` 9 → 5,2, altri contrasti
+  `ESPULSIONI.contrasto` 0,21 → 0,15, fallo su chi palleggia `ARBITRI.palleggio` 0,28 → 0,13, rigori `RIGORI` 0,45/0,25/0,5 →
+  0,27/0,15/0,3. Un primo giro (centro 6,5, contrasto 0,13, palleggio 0,10) dava 13,6 espulsioni ma il 73,9% dal centro e 60,8
+  falli: tenuto il secondo.
+- **Espulsioni 13,0** (banda 9,5-12,5): in parità l'espulsione arriva nel 21,9% delle azioni come nella realtà (22%), e per azione
+  siamo già sotto il vero (13,0 su 72,5 azioni, 0,18; vero 11 su 50, 0,22). Il totale è alto perché le azioni sono troppe: è il
+  ritmo della partita (§8). Abbassare ancora l'arbitro le renderebbe troppo rare in ogni azione.
+- Gol per tipo: superiorità 58,1% → 38,0%, centroboa 10,6% → 21,3%, perimetro 14,5% → 21,1%. Rigori segnati 65,5% → 73,5%.
+- I falli semplici salgono (46,9 → 56,3): molti contatti che prima finivano in un'espulsione ora sono un tiro libero. Per i falli
+  semplici non abbiamo un riferimento reale.
+- Restano da guardare: tiri 40,1 (veri 33), superiorità trasformate 44,3% (appena sotto la banda 45-58%; su questa voce la stessa
+  versione cambia anche di 10 punti tra due gruppi di 16 partite), azioni 72,5 e durata in parità 14,3 s (il ritmo), palla in mano
+  1,08 s (vera 0,6-1 s).
 
 ## 5. La partita non cambia per le parti di solo disegno
-MISURE_IDENTICA
+Ho costruito la v1.05 (main `433b2f4`) e una versione con le sole parti di disegno della v1.06 (mani delle esultanze, posa
+caricata del tiro diretto, bacino della palla protetta) sul gioco della v1.05, poi `node tests/aspetto.mjs <cartella>
+--dist=<v1.05> --solo-gioco --salva=prima.json` e `--dist=<solo disegno> --confronta=prima.json`: **partita simulata identica**.
+Gambe sopra l'acqua: 0 campioni su 7117 (in verticale), 0 su 5500 (in nuotata), 0 su 1341 (a metà). Il giro del tiro e i falli
+cambiano la partita per scelta (§4).
 
 ## 6. Verifiche
 MISURE_VERIFICHE
@@ -135,11 +198,15 @@ MISURE_VERIFICHE
   durante il fischio, anche il difensore di Ale senza levetta.
 - Chi si allontana scusato solo entro 0,6 s dal fallo → sempre, finché si allontana senza ostacolare.
 - Interferenza per la sola distanza (entro 1 m) → solo se ostacola: davanti, a contatto, braccio alzato, contrasto o slancio.
+- Arbitro tarato con le espulsioni per interferenza (lotta al centro 9, altri contrasti 0,21, fallo su chi palleggia 0,28, rigori
+  0,45/0,25/0,5) → 5,2, 0,15, 0,13 e 0,27/0,15/0,3: espulsioni 23,0 → 13,0 a squadra, 66,7% dal centro, rigori 2,6 → 2,1.
 
 ## 8. Non fatto, prossimi passi
 - **Corpo più naturale** (proposta 2 della v0.99): giri del corpo oltre 300°/s per almeno 0,1 s 213 al minuto e passaggi nervosi tra
   disteso e dritto 43 al minuto (misure v0.98, due partite). Prossima versione.
 - **Tattica in parità** (proposta 3): azioni di circa 12,5 s contro 21 vere, movimenti senza palla e lato debole. Cambia il ritmo
   della partita: proposta concreta ad Ale prima di svilupparla.
+- Il giro verso la porta di chi protegge la palla con il difensore addosso (§2): più lento, ma nei casi peggiori le spalle girano
+  ancora a 1.500-2.250°/s nel primo decimo di secondo del tiro. Va con il corpo più naturale.
 - La carica rapida del tiro del computer (0,12 s) resta rapida: allungarla cambierebbe il ritmo dei tiri; da decidere con Ale.
 - FPS sull'iPhone vero: da provare da Ale (`?fps`).
