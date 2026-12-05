@@ -1,0 +1,5 @@
+
+> pallanuoto-3d@1.6.0 portiere-percezione
+> node tests/portiere-lettura-v106.mjs
+
+PASS lettura portiere v1.06: 4 squadre/versi, soli campioni visibili, metadata nascosti, finte, occlusione3D, deviazione, sagoma passiva, reazione30/60/120Hz; massimo mano 6.6247m/s

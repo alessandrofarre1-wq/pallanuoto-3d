@@ -1,0 +1,120 @@
+{
+ "partite": 8,
+ "tempo": 480,
+ "gol": 19.3125,
+ "tiri": 44.375,
+ "conversione": 43.521126760563384,
+ "inPorta": 74.78873239436619,
+ "parate": 13.875,
+ "espulsioni": 22.3125,
+ "espCentro": 37.81512605042017,
+ "espFuga": 2.2408963585434174,
+ "superiorita": 22.3125,
+ "superioritaTrasformate": 49.01960784313726,
+ "rigori": 3.0625,
+ "rigoriSegnati": 65.3061224489796,
+ "palleRubate": 5.375,
+ "falli": 47.6875,
+ "intercetti": 4.8125,
+ "tiriLontani": 1.125,
+ "golLontani": 0.1875,
+ "tiriSoli": 1.5625,
+ "golCostruiti": 99.02912621359224,
+ "passaggiGol": 12.45631067961165,
+ "timeout": 1.9375,
+ "golTipo": {
+  "perimetro": 13.915857605177994,
+  "superiorita": 56.63430420711974,
+  "controfuga": 0,
+  "entrata": 7.44336569579288,
+  "centroboa": 11.650485436893204,
+  "rigore": 10.35598705501618
+ },
+ "vittorie": [
+  1,
+  7
+ ],
+ "nomi": [
+  "Italia",
+  "Ungheria"
+ ],
+ "golPerSquadra": [
+  14.125,
+  24.5
+ ],
+ "espulsioniPerSquadra": [
+  24.125,
+  20.5
+ ],
+ "tiriPerSquadra": [
+  41.75,
+  47
+ ],
+ "conversionePerSquadra": [
+  33.83233532934132,
+  52.12765957446808
+ ],
+ "specchioPerSquadra": [
+  66.16766467065868,
+  82.44680851063829
+ ],
+ "azioni": {
+  "parita": {
+   "perPartita": 56.5,
+   "quota": 66.47058823529412,
+   "durata": 12.361817846582568,
+   "gol": 12.831858407079647,
+   "tiro": 22.123893805309734,
+   "persa": 12.389380530973451,
+   "falloAttacco": 10.398230088495575,
+   "espulsione": 36.50442477876106,
+   "rigore": 5.088495575221239,
+   "tempo": 0.6637168141592921
+  },
+  "controfuga": {
+   "perPartita": 1.9375,
+   "quota": 2.2794117647058822,
+   "durata": 5.5182795698798595,
+   "gol": 29.032258064516128,
+   "tiro": 45.16129032258065,
+   "persa": 0,
+   "falloAttacco": 6.451612903225806,
+   "espulsione": 16.129032258064516,
+   "rigore": 3.225806451612903,
+   "tempo": 0
+  },
+  "superiorita": {
+   "perPartita": 26.5625,
+   "quota": 31.25,
+   "durata": 8.43952941174539,
+   "gol": 43.294117647058826,
+   "tiro": 44,
+   "persa": 4.9411764705882355,
+   "falloAttacco": 2.1176470588235294,
+   "espulsione": 4.705882352941177,
+   "rigore": 0.47058823529411764,
+   "tempo": 0.47058823529411764
+  }
+ },
+ "azioniTotali": 85,
+ "difese": [
+  0,
+  20.08815266605286,
+  71.41129055052006,
+  8.500556783427085
+ ],
+ "pallaSola": 0.03333333333333333,
+ "pallaVagante": 4.633333333333334,
+ "manoPassaggio": 1.056870673950399,
+ "seedStart": 4,
+ "seeds": [
+  31676,
+  39595,
+  47514,
+  55433,
+  63352,
+  71271,
+  79190,
+  87109
+ ]
+}
