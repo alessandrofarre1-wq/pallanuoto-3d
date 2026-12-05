@@ -19,14 +19,14 @@ import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
 import { applicaSchema, copiaSchema } from './schemi.js';
-import { aggiornaGiocoFermo } from './gioco-fermo.js';
+import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { preparaEspulsoAlTempo } from './espulsioni-tempi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
-import { ANTICIPO, ARBITRI, ESPULSIONI, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
-export { ANTICIPO, ARBITRI, ESPULSIONI, RIGORI };
+export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
 const serieAttiva = () => game.rigoriFinali && !game.rigoriFinali.terminati;
 // L'autobattuta riapre il nuoto, non un tiro diretto. Il vincolo appartiene
 // all'atleta e a quel possesso: una sostituzione non lo eredita.
@@ -49,10 +49,12 @@ export function controllaAutoBattuta(p){
 // Prima il fischio spostava il difensore di 90 cm in un solo fotogramma.
 // Ora conserva le coordinate e raggiunge un punto vicino col normale nuoto.
 // Il giocatore controllato può sempre scegliere da sé dove muoversi.
-export function targetDopoFallo(p){
+// v1.06 (proposta della v0.99 accettata da Ale): chi ha fatto fallo nuota via già durante il fischio, anche il difensore comandato da
+// Ale quando non usa la levetta (ctrlFermo); prima restava fermo nel fischio e alla ripartenza era ancora addosso a chi batteva.
+export function targetDopoFallo(p,ctrlFermo=false){
   const a=p?.allontanaFallo;
   if(!a)return null;
-  if(game.state!=='play'||p===ctrl)return null;
+  if(!(game.state==='play'||puoMuoversiSuFallo(p))||p===ctrl&&!ctrlFermo)return null;
   if(game.time>a.fino||p.excluded||p.uscendo||a.vittima.excluded||a.scheda!==a.vittima.scheda||
     a.possT!==game.possT||ball.holder!==a.vittima||dist(p,a.vittima)>=1.15&&!a.vittima.freeThrow){p.allontanaFallo=null;return null;}
   return {x:a.x,z:a.z,sprint:false};
@@ -453,7 +455,7 @@ export function goalThrow(defTeam,text){
 }
 export function exclude(d,c,motivo,origine){      // c e motivo: solo per la notifica; origine: «centro» (lotta), «fuga» (fallo tattico), altro
   chiudiAzione(d.team===game.possTeam?'falloAttacco':'espulsione');
-  whistle(0.5); d.pf++; rumble(220,0.8); registraEspulsione(d,origine);
+  whistle(0.5); d.pf++; rumble(220,0.8); registraEspulsione(d,origine,motivo);
   // tre espulsioni subite in due minuti: time-out per ridare calma e attenzione in marcatura
   { const T=d.team; T.espulsioniT=(T.espulsioniT||[]).filter(x=>game.time-x<120); T.espulsioniT.push(game.time); if(T.espulsioniT.length>=3){ T.vuoleTimeout=true; T.espulsioniT=[]; } }
   // l'espulso non sparisce: nuota fino al pozzetto (angolo lontano dalla giuria, vicino alla propria porta) mentre si gioca;
@@ -476,7 +478,10 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   preparaAllontanamento(d,c);
   c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.autobattuta=null;c.decideT=0.25;
   annuncia('fallo','Fallo',{p:d,dettaglio:`tiro libero ${c.team.short}`});
-  deadBall(0.8,null,[d,c]);
+  // v1.06: nel fischio si ferma solo chi ha subito il fallo; chi l'ha fatto si allontana (targetDopoFallo). Prima si fermavano tutti e
+  // due (v0.94) e l'autore non poteva liberare chi batteva: 8,3 espulsioni per interferenza a squadra a partita nella v0.98 (0 nella v0.92).
+  deadBall(0.8,null,[c]);
+  aggiornaGiocoFermo(0,false,[d]);   // al fischio anche l'autore si arresta (slancio, contrasto e gesto finiscono), poi nuota via
 }
 // Contrasto. L'obiettivo del difensore è RUBARE PALLA SENZA FARE FALLO: il fallo è la conseguenza di un contrasto sbagliato.
 // Da dove si arriva: davanti o di lato si può mettere la mano sulla palla; da dietro si finisce addosso all'attaccante.
@@ -584,13 +589,21 @@ export function controllaInterferenza(c){
   const d=c.falloDa; if(!d||!c.freeThrow&&!auto||game.time-(c.falloT||0)>4||d.excluded) return false;
   c.falloDa=null;
   const a=d.allontanaFallo,dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz)||1;
-  const siAllontana=a?.vittima===c&&a.possT===game.possT&&game.time-a.t0<.6&&d!==ctrl&&
-    !d.charging&&!d.act&&!d.J?.alzato&&!(d.lunge>game.time)&&!(d.colpi||[]).some(t=>t>a.t0)&&
-    L>a.distanza+.02&&((d.vx||0)*dx+(d.vz||0)*dz)/L>.03;
-  // Chi sta davvero arretrando non interferisce per il solo fatto che il corpo
-  // non ha ancora percorso il metro. Nessuna immunità a muro/contrasto/controllo.
+  const disturba=!!(d.charging||d.act||d.J?.alzato||d.lunge>game.time||(d.colpi||[]).some(t=>t>(a?.t0??c.falloT??0)));
+  // v1.06: chi sta davvero arretrando non interferisce, anche dopo il fischio (prima solo entro 0,6 s dal fallo, cioè mai: il fischio
+  // dura 0,8 s). Nessuna immunità a muro, contrasto, slancio o gesto; il difensore comandato da Ale non ha l'immunità (v0.94), conta
+  // solo se ostacola davvero (sotto).
+  const siAllontana=a?.vittima===c&&a.possT===game.possT&&d!==ctrl&&!disturba&&L>a.distanza+.02&&((d.vx||0)*dx+(d.vz||0)*dz)/L>.03;
   if(siAllontana)return false;
-  if(dist(d,c)<1.0&&rnd()<ARBITRI.interferenza*ARBITRO){ exclude(d,c,'interferenza sul tiro libero','altro'); return true; }
+  // v1.06 (WP 21.10, «interferire con l'esecuzione del tiro libero»): espulsione solo se entro 1 m ostacola davvero la battuta: davanti
+  // a chi batte nella direzione del gioco (passaggio, tiro o nuotata con la palla), a contatto o con il braccio alzato o un contrasto.
+  // Prima bastava essere entro 1 m, anche dietro o di fianco.
+  if(L>=1.0) return false;
+  const gx=goalX(c.team), mira=c.act?.aim, v=Math.hypot(c.vx||0,c.vz||0);
+  const fx=mira?mira[0]-c.x:v>.3?c.vx:gx-c.x, fz=mira?mira[1]-c.z:v>.3?c.vz:-c.z, fl=Math.hypot(fx,fz)||1;
+  const davanti=(dx*fx+dz*fz)/(L*fl)>INTERFERENZA.davanti, addosso=L<INTERFERENZA.contatto;
+  if(!(davanti||addosso||disturba)) return false;
+  if(rnd()<ARBITRI.interferenza*ARBITRO){ exclude(d,c,'interferenza sul tiro libero','altro'); return true; }
   return false;
 }
 

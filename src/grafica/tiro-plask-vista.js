@@ -59,9 +59,14 @@ function ricordaPosa(s,valida){
 }
 // La posa attraversa carica, rilascio e recupero senza azzerare la velocità al lancio.
 function hermite(A,B,u,D,v0,v1){u=clamp(u);const u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*A+(u3-2*u2+u)*D*v0+(-2*u3+3*u2)*B+(u3-u2)*D*v1;}
+// v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): anche il tiro diretto
+// (computer, tiro al volo, rigore del computer) parte dalla posa caricata, come la tenuta del giocatore dalla v0.77. Prima la carica
+// del gioco (0,12-0,3 s) ripercorreva tutto il prefisso registrato (5,9 s), dove il busto parte girato di circa 127° dal bersaglio e
+// arriva a 25° solo alla carica: un giro del busto fino a 2.900°/s, avanti e indietro, prima di ogni tiro. Il peso della posa
+// registrata raccorda la posa del gioco con quella caricata; la frusta e il recupero restano quelli di prima.
 function tempoDelGesto(s,p,memoria){
   const atto=p.act,S=dati.source;
-  if(!atto||atto.t<atto.wind)return s.ingressoTenuta?S.loadEnd:S.start+(S.loadEnd-S.start)*clamp(memoria.carica);
+  if(!atto||atto.t<atto.wind)return S.loadEnd;
   if(s.flight!==atto){s.flight=atto;s.da=s.tempo;s.v0=Math.max(0,s.velocita);}
   const D=atto.frusta||.175,tt=atto.t-atto.wind,A=s.da,B=S.releaseAnchor,C=S.end;
   const v0=Math.min(s.v0,3*(B-A)/D),v1=Math.min(((B-A)/D+(C-B)/.36)/2,3*Math.min((B-A)/D,(C-B)/.36));
@@ -107,7 +112,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       s.eta=0;s.ingressoTenuta=!!(p.charging&&memoria.hold);
       if(s.ingressoTenuta)for(const n of s.nodi)n.inizio.copy(s.precedenteValida?n.ultima:n.osso.quaternion);
     }
-    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta?FINTA_MOVIMENTO.ingresso:.10));
+    // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
+    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
     const precedente=s.tempo;
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.

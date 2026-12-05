@@ -1,4 +1,5 @@
 // Fischio senza spostamenti imposti e autobattuta con obbligo di passaggio.
+// v1.06: nel fischio l'autore del fallo nuota via (resta ferma solo la vittima); interferenza solo se ostacola la battuta.
 // RAF/rig reali; GPU sospesa durante i passi che misurano soltanto movimento.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -61,11 +62,14 @@ try{
         c.vx=dir;d.vx=-dir;q.vx=dir*.7;
         R.foul(d,c);
         check(`fischio ${dir}: nessun corpo riposizionato`,prima.every(([x,z],i)=>H.allPlayers[i].x===x&&H.allPlayers[i].z===z));
-        check(`fischio ${dir}: solo autore e vittima arrestati`,c.vx===0&&d.vx===0&&q.vx===dir*.7&&G.fermoFallo.includes(c)&&G.fermoFallo.includes(d));
+        // v1.06: al fischio autore e vittima si arrestano, ma nel fischio resta ferma solo la vittima; l'autore nuota via (prima fermo
+        // anche lui fino alla ripresa, e alla battuta era ancora entro 1 m: interferenza)
+        check(`fischio ${dir}: autore e vittima arrestati, ferma solo la vittima`,c.vx===0&&d.vx===0&&q.vx===dir*.7&&G.fermoFallo.includes(c)&&!G.fermoFallo.includes(d));
         const qc={x:q.x,z:q.z},cc={x:c.x,z:c.z},dd={x:d.x,z:d.z};
-        for(let k=0;k<20;k++)window.__passoFallo();
-        check(`fischio ${dir}: altri continuano, coinvolti fermi`,dist(q,qc)>.02&&dist(c,cc)<1e-8&&dist(d,dd)<1e-8,{altro:dist(q,qc),vittima:dist(c,cc),autore:dist(d,dd)});
         let maxPasso=0,primaD={x:d.x,z:d.z};
+        for(let k=0;k<20;k++){window.__passoFallo();maxPasso=Math.max(maxPasso,dist(d,primaD));primaD={x:d.x,z:d.z};}
+        check(`fischio ${dir}: altri continuano, vittima ferma, autore si allontana nuotando`,G.state==='stop'&&dist(q,qc)>.02&&dist(c,cc)<1e-8&&dist(d,c)>dist(dd,cc)+.05&&maxPasso<.08,
+          {altro:dist(q,qc),vittima:dist(c,cc),autore:dist(d,dd),distanza:dist(d,c),maxPasso});
         for(let k=0;k<100;k++){
           window.__passoFallo();maxPasso=Math.max(maxPasso,dist(d,primaD));primaD={x:d.x,z:d.z};
           if(d.excluded)break;
@@ -94,17 +98,22 @@ try{
         c.autobattuta=null;c.freeThrow=true;G.state='stop';
         check(`autobattuta ${dir}: non parte prima della ripresa`,!R.autoBatti(c)&&!c.autobattuta);
       }
-      for(const caso of ['arretra','rimane','controllato']){
+      // v1.06: entro 1 m l'interferenza c'è solo se ostacola la battuta (davanti nella direzione del gioco, addosso, braccio alzato,
+      // contrasto o slancio); dietro chi batte, fermo e con il braccio giù, non si fischia
+      for(const caso of ['arretra','rimane','controllato','dietro','dietroAlzato','dietroAddosso']){
         const {c,d}=setup(dir);R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;
         const old=R.ARBITRI.interferenza;R.ARBITRI.interferenza=50;
         R.autoBatti(c);
         const prima=R.controllaAutoBattuta(c);
         check(`interferenza ${caso} ${dir}: verifica differita`,!prima&&!d.excluded);
         G.time+=.2;
-        if(caso!=='rimane'){d.x+=dir*.08;d.vx=dir*.4;d.vz=0;d.act=null;if(d.J)d.J.alzato=false;}
+        if(caso==='arretra'||caso==='controllato'){d.x+=dir*.08;d.vx=dir*.4;d.vz=0;d.act=null;if(d.J)d.J.alzato=false;}
+        if(caso.startsWith('dietro')){d.x=c.x-dir*(caso==='dietroAddosso'?.7:.9);d.z=c.z;d.vx=d.vz=0;d.act=null;d.lunge=0;d.colpi=[];
+          d.J=d.J||{};d.J.alzato=caso==='dietroAlzato';}
         if(caso==='controllato')H.__setCtrl(d);
         const fischio=R.controllaAutoBattuta(c);R.ARBITRI.interferenza=old;
-        check(`interferenza ${caso} ${dir}: niente immunita indebita`,caso==='arretra'?!fischio&&!d.excluded:fischio&&d.excluded,{fischio,escluso:d.excluded});
+        const atteso=caso==='arretra'||caso==='dietro'?false:true;
+        check(`interferenza ${caso} ${dir}: ${atteso?'niente immunita indebita':'nessun fischio senza ostacolo'}`,atteso?fischio&&d.excluded:!fischio&&!d.excluded,{fischio,escluso:d.excluded,distanza:dist(d,c)});
       }
     }
     return esiti;
