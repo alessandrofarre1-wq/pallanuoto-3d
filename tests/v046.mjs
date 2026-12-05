@@ -56,7 +56,7 @@ await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 
     return out; });
   prova(r.palleggio.esito === 'espulsione' && r.palleggio.esp, `chi ferma con un fallo un giocatore che palleggia viene espulso (${r.palleggio.esito})`);
   prova(r.vantaggio.stato === 'play' && r.vantaggio.palla, `regola del vantaggio: in controfuga il fallo semplice non ferma il gioco (${r.vantaggio.stato})`);
-  prova(r.interferenza.fischio && r.interferenza.esp, 'interferenza: chi ha fatto fallo e resta entro 1 m da chi batte il tiro libero viene espulso'); }
+  prova(r.interferenza.fischio && r.interferenza.esp, 'interferenza: chi ha fatto fallo e resta a contatto di chi batte il tiro libero (0,6 m) viene espulso'); }
 
 // 3. lotta al centro: espulsioni simultanee (il tempo dell'azione non si azzera); simulazione → giallo → espulsione
 { const r = await pg.evaluate(() => { const H = window.__pallanuoto, V = H.v046, it = H.teams[0], hu = H.teams[1];
