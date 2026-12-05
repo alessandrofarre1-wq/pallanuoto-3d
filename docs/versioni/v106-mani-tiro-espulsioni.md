@@ -184,7 +184,20 @@ Gambe sopra l'acqua: 0 campioni su 7117 (in verticale), 0 su 5500 (in nuotata), 
 cambiano la partita per scelta (§4).
 
 ## 6. Verifiche
-MISURE_VERIFICHE
+- `npm run lint` PASS.
+- `npm run prove`: al primo giro 104 passi su 105 in 28,5 minuti. Fallita solo `traiettorie` (di Codex): la prova ricostruisce
+  `tiri.js` senza gli import e gli passa a mano i numeri veri del gioco; mancava `GIRO_TIRO`, ora usato dalla carica del tiro.
+  Aggiunto quel numero, controlli invariati: PASS (22 scene, 42 voli Rapier), anche rifatta con `prove --solo=traiettorie`.
+- Prove nuove o cambiate, nella stessa corsa: `rotazione-tiro` PASS (44 casi di spalle e anche, 48 del giro del corpo);
+  `tiro-registrato` con `esultanza-dita` PASS; `fallo-ripresa` 50 casi PASS; `v046` PASS (cambiato solo il messaggio
+  dell'interferenza: d a 0,6 m da chi batte è «a contatto» e viene espulso come prima).
+- `aspetto` (gioco e gambe) PASS: gambe sopra l'acqua 0 campioni su 7320, 5154 e 1456.
+- `npm run verifica -- --partite=0`: le cinque immagini entro la tolleranza (al massimo 0,02%, «3-azione»); confronti guardati in
+  `tests/screenshot/confronto/`, riferimenti non aggiornati. Le sei partite girano una volta nella CI.
+- `npm run aspetto -- --no-build --solo-foto`: iPhone orizzontale 64 oggetti e 149.484 triangoli, iPhone piccolo 59 e 147.915; le
+  sei viste al massimo 149.484 (limiti 100 e 150.000).
+- Partita identica per il solo disegno (§5) PASS.
+- CI di GitHub sull'ultimo SHA: nella PR.
 
 ## 7. Decisioni superate
 - Dita delle esultanze come nelle clip del pacchetto v12 (v1.04) → forme naturali della mano (rilassata, pala, pugno, indica) con i
@@ -210,3 +223,8 @@ MISURE_VERIFICHE
   ancora a 1.500-2.250°/s nel primo decimo di secondo del tiro. Va con il corpo più naturale.
 - La carica rapida del tiro del computer (0,12 s) resta rapida: allungarla cambierebbe il ritmo dei tiri; da decidere con Ale.
 - FPS sull'iPhone vero: da provare da Ale (`?fps`).
+- **Anche Codex prepara una v1.06** (lettura del portiere e parità numerica, ramo `codex/v106-gioco-tattico`, package 1.6.0, ancora
+  senza PR quando ho chiuso questa). Una prova di unione dà solo tre piccoli conflitti (`src/statistiche.js`, `docs/storia.md`,
+  `docs/decisioni-superate.md`); `fisica.js`, `taratura.js`, CI e memoria si uniscono da soli. Chi viene unito per secondo diventa
+  v1.07 e va rimisurato con `npm run taratura` sul codice unito: Codex non cambia i falli e nel suo campione le espulsioni restano
+  alte (22,3 → 24,1 a squadra).

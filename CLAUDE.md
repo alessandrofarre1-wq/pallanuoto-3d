@@ -612,15 +612,17 @@ replay, le tre proposte della v0.99 (espulsioni, corpo più naturale, tattica in
 
 ## Stato v1.06 — mani delle esultanze, niente giro prima del tiro, chi fa fallo si allontana (Claude Code)
 
-Base main `433b2f4` (v1.05, PR88), ramo `claude/gracious-rubin-rcvklk`, package 1.6.0. [Rapporto](docs/versioni/v106-mani-tiro-espulsioni.md).
-Regole sopra: dita delle esultanze (Grafica), giro prima del tiro (Attacco del computer), ripresa dopo fallo, fallo ordinario,
-interferenza e arbitro ritarato (Regole). Mani e bacino della palla protetta sono solo disegno (partita identica alla v1.05 per queste
-parti, `aspetto --confronta`); giro del tiro e falli cambiano la partita. Numeri: dita su 6048 mani (pugno meno chiuso 14° → 242°,
-scatto più grande 154° → 29°); spalle prima del tiro del computer nelle scene ferme 146-153° fino a 2.581°/s → 38°, al massimo
-732°/s; in partita entro 4 m dalla porta 185°, 2.910°/s → 128°, 848°/s (valori mediani); 16 partite ITA–HUN: espulsioni 23,0 → 13,0
-a squadra (per interferenza 8,3 → 0,2; dalla lotta al centro 37% → 67%), rigori 2,6 → 2,1, gol 18,9 → 15,1, tiri 44,0 → 40,1, azioni
-84,6 → 72,5, superiorità trasformate 47,9% → 44,3% (dentro la variazione nota), voci a posto 4 → 9 su 15. Verifiche:
-XX_VERIFICHE_CLAUDE. Restano: il giro verso la porta di chi protegge la palla con il difensore addosso (casi peggiori 1.500-2.250°/s
-all'avvio del tiro) e il ritmo (72,5 azioni, in parità da 14,3 s, contro 50 da 21 s). Prossimo: corpo più naturale (v1.07).
-Proposte aperte ad Ale: tattica in parità (attacco più paziente, movimenti senza palla, aiuti e cambi sul lato debole), carica
-rapida del tiro del computer, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+Base main `433b2f4` (v1.05, PR88), ramo `claude/gracious-rubin-rcvklk`, package 1.6.0.
+[Rapporto](docs/versioni/v106-mani-tiro-espulsioni.md). Regole sopra: dita delle esultanze (Grafica), giro prima del tiro (Attacco
+del computer), ripresa dopo fallo, fallo ordinario, interferenza e arbitro ritarato (Regole). Mani e bacino della palla protetta
+sono solo disegno (partita identica alla v1.05 per queste parti, `aspetto --confronta`); giro del tiro e falli cambiano la partita.
+Numeri: dita su 6048 mani (pugno meno chiuso 14° → 242°, scatto più grande 154° → 29°); spalle prima del tiro del computer nelle
+scene ferme 146-153° fino a 2.581°/s → 38°, al massimo 732°/s; in partita entro 4 m dalla porta 185°, 2.910°/s → 128°, 848°/s
+(valori mediani); 16 partite ITA–HUN: espulsioni 23,0 → 13,0 a squadra (per interferenza 8,3 → 0,2; dalla lotta al centro 37% →
+67%), rigori 2,6 → 2,1, gol 18,9 → 15,1, tiri 44,0 → 40,1, azioni 84,6 → 72,5, superiorità trasformate 47,9% → 44,3% (dentro la
+variazione nota), voci a posto 4 → 9 su 15. Verifiche: lint PASS; `prove` 104/105 (fallita solo `traiettorie`, che non riceveva
+`GIRO_TIRO`; poi PASS); `verifica --partite=0` cinque immagini entro la tolleranza (al massimo 0,02%); `aspetto` PASS, iPhone fino a
+64/149.484; CI nella PR. Restano: il giro verso la porta di chi protegge la palla con il difensore addosso (casi peggiori
+1.500-2.250°/s all'avvio del tiro) e il ritmo (72,5 azioni, in parità da 14,3 s, contro 50 da 21 s). Prossimo: corpo più naturale
+(v1.07). Proposte aperte ad Ale: tattica in parità (attacco più paziente, movimenti senza palla, aiuti e cambi sul lato debole),
+carica rapida del tiro del computer, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

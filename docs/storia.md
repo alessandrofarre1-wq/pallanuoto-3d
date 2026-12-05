@@ -16,23 +16,27 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
   giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare e questa cosa non va bene»; poi «Puoi
   proseguire». Cambiamenti: dita delle sette esultanze con forme naturali della mano e i tempi della clip (rilassata, pala nello
   schiaffo, pugno con il pollice sopra le dita, indice dritto; solo disegno); tiro diretto che parte dalla posa caricata come la
-  tenuta di TIRO e bacino della palla protetta con il segno giusto, al 40% del giro delle spalle (solo disegno); nel tiro il corpo si
-  gira al massimo a 6 rad/s e la carica aspetta il giro (`GIRO_TIRO`); al fischio si ferma solo chi ha subito il fallo, chi l'ha fatto
-  si allontana nuotando (anche il difensore di Ale senza levetta) e l'interferenza c'è solo se ostacola (`INTERFERENZA`, regole 2026
-  parte sesta 10.1.1 e 12.7.2.1); arbitro ritarato (centro 9 → 5,2, contrasti 0,21 → 0,15, palleggio 0,28 → 0,13, rigori
+  tenuta di TIRO e bacino della palla protetta con il segno giusto, al 40% del giro delle spalle (solo disegno); nel tiro il corpo
+  si gira al massimo a 6 rad/s e la carica aspetta il giro (`GIRO_TIRO`); al fischio si ferma solo chi ha subito il fallo, chi l'ha
+  fatto si allontana nuotando (anche il difensore di Ale senza levetta) e l'interferenza c'è solo se ostacola (`INTERFERENZA`,
+  regole 2026 parte sesta 10.1.1 e 12.7.2.1); arbitro ritarato (centro 9 → 5,2, contrasti 0,21 → 0,15, palleggio 0,28 → 0,13, rigori
   0,45/0,25/0,5 → 0,27/0,15/0,3); espulsioni e rigori contati per motivo nel bilancio. File: `grafica/esultanza-registrata.js`,
   `grafica/tiro-plask-vista.js`, `grafica/pose.js`, `fisica.js`, `tiri.js`, `regole.js`, `partita.js`, `gioco-fermo.js` (commento),
   `statistiche.js`, `taratura.js`, `tests/bilancio.mjs`; prove nuove `esultanza-dita` (in `tiro-registrato`) e `rotazione-tiro` (in
-  CI), aggiornate `fallo-ripresa-v094` e `v046` (messaggio); strumenti nuovi `mani-esultanze-foglio` e `sonda-rotazione-tiro`. Numeri:
-  dita su 6048 mani (pugno meno chiuso 14° → 242°, ventaglio 36° → 9°, scatto più grande 154° → 29°); spalle prima del tiro del
-  computer nelle scene ferme 146-153° fino a 2.581°/s → 38°, al massimo 732°/s; giro del corpo al massimo 344°/s; in partita
-  entro 4 m dalla porta spalle 185°, 2.910°/s (mediana) → 128°, 848°/s; anche 134° → 102°; 16 partite ITA–HUN: espulsioni 23,0 → 13,0 a squadra (per interferenza 8,3 → 0,2; dalla lotta al centro 37% →
-  67%; procurate nel 21,9% delle azioni in parità, vero 22%), rigori 2,6 → 2,1, gol 18,9 → 15,1, tiri 44,0 → 40,1, azioni 84,6 →
-  72,5, voci a posto 4 → 9 su 15. Decisioni superate: dita della clip → forme naturali; carica che ripercorre il prefisso registrato
-  → posa caricata; torsione con il segno opposto → stesso segno al 40%; giro del tiro a 16 rad/s → 6; autore del fallo fermo nel
-  fischio → si allontana; scusato entro 0,6 s → sempre finché si allontana; interferenza per la distanza → solo se ostacola; arbitro
-  tarato con le interferenze → ritarato. Verifiche: XX_VERIFICHE_STORIA. Non fatto: corpo più naturale (v1.07), tattica in parità
-  (proposta ad Ale), carica rapida del tiro del computer (0,12 s), FPS sull'iPhone vero. [Rapporto](versioni/v106-mani-tiro-espulsioni.md).
+  CI), aggiornate `fallo-ripresa-v094` e `v046` (messaggio); strumenti nuovi `mani-esultanze-foglio` e `sonda-rotazione-tiro`.
+  Numeri: dita su 6048 mani (pugno meno chiuso 14° → 242°, ventaglio 36° → 9°, scatto più grande 154° → 29°); spalle prima del tiro
+  del computer nelle scene ferme 146-153° fino a 2.581°/s → 38°, al massimo 732°/s; giro del corpo al massimo 344°/s; in partita
+  entro 4 m dalla porta spalle 185°, 2.910°/s (mediana) → 128°, 848°/s; anche 134° → 102°; 16 partite ITA–HUN: espulsioni 23,0 →
+  13,0 a squadra (per interferenza 8,3 → 0,2; dalla lotta al centro 37% → 67%; procurate nel 21,9% delle azioni in parità, vero
+  22%), rigori 2,6 → 2,1, gol 18,9 → 15,1, tiri 44,0 → 40,1, azioni 84,6 → 72,5, voci a posto 4 → 9 su 15. Decisioni superate: dita
+  della clip → forme naturali; carica che ripercorre il prefisso registrato → posa caricata; torsione con il segno opposto → stesso
+  segno al 40%; giro del tiro a 16 rad/s → 6; autore del fallo fermo nel fischio → si allontana; scusato entro 0,6 s → sempre finché
+  si allontana; interferenza per la distanza → solo se ostacola; arbitro tarato con le interferenze → ritarato. Verifiche: lint
+  PASS; `prove` 104/105 (fallita solo `traiettorie`, che non riceveva `GIRO_TIRO`; poi PASS con il numero vero, controlli
+  invariati); `verifica --partite=0` cinque immagini entro la tolleranza (al massimo 0,02%); `aspetto` PASS, gambe 0 su
+  7320/5154/1456, iPhone fino a 64/149.484; partita identica per il solo disegno; CI nella PR. Non fatto: corpo più naturale
+  (v1.07), tattica in parità (proposta ad Ale), carica rapida del tiro del computer (0,12 s), FPS sull'iPhone vero.
+  [Rapporto](versioni/v106-mani-tiro-espulsioni.md).
 
 ### v1.05 — telecronaca più presente (Codex)
 
