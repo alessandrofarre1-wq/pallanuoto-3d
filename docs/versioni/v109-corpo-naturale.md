@@ -120,7 +120,51 @@ palla protetta in 0,08 s. È il tempo del gioco, non del disegno (§11); le sogl
 tiro, e quella della palla (27 cm) dipende dal momento della bracciata in cui parte il passaggio (22,5-25,2 cm misurati).
 
 ## 6. In partita (stessi semi, prima e dopo)
-@@PARTITA@@
+`npm run sonda-naturalezza -- --dist=<build> --partite=2` (semi 401 e 420, 24,6 minuti di gioco vivo, 12 giocatori di movimento),
+con la build della v1.07 e con quella finale. La partita è la stessa: i giri del fronte e lo sfarfallio, che vengono dal gioco,
+restano uguali al numero; cambia solo il corpo disegnato.
+
+| In 24,6 minuti di gioco | v1.07 | v1.09 |
+|---|---:|---:|
+| **scatti del corpo disegnato** (al minuto) | **4477** (181,7) | **2170** (88,1) |
+| · palla nel passaggio | 2540 | 1374 |
+| · inclinazione del corpo (uscita dal dorso) | 1009 | 15 |
+| · palla tenuta | 584 | 499 |
+| · palla nel tiro | 115 | 59 |
+| · palla nella finta | 14 | 1 |
+| · testa | 185 | 195 |
+| · altri (testa con la palla, palombella, polso, torsione, beduina) | 30 | 27 |
+| giri delle spalle disegnate oltre 300°/s | 3998 | 4018 |
+| giri del fronte (gioco) | 4815 | 4815 |
+| sfarfallio tra disteso e dritto (gioco) | 924 | 924 |
+
+Gli scatti si dimezzano. Gli scatti d'inclinazione quasi spariscono. Quelli della testa crescono di 10: confrontando evento per
+evento, dieci dei nuovi sono scatti d'inclinazione della v1.07 (11-26° in un fotogramma) che ora restano sotto i 10°, ma con la testa
+che si sposta ancora di 9-18 cm in un fotogramma, e la sonda li conta come testa. Sono attaccanti dritti con l'avversario che arriva a
+0,8-1,5 m, cioè l'uscita dal dorso: migliorano, ma non sono ancora puliti (da rivedere con una sequenza). I giri delle spalle
+crescono dello 0,5% (42 nuovi, 22 spariti, sparsi tra senza palla, tiro, passaggio e finta). La palla nel passaggio resta lo scatto
+più frequente: sono le cariche corte del gioco (§11).
+
+Tiri: `node strumenti/sonda-rotazione-tiro.mjs --dist=<build> --partite=2 --secondi=480` (semi 33 e 40, 154 tiri). Giro delle
+spalle disegnate nel secondo prima del rilascio, in gradi al secondo: mediana / 90% dei tiri.
+
+| Tiri | Quanti | v1.07 | v1.09 |
+|---|---:|---:|---:|
+| tutti | 154 | 644 / 1037 | 627 / 843 |
+| entro 4 m dalla porta | 39 | 734 / 1426 | 639 / 955 |
+| entro 6 m, con la palla protetta prima | 53 | 766 / 1374 | 639 / 935 |
+| entro 6 m, con l'avversario a meno di 1,8 m | 62 | 734 / 1351 | 639 / 932 |
+| tiro normale | 120 | 657 / 1106 | 638 / 807 |
+| sciarpa | 5 | 802 / 1037 | 754 / 955 |
+| tiro di polso | 12 | 290 / 1028 | 329 / 1123 |
+| caso peggiore entro 6 m (palombella, la stessa) | 1 | 1629 | 1304 |
+
+Il giro delle spalle prima del tiro scende soprattutto vicino alla porta e con la palla protetta (90%: 1374 → 935°/s). Il tiro a
+1611°/s della sequenza (§7) non è più tra i peggiori; beduina uguale, torsione 889 → 676°/s. Il momento più veloce passa da dentro il
+gesto a prima del gesto in 11 tiri in più (12 → 23 sui 91 entro 6 m): nel gesto il busto ora gira più piano. **Il tiro di polso
+peggiora un poco** (90%: 1028 → 1123°/s; i tre peggiori 1017-1197°/s a 0,08-0,10 s dal rilascio). La sua carica del gioco dura
+0,04 s, e il busto protetto ha pochissimo tempo per sciogliersi: è una delle cariche corte da decidere con Ale (§11). Dopo il rilascio
+non cambia nulla.
 
 ## 7. Sequenze vere, prima e dopo
 `npm run sequenza-naturalezza -- --dist=<v1.07> --dist2=<v1.09> …`: la stessa azione della partita vera con lo stesso seme, una foto
@@ -165,6 +209,8 @@ Sulla build finale:
   piccolo 0,01%, iPhone orizzontale 0,01%). Confronti guardati: nell'azione cambiano di poco la posa del #9 con la palla, quella del
   portiere e la trasparenza della scritta GOL. Riferimenti della v1.00, non aggiornati.
 - Sequenze vere prima e dopo (§7) con `sequenza-naturalezza`.
+- Dopo l'unione con la v1.08 di Codex, sul codice finale: `lint`, `gesti-fluidi`, `tiro-visuale`, `naturalezza`,
+  `verifica -- --partite=0` (stessi valori di sopra) e `installazione` (la prova di Codex) PASS.
 - `npm run prove` (tutti i passi della CI, con le sei partite): una volta sola, nella CI della PR; esito nella PR.
 
 ## 10. Decisioni superate
@@ -181,7 +227,10 @@ Sulla build finale:
 
 ## 11. Non fatto, proposte per Ale
 - **Cariche corte del gioco**: passaggio dal nuoto 0,18 s, passaggio con la palla protetta 0,08 s, tiro di polso 0,04 s. Il
-  disegno non può fare di meglio senza allungarle, e allungarle cambia la partita (ritmo, intercetti): da decidere con Ale.
+  disegno non può fare di meglio senza allungarle, e allungarle cambia la partita (ritmo, intercetti): da decidere con Ale. Nel tiro
+  di polso con la palla protetta il giro delle spalle è un poco peggiorato (§6).
+- **Uscita dal dorso con l'avversario che arriva**: in dieci casi delle due partite la testa si sposta ancora di 9-18 cm in un
+  fotogramma (prima, negli stessi momenti, tutto il busto scattava di 11-26°). Solo disegno, da rivedere con una sequenza.
 - **Giri del fronte a 630°/s** (circa 195 al minuto): è la velocità di rotazione della fisica; rallentarla cambia marcature e
   scatti. Proposta da misurare a parte.
 - **Sfarfallio tra disteso e dritto** (924 nelle due partite, 37,5 al minuto): lo decide l'assetto del gioco (`p.oriz`); stesso

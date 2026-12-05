@@ -667,8 +667,10 @@ POSE di `computePose` identica (impronta `bd1833d8…`). Regole sopra (Nuoto e c
 protetto). Prova nuova `npm run naturalezza` (in CI); strumenti `sonda-naturalezza` e `sequenza-naturalezza`. Numeri nelle scene
 ferme (v1.07 → v1.09): dorso → nuoto 13,8° → 7,7° in un fotogramma, dorso → marcatura 15,5° → 4,1°; palla davanti → passaggio
 37,6 → 23,5 cm, → tiro 28,7 → 17,7 cm; palla protetta → tiro del computer 1766 → 881°/s, → passaggio 1686 → 1367°/s.
-@@STATO_PARTITA@@ iPhone fino a 64/149.484. Verifiche: lint, `naturalezza`, 16 prove del disegno e `aspetto` PASS; `verifica --partite=0` cinque immagini entro la
-tolleranza (al massimo 0,36%); CI nella PR. Restano, perché cambiano il gioco (proposte ad Ale):
+In partita (2 gare): scatti del corpo disegnato 4477 → 2170 (inclinazione 1009 → 15, palla nel passaggio 2540 → 1374); spalle
+prima del tiro con la palla protetta (90%) 1374 → 935°/s, tiro di polso 1028 → 1123°/s (carica di 0,04 s); dieci uscite dal dorso
+con la testa che si sposta ancora 9-18 cm in un fotogramma, da rivedere. iPhone fino a 64/149.484. Verifiche: lint, `naturalezza`, 16 prove del disegno e `aspetto` PASS; `verifica --partite=0` cinque immagini entro la
+tolleranza (al massimo 0,36%), anche dopo l'unione con la v1.08 (con `installazione` PASS); CI nella PR. Restano, perché cambiano il gioco (proposte ad Ale):
 cariche corte del passaggio dal nuoto (0,18 s), con la palla protetta (0,08 s) e del tiro di polso (0,04 s), giri del fronte della
 fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

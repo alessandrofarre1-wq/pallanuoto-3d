@@ -30,13 +30,17 @@ alla registrata entro il rilascio (`PROTEZIONE_TIRO`). File: `grafica/pose.js`, 
 
 Numeri. Scene ferme (prova nuova, v1.07 → v1.09): dorso → nuoto 13,8° → 7,7° in un fotogramma, dorso → marcatura 15,5° → 4,1°;
 palla davanti → passaggio 37,6 → 23,5 cm in un fotogramma (sbalzo 35,9 → 15,0), → tiro 28,7 → 17,7 cm; palla protetta → tiro del
-computer 1766 → 881°/s, → passaggio 1686 → 1367°/s. @@STORIA_PARTITA@@ iPhone fino a 64/149.484, gambe 0 su 7506/5121/1359.
+computer 1766 → 881°/s, → passaggio 1686 → 1367°/s. In partita (2 gare, stessi semi): scatti del corpo disegnato 4477 → 2170 (inclinazione 1009 → 15, palla nel passaggio 2540 →
+1374, nel tiro 115 → 59, nella finta 14 → 1; testa 185 → 195, dieci sono vecchi scatti d'inclinazione ridotti), giri del fronte e
+sfarfallio del gioco uguali; spalle prima del tiro (90% dei casi) tutti 1037 → 843°/s, con la palla protetta 1374 → 935°/s, ma tiro
+di polso 1028 → 1123°/s (carica di 0,04 s). iPhone fino a 64/149.484, gambe 0 su 7506/5121/1359.
 
 Decisioni superate: dorso disegnato che esce in un fotogramma → 0,3 s; palla fuori dall'acqua solo per un quinto della pesca → tutta
 la pesca, dal punto disegnato; palla dalla testa alla mano in un fotogramma → 0,15 s; protezione azzerata all'avvio del gesto → si
 scioglie fino al rilascio; posa Plask che gira tutte le spalle nel suo ingresso → strada tra posa protetta e registrata. Verifiche:
 lint, `naturalezza` e 16 prove del disegno e dei gesti PASS; `aspetto` PASS (partita identica); `verifica --partite=0` cinque
-immagini entro la tolleranza (al massimo 0,36%, l'azione); suite completa con le sei partite una volta nella CI della PR. Non fatto (cambia il gioco, proposte ad Ale): cariche corte del passaggio dal nuoto (0,18 s), con la palla
+immagini entro la tolleranza (al massimo 0,36%, l'azione); le stesse prove e quella dell'installazione PASS anche dopo l'unione
+con la v1.08; suite completa con le sei partite una volta nella CI della PR. Non fatto (cambia il gioco, proposte ad Ale): cariche corte del passaggio dal nuoto (0,18 s), con la palla
 protetta (0,08 s) e del tiro di polso (0,04 s); giri del fronte della fisica a 630°/s; sfarfallio tra disteso e dritto. Prossimo
 punto della consegna: boa, passaggio e gioco senza palla. [Rapporto](versioni/v109-corpo-naturale.md).
 
