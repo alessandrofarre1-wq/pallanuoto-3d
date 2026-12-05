@@ -228,7 +228,8 @@ export function penalty(d,c,motivo){       // art. 10.2 (motivo: solo per la not
   assegnaRigore(d,c,motivo); return true;
 }
 function assegnaRigore(d,c,motivo){
-  chiudiAzione('rigore'); whistle(0.6); d.pf++; registraRigore(c.team);
+  const a=c.act&&!c.act.done&&c.act.kind!=='pass'&&c.act.kind!=='fake'?c.act:null;      // per le misure (statistiche.js)
+  chiudiAzione('rigore'); whistle(0.6); d.pf++; registraRigore(c.team,(a?(a.t<a.wind?'nella carica del tiro':'nel tiro'):'con la palla')+(motivo?' · '+motivo:''));
   annuncia('rigore',`Rigore per ${c.team.short}`,{p:c,dettaglio:`fallo di ${d.team.short} #${d.num}${motivo?' · '+motivo:''}`});
   ball.state='dead'; ball.holder=null; ball.x=c.x; ball.z=c.z; ball.y=BRV; ball.vx=ball.vy=ball.vz=0;
   const t=c.team;
