@@ -672,5 +672,7 @@ prima del tiro con la palla protetta (90%) 1374 → 935°/s, tiro di polso 1028 
 con la testa che si sposta ancora 9-18 cm in un fotogramma, da rivedere. iPhone fino a 64/149.484. Verifiche: lint, `naturalezza`, 16 prove del disegno e `aspetto` PASS; `verifica --partite=0` cinque immagini entro la
 tolleranza (al massimo 0,36%), anche dopo l'unione con la v1.08 (con `installazione` PASS); CI nella PR. Restano, perché cambiano il gioco (proposte ad Ale):
 cariche corte del passaggio dal nuoto (0,18 s), con la palla protetta (0,08 s) e del tiro di polso (0,04 s), giri del fronte della
-fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
+fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Idea di Ale per le cariche più lunghe: «lo puoi anche far fintare nel mentre che
+gestisce la direzione della palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta» (da fare più avanti,
+non ora). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
