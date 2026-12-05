@@ -50,7 +50,7 @@ Otto gare per build, tutti i sedici incontri terminati; nessun errore di pagina 
 
 Browser con moduli reali PASS: quattro tiri fisici predisposti, stessi esiti di lettura cambiando soltanto i metadata finali; sfere finite durante acquisizione, 14 corpi. Sei scene numeriche predisposte confermano categorie, controllo, coordinate e cronometri invariati dalla sola lettura dei target. Non è un filmato spontaneo né una certificazione artistica.
 
-Microbenchmark Node: 5.000 verifiche di visibilità con 14 corpi e scansione completa; mediana 0,009884 ms, p95 0,057865 ms, massimo 43,231268 ms, totale 159,446529 ms. Il picco dipende anche da scheduling/runtime sul computer condiviso mentre il campione era attivo; il dato non misura frame rate o memoria di iPhone. La verifica del budget grafico rimane separata. Questo incremento riguarda la lettura del tiro: l'anticipazione dei passaggi conserva il percorso precedente.
+Microbenchmark Node: 5.000 verifiche di visibilità con 14 corpi e scansione completa; mediana 0,009884 ms, p95 0,057865 ms, massimo 43,231268 ms, totale 159,446529 ms. Picco osservato sul computer condiviso mentre il campione era attivo; la causa non è stata isolata. Il dato non misura frame rate o memoria di iPhone. La verifica del budget grafico rimane separata. Questo incremento riguarda la lettura del tiro: l'anticipazione dei passaggi conserva il percorso precedente.
 
 ## File, decisioni e limiti
 
