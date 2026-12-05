@@ -19,6 +19,20 @@ export function rotazioneProtezioneVista(s,target,dt){
   s.protezione+=Math.max(-massimo,Math.min(massimo,passo));
   return s.protezione;
 }
+// v1.09 (consegna di Codex, «giri della protezione»): quando parte un gesto con la palla protetta, la rotazione della protezione non
+// sparisce più nel raccordo d'ingresso (0,08-0,2 s, spalle fino a 1.500-2.250°/s nei casi peggiori): si scioglie con gradualità fino
+// al rilascio (fine della carica più un quarto della frusta) o, nella carica di TIRO tenuto, in mezzo secondo. Parte dalla rotazione
+// davvero disegnata nel fotogramma prima del gesto (s.protezioneDisegnata: da mezzo disteso la palla protetta non si disegna) e vale
+// per tutto il gesto, anche se nel frattempo il giocatore si distende. Solo disegno.
+export function restoProtezioneVista(a,caricaT){
+  const fine=a?Math.max(.05,(a.wind||0)+.25*(a.frusta||.18)):.5, t=a?a.t:(caricaT||0);
+  return 1-ease(t/fine);
+}
+export function residuoProtezioneVista(s,a,caricaT){
+  const P0=Number.isFinite(s.protezioneGesto)?s.protezioneGesto:0;
+  s.protezione=P0*restoProtezioneVista(a,caricaT);
+  return s.protezione;
+}
 const memorie=new WeakMap();
 const vettori=()=>Object.fromEntries(GIUNTI_GESTO_VISTA.map(k=>[k,[0,0,0]]));
 const copia=(a,b)=>{for(const k of GIUNTI_GESTO_VISTA)for(let i=0;i<3;i++)a[k][i]=b[k][i];};
@@ -67,9 +81,9 @@ export function preparaGestoVista(p,a,hold,gameTime,dt,renderTime,resetForzato=f
   // palla arrivava nella mano già alta in 0,12 s, «traslata»)
   const presaNuova=hold&&s.hold===false;
   const gesto=a||(p.charging?'carica':null);
-  if(reset){s.valida=false;s.gesto=gesto;s.caricaIngresso=0;s.raccordoD=0;s.misuraRaccordo=false;}
+  if(reset){s.valida=false;s.gesto=gesto;s.caricaIngresso=0;s.raccordoD=0;s.misuraRaccordo=false;s.protezioneGesto=0;s.protezioneDisegnata=0;}
   if(s.gesto!==gesto||presaNuova&&!reset){
-    if(s.gesto!==gesto)s.caricaIngresso=s.carica;
+    if(s.gesto!==gesto){s.caricaIngresso=s.carica;s.protezioneGesto=Number.isFinite(s.protezioneDisegnata)?s.protezioneDisegnata:0;}
     if(s.valida){
       copia(s.da,s.ultima);s.daTw=s.tw;s.daWr=s.wr;s.daWl=s.wl;s.raccordoT=0;
       // Il raccordo d'ingresso è finito prima dell'istante fisico di rilascio.

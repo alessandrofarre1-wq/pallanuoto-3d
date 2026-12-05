@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.08). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.09). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -38,7 +38,8 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   `--confronta=` per il prima e dopo), `npm run bilancio` (`--partite=8 --squadre=ITA,HUN --paralleli=3`, anche `--dist=` e
   `--porta=` per girare in sottofondo), sonde in `strumenti/` (`sonda-tiri` anche per gesto, `sonda-tipi-passaggio`, `sonda-azioni`, `sonda-superiorita`, `sonda-entrate`, `sonda-scatti`,
   `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
-  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma). Tra due giri da 8 partite c'è qualche punto di variazione:
+  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma, `sonda-naturalezza` per giri, sfarfallio e scatti del corpo
+  disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
   con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `lotta-foglio`,
@@ -183,6 +184,10 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   piega nelle curve (testa e spalle guidano, bacino e gambe seguono); bicicletta da fermi; braccia morbide, mai «a cavalletta».
 - Corpi e palla non si compenetrano; gambe mai fuori dall'acqua (bacino disegnato al massimo 22 cm sotto il pelo, 16 nel tiro da
   fuori). Stanchezza al massimo −18% di velocità, con la palla −7%; il pressing stanca 0,008 al secondo (`PRESSING_CONSUMO`).
+- Dorso di attesa v1.09 (consegna di Codex, «raccordi nuoto/verticale»; `DORSO_VISTA`, `dorsoVista` in `grafica/pose.js`, solo
+  disegno): il dorso disegnato esce in 0,3 s anche quando il gioco lo spegne in un fotogramma (presa, partenza a nuoto, avversario
+  che riceve vicino) ed entra al massimo in 0,25 s; con un passaggio in arrivo si scioglie mentre la mano va incontro alla palla.
+  `computePose` (regione POSE, impronta controllata da `gesti-fluidi` e `tiro-visuale`) resta intatta: i ritocchi stanno fuori.
 ### Gesti: tiro, passaggio, finta, portiere
 - Boa v0.94: tipo di tiro e postura leggono il medesimo marcatore assegnato, anche con un secondo difensore più vicino. Di spalle resta beduina/sciarpa; la girata valuta entrambi gli archi fisici e apre solo dopo spostamento e vantaggio reale, si interrompe su un corpo nel percorso. Una girata riuscita continua nello stesso verso, senza il segno arbitrario del mezzo giro. Nessuna modifica a GLB/rig/pose artistiche; il torace del gesto resta naturalmente ruotato rispetto al fronte fisico.
 - Tiro (tesi Patumi): 20-25 m/s al rilascio, frusta 166-189 ms, gomito 147-157°, il classico è il più preciso; nel tiro da fuori
@@ -206,7 +211,14 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   azzerarla; un passaggio che arriva basso a chi è dritto lo raccoglie la mano dall'acqua (`PRESA_ACQUA`, 0,32 s) invece della palla
   che vola da sola nella mano alta.
 - Chi nuota con la palla davanti alla testa, prima di tirare, passare o fintare la pesca dall'acqua e la porta di lato all'altezza
-  della spalla (solo disegno, dentro i tempi del gesto).
+  della spalla (solo disegno, dentro i tempi del gesto). v1.09 (`PESCA`, `DAVANTI_VISTA`): la palla lascia l'acqua da quando la mano
+  arriva sopra fino alla fine della pesca, la pesca parte da dove la palla è disegnata, il passaggio della palla dalla testa alla
+  mano (e ritorno, gesto interrotto) dura 0,15 s e conta solo la pesca disegnata nel fotogramma (quella di un gesto interrotto non
+  tiene la palla nella mano). Prova `npm run naturalezza`.
+- Busto protetto → gesto v1.09 (`residuoProtezioneVista`, `PROTEZIONE_TIRO`, solo disegno): la rotazione della palla protetta
+  davvero disegnata si scioglie fino al rilascio (fine della carica più un quarto della frusta; mezzo secondo nella carica di TIRO
+  tenuto), per tutto il gesto; nel tiro Plask diretto le spalle vanno dalla posa protetta alla registrata entro il rilascio (intero
+  da 0,35 rad di protezione). Le cariche del gioco (passaggio dal nuoto 0,18 s, con la palla protetta 0,08 s) restano quelle.
 - Ricezione v0.96: il piccolo cedimento della mano dopo la presa viene applicato dopo la posa di palla protetta, così non è più sovrascritto dalla mano in attesa. Durata 0,18 s e peso 0,35 (`RICEZIONE_VISTA`); pesca e nuovi gesti prevalgono. Solo disegno: J, ballW, presa fisica e traiettoria conservati.
 - Avvio finta v0.77: tenuta umana dalla posa realmente in acqua alla posa caricata Plask in 0,70 s, con rotazioni locali e prima finta sovrapposta. Bacino v0.90 (Ale: «avvitamento veloce e innaturale»; `PLASK_ANCHE`, solo disegno): nella posa Plask (tenuta, finte, tiro) il bacino tiene il 30% della sua rotazione attorno alla verticale e la schiena resta dov'era: anche 56° → 18° (fino a 42°/s), spalle 32° invariate; prova `npm run ritocchi`. Non comprimere l’intero prefisso registrato in 0,5 s. Originale/dati Plask integri, parte di rilascio conservata; tiri diretti/CPU sul percorso precedente. Cache invalidata con identità/tempo; annullamento dall’ultima posa. Solo disegno, controlli e tempi fisici invariati.
 - Finte v0.76: almeno 0,16 s preparazione + 0,18 s accenno + 0,36 s recupero, ripetizione dopo il recupero. Durante la tenuta la base Plask resta continua, braccio additivo e torace limitato a 0,10 rad; niente spegnimento/riaccensione di tutto il corpo. Dita solidali alla mano. Massimo 0,9 s e rilascio durante finta/recupero conservati; sei stili personali (larga, a raffica, di polso, mezza, di bomba, di spalla) con un piccolo vantaggio sul
@@ -643,3 +655,24 @@ variazione nota), voci a posto 4 → 9 su 15. Verifiche: lint PASS; `prove` 104/
 1.500-2.250°/s all'avvio del tiro) e il ritmo (72,5 azioni, in parità da 14,3 s, contro 50 da 21 s). Prossimo: corpo più naturale
 (v1.07). Proposte aperte ad Ale: tattica in parità (attacco più paziente, movimenti senza palla, aiuti e cambi sul lato debole),
 carica rapida del tiro del computer, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+
+
+## Stato v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
+
+Base consegna `67f875a` sopra il main v1.07 (PR90 con la PR89), poi unito il main `3f9bc4c` con la v1.08 di Codex (PR91,
+installazione come app, senza cambi al gioco); ramo `claude/gracious-rubin-rcvklk`, package 1.9.0. Primo punto dell'ordine di lavoro
+della consegna di Codex («movimenti e orientamento», `docs/gameplay/CONSEGNA-CLAUDE-SPUNTI.md`, stato aggiornato lì).
+[Rapporto](docs/versioni/v109-corpo-naturale.md). Solo disegno: partita simulata identica alla v1.07 (`aspetto --confronta`); regione
+POSE di `computePose` identica (impronta `bd1833d8…`). Regole sopra (Nuoto e corpo: dorso; Gesti: palla dalla testa alla mano e busto
+protetto). Prova nuova `npm run naturalezza` (in CI); strumenti `sonda-naturalezza` e `sequenza-naturalezza`. Numeri nelle scene
+ferme (v1.07 → v1.09): dorso → nuoto 13,8° → 7,7° in un fotogramma, dorso → marcatura 15,5° → 4,1°; palla davanti → passaggio
+37,6 → 23,5 cm, → tiro 28,7 → 17,7 cm; palla protetta → tiro del computer 1766 → 881°/s, → passaggio 1686 → 1367°/s.
+In partita (2 gare): scatti del corpo disegnato 4477 → 2170 (inclinazione 1009 → 15, palla nel passaggio 2540 → 1374); spalle
+prima del tiro con la palla protetta (90%) 1374 → 935°/s, tiro di polso 1028 → 1123°/s (carica di 0,04 s); dieci uscite dal dorso
+con la testa che si sposta ancora 9-18 cm in un fotogramma, da rivedere. iPhone fino a 64/149.484. Verifiche: lint, `naturalezza`, 16 prove del disegno e `aspetto` PASS; `verifica --partite=0` cinque immagini entro la
+tolleranza (al massimo 0,36%), anche dopo l'unione con la v1.08 (con `installazione` PASS); CI nella PR. Restano, perché cambiano il gioco (proposte ad Ale):
+cariche corte del passaggio dal nuoto (0,18 s), con la palla protetta (0,08 s) e del tiro di polso (0,04 s), giri del fronte della
+fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Idea di Ale per le cariche più lunghe: «lo puoi anche far fintare nel mentre che
+gestisce la direzione della palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta» (da fare più avanti,
+non ora). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
+Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

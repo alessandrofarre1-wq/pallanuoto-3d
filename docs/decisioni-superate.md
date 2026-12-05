@@ -1,3 +1,17 @@
+## v1.09 — corpo più naturale (solo disegno)
+
+- Dorso disegnato uguale a quello del gioco, che esce in un fotogramma (busto da 33° all'indietro a 27° in avanti in circa 0,1 s) →
+  esce in 0,3 s (`DORSO_VISTA`); entrata come prima; con un passaggio in arrivo il dorso disegnato si scioglie mentre la mano si allunga.
+- Pesca v0.63: palla che lascia l'acqua solo mentre la mano le passa sotto (un quinto della pesca, 0,03 s in un passaggio partito
+  nuotando) → da quando la mano arriva sopra fino alla fine della pesca; pesca che parte sempre dal punto davanti alla testa → da dove
+  la palla è disegnata.
+- Palla dalla testa alla mano (e ritorno) in un fotogramma all'avvio o all'interruzione del gesto → in 0,15 s (`DAVANTI_VISTA`); la
+  pesca di un gesto interrotto non tiene più la palla nella mano mentre il giocatore nuota.
+- Protezione v0.96: rotazione azzerata nel raccordo d'ingresso del gesto (0,08-0,2 s) e solo sotto 0,7 di assetto → si scioglie fino
+  al rilascio, per tutto il gesto (`residuoProtezioneVista`).
+- Tiro diretto Plask v1.06 con la palla protetta: la posa registrata girava tutte le spalle nel suo ingresso (fino a 1.600°/s) →
+  spalle sulla strada tra posa protetta e registrata fino al rilascio (`PROTEZIONE_TIRO`).
+
 ## v1.08 — installazione e margine inferiore
 
 Soli meta tag per la Home → manifest con identità, icone, avvio e scope relativi alla sottocartella GitHub Pages, display standalone e istruzioni per Android/iPhone. Il margine inferiore azzerato per qualunque display-mode standalone → azzerato soltanto per navigator.standalone iOS; Android conserva i propri margini. Nessun service worker o nuova cache; offline separato. [Rapporto](versioni/v108-installazione-pwa.md).

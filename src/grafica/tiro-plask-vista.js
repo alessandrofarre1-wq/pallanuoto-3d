@@ -5,6 +5,7 @@ import dati from './dati/tiro-plask-01.js';
 import { FINTA_MOVIMENTO, impulsoFinta } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
+import { restoProtezioneVista } from './gesto-vista.js';
 const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
 const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
 const N=dati.bones.length,STRIDE=N*4,CONTROL=dati.frames*STRIDE;
@@ -13,6 +14,10 @@ const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternio
 // v0.90 (Ale: «all'inizio del movimento di finta continua a esserci questo avvitamento veloce e innaturale»): quota della rotazione del
 // bacino della posa Plask attorno alla verticale che resta nel disegno (misura prima: anche −56° in 0,7 s, fino a 126°/s, spalle −32°)
 export const PLASK_ANCHE=Object.freeze({ quota:0.3 });
+// v1.09 (consegna di Codex, «giri della protezione»): nel tiro diretto con la palla protetta le spalle disegnate passano dalla posa
+// protetta a quella registrata entro il rilascio (restoProtezioneVista), senza superare nessuna delle due. Con una protezione di almeno
+// «piena» radianti (20°) il passaggio è intero, sotto in proporzione; senza protezione il tiro resta quello della v1.06.
+export const PROTEZIONE_TIRO=Object.freeze({ piena:0.35 });
 const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4();
 const opposite=n=>n.replace(/left|right|_l$|_r$/g,s=>({left:'right',right:'left',_l:'_r',_r:'_l'})[s]);
 export function campionaPosaRegistrata(tempo,out){
@@ -73,6 +78,8 @@ function tempoDelGesto(s,p,memoria){
   return tt<=D?hermite(A,B,tt/D,D,v0,v1):hermite(B,C,(tt-D)/.36,.36,v1,0);
 }
 function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
+// direzione della linea delle spalle disegnate rispetto al fronte del giocatore (sistema del gruppo R.g, che gira solo attorno alla verticale)
+function lineaSpalle(R,C){C.ossa.bracD.getWorldPosition(a);C.ossa.bracS.getWorldPosition(b);R.g.worldToLocal(a);R.g.worldToLocal(b);return Math.atan2(a.z-b.z,a.x-b.x);}
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
   const L=a.distanceTo(b),old=b.sub(a).normalize(),dy=Math.max(-1,Math.min(1,(y-a.y)/L)),h=Math.hypot(old.x,old.z);
@@ -102,7 +109,7 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;}
+  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
   const finta=kind==='fake'&&p.charging&&memoria.hold;
@@ -111,6 +118,11 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     if(!s.attivo){
       s.eta=0;s.ingressoTenuta=!!(p.charging&&memoria.hold);
       if(s.ingressoTenuta)for(const n of s.nodi)n.inizio.copy(s.precedenteValida?n.ultima:n.osso.quaternion);
+      // v1.09: spalle della posa protetta all'inizio del tiro diretto, prima della posa registrata (nella tenuta di TIRO il raccordo
+      // parte già dalla posa in acqua, n.inizio)
+      const P0=!s.ingressoTenuta&&memoria.hold&&atto?memoria.protezioneGesto||0:0;
+      s.protezioneTiro=Math.min(1,Math.abs(P0)/PROTEZIONE_TIRO.piena);s.attoProtetto=atto;
+      if(s.protezioneTiro>0)s.spalleInizio=lineaSpalle(R,C);
     }
     // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
     s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
@@ -182,6 +194,14 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
         mondo(C.schiena[0],qf);
       }
     }}
+  // v1.09 (PROTEZIONE_TIRO): la schiena gira attorno alla verticale quanto manca alle spalle per restare sulla strada tra la posa protetta
+  // e quella registrata; prima la posa registrata le girava tutte nel suo ingresso (0,10-0,12 s nel tiro rapido del computer, fino a
+  // 1.600°/s). Bacino e gambe restano quelli della posa.
+  if(s.protezioneTiro>0&&atto&&atto===s.attoProtetto&&C.schiena.length){
+    const k=s.protezioneTiro*restoProtezioneVista(atto);
+    if(k>1e-4){const d=s.spalleInizio-lineaSpalle(R,C);qd.setFromAxisAngle(up,-k*Math.atan2(Math.sin(d),Math.cos(d)));
+      C.schiena[0].getWorldQuaternion(qc);mondo(C.schiena[0],qc.premultiply(qd));}
+  }
   // La radice della registrazione non muove il giocatore. Si adatta la quota
   // alla vasca, mantenendo la forma e la coordinazione della posa completa.
   const O=C.ossa,pv=O.bacino.position;pv.set(0,0,0);

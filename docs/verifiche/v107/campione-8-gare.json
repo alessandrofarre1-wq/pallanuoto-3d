@@ -1,0 +1,132 @@
+{
+ "partite": 8,
+ "tempo": 480,
+ "gol": 16.625,
+ "tiri": 39.8125,
+ "conversione": 41.75824175824176,
+ "inPorta": 76.138147566719,
+ "parate": 13.6875,
+ "espulsioni": 15.1875,
+ "espCentro": 63.37448559670782,
+ "espFuga": 2.4691358024691357,
+ "superiorita": 15.1875,
+ "superioritaTrasformate": 46.50205761316872,
+ "rigori": 1.875,
+ "rigoriSegnati": 60,
+ "palleRubate": 4.625,
+ "falli": 55.375,
+ "intercetti": 5,
+ "tiriLontani": 1.8125,
+ "golLontani": 0.0625,
+ "tiriSoli": 0.6875,
+ "golCostruiti": 100,
+ "passaggiGol": 11.913533834586467,
+ "timeout": 1.875,
+ "golTipo": {
+  "perimetro": 18.796992481203006,
+  "superiorita": 42.4812030075188,
+  "controfuga": 0,
+  "entrata": 9.398496240601503,
+  "centroboa": 22.55639097744361,
+  "rigore": 6.7669172932330826
+ },
+ "vittorie": [
+  1,
+  7
+ ],
+ "nomi": [
+  "Italia",
+  "Ungheria"
+ ],
+ "golPerSquadra": [
+  12.875,
+  20.375
+ ],
+ "espulsioniPerSquadra": [
+  15,
+  15.375
+ ],
+ "tiriPerSquadra": [
+  40,
+  39.625
+ ],
+ "conversionePerSquadra": [
+  32.1875,
+  51.41955835962145
+ ],
+ "specchioPerSquadra": [
+  68.75,
+  83.59621451104101
+ ],
+ "espMotivi": {
+  "fallo su chi palleggia": 2.6875,
+  "contrasto": 2.25,
+  "guadagnata dal centroboa": 6.25,
+  "affonda il centroboa sul passaggio": 1.375,
+  "trattiene il centroboa": 2,
+  "fallo in controfuga": 0.375,
+  "interferenza sul tiro libero": 0.25
+ },
+ "rigMotivi": {
+  "con la palla": 1.875
+ },
+ "azioni": {
+  "parita": {
+   "perPartita": 54.75,
+   "quota": 74.36332767402376,
+   "durata": 14.226179604231554,
+   "gol": 16.666666666666668,
+   "tiro": 26.940639269406393,
+   "persa": 12.100456621004566,
+   "falloAttacco": 14.383561643835616,
+   "espulsione": 25.684931506849313,
+   "rigore": 3.1963470319634704,
+   "tempo": 1.0273972602739727
+  },
+  "controfuga": {
+   "perPartita": 1.4375,
+   "quota": 1.9524617996604414,
+   "durata": 6.321014492750416,
+   "gol": 13.043478260869565,
+   "tiro": 34.78260869565217,
+   "persa": 8.695652173913043,
+   "falloAttacco": 8.695652173913043,
+   "espulsione": 34.78260869565217,
+   "rigore": 0,
+   "tempo": 0
+  },
+  "superiorita": {
+   "perPartita": 17.4375,
+   "quota": 23.68421052631579,
+   "durata": 8.322879330927154,
+   "gol": 41.935483870967744,
+   "tiro": 45.51971326164875,
+   "persa": 6.093189964157706,
+   "falloAttacco": 1.7921146953405018,
+   "espulsione": 3.5842293906810037,
+   "rigore": 0.7168458781362007,
+   "tempo": 0.35842293906810035
+  }
+ },
+ "azioniTotali": 73.625,
+ "difese": [
+  0,
+  18.64983401708833,
+  71.72908087450641,
+  9.62108510840526
+ ],
+ "pallaSola": 0.03333333333333333,
+ "pallaVagante": 4.516666666666667,
+ "manoPassaggio": 1.065700751265304,
+ "seedStart": 4,
+ "seeds": [
+  31676,
+  39595,
+  47514,
+  55433,
+  63352,
+  71271,
+  79190,
+  87109
+ ]
+}

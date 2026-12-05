@@ -1,3 +1,16 @@
+## Passaggio v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
+
+Punto 1 della consegna (`gameplay/CONSEGNA-CLAUDE-SPUNTI.md`, stato aggiornato lì), solo disegno: partita identica alla v1.07 e
+regione POSE di `computePose` invariata (impronta `bd1833d8…`). Base consegna `67f875a`, poi unito il main `3f9bc4c` con la v1.08
+di Codex (installazione come app) senza toccarla; package 1.9.0. Da conservare: `dorsoVista`/`DORSO_VISTA` fuori dalla regione POSE
+in `grafica/pose.js` (il dorso disegnato esce in 0,3 s; memorie `p.dorsoVista`, `p.dorsoS`, `p.Jd`), la pesca con
+`PESCA`/`DAVANTI_VISTA` (palla fuori dall'acqua lungo tutta la pesca, dalla testa alla mano in 0,15 s, `T.pescaGesto`),
+`residuoProtezioneVista` in `grafica/gesto-vista.js` e `PROTEZIONE_TIRO` in `grafica/tiro-plask-vista.js`. Prova
+`npm run naturalezza` in CI (soglie e prima/dopo nel [rapporto](versioni/v109-corpo-naturale.md)); strumenti `sonda-naturalezza` e
+`sequenza-naturalezza`. Restano, perché cambiano il gioco: cariche corte (passaggio dal nuoto 0,18 s, con la palla protetta 0,08 s,
+tiro di polso 0,04 s), giri del fronte della fisica a 630°/s, sfarfallio tra disteso e dritto. Prossimo punto della consegna: boa,
+passaggio e gioco senza palla.
+
 ## v1.08 — installazione PWA online, senza cambi al gioco
 
 Ale richiede installazione Android/iPhone per togliere la UI di Chrome nella finestra dell'app. Base mainbe8ba35/v1.07 (PR90unita), ramo codex/v108-installazione-pwa, package1.8.0. Manifest standalone relativo, icone e Informazioni con istruzioni/prompt; margine speciale iOS circoscritto, Android safe area preservata. Nessun worker, cache, offline, reload, migrazione salvataggi o modifica a gioco/IA/audio/modelli. [Rapporto](versioni/v108-installazione-pwa.md); mirate/lint/build PASS, CI finale nellaPR. Installazione fisica Android/iPhone da verificare dopo pubblicazione. Conservare separatamente il lavoro gameplay e la consegna20spunti sul ramo codex/consegna-spunti-claude-20261205. Nessun merge/deploy Codex.

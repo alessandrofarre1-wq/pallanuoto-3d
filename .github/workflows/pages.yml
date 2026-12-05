@@ -54,6 +54,7 @@ jobs:
       - run: npm run tiro-visuale
       - run: npm run tiro-registrato
       - run: npm run rotazione-tiro
+      - run: npm run naturalezza
       - run: npm run tiro-comando
       - run: npm run finta-fluida
       - run: npm run scatto-inizio

@@ -1,4 +1,13 @@
-Ultima versione di lavoro: [v1.04 — viso con i denti e sette esultanze dal pacchetto v12](versioni/v104-viso-esultanze.md). Solo
+Ultima versione di lavoro: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
+protetto](versioni/v109-corpo-naturale.md). Solo disegno (partita identica), primo punto della
+[consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md), con sequenze vere prima e dopo.
+
+Versioni precedenti: [v1.08 — installazione come app](versioni/v108-installazione-pwa.md) (Codex);
+[v1.07 — portiere, parità e integrazione della PR89](versioni/v107-portiere-parita-integrazione.md) (Codex);
+[v1.06 — mani delle esultanze, niente giro prima del tiro, chi fa fallo si allontana](versioni/v106-mani-tiro-espulsioni.md);
+[v1.05 — telecronaca più presente](versioni/v105-telecronaca-continua.md) (Codex).
+
+Versione precedente: [v1.04 — viso con i denti e sette esultanze dal pacchetto v12](versioni/v104-viso-esultanze.md). Solo
 disegno (partita identica): dal pacchetto di Ale il viso (bocca con interno e denti, quattro forme della bocca) sul nostro modello,
 che resta quello del gioco, e le sette esultanze del marcatore nel primo piano dopo il gol.
 

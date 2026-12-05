@@ -2,6 +2,14 @@
 
 Ale richiede installazione Android/iPhone per togliere la UI di Chrome nella finestra dell'app. Base mainbe8ba35/v1.07 (PR90unita), ramo codex/v108-installazione-pwa, package1.8.0. Manifest standalone relativo, icone e Informazioni con istruzioni/prompt; margine speciale iOS circoscritto, Android safe area preservata. Nessun worker, cache, offline, reload, migrazione salvataggi o modifica a gioco/IA/audio/modelli. [Rapporto](versioni/v108-installazione-pwa.md); mirate/lint/build PASS, CI finale nellaPR. Installazione fisica Android/iPhone da verificare dopo pubblicazione. Conservare separatamente il lavoro gameplay e la consegna20spunti sul ramo codex/consegna-spunti-claude-20261205. Nessun merge/deploy Codex.
 
+## Consegna attiva — 20 spunti, dopo PR90 unita (5 dicembre 2026)
+
+Ale chiede che continui Claude Code. Leggere [consegna operativa completa](gameplay/CONSEGNA-CLAUDE-SPUNTI.md): tutti20spunti con stato corrente, lavoro concreto, file, verifiche e priorità. Main controllato be8ba35/v1.07: PR89 e PR90 già unite. Conservare entrambe, non ripartire dal checkpoint Codex chiamato v1.06.
+
+[Misure finali del combinato](verifiche/v107/README.md): CI109/109PASS, mirate/aspettoPASS, confronto pixel localeFAIL ispezionato; campione8gare16,625gol/39,8125tiri/15,1875espulsioni/1,875rigori,7/15voci in fascia. Ritmo e bilanciamento restano aperti. Il confronto con16gare di Claude non è accoppiato.
+
+Priorità: corpo e raccordi naturali, duello alla boa, passaggi/ricezioni, entrate/blocco e coperture; poi transizioni, difesa e numeri ridotti. Le modalità P2/P3 non devono ritardare movimenti, IA, controlli e grafica. Questa consegna modifica solo documentazione e dati di verifica; non aggiunge una versione del gioco.
+
 ## Allineamento v1.07 dopo PR89
 
 Main43b7246/v1.06 di Claude integrato nel ramo codex/v107-gioco-tattico, package1.7.0. Conservare integralmente mani/esultanze, Plask, giro tiro, allontanamento/interferenza e taratura arbitrale. Unico conflitto funzionale in statistiche risolto tenendo sia scarto effettivi sia motivi espulsioni/rigori. Vecchio campione16gare su v1.05 e CI d2dfed0 (fallita transizione attacco) NON sono verifiche finali. Leggere [rapporto v1.07](versioni/v107-portiere-parita-integrazione.md) e PR per misure sul combinato. Nessun merge/deploy.

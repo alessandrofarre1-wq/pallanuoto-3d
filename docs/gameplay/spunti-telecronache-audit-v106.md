@@ -1,5 +1,7 @@
 # Spunti delle telecronache: confronto con il gioco
 
+**Per continuare dopo PR90 unita:** [consegna attuale a Claude, tutti i20spunti](CONSEGNA-CLAUDE-SPUNTI.md). Questa tabella resta l’audit storico della base v1.05; non va letta come elenco di bug tutti ancora presenti.
+
 Audit del codice su `main` **433b2f4 / v1.05**, precedente alle modifiche della v1.06. La proposta di Ale autorizza un'integrazione progressiva: prima correggere lacune dimostrabili, poi misurare gli effetti. Il documento distingue ciò che esiste già dagli sviluppi ancora da fare.
 
 Le osservazioni riportate dalle quindici fonti sono spunti tecnici; i video non sono stati analizzati qui fotogramma per fotogramma. Timestamp, frequenze, coefficienti biomeccanici e priorità proposte non diventano misurazioni scientifiche. Le regole adottate restano World Aquatics **18 febbraio 2026**: campo 25 m, possesso 28 s, reset ed espulsioni 18 s. Fonti di stagioni diverse non cambiano automaticamente questo regolamento.

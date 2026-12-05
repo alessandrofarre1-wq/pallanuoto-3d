@@ -1,0 +1,41 @@
+
+GIOCO CONTRO REALTÀ · 8 partite Italia–Ungheria, tempi da 8 minuti · per squadra a partita
+voce                                gioco     reale       stato  numeri da guardare (src/taratura.js)
+tiri                                39,8      33          ALTO   COSTRUZIONE, TIRO_LIBERATO, FINE_AZIONE, PAZIENZA, SUPERIORITA
+gol                                 16,6      13,3        ALTO   PARATA_SUP, TIRO_LIBERATO, COSTRUZIONE
+tiri in gol                         41,8%     40%         ok     COSTRUZIONE, PARATA_SUP, TIRO_LIBERATO
+espulsioni                          15,2      11          ALTO   ESPULSIONI, LOTTA_FASE, CENTRO_SENZA_PALLA, CONTR_AI, ARBITRI, INTERFERENZA
+espulsioni dalla lotta al centro    63,4%     66%         ok     ESPULSIONI, LOTTA_FASE, CENTRO_SENZA_PALLA
+superiorità trasformate             46,5%     52%         ok     SUPERIORITA, PARATA_SUP, TIRO_LIBERATO
+rigori                              1,9       1,8         ok     RIGORI, ANTICIPO
+azioni a partita                    73,6      50          ALTO   FINE_AZIONE, CENTRO_ATTESA, LOTTA_FASE, RIPARTENZA
+parità: durata dell'azione          14,2 s    21 s        BASSO  FINE_AZIONE, CENTRO_ATTESA, LOTTA_FASE, RIPARTENZA
+parità: gol                         16,7%     6-19%       ok     COSTRUZIONE, TIRO_LIBERATO
+parità: tiro sbagliato              26,9%     32%         BASSO  COSTRUZIONE, TIRO_LIBERATO, PAZIENZA
+parità: palla persa                 12,1%     20%         BASSO  INTERCETTO, LOTTA_PALLA, ERRORE_PASSAGGIO
+parità: fallo in attacco            14,4%     15%         ok     LOTTA_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE
+parità: espulsione procurata        25,7%     22%         ok     ESPULSIONI, LOTTA_FASE, CENTRO_SENZA_PALLA
+palla in mano prima del passaggio   1,07 s    0,6-1 s     ALTO   CIRCOLAZIONE
+
+a posto 7 voci su 15; da guardare: tiri (alto), gol (alto), espulsioni (alto), azioni a partita (alto), parità: durata dell'azione (basso), parità: tiro sbagliato (basso), parità: palla persa (basso), palla in mano prima del passaggio (alto)
+fonti: Mondiali 2025 · Euro League · Mondiali 2009 · finale olimpica Parigi 2024 (video di Ale)
+
+valori di oggi dei numeri da guardare:
+  ARBITRI = {palleggio:0.13, interferenza:0.45}
+  CENTRO_ATTESA = {da:3, a:9, ingresso:1.2}
+  CENTRO_SENZA_PALLA = {espulsione:0.07, inArrivo:0.9, fallo:0.18, contro:0.12}
+  CIRCOLAZIONE = {superiorita:[0.4, 0.35], rapidi:[0.32, 0.18], equilibrati:[0.4, 0.3], vicini:[0.55, 0.35]}
+  CONTR_AI = {ritmo:1.5, insiste:2, fallo:0.2, indisciplina:0.4}
+  COSTRUZIONE = {secondi:18, libero:0.3, vicino:4.5}
+  ERRORE_PASSAGGIO = {base:1, pressione:0.8, disteso:0.3, limite:2}
+  ESPULSIONI = {centro:5.2, contrasto:0.15}
+  FINE_AZIONE = {secondi:4.5, voglia:0.35, ultimi:2.5, ultima:0.9}
+  INTERCETTO = {base:0.14, lungo:0.36}
+  INTERFERENZA = {davanti:0.35, contatto:0.85}
+  LOTTA_FASE = {minimo:0.1, da:12, a:26}
+  LOTTA_PALLA = {espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.45, controSpinta:0.3, ruba:0.14, rubaSpinta:0.25}
+  PARATA_SUP = 0.38
+  PAZIENZA = [25, 2.5]
+  RIPARTENZA = {d3:7, arrivato:2.5, transizione:10}
+  SUPERIORITA = {pronta:7, dopoCambio:1.6, cambioDa:3, libero:8, attesa:8, rampa:4, stretto:0.5, strettoVoglia:0.25}
+  TIRO_LIBERATO = {parita:0.3, superiorita:1, quick:0.3}
