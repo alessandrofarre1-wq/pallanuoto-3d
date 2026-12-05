@@ -15,6 +15,8 @@
 <meta property="og:title" content="WATERPOLO 7">
 <meta property="og:description" content="Videogioco di pallanuoto 3D nel browser.">
 <link rel="icon" type="image/svg+xml" href="./src/immagini/icona-flusso.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./pwa/apple-touch-icon.png">
 <link rel="stylesheet" href="./src/stile.css">
 </head>
 <body>
@@ -238,6 +240,17 @@
   <section class="vista" id="vInfo">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Informazioni</h2></header>
     <div class="info">
+      <h3>Installa sul telefono</h3>
+      <div class="pwa-installazione">
+        <div id="pwaGuida">
+          <p>Apri il gioco dall'icona sulla Home per giocare senza la barra degli indirizzi e gli strumenti del browser.</p>
+          <p><b>Android · Chrome:</b> menu ⋮ → Installa app, oppure Aggiungi a schermata Home → Installa. Scegli l'installazione dell'app quando disponibile.</p>
+          <p><b>iPhone · Safari:</b> Condividi → Aggiungi alla schermata Home → Aggiungi. Se compare, lascia attivo Apri come app web.</p>
+        </div>
+        <button type="button" class="m-cta corta" id="pwaInstalla" hidden>Installa WATERPOLO 7</button>
+        <p id="pwaStato" role="status" aria-live="polite"></p>
+        <p class="pwa-nota">Serve una connessione per caricare il gioco. I salvataggi restano nel browser o nell'app usata: soprattutto su iPhone possono essere separati.</p>
+      </div>
       <h3>Regole in breve</h3>
       <ul>
         <li><b>Sette contro sette</b>: sei giocatori e un portiere per squadra, quattro tempi.</li>
@@ -316,6 +329,7 @@
   </section>
 </div>
 
+<script type="module" src="./src/installazione.js"></script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

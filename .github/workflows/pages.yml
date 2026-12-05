@@ -50,6 +50,7 @@ jobs:
       # Portiere usa il server dei sorgenti: un checkout pulito non ha ancora dist.
       - run: npm run build
       - run: npm run telecronaca-integrazione -- --no-build
+      - run: npm run installazione -- --no-build
       - run: npm run tiro-visuale
       - run: npm run tiro-registrato
       - run: npm run rotazione-tiro

@@ -10,6 +10,11 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.08 — installazione come app (Android e iPhone)
+
+Ale chiede una PWA e precisa che su Android la barra di Chrome toglie spazio alla partita. Manifest standalone relativo a GitHub Pages, icone192/512/maskable/apple180 e guida in Informazioni; prompt nativo soltanto al tocco quando offerto. Correzione del margine inferiore iOS circoscritta a navigator.standalone: Android mantiene safe area. Nuovo modulo installazione indipendente da gioco/storage, generatore icone e prova CI. Mirate locali, lint/build PASS: manifest/criteri Chrome senza errori a root e sottocartella, PNG/zona sicura, rifiuto/errore/appinstalled, doppio tocco, safe area e storage invariato. Due viste Informazioni ispezionate. Nessun nuovo servizio, worker, cache, offline, reload o modifiche a IA/fisica/modelli. Versione1.8.0; installazione fisica ancora da provare dopo pubblicazione. [Rapporto](versioni/v108-installazione-pwa.md); suite completa ed esiti veri nellaPR, senza duplicare simulazioni non necessarie. Nessun merge/deploy Codex.
+
+
 ### v1.07 — portiere, muro e numeri sul main di Claude (Codex)
 
 Ale autorizza gli spunti tecnici delle quindici fonti e segnala l’unione della PR89 durante le verifiche. Integrato main43b7246, conservando mani delle esultanze, posa Plask, limite del giro, allontanamento al fallo, contatori dei motivi e taratura arbitrale di Claude. Primo incremento: lettura del portiere da palla visibile, sagoma passiva, mani limitate sul gesto effettivo, muro disponibile, effettivi relativi e parità ridotta; consegne/controllo umano/preset conservati. [Audit20spunti](gameplay/spunti-telecronache-audit-v106.md), [rapporto v1.07](versioni/v107-portiere-parita-integrazione.md). I16incontri e le prove del checkpoint Codex v1.06 restano storici sulla base v1.05: non rappresentano il combinato. La CI precedente aveva fallito il caso transizione di attacco (coppia1,56m, compagno intorno al portatore84/119): diagnosi e risultati finali nellaPR. Nessun merge/deploy della PR Codex.
