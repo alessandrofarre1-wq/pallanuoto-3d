@@ -237,6 +237,12 @@ export const PASSAGGI={ morbido:[6.5,2.5], altezza:0.12, davanti:0.3, errore:0.6
 // PRESA del passaggio: distanza orizzontale massima dal corpo (braccio teso verso la palla) e altezza massima della palla.
 // v0.56: alla mano 0,5 m (prima 0,85 m dal centro del corpo); v0.57: 0,5 → 0,55, il portiere arriva più lontano (due mani, tuffo).
 export const PRESA={ raggio:0.55, portiere:0.9, alto:1.5 };
+// GIRO NEL TIRO (v1.06, Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): nel tiro
+// (gesto o carica di TIRO) il corpo si gira verso il bersaglio al massimo di «velocita» rad/s, circa 340°/s (prima 16 rad/s, la rotazione
+// di tutti i gesti), e la carica dura almeno quanto serve al giro oltre «libero» rad, circa 30°, che fa il busto nel gesto. Prima chi
+// proteggeva la palla di spalle vicino alla porta si girava fino a 173° in 0,18 s e tirava: 8 tiri su 29 entro 4 m
+// (strumenti/sonda-rotazione-tiro.mjs). Stima, non una misura: in verticale, con la bicicletta, mezzo giro richiede circa mezzo secondo.
+export const GIRO_TIRO=Object.freeze({ velocita:6, libero:0.5 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
@@ -267,8 +273,11 @@ export const MIRA={ base:0.52, scala:1.45, curva:3.2, sopra:0.37, globale:1.3 };
 // ESPULSIONI (indicazione di Ale, 13/11/2026: circa il 70% dalla lotta tra centroboa e marcatore, il resto da falli tattici o
 // interventi irruenti): moltiplicatori della probabilità di espulsione nella lotta al centro e negli altri contrasti. Reale: circa
 // 11 espulsioni per squadra a partita, 66% dal centroboa (Mondiali 2025). v0.56: centro 7 → 5,6; v0.60: 5,6 → 6,5; v0.64: centro
-// 6,5 → 9 (la lotta piena arriva ancora più tardi), contrasto 0,24 → 0,21.
-export const ESPULSIONI={ centro:9, contrasto:0.21 };
+// 6,5 → 9 (la lotta piena arriva ancora più tardi), contrasto 0,24 → 0,21. v1.06 (senza le espulsioni per interferenza si gioca di
+// più in parità: 18,0 espulsioni a squadra, 10,0 dal centro e 2,0 dai contrasti, 16 partite): centro 9 → 5,2, contrasto 0,21 → 0,15;
+// con palleggio e rigori sotto, 16 partite: espulsioni 18,0 → 13,0 a squadra, 66,7% dal centro, procurate nel 21,9% delle azioni in
+// parità (vero 22%). Il totale resta sopra 11 perché le azioni sono 72,5 invece di 50 (il ritmo, da decidere con Ale).
+export const ESPULSIONI={ centro:5.2, contrasto:0.15 };
 // LOTTA_FASE (v0.56): nei primi secondi di un'azione in parità la squadra si sta schierando e il centroboa non ha preso posizione:
 // espulsioni e falli al centro partono da «minimo» e arrivano al pieno tra «da» e «a» secondi d'azione.
 // v0.59: 5-16 → 8-20 s; v0.60: 10-24 s (espulsioni procurate a 11,8 s di media); v0.64: minimo 0,15 → 0,1, pieno tra 12 e 26 s.
@@ -284,14 +293,21 @@ export const CENTRO_SENZA_PALLA={ espulsione:0.07, inArrivo:0.9, fallo:0.18, con
 export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.45, controSpinta:0.3, ruba:0.14, rubaSpinta:0.25 };
 // ARBITRI (v0.45, manuale arbitri FINA 2019-21 adattato al regolamento World Aquatics 2026): palleggio = probabilità di espulsione
 // per il fallo su chi palleggia; interferenza = per chi resta entro 1 m da chi batte il tiro libero. v0.64: palleggio 0,35 → 0,28.
-export const ARBITRI={ palleggio:0.28, interferenza:0.45 };
+// v1.06: palleggio 0,28 → 0,13 (5,1 espulsioni a squadra per fallo su chi palleggia, più di tutte quelle non al centro reali, 3,7;
+// ora 2,3, 16 partite).
+export const ARBITRI={ palleggio:0.13, interferenza:0.45 };
+// v1.06: quando chi ha fatto fallo ostacola davvero il tiro libero (controllaInterferenza): davanti a chi batte se il coseno tra la
+// direzione del gioco e la direzione verso di lui supera «davanti» (circa 70°), a contatto sotto «contatto» metri
+export const INTERFERENZA={ davanti:0.35, contatto:0.85 };
 // ANTICIPO BATTUTO al centroboa (v0.55, Ale: «se la palla dovesse passare e arrivare davanti al centroboa sarebbe rigore»): entro
 // «distanza» metri dalla porta rigore in ANTICIPO.rigore casi, poi espulsione in ANTICIPO.espulsione casi, altrimenti palla libera.
 export const ANTICIPO={ rigore:0.45, espulsione:0.35, distanza:5 };
 // RIGORI (v0.64, prima scritti in regole.js): probabilità di rigore per un fallo grave su chi sta per segnare entro i 6 m (dietro =
 // fallo da dietro, altri = di lato o davanti, voluto = fallo voluto). Reale: 1,8 rigori per squadra a partita (Mondiali 2025).
 // v0.64: 0,6/0,35/0,6 → 0,45/0,25/0,5 (con l'attacco più paziente i falli vicino alla porta erano saliti a 3,7 rigori a partita).
-export const RIGORI={ dietro:0.45, altri:0.25, voluto:0.5 };
+// v1.06: 0,45/0,25/0,5 → 0,27/0,15/0,3 (chi fa fallo ora si allontana invece di essere espulso per interferenza e si gioca di più
+// in parità vicino alla porta: rigori 2,6 → 3,3 a squadra, 16 partite; ora 2,1, segnati 73,5%).
+export const RIGORI={ dietro:0.27, altri:0.15, voluto:0.3 };
 // CONTR_AI: contrasto del computer (sezione 2): ritmo = tentativi al secondo, insiste = moltiplicatore dopo un tocco recente,
 // fallo + indisciplina × (1 − Disciplina) = probabilità di arrivare al terzo tocco ravvicinato, che è fallo.
 export const CONTR_AI={ ritmo:1.5, insiste:2.0, fallo:0.2, indisciplina:0.4 };
@@ -389,7 +405,7 @@ export const REALE=/*#__PURE__*/Object.freeze([
   { voce:'tiri', dato:'tiri', reale:33, banda:[29,37], fonte:'Mondiali 2025', numeri:['COSTRUZIONE','TIRO_LIBERATO','FINE_AZIONE','PAZIENZA','SUPERIORITA'] },
   { voce:'gol', dato:'gol', reale:13.3, banda:[11,15.5], fonte:'Mondiali 2025', numeri:['PARATA_SUP','TIRO_LIBERATO','COSTRUZIONE'] },
   { voce:'tiri in gol', dato:'conversione', unita:'%', reale:40, banda:[36,44], fonte:'Mondiali 2025', numeri:['COSTRUZIONE','PARATA_SUP','TIRO_LIBERATO'] },
-  { voce:'espulsioni', dato:'espulsioni', reale:11, banda:[9.5,12.5], fonte:'Mondiali 2025', numeri:['ESPULSIONI','LOTTA_FASE','CENTRO_SENZA_PALLA','CONTR_AI'] },
+  { voce:'espulsioni', dato:'espulsioni', reale:11, banda:[9.5,12.5], fonte:'Mondiali 2025', numeri:['ESPULSIONI','LOTTA_FASE','CENTRO_SENZA_PALLA','CONTR_AI','ARBITRI','INTERFERENZA'] },
   { voce:'espulsioni dalla lotta al centro', dato:'espCentro', unita:'%', reale:66, banda:[60,75], fonte:'Mondiali 2025', numeri:['ESPULSIONI','LOTTA_FASE','CENTRO_SENZA_PALLA'] },
   { voce:'superiorità trasformate', dato:'superioritaTrasformate', unita:'%', reale:52, banda:[45,58], fonte:'Mondiali 2025', numeri:['SUPERIORITA','PARATA_SUP','TIRO_LIBERATO'] },
   { voce:'rigori', dato:'rigori', reale:1.8, banda:[1,2.5], fonte:'Mondiali 2025', numeri:['RIGORI','ANTICIPO'] },

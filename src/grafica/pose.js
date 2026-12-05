@@ -381,6 +381,11 @@ export const PALMO_ACCOMPAGNA=[0.85,-0.35,-0.1];
 export const BRACCIA_SMUSSO={ base:14, gesto:40 };      // velocità di smussamento delle braccia disegnate (1/s)
 export const BOA_ACQUA=[0.40,-0.06,0.08];
 export const HOLD_VISTA=[-0.02,0.42,0.21], GOMITO_FUORI=[-0.1,-0.1,1], PROTEGGI_DIST=1.8, PROTEGGI_GIRO=1.2, TESTA_GIRO=1.1;
+// v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): quanto del giro delle
+// spalle nella palla protetta (e nel busto del rigore) seguono anche bacino e gambe. Prima la torsione era registrata con il segno
+// opposto al giro davvero dato alle spalle: il bacino girava il doppio dalla stessa parte (−132° con le spalle a −62°) e all'avvio del
+// tiro tornava indietro di 94° in un fotogramma (tests/rotazione-tiro.mjs). Solo disegno.
+export const GIRO_BACINO_VISTA=0.4;
 // onda del corpo in nuotata (rad): ampiezza a piena velocità, in più quando si è trattenuti, ritardo tra spalle, bacino e gambe
 export const ONDA={ nuoto:0.11, presa:0.16, ritardo:0.95 };
 const CARICA_VISTA={
@@ -509,7 +514,8 @@ function articolaVista(p,J,T,t,gestoVista,dt){
       if(Math.abs(giro)>0.01){ const c=mix3(V.sL,V.sR,0.5), cs=Math.cos(giro), sn=Math.sin(giro);
         const ruota=v=>{ const x=v[0]-c[0], z=v[2]-c[2]; v[0]=c[0]+x*cs-z*sn; v[2]=c[2]+x*sn+z*cs; };
         for(const key of ['sR','sL','eR','eL','hR','hL']) ruota(V[key]); ruota(V.head);
-        T.torsioneVista=(T.torsioneVista||0)+giro; }
+        // le spalle girano di −giro attorno alla verticale (ruota): la torsione rispetto al bacino ha lo stesso segno (v1.06)
+        T.torsioneVista=(T.torsioneVista||0)-giro*(1-GIRO_BACINO_VISTA); }
       // Testa verso la porta e collo entro il proprio limite durante la rotazione.
       if(o){ const g=[goalX(p.team)-p.x,-p.z], gl=Math.hypot(g[0],g[1])||1, ga=(g[0]*p.fx+g[1]*p.fz)/gl, gz=(-g[0]*p.fz+g[1]*p.fx)/gl;
         const versoPorta=clamp(Math.atan2(gz,ga),giro-TESTA_GIRO,giro+TESTA_GIRO);
@@ -528,7 +534,7 @@ function articolaVista(p,J,T,t,gestoVista,dt){
           if(Math.abs(giro)>0.01){ const c=mix3(V.sL,V.sR,0.5), cs=Math.cos(giro), sn=Math.sin(giro);
             const ruota=v=>{ const x=v[0]-c[0], z=v[2]-c[2]; v[0]=c[0]+x*cs-z*sn; v[2]=c[2]+x*sn+z*cs; };
             for(const key of ['sR','sL','eR','eL','hR','hL']) ruota(V[key]);
-            T.torsioneVista=(T.torsioneVista||0)+giro; T.testaGiro=0; } }
+            T.torsioneVista=(T.torsioneVista||0)-giro*(1-GIRO_BACINO_VISTA); T.testaGiro=0; } }
         braccio(lato,add3(pl,[0,sopra?0.10:-0.09,0]),locale([-0.35,-0.25,1]),locale(sopra?[0.1,-1,0.05]:[0.1,1,0.05]),sopra?0.15:-0.25,1-e);
         T.pallaInAcqua=1-e; T.rigoreAcqua=pl; return V; }
       if(fight.active&&fight.boa===p&&fight.def){ const q=fight.def, dx=q.x-p.x, dz=q.z-p.z, l=Math.hypot(dx,dz)||1;

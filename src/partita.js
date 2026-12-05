@@ -8,7 +8,7 @@ import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, clos
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { endMatch } from './menu.js';
-import { RIGORE_TIRO, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, timeout } from './regole.js';
+import { RIGORE_TIRO, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -64,6 +64,9 @@ function aggiornaMovimentiSuFallo(dt){
       continue;
     }
     if(p===ctrl){
+      // v1.06: senza levetta il difensore di Ale che ha fatto fallo si allontana da solo durante il fischio
+      const via=Math.hypot(inp.x||0,inp.z||0)<0.2?targetDopoFallo(p,true):null;
+      if(via){ muoviVerso(p,via,dt); continue; }
       const g=aiutoGuida(p,inp.x,inp.z);movePlayer(p,g[0],g[1],inp.sprint,dt);continue;
     }
     // Niente contrasti, passaggi o tiri nuovi prima della ripresa: continuano solo
