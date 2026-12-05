@@ -17,7 +17,7 @@ Campione accoppiato successivo: otto partite ITA–HUN, quattro tempi da480s, se
 
 Riferimento completo:19,3125gol e44,375tiri per squadra; conversione43,5211%, espulsioni22,3125 e rigori3,0625. Questi sono numeri del gioco di partenza, non obiettivi da rendere veri tramite modifiche alle regole. Il denominatore storico delle superiorità conta esclusioni e non opportunità censite: la percentuale non è una misura indipendente della lettura tattica.
 
-Il candidato, le suite complete, l'aspetto e la CI sono ancora da concludere al momento della preparazione del checkpoint. Gli esiti reali definitivi e il workflow sull'ultimo SHA sono nella PR. Il confronto delle immagini locale resta bloccante e viene ispezionato; non vengono abbassate soglie o alterati riferimenti per farlo passare. Le sei gare standard si eseguono una sola volta nella CI finale, usando `verifica --partite=0` in locale.
+Il campione del candidato è concluso; le suite complete, l'aspetto e la CI sono ancora da concludere al momento della preparazione del rapporto. Gli esiti reali definitivi e il workflow sull'ultimo SHA sono nella PR. Il confronto delle immagini locale resta bloccante e viene ispezionato; non vengono abbassate soglie o alterati riferimenti per farlo passare. Le sei gare standard si eseguono una sola volta nella CI finale, usando `verifica --partite=0` in locale.
 
 Otto incontri non dimostrano un equilibrio generale o la significatività di piccoli scarti. FPS su iPhone fisico, naturalezza osservata su lunghe sessioni e qualità professionale restano da valutare.
 
