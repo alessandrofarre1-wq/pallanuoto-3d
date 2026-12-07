@@ -18,6 +18,8 @@ già nel gioco, cosa resta da fare e cosa tocca; in fondo c'è l'ordine proposto
 | F | Dopo un fallo da espulsione niente tiro diretto dentro i 6 metri | v1.11 | da fare |
 | G | «Alza e tira» dopo un fallo semplice fuori dai 6 metri | v1.11 | da fare |
 | H | Rigore «arcade» con l'inquadratura sulla porta | v1.13 | da fare |
+| I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.10 (prova dei tasti), v1.14 | da fare |
+| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.10 (Shift), v1.14 | da fare |
 
 ## A. Cariche più lunghe e finte durante la carica
 **Ale:** «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il giocatore che prende la
@@ -146,7 +148,7 @@ continuo, altrimenti è controfallo - in questi casi è possibile che il difenso
 avvicina o contrasta toccandolo il giocatore che attacca)»
 
 **Oggi:**
-- nel gioco la linea del tiro diretto è quella dei 6 metri (regole 2026; i 5 metri sono la linea del rigore): da confermare con Ale;
+- nel gioco la linea del tiro diretto è quella dei 6 metri (regole 2026; i 5 metri sono la linea del rigore). **Ale, 7 dicembre: si tengono i 6 metri;**
 - fuori dai 6 m si può tirare subito, ma il computer con un tiro libero sembra passare quasi sempre (`ia.js`): da misurare quanti
   tiri liberi diventano un tiro;
 - il controfallo per chi si ferma a braccio carico c'è solo nel rigore (`controfalloRigore`);
@@ -177,12 +179,46 @@ torna ad essere quella normale.»
 - in difesa si sceglie dove e quando si tuffa il portiere; i Riflessi danno più tempo;
 - il computer segue la stessa regola;
 - dopo il tiro torna la regia normale: rete, parata o rimbalzo come oggi;
-- probabilmente vale anche nella serie finale dei tornei.
+- vale anche nella serie finale dei tornei (deciso da Ale).
 
 **Decisioni da segnare come superate quando si fa:** «nessun minigioco di precisione» (Comandi) e «regia unica», per il solo
 rigore. La procedura regolamentare (schieramento, fischio, controfallo) resta.
 
 **Tocca:** lo spunto 16. È grande: una versione da sola.
+
+**Deciso da Ale il 7 dicembre:** va bene il mirino che si stringe con TIRO al momento giusto; i rigori si giocano sempre così,
+anche nella serie finale dei tornei; quando tocca parare Ale comanda il portiere (dove e quando si tuffa).
+
+## I. Controller tipo Backbone (BB-02 e simili)
+**Ale:** «Vorrei che il gioco fosse compatibile anche per controller tipo Backbone Gamepad BB-02 (o affini) quindi bisogna studiare
+meglio i controlli - con quel tipo di gamepad si può rendere più complesso il gioco e coprire anche combinazioni di tasti (è un
+tema da affrontare, non ho la soluzione per ora)»
+
+**Oggi:** il controller (il gamepad letto dal browser, `input.js`) usa la stessa logica della tastiera. Da qui non si può provare
+un Backbone vero, e su iPhone alcuni tasti (quello del Backbone, la cattura dello schermo, forse il menu) li tiene il sistema o
+l'app Backbone.
+
+**Da fare:**
+1. **v1.10, piccolo:** una «prova dei tasti» nelle Opzioni. Ale preme ogni tasto del suo Backbone e il gioco mostra cosa riceve
+   (tasti, levette, grilletti), così si sa quali tasti si possono usare davvero.
+2. **v1.14:** uno schema dei comandi per il gamepad da approvare con Ale, quando ci sono già le novità di C, D e H. Idee da
+   studiare:
+   - levetta destra per la direzione della finta e per la mira, anche nel rigore;
+   - grilletti graduali per la potenza del tiro e per lo sprint;
+   - un tasto tenuto premuto più un altro per le chiamate degli schemi, il tasto della boa e il time-out;
+   - croce per i cambi.
+3. Prova sul Backbone di Ale prima di chiudere.
+
+## J. Tastiera del PC
+**Ale:** «Anche per tastiera del pc vanno sistemati i tasti, ora per esempio lo shift schiacciato ripetutamente per gli scatti
+provoca un alert per lo shortcut e da fastidio al gioco»
+
+**Oggi:** lo sprint è su Shift, a tocchi. Premendo Shift cinque volte di fila il sistema apre la finestra dei «tasti permanenti»
+(Windows; anche il Mac, se l'opzione è attiva), e il gioco non può impedirlo.
+
+**Da fare:**
+- **v1.10:** spostare lo sprint da Shift a un altro tasto (proposta: S, accanto a D del passaggio), da confermare con Ale;
+- **v1.14:** rivedere tutti i tasti insieme allo schema del controller, con una tabella da approvare.
 
 ## Già in lista prima (da non perdere)
 - **Consegna di Codex:** fatto il punto 1 dell'ordine (movimenti e orientamento, v1.09). Restano:
@@ -200,13 +236,15 @@ rigore. La procedura regolamentare (schieramento, fischio, controfallo) resta.
   - nel disegno, dieci uscite dal dorso con la testa che si sposta ancora di 9-18 cm in un fotogramma;
   - nel gioco, lo sfarfallio tra disteso e dritto (37,5 al minuto) e i giri del fronte a 630°/s.
 
-## Ordine proposto (da confermare con Ale)
-1. **v1.10 — A e B:** cariche più lunghe con le finte e gli stili di finta; TIRO e SPRINT più distanti.
+## Ordine di lavoro (confermato da Ale il 7 dicembre)
+1. **v1.10 — A, B, J e il primo passo di I:** cariche più lunghe con le finte e gli stili di finta; TIRO e SPRINT più distanti;
+   sprint fuori da Shift; prova dei tasti del controller nelle Opzioni.
 2. **v1.11 — F e G:** tiri liberi: niente tiro diretto dentro i 6 m dopo un'espulsione; alza e tira con controfallo ed espulsione
    del difensore che si avvicina. Se Ale preferisce, F (un errore di regola) può passare davanti da solo.
 3. **v1.12 — C e D:** scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out.
 4. **v1.13 — H:** rigore arcade.
-5. Poi il punto 2 della consegna, la tattica in parità, il punto 3 e il ritmo.
+5. **v1.14 — I e J:** comandi per il controller (Backbone e simili) e tutti i tasti della tastiera.
+6. Poi il punto 2 della consegna, la tattica in parità, il punto 3 e il ritmo.
 
 E (telecronaca) va in parallelo, appena Ale dà l'ok alle nuove voci; può farla Codex.
 
@@ -218,8 +256,10 @@ E (telecronaca) va in parallelo, appena Ale dà l'ok alle nuove voci; può farla
   `sonda-rotazione-tiro`, `sonda-finte`.
 
 ## Cosa serve da Ale
-- Confermare o cambiare l'ordine.
-- **G:** l'alza e tira vale da fuori i 5 o i 6 metri?
-- **H:** quale gesto di precisione preferisce, e se vale anche nella serie finale.
+- **J:** confermare il tasto nuovo dello sprint (proposta: S).
+- **I:** quando c'è la prova dei tasti, premere ogni tasto del Backbone e dire cosa compare.
 - **E:** l'ok al costo delle nuove voci, e chi le fa.
 - **A** (se possibile): una registrazione a 60 fotogrammi al secondo di un tiro di polso e di un passaggio con l'avversario addosso.
+
+**Risposte di Ale del 7 dicembre:** ordine confermato; alza e tira da fuori i 6 metri; rigore arcade con il mirino, sempre (anche
+nella serie finale dei tornei), con il portiere comandato da Ale quando tocca parare.

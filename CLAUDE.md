@@ -676,6 +676,6 @@ fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Idea di Ale 
 gestisce la direzione della palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta» (da fare più avanti,
 non ora). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
 Spunti di Ale del 5-7 dicembre, oltre ai 20 punti (finte nella carica e stili di finta, TIRO e SPRINT più distanti, tattica nella
-scheda Tattica, menu tra i tempi e al time-out, telecronaca, tiro libero dopo un'espulsione, alza e tira, rigore arcade): elenco,
-stato e ordine proposto in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.10: finte nella carica e tasti).
+scheda Tattica, menu tra i tempi e al time-out, telecronaca, tiro libero dopo un'espulsione, alza e tira, rigore arcade, controller tipo Backbone, tasti della tastiera): elenco,
+stato e ordine confermato da Ale in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.10: finte nella carica e tasti).
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
