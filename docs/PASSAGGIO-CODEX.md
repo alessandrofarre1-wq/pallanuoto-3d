@@ -1,5 +1,8 @@
 ## Passaggio v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 
+Spunti di Ale del 5-7 dicembre 2026, oltre ai 20 della consegna, con l'ordine proposto:
+[spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md). Se Ale lo decide, la telecronaca (punto E) può farla Codex.
+
 Punto 1 della consegna (`gameplay/CONSEGNA-CLAUDE-SPUNTI.md`, stato aggiornato lì), solo disegno: partita identica alla v1.07 e
 regione POSE di `computePose` invariata (impronta `bd1833d8…`). Base consegna `67f875a`, poi unito il main `3f9bc4c` con la v1.08
 di Codex (installazione come app) senza toccarla; package 1.9.0. Da conservare: `dorsoVista`/`DORSO_VISTA` fuori dalla regione POSE

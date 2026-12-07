@@ -36,6 +36,10 @@ Non ripristinare il vecchio crossZ perturbato per la lettura del portiere, le in
 4. **Ritmo e bilanciamento:** diagnosticare perché le azioni sono troppe e brevi, misurando scelte, tempi e disponibilità dei ricevitori. Non abbassare mira, potenza o arbitro per nascondere decisioni sbagliate. Proporre ad Ale una scelta concreta quando serve cambiare un comportamento tattico o un controllo già concordato.
 5. Solo dopo gli aspetti del nucleo: fatica più profonda, profili specialistici e reazioni contestuali. Le modalità P2/P3 rimangono in coda.
 
+**Aggiornamento del 7 dicembre 2026 (Ale):** nuovi spunti oltre ai 20 (finte nella carica e stili di finta, tasti TIRO/SPRINT,
+tattica nella scheda Tattica e menu tra i tempi, telecronaca, tiri liberi, rigore arcade), con l'ordine proposto, in
+[spunti-ale-dicembre-2026](../proposte/spunti-ale-dicembre-2026.md).
+
 ## I 20 spunti: stato, lavoro e verifica
 
 Le priorità P0–P3 sono quelle della proposta. Non significano che il sistema sia assente o che occorra riscriverlo.
