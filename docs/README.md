@@ -2,6 +2,9 @@ Ultima versione di lavoro: [v1.09 — corpo più naturale: uscita dal dorso, pal
 protetto](versioni/v109-corpo-naturale.md). Solo disegno (partita identica), primo punto della
 [consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md), con sequenze vere prima e dopo.
 
+Piano di lavoro dopo la v1.09, con gli spunti di Ale del 5-7 dicembre 2026 oltre ai 20 della consegna:
+[spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md).
+
 Versioni precedenti: [v1.08 — installazione come app](versioni/v108-installazione-pwa.md) (Codex);
 [v1.07 — portiere, parità e integrazione della PR89](versioni/v107-portiere-parita-integrazione.md) (Codex);
 [v1.06 — mani delle esultanze, niente giro prima del tiro, chi fa fallo si allontana](versioni/v106-mani-tiro-espulsioni.md);
