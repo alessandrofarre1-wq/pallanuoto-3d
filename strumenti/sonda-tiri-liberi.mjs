@@ -42,7 +42,7 @@ async function partita(k) {
       // gol dei tiri diretti dopo un fischio (entro 3 s dal tiro)
       attesaGol = attesaGol.filter(a => { if (a.t.score > a.s) { a.r.gol = true; return false; } return g.time - a.t0 < 3; });
       if (B.state === 'flight' && B.revisioneTiro !== rev) { rev = B.revisioneTiro;
-        if (B.kind === 'shot' && B.shooter && !B.shooter.isGK) tiri.push({ fintato: (B.shooter.fakeCount || 0) > 0, carica: !!B.shooter.tiroConFintaCarica }); }
+        if (B.kind === 'shot' && B.shooter && !B.shooter.isGK) { const fintato = (B.shooter.fakeCount || 0) > 0; tiri.push({ fintato, carica: fintato && !!B.shooter.tiroConFintaCarica }); } }
       const h = B.state === 'held' ? B.holder : null;
       // nuove espulsioni: chi ha la palla della squadra che subisce il fallo batte
       for (const p of H.allPlayers) {

@@ -121,6 +121,7 @@ try{
       for(const [prof,valore,atteso] of [[7.2,.05,true],[7.2,.99,false],[5,.05,false]]){
         const {c,d}=setup(dir,prof);a.human=false;
         R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;d.z=3;d.x=c.x;
+        for(const q of o.players)if(!q.isGK&&q!==d)q.z=q.z>=0?Math.max(q.z,4):Math.min(q.z,-4);      // linea di tiro libera
         window.__rndValore=valore;IA.aiCarrier(c,1/60);window.__rndValore=.5;
         const alza=c.motivoTiro==='alza e tira'&&!!c.act&&c.act.kind!=='fake'&&c.act.kind!=='pass';
         check(`alza e tira computer ${prof} m caso ${valore} ${dir}: ${atteso?'tira subito':'non tira'}`,alza===atteso,{motivo:c.motivoTiro,act:c.act?.kind});
