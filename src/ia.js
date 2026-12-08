@@ -925,7 +925,7 @@ function fintaNellaCarica(p,power){
   if(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))>F.giro) return false;
   if(rnd()>=(F.quota[stileFinta(p.scheda)]??0)) return false;
   const f=fintaDi(p);
-  if(!startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p))) return false;
+  if(startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p))===false) return false;      // startAct dice solo il rifiuto (false)
   const a=p.act, ritorno=a.recupero-a.ferma;
   a.combo=true;
   a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{

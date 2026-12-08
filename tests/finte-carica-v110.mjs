@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.argv.includes('--no-build')) await build({ root: ROOT, logLevel: 'warn' });
-const server = await preview({ root: ROOT, logLevel: 'warn', preview: { port: 4351, host: '127.0.0.1' } });
+const server = await preview({ root: ROOT, logLevel: 'warn', preview: { port: 4401, host: '127.0.0.1', strictPort: true } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const pg = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errori = []; pg.on('pageerror', e => errori.push(e.message));
@@ -103,7 +103,8 @@ const combo = async stile => {
       if (p.act && p.act !== a && !tiro) tiro = { kind: p.act.kind, t: g.time - t0, wind: p.act.wind };
       if (p.act === null && !tiro) decisioni++;
       if (H.ball.state === 'flight' && H.ball.shooter === p) rilascio = { t: g.time - t0, kind: H.ball.kind };
-      girata = Math.max(girata, Math.abs(Math.atan2(fx * p.fz - fz * p.fx, fx * p.fx + fz * p.fz)) * 60); fx = p.fx; fz = p.fz;
+      // il limite del giro (GIRO_TIRO) vale finché la palla è in mano: dopo il rilascio il corpo riparte libero (v1.06)
+      if (H.ball.holder === p) girata = Math.max(girata, Math.abs(Math.atan2(fx * p.fz - fz * p.fx, fx * p.fx + fz * p.fz)) * 60); fx = p.fx; fz = p.fz;
       if (gk.giuntiVista && p.act === a) testaMax = Math.max(testaMax, gk.giuntiVista.head[1]);      // solo nella finta: poi sale per il tiro
     }
     return { ...out, picco, tiro, rilascio, decisioni, girata: +girata.toFixed(2), salto: gk.saltoFinta > -9 ? +(gk.saltoFinta - t0).toFixed(3) : null,
@@ -162,21 +163,25 @@ const mista = await pg.evaluate(() => {
 prova(mista.every((f, i) => i === 0 || f.piegato !== mista[i - 1].piegato && Math.abs(f.largo - mista[i - 1].largo) > 0.4) && mista.every(f => f.piegato === f.largo < 0.5),
   `mista: alterna larga a braccio teso e stretta a braccio piegato (${mista.map(f => `${f.largo} ${f.piegato ? 'piegato' : 'teso'}`).join(' → ')})`);
 await prepara(1, false, 'polsoTeso');
+// come finte-v087: il giocatore resta fermo e dritto (oriz 0) a ogni fotogramma; mano e palmo dalle ossa disegnate
 const polso = await pg.evaluate(() => {
-  const H = window.__pallanuoto, p = H.teams[1].players[4];
-  window.__salta(30);
-  H.prova.startAct(p, 'fake', 0.16, () => {}); const a = p.act;
-  const rel = () => { const V = p.giuntiVista; return [0, 1, 2].map(k => V.hR[k] - V.sR[k]); };
+  const H = window.__pallanuoto, g = H.game, t = H.teams[1], p = t.players[4];
+  const x0 = p.x, z0 = p.z, tieni = () => { p.x = x0; p.z = z0; p.fx = t.dir; p.fz = 0; p.vx = p.vz = 0; p.oriz = 0; p.decideT = 99; };
+  for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
+  p.fakeCount = 0; H.prova.startAct(p, 'fake', 0.16, () => {}); const a = p.act;
+  const C = p.mesh.corpo, presa = C.prese.D, spalla = C.ossa.bracD, q = presa.quaternion.clone(), vp = presa.position.clone(), vs = presa.position.clone();
   let mano0 = null, mano = 0, palmoMin = 9, palmoMax = -9;
   for (let i = 0; i < 80 && p.act === a; i++) {
-    window.__salta(1);
-    if (a.t < a.wind) continue;
-    const r = rel(); if (!mano0) mano0 = r; mano = Math.max(mano, Math.hypot(r[0] - mano0[0], r[1] - mano0[1], r[2] - mano0[2]));
-    const n = p.palmi?.nR; if (n) { const y = n[1] / Math.hypot(...n); palmoMin = Math.min(palmoMin, y); palmoMax = Math.max(palmoMax, y); }
+    tieni(); window.__salta(1);
+    if (a.t < a.wind + 0.03) continue;
+    presa.getWorldPosition(vp); spalla.getWorldPosition(vs); presa.getWorldQuaternion(q);
+    const r = [vp.x - vs.x, vp.y - vs.y, vp.z - vs.z]; if (!mano0) mano0 = r;
+    mano = Math.max(mano, Math.hypot(r[0] - mano0[0], r[1] - mano0[1], r[2] - mano0[2]));
+    const n = C.normaliPrese.D.clone().applyQuaternion(q).normalize(); palmoMin = Math.min(palmoMin, n.y); palmoMax = Math.max(palmoMax, n.y);
   }
-  return { mano: +(mano * 1.1).toFixed(3), palmo: +(palmoMax - palmoMin).toFixed(2) };
+  return { mano: +mano.toFixed(3), palmo: +(palmoMax - palmoMin).toFixed(2), su: +palmoMax.toFixed(2), giu: +palmoMin.toFixed(2) };
 });
-prova(polso.mano < 0.12 && polso.palmo > 0.8, `solo polso: la mano si sposta ${polso.mano} m, il palmo gira (${polso.palmo} sulla verticale)`);
+prova(polso.mano < 0.12 && polso.palmo > 0.8, `solo polso: la mano si sposta ${polso.mano} m rispetto alla spalla, il palmo gira da ${polso.su} a ${polso.giu} sulla verticale`);
 
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.slice(0, 3).join(' | ') : ''}`);
 await browser.close(); await server.close();
