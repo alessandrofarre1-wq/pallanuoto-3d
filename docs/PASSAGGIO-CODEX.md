@@ -7,6 +7,13 @@ dietro la testa): misure e domande per Ale nel [rapporto](versioni/v111-finte-ca
 `updateActs` (`tiri.js`, il tiro del seguito parte a metà del ritorno del braccio); gli stili `mista`, `dietro` e `polsoTeso` e il
 `braccioFisso` in `finte.js`; `prova-tasti.js` (mentre è aperta il controller non comanda il gioco); sprint su S; TIRO e SPRINT a
 26 px. `startAct` risponde solo `false` (rifiutato): controllare `=== false`, non `!startAct`. Prova `npm run finte-carica` in CI.
+Dalle prove della CI: in `aiCarrier` il blocco `versoPorta` (niente scelta generica del tiro prima di `VANTAGGIO.punta` o
+`VANTAGGIO.unoZero` senza nessuno davanti), in `contropiedePortatore` la distanza di lato dal compagno che nuota davanti e in
+`scattoUtile` lo scatto di chi sta davanti a chi porta palla (prova `attacco`). Prove adeguate, asserzioni invariate: `finte`
+(scene con gli stili «di spalla» e «mezza», perché la regola dei 70 e degli 85 su 100 vale per gli stili senza verso o braccio
+fisso), `finte-mano` («braccio teso e piegato» della mista), `ritmo-attacco` (partita nuova prima di ognuno dei due finali, come
+`rigori-finali`: prima il secondo ereditava i cambi del primo). Il finale sotto di due è un solo seme di un fatto che riesce tre
+volte su quattro (29/40 nella v1.11, 32/40 nella v1.09): una prova su più semi sarebbe più solida.
 Nel piano (`proposte/spunti-ale-dicembre-2026.md`) le versioni scalano di uno: prossimo v1.12 (F e G, tiri liberi).
 
 ## v1.10 — icona illustrata

@@ -13,8 +13,18 @@
 - Braccio della finta dal marchio di fabbrica 85 volte su 100 (v0.87) → in ogni finta negli stili descritti da Ale (`braccioFisso`).
 - Portiere che abbocca a una finta: per 1,1 s para 0,25 in meno → con la finta dietro la testa abbocca una volta e mezza più spesso,
   per 0,9 s para 0,4 in meno e nel disegno salta (`FINTA_DIETRO`).
+- Verso della finta: quello preferito 70 volte su 100 per tutti (v0.87) → per gli stili senza un verso fisso; la larga va sempre
+  verso l'esterno, quella dietro la testa sempre avanti e indietro (le prove della v0.85 e della v0.87 misurano la regola dei 70 e
+  degli 85 su 100 con gli stili «di spalla» e «mezza»).
 - Sprint da tastiera su Shift → S.
 - TIRO e SPRINT sul touch a 8 px l'uno dall'altro → 26 px.
+- Chi punta la porta senza nessuno davanti (in vantaggio o nel 1 contro 0 della controfuga) poteva fintare e tirare con la scelta
+  generica del tiro già da 6-8 m → non prima di 4,6 m in vantaggio (`VANTAGGIO.punta`) e di 5,4 m nel 1 contro 0
+  (`VANTAGGIO.unoZero`), salvo un difensore che lo raggiunge da dietro entro 1,6 m (prova `npm run attacco`).
+- Ripartenza: chi porta palla lontano dalla porta, aggirando un difensore, poteva scivolare nella corsia del compagno che gli nuota
+  davanti → oltre 12 m dalla porta resta ad almeno 2,4 m di lato da lui (`contropiedePortatore`, `TRANSIZIONE.separa`).
+- Ripartenza: scatta solo chi può guadagnare un vantaggio (v0.67, scelta di Ale) → scatta anche chi sta davanti al compagno con la
+  palla, nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58: nessuno intorno a chi porta palla; `scattoUtile`).
 
 ## v1.10 — icona dell'app
 

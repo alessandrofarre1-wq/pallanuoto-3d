@@ -316,7 +316,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   fino a 4,6 m, senza difensori davanti si tira lì (prima se un difensore raggiunge da dietro), la palla va solo avanti al compagno libero
   più vicino alla porta quando il difensore viene addosso; niente costruzione dei 18 s. Lancio lungo (seconda apertura del manuale FIN,
   `TRANSIZIONE.lungo`): portiere e chi porta palla in controfuga lanciano al compagno almeno 6 m più avanti, senza difensori davanti e
-  libero di 2,5 m, entro 17 m.
+  libero di 2,5 m, entro 17 m. v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la sua finta) non
+  parte prima di 4,6 m, nel 1 contro 0 della controfuga prima di 5,4 m (`VANTAGGIO.unoZero`), salvo un difensore che raggiunge da
+  dietro entro 1,6 m; prima poteva partire per caso da 6-8 m.
 - Centroboa del computer nella lotta (v0.81, `CENTRO_PALLA`): ogni 0,45-0,85 s, dopo 0,4 s beduina o sciarpa (30%), dopo 0,6 s
   girata (15%), dopo 1,8 s scarico; girato verso la porta con il marcatore ancora nella lotta aspetta 0,45 s prima di tirare (se il
   marcatore rientra si torna alla lotta); girato e libero tira subito (decisione v0.69 conservata).
@@ -335,7 +337,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   nell'attacco schierato (`entrate.js` `occupaPosti`); le aperture del portiere usano il posto occupato. In viaggio ali a 6 m e mezzi a
   3 m dal centro, il punto 3 m dietro il centroboa (2 m di lato se gli è alla pari), compagni a 2,4 m in transizione (fuori 1,6 m); chi
   porta palla lontano dalla porta resta nella sua corsia e aggira il difensore davanti da 2,6 m. Nessun appoggio vicino a chi porta palla
-  (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante.
+  (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante. v1.11 (prova `npm run attacco`): oltre 12 m dalla
+  porta chi porta palla resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti entro 6 m (`contropiedePortatore`), e chi gli
+  sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`).
 - Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
   di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
   volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e

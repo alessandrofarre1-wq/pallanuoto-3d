@@ -294,6 +294,14 @@ chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca
   più spesso e salta (disegno).
 - Sprint da tastiera su Shift → S.
 - TIRO e SPRINT sul touch a 8 px → 26 px.
+- Verso della finta preferito 70 volte su 100 per tutti (v0.87) → per gli stili senza un verso fisso (larga sempre verso l'esterno,
+  dietro la testa sempre avanti e indietro).
+- Chi punta la porta senza nessuno davanti poteva fintare e tirare con la scelta generica già da 6-8 m → non prima di 4,6 m in
+  vantaggio e di 5,4 m nel 1 contro 0 della controfuga, salvo un difensore che lo raggiunge da dietro (§10).
+- Ripartenza: chi porta palla poteva scivolare nella corsia del compagno che gli nuota davanti → oltre 12 m dalla porta resta ad
+  almeno 2,4 m di lato da lui (§10).
+- Ripartenza: scatta solo chi può guadagnare un vantaggio (v0.67, scelta di Ale) → scatta anche chi sta davanti a chi porta palla,
+  nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58; da confermare con Ale, §13).
 
 ## 13. Non fatto, domande per Ale
 - **Tocco di TIRO**: resta un tiro rapido di polso, senza finta. Una finta dura almeno 0,7 s: un tocco che finta non sarebbe più un
@@ -306,6 +314,10 @@ chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca
 - Le quote delle finte per stile, il salto del portiere e quanto para meno sono stime, non misure di partite vere.
 - La finta nella carica non vale sui tiri sulla sirena (meno di 2,5 s), al volo, sulle occasioni chiare, in entrata e del
   centroboa: lì si tira subito come prima.
+- **Scatto in ripartenza** (§10): chi sta davanti al compagno con la palla nella sua corsia ora scatta per lasciargli spazio, anche
+  se il difensore vicino gli toglie il vantaggio (prima, scelta di Ale della v0.67, scattava solo chi poteva guadagnarlo). *Va bene?*
+- Il finale sotto di due di `ritmo-attacco` è un solo seme di un fatto che riesce tre volte su quattro: una prova su più semi sarebbe
+  più solida (non fatta, è una prova di Codex).
 - FPS su iPhone vero: da provare con `?fps` (gli oggetti disegnati non cambiano).
 - Prossimo: v1.12 (spunti F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori
   dai 6 m).
