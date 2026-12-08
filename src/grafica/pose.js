@@ -400,8 +400,9 @@ export function formaFinta(p,a){
   // v0.87: il braccio è quello del marchio di fabbrica del giocatore (firmaFinta), FINTA_FIRMA.braccio volte su 100
   const mio=firmaFinta(p.scheda).piegato, st=fintaDi(p);
   // v1.10: la finta mista decide il braccio a ogni finta nel gioco (a.piegato: piegato nella stretta, teso nella larga); quella di solo
-  // polso resta sempre a braccio teso
-  f={ largo:a.largo??forzata?.largo??0.5, piegato:forzata?forzata.piegato:st.soloPolso?false:a.piegato??(rndGrafica()<FINTA_FIRMA.braccio?mio:!mio) };
+  // polso resta sempre a braccio teso; negli stili descritti da Ale (braccioFisso: larga, a raffica, dietro la testa) il braccio del
+  // marchio di fabbrica vale in ogni finta
+  f={ largo:a.largo??forzata?.largo??0.5, piegato:forzata?forzata.piegato:st.soloPolso?false:a.piegato??(st.braccioFisso||rndGrafica()<FINTA_FIRMA.braccio?mio:!mio) };
   formeFinta.set(a,f); return f;
 }
 // ricezione (v0.63): chi aspetta un passaggio gira la testa verso la palla in volo, fino a RICEZIONE_TESTA rad

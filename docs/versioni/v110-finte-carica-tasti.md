@@ -1,0 +1,165 @@
+# v1.10 — Finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti
+
+## Richiesta
+Ale (5-7 dicembre 2026), dopo la v1.09:
+> «Secondo me lo puoi anche far fintare nel mentre che gestisce la direzione della palla. [...] attualmente il giocatore che prende
+> la palla in mano per tirare non finta.»
+
+> «Puoi anche associare diverse finte ai giocatori - chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il
+> braccio teso o chi fa movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi utilizza dei movimenti
+> portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il portiere"), chi finta
+> solo di polso con il braccio teso.»
+
+> «a volte mi capita di sfiorare il tasto tiro quando voglio scattare. Puoi distanziarli leggermente in modo che non abbia questo
+> problema?»
+
+> «Vorrei che il gioco fosse compatibile anche per controller tipo Backbone Gamepad BB-02 (o affini) [...] Anche per tastiera del pc
+> vanno sistemati i tasti, ora per esempio lo shift schiacciato ripetutamente per gli scatti provoca un alert per lo shortcut e da
+> fastidio al gioco.»
+
+Gli spunti e l'ordine di lavoro, confermati da Ale («Si ok», «Si», «Si va bene»), sono in
+[spunti-ale-dicembre-2026](../proposte/spunti-ale-dicembre-2026.md): la v1.10 fa **A** (cariche più lunghe, finta nella carica, stili
+di finta), **B** (TIRO e SPRINT più distanti), **J** per lo Shift (sprint su un altro tasto) e il primo passo di **I** (prova dei
+tasti del controller). La proposta delle cariche più lunghe viene dalla v1.09 (§11 del rapporto: «da decidere con Ale»).
+
+Base: main `e9458b0` (PR #92, v1.09). Il ramo della sessione (`claude/gracious-rubin-rcvklk`) aveva già la v1.09 unita e non si
+poteva riscrivere: il lavoro sta sul ramo nuovo `claude/v110-finte-tasti-179671412117013`. Il codice corrisponde alla memoria;
+nessun ramo `codex/*` più recente di main.
+
+**Cambia la partita** (cariche, finta nella carica, portiere): misure prima e dopo nel §8.
+
+## 1. Misura di partenza (v1.09)
+`npm run taratura -- --partite=16` (ITA–HUN, 480 s per tempo, tre alla volta):
+
+| Voce | v1.09 | Vero |
+|---|---:|---:|
+| tiri a squadra | 40,3 | 33 |
+| gol a squadra | 16,6 | 13,3 |
+| tiri in gol | 41,2% | 40% |
+| espulsioni a squadra | 14,7 | 11 |
+| espulsioni dalla lotta al centro | 65,0% | 66% |
+| superiorità trasformate | 46,9% | 52% |
+| rigori a partita | 2,1 | 1,8 |
+| azioni a partita | 73,9 | 50 |
+| parità: durata | 14,1 s | 21 s |
+| parità: gol | 16,6% | 6-19% |
+| parità: tiro sbagliato | 27,5% | 32% |
+| parità: palla persa | 14,1% | 20% |
+| parità: fallo in attacco | 13,0% | 15% |
+| parità: espulsione procurata | 24,7% | 22% |
+| palla in mano | 1,07 s | 0,6-1 s |
+
+`npm run sonda-finte` (2 partite): 113 finte del computer (28,3 a squadra a partita), 98 su 100 da sole; dopo la finta tra 5 e 7 m
+il computer passa l'83% delle volte e tira il 5%. **Dei 162 tiri del computer, solo il 3% arriva dopo una finta nello stesso
+possesso** (è quello che ha visto Ale). Stili: mezza 35 finte, di polso 20, a raffica 20, larga 15, di spalla 12, di bomba 11.
+
+`sonda-rotazione-tiro` (semi 33 e 40): spalle prima del tiro entro 4 m 639°/s di mediana (90%: 955), tiro di polso 329°/s (90%:
+1123), i quattro tiri di polso peggiori a 1017-1197°/s con la carica di 0,04 s. `sonda-naturalezza` (semi 401 e 420): «palla con
+palla · passaggio» 1374 scatti (la palla che salta nella mano all'avvio del passaggio), testa 195, zigzag 36.
+
+## 2. Cariche più lunghe (`CARICHE`)
+Tempo minimo dal comando al braccio carico, da dritti; da chi nuota disteso si aggiunge l'alzata di sempre (`startAct` in
+`tiri.js`: 0,4 × 0,25 s nel passaggio, 0,25 s nei tiri):
+
+| Gesto | Prima | v1.10 |
+|---|---:|---:|
+| passaggio del computer, da dritto | 0,08 s | 0,15 s |
+| passaggio del computer, dal nuoto | 0,18 s | 0,25 s (l'«alzata in 0,25 s» di Ale) |
+| passaggio del giocatore (PASSA, D) | 0,05 s | 0,15 s |
+| tiro di polso del computer | 0,04 s | 0,15 s |
+| TIRO toccato (tiro di polso del giocatore) | 0,04 s dopo il rilascio | il tempo del dito sul tasto conta: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il rilascio |
+
+La frusta resta quella di prima e si aggiunge dopo (0,09 s nel passaggio, 0,11 s nel polso). Numeri in `taratura.js`
+(`CARICHE`), chiamate in `ia.js` (`aiPass`, `aiShoot`, `chiudiFinta`) e `controllo.js` (PASSA, tocco di TIRO).
+
+## 3. Finta nella carica del computer (`FINTA_CARICA`)
+Prima il computer o tirava subito, o fintava come gesto a sé e poi, a braccio tornato carico più 0,2 s, decideva di nuovo: spesso
+passava. Ora il computer che **ha deciso di tirare** con tempo e spazio alza la palla e finta nel suo stile, e il tiro parte da solo
+a metà del ritorno del braccio, senza una nuova decisione (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`):
+- solo per i tiri «con calma» (motivi: pazienza, libero, superiorità, nessuno davanti), entro 9 m dalla porta, nessun avversario di
+  movimento entro 2,2 m, almeno 3 s di possesso e di periodo, nessuna finta prima nello stesso possesso, già girato verso la porta
+  (al massimo 1,2 rad), mai di spalle (beduina, sciarpa);
+- quante volte dipende dallo stile (`FINTA_CARICA.quota`): dietro la testa 85 su 100, mezza 55, larga, a raffica e mista 50, di
+  polso e solo polso 40, di bomba 35, di spalla 25;
+- il tiro è il seguito dello stile: forte, di polso (a raffica, di polso, solo polso) o palombella (di bomba, solo con il portiere
+  fuori); la seconda metà del ritorno della finta è la sua carica (almeno 0,1 s);
+- durante la finta il corpo si gira come nel tiro (al massimo 6 rad/s, `GIRO_TIRO`);
+- se nel frattempo il tiro non è più possibile (pressione, palla persa, tiro libero dentro i 6 m) il computer torna a decidere.
+
+Il giocatore: **TIRO tenuto** fa già le finte continue (v0.76-v0.87) e tira al rilascio; il **tocco** di TIRO resta un tiro rapido
+di polso. Il piano diceva «computer e TIRO toccato», ma una finta dura almeno 0,7 s e un tocco che finta non sarebbe più un tiro
+rapido: la scelta è da confermare con Ale (§12).
+
+## 4. Stili di finta di Ale (`finte.js`)
+Ogni giocatore ha il suo stile, sempre lo stesso (dal suo id e dalle statistiche, v0.55), e il suo marchio di fabbrica (verso,
+larghezza, braccio, v0.87). Gli stili descritti da Ale:
+
+| Ale | Stile | Come |
+|---|---|---|
+| «lento e con movimenti larghi e da sinistra verso destra con il braccio teso» | **larga** (rifatta) | sempre da sinistra a destra (verso l'esterno per un destro, al contrario per un mancino), sempre a braccio teso |
+| «movimenti veloci e stretti con il braccio piegato» | **a raffica** (rifatta) | stretta e veloce, braccio piegato (9 giocatori su 10, poi sempre il suo) |
+| «chi mischia i due movimenti» | **mista** (nuova) | alterna una finta larga a braccio teso e una stretta a braccio piegato; la prima a caso |
+| «portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il portiere")» | **dietro la testa** (nuova) | avanti e indietro, la palla resta quasi ferma 0,14 s a fine accenno; il portiere abbocca una volta e mezza più spesso e **salta** (§5) |
+| «chi finta solo di polso con il braccio teso» | **solo polso** (nuova) | il braccio resta teso, il polso va dal palmo al cielo (a vassoio) al palmo in giù e torna |
+
+Gli stili di prima restano (di polso, mezza, di bomba, di spalla), con i giocatori ridistribuiti: nelle 24 rose (416 giocatori di
+movimento) larga 13%, a raffica 13%, di polso 14%, mezza 13%, di bomba 10%, di spalla 13%, mista 10%, dietro la testa 7%, solo polso
+8%. Chi ha potenza e velocità fa più spesso la mista, potenza e precisione la dietro la testa, precisione senza potenza la solo
+polso. Negli stili descritti da Ale il braccio del marchio di fabbrica vale in ogni finta (`braccioFisso`; negli altri 85 volte su
+100 come dalla v0.87). La scheda del giocatore li mostra («Finta mista · … · braccio teso e piegato»).
+
+## 5. Il portiere che salta (`FINTA_DIETRO`)
+Con la finta dietro la testa il portiere abbocca una volta e mezza più spesso della finta normale (0,45 × qualità × 1,5); quando
+abbocca **salta**: nel disegno esce dall'acqua fino a 22 cm con le braccia alte e ricade in 0,6 s (`articolaVista`, solo disegno), e
+per 0,9 s para 0,4 in meno (finta normale: 1,1 s e 0,25). Il tiro del computer parte mentre ricade (nella prova 0,72 s dopo il
+salto). Stime, non misure.
+
+## 6. TIRO e SPRINT più distanti (B)
+Sul touch TIRO sale di 14 px e SPRINT scende di 4 px (`stile.css`): tra i due 26 px invece di 8, e le zone di tocco (8 px attorno a
+ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `comandi-interfaccia` (iPhone piccolo e grande), foto di
+`verifica`.
+
+## 7. Sprint su S (J) e prova dei tasti (I, primo passo)
+- **Tastiera:** lo sprint a tocchi passa da Shift a **S**, accanto a D del passaggio. Cinque Shift di fila aprono i «tasti
+  permanenti» del sistema, che il gioco non può impedire. Ale può scegliere un altro tasto: il resto della tastiera è nella v1.14.
+- **Controller:** nelle Opzioni c'è **Prova dei tasti** (`prova-tasti.js`): per ogni controller collegato mostra in diretta i tasti
+  (si accendono in oro, con il valore dei grilletti), le levette e gli ultimi tasti premuti, con il nome nella mappatura standard e
+  il comando che oggi usa quel tasto. Serve a sapere quali tasti del Backbone arrivano davvero al gioco (alcuni li tiene il sistema).
+  Mentre è aperta il controller non comanda il gioco.
+
+## 8. Misure dopo
+«MISURE»
+
+## 9. Prova nuova
+`npm run finte-carica` (`tests/finte-carica-v110.mjs`, in CI):
+1. cariche: passaggio del computer 0,15 s da dritto e 0,25 s dal nuoto, del giocatore 0,15 s; TIRO toccato per 1, 3 e 9 fotogrammi:
+   tempo sul tasto più carica 0,15 s, almeno 0,04 s dopo il rilascio;
+2. finta nella carica (stile dietro la testa): finta e tiro in un solo gesto senza nuove decisioni, palla quasi ferma 0,14 s, il
+   tiro parte dopo; il portiere salta (testa più in alto di almeno 12 cm), para 0,4 in meno e il tiro parte entro 0,9 s dal salto;
+   il corpo gira al massimo a 6 rad/s finché la palla è in mano;
+3. a raffica: il tiro dopo la finta è di polso; con un difensore a 1,5 m niente finta;
+4. stili nelle 24 rose: tutti e nove almeno al 3%; larga sempre da sinistra a destra a braccio teso, a raffica a braccio piegato
+   almeno 8 su 10, dietro la testa sempre avanti e indietro; mista che alterna larga a braccio teso e stretta a braccio piegato;
+   solo polso: la mano si sposta meno di 12 cm rispetto alla spalla e il palmo gira da su a giù.
+
+Nella prima prova la finta nella carica non partiva mai: `startAct` non risponde «fatto», risponde solo «rifiutato» (`false`), e
+il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== false`, come fanno tutte le altre chiamate.
+
+## 10. Verifiche
+«VERIFICHE»
+
+## 11. Decisioni superate
+- Cariche: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s da dritti (dal
+  nuoto 0,25 s il passaggio); TIRO toccato 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno 0,04 s dopo il rilascio.
+- Il computer che tira con calma non finta prima (o finta come gesto a sé e poi decide di nuovo) → finta nella carica, nel suo
+  stile, e tiro senza nuova decisione (`FINTA_CARICA`).
+- Stile larga: verso e braccio dal marchio di fabbrica → sempre da sinistra a destra a braccio teso; a raffica: braccio piegato
+  15 giocatori su 100 → 90; tre stili nuovi (mista, dietro la testa, solo polso) e giocatori ridistribuiti tra nove stili.
+- Braccio della finta dal marchio di fabbrica 85 volte su 100 (v0.87) → sempre negli stili descritti da Ale.
+- Portiere che abbocca: per 1,1 s para 0,25 in meno → con la finta dietro la testa per 0,9 s 0,4 in meno, abbocca una volta e mezza
+  più spesso e salta (disegno).
+- Sprint da tastiera su Shift → S.
+- TIRO e SPRINT sul touch a 8 px → 26 px.
+
+## 12. Non fatto, domande per Ale
+«NONFATTO»

@@ -14,16 +14,18 @@
 //   verso = verso fisso dello stile (la larga da sinistra verso destra, cioè verso l'esterno per un destro; la dietro avanti e
 //   indietro), altrimenti il marchio di fabbrica; mista = larghezza della finta stretta e di quella larga, alternate a ogni finta (la
 //   larga a braccio teso, la stretta a braccio piegato; tiri.js startAct); ferma = secondi a palla quasi ferma alla fine dell'accenno,
-//   salto = il portiere che abbocca salta (FINTA_DIETRO in taratura.js); soloPolso = braccio teso, si muove solo il polso (disegno).
+//   salto = il portiere che abbocca salta (FINTA_DIETRO in taratura.js); soloPolso = braccio teso, si muove solo il polso (disegno);
+//   braccioFisso = negli stili descritti da Ale il braccio del marchio di fabbrica vale in ogni finta (negli altri FINTA_FIRMA.braccio
+//   volte su cento, v0.87).
 // FIRMA (scelta di Ale: «piccolo vantaggio»): chiudere la finta con il suo seguito entro FIRMA.entro secondi spiazza un po' di più
 // portiere e difensori (sorpresa del tiro, oppure passaggio più difficile da intercettare). Numeri FIRMA e FINTA_LATO in taratura.js.
 import { game } from './stato.js';
 import { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA } from './taratura.js';      // numeri del bilanciamento
 export { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA };
 export const FINTE=Object.freeze({
-  larga:  { alza:0.03, nome:'larga',      wind:0.20, largo:0.85, piegato:0, verso:'fuori', vista:[-0.50,0.50,0.22], torsione:1.25, pausa:[0.5,0.8],  max:2, seguito:'shot',  scarico:0.3,
+  larga:  { alza:0.03, nome:'larga',      wind:0.20, largo:0.85, piegato:0, braccioFisso:true, verso:'fuori', vista:[-0.50,0.50,0.22], torsione:1.25, pausa:[0.5,0.8],  max:2, seguito:'shot',  scarico:0.3,
             descr:'lenta e larga da sinistra a destra, braccio teso, poi tiro forte' },
-  raffica:{ alza:0, nome:'a raffica',  wind:0.04, largo:0.2, piegato:0.9, vista:[-0.08,0.40,0.10], torsione:0.40, pausa:[0.12,0.25], max:3, seguito:'polso', scarico:0.3,
+  raffica:{ alza:0, nome:'a raffica',  wind:0.04, largo:0.2, piegato:0.9, braccioFisso:true, vista:[-0.08,0.40,0.10], torsione:0.40, pausa:[0.12,0.25], max:3, seguito:'polso', scarico:0.3,
             descr:'veloci e strette, braccio piegato, poi tiro di polso secco' },
   polso:  { alza:0.01, nome:'di polso',   wind:0.09, largo:0.4, piegato:0.75, vista:[-0.16,0.38,-0.08], torsione:-0.9, pausa:[0.25,0.45], max:2, seguito:'polso', scarico:0.25,
             descr:'da destra a sinistra, poi il polso la manda dall’altra parte' },
@@ -35,7 +37,7 @@ export const FINTE=Object.freeze({
             descr:'solo spalla e testa, poi scarico al compagno' },
   mista:  { alza:0.04, nome:'mista',      wind:0.12, largo:0.5, mista:[0.15,0.85], piegato:0.5, vista:[-0.30,0.45,0.16], torsione:0.9, pausa:[0.25,0.5], max:3, seguito:'shot', scarico:0.3,
             descr:'alterna larghe a braccio teso e strette a braccio piegato' },
-  dietro: { alza:0.08, nome:'dietro la testa', wind:0.18, largo:0.6, piegato:0, verso:'avanti', ferma:true, salto:true, vista:[-0.42,0.48,-0.06], torsione:0.6, pausa:[0.05,0.15], max:1, seguito:'shot', scarico:0.1,
+  dietro: { alza:0.08, nome:'dietro la testa', wind:0.18, largo:0.6, piegato:0, braccioFisso:true, verso:'avanti', ferma:true, salto:true, vista:[-0.42,0.48,-0.06], torsione:0.6, pausa:[0.05,0.15], max:1, seguito:'shot', scarico:0.1,
             descr:'palla dietro la testa, avanti e quasi ferma: fa saltare il portiere' },
   polsoTeso:{ alza:0, nome:'solo polso',  wind:0.05, largo:0.1, piegato:0, soloPolso:true, vista:[0.02,0.60,0.08], torsione:0.15, pausa:[0.15,0.3], max:3, seguito:'polso', scarico:0.25,
             descr:'braccio teso, si muove solo il polso' },
