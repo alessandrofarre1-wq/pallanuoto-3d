@@ -21,6 +21,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   difensori più vicini al dischetto (dentro, uno per lato) e al massimo 2 attaccanti (fuori); gli altri a coppie affiancate a metà campo,
   appena nella metà di chi tira, pronti alla controfuga se il rigore è sbagliato; nella serie finale nessuno vicino al tiratore. Tiro libero: dentro i 6 m si passa, fuori si può
   tirare subito; area di porta (2 m, fino a 2 m oltre i pali): attaccante dentro l'area davanti alla linea della palla = fallo.
+  v1.13 (Ale, spunto F: «un giocatore che ha subito fallo da espulsione può tirare in porta anche dentro i due metri e fare gol. Per me
+  dovrebbe passarla a un compagno»): anche dopo un'espulsione chi ha la palla batte un tiro libero (`exclude` in `regole.js`): il gesto
+  in corso si ferma e dentro i 6 m, anche dentro i 2 m, deve passare, per Ale e per il computer (prima `exclude` non lo segnava).
+  ALZA E TIRA v1.13 (Ale, spunto G; `ALZA_TIRA`; 7/12: si tengono i 6 m): dal fallo semplice fuori dai 6 m il computer in buona
+  posizione (fino a 9,5 m, porta di fronte, linea di tiro libera) appena riparte il gioco si alza e tira in un solo movimento, senza
+  finta, circa una volta su tre (di più con Potenza e Precisione alte, di meno da lontano; stima); per Ale TIRO con il tiro libero
+  fuori dai 6 m è un alza e tira: niente finte, e tenuto a braccio carico oltre 1,15 s è controfallo (palla agli avversari,
+  `controfalloTiroLibero`). Il difensore che si avvicina e ostacola resta l'interferenza della v1.06 (espulsione).
   I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.
   Fuori dal fondo: angolo se tocca per ultimo il portiere o se lancia la squadra che difende; tiro murato da un difensore di
   movimento = rimessa del portiere; fuori di lato = tiro libero agli avversari di chi ha toccato per ultimo. Nessun tempo per
