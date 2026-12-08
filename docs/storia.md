@@ -47,7 +47,9 @@ Decisioni superate: cariche (sopra); il computer che decide di tirare dal perime
 di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
 giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
 finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px. «VERIFICHE_STORIA» Non fatto:
-«NONFATTO_STORIA» [Rapporto](versioni/v110-finte-carica-tasti.md).
+il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); sprint su S da confermare; tasti del Backbone da provare
+in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.14); quote delle finte, salto del portiere e
+parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.11 (F e G). [Rapporto](versioni/v110-finte-carica-tasti.md).
 
 ### v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 

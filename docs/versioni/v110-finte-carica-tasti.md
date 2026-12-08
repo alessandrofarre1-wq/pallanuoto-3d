@@ -213,4 +213,16 @@ il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== fal
 - TIRO e SPRINT sul touch a 8 px → 26 px.
 
 ## 12. Non fatto, domande per Ale
-«NONFATTO»
+- **Tocco di TIRO**: resta un tiro rapido di polso, senza finta. Una finta dura almeno 0,7 s: un tocco che finta non sarebbe più un
+  tiro rapido. Le finte del giocatore restano con TIRO tenuto, nello stile del giocatore selezionato (tempi, verso, braccio; con la
+  finta dietro la testa la palla resta quasi ferma e il portiere può saltare), sopra la posa registrata della tenuta. *Domanda: va
+  bene così, o vuole che anche il tocco finti?*
+- **Sprint su S**: *va bene, o preferisce un altro tasto?* Il resto della tastiera (spunto J) è nella v1.14.
+- **Backbone**: *aprire Opzioni → Prova dei tasti con il controller collegato e dire (o mandare una foto) quali tasti si
+  accendono.* I comandi del controller sono nella v1.14 (spunto I).
+- Le quote delle finte per stile, il salto del portiere e quanto para meno sono stime, non misure di partite vere.
+- La finta nella carica non vale sui tiri sulla sirena (meno di 2,5 s), al volo, sulle occasioni chiare, in entrata e del
+  centroboa: lì si tira subito come prima.
+- FPS su iPhone vero: da provare con `?fps` (gli oggetti disegnati non cambiano).
+- Prossimo: v1.11 (spunti F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori
+  dai 6 m).
