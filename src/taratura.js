@@ -292,7 +292,7 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // finta «FINTA_SCARICO» volte su uno. v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi
 // si passa la palla anziché tirare»): 0,3 → 0,15, e mai durante un tiro libero (il gesto va fatto senza fermarsi).
 export const FINTA_SCARICO=0.15;
-export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.35, entro:0.6, carica:0.25, tenuta:1.15 });
+export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate

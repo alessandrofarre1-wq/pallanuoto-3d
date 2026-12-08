@@ -951,7 +951,9 @@ function fintaNellaCarica(p,power){
 // questo motivo). Una sola scelta per fallo. Prima il computer con un tiro libero passava quasi sempre.
 function alzaETira(p,dGoal){
   const A=ALZA_TIRA, t=p.team, gx=goalX(t);
-  if(!p.freeThrow||p.isGK||manUp(t)||game.penalty||tiroLiberoVietato(p)||p.falloT==null||p.alzaTiraT===p.falloT||game.time-p.falloT>A.entro) return false;
+  // si decide alla ripresa del gioco: nel fotogramma del fischio (stato 'stop') chi ha fatto fallo è ancora addosso e la scelta,
+  // una sola per fallo, andava persa (sonda v1.13: 1 tiro su 90 riprese con la linea libera)
+  if(game.state!=='play'||!p.freeThrow||p.isGK||manUp(t)||game.penalty||tiroLiberoVietato(p)||p.falloT==null||p.alzaTiraT===p.falloT||game.time-p.falloT>A.entro) return false;
   p.alzaTiraT=p.falloT;
   if(dGoal>A.fino||Math.abs(gx-p.x)/Math.max(.1,dGoal)<A.angolo||!laneClear(p,gx,0,t,0.55)) return false;
   const sente=clamp(0.5+((pesata(p.s.pot)+pesata(p.s.pre))/2-40)/59,0.5,1.5)*(1-0.5*(dGoal-6)/(A.fino-6));

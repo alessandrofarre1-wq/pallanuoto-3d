@@ -1,5 +1,5 @@
 // Foto della schermata «Comandi» (v1.13): la partita su iPhone in orizzontale con i comandi a schermo di oggi, la squadra di Ale
-// (ITA, bianca) in attacco. Rifà src/immagini/comandi.webp quando cambiano i tasti o l'interfaccia.
+// (ITA, bianca) con la palla poco dopo la partenza. Rifà src/immagini/comandi.webp quando cambiano i tasti o l'interfaccia.
 // Uso: node strumenti/foto-comandi.mjs [--dist=cartella] [--uscita=file.png] [--fotogrammi=420]
 // Poi: python3 -c "from PIL import Image; Image.open('file.png').convert('RGB').resize((1280,592)).save('src/immagini/comandi.webp', quality=72)"
 import { chromium } from 'playwright';
@@ -28,6 +28,8 @@ await pg.addStyleTag({ content: '#fps{display:none!important}' });
 const info = await pg.evaluate(f => {
   const H = window.__pallanuoto; H.scegliSquadre('ITA', 'HUN'); document.getElementById('goBtn').click();
   window.__salta(f); H.replay?.interrompiReplay?.();
+  // poco dopo la partenza: tutti in acqua e ben visibili, la palla a un giocatore di Ale (le attese più lunghe finivano su inquadrature
+  // vicino a una porta con pochi giocatori)
   H.regole.giveBall(H.teams[0].players[3]); window.__vai(40);
   const inf = H.renderer.info.render; return { calls: inf.calls, tri: inf.triangles, chi: H.ball.holder && `${H.ball.holder.team.short} #${H.ball.holder.num}` };
 }, F);
