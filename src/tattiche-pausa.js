@@ -6,16 +6,16 @@ import { game, goalX, other } from './stato.js';
 
 const PRESET=['arco','entrata','incrocio','boa'];
 const ATTACCHI=[
-  ['Arco · appoggi vicini','Due appoggi per lato, Pos. 3 al centro e Pos. 6 centroboa davanti alla porta. Sceglilo per muovere una difesa schierata. Non parte un’entrata automatica: se il centro è chiuso, torna alla Pos. 3 e cambia lato.'],
-  ['Entrata · taglio e copertura','La Pos. 2, destra fuori, entra senza palla se trova spazio; un compagno resta alto. Utile contro chi si abbassa e perde il taglio. Entra un solo giocatore: se non puoi servirlo, scarica fuori; alla palla persa rientra.'],
-  ['Incrocio · cambio di lato','Le Pos. 2 e 4 scambiano lato; la Pos. 4 cerca l’entrata con un compagno alto. Sceglilo per cambiare riferimenti alla marcatura. Il lato lasciato richiede copertura: se il taglio è chiuso, ricomincia dagli appoggi.'],
-  ['Palla al centroboa · servizio e scarico','Appoggi larghi, Pos. 3 al centro e Pos. 6 centroboa davanti alla porta. Sceglilo quando il centro può ricevere davanti al difensore. Il boa resta avanzato: evita il passaggio forzato, scarica fuori e preparati al rientro.']
+  ['Arco · appoggi vicini','Due appoggi per lato e centroboa davanti alla porta: per muovere una difesa schierata.'],
+  ['Entrata · taglio e copertura','La Pos. 2 entra senza palla quando trova spazio; un compagno resta alto.'],
+  ['Incrocio · cambio di lato','Le Pos. 2 e 4 scambiano lato e la Pos. 4 cerca l’entrata.'],
+  ['Palla al centroboa · servizio e scarico','Appoggi larghi per servire il centroboa davanti al difensore.']
 ];
 const DIFESE=[
-  ['A uomo · proteggi la porta','Ognuno segue il proprio avversario, fra lui e la porta; la Pos. 3 marca il centroboa. Utile per controllare gli appoggi senza arretrare troppo. Se perdi l’uomo il centro si apre: rientra fra avversario e porta.'],
-  ['Zona · aiuta e torna','Gli esterni si abbassano; un solo compagno autorizzato chiude la linea al boa. Sceglila se il centro avversario riceve troppo. Concedi più spazio fuori: chi aiuta torna sul suo uomo quando cambia la palla o si chiude il servizio.'],
-  ['Pressing · vicino al tuo uomo','Ognuno marca stretto, circa 80 cm; la Pos. 3 cerca l’anticipo sul centroboa. Utile per togliere appoggi facili. Espone alle entrate alle spalle: se ti superano, torna verso la porta e riprendi il tuo uomo.'],
-  ['Zona a M · due linee compatte','Pos. 1, 3 e 5 basse, Pos. 2 e 4 più alte; un solo aiuto autorizzato può chiudere il centro. Sceglila per proteggere boa e porta. Concede il tiro da fuori a un avversario: segui il cambio di lato e torna sull’uomo dopo l’aiuto.']
+  ['A uomo · proteggi la porta','Ognuno segue il suo avversario; la Pos. 3 marca il centroboa.'],
+  ['Zona · aiuta e torna','Gli esterni si abbassano e un solo compagno aiuta sul centroboa. Lascia più spazio fuori.'],
+  ['Pressing · vicino al tuo uomo','Marcature strette e anticipo sul centroboa. Rischi le entrate alle spalle.'],
+  ['Zona a M · due linee compatte','Due linee davanti alla porta e un solo aiuto sul centro. Concede il tiro da fuori.']
 ];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ruolo = (i,superiorita=false) => nomePosizione(i,superiorita);
@@ -68,12 +68,12 @@ function lavagna({schema,difesa=null,superiorita=false,team=null,faseSup=null,pr
   return `<svg viewBox="0 0 240 160" role="img" aria-label="${difesa===null?'Posizioni e indicazioni di attacco':'Difesa schierata con palla alla Pos. 2 destra fuori avversaria'}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#ffdb92"/></marker></defs><rect x="5" y="6" width="230" height="149" rx="3" class="tp-acqua"/><path d="M102 7V2H138V7" class="tp-porta"/><path d="M5 39H235M5 91H235" class="tp-linee"/>${frecce}${disegno}</svg>`;
 }
 function compiti(schema){
-  const entrata=schema.entrata?`${ruolo(schema.entrata)} cerca l’unica entrata senza palla; un compagno resta alto. Se il taglio è chiuso, ricomincia dagli appoggi esterni.`:'Pos. 6 centroboa davanti alla porta, due appoggi per lato e Pos. 3 al centro. Senza entrata automatica, cerca il lato libero e scarica fuori se il centro è chiuso.';
+  const entrata=schema.entrata?`${ruolo(schema.entrata)} entra senza palla; un compagno resta alto.`:'Centroboa davanti alla porta, due appoggi per lato.';
   return `${entrata} Circolazione ${schema.passaggi==='vicini'?'tra compagni vicini':schema.passaggi==='rapidi'?'con più cambi di lato':'equilibrata'}.`;
 }
 function compitiUomo(fase){
   const pali=fase.posti.map((p,i)=>ePalo(p)?`Pos. ${numeroPosizione(i+1,true)}`:null).filter(Boolean);
-  return `${pali.length?`Sui pali: ${pali.join(', ')}.`:'Nessun palo fisso in questa fase.'} ${fase.palla?`La squadra cerca il passaggio a ${`Pos. ${numeroPosizione(fase.palla,true)}`}.`:'Gli esterni cercano la linea libera.'} I passaggi restano manuali quando controlli il portatore.`;
+  return `${pali.length?`Sui pali: ${pali.join(', ')}.`:'Nessun palo fisso in questa fase.'} ${fase.palla?`La squadra cerca il passaggio a ${`Pos. ${numeroPosizione(fase.palla,true)}`}.`:'Gli esterni cercano la linea libera.'}`;
 }
 function stessaStrategia(a,b){
   if(!a||!b) return false;
@@ -88,14 +88,14 @@ export function renderTattichePausa(team){
   const personale=!PRESET.includes(attuale.id)&&stessaStrategia(attuale,salvata);
   const superiorita=game.possTeam===team&&(other(team)?.players.some(p=>p.excluded)||false);
   const base={posti:attuale.superiorita,palla:0},uomo=team.uomo,fase=uomo?.schema.fasi[uomo.fase]||base;
-  const attacco=superiorita?sceltiUomo().map((schema,i)=>carta('uomo',i,schema.nome,`${schema.descrizione} Chiama dalla fase 1; ${schema.fasi.length} ${schema.fasi.length===1?'fase':'fasi'}.`,lavagna({schema:attuale,superiorita:true,faseSup:schema.fasi[0]}),uomo?.schema.id===schema.id)).join('')+carta('uomo',3,'Base della strategia',`Torna ai posti di superiorità del piano prepartita, senza fasi. ${compitiUomo(base)}`,lavagna({schema:attuale,superiorita:true,faseSup:base}),!uomo):ATTACCHI.map(([titolo,testo],i)=>carta('attacco',i,titolo,testo,lavagna({schema:copiaSchema(PRESET[i])}),!personale&&attuale.id===PRESET[i])).join('');
-  const prepartita=superiorita?'':carta('attacco','personale',`Piano prepartita: ${salvata.nome}`,compiti(salvata),lavagna({schema:salvata}),personale,'SALVATO NEL BROWSER');
+  const attacco=superiorita?sceltiUomo().map((schema,i)=>carta('uomo',i,schema.nome,`${schema.descrizione} ${schema.fasi.length} ${schema.fasi.length===1?'fase':'fasi'}.`,lavagna({schema:attuale,superiorita:true,faseSup:schema.fasi[0]}),uomo?.schema.id===schema.id)).join('')+carta('uomo',3,'Base della strategia',`Posti base, senza fasi. ${compitiUomo(base)}`,lavagna({schema:attuale,superiorita:true,faseSup:base}),!uomo):ATTACCHI.map(([titolo,testo],i)=>carta('attacco',i,titolo,testo,lavagna({schema:copiaSchema(PRESET[i])}),!personale&&attuale.id===PRESET[i])).join('');
+  const prepartita=superiorita?'':carta('attacco','personale',`Piano prepartita: ${salvata.nome}`,compiti(salvata),lavagna({schema:salvata}),personale,'IL TUO PIANO');
   const difesa=DIFESE.map(([titolo,testo],i)=>carta('difesa',i,titolo,testo,lavagna({schema:attuale,difesa:i}),team.defPlay===i)).join('');
   const tagliante=team.players?.find(p=>p.cut),copertura=team.copertura?.chi;
   const dettaglio=superiorita?compitiUomo(fase):tagliante?`Entrata in corso: ${ruolo(tagliante.i)}.${copertura?` ${ruolo(copertura.i)} rimane alto a coprire.`:''}`:compiti(attuale);
   const helper=team.aiutoStato?.p;
   document.getElementById('tattichePausa').innerHTML=`
-    <p class="tp-nota">${superiorita?'Hai l’uomo in più: chiama uno dei tuoi schemi o torna alla base. La chiamata riparte dalla fase 1; le fasi successive aspettano che i compagni raggiungano i posti.':'Scegli come attaccare e come difendere. I compagni raggiungono i posti nuotando; alla palla persa rientrano verso la propria porta. La copertura di un’entrata aiuta il rientro, ma non ferma da sola una controfuga.'}</p>
+    <p class="tp-nota">${superiorita?'Uomo in più: chiama uno dei tuoi schemi o torna alla base.':'Scegli come attaccare e come difendere.'}</p>
     <section class="scelte-tattiche tp-scelte"><h3><span>CON PALLA</span> ${superiorita?'Schemi del 6 contro 5':'Come costruire l’attacco'}</h3><div>${attacco}${prepartita}</div></section>
     <section class="scelte-tattiche tp-scelte"><h3><span>SENZA PALLA</span> Come proteggere la porta</h3><div>${difesa}</div></section>
     <details class="tp-dettaglio"><summary>Vedi la lavagna e i compiti attuali <span aria-hidden="true">＋</span></summary><div class="tp-lavagne"><figure><figcaption>Con palla · ${superiorita?`6 contro 5 · ${esc(uomo?.schema.nome||'Base della strategia')}${uomo?` · fase ${uomo.fase+1}/${uomo.schema.fasi.length}`:''}`:'Parità'}</figcaption>${lavagna({schema:attuale,superiorita,team,faseSup:superiorita?fase:null,precedente:superiorita&&uomo?.fase>0?uomo.schema.fasi[uomo.fase-1].posti:null})}<p>${esc(dettaglio)}</p></figure><figure><figcaption>Senza palla · ${esc(DIFESE[team.defPlay][0])}</figcaption>${lavagna({schema:attuale,difesa:team.defPlay})}<p>${esc(DIFESE[team.defPlay][1])}${helper?` Aiuto assegnato a ${esc(ruolo(helper.i))}.`:''}</p></figure></div><p class="tp-legenda">${superiorita?'Attacco 6 contro 5: numeri del 4–2 iniziale; seguono i giocatori nelle rotazioni. La difesa sotto usa la numerazione di parità.':'Formazione completa: destra e sinistra guardando la porta avversaria. Pos. 3 al centro in attacco, marcatore del centroboa in difesa.'} Pos. indica il posto, # il numero di calotta. ${[1,2,3,4,5,6].sort((a,b)=>numeroPosizione(a,superiorita)-numeroPosizione(b,superiorita)).map(i=>`<span>${esc(ruolo(i,superiorita))}</span>`).join('')}</p><p class="tp-chiave">Bianco: i tuoi posti · Cerchi vuoti: avversari · Giallo: palla e indicazioni. Le difese mostrano una situazione con palla alla Pos. 2 destra fuori: i posti si adattano alla palla. Con un espulso, la squadra passa alla difesa di inferiorità.</p></details>`;

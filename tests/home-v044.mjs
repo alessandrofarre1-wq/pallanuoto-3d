@@ -93,7 +93,7 @@ try{
   await page.locator('#vPausa [data-va="tattiche"]').click();
   assert.equal(await page.locator('#tattichePausa .tp-carta').count(),9,'pausa: nove carte conservate');
   assert.equal(await page.locator('#tattichePausa .tp-carta svg').count(),9,'pausa: nove diagrammi conservati');
-  assert.match(await page.locator('#tattichePausa').textContent(),/un solo compagno autorizzato/,'pausa: un solo aiuto difensivo');
+  assert.match(await page.locator('#tattichePausa').textContent(),/un solo compagno aiuta/,'pausa: un solo aiuto difensivo');
   assert.ok(await inVista(page,'#riprendiTattiche'),'pausa: Riprendi sempre visibile');
   if(FOTO) await page.screenshot({path:path.join(fotoDir,'v044-pausa-tattiche-852x393.png'),timeout:120000});
   await page.context().close();assert.deepEqual(errori,[],'nessun errore JavaScript');

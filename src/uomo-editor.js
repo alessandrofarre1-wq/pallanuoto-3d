@@ -37,7 +37,7 @@ function disegnaElenco() {
   $('uomoLista').innerHTML = tutti().map(s => {
     const preso = ids.includes(s.id), pieno = ids.length >= MAX_SCELTI;
     return `<article class="uomo-carta${preso ? ' presa' : ''}" data-uomo="${s.id}">${miniatura(s, s.id)}
-      <div class="uomo-testo"><p class="soprattitolo">${s.personale ? 'TUO SCHEMA' : esc(s.fonte || 'LIBRERIA')} · ${s.fasi.length} ${s.fasi.length === 1 ? 'FASE' : 'FASI'}</p>
+      <div class="uomo-testo"><p class="soprattitolo">${s.personale ? 'TUO SCHEMA' : 'LIBRERIA'} · ${s.fasi.length} ${s.fasi.length === 1 ? 'FASE' : 'FASI'}</p>
       <h3>${esc(s.nome)}</h3><p>${esc(s.descrizione || 'Schema personale.')}</p>
       <div class="uomo-bottoni"><button type="button" class="${preso ? 'azione-secondaria' : 'm-cta corta'}" data-azione="${preso ? 'togli' : 'scegli'}"${!preso && pieno ? ' disabled title="Hai già 3 schemi: togline uno"' : ''}>${preso ? 'Scelto ✓ (togli)' : 'Scegli'}</button>
       ${s.personale ? '<button type="button" class="azione-secondaria" data-azione="modifica">Modifica</button><button type="button" class="azione-secondaria" data-azione="elimina">Elimina</button>' : '<button type="button" class="azione-secondaria" data-azione="copia">Usa come base</button>'}</div></div></article>`;
