@@ -38,10 +38,11 @@ scambiava il «fatto» per un rifiuto. Poi, in partita, partiva in 1 tiro su 164
 quasi mai (dal perimetro con tempo si tira a fine azione o dopo un passaggio che libera), con nessuno entro 2,2 m (mediana
 dell'avversario più vicino 1,44 m) e dopo la finta separata.
 
-Numeri (16 partite ITA–HUN, v1.09 → v1.10; vero): gol a squadra 16,6 → 14,3 (13,3), tiri 40,3 → 39,0 (33), tiri in gol 41,2 →
-36,5% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 14,7, espulsioni 14,7 → 12,5 (11), superiorità 46,9 → 47,4% (52%),
-azioni 73,9 → 70,8 (50), parità 14,1 → 14,5 s (21), tiro sbagliato in parità 27,5 → 32,2% (32%), palla in mano prima del
-passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15. «SONDE_STORIA» Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+Numeri (16 partite ITA–HUN, v1.09 → v1.10; vero): gol a squadra 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 →
+40,7% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 12,9, espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%),
+azioni 73,9 → 71,7 (50), parità 14,1 → 14,4 s (21), tiro sbagliato in parità 27,5 → 29,1% (32%), palla in mano prima del
+passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15 (con la prima versione della finta nella carica gol 14,3, tiri in gol 36,5% e
+parate 14,7: il portiere parava di più i tiri di polso più lenti). «SONDE_STORIA» Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
 
 Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
 di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15

@@ -703,8 +703,9 @@ Base main `e9458b0` (PR #92, v1.09), ramo `claude/v110-finte-tasti-1796714121170
 e non si poteva riscrivere), package 1.10.0. [Rapporto](docs/versioni/v110-finte-carica-tasti.md), [foglio degli
 stili](docs/immagini/v110-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo di I del
 [piano](docs/proposte/spunti-ale-dicembre-2026.md); regole sopra (Comandi; Gesti: finte v1.10). Cambia la partita. 16 partite
-ITA–HUN (v1.09 → v1.10; vero): gol 16,6 → 14,3 (13,3), tiri 40,3 → 39,0 (33), tiri in gol 41,2 → 36,5% (40%), parate 13,5 → 14,7,
-espulsioni 14,7 → 12,5 (11), azioni 73,9 → 70,8 (50), palla in mano prima del passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15.
+ITA–HUN (v1.09 → v1.10; vero): gol 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 → 40,7% (40%), parate 13,5 → 12,9,
+espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%), azioni 73,9 → 71,7 (50), palla in mano prima del passaggio 1,07 →
+1,15 s; voci a posto 8 → 9 su 15.
 «SONDE_CLAUDE» Verifiche: «VERIFICHE_CLAUDE» Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido senza finta (vuole che
 finti anche lui?); sprint su S o un altro tasto; provare il Backbone in Opzioni → Prova dei tasti e dire quali tasti si accendono.
 Prossimo: v1.11 (F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m).
