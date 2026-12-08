@@ -25,7 +25,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
 
-Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D. Se Ale preferisce, si torna all'ordine di prima.
+Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (confermato da Ale l'8/12: «Si va bene»).
 
 ## 1. I 20 punti della consegna
 | # | Punto | Fatto finora | Cosa resta | Versione |
@@ -86,7 +86,6 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D. Se A
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
 
 ## Cosa serve da Ale
-- Dire se va bene K prima di C e D.
 - E: l'ok al costo delle nuove voci e chi le fa.
 - I: premere i tasti del Backbone in Opzioni → Prova dei tasti e dire cosa compare.
 - Quando si arriva al punto: esultanza del portiere, striscione e opzione del replay sì o no.

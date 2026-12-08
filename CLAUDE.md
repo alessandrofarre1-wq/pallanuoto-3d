@@ -125,4 +125,4 @@ v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; 
 delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
 consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
 versione. In corso la v1.13: F (niente tiro diretto dentro i 6 m dopo un'espulsione), G (alza e tira), finta nella carica più
-frequente. Da Ale: provare il Backbone in Opzioni → Prova dei tasti; dire se K (ripartenza) va prima di C e D.
+frequente. K (ripartenza) prima di C e D, confermato da Ale. Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
