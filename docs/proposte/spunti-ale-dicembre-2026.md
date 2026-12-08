@@ -9,11 +9,13 @@ già nel gioco, cosa resta da fare e cosa tocca; in fondo c'è l'ordine proposto
 **8 dicembre 2026:** la v1.10 è uscita con l'icona dell'app di Codex (PR #93), quindi qui tutte le versioni scalano di uno: A, B, J
 e il primo passo di I sono nella v1.11, F e G nella v1.12, e così via.
 
+**8 dicembre, risposte di Ale sulla v1.11 (PR #94):** tocco di TIRO senza finta e sprint su S confermati; «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla» (punto A, seguito); «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro» (nuovo punto K). Ordine dei prossimi passi da decidere con Ale.
+
 ## Elenco
 
 | | Spunto | Versione proposta | Stato |
 |---|---|---|---|
-| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.11 | fatto nella v1.11 (il tocco di TIRO resta un tiro rapido: da decidere con Ale) |
+| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.11 | fatto nella v1.11 (tocco di TIRO senza finta confermato da Ale); finta nella carica più frequente: da fare (Ale, 8/12) |
 | B | TIRO e SPRINT più distanti sul touch | v1.11 | fatto nella v1.11 (da 8 a 26 px) |
 | C | Tattica di attacco e difesa nella scheda «Tattica»; in campo solo schemi e un tasto a comparsa per la boa | v1.13 | da fare |
 | D | Menu tra un tempo e l'altro e al time-out: statistiche, cambi, tattica | v1.13 | da fare |
@@ -22,7 +24,8 @@ e il primo passo di I sono nella v1.11, F e G nella v1.12, e così via.
 | G | «Alza e tira» dopo un fallo semplice fuori dai 6 metri | v1.12 | da fare |
 | H | Rigore «arcade» con l'inquadratura sulla porta | v1.14 | da fare |
 | I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.11 (prova dei tasti), v1.15 | prova dei tasti fatta nella v1.11 (Opzioni → Prova dei tasti); comandi nella v1.15 |
-| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.11 (Shift), v1.15 | sprint su S nella v1.11 (da confermare con Ale); il resto nella v1.15 |
+| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.11 (Shift), v1.15 | sprint su S nella v1.11 (confermato da Ale); il resto nella v1.15 |
+| K | Ripartenza: seguire gli schemi di apertura, compagni meno di intralcio tra loro (Ale, 8/12) | da decidere | da fare |
 
 ## A. Cariche più lunghe e finte durante la carica
 **Ale:** «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il giocatore che prende la
@@ -220,7 +223,7 @@ provoca un alert per lo shortcut e da fastidio al gioco»
 (Windows; anche il Mac, se l'opzione è attiva), e il gioco non può impedirlo.
 
 **Da fare:**
-- **v1.11:** spostare lo sprint da Shift a un altro tasto (proposta: S, accanto a D del passaggio), da confermare con Ale;
+- **v1.11:** spostare lo sprint da Shift a un altro tasto (proposta: S, accanto a D del passaggio), confermato da Ale l'8 dicembre;
 - **v1.15:** rivedere tutti i tasti insieme allo schema del controller, con una tabella da approvare.
 
 ## Già in lista prima (da non perdere)

@@ -24,7 +24,7 @@
 - Ripartenza: chi porta palla lontano dalla porta, aggirando un difensore, poteva scivolare nella corsia del compagno che gli nuota
   davanti → oltre 12 m dalla porta resta ad almeno 2,4 m di lato da lui (`contropiedePortatore`, `TRANSIZIONE.separa`).
 - Ripartenza: scatta solo chi può guadagnare un vantaggio (v0.67, scelta di Ale) → scatta anche chi sta davanti al compagno con la
-  palla, nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58: nessuno intorno a chi porta palla; `scattoUtile`).
+  palla, nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58: nessuno intorno a chi porta palla; `scattoUtile`). Ale (8/12): «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»: da rifare.
 
 ## v1.10 — icona dell'app
 

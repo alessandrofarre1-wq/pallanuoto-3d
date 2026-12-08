@@ -102,7 +102,7 @@ beduine e sciarpe (11), entrate (9). Al momento della decisione l'avversario pi�
 
 Il giocatore: **TIRO tenuto** fa già le finte continue (v0.76-v0.87) e tira al rilascio; il **tocco** di TIRO resta un tiro rapido
 di polso. Il piano diceva «computer e TIRO toccato», ma una finta dura almeno 0,7 s e un tocco che finta non sarebbe più un tiro
-rapido: la scelta è da confermare con Ale (§13).
+rapido: Ale l'8 dicembre ha confermato (§13).
 
 ## 4. Stili di finta di Ale (`finte.js`)
 Ogni giocatore ha il suo stile, sempre lo stesso (dal suo id e dalle statistiche, v0.55), e il suo marchio di fabbrica (verso,
@@ -330,9 +330,11 @@ chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca
 - Ripartenza: chi porta palla poteva scivolare nella corsia del compagno che gli nuota davanti → oltre 12 m dalla porta resta ad
   almeno 2,4 m di lato da lui (§10).
 - Ripartenza: scatta solo chi può guadagnare un vantaggio (v0.67, scelta di Ale) → scatta anche chi sta davanti a chi porta palla,
-  nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58; da confermare con Ale, §13).
+  nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58; Ale vuole la ripartenza sugli schemi di apertura, §13).
 
 ## 13. Non fatto, domande per Ale
+**Risposte di Ale (8 dicembre, dopo l'apertura della PR #94):** 1) tocco di TIRO senza finta: sì; 2) «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»; 3) sprint su S: «Va bene»; 4) «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»; «Per il resto vai avanti con la PR perché voglio testare tutte queste migliorie che hai realizzato». Quindi: tocco e sprint confermati; finta nella carica più frequente e ripartenza sugli schemi di apertura (le aperture del portiere e i posti della transizione ordinata della v0.91 ci sono già: va capito dove i compagni si intralciano) nelle prossime versioni, da ordinare con Ale; la PR va unita dopo la CI verde per provarla. Le domande qui sotto sono quelle della PR.
+
 - **Tocco di TIRO**: resta un tiro rapido di polso, senza finta. Una finta dura almeno 0,7 s: un tocco che finta non sarebbe più un
   tiro rapido. Le finte del giocatore restano con TIRO tenuto, nello stile del giocatore selezionato (tempi, verso, braccio; con la
   finta dietro la testa la palla resta quasi ferma e il portiere può saltare), sopra la posa registrata della tenuta. *Domanda: va

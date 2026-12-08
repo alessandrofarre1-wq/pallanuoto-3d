@@ -70,16 +70,17 @@ giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli st
 finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px; verso della finta 70 volte su
 100 per tutti → per gli stili senza verso fisso; tiro e finta senza nessuno davanti da 6-8 m → da 4,6 m (5,4 m nel 1 contro 0);
 chi porta palla in ripartenza nella corsia del compagno davanti → 2,4 m di lato; scatta solo chi guadagna un vantaggio (v0.67,
-scelta di Ale) → anche chi sta davanti a chi porta palla (da confermare con Ale). Verifiche: lint PASS; `prove` 106/111 al primo
+scelta di Ale) → anche chi sta davanti a chi porta palla (Ale: ripartenza da rifare sugli schemi di apertura, sotto). Verifiche: lint PASS; `prove` 106/111 al primo
 giro (corretti attacco e ripartenza, adattate tre prove senza allentare asserzioni), poi 111/111 in 24,0 minuti sulla build
 finale; gambe 0/7395, 0/5343, 0/1304; iPhone con i cambi 76/149.480, replay fino a 54/146.786, sei viste dell'`aspetto` PASS
 (al massimo 68/146.756); `verifica --partite=0`: azione e due viste iPhone diverse dal riferimento (46%, 23%, 25%) per la partita
 cambiata già nella prima ripartenza e per TIRO e SPRINT più distanti, controllate, riferimenti della v1.00 aggiornati e verifica
-rifatta identica; sei partite una volta nella CI della PR. Non fatto:
-il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); finta nella carica in circa 1 tiro su 20 (quote da
-alzare se Ale la vuole più frequente); sprint su S da confermare; tasti del Backbone da provare
+rifatta identica; sei partite una volta nella CI della PR. Risposte di Ale (8/12): tocco di TIRO senza finta e sprint su S confermati; «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»;
+«in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»; «vai avanti con la PR perché voglio testare tutte queste migliorie». Non fatto:
+finta nella carica in circa 1 tiro su 20, da rendere più frequente; ripartenza sugli schemi di apertura; tasti del Backbone da provare
 in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.15); quote delle finte, salto del portiere e
-parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.12 (F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).
+parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo da scegliere con Ale (finte più frequenti, ripartenza
+o v1.12 con F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).
 
 ### v1.10 — icona illustrata per Android, iPhone e browser
 
