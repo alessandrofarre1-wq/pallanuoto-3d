@@ -102,7 +102,7 @@ beduine e sciarpe (11), entrate (9). Al momento della decisione l'avversario pi�
 
 Il giocatore: **TIRO tenuto** fa già le finte continue (v0.76-v0.87) e tira al rilascio; il **tocco** di TIRO resta un tiro rapido
 di polso. Il piano diceva «computer e TIRO toccato», ma una finta dura almeno 0,7 s e un tocco che finta non sarebbe più un tiro
-rapido: la scelta è da confermare con Ale (§12).
+rapido: la scelta è da confermare con Ale (§13).
 
 ## 4. Stili di finta di Ale (`finte.js`)
 Ogni giocatore ha il suo stile, sempre lo stesso (dal suo id e dalle statistiche, v0.55), e il suo marchio di fabbrica (verso,
@@ -231,10 +231,58 @@ palle perse in parità crescono, 14,1% → 15,1%): da tenere d'occhio.
 Nella prima prova la finta nella carica non partiva mai: `startAct` non risponde «fatto», risponde solo «rifiutato» (`false`), e
 il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== false`, come fanno tutte le altre chiamate.
 
-## 10. Verifiche
+## 10. Correzioni emerse nelle prove
+Il primo giro di `npm run prove` sulla v1.11: 106 passi riusciti e 5 falliti su 111, in 23 minuti (`attacco`, `finte`,
+`finte-mano`, `ritmo-attacco`, `telecronaca-densita`). Nessuna asserzione è stata cambiata o allentata.
+
+**`attacco` (v0.91): due correzioni del gioco.**
+- *Controfuga 1 contro 0* («va in porta e tira da vicino, o di palombella se il portiere esce»): il computer fintava e tirava da
+  6,7 m dopo 2,53 s. Senza nessuno davanti, a ogni fotogramma poteva partire per caso la scelta generica del tiro (sotto gli 8,5 m,
+  con la finta separata della v0.55 prima), prima della finta e del tiro del 1 contro 0 sotto i 5,4 m. Ora chi punta la porta senza
+  nessuno davanti non usa quella scelta prima di 4,6 m (in vantaggio, `VANTAGGIO.punta`) o di 5,4 m (nel 1 contro 0 della
+  controfuga, `VANTAGGIO.unoZero`: il numero che prima stava nel codice), salvo un difensore che lo raggiunge da dietro (entro 1,6 m,
+  `VANTAGGIO.raggiunto`). Nella prova ora: palombella da 6,8 m dopo 1,48 s, con il portiere uscito (v0.88).
+- *Ripartenza* («nessuno resta intorno a chi porta palla», decisione v0.58): un compagno entro 2,5 m in 28 istanti su 123 (il
+  limite è uno su cinque). Due cause: chi portava palla, aggirando un difensore, scivolava verso il centro, nella corsia del
+  centroboa che gli nuotava davanti, e lo raggiungeva; il centroboa, con un difensore vicino, non scattava (v0.67: scatta solo chi
+  può guadagnare un vantaggio) e restava davanti a lui. Ora chi porta palla lontano dalla porta (oltre 12 m) si tiene ad almeno
+  2,4 m di lato (`TRANSIZIONE.separa`) dal compagno che gli nuota davanti entro 6 m, e chi gli sta davanti nella sua corsia entro
+  3,5 m scatta per lasciargli spazio. Nella prova ora 0 istanti su 123, coppie di compagni ad almeno 3,04 m (prima 2,13 m). Su 30
+  semi la scena falliva 19 volte, ora 0; nella v1.09 15 volte su 30: passava per caso già prima di questa versione.
+
+**`finte` (v0.85) e `finte-mano` (v0.87): le prove usavano giocatori che hanno cambiato stile** (§4). Il numero 4 dell'Ungheria ora
+finta «dietro la testa», sempre avanti e indietro: la regola dei 70 su 100 nel verso preferito vale per gli stili senza un verso
+fisso, quindi nella scena ha il suo stile della v1.09 («di spalla»). La finta «a raffica» ora tiene sempre il braccio del giocatore
+(`braccioFisso`): la regola degli 85 su 100 si misura con la «mezza» finta, la più vicina alla raffica di prima, con 30 finte
+invece di 20 e il cronometro dell'azione fermo durante la misura (l'azione di 20 s finiva dopo 18 finte). Con la mezza finta le
+prime 18 sono uscite tutte con il braccio del giocatore: capita circa 5 volte su 100 (0,85 alla diciottesima), anche nella v1.09;
+con 30 finte meno di una volta su 100. La scheda della finta mista dice «braccio teso e piegato» e la prova ora lo accetta.
+
+**`ritmo-attacco` (v0.94): il confronto tra i due finali non partiva dallo stesso stato.** La prova gioca due volte la stessa
+scena, con lo stesso seme: nel terzo tempo in parità e nel quarto sotto di due; nel secondo caso il computer deve tirare entro il
+tempo che si è dato (7,7 s più 0,8) lasciando almeno 18 s sul cronometro. Nella v1.11 perdeva palla dopo 13,4 s senza tirare. La
+scena però non ripartiva uguale: nella prima un difensore italiano era stato espulso e sostituito dal pozzetto, e la seconda si
+giocava con un altro atleta nello stesso corpo (altre statistiche), con il portiere ancora nella parata e la lotta al centro di
+prima, che la preparazione della scena non azzera. Ora prima di ognuno dei due finali parte una partita nuova (come in
+`rigori-finali` dalla v0.98): la coppia differisce solo per periodo e punteggio. Così la v1.11 tira dopo 6,0 s con 24 s sul
+cronometro; la v1.09, con la stessa prova, dopo 12,9 s (fallirebbe). Un solo seme dipende dal caso: su 40 semi, ognuno con la sua
+partita nuova, il computer sotto di due conclude in tempo 29 volte nella v1.11 e 32 nella v1.09 (tiro a metà dei casi entro 6,8 s
+contro 6,5 s): la differenza sta nel margine del caso (circa 3 su 40). Gli 0,3 s in più sono in linea con le cariche più lunghe
+dei passaggi (0,07 s ciascuno); il tiro di chiusura di chi deve recuperare non parte da una finta (motivo «recuperare nel finale»)
+e la finta nella carica non parte quando al piano restano meno di 3 s (`FINTA_CARICA.tempo`). Con i semi uno dopo l'altro, senza
+partita nuova, avevo misurato 19 su 25 contro 16: anche quella misura aveva lo stesso difetto. La scena resta un solo
+campione di un fatto che riesce tre volte su quattro: una prova su più semi sarebbe più solida (proposta, non fatta).
+
+**`telecronaca-densita` (v1.04): una sola partita di 120 s.** La prova chiede almeno una frase su un passaggio e una su un tiro
+in 120 s di una partita computer contro computer (seme 41). Nella prima build della v1.11 su cinque tiri uno era raccontato come
+beduina e nessuno come «tiro»: la voce era occupata da un passaggio, la parata subito dopo prendeva il loro posto o la frase
+scadeva (i tiri valgono 1,1 s, regola della v1.05). Con le correzioni dell'attacco la partita cambia e la prova passa (3 frasi sui tiri, 13 sui passaggi, 29
+chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca né alla prova.
+
+## 11. Verifiche
 «VERIFICHE»
 
-## 11. Decisioni superate
+## 12. Decisioni superate
 - Cariche: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s da dritti (dal
   nuoto 0,25 s il passaggio); TIRO toccato 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno 0,04 s dopo il rilascio.
 - Il computer che decide di tirare dal perimetro non finta (o finta come gesto a sé e poi decide di nuovo, e spesso passa) → finta
@@ -247,7 +295,7 @@ il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== fal
 - Sprint da tastiera su Shift → S.
 - TIRO e SPRINT sul touch a 8 px → 26 px.
 
-## 12. Non fatto, domande per Ale
+## 13. Non fatto, domande per Ale
 - **Tocco di TIRO**: resta un tiro rapido di polso, senza finta. Una finta dura almeno 0,7 s: un tocco che finta non sarebbe più un
   tiro rapido. Le finte del giocatore restano con TIRO tenuto, nello stile del giocatore selezionato (tempi, verso, braccio; con la
   finta dietro la testa la palla resta quasi ferma e il portiere può saltare), sopra la posa registrata della tenuta. *Domanda: va

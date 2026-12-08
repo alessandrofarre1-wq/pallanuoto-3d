@@ -148,7 +148,7 @@ await prepara(0, true, 'mezza');
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })));
 // v0.90: 20 finte (prima 12): ogni giocatore usa il suo braccio 85 volte su 100 (marchio di fabbrica, v0.87), con 12 finte l'altro
 // braccio poteva mancare per caso (con 20 la probabilità scende da 14 a 4 su 100). v1.11: 30 finte (meno di 1 su 100): con la mezza
-// finta le prime 18 sono uscite tutte con il braccio del giocatore (succede 6 volte su 100), anche nella v1.09
+// finta le prime 18 sono uscite tutte con il braccio del giocatore (0,85 alla diciottesima: circa 5 volte su 100), anche nella v1.09
 const scelte = await misuraFinte(null, 30, true);
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
 const gomiti = scelte.map(f => f.gomito);
