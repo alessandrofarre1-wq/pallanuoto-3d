@@ -15,6 +15,9 @@ e il primo passo di I sono nella v1.11, F e G nella v1.12, e così via.
 ancora di uno. Ale: dopo la v1.12 «lista dei 20 punti e analisi degli spunti che ho dato io e della nota di Codex [...] e i tuoi
 punti»: si riparte da tutta la lista (20 punti della consegna, spunti A-K, nota di Codex, punti di Claude), senza perderne nessuno.
 
+**Lista unica dall'8 dicembre:** [lista-completa](lista-completa.md), con l'ordine nuovo (v1.13 F, G e finte più frequenti; v1.14 K;
+v1.15 C e D; v1.16 H; v1.19 I e J). Le versioni scritte sotto sono quelle del piano del 7 dicembre.
+
 ## Elenco
 
 | | Spunto | Versione proposta | Stato |

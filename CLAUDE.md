@@ -122,8 +122,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 
 ## Stato e prossimi passi
 v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; v1.12 riduce i consumi (solo documenti). Stati
-delle versioni passate in `docs/stati-memoria.md`. Dopo l'unione della v1.12 si riparte dalla lista completa, senza perdere
-punti: i 20 punti della consegna di Codex (`docs/gameplay/CONSEGNA-CLAUDE-SPUNTI.md`), gli spunti di Ale A-K
-(`docs/proposte/spunti-ale-dicembre-2026.md`, con finte nella carica più frequenti e ripartenza sugli schemi di apertura), la nota
-di Codex chiesta da Ale e i punti di Claude (tattica in parità, ritmo). Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
-Proposte aperte: esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
+consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
+versione. In corso la v1.13: F (niente tiro diretto dentro i 6 m dopo un'espulsione), G (alza e tira), finta nella carica più
+frequente. Da Ale: provare il Backbone in Opzioni → Prova dei tasti; dire se K (ripartenza) va prima di C e D.

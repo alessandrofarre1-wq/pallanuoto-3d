@@ -1,0 +1,92 @@
+# Lista completa del lavoro dopo la v1.12 (8 dicembre 2026)
+
+Ale, 8/12: «lista dei 20 punti e analisi degli spunti che ho dato io e della nota di Codex [...] e i tuoi punti. Non perderti per
+favore i punti». Qui ci sono tutti, da quattro fonti:
+- i 20 punti della consegna di Codex ([CONSEGNA-CLAUDE-SPUNTI](../gameplay/CONSEGNA-CLAUDE-SPUNTI.md));
+- gli spunti di Ale A-K ([spunti-ale-dicembre-2026](spunti-ale-dicembre-2026.md));
+- la nota di Codex sui repository dell'8/12 ([CONSEGNA-CLAUDE-REPOSITORY](../gameplay/CONSEGNA-CLAUDE-REPOSITORY.md));
+- i punti di Claude.
+
+I testi completi restano nei file d'origine. Questa è la lista unica da aggiornare: quando un punto è fatto, cambiare «Versione»
+e «Stato» qui e scriverlo nel rapporto della versione.
+
+## Ordine proposto
+| Versione | Cosa | Perché ora |
+|---|---|---|
+| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso) | ordine già confermato da Ale; F è un errore di regola; i tre punti toccano lo stesso gesto |
+| v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2 | è quello che Ale ha visto provando la v1.11 |
+| v1.15 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
+| v1.16 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
+| v1.17 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
+| v1.18 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
+| v1.19 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
+| v1.20 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
+| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: striscione, opzione del replay | dopo il nucleo del gioco |
+| in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
+| in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
+
+Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D. Se Ale preferisce, si torna all'ordine di prima.
+
+## 1. I 20 punti della consegna
+| # | Punto | Fatto finora | Cosa resta | Versione |
+|---|---|---|---|---|
+| 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
+| 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
+| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere | più frequenti, finta e poi passaggio, raccordi | v1.13 |
+| 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli | forza ed equilibrio nelle fasi del duello, girata solo se possibile | v1.17 |
+| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita | ricontrollare l'uscita se il tagliante riceve prima; uno dei due del blocco si libera davvero | v1.17 |
+| 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.15 (difesa di emergenza), v1.20 |
+| 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.20 |
+| 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | 2 contro 1, 2 contro 2, 3 contro 2 sul vantaggio vicino; rinuncia se la difesa è rientrata | v1.14 |
+| 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico | rischio calcolato con la velocità vera; boa selezionabile sul touch | v1.17 |
+| 10 | Attributi specialistici (P1) | valutazioni dal database | solo con dati veri, mai inventati | poi |
+| 11 | IA secondo il risultato (P1) | ultimi 120 s, scarto ±2, time-out | rischio secondo rendimento e stanchezza | poi |
+| 12 | Fatica differenziata (P1) | un'energia sola che conta in tutto | nuoto, gambe e braccia separati solo se cambiano le scelte | poi |
+| 13 | Sostituzioni (P1) | cambi volanti, ruoli, terzo fallo | cambi nel menu tra i tempi (D); computer che guarda anche i falli | v1.15, poi |
+| 14 | Replay ed esultanze contestuali (P1) | tre riprese, sette esultanze | esultanza secondo il gol (decisivo, pareggio); portiere e panchina | poi |
+| 15 | Comandi dell'allenatore (P1) | preset, pausa, chiamate in azione | tattica nella scheda, in campo solo schemi (C) | v1.15 |
+| 16 | Serie di rigori (P1) | funziona nei tornei | rigore arcade (H) | v1.16 |
+| 17 | Memoria dei tornei (P2) | campagne e medaglie salvate | archivio tra edizioni | in coda |
+| 18 | Premiazioni 3D (P2) | premiazione illustrata | cerimonia 3D | in coda |
+| 19 | Personalità degli allenatori (P2) | strategie comuni | profili leggibili | in coda |
+| 20 | Challenge video (P3) | niente | tutto da progettare | in coda |
+
+## 2. Gli spunti di Ale
+| | Spunto | Stato | Versione |
+|---|---|---|---|
+| A | Cariche con finte e stili di finta | fatto nella v1.11; **seguito:** finta nella carica più frequente; quando si finta e poi si passa, che sia una scelta sensata (difensore o portiere che abboccano e un compagno libero), non un ripensamento | v1.13 |
+| B | TIRO e SPRINT più distanti | fatto nella v1.11 | — |
+| C | Tattica nella scheda, in campo solo schemi e il tasto della boa | da fare | v1.15 |
+| D | Menu tra i tempi e al time-out | da fare | v1.15 |
+| E | Telecronaca più ricca | serve l'ok di Ale al costo delle voci | in parallelo |
+| F | Niente tiro diretto dentro i 6 m dopo un'espulsione | da riprodurre e correggere | v1.13 |
+| G | Alza e tira da fuori i 6 m | da fare | v1.13 |
+| H | Rigore arcade | da fare (deciso il 7/12: mirino, anche nella serie finale) | v1.16 |
+| I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.19 |
+| J | Tastiera | sprint su S fatto | v1.19 |
+| K | Ripartenza sugli schemi di apertura, meno intralcio | da fare | v1.14 |
+
+## 3. La nota di Codex sui repository (8/12): analisi
+| Strumento | Cosa dice Codex | Cosa c'è già nel gioco | Proposta |
+|---|---|---|---|
+| Three.js CCDIKSolver | correggere spalla-gomito-mano per arrivare alla palla | `ik()` in `grafica/pose.js`: calcolo esatto a due ossa, già usato per le braccia; la palla si aggancia alla mano | non serve: per un braccio il calcolo esatto è più preciso e costa meno di quello a tentativi. Se compare un caso con la mano lontana dalla palla (per esempio nel tiro Plask), si corregge nello strato visuale con l'`ik()` che c'è |
+| Rokoko, plugin di Blender | controllare il trasferimento delle clip Plask sul modello | `strumenti/estrai-tiro-plask.mjs` ed `estrai-esultanze-v12.mjs` copiano la direzione di ogni osso, che non dipende dalla posa di riposo né dagli assi | utile solo se Ale porta clip nuove; per quelle di oggi non c'è un difetto misurato |
+| Yuka e Kickoff | idee per i punti d'appoggio e il coordinamento di squadra | posti, entrate, blocchi e corsie in `ia.js`, `entrate.js`, `chiamate-attacco.js` | non importare la libreria; usare l'idea dei punti d'appoggio (linea di passaggio sicura, tiro possibile, distanza dai compagni, ricalcolo ogni tanto) per K, per il punto 05 e per la tattica in parità |
+| glTF Transform | ottimizzare gli asset | già usato negli strumenti di pubblico, arbitro e riserve | niente di nuovo finché non serve un asset più dettagliato |
+
+## 4. I punti di Claude
+| Punto | Da dove | Versione |
+|---|---|---|
+| Tattica in parità: attacco più paziente, movimenti senza palla, lato debole | proposta aperta | v1.18 |
+| Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | v1.18 |
+| Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | v1.17 |
+| Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | v1.17 |
+| Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
+| Striscione «MILANO» → «RECCO» | proposta aperta | poi, con un lavoro grafico |
+| Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
+
+## Cosa serve da Ale
+- Dire se va bene K prima di C e D.
+- E: l'ok al costo delle nuove voci e chi le fa.
+- I: premere i tasti del Backbone in Opzioni → Prova dei tasti e dire cosa compare.
+- Quando si arriva al punto: esultanza del portiere, striscione e opzione del replay sì o no.
