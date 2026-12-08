@@ -26,7 +26,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   in corso si ferma e dentro i 6 m, anche dentro i 2 m, deve passare, per Ale e per il computer (prima `exclude` non lo segnava).
   ALZA E TIRA v1.13 (Ale, spunto G; `ALZA_TIRA`; 7/12: si tengono i 6 m): dal fallo semplice fuori dai 6 m il computer in buona
   posizione (fino a 9,5 m, porta di fronte, linea di tiro libera) appena riparte il gioco si alza e tira in un solo movimento, senza
-  finta, circa una volta su tre (di più con Potenza e Precisione alte, di meno da lontano; stima); per Ale TIRO con il tiro libero
+  finta, circa una volta su quattro (di più con Potenza e Precisione alte, di meno da lontano; sonda v1.13: 19 tiri diretti in 4
+  partite, circa 2 a squadra per partita, 2 gol). La pressione del contrasto di disturbo finisce con il fischio: prima, a tempo
+  fermo, alla ripresa chi batteva non poteva tirare (né il computer né Ale). Per Ale TIRO con il tiro libero
   fuori dai 6 m è un alza e tira: niente finte, e tenuto a braccio carico oltre 1,15 s è controfallo (palla agli avversari,
   `controfalloTiroLibero`). Il difensore che si avvicina e ostacola resta l'interferenza della v1.06 (espulsione).
   I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.

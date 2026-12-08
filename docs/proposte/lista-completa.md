@@ -13,7 +13,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 ## Ordine proposto
 | Versione | Cosa | Perché ora |
 |---|---|---|
-| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | ordine già confermato da Ale; F è un errore di regola; i tre punti toccano lo stesso gesto |
+| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | fatto nella v1.13 (PR da unire) |
 | v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2 | è quello che Ale ha visto provando la v1.11 |
 | v1.15 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
 | v1.16 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
@@ -32,7 +32,7 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 |---|---|---|---|---|
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
-| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere | più frequenti, finta e poi passaggio, raccordi | v1.13 |
+| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | raccordi | poi |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli | forza ed equilibrio nelle fasi del duello, girata solo se possibile | v1.17 |
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita | ricontrollare l'uscita se il tagliante riceve prima; uno dei due del blocco si libera davvero | v1.17 |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.15 (difesa di emergenza), v1.20 |
@@ -54,13 +54,13 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 ## 2. Gli spunti di Ale
 | | Spunto | Stato | Versione |
 |---|---|---|---|
-| A | Cariche con finte e stili di finta | fatto nella v1.11; **seguito:** finta nella carica più frequente; quando si finta e poi si passa, che sia una scelta sensata (difensore o portiere che abboccano e un compagno libero), non un ripensamento | v1.13 |
+| A | Cariche con finte e stili di finta | fatto nella v1.11; **seguito:** finta nella carica più frequente; quando si finta e poi si passa, che sia una scelta sensata (difensore o portiere che abboccano e un compagno libero), non un ripensamento | **fatto v1.13**: serie di finte nella carica 17 → 36-37 in 4 partite, finta e poi passaggio 30% → 15% delle volte che si scarica |
 | B | TIRO e SPRINT più distanti | fatto nella v1.11 | — |
 | C | Tattica nella scheda, in campo solo schemi e il tasto della boa | da fare | v1.15 |
 | D | Menu tra i tempi e al time-out | da fare | v1.15 |
 | E | Telecronaca più ricca | serve l'ok di Ale al costo delle voci | in parallelo |
-| F | Niente tiro diretto dentro i 6 m dopo un'espulsione | da riprodurre e correggere | v1.13 |
-| G | Alza e tira da fuori i 6 m | da fare | v1.13 |
+| F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
+| G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |
 | H | Rigore arcade | da fare (deciso il 7/12: mirino, anche nella serie finale) | v1.16 |
 | I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.19 |
 | J | Tastiera | sprint su S fatto | v1.19 |

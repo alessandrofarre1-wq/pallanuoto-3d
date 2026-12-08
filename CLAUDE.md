@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.12). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.13). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -14,7 +14,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
   non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.12 = `1.12.0`; `package.json`
+- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.13 = `1.13.0`; `package.json`
   e lock unica fonte, il gioco la mostra con due cifre) e ha il titolo «v1.xx: …». Rapporto in `docs/versioni/` di **al massimo
   10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
   a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
@@ -126,8 +126,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; v1.12 riduce i consumi (solo documenti). Stati
+v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; v1.12 riduce i consumi (solo documenti, PR #95). Stati
 delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
 consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. In corso la v1.13: F (niente tiro diretto dentro i 6 m dopo un'espulsione), G (alza e tira), finta nella carica più
-frequente. K (ripartenza) prima di C e D, confermato da Ale. Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
+versione. v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finta nella carica più frequente, L Comandi e testi essenziali)
+in PR. Poi v1.14 K (ripartenza), prima di C e D, confermato da Ale. Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
