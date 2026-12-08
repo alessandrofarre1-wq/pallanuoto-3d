@@ -38,3 +38,7 @@ tests/screenshot/passaggio-ricezione-v096.json
 tests/screenshot/esultanze/
 
 tests/screenshot/mani-esultanze/
+
+tests/screenshot/installazione-pwa.json
+tests/screenshot/pwa-informazioni-android.png
+tests/screenshot/pwa-informazioni-verticale.png
