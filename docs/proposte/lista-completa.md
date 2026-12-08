@@ -13,7 +13,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 ## Ordine proposto
 | Versione | Cosa | Perché ora |
 |---|---|---|
-| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso) | ordine già confermato da Ale; F è un errore di regola; i tre punti toccano lo stesso gesto |
+| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | ordine già confermato da Ale; F è un errore di regola; i tre punti toccano lo stesso gesto |
 | v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2 | è quello che Ale ha visto provando la v1.11 |
 | v1.15 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
 | v1.16 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
@@ -65,6 +65,7 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 | I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.19 |
 | J | Tastiera | sprint su S fatto | v1.19 |
 | K | Ripartenza sugli schemi di apertura, meno intralcio | da fare | v1.14 |
+| L | Schermata Comandi aggiornata e testi essenziali (Ale 8/12: «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»; «Le descrizioni sono essenziali e nel caso ci sono degli overlay»; niente fonti o dati inutili) | fatto: schede Telefono, Tastiera, Controller, foto nuova, testi dei menu accorciati | v1.13 |
 
 ## 3. La nota di Codex sui repository (8/12): analisi
 | Strumento | Cosa dice Codex | Cosa c'è già nel gioco | Proposta |

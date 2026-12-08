@@ -27,3 +27,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   proporzioni, non dal test del replay; FOV conservato.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
+- Testi (v1.13, Ale 8/12: «A volte ci sono delle descrizioni molto verbose ma un gioco normalmente non è fatto così. Le descrizioni
+  sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori dettagli. Inoltre eviterei di inserire fonti o dati non utili
+  alla comprensione del gioco»): una riga breve per voce; i dettagli in un riquadro che si apre a richiesta («i»); niente fonti
+  (libri, manuali, tornei da cui vengono i dati), percentuali o misure che non servono a giocare. Le fonti restano nel codice e in
+  `docs/`.
+- Comandi (v1.13, «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»): schede Telefono, Tastiera e
+  Controller, aperta quella del dispositivo in uso (controller collegato, schermo touch, altrimenti tastiera); foto della partita
+  di oggi con i comandi a schermo (`node strumenti/foto-comandi.mjs`, poi conversione in `src/immagini/comandi.webp`);
+  dettagli del tiro e degli schemi nel riquadro «i» (`comandi-vista.js`). Ogni cambio di tasti o di pulsanti aggiorna questa schermata.

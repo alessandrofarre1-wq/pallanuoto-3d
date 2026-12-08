@@ -1,4 +1,4 @@
-## v1.13 — tiro libero dopo l'espulsione, alza e tira, finte nel tiro più frequenti
+## v1.13 — tiro libero dopo l'espulsione, alza e tira, finte nel tiro più frequenti, comandi e testi
 
 - Dopo un fallo da espulsione chi aveva la palla giocava senza il segno del tiro libero (`exclude` non lo metteva): il tiro in carica
   partiva e dentro i 6 m, anche dentro i 2 m, si poteva tirare direttamente → ora batte un tiro libero come dopo il fallo semplice
@@ -15,6 +15,13 @@
   (Ale: «a volte capita che si finta e poi si passa la palla anziché tirare»).
 - Espulsione con la palla in volo su un passaggio della squadra che subisce il fallo: chi riceveva giocava senza tiro libero → batte
   il tiro libero chi riceve la palla.
+
+- Schermata «Comandi di gioco»: foto della v0.44 (squadra arancione, tasto TAGLIO, «2x finta»), testi lunghi per telefono o tastiera,
+  controller in una nota («B taglio») → schede Telefono, Tastiera e Controller con una riga per comando e dettagli nel riquadro «i»,
+  foto nuova (Ale: «ha ancora la schermata vecchia e tasti superati»).
+- Testi dei menu: descrizioni di più frasi, fonte degli schemi dell'uomo in più (libro di Mistrangelo e manuali) sulle schede e sotto
+  la lista, tornei da cui vengono le rose, «circa 80 cm» del pressing, valori dei giocatori nel consiglio dei cambi → una frase
+  essenziale, senza fonti né numeri inutili (Ale: «eviterei di inserire fonti o dati non utili alla comprensione del gioco»).
 
 ## v1.12 — riduzione dei consumi (solo documenti)
 

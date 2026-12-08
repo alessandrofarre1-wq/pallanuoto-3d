@@ -66,7 +66,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica, ritmo unico (SPEED 1).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
-  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile.
+  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli in un riquadro «i»;
+  niente fonti né dati inutili per giocare (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio di tasti.
+  Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile.
 - Replay del gol (v1.00/v1.04): rete 0,6 s, esultanza registrata in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre
   riprese (TV, linea di tiro, porta), 1,2 s di ripresa; 10,6 s, saltabili dall'esultanza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
