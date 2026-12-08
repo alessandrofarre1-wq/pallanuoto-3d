@@ -76,7 +76,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
   stile, potenza piena in 0,9 s, tiro al rilascio; anello oro e PRONTO, nessuna barra né minigioco, nessun tiro automatico.
   PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo), PALOMB. solo quando compare, SPRINT a tocchi, CAMBIA al più
-  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
+  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s
+  è controfallo (alza e tira). Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E schemi; R/5
   blocco; 4 boa; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
@@ -91,7 +92,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo; presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; marchio di fabbrica per giocatore (verso, larghezza, braccio); nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
-  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`).
+  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`, v1.13 più spesso),
+  dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla dall'acqua, busto protetto, dorso d'attesa, avambracci
   senza salti.
 - Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
@@ -107,7 +109,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
   espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
-  time-out 2 a squadra con palla al portiere a metà campo. Al fischio chi fa fallo si allontana; interferenza solo se ostacola;
+  time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
+  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo si allontana; interferenza solo se ostacola;
   arbitro tarato in `taratura.js`. Superiorità contata sugli effettivi di movimento.
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso

@@ -8,9 +8,13 @@
   altrimenti è controfallo»). Prima il controfallo per chi si ferma a braccio carico c'era solo nel rigore.
 - Computer con un tiro libero da fuori i 6 m: passava quasi sempre → alza e tira in buona posizione (`ALZA_TIRA`).
 - Finta nella carica (`FINTA_CARICA`): quote dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di bomba 0,35, di spalla
-  0,25, «liberato» 0,5, occasione palese esclusa → quote circa ×1,4, «liberato» 0,8, occasione palese 0,6. Dopo una finta riuscita
-  fatta per tirare il computer scaricava anche solo per un difensore vicino (`press<1,25`) → tira (Ale: «il tiro fintato è più
-  frequente»).
+  0,25, «liberato» 0,5, occasione palese esclusa → dietro 0,95, mezza 0,75, larga/raffica/mista 0,7, di polso 0,55, di bomba 0,5, di
+  spalla 0,35, «liberato» 0,8, occasione palese 0,6. Dopo una finta riuscita fatta per tirare il computer scaricava anche solo per un
+  difensore vicino (`press<1,25`) → tira (Ale: «il tiro fintato è più frequente»).
+- Finta seguita dal passaggio (v0.55): 30% delle volte che il computer scarica → 15% (`FINTA_SCARICO`), mai con il tiro libero
+  (Ale: «a volte capita che si finta e poi si passa la palla anziché tirare»).
+- Espulsione con la palla in volo su un passaggio della squadra che subisce il fallo: chi riceveva giocava senza tiro libero → batte
+  il tiro libero chi riceve la palla.
 
 ## v1.12 — riduzione dei consumi (solo documenti)
 
