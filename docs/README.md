@@ -1,4 +1,7 @@
-Ultima versione di lavoro: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
+Ultima versione di lavoro: [v1.10 — icona illustrata per Android, iPhone e browser](versioni/v110-icona-app.md).
+Sostituisce soltanto le icone con l'ultima proposta scelta da Ale, senza nuove generazioni o modifiche al gioco.
+
+Versione precedente: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
 protetto](versioni/v109-corpo-naturale.md). Solo disegno (partita identica), primo punto della
 [consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md), con sequenze vere prima e dopo.
 

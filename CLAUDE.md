@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.09). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.10). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -163,9 +163,16 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Storico PRE-unione PR89, base v1.05 e checkpoint Codex v1.06 (non il combinato): campione accoppiato8gare da480s/tempo per versione (semi4–11): gol19,3125→18,875, tiri44,375→45,625, conversione43,52→41,37%, espulsioni22,3125→24,125. Tutte16finite; non dichiarare equilibrio risolto, falli alti persistenti e aumento osservato. Browser4tiri/6scene PASS; suite/CI finali nellaPR.
 - Non fatto: copione dedicato6v4, occlusione mesh/braccia/FOV, nuove3fatiche o rating specialistici, altri interventi dell'audit. Arte/Plask/viso/esultanze/telecronaca/camera/controlli invariati; non proclamare completati tutti20punti.
 
+### Icona app v1.10 — illustrazione scelta da Ale
+
+- Base main e9458b0/PR92, package1.10.0. Nuova icona con pallanuotista, impugnatura corretta sulla foto di Ale e titolo WATERPOLO7, dall'ultima proposta scelta per l'integrazione. Sorgente PNG conservata in dati-sorgente/icone; nessuna nuova generazione. [Rapporto](docs/versioni/v110-icona-app.md).
+- Favicon32, Apple180, PWA192/512 e Android adattiva512 in public/pwa/waterpolo7-*.png; vecchi PNG rimossi, generatore Playwright aggiornato senza nuove dipendenze. Artwork intero ridotto nell'adattiva per conservare volto, palla e titolo nella zona sicura. Totale pubblicato886.358byte, sorgente1.961.929byte esclusa dalla build.
+- Cambiano gli URL delle icone; id/start_url/scope del manifest invariati. Nessun reload o intervento sui salvataggi. L'icona delle installazioni esistenti dipende dalla cache e dai tempi del sistema: non promettere aggiornamento immediato e non consigliare di disinstallare alla cieca.
+- Lint/build/installazione locali PASS, Chrome installabilityErrors=[] su root e Pages, zona sicura e opacità PASS; favicon32 presente nella build, normali192 e adattiva512 ispezionate. Nessuna modifica runtime3D: i conteggi della partita non sono rimisurati da un'icona. Suite finale nella CI della PR; installazione fisica non certificata.
+
 ### Installazione app v1.08 — Android e iPhone
 
-- Base mainbe8ba35/PR90, package1.8.0. Manifest relativo a GitHub Pages con id/scope/start_url stabili, display standalone, landscape, icone192/512/maskable e apple180 derivate dall'icona esistente. [Rapporto](docs/versioni/v108-installazione-pwa.md).
+- Base mainbe8ba35/PR90, package1.8.0. Manifest relativo a GitHub Pages con id/scope/start_url stabili, display standalone, landscape. Le icone iniziali derivate dall'SVG sono sostituite dalla v1.10 sopra. [Rapporto](docs/versioni/v108-installazione-pwa.md).
 - Informazioni: istruzioni Chrome/Android e Safari/iPhone, pulsante soltanto con prompt disponibile e tocco dell'utente; installazione accettata distinta da completata. Nessun nuovo controllo sul campo, nessun service worker/cache/offline o reload automatico. Connessione necessaria; normali cacheHTTP, niente garanzia di aggiornamento istantaneo.
 - Margine inferiore speciale solo per navigator.standalone iOS, Android mantiene safe area. Storage non modificato; iPhone può separare app e Safari. Non promettere migrazione salvataggi o fullscreen in una scheda normale.
 - Mirate locali/lint/build PASS: CDP installabilityErrors=[] su root e /pallanuoto-3d/, icone/zona sicura, prompt simulato e safe area. Informazioni844×390/390×844 ispezionata. Test installazione in CI; installazione fisica Android/iPhone ancora da provare dopo pubblicazione. Esiti finali dell'ultimo SHA nella PR. Gioco/IA/asset3D invariati.

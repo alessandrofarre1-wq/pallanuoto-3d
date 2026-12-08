@@ -1,3 +1,7 @@
+## v1.10 — icona illustrata
+
+Base main e9458b0/PR92, versione1.10.0. Solo icone/manifest/riferimenti HTML e generatore; nessun cambiamento runtime3D. Ultima proposta con presa corretta dalla foto di Ale conservata in dati-sorgente/icone, esportata localmente in cinque PNG (886.358byte pubblicati). URL nuovi, identità PWA invariata; source non inclusa in dist. Lint/build/installazione PASS, immagini normali/adattive ispezionate; [rapporto](versioni/v110-icona-app.md), CI finale nella PR. Conservare integralmente la v1.09 sotto. Icone esistenti soggette ai tempi del sistema, nessun nuovo autosalvataggio o reload. Nessun merge/deploy.
+
 ## Passaggio v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 
 Punto 1 della consegna (`gameplay/CONSEGNA-CLAUDE-SPUNTI.md`, stato aggiornato lì), solo disegno: partita identica alla v1.07 e
