@@ -25,7 +25,7 @@ function apriDettagli(chiave){
   $('cmDettTitolo').textContent=d.titolo;
   const ul=$('cmDettTesto'); ul.replaceChildren();
   for(const r of [...(d.righe[modoAttuale]||[]),...d.righe.tutti]){ const li=document.createElement('li'); li.textContent=r; ul.append(li); }
-  $('cmDett').hidden=false; $('cmDettChiudi').focus();
+  $('cmDett').hidden=false; $('cmDettChiudi').focus({preventScroll:true});
 }
 export function chiudiDettagliComandi(){ const el=$('cmDett'); if(el) el.hidden=true; }
 // all'apertura la scheda giusta: il controller se è collegato, il telefono se lo schermo è touch, altrimenti la tastiera

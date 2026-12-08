@@ -419,8 +419,8 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 #menu .cm-piu{flex:none;position:relative;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--m-ciano);color:var(--m-ciano);font:italic 800 15px Georgia,serif}
 .cm-piu::before{content:'';position:absolute;inset:-8px}
 #menu .cm-prova{display:block;margin:12px auto 4px;color:var(--m-ciano);font-weight:800;font-size:14px;min-height:44px;padding:0 12px}
-.cm-dett{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px calc(16px + var(--sr)) 16px calc(16px + var(--sl));background:rgba(3,12,20,.72)}
-.cm-dett[hidden]{display:none}
+#menu .vista>.cm-dett{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px calc(16px + var(--sr)) 16px calc(16px + var(--sl));background:rgba(3,12,20,.72)}
+#menu .vista>.cm-dett[hidden]{display:none}
 .cm-dett-box{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#0f2431;border:1px solid var(--m-linea);border-radius:8px;padding:16px}
 .cm-dett-box>b{display:block;font-size:18px;font-weight:900;color:var(--m-ciano);margin-bottom:8px}
 .cm-dett-box ul{margin:0 0 14px 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}
