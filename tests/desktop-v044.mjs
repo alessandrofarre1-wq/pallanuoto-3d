@@ -114,7 +114,7 @@ try{
   await prepara();await page.evaluate(()=>{const D=window.__desktop;D.I.touch.btn.pass=true;});await frame(1);
   assert.equal((await stato()).act,'pass','touch passa ancora alla pressione');await page.evaluate(()=>window.__desktop.I.touch.btn.pass=false);await frame(30);
   assert.equal((await stato()).passaggi,1);
-  // v1.10: lo sprint è su S (Shift ripetuto apre i «tasti permanenti» del sistema)
+  // v1.11: lo sprint è su S (Shift ripetuto apre i «tasti permanenti» del sistema)
   await prepara();await down('KeyS',60);assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),false,'S tenuto conserva sprint a tocchi');await up('KeyS');
   await down('KeyS');assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),true,'un nuovo tocco rinnova lo scatto');await up('KeyS',60);
   await down('Shift');assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),false,'Shift non fa più scattare');await up('Shift');

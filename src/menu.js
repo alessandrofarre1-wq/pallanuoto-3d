@@ -99,7 +99,7 @@ const datiTornei=g=>{ const d=g.dati; if(!d) return '<small class="fm-dati">ness
 // sinistra a destra) e il braccio teso o piegato
 const versoScheda=g=>{ const v=firmaFinta(g).verso; return v==='avanti'?'avanti e indietro':(v==='traverso')===(g.mano!=='S')?'da destra a sinistra':'da sinistra a destra'; };
 const fintaScheda=g=>{ if(g.ruolo===0) return ''; const st=FINTE[stileFinta(g)];
-  // v1.10: la finta mista alterna il braccio teso e quello piegato
+  // v1.11: la finta mista alterna il braccio teso e quello piegato
   return `<small class="fm-finta" title="${st.descr}">Finta ${st.nome} · ${versoScheda(g)} · braccio ${st.mista?'teso e piegato':firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
 // v0.86: chi non è nella lista della partita non ha ancora un numero (si assegna a ogni lista): si mostrano i ruoli e i tornei
 const ruoliScheda=g=>(g.ruoli||[]).filter(r=>r!==g.ruolo).map(r=>RUOLI[r]).join(', ');

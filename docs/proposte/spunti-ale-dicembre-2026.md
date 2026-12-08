@@ -6,20 +6,23 @@ Si riparte martedì 8 dicembre 2026 dalle 8, quando ci sono di nuovo i crediti. 
 già nel gioco, cosa resta da fare e cosa tocca; in fondo c'è l'ordine proposto. Quando un punto è fatto, aggiornare la colonna
 «Stato» e scriverlo nel rapporto della versione.
 
+**8 dicembre 2026:** la v1.10 è uscita con l'icona dell'app di Codex (PR #93), quindi qui tutte le versioni scalano di uno: A, B, J
+e il primo passo di I sono nella v1.11, F e G nella v1.12, e così via.
+
 ## Elenco
 
 | | Spunto | Versione proposta | Stato |
 |---|---|---|---|
-| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.10 | fatto nella v1.10 (il tocco di TIRO resta un tiro rapido: da decidere con Ale) |
-| B | TIRO e SPRINT più distanti sul touch | v1.10 | fatto nella v1.10 (da 8 a 26 px) |
-| C | Tattica di attacco e difesa nella scheda «Tattica»; in campo solo schemi e un tasto a comparsa per la boa | v1.12 | da fare |
-| D | Menu tra un tempo e l'altro e al time-out: statistiche, cambi, tattica | v1.12 | da fare |
+| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.11 | fatto nella v1.11 (il tocco di TIRO resta un tiro rapido: da decidere con Ale) |
+| B | TIRO e SPRINT più distanti sul touch | v1.11 | fatto nella v1.11 (da 8 a 26 px) |
+| C | Tattica di attacco e difesa nella scheda «Tattica»; in campo solo schemi e un tasto a comparsa per la boa | v1.13 | da fare |
+| D | Menu tra un tempo e l'altro e al time-out: statistiche, cambi, tattica | v1.13 | da fare |
 | E | Telecronaca: commento tecnico che non si interrompe, più frasi, meno pause | in parallelo | da decidere con Ale |
-| F | Dopo un fallo da espulsione niente tiro diretto dentro i 6 metri | v1.11 | da fare |
-| G | «Alza e tira» dopo un fallo semplice fuori dai 6 metri | v1.11 | da fare |
-| H | Rigore «arcade» con l'inquadratura sulla porta | v1.13 | da fare |
-| I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.10 (prova dei tasti), v1.14 | prova dei tasti fatta nella v1.10 (Opzioni → Prova dei tasti); comandi nella v1.14 |
-| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.10 (Shift), v1.14 | sprint su S nella v1.10 (da confermare con Ale); il resto nella v1.14 |
+| F | Dopo un fallo da espulsione niente tiro diretto dentro i 6 metri | v1.12 | da fare |
+| G | «Alza e tira» dopo un fallo semplice fuori dai 6 metri | v1.12 | da fare |
+| H | Rigore «arcade» con l'inquadratura sulla porta | v1.14 | da fare |
+| I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.11 (prova dei tasti), v1.15 | prova dei tasti fatta nella v1.11 (Opzioni → Prova dei tasti); comandi nella v1.15 |
+| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.11 (Shift), v1.15 | sprint su S nella v1.11 (da confermare con Ale); il resto nella v1.15 |
 
 ## A. Cariche più lunghe e finte durante la carica
 **Ale:** «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il giocatore che prende la
@@ -199,9 +202,9 @@ un Backbone vero, e su iPhone alcuni tasti (quello del Backbone, la cattura dell
 l'app Backbone.
 
 **Da fare:**
-1. **v1.10, piccolo:** una «prova dei tasti» nelle Opzioni. Ale preme ogni tasto del suo Backbone e il gioco mostra cosa riceve
+1. **v1.11, piccolo:** una «prova dei tasti» nelle Opzioni. Ale preme ogni tasto del suo Backbone e il gioco mostra cosa riceve
    (tasti, levette, grilletti), così si sa quali tasti si possono usare davvero.
-2. **v1.14:** uno schema dei comandi per il gamepad da approvare con Ale, quando ci sono già le novità di C, D e H. Idee da
+2. **v1.15:** uno schema dei comandi per il gamepad da approvare con Ale, quando ci sono già le novità di C, D e H. Idee da
    studiare:
    - levetta destra per la direzione della finta e per la mira, anche nel rigore;
    - grilletti graduali per la potenza del tiro e per lo sprint;
@@ -217,8 +220,8 @@ provoca un alert per lo shortcut e da fastidio al gioco»
 (Windows; anche il Mac, se l'opzione è attiva), e il gioco non può impedirlo.
 
 **Da fare:**
-- **v1.10:** spostare lo sprint da Shift a un altro tasto (proposta: S, accanto a D del passaggio), da confermare con Ale;
-- **v1.14:** rivedere tutti i tasti insieme allo schema del controller, con una tabella da approvare.
+- **v1.11:** spostare lo sprint da Shift a un altro tasto (proposta: S, accanto a D del passaggio), da confermare con Ale;
+- **v1.15:** rivedere tutti i tasti insieme allo schema del controller, con una tabella da approvare.
 
 ## Già in lista prima (da non perdere)
 - **Consegna di Codex:** fatto il punto 1 dell'ordine (movimenti e orientamento, v1.09). Restano:
@@ -237,22 +240,22 @@ provoca un alert per lo shortcut e da fastidio al gioco»
   - nel gioco, lo sfarfallio tra disteso e dritto (37,5 al minuto) e i giri del fronte a 630°/s.
 
 ## Ordine di lavoro (confermato da Ale il 7 dicembre)
-1. **v1.10 — A, B, J e il primo passo di I:** cariche più lunghe con le finte e gli stili di finta; TIRO e SPRINT più distanti;
+1. **v1.11 — A, B, J e il primo passo di I:** cariche più lunghe con le finte e gli stili di finta; TIRO e SPRINT più distanti;
    sprint fuori da Shift; prova dei tasti del controller nelle Opzioni.
-2. **v1.11 — F e G:** tiri liberi: niente tiro diretto dentro i 6 m dopo un'espulsione; alza e tira con controfallo ed espulsione
+2. **v1.12 — F e G:** tiri liberi: niente tiro diretto dentro i 6 m dopo un'espulsione; alza e tira con controfallo ed espulsione
    del difensore che si avvicina. Se Ale preferisce, F (un errore di regola) può passare davanti da solo.
-3. **v1.12 — C e D:** scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out.
-4. **v1.13 — H:** rigore arcade.
-5. **v1.14 — I e J:** comandi per il controller (Backbone e simili) e tutti i tasti della tastiera.
+3. **v1.13 — C e D:** scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out.
+4. **v1.14 — H:** rigore arcade.
+5. **v1.15 — I e J:** comandi per il controller (Backbone e simili) e tutti i tasti della tastiera.
 6. Poi il punto 2 della consegna, la tattica in parità, il punto 3 e il ritmo.
 
 E (telecronaca) va in parallelo, appena Ale dà l'ok alle nuove voci; può farla Codex.
 
 ## Prima di ripartire (martedì 8 dicembre, dalle 8)
 - **PR #92 (v1.09):** era già stata unita da Ale il 5 dicembre (il 7 dicembre avevo scritto per errore che andava ancora unita); la
-  v1.10 parte da `main` su un ramo nuovo, `claude/v110-finte-tasti-179671412117013`.
+  v1.11 (allora v1.10) parte da `main` su un ramo nuovo, `claude/v110-finte-tasti-179671412117013`.
 - Scaricare `main` e i rami `codex/*` e leggere le PR aperte (regola di `CLAUDE.md`).
-- Fare la misura di partenza della v1.10 prima di cambiare: `taratura` da 16 partite con `--salva`, `sonda-naturalezza`,
+- Fare la misura di partenza della v1.11 prima di cambiare: `taratura` da 16 partite con `--salva`, `sonda-naturalezza`,
   `sonda-rotazione-tiro`, `sonda-finte`.
 
 ## Cosa serve da Ale

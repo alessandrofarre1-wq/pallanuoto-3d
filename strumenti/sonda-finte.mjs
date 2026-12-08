@@ -28,7 +28,7 @@ async function partita(k) {
     const H = window.__pallanuoto, B = H.ball, g = H.game;
     H.scegliSquadre('ITA', 'HUN'); H.imposta('len', '480'); document.getElementById('goBtn').click();
     g.autoplay = true; for (const t of H.teams) t.human = false; H.renderer.render = () => {};
-    const finte = [], tiri = [];      // una riga per finta; v1.10: per ogni tiro del computer, se nel possesso ha fintato
+    const finte = [], tiri = [];      // una riga per finta; v1.11: per ogni tiro del computer, se nel possesso ha fintato
     let rev = B.revisioneTiro;
     let aperta = null;     // la finta di cui si aspetta il gesto successivo
     const ultimoAtto = new Map();
@@ -106,8 +106,8 @@ console.log(`Serie: ${['1', '2', '3+'].map((s, i) => `${s} finta ${(100 * tutte.
   const fedeli = [...per.values()].filter(m => m.length >= 6).map(m => Math.max(...['traverso', 'fuori', 'avanti'].map(k => m.filter(r => r.verso === k).length)) / m.length);
   console.log(`Marchio di fabbrica: ${fedeli.length} giocatori con almeno 6 finte, in media ${(100 * media(fedeli)).toFixed(0)}% nel loro verso più frequente`); }
 { const tiri = risultati.flatMap(r => r.tiri || []), combo = tutte.filter(r => r.combo);
-  console.log(`Tiri del computer (v1.10): ${tiri.length}, dopo almeno una finta nel possesso ${(100 * tiri.filter(t => t.fintato).length / Math.max(1, tiri.length)).toFixed(0)}%, ` +
+  console.log(`Tiri del computer (v1.11): ${tiri.length}, dopo almeno una finta nel possesso ${(100 * tiri.filter(t => t.fintato).length / Math.max(1, tiri.length)).toFixed(0)}%, ` +
     `con la finta nella carica ${(100 * tiri.filter(t => t.carica).length / Math.max(1, tiri.length)).toFixed(0)}%`);
-  console.log(`Finte nella carica (v1.10): ${combo.length}, poi tiro ${(100 * combo.filter(r => ['shot', 'polso', 'torsione', 'lob'].includes(r.dopo)).length / Math.max(1, combo.length)).toFixed(0)}%, ` +
+  console.log(`Finte nella carica (v1.11): ${combo.length}, poi tiro ${(100 * combo.filter(r => ['shot', 'polso', 'torsione', 'lob'].includes(r.dopo)).length / Math.max(1, combo.length)).toFixed(0)}%, ` +
     `gesto dopo in media ${f2(media(combo.filter(r => r.dopoT !== null && r.dopo !== 'persa o fischio').map(r => r.dopoT)))} s`); }
 console.log(`Gol: ${risultati.map(r => r.gol.join('-')).join(', ')}`);

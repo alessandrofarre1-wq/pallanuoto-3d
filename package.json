@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.10.0",
+  "version": "1.11.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -112,7 +112,7 @@
     "tiro-registrato": "node tests/tiro-registrato.mjs && node tests/esultanza-mano.mjs && node tests/esultanza-dita.mjs",
     "rotazione-tiro": "node tests/rotazione-tiro.mjs",
     "naturalezza": "node tests/naturalezza-v109.mjs",
-    "finte-carica": "node tests/finte-carica-v110.mjs",
+    "finte-carica": "node tests/finte-carica-v111.mjs",
     "sonda-naturalezza": "node strumenti/sonda-naturalezza.mjs",
     "sequenza-naturalezza": "node strumenti/sequenza-naturalezza.mjs",
     "mani-esultanze-foglio": "node strumenti/mani-esultanze-foglio.mjs",

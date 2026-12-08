@@ -1,3 +1,18 @@
+## Passaggio v1.11 — finte nella carica, stili di finta, cariche, tasti (Claude Code)
+
+Base main `e9458b0` (v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (icona) senza toccarla; package 1.11.0 (il lavoro
+era nato come v1.10). Cambia la partita (cariche più lunghe, finta nella carica del computer, portiere che abbocca alla finta
+dietro la testa): misure e domande per Ale nel [rapporto](versioni/v111-finte-carica-tasti.md). Da conservare: `CARICHE`,
+`FINTA_CARICA` e `FINTA_DIETRO` in `taratura.js`; `fintaNellaCarica` e la finta separata dopo di lei in `ia.js`; `a.poi` in
+`updateActs` (`tiri.js`, il tiro del seguito parte a metà del ritorno del braccio); gli stili `mista`, `dietro` e `polsoTeso` e il
+`braccioFisso` in `finte.js`; `prova-tasti.js` (mentre è aperta il controller non comanda il gioco); sprint su S; TIRO e SPRINT a
+26 px. `startAct` risponde solo `false` (rifiutato): controllare `=== false`, non `!startAct`. Prova `npm run finte-carica` in CI.
+Nel piano (`proposte/spunti-ale-dicembre-2026.md`) le versioni scalano di uno: prossimo v1.12 (F e G, tiri liberi).
+
+## v1.10 — icona illustrata
+
+Base main e9458b0/PR92, versione1.10.0. Solo icone/manifest/riferimenti HTML e generatore; nessun cambiamento runtime3D. Ultima proposta con presa corretta dalla foto di Ale conservata in dati-sorgente/icone, esportata localmente in cinque PNG (886.358byte pubblicati). URL nuovi, identità PWA invariata; source non inclusa in dist. Lint/build/installazione PASS, immagini normali/adattive ispezionate; [rapporto](versioni/v110-icona-app.md), CI finale nella PR. Conservare integralmente la v1.09 sotto. Icone esistenti soggette ai tempi del sistema, nessun nuovo autosalvataggio o reload. Nessun merge/deploy.
+
 ## Passaggio v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 
 Spunti di Ale del 5-7 dicembre 2026, oltre ai 20 della consegna, con l'ordine proposto:

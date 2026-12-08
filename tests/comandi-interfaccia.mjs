@@ -40,7 +40,7 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
       etichettaVecchia: !!document.querySelector('#energia .energia-label') };
   }, lato);
   const att = await stato('attacco');
-  // v1.10 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): i tasti sono cerchi con 8 px di tocco attorno
+  // v1.11 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): i tasti sono cerchi con 8 px di tocco attorno
   // (.tb::before); TIRO e SPRINT almeno 20 px lontani e con le zone di tocco separate; tutti almeno 44 px, dentro lo schermo e mai uno
   // sopra l'altro (anche con PALOMB. a comparsa)
   const geo = await pg.evaluate(() => {
@@ -71,7 +71,7 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
   const ancora = await stato('attacco');
   prova(ancora.passa && !ancora.contrasta, `${nome}: tornata la palla, il tasto torna PASSA`);
   if (nome === 'iPhone 14') {
-    // v1.10 (punto I, primo passo): prova dei tasti del controller nelle Opzioni, con un controller finto in mappatura standard
+    // v1.11 (punto I, primo passo): prova dei tasti del controller nelle Opzioni, con un controller finto in mappatura standard
     await pg.evaluate(() => {
       const H = window.__pallanuoto; window.__padPremuti = new Set([2]); window.__padAssi = [0.5, 0, 0, -1];
       Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ id: 'Controller finto (prova)', index: 0, mapping: 'standard', connected: true,

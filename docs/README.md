@@ -1,8 +1,12 @@
-Ultima versione di lavoro: [v1.10 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più
-distanti, sprint su S, prova dei tasti](versioni/v110-finte-carica-tasti.md), con il [foglio degli stili di
-finta](immagini/v110-stili-finta.jpg). Cambia la partita: misure prima e dopo nel rapporto.
+Ultima versione di lavoro: [v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più
+distanti, sprint su S, prova dei tasti](versioni/v111-finte-carica-tasti.md), con il [foglio degli stili di
+finta](immagini/v111-stili-finta.jpg). Cambia la partita: misure prima e dopo nel rapporto. Era nata come v1.10, ma la v1.10 è
+uscita prima con l'icona di Codex.
 
-Piano di lavoro dopo la v1.09, con gli spunti di Ale del 5-7 dicembre 2026 oltre ai 20 della consegna (la v1.10 fa A, B, J e il
+Versione precedente: [v1.10 — icona illustrata per Android, iPhone e browser](versioni/v110-icona-app.md) (Codex).
+Sostituisce soltanto le icone con l'ultima proposta scelta da Ale, senza nuove generazioni o modifiche al gioco.
+
+Piano di lavoro dopo la v1.09, con gli spunti di Ale del 5-7 dicembre 2026 oltre ai 20 della consegna (la v1.11 fa A, B, J e il
 primo passo di I): [spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md).
 
 Versioni precedenti: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto

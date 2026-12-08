@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.10). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.11). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -163,19 +163,26 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Storico PRE-unione PR89, base v1.05 e checkpoint Codex v1.06 (non il combinato): campione accoppiato8gare da480s/tempo per versione (semi4–11): gol19,3125→18,875, tiri44,375→45,625, conversione43,52→41,37%, espulsioni22,3125→24,125. Tutte16finite; non dichiarare equilibrio risolto, falli alti persistenti e aumento osservato. Browser4tiri/6scene PASS; suite/CI finali nellaPR.
 - Non fatto: copione dedicato6v4, occlusione mesh/braccia/FOV, nuove3fatiche o rating specialistici, altri interventi dell'audit. Arte/Plask/viso/esultanze/telecronaca/camera/controlli invariati; non proclamare completati tutti20punti.
 
+### Icona app v1.10 — illustrazione scelta da Ale
+
+- Base main e9458b0/PR92, package1.10.0. Nuova icona con pallanuotista, impugnatura corretta sulla foto di Ale e titolo WATERPOLO7, dall'ultima proposta scelta per l'integrazione. Sorgente PNG conservata in dati-sorgente/icone; nessuna nuova generazione. [Rapporto](docs/versioni/v110-icona-app.md).
+- Favicon32, Apple180, PWA192/512 e Android adattiva512 in public/pwa/waterpolo7-*.png; vecchi PNG rimossi, generatore Playwright aggiornato senza nuove dipendenze. Artwork intero ridotto nell'adattiva per conservare volto, palla e titolo nella zona sicura. Totale pubblicato886.358byte, sorgente1.961.929byte esclusa dalla build.
+- Cambiano gli URL delle icone; id/start_url/scope del manifest invariati. Nessun reload o intervento sui salvataggi. L'icona delle installazioni esistenti dipende dalla cache e dai tempi del sistema: non promettere aggiornamento immediato e non consigliare di disinstallare alla cieca.
+- Lint/build/installazione locali PASS, Chrome installabilityErrors=[] su root e Pages, zona sicura e opacità PASS; favicon32 presente nella build, normali192 e adattiva512 ispezionate. Nessuna modifica runtime3D: i conteggi della partita non sono rimisurati da un'icona. Suite finale nella CI della PR; installazione fisica non certificata.
+
 ### Installazione app v1.08 — Android e iPhone
 
-- Base mainbe8ba35/PR90, package1.8.0. Manifest relativo a GitHub Pages con id/scope/start_url stabili, display standalone, landscape, icone192/512/maskable e apple180 derivate dall'icona esistente. [Rapporto](docs/versioni/v108-installazione-pwa.md).
+- Base mainbe8ba35/PR90, package1.8.0. Manifest relativo a GitHub Pages con id/scope/start_url stabili, display standalone, landscape. Le icone iniziali derivate dall'SVG sono sostituite dalla v1.10 sopra. [Rapporto](docs/versioni/v108-installazione-pwa.md).
 - Informazioni: istruzioni Chrome/Android e Safari/iPhone, pulsante soltanto con prompt disponibile e tocco dell'utente; installazione accettata distinta da completata. Nessun nuovo controllo sul campo, nessun service worker/cache/offline o reload automatico. Connessione necessaria; normali cacheHTTP, niente garanzia di aggiornamento istantaneo.
 - Margine inferiore speciale solo per navigator.standalone iOS, Android mantiene safe area. Storage non modificato; iPhone può separare app e Safari. Non promettere migrazione salvataggi o fullscreen in una scheda normale.
 - Mirate locali/lint/build PASS: CDP installabilityErrors=[] su root e /pallanuoto-3d/, icone/zona sicura, prompt simulato e safe area. Informazioni844×390/390×844 ispezionata. Test installazione in CI; installazione fisica Android/iPhone ancora da provare dopo pubblicazione. Esiti finali dell'ultimo SHA nella PR. Gioco/IA/asset3D invariati.
 
 ### Comandi
-- Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente (v1.10, `CARICHE`: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il rilascio; il tocco non finta); tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
+- Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente (v1.11, `CARICHE`: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il rilascio; il tocco non finta); tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
 - PASSA; con la palla agli avversari lo stesso tasto diventa CONTRASTA (v0.78: scritta, icona a mano, rosa, «3° = fallo»): 1-2 tocchi in 1,5 s disturbano, il terzo ravvicinato è fallo. Tasti colorati per funzione su bordo e icona (TIRO arancione, PASSA blu, CONTRASTA rosa, PALOMB. viola, SPRINT verde, CAMBIA bianco), lontani da oro/rosso/ciano; premuto e azioni richieste restano oro; prova `npm run comandi-interfaccia`. SPRINT a tocchi, CAMBIA al più vicino alla palla. TIRO e SPRINT a 26 px l'uno dall'altro (v1.10, Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»; prima 8 px), zone di tocco separate. TAGLIO tolto dal touch su richiesta di Ale; chiamate A/B/C conservate. T.O. e pausa conservati. TIRO durante un passaggio in arrivo conserva il tiro al volo; alla boa spalle alla porta sceglie beduina/sciarpa dalla situazione. Procedura dei rigori conservata.
 - PASSA v0.96: un solo tocco negli ultimi 0,2 s di un passaggio realmente diretto al controllato può essere conservato fino alla presa fisica. La direzione scelta resta valida; un nuovo comando può sostituirla. Palla mancata, possesso o atleta diversi, pausa/reset degli input e altri comandi annullano l'intenzione. Nessun passaggio prima della presa, ripetizione tenendo il tasto o secondo pulsante; regole di tiro al volo e autobattuta conservate.
 - Tiri speciali v0.94: TIRO breve in una vera controfuga in avanzamento sceglie colonnello con energia≥0,6 o schizzo con energia≥0,35 e Precisione≥70, prima dell’automatismo palombella. L’occasione è fotografata al press e rivalidata al rilascio (possesso, difensori, direzione, energia): la verticalizzazione durante il tocco non la cancella da sola. TIRO tenuto resta potente e teso con finte; alla boa spalle alla porta beduina/sciarpa. PALOMB. è una scelta esplicita quando il portiere è fuori: il tasto resta tappabile anche attraversando i6m, può chiudere una propria finta ed è nascosto durante passaggi/tiri impegnati. Fuori6m resta la finestra1,2s/pausa2s, entro10m/0,6rad/libero1,6m; dentro6m disponibile finché l’occasione è lecita. Nessun secondo overlay touch. Dopo autobattuta sono vietati tutti i tiri diretti, anche speciali, fino al tocco di un compagno. La palombella conserva traiettoria/errore reali; nessun gol garantito.
-- Tastiera: frecce; Spazio/K stessa tenuta-finte-rilascio (K anche al volo in arrivo, Spazio tenuto prima della presa non tira da solo); D passaggio al rilascio/contrasto; L palombella (solo quando compare); S sprint a tocchi (v1.10: con Shift cinque tocchi di fila aprono i «tasti permanenti» del sistema; altro tasto se Ale lo chiede, il resto della tastiera nella v1.14); C cambia; F comando avanzato taglio/girata/raddoppio conservato; Q/W/E o1/2/3 schemi A/B/C, R/5 blocco e uscita,4 boa, T time-out,B cambio consigliato,P/Esc pausa. Controller con la stessa logica; Opzioni → **Prova dei tasti** (v1.10, `prova-tasti.js`) mostra in diretta tasti, grilletti e levette di ogni controller con il nome standard e il comando attuale, e intanto il controller non comanda il gioco (per sapere quali tasti del Backbone arrivano al gioco; comandi del gamepad nella v1.14). Annullamenti per pausa/blur/touchcancel/perdita possesso o controllo; un tasto fisicamente ancora premuto dopo reset deve prima essere rilasciato.
+- Tastiera: frecce; Spazio/K stessa tenuta-finte-rilascio (K anche al volo in arrivo, Spazio tenuto prima della presa non tira da solo); D passaggio al rilascio/contrasto; L palombella (solo quando compare); S sprint a tocchi (v1.11: con Shift cinque tocchi di fila aprono i «tasti permanenti» del sistema; altro tasto se Ale lo chiede, il resto della tastiera nella v1.15); C cambia; F comando avanzato taglio/girata/raddoppio conservato; Q/W/E o1/2/3 schemi A/B/C, R/5 blocco e uscita,4 boa, T time-out,B cambio consigliato,P/Esc pausa. Controller con la stessa logica; Opzioni → **Prova dei tasti** (v1.11, `prova-tasti.js`) mostra in diretta tasti, grilletti e levette di ogni controller con il nome standard e il comando attuale, e intanto il controller non comanda il gioco (per sapere quali tasti del Backbone arrivano al gioco; comandi del gamepad nella v1.15). Annullamenti per pausa/blur/touchcancel/perdita possesso o controllo; un tasto fisicamente ancora premuto dopo reset deve prima essere rilasciato.
 ### Nuoto e corpo (indicazioni di Ale, ex nuotatore)
 - Tiro standard caricato/torsione v0.74: pose Plask di Ale trasferite sull’intera catena di52ossa, modello/rig/pesi invariati. Tutti gli altri gesti restano procedurali. Stile libero a testa alta, mai rana o stella; chi
   porta palla la spinge davanti alla testa. Da fermi acqua alle spalle, corpo comunque inclinato (bacino e gambe indietro, di più
@@ -247,7 +254,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   (stile ± 0,25; a ogni finta ± 0,1) e il suo braccio (85 volte su 100). Stile e marchio non dipendono dal numero di calottina. La
   scheda del giocatore mostra «Finta larga · da destra a sinistra · braccio teso». Prova `npm run finte-mano`, foglio `npm run
   finte-mano-foglio`.
-- Finte v1.10 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
+- Finte v1.11 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
   movimenti larghi [...] chi finta solo di polso con il braccio teso»; `FINTA_CARICA`, `FINTA_DIETRO`, `CARICHE` in `taratura.js`).
   FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare dal perimetro con
   tempo (fine azione con almeno 3 s, pazienza, libero, superiorità, nessuno davanti; dopo un passaggio che lo libera a metà quota), entro
@@ -255,7 +262,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   nel suo stile (dietro la testa 85 volte su 100, mezza 55, larga, a raffica e mista 50, di polso e solo polso 40, di bomba 35, di spalla
   25) e il tiro del suo seguito parte da solo a metà del ritorno del braccio (carica almeno 0,1 s), senza una nuova decisione; viene prima
   della finta separata della v0.55, che resta (regola v0.85). Sirena (meno di 2,5 s), al volo, occasioni, entrate e centro: tiro subito.
-  Giro al massimo 6 rad/s. In partita prima di questa regola 1 tiro su 164; misure nel rapporto v1.10.
+  Giro al massimo 6 rad/s. In partita prima di questa regola 1 tiro su 164; misure nel rapporto v1.11.
   STILI di Ale (`finte.js`): larga sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso; a raffica stretta,
   veloce e a braccio piegato (90 giocatori su 100); mista che alterna larga tesa e stretta piegata; dietro la testa (avanti e
   indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in
@@ -693,20 +700,21 @@ gestisce la direzione della palla»; «attualmente il giocatore che prende la pa
 non ora). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
 Spunti di Ale del 5-7 dicembre, oltre ai 20 punti (finte nella carica e stili di finta, TIRO e SPRINT più distanti, tattica nella
 scheda Tattica, menu tra i tempi e al time-out, telecronaca, tiro libero dopo un'espulsione, alza e tira, rigore arcade, controller tipo Backbone, tasti della tastiera): elenco,
-stato e ordine confermato da Ale in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.10: finte nella carica e tasti).
+stato e ordine confermato da Ale in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.11: finte nella carica e tasti).
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
 
 
-## Stato v1.10 — finte nella carica, stili di finta di Ale, cariche più lunghe, tasti (Claude Code)
+## Stato v1.11 — finte nella carica, stili di finta di Ale, cariche più lunghe, tasti (Claude Code)
 
-Base main `e9458b0` (PR #92, v1.09), ramo `claude/v110-finte-tasti-179671412117013` (il ramo della sessione aveva già la v1.09 unita
-e non si poteva riscrivere), package 1.10.0. [Rapporto](docs/versioni/v110-finte-carica-tasti.md), [foglio degli
-stili](docs/immagini/v110-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo di I del
-[piano](docs/proposte/spunti-ale-dicembre-2026.md); regole sopra (Comandi; Gesti: finte v1.10). Cambia la partita. 16 partite
-ITA–HUN (v1.09 → v1.10; vero): gol 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 → 40,7% (40%), parate 13,5 → 12,9,
+Base main `e9458b0` (PR #92, v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (PR #93, icona; nessun cambio al gioco);
+ramo `claude/v110-finte-tasti-179671412117013` (nato quando questa versione era la v1.10; il ramo della sessione aveva già la v1.09
+unita e non si poteva riscrivere), package 1.11.0. [Rapporto](docs/versioni/v111-finte-carica-tasti.md), [foglio degli
+stili](docs/immagini/v111-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo di I del
+[piano](docs/proposte/spunti-ale-dicembre-2026.md); regole sopra (Comandi; Gesti: finte v1.11). Cambia la partita. 16 partite
+ITA–HUN (v1.09 → v1.11; vero): gol 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 → 40,7% (40%), parate 13,5 → 12,9,
 espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%), azioni 73,9 → 71,7 (50), palla in mano prima del passaggio 1,07 →
 1,15 s; voci a posto 8 → 9 su 15.
 «SONDE_CLAUDE» Verifiche: «VERIFICHE_CLAUDE» Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido senza finta (vuole che
 finti anche lui?); sprint su S o un altro tasto; provare il Backbone in Opzioni → Prova dei tasti e dire quali tasti si accendono.
-Prossimo: v1.11 (F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m).
+Prossimo: v1.12 (F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m).
 Proposte aperte: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

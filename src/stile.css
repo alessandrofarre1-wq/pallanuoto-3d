@@ -243,7 +243,7 @@ body.in-difesa .tb[data-b="pass"] :is(.ic-contrasta,.et-contrasta){display:block
 .tb.on small{color:rgba(11,29,51,.7)}
 .tb.scatto{border-color:var(--h-oro);box-shadow:0 0 0 2px var(--h-oro)}      /* sprint a tocchi: acceso finché lo scatto dura */
 .tb.on svg{color:inherit}
-/* v1.10 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): TIRO 14 px più in alto e SPRINT 4 px più in
+/* v1.11 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): TIRO 14 px più in alto e SPRINT 4 px più in
    basso: tra i due 26 px invece di 8, e le zone di tocco (8 px attorno a ogni tasto) non si sovrappongono più */
 body.touch .tb[data-b="shoot"]{right:calc(16px + var(--sr));bottom:calc(80px + var(--sb))}
 body.touch .tb[data-b="pass"]{right:calc(88px + var(--sr));bottom:calc(14px + var(--sb))}
@@ -415,7 +415,7 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 /* --- informazioni --- */
 .info{max-width:640px;width:100%;margin:0 auto}
 .info h3{font-size:16px;font-weight:800;margin:6px 0 8px;color:var(--h-oro)}
-/* v1.10: prova dei tasti del controller (prova-tasti.js): ogni tasto si accende in oro quando arriva al gioco */
+/* v1.11: prova dei tasti del controller (prova-tasti.js): ogni tasto si accende in oro quando arriva al gioco */
 .prova-pad>p{font-size:13px;line-height:1.45;color:rgba(235,245,255,.85);margin-bottom:10px}
 .pp-vuoto{padding:14px;border-radius:14px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);font-size:14px}
 .pp-pad{padding:10px 12px 12px;border-radius:16px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);margin-bottom:10px}

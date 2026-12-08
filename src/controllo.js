@@ -98,7 +98,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
       const pw=.42;p.chargeT=pw*TIRO_COMANDO.carica;
-      // v1.10 (CARICHE): il tempo del dito sul tasto conta nella carica, che dura almeno CARICHE.polso (prima sempre 0,04 s dopo il rilascio)
+      // v1.11 (CARICHE): il tempo del dito sul tasto conta nella carica, che dura almeno CARICHE.polso (prima sempre 0,04 s dopo il rilascio)
       startAct(p,diSchiena(kind)?kind:'polso',Math.max(CARICHE.tocco,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}));
     }else{
       const pw=Math.min(1,carica/TIRO_COMANDO.carica);
@@ -212,7 +212,7 @@ export function humanControl(p,dt){
     const ftBlock = tiroLiberoVietato(p);
     // v0.79: si ricorda la levetta usata per mirare: se resta tenuta così, chi riceve va lo stesso incontro alla palla (aiutoGuida)
     if(passa){ pendingQuick=null; const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
-      if(m) startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.10: carica 0,05 → CARICHE.passaggio
+      if(m) startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,05 → CARICHE.passaggio
         doPass(p,m); if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===m&&Math.hypot(mx,mz)>=0.3) ball.levettaMira={x:mx,z:mz}; },[m.x,m.z]); return; }
     if(ftBlock && (lob||pressed('shoot'))){ annuncia('avviso',p.freeThrow?'Tiro libero dentro i 6 metri':'Dopo l’autobattuta devi passare',{dettaglio:p.freeThrow?'devi passare o uscire oltre i 6':'servi un compagno prima del tiro',durata:1.6}); return; }
     if(ftBlock){ p.charging=false; p.chargeT=0; pendingQuick=null; }

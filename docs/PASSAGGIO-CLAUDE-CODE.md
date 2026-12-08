@@ -1,3 +1,7 @@
+## v1.10 — nuova icona, nessun intervento al gioco
+
+Base main e9458b0/v1.09 (PR92 unita), package1.10.0. Ultima proposta illustrata della conversazione applicata a favicon32, Apple180, PWA192/512 e Android adattiva512. Sorgente immutata in dati-sorgente/icone/waterpolo7-approvata.png, generatore npm run icone-pwa; nessuna nuova generazione né dipendenza. Manifest stessa identità, nuovi URL PNG. Non ripristinare il monogramma nei prossimi export. [Rapporto e verifiche](versioni/v110-icona-app.md); suite completa nella CI della PR. Il lavoro di Claude su corpo/Plask e il backlog gameplay sono intatti. Non promettere refresh immediato dell'icona installata o recupero partite: autosalvataggio Android ancora separato. Nessun merge/deploy.
+
 ## v1.08 — installazione PWA online, senza cambi al gioco
 
 Ale richiede installazione Android/iPhone per togliere la UI di Chrome nella finestra dell'app. Base mainbe8ba35/v1.07 (PR90unita), ramo codex/v108-installazione-pwa, package1.8.0. Manifest standalone relativo, icone e Informazioni con istruzioni/prompt; margine speciale iOS circoscritto, Android safe area preservata. Nessun worker, cache, offline, reload, migrazione salvataggi o modifica a gioco/IA/audio/modelli. [Rapporto](versioni/v108-installazione-pwa.md); mirate/lint/build PASS, CI finale nellaPR. Installazione fisica Android/iPhone da verificare dopo pubblicazione. Conservare separatamente il lavoro gameplay e la consegna20spunti sul ramo codex/consegna-spunti-claude-20261205. Nessun merge/deploy Codex.

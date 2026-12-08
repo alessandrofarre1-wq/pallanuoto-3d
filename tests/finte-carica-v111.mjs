@@ -1,4 +1,4 @@
-// v1.10: cariche più lunghe, finta nella carica del computer e stili di finta di Ale.
+// v1.11: cariche più lunghe, finta nella carica del computer e stili di finta di Ale.
 // Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il giocatore che prende la palla in
 // mano per tirare non finta»; «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il braccio teso o chi fa
 // movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi utilizza dei movimenti portando la palla dietro la
@@ -9,7 +9,7 @@
 //    nuova decisione; con la palla dietro la testa la palla resta quasi ferma, il portiere salta (disegno) e il tiro parte mentre ricade.
 // 3. Stili: tutti e nove nelle rose; la larga va da sinistra a destra a braccio teso, la raffica quasi sempre a braccio piegato, la mista
 //    alterna larga a braccio teso e stretta a braccio piegato, quella di solo polso tiene il braccio fermo e gira il polso.
-// Uso: node tests/finte-carica-v110.mjs [--no-build]
+// Uso: node tests/finte-carica-v111.mjs [--no-build]
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import path from 'node:path';
@@ -131,7 +131,7 @@ const marcato = await pg.evaluate(() => {
   return p.act?.kind ?? null;
 });
 prova(marcato !== 'fake', `con un difensore a 1,2 m il computer tira senza fintare (${marcato})`);
-// v1.10: il tiro di fine azione (ultimi 4,5 s del possesso), il più frequente dal perimetro, finta nella carica se restano almeno 3 s,
+// v1.11: il tiro di fine azione (ultimi 4,5 s del possesso), il più frequente dal perimetro, finta nella carica se restano almeno 3 s,
 // anche con il difensore a braccio teso (1,8 m); a meno di 2,5 s (sirena) tira subito. Decide aiCarrier, come in partita.
 const fineAzione = async (secondi, distanza) => {
   await prepara(1, false, 'dietro');

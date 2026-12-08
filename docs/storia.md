@@ -10,16 +10,17 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
-### v1.10 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)
+### v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)
 
 Ale (5-7/12/2026): «lo puoi anche far fintare nel mentre che gestisce la direzione della palla [...] attualmente il giocatore che
 prende la palla in mano per tirare non finta»; gli stili di finta («chi finta in modo lento e con movimenti larghi e da sinistra
 verso destra con il braccio teso o chi fa movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi
 utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il
 portiere"), chi finta solo di polso con il braccio teso»); TIRO e SPRINT troppo vicini sul touch; il controller tipo Backbone e lo
-Shift che apre i «tasti permanenti». Ordine di lavoro confermato da Ale in `docs/proposte/spunti-ale-dicembre-2026.md`: la v1.10 fa
-A, B, J (Shift) e il primo passo di I. Base main `e9458b0` (PR #92, v1.09), ramo `claude/v110-finte-tasti-179671412117013`, package
-1.10.0. Cambia la partita.
+Shift che apre i «tasti permanenti». Ordine di lavoro confermato da Ale in `docs/proposte/spunti-ale-dicembre-2026.md`: questa versione fa
+A, B, J (Shift) e il primo passo di I (nel piano era la v1.10, uscita prima con l'icona di Codex). Base main `e9458b0` (PR #92,
+v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (PR #93, icona, nessun cambio al gioco); ramo
+`claude/v110-finte-tasti-179671412117013`, package 1.11.0. Cambia la partita.
 
 Cambiamenti: cariche più lunghe da dritti (`CARICHE`: passaggio del computer 0,08 → 0,15 s, dal nuoto 0,18 → 0,25 s, del
 giocatore 0,05 → 0,15 s, tiro di polso 0,04 → 0,15 s; TIRO toccato: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il
@@ -31,14 +32,14 @@ stili di Ale (larga rifatta, a raffica rifatta, mista, dietro la testa, solo pol
 portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno e para meno (`FINTA_DIETRO`); TIRO e SPRINT a
 26 px invece di 8; sprint da tastiera su S; Opzioni → Prova dei tasti per i controller (`prova-tasti.js`). File: `taratura.js`,
 `ia.js`, `tiri.js`, `finte.js`, `regole.js`, `fisica.js`, `finta-movimento.js`, `controllo.js`, `input.js`, `grafica/pose.js`,
-`main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v110.mjs` (`npm run
+`main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v111.mjs` (`npm run
 finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica.
 Nella prima prova la finta nella carica non partiva mai: `startAct` risponde solo «rifiutato» (`false`) e il controllo `!startAct`
 scambiava il «fatto» per un rifiuto. Poi, in partita, partiva in 1 tiro su 164: valeva solo per i tiri «con calma», che non ci sono
 quasi mai (dal perimetro con tempo si tira a fine azione o dopo un passaggio che libera), con nessuno entro 2,2 m (mediana
 dell'avversario più vicino 1,44 m) e dopo la finta separata.
 
-Numeri (16 partite ITA–HUN, v1.09 → v1.10; vero): gol a squadra 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 →
+Numeri (16 partite ITA–HUN, v1.09 → v1.11; vero): gol a squadra 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 →
 40,7% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 12,9, espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%),
 azioni 73,9 → 71,7 (50), parità 14,1 → 14,4 s (21), tiro sbagliato in parità 27,5 → 29,1% (32%), palla in mano prima del
 passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15 (con la prima versione della finta nella carica gol 14,3, tiri in gol 36,5% e
@@ -49,8 +50,12 @@ di nuovo → finta nella carica, prima della finta separata; larga con verso e b
 giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
 finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px. «VERIFICHE_STORIA» Non fatto:
 il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); sprint su S da confermare; tasti del Backbone da provare
-in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.14); quote delle finte, salto del portiere e
-parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.11 (F e G). [Rapporto](versioni/v110-finte-carica-tasti.md).
+in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.15); quote delle finte, salto del portiere e
+parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.12 (F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).
+
+### v1.10 — icona illustrata per Android, iPhone e browser
+
+Ale chiede di sostituire l'icona usando i crediti rimasti: riusata l'ultima illustrazione della conversazione, con impugnatura corretta dalla sua foto, titolo WATERPOLO7 e corporatura concordata. Nessuna nuova immagine generata. Base main e9458b0 (PR92/v1.09), package1.10.0; preservato integralmente il lavoro di Claude sul corpo. PNG sorgente1.961.929byte conservata fuori dalla build; cinque formati pubblicati886.358byte. Aggiornati generatore, manifest e riferimenti HTML; rimossi quattro vecchi PNG, mantenuti id/start_url/scope. Lint/build/installazione locali PASS: root e Pages senza errori Chrome, PNG/zona sicura/opacità, prompt e storage invariato. Normale192 e adattiva512 ispezionate, favicon32 verificata nella build. Suite completa nella CI della PR, senza duplicare simulazioni per un'icona; esiti e limiti nel [rapporto](versioni/v110-icona-app.md). Nessuna modifica a gioco, modelli, camera, audio, controlli o salvataggi. L'aggiornamento delle icone già installate resta gestito da browser/sistema; dispositivi fisici da verificare. Nessun merge/deploy Codex.
 
 ### v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 

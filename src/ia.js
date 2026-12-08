@@ -911,7 +911,7 @@ function chiudiFinta(p,f,dGoal){
   if(f.seguito==='polso'){ startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
   aiShoot(p,0.6+rnd()*0.4,false);
 }
-// FINTA NELLA CARICA (v1.10, FINTA_CARICA in taratura.js; Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della
+// FINTA NELLA CARICA (v1.11, FINTA_CARICA in taratura.js; Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della
 // palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta»). Chi ha deciso di tirare con tempo e spazio alza la
 // palla, finta nel suo stile e tira a metà del ritorno del braccio, senza fermarsi a decidere di nuovo (prima: o tirava subito, o fintava
 // e poi aspettava FINTA_RITMO.attesa e una nuova decisione, che spesso diventava un passaggio). Il tiro è quello del suo seguito.
@@ -956,10 +956,10 @@ export function aiShoot(p,power,lob,altrimenti){
     return;
   }
   if(!lob&&fintaNellaCarica(p,power)) return;
-  // v1.10: chi non finta nella carica (aiCarrier) può ancora fintare a parte e poi decidere di nuovo (v0.55, «finta e scarico»)
+  // v1.11: chi non finta nella carica (aiCarrier) può ancora fintare a parte e poi decidere di nuovo (v0.55, «finta e scarico»)
   if(altrimenti?.()) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
-  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso (v1.10: carica 0,04 → CARICHE.polso)
+  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
   else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}));                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
 }
@@ -968,7 +968,7 @@ export function aiPass(p,m){
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<RA.rischioPassaggio;
   if(!passabile())return false;
-  return startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.10: carica 0,08 → CARICHE.passaggio
+  return startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,08 → CARICHE.passaggio
     // Una consegna difensiva o un taglio può cambiare la situazione durante
     // la preparazione. Non servire un entrante ancora lontano solo perché
     // era un appoggio valido prima che cominciasse a nuotare.
@@ -1108,7 +1108,7 @@ export function aiCarrier(p,dt){
     const angolo=Math.abs(gx-p.x)/Math.max(0.1,dGoal);
     if(!ft&&!pressato&&((dGoal<9&&angolo>0.5&&laneClear(p,gx,0,t,0.55))||tempo<2.5&&dGoal<13||piano.recupera&&piano.chiusura<1&&dGoal<9&&angolo>0.5)){
       p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=tempo<2.5?'sirena':piano.recupera?'recuperare nel finale':'fine azione';
-      if(fintaNellaCarica(p,0.75)) return;      // v1.10 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta
+      if(fintaNellaCarica(p,0.75)) return;      // v1.11 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta
       startAct(p,shotKind(p),0.12,()=>doShoot(p,0.75,false,null));return;
     }
   }
@@ -1250,7 +1250,7 @@ export function aiCarrier(p,dt){
       // v0.88: niente più palombelle a caso (prima 12 tiri su 100 oltre i 5 m): la palombella la decidono il portiere fuori dai pali e
       // la posizione (aiShoot e aiPalombella)
       p.motivoTiro=piano.chiusura<FINE_AZIONE.secondi?'fine azione':manUp(t)?'superiorita':davanti===0?'nessuno davanti':libero?'libero':'pazienza';
-      // v1.10 (FINTA_CARICA): prima la finta nella carica (aiShoot), poi, se non c'è, la finta separata della v0.55 (Ale: «si finta molto e
+      // v1.11 (FINTA_CARICA): prima la finta nella carica (aiShoot), poi, se non c'è, la finta separata della v0.55 (Ale: «si finta molto e
       // poi si tira, oppure si finta e si scarica»): fino a tre, dopo la finta quasi una volta su due la palla va al compagno che si è
       // liberato («finta e scarico»). Prima la finta separata veniva per prima, e la finta nella carica restava quasi senza occasioni.
       aiShoot(p,0.55+rnd()*0.45,false,()=>{ const f=fintaDi(p);

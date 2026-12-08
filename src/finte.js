@@ -8,7 +8,7 @@
 //   stile, da cui nasce il marchio di fabbrica del giocatore (v0.87, firmaFinta). largo 0 = stretta e veloce, 1 = larga e lenta;
 //   piegato = quanti giocatori su cento di questo stile fintano a braccio piegato (si muove l'avambraccio, la mano resta vicino alla
 //   testa) invece che a braccio dritto verso la porta.
-// - v1.10 (Ale: «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il braccio teso o chi fa movimenti veloci
+// - v1.11 (Ale: «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il braccio teso o chi fa movimenti veloci
 //   e stretti con il braccio piegato, chi mischia i due movimenti, chi utilizza dei movimenti portando la palla dietro la testa e poi
 //   avanti (quasi bloccando la palla prima del tiro per far "saltare il portiere"), chi finta solo di polso con il braccio teso»):
 //   verso = verso fisso dello stile (la larga da sinistra verso destra, cioè verso l'esterno per un destro; la dietro avanti e
@@ -53,7 +53,7 @@ export function stileFinta(g){
   if(!g) return 'larga';
   if(g.finta) return g.finta;
   const s=g.s, pot=v01(s,'pot'), pre=v01(s,'pre'), vel=v01(s,'vel'), pas=(v01(s,'pas')+v01(s,'vis'))/2;
-  // v1.10: in più la mista (chi è potente e veloce), la dietro la testa (potenza e precisione) e quella di solo polso (preciso più che
+  // v1.11: in più la mista (chi è potente e veloce), la dietro la testa (potenza e precisione) e quella di solo polso (preciso più che
   // potente); gli stili di sempre restano, con giocatori ridistribuiti (il caso del nome sceglie tra più stili)
   const pesi={ larga:0.15+pot*pot, bomba:0.12+0.8*pot*pas, polso:0.15+pre*pre, raffica:0.12+vel*vel, mezza:0.12+0.7*pot*pre, spalla:0.12+pas*pas,
     mista:0.1+0.6*pot*vel, dietro:0.1+0.6*pot*pre, polsoTeso:0.1+0.6*pre*(1-pot) };
@@ -77,14 +77,14 @@ export function firmaFinta(g){
   const st=FINTE[stileFinta(g)]||FINTE.larga, k=chiave(g), F=FINTA_FIRMA;
   let r=hash(k+'|verso'), verso='traverso';
   for(const [v,w] of Object.entries(F.versi)){ if((r-=w)<=0){ verso=v; break; } }
-  if(st.verso) verso=st.verso;      // v1.10: lo stile che ha un verso suo (larga, dietro la testa)
+  if(st.verso) verso=st.verso;      // v1.11: lo stile che ha un verso suo (larga, dietro la testa)
   f={ verso, largo:Math.max(0,Math.min(1,st.largo+(hash(k+'|largo')-0.5)*2*F.larghezza)), piegato:hash(k+'|braccio')<st.piegato };
   firme.set(g,f); return f;
 }
 // il verso di una finta (r = un numero del caso del gioco): il suo FINTA_FIRMA.verso volte su 100, gli altri con i pesi FINTA_FIRMA.versi
 export function versoFinta(g,r){
   const F=FINTA_FIRMA, mio=firmaFinta(g).verso;
-  if(r<F.verso||FINTE[stileFinta(g)]?.ferma) return mio;      // v1.10: la finta dietro la testa va sempre avanti e indietro
+  if(r<F.verso||FINTE[stileFinta(g)]?.ferma) return mio;      // v1.11: la finta dietro la testa va sempre avanti e indietro
   const altri=Object.entries(F.versi).filter(([v])=>v!==mio), tot=altri.reduce((s,[,w])=>s+w,0);
   let x=(r-F.verso)/(1-F.verso)*tot;
   for(const [v,w] of altri){ if((x-=w)<=0) return v; }

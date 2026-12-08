@@ -1,4 +1,4 @@
-# v1.10 — Finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti
+# v1.11 — Finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti
 
 ## Richiesta
 Ale (5-7 dicembre 2026), dopo la v1.09:
@@ -18,13 +18,15 @@ Ale (5-7 dicembre 2026), dopo la v1.09:
 > fastidio al gioco.»
 
 Gli spunti e l'ordine di lavoro, confermati da Ale («Si ok», «Si», «Si va bene»), sono in
-[spunti-ale-dicembre-2026](../proposte/spunti-ale-dicembre-2026.md): la v1.10 fa **A** (cariche più lunghe, finta nella carica, stili
+[spunti-ale-dicembre-2026](../proposte/spunti-ale-dicembre-2026.md): questa versione fa **A** (cariche più lunghe, finta nella carica, stili
 di finta), **B** (TIRO e SPRINT più distanti), **J** per lo Shift (sprint su un altro tasto) e il primo passo di **I** (prova dei
 tasti del controller). La proposta delle cariche più lunghe viene dalla v1.09 (§11 del rapporto: «da decidere con Ale»).
 
 Base: main `e9458b0` (PR #92, v1.09). Il ramo della sessione (`claude/gracious-rubin-rcvklk`) aveva già la v1.09 unita e non si
 poteva riscrivere: il lavoro sta sul ramo nuovo `claude/v110-finte-tasti-179671412117013`. Il codice corrisponde alla memoria;
-nessun ramo `codex/*` più recente di main.
+nessun ramo `codex/*` più recente di main. Il lavoro è nato come v1.10; l'8 dicembre Codex ha pubblicato la v1.10 con l'icona
+dell'app (PR #93, main `cf48cc5`: icone, manifest e generatore, nessun cambio al gioco), quindi questa è la v1.11 (package 1.11.0)
+con quel main unito. Nel piano le versioni dopo scalano di uno.
 
 **Cambia la partita** (cariche, finta nella carica, portiere): misure prima e dopo nel §8.
 
@@ -61,7 +63,7 @@ palla · passaggio» 1374 scatti (la palla che salta nella mano all'avvio del pa
 Tempo minimo dal comando al braccio carico, da dritti; da chi nuota disteso si aggiunge l'alzata di sempre (`startAct` in
 `tiri.js`: 0,4 × 0,25 s nel passaggio, 0,25 s nei tiri):
 
-| Gesto | Prima | v1.10 |
+| Gesto | Prima | v1.11 |
 |---|---:|---:|
 | passaggio del computer, da dritto | 0,08 s | 0,15 s |
 | passaggio del computer, dal nuoto | 0,18 s | 0,25 s (l'«alzata in 0,25 s» di Ale) |
@@ -126,7 +128,7 @@ abbocca **salta**: nel disegno esce dall'acqua fino a 22 cm con le braccia alte 
 per 0,9 s para 0,4 in meno (finta normale: 1,1 s e 0,25). Il tiro del computer parte mentre ricade (nella prova 0,72 s dopo il
 salto). Stime, non misure.
 
-Foto: [foglio degli stili](../immagini/v110-stili-finta.jpg) (`npm run finte-stili`, `strumenti/finte-stili-foglio.mjs`). Riga 1:
+Foto: [foglio degli stili](../immagini/v111-stili-finta.jpg) (`npm run finte-stili`, `strumenti/finte-stili-foglio.mjs`). Riga 1:
 la finta nella carica di un tiratore «dietro la testa» a 6,5 m, in sei momenti della stessa azione (inizio, braccio carico, palla
 avanti, palla quasi ferma, carica del tiro, rilascio). Riga 2: il portiere negli stessi momenti; abbocca a fine accenno e la testa
 sale da 0,29 a 0,44 m, il tiro parte mentre ricade (0,8 s dopo il salto). Riga 3: solo polso da vicino (il braccio resta teso, il
@@ -141,7 +143,7 @@ ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `co
 
 ## 7. Sprint su S (J) e prova dei tasti (I, primo passo)
 - **Tastiera:** lo sprint a tocchi passa da Shift a **S**, accanto a D del passaggio. Cinque Shift di fila aprono i «tasti
-  permanenti» del sistema, che il gioco non può impedire. Ale può scegliere un altro tasto: il resto della tastiera è nella v1.14.
+  permanenti» del sistema, che il gioco non può impedire. Ale può scegliere un altro tasto: il resto della tastiera è nella v1.15.
 - **Controller:** nelle Opzioni c'è **Prova dei tasti** (`prova-tasti.js`): per ogni controller collegato mostra in diretta i tasti
   (si accendono in oro, con il valore dei grilletti), le levette e gli ultimi tasti premuti, con il nome nella mappatura standard e
   il comando che oggi usa quel tasto. Serve a sapere quali tasti del Backbone arrivano davvero al gioco (alcuni li tiene il sistema).
@@ -151,7 +153,7 @@ ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `co
 `npm run taratura -- --partite=16` sulla build finale, stessi semi della misura di partenza (ITA–HUN, 480 s per tempo); nella
 colonna «prima prova» la build con la prima versione della finta nella carica (§3: quasi mai in partita):
 
-| Voce | v1.09 | prima prova | v1.10 | Vero |
+| Voce | v1.09 | prima prova | v1.11 | Vero |
 |---|---:|---:|---:|---:|
 | tiri a squadra | 40,3 | 39,0 | 38,6 | 33 |
 | gol a squadra | 16,6 | 14,3 | 15,7 | 13,3 |
@@ -182,7 +184,7 @@ allunga di 0,08 s (le cariche).
 «SONDE»
 
 ## 9. Prova nuova
-`npm run finte-carica` (`tests/finte-carica-v110.mjs`, in CI):
+`npm run finte-carica` (`tests/finte-carica-v111.mjs`, in CI):
 1. cariche: passaggio del computer 0,15 s da dritto e 0,25 s dal nuoto, del giocatore 0,15 s; TIRO toccato per 1, 3 e 9 fotogrammi:
    tempo sul tasto più carica 0,15 s, almeno 0,04 s dopo il rilascio;
 2. finta nella carica (stile dietro la testa): finta e tiro in un solo gesto senza nuove decisioni, palla quasi ferma 0,14 s, il
@@ -218,12 +220,12 @@ il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== fal
   tiro rapido. Le finte del giocatore restano con TIRO tenuto, nello stile del giocatore selezionato (tempi, verso, braccio; con la
   finta dietro la testa la palla resta quasi ferma e il portiere può saltare), sopra la posa registrata della tenuta. *Domanda: va
   bene così, o vuole che anche il tocco finti?*
-- **Sprint su S**: *va bene, o preferisce un altro tasto?* Il resto della tastiera (spunto J) è nella v1.14.
+- **Sprint su S**: *va bene, o preferisce un altro tasto?* Il resto della tastiera (spunto J) è nella v1.15.
 - **Backbone**: *aprire Opzioni → Prova dei tasti con il controller collegato e dire (o mandare una foto) quali tasti si
-  accendono.* I comandi del controller sono nella v1.14 (spunto I).
+  accendono.* I comandi del controller sono nella v1.15 (spunto I).
 - Le quote delle finte per stile, il salto del portiere e quanto para meno sono stime, non misure di partite vere.
 - La finta nella carica non vale sui tiri sulla sirena (meno di 2,5 s), al volo, sulle occasioni chiare, in entrata e del
   centroboa: lì si tira subito come prima.
 - FPS su iPhone vero: da provare con `?fps` (gli oggetti disegnati non cambiano).
-- Prossimo: v1.11 (spunti F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori
+- Prossimo: v1.12 (spunti F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori
   dai 6 m).

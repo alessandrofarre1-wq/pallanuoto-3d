@@ -1,4 +1,4 @@
-// PROVA DEI TASTI DEL CONTROLLER (v1.10, primo passo del punto I: Ale: «Vorrei che il gioco fosse compatibile anche per controller tipo
+// PROVA DEI TASTI DEL CONTROLLER (v1.11, primo passo del punto I: Ale: «Vorrei che il gioco fosse compatibile anche per controller tipo
 // Backbone Gamepad BB-02 (o affini) quindi bisogna studiare meglio i controlli»). Nelle Opzioni una schermata mostra in diretta cosa
 // arriva al gioco da ogni controller collegato: tasti (con il valore dei grilletti), levette e gli ultimi tasti premuti, con il nome
 // del tasto nella mappatura standard e il comando del gioco che oggi usa quel tasto (input.js). Serve a sapere quali tasti del Backbone

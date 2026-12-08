@@ -576,7 +576,7 @@ export function doFake(p,{continua=false}={}){
     else if(dd<1.5){ d.tackleCD=0; if(tackle(d,p,{stealMul:1.8})) return; }
   }
   const gk=ot.players[0];
-  // v1.10 (FINTA_DIETRO, Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): la finta con la palla dietro la
+  // v1.11 (FINTA_DIETRO, Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): la finta con la palla dietro la
   // testa fa abboccare il portiere più spesso; chi abbocca salta (gk.saltoFinta, solo disegno) e per meno tempo para molto meno
   const dietro=!!fintaDi(p).salto;
   if(dG<9 && !gk.excluded && rnd()<0.45*q*(dietro?FINTA_DIETRO.portiere:1)){

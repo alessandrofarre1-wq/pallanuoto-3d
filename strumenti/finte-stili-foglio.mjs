@@ -1,4 +1,4 @@
-// Foglio degli stili di finta di Ale (v1.10, Ale: «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il
+// Foglio degli stili di finta di Ale (v1.11, Ale: «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il
 // braccio teso o chi fa movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi utilizza dei movimenti
 // portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il portiere"), chi finta
 // solo di polso con il braccio teso»).
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
-const USCITA = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : path.join(ROOT, 'docs/immagini/v110-stili-finta.jpg');
+const USCITA = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : path.join(ROOT, 'docs/immagini/v111-stili-finta.jpg');
 if (!process.argv.includes('--no-build') && !arg('dist', '')) await build({ root: ROOT, logLevel: 'warn' });
 const server = await preview({ root: ROOT, logLevel: 'warn', build: arg('dist', '') ? { outDir: arg('dist', '') } : {}, preview: { port: +arg('porta', 4403), host: '127.0.0.1', strictPort: true } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

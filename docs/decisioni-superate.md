@@ -1,4 +1,4 @@
-## v1.10 — finte nella carica, stili di finta, cariche, tasti
+## v1.11 — finte nella carica, stili di finta, cariche, tasti
 
 - Cariche da dritti: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s (dal
   nuoto 0,25 s il passaggio, `CARICHE`); TIRO toccato: braccio carico 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno
@@ -15,6 +15,10 @@
   per 0,9 s para 0,4 in meno e nel disegno salta (`FINTA_DIETRO`).
 - Sprint da tastiera su Shift → S.
 - TIRO e SPRINT sul touch a 8 px l'uno dall'altro → 26 px.
+
+## v1.10 — icona dell'app
+
+Monogramma SVG W7 usato anche per generare i PNG iniziali → illustrazione scelta da Ale con pallanuotista, pallone e nome WATERPOLO7; cinque PNG dedicati a browser, iPhone e Android. Il logo del menu resta quello esistente. Generatore da PNG sorgente conservata, senza chiamate esterne; nuovi URL delle immagini, stessa identità dell'app e stessi salvataggi. Aggiornamento dell'icona installata non garantito immediato dal solo cambio del manifest. [Rapporto](versioni/v110-icona-app.md).
 
 ## v1.09 — corpo più naturale (solo disegno)
 
