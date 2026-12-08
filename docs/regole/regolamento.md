@@ -1,0 +1,46 @@
+# Regole in vigore: regole del gioco e arbitro
+
+Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
+regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
+
+## Regole (World Aquatics 18 febbraio 2026; FIN 2026-27 non importato)
+- Ripresa dopo fallo v0.94: eliminato lo spostamento istantaneo90cm del difensore. v1.06 (proposta della v0.99 accettata da Ale): al fischio si ferma solo chi ha subito il fallo; chi l'ha fatto smette di spingere e si allontana nuotando già durante il fischio (anche il difensore di Ale senza levetta; con la levetta decide Ale), gli altri continuano. L’AI arretra col movimento normale; controllo umano e interferenza reale conservati, verifica alla battuta/rilascio dopo il tempo naturale di arretramento. Chi batte può autobattersi la palla e riprendere a nuotare, ma deve poi passare prima di tirare anche fuori6m. Il vincolo appartiene a identità/possesso/periodo, resta sull’autopresa e termina con tocco altrui o nuova ripresa. Piccolo saltello della palla nel palmo solo visuale, nessuna geometria nuova.
+- Inizio di ogni tempo: scatta il giocatore di movimento disponibile con Velocità più alta, davanti al centro della propria porta; portiere temporaneamente laterale, rientro nuotato dal fischio. Countdown immobile, nessun bonus alle statistiche; input e CAMBIA del giocatore prevalgono sullo scatto assistito. Espulsioni e cambi reali conservati.
+- Espulsione tra i tempi: residuo conservato, pozzetto durante lo scatto; tempo effettivo dal primo tocco. Fallo ordinario: ferma solo la vittima, l'autore si allontana (v1.06), tagli e controllo degli altri continuano; fallo in attacco cambia subito il possesso. Rigore su fallo effettivo entro6m e gol probabile; ricevere davanti al marcatore non basta. Tiro giàiniziato ostacolato da dietro: attenderne l’esito, senza cancellarlo alla fine del periodo.
+- Campo 25 m, porta 3 × 0,90 m; linee 2, 5 e 6 m. Possesso 28 s, 18 s dopo espulsione, angolo, rigore senza cambio o rimbalzo
+  ripreso dall'attacco; dopo un tiro respinto il cronometro resta fermo finché qualcuno riprende palla. Espulsione 18 s (rientro
+  anticipato su gol o palla riconquistata), terzo fallo grave = fuori per il resto della partita (entra un sostituto); cambi
+  illimitati.
+- Rigore v0.84 (Ale; `RIGORE_TIRO`, `controfalloRigore`): la palla parte dall'acqua e il movimento è continuo: fermo a braccio carico
+  oltre 0,5 s = controfallo, palla al portiere avversario (nella serie finale rigore sbagliato). Posizione iniziale v0.88 (Ale: «palla
+  in acqua e braccio dietro la schiena con mano o sopra la palla o sotto»; `RIGORE_VISTA`, solo disegno): la palla galleggia dietro,
+  dalla parte del braccio che tira, il braccio teso dietro la schiena con la mano sopra (60 giocatori su 100, abitudine fissa dall'id)
+  o sotto la palla; la carica la porta su in un solo movimento fino al braccio caricato. Busto v0.90 (Ale: «deve ruotare un po' il busto
+  e le spalle verso la palla»; `RIGORE_VISTA.busto`): spalle e busto girati di circa 29° verso la palla, testa verso la porta.
+- Rigore dai 5 m. Schieramento v0.90 (Ale; `RIGORE_SCHIERA`, `setupPenalty`): sulla linea dei 6 metri, ad almeno 3 m dal tiratore, i 2
+  difensori più vicini al dischetto (dentro, uno per lato) e al massimo 2 attaccanti (fuori); gli altri a coppie affiancate a metà campo,
+  appena nella metà di chi tira, pronti alla controfuga se il rigore è sbagliato; nella serie finale nessuno vicino al tiratore. Tiro libero: dentro i 6 m si passa, fuori si può
+  tirare subito; area di porta (2 m, fino a 2 m oltre i pali): attaccante dentro l'area davanti alla linea della palla = fallo.
+  I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.
+  Fuori dal fondo: angolo se tocca per ultimo il portiere o se lancia la squadra che difende; tiro murato da un difensore di
+  movimento = rimessa del portiere; fuori di lato = tiro libero agli avversari di chi ha toccato per ultimo. Nessun tempo per
+  superare la metà campo; passare indietro e al portiere è permesso; fallo per chi rinuncia apposta al possesso. Time-out 2 a
+  squadra, solo in possesso, ripresa da metà campo; rigori finali nei tornei.
+- Time-out v0.83 (Ale; `schieraTimeout`, `TIMEOUT`): alla ripresa la palla è al portiere a metà campo (nella propria metà), i compagni
+  sono schierati ai posti d'attacco nella metà campo avversaria e i difensori sul loro uomo; il portiere passa al compagno libero e
+  torna in porta nuotando. Il computer lo chiama dopo un break di tre gol subiti, dopo tre espulsioni in 2 minuti, all'inizio del 7
+  contro 6, quando è stanco e nell'ultimo minuto e mezzo pari o sotto di un gol appena ripresa la palla.
+- Arbitro: espulsioni dalla lotta al centro (crescono con l'azione; quota misurata nella sezione Stato), contrasto a tre livelli, sfondamento, vantaggio
+  in controfuga, simulazione e interferenza sul tiro libero. Il semplice anticipo battuto al centroboa non è un fallo.
+  Interferenza v1.06 (`INTERFERENZA`, regole 2026 parte sesta 10.1.1 e 12.7.2.1): chi si allontana senza ostacolare non è mai espulso;
+  entro 1 m l'espulsione (45 volte su 100, `ARBITRI.interferenza`) arriva solo se ostacola: davanti a chi batte nella direzione del
+  gioco, a contatto sotto 0,85 m, braccio alzato, contrasto o slancio. Dietro, fermo e con il braccio giù l'arbitro lascia giocare.
+  Arbitro ritarato v1.06 (16 partite): lotta al centro `ESPULSIONI.centro` 9 → 5,2, contrasti 0,21 → 0,15, `ARBITRI.palleggio`
+  0,28 → 0,13, `RIGORI` 0,45/0,25/0,5 → 0,27/0,15/0,3; espulsioni 23,0 → 13,0 a squadra (66,7% dal centro, procurate nel 21,9% delle
+  azioni in parità, vero 22%; il totale è alto per le troppe azioni), rigori 2,6 → 2,1.
+- Espulso che nuota al pozzetto e rientra solo da lì; cambio dal pozzetto senza «cinque»; cambi volanti con il cinque, immediati
+  dopo gol, time-out e tra i tempi; il computer cambia chi scende sotto il 34%; consigli di cambio mai in difesa né nei primi 90 s.
+- Cambi volanti v0.82 (Ale; `PANCHINA`, regole 2025 art. 18): zona dei cambi a 11 m dalla propria linea di porta, vicino alla metà
+  campo; si cambia solo in transizione (palla da meno di 7 s o nella propria metà), mai ad attacco impostato né in difesa, per il
+  giocatore e per il computer (che aspetta in coda); il sostituto appena entrato riceve la palla solo a 10,5 m dalla porta
+  d'attacco (`sostitutoLontano`); a gioco fermo con i cambi liberi il computer cambia subito fino a due giocatori sotto il 45%.

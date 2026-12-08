@@ -4,11 +4,14 @@ Qui c'è tutta la storia, versione per versione. La memoria in `CLAUDE.md` conti
 le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.md`.
 
 - **Dalla v0.62** ogni versione aggiunge qui una voce in cima a «Versioni dopo il riordino» (richiesta di Ale, cambiamenti, file,
-  numeri misurati, decisioni superate, verifiche, cosa resta da fare).
+  numeri misurati, decisioni superate, verifiche, cosa resta da fare). **Dalla v1.12** la voce è una sola riga con il link al
+  rapporto, che ha al massimo 10 righe.
 - **Fino alla v0.61** sotto c'è, senza tagli, la memoria com'era (213 KB): stato di ogni versione, storico, piani e sezioni per
   argomento. I percorsi dei documenti sono già quelli nuovi (`docs/versioni/`, `docs/verifiche/`, `docs/riferimenti/`).
 
 ## Versioni dopo il riordino
+
+- **v1.12** (Claude Code, 8/12/2026) — riduzione dei consumi, solo documenti: `CLAUDE.md` 112 → 13 KB, testo completo in `docs/regole/` e `docs/stati-memoria.md`, prove locali mirate, rapporti di 10 righe, `AGENTS.md`. [Rapporto](versioni/v112-riduzione-consumi.md).
 
 ### v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)
 

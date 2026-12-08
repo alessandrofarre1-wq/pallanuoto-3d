@@ -1,0 +1,111 @@
+# Regole in vigore: nuoto, corpo e gesti (tiro, passaggio, finta, portiere)
+
+Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
+regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
+
+## Nuoto e corpo (indicazioni di Ale, ex nuotatore)
+- Tiro standard caricato/torsione v0.74: pose Plask di Ale trasferite sull’intera catena di52ossa, modello/rig/pesi invariati. Tutti gli altri gesti restano procedurali. Stile libero a testa alta, mai rana o stella; chi
+  porta palla la spinge davanti alla testa. Da fermi acqua alle spalle, corpo comunque inclinato (bacino e gambe indietro, di più
+  per chi marca; dritto a gioco fermo); in nuotata corpo orizzontale appena sotto la superficie con onda «a serpente».
+- Alzata in 0,25 s, distensione poco di più, transizioni sempre continue; controllo preciso con una piccola inerzia; il corpo si
+  piega nelle curve (testa e spalle guidano, bacino e gambe seguono); bicicletta da fermi; braccia morbide, mai «a cavalletta».
+- Corpi e palla non si compenetrano; gambe mai fuori dall'acqua (bacino disegnato al massimo 22 cm sotto il pelo, 16 nel tiro da
+  fuori). Stanchezza al massimo −18% di velocità, con la palla −7%; il pressing stanca 0,008 al secondo (`PRESSING_CONSUMO`).
+- Dorso di attesa v1.09 (consegna di Codex, «raccordi nuoto/verticale»; `DORSO_VISTA`, `dorsoVista` in `grafica/pose.js`, solo
+  disegno): il dorso disegnato esce in 0,3 s anche quando il gioco lo spegne in un fotogramma (presa, partenza a nuoto, avversario
+  che riceve vicino) ed entra al massimo in 0,25 s; con un passaggio in arrivo si scioglie mentre la mano va incontro alla palla.
+  `computePose` (regione POSE, impronta controllata da `gesti-fluidi` e `tiro-visuale`) resta intatta: i ritocchi stanno fuori.
+## Gesti: tiro, passaggio, finta, portiere
+- Boa v0.94: tipo di tiro e postura leggono il medesimo marcatore assegnato, anche con un secondo difensore più vicino. Di spalle resta beduina/sciarpa; la girata valuta entrambi gli archi fisici e apre solo dopo spostamento e vantaggio reale, si interrompe su un corpo nel percorso. Una girata riuscita continua nello stesso verso, senza il segno arbitrario del mezzo giro. Nessuna modifica a GLB/rig/pose artistiche; il torace del gesto resta naturalmente ruotato rispetto al fronte fisico.
+- Tiro (tesi Patumi): 20-25 m/s al rilascio, frusta 166-189 ms, gomito 147-157°, il classico è il più preciso; nel tiro da fuori
+  il corpo esce quasi fino ai fianchi (solo disegno). Palla tenuta alta, mano dietro la palla, gomito in fuori; rilascio come
+  accompagnamento; con un avversario vicino si protegge la palla girando busto e testa; il centroboa marcato tiene la palla in acqua
+  finché non fa un gesto. Mancini con i gesti allo specchio.
+- Centroboa con la palla (v0.81, Ale: «poche beduine»; `CENTRO_PALLA`): con il marcatore dietro o al fianco entro 1,8 m (la lotta)
+  resta di spalle alla porta, anche quello del computer mentre scivola, e il suo tiro è una beduina o una sciarpa; si gira con la
+  girata, nuotando o se il marcatore è davanti (anticipo) o lontano. Vale per le due squadre.
+- Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore
+  ×0,6) nella circolazione tranquilla con la linea libera; alto e teso alla mano (11-15,5 m/s) con l'uomo in più, negli ultimi 8 s,
+  oltre 8 m, cambiando lato, in transizione, con un avversario vicino alla linea e al compagno libero in posizione di tiro. Presa alla mano (0,55 m, portiere 0,9 m); errore
+  verosimile, mai grossi sbagli su passaggi semplici; al centroboa marcato la palla arriva morbida in acqua davanti a lui, a quello
+  libero in mano; mai al proprio portiere in attacco. PASSA con la levetta va al compagno puntato sullo schermo (`humanPassTarget` con camera, `MIRA_PASSAGGIO`; niente precedenza
+  fissa al centroboa). La prospettiva vale anche per l’indicatore; nel solo cono ambiguo10° si preferisce un compagno almeno2m e1,5volte più vicino; con la levetta ancora nella direzione di mira chi riceve va incontro alla palla. Prova `npm run passaggi`. Nel passaggio di lato
+  busto e testa girano verso il compagno e la mano non passa davanti al viso; chi riceve guarda la palla (solo disegno).
+- Raccordi visuali v0.70 (`grafica/gesto-vista.js`): carica già raggiunta conservata, ingresso/uscita dalla posa precedente, curva continua al rilascio e filtro graduale. Stato solo visuale per atleta; giunture fisiche, punto/tempi del lancio e carica0,9s conservati. Nessuna nuova geometria.
+  v0.90 (video di Ale: «quel movimento molto veloce che sembra quasi uno spasmo; o va rallentato o va tolto»; solo disegno): il raccordo
+  dura quanto serve a non superare 3 unità del corpo al secondo con la giuntura che si sposta di più, fino a 0,4 s (`RACCORDO_VISTA`;
+  prima sempre 0,08 s), l'ingresso in un gesto resta dentro la carica (non smorza accenno né frusta); alla presa il corpo raccorda la posa invece di
+  azzerarla; un passaggio che arriva basso a chi è dritto lo raccoglie la mano dall'acqua (`PRESA_ACQUA`, 0,32 s) invece della palla
+  che vola da sola nella mano alta.
+- Chi nuota con la palla davanti alla testa, prima di tirare, passare o fintare la pesca dall'acqua e la porta di lato all'altezza
+  della spalla (solo disegno, dentro i tempi del gesto). v1.09 (`PESCA`, `DAVANTI_VISTA`): la palla lascia l'acqua da quando la mano
+  arriva sopra fino alla fine della pesca, la pesca parte da dove la palla è disegnata, il passaggio della palla dalla testa alla
+  mano (e ritorno, gesto interrotto) dura 0,15 s e conta solo la pesca disegnata nel fotogramma (quella di un gesto interrotto non
+  tiene la palla nella mano). Prova `npm run naturalezza`.
+- Busto protetto → gesto v1.09 (`residuoProtezioneVista`, `PROTEZIONE_TIRO`, solo disegno): la rotazione della palla protetta
+  davvero disegnata si scioglie fino al rilascio (fine della carica più un quarto della frusta; mezzo secondo nella carica di TIRO
+  tenuto), per tutto il gesto; nel tiro Plask diretto le spalle vanno dalla posa protetta alla registrata entro il rilascio (intero
+  da 0,35 rad di protezione). Le cariche del gioco (passaggio dal nuoto 0,18 s, con la palla protetta 0,08 s) restano quelle.
+- Ricezione v0.96: il piccolo cedimento della mano dopo la presa viene applicato dopo la posa di palla protetta, così non è più sovrascritto dalla mano in attesa. Durata 0,18 s e peso 0,35 (`RICEZIONE_VISTA`); pesca e nuovi gesti prevalgono. Solo disegno: J, ballW, presa fisica e traiettoria conservati.
+- Avvio finta v0.77: tenuta umana dalla posa realmente in acqua alla posa caricata Plask in 0,70 s, con rotazioni locali e prima finta sovrapposta. Bacino v0.90 (Ale: «avvitamento veloce e innaturale»; `PLASK_ANCHE`, solo disegno): nella posa Plask (tenuta, finte, tiro) il bacino tiene il 30% della sua rotazione attorno alla verticale e la schiena resta dov'era: anche 56° → 18° (fino a 42°/s), spalle 32° invariate; prova `npm run ritocchi`. Non comprimere l’intero prefisso registrato in 0,5 s. Originale/dati Plask integri, parte di rilascio conservata; tiri diretti/CPU sul percorso precedente. Cache invalidata con identità/tempo; annullamento dall’ultima posa. Solo disegno, controlli e tempi fisici invariati.
+- Finte v0.76: almeno 0,16 s preparazione + 0,18 s accenno + 0,36 s recupero, ripetizione dopo il recupero. Durante la tenuta la base Plask resta continua, braccio additivo e torace limitato a 0,10 rad; niente spegnimento/riaccensione di tutto il corpo. Dita solidali alla mano. Massimo 0,9 s e rilascio durante finta/recupero conservati; sei stili personali (larga, a raffica, di polso, mezza, di bomba, di spalla) con un piccolo vantaggio sul
+  seguito tipico; la finta di lato sposta difensore e portiere.
+- Dopo la finta v0.90 (video di Ale; `FINTA_RITMO.scivolo`, `aiCarrier`): durante la finta e finché non parte il gesto dopo
+  (`p.fintaPronto`) il computer con la palla resta dritto e si sposta al massimo di 1,2 m alla volta con la bicicletta; prima si
+  distendeva subito a nuotare verso il suo posto con il braccio carico.
+- Finte v0.85 (Ale: «vicino alla porta troppo veloci, vanno rallentate»; «avanti e indietro ma, più frequentemente, da destra verso
+  sinistra; stretti e veloci o più ampi e lenti; braccio teso o piegato»): dopo ogni finta il gesto successivo (finta, tiro o passaggio)
+  parte a braccio tornato carico più 0,2 s (`FINTA_RITMO`, video di Varga), per il computer e per la tenuta di TIRO; il rilascio di
+  TIRO tira sempre subito. Verso, larghezza e braccio dal marchio di fabbrica del giocatore (v0.87, sotto); con la levetta il palo lo
+  sceglie il giocatore. Larghezza (`FINTA_AMPIEZZA`) più stretta davanti alla porta: la stretta ha i tempi minimi della v0.76, l'ampia è
+  più lenta in andata e ritorno (`a.recupero`). Braccio teso o piegato solo nel disegno (`FINTA_FORMA`). Prova `npm run finte`, sonda
+  `npm run sonda-finte`, foglio `npm run finte-forme`; nelle prove e negli strumenti `window.__formaFinta` fissa larghezza, braccio e
+  lato (0 avanti e indietro, 1 attraverso il corpo, −1 verso l'esterno).
+- Finte v0.87 (Ale: «se la palla sta dietro la testa il palmo deve essere rivolto verso l'alto, come un vassoio; se la finta supera la
+  testa e va in avanti si ruota il polso e il palmo va verso il basso con la palla attaccata»; «da destra verso sinistra e da sinistra
+  verso destra, oppure avanti e indietro, per tutte le finte; sotto porta un po' più veloci»; «la finta è quasi un marchio di fabbrica
+  dei giocatori»). MANO (solo disegno, `grafica/mano-finta.js`, `MANO_FINTA`): il palmo segue la mano rispetto alla testa, al cielo
+  dietro, in avanti sopra (la palla tenuta della v0.55 resta com'era), in giù davanti con la palla attaccata sotto; vale per la finta
+  del computer, per la palla tenuta e per la tenuta di TIRO e la carica del tiro (la posa Plask si corregge di 0,8 verso questo palmo).
+  La palla disegnata sta sempre sul palmo. La finta del computer va avanti e torna alla carica, dove il braccio resta fino al gesto dopo
+  (`p.fintaPronto`); la finta ampia della tenuta arriva al gesto intero del disegno (braccio 0,8 + 0,2 × larghezza). MARCHIO DI
+  FABBRICA (`firmaFinta`, `versoFinta`, `FINTA_FIRMA`): dal suo id ogni giocatore ha un verso preferito (da destra verso sinistra 50
+  giocatori su 100, avanti e indietro 30, da sinistra verso destra 20; ogni finta nel suo verso 70 volte su 100), la sua larghezza
+  (stile ± 0,25; a ogni finta ± 0,1) e il suo braccio (85 volte su 100). Stile e marchio non dipendono dal numero di calottina. La
+  scheda del giocatore mostra «Finta larga · da destra a sinistra · braccio teso». Prova `npm run finte-mano`, foglio `npm run
+  finte-mano-foglio`.
+- Finte v1.11 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
+  movimenti larghi [...] chi finta solo di polso con il braccio teso»; `FINTA_CARICA`, `FINTA_DIETRO`, `CARICHE` in `taratura.js`).
+  FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare dal perimetro con
+  tempo (fine azione con almeno 3 s, pazienza, libero, superiorità, nessuno davanti; dopo un passaggio che lo libera a metà quota), entro
+  9 m, senza avversari di movimento entro 1,5 m, alla prima finta del possesso, già girato verso la porta (1,2 rad) e mai di spalle, finta
+  nel suo stile (dietro la testa 85 volte su 100, mezza 55, larga, a raffica e mista 50, di polso e solo polso 40, di bomba 35, di spalla
+  25) e il tiro del suo seguito parte da solo a metà del ritorno del braccio (carica almeno 0,1 s), senza una nuova decisione; viene prima
+  della finta separata della v0.55, che resta (regola v0.85). Sirena (meno di 2,5 s), al volo, occasioni, entrate e centro: tiro subito.
+  Giro al massimo 6 rad/s. In partita prima di questa regola 1 tiro su 164; misure nel rapporto v1.11.
+  STILI di Ale (`finte.js`): larga sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso; a raffica stretta,
+  veloce e a braccio piegato (90 giocatori su 100); mista che alterna larga tesa e stretta piegata; dietro la testa (avanti e
+  indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in
+  0,6 s, per 0,9 s para 0,4 in meno); solo polso (braccio teso, palmo dal cielo in giù). Negli stili di Ale il braccio del marchio
+  vale in ogni finta (`braccioFisso`). Nove stili nelle 24 rose, dal 7 al 14% dei giocatori. CARICHE da dritti: passaggio del
+  computer 0,15 s (dal nuoto 0,25), del giocatore 0,15 s, tiro di polso 0,15 s (prima 0,08, 0,18, 0,05 e 0,04). Il tocco di TIRO del
+  giocatore non finta (confermato da Ale l'8/12). Prova `npm run finte-carica`, foglio `npm run finte-stili`. Ale (8/12): «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»: finta nella carica più frequente, da fare.
+- Portiere: segue il passaggio, para in base a posizione, Riflessi, stanchezza, sorpresa e muro; para meno dopo un cambio di lato,
+  in superiorità, dopo una finta o su tiri vicini; mentre l'avversario carica sale a braccia larghe (solo disegno). Uscita v0.88
+  (`USCITA_PORTIERE`, `liberoVersoPorta`): quando chi porta palla è libero verso la porta entro 9 m (nessun difensore di movimento alla
+  sua altezza o più avanti entro 2 m dalla linea palla-porta; chi insegue da dietro non conta: controfuga, entrata, difensore battuto)
+  esce dai pali verso la palla di 1 m più 1,4 m × Uscita (la statistica, da 40 a 99), mai a meno di 1,6 m da chi porta palla; così
+  lascia lo spazio alla palombella (circa 12 uscite a partita). Prima stava sempre a 0,7 m dalla linea.
+- Portiere v0.71: il sorteggio decide il tentativo, non una presa senza contatto. Sagoma numerica condivisa con il disegno, sweep3D e reazione/velocità delle mani limitate; corpo/testa respingono, le prese ravvicinate richiedono la mano e sono rare. Stesse regole per le due squadre. Proporzioni v0.72: campo25×20m, porta3×0,90m e palla22,12cm nello stesso mondo. Scala delle giuntureVIS1,45→1,10: modello base2,547→1,932m in bind, profili individuali conservati. Sagoma/mani del portiere, palla sul palmo, ombra e contatto acqua seguono il corpo. Il punto fisico di lancio segue necessariamente la nuova altezza; tempi e velocità del tiro conservati.
+- Traiettorie v0.71: palombella più tesa (CPU dopo una finta, nessun nuovo obbligo umano); forte alto verso le quadrelle con rotazione da tiro, mirino nominale coerente e suono sordo solo su urto reale palo/traversa. Rimbalzo mirato prima del portiere dalla fisica dell’acqua, solo con distanza/spazio adatti. Parametri in `TRAIETTORIE_TIRO`. Il corpo del portiere segue la stessa lettura delle mani, anche sui tiri deviati ancora in arrivo; aspetta la propria reazione e non anticipa il lato vero. Fattore rigore0,41→0,7 per la sola lettura, non per assegnare una parata:188/240gol nel controllo,78,3%; coefficienti globali di precisione/potenza conservati.
+- Tiro classico v0.72: gambe asimmetriche con perno controlaterale e dominante arretrata, anche che anticipano il braccio, core e mano libera (spazzata→trazione), gomito alto. Solo disegno su ossa esistenti; posa fisica, polso/frusta e tempi conservati. Fonte Solum2008 nel rapporto; non è un riferimento regolamentare.
+- Tiro Plask v0.74: `grafica/tiro-plask-vista` applica solo disegno dopo `muoviCorpo`/mani; piedi/punte e dita inclusi, assi calibrati, mancino speculare senza scala negativa. Originale6,917s integro nel ramo di consegna; i dati comprendono tutta la sequenza1/60–6,917s, esclusa solo la Tpose artificiale a0;415pose/52ossa. Dalla v0.77 nella tenuta umana si raccorda la posa in acqua alla carica senza attraversare accelerato il prefisso; parte registrata di rilascio conservata, percorso CPU/diretto precedente invariato. Solo tre ossa del braccio raccordate5,9–6,1s dove la mano esce dal video; rilascio originale non misurabile. Tempi fisici e carica0,9s conservati. Esultanza: palmo davanti e polso quasi neutro, nessun cambio al modello (fino alla v1.02; dalla v1.04 palmo e polso delle clip registrate, prova `esultanza-mano`). Volto rimandato da Ale fino alla v1.04 (viso del pacchetto v12). Dettagli nel rapporto v0.74. Dalla v0.87 nella tenuta e nella carica il palmo della posa si corregge verso la regola della mano (finte v0.87).
+- Beduina e sciarpa v0.99 (Ale: «totalmente scoordinati e innaturali; il braccio, il polso e la mano si muovono in modo innaturale»;
+  `grafica/schiena-vista.js`, `SCHIENA_VISTA`, solo disegno): linea del tempo propria dalla presa al rilascio e alla chiusura, pose nel
+  sistema del busto (il busto guida), palmo dalla rotazione naturale dell'avambraccio attorno al gomito (`palmoDaGomito`, mai
+  direzioni fisse). Beduina: palla presa davanti, portata di lato a gomito alto, arco dal basso verso l'alto e rilascio sopra la
+  spalla (rotazione esterna di busto e spalla); sciarpa: braccio lungo a destra, spazzata davanti lontana dal viso, rotazione
+  interna del busto, braccio che avvolge la testa; rilascio disegnato 10 cm più in là del punto del gioco (`raccordoVista` esistente)
+  e testa girata dall'altra parte. Dopo TIRO tenuto la frusta parte dalla posa caricata. `THROW`, `p.ballW` e tempi invariati.
+- Avambracci v0.99 (`corpo.js`, `ROT_VEL`, tutte le braccia): oltre ±120° l'avambraccio resta dalla parte da cui arriva e non gira
+  più di 30 rad/s; mai più salti da un estremo all'altro (prima 722 in 25 s di partita, quasi tutti nella remata senza palla).

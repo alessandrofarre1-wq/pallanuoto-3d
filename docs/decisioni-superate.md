@@ -1,3 +1,20 @@
+## v1.12 — riduzione dei consumi (solo documenti)
+
+- Memoria `CLAUDE.md` di 112 KB con tutte le regole per esteso e le sezioni «Stato» di ogni versione → sotto i 15 KB, con le sole
+  regole in vigore in sintesi e la mappa del codice; il testo completo delle regole è in `docs/regole/<area>.md`, gli stati delle
+  versioni in `docs/stati-memoria.md`, spostati senza cambiamenti (richiesta di Ale: «ridurre i consumi, senza toccare il gioco»).
+- Prove prima della PR: tutta la serie anche in locale → in locale solo `npm run lint` e le prove legate ai file modificati, la
+  serie completa solo nella CI di GitHub. Il testo di prima:
+  > - **Prima della PR**: `npm run lint`, `npm run prove` (gli stessi passi della CI in locale), `npm run verifica` (sei partite con
+  > il caso bloccato e cinque immagini: guardare sempre i confronti in `tests/screenshot/confronto/`; le sei partite si possono eseguire una sola volta nella CI finale, usando `--partite=0` per il confronto locale; aggiornare i riferimenti con
+  > `npm run verifica:aggiorna -- --partite=0` solo dopo averli controllati) e `npm run aspetto`. Se gioco/gambe sono già PASS nella stessa build con `prove`, `aspetto -- --no-build --solo-foto` completa le sei viste senza duplicare la partita. Nella descrizione gli esiti veri.
+- Rapporto e storia: rapporto senza limite e voce completa in `docs/storia.md` → rapporto di al massimo 10 righe, che è anche la
+  descrizione della PR, e una sola riga con il link in `docs/storia.md`. Il testo di prima:
+  > Ogni PR: rapporto in `docs/versioni/`, una voce
+  > in cima a «Versioni dopo il riordino» in `docs/storia.md` (richiesta di Ale, cambiamenti, file, numeri misurati, decisioni
+  > superate, verifiche, non fatto) e aggiornamento qui delle sezioni toccate; ogni decisione cambiata va segnalata nella PR e in
+  > `docs/decisioni-superate.md`.
+
 ## v1.11 — finte nella carica, stili di finta, cariche, tasti
 
 - Cariche da dritti: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s (dal
