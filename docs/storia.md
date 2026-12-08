@@ -10,6 +10,10 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.10 — icona illustrata per Android, iPhone e browser
+
+Ale chiede di sostituire l'icona usando i crediti rimasti: riusata l'ultima illustrazione della conversazione, con impugnatura corretta dalla sua foto, titolo WATERPOLO7 e corporatura concordata. Nessuna nuova immagine generata. Base main e9458b0 (PR92/v1.09), package1.10.0; preservato integralmente il lavoro di Claude sul corpo. PNG sorgente1.961.929byte conservata fuori dalla build; cinque formati pubblicati886.358byte. Aggiornati generatore, manifest e riferimenti HTML; rimossi quattro vecchi PNG, mantenuti id/start_url/scope. Lint/build/installazione locali PASS: root e Pages senza errori Chrome, PNG/zona sicura/opacità, prompt e storage invariato. Normale192 e adattiva512 ispezionate, favicon32 verificata nella build. Suite completa nella CI della PR, senza duplicare simulazioni per un'icona; esiti e limiti nel [rapporto](versioni/v110-icona-app.md). Nessuna modifica a gioco, modelli, camera, audio, controlli o salvataggi. L'aggiornamento delle icone già installate resta gestito da browser/sistema; dispositivi fisici da verificare. Nessun merge/deploy Codex.
+
 ### v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 
 Ale (05/12/2026): «Leggi la consegna di Codex, riallineati al main aggiornato e continua dalle priorità immediate. Preserva le PR #89

@@ -12,6 +12,10 @@
 - Tiro diretto Plask v1.06 con la palla protetta: la posa registrata girava tutte le spalle nel suo ingresso (fino a 1.600°/s) →
   spalle sulla strada tra posa protetta e registrata fino al rilascio (`PROTEZIONE_TIRO`).
 
+## v1.10 — icona dell'app
+
+Monogramma SVG W7 usato anche per generare i PNG iniziali → illustrazione scelta da Ale con pallanuotista, pallone e nome WATERPOLO7; cinque PNG dedicati a browser, iPhone e Android. Il logo del menu resta quello esistente. Generatore da PNG sorgente conservata, senza chiamate esterne; nuovi URL delle immagini, stessa identità dell'app e stessi salvataggi. Aggiornamento dell'icona installata non garantito immediato dal solo cambio del manifest. [Rapporto](versioni/v110-icona-app.md).
+
 ## v1.08 — installazione e margine inferiore
 
 Soli meta tag per la Home → manifest con identità, icone, avvio e scope relativi alla sottocartella GitHub Pages, display standalone e istruzioni per Android/iPhone. Il margine inferiore azzerato per qualunque display-mode standalone → azzerato soltanto per navigator.standalone iOS; Android conserva i propri margini. Nessun service worker o nuova cache; offline separato. [Rapporto](versioni/v108-installazione-pwa.md).

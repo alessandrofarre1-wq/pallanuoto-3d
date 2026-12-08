@@ -1,0 +1,60 @@
+[
+  {
+    "base": "/",
+    "start": "/",
+    "display": "standalone",
+    "icone": 3,
+    "installability": {
+      "installabilityErrors": []
+    },
+    "prompt": {
+      "pass": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "calls": 3,
+      "salvataggiInvariati": true,
+      "registrazioni": 0,
+      "cache": 0
+    }
+  },
+  {
+    "base": "/pallanuoto-3d/",
+    "start": "/pallanuoto-3d/",
+    "display": "standalone",
+    "icone": 3,
+    "installability": {
+      "installabilityErrors": []
+    },
+    "prompt": {
+      "pass": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "calls": 3,
+      "salvataggiInvariati": true,
+      "registrazioni": 0,
+      "cache": 0
+    }
+  },
+  {
+    "modo": "android",
+    "mediaSimulato": true,
+    "ios": false,
+    "bottom": "24px",
+    "guida": true
+  },
+  {
+    "modo": "ios",
+    "mediaSimulato": true,
+    "ios": true,
+    "bottom": "0px",
+    "guida": true
+  }
+]
