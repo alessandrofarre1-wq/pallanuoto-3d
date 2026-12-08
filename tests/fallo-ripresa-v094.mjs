@@ -120,6 +120,7 @@ try{
       // mai dopo la prima decisione; senza finta
       for(const [prof,valore,atteso] of [[7.2,.05,true],[7.2,.99,false],[5,.05,false]]){
         const {c,d}=setup(dir,prof);a.human=false;
+        c.pressatoUntil=G.time+1.1;c.pressatoDa=d;      // come in partita: il fallo arriva dopo un contrasto di disturbo (finisce con il fischio)
         R.foul(d,c);
         // nel fotogramma del fischio (stato 'stop', chi ha fatto fallo ancora addosso) la scelta non si fa e non si consuma
         if(valore<.5){ window.__rndValore=valore;IA.aiCarrier(c,1/60);window.__rndValore=.5;
@@ -135,7 +136,7 @@ try{
       // v1.13 (spunto G): per Ale TIRO con il tiro libero fuori dai 6 m è un alza e tira: rilasciato in tempo parte il tiro; tenuto a
       // braccio carico oltre ALZA_TIRA.tenuta è controfallo (palla agli avversari), senza finte nel frattempo
       for(const tenuta of [.4,TA.ALZA_TIRA.tenuta+.25]){
-        const {c,d}=setup(dir,7.2);
+        const {c,d}=setup(dir,7.2);c.pressatoUntil=G.time+1.1;c.pressatoDa=d;
         R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;d.z=3;d.x=c.x;d.allontanaFallo=null;
         IN.resetInput();IN.keys.KeyK=true;let finte=0;
         for(let k=0;k<Math.round(tenuta*60);k++){window.__passoFallo();if(c.act?.kind==='fake')finte++;if(B.holder!==c)break;}

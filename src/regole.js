@@ -483,7 +483,7 @@ export function exclude(d,c,motivo,origine){      // c e motivo: solo per la not
   // il gesto in corso si ferma e dentro i 6 m deve passare (tiroLiberoVietato), per Ale e per il computer. Prima exclude() non lo
   // segnava: il tiro in carica partiva e dentro i 6 m si poteva tirare direttamente.
   { const h=ball.state==='held'?ball.holder:null;
-    if(h&&h.team!==d.team&&!game.penalty){ h.act=null; h.charging=false; h.chargeT=0; h.freeThrow=true; h.autobattuta=null; h.decideT=Math.max(h.decideT||0,0.25); }
+    if(h&&h.team!==d.team&&!game.penalty){ h.act=null; h.charging=false; h.chargeT=0; h.freeThrow=true; h.autobattuta=null; h.decideT=Math.max(h.decideT||0,0.25); h.pressatoUntil=0; h.pressatoDa=null; }
     // con la palla in volo in un passaggio della squadra che subisce il fallo, il tiro libero lo batte chi la riceve (giveBall)
     else if(!h&&!game.penalty&&ball.state==='flight'&&ball.kind==='pass'&&ball.shooter&&ball.shooter.team!==d.team) ball.tiroLiberoPer=ball.shooter.team; }
   { const inCampo=t=>t.players.filter(q=>!q.excluded&&!q.isGK).length, a=inCampo(other(d.team)), b=inCampo(d.team);
@@ -502,6 +502,9 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   whistle(0.22); rumble(120,0.5); registraFallo(d.team);
   preparaAllontanamento(d,c);
   c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.autobattuta=null;c.decideT=0.25;
+  // v1.13: la pressione del contrasto (CONTRASTO.pressione) finisce con il fischio. Il tempo è fermo nel fischio e chi batteva restava
+  // «pressato» alla ripresa: niente tiro (startAct lo rifiuta), quindi niente alza e tira (sonda: 2 tiri su 90 riprese con la linea libera)
+  c.pressatoUntil=0; c.pressatoDa=null;
   annuncia('fallo','Fallo',{p:d,dettaglio:`tiro libero ${c.team.short}`});
   // v1.06: nel fischio si ferma solo chi ha subito il fallo; chi l'ha fatto si allontana (targetDopoFallo). Prima si fermavano tutti e
   // due (v0.94) e l'autore non poteva liberare chi batteva: 8,3 espulsioni per interferenza a squadra a partita nella v0.98 (0 nella v0.92).

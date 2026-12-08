@@ -61,7 +61,8 @@ async function partita(k) {
         const a = aperta, q = a.h;
         // condizioni dell'alza e tira lette quando riparte il gioco (nel fischio chi ha fatto fallo si allontana)
         if (a.r.angolo === undefined && g.state === 'play') Object.assign(a.r, { dRipresa: +dGoal(q).toFixed(2),
-          angolo: Math.abs(12.5 * q.team.dir - q.x) / Math.max(0.1, dGoal(q)) >= 0.55, linea: linea(q, 0.55), lineaStretta: linea(q, 0.35) });
+          angolo: Math.abs(12.5 * q.team.dir - q.x) / Math.max(0.1, dGoal(q)) >= 0.55, linea: linea(q, 0.55), lineaStretta: linea(q, 0.35),
+          fuori6: Math.abs(12.5 * q.team.dir - q.x) >= 6 });
         if (a.h.act?.kind === 'fake') a.r.finta = true;
         if (B.holder !== a.h || B.state !== 'held') {
           if (B.state === 'flight' && B.shooter === a.h) { a.r.esito = B.kind; if (B.kind === 'shot' || B.kind === 'lob') attesaGol.push({ r: a.r, t: a.h.team, s: a.h.team.score, t0: g.time }); }
@@ -108,8 +109,8 @@ for (const tipo of ['espulsione', 'fallo']) {
       `  passaggio ${pc(pass.length, a.length)}  controfallo ${cf}  altro ${pc(a.length - tiro.length - pass.length - cf, a.length)}  segno del tiro libero ${pc(a.filter(r => r.ft).length, a.length)}`);
   }
 }
-{ const a = riprese.filter(r => r.tipo === 'fallo' && r.d >= 6 && r.d <= 9.5), ang = a.filter(r => r.angolo), lin = ang.filter(r => r.linea);
-  console.log(`\nAlza e tira (fallo semplice tra 6 e 9,5 m): ${a.length}; porta di fronte ${ang.length}; con la linea libera ${lin.length}` +
+{ const a = riprese.filter(r => r.tipo === 'fallo' && r.d >= 6 && r.d <= 9.5), ang = a.filter(r => r.angolo && r.fuori6), lin = ang.filter(r => r.linea);
+  console.log(`\nAlza e tira (fallo semplice tra 6 e 9,5 m): ${a.length}; porta di fronte e oltre la linea dei 6 m ${ang.length}; con la linea libera ${lin.length}` +
     ` (con 0,35 m: ${ang.filter(r => r.lineaStretta).length}); tiri diretti ${a.filter(r => r.esito === 'shot' || r.esito === 'lob').length}`); }
 const vietati = riprese.filter(r => r.d < 6 && (r.esito === 'shot' || r.esito === 'lob'));
 console.log(`\nTiri diretti dentro i 6 m dopo un fischio (devono essere 0): ${vietati.length}` + (vietati.length ? ` (${vietati.filter(r => r.gol).length} gol)` : ''));

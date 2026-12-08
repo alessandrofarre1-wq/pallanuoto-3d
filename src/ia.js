@@ -958,8 +958,8 @@ function alzaETira(p,dGoal){
   if(dGoal>A.fino||Math.abs(gx-p.x)/Math.max(.1,dGoal)<A.angolo||!laneClear(p,gx,0,t,0.55)) return false;
   const sente=clamp(0.5+((pesata(p.s.pot)+pesata(p.s.pre))/2-40)/59,0.5,1.5)*(1-0.5*(dGoal-6)/(A.fino-6));
   if(rnd()>=A.quota*sente) return false;
+  if(startAct(p,shotKind(p),A.carica,()=>doShoot(p,0.85+rnd()*0.15,false,null))===false) return false;      // startAct dice solo il rifiuto
   p.motivoTiro='alza e tira';
-  startAct(p,shotKind(p),A.carica,()=>doShoot(p,0.85+rnd()*0.15,false,null));
   return true;
 }
 export function aiShoot(p,power,lob,altrimenti){
