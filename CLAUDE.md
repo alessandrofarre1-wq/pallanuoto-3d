@@ -693,3 +693,17 @@ Spunti di Ale del 5-7 dicembre, oltre ai 20 punti (finte nella carica e stili di
 scheda Tattica, menu tra i tempi e al time-out, telecronaca, tiro libero dopo un'espulsione, alza e tira, rigore arcade, controller tipo Backbone, tasti della tastiera): elenco,
 stato e ordine confermato da Ale in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.10: finte nella carica e tasti).
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+
+
+## Stato v1.10 — finte nella carica, stili di finta di Ale, cariche più lunghe, tasti (Claude Code)
+
+Base main `e9458b0` (PR #92, v1.09), ramo `claude/v110-finte-tasti-179671412117013` (il ramo della sessione aveva già la v1.09 unita
+e non si poteva riscrivere), package 1.10.0. [Rapporto](docs/versioni/v110-finte-carica-tasti.md), [foglio degli
+stili](docs/immagini/v110-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo di I del
+[piano](docs/proposte/spunti-ale-dicembre-2026.md); regole sopra (Comandi; Gesti: finte v1.10). Cambia la partita. 16 partite
+ITA–HUN (v1.09 → v1.10; vero): gol 16,6 → 14,3 (13,3), tiri 40,3 → 39,0 (33), tiri in gol 41,2 → 36,5% (40%), parate 13,5 → 14,7,
+espulsioni 14,7 → 12,5 (11), azioni 73,9 → 70,8 (50), palla in mano prima del passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15.
+«SONDE_CLAUDE» Verifiche: «VERIFICHE_CLAUDE» Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido senza finta (vuole che
+finti anche lui?); sprint su S o un altro tasto; provare il Backbone in Opzioni → Prova dei tasti e dire quali tasti si accendono.
+Prossimo: v1.11 (F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m).
+Proposte aperte: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
