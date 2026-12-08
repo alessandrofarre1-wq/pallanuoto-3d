@@ -2,6 +2,7 @@ import { FINTA_FIRMA, FINTA_LATO, abitudine, fintaDi, firmaFinta } from '../fint
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, VIS, clamp, dist, rndGrafica } from '../costanti.js';
+import { FINTA_DIETRO } from '../taratura.js';
 import { aggiornaNumero, muoviCorpo } from './corpo.js';
 import { setSeg } from './modello.js';
 import { contatto, spawnFoam } from './scena.js';
@@ -397,8 +398,11 @@ export function formaFinta(p,a){
   // forma scelta a mano (la larghezza vale anche per i tempi, tiri.js)
   const forzata=typeof window!=='undefined'?window.__formaFinta:null;
   // v0.87: il braccio è quello del marchio di fabbrica del giocatore (firmaFinta), FINTA_FIRMA.braccio volte su 100
-  const mio=firmaFinta(p.scheda).piegato;
-  f={ largo:a.largo??forzata?.largo??0.5, piegato:forzata?forzata.piegato:rndGrafica()<FINTA_FIRMA.braccio?mio:!mio };
+  const mio=firmaFinta(p.scheda).piegato, st=fintaDi(p);
+  // v1.11: la finta mista decide il braccio a ogni finta nel gioco (a.piegato: piegato nella stretta, teso nella larga); quella di solo
+  // polso resta sempre a braccio teso; negli stili descritti da Ale (braccioFisso: larga, a raffica, dietro la testa) il braccio del
+  // marchio di fabbrica vale in ogni finta
+  f={ largo:a.largo??forzata?.largo??0.5, piegato:forzata?forzata.piegato:st.soloPolso?false:a.piegato??(st.braccioFisso||rndGrafica()<FINTA_FIRMA.braccio?mio:!mio) };
   formeFinta.set(a,f); return f;
 }
 // ricezione (v0.63): chi aspetta un passaggio gira la testa verso la palla in volo, fino a RICEZIONE_TESTA rad
@@ -508,6 +512,13 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     V['e'+suff]=piega[0]; V['h'+suff]=piega[1];
     T['n'+suff]=mix3(T['n'+suff],n,k); T['polso'+suff]=T['polso'+suff]*(1-k)+polso*k;
   };
+  // SALTO DEL PORTIERE (v1.11, FINTA_DIETRO; Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): il portiere
+  // che abbocca alla finta dietro la testa esce dall'acqua fino a FINTA_DIETRO.salto metri con le braccia alte e ricade in
+  // FINTA_DIETRO.aria secondi. Solo disegno: J, sagoma e parata seguono la regola del gioco (gkFinta in fisica.js).
+  if(p.isGK&&!hold){ const u=(game.time-(p.saltoFinta??-9))/FINTA_DIETRO.aria;
+    if(u>0&&u<1){ const k=Math.sin(Math.PI*u), su=FINTA_DIETRO.salto/VIS*k;
+      for(const key of JK) V[key][1]+=su;
+      for(const s of [1,-1]) braccio(s,add3(V[s>0?'sR':'sL'],[0.12,0.42,s*0.36]),[0,-0.3,s],[1,0.15,s*0.25],0.08,k); } }
   if(e>0.001){
     // Recupero a gomito alto: la mano resta più bassa del gomito e rientra di
     // taglio; sott'acqua il palmo prende e spinge, anche quando si palleggia.
@@ -531,7 +542,8 @@ function articolaVista(p,J,T,t,gestoVista,dt){
   const residuo=th&&hold?residuoProtezioneVista(gestoVista,a,p.chargeT):0;
   if(th?!hold:(!hold||e>=0.7))rotazioneProtezioneVista(gestoVista,0,dt);
   const fr=a?.frusta||0.18, tt=a?a.t-a.wind:0, carica=gestoVista.carica;
-  const volo=a?clamp(tt/fr,0,1):0, chiude=a?clamp((tt-fr)/(a.recupero??0.36),0,1):0;
+  // v1.11: nella finta dietro la testa il braccio resta a fine accenno a.ferma secondi prima del ritorno (FINTA_DIETRO)
+  const ferma=a?.ferma||0, volo=a?clamp(tt/fr,0,1):0, chiude=a?clamp((tt-fr-ferma)/Math.max(0.05,(a.recupero??0.36)-ferma),0,1):0;
   const tiro=T.tiroVista=raccordaCatenaTiroVista(gestoVista,kind==='shot',carica,volo,chiude,lato,e);
   const suff=lato>0?'R':'L', locale=v=>[v[0],v[1],v[2]*lato];
   if(th) T['morbido'+suff]=0.2; else if(hold) T['morbido'+suff]=Math.min(T['morbido'+suff],0.45);
@@ -728,7 +740,9 @@ function articolaVista(p,J,T,t,gestoVista,dt){
   n=mix3(n,ACCOMPAGNA[kind]?PALMO_ACCOMPAGNA:[0.15,-0.9,-0.2],ease(chiudeV));
   // MANO NELLA FINTA (v0.87, mano-finta.js): il palmo segue la mano rispetto alla testa, nel verso della finta (prima della rotazione
   // della finta di lato): al cielo dietro, in avanti sopra, in giù davanti con la palla attaccata sotto
-  const manoFinta=finta?palmoFinta(off[0]-(V.head[0]-V['s'+suff][0])):null;
+  // v1.11: nella finta di solo polso il braccio resta teso e il polso va dal vassoio (palmo al cielo, piegato indietro) alla palla
+  // attaccata sotto la mano (palmo in giù) e torna, con il gesto della finta invece che con la posizione della mano
+  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])):null;
   if(manoFinta) n=manoFinta.n;
   // finta di lato (v0.59, Varga): il braccio va verso il palo scelto, non dritto alla porta
   if(kind==='fake'&&p.fintaLatoGesto){

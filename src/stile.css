@@ -243,9 +243,11 @@ body.in-difesa .tb[data-b="pass"] :is(.ic-contrasta,.et-contrasta){display:block
 .tb.on small{color:rgba(11,29,51,.7)}
 .tb.scatto{border-color:var(--h-oro);box-shadow:0 0 0 2px var(--h-oro)}      /* sprint a tocchi: acceso finché lo scatto dura */
 .tb.on svg{color:inherit}
-body.touch .tb[data-b="shoot"]{right:calc(16px + var(--sr));bottom:calc(66px + var(--sb))}
+/* v1.11 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): TIRO 14 px più in alto e SPRINT 4 px più in
+   basso: tra i due 26 px invece di 8, e le zone di tocco (8 px attorno a ogni tasto) non si sovrappongono più */
+body.touch .tb[data-b="shoot"]{right:calc(16px + var(--sr));bottom:calc(80px + var(--sb))}
 body.touch .tb[data-b="pass"]{right:calc(88px + var(--sr));bottom:calc(14px + var(--sb))}
-body.touch .tb[data-b="sprint"]{right:calc(22px + var(--sr));bottom:calc(12px + var(--sb))}
+body.touch .tb[data-b="sprint"]{right:calc(22px + var(--sr));bottom:calc(8px + var(--sb))}
 body.touch .tb[data-b="lob"]{right:calc(95px + var(--sr));bottom:calc(90px + var(--sb))}
 body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var(--sb))}
 /* T.O.: quadrato piccolo sotto la pausa (comando raro) */
@@ -413,6 +415,29 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 /* --- informazioni --- */
 .info{max-width:640px;width:100%;margin:0 auto}
 .info h3{font-size:16px;font-weight:800;margin:6px 0 8px;color:var(--h-oro)}
+/* v1.11: prova dei tasti del controller (prova-tasti.js): ogni tasto si accende in oro quando arriva al gioco */
+.prova-pad>p{font-size:13px;line-height:1.45;color:rgba(235,245,255,.85);margin-bottom:10px}
+.pp-vuoto{padding:14px;border-radius:14px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);font-size:14px}
+.pp-pad{padding:10px 12px 12px;border-radius:16px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);margin-bottom:10px}
+.pp-nome{font-size:12px;font-weight:700;word-break:break-word}
+.pp-info{font-size:11px;color:rgba(235,245,255,.65);margin:2px 0 8px}
+.pp-tasti{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:5px}
+.pp-tasto{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;column-gap:6px;padding:5px 7px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid rgba(150,205,255,.2);font-size:11px;line-height:1.25}
+.pp-tasto b{grid-row:span 2;font-size:15px;align-self:center;min-width:18px;text-align:center}
+.pp-tasto small{color:rgba(235,245,255,.6);font-size:10px}
+.pp-tasto i{position:absolute;left:0;bottom:0;height:3px;background:var(--h-oro)}
+.pp-tasto.on{background:var(--h-oro);border-color:var(--h-oro);color:#0b1d33}
+.pp-tasto.on small{color:rgba(11,29,51,.75)}
+.pp-tasto.on i{background:rgba(11,29,51,.55)}
+.pp-assi{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.pp-asse{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;align-items:center;font-size:11px}
+.pp-asse b{text-align:right;font-variant-numeric:tabular-nums}
+.pp-barra{position:relative;height:8px;border-radius:4px;background:rgba(0,0,0,.3)}
+.pp-barra::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(255,255,255,.4)}
+.pp-barra i{position:absolute;top:-2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--h-oro)}
+.pp-ultimi{padding:10px 12px;border-radius:16px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);font-size:12px}
+.pp-ultimi ol{margin:4px 0 0 18px;line-height:1.5;list-style:decimal}
+.info .pp-ultimi li{padding:1px 0;border-top:0;font-size:12px}
 .info ul{list-style:none;border-radius:18px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);overflow:hidden;margin-bottom:14px}
 .info li{padding:10px 14px;font-size:13.5px;line-height:1.4;color:rgba(235,245,255,.88)}
 .info li+li{border-top:1px solid rgba(150,205,255,.15)}

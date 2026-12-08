@@ -53,7 +53,10 @@ export const OCCASIONE_PALESE=Object.freeze({ distanza:5, angolo:0.7, spazio:2.2
 // meno di «raggiunto» m); con un difensore davanti tira entro «punta» m dopo 0,5 s; passa solo in avanti (compagno più vicino alla porta
 // di almeno «avanti» m e libero di almeno «libero» m) quando il difensore gli viene addosso (entro «attacca» m), mai indietro.
 // Misura prima: in queste situazioni tirava 2 volte su 7; i passaggi andavano a chi stava a 8,9 m, più lontano di lui (7,8 m).
-export const VANTAGGIO=Object.freeze({ eta:10, tiro:7, avanti:1, libero:1.8, attacca:2.5, punta:4.6, raggiunto:1.6 });
+// v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la finta che la precede) non parte prima di
+// «punta» m, nel 1 contro 0 della controfuga (`contropiedePortatore` in ia.js: finta e tiro) prima di «unoZero» m, salvo un difensore
+// che raggiunge da dietro (entro «raggiunto» m); prima poteva partire per caso già da 6-8 m.
+export const VANTAGGIO=Object.freeze({ eta:10, tiro:7, avanti:1, libero:1.8, attacca:2.5, punta:4.6, raggiunto:1.6, unoZero:5.4 });
 // UOMO IN PIÙ CHE SI MUOVE (v0.92, Ale: «sull'uomo in più quasi non fanno schemi e anche l'AI del mio attacco: lo schema non parte o se
 // parte i movimenti sono impercettibili»). Misura prima (sonda-schemi-uomo, 4 partite, 48 superiorità): il «4-2 classico», uno dei
 // quattro schemi del computer, non ha fasi (9 superiorità ferme); negli altri a ogni fase ci si spostava in media di 1,4-2,4 m e dopo
@@ -243,6 +246,36 @@ export const PRESA={ raggio:0.55, portiere:0.9, alto:1.5 };
 // proteggeva la palla di spalle vicino alla porta si girava fino a 173° in 0,18 s e tirava: 8 tiri su 29 entro 4 m
 // (strumenti/sonda-rotazione-tiro.mjs). Stima, non una misura: in verticale, con la bicicletta, mezzo giro richiede circa mezzo secondo.
 export const GIRO_TIRO=Object.freeze({ velocita:6, libero:0.5 });
+// CARICHE DEL PASSAGGIO E DEL TIRO DI POLSO (v1.11, proposta della v1.09 accettata da Ale nell'ordine di lavoro del 7 dicembre): tempo
+// minimo dal comando al braccio carico, da dritti (s). Prima: passaggio del computer 0,08 s, del giocatore 0,05 s, tiro di polso 0,04 s;
+// il braccio scattava (v1.09, sonda-naturalezza: 1374 scatti della palla nel passaggio in due partite). Da chi nuota disteso si aggiunge
+// l'alzata (tiri.js startAct: 0,4 × ALZATA nel passaggio, ALZATA nei tiri): passaggio dal nuoto 0,25 s, come l'«alzata in 0,25 s» di
+// Ale, tiro di polso dal nuoto 0,40 s. Con TIRO toccato il tempo del dito sul tasto conta già nella carica, ma il braccio parte almeno
+// «tocco» secondi dopo il rilascio (come prima). La frusta (tesi Patumi: 166-189 ms nel tiro; 0,09 s nel passaggio, 0,11 s nel polso)
+// resta e si aggiunge dopo. Stime: la carica di un passaggio teso vero dura 0,25-0,4 s, il video di Mandić circa 0,5 s dalla presa.
+export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
+// FINTA NELLA CARICA (v1.11, Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il
+// giocatore che prende la palla in mano per tirare non finta»). Il computer che ha deciso di tirare con tempo e spazio (uno dei
+// «motivi», entro «lontano» m dalla porta, nessun avversario di movimento entro «spazio» m, almeno «tempo» s di possesso e di periodo,
+// nessuna finta prima nel possesso, giro verso la porta sotto «giro» rad) alza la palla e finta nel suo stile «quota» volte su cento
+// (per stile, finte.js) per il peso del motivo; il tiro parte da solo a metà del ritorno del braccio («ritorno»; dopo la pausa a palla
+// ferma della finta dietro la testa), senza una nuova decisione né FINTA_RITMO.attesa: la seconda metà del ritorno è la carica del tiro
+// (almeno «tiro» s). Durante questa finta il corpo si gira come nel tiro (GIRO_TIRO). Viene prima della finta separata seguita da una
+// nuova decisione (aiCarrier), che resta quando questa non si può fare o lo stile non la vuole. Motivi: in partita (sonda-finte, 2
+// partite) quasi tutti i tiri dal perimetro con tempo sono di «fine azione» (ultimi 4,5 s del possesso: 26 tiri su 164 più 32 decisioni
+// di tiro su 40 nel ramo della pazienza) o subito dopo un passaggio che ha liberato il tiratore («liberato», 22 su 164: qui a metà quota,
+// perché chi riceve libero spesso tira subito); con i soli «pazienza», «libero», «superiorita» e «nessuno davanti» e «spazio» 2,2 m la
+// finta nella carica partiva in 1 tiro su 164. «spazio» 1,5 m come la finta (regole.js doFake: chi è più vicino di 1,5 m e non abbocca
+// prova a rubare). Non sono misure reali.
+export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.5 }),
+  lontano:9, spazio:1.5, tempo:3, giro:1.2, ritorno:0.5, tiro:0.1,
+  quota:Object.freeze({ dietro:0.85, mista:0.5, raffica:0.5, larga:0.5, polsoTeso:0.4, polso:0.4, mezza:0.55, bomba:0.35, spalla:0.25 }) });
+// FINTA CON LA PALLA DIETRO LA TESTA (v1.11, Ale: «chi utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi
+// bloccando la palla prima del tiro per far "saltare il portiere")»; stile «dietro» in finte.js): il braccio va avanti come nel tiro e
+// resta «ferma» secondi a palla quasi ferma prima di tornare; il portiere abbocca «portiere» volte più spesso della finta normale e salta
+// (solo disegno: fuori dall'acqua fino a «salto» m, ricade in «aria» s), poi per «durata» secondi (finta normale 1,1 s) para «parata» in
+// meno (finta normale 0,25): il tiro deve partire mentre ricade. Stime, non misure.
+export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, parata:0.4, salto:0.22, aria:0.6 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate

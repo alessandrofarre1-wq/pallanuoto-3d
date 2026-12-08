@@ -1,11 +1,17 @@
-Ultima versione di lavoro: [v1.10 — icona illustrata per Android, iPhone e browser](versioni/v110-icona-app.md).
+Ultima versione di lavoro: [v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più
+distanti, sprint su S, prova dei tasti](versioni/v111-finte-carica-tasti.md), con il [foglio degli stili di
+finta](immagini/v111-stili-finta.jpg). Cambia la partita: misure prima e dopo nel rapporto. Era nata come v1.10, ma la v1.10 è
+uscita prima con l'icona di Codex.
+
+Versione precedente: [v1.10 — icona illustrata per Android, iPhone e browser](versioni/v110-icona-app.md) (Codex).
 Sostituisce soltanto le icone con l'ultima proposta scelta da Ale, senza nuove generazioni o modifiche al gioco.
 
-Versione precedente: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
-protetto](versioni/v109-corpo-naturale.md). Solo disegno (partita identica), primo punto della
-[consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md), con sequenze vere prima e dopo.
+Piano di lavoro dopo la v1.09, con gli spunti di Ale del 5-7 dicembre 2026 oltre ai 20 della consegna (la v1.11 fa A, B, J e il
+primo passo di I): [spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md).
 
-Versioni precedenti: [v1.08 — installazione come app](versioni/v108-installazione-pwa.md) (Codex);
+Versioni precedenti: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
+protetto](versioni/v109-corpo-naturale.md) (solo disegno, primo punto della [consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md));
+[v1.08 — installazione come app](versioni/v108-installazione-pwa.md) (Codex);
 [v1.07 — portiere, parità e integrazione della PR89](versioni/v107-portiere-parita-integrazione.md) (Codex);
 [v1.06 — mani delle esultanze, niente giro prima del tiro, chi fa fallo si allontana](versioni/v106-mani-tiro-espulsioni.md);
 [v1.05 — telecronaca più presente](versioni/v105-telecronaca-continua.md) (Codex).

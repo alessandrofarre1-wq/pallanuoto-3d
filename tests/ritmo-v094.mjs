@@ -154,6 +154,10 @@ try{
     // può costruire; sotto di due reti nel quarto bisogna lasciare tempo
     // per recuperare la palla e per un altro attacco. Difensori tutti mobili.
     for(const finale of [false,true]){
+      // v1.11: partita nuova prima di ognuno dei due finali (come rigori-finali, v0.98), così la coppia differisce solo per periodo e
+      // punteggio. Prima il secondo finale ereditava dal primo un espulso sostituito dal pozzetto (un altro atleta, con altre
+      // statistiche, nello stesso corpo), la parata ancora in corso del portiere e la lotta al centro, che setup non azzera.
+      document.getElementById('goBtn').click();
       window.__seme(7919);
       const {a,d,dir}=setup(1,{clock:30,shot:27,eta:1,scarto:finale?-2:0});
       G.period=finale?4:3;

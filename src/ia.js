@@ -7,16 +7,16 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { FINALE, RITMO_ATTACCO as RA } from './taratura.js';
+import { CARICHE, FINALE, FINTA_CARICA, RITMO_ATTACCO as RA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
-import { FINTA_LATO, fintaDi, fintaLatoAttiva } from './finte.js';
+import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
 import { doFake, falloSenzaPalla, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
 import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { bestPassTarget, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
+import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -335,6 +335,10 @@ export function assegnaPostiRipartenza(t){
 // non più di SCATTI.ripartenza metri dietro al difensore più vicino (rispetto alla porta avversaria); gli altri nuotano senza scatto
 function scattoUtile(p){
   const t=p.team, gx=goalX(t); let d=null, dd=99;
+  // v1.11 (decisione v0.58: nessuno intorno a chi porta palla): chi si trova davanti al compagno con la palla, nella sua corsia ed entro
+  // 3,5 m, scatta per lasciargli spazio; prima nuotava piano davanti a lui (difensore vicino: nessun vantaggio) e veniva raggiunto
+  { const h=ball.holder; if(h&&h.team===t&&h!==p&&!h.isGK){ const dietro=Math.abs(gx-h.x)-Math.abs(gx-p.x);
+      if(dietro>0&&dietro<3.5&&Math.abs(h.z-p.z)<TRANSIZIONE.separa) return true; } }
   for(const o of other(t).players){ if(o.excluded||o.isGK) continue; const k=dist(o,p); if(k<dd){ dd=k; d=o; } }
   return !d||dd>SCATTI.spazio||Math.abs(gx-p.x)<=Math.abs(gx-d.x)+SCATTI.ripartenza;
 }
@@ -442,8 +446,13 @@ export function contropiedePortatore(p){
   const gd=Math.abs(gx-p.x), davanti=other(t).players.filter(q=>!q.excluded&&!q.isGK&&dist(q,p)<TRANSIZIONE.aggira&&Math.abs(gx-q.x)<gd+0.4).sort((a,b)=>dist(a,p)-dist(b,p))[0];
   const via=davanti?(Math.sign(p.z-davanti.z)||1)*1.6:0;
   // v0.91 (TRANSIZIONE): lontano dalla porta resta nella sua corsia; prima scivolava sempre verso il centro, dove nuotano centroboa e punto
-  const zc=gd>12?clamp(p.z,-6.5,6.5):p.z*0.8;
-  return { x:gx-t.dir*Math.max(5.2,Math.abs(gx-p.x)-4), z:clamp(zc+via,-HW+0.8,HW-0.8), sprint:true };
+  let z=(gd>12?clamp(p.z,-6.5,6.5):p.z*0.8)+via;
+  // v1.11 (decisione v0.58: nessuno intorno a chi porta palla; prova `npm run attacco`): lontano dalla porta non entra nella corsia del
+  // compagno che gli nuota davanti (di solito il centroboa al centro) e se ne tiene ad almeno TRANSIZIONE.separa m di lato; prima,
+  // aggirando un difensore, scivolava verso il centro e lo raggiungeva da dietro
+  if(gd>12) for(const q of t.players){ if(q===p||q.isGK||q.excluded) continue; const avanti=gd-Math.abs(gx-q.x);
+    if(avanti>-0.5&&avanti<6&&Math.abs(q.z-z)<TRANSIZIONE.separa) z=q.z+(Math.sign(z-q.z)||Math.sign(p.z-q.z)||1)*TRANSIZIONE.separa; }
+  return { x:gx-t.dir*Math.max(5.2,Math.abs(gx-p.x)-4), z:clamp(z,-HW+0.8,HW-0.8), sprint:true };
 }
 export function attackTarget(p){
   const t=p.team, gx=goalX(t);
@@ -908,10 +917,36 @@ function pausaFinta(p,f){ p.decideT=f.pausa[0]+rnd()*(f.pausa[1]-f.pausa[0]); }
 function chiudiFinta(p,f,dGoal){
   // v0.88: la palombella dopo la finta (stile di bomba) solo quando il portiere è fuori dai pali (controfuga.js); altrimenti il tiro
   if(f.seguito==='lob'&&!p.isGK&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')){ palombella(p,null); return; }
-  if(f.seguito==='polso'){ startAct(p,'polso',0.04,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
+  if(f.seguito==='polso'){ startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
   aiShoot(p,0.6+rnd()*0.4,false);
 }
-export function aiShoot(p,power,lob){
+// FINTA NELLA CARICA (v1.11, FINTA_CARICA in taratura.js; Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della
+// palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta»). Chi ha deciso di tirare con tempo e spazio alza la
+// palla, finta nel suo stile e tira a metà del ritorno del braccio, senza fermarsi a decidere di nuovo (prima: o tirava subito, o fintava
+// e poi aspettava FINTA_RITMO.attesa e una nuova decisione, che spesso diventava un passaggio). Il tiro è quello del suo seguito.
+function fintaNellaCarica(p,power){
+  const F=FINTA_CARICA, t=p.team, peso=F.motivi[p.motivoTiro]||0;
+  if(p.isGK||p.fakeCount||game.penalty===p||!peso||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return false;
+  const gx=goalX(t), dGoal=Math.hypot(gx-p.x,p.z);
+  if(dGoal>F.lontano||pianoAttacco(t).chiusura<F.tempo||diSchiena(shotKind(p))) return false;
+  for(const o of other(t).players) if(!o.excluded&&!o.isGK&&dist(o,p)<F.spazio) return false;
+  const ax=gx-p.x, az=-p.z, l=Math.hypot(ax,az)||1;
+  if(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))>F.giro) return false;
+  if(rnd()>=(F.quota[stileFinta(p.scheda)]??0)*peso) return false;
+  const f=fintaDi(p);
+  if(startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p))===false) return false;      // startAct dice solo il rifiuto (false)
+  const a=p.act, ritorno=a.recupero-a.ferma;
+  a.combo=true;
+  a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{
+    const carica=Math.max(F.tiro,ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
+    if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta}));
+    if(f.seguito==='lob'&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')) return palombella(p,null);
+    return startAct(p,shotKind(p),carica,()=>doShoot(p,power,false,null));
+  } };
+  p.tiriConFinta=(p.tiriConFinta||0)+1;      // per le sonde
+  return true;
+}
+export function aiShoot(p,power,lob,altrimenti){
   // v0.88 (Ale): dentro l'area il tiro lo sceglie la situazione, come per il giocatore (controfuga.js sceltaTiroArea): palombella con il
   // portiere fuori dai pali; nella controfuga vera schizzo o colonnello SPECIALI.computer volte su uno, altrimenti il tiro classico
   if(!lob){ const s=sceltaTiroArea(p); if(s==='lob') return palombella(p,null); if(s&&rnd()<SPECIALI.computer) return tiroSpeciale(p,s,null); }
@@ -929,8 +964,11 @@ export function aiShoot(p,power,lob){
     });
     return;
   }
+  if(!lob&&fintaNellaCarica(p,power)) return;
+  // v1.11: chi non finta nella carica (aiCarrier) può ancora fintare a parte e poi decidere di nuovo (v0.55, «finta e scarico»)
+  if(altrimenti?.()) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
-  if(r<0.14) startAct(p,'polso',0.04,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso
+  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
   else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}));                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
 }
@@ -939,7 +977,7 @@ export function aiPass(p,m){
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<RA.rischioPassaggio;
   if(!passabile())return false;
-  return startAct(p,'pass',0.08,()=>{
+  return startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,08 → CARICHE.passaggio
     // Una consegna difensiva o un taglio può cambiare la situazione durante
     // la preparazione. Non servire un entrante ancora lontano solo perché
     // era un appoggio valido prima che cominciasse a nuotare.
@@ -1079,6 +1117,7 @@ export function aiCarrier(p,dt){
     const angolo=Math.abs(gx-p.x)/Math.max(0.1,dGoal);
     if(!ft&&!pressato&&((dGoal<9&&angolo>0.5&&laneClear(p,gx,0,t,0.55))||tempo<2.5&&dGoal<13||piano.recupera&&piano.chiusura<1&&dGoal<9&&angolo>0.5)){
       p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=tempo<2.5?'sirena':piano.recupera?'recuperare nel finale':'fine azione';
+      if(fintaNellaCarica(p,0.75)) return;      // v1.11 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta
       startAct(p,shotKind(p),0.12,()=>doShoot(p,0.75,false,null));return;
     }
   }
@@ -1095,7 +1134,7 @@ export function aiCarrier(p,dt){
   }
   if(piano.chiusura>RA.chiusura&&attesaEntrata(p)&&!(p.pressatoUntil>game.time))return;
   // 1 contro 0 in controfuga: dentro i 5 metri una finta per far saltare il portiere, poi lo scivolamento e il tiro
-  if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<5.4&&!p.fakeUsed&&!tiroLiberoVietato(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
+  if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<VANTAGGIO.unoZero&&!p.fakeUsed&&!tiroLiberoVietato(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
   if(tempo>RA.chiusura&&aiControfuga(p,dt)) return;      // controfuga: schizzo o colonnello
   if(tempo>RA.chiusura&&aiPalombella(p,dt)) return;      // v0.88: palombella fuori area con il portiere fuori dai pali
   // v0.91 (VANTAGGIO): con più attaccanti che difensori davanti alla porta si punta la porta: tiro senza nessuno davanti, passaggio
@@ -1193,7 +1232,11 @@ export function aiCarrier(p,dt){
   const aim=-Math.sign(gk.z||(rnd()-0.5))*(0.9+rnd()*0.4);
   const lane=laneClear(p,gx,aim,t,0.7);
   let press=99; for(const o of other(t).players){ if(!o.excluded&&!o.isGK) press=Math.min(press,dist(o,p)); }
-  if(dGoal<8.5&&!ft){
+  // v1.11 (VANTAGGIO): chi punta la porta senza nessuno davanti (in vantaggio fino a «punta» m, nel 1 contro 0 della controfuga fino a
+  // «unoZero» m, dove finta e tira qui sopra) non tira e non finta da lontano con questa scelta, salvo un difensore che lo raggiunge da
+  // dietro (entro «raggiunto» m): prima poteva partire per caso già da 6-8 m (prova `npm run attacco`)
+  const versoPorta=press>=VANTAGGIO.raggiunto&&(slot.unoZero?dGoal>=VANTAGGIO.unoZero:inVantaggio&&dGoal>VANTAGGIO.punta+0.4&&difensoriDavanti(p)===0);
+  if(dGoal<8.5&&!ft&&!versoPorta){
     // pazienza: a difesa schierata l'attacco si costruisce (si tira di rado nei primi secondi del possesso); in superiorità
     // o in controfuga, con pochi difensori davanti, si tira subito
     const davanti=difensoriDavanti(p);
@@ -1217,13 +1260,16 @@ export function aiCarrier(p,dt){
     const sit=situazioneTiro(p), occasione=(sit.liberato?1.7:1)*(sit.dopoCambio?1.6:1)*(1-0.75*sit.marcato)*(sit.daFermo?0.6:1);
     const want = piano.chiusura<FINE_AZIONE.ultimi ? FINE_AZIONE.ultima : (piano.chiusura<FINE_AZIONE.secondi ? FINE_AZIONE.voglia : (lane?0.2+0.36*(1-dGoal/8.5):0.1)*(press>1.5?1.35:press<0.9?0.6:1)*pazienza)*angolo*clamp(occasione,0.12,2.2);
     if(rnd()<want){
-      // v0.55 (Ale: «si finta molto e poi si tira, oppure si finta e si scarica»): finte più frequenti, fino a tre;
-      // dopo la finta, quasi una volta su due la palla va al compagno che si è liberato (aiCarrier, «finta e scarico»)
-      { const f=fintaDi(p);
-        if((p.fakeCount||0)<f.max && piano.chiusura>5 && rnd()<(p.fakeCount?0.4:0.5)){ p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; } }
       // v0.88: niente più palombelle a caso (prima 12 tiri su 100 oltre i 5 m): la palombella la decidono il portiere fuori dai pali e
       // la posizione (aiShoot e aiPalombella)
-      const lob = false; p.motivoTiro=piano.chiusura<FINE_AZIONE.secondi?'fine azione':manUp(t)?'superiorita':davanti===0?'nessuno davanti':libero?'libero':'pazienza'; aiShoot(p,0.55+rnd()*0.45,lob); return;
+      p.motivoTiro=piano.chiusura<FINE_AZIONE.secondi?'fine azione':manUp(t)?'superiorita':davanti===0?'nessuno davanti':libero?'libero':'pazienza';
+      // v1.11 (FINTA_CARICA): prima la finta nella carica (aiShoot), poi, se non c'è, la finta separata della v0.55 (Ale: «si finta molto e
+      // poi si tira, oppure si finta e si scarica»): fino a tre, dopo la finta quasi una volta su due la palla va al compagno che si è
+      // liberato («finta e scarico»). Prima la finta separata veniva per prima, e la finta nella carica restava quasi senza occasioni.
+      aiShoot(p,0.55+rnd()*0.45,false,()=>{ const f=fintaDi(p);
+        if(!((p.fakeCount||0)<f.max && piano.chiusura>5 && rnd()<(p.fakeCount?0.4:0.5))) return false;
+        p.motivoTiro=null; p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return true; });
+      return;
     }
   }
   if(tempo<2 && dGoal<13 && !ft){ p.motivoTiro='sirena'; aiShoot(p,0.9,false); return; }

@@ -1,3 +1,35 @@
+## v1.11 — finte nella carica, stili di finta, cariche, tasti
+
+- Cariche da dritti: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s (dal
+  nuoto 0,25 s il passaggio, `CARICHE`); TIRO toccato: braccio carico 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno
+  0,04 s dopo il rilascio.
+- Il computer che decide di tirare dal perimetro non finta, oppure finta come gesto a sé e poi decide di nuovo a braccio tornato
+  carico più 0,2 s (v0.85), e spesso passa → finta nella carica, nel suo stile, e tiro del suo seguito a metà del ritorno del braccio,
+  senza nuova decisione (`FINTA_CARICA`: fine azione con almeno 3 s, con calma, a metà quota dopo un passaggio che libera; nessuno
+  entro 1,5 m); viene prima della finta separata della v0.55, che resta con la regola v0.85.
+- Stile larga: verso e braccio dal marchio di fabbrica → sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso;
+  a raffica: braccio piegato 15 giocatori su 100 → 90; tre stili nuovi (mista, dietro la testa, solo polso) e giocatori ridistribuiti
+  tra nove stili.
+- Braccio della finta dal marchio di fabbrica 85 volte su 100 (v0.87) → in ogni finta negli stili descritti da Ale (`braccioFisso`).
+- Portiere che abbocca a una finta: per 1,1 s para 0,25 in meno → con la finta dietro la testa abbocca una volta e mezza più spesso,
+  per 0,9 s para 0,4 in meno e nel disegno salta (`FINTA_DIETRO`).
+- Verso della finta: quello preferito 70 volte su 100 per tutti (v0.87) → per gli stili senza un verso fisso; la larga va sempre
+  verso l'esterno, quella dietro la testa sempre avanti e indietro (le prove della v0.85 e della v0.87 misurano la regola dei 70 e
+  degli 85 su 100 con gli stili «di spalla» e «mezza»).
+- Sprint da tastiera su Shift → S.
+- TIRO e SPRINT sul touch a 8 px l'uno dall'altro → 26 px.
+- Chi punta la porta senza nessuno davanti (in vantaggio o nel 1 contro 0 della controfuga) poteva fintare e tirare con la scelta
+  generica del tiro già da 6-8 m → non prima di 4,6 m in vantaggio (`VANTAGGIO.punta`) e di 5,4 m nel 1 contro 0
+  (`VANTAGGIO.unoZero`), salvo un difensore che lo raggiunge da dietro entro 1,6 m (prova `npm run attacco`).
+- Ripartenza: chi porta palla lontano dalla porta, aggirando un difensore, poteva scivolare nella corsia del compagno che gli nuota
+  davanti → oltre 12 m dalla porta resta ad almeno 2,4 m di lato da lui (`contropiedePortatore`, `TRANSIZIONE.separa`).
+- Ripartenza: scatta solo chi può guadagnare un vantaggio (v0.67, scelta di Ale) → scatta anche chi sta davanti al compagno con la
+  palla, nella sua corsia ed entro 3,5 m, per lasciargli spazio (decisione v0.58: nessuno intorno a chi porta palla; `scattoUtile`). Ale (8/12): «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»: da rifare.
+
+## v1.10 — icona dell'app
+
+Monogramma SVG W7 usato anche per generare i PNG iniziali → illustrazione scelta da Ale con pallanuotista, pallone e nome WATERPOLO7; cinque PNG dedicati a browser, iPhone e Android. Il logo del menu resta quello esistente. Generatore da PNG sorgente conservata, senza chiamate esterne; nuovi URL delle immagini, stessa identità dell'app e stessi salvataggi. Aggiornamento dell'icona installata non garantito immediato dal solo cambio del manifest. [Rapporto](versioni/v110-icona-app.md).
+
 ## v1.09 — corpo più naturale (solo disegno)
 
 - Dorso disegnato uguale a quello del gioco, che esce in un fotogramma (busto da 33° all'indietro a 27° in avanti in circa 0,1 s) →
@@ -11,10 +43,6 @@
   al rilascio, per tutto il gesto (`residuoProtezioneVista`).
 - Tiro diretto Plask v1.06 con la palla protetta: la posa registrata girava tutte le spalle nel suo ingresso (fino a 1.600°/s) →
   spalle sulla strada tra posa protetta e registrata fino al rilascio (`PROTEZIONE_TIRO`).
-
-## v1.10 — icona dell'app
-
-Monogramma SVG W7 usato anche per generare i PNG iniziali → illustrazione scelta da Ale con pallanuotista, pallone e nome WATERPOLO7; cinque PNG dedicati a browser, iPhone e Android. Il logo del menu resta quello esistente. Generatore da PNG sorgente conservata, senza chiamate esterne; nuovi URL delle immagini, stessa identità dell'app e stessi salvataggi. Aggiornamento dell'icona installata non garantito immediato dal solo cambio del manifest. [Rapporto](versioni/v110-icona-app.md).
 
 ## v1.08 — installazione e margine inferiore
 

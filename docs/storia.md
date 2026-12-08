@@ -10,6 +10,78 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)
+
+Ale (5-7/12/2026): «lo puoi anche far fintare nel mentre che gestisce la direzione della palla [...] attualmente il giocatore che
+prende la palla in mano per tirare non finta»; gli stili di finta («chi finta in modo lento e con movimenti larghi e da sinistra
+verso destra con il braccio teso o chi fa movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi
+utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il
+portiere"), chi finta solo di polso con il braccio teso»); TIRO e SPRINT troppo vicini sul touch; il controller tipo Backbone e lo
+Shift che apre i «tasti permanenti». Ordine di lavoro confermato da Ale in `docs/proposte/spunti-ale-dicembre-2026.md`: questa versione fa
+A, B, J (Shift) e il primo passo di I (nel piano era la v1.10, uscita prima con l'icona di Codex). Base main `e9458b0` (PR #92,
+v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (PR #93, icona, nessun cambio al gioco); ramo
+`claude/v110-finte-tasti-179671412117013`, package 1.11.0. Cambia la partita.
+
+Cambiamenti: cariche più lunghe da dritti (`CARICHE`: passaggio del computer 0,08 → 0,15 s, dal nuoto 0,18 → 0,25 s, del
+giocatore 0,05 → 0,15 s, tiro di polso 0,04 → 0,15 s; TIRO toccato: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il
+rilascio); finta nella carica del computer che ha deciso di tirare dal perimetro con tempo (fine azione con almeno 3 s, con calma, a
+metà quota dopo un passaggio che lo libera; nessuno entro 1,5 m), nel suo stile, con il tiro del suo seguito che parte a metà del
+ritorno del braccio senza una nuova decisione, prima della finta separata (`FINTA_CARICA`, `fintaNellaCarica` in `ia.js`, `a.poi`
+in `updateActs`);
+stili di Ale (larga rifatta, a raffica rifatta, mista, dietro la testa, solo polso; braccio del marchio fisso negli stili di Ale),
+portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno e para meno (`FINTA_DIETRO`); TIRO e SPRINT a
+26 px invece di 8; sprint da tastiera su S; Opzioni → Prova dei tasti per i controller (`prova-tasti.js`). File: `taratura.js`,
+`ia.js`, `tiri.js`, `finte.js`, `regole.js`, `fisica.js`, `finta-movimento.js`, `controllo.js`, `input.js`, `grafica/pose.js`,
+`main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v111.mjs` (`npm run
+finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica;
+prove adeguate `tests/finte-v085.mjs`, `tests/finte-v087.mjs`, `tests/ritmo-v094.mjs`.
+Nella prima prova la finta nella carica non partiva mai: `startAct` risponde solo «rifiutato» (`false`) e il controllo `!startAct`
+scambiava il «fatto» per un rifiuto. Poi, in partita, partiva in 1 tiro su 164: valeva solo per i tiri «con calma», che non ci sono
+quasi mai (dal perimetro con tempo si tira a fine azione o dopo un passaggio che libera), con nessuno entro 2,2 m (mediana
+dell'avversario più vicino 1,44 m) e dopo la finta separata.
+Dal primo giro delle prove (106 riusciti e 5 falliti su 111; nessuna asserzione cambiata): nella controfuga 1 contro 0 e in
+vantaggio senza nessuno davanti la scelta generica del tiro non parte più da 6-8 m (`VANTAGGIO.punta` 4,6 m, `VANTAGGIO.unoZero`
+5,4 m, salvo un difensore che raggiunge da dietro; prima finta e tiro da 6,7 m, ora palombella da 6,8 m con il portiere uscito); in
+ripartenza chi porta palla oltre 12 m dalla porta resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti
+(`contropiedePortatore`) e chi gli sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio (`scattoUtile`; un
+compagno entro 2,5 m in 28 istanti su 123 → 0; su 30 semi la scena falliva 19 volte, ora 0, nella v1.09 15); `finte` misura
+le regole dei 70 e degli 85 su 100 (v0.87) con gli stili «di spalla» e «mezza» (gli stili di Ale hanno verso o braccio fissi) e
+`finte-mano` accetta «braccio teso e piegato» della mista; `ritmo-attacco` gioca i due finali dopo una partita nuova ciascuno (il secondo
+ereditava dal primo un espulso sostituito dal pozzetto; v1.11 tira dopo 6,0 s, la v1.09 dopo 12,9 s; su 40 semi isolati in tempo
+29 contro 32, margine del caso); `telecronaca-densita` passa senza modifiche (nella prima build nessuna frase «tiro» in 120 s).
+
+Numeri (16 partite ITA–HUN sulla build finale, v1.09 → v1.11; vero): gol a squadra 16,6 → 15,8 (13,3), tiri 40,3 → 39,4
+(33), tiri in gol 41,2 → 40,0% (40%), tiri nello specchio 74,6 → 75,3%, parate 13,5 → 13,9 (sui tiri nello specchio 44,8 →
+46,9%), espulsioni 14,7 → 13,6 (11), superiorità 46,9 → 46,3% (52%), rigori 2,1 → 1,8 (1,8), azioni 73,9 → 72,3 (50), parità
+14,1 → 14,3 s (21), tiro sbagliato in parità 27,5 → 28,8% (32%), palla in mano prima del passaggio 1,07 → 1,14 s; voci a posto 8
+→ 8 su 15; gol dal perimetro 18,6 → 22,8%, dal centroboa 23,2 → 20,8%. Con la prima versione della finta nella carica gol 14,3,
+tiri in gol 36,5% e parate sui tiri nello specchio 50,7% (il portiere parava di più i tiri di polso più lenti); senza le
+correzioni del primo giro di prove gol 15,7, tiri in gol 40,7%, superiorità 49,9%, 9 voci a posto (dentro la variazione tra
+due gruppi di 16 partite). Sonde: finte (6 partite sulla build finale, v1.09 2): tiri del computer dopo una finta nello stesso possesso 3% → 7%, con
+la finta nella carica 0 → 5% (fine azione 13 su 87, dopo un passaggio che libera 2 su 41, superiorità 8 su 18, sirena 0 su 90;
+nelle stesse 6 partite senza le correzioni 9%: stessi controlli, cambia lo stile di chi tira a fine azione e le quote per stile
+sono stime); rotazione e naturalezza (2 partite sulla build senza le correzioni, che non toccano il disegno): spalle prima del
+tiro di polso 329/1123 → 261/695°/s (mediana/90%), entro 4 m 639/955 → 712/1010 (più girate nel campione); scatti del corpo
+disegnato 2170 → 988 (palla nel passaggio 1374 → 248). Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+
+Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
+di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
+giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
+finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px; verso della finta 70 volte su
+100 per tutti → per gli stili senza verso fisso; tiro e finta senza nessuno davanti da 6-8 m → da 4,6 m (5,4 m nel 1 contro 0);
+chi porta palla in ripartenza nella corsia del compagno davanti → 2,4 m di lato; scatta solo chi guadagna un vantaggio (v0.67,
+scelta di Ale) → anche chi sta davanti a chi porta palla (Ale: ripartenza da rifare sugli schemi di apertura, sotto). Verifiche: lint PASS; `prove` 106/111 al primo
+giro (corretti attacco e ripartenza, adattate tre prove senza allentare asserzioni), poi 111/111 in 24,0 minuti sulla build
+finale; gambe 0/7395, 0/5343, 0/1304; iPhone con i cambi 76/149.480, replay fino a 54/146.786, sei viste dell'`aspetto` PASS
+(al massimo 68/146.756); `verifica --partite=0`: azione e due viste iPhone diverse dal riferimento (46%, 23%, 25%) per la partita
+cambiata già nella prima ripartenza e per TIRO e SPRINT più distanti, controllate, riferimenti della v1.00 aggiornati e verifica
+rifatta identica; sei partite una volta nella CI della PR. Risposte di Ale (8/12): tocco di TIRO senza finta e sprint su S confermati; «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»;
+«in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»; «vai avanti con la PR perché voglio testare tutte queste migliorie». Non fatto:
+finta nella carica in circa 1 tiro su 20, da rendere più frequente; ripartenza sugli schemi di apertura; tasti del Backbone da provare
+in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.15); quote delle finte, salto del portiere e
+parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo da scegliere con Ale (finte più frequenti, ripartenza
+o v1.12 con F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).
+
 ### v1.10 — icona illustrata per Android, iPhone e browser
 
 Ale chiede di sostituire l'icona usando i crediti rimasti: riusata l'ultima illustrazione della conversazione, con impugnatura corretta dalla sua foto, titolo WATERPOLO7 e corporatura concordata. Nessuna nuova immagine generata. Base main e9458b0 (PR92/v1.09), package1.10.0; preservato integralmente il lavoro di Claude sul corpo. PNG sorgente1.961.929byte conservata fuori dalla build; cinque formati pubblicati886.358byte. Aggiornati generatore, manifest e riferimenti HTML; rimossi quattro vecchi PNG, mantenuti id/start_url/scope. Lint/build/installazione locali PASS: root e Pages senza errori Chrome, PNG/zona sicura/opacità, prompt e storage invariato. Normale192 e adattiva512 ispezionate, favicon32 verificata nella build. Suite completa nella CI della PR, senza duplicare simulazioni per un'icona; esiti e limiti nel [rapporto](versioni/v110-icona-app.md). Nessuna modifica a gioco, modelli, camera, audio, controlli o salvataggi. L'aggiornamento delle icone già installate resta gestito da browser/sistema; dispositivi fisici da verificare. Nessun merge/deploy Codex.

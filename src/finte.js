@@ -8,16 +8,25 @@
 //   stile, da cui nasce il marchio di fabbrica del giocatore (v0.87, firmaFinta). largo 0 = stretta e veloce, 1 = larga e lenta;
 //   piegato = quanti giocatori su cento di questo stile fintano a braccio piegato (si muove l'avambraccio, la mano resta vicino alla
 //   testa) invece che a braccio dritto verso la porta.
+// - v1.11 (Ale: «chi finta in modo lento e con movimenti larghi e da sinistra verso destra con il braccio teso o chi fa movimenti veloci
+//   e stretti con il braccio piegato, chi mischia i due movimenti, chi utilizza dei movimenti portando la palla dietro la testa e poi
+//   avanti (quasi bloccando la palla prima del tiro per far "saltare il portiere"), chi finta solo di polso con il braccio teso»):
+//   verso = verso fisso dello stile (la larga da sinistra verso destra, cioè verso l'esterno per un destro; la dietro avanti e
+//   indietro), altrimenti il marchio di fabbrica; mista = larghezza della finta stretta e di quella larga, alternate a ogni finta (la
+//   larga a braccio teso, la stretta a braccio piegato; tiri.js startAct); ferma = secondi a palla quasi ferma alla fine dell'accenno,
+//   salto = il portiere che abbocca salta (FINTA_DIETRO in taratura.js); soloPolso = braccio teso, si muove solo il polso (disegno);
+//   braccioFisso = negli stili descritti da Ale il braccio del marchio di fabbrica vale in ogni finta (negli altri FINTA_FIRMA.braccio
+//   volte su cento, v0.87).
 // FIRMA (scelta di Ale: «piccolo vantaggio»): chiudere la finta con il suo seguito entro FIRMA.entro secondi spiazza un po' di più
 // portiere e difensori (sorpresa del tiro, oppure passaggio più difficile da intercettare). Numeri FIRMA e FINTA_LATO in taratura.js.
 import { game } from './stato.js';
 import { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA } from './taratura.js';      // numeri del bilanciamento
 export { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA };
 export const FINTE=Object.freeze({
-  larga:  { alza:0.03, nome:'larga',      wind:0.20, largo:0.85, piegato:0.1, vista:[-0.50,0.50,0.22], torsione:1.25, pausa:[0.5,0.8],  max:2, seguito:'shot',  scarico:0.3,
-            descr:'lenta e larga, braccio teso, poi tiro forte' },
-  raffica:{ alza:0, nome:'a raffica',  wind:0.04, largo:0.2, piegato:0.5, vista:[-0.08,0.40,0.10], torsione:0.40, pausa:[0.12,0.25], max:3, seguito:'polso', scarico:0.3,
-            descr:'strette e frequenti, poi tiro di polso secco' },
+  larga:  { alza:0.03, nome:'larga',      wind:0.20, largo:0.85, piegato:0, braccioFisso:true, verso:'fuori', vista:[-0.50,0.50,0.22], torsione:1.25, pausa:[0.5,0.8],  max:2, seguito:'shot',  scarico:0.3,
+            descr:'lenta e larga da sinistra a destra, braccio teso, poi tiro forte' },
+  raffica:{ alza:0, nome:'a raffica',  wind:0.04, largo:0.2, piegato:0.9, braccioFisso:true, vista:[-0.08,0.40,0.10], torsione:0.40, pausa:[0.12,0.25], max:3, seguito:'polso', scarico:0.3,
+            descr:'veloci e strette, braccio piegato, poi tiro di polso secco' },
   polso:  { alza:0.01, nome:'di polso',   wind:0.09, largo:0.4, piegato:0.75, vista:[-0.16,0.38,-0.08], torsione:-0.9, pausa:[0.25,0.45], max:2, seguito:'polso', scarico:0.25,
             descr:'da destra a sinistra, poi il polso la manda dall’altra parte' },
   mezza:  { alza:0.11, nome:'mezza finta',wind:0.05, largo:0.35, piegato:0.4, vista:[-0.06,0.46,0.06], torsione:0.45, pausa:[0.08,0.18], max:1, seguito:'shot',  scarico:0.2,
@@ -26,6 +35,12 @@ export const FINTE=Object.freeze({
             descr:'carica da tiro potente, poi palombella' },
   spalla: { alza:0, nome:'di spalla',  wind:0.06, largo:0.25, piegato:0.85, vista:[0.02,0.40,0.12], torsione:0.75, pausa:[0.2,0.4],  max:2, seguito:'pass',  scarico:0.75,
             descr:'solo spalla e testa, poi scarico al compagno' },
+  mista:  { alza:0.04, nome:'mista',      wind:0.12, largo:0.5, mista:[0.15,0.85], piegato:0.5, vista:[-0.30,0.45,0.16], torsione:0.9, pausa:[0.25,0.5], max:3, seguito:'shot', scarico:0.3,
+            descr:'alterna larghe a braccio teso e strette a braccio piegato' },
+  dietro: { alza:0.08, nome:'dietro la testa', wind:0.18, largo:0.6, piegato:0, braccioFisso:true, verso:'avanti', ferma:true, salto:true, vista:[-0.42,0.48,-0.06], torsione:0.6, pausa:[0.05,0.15], max:1, seguito:'shot', scarico:0.1,
+            descr:'palla dietro la testa, avanti e quasi ferma: fa saltare il portiere' },
+  polsoTeso:{ alza:0, nome:'solo polso',  wind:0.05, largo:0.1, piegato:0, soloPolso:true, vista:[0.02,0.60,0.08], torsione:0.15, pausa:[0.15,0.3], max:3, seguito:'polso', scarico:0.25,
+            descr:'braccio teso, si muove solo il polso' },
 });
 const v01=(s,k)=>Math.max(0,((s?.[k]??60)-40)/59);
 const hash=str=>{ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0)%100000)/100000; };
@@ -38,7 +53,10 @@ export function stileFinta(g){
   if(!g) return 'larga';
   if(g.finta) return g.finta;
   const s=g.s, pot=v01(s,'pot'), pre=v01(s,'pre'), vel=v01(s,'vel'), pas=(v01(s,'pas')+v01(s,'vis'))/2;
-  const pesi={ larga:0.15+pot*pot, bomba:0.12+0.8*pot*pas, polso:0.15+pre*pre, raffica:0.12+vel*vel, mezza:0.12+0.7*pot*pre, spalla:0.12+pas*pas };
+  // v1.11: in più la mista (chi è potente e veloce), la dietro la testa (potenza e precisione) e quella di solo polso (preciso più che
+  // potente); gli stili di sempre restano, con giocatori ridistribuiti (il caso del nome sceglie tra più stili)
+  const pesi={ larga:0.15+pot*pot, bomba:0.12+0.8*pot*pas, polso:0.15+pre*pre, raffica:0.12+vel*vel, mezza:0.12+0.7*pot*pre, spalla:0.12+pas*pas,
+    mista:0.1+0.6*pot*vel, dietro:0.1+0.6*pot*pre, polsoTeso:0.1+0.6*pre*(1-pot) };
   const tot=Object.values(pesi).reduce((a,b)=>a+b,0); let r=hash(chiave(g))*tot;
   for(const [k,w] of Object.entries(pesi)){ if((r-=w)<=0) return (g.finta=k); }
   return (g.finta='larga');
@@ -59,13 +77,14 @@ export function firmaFinta(g){
   const st=FINTE[stileFinta(g)]||FINTE.larga, k=chiave(g), F=FINTA_FIRMA;
   let r=hash(k+'|verso'), verso='traverso';
   for(const [v,w] of Object.entries(F.versi)){ if((r-=w)<=0){ verso=v; break; } }
+  if(st.verso) verso=st.verso;      // v1.11: lo stile che ha un verso suo (larga, dietro la testa)
   f={ verso, largo:Math.max(0,Math.min(1,st.largo+(hash(k+'|largo')-0.5)*2*F.larghezza)), piegato:hash(k+'|braccio')<st.piegato };
   firme.set(g,f); return f;
 }
 // il verso di una finta (r = un numero del caso del gioco): il suo FINTA_FIRMA.verso volte su 100, gli altri con i pesi FINTA_FIRMA.versi
 export function versoFinta(g,r){
   const F=FINTA_FIRMA, mio=firmaFinta(g).verso;
-  if(r<F.verso) return mio;
+  if(r<F.verso||FINTE[stileFinta(g)]?.ferma) return mio;      // v1.11: la finta dietro la testa va sempre avanti e indietro
   const altri=Object.entries(F.versi).filter(([v])=>v!==mio), tot=altri.reduce((s,[,w])=>s+w,0);
   let x=(r-F.verso)/(1-F.verso)*tot;
   for(const [v,w] of altri){ if((x-=w)<=0) return v; }

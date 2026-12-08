@@ -40,6 +40,25 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
       etichettaVecchia: !!document.querySelector('#energia .energia-label') };
   }, lato);
   const att = await stato('attacco');
+  // v1.11 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): i tasti sono cerchi con 8 px di tocco attorno
+  // (.tb::before); TIRO e SPRINT almeno 20 px lontani e con le zone di tocco separate; tutti almeno 44 px, dentro lo schermo e mai uno
+  // sopra l'altro (anche con PALOMB. a comparsa)
+  const geo = await pg.evaluate(() => {
+    document.body.classList.add('palomba');
+    const r = {};
+    for (const k of ['shoot', 'pass', 'sprint', 'sw', 'lob']) {
+      const b = document.querySelector(`.tb[data-b="${k}"]`).getBoundingClientRect();
+      r[k] = { x: b.left + b.width / 2, y: b.top + b.height / 2, raggio: b.width / 2, lato: Math.min(b.width, b.height), dentro: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight };
+    }
+    document.body.classList.remove('palomba');
+    return r;
+  });
+  const bordo = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - a.raggio - b.raggio, tasti = Object.keys(geo);
+  const ts = bordo(geo.shoot, geo.sprint);
+  prova(ts >= 20 && ts > 16, `${nome}: tra TIRO e SPRINT ${ts.toFixed(0)} px, zone di tocco separate (prima 8 px, zone sovrapposte)`);
+  prova(tasti.every(k => geo[k].lato >= 44 && geo[k].dentro), `${nome}: tutti i tasti almeno 44 px e dentro lo schermo`);
+  const vicini = tasti.flatMap((a, i) => tasti.slice(i + 1).map(b => [a, b, bordo(geo[a], geo[b])]));
+  prova(vicini.every(([, , d]) => d > 0), `${nome}: nessun tasto sopra un altro (minimo ${Math.min(...vicini.map(v => v[2])).toFixed(0)} px)`);
   prova(att.passa && att.icPassa && !att.contrasta && !att.icContrasta && att.aria === 'Passa', `${nome}, attacco: il tasto dice PASSA (${att.aria})`);
   prova(att.numero === att.atteso.numero && att.cognome === att.atteso.cognome && /^\d+%$/.test(att.perc) && !att.etichettaVecchia, `${nome}: barra dell'energia con «${att.numero} ${att.cognome}» e ${att.perc}`);
   prova(att.nomeIntero, `${nome}: numero e cognome si leggono per intero`);
@@ -51,6 +70,31 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
   prova(tutti.every(c => /^#[0-9a-f]{6}$/i.test(c) && Object.values(RISERVATI).every(r => distanza(rgb(c), rgb(r)) > 60)), `${nome}: nessun tasto usa l'oro, il rosso o il ciano dell'interfaccia`);
   const ancora = await stato('attacco');
   prova(ancora.passa && !ancora.contrasta, `${nome}: tornata la palla, il tasto torna PASSA`);
+  if (nome === 'iPhone 14') {
+    // v1.11 (punto I, primo passo): prova dei tasti del controller nelle Opzioni, con un controller finto in mappatura standard
+    await pg.evaluate(() => {
+      const H = window.__pallanuoto; window.__padPremuti = new Set([2]); window.__padAssi = [0.5, 0, 0, -1];
+      Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ id: 'Controller finto (prova)', index: 0, mapping: 'standard', connected: true,
+        buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: window.__padPremuti.has(i), value: window.__padPremuti.has(i) ? 1 : 0 })), axes: window.__padAssi }] });
+      window.__padPremuti.clear(); window.__salta(2);
+      H.pausa(); document.querySelector('#vPausa [data-va="opzioni"]').click(); document.getElementById('vaiProvaTasti').click();
+      window.__padPremuti.add(2);
+    });
+    await pg.waitForFunction(() => document.querySelector('#provaPadStato .pp-tasto[data-i="2"].on'), null, { timeout: 60000, polling: 100 });
+    const pad = await pg.evaluate(() => {
+      const t = document.querySelector('#provaPadStato .pp-tasto[data-i="2"]'), H = window.__pallanuoto;
+      const r = { tasto: t.textContent, altri: document.querySelectorAll('#provaPadStato .pp-tasto.on').length, ultimi: document.querySelector('.pp-ultimi')?.textContent || '',
+        asse: document.querySelector('#provaPadStato .pp-asse[data-i="0"]')?.textContent || '' };
+      window.__padPremuti.add(9); window.__salta(3); r.statoStart = H.game.state;        // Start con la prova aperta: la partita resta in pausa
+      document.querySelector('#vProvaTasti [data-indietro]').click(); window.__salta(2); r.statoTenuto = H.game.state;      // Start ancora tenuto: niente
+      window.__padPremuti.delete(9); window.__salta(1); window.__padPremuti.add(9); window.__salta(1); r.statoDopo = H.game.state;
+      window.__padPremuti.clear(); delete navigator.getGamepads; window.__salta(1);
+      return r;
+    });
+    prova(/X/.test(pad.tasto) && /Tiro/.test(pad.tasto) && pad.altri === 1, `${nome}: prova dei tasti, il tasto 2 si accende come «X · Tiro» (${pad.tasto.replace(/\s+/g, ' ')})`);
+    prova(/#2 X → Tiro/.test(pad.ultimi) && /0,50/.test(pad.asse), `${nome}: prova dei tasti, elenco degli ultimi tasti e levetta a metà corsa`);
+    prova(pad.statoStart === 'paused' && pad.statoTenuto === 'paused' && pad.statoDopo !== 'paused', `${nome}: con la prova aperta Start non riprende la partita (${pad.statoStart}, ${pad.statoTenuto}); chiusa la prova, un nuovo Start sì (${pad.statoDopo})`);
+  }
   await ctx.close();
 }
 prova(!errori.length, 'nessun errore nella pagina' + (errori.length ? ': ' + errori.slice(0, 2).join(' | ') : ''));

@@ -137,7 +137,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(p.giroRuotaPossT===game.possT&&p.giroRuotaUntil>game.time&&p.turnedUntil>game.time&&Math.abs(diff)>Math.PI-.25&&p.giroVerso)diff=Math.abs(diff)*p.giroVerso;
   const o=p.oriz||0, veloce=clamp(sp/1.4,0,1);
   // v1.06 (GIRO_TIRO): nel tiro, gesto o carica di TIRO, il corpo si gira al massimo a GIRO_TIRO.velocita (prima 16 rad/s come ogni gesto)
-  const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||!!p.charging;
+  // v1.11 (FINTA_CARICA): anche per tutta la finta dentro la carica del tiro del computer (p.act.combo), ritorno compreso
+  const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||!!p.act?.combo||!!p.charging;
   const omega=Math.min(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce),tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
   const risposta=nuotoDiretto?1-Math.exp(-dt*(gestoAttivo?14:13)):Math.min(1,dt*(p.act?14:9));
   const giro=clamp(diff*risposta,-omega,omega);
@@ -226,7 +227,7 @@ function distSegmento(x,z,ax,az,bx,bz){ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz
 function gkFinta(gk,zOsservata){
   const fl=fintaLatoAttiva(gk);
   if(fl) return Math.sign(zOsservata||0)===fl?-FINTA_LATO.parataVicino:FINTA_LATO.parataLontano;
-  return gk.fakedUntil>game.time?0.25:0;
+  return gk.fakedUntil>game.time?gk.fintaParata??0.25:0;      // v1.11: 0,4 dopo la finta dietro la testa (FINTA_DIETRO)
 }
 
 function registraParataUnaVolta(att,def){

@@ -27,13 +27,14 @@ import { inizializzaEditor, aggiornaRiepilogoStrategia } from './tattiche-menu.j
 import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
 import { renderTattichePausa } from './tattiche-pausa.js';
 import { resetDisposizioneTattica } from './entrate.js';
+import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -51,6 +52,7 @@ export function vai(v,senzaStoria){
   if(v==='squadre'||v==='torneo'||v==='impostazioni'){ aggiornaRiepilogoStrategia(); aggiornaRiepilogoUomo(); }
   if(v==='panchina') disegnaPanchina();
   else azzeraScelta();
+  if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
 }
 function indietro(){ vai(storia.pop()||(game.state==='paused'?'pausa':game.state==='over'?'fine':'home'),true); }
 document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.va==='squadre') preparaSingola(); vai(b.dataset.va); }));
@@ -97,7 +99,8 @@ const datiTornei=g=>{ const d=g.dati; if(!d) return '<small class="fm-dati">ness
 // sinistra a destra) e il braccio teso o piegato
 const versoScheda=g=>{ const v=firmaFinta(g).verso; return v==='avanti'?'avanti e indietro':(v==='traverso')===(g.mano!=='S')?'da destra a sinistra':'da sinistra a destra'; };
 const fintaScheda=g=>{ if(g.ruolo===0) return ''; const st=FINTE[stileFinta(g)];
-  return `<small class="fm-finta" title="${st.descr}">Finta ${st.nome} · ${versoScheda(g)} · braccio ${firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
+  // v1.11: la finta mista alterna il braccio teso e quello piegato
+  return `<small class="fm-finta" title="${st.descr}">Finta ${st.nome} · ${versoScheda(g)} · braccio ${st.mista?'teso e piegato':firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
 // v0.86: chi non è nella lista della partita non ha ancora un numero (si assegna a ogni lista): si mostrano i ruoli e i tornei
 const ruoliScheda=g=>(g.ruoli||[]).filter(r=>r!==g.ruolo).map(r=>RUOLI[r]).join(', ');
 const scheda=(g,extra,fuori)=>`<span class="ov">${g.ovr}</span><b>${fuori?'':`#${g.num} `}${g.nome}${iconaMano(g.mano)}</b><br>${RUOLI[g.ruolo]}${ruoliScheda(g)?` <small>(anche ${ruoliScheda(g)})</small>`:''}${extra||''}${fintaScheda(g)}${datiTornei(g)}`+
@@ -356,7 +359,7 @@ $('simulaBronzo').onclick=()=>{ if(!torneoAttivo) return; simulaBronzo(torneoAtt
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{ game.state='menu'; partitaTorneo=null; game.torneoMatch=null; apriMenu('home'); });
 
 // ---------- avvio, pausa, fine ----------
-function chiudiMenu(){ $('menu').style.display='none'; storia.length=0; }
+function chiudiMenu(){ $('menu').style.display='none'; storia.length=0; chiudiProvaTasti(); }
 function apriMenu(v){ $('menu').style.display='flex'; storia.length=0; vai(v,true); }
 function annullaSchermateFinali(){ clearTimeout(fineTimer); clearInterval(cerimoniaTimer); fineTimer=null; cerimoniaTimer=null; }
 $('goBtn').onclick=()=>{

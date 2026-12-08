@@ -1,8 +1,29 @@
+## Passaggio v1.11 — finte nella carica, stili di finta, cariche, tasti (Claude Code)
+
+Base main `e9458b0` (v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (icona) senza toccarla; package 1.11.0 (il lavoro
+era nato come v1.10). Cambia la partita (cariche più lunghe, finta nella carica del computer, portiere che abbocca alla finta
+dietro la testa): misure e domande per Ale nel [rapporto](versioni/v111-finte-carica-tasti.md). Da conservare: `CARICHE`,
+`FINTA_CARICA` e `FINTA_DIETRO` in `taratura.js`; `fintaNellaCarica` e la finta separata dopo di lei in `ia.js`; `a.poi` in
+`updateActs` (`tiri.js`, il tiro del seguito parte a metà del ritorno del braccio); gli stili `mista`, `dietro` e `polsoTeso` e il
+`braccioFisso` in `finte.js`; `prova-tasti.js` (mentre è aperta il controller non comanda il gioco); sprint su S; TIRO e SPRINT a
+26 px. `startAct` risponde solo `false` (rifiutato): controllare `=== false`, non `!startAct`. Prova `npm run finte-carica` in CI.
+Dalle prove della CI: in `aiCarrier` il blocco `versoPorta` (niente scelta generica del tiro prima di `VANTAGGIO.punta` o
+`VANTAGGIO.unoZero` senza nessuno davanti), in `contropiedePortatore` la distanza di lato dal compagno che nuota davanti e in
+`scattoUtile` lo scatto di chi sta davanti a chi porta palla (prova `attacco`). Prove adeguate, asserzioni invariate: `finte`
+(scene con gli stili «di spalla» e «mezza», perché la regola dei 70 e degli 85 su 100 vale per gli stili senza verso o braccio
+fisso), `finte-mano` («braccio teso e piegato» della mista), `ritmo-attacco` (partita nuova prima di ognuno dei due finali, come
+`rigori-finali`: prima il secondo ereditava i cambi del primo). Il finale sotto di due è un solo seme di un fatto che riesce tre
+volte su quattro (29/40 nella v1.11, 32/40 nella v1.09): una prova su più semi sarebbe più solida.
+Nel piano (`proposte/spunti-ale-dicembre-2026.md`) le versioni scalano di uno: prossimo v1.12 (F e G, tiri liberi).
+
 ## v1.10 — icona illustrata
 
 Base main e9458b0/PR92, versione1.10.0. Solo icone/manifest/riferimenti HTML e generatore; nessun cambiamento runtime3D. Ultima proposta con presa corretta dalla foto di Ale conservata in dati-sorgente/icone, esportata localmente in cinque PNG (886.358byte pubblicati). URL nuovi, identità PWA invariata; source non inclusa in dist. Lint/build/installazione PASS, immagini normali/adattive ispezionate; [rapporto](versioni/v110-icona-app.md), CI finale nella PR. Conservare integralmente la v1.09 sotto. Icone esistenti soggette ai tempi del sistema, nessun nuovo autosalvataggio o reload. Nessun merge/deploy.
 
 ## Passaggio v1.09 — corpo più naturale: dorso, palla dalla testa alla mano, busto protetto (Claude Code)
+
+Spunti di Ale del 5-7 dicembre 2026, oltre ai 20 della consegna, con l'ordine proposto:
+[spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md). Se Ale lo decide, la telecronaca (punto E) può farla Codex.
 
 Punto 1 della consegna (`gameplay/CONSEGNA-CLAUDE-SPUNTI.md`, stato aggiornato lì), solo disegno: partita identica alla v1.07 e
 regione POSE di `computePose` invariata (impronta `bd1833d8…`). Base consegna `67f875a`, poi unito il main `3f9bc4c` con la v1.08

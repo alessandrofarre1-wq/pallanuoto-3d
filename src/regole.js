@@ -24,7 +24,7 @@ import { resetDisposizioneTattica } from './entrate.js';
 import { preparaEspulsoAlTempo } from './espulsioni-tempi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
-import { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
 const serieAttiva = () => game.rigoriFinali && !game.rigoriFinali.terminati;
@@ -576,7 +576,12 @@ export function doFake(p,{continua=false}={}){
     else if(dd<1.5){ d.tackleCD=0; if(tackle(d,p,{stealMul:1.8})) return; }
   }
   const gk=ot.players[0];
-  if(dG<9 && !gk.excluded && rnd()<0.45*q){ gk.fakedUntil=game.time+1.1; if(lato) gk.fintaLato={lato,fino:game.time+FINTA_LATO.durata}; bit++; }
+  // v1.11 (FINTA_DIETRO, Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): la finta con la palla dietro la
+  // testa fa abboccare il portiere più spesso; chi abbocca salta (gk.saltoFinta, solo disegno) e per meno tempo para molto meno
+  const dietro=!!fintaDi(p).salto;
+  if(dG<9 && !gk.excluded && rnd()<0.45*q*(dietro?FINTA_DIETRO.portiere:1)){
+    gk.fakedUntil=game.time+(dietro?FINTA_DIETRO.durata:1.1); gk.fintaParata=dietro?FINTA_DIETRO.parata:0.25; if(dietro) gk.saltoFinta=game.time;
+    if(lato) gk.fintaLato={lato,fino:game.time+FINTA_LATO.durata}; bit++; }
   if(bit) p.fakeUntil=game.time+1.3;
   p.ultimaFintaT=game.time;      // per la firma (finte.js): il seguito tipico entro poco spiazza di più
   if(bit||!continua){ const f=fintaDi(p); annuncia('avviso',bit?`Finta ${f.nome}${lato?' di lato':''} riuscita!`:`Finta ${f.nome}`,{durata:0.8}); }

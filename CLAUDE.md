@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 italiano semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti
 grossi di direzione. Gli screenshot e i video di Ale sono la verità.
 
-Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.10). Il resto è in `docs/`:
+Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavoro: v1.11). Il resto è in `docs/`:
 - `docs/storia.md`: tutta la storia versione per versione (fino alla v0.61 il testo originale della vecchia memoria, 213 KB);
 - `docs/decisioni-superate.md`: com'era e cosa vale ora, per ogni decisione cambiata;
 - `docs/versioni/`: il rapporto di ogni versione; `docs/riferimenti/`: tattica, tecnica, fisica, valutazioni, ecc.;
@@ -42,7 +42,7 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
-  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `lotta-foglio`,
+  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,
   `esultanze-foglio` per le sette esultanze: bacino, gambe, salti delle ossa, camera e mani che battono l'acqua).
 - **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
   `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
@@ -178,11 +178,11 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
 - Mirate locali/lint/build PASS: CDP installabilityErrors=[] su root e /pallanuoto-3d/, icone/zona sicura, prompt simulato e safe area. Informazioni844×390/390×844 ispezionata. Test installazione in CI; installazione fisica Android/iPhone ancora da provare dopo pubblicazione. Esiti finali dell'ultimo SHA nella PR. Gioco/IA/asset3D invariati.
 
 ### Comandi
-- Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente; tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
-- PASSA; con la palla agli avversari lo stesso tasto diventa CONTRASTA (v0.78: scritta, icona a mano, rosa, «3° = fallo»): 1-2 tocchi in 1,5 s disturbano, il terzo ravvicinato è fallo. Tasti colorati per funzione su bordo e icona (TIRO arancione, PASSA blu, CONTRASTA rosa, PALOMB. viola, SPRINT verde, CAMBIA bianco), lontani da oro/rosso/ciano; premuto e azioni richieste restano oro; prova `npm run comandi-interfaccia`. SPRINT a tocchi, CAMBIA al più vicino alla palla. TAGLIO tolto dal touch su richiesta di Ale; chiamate A/B/C conservate. T.O. e pausa conservati. TIRO durante un passaggio in arrivo conserva il tiro al volo; alla boa spalle alla porta sceglie beduina/sciarpa dalla situazione. Procedura dei rigori conservata.
+- Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente (v1.11, `CARICHE`: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il rilascio; il tocco non finta); tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
+- PASSA; con la palla agli avversari lo stesso tasto diventa CONTRASTA (v0.78: scritta, icona a mano, rosa, «3° = fallo»): 1-2 tocchi in 1,5 s disturbano, il terzo ravvicinato è fallo. Tasti colorati per funzione su bordo e icona (TIRO arancione, PASSA blu, CONTRASTA rosa, PALOMB. viola, SPRINT verde, CAMBIA bianco), lontani da oro/rosso/ciano; premuto e azioni richieste restano oro; prova `npm run comandi-interfaccia`. SPRINT a tocchi, CAMBIA al più vicino alla palla. TIRO e SPRINT a 26 px l'uno dall'altro (v1.10, Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»; prima 8 px), zone di tocco separate. TAGLIO tolto dal touch su richiesta di Ale; chiamate A/B/C conservate. T.O. e pausa conservati. TIRO durante un passaggio in arrivo conserva il tiro al volo; alla boa spalle alla porta sceglie beduina/sciarpa dalla situazione. Procedura dei rigori conservata.
 - PASSA v0.96: un solo tocco negli ultimi 0,2 s di un passaggio realmente diretto al controllato può essere conservato fino alla presa fisica. La direzione scelta resta valida; un nuovo comando può sostituirla. Palla mancata, possesso o atleta diversi, pausa/reset degli input e altri comandi annullano l'intenzione. Nessun passaggio prima della presa, ripetizione tenendo il tasto o secondo pulsante; regole di tiro al volo e autobattuta conservate.
 - Tiri speciali v0.94: TIRO breve in una vera controfuga in avanzamento sceglie colonnello con energia≥0,6 o schizzo con energia≥0,35 e Precisione≥70, prima dell’automatismo palombella. L’occasione è fotografata al press e rivalidata al rilascio (possesso, difensori, direzione, energia): la verticalizzazione durante il tocco non la cancella da sola. TIRO tenuto resta potente e teso con finte; alla boa spalle alla porta beduina/sciarpa. PALOMB. è una scelta esplicita quando il portiere è fuori: il tasto resta tappabile anche attraversando i6m, può chiudere una propria finta ed è nascosto durante passaggi/tiri impegnati. Fuori6m resta la finestra1,2s/pausa2s, entro10m/0,6rad/libero1,6m; dentro6m disponibile finché l’occasione è lecita. Nessun secondo overlay touch. Dopo autobattuta sono vietati tutti i tiri diretti, anche speciali, fino al tocco di un compagno. La palombella conserva traiettoria/errore reali; nessun gol garantito.
-- Tastiera: frecce; Spazio/K stessa tenuta-finte-rilascio (K anche al volo in arrivo, Spazio tenuto prima della presa non tira da solo); D passaggio al rilascio/contrasto; L palombella (solo quando compare); Shift sprint a tocchi; C cambia; F comando avanzato taglio/girata/raddoppio conservato; Q/W/E o1/2/3 schemi A/B/C, R/5 blocco e uscita,4 boa, T time-out,B cambio consigliato,P/Esc pausa. Controller con la stessa logica. Annullamenti per pausa/blur/touchcancel/perdita possesso o controllo; un tasto fisicamente ancora premuto dopo reset deve prima essere rilasciato.
+- Tastiera: frecce; Spazio/K stessa tenuta-finte-rilascio (K anche al volo in arrivo, Spazio tenuto prima della presa non tira da solo); D passaggio al rilascio/contrasto; L palombella (solo quando compare); S sprint a tocchi (v1.11, confermato da Ale: con Shift cinque tocchi di fila aprono i «tasti permanenti» del sistema; il resto della tastiera nella v1.15); C cambia; F comando avanzato taglio/girata/raddoppio conservato; Q/W/E o1/2/3 schemi A/B/C, R/5 blocco e uscita,4 boa, T time-out,B cambio consigliato,P/Esc pausa. Controller con la stessa logica; Opzioni → **Prova dei tasti** (v1.11, `prova-tasti.js`) mostra in diretta tasti, grilletti e levette di ogni controller con il nome standard e il comando attuale, e intanto il controller non comanda il gioco (per sapere quali tasti del Backbone arrivano al gioco; comandi del gamepad nella v1.15). Annullamenti per pausa/blur/touchcancel/perdita possesso o controllo; un tasto fisicamente ancora premuto dopo reset deve prima essere rilasciato.
 ### Nuoto e corpo (indicazioni di Ale, ex nuotatore)
 - Tiro standard caricato/torsione v0.74: pose Plask di Ale trasferite sull’intera catena di52ossa, modello/rig/pesi invariati. Tutti gli altri gesti restano procedurali. Stile libero a testa alta, mai rana o stella; chi
   porta palla la spinge davanti alla testa. Da fermi acqua alle spalle, corpo comunque inclinato (bacino e gambe indietro, di più
@@ -254,6 +254,22 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   (stile ± 0,25; a ogni finta ± 0,1) e il suo braccio (85 volte su 100). Stile e marchio non dipendono dal numero di calottina. La
   scheda del giocatore mostra «Finta larga · da destra a sinistra · braccio teso». Prova `npm run finte-mano`, foglio `npm run
   finte-mano-foglio`.
+- Finte v1.11 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
+  movimenti larghi [...] chi finta solo di polso con il braccio teso»; `FINTA_CARICA`, `FINTA_DIETRO`, `CARICHE` in `taratura.js`).
+  FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare dal perimetro con
+  tempo (fine azione con almeno 3 s, pazienza, libero, superiorità, nessuno davanti; dopo un passaggio che lo libera a metà quota), entro
+  9 m, senza avversari di movimento entro 1,5 m, alla prima finta del possesso, già girato verso la porta (1,2 rad) e mai di spalle, finta
+  nel suo stile (dietro la testa 85 volte su 100, mezza 55, larga, a raffica e mista 50, di polso e solo polso 40, di bomba 35, di spalla
+  25) e il tiro del suo seguito parte da solo a metà del ritorno del braccio (carica almeno 0,1 s), senza una nuova decisione; viene prima
+  della finta separata della v0.55, che resta (regola v0.85). Sirena (meno di 2,5 s), al volo, occasioni, entrate e centro: tiro subito.
+  Giro al massimo 6 rad/s. In partita prima di questa regola 1 tiro su 164; misure nel rapporto v1.11.
+  STILI di Ale (`finte.js`): larga sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso; a raffica stretta,
+  veloce e a braccio piegato (90 giocatori su 100); mista che alterna larga tesa e stretta piegata; dietro la testa (avanti e
+  indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in
+  0,6 s, per 0,9 s para 0,4 in meno); solo polso (braccio teso, palmo dal cielo in giù). Negli stili di Ale il braccio del marchio
+  vale in ogni finta (`braccioFisso`). Nove stili nelle 24 rose, dal 7 al 14% dei giocatori. CARICHE da dritti: passaggio del
+  computer 0,15 s (dal nuoto 0,25), del giocatore 0,15 s, tiro di polso 0,15 s (prima 0,08, 0,18, 0,05 e 0,04). Il tocco di TIRO del
+  giocatore non finta (confermato da Ale l'8/12). Prova `npm run finte-carica`, foglio `npm run finte-stili`. Ale (8/12): «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»: finta nella carica più frequente, da fare.
 - Portiere: segue il passaggio, para in base a posizione, Riflessi, stanchezza, sorpresa e muro; para meno dopo un cambio di lato,
   in superiorità, dopo una finta o su tiri vicini; mentre l'avversario carica sale a braccia larghe (solo disegno). Uscita v0.88
   (`USCITA_PORTIERE`, `liberoVersoPorta`): quando chi porta palla è libero verso la porta entro 9 m (nessun difensore di movimento alla
@@ -300,7 +316,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   fino a 4,6 m, senza difensori davanti si tira lì (prima se un difensore raggiunge da dietro), la palla va solo avanti al compagno libero
   più vicino alla porta quando il difensore viene addosso; niente costruzione dei 18 s. Lancio lungo (seconda apertura del manuale FIN,
   `TRANSIZIONE.lungo`): portiere e chi porta palla in controfuga lanciano al compagno almeno 6 m più avanti, senza difensori davanti e
-  libero di 2,5 m, entro 17 m.
+  libero di 2,5 m, entro 17 m. v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la sua finta) non
+  parte prima di 4,6 m, nel 1 contro 0 della controfuga prima di 5,4 m (`VANTAGGIO.unoZero`), salvo un difensore che raggiunge da
+  dietro entro 1,6 m; prima poteva partire per caso da 6-8 m.
 - Centroboa del computer nella lotta (v0.81, `CENTRO_PALLA`): ogni 0,45-0,85 s, dopo 0,4 s beduina o sciarpa (30%), dopo 0,6 s
   girata (15%), dopo 1,8 s scarico; girato verso la porta con il marcatore ancora nella lotta aspetta 0,45 s prima di tirare (se il
   marcatore rientra si torna alla lotta); girato e libero tira subito (decisione v0.69 conservata).
@@ -319,7 +337,9 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   nell'attacco schierato (`entrate.js` `occupaPosti`); le aperture del portiere usano il posto occupato. In viaggio ali a 6 m e mezzi a
   3 m dal centro, il punto 3 m dietro il centroboa (2 m di lato se gli è alla pari), compagni a 2,4 m in transizione (fuori 1,6 m); chi
   porta palla lontano dalla porta resta nella sua corsia e aggira il difensore davanti da 2,6 m. Nessun appoggio vicino a chi porta palla
-  (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante.
+  (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante. v1.11 (prova `npm run attacco`): oltre 12 m dalla
+  porta chi porta palla resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti entro 6 m (`contropiedePortatore`), e chi gli
+  sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`). Ale (8/12): «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»: ripartenza sugli schemi di apertura, da fare.
 - Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
   di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
   volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e
@@ -682,4 +702,31 @@ cariche corte del passaggio dal nuoto (0,18 s), con la palla protetta (0,08 s) e
 fisica a 630°/s, sfarfallio tra disteso e dritto (37,5 al minuto). Idea di Ale per le cariche più lunghe: «lo puoi anche far fintare nel mentre che
 gestisce la direzione della palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta» (da fare più avanti,
 non ora). Prossimo punto della consegna: boa, passaggio e gioco senza palla.
+Spunti di Ale del 5-7 dicembre, oltre ai 20 punti (finte nella carica e stili di finta, TIRO e SPRINT più distanti, tattica nella
+scheda Tattica, menu tra i tempi e al time-out, telecronaca, tiro libero dopo un'espulsione, alza e tira, rigore arcade, controller tipo Backbone, tasti della tastiera): elenco,
+stato e ordine confermato da Ale in [spunti-ale-dicembre-2026](docs/proposte/spunti-ale-dicembre-2026.md) (v1.11: finte nella carica e tasti).
 Proposte aperte ad Ale: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+
+
+## Stato v1.11 — finte nella carica, stili di finta di Ale, cariche più lunghe, tasti (Claude Code)
+
+Base main `e9458b0` (PR #92, v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (PR #93, icona; nessun cambio al gioco);
+ramo `claude/v110-finte-tasti-179671412117013` (nato quando questa versione era la v1.10; il ramo della sessione aveva già la v1.09
+unita e non si poteva riscrivere), package 1.11.0. [Rapporto](docs/versioni/v111-finte-carica-tasti.md), [foglio degli
+stili](docs/immagini/v111-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo di I del
+[piano](docs/proposte/spunti-ale-dicembre-2026.md); regole sopra (Comandi; Gesti: finte v1.11; Attacco del computer: controfuga e
+ripartenza v1.11, emerse dal primo giro delle prove). Cambia la partita. 16 partite ITA–HUN sulla build finale (v1.09 → v1.11;
+vero): gol 16,6 → 15,8 (13,3), tiri 40,3 → 39,4 (33), tiri in gol 41,2 → 40,0% (40%), parate sui tiri nello specchio 44,8 → 46,9%
+(con la sola carica più lunga 50,7%), espulsioni 14,7 → 13,6 (11), superiorità 46,9 → 46,3% (52%), rigori 2,1 → 1,8 (1,8), azioni
+73,9 → 72,3 (50), palla in mano prima del passaggio 1,07 → 1,14 s; voci a posto 8 → 8 su 15; gol dal perimetro 18,6 → 22,8%, dal
+centroboa 23,2 → 20,8%. Sonde: finta nella carica nel 5% dei tiri del computer (6 partite;
+9% nelle stesse partite senza le correzioni: cambia chi tira a fine azione, quote per stile da 0,25 a 0,85, stime), tiri dopo una
+finta 3% → 7%; spalle prima del tiro di polso 90% 1123 → 695°/s, scatti del corpo disegnato 2170 → 988. Verifiche: lint PASS; `prove` 106/111 al primo giro, 111/111 sulla build finale;
+iPhone fino a 76/149.480, replay 54/146.786, sei viste 68/146.756; `verifica --partite=0`: azione e viste iPhone diverse per la
+partita cambiata e TIRO/SPRINT più distanti, controllate, riferimenti della v1.00 aggiornati; CI nella PR. Risposte di Ale (8/12): tocco di TIRO senza finta e sprint su S
+confermati; «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla»;
+«in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»; «vai avanti con la PR perché voglio testare
+tutte queste migliorie» (unione della PR #94 dopo la CI verde). Da provare: il Backbone in Opzioni → Prova dei tasti. Prossimo:
+da scegliere con Ale tra finte nella carica più frequenti, ripartenza sugli schemi di apertura e v1.12 (F e G: niente tiro diretto
+dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m). Proposte aperte: tattica in parità, esultanza del portiere
+dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

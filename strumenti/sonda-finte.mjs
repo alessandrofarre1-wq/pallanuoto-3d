@@ -28,12 +28,15 @@ async function partita(k) {
     const H = window.__pallanuoto, B = H.ball, g = H.game;
     H.scegliSquadre('ITA', 'HUN'); H.imposta('len', '480'); document.getElementById('goBtn').click();
     g.autoplay = true; for (const t of H.teams) t.human = false; H.renderer.render = () => {};
-    const finte = [];      // una riga per finta
+    const finte = [], tiri = [];      // una riga per finta; v1.11: per ogni tiro del computer, se nel possesso ha fintato
+    let rev = B.revisioneTiro;
     let aperta = null;     // la finta di cui si aspetta il gesto successivo
     const ultimoAtto = new Map();
     const fascia = d => d < 5 ? 'entro 5 m' : d < 7 ? '5-7 m' : d < 9 ? '7-9 m' : 'oltre 9 m';
     for (let i = 0; i < 60 * 60 * 40 && g.state !== 'over'; i++) {
       window.__passo();
+      if (B.state === 'flight' && B.revisioneTiro !== rev) { rev = B.revisioneTiro;
+        if (B.kind === 'shot' && B.shooter && !B.shooter.isGK) { const fintato = (B.shooter.fakeCount || 0) > 0; tiri.push({ fintato, carica: fintato && !!B.shooter.tiroConFintaCarica }); } }
       const h = B.state === 'held' ? B.holder : null;
       // la finta aperta finisce quando chi la fa perde la palla o fa il gesto successivo
       if (aperta && (B.holder !== aperta.p || g.state !== 'play')) {
@@ -52,14 +55,15 @@ async function partita(k) {
           const gx = 12.5 * h.team.dir, d = Math.hypot(gx - h.x, h.z);
           // v0.87: verso della finta rispetto al braccio (attraverso il corpo = da destra verso sinistra per un destro) e larghezza
           const traverso = (h.mano === 'S' ? 1 : -1) * h.team.dir, lato = h.fintaLatoGesto || 0;
-          const r = { d: +d.toFixed(2), fascia: fascia(d), stile: h.scheda?.finta || '?', accenno: +(a.wind + a.frusta).toFixed(3), serie: (h.fakeCount || 0) + 1,
+          h.tiroConFintaCarica = !!a.combo;
+          const r = { d: +d.toFixed(2), fascia: fascia(d), stile: h.scheda?.finta || '?', accenno: +(a.wind + a.frusta).toFixed(3), serie: (h.fakeCount || 0) + 1, combo: !!a.combo,
             verso: lato === traverso ? 'traverso' : lato ? 'fuori' : 'avanti', largo: a.largo ?? null, chi: h.scheda?.id ?? h.name,
             superiorita: h.team.players.length > 0 && H.teams.find(t => t !== h.team).players.some(q => q.excluded), dopo: null, dopoT: null, interrotto: false };
           finte.push(r); aperta = { p: h, t0: g.time, fine: a.wind + a.frusta + 0.36, r };
         }
       }
     }
-    return { finte, gol: H.teams.map(t => t.score) };
+    return { finte, tiri, gol: H.teams.map(t => t.score) };
   });
   await pg.close();
   return r;
@@ -101,4 +105,9 @@ console.log(`Serie: ${['1', '2', '3+'].map((s, i) => `${s} finta ${(100 * tutte.
   const per = new Map(); for (const r of tutte) { const m = per.get(r.chi) || []; m.push(r); per.set(r.chi, m); }
   const fedeli = [...per.values()].filter(m => m.length >= 6).map(m => Math.max(...['traverso', 'fuori', 'avanti'].map(k => m.filter(r => r.verso === k).length)) / m.length);
   console.log(`Marchio di fabbrica: ${fedeli.length} giocatori con almeno 6 finte, in media ${(100 * media(fedeli)).toFixed(0)}% nel loro verso più frequente`); }
+{ const tiri = risultati.flatMap(r => r.tiri || []), combo = tutte.filter(r => r.combo);
+  console.log(`Tiri del computer (v1.11): ${tiri.length}, dopo almeno una finta nel possesso ${(100 * tiri.filter(t => t.fintato).length / Math.max(1, tiri.length)).toFixed(0)}%, ` +
+    `con la finta nella carica ${(100 * tiri.filter(t => t.carica).length / Math.max(1, tiri.length)).toFixed(0)}%`);
+  console.log(`Finte nella carica (v1.11): ${combo.length}, poi tiro ${(100 * combo.filter(r => ['shot', 'polso', 'torsione', 'lob'].includes(r.dopo)).length / Math.max(1, combo.length)).toFixed(0)}%, ` +
+    `gesto dopo in media ${f2(media(combo.filter(r => r.dopoT !== null && r.dopo !== 'persa o fischio').map(r => r.dopoT)))} s`); }
 console.log(`Gol: ${risultati.map(r => r.gol.join('-')).join(', ')}`);
