@@ -349,7 +349,7 @@ export function controfalloTiroLibero(p){
   const d=other(p.team);
   p.charging=false; p.chargeT=0; p.act=null; p.freeThrow=false;
   chiudiAzione('falloAttacco'); whistle(0.22); registraFallo(p.team);
-  annuncia('fallo','Controfallo',{p,dettaglio:'alza e tira: alzata e tiro in un solo movimento'});
+  annuncia('fallo','Controfallo',{p,dettaglio:'alza e tira senza fermarti'});
   ball.state='dead'; ball.holder=null; ball.vx=ball.vy=ball.vz=0; ball.y=BRV;
   const r=closestTo(d,ball)||d.players[0];
   giveBall(r); r.freeThrow=true;
