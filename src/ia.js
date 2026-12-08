@@ -7,7 +7,7 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, RITMO_ATTACCO as RA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
@@ -1301,7 +1301,7 @@ export function aiCarrier(p,dt){
   const C=CIRCOLAZIONE[manUp(t)?'superiorita':ritmo]||CIRCOLAZIONE.vicini, attesa=C[0]+rnd()*C[1];
   if(p.freeThrow || tiroLiberoVietato(p) || (press<1.3&&rnd()<0.55) || ball.holdTime>attesa){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
-    if(piano.chiusura>RA.chiusura&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<0.3){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
+    if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti
     // v0.91 (OCCASIONE_PALESE.largo): libero tra 5 e 6,5 m niente passaggio indietro a chi è meno libero (3 volte a partita): la palla
     // va solo a un compagno più vicino alla porta e libero; altrimenti finta (sposta portiere e difensore) e tiro

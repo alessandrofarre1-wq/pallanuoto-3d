@@ -36,6 +36,11 @@ async function partita(k) {
     const zona = d => d < 2 ? 'entro 2 m' : d < 6 ? '2-6 m' : 'oltre 6 m';
     const espulsi = new Set(), ftPrima = new Map(), ultimoAtto = new Map();
     let aperta = null, serie = null, rev = B.revisioneTiro, attesaGol = [];
+    // v1.13: le condizioni dell'alza e tira (ia.js alzaETira, ALZA_TIRA): distanza 6-9,5 m, porta di fronte, linea di tiro libera
+    const linea = (p, rad) => { const gx = 12.5 * p.team.dir, dx = gx - p.x, dz = -p.z, L2 = dx * dx + dz * dz || 1;
+      for (const o of H.teams.find(t => t !== p.team).players) { if (o.excluded || o.isGK) continue;
+        const u = ((o.x - p.x) * dx + (o.z - p.z) * dz) / L2; if (u < 0.05 || u > 0.95) continue;
+        if (Math.hypot(o.x - (p.x + u * dx), o.z - (p.z + u * dz)) < rad) return false; } return true; };
     const apri = (tipo, h) => { if (aperta && aperta.h === h) return; aperta = { h, t0: g.time, r: { tipo, d: +dGoal(h).toFixed(2), zona: zona(dGoal(h)), ft: !!h.freeThrow, esito: null, tempo: null, gol: false, finta: false } }; riprese.push(aperta.r); };
     for (let i = 0; i < 60 * 60 * 40 && g.state !== 'over'; i++) {
       window.__passo();
@@ -53,7 +58,10 @@ async function partita(k) {
       for (const p of H.allPlayers) { const ft = !!p.freeThrow; if (ft && !ftPrima.get(p) && h === p && !p.isGK && !g.penalty && !(aperta && aperta.h === p)) apri('fallo', p); ftPrima.set(p, ft); }
       // la ripresa finisce al primo gesto di chi batte (o se perde la palla)
       if (aperta) {
-        const a = aperta;
+        const a = aperta, q = a.h;
+        // condizioni dell'alza e tira lette quando riparte il gioco (nel fischio chi ha fatto fallo si allontana)
+        if (a.r.angolo === undefined && g.state === 'play') Object.assign(a.r, { dRipresa: +dGoal(q).toFixed(2),
+          angolo: Math.abs(12.5 * q.team.dir - q.x) / Math.max(0.1, dGoal(q)) >= 0.55, linea: linea(q, 0.55), lineaStretta: linea(q, 0.35) });
         if (a.h.act?.kind === 'fake') a.r.finta = true;
         if (B.holder !== a.h || B.state !== 'held') {
           if (B.state === 'flight' && B.shooter === a.h) { a.r.esito = B.kind; if (B.kind === 'shot' || B.kind === 'lob') attesaGol.push({ r: a.r, t: a.h.team, s: a.h.team.score, t0: g.time }); }
@@ -100,6 +108,9 @@ for (const tipo of ['espulsione', 'fallo']) {
       `  passaggio ${pc(pass.length, a.length)}  controfallo ${cf}  altro ${pc(a.length - tiro.length - pass.length - cf, a.length)}  segno del tiro libero ${pc(a.filter(r => r.ft).length, a.length)}`);
   }
 }
+{ const a = riprese.filter(r => r.tipo === 'fallo' && r.d >= 6 && r.d <= 9.5), ang = a.filter(r => r.angolo), lin = ang.filter(r => r.linea);
+  console.log(`\nAlza e tira (fallo semplice tra 6 e 9,5 m): ${a.length}; porta di fronte ${ang.length}; con la linea libera ${lin.length}` +
+    ` (con 0,35 m: ${ang.filter(r => r.lineaStretta).length}); tiri diretti ${a.filter(r => r.esito === 'shot' || r.esito === 'lob').length}`); }
 const vietati = riprese.filter(r => r.d < 6 && (r.esito === 'shot' || r.esito === 'lob'));
 console.log(`\nTiri diretti dentro i 6 m dopo un fischio (devono essere 0): ${vietati.length}` + (vietati.length ? ` (${vietati.filter(r => r.gol).length} gol)` : ''));
 const finte = risultati.flatMap(r => r.finte), tiri = risultati.flatMap(r => r.tiri);

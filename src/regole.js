@@ -158,6 +158,8 @@ export function giveBall(p){
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
   for(const q of allPlayers){q.freeThrow=false;if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;}
+  // v1.13: espulsione fischiata con la palla in volo (exclude): chi la riceve batte il tiro libero; un intercetto lo annulla
+  { const tl=ball.tiroLiberoPer; ball.tiroLiberoPer=null; if(tl&&tl===p.team&&daPassaggio) p.freeThrow=true; }
   resetTap(ricezione);
   if(changed){
     game.possTeam=p.team; game.shot=SHOT_CLOCK;
@@ -481,7 +483,9 @@ export function exclude(d,c,motivo,origine){      // c e motivo: solo per la not
   // il gesto in corso si ferma e dentro i 6 m deve passare (tiroLiberoVietato), per Ale e per il computer. Prima exclude() non lo
   // segnava: il tiro in carica partiva e dentro i 6 m si poteva tirare direttamente.
   { const h=ball.state==='held'?ball.holder:null;
-    if(h&&h.team!==d.team&&!game.penalty){ h.act=null; h.charging=false; h.chargeT=0; h.freeThrow=true; h.autobattuta=null; h.decideT=Math.max(h.decideT||0,0.25); } }
+    if(h&&h.team!==d.team&&!game.penalty){ h.act=null; h.charging=false; h.chargeT=0; h.freeThrow=true; h.autobattuta=null; h.decideT=Math.max(h.decideT||0,0.25); }
+    // con la palla in volo in un passaggio della squadra che subisce il fallo, il tiro libero lo batte chi la riceve (giveBall)
+    else if(!h&&!game.penalty&&ball.state==='flight'&&ball.kind==='pass'&&ball.shooter&&ball.shooter.team!==d.team) ball.tiroLiberoPer=ball.shooter.team; }
   { const inCampo=t=>t.players.filter(q=>!q.excluded&&!q.isGK).length, a=inCampo(other(d.team)), b=inCampo(d.team);
     annuncia('espulsione','Espulsione',{p:d,dettaglio:[c?`fallo su ${c.team.short} #${c.num}`:motivo||'', a>b?`${other(d.team).short} in superiorità ${a} c ${b}`:'',
       d.pf>=3?'3° fallo grave: definitiva':`${EXCL_TIME}"`].filter(Boolean).join(' · ')}); }
