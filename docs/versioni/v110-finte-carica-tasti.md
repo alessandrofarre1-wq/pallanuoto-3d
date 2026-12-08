@@ -114,6 +114,14 @@ abbocca **salta**: nel disegno esce dall'acqua fino a 22 cm con le braccia alte 
 per 0,9 s para 0,4 in meno (finta normale: 1,1 s e 0,25). Il tiro del computer parte mentre ricade (nella prova 0,72 s dopo il
 salto). Stime, non misure.
 
+Foto: [foglio degli stili](../immagini/v110-stili-finta.jpg) (`npm run finte-stili`, `strumenti/finte-stili-foglio.mjs`). Riga 1:
+la finta nella carica di un tiratore «dietro la testa» a 6,5 m, in sei momenti della stessa azione (inizio, braccio carico, palla
+avanti, palla quasi ferma, carica del tiro, rilascio). Riga 2: il portiere negli stessi momenti; abbocca a fine accenno e la testa
+sale da 0,29 a 0,44 m, il tiro parte mentre ricade (0,8 s dopo il salto). Riga 3: solo polso da vicino (il braccio resta teso, il
+palmo va dal cielo in giù e torna). Riga 4: mista (prima larga a braccio teso, poi stretta a braccio piegato, da dietro e di lato),
+larga (da sinistra a destra, teso) e a raffica (stretta, piegato) al culmine dell'accenno. Nella scena un difensore sta 3 m davanti
+al tiratore, di fianco alla linea del tiro: così il portiere resta tra i pali e il computer non lancia la palombella.
+
 ## 6. TIRO e SPRINT più distanti (B)
 Sul touch TIRO sale di 14 px e SPRINT scende di 4 px (`stile.css`): tra i due 26 px invece di 8, e le zone di tocco (8 px attorno a
 ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `comandi-interfaccia` (iPhone piccolo e grande), foto di
