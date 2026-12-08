@@ -7,6 +7,8 @@
   fuori dai 6 m TIRO tenuto non finta e oltre 1,15 s è controfallo (alza e tira, spunto G: «il movimento deve essere continuo,
   altrimenti è controfallo»). Prima il controfallo per chi si ferma a braccio carico c'era solo nel rigore.
 - Computer con un tiro libero da fuori i 6 m: passava quasi sempre → alza e tira in buona posizione (`ALZA_TIRA`).
+- Pressione del contrasto di disturbo (`CONTRASTO.pressione`, 1,1 s senza tiro): restava anche dopo il fischio e, con il tempo fermo,
+  alla ripresa chi batteva non poteva tirare (né il computer né Ale con TIRO) → finisce con il fischio del fallo o dell'espulsione.
 - Finta nella carica (`FINTA_CARICA`): quote dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di bomba 0,35, di spalla
   0,25, «liberato» 0,5, occasione palese esclusa → dietro 0,95, mezza 0,75, larga/raffica/mista 0,7, di polso 0,55, di bomba 0,5, di
   spalla 0,35, «liberato» 0,8, occasione palese 0,6. Dopo una finta riuscita fatta per tirare il computer scaricava anche solo per un
