@@ -55,6 +55,10 @@ export function resetInput(){
 addEventListener('blur',resetInput);
 document.addEventListener('focusin',e=>{ if(editing(e)) resetInput(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInput(); });
+// v1.10: mentre è aperta la prova dei tasti nelle Opzioni (prova-tasti.js) il controller non comanda il gioco: Start non riprende la
+// partita in pausa. Alla chiusura un Start ancora premuto va prima rilasciato.
+let padSospeso=false;
+export function sospendiPad(s){ padSospeso=!!s; padStart=true; }
 export function pollInput(){
   if(faseInput==='play'&&game.state!=='play') resetInput();
   faseInput=game.state;
@@ -65,9 +69,11 @@ export function pollInput(){
   // Water Polo Revolution: D passa al rilascio; SPACE finta tenuto e tira al rilascio.
   // I canali desktop separati lasciano invariati il tocco e i pulsanti del controller.
   n.desktopPass=!!keys.KeyD; n.desktopShoot=!!keys.Space;
-  n.sprint=!!(keys.ShiftLeft||keys.ShiftRight); n.shoot=!!keys.KeyK; n.lob=!!keys.KeyL; n.sw=!!keys.KeyC; n.cmd=!!keys.KeyF; n.to=!!keys.KeyT;
+  // v1.10 (Ale: «lo shift schiacciato ripetutamente per gli scatti provoca un alert per lo shortcut»): lo sprint a tocchi è su S, accanto
+  // a D del passaggio. Cinque Shift di fila aprono i «tasti permanenti» del sistema, che il gioco non può impedire.
+  n.sprint=!!keys.KeyS; n.shoot=!!keys.KeyK; n.lob=!!keys.KeyL; n.sw=!!keys.KeyC; n.cmd=!!keys.KeyF; n.to=!!keys.KeyT;
   n.p1=!!(keys.KeyQ||keys.Digit1); n.p2=!!(keys.KeyW||keys.Digit2); n.p3=!!(keys.KeyE||keys.Digit3); n.p4=!!keys.Digit4;
-  const pads=navigator.getGamepads?navigator.getGamepads():[];
+  const pads=padSospeso?[]:navigator.getGamepads?navigator.getGamepads():[];
   for(const gp of pads){
     if(!gp) continue;
     const ax=gp.axes[0]||0, az=gp.axes[1]||0;

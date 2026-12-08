@@ -114,8 +114,10 @@ try{
   await prepara();await page.evaluate(()=>{const D=window.__desktop;D.I.touch.btn.pass=true;});await frame(1);
   assert.equal((await stato()).act,'pass','touch passa ancora alla pressione');await page.evaluate(()=>window.__desktop.I.touch.btn.pass=false);await frame(30);
   assert.equal((await stato()).passaggi,1);
-  await prepara();await down('Shift',60);assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),false,'Shift tenuto conserva sprint a tocchi');await up('Shift');
-  await down('Shift');assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),true,'un nuovo tocco rinnova lo scatto');await up('Shift');
+  // v1.10: lo sprint è su S (Shift ripetuto apre i «tasti permanenti» del sistema)
+  await prepara();await down('KeyS',60);assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),false,'S tenuto conserva sprint a tocchi');await up('KeyS');
+  await down('KeyS');assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),true,'un nuovo tocco rinnova lo scatto');await up('KeyS',60);
+  await down('Shift');assert.equal(await page.evaluate(()=>window.__desktop.I.inp.sprint),false,'Shift non fa più scattare');await up('Shift');
   assert.deepEqual(errors,[],'nessun errore JavaScript');
   console.log('OK desktop v0.44: frecce, D al rilascio, SPACE finta/tiro, C, QWE, editor, blur, reset, vincoli e touch invariato');
 } finally {await browser.close();await server.close();}

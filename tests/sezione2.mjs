@@ -25,11 +25,11 @@ let ok = true; const prova = (bene, testo) => { console.log(`${bene ? '✓' : '�
 const sprint = await pg.evaluate(() => {
   const H = window.__pallanuoto, quota = (fn, frame) => { let on = 0; for (let i = 0; i < frame; i++) { fn(i); window.__salta(1); if (H.inp.sprint) on++; } return on / frame; };
   H.ctrl.stamina = 1;
-  const tenuto = quota(i => { if (i === 0) window.__tasto('ShiftLeft', true); }, 120); window.__tasto('ShiftLeft', false); window.__salta(60);
+  const tenuto = quota(i => { if (i === 0) window.__tasto('KeyS', true); }, 120); window.__tasto('KeyS', false); window.__salta(60);
   H.ctrl.stamina = 1;
-  const lenti = quota(i => { if (i % 40 === 0) window.__tasto('ShiftLeft', true); if (i % 40 === 2) window.__tasto('ShiftLeft', false); }, 120); window.__salta(60);
+  const lenti = quota(i => { if (i % 40 === 0) window.__tasto('KeyS', true); if (i % 40 === 2) window.__tasto('KeyS', false); }, 120); window.__salta(60);
   H.ctrl.stamina = 1;
-  const veloci = quota(i => { if (i % 10 === 0) window.__tasto('ShiftLeft', true); if (i % 10 === 2) window.__tasto('ShiftLeft', false); }, 120); window.__salta(60);
+  const veloci = quota(i => { if (i % 10 === 0) window.__tasto('KeyS', true); if (i % 10 === 2) window.__tasto('KeyS', false); }, 120); window.__salta(60);
   return { tenuto, lenti, veloci };
 });
 prova(sprint.tenuto < 0.3, `tenendo premuto: scatto solo per il ${Math.round(sprint.tenuto * 100)}% dei 2 secondi (poi velocità normale)`);
