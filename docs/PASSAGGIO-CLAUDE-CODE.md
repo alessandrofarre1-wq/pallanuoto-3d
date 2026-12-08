@@ -1,3 +1,7 @@
+## Nota8dicembre2026 — repository utili ai prossimi interventi
+
+Ale chiede che continui Claude. Leggere [nota operativa sui repository](gameplay/CONSEGNA-CLAUDE-REPOSITORY.md): Three.js/CCDIKSolver per correzioni locali mano-braccio, Rokoko/Blender per verifica del trasferimento Plask, Yuka/Kickoff come riferimento per appoggi e coordinamento, glTFTransform già presente per ottimizzare gli asset. Main controllato cf48cc5/v1.10 con PR92 e PR93 unite; riallinearsi comunque prima di modificare. Priorità, file, prove, vincoli e limiti della ricerca nella nota. Questa consegna modifica solo due documenti, senza versione, dipendenze, gioco, nuove immagini o simulazioni.
+
 ## v1.10 — nuova icona, nessun intervento al gioco
 
 Base main e9458b0/v1.09 (PR92 unita), package1.10.0. Ultima proposta illustrata della conversazione applicata a favicon32, Apple180, PWA192/512 e Android adattiva512. Sorgente immutata in dati-sorgente/icone/waterpolo7-approvata.png, generatore npm run icone-pwa; nessuna nuova generazione né dipendenza. Manifest stessa identità, nuovi URL PNG. Non ripristinare il monogramma nei prossimi export. [Rapporto e verifiche](versioni/v110-icona-app.md); suite completa nella CI della PR. Il lavoro di Claude su corpo/Plask e il backlog gameplay sono intatti. Non promettere refresh immediato dell'icona installata o recupero partite: autosalvataggio Android ancora separato. Nessun merge/deploy.
