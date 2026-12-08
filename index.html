@@ -215,25 +215,54 @@
     </div>
   </section>
 
-  <!-- COMANDI -->
-  <section class="vista" id="vComandi">
-    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Comandi di gioco</h2></header>
-    <img class="cm-foto" src="./src/immagini/comandi.webp" alt="Il gioco con i comandi a schermo" decoding="async">
-    <p class="comandi-intro solo-touch">I comandi a schermo cambiano con il possesso della palla.</p>
-    <p class="comandi-intro solo-tastiera">Frecce per nuotare. Spazio per tirare e preparare le finte. D per passare.</p>
-    <ul class="comandi">
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div><b>Muovi il giocatore</b><p class="solo-touch">Trascina il joystick per nuotare.</p><p class="solo-tastiera">Usa le frecce per nuotare e scegliere la direzione.</p></div><kbd class="solo-tastiera">↑ ↓ ← →</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 8.5c4.5 2.5 10.5 2.5 15 0M4.5 15.5c4.5-2.5 10.5-2.5 15 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><div><b>Tira e finta</b><p class="solo-touch">Tocca TIRO e rilascia subito per un tiro rapido di polso. Tieni premuto per preparare il tiro e fintare, poi rilascia per tirare. L'anello diventa più chiaro: dopo 0,9 secondi il tiro è pronto alla massima potenza, che resta disponibile finché tieni premuto. Tocca TIRO mentre arriva un passaggio per il tiro al volo. Dentro l'area (6 metri) il tiro lo sceglie il giocatore: palombella se il portiere è fuori dai pali, in controfuga schizzo o colonnello se ha energia e precisione; la scritta sotto TIRO dice quale.</p><p class="solo-tastiera">Premi e rilascia subito Spazio (o K) per un tiro rapido di polso. Tieni premuto per preparare il tiro e fintare, poi rilascia per tirare. L'anello diventa più chiaro: dopo 0,9 secondi il tiro è pronto alla massima potenza, che resta disponibile finché tieni premuto. Premi K mentre arriva un passaggio per il tiro al volo. Dentro l'area (6 metri) il tiro lo sceglie il giocatore: palombella se il portiere è fuori dai pali, in controfuga schizzo o colonnello se ha energia e precisione.</p></div><kbd class="solo-tastiera">Spazio · K</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Passa</b><p class="solo-touch">Passaggio al compagno nella direzione in cui spingi.</p><p class="solo-tastiera">Indica un compagno con le frecce e rilascia D per passare. Senza direzione, il gioco sceglie un appoggio.</p></div><kbd class="solo-tastiera">D</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>Contrasta in difesa</b><p class="solo-touch">Quando la palla è degli avversari il tasto PASSA diventa CONTRASTA: 1–2 tocchi disturbano il portatore; il terzo di fila è fallo.</p><p class="solo-tastiera">Premi D vicino al portatore per contrastare. Uno o due tocchi disturbano; il terzo di fila è fallo.</p></div><kbd class="solo-tastiera">D</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="17.5" cy="6" r="2.2" fill="currentColor"/><path d="M3 15.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M3 19.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M7 11.5l4.5-3.5 3.5 2.5 3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Sprint</b><p class="solo-touch">Tocchi ripetuti: più tocchi, scatto più lungo (consuma energia); al centro sostieni il tagliafuori.</p><p class="solo-tastiera">Premi S a tocchi per prolungare lo scatto: consuma energia. Al centro sostieni il tagliafuori.</p></div><kbd class="solo-tastiera">S</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M19 9a7 7 0 0 0-12.5-2.5M5 15a7 7 0 0 0 12.5 2.5M6 3v4h4M18 21v-4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Cambia</b><p class="solo-touch">Seleziona il compagno più vicino alla palla.</p><p class="solo-tastiera">Seleziona il compagno più vicino alla palla.</p></div><kbd class="solo-tastiera">C</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 18C6 6 16 4 21 15M17.5 14.5l3.5.8.7-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Palombella</b><p class="solo-touch">Da fuori area, quando il portiere è fuori dai pali e sei in buona posizione, compare il tasto PALOMB.: premilo subito (non è detto che sia gol). Dentro l'area la sceglie TIRO.</p><p class="solo-tastiera">Da fuori area, quando il portiere è fuori dai pali e compare «Palombella!», premi subito L. Dentro l'area la sceglie il tiro.</p></div><kbd class="solo-tastiera">L</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="7" cy="16" r="2.6" fill="currentColor"/><path d="M9.5 13.5L19 4M14 4h5v5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2.5"/></svg></span><div><b>Taglio · Raddoppio</b><p class="solo-touch">In attacco un compagno taglia; con palla al boa prova la girata. In difesa raddoppio.</p><p class="solo-tastiera">Premi F in attacco per chiamare un taglio; con palla al boa provi la girata. In difesa chiami il raddoppio.</p></div><kbd class="solo-tastiera">F</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="18" cy="7" r="2.5" fill="currentColor"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/><path d="M8 8.5l3 7M16 8.5l-3 7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg></span><div><b>Schemi</b><p class="solo-touch">Durante l’attacco scegli in basso: tagli, entrata al palo o Blocco e uscita. I numeri indicano i posti attuali, non le calotte. I passaggi restano tuoi.</p><p class="solo-tastiera">In parità: Q Arco · W Entrata · E Incrocio · 4 Palla al boa. Funzionano anche i tasti 1–4. R o 5 chiama Blocco e uscita quando disponibile: aspetta il blocco, poi scegli chi riceve. In 6c5, Q/W/E o 1–3 chiamano i tuoi tre schemi; 4 torna al 4-2 base.</p></div><kbd class="solo-tastiera">Q W E · 4 · R/5</kbd></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><div><b>Pausa, eventi e time-out</b><p class="solo-touch">In alto a destra; time-out solo quando la tua squadra ha la palla.</p><p class="solo-tastiera">P o Esc mette in pausa; T chiama time-out, solo quando la tua squadra ha la palla.</p></div><kbd class="solo-tastiera">P · T</kbd></li>
+  <!-- COMANDI (v1.13, Ale: «le descrizioni sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori dettagli»):
+       una scheda per telefono, tastiera e controller; i dettagli si aprono con «i» (comandi-vista.js) -->
+  <section class="vista" id="vComandi" data-modo="touch">
+    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Comandi</h2></header>
+    <div class="seg cm-modi" role="tablist" aria-label="Tipo di comandi"><button type="button" role="tab" data-modo="touch">Telefono</button><button type="button" role="tab" data-modo="tastiera">Tastiera</button><button type="button" role="tab" data-modo="pad">Controller</button></div>
+    <img class="cm-foto" data-per="touch" src="./src/immagini/comandi.webp" alt="La partita con i comandi a schermo" decoding="async">
+    <ul class="comandi" data-per="touch">
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div><b>Levetta</b><p>Nuota dove la spingi.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 8.5c4.5 2.5 10.5 2.5 15 0M4.5 15.5c4.5-2.5 10.5-2.5 15 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><div><b>TIRO</b><p>Tocca: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: TIRO">i</button></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>PASSA</b><p>Al compagno verso cui spingi la levetta.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>CONTRASTA</b><p>In difesa. Il terzo tocco di fila è fallo.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="17.5" cy="6" r="2.2" fill="currentColor"/><path d="M3 15.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M3 19.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M7 11.5l4.5-3.5 3.5 2.5 3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>SPRINT</b><p>A tocchi: più tocchi, scatto più lungo.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M19 9a7 7 0 0 0-12.5-2.5M5 15a7 7 0 0 0 12.5 2.5M6 3v4h4M18 21v-4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>CAMBIA</b><p>Il compagno più vicino alla palla.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 18C6 6 16 4 21 15M17.5 14.5l3.5.8.7-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>PALOMB.</b><p>Compare se il portiere è fuori dai pali.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="18" cy="7" r="2.5" fill="currentColor"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/><path d="M8 8.5l3 7M16 8.5l-3 7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg></span><div><b>ATT · DIF</b><p>In alto: scegli schema o difesa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: ATT · DIF">i</button></li>
+      <li><span class="ci ci-testo">T.O.</span><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><div><b>Pausa</b><p>In alto a destra: cambi ed eventi.</p></div></li>
     </ul>
-    <p class="nota-pad">Con il controller: levetta sinistra muove · A passa · X tiro · Y palombella (quando compare) · B taglio · LB cambia · RB sprint · Start pausa.</p>
+    <ul class="comandi cm-tasti" data-per="tastiera">
+      <li><kbd>↑ ↓ ← →</kbd><div><b>Nuota</b></div></li>
+      <li><kbd>Spazio</kbd><div><b>Tiro</b><p>Premi: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: Tiro">i</button></li>
+      <li><kbd>D</kbd><div><b>Passa · contrasta</b><p>Con le frecce indichi il compagno.</p></div></li>
+      <li><kbd>L</kbd><div><b>Palombella</b><p>Quando compare.</p></div></li>
+      <li><kbd>S</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
+      <li><kbd>C</kbd><div><b>Cambia</b><p>Il compagno più vicino alla palla.</p></div></li>
+      <li><kbd>F</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
+      <li><kbd>Q W E 4</kbd><div><b>Schemi e difese</b></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi e difese">i</button></li>
+      <li><kbd>R</kbd><div><b>Blocco e uscita</b><p>Quando è disponibile.</p></div></li>
+      <li><kbd>B</kbd><div><b>Cambio consigliato</b><p>Quando compare CAMBI.</p></div></li>
+      <li><kbd>T</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
+      <li><kbd>P · Esc</kbd><div><b>Pausa</b></div></li>
+    </ul>
+    <ul class="comandi cm-tasti" data-per="pad">
+      <li><kbd>Levetta</kbd><div><b>Nuota</b></div></li>
+      <li><kbd>X</kbd><div><b>Tiro</b><p>Premi: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: Tiro">i</button></li>
+      <li><kbd>A</kbd><div><b>Passa · contrasta</b></div></li>
+      <li><kbd>Y</kbd><div><b>Palombella</b><p>Quando compare.</p></div></li>
+      <li><kbd>B</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
+      <li><kbd>LB</kbd><div><b>Cambia</b></div></li>
+      <li><kbd>RB · RT</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
+      <li><kbd>Croce</kbd><div><b>Schemi e difese</b></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi e difese">i</button></li>
+      <li><kbd>LT</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
+      <li><kbd>Start</kbd><div><b>Pausa</b></div></li>
+    </ul>
+    <button type="button" class="cm-prova" data-per="pad" data-va="provatasti">Prova dei tasti ›</button>
+    <div class="cm-dett" id="cmDett" role="dialog" aria-modal="true" aria-labelledby="cmDettTitolo" hidden>
+      <div class="cm-dett-box"><b id="cmDettTitolo"></b><ul id="cmDettTesto"></ul><button type="button" class="m-cta corta" id="cmDettChiudi"><span><b>Ho capito</b></span></button></div>
+    </div>
   </section>
 
   <!-- INFORMAZIONI -->

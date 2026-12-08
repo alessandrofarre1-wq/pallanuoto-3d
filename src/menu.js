@@ -28,6 +28,7 @@ import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
 import { renderTattichePausa } from './tattiche-pausa.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
+import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -53,6 +54,7 @@ export function vai(v,senzaStoria){
   if(v==='panchina') disegnaPanchina();
   else azzeraScelta();
   if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
+  if(v==='comandi') apriComandi(); else chiudiDettagliComandi();
 }
 function indietro(){ vai(storia.pop()||(game.state==='paused'?'pausa':game.state==='over'?'fine':'home'),true); }
 document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.va==='squadre') preparaSingola(); vai(b.dataset.va); }));

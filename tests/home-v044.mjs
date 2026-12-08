@@ -59,15 +59,29 @@ try{
       if(FOTO&&sl===0&&sr===0&&st===0&&sb===0&&height>320) await page.screenshot({path:path.join(fotoDir,`v044-home-${width}x${height}.png`),timeout:120000});
     }
   }
+  // v1.13: schede Telefono, Tastiera e Controller con testi brevi; i dettagli in un riquadro che si apre con «i»
   await touchPage.locator('#vHome [data-va="comandi"]').click();
-  assert.ok(await touchPage.locator('#vComandi .solo-tastiera').first().isHidden(),'touch: le istruzioni desktop sono nascoste');
-  assert.ok(await touchPage.locator('#vComandi .solo-touch').first().isVisible(),'touch: istruzioni a schermo visibili');
-  assert.match(await touchPage.locator('#vComandi').textContent(),/Tocca TIRO e rilascia subito per un tiro rapido di polso\. Tieni premuto per preparare il tiro e fintare, poi rilascia per tirare\./,'istruzione touch: tocco e rilascio per il polso, pressione lunga per preparare e fintare');
+  assert.equal(await touchPage.locator('#vComandi').getAttribute('data-modo'),'touch','touch: si apre la scheda Telefono');
+  assert.ok(await touchPage.locator('#vComandi [data-per="tastiera"]').first().isHidden(),'touch: le istruzioni della tastiera sono nascoste');
+  assert.ok(await touchPage.locator('#vComandi ul[data-per="touch"]').isVisible(),'touch: istruzioni a schermo visibili');
+  assert.match(await touchPage.locator('#vComandi ul[data-per="touch"]').textContent(),/Tocca: tiro rapido\. Tieni: finte, poi rilascia\./,'istruzione touch: tocco per il tiro rapido, pressione lunga per le finte');
+  assert.doesNotMatch(await touchPage.locator('#vComandi ul[data-per="touch"]').textContent(),/TAGLIO/,'touch: niente tasto TAGLIO (tolto dal touch)');
+  await touchPage.locator('#vComandi ul[data-per="touch"] [data-dett="tiro"]').click();
+  assert.match(await touchPage.locator('#cmDett').textContent(),/tiro al volo.*Tiro libero dentro i 6 m/s,'touch: i dettagli del tiro si aprono');
+  await touchPage.locator('#cmDettChiudi').click();
+  assert.ok(await touchPage.locator('#cmDett').isHidden(),'touch: i dettagli si chiudono');
   await touchPage.context().close();
   const page=await apri({width:852,height:393},false);
   await page.locator('#vHome [data-va="comandi"]').click();
-  assert.match(await page.locator('#vComandi .solo-tastiera').allTextContents().then(x=>x.join(' ')),/Spazio.*rilascia.*D.*Q Arco · W Entrata · E Incrocio · 4/s,'tastiera: tiro, passaggio e schemi aggiornati');
-  assert.ok(await page.locator('#vComandi .solo-touch').first().isHidden(),'desktop: le istruzioni touch sono nascoste');
+  assert.equal(await page.locator('#vComandi').getAttribute('data-modo'),'tastiera','desktop: si apre la scheda Tastiera');
+  assert.match(await page.locator('#vComandi ul[data-per="tastiera"]').textContent(),/Spazio.*rilascia.*D.*Q W E 4/s,'tastiera: tiro, passaggio e schemi');
+  assert.ok(await page.locator('#vComandi ul[data-per="touch"]').isHidden(),'desktop: le istruzioni touch sono nascoste');
+  await page.locator('#vComandi ul[data-per="tastiera"] [data-dett="schemi"]').click();
+  assert.match(await page.locator('#cmDett').textContent(),/Q Arco · W Entrata · E Incrocio · 4 Palla al boa/,'tastiera: i dettagli degli schemi');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.locator('#cmDett').isHidden(),'tastiera: Esc chiude i dettagli');
+  await page.locator('#vComandi .cm-modi [data-modo="pad"]').click();
+  assert.match(await page.locator('#vComandi ul[data-per="pad"]').textContent(),/X.*Tiro.*A.*Passa/s,'controller: scheda con tiro e passaggio');
   await page.locator('#vComandi [data-indietro]').click();
   await page.locator('#vHome .m-cta').click();await page.locator('#btStrategieSquadre').click();
   await page.locator('#schemaDifesa').selectOption('1');
