@@ -714,7 +714,7 @@ stili](docs/immagini/v111-stili-finta.jpg). Spunti A, B, J (Shift) e primo passo
 ITA–HUN (v1.09 → v1.11; vero): gol 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 → 40,7% (40%), parate 13,5 → 12,9,
 espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%), azioni 73,9 → 71,7 (50), palla in mano prima del passaggio 1,07 →
 1,15 s; voci a posto 8 → 9 su 15.
-«SONDE_CLAUDE» Verifiche: «VERIFICHE_CLAUDE» Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido senza finta (vuole che
+Sonde (2 partite): tiri del computer dopo una finta 3% → 14% (nella carica 12%), spalle prima del tiro di polso 90% 1123 → 695°/s, scatti del corpo disegnato 2170 → 988 (palla nel passaggio 1374 → 248); gol del centroboa 23,2% → 20,3% dei gol. Verifiche: «VERIFICHE_CLAUDE» Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido senza finta (vuole che
 finti anche lui?); sprint su S o un altro tasto; provare il Backbone in Opzioni → Prova dei tasti e dire quali tasti si accendono.
 Prossimo: v1.12 (F e G: niente tiro diretto dentro i 6 m dopo un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m).
 Proposte aperte: tattica in parità, esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.

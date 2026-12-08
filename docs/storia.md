@@ -43,7 +43,7 @@ Numeri (16 partite ITA–HUN, v1.09 → v1.11; vero): gol a squadra 16,6 → 15,
 40,7% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 12,9, espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%),
 azioni 73,9 → 71,7 (50), parità 14,1 → 14,4 s (21), tiro sbagliato in parità 27,5 → 29,1% (32%), palla in mano prima del
 passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15 (con la prima versione della finta nella carica gol 14,3, tiri in gol 36,5% e
-parate 14,7: il portiere parava di più i tiri di polso più lenti). «SONDE_STORIA» Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+parate 14,7: il portiere parava di più i tiri di polso più lenti). Sonde (2 partite): tiri del computer dopo una finta nello stesso possesso 3% → 14%, con la finta nella carica 0 → 12% (fine azione 10 su 31, dopo un passaggio che libera 6 su 13, superiorità 3 su 7, sirena 0 su 26); spalle prima del tiro di polso 329/1123 → 261/695°/s (mediana/90%), entro 4 m 639/955 → 712/1010 (più girate nel campione); scatti del corpo disegnato 2170 → 988 (palla nel passaggio 1374 → 248); gol del centroboa 23,2% → 20,3% dei gol nelle 16 partite. Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
 
 Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
 di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15

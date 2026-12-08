@@ -209,7 +209,11 @@ palle perse in parità crescono, 14,1% → 15,1%): da tenere d'occhio.
   e meno beduine (1 contro 9), con il fronte del corpo che gira di 108° invece di 56° (mediana) alla velocità della fisica, 630°/s:
   sono i giri del fronte già nella lista della v1.09 (cambiano il gioco, da decidere con Ale), qui più frequenti perché nel
   campione ci sono più girate; due partite sono poche per dire se le girate vicino alla porta aumentano davvero.
-«NATURALEZZA»
+- `sonda-naturalezza` (24,7 minuti di gioco vivo): **scatti del corpo disegnato 2170 → 988** (88,1 → 40,0 al minuto), soprattutto
+  la palla che salta nella mano all'avvio del passaggio, **1374 → 248**: con la carica di 0,15 s la pesca della v1.09 ha il tempo di
+  portare la palla alla mano. Palla tenuta 499 → 446, palla nel tiro 59 → 49, tiro di polso 6 → 0, testa 195 → 197, inclinazione
+  15 → 19, testa con la palla 15 → 26. Giri del fronte (4815 → 4762), giri delle spalle (4018 → 4056) e sfarfallio tra disteso e
+  dritto (924 → 929) vengono dal gioco e restano quelli della v1.09.
 
 ## 9. Prova nuova
 `npm run finte-carica` (`tests/finte-carica-v111.mjs`, in CI):
