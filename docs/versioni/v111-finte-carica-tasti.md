@@ -181,7 +181,35 @@ alti (15,7 contro 13,3) perché si tira troppo (38,6 contro 33) in troppe azioni
 proposta della tattica in parità ancora da decidere con Ale. Nessuna nuova taratura. La palla in mano prima del passaggio si
 allunga di 0,08 s (le cariche).
 
-«SONDE»
+Nei gol, per tipo (16 partite): centroboa 23,2% → 20,3%, rigori 7,9% → 10,6%, perimetro 18,6% → 19,7%, superiorità 41,4% →
+40,2%, entrate 8,9% → 9,0%. Meno gol del centroboa, probabilmente perché il passaggio al centro parte 0,07 s più tardi (anche le
+palle perse in parità crescono, 14,1% → 15,1%): da tenere d'occhio.
+
+**Sonde in partita** (2 partite, gli stessi semi delle misure di partenza; la partita cambia, quindi i momenti non sono gli stessi):
+- `sonda-finte`: finte del computer 113 → 129 (28,3 → 32,3 a squadra a partita). **Tiri del computer dopo almeno una finta nello
+  stesso possesso 3% → 14%, con la finta nella carica 0 → 12%** (21 finte nella carica, 20 finite in tiro; dal via della finta al
+  tiro in media 0,64 s). Per motivo del tiro (`window.__logTiri`): fine azione 10 su 31, dopo un passaggio che libera 6 su 13,
+  superiorità 3 su 7, sulla sirena 0 su 26 (come deciso): il 37% dei tiri dal perimetro con tempo. Dopo una finta tra 5 e 7 m il
+  computer tira il 23% delle volte (prima 5%) e passa il 65% (prima 83%). Il «recupero interrotto» (8-32% per stile, prima 0) sono
+  le finte nella carica: il tiro parte a metà del ritorno del braccio, come deciso. Stili in partita: di spalla 29 finte, mista 25,
+  di bomba 24, a raffica 13, solo polso 10, dietro la testa 9, di polso 9, mezza 6, larga 4.
+- `sonda-rotazione-tiro`, spalle nel secondo prima del rilascio (mediana / 90%, gradi al secondo):
+
+  | Tiri | v1.09 | v1.11 |
+  |---|---:|---:|
+  | tutti | 627 / 843 (154) | 590 / 844 (152) |
+  | **tiro di polso** | **329 / 1123** (12) | **261 / 695** (16) |
+  | entro 6 m dopo una finta | 477 (1) | 420 / 536 (13) |
+  | oltre 6 m | 623 / 731 (63) | 420 / 709 (61) |
+  | entro 4 m dalla porta | 639 / 955 (39) | 712 / 1010 (40) |
+  | caso peggiore entro 6 m | 1304 | 1033 |
+
+  Il tiro di polso, che nella v1.09 peggiorava per la carica di 0,04 s (busto protetto che non aveva tempo di sciogliersi), ora
+  gira meno di tutti. Entro 4 m dalla porta va un po' peggio: in queste due partite ci sono più tiri dopo la girata (27 contro 17)
+  e meno beduine (1 contro 9), con il fronte del corpo che gira di 108° invece di 56° (mediana) alla velocità della fisica, 630°/s:
+  sono i giri del fronte già nella lista della v1.09 (cambiano il gioco, da decidere con Ale), qui più frequenti perché nel
+  campione ci sono più girate; due partite sono poche per dire se le girate vicino alla porta aumentano davvero.
+«NATURALEZZA»
 
 ## 9. Prova nuova
 `npm run finte-carica` (`tests/finte-carica-v111.mjs`, in CI):
