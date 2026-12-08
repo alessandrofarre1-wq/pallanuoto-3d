@@ -5,10 +5,10 @@ import { Vector3 } from 'three';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
-import { RITMO_ATTACCO } from './taratura.js';
+import { FINTA_DIETRO, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
-import { FINTA_AMPIEZZA, FINTA_RITMO, FIRMA, firma, firmaFinta, versoFinta } from './finte.js';
+import { FINTA_AMPIEZZA, FINTA_RITMO, FIRMA, firma, fintaDi, firmaFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO } from './finta-movimento.js';
 import { ALZATA, clamp, dist, gauss, rnd } from './costanti.js';
 import { manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
@@ -46,13 +46,19 @@ export function startAct(p,kind,wind,fn,aim){
   // fabbrica del giocatore (firmaFinta, versoFinta, FINTA_FIRMA): di lato da destra verso sinistra attraverso il corpo (per un mancino
   // al contrario), di lato verso l'esterno, oppure avanti e indietro (lato 0); con la levetta il giocatore sceglie il palo.
   // Il gesto successivo parte solo a braccio tornato carico più FINTA_RITMO.attesa (p.fintaPronto: ia.js aiCarrier, controllo.js).
-  let largo=null, recupero=0.36;
+  let largo=null, recupero=0.36, ferma=0, piegato;
   if(kind==='fake'){
     const A=FINTA_AMPIEZZA, forzata=typeof window!=='undefined'?window.__formaFinta:null;      // forma scelta a mano: solo strumenti e prove
-    const vicino=clamp((A.vicino-Math.hypot(gx-p.x,p.z))/2,0,1);
-    largo=forzata?.largo??clamp(firmaFinta(p.scheda).largo+(rnd()-0.5)*A.varia-A.stretta*vicino,0,1);
+    const vicino=clamp((A.vicino-Math.hypot(gx-p.x,p.z))/2,0,1), st=fintaDi(p);
+    let base=firmaFinta(p.scheda).largo;
+    // v1.10 (stile «mista», Ale: «chi mischia i due movimenti»): una finta larga e lenta a braccio teso, la successiva stretta e veloce a
+    // braccio piegato, e così via; la prima del possesso a caso
+    if(st.mista){ p.mistaLarga=(p.fakeCount||0)?!p.mistaLarga:rnd()<0.5; base=st.mista[p.mistaLarga?1:0]; piegato=!p.mistaLarga; }
+    largo=forzata?.largo??clamp(base+(rnd()-0.5)*A.varia-A.stretta*vicino,0,1);
     wind=Math.max(wind,FINTA_MOVIMENTO.anticipazione+A.preparazione*largo);
-    recupero=FINTA_MOVIMENTO.recupero+A.ritorno*largo;
+    // v1.10 (stile «dietro la testa», FINTA_DIETRO): a fine accenno la palla resta quasi ferma «ferma» secondi, poi il ritorno
+    if(st.ferma) ferma=FINTA_DIETRO.ferma;
+    recupero=FINTA_MOVIMENTO.recupero+A.ritorno*largo+ferma;
   }
   const frusta = kind==='fake'?FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo:kind==='pass' ? 0.09 : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
   let pronto;
@@ -65,7 +71,7 @@ export function startAct(p,kind,wind,fn,aim){
     p.fintaLatoGesto=lato; p.fintaLatoVoluto=0; if(lato) p.ultimoLatoFinta=lato;
     pronto=wind+frusta+recupero+FINTA_RITMO.attesa; p.fintaPronto=game.time+pronto;
   }
-  p.act={t:0,kind,wind,frusta,recupero,largo,pronto,fn,aim,done:false,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,pronto,fn,aim,done:false,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
 }
 // tiri del centroboa spalle alla porta
@@ -75,6 +81,11 @@ export function updateActs(dt){
     const a=p.act; if(!a) continue;
     a.t+=dt;
     if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play'){controllaInterferenza(p);a.fn();} }
+    // v1.10 (FINTA_CARICA, ia.js): nella finta dentro la carica il tiro parte da solo a metà del ritorno del braccio, senza una nuova
+    // decisione; se nel frattempo il tiro non è più possibile (pressione, possesso perso) il computer torna a decidere
+    const poi=a.poi;
+    if(poi&&a.done&&!poi.fatto&&p.act===a&&a.t>=a.wind+a.frusta+poi.dopo){ poi.fatto=true;
+      if(ball.holder===p&&game.state==='play'){ p.act=null; p.fintaPronto=0; poi.via(); continue; } }
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }

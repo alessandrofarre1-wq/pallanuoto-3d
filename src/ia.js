@@ -7,16 +7,16 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { FINALE, RITMO_ATTACCO as RA } from './taratura.js';
+import { CARICHE, FINALE, FINTA_CARICA, RITMO_ATTACCO as RA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
-import { FINTA_LATO, fintaDi, fintaLatoAttiva } from './finte.js';
+import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
 import { doFake, falloSenzaPalla, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
 import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { bestPassTarget, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
+import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -908,8 +908,34 @@ function pausaFinta(p,f){ p.decideT=f.pausa[0]+rnd()*(f.pausa[1]-f.pausa[0]); }
 function chiudiFinta(p,f,dGoal){
   // v0.88: la palombella dopo la finta (stile di bomba) solo quando il portiere è fuori dai pali (controfuga.js); altrimenti il tiro
   if(f.seguito==='lob'&&!p.isGK&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')){ palombella(p,null); return; }
-  if(f.seguito==='polso'){ startAct(p,'polso',0.04,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
+  if(f.seguito==='polso'){ startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
   aiShoot(p,0.6+rnd()*0.4,false);
+}
+// FINTA NELLA CARICA (v1.10, FINTA_CARICA in taratura.js; Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della
+// palla»; «attualmente il giocatore che prende la palla in mano per tirare non finta»). Chi ha deciso di tirare con tempo e spazio alza la
+// palla, finta nel suo stile e tira a metà del ritorno del braccio, senza fermarsi a decidere di nuovo (prima: o tirava subito, o fintava
+// e poi aspettava FINTA_RITMO.attesa e una nuova decisione, che spesso diventava un passaggio). Il tiro è quello del suo seguito.
+function fintaNellaCarica(p,power){
+  const F=FINTA_CARICA, t=p.team;
+  if(p.isGK||p.fakeCount||game.penalty===p||!F.motivi.includes(p.motivoTiro)||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return false;
+  const gx=goalX(t), dGoal=Math.hypot(gx-p.x,p.z);
+  if(dGoal>F.lontano||pianoAttacco(t).chiusura<F.tempo||diSchiena(shotKind(p))) return false;
+  for(const o of other(t).players) if(!o.excluded&&!o.isGK&&dist(o,p)<F.spazio) return false;
+  const ax=gx-p.x, az=-p.z, l=Math.hypot(ax,az)||1;
+  if(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))>F.giro) return false;
+  if(rnd()>=(F.quota[stileFinta(p.scheda)]??0)) return false;
+  const f=fintaDi(p);
+  if(!startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p))) return false;
+  const a=p.act, ritorno=a.recupero-a.ferma;
+  a.combo=true;
+  a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{
+    const carica=Math.max(F.tiro,ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
+    if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta}));
+    if(f.seguito==='lob'&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')) return palombella(p,null);
+    return startAct(p,shotKind(p),carica,()=>doShoot(p,power,false,null));
+  } };
+  p.tiriConFinta=(p.tiriConFinta||0)+1;      // per le sonde
+  return true;
 }
 export function aiShoot(p,power,lob){
   // v0.88 (Ale): dentro l'area il tiro lo sceglie la situazione, come per il giocatore (controfuga.js sceltaTiroArea): palombella con il
@@ -929,8 +955,9 @@ export function aiShoot(p,power,lob){
     });
     return;
   }
+  if(!lob&&fintaNellaCarica(p,power)) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
-  if(r<0.14) startAct(p,'polso',0.04,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso
+  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso (v1.10: carica 0,04 → CARICHE.polso)
   else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}));                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
 }
@@ -939,7 +966,7 @@ export function aiPass(p,m){
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<RA.rischioPassaggio;
   if(!passabile())return false;
-  return startAct(p,'pass',0.08,()=>{
+  return startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.10: carica 0,08 → CARICHE.passaggio
     // Una consegna difensiva o un taglio può cambiare la situazione durante
     // la preparazione. Non servire un entrante ancora lontano solo perché
     // era un appoggio valido prima che cominciasse a nuotare.

@@ -3,6 +3,7 @@ export const FINTA_MOVIMENTO=Object.freeze({anticipazione:.16,frusta:.18,recuper
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function impulsoFinta(a){
   if(a?.kind!=='fake')return 0;
-  const avanti=a.wind+a.frusta;
-  return a.t<=avanti?ease(a.t/avanti):1-ease((a.t-avanti)/(a.recupero??FINTA_MOVIMENTO.recupero));
+  // v1.10: la finta dietro la testa resta a fine accenno a.ferma secondi prima del ritorno (FINTA_DIETRO in taratura.js)
+  const avanti=a.wind+a.frusta, ferma=a.ferma||0;
+  return a.t<=avanti?ease(a.t/avanti):1-ease((a.t-avanti-ferma)/Math.max(.05,(a.recupero??FINTA_MOVIMENTO.recupero)-ferma));
 }
