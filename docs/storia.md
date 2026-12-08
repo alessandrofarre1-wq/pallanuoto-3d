@@ -33,22 +33,39 @@ portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno
 26 px invece di 8; sprint da tastiera su S; Opzioni → Prova dei tasti per i controller (`prova-tasti.js`). File: `taratura.js`,
 `ia.js`, `tiri.js`, `finte.js`, `regole.js`, `fisica.js`, `finta-movimento.js`, `controllo.js`, `input.js`, `grafica/pose.js`,
 `main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v111.mjs` (`npm run
-finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica.
+finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica;
+prove adeguate `tests/finte-v085.mjs`, `tests/finte-v087.mjs`, `tests/ritmo-v094.mjs`.
 Nella prima prova la finta nella carica non partiva mai: `startAct` risponde solo «rifiutato» (`false`) e il controllo `!startAct`
 scambiava il «fatto» per un rifiuto. Poi, in partita, partiva in 1 tiro su 164: valeva solo per i tiri «con calma», che non ci sono
 quasi mai (dal perimetro con tempo si tira a fine azione o dopo un passaggio che libera), con nessuno entro 2,2 m (mediana
 dell'avversario più vicino 1,44 m) e dopo la finta separata.
+Dal primo giro delle prove (106 riusciti e 5 falliti su 111; nessuna asserzione cambiata): nella controfuga 1 contro 0 e in
+vantaggio senza nessuno davanti la scelta generica del tiro non parte più da 6-8 m (`VANTAGGIO.punta` 4,6 m, `VANTAGGIO.unoZero`
+5,4 m, salvo un difensore che raggiunge da dietro; prima finta e tiro da 6,7 m, ora palombella da 6,8 m con il portiere uscito); in
+ripartenza chi porta palla oltre 12 m dalla porta resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti
+(`contropiedePortatore`) e chi gli sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio (`scattoUtile`; un
+compagno entro 2,5 m in 28 istanti su 123 → 0; su 30 semi la scena falliva 19 volte, ora 0, nella v1.09 15); `finte` misura
+le regole dei 70 e degli 85 su 100 (v0.87) con gli stili «di spalla» e «mezza» (gli stili di Ale hanno verso o braccio fissi) e
+`finte-mano` accetta «braccio teso e piegato» della mista; `ritmo-attacco` gioca i due finali dopo una partita nuova ciascuno (il secondo
+ereditava dal primo un espulso sostituito dal pozzetto; v1.11 tira dopo 6,0 s, la v1.09 dopo 12,9 s; su 40 semi isolati in tempo
+29 contro 32, margine del caso); `telecronaca-densita` passa senza modifiche (nella prima build nessuna frase «tiro» in 120 s).
 
-Numeri (16 partite ITA–HUN, v1.09 → v1.11; vero): gol a squadra 16,6 → 15,7 (13,3), tiri 40,3 → 38,6 (33), tiri in gol 41,2 →
-40,7% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 12,9, espulsioni 14,7 → 12,7 (11), superiorità 46,9 → 49,9% (52%),
-azioni 73,9 → 71,7 (50), parità 14,1 → 14,4 s (21), tiro sbagliato in parità 27,5 → 29,1% (32%), palla in mano prima del
-passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15 (con la prima versione della finta nella carica gol 14,3, tiri in gol 36,5% e
-parate 14,7: il portiere parava di più i tiri di polso più lenti). Sonde (2 partite): tiri del computer dopo una finta nello stesso possesso 3% → 14%, con la finta nella carica 0 → 12% (fine azione 10 su 31, dopo un passaggio che libera 6 su 13, superiorità 3 su 7, sirena 0 su 26); spalle prima del tiro di polso 329/1123 → 261/695°/s (mediana/90%), entro 4 m 639/955 → 712/1010 (più girate nel campione); scatti del corpo disegnato 2170 → 988 (palla nel passaggio 1374 → 248); gol del centroboa 23,2% → 20,3% dei gol nelle 16 partite. Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+Numeri (16 partite ITA–HUN sulla build finale, v1.09 → v1.11; vero): gol a squadra 16,6 → 15,8 (13,3), tiri 40,3 → 39,4
+(33), tiri in gol 41,2 → 40,0% (40%), tiri nello specchio 74,6 → 75,3%, parate 13,5 → 13,9 (sui tiri nello specchio 44,8 →
+46,9%), espulsioni 14,7 → 13,6 (11), superiorità 46,9 → 46,3% (52%), rigori 2,1 → 1,8 (1,8), azioni 73,9 → 72,3 (50), parità
+14,1 → 14,3 s (21), tiro sbagliato in parità 27,5 → 28,8% (32%), palla in mano prima del passaggio 1,07 → 1,14 s; voci a posto 8
+→ 8 su 15; gol dal perimetro 18,6 → 22,8%, dal centroboa 23,2 → 20,8%. Con la prima versione della finta nella carica gol 14,3,
+tiri in gol 36,5% e parate sui tiri nello specchio 50,7% (il portiere parava di più i tiri di polso più lenti); senza le
+correzioni del primo giro di prove gol 15,7, tiri in gol 40,7%, superiorità 49,9%, 9 voci a posto (dentro la variazione tra
+due gruppi di 16 partite). SONDE_STORIA Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
 
 Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
 di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
 giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
-finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px. «VERIFICHE_STORIA» Non fatto:
+finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px; verso della finta 70 volte su
+100 per tutti → per gli stili senza verso fisso; tiro e finta senza nessuno davanti da 6-8 m → da 4,6 m (5,4 m nel 1 contro 0);
+chi porta palla in ripartenza nella corsia del compagno davanti → 2,4 m di lato; scatta solo chi guadagna un vantaggio (v0.67,
+scelta di Ale) → anche chi sta davanti a chi porta palla (da confermare con Ale). «VERIFICHE_STORIA» Non fatto:
 il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); sprint su S da confermare; tasti del Backbone da provare
 in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.15); quote delle finte, salto del portiere e
 parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.12 (F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).

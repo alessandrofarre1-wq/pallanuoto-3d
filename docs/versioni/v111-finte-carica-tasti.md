@@ -150,40 +150,45 @@ ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `co
   Mentre è aperta il controller non comanda il gioco.
 
 ## 8. Misure dopo
-`npm run taratura -- --partite=16` sulla build finale, stessi semi della misura di partenza (ITA–HUN, 480 s per tempo); nella
-colonna «prima prova» la build con la prima versione della finta nella carica (§3: quasi mai in partita):
+`npm run taratura -- --partite=16` sulla build finale, stessi semi della misura di partenza (ITA–HUN, 480 s per tempo). Nella
+colonna «prima prova» la build con la prima versione della finta nella carica (§3: quasi mai in partita), in «senza §10» la build
+con la finta nella carica che funziona ma senza le correzioni emerse nelle prove (§10: controfuga, vantaggio e ripartenza):
 
-| Voce | v1.09 | prima prova | v1.11 | Vero |
-|---|---:|---:|---:|---:|
-| tiri a squadra | 40,3 | 39,0 | 38,6 | 33 |
-| gol a squadra | 16,6 | 14,3 | 15,7 | 13,3 |
-| tiri in gol | 41,2% | 36,5% | **40,7%** | 40% |
-| tiri nello specchio | 74,6% | 74,1% | 74,1% | |
-| parate a squadra | 13,5 | 14,7 | 12,9 | |
-| espulsioni a squadra | 14,7 | 12,5 | 12,7 | 11 |
-| espulsioni dalla lotta al centro | 65,0% | 68,1% | 67,2% | 66% |
-| superiorità trasformate | 46,9% | 47,4% | **49,9%** | 52% |
-| rigori a partita | 2,1 | 2,3 | 2,2 | 1,8 |
-| azioni a partita | 73,9 | 70,8 | 71,7 | 50 |
-| parità: durata | 14,1 s | 14,5 s | 14,4 s | 21 s |
-| parità: gol | 16,6% | 13,8% | 15,9% | 6-19% |
-| parità: tiro sbagliato | 27,5% | 32,2% | 29,1% | 32% |
-| parità: palla persa | 14,1% | 12,5% | 15,1% | 20% |
-| parità: fallo in attacco | 13,0% | 15,2% | 13,7% | 15% |
-| parità: espulsione procurata | 24,7% | 21,4% | 21,4% | 22% |
-| palla in mano prima del passaggio | 1,07 s | 1,15 s | 1,15 s | 0,6-1 s |
+| Voce | v1.09 | prima prova | senza §10 | v1.11 | Vero |
+|---|---:|---:|---:|---:|---:|
+| tiri a squadra | 40,3 | 39,0 | 38,6 | 39,4 | 33 |
+| gol a squadra | 16,6 | 14,3 | 15,7 | 15,8 | 13,3 |
+| tiri in gol | 41,2% | 36,5% | 40,7% | **40,0%** | 40% |
+| tiri nello specchio | 74,6% | 74,1% | 74,1% | 75,3% | |
+| parate a squadra | 13,5 | 14,7 | 12,9 | 13,9 | |
+| parate sui tiri nello specchio | 44,8% | 50,7% | 45,1% | 46,9% | |
+| espulsioni a squadra | 14,7 | 12,5 | 12,7 | 13,6 | 11 |
+| espulsioni dalla lotta al centro | 65,0% | 68,1% | 67,2% | 64,1% | 66% |
+| superiorità trasformate | 46,9% | 47,4% | 49,9% | 46,3% | 52% |
+| rigori a squadra | 2,1 | 2,3 | 2,2 | **1,8** | 1,8 |
+| azioni a partita | 73,9 | 70,8 | 71,7 | 72,3 | 50 |
+| parità: durata | 14,1 s | 14,5 s | 14,4 s | 14,3 s | 21 s |
+| parità: gol | 16,6% | 13,8% | 15,9% | 16,0% | 6-19% |
+| parità: tiro sbagliato | 27,5% | 32,2% | 29,1% | 28,8% | 32% |
+| parità: palla persa | 14,1% | 12,5% | 15,1% | 13,7% | 20% |
+| parità: fallo in attacco | 13,0% | 15,2% | 13,7% | 14,4% | 15% |
+| parità: espulsione procurata | 24,7% | 21,4% | 21,4% | 23,0% | 22% |
+| palla in mano prima del passaggio | 1,07 s | 1,15 s | 1,15 s | 1,14 s | 0,6-1 s |
 
-Voci a posto 8 → 9 su 15. Italia 13,4 → 12,3 gol, Ungheria 19,8 → 19,1. Con la prima prova i tiri nello specchio erano gli
-stessi ma il portiere parava di più (14,7 a squadra) e i tiri in gol erano scesi al 36,5%, probabilmente perché il tiro di polso
-non parte più dopo 0,04 s e il portiere ha il tempo di mettersi. Con la finta nella carica in un tiro su otto il portiere abbocca
-più spesso e para meno (12,9): tiri in gol 40,7%, come nelle partite vere, e superiorità trasformate 49,9% (vero 52%). I gol restano
-alti (15,7 contro 13,3) perché si tira troppo (38,6 contro 33) in troppe azioni (71,7 contro 50): è il ritmo dell'attacco, la
-proposta della tattica in parità ancora da decidere con Ale. Nessuna nuova taratura. La palla in mano prima del passaggio si
-allunga di 0,08 s (le cariche).
+Voci a posto 8 su 15, le stesse della v1.09 (nella build senza §10 erano 9: anche la palla persa in parità, al 15,1%, era dentro
+i limiti; ora è al 13,7%, troppo bassa come nella v1.09). Italia 13,4 → 13,4 gol, Ungheria 19,8 → 18,1. Con la prima prova
+i tiri nello specchio erano gli stessi ma il portiere ne parava di più (50,7% contro 44,8%) e i tiri in gol erano scesi al 36,5%,
+probabilmente perché il tiro di polso non parte più dopo 0,04 s e il portiere ha il tempo di mettersi. Con la finta nella carica
+in un tiro su otto il portiere abbocca più spesso e torna a parare come nella v1.09 (45,1% e 46,9%): tiri in gol 40,0%, come nelle
+partite vere. Tra la build senza §10 e la finale le differenze (superiorità 49,9 → 46,3%, parate 12,9 → 13,9, espulsioni 12,7
+→ 13,6) sono dentro la variazione nota tra due gruppi di 16 partite: le correzioni del §10 toccano solo controfughe e ripartenze.
+I gol restano alti (15,8 contro 13,3) perché si tira troppo (39,4 contro 33) in troppe azioni (72,3 contro 50): è il ritmo
+dell'attacco, la proposta della tattica in parità ancora da decidere con Ale. Nessuna nuova taratura. La palla in mano prima
+del passaggio si allunga di 0,07 s (le cariche).
 
-Nei gol, per tipo (16 partite): centroboa 23,2% → 20,3%, rigori 7,9% → 10,6%, perimetro 18,6% → 19,7%, superiorità 41,4% →
-40,2%, entrate 8,9% → 9,0%. Meno gol del centroboa, probabilmente perché il passaggio al centro parte 0,07 s più tardi (anche le
-palle perse in parità crescono, 14,1% → 15,1%): da tenere d'occhio.
+Nei gol, per tipo (16 partite, v1.09 → v1.11): perimetro 18,6% → 22,8%, centroboa 23,2% → 20,8%, superiorità 41,4% → 39,9%,
+entrate 8,9% → 8,3%, rigori 7,9% → 7,7%, controfuga 0 → 0,4%. Più gol dal perimetro, dove parte la finta nella carica, e meno dal
+centroboa (anche senza §10: 20,3%), forse perché il passaggio al centro parte 0,07 s più tardi: da tenere d'occhio.
 
 **Sonde in partita** (2 partite, gli stessi semi delle misure di partenza; la partita cambia, quindi i momenti non sono gli stessi):
 - `sonda-finte`: finte del computer 113 → 129 (28,3 → 32,3 a squadra a partita). **Tiri del computer dopo almeno una finta nello
