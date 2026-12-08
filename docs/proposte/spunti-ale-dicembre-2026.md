@@ -10,16 +10,16 @@ già nel gioco, cosa resta da fare e cosa tocca; in fondo c'è l'ordine proposto
 
 | | Spunto | Versione proposta | Stato |
 |---|---|---|---|
-| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.10 | da fare |
-| B | TIRO e SPRINT più distanti sul touch | v1.10 | da fare |
+| A | Cariche più lunghe con finte durante la carica; stili di finta per giocatore | v1.10 | fatto nella v1.10 (il tocco di TIRO resta un tiro rapido: da decidere con Ale) |
+| B | TIRO e SPRINT più distanti sul touch | v1.10 | fatto nella v1.10 (da 8 a 26 px) |
 | C | Tattica di attacco e difesa nella scheda «Tattica»; in campo solo schemi e un tasto a comparsa per la boa | v1.12 | da fare |
 | D | Menu tra un tempo e l'altro e al time-out: statistiche, cambi, tattica | v1.12 | da fare |
 | E | Telecronaca: commento tecnico che non si interrompe, più frasi, meno pause | in parallelo | da decidere con Ale |
 | F | Dopo un fallo da espulsione niente tiro diretto dentro i 6 metri | v1.11 | da fare |
 | G | «Alza e tira» dopo un fallo semplice fuori dai 6 metri | v1.11 | da fare |
 | H | Rigore «arcade» con l'inquadratura sulla porta | v1.13 | da fare |
-| I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.10 (prova dei tasti), v1.14 | da fare |
-| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.10 (Shift), v1.14 | da fare |
+| I | Controller tipo Backbone (BB-02 e simili): comandi pensati per il gamepad, anche con combinazioni di tasti | v1.10 (prova dei tasti), v1.14 | prova dei tasti fatta nella v1.10 (Opzioni → Prova dei tasti); comandi nella v1.14 |
+| J | Tastiera del PC: tasti da sistemare; lo sprint su Shift fa aprire al sistema la finestra dei tasti permanenti | v1.10 (Shift), v1.14 | sprint su S nella v1.10 (da confermare con Ale); il resto nella v1.14 |
 
 ## A. Cariche più lunghe e finte durante la carica
 **Ale:** «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il giocatore che prende la
@@ -249,8 +249,8 @@ provoca un alert per lo shortcut e da fastidio al gioco»
 E (telecronaca) va in parallelo, appena Ale dà l'ok alle nuove voci; può farla Codex.
 
 ## Prima di ripartire (martedì 8 dicembre, dalle 8)
-- **PR #92 (v1.09):** prove automatiche verdi. Se Ale la unisce prima, la v1.10 parte pulita da `main`; altrimenti finirebbe nella
-  stessa PR.
+- **PR #92 (v1.09):** era già stata unita da Ale il 5 dicembre (il 7 dicembre avevo scritto per errore che andava ancora unita); la
+  v1.10 parte da `main` su un ramo nuovo, `claude/v110-finte-tasti-179671412117013`.
 - Scaricare `main` e i rami `codex/*` e leggere le PR aperte (regola di `CLAUDE.md`).
 - Fare la misura di partenza della v1.10 prima di cambiare: `taratura` da 16 partite con `--salva`, `sonda-naturalezza`,
   `sonda-rotazione-tiro`, `sonda-finte`.
