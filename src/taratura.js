@@ -255,12 +255,17 @@ export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
 // giocatore che prende la palla in mano per tirare non finta»). Il computer che ha deciso di tirare con tempo e spazio (uno dei
 // «motivi», entro «lontano» m dalla porta, nessun avversario di movimento entro «spazio» m, almeno «tempo» s di possesso e di periodo,
 // nessuna finta prima nel possesso, giro verso la porta sotto «giro» rad) alza la palla e finta nel suo stile «quota» volte su cento
-// (per stile, finte.js); il tiro parte da solo a metà del ritorno del braccio («ritorno»; dopo la pausa a palla ferma della finta dietro
-// la testa), senza una nuova decisione né FINTA_RITMO.attesa: la seconda metà del ritorno è la carica del tiro (almeno «tiro» s).
-// Durante questa finta il corpo si gira come nel tiro (GIRO_TIRO). Gli altri tiri restano come prima (in aiCarrier la finta separata
-// prima della metà dei tiri con tempo). Non sono misure reali.
-export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze(['pazienza','libero','superiorita','nessuno davanti']), lontano:9,
-  spazio:2.2, tempo:3, giro:1.2, ritorno:0.5, tiro:0.1,
+// (per stile, finte.js) per il peso del motivo; il tiro parte da solo a metà del ritorno del braccio («ritorno»; dopo la pausa a palla
+// ferma della finta dietro la testa), senza una nuova decisione né FINTA_RITMO.attesa: la seconda metà del ritorno è la carica del tiro
+// (almeno «tiro» s). Durante questa finta il corpo si gira come nel tiro (GIRO_TIRO). Viene prima della finta separata seguita da una
+// nuova decisione (aiCarrier), che resta quando questa non si può fare o lo stile non la vuole. Motivi: in partita (sonda-finte, 2
+// partite) quasi tutti i tiri dal perimetro con tempo sono di «fine azione» (ultimi 4,5 s del possesso: 26 tiri su 164 più 32 decisioni
+// di tiro su 40 nel ramo della pazienza) o subito dopo un passaggio che ha liberato il tiratore («liberato», 22 su 164: qui a metà quota,
+// perché chi riceve libero spesso tira subito); con i soli «pazienza», «libero», «superiorita» e «nessuno davanti» e «spazio» 2,2 m la
+// finta nella carica partiva in 1 tiro su 164. «spazio» 1,5 m come la finta (regole.js doFake: chi è più vicino di 1,5 m e non abbocca
+// prova a rubare). Non sono misure reali.
+export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.5 }),
+  lontano:9, spazio:1.5, tempo:3, giro:1.2, ritorno:0.5, tiro:0.1,
   quota:Object.freeze({ dietro:0.85, mista:0.5, raffica:0.5, larga:0.5, polsoTeso:0.4, polso:0.4, mezza:0.55, bomba:0.35, spalla:0.25 }) });
 // FINTA CON LA PALLA DIETRO LA TESTA (v1.10, Ale: «chi utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi
 // bloccando la palla prima del tiro per far "saltare il portiere")»; stile «dietro» in finte.js): il braccio va avanti come nel tiro e

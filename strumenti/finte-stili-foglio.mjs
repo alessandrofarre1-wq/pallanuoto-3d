@@ -42,7 +42,7 @@ const prepara = stile => pg.evaluate(stile => {
   for (const q of A.players) if (!q.isGK && q !== p) { q.x = gx - A.dir * 10; q.z = (q.i - 3) * 2.4; q.vx = q.vz = 0; }
   gk.x = gx - A.dir * 0.7; gk.z = 0; gk.vx = gk.vz = 0; gk.stunUntil = 0;
   p.scheda = { ...p.scheda, finta: stile }; p.mano = 'D'; p.stunUntil = 0;
-  // un difensore 3 m davanti, di fianco alla linea del tiro (oltre i 2,2 m di FINTA_CARICA.spazio): il tiratore non è libero verso la
+  // un difensore 3 m davanti, di fianco alla linea del tiro (oltre gli 1,5 m di FINTA_CARICA.spazio): il tiratore non è libero verso la
   // porta, così il portiere resta tra i pali (USCITA_PORTIERE) e il computer non lancia la palombella. Il portiere non si tiene.
   // Un cambio della panchina può mettere un altro giocatore al posto 4: lo stile resta quello del foglio
   window.__tieni = () => { if (p.scheda.finta !== stile) p.scheda = { ...p.scheda, finta: stile };

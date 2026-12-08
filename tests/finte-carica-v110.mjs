@@ -122,15 +122,37 @@ prova(dietro.girata <= 6.05, `finta nella carica: il corpo gira al massimo come 
 const raffica = await combo('raffica');
 prova(raffica.finta && raffica.combo && raffica.rilascio && raffica.tiro?.kind === 'polso',
   `stile a raffica: finta e tiro di polso, il suo seguito (${raffica.tiro?.kind}, palla via a ${raffica.rilascio?.t?.toFixed(2)} s)`);
-// finta nella carica solo con tempo e spazio: un difensore a 1,5 m la toglie
+// finta nella carica solo con tempo e spazio: un difensore a 1,2 m la toglie (FINTA_CARICA.spazio 1,5 m: più vicino prova a rubare)
 await prepara(1, false, 'dietro');
 const marcato = await pg.evaluate(() => {
   const H = window.__pallanuoto, t = H.teams[1], p = t.players[4], d = H.teams[0].players[3];
-  d.x = p.x + t.dir * 1.2; d.z = p.z + 0.9; p.motivoTiro = 'pazienza';
+  d.x = p.x + t.dir * 0.96; d.z = p.z + 0.72; p.motivoTiro = 'pazienza';
   window.__rndFisso = 0.01; H.prova.aiShoot(p, 0.8, false); window.__rndFisso = undefined;
   return p.act?.kind ?? null;
 });
-prova(marcato !== 'fake', `con un difensore a 1,5 m il computer tira senza fintare (${marcato})`);
+prova(marcato !== 'fake', `con un difensore a 1,2 m il computer tira senza fintare (${marcato})`);
+// v1.10: il tiro di fine azione (ultimi 4,5 s del possesso), il più frequente dal perimetro, finta nella carica se restano almeno 3 s,
+// anche con il difensore a braccio teso (1,8 m); a meno di 2,5 s (sirena) tira subito. Decide aiCarrier, come in partita.
+const fineAzione = async (secondi, distanza) => {
+  await prepara(1, false, 'dietro');
+  return pg.evaluate(({ secondi, distanza }) => {
+    const H = window.__pallanuoto, g = H.game, t = H.teams[1], p = t.players[4], d = H.teams[0].players[3];
+    d.x = p.x + t.dir * distanza * 0.8; d.z = p.z + distanza * 0.6; d.vx = d.vz = 0;
+    g.shot = secondi; H.ball.holdTime = 0.2;
+    window.__rndFisso = 0.01; window.__salta(1); window.__rndFisso = undefined;
+    const a = p.act, out = { kind: a?.kind ?? null, combo: !!a?.combo, rilascio: null, orologio: null };
+    for (let i = 0; i < 120 && !out.rilascio; i++) {
+      window.__salta(1);
+      if (H.ball.state === 'flight' && H.ball.shooter === p) { out.rilascio = H.ball.kind; out.orologio = +g.shot.toFixed(2); }
+    }
+    return out;
+  }, { secondi, distanza });
+};
+const fine = await fineAzione(4.2, 1.8);
+prova(fine.kind === 'fake' && fine.combo && fine.rilascio === 'shot' && fine.orologio > 0,
+  `fine azione con 4,2 s e il difensore a 1,8 m: finta nella carica e tiro (${fine.kind}${fine.combo ? ', nella carica' : ''}, palla via con ${fine.orologio} s sul cronometro)`);
+const sirena = await fineAzione(2.2, 1.8);
+prova(sirena.kind && sirena.kind !== 'fake' && sirena.rilascio === 'shot', `fine azione con 2,2 s (sirena): tiro senza finta (${sirena.kind})`);
 
 // 3. STILI
 const SQUADRE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/dati/squadre.json'), 'utf8')).squadre;
