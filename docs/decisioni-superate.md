@@ -1,3 +1,20 @@
+## v1.10 — finte nella carica, stili di finta, cariche, tasti
+
+- Cariche da dritti: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s (dal
+  nuoto 0,25 s il passaggio, `CARICHE`); TIRO toccato: braccio carico 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno
+  0,04 s dopo il rilascio.
+- Il computer che tira con calma non finta prima, oppure finta come gesto a sé e poi decide di nuovo a braccio tornato carico più
+  0,2 s (v0.85) → finta nella carica, nel suo stile, e tiro del suo seguito a metà del ritorno del braccio, senza nuova decisione
+  (`FINTA_CARICA`); la regola v0.85 resta per le altre finte.
+- Stile larga: verso e braccio dal marchio di fabbrica → sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso;
+  a raffica: braccio piegato 15 giocatori su 100 → 90; tre stili nuovi (mista, dietro la testa, solo polso) e giocatori ridistribuiti
+  tra nove stili.
+- Braccio della finta dal marchio di fabbrica 85 volte su 100 (v0.87) → in ogni finta negli stili descritti da Ale (`braccioFisso`).
+- Portiere che abbocca a una finta: per 1,1 s para 0,25 in meno → con la finta dietro la testa abbocca una volta e mezza più spesso,
+  per 0,9 s para 0,4 in meno e nel disegno salta (`FINTA_DIETRO`).
+- Sprint da tastiera su Shift → S.
+- TIRO e SPRINT sul touch a 8 px l'uno dall'altro → 26 px.
+
 ## v1.09 — corpo più naturale (solo disegno)
 
 - Dorso disegnato uguale a quello del gioco, che esce in un fotogramma (busto da 33° all'indietro a 27° in avanti in circa 0,1 s) →
