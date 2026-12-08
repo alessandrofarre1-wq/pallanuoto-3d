@@ -719,8 +719,12 @@ ripartenza v1.11, emerse dal primo giro delle prove). Cambia la partita. 16 part
 vero): gol 16,6 → 15,8 (13,3), tiri 40,3 → 39,4 (33), tiri in gol 41,2 → 40,0% (40%), parate sui tiri nello specchio 44,8 → 46,9%
 (con la sola carica più lunga 50,7%), espulsioni 14,7 → 13,6 (11), superiorità 46,9 → 46,3% (52%), rigori 2,1 → 1,8 (1,8), azioni
 73,9 → 72,3 (50), palla in mano prima del passaggio 1,07 → 1,14 s; voci a posto 8 → 8 su 15; gol dal perimetro 18,6 → 22,8%, dal
-centroboa 23,2 → 20,8%. SONDE_CLAUDE Verifiche: VERIFICHE_CLAUDE Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido
-senza finta (vuole che finti anche lui?); sprint su S o un altro tasto; in ripartenza chi sta davanti a chi porta palla nella sua
+centroboa 23,2 → 20,8%. Sonde: finta nella carica nel 5% dei tiri del computer (6 partite;
+9% nelle stesse partite senza le correzioni: cambia chi tira a fine azione, quote per stile da 0,25 a 0,85, stime), tiri dopo una
+finta 3% → 7%; spalle prima del tiro di polso 90% 1123 → 695°/s, scatti del corpo disegnato 2170 → 988. Verifiche: lint PASS; `prove` 106/111 al primo giro, 111/111 sulla build finale;
+iPhone fino a 76/149.480, replay 54/146.786, sei viste 68/146.756; `verifica --partite=0`: azione e viste iPhone diverse per la
+partita cambiata e TIRO/SPRINT più distanti, controllate, riferimenti della v1.00 aggiornati; CI nella PR. Domande aperte ad Ale: il tocco di TIRO resta un tiro rapido
+senza finta (vuole che finti anche lui?); finta nella carica più frequente (alzare le quote)?; sprint su S o un altro tasto; in ripartenza chi sta davanti a chi porta palla nella sua
 corsia scatta per lasciargli spazio anche senza vantaggio (cambia la sua scelta della v0.67: va bene?); provare il Backbone in
 Opzioni → Prova dei tasti e dire quali tasti si accendono. Prossimo: v1.12 (F e G: niente tiro diretto dentro i 6 m dopo
 un'espulsione, «alza e tira» dopo un fallo semplice fuori dai 6 m). Proposte aperte: tattica in parità, esultanza del portiere

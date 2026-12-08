@@ -179,8 +179,9 @@ Voci a posto 8 su 15, le stesse della v1.09 (nella build senza §10 erano 9: anc
 i limiti; ora è al 13,7%, troppo bassa come nella v1.09). Italia 13,4 → 13,4 gol, Ungheria 19,8 → 18,1. Con la prima prova
 i tiri nello specchio erano gli stessi ma il portiere ne parava di più (50,7% contro 44,8%) e i tiri in gol erano scesi al 36,5%,
 probabilmente perché il tiro di polso non parte più dopo 0,04 s e il portiere ha il tempo di mettersi. Con la finta nella carica
-in un tiro su otto il portiere abbocca più spesso e torna a parare come nella v1.09 (45,1% e 46,9%): tiri in gol 40,0%, come nelle
-partite vere. Tra la build senza §10 e la finale le differenze (superiorità 49,9 → 46,3%, parate 12,9 → 13,9, espulsioni 12,7
+che funziona il portiere torna a parare come nella v1.09 (45,1% senza §10 e 46,9% nella finale): tiri in gol 40,0%, come nelle
+partite vere. La finta nella carica (dal 5 al 9% dei tiri, sotto) ne spiega forse una parte; il resto è dentro la variazione tra
+due gruppi di 16 partite. Tra la build senza §10 e la finale le differenze (superiorità 49,9 → 46,3%, parate 12,9 → 13,9, espulsioni 12,7
 → 13,6) sono dentro la variazione nota tra due gruppi di 16 partite: le correzioni del §10 toccano solo controfughe e ripartenze.
 I gol restano alti (15,8 contro 13,3) perché si tira troppo (39,4 contro 33) in troppe azioni (72,3 contro 50): è il ritmo
 dell'attacco, la proposta della tattica in parità ancora da decidere con Ale. Nessuna nuova taratura. La palla in mano prima
@@ -190,14 +191,22 @@ Nei gol, per tipo (16 partite, v1.09 → v1.11): perimetro 18,6% → 22,8%, cent
 entrate 8,9% → 8,3%, rigori 7,9% → 7,7%, controfuga 0 → 0,4%. Più gol dal perimetro, dove parte la finta nella carica, e meno dal
 centroboa (anche senza §10: 20,3%), forse perché il passaggio al centro parte 0,07 s più tardi: da tenere d'occhio.
 
-**Sonde in partita** (2 partite, gli stessi semi delle misure di partenza; la partita cambia, quindi i momenti non sono gli stessi):
-- `sonda-finte`: finte del computer 113 → 129 (28,3 → 32,3 a squadra a partita). **Tiri del computer dopo almeno una finta nello
-  stesso possesso 3% → 14%, con la finta nella carica 0 → 12%** (21 finte nella carica, 20 finite in tiro; dal via della finta al
-  tiro in media 0,64 s). Per motivo del tiro (`window.__logTiri`): fine azione 10 su 31, dopo un passaggio che libera 6 su 13,
-  superiorità 3 su 7, sulla sirena 0 su 26 (come deciso): il 37% dei tiri dal perimetro con tempo. Dopo una finta tra 5 e 7 m il
-  computer tira il 23% delle volte (prima 5%) e passa il 65% (prima 83%). Il «recupero interrotto» (8-32% per stile, prima 0) sono
-  le finte nella carica: il tiro parte a metà del ritorno del braccio, come deciso. Stili in partita: di spalla 29 finte, mista 25,
-  di bomba 24, a raffica 13, solo polso 10, dietro la testa 9, di polso 9, mezza 6, larga 4.
+**Sonde in partita** (stessi semi delle misure di partenza; la partita cambia, quindi i momenti non sono gli stessi): `sonda-finte`
+sulla build finale con 6 partite (v1.09 con 2), rotazione e naturalezza con 2 partite sulla build senza §10 (il §10 non tocca il
+disegno):
+- `sonda-finte`: finte del computer 28,3 → 29,0 a squadra a partita. **Tiri del computer dopo almeno una finta nello stesso possesso
+  3% → 7%, con la finta nella carica 0 → 5%**, circa uno su venti (26 finte nella carica, 96% finite in tiro; dal via della finta al
+  tiro in media 0,63 s). Per motivo del tiro (`window.__logTiri`, 6 partite): fine azione 13 su 87, dopo un passaggio che libera 2 su
+  41, superiorità 8 su 18, sulla sirena 0 su 90 (come deciso). Dopo una finta tra 5 e 7 m il computer tira il 12% delle volte (v1.09
+  5%) e passa il 76% (v1.09 83%); tra 7 e 9 m tira il 9% (3%). Il «recupero interrotto» (4-11% per stile, v1.09 0) sono le finte
+  nella carica: il tiro parte a metà del ritorno del braccio, come deciso. Stili in partita: di spalla 104 finte, di bomba 55, mista
+  49, mezza 47, a raffica 30, solo polso 20, larga 18, di polso 16, dietro la testa 9.
+  Sulla build senza §10, nelle stesse 6 partite, le finte nella carica erano 46 su 506 tiri (9%; la prima misura con 2 partite dava
+  il 12%). Con un contatore temporaneo dei motivi di scarto (solo nello scratchpad, non nel progetto; le partite restano identiche)
+  le due build si fermano sugli stessi controlli: un avversario che ha appena contrastato, meno di 3 s, un avversario entro 1,5 m. La
+  differenza è nel sorteggio della quota dello stile: nei tiri di fine azione lo supera il 57% delle volte nella build senza §10 e il
+  24% nella finale, quindi a fine azione hanno tirato più spesso giocatori con le quote più basse (di spalla 25%, di bomba 35%). Le
+  correzioni del §10 non toccano questa scelta: la frequenza dipende da chi arriva a tirare e dalle quote, che sono stime (§13).
 - `sonda-rotazione-tiro`, spalle nel secondo prima del rilascio (mediana / 90%, gradi al secondo):
 
   | Tiri | v1.09 | v1.11 |
@@ -285,7 +294,22 @@ scadeva (i tiri valgono 1,1 s, regola della v1.05). Con le correzioni dell'attac
 chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca né alla prova.
 
 ## 11. Verifiche
-«VERIFICHE»
+- `npm run lint`: PASS.
+- `npm run prove`: primo giro 106 passi su 111 in 23 minuti (§10); sulla build finale **111 su 111 in 24,0 minuti**. Nessuna
+  asserzione cambiata o allentata; adattate `finte`, `finte-mano` (giocatori che hanno cambiato stile) e `ritmo-attacco` (partita
+  nuova prima di ogni finale); nuova `finte-carica`, anche nella CI.
+- Gambe mai fuori dall'acqua (`aspetto`, partita nella stessa build): 0 campioni su 7395 da dritti, 0 su 5343 in nuotata, 0 su
+  1304 a metà.
+- iPhone, vincoli di Ale (meno di 100 oggetti e 150.000 triangoli): con i due corpi dei cambi 76 / 149.480 (schermo grande) e
+  76 / 149.477 (piccolo); replay del gol al massimo 54 / 146.786; sei viste dell'`aspetto` (`--no-build --solo-foto`) PASS, al
+  massimo 68 / 146.756.
+- `npm run verifica -- --partite=0`: qualità (13) e tornei (17) PASS; menu e sprint iniziale entro la tolleranza (0,01% e
+  0,00%); azione, iPhone piccolo e iPhone orizzontale diversi dal riferimento (46%, 23%, 25%). Controllati uno per uno: stessi
+  istanti con i giocatori in altri punti, perché la partita cambia già nella prima ripartenza (nella foto dell'azione, a 2:45,
+  nel riferimento l'Ungheria aveva appena segnato, ora è 0-0 con l'azione in corso), e TIRO e SPRINT più distanti (CAMBIA e
+  CONTRASTA fermi). I riferimenti, della v1.00, sono stati aggiornati con `npm run verifica:aggiorna -- --partite=0`; rifatta la
+  verifica, cinque immagini identiche ai nuovi riferimenti.
+- Le sei partite standard della verifica girano una volta sola, nella CI della PR.
 
 ## 12. Decisioni superate
 - Cariche: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s da dritti (dal
@@ -316,6 +340,10 @@ chiamate contro 7 della telecronaca di prima). Nessuna modifica alla telecronaca
 - **Sprint su S**: *va bene, o preferisce un altro tasto?* Il resto della tastiera (spunto J) è nella v1.15.
 - **Backbone**: *aprire Opzioni → Prova dei tasti con il controller collegato e dire (o mandare una foto) quali tasti si
   accendono.* I comandi del controller sono nella v1.15 (spunto I).
+- **Quante finte nella carica**: nella versione finale il computer finta nella carica in circa 1 tiro su 20 (5%; nei tiri di fine
+  azione 1 su 7). Le quote per stile sono stime (dietro la testa 85%, mezza 55%, larga, a raffica e mista 50%, di polso 40%, di bomba
+  35%, di spalla 25%) e gli stili più frequenti in partita sono proprio di spalla e di bomba. *Domanda: le vuole più frequenti?*
+  Basta alzare le quote, per esempio tutte almeno al 50%.
 - Le quote delle finte per stile, il salto del portiere e quanto para meno sono stime, non misure di partite vere.
 - La finta nella carica non vale sui tiri sulla sirena (meno di 2,5 s), al volo, sulle occasioni chiare, in entrata e del
   centroboa: lì si tira subito come prima.

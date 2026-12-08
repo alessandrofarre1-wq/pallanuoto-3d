@@ -57,7 +57,12 @@ Numeri (16 partite ITA–HUN sulla build finale, v1.09 → v1.11; vero): gol a s
 → 8 su 15; gol dal perimetro 18,6 → 22,8%, dal centroboa 23,2 → 20,8%. Con la prima versione della finta nella carica gol 14,3,
 tiri in gol 36,5% e parate sui tiri nello specchio 50,7% (il portiere parava di più i tiri di polso più lenti); senza le
 correzioni del primo giro di prove gol 15,7, tiri in gol 40,7%, superiorità 49,9%, 9 voci a posto (dentro la variazione tra
-due gruppi di 16 partite). SONDE_STORIA Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+due gruppi di 16 partite). Sonde: finte (6 partite sulla build finale, v1.09 2): tiri del computer dopo una finta nello stesso possesso 3% → 7%, con
+la finta nella carica 0 → 5% (fine azione 13 su 87, dopo un passaggio che libera 2 su 41, superiorità 8 su 18, sirena 0 su 90;
+nelle stesse 6 partite senza le correzioni 9%: stessi controlli, cambia lo stile di chi tira a fine azione e le quote per stile
+sono stime); rotazione e naturalezza (2 partite sulla build senza le correzioni, che non toccano il disegno): spalle prima del
+tiro di polso 329/1123 → 261/695°/s (mediana/90%), entro 4 m 639/955 → 712/1010 (più girate nel campione); scatti del corpo
+disegnato 2170 → 988 (palla nel passaggio 1374 → 248). Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
 
 Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
 di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
@@ -65,8 +70,14 @@ giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli st
 finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px; verso della finta 70 volte su
 100 per tutti → per gli stili senza verso fisso; tiro e finta senza nessuno davanti da 6-8 m → da 4,6 m (5,4 m nel 1 contro 0);
 chi porta palla in ripartenza nella corsia del compagno davanti → 2,4 m di lato; scatta solo chi guadagna un vantaggio (v0.67,
-scelta di Ale) → anche chi sta davanti a chi porta palla (da confermare con Ale). «VERIFICHE_STORIA» Non fatto:
-il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); sprint su S da confermare; tasti del Backbone da provare
+scelta di Ale) → anche chi sta davanti a chi porta palla (da confermare con Ale). Verifiche: lint PASS; `prove` 106/111 al primo
+giro (corretti attacco e ripartenza, adattate tre prove senza allentare asserzioni), poi 111/111 in 24,0 minuti sulla build
+finale; gambe 0/7395, 0/5343, 0/1304; iPhone con i cambi 76/149.480, replay fino a 54/146.786, sei viste dell'`aspetto` PASS
+(al massimo 68/146.756); `verifica --partite=0`: azione e due viste iPhone diverse dal riferimento (46%, 23%, 25%) per la partita
+cambiata già nella prima ripartenza e per TIRO e SPRINT più distanti, controllate, riferimenti della v1.00 aggiornati e verifica
+rifatta identica; sei partite una volta nella CI della PR. Non fatto:
+il tocco di TIRO resta un tiro rapido senza finta (da confermare con Ale); finta nella carica in circa 1 tiro su 20 (quote da
+alzare se Ale la vuole più frequente); sprint su S da confermare; tasti del Backbone da provare
 in Opzioni → Prova dei tasti (comandi del controller e resto della tastiera nella v1.15); quote delle finte, salto del portiere e
 parata in meno sono stime; FPS su iPhone da provare con `?fps`; prossimo v1.12 (F e G). [Rapporto](versioni/v111-finte-carica-tasti.md).
 
