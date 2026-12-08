@@ -53,7 +53,10 @@ export const OCCASIONE_PALESE=Object.freeze({ distanza:5, angolo:0.7, spazio:2.2
 // meno di «raggiunto» m); con un difensore davanti tira entro «punta» m dopo 0,5 s; passa solo in avanti (compagno più vicino alla porta
 // di almeno «avanti» m e libero di almeno «libero» m) quando il difensore gli viene addosso (entro «attacca» m), mai indietro.
 // Misura prima: in queste situazioni tirava 2 volte su 7; i passaggi andavano a chi stava a 8,9 m, più lontano di lui (7,8 m).
-export const VANTAGGIO=Object.freeze({ eta:10, tiro:7, avanti:1, libero:1.8, attacca:2.5, punta:4.6, raggiunto:1.6 });
+// v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la finta che la precede) non parte prima di
+// «punta» m, nel 1 contro 0 della controfuga (`contropiedePortatore` in ia.js: finta e tiro) prima di «unoZero» m, salvo un difensore
+// che raggiunge da dietro (entro «raggiunto» m); prima poteva partire per caso già da 6-8 m.
+export const VANTAGGIO=Object.freeze({ eta:10, tiro:7, avanti:1, libero:1.8, attacca:2.5, punta:4.6, raggiunto:1.6, unoZero:5.4 });
 // UOMO IN PIÙ CHE SI MUOVE (v0.92, Ale: «sull'uomo in più quasi non fanno schemi e anche l'AI del mio attacco: lo schema non parte o se
 // parte i movimenti sono impercettibili»). Misura prima (sonda-schemi-uomo, 4 partite, 48 superiorità): il «4-2 classico», uno dei
 // quattro schemi del computer, non ha fasi (9 superiorità ferme); negli altri a ogni fase ci si spostava in media di 1,4-2,4 m e dopo

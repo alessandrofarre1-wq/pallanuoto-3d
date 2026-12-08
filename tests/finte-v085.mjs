@@ -85,8 +85,9 @@ prova(umano.inizi.length === 3 && intervalli.every((d, i) => d >= umano.inizi[i]
   `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno + attesa, almeno 0,9 s)`);
 
 // 3. v0.87: il verso di ogni finta (di lato attraverso il corpo, di lato verso l'esterno, avanti e indietro) è quello preferito dal
-// giocatore FINTA_FIRMA.verso volte su 100, gli altri due le altre volte
-await prepara(1, false, null);
+// giocatore FINTA_FIRMA.verso volte su 100, gli altri due le altre volte. v1.11: la regola vale per gli stili senza un verso fisso; il
+// numero 4 dell'Ungheria ora finta «dietro la testa» (sempre avanti e indietro, decisione v1.11), quindi qui ha il suo stile della v1.09
+await prepara(1, false, 'spalla');
 const lati = await pg.evaluate(() => {
   const H = window.__pallanuoto, p = H.teams[1].players[4], attraverso = (p.mano === 'S' ? 1 : -1) * p.team.dir, conta = { traverso: 0, fuori: 0, avanti: 0 };
   for (let k = 0; k < 160; k++) { Object.assign(p, { act: null, fakeCount: 0, fintaLatoVoluto: 0 }); H.prova.startAct(p, 'fake', 0.16, () => {}); const l = p.fintaLatoGesto || 0; conta[l === attraverso ? 'traverso' : l ? 'fuori' : 'avanti']++; }
@@ -113,12 +114,13 @@ prova(vicinoPorta.largo <= ampia.largo - 0.15 && vicinoPorta.accenno < ampia.acc
 // braccio disteso) e quanto la mano va di lato: le quattro forme scelte a mano (window.__formaFinta, come nel foglio delle foto),
 // tutte di lato con la levetta, poi dodici finte con le forme scelte dal gioco.
 const FORME = [{ largo: 0.9, piegato: false }, { largo: 0.1, piegato: true }, { largo: 0.1, piegato: false }, { largo: 0.9, piegato: true }];
-const misuraFinte = (forme, quante) => pg.evaluate(({ forme, quante }) => {
+const misuraFinte = (forme, quante, tieni = false) => pg.evaluate(({ forme, quante, tieni }) => {
   const H = window.__pallanuoto, p = H.teams[0].players[4], out = []; let ultimo = null, cur = null;
   const gomito = V => { const u = [0, 1, 2].map(k => V.eR[k] - V.sR[k]), w = [0, 1, 2].map(k => V.hR[k] - V.eR[k]);
     const c = (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w); return 180 - Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; };
   if (forme) window.__formaFinta = forme[0];
-  for (let i = 0; i < 60 * 30 && out.length < quante; i++) {
+  for (let i = 0; i < 60 * 45 && out.length < quante; i++) {
+    if (tieni) H.game.shot = 20;      // v1.11: il possesso della scena (20 s) non scade durante la misura lunga
     window.__salta(1);
     const a = p.act, V = p.giuntiVista;
     if (a?.kind === 'fake' && a !== ultimo) { if (cur) out.push(cur); ultimo = a; cur = { gomito: 0, lato: 0, lato0: null, diLato: !!p.fintaLatoGesto }; if (forme) window.__formaFinta = forme[(out.length + 1) % forme.length]; }
@@ -130,7 +132,7 @@ const misuraFinte = (forme, quante) => pg.evaluate(({ forme, quante }) => {
   }
   window.__formaFinta = null;
   return out.map(f => ({ gomito: Math.round(f.gomito), lato: +f.lato.toFixed(2), diLato: f.diLato }));
-}, { forme, quante });
+}, { forme, quante, tieni });
 await prepara(0, true, 'raffica');
 await pg.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })); });
 const forzate = await misuraFinte(FORME, 4);
@@ -140,11 +142,14 @@ prova(forzate.length === 4 && Math.min(dl.gomito, ds.gomito) >= Math.max(ps.gomi
   `disegno: braccio dritto disteso, piegato raccolto (gomito: dritto ${dl.gomito}° e ${ds.gomito}°, piegato ${ps.gomito}° e ${pl.gomito}°)`);
 prova(forzate.length === 4 && forzate.every(f => f.diLato) && dl.lato >= ds.lato + 0.04 && pl.lato >= ps.lato + 0.04,
   `disegno: la finta di lato larga va più verso il palo della stretta (mano di lato: dritto ${dl.lato} contro ${ds.lato} m, piegato ${pl.lato} contro ${ps.lato} m)`);
-await prepara(0, true, 'raffica');
+// v1.11: la regola degli 85 su 100 vale per gli stili senza braccio fisso: la finta «a raffica» ora tiene sempre il braccio del giocatore
+// (decisione v1.11, `braccioFisso`); qui la mezza finta, la più vicina alla raffica di prima (stretta e veloce, braccio piegato 40 su 100)
+await prepara(0, true, 'mezza');
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })));
 // v0.90: 20 finte (prima 12): ogni giocatore usa il suo braccio 85 volte su 100 (marchio di fabbrica, v0.87), con 12 finte l'altro
-// braccio poteva mancare per caso (con 20 la probabilità scende da 14 a 4 su 100)
-const scelte = await misuraFinte(null, 20);
+// braccio poteva mancare per caso (con 20 la probabilità scende da 14 a 4 su 100). v1.11: 30 finte (meno di 1 su 100): con la mezza
+// finta le prime 18 sono uscite tutte con il braccio del giocatore (succede 6 volte su 100), anche nella v1.09
+const scelte = await misuraFinte(null, 30, true);
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
 const gomiti = scelte.map(f => f.gomito);
 prova(scelte.length >= 10 && gomiti.some(g => g >= 125) && gomiti.some(g => g <= 112),

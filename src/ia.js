@@ -335,6 +335,10 @@ export function assegnaPostiRipartenza(t){
 // non più di SCATTI.ripartenza metri dietro al difensore più vicino (rispetto alla porta avversaria); gli altri nuotano senza scatto
 function scattoUtile(p){
   const t=p.team, gx=goalX(t); let d=null, dd=99;
+  // v1.11 (decisione v0.58: nessuno intorno a chi porta palla): chi si trova davanti al compagno con la palla, nella sua corsia ed entro
+  // 3,5 m, scatta per lasciargli spazio; prima nuotava piano davanti a lui (difensore vicino: nessun vantaggio) e veniva raggiunto
+  { const h=ball.holder; if(h&&h.team===t&&h!==p&&!h.isGK){ const dietro=Math.abs(gx-h.x)-Math.abs(gx-p.x);
+      if(dietro>0&&dietro<3.5&&Math.abs(h.z-p.z)<TRANSIZIONE.separa) return true; } }
   for(const o of other(t).players){ if(o.excluded||o.isGK) continue; const k=dist(o,p); if(k<dd){ dd=k; d=o; } }
   return !d||dd>SCATTI.spazio||Math.abs(gx-p.x)<=Math.abs(gx-d.x)+SCATTI.ripartenza;
 }
@@ -442,8 +446,13 @@ export function contropiedePortatore(p){
   const gd=Math.abs(gx-p.x), davanti=other(t).players.filter(q=>!q.excluded&&!q.isGK&&dist(q,p)<TRANSIZIONE.aggira&&Math.abs(gx-q.x)<gd+0.4).sort((a,b)=>dist(a,p)-dist(b,p))[0];
   const via=davanti?(Math.sign(p.z-davanti.z)||1)*1.6:0;
   // v0.91 (TRANSIZIONE): lontano dalla porta resta nella sua corsia; prima scivolava sempre verso il centro, dove nuotano centroboa e punto
-  const zc=gd>12?clamp(p.z,-6.5,6.5):p.z*0.8;
-  return { x:gx-t.dir*Math.max(5.2,Math.abs(gx-p.x)-4), z:clamp(zc+via,-HW+0.8,HW-0.8), sprint:true };
+  let z=(gd>12?clamp(p.z,-6.5,6.5):p.z*0.8)+via;
+  // v1.11 (decisione v0.58: nessuno intorno a chi porta palla; prova `npm run attacco`): lontano dalla porta non entra nella corsia del
+  // compagno che gli nuota davanti (di solito il centroboa al centro) e se ne tiene ad almeno TRANSIZIONE.separa m di lato; prima,
+  // aggirando un difensore, scivolava verso il centro e lo raggiungeva da dietro
+  if(gd>12) for(const q of t.players){ if(q===p||q.isGK||q.excluded) continue; const avanti=gd-Math.abs(gx-q.x);
+    if(avanti>-0.5&&avanti<6&&Math.abs(q.z-z)<TRANSIZIONE.separa) z=q.z+(Math.sign(z-q.z)||Math.sign(p.z-q.z)||1)*TRANSIZIONE.separa; }
+  return { x:gx-t.dir*Math.max(5.2,Math.abs(gx-p.x)-4), z:clamp(z,-HW+0.8,HW-0.8), sprint:true };
 }
 export function attackTarget(p){
   const t=p.team, gx=goalX(t);
@@ -1125,7 +1134,7 @@ export function aiCarrier(p,dt){
   }
   if(piano.chiusura>RA.chiusura&&attesaEntrata(p)&&!(p.pressatoUntil>game.time))return;
   // 1 contro 0 in controfuga: dentro i 5 metri una finta per far saltare il portiere, poi lo scivolamento e il tiro
-  if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<5.4&&!p.fakeUsed&&!tiroLiberoVietato(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
+  if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<VANTAGGIO.unoZero&&!p.fakeUsed&&!tiroLiberoVietato(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
   if(tempo>RA.chiusura&&aiControfuga(p,dt)) return;      // controfuga: schizzo o colonnello
   if(tempo>RA.chiusura&&aiPalombella(p,dt)) return;      // v0.88: palombella fuori area con il portiere fuori dai pali
   // v0.91 (VANTAGGIO): con più attaccanti che difensori davanti alla porta si punta la porta: tiro senza nessuno davanti, passaggio
@@ -1223,7 +1232,11 @@ export function aiCarrier(p,dt){
   const aim=-Math.sign(gk.z||(rnd()-0.5))*(0.9+rnd()*0.4);
   const lane=laneClear(p,gx,aim,t,0.7);
   let press=99; for(const o of other(t).players){ if(!o.excluded&&!o.isGK) press=Math.min(press,dist(o,p)); }
-  if(dGoal<8.5&&!ft){
+  // v1.11 (VANTAGGIO): chi punta la porta senza nessuno davanti (in vantaggio fino a «punta» m, nel 1 contro 0 della controfuga fino a
+  // «unoZero» m, dove finta e tira qui sopra) non tira e non finta da lontano con questa scelta, salvo un difensore che lo raggiunge da
+  // dietro (entro «raggiunto» m): prima poteva partire per caso già da 6-8 m (prova `npm run attacco`)
+  const versoPorta=press>=VANTAGGIO.raggiunto&&(slot.unoZero?dGoal>=VANTAGGIO.unoZero:inVantaggio&&dGoal>VANTAGGIO.punta+0.4&&difensoriDavanti(p)===0);
+  if(dGoal<8.5&&!ft&&!versoPorta){
     // pazienza: a difesa schierata l'attacco si costruisce (si tira di rado nei primi secondi del possesso); in superiorità
     // o in controfuga, con pochi difensori davanti, si tira subito
     const davanti=difensoriDavanti(p);
