@@ -49,13 +49,16 @@ function disegna(){
       <div class="pp-tasti">${tasti}</div><div class="pp-assi">${assi}</div></div>`;
   }).join('')+`<div class="pp-ultimi"><h3>Ultimi tasti premuti</h3>${ultimi.length?'<ol>'+ultimi.map(u=>`<li>${u}</li>`).join('')+'</ol>':'<p>Premi un tasto alla volta.</p>'}</div>`;
 }
+let aperta=false;
 export function apriProvaTasti(){
-  sospendiPad(true); ultimi=[]; prima=new Map(); disegna();
+  aperta=true; sospendiPad(true); ultimi=[]; prima=new Map(); disegna();
   if(!timer) timer=setInterval(disegna,60);
 }
+// il menu la chiude a ogni cambio di schermata, anche all'avvio (menu.js vai('home')), quando input.js può non essere ancora pronto
+// (import circolari nel server dei sorgenti): si tocca il controller solo se la schermata era davvero aperta
 export function chiudiProvaTasti(){
   if(timer){ clearInterval(timer); timer=null; }
-  sospendiPad(false);
+  if(aperta){ aperta=false; sospendiPad(false); }
 }
 // per le prove: un disegno subito, senza aspettare l'intervallo
 export const ridisegnaProvaTasti=disegna;

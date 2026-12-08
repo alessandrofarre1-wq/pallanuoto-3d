@@ -136,7 +136,37 @@ ogni tasto) non si sovrappongono più. Area di tocco 44 px conservata; prova `co
   Mentre è aperta il controller non comanda il gioco.
 
 ## 8. Misure dopo
-«MISURE»
+`npm run taratura -- --partite=16` sulla build finale, stessi semi della misura di partenza (ITA–HUN, 480 s per tempo):
+
+| Voce | v1.09 | v1.10 | Vero |
+|---|---:|---:|---:|
+| tiri a squadra | 40,3 | 39,0 | 33 |
+| gol a squadra | 16,6 | **14,3** | 13,3 |
+| tiri in gol | 41,2% | 36,5% | 40% |
+| tiri nello specchio | 74,6% | 74,1% | |
+| parate a squadra | 13,5 | 14,7 | |
+| espulsioni a squadra | 14,7 | 12,5 | 11 |
+| espulsioni dalla lotta al centro | 65,0% | 68,1% | 66% |
+| superiorità trasformate | 46,9% | 47,4% | 52% |
+| rigori a partita | 2,1 | 2,3 | 1,8 |
+| azioni a partita | 73,9 | 70,8 | 50 |
+| parità: durata | 14,1 s | 14,5 s | 21 s |
+| parità: gol | 16,6% | 13,8% | 6-19% |
+| parità: tiro sbagliato | 27,5% | 32,2% | 32% |
+| parità: palla persa | 14,1% | 12,5% | 20% |
+| parità: fallo in attacco | 13,0% | 15,2% | 15% |
+| parità: espulsione procurata | 24,7% | 21,4% | 22% |
+| palla in mano prima del passaggio | 1,07 s | 1,15 s | 0,6-1 s |
+
+Voci a posto 8 → 9 su 15: i gol tornano a posto. Italia 13,4 → 11,0 gol, Ungheria 19,8 → 17,5. I tiri nello specchio restano
+gli stessi (74%) e il portiere para di più (13,5 → 14,7 a squadra), per le due squadre allo stesso modo (tiri in gol −4,5 punti
+l'Italia, −5,2 l'Ungheria). Probabilmente perché il tiro di polso non parte più dopo 0,04 s e il portiere ha il tempo di mettersi:
+non l'ho misurato tiro per tiro. I tiri in gol (36,5%)
+sono un po' sotto il vero (40%) ma dentro la fascia «a posto»; la palla in mano prima del passaggio si allunga di 0,08 s (le
+cariche). Nessuna nuova taratura: le altre voci si avvicinano alla realtà o restano dove erano. La partita 15 (8-7) è un caso: la
+palla non è mai rimasta ferma senza nessuno vicino (al massimo 0,03 s, come prima).
+
+«SONDE»
 
 ## 9. Prova nuova
 `npm run finte-carica` (`tests/finte-carica-v110.mjs`, in CI):

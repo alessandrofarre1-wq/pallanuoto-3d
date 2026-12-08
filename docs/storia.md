@@ -10,6 +10,41 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+### v1.10 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)
+
+Ale (5-7/12/2026): «lo puoi anche far fintare nel mentre che gestisce la direzione della palla [...] attualmente il giocatore che
+prende la palla in mano per tirare non finta»; gli stili di finta («chi finta in modo lento e con movimenti larghi e da sinistra
+verso destra con il braccio teso o chi fa movimenti veloci e stretti con il braccio piegato, chi mischia i due movimenti, chi
+utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi bloccando la palla prima del tiro per far "saltare il
+portiere"), chi finta solo di polso con il braccio teso»); TIRO e SPRINT troppo vicini sul touch; il controller tipo Backbone e lo
+Shift che apre i «tasti permanenti». Ordine di lavoro confermato da Ale in `docs/proposte/spunti-ale-dicembre-2026.md`: la v1.10 fa
+A, B, J (Shift) e il primo passo di I. Base main `e9458b0` (PR #92, v1.09), ramo `claude/v110-finte-tasti-179671412117013`, package
+1.10.0. Cambia la partita.
+
+Cambiamenti: cariche più lunghe da dritti (`CARICHE`: passaggio del computer 0,08 → 0,15 s, dal nuoto 0,18 → 0,25 s, del
+giocatore 0,05 → 0,15 s, tiro di polso 0,04 → 0,15 s; TIRO toccato: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il
+rilascio); finta nella carica del computer che ha deciso di tirare con calma, nel suo stile, con il tiro del suo seguito che parte
+a metà del ritorno del braccio senza una nuova decisione (`FINTA_CARICA`, `fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`);
+stili di Ale (larga rifatta, a raffica rifatta, mista, dietro la testa, solo polso; braccio del marchio fisso negli stili di Ale),
+portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno e para meno (`FINTA_DIETRO`); TIRO e SPRINT a
+26 px invece di 8; sprint da tastiera su S; Opzioni → Prova dei tasti per i controller (`prova-tasti.js`). File: `taratura.js`,
+`ia.js`, `tiri.js`, `finte.js`, `regole.js`, `fisica.js`, `finta-movimento.js`, `controllo.js`, `input.js`, `grafica/pose.js`,
+`main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v110.mjs` (`npm run
+finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica.
+Nella prima prova la finta nella carica non partiva mai: `startAct` risponde solo «rifiutato» (`false`) e il controllo `!startAct`
+scambiava il «fatto» per un rifiuto.
+
+Numeri (16 partite ITA–HUN, v1.09 → v1.10; vero): gol a squadra 16,6 → 14,3 (13,3), tiri 40,3 → 39,0 (33), tiri in gol 41,2 →
+36,5% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 14,7, espulsioni 14,7 → 12,5 (11), superiorità 46,9 → 47,4% (52%),
+azioni 73,9 → 70,8 (50), parità 14,1 → 14,5 s (21), tiro sbagliato in parità 27,5 → 32,2% (32%), palla in mano prima del
+passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15. «SONDE_STORIA» Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
+
+Decisioni superate: cariche (sopra); il computer che tira con calma non finta prima, o finta come gesto a sé e poi decide di nuovo
+→ finta nella carica; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
+giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
+finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px. «VERIFICHE_STORIA» Non fatto:
+«NONFATTO_STORIA» [Rapporto](versioni/v110-finte-carica-tasti.md).
+
 ### v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto protetto (Claude Code)
 
 Ale (05/12/2026): «Leggi la consegna di Codex, riallineati al main aggiornato e continua dalle priorità immediate. Preserva le PR #89
