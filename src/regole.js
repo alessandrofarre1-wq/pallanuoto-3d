@@ -340,6 +340,20 @@ export function controfalloRigore(s){
   deadBall(0.9,null,[s,gk]);
   return true;
 }
+// v1.13 ALZA E TIRA (spunto G, ALZA_TIRA in taratura.js): chi tira direttamente da un tiro libero fuori dai 6 m lo fa in un solo
+// movimento; fermo a braccio carico è controfallo: palla agli avversari, tiro libero dal punto della palla (come falloSenzaPalla).
+export function controfalloTiroLibero(p){
+  if(ball.holder!==p||game.state!=='play'||game.penalty) return false;
+  const d=other(p.team);
+  p.charging=false; p.chargeT=0; p.act=null; p.freeThrow=false;
+  chiudiAzione('falloAttacco'); whistle(0.22); registraFallo(p.team);
+  annuncia('fallo','Controfallo',{p,dettaglio:'alza e tira: alzata e tiro in un solo movimento'});
+  ball.state='dead'; ball.holder=null; ball.vx=ball.vy=ball.vz=0; ball.y=BRV;
+  const r=closestTo(d,ball)||d.players[0];
+  giveBall(r); r.freeThrow=true;
+  deadBall(0.9,null,[p,r]);
+  return true;
+}
 export function concludiRigoreFinale(gol,esito){
   const serie=game.rigoriFinali;
   if(!serie || !registraRigoreFinale(serie,gol,esito)) return false;
@@ -462,6 +476,12 @@ export function exclude(d,c,motivo,origine){      // c e motivo: solo per la not
   // l'espulso non sparisce: nuota fino al pozzetto (angolo lontano dalla giuria, vicino alla propria porta) mentre si gioca;
   // rientra solo da lì (pozzetto.js)
   d.excluded=true; d.exclUntil=game.time+EXCL_TIME; d.charging=false; d.cut=null; d.act=null; d.alPozzetto=false; d.puoRientrare=false; d.valutatoPozzetto=false;
+  // v1.13 (Ale, spunto F: «un giocatore che ha subito fallo da espulsione può tirare in porta anche dentro i due metri e fare gol. Per
+  // me dovrebbe passarla a un compagno»): dopo l'espulsione chi ha la palla batte un tiro libero, come dopo il fallo semplice (foul):
+  // il gesto in corso si ferma e dentro i 6 m deve passare (tiroLiberoVietato), per Ale e per il computer. Prima exclude() non lo
+  // segnava: il tiro in carica partiva e dentro i 6 m si poteva tirare direttamente.
+  { const h=ball.state==='held'?ball.holder:null;
+    if(h&&h.team!==d.team&&!game.penalty){ h.act=null; h.charging=false; h.chargeT=0; h.freeThrow=true; h.autobattuta=null; h.decideT=Math.max(h.decideT||0,0.25); } }
   { const inCampo=t=>t.players.filter(q=>!q.excluded&&!q.isGK).length, a=inCampo(other(d.team)), b=inCampo(d.team);
     annuncia('espulsione','Espulsione',{p:d,dettaglio:[c?`fallo su ${c.team.short} #${c.num}`:motivo||'', a>b?`${other(d.team).short} in superiorità ${a} c ${b}`:'',
       d.pf>=3?'3° fallo grave: definitiva':`${EXCL_TIME}"`].filter(Boolean).join(' · ')}); }

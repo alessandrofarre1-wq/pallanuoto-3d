@@ -267,15 +267,28 @@ export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
 // perché chi riceve libero spesso tira subito); con i soli «pazienza», «libero», «superiorita» e «nessuno davanti» e «spazio» 2,2 m la
 // finta nella carica partiva in 1 tiro su 164. «spazio» 1,5 m come la finta (regole.js doFake: chi è più vicino di 1,5 m e non abbocca
 // prova a rubare). Non sono misure reali.
-export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.5 }),
+// v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente»): nella v1.11 solo il 5% dei tiri del computer partiva da una finta
+// nella carica (7% con le finte separate). Quote circa ×1,4 (prima dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di
+// bomba 0,35, di spalla 0,25), «liberato» 0,5 → 0,8 e nuovo motivo «occasione palese» 0,6 (libero davanti al portiere tra 5 e 6,5 m:
+// la finta fa saltare il portiere). Restano fuori l'occasione chiara dopo il passaggio (si tira subito, v0.81) e la controfuga.
+export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.8, 'occasione palese':0.6 }),
   lontano:9, spazio:1.5, tempo:3, giro:1.2, ritorno:0.5, tiro:0.1,
-  quota:Object.freeze({ dietro:0.85, mista:0.5, raffica:0.5, larga:0.5, polsoTeso:0.4, polso:0.4, mezza:0.55, bomba:0.35, spalla:0.25 }) });
+  quota:Object.freeze({ dietro:0.95, mista:0.7, raffica:0.7, larga:0.7, polsoTeso:0.55, polso:0.55, mezza:0.75, bomba:0.5, spalla:0.35 }) });
 // FINTA CON LA PALLA DIETRO LA TESTA (v1.11, Ale: «chi utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi
 // bloccando la palla prima del tiro per far "saltare il portiere")»; stile «dietro» in finte.js): il braccio va avanti come nel tiro e
 // resta «ferma» secondi a palla quasi ferma prima di tornare; il portiere abbocca «portiere» volte più spesso della finta normale e salta
 // (solo disegno: fuori dall'acqua fino a «salto» m, ricade in «aria» s), poi per «durata» secondi (finta normale 1,1 s) para «parata» in
 // meno (finta normale 0,25): il tiro deve partire mentre ricade. Stime, non misure.
 export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, parata:0.4, salto:0.22, aria:0.6 });
+// ALZA E TIRA (v1.13, spunto G di Ale: «l'alza e tira è quando il giocatore subisce fallo fuori dai 5 metri e a quel punto se la sente o
+// è in buona posizione può alzarsi e tirare ma il movimento deve essere continuo, altrimenti è controfallo - in questi casi è possibile
+// che il difensore possa commettere fallo da espulsione perché si avvicina o contrasta toccandolo»; 7/12: si tengono i 6 m del
+// regolamento 2026). Il computer con un tiro libero per fallo semplice da fuori i 6 m, fino a «fino» m, con la porta abbastanza di
+// fronte (rapporto tra distanza in lunghezza e distanza dalla porta almeno «angolo») e la linea libera, tira entro «entro» s dalla
+// ripresa «quota» volte su uno (di più con Potenza e Precisione alte, di meno da lontano): stima da confrontare con le partite vere, non
+// una misura. Il gesto dura «carica» s, senza finta. Per Ale: TIRO con il tiro libero da fuori i 6 m è un alza e tira, niente finte;
+// tenuto oltre «tenuta» s (carica piena 0,9 s più un attimo) è controfallo. Il difensore che ostacola resta controllaInterferenza.
+export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.35, entro:0.6, carica:0.25, tenuta:1.15 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
