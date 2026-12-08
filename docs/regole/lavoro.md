@@ -1,0 +1,58 @@
+# Come lavorare (testo completo)
+
+Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sintesi); le due regole cambiate nella v1.12
+(prove in locale, rapporto per versione) sono aggiornate qui e la versione di prima è in `docs/decisioni-superate.md`.
+
+## Come lavorare
+- **Prima di ogni sviluppo**: Ale lavora anche con Codex. Scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice
+  ATTUALE dei file coinvolti; se il codice non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
+- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: dalla v1.00 la v1.01 è `1.1.0`,
+  la v1.10 è `1.10.0`, perché il numero non può cominciare con zero; `package.json` e lock sono l'unica fonte, il gioco la mostra in
+  home e in pausa sempre con due cifre, «v1.01») e ha il titolo «v1.xx: …». Ogni PR (dalla v1.12, per ridurre i consumi):
+  rapporto in `docs/versioni/` di **al massimo 10 righe** (richiesta di Ale, cosa cambia, numeri misurati, verifiche, non fatto),
+  che è anche la descrizione della PR; in cima a «Versioni dopo il riordino» in `docs/storia.md` una sola riga con il link al
+  rapporto; aggiornamento delle regole toccate (sintesi in `CLAUDE.md`, testo completo in `docs/regole/`); ogni decisione cambiata
+  va segnalata nella PR e in `docs/decisioni-superate.md`.
+- **Prove (dalla v1.12, per ridurre i consumi)**: in locale solo `npm run lint` e le prove legate ai file modificati (un solo
+  `npm run build`, poi ogni prova con `-- --no-build` dove esiste; quali prove guardano un file: i passi in `tests/prove.mjs` e
+  in `.github/workflows/pages.yml`, i nomi in `package.json`, le prove citate nelle regole dell'area in `docs/regole/`). La serie
+  completa (`npm run prove`, `npm run verifica` con le sei partite e le cinque immagini, `aspetto`) gira solo nella CI di GitHub a
+  ogni push del ramo della PR; nella descrizione gli esiti veri della CI. Le immagini nella CI non bloccano: se la modifica tocca
+  disegno o interfaccia, guardare i confronti nell'artefatto `screenshot` della CI (o in locale con
+  `npm run verifica -- --partite=0`) e aggiornare i riferimenti con `npm run verifica:aggiorna -- --partite=0` solo dopo averli controllati. Le misure
+  della partita (`taratura`, `bilancio`, sonde) restano locali quando una modifica cambia il gioco.
+- **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche durante cambi e
+  replay. Se una modifica li supera, chiedere ad Ale prima di tenerla. Da qui non si misurano gli FPS di un iPhone vero: conta il
+  contatore di Ale (`?fps` o menu Opzioni).
+- **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.
+- **Solo disegno**: i ritocchi visivi vanno nello strato visuale (`posturaVista`, `articolaVista`, `p.Jv` in `grafica/pose.js`);
+  le giunture del gioco `p.J` decidono `p.ballW`, il punto da cui parte la palla di chi la tiene. Per dimostrare che la partita
+  non cambia: `node tests/aspetto.mjs <cartella> --dist=<build di prima> --salva=prima.json`, poi
+  `npm run aspetto -- <cartella> --confronta=prima.json`.
+- **Numeri**: quelli del bilanciamento stanno in `src/taratura.js` con il valore reale accanto (`npm run taratura` stampa gioco
+  contro realtà); quelli della palla in `src/fisica-palla/parametri.js` con la fonte. Effetti d'acqua solo da `evento(...)` in
+  `grafica/acqua-eventi.js` (con i `LIMITI`); ogni materiale che va in acqua passa da `sottAcqua()`.
+- **Misurare prima di correggere**: `npm run taratura` (8 partite ITA–HUN tre alla volta, gioco contro realtà; `--salva=` e
+  `--confronta=` per il prima e dopo), `npm run bilancio` (`--partite=8 --squadre=ITA,HUN --paralleli=3`, anche `--dist=` e
+  `--porta=` per girare in sottofondo), sonde in `strumenti/` (`sonda-tiri` anche per gesto, `sonda-tipi-passaggio`, `sonda-azioni`, `sonda-superiorita`, `sonda-entrate`, `sonda-scatti`,
+  `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
+  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma, `sonda-naturalezza` per giri, sfarfallio e scatti del corpo
+  disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo). Tra due giri da 8 partite c'è qualche punto di variazione:
+  per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
+  `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
+  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,
+  `esultanze-foglio` per le sette esultanze: bacino, gambe, salti delle ossa, camera e mani che battono l'acqua).
+- **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
+  `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
+  prendono dalla tela (`__ridisegna()` + `toDataURL`); un gol in una scena fa partire il replay che congela il gioco
+  (`replay.interrompiReplay()`); per escludere i contrasti del computer azzerare `tackleCD` e `colpi`; se la difesa tocca palla
+  l'espulso rientra subito dal pozzetto (9.3c): nelle scene con l'uomo in meno va tenuto fuori a ogni fotogramma; `cp -r dist
+  cartella` su una cartella esistente copia dentro; un processo lanciato con `&` dentro un comando viene chiuso a fine comando
+  (usare l'esecuzione in sottofondo dello strumento).
+- **Video di Ale**: `ffprobe` per durata e risoluzione, `ffmpeg -vf "fps=4,crop=…,scale=…,tile=…"` in una cartella dello
+  scratchpad, poi ingrandimenti a 8-15 fotogrammi al secondo dei momenti chiave; le registrazioni a 60 fps permettono di misurare
+  tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle
+  regole, `curl` sì.
+- **Ambiente**: npm funziona, cdnjs no; Blender si usa come modulo Python (`pip install bpy`) per i modelli
+  (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui (nella
+  v1.04 l'ha chiesto per bocca e denti del pacchetto v12: prove del modello in `rig-mani-v073`, nessuna prova delle espressioni).

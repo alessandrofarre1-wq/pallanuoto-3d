@@ -1,4 +1,7 @@
-Ultima versione di lavoro: [v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più
+Ultima versione di lavoro: [v1.12 — riduzione dei consumi](versioni/v112-riduzione-consumi.md) (solo documenti: `CLAUDE.md` sotto i
+15 KB con il testo completo in `regole/`, prove locali mirate, rapporti di 10 righe, `AGENTS.md`).
+
+Versione precedente: [v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più
 distanti, sprint su S, prova dei tasti](versioni/v111-finte-carica-tasti.md), con il [foglio degli stili di
 finta](immagini/v111-stili-finta.jpg). Cambia la partita: misure prima e dopo nel rapporto. Era nata come v1.10, ma la v1.10 è
 uscita prima con l'icona di Codex.
@@ -42,7 +45,9 @@ Versione precedente **v0.94**: [attacco, passaggi e finali](versioni/v094-attacc
 
 | Dove | Cosa c'è |
 |---|---|
-| `../CLAUDE.md` | Memoria del progetto: regole di lavoro, decisioni **in vigore**, numeri attuali, cosa resta da fare. |
+| `../CLAUDE.md` | Memoria del progetto, sotto i 15 KB: regole **in vigore** in sintesi, mappa del codice, prossimi passi (`../AGENTS.md` rimanda lì per Codex). |
+| `regole/` | Testo completo delle regole in vigore, un file per area (dalla v1.12): `lavoro`, `interfaccia`, `app`, `comandi`, `corpo-gesti`, `attacco`, `difesa`, `regolamento`, `portiere-parita`, `grafica`, `telecronaca`, `squadre`. |
+| `stati-memoria.md` | Le sezioni «Stato» che stavano in `CLAUDE.md` dalla v0.92 alla v1.11, senza cambiamenti. |
 | `storia.md` | Tutta la storia, versione per versione (fino alla v0.61 il testo originale della vecchia memoria). |
 | `decisioni-superate.md` | Le decisioni cambiate nel tempo: com'era e cosa vale ora. |
 | `versioni/` | Rapporto di ogni versione dalla v0.46 (richiesta, cosa cambia, misure, verifiche, non fatto) e alcuni più vecchi. |

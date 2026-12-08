@@ -20,7 +20,8 @@ Gioco di pallanuoto 3D nel browser: Italia contro Ungheria, regole World Aquatic
 | `src/costanti.js`, `src/stato.js`, `src/giocatori.js` | misure del campo, stato della partita, squadre |
 | `legacy/` | la v0.9 in un solo file (con la sua vecchia libreria Three.js), tenuta come termine di paragone |
 | `tests/verifica.mjs` | verifica automatica: partite simulate + screenshot |
-| `CLAUDE.md` | memoria del progetto per Claude Code |
+| `CLAUDE.md` | memoria del progetto (regole in vigore e mappa del codice), sotto i 15 KB |
+| `AGENTS.md` | per Codex: rimanda a `CLAUDE.md` |
 
 ## Comandi
 

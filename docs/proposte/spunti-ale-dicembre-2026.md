@@ -11,6 +11,10 @@ e il primo passo di I sono nella v1.11, F e G nella v1.12, e così via.
 
 **8 dicembre, risposte di Ale sulla v1.11 (PR #94):** tocco di TIRO senza finta e sprint su S confermati; «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma non saprei come gestirla» (punto A, seguito); «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro» (nuovo punto K). Ordine dei prossimi passi da decidere con Ale.
 
+**8 dicembre, sera:** la v1.12 è la riduzione dei consumi chiesta da Ale (solo documenti), quindi le versioni del piano scalano
+ancora di uno. Ale: dopo la v1.12 «lista dei 20 punti e analisi degli spunti che ho dato io e della nota di Codex [...] e i tuoi
+punti»: si riparte da tutta la lista (20 punti della consegna, spunti A-K, nota di Codex, punti di Claude), senza perderne nessuno.
+
 ## Elenco
 
 | | Spunto | Versione proposta | Stato |

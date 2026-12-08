@@ -1,0 +1,45 @@
+# Regole in vigore: grafica
+
+Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
+regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
+
+## Grafica
+- Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni; viso con i denti del pacchetto v12 dalla v1.04), colorato per squadra; aspetto dal database (pelle,
+  capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
+  bandiera; numero sulla cuffia; niente loghi o stemmi.
+- Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso completo solo in qualità alta. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
+- Dintorni v1.00 (Ale: «sembra che sia sospesa nel vuoto»; «ispirati a quella di Recco a Punta Sant'Anna»; `grafica/dintorni.js`,
+  `DINTORNI`): piscina all'aperto su una punta sul mare, ispirazione e non copia: mare, muri e scogli sotto il bordo, dietro la
+  tribuna il paese ligure con campanile, viadotto e ulivi, poi l'Appennino; Portofino con Camogli a est, la costa verso Genova a
+  ovest. Un solo oggetto (circa 1100 triangoli) con il cielo legato all'orizzonte, al posto di `scene.background`; nebbia 90/520 m
+  (vasca, tribune e pubblico senza nebbia). Disegni con un hash fisso, mai `rndGrafica` (la sequenza di arena, corpi e acqua resta).
+  Le tele si dipingono con il processore (`willReadFrequently`): con la tela accelerata il browser delle prove apriva la pagina in
+  28 s invece di 4.
+- Esultanza v1.00 (Ale: «nell'esultanza puoi utilizzare anche un modello con più triangoli»; `grafica/corpo-hd.js`, `ESULTANZA_HD`):
+  nel solo primo piano dal vivo il marcatore è la sua maglia suddivisa dove la sagoma era spigolosa (8366 → 16.592 triangoli;
+  vertici, uv, pesi e forme del viso originali, nessun file nuovo; con il viso v1.04 8365 → 16.779), solo se la scena senza pubblico
+  resta sotto 136.000 triangoli con 4000 di margine; una scelta per esultanza, senza sfarfallio. Gioco e replay con il modello di sempre.
+- Viso v1.04 (Ale: «il nuovo modello ha i denti e può aprire la bocca e cambiare espressione [...] si può prendere solo quella
+  miglioria?»; `strumenti/viso-v12.mjs`): i modelli del pacchetto v12 non sostituiscono il nostro (più spigolosi; quello «replay»
+  costa il 30% in più). Dal pacchetto solo interno della bocca e denti (423 triangoli come la bocca di prima, ogni vertice del
+  pacchetto) e le forme `bocca_aperta`, `bocca_larga`, `sorriso_d`, `sorriso_s`; le altre 14 forme restano le nostre, tutte e 18 con
+  le normali. Corpo, scheletro, pesi, immagine e calottine invariati; GLB SHA `599e6f2d…` (prima `8fd658a8…`). Bocca aperta al
+  massimo 0,75 (`BOCCA_MAX` in `espressioni.js`). I due corpi leggeri dei cambi lasciano fuori la bocca.
+- Esultanze v1.04 (Ale: «in più ci sono le esultanze»; `esultanza-registrata.js`, `ESULTANZA_REGISTRATA`, `dati/esultanze-v12.js`
+  da `strumenti/estrai-esultanze-v12.mjs`): le sette esultanze del marcatore del pacchetto (braccio alzato, doppio pugno, pugno in
+  alto, indica il compagno, schiaffo all'acqua, arco verso il cielo, carica e pugno; 1,6-3,4 s) sul corpo del gioco con il metodo
+  del tiro Plask: ogni osso nella direzione anatomica della clip, spalle dal gioco più la salita della clip, bacino ≤ −16 cm,
+  ginocchia ≤ −10, piedi ≤ −12, mancini allo specchio. Dal gol alla ripresa (rete, primo piano, replay): entrata 0,3 s dopo 0,06 s,
+  uscita 0,15 s; «braccio alzato» si ripete. Scelta fissa dal giocatore e dal numero del gol (hash, mai `rnd`/`rndGrafica`;
+  `window.__esultanza` nelle prove). Primo piano: camera sullo spazio dei polsi di tutta la clip, stretta su testa e braccia,
+  sempre sopra l'acqua. Mano che batte l'acqua a più di 1 m/s = evento `schiaffo` (gocce basse, sotto il viso). Corpi senza modello
+  (`senzaCorpi`): posa calcolata di prima. Solo disegno: `p.J`, `p.ballW` e la partita invariati. Le due esultanze del portiere e le
+  altre clip del pacchetto restano fuori. Dita v1.06 (Ale: «le mani nelle esultanze sono flosce oppure hanno delle posizioni
+  innaturali»; `MANI_ESULTANZA`): non quelle della clip (ventaglio rigido o pugno con il pollice lungo il polso) ma forme naturali
+  con i tempi della clip: rilassata, pala nello schiaffo, pugno con il pollice sopra le dita, indice dritto quando indica; la sinistra
+  chiude nel «doppio pugno» e indica nell'«arco verso il cielo». Prova `esultanza-dita` (in `tiro-registrato`), foglio
+  `strumenti/mani-esultanze-foglio.mjs`.
+- Ambiente v0.97: pubblico veramente 3D dal pacchetto di Ale, massimo130persone. Cinque geometrie per modello: originale,4000,1200,300,180tri; mai sagome o piani per le persone. Originale esatto nei primi piani; il livello4000 protegge tutti i triangoli di testa/mani e il raccordo. PNG,23ossa,34clip per ciascuno dei4personaggi conservati; pose lontane su paletteHalf a60Hz (errore limitato a1,569mm, non una nuova animazione). Il dettaglio e la densità lontana si adattano al costo reale del resto della scena: nelle viste pesanti anche persone sopra38px possono scendere di dettaglio; non promettere originali a tutti. Pedate e file vuote davanti ai seduti lasciano spazio ai piedi delle pose originali. Fonti e strumenti in `dati-sorgente/` e `strumenti/prepara-pubblico-3d-v097.mjs`; atlante/impostori v096 rimossi dal runtime.
+- Arbitro a bordo lontano, piedi a quota0,30m,z−13,55m, cammino verso l’azione. Gli8gesti/23ossa/materiali/cartellini del pacchetto sono conservati. Corpo1984tri da lontano,7864tri originali sopra80px (ritorno sotto72), stessa skin/mixer/texture. Camera TV unica: al segnale apre dolcemente il bordo lontano e torna all’azione, palla entro la fascia utile; nessun taglio di camera in diretta. Non è sempre visibile se resta all’estremità opposta. `prepara-arbitro-dettaglio-v097.mjs` conserva la geometria originale con hash raw.
+- Budget v097: corpi dei14atleti completi e rig invariati; solo sfere conservative per il normale frustum culling, dalle influenze reali delle ossa. Si aggiornano anche le due comparse storiche dei replay a cambio concluso. Preparazione di dettaglio/budget nel callback comune del draw, incluso primo fotogramma replay. Palla: stesso raggio/materiale/fisica,720tri sotto36px,1472tri nei primi piani sopra40px; scarto geometrico sotto0,3px alla soglia. Il pubblico usa il margine residuo fino149500tri; si riduce prima lo sfondo piccolo. I vincoli Ale restano stretti <100/<150000, nessuna deroga.
+- Folla e arbitro ascoltano gli annunci veri della cronaca, con metadati nel terzo argomento degli ascoltatori, e modificano solo l'animazione. Il terzo fallo personale non diventa un cartellino rosso: il giallo segue l'evento reale, il rosso resta una clip disponibile senza nuova regola. Pausa/replay congelano l'ambiente. GLB, rig, pesi, clip Plask e volto del pallanuotista conservati (il viso cambia poi nella v1.04); i 23 giunti dell'arbitro appartengono al nuovo asset di contorno. Controlli e acqua conservati; la camera può rivelare il segnale dell’arbitro come indicato sopra. Verifiche e limiti nello stato corrente.

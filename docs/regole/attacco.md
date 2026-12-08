@@ -1,0 +1,75 @@
+# Regole in vigore: attacco del computer
+
+Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
+regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
+
+## Attacco del computer
+- Giro prima del tiro v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare e
+  questa cosa non va bene»; `GIRO_TIRO`, `GIRO_BACINO_VISTA`): il tiro diretto (computer, al volo, rigore del computer) parte dalla posa
+  caricata come la tenuta di TIRO, senza ripercorrere nella carica il prefisso registrato; la posa registrata entra in tutta la carica
+  (0,10-0,30 s). Palla protetta e busto del rigore: bacino e gambe seguono il 40% del giro delle spalle, con lo stesso segno. Nel tiro
+  (gesto o carica di TIRO) il corpo si gira al massimo a 6 rad/s e la carica dura quanto serve al giro oltre 0,5 rad (mezzo giro circa
+  0,44 s); passaggi, finte, beduina e sciarpa come prima. Prova `npm run rotazione-tiro`, sonda `strumenti/sonda-rotazione-tiro.mjs`.
+- v0.94 (Ale: ritorni1–2/3–4 senza sbocco, sovrapposizioni negli schemi, finali senza urgenza): memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso; scarico sotto pressione, compagno avanzato e occasione vera conservati. La penalità non cambia la scelta umana assistita né la superiorità. Le scelte CPU escludono linee chiuse/rischio≥0,3; `aiPass` rivaluta anche al rilascio, prima di servire chi nel frattempo è partito in taglio, è coperto o è stato sostituito. `doPass` umano resta intenzionale, anche rischioso.
+- Blocchi v0.94: punto fermo, passaggio laterale del tagliante e uscita distinta del bloccante; uscita mantenuta dopo la ricezione del compagno. Nessuno stun assegnato al difensore. Contatto con distanza/separazione fisiche e `contactT`, fallo solo con avanzamento addosso; la difesa può aggirare/consegnare. Coperture e fallback dai posti occupati. Boa e ala liberano corridoi distinti, A/B/C leggono lo sbocco anche dopo scarico. Non garantire ricezioni/tiri/gol.
+- Tempo v0.94: minimo fra possesso e periodo, anche prima di avviare/attendere schemi o finte. Un ultimo servizio deve lasciare tempo per volo reale (morbido alla boa marcata conservato), presa e tiro. Nel quarto periodo, entro120s e scarto massimo2, pari cerca prima un’occasione; sotto1/2 distribuisce il tempo fra i gol ancora necessari e i possessi avversari. Budget fissato al recupero, non consumato due volte; chi è avanti gestisce il tempo. Nessun aumento a velocità/potenza/mira. Timeout negli ultimi120s con scarto±2 per preparare il viaggio, anche dal portiere; uno per possesso e ultimo conservato per60s salvo recupero di2reti. La squadra umana conserva la scelta manuale. In difesa pari/sotto aumenta l’iniziativa del solo marcatore già a contatto, senza avvicinare tutti alla palla né aumentare falli da dietro/palla alta. Rischi regolamentari reali, 7contro6 conservato.
+- Circolazione: palla in mano 0,4-0,7 s sul perimetro (`CIRCOLAZIONE`); costruzione di 18 s prima di cercare il tiro da libero,
+  anche nella ripartenza alla pari (il tiro subito dopo la ricezione è sicuro solo nella controfuga con l'uomo in più); palla al
+  centroboa nei duelli marginali dopo la costruzione (vantaggio che cresce dai 3 ai 9 s, `CENTRO_ATTESA`, più un vantaggio per l'ingresso classico con il marcatore dietro o al fianco, v0.81); una boa chiaramente libera con corridoio sicuro può essere servita subito (`SERVIZIO_BOA`); tiro subito dopo una ricezione libera
+  deciso una volta (circa 1 su 3 in parità); le occasioni chiare (ricezione entro 5 m, di fronte alla porta, nessuno entro 2 m, linea
+  libera) si tirano sempre, a qualunque secondo, anche in superiorità (v0.81, Ale; `OCCASIONE_CHIARA`); pazienza fino a fine azione
+  (tiro di fine azione negli ultimi 4,5 s, `FINE_AZIONE`).
+- Occasioni e uomo libero v0.91 (Ale: «palesi occasioni da gol e passano la palla a un compagno e ricominciano l'azione»; «passano la
+  palla dall'altra rispetto all'uomo libero»; `OCCASIONE_PALESE`): libero entro 5 m (apertura 0,7, nessun difensore entro 2,2 m,
+  traiettoria libera, portiere avversario non entro 1,6 m) tira dopo 0,15 s in qualunque momento, non con l'uomo in più (lì il tiro lo
+  prepara lo schema); il compagno così
+  libero è la prima scelta del passaggio; libero tra 5 e 6,5 m (apertura 0,55, 2 m) non passa indietro né scarica per far partire uno
+  schema: passaggio solo a un compagno più avanti e libero, altrimenti finta e tiro. Un «libero» a 6,5 m tirato subito prendeva anche i
+  tiri dal perimetro contro la zona (29 in gol su 100, tiri da 41 a 50 a squadra): scartato. Prova `npm run attacco`.
+- Controfuga con più attaccanti che difensori vicino alla porta v0.91 (`VANTAGGIO`, `vantaggioAttacco`): nei primi 10 s si punta la porta
+  fino a 4,6 m, senza difensori davanti si tira lì (prima se un difensore raggiunge da dietro), la palla va solo avanti al compagno libero
+  più vicino alla porta quando il difensore viene addosso; niente costruzione dei 18 s. Lancio lungo (seconda apertura del manuale FIN,
+  `TRANSIZIONE.lungo`): portiere e chi porta palla in controfuga lanciano al compagno almeno 6 m più avanti, senza difensori davanti e
+  libero di 2,5 m, entro 17 m. v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la sua finta) non
+  parte prima di 4,6 m, nel 1 contro 0 della controfuga prima di 5,4 m (`VANTAGGIO.unoZero`), salvo un difensore che raggiunge da
+  dietro entro 1,6 m; prima poteva partire per caso da 6-8 m.
+- Centroboa del computer nella lotta (v0.81, `CENTRO_PALLA`): ogni 0,45-0,85 s, dopo 0,4 s beduina o sciarpa (30%), dopo 0,6 s
+  girata (15%), dopo 1,8 s scarico; girato verso la porta con il marcatore ancora nella lotta aspetta 0,45 s prima di tirare (se il
+  marcatore rientra si torna alla lotta); girato e libero tira subito (decisione v0.69 conservata).
+- Chiamate manuali v0.94: A3→2→5, B3→4→1 (mano/abilità adeguate), C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.
+- La squadra sale per corsie, scaglionata per ruolo: nessuno va tutto sulla palla (richiesta di Ale).
+- Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.
+- Recupero dopo slancio manuale: se il contrasto cambia possessore, si rilegge il comando umano invece di continuare verso il vecchio portatore; niente sfondamento causato da quel bersaglio ormai superato, nessuna immunità generale ai falli.
+- Ripartenza dopo ogni recupero: partono tutti subito verso i posti, ma scatta solo chi può guadagnare un vantaggio (non è dietro
+  al difensore più vicino o non ha nessuno entro 3 m); in rientro scatta solo chi ha il suo uomo più vicino alla porta (`SCATTI`,
+  scelta di Ale v0.67); nelle transizioni niente scatto automatico da lontano; aperture del portiere («base» e «apertura2»; v0.90:
+  nessun posto a meno di 4 m dalla propria linea di porta, `CONTRO.dietroPortiere`: prima il 3 dell'«apertura del 2» entrava in porta);
+  controfuga organizzata in corsie. Transizione ordinata v0.91 (Ale: «in transizione i giocatori si ammassano, ma nelle partite avviene
+  tutto in modo ordinato perché gli uomini sanno dove devono andare»; `TRANSIZIONE`, `assegnaPostiRipartenza`, `corsiaViaggio`): al
+  recupero i cinque posti del perimetro vanno a chi è già dalla parte giusta (corsia e linea: i più avanti in prima linea, il più
+  indietro fa il punto, appoggio centrale del manuale FIN; mancino a destra), il centro resta al centroboa, e i posti restano
+  nell'attacco schierato (`entrate.js` `occupaPosti`); le aperture del portiere usano il posto occupato. In viaggio ali a 6 m e mezzi a
+  3 m dal centro, il punto 3 m dietro il centroboa (2 m di lato se gli è alla pari), compagni a 2,4 m in transizione (fuori 1,6 m); chi
+  porta palla lontano dalla porta resta nella sua corsia e aggira il difensore davanti da 2,6 m. Nessun appoggio vicino a chi porta palla
+  (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante. v1.11 (prova `npm run attacco`): oltre 12 m dalla
+  porta chi porta palla resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti entro 6 m (`contropiedePortatore`), e chi gli
+  sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`). Ale (8/12): «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»: ripartenza sugli schemi di apertura, da fare.
+- Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
+  di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
+  volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e
+  anche l'AI del mio attacco: lo schema non parte o se parte i movimenti sono impercettibili»; `UOMO_SCHEMI`): il computer usa solo
+  schemi che si muovono («4-2 che diventa 3-3», «3-3 che diventa 4-2», «4-2 → 3-3 → 4-2», «Uscita del 6», «Rotazione con la tasca»;
+  niente «4-2 classico»); dopo l'ultima fase si ricomincia dalla prima finché dura la superiorità (uno schema di una sola fase resta
+  fermo); la squadra del giocatore che non chiama niente parte da sola dopo 2 s con il primo dei suoi schemi che si muove (notifica),
+  non se sceglie la base; nei primi 2 s di una fase chi deve spostarsi di più di 0,8 m nuota invece di scivolare. Superiorità
+  trasformate 37,8% → 51,3% (16 partite). Prove `npm run uomo` e `npm run uomo-movimento`.
+- Entrate (`ENTRATA`): il computer, nell'8% delle azioni in parità, manda in entrata un mezzo (lo schema del giocatore resta il
+  suo); al massimo un'entrata automatica ogni 12 s; a chi entra la palla arriva solo a meno di 5 m dalla porta e con almeno 1 m di vantaggio
+  sul difensore (o 2 m di spazio), e chi riceve così tira subito; con l'uomo in più o in meno l'entrata finisce.
+- Schemi contro il pressing v0.90 (Ale: «se la difesa è in pressing uno schema va sempre chiamato; se il primo non va a buon fine e c'è
+  ancora tempo, se ne chiama un secondo»; `schemaDovuto`, `SCHEMI_PRESSING`): il computer, in parità contro il pressing, dopo 6 s e 2
+  passaggi porta la palla al punto (A, B) o al mezzo destro (C) e avvia lo schema anche verso un compagno marcato con la linea sicura
+  (rischio sotto 0,3) e senza la pausa tra le entrate; se dopo 2,5 s non è partito entra il mezzo del lato debole; un secondo schema 7 s
+  dopo il primo, con almeno 9 s di possesso; al massimo due per possesso. Possessi lunghi senza schemi 19% → 7%.
+- Entrate reattive v0.68 (`entrate.js`): contro pressing stretto3→2→taglio verso5, specchio3→4→1 con mano/abilità adeguate,2 al palo e mezze entrate1/5 solo con testa avanti e marcatore vicino poco reattivo. Il taglio parte al rilascio reale dell’appoggio; il portatore sceglie fra entrante libero, ala che sale3,25m se il suo difensore stringe, oppure circolazione. A/B/C dopo almeno6s e2passaggi, senza interrompere la controfuga; dopo fallo recente si può partire subito. Resta pausa12s fra entrate automatiche; comandi manuali conservati. Vale anche dopo un fallo e la sua ripresa. Niente premio automatico al gol o al rigore.
+- Atleta, posto e accoppiamento sono distinti: `occupantiAttacco`/`postoAttacco`, `centroAttacco`, `accoppiamenti.uomini`. Dopo il taglio si coprono i posti nuotando; alla perdita palla si rientra dalle coordinate raggiunte. Preset **Falso centro**: non specialista al centro, uscita per trascinare il marcatore forte, attesa del corridoio e subentro della boa vera. La CPU legge una disposizione/situazione già presente; non costruisce da zero la preparazione del falso centro. Lo schema salvato non cambia. HUD con posto attuale e #calotta distinta.
