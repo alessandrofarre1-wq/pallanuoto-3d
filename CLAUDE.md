@@ -249,11 +249,13 @@ Questa memoria contiene solo regole e decisioni **in vigore** (versione di lavor
   finte-mano-foglio`.
 - Finte v1.10 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
   movimenti larghi [...] chi finta solo di polso con il braccio teso»; `FINTA_CARICA`, `FINTA_DIETRO`, `CARICHE` in `taratura.js`).
-  FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare con calma (pazienza,
-  libero, superiorità, nessuno davanti), entro 9 m, senza avversari di movimento entro 2,2 m, con almeno 3 s, alla prima finta del
-  possesso, già girato verso la porta (1,2 rad) e mai di spalle, finta nel suo stile (dietro la testa 85 volte su 100, mezza 55, larga,
-  a raffica e mista 50, di polso e solo polso 40, di bomba 35, di spalla 25) e il tiro del suo seguito parte da solo a metà del ritorno
-  del braccio (carica almeno 0,1 s), senza una nuova decisione; per le altre finte resta la regola v0.85. Giro al massimo 6 rad/s.
+  FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare dal perimetro con
+  tempo (fine azione con almeno 3 s, pazienza, libero, superiorità, nessuno davanti; dopo un passaggio che lo libera a metà quota), entro
+  9 m, senza avversari di movimento entro 1,5 m, alla prima finta del possesso, già girato verso la porta (1,2 rad) e mai di spalle, finta
+  nel suo stile (dietro la testa 85 volte su 100, mezza 55, larga, a raffica e mista 50, di polso e solo polso 40, di bomba 35, di spalla
+  25) e il tiro del suo seguito parte da solo a metà del ritorno del braccio (carica almeno 0,1 s), senza una nuova decisione; viene prima
+  della finta separata della v0.55, che resta (regola v0.85). Sirena (meno di 2,5 s), al volo, occasioni, entrate e centro: tiro subito.
+  Giro al massimo 6 rad/s. In partita prima di questa regola 1 tiro su 164; misure nel rapporto v1.10.
   STILI di Ale (`finte.js`): larga sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso; a raffica stretta,
   veloce e a braccio piegato (90 giocatori su 100); mista che alterna larga tesa e stretta piegata; dietro la testa (avanti e
   indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in

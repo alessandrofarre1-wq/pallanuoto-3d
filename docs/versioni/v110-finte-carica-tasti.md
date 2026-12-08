@@ -76,15 +76,27 @@ La frusta resta quella di prima e si aggiunge dopo (0,09 s nel passaggio, 0,11 s
 Prima il computer o tirava subito, o fintava come gesto a sé e poi, a braccio tornato carico più 0,2 s, decideva di nuovo: spesso
 passava. Ora il computer che **ha deciso di tirare** con tempo e spazio alza la palla e finta nel suo stile, e il tiro parte da solo
 a metà del ritorno del braccio, senza una nuova decisione (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`):
-- solo per i tiri «con calma» (motivi: pazienza, libero, superiorità, nessuno davanti), entro 9 m dalla porta, nessun avversario di
-  movimento entro 2,2 m, almeno 3 s di possesso e di periodo, nessuna finta prima nello stesso possesso, già girato verso la porta
-  (al massimo 1,2 rad), mai di spalle (beduina, sciarpa);
+- per i tiri dal perimetro con tempo: di fine azione (gli ultimi 4,5 s del possesso, ma con almeno 3 s sul cronometro), con calma
+  (pazienza, libero, superiorità, nessuno davanti) e, una volta su due rispetto agli altri, subito dopo un passaggio che ha liberato
+  il tiratore (chi riceve libero spesso tira subito); entro 9 m dalla porta, nessun avversario di movimento entro 1,5 m (più vicino
+  il difensore che non abbocca prova a rubare la palla, `doFake`), nessuna finta prima nello stesso possesso, già girato verso la
+  porta (al massimo 1,2 rad), mai di spalle (beduina, sciarpa). Con meno di 2,5 s (sirena), al volo, sulle occasioni chiare, in
+  entrata e al centro si tira subito come prima;
 - quante volte dipende dallo stile (`FINTA_CARICA.quota`): dietro la testa 85 su 100, mezza 55, larga, a raffica e mista 50, di
   polso e solo polso 40, di bomba 35, di spalla 25;
+- viene prima della finta separata della v0.55 («si finta molto e poi si tira, oppure si finta e si scarica»), che resta quando
+  questa non si può fare o lo stile non la vuole;
 - il tiro è il seguito dello stile: forte, di polso (a raffica, di polso, solo polso) o palombella (di bomba, solo con il portiere
   fuori); la seconda metà del ritorno della finta è la sua carica (almeno 0,1 s);
 - durante la finta il corpo si gira come nel tiro (al massimo 6 rad/s, `GIRO_TIRO`);
 - se nel frattempo il tiro non è più possibile (pressione, palla persa, tiro libero dentro i 6 m) il computer torna a decidere.
+
+La prima versione valeva solo per i tiri «con calma», senza avversari entro 2,2 m e dopo la finta separata: nelle prove partiva,
+ma in partita (`sonda-finte`, 2 partite) **1 tiro su 164**. Contando da dove nasce ogni tiro del computer (`window.__logTiri`) si
+vede perché: i tiri con calma non ci sono quasi mai; dal perimetro con tempo si tira a fine azione (26 su 164) o subito dopo un
+passaggio che libera (22); il resto sono tiri sulla sirena (30), del centroboa girato (17), occasioni chiare (16), al volo (13),
+beduine e sciarpe (11), entrate (9). Al momento della decisione l'avversario più vicino stava a 1,44 m (mediana; 10%: 0,80 m, 90%:
+2,79 m): con 2,2 m la finta restava quasi sempre fuori. Le misure dopo la correzione sono nel §8.
 
 Il giocatore: **TIRO tenuto** fa già le finte continue (v0.76-v0.87) e tira al rilascio; il **tocco** di TIRO resta un tiro rapido
 di polso. Il piano diceva «computer e TIRO toccato», ma una finta dura almeno 0,7 s e un tocco che finta non sarebbe più un tiro
@@ -175,7 +187,8 @@ palla non è mai rimasta ferma senza nessuno vicino (al massimo 0,03 s, come pri
 2. finta nella carica (stile dietro la testa): finta e tiro in un solo gesto senza nuove decisioni, palla quasi ferma 0,14 s, il
    tiro parte dopo; il portiere salta (testa più in alto di almeno 12 cm), para 0,4 in meno e il tiro parte entro 0,9 s dal salto;
    il corpo gira al massimo a 6 rad/s finché la palla è in mano;
-3. a raffica: il tiro dopo la finta è di polso; con un difensore a 1,5 m niente finta;
+3. a raffica: il tiro dopo la finta è di polso; con un difensore a 1,2 m niente finta; a fine azione con 4,2 s sul cronometro e il
+   difensore a 1,8 m il computer (aiCarrier, come in partita) finta nella carica e tira prima della sirena; con 2,2 s tira subito;
 4. stili nelle 24 rose: tutti e nove almeno al 3%; larga sempre da sinistra a destra a braccio teso, a raffica a braccio piegato
    almeno 8 su 10, dietro la testa sempre avanti e indietro; mista che alterna larga a braccio teso e stretta a braccio piegato;
    solo polso: la mano si sposta meno di 12 cm rispetto alla spalla e il palmo gira da su a giù.
@@ -189,8 +202,8 @@ il controllo `!startAct(...)` la scambiava per un rifiuto. Corretto con `=== fal
 ## 11. Decisioni superate
 - Cariche: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s da dritti (dal
   nuoto 0,25 s il passaggio); TIRO toccato 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno 0,04 s dopo il rilascio.
-- Il computer che tira con calma non finta prima (o finta come gesto a sé e poi decide di nuovo) → finta nella carica, nel suo
-  stile, e tiro senza nuova decisione (`FINTA_CARICA`).
+- Il computer che decide di tirare dal perimetro non finta (o finta come gesto a sé e poi decide di nuovo, e spesso passa) → finta
+  nella carica, nel suo stile, e tiro senza nuova decisione (`FINTA_CARICA`), prima della finta separata della v0.55.
 - Stile larga: verso e braccio dal marchio di fabbrica → sempre da sinistra a destra a braccio teso; a raffica: braccio piegato
   15 giocatori su 100 → 90; tre stili nuovi (mista, dietro la testa, solo polso) e giocatori ridistribuiti tra nove stili.
 - Braccio della finta dal marchio di fabbrica 85 volte su 100 (v0.87) → sempre negli stili descritti da Ale.

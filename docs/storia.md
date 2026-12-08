@@ -23,8 +23,10 @@ A, B, J (Shift) e il primo passo di I. Base main `e9458b0` (PR #92, v1.09), ramo
 
 Cambiamenti: cariche più lunghe da dritti (`CARICHE`: passaggio del computer 0,08 → 0,15 s, dal nuoto 0,18 → 0,25 s, del
 giocatore 0,05 → 0,15 s, tiro di polso 0,04 → 0,15 s; TIRO toccato: braccio carico 0,15 s dopo la pressione, almeno 0,04 s dopo il
-rilascio); finta nella carica del computer che ha deciso di tirare con calma, nel suo stile, con il tiro del suo seguito che parte
-a metà del ritorno del braccio senza una nuova decisione (`FINTA_CARICA`, `fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`);
+rilascio); finta nella carica del computer che ha deciso di tirare dal perimetro con tempo (fine azione con almeno 3 s, con calma, a
+metà quota dopo un passaggio che lo libera; nessuno entro 1,5 m), nel suo stile, con il tiro del suo seguito che parte a metà del
+ritorno del braccio senza una nuova decisione, prima della finta separata (`FINTA_CARICA`, `fintaNellaCarica` in `ia.js`, `a.poi`
+in `updateActs`);
 stili di Ale (larga rifatta, a raffica rifatta, mista, dietro la testa, solo polso; braccio del marchio fisso negli stili di Ale),
 portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno e para meno (`FINTA_DIETRO`); TIRO e SPRINT a
 26 px invece di 8; sprint da tastiera su S; Opzioni → Prova dei tasti per i controller (`prova-tasti.js`). File: `taratura.js`,
@@ -32,15 +34,17 @@ portiere che con la finta dietro la testa abbocca più spesso, salta nel disegno
 `main.js`, `menu.js`, `prova-tasti.js`, `index.html`, `stile.css`; prova nuova `tests/finte-carica-v110.mjs` (`npm run
 finte-carica`, in CI), foglio `strumenti/finte-stili-foglio.mjs` (`npm run finte-stili`), `sonda-finte` con le finte nella carica.
 Nella prima prova la finta nella carica non partiva mai: `startAct` risponde solo «rifiutato» (`false`) e il controllo `!startAct`
-scambiava il «fatto» per un rifiuto.
+scambiava il «fatto» per un rifiuto. Poi, in partita, partiva in 1 tiro su 164: valeva solo per i tiri «con calma», che non ci sono
+quasi mai (dal perimetro con tempo si tira a fine azione o dopo un passaggio che libera), con nessuno entro 2,2 m (mediana
+dell'avversario più vicino 1,44 m) e dopo la finta separata.
 
 Numeri (16 partite ITA–HUN, v1.09 → v1.10; vero): gol a squadra 16,6 → 14,3 (13,3), tiri 40,3 → 39,0 (33), tiri in gol 41,2 →
 36,5% (40%), tiri nello specchio 74,6 → 74,1%, parate 13,5 → 14,7, espulsioni 14,7 → 12,5 (11), superiorità 46,9 → 47,4% (52%),
 azioni 73,9 → 70,8 (50), parità 14,1 → 14,5 s (21), tiro sbagliato in parità 27,5 → 32,2% (32%), palla in mano prima del
 passaggio 1,07 → 1,15 s; voci a posto 8 → 9 su 15. «SONDE_STORIA» Stili nelle 24 rose (416 giocatori di movimento) dal 7 al 14%.
 
-Decisioni superate: cariche (sopra); il computer che tira con calma non finta prima, o finta come gesto a sé e poi decide di nuovo
-→ finta nella carica; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
+Decisioni superate: cariche (sopra); il computer che decide di tirare dal perimetro non finta, o finta come gesto a sé e poi decide
+di nuovo → finta nella carica, prima della finta separata; larga con verso e braccio dal marchio → sempre da sinistra a destra a braccio teso; a raffica piegata 15
 giocatori su 100 → 90; braccio del marchio 85 volte su 100 → sempre negli stili di Ale; portiere che abbocca 1,1 s e 0,25 → con la
 finta dietro la testa più spesso, 0,9 s e 0,4, e salta; sprint Shift → S; TIRO e SPRINT 8 → 26 px. «VERIFICHE_STORIA» Non fatto:
 «NONFATTO_STORIA» [Rapporto](versioni/v110-finte-carica-tasti.md).

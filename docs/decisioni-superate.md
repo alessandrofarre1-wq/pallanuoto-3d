@@ -3,9 +3,10 @@
 - Cariche da dritti: passaggio del computer 0,08 s (dal nuoto 0,18 s), del giocatore 0,05 s, tiro di polso 0,04 s → 0,15 s (dal
   nuoto 0,25 s il passaggio, `CARICHE`); TIRO toccato: braccio carico 0,04 s dopo il rilascio → 0,15 s dalla pressione, almeno
   0,04 s dopo il rilascio.
-- Il computer che tira con calma non finta prima, oppure finta come gesto a sé e poi decide di nuovo a braccio tornato carico più
-  0,2 s (v0.85) → finta nella carica, nel suo stile, e tiro del suo seguito a metà del ritorno del braccio, senza nuova decisione
-  (`FINTA_CARICA`); la regola v0.85 resta per le altre finte.
+- Il computer che decide di tirare dal perimetro non finta, oppure finta come gesto a sé e poi decide di nuovo a braccio tornato
+  carico più 0,2 s (v0.85), e spesso passa → finta nella carica, nel suo stile, e tiro del suo seguito a metà del ritorno del braccio,
+  senza nuova decisione (`FINTA_CARICA`: fine azione con almeno 3 s, con calma, a metà quota dopo un passaggio che libera; nessuno
+  entro 1,5 m); viene prima della finta separata della v0.55, che resta con la regola v0.85.
 - Stile larga: verso e braccio dal marchio di fabbrica → sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso;
   a raffica: braccio piegato 15 giocatori su 100 → 90; tre stili nuovi (mista, dietro la testa, solo polso) e giocatori ridistribuiti
   tra nove stili.
