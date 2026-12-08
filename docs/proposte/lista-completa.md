@@ -74,6 +74,19 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 | Yuka e Kickoff | idee per i punti d'appoggio e il coordinamento di squadra | posti, entrate, blocchi e corsie in `ia.js`, `entrate.js`, `chiamate-attacco.js` | non importare la libreria; usare l'idea dei punti d'appoggio (linea di passaggio sicura, tiro possibile, distanza dai compagni, ricalcolo ogni tanto) per K, per il punto 05 e per la tattica in parità |
 | glTF Transform | ottimizzare gli asset | già usato negli strumenti di pubblico, arbitro e riserve | niente di nuovo finché non serve un asset più dettagliato |
 
+### Altri repository valutati (Ale, 8/12: «se ci sono dei repository su GitHub che ci possono essere utili per migliorare il gioco, valutali pure»)
+Ricerca sul web dell'8/12: niente installato né misurato nel gioco.
+| Repository | A cosa servirebbe | Proposta |
+|---|---|---|
+| MediaPipe Pose (google-ai-edge/mediapipe, Apache 2.0) | trova i punti del corpo (spalla, gomito, polso, testa) in ogni fotogramma di un video | **utile come strumento di misura fuori dal gioco**: dai video di Ale a 60 fotogrammi al secondo (tiro di polso, passaggio con l'avversario addosso, finte) tempi e angoli veri per cariche e finte (A, 03). Le gambe sott'acqua non si vedono: solo braccia, busto e testa |
+| GVHMR (zju3dv) e WHAM (yohanshin) | movimento 3D completo da un video | no: licenza solo per ricerca e modelli del corpo SMPL con registrazione; per le clip c'è già Plask |
+| luiskarlos/soccer (Programming Game AI by Example) | IA di squadra del calcio: punti d'appoggio, stati della squadra | solo come idea, come Kickoff: per K e per il punto 05 |
+| Piper (OHF-Voice/piper1-gpl), voci italiane | voci sintetiche gratuite, senza costi per frase | solo se Ale accetta voci diverse da Algieba e Orus (E); qualità più bassa, licenza da controllare voce per voce, progetto in cerca di chi lo mantenga |
+| stats-gl | FPS e tempi di CPU e GPU sul telefono | piccolo aiuto per le misure di Ale (`?fps`); su Safari il tempo della GPU richiede un'opzione sviluppatore. Chiamate e triangoli li conta già il gioco |
+| meshoptimizer | meno triangoli a parità di forma | è già negli strumenti del progetto |
+
+Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è).
+
 ## 4. I punti di Claude
 | Punto | Da dove | Versione |
 |---|---|---|
