@@ -12,6 +12,9 @@ Sostituisce soltanto le icone con l'ultima proposta scelta da Ale, senza nuove g
 Piano di lavoro dopo la v1.09, con gli spunti di Ale del 5-7 dicembre 2026 oltre ai 20 della consegna (la v1.11 fa A, B, J e il
 primo passo di I): [spunti-ale-dicembre-2026](proposte/spunti-ale-dicembre-2026.md).
 
+Lista unica del lavoro dall'8 dicembre 2026 (20 punti, spunti A-K, nota di Codex sui repository, punti di Claude, ordine
+proposto): [lista-completa](proposte/lista-completa.md).
+
 Versioni precedenti: [v1.09 — corpo più naturale: uscita dal dorso, palla dalla testa alla mano, busto
 protetto](versioni/v109-corpo-naturale.md) (solo disegno, primo punto della [consegna di Codex](gameplay/CONSEGNA-CLAUDE-SPUNTI.md));
 [v1.08 — installazione come app](versioni/v108-installazione-pwa.md) (Codex);

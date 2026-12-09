@@ -7,7 +7,7 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { CARICHE, FINALE, FINTA_CARICA, RITMO_ATTACCO as RA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
@@ -946,6 +946,22 @@ function fintaNellaCarica(p,power){
   p.tiriConFinta=(p.tiriConFinta||0)+1;      // per le sonde
   return true;
 }
+// ALZA E TIRA (v1.13, spunto G di Ale, ALZA_TIRA in taratura.js): con il tiro libero di un fallo semplice da fuori i 6 m, appena
+// riparte il gioco, chi è in buona posizione e «se la sente» si alza e tira in un solo movimento, senza finta (FINTA_CARICA non ha
+// questo motivo). Una sola scelta per fallo. Prima il computer con un tiro libero passava quasi sempre.
+function alzaETira(p,dGoal){
+  const A=ALZA_TIRA, t=p.team, gx=goalX(t);
+  // si decide alla ripresa del gioco: nel fotogramma del fischio (stato 'stop') chi ha fatto fallo è ancora addosso e la scelta,
+  // una sola per fallo, andava persa (sonda v1.13: 1 tiro su 90 riprese con la linea libera)
+  if(game.state!=='play'||!p.freeThrow||p.isGK||manUp(t)||game.penalty||tiroLiberoVietato(p)||p.falloT==null||p.alzaTiraT===p.falloT||game.time-p.falloT>A.entro) return false;
+  p.alzaTiraT=p.falloT;
+  if(dGoal>A.fino||Math.abs(gx-p.x)/Math.max(.1,dGoal)<A.angolo||!laneClear(p,gx,0,t,0.55)) return false;
+  const sente=clamp(0.5+((pesata(p.s.pot)+pesata(p.s.pre))/2-40)/59,0.5,1.5)*(1-0.5*(dGoal-6)/(A.fino-6));
+  if(rnd()>=A.quota*sente) return false;
+  if(startAct(p,shotKind(p),A.carica,()=>doShoot(p,0.85+rnd()*0.15,false,null))===false) return false;      // startAct dice solo il rifiuto
+  p.motivoTiro='alza e tira';
+  return true;
+}
 export function aiShoot(p,power,lob,altrimenti){
   // v0.88 (Ale): dentro l'area il tiro lo sceglie la situazione, come per il giocatore (controfuga.js sceltaTiroArea): palombella con il
   // portiere fuori dai pali; nella controfuga vera schizzo o colonnello SPECIALI.computer volte su uno, altrimenti il tiro classico
@@ -1085,6 +1101,7 @@ export function aiCarrier(p,dt){
   // v0.85 (Ale: «le finte vicino alla porta sono troppo veloci»): dopo una finta nessun gesto nuovo finché il braccio non è tornato
   // carico e ha atteso FINTA_RITMO.attesa (tiri.js, p.fintaPronto); la pausa personale della finta intanto scorre
   if(game.time<(p.fintaPronto||0)){ p.decideT-=dt; return; }
+  if(alzaETira(p,dGoal)) return;
   if(!manUp(t)&&centroAttacco(t)===p&&boaFrontePorta(p)&&!tiroLiberoVietato(p)){
     if(ball.holdTime>=.12&&!(p.pressatoUntil>game.time)){
       p.motivoTiro='boa fronte porta';aiShoot(p,.75,false);
@@ -1204,6 +1221,10 @@ export function aiCarrier(p,dt){
       const m2=bestPassTarget(p,false);
       if(m2&&laneClear(p,m2.x,m2.z,t)&&openness(m2)>1.3){ p.scaricoDopoFinta=false; aiPass(p,m2); return; }
     }
+    // v1.13 (Ale, 8/12: «a volte capita che si finta e poi si passa la palla anziché tirare»): chi ha fintato per tirare (shootNext) e ha
+    // fatto abboccare qualcuno (fakeUntil) non scarica più solo perché ha un difensore vicino: tira alla prossima decisione. Passa se è
+    // sotto pressione, se un compagno è in netto vantaggio o con la «finta e scarico» del suo stile (sopra).
+    const dopoFintaRiuscita=p.shootNext&&p.fakeUntil>game.time&&!sottoPressione&&!ft;
     const m=bestPassTarget(p,false);
     // v0.66: il compagno in entrata pronto a ricevere (vicino alla porta, davanti al suo difensore) la riceve subito
     if(m&&m.cut&&entrataPronta(m)&&!sottoPressione&&laneClear(p,m.x,m.z,t,0.55)){ aiPass(p,m); return; }
@@ -1216,7 +1237,7 @@ export function aiCarrier(p,dt){
       const dP=p.pressatoDa, scarico=!sottoPressione||!dP||((m.x-p.x)*(p.x-dP.x)+(m.z-p.z)*(p.z-dP.z))>0;
       // in ripartenza (v0.54) la palla va avanti: indietro solo se pressati
       const avanti=!contropiede(t)||sottoPressione||press<1.25||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1;
-      if((ft||sottoPressione||press<1.25||vantaggio)&&scarico&&avanti){ aiPass(p,m); return; }
+      if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita||vantaggio)&&scarico&&avanti){ aiPass(p,m); return; }
     }
   }
   p.decideT-=dt;
@@ -1282,7 +1303,7 @@ export function aiCarrier(p,dt){
   const C=CIRCOLAZIONE[manUp(t)?'superiorita':ritmo]||CIRCOLAZIONE.vicini, attesa=C[0]+rnd()*C[1];
   if(p.freeThrow || tiroLiberoVietato(p) || (press<1.3&&rnd()<0.55) || ball.holdTime>attesa){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
-    if(piano.chiusura>RA.chiusura&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<0.3){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
+    if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti
     // v0.91 (OCCASIONE_PALESE.largo): libero tra 5 e 6,5 m niente passaggio indietro a chi è meno libero (3 volte a partita): la palla
     // va solo a un compagno più vicino alla porta e libero; altrimenti finta (sposta portiere e difensore) e tiro

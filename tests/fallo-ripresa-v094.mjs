@@ -1,5 +1,7 @@
 // Fischio senza spostamenti imposti e autobattuta con obbligo di passaggio.
 // v1.06: nel fischio l'autore del fallo nuota via (resta ferma solo la vittima); interferenza solo se ostacola la battuta.
+// v1.13: dopo un'espulsione chi ha la palla batte un tiro libero (dentro i 6 m deve passare); alza e tira dal fallo semplice fuori
+// dai 6 m: il computer lo sceglie, per Ale TIRO tenuto a braccio carico oltre ALZA_TIRA.tenuta è controfallo.
 // RAF/rig reali; GPU sospesa durante i passi che misurano soltanto movimento.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,7 +17,7 @@ try{
   const pg=await browser.newPage({viewport:{width:844,height:390}}),errori=[];
   pg.on('pageerror',e=>errori.push(e.message));
   await pg.addInitScript(()=>{
-    let ora=0;window.__rnd=()=>.5;
+    let ora=0;window.__rndValore=.5;window.__rnd=()=>window.__rndValore;
     performance.now=()=>ora;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__passoFallo=()=>{
       const H=window.__pallanuoto,render=H.renderer.render;H.renderer.render=()=>{};
@@ -25,7 +27,7 @@ try{
   await pg.goto(server.resolvedUrls.local[0]);
   await pg.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{timeout:120000,polling:100});
   const misure=await pg.evaluate(async()=>{
-    const [R,E,ST,IN,TI,Q]=await Promise.all(['regole','entrate','statistiche','input','tiri','schemi'].map(n=>import('/src/'+n+'.js')));
+    const [R,E,ST,IN,TI,Q,IA,TA]=await Promise.all(['regole','entrate','statistiche','input','tiri','schemi','ia','taratura'].map(n=>import('/src/'+n+'.js')));
     const H=window.__pallanuoto,G=H.game,B=H.ball,[a,o]=H.teams,esiti=[];
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
     let scena=0;
@@ -42,7 +44,7 @@ try{
       }
       for(const p of H.allPlayers){
         Object.assign(p,{excluded:false,uscendo:false,act:null,charging:false,chargeT:0,freeThrow:false,autobattuta:null,
-          allontanaFallo:null,falloDa:null,stunUntil:G.time+100,tackleCD:99,colpi:[],lunge:0,stamina:1,
+          allontanaFallo:null,falloDa:null,falloT:null,alzaTiraT:null,motivoTiro:null,stunUntil:G.time+100,tackleCD:99,colpi:[],lunge:0,stamina:1,
           vx:0,vz:0,fx:dir,fz:0,oriz:0,cut:null,girata:null,rientro:null,areaT:0,pressatoUntil:0,
           fintaPronto:0,fakeUsed:false,fakeCount:0,shootNext:false});
         if(p.scheda){p.scheda.pf=0;p.scheda.fuori=false;}
@@ -97,6 +99,52 @@ try{
         check(`autobattuta ${dir}: sostituto non eredita obbligo`,!R.tiroLiberoVietato(c));c.scheda=scheda;
         c.autobattuta=null;c.freeThrow=true;G.state='stop';
         check(`autobattuta ${dir}: non parte prima della ripresa`,!R.autoBatti(c)&&!c.autobattuta);
+      }
+      // v1.13 (spunto F): dopo l'espulsione chi ha la palla batte un tiro libero; dentro i 6 m (anche dentro i 2 m) il tiro in carica si
+      // ferma e non si può tirare direttamente, né per Ale né per il computer; fuori dai 6 m il tiro diretto resta lecito
+      for(const prof of [1.6,4.5,7.5]){
+        const {c,d}=setup(dir,prof);window.__rndValore=.05;
+        TI.startAct(c,'shot',.3,()=>TI.doShoot(c,.8,false,null));
+        R.exclude(d,c,'prova','altro');
+        const dentro=prof<6, tiri0=H.statistiche[0].tiri;
+        check(`espulsione ${prof} m ${dir}: tiro libero a chi ha la palla, gesto fermato`,c.freeThrow&&!c.act&&!c.charging&&B.holder===c,{freeThrow:c.freeThrow,act:c.act?.kind});
+        check(`espulsione ${prof} m ${dir}: ${dentro?'tiro diretto vietato':'tiro diretto lecito'}`,R.tiroLiberoVietato(c)===dentro);
+        if(dentro){
+          check(`espulsione ${prof} m ${dir}: niente tiro diretto da comando`,TI.startAct(c,'shot',.1,()=>TI.doShoot(c,.8,false,null))===false&&!c.act);
+          let gesti=new Set();for(let k=0;k<30&&B.holder===c;k++){IA.aiCarrier(c,1/60);if(c.act)gesti.add(c.act.kind);TI.updateActs(1/60);}
+          check(`espulsione ${prof} m ${dir}: il computer non tira`,![...gesti].some(g=>g!=='pass')&&H.statistiche[0].tiri===tiri0,{gesti:[...gesti]});
+        }
+        window.__rndValore=.5;
+      }
+      // v1.13 (spunto G): alza e tira del computer dal fallo semplice fuori dai 6 m, in buona posizione e se «se la sente»; mai dentro i 6 m,
+      // mai dopo la prima decisione; senza finta
+      for(const [prof,valore,atteso] of [[7.2,.05,true],[7.2,.99,false],[5,.05,false]]){
+        const {c,d}=setup(dir,prof);a.human=false;
+        c.pressatoUntil=G.time+1.1;c.pressatoDa=d;      // come in partita: il fallo arriva dopo un contrasto di disturbo (finisce con il fischio)
+        R.foul(d,c);
+        // nel fotogramma del fischio (stato 'stop', chi ha fatto fallo ancora addosso) la scelta non si fa e non si consuma
+        if(valore<.5){ window.__rndValore=valore;IA.aiCarrier(c,1/60);window.__rndValore=.5;
+          check(`alza e tira computer ${prof} m ${dir}: nel fischio non decide`,G.state==='stop'&&c.motivoTiro!=='alza e tira'&&c.alzaTiraT!==c.falloT,{stato:G.state,motivo:c.motivoTiro}); }
+        G.state='play';G.fermoFallo=null;G.after=null;d.z=3;d.x=c.x;
+        for(const q of o.players)if(!q.isGK&&q!==d)q.z=q.z>=0?Math.max(q.z,4):Math.min(q.z,-4);      // linea di tiro libera
+        window.__rndValore=valore;IA.aiCarrier(c,1/60);window.__rndValore=.5;
+        const alza=c.motivoTiro==='alza e tira'&&!!c.act&&c.act.kind!=='fake'&&c.act.kind!=='pass';
+        check(`alza e tira computer ${prof} m caso ${valore} ${dir}: ${atteso?'tira subito':'non tira'}`,alza===atteso,{motivo:c.motivoTiro,act:c.act?.kind});
+        if(atteso){c.act=null;c.motivoTiro=null;window.__rndValore=.05;IA.aiCarrier(c,1/60);window.__rndValore=.5;
+          check(`alza e tira computer ${dir}: una sola scelta per fallo`,c.motivoTiro!=='alza e tira');}
+      }
+      // v1.13 (spunto G): per Ale TIRO con il tiro libero fuori dai 6 m è un alza e tira: rilasciato in tempo parte il tiro; tenuto a
+      // braccio carico oltre ALZA_TIRA.tenuta è controfallo (palla agli avversari), senza finte nel frattempo
+      for(const tenuta of [.4,TA.ALZA_TIRA.tenuta+.25]){
+        const {c,d}=setup(dir,7.2);c.pressatoUntil=G.time+1.1;c.pressatoDa=d;
+        R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;d.z=3;d.x=c.x;d.allontanaFallo=null;
+        IN.resetInput();IN.keys.KeyK=true;let finte=0;
+        for(let k=0;k<Math.round(tenuta*60);k++){window.__passoFallo();if(c.act?.kind==='fake')finte++;if(B.holder!==c)break;}
+        IN.keys.KeyK=false;for(let k=0;k<20&&B.holder===c;k++)window.__passoFallo();
+        const lungo=tenuta>TA.ALZA_TIRA.tenuta;
+        check(`alza e tira Ale tenuto ${tenuta.toFixed(2)} s ${dir}: ${lungo?'controfallo':'tiro'}`,
+          finte===0&&(lungo?B.holder?.team===o&&!!B.holder.freeThrow:B.shooter===c&&(B.kind==='shot'||B.state==='flight'||G.state==='stop')),
+          {finte,holder:B.holder?.team?.short,shooter:B.shooter===c,kind:B.kind,stato:B.state});
       }
       // v1.06: entro 1 m l'interferenza c'è solo se ostacola la battuta (davanti nella direzione del gioco, addosso, braccio alzato,
       // contrasto o slancio); dietro chi batte, fermo e con il braccio giù, non si fischia

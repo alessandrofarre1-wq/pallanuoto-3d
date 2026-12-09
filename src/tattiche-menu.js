@@ -5,23 +5,23 @@ import { SCHEMI_PRESET, caricaSchema, copiaSchema, nomePosizione, numeroPosizion
 const $ = id => document.getElementById(id);
 const RUOLI = [1,2,3,4,5,6];
 const COMPITI = [
-  'Davanti alla porta, cerca una linea di ricezione davanti al marcatore. Se arriva un aiuto, offre lo scarico agli esterni.',
-  'Tiene largo il lato destro vicino alla porta e offre lo scarico. Collega la palla alla Pos. 2, più fuori.',
-  'Tiene largo il lato sinistro vicino alla porta e offre lo scarico. Collega la palla alla Pos. 4, più fuori.',
-  'Collega la Pos. 1 a destra e la Pos. 3 al centro; cerca il servizio al centroboa. Può entrare se il compito è assegnato.',
-  'Collega la Pos. 5 a sinistra e la Pos. 3 al centro; cerca il servizio al centroboa. Può entrare se il compito è assegnato.',
-  'Collega i due lati e offre un appoggio alto per ricominciare. Copre le entrate; in difesa marca il centroboa avversario.'
+  'Davanti alla porta: riceve davanti al marcatore o scarica fuori.',
+  'Largo a destra, vicino alla porta: offre lo scarico.',
+  'Largo a sinistra, vicino alla porta: offre lo scarico.',
+  'Esterno destro: collega il lato e serve il centroboa.',
+  'Esterno sinistro: collega il lato e serve il centroboa.',
+  'Al centro, fuori: ricomincia l’azione; in difesa marca il centroboa.'
 ];
 const NOTE_PASSAGGI = {
-  vicini:'I compagni cercano soprattutto l’appoggio vicino. Utile per tenere le distanze; per spostare la difesa servono più passaggi.',
-  equilibrati:'I compagni alternano appoggi vicini e cambi di lato secondo lo spazio: cerca il centro quando la linea si apre.',
-  rapidi:'I compagni cercano più spesso il cambio di lato su linea aperta. Utile contro la zona; se la diagonale è chiusa, usa l’appoggio vicino.'
+  vicini:'Appoggi vicini: palla sicura, ma la difesa si sposta poco.',
+  equilibrati:'Appoggi vicini e cambi di lato, secondo lo spazio.',
+  rapidi:'Cambi di lato frequenti: utile contro la zona.'
 };
 const NOTE_DIFESE = [
-  'A uomo: ogni difensore segue il proprio avversario verso la porta; la Pos. 3 marca il centroboa. Se perdi la marcatura, rientra fra uomo e porta.',
-  'Zona: gli esterni si abbassano e un aiuto può chiudere il centro. Protegge il boa, ma lascia più spazio al tiro da fuori; dopo l’aiuto torna sull’uomo.',
-  'Pressing: marcature strette e anticipo sul boa per togliere appoggi facili. Attenzione alle entrate alle spalle: se ti superano, rientra verso la porta.',
-  'Zona a M: le Pos. 1, 3 e 5 restano basse, le Pos. 2 e 4 più alte. Protegge il centro e concede più spazio fuori. Recupera l’uomo dopo l’aiuto.'
+  'A uomo: ognuno segue il suo avversario; la Pos. 3 marca il centroboa.',
+  'Zona: protegge il centroboa, ma lascia più spazio al tiro da fuori.',
+  'Pressing: marcature strette e anticipo; attenzione alle entrate alle spalle.',
+  'Zona a M: due linee compatte davanti alla porta; concede il tiro da fuori.'
 ];
 let bozza = null, salvata = null, fase = 'attacco', ruolo = 1, ritorno = 'squadre';
 let navigazione = null, trascinamento = null, inizializzato = false;
@@ -100,7 +100,7 @@ function aggiornaPosizione(){
   $('schemaDistanza').value=String(d); $('schemaLarghezza').value=String(z);
   $('schemaDistanza').min=Math.abs(z)<3.58?'2.1':'1';
   $('schemaRuoloNumero').textContent=`Pos. ${numeroPosizione(ruolo,sup)}`;
-  $('schemaRuoloCompito').textContent=fase==='superiorita'?`Questi sono i posti base del 6 contro 5, usati finché non chiami uno schema dalla sezione «Uomo in più». ${d<=2.7&&Math.abs(z)<3.2?'Da questo posto cerca la ricezione sul palo; se è coperto, la palla resta agli esterni.':'Da questo posto offre un appoggio sul perimetro e cerca il lato libero.'}`:`${COMPITI[ruolo-1]}${bozza.entrata===ruolo?' Entrata assegnata: taglia senza palla quando si apre spazio; un compagno resta alto. Se non ricevi, torna a offrire un appoggio.':''}`;
+  $('schemaRuoloCompito').textContent=fase==='superiorita'?`Posto base del 6 contro 5. ${d<=2.7&&Math.abs(z)<3.2?'Riceve sul palo.':'Appoggio sul perimetro.'}`:`${COMPITI[ruolo-1]}${bozza.entrata===ruolo?' Entra senza palla quando si apre spazio.':''}`;
   $('schemaFaseCorrente').textContent=fase==='attacco'?'PARITÀ · 6 CONTRO 6':'SUPERIORITÀ · POSTI BASE';
   for(const tab of document.querySelectorAll('[data-fase-schema]')){
     const attiva=tab.dataset.faseSchema===fase;
@@ -116,7 +116,7 @@ function aggiornaCompiti(){
   $('schemaPassaggi').value=bozza.passaggi;
   $('schemaPassaggiNota').textContent=NOTE_PASSAGGI[bozza.passaggi];
   $('schemaDifesaNota').textContent=NOTE_DIFESE[bozza.difesa];
-  $('schemaCompiti').textContent=bozza.entrata?`Entra ${nomePosizione(bozza.entrata)}, uno alla volta e senza palla. Gli altri mantengono gli appoggi; un compagno resta alto a coprire. Se il taglio è chiuso, scarica fuori. Il 6 contro 5 usa una numerazione e sei posti dedicati.`:'Nessuna entrata automatica: centroboa davanti alla porta, due appoggi per lato e Pos. 3 al centro. Se il centro è chiuso, ricomincia dal lato libero. Alla palla persa tutti rientrano.';
+  $('schemaCompiti').textContent=bozza.entrata?`Entra ${nomePosizione(bozza.entrata)}, uno alla volta e senza palla; un compagno resta alto.`:'Nessuna entrata: centroboa davanti alla porta, due appoggi per lato.';
   for(const input of $('schemaAiuti').querySelectorAll('input')) input.checked=bozza.aiuti.includes(Number(input.value));
 }
 

@@ -4,14 +4,14 @@ import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, released } from './input.js';
 import { fightOn, girata } from './lotta.js';
-import { contrasto, doFake, tiroLiberoVietato } from './regole.js';
+import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './regole.js';
 import { FINTA_RITMO, fintaDi } from './finte.js';
 import { TIRO_COMANDO } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
-import { CARICHE, PRESA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, PRESA } from './taratura.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
@@ -76,7 +76,9 @@ function verificaIntenzione(){
 function aggiornaTiroTenuto(p,dt,passa,lob){
   if(pressed('shoot')&&tiroLecito(p)&&(!p.act||p.act.done)){
     tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
-      prossimaFinta:game.time+TIRO_COMANDO.primaFinta,act:null};
+      prossimaFinta:game.time+TIRO_COMANDO.primaFinta,act:null,
+      // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
+      alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time};
     p.act=null;p.charging=true;p.chargeT=0;p.mira0=0;
   }
   if(!tiroTenuto)return false;
@@ -107,6 +109,8 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
     }
     return true;
   }
+  // v1.13 ALZA E TIRA: niente finte; fermo a braccio carico oltre ALZA_TIRA.tenuta è controfallo (palla agli avversari)
+  if(c.alzaTira){ if(game.time-c.t0>ALZA_TIRA.tenuta){ annullaTiroTenuto(); controfalloTiroLibero(p); } return true; }
   if(game.time>=c.prossimaFinta&&!p.act){
     const carica=p.chargeT,f=fintaDi(p);
     p.fintaLatoVoluto=Math.abs(inp.z)>.35?Math.sign(inp.z):0;

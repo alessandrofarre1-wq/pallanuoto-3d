@@ -28,6 +28,7 @@ import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
 import { renderTattichePausa } from './tattiche-pausa.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
+import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -53,6 +54,7 @@ export function vai(v,senzaStoria){
   if(v==='panchina') disegnaPanchina();
   else azzeraScelta();
   if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
+  if(v==='comandi') apriComandi(); else chiudiDettagliComandi();
 }
 function indietro(){ vai(storia.pop()||(game.state==='paused'?'pausa':game.state==='over'?'fine':'home'),true); }
 document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.va==='squadre') preparaSingola(); vai(b.dataset.va); }));
@@ -122,10 +124,10 @@ function disegnaRosa(){
   const inTorneo=!!(convocati[t.codice]&&convocati[t.codice].length);
   const altri=candidati(t.codice).filter(g=>!R.includes(g)).sort((a,b)=>b.ovr-a.ovr);
   if(riservaScelta&&!riserve.includes(riservaScelta)) riservaScelta=null;
-  const aiuto=postoScelto!==null?`Scegli chi mettere come <b>${POSTI[postoScelto]}</b> (panchina o un altro posto).`
-    :riservaScelta?`Scegli chi mettere in lista al posto di <b>${riservaScelta.nome}</b> tra ${inTorneo?'gli altri convocati':'gli altri disponibili'}.`
-    :`Tocca un posto per cambiare chi parte in acqua, oppure un giocatore della panchina per sostituirlo con ${inTorneo?'un altro convocato':'un altro giocatore della nazionale'}.`;
-  $('rosa').innerHTML=`<p class="fm-aiuto fm-fonte">${inTorneo?'I tuoi convocati per il torneo.':'Tutti i giocatori convocati dalla nazionale in almeno un torneo (Mondiali 2025, Europei 2026, Coppa del Mondo 2026), con numeri, ruoli e mano veri; valutazioni stimate dalle loro statistiche.'} In partita ne vanno 14 (12 di movimento e 2 portieri): il gioco sceglie i più forti per ruolo e in panchina una riserva per ogni ruolo.</p><p class="fm-aiuto">${aiuto}</p>`+
+  const aiuto=postoScelto!==null?`Chi mettere come <b>${POSTI[postoScelto]}</b>?`
+    :riservaScelta?`Chi mettere al posto di <b>${riservaScelta.nome}</b>?`
+    :'Tocca un giocatore per cambiarlo.';
+  $('rosa').innerHTML=`<p class="fm-aiuto fm-fonte">${inTorneo?'I tuoi convocati.':'I giocatori della nazionale.'} In partita ne vanno 14, i più forti per ruolo.</p><p class="fm-aiuto">${aiuto}</p>`+
     `<div class="fm-titolo">In acqua</div>`+inAcqua.map((g,i)=>`<button type="button" class="fig fm${postoScelto===i?' scelto':''}${g.campione?' camp':''}" data-posto="${i}"><i class="fm-posto">${POSTI[i]}</i>${scheda(g)}</button>`).join('')+
     `<div class="fm-titolo">Panchina</div>`+riserve.map(g=>{ const ok=postoScelto!==null&&(g.ruolo===0)===(postoScelto===0);
       return `<button type="button" class="fig ris${ok?' puo':''}${riservaScelta===g?' scelto':''}${g.campione?' camp':''}" data-riserva="${g.id}">${scheda(g)}</button>`; }).join('')+
@@ -240,9 +242,9 @@ function disegnaHome(){
 function disegnaNazionali(){
   const c=COMPETIZIONI[tipoScelto], attuale=campagne[tipoScelto];
   $('nazionaleTitolo').textContent=c.nome;
-  $('formulaTorneo').textContent=tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi da quattro. Le prime ai quarti; seconde e terze agli spareggi. Poi la corsa alla coppa.':'16 nazionali europee. Quattro gironi da quattro. Le prime tre alla seconda fase con i risultati contro le altre qualificate. Poi semifinali, finale e bronzo.';
+  $('formulaTorneo').textContent=tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi: le prime ai quarti, seconde e terze agli spareggi.':'16 nazionali · quattro gironi. Le prime tre alla seconda fase, poi semifinali e finali.';
   $('nazionaliTorneo').innerHTML=c.codici.filter(cod=>sq(cod)).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
-  $('nazionaleScelta').textContent=`Giocherai tutte le gare con ${nome(nazionaleScelta)}.${tipoScelto==='mondiali'?' La tua nazionale è sempre inclusa tra le 16 sorteggiate per fasce.':''} Le altre partite saranno simulate.`;
+  $('nazionaleScelta').textContent=`Giocherai con ${nome(nazionaleScelta)}. Le altre partite sono simulate.`;
   $('slotEsistente').innerHTML=attuale?`<div class="slot-esistente"><span>${finito(attuale)?'Ultimo torneo':'Torneo salvato'}: <b>${nome(attuale.nazionale)}</b> · ${finito(attuale)?esitoTorneo(attuale):faseNome(attuale.fase)}</span><button type="button" data-continua="${tipoScelto}">${finito(attuale)?'Rivedi':'Continua'} ›</button></div>`:'';
 }
 export function creaCampagna(tipo,nazionale,seme){
@@ -319,7 +321,7 @@ function disegnaConvocazione(){
   if(!bozzaConvocati||bozzaConvocati.torneo!==t.id) bozzaConvocati={ torneo:t.id, ids:new Set(t.convocati) };
   const C=bozzaConvocati.ids, gk=P.filter(g=>g.ruolo===0&&C.has(g.id)).length;
   const ok=C.size===CONVOCATI.totale&&gk>=CONVOCATI.portieriMin&&gk<=CONVOCATI.portieriMax;
-  $('convTesto').textContent=`${nome(t.nazionale)} · ${COMPETIZIONI[t.tipo].nome}: tutti i ${P.length} giocatori convocati in almeno un torneo (Mondiali 2025, Europei 2026, Coppa del Mondo 2026). Scegline ${CONVOCATI.totale}, con ${CONVOCATI.portieriMin} o ${CONVOCATI.portieriMax} portieri: a ogni partita ne vanno in lista 14 (12 di movimento e 2 portieri), i più forti per ruolo.${cambiabili?'':' Il torneo è cominciato: la convocazione non si cambia più.'}`;
+  $('convTesto').textContent=`${nome(t.nazionale)} · ${COMPETIZIONI[t.tipo].nome}: scegline ${CONVOCATI.totale}, con ${CONVOCATI.portieriMin} o ${CONVOCATI.portieriMax} portieri.${cambiabili?'':' Il torneo è cominciato: non si cambia più.'}`;
   $('convContatore').textContent=`${C.size} convocati su ${CONVOCATI.totale} · ${gk} portieri${ok?'':C.size>CONVOCATI.totale?' · troppi':''}`;
   const gruppi=[['Portieri',[0]],['Centroboa',[1]],['Difensori e punto',[6]],['Ali',[2,3]],['Mezzi',[4,5]]];
   $('convLista').innerHTML=gruppi.map(([titolo,ruoli])=>{ const G=P.filter(g=>ruoli.includes(g.ruolo)).sort((a,b)=>b.ovr-a.ovr);

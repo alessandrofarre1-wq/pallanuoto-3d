@@ -202,7 +202,7 @@ export function consigli(t, max = 3) {
     else if (p.pf >= 2) { motivo = '2 falli gravi: al terzo esce per sempre'; peso = 40; urgente = true; }
     else if ((sc.tiriP || 0) >= 4 && !(sc.gol)) { motivo = `partita storta (0 gol su ${sc.tiriP} tiri)`; peso = 30; }
     // «rende di più» solo quando la differenza nasce dalla stanchezza, non dalla formazione scelta
-    else if (p.stamina < 0.85 && dopo > ora + 3) { motivo = `in panchina c'è chi ora rende di più (${Math.round(dopo)} contro ${Math.round(ora)})`; peso = 10 + dopo - ora; }
+    else if (p.stamina < 0.85 && dopo > ora + 3) { motivo = "in panchina c'è chi ora rende di più"; peso = 10 + dopo - ora; }
     if (motivo) cand.push({ p, g, motivo, peso, urgente });      // urgente = stanco o 2 falli gravi: il pulsante in gioco diventa dorato
   }
   cand.sort((a, b) => b.peso - a.peso);

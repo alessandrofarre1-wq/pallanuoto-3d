@@ -1,3 +1,30 @@
+## v1.13 — tiro libero dopo l'espulsione, alza e tira, finte nel tiro più frequenti, comandi e testi
+
+- Dopo un fallo da espulsione chi aveva la palla giocava senza il segno del tiro libero (`exclude` non lo metteva): il tiro in carica
+  partiva e dentro i 6 m, anche dentro i 2 m, si poteva tirare direttamente → ora batte un tiro libero come dopo il fallo semplice
+  (dentro i 6 m deve passare). Ale (spunto F): «Per me dovrebbe passarla a un compagno».
+- Comandi: «tenuto = preparazione e finte continue, potenza massima in 0,9 s, tiro al rilascio» valeva sempre → con il tiro libero
+  fuori dai 6 m TIRO tenuto non finta e oltre 1,15 s è controfallo (alza e tira, spunto G: «il movimento deve essere continuo,
+  altrimenti è controfallo»). Prima il controfallo per chi si ferma a braccio carico c'era solo nel rigore.
+- Computer con un tiro libero da fuori i 6 m: passava quasi sempre → alza e tira in buona posizione (`ALZA_TIRA`).
+- Pressione del contrasto di disturbo (`CONTRASTO.pressione`, 1,1 s senza tiro): restava anche dopo il fischio e, con il tempo fermo,
+  alla ripresa chi batteva non poteva tirare (né il computer né Ale con TIRO) → finisce con il fischio del fallo o dell'espulsione.
+- Finta nella carica (`FINTA_CARICA`): quote dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di bomba 0,35, di spalla
+  0,25, «liberato» 0,5, occasione palese esclusa → dietro 0,95, mezza 0,75, larga/raffica/mista 0,7, di polso 0,55, di bomba 0,5, di
+  spalla 0,35, «liberato» 0,8, occasione palese 0,6. Dopo una finta riuscita fatta per tirare il computer scaricava anche solo per un
+  difensore vicino (`press<1,25`) → tira (Ale: «il tiro fintato è più frequente»).
+- Finta seguita dal passaggio (v0.55): 30% delle volte che il computer scarica → 15% (`FINTA_SCARICO`), mai con il tiro libero
+  (Ale: «a volte capita che si finta e poi si passa la palla anziché tirare»).
+- Espulsione con la palla in volo su un passaggio della squadra che subisce il fallo: chi riceveva giocava senza tiro libero → batte
+  il tiro libero chi riceve la palla.
+
+- Schermata «Comandi di gioco»: foto della v0.44 (squadra arancione, tasto TAGLIO, «2x finta»), testi lunghi per telefono o tastiera,
+  controller in una nota («B taglio») → schede Telefono, Tastiera e Controller con una riga per comando e dettagli nel riquadro «i»,
+  foto nuova (Ale: «ha ancora la schermata vecchia e tasti superati»).
+- Testi dei menu: descrizioni di più frasi, fonte degli schemi dell'uomo in più (libro di Mistrangelo e manuali) sulle schede e sotto
+  la lista, tornei da cui vengono le rose, «circa 80 cm» del pressing, valori dei giocatori nel consiglio dei cambi → una frase
+  essenziale, senza fonti né numeri inutili (Ale: «eviterei di inserire fonti o dati non utili alla comprensione del gioco»).
+
 ## v1.12 — riduzione dei consumi (solo documenti)
 
 - Memoria `CLAUDE.md` di 112 KB con tutte le regole per esteso e le sezioni «Stato» di ogni versione → sotto i 15 KB, con le sole

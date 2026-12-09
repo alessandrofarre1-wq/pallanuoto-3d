@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.13** (Claude Code, 8/12/2026) — tiro libero anche dopo l'espulsione (dentro i 6 m si passa), alza e tira del computer e controfallo per Ale, pressione del contrasto che finisce con il fischio, più finte nella carica, schermata Comandi rifatta e testi essenziali. [Rapporto](versioni/v113-tiri-liberi-comandi.md).
 - **v1.12** (Claude Code, 8/12/2026) — riduzione dei consumi, solo documenti: `CLAUDE.md` 112 → 13 KB, testo completo in `docs/regole/` e `docs/stati-memoria.md`, prove locali mirate, rapporti di 10 righe, `AGENTS.md`. [Rapporto](versioni/v112-riduzione-consumi.md).
 
 ### v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più distanti, sprint su S, prova dei tasti (Claude Code)

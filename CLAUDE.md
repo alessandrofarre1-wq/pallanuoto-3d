@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.12). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.13). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -14,7 +14,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
   non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.12 = `1.12.0`; `package.json`
+- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.13 = `1.13.0`; `package.json`
   e lock unica fonte, il gioco la mostra con due cifre) e ha il titolo «v1.xx: …». Rapporto in `docs/versioni/` di **al massimo
   10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
   a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
@@ -66,7 +66,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica, ritmo unico (SPEED 1).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
-  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile.
+  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli in un riquadro «i»;
+  niente fonti né dati inutili per giocare (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio di tasti.
+  Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile.
 - Replay del gol (v1.00/v1.04): rete 0,6 s, esultanza registrata in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre
   riprese (TV, linea di tiro, porta), 1,2 s di ripresa; 10,6 s, saltabili dall'esultanza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
@@ -76,7 +78,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
   stile, potenza piena in 0,9 s, tiro al rilascio; anello oro e PRONTO, nessuna barra né minigioco, nessun tiro automatico.
   PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo), PALOMB. solo quando compare, SPRINT a tocchi, CAMBIA al più
-  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
+  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s
+  è controfallo (alza e tira). Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E schemi; R/5
   blocco; 4 boa; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
@@ -91,7 +94,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo; presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; marchio di fabbrica per giocatore (verso, larghezza, braccio); nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
-  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`).
+  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`, v1.13 più spesso),
+  dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla dall'acqua, busto protetto, dorso d'attesa, avambracci
   senza salti.
 - Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
@@ -107,7 +111,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
   espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
-  time-out 2 a squadra con palla al portiere a metà campo. Al fischio chi fa fallo si allontana; interferenza solo se ostacola;
+  time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
+  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo si allontana; interferenza solo se ostacola;
   arbitro tarato in `taratura.js`. Superiorità contata sugli effettivi di movimento.
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
@@ -121,9 +126,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; v1.12 riduce i consumi (solo documenti). Stati
-delle versioni passate in `docs/stati-memoria.md`. Dopo l'unione della v1.12 si riparte dalla lista completa, senza perdere
-punti: i 20 punti della consegna di Codex (`docs/gameplay/CONSEGNA-CLAUDE-SPUNTI.md`), gli spunti di Ale A-K
-(`docs/proposte/spunti-ale-dicembre-2026.md`, con finte nella carica più frequenti e ripartenza sugli schemi di apertura), la nota
-di Codex chiesta da Ale e i punti di Claude (tattica in parità, ritmo). Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
-Proposte aperte: esultanza del portiere dopo una parata, striscione «MILANO» → «RECCO», opzione del replay.
+v1.11 (finte nella carica, stili di finta, cariche, tasti) unita con la PR #94; v1.12 riduce i consumi (solo documenti, PR #95). Stati
+delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
+consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
+versione. v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finta nella carica più frequente, L Comandi e testi essenziali)
+in PR. Poi v1.14 K (ripartenza), prima di C e D, confermato da Ale. Da Ale: provare il Backbone in Opzioni → Prova dei tasti.
