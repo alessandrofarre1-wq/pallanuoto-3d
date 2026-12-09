@@ -324,9 +324,15 @@ export function assegnaPostiRipartenza(t){
   const dm=atl.reduce((s,a)=>s+Math.abs(gx-a.x),0)/atl.length;
   const costo=(a,i)=>{ const n=numeroPosizione(i), za=a.z*t.dir, da=Math.abs(gx-a.x);
     return Math.abs(za-corsiaPosto(n))+T.lineaPeso*(LINEA_POSTO[n]-1)*(dm-da)-(a.mano==='S'&&corsiaPosto(n)>0?T.mancino:0)-(occupanteAttacco(t,i)===a?T.resta:0); };
+  // v1.14 (K): chi andrebbe nella corsia dall'altra parte di un compagno che nuota alla sua altezza (entro «incrocioD» m) costa
+  // «incrocio»: con le corsie prese subito (contropiedeTarget, TRANSIZIONE.anticipo) i due si tagliavano la strada
+  const lato=a=>a.z*t.dir, dd=a=>Math.abs(gx-a.x), corsie=k.map(i=>corsiaPosto(numeroPosizione(i)));
   let best=null, bc=Infinity;
   const prova=(resto,scelti)=>{
-    if(!resto.length){ let c=0; for(let j=0;j<k.length;j++) c+=costo(scelti[j],k[j]); if(c<bc){ bc=c; best=scelti; } return; }
+    if(!resto.length){ let c=0; for(let j=0;j<k.length;j++) c+=costo(scelti[j],k[j]);
+      for(let j=0;j<k.length;j++) for(let l=j+1;l<k.length;l++){ const a=scelti[j], b=scelti[l];
+        if((lato(a)-lato(b))*(corsie[j]-corsie[l])<0&&Math.abs(dd(a)-dd(b))<T.incrocioD) c+=T.incrocio; }
+      if(c<bc){ bc=c; best=scelti; } return; }
     for(let j=0;j<resto.length;j++) prova([...resto.slice(0,j),...resto.slice(j+1)],[...scelti,resto[j]]);
   };
   prova(atl,[]);

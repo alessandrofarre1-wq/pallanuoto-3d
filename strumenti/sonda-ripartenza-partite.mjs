@@ -86,8 +86,10 @@ async function partita(k) {
       if (taglio) r.taglio++;
       if (t.players.some(q => q.excluded) || avv(t).players.some(q => q.excluded)) r.espulsi++;
       if (usc) r.uscendo++;
-      if (B.state === 'flight' && B.revisioneTiro !== cur.rev && B.kind === 'pass') { cur.rev = B.revisioneTiro; r.passaggi++;
-        if (B.target && B.shooter && !B.shooter.isGK && Math.abs(gx(t) - B.target.x) > Math.abs(gx(t) - B.shooter.x) + 1) r.indietro++; }
+      // passaggi durante il viaggio: chi passa è a più di 10 m dalla porta (poi comincia la costruzione dell'attacco)
+      if (B.state === 'flight' && B.revisioneTiro !== cur.rev && B.kind === 'pass') { cur.rev = B.revisioneTiro;
+        if (B.shooter && (B.shooter.isGK || Math.abs(gx(t) - B.shooter.x) > 10)) { r.passaggi++;
+          if (B.target && !B.shooter.isGK && Math.abs(gx(t) - B.target.x) > Math.abs(gx(t) - B.shooter.x) + 1) r.indietro++; } }
       // coppie vicine e chi ingombra chi porta palla (solo lontano dalla porta, dove si viaggia)
       for (let a = 0; a < gioc.length; a++) for (let b = a + 1; b < gioc.length; b++) {
         const p = gioc[a], q = gioc[b]; if (Math.hypot(p.x - q.x, p.z - q.z) >= 2) continue;
@@ -136,7 +138,7 @@ function riassunto(nome, a) {
 const gruppi = [['tutte', R], ['palla al portiere', R.filter(r => r.portiere)], ['palla a un giocatore', R.filter(r => !r.portiere)],
   ['base', R.filter(r => r.schemaNome === 'base')], ['apertura del 2', R.filter(r => r.schemaNome === 'apertura2')]];
 console.log(`\n${partite} partite (${risultati.map(r => r.gol.join('-')).join(', ')}); ripartenze ${R.length} (${(R.length / partite / 2).toFixed(1)} a squadra a partita)\n`);
-console.log('ogni 0,25 s, lontano dai 7 m:      coppie<2m  col portatore  davanti a lui  incroci/rip  schema seguito  cambio  taglio  espulsi  passaggi (indietro)  arrivati al posto (tempo)');
+console.log('ogni 0,25 s, lontano dai 7 m:      coppie<2m  col portatore  davanti a lui  incroci/rip  schema seguito  cambio  taglio  espulsi  passaggi oltre 10 m (indietro)  arrivati al posto (tempo)');
 const sintesi = {};
 for (const [nome, a] of gruppi) { if (!a.length) continue; const s = riassunto(nome, a); sintesi[nome] = s;
   console.log(`  ${nome.padEnd(22)} ${String(a.length).padStart(4)}   ${s.coppie.toFixed(2).padStart(6)}     ${s.coppiePortatore.toFixed(2).padStart(6)}       ${s.davanti.toFixed(2).padStart(6)}      ${s.incroci.toFixed(2).padStart(5)}        ${pc(s.schema, 1).padStart(4)}          ${pc(s.uscendo, 1).padStart(4)}    ${pc(s.taglio, 1).padStart(4)}   ${pc(s.espulsi, 1).padStart(4)}     ${s.passaggi.toFixed(2)} (${(s.indietro ?? 0).toFixed(2)})     ${pc(s.arrivati, 1)} (${s.tempoArrivo} s)`); }
