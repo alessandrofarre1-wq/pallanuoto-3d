@@ -1210,8 +1210,13 @@ export function aiCarrier(p,dt){
   }
   // v0.81: occasione chiara dopo il passaggio (nella controfuga vera restano finta, schizzo e colonnello)
   if(!slot.unoZero&&ball.holdTime>=0.1&&occasioneChiara(p,dGoal)&&!occasioneControfuga(p)){ p.motivoTiro='occasione chiara'; aiShoot(p,0.6+rnd()*0.35,false); return; }
-  if(!manUp(t)&&t.blocco?.possT===game.possT&&p.ricevutoPassaggio&&p.ricevutoT>=t.blocco.t0&&
-    game.time-p.ricevutoT<ENTRATA.tiro&&ball.holdTime>=.08&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&uscitaBloccoPronta(p)){
+  // v1.16: chi esce dal blocco legge la finestra quando la palla gli arriva; se era aperta tira appena ha la palla in mano (0,08 s),
+  // anche se intanto un altro difensore entra di qualche centimetro nei 1,6 m di uscitaBloccoPronta (prova attacco-coordinato: con i
+  // mezzi a 5,5 m il loro difensore arrivava a 1,598 m proprio in quell'istante e il bloccante libero non tirava più)
+  const blocco=t.blocco, uscita=blocco?.chi===p&&blocco.possT===game.possT&&p.ricevutoPassaggio&&p.ricevutoT>=blocco.t0;
+  if(uscita&&blocco.lettaT!==p.ricevutoT){ blocco.lettaT=p.ricevutoT; blocco.letta=uscitaBloccoPronta(p); }
+  if(!manUp(t)&&uscita&&game.time-p.ricevutoT<ENTRATA.tiro&&ball.holdTime>=.08&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&
+    (uscitaBloccoPronta(p)||blocco.letta&&ball.holdTime<.15)){
     p.motivoTiro='uscita dal blocco';aiShoot(p,.68,false);return;
   }
   // v0.91 (OCCASIONE_PALESE): libero davanti alla porta si tira subito, in qualunque momento dell'azione; se è un compagno a trovarsi

@@ -12,6 +12,8 @@
   scatta, aspetta la prima linea, si ferma al suo posto o scarica dalla prima linea al perimetro (se non è libero davanti alla porta). Durante la transizione il
   computer non taglia e non blocca (prima entrate e blocchi partivano appena la palla era vicina).
 - Controfuga con superiorità: stessi posti dell'apertura → la prima linea va in porta su tre corsie (ali a 4 m dal centro).
+- Uscita dal blocco: il bloccante libero tirava solo se la finestra era ancora aperta dopo la presa (0,08 s) → la legge quando la
+  palla gli arriva e, se era aperta, tira subito (con i mezzi a 5,5 m il loro difensore entrava di 2 mm nei 1,6 m proprio allora).
 
 ## v1.15 — CI più veloce
 
