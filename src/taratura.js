@@ -83,8 +83,25 @@ export const UOMO_SCHEMI=Object.freeze({ auto:2, ripete:true, deciso:2 });
 // (prima il posto lontano: la corsia si raggiungeva solo all'arrivo e ala e mezzo dello stesso lato nuotavano appaiati).
 // «incrocio» = costo, nell'assegnazione dei posti al recupero, di due compagni che si scambierebbero il lato nuotando a meno di
 // «incrocioD» m di distanza dalla porta l'uno dall'altro (sonda: incroci per ripartenza 0,33 con la v1.13, 0,43 con le sole corsie).
+// v1.15 (Ale 9/12: «se c'è una superiorità portare avanti in modo ordinato la superiorità con l'obiettivo di andare in porta e segnare;
+// se non c'è una superiorità chiara si fanno le aperture seguendo gli schemi della transizione. Alla fine della transizione tutti i
+// giocatori devono essere nella loro posizione»): «primaStamina» = la prima linea (1, 6, 5) scatta fino ai 2 metri finché ha almeno
+// questa energia (prima scattava solo con un vantaggio sul difensore, scelta v0.67, e arrivava insieme alla palla); «primaArrivo» = oltre
+// questi metri dalla porta la prima linea non è ancora ai 2 metri; «primaDavanti» = senza superiorità chi porta palla non scatta e non
+// va oltre questi metri dietro il compagno della prima linea non ancora arrivato (con la palla ai 7 m la prima linea è ai 2,5 m);
+// «inseguito» = salvo un difensore entro questi metri da lui; chi porta palla da ala o da centroboa non torna indietro e scarica a un
+// compagno arrivato al suo posto; superiorità chiara = attaccanti alla palla o più avanti (entro «supAtt» m dietro) contro difensori che possono ancora
+// rientrare (entro «supDif» m dietro la palla), portieri, espulsi e chi esce per il cambio esclusi; resta per «supTiene» s dopo l'ultimo
+// istante in cui c'era (con 1,5 e 0,5 m, la prima prova, un compagno appena dietro la palla bastava a vedere una superiorità che non c'era)
+// e con la palla entro «supFino» m dalla porta resta quella di quando li ha passati;
+// «finePalla» = senza superiorità la transizione finisce quando la squadra è schierata (ognuno entro «schierata» m dal suo posto),
+// dopo 12 s o con la palla a meno di questi metri dalla porta, non dalla linea (ali e centroboa ai loro posti non la chiudono)
+// (prima con la palla ai 5,5 m, dove ora stanno i mezzi: la transizione finiva appena un mezzo riceveva al suo posto, con il punto
+// ancora a 12 m); «rimorchio» = chi è più di questi metri dietro la palla scatta verso il suo posto, con la stessa energia minima;
+// «addosso» = nessuno dei due scatta con un difensore davanti nella sua corsia entro questi metri (lo spingerebbe senza superarlo)
 export const TRANSIZIONE=Object.freeze({ lineaPeso:0.6, mancino:0.8, resta:0.5, corsiaAla:6, corsiaMezzo:3, avvicina:5,
-  dietroCentro:3, latoCentro:2, separa:2.4, aggira:2.6, anticipo:4, incrocio:4, incrocioD:3, lungo:{ avanti:6, libero:2.5, massimo:17, rischio:0.2 } });
+  dietroCentro:3, latoCentro:2, separa:2.4, aggira:2.6, anticipo:4, incrocio:4, incrocioD:3, lungo:{ avanti:6, libero:2.5, massimo:17, rischio:0.2 },
+  primaStamina:0.35, primaArrivo:4, primaDavanti:4.5, inseguito:2, finePalla:2, schierata:1, rimorchio:3, addosso:1.6, supAtt:0.5, supDif:1.5, supTiene:1, supFino:7 });
 // TIRI SPECIALI IN CONTROFUGA (v0.31, prima scritti in controfuga.js): tasto a comparsa per il giocatore e scelta del computer.
 // durata e pausa del tasto (s); sotto «vicino» m colonnello, sopra schizzo; tra «min» e «max» m dalla porta; il computer arriva fino a
 // «maxComputer». v0.81 (Ale: «troppi tiri a schizzo e colonnello»): solo nella controfuga vera, entro «eta» s dal recupero della
@@ -137,10 +154,10 @@ export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:1.15, bloccoDurata:3
 // tiri frontali il 57%) → sotto «stretto» di apertura (distanza dalla linea di porta divisa per la distanza dalla porta: 1 = di
 // fronte, 0,35 = ala sui 2 metri) non si tira al volo e la voglia si moltiplica per «strettoVoglia»: la palla va a chi vede più porta.
 export const SUPERIORITA={ pronta:7, dopoCambio:1.6, cambioDa:3, libero:8, attesa:8, rampa:4, stretto:0.5, strettoVoglia:0.25 };
-// RIPARTENZA con la palla a un giocatore di movimento (v0.58): d3 = dove va il 3 (metri dalla porta avversaria); arrivato = sotto
-// questa distanza dal posto non si scatta più; transizione = finché la palla è oltre questi metri dalla porta avversaria i
-// compagni vanno dritti ai loro posti d'attacco scattando (fuori dalla controfuga organizzata).
-export const RIPARTENZA={ d3:7.0, arrivato:2.5, transizione:10 };
+// RIPARTENZA con la palla a un giocatore di movimento (v0.58): arrivato = sotto questa distanza dal posto non si scatta più;
+// transizione = finché la palla è oltre questi metri dalla porta avversaria i compagni vanno dritti ai loro posti d'attacco scattando
+// (fuori dalla controfuga organizzata). v1.15: tolto d3 (il 3 andava a 7 m), ora il posto d'arrivo è quello dell'attacco schierato.
+export const RIPARTENZA={ arrivato:2.5, transizione:10 };
 // SCATTI (v0.67, punto 5 di Ale: «il computer scatta troppo e si stanca»; `strumenti/sonda-scatti.mjs`): dopo ogni cambio di
 // possesso partono tutti subito (richiesta della v0.54), ma scatta solo chi serve (scelta di Ale, 20/11/2026). Prima i giocatori
 // di movimento scattavano per il 27% del tempo, due scatti su tre nelle transizioni (ripartenza e rientro), e passavano il 37% del

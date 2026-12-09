@@ -7,7 +7,8 @@
 // - gli incroci: due compagni che si scambiano il lato passando a meno di 2 m l'uno dall'altro;
 // - chi arriva al suo posto d'apertura (p.target) e quanto ci mette;
 // poi, quando la palla supera i 7 m, attaccanti e difensori entro 7 m dalla porta (2 contro 1, 3 contro 2, ...) e come finisce
-// (tiro, gol, espulsione, palla persa, attacco schierato).
+// (tiro, gol, espulsione, palla persa, attacco schierato); alla fine della transizione dove sta ognuno rispetto ai posti indicati da
+// Ale il 9/12 (1, 6 e 5 ai 2 metri, 2 e 4 a 5-5,5 m, 3 a 6-7 m dalla porta).
 // Uso: node strumenti/sonda-ripartenza-partite.mjs [--dist=dist] [--porta=4693] [--partite=4] [--paralleli=2] [--seme=33]
 //      [--salva=file.json] [--confronta=file.json]
 import { chromium } from 'playwright';
@@ -40,7 +41,13 @@ async function partita(k) {
     const NUM = [null, 6, 1, 5, 2, 4, 3], num = (t, p) => NUM[t.occupantiAttacco?.indexOf(p)] ?? 0;      // numero del posto (schemi.js)
     const ripartenze = [];
     let cur = null, ultimoContro = [null, null], campione = 0;
-    const chiudi = motivo => { if (!cur) return; cur.r.fine = motivo; cur.r.durata = +(g.time - cur.t0).toFixed(2); cur.attesa = cur.r.vicino ? cur : null; finali.push(cur); cur = null; };
+    // v1.15 (Ale 9/12): alla fine della transizione del gioco (`t.contro` che si chiude con la palla ancora alla squadra; la sonda smette
+    // di contare ai 6 m o dopo 12 s, la transizione può durare di più) dove sta ognuno: numero del posto, distanza dalla linea di porta,
+    // lato e palla; `fineMotivo` (ia.js contropiede) dice perché è finita
+    const FINE_POSTI = ['6 m', '12 s', '5,5 m', 'tempo', 'finita'], attese = [];
+    const foto = (t, c, r) => { r.finePosti = campo(t).map(p => [num(t, p), +Math.abs(gx(t) - p.x).toFixed(2), +(p.z * t.dir).toFixed(2), B.holder === p ? 1 : 0]); r.fineMotivo = c.fineMotivo || '?'; };
+    const chiudi = motivo => { if (!cur) return; cur.r.fine = motivo;
+      if (FINE_POSTI.includes(motivo) && g.possTeam === cur.t) { if (cur.t.contro === cur.c) attese.push({ t: cur.t, c: cur.c, r: cur.r }); else foto(cur.t, cur.c, cur.r); } cur.r.durata = +(g.time - cur.t0).toFixed(2); cur.attesa = cur.r.vicino ? cur : null; finali.push(cur); cur = null; };
     const finali = [];
     for (let i = 0; i < 60 * 60 * 40 && g.state !== 'over'; i++) {
       window.__passo();
@@ -53,6 +60,9 @@ async function partita(k) {
         if (g.possTeam !== t && g.state === 'play') { v.esito = v.tiro ? 'tiro' : 'persa'; continue; }
         if (g.time - v.t > 8) v.esito = v.tiro ? 'tiro' : 'schierata';
       }
+      for (let k = attese.length - 1; k >= 0; k--) { const a = attese[k];
+        if (g.possTeam !== a.t || g.state !== 'play' && g.state !== 'stop') attese.splice(k, 1);
+        else if (a.t.contro !== a.c && g.state === 'play') { foto(a.t, a.c, a.r); attese.splice(k, 1); } }
       if (g.state !== 'play') { if (cur && g.state !== 'stop') chiudi('gioco fermo'); continue; }
       // una nuova ripartenza: t.contro appena creato
       for (const t of H.teams) {
@@ -147,6 +157,17 @@ for (const [nome, a] of gruppi) { if (!a.length) continue; const s = riassunto(n
 for (const sc of ['base', 'apertura2']) { const a = R.filter(r => r.schemaNome === sc && r.vicino);
   const m = n => med(a.map(r => r.vicino.linea[n]).filter(x => x != null));
   console.log(`posti quando la palla passa i 7 m (${sc}): ` + [1, 6, 5, 2, 3, 4].map(n => `${n} a ${m(n)} m`).join(', ')); }
+// v1.15: alla fine della transizione, ognuno nel suo posto come lo descrive Ale (1, 6 e 5 ai 2 metri; 2 e 4 a 5-5,5 m; 3 a 6-7 m),
+// con un metro di tolleranza: 1, 6 e 5 entro 3,5 m, 2 e 4 tra 4 e 6,5 m, 3 tra 5 e 8 m (come tests/attacco-v091.mjs)
+const IN_POSTO = { 1: d => d <= 3.5, 5: d => d <= 3.5, 6: d => d <= 3.5, 2: d => d >= 4 && d <= 6.5, 4: d => d >= 4 && d <= 6.5, 3: d => d >= 5 && d <= 8 };
+const F = R.filter(r => r.finePosti && r.finePosti.length >= 5);
+const fineSintesi = { n: F.length, tutti: F.filter(r => r.finePosti.every(([n, d]) => IN_POSTO[n]?.(d))).length, posti: {} };
+for (const n of [1, 6, 5, 2, 4, 3]) { const a = F.flatMap(r => r.finePosti.filter(x => x[0] === n));
+  fineSintesi.posti[n] = { d: +med(a.map(x => x[1])), inPosto: a.length ? a.filter(x => IN_POSTO[n](x[1])).length / a.length : 0 }; }
+console.log(`
+alla fine della transizione (${F.length}): tutti al posto ${pc(fineSintesi.tutti, F.length)}; ` + [1, 6, 5, 2, 4, 3].map(n => `${n} a ${fineSintesi.posti[n].d} m (${pc(fineSintesi.posti[n].inPosto, 1)})`).join(', '));
+{ const m = {}; for (const r of F) m[r.fineMotivo] = (m[r.fineMotivo] || 0) + 1;
+  console.log('  perché finisce (ia.js contropiede): ' + Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pc(v, F.length)}`).join(', ')); }
 const fine = {}; for (const r of R) fine[r.fine] = (fine[r.fine] || 0) + 1;
 console.log(`\nfine della ripartenza: ${Object.entries(fine).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${pc(v, R.length)}`).join(', ')}`);
 const V = R.filter(r => r.vicino && r.vicino.esito);
@@ -162,7 +183,7 @@ for (const [k, a] of Object.entries(sit).sort((x, y) => y[1].length - x[1].lengt
   console.log(`  ${k.padEnd(22)} ${String(a.length).padStart(4)}    ` + esiti.map(e => pc(a.filter(v => v.esito === e).length, a.length).padEnd(11)).join('') + `${med(a.filter(v => v.tiroT != null).map(v => v.tiroT))} s`);
 }
 const salva = arg('salva'), confronta = arg('confronta');
-const dati = { partite, ripartenze: R.length, sintesi, fine, vicine: V.length, situazioni: sitSalva };
+const dati = { partite, ripartenze: R.length, sintesi, fine, vicine: V.length, situazioni: sitSalva, fineSintesi };
 if (salva) { fs.writeFileSync(salva, JSON.stringify(dati, null, 1)); console.log(`\nsalvato in ${salva}`); }
 if (confronta) {
   const p = JSON.parse(fs.readFileSync(confronta, 'utf8'));
@@ -172,4 +193,6 @@ if (confronta) {
   for (const k of new Set([...Object.keys(p.situazioni), ...Object.keys(sitSalva)])) { const a = p.situazioni[k] || { n: 0 }, b = sitSalva[k] || { n: 0 };
     const q = x => x.n ? `gol ${pc(x.gol, x.n)}, tiro ${pc((x.tiro || 0) + (x.gol || 0), x.n)}` : '-';
     console.log(`  ${k.padEnd(22)} ${a.n} → ${b.n}   ${q(a)} → ${q(b)}`); }
+  if (p.fineSintesi) { const a = p.fineSintesi, b = fineSintesi;
+    console.log(`  fine della transizione: tutti al posto ${pc(a.tutti, a.n)} → ${pc(b.tutti, b.n)}; ` + [1, 6, 5, 2, 4, 3].map(n => `${n} ${a.posti[n].d} → ${b.posti[n].d} m (${pc(a.posti[n].inPosto, 1)} → ${pc(b.posti[n].inPosto, 1)})`).join(', ')); }
 }

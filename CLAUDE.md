@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.14). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.15). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -83,7 +83,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E schemi; R/5
   blocco; 4 boa; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
-  Resto della tastiera e comandi del gamepad nella v1.15.
+  Resto della tastiera e comandi del gamepad nella v1.20 (I e J).
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
 - Stile libero a testa alta, palla spinta davanti alla testa; da fermi corpo inclinato, in nuotata orizzontale con onda; alzata in
   0,25 s; transizioni continue; bicicletta da fermi; corpi e palla non si compenetrano; gambe mai fuori dall'acqua; stanchezza al
@@ -104,7 +104,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Circolazione con 0,4-0,7 s di palla in mano, costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
-  nessuno scambio di lato tra compagni alla stessa altezza (v1.14); lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
+  nessuno scambio di lato tra compagni alla stessa altezza (v1.14). Transizioni di Ale (v1.15): con una superiorità chiara si va in
+  porta su tre corsie; senza, prima linea che scatta ai 2 metri, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
+  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
   muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta.
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
@@ -127,9 +129,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finte nella carica, L Comandi e testi) unita con la PR #96. Stati delle
-versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
-consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. v1.14 (K ripartenza sugli schemi di apertura e punto 08, striscioni senza città) in PR. Ordine confermato da Ale il 9/12
-(«Va bene tutto»): v1.15 C/D, v1.16 H, v1.17 04/09/05, v1.18 tattica in parità, v1.19 I/J, v1.20 06/07, poi rifiniture (anche
+v1.14 (K ripartenza sugli schemi di apertura e punto 08, striscioni senza città) unita con la PR #97. Stati delle versioni passate
+in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della consegna, spunti di Ale
+A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni versione. v1.15
+(transizioni di Ale del 9/12, arrivate dopo l'unione della v1.14) in PR. Ordine confermato da Ale il 9/12 («Va bene tutto»), una
+versione più avanti: v1.16 C/D, v1.17 H, v1.18 04/09/05, v1.19 tattica in parità, v1.20 I/J, v1.21 06/07, poi rifiniture (anche
 opzione del replay ed esultanza del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.

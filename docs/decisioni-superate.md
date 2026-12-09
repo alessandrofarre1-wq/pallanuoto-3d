@@ -1,3 +1,18 @@
+## v1.15 — transizioni come le vuole Ale
+
+- Ripartenza: scatta solo chi può guadagnare un vantaggio sul difensore (v0.67, scelta di Ale) e la prima linea arrivava ai 2 metri
+  insieme alla palla → la prima linea (1, 6, 5) scatta fino ai 2 metri finché ha energia e non ha il difensore addosso davanti, e
+  scatta anche chi resta più di 3 m dietro la palla. Ale, 9/12: «Alla fine della transizione tutti i giocatori devono essere nella
+  loro posizione: 1, 6 e 5 ai 2 metri, 2 e 4 a 3/3,5 metri e 3 tra i 4 e i 5 metri» (oltre la linea dei 2 m).
+- Posti dell'attacco schierato (`FORM`): mezzi a 5,8 m e punto a 7,5 m dalla porta → 5,5 e 7 m. Posti d'arrivo della transizione
+  propri (ali a 2,25 m e 4 m dal centro, centroboa a 2,6 m, punto a 7 m con `RIPARTENZA.d3`) → quelli dell'attacco schierato (ali
+  a 1,7 m e 6,2 m dal centro); restano i posti propri solo dove c'è il portiere con la palla (aperture) e nella superiorità.
+- Fine della transizione con la palla ai 5,5 m → senza superiorità quando tutti sono entro 1 m dal posto, dopo 12 s o con la palla
+  a 2 m dalla porta; con la superiorità resta 5,5 m. Chi porta palla puntava sempre i 5,2 m scattando → senza superiorità non
+  scatta, aspetta la prima linea, si ferma al suo posto o scarica dalla prima linea al perimetro. Durante la transizione il
+  computer non taglia e non blocca (prima entrate e blocchi partivano appena la palla era vicina).
+- Controfuga con superiorità: stessi posti dell'apertura → la prima linea va in porta su tre corsie (ali a 4 m dal centro).
+
 ## v1.14 — ripartenza sugli schemi di apertura, piscina senza luogo
 
 - Ripartenza con un compagno in uscita per il cambio volante: tutta la squadra lasciava lo schema d'apertura e tornava ai posti per
