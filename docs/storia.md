@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.15** (Claude Code, 9/12/2026) — CI più veloce: 23 job che girano insieme scelti dai file toccati, costruzione una volta sola, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI; da 47,5 a 8,3 minuti. [Rapporto](versioni/v115-ci-veloce.md).
 - **v1.14** (Claude Code, 9/12/2026) — ripartenza sugli schemi di apertura anche con un cambio volante in corso, corsie prese subito e nessuno scambio di lato tra compagni alla stessa altezza (spunto K e punto 08), striscioni senza città. [Rapporto](versioni/v114-ripartenza-aperture.md).
 - **v1.13** (Claude Code, 8/12/2026) — tiro libero anche dopo l'espulsione (dentro i 6 m si passa), alza e tira del computer e controfallo per Ale, pressione del contrasto che finisce con il fischio, più finte nella carica, schermata Comandi rifatta e testi essenziali. [Rapporto](versioni/v113-tiri-liberi-comandi.md).
 - **v1.12** (Claude Code, 8/12/2026) — riduzione dei consumi, solo documenti: `CLAUDE.md` 112 → 13 KB, testo completo in `docs/regole/` e `docs/stati-memoria.md`, prove locali mirate, rapporti di 10 righe, `AGENTS.md`. [Rapporto](versioni/v112-riduzione-consumi.md).
