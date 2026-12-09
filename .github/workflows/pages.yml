@@ -1,5 +1,7 @@
-# A ogni modifica: costruisce il gioco, lo verifica (partite simulate + screenshot) e,
-# se la modifica è sul ramo principale, lo pubblica su GitHub Pages.
+# A ogni modifica: costruisce il gioco, lo verifica (prove, partite simulate, screenshot) e, se la modifica è sul ramo principale,
+# lo pubblica su GitHub Pages. v1.15: le prove sono divise in job che girano insieme e il gioco si costruisce una volta sola (dist
+# passa ai job come artefatto); il filtro (strumenti/ci-filtro.mjs) sceglie dai file toccati quali prove servono, su main e con il
+# lancio a mano sempre tutte. In locale `npm run prove` legge da qui le righe «- run: npm run …» e le fa una dopo l'altra.
 name: Verifica e pubblica
 
 on:
@@ -14,19 +16,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verifica:
+  filtro:
+    name: Quali prove servono
+    runs-on: ubuntu-latest
+    outputs:
+      serie: ${{ steps.filtro.outputs.serie }}
+      gioco: ${{ steps.filtro.outputs.gioco }}
+      telecronaca: ${{ steps.filtro.outputs.telecronaca }}
+      partite: ${{ steps.filtro.outputs.partite }}
+      gruppi: ${{ steps.filtro.outputs.gruppi }}
+    steps:
+      # tutta la storia ma senza il contenuto dei file vecchi: serve solo per sapere cosa è cambiato rispetto a main
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: filtro
+        run: node strumenti/ci-filtro.mjs
+
+  # prove veloci: partono subito e, se falliscono, fermano tutte le altre (che le aspettano)
+  veloci:
+    name: Prove veloci (lint, telecronaca)
+    needs: filtro
+    if: needs.filtro.outputs.telecronaca == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/prepara
       - run: npm run lint
-      # solo il browser, senza pacchetti di sistema: il server di GitHub ha già ciò che serve, e scaricare
-      # quei pacchetti (caratteri aggiuntivi) falliva quando i loro archivi non erano raggiungibili
-      - run: npx playwright install chromium
       - run: npm run telecronaca-dati
       - run: npm run telecronaca-core
       - run: npm run telecronaca-audio
@@ -40,18 +57,90 @@ jobs:
       - run: npm run telecronaca-importa
       - run: npm run telecronaca-runtime
       - run: npm run telecronaca-continuita
-      - run: npm run telecronaca-densita
+
+  numeri:
+    name: Prove veloci (numeri del gioco)
+    needs: filtro
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
-      - run: npm run gioco-tattico
       - run: npm run contatto-portiere
       - run: npm run traiettorie
-      - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json
-      # Portiere usa il server dei sorgenti: un checkout pulito non ha ancora dist.
-      - run: npm run build
-      - run: npm run telecronaca-integrazione -- --no-build
-      - run: npm run installazione -- --no-build
       - run: npm run tiro-visuale
+      - run: npm run rig-mani
+      - run: npm run rimesse
+      - run: npm run rigori-regole
+      - run: npm run limiti-disegno
+      - run: npm run inquadratura-arbitro
+      - run: npm run dettaglio-palla
+      - run: npm run folla
+      - run: npm run arbitro-eventi
+      - run: npm run arbitro-dettaglio
+      - run: npm run arena-materiali
+      - run: npm run difesa-cambi
+      - run: npm run rientro-posizioni -- --salva=tests/screenshot/rientro-v096.json
+      - run: npm run posizioni
+      - run: npm run fisica-acqua
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-numeri
+          path: tests/screenshot
+
+  build:
+    name: Costruzione del gioco
+    needs: filtro
+    if: needs.filtro.outputs.telecronaca == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  telecronaca:
+    name: Telecronaca (integrazione)
+    needs: [filtro, veloci, build]
+    if: needs.filtro.outputs.telecronaca == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: npm run telecronaca-densita
+      - run: npm run telecronaca-integrazione -- --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-telecronaca
+          path: tests/screenshot
+
+  tiro:
+    name: Tiro, finte, gesti e passaggi
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
       - run: npm run tiro-registrato
       - run: npm run rotazione-tiro
       - run: npm run naturalezza
@@ -59,55 +148,48 @@ jobs:
       - run: npm run tiro-comando
       - run: npm run finta-fluida
       - run: npm run scatto-inizio
-      - run: npm run rig-mani
-      - run: npm run rimesse
       - run: npm run dimensioni-palla -- --salva=tests/screenshot/dimensioni-v072.json --foto=tests/screenshot/dimensioni-v072
-      # sul server i caratteri dei testi sono diversi da quelli usati per gli screenshot di riferimento:
-      # lì gli screenshot si guardano soltanto, mentre le partite simulate devono passare
-      - run: npm run verifica -- --screenshot-non-bloccanti
       - run: npm run regia-tiro -- --no-build
-      - run: npm run tornei-menu -- --no-build
-      - run: npm run rigori-finali -- --no-build
-      - run: npm run gameplay -- --no-build
-      - run: npm run centroboa -- --no-build
-      - run: npm run tattica -- --no-build
-      - run: npm run espulsioni-tempi
-      - run: npm run rigori-regole
-      - run: npm run rigori-reali
-      - run: npm run boa-fronte
-      - run: npm run chiamate-attacco
-      - run: npm run servizio-boa
       - run: npm run gesti-fluidi
-      - run: npm run limiti-disegno
-      - run: npm run inquadratura-arbitro
-      - run: npm run dettaglio-palla
-      - run: npm run folla
-      - run: npm run arbitro-eventi
-      - run: npm run arbitro-dettaglio
-      - run: npm run ambiente-animato
-      - run: npm run arena-materiali
       - run: npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json
       - run: npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json
-      - run: npm run difesa-cambi
-      - run: npm run entrate -- --no-build
-      - run: npm run entrate-integrazione -- --no-build
-      - run: npm run area-movimento -- --no-build
-      - run: npm run strategie -- --no-build
-      - run: npm run rientro-posizioni -- --salva=tests/screenshot/rientro-v096.json
+      - run: npm run finta -- --no-build
+      - run: npm run gesti -- --no-build
+      - run: npm run dati-tesi -- --no-build
+      - run: npm run passaggi -- --no-build
+      - run: npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json
+      - run: npm run passaggio-ricezione -- --salva=tests/screenshot/passaggio-ricezione-v096.json
+      - run: npm run finte -- --no-build
+      - run: npm run finte-mano -- --no-build
+      - run: npm run palombella -- --no-build
+      - run: npm run ritocchi -- --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-tiro
+          path: tests/screenshot
+
+  portiere:
+    name: Portiere, fisica, nuoto e sezioni
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: npm run gioco-tattico
+      # Portiere usa il server dei sorgenti (non la cartella dist).
+      - run: npm run portiere -- --salva=tests/screenshot/portiere-v071.json
+      - run: npm run espulsioni-tempi
+      - run: npm run rigori-reali
       - run: npm run nuoto -- --no-build
       - run: npm run nuoto-coerente -- --no-build
       - run: npm run gioco-fermo -- --no-build
-      - run: npm run posizioni
       - run: npm run orientamento -- --no-build
-      - run: npm run finta -- --no-build
-      - run: npm run desktop -- --no-build
-      - run: npm run gesti -- --no-build
-      - run: npm run costumi -- --no-build
-      - run: npm run home -- --no-build
-      - run: npm run replay -- --no-build
-      - run: npm run replay-ui -- --no-build
       - run: npm run fisica-palla -- --no-build
-      - run: npm run fisica-acqua
       - run: npm run sezione1 -- --no-build
       - run: npm run sezione2 -- --no-build
       - run: npm run sezione3 -- --no-build
@@ -117,16 +199,37 @@ jobs:
       - run: npm run inferiorita
       - run: npm run v046 -- --no-build
       - run: npm run sezione6 -- --no-build
-      - run: npm run dati-tesi -- --no-build
+      - run: npm run timeout -- --no-build
+      - run: npm run rigore -- --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-portiere
+          path: tests/screenshot
+
+  tattica:
+    name: Attacco, difesa e tattica
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: npm run gameplay -- --no-build
+      - run: npm run centroboa -- --no-build
+      - run: npm run tattica -- --no-build
+      - run: npm run boa-fronte
+      - run: npm run chiamate-attacco
+      - run: npm run servizio-boa
+      - run: npm run entrate -- --no-build
+      - run: npm run entrate-integrazione -- --no-build
+      - run: npm run area-movimento -- --no-build
+      - run: npm run strategie -- --no-build
       - run: npm run statistiche -- --no-build
       - run: npm run azione -- --no-build
-      - run: npm run aspetto -- --no-build --solo-gioco
-      - run: npm run cronaca -- --no-build --solo-controlli
-      - run: npm run menu -- --no-build --solo-controlli
-      - run: npm run comandi-interfaccia -- --no-build
-      - run: npm run passaggi -- --no-build
-      - run: npm run mira-passaggi -- --no-build --salva=tests/screenshot/mira-v094.json
-      - run: npm run passaggio-ricezione -- --salva=tests/screenshot/passaggio-ricezione-v096.json
       - run: npm run fallo-ripresa -- --salva=tests/screenshot/fallo-v094.json
       - run: npm run speciali -- --salva=tests/screenshot/speciali-v094.json
       - run: npm run boa-movimenti -- --salva=tests/screenshot/boa-v094.json
@@ -138,27 +241,178 @@ jobs:
       - run: npm run cambi-marcatura -- --no-build
       - run: npm run tiri-centro -- --no-build
       - run: npm run cambi-volanti -- --no-build
-      - run: npm run timeout -- --no-build
-      - run: npm run rigore -- --no-build
-      - run: npm run finte -- --no-build
-      - run: npm run finte-mano -- --no-build
       - run: npm run rose -- --no-build
-      - run: npm run palombella -- --no-build
-      - run: npm run ritocchi -- --no-build
       - run: npm run attacco -- --no-build
       - run: npm run uomo-movimento -- --no-build
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshot
+          name: screenshot-tattica
           path: tests/screenshot
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: dist
 
+  interfaccia:
+    name: Menu, interfaccia e app
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: npm run installazione -- --no-build
+      - run: npm run tornei-menu -- --no-build
+      - run: npm run rigori-finali -- --no-build
+      - run: npm run desktop -- --no-build
+      - run: npm run home -- --no-build
+      - run: npm run replay-ui -- --no-build
+      - run: npm run cronaca -- --no-build --solo-controlli
+      - run: npm run menu -- --no-build --solo-controlli
+      - run: npm run comandi-interfaccia -- --no-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-interfaccia
+          path: tests/screenshot
+
+  grafica:
+    name: Grafica, aspetto e replay
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: npm run ambiente-animato
+      - run: npm run costumi -- --no-build
+      - run: npm run replay -- --no-build
+      - run: npm run aspetto -- --no-build --solo-gioco
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-grafica
+          path: tests/screenshot
+
+  # le sei partite della verifica (stessi semi di sempre) e i cinque screenshot, in cinque job; poi un rapporto unico
+  verifica:
+    name: Verifica ${{ matrix.parte }}
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.gioco == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: senza-1, parte: 'senza:1' }
+          - { nome: comandi-1, parte: 'comandi:1' }
+          - { nome: senza-2-3, parte: 'senza:2,senza:3' }
+          - { nome: comandi-2-3, parte: 'comandi:2,comandi:3' }
+          - { nome: screenshot, parte: screenshot }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: mkdir -p esiti
+      # sul server i caratteri dei testi sono diversi da quelli usati per gli screenshot di riferimento:
+      # lì gli screenshot si guardano soltanto, mentre le partite simulate devono passare
+      - run: npm run verifica -- --no-build --screenshot-non-bloccanti --parte=screenshot --salva-esito=esiti/screenshot.json
+        if: matrix.parte == 'screenshot'
+      - run: node tests/verifica.mjs --no-legacy --no-build --parte=${{ matrix.parte }} --salva-esito=esiti/${{ matrix.nome }}.json
+        if: matrix.parte != 'screenshot'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: esito-verifica-${{ matrix.nome }}
+          path: esiti
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-verifica-${{ matrix.nome }}
+          path: tests/screenshot
+
+  verifica-unione:
+    name: Verifica (rapporto unico)
+    needs: [filtro, verifica]
+    if: ${{ !cancelled() && needs.verifica.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: esito-verifica-*
+          path: esiti
+          merge-multiple: true
+      - run: node tests/verifica.mjs --no-legacy --unisci=esiti
+
+  # partite ITA–HUN del bilancio (computer contro computer, tempi da 8 minuti, semi n × 7919): le 8 della taratura quando
+  # cambia il codice del gioco e su main, le prime 2 come verifica rapida per grafica e interfaccia; due per job, poi la tabella
+  partite:
+    name: Partite ITA–HUN ${{ matrix.gruppo }}
+    needs: [filtro, veloci, numeri, build]
+    if: needs.filtro.outputs.partite != '0'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gruppo: ${{ fromJSON(needs.filtro.outputs.gruppi) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+        with:
+          browser: true
+          dist: true
+      - run: mkdir -p partite
+      - run: node tests/bilancio.mjs --partite=${{ needs.filtro.outputs.partite }} --squadre=ITA,HUN --dist=dist --paralleli=2 --solo=${{ matrix.gruppo }} --salva-partite=partite/${{ strategy.job-index }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: partite-${{ strategy.job-index }}
+          path: partite
+
+  partite-unione:
+    name: Partite ITA–HUN (gioco contro realtà)
+    needs: [filtro, partite]
+    if: ${{ !cancelled() && needs.partite.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepara
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: partite-*
+          path: partite
+          merge-multiple: true
+      - run: node tests/bilancio.mjs --partite=${{ needs.filtro.outputs.partite }} --squadre=ITA,HUN --unisci=partite --salva=tests/screenshot/partite-ita-hun.json
+      - run: node strumenti/taratura.mjs --da=tests/screenshot/partite-ita-hun.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot-partite
+          path: tests/screenshot
+
+  # gli screenshot e i file salvati da tutti i job in un solo artefatto «screenshot», come prima
+  screenshot:
+    name: Screenshot (artefatto unico)
+    needs: [filtro, numeri, telecronaca, tiro, portiere, tattica, interfaccia, grafica, verifica, partite-unione]
+    if: ${{ !cancelled() && needs.filtro.outputs.serie != 'nessuna' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v4
+        with:
+          name: screenshot
+          pattern: screenshot-*
+          delete-merged: true
+
+  # la pubblicazione solo su main e solo se tutte le prove sono verdi
   pubblica:
-    needs: verifica
+    needs: [veloci, numeri, build, telecronaca, tiro, portiere, tattica, interfaccia, grafica, verifica-unione, partite-unione]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

@@ -27,6 +27,10 @@ const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
 // Il replay applica camera e pose prima di invocare questa callback, anche
 // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
 function disegnaScena(){
+  // v1.15: nelle partite simulate senza immagine (window.__pallanuoto.senzaDisegno, come senzaCorpi) si salta la preparazione che
+  // serve solo al disegno: dettaglio di palla e arbitro, limiti dei giocatori e budget del pubblico (stimacostoScena), il 60% del
+  // tempo di una partita simulata. Il gioco non la legge: stessi risultati, fotogramma per fotogramma.
+  if(window.__pallanuoto?.senzaDisegno){ renderer.render(scene,camera); return; }
   const altezza=renderer.domElement.clientHeight||innerHeight;
   aggiornaDettaglioPalla(ball3d,camera,altezza);
   preparaArbitro(camera,altezza);

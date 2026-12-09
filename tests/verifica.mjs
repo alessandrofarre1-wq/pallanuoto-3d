@@ -3,8 +3,12 @@
 //   npm run verifica:aggiorna    come sopra, e gli screenshot nuovi diventano il riferimento
 // Opzioni: --screenshot-non-bloccanti (differenze negli screenshot = solo avviso), --no-legacy (non confrontare le partite con la v0.9 in legacy/), --riferimento-da-legacy
 // (rifà gli screenshot di riferimento dalla v0.9), --partite=N (quante partite per tipo, predefinito 3).
+// v1.15 (CI in parallelo): --no-build usa la cartella dist già costruita; --parte=senza:2,comandi:1,screenshot fa solo quelle parti
+// (ogni partita con il suo caso bloccato di sempre) e --salva-esito=file.json ne salva righe ed esiti; --unisci=cartella (o
+// file1,file2) non gioca: stampa il rapporto di tutte le parti insieme, nell'ordine di sempre, ed esce con lo stesso esito.
 //
-// Solo la prima partita di ogni tipo muove anche gli scheletri dei giocatori (è lenta); le altre provano regole, fisica e IA.
+// Solo la prima partita di ogni tipo muove anche gli scheletri dei giocatori e prepara il disegno (è lenta); le altre provano regole,
+// fisica e IA (senzaCorpi e, dalla v1.15, senzaDisegno: stessa partita, fotogramma per fotogramma).
 //
 // Come funziona: il caso (Math.random) e l'orologio sono sostituiti con versioni fisse, così la stessa
 // partita si ripete identica. Finché le regole non cambiano, la versione nuova deve giocare le STESSE
@@ -43,7 +47,7 @@ function initPagina({ seed, legacy }) {
   window.__step = n => { for (let i = 0; i < n; i++) { window.__frame++; window.__raf(window.__frame * 1000 / 60); } };
 }
 function giocaPartita({ bot, seed, maxFrames, senzaCorpi }) {
-  const H = window.__H; H.renderer.render = () => {}; H.senzaCorpi = senzaCorpi;
+  const H = window.__H; H.renderer.render = () => {}; H.senzaCorpi = senzaCorpi; H.senzaDisegno = senzaCorpi;
   // eventi: ogni notifica della cronaca viene contata (tipo e titolo, senza il giocatore)
   const eventi = {};
   if (H.cronaca) H.cronaca.ascoltatori.push((tipo, testo) => { const k = (tipo + ': ' + testo).replace(/ · [A-Z]{3} #\d+.*/, '').replace(/\d+° tempo · \d/, 'conto alla rovescia').slice(0, 44); eventi[k] = (eventi[k] || 0) + 1; });
@@ -132,21 +136,53 @@ async function scatta(versione, [nome, vista, frames]) {
 const dataUrl = buf => 'data:image/png;base64,' + buf.toString('base64');
 
 // ---------- esecuzione ----------
-let ok = true;
-const fallito = t => { ok = false; console.log('  ✗ ' + t); };
-console.log('Costruzione del gioco (vite build)…');
-await build({ root: ROOT, logLevel: 'warn' });
+const valore = k => args.find(a => a.startsWith('--' + k + '='))?.slice(k.length + 3);
+const PARTI = valore('parte') ? valore('parte').split(',') : null, UNISCI = valore('unisci'), SALVA_ESITO = valore('salva-esito');
+const PARTITE = [false, true].flatMap(bot => Array.from({ length: N_PARTITE }, (_, i) => ({ bot, s: i + 1, chiave: (bot ? 'comandi:' : 'senza:') + (i + 1) })));
+const vuole = k => !PARTI || PARTI.includes(k);
+if (PARTI) { const ignote = PARTI.filter(k => k !== 'screenshot' && !PARTITE.some(p => p.chiave === k)); if (ignote.length) { console.log('--parte sconosciuta: ' + ignote.join(', ')); process.exit(1); } }
+let ok = true, corrente = null;
+const esiti = {};      // per parte: righe stampate, esito, tiri, gol, eventi
+const scrivi = r => { console.log(r); if (corrente) corrente.righe.push(r); };
+const fallito = t => { ok = false; if (corrente) corrente.ok = false; scrivi('  ✗ ' + t); };
+const intestazione = () => console.log(`\nPartite simulate (${N_PARTITE} senza comandi + ${N_PARTITE} con un giocatore finto che preme tasti a caso)`);
+function chiudiPartite(lista) {
+  let totTiri = 0, totGol = 0; const totEventi = {};
+  for (const e of lista) { totTiri += e.tiri; totGol += e.gol; for (const k in e.eventi) totEventi[k] = (totEventi[k] || 0) + e.eventi[k]; }
+  if (totTiri) console.log(`  totale: ${totGol} gol su ${totTiri} tiri = ${(100 * totGol / totTiri).toFixed(0)}% di conversione`);
+  console.log('  eventi: ' + Object.entries(totEventi).filter(([k]) => k !== 'conto alla rovescia').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · '));
+}
+function fine(lista) {
+  if (lista.length) { ok = false; console.log('\nErrori nella pagina:\n  ' + [...new Set(lista)].slice(0, 20).join('\n  ')); }
+  console.log(ok ? '\n✓ Verifica superata' : '\n✗ Verifica NON superata');
+  process.exit(ok ? 0 : 1);
+}
+if (UNISCI) {
+  const file = fs.existsSync(UNISCI) && fs.statSync(UNISCI).isDirectory() ? fs.readdirSync(UNISCI).filter(f => f.endsWith('.json')).sort().map(f => path.join(UNISCI, f)) : UNISCI.split(',');
+  const tutti = {}, erroriSalvati = [];
+  for (const f of file) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); Object.assign(tutti, d.esiti); erroriSalvati.push(...d.errori); }
+  const mancano = [...PARTITE.map(p => p.chiave), 'screenshot'].filter(k => !tutti[k]);
+  if (mancano.length) { console.log('--unisci: mancano ' + mancano.join(', ')); process.exit(1); }
+  intestazione();
+  for (const p of PARTITE) { const e = tutti[p.chiave]; e.righe.forEach(r => console.log(r)); if (!e.ok) ok = false; }
+  chiudiPartite(PARTITE.map(p => tutti[p.chiave]));
+  console.log('\nScreenshot'); tutti.screenshot.righe.forEach(r => console.log(r)); if (!tutti.screenshot.ok) ok = false;
+  fine(erroriSalvati);
+}
+if (opt('no-build')) console.log('Gioco già costruito (dist)…');
+else { console.log('Costruzione del gioco (vite build)…'); await build({ root: ROOT, logLevel: 'warn' }); }
 server = await preview({ root: ROOT, logLevel: 'warn', preview: { port: 4179, strictPort: false, host: '127.0.0.1' } });
 urlNuova = server.resolvedUrls.local[0];
 browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const conLegacy = !opt('no-legacy') && fs.existsSync(LEGACY);
 
-console.log(`\nPartite simulate (${N_PARTITE} senza comandi + ${N_PARTITE} con un giocatore finto che preme tasti a caso)`);
-let totTiri = 0, totGol = 0; const totEventi = {};
-for (const bot of [false, true]) for (let s = 1; s <= N_PARTITE; s++) {
+const daGiocare = PARTITE.filter(p => vuole(p.chiave));
+if (daGiocare.length) intestazione();
+for (const { bot, s, chiave } of daGiocare) {
+  corrente = esiti[chiave] = { righe: [], ok: true, tiri: 0, gol: 0, eventi: {} };
   const gioca = async v => { const pg = await apri(v, 'desktop', s * 1000 + (bot ? 1 : 0)); const r = await pg.evaluate(giocaPartita, { bot, seed: s * 77 + 5, maxFrames: 60 * 60 * 25, senzaCorpi: s > 1 }); await pg.context().close(); return r; };
   const n = await gioca('nuova');
-  totTiri += n.tiri; totGol += n.gol; for (const k in n.eventi) totEventi[k] = (totEventi[k] || 0) + n.eventi[k];
+  Object.assign(corrente, { tiri: n.tiri, gol: n.gol, eventi: n.eventi });
   let esito = '';
   if (conLegacy) {
     const l = await gioca('legacy');
@@ -156,12 +192,14 @@ for (const bot of [false, true]) for (let s = 1; s <= N_PARTITE; s++) {
     if (!uguali) fallito(`partita ${s}${bot ? ' con comandi' : ''} diversa dalla v0.9`);
   }
   if (!n.finita) fallito(`partita ${s} non arrivata alla fine`);
-  console.log(`  partita ${s}${bot ? ' con comandi' : '            '}: ${n.punteggio}, ${n.tiri} tiri, ${Math.round(n.fotogrammi / 60)} s${esito}`);
+  scrivi(`  partita ${s}${bot ? ' con comandi' : '            '}: ${n.punteggio}, ${n.tiri} tiri, ${Math.round(n.fotogrammi / 60)} s${esito}`);
 }
-if (totTiri) console.log(`  totale: ${totGol} gol su ${totTiri} tiri = ${(100 * totGol / totTiri).toFixed(0)}% di conversione`);
-console.log('  eventi: ' + Object.entries(totEventi).filter(([k]) => k !== 'conto alla rovescia').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · '));
+corrente = null;
+if (daGiocare.length) chiudiPartite(daGiocare.map(p => esiti[p.chiave]));
 
+if (vuole('screenshot')) {
 console.log('\nScreenshot');
+corrente = esiti.screenshot = { righe: [], ok: true };
 for (const d of ['riferimento', 'attuale', 'confronto']) fs.mkdirSync(path.join(DIR, d), { recursive: true });
 const pgCfr = await browser.newPage({ viewport: { width: 1300, height: 800 } });
 for (const scena of SCENE) {
@@ -169,13 +207,13 @@ for (const scena of SCENE) {
   if (opt('riferimento-da-legacy')) fs.writeFileSync(fRif, await scatta('legacy', scena));
   const nuovo = await scatta('nuova', scena);
   fs.writeFileSync(path.join(DIR, 'attuale', nome), nuovo);
-  if (!fs.existsSync(fRif) || opt('aggiorna')) { fs.writeFileSync(fRif, nuovo); console.log(`  ${nome}: salvato come riferimento`); continue; }
+  if (!fs.existsSync(fRif) || opt('aggiorna')) { fs.writeFileSync(fRif, nuovo); scrivi(`  ${nome}: salvato come riferimento`); continue; }
   const rif = fs.readFileSync(fRif);
   const c = await pgCfr.evaluate(confrontaImmagini, [dataUrl(rif), dataUrl(nuovo)]);
   const perc = (c.diversi * 100).toFixed(2) + (c.media != null ? `% (scarto medio ${c.media.toFixed(1)} su 255)` : '%');
-  if (c.diversi > 0.005 && opt('screenshot-non-bloccanti')) console.log(`  ! ${nome}: ${perc} dei punti diverso dal riferimento (solo avviso)`);
+  if (c.diversi > 0.005 && opt('screenshot-non-bloccanti')) scrivi(`  ! ${nome}: ${perc} dei punti diverso dal riferimento (solo avviso)`);
   else if (c.diversi > 0.005) fallito(`${nome}: ${perc} dei punti diverso dal riferimento${c.nota ? ' (' + c.nota + ')' : ''}`);
-  else console.log(`  ✓ ${nome}: ${c.diversi === 0 && c.max === 0 ? 'identico al riferimento' : perc + ' dei punti diverso (entro la tolleranza)'}`);
+  else scrivi(`  ✓ ${nome}: ${c.diversi === 0 && c.max === 0 ? 'identico al riferimento' : perc + ' dei punti diverso (entro la tolleranza)'}`);
   // immagine affiancata prima/dopo, da guardare a occhio
   const largo = true;
   await pgCfr.setContent(`<body style="margin:0;background:#111;font:700 20px system-ui;color:#fff"><div id="c" style="display:inline-flex;flex-direction:${largo ? 'column' : 'row'};gap:10px;padding:10px">
@@ -183,7 +221,8 @@ for (const scena of SCENE) {
   await pgCfr.waitForFunction('[...document.images].every(i => i.complete)');
   await pgCfr.locator('#c').screenshot({ path: path.join(DIR, 'confronto', nome) });
 }
+corrente = null;
+}
 await browser.close(); await new Promise(r => server.httpServer.close(r));
-if (errori.length) { ok = false; console.log('\nErrori nella pagina:\n  ' + [...new Set(errori)].slice(0, 20).join('\n  ')); }
-console.log(ok ? '\n✓ Verifica superata' : '\n✗ Verifica NON superata');
-process.exit(ok ? 0 : 1);
+if (SALVA_ESITO) fs.writeFileSync(SALVA_ESITO, JSON.stringify({ esiti, errori }));
+fine(errori);

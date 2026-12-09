@@ -1,3 +1,14 @@
+## v1.15 — CI più veloce
+
+- CI in un solo job con circa 115 passi uno dopo l'altro (media 47,5 minuti) → job paralleli con la costruzione una volta sola
+  (`dist` come artefatto), prove veloci per prime e filtro dei file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna
+  prova, solo telecronaca le sue, solo grafica e interfaccia tutte le prove con 2 partite rapide, il resto e `main` tutto. Prima
+  ogni push faceva sempre tutto.
+- Le 8 partite ITA–HUN della taratura erano solo locali → girano anche nella CI (due per job) quando cambia il codice del gioco e su
+  `main`; la tabella gioco contro realtà è nel job `partite-unione` e il riassunto nell'artefatto `screenshot`.
+- Le partite simulate senza immagine preparavano comunque il disegno a ogni fotogramma (60% del tempo) → con `senzaDisegno` non lo
+  preparano più: stesse partite, fotogramma per fotogramma, circa tre volte più veloci.
+
 ## v1.14 — ripartenza sugli schemi di apertura, piscina senza luogo
 
 - Ripartenza con un compagno in uscita per il cambio volante: tutta la squadra lasciava lo schema d'apertura e tornava ai posti per

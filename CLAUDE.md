@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.14). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.15). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -21,7 +21,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   decisione cambiata nella PR e in `docs/decisioni-superate.md`.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
-  solo nella CI di GitHub; nella PR gli esiti veri. Immagini: confronti nell'artefatto `screenshot` della CI; riferimenti
+  solo nella CI di GitHub, in job paralleli (v1.15) scelti dai file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna
+  prova, telecronaca le sue, grafica e interfaccia tutto con 2 partite ITA–HUN rapide, gioco, file non classificati e `main` tutto
+  con le 8 partite; una prova nuova va nel job giusto di `pages.yml`. Nella PR gli esiti veri. Immagini: confronti nell'artefatto `screenshot` della CI; riferimenti
   aggiornati con `npm run verifica:aggiorna -- --partite=0` solo dopo averli guardati.
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche con cambi e replay;
   se una modifica li supera, chiedere ad Ale. Gli FPS li misura Ale (`?fps` o Opzioni).
@@ -83,7 +85,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E schemi; R/5
   blocco; 4 boa; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
-  Resto della tastiera e comandi del gamepad nella v1.15.
+  Resto della tastiera e comandi del gamepad nella v1.21.
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
 - Stile libero a testa alta, palla spinta davanti alla testa; da fermi corpo inclinato, in nuotata orizzontale con onda; alzata in
   0,25 s; transizioni continue; bicicletta da fermi; corpi e palla non si compenetrano; gambe mai fuori dall'acqua; stanchezza al
@@ -130,6 +132,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finte nella carica, L Comandi e testi) unita con la PR #96. Stati delle
 versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
 consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. v1.14 (K ripartenza sugli schemi di apertura e punto 08, striscioni senza città) in PR. Ordine confermato da Ale il 9/12
-(«Va bene tutto»): v1.15 C/D, v1.16 H, v1.17 04/09/05, v1.18 tattica in parità, v1.19 I/J, v1.20 06/07, poi rifiniture (anche
+versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) in PR; v1.16
+transizioni di Ale (ramo pronto). Ordine confermato da Ale il 9/12 («Va bene tutto»), spostato di due: v1.17 C/D, v1.18 H,
+v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche
 opzione del replay ed esultanza del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.

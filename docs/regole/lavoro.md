@@ -16,11 +16,26 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
 - **Prove (dalla v1.12, per ridurre i consumi)**: in locale solo `npm run lint` e le prove legate ai file modificati (un solo
   `npm run build`, poi ogni prova con `-- --no-build` dove esiste; quali prove guardano un file: i passi in `tests/prove.mjs` e
   in `.github/workflows/pages.yml`, i nomi in `package.json`, le prove citate nelle regole dell'area in `docs/regole/`). La serie
-  completa (`npm run prove`, `npm run verifica` con le sei partite e le cinque immagini, `aspetto`) gira solo nella CI di GitHub a
-  ogni push del ramo della PR; nella descrizione gli esiti veri della CI. Le immagini nella CI non bloccano: se la modifica tocca
+  completa (`npm run prove`, `npm run verifica` con le sei partite e le cinque immagini, `aspetto`) gira solo nella CI di GitHub ai
+  push del ramo della PR, quando il filtro della CI la chiede (sotto); nella descrizione gli esiti veri della CI. Le immagini nella CI non bloccano: se la modifica tocca
   disegno o interfaccia, guardare i confronti nell'artefatto `screenshot` della CI (o in locale con
   `npm run verifica -- --partite=0`) e aggiornare i riferimenti con `npm run verifica:aggiorna -- --partite=0` solo dopo averli controllati. Le misure
-  della partita (`taratura`, `bilancio`, sonde) restano locali quando una modifica cambia il gioco.
+  della partita (`taratura`, `bilancio`, sonde) restano locali quando una modifica cambia il gioco; dalla v1.15 la CI gioca anche
+  le 8 partite della taratura quando cambia il codice del gioco.
+- **CI (dalla v1.15, prima un solo job di circa 47 minuti)**: `.github/workflows/pages.yml` divide le stesse prove in job che
+  girano insieme. Il job `filtro` (`strumenti/ci-filtro.mjs`, in locale `node strumenti/ci-filtro.mjs`) guarda i file toccati
+  rispetto a `main`: solo documenti (`*.md`, `docs/` tranne i dati di `docs/telecronaca/`) nessuna prova; solo telecronaca
+  (`src/telecronaca/` tranne `segnali.js` e `contesto.js`, che girano nella partita, audio e dati della telecronaca) lint, prove
+  `telecronaca-*` e integrazione; solo grafica e interfaccia (`src/grafica/` tranne `pose.js` e `corpo.js`, menu, cronaca, CSS,
+  pagina, immagini) tutte le prove e la verifica con 2 partite ITA–HUN rapide; codice del gioco, file non classificati, `main` e
+  lancio a mano tutto con le 8 partite ITA–HUN (taratura, due per job, poi la tabella gioco contro realtà nel job
+  `partite-unione`). Il cambio del solo numero di versione non conta. Prima partono le prove veloci (`veloci`: lint e
+  telecronaca; `numeri`: prove senza browser) e la costruzione (`build`, una volta sola: `dist` passa agli altri job come
+  artefatto); gli altri job aspettano che siano verdi. Gruppi: `telecronaca`, `tiro`, `portiere`, `tattica`, `interfaccia`,
+  `grafica`; la verifica in cinque job (`--parte=senza:1` ecc., stessi semi) con il rapporto unico in `verifica-unione`
+  (`--unisci`). Gli screenshot e i file salvati da tutti i job finiscono nell'artefatto unico `screenshot` (anche
+  `partite-ita-hun.json`, da usare con `npm run taratura -- --da=` o `--confronta=`); la pubblicazione su Pages solo da `main` con
+  tutti i job verdi. Una prova nuova va come riga `- run: npm run …` nel job giusto: `npm run prove` le legge tutte da lì.
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche durante cambi e
   replay. Se una modifica li supera, chiedere ad Ale prima di tenerla. Da qui non si misurano gli FPS di un iPhone vero: conta il
   contatore di Ale (`?fps` o menu Opzioni).
@@ -43,6 +58,9 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
   con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,
   `esultanze-foglio` per le sette esultanze: bacino, gambe, salti delle ossa, camera e mani che battono l'acqua).
+- **Partite simulate senza immagine**: `H.senzaCorpi` (niente scheletri) e, dalla v1.15, `H.senzaDisegno` (niente preparazione
+  del disegno in `render.js`: dettaglio di palla e arbitro, limiti dei giocatori, pubblico) danno la stessa partita fotogramma per
+  fotogramma (impronte di posizioni, palla, camera, `p.ballW` e giunture uguali), circa tre volte più veloce.
 - **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
   `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
   prendono dalla tela (`__ridisegna()` + `toDataURL`); un gol in una scena fa partire il replay che congela il gioco

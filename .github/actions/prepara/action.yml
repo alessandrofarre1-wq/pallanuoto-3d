@@ -1,0 +1,39 @@
+# Preparazione comune dei job della CI (v1.15): Node 22 con la cache di npm e le dipendenze; a richiesta Chromium di Playwright
+# (con la sua cache) e il gioco già costruito dal job «build» (cartella dist, passata come artefatto).
+name: Prepara
+description: Node, dipendenze e, a richiesta, Chromium e dist
+inputs:
+  browser:
+    description: installa Chromium di Playwright
+    default: 'false'
+  dist:
+    description: scarica il gioco costruito (dist)
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - id: versione
+      if: inputs.browser == 'true'
+      run: echo "playwright=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - if: inputs.browser == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.versione.outputs.playwright }}
+    # solo il browser, senza pacchetti di sistema: il server di GitHub ha già ciò che serve, e scaricare
+    # quei pacchetti (caratteri aggiuntivi) falliva quando i loro archivi non erano raggiungibili
+    - if: inputs.browser == 'true'
+      run: npx playwright install chromium
+      shell: bash
+    - if: inputs.dist == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: dist
+        path: dist
