@@ -11,7 +11,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   (gesto o carica di TIRO) il corpo si gira al massimo a 6 rad/s e la carica dura quanto serve al giro oltre 0,5 rad (mezzo giro circa
   0,44 s); passaggi, finte, beduina e sciarpa come prima. Prova `npm run rotazione-tiro`, sonda `strumenti/sonda-rotazione-tiro.mjs`.
 - v0.94 (Ale: ritorni1–2/3–4 senza sbocco, sovrapposizioni negli schemi, finali senza urgenza): memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso; scarico sotto pressione, compagno avanzato e occasione vera conservati. La penalità non cambia la scelta umana assistita né la superiorità. Le scelte CPU escludono linee chiuse/rischio≥0,3; `aiPass` rivaluta anche al rilascio, prima di servire chi nel frattempo è partito in taglio, è coperto o è stato sostituito. `doPass` umano resta intenzionale, anche rischioso.
-- Blocchi v0.94: punto fermo, passaggio laterale del tagliante e uscita distinta del bloccante; uscita mantenuta dopo la ricezione del compagno. Nessuno stun assegnato al difensore. Contatto con distanza/separazione fisiche e `contactT`, fallo solo con avanzamento addosso; la difesa può aggirare/consegnare. Coperture e fallback dai posti occupati. Boa e ala liberano corridoi distinti, A/B/C leggono lo sbocco anche dopo scarico. Non garantire ricezioni/tiri/gol.
+- Blocchi v0.94: punto fermo, passaggio laterale del tagliante e uscita distinta del bloccante; uscita mantenuta dopo la ricezione del compagno. Nessuno stun assegnato al difensore. Contatto con distanza/separazione fisiche e `contactT`, fallo solo con avanzamento addosso; la difesa può aggirare/consegnare. Coperture e fallback dai posti occupati. Boa e ala liberano corridoi distinti, A/B/C leggono lo sbocco anche dopo scarico. Non garantire ricezioni/tiri/gol. v1.16: il bloccante che esce legge la finestra quando la palla gli arriva; se era aperta tira appena l'ha in mano.
 - Tempo v0.94: minimo fra possesso e periodo, anche prima di avviare/attendere schemi o finte. Un ultimo servizio deve lasciare tempo per volo reale (morbido alla boa marcata conservato), presa e tiro. Nel quarto periodo, entro120s e scarto massimo2, pari cerca prima un’occasione; sotto1/2 distribuisce il tempo fra i gol ancora necessari e i possessi avversari. Budget fissato al recupero, non consumato due volte; chi è avanti gestisce il tempo. Nessun aumento a velocità/potenza/mira. Timeout negli ultimi120s con scarto±2 per preparare il viaggio, anche dal portiere; uno per possesso e ultimo conservato per60s salvo recupero di2reti. La squadra umana conserva la scelta manuale. In difesa pari/sotto aumenta l’iniziativa del solo marcatore già a contatto, senza avvicinare tutti alla palla né aumentare falli da dietro/palla alta. Rischi regolamentari reali, 7contro6 conservato.
 - Circolazione: palla in mano 0,4-0,7 s sul perimetro (`CIRCOLAZIONE`); costruzione di 18 s prima di cercare il tiro da libero,
   anche nella ripartenza alla pari (il tiro subito dopo la ricezione è sicuro solo nella controfuga con l'uomo in più); palla al
@@ -41,7 +41,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.
 - Recupero dopo slancio manuale: se il contrasto cambia possessore, si rilegge il comando umano invece di continuare verso il vecchio portatore; niente sfondamento causato da quel bersaglio ormai superato, nessuna immunità generale ai falli.
 - Ripartenza dopo ogni recupero: partono tutti subito verso i posti, ma scatta solo chi può guadagnare un vantaggio (non è dietro
-  al difensore più vicino o non ha nessuno entro 3 m); in rientro scatta solo chi ha il suo uomo più vicino alla porta (`SCATTI`,
+  al difensore più vicino o non ha nessuno entro 3 m; dalla v1.16 scattano anche la prima linea e il rimorchio, vedi sotto); in rientro scatta solo chi ha il suo uomo più vicino alla porta (`SCATTI`,
   scelta di Ale v0.67); nelle transizioni niente scatto automatico da lontano; aperture del portiere («base» e «apertura2»; v0.90:
   nessun posto a meno di 4 m dalla propria linea di porta, `CONTRO.dietroPortiere`: prima il 3 dell'«apertura del 2» entrava in porta);
   controfuga organizzata in corsie. Transizione ordinata v0.91 (Ale: «in transizione i giocatori si ammassano, ma nelle partite avviene
@@ -65,8 +65,28 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   appaiati. Al recupero due compagni alla stessa altezza (entro 3 m) non ricevono posti dall'altra parte l'uno dell'altro
   (`TRANSIZIONE.incrocio`). Sonda, 8 partite prima e dopo: compagni sotto i 2 m 0,40 → 0,29 per istante, vicini a chi porta palla
   0,09 → 0,06, davanti a lui nella sua corsia 0,13 → 0,08, incroci 0,33 → 0,31. Controfuga 3 contro 2 vicino alla porta: la palla va
-  all'uomo libero e si tira (prova). Non cambia: scatta solo chi può guadagnare un vantaggio (scelta di Ale v0.67), quindi la prima
-  linea arriva ai 2 metri insieme alla palla, non prima.
+  all'uomo libero e si tira (prova).
+- Transizioni come le vuole Ale (v1.16, Ale 9/12: «se c'è una superiorità portare avanti in modo ordinato la superiorità con
+  l'obiettivo di andare in porta e segnare; se non c'è una superiorità chiara si fanno le aperture seguendo gli schemi della
+  transizione. Alla fine della transizione tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri, 2 e 4 a 3/3,5
+  metri e 3 tra i 4 e i 5 metri», misurati oltre la linea dei 2 m; `TRANSIZIONE` in `taratura.js`, `contropiede`,
+  `contropiedeTarget`, `contropiedePortatore`, `superioritaRipartenza` in `ia.js`; prova `npm run attacco`, scene 6c e 6d):
+  - posti dell'attacco schierato: ali a 1,7 m, centroboa a 2,6 m, mezzi a 5,5 m (prima 5,8), punto a 7 m (prima 7,5), anche come
+    arrivo della transizione (prima il punto aveva un posto suo più indietro);
+  - superiorità chiara: attaccanti alla palla o più avanti (fino a 0,5 m dietro) contro difensori che possono ancora rientrare (fino a
+    1,5 m dietro la palla), per almeno un istante nell'ultimo secondo; dentro i 7 m resta quella decisa prima. Con la superiorità
+    la prima linea va in porta su tre corsie (ali a 4 m dal centro, centroboa al centro), chi porta palla scatta e la transizione
+    finisce come prima, con la palla ai 5,5 m;
+  - senza superiorità: la prima linea (1, 6, 5) scatta fino ai 2 metri finché ha energia (oltre 0,35) e non ha il difensore addosso
+    davanti nella sua corsia (entro 1,6 m: lo spingerebbe senza superarlo); chi resta più di 3 m dietro la palla (il «rimorchio»,
+    di solito il punto) scatta anche lui. Chi porta palla non scatta e non va oltre 4,5 m dietro un compagno della prima linea non
+    ancora arrivato, salvo un difensore entro 2 m da lui; da mezzo o da punto si ferma al suo posto, dalla prima linea non torna
+    indietro e scarica al compagno del perimetro più libero già al suo posto, ma non se è libero davanti alla porta (lì vale
+    l'occasione chiara: con lo scarico anche da libero i gol delle transizioni in parità scendevano dal 18 al 12%). Niente tagli, blocchi o entrate del computer finché la
+    transizione è in corso; la transizione finisce quando tutti sono entro 1 m dal loro posto, dopo 12 s o con la palla a 2 m dalla
+    porta (prima finiva con la palla ai 5,5 m, dove ora stanno i mezzi).
+  - Supera la scelta v0.67 per la prima linea e il rimorchio (prima scattava solo chi guadagnava un vantaggio sul difensore e la prima
+    linea arrivava ai 2 metri insieme alla palla). Misure nel rapporto della v1.16.
 - Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
   di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
   volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e

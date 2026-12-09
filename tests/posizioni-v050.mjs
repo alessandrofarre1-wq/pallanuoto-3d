@@ -17,8 +17,9 @@ for(const [sup,attesi] of [[false,numeriParita],[true,numeriSuperiorita]]){
 assert.equal(numeroPosizione(0),null,'il portiere non occupa una posizione di movimento');
 assert.equal(numeroPosizione(7,true),null,'nessuna posizione inventata per indice assente');
 
-// Contratto dei posti iniziali, espressi per numero visibile guardando la porta.
-const parita=[[1.7,6.2],[5.8,4.6],[7.5,0],[5.8,-4.6],[1.7,-6.2],[2.6,0]];
+// Contratto dei posti iniziali, espressi per numero visibile guardando la porta. v1.16 (Ale 9/12: «2 e 4 a 3/3,5 metri e 3 tra
+// i 4 e i 5 metri» oltre la linea dei 2 m): mezzi 5,8 → 5,5 m e punto 7,5 → 7 m dalla porta.
+const parita=[[1.7,6.2],[5.5,4.6],[7,0],[5.5,-4.6],[1.7,-6.2],[2.6,0]];
 const superiorita=[[2,5.4],[5.2,2.5],[5.2,-2.5],[2,-5.4],[2.1,1.75],[2.1,-1.75]];
 for(const [sup,forma,attesi] of [[false,FORM,parita],[true,FORM_UP,superiorita]]){
   for(const i of interni) assert.deepEqual(forma[i],attesi[numeroPosizione(i,sup)-1],'la numerazione non cambia le coordinate');
