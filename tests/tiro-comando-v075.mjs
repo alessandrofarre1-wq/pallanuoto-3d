@@ -197,7 +197,11 @@ try{
     assert.ok(s.tiene&&!s.charging&&s.carica===0&&s.lanci.length===0,'annullamento senza tiro residuo: '+caso);
   }
   await prepara();await premi('touch');await frame(42);
-  await touch('touchCancel',[]);await frame(60);
+  // touchcancel non si può annullare: il browser lo consegna senza aspettare la pagina e su una macchina lenta (CI) il gioco lo riceveva
+  // dopo i 60 passi, con TIRO ancora «da rilasciare» al tocco nuovo. Si aspetta che il gioco l'abbia ricevuto (resetInput, inputEpoch)
+  const epoca=await page.evaluate(()=>window.__comando.I.inputEpoch);
+  await touch('touchCancel',[]);
+  await page.waitForFunction(e=>window.__comando.I.inputEpoch>e,epoca,{timeout:60000,polling:100});await frame(60);
   let s=await stato();assert.ok(s.tiene&&!s.charging&&s.carica===0&&s.lanci.length===0,'touchcancel annulla e non equivale al rilascio');
   await premi('touch');await frame(5);await rilascia('touch');await frame(24);
   assert.equal((await stato()).lanci.length,1,'dopo touchcancel un nuovo tocco funziona');
