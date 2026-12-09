@@ -61,6 +61,8 @@ export function chiamaUomo(t,i){
 }
 export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
+  // v1.16 (Ale 9/12): il computer non taglia e non blocca durante la transizione (contropiede, che finisce con la squadra schierata)
+  if((!p.team.human||game.autoplay)&&p.team.contro)return false;
   if(p.isGK||p.excluded||p.uscendo||ball.holder===p||!paritaPiena(p.team)||p.team.players.some(q=>q!==p&&q.cut)) return false;
   if(preparato){
     const bl=preparato.bloccante,pt=preparato.punto;
@@ -303,11 +305,24 @@ export const CONTRO={ durata:12, zLati:4.0, dPrima:2.25, dSeconda:5.2, zSeconda:
 // gioco veloce, Spagna, Croazia e Ungheria il 15% o meno. Probabilità di lanciare la controfuga organizzata dopo il recupero.
 export const STILE_VELOCE={ ITA:1, SRB:1, AUS:1, ESP:0.5, CRO:0.5, HUN:0.5 };
 export const stileVeloce = t => STILE_VELOCE[t.codice] ?? 0.8;
+// v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione»): nell'apertura senza superiorità
+// la transizione non finisce più quando la palla passa i 5,5 m (dove ora stanno i mezzi), ma quando la squadra è schierata (ognuno
+// entro TRANSIZIONE.schierata m dal suo posto), quando la palla arriva a TRANSIZIONE.finePalla m dalla porta o dopo CONTRO.durata s;
+// `fineMotivo` lo legge la sonda della ripartenza
 export function contropiede(t){
   const c=t.contro; if(!c) return null;
-  if(game.possTeam!==t||game.time>c.fino||manUp(t)||Math.abs(goalX(t)-ball.x)<5.5){ t.contro=null; return null; }
+  const bd=Math.abs(goalX(t)-ball.x), ordinata=c.ordinati&&apertura(t,c);
+  const fine=game.possTeam!==t?'persa':game.time>c.fino?'tempo':manUp(t)?'superiorita':(ordinata?Math.hypot(goalX(t)-ball.x,ball.z)<TRANSIZIONE.finePalla:bd<5.5)?'palla':
+    ordinata&&schierata(t)?'schierata':null;
+  if(fine){ c.fineMotivo=fine; t.contro=null; return null; }
   if(!c.ordinati){ c.ordinati=true; assegnaPostiRipartenza(t); }
   return c;
+}
+function apertura(t,c){ return !!c.schema&&!t.players.some(q=>q.excluded)&&!inSuperiorita(t,c); }
+function schierata(t){
+  const gx=goalX(t);
+  return t.players.every(q=>{ if(q.isGK||q.excluded||q.uscendo) return true; const n=numeroPosizione(postoAttacco(q)); if(!n) return false;
+    const ps=postoSchierato(n,t); return Math.hypot(gx-t.dir*ps.d-q.x,ps.z*t.dir-q.z)<TRANSIZIONE.schierata; });
 }
 // TRANSIZIONE ORDINATA (v0.91, TRANSIZIONE in taratura.js; Ale: «gli uomini sanno dove devono andare»). Al recupero i cinque posti del
 // perimetro vanno a chi è già dalla parte giusta: corsia (destra o sinistra) e linea (i più avanti in prima linea, il più indietro fa il
@@ -364,27 +379,32 @@ export const APERTURE=Object.freeze({
   apertura2:{ nome:'Apertura del 2', ricevente:2 },
 });
 // posto di ogni numero: d = distanza dalla linea di porta avversaria, z = lato (positivo = destra guardando la porta)
-function postoApertura(num,schema,ballD,h,t){
+// v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri, 2 e 4 a
+// 3/3,5 metri e 3 tra i 4 e i 5 metri», oltre la linea dei 2 m): il posto d'arrivo è quello dell'attacco schierato della squadra.
+// Prima la ripartenza finiva su posti suoi (ali a 2,25 m e 4 m dal centro, mezzi a 5,2 m e 3,2 m, punto a 7 m) e l'attacco schierato
+// li spostava di nuovo. Restano diversi solo gli appoggi che ricevono dal portiere.
+// Con una superiorità («se c'è una superiorità portare avanti in modo ordinato la superiorità con l'obiettivo di andare in porta e
+// segnare») la prima linea attacca la porta su tre corsie: ai 2 metri sui due lati a CONTRO.zLati m dal centro e al centro, come la
+// controfuga organizzata della v0.45, dove si tira meglio che dall'ala larga dell'attacco schierato.
+function postoSchierato(num,t){ const f=schemaSquadra(t).attacco[POS_I[num]-1]; return {d:f[0],z:f[1]}; }
+function postoApertura(num,schema,ballD,h,t,sup){
+  const gk=h&&h.isGK;
+  if(sup&&(num===1||num===5)) return {d:CONTRO.dPrima,z:(num===1?1:-1)*CONTRO.zLati};
+  if(sup&&num===6) return {d:CONTRO.dPrima+0.35,z:0};
   if(schema==='base'){
-    if(num===1) return {d:CONTRO.dPrima,z:CONTRO.zLati};
-    if(num===5) return {d:CONTRO.dPrima,z:-CONTRO.zLati};
-    if(num===6) return {d:CONTRO.dPrima+0.35,z:0};
     // v0.58 (Ale: «quando prendo la palla i compagni non possono stare fermi ad aspettarmi: devono nuotare il più velocemente
     // possibile verso le posizioni d'attacco; invece mi stanno intorno»): incontro e appoggio servono solo al PORTIERE che deve
     // lanciare; se la palla l'ha un giocatore di movimento, 2, 3 e 4 vanno subito ai loro posti d'attacco
-    if(num===3) return h&&h.isGK ? {d:25-6,z:0} : {d:RIPARTENZA.d3,z:0};
-    const lato=num===2?1:-1;
-    return h&&h.isGK ? {d:25-11,z:lato*3.6} : {d:CONTRO.dSeconda,z:lato*CONTRO.zSeconda*1.4};
+    if(gk&&num===3) return {d:25-6,z:0};
+    if(gk&&(num===2||num===4)) return {d:25-11,z:(num===2?1:-1)*3.6};
+    return postoSchierato(num,t);
   }
-  if(num===1) return {d:CONTRO.dPrima,z:CONTRO.zLati};
-  if(num===6) return {d:CONTRO.dPrima+0.35,z:0};
-  if(num===4) return {d:5.8,z:-4.6};
-  if(num===5) return {d:CONTRO.dPrima,z:-6.2};
-  if(num===2) return h&&h.isGK ? {d:12.5,z:2.5} : {d:CONTRO.dSeconda,z:3.2};
+  if(gk&&num===2) return {d:12.5,z:2.5};
   // 3: l'ultimo, dietro la palla; v0.90 (Ale: «quando il portiere recupera palla un giocatore va verso la porta entrandoci dentro»): con la
   // palla al portiere sulla linea di porta «3,5 m dietro la palla» era dentro la rete. Resta davanti al portiere, a CONTRO.dietroPortiere m
   // dalla propria linea di porta
-  return h&&h.isGK ? {d:Math.min(25-CONTRO.dietroPortiere,Math.max(CONTRO.dSeconda+2,ballD+3.5)),z:0.5} : {d:RIPARTENZA.d3,z:0.5};
+  if(gk&&num===3) return {d:Math.min(25-CONTRO.dietroPortiere,Math.max(CONTRO.dSeconda+2,ballD+3.5)),z:0.5};
+  return postoSchierato(num,t);
 }
 // chi deve ricevere il primo passaggio del portiere nell'apertura in corso
 export function riceventeApertura(t){
@@ -422,10 +442,18 @@ function contropiedeTarget(p,c){
   const t=p.team, gx=goalX(t), h=ball.holder&&ball.holder.team===t?ball.holder:null, ballD=Math.abs(gx-ball.x);
   if(c.schema&&!t.players.some(q=>q.excluded)){
     const num=numeroPosizione(postoAttacco(p)); if(!num) return null;      // v0.91: il posto che occupa (assegnato al recupero)
-    const ps=postoApertura(num,c.schema,ballD,h,t);
-    if(!(h&&h.isGK)&&h!==p) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio
+    const sup=inSuperiorita(t,c), ps=postoApertura(num,c.schema,ballD,h,t,sup);
+    if(!(h&&h.isGK)&&h!==p&&!sup) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio; in superiorità le tre corsie verso la porta
     ps.d=Math.min(ps.d,25-CONTRO.dietroPortiere);      // v0.90: nessun posto dentro la propria porta
-    const sprint=!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&Math.hypot(gx-t.dir*ps.d-p.x,ps.z*t.dir-p.z)>RIPARTENZA.arrivato&&scattoUtile(p);      // chi deve stare dietro la palla non scatta; v0.67: scatta solo chi può guadagnare un vantaggio
+    // chi deve stare dietro la palla non scatta; v0.67: scatta solo chi può guadagnare un vantaggio; v1.16 (Ale: «alla fine della
+    // transizione tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri»): la prima linea scatta fino ai 2 metri
+    // finché ha energia (TRANSIZIONE.primaStamina), così arriva prima della palla e non insieme
+        // e chi è rimasto dietro la palla (di solito il punto, che l'ha portata o passata) scatta per raggiungere il suo posto; nessuno scatta
+    // addosso al difensore che gli nuota davanti nella stessa corsia (entro TRANSIZIONE.addosso m): lo spinge e non lo supera
+    const prima=num===1||num===5||num===6, rimorchio=h&&h!==p&&!h.isGK&&!sup&&Math.abs(gx-p.x)>ballD+TRANSIZIONE.rimorchio;
+    const addosso=other(t).players.some(o=>!o.excluded&&!o.isGK&&Math.abs(o.z-p.z)<1&&Math.abs(gx-p.x)-Math.abs(gx-o.x)>0&&Math.abs(gx-p.x)-Math.abs(gx-o.x)<TRANSIZIONE.addosso);
+    const lontano=Math.hypot(gx-t.dir*ps.d-p.x,ps.z*t.dir-p.z)>RIPARTENZA.arrivato, forze=!addosso&&p.stamina>TRANSIZIONE.primaStamina;
+    const sprint=lontano&&(!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&(scattoUtile(p)||prima&&forze)||rimorchio&&forze);
     // v1.14 (K): lontano dal posto si punta un punto della propria corsia TRANSIZIONE.anticipo m più avanti, così ci si allarga subito;
     // prima si puntava il posto lontano 15-20 m e la corsia si raggiungeva solo all'arrivo: ala e mezzo dello stesso lato nuotavano
     // appaiati per tutta la vasca (le coppie più frequenti sotto i 2 m, 4-5 e 1-2)
@@ -471,7 +499,60 @@ export function contropiedePortatore(p){
   // aggirando un difensore, scivolava verso il centro e lo raggiungeva da dietro
   if(gd>12) for(const q of t.players){ if(q===p||q.isGK||q.excluded) continue; const avanti=gd-Math.abs(gx-q.x);
     if(avanti>-0.5&&avanti<6&&Math.abs(q.z-z)<TRANSIZIONE.separa) z=q.z+(Math.sign(z-q.z)||Math.sign(p.z-q.z)||1)*TRANSIZIONE.separa; }
-  return { x:gx-t.dir*Math.max(5.2,Math.abs(gx-p.x)-4), z:clamp(z,-HW+0.8,HW-0.8), sprint:true };
+  // v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione»): senza superiorità chi porta
+  // palla da 2, 3 o 4 si ferma al suo posto dell'attacco schierato (mezzi a 5,5 m, punto a 7 m) e lo raggiunge di lato; prima puntava
+  // sempre i 5,2 m e arrivava ai 6 m prima della squadra (sonda: tutti e sei al posto alla fine della transizione nel 2% dei casi)
+  let dMin=5.2;
+  const c=t.contro, num=c&&c.schema&&!t.players.some(q=>q.excluded)&&!inSuperiorita(t)?numeroPosizione(postoAttacco(p)):0;
+  if(num===2||num===3||num===4){ const ps=postoSchierato(num,t); dMin=Math.max(dMin,ps.d); if(gd<ps.d+TRANSIZIONE.anticipo) z=ps.z*t.dir+via; }
+  const attesa=attesaPrimaLinea(p), prima=num===1||num===5||num===6;
+  if(prima&&gd<dMin) z=p.z;      // dentro i 5,2 m resta dov'è, nella sua corsia, finché scarica
+  let d=Math.max(dMin,attesa==null?gd-4:Math.min(gd,Math.max(gd-4,attesa)));
+  if(prima) d=Math.min(d,gd);      // dalla prima linea non si torna indietro con la palla: si scarica (aiCarrier, scaricoPrimaLinea)
+  return { x:gx-t.dir*d, z:clamp(z,-HW+0.8,HW-0.8), sprint:attesa==null, nuota:attesa!=null };
+}
+// SUPERIORITÀ DELLA RIPARTENZA (v1.16, Ale 9/12: «se c'è una superiorità portare avanti in modo ordinato la superiorità con l'obiettivo di
+// andare in porta e segnare; se non c'è una superiorità chiara si fanno le aperture seguendo gli schemi della transizione»): attaccanti
+// alla palla o più avanti (entro TRANSIZIONE.supAtt m dietro) meno difensori tra la palla e la porta (entro supDif m dietro);
+// portieri, espulsi e chi esce per il cambio non contano
+export function superioritaRipartenza(t){
+  const T=TRANSIZIONE, gx=goalX(t), bd=Math.abs(gx-ball.x), conta=(s,m)=>s.players.filter(q=>!q.isGK&&!q.excluded&&!q.uscendo&&Math.abs(gx-q.x)<bd+m).length;
+  return conta(t,T.supAtt)-conta(other(t),T.supDif);
+}
+// la superiorità resta per TRANSIZIONE.supTiene s dopo l'ultimo istante in cui c'era, così i posti non saltano a ogni fotogramma; dentro
+// i TRANSIZIONE.supFino m resta quella che c'era quando la palla li ha passati (ai 2 metri, dove si sta ammassati, i conteggi
+// cambiano a ogni bracciata: nella prima prova un'ala che riceveva ai 3 m chiudeva la transizione con il punto ancora a 9 m)
+export function inSuperiorita(t,c=t.contro){
+  if(!c) return false;
+  if(c.supFissa!=null) return c.supFissa;
+  if(c.supCalcT!==game.time){ c.supCalcT=game.time; if(superioritaRipartenza(t)>0) c.supT=game.time; }
+  const sup=c.supT!=null&&game.time-c.supT<TRANSIZIONE.supTiene;
+  if(Math.abs(goalX(t)-ball.x)<TRANSIZIONE.supFino) c.supFissa=sup;
+  return sup;
+}
+// v1.16: senza superiorità chi porta palla aspetta la prima linea (1, 6, 5): finché un compagno della prima linea non è ai 2 metri
+// (oltre TRANSIZIONE.primaArrivo m) non scatta e non va oltre TRANSIZIONE.primaDavanti m dietro di lui (restituisce quella distanza
+// dalla porta; null = nessuna attesa); salvo un difensore entro TRANSIZIONE.inseguito m, che lo ruberebbe. Prima scattava sempre e la
+// prima linea arrivava ai 2 metri insieme alla palla (sonda: con la palla ai 7 m ali e centroboa a 7,5-7,9 m)
+function attesaPrimaLinea(p){
+  const T=TRANSIZIONE, t=p.team, gx=goalX(t);
+  if(!t.contro||!t.contro.schema||t.players.some(q=>q.excluded)||inSuperiorita(t)) return null;
+  if(other(t).players.some(o=>!o.excluded&&!o.isGK&&dist(o,p)<T.inseguito)) return null;
+  let d=null;
+  for(const q of t.players){ if(q===p||q.isGK||q.excluded||q.uscendo) continue; const n=numeroPosizione(postoAttacco(q)), dq=Math.abs(gx-q.x);
+    if((n===1||n===5||n===6)&&dq>T.primaArrivo) d=Math.max(d??0,dq+T.primaDavanti); }
+  return d;
+}
+// v1.16: senza superiorità chi porta palla dalla prima linea scarica al compagno di 2, 3 o 4 più libero già arrivato al suo posto
+// (anche indietro: è la palla che va al perimetro per schierarsi), poi va ai 2 metri; null = nessuno pronto
+function scaricoPrimaLinea(p){
+  const t=p.team, c=t.contro, n=numeroPosizione(postoAttacco(p)), gx=goalX(t);
+  if(!c||!apertura(t,c)||!(n===1||n===5||n===6)) return null;
+  let best=null, bo=1.1;
+  for(const m of t.players){ if(m===p||m.isGK||m.excluded||m.uscendo) continue; const k=numeroPosizione(postoAttacco(m)); if(!(k===2||k===3||k===4)) continue;
+    const ps=postoSchierato(k,t), o=openness(m);
+    if(Math.hypot(gx-t.dir*ps.d-m.x,ps.z*t.dir-m.z)<RIPARTENZA.arrivato&&o>bo&&laneClear(p,m.x,m.z,t)){ bo=o; best=m; } }
+  return best;
 }
 export function attackTarget(p){
   const t=p.team, gx=goalX(t);
@@ -1324,6 +1405,9 @@ export function aiCarrier(p,dt){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
     if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti
+    // v1.16: dalla prima linea la palla torna al perimetro, ma non da chi è libero davanti alla porta (sonda: con lo scarico prima
+    // della regola qui sotto i gol delle transizioni in parità erano scesi dal 18 al 12%)
+    if(!liberoDavanti(p,OCCASIONE_PALESE.largo)){ const m=scaricoPrimaLinea(p); if(m){ aiPass(p,m); return; } }
     // v0.91 (OCCASIONE_PALESE.largo): libero tra 5 e 6,5 m niente passaggio indietro a chi è meno libero (3 volte a partita): la palla
     // va solo a un compagno più vicino alla porta e libero; altrimenti finta (sposta portiere e difensore) e tiro
     if(!tiroLiberoVietato(p)&&!manUp(t)&&liberoDavanti(p,OCCASIONE_PALESE.largo)){

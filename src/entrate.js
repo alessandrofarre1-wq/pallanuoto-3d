@@ -106,6 +106,7 @@ export const attesaSchema=t=>schemaDovuto(t)?game.time-contatoreSchemi(t).dovuto
 export function segnaSchema(t,tipo='taglio'){ const c=contatoreSchemi(t); c.n++; c.ultimo=game.time; c.ultimoTipo=tipo; c.dovutoDa=null; }
 export function preparaBloccoAutomatico(t){
   if(ball.state!=='held'||!ball.holder||ball.holder.team!==t||ball.holder.isGK||ball.holder.freeThrow||!schemaDovuto(t))return false;
+  if(t.contro&&(!t.human||game.autoplay))return false;      // v1.16: niente blocchi preparati durante la transizione (come aggiornaEntrate)
   const c=contatoreSchemi(t),pos=postoAttacco(ball.holder);
   // Dal punto e dal mezzo destro restano A/B/C come prima scelta. Dall'altro
   // lato, o dopo un primo taglio non concluso, si può preparare il pick.
@@ -261,6 +262,10 @@ export function aggiornaEntrate(t){
   if(t.preparaEntrata&&game.time<t.preparaEntrata.fino)return;
   if(chiamata)return;
   if(!valida(t,true)||!ball.holder||ball.holder.team!==t||ball.holder.isGK||profondita(ball.holder)>E.attacco)return;
+  // v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione»): durante la transizione
+  // (ia.js contropiede, che ora finisce con la squadra schierata) niente entrate né rotazioni del centro; prima partivano appena la
+  // palla era vicina e l'ala lasciava i 2 metri per salire nel posto del tagliante
+  if(t.contro)return;
   ruotaCentro(t);if(!t.rotazioneCentro&&automatico(t))mezzaEntrata(t);
 }
 // Il punto di arresto si ferma fuori dai 2 m; dentro solo dietro la linea della palla.

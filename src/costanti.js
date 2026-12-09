@@ -12,7 +12,9 @@ export const ROLES = ['Portiere','Centroboa','Ala destra','Ala sinistra','Mezzo 
 // posizioni d'attacco: [distanza dalla porta avversaria, spostamento laterale (+ = destra)]
 // arco (semicerchio 3-3) con il centroboa al centro, sui 2 metri
 // le ali stanno dentro i 2 metri ma fuori dall'area di porta (che arriva a 2 m oltre i pali): lì possono ricevere e tirare
-export const FORM = [null,[2.6,0],[1.7,6.2],[1.7,-6.2],[5.8,4.6],[5.8,-4.6],[7.5,0]];
+// v1.16 (Ale 9/12: «1, 6 e 5 ai 2 metri, 2 e 4 a 3/3,5 metri e 3 tra i 4 e i 5 metri», misurati oltre la linea dei 2 m): mezzi
+// 5,8 → 5,5 m, punto 7,5 → 7 m dalla porta (il punto resta fuori dai 6 m, dove dopo un fallo si può tirare direttamente)
+export const FORM = [null,[2.6,0],[1.7,6.2],[1.7,-6.2],[5.5,4.6],[5.5,-4.6],[7.0,0]];
 // Uomo in più: 4-2. Quattro sulla linea dei 2 metri (due esterni larghi, due vicino ai pali, uno per palo: centroboa e punto,
 // appena fuori dall'area di porta) e due fuori, a 5 metri (i mezzi).
 export const FORM_UP = [null,[2.1,1.75],[2.0,5.4],[2.0,-5.4],[5.2,2.5],[5.2,-2.5],[2.1,-1.75]];

@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.15). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.16). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -106,7 +106,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Circolazione con 0,4-0,7 s di palla in mano, costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
-  nessuno scambio di lato tra compagni alla stessa altezza (v1.14); lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
+  nessuno scambio di lato tra compagni alla stessa altezza (v1.14). Transizioni di Ale (v1.16): con una superiorità chiara si va in
+  porta su tre corsie; senza, prima linea che scatta ai 2 metri, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
+  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
   muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta.
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
@@ -132,7 +134,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finte nella carica, L Comandi e testi) unita con la PR #96. Stati delle
 versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
 consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) in PR; v1.16
-transizioni di Ale (ramo pronto). Ordine confermato da Ale il 9/12 («Va bene tutto»), spostato di due: v1.17 C/D, v1.18 H,
+versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) in PR #98; v1.16
+transizioni di Ale in PR. Ordine confermato da Ale il 9/12 («Va bene tutto»), spostato di due: v1.17 C/D, v1.18 H,
 v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche
 opzione del replay ed esultanza del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.

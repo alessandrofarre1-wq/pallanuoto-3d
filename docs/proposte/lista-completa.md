@@ -16,7 +16,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | fatto nella v1.13 (PR #96, unita) |
 | v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2; striscioni senza città | fatto nella v1.14 (PR #97) |
 | v1.15 | CI più veloce: prove in job paralleli scelti dai file toccati, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI | richiesta di Ale del 9/12, prima delle transizioni |
-| v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | ramo pronto, PR dopo la v1.15 |
+| v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | fatto nella v1.16 (PR dopo la #98) |
 | v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
