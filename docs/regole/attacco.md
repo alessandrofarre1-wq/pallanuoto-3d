@@ -53,7 +53,20 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   porta palla lontano dalla porta resta nella sua corsia e aggira il difensore davanti da 2,6 m. Nessun appoggio vicino a chi porta palla
   (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante. v1.11 (prova `npm run attacco`): oltre 12 m dalla
   porta chi porta palla resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti entro 6 m (`contropiedePortatore`), e chi gli
-  sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`). Ale (8/12): «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra di loro»: ripartenza sugli schemi di apertura, da fare.
+  sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`).
+- Ripartenza sugli schemi di apertura v1.14 (spunto K, Ale 8/12: «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e
+  dovrebbero essere meno di intralcio tra di loro»; sonda `strumenti/sonda-ripartenza-partite.mjs`, disegni dall'alto
+  `strumenti/traccia-ripartenze.mjs`, prova `npm run attacco`): lo schema d'apertura resta anche con un cambio volante in corso (chi esce
+  va alla zona dei cambi, gli altri restano ai loro posti; chi entra prende il posto di chi è uscito). Prima bastava un compagno in
+  uscita, un istante su cinque delle ripartenze perché il computer cambia proprio all'inizio dell'attacco, e tutta la squadra ripassava
+  ai posti per vicinanza: il centroboa finiva sull'ala e l'ala al centro, incrociandosi. I posti per vicinanza restano solo con un
+  espulso. In viaggio si punta un punto della propria corsia 4 m più avanti (`TRANSIZIONE.anticipo`), non il posto lontano 15-20 m:
+  ali larghe e mezzi all'interno subito, prima la corsia si raggiungeva solo all'arrivo e ala e mezzo dello stesso lato nuotavano
+  appaiati. Al recupero due compagni alla stessa altezza (entro 3 m) non ricevono posti dall'altra parte l'uno dell'altro
+  (`TRANSIZIONE.incrocio`). Sonda, 8 partite prima e dopo: compagni sotto i 2 m 0,40 → 0,29 per istante, vicini a chi porta palla
+  0,09 → 0,06, davanti a lui nella sua corsia 0,13 → 0,08, incroci 0,33 → 0,31. Controfuga 3 contro 2 vicino alla porta: la palla va
+  all'uomo libero e si tira (prova). Non cambia: scatta solo chi può guadagnare un vantaggio (scelta di Ale v0.67), quindi la prima
+  linea arriva ai 2 metri insieme alla palla, non prima.
 - Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
   di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
   volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e
