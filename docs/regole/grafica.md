@@ -8,6 +8,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera; numero sulla cuffia; niente loghi o stemmi.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso completo solo in qualità alta. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
+- Piscina senza luogo v1.14 (Ale, 9/12: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un
+  luogo»): nessun nome di città o località sugli striscioni (`arena.js`, `cartelloni`: «MILANO» → «FAIR PLAY»). I dintorni restano
+  un'ispirazione senza nomi. Luoghi, colori e tifoserie propri di ogni piscina solo con i campionati di club (tipo Champions League),
+  quando li attiva Ale.
 - Dintorni v1.00 (Ale: «sembra che sia sospesa nel vuoto»; «ispirati a quella di Recco a Punta Sant'Anna»; `grafica/dintorni.js`,
   `DINTORNI`): piscina all'aperto su una punta sul mare, ispirazione e non copia: mare, muri e scogli sotto il bordo, dietro la
   tribuna il paese ligure con campanile, viadotto e ulivi, poi l'Appennino; Portofino con Camogli a est, la costa verso Genova a

@@ -1,3 +1,15 @@
+## v1.14 — ripartenza sugli schemi di apertura, piscina senza luogo
+
+- Ripartenza con un compagno in uscita per il cambio volante: tutta la squadra lasciava lo schema d'apertura e tornava ai posti per
+  vicinanza (regola v0.46, confermata nella v0.54 «con un uomo espulso o in uscita») → lo schema resta; i posti per vicinanza solo con
+  un espulso. Anche l'assegnazione dei posti al recupero non saltava più per un cambio in corso.
+- In viaggio verso il posto dell'apertura si puntava il posto lontano (corsie di viaggio v0.91 raggiunte solo all'arrivo) → un punto
+  della propria corsia 4 m più avanti (`TRANSIZIONE.anticipo`).
+- Assegnazione dei posti al recupero (v0.91): corsia, linea, mancino e resta, senza badare agli incroci → due compagni alla stessa
+  altezza non si scambiano il lato (`TRANSIZIONE.incrocio`).
+- Striscioni della piscina con il nome di una città («MILANO»; la proposta di Claude era «RECCO») → nessun nome di luogo («FAIR
+  PLAY»). Ale, 9/12: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo».
+
 ## v1.13 — tiro libero dopo l'espulsione, alza e tira, finte nel tiro più frequenti, comandi e testi
 
 - Dopo un fallo da espulsione chi aveva la palla giocava senza il segno del tiro libero (`exclude` non lo metteva): il tiro in carica

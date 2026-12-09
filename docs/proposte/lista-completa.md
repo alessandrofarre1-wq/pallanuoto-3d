@@ -13,19 +13,22 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 ## Ordine proposto
 | Versione | Cosa | Perché ora |
 |---|---|---|
-| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | fatto nella v1.13 (PR da unire) |
-| v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2 | è quello che Ale ha visto provando la v1.11 |
+| v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | fatto nella v1.13 (PR #96, unita) |
+| v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2; striscioni senza città | fatto nella v1.14 (PR da unire) |
 | v1.15 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
 | v1.16 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
 | v1.17 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
 | v1.18 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
 | v1.19 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
 | v1.20 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
-| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: striscione, opzione del replay | dopo il nucleo del gioco |
+| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
+| quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
 | in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
 
 Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (confermato da Ale l'8/12: «Si va bene»).
+Ale, 9/12, sul riassunto di tutti i punti: «Va bene tutto, tranne gli striscioni che vanno resi anonimi dal punto di vista
+geografico. Quella piscina non è un luogo».
 
 ## 1. I 20 punti della consegna
 | # | Punto | Fatto finora | Cosa resta | Versione |
@@ -37,7 +40,7 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita | ricontrollare l'uscita se il tagliante riceve prima; uno dei due del blocco si libera davvero | v1.17 |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.15 (difesa di emergenza), v1.20 |
 | 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.20 |
-| 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | 2 contro 1, 2 contro 2, 3 contro 2 sul vantaggio vicino; rinuncia se la difesa è rientrata | v1.14 |
+| 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | v1.14: 2 contro 1 e 3 contro 2 vicino alla porta finiscono con un tiro senza passaggi indietro (prove); con la difesa rientrata metà delle ripartenze diventa attacco schierato (sonda). Resta: 2 contro 2, e la prima linea che arriva ai 2 metri prima della palla (oggi scatta solo chi guadagna un vantaggio, scelta di Ale v0.67) | v1.14, poi |
 | 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico | rischio calcolato con la velocità vera; boa selezionabile sul touch | v1.17 |
 | 10 | Attributi specialistici (P1) | valutazioni dal database | solo con dati veri, mai inventati | poi |
 | 11 | IA secondo il risultato (P1) | ultimi 120 s, scarto ±2, time-out | rischio secondo rendimento e stanchezza | poi |
@@ -64,7 +67,7 @@ Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (conf
 | H | Rigore arcade | da fare (deciso il 7/12: mirino, anche nella serie finale) | v1.16 |
 | I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.19 |
 | J | Tastiera | sprint su S fatto | v1.19 |
-| K | Ripartenza sugli schemi di apertura, meno intralcio | da fare | v1.14 |
+| K | Ripartenza sugli schemi di apertura, meno intralcio | **fatto v1.14**: lo schema resta con un cambio volante in corso (prima un istante su cinque tornava ai posti per vicinanza), corsie prese subito, niente scambi di lato tra compagni alla stessa altezza; compagni sotto i 2 m 0,40 → 0,29 per istante, davanti a chi porta palla 0,13 → 0,08 (sonda, 8 partite) | v1.14 |
 | L | Schermata Comandi aggiornata e testi essenziali (Ale 8/12: «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»; «Le descrizioni sono essenziali e nel caso ci sono degli overlay»; niente fonti o dati inutili) | fatto: schede Telefono, Tastiera, Controller, foto nuova, testi dei menu accorciati | v1.13 |
 
 ## 3. La nota di Codex sui repository (8/12): analisi
@@ -96,10 +99,11 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | v1.17 |
 | Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | v1.17 |
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
-| Striscione «MILANO» → «RECCO» | proposta aperta | poi, con un lavoro grafico |
+| Striscioni senza nomi di luoghi (Ale, 9/12: «Quella piscina non è un luogo»; non «RECCO») | «MILANO» → «FAIR PLAY» | **fatto v1.14** |
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
 
 ## Cosa serve da Ale
 - E: l'ok al costo delle nuove voci e chi le fa.
 - I: premere i tasti del Backbone in Opzioni → Prova dei tasti e dire cosa compare.
-- Quando si arriva al punto: esultanza del portiere, striscione e opzione del replay sì o no.
+- Risposte del 9/12: esultanza del portiere e opzione del replay sì («Va bene tutto»); striscioni anonimi. Per E il costo delle voci
+  va confermato con la cifra prima di produrle.

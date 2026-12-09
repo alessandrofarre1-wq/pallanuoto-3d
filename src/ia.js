@@ -315,16 +315,24 @@ export function contropiede(t){
 // zona o uno scambio di marcatura, attraversava la vasca. I posti restano anche nell'attacco schierato che segue (entrate.js).
 const LINEA_POSTO=Object.freeze({1:0,5:0,2:1,4:1,3:2});
 function corsiaPosto(n){ const T=TRANSIZIONE; return n===1?T.corsiaAla:n===5?-T.corsiaAla:n===2?T.corsiaMezzo:n===4?-T.corsiaMezzo:0; }
+// v1.14 (K): anche con un cambio volante in corso (chi esce tiene il suo posto, chi entra lo prende); prima l'assegnazione saltava e
+// ognuno tornava al posto dell'azione precedente, attraversando la vasca
 export function assegnaPostiRipartenza(t){
-  if(postoCentro(t)!==1||t.players.some(q=>q.excluded||q.uscendo)||other(t).players.some(q=>q.excluded)) return false;
+  if(postoCentro(t)!==1||t.players.some(q=>q.excluded)||other(t).players.some(q=>q.excluded)) return false;
   const T=TRANSIZIONE, gx=goalX(t), k=[2,3,4,5,6], atl=k.map(i=>occupanteAttacco(t,i));
   if(atl.some(a=>!a||a.isGK)) return false;
   const dm=atl.reduce((s,a)=>s+Math.abs(gx-a.x),0)/atl.length;
   const costo=(a,i)=>{ const n=numeroPosizione(i), za=a.z*t.dir, da=Math.abs(gx-a.x);
     return Math.abs(za-corsiaPosto(n))+T.lineaPeso*(LINEA_POSTO[n]-1)*(dm-da)-(a.mano==='S'&&corsiaPosto(n)>0?T.mancino:0)-(occupanteAttacco(t,i)===a?T.resta:0); };
+  // v1.14 (K): chi andrebbe nella corsia dall'altra parte di un compagno che nuota alla sua altezza (entro «incrocioD» m) costa
+  // «incrocio»: con le corsie prese subito (contropiedeTarget, TRANSIZIONE.anticipo) i due si tagliavano la strada
+  const lato=a=>a.z*t.dir, dd=a=>Math.abs(gx-a.x), corsie=k.map(i=>corsiaPosto(numeroPosizione(i)));
   let best=null, bc=Infinity;
   const prova=(resto,scelti)=>{
-    if(!resto.length){ let c=0; for(let j=0;j<k.length;j++) c+=costo(scelti[j],k[j]); if(c<bc){ bc=c; best=scelti; } return; }
+    if(!resto.length){ let c=0; for(let j=0;j<k.length;j++) c+=costo(scelti[j],k[j]);
+      for(let j=0;j<k.length;j++) for(let l=j+1;l<k.length;l++){ const a=scelti[j], b=scelti[l];
+        if((lato(a)-lato(b))*(corsie[j]-corsie[l])<0&&Math.abs(dd(a)-dd(b))<T.incrocioD) c+=T.incrocio; }
+      if(c<bc){ bc=c; best=scelti; } return; }
     for(let j=0;j<resto.length;j++) prova([...resto.slice(0,j),...resto.slice(j+1)],[...scelti,resto[j]]);
   };
   prova(atl,[]);
@@ -404,15 +412,25 @@ function corsiaViaggio(p,num,ps){
   const f=clamp((dp-ps.d-T.avvicina)/3,0,1);
   ps.z=ps.z+(corsiaPosto(num)-ps.z)*f;
 }
+// v1.14 (K, Ale 8/12: «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra
+// di loro»; sonda `strumenti/sonda-ripartenza-partite.mjs`, disegni `strumenti/traccia-ripartenze.mjs`): lo schema d'apertura resta anche
+// con un cambio volante in corso (chi esce va alla zona dei cambi, partita.js; gli altri restano ai loro posti). Prima bastava un
+// compagno in uscita, cioè un istante su cinque delle ripartenze perché il computer cambia proprio all'inizio dell'attacco, e tutta la
+// squadra ripassava ai posti per vicinanza: il centroboa finiva sull'ala e l'ala al centro, incrociandosi. Con un espulso resta la
+// regola v0.46 (posti per vicinanza, i giocatori di movimento sono cinque).
 function contropiedeTarget(p,c){
   const t=p.team, gx=goalX(t), h=ball.holder&&ball.holder.team===t?ball.holder:null, ballD=Math.abs(gx-ball.x);
-  if(c.schema&&!t.players.some(q=>q.excluded||q.uscendo)){
+  if(c.schema&&!t.players.some(q=>q.excluded)){
     const num=numeroPosizione(postoAttacco(p)); if(!num) return null;      // v0.91: il posto che occupa (assegnato al recupero)
     const ps=postoApertura(num,c.schema,ballD,h,t);
     if(!(h&&h.isGK)&&h!==p) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio
     ps.d=Math.min(ps.d,25-CONTRO.dietroPortiere);      // v0.90: nessun posto dentro la propria porta
     const sprint=!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&Math.hypot(gx-t.dir*ps.d-p.x,ps.z*t.dir-p.z)>RIPARTENZA.arrivato&&scattoUtile(p);      // chi deve stare dietro la palla non scatta; v0.67: scatta solo chi può guadagnare un vantaggio
-    return { x:gx-t.dir*ps.d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint, nuota:!sprint };      // nuota = niente scatto automatico da lontano (partita.js)
+    // v1.14 (K): lontano dal posto si punta un punto della propria corsia TRANSIZIONE.anticipo m più avanti, così ci si allarga subito;
+    // prima si puntava il posto lontano 15-20 m e la corsia si raggiungeva solo all'arrivo: ala e mezzo dello stesso lato nuotavano
+    // appaiati per tutta la vasca (le coppie più frequenti sotto i 2 m, 4-5 e 1-2)
+    const dp=Math.abs(gx-p.x), d=h!==p&&dp-ps.d>TRANSIZIONE.anticipo?dp-TRANSIZIONE.anticipo:ps.d, z=clamp(ps.z*t.dir,-HW+0.5,HW-0.5);
+    return { x:gx-t.dir*d, z, sprint, nuota:!sprint, posto:{ x:gx-t.dir*ps.d, z } };      // nuota = niente scatto automatico da lontano (partita.js); posto = arrivo
   }
   if(c.calcT!==game.time){
     c.calcT=game.time;
@@ -430,7 +448,8 @@ function contropiedeTarget(p,c){
   const ps=c.posti.get(p); if(!ps) return null;
   // v0.67: partono tutti subito, ma scatta solo chi può guadagnare un vantaggio (SCATTI); prima scattavano sempre tutti
   const sc=scattoUtile(p);
-  return { x:gx-t.dir*ps.d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint:sc, nuota:!sc };
+  const x=gx-t.dir*ps.d, z=clamp(ps.z*t.dir,-HW+0.5,HW-0.5);
+  return { x, z, sprint:sc, nuota:!sc, posto:{ x, z } };
 }
 // chi porta palla in controfuga: risale la sua corsia; 1 contro 0 verso il palo del braccio forte, palla in mano dentro i 5 metri,
 // poi scivolamento laterale verso l'altro palo dopo la finta al portiere (manuale USA: «1v0 counter attack»)
