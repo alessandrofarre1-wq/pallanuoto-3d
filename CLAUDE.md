@@ -117,7 +117,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
-  Ale; dintorni di Punta Sant'Anna; sette esultanze registrate con dita naturali; 14 corpi completi.
+  Ale; dintorni di Punta Sant'Anna, ma la piscina non è un luogo (striscioni senza città, v1.14); sette esultanze registrate con dita naturali; 14 corpi completi.
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Voci Algieba (cronista) e Orus (tecnico) scelte da Ale, 58 clip locali; spenta finché non si attiva dalle Opzioni; `?telecronaca=0`
   la toglie; nessuna AI in partita, niente produzione audio massiva senza Ale; osservatori in sola lettura, senza `rnd`.

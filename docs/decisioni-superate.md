@@ -1,3 +1,8 @@
+## v1.14 — ripartenza sugli schemi di apertura, piscina senza luogo
+
+- Striscioni della piscina con il nome di una città («MILANO»; la proposta di Claude era «RECCO») → nessun nome di luogo («FAIR
+  PLAY»). Ale, 9/12: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo».
+
 ## v1.13 — tiro libero dopo l'espulsione, alza e tira, finte nel tiro più frequenti, comandi e testi
 
 - Dopo un fallo da espulsione chi aveva la palla giocava senza il segno del tiro libero (`exclude` non lo metteva): il tiro in carica

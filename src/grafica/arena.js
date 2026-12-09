@@ -148,7 +148,8 @@ function atlanteArena(){
     });
     // Striscia larga: testi leggibili anche dalla regia di partita.
     celle.cartelloni=[2,770,1020,250];
-    const nomi=['WATERPOLO 7','MILANO','WATERPOLO 7','FORZA AZZURRI','WATERPOLO 7'];
+    // v1.14 (Ale: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo»): niente nomi di città
+    const nomi=['WATERPOLO 7','FAIR PLAY','WATERPOLO 7','FORZA AZZURRI','WATERPOLO 7'];
     for(let i=0;i<5;i++){
       x.fillStyle=i%2?'#087d91':'#102e48'; x.fillRect(i*205,768,206,256);
       x.fillStyle='#28c2d3'; x.fillRect(i*205,768,205,12); x.fillStyle='#fff'; x.font='900 120px sans-serif'; x.textAlign='center'; x.textBaseline='middle';

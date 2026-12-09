@@ -21,11 +21,14 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.18 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
 | v1.19 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
 | v1.20 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
-| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: striscione, opzione del replay | dopo il nucleo del gioco |
+| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
+| quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
 | in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
 
 Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (confermato da Ale l'8/12: «Si va bene»).
+Ale, 9/12, sul riassunto di tutti i punti: «Va bene tutto, tranne gli striscioni che vanno resi anonimi dal punto di vista
+geografico. Quella piscina non è un luogo».
 
 ## 1. I 20 punti della consegna
 | # | Punto | Fatto finora | Cosa resta | Versione |
@@ -96,10 +99,11 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | v1.17 |
 | Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | v1.17 |
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
-| Striscione «MILANO» → «RECCO» | proposta aperta | poi, con un lavoro grafico |
+| Striscioni senza nomi di luoghi (Ale, 9/12: «Quella piscina non è un luogo»; non «RECCO») | «MILANO» → «FAIR PLAY» | **fatto v1.14** |
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
 
 ## Cosa serve da Ale
 - E: l'ok al costo delle nuove voci e chi le fa.
 - I: premere i tasti del Backbone in Opzioni → Prova dei tasti e dire cosa compare.
-- Quando si arriva al punto: esultanza del portiere, striscione e opzione del replay sì o no.
+- Risposte del 9/12: esultanza del portiere e opzione del replay sì («Va bene tutto»); striscioni anonimi. Per E il costo delle voci
+  va confermato con la cifra prima di produrle.
