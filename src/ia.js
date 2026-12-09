@@ -429,8 +429,8 @@ function contropiedeTarget(p,c){
     // v1.14 (K): lontano dal posto si punta un punto della propria corsia TRANSIZIONE.anticipo m più avanti, così ci si allarga subito;
     // prima si puntava il posto lontano 15-20 m e la corsia si raggiungeva solo all'arrivo: ala e mezzo dello stesso lato nuotavano
     // appaiati per tutta la vasca (le coppie più frequenti sotto i 2 m, 4-5 e 1-2)
-    const dp=Math.abs(gx-p.x), d=h!==p&&dp-ps.d>TRANSIZIONE.anticipo?dp-TRANSIZIONE.anticipo:ps.d;
-    return { x:gx-t.dir*d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint, nuota:!sprint };      // nuota = niente scatto automatico da lontano (partita.js)
+    const dp=Math.abs(gx-p.x), d=h!==p&&dp-ps.d>TRANSIZIONE.anticipo?dp-TRANSIZIONE.anticipo:ps.d, z=clamp(ps.z*t.dir,-HW+0.5,HW-0.5);
+    return { x:gx-t.dir*d, z, sprint, nuota:!sprint, posto:{ x:gx-t.dir*ps.d, z } };      // nuota = niente scatto automatico da lontano (partita.js); posto = arrivo
   }
   if(c.calcT!==game.time){
     c.calcT=game.time;
@@ -448,7 +448,8 @@ function contropiedeTarget(p,c){
   const ps=c.posti.get(p); if(!ps) return null;
   // v0.67: partono tutti subito, ma scatta solo chi può guadagnare un vantaggio (SCATTI); prima scattavano sempre tutti
   const sc=scattoUtile(p);
-  return { x:gx-t.dir*ps.d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint:sc, nuota:!sc };
+  const x=gx-t.dir*ps.d, z=clamp(ps.z*t.dir,-HW+0.5,HW-0.5);
+  return { x, z, sprint:sc, nuota:!sc, posto:{ x, z } };
 }
 // chi porta palla in controfuga: risale la sua corsia; 1 contro 0 verso il palo del braccio forte, palla in mano dentro i 5 metri,
 // poi scivolamento laterale verso l'altro palo dopo la finta al portiere (manuale USA: «1v0 counter attack»)

@@ -85,12 +85,15 @@ await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 
     // controfuga: l'Italia recupera palla vicino alla propria porta
     const gk = it.players[0]; for (const q of H.allPlayers) { q.excluded = false; } H.ball.x = -10 * it.dir;
     gk.x = -11.5 * it.dir; gk.z = 0; H.game.possTeam = hu; H.regole.giveBall(gk); const c = V.contropiede(it);
-    const posti = c ? it.players.filter(q => !q.isGK).map(q => H.prova.attackTarget(q)) : [];
-    const gx = 12.5 * it.dir, prima = posti.sort((p1, p2) => Math.abs(gx - p1.x) - Math.abs(gx - p2.x)).slice(0, 3), zPrima = prima.map(t => Math.round(t.z * it.dir));
-    const avanti = prima.every(t => Math.abs(gx - t.x) < Math.abs(gx - H.ball.x) - 3);
-    return { scambiato, contro: !!c, nPrima: prima.length, avanti, zPrima: zPrima.sort((x, y) => x - y) }; });
+    // v1.14: da lontano la meta è un punto della propria corsia più avanti (TRANSIZIONE.anticipo); la prima linea si legge dal posto
+    // d'arrivo (posto) e chi la forma deve già viaggiare nella corsia di quel posto
+    const mete = c ? it.players.filter(q => !q.isGK).map(q => H.prova.attackTarget(q)) : [];
+    const gx = 12.5 * it.dir, prima = mete.filter(t => t && t.posto).sort((p1, p2) => Math.abs(gx - p1.posto.x) - Math.abs(gx - p2.posto.x)).slice(0, 3);
+    const zPrima = prima.map(t => Math.round(t.posto.z * it.dir)), inCorsia = prima.every(t => Math.abs(t.z - t.posto.z) < 1e-9);
+    const avanti = prima.every(t => Math.abs(gx - t.posto.x) < Math.abs(gx - H.ball.x) - 3);
+    return { scambiato, contro: !!c, nPrima: prima.length, avanti, inCorsia, zPrima: zPrima.sort((x, y) => x - y) }; });
   prova(r.scambiato, 'cambio di marcatura: i due difensori si scambiano gli uomini');
-  prova(r.contro && r.avanti && r.zPrima.length === 3 && r.zPrima[0] <= -3 && Math.abs(r.zPrima[1]) <= 1 && r.zPrima[2] >= 3, `controfuga organizzata: la prima linea va avanti, davanti alla palla, su tre corsie (lato: ${r.zPrima.join(', ')} m)`); }
+  prova(r.contro && r.avanti && r.inCorsia && r.zPrima.length === 3 && r.zPrima[0] <= -3 && Math.abs(r.zPrima[1]) <= 1 && r.zPrima[2] >= 3, `controfuga organizzata: la prima linea va avanti, davanti alla palla, su tre corsie già in viaggio (lato: ${r.zPrima.join(', ')} m, in corsia ${r.inCorsia})`); }
 
 // 5. uomo in più: 10 schemi validi; gesto del centroboa dalla situazione; minuti in acqua
 { const r = await pg.evaluate(() => { const H = window.__pallanuoto, U = H.uomo, it = H.teams[0], hu = H.teams[1];
