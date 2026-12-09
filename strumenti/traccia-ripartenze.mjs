@@ -43,7 +43,9 @@ const tracce = await pg.evaluate(({ quante, dopo }) => {
     const avv = H.teams.find(q => q !== t), h = B.holder;
     cur.fotogrammi.push({ t: +(g.time - cur.t0).toFixed(2), palla: [+B.x.toFixed(2), +B.z.toFixed(2)],
       att: t.players.filter(p => !p.excluded).map(p => ({ id: p.i, n: p.isGK ? 'G' : NUM[t.occupantiAttacco?.indexOf(p)] ?? '?', h: p === h,
-        x: +p.x.toFixed(2), z: +p.z.toFixed(2), sp: !!p.sprinting, taglio: !!p.cut })),
+        x: +p.x.toFixed(2), z: +p.z.toFixed(2), sp: !!p.sprinting, taglio: !!p.cut, esce: !!p.uscendo,
+        tg: p.__tg ? [+p.__tg.x.toFixed(1), +p.__tg.z.toFixed(1), p.__tg.sprint ? 1 : 0] : null })),
+      contro: !!t.contro, schema: !!(t.contro && t.contro.schema && !t.players.some(q => q.excluded || q.uscendo) && !t.players.some(q => q.cut)),
       dif: avv.players.filter(p => !p.excluded).map(p => ({ id: p.i, x: +p.x.toFixed(2), z: +p.z.toFixed(2) })) });
   }
   if (cur) out.push(cur);

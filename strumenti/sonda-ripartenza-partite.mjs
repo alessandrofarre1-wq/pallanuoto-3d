@@ -61,7 +61,7 @@ async function partita(k) {
           const h = B.holder && B.holder.team === t ? B.holder : null;
           cur = { t, c, t0: g.time, score: t.score, prev: null, arrivati: new Map(), espulsiPrima: new Set(avv(t).players.filter(p => p.excluded)),
             r: { portiere: !!h?.isGK, dPalla: +Math.abs(gx(t) - B.x).toFixed(1), campioni: 0, coppie: 0, coppiePortatore: 0, davantiPortatore: 0,
-              incroci: 0, schema: 0, taglio: 0, espulsi: 0, uscendo: 0, arrivati: 0, posti: 0, tempoArrivo: [], vicino: null, fine: null, passaggi: 0, tipi: {} } };
+              incroci: 0, schema: 0, taglio: 0, espulsi: 0, uscendo: 0, arrivati: 0, posti: 0, tempoArrivo: [], vicino: null, fine: null, passaggi: 0, indietro: 0, tipi: {} } };
           cur.r.schemaNome = c.schema; cur.rev = B.revisioneTiro;
         }
       }
@@ -86,7 +86,8 @@ async function partita(k) {
       if (taglio) r.taglio++;
       if (t.players.some(q => q.excluded) || avv(t).players.some(q => q.excluded)) r.espulsi++;
       if (usc) r.uscendo++;
-      if (B.state === 'flight' && B.revisioneTiro !== cur.rev && B.kind === 'pass') { cur.rev = B.revisioneTiro; r.passaggi++; }
+      if (B.state === 'flight' && B.revisioneTiro !== cur.rev && B.kind === 'pass') { cur.rev = B.revisioneTiro; r.passaggi++;
+        if (B.target && B.shooter && !B.shooter.isGK && Math.abs(gx(t) - B.target.x) > Math.abs(gx(t) - B.shooter.x) + 1) r.indietro++; }
       // coppie vicine e chi ingombra chi porta palla (solo lontano dalla porta, dove si viaggia)
       for (let a = 0; a < gioc.length; a++) for (let b = a + 1; b < gioc.length; b++) {
         const p = gioc[a], q = gioc[b]; if (Math.hypot(p.x - q.x, p.z - q.z) >= 2) continue;
@@ -128,17 +129,17 @@ const somma = (a, k) => a.reduce((s, r) => s + r[k], 0);
 function riassunto(nome, a) {
   const cm = somma(a, 'campioni') || 1, v = a.filter(r => r.vicino);
   const o = { nome, n: a.length, coppie: somma(a, 'coppie') / cm, coppiePortatore: somma(a, 'coppiePortatore') / cm, davanti: somma(a, 'davantiPortatore') / cm,
-    incroci: somma(a, 'incroci') / a.length, schema: somma(a, 'schema') / cm, uscendo: somma(a, 'uscendo') / cm, passaggi: somma(a, 'passaggi') / a.length, taglio: somma(a, 'taglio') / cm, espulsi: somma(a, 'espulsi') / cm,
+    incroci: somma(a, 'incroci') / a.length, schema: somma(a, 'schema') / cm, uscendo: somma(a, 'uscendo') / cm, passaggi: somma(a, 'passaggi') / a.length, indietro: somma(a, 'indietro') / a.length, taglio: somma(a, 'taglio') / cm, espulsi: somma(a, 'espulsi') / cm,
     arrivati: somma(a, 'arrivati') / (somma(a, 'posti') || 1), tempoArrivo: +med(a.flatMap(r => r.tempoArrivo)), vicino: v.length };
   return o;
 }
 const gruppi = [['tutte', R], ['palla al portiere', R.filter(r => r.portiere)], ['palla a un giocatore', R.filter(r => !r.portiere)],
   ['base', R.filter(r => r.schemaNome === 'base')], ['apertura del 2', R.filter(r => r.schemaNome === 'apertura2')]];
 console.log(`\n${partite} partite (${risultati.map(r => r.gol.join('-')).join(', ')}); ripartenze ${R.length} (${(R.length / partite / 2).toFixed(1)} a squadra a partita)\n`);
-console.log('ogni 0,25 s, lontano dai 7 m:      coppie<2m  col portatore  davanti a lui  incroci/rip  schema seguito  cambio  taglio  espulsi  passaggi  arrivati al posto (tempo)');
+console.log('ogni 0,25 s, lontano dai 7 m:      coppie<2m  col portatore  davanti a lui  incroci/rip  schema seguito  cambio  taglio  espulsi  passaggi (indietro)  arrivati al posto (tempo)');
 const sintesi = {};
 for (const [nome, a] of gruppi) { if (!a.length) continue; const s = riassunto(nome, a); sintesi[nome] = s;
-  console.log(`  ${nome.padEnd(22)} ${String(a.length).padStart(4)}   ${s.coppie.toFixed(2).padStart(6)}     ${s.coppiePortatore.toFixed(2).padStart(6)}       ${s.davanti.toFixed(2).padStart(6)}      ${s.incroci.toFixed(2).padStart(5)}        ${pc(s.schema, 1).padStart(4)}          ${pc(s.uscendo, 1).padStart(4)}    ${pc(s.taglio, 1).padStart(4)}   ${pc(s.espulsi, 1).padStart(4)}     ${s.passaggi.toFixed(2)}     ${pc(s.arrivati, 1)} (${s.tempoArrivo} s)`); }
+  console.log(`  ${nome.padEnd(22)} ${String(a.length).padStart(4)}   ${s.coppie.toFixed(2).padStart(6)}     ${s.coppiePortatore.toFixed(2).padStart(6)}       ${s.davanti.toFixed(2).padStart(6)}      ${s.incroci.toFixed(2).padStart(5)}        ${pc(s.schema, 1).padStart(4)}          ${pc(s.uscendo, 1).padStart(4)}    ${pc(s.taglio, 1).padStart(4)}   ${pc(s.espulsi, 1).padStart(4)}     ${s.passaggi.toFixed(2)} (${(s.indietro ?? 0).toFixed(2)})     ${pc(s.arrivati, 1)} (${s.tempoArrivo} s)`); }
 { const tipi = {}; for (const r of R) for (const [k, v] of Object.entries(r.tipi)) tipi[k] = (tipi[k] || 0) + v; const tot = Object.values(tipi).reduce((a, b) => a + b, 0);
   console.log(`\ncoppie vicine per posto (P = chi porta palla): ${Object.entries(tipi).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `${k} ${pc(v, tot)}`).join(', ')}`); }
 for (const sc of ['base', 'apertura2']) { const a = R.filter(r => r.schemaNome === sc && r.vicino);
@@ -165,7 +166,7 @@ if (confronta) {
   const p = JSON.parse(fs.readFileSync(confronta, 'utf8'));
   console.log(`\nprima → dopo (${p.partite} → ${partite} partite): ripartenze ${p.ripartenze} → ${R.length}, arrivate ai 7 m ${p.vicine} → ${V.length}`);
   for (const k of Object.keys(sintesi)) { const a = p.sintesi[k], b = sintesi[k]; if (!a) continue;
-    console.log(`  ${k.padEnd(22)} coppie ${a.coppie.toFixed(2)} → ${b.coppie.toFixed(2)}, col portatore ${a.coppiePortatore.toFixed(2)} → ${b.coppiePortatore.toFixed(2)}, davanti ${a.davanti.toFixed(2)} → ${b.davanti.toFixed(2)}, incroci ${a.incroci.toFixed(2)} → ${b.incroci.toFixed(2)}, schema seguito ${pc(a.schema, 1)} → ${pc(b.schema, 1)}, arrivati ${pc(a.arrivati, 1)} → ${pc(b.arrivati, 1)}`); }
+    console.log(`  ${k.padEnd(22)} coppie ${a.coppie.toFixed(2)} → ${b.coppie.toFixed(2)}, col portatore ${a.coppiePortatore.toFixed(2)} → ${b.coppiePortatore.toFixed(2)}, davanti ${a.davanti.toFixed(2)} → ${b.davanti.toFixed(2)}, incroci ${a.incroci.toFixed(2)} → ${b.incroci.toFixed(2)}, schema seguito ${pc(a.schema, 1)} → ${pc(b.schema, 1)}, passaggi ${a.passaggi.toFixed(2)} → ${b.passaggi.toFixed(2)} (indietro ${(a.indietro ?? NaN).toFixed(2)} → ${b.indietro.toFixed(2)}), arrivati ${pc(a.arrivati, 1)} → ${pc(b.arrivati, 1)}`); }
   for (const k of new Set([...Object.keys(p.situazioni), ...Object.keys(sitSalva)])) { const a = p.situazioni[k] || { n: 0 }, b = sitSalva[k] || { n: 0 };
     const q = x => x.n ? `gol ${pc(x.gol, x.n)}, tiro ${pc((x.tiro || 0) + (x.gol || 0), x.n)}` : '-';
     console.log(`  ${k.padEnd(22)} ${a.n} → ${b.n}   ${q(a)} → ${q(b)}`); }

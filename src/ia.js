@@ -315,8 +315,10 @@ export function contropiede(t){
 // zona o uno scambio di marcatura, attraversava la vasca. I posti restano anche nell'attacco schierato che segue (entrate.js).
 const LINEA_POSTO=Object.freeze({1:0,5:0,2:1,4:1,3:2});
 function corsiaPosto(n){ const T=TRANSIZIONE; return n===1?T.corsiaAla:n===5?-T.corsiaAla:n===2?T.corsiaMezzo:n===4?-T.corsiaMezzo:0; }
+// v1.14 (K): anche con un cambio volante in corso (chi esce tiene il suo posto, chi entra lo prende); prima l'assegnazione saltava e
+// ognuno tornava al posto dell'azione precedente, attraversando la vasca
 export function assegnaPostiRipartenza(t){
-  if(postoCentro(t)!==1||t.players.some(q=>q.excluded||q.uscendo)||other(t).players.some(q=>q.excluded)) return false;
+  if(postoCentro(t)!==1||t.players.some(q=>q.excluded)||other(t).players.some(q=>q.excluded)) return false;
   const T=TRANSIZIONE, gx=goalX(t), k=[2,3,4,5,6], atl=k.map(i=>occupanteAttacco(t,i));
   if(atl.some(a=>!a||a.isGK)) return false;
   const dm=atl.reduce((s,a)=>s+Math.abs(gx-a.x),0)/atl.length;
@@ -404,15 +406,25 @@ function corsiaViaggio(p,num,ps){
   const f=clamp((dp-ps.d-T.avvicina)/3,0,1);
   ps.z=ps.z+(corsiaPosto(num)-ps.z)*f;
 }
+// v1.14 (K, Ale 8/12: «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e dovrebbero essere meno di intralcio tra
+// di loro»; sonda `strumenti/sonda-ripartenza-partite.mjs`, disegni `strumenti/traccia-ripartenze.mjs`): lo schema d'apertura resta anche
+// con un cambio volante in corso (chi esce va alla zona dei cambi, partita.js; gli altri restano ai loro posti). Prima bastava un
+// compagno in uscita, cioè un istante su cinque delle ripartenze perché il computer cambia proprio all'inizio dell'attacco, e tutta la
+// squadra ripassava ai posti per vicinanza: il centroboa finiva sull'ala e l'ala al centro, incrociandosi. Con un espulso resta la
+// regola v0.46 (posti per vicinanza, i giocatori di movimento sono cinque).
 function contropiedeTarget(p,c){
   const t=p.team, gx=goalX(t), h=ball.holder&&ball.holder.team===t?ball.holder:null, ballD=Math.abs(gx-ball.x);
-  if(c.schema&&!t.players.some(q=>q.excluded||q.uscendo)){
+  if(c.schema&&!t.players.some(q=>q.excluded)){
     const num=numeroPosizione(postoAttacco(p)); if(!num) return null;      // v0.91: il posto che occupa (assegnato al recupero)
     const ps=postoApertura(num,c.schema,ballD,h,t);
     if(!(h&&h.isGK)&&h!==p) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio
     ps.d=Math.min(ps.d,25-CONTRO.dietroPortiere);      // v0.90: nessun posto dentro la propria porta
     const sprint=!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&Math.hypot(gx-t.dir*ps.d-p.x,ps.z*t.dir-p.z)>RIPARTENZA.arrivato&&scattoUtile(p);      // chi deve stare dietro la palla non scatta; v0.67: scatta solo chi può guadagnare un vantaggio
-    return { x:gx-t.dir*ps.d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint, nuota:!sprint };      // nuota = niente scatto automatico da lontano (partita.js)
+    // v1.14 (K): lontano dal posto si punta un punto della propria corsia TRANSIZIONE.anticipo m più avanti, così ci si allarga subito;
+    // prima si puntava il posto lontano 15-20 m e la corsia si raggiungeva solo all'arrivo: ala e mezzo dello stesso lato nuotavano
+    // appaiati per tutta la vasca (le coppie più frequenti sotto i 2 m, 4-5 e 1-2)
+    const dp=Math.abs(gx-p.x), d=h!==p&&dp-ps.d>TRANSIZIONE.anticipo?dp-TRANSIZIONE.anticipo:ps.d;
+    return { x:gx-t.dir*d, z:clamp(ps.z*t.dir,-HW+0.5,HW-0.5), sprint, nuota:!sprint };      // nuota = niente scatto automatico da lontano (partita.js)
   }
   if(c.calcT!==game.time){
     c.calcT=game.time;

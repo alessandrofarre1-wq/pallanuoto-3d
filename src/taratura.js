@@ -79,8 +79,10 @@ export const UOMO_SCHEMI=Object.freeze({ auto:2, ripete:true, deciso:2 });
 // Il punto viaggia almeno «dietroCentro» m dietro il centroboa e, se gli è alla pari, a «latoCentro» m di lato; in transizione i compagni
 // si tengono a «separa» m (fuori dalle transizioni 1,6 m). Chi porta palla lontano dalla porta resta nella sua corsia e aggira il
 // difensore che gli sta davanti entro «aggira» m (prima scivolava verso il centro e aggirava solo da 1,9 m).
+// v1.14 (K): «anticipo» = in viaggio verso il posto dell'apertura si punta un punto della propria corsia a questi metri davanti a sé
+// (prima il posto lontano: la corsia si raggiungeva solo all'arrivo e ala e mezzo dello stesso lato nuotavano appaiati).
 export const TRANSIZIONE=Object.freeze({ lineaPeso:0.6, mancino:0.8, resta:0.5, corsiaAla:6, corsiaMezzo:3, avvicina:5,
-  dietroCentro:3, latoCentro:2, separa:2.4, aggira:2.6, lungo:{ avanti:6, libero:2.5, massimo:17, rischio:0.2 } });
+  dietroCentro:3, latoCentro:2, separa:2.4, aggira:2.6, anticipo:4, lungo:{ avanti:6, libero:2.5, massimo:17, rischio:0.2 } });
 // TIRI SPECIALI IN CONTROFUGA (v0.31, prima scritti in controfuga.js): tasto a comparsa per il giocatore e scelta del computer.
 // durata e pausa del tasto (s); sotto «vicino» m colonnello, sopra schizzo; tra «min» e «max» m dalla porta; il computer arriva fino a
 // «maxComputer». v0.81 (Ale: «troppi tiri a schizzo e colonnello»): solo nella controfuga vera, entro «eta» s dal recupero della
