@@ -36,7 +36,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   `--confronta=` per il prima e dopo), `npm run bilancio` (`--partite=8 --squadre=ITA,HUN --paralleli=3`, anche `--dist=` e
   `--porta=` per girare in sottofondo), sonde in `strumenti/` (`sonda-tiri` anche per gesto, `sonda-tipi-passaggio`, `sonda-azioni`, `sonda-superiorita`, `sonda-entrate`, `sonda-scatti`,
   `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `sonda-ripartenza-partite` (ripartenze in partite intere: coppie vicine,
-  incroci, passaggi, 2 contro 1 e 3 contro 2; `--salva=`/`--confronta=`), `traccia-ripartenze` (ripartenze disegnate dall'alto in SVG e JSON), `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
+  incroci, passaggi, 2 contro 1 e 3 contro 2, posti e motivo alla fine della transizione; `--salva=`/`--confronta=`), `traccia-ripartenze` (ripartenze disegnate dall'alto in SVG e JSON), `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
   `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma, `sonda-naturalezza` per giri, sfarfallio e scatti del corpo
   disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
