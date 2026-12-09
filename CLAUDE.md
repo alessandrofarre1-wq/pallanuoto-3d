@@ -134,7 +134,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finte nella carica, L Comandi e testi) unita con la PR #96. Stati delle
 versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
 consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) in PR #98; v1.16
+versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) unita con la PR #98; v1.16
 transizioni di Ale in PR. Ordine confermato da Ale il 9/12 («Va bene tutto»), spostato di due: v1.17 C/D, v1.18 H,
 v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche
 opzione del replay ed esultanza del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.
