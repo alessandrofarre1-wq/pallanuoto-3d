@@ -1405,7 +1405,9 @@ export function aiCarrier(p,dt){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
     if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti
-    { const m=scaricoPrimaLinea(p); if(m){ aiPass(p,m); return; } }      // v1.15: dalla prima linea la palla torna al perimetro
+    // v1.15: dalla prima linea la palla torna al perimetro, ma non da chi è libero davanti alla porta (sonda: con lo scarico prima
+    // della regola qui sotto i gol delle transizioni in parità erano scesi dal 18 al 12%)
+    if(!liberoDavanti(p,OCCASIONE_PALESE.largo)){ const m=scaricoPrimaLinea(p); if(m){ aiPass(p,m); return; } }
     // v0.91 (OCCASIONE_PALESE.largo): libero tra 5 e 6,5 m niente passaggio indietro a chi è meno libero (3 volte a partita): la palla
     // va solo a un compagno più vicino alla porta e libero; altrimenti finta (sposta portiere e difensore) e tiro
     if(!tiroLiberoVietato(p)&&!manUp(t)&&liberoDavanti(p,OCCASIONE_PALESE.largo)){
