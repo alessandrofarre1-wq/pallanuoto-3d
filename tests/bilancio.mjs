@@ -1,6 +1,10 @@
 // Bilanciamento: partite "computer contro computer" a durata vera (4 tempi da 8 minuti) e tabella dei numeri per squadra.
 // Uso: node tests/bilancio.mjs [--partite=20] [--squadre=ITA,HUN] [--tempo=480] [--no-build] [--dist=cartella] [--porta=4175] [--paralleli=3] [--salva=file.json]
+//      [--solo=1,2 --salva-partite=file.json] [--unisci=cartella]
 // Il riassunto salvato con --salva è quello che legge `npm run taratura` (strumenti/taratura.mjs) per il confronto con la realtà.
+// v1.15 (CI in parallelo): --solo=3,4 gioca solo quelle partite (stesso caso bloccato di sempre: seme n × 7919) e con
+// --salva-partite=file.json ne salva i risultati grezzi; --unisci=cartella (o file1,file2) non gioca: rimette insieme i file salvati
+// e stampa e salva lo stesso riassunto delle partite giocate qui tutte insieme.
 // Obiettivi (docs/riferimenti/tattica.md): 7-13 espulsioni per squadra, superiorità trasformate 30-60%, 1-2 rigori per squadra,
 // circa 40% dei tiri in gol, gol soprattutto dal perimetro e in superiorità.
 import { chromium } from 'playwright';
@@ -11,14 +15,24 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const N = +arg('partite', 20), DURATA = arg('tempo', '480'), OPZ = arg('opzioni', ''), SQ = arg('squadre', 'ITA,HUN'), ARB = arg('arbitro', '');
+const SOLO = arg('solo', '') ? arg('solo', '').split(',').map(Number) : null, SALVA_PARTITE = arg('salva-partite', ''), UNISCI = arg('unisci', '');
+if (SOLO && SOLO.some(n => !(Number.isInteger(n) && n >= 1 && n <= N))) { console.log(`--solo: partite da 1 a ${N}`); process.exit(1); }
+const errori = [], partite = [];
+const rigaPartita = (n, r) => `  partita ${n}: ${r.squadre.map(s => `${s.nome} ${s.gol}`).join(' - ')}${r.finita ? '' : '  (NON finita)'}`;
+if (UNISCI) {
+  const file = fs.existsSync(UNISCI) && fs.statSync(UNISCI).isDirectory() ? fs.readdirSync(UNISCI).filter(f => f.endsWith('.json')).sort().map(f => path.join(UNISCI, f)) : UNISCI.split(',');
+  for (const f of file) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); for (const [n, r] of Object.entries(d.partite)) partite[+n - 1] = r; errori.push(...d.errori); }
+  const mancano = Array.from({ length: N }, (_, i) => i + 1).filter(n => !partite[n - 1]);
+  if (mancano.length) { console.log(`--unisci: mancano le partite ${mancano.join(', ')} su ${N}`); process.exit(1); }
+  partite.forEach((r, i) => console.log(rigaPartita(i + 1, r)));
+} else {      // gioca le partite: tutte, o quelle di --solo (fino alla } prima delle medie)
 if (!process.argv.includes('--no-build') && !arg('dist', '')) await build({ root: ROOT, logLevel: 'warn' });
 const server = await preview({ root: ROOT, logLevel: 'warn', build: arg('dist', '') ? { outDir: arg('dist', '') } : {}, preview: { port: +arg('porta', 4175), host: '127.0.0.1' } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const errori = [], partite = [];
 // --paralleli=K gioca K partite insieme (una pagina ciascuna, ognuna con il suo caso bloccato): risultati identici, solo più veloce
-const PARALLELI = Math.max(1, Math.min(N, +arg('paralleli', 1) || 1));
-let prossima = 1;
-async function giocatore() { for (let n = prossima++; n <= N; n = prossima++) await gioca(n); }
+const DA_GIOCARE = SOLO || Array.from({ length: N }, (_, i) => i + 1), PARALLELI = Math.max(1, Math.min(DA_GIOCARE.length, +arg('paralleli', 1) || 1));
+let prossima = 0;
+async function giocatore() { for (let i = prossima++; i < DA_GIOCARE.length; i = prossima++) await gioca(DA_GIOCARE[i]); }
 async function gioca(n) {
   const pg = await browser.newPage();
   pg.on('console', m => { const t = m.text(); if (m.type() === 'error' && /Error/.test(t) && !/Failed to load resource/.test(t)) { const e = t.split('\n')[0]; if (!errori.includes(e)) { errori.push(e); console.log('  errore nel gioco:', t.slice(0, 300)); } } });
@@ -33,7 +47,8 @@ async function gioca(n) {
   try { await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 }); }
   catch (e) { console.log('  la pagina non parte:', await pg.evaluate(() => JSON.stringify([!!window.__pallanuoto, !!window.__raf, window.__pallanuoto && window.__pallanuoto.modelloPronto, document.readyState, performance.getEntriesByType('resource').map(r => r.name.split('/').pop() + ':' + Math.round(r.responseEnd))]))); throw e; }
   const r = await pg.evaluate(({ durata, sq, arb }) => {
-    const H = window.__pallanuoto; H.renderer.render = () => {}; H.senzaCorpi = true;
+    // v1.15: senzaDisegno salta la preparazione del disegno (render.js): nessuna immagine, stesse partite, quasi tre volte più veloci
+    const H = window.__pallanuoto; H.renderer.render = () => {}; H.senzaCorpi = true; H.senzaDisegno = true;
     if (sq) H.scegliSquadre(...sq.split(','));
     H.game.autoplay = true; for (const t of H.teams) t.human = false;
     window.__pallanuoto.imposta('len', String(durata));
@@ -60,10 +75,14 @@ async function gioca(n) {
   }, { durata: DURATA, sq: SQ, arb: ARB });
   await pg.close();
   partite[n - 1] = r;
-  console.log(`  partita ${n}: ${r.squadre.map(s => `${s.nome} ${s.gol}`).join(' - ')}${r.finita ? '' : '  (NON finita)'}`);
+  console.log(rigaPartita(n, r));
 }
 await Promise.all(Array.from({ length: PARALLELI }, giocatore));
 await browser.close(); await new Promise(r => server.httpServer.close(r));
+if (SALVA_PARTITE) fs.writeFileSync(SALVA_PARTITE, JSON.stringify({ partite: Object.fromEntries(DA_GIOCARE.map(n => [n, partite[n - 1]])), errori }));
+// solo alcune partite: niente riassunto (lo fa --unisci con tutte), stesso esito di sempre su quelle giocate
+if (SOLO) process.exit(errori.length || SOLO.some(n => !partite[n - 1].finita || partite[n - 1].pallaSola > 2) ? 1 : 0);
+}      // fine delle partite giocate
 // medie per squadra a partita
 const tutte = partite.flatMap(p => p.squadre), M = k => tutte.reduce((s, x) => s + x[k], 0) / tutte.length, S = k => tutte.reduce((s, x) => s + x[k], 0);
 const tipi = Object.keys(tutte[0].golTipo), golTot = S('gol');

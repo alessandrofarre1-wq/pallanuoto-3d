@@ -1,0 +1,10 @@
+# v1.15 — CI più veloce
+
+**Richiesta di Ale:** ridurre drasticamente l'attesa degli esiti della CI (circa 40-50 minuti a modifica) senza cambiare regole, prove, soglie o numero di partite.
+**Cosa cambia:** la CI non è più un solo job da 115 passi in fila ma 23 job che girano insieme: filtro dei file toccati (`strumenti/ci-filtro.mjs`), prove veloci per prime (lint e telecronaca; numeri senza browser), costruzione una volta sola (`dist` come artefatto), sei gruppi di prove, verifica in cinque pezzi con il rapporto unico (`--parte`, `--unisci`), le 8 partite ITA–HUN della taratura due per job con la tabella gioco contro realtà, screenshot in un solo artefatto, Pages solo da `main` con tutto verde. Filtro: solo documenti nessuna prova; solo telecronaca le sue; grafica e interfaccia tutto con 2 partite rapide; gioco, file non classificati, `main` e lancio a mano tutto con le 8. Nelle partite simulate senza immagine `senzaDisegno` salta la preparazione del disegno (60% del tempo).
+**Numeri:**
+- CI dal push alla fine: 47,5 minuti (media di tre esecuzioni, senza le 8 partite) → 8,3 minuti con tutte le prove e in più le 8 partite; il job più lento (portiere, fisica, nuoto e sezioni) 7,1 minuti; verifica 18,4 → 4,8 minuti (il pezzo più lungo); minuti macchina 47 → 57. Solo documenti: solo il job del filtro (12 s in questa CI).
+- una partita simulata 173 → 54 s, 132.341 fotogrammi uguali; le 8 partite in locale 579 → 197 s.
+
+**Verifiche:** impronte di posizioni, palla, camera, `p.ballW` e giunture ogni 30 fotogrammi uguali (4.412 su 4.412 e 1.748 su 1.748) con statistiche ed eventi; taratura 8 partite `--salva` su `main` e `--confronta` dopo: identiche al decimale, anche giocate a pezzi e riunite; nella CI la stessa tabella e lo stesso rapporto della verifica di `main` riga per riga; 112 passi `npm run` di prima tutti eseguiti e verdi; 41 file nell'artefatto `screenshot` (40 di prima più il riassunto delle partite); lint e actionlint PASS.
+**Non fatto:** nessuna prova cambiata né tolta; l'attesa ora dipende dal gruppo più lungo (circa 7 minuti), che si può dividere ancora se servirà.
