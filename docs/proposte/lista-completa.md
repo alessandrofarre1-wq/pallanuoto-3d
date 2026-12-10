@@ -18,12 +18,12 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.15 | CI più veloce: prove in job paralleli scelti dai file toccati, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI | richiesta di Ale del 9/12, unita con la PR #98 |
 | v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | fatto nella v1.16, unita con la PR #99 |
 | v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17, unita con la PR #100 |
-| v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18 (PR dopo la #100), con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
-| v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
+| v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18, unita con la PR #101, con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
+| v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**), più la lotta al centro disegnata chiesta da Ale il 10/12 | fatto nella v1.19 (PR dopo la #101) |
 | v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
 | v1.21 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
 | v1.22 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
-| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere | dopo il nucleo del gioco |
+| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
 | in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
@@ -38,12 +38,12 @@ geografico. Quella piscina non è un luogo».
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
 | 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | raccordi | poi |
-| 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli | forza ed equilibrio nelle fasi del duello, girata solo se possibile | v1.19 |
-| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita | ricontrollare l'uscita se il tagliante riceve prima; uno dei due del blocco si libera davvero | v1.19 |
+| 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
+| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | lettura del difensore che consegna, su casi veri | v1.19, poi |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.22 |
 | 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.22 |
 | 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | v1.14: 2 contro 1 e 3 contro 2 vicino alla porta finiscono con un tiro senza passaggi indietro (prove); con la difesa rientrata metà delle ripartenze diventa attacco schierato (sonda). Resta: 2 contro 2, e la prima linea che arriva ai 2 metri prima della palla (oggi scatta solo chi guadagna un vantaggio, scelta di Ale v0.67) | v1.14, v1.16 |
-| 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico | rischio calcolato con la velocità vera; boa selezionabile sul touch | v1.19 |
+| 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico; v1.19: rischio con il tempo di volo vero, cono di mira più largo per la boa sul touch | — | fatto v1.19 |
 | 10 | Attributi specialistici (P1) | valutazioni dal database | solo con dati veri, mai inventati | poi |
 | 11 | IA secondo il risultato (P1) | ultimi 120 s, scarto ±2, time-out | rischio secondo rendimento e stanchezza | poi |
 | 12 | Fatica differenziata (P1) | un'energia sola che conta in tutto | nuoto, gambe e braccia separati solo se cambiano le scelte | poi |
@@ -98,8 +98,8 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 |---|---|---|
 | Tattica in parità: attacco più paziente, movimenti senza palla, lato debole | proposta aperta | v1.20 |
 | Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | v1.20 |
-| Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | v1.19 |
-| Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | v1.19 |
+| Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | poi (la v1.19 ha preso la lotta disegnata) |
+| Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | poi (la v1.19 ha preso la lotta disegnata) |
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
 | Striscioni senza nomi di luoghi (Ale, 9/12: «Quella piscina non è un luogo»; non «RECCO») | «MILANO» → «FAIR PLAY» | **fatto v1.14** |
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |

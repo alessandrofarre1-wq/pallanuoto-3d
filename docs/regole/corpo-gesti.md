@@ -24,12 +24,21 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Centroboa con la palla (v0.81, Ale: «poche beduine»; `CENTRO_PALLA`): con il marcatore dietro o al fianco entro 1,8 m (la lotta)
   resta di spalle alla porta, anche quello del computer mentre scivola, e il suo tiro è una beduina o una sciarpa; si gira con la
   girata, nuotando o se il marcatore è davanti (anticipo) o lontano. Vale per le due squadre.
+- Lotta al centro disegnata (v1.19, Ale: «Ad oggi sono molto scattose e non si vede una vera e propria lotta, ma al massimo è il
+  difensore che sta davanti alla boa o dietro ma sono praticamente immobili»; `LOTTA_VIVA`, `grafica/lotta-vista.js`, solo disegno,
+  dopo `articolaVista`): nel duello attivo, da fermi o quasi (pieno fino a metà inclinazione) e fuori dai gesti, i due corpi disegnati
+  si avvicinano fino a 45 cm tra i colli (mai compenetrati), si spingono a ritmo (0,55 e 1,1 colpi al secondo, più la forza del duello),
+  ondeggiano di fianco e cambiano spalla. Il marcatore dietro tiene il fianco o spinge la spalla, in anticipo alza un braccio davanti
+  e tiene il petto dietro, di lato fa da barra; il centroboa con il marcatore dietro allunga la mano libera sul suo petto, con il
+  marcatore davanti spinge sulla schiena. Le mani mirano al corpo disegnato dell'altro (ossa del modello) e lasciano stare la mano con
+  la palla e quella che riceve. La spinta della lotta sul busto è smussata (`SPINTA_SMUSSO`). Posizioni del gioco, `p.J`, `p.ballW` e
+  regione POSE invariati; misura `strumenti/sonda-lotta-vista.mjs`, foglio `strumenti/lotta-sequenza.mjs`.
 - Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore
   ×0,6) nella circolazione tranquilla con la linea libera; alto e teso alla mano (11-15,5 m/s) con l'uomo in più, negli ultimi 8 s,
   oltre 8 m, cambiando lato, in transizione, con un avversario vicino alla linea e al compagno libero in posizione di tiro. Presa alla mano (0,55 m, portiere 0,9 m); errore
   verosimile, mai grossi sbagli su passaggi semplici; al centroboa marcato la palla arriva morbida in acqua davanti a lui, a quello
   libero in mano; mai al proprio portiere in attacco. PASSA con la levetta va al compagno puntato sullo schermo (`humanPassTarget` con camera, `MIRA_PASSAGGIO`; niente precedenza
-  fissa al centroboa). La prospettiva vale anche per l’indicatore; nel solo cono ambiguo10° si preferisce un compagno almeno2m e1,5volte più vicino; con la levetta ancora nella direzione di mira chi riceve va incontro alla palla. Prova `npm run passaggi`. Nel passaggio di lato
+  fissa al centroboa). La prospettiva vale anche per l’indicatore; nel solo cono ambiguo10° si preferisce un compagno almeno2m e1,5volte più vicino (v1.19: per il centroboa in parità il cono è 16° e lo scarto 12°, `conoBoa`/`scartoBoa`, così puntato con ±10° di errore riceve l'88% delle volte invece del 71%; gli altri restano a 10°); con la levetta ancora nella direzione di mira chi riceve va incontro alla palla. Prova `npm run passaggi`. Nel passaggio di lato
   busto e testa girano verso il compagno e la mano non passa davanti al viso; chi riceve guarda la palla (solo disegno).
 - Raccordi visuali v0.70 (`grafica/gesto-vista.js`): carica già raggiunta conservata, ingresso/uscita dalla posa precedente, curva continua al rilascio e filtro graduale. Stato solo visuale per atleta; giunture fisiche, punto/tempi del lancio e carica0,9s conservati. Nessuna nuova geometria.
   v0.90 (video di Ale: «quel movimento molto veloce che sembra quasi uno spasmo; o va rallentato o va tolto»; solo disegno): il raccordo
