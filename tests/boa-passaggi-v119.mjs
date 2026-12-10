@@ -1,8 +1,9 @@
 // v1.19 (consegna, punti 04, 05 e 09): boa, passaggio e gioco senza palla.
 // A. Il rischio del passaggio usa il volo vero: un passaggio morbido (più lento) dà al difensore più tempo di uno teso.
 // B. Blocco: se il tagliante riceve prima della sosta, chi ha bloccato rilegge il punto d'uscita lontano da lui.
-// D. Mira sul touch: la boa puntata con un errore di 13° verso un compagno in fila dietro di lei riceve (cono della boa, MIRA_PASSAGGIO
-//    conoBoa e scartoBoa); un compagno ben separato (20°) puntato esattamente resta il destinatario.
+// D. Mira sul touch: la boa puntata con un errore di 10,5° verso un compagno in fila dietro di lei (14° più in là) riceve (cono della
+//    boa, MIRA_PASSAGGIO conoBoa e scartoBoa; con i 10° di tutti andava al compagno); il compagno dietro la boa puntato con precisione
+//    (9°, precisoBoa) e quello ben separato (20°) restano i destinatari.
 // C. Duello al centro: la Forza conta. Il centroboa forte guadagna più espulsioni e fa meno falli in attacco, il marcatore forte
 //    il contrario; nel contatto il più forte cede meno posizione e il marcatore aggira più piano un centroboa forte.
 // Uso: npm run boa-passaggi
@@ -65,7 +66,7 @@ try{
       const vm=verso(a0+errore*g),scelto=T.humanPassTarget(pas,vm[0],vm[1]);
       return scelto===boa?'boa':scelto===ala?'ala':scelto?'altro':'nessuno';
     }
-    const miraBoa={errore:mira(9,13),separato:mira(20,20)};
+    const miraBoa={errore:mira(14,10.5),preciso:mira(9,9),separato:mira(20,20)};
     // C. duello al centro
     function duello(fb,fd){
       const t=prepara(),bb=t.players[1],d=C.difensoreCentro(bb),dir=t.dir;
@@ -117,7 +118,8 @@ try{
   assert.ok(r.blocco.iniziale<2,'la scena parte con l’uscita addosso al tagliante');
   assert.ok(r.blocco.chiusa||r.blocco.rivista&&r.blocco.daTagliante>=2,`uscita riletta lontano dal tagliante: ${JSON.stringify(r.blocco)}`);
   // D
-  assert.equal(r.miraBoa.errore,'boa','la boa puntata con 13° di errore verso il compagno dietro riceve');
+  assert.equal(r.miraBoa.errore,'boa','la boa puntata con 10,5° di errore verso il compagno dietro riceve');
+  assert.equal(r.miraBoa.preciso,'ala','il compagno a 9° dietro la boa puntato con precisione riceve');
   assert.equal(r.miraBoa.separato,'ala','il compagno a 20° dalla boa puntato esattamente riceve');
   // C
   const forte=r.esiti['96-60'],debole=r.esiti['60-96'];
@@ -129,7 +131,7 @@ try{
   assert.ok(forte.controSenza/forte.minutiSenza<debole.controSenza/debole.minutiSenza,'senza palla: meno falli in attacco al centroboa forte');
   assert.ok(forte.anticipo<debole.anticipo*.9,`il marcatore debole passa davanti più tardi (${forte.anticipo.toFixed(1)} s contro ${debole.anticipo.toFixed(1)} s)`);
   assert.ok(r.separa.boa<r.separa.difensore,'nel contatto il centroboa forte cede meno posizione');
-  console.log(`PASS boa e passaggi v1.19: boa puntata con 13° di errore servita, compagno a 20° servito; rischio morbido ${r.morbido.rischio.toFixed(2)} contro teso ${r.teso.rischio.toFixed(2)}; uscita del blocco a ${r.blocco.daTagliante?.toFixed(1)} m dal tagliante (prima ${r.blocco.iniziale.toFixed(1)}); `+
+  console.log(`PASS boa e passaggi v1.19: boa puntata con 10,5° di errore servita, compagni dietro la boa puntati con precisione serviti; rischio morbido ${r.morbido.rischio.toFixed(2)} contro teso ${r.teso.rischio.toFixed(2)}; uscita del blocco a ${r.blocco.daTagliante?.toFixed(1)} m dal tagliante (prima ${r.blocco.iniziale.toFixed(1)}); `+
     `espulsioni con palla ${forte.espulsione}/${forte.prove} contro ${debole.espulsione}/${debole.prove}, falli in attacco ${forte['fallo in attacco']} contro ${debole['fallo in attacco']}; anticipo ${forte.anticipo.toFixed(1)} s contro ${debole.anticipo.toFixed(1)} s`);
 }finally{
   await browser.close();await server.close();

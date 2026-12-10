@@ -333,12 +333,14 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
   // un puntamento chiaramente distinto, neppure per evitare un intercetto.
   if(best){
     // v1.19 (consegna, punto 09): per il centroboa in parità il cono è più largo (conoBoa, scartoBoa). Con 10° la boa puntata con
-    // ±10° di errore riceveva il 71% delle volte e un compagno in fila dietro di lui la rubava nel 34% (strumenti/sonda-mira-boa.mjs,
-    // 2 partite); allargare il cono a tutti peggiorava la mira esatta sugli altri (86% → 82%), quindi vale solo per lui.
-    // Chi punta con precisione il compagno dietro la boa (entro precisoBoa) lo serve: lo scarto della boa cresce da quello di tutti
-    // (scartoVicino) al suo solo quando la mira si allontana dal compagno puntato (prova mira-passaggi: mira esatta almeno 90%).
-    const M=MIRA_PASSAGGIO, scartoBoa=M.scartoVicino+(M.scartoBoa-M.scartoVicino)*(M.precisoBoa>0?clamp(angoloBest/M.precisoBoa,0,1):1);
-    const ambigui=vicini.filter(q=>q.angolo<=(q.centro?M.conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?scartoBoa:M.scartoVicino)&&
+    // ±10° di errore riceveva il 77% delle volte e un compagno in fila dietro di lui la rubava nel 33% (strumenti/sonda-mira-boa.mjs,
+    // 2 partite); allargare il cono a tutti peggiorava la mira esatta sugli altri, e oltre 11° per la boa la prova mira-passaggi (mira
+    // esatta almeno 90%) scendeva a 90-87%: dall'ala la boa sta quasi sulla linea dell'ala opposta.
+    // Chi punta con precisione il compagno dietro la boa (entro precisoBoa) lo serve: cono e scarto della boa crescono da quelli di
+    // tutti ai suoi solo quando la mira si allontana dal compagno puntato (prova mira-passaggi: mira esatta almeno 90%).
+    const M=MIRA_PASSAGGIO, k=M.precisoBoa>0?clamp(angoloBest/M.precisoBoa,0,1):1;
+    const conoBoa=M.conoVicino+(M.conoBoa-M.conoVicino)*k, scartoBoa=M.scartoVicino+(M.scartoBoa-M.scartoVicino)*k;
+    const ambigui=vicini.filter(q=>q.angolo<=(q.centro?conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?scartoBoa:M.scartoVicino)&&
       q.d<=distanzaBest/M.rapportoVicino&&distanzaBest-q.d>=M.metriVicino);
     if(ambigui.length){ ambigui.sort((a,b)=>a.d-b.d||a.angolo-b.angolo); best=ambigui[0].m; }
   }
@@ -353,7 +355,7 @@ export { PASSAGGI };
 // volerlo; contando solo la direzione 79% e 6% (quando due compagni sono quasi in fila decide il più allineato). La precedenza
 // al centroboa della v0.55 è superata: il centro si serve puntandolo.
 export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1,
-  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2, conoBoa:16*Math.PI/180, scartoBoa:12*Math.PI/180,
+  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2, conoBoa:11*Math.PI/180, scartoBoa:9*Math.PI/180,
   precisoBoa:4*Math.PI/180 };
 // v0.79 (Ale): che passaggio fare, morbido sull'acqua o alto e teso (PASSAGGI in taratura.js). d = lunghezza del passaggio
 export function tipoPassaggio(p,m,d){
