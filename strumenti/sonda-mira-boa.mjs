@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3);
 const dist=arg('dist')||'dist', porta=+(arg('porta')||4483), secondi=+(arg('secondi')||480), partite=+(arg('partite')||2), seme=+(arg('seme')||7);
-// --varianti=10/8,14/10: coni del compagno vicino da provare sulle stesse scene (gradi del cono / scarto ammesso), oltre ai valori del gioco
-const varianti=(arg('varianti')||'').split(',').filter(Boolean).map(x=>{const [c,s]=x.split('/').map(Number);return {nome:x,conoVicino:c*Math.PI/180,scartoVicino:s*Math.PI/180};});
+// --varianti=10/8,14/10: coni del compagno vicino da provare sulle stesse scene (gradi del cono / scarto ammesso), oltre ai valori del gioco;
+// con la «b» davanti (b10/8) il cono del solo centroboa in parità (conoBoa, scartoBoa, v1.19)
+const varianti=(arg('varianti')||'').split(',').filter(Boolean).map(x=>{const boa=x.startsWith('b'),[c,s]=x.replace(/^b/,'').split('/').map(Number);
+  return boa?{nome:x,conoBoa:c*Math.PI/180,scartoBoa:s*Math.PI/180}:{nome:x,conoVicino:c*Math.PI/180,scartoVicino:s*Math.PI/180};});
 const server=await preview({root,logLevel:'warn',build:{outDir:dist},preview:{port:porta,host:'127.0.0.1',strictPort:true}});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const tutti=[];
@@ -50,9 +52,9 @@ for(let k=0;k<partite;k++){
         const dietro=cand.filter(q=>q!==c&&q.d>c.d&&differenza(q.angolo,c.angolo)<15*Math.PI/180);
         for(const errore of [-15,-10,-5,0,5,10,15]){
           const ang=c.angolo+errore*Math.PI/180,sx=Math.cos(ang),sz=Math.sin(ang);
-          const ix=sx*rx-sz*rz,iz=sx*rz+sz*rx, M=P.MIRA_PASSAGGIO, base={conoVicino:M.conoVicino,scartoVicino:M.scartoVicino};
+          const ix=sx*rx-sz*rz,iz=sx*rz+sz*rx, M=P.MIRA_PASSAGGIO, base={conoVicino:M.conoVicino,scartoVicino:M.scartoVicino,conoBoa:M.conoBoa,scartoBoa:M.scartoBoa};
           for(const v of [{nome:'gioco'},...varianti]){
-            if(v.conoVicino) Object.assign(M,{conoVicino:v.conoVicino,scartoVicino:v.scartoVicino});
+            const {nome,...valori}=v; Object.assign(M,valori); void nome;
             const s=P.humanPassTarget(h,ix,iz,{camera}); Object.assign(M,base);
             out.push({variante:v.nome,boa:c.m===boa,errore,giusto:s===c.m,dietro:dietro.length>0,rubato:!!s&&dietro.some(q=>q.m===s),da:posto(h.z)+(dh>7?'-fuori':''),dh,d:c.d,
               spazio:Math.min(99,...cand.filter(q=>q!==c).map(q=>differenza(q.angolo,c.angolo)*180/Math.PI))});

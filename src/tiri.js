@@ -324,7 +324,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     // più libero spostato di 25-30°, o il centroboa entro 60° verso la porta, vinceva su quello puntato
     const s=c*MIRA_PASSAGGIO.direzione - d*MIRA_PASSAGGIO.distanza + (laneClear(p,m.x,m.z,p.team)?MIRA_PASSAGGIO.libero:0) + (boa&&versoPorta>0.55&&c>MIRA_PASSAGGIO.boaCono?MIRA_PASSAGGIO.boa:0);
     if(s>bs){ bs=s; best=m; angoloBest=Math.acos(clamp(c,-1,1)); distanzaBest=d; }
-    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1))});
+    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1)),centro:!manUp(p.team)&&centroAttacco(p.team)===m});
   }
   // Due compagni quasi in fila non si distinguono con il solo coseno: una
   // piccola imprecisione della levetta spediva la palla oltre la boa fino
@@ -332,7 +332,10 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
   // Non è una precedenza alla boa: vale per ogni atleta e non sostituisce
   // un puntamento chiaramente distinto, neppure per evitare un intercetto.
   if(best){
-    const M=MIRA_PASSAGGIO, ambigui=vicini.filter(q=>q.angolo<=M.conoVicino&&q.angolo<=angoloBest+M.scartoVicino&&
+    // v1.19 (consegna, punto 09): per il centroboa in parità il cono è più largo (conoBoa, scartoBoa). Con 10° la boa puntata con
+    // ±10° di errore riceveva il 71% delle volte e un compagno in fila dietro di lui la rubava nel 34% (strumenti/sonda-mira-boa.mjs,
+    // 2 partite); allargare il cono a tutti peggiorava la mira esatta sugli altri (86% → 82%), quindi vale solo per lui.
+    const M=MIRA_PASSAGGIO, ambigui=vicini.filter(q=>q.angolo<=(q.centro?M.conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?M.scartoBoa:M.scartoVicino)&&
       q.d<=distanzaBest/M.rapportoVicino&&distanzaBest-q.d>=M.metriVicino);
     if(ambigui.length){ ambigui.sort((a,b)=>a.d-b.d||a.angolo-b.angolo); best=ambigui[0].m; }
   }
@@ -347,7 +350,7 @@ export { PASSAGGI };
 // volerlo; contando solo la direzione 79% e 6% (quando due compagni sono quasi in fila decide il più allineato). La precedenza
 // al centroboa della v0.55 è superata: il centro si serve puntandolo.
 export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1,
-  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2 };
+  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2, conoBoa:16*Math.PI/180, scartoBoa:12*Math.PI/180 };
 // v0.79 (Ale): che passaggio fare, morbido sull'acqua o alto e teso (PASSAGGI in taratura.js). d = lunghezza del passaggio
 export function tipoPassaggio(p,m,d){
   if(manUp(p.team)) return 'teso';                                          // uomo in più
