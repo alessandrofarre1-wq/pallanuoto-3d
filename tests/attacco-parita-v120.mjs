@@ -5,8 +5,8 @@
 // 2. il centroboa girato fronte porta e contrastato di continuo scarica (prima aspettava la fine dei contrasti, fino a 16 s), in lotta
 //    e fuori dalla lotta;
 // 3. chi è marcato stretto senza passaggi non resta fermo: nuota con la palla verso il perimetro e il compagno vicino gli va incontro;
-// 4. un pezzo di partita contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta troppo,
-//    meno passaggi 1-2/4-5, niente passaggi a chi è appena entrato ed è ancora lontano dalla porta.
+// 4. dieci minuti di partita contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta
+//    troppo, meno passaggi 1-2/4-5, palla al centroboa, niente passaggi a chi è appena entrato ed è ancora lontano dalla porta.
 // Le scene sono preparate; tiri e passaggi li decide il computer.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -191,10 +191,13 @@ try{
   const centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
   const lunghe=T.filter(x=>x.durata>5);
   console.log(`partita: Ale simulato addosso il ${(partita.vicino*100).toFixed(0)}% del tempo, ${partita.tocchi} contrasti; ${T.length} palle tenute (massimo ${max} s, oltre 5 s ${lunghe.length}: ${lunghe.map(x=>'pos '+x.posto+' '+x.durata+' s').join(', ')}); ${P.length} passaggi: 1-2/4-5 ${pingpong}, al centroboa ${centro}, a chi è appena entrato lontano ${lontani.length}; gol ${partita.gol.join('-')}`);
-  assert.ok(partita.tocchi>=20&&partita.vicino>.3,'l\'Ale simulato pressa davvero');
-  assert.ok(T.length>=25&&P.length>=20,'abbastanza palle e passaggi da misurare');
-  assert.ok(max<=6.5,`nessuna palla tenuta oltre 6,5 s (massimo ${max} s)`);
-  assert.ok(pingpong/P.length<.4,`passaggi 1-2/4-5 sotto il 40% (${pingpong} su ${P.length})`);
+  assert.ok(partita.tocchi>=50&&partita.vicino>.4,'l\'Ale simulato pressa davvero');
+  // soglie dalla misura (10 minuti, seme 57): 82 palle tenute, massimo 4,35 s; 61 passaggi, 17 tra 1-2 e 4-5 (28%), 10 al centroboa.
+  // Prima della v1.20, con la sonda (4 partite contro lo stesso pressing): massimo 16,2 s, 1-2/4-5 il 53%, al centroboa il 7%.
+  assert.ok(T.length>=50&&P.length>=40,'abbastanza palle e passaggi da misurare');
+  assert.ok(max<=5.5,`nessuna palla tenuta oltre 5,5 s (massimo ${max} s)`);
+  assert.ok(pingpong/P.length<.36,`passaggi 1-2/4-5 sotto il 36% (${pingpong} su ${P.length})`);
+  assert.ok(centro/P.length>=.08,`almeno l'8% dei passaggi al centroboa (${centro} su ${P.length})`);
   assert.equal(lontani.length,0,'nessun passaggio a chi è appena entrato ed è ancora lontano dalla porta');
   assert.deepEqual(Bp.errori,[]);
   console.log('PASS attacco in parità v1.20: tiro sotto porta, centroboa che scarica, portatore che si muove, partita contro il pressing');
