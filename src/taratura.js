@@ -369,8 +369,10 @@ export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.4
 // moltiplica: espulsioni guadagnate e falli in attacco (con e senza palla), palle rubate, probabilità di girata; nel contatto il più
 // forte cede meno posizione («posizione»: quota della spinta di separazione) e frena l'altro («aggira»: il marcatore che gira attorno
 // a un centroboa forte, il centroboa che si sposta o si gira contro un marcatore forte). Stime, non misure: nessuna fonte dà questi
-// numeri.
-export const LOTTA_FORZA={ forza:0.5, peso:0.25, equilibrio:0.25, specialista:0.08, scala:2.5,
+// numeri. «solito» = vantaggio medio del centroboa sul suo marcatore in partita (+0,34: il centroboa è quasi sempre più forte e più
+// pesante; 3 partite ITA–HUN): in partita conta la differenza da quel duello solito, così la media resta quella tarata (senza, le
+// espulsioni salivano da 11,6 a 14,0 a squadra; reale 11).
+export const LOTTA_FORZA={ forza:0.5, peso:0.25, equilibrio:0.25, specialista:0.08, scala:2.5, solito:0.34,
   espulsione:0.5, contro:0.5, ruba:0.6, girata:0.5, posizione:0.35, aggira:0.3 };
 // ARBITRI (v0.45, manuale arbitri FINA 2019-21 adattato al regolamento World Aquatics 2026): palleggio = probabilità di espulsione
 // per il fallo su chi palleggia; interferenza = per chi resta entro 1 m da chi batte il tiro libero. v0.64: palleggio 0,35 → 0,28.

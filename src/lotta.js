@@ -45,7 +45,7 @@ export function updateFight(dt){
   if(fight.boa!==boa||fight.possT!==game.possT){ fight.holdT=0;fight.decT=0;fight.possT=game.possT; }
   fight.active=true; fight.boa=boa; fight.def=def;
   const lettura=leggiCentro(boa,def,ball.holder===boa?boa:ball);
-  fight.v=lettura.vantaggio;fight.apertura=lettura.apertura;fight.ricevibile=lettura.ricevibile;fight.forza=forzaDuello(boa,def);
+  fight.v=lettura.vantaggio;fight.apertura=lettura.apertura;fight.ricevibile=lettura.ricevibile;fight.forza=clamp(forzaDuello(boa,def)-LOTTA_FORZA.solito,-1,1);      // rispetto al duello solito: la media resta tarata
   fight.stato=boa.girata?'girata':boa.turnedUntil>game.time?'fronte':lettura.tipo;
   fight.lato=lettura.lato;
   boa.stamina=Math.max(0,boa.stamina-dt*(ctrl===boa&&inp.sprint?0.05:0.02));

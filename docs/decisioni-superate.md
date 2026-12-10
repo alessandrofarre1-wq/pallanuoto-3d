@@ -10,7 +10,8 @@
   taglio → l'uscita si rilegge in quel momento (`scegliUscitaBlocco`), lontano da chi ha la palla e con la linea libera.
 - Duello centroboa–marcatore fatto solo di geometria (posizione, anticipo, vantaggio della lettura): un centroboa di Forza 96 vinceva
   quanto uno di 60 → la forza (Forza, peso, equilibrio, specialità; `LOTTA_FORZA`) pesa su espulsioni guadagnate, falli in attacco,
-  palle rubate e girata; nel contatto il più forte cede meno posizione (prima metà e metà) e frena l'altro.
+  palle rubate e girata; nel contatto il più forte cede meno posizione (prima metà e metà) e frena l'altro. Conta la differenza dal
+  duello solito (+0,34): con il vantaggio grezzo le espulsioni salivano da 11,6 a 14,0 a squadra.
 - Lotta al centro disegnata con i due corpi fermi uno accanto all'altro a 0,8-0,95 m e le braccia giù (Ale: «molto scattose [...]
   sono praticamente immobili») → corpi disegnati più vicini (fino a 45 cm tra i colli), mani sul corpo dell'avversario, spinte e
   ondeggiamento (`LOTTA_VIVA`, `grafica/lotta-vista.js`); la spinta della lotta sul busto è smussata (prima saltava fino a 8 cm in

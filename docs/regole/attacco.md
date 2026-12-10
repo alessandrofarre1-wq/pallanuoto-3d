@@ -40,7 +40,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   `forzaDuello` in `lotta.js`): spinta di ciascuno da Forza, peso (85-115 kg), equilibrio (`elevazione`: Forza, Resistenza,
   stanchezza) e specialità (centroboa e difensore centrale veri); il vantaggio va da −1 a 1 e moltiplica espulsioni guadagnate e falli
   in attacco (con e senza palla), palle rubate e girata. Nel contatto il più forte cede meno posizione e frena l'altro (il marcatore
-  aggira più piano un centroboa forte). Vale per le due squadre e per il centroboa comandato da Ale. Stime senza fonte numerica.
+  aggira più piano un centroboa forte). In partita conta la differenza dal duello solito (`solito` 0,34: il centroboa è quasi sempre
+  più forte del suo marcatore), così le medie restano tarate. Vale per le due squadre e per il centroboa comandato da Ale. Stime
+  senza fonte numerica.
 - Rischio del passaggio (v1.19, consegna punto 09; `passLaneRisk`, `occasioneBoa`): il corridoio si legge al tempo di volo del
   passaggio che partirebbe davvero (`tempoVoloPassaggio`), non più con una sola velocità di circa 10,9 m/s.
 - Chiamate manuali v0.94: A3→2→5, B3→4→1 (mano/abilità adeguate), C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.

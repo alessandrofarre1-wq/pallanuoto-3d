@@ -34,12 +34,15 @@ async function partita(k){
       for(const t of H.teams){
         const b=t.blocco;
         if(b&&!aperti.has(t)||b&&aperti.get(t)?.b!==b){
-          const o={b,squadra:t.short,t0:G.time,fatto:false,fasi:{},riceve:null,tRiceve:null,faseRiceve:null,tiro:null,esito:null,uscitaVicina:null,uscitaRivista:null};
+          const o={b,squadra:t.short,t0:G.time,fatto:false,fasi:{},riceve:null,tRiceve:null,faseRiceve:null,tiro:null,esito:null,uscitaVicina:null,uscitaRivista:null,fine:null,dMin:9};
           aperti.set(t,o);blocchi.push(o);
         }
         const o=aperti.get(t);if(!o)continue;
-        if(!t.blocco||t.blocco!==o.b){ aperti.delete(t); continue; }
+        // come finisce la fase di blocco: contatto, tagliante oltre il blocco (sosta), taglio finito (ricevuto o no), blocco annullato
+        if(!t.blocco||t.blocco!==o.b){ if(!o.fine) o.fine=o.fatto?'contatto':'annullato in blocco'; aperti.delete(t); continue; }
         o.fatto||=b.fatto; o.fasi[b.fase]=(o.fasi[b.fase]||0)+1/60;
+        if(b.fase==='blocco') o.dMin=Math.min(o.dMin,Math.hypot(b.chi.x-b.su.x,b.chi.z-b.su.z));
+        else if(!o.fine) o.fine=o.fatto?'contatto':b.fase==='sosta'?'tagliante oltre senza contatto':B.holder===b.entrante?'tagliante servito':'taglio finito';
         if(!o.riceve&&B.state==='held'&&B.holder&&(B.holder===b.entrante||B.holder===b.chi)){
           o.riceve=B.holder===b.entrante?'tagliante':'chi blocca';o.tRiceve=G.time;o.faseRiceve=b.fase;o.chi=b.chi;o.entrante=b.entrante;
           if(o.riceve==='tagliante'&&b.fase==='blocco'){
@@ -64,7 +67,7 @@ async function partita(k){
       }
     }
     if(tiro&&!tiro.esito) tiro.esito='altro';
-    return blocchi.map(o=>({squadra:o.squadra,fatto:o.fatto,fasi:o.fasi,riceve:o.riceve,faseRiceve:o.faseRiceve,tiro:o.tiro,esito:o.esito,uscitaVicina:o.uscitaVicina,uscitaRivista:o.uscitaRivista,uscitaDistanza:o.uscitaDistanza}));
+    return blocchi.map(o=>({squadra:o.squadra,fatto:o.fatto,fine:o.fine,dMin:o.dMin,fasi:o.fasi,riceve:o.riceve,faseRiceve:o.faseRiceve,tiro:o.tiro,esito:o.esito,uscitaVicina:o.uscitaVicina,uscitaRivista:o.uscitaRivista,uscitaDistanza:o.uscitaDistanza}));
   },secondi);
   await pg.close(); return r;
 }
@@ -74,6 +77,9 @@ await browser.close(); server.httpServer.close();
 const pc=(a,n)=>n?(100*a/n).toFixed(0)+'%':'-', n=tutti.length;
 console.log(`${partite} partite · blocchi ${n} (${(n/partite/2).toFixed(1)} per squadra a partita) · contatto ${pc(tutti.filter(x=>x.fatto).length,n)}`);
 const conta=f=>{const c={};for(const x of tutti){const k=f(x);c[k]=(c[k]||0)+1;}return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v} (${pc(v,n)})`).join(' · ');};
+console.log('fase di blocco: '+conta(x=>x.fine||'aperto a fine partita'));
+const senza=tutti.filter(x=>!x.fatto).map(x=>x.dMin).sort((a,b)=>a-b);
+console.log(`distanza minima chi blocca–difensore senza contatto (m): ${senza.map(d=>d.toFixed(2)).join(' ')}`);
 console.log('chi riceve: '+conta(x=>x.riceve?`${x.riceve} (fase ${x.faseRiceve})`:'nessuno dei due'));
 console.log('chi tira entro 3 s: '+conta(x=>x.tiro?`${x.tiro} → ${x.esito}`:'nessun tiro'));
 const presto=tutti.filter(x=>x.uscitaVicina!==null);
