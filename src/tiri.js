@@ -289,12 +289,13 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
 }
 // PASSAGGI CON UNO SCOPO (v1.20, PASSAGGI_SCOPO in taratura.js; Ale: «se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna
 // reazione sulla difesa»; «retro passaggi di metri»). Ad attacco schierato: l'ala che da dove si trova non può tirare né servire il
-// centroboa è un vicolo cieco (le resta solo ridarla indietro); chi è oltre il perimetro riceve solo se non c'è altro. Non conta per il
-// centroboa, l'uomo libero davanti, il taglio pronto, in transizione e per chi passa contrastato (lo scarico per uscire dal contrasto).
+// centroboa è un vicolo cieco (le resta solo ridarla indietro), anche quando chi passa è contrastato: il divieto di ridarla subito a chi
+// l'ha passata (penalitaRitorno) spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti; chi è oltre il perimetro riceve solo se
+// non c'è altro (tranne per chi esce da un contrasto). Non conta per il centroboa, l'uomo libero davanti, il taglio pronto e in transizione.
 function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
   const t=p.team, gx=goalX(t), PS=PASSAGGI_SCOPO;
   if(interno||palese||taglio||Math.abs(gx-p.x)>9||contropiede(t)) return 0;
-  if(press<RITMO_ATTACCO.pressione&&p.pressatoUntil>game.time) return 0;
+  const contrastato=press<RITMO_ATTACCO.pressione&&p.pressatoUntil>game.time;
   let costo=0;
   const posto=numeroPosizione(postoAttacco(m));
   if(posto===1||posto===5){
@@ -303,7 +304,7 @@ function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
     if(!tiro&&!servizio) costo+=PS.vicolo;
   }
   const fuori=Math.abs(gx-m.x)-PS.lontano;
-  if(fuori>0&&Math.abs(gx-m.x)>Math.abs(gx-p.x)) costo+=fuori*PS.indietro;
+  if(fuori>0&&!contrastato&&Math.abs(gx-m.x)>Math.abs(gx-p.x)) costo+=fuori*PS.indietro;
   return costo;
 }
 const passanteVista=new Vector3(),riceventeVista=new Vector3();

@@ -11,7 +11,7 @@ import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO 
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
-import { doFake, falloSenzaPalla, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
+import { doFake, falloSenzaPalla, foul, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
 import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
@@ -164,7 +164,7 @@ export function uscitaBloccoPronta(p){
 }
 export function destinatarioBlocco(p){
   const b=p.team.blocco;if(!b||b.possT!==game.possT||game.time>b.fino)return null;
-  const buono=m=>m!==p&&!m.excluded&&!m.uscendo&&laneClear(p,m.x,m.z,p.team,.55)&&passLaneRisk(p,m)<.25;
+  const buono=m=>m!==p&&!m.excluded&&!m.uscendo&&!sostitutoLontano(m)&&laneClear(p,m.x,m.z,p.team,.55)&&passLaneRisk(p,m)<.25;
   if(b.entrante.cut&&entrataPronta(b.entrante)&&buono(b.entrante))return b.entrante;
   const m=b.chi;
   if(b.fase==='uscita'&&buono(m)&&uscitaBloccoPronta(m))return m;
@@ -1222,6 +1222,23 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
   }
   return !!m&&!!aiPass(p,m,S.rischio);
 }
+// v1.20 (SBLOCCO.fallo; regole WA 2026: si può contrastare chi tiene la palla, non trattenere chi l'ha lasciata): chi è contrastato
+// senza respiro da SBLOCCO.fallo s, con il difensore ancora addosso, lascia la palla sull'acqua e l'arbitro fischia il fallo semplice.
+// Prima un difensore che contrastava ogni 1,2 s (due contrasti in 1,5 s, mai il terzo che fa fallo) teneva fermo chi aveva la palla
+// anche 16 s. Solo per il computer: chi gioca decide da sé.
+function cercaFallo(p){
+  const d=p.pressatoDa;
+  if(p===ctrl||p.isGK||p.freeThrow||(p.act&&!p.act.done)||!d||!(p.pressatoUntil>game.time)||manUp(p.team)||game.penalty||game.state!=='play') return false;
+  const inizio=Math.max(p.pressatoDal??game.time,game.time-ball.holdTime);
+  if(game.time-inizio<SBLOCCO.fallo||d.excluded||dist(p,d)>1.35) return false;
+  p.motivoFallo='lascia la palla'; foul(d,p); return true;
+}
+function sottoPorta(p,dGoal,slot){
+  const t=p.team, gx=goalX(t), SP=SOTTO_PORTA;
+  if(dGoal>=SP.distanza||ball.holdTime<SP.reazione||manUp(t)||slot.unoZero||tiroLiberoVietato(p)||p.pressatoUntil>game.time||
+    game.penalty||centroAttacco(t)===p||Math.abs(gx-p.x)/Math.max(0.1,dGoal)<SP.angolo) return false;
+  return laneClear(p,gx,GW*0.6,t,SP.corridoio)||laneClear(p,gx,-GW*0.6,t,SP.corridoio);
+}
 // il compagno vicino del perimetro va incontro a chi è bloccato (attackTarget, SBLOCCO.appoggio)
 function chiamaAppoggio(p){
   const t=p.team, pp=postoAttacco(p); let best=null, bd=99;
@@ -1252,6 +1269,7 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>1.0+rnd()*0.05){ const m=bestPassTarget(p); if(m) aiPass(p,m); }
     return;
   }
+  if(cercaFallo(p)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   if(!manUp(t)&&fight.active&&fight.boa===p){ p.target={x:p.x,z:p.z}; return; }     // il centroboa in lotta decide in boaHold
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);
@@ -1292,6 +1310,10 @@ export function aiCarrier(p,dt){
       p.motivoTiro='occasione palese'; aiShoot(p,0.6+rnd()*0.35,false); return; }
     if(ball.holdTime>=0.18&&!(slot.unoZero&&dGoal<VANTAGGIO.tiro)){ const m=bestPassTarget(p,false);
       if(m&&tempo>tempoVoloPassaggio(p,m)+RA.preparazione+0.25&&liberoDavanti(m)&&passLaneRisk(p,m)<OCCASIONE_PALESE.rischio&&laneClear(p,m.x,m.z,t,0.55)){ aiPass(p,m); return; } } }
+  // v1.20 (SOTTO_PORTA): chi riceve sotto porta con angolo e la linea di tiro verso un palo libera tira, anche marcato, nei secondi
+  // della costruzione e senza aspettare l'entrata o il blocco di un compagno; prima il passaggio di riflesso partiva a 0,18 s appena un
+  // difensore era entro 1,25 m, o la palla restava ferma ad aspettare lo schema finché il difensore arrivava a contrastare
+  if(sottoPorta(p,dGoal,slot)){ p.motivoTiro='sotto porta'; aiShoot(p,0.6+rnd()*0.35,false); return; }
   // Il periodo può finire prima del possesso. Questa decisione viene prima
   // degli appoggi per lo schema: nessun nuovo palleggio/attesa sulla sirena.
   if(piano.chiusura<=RA.chiusura&&ball.holdTime>=0.12){
@@ -1309,11 +1331,12 @@ export function aiCarrier(p,dt){
     }
   }
   if(ball.holdTime>=0.18&&piano.chiusura>RA.chiusura){
-    const passabile=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPronta(m))&&
+    // v1.20: chi è appena entrato dal cambio e non è ancora in attacco non è un appoggio nemmeno per lo schema (sostitutoLontano)
+    const passabile=(a,m,taglio)=>!m.excluded&&!m.uscendo&&!sostitutoLontano(m)&&(!taglio||entrataPronta(m))&&
       laneClear(a,m.x,m.z,t,0.55)&&passLaneRisk(a,m)<0.25&&openness(m)>1.1;
     // v0.90: contro il pressing, se lo schema è dovuto e la palla non è dove può partire, va al punto o al mezzo destro (entrate.js);
     // per lo schema basta una linea di passaggio sicura anche verso un compagno marcato: è il movimento dello schema che crea lo spazio
-    const dovuto=schemaDovuto(t), sicuro=(a,m)=>!m.excluded&&!m.uscendo&&laneClear(a,m.x,m.z,t,0.5)&&passLaneRisk(a,m)<SCHEMI_PRESSING.rischio;
+    const dovuto=schemaDovuto(t), sicuro=(a,m)=>!m.excluded&&!m.uscendo&&!sostitutoLontano(m)&&laneClear(a,m.x,m.z,t,0.5)&&passLaneRisk(a,m)<SCHEMI_PRESSING.rischio;
     // v0.91: chi è libero in posizione di tiro (OCCASIONE_PALESE.largo) non scarica la palla per far partire uno schema
     const liberoTiro=!tiroLiberoVietato(p)&&!manUp(t)&&liberoDavanti(p,OCCASIONE_PALESE.largo);
     const m=destinatarioBlocco(p)||destinatarioEntrata(p,passabile)||((!contropiede(t)||p.freeThrow)&&!liberoTiro&&(preparaEntrata(p,dovuto?sicuro:passabile)||appoggioPerSchema(p,sicuro)));
@@ -1386,11 +1409,6 @@ export function aiCarrier(p,dt){
       aiShoot(p,0.55+rnd()*0.45,false);
       return;
     }
-    // v1.20 (SOTTO_PORTA): chi riceve sotto porta con angolo e la linea di tiro libera tira, anche marcato e nei secondi della
-    // costruzione; prima il passaggio di riflesso partiva a 0,18 s appena un difensore era entro 1,25 m
-    const SP=SOTTO_PORTA;
-    if(!ft&&!sottoPressione&&!manUp(t)&&!slot.unoZero&&dGoal<SP.distanza&&angolo>=SP.angolo&&ball.holdTime>=SP.reazione&&centroAttacco(t)!==p&&
-      (laneClear(p,gx,GW*0.6,t,SP.corridoio)||laneClear(p,gx,-GW*0.6,t,SP.corridoio))){ p.motivoTiro='sotto porta'; aiShoot(p,0.6+rnd()*0.35,false); return; }
     // FINTA E SCARICO (v0.55, Ale): dopo una finta riuscita, se la scelta era di scaricare, la palla va subito al compagno libero
     if(piano.chiusura>RA.chiusura&&p.scaricoDopoFinta&&p.fakeUntil>game.time&&!sottoPressione){
       const m2=bestPassTarget(p,false);

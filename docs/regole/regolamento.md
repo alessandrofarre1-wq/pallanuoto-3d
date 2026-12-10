@@ -53,5 +53,5 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   dopo gol, time-out e tra i tempi; il computer cambia chi scende sotto il 34%; consigli di cambio mai in difesa né nei primi 90 s.
 - Cambi volanti v0.82 (Ale; `PANCHINA`, regole 2025 art. 18): zona dei cambi a 11 m dalla propria linea di porta, vicino alla metà
   campo; si cambia solo in transizione (palla da meno di 7 s o nella propria metà), mai ad attacco impostato né in difesa, per il
-  giocatore e per il computer (che aspetta in coda); il sostituto appena entrato riceve la palla solo a 10,5 m dalla porta
-  d'attacco (`sostitutoLontano`); a gioco fermo con i cambi liberi il computer cambia subito fino a due giocatori sotto il 45%.
+  giocatore e per il computer (che aspetta in coda); il sostituto appena entrato riceve la palla solo a 8,5 m dalla porta
+  d'attacco (`sostitutoLontano`, v1.20: prima 10,5 m; vale anche per i passaggi che fanno partire uno schema); a gioco fermo con i cambi liberi il computer cambia subito fino a due giocatori sotto il 45%.

@@ -545,6 +545,7 @@ export function contrasto(d,c){
   d.colpi=(d.colpi||[]).filter(t=>game.time-t<CONTRASTO.finestra); d.colpi.push(game.time);
   d.fintaC=game.time+0.35;                                     // la mano parte verso la palla (solo disegno)
   if(d.colpi.length>=CONTRASTO.fallo){ d.colpi=[]; d.tackleCD=0; return tackle(d,c,{fallo:true}); }
+  if(!(c.pressatoUntil>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
   c.pressatoUntil=game.time+CONTRASTO.pressione; c.pressatoDa=d;
   return tackle(d,c,{soloRuba:true});
 }

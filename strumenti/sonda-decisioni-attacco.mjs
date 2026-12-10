@@ -50,7 +50,7 @@ async function partita(k){
     const inAttacco=p=>(gx(p.team)-p.x)*p.team.dir<12.5&&!(umano&&p.team.human);
     const entrata=new Map(), scheda=new Map();
     const tenute=[],passaggi=[],ricezioni=[];
-    let tenuta=null,giro=B.revisioneTiro,ultimoPass=null,prevHold=0;
+    let tenuta=null,giro=B.revisioneTiro,ultimoPass=null,prevHold=0,precPass=null;
     const chiudi=(fine)=>{ if(!tenuta) return; tenuta.durata=G.time-tenuta.t0; tenuta.fine=fine; tenute.push(tenuta); tenuta=null; };
     let ultimoTocco=-9,ultimoCambio=-9,premuti={}; const pil={con:0,vicino:0,tocchi:0};
     // «Ale simulato»: levetta verso il punto tra chi ha la palla e la nostra porta (0,9 m), CAMBIA sul difensore più vicino, CONTRASTA
@@ -88,6 +88,8 @@ async function partita(k){
           const m=B.target,e=entrata.get(m);
           ultimoPass={da:E.postoAttacco(p),a:E.postoAttacco(m),lung:+Math.hypot(m.x-p.x,m.z-p.z).toFixed(1),indietro:+(dGoal(m)-dGoal(p)).toFixed(1),
             appenaEntrato:e!=null&&G.time-e<10?+(G.time-e).toFixed(1):null,daChi:p.freeThrow?'tiro libero':p.sblocco&&!p.sblocco.libero?'sblocco':prevHold>=2.8?'tenuta lunga':'circolazione',mFuori:+((gx(m.team)-m.x)*m.team.dir).toFixed(1),m,t0:G.time,preso:false,margine:null,margine1:null,poi:null};
+          ultimoPass.ritorno=!!precPass&&precPass.poss===G.possT&&precPass.p===m&&precPass.m===p;
+          precPass={p,m,poss:G.possT};
           passaggi.push(ultimoPass);
         }
       }
@@ -140,6 +142,8 @@ const P=tutti.passaggi;
 console.log(`\n2. PASSAGGI: ${P.length}; lunghezza media ${media(P.map(x=>x.lung))} m; indietro di oltre 3 m ${pc(P.filter(x=>x.indietro>3).length,P.length)}`);
 const lat=P.filter(x=>(x.da===1&&x.a===2)||(x.da===2&&x.a===1)||(x.da===4&&x.a===5)||(x.da===5&&x.a===4));
 console.log(`  tra 1-2 e 4-5: ${lat.length} (${pc(lat.length,P.length)}); margine di chi riceve alla presa ${media(lat.filter(x=>x.margine!=null).map(x=>x.margine))} m, un secondo dopo ${media(lat.filter(x=>x.margine1!=null).map(x=>x.margine1))} m; chi riceve libero oltre 2 m ${pc(lat.filter(x=>x.margine>2).length,lat.length)}`);
+const rit=P.filter(x=>x.ritorno);
+console.log(`  ritorni subito a chi l'ha passata: ${rit.length} (${pc(rit.length,P.length)}), di cui tra 1-2 e 4-5 ${rit.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length}`);
 console.log(`  al centroboa (6): ${P.filter(x=>x.a===6).length} (${pc(P.filter(x=>x.a===6).length,P.length)}); dalle ali (1, 5) ${P.filter(x=>x.da===1||x.da===5).length}, alle ali ${P.filter(x=>x.a===1||x.a===5).length}`);
 console.log('  da posto a posto: '+conta(P,x=>`${x.da}→${x.a}`).split(' · ').slice(0,12).join(' · '));
 const nuovi=P.filter(x=>x.appenaEntrato!=null);

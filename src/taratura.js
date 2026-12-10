@@ -146,19 +146,22 @@ export const FINALE=Object.freeze({ da:120, recuperoAvversario:8, minimo:6, mass
 // strumenti/sonda-decisioni-attacco.mjs, 8 partite tra computer: il 42% dei passaggi ad attacco arrivato in parità era tra 1 e 2 o tra
 // 4 e 5, chi riceveva aveva il difensore a 1,6 m e un secondo dopo a 1,4 m; il centroboa riceveva un passaggio su 25). Nella scelta del
 // computer (tiri.js bestPassTarget), ad attacco schierato: l'ala (posti 1 e 5) che da dove si trova non può tirare (libera di
-// «tiroSpazio» m con angolo almeno «tiroAngolo») né servire il centroboa riceve solo se non c'è di meglio («vicolo» punti in meno; non
-// quando chi passa è contrastato); un passaggio a chi è più lontano di «lontano» m dalla linea di porta costa «indietro» punti per metro
-// (prima nessun limite: il retropassaggio di 6 m valeva quanto un appoggio). Stime, non misure.
-export const PASSAGGI_SCOPO=Object.freeze({ vicolo:2.2, tiroSpazio:1.8, tiroAngolo:0.4, lontano:8.5, indietro:0.9 });
+// «tiroSpazio» m con angolo almeno «tiroAngolo») né servire il centroboa riceve solo se non c'è di meglio («vicolo» punti in meno, anche
+// quando chi passa è contrastato: con 2,2 punti e lo sconto ai contrastati la quota restava al 41%); un passaggio a chi è più lontano di
+// «lontano» m dalla linea di porta costa «indietro» punti per metro, tranne per chi esce da un contrasto (prima nessun limite: il
+// retropassaggio di 6 m valeva quanto un appoggio). Stime, non misure.
+export const PASSAGGI_SCOPO=Object.freeze({ vicolo:3.5, tiroSpazio:1.8, tiroAngolo:0.4, lontano:8.5, indietro:0.9 });
 // CHI È MARCATO STRETTO NON RESTA FERMO (v1.20, Ale 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla,
 // soprattutto 1 e 5»; sonda con un «Ale simulato» che marca stretto chi ha la palla: le ali tenevano fino a 7-9 s, nel 94% di quei
 // momenti senza un compagno a cui passare; contrastando ogni 1,2 s, il centroboa girato verso la porta aspettava fino a 16 s perché da
 // contrastato non si tira). Ad attacco schierato in parità, dopo «muovi» s di palla in mano senza un passaggio sicuro, chi la tiene nuota
 // con la palla fino a «metri» m verso il perimetro libero (via dal difensore e dall'angolo) e il compagno vicino del perimetro gli va
 // incontro fino a «appoggio» m da lui; dopo «forza» s passa anche con un rischio fino a «rischio» oppure, entro «tiro» m con la linea
-// libera, tira. Il centroboa girato verso la porta e contrastato scarica dopo «centro» s. Stime: nelle partite vere il perimetro tiene
-// la palla 0,6-1 s per tocco (v0.61).
-export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2.8, rischio:0.42, tiro:8, centro:0.7 });
+// libera, tira. Il centroboa girato verso la porta e contrastato scarica dopo «centro» s. Chi è contrastato senza respiro da «fallo» s
+// (un contrasto prima che finisca l'effetto del precedente, CONTRASTO.pressione 1,1 s) con il difensore addosso lascia la palla
+// sull'acqua e si prende il fallo semplice (regole WA: si contrasta chi tiene la palla, non si trattiene chi l'ha lasciata). Stime:
+// nelle partite vere il perimetro tiene la palla 0,6-1 s per tocco (v0.61).
+export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2.8, rischio:0.42, tiro:8, centro:0.7, fallo:1.5 });
 // SOTTO PORTA SI TIRA (v1.20, Ale 10/12: «ricevono sotto porta e non tirano e la rimandano al compagno indietro per ricostruire
 // l'azione»; sonda, 8 partite tra computer: chi riceveva entro 5 m dalla porta, escluso il centroboa, la ridava indietro 58 volte su 100
 // e tirava 19). Chi riceve entro «distanza» m con angolo almeno «angolo» e la linea di tiro libera (corridoio «corridoio» m verso uno dei

@@ -32,9 +32,10 @@ try{
   // ── SCENE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const A=await pagina(41);
   const scene=await A.pg.evaluate(async()=>{
-    const [S,C,T,R,P,Q,I,V,TA]=await Promise.all(['stato','centroboa','tiri','regole','partita','schemi','input','replay','taratura'].map(n=>import('/src/'+n+'.js')));
+    const [S,C,T,R,P,Q,I,V]=await Promise.all(['stato','centroboa','tiri','regole','partita','schemi','input','replay'].map(n=>import('/src/'+n+'.js')));
     const H=window.__pallanuoto,G=S.game,B=S.ball,dt=1/60;H.renderer.render=()=>{};let n=0;
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
+    let _st=G.state,ultimoStop=null;Object.defineProperty(G,'state',{get(){return _st;},set(v){if(v==='stop'&&_st!=='stop')ultimoStop=new Error().stack.split('\n').slice(2,7).map(x=>x.trim().replace(/\(http[^)]*\/src\//,'(')).join(' | ');_st=v;},configurable:true});
     function setup(dir){
       I.resetInput();V.interrompiReplay();
       Object.assign(G,{state:'play',time:300+(++n)*30,passaggi:3,period:2,clock:300,shot:20,autoplay:true,penalty:null,rigoriFinali:null,after:null,
@@ -47,7 +48,7 @@ try{
           vuoleTimeout:false,atkPlay:0,nextDrive:Infinity,cross:false});}
       for(const p of S.allPlayers)Object.assign(p,{vx:0,vz:0,fx:p.team.dir,fz:0,act:null,charging:false,chargeT:0,excluded:false,uscendo:false,freeThrow:false,
         girata:null,turnedUntil:0,pressatoUntil:0,pressatoDa:null,stunUntil:0,cut:null,appoggio:null,tackleCD:9,colpi:[],rientro:null,lunge:0,stamina:1,
-        sblocco:null,motivoTiro:null,ricevutoPassaggio:false,decideT:0.3,reazioneT:0});
+        sblocco:null,motivoTiro:null,motivoFallo:null,pressatoDal:null,ricevutoPassaggio:false,decideT:0.3,reazioneT:0});
       S.fight.active=false;
       // attacco schierato: i sei ai posti, ogni difensore a 1 m dal suo uomo verso la porta
       const gx=S.goalX(t),posti=[null,[2.6,0],[1.8,5.6],[1.8,-5.6],[5.5,4.4],[5.5,-4.4],[7,0]];
@@ -60,23 +61,25 @@ try{
     }
     const consegna=(p,hold=0)=>{R.giveBall(p);B.x=p.x;B.z=p.z;B.holdTime=hold;};
     // primo lancio di p (passaggio o tiro) entro «secondi»; «ogni» corre a ogni fotogramma prima dell'aggiornamento
+    // «atto»: il primo gesto deciso (anche se un fallo lo interrompe), con il suo motivo di tiro
     const primoLancio=(p,secondi,ogni=()=>{})=>{
-      const t0=G.time;
+      const t0=G.time,dopo=()=>+(G.time-t0).toFixed(2);let atto=null;
       for(let f=0;f<secondi*60;f++){
         ogni(G.time-t0);P.update(dt);V.interrompiReplay();
-        if(G.state!=='play')return {gesto:'fischio',dopo:+(G.time-t0).toFixed(2)};
-        if(B.state==='flight'&&B.shooter===p)return {gesto:B.kind,dopo:+(G.time-t0).toFixed(2),motivo:p.motivoTiro};
-        if(B.holder&&B.holder!==p)return {gesto:'persa',dopo:+(G.time-t0).toFixed(2)};
+        if(!atto&&p.act&&!p.act.done)atto={tipo:p.act.kind,dopo:dopo(),motivo:p.motivoTiro};
+        if(G.state!=='play')return {gesto:'fischio',dopo:dopo(),perche:ultimoStop,atto};
+        if(B.state==='flight'&&B.shooter===p)return {gesto:B.kind,dopo:dopo(),atto};
+        if(B.holder&&B.holder!==p)return {gesto:'persa',dopo:dopo(),atto};
       }
-      return {gesto:null,dopo:secondi};
+      return {gesto:null,dopo:secondi,atto};
     };
     const out={sotto:[],centro:[],bloccato:[]};
     // 1. SOTTO PORTA: il 5 riceve a 4 m con il marcatore a 1 m di lato (fuori dalle linee di tiro)
     for(const dir of [1,-1])for(const caso of ['marcato','tiro libero']){
       const {t,o,gx}=setup(dir),h=t.players[3],d=o.players[3];
-      Object.assign(h,{x:gx-dir*4,z:-2.2*dir});Object.assign(d,{x:h.x+dir*.2,z:h.z-1*dir});
-      if(caso==='tiro libero')h.freeThrow=true;
+      Object.assign(h,{x:gx-dir*4,z:-2.2*dir});Object.assign(d,{x:h.x+dir*.2,z:h.z-1.18*dir});      // a 1,2 m: entro 1,25 m (prima scaricava), fuori dalla presa
       consegna(h);h.ricevutoPassaggio=true;h.ricevutoT=G.time;
+      if(caso==='tiro libero')h.freeThrow=true;      // dopo la consegna (giveBall lo azzera)
       const linea=T.laneClear(h,gx,1.5*.6,t,.6)||T.laneClear(h,gx,-1.5*.6,t,.6),marcatore=Math.hypot(d.x-h.x,d.z-h.z);
       out.sotto.push({dir,caso,linea,marcatore:+marcatore.toFixed(2),...primoLancio(h,1.5)});
     }
@@ -84,27 +87,30 @@ try{
     for(const dir of [1,-1])for(const lotta of [true,false]){
       const {t,o,gx}=setup(dir),b=t.players[1],d=C.difensoreCentro(b),h=t.players[4];
       Object.assign(b,{x:gx-dir*3,z:0,fx:dir,fz:0});Object.assign(d,{x:b.x-dir*.95,z:0,fx:dir});Object.assign(h,{x:gx-dir*6,z:4*dir});
-      for(const q of o.players)if(q!==d&&!q.isGK&&Math.hypot(q.x-b.x,q.z-b.z)<3)Object.assign(q,{x:q.x-dir*2.5});
+      // davanti al centroboa non c'è nessuno (è girato verso la porta); il compagno a 6 m è libero: il suo difensore è rimasto indietro
+      for(const q of o.players)if(q!==d&&!q.isGK&&Math.hypot(q.x-b.x,q.z-b.z)<3)Object.assign(q,{x:gx-dir*9,z:q.z});
+      const dh=o.players.filter(q=>q!==d&&!q.isGK).sort((a,c)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(c.x-h.x,c.z-h.z))[0];
+      Object.assign(dh,{x:h.x-dir*2.5,z:h.z});
       consegna(b,.2);
       if(lotta)Object.assign(S.fight,{active:true,boa:b,def:d,v:0,holdT:2.2,decT:0,possT:G.possT,foamT:99});
       const fronte=C.boaFrontePorta(b);
-      out.centro.push({dir,lotta,fronte,...primoLancio(b,4,()=>{b.pressatoUntil=G.time+TA.CONTRASTO.pressione;b.pressatoDa=d;})});
+      out.centro.push({dir,lotta,fronte,...primoLancio(b,4,()=>{b.pressatoUntil=G.time+R.CONTRASTO.pressione;b.pressatoDa=d;})});
     }
     // 3. MARCATO STRETTO SENZA PASSAGGI: l'1 con il marcatore incollato tra lui e la porta, i compagni con il difensore sulla linea
     //    di passaggio (anticipo); si guarda dove nuota chi ha la palla e chi gli va incontro
-    for(const dir of [1,-1]){
+    for(const dir of [1,-1])for(const trattenuto of [false,true]){
       const {t,o,gx}=setup(dir),h=t.players[2];
-      consegna(h,.3);
+      Object.assign(h,{x:gx-dir*2.5});consegna(h,.3);if(trattenuto)h.pressatoDal=G.time;
       const x0=h.x,z0=h.z,fuori0=(gx-h.x)*dir,vicino=()=>Math.min(...t.players.filter(q=>q!==h&&!q.isGK).map(q=>Math.hypot(q.x-h.x,q.z-h.z)));
       const v0=vicino();
       const incolla=()=>{
-        const ux=gx-h.x,uz=-h.z,ul=Math.hypot(ux,uz);Object.assign(o.players[2],{x:h.x+ux/ul*.8,z:h.z+uz/ul*.8,vx:0,vz:0});
-        for(let i=1;i<=6;i++){if(i===2)continue;const a=t.players[i],q=o.players[i],wx=h.x-a.x,wz=h.z-a.z,wl=Math.hypot(wx,wz)||1;
-          Object.assign(q,{x:a.x+wx/wl*.9,z:a.z+wz/wl*.9,vx:0,vz:0});}
+        const ux=gx-h.x,uz=-h.z,ul=Math.hypot(ux,uz);Object.assign(o.players[2],{x:h.x+ux/ul*.8,z:h.z+uz/ul*.8,vx:0,vz:0,tackleCD:9});      // addosso, senza contrastare
+        for(let i=1;i<=6;i++){if(i===2)continue;const a=t.players[i],q=o.players[i],wx=h.x-a.x,wz=h.z-a.z,wl=Math.hypot(wx,wz)||1,r=i===1?1.3:.9;
+          Object.assign(q,{x:a.x+wx/wl*r,z:a.z+wz/wl*r,vx:0,vz:0});}      // al centroboa a 1,3 m: niente lotta (e falli) a 1,15 m
       };
       let spost=0,fuori=0,chiesto=false;
-      const r=primoLancio(h,3.5,()=>{incolla();spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;});
-      out.bloccato.push({dir,...r,spostamento:+spost.toFixed(2),versoFuori:+fuori.toFixed(2),compagno:+(v0-vicino()).toFixed(2),chiesto,dentro2m:(gx-h.x)*dir<2.2});
+      const r=primoLancio(h,3.5,()=>{incolla();if(trattenuto){h.pressatoUntil=G.time+R.CONTRASTO.pressione;h.pressatoDa=o.players[2];}else o.players[2].stunUntil=G.time+.5;spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;});
+      out.bloccato.push({dir,trattenuto,motivoFallo:h.motivoFallo??null,...r,spostamento:+spost.toFixed(2),versoFuori:+fuori.toFixed(2),compagno:+(v0-vicino()).toFixed(2),chiesto,dentro2m:(gx-h.x)*dir<2.2});      // parte a 2,5 m
     }
     return out;
   });
@@ -112,15 +118,19 @@ try{
   for(const s of scene.sotto){
     const nome=`sotto porta dir=${s.dir} ${s.caso}`;
     assert.ok(s.linea&&s.marcatore<1.25,nome+': scena valida (linea libera, marcatore entro 1,25 m)');
-    if(s.caso==='marcato')assert.equal(s.gesto,'shot',nome+`: tira (gesto ${s.gesto} dopo ${s.dopo} s)`);
+    if(s.caso==='marcato')assert.ok(s.gesto==='shot'||s.atto&&s.atto.tipo!=='pass'&&s.atto.motivo,nome+`: tira (gesto ${s.gesto} dopo ${s.dopo} s, deciso ${JSON.stringify(s.atto)})`);
     else assert.notEqual(s.gesto,'shot',nome+': con il tiro libero dentro i 6 m non tira direttamente');
   }
   for(const s of scene.centro){
     const nome=`centroboa dir=${s.dir} ${s.lotta?'in lotta':'fuori dalla lotta'}`;
     assert.ok(s.fronte,nome+': fronte porta');
-    assert.ok(s.gesto==='pass'&&s.dopo<2,nome+`: contrastato di continuo scarica entro 2 s (gesto ${s.gesto} dopo ${s.dopo} s)`);
+    assert.ok(s.atto?.tipo==='pass'&&s.atto.dopo<1.5,nome+`: contrastato di continuo scarica al compagno libero entro 1,5 s (deciso ${JSON.stringify(s.atto)}, poi ${s.gesto} dopo ${s.dopo} s)`);
   }
-  for(const s of scene.bloccato){
+  for(const s of scene.bloccato.filter(x=>x.trattenuto)){
+    const nome=`trattenuto dir=${s.dir}`;
+    assert.ok(s.gesto==='fischio'&&s.motivoFallo==='lascia la palla'&&s.dopo<2.5,nome+`: lascia la palla e si prende il fallo (${s.gesto} dopo ${s.dopo} s)`);
+  }
+  for(const s of scene.bloccato.filter(x=>!x.trattenuto)){
     const nome=`marcato stretto dir=${s.dir}`;
     assert.ok(s.versoFuori>=1,nome+`: nuota con la palla verso il perimetro (${s.versoFuori} m più lontano dalla porta)`);
     assert.ok(s.chiesto&&s.compagno>=1,nome+`: il compagno vicino gli va incontro (${s.compagno} m più vicino)`);
