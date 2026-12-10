@@ -1241,10 +1241,11 @@ function sottoPorta(p,dGoal,slot){
 }
 // il compagno vicino del perimetro va incontro a chi è bloccato (attackTarget, SBLOCCO.appoggio)
 function chiamaAppoggio(p){
+  // il vicino di perimetro; se non c'è (in taglio, comandato, appena entrato) l'esterno più vicino entro 9 m
   const t=p.team, pp=postoAttacco(p); let best=null, bd=99;
   for(const q of t.players){
-    if(q===p||q.isGK||q.excluded||q.uscendo||q.cut||q===ctrl||centroAttacco(t)===q||!viciniPerimetro(pp,postoAttacco(q))) continue;
-    const d=dist(p,q); if(d<bd){ bd=d; best=q; }
+    if(q===p||q.isGK||q.excluded||q.uscendo||q.cut||q===ctrl||centroAttacco(t)===q||sostitutoLontano(q)) continue;
+    const d=dist(p,q)+(viciniPerimetro(pp,postoAttacco(q))?0:4); if(d<bd&&d<13){ bd=d; best=q; }
   }
   t.appoggioChiesto=best?{da:p,chi:best,fino:game.time+1.5,possT:game.possT}:null;
 }
@@ -1342,7 +1343,9 @@ export function aiCarrier(p,dt){
     const m=destinatarioBlocco(p)||destinatarioEntrata(p,passabile)||((!contropiede(t)||p.freeThrow)&&!liberoTiro&&(preparaEntrata(p,dovuto?sicuro:passabile)||appoggioPerSchema(p,sicuro)));
     if(m){aiPass(p,m);return;}
   }
-  if(piano.chiusura>RA.chiusura&&attesaEntrata(p)&&!(p.pressatoUntil>game.time))return;
+  // v1.20 (SBLOCCO.attesa): si aspetta il blocco o l'entrata chiamati in automatico al massimo SBLOCCO.attesa s di palla in mano; prima
+  // fino a 3,2 + 2,8 s, e con i compagni marcati stretti lo schema non partiva e la palla restava ferma
+  if(piano.chiusura>RA.chiusura&&attesaEntrata(p)&&!(p.pressatoUntil>game.time)&&ball.holdTime<SBLOCCO.attesa)return;
   // 1 contro 0 in controfuga: dentro i 5 metri una finta per far saltare il portiere, poi lo scivolamento e il tiro
   if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<VANTAGGIO.unoZero&&!p.fakeUsed&&!tiroLiberoVietato(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
   if(tempo>RA.chiusura&&aiControfuga(p,dt)) return;      // controfuga: schizzo o colonnello

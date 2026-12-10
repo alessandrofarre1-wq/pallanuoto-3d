@@ -109,7 +109,7 @@ try{
           Object.assign(q,{x:a.x+wx/wl*r,z:a.z+wz/wl*r,vx:0,vz:0});}      // al centroboa a 1,3 m: niente lotta (e falli) a 1,15 m
       };
       let spost=0,fuori=0,chiesto=false;
-      const r=primoLancio(h,3.5,()=>{incolla();if(trattenuto){h.pressatoUntil=G.time+R.CONTRASTO.pressione;h.pressatoDa=o.players[2];}else o.players[2].stunUntil=G.time+.5;spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;});
+      const r=primoLancio(h,4.5,()=>{incolla();if(trattenuto){h.pressatoUntil=G.time+R.CONTRASTO.pressione;h.pressatoDa=o.players[2];}o.players[2].stunUntil=G.time+.5;spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;});
       out.bloccato.push({dir,trattenuto,motivoFallo:h.motivoFallo??null,...r,spostamento:+spost.toFixed(2),versoFuori:+fuori.toFixed(2),compagno:+(v0-vicino()).toFixed(2),chiesto,dentro2m:(gx-h.x)*dir<2.2});      // parte a 2,5 m
     }
     return out;

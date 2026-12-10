@@ -159,9 +159,10 @@ export const PASSAGGI_SCOPO=Object.freeze({ vicolo:3.5, tiroSpazio:1.8, tiroAngo
 // incontro fino a «appoggio» m da lui; dopo «forza» s passa anche con un rischio fino a «rischio» oppure, entro «tiro» m con la linea
 // libera, tira. Il centroboa girato verso la porta e contrastato scarica dopo «centro» s. Chi è contrastato senza respiro da «fallo» s
 // (un contrasto prima che finisca l'effetto del precedente, CONTRASTO.pressione 1,1 s) con il difensore addosso lascia la palla
-// sull'acqua e si prende il fallo semplice (regole WA: si contrasta chi tiene la palla, non si trattiene chi l'ha lasciata). Stime:
-// nelle partite vere il perimetro tiene la palla 0,6-1 s per tocco (v0.61).
-export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2.8, rischio:0.42, tiro:8, centro:0.7, fallo:1.5 });
+// sull'acqua e si prende il fallo semplice (regole WA: si contrasta chi tiene la palla, non si trattiene chi l'ha lasciata). Il blocco o
+// l'entrata chiamati in automatico si aspettano al massimo «attesa» s di palla in mano (prima 3,2 s per preparare il blocco più 2,8 s per
+// l'entrata). Stime: nelle partite vere il perimetro tiene la palla 0,6-1 s per tocco (v0.61).
+export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2.8, rischio:0.42, tiro:8, centro:0.7, fallo:1.5, attesa:2.2 });
 // SOTTO PORTA SI TIRA (v1.20, Ale 10/12: «ricevono sotto porta e non tirano e la rimandano al compagno indietro per ricostruire
 // l'azione»; sonda, 8 partite tra computer: chi riceveva entro 5 m dalla porta, escluso il centroboa, la ridava indietro 58 volte su 100
 // e tirava 19). Chi riceve entro «distanza» m con angolo almeno «angolo» e la linea di tiro libera (corridoio «corridoio» m verso uno dei
