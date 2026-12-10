@@ -16,7 +16,7 @@ import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
+import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -1093,7 +1093,6 @@ export function aiShoot(p,power,lob,altrimenti){
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
-  globalThis.__fontePassaggio?.(p,m,new Error().stack);      // DIAGNOSI TEMPORANEA
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<rischio;
@@ -1187,6 +1186,9 @@ export function intensitaContrastoFinale(p,c,lato,palla){
 // nuota con la palla verso il perimetro libero (via dall'angolo e dal difensore, al massimo SBLOCCO.metri m da dove era) e il compagno
 // vicino del perimetro gli va incontro (attackTarget); dopo SBLOCCO.forza s tira se è vicino con la linea libera, altrimenti passa al
 // compagno con il corridoio meno rischioso, fino a SBLOCCO.rischio. Il centroboa ha le sue regole (lotta, girata, scarico).
+// v1.20 (PASSAGGI_SCOPO, SBLOCCO): se il passaggio migliore è l'ala che da lì non tira né serve il centroboa, chi ha la palla la tiene
+// (si sposta e chiama il compagno con sbloccaPortatore; trattenuto, si prende il fallo con cercaFallo) fino a SBLOCCO.forza s
+function aspettaVicolo(p,m){ return !p.freeThrow&&!tiroLiberoVietato(p)&&centroAttacco(p.team)!==p&&ball.holdTime<SBLOCCO.forza&&passaggioVicolo(p,m); }
 function sbloccaPortatore(p,dt,dGoal,piano,slot){
   const t=p.team, S=SBLOCCO, gx=goalX(t);
   if(manUp(t)||p.isGK||p===ctrl||centroAttacco(t)===p||p.freeThrow||tiroLiberoVietato(p)||slot.unoZero||contropiede(t)||
@@ -1197,7 +1199,7 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
   s.controllo-=dt;
   if(s.controllo<=0){
     s.controllo=0.25;
-    s.libero=!!bestPassTarget(p,false);
+    const m=bestPassTarget(p,false); s.libero=!!m&&!passaggioVicolo(p,m);      // l'ala senza scopo non è un passaggio (PASSAGGI_SCOPO)
     if(!s.libero){
       // verso il perimetro libero: a 6 m dalla porta, più al centro; e via dal difensore più vicino
       let o=null,od=99; for(const q of other(t).players){ if(q.excluded||q.isGK) continue; const d=dist(q,p); if(d<od){ od=d; o=q; } }
@@ -1436,7 +1438,7 @@ export function aiCarrier(p,dt){
       const dP=p.pressatoDa, scarico=!sottoPressione||!dP||((m.x-p.x)*(p.x-dP.x)+(m.z-p.z)*(p.z-dP.z))>0;
       // in ripartenza (v0.54) la palla va avanti: indietro solo se pressati
       const avanti=!contropiede(t)||sottoPressione||press<1.25||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1;
-      if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita||vantaggio)&&scarico&&avanti){ aiPass(p,m); return; }
+      if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita||vantaggio)&&scarico&&avanti&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
     }
   }
   if(sbloccaPortatore(p,dt,dGoal,piano,slot)) return;      // v1.20 (SBLOCCO): marcato stretto senza passaggi, non resta fermo
@@ -1518,6 +1520,6 @@ export function aiCarrier(p,dt){
       if((p.fakeCount||0)<f.max&&piano.chiusura>RA.chiusura){ p.fakeUsed=true; p.shootNext=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
       p.motivoTiro='libero'; aiShoot(p,0.6+rnd()*0.35,false); return;
     }
-    const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)){ aiPass(p,m); return; }
+    const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
   }
 }

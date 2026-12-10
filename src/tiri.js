@@ -293,21 +293,31 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
 // indietro), anche quando chi passa è contrastato: il divieto di ridarla subito a chi
 // l'ha passata (penalitaRitorno) spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti; chi è oltre il perimetro riceve solo se
 // non c'è altro (tranne per chi esce da un contrasto). Non conta per il centroboa, l'uomo libero davanti, il taglio pronto e in transizione.
+function alaVicolo(p,m,aperto,dg){
+  const t=p.team, gx=goalX(t), PS=PASSAGGI_SCOPO, posto=numeroPosizione(postoAttacco(m));
+  if(posto!==1&&posto!==5) return false;
+  const tiro=aperto>PS.tiroSpazio&&Math.abs(gx-m.x)/Math.max(0.1,dg)>PS.tiroAngolo;
+  const c=centroAttacco(t), dc=c&&difensoreCentro(c);
+  const servizio=!!c&&c!==m&&c!==p&&!c.excluded&&attesaCentro(t,false)>=PS.boa&&leggiCentro(c,dc,m).ricevibile&&!leggiCentro(c,dc,p).ricevibile;
+  return !tiro&&!servizio;
+}
 function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
   const t=p.team, gx=goalX(t), PS=PASSAGGI_SCOPO;
   if(interno||palese||taglio||Math.abs(gx-p.x)>9||contropiede(t)) return 0;
   const contrastato=press<RITMO_ATTACCO.pressione&&p.pressatoUntil>game.time;
-  let costo=0;
-  const posto=numeroPosizione(postoAttacco(m));
-  if(posto===1||posto===5){
-    const tiro=aperto>PS.tiroSpazio&&Math.abs(gx-m.x)/Math.max(0.1,dg)>PS.tiroAngolo;
-    const c=centroAttacco(t), dc=c&&difensoreCentro(c);
-    const servizio=!!c&&c!==m&&c!==p&&!c.excluded&&attesaCentro(t,false)>=PS.boa&&leggiCentro(c,dc,m).ricevibile&&!leggiCentro(c,dc,p).ricevibile;
-    if(!tiro&&!servizio) costo+=PS.vicolo;
-  }
+  let costo=alaVicolo(p,m,aperto,dg)?PS.vicolo:0;
   const fuori=Math.abs(gx-m.x)-PS.lontano;
   if(fuori>0&&!contrastato&&Math.abs(gx-m.x)>Math.abs(gx-p.x)) costo+=fuori*PS.indietro;
   return costo;
+}
+// v1.20: il passaggio scelto è un vicolo cieco (l'ala che da lì non tira né serve il centroboa)? Contro il pressing a uomo era spesso
+// l'unica linea libera e la palla ci andava lo stesso (sonda, 2 partite: 56 dei 69 passaggi tra 1-2 e 4-5 dalla circolazione): chi ha
+// la palla allora la tiene, si sposta e chiama il compagno (ia.js, SBLOCCO) o si prende il fallo, fino a SBLOCCO.forza s.
+export function passaggioVicolo(p,m){
+  const t=p.team, gx=goalX(t);
+  if(!m||manUp(t)||p.isGK||m.isGK||(t.human&&!game.autoplay)||Math.abs(gx-p.x)>9||contropiede(t)||centroAttacco(t)===m||m.cut&&entrataPronta(m)) return false;
+  if(laneClear(p,m.x,m.z,t,0.55)&&passLaneRisk(p,m)<OCCASIONE_PALESE.rischio&&liberoDavanti(m)) return false;
+  return alaVicolo(p,m,openness(m),Math.hypot(gx-m.x,m.z));
 }
 const passanteVista=new Vector3(),riceventeVista=new Vector3();
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
