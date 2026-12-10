@@ -3,7 +3,8 @@
 - Passaggi del computer scelti da apertura, distanza, rischio e penalità del ritorno subito a chi l'ha passata (v0.94) → in più un
   costo dello scopo (`PASSAGGI_SCOPO`): l'ala (posti 1 e 5) riceve solo se da lì tira o serve il centroboa che chi passa non può
   servire, quando l'azione è pronta per la palla al centro; un passaggio a chi è oltre 8,5 m dalla porta costa 0,9 punti per metro.
-  La penalità del ritorno spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti: 42% dei passaggi tra 1-2 e 4-5.
+  La penalità del ritorno spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti: 42% dei passaggi tra 1-2 e 4-5. Se l'ala
+  senza scopo resta l'unica linea libera (pressing a uomo), chi ha la palla la tiene fino a 2,8 s invece di passarla subito.
 - Sostituto del cambio volante servito da 10,5 m dalla porta (v0.82) → da 8,5 m, anche nei passaggi che fanno partire blocchi,
   entrate e appoggi degli schemi (prima solo nella circolazione). Il segno del cambio non si cancella più a 10,5 m (la difesa lo
   marca da lì come prima).

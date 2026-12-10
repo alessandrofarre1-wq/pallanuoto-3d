@@ -11,7 +11,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   di 1,8 m, angolo almeno 0,4) né servire il centroboa che chi passa non può servire, quando l'azione è pronta per la palla al centro
   (vantaggio di `CENTRO_ATTESA` almeno 0,5), costa 3,5 punti, anche se chi passa è contrastato; chi è oltre 8,5 m dalla porta costa
   0,9 punti per metro, tranne che per chi esce da un contrasto; non valgono per centroboa, uomo libero davanti, taglio pronto e
-  transizione. Sostituto del cambio volante: riceve solo a 8,5 m dalla porta, anche nei passaggi degli schemi (`sostitutoLontano`).
+  transizione. Se il passaggio scelto resta un vicolo cieco (contro il pressing a uomo è spesso l'unica linea libera), chi ha la palla
+  la tiene fino a 2,8 s: si sposta, chiama il compagno o si prende il fallo (`passaggioVicolo`, `aspettaVicolo`). Sostituto del
+  cambio volante: riceve solo a 8,5 m dalla porta, anche nei passaggi degli schemi (`sostitutoLontano`).
   Portatore bloccato (`SBLOCCO`, `sbloccaPortatore` in `ia.js`): dopo 1,2 s senza passaggi nuota verso il perimetro (mai dentro i
   2,3 m) e chiama il compagno più vicino, che gli va incontro a 2,8 m (`appoggioChiesto`); dopo 2,8 s tira se è entro 8 m, libero e
   con la linea, altrimenti passa con rischio fino a 0,42; l'attesa degli schemi automatici (P, entrata) dura al massimo 2,2 s.
