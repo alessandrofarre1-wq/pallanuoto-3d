@@ -17,7 +17,7 @@ import { diSchiena, shotKind } from './tiri.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CON_PALLA, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -42,6 +42,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // con la palla davanti alla testa si nuota al 93% (prima 85%).
   base*=STANCO+(1-STANCO)*p.stamina;
   if(hold) base*=CON_PALLA;
+  // v1.19 (LOTTA_FORZA): nel duello al centro il più forte frena l'altro: il marcatore aggira più piano un centroboa forte, il
+  // centroboa (anche nella girata) si sposta più piano contro un marcatore forte
+  if(fight.active&&fight.forza){ if(p===fight.def) base*=1-LOTTA_FORZA.aggira*Math.max(0,fight.forza); else if(p===fight.boa) base*=1-LOTTA_FORZA.aggira*Math.max(0,-fight.forza); }
   if(p.charging||(p.act&&!p.act.done&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')) base*=0.35;
   // Corpo verticale ↔ orizzontale: il passaggio è rapido e frequentissimo (ci si alza per ricevere, passare, tirare, guardare,
   // e si riparte subito): circa un quarto di secondo per alzarsi, un decimo in più per distendersi.
@@ -165,8 +168,11 @@ export function separate(fermi=null){
     const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz);
     if(d>=R||d<0.0001) continue;
     const fa=fermi?.has(a),fb=fermi?.has(b);if(fa&&fb)continue;
-    const nx=dx/d, nz=dz/d, push=(R-d)/(fa||fb?1:2);
-    if(!fa){a.x-=nx*push; a.z-=nz*push;}if(!fb){b.x+=nx*push;b.z+=nz*push;}
+    // v1.19 (LOTTA_FORZA): tra il centroboa e il suo marcatore il più forte cede meno posizione nel contatto (prima metà e metà)
+    const duello=opp&&fight.active&&fight.forza?(fight.boa===a&&fight.def===b?1:fight.boa===b&&fight.def===a?-1:0):0;
+    const quota=duello?0.5*(1-LOTTA_FORZA.posizione*fight.forza*duello):0.5;
+    const nx=dx/d, nz=dz/d, pa=fb?R-d:(R-d)*quota, pb=fa?R-d:(R-d)*(1-quota);
+    if(!fa){a.x-=nx*pa; a.z-=nz*pa;}if(!fb){b.x+=nx*pb;b.z+=nz*pb;}
     if(opp){   // un avversario davanti fa resistenza: si perde la velocità verso di lui e si deve girargli attorno
       // chi ha la palla e nuota dritto addosso al difensore fa fallo in attacco (sfondamento); si decide una volta per contatto
       if(game.state==='play'&&(ball.holder===a||ball.holder===b)&&!(fight.active&&(fight.boa===a||fight.boa===b))){

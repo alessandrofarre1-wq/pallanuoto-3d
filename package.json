@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.18.0",
+  "version": "1.19.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -72,6 +72,7 @@
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",
+    "boa-passaggi": "node tests/boa-passaggi-v119.mjs",
     "tattica": "node tests/tattica-v041.mjs",
     "strategie": "node tests/strategie-v041.mjs",
     "nuoto": "node tests/nuoto-v044.mjs",

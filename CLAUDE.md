@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.18). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.19). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -95,12 +95,13 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Tiro 20-25 m/s, frusta 166-189 ms, gomito alto, mancini allo specchio; posa Plask di Ale per tiro standard e tenuta (bacino al
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
-- Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo; presa alla mano.
+- Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; marchio di fabbrica per giocatore (verso, larghezza, braccio); nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
   parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`),
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
-- Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti.
+- Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
+  lotta al centro viva (`LOTTA_VIVA`).
 - Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili (v1.07); salta sulla finta dietro la testa. Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.
@@ -111,7 +112,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   nessuno scambio di lato tra compagni alla stessa altezza (v1.14). Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 metri, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
   (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
-  muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta.
+  muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
   pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
@@ -134,7 +135,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-**Lista unica del lavoro: `docs/proposte/lista-completa.md`** (consegna, spunti di Ale A-K, nota di Codex, punti di Claude, con
-l'ordine e lo stato); aggiornarla a ogni versione. Fino alla v1.17 tutto unito (PR #100); v1.18 H in PR. Ordine confermato da Ale
-il 9/12: v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche opzione del replay ed esultanza
-del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.
+**Lista unica del lavoro: `docs/proposte/lista-completa.md`** (consegna, spunti A-K, Codex, punti di Claude, ordine e stato);
+aggiornarla a ogni versione. Fino alla v1.18 tutto unito (PR #101); v1.19 04/09/05 in PR. Ordine di Ale (9/12): v1.20
+tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche replay breve ed esultanza del portiere), E in parallelo
+con l'ok alle voci. Da Ale: provare il Backbone.

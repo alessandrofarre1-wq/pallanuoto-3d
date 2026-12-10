@@ -1,3 +1,25 @@
+## v1.19 — boa, passaggio e gioco senza palla (punti 04, 09, 05), lotta al centro disegnata
+
+- Rischio del passaggio calcolato con una sola velocità, 8,5 + 3,5 × Passaggio (circa 10,9 m/s) → con il tempo di volo del
+  passaggio che partirebbe davvero (`tempoVoloPassaggio`: teso 11-15,5 m/s, morbido 6,5-9 m/s, morbido alla boa marcata). Misura
+  di partenza: tesi veri 14,6 m/s, morbidi 8,3 m/s (654 passaggi in 3 partite).
+- Cono ambiguo della mira sul touch di 10° (scarto 8°) uguale per tutti → 11° (scarto 9°) per il centroboa in parità quando la mira
+  si allontana di oltre 4° dal compagno puntato (`MIRA_PASSAGGIO.conoBoa`, `scartoBoa`, `precisoBoa`); gli altri compagni restano a
+  10°. Coni più larghi (16°) servivano la boa ancora di più ma la prova `mira-passaggi` (mira esatta almeno 90%) scendeva sotto.
+- Blocco: se il tagliante riceveva durante il blocco, il bloccante usciva verso il punto scelto all'avvio, dalla stessa parte del
+  taglio → l'uscita si rilegge in quel momento (`scegliUscitaBlocco`), lontano da chi ha la palla e con la linea libera.
+- Duello centroboa–marcatore fatto solo di geometria (posizione, anticipo, vantaggio della lettura): un centroboa di Forza 96 vinceva
+  quanto uno di 60 → la forza (Forza, peso, equilibrio, specialità; `LOTTA_FORZA`) pesa su espulsioni guadagnate, falli in attacco,
+  palle rubate e girata; nel contatto il più forte cede meno posizione (prima metà e metà) e frena l'altro. Conta la differenza dal
+  duello solito (+0,34): con il vantaggio grezzo le espulsioni salivano da 11,6 a 14,0 a squadra.
+- Lotta al centro disegnata con i due corpi fermi uno accanto all'altro a 0,8-0,95 m e le braccia giù (Ale: «molto scattose [...]
+  sono praticamente immobili») → corpi disegnati più vicini (fino a 45 cm tra i colli), mani sul corpo dell'avversario, spinte e
+  ondeggiamento (`LOTTA_VIVA`, `grafica/lotta-vista.js`); la spinta della lotta sul busto è smussata (prima saltava fino a 8 cm in
+  un fotogramma tra schiena e faccia). Solo disegno: la partita non cambia.
+- Due punti di Claude della v1.09 assegnati alla v1.19 (giri del fronte della fisica a 630°/s con lo sfarfallio tra disteso e dritto;
+  dieci uscite dal dorso con la testa che si sposta di 9-18 cm) → spostati alle rifiniture («poi»): la v1.19 ha preso la lotta al
+  centro chiesta da Ale.
+
 ## v1.18 — rigore arcade (spunto H)
 
 - Rigore con la regia TV unica, come il resto della partita → nel rigore con la squadra di Ale la camera va dietro il tiratore con la

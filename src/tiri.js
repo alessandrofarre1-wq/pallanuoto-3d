@@ -149,10 +149,13 @@ export function entrataPronta(m){
 }
 // Corridoio al tempo di arrivo: una diagonale lunga dà al difensore il tempo di entrarci.
 // Il rischio guida le scelte; intercetti e traiettoria restano quelli della fisica di gioco.
+// v1.19 (consegna, punto 09): il tempo di volo è quello del passaggio che partirebbe davvero (tempoVoloPassaggio: teso 11-15,5 m/s,
+// morbido 6,5-9 m/s, morbido alla boa marcata). Prima una sola velocità, 8,5 + 3,5 × Passaggio (circa 10,9 m/s), contro i 14,6 m/s
+// veri dei tesi e gli 8,3 dei morbidi (mediane su 654 passaggi in 3 partite, strumenti/sonda-rischio-passaggi.mjs).
 export function passLaneRisk(p,m){
   const dx=m.x-p.x,dz=m.z-p.z,L2=dx*dx+dz*dz,L=Math.sqrt(L2);
   if(L<0.1) return 1;
-  const speed=8.5+3.5*(p.st?.pas||0.7); let risk=0;
+  const speed=p.st?L/tempoVoloPassaggio(p,m):8.5+3.5*0.7; let risk=0;
   for(const o of other(p.team).players){
     if(o.excluded||game.time<o.stunUntil) continue;
     const u=((o.x-p.x)*dx+(o.z-p.z)*dz)/L2;
@@ -217,7 +220,7 @@ export function occasioneBoa(p,m=centroAttacco(p.team)){
   if(!lettura.ricevibile||!laneClear(p,m.x,m.z,p.team,S.corridoio)||passLaneRisk(p,m)>S.rischio)return false;
   const gk=other(p.team).players[0];
   if(gk&&!gk.excluded&&!gk.uscendo){
-    const dx=m.x-gk.x,dz=m.z-gk.z,verso=dx*(gk.vx||0)+dz*(gk.vz||0),tempo=Math.max(S.voloMinimo,dist(p,m)/(11+4.5*(p.st?.pas||.7)));
+    const dx=m.x-gk.x,dz=m.z-gk.z,verso=dx*(gk.vx||0)+dz*(gk.vz||0),tempo=Math.max(S.voloMinimo,tempoVoloPassaggio(p,m));      // v1.19: volo vero (morbido alla boa marcata)
     const portata=PRESA.portiere+S.portiereMargine+(verso>0?Math.min(S.portiereAnticipo,Math.hypot(gk.vx||0,gk.vz||0)*tempo):0);
     if(Math.hypot(dx,dz)<portata)return false;
   }
@@ -321,7 +324,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     // più libero spostato di 25-30°, o il centroboa entro 60° verso la porta, vinceva su quello puntato
     const s=c*MIRA_PASSAGGIO.direzione - d*MIRA_PASSAGGIO.distanza + (laneClear(p,m.x,m.z,p.team)?MIRA_PASSAGGIO.libero:0) + (boa&&versoPorta>0.55&&c>MIRA_PASSAGGIO.boaCono?MIRA_PASSAGGIO.boa:0);
     if(s>bs){ bs=s; best=m; angoloBest=Math.acos(clamp(c,-1,1)); distanzaBest=d; }
-    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1))});
+    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1)),centro:!manUp(p.team)&&centroAttacco(p.team)===m});
   }
   // Due compagni quasi in fila non si distinguono con il solo coseno: una
   // piccola imprecisione della levetta spediva la palla oltre la boa fino
@@ -329,7 +332,16 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
   // Non è una precedenza alla boa: vale per ogni atleta e non sostituisce
   // un puntamento chiaramente distinto, neppure per evitare un intercetto.
   if(best){
-    const M=MIRA_PASSAGGIO, ambigui=vicini.filter(q=>q.angolo<=M.conoVicino&&q.angolo<=angoloBest+M.scartoVicino&&
+    // v1.19 (consegna, punto 09): per il centroboa in parità il cono è più largo (conoBoa, scartoBoa). Con 10° la boa puntata con
+    // ±10° di errore riceveva il 77% delle volte e un compagno in fila dietro di lui la rubava nel 33% (strumenti/sonda-mira-boa.mjs,
+    // 2 partite); allargare il cono a tutti peggiorava la mira esatta sugli altri, e oltre 11° per la boa la prova mira-passaggi (mira
+    // esatta almeno 90%) scendeva a 90-87%: dall'ala la boa sta quasi sulla linea dell'ala opposta. Con 11°/9° e la mira precisa
+    // protetta: boa servita l'85%, rubata il 21%, mira esatta sugli altri 88% come prima.
+    // Chi punta con precisione il compagno dietro la boa (entro precisoBoa) lo serve: cono e scarto della boa crescono da quelli di
+    // tutti ai suoi solo quando la mira si allontana dal compagno puntato (prova mira-passaggi: mira esatta almeno 90%).
+    const M=MIRA_PASSAGGIO, k=M.precisoBoa>0?clamp(angoloBest/M.precisoBoa,0,1):1;
+    const conoBoa=M.conoVicino+(M.conoBoa-M.conoVicino)*k, scartoBoa=M.scartoVicino+(M.scartoBoa-M.scartoVicino)*k;
+    const ambigui=vicini.filter(q=>q.angolo<=(q.centro?conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?scartoBoa:M.scartoVicino)&&
       q.d<=distanzaBest/M.rapportoVicino&&distanzaBest-q.d>=M.metriVicino);
     if(ambigui.length){ ambigui.sort((a,b)=>a.d-b.d||a.angolo-b.angolo); best=ambigui[0].m; }
   }
@@ -344,7 +356,8 @@ export { PASSAGGI };
 // volerlo; contando solo la direzione 79% e 6% (quando due compagni sono quasi in fila decide il più allineato). La precedenza
 // al centroboa della v0.55 è superata: il centro si serve puntandolo.
 export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1,
-  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2 };
+  conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2, conoBoa:11*Math.PI/180, scartoBoa:9*Math.PI/180,
+  precisoBoa:4*Math.PI/180 };
 // v0.79 (Ale): che passaggio fare, morbido sull'acqua o alto e teso (PASSAGGI in taratura.js). d = lunghezza del passaggio
 export function tipoPassaggio(p,m,d){
   if(manUp(p.team)) return 'teso';                                          // uomo in più

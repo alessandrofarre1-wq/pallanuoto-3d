@@ -108,7 +108,9 @@ function aggiornaBlocco(t){
     t.blocco=null;return;
   }
   if(b.fase==='blocco'){
-    if(!b.entrante.cut){b.fase='uscita';b.fino=game.time+M.uscitaDurata;return;}
+    // v1.19 (consegna, punto 05): il tagliante ha ricevuto prima della sosta. Il punto d'uscita scelto all'avvio era dalla stessa
+    // parte del taglio: si rilegge ora, lontano da chi ha la palla e con la linea di passaggio libera (scegliUscitaBlocco).
+    if(!b.entrante.cut){b.fase='uscita';b.fino=game.time+M.uscitaDurata;b.uscita=scegliUscitaBlocco(t,b);b.riprovaUscita=game.time+M.riprovaUscita;return;}
     // Il contatto è osservato sui corpi. Nessuno stun assegnato dal copione:
     // il difensore aggira il blocco o lo consegna al compagno con la normale IA.
     if(!b.fatto&&game.state==='play'&&dist(b.chi,b.su)<.85&&b.chi.contactT>0&&b.su.contactT>0){

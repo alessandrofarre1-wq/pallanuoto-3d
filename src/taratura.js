@@ -362,6 +362,18 @@ export const CENTRO_SENZA_PALLA={ espulsione:0.07, inArrivo:0.9, fallo:0.18, con
 // svantaggio = fallo in attacco del centroboa; ruba + spinta × svantaggio = palla rubata dal difensore. v0.64: contro 0,14 → 0,45,
 // ruba 0,08 → 0,14.
 export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.45, controSpinta:0.3, ruba:0.14, rubaSpinta:0.25 };
+// LOTTA_FORZA (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; prima la lotta era solo geometria e
+// un centroboa di Forza 96 vinceva quanto uno di 60). Spinta di ciascuno, 0-1: Forza pesata («forza»), peso del corpo tra 85 e 115 kg
+// («peso»), equilibrio = elevazione di tiri.js (Forza, Resistenza, stanchezza; «equilibrio»), più «specialista» per il centroboa
+// vero e per il difensore centrale vero (ruolo nel database). Il vantaggio di forza è la differenza × «scala», tra −1 e 1, e
+// moltiplica: espulsioni guadagnate e falli in attacco (con e senza palla), palle rubate, probabilità di girata; nel contatto il più
+// forte cede meno posizione («posizione»: quota della spinta di separazione) e frena l'altro («aggira»: il marcatore che gira attorno
+// a un centroboa forte, il centroboa che si sposta o si gira contro un marcatore forte). Stime, non misure: nessuna fonte dà questi
+// numeri. «solito» = vantaggio medio del centroboa sul suo marcatore in partita (+0,34: il centroboa è quasi sempre più forte e più
+// pesante; 3 partite ITA–HUN): in partita conta la differenza da quel duello solito, così la media resta quella tarata (senza, le
+// espulsioni salivano da 11,6 a 14,0 a squadra; reale 11).
+export const LOTTA_FORZA={ forza:0.5, peso:0.25, equilibrio:0.25, specialista:0.08, scala:2.5, solito:0.34,
+  espulsione:0.5, contro:0.5, ruba:0.6, girata:0.5, posizione:0.35, aggira:0.3 };
 // ARBITRI (v0.45, manuale arbitri FINA 2019-21 adattato al regolamento World Aquatics 2026): palleggio = probabilità di espulsione
 // per il fallo su chi palleggia; interferenza = per chi resta entro 1 m da chi batte il tiro libero. v0.64: palleggio 0,35 → 0,28.
 // v1.06: palleggio 0,28 → 0,13 (5,1 espulsioni a squadra per fallo su chi palleggia, più di tutte quelle non al centro reali, 3,7;

@@ -21,6 +21,7 @@ import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
+import { lottaViva } from './lotta-vista.js';
 //<POSE>
 export const L1=0.30, L2=0.29;
 export function ik(S,H,l1,l2,hint){
@@ -340,7 +341,7 @@ function lottaVista(p){
 }
 // regola generale: due giocatori più vicini di CORPI_MIN (centro a centro) allontanano ciascuno la propria parte alta di metà della
 // differenza, nel sistema del giocatore. Così testa, spalle e braccia non si fondono anche quando il gioco li mette molto vicini.
-export const CORPI_MIN=0.56;
+export const CORPI_MIN=0.56, SPINTA_SMUSSO=9;      // v1.19: velocità (1/s) con cui la spinta della lotta cambia
 function separaVista(p){
   let sx=0, sz=0;
   for(const q of allPlayers){ if(q===p||q.excluded) continue;
@@ -351,7 +352,13 @@ function separaVista(p){
 }
 function inclinazioneVerticale(p,T,dt){
   const L=lottaVista(p), sep=separaVista(p);
-  p.lottaSpinta=L||sep?[(L?L.sx:0)+(sep?sep[0]:0),(L?L.sz:0)+(sep?sep[1]:0)]:null;
+  // v1.19 (Ale: «molto scattose»): la spinta verso l'avversario cambia con gradualità. La distanza minima passa da LOTTA.schiena a
+  // LOTTA.faccia quando uno dei due smette di avere l'altro alle spalle, e la parte alta del corpo saltava fino a 8 cm in un
+  // fotogramma (sonda-lotta-vista: testa del marcatore oltre 4 cm in un fotogramma 24 volte al minuto, gli altri 1,7)
+  // (la separazione tra corpi resta immediata: è quella che li tiene fuori l'uno dall'altro)
+  const P=p.lottaSmussata||[0,0], ks=1-Math.exp(-dt*SPINTA_SMUSSO), Lx=P[0]+((L?L.sx:0)-P[0])*ks, Lz=P[1]+((L?L.sz:0)-P[1])*ks;
+  p.lottaSmussata=L||Math.hypot(Lx,Lz)>1e-4?[Lx,Lz]:null;
+  p.lottaSpinta=p.lottaSmussata||sep?[Lx*!!p.lottaSmussata+(sep?sep[0]:0),Lz*!!p.lottaSmussata+(sep?sep[1]:0)]:null;
   // Al fischio si alzano soltanto gli attori del fallo; gli altri conservano l'assetto utile al movimento.
   const tiro=ball.holder===p&&(p.charging||(p.act&&!p.act.done)), voluta=game.state!=='play'&&!puoMuoversiSuFallo(p)?0:L&&!tiro?L.iv:p.isGK?INCLINA_VERT.portiere:(T.alzato||tiro)?INCLINA_VERT.gesto:T.marca?INCLINA_VERT.marca:INCLINA_VERT.base;
   const k=1-Math.exp(-dt*6); p.inclVert=(p.inclVert??voluta)+(voluta-(p.inclVert??voluta))*k; return p.inclVert;
@@ -877,7 +884,9 @@ export function updateRig(p,dt,t){
   const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
   const gestoVista=preparaGestoVista(p,attoDisegnato(p,ball.holder===p),ball.holder===p,game.time,dt,t,resetVista);
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
-  const vista=articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt);
+  // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
+  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt),T,t,dt);
+  if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
   const Jv=parataCondivisa?vista:raccordaGestoVista(gestoVista,vista,T);
   // BRACCIA SENZA SCATTI (v0.56, Ale: «i passaggi sembrano calamitati»): le pose aggiunte solo nel disegno (palla protetta, palla in
   // acqua del centroboa, accompagnamento) cambiavano di colpo quando cambiava la situazione, e la palla in mano saltava fino a
