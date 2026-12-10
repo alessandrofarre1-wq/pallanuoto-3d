@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.17** (Claude Code, 10/12/2026) — tattica solo nella scheda Tattica (in campo si chiamano solo gli schemi A/B/C/P), tasto a comparsa per la Zona a M o il Rientro quando il centroboa passa davanti, menu con statistiche, cambi e tattica a fine tempo e nel time-out: [rapporto](versioni/v117-tattica-menu.md).
 - **v1.16** (Claude Code, 9/12/2026) — transizioni come le vuole Ale: con una superiorità chiara si va in porta su tre corsie, senza la prima linea scatta ai 2 metri, la palla la aspetta e la transizione finisce con tutti ai posti dell'attacco schierato (mezzi a 5,5 m, punto a 7 m). [Rapporto](versioni/v116-transizioni.md)
 - **v1.15** (Claude Code, 9/12/2026) — CI più veloce: 23 job che girano insieme scelti dai file toccati, costruzione una volta sola, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI; da 47,5 a 8,3 minuti. [Rapporto](versioni/v115-ci-veloce.md).
 - **v1.14** (Claude Code, 9/12/2026) — ripartenza sugli schemi di apertura anche con un cambio volante in corso, corsie prese subito e nessuno scambio di lato tra compagni alla stessa altezza (spunto K e punto 08), striscioni senza città. [Rapporto](versioni/v114-ripartenza-aperture.md).

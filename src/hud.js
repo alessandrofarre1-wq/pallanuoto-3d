@@ -2,6 +2,7 @@
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
 import { dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
+import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
 import { bip } from './audio.js';
 import { aggiorna as aggiornaCronaca } from './cronaca.js';
 import { ball, ctrl, fight, game, teams } from './stato.js';
@@ -34,6 +35,7 @@ export function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+
 export function updateHUD(){
   aggiornaPulsanteCambi();      // pulsante CAMBI: cambio consigliato, in corso o in attesa
   aggiornaChiamate();
+  aggiornaEmergenzaVista();
   $('scA').textContent=teams[0].score; $('scB').textContent=teams[1].score;
   const serie=game.rigoriFinali;
   $('period').textContent=serie?'RIG':game.period+'°T';
@@ -117,7 +119,7 @@ export function updateHUD(){
     fb.style.left=(v>=0?50:50+v*50)+'%'; fb.style.width=(Math.abs(v)*50)+'%';
     fb.style.background=v>=0?fight.boa.team.css:fight.def.team.css;
   } else fe.style.display='none';
-  const hum=teams[0], ai=teams[1], atk=game.possTeam===hum;
+  const hum=teams[0], atk=game.possTeam===hum;
   const piano=atk?(etichettaChiamata(hum)||hum.schema?.nome||null):null;
   // uomo in più (v0.44): la barra mostra i tre schemi scelti; si apre da sola all'inizio di ogni superiorità (un tocco per chiamarlo)
   const up=atk&&manUp(hum)&&game.state==='play';
@@ -125,7 +127,7 @@ export function updateHUD(){
   if(up&&hum.uomoPossT!==uomoAperto){ uomoAperto=hum.uomoPossT; uomoChiudi=game.time+5; apriSchemi(true); }
   if(up&&TOUCH&&uomoChiudi!=null&&game.time>=uomoChiudi){ uomoChiudi=null; if(!hum.uomo) apriSchemi(false); }
   if(!up){ uomoAperto=null; uomoChiudi=null; }
-  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-'):'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay)+'|'+ai.defPlay+ai.atkPlay+'|'+schemiAperti+'|'+piano;
+  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-')+'|'+schemiAperti:'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay+(hum.difesaBase??''))+'|'+piano;
   if(key!==tacKey&&up){
     tacKey=key;
     const lista=schemiUomo(hum), cur=hum.uomo?hum.uomo.schema:null;
@@ -141,23 +143,26 @@ export function updateHUD(){
     $('tac').innerHTML=h;
   } else if(key!==tacKey){
     tacKey=key;
-    const names=atk?ATK:DEFN, cur=atk?hum.atkPlay:hum.defPlay;
-    // barra degli schemi: su telefono è chiusa (si vede solo lo schema in uso) e si apre con un tocco
-    let h;
-    // chiusa si vede solo il proprio schema (lo schema avversario si legge aprendo la barra: in gioco non serve sempre)
-    if(!schemiAperti) h='<span class="chip on" data-apri="1"></span>';
-    else {
-      h=`<span class="chip lab" data-apri="1">${atk?'ATTACCO':'DIFESA'}${TOUCH?' ▴':''}</span>`;
-      names.forEach((n,i)=>{ h+=`<span class="chip${i===cur?' on':''}" data-i="${i}">${i+1} ${n}</span>`; });
-      h+=`<span class="chip lab">${ai.short}: ${(atk?DEFN[ai.defPlay]:ATK[ai.atkPlay]).toLowerCase()}</span>`;
-    }
-    $('tac').innerHTML=h;
-    if(!schemiAperti){
-      const chip=$('tac').firstElementChild;
-      chip.textContent=`${atk?'ATT':'DIF'}: ${piano||names[cur]} ▾`;
-      chip.title=piano||names[cur];
-    }
+    // v1.17 (spunto C di Ale): in parità attacco e difesa si scelgono solo nella scheda Tattica. Qui resta il piano in uso, che apre
+    // la scheda (gioco in pausa); in campo si chiamano gli schemi A, B, C e P e, se il centroboa passa davanti, la difesa di emergenza.
+    const testo=atk?(piano||ATK[hum.atkPlay]):hum.difesaBase!=null?`${(EMERGENZE[hum.defPlay]||{nome:DEFN[hum.defPlay]}).nome} · emergenza`:DEFN[hum.defPlay];
+    $('tac').innerHTML=`<span class="chip on" data-tattica-campo="1" role="button" title="Cambia la tattica: si apre la scheda Tattica"></span>`;
+    $('tac').firstElementChild.textContent=`${atk?'ATT':'DIF'}: ${testo} ›`;
   }
+}
+
+// v1.17: tasto a comparsa della difesa di emergenza (emergenza-boa.js), in basso al centro come le chiamate dell'attacco
+let emergenzaKey='';
+function aggiornaEmergenzaVista(){
+  const el=$('emergenzaBoa'); if(!el) return;
+  const q=emergenzaOfferta(teams[0]), visibile=q!=null;
+  el.hidden=!visibile; document.body.classList.toggle('emergenza-visibile',visibile);
+  const stato=$('tCambi')?.dataset.stato;
+  el.classList.toggle('sopra-cambi',stato==='consiglio'||stato==='corso');
+  if(!visibile||emergenzaKey===String(q)) return;
+  emergenzaKey=String(q);
+  el.querySelector('b').textContent=EMERGENZE[q].nome;
+  el.setAttribute('aria-label',`Centroboa davanti: ${EMERGENZE[q].nome}, ${EMERGENZE[q].dettaglio}`);
 }
 
 function aggiornaChiamate(){

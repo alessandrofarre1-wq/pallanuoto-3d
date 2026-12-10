@@ -17,6 +17,11 @@ const DIFESE=[
   ['Pressing · vicino al tuo uomo','Marcature strette e anticipo sul centroboa. Rischi le entrate alle spalle.'],
   ['Zona a M · due linee compatte','Due linee davanti alla porta e un solo aiuto sul centro. Concede il tiro da fuori.']
 ];
+// v1.17 (spunto C di Ale): la difesa del tasto che compare in campo quando il centroboa avversario passa davanti al marcatore
+const EMERGENZE=[
+  [3,'Zona a M · chiudi il centro','Due linee davanti alla porta: il centro torna coperto, concedi il tiro da fuori.'],
+  [1,'Rientro · aiuto sul centroboa','Un compagno rientra sul centroboa e poi torna sul suo uomo.']
+];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ruolo = (i,superiorita=false) => nomePosizione(i,superiorita);
 const X = z => 120+z*12, Y = d => 13+d*13;
@@ -79,8 +84,8 @@ function stessaStrategia(a,b){
   if(!a||!b) return false;
   return ['id','nome','attacco','superiorita','entrata','passaggi','aiuti'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
 }
-function carta(tipo,indice,titolo,testo,svg,attiva,extra=''){
-  return `<button type="button" class="tattica tp-carta${attiva?' on':''}${extra?' tp-personale':''}" data-tattica="${tipo}" data-schema="${indice}" aria-pressed="${attiva}"><span class="tp-miniatura" aria-hidden="true">${svg}</span><span class="tp-testo"><small>${attiva?'IN USO':extra||'SCEGLI ALLA RIPRESA'}</small><b>${esc(titolo)}</b><span class="tp-descrizione">${esc(testo)}</span></span></button>`;
+function carta(tipo,indice,titolo,testo,svg,attiva,extra='',etichette=['IN USO','SCEGLI ALLA RIPRESA']){
+  return `<button type="button" class="tattica tp-carta${attiva?' on':''}${extra?' tp-personale':''}" data-tattica="${tipo}" data-schema="${indice}" aria-pressed="${attiva}"><span class="tp-miniatura" aria-hidden="true">${svg}</span><span class="tp-testo"><small>${attiva?etichette[0]:extra||etichette[1]}</small><b>${esc(titolo)}</b><span class="tp-descrizione">${esc(testo)}</span></span></button>`;
 }
 
 export function renderTattichePausa(team){
@@ -90,13 +95,16 @@ export function renderTattichePausa(team){
   const base={posti:attuale.superiorita,palla:0},uomo=team.uomo,fase=uomo?.schema.fasi[uomo.fase]||base;
   const attacco=superiorita?sceltiUomo().map((schema,i)=>carta('uomo',i,schema.nome,`${schema.descrizione} ${schema.fasi.length} ${schema.fasi.length===1?'fase':'fasi'}.`,lavagna({schema:attuale,superiorita:true,faseSup:schema.fasi[0]}),uomo?.schema.id===schema.id)).join('')+carta('uomo',3,'Base della strategia',`Posti base, senza fasi. ${compitiUomo(base)}`,lavagna({schema:attuale,superiorita:true,faseSup:base}),!uomo):ATTACCHI.map(([titolo,testo],i)=>carta('attacco',i,titolo,testo,lavagna({schema:copiaSchema(PRESET[i])}),!personale&&attuale.id===PRESET[i])).join('');
   const prepartita=superiorita?'':carta('attacco','personale',`Piano prepartita: ${salvata.nome}`,compiti(salvata),lavagna({schema:salvata}),personale,'IL TUO PIANO');
-  const difesa=DIFESE.map(([titolo,testo],i)=>carta('difesa',i,titolo,testo,lavagna({schema:attuale,difesa:i}),team.defPlay===i)).join('');
+  const scelta=team.difesaBase??team.defPlay;      // con l'emergenza in corso resta in evidenza la difesa scelta
+  const difesa=DIFESE.map(([titolo,testo],i)=>carta('difesa',i,titolo,testo,lavagna({schema:attuale,difesa:i}),scelta===i)).join('');
+  const emergenza=EMERGENZE.map(([i,titolo,testo])=>carta('emergenza',i,titolo,testo,lavagna({schema:attuale,difesa:i}),(team.emergenza===1?1:3)===i,'',['SCELTA','SCEGLI'])).join('');
   const tagliante=team.players?.find(p=>p.cut),copertura=team.copertura?.chi;
   const dettaglio=superiorita?compitiUomo(fase):tagliante?`Entrata in corso: ${ruolo(tagliante.i)}.${copertura?` ${ruolo(copertura.i)} rimane alto a coprire.`:''}`:compiti(attuale);
   const helper=team.aiutoStato?.p;
   document.getElementById('tattichePausa').innerHTML=`
-    <p class="tp-nota">${superiorita?'Uomo in più: chiama uno dei tuoi schemi o torna alla base.':'Scegli come attaccare e come difendere.'}</p>
+    <p class="tp-nota">${superiorita?'Uomo in più: chiama uno dei tuoi schemi o torna alla base.':'Scegli come attaccare e come difendere. In campo chiami solo gli schemi.'}</p>
     <section class="scelte-tattiche tp-scelte"><h3><span>CON PALLA</span> ${superiorita?'Schemi del 6 contro 5':'Come costruire l’attacco'}</h3><div>${attacco}${prepartita}</div></section>
     <section class="scelte-tattiche tp-scelte"><h3><span>SENZA PALLA</span> Come proteggere la porta</h3><div>${difesa}</div></section>
+    <section class="scelte-tattiche tp-scelte tp-emergenza"><h3><span>CENTROBOA DAVANTI</span> Il tasto che compare in campo${team.difesaBase!=null?' · in uso adesso':''}</h3><div>${emergenza}</div></section>
     <details class="tp-dettaglio"><summary>Vedi la lavagna e i compiti attuali <span aria-hidden="true">＋</span></summary><div class="tp-lavagne"><figure><figcaption>Con palla · ${superiorita?`6 contro 5 · ${esc(uomo?.schema.nome||'Base della strategia')}${uomo?` · fase ${uomo.fase+1}/${uomo.schema.fasi.length}`:''}`:'Parità'}</figcaption>${lavagna({schema:attuale,superiorita,team,faseSup:superiorita?fase:null,precedente:superiorita&&uomo?.fase>0?uomo.schema.fasi[uomo.fase-1].posti:null})}<p>${esc(dettaglio)}</p></figure><figure><figcaption>Senza palla · ${esc(DIFESE[team.defPlay][0])}</figcaption>${lavagna({schema:attuale,difesa:team.defPlay})}<p>${esc(DIFESE[team.defPlay][1])}${helper?` Aiuto assegnato a ${esc(ruolo(helper.i))}.`:''}</p></figure></div><p class="tp-legenda">${superiorita?'Attacco 6 contro 5: numeri del 4–2 iniziale; seguono i giocatori nelle rotazioni. La difesa sotto usa la numerazione di parità.':'Formazione completa: destra e sinistra guardando la porta avversaria. Pos. 3 al centro in attacco, marcatore del centroboa in difesa.'} Pos. indica il posto, # il numero di calotta. ${[1,2,3,4,5,6].sort((a,b)=>numeroPosizione(a,superiorita)-numeroPosizione(b,superiorita)).map(i=>`<span>${esc(ruolo(i,superiorita))}</span>`).join('')}</p><p class="tp-chiave">Bianco: i tuoi posti · Cerchi vuoti: avversari · Giallo: palla e indicazioni. Le difese mostrano una situazione con palla alla Pos. 2 destra fuori: i posti si adattano alla palla. Con un espulso, la squadra passa alla difesa di inferiorità.</p></details>`;
 }

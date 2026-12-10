@@ -8,11 +8,12 @@ const DETTAGLI={
     pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.'],
     tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
       'Tiro libero dentro i 6 m: passa. Fuori puoi tirare subito, senza fermarti.'] } },
-  schemi:{ titolo:'Schemi e difese', righe:{
-    touch:['Tocca ATT o DIF in alto e scegli.','A, B, C e P compaiono in attacco quando non puoi servire il centroboa: tagli, entrata e blocco.'],
-    tastiera:['Attacco: Q Arco · W Entrata · E Incrocio · 4 Palla al boa.','Difesa: Q A uomo · W Zona · E Pressing · 4 Zona a M.'],
-    pad:['Attacco: ↑ Arco · → Entrata · ↓ Incrocio · ← Palla al boa.','Difesa: ↑ A uomo · → Zona · ↓ Pressing · ← Zona a M.'],
-    tutti:['Con l’uomo in più chiami i tuoi tre schemi.'] } }
+  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in campo restano gli schemi da chiamare
+  schemi:{ titolo:'Schemi', righe:{
+    touch:['A, B, C e P compaiono in attacco quando non puoi servire il centroboa: tagli, entrata e blocco.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],
+    tastiera:['Attacco: Q schema A · W B · E C · 4 o R P.','Difesa: Q prende la difesa di emergenza quando compare.','Uomo in più: Q W E i tuoi schemi, 4 la base.'],
+    pad:['Attacco: ↑ schema A · → B · ↓ C · ← P.','Difesa: ↑ prende la difesa di emergenza quando compare.','Uomo in più: ↑ → ↓ i tuoi schemi, ← la base.'],
+    tutti:['Attacco, difesa e difesa di emergenza (zona a M o rientro) si scelgono nella scheda Tattica: prima della gara, in pausa, tra i tempi e nel time-out.'] } }
 };
 let modoAttuale=null;
 function scegliModo(m){

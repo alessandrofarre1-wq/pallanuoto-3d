@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.16). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.17). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -70,7 +70,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli in un riquadro «i»;
   niente fonti né dati inutili per giocare (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio di tasti.
-  Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile.
+  Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile. Tattica solo nella sua scheda: in campo piano in uso (tocco
+  = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Replay del gol (v1.00/v1.04): rete 0,6 s, esultanza registrata in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre
   riprese (TV, linea di tiro, porta), 1,2 s di ripresa; 10,6 s, saltabili dall'esultanza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
@@ -83,8 +84,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s
   è controfallo (alza e tira). Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
-- Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E schemi; R/5
-  blocco; 4 boa; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
+- Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E/4 schemi A/B/C/P
+  (Q in difesa: emergenza sulla boa); R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
   Resto della tastiera e comandi del gamepad nella v1.21.
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
 - Stile libero a testa alta, palla spinta davanti alla testa; da fermi corpo inclinato, in nuotata orizzontale con onda; alzata in
@@ -112,7 +113,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta.
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
-  pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto.
+  pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
+  tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`, v1.17).
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
   espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
@@ -131,10 +133,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-v1.13 (F tiro libero dopo l'espulsione, G alza e tira, finte nella carica, L Comandi e testi) unita con la PR #96. Stati delle
-versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti della
-consegna, spunti di Ale A-K, nota di Codex sui repository, punti di Claude, con l'ordine proposto e lo stato); aggiornarla a ogni
-versione. v1.14 (K ripartenza e punto 08, striscioni senza città) unita con la PR #97. v1.15 (CI più veloce) unita con la PR #98; v1.16
-transizioni di Ale in PR. Ordine confermato da Ale il 9/12 («Va bene tutto»), spostato di due: v1.17 C/D, v1.18 H,
-v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche
-opzione del replay ed esultanza del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.
+Stati delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti
+della consegna, spunti di Ale A-K, nota di Codex, punti di Claude, con l'ordine e lo stato); aggiornarla a ogni versione. Fino
+alla v1.16 (transizioni di Ale) tutto unito, l'ultima con la PR #99; v1.17 C/D in PR. Ordine confermato da Ale il 9/12: v1.18 H,
+v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche opzione del replay ed esultanza del
+portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.

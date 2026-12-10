@@ -4,7 +4,7 @@ import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 // Dalla home a Italia–Ungheria in campo bastano tre tocchi (PARTITA VELOCE, CONTINUA, GIOCA). Indietro conserva le scelte.
 // Le funzioni di gioco sono quelle di prima: scegliSquadre, newMatch, togglePause, endMatch; cambia solo come si presentano.
 // Il menu si usa sia in verticale sia in orizzontale; la partita solo in orizzontale (main.js, stile.css).
-import { azzeraStatistiche } from './statistiche.js';
+import { azzeraStatistiche, stat } from './statistiche.js';
 import { initAudio } from './audio.js';
 import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './costanti.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
@@ -35,7 +35,7 @@ const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -49,6 +49,7 @@ export function vai(v,senzaStoria){
   if(v==='convocazione') disegnaConvocazione();
   if(v==='bacheca') disegnaBacheca();
   if(v==='tattiche') disegnaTattiche();
+  if(v==='intervallo') disegnaIntervallo();
   if(v==='squadre') disegnaSquadre();
   if(v==='squadre'||v==='torneo'||v==='impostazioni'){ aggiornaRiepilogoStrategia(); aggiornaRiepilogoUomo(); }
   if(v==='panchina') disegnaPanchina();
@@ -376,12 +377,59 @@ $('rigioca').onclick=()=>{ if(torneoAttivo){ partitaTorneo=null; apriMenu('torne
 export function togglePause(){
   if(game.state==='menu'||game.state==='over') return;
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
-  game.prevState=game.state; game.state='paused';
+  game.prevState=game.state; game.state='paused'; game.motivoPausa=null;
+  preparaPausa(); apriMenu('pausa');
+}
+function preparaPausa(){
   const rigori=game.rigoriFinali;
   $('pausaPunteggio').innerHTML=`<p class="soprattitolo">${torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'PARTITA SINGOLA'}</p><div class="pausa-squadre">${bandiera(teams[0].codice)}<b>${teams[0].short} <strong>${teams[0].score} – ${teams[1].score}</strong> ${teams[1].short}</b>${bandiera(teams[1].codice)}</div><div class="pausa-cronometri"><span><small>${game.period}° TEMPO</small><b>${fmt(game.clock)}</b></span><span><small>POSSESSO ${game.possTeam?.short||'—'}</small><b>${game.possTeam?Math.ceil(game.shot)+' s':'—'}</b></span>${rigori?`<span><small>SERIE DI RIGORI</small><b>${rigori.gol[0]} – ${rigori.gol[1]}</b></span>`:''}</div>`;
   $('pausaSalvataggio').textContent=torneoAttivo?'I risultati delle gare concluse sono salvati. Uscendo, questa gara ripartirà dall’inizio.':'Uscendo perderai questa gara. Puoi riprenderla finché resti in pausa.';
-  apriMenu('pausa');
 }
+// v1.17 (spunto C): dalla pillola della tattica in campo alla scheda Tattica, a gioco fermo; Indietro porta alla pausa
+export function apriTatticaInCampo(){
+  if(!['play','stop','countdown'].includes(game.state)) return;
+  togglePause(); vai('tattiche');
+}
+// MENU TRA I TEMPI E AL TIME-OUT (v1.17, spunto D di Ale: «tra un tempo e l'altro creiamo un menu di pausa che ti fa vedere le
+// statistiche della partita e che ti può permettere di fare dei cambi e cambiare la tattica. Lo stesso menu lo puoi far vedere quando
+// chiami il time-out»). Si apre da solo a inizio tempo (il conto alla rovescia parte alla ripresa, con i cambi liberi) e poco dopo il
+// fischio di ogni time-out, anche di quello del computer (in un time-out vero parlano tutti e due gli allenatori). Dalla pausa si
+// apre con «Statistiche». Non si apre nelle partite del computer da solo (regole.js, menuTempiAttivo).
+const TIMEOUT_MENU=1.7;      // secondi di gioco fermo che restano: si vedono prima il fischio e «Time-out»
+export function apriMenuTempi(){
+  const m=game.menuTempi; if(!m) return false;
+  const pronto=m.tipo==='tempo'?game.state==='countdown':game.state==='stop'&&game.timer<=TIMEOUT_MENU;
+  if(!pronto){ if(m.tipo==='tempo'||game.state!=='stop') game.menuTempi=null; return false; }
+  game.menuTempi=null; game.prevState=game.state; game.state='paused'; game.motivoPausa=m;
+  preparaPausa(); apriMenu('intervallo'); return true;
+}
+const RIGHE_STAT=[
+  ['Tiri · in porta',(s)=>`${s.tiri} · ${s.inPorta}`],
+  ['Parate',s=>s.parate],
+  ['Superiorità · gol',s=>`${s.superiorita} · ${s.superioritaGol}`],
+  ['Rigori · gol',s=>`${s.rigori} · ${s.rigoriGol}`],
+  ['Espulsioni',s=>s.espulsioni],
+  ['Palle rubate',s=>s.palleRubate],
+  ['Time-out rimasti',(s,t)=>t.timeouts]
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function marcatori(t){
+  const schede=t.rosa||t.players.map(p=>p.scheda).filter(Boolean);
+  const gol=schede.filter(g=>g.gol>0).sort((a,b)=>b.gol-a.gol||a.num-b.num);
+  return gol.length?gol.map(g=>`<span>#${g.num} ${esc(g.nome||'')}${g.gol>1?` <b>${g.gol}</b>`:''}</span>`).join(''):'<span class="iv-nessuno">—</span>';
+}
+function disegnaIntervallo(){
+  const m=game.motivoPausa, [a,b]=teams, [sa,sb]=stat.squadre;
+  const titolo=m?.tipo==='tempo'?`Fine ${game.period-1}° tempo`:m?.tipo==='timeout'?`Time-out ${m.squadra.short}`:`${game.period}° tempo · ${fmt(game.clock)}`;
+  $('intervalloTitolo').innerHTML=`<p class="soprattitolo">${esc(titolo.toUpperCase())}</p><div class="pausa-squadre">${bandiera(a.codice)}<b>${a.short} <strong>${a.score} – ${b.score}</strong> ${b.short}</b>${bandiera(b.codice)}</div>`;
+  $('intervalloStat').innerHTML=`<table class="iv-tabella"><thead><tr><th>${a.short}</th><th></th><th>${b.short}</th></tr></thead><tbody>${
+    RIGHE_STAT.map(([nome,f])=>`<tr><td>${f(sa,a)}</td><th scope="row">${nome}</th><td>${f(sb,b)}</td></tr>`).join('')
+  }<tr class="iv-marcatori"><td>${marcatori(a)}</td><th scope="row">Marcatori</th><td>${marcatori(b)}</td></tr></tbody></table>`;
+  $('riprendiIntervallo').querySelector('b').textContent=m?.tipo==='tempo'?`Inizia il ${game.period}° tempo`:'Riprendi';
+  $('intervalloAltro').hidden=!m;
+}
+$('riprendiIntervallo').onclick=()=>$('goBtn').click();
+$('intervalloAltro').onclick=()=>vai('pausa');
 // registro degli eventi (v0.44, scelta di Ale): si apre dal menu di pausa; chiudendolo si torna alla pausa
 $('vaiRegistro').onclick=()=>{ if(game.state==='paused') apriRegistro(); };
 function disegnaTattiche(){
@@ -395,12 +443,17 @@ $('tattichePausa').onclick=e=>{
     chiamaUomo(t,i<3?i:-1);
   }
   else if(b.dataset.tattica==='attacco'){
-    const difesa=t.defPlay;
+    const difesa=t.defPlay, emergenza=t.emergenza;
     applicaSchema(t,b.dataset.schema==='personale'?caricaSchema():copiaSchema(['arco','entrata','incrocio','boa'][i]));
-    t.defPlay=difesa; t.schema.difesa=difesa;
+    t.defPlay=difesa; t.schema.difesa=difesa; t.emergenza=t.schema.emergenza=emergenza;
   }
-  else if(i===1||i===3) passaAZona(t,i,false); else { t.defPlay=i; t.lasciato=null; }
-  if(t.schema) t.schema.difesa=t.defPlay;
+  else if(b.dataset.tattica==='emergenza'){ t.emergenza=i===1?1:3; if(t.schema) t.schema.emergenza=t.emergenza; }
+  else{
+    // v1.17: la difesa scelta qui vale anche per la difesa in corso; un'emergenza attiva finisce
+    t.difesaBase=null;
+    if(i===1||i===3) passaAZona(t,i,false); else { t.defPlay=i; t.lasciato=null; }
+  }
+  if(t.schema) t.schema.difesa=t.difesaBase??t.defPlay;
   aggiornaTabellone(); disegnaTattiche();
 };
 $('esciPartita').onclick=()=>{
@@ -421,14 +474,14 @@ export function newMatch(){
   for(const t of teams) annullaCambio(t);
   applicaSquadre(teams[0].codice,teams[1].codice);
   teams[0].score=teams[1].score=0;
-  Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
+  Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
   // I corpi vengono riutilizzati: i timer assoluti della gara precedente non devono
   // sopravvivere al ritorno del cronometro a zero (pressione, finte, esclusioni, IA).
   for(const p of allPlayers) Object.assign(p,{stamina:1,excluded:false,pf:0,cut:null,girata:null,act:null,charging:false,chargeT:0,exclUntil:0,stunUntil:0,tackleCD:0,fakeUntil:0,freeThrow:false,qte:null,
     pressatoUntil:0,turnedUntil:0,fakedUntil:0,biteUntil:0,qteDopo:0,fintaFino:0,sfondaT:0,lunge:0,aggrT:0,cinqueUntil:0,cutT:0,ricevutoT:0,arrivoPozzetto:0,contactT:0,decideT:0,reazioneT:0,
     pressatoDa:null,scaricoDopoFinta:false,ricevutoDopoFinta:false,voloTocco:-9,rientro:null,appoggio:null,daChi:null,ricevutoPassaggio:false,ricevutoCambio:false,alVolo:false,voloPronto:false,shootNext:false,fakeUsed:false,fakeCount:0,fintaPronto:0,tiriDiSchiena:0,perno:false,uscendo:false,alPozzetto:false,puoRientrare:false,valutatoPozzetto:false,colpi:[],sprinting:false,scambiatoFino:0});
   for(const t of teams){
-    Object.assign(t,{atkPlay:0,defPlay:2,cross:false,timeouts:2,vuoleTimeout:false,timeoutFinale:false,parzialeSubito:0,espulsioniT:[],setteAnnunciato:false,fugaFino:0,doubleP:null,doubleUntil:0,nextDrive:0,alaConPalla:null,postiT:-1,posti:null,rallT:-1,rall:null,schema:null,postiAssegnati:null,simulazioni:0,difesaMeno:null,minuti:null,contro:null,scambi:0,blocchi:0});
+    Object.assign(t,{atkPlay:0,defPlay:2,difesaBase:null,cross:false,timeouts:2,vuoleTimeout:false,timeoutFinale:false,parzialeSubito:0,espulsioniT:[],setteAnnunciato:false,fugaFino:0,doubleP:null,doubleUntil:0,nextDrive:0,alaConPalla:null,postiT:-1,posti:null,rallT:-1,rall:null,schema:null,postiAssegnati:null,simulazioni:0,difesaMeno:null,minuti:null,contro:null,scambi:0,blocchi:0});
     resetDisposizioneTattica(t);
   }
   // Strategia scelta prima della gara: i posti restano relativi alla porta anche al cambio campo.

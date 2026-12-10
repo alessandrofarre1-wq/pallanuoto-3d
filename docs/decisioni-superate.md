@@ -1,3 +1,14 @@
+## v1.17 — tattica solo nella scheda Tattica, menu tra i tempi
+
+- Tattica in campo: la striscia in alto si apriva con attacco (Arco, Entrata, Incrocio, Palla al boa) e difesa (A uomo, Zona,
+  Pressing, Zona a M) da cambiare in partita; Q/W/E/4 (croce del controller) cambiavano attacco o difesa → in campo resta solo il
+  piano in uso, che apre la scheda Tattica; Q/W/E e 4 o R chiamano gli schemi A, B, C e P, e in difesa Q prende la difesa di
+  emergenza quando il centroboa passa davanti (Ale: «lascia solo la possibilità di chiamare schemi ma la scelta tattica generale
+  lasciala scegliere nella scheda "Tattica"»).
+- Tra i tempi e nel time-out il gioco ripartiva da solo dopo il conto alla rovescia o i 2,6 s del time-out; statistiche solo nelle
+  prove automatiche → si apre da solo un menu con statistiche, cambi e tattica, e si riparte con Riprendi (anche nel time-out del
+  computer; non nelle partite del computer da solo).
+
 ## v1.16 — transizioni come le vuole Ale
 
 - Ripartenza: scatta solo chi può guadagnare un vantaggio sul difensore (v0.67, scelta di Ale) e la prima linea arrivava ai 2 metri

@@ -23,6 +23,11 @@ const NOTE_DIFESE = [
   'Pressing: marcature strette e anticipo; attenzione alle entrate alle spalle.',
   'Zona a M: due linee compatte davanti alla porta; concede il tiro da fuori.'
 ];
+// v1.17 (spunto C di Ale): la difesa del tasto che compare in campo quando il centroboa avversario passa davanti al marcatore
+const NOTE_EMERGENZA = {
+  3:'In campo compare il tasto «Zona a M»: due linee davanti alla porta fino alla fine dell’azione.',
+  1:'In campo compare il tasto «Rientro»: un compagno rientra sul centroboa fino alla fine dell’azione.'
+};
 let bozza = null, salvata = null, fase = 'attacco', ruolo = 1, ritorno = 'squadre';
 let navigazione = null, trascinamento = null, inizializzato = false;
 const x = z => 300 + z * 29.8;
@@ -116,6 +121,8 @@ function aggiornaCompiti(){
   $('schemaPassaggi').value=bozza.passaggi;
   $('schemaPassaggiNota').textContent=NOTE_PASSAGGI[bozza.passaggi];
   $('schemaDifesaNota').textContent=NOTE_DIFESE[bozza.difesa];
+  $('schemaEmergenza').value=String(bozza.emergenza);
+  $('schemaEmergenzaNota').textContent=NOTE_EMERGENZA[bozza.emergenza];
   $('schemaCompiti').textContent=bozza.entrata?`Entra ${nomePosizione(bozza.entrata)}, uno alla volta e senza palla; un compagno resta alto.`:'Nessuna entrata: centroboa davanti alla porta, due appoggi per lato.';
   for(const input of $('schemaAiuti').querySelectorAll('input')) input.checked=bozza.aiuti.includes(Number(input.value));
 }
@@ -193,7 +200,7 @@ export function inizializzaEditor({apri,torna}){
   }
   const coordinate=()=>sposta($('schemaDistanza').valueAsNumber,$('schemaLarghezza').valueAsNumber);
   $('schemaDistanza').onchange=coordinate; $('schemaLarghezza').onchange=coordinate;
-  for(const [id,chiave,numerico] of [['schemaEntrata','entrata',true],['schemaDifesa','difesa',true],['schemaPassaggi','passaggi',false]]) $(id).onchange=()=>{
+  for(const [id,chiave,numerico] of [['schemaEntrata','entrata',true],['schemaDifesa','difesa',true],['schemaEmergenza','emergenza',true],['schemaPassaggi','passaggi',false]]) $(id).onchange=()=>{
     modificata(); bozza[chiave]=numerico?Number($(id).value):$(id).value;
     aggiornaCompiti(); aggiornaPosizione(); aggiornaStato();
   };

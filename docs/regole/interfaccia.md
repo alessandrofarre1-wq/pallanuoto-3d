@@ -12,6 +12,19 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   cambio in corso (area di tocco 44 px); registro degli eventi dal menu di pausa; notifiche in stile telecronaca ai margini, mai al
   centro (`cronaca.js`); colori con significato fisso (oro = tu e azioni richieste, rosso = sanzioni e urgenza, ciano = servizio).
 - Chiamate in parità: dopo5,5s dal possesso (compreso il viaggio), se la boa non è davvero servibile, scelte touch A/B/C/P in basso al centro (A/C/P normali, B con mano/abilità adeguate). Una scelta le nasconde; area44px, CAMBI rapido conservato; pausa nasconde le proposte. Il testo indica appoggio e avanzamento; i passaggi restano manuali.
+- Tattica in campo (v1.17, spunto C di Ale: «I cambi di tipo di difesa inseriamoli nella sezione tattica e al massimo lasciamo un
+  tasto che compare per tornare a zona M o un rientro (che viene scelto nella sezione tattica) se il difensore di boa è in
+  difficoltà (quindi quando la boa riesce a passare davanti). Stessa cosa per l'attacco: lascia solo la possibilità di chiamare
+  schemi»): in parità in alto a destra resta solo il piano in uso («ATT: …» o «DIF: …»), che apre la scheda Tattica a gioco fermo;
+  niente scelte di attacco o difesa in campo. Con l'uomo in più restano i tre schemi del 6c5 e la base. Il tasto della difesa di
+  emergenza (oro, 44 px, in basso al centro, sopra CAMBI se c'è) compare quando il centroboa passa davanti al suo marcatore
+  (`emergenza-boa.js`) e sparisce dopo la scelta o 1,2 s dopo la fine del pericolo.
+- Menu tra i tempi e nel time-out (v1.17, spunto D di Ale: «tra un tempo e l'altro creiamo un menu di pausa che ti fa vedere le
+  statistiche della partita e che ti può permettere di fare dei cambi e cambiare la tattica. Lo stesso menu lo puoi far vedere quando
+  chiami il time-out»): si apre da solo a fine di ogni tempo (prima del conto alla rovescia) e 0,9 s dopo il fischio di ogni time-out,
+  anche di quello del computer (in un time-out vero parlano tutti e due gli allenatori). Statistiche (tiri e tiri in porta, parate,
+  superiorità e gol, rigori e gol, espulsioni, palle rubate, time-out rimasti, marcatori), Cambi, Tattica e Riprendi («Inizia il
+  2° tempo»); dalla pausa lo apre «Statistiche». Non si apre nelle partite del computer da solo (`menuTempiAttivo`).
 - Energia del selezionato: «#N Cognome», barra e percentuale sempre visibili durante il gioco (v0.78, richiesta di Ale; riquadro su telefono 170 px, iPhone piccoli 152); posto/ruolo e statistiche restano temporanei. Vale in attacco e difesa, senza mostrare un pannello grande permanente.
 - Replay del gol v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto
   tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): 10,6 s, saltabili dall'esultanza in poi.

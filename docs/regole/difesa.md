@@ -11,3 +11,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Cambio volante AVVERSARIO (`difesa-cambi.js`): il difensore non segue l’uscente verso la panchina. Copre palla-centroboa/porta; due coperture si dividono centro e lato debole. Il sostituto si marca quando è davvero rientrato nella zona d’attacco (entro10,5m dalla porta), anche dopo la fine del percorso visuale. Pressing ripreso se selezionato, zona conservata; mai spostamenti del difensore comandato dal giocatore.
 - Muro: braccio dalla parte del palo coperto in parità; con l'uomo in meno braccio a specchio del braccio di tiro e centrale tra i
   pali sul palo lungo; contro il 3-3 i due davanti ai pali stanno a metà tra il loro tiratore e il 6 e saltano su chi ha palla.
+- Difesa di emergenza sul centroboa (v1.17, spunto C di Ale, `emergenza-boa.js`, prova `npm run tattica-campo`): la difesa della
+  squadra di Ale si sceglie solo nella scheda Tattica (prima della gara, in pausa, tra i tempi, nel time-out). Nella stessa scheda si
+  sceglie la difesa di emergenza: zona a M o rientro (la zona «aiuta e torna»: un compagno rientra sul centroboa). Il tasto compare
+  quando il marcatore del centroboa è in difficoltà da almeno 0,3 s: il centroboa ha la palla o si gira verso la porta, oppure, in
+  pressing, ha superato l'anticipo ed è servibile (a uomo e a zona il marcatore sta dietro per scelta: lì conta solo la palla al
+  centro). Toccato (o Q, croce su), vale fino al cambio di possesso o all'inizio del tempo, poi si torna alla difesa scelta; dalla
+  zona a M di emergenza si riparte comunque in controfuga. Finché non si tocca è solo lettura: le partite del computer non cambiano.

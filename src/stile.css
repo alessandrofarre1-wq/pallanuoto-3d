@@ -150,7 +150,7 @@ body.touch #tLog{right:calc(52px + var(--sr))}
    anche il margine sicuro raddoppiava il vuoto in fondo e faceva sembrare il menu spostato in alto */
 html.ios-installata #menu{--sb:0px}
 /* con il menu aperto l'interfaccia di gioco non si vede (si intravede solo la piscina) */
-body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#player,#cronaca,#tLog,#tCambi,#cambiBox,#touch,#fight){visibility:hidden}
+body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#emergenzaBoa,#player,#cronaca,#tLog,#tCambi,#cambiBox,#touch,#fight){visibility:hidden}
 /* solo durante la partita: il menu si usa anche in verticale */
 @media (orientation:portrait){ body.gioco #ruota{display:flex} }
 
@@ -167,6 +167,17 @@ body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#player,#cronaca,#tLog,#tCambi,#
 #chiamateAttacco button:active,#chiamateAttacco button:focus-visible{background:var(--h-ciano);color:#082132;outline:2px solid var(--h-oro);outline-offset:2px}
 #chiamateAttacco button:active small{color:#082132}
 body.chiamate-visibili #fight{display:none!important}
+/* v1.17: tasto a comparsa della difesa di emergenza (centroboa davanti), oro come le azioni richieste, 44 px */
+#emergenzaBoa{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:9;box-sizing:border-box;min-width:150px;min-height:44px;padding:4px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(10,30,46,.9);border:2px solid var(--h-oro);border-radius:var(--h-r);color:var(--h-testo);font:700 12px system-ui;line-height:1.2;box-shadow:0 0 0 3px rgba(255,200,60,.32),var(--h-ombra);touch-action:manipulation;cursor:pointer}
+#emergenzaBoa[hidden]{display:none}
+#emergenzaBoa.sopra-cambi{bottom:calc(60px + var(--sb))}
+#emergenzaBoa small{text-transform:uppercase;font-size:8.5px;letter-spacing:.08em;color:var(--h-oro)}
+#emergenzaBoa b{font-size:14px;white-space:nowrap}
+#emergenzaBoa kbd{position:absolute;right:6px;top:4px;font:700 9px system-ui;color:var(--h-tenue)}
+body.touch #emergenzaBoa kbd{display:none}
+#emergenzaBoa:active,#emergenzaBoa:focus-visible{background:var(--h-oro);color:#082132;outline:none}
+#emergenzaBoa:active small{color:#082132}
+body.emergenza-visibile #fight{display:none!important}
 .chip{background:var(--h-bg);border:1px solid var(--h-linea);color:var(--h-testo);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--h-oro);color:#0b1d33;border-color:var(--h-oro)}
 .chip.lab{border:none;background:transparent;color:var(--h-tenue);cursor:default;letter-spacing:.06em;font-size:10.5px}
@@ -1136,7 +1147,7 @@ body:not(.palomba) .tb[data-b="lob"]{display:none}      /* v0.88: la palombella 
 
 /* ===== Replay del gol (v0.47): informazioni ai margini, campo libero al centro ===== */
 /* Le interfacce normali conservano il proprio stato: tornano appena finisce il playback. */
-body.replay :is(#hud,#espulsioni,#tac,#cronaca,#qte,#fight,#player,#tCambi,#tLog,#registro,#touch,#fps,#cambiBox,#pannelloFisica){visibility:hidden!important;pointer-events:none!important}
+body.replay :is(#hud,#espulsioni,#tac,#emergenzaBoa,#cronaca,#qte,#fight,#player,#tCambi,#tLog,#registro,#touch,#fps,#cambiBox,#pannelloFisica){visibility:hidden!important;pointer-events:none!important}
 #replayOverlay{--r-ciano:#57e2df;--r-oro:#ffd465;position:fixed;inset:0;z-index:35;color:#f4faff;background:linear-gradient(180deg,#07131d52,transparent 28%,transparent 65%,#07131d52);touch-action:none;isolation:isolate}
 #replayOverlay[hidden]{display:none}
 .replay-lampo{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.replay-lampo.vai{animation:replayLampo .26s ease-out}
@@ -1213,3 +1224,36 @@ body.replay #menu,body.replay-attesa-fine #menu{visibility:hidden;pointer-events
 .conv-lista .fig small{font-size:10px;color:#cfe3ff}
 .conv-lista .fm-dati{display:block;font-size:11px;color:#9fc3ef;margin-top:2px}
 .conv-lista .fm-finta{display:block;font-size:11px;color:#ffd479;margin-top:2px}
+
+/* v1.17 (spunto D): menu tra i tempi e al time-out. In orizzontale statistiche a sinistra, Riprendi, Cambi e Tattica a destra */
+#menu #vIntervallo.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"testa azioni" "stat azioni";align-content:center;align-items:start;gap:10px 5vw;padding:max(16px,var(--st)) max(5vw,var(--sr)) max(16px,var(--sb)) max(5vw,var(--sl))}
+#vIntervallo .iv-testa{grid-area:testa;flex-direction:column;align-items:flex-start;gap:6px}
+#vIntervallo .iv-corpo{display:contents}
+#vIntervallo .iv-stat{grid-area:stat;min-width:0}
+#vIntervallo .iv-azioni{grid-area:azioni;align-self:center;max-width:420px;width:100%;margin:0;gap:7px}
+#vIntervallo .iv-azioni .m-cta{min-height:56px}
+#vIntervallo .iv-azioni .m-voce{min-height:48px;padding:7px 12px}
+#vIntervallo .iv-azioni .m-voce svg{width:24px;height:24px}
+.iv-tabella{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.iv-tabella th,.iv-tabella td{padding:5px 6px;border-bottom:1px solid var(--m-linea);text-align:center}
+.iv-tabella thead th{font-size:11px;letter-spacing:.08em;color:var(--m-tenue)}
+.iv-tabella td{width:32%;font-size:15px;font-weight:850;color:#fff}
+.iv-tabella tbody th{font-size:11.5px;font-weight:650;color:var(--m-tenue);white-space:nowrap}
+.iv-marcatori td{font-size:11px;font-weight:650;line-height:1.35;vertical-align:top}
+.iv-marcatori span{display:inline-block;margin:0 4px}
+.iv-marcatori b{color:var(--h-oro)}
+@media (orientation:portrait){
+  #menu #vIntervallo.on{grid-template-columns:1fr;grid-template-areas:"testa" "stat" "azioni";align-content:start}
+  #vIntervallo .iv-azioni{max-width:none}
+}
+@media (orientation:landscape) and (max-height:430px){
+  #menu #vIntervallo.on{gap:6px 4vw;padding-top:max(10px,var(--st));padding-bottom:max(10px,var(--sb))}
+  #vIntervallo .pausa-squadre strong{font-size:28px;margin:0 6px}
+  #vIntervallo .pausa-squadre{font-size:12px;gap:7px}
+  #vIntervallo .pausa-squadre .band{width:24px;height:16px}
+  .iv-tabella th,.iv-tabella td{padding:3px 5px}
+  .iv-tabella td{font-size:13px}
+  #vIntervallo .iv-azioni{gap:5px}
+  #vIntervallo .iv-azioni .m-cta{min-height:46px;padding:6px 12px}
+  #vIntervallo .iv-azioni .m-voce{min-height:44px;padding:5px 10px}
+}

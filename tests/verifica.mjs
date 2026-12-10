@@ -66,6 +66,8 @@ function giocaPartita({ bot, seed, maxFrames, senzaCorpi }) {
       else if (r() < p) { giu[code] = 1 + Math.floor(r() * durata); tasto('keydown', code); }
     }
     window.__step(1);
+    // v1.17: tra i tempi e nei time-out si apre da solo il menu con statistiche, cambi e tattica: si riprende subito, come farebbe chi gioca
+    if (H.game.state === 'paused') document.getElementById('riprendiIntervallo')?.click();
     const B = H.ball, volo = B.state === 'flight' && B.kind === 'shot';
     if (volo && (!inVolo || B.flightT < voloT)) tiri++;
     inVolo = volo; voloT = B.flightT;

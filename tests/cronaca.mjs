@@ -150,7 +150,12 @@ await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 
 { const g = await pg.evaluate(() => { const H = window.__pallanuoto, { c: p } = window.__preparaEvento();
     const fatto = H.regole.timeout(p.team); window.__vai(30); return Object.assign(window.__guarda(), { fatto }); });
   nota(g.fatto, '4. time-out chiamato'); controlla(g, '4. time-out'); nota(/\d"/.test(g.testo), `4. time-out: tempo alla ripresa («${g.testo}»)`); await foto(pg, 'scenario-4-timeout');
-  const g2 = await pg.evaluate(() => { for (let i = 0; i < 400 && window.__pallanuoto.game.state !== 'play'; i++) window.__salta(1); window.__vai(30); return window.__guarda(); });
+  // dalla v1.17 il time-out apre il menu con statistiche, cambi e tattica: si riparte con Riprendi, come farebbe il giocatore
+  const g2 = await pg.evaluate(() => { const G = window.__pallanuoto.game; let menu = false;
+    for (let i = 0; i < 400 && G.state !== 'play'; i++) { window.__salta(1);
+      if (G.state === 'paused' && G.motivoPausa?.tipo === 'timeout') { menu = true; document.getElementById('riprendiIntervallo').click(); } }
+    window.__vai(30); return Object.assign(window.__guarda(), { menu }); });
+  nota(g2.menu, '4. time-out: si apre il menu con statistiche, cambi e tattica');
   nota(!g2.vis || g2.tipo !== 'timeout', '4. time-out: niente banner quando il gioco riprende'); }
 // 5. gol: due righe anche sui font più stretti, come nel caso che falliva in CI.
 { const righe = await pg.addStyleTag({ content: '#cronaca.t-gol .esito{flex-basis:100%}' });

@@ -16,8 +16,8 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.13 | **F** (niente tiro diretto dentro i 6 m dopo un'espulsione), **G** (alza e tira), **A** seguito (finta nella carica più frequente; finta seguita dal passaggio solo quando ha senso), **L** (schermata Comandi e testi essenziali, chiesto da Ale l'8/12) | fatto nella v1.13 (PR #96, unita) |
 | v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2; striscioni senza città | fatto nella v1.14 (PR #97) |
 | v1.15 | CI più veloce: prove in job paralleli scelti dai file toccati, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI | richiesta di Ale del 9/12, unita con la PR #98 |
-| v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | fatto nella v1.16 (PR dopo la #98) |
-| v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | ordine di Ale |
+| v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | fatto nella v1.16, unita con la PR #99 |
+| v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17 (PR dopo la #99) |
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
 | v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
@@ -61,8 +61,8 @@ geografico. Quella piscina non è un luogo».
 |---|---|---|---|
 | A | Cariche con finte e stili di finta | fatto nella v1.11; **seguito:** finta nella carica più frequente; quando si finta e poi si passa, che sia una scelta sensata (difensore o portiere che abboccano e un compagno libero), non un ripensamento | **fatto v1.13**: serie di finte nella carica 17 → 36-37 in 4 partite, finta e poi passaggio 30% → 15% delle volte che si scarica |
 | B | TIRO e SPRINT più distanti | fatto nella v1.11 | — |
-| C | Tattica nella scheda, in campo solo schemi e il tasto della boa | da fare | v1.17 |
-| D | Menu tra i tempi e al time-out | da fare | v1.17 |
+| C | Tattica nella scheda, in campo solo schemi e il tasto della boa | fatto: Q/W/E/4 chiamano A/B/C/P, Zona a M o Rientro scelto nella scheda | v1.17 |
+| D | Menu tra i tempi e al time-out | fatto: statistiche, cambi, tattica e Riprendi; anche nel time-out del computer (da confermare con Ale) | v1.17 |
 | E | Telecronaca più ricca | serve l'ok di Ale al costo delle voci | in parallelo |
 | F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
 | G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |

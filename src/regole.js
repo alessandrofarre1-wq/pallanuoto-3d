@@ -2,7 +2,7 @@ import { datiGolReplay, segnalaGolReplay } from './replay.js';
 import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
 import { snapshotPlayer } from './telecronaca/contesto.js';
 // ================= REGOLE / FASI =================
-import { CONTRO, attackTarget, chiLasciare, chiamaUomo, manUp, markTarget, passaAZona, scegliDifesa, setteControSei, uomoDi } from './ia.js';
+import { CONTRO, attackTarget, chiLasciare, chiamaUomo, manUp, markTarget, scegliDifesa, setteControSei, uomoDi } from './ia.js';
 import { siglaUomo } from './uomo-in-piu.js';
 import { elevazione } from './tiri.js';
 import { riservaPer, vesti } from './giocatori.js';
@@ -11,14 +11,15 @@ import { sceltaRientro } from './pozzetto.js';
 import { apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraRigore, registraTimeout } from './statistiche.js';
 import { accentoGol, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
-import { ARBITRO, ATK, BRV, DEFN, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
+import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_LATO, fintaDi } from './finte.js';
 import { closestTo } from './ia.js';
 import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
-import { applicaSchema, copiaSchema } from './schemi.js';
+import { CHIAMATE, chiamaAttacco } from './chiamate-attacco.js';
+import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { preparaEspulsoAlTempo } from './espulsioni-tempi.js';
@@ -106,7 +107,7 @@ export function kickoff(){
   ball.tentativoPortiere=null;ball.parataDaRegistrare=null;
   game.fermoFallo=null; game.rigoreDifferito=null;
   aggiornaGiocoFermo(0,true);
-  for(const t of teams) resetDisposizioneTattica(t);
+  for(const t of teams){ resetDisposizioneTattica(t); chiudiEmergenza(t); }
   // Prima le sanzioni residue e gli eventuali subentri, poi il più veloce
   // disponibile al centro della propria linea; portiere sul lato.
   for(const t of teams) for(const p of t.players){
@@ -174,8 +175,10 @@ export function giveBall(p){
     const att=p.team, dif=other(att);
     if(!att.human){ att.atkPlay=[0,0,1,1,3][Math.floor(rnd()*5)]; att.cross=rnd()<0.2; att.nextDrive=game.time+3+rnd()*4; }
     if(!dif.human) dif.defPlay=scegliDifesa(dif,att);      // il computer riparte sempre dal pressing (la zona arriva a metà azione)
+    chiudiEmergenza(dif);      // v1.17: ogni difesa riparte dalla tattica scelta nella scheda Tattica (emergenza-boa.js)
     dif.lasciato=(dif.defPlay===1||dif.defPlay===3)?chiLasciare(dif):null;
     if(att.defPlay===3) att.fugaFino=game.time+5;                      // dalla zona a M si riparte subito in controfuga
+    chiudiEmergenza(att);      // anche dalla zona a M di emergenza
     // 7 contro 6 nell'ultimo minuto: prima il time-out per prepararlo
     if(setteControSei(att)&&!att.setteAnnunciato){ att.setteAnnunciato=true; att.vuoleTimeout=true; annuncia('info','7 contro 6',{squadra:att,dettaglio:'portiere in attacco'}); }
     if(att.human) att.nextDrive=game.time+6+rnd()*4;
@@ -397,10 +400,13 @@ export function areaFoul(q){      // art. 8.2.8: attaccante nell'area di porta d
   giveBall(def.players[0]); def.players[0].freeThrow=true;
   deadBall(1.1,null,[q]);
 }
+// v1.17 (spunto D di Ale): il menu tra i tempi e al time-out si apre solo a chi gioca davvero (non nelle partite del computer da solo)
+export const menuTempiAttivo=()=>!!teams[0].human&&!game.autoplay;
 export function timeout(t){       // art. 5: due time-out a squadra, solo in possesso di palla; si riparte da metà campo
   if(t.timeouts<=0||game.state!=='play'||game.penalty||game.possTeam!==t||!ball.holder||ball.holder.team!==t) return false;
   t.timeouts--; whistle(0.7); registraTimeout(t); game.cambiLiberi=true;      // nel time-out i cambi sono liberi
   annuncia('timeout','Time-out',{squadra:t,dettaglio:`${t.name} · ne resta${t.timeouts===1?'':'no'} ${t.timeouts}`});
+  if(menuTempiAttivo()) game.menuTempi={tipo:'timeout',squadra:t};      // v1.17: anche nel time-out del computer (menu.js)
   ball.state='dead'; ball.holder=null; ball.vx=ball.vy=ball.vz=0;
   deadBall(2.6,()=>{
     for(const q of allPlayers){ q.stamina=Math.min(1,q.stamina+TIMEOUT.recupero); q.cut=null; }
@@ -436,13 +442,12 @@ export function callPlay(i){
     annuncia('avviso',`6c5: ${siglaUomo(sc)}`,{durata:1.6});
     return;
   }
+  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica. In parità i tasti chiamano gli schemi A, B, C e
+  // P (gli stessi del touch, chiamate-attacco.js); in difesa il primo tasto prende la difesa di emergenza quando il tasto compare.
   if(game.possTeam===t){
-    const difesa=t.defPlay;
-    applicaSchema(t,copiaSchema(['arco','entrata','incrocio','boa'][i]));
-    t.defPlay=difesa; t.schema.difesa=difesa;
-    annuncia('avviso',`Schema: ${ATK[t.atkPlay]}`);
-  } else if(i===1||i===3) passaAZona(t,i,true);
-  else if(i<4){ t.defPlay=i; t.lasciato=null; annuncia('avviso',`Difesa: ${DEFN[i]}`); }
+    const id='ABCP'[i];
+    if(chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio'}`,{durata:1.4,registro:false});
+  } else if(i===0) attivaEmergenza(t);
 }
 export function goalScored(t){
   if(serieAttiva()){ concludiRigoreFinale(true,'gol'); return; }
