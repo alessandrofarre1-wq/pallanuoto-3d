@@ -13,7 +13,7 @@ import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggi
 import { centroAttacco, specialistaBoa } from './entrate.js';
 import { pianoAttacco } from './ritmo-attacco.js';
 import { azioneAperta, chiudiAzione } from './statistiche.js';
-import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
 // FORZA NEL DUELLO (v1.19, LOTTA_FORZA in taratura.js): spinta 0-1 di ciascuno (Forza, peso, equilibrio, specialità) e vantaggio
@@ -94,6 +94,9 @@ export function boaHold(b,d,dt){
     if(b!==ctrl&&!vietato&&b.pressatoUntil<=game.time&&fronte&&pronto){
       b.motivoTiro=fronte?'boa fronte porta':'girata'; aiShoot(b,0.75,false);
     }
+    // v1.20 (SBLOCCO.centro): girato verso la porta ma contrastato non può tirare; prima aspettava che il contrasto finisse (fino a
+    // 16 s con un difensore che contrasta di continuo), ora scarica
+    else if(b!==ctrl&&b.pressatoUntil>game.time&&ball.holdTime>=SBLOCCO.centro) scaricaRipresa(b,dt);
     return;
   }
   const v=fight.v;

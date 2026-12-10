@@ -2,12 +2,12 @@
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { ARBITRO, DEF_DOWN, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
-import { numeroPosizione, schemaSquadra } from './schemi.js';
+import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
-import { coperturaCambio } from './difesa-cambi.js';
+import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
@@ -587,6 +587,7 @@ export function attackTarget(p){
     if(c.phase===1 && game.time-c.t1>1.6) p.cut=null;
     else return {x:c.via?.x??c.x,z:c.via?.z??c.z,sprint:c.phase===0,deciso:c.phase===0};
   }
+  { const a=appoggioChiesto(p); if(a) return a; }      // v1.20 (SBLOCCO): va incontro al compagno bloccato
   let f;
   const sup=manUp(t);
   const s=schemaSquadra(t);
@@ -1091,10 +1092,10 @@ export function aiShoot(p,power,lob,altrimenti){
   else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}));                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
 }
-export function aiPass(p,m){
+export function aiPass(p,m,rischio=RA.rischioPassaggio){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
-    (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<RA.rischioPassaggio;
+    (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<rischio;
   if(!passabile())return false;
   return startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,08 → CARICHE.passaggio
     // Una consegna difensiva o un taglio può cambiare la situazione durante
@@ -1180,6 +1181,64 @@ export function intensitaContrastoFinale(p,c,lato,palla){
   const fase=clamp((FINALE.da-game.clock)/FINALE.da,0,1),bisogno=piano.scarto<0?1:.65;
   return {ritmo:1+FINALE.ritmoDifesa*(.3+.7*fase)*bisogno,fallo:FINALE.insisteDifesa*(.5+.5*fase)*bisogno};
 }
+// CHI È MARCATO STRETTO NON RESTA FERMO (v1.20, SBLOCCO in taratura.js; Ale: «rimangono con la palla in mano per 5 o 10 secondi
+// senza passarla, soprattutto 1 e 5»). Ad attacco schierato in parità, senza un passaggio sicuro dopo SBLOCCO.muovi s, chi ha la palla
+// nuota con la palla verso il perimetro libero (via dall'angolo e dal difensore, al massimo SBLOCCO.metri m da dove era) e il compagno
+// vicino del perimetro gli va incontro (attackTarget); dopo SBLOCCO.forza s tira se è vicino con la linea libera, altrimenti passa al
+// compagno con il corridoio meno rischioso, fino a SBLOCCO.rischio. Il centroboa ha le sue regole (lotta, girata, scarico).
+function sbloccaPortatore(p,dt,dGoal,piano,slot){
+  const t=p.team, S=SBLOCCO, gx=goalX(t);
+  if(manUp(t)||p.isGK||p===ctrl||centroAttacco(t)===p||p.freeThrow||tiroLiberoVietato(p)||slot.unoZero||contropiede(t)||
+    piano.chiusura<=FINE_AZIONE.secondi||ball.holdTime<S.muovi||Math.abs(gx-p.x)>9){ p.sblocco=null; return false; }
+  const inizio=game.time-ball.holdTime;
+  let s=p.sblocco;
+  if(!s||s.possT!==game.possT||Math.abs(s.inizio-inizio)>0.05) s=p.sblocco={possT:game.possT,inizio,x0:p.x,z0:p.z,controllo:0,libero:true,tx:p.x,tz:p.z};
+  s.controllo-=dt;
+  if(s.controllo<=0){
+    s.controllo=0.25;
+    s.libero=!!bestPassTarget(p,false);
+    if(!s.libero){
+      // verso il perimetro libero: a 6 m dalla porta, più al centro; e via dal difensore più vicino
+      let o=null,od=99; for(const q of other(t).players){ if(q.excluded||q.isGK) continue; const d=dist(q,p); if(d<od){ od=d; o=q; } }
+      const hx=gx-t.dir*6, hz=clamp(s.z0*0.6,-4.5,4.5);
+      let ux=hx-s.x0, uz=hz-s.z0; const ul=Math.hypot(ux,uz);
+      if(ul>0.3){ ux/=ul; uz/=ul; } else { ux=-t.dir; uz=0; }
+      if(o&&od<2.5){ const vx=p.x-o.x, vz=p.z-o.z, vl=Math.hypot(vx,vz)||1; ux=ux*0.6+vx/vl*0.4; uz=uz*0.6+vz/vl*0.4; const l=Math.hypot(ux,uz)||1; ux/=l; uz/=l; }
+      const r=Math.max(1,Math.min(S.metri,ul));
+      s.tx=s.x0+ux*r; s.tz=clamp(s.z0+uz*r,-HW+0.6,HW-0.6);
+      if((gx-s.tx)*t.dir<2.3) s.tx=gx-t.dir*2.3;      // mai dentro l'area dei 2 m
+      chiamaAppoggio(p);
+    }
+  }
+  if(s.libero) return false;      // c'è un passaggio sicuro: decide la circolazione
+  p.target={x:s.tx,z:s.tz,sprint:false};
+  if(ball.holdTime<S.forza||p.act) return false;
+  if(dGoal<S.tiro&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,0,t,0.6)){ p.motivoTiro='sblocco'; aiShoot(p,0.6+rnd()*0.3,false); return true; }
+  let m=null, mr=S.rischio;
+  for(const q of t.players){
+    if(q===p||q.isGK||q.excluded||q.uscendo||sostitutoLontano(q)||dist(p,q)<1.2||!laneClear(p,q.x,q.z,t,0.5)) continue;
+    const r=passLaneRisk(p,q)+0.05*Math.max(0,Math.abs(gx-q.x)-Math.max(Math.abs(gx-p.x),7));      // meglio non tornare oltre il perimetro
+    if(r<mr){ mr=r; m=q; }
+  }
+  return !!m&&!!aiPass(p,m,S.rischio);
+}
+// il compagno vicino del perimetro va incontro a chi è bloccato (attackTarget, SBLOCCO.appoggio)
+function chiamaAppoggio(p){
+  const t=p.team, pp=postoAttacco(p); let best=null, bd=99;
+  for(const q of t.players){
+    if(q===p||q.isGK||q.excluded||q.uscendo||q.cut||q===ctrl||centroAttacco(t)===q||!viciniPerimetro(pp,postoAttacco(q))) continue;
+    const d=dist(p,q); if(d<bd){ bd=d; best=q; }
+  }
+  t.appoggioChiesto=best?{da:p,chi:best,fino:game.time+1.5,possT:game.possT}:null;
+}
+function appoggioChiesto(p){
+  const t=p.team, a=t.appoggioChiesto;
+  if(!a||a.chi!==p||a.possT!==game.possT||game.time>a.fino||ball.holder!==a.da||manUp(t)) return null;
+  const h=a.da, dx=p.x-h.x, dz=p.z-h.z, l=Math.hypot(dx,dz)||1;
+  if(l<=SBLOCCO.appoggio+0.3) return null;
+  const x=h.x+dx/l*SBLOCCO.appoggio, z=clamp(h.z+dz/l*SBLOCCO.appoggio,-HW+0.5,HW-0.5);
+  return (goalX(t)-x)*t.dir>2.3?{x,z,sprint:true,deciso:true}:null;
+}
 export function aiCarrier(p,dt){
   const t=p.team, gx=goalX(t), piano=pianoAttacco(t), tempo=piano.tempo;
   if((!p.act||p.act.done)&&provaTimeoutFinale(p))return;
@@ -1209,6 +1268,9 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>=.12&&!(p.pressatoUntil>game.time)){
       p.motivoTiro='boa fronte porta';aiShoot(p,.75,false);
     }
+    // v1.20 (SBLOCCO.centro): contrastato non può tirare; prima aspettava che il contrasto finisse (fino a 16 s con un difensore che
+    // contrasta di continuo), ora scarica
+    else if(p.pressatoUntil>game.time&&ball.holdTime>=SBLOCCO.centro){ const m=bestPassTarget(p,false); if(m) aiPass(p,m); }
     return;
   }
   // v0.81: occasione chiara dopo il passaggio (nella controfuga vera restano finta, schizzo e colonnello)
@@ -1324,6 +1386,11 @@ export function aiCarrier(p,dt){
       aiShoot(p,0.55+rnd()*0.45,false);
       return;
     }
+    // v1.20 (SOTTO_PORTA): chi riceve sotto porta con angolo e la linea di tiro libera tira, anche marcato e nei secondi della
+    // costruzione; prima il passaggio di riflesso partiva a 0,18 s appena un difensore era entro 1,25 m
+    const SP=SOTTO_PORTA;
+    if(!ft&&!sottoPressione&&!manUp(t)&&!slot.unoZero&&dGoal<SP.distanza&&angolo>=SP.angolo&&ball.holdTime>=SP.reazione&&centroAttacco(t)!==p&&
+      (laneClear(p,gx,GW*0.6,t,SP.corridoio)||laneClear(p,gx,-GW*0.6,t,SP.corridoio))){ p.motivoTiro='sotto porta'; aiShoot(p,0.6+rnd()*0.35,false); return; }
     // FINTA E SCARICO (v0.55, Ale): dopo una finta riuscita, se la scelta era di scaricare, la palla va subito al compagno libero
     if(piano.chiusura>RA.chiusura&&p.scaricoDopoFinta&&p.fakeUntil>game.time&&!sottoPressione){
       const m2=bestPassTarget(p,false);
@@ -1348,6 +1415,7 @@ export function aiCarrier(p,dt){
       if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita||vantaggio)&&scarico&&avanti){ aiPass(p,m); return; }
     }
   }
+  if(sbloccaPortatore(p,dt,dGoal,piano,slot)) return;      // v1.20 (SBLOCCO): marcato stretto senza passaggi, non resta fermo
   p.decideT-=dt;
   if(p.decideT>0) return;
   p.decideT=0.3+rnd()*0.35;
@@ -1380,7 +1448,8 @@ export function aiCarrier(p,dt){
     const az=azioneAperta(); if(az&&az.quickOk===undefined) az.quickOk=rnd()<TIRO_LIBERATO.quick;
     const quick=manUp(t)&&az&&az.tipo==='superiorita'&&az.quickOk&&game.time-az.t0<3&&press>2.4&&lane&&dGoal<6.5;
     const attesaPari=piano.recupera?piano.costruzione:piano.pari?Math.min(PAZIENZA[0],piano.costruzione+3):PAZIENZA[0];
-    const pazienza = quick ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>SUPERIORITA.libero)?1:clamp((tempoSup-SUPERIORITA.attesa)/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
+    const sotto=dGoal<SOTTO_PORTA.distanza&&centroAttacco(t)!==p;      // v1.20: sotto porta niente costruzione
+    const pazienza = quick||sotto ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>SUPERIORITA.libero)?1:clamp((tempoSup-SUPERIORITA.attesa)/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
     // con l'uomo in più l'esterno, che ha poco angolo, tira di rado: cerca l'uomo al palo o chi sta ai 5 metri
     // v0.65: sotto SUPERIORITA.stretto la voglia scende ancora (SUPERIORITA.strettoVoglia) e la palla gira verso chi vede più porta
     const angolo = manUp(t) ? clamp(Math.abs(gx-p.x)/Math.max(0.1,dGoal)*2,0.15,1)*(strettoSup?SUPERIORITA.strettoVoglia:1) : 1;

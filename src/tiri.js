@@ -5,16 +5,16 @@ import { Vector3 } from 'three';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
-import { FINTA_DIETRO, RITMO_ATTACCO } from './taratura.js';
+import { FINTA_DIETRO, PASSAGGI_SCOPO, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FIRMA, firma, fintaDi, firmaFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO } from './finta-movimento.js';
 import { ALZATA, clamp, dist, gauss, rnd } from './costanti.js';
-import { manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
+import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
 import { faseUomo } from './uomo-in-piu.js';
 import { difensoreCentro, leggiCentro } from './centroboa.js';
-import { schemaSquadra, viciniPerimetro } from './schemi.js';
+import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata } from './entrate.js';
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
@@ -281,10 +281,30 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
     if(occasione&&linea&&risk<0.18) s+=2.6;
     // Un ritorno può essere la risposta corretta alla difesa: si limita solo il ping-pong senza progresso.
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press});
+    if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!p.isGK) s-=costoScopo(p,m,{interno,palese,taglio,aperto,dg,press});
     if(variabile) s+=(rnd()-0.5)*clamp((99-pesata(p.s.vis))/59,0,1)*0.8;
     if(s>bs){ bs=s; best=m; }
   }
   return best;
+}
+// PASSAGGI CON UNO SCOPO (v1.20, PASSAGGI_SCOPO in taratura.js; Ale: «se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna
+// reazione sulla difesa»; «retro passaggi di metri»). Ad attacco schierato: l'ala che da dove si trova non può tirare né servire il
+// centroboa è un vicolo cieco (le resta solo ridarla indietro); chi è oltre il perimetro riceve solo se non c'è altro. Non conta per il
+// centroboa, l'uomo libero davanti, il taglio pronto, in transizione e per chi passa contrastato (lo scarico per uscire dal contrasto).
+function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
+  const t=p.team, gx=goalX(t), PS=PASSAGGI_SCOPO;
+  if(interno||palese||taglio||Math.abs(gx-p.x)>9||contropiede(t)) return 0;
+  if(press<RITMO_ATTACCO.pressione&&p.pressatoUntil>game.time) return 0;
+  let costo=0;
+  const posto=numeroPosizione(postoAttacco(m));
+  if(posto===1||posto===5){
+    const tiro=aperto>PS.tiroSpazio&&Math.abs(gx-m.x)/Math.max(0.1,dg)>PS.tiroAngolo;
+    const c=centroAttacco(t), servizio=!!c&&c!==m&&c!==p&&!c.excluded&&leggiCentro(c,difensoreCentro(c),m).ricevibile;
+    if(!tiro&&!servizio) costo+=PS.vicolo;
+  }
+  const fuori=Math.abs(gx-m.x)-PS.lontano;
+  if(fuori>0&&Math.abs(gx-m.x)>Math.abs(gx-p.x)) costo+=fuori*PS.indietro;
+  return costo;
 }
 const passanteVista=new Vector3(),riceventeVista=new Vector3();
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
