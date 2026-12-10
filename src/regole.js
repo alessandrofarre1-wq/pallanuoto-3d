@@ -285,7 +285,8 @@ export function setupPenalty(t,tiratore){    // tiro dai 5 metri
   dMezzo.sort((a,b)=>a.z-b.z).forEach((q,k)=>metti(q,-t.dir*R.meta,corsia(k)+0.8));
   ball.daTiro=false;
   giveBall(s); game.possTeam=t; game.penalty=s; game.penT=0; s.fermoRigore=0;
-  if(t.human){ setCtrl(s); annuncia('avviso','Rigore: carica e tira in un solo movimento',{p:s,dettaglio:'fermarsi a braccio carico è controfallo',durata:2.2}); }
+  // v1.18: il rigore della squadra di Ale si gioca con il mirino e l'avviso lo dà rigore-arcade.js
+  if(t.human) setCtrl(s);
 }
 
 function azzeraGestiRigori(){

@@ -6,7 +6,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## Piattaforma, schermo, interfaccia
 - Browser, grafica 3D solo Cartoon, avversario il computer, stile simulazione. Partita solo in orizzontale (in verticale «Ruota il
   dispositivo», gioco fermo); il menu si usa anche in verticale. Margini sicuri per notch e barre di Safari.
-- Regia unica da ripresa TV (alta, di lato, verso la porta dove si gioca, più larga in ripartenza); ritmo unico (SPEED 1).
+- Regia unica da ripresa TV (alta, di lato, verso la porta dove si gioca, più larga in ripartenza); ritmo unico (SPEED 1). Eccezione v1.18 (spunto H): nel rigore con la squadra di Ale la camera passa con un taglio netto dietro il tiratore, con la porta al centro (`RIGORE_VISTA` in `grafica/render.js`: 9 m, 1,45 m d'altezza, campo visivo 22°), e torna con un taglio alla regia TV appena parte il tiro; mirino bianco sulla porta (più trasparente quando è largo), freccia e segno del passaggio nascosti.
 - HUD: tabellone in alto a sinistra con gli espulsi (nome e tempo) sotto; giocatore, schemi e cambi a destra; pannello del
   giocatore solo per 3 s dopo un cambio manuale e a inizio partita; CAMBI in basso al centro solo con un consiglio urgente o un
   cambio in corso (area di tocco 44 px); registro degli eventi dal menu di pausa; notifiche in stile telecronaca ai margini, mai al

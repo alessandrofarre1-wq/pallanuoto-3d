@@ -436,6 +436,35 @@ export const PRESSING_CONSUMO=0.008;
 // rigore e resta fermo a braccio caricato (carica piena) per più di «fermo» secondi commette controfallo: palla al portiere (nella
 // serie finale il rigore è sbagliato). Prima si poteva tenere la carica fino a 7 s.
 export const RIGORE_TIRO={ fermo:0.5 };
+// RIGORE ARCADE (v1.18, spunto H; Ale il 7/12: «va bene il mirino che si stringe con TIRO al momento giusto»; rigore-arcade.js). Numeri di
+// gioco; riferimento reale: nei grandi tornei internazionali segna il 77-80% dei rigori (Lupo e altri, mondiali 2007-2009 e sei
+// tornei; Int. J. Perf. Analysis in Sport 11(2), 2011). Con la squadra di Ale l'inquadratura va sulla porta e il punto si sceglie con
+// la levetta (velocita m/s, larga e alta).
+// - Tiro: tenendo TIRO l'anello si stringe da «anello» m al minimo in 0,9 s (carica piena, PRONTO), poi si riallarga fino al
+//   controfallo (RIGORE_TIRO.fermo); la palla va in un punto a caso dentro l'anello. Minimo «minimo» m con Precisione 90 e fiato pieno,
+//   +«precisione» volte ogni 30 punti in meno, +«stanchezza» volte da fiato pieno a vuoto.
+// - Il computer che tira (Ale: «la maggior parte delle volte si tira negli angoli bassi o alti»): angoli nel «angoli» dei casi (z in
+//   angoloZ, basso o alto), sopra la testa del portiere in «sopraTesta», il resto a mezza altezza; aspetta tra attesa[0] e attesa[1] s,
+//   carica fino a 0,9 s ± «ritmo» s (meno con più Precisione); se vede partire il portiere almeno «lettura» s prima di caricare il
+//   braccio in avanti cambia lato con probabilità fino a «cambioLato».
+// - Portiere (Ale: «se alza le mani troppo presto non riesce a muoversi verso il punto in cui dovrebbe impattare la palla, se si muove
+//   troppo tardi semplicemente non para»; fisica.js tuffaPortiere): aspetta con le mani basse; parte con la reazione e la velocità
+//   di braccio dei portieri (PARATA_PORTIERE); disteso resta al massimo «tenuta» s, poi in «ricaduta» s torna con le mani alte
+//   («maniAlte» m) entro «vicino» m dal corpo. Partito prima che la palla lasci la mano (ha intuito l'angolo) va con due mani e, se la
+//   palla gli arriva fra le mani (margine «presaMargine» m), la blocca con probabilità «presaDueMani».
+// - Il portiere del computer: intuisce il lato giusto con probabilità intuitoLato (da Riflessi 40 a 99) e l'altezza con intuitoAltezza,
+//   resta alto al centro in «alCentro» dei casi; quando indovina si avvicina al punto vero per «letturaPunto»; parte quando la carica
+//   del tiratore è a «anticipo» s dalla carica piena (negativo: aspetta oltre; finestra più stretta con più Riflessi). Se il tiro
+//   parte prima, si tuffa solo vedendo partire la palla.
+//   Misura v1.18 (sonda, Ale che tira negli angoli a PRONTO senza guardare il portiere): con il lato indovinato e il tuffo in anticipo
+//   il portiere para circa 6 volte su 10; con intuitoLato 0,45-0,6 Ale segnava il 50-73%, con 0,35-0,5 l'82% su 140 tiri.
+export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisione:1, stanchezza:0.8, riallarga:0.7,
+  larghezza:1.42, alto:0.84, basso:0.14,
+  attesa:[0.9,2.4], ritmo:0.14, lettura:0.3, cambioLato:0.85,
+  angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
+  sopraZ:0.25, sopraY:[0.72,0.84],
+  tenuta:0.25, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75, presaMargine:0.08,
+  intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6], letturaPunto:0.6, alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
 // tira, su corsie fino a «larghezza» m dal centro. Prima tutti sulla linea dei 6 metri.

@@ -26,8 +26,9 @@ const R = await pg.evaluate(diagnosi => {
   { const B = { x: 0, y: 1.2, z: 0, vx: 13.3 * Math.cos(0.06), vy: 13.3 * Math.sin(0.06), vz: 0, wx: 0, wy: 0, wz: 0 };
     while (B.x < 5) H.palla.passoPalla(B, 1 / 120, null);
     out.arrivo = Math.hypot(B.vx, B.vy, B.vz); }
-  // 2. rigori: il computer ne tira molti contro il portiere dell'altra squadra
-  document.getElementById('goBtn').click(); window.__step(200);
+  // 2. rigori: il computer ne tira molti contro il portiere dell'altra squadra, anche lui del computer (v1.18: con la squadra di Ale
+  // in campo il rigore si gioca con il mirino e il tuffo comandati da Ale, qui si misura il rigore del computer contro sé stesso)
+  document.getElementById('goBtn').click(); window.__step(200); H.game.autoplay = true;
   const N = 240, vel = [], tempi = []; let gol = 0;
   for (let n = 0; n < N; n++) {
     const sq = H.teams[1], prima = sq.score;

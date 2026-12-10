@@ -857,9 +857,10 @@ export function gkTarget(p){
     const parata=p.tentativoPortiere;
     const valida=parata?.attiva&&parata===ball.tentativoPortiere&&parata.fine===undefined&&
       parata.gid===p.uid&&parata.num===p.num&&parata.scheda===p.scheda&&
-      parata.revisione===ball.revisioneTiro&&ball.flightT>=parata.voloInizio;
+      (parata.tuffo||parata.revisione===ball.revisioneTiro&&ball.flightT>=parata.voloInizio);
     const bersaglio=valida&&(parata.riuscita?parata.bersaglio:parata.bersaglioLetto);
-    const reagisce=!!bersaglio&&ball.flightT-parata.voloInizio>=parata.reazione;
+    // v1.18: il tuffo di Ale nel rigore (rigore-arcade.js) conta il suo tempo dal tocco di TIRO, anche prima del tiro
+    const reagisce=!!bersaglio&&(parata.tuffo?parata.tempoVolo:ball.flightT-parata.voloInizio)>=parata.reazione;
     return { x:ogx+t.dir*0.7, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce };
   }
   // USCITA (v0.88): su chi porta palla libero verso la porta (controfuga, entrata, difensore battuto che insegue da dietro) il portiere

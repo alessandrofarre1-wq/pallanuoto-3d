@@ -16,6 +16,7 @@ import { postoAttacco } from './entrate.js';
 import { etichettaChiamata, offertaChiamate } from './chiamate-attacco.js';
 import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
+import { statoArcade } from './rigore-arcade.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, ultimoBip=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
@@ -92,14 +93,19 @@ export function updateHUD(){
   { const btn=document.querySelector('.tb[data-b="shoot"]'), carica=!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ctrl.charging&&ball.holder===ctrl&&game.state==='play'), pot=carica?prontezzaTiro(ctrl):0;
     const max=carica&&pot>=1, recente=ctrl&&ctrl.effettoTiro&&game.time-ctrl.effettoTiro.inizio>=0&&game.time-ctrl.effettoTiro.inizio<0.65?ctrl.effettoTiro:null;
     const nomi={beduina:'BEDUINA',sciarpa:'SCIARPA',rovesciata:'ROVESCIATA',schizzo:'SCHIZZO',colonnello:'COLONNELLO',lob:'PALOMBELLA'};
-    btn.classList.toggle('massimo',max);
     // v0.88: dentro l'area la scritta dice che tiro sceglierà TIRO (palombella con il portiere fuori dai pali, con un tocco schizzo o
     // colonnello in controfuga); altrimenti il tocco è il polso
     const scelta=ctrl&&ball.holder===ctrl&&game.state==='play'?sceltaTiroArea(ctrl):null;
     const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:'tocco: polso';
-    const small=btn.querySelector('small'); if(small.textContent!==label) small.textContent=label;
-    const stato=carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
-    const aria=stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
+    // v1.18, rigore arcade (rigore-arcade.js): TIRO tenuto stringe il mirino; quando para Ale lo stesso tasto è TUFFO
+    const AR=statoArcade(), arcade=AR?.fase==='mira', para=arcade&&AR.ruolo==='parata';
+    if(document.body.classList.contains('rigore-arcade')!==arcade) document.body.classList.toggle('rigore-arcade',arcade);
+    const nome=btn.querySelector('b'), titolo=para?'TUFFO':'TIRO'; if(nome&&nome.textContent!==titolo) nome.textContent=titolo;
+    const testo=para?(AR.tuffo?'tuffo!':'tocca al tiro'):arcade?(AR.carica?(AR.pronto?'PRONTO':'stringe…'):'tieni premuto'):label;
+    btn.classList.toggle('massimo',arcade?!!AR.pronto:max);
+    const small=btn.querySelector('small'); if(small.textContent!==testo) small.textContent=testo;
+    const stato=para?'':carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
+    const aria=para?'Tuffo: scegli il punto con la levetta e tocca al momento del tiro':arcade?'Rigore: muovi il mirino, tieni premuto e rilascia quando l’anello è più stretto':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
     if(btn.getAttribute('aria-label')!==aria) btn.setAttribute('aria-label',aria);
     if($('tiroStato').textContent!==stato) $('tiroStato').textContent=stato;
   }

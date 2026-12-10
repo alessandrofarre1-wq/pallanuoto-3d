@@ -474,10 +474,10 @@ export function newMatch(){
   for(const t of teams) annullaCambio(t);
   applicaSquadre(teams[0].codice,teams[1].codice);
   teams[0].score=teams[1].score=0;
-  Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
+  Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,arcade:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
   // I corpi vengono riutilizzati: i timer assoluti della gara precedente non devono
   // sopravvivere al ritorno del cronometro a zero (pressione, finte, esclusioni, IA).
-  for(const p of allPlayers) Object.assign(p,{stamina:1,excluded:false,pf:0,cut:null,girata:null,act:null,charging:false,chargeT:0,exclUntil:0,stunUntil:0,tackleCD:0,fakeUntil:0,freeThrow:false,qte:null,
+  for(const p of allPlayers) Object.assign(p,{portiereManuale:false,tuffoArcade:null,stamina:1,excluded:false,pf:0,cut:null,girata:null,act:null,charging:false,chargeT:0,exclUntil:0,stunUntil:0,tackleCD:0,fakeUntil:0,freeThrow:false,qte:null,
     pressatoUntil:0,turnedUntil:0,fakedUntil:0,biteUntil:0,qteDopo:0,fintaFino:0,sfondaT:0,lunge:0,aggrT:0,cinqueUntil:0,cutT:0,ricevutoT:0,arrivoPozzetto:0,contactT:0,decideT:0,reazioneT:0,
     pressatoDa:null,scaricoDopoFinta:false,ricevutoDopoFinta:false,voloTocco:-9,rientro:null,appoggio:null,daChi:null,ricevutoPassaggio:false,ricevutoCambio:false,alVolo:false,voloPronto:false,shootNext:false,fakeUsed:false,fakeCount:0,fintaPronto:0,tiriDiSchiena:0,perno:false,uscendo:false,alPozzetto:false,puoRientrare:false,valutatoPozzetto:false,colpi:[],sprinting:false,scambiatoFino:0});
   for(const t of teams){

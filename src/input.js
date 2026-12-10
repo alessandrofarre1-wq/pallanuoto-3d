@@ -97,6 +97,7 @@ export function pollInput(){
   n.sprint=aggiornaSprint(n.sprint,game.time)&&!(ctrl&&ctrl.stamina<0.06);
   if(sprintBtn) sprintBtn.classList.toggle('scatto',n.sprint);
   const l=Math.hypot(n.x,n.z); if(l>1){ n.x/=l; n.z/=l; }
+  n.schermoX=n.x; n.schermoY=n.z;      // v1.18: levetta sul piano dello schermo (mirino del rigore arcade)
   // Joystick e frecce seguono il piano dello schermo anche quando la
   // telecamera ruota dolcemente verso una delle porte.
   const e=camera.matrixWorld.elements, lCamera=Math.hypot(e[0],e[2])||1;
