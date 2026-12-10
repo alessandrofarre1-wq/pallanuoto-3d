@@ -26,7 +26,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   girata, nuotando o se il marcatore è davanti (anticipo) o lontano. Vale per le due squadre.
 - Lotta al centro disegnata (v1.19, Ale: «Ad oggi sono molto scattose e non si vede una vera e propria lotta, ma al massimo è il
   difensore che sta davanti alla boa o dietro ma sono praticamente immobili»; `LOTTA_VIVA`, `grafica/lotta-vista.js`, solo disegno,
-  dopo `articolaVista`): nel duello attivo, da fermi o quasi (pieno fino a metà inclinazione) e fuori dai gesti, i due corpi disegnati
+  dopo `articolaVista`): nel duello attivo, anche mezzi inclinati come lottano di solito (si scioglie solo quando si nuota disteso) e fuori dai gesti, i due corpi disegnati
   si avvicinano fino a 45 cm tra i colli (mai compenetrati), si spingono a ritmo (0,55 e 1,1 colpi al secondo, più la forza del duello),
   ondeggiano di fianco e cambiano spalla. Il marcatore dietro tiene il fianco o spinge la spalla, in anticipo alza un braccio davanti
   e tiene il petto dietro, di lato fa da barra; il centroboa con il marcatore dietro allunga la mano libera sul suo petto, con il

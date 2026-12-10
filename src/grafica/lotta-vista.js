@@ -18,10 +18,10 @@ import { L1, L2, ik, mix3 } from './pose.js';
 
 export const LOTTA_VIVA={
   entra:5, esce:10,              // 1/s: quanto in fretta la lotta disegnata entra e si scioglie
-  spinta:0.055, ritmo:0.55,      // spinte lungo la linea dei due corpi: ampiezza (unità del corpo, 6 cm) e frequenza lenta (Hz)
+  spinta:0.07, ritmo:0.55,       // spinte lungo la linea dei due corpi: ampiezza (unità del corpo, 8 cm) e frequenza lenta (Hz)
   colpo:1.1,                     // ritmo delle spinte di braccia e spalle (Hz): il difensore spinge mentre il centroboa cede, e viceversa
   forza:0.6,                     // quota di .spinta di cui la forza del duello sposta il contatto verso il più debole
-  fianco:0.05, ritmoFianco:0.3,  // contesa del lato: i due busti ondeggiano insieme di fianco (unità, Hz)
+  fianco:0.06, ritmoFianco:0.3,  // contesa del lato: i due busti ondeggiano insieme di fianco (unità, Hz)
   cambio:0.19,                   // Hz: le due mani si scambiano i compiti (trattiene / spinge) circa ogni 2,6 s
   torsione:0.14, spalle:0.022,   // rotazione del busto (rad) e spalle che salgono e scendono con le braccia (unità)
   premi:0.05,                    // quanto la mano che spinge entra nel corpo dell'altro durante la spinta (unità; resta fuori dal busto)
@@ -29,9 +29,11 @@ export const LOTTA_VIVA={
   portata:1.5,                   // oltre questa distanza tra i centri (m) la lotta disegnata si spegne
   // i due corpi disegnati si avvicinano: nel gioco il marcatore sta a 0,8-0,95 m dal centroboa (sonda-lotta-vista: colli a 90 cm, nessuna
   // mano sul corpo dell'altro); disegnati, ciascuno va verso l'altro fino a «avvicina» metri, finché i centri distano «distanza» metri
-  distanza:0.62, avvicina:0.16,
+  distanza:0.56, avvicina:0.2,
   colli:0.45,                    // ...ma i colli disegnati non vanno sotto questa distanza (m): in anticipo i due si inclinano già l'uno verso l'altro
-  disteso:[0.35,0.75],           // assetto (oriz) da cui la lotta disegnata comincia a sciogliersi e a cui è sciolta (chi nuota non lotta)
+  // assetto (oriz) da cui la lotta disegnata comincia a sciogliersi e a cui è sciolta (chi nuota non lotta); nel gioco boa e marcatore
+  // lottano quasi sempre mezzi inclinati (oriz 0,35-0,75 nel 78% della lotta, sonda-lotta-vista): lì la lotta disegnata è piena
+  disteso:[0.55,0.9],
 };
 const LV=LOTTA_VIVA, DUE_PI=2*Math.PI;
 const unita=(x,z)=>{ const l=Math.hypot(x,z)||1; return [x/l,z/l]; };
