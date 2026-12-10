@@ -3,8 +3,9 @@
 - Rischio del passaggio calcolato con una sola velocità, 8,5 + 3,5 × Passaggio (circa 10,9 m/s) → con il tempo di volo del
   passaggio che partirebbe davvero (`tempoVoloPassaggio`: teso 11-15,5 m/s, morbido 6,5-9 m/s, morbido alla boa marcata). Misura
   di partenza: tesi veri 14,6 m/s, morbidi 8,3 m/s (654 passaggi in 3 partite).
-- Cono ambiguo della mira sul touch di 10° (scarto 8°) uguale per tutti → 16° (scarto 12°) solo per il centroboa in parità
-  (`MIRA_PASSAGGIO.conoBoa`, `scartoBoa`); gli altri compagni restano a 10°, perché allargarlo a tutti peggiorava la mira esatta.
+- Cono ambiguo della mira sul touch di 10° (scarto 8°) uguale per tutti → 11° (scarto 9°) per il centroboa in parità quando la mira
+  si allontana di oltre 4° dal compagno puntato (`MIRA_PASSAGGIO.conoBoa`, `scartoBoa`, `precisoBoa`); gli altri compagni restano a
+  10°. Coni più larghi (16°) servivano la boa ancora di più ma la prova `mira-passaggi` (mira esatta almeno 90%) scendeva sotto.
 - Blocco: se il tagliante riceveva durante il blocco, il bloccante usciva verso il punto scelto all'avvio, dalla stessa parte del
   taglio → l'uscita si rilegge in quel momento (`scegliUscitaBlocco`), lontano da chi ha la palla e con la linea libera.
 - Duello centroboa–marcatore fatto solo di geometria (posizione, anticipo, vantaggio della lettura): un centroboa di Forza 96 vinceva

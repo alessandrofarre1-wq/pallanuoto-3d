@@ -335,7 +335,8 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     // v1.19 (consegna, punto 09): per il centroboa in parità il cono è più largo (conoBoa, scartoBoa). Con 10° la boa puntata con
     // ±10° di errore riceveva il 77% delle volte e un compagno in fila dietro di lui la rubava nel 33% (strumenti/sonda-mira-boa.mjs,
     // 2 partite); allargare il cono a tutti peggiorava la mira esatta sugli altri, e oltre 11° per la boa la prova mira-passaggi (mira
-    // esatta almeno 90%) scendeva a 90-87%: dall'ala la boa sta quasi sulla linea dell'ala opposta.
+    // esatta almeno 90%) scendeva a 90-87%: dall'ala la boa sta quasi sulla linea dell'ala opposta. Con 11°/9° e la mira precisa
+    // protetta: boa servita l'85%, rubata il 21%, mira esatta sugli altri 88% come prima.
     // Chi punta con precisione il compagno dietro la boa (entro precisoBoa) lo serve: cono e scarto della boa crescono da quelli di
     // tutti ai suoi solo quando la mira si allontana dal compagno puntato (prova mira-passaggi: mira esatta almeno 90%).
     const M=MIRA_PASSAGGIO, k=M.precisoBoa>0?clamp(angoloBest/M.precisoBoa,0,1):1;
