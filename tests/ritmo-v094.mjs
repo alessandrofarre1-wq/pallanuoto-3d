@@ -121,7 +121,7 @@ try{
         put(q,4.2,-.5,dir);q.cut={x:q.x,z:q.z,inizio:G.time};
       }
       if(caso==='linea-chiusa'||caso==='rischio-alto'||umano){
-        const dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz),lato=caso==='rischio-alto'?.6:0;
+        const dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz),lato=caso==='rischio-alto'?.55:0;      // v1.19: col volo vero del teso (fino a 15,5 m/s, prima 10,9) a 0,6 m il rischio scende al 29%; 0,55 m resta fuori dal corridoio di 0,5
         Object.assign(d.players[4],{x:(p.x+q.x)/2-dz/L*lato,z:(p.z+q.z)/2+dx/L*lato,stunUntil:0});
       }
       const pronto=TI.entrataPronta(q),linea=TI.laneClear(p,q.x,q.z,a,.5),rischio=TI.passLaneRisk(p,q);

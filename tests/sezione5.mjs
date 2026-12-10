@@ -139,8 +139,10 @@ const attesa = await pg.evaluate(() => {
   H.pausa(); H.panchina.chiediCambio(t, p, g); H.pausa();
   for (let i = 0; i < 120; i++) { tieni(); window.__salta(1); }
   const r = { aspetta: !t.cambio && (t.coda || []).length === 1 && p.num === esce };
-  // l'azione si sposta: la palla passa a noi (momento utile)
-  H.regole.giveBall(t.players[0]);
+  // l'azione si sposta: la palla passa a noi (momento utile) e lui è lontano dall'azione. v1.19: la posizione è data dalla scena;
+  // prima la lasciava alla transizione, che a volte sceglie proprio lui per ricevere dal portiere (a meno di 6 m dalla palla, e
+  // allora il cambio giustamente aspetta)
+  H.regole.giveBall(t.players[0]); p.x = gx + t.dir * 10; p.z = 1; p.vx = p.vz = 0;
   let partito = false; for (let i = 0; i < 60 * 20 && p.num === esce; i++) { if (t.cambio) partito = true; const gk = t.players[0]; if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.decideT = 99; gk.reazioneT = 99; H.ball.holdTime = 0; window.__salta(1); }
   r.partito = partito; r.fatto = p.num === g.num;
   return r;
