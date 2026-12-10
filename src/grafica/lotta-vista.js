@@ -114,9 +114,12 @@ export function lottaViva(p,V,T,t,dt){
     else scarto[k]=[0,0,0]; }
   // la spalla dell'altro dalla parte della mia mano s, con passaggio continuo quando le due spalle sono alla stessa distanza
   const spallaVicina=s=>mix3(oL,oR,clamp(0.5+(zR-zL)*s/0.2,0,1));
-  const compiti=[];
+  // la mano della palla lascia la lotta con gradualità (prima di colpo: fino a 53 cm in un fotogramma quando arrivava un passaggio)
+  const MW=p.lottaManoW||(p.lottaManoW={sR:0,sL:0}), compiti=[];
   for(const s of [1,-1]){
-    if(hold&&s===manoPalla) continue;
+    const km=s>0?'sR':'sL', vm=hold&&s===manoPalla?0:1;
+    MW[km]+=(vm-MW[km])*(1-Math.exp(-dt*(vm>MW[km]?LV.entra:LV.esce)));
+    if(MW[km]<0.002) continue;
     const k=s>0?'sR':'sL', S=V[k], Sv=[S[0]+scarto[k][0],S[1]+scarto[k][1],S[2]+scarto[k][2]];      // spalla disegnata
     const spalla=mondo(p,Sv), turno=transizione(s*cambio);      // turno 1: questa mano trattiene; 0: spinge
     const premi=LV.premi*mio, vicina=clamp(0.5+lato*s*2.5,0,1);      // al fianco lavora la mano dalla parte dell'altro
@@ -140,17 +143,17 @@ export function lottaViva(p,V,T,t,dt){
     if(!r) continue;
     // oltre la portata del braccio la mano non insegue l'altro: si scioglie piano
     const lontano=Math.hypot(r.P[0]-spalla[0],r.P[1]-spalla[1],r.P[2]-spalla[2])/VIS;
-    const peso=Math.min(1,r.W)*clamp((L1+L2+0.28-lontano)/0.25,0,1);
-    // palmo verso l'altro; dietro di sé (centroboa) rivolto indietro
+    const peso=Math.min(1,r.W)*clamp((L1+L2+0.28-lontano)/0.25,0,1)*MW[km];
+    // palmo verso l'altro; dietro di sé (centroboa) rivolto indietro, con passaggio continuo
     // il bersaglio della mano nella posa: quello voluto meno lo scarto della spalla disegnata
     const B=locale(p,r.P), Bp=[B[0]-scarto[k][0],B[1]-scarto[k][1],B[2]-scarto[k][2]];
-    if(peso>0.001) compiti.push({s,bersaglio:Bp,gomito:r.G,palmo:sono==='boa'&&dietro>0.5?[-1,-0.25,0]:null,peso});
+    if(peso>0.001) compiti.push({s,bersaglio:Bp,gomito:r.G,indietro:sono==='boa'?clamp((dietro-0.3)/0.4,0,1):0,peso});
   }
   for(const c of compiti){
     const suff=c.s>0?'R':'L', S=V['s'+suff], k=w*c.peso;
     const h=mix3(V['h'+suff],c.bersaglio,k), piega=ik(S,h,L1,L2,c.gomito);
     V['e'+suff]=piega[0]; V['h'+suff]=piega[1];
-    const n=c.palmo||norma([c.bersaglio[0]-S[0],c.bersaglio[1]-S[1],c.bersaglio[2]-S[2]]);
+    const n=norma(mix3(norma([c.bersaglio[0]-S[0],c.bersaglio[1]-S[1],c.bersaglio[2]-S[2]]),[-0.97,-0.24,0],c.indietro));
     T['n'+suff]=mix3(T['n'+suff],n,k);
   }
   p.lottaSpalle={sR:V.sR.slice(),sL:V.sL.slice()};
