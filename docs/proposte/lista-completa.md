@@ -20,13 +20,16 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17, unita con la PR #100 |
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18, unita con la PR #101, con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**), più la lotta al centro disegnata chiesta da Ale il 10/12 | fatto nella v1.19 (PR dopo la #101) |
-| v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude), con i blocchi che liberano davvero (resto del punto 05) | dopo che boa e senza palla funzionano |
-| v1.21 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
-| v1.22 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
+| v1.20 | **attacco del computer in parità** (Ale, 10/12): niente palla tenuta per 5-10 s, niente ping-pong tra 1-2 e 4-5, niente passaggi indietro a chi entra dal cambio, tiro sotto porta | fatto nella v1.20 (PR dopo la #102) |
+| v1.21 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | piano approvato da Ale il 10/12 |
+| v1.22 | **I** e **J**: comandi del controller e di tutta la tastiera | spostati dopo le finte (Ale, 10/12) |
+| v1.23 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
 | poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
 | in parallelo | **E** telecronaca, se Ale dà l'ok al costo delle voci (può farla Codex) | non tocca il gioco |
+
+Ale, 10/12, sul piano dell'attacco del computer: «Va bene» (v1.20 attacco, v1.21 finte, v1.22 I e J, poi 06 e 07).
 
 Rispetto all'ordine del 7/12 cambia solo una cosa: K passa davanti a C e D (confermato da Ale l'8/12: «Si va bene»).
 Ale, 9/12, sul riassunto di tutti i punti: «Va bene tutto, tranne gli striscioni che vanno resi anonimi dal punto di vista
@@ -37,11 +40,11 @@ geografico. Quella piscina non è un luogo».
 |---|---|---|---|---|
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
-| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | raccordi | poi |
+| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | finte secche e diverse (Ale, 10/12) | v1.21 |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
-| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, v1.20 |
-| 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.22 |
-| 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.22 |
+| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, poi |
+| 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.23 |
+| 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.23 |
 | 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | v1.14: 2 contro 1 e 3 contro 2 vicino alla porta finiscono con un tiro senza passaggi indietro (prove); con la difesa rientrata metà delle ripartenze diventa attacco schierato (sonda). Resta: 2 contro 2, e la prima linea che arriva ai 2 metri prima della palla (oggi scatta solo chi guadagna un vantaggio, scelta di Ale v0.67) | v1.14, v1.16 |
 | 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico; v1.19: rischio con il tempo di volo vero, cono di mira più largo per la boa sul touch | — | fatto v1.19 |
 | 10 | Attributi specialistici (P1) | valutazioni dal database | solo con dati veri, mai inventati | poi |
@@ -67,8 +70,8 @@ geografico. Quella piscina non è un luogo».
 | F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
 | G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |
 | H | Rigore arcade | fatto: porta inquadrata, mirino che si stringe tenendo TIRO, TUFFO del portiere (mani basse, presto ricade, tardi non arriva, a due mani se intuisce), anche nella serie | v1.18 |
-| I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.21 |
-| J | Tastiera | sprint su S fatto | v1.21 |
+| I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.22 |
+| J | Tastiera | sprint su S fatto | v1.22 |
 | K | Ripartenza sugli schemi di apertura, meno intralcio | **fatto v1.14**: lo schema resta con un cambio volante in corso (prima un istante su cinque tornava ai posti per vicinanza), corsie prese subito, niente scambi di lato tra compagni alla stessa altezza; compagni sotto i 2 m 0,40 → 0,29 per istante, davanti a chi porta palla 0,13 → 0,08 (sonda, 8 partite) | v1.14 |
 | L | Schermata Comandi aggiornata e testi essenziali (Ale 8/12: «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»; «Le descrizioni sono essenziali e nel caso ci sono degli overlay»; niente fonti o dati inutili) | fatto: schede Telefono, Tastiera, Controller, foto nuova, testi dei menu accorciati | v1.13 |
 
@@ -96,8 +99,8 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 ## 4. I punti di Claude
 | Punto | Da dove | Versione |
 |---|---|---|
-| Tattica in parità: attacco più paziente, movimenti senza palla, lato debole | proposta aperta | v1.20 |
-| Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | v1.20 |
+| Tattica in parità: attacco più paziente, movimenti senza palla, lato debole | proposta aperta | in parte v1.20 (passaggi con uno scopo, portatore che si sblocca, appoggio del compagno); lato debole poi |
+| Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | poi (la v1.20 ha preso l'attacco segnalato da Ale) |
 | Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | poi (la v1.19 ha preso la lotta disegnata) |
 | Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | poi (la v1.19 ha preso la lotta disegnata) |
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |

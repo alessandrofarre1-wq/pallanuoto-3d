@@ -222,6 +222,7 @@ jobs:
       - run: npm run gameplay -- --no-build
       - run: npm run centroboa -- --no-build
       - run: npm run boa-passaggi
+      - run: npm run attacco-parita
       - run: npm run tattica -- --no-build
       - run: npm run boa-fronte
       - run: npm run chiamate-attacco

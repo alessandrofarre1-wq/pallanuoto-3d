@@ -142,6 +142,37 @@ export const RITMO_ATTACCO=Object.freeze({ ritorno:3.2, penalitaRitorno:1.8, pen
   progresso:1, pressione:1.25, chiusura:4.5, preparazione:0.65, rischioPassaggio:0.3 });
 export const FINALE=Object.freeze({ da:120, recuperoAvversario:8, minimo:6, massimo:16,
   prepara:3, pariCostruzione:14, rischio:0.28, ritmoDifesa:0.75, insisteDifesa:0.18, riservaTimeout:60 });
+// PASSAGGI CON UNO SCOPO (v1.20, Ale 10/12: «se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna reazione sulla difesa»; sonda
+// strumenti/sonda-decisioni-attacco.mjs, 8 partite tra computer: il 42% dei passaggi ad attacco arrivato in parità era tra 1 e 2 o tra
+// 4 e 5, chi riceveva aveva il difensore a 1,6 m e un secondo dopo a 1,4 m; il centroboa riceveva un passaggio su 25). Nella scelta del
+// computer (tiri.js bestPassTarget), ad attacco schierato: l'ala (posti 1 e 5) che da dove si trova non può tirare (libera di
+// «tiroSpazio» m con angolo almeno «tiroAngolo») né servire il centroboa riceve solo se non c'è di meglio («vicolo» punti in meno, anche
+// quando chi passa è contrastato: con 2,2 punti e lo sconto ai contrastati la quota restava al 41%). Il centroboa conta solo se dall'ala
+// si serve e da chi passa no, e l'azione è già al punto in cui la palla va al centro (vantaggio di CENTRO_ATTESA almeno «boa»): con
+// «servibile dall'ala» e basta la quota restava al 40% (47% contro il pressing) e le ali servivano il centroboa 1 volta su 15, ridandola
+// indietro le altre. Un passaggio a chi è più lontano di
+// «lontano» m dalla linea di porta costa «indietro» punti per metro, tranne per chi esce da un contrasto (prima nessun limite: il
+// retropassaggio di 6 m valeva quanto un appoggio). Stime, non misure.
+export const PASSAGGI_SCOPO=Object.freeze({ vicolo:3.5, tiroSpazio:1.8, tiroAngolo:0.4, boa:0.5, lontano:8.5, indietro:0.9 });
+// CHI È MARCATO STRETTO NON RESTA FERMO (v1.20, Ale 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla,
+// soprattutto 1 e 5»; sonda con un «Ale simulato» che marca stretto chi ha la palla: le ali tenevano fino a 7-9 s, nel 94% di quei
+// momenti senza un compagno a cui passare; contrastando ogni 1,2 s, il centroboa girato verso la porta aspettava fino a 16 s perché da
+// contrastato non si tira). Ad attacco schierato in parità, dopo «muovi» s di palla in mano senza un passaggio sicuro, chi la tiene nuota
+// con la palla fino a «metri» m verso il perimetro libero (via dal difensore e dall'angolo) e il compagno vicino del perimetro gli va
+// incontro fino a «appoggio» m da lui; dopo «forza» s passa anche con un rischio fino a «rischio» oppure, entro «tiro» m con la linea
+// libera, tira. Il centroboa girato verso la porta e contrastato scarica dopo «centro» s. Chi è contrastato senza respiro da «fallo» s
+// (un contrasto prima che finisca l'effetto del precedente, CONTRASTO.pressione 1,1 s) con il difensore addosso lascia la palla
+// sull'acqua e si prende il fallo semplice (regole WA: si contrasta chi tiene la palla, non si trattiene chi l'ha lasciata), ma non negli ultimi FINE_AZIONE.secondi dell'azione, dove si tira. Il blocco o
+// l'entrata chiamati in automatico si aspettano al massimo «attesa» s di palla in mano (prima 3,2 s per preparare il blocco più 2,8 s per
+// l'entrata). Stime: nelle partite vere il perimetro tiene la palla 0,6-1 s per tocco (v0.61).
+export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2.8, rischio:0.42, tiro:8, centro:0.7, fallo:1.5, attesa:2.2 });
+// SOTTO PORTA SI TIRA (v1.20, Ale 10/12: «ricevono sotto porta e non tirano e la rimandano al compagno indietro per ricostruire
+// l'azione»; sonda, 8 partite tra computer: chi riceveva entro 5 m dalla porta, escluso il centroboa, la ridava indietro 58 volte su 100
+// e tirava 19). Chi riceve entro «distanza» m con angolo almeno «angolo» e la linea di tiro libera (corridoio «corridoio» m verso uno dei
+// due pali) tira dopo «reazione» s, anche marcato e nei secondi della costruzione (prima il riflesso del passaggio sotto pressione
+// partiva a 0,18 s); senza linea libera passa come prima. Non con l'uomo in più (lo schema), non il centroboa (lotta e girata), non con
+// il tiro libero dentro i 6 m (regolamento). Stime.
+export const SOTTO_PORTA=Object.freeze({ distanza:5, angolo:0.45, corridoio:0.6, reazione:0.2 });
 export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:1.15, bloccoDurata:3.2, bloccoSosta:0.6,
   bloccoScarto:1.35, bloccoArrivo:.3, bloccoLatoMin:1, uscitaDurata:2.2, uscitaProfondita:4.15, uscitaLato:3.1, spazioCentro:1.25,
   preparaBlocco:3.2, preparaBloccoMetri:6, riprovaUscita:.2, usciteAlternative:[[5,3.8],[4.3,4.8],[3.8,3.4]] });
@@ -503,7 +534,11 @@ export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // gioco fermo con i cambi liberi (dopo un gol, nel time-out, tra i tempi) il computer cambia subito chi è sotto «stancoLibero», fino a
 // «liberiMax» giocatori (prima uno alla volta, come i volanti: con i volanti solo in transizione i cambi scendevano da 24 a 11 per
 // squadra a partita e i giocatori restavano più spesso sotto il 20% di energia).
-export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 0.9, cinque: 0.5, distZona: 11, ingresso: 8.5, transizione: 7, appena: 10, zona: 10.5, stancoLibero: 0.45, liberiMax: 2 };
+// v1.20 (Ale 10/12: «passaggi a giocatori che sono appena entrati dal cambio con dei retro passaggi di metri»; sonda
+// strumenti/sonda-decisioni-attacco.mjs, 8 partite: il 6% dei passaggi ad attacco arrivato andava a chi era entrato da meno di 10 s,
+// anche di 6-7 m all'indietro a chi era entrato da 1,3 s): zona 10,5 → 8,5 m, cioè il sostituto riceve quando è arrivato al perimetro
+// (il punto gioca a 7 m), non appena supera la metà del suo viaggio.
+export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 0.9, cinque: 0.5, distZona: 11, ingresso: 8.5, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
 
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento
