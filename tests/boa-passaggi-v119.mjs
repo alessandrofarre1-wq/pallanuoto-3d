@@ -129,7 +129,7 @@ try{
   assert.ok(forte.controSenza/forte.minutiSenza<debole.controSenza/debole.minutiSenza,'senza palla: meno falli in attacco al centroboa forte');
   assert.ok(forte.anticipo<debole.anticipo*.9,`il marcatore debole passa davanti più tardi (${forte.anticipo.toFixed(1)} s contro ${debole.anticipo.toFixed(1)} s)`);
   assert.ok(r.separa.boa<r.separa.difensore,'nel contatto il centroboa forte cede meno posizione');
-  console.log(`PASS boa e passaggi v1.19: rischio morbido ${r.morbido.rischio.toFixed(2)} contro teso ${r.teso.rischio.toFixed(2)}; uscita del blocco a ${r.blocco.daTagliante?.toFixed(1)} m dal tagliante (prima ${r.blocco.iniziale.toFixed(1)}); `+
+  console.log(`PASS boa e passaggi v1.19: boa puntata con 13° di errore servita, compagno a 20° servito; rischio morbido ${r.morbido.rischio.toFixed(2)} contro teso ${r.teso.rischio.toFixed(2)}; uscita del blocco a ${r.blocco.daTagliante?.toFixed(1)} m dal tagliante (prima ${r.blocco.iniziale.toFixed(1)}); `+
     `espulsioni con palla ${forte.espulsione}/${forte.prove} contro ${debole.espulsione}/${debole.prove}, falli in attacco ${forte['fallo in attacco']} contro ${debole['fallo in attacco']}; anticipo ${forte.anticipo.toFixed(1)} s contro ${debole.anticipo.toFixed(1)} s`);
 }finally{
   await browser.close();await server.close();
