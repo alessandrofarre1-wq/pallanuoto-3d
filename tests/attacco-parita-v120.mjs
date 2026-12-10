@@ -32,7 +32,7 @@ try{
   // ── SCENE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
   const A=await pagina(41);
   const scene=await A.pg.evaluate(async()=>{
-    const [S,C,T,R,P,Q,I,V]=await Promise.all(['stato','centroboa','tiri','regole','partita','schemi','input','replay'].map(n=>import('/src/'+n+'.js')));
+    const [S,C,T,R,P,Q,I,V,IA]=await Promise.all(['stato','centroboa','tiri','regole','partita','schemi','input','replay','ia'].map(n=>import('/src/'+n+'.js')));
     const H=window.__pallanuoto,G=S.game,B=S.ball,dt=1/60;H.renderer.render=()=>{};let n=0;
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
     let _st=G.state,ultimoStop=null;Object.defineProperty(G,'state',{get(){return _st;},set(v){if(v==='stop'&&_st!=='stop')ultimoStop=new Error().stack.split('\n').slice(2,7).map(x=>x.trim().replace(/\(http[^)]*\/src\//,'(')).join(' | ');_st=v;},configurable:true});
@@ -108,9 +108,11 @@ try{
         for(let i=1;i<=6;i++){if(i===2)continue;const a=t.players[i],q=o.players[i],wx=h.x-a.x,wz=h.z-a.z,wl=Math.hypot(wx,wz)||1,r=i===1?1.3:.9;
           Object.assign(q,{x:a.x+wx/wl*r,z:a.z+wz/wl*r,vx:0,vz:0});}      // al centroboa a 1,3 m: niente lotta (e falli) a 1,15 m
       };
-      let spost=0,fuori=0,chiesto=false;
-      const r=primoLancio(h,4.5,()=>{incolla();if(trattenuto){h.pressatoUntil=G.time+R.CONTRASTO.pressione;h.pressatoDa=o.players[2];}o.players[2].stunUntil=G.time+.5;spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;});
-      out.bloccato.push({dir,trattenuto,motivoFallo:h.motivoFallo??null,...r,spostamento:+spost.toFixed(2),versoFuori:+fuori.toFixed(2),compagno:+(v0-vicino()).toFixed(2),chiesto,dentro2m:(gx-h.x)*dir<2.2});      // parte a 2,5 m
+      let spost=0,fuori=0,chiesto=false,incontro=99;
+      const r=primoLancio(h,4.5,()=>{incolla();if(trattenuto){h.pressatoUntil=G.time+R.CONTRASTO.pressione;h.pressatoDa=o.players[2];}o.players[2].stunUntil=G.time+.5;spost=Math.max(spost,Math.hypot(h.x-x0,h.z-z0));fuori=Math.max(fuori,(gx-h.x)*dir-fuori0);chiesto||=!!t.appoggioChiesto;
+        // il compagno chiamato punta a un punto vicino a chi ha la palla (nella scena il difensore incollato gli sbarra la strada)
+        const a=t.appoggioChiesto;if(a&&a.da===h){const tg=IA.attackTarget(a.chi);if(tg)incontro=Math.min(incontro,Math.hypot(tg.x-h.x,tg.z-h.z));}});
+      out.bloccato.push({dir,trattenuto,motivoFallo:h.motivoFallo??null,...r,spostamento:+spost.toFixed(2),versoFuori:+fuori.toFixed(2),compagno:+(v0-vicino()).toFixed(2),incontro:+incontro.toFixed(2),chiesto,dentro2m:(gx-h.x)*dir<2.2});      // parte a 2,5 m
     }
     return out;
   });
@@ -133,7 +135,7 @@ try{
   for(const s of scene.bloccato.filter(x=>!x.trattenuto)){
     const nome=`marcato stretto dir=${s.dir}`;
     assert.ok(s.versoFuori>=1,nome+`: nuota con la palla verso il perimetro (${s.versoFuori} m più lontano dalla porta)`);
-    assert.ok(s.chiesto&&s.compagno>=1,nome+`: il compagno vicino gli va incontro (${s.compagno} m più vicino)`);
+    assert.ok(s.chiesto&&s.incontro<=3.3,nome+`: il compagno vicino gli va incontro (punta a ${s.incontro} m da lui)`);
     assert.ok(!s.dentro2m,nome+': non entra nei 2 m');
   }
   assert.deepEqual(A.errori,[]);
