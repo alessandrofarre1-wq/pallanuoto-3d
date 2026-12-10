@@ -185,7 +185,7 @@ try{
     }
     chiudi();
     return {tenute,passaggi,vicino:conT?vicinoT/conT:0,tocchi,gol:H.teams.map(t=>t.score)};
-  },240);
+  },600);
   const T=partita.tenute,P=partita.passaggi,max=Math.max(...T.map(x=>x.durata));
   const pingpong=P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
   const centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);

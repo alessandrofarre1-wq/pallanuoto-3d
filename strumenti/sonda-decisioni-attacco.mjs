@@ -38,7 +38,7 @@ async function partita(k){
   await pg.goto(`http://127.0.0.1:${porta}`);
   await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto',null,{timeout:180000,polling:100});
   const r=await pg.evaluate(async ([secondi,umano,pressa,contrasta,ogni])=>{
-    const [E0,T,R,IA,S,I,SC,SCH]=await Promise.all(['entrate','tiri','regole','ia','stato','input','grafica/scena','schemi'].map(n=>import('/src/'+n+'.js')));
+    const [E0,T,R,IA,S,I,SC,SCH,DC]=await Promise.all(['entrate','tiri','regole','ia','stato','input','grafica/scena','schemi','difesa-cambi'].map(n=>import('/src/'+n+'.js')));
     // i posti con i numeri di Ale (1 destra ai 2 m, 2 destra fuori, 3 centro fuori, 4 sinistra fuori, 5 sinistra ai 2 m, 6 centroboa)
     const E={...E0,postoAttacco:p=>SCH.numeroPosizione(E0.postoAttacco(p))??0};
     const H=window.__pallanuoto,B=H.ball,G=H.game,F=H.fight;
@@ -87,7 +87,7 @@ async function partita(k){
         if(B.kind==='pass'&&p&&!p.isGK&&B.target&&parita(p.team)&&inAttacco(p)&&!p.team.contro){
           const m=B.target,e=entrata.get(m);
           ultimoPass={da:E.postoAttacco(p),a:E.postoAttacco(m),lung:+Math.hypot(m.x-p.x,m.z-p.z).toFixed(1),indietro:+(dGoal(m)-dGoal(p)).toFixed(1),
-            appenaEntrato:e!=null&&G.time-e<10?+(G.time-e).toFixed(1):null,daChi:p.freeThrow?'tiro libero':p.sblocco&&!p.sblocco.libero?'sblocco':prevHold>=2.8?'tenuta lunga':'circolazione',mFuori:+((gx(m.team)-m.x)*m.team.dir).toFixed(1),m,t0:G.time,preso:false,margine:null,margine1:null,poi:null};
+            appenaEntrato:e!=null&&G.time-e<10?+(G.time-e).toFixed(1):null,lontanoRegola:DC.sostitutoLontano(m),daChi:p.freeThrow?'tiro libero':p.sblocco&&!p.sblocco.libero?'sblocco':prevHold>=2.8?'tenuta lunga':'circolazione',mFuori:+((gx(m.team)-m.x)*m.team.dir).toFixed(1),m,t0:G.time,preso:false,margine:null,margine1:null,poi:null};
           ultimoPass.ritorno=!!precPass&&precPass.poss===G.possT&&precPass.p===m&&precPass.m===p;
           precPass={p,m,poss:G.possT};
           passaggi.push(ultimoPass);
@@ -148,6 +148,7 @@ console.log(`  al centroboa (6): ${P.filter(x=>x.a===6).length} (${pc(P.filter(x
 console.log('  da posto a posto: '+conta(P,x=>`${x.da}→${x.a}`).split(' · ').slice(0,12).join(' · '));
 const nuovi=P.filter(x=>x.appenaEntrato!=null);
 console.log(`  a chi è entrato dal cambio da meno di 10 s: ${nuovi.length} (${pc(nuovi.length,P.length)}); indietro media ${media(nuovi.map(x=>x.indietro))} m, lunghezza media ${media(nuovi.map(x=>x.lung))} m, ricevente a ${media(nuovi.map(x=>x.mFuori))} m dalla porta; esempi: `+nuovi.slice(0,6).map(x=>`${x.lung} m, indietro ${x.indietro} m, entrato da ${x.appenaEntrato} s (${x.daChi})`).join('; '));
+console.log(`  di questi: indietro di oltre 3 m ${nuovi.filter(x=>x.indietro>3).length}, ricevente oltre 8,5 m dalla porta ${nuovi.filter(x=>x.mFuori>8.5).length}; vietati dalla regola del cambio volante (sostitutoLontano) ${P.filter(x=>x.lontanoRegola).length}`);
 const RC=tutti.ricezioni;
 console.log(`\n3. RICEZIONI ENTRO 5 m: ${RC.length}; esito `+conta(RC,x=>x.esito||'aperta'));
 const noCentro=RC.filter(x=>!x.centro);
