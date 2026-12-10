@@ -20,7 +20,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17, unita con la PR #100 |
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18, unita con la PR #101, con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**), più la lotta al centro disegnata chiesta da Ale il 10/12 | fatto nella v1.19 (PR dopo la #101) |
-| v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
+| v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude), con i blocchi che liberano davvero (resto del punto 05) | dopo che boa e senza palla funzionano |
 | v1.21 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
 | v1.22 | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
 | poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
@@ -39,7 +39,7 @@ geografico. Quella piscina non è un luogo».
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
 | 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | raccordi | poi |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
-| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | lettura del difensore che consegna, su casi veri | v1.19, poi |
+| 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, v1.20 |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.22 |
 | 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.22 |
 | 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | v1.14: 2 contro 1 e 3 contro 2 vicino alla porta finiscono con un tiro senza passaggi indietro (prove); con la difesa rientrata metà delle ripartenze diventa attacco schierato (sonda). Resta: 2 contro 2, e la prima linea che arriva ai 2 metri prima della palla (oggi scatta solo chi guadagna un vantaggio, scelta di Ale v0.67) | v1.14, v1.16 |
