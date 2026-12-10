@@ -46,9 +46,11 @@ try{
     await down(key);s=await stato();assert.equal(s[flag],true,'formazione '+key);assert.equal(s.x,0);assert.equal(s.z,0);await up(key);
   }
   for(const key of ['a','s']){await down(key);s=await stato();assert.equal(Math.hypot(s.x,s.z),0,'nessun movimento WASD');await up(key);}
-  for(const [key,attesa] of [['w',1],['e',2],['q',0]]){
-    await prepara();await page.keyboard.down(key);await page.evaluate(()=>window.__desktop.P.update(1/60));
-    assert.equal(await page.evaluate(()=>window.__desktop.S.teams[0].atkPlay),attesa,'formazione applicata da '+key);await up(key);
+  // v1.17 (spunto C di Ale): in parità Q, W ed E chiamano gli schemi A, B e C; attacco e difesa si scelgono solo nella scheda Tattica
+  const tattica=()=>page.evaluate(()=>{const t=window.__desktop.S.teams[0];return JSON.stringify([t.schema,t.atkPlay,t.defPlay,t.cross]);});
+  for(const key of ['w','e','q']){
+    await prepara();const prima=await tattica();await page.keyboard.down(key);await page.evaluate(()=>window.__desktop.P.update(1/60));
+    assert.equal(await tattica(),prima,'la tattica non cambia da '+key);await up(key);
   }
 
   await prepara();await down('d',30);s=await stato();

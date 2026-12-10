@@ -2,12 +2,13 @@
 import { camera, renderer } from './grafica/scena.js';
 import { $, apriSchemi } from './hud.js';
 import { annuncia } from './cronaca.js';
-import { togglePause } from './menu.js';
+import { apriTatticaInCampo, togglePause } from './menu.js';
 import { apriRegistro, chiudiRegistro, registroAperto } from './cronaca.js';
 import { callPlay } from './regole.js';
 import { ctrl, game, teams } from './stato.js';
 import { CHIAMATE, chiamaAttacco } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
+import { attivaEmergenza } from './emergenza-boa.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
 const editing=e=>!!e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],dialog,[role="dialog"],[aria-modal="true"]');
@@ -135,7 +136,9 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
   document.addEventListener('touchmove',e=>{ for(const t of e.changedTouches) if(t.identifier===jid){ setJ(t.clientX,t.clientY); e.preventDefault(); } },{passive:false});
   const endJ=e=>{ for(const t of e.changedTouches) if(t.identifier===jid) resetJoystick(); };
   document.addEventListener('touchend',endJ); document.addEventListener('touchcancel',endJ);
-  $('tac').addEventListener('pointerdown',e=>{ if(e.target.closest('[data-apri]')){ e.preventDefault(); apriSchemi(); return; } const c=e.target.closest('[data-i]'); if(c&&game.state==='play'){ e.preventDefault(); callPlay(+c.dataset.i); apriSchemi(false); } });
+  // v1.17: in parità la pillola della tattica apre la scheda Tattica (gioco in pausa); con l'uomo in più restano gli schemi del 6c5
+  $('tac').addEventListener('pointerdown',e=>{ if(e.target.closest('[data-tattica-campo]')){ e.preventDefault(); apriTatticaInCampo(); return; }
+    if(e.target.closest('[data-apri]')){ e.preventDefault(); apriSchemi(); return; } const c=e.target.closest('[data-i]'); if(c&&game.state==='play'){ e.preventDefault(); callPlay(+c.dataset.i); apriSchemi(false); } });
   const chiama=e=>{
     if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
     const b=e.target.closest('[data-chiamata]');if(!b)return;
@@ -147,6 +150,8 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
     }
   };
   $('chiamateAttacco').addEventListener('pointerdown',chiama);
+  // v1.17: difesa di emergenza quando il centroboa passa davanti (emergenza-boa.js); da tastiera Q o 1, dal controller croce su
+  $('emergenzaBoa').addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(game.state==='play') attivaEmergenza(teams[0]); });
   $('chiamateAttacco').addEventListener('keydown',chiama);
   document.querySelectorAll('.tb').forEach(b=>{
     const k=b.dataset.b;

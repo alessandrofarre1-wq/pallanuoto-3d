@@ -32,6 +32,7 @@
 <div id="espulsioni" aria-label="Espulsioni in corso"><div class="esp" id="espA"></div><div class="esp" id="espB"></div></div>
 <div id="tac"></div>
 <div id="chiamateAttacco" role="group" aria-label="Chiama uno schema di attacco" hidden></div>
+<button type="button" id="emergenzaBoa" hidden><small>Centroboa davanti</small><b>Zona a M</b><kbd>Q</kbd></button>
 <!-- notifica degli eventi: sotto il tabellone, mai al centro del campo -->
 <div id="cronaca" class="cr"></div>
 <div id="qte" aria-live="assertive"></div>
@@ -176,7 +177,7 @@
           <div class="schema-ruolo-compito"><span id="schemaRuoloNumero">Pos. 6</span><p id="schemaRuoloCompito"></p></div>
         </section>
         <section class="schema-compiti" aria-labelledby="schemaCompitiTitolo"><p class="soprattitolo">ATTACCO</p><h3 id="schemaCompitiTitolo">Entrata e copertura</h3><label class="schema-campo">Chi entra senza palla<select id="schemaEntrata"></select></label><p id="schemaCompiti" class="schema-spiegazione"></p><label class="schema-campo schema-circolazione">Circolazione della palla<select id="schemaPassaggi"><option value="vicini">Appoggi vicini</option><option value="equilibrati">Equilibrata</option><option value="rapidi">Cambi di lato rapidi</option></select></label><p class="schema-spiegazione" id="schemaPassaggiNota"></p></section>
-        <section class="schema-difesa" aria-labelledby="schemaDifesaTitolo"><p class="soprattitolo">DIFESA</p><h3 id="schemaDifesaTitolo">Proteggi il centro.</h3><label class="schema-campo">Sistema difensivo<select id="schemaDifesa"></select></label><p class="schema-spiegazione" id="schemaDifesaNota"></p><fieldset class="schema-aiuti"><legend>Chi può aiutare sul boa</legend><div id="schemaAiuti"></div></fieldset><p class="schema-spiegazione">In Zona e Zona a M aiuta un solo compagno alla volta, poi torna sul suo uomo.</p></section>
+        <section class="schema-difesa" aria-labelledby="schemaDifesaTitolo"><p class="soprattitolo">DIFESA</p><h3 id="schemaDifesaTitolo">Proteggi il centro.</h3><label class="schema-campo">Sistema difensivo<select id="schemaDifesa"></select></label><p class="schema-spiegazione" id="schemaDifesaNota"></p><label class="schema-campo">Se il centroboa passa davanti<select id="schemaEmergenza"><option value="3">Zona a M</option><option value="1">Rientro</option></select></label><p class="schema-spiegazione" id="schemaEmergenzaNota"></p><fieldset class="schema-aiuti"><legend>Chi può aiutare sul boa</legend><div id="schemaAiuti"></div></fieldset><p class="schema-spiegazione">In Zona e Zona a M aiuta un solo compagno alla volta, poi torna sul suo uomo.</p></section>
       </div>
       <p class="schema-persistenza">Vale dalla prossima partita, anche nei tornei.</p>
     </div>
@@ -228,9 +229,9 @@
       <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="17.5" cy="6" r="2.2" fill="currentColor"/><path d="M3 15.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M3 19.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M7 11.5l4.5-3.5 3.5 2.5 3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>SPRINT</b><p>A tocchi: più tocchi, scatto più lungo.</p></div></li>
       <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M19 9a7 7 0 0 0-12.5-2.5M5 15a7 7 0 0 0 12.5 2.5M6 3v4h4M18 21v-4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>CAMBIA</b><p>Il compagno più vicino alla palla.</p></div></li>
       <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 18C6 6 16 4 21 15M17.5 14.5l3.5.8.7-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>PALOMB.</b><p>Compare se il portiere è fuori dai pali.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="18" cy="7" r="2.5" fill="currentColor"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/><path d="M8 8.5l3 7M16 8.5l-3 7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg></span><div><b>ATT · DIF</b><p>In alto: scegli schema o difesa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: ATT · DIF">i</button></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="18" cy="7" r="2.5" fill="currentColor"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/><path d="M8 8.5l3 7M16 8.5l-3 7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg></span><div><b>Schemi</b><p>A B C P in attacco; tasto d’emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
       <li><span class="ci ci-testo">T.O.</span><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><div><b>Pausa</b><p>In alto a destra: cambi ed eventi.</p></div></li>
+      <li><span class="ci"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><div><b>Pausa</b><p>In alto a destra: cambi, tattica ed eventi.</p></div></li>
     </ul>
     <ul class="comandi cm-tasti" data-per="tastiera">
       <li><kbd>↑ ↓ ← →</kbd><div><b>Nuota</b></div></li>
@@ -240,7 +241,7 @@
       <li><kbd>S</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
       <li><kbd>C</kbd><div><b>Cambia</b><p>Il compagno più vicino alla palla.</p></div></li>
       <li><kbd>F</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
-      <li><kbd>Q W E 4</kbd><div><b>Schemi e difese</b></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi e difese">i</button></li>
+      <li><kbd>Q W E 4</kbd><div><b>Schemi</b><p>A B C P in attacco; Q emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
       <li><kbd>R</kbd><div><b>Blocco e uscita</b><p>Quando è disponibile.</p></div></li>
       <li><kbd>B</kbd><div><b>Cambio consigliato</b><p>Quando compare CAMBI.</p></div></li>
       <li><kbd>T</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
@@ -254,7 +255,7 @@
       <li><kbd>B</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
       <li><kbd>LB</kbd><div><b>Cambia</b></div></li>
       <li><kbd>RB · RT</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
-      <li><kbd>Croce</kbd><div><b>Schemi e difese</b></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi e difese">i</button></li>
+      <li><kbd>Croce</kbd><div><b>Schemi</b><p>A B C P in attacco; ↑ emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
       <li><kbd>LT</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
       <li><kbd>Start</kbd><div><b>Pausa</b></div></li>
     </ul>
@@ -326,6 +327,7 @@
       <button type="button" class="m-cta" id="riprendi"><span class="m-play"></span><span><b>Riprendi</b></span><i>›</i></button>
       <button type="button" class="m-voce" id="vaiRegistro"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Eventi della partita</b><small>gol, falli, espulsioni, cambi</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="panchina" id="vaiPanchina"><svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="2.6" fill="currentColor"/><circle cx="16" cy="7.5" r="2.6" fill="currentColor"/><path d="M3.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M11.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M2.5 17.5h19M5 17.5v3M19 17.5v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Cambi e panchina</b><small>chi è stanco, chi entra</small></span><i>›</i></button>
+      <button type="button" class="m-voce" data-va="intervallo" id="vaiStatistiche"><span class="modo-num">≡</span><span><b>Statistiche</b><small>Tiri, parate, superiorità, marcatori</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="tattiche"><span class="modo-num">↗</span><span><b>Tattiche</b><small>Prepara attacco e difesa</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="comandi"><svg viewBox="0 0 24 24"><path d="M7 7.5h10a5.5 5.5 0 0 1 0 11c-1.8 0-2.8-1-3.6-2.1h-2.8C9.8 17.5 8.8 18.5 7 18.5a5.5 5.5 0 0 1 0-11z" fill="currentColor"/><path d="M7.5 10.5v4M5.5 12.5h4" stroke="#0b2a55" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1.2" fill="#0b2a55"/><circle cx="18" cy="14" r="1.2" fill="#0b2a55"/></svg><span><b>Comandi</b></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="opzioni"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6l1.8 1.4-2 3.4-2.1-.8a7.6 7.6 0 0 1-1.9 1.1l-.3 2.3h-3.9l-.4-2.3a7.6 7.6 0 0 1-1.9-1.1l-2.1.8-2-3.4 1.8-1.4a7.7 7.7 0 0 1 0-2.2L1.8 9.6l2-3.4 2.1.8a7.6 7.6 0 0 1 1.9-1.1l.4-2.3h3.9l.3 2.3c.7.3 1.3.6 1.9 1.1l2.1-.8 2 3.4-1.8 1.4c.1.7.1 1.5 0 2.2z" fill="currentColor"/></svg><span><b>Opzioni</b></span><i>›</i></button>
@@ -333,6 +335,20 @@
       <p class="nota-torneo pausa-salvataggio" id="pausaSalvataggio"></p>
     </div>
     <div class="h-versione versione-pausa">Prototipo</div>
+  </section>
+
+  <!-- TRA I TEMPI E NEL TIME-OUT (v1.17): statistiche, cambi e tattica; si riparte con un tasto -->
+  <section class="vista" id="vIntervallo">
+    <div class="pausa-punteggio iv-testa" id="intervalloTitolo"></div>
+    <div class="iv-corpo">
+      <div class="iv-stat" id="intervalloStat"></div>
+      <div class="h-azioni iv-azioni">
+        <button type="button" class="m-cta" id="riprendiIntervallo"><span class="m-play"></span><span><b>Riprendi</b></span><i>›</i></button>
+        <button type="button" class="m-voce" data-va="panchina"><svg viewBox="0 0 24 24"><path d="M5 9h12.5l-3-3M19 15H6.5l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambi</b><small>Energia e falli dei giocatori</small></span><i>›</i></button>
+        <button type="button" class="m-voce" data-va="tattiche"><span class="modo-num">↗</span><span><b>Tattica</b><small>Attacco, difesa, centroboa davanti</small></span><i>›</i></button>
+        <button type="button" class="azione-secondaria" id="intervalloAltro">Altre voci della pausa</button>
+      </div>
+    </div>
   </section>
 
   <section class="vista" id="vTattiche">

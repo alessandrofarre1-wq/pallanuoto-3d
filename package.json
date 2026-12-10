@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.16.0",
+  "version": "1.17.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -154,7 +154,8 @@
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",
     "installazione": "node tests/installazione-pwa.mjs",
-    "icone-pwa": "node strumenti/icone-pwa.mjs"
+    "icone-pwa": "node strumenti/icone-pwa.mjs",
+    "tattica-campo": "node tests/tattica-campo-v117.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

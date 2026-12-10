@@ -51,7 +51,10 @@ export function validaSchema(input){
   if(!nome) return null;
   return {id:typeof input.id==='string'?input.id.slice(0,40):'personale',nome,
     descrizione:typeof input.descrizione==='string'?input.descrizione.slice(0,240):'',
-    attacco,superiorita,difesa:input.difesa,aiuti:[...new Set(input.aiuti)],entrata:input.entrata,passaggi:input.passaggi};
+    attacco,superiorita,difesa:input.difesa,aiuti:[...new Set(input.aiuti)],entrata:input.entrata,passaggi:input.passaggi,
+    // v1.17 (spunto C di Ale): difesa di emergenza quando il centroboa avversario passa davanti al suo marcatore: zona a M (3) o
+    // rientro (1, la zona «aiuta e torna»: un compagno rientra sul centro). Le strategie salvate prima non l'hanno: zona a M.
+    emergenza:input.emergenza===1?1:3};
 }
 export function copiaSchema(idOrSchema='arco'){
   const source=typeof idOrSchema==='string'?SCHEMI_PRESET.find(s=>s.id===idOrSchema):idOrSchema;
@@ -67,7 +70,7 @@ export function salvaSchema(schema){
 }
 export function applicaSchema(team,schema){
   const s=validaSchema(schema); if(!team||!s) return false;
-  team.schema=s; team.atkPlay=s.id==='boa'?3:s.id==='incrocio'?2:s.entrata?1:0; team.defPlay=s.difesa;
+  team.schema=s; team.atkPlay=s.id==='boa'?3:s.id==='incrocio'?2:s.entrata?1:0; team.defPlay=s.difesa; team.emergenza=s.emergenza;
   team.cross=s.id==='incrocio'; team.schemaStato=null; team.aiutoStato=null; team.copertura=null; team.postiAssegnati=null; team.postiT=-1;
   for(const p of team.players||[]){ p.cut=null; p.appoggio=null; }
   return true;

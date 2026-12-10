@@ -77,7 +77,8 @@ try{
   assert.match(await page.locator('#vComandi ul[data-per="tastiera"]').textContent(),/Spazio.*rilascia.*D.*Q W E 4/s,'tastiera: tiro, passaggio e schemi');
   assert.ok(await page.locator('#vComandi ul[data-per="touch"]').isHidden(),'desktop: le istruzioni touch sono nascoste');
   await page.locator('#vComandi ul[data-per="tastiera"] [data-dett="schemi"]').click();
-  assert.match(await page.locator('#cmDett').textContent(),/Q Arco · W Entrata · E Incrocio · 4 Palla al boa/,'tastiera: i dettagli degli schemi');
+  // v1.17 (spunto C): in campo solo gli schemi da chiamare e la difesa di emergenza; la tattica nella scheda Tattica
+  assert.match(await page.locator('#cmDett').textContent(),/Q schema A · W B · E C · 4 o R P.*Q prende la difesa di emergenza.*scheda Tattica/s,'tastiera: i dettagli degli schemi');
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#cmDett').isHidden(),'tastiera: Esc chiude i dettagli');
   await page.locator('#vComandi .cm-modi [data-modo="pad"]').click();
@@ -91,8 +92,10 @@ try{
   await page.locator('#schemaIndietro').click();await page.locator('#vSquadre .m-cta').click();await page.locator('#goBtn').click();
   await page.evaluate(()=>window.__pallanuoto.pausa());
   await page.locator('#vPausa [data-va="tattiche"]').click();
-  assert.equal(await page.locator('#tattichePausa .tp-carta').count(),9,'pausa: nove carte conservate');
-  assert.equal(await page.locator('#tattichePausa .tp-carta svg').count(),9,'pausa: nove diagrammi conservati');
+  // v1.17: alle nove carte (quattro attacchi, piano prepartita, quattro difese) si aggiungono le due della difesa di emergenza
+  assert.equal(await page.locator('#tattichePausa .tp-carta').count(),11,'pausa: undici carte');
+  assert.equal(await page.locator('#tattichePausa .tp-carta svg').count(),11,'pausa: undici diagrammi');
+  assert.match(await page.locator('#tattichePausa .tp-emergenza').textContent(),/SCELTA\s*Zona a M.*SCEGLI\s*Rientro/s,'pausa: difesa di emergenza, zona a M di partenza');
   assert.match(await page.locator('#tattichePausa').textContent(),/un solo compagno aiuta/,'pausa: un solo aiuto difensivo');
   assert.ok(await inVista(page,'#riprendiTattiche'),'pausa: Riprendi sempre visibile');
   if(FOTO) await page.screenshot({path:path.join(fotoDir,'v044-pausa-tattiche-852x393.png'),timeout:120000});

@@ -7,8 +7,9 @@ import { annuncia } from './cronaca.js';
 import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, closestTo, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
-import { endMatch } from './menu.js';
-import { RIGORE_TIRO, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { apriMenuTempi, endMatch } from './menu.js';
+import { aggiornaEmergenza } from './emergenza-boa.js';
+import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -119,6 +120,7 @@ export function aggiornaRigoriFinali(dt){
 export function update(dt){
   pollInput();
   if(game.state==='menu'||game.state==='paused') return;
+  if(game.menuTempi&&apriMenuTempi()) return;      // v1.17: menu tra i tempi e al time-out (menu.js)
   risolviRigoreDifferito();
   if(game.state==='over'){ aggiornaGiocoFermo(dt); return; }
   if(game.rigoriFinali){ aggiornaRigoriFinali(dt); return; }
@@ -251,6 +253,7 @@ export function update(dt){
   }
   separate();
   updateFight(dt);
+  aggiornaEmergenza(teams[0]);      // v1.17: tasto della difesa di emergenza quando il centroboa passa davanti (solo lettura)
   if(game.state!=='play') return;
   // area di porta (art. 8.2.8): dalla linea di porta ai 2 metri, fino a 2 m oltre ciascun palo. La regola vale SOLO qui dentro:
   // un'ala fuori dall'area ma dentro i 2 metri può ricevere e tirare.
@@ -285,7 +288,9 @@ export function update(dt){
     if(game.period<4){
       annuncia('fine',`Fine ${game.period}° tempo`,{dettaglio:`${teams[0].short} ${teams[0].score} - ${teams[1].score} ${teams[1].short}`});
       ball.state='dead';
-      deadBall(2.5,()=>{ game.period++; game.clock=PERIOD_LEN; kickoff(); });
+      // v1.17 (spunto D di Ale): tra un tempo e l'altro si apre il menu con statistiche, cambi e tattica; il conto alla rovescia
+      // parte quando si riprende
+      deadBall(2.5,()=>{ game.period++; game.clock=PERIOD_LEN; kickoff(); if(menuTempiAttivo()) game.menuTempi={tipo:'tempo'}; });
     } else if(game.torneoMatch&&teams[0].score===teams[1].score) avviaRigoriFinali();
     else endMatch();
   }
