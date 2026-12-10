@@ -4,6 +4,22 @@ Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUD
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
 ## Attacco del computer
+- Attacco in parità con uno scopo v1.20 (Ale, 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla, soprattutto
+  1 e 5. Oppure se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna reazione sulla difesa»; «passaggi a giocatori che sono appena
+  entrati dal cambio con dei retro passaggi di metri»; «ricevono sotto porta e non tirano e la rimandano al compagno indietro»). Ad
+  attacco schierato, nella scelta del computer (`costoScopo` in `tiri.js`, `PASSAGGI_SCOPO`): l'ala (1 e 5) che non può tirare (libera
+  di 1,8 m, angolo almeno 0,4) né servire il centroboa che chi passa non può servire, quando l'azione è pronta per la palla al centro
+  (vantaggio di `CENTRO_ATTESA` almeno 0,5), costa 3,5 punti, anche se chi passa è contrastato; chi è oltre 8,5 m dalla porta costa
+  0,9 punti per metro, tranne che per chi esce da un contrasto; non valgono per centroboa, uomo libero davanti, taglio pronto e
+  transizione. Sostituto del cambio volante: riceve solo a 8,5 m dalla porta, anche nei passaggi degli schemi (`sostitutoLontano`).
+  Portatore bloccato (`SBLOCCO`, `sbloccaPortatore` in `ia.js`): dopo 1,2 s senza passaggi nuota verso il perimetro (mai dentro i
+  2,3 m) e chiama il compagno più vicino, che gli va incontro a 2,8 m (`appoggioChiesto`); dopo 2,8 s tira se è entro 8 m, libero e
+  con la linea, altrimenti passa con rischio fino a 0,42; l'attesa degli schemi automatici (P, entrata) dura al massimo 2,2 s.
+  Trattenuto (contrastato di continuo, difensore entro 1,35 m) per 1,5 s: lascia la palla e si prende il fallo (`cercaFallo`, non
+  in controfuga né in superiorità). Centroboa fronte porta contrastato: scarica dopo 0,7 s (`boaFrontePorta`, `boaHold`). Sotto
+  porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
+  palo tira dopo 0,2 s, anche con il marcatore vicino, prima degli schemi; non se è contrastato, con il tiro libero dentro i 6 m, in
+  superiorità o nell'1 contro 0. Prova `npm run attacco-parita`, sonda `strumenti/sonda-decisioni-attacco.mjs`.
 - Giro prima del tiro v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare e
   questa cosa non va bene»; `GIRO_TIRO`, `GIRO_BACINO_VISTA`): il tiro diretto (computer, al volo, rigore del computer) parte dalla posa
   caricata come la tenuta di TIRO, senza ripercorrere nella carica il prefisso registrato; la posa registrata entra in tutta la carica

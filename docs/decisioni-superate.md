@@ -1,3 +1,22 @@
+## v1.20 — attacco del computer in parità con uno scopo (Ale, 10/12)
+
+- Passaggi del computer scelti da apertura, distanza, rischio e penalità del ritorno subito a chi l'ha passata (v0.94) → in più un
+  costo dello scopo (`PASSAGGI_SCOPO`): l'ala (posti 1 e 5) riceve solo se da lì tira o serve il centroboa che chi passa non può
+  servire, quando l'azione è pronta per la palla al centro; un passaggio a chi è oltre 8,5 m dalla porta costa 0,9 punti per metro.
+  La penalità del ritorno spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti: 42% dei passaggi tra 1-2 e 4-5.
+- Sostituto del cambio volante servito da 10,5 m dalla porta (v0.82) → da 8,5 m, anche nei passaggi che fanno partire blocchi,
+  entrate e appoggi degli schemi (prima solo nella circolazione). Il segno del cambio non si cancella più a 10,5 m (la difesa lo
+  marca da lì come prima).
+- Portatore marcato stretto senza passaggi: aspettava lo schema automatico (fino a 3,2 + 2,8 s) e poi la fine della pressione,
+  fino a 6-9 s con la palla in mano → dopo 1,2 s nuota verso il perimetro e chiama un compagno d'appoggio, dopo 2,8 s tira se ha la
+  linea o passa accettando più rischio (`SBLOCCO`); l'attesa degli schemi automatici è al massimo 2,2 s; trattenuto oltre 1,5 s
+  lascia la palla e si prende il fallo.
+- Centroboa girato fronte porta e contrastato: aspettava la fine dei contrasti (fino a 16 s contro il pressing) → scarica dopo
+  0,7 s, in lotta e fuori.
+- Ricezione sotto porta: il tiro si decideva dopo l'attesa degli schemi e con la pazienza della costruzione, intanto il difensore
+  contrastava e la palla tornava indietro (58% dei non centroboa entro 5 m) → entro 5 m con angolo e linea libera tira dopo 0,2 s
+  anche con il marcatore vicino (`SOTTO_PORTA`); con il tiro libero dentro i 6 m resta il divieto della v1.13.
+
 ## v1.19 — boa, passaggio e gioco senza palla (punti 04, 09, 05), lotta al centro disegnata
 
 - Rischio del passaggio calcolato con una sola velocità, 8,5 + 3,5 × Passaggio (circa 10,9 m/s) → con il tempo di volo del
