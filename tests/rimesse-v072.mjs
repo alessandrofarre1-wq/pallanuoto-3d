@@ -15,7 +15,7 @@ const stub=new Map([
   ['grafica/scena.js','export const camera=null,spawnFoam=()=>{};'],
   ['cronaca.js','export const eventi=[];export const annuncia=(tipo,testo,opzioni={})=>eventi.push({tipo,testo,...opzioni});'],
   ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=()=>false,released=()=>false,rumble=()=>{},pollInput=()=>{};'],
-  ['menu.js','export const endMatch=()=>{};'],
+  ['menu.js','export const endMatch=()=>{},apriMenuTempi=()=>false;'],
 ]);
 registerHooks({load(url,context,next){
   if(url.startsWith(base)){
