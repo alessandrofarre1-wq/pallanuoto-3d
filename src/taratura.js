@@ -147,10 +147,13 @@ export const FINALE=Object.freeze({ da:120, recuperoAvversario:8, minimo:6, mass
 // 4 e 5, chi riceveva aveva il difensore a 1,6 m e un secondo dopo a 1,4 m; il centroboa riceveva un passaggio su 25). Nella scelta del
 // computer (tiri.js bestPassTarget), ad attacco schierato: l'ala (posti 1 e 5) che da dove si trova non può tirare (libera di
 // «tiroSpazio» m con angolo almeno «tiroAngolo») né servire il centroboa riceve solo se non c'è di meglio («vicolo» punti in meno, anche
-// quando chi passa è contrastato: con 2,2 punti e lo sconto ai contrastati la quota restava al 41%); un passaggio a chi è più lontano di
+// quando chi passa è contrastato: con 2,2 punti e lo sconto ai contrastati la quota restava al 41%). Il centroboa conta solo se dall'ala
+// si serve e da chi passa no, e l'azione è già al punto in cui la palla va al centro (vantaggio di CENTRO_ATTESA almeno «boa»): con
+// «servibile dall'ala» e basta la quota restava al 40% (47% contro il pressing) e le ali servivano il centroboa 1 volta su 15, ridandola
+// indietro le altre. Un passaggio a chi è più lontano di
 // «lontano» m dalla linea di porta costa «indietro» punti per metro, tranne per chi esce da un contrasto (prima nessun limite: il
 // retropassaggio di 6 m valeva quanto un appoggio). Stime, non misure.
-export const PASSAGGI_SCOPO=Object.freeze({ vicolo:3.5, tiroSpazio:1.8, tiroAngolo:0.4, lontano:8.5, indietro:0.9 });
+export const PASSAGGI_SCOPO=Object.freeze({ vicolo:3.5, tiroSpazio:1.8, tiroAngolo:0.4, boa:0.5, lontano:8.5, indietro:0.9 });
 // CHI È MARCATO STRETTO NON RESTA FERMO (v1.20, Ale 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla,
 // soprattutto 1 e 5»; sonda con un «Ale simulato» che marca stretto chi ha la palla: le ali tenevano fino a 7-9 s, nel 94% di quei
 // momenti senza un compagno a cui passare; contrastando ogni 1,2 s, il centroboa girato verso la porta aspettava fino a 16 s perché da

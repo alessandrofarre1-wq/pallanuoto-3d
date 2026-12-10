@@ -1229,6 +1229,8 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
 function cercaFallo(p){
   const d=p.pressatoDa;
   if(p===ctrl||p.isGK||p.freeThrow||(p.act&&!p.act.done)||!d||!(p.pressatoUntil>game.time)||manUp(p.team)||game.penalty||game.state!=='play') return false;
+  // in controfuga l'arbitro lascia correre il fallo semplice (regola del vantaggio in foul): lasciare la palla non serve
+  if(azioneAperta()?.tipo==='controfuga'||contropiede(p.team)) return false;
   const inizio=Math.max(p.pressatoDal??game.time,game.time-ball.holdTime);
   if(game.time-inizio<SBLOCCO.fallo||d.excluded||dist(p,d)>1.35) return false;
   p.motivoFallo='lascia la palla'; foul(d,p); return true;

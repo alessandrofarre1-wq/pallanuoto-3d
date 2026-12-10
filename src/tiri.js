@@ -289,7 +289,8 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
 }
 // PASSAGGI CON UNO SCOPO (v1.20, PASSAGGI_SCOPO in taratura.js; Ale: «se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna
 // reazione sulla difesa»; «retro passaggi di metri»). Ad attacco schierato: l'ala che da dove si trova non può tirare né servire il
-// centroboa è un vicolo cieco (le resta solo ridarla indietro), anche quando chi passa è contrastato: il divieto di ridarla subito a chi
+// centroboa (quando chi passa non può farlo lui e l'azione è pronta per la palla al centro) è un vicolo cieco (le resta solo ridarla
+// indietro), anche quando chi passa è contrastato: il divieto di ridarla subito a chi
 // l'ha passata (penalitaRitorno) spingeva il 4 verso il 5 e il 2 verso l'1, unici vicini rimasti; chi è oltre il perimetro riceve solo se
 // non c'è altro (tranne per chi esce da un contrasto). Non conta per il centroboa, l'uomo libero davanti, il taglio pronto e in transizione.
 function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
@@ -300,7 +301,8 @@ function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
   const posto=numeroPosizione(postoAttacco(m));
   if(posto===1||posto===5){
     const tiro=aperto>PS.tiroSpazio&&Math.abs(gx-m.x)/Math.max(0.1,dg)>PS.tiroAngolo;
-    const c=centroAttacco(t), servizio=!!c&&c!==m&&c!==p&&!c.excluded&&leggiCentro(c,difensoreCentro(c),m).ricevibile;
+    const c=centroAttacco(t), dc=c&&difensoreCentro(c);
+    const servizio=!!c&&c!==m&&c!==p&&!c.excluded&&attesaCentro(t,false)>=PS.boa&&leggiCentro(c,dc,m).ricevibile&&!leggiCentro(c,dc,p).ricevibile;
     if(!tiro&&!servizio) costo+=PS.vicolo;
   }
   const fuori=Math.abs(gx-m.x)-PS.lontano;
