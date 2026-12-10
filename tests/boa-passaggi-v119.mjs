@@ -1,6 +1,8 @@
 // v1.19 (consegna, punti 04, 05 e 09): boa, passaggio e gioco senza palla.
 // A. Il rischio del passaggio usa il volo vero: un passaggio morbido (più lento) dà al difensore più tempo di uno teso.
 // B. Blocco: se il tagliante riceve prima della sosta, chi ha bloccato rilegge il punto d'uscita lontano da lui.
+// D. Mira sul touch: la boa puntata con un errore di 13° verso un compagno in fila dietro di lei riceve (cono della boa, MIRA_PASSAGGIO
+//    conoBoa e scartoBoa); un compagno ben separato (20°) puntato esattamente resta il destinatario.
 // C. Duello al centro: la Forza conta. Il centroboa forte guadagna più espulsioni e fa meno falli in attacco, il marcatore forte
 //    il contrario; nel contatto il più forte cede meno posizione e il marcatore aggira più piano un centroboa forte.
 // Uso: npm run boa-passaggi
@@ -23,7 +25,7 @@ try{
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:120000});
   const r=await page.evaluate(async()=>{
-    const [S,T,F,L,C,A]=await Promise.all(['stato','tiri','fisica','lotta','centroboa','ia'].map(n=>import('/src/'+n+'.js')));
+    const [S,T,F,L,C,A,E]=await Promise.all(['stato','tiri','fisica','lotta','centroboa','ia','entrate'].map(n=>import('/src/'+n+'.js')));
     const {game:G,ball:B,teams,allPlayers}=S,dt=1/60;let scena=0;
     function prepara(){
       Object.assign(G,{state:'play',autoplay:true,time:300+(++scena)*20,possT:scena,possTeam:teams[0],penalty:null,shot:20,clock:300,period:2,after:null});
@@ -52,6 +54,18 @@ try{
     A.aggiornaSchemi(t);
     const b=t.blocco,blocco={fase:b?.fase,uscita:b?.uscita,chiusa:b?.uscitaChiusa,daTagliante:b?Math.hypot(b.uscita.x-e.x,b.uscita.z-e.z):null,
       iniziale:Math.hypot(uscitaIniziale.x-e.x,uscitaIniziale.z-e.z),rivista:b?Math.hypot(b.uscita.x-uscitaIniziale.x,b.uscita.z-uscitaIniziale.z)>.05:false};
+    // D. mira sul touch alla boa (senza telecamera: angoli sull'acqua)
+    function mira(scarto,errore){
+      const t=prepara(),boa=E.centroAttacco(t),dir=t.dir,gx=S.goalX(t);
+      const pas=t.players.find(q=>!q.isGK&&q!==boa),ala=t.players.find(q=>!q.isGK&&q!==boa&&q!==pas);
+      const verso=a=>[dir*Math.cos(a),Math.sin(a)],a0=30*Math.PI/180,g=Math.PI/180;
+      Object.assign(pas,{x:gx-dir*8,z:-2});B.holder=pas;B.x=pas.x;B.z=pas.z;
+      const vb=verso(a0),va=verso(a0+scarto*g);
+      Object.assign(boa,{x:pas.x+vb[0]*5.5,z:pas.z+vb[1]*5.5});Object.assign(ala,{x:pas.x+va[0]*9.5,z:pas.z+va[1]*9.5});
+      const vm=verso(a0+errore*g),scelto=T.humanPassTarget(pas,vm[0],vm[1]);
+      return scelto===boa?'boa':scelto===ala?'ala':scelto?'altro':'nessuno';
+    }
+    const miraBoa={errore:mira(9,13),separato:mira(20,20)};
     // C. duello al centro
     function duello(fb,fd){
       const t=prepara(),bb=t.players[1],d=C.difensoreCentro(bb),dir=t.dir;
@@ -90,7 +104,7 @@ try{
     const {bb,d}=duello(96,60);bb.x=0;bb.z=0;d.x=.5;d.z=0;
     Object.assign(S.fight,{active:true,boa:bb,def:d,forza:L.forzaDuello(bb,d)});F.separate();
     const separa={boa:Math.abs(bb.x),difensore:Math.abs(d.x-.5)};S.fight.active=false;
-    return {morbido,teso,blocco,esiti,separa};
+    return {morbido,teso,blocco,miraBoa,esiti,separa};
   });
   console.log(JSON.stringify(r,null,1));
   assert.deepEqual(errori,[],'pagina senza errori');
@@ -102,6 +116,9 @@ try{
   assert.equal(r.blocco.fase,'uscita','il blocco passa all’uscita');
   assert.ok(r.blocco.iniziale<2,'la scena parte con l’uscita addosso al tagliante');
   assert.ok(r.blocco.chiusa||r.blocco.rivista&&r.blocco.daTagliante>=2,`uscita riletta lontano dal tagliante: ${JSON.stringify(r.blocco)}`);
+  // D
+  assert.equal(r.miraBoa.errore,'boa','la boa puntata con 13° di errore verso il compagno dietro riceve');
+  assert.equal(r.miraBoa.separato,'ala','il compagno a 20° dalla boa puntato esattamente riceve');
   // C
   const forte=r.esiti['96-60'],debole=r.esiti['60-96'];
   assert.ok(forte.forza>.3&&debole.forza<-.3,'vantaggio di forza con il segno giusto');

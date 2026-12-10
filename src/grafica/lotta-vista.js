@@ -13,6 +13,7 @@
 import { VIS, clamp } from '../costanti.js';
 import { ball, fight, game } from '../stato.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
+import { Vector3 } from 'three';
 import { L1, L2, ik, mix3 } from './pose.js';
 
 export const LOTTA_VIVA={
@@ -24,11 +25,13 @@ export const LOTTA_VIVA={
   cambio:0.19,                   // Hz: le due mani si scambiano i compiti (trattiene / spinge) circa ogni 2,6 s
   torsione:0.14, spalle:0.022,   // rotazione del busto (rad) e spalle che salgono e scendono con le braccia (unità)
   premi:0.05,                    // quanto la mano che spinge entra nel corpo dell'altro durante la spinta (unità; resta fuori dal busto)
-  busto:0.12,                    // la mano si ferma a questa distanza dall'asse del busto dell'altro (non entra nel corpo)
+  busto:0.17,                    // il polso si ferma a questa distanza dall'asse del busto dell'altro (il palmo lo tocca, non entra)
   portata:1.5,                   // oltre questa distanza tra i centri (m) la lotta disegnata si spegne
   // i due corpi disegnati si avvicinano: nel gioco il marcatore sta a 0,8-0,95 m dal centroboa (sonda-lotta-vista: colli a 90 cm, nessuna
   // mano sul corpo dell'altro); disegnati, ciascuno va verso l'altro fino a «avvicina» metri, finché i centri distano «distanza» metri
   distanza:0.62, avvicina:0.16,
+  colli:0.45,                    // ...ma i colli disegnati non vanno sotto questa distanza (m): in anticipo i due si inclinano già l'uno verso l'altro
+  disteso:[0.35,0.75],           // assetto (oriz) da cui la lotta disegnata comincia a sciogliersi e a cui è sciolta (chi nuota non lotta)
 };
 const LV=LOTTA_VIVA, DUE_PI=2*Math.PI;
 const unita=(x,z)=>{ const l=Math.hypot(x,z)||1; return [x/l,z/l]; };
@@ -39,6 +42,10 @@ const locale=(p,w)=>{ const dx=w[0]-ox(p), dz=w[2]-oz(p); return [(dx*p.fx+dz*p.
 const norma=v=>{ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
 const transizione=x=>{ const k=clamp(0.5+x*1.6,0,1); return k*k*(3-2*k); };      // passaggio continuo tra due compiti delle mani
 
+// ossa del modello disegnato (sistema del mondo): il braccio del modello parte dalla spalla vera disegnata, che non coincide con la
+// giuntura della posa quando il busto si inclina; il busto dell'altro è dove lo si vede
+const _v=new Vector3();
+const osso=(q,nome)=>{ const O=q.mesh?.corpo?.ossa?.[nome]; if(!O) return null; O.getWorldPosition(_v); return [_v.x,_v.y,_v.z]; };
 // Punto sulla superficie del busto dell'altro (sistema del mondo): «a» è un punto del suo asse (tra bacino e petto) o della spalla; da lì
 // verso chi lo tocca fino a LOTTA_VIVA.busto dall'asse (metà sulla spalla); «dentro» è quanto la spinta lo preme verso l'asse.
 function superficie(a,verso,spalla,dentro){
@@ -57,18 +64,27 @@ export function lottaViva(p,V,T,t,dt){
   const d=o?Math.hypot(o.x-p.x,o.z-p.z):99;
   const vivo=attivo&&!p.excluded&&!o.excluded&&!o.uscendo&&(game.state==='play'||puoMuoversiSuFallo(p))&&
     fight.stato!=='girata'&&fight.stato!=='fronte'&&!fight.boa.girata;
-  // chi nuota disteso non lotta ancora: la lotta disegnata cresce mentre i due si fermano in verticale
-  const voluto=vivo&&!gesto?clamp((LV.portata-d)/0.4,0,1)*(1-Math.max(p.oriz||0,o.oriz||0)):0, w0=p.lottaVivaW||0;
+  // chi nuota disteso non lotta ancora: la lotta disegnata cresce mentre i due si raddrizzano
+  const disteso=Math.max(p.oriz||0,o?.oriz||0), D=LV.disteso;
+  const voluto=vivo&&!gesto?clamp((LV.portata-d)/0.4,0,1)*clamp((D[1]-disteso)/(D[1]-D[0]),0,1):0, w0=p.lottaVivaW||0;
   const w=p.lottaVivaW=w0+(voluto-w0)*(1-Math.exp(-dt*(voluto>w0?LV.entra:LV.esce)));
-  if(w<0.002||!o||!o.giuntiVista){ p.lottaOff=null; if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; } return V; }
+  if(w<0.002||!o||!o.giuntiVista){ p.lottaSpalle=null; if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; }
+    // l'avvicinamento disegnato si scioglie con gradualità anche quando la lotta finisce di colpo
+    const O=p.lottaOff; if(O){ const ko=Math.exp(-dt*LV.esce); p.lottaOff=Math.hypot(O[0],O[1])*ko>1e-3?[O[0]*ko,O[1]*ko]:null; }
+    return V; }
   const boa=p.lottaRuolo==='boa'?p:o, def=boa===p?o:p, sono=p===boa?'boa':'def';
   const seme=(boa.uid||0)*0.73+(def.uid||0)*1.37;
   const fz=attivo?fight.forza||0:0;
   // spostamento comune dei due busti (sistema del mondo, unità del corpo): u dal centroboa al difensore, v di fianco
   const u=unita(def.x-boa.x,def.z-boa.z), v=[-u[1],u[0]];
   // il corpo disegnato va verso l'altro (stesso conto per i due: la distanza disegnata è d − 2 × quanto); updateRig sposta il modello
-  const quanto=clamp((d-LV.distanza)/2,0,LV.avvicina)*w*(sono==='boa'?1:-1);
-  p.lottaOff=[u[0]*quanto,u[1]*quanto];
+  // (smussato: se cambia il marcatore o la direzione tra i due, il corpo disegnato non salta)
+  // i colli disegnati (ultimo fotogramma, senza gli avvicinamenti: il mio modello è già tornato al punto di gioco, quello dell'altro
+  // ha ancora il suo) dicono quanto ci si può avvicinare: ciascuno metà della distanza oltre LOTTA_VIVA.colli
+  const O=p.lottaOff||[0,0], Oo=o.lottaOff||[0,0], cp=osso(p,'collo'), co=osso(o,'collo');
+  const margine=cp&&co?Math.max(0,(Math.hypot(cp[0]-co[0]+Oo[0],cp[2]-co[2]+Oo[1])-LV.colli)/2):LV.avvicina;
+  const quanto=Math.min(clamp((d-LV.distanza)/2,0,LV.avvicina)*w,margine)*(sono==='boa'?1:-1), ko=1-Math.exp(-dt*LV.entra*1.5);
+  p.lottaOff=[O[0]+(u[0]*quanto-O[0])*ko,O[1]+(u[1]*quanto-O[1])*ko];
   const colpo=Math.sin(DUE_PI*LV.colpo*t+seme);       // > 0: spinge il difensore (il contatto va verso il centroboa); < 0 spinge il centroboa
   const sp=LV.spinta*(0.6*Math.sin(DUE_PI*LV.ritmo*t+1.7*seme)-0.4*colpo+LV.forza*fz);
   const la=LV.fianco*Math.sin(DUE_PI*LV.ritmoFianco*t+0.6*seme);
@@ -88,14 +104,21 @@ export function lottaViva(p,V,T,t,dt){
   const fronte=clamp((av-0.15)/0.35,0,1), dietro=clamp((-av-0.15)/0.35,0,1), fianco=1-Math.max(fronte,dietro);
   // la mano con la palla, o quella che va incontro al passaggio in arrivo, resta del gioco: da lì parte il gesto o la presa
   const hold=ball.holder===p||(ball.state==='flight'&&ball.target===p), manoPalla=T.manoS?-1:1;
-  const asse=q=>mondo(o,mix3(Vo.hip,Vo.chest,q));
-  const oR=mondo(o,Vo.sR), oL=mondo(o,Vo.sL), zR=locale(p,oR)[2], zL=locale(p,oL)[2];
+  const ob=osso(o,'bacino'), oc2=osso(o,'collo'), obR=osso(o,'bracD'), obL=osso(o,'bracS'), ossa=ob&&oc2&&obR&&obL;
+  const asse=q=>ossa?mix3(ob,oc2,q):mondo(o,mix3(Vo.hip,Vo.chest,q));
+  const oR=ossa?obR:mondo(o,Vo.sR), oL=ossa?obL:mondo(o,Vo.sL), zR=locale(p,oR)[2], zL=locale(p,oL)[2];
+  // dove il modello disegna davvero le mie spalle rispetto alla posa (ultimo fotogramma, nel mio sistema): la mano si corregge di tanto
+  const R=p.mesh?.g, scarto={};
+  for(const s of [1,-1]){ const k=s>0?'sR':'sL', b=R&&p.lottaSpalle?osso(p,s>0?'bracD':'bracS'):null;
+    if(b){ _v.set(b[0],b[1],b[2]); R.worldToLocal(_v); const P=p.lottaSpalle[k]; scarto[k]=[_v.x-P[0],_v.y-P[1],_v.z-P[2]]; }      // il modello è già in unità del corpo (scala VIS)
+    else scarto[k]=[0,0,0]; }
   // la spalla dell'altro dalla parte della mia mano s, con passaggio continuo quando le due spalle sono alla stessa distanza
   const spallaVicina=s=>mix3(oL,oR,clamp(0.5+(zR-zL)*s/0.2,0,1));
   const compiti=[];
   for(const s of [1,-1]){
     if(hold&&s===manoPalla) continue;
-    const S=V[s>0?'sR':'sL'], spalla=mondo(p,S), turno=transizione(s*cambio);      // turno 1: questa mano trattiene; 0: spinge
+    const k=s>0?'sR':'sL', S=V[k], Sv=[S[0]+scarto[k][0],S[1]+scarto[k][1],S[2]+scarto[k][2]];      // spalla disegnata
+    const spalla=mondo(p,Sv), turno=transizione(s*cambio);      // turno 1: questa mano trattiene; 0: spinge
     const premi=LV.premi*mio, vicina=clamp(0.5+lato*s*2.5,0,1);      // al fianco lavora la mano dalla parte dell'altro
     const sulla=superficie(spallaVicina(s),spalla,true,premi);
     let r;
@@ -103,7 +126,7 @@ export function lottaViva(p,V,T,t,dt){
       // il centroboa davanti (difensore dietro): una mano trattiene il fianco, l'altra spinge sulla spalla
       [fronte,mix3(sulla,superficie(asse(0.25),spalla,false,0),turno),mix3([-0.2,-0.6,s*0.8],[0,-1,s*0.6],turno)],
       // anticipo: una mano dietro di sé sul petto del centroboa, l'altra alta sulla linea del passaggio
-      [dietro,mix3(mondo(p,[S[0]+0.24,S[1]+0.3,S[2]+s*0.12]),superficie(asse(0.6),spalla,false,premi*0.5),turno),mix3([0,-0.3,s],[0.4,-0.6,s*0.8],turno)],
+      [dietro,mix3(mondo(p,[Sv[0]+0.24,Sv[1]+0.3,Sv[2]+s*0.12]),superficie(asse(0.6),spalla,false,premi*0.5),turno),mix3([0,-0.3,s],[0.4,-0.6,s*0.8],turno)],
       // di fianco: spinge con la mano vicina, sulla spalla o sul busto
       [fianco*vicina,mix3(sulla,superficie(asse(0.4),spalla,false,0),turno),[-0.1,-0.7,s*0.9]]]);
     else r=somma([
@@ -119,7 +142,9 @@ export function lottaViva(p,V,T,t,dt){
     const lontano=Math.hypot(r.P[0]-spalla[0],r.P[1]-spalla[1],r.P[2]-spalla[2])/VIS;
     const peso=Math.min(1,r.W)*clamp((L1+L2+0.28-lontano)/0.25,0,1);
     // palmo verso l'altro; dietro di sé (centroboa) rivolto indietro
-    if(peso>0.001) compiti.push({s,bersaglio:locale(p,r.P),gomito:r.G,palmo:sono==='boa'&&dietro>0.5?[-1,-0.25,0]:null,peso});
+    // il bersaglio della mano nella posa: quello voluto meno lo scarto della spalla disegnata
+    const B=locale(p,r.P), Bp=[B[0]-scarto[k][0],B[1]-scarto[k][1],B[2]-scarto[k][2]];
+    if(peso>0.001) compiti.push({s,bersaglio:Bp,gomito:r.G,palmo:sono==='boa'&&dietro>0.5?[-1,-0.25,0]:null,peso});
   }
   for(const c of compiti){
     const suff=c.s>0?'R':'L', S=V['s'+suff], k=w*c.peso;
@@ -128,5 +153,6 @@ export function lottaViva(p,V,T,t,dt){
     const n=c.palmo||norma([c.bersaglio[0]-S[0],c.bersaglio[1]-S[1],c.bersaglio[2]-S[2]]);
     T['n'+suff]=mix3(T['n'+suff],n,k);
   }
+  p.lottaSpalle={sR:V.sR.slice(),sL:V.sL.slice()};
   return V;
 }
