@@ -261,6 +261,10 @@ body.touch .tb[data-b="pass"]{right:calc(88px + var(--sr));bottom:calc(14px + va
 body.touch .tb[data-b="sprint"]{right:calc(22px + var(--sr));bottom:calc(8px + var(--sb))}
 body.touch .tb[data-b="lob"]{right:calc(95px + var(--sr));bottom:calc(90px + var(--sb))}
 body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var(--sb))}
+/* v1.18 (Ale: «devo usare i comandi per indicare al portiere dove parare e al tiratore dove tirare»): nel rigore arcade restano
+   solo la levetta, che muove il mirino, e TIRO (TUFFO quando para Ale); gli altri tasti tornano dopo il tiro */
+body.rigore-arcade :is(.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
+body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
 /* T.O.: quadrato piccolo sotto la pausa (comando raro) */
 .tb.ang{right:calc(10px + var(--sr));top:calc(52px + var(--st));width:36px;height:30px;border-radius:8px;background:var(--h-bg);border:1px solid var(--h-linea)}
 .tb.ang::before{border-radius:8px;inset:-6px}

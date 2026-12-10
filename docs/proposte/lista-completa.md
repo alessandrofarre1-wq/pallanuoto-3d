@@ -17,8 +17,8 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.14 | **K** con il punto **08**: ripartenza sugli schemi di apertura, compagni che non si intralciano, 2 contro 1 e 3 contro 2; striscioni senza città | fatto nella v1.14 (PR #97) |
 | v1.15 | CI più veloce: prove in job paralleli scelti dai file toccati, partite simulate senza preparare il disegno (stessi risultati), le 8 partite ITA–HUN nella CI | richiesta di Ale del 9/12, unita con la PR #98 |
 | v1.16 | transizioni come le vuole Ale (regole del 9/12): ripartenza, posti e scarico in prima linea | fatto nella v1.16, unita con la PR #99 |
-| v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17 (PR dopo la #99) |
-| v1.18 | **H**: rigore arcade con il mirino (punto 16) | ordine di Ale |
+| v1.17 | **C** e **D**: scheda Tattica, tasto a comparsa per la boa, menu tra i tempi e al time-out (punti 15, 13, parte di 06) | fatto nella v1.17, unita con la PR #100 |
+| v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18 (PR dopo la #100), con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**) | prossimo punto della consegna |
 | v1.20 | tattica in parità e ritmo (punto 4 della consegna, punti di Claude) | dopo che boa e senza palla funzionano |
 | v1.21 | **I** e **J**: comandi del controller e di tutta la tastiera | quando C, D e H hanno aggiunto i comandi nuovi |
@@ -50,7 +50,7 @@ geografico. Quella piscina non è un luogo».
 | 13 | Sostituzioni (P1) | cambi volanti, ruoli, terzo fallo | cambi nel menu tra i tempi (D); computer che guarda anche i falli | v1.17, poi |
 | 14 | Replay ed esultanze contestuali (P1) | tre riprese, sette esultanze | esultanza secondo il gol (decisivo, pareggio); portiere e panchina | poi |
 | 15 | Comandi dell'allenatore (P1) | preset, pausa, chiamate in azione | tattica nella scheda, in campo solo schemi (C) | v1.17 |
-| 16 | Serie di rigori (P1) | funziona nei tornei | rigore arcade (H) | v1.18 |
+| 16 | Serie di rigori (P1) | funziona nei tornei; rigore arcade anche nella serie (v1.18) | — | v1.18 |
 | 17 | Memoria dei tornei (P2) | campagne e medaglie salvate | archivio tra edizioni | in coda |
 | 18 | Premiazioni 3D (P2) | premiazione illustrata | cerimonia 3D | in coda |
 | 19 | Personalità degli allenatori (P2) | strategie comuni | profili leggibili | in coda |
@@ -66,7 +66,7 @@ geografico. Quella piscina non è un luogo».
 | E | Telecronaca più ricca | serve l'ok di Ale al costo delle voci | in parallelo |
 | F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
 | G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |
-| H | Rigore arcade | da fare (deciso il 7/12: mirino, anche nella serie finale) | v1.18 |
+| H | Rigore arcade | fatto: porta inquadrata, mirino che si stringe tenendo TIRO, TUFFO del portiere (mani basse, presto ricade, tardi non arriva, a due mani se intuisce), anche nella serie | v1.18 |
 | I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.21 |
 | J | Tastiera | sprint su S fatto | v1.21 |
 | K | Ripartenza sugli schemi di apertura, meno intralcio | **fatto v1.14**: lo schema resta con un cambio volante in corso (prima un istante su cinque tornava ai posti per vicinanza), corsie prese subito, niente scambi di lato tra compagni alla stessa altezza; compagni sotto i 2 m 0,40 → 0,29 per istante, davanti a chi porta palla 0,13 → 0,08 (sonda, 8 partite) | v1.14 |

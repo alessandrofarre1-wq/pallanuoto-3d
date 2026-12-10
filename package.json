@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.17.0",
+  "version": "1.18.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,6 +16,7 @@
     "cambi-volanti": "node tests/cambi-volanti-v082.mjs",
     "timeout": "node tests/timeout-v083.mjs",
     "rigore": "node tests/rigore-v084.mjs",
+    "rigore-arcade": "node tests/rigore-arcade-v118.mjs",
     "finte": "node tests/finte-v085.mjs",
     "finte-mano": "node tests/finte-v087.mjs",
     "finte-mano-foglio": "node strumenti/finte-mano-foglio.mjs",

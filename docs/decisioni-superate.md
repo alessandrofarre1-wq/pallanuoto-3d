@@ -1,3 +1,18 @@
+## v1.18 — rigore arcade (spunto H)
+
+- Rigore con la regia TV unica, come il resto della partita → nel rigore con la squadra di Ale la camera va dietro il tiratore con la
+  porta al centro e torna alla regia TV appena parte il tiro (Ale: «per il rigore devi cambiare inquadratura e far vedere solo la
+  porta [...] Poi una volta effettuato il tiro la visuale torna ad essere quella normale»). La regia unica vale ancora per tutto il resto.
+- Tiro senza minigioco di precisione (anello oro e PRONTO, punto scelto dal gioco) → solo nel rigore, mirino mosso con la levetta e
+  anello che si stringe tenendo TIRO; il tiro va dentro l'anello al rilascio (scelta di Ale del 7/12, anche nella serie finale). Nel
+  resto della partita il tiro resta senza minigioco.
+- Portiere di Ale sul rigore automatico (stessa lettura del tiro della partita) → lo comanda Ale: punto con la levetta, TUFFO con il
+  tasto del tiro; attesa a mani basse, presto ricade con le mani alte, tardi non arriva, a due mani se intuisce l'angolo (Ale, 10/12).
+  Il portiere del computer sul rigore di Ale non legge più il tiro: intuisce lato e altezza e sceglie quando partire. Computer contro
+  computer: rigore come prima.
+- Avviso «Rigore: carica e tira in un solo movimento» al rigore della squadra di Ale (`setupPenalty`) → l'avviso del mirino o del tuffo lo dà
+  `rigore-arcade.js`.
+
 ## v1.17 — tattica solo nella scheda Tattica, menu tra i tempi
 
 - Tattica in campo: la striscia in alto si apriva con attacco (Arco, Entrata, Incrocio, Palla al boa) e difesa (A uomo, Zona,

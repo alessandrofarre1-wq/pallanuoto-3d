@@ -92,7 +92,8 @@ function disegnaTentativo(t,gk,B){
     const k=ease(tempo/.08);
     for(const key of ['hip','chest','head','sR','sL'])for(let i=0;i<3;i++)J[key][i]=t.giuntiInizio[key][i]+(J[key][i]-t.giuntiInizio[key][i])*k;
   }
-  const due=Math.abs(lz)<.3||(ly*VIS>1&&Math.abs(lz)<.6);
+  // dueMani (v1.18, rigore arcade): il portiere che ha intuito l'angolo ci va con tutte e due le mani
+  const due=t.dueMani||Math.abs(lz)<.3||(ly*VIS>1&&Math.abs(lz)<.6);
   for(const [spalla,mano,gomito,lato] of CATENE_BRACCIA){
     const S=J[spalla],H=J[mano],attiva=(lato>0?lz>=0:lz<0)||due;
     const k=attiva?arrivo:0,z=lz+(due?.09*lato:0);
@@ -195,11 +196,19 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
 // Sagoma pronta anche senza aver ancora visto la traiettoria: il corpo resta
 // fisico, ma non sceglie un lato. L'attesa non passa dalla scansione del gesto
 // con reazione infinita e tutti i suoi punti rimangono numeri finiti.
-export function creaAttesaPortiere(gk,B,{time,precedente=null}){
+// basse (v1.18, rigore arcade): portiere in attesa con le mani basse sull'acqua, più giù nell'acqua, pronto a spingersi di lato.
+export function creaAttesaPortiere(gk,B,{time,precedente=null,basse=false}){
   const [c,s]=orientamento(gk);
-  const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda;
+  const valido=!basse&&precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda;
   const J=valido?copiaGiunti(precedente.giunti):Object.fromEntries(GIUNTI.map(k=>[k,nuovoVettore()]));
-  if(!valido){
+  if(basse){
+    punto(J.hip,-.06,Math.max(-.26/VIS,-.45),0);punto(J.chest,.02,.05,0);punto(J.head,.05,.27,0);
+    for(const lato of [1,-1]){
+      const S=J[lato>0?'sR':'sL'],H=J[lato>0?'hR':'hL'];
+      punto(S,.02,.05,.2*lato);punto(H,.18,.015,.46*lato);
+    }
+    braccio(J.sR,J.hR,J.eR,1);braccio(J.sL,J.hL,J.eL,-1);
+  } else if(!valido){
     punto(J.hip,-.06,Math.max(-.22/VIS,-.42),0);punto(J.chest,.02,.12,0);punto(J.head,.05,.34,0);
     for(const lato of [1,-1]){
       const S=J[lato>0?'sR':'sL'],H=J[lato>0?'hR':'hL'];
@@ -209,7 +218,7 @@ export function creaAttesaPortiere(gk,B,{time,precedente=null}){
   }
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,
     tempoVolo:Math.max(0,B.flightT||0),inAttesaLettura:true,riuscita:true,probabilita:0,reazione:Infinity,
-    bersaglio:null,progresso:0,lift:valido?precedente.lift:.18,lean:valido?precedente.lean:0,
+    bersaglio:null,progresso:0,lift:basse?.1:valido?precedente.lift:.18,lean:valido?precedente.lean:0,
     fx:c,fz:s,giunti:J,giuntiInizio:copiaGiunti(J),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
   Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
   aggiornaSagoma(t,gk);copiaSfere(t.sfere,t.sferePrima);return t;

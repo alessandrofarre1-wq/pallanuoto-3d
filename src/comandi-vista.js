@@ -3,11 +3,15 @@
 const $=id=>document.getElementById(id);
 const DETTAGLI={
   tiro:{ titolo:'Tiro', righe:{
-    touch:['Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.'],
-    tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.'],
-    pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.'],
+    touch:['Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
+      'Rigore: la levetta muove il mirino, rilascia TIRO con l’anello stretto. In porta TIRO diventa TUFFO.'],
+    tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.',
+      'Rigore: le frecce muovono il mirino, rilascia Spazio o K con l’anello stretto. In porta è il tuffo.'],
+    pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.',
+      'Rigore: la levetta muove il mirino, rilascia X con l’anello stretto. In porta X è il tuffo.'],
     tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
-      'Tiro libero dentro i 6 m: passa. Fuori puoi tirare subito, senza fermarti.'] } },
+      'Tiro libero dentro i 6 m: passa. Fuori puoi tirare subito, senza fermarti.',
+      'In porta sul rigore: tuffo troppo presto e ricadi, troppo tardi e non arrivi; se indovini l’angolo pari a due mani.'] } },
   // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in campo restano gli schemi da chiamare
   schemi:{ titolo:'Schemi', righe:{
     touch:['A, B, C e P compaiono in attacco quando non puoi servire il centroboa: tagli, entrata e blocco.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],

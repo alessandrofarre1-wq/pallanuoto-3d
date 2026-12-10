@@ -17,10 +17,17 @@ import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} f
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
 import {inquadraArbitro} from './inquadratura-arbitro.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
+import { statoArcade } from '../rigore-arcade.js';
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
-let camLargo=0,mostraArbitro=0;
+let camLargo=0,mostraArbitro=0,vistaArcade=false;
+const MIRINO_RAGGIO=20/64;      // raggio dell'anello nel disegno del mirino (scena.js), in frazioni della sua larghezza
+// inquadratura del rigore arcade: dietro il tiratore (distanza dalla porta, altezza, spostamento dal lato del braccio), punto guardato e
+// apertura verticale in gradi (in verticale quasi doppia)
+// (testa e braccio del tiratore in basso, porta al centro; v1.18)
+const RIGORE_VISTA={ distanza:9, altezza:1.45, lato:0.55, guarda:0.3, fov:22 };
+const BIANCO=new THREE.Color(0xffffff);
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
@@ -87,11 +94,20 @@ export function render(dt,now){
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  freccia.visible=!!ctrl&&!ctrl.excluded&&game.state!=='menu';
+  // RIGORE ARCADE (v1.18, rigore-arcade.js): mirino che si stringe per chi tira, punto del tuffo per il portiere di Ale
+  const AR=statoArcade(), arcade=AR?.fase==='mira';
+  freccia.visible=!!ctrl&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
   if(ctrl){ ctrl.mesh.spr.getWorldPosition(_cv); freccia.position.set(_cv.x,_cv.y+0.48+Math.sin(now*0.006)*0.05,_cv.z); }
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
-  mirino.visible=false;
-  if(ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
+  mirino.visible=false; mirino.material.color.copy(BIANCO); mirino.material.opacity=1;
+  if(arcade){
+    if(!(AR.ruolo==='parata'&&AR.tuffo)){
+      const r=AR.ruolo==='tiro'?AR.raggio:0.2, sc=r/MIRINO_RAGGIO;
+      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z); mirino.scale.set(sc,sc,1);
+      mirino.material.opacity=0.95-0.4*Math.min(1,Math.max(0,(r-0.25)/0.5));      // largo = più trasparente, non copre il portiere
+      if(AR.ruolo==='parata'||AR.pronto) mirino.material.color.copy(ORO_PRONTO);
+    }
+  } else if(ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
     const gk=teams[1-ctrl.team.idx].players[0];
     const potenza=ctrl.charging?prontezzaTiro(ctrl):(ctrl.act?.potenza||0);
     const tipo=ctrl.charging?'shot':ctrl.act?.kind||'shot',forte=game.penalty!==ctrl&&potenza>=TIRO.forteDa&&!['lob','polso','torsione','schizzo','colonnello'].includes(tipo);
@@ -102,7 +118,7 @@ export function render(dt,now){
   }
   // indicatore del compagno a cui passeresti
   passMark.visible=false;
-  if(ctrl&&ball.holder===ctrl&&game.state==='play'){
+  if(ctrl&&ball.holder===ctrl&&game.state==='play'&&!arcade){
     const m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
     if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
   }
@@ -124,9 +140,19 @@ export function render(dt,now){
   const far=(portrait?1.9:1)*k, sz=ball.z*0.45/k;
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
   const quadro=inquadraArbitro({far,fx,sz,ballX:ball.x,ballZ:ball.z,ballY:ball.y,ampiezza:mostraArbitro,portrait});
-  camPos.lerp(_cv.set(fx*0.65,quadro.cameraY,11.7*far+sz),Math.min(1,dt*2.5));
-  camLook.lerp(_cv.set(fx,quadro.lookY,1.9*far+sz),Math.min(1,dt*3));
-  const fov=camera.fov+(quadro.fov-camera.fov)*Math.min(1,dt*2.5);
+  // Rigore arcade: da dietro il tiratore si vede solo la porta; si entra e al tiro si torna di colpo (stacco televisivo)
+  const taglio=vistaArcade!==arcade; vistaArcade=arcade;
+  let fovVoluta=quadro.fov, kFov=taglio?1:Math.min(1,dt*2.5);
+  if(arcade){
+    const d=AR.s.team.dir, lato=AR.s.mano==='S'?-1:1;
+    camPos.lerp(_cv.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato),taglio?1:Math.min(1,dt*5));
+    camLook.lerp(_cv.set(AR.gx,RIGORE_VISTA.guarda,0),taglio?1:Math.min(1,dt*5));
+    fovVoluta=RIGORE_VISTA.fov*(portrait?1.9:1); kFov=taglio?1:Math.min(1,dt*5);
+  } else {
+    camPos.lerp(_cv.set(fx*0.65,quadro.cameraY,11.7*far+sz),taglio?1:Math.min(1,dt*2.5));
+    camLook.lerp(_cv.set(fx,quadro.lookY,1.9*far+sz),taglio?1:Math.min(1,dt*3));
+  }
+  const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
   const V=window.__pallanuoto&&window.__pallanuoto.vista;

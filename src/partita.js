@@ -9,6 +9,7 @@ import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
+import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
@@ -83,6 +84,7 @@ function aggiornaMovimentiSuFallo(dt){
 export function aggiornaRigoriFinali(dt){
   const serie=game.rigoriFinali;
   if(serie.fase==='attesa'){
+    if(game.arcade) seguiArcade();
     aggiornaGiocoFermo(dt);
     if(ball.state==='dead') updateBall(dt);
     serie.attesa-=dt;
@@ -93,11 +95,15 @@ export function aggiornaRigoriFinali(dt){
   if(!s){ concludiRigoreFinale(false,'fuori'); return; }
   serie.tempoTiro+=dt; game.penT=serie.tempoTiro;
   updateActs(dt);
+  seguiArcade();      // v1.18: rigore con il mirino anche nella serie finale (rigore-arcade.js)
   if(serie.fase!=='tiro') return;
   // Solo il gesto e il volo della palla avanzano: cronometri, espulsioni, cambi e recupero restano fermi.
   for(const p of allPlayers){ p.vx=p.vz=0; p.oriz=Math.max(0,(p.oriz||0)-dt/0.25); }
   if(ball.holder===s){
-    if(s.team.human&&!game.autoplay){
+    if(rigoreArcade(s)){
+      const esito=aggiornaArcade(dt,{scaduto:'perso'});
+      if(esito){ s.fermoRigore=0; concludiRigoreFinale(false,esito); chiudiArcade(); return; }
+    } else if(s.team.human&&!game.autoplay){
       setCtrl(s);
       if(inp.shoot){ s.charging=true; s.chargeT=Math.min(0.9,s.chargeT+dt); }
       // v0.84: fermo a braccio carico = controfallo (RIGORE_TIRO); anche nella serie finale
@@ -121,6 +127,7 @@ export function update(dt){
   pollInput();
   if(game.state==='menu'||game.state==='paused') return;
   if(game.menuTempi&&apriMenuTempi()) return;      // v1.17: menu tra i tempi e al time-out (menu.js)
+  if(game.arcade?.fase==='volo'&&game.state!=='play'&&!game.rigoriFinali) chiudiArcade();      // v1.18: gol o fischio dopo il rigore
   risolviRigoreDifferito();
   if(game.state==='over'){ aggiornaGiocoFermo(dt); return; }
   if(game.rigoriFinali){ aggiornaRigoriFinali(dt); return; }
@@ -148,13 +155,16 @@ export function update(dt){
   for(let i=0;i<4;i++) if(pressed('p'+(i+1))) callPlay(i);
   updateActs(dt);
   if(game.state!=='play') return;
+  seguiArcade();      // v1.18: rigore con il mirino (rigore-arcade.js)
   if(game.penalty){
     const s=game.penalty;
     if(ball.holder!==s) game.penalty=null;
     else {
       game.penT+=dt;
       for(const p of allPlayers) if(!p.excluded) movePlayer(p,0,0,false,dt);
-      if(s.team.human){
+      if(rigoreArcade(s)){
+        if(aggiornaArcade(dt,{scaduto:'tira'})==='controfallo'){ controfalloRigore(s); chiudiArcade(); return; }
+      } else if(s.team.human){
         setCtrl(s);
         if(inp.shoot){ s.charging=true; s.chargeT=Math.min(0.9,s.chargeT+dt); }
         // v0.84 (Ale): il rigore è un movimento continuo: fermo a braccio carico oltre RIGORE_TIRO.fermo = controfallo

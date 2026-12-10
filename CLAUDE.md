@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.17). Il testo completo di ogni regola, con
+Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.18). Il testo completo di ogni regola, con
 numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
 `docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
 `decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
@@ -21,9 +21,9 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   decisione cambiata nella PR e in `docs/decisioni-superate.md`.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
-  solo nella CI di GitHub, in job paralleli (v1.15) scelti dai file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna
+  solo nella CI di GitHub, in job paralleli scelti dai file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna
   prova, telecronaca le sue, grafica e interfaccia tutto con 2 partite ITA–HUN rapide, gioco, file non classificati e `main` tutto
-  con le 8 partite; una prova nuova va nel job giusto di `pages.yml`. Nella PR gli esiti veri. Immagini: confronti nell'artefatto `screenshot` della CI; riferimenti
+  con le 8 partite; una prova nuova va nel job giusto di `pages.yml`. Nella PR gli esiti veri. Immagini: confronti nell'artefatto `screenshot`; riferimenti
   aggiornati con `npm run verifica:aggiorna -- --partite=0` solo dopo averli guardati.
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche con cambi e replay;
   se una modifica li supera, chiedere ad Ale. Gli FPS li misura Ale (`?fps` o Opzioni).
@@ -44,7 +44,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`.
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`.
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; `ia.js`, `fisica.js`, `lotta.js`, `regole.js`, `tiri.js`,
   `partita.js`, `finte.js` e `panchina.js` li importano e li riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
@@ -54,28 +54,28 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js` e `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js` ed `esultanza-registrata.js`
-  con `dati/esultanze-v12.js` (primo piano e sette esultanze registrate), `dintorni.js`, `sottacqua.js`,
+  con `dati/esultanze-v12.js` (primo piano ed esultanze), `dintorni.js`, `sottacqua.js`,
   `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
-  `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` per gli asset di contorno forniti da Ale.
-- Telecronaca dinamica (prova v1.01): `telecronaca/avvio.js`, `adapter.js`, `contesto.js`, `segnali.js`, `engine.js`,
-  `regia.js`, `memoria.js`, `selettore.js`, `scheduler.js`, `audio.js`; catalogo derivato in `telecronaca/dati/`, originale intatto
-  in `dati-sorgente/telecronaca/`, audit/mapping/architettura/backlog in `docs/telecronaca/`, clip locali in `public/audio/`.
+  `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
+- Telecronaca dinamica (v1.01): `telecronaca/` (avvio, adapter, contesto, segnali, engine, regia, memoria, selettore, scheduler,
+  audio); catalogo derivato in `telecronaca/dati/`, originale intatto
+  in `dati-sorgente/telecronaca/`, documenti in `docs/telecronaca/`, clip locali in `public/audio/`.
 - Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/bandiere.js`.
 
 ## Regole in vigore (sintesi; il testo completo è nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica, ritmo unico (SPEED 1).
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica (rigore di Ale: la porta), ritmo unico.
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli in un riquadro «i»;
-  niente fonti né dati inutili per giocare (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio di tasti.
+  niente fonti né dati inutili per giocare (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate A/B/C/P in parità dopo 5,5 s se la boa non è servibile. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
-- Replay del gol (v1.00/v1.04): rete 0,6 s, esultanza registrata in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre
+- Replay del gol: rete 0,6 s, esultanza registrata in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre
   riprese (TV, linea di tiro, porta), 1,2 s di ripresa; 10,6 s, saltabili dall'esultanza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
-- App: installabile da Android e iPhone (manifest per GitHub Pages, istruzioni in Informazioni), nessun service worker né offline;
+- App: installabile da Android e iPhone (manifest, istruzioni in Informazioni), nessun service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
@@ -83,7 +83,8 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo), PALOMB. solo quando compare, SPRINT a tocchi, CAMBIA al più
   vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s
   è controfallo (alza e tira). Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
-  schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch.
+  schizzo in controfuga, beduina/sciarpa alla boa di spalle. TAGLIO tolto dal touch. Rigore arcade (v1.18, anche nella serie;
+  `RIGORE_ARCADE`): levetta = mirino, TIRO tenuto stringe l'anello, si rilascia stretto; in porta TIRO è TUFFO.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E/4 schemi A/B/C/P
   (Q in difesa: emergenza sulla boa); R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
   Resto della tastiera e comandi del gamepad nella v1.21.
@@ -97,12 +98,12 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo; presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; marchio di fabbrica per giocatore (verso, larghezza, braccio); nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
-  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`, v1.13 più spesso),
+  parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`),
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
-- Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla dall'acqua, busto protetto, dorso d'attesa, avambracci
-  senza salti.
+- Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti.
 - Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
-  legge il tiro da posizioni visibili (v1.07); salta sulla finta dietro la testa.
+  legge il tiro da posizioni visibili (v1.07); salta sulla finta dietro la testa. Nel rigore arcade mani basse; tuffo presto
+  = ricade, tardi = non arriva, angolo intuito = due mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
 - Circolazione con 0,4-0,7 s di palla in mano, costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.
@@ -133,8 +134,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-Stati delle versioni passate in `docs/stati-memoria.md`. **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (20 punti
-della consegna, spunti di Ale A-K, nota di Codex, punti di Claude, con l'ordine e lo stato); aggiornarla a ogni versione. Fino
-alla v1.16 (transizioni di Ale) tutto unito, l'ultima con la PR #99; v1.17 C/D in PR. Ordine confermato da Ale il 9/12: v1.18 H,
-v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche opzione del replay ed esultanza del
-portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.
+**Lista unica del lavoro: `docs/proposte/lista-completa.md`** (consegna, spunti di Ale A-K, nota di Codex, punti di Claude, con
+l'ordine e lo stato); aggiornarla a ogni versione. Fino alla v1.17 tutto unito (PR #100); v1.18 H in PR. Ordine confermato da Ale
+il 9/12: v1.19 04/09/05, v1.20 tattica in parità, v1.21 I/J, v1.22 06/07, poi rifiniture (anche opzione del replay ed esultanza
+del portiere), E in parallelo con l'ok al costo delle voci. Da Ale: provare il Backbone.
