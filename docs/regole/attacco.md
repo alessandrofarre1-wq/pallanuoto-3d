@@ -18,7 +18,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   2,3 m) e chiama il compagno più vicino, che gli va incontro a 2,8 m (`appoggioChiesto`); dopo 2,8 s tira se è entro 8 m, libero e
   con la linea, altrimenti passa con rischio fino a 0,42; l'attesa degli schemi automatici (P, entrata) dura al massimo 2,2 s.
   Trattenuto (contrastato di continuo, difensore entro 1,35 m) per 1,5 s: lascia la palla e si prende il fallo (`cercaFallo`, non
-  in controfuga né in superiorità). Centroboa fronte porta contrastato: scarica dopo 0,7 s (`boaFrontePorta`, `boaHold`). Sotto
+  in controfuga, in superiorità né negli ultimi 4,5 s dell'azione, dove decide il tiro di fine azione). Centroboa fronte porta contrastato: scarica dopo 0,7 s (`boaFrontePorta`, `boaHold`). Sotto
   porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
   palo tira dopo 0,2 s, anche con il marcatore vicino, prima degli schemi; non se è contrastato, con il tiro libero dentro i 6 m, in
   superiorità o nell'1 contro 0. Prova `npm run attacco-parita`, sonda `strumenti/sonda-decisioni-attacco.mjs`.

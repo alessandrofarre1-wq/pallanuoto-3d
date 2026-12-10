@@ -11,7 +11,7 @@
 - Portatore marcato stretto senza passaggi: aspettava lo schema automatico (fino a 3,2 + 2,8 s) e poi la fine della pressione,
   fino a 6-9 s con la palla in mano → dopo 1,2 s nuota verso il perimetro e chiama un compagno d'appoggio, dopo 2,8 s tira se ha la
   linea o passa accettando più rischio (`SBLOCCO`); l'attesa degli schemi automatici è al massimo 2,2 s; trattenuto oltre 1,5 s
-  lascia la palla e si prende il fallo.
+  lascia la palla e si prende il fallo, tranne negli ultimi 4,5 s dell'azione (lì il fallo semplice costa tempo e si tira).
 - Centroboa girato fronte porta e contrastato: aspettava la fine dei contrasti (fino a 16 s contro il pressing) → scarica dopo
   0,7 s, in lotta e fuori.
 - Ricezione sotto porta: il tiro si decideva dopo l'attesa degli schemi e con la pazienza della costruzione, intanto il difensore

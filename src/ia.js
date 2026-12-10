@@ -1229,9 +1229,11 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
 // senza respiro da SBLOCCO.fallo s, con il difensore ancora addosso, lascia la palla sull'acqua e l'arbitro fischia il fallo semplice.
 // Prima un difensore che contrastava ogni 1,2 s (due contrasti in 1,5 s, mai il terzo che fa fallo) teneva fermo chi aveva la palla
 // anche 16 s. Solo per il computer: chi gioca decide da sé.
-function cercaFallo(p){
+function cercaFallo(p,piano){
   const d=p.pressatoDa;
   if(p===ctrl||p.isGK||p.freeThrow||(p.act&&!p.act.done)||!d||!(p.pressatoUntil>game.time)||manUp(p.team)||game.penalty||game.state!=='play') return false;
+  // negli ultimi secondi dell'azione (FINE_AZIONE.secondi) il fallo semplice non rimette i 28 s e costa tempo: decide il tiro di fine azione
+  if(piano.chiusura<=FINE_AZIONE.secondi) return false;
   // in controfuga l'arbitro lascia correre il fallo semplice (regola del vantaggio in foul): lasciare la palla non serve
   if(azioneAperta()?.tipo==='controfuga'||contropiede(p.team)) return false;
   const inizio=Math.max(p.pressatoDal??game.time,game.time-ball.holdTime);
@@ -1275,7 +1277,7 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>1.0+rnd()*0.05){ const m=bestPassTarget(p); if(m) aiPass(p,m); }
     return;
   }
-  if(cercaFallo(p)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
+  if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   if(!manUp(t)&&fight.active&&fight.boa===p){ p.target={x:p.x,z:p.z}; return; }     // il centroboa in lotta decide in boaHold
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);
