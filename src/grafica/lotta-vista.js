@@ -26,11 +26,16 @@ export const LOTTA_VIVA={
   premi:0.05,                    // quanto la mano che spinge entra nel corpo dell'altro durante la spinta (unità; resta fuori dal busto)
   busto:0.12,                    // la mano si ferma a questa distanza dall'asse del busto dell'altro (non entra nel corpo)
   portata:1.5,                   // oltre questa distanza tra i centri (m) la lotta disegnata si spegne
+  // i due corpi disegnati si avvicinano: nel gioco il marcatore sta a 0,8-0,95 m dal centroboa (sonda-lotta-vista: colli a 90 cm, nessuna
+  // mano sul corpo dell'altro); disegnati, ciascuno va verso l'altro fino a «avvicina» metri, finché i centri distano «distanza» metri
+  distanza:0.62, avvicina:0.16,
 };
 const LV=LOTTA_VIVA, DUE_PI=2*Math.PI;
 const unita=(x,z)=>{ const l=Math.hypot(x,z)||1; return [x/l,z/l]; };
-const mondo=(q,v)=>[q.x+VIS*(v[0]*q.fx-v[2]*q.fz),VIS*v[1],q.z+VIS*(v[0]*q.fz+v[2]*q.fx)];
-const locale=(p,w)=>{ const dx=w[0]-p.x, dz=w[2]-p.z; return [(dx*p.fx+dz*p.fz)/VIS,w[1]/VIS,(-dx*p.fz+dz*p.fx)/VIS]; };
+// dal sistema del giocatore (unità del corpo) al mondo e ritorno, attorno al corpo disegnato (posizione di gioco + p.lottaOff)
+const ox=q=>q.x+(q.lottaOff?q.lottaOff[0]:0), oz=q=>q.z+(q.lottaOff?q.lottaOff[1]:0);
+const mondo=(q,v)=>[ox(q)+VIS*(v[0]*q.fx-v[2]*q.fz),VIS*v[1],oz(q)+VIS*(v[0]*q.fz+v[2]*q.fx)];
+const locale=(p,w)=>{ const dx=w[0]-ox(p), dz=w[2]-oz(p); return [(dx*p.fx+dz*p.fz)/VIS,w[1]/VIS,(-dx*p.fz+dz*p.fx)/VIS]; };
 const norma=v=>{ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; };
 const transizione=x=>{ const k=clamp(0.5+x*1.6,0,1); return k*k*(3-2*k); };      // passaggio continuo tra due compiti delle mani
 
@@ -52,14 +57,18 @@ export function lottaViva(p,V,T,t,dt){
   const d=o?Math.hypot(o.x-p.x,o.z-p.z):99;
   const vivo=attivo&&!p.excluded&&!o.excluded&&!o.uscendo&&(game.state==='play'||puoMuoversiSuFallo(p))&&
     fight.stato!=='girata'&&fight.stato!=='fronte'&&!fight.boa.girata;
-  const voluto=vivo&&!gesto?clamp((LV.portata-d)/0.4,0,1):0, w0=p.lottaVivaW||0;
+  // chi nuota disteso non lotta ancora: la lotta disegnata cresce mentre i due si fermano in verticale
+  const voluto=vivo&&!gesto?clamp((LV.portata-d)/0.4,0,1)*(1-Math.max(p.oriz||0,o.oriz||0)):0, w0=p.lottaVivaW||0;
   const w=p.lottaVivaW=w0+(voluto-w0)*(1-Math.exp(-dt*(voluto>w0?LV.entra:LV.esce)));
-  if(w<0.002||!o||!o.giuntiVista){ if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; } return V; }
+  if(w<0.002||!o||!o.giuntiVista){ p.lottaOff=null; if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; } return V; }
   const boa=p.lottaRuolo==='boa'?p:o, def=boa===p?o:p, sono=p===boa?'boa':'def';
   const seme=(boa.uid||0)*0.73+(def.uid||0)*1.37;
   const fz=attivo?fight.forza||0:0;
   // spostamento comune dei due busti (sistema del mondo, unità del corpo): u dal centroboa al difensore, v di fianco
   const u=unita(def.x-boa.x,def.z-boa.z), v=[-u[1],u[0]];
+  // il corpo disegnato va verso l'altro (stesso conto per i due: la distanza disegnata è d − 2 × quanto); updateRig sposta il modello
+  const quanto=clamp((d-LV.distanza)/2,0,LV.avvicina)*w*(sono==='boa'?1:-1);
+  p.lottaOff=[u[0]*quanto,u[1]*quanto];
   const colpo=Math.sin(DUE_PI*LV.colpo*t+seme);       // > 0: spinge il difensore (il contatto va verso il centroboa); < 0 spinge il centroboa
   const sp=LV.spinta*(0.6*Math.sin(DUE_PI*LV.ritmo*t+1.7*seme)-0.4*colpo+LV.forza*fz);
   const la=LV.fianco*Math.sin(DUE_PI*LV.ritmoFianco*t+0.6*seme);

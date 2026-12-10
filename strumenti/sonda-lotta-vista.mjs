@@ -92,7 +92,7 @@ for(const ruolo of ['boa','marcatore','altro']){
   const c=q.filter(x=>x.manoBusto!=null);
   if(c.length){
     for(const [nome,z] of [['avversario dietro',c.filter(x=>x.davanti<-0.3)],['di fianco',c.filter(x=>Math.abs(x.davanti)<=0.3)],['avversario davanti',c.filter(x=>x.davanti>0.3)]]) if(z.length)
-      console.log(`  ${nome} (${pc(z.length,c.length)}): mano più vicina al busto dell'altro ${cm(media(z.map(x=>x.manoBusto)))} cm, mano appoggiata (≤12 cm) ${pc(z.filter(x=>x.manoBusto<=0.12).length,z.length)}, colli a ${cm(media(z.map(x=>x.colli)))} cm`);
+      console.log(`  ${nome} (${pc(z.length,c.length)}): mano più vicina al busto dell'altro ${cm(media(z.map(x=>x.manoBusto)))} cm, mano appoggiata (≤12 cm) ${pc(z.filter(x=>x.manoBusto<=0.12).length,z.length)}, colli a ${cm(media(z.map(x=>x.colli)))} cm (sotto 35 cm: ${pc(z.filter(x=>x.colli<0.35).length,z.length)})`);
   }
 }
 if(salva){ fs.writeFileSync(salva,JSON.stringify(tutte)); console.log('salvato',salva); }
