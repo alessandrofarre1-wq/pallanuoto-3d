@@ -20,10 +20,13 @@ function indisponibile(a){
   if(!a||a.isGK||a.excluded||game.possTeam!==a.team)return false;
   // Se riceve palla mentre sta ancora uscendo, torna una minaccia da difendere.
   if(a.uscendo)return ball.holder!==a;
-  const r=rientri.get(a);if(!r)return false;
+  const r=rientri.get(a);if(!r||r.arrivato)return false;
   // Il sostituto torna pericoloso quando arriva davvero nella metà d'attacco, a 10,5 m dalla porta.
   // Conta la posizione reale: lagX/Z continua a seguire l'uomo al bordo e non decide quando far uscire il difensore.
-  if(r.scheda!==a.scheda||game.time<r.inizio||(goalX(a.team)-a.x)*a.team.dir<=10.5){rientri.delete(a);return false;}
+  // v1.20: il segno resta (arrivato) perché sostitutoLontano lo usa fino a PANCHINA.zona (8,5 m); prima si cancellava qui a 10,5 m
+  // e il limite dei passaggi restava in pratica 10,5 m.
+  if(r.scheda!==a.scheda||game.time<r.inizio){rientri.delete(a);return false;}
+  if((goalX(a.team)-a.x)*a.team.dir<=10.5){r.arrivato=true;return false;}
   return true;
 }
 
