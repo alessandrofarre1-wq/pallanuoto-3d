@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.19** (Claude Code, 10/12/2026) — boa, passaggio e gioco senza palla (punti 04, 09, 05 della consegna): rischio del passaggio con il volo vero, boa più facile da servire sul touch, uscita del blocco riletta, forza nel duello al centro; lotta al centro disegnata con i corpi vicini, mani addosso e spinte (richiesta di Ale). [Rapporto](versioni/v119-boa-passaggi.md)
 - **v1.18** (Claude Code, 10/12/2026) — rigore arcade (spunto H): inquadratura sulla porta, mirino che si stringe tenendo TIRO, TUFFO del portiere comandato da Ale con mani basse e alte, presto ricade, tardi non arriva, a due mani se intuisce l'angolo; anche nella serie finale. [Rapporto](versioni/v118-rigore-arcade.md)
 - **v1.17** (Claude Code, 10/12/2026) — tattica solo nella scheda Tattica (in campo si chiamano solo gli schemi A/B/C/P), tasto a comparsa per la Zona a M o il Rientro quando il centroboa passa davanti, menu con statistiche, cambi e tattica a fine tempo e nel time-out: [rapporto](versioni/v117-tattica-menu.md).
 - **v1.16** (Claude Code, 9/12/2026) — transizioni come le vuole Ale: con una superiorità chiara si va in porta su tre corsie, senza la prima linea scatta ai 2 metri, la palla la aspetta e la transizione finisce con tutti ai posti dell'attacco schierato (mezzi a 5,5 m, punto a 7 m). [Rapporto](versioni/v116-transizioni.md)
