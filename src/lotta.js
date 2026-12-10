@@ -8,14 +8,23 @@ import { aiPass, aiShoot, closestTo } from './ia.js';
 import { inp } from './input.js';
 import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
-import { bestPassTarget } from './tiri.js';
+import { bestPassTarget, elevazione } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
-import { centroAttacco } from './entrate.js';
+import { centroAttacco, specialistaBoa } from './entrate.js';
 import { pianoAttacco } from './ritmo-attacco.js';
 import { azioneAperta, chiudiAzione } from './statistiche.js';
-import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_PALLA, pesata } from './taratura.js';      // numeri del bilanciamento
-export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_PALLA };
+import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, pesata } from './taratura.js';      // numeri del bilanciamento
+export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
+// FORZA NEL DUELLO (v1.19, LOTTA_FORZA in taratura.js): spinta 0-1 di ciascuno (Forza, peso, equilibrio, specialità) e vantaggio
+// del centroboa tra −1 (marcatore più forte) e 1. La posizione resta quella dei corpi (leggiCentro); la forza pesa sugli esiti.
+const difensoreCentrale = d => d.scheda ? d.scheda.ruolo===6 : d.i===6;
+function spinta(p,specialista){
+  const F=LOTTA_FORZA, fresco=0.55+0.45*(p.stamina??1);
+  return F.forza*clamp((pesata(p.s?.frz??75)-40)/59,0,1)*fresco+F.peso*clamp(((p.scheda?.peso??95)-85)/30,0,1)*fresco+
+    F.equilibrio*clamp(elevazione(p),0,1)+(specialista?F.specialista:0);
+}
+export const forzaDuello = (b,d) => clamp((spinta(b,specialistaBoa(b))-spinta(d,difensoreCentrale(d)))*LOTTA_FORZA.scala,-1,1);
 export function fightOn(a,b){
   // Fronte porta il duello è diventato una normale occasione di tiro: il marcatore
   // deve poter contrastare davvero, anche durante la preparazione del gesto.
@@ -24,7 +33,7 @@ export function fightOn(a,b){
 export function updateFight(dt){
   const at=game.possTeam;
   fight.active=false;
-  fight.stato='libero';fight.ricevibile=false;fight.apertura=0;
+  fight.stato='libero';fight.ricevibile=false;fight.apertura=0;fight.forza=0;
   if(!at||game.penalty) return;
   // Il boa è un uomo al palo nel 4–2; quel compito non è il duello del 6 contro 6.
   if(other(at).players.some(p=>p.excluded)) return;
@@ -36,7 +45,7 @@ export function updateFight(dt){
   if(fight.boa!==boa||fight.possT!==game.possT){ fight.holdT=0;fight.decT=0;fight.possT=game.possT; }
   fight.active=true; fight.boa=boa; fight.def=def;
   const lettura=leggiCentro(boa,def,ball.holder===boa?boa:ball);
-  fight.v=lettura.vantaggio;fight.apertura=lettura.apertura;fight.ricevibile=lettura.ricevibile;
+  fight.v=lettura.vantaggio;fight.apertura=lettura.apertura;fight.ricevibile=lettura.ricevibile;fight.forza=forzaDuello(boa,def);
   fight.stato=boa.girata?'girata':boa.turnedUntil>game.time?'fronte':lettura.tipo;
   fight.lato=lettura.lato;
   boa.stamina=Math.max(0,boa.stamina-dt*(ctrl===boa&&inp.sprint?0.05:0.02));
@@ -60,7 +69,8 @@ function lottaSenzaPalla(b,d,lettura,dt){
   if(!(inArrivo||(h&&h.team===b.team&&h!==b))||dist(b,d)>1.15||game.state!=='play') return;
   const ag=aggressivita(d), sev=Math.pow(ARBITRO,1.5)*(1.5-(pesata(d.s.dis)-40)/59);
   const posizione=lettura.ricevibile?1:0.35+0.4*Math.max(0,fight.v);      // chi ha preso posizione davanti al difensore lo obbliga a trattenere
-  const fl=faseLotta(b.team), C=CENTRO_SENZA_PALLA, rE=(inArrivo?C.inArrivo:C.espulsione)*posizione*ag*sev*(ESPULSIONI.centro/7)*fl, rF=C.fallo*ag*(1-posizione*0.5)*fl, rO=C.contro*(1+Math.max(0,-fight.v))*fl;
+  const fz=fight.forza||0, F=LOTTA_FORZA;      // v1.19: il centroboa più forte costringe a trattenerlo e spinge meno all'indietro
+  const fl=faseLotta(b.team), C=CENTRO_SENZA_PALLA, rE=(inArrivo?C.inArrivo:C.espulsione)*posizione*ag*sev*(ESPULSIONI.centro/7)*fl*(1+F.espulsione*fz), rF=C.fallo*ag*(1-posizione*0.5)*fl, rO=C.contro*(1+Math.max(0,-fight.v))*fl*(1-F.contro*fz);
   const r=rnd();
   if(r<rE*dt){ if(h&&h.team===b.team) h.freeThrow=true; exclude(d,b,inArrivo?'affonda il centroboa sul passaggio':'trattiene il centroboa','centro'); return; }
   if(!inArrivo&&r<(rE+rF)*dt&&h){ foul(d,h); return; }      // fallo semplice al centro: nessuna minaccia immediata, tiro libero
@@ -91,7 +101,9 @@ export function boaHold(b,d,dt){
   const ag=aggressivita(d);
   // Restano i contatti del duello; un semplice cambio di postura non assegna rigori.
   const sev=Math.pow(ARBITRO,1.5);
-  const L=LOTTA_PALLA, fl=faseLotta(b.team), rE=Math.max(0.12,L.espulsione+L.vantaggio*v)*ESPULSIONI.centro*ag*(1.5-(pesata(d.s.dis)-40)/59)*sev*fl, rF=L.fallo*ag*fl, rO=(L.contro+L.controSpinta*Math.max(0,-v))*fl, rS=(L.ruba+L.rubaSpinta*Math.max(0,-v))*(d===ctrl&&d.aggrT>game.time?1.5:1);
+  // v1.19 (LOTTA_FORZA): la forza del centroboa contro quella del marcatore pesa su espulsioni, falli in attacco e palle rubate
+  const fz=fight.forza||0, F=LOTTA_FORZA;
+  const L=LOTTA_PALLA, fl=faseLotta(b.team), rE=Math.max(0.12,L.espulsione+L.vantaggio*v)*ESPULSIONI.centro*ag*(1.5-(pesata(d.s.dis)-40)/59)*sev*fl*(1+F.espulsione*fz), rF=L.fallo*ag*fl, rO=(L.contro+L.controSpinta*Math.max(0,-v))*fl*(1-F.contro*fz), rS=(L.ruba+L.rubaSpinta*Math.max(0,-v))*(d===ctrl&&d.aggrT>game.time?1.5:1)*(1-F.ruba*fz);
   if(fight.holdT>0.35&&dist(b,d)<1.15){
     const r=rnd();
     if(r<rE*dt){
@@ -118,7 +130,7 @@ export function boaHold(b,d,dt){
   fight.decT=0.45+rnd()*0.4;
   const C=CENTRO_PALLA;
   if(fight.holdT>C.tiroDa&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
-  if(fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata){ girata(b,d); return; }
+  if(fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata*(1+F.girata*fz)){ girata(b,d); return; }
   if(fight.holdT>C.scarico||(v<-0.4&&rnd()<0.5)){ const m=bestPassTarget(b); if(m) aiPass(b,m); }
 }
 function scaricaRipresa(b,dt){

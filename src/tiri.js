@@ -149,10 +149,13 @@ export function entrataPronta(m){
 }
 // Corridoio al tempo di arrivo: una diagonale lunga dà al difensore il tempo di entrarci.
 // Il rischio guida le scelte; intercetti e traiettoria restano quelli della fisica di gioco.
+// v1.19 (consegna, punto 09): il tempo di volo è quello del passaggio che partirebbe davvero (tempoVoloPassaggio: teso 11-15,5 m/s,
+// morbido 6,5-9 m/s, morbido alla boa marcata). Prima una sola velocità, 8,5 + 3,5 × Passaggio (circa 10,9 m/s), contro i 14,6 m/s
+// veri dei tesi e gli 8,3 dei morbidi (mediane su 654 passaggi in 3 partite, strumenti/sonda-rischio-passaggi.mjs).
 export function passLaneRisk(p,m){
   const dx=m.x-p.x,dz=m.z-p.z,L2=dx*dx+dz*dz,L=Math.sqrt(L2);
   if(L<0.1) return 1;
-  const speed=8.5+3.5*(p.st?.pas||0.7); let risk=0;
+  const speed=p.st?L/tempoVoloPassaggio(p,m):8.5+3.5*0.7; let risk=0;
   for(const o of other(p.team).players){
     if(o.excluded||game.time<o.stunUntil) continue;
     const u=((o.x-p.x)*dx+(o.z-p.z)*dz)/L2;
@@ -217,7 +220,7 @@ export function occasioneBoa(p,m=centroAttacco(p.team)){
   if(!lettura.ricevibile||!laneClear(p,m.x,m.z,p.team,S.corridoio)||passLaneRisk(p,m)>S.rischio)return false;
   const gk=other(p.team).players[0];
   if(gk&&!gk.excluded&&!gk.uscendo){
-    const dx=m.x-gk.x,dz=m.z-gk.z,verso=dx*(gk.vx||0)+dz*(gk.vz||0),tempo=Math.max(S.voloMinimo,dist(p,m)/(11+4.5*(p.st?.pas||.7)));
+    const dx=m.x-gk.x,dz=m.z-gk.z,verso=dx*(gk.vx||0)+dz*(gk.vz||0),tempo=Math.max(S.voloMinimo,tempoVoloPassaggio(p,m));      // v1.19: volo vero (morbido alla boa marcata)
     const portata=PRESA.portiere+S.portiereMargine+(verso>0?Math.min(S.portiereAnticipo,Math.hypot(gk.vx||0,gk.vz||0)*tempo):0);
     if(Math.hypot(dx,dz)<portata)return false;
   }

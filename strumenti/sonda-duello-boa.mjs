@@ -74,6 +74,8 @@ try{
         const {b,d,h,t,dir}=prepara(fb,fd);d.team.defPlay=2;d.x=b.x+dir*.9;d.z=(k%2?1:-1)*.3;
         for(let i=0;i<60*3;i++){
           G.time+=dt;
+          // il duello come lo legge updateFight, senza i suoi eventi arbitrali (qui conta solo il movimento)
+          Object.assign(S.fight,{active:true,boa:b,def:d,forza:L.forzaDuello?L.forzaDuello(b,d):0});
           const tb=C.centroTarget(b),td=C.anticipoTarget(d,b);
           for(const [q,tg] of [[b,tb],[d,td]]){const dx=tg.x-q.x,dz=tg.z-q.z,l=Math.hypot(dx,dz);F.movePlayer(q,l>.05?dx/l:0,l>.05?dz/l:0,false,dt);}
           F.separate();
@@ -81,7 +83,8 @@ try{
         }
         const l=C.leggiCentro(b,d,h);p.finali[l.tipo]=(p.finali[l.tipo]||0)+1;
       }
-      risultati.posizione[chiave]=p;
+      risultati.posizione[chiave]=p;S.fight.active=false;
+      risultati.forza=risultati.forza||{};{const {b,d}=prepara(fb,fd);risultati.forza[chiave]=L.forzaDuello?+L.forzaDuello(b,d).toFixed(2):null;}
     }
     return risultati;
   },prove);
@@ -92,5 +95,6 @@ try{
   for(const [k,s] of Object.entries(out.senzaPalla)) console.log(`  ${k}: espulsioni ${(s.espulsione/s.secondi*60).toFixed(1)} · falli ${(s.fallo/s.secondi*60).toFixed(1)} · falli in attacco ${(s['fallo in attacco']/s.secondi*60).toFixed(1)}`);
   console.log('3. lotta per la posizione, marcatore in pressing (3 s):');
   for(const [k,p] of Object.entries(out.posizione)) console.log(`  ${k}: servibile ${pc(p.servibile,p.tempo)} del tempo, in anticipo ${pc(p.anticipo,p.tempo)}; alla fine ${JSON.stringify(p.finali)}`);
+  console.log('vantaggio di forza del centroboa (−1…1): '+JSON.stringify(out.forza));
   if(errori.length) console.log('ERRORI',errori);
 }finally{ await browser.close(); await server.close(); }
