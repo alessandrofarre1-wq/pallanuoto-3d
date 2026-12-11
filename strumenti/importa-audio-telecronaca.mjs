@@ -38,6 +38,11 @@ export function validatePlan(plan){
     requireThat(!/[{}]/.test(clip.text),`${clip.id}: una clip intera non può contenere placeholder o parentesi graffe`);
     const key=JSON.stringify([clip.speaker,clip.text]);
     requireThat(!texts.has(key),`${clip.id}: coppia speaker+text duplicata`);texts.add(key);
+    if(clip.event==='player_name'){
+      const subjects=clip.subjectIds??[clip.subjectId];
+      requireThat(clip.speaker==='play_by_play'&&Array.isArray(subjects)&&subjects.length>0
+        &&new Set(subjects).size===subjects.length&&subjects.every(id=>typeof id==='string'&&/^[A-Z]{3}:[^\s:]+$/.test(id)),`${clip.id}: identità nominali mancanti o non valide`);
+    }
     if(clip.sourceFile!==undefined)validateRelativeFile(clip.sourceFile,`${clip.id}: sourceFile`,['.wav','.mp3']);
   }
   return plan;
@@ -175,18 +180,28 @@ function loudnessJSON(stderr){
   for(const field of ['input_i','input_tp','input_lra','input_thresh','target_offset'])requireThat(Number.isFinite(Number(report[field])),`Audio non normalizzabile: loudnorm ${field}=${report[field]}`);
   return report;
 }
-async function convert(sourcePath,destination,bitrate){
+async function convert(sourcePath,destination,bitrate,sourceDuration){
   const base=['-hide_banner','-nostdin','-protocol_whitelist','file,pipe','-i',sourcePath,'-map','0:a:0','-vn','-sn','-dn'];
   const format='aformat=sample_rates=24000:channel_layouts=mono';
+  // EBU R128 non misura un enunciato sotto i 400 ms: si estende soltanto
+  // la finestra di misura, poi si elimina il silenzio aggiunto prima dell'encode.
+  const padded=sourceDuration<0.5;
+  const analysis=padded?`${format},apad=whole_dur=0.5`:format;
+  const trim=padded?`,atrim=duration=${sourceDuration}`:'';
   const filter=`loudnorm=I=${TARGET.integratedLufs}:TP=${TARGET.truePeakDbtp}:LRA=${TARGET.loudnessRange}`;
-  const first=await run('ffmpeg',[...base,'-af',`${format},${filter}:print_format=json`,'-f','null','-']);
+  const first=await run('ffmpeg',[...base,'-af',`${analysis},${filter}:print_format=json`,'-f','null','-']);
   const measured=loudnessJSON(first.stderr);
-  const second=await run('ffmpeg',[...base,'-af',`${format},${filter}:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=json`,'-ac','1','-ar','24000','-codec:a','libmp3lame','-b:a',`${bitrate}k`,'-map_metadata','-1','-y',destination]);
+  const second=await run('ffmpeg',[...base,'-af',`${analysis},${filter}:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=json${trim}`,'-ac','1','-ar','24000','-codec:a','libmp3lame','-b:a',`${bitrate}k`,'-map_metadata','-1','-y',destination]);
   const normalized=loudnessJSON(second.stderr),output=await probeAudio(destination);
   requireThat(output.codec==='mp3'&&output.channels===1&&output.sampleRate===24000,`${basename(destination)}: formato MP3 mono 24 kHz non rispettato`);
   const outputIntegratedLufs=Number(normalized.output_i);
   requireThat(Number.isFinite(outputIntegratedLufs),`${basename(destination)}: loudness finale non misurata`);
-  return {...output,...await measuredFile(destination),normalization:{method:'ffmpeg loudnorm two-pass',...TARGET,inputIntegratedLufs:Number(measured.input_i),outputIntegratedLufs}};
+  const scope=padded?{measurementScope:'zero-padded-analysis-window',analysisWindowSeconds:0.5,
+    sourceDurationSeconds:sourceDuration,trimmedToSourceDuration:true,
+    analysisInputIntegratedLufs:Number(measured.input_i),analysisOutputIntegratedLufs:outputIntegratedLufs,
+    inputIntegratedLufs:null,outputIntegratedLufs:null,assetIntegratedLufs:null,assetLoudnessMeaningful:false}
+    :{measurementScope:'entire-asset',inputIntegratedLufs:Number(measured.input_i),outputIntegratedLufs};
+  return {...output,...await measuredFile(destination),normalization:{method:'ffmpeg loudnorm two-pass',...TARGET,...scope}};
 }
 
 export async function importAudio(input={}){
@@ -202,11 +217,12 @@ export async function importAudio(input={}){
     await mkdir(join(staging,'clips'));
     const clips=[];
     for(const item of items){
-      const measurements=await convert(item.sourcePath,join(staging,'clips',`${item.clip.id}.mp3`),options.bitrate);
+      const measurements=await convert(item.sourcePath,join(staging,'clips',`${item.clip.id}.mp3`),options.bitrate,item.source.duration);
       requireThat(Math.abs(measurements.duration-item.source.duration)<=Math.max(0.25,item.source.duration*0.02),`${item.clip.id}: durata convertita diversa dalla clip intera`);
       const sourceAfter=await measuredFile(item.sourcePath);
       requireThat(sourceAfter.sha256===item.source.sha256&&sourceAfter.bytes===item.source.bytes,`${item.clip.id}: sorgente modificata durante la conversione`);
-      clips.push({id:item.clip.id,phraseId:item.clip.phraseId,event:item.clip.event,speaker:item.clip.speaker,text:item.clip.text,voice:item.clip.voice,...measurements,source:{name:basename(item.sourcePath),...item.source},...(item.receipt?{receipt:item.receipt}:{})});
+      const nominal=item.clip.event==='player_name'?{kind:'player_name',subjectIds:item.clip.subjectIds??[item.clip.subjectId],label:item.clip.label,spokenName:item.clip.spokenName}:{};
+      clips.push({id:item.clip.id,phraseId:item.clip.phraseId,event:item.clip.event,speaker:item.clip.speaker,text:item.clip.text,voice:item.clip.voice,...nominal,...measurements,source:{name:basename(item.sourcePath),...item.source},...(item.receipt?{receipt:item.receipt}:{})});
     }
     const lot=hash(JSON.stringify({model:plan.model,bitrate:options.bitrate,clips})).slice(0,20);
     const target=join(options.destination,'lotti',lot);

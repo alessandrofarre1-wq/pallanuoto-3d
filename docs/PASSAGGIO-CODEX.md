@@ -1,3 +1,11 @@
+## v1.21 — telecronaca contestuale
+
+Base main 13bd24b/v1.20; 32 frasi (16 A e 16 B) e 477 nomi generati dopo l'approvazione delle 509 clip, più 58 asset intatti. Sorgenti e ricevute private in `/workspace/telecronaca-v121-generazione`; manifest pubblici e [rapporto di produzione](telecronaca/generazione-v121.json). Nessuna API o chiave nel client.
+
+Nuove guardie `subjectIds` e snapshot tecnici stabili dopo rimbalzo o muro. La chiusura del replay invalida anche il commento B del gol. Il selettore privilegia le frasi meno usate e usa un seme privato, senza toccare `rnd`. All'avvio di una nuova rosa si ricreano cache e motore con decodifica offline a 24 kHz: 118 clip e 15.030.720 byte, entro 24 MiB. Per i 25 nomi sotto 0,5 s, l'importer analizza una finestra estesa con silenzio e poi ripristina la durata originale; i LUFS dell'asset sono dichiarati null. Sorgenti preservate.
+
+[Rapporto di 10 righe](versioni/v121-telecronaca-contesto.md), [verifiche distinte prima dell'audio, finali e di densità](verifiche/v121/README.md); esiti della CI sull'ultimo SHA nella PR. La demo per cercare i 477 nomi è verificata su mobile; la verifica ASR di un nome non certifica la fonetica nativa. Conservare tutto il lavoro di Claude v1.11–v1.20 e l'icona; nessun merge o deploy.
+
 ## Passaggio v1.11 — finte nella carica, stili di finta, cariche, tasti (Claude Code)
 
 Base main `e9458b0` (v1.09), poi unito il main `cf48cc5` con la v1.10 di Codex (icona) senza toccarla; package 1.11.0 (il lavoro

@@ -1,0 +1,133 @@
+{
+  "seconds": 120,
+  "method": "Riepilogo dell’ultima esecuzione dopo le correzioni goal e presa del portiere. Stesso flusso CPU, durate MP3 e clock deterministico; nessun ascolto umano o misura FPS iPhone. La traccia dettagliata precedente è conservata separatamente e non è attribuita al codice finale.",
+  "previous": {
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 6,
+    "callsPerMinute": 3,
+    "speechSeconds": 8.480666666666657,
+    "uniqueTexts": 6,
+    "nameCalls": 0,
+    "namesHeard": [],
+    "completed": 5,
+    "interrupted": 1,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "ordinary_foul": 2,
+      "exclusion": 1,
+      "save": 1,
+      "lead_change": 1,
+      "penalty_awarded": 1
+    }
+  },
+  "current": {
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 30,
+    "callsPerMinute": 15,
+    "speechSeconds": 35.64599999999999,
+    "uniqueTexts": 24,
+    "nameCalls": 0,
+    "namesHeard": [],
+    "completed": 28,
+    "interrupted": 2,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 13,
+      "ordinary_foul": 4,
+      "post": 2,
+      "shot_beduina": 1,
+      "crossbar": 1,
+      "exclusion": 1,
+      "shot": 2,
+      "save": 1,
+      "lead_change": 1,
+      "penalty_awarded": 1,
+      "penalty_saved": 1
+    }
+  },
+  "expanded": {
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 42,
+    "callsPerMinute": 21,
+    "speechSeconds": 46.02666666666665,
+    "uniqueTexts": 30,
+    "nameCalls": 14,
+    "namesHeard": [
+      {
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos."
+      },
+      {
+        "subjectId": "ITA:p_561579055dfadae9",
+        "text": "Ferrero."
+      },
+      {
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta."
+      },
+      {
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani."
+      },
+      {
+        "subjectId": "ITA:p_1d4c42c35a972e70",
+        "text": "Carnesecchi."
+      },
+      {
+        "subjectId": "ITA:p_620512f49b9060b1",
+        "text": "Bruni."
+      },
+      {
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam."
+      },
+      {
+        "subjectId": "HUN:p_7ccf33569014803c",
+        "text": "Batizi."
+      },
+      {
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel."
+      }
+    ],
+    "completed": 39,
+    "interrupted": 3,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 27,
+      "ordinary_foul": 4,
+      "post": 2,
+      "crossbar": 1,
+      "exclusion": 1,
+      "save": 1,
+      "lead_change": 1,
+      "shot": 2,
+      "penalty_awarded": 1
+    },
+    "manifestClips": 118,
+    "namedSubjects": 28
+  },
+  "score": [
+    0,
+    1
+  ]
+}

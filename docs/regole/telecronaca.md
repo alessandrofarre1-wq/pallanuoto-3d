@@ -3,7 +3,24 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
-## Telecronaca v1.05 — stato corrente
+## v1.21 — varietà, cognomi e replay (11 dicembre 2026)
+
+Ale chiede una telecronaca più ricca, dinamica e imprevedibile, con i cognomi durante l'azione e analisi tecnica nei replay. Base main 13bd24b / v1.20, senza modifiche a gameplay, controlli, modelli o IA dei giocatori. Ale ha autorizzato esplicitamente 509 clip: 32 nuove frasi e 477 chiamate nominali, tutte importate e locali. 90 frasi totali e 477 nomi, 6.863.220 byte MP3; 58 clip precedenti identiche. Il consenso riguarda soltanto questo lotto, non ulteriori produzioni massive.
+
+- Scelta delle varianti fra quelle valide meno usate; casualità privata con seed configurabile per prove ripetibili e seme di sessione separato dal caso del gioco. Fatti e cooldown restano vincolanti; il motore non deduce tattica dal testo.
+- Nomi: una chiamata autonoma preregistrata, non concatenazione di parole. Abbinamento per ID nazionale + scheda congelato al lancio, alla presa o alla parata certa, distinto da calottina e corpo riutilizzato. Pausa nominale trasversale di 12 s; quota morbida del 40% quando sono disponibili sia chiamata nominale sia generica.
+- Piano completo: 24 nazionali, 482 identità e 477 etichette; 47 etichette con disambiguanti usano il nome intero reale. Pronunce da ascoltare, una discrepanza su Loh esplicitamente marcata nel piano. Niente deduzioni o tronchi di nomi durante la partita.
+- Catalogo e cache nominali solo dei 28 convocati della partita, compresa la panchina; il cambio rosa sostituisce motore e cache in un microtask fuori dal callback fisico, sospendendo la vecchia voce. Clip assente o ID non confermato produce silenzio o una frase generica registrata.
+- Decodifica a 24 kHz mediante OfflineAudioContext se supportato, unica uscita AudioContext condivisa; il decoder alternativo conserva comunque il tetto reale di 24 MiB e segnala eventuali asset non caricati. Non aumentare il tetto per aggiungere frasi. Il controllo finale è sui byte reali dei buffer, non sui soli MP3.
+- Replay: fotografia del rilascio/gol con identità stabile anche dopo acqua o muro. Gesto, mano e distanza mancanti non producono fatti; rimbalzo osservato distinto da intenzione; niente assist o finte riuscite inventati. B tecnico specifico preferito al principio generale solo quando la relativa guardia è vera e una clip esatta è disponibile.
+- Una sola voce; analisi collegata alla stessa azione; replay saltato/chiuso/diverso interrompe coda e clip attiva, anche se B deriva dalla chiamata del gol. Nessuna analisi della rete precedente sulla successiva.
+- File nuovi: nomi.js / catalogo-partita.js, catalogo e piani v121, generatore locale con --check; l'importer conserva subjectIds delle clip nominali. Vecchi cataloghi, MP3 e originale v015 immutati. Prove nuove nomi, replay e varietà, più controllo del piano nella CI.
+- Consenso in docs/telecronaca/approvazione-v121.json, produzione misurata in generazione-v121.json: 509 job TTS univoci e completati, nessuna rigenerazione. Listino letto: 0,045 USD / 1000 caratteri; preventivo automatico non supportato e fattura totale non disponibile. Una trascrizione di controllo di Nagy Akos coincide con il testo, non certifica la fonetica di tutte le lingue.
+- 25 clip sotto 0,5 s: analisi del volume su una finestra di 0,5 s estesa con silenzio, poi durata originale ripristinata prima dell'MP3. Voce non rallentata o ritagliata; sorgenti intatte. LUFS dell'asset breve dichiarati null, valori della finestra separati. Picco PCM decodificato del campione di 25 clip: massimo −1,89 dBFS, nessun clipping; non è una misura true peak sovracampionata né ascolto su iPhone.
+- Integrazione finale: 118 registrazioni per ITA/HUN e CRO/SRB, 28 ID nominali giusti e cache sostituita; 15.030.720 byte entro 24 MiB; nome Alesiani pronunciato sul tiro, B tecnico dalla fotografia a 9 m anche se la palla live cambia, Salta ferma la sorgente. Confronto di 30 s: RNG 1551 e 14 corpi identici; 70 chiamate di disegno e 148.640 triangoli invariati, poll p95 0,8 ms e massimo 3,0 ms su Chromium. Offline dopo il precaricamento, 0 richieste esterne. Non equivale a PWA completamente offline o FPS fisici.
+- Pagina d'ascolto rigenerata dai manifest con ricerca fra 477 nomi e tre selettori; nessun precaricamento dell'intero archivio prima di premere Play. Prova mobile 390 × 844 ispezionata. Naturalezza estesa e pronunce native restano da ascoltare con Ale.
+
+## Telecronaca v1.05 — stato precedente conservato
 - Main finale93d3ef4/PR87 conservato integralmente; solo conflitto nella consegna risolto tenendo entrambe. Package1.5.0, audio lotto v104 immutato. Misure iniziali precedenti all’unione; suite/CI finali del codice combinato nellaPR88.
 - [Rapporto](docs/versioni/v105-telecronaca-continua.md), [misure per fasi](docs/verifiche/v104/README.md). Base main dec2b41/PR86, package 1.4.0.
 - 58 clip locali (45 Algieba A / 13 Orus B), 26 precedenti identiche più 32 nuove. 1.075.352 byte MP3; cache osservata 14.923.272 byte, tetto 24 MiB conservato. Nessuna AI in partita o audio massivo.
@@ -51,3 +68,5 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - CI della telecronaca: build esplicita prima di `telecronaca-integrazione -- --no-build`. Le prove precedenti del portiere
   usano il server dei sorgenti e non producono `dist`; il test rifiuta subito una build assente. Workflow corretto100passi;
   il primo giro locale99passi resta storico. Correzione solo di pipeline/test, senza cambi al gioco.
+
+Nota v1.21: anche il gol riceve i fatti tecnici dello stesso rilascio; una presa del portiere avversario conserva lo snapshot coerente fino all'annuncio della parata, senza ereditare tiri dopo passaggi o rilasci diversi.

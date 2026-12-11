@@ -1,3 +1,7 @@
+## v1.21 — regia della telecronaca
+
+Sequenza privata identica a ogni reset → seme ripetibile nelle prove, seme di sessione e partita nel runtime; rotazione delle varianti valide meno usate. Catalogo nominale assente → chiamate intere per identità congelata e solo convocati. Commento tecnico generico nel replay e possibile prosecuzione dopo Salta → fatti congelati della stessa azione e chiusura esplicita di coda/voce anche per Orus derivato dal gol; decisione campionata una volta per evento. Decodifica alla frequenza della scheda → decoder offline a 24 kHz quando supportato, tetto di 24 MiB conservato. 58 clip → 90 frasi e 477 nomi dopo consenso specifico per 509 clip, 58 originali intatti. Nomi brevi normalizzati su finestra estesa dichiarata, mantenendo durata e dati originali; nessun LUFS dell'asset inventato. [Stato e limiti](versioni/v121-telecronaca-contesto.md).
+
 ## v1.20 — attacco del computer in parità con uno scopo (Ale, 10/12)
 
 - Passaggi del computer scelti da apertura, distanza, rischio e penalità del ritorno subito a chi l'ha passata (v0.94) → in più un

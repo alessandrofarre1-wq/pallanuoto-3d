@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-11",
+  "source": "Risposta esplicita di Ale alla domanda sul lotto completo",
+  "answer": "Autorizzo il lotto completo di 509 clip",
+  "scope": { "newPhrases": 32, "nominalCalls": 477, "total": 509, "batches": 1 },
+  "voices": { "play_by_play": "Algieba", "analyst": "Orus" },
+  "endpoint": "google/gemini-3.8-flash-tts",
+  "pricingDisclosed": { "unitPriceUsd": 0.045, "unit": "1000 characters", "automaticTotalQuoteAvailable": false },
+  "unlimitedOrFutureProductionApproved": false
+}

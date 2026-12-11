@@ -1,0 +1,34 @@
+{
+  "checked": "2026-12-11",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "build": "existing-dist",
+  "errors": [],
+  "externalRequests": [],
+  "url": "http://127.0.0.1:4392/telecronaca-demo.html",
+  "search": {
+    "query": "Di Fulvio",
+    "options": 1,
+    "id": "w7v121_name_df0f3593d9c7",
+    "href": "http://127.0.0.1:4392/audio/telecronaca/v121-nomi/lotti/7506db397515bf4c1148/clips/w7v121_name_df0f3593d9c7.mp3",
+    "text": "Di Fulvio."
+  },
+  "noResults": {
+    "options": 0,
+    "audioHidden": true,
+    "srcRemoved": true
+  },
+  "reset": {
+    "options": 477,
+    "audioVisible": true
+  },
+  "selects": 3,
+  "generalClips": 90,
+  "nameClips": 477,
+  "screenshots": [
+    "/tmp/telecronaca-demo-v121-mobile.png",
+    "/tmp/telecronaca-demo-v121-nomi-mobile.png"
+  ]
+}

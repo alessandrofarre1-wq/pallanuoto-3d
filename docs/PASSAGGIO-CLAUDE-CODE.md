@@ -1,3 +1,11 @@
+## v1.21 — telecronaca, lotto 509 completato (11 dicembre)
+
+Base main 13bd24b/PR 103, package 1.21.0; gioco v1.20 di Claude preservato. 90 frasi e 477 nomi, con le 58 clip precedenti identiche. Il lotto di 509 clip è stato approvato esplicitamente e importato; questa approvazione non autorizza altri lotti. Non rigenerare l'audio già presente.
+
+Il runtime usa frasi-audio-v121/audio-v121/nomi-audio-v121 e gli helper catalogo-partita e nomi: solo 28 convocati, identità congelate e cache sostituita al cambio rosa. La regia privata varia le scelte; Orus legge fatti congelati nel replay e si ferma su Salta. Decodifica offline a 24 kHz, entro 24 MiB. [Rapporto](versioni/v121-telecronaca-contesto.md), [verifiche per fasi](verifiche/v121/README.md), [consenso e produzione](telecronaca/generazione-v121.json).
+
+Nel browser: 118 clip e 15.030.720 byte, con 14 corpi e RNG invariati. In 2 minuti di flusso reale temporizzato: 42 chiamate, 30 testi e 14 chiamate nominali riferite a 9 identità. Nessun evento replay in quella sequenza; B è verificata nella scena controllata. Nuove prove nomi/replay/varietà/voci e generatori con `--check` in CI. Restano l'ascolto esteso, la verifica delle pronunce native, l'iPhone fisico e le ulteriori fasi del progetto da 2300 testi; nessun merge o deploy. Prima della prossima PR riallineare main e numero di versione, senza sovrascrivere il piano di lavoro su finte e controller.
+
 ## Nota8dicembre2026 — repository utili ai prossimi interventi
 
 Ale chiede che continui Claude. Leggere [nota operativa sui repository](gameplay/CONSEGNA-CLAUDE-REPOSITORY.md): Three.js/CCDIKSolver per correzioni locali mano-braccio, Rokoko/Blender per verifica del trasferimento Plask, Yuka/Kickoff come riferimento per appoggi e coordinamento, glTFTransform già presente per ottimizzare gli asset. Main controllato cf48cc5/v1.10 con PR92 e PR93 unite; riallinearsi comunque prima di modificare. Priorità, file, prove, vincoli e limiti della ricerca nella nota. Questa consegna modifica solo due documenti, senza versione, dipendenze, gioco, nuove immagini o simulazioni.

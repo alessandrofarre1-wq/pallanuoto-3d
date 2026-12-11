@@ -6,6 +6,24 @@ const teamOf=(s,i)=>s.teams.find(t=>t.idx===i);
 const nameOf=p=>p?.name||undefined;
 const scoreText=score=>score.join(' a ');
 const allPlayers=s=>s.teams.flatMap(t=>t.players);
+const GESTURES=new Set(['shot','polso','torsione','beduina','sciarpa','colonnello','schizzo','rovesciata']);
+const SHOT_WINDOW=15,REPLAY_WINDOW_MS=20000;
+
+function technicalShotFacts(shot,shooter){
+  if(!shot)return [];
+  return [
+    ...(GESTURES.has(shot.type)?[`shot.gesture.${shot.type}`]:[]),
+    ...(shot.lob?['shot.lobFlagAtRelease']:[]),
+    ...(Number.isFinite(shot.distance)&&shot.distance<=4?['shot.actualCloseRangeOrigin']:[]),
+    ...(Number.isFinite(shot.distance)&&shot.distance>8?['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold']:[]),
+    ...(shot.penalty?['shot.wasRegulationPenalty']:[]),
+    ...(shot.bounced?['shot.bounceObserved']:[]),
+    ...(shooter?.hand==='S'?['shot.leftHandedAtRelease']:shooter?.hand==='D'?['shot.rightHandedAtRelease']:[]),
+    ...(Number.isFinite(shot.goalkeeperDisplacement)&&shot.goalkeeperDisplacement>=0.6?['shot.goalkeeperOutOfPositionAtRelease']:[]),
+    ...(shot.goalkeeperTouch?['shot.goalkeeperTouchObserved']:[]),
+    ...(shot.defenderTouch?['shot.defenderTouchObserved']:[]),
+  ];
+}
 
 /** Observational adapter. readState returns snapshotMatch(...).
  * subscribeAnnouncements accepts the existing callback (tipo,piano,n) and
@@ -15,7 +33,7 @@ const allPlayers=s=>s.teams.flatMap(t=>t.players);
 export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=>performance.now(),
   readState=()=>null,subscribeAnnouncements=()=>()=>{},onDebug=()=>{}}={}){
   let state=null,sequence=0,disposed=false,fullHistory=false,previousScore=null;
-  let lastShot=null,lastPass=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
+  let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
@@ -25,21 +43,37 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(!snapshot)return null;
     if(state?.matchId!==snapshot.matchId){
       fullHistory=snapshot.period===1&&snapshot.gameTime<=0.01&&snapshot.score.every(n=>n===0);
-      previousScore=snapshot.score.slice();lastShot=null;lastPass=null;pendingSave=null;
+      previousScore=snapshot.score.slice();lastShot=null;lastPass=null;lastGoal=null;pendingSave=null;
       runTeam=null;run=0;maxMargins=[0,0];lastReplay=null;ended=false;shotWarningPossession=null;sequence=0;
       observedPossession=null;confirmedPasses=0;observedPeriod=null;
     }
     if(snapshot.period!==observedPeriod||(snapshot.possession!=null&&snapshot.possession!==observedPossession))confirmedPasses=0;
     if(snapshot.possession!=null)observedPossession=snapshot.possession;
     observedPeriod=snapshot.period;
-    state=frozen({...snapshot,fullHistory});
+    // Il primo replay coerente viene legato al gol; un ID successivo non può
+    // riutilizzarne l'analisi. Anche Salta durante la diretta chiude la catena.
+    let replayChainId=null;
+    if(lastGoal){
+      const coherent=lastGoal.matchId===snapshot.matchId&&lastGoal.period===snapshot.period
+        &&same(lastGoal.score,snapshot.score);
+      if(!coherent||now()-lastGoal.time>REPLAY_WINDOW_MS)lastGoal.closed=true;
+      if(snapshot.replay&&!lastGoal.closed){
+        if(lastGoal.replayId==null)lastGoal.replayId=snapshot.replay.id;
+        if(lastGoal.replayId!==snapshot.replay.id)lastGoal.closed=true;
+        else replayChainId=lastGoal.chainId;
+      }else if(lastGoal.replayId!=null||snapshot.ball.state==='held'||snapshot.state==='play')lastGoal.closed=true;
+    }
+    state=frozen({...snapshot,fullHistory,replayChainId,
+      closedReplayChainId:lastGoal?.closed?lastGoal.chainId:null});
     onContext(state);
     return state;
   }
   function emit(type,{actor=null,shooter=null,receiver=null,goalkeeper=null,team=null,
-    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId}={}){
+    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId,replayId,shot=null}={}){
     if(!state)return;
     const t=teamOf(state,team),roles={actor:nameOf(actor),shooter:nameOf(shooter),receiver:nameOf(receiver),goalkeeper:nameOf(goalkeeper)};
+    const subjectIds={actor:actor?.identity??null,shooter:shooter?.identity??null,
+      receiver:receiver?.identity??null,goalkeeper:goalkeeper?.identity??null};
     const phaseScore=state.shootout?.score||state.score;
     const vars={team:t?.name,player:roles.actor,receiver:roles.receiver,goalkeeper:roles.goalkeeper,
       score:scoreText(phaseScore),period:state.period,seconds_left:Math.ceil(state.clock),shot_clock:Math.ceil(state.shotClock),...variables};
@@ -53,8 +87,8 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(margin===1)verified.add('one_goal_gap');
     if(margin===2)verified.add('two_goal_gap');
     const event=frozen({id:`${state.matchId}:${++sequence}`,type,time:now(),ttl,priority,
-      chainId:chainId||lastShot?.chainId||`${state.matchId}:event:${sequence}`,
-      context:state,variables:vars,roles,facts:[...verified],alternativeTypes});
+      chainId:chainId||`${state.matchId}:event:${sequence}`,replayId,shot,
+      context:state,variables:vars,roles,subjectIds,facts:[...verified],alternativeTypes});
     onEvent(event);
     return event;
   }
@@ -72,23 +106,40 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
         ...(pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
         ...(penalty?['shot.wasRegulationPenalty']:[])]});
   }
+  function matchingShot(team,score=state.score){
+    if(!lastShot)return null;
+    const release=lastShot?.shot,current=state.ball.shot;
+    const sameRelease=release?.releaseKey&&current.releaseKey?release.releaseKey===current.releaseKey
+      :release?.revision!=null&&release.revision===current.revision;
+    return lastShot?.shooter.team===team&&lastShot.matchId===state.matchId&&lastShot.period===state.period
+      &&same(lastShot.score,score)&&state.gameTime>=lastShot.gameTime
+      &&state.gameTime-lastShot.gameTime<=SHOT_WINDOW&&sameRelease?lastShot:null;
+  }
   function shotReleased(payload){
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
-    lastShot={...payload,chainId:`${state.matchId}:shot:${payload.shot.revision}`};
+    lastShot=frozen({...payload,chainId:`${state.matchId}:shot:${payload.shot.revision}`,
+      matchId:state.matchId,period:state.period,gameTime:state.gameTime,score:state.score});
     const p=payload.shooter,shot=payload.shot;
     const type=shot.lob?'shot_lob':shot.type==='beduina'?'shot_beduina':'shot';
     emit(type,{actor:p,shooter:p,team:p.team,chainId:lastShot.chainId,alternativeTypes:type==='shot'?[]:['shot'],ttl:1100,
-      facts:['shot.actualRelease','shot.shooterSnapshot',...(shot.lob?['shot.lobFlagAtRelease','lob']:[]),
+      shot,facts:['shot.actualRelease','shot.shooterSnapshot',...technicalShotFacts(shot,p),...(shot.lob?['lob']:[]),
         ...(shot.type==='beduina'?['beduina',...(shot.actionType==='centroboa'?['shot.gestureIsBeduina']:[])]:[]),
         ...(shot.distance>8?['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold','long_range']:[]),
-        ...(shot.distance<=4?['shot.actualCloseRangeOrigin','close_range']:[])]});
+        ...(Number.isFinite(shot.distance)&&shot.distance<=4?['close_range']:[])]});
   }
   function ballReceived(payload){
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
+    // La presa del portiere arriva prima dell'annuncio nativo della parata.
+    // Conserva soltanto quel tiro coerente; passaggi e altre prese lo chiudono.
+    const receiver=payload.receiver;
+    const goalkeeperCatch=payload.passRevision==null&&receiver?.isGK&&receiver.identity
+      &&receiver.team!==lastShot?.shooter.team&&state.ball.holder?.identity===receiver.identity
+      &&state.ball.fromShot&&matchingShot(lastShot?.shooter.team);
+    lastShot=goalkeeperCatch||null;
     if(payload.wasSprint){
       emit('sprint_won',{actor:payload.receiver,team:payload.receiver.team,
         facts:['sprint.possessionWinnerConfirmed','period.openingSprint']});
@@ -121,12 +172,14 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     const after=state.score,before=after.slice();before[team]--;
     const coherent=previousScore&&same(before,previousScore);
     if(!coherent)fullHistory=false;
-    const shot=lastShot?.shooter.team===team&&lastShot.shot.revision===state.ball.shot.revision?lastShot:null;
+    const current=state.ball.shot,shot=matchingShot(team,before);
+    const frozenShot=shot?frozen({...shot.shot,bounced:current.bounced,
+      goalkeeperTouch:current.goalkeeperTouch,defenderTouch:current.defenderTouch}):null;
     // Native replay fields freeze the name even if a body is substituted while
     // the ball is in flight. Personal milestones need the release identity too.
     const replay=state.ball.shot.shooter;
     const actor=shot?.shooter||(replay?.name&&replay.code===teamOf(state,team)?.code?{name:replay.name,team}:null);
-    const facts=['goal.confirmed'];
+    const facts=['goal.confirmed',...technicalShotFacts(frozenShot,actor)];
     if(actor?.name&&actor.team===team)facts.push('goal.correctScoringTeamAndScorer');
     let type='goal';
     const oldMargin=before[team]-before[1-team],margin=after[team]-after[1-team];
@@ -159,9 +212,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     }
     pendingSave=null;previousScore=after.slice();
     state=frozen({...state,fullHistory});onContext(state);
-    emit(type,{actor,shooter:actor,team,priority:100,ttl:9000,chainId:shot?.chainId,
+    const event=emit(type,{actor,shooter:actor,team,priority:100,ttl:9000,chainId:shot?.chainId,shot:frozenShot,
       alternativeTypes,facts,
       variables:{margin:Math.abs(margin),run,run_goals:run,goals:personal?.goals,shots:personal?.shots}});
+    lastGoal={matchId:state.matchId,period:state.period,score:state.score,time:now(),chainId:event.chainId,
+      actor,team,shot:frozenShot,facts:event.facts,variables:event.variables,replayId:null,closed:false};
   }
   const native=safe((tipo,piano,n)=>{
     read();
@@ -172,7 +227,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       pendingSave={goalkeeper:actor,shot:lastShot,score:state.score,rebound:n.dettaglio==='respinta'};
       if(!pendingSave.rebound)resolveSave();
     }else if(tipo==='legno'&&['Palo!','Traversa!'].includes(n.titolo)){
-      emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,
+      emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,chainId:lastShot?.chainId,
         facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});
     }else if(tipo==='espulsione'&&actor){
       emit(actor.pf>=3?'third_personal_foul':actor.pf===2?'second_personal_foul':'exclusion',{
@@ -208,7 +263,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
   const removeNative=subscribeAnnouncements(native);
   const removeSignals=ascoltaSegnali(safe((type,payload)=>{
     if(type==='shot_released')shotReleased(payload);
-    else if(type==='pass_released')lastPass=payload;
+    else if(type==='pass_released'){lastPass=frozen(payload);lastShot=null;}
     else if(type==='ball_received')ballReceived(payload);
   }));
   const poll=safe(()=>{
@@ -224,7 +279,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     }
     if(state.replay?.phase==='replay'&&lastReplay!==state.replay.id){
       lastReplay=state.replay.id;
-      emit('replay',{facts:['replay.actualPlaybackActive'],ttl:5000,priority:20});
+      const goal=lastGoal&&!lastGoal.closed&&state.replayChainId===lastGoal.chainId?lastGoal:null;
+      emit('replay',{actor:goal?.actor,shooter:goal?.actor,team:goal?.team,shot:goal?.shot,
+        facts:['replay.actualPlaybackActive',...(goal?['replay.confirmedGoalAction',...goal.facts,
+          ...technicalShotFacts(goal.shot,goal.actor)]:[])],
+        variables:goal?.variables,chainId:goal?.chainId,replayId:state.replay.id,ttl:5000,priority:20});
     }
     if(state.phase==='ended'&&!ended){
       ended=true;
@@ -249,6 +308,6 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
   return Object.freeze({poll,getSnapshot:()=>state,dispose(){
     if(disposed)return;disposed=true;
     try{removeNative?.();}finally{removeSignals();}
-    pendingSave=null;lastShot=null;lastPass=null;
+    pendingSave=null;lastShot=null;lastPass=null;lastGoal=null;
   }});
 }
