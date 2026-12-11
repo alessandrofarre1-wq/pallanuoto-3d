@@ -7,7 +7,8 @@ export const FREQUENZE = Object.freeze({
   normale: { minGapMs: 750, analystGapMs: 1600, maxPerMinute: 22 },
   vivace: { minGapMs: 450, analystGapMs: 1200, maxPerMinute: 28 },
 });
-export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000 });
+export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000,
+  'v121:nome:pass': 5000, 'v121:nome:shot': 3000, 'v121:nome:save': 4000 });
 const CHIAVE = 'waterpolo7-telecronaca-v1';
 export function leggiPreferenze(storage) {
   let saved;
@@ -87,31 +88,56 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v104.json'), import('./dati/audio-v104.json'),
+        import('./dati/frasi-audio-v121.json'), import('./dati/audio-v121.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
-      const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
-        manifest: manifest.default, volume: preferences.volume, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
-      const engine = createCommentaryEngine({ phrases: frasiRegistrate(catalog.default.phrases, manifest.default.clips), clock, output: audio,
+      const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
+      function bundle() {
+        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, nomi: names.default, teams: readState()?.teams });
+        const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
+          manifest: selected.manifest, volume: preferences.volume, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
+        const engine = createCommentaryEngine({ phrases: selected.phrases, clock, output: audio,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nel pump del timer indipendente.
-        config: { autoPump: false, familyCooldownMs: FAMIGLIE, ...FREQUENZE[preferences.frequency] } });
-      let matchId;
+          config: { autoPump: false, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true,
+            replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
+        return { engine, audio, rosterKey: selected.rosterKey, matchId: null,
+          nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
+      }
       const adapter = createCommentaryAdapter({ now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
         onContext(context) {
-          if (context.matchId !== matchId) { matchId = context.matchId; engine.reset(matchId); }
+          if (!runtime) return;
+          if (runtime.rosterKey !== chiaveRosa(readState()?.teams)) {
+            runtime.engine.setPaused(true);
+            if (!runtime.updating) {
+              const changing = runtime; changing.updating = true;
+              // Fuori dal callback del gioco: scarta cache/identità della rosa
+              // precedente prima di preparare quella nuova, panchina compresa.
+              queueMicrotask(() => {
+                if (disposed || generation !== token || runtime !== changing) return;
+                try {
+                  changing.engine.dispose(); changing.audio.dispose();
+                  Object.assign(changing, bundle(), { updating: false });
+                  changing.adapter.poll(); prepare();
+                } catch (error) { changing.updating = false; report(error); show('Voci non disponibili. La partita continua.'); }
+              });
+            }
+            return;
+          }
+          const engine = runtime.engine;
+          if (context.matchId !== runtime.matchId) { runtime.matchId = context.matchId; engine.reset(context.matchId); }
           engine.setContext(context);
           const stopped = document.hidden || innerHeight > innerWidth || context.phase === 'menu' || context.state === 'paused';
           engine.setPaused(stopped);
         },
         onEvent(event) {
           events.push({ id: event.id, type: event.type, priority: event.priority, facts: event.facts, variables: event.variables, context: event.context });
-          events = events.slice(-64); engine.push(event);
+          events = events.slice(-64); if (runtime && !runtime.updating) runtime.engine.push(event);
         },
       });
-      runtime = { engine, audio, adapter }; poll();
+      runtime = { ...bundle(), adapter }; poll();
       timer = setInterval(poll, 250);
       show('Algieba e Orus attivi. Copertura limitata alle frasi registrate.');
       prepare();
@@ -123,11 +149,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   }
   function prepare() {
     if (!runtime || !getAudioContext()) return;
-    runtime.audio.prepare().then(metrics => {
-      if (!disposed && preferences.enabled) show(metrics.cachedClips
-        ? `Algieba e Orus pronti: ${metrics.cachedClips} frasi registrate. Copertura limitata.`
+    const audio = runtime.audio;
+    audio.prepare().then(metrics => {
+      if (!disposed && preferences.enabled && runtime?.audio === audio) show(metrics.cachedClips
+        ? `Algieba e Orus pronti: ${metrics.cachedClips} registrazioni per questa partita.`
         : 'Audio non disponibile: la partita continua.');
-    }).catch(error => { report(error); show('Audio non disponibile: la partita continua.'); });
+    }).catch(error => { if (runtime?.audio === audio) { report(error); show('Audio non disponibile: la partita continua.'); } });
   }
   function changeEnabled() {
     preferences.enabled = toggle.checked; save();
@@ -157,7 +184,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     ready: () => loading || Promise.resolve(), poll,
     setEnabled(enabled) { toggle.checked = !!enabled; changeEnabled(); return loading || Promise.resolve(); },
     getDebug() { return { available: true, preferences: { ...preferences }, status, events: events.slice(), errors: errors.slice(),
-      engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(),
+      engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(), rosterKey: runtime?.rosterKey,
+      nameSubjectIds: runtime?.nameSubjectIds.slice(),
       performance: { polls, cpuMs, maxCpuMs, samples: perf.slice() } }; },
     dispose() {
       if (disposed) return; disposed = true; token++; clearInterval(timer);

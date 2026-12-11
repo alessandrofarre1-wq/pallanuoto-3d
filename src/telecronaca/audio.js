@@ -35,10 +35,11 @@ export function createCommentaryAudio({
   const timeout=Number.isFinite(prepareTimeoutMs)?Math.max(1,prepareTimeoutMs):10000;
   const counts={downloads:0,cacheHits:0,played:0,stopped:0,errors:0,skipped:0};
   let gainLevel=level(volume),decodedBytes=0,prepared=false,disposed=false;
+  let decoder=null;
   let active=null,voiceGain=null,gainContext=null,preparing=null,preparation=null,playGeneration=0;
   const debug=(type,details={})=>{ try{ onDebug?.({type,...details}); }catch(e){ /* diagnostica senza conseguenze sul gioco */ } };
   const callback=(f,value)=>{ try{ f?.(value); }catch(e){ debug('callback-error',{message:e.message}); } };
-  const getMetrics=()=>({...counts,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,cachedClips:cache.size,manifestClips:clips.size,activeSources:active?1:0});
+  const getMetrics=()=>({...counts,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,cachedClips:cache.size,manifestClips:clips.size,decodeSampleRate:decoder?.sampleRate??null,activeSources:active?1:0});
   function context(){ try{ return getContext(); }catch(e){ return null; } }
   function canPlay(utterance){
     if(disposed) return 'disposed';
@@ -110,6 +111,13 @@ export function createCommentaryAudio({
     if(prepared) return Promise.resolve(getMetrics());
     const ctx=context();
     if(!ctx?.decodeAudioData) return Promise.reject(audioError('no-context'));
+    // I file sono mono24kHz: decodificarli al rate della scheda (anche96kHz)
+    // spreca memoria senza aggiungere dettaglio. Un decoder offline non apre
+    // un'altra uscita audio; la riproduzione resta sul contesto condiviso.
+    if(!decoder){
+      const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
+      try{ decoder=Offline?new Offline(1,1,24000):ctx; }catch{ decoder=ctx; }
+    }
     const controller=new AbortController(); preparation=controller;
     const abortError=()=>controller.signal.reason instanceof Error?controller.signal.reason:audioError('prepare-aborted','AbortError');
     const check=()=>{ if(controller.signal.aborted) throw abortError(); if(disposed) throw audioError('disposed','AbortError'); };
@@ -133,7 +141,7 @@ export function createCommentaryAudio({
           const bytes=await response.arrayBuffer(); check();
           // La memoria compressa viene liberata dopo ogni singolo decode.
           if(bytes.byteLength>MAX_DECODED_BYTES) throw audioError('encoded-budget');
-          const buffer=await ctx.decodeAudioData(bytes); check();
+          const buffer=await decoder.decodeAudioData(bytes); check();
           const size=buffer.length*buffer.numberOfChannels*4;
           if(!Number.isFinite(size)||size<=0) throw audioError('invalid-buffer');
           if(size>budget-decodedBytes) throw audioError('cache-budget');
@@ -158,7 +166,7 @@ export function createCommentaryAudio({
     if(disposed) return;
     disposed=true; stop('disposed');
     preparation?.abort(audioError('disposed','AbortError'));
-    cache.clear(); decodedBytes=0;
+    cache.clear(); decodedBytes=0; decoder=null;
     if(voiceGain) try{ voiceGain.disconnect(); }catch(e){ /* già disconnessa */ }
     voiceGain=null; gainContext=null;
   }

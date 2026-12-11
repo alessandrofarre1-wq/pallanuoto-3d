@@ -17,9 +17,15 @@ export function snapshotPlayer(p){
 }
 export function snapshotShot(ball){
   const replay=ball.tiroReplay;
-  return frozen({revision:ball.revisioneTiro??null,type:replay?.tipo||ball.tipoTiro||null,
-    penalty:!!(replay?.rigore||ball.rigore),distance:finite(replay?.distanza,finite(ball.distTiro)),
-    lob:!!ball.lob,skip:!!ball.rimbalzo,actionType:ball.tipoTiro||null,
+  // La revisione cambia anche su acqua e muro: la chiave conserva invece la
+  // fotografia nativa del rilascio, senza assegnare ID al mondo della partita.
+  const releaseKey=replay?JSON.stringify([replay.uid,replay.squadra,replay.numero,replay.nome,
+    replay.tipo,replay.distanza,replay.rigore,replay.tiroX,replay.tiroZ]):null;
+  return frozen({revision:ball.revisioneTiro??null,releaseKey,type:replay?.tipo||null,
+    penalty:!!(replay?.rigore||ball.rigore),distance:finite(replay?.distanza,null),
+    lob:!!ball.lob,skip:!!ball.rimbalzo,bounced:ball.skipped===true,actionType:ball.tipoTiro||null,
+    goalkeeperDisplacement:finite(ball.gkFuoriPosto,null),
+    goalkeeperTouch:ball.toccoPortiere===true,defenderTouch:ball.toccoDifesa!=null&&ball.toccoPortiere===false,
     shooter:replay?{name:replay.nome||null,code:replay.squadra??null,num:replay.numero??null}:null});
 }
 export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null}){

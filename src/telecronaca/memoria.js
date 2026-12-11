@@ -41,6 +41,8 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
       family: utterance.family,
       speaker: utterance.speaker,
       intensity: utterance.intensity,
+      kind: utterance.kind,
+      subjectId: utterance.subjectId,
       chainId: utterance.chainId,
       time: now,
     }));
@@ -56,6 +58,8 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     const familyWait = cooldownForFamily(config, family);
     for (let index = history.length - 1; index >= 0; index--) {
       const previous = history[index], elapsed = now - previous.time;
+      if (phrase.kind === 'player_name' && previous.kind === 'player_name'
+          && previous.subjectId === phrase.subject?.id && elapsed < (config.nameCooldownMs ?? 12000)) return { ok: false, reason: 'name-cooldown' };
       if (previous.phraseId === phrase.id && elapsed < phraseWait) return { ok: false, reason: 'phrase-cooldown' };
       if (previous.family === family && elapsed < familyWait) return { ok: false, reason: 'family-cooldown' };
     }

@@ -1,5 +1,5 @@
 import { createMemory } from './memoria.js';
-import { selectPhrase } from './selettore.js';
+import { resolvePhrase, selectPhrase } from './selettore.js';
 import { createScheduler } from './scheduler.js';
 import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, prepareEvent, speechDelay, staleReason } from './regia.js';
 
@@ -33,7 +33,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
   function prune(time) {
     queue = queue.filter(item => {
-      const reason = staleReason(item.event, context, time, settings);
+      const reason = staleReason(item.event, context, time, settings, { analysis: item.analysis });
       if (reason) report({ reason, eventId: item.event.id });
       return !reason;
     });
@@ -44,7 +44,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         scheduler.stop('analysis-window-closed');
         return;
       }
-      const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true });
+      const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true, analysis: active.utterance.speaker === 'analyst' });
       if (reason) scheduler.stop(reason);
     }
   }
@@ -54,6 +54,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       id: `${event.context.matchId ?? 'match'}:${++utteranceSequence}`,
       eventId: event.id, phraseId: phrase.id, text: selected.text,
       speaker: phrase.speaker, intensity: phrase.intensity,
+      kind: phrase.kind, subjectId: phrase.subject?.id,
       context: event.context, chainId: event.chainId, priority: phrase.speaker === 'analyst' ? Math.min(event.priority, 50) : event.priority,
       expiresAt: event.expiresAt, family: phrase.family || phrase.event,
       sourceEvent: event,
@@ -77,13 +78,24 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // rispondere con B alla chiamata A già ascoltata anche se eventId cambia.
         // La quota si corregge soltanto in una finestra utile, senza inventare
         // interventi o imporre la voce tecnica quando non c’è un asset adatto.
-        const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0
-          && stats.analyst < stats.total * ratio;
-        const analysis = item.analysis || linkedReplay;
+        if (event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision === undefined) {
+          item.replayAnalysisDecision = Number.isFinite(settings.replayAnalystChance)
+            ? memory.random() < settings.replayAnalystChance : stats.analyst < stats.total * ratio;
+        }
+        const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
+        let analysis = item.analysis || linkedReplay;
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
         let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        if (linkedReplay && !item.analysis && !pool.some(phrase => {
+          const resolved = resolvePhrase(phrase, event);
+          return resolved.ok && memory.canUse(phrase, time, settings).ok
+            && !scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
+        })) {
+          analysis = false;
+          pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === 'play_by_play');
+        }
         let delayed = false;
         while (pool.length) {
           const rejected = new Set();
@@ -179,7 +191,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   function reset(matchId) {
     if (disposed) return;
     clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0;
-    memory.reset(settings.seed); lastFinishedAt = null;
+    memory.reset(settings.seedPerMatch ? `${settings.seed}:${matchId}` : settings.seed); lastFinishedAt = null;
     context = immutableSnapshot({ matchId });
     report({ reason: 'reset', matchId });
   }

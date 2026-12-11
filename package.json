@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.20.0",
+  "version": "1.21.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -153,6 +153,12 @@
     "telecronaca-runtime": "node tests/telecronaca-runtime-v102.mjs",
     "telecronaca-continuita": "node tests/telecronaca-continuita-v104.mjs",
     "telecronaca-densita": "node tests/telecronaca-densita-v104.mjs",
+    "telecronaca-nomi": "node tests/telecronaca-nomi-v121.mjs",
+    "telecronaca-replay": "node tests/telecronaca-replay-v121.mjs",
+    "telecronaca-varieta": "node tests/telecronaca-varieta-v121.mjs",
+    "telecronaca-piano": "node strumenti/prepara-telecronaca-v121.mjs --check",
+    "telecronaca-demo": "node strumenti/prepara-demo-telecronaca.mjs --check",
+    "telecronaca-voci": "node tests/telecronaca-voci-v121.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",

@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-11",
+  "approval": "approvazione-v121.json",
+  "model": "google/gemini-3.8-flash-tts",
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "generation": {
+    "intendedClips": 509,
+    "completed": 509,
+    "uniqueRequestIds": 509,
+    "uniqueTexts": 509,
+    "repairs": 0,
+    "spokenCharacters": 5135,
+    "inputTextAndStyleCharacters": 101041,
+    "priceUnitUsd": 0.045,
+    "priceUnit": "1000 characters",
+    "automaticTotalEstimate": null,
+    "invoiceTotal": null
+  },
+  "assets": {
+    "preserved": 58,
+    "newGeneral": 32,
+    "names": 477,
+    "total": 567,
+    "mp3Bytes": 6863220,
+    "wavSourceBytes": 24990640,
+    "sourceDurationRanges": {
+      "names": [
+        0.28,
+        1.76
+      ],
+      "phrases": [
+        0.76,
+        2.33
+      ]
+    },
+    "shortMeasurementWindows": 25,
+    "originalsAndReceipts": "Conservati fuori dal repository in /workspace/telecronaca-v121-generazione; nessuna chiave nel client"
+  },
+  "integrity": {
+    "originalV015": "bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3",
+    "manifest": "eb1c8d7b8b284c2457165d5215ecc8ecec737921b90a7c5dcbc8d5bbfef3fa78",
+    "namesManifest": "93163c4a1de780cc6752723125a597c2fdaf64e8c02b61881828a33896c0d357"
+  },
+  "quality": {
+    "sampleCount": 8,
+    "transcriptionChecks": 1,
+    "transcriptionSample": "Nagy Akos",
+    "asrEndpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+    "asrMatchedText": true,
+    "nativePronunciationsCertified": false,
+    "humanLongSessionListening": false,
+    "limitations": [
+      "Trascrizione corretta non certifica fonetica nativa.",
+      "Nomi con disambiguanti espansi dal database, caso Loh da verificare nella fonte indicata nel piano.",
+      "FPS e ascolto su iPhone fisico non misurati."
+    ]
+  }
+}

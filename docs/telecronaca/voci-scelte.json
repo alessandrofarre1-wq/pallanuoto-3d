@@ -7,8 +7,14 @@
   "endpointId": "google/gemini-3.8-flash-tts",
   "language": "it",
   "speakers": {
-    "play_by_play": { "voice": "Algieba", "targetShare": 0.7 },
-    "analyst": { "voice": "Orus", "targetShare": 0.3 }
+    "play_by_play": {
+      "voice": "Algieba",
+      "targetShare": 0.7
+    },
+    "analyst": {
+      "voice": "Orus",
+      "targetShare": 0.3
+    }
   },
   "approvedSample": {
     "file": "audizioni/opzione-a-algieba-orus.mp3",
@@ -20,6 +26,14 @@
     "runtimeEligible": false
   },
   "runtimePackageReplaced": true,
-  "runtimeManifest": "../../src/telecronaca/dati/audio-v102.json",
-  "massPaidGenerationApproved": false
+  "runtimeManifest": "../../src/telecronaca/dati/audio-v121.json",
+  "massPaidGenerationApproved": false,
+  "approvedProductionBatches": [
+    {
+      "id": "v121",
+      "total": 509,
+      "approval": "approvazione-v121.json",
+      "unlimitedApproval": false
+    }
+  ]
 }

@@ -1,3 +1,7 @@
+## Incremento v1.21 — completato nel ramo
+
+Lotto di 509 clip esplicitamente autorizzato l'11/12: 32 nuove frasi e 477 nomi per 482 identità, oltre ai 58 audio conservati; 90 frasi e 477 chiamate totali. Regia varia con casualità privata, cognomi da identità congelate e replay tecnico da dati reali; Salta e fine replay fermano anche Orus. Il browser verifica 118 clip, cognomi e Orus, riproduzione offline e cambio rosa: 15.030.720 byte entro 24 MiB, 14 corpi e caso della partita invariati. [Rapporto e limiti](../versioni/v121-telecronaca-contesto.md). Restano pronunce native, ascolto esteso, iPhone, copertura narrativa/statistica/competizioni e ulteriore espansione secondo approvazioni specifiche; il progetto completo da 2.300 testi resta aperto. Le sezioni sotto descrivono le fasi precedenti.
+
 ## Incremento v1.04 completato nel candidato
 
 [Rapporto](../versioni/v105-telecronaca-continua.md): 58 registrazioni locali, passaggi/tiri/legni/scatto e ulteriori sanzioni; frequenza e finestre B riviste. Confronto della regia su 120 s CPU: 5 → 23 chiamate. Integrazione/offline e guardie PASS; suite completa e CI finale nella PR. Nessuna produzione massiva. Restano ascolto esteso, iPhone fisico, nomi/statistiche/competizioni, espansione editoriale/audio successiva. Le quantità dei pacchetti precedenti sotto sono storiche.

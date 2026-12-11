@@ -51,7 +51,7 @@ export function prepareEvent(event, context, now, config, sequence) {
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-export function staleReason(event, current, now, config, { playing = false } = {}) {
+export function staleReason(event, current, now, config, { playing = false, analysis = false } = {}) {
   // Il TTL limita l’avvio: una frase già iniziata può concludersi, salvo contesto
   // superato, pausa o interruzione prioritaria. Non si taglia una parola al TTL.
   if (!playing && now >= event.expiresAt) return 'expired';
@@ -65,6 +65,18 @@ export function staleReason(event, current, now, config, { playing = false } = {
   }
   if (before.period != null && current.period != null && before.period !== current.period) return 'stale-period';
   if (current.phase === 'menu') return 'menu';
+  if (event.type === 'replay') {
+    const replayId = event.replayId ?? before.replay?.id;
+    if (current.phase !== 'replay' || (replayId != null
+        && (current.replay?.id !== replayId || current.replay?.phase !== 'replay'))) return 'stale-replay';
+  }
+  // B può derivare anche dal gol originale: la fine/sostituzione del filmato
+  // chiude comunque l'analisi di quella catena, anche nella pausa di ripresa.
+  if (analysis && isGoalEvent(event)) {
+    if (playing && !['pause', 'replay'].includes(current.phase)) return 'analysis-window-closed';
+    if (current.closedReplayChainId === event.chainId || (current.phase === 'replay'
+        && Object.hasOwn(current, 'replayChainId') && current.replayChainId !== event.chainId)) return 'stale-replay';
+  }
   if (!playing && event.type === 'pass' && !event.commentaryAnalysis
       && before.ball?.holder?.identity && current.ball
       && before.ball.holder.identity !== current.ball.holder?.identity) return 'stale-pass';

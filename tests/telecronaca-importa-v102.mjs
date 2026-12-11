@@ -55,6 +55,41 @@ try{
     assert.ok(report.clips.every(c=>c.status==='missing'&&c.durationBasis==='declared-text-assumption'&&!Object.hasOwn(c,'measuredDuration')));
     await absent(options.destination);await absent(options.manifest);
   });
+  await test('una chiamata nominale conserva identità esplicite attraverso WAV e manifest locale',async()=>{
+    const name={...first,id:'nome_test',phraseId:'nome_test',event:'player_name',text:'Di Fulvio.',label:'Di Fulvio',spokenName:'Di Fulvio',subjectIds:['ITA:uno','USA:omonimo']};
+    for(const subjectIds of [[],['ITA:uno','ITA:uno'],['Di Fulvio'],['ITA:']])assert.throws(()=>validatePlan(plan({...name,subjectIds})));
+    const options=await fixture('nome-intero',[name]);await tone(join(options.sources,'nome_test.wav'),550,.9,1);
+    await importAudio({...options,dryRun:false});const m=await json(options.manifest);
+    assert.deepEqual(m.clips[0].subjectIds,name.subjectIds);assert.equal(m.clips[0].text,name.text);assert.equal(m.clips[0].label,name.label);assert.equal(m.clips[0].kind,'player_name');
+  });
+  await test('nome di 0,28 s: misura estesa senza silenzio finale, tagli o rallentamento della voce',async()=>{
+    const name={...first,id:'nome_breve',phraseId:'nome_breve',event:'player_name',text:'Hu.',label:'Hu',spokenName:'Hu',subjectIds:['ITA:breve']};
+    const options=await fixture('nome-breve',[name]),input=join(options.sources,'nome_breve.wav');
+    await tone(input,550,.28,1);
+    const original=await readFile(input),source=await probeAudio(input);
+    const unpadded=await exec('ffmpeg',['-hide_banner','-nostdin','-i',input,'-af','aformat=sample_rates=24000:channel_layouts=mono,loudnorm=I=-18:TP=-1.5:LRA=11:print_format=json','-f','null','-']);
+    assert.match(unpadded.stderr,/"input_i"\s*:\s*"-inf"/,'regressione reale: EBU R128 non misura la clip corta da sola');
+    const result=await importAudio({...options,dryRun:false}),m=await json(options.manifest),clip=m.clips[0];
+    const output=join(options.destination,'lotti',result.lot,'clips','nome_breve.mp3'),probe=await probeAudio(output);
+    assert.equal(probe.codec,'mp3');assert.equal(probe.channels,1);assert.equal(probe.sampleRate,24000);
+    assert.ok(Math.abs(probe.duration-source.duration)<.25,'tolleranza MP3 precedente conservata');
+    assert.equal(sha(await readFile(input)),sha(original));assert.equal(clip.source.sha256,sha(original));
+    assert.deepEqual(clip.subjectIds,name.subjectIds);assert.equal(clip.text,name.text);
+    const n=clip.normalization;
+    assert.equal(n.measurementScope,'zero-padded-analysis-window');assert.equal(n.analysisWindowSeconds,.5);
+    assert.equal(n.sourceDurationSeconds,.28);assert.equal(n.trimmedToSourceDuration,true);
+    assert.ok(Number.isFinite(n.analysisInputIntegratedLufs));assert.ok(Math.abs(n.analysisOutputIntegratedLufs+18)<.5);
+    assert.equal(n.inputIntegratedLufs,null);assert.equal(n.outputIntegratedLufs,null);
+    assert.equal(n.assetIntegratedLufs,null);assert.equal(n.assetLoudnessMeaningful,false);
+    const decoded=await exec('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-i',output,'-ac','1','-ar','24000','-f','f32le','pipe:1'],{encoding:'buffer'});
+    const samples=Array.from({length:decoded.stdout.length/4},(_,i)=>decoded.stdout.readFloatLE(i*4));
+    assert.ok(Math.abs(samples.length/24000-.28)<.002,'il PCM conserva la durata originale, non quella di analisi');
+    const section=samples.slice(Math.floor(samples.length*.1),Math.floor(samples.length*.9));
+    const crossings=section.slice(1).filter((value,i)=>value>=0&&section[i]<0).length;
+    assert.ok(Math.abs(crossings-550*section.length/24000)<2,'contenuto a 550 Hz, senza variazione di velocità');
+    assert.ok(Math.max(...samples.map(Math.abs))>.01,'contenuto sonoro presente');
+    assert.ok(samples.slice(-Math.floor(samples.length/4)).some(value=>Math.abs(value)>.01),'coda sonora conservata');
+  });
   await test('import incompleto conserva il manifest precedente e non crea asset falsi',async()=>{
     const options=await fixture('atomico-mancanti');
     const before='{"version":1,"clips":[]}\n';await writeFile(options.manifest,before);

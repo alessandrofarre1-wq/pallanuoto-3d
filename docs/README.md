@@ -1,4 +1,6 @@
-Ultima versione di lavoro: [v1.12 — riduzione dei consumi](versioni/v112-riduzione-consumi.md) (solo documenti: `CLAUDE.md` sotto i
+Ultima versione di lavoro: [v1.21 — cognomi, varietà e analisi tecnica dei replay](versioni/v121-telecronaca-contesto.md): 90 frasi e 477 chiamate nominali locali, lotto di 509 clip autorizzato; [verifiche per fase](verifiche/v121/README.md). Il gameplay v1.20 di Claude è preservato.
+
+Versione precedente documentale: [v1.12 — riduzione dei consumi](versioni/v112-riduzione-consumi.md) (solo documenti: `CLAUDE.md` sotto i
 15 KB con il testo completo in `regole/`, prove locali mirate, rapporti di 10 righe, `AGENTS.md`).
 
 Versione precedente: [v1.11 — finte nella carica e stili di finta di Ale, cariche più lunghe, TIRO e SPRINT più

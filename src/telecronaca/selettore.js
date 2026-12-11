@@ -20,6 +20,8 @@ export function resolvePhrase(phrase, event) {
   if (phrase.mode === 'disabled') return { ok: false, reason: 'phrase-disabled' };
   if (!eventTypes(event).includes(phrase.event)) return { ok: false, reason: 'event-mismatch' };
   if (!['play_by_play', 'analyst'].includes(phrase.speaker)) return { ok: false, reason: 'invalid-speaker' };
+  if (phrase.subject && (!phrase.subject.id || !phrase.subject.role
+      || event.subjectIds?.[phrase.subject.role] !== phrase.subject.id)) return { ok: false, reason: 'subject-mismatch' };
   const requiredFacts = phrase.requiredFacts ?? [];
   if (!Array.isArray(requiredFacts) || requiredFacts.some(fact => typeof fact !== 'string')) return { ok: false, reason: 'invalid-required-facts' };
   const facts = new Set(Array.isArray(event.facts) ? event.facts : []);
@@ -73,6 +75,17 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   const preferredTypes = candidates.filter(candidate => candidate.typeRank === bestRank);
   const desired = speaker || preferredSpeaker(memory, config);
   const matching = preferredTypes.filter(candidate => candidate.phrase.speaker === desired);
-  const pool = matching.length ? matching : preferredTypes;
+  let pool = matching.length ? matching : preferredTypes;
+  const relevance = Math.max(...pool.map(c => Number(c.phrase.relevance) || 0));
+  pool = pool.filter(c => (Number(c.phrase.relevance) || 0) === relevance);
+  const names = pool.filter(c => c.phrase.kind === 'player_name');
+  const general = pool.filter(c => c.phrase.kind !== 'player_name');
+  if (names.length && general.length) pool = memory.random() < (config.nameShare ?? 0.4) ? names : general;
+  // Sacchetto mescolato privato: prima le varianti meno usate della famiglia
+  // compatibile. Le guardie restano il primo filtro; nessun fatto dal testo.
+  const history = memory.getHistory();
+  const uses = c => history.filter(h => h.phraseId === c.phrase.id || h.text === c.text).length;
+  const fewest = Math.min(...pool.map(uses));
+  pool = pool.filter(c => uses(c) === fewest);
   return pool[Math.floor(memory.random() * pool.length)];
 }

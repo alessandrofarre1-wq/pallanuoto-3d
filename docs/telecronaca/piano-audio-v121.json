@@ -1,0 +1,766 @@
+{
+  "schemaVersion": 1,
+  "version": "v1.21",
+  "status": "authorized-editorial-plan",
+  "decisionDate": "2026-12-11",
+  "purpose": "Lotto limitato di 32 nuove clip intere: 16 chiamate di azione e 16 analisi tecniche del replay. Le 58 clip precedenti restano identiche.",
+  "model": "google/gemini-3.8-flash-tts",
+  "language": "it",
+  "voiceDecision": "docs/telecronaca/voci-scelte.md",
+  "speakers": {
+    "play_by_play": {
+      "voice": "Algieba"
+    },
+    "analyst": {
+      "voice": "Orus"
+    }
+  },
+  "generation": {
+    "approvedForGeneration": true,
+    "approvalFile": "docs/telecronaca/approvazione-v121.json",
+    "providerRequestsByThisTool": 0,
+    "assetsCreatedByThisTool": false,
+    "unit": "Una richiesta e una clip per enunciato autonomo intero; nessun ritaglio o assemblaggio.",
+    "reviewRequired": "Revisione dei testi prima della produzione; ascolto e verifica delle durate prima dell’importazione runtime.",
+    "targetSeconds": {
+      "play_by_play": [
+        1,
+        3
+      ],
+      "analyst": [
+        2,
+        3
+      ],
+      "measured": false
+    },
+    "direction": {
+      "play_by_play": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.",
+      "analyst": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.",
+      "player_name": "Italiano naturale, Algieba cronista. Pronuncia il nome come una chiamata autonoma breve, calma e chiara, energia moderata. Nessun urlo. Leggi solo il testo; nessuna parola da aggiungere."
+    },
+    "measureAfterGeneration": [
+      "duration",
+      "bytes",
+      "sha256",
+      "text-voice-event-correspondence",
+      "listening"
+    ]
+  },
+  "phraseCatalog": "src/telecronaca/dati/frasi-audio-v121.json",
+  "baseCatalog": "src/telecronaca/dati/frasi-audio-v104.json",
+  "baseSha256": "716ba09976d5a8d44729943ce971e06d0ff69a444eb085837a211780eaeafbb2",
+  "newTextSha256": "cff1c97cca5cf6019d90b3d7fcb131ae2038756b1a35cd679b630a46f6ec646b",
+  "counts": {
+    "total": 32,
+    "bySpeaker": {
+      "play_by_play": 16,
+      "analyst": 16
+    }
+  },
+  "editorialRules": {
+    "facts": "Ogni guardia deve essere osservata; fatto assente equivale a falso. Nessuna tattica, assist, finta o statistica dedotta dal testo.",
+    "replay": "Orus parla solo su replay.confirmedGoalAction della stessa azione del gol. Le 14 letture specifiche hanno relevance 2; i due principi generali relevance 0. Ogni famiglia ha cooldown di frase 60 secondi.",
+    "pass": "Lancio lungo e ricezione al centro richiedono entrambi i fatti geometrici congelati; scarico sul perimetro richiede ritorno verso l’esterno e ricezione sul perimetro. Nessun ruolo o slot viene dedotto.",
+    "duration": "Analisi di 6–8 parole, obiettivo 2–3 secondi da verificare all’ascolto. Nessuna accelerazione artificiale.",
+    "names": "Le chiamate nominali autonome sono in un piano separato, non aggiunte o concatenate a queste clip."
+  },
+  "characterCounts": {
+    "clips": 32,
+    "spokenTextCharacters": 962,
+    "preparedInputCharacters": 8786,
+    "method": "Caratteri Unicode. Il testo parlato è distinto dall’input preparato, che ripete la direzione e include il testo per ciascuna richiesta. Metadati JSON esclusi.",
+    "limitation": "Nessuna durata misurata, tokenizzazione o tariffa applicata. Non è un preventivo e non include eventuali istruzioni aggiunte dal servizio."
+  },
+  "clips": [
+    {
+      "id": "w7v121_shot_polso",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Tiro di polso!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_polso",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nTiro di polso!"
+    },
+    {
+      "id": "w7v121_shot_torsione",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Gira il busto e tira!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_torsione",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nGira il busto e tira!"
+    },
+    {
+      "id": "w7v121_shot_beduina",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La beduina!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_beduina",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa beduina!"
+    },
+    {
+      "id": "w7v121_shot_sciarpa",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Prova la sciarpa!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_sciarpa",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nProva la sciarpa!"
+    },
+    {
+      "id": "w7v121_shot_colonnello",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il colonnello!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_colonnello",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl colonnello!"
+    },
+    {
+      "id": "w7v121_shot_schizzo",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Tiro di schizzo!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.schizzo"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_schizzo",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nTiro di schizzo!"
+    },
+    {
+      "id": "w7v121_shot_rovesciata",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La rovesciata!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.rovesciata"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_rovesciata",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa rovesciata!"
+    },
+    {
+      "id": "w7v121_shot_lob",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La palombella!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_lob",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa palombella!"
+    },
+    {
+      "id": "w7v121_shot_close",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Conclude da vicino!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_close",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nConclude da vicino!"
+    },
+    {
+      "id": "w7v121_shot_distance",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Ci prova dalla distanza!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_shot_distance",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nCi prova dalla distanza!"
+    },
+    {
+      "id": "w7v121_goal_bounce",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol dopo il rimbalzo!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_goal_bounce",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nGol dopo il rimbalzo!"
+    },
+    {
+      "id": "w7v121_goal_left",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol con la sinistra!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.leftHandedAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_goal_left",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nGol con la sinistra!"
+    },
+    {
+      "id": "w7v121_save_held",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Parata, pallone trattenuto.",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_save_held",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nParata, pallone trattenuto."
+    },
+    {
+      "id": "w7v121_save_rebound",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Parata senza trattenere.",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_save_rebound",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nParata senza trattenere."
+    },
+    {
+      "id": "w7v121_pass_long_center",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Il lancio arriva al centro.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_pass_long_center",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl lancio arriva al centro."
+    },
+    {
+      "id": "w7v121_pass_return",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Scarico completato sul perimetro.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "phraseId": "w7v121_pass_return",
+      "voice": "Algieba",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Algieba cronista. Ritmo vivace circa190parole al minuto, chiamata breve e chiara, energia moderata. Non urlare. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nScarico completato sul perimetro."
+    },
+    {
+      "id": "w7v121_replay_release",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Nel tiro conta il tempo di rilascio.",
+      "variables": [],
+      "family": "v121:replay-release",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 0,
+      "phraseId": "w7v121_replay_release",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nNel tiro conta il tempo di rilascio."
+    },
+    {
+      "id": "w7v121_replay_coverage",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il portiere deve coprire lo specchio.",
+      "variables": [],
+      "family": "v121:replay-coverage",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 0,
+      "phraseId": "w7v121_replay_coverage",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl portiere deve coprire lo specchio."
+    },
+    {
+      "id": "w7v121_replay_polso",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Qui il tiro parte con pochissimo caricamento.",
+      "variables": [],
+      "family": "v121:replay-polso",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_polso",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nQui il tiro parte con pochissimo caricamento."
+    },
+    {
+      "id": "w7v121_replay_torsione",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La torsione accompagna la chiusura del tiro.",
+      "variables": [],
+      "family": "v121:replay-torsione",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_torsione",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa torsione accompagna la chiusura del tiro."
+    },
+    {
+      "id": "w7v121_replay_beduina",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Conclude di spalle, senza cercare la girata.",
+      "variables": [],
+      "family": "v121:replay-beduina",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_beduina",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nConclude di spalle, senza cercare la girata."
+    },
+    {
+      "id": "w7v121_replay_sciarpa",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La sciarpa permette di concludere di spalle.",
+      "variables": [],
+      "family": "v121:replay-sciarpa",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_sciarpa",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa sciarpa permette di concludere di spalle."
+    },
+    {
+      "id": "w7v121_replay_colonnello",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Col colonnello si può concludere in nuotata.",
+      "variables": [],
+      "family": "v121:replay-colonnello",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_colonnello",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nCol colonnello si può concludere in nuotata."
+    },
+    {
+      "id": "w7v121_replay_schizzo",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Lo schizzo parte dal pelo dell'acqua.",
+      "variables": [],
+      "family": "v121:replay-schizzo",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_schizzo",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLo schizzo parte dal pelo dell'acqua."
+    },
+    {
+      "id": "w7v121_replay_rovesciata",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La rovesciata è un tiro di schiena.",
+      "variables": [],
+      "family": "v121:replay-rovesciata",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_rovesciata",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa rovesciata è un tiro di schiena."
+    },
+    {
+      "id": "w7v121_replay_lob",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La palombella sfrutta una traiettoria più alta.",
+      "variables": [],
+      "family": "v121:replay-lob",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_lob",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nLa palombella sfrutta una traiettoria più alta."
+    },
+    {
+      "id": "w7v121_replay_close",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Da vicino, meno tempo per il portiere.",
+      "variables": [],
+      "family": "v121:replay-close",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_close",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nDa vicino, meno tempo per il portiere."
+    },
+    {
+      "id": "w7v121_replay_distance",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Da lontano, potenza e precisione insieme.",
+      "variables": [],
+      "family": "v121:replay-distance",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_distance",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nDa lontano, potenza e precisione insieme."
+    },
+    {
+      "id": "w7v121_replay_penalty",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Sul rigore contano direzione e tempo.",
+      "variables": [],
+      "family": "v121:replay-penalty",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_penalty",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nSul rigore contano direzione e tempo."
+    },
+    {
+      "id": "w7v121_replay_bounce",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il rimbalzo cambia l'altezza del pallone.",
+      "variables": [],
+      "family": "v121:replay-bounce",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_bounce",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl rimbalzo cambia l'altezza del pallone."
+    },
+    {
+      "id": "w7v121_replay_keeper_position",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il portiere era fuori posizione al rilascio.",
+      "variables": [],
+      "family": "v121:replay-keeper_position",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_keeper_position",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl portiere era fuori posizione al rilascio."
+    },
+    {
+      "id": "w7v121_replay_keeper_touch",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il portiere tocca, ma non basta.",
+      "variables": [],
+      "family": "v121:replay-keeper_touch",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperTouchObserved"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 60000,
+      "relevance": 2,
+      "phraseId": "w7v121_replay_keeper_touch",
+      "voice": "Orus",
+      "reviewStatus": "da-ascoltare",
+      "generationInput": "Italiano naturale, Orus commentatore tecnico. Tono competente e conversazionale, ritmo pronto circa185parole al minuto, senza trascinare le parole. Nessuna musica o pausa iniziale. Leggi solo il testo, come enunciato intero autonomo.\n\nTesto da leggere:\nIl portiere tocca, ma non basta."
+    }
+  ]
+}

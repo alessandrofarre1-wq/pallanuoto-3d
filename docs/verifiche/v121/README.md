@@ -1,0 +1,19 @@
+# Verifiche v1.21 — telecronaca
+
+Base main 13bd24b / v1.20. Le misure sono separate per fase: quelle con 58 clip precedono la produzione e non provano la copertura nominale finale. [Consenso](../../telecronaca/approvazione-v121.json) e [generazione](../../telecronaca/generazione-v121.json): 509 job TTS univoci completati e importati, nessuna rigenerazione, più una trascrizione di controllo; 58 audio precedenti intatti.
+
+| Prova | Risultato osservato |
+| --- | --- |
+| Node mirate | Core 24, adapter 14, audio 18, importer 15 gruppi PASS; nomi 8, replay 16, varietà 6 e integrità asset 6 gruppi PASS. Non sommare gruppi e scenari come una singola metrica. |
+| Integrità | 567 asset: 90 frasi + 477 chiamate per 482 identità / 24 nazionali; byte/SHA e abbinamenti esatti, vecchie 58 clip e originale v015 invariati. Totale 6.863.220 byte MP3. |
+| [Browser pre-audio](integrazione-pre-audio.json) | 58 clip / 0 nomi; non attribuire questa fase alle nuove registrazioni. |
+| [Browser finale](integrazione-finale.json) | 118 clip (90 + 28), 28 ID nominali; Alesiani pronunciato sul tiro giusto, Orus tecnico sul tiro congelato a 9 m anche se la palla live cambia a 2 m / sciarpa. Salta ferma la sorgente; la nuova rosa CRO/SRB sostituisce nomi e cache e conserva i salvataggi del torneo. |
+| Memoria/prestazioni | 15.030.720 byte audio, decoder a 24 kHz, tetto 25.165.824 byte; poll p95 0,8 ms e massimo 3,0 ms su Chromium. Confronto di 30 s: RNG 1551, 14 corpi, posizioni, palla e statistiche identici; 70 chiamate di disegno e 148.640 triangoli invariati. Non sono FPS su iPhone fisico. |
+| Rete/silenzi | 0 richieste esterne; riproduzione dopo il precaricamento con browser offline, una voce alla volta, pausa, Salta, menu e preferenze conservati. Non prova l'intera PWA al primo avvio offline. |
+| [Densità 120 s](densita-finale.json) | Stesso flusso CPU e stesso clock per tre regie: v1.02: 6 chiamate, 6 testi, 8,48 s parlati; v1.04: 30 chiamate, 24 testi, 35,646 s; v1.21: 42 chiamate, 30 testi, 46,027 s, di cui 14 chiamate nominali (9 identità) con ID, ruoli e fatti giusti. 39 chiamate completate, 3 interrotte, nessuna sovrapposizione, frase scaduta o clip mancante. È output temporizzato dalle durate MP3, non ascolto o misura degli FPS. Nessun evento replay nel flusso, quindi Orus è assente naturalmente; la sua riproduzione è verificata nella scena browser finale. |
+| [MP3 brevi](picchi-mp3-brevi.json) | 25 clip sotto 0,5 s, finestra di misura estesa con silenzio dichiarata e durata PCM originale conservata; picco PCM realmente decodificato massimo −1,89 dBFS, 0 clipping / NaN / Inf. Non è una misura true peak sovracampionata. |
+| [Demo mobile](demo-mobile.json) | 3 selettori, 477 nomi; ricerca Di Fulvio → ID/URL corretti; ricerca senza risultati → 0 opzioni e audio nascosto; azzera ricerca → 477; 0 errori o richieste esterne. Screenshot 390 × 844 ispezionati durante la verifica. |
+
+Una trascrizione di Nagy Akos coincide con il testo atteso: non certifica l'accento o tutte le lingue. Le 47 etichette disambiguate usano il nome intero reale; caso Loh segnalato nel piano. Naturalezza estesa, pronunce native, volume nel rumore e iPhone fisico restano da ascoltare con Ale. Nessuna nuova clip o statistica inventata per riempire il silenzio.
+
+Il [dettaglio del campione precedente](densita-prima-correzioni-finali.json) resta separato; il riepilogo finale e l’integrazione sopra sono stati rieseguiti dopo le correzioni. La revisione finale ha aggiunto cinque casi: guardie delle clip gol di rimbalzo/mano sinistra, assenza di snapshot e ordine reale presa del portiere → annuncio di parata; rigore e identità del tiro restano corretti. Replay 16, adapter 14 e core 24 PASS. Build e lint locali PASS. Prove complete e otto partite demandate alla CI secondo CLAUDE; l'esito reale dell'ultimo SHA è nella PR, senza duplicare qui la simulazione completa. Nessun merge/deploy da Codex.
