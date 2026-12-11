@@ -1,0 +1,5655 @@
+{
+  "seconds": 120,
+  "method": "Stessa sequenza CPU120s,quattro regie parallele,seed privato41,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano o misura FPS iPhone",
+  "events": [
+    {
+      "time": 3000,
+      "type": "period_start",
+      "quiet": false
+    },
+    {
+      "time": 7216.666666666667,
+      "type": "sprint_won",
+      "quiet": false
+    },
+    {
+      "time": 8066.666666666667,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 9733.333333333334,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 11650,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 14383.333333333334,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 16133.333333333334,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 18033.333333333332,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 19150,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 20766.666666666668,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 22550,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 23816.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 24583.333333333332,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 25716.666666666668,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 27833.333333333332,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 29316.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 31116.666666666668,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 32400,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 34100,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 35250,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 36116.666666666664,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 37733.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 38016.666666666664,
+      "type": "shot_clock_low",
+      "quiet": false
+    },
+    {
+      "time": 38866.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 40000,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 41800,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 42516.666666666664,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 42733.333333333336,
+      "type": "post",
+      "quiet": false
+    },
+    {
+      "time": 45383.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 46616.666666666664,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 48083.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 49183.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 49966.666666666664,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 52650,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 53516.666666666664,
+      "type": "shot_beduina",
+      "quiet": false
+    },
+    {
+      "time": 53733.333333333336,
+      "type": "crossbar",
+      "quiet": false
+    },
+    {
+      "time": 57450,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 58933.333333333336,
+      "type": "exclusion",
+      "quiet": false
+    },
+    {
+      "time": 59483.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 60833.333333333336,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 63100,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 63900,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 65183.333333333336,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 66400,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 67433.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 68083.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 69583.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 70333.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 71833.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 72766.66666666667,
+      "type": "shot_clock_low",
+      "quiet": false
+    },
+    {
+      "time": 72900,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 73933.33333333333,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 76816.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 77533.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 80483.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 85433.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 85966.66666666667,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 86533.33333333333,
+      "type": "save",
+      "quiet": false
+    },
+    {
+      "time": 87083.33333333333,
+      "type": "shot_lob",
+      "quiet": false
+    },
+    {
+      "time": 87783.33333333333,
+      "type": "lead_change",
+      "quiet": false
+    },
+    {
+      "time": 93133.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 94750,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 96416.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 97950,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 98766.66666666667,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 99000,
+      "type": "post",
+      "quiet": false
+    },
+    {
+      "time": 101916.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 103533.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 104533.33333333333,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 106616.66666666667,
+      "type": "pass",
+      "quiet": true
+    },
+    {
+      "time": 108316.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 109766.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 110250,
+      "type": "ordinary_foul",
+      "quiet": false
+    },
+    {
+      "time": 111866.66666666667,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 113333.33333333333,
+      "type": "pass",
+      "quiet": false
+    },
+    {
+      "time": 113583.33333333333,
+      "type": "penalty_awarded",
+      "quiet": false
+    },
+    {
+      "time": 117200,
+      "type": "shot",
+      "quiet": false
+    },
+    {
+      "time": 117516.66666666667,
+      "type": "post",
+      "quiet": false
+    },
+    {
+      "time": 119250,
+      "type": "penalty_saved",
+      "quiet": false
+    }
+  ],
+  "previous": {
+    "calls": [
+      {
+        "time": 25766.666666666668,
+        "eventId": "match:1:14",
+        "phraseId": "w7v102_ordinary_foul_002",
+        "text": "L’arbitro fischia fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:event:14",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 29216.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 36266.666666666664,
+        "eventId": "match:1:21",
+        "phraseId": "w7v102_ordinary_foul_001",
+        "text": "Fischiato un fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:event:21",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 39616.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 59016.666666666664,
+        "eventId": "match:1:38",
+        "phraseId": "exclusion_548",
+        "text": "Fischio arbitrale, arriva un’espulsione.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "phraseEvent": "exclusion",
+        "sourceTypes": [
+          "exclusion"
+        ],
+        "duration": 1.8,
+        "playedMs": 1800,
+        "chainId": "match:1:event:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 62433.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 86766.66666666667,
+        "eventId": "match:1:58",
+        "phraseId": "save_530",
+        "text": "Si oppone il portiere!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "phraseEvent": "save",
+        "sourceTypes": [
+          "save"
+        ],
+        "duration": 1.536,
+        "playedMs": 1016.666666666657,
+        "chainId": "match:1:shot:48",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.goalkeeper.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 90033.33333333333,
+        "status": "interrupted"
+      },
+      {
+        "time": 88016.66666666667,
+        "eventId": "match:1:60",
+        "phraseId": "w7v102_goal_lead_001",
+        "text": "Gol! È la rete del vantaggio.",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "phraseEvent": "goal",
+        "sourceTypes": [
+          "lead_change",
+          "goal"
+        ],
+        "duration": 1.512,
+        "playedMs": 1512,
+        "chainId": "match:1:shot:49",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "goal.confirmed",
+          "shot.lobFlagAtRelease",
+          "shot.actualCloseRangeOrigin",
+          "shot.bounceObserved",
+          "shot.rightHandedAtRelease",
+          "goal.correctScoringTeamAndScorer",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter",
+          "history.currentMarginIsNewMaximumForTeam",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "variable.margin.resolvedForThisEvent",
+          "variable.run.resolvedForThisEvent",
+          "variable.run_goals.resolvedForThisEvent",
+          "variable.goals.resolvedForThisEvent",
+          "variable.shots.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "goal.confirmed",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96783.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 113766.66666666667,
+        "eventId": "match:1:76",
+        "phraseId": "penalty_awarded_131",
+        "text": "L’arbitro indica i cinque metri!",
+        "speaker": "play_by_play",
+        "event": "penalty_awarded",
+        "phraseEvent": "penalty_awarded",
+        "sourceTypes": [
+          "penalty_awarded"
+        ],
+        "duration": 1.752,
+        "playedMs": 1752,
+        "chainId": "match:1:event:76",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 117083.33333333333,
+        "status": "completed"
+      }
+    ],
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 6,
+    "callsPerMinute": 3,
+    "speechSeconds": 8.480666666666657,
+    "uniqueTexts": 6,
+    "nameCalls": 0,
+    "namesHeard": [],
+    "completed": 5,
+    "interrupted": 1,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "ordinary_foul": 2,
+      "exclusion": 1,
+      "save": 1,
+      "lead_change": 1,
+      "penalty_awarded": 1
+    }
+  },
+  "current": {
+    "calls": [
+      {
+        "time": 3016.6666666666665,
+        "eventId": "match:1:1",
+        "phraseId": "w7v104_period_start_play_by_play_002",
+        "text": "Si riparte per un nuovo tempo.",
+        "speaker": "play_by_play",
+        "event": "period_start",
+        "phraseEvent": "period_start",
+        "sourceTypes": [
+          "period_start"
+        ],
+        "duration": 1.392,
+        "playedMs": 1392,
+        "chainId": "match:1:event:1",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "period.newPeriodStarted",
+          "period.actualNumber",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "period.newPeriodStarted",
+          "period.actualNumber"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 8000,
+        "status": "completed"
+      },
+      {
+        "time": 7266.666666666667,
+        "eventId": "match:1:2",
+        "phraseId": "w7v104_sprint_won_play_by_play_001",
+        "text": "Pallone conquistato allo scatto.",
+        "speaker": "play_by_play",
+        "event": "sprint_won",
+        "phraseEvent": "sprint_won",
+        "sourceTypes": [
+          "sprint_won"
+        ],
+        "duration": 1.536,
+        "playedMs": 1536,
+        "chainId": "match:1:event:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 10716.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 9766.666666666666,
+        "eventId": "match:1:4",
+        "phraseId": "w7v104_pass_play_by_play_004",
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 11333.333333333334,
+        "status": "completed"
+      },
+      {
+        "time": 16266.666666666666,
+        "eventId": "match:1:7",
+        "phraseId": "w7v104_pass_play_by_play_002",
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:5",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 17733.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 22766.666666666668,
+        "eventId": "match:1:11",
+        "phraseId": "w7v104_pass_play_by_play_001",
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:9",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 24150,
+        "status": "completed"
+      },
+      {
+        "time": 25766.666666666668,
+        "eventId": "match:1:14",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_003",
+        "text": "Fallo, si riparte da qui.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:event:14",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 29216.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 28016.666666666668,
+        "eventId": "match:1:15",
+        "phraseId": "w7v104_pass_play_by_play_008",
+        "text": "La palla torna fuori.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.104,
+        "playedMs": 1104,
+        "chainId": "match:1:pass:12",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "pass.returnedOutside",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.returnedOutside"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 29433.333333333332,
+        "status": "completed"
+      },
+      {
+        "time": 34266.666666666664,
+        "eventId": "match:1:19",
+        "phraseId": "w7v104_pass_play_by_play_003",
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:16",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 35700,
+        "status": "completed"
+      },
+      {
+        "time": 36516.666666666664,
+        "eventId": "match:1:21",
+        "phraseId": "w7v102_ordinary_foul_001",
+        "text": "Fischiato un fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:event:21",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 39616.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 42016.666666666664,
+        "eventId": "match:1:26",
+        "phraseId": "w7v104_pass_play_by_play_007",
+        "text": "Riceve al centro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.056,
+        "playedMs": 1056,
+        "chainId": "match:1:pass:20",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.centerReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 43400,
+        "status": "completed"
+      },
+      {
+        "time": 44016.666666666664,
+        "eventId": "match:1:28",
+        "phraseId": "w7v104_post_hit_play_by_play_001",
+        "text": "Palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 0.864,
+        "playedMs": 864,
+        "chainId": "match:1:shot:21",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 44533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 48266.666666666664,
+        "eventId": "match:1:31",
+        "phraseId": "w7v104_pass_play_by_play_006",
+        "text": "Passaggio lungo.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.984,
+        "playedMs": 984,
+        "chainId": "match:1:pass:25",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.longConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 49683.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 53516.666666666664,
+        "eventId": "match:1:35",
+        "phraseId": "w7v104_shot_beduina_play_by_play_001",
+        "text": "Tenta la beduina.",
+        "speaker": "play_by_play",
+        "event": "shot_beduina",
+        "phraseEvent": "shot_beduina",
+        "sourceTypes": [
+          "shot_beduina",
+          "shot"
+        ],
+        "duration": 1.224,
+        "playedMs": 1224,
+        "chainId": "match:1:shot:29",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.beduina",
+          "shot.actualCloseRangeOrigin",
+          "shot.rightHandedAtRelease",
+          "beduina",
+          "shot.gestureIsBeduina",
+          "close_range",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gestureIsBeduina"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 54616.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 55516.666666666664,
+        "eventId": "match:1:36",
+        "phraseId": "w7v104_crossbar_hit_play_by_play_001",
+        "text": "Traversa!",
+        "speaker": "play_by_play",
+        "event": "crossbar",
+        "phraseEvent": "crossbar",
+        "sourceTypes": [
+          "crossbar"
+        ],
+        "duration": 0.936,
+        "playedMs": 936,
+        "chainId": "match:1:shot:29",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 55533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 59016.666666666664,
+        "eventId": "match:1:38",
+        "phraseId": "exclusion_481",
+        "text": "Il direttore di gara indica l’espulsione temporanea.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "phraseEvent": "exclusion",
+        "sourceTypes": [
+          "exclusion"
+        ],
+        "duration": 2.448,
+        "playedMs": 2448,
+        "chainId": "match:1:event:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 62433.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 62266.666666666664,
+        "eventId": "match:1:40",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_002",
+        "text": "Interviene l’arbitro. È fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.728,
+        "playedMs": 1728,
+        "chainId": "match:1:event:40",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 64333.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 64766.666666666664,
+        "eventId": "match:1:42",
+        "phraseId": "w7v104_pass_play_by_play_002",
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:33",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 65500,
+        "status": "completed"
+      },
+      {
+        "time": 69766.66666666667,
+        "eventId": "match:1:47",
+        "phraseId": "w7v104_pass_play_by_play_001",
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 71183.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 74016.66666666667,
+        "eventId": "match:1:52",
+        "phraseId": "w7v104_shot_play_by_play_001",
+        "text": "Tira!",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 0.528,
+        "playedMs": 528,
+        "chainId": "match:1:shot:42",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.rightHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 75033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 77016.66666666667,
+        "eventId": "match:1:53",
+        "phraseId": "w7v104_pass_play_by_play_004",
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:44",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 78416.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 85516.66666666667,
+        "eventId": "match:1:56",
+        "phraseId": "w7v104_pass_play_by_play_003",
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:47",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 87033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 87766.66666666667,
+        "eventId": "match:1:58",
+        "phraseId": "save_530",
+        "text": "Si oppone il portiere!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "phraseEvent": "save",
+        "sourceTypes": [
+          "save"
+        ],
+        "duration": 1.536,
+        "playedMs": 16.666666666656965,
+        "chainId": "match:1:shot:48",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.goalkeeper.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 90033.33333333333,
+        "status": "interrupted"
+      },
+      {
+        "time": 88016.66666666667,
+        "eventId": "match:1:60",
+        "phraseId": "w7v102_goal_score_001",
+        "text": "È gol! Battuto il portiere.",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "phraseEvent": "goal",
+        "sourceTypes": [
+          "lead_change",
+          "goal"
+        ],
+        "duration": 1.92,
+        "playedMs": 1920,
+        "chainId": "match:1:shot:49",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "goal.confirmed",
+          "shot.lobFlagAtRelease",
+          "shot.actualCloseRangeOrigin",
+          "shot.bounceObserved",
+          "shot.rightHandedAtRelease",
+          "goal.correctScoringTeamAndScorer",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter",
+          "history.currentMarginIsNewMaximumForTeam",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "variable.margin.resolvedForThisEvent",
+          "variable.run.resolvedForThisEvent",
+          "variable.run_goals.resolvedForThisEvent",
+          "variable.goals.resolvedForThisEvent",
+          "variable.shots.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "goal.confirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96783.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 98766.66666666667,
+        "eventId": "match:1:65",
+        "phraseId": "w7v104_shot_play_by_play_002",
+        "text": "Ci prova!",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 0.864,
+        "playedMs": 864,
+        "chainId": "match:1:shot:55",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.leftHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 99866.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 104766.66666666667,
+        "eventId": "match:1:69",
+        "phraseId": "w7v104_pass_play_by_play_005",
+        "text": "Cambia lato.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.032,
+        "playedMs": 1032,
+        "chainId": "match:1:pass:58",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.crossedWidth"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 106133.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 109766.66666666667,
+        "eventId": "match:1:72",
+        "phraseId": "w7v104_pass_play_by_play_006",
+        "text": "Passaggio lungo.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.984,
+        "playedMs": 984,
+        "chainId": "match:1:pass:61",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.longConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 111366.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 111516.66666666667,
+        "eventId": "match:1:73",
+        "phraseId": "w7v102_ordinary_foul_002",
+        "text": "L’arbitro fischia fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:event:73",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 113750,
+        "status": "completed"
+      },
+      {
+        "time": 113766.66666666667,
+        "eventId": "match:1:76",
+        "phraseId": "penalty_awarded_131",
+        "text": "L’arbitro indica i cinque metri!",
+        "speaker": "play_by_play",
+        "event": "penalty_awarded",
+        "phraseEvent": "penalty_awarded",
+        "sourceTypes": [
+          "penalty_awarded"
+        ],
+        "duration": 1.752,
+        "playedMs": 1752,
+        "chainId": "match:1:event:76",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 117083.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 117516.66666666667,
+        "eventId": "match:1:78",
+        "phraseId": "w7v104_post_hit_play_by_play_001",
+        "text": "Palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 0.864,
+        "playedMs": 864,
+        "chainId": "match:1:shot:64",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 119316.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 119266.66666666667,
+        "eventId": "match:1:79",
+        "phraseId": "w7v104_penalty_saved_play_by_play_001",
+        "text": "Rigore parato!",
+        "speaker": "play_by_play",
+        "event": "penalty_saved",
+        "phraseEvent": "penalty_saved",
+        "sourceTypes": [
+          "penalty_saved"
+        ],
+        "duration": 1.224,
+        "playedMs": 733.3333333333285,
+        "chainId": "match:1:shot:64",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld",
+          "save.heldConfirmed",
+          "shot.wasRegulationPenalty",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.goalkeeper.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "shot.wasRegulationPenalty"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 122750,
+        "status": "interrupted"
+      }
+    ],
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 30,
+    "callsPerMinute": 15,
+    "speechSeconds": 35.64599999999999,
+    "uniqueTexts": 24,
+    "nameCalls": 0,
+    "namesHeard": [],
+    "completed": 28,
+    "interrupted": 2,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 13,
+      "ordinary_foul": 4,
+      "post": 2,
+      "shot_beduina": 1,
+      "crossbar": 1,
+      "exclusion": 1,
+      "shot": 2,
+      "save": 1,
+      "lead_change": 1,
+      "penalty_awarded": 1,
+      "penalty_saved": 1
+    }
+  },
+  "expanded": {
+    "calls": [
+      {
+        "time": 3016.6666666666665,
+        "eventId": "match:1:1",
+        "phraseId": "w7v104_period_start_play_by_play_002",
+        "text": "Si riparte per un nuovo tempo.",
+        "speaker": "play_by_play",
+        "event": "period_start",
+        "phraseEvent": "period_start",
+        "sourceTypes": [
+          "period_start"
+        ],
+        "duration": 1.392,
+        "playedMs": 1392,
+        "chainId": "match:1:event:1",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "period.newPeriodStarted",
+          "period.actualNumber",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "period.newPeriodStarted",
+          "period.actualNumber"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 8000,
+        "status": "completed"
+      },
+      {
+        "time": 7266.666666666667,
+        "eventId": "match:1:2",
+        "phraseId": "w7v104_sprint_won_play_by_play_001",
+        "text": "Pallone conquistato allo scatto.",
+        "speaker": "play_by_play",
+        "event": "sprint_won",
+        "phraseEvent": "sprint_won",
+        "sourceTypes": [
+          "sprint_won"
+        ],
+        "duration": 1.536,
+        "playedMs": 1536,
+        "chainId": "match:1:event:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 10716.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 9766.666666666666,
+        "eventId": "match:1:4",
+        "phraseId": "w7v104_pass_play_by_play_001",
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 11333.333333333334,
+        "status": "completed"
+      },
+      {
+        "time": 11766.666666666666,
+        "eventId": "match:1:5",
+        "phraseId": "w7v121_name_e0614ed26f8d:pass:HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.488,
+        "playedMs": 1466.6666666666679,
+        "chainId": "match:1:pass:3",
+        "kind": "player_name",
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_4955d61c5b5148b0",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 13250,
+        "status": "interrupted"
+      },
+      {
+        "time": 16266.666666666666,
+        "eventId": "match:1:7",
+        "phraseId": "w7v104_pass_play_by_play_002",
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:5",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 17733.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 18516.666666666668,
+        "eventId": "match:1:8",
+        "phraseId": "w7v121_name_392940d5dc88:pass:ITA:p_561579055dfadae9",
+        "text": "Ferrero.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:6",
+        "kind": "player_name",
+        "subjectId": "ITA:p_561579055dfadae9",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_561579055dfadae9",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 19633.333333333332,
+        "status": "completed"
+      },
+      {
+        "time": 22766.666666666668,
+        "eventId": "match:1:11",
+        "phraseId": "w7v104_pass_play_by_play_003",
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:9",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 24150,
+        "status": "completed"
+      },
+      {
+        "time": 25016.666666666668,
+        "eventId": "match:1:13",
+        "phraseId": "w7v121_name_6d6bf3f2275f:pass:ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.104,
+        "playedMs": 1104,
+        "chainId": "match:1:pass:11",
+        "kind": "player_name",
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_cd8b769afef1996b",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 26183.333333333332,
+        "status": "completed"
+      },
+      {
+        "time": 27016.666666666668,
+        "eventId": "match:1:14",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_003",
+        "text": "Fallo, si riparte da qui.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:event:14",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 29216.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 29516.666666666668,
+        "eventId": "match:1:16",
+        "phraseId": "w7v104_pass_play_by_play_005",
+        "text": "Cambia lato.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.032,
+        "playedMs": 1032,
+        "chainId": "match:1:pass:13",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.crossedWidth"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 30916.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 31516.666666666668,
+        "eventId": "match:1:17",
+        "phraseId": "w7v121_name_0022da38fb8f:pass:ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:14",
+        "kind": "player_name",
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_da2c30aeb9fd636e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 32716.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 37766.666666666664,
+        "eventId": "match:1:22",
+        "phraseId": "w7v104_pass_play_by_play_004",
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:18",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 39333.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 39766.666666666664,
+        "eventId": "match:1:24",
+        "phraseId": "w7v121_name_c940062c3005:pass:ITA:p_1d4c42c35a972e70",
+        "text": "Carnesecchi.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.888,
+        "playedMs": 888,
+        "chainId": "match:1:pass:19",
+        "kind": "player_name",
+        "subjectId": "ITA:p_1d4c42c35a972e70",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_1d4c42c35a972e70",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 40466.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 41516.666666666664,
+        "eventId": "match:1:25",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_001",
+        "text": "C’è un fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.056,
+        "playedMs": 1056,
+        "chainId": "match:1:event:25",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 43500,
+        "status": "completed"
+      },
+      {
+        "time": 43516.666666666664,
+        "eventId": "match:1:28",
+        "phraseId": "w7v104_post_hit_play_by_play_001",
+        "text": "Palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 0.864,
+        "playedMs": 864,
+        "chainId": "match:1:shot:21",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 44533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 46766.666666666664,
+        "eventId": "match:1:30",
+        "phraseId": "w7v104_pass_play_by_play_006",
+        "text": "Passaggio lungo.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.984,
+        "playedMs": 984,
+        "chainId": "match:1:pass:24",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.longConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 48216.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 49266.666666666664,
+        "eventId": "match:1:32",
+        "phraseId": "w7v121_name_0022da38fb8f:pass:ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:26",
+        "kind": "player_name",
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_da2c30aeb9fd636e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 50783.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 52766.666666666664,
+        "eventId": "match:1:34",
+        "phraseId": "w7v104_pass_play_by_play_007",
+        "text": "Riceve al centro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.056,
+        "playedMs": 1056,
+        "chainId": "match:1:pass:28",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.centerReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 54250,
+        "status": "completed"
+      },
+      {
+        "time": 54766.666666666664,
+        "eventId": "match:1:36",
+        "phraseId": "w7v104_crossbar_hit_play_by_play_001",
+        "text": "Traversa!",
+        "speaker": "play_by_play",
+        "event": "crossbar",
+        "phraseEvent": "crossbar",
+        "sourceTypes": [
+          "crossbar"
+        ],
+        "duration": 0.936,
+        "playedMs": 936,
+        "chainId": "match:1:shot:29",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 55533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 57516.666666666664,
+        "eventId": "match:1:37",
+        "phraseId": "w7v121_name_c17068149010:pass:ITA:p_620512f49b9060b1",
+        "text": "Bruni.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.552,
+        "playedMs": 552,
+        "chainId": "match:1:pass:30",
+        "kind": "player_name",
+        "subjectId": "ITA:p_620512f49b9060b1",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_620512f49b9060b1",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 59050,
+        "status": "completed"
+      },
+      {
+        "time": 59016.666666666664,
+        "eventId": "match:1:38",
+        "phraseId": "exclusion_548",
+        "text": "Fischio arbitrale, arriva un’espulsione.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "phraseEvent": "exclusion",
+        "sourceTypes": [
+          "exclusion"
+        ],
+        "duration": 1.8,
+        "playedMs": 1800,
+        "chainId": "match:1:event:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 62433.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 61766.666666666664,
+        "eventId": "match:1:40",
+        "phraseId": "w7v102_ordinary_foul_002",
+        "text": "L’arbitro fischia fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:event:40",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 64333.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 64016.666666666664,
+        "eventId": "match:1:42",
+        "phraseId": "w7v104_pass_play_by_play_001",
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:33",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 65500,
+        "status": "completed"
+      },
+      {
+        "time": 67516.66666666667,
+        "eventId": "match:1:45",
+        "phraseId": "w7v121_name_6d6bf3f2275f:pass:ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.104,
+        "playedMs": 1104,
+        "chainId": "match:1:pass:36",
+        "kind": "player_name",
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_cd8b769afef1996b",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 69033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 69766.66666666667,
+        "eventId": "match:1:47",
+        "phraseId": "w7v104_pass_play_by_play_003",
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 71183.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 73016.66666666667,
+        "eventId": "match:1:51",
+        "phraseId": "w7v121_name_392940d5dc88:pass:ITA:p_561579055dfadae9",
+        "text": "Ferrero.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:41",
+        "kind": "player_name",
+        "subjectId": "ITA:p_561579055dfadae9",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_561579055dfadae9",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 74500,
+        "status": "completed"
+      },
+      {
+        "time": 77016.66666666667,
+        "eventId": "match:1:53",
+        "phraseId": "w7v104_pass_play_by_play_002",
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:44",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 78416.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 80516.66666666667,
+        "eventId": "match:1:55",
+        "phraseId": "w7v121_name_843326f07ab3:pass:HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.08,
+        "playedMs": 1080,
+        "chainId": "match:1:pass:46",
+        "kind": "player_name",
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_e16a3d29cfdbd18f",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 82083.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 85516.66666666667,
+        "eventId": "match:1:56",
+        "phraseId": "w7v121_name_f90deb4e461d:pass:HUN:p_7ccf33569014803c",
+        "text": "Batizi.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.768,
+        "playedMs": 768,
+        "chainId": "match:1:pass:47",
+        "kind": "player_name",
+        "subjectId": "HUN:p_7ccf33569014803c",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_7ccf33569014803c",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 87033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 87266.66666666667,
+        "eventId": "match:1:58",
+        "phraseId": "w7v104_save_play_by_play_003",
+        "text": "C’è la parata!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "phraseEvent": "save",
+        "sourceTypes": [
+          "save"
+        ],
+        "duration": 0.96,
+        "playedMs": 516.666666666657,
+        "chainId": "match:1:shot:48",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.goalkeeper.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 90033.33333333333,
+        "status": "interrupted"
+      },
+      {
+        "time": 88016.66666666667,
+        "eventId": "match:1:60",
+        "phraseId": "w7v102_goal_lead_001",
+        "text": "Gol! È la rete del vantaggio.",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "phraseEvent": "goal",
+        "sourceTypes": [
+          "lead_change",
+          "goal"
+        ],
+        "duration": 1.512,
+        "playedMs": 1512,
+        "chainId": "match:1:shot:49",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "goal.confirmed",
+          "shot.lobFlagAtRelease",
+          "shot.actualCloseRangeOrigin",
+          "shot.bounceObserved",
+          "shot.rightHandedAtRelease",
+          "goal.correctScoringTeamAndScorer",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter",
+          "history.currentMarginIsNewMaximumForTeam",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "variable.margin.resolvedForThisEvent",
+          "variable.run.resolvedForThisEvent",
+          "variable.run_goals.resolvedForThisEvent",
+          "variable.goals.resolvedForThisEvent",
+          "variable.shots.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "goal.confirmed",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96783.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 93266.66666666667,
+        "eventId": "match:1:61",
+        "phraseId": "w7v104_pass_play_by_play_004",
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.128,
+        "playedMs": 1128,
+        "chainId": "match:1:pass:51",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 94733.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 95266.66666666667,
+        "eventId": "match:1:62",
+        "phraseId": "w7v121_name_0022da38fb8f:pass:ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:52",
+        "kind": "player_name",
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_da2c30aeb9fd636e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96350,
+        "status": "completed"
+      },
+      {
+        "time": 98766.66666666667,
+        "eventId": "match:1:65",
+        "phraseId": "w7v104_shot_play_by_play_002",
+        "text": "Ci prova!",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 0.864,
+        "playedMs": 864,
+        "chainId": "match:1:shot:55",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.leftHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 99866.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 102016.66666666667,
+        "eventId": "match:1:67",
+        "phraseId": "w7v121_name_b8a64482815a:pass:HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:pass:56",
+        "kind": "player_name",
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_9efc4284b6e6032e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 103516.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 104766.66666666667,
+        "eventId": "match:1:69",
+        "phraseId": "w7v104_pass_play_by_play_006",
+        "text": "Passaggio lungo.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.984,
+        "playedMs": 984,
+        "chainId": "match:1:pass:58",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.longConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 106133.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 108516.66666666667,
+        "eventId": "match:1:71",
+        "phraseId": "w7v121_name_843326f07ab3:pass:HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.08,
+        "playedMs": 1080,
+        "chainId": "match:1:pass:60",
+        "kind": "player_name",
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_e16a3d29cfdbd18f",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 109916.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 110516.66666666667,
+        "eventId": "match:1:73",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_002",
+        "text": "Interviene l’arbitro. È fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.728,
+        "playedMs": 1728,
+        "chainId": "match:1:event:73",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 113750,
+        "status": "completed"
+      },
+      {
+        "time": 113516.66666666667,
+        "eventId": "match:1:75",
+        "phraseId": "w7v104_pass_play_by_play_005",
+        "text": "Cambia lato.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.032,
+        "playedMs": 1032,
+        "chainId": "match:1:pass:63",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.crossedWidth"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 114933.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 114766.66666666667,
+        "eventId": "match:1:76",
+        "phraseId": "penalty_awarded_132",
+        "text": "Ci sarà un tiro di rigore.",
+        "speaker": "play_by_play",
+        "event": "penalty_awarded",
+        "phraseEvent": "penalty_awarded",
+        "sourceTypes": [
+          "penalty_awarded"
+        ],
+        "duration": 1.32,
+        "playedMs": 1320,
+        "chainId": "match:1:event:76",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 117083.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 117266.66666666667,
+        "eventId": "match:1:77",
+        "phraseId": "w7v104_shot_play_by_play_001",
+        "text": "Tira!",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 0.528,
+        "playedMs": 528,
+        "chainId": "match:1:shot:64",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.wasRegulationPenalty",
+          "shot.leftHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 118300,
+        "status": "completed"
+      },
+      {
+        "time": 118766.66666666667,
+        "eventId": "match:1:78",
+        "phraseId": "w7v104_post_hit_play_by_play_001",
+        "text": "Palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 0.864,
+        "playedMs": 483.3333333333285,
+        "chainId": "match:1:shot:64",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 119316.66666666667,
+        "status": "interrupted"
+      }
+    ],
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 42,
+    "callsPerMinute": 21,
+    "speechSeconds": 46.02666666666665,
+    "uniqueTexts": 30,
+    "nameCalls": 14,
+    "namesHeard": [
+      {
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos."
+      },
+      {
+        "subjectId": "ITA:p_561579055dfadae9",
+        "text": "Ferrero."
+      },
+      {
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta."
+      },
+      {
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani."
+      },
+      {
+        "subjectId": "ITA:p_1d4c42c35a972e70",
+        "text": "Carnesecchi."
+      },
+      {
+        "subjectId": "ITA:p_620512f49b9060b1",
+        "text": "Bruni."
+      },
+      {
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam."
+      },
+      {
+        "subjectId": "HUN:p_7ccf33569014803c",
+        "text": "Batizi."
+      },
+      {
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel."
+      }
+    ],
+    "completed": 39,
+    "interrupted": 3,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 27,
+      "ordinary_foul": 4,
+      "post": 2,
+      "crossbar": 1,
+      "exclusion": 1,
+      "save": 1,
+      "lead_change": 1,
+      "shot": 2,
+      "penalty_awarded": 1
+    },
+    "manifestClips": 118,
+    "namedSubjects": 28
+  },
+  "repertoire": {
+    "calls": [
+      {
+        "time": 3016.6666666666665,
+        "eventId": "match:1:1",
+        "phraseId": "w7v122_tempo_inizio_03",
+        "text": "Via al nuovo tempo di gioco.",
+        "speaker": "play_by_play",
+        "event": "period_start",
+        "phraseEvent": "period_start",
+        "sourceTypes": [
+          "period_start"
+        ],
+        "duration": 1.152,
+        "playedMs": 1152,
+        "chainId": "match:1:event:1",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "period.newPeriodStarted",
+          "period.actualNumber",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "period.newPeriodStarted",
+          "period.actualNumber"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 8000,
+        "status": "completed"
+      },
+      {
+        "time": 7266.666666666667,
+        "eventId": "match:1:2",
+        "phraseId": "w7v122_scatto_preso_04",
+        "text": "È assegnato il pallone d’apertura.",
+        "speaker": "play_by_play",
+        "event": "sprint_won",
+        "phraseEvent": "sprint_won",
+        "sourceTypes": [
+          "sprint_won"
+        ],
+        "duration": 1.56,
+        "playedMs": 1560,
+        "chainId": "match:1:event:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sprint.possessionWinnerConfirmed",
+          "period.openingSprint"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 10716.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 9766.666666666666,
+        "eventId": "match:1:4",
+        "phraseId": "w7v104_pass_play_by_play_001",
+        "text": "Fa girare la palla.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.2,
+        "playedMs": 1200,
+        "chainId": "match:1:pass:2",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 11333.333333333334,
+        "status": "completed"
+      },
+      {
+        "time": 11766.666666666666,
+        "eventId": "match:1:5",
+        "phraseId": "w7v121_name_e0614ed26f8d:pass:HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.488,
+        "playedMs": 1466.6666666666679,
+        "chainId": "match:1:pass:3",
+        "kind": "player_name",
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_4955d61c5b5148b0",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 13250,
+        "status": "interrupted"
+      },
+      {
+        "time": 16266.666666666666,
+        "eventId": "match:1:7",
+        "phraseId": "w7v104_pass_play_by_play_003",
+        "text": "Prosegue la circolazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:pass:5",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 17733.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 18516.666666666668,
+        "eventId": "match:1:8",
+        "phraseId": "w7v121_name_392940d5dc88:pass:ITA:p_561579055dfadae9",
+        "text": "Ferrero.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:6",
+        "kind": "player_name",
+        "subjectId": "ITA:p_561579055dfadae9",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_561579055dfadae9",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 19633.333333333332,
+        "status": "completed"
+      },
+      {
+        "time": 22766.666666666668,
+        "eventId": "match:1:11",
+        "phraseId": "w7v122_pass_generico_04",
+        "text": "La palla arriva al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.392,
+        "playedMs": 1392,
+        "chainId": "match:1:pass:9",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 24150,
+        "status": "completed"
+      },
+      {
+        "time": 25016.666666666668,
+        "eventId": "match:1:13",
+        "phraseId": "w7v121_name_6d6bf3f2275f:pass:ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.104,
+        "playedMs": 1104,
+        "chainId": "match:1:pass:11",
+        "kind": "player_name",
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_cd8b769afef1996b",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 26183.333333333332,
+        "status": "completed"
+      },
+      {
+        "time": 27016.666666666668,
+        "eventId": "match:1:14",
+        "phraseId": "w7v122_fallo_semplice_10",
+        "text": "Fischio arbitrale su questa azione.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.872,
+        "playedMs": 1872,
+        "chainId": "match:1:event:14",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 29216.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 29766.666666666668,
+        "eventId": "match:1:16",
+        "phraseId": "w7v122_pass_cambio_lato_02",
+        "text": "Si sposta il gioco sul lato opposto.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.464,
+        "playedMs": 1464,
+        "chainId": "match:1:pass:13",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.crossedWidth"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 30916.666666666668,
+        "status": "completed"
+      },
+      {
+        "time": 32516.666666666668,
+        "eventId": "match:1:18",
+        "phraseId": "w7v121_name_c940062c3005:pass:ITA:p_1d4c42c35a972e70",
+        "text": "Carnesecchi.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.888,
+        "playedMs": 888,
+        "chainId": "match:1:pass:15",
+        "kind": "player_name",
+        "subjectId": "ITA:p_1d4c42c35a972e70",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_1d4c42c35a972e70",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 34000,
+        "status": "completed"
+      },
+      {
+        "time": 35266.666666666664,
+        "eventId": "match:1:20",
+        "phraseId": "w7v104_pass_play_by_play_002",
+        "text": "Si appoggia al compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:pass:17",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 36850,
+        "status": "completed"
+      },
+      {
+        "time": 37766.666666666664,
+        "eventId": "match:1:22",
+        "phraseId": "w7v121_name_0022da38fb8f:pass:ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:18",
+        "kind": "player_name",
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_da2c30aeb9fd636e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 39333.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 40016.666666666664,
+        "eventId": "match:1:25",
+        "phraseId": "w7v104_ordinary_foul_play_by_play_001",
+        "text": "C’è un fallo.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.056,
+        "playedMs": 1056,
+        "chainId": "match:1:event:25",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 43500,
+        "status": "completed"
+      },
+      {
+        "time": 42016.666666666664,
+        "eventId": "match:1:26",
+        "phraseId": "w7v122_pass_centro_02",
+        "text": "Servito il riferimento davanti alla porta.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.68,
+        "playedMs": 1680,
+        "chainId": "match:1:pass:20",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.centerReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 43400,
+        "status": "completed"
+      },
+      {
+        "time": 44516.666666666664,
+        "eventId": "match:1:28",
+        "phraseId": "w7v122_palo_01",
+        "text": "Pallone sul palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:shot:21",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 44533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 48266.666666666664,
+        "eventId": "match:1:31",
+        "phraseId": "w7v122_pass_lungo_02",
+        "text": "Passaggio da lontano, ricezione completata.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.92,
+        "playedMs": 1920,
+        "chainId": "match:1:pass:25",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.longConfirmed"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 49683.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 51016.666666666664,
+        "eventId": "match:1:33",
+        "phraseId": "w7v121_name_17a57c32279b:pass:ITA:p_fd84d8ffa43f6538",
+        "text": "Cassia.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.84,
+        "playedMs": 840,
+        "chainId": "match:1:pass:27",
+        "kind": "player_name",
+        "subjectId": "ITA:p_fd84d8ffa43f6538",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_fd84d8ffa43f6538",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 51566.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 53516.666666666664,
+        "eventId": "match:1:35",
+        "phraseId": "w7v104_shot_beduina_play_by_play_001",
+        "text": "Tenta la beduina.",
+        "speaker": "play_by_play",
+        "event": "shot_beduina",
+        "phraseEvent": "shot_beduina",
+        "sourceTypes": [
+          "shot_beduina",
+          "shot"
+        ],
+        "duration": 1.224,
+        "playedMs": 1224,
+        "chainId": "match:1:shot:29",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.beduina",
+          "shot.actualCloseRangeOrigin",
+          "shot.rightHandedAtRelease",
+          "beduina",
+          "shot.gestureIsBeduina",
+          "close_range",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gestureIsBeduina"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 54616.666666666664,
+        "status": "completed"
+      },
+      {
+        "time": 55516.666666666664,
+        "eventId": "match:1:36",
+        "phraseId": "w7v104_crossbar_hit_play_by_play_001",
+        "text": "Traversa!",
+        "speaker": "play_by_play",
+        "event": "crossbar",
+        "phraseEvent": "crossbar",
+        "sourceTypes": [
+          "crossbar"
+        ],
+        "duration": 0.936,
+        "playedMs": 936,
+        "chainId": "match:1:shot:29",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 55533.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 57516.666666666664,
+        "eventId": "match:1:37",
+        "phraseId": "w7v122_pass_generico_01",
+        "text": "Il passaggio trova il compagno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.44,
+        "playedMs": 1440,
+        "chainId": "match:1:pass:30",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 59050,
+        "status": "completed"
+      },
+      {
+        "time": 59766.666666666664,
+        "eventId": "match:1:38",
+        "phraseId": "exclusion_481",
+        "text": "Il direttore di gara indica l’espulsione temporanea.",
+        "speaker": "play_by_play",
+        "event": "exclusion",
+        "phraseEvent": "exclusion",
+        "sourceTypes": [
+          "exclusion"
+        ],
+        "duration": 2.448,
+        "playedMs": 2448,
+        "chainId": "match:1:event:38",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 62433.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 63016.666666666664,
+        "eventId": "match:1:40",
+        "phraseId": "w7v122_fallo_semplice_06",
+        "text": "Il direttore di gara fischia.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.272,
+        "playedMs": 1272,
+        "chainId": "match:1:event:40",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 64333.333333333336,
+        "status": "completed"
+      },
+      {
+        "time": 67516.66666666667,
+        "eventId": "match:1:45",
+        "phraseId": "w7v122_pass_circolazione_03",
+        "text": "Si prosegue con gli scambi.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.152,
+        "playedMs": 1152,
+        "chainId": "match:1:pass:36",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 69033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 69766.66666666667,
+        "eventId": "match:1:47",
+        "phraseId": "w7v121_name_17a57c32279b:pass:ITA:p_fd84d8ffa43f6538",
+        "text": "Cassia.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.84,
+        "playedMs": 840,
+        "chainId": "match:1:pass:38",
+        "kind": "player_name",
+        "subjectId": "ITA:p_fd84d8ffa43f6538",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_fd84d8ffa43f6538",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 71183.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 72766.66666666667,
+        "eventId": "match:1:50",
+        "phraseId": "w7v122_possesso_breve_04",
+        "text": "Attenzione al tempo dell’azione.",
+        "speaker": "play_by_play",
+        "event": "shot_clock_low",
+        "phraseEvent": "shot_clock_low",
+        "sourceTypes": [
+          "shot_clock_low"
+        ],
+        "duration": 1.368,
+        "playedMs": 1368,
+        "chainId": "match:1:event:50",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "game.livePlay",
+          "shotClock.positiveAndBelowConfiguredThreshold",
+          "variable.team.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "game.livePlay",
+          "shotClock.positiveAndBelowConfiguredThreshold"
+        ],
+        "phase": "live",
+        "evenStrength": false,
+        "expiresAt": 73266.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 77016.66666666667,
+        "eventId": "match:1:53",
+        "phraseId": "w7v121_name_85c71495f955:pass:HUN:p_03529c53b86d944b",
+        "text": "Burian.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.696,
+        "playedMs": 696,
+        "chainId": "match:1:pass:44",
+        "kind": "player_name",
+        "subjectId": "HUN:p_03529c53b86d944b",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_03529c53b86d944b",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 78416.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 78516.66666666667,
+        "eventId": "match:1:54",
+        "phraseId": "w7v122_pass_perimetro_02",
+        "text": "Un appoggio sul perimetro.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:pass:45",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 79133.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 85516.66666666667,
+        "eventId": "match:1:56",
+        "phraseId": "w7v121_name_f90deb4e461d:pass:HUN:p_7ccf33569014803c",
+        "text": "Batizi.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.768,
+        "playedMs": 768,
+        "chainId": "match:1:pass:47",
+        "kind": "player_name",
+        "subjectId": "HUN:p_7ccf33569014803c",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_7ccf33569014803c",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.centerReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 87033.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 87266.66666666667,
+        "eventId": "match:1:58",
+        "phraseId": "w7v122_save_generica_06",
+        "text": "Niente rete, il portiere si oppone!",
+        "speaker": "play_by_play",
+        "event": "save",
+        "phraseEvent": "save",
+        "sourceTypes": [
+          "save"
+        ],
+        "duration": 1.56,
+        "playedMs": 516.666666666657,
+        "chainId": "match:1:shot:48",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.goalkeeper.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history"
+        ],
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 90033.33333333333,
+        "status": "interrupted"
+      },
+      {
+        "time": 88016.66666666667,
+        "eventId": "match:1:60",
+        "phraseId": "w7v122_goal_vantaggio_03",
+        "text": "È dentro, ora conduce!",
+        "speaker": "play_by_play",
+        "event": "lead_change",
+        "phraseEvent": "lead_change",
+        "sourceTypes": [
+          "lead_change",
+          "goal"
+        ],
+        "duration": 1.608,
+        "playedMs": 1608,
+        "chainId": "match:1:shot:49",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "goal.confirmed",
+          "shot.lobFlagAtRelease",
+          "shot.actualCloseRangeOrigin",
+          "shot.bounceObserved",
+          "shot.rightHandedAtRelease",
+          "goal.correctScoringTeamAndScorer",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter",
+          "history.currentMarginIsNewMaximumForTeam",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "variable.margin.resolvedForThisEvent",
+          "variable.run.resolvedForThisEvent",
+          "variable.run_goals.resolvedForThisEvent",
+          "variable.goals.resolvedForThisEvent",
+          "variable.shots.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "goal.confirmed",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96783.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 93266.66666666667,
+        "eventId": "match:1:61",
+        "phraseId": "w7v122_pass_generico_06",
+        "text": "Il passaggio va a destinazione.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.344,
+        "playedMs": 1344,
+        "chainId": "match:1:pass:51",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 94733.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 95516.66666666667,
+        "eventId": "match:1:62",
+        "phraseId": "w7v121_name_0022da38fb8f:pass:ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 0.912,
+        "playedMs": 912,
+        "chainId": "match:1:pass:52",
+        "kind": "player_name",
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "ITA:p_da2c30aeb9fd636e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 96350,
+        "status": "completed"
+      },
+      {
+        "time": 98766.66666666667,
+        "eventId": "match:1:65",
+        "phraseId": "w7v121_name_a08a8c835ba9:shot:ITA:p_8ffeda23a9878d1a",
+        "text": "Gianazza.",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 1.008,
+        "playedMs": 1008,
+        "chainId": "match:1:shot:55",
+        "kind": "player_name",
+        "subjectId": "ITA:p_8ffeda23a9878d1a",
+        "subjectRole": "shooter",
+        "frozenSubjectId": "ITA:p_8ffeda23a9878d1a",
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.leftHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 99866.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 102016.66666666667,
+        "eventId": "match:1:67",
+        "phraseId": "w7v121_name_b8a64482815a:pass:HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.248,
+        "playedMs": 1248,
+        "chainId": "match:1:pass:56",
+        "kind": "player_name",
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_9efc4284b6e6032e",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 103516.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 104016.66666666667,
+        "eventId": "match:1:68",
+        "phraseId": "w7v122_pass_perimetro_03",
+        "text": "Si lavora fuori, passaggio completato.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.824,
+        "playedMs": 1824,
+        "chainId": "match:1:pass:57",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 105133.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 108516.66666666667,
+        "eventId": "match:1:71",
+        "phraseId": "w7v121_name_843326f07ab3:pass:HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.08,
+        "playedMs": 1080,
+        "chainId": "match:1:pass:60",
+        "kind": "player_name",
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "subjectRole": "receiver",
+        "frozenSubjectId": "HUN:p_e16a3d29cfdbd18f",
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.longConfirmed",
+          "pass.crossedWidth",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 109916.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 110516.66666666667,
+        "eventId": "match:1:73",
+        "phraseId": "w7v122_fallo_semplice_09",
+        "text": "È segnalata un’irregolarità.",
+        "speaker": "play_by_play",
+        "event": "ordinary_foul",
+        "phraseEvent": "ordinary_foul",
+        "sourceTypes": [
+          "ordinary_foul"
+        ],
+        "duration": 1.416,
+        "playedMs": 1416,
+        "chainId": "match:1:event:73",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 113750,
+        "status": "completed"
+      },
+      {
+        "time": 112766.66666666667,
+        "eventId": "match:1:74",
+        "phraseId": "w7v122_pass_perimetro_01",
+        "text": "La ricezione tiene il gioco all’esterno.",
+        "speaker": "play_by_play",
+        "event": "pass",
+        "phraseEvent": "pass",
+        "sourceTypes": [
+          "pass"
+        ],
+        "duration": 1.896,
+        "playedMs": 1896,
+        "chainId": "match:1:pass:62",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.circulationEstablished",
+          "pass.perimeterReception",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.receiver.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 113466.66666666667,
+        "status": "completed"
+      },
+      {
+        "time": 114766.66666666667,
+        "eventId": "match:1:76",
+        "phraseId": "penalty_awarded_132",
+        "text": "Ci sarà un tiro di rigore.",
+        "speaker": "play_by_play",
+        "event": "penalty_awarded",
+        "phraseEvent": "penalty_awarded",
+        "sourceTypes": [
+          "penalty_awarded"
+        ],
+        "duration": 1.32,
+        "playedMs": 1320,
+        "chainId": "match:1:event:76",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "penalty.officiallyAwarded",
+          "penalty.attackingTeamAndVictimVerified"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 117083.33333333333,
+        "status": "completed"
+      },
+      {
+        "time": 117266.66666666667,
+        "eventId": "match:1:77",
+        "phraseId": "w7v121_name_85c71495f955:shot:HUN:p_03529c53b86d944b",
+        "text": "Burian.",
+        "speaker": "play_by_play",
+        "event": "shot",
+        "phraseEvent": "shot",
+        "sourceTypes": [
+          "shot"
+        ],
+        "duration": 0.696,
+        "playedMs": 696,
+        "chainId": "match:1:shot:64",
+        "kind": "player_name",
+        "subjectId": "HUN:p_03529c53b86d944b",
+        "subjectRole": "shooter",
+        "frozenSubjectId": "HUN:p_03529c53b86d944b",
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot",
+          "shot.gesture.shot",
+          "shot.wasRegulationPenalty",
+          "shot.leftHandedAtRelease",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 118300,
+        "status": "completed"
+      },
+      {
+        "time": 118766.66666666667,
+        "eventId": "match:1:78",
+        "phraseId": "w7v122_palo_03",
+        "text": "Toccato il palo!",
+        "speaker": "play_by_play",
+        "event": "post",
+        "phraseEvent": "post",
+        "sourceTypes": [
+          "post"
+        ],
+        "duration": 0.792,
+        "playedMs": 483.3333333333285,
+        "chainId": "match:1:shot:64",
+        "kind": null,
+        "subjectId": null,
+        "subjectRole": null,
+        "frozenSubjectId": null,
+        "identityFrozen": true,
+        "facts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart",
+          "variable.team.resolvedForThisEvent",
+          "variable.player.resolvedForThisEvent",
+          "variable.score.resolvedForThisEvent",
+          "variable.period.resolvedForThisEvent",
+          "variable.seconds_left.resolvedForThisEvent",
+          "variable.shot_clock.resolvedForThisEvent",
+          "full_history",
+          "team_leading",
+          "score.teamLeading",
+          "one_goal_gap"
+        ],
+        "requiredFacts": [
+          "shot.actualGoalFrameContact",
+          "contact.correctGoalFramePart"
+        ],
+        "phase": "live",
+        "evenStrength": true,
+        "expiresAt": 119316.66666666667,
+        "status": "interrupted"
+      }
+    ],
+    "peak": 1,
+    "overlaps": 0,
+    "missing": [],
+    "spoken": 42,
+    "callsPerMinute": 21,
+    "speechSeconds": 52.266666666666644,
+    "uniqueTexts": 39,
+    "nameCalls": 14,
+    "namesHeard": [
+      {
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos."
+      },
+      {
+        "subjectId": "ITA:p_561579055dfadae9",
+        "text": "Ferrero."
+      },
+      {
+        "subjectId": "ITA:p_cd8b769afef1996b",
+        "text": "Iocchi Gratta."
+      },
+      {
+        "subjectId": "ITA:p_1d4c42c35a972e70",
+        "text": "Carnesecchi."
+      },
+      {
+        "subjectId": "ITA:p_da2c30aeb9fd636e",
+        "text": "Alesiani."
+      },
+      {
+        "subjectId": "ITA:p_fd84d8ffa43f6538",
+        "text": "Cassia."
+      },
+      {
+        "subjectId": "HUN:p_03529c53b86d944b",
+        "text": "Burian."
+      },
+      {
+        "subjectId": "HUN:p_7ccf33569014803c",
+        "text": "Batizi."
+      },
+      {
+        "subjectId": "ITA:p_8ffeda23a9878d1a",
+        "text": "Gianazza."
+      },
+      {
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel."
+      },
+      {
+        "subjectId": "HUN:p_e16a3d29cfdbd18f",
+        "text": "Nagy Adam."
+      }
+    ],
+    "completed": 39,
+    "interrupted": 3,
+    "analystCalls": 0,
+    "analystShare": 0,
+    "analystLiveEvenStrength": 0,
+    "expiredStarts": 0,
+    "byEvent": {
+      "period_start": 1,
+      "sprint_won": 1,
+      "pass": 25,
+      "ordinary_foul": 4,
+      "post": 2,
+      "shot_beduina": 1,
+      "crossbar": 1,
+      "exclusion": 1,
+      "shot_clock_low": 1,
+      "save": 1,
+      "lead_change": 1,
+      "shot": 2,
+      "penalty_awarded": 1
+    },
+    "manifestClips": 418,
+    "namedSubjects": 28
+  },
+  "score": [
+    0,
+    1
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseCommit": "e5b0adb",
-  "status": "proposal-not-audio",
+  "status": "recorded-audio-integrated",
   "before": {
     "recordedPhrases": 90,
     "nameClips": 477,

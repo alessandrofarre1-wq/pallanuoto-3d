@@ -26,13 +26,19 @@
     "runtimeEligible": false
   },
   "runtimePackageReplaced": true,
-  "runtimeManifest": "../../src/telecronaca/dati/audio-v121.json",
+  "runtimeManifest": "../../src/telecronaca/dati/audio-v122.json",
   "massPaidGenerationApproved": false,
   "approvedProductionBatches": [
     {
       "id": "v121",
       "total": 509,
       "approval": "approvazione-v121.json",
+      "unlimitedApproval": false
+    },
+    {
+      "id": "v122",
+      "total": 300,
+      "approval": "approvazione-v122.json",
       "unlimitedApproval": false
     }
   ]

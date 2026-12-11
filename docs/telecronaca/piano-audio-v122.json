@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "version": "v122-proposta",
-  "status": "awaiting-new-audio-approval",
+  "version": "v122",
+  "status": "authorized-audio-plan",
   "purpose": "300 nuove frasi intere; conservare i 90 testi registrati e i 477 nomi. Non è un manifest runtime.",
   "model": "google/gemini-3.8-flash-tts",
   "language": "it",
   "source": "docs/telecronaca/repertorio-v122.json",
-  "sourceSha256": "5779050275100388fcf4bf7250b527c95d38cc498a12f904f9b9fa5626b541e3",
+  "sourceSha256": "7fe3d491bb7fbeac95039ff6c2f0fe860db273960c79abdaa30ce03d46d219ac",
   "generation": {
-    "approvedForGeneration": false,
-    "approvalFile": null,
+    "approvedForGeneration": true,
+    "approvalFile": "docs/telecronaca/approvazione-v122.json",
     "providerRequestsByThisTool": 0,
     "previous509ApprovalApplies": false,
     "speakers": {
@@ -24,7 +24,6 @@
       "listening"
     ],
     "activationBlockedUntil": [
-      "Nuova approvazione del lotto",
       "Asset reali importati e controllati",
       "Cache entro 24 MiB con l’intero repertorio",
       "Integrazione e CI sull’ultimo commit"

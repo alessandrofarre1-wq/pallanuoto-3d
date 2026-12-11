@@ -1,6 +1,8 @@
-## Proposta successiva — repertorio da registrare
+## Incremento v1.22 — implementato nel ramo
 
-[300 nuove frasi pronte per revisione e registrazione](repertorio-v122.md): 239 Algieba e 61 Orus, 80 gruppi con condizioni esplicite; 390 frasi previste e 477 cognomi conservati. I 33 tipi attualmente emessi avrebbero copertura diretta; gli altri temi dell’archivio restano distinti. **Non è una release: audio nuovo non autorizzato/generato, runtime ancora v1.21 con 90 frasi.** Piano deterministico e 7 gruppi di verifica editoriale PASS, lint PASS. Per attivare: consenso al nuovo lotto, cache con ricambio entro 24 MiB, importazione degli asset reali, ascolto e integrazione/CI sul nuovo commit. La versione della prossima PR va assegnata dal main effettivo, conservando gli ID dell’edizione.
+300 nuove clip autorizzate e importate: **390 frasi registrate**, 477 nomi riusati, 80 nuovi gruppi di alternative e tutti i 33 tipi oggi emessi coperti direttamente. Cache rotante entro 24 MiB PCM / 12 MiB compressi; candidato fermo durante warm, nessuna rete da play. Lint/build/mirate e browser PASS, esito CI sull’ultimo commit nella PR. [Rapporto](../versioni/v122-telecronaca-repertorio.md), [verifiche per fase](../verifiche/v122/README.md).
+
+Archivio editoriale più catalogo attivo: **1.389 testi distinti**, ancora 911 verso circa 2.300. Non equivalgono a 1.389 registrazioni; nomi separati. Restano ascolto esteso, pronunce native/iPhone e collegamenti osservativi per tattica, competizioni e altri temi dei 174. Nuove produzioni richiedono consenso specifico; non alterare gameplay per provocare battute. Le sezioni sotto sono storiche.
 
 ## Incremento v1.21 — completato nel ramo
 

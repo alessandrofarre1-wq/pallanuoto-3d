@@ -35,7 +35,16 @@ export async function prepareRepertoire() {
   const baseBytes = await readFile(new URL(source.sourceCatalog, root));
   assert.equal(createHash('sha256').update(baseBytes).digest('hex'), source.sourceSha256);
   assert.equal(source.phrases.length, 300);
-  assert.equal(source.newPaidAudioApproved, false);
+  const approvalPath = 'docs/telecronaca/approvazione-v122.json';
+  const approval = await json(approvalPath).catch(e => { if (e.code === 'ENOENT') return null; throw e; });
+  const authorized = !!approval;
+  assert.equal(source.newPaidAudioApproved, authorized);
+  if (approval) {
+    assert.equal(approval.maximumClips, 300);
+    assert.equal(approval.phrasesSha256, createHash('sha256').update(JSON.stringify(source.phrases)).digest('hex'));
+    assert.deepEqual(approval.voices, voices);
+    assert.equal(approval.unlimitedOrFutureProductionApproved, false);
+  }
   const baseFamily = (event, speaker) => base.phrases.find(p => p.event === event && p.speaker === speaker)?.family;
   const clips = source.phrases.map(p => ({
     ...p, phraseId: p.id, voice: voices[p.speaker], intensity: emotionalGoal(p) ? 'high' : p.speaker === 'analyst' || p.event === 'pass' ? 'low' : 'medium',
@@ -48,14 +57,14 @@ export async function prepareRepertoire() {
   const spoken = sum(clips.map(c => count(c.text)));
   const prepared = sum(clips.map(c => count(c.generationInput.prompt) + count(c.generationInput.style_instructions)));
   const plan = {
-    schemaVersion: 1, version: 'v122-proposta', status: 'awaiting-new-audio-approval',
+    schemaVersion: 1, version: 'v122', status: authorized ? 'authorized-audio-plan' : 'awaiting-new-audio-approval',
     purpose: '300 nuove frasi intere; conservare i 90 testi registrati e i 477 nomi. Non è un manifest runtime.',
     model: 'google/gemini-3.8-flash-tts', language: 'it', source: sourcePath,
     sourceSha256: createHash('sha256').update(sourceBytes).digest('hex'),
-    generation: { approvedForGeneration: false, approvalFile: null, providerRequestsByThisTool: 0,
+    generation: { approvedForGeneration: authorized, approvalFile: authorized ? approvalPath : null, providerRequestsByThisTool: 0,
       previous509ApprovalApplies: false, speakers: voices,
       measureAfterGeneration: ['duration', 'bytes', 'sha256', 'spoken-text-correspondence', 'listening'],
-      activationBlockedUntil: ['Nuova approvazione del lotto', 'Asset reali importati e controllati', 'Cache entro 24 MiB con l’intero repertorio', 'Integrazione e CI sull’ultimo commit'],
+      activationBlockedUntil: [...(authorized ? [] : ['Nuova approvazione del lotto']), 'Asset reali importati e controllati', 'Cache entro 24 MiB con l’intero repertorio', 'Integrazione e CI sull’ultimo commit'],
     },
     metrics: { clips: clips.length, spokenCharacters: spoken, promptAndStyleCharacters: prepared,
       publicListPrice: { checked: '2026-12-11', usdPer1000Characters: 0.045 },
@@ -81,8 +90,10 @@ export async function prepareRepertoire() {
   }));
   assert.ok(groups.every(g => g.guardSets === 1), 'Le varianti intercambiabili devono avere le stesse guardie');
   const estimatedNewSeconds = sum(clips.map(p => Math.max(0.7, words(p.text) / (p.speaker === 'analyst' ? 185 : 190) * 60)));
+  const importedAudio = await json('src/telecronaca/dati/audio-v122.json').catch(e => { if (e.code === 'ENOENT') return null; throw e; });
+  const audioIntegrated = importedAudio?.clips?.length === 390;
   const report = {
-    schemaVersion: 1, baseCommit: source.baseCommit, status: 'proposal-not-audio',
+    schemaVersion: 1, baseCommit: source.baseCommit, status: audioIntegrated ? 'recorded-audio-integrated' : 'proposal-not-audio',
     before: { recordedPhrases: 90, nameClips: 477, exactEvents: 21 },
     afterAudioApprovalAndIntegration: { phrases: all.length, newPhrases: clips.length, nameClips: 477, exactEvents: coverage.length },
     groups, events: coverage,
@@ -93,7 +104,7 @@ export async function prepareRepertoire() {
       nextImplementation: 'Conservare i file compressi offline dopo prepare; decodifica e ricambio anticipati fuori dal ciclo del gioco, cache limitata a 24 MiB e almeno una variante pronta per i casi prioritari. play non scarica. Verificare su asset reali prima di attivare il repertorio.',
     },
   };
-  const md = `# Repertorio proposto — 300 nuove frasi\n\nBase: main e5b0adb, PR #104 unita. **Sono testi pronti per la registrazione, non nuove voci già presenti nel gioco.** La versione attiva conserva 90 frasi e 477 chiamate nominali.\n\nIl lotto propone 300 enunciati: ${clips.filter(p => p.speaker === 'play_by_play').length} Algieba e ${clips.filter(p => p.speaker === 'analyst').length} Orus. Dopo registrazione e integrazione si arriverebbe a **390 frasi e 477 nomi**, con copertura diretta dei 33 tipi oggi emessi. Non equivale a coprire i 174 temi dell’archivio: tattica, competizioni e altre situazioni richiedono ancora osservazioni verificate.\n\n[Testi completi](repertorio-v122.json) · [Piano registrazione](piano-audio-v122.json) · [Copertura proposta](copertura-v122-proposta.json) · [Audit del motore](copertura-v122-base.json).\n\n## Varianti intercambiabili\n\nOgni gruppo sotto ha lo stesso evento, voce e insieme di condizioni; le altre situazioni non vengono contate come varianti della stessa chiamata. La regia mantiene scelta fra le varianti meno usate, pause, scadenze e precedenza al gol. Non si aggiungono passaggi al gioco per far parlare il cronista.\n\n| Gruppo | Voce | Nuove alternative | Evento |\n| --- | --- | ---: | --- |\n${groups.map(g => `| ${g.group} | ${voices[g.speaker]} | ${g.variants} | ${g.event} |`).join('\n')}\n\n## Copertura degli eventi\n\n| Evento reale | Frasi registrate | Proposte nuove | Totale dopo importazione |\n| --- | ---: | ---: | ---: |\n${coverage.map(e => `| ${e.event} | ${e.recorded} | ${e.proposed} | ${e.afterImport} |`).join('\n')}\n\n## Vincoli prima dell’attivazione\n\nIl consenso precedente riguardava 509 clip già completate. Questo lotto non è ancora autorizzato: nessuna nuova TTS, nessuna modifica al catalogo attivo, ai controlli o al gameplay. I cognomi già registrati si riutilizzano interi.\n\nIl listino verificato è 0,045 USD per 1.000 caratteri. Il lotto contiene ${spoken.toLocaleString('it-IT')} caratteri parlati e ${prepared.toLocaleString('it-IT')} includendo le istruzioni: calcolo aritmetico ${plan.metrics.arithmeticSpokenOnlyUsd.toFixed(2)} / ${plan.metrics.arithmeticPromptAndStyleUsd.toFixed(2)} USD. Non è un preventivo automatico o una cifra finale garantita.\n\nLa cache attuale occupa 15.030.720 byte su 24 MiB: precaricare e decodificare tutte le nuove frasi insieme non è consentito. Prima di attivarle occorre una cache con ricambio entro lo stesso tetto, senza rete nella riproduzione e con precedenza alle chiamate urgenti. Durate, memoria e naturalezza del nuovo audio andranno misurate dopo la registrazione, non dedotte dal numero di testi.\n`;
+  const md = `# Repertorio — 300 nuove frasi${audioIntegrated ? ' registrate' : ' proposte'}\n\nBase: main e5b0adb, PR #104 unita. ${audioIntegrated ? '**Le 300 nuove registrazioni sono state importate; il repertorio comprende 390 frasi e riutilizza le 477 chiamate nominali.** Esiti della produzione in [generazione](generazione-v122.json); integrazione e limiti nelle [verifiche](../verifiche/v122/README.md).' : '**Sono testi pronti per la registrazione, non nuove voci già presenti nel gioco.** La versione attiva conserva 90 frasi e 477 chiamate nominali.'}\n\nIl lotto propone 300 enunciati: ${clips.filter(p => p.speaker === 'play_by_play').length} Algieba e ${clips.filter(p => p.speaker === 'analyst').length} Orus. ${audioIntegrated ? 'Il repertorio registrato comprende **390 frasi e 477 nomi**' : 'Dopo registrazione e integrazione si arriverebbe a **390 frasi e 477 nomi**'}, con copertura diretta dei 33 tipi oggi emessi. Non equivale a coprire i 174 temi dell’archivio: tattica, competizioni e altre situazioni richiedono ancora osservazioni verificate.\n\n[Testi completi](repertorio-v122.json) · [Piano registrazione](piano-audio-v122.json) · [Copertura proposta](copertura-v122-proposta.json) · [Audit del motore](copertura-v122-base.json).\n\n## Varianti intercambiabili\n\nOgni gruppo sotto ha lo stesso evento, voce e insieme di condizioni; le altre situazioni non vengono contate come varianti della stessa chiamata. La regia mantiene scelta fra le varianti meno usate, pause, scadenze e precedenza al gol. Non si aggiungono passaggi al gioco per far parlare il cronista.\n\n| Gruppo | Voce | Nuove alternative | Evento |\n| --- | --- | ---: | --- |\n${groups.map(g => `| ${g.group} | ${voices[g.speaker]} | ${g.variants} | ${g.event} |`).join('\n')}\n\n## Copertura degli eventi\n\n| Evento reale | Frasi registrate | Proposte nuove | Totale dopo importazione |\n| --- | ---: | ---: | ---: |\n${coverage.map(e => `| ${e.event} | ${e.recorded} | ${e.proposed} | ${e.afterImport} |`).join('\n')}\n\n## Vincoli prima dell’attivazione\n\nIl consenso precedente riguardava 509 clip già completate. ${authorized ? 'Ale ha autorizzato questo lotto di 300 clip: [consenso specifico](approvazione-v122.json). Il consenso non si estende a produzioni future; lo strumento prepara soltanto file e non chiama TTS.' : 'Questo lotto non è ancora autorizzato: nessuna nuova TTS o modifica al catalogo attivo.'} Nessuna modifica ai controlli o al gameplay. I cognomi già registrati si riutilizzano interi.\n\nIl listino verificato è 0,045 USD per 1.000 caratteri. Il lotto contiene ${spoken.toLocaleString('it-IT')} caratteri parlati e ${prepared.toLocaleString('it-IT')} includendo le istruzioni: calcolo aritmetico ${plan.metrics.arithmeticSpokenOnlyUsd.toFixed(2)} / ${plan.metrics.arithmeticPromptAndStyleUsd.toFixed(2)} USD. Non è un preventivo automatico o una cifra finale garantita.\n\nLa cache misurata nella precedente v1.21 occupava 15.030.720 byte su 24 MiB: precaricare e decodificare tutte le nuove frasi insieme non è consentito. L’attivazione usa una cache con ricambio entro lo stesso tetto, conservando i compressi entro 12 MiB: riscaldamento fuori dal ciclo del gioco, nessuna rete da play e precedenza alle chiamate urgenti. Il piano TTS resta congelato alla preparazione; durate e memoria reali sono separate dalle stime e riportate in produzione e verifiche. La naturalezza estesa resta da ascoltare.\n`;
   return new Map([
     ['docs/telecronaca/piano-audio-v122.json', JSON.stringify(plan, null, 2) + '\n'],
     ['docs/telecronaca/copertura-v122-proposta.json', JSON.stringify(report, null, 2) + '\n'],

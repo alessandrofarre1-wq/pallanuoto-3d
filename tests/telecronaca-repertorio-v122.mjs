@@ -24,7 +24,8 @@ check('300 nuovi testi, 390 previsti; i 477 nomi restano fuori dal lotto', () =>
   assert.equal(base.phrases.length, 90); assert.equal(coverage.afterAudioApprovalAndIntegration.phrases, 390);
   assert.equal(coverage.afterAudioApprovalAndIntegration.nameClips, 477);
   assert.ok(plan.clips.every(c => c.event !== 'player_name'));
-  assert.equal(plan.generation.approvedForGeneration, false);
+  assert.equal(plan.generation.approvedForGeneration, true);
+  assert.equal(plan.generation.approvalFile, 'docs/telecronaca/approvazione-v122.json');
   assert.equal(plan.generation.previous509ApprovalApplies, false);
   assert.equal(plan.generation.providerRequestsByThisTool, 0);
 });
@@ -86,11 +87,11 @@ check('il selettore reale ruota tutte le alternative generiche prima del riuso',
   assert.equal(new Set(used).size, phrases.length);
 });
 
-check('l’ampliamento non può attivarsi con la cache e l’approvazione precedenti', () => {
+check('il nuovo consenso non elimina i limiti di memoria e l’integrazione necessaria', () => {
   assert.equal(coverage.capacity.decodedLimitBytes, 24 * 1024 * 1024);
   assert.equal(coverage.capacity.preloadAllAllowed, false);
   assert.ok(coverage.capacity.estimatedAdditionalDecodedBytes > coverage.capacity.decodedLimitBytes);
-  assert.ok(plan.generation.activationBlockedUntil.length >= 4);
+  assert.ok(plan.generation.activationBlockedUntil.length >= 3);
   assert.equal(plan.metrics.providerEstimate.totalUsd, null);
 });
 

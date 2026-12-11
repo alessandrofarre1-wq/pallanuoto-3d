@@ -1,8 +1,8 @@
-# Repertorio proposto — 300 nuove frasi
+# Repertorio — 300 nuove frasi registrate
 
-Base: main e5b0adb, PR #104 unita. **Sono testi pronti per la registrazione, non nuove voci già presenti nel gioco.** La versione attiva conserva 90 frasi e 477 chiamate nominali.
+Base: main e5b0adb, PR #104 unita. **Le 300 nuove registrazioni sono state importate; il repertorio comprende 390 frasi e riutilizza le 477 chiamate nominali.** Esiti della produzione in [generazione](generazione-v122.json); integrazione e limiti nelle [verifiche](../verifiche/v122/README.md).
 
-Il lotto propone 300 enunciati: 239 Algieba e 61 Orus. Dopo registrazione e integrazione si arriverebbe a **390 frasi e 477 nomi**, con copertura diretta dei 33 tipi oggi emessi. Non equivale a coprire i 174 temi dell’archivio: tattica, competizioni e altre situazioni richiedono ancora osservazioni verificate.
+Il lotto propone 300 enunciati: 239 Algieba e 61 Orus. Il repertorio registrato comprende **390 frasi e 477 nomi**, con copertura diretta dei 33 tipi oggi emessi. Non equivale a coprire i 174 temi dell’archivio: tattica, competizioni e altre situazioni richiedono ancora osservazioni verificate.
 
 [Testi completi](repertorio-v122.json) · [Piano registrazione](piano-audio-v122.json) · [Copertura proposta](copertura-v122-proposta.json) · [Audit del motore](copertura-v122-base.json).
 
@@ -133,8 +133,8 @@ Ogni gruppo sotto ha lo stesso evento, voce e insieme di condizioni; le altre si
 
 ## Vincoli prima dell’attivazione
 
-Il consenso precedente riguardava 509 clip già completate. Questo lotto non è ancora autorizzato: nessuna nuova TTS, nessuna modifica al catalogo attivo, ai controlli o al gameplay. I cognomi già registrati si riutilizzano interi.
+Il consenso precedente riguardava 509 clip già completate. Ale ha autorizzato questo lotto di 300 clip: [consenso specifico](approvazione-v122.json). Il consenso non si estende a produzioni future; lo strumento prepara soltanto file e non chiama TTS. Nessuna modifica ai controlli o al gameplay. I cognomi già registrati si riutilizzano interi.
 
 Il listino verificato è 0,045 USD per 1.000 caratteri. Il lotto contiene 10.894 caratteri parlati e 76.673 includendo le istruzioni: calcolo aritmetico 0.49 / 3.45 USD. Non è un preventivo automatico o una cifra finale garantita.
 
-La cache attuale occupa 15.030.720 byte su 24 MiB: precaricare e decodificare tutte le nuove frasi insieme non è consentito. Prima di attivarle occorre una cache con ricambio entro lo stesso tetto, senza rete nella riproduzione e con precedenza alle chiamate urgenti. Durate, memoria e naturalezza del nuovo audio andranno misurate dopo la registrazione, non dedotte dal numero di testi.
+La cache misurata nella precedente v1.21 occupava 15.030.720 byte su 24 MiB: precaricare e decodificare tutte le nuove frasi insieme non è consentito. L’attivazione usa una cache con ricambio entro lo stesso tetto, conservando i compressi entro 12 MiB: riscaldamento fuori dal ciclo del gioco, nessuna rete da play e precedenza alle chiamate urgenti. Il piano TTS resta congelato alla preparazione; durate e memoria reali sono separate dalle stime e riportate in produzione e verifiche. La naturalezza estesa resta da ascoltare.

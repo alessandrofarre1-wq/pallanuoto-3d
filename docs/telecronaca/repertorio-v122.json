@@ -3,11 +3,11 @@
   "edition": "v122-proposta",
   "date": "2026-12-11",
   "baseCommit": "e5b0adb",
-  "status": "editorial-reviewed-pending-audio-approval",
+  "status": "audio-approved-awaiting-import",
   "sourceCatalog": "src/telecronaca/dati/frasi-audio-v121.json",
   "sourceSha256": "6e400c53151a64793512b97b5fe5a2dadbc8a51ac218c31e0b1408d0ca7336b9",
   "runtimeChanged": false,
-  "newPaidAudioApproved": false,
+  "newPaidAudioApproved": true,
   "phrases": [
     {
       "event": "pass",

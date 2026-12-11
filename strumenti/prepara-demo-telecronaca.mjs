@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root=new URL('../',import.meta.url);
 const read=async f=>JSON.parse(await readFile(new URL(f,root),'utf8'));
-const [general,names]=await Promise.all([read('src/telecronaca/dati/audio-v121.json'),read('src/telecronaca/dati/nomi-audio-v121.json')]);
+const [general,names]=await Promise.all([read('src/telecronaca/dati/audio-v122.json'),read('src/telecronaca/dati/nomi-audio-v121.json')]);
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 function article(id,title,description,clips,initial,search=false){
   const rows=clips.map(c=>({id:c.id,text:c.text,label:c.label||c.text,url:c.url,duration:c.duration}));

@@ -5,11 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Qui solo le regole in vigore, in sintesi, e la mappa del codice (versione di lavoro: v1.21). Il testo completo di ogni regola, con
-numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare un'area leggere il suo file**. Il resto è in
-`docs/`: `README.md` (indice), `storia.md` (ogni versione), `stati-memoria.md` (le vecchie sezioni «Stato» di questa memoria),
-`decisioni-superate.md` (com'era e cosa vale ora), `versioni/` (rapporti), `riferimenti/`, `proposte/` (piani e spunti),
-`PASSAGGIO-CLAUDE-CODE.md` e `PASSAGGIO-CODEX.md` (consegne tra Claude Code e Codex).
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.22). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+`docs/README.md` indicizza storia, archivi, decisioni superate, rapporti per versione, riferimenti, proposte e passaggi fra Codex e Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
@@ -128,19 +125,12 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
   Ale; dintorni di Punta Sant'Anna, ma la piscina non è un luogo (striscioni senza città); sette esultanze registrate; 14 corpi completi.
 ### Telecronaca (`docs/regole/telecronaca.md`)
-- Voci Algieba (cronista) e Orus (tecnico) scelte da Ale: 90 frasi e 477 chiamate nominali locali, 509 nuove clip autorizzate l'11/12; spenta finché non si attiva dalle Opzioni; `?telecronaca=0`
-  la toglie; nessuna AI in partita, niente produzione audio massiva senza Ale; osservatori in sola lettura, senza `rnd`.
-- v1.21: varianti valide meno usate e seme privato per partita; cognomi da clip intere legati a ID nazionale + scheda, solo per i 28 convocati (panchina inclusa); cache sostituita al cambio rosa, decodifica offline a 24 kHz entro 24 MiB.
-- Analisi replay da gesto, distanza, mano e tocchi realmente congelati al tiro e al gol; Salta, fine replay o ID diverso fermano anche B derivato dal gol. 509 nuove clip importate; 118 caricate per partita, 15.030.720 byte; 14 corpi, RNG 1551, 70 chiamate di disegno e 148.640 triangoli invariati nel confronto di 30 s. Ricerca nomi nella pagina d'ascolto. Pronunce native e ascolto esteso da validare. [Rapporto](docs/versioni/v121-telecronaca-contesto.md).
+- Algieba/Orus: 390 frasi e 477 nomi locali; 300 nuove clip approvate, nessun consenso futuro. Spenta fino alle Opzioni, flag 0 prevalenti; nessuna AI in partita.
+- 33 tipi/80 nuovi gruppi; varianti meno usate, fatti/ID congelati, 28 convocati e seme privato. Cache rotante 12 MiB compressi / 24 MiB PCM: rete solo in prepare, warm seriale offline; candidato e TTL conservati.
+- Salta/fine fermano Orus; warning sul possesso solo pertinente. Stress 697 eviction entro i limiti; RNG 1551/14 corpi/70 draw/148.640 triangoli invariati. [Rapporto](docs/versioni/v122-telecronaca-repertorio.md); ascolto lungo e iPhone da validare.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-**Lista unica del lavoro: `docs/proposte/lista-completa.md`** (tutte le fonti, ordine e stato);
-aggiornarla a ogni versione. Fino alla v1.20 tutto unito (PR #103); v1.21 telecronaca pronta sul ramo Codex, lotto di 509 clip approvato e importato. Il resto dell'ordine di Ale (10/12) resta da riallineare prima della prossima PR di Claude:
-finte, poi I/J, 06/07 e rifiniture (anche replay breve ed esultanza del portiere); numeri da assegnare dal main effettivo, perché la v1.21 è usata dalla telecronaca E con il consenso al lotto audio. Da Ale: provare il Backbone.
-
-### Repertorio telecronaca proposto, non ancora attivo
-- Preparazione sul ramo `codex/v122-telecronaca-repertorio`: [300 nuovi testi e piano](docs/telecronaca/repertorio-v122.md), 239 Algieba / 61 Orus, 80 gruppi, 33 tipi del motore coperti dopo la futura importazione. Runtime invariato: 90 frasi + 477 nomi, versione 1.21.
-- Nuove registrazioni ancora da autorizzare: non estendere il consenso al lotto 509 già concluso. Nessuna TTS eseguita per questa proposta. Prima dell’attivazione servono ricambio della cache entro gli stessi 24 MiB, asset reali verificati, ascolto e CI; non precaricare tutte le nuove voci decodificate. Il numero della prossima release si assegna dal main aggiornato.
+Lista unica: `docs/proposte/lista-completa.md`. Main v1.21 / PR #104; v1.22 sul ramo Codex, 300 clip approvate/importate e cache verificata. Per Claude resta l’ordine di Ale: finte, I/J, 06/07, rifiniture (replay breve/esultanza portiere); numeri dal main effettivo. Ale prova il Backbone.
