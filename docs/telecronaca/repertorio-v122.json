@@ -1,0 +1,3845 @@
+{
+  "schemaVersion": 1,
+  "edition": "v122-proposta",
+  "date": "2026-12-11",
+  "baseCommit": "e5b0adb",
+  "status": "editorial-reviewed-pending-audio-approval",
+  "sourceCatalog": "src/telecronaca/dati/frasi-audio-v121.json",
+  "sourceSha256": "6e400c53151a64793512b97b5fe5a2dadbc8a51ac218c31e0b1408d0ca7336b9",
+  "runtimeChanged": false,
+  "newPaidAudioApproved": false,
+  "phrases": [
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il passaggio trova il compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Palla ricevuta, il possesso continua.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il pallone passa a un compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La palla arriva al compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_04"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Servito il compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_05"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il passaggio va a destinazione.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "semanticGroup": "pass:generico",
+      "intent": "Annuncia la ricezione confermata senza attribuirle un vantaggio.",
+      "id": "w7v122_pass_generico_06"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La palla continua a cambiare mani.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "semanticGroup": "pass:circolazione",
+      "intent": "Riconosce più ricezioni nello stesso possesso, senza presumere velocità o pressione.",
+      "id": "w7v122_pass_circolazione_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Ancora un passaggio nella costruzione.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "semanticGroup": "pass:circolazione",
+      "intent": "Riconosce più ricezioni nello stesso possesso, senza presumere velocità o pressione.",
+      "id": "w7v122_pass_circolazione_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Si prosegue con gli scambi.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "semanticGroup": "pass:circolazione",
+      "intent": "Riconosce più ricezioni nello stesso possesso, senza presumere velocità o pressione.",
+      "id": "w7v122_pass_circolazione_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Nuovo scambio nella manovra.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "semanticGroup": "pass:circolazione",
+      "intent": "Riconosce più ricezioni nello stesso possesso, senza presumere velocità o pressione.",
+      "id": "w7v122_pass_circolazione_04"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il possesso si sviluppa con i passaggi.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "semanticGroup": "pass:circolazione",
+      "intent": "Riconosce più ricezioni nello stesso possesso, senza presumere velocità o pressione.",
+      "id": "w7v122_pass_circolazione_05"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il pallone raggiunge l’altro lato.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "semanticGroup": "pass:cambio:lato",
+      "intent": "Descrive il cambio di lato geometricamente confermato.",
+      "id": "w7v122_pass_cambio_lato_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Si sposta il gioco sul lato opposto.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "semanticGroup": "pass:cambio:lato",
+      "intent": "Descrive il cambio di lato geometricamente confermato.",
+      "id": "w7v122_pass_cambio_lato_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il passaggio attraversa la vasca.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "semanticGroup": "pass:cambio:lato",
+      "intent": "Descrive il cambio di lato geometricamente confermato.",
+      "id": "w7v122_pass_cambio_lato_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La manovra prosegue dall’altra parte.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "semanticGroup": "pass:cambio:lato",
+      "intent": "Descrive il cambio di lato geometricamente confermato.",
+      "id": "w7v122_pass_cambio_lato_04"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Palla ricevuta sul lato opposto.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "semanticGroup": "pass:cambio:lato",
+      "intent": "Descrive il cambio di lato geometricamente confermato.",
+      "id": "w7v122_pass_cambio_lato_05"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il lancio lungo trova il compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "semanticGroup": "pass:lungo",
+      "intent": "Segnala la distanza del passaggio completato, senza chiamarlo controfuga.",
+      "id": "w7v122_pass_lungo_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Passaggio da lontano, ricezione completata.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "semanticGroup": "pass:lungo",
+      "intent": "Segnala la distanza del passaggio completato, senza chiamarlo controfuga.",
+      "id": "w7v122_pass_lungo_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Lancio riuscito, palla al compagno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "semanticGroup": "pass:lungo",
+      "intent": "Segnala la distanza del passaggio completato, senza chiamarlo controfuga.",
+      "id": "w7v122_pass_lungo_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Lancio lungo, pallone ricevuto.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "semanticGroup": "pass:lungo",
+      "intent": "Segnala la distanza del passaggio completato, senza chiamarlo controfuga.",
+      "id": "w7v122_pass_lungo_04"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il pallone arriva nella zona centrale.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "semanticGroup": "pass:centro",
+      "intent": "Segnala il destinatario nella zona centrale ravvicinata, senza inventare identità o libertà.",
+      "id": "w7v122_pass_centro_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Servito il riferimento davanti alla porta.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "semanticGroup": "pass:centro",
+      "intent": "Segnala il destinatario nella zona centrale ravvicinata, senza inventare identità o libertà.",
+      "id": "w7v122_pass_centro_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La ricezione è nel cuore dell’attacco.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "semanticGroup": "pass:centro",
+      "intent": "Segnala il destinatario nella zona centrale ravvicinata, senza inventare identità o libertà.",
+      "id": "w7v122_pass_centro_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Palla dentro, ricezione al centro.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "semanticGroup": "pass:centro",
+      "intent": "Segnala il destinatario nella zona centrale ravvicinata, senza inventare identità o libertà.",
+      "id": "w7v122_pass_centro_04"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "La ricezione tiene il gioco all’esterno.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:perimetro",
+      "intent": "Descrive la ricezione esterna, senza affermare che tutta la difesa sia schierata.",
+      "id": "w7v122_pass_perimetro_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Un appoggio sul perimetro.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:perimetro",
+      "intent": "Descrive la ricezione esterna, senza affermare che tutta la difesa sia schierata.",
+      "id": "w7v122_pass_perimetro_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Si lavora fuori, passaggio completato.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:perimetro",
+      "intent": "Descrive la ricezione esterna, senza affermare che tutta la difesa sia schierata.",
+      "id": "w7v122_pass_perimetro_03"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Dal centro si torna sul perimetro.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:scarico",
+      "intent": "Descrive un ritorno confermato dalla zona ravvicinata all’esterno.",
+      "id": "w7v122_pass_scarico_01"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Il pallone esce dalla zona di porta.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:scarico",
+      "intent": "Descrive un ritorno confermato dalla zona ravvicinata all’esterno.",
+      "id": "w7v122_pass_scarico_02"
+    },
+    {
+      "event": "pass",
+      "speaker": "play_by_play",
+      "text": "Scarico all’esterno, il compagno riceve.",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "semanticGroup": "pass:scarico",
+      "intent": "Descrive un ritorno confermato dalla zona ravvicinata all’esterno.",
+      "id": "w7v122_pass_scarico_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte il tentativo a rete!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Ecco il tiro verso la porta!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Lascia andare la conclusione!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Il pallone parte verso la porta!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_04"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie di concludere!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_05"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Arriva il tentativo di tiro!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "semanticGroup": "shot:generico",
+      "intent": "Annuncia il rilascio, senza anticipare potenza, precisione o risultato.",
+      "id": "w7v122_shot_generico_06"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie la conclusione di polso!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "shot:polso",
+      "intent": "Riconosce il gesto di polso registrato al rilascio.",
+      "id": "w7v122_shot_polso_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte il colpo di polso!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "shot:polso",
+      "intent": "Riconosce il gesto di polso registrato al rilascio.",
+      "id": "w7v122_shot_polso_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Con il polso, verso la porta!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "shot:polso",
+      "intent": "Riconosce il gesto di polso registrato al rilascio.",
+      "id": "w7v122_shot_polso_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Conclusione in torsione!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "shot:torsione",
+      "intent": "Riconosce il tiro in torsione senza valutare l’esecuzione.",
+      "id": "w7v122_shot_torsione_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Accompagna col busto e conclude!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "shot:torsione",
+      "intent": "Riconosce il tiro in torsione senza valutare l’esecuzione.",
+      "id": "w7v122_shot_torsione_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Torsione del corpo, parte il tiro!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "shot:torsione",
+      "intent": "Riconosce il tiro in torsione senza valutare l’esecuzione.",
+      "id": "w7v122_shot_torsione_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie la beduina!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "shot:beduina",
+      "intent": "Chiama la beduina confermata dal gesto.",
+      "id": "w7v122_shot_beduina_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Conclusione di beduina!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "shot:beduina",
+      "intent": "Chiama la beduina confermata dal gesto.",
+      "id": "w7v122_shot_beduina_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Di spalle, parte la beduina!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "shot:beduina",
+      "intent": "Chiama la beduina confermata dal gesto.",
+      "id": "w7v122_shot_beduina_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie di tirare in sciarpa!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "shot:sciarpa",
+      "intent": "Chiama la sciarpa confermata dal gesto.",
+      "id": "w7v122_shot_sciarpa_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte la conclusione in sciarpa!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "shot:sciarpa",
+      "intent": "Chiama la sciarpa confermata dal gesto.",
+      "id": "w7v122_shot_sciarpa_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Di spalle, prova la sciarpa!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "shot:sciarpa",
+      "intent": "Chiama la sciarpa confermata dal gesto.",
+      "id": "w7v122_shot_sciarpa_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie il colonnello!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "semanticGroup": "shot:colonnello",
+      "intent": "Chiama il colonnello senza inventare una controfuga.",
+      "id": "w7v122_shot_colonnello_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte il tiro in colonnello!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "semanticGroup": "shot:colonnello",
+      "intent": "Chiama il colonnello senza inventare una controfuga.",
+      "id": "w7v122_shot_colonnello_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie lo schizzo!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.schizzo"
+      ],
+      "semanticGroup": "shot:schizzo",
+      "intent": "Chiama lo schizzo confermato dal gesto.",
+      "id": "w7v122_shot_schizzo_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte la conclusione di schizzo!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.schizzo"
+      ],
+      "semanticGroup": "shot:schizzo",
+      "intent": "Chiama lo schizzo confermato dal gesto.",
+      "id": "w7v122_shot_schizzo_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Prova a concludere in rovesciata!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.rovesciata"
+      ],
+      "semanticGroup": "shot:rovesciata",
+      "intent": "Chiama la rovesciata confermata dal gesto.",
+      "id": "w7v122_shot_rovesciata_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte il tiro in rovesciata!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.rovesciata"
+      ],
+      "semanticGroup": "shot:rovesciata",
+      "intent": "Chiama la rovesciata confermata dal gesto.",
+      "id": "w7v122_shot_rovesciata_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Sceglie il pallonetto!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "shot:palombella",
+      "intent": "Riconosce la traiettoria a palombella, senza giudicare la posizione del portiere.",
+      "id": "w7v122_shot_palombella_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "La alza, è una palombella!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "shot:palombella",
+      "intent": "Riconosce la traiettoria a palombella, senza giudicare la posizione del portiere.",
+      "id": "w7v122_shot_palombella_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Tentativo a scavalcare il portiere!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "shot:palombella",
+      "intent": "Riconosce la traiettoria a palombella, senza giudicare la posizione del portiere.",
+      "id": "w7v122_shot_palombella_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Il tiro parte da pochi metri!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "semanticGroup": "shot:ravvicinato",
+      "intent": "Indica la distanza ravvicinata congelata al rilascio.",
+      "id": "w7v122_shot_ravvicinato_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Prova la conclusione sotto porta!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "semanticGroup": "shot:ravvicinato",
+      "intent": "Indica la distanza ravvicinata congelata al rilascio.",
+      "id": "w7v122_shot_ravvicinato_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Tentativo da distanza ravvicinata!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "semanticGroup": "shot:ravvicinato",
+      "intent": "Indica la distanza ravvicinata congelata al rilascio.",
+      "id": "w7v122_shot_ravvicinato_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Prende il tiro da lontano!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "semanticGroup": "shot:lontano",
+      "intent": "Indica l’origine lontana senza affermare potenza o linea libera.",
+      "id": "w7v122_shot_lontano_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Conclusione da fuori!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "semanticGroup": "shot:lontano",
+      "intent": "Indica l’origine lontana senza affermare potenza o linea libera.",
+      "id": "w7v122_shot_lontano_02"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte il tentativo dalla lunga distanza!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "semanticGroup": "shot:lontano",
+      "intent": "Indica l’origine lontana senza affermare potenza o linea libera.",
+      "id": "w7v122_shot_lontano_03"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Parte la conclusione mancina!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.leftHandedAtRelease"
+      ],
+      "semanticGroup": "shot:mancino",
+      "intent": "Indica la mano dominante registrata, senza attribuire superiorità tecnica.",
+      "id": "w7v122_shot_mancino_01"
+    },
+    {
+      "event": "shot",
+      "speaker": "play_by_play",
+      "text": "Tenta la conclusione di destro!",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.rightHandedAtRelease"
+      ],
+      "semanticGroup": "shot:destro",
+      "intent": "Indica la mano dominante registrata.",
+      "id": "w7v122_shot_destro_01"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "È dentro, c’è la rete!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_01"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "A segno, il pallone è in porta!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_02"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Il tentativo si trasforma in gol!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_03"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "La conclusione vale una rete!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_04"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Il pallone supera la linea: gol!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_05"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Segna, la rete è confermata!",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "semanticGroup": "goal:generico",
+      "intent": "Annuncia soltanto la rete confermata.",
+      "id": "w7v122_goal_generico_06"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Arriva la rete che rimette tutto in equilibrio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "semanticGroup": "goal:pareggio",
+      "intent": "Legge il passaggio da svantaggio alla parità senza inventare una rimonta precedente.",
+      "id": "w7v122_goal_pareggio_01"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "A segno, le squadre sono di nuovo appaiate!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "semanticGroup": "goal:pareggio",
+      "intent": "Legge il passaggio da svantaggio alla parità senza inventare una rimonta precedente.",
+      "id": "w7v122_goal_pareggio_02"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Trovato il gol che cancella lo svantaggio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "semanticGroup": "goal:pareggio",
+      "intent": "Legge il passaggio da svantaggio alla parità senza inventare una rimonta precedente.",
+      "id": "w7v122_goal_pareggio_03"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "È dentro, tornano sullo stesso punteggio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "semanticGroup": "goal:pareggio",
+      "intent": "Legge il passaggio da svantaggio alla parità senza inventare una rimonta precedente.",
+      "id": "w7v122_goal_pareggio_04"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Gol, raggiunti gli avversari!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "semanticGroup": "goal:pareggio",
+      "intent": "Legge il passaggio da svantaggio alla parità senza inventare una rimonta precedente.",
+      "id": "w7v122_goal_pareggio_05"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Segna e passa davanti!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "semanticGroup": "goal:vantaggio",
+      "intent": "Legge il sorpasso dalla parità, senza attribuirgli un esito finale.",
+      "id": "w7v122_goal_vantaggio_01"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Rete, si rompe la parità!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "semanticGroup": "goal:vantaggio",
+      "intent": "Legge il sorpasso dalla parità, senza attribuirgli un esito finale.",
+      "id": "w7v122_goal_vantaggio_02"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "È dentro, ora conduce!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "semanticGroup": "goal:vantaggio",
+      "intent": "Legge il sorpasso dalla parità, senza attribuirgli un esito finale.",
+      "id": "w7v122_goal_vantaggio_03"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Il gol assegna il vantaggio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "semanticGroup": "goal:vantaggio",
+      "intent": "Legge il sorpasso dalla parità, senza attribuirgli un esito finale.",
+      "id": "w7v122_goal_vantaggio_04"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Questa rete rompe l’equilibrio sul tabellone!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "semanticGroup": "goal:vantaggio",
+      "intent": "Legge il sorpasso dalla parità, senza attribuirgli un esito finale.",
+      "id": "w7v122_goal_vantaggio_05"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "Segna e accorcia le distanze!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "semanticGroup": "goal:riduce",
+      "intent": "Segnala che il ritardo diminuisce ma rimane uno svantaggio.",
+      "id": "w7v122_goal_riduce_01"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "Rete, si riduce il ritardo!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "semanticGroup": "goal:riduce",
+      "intent": "Segnala che il ritardo diminuisce ma rimane uno svantaggio.",
+      "id": "w7v122_goal_riduce_02"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "A segno, ma resta ancora sotto!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "semanticGroup": "goal:riduce",
+      "intent": "Segnala che il ritardo diminuisce ma rimane uno svantaggio.",
+      "id": "w7v122_goal_riduce_03"
+    },
+    {
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "text": "Segna, è il suo massimo vantaggio della gara!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.currentMarginIsNewMaximumForTeam"
+      ],
+      "semanticGroup": "goal:massimo",
+      "intent": "Legge il nuovo massimo vantaggio soltanto con storia completa.",
+      "id": "w7v122_goal_massimo_01"
+    },
+    {
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "text": "Rete, questa squadra tocca il proprio massimo vantaggio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.currentMarginIsNewMaximumForTeam"
+      ],
+      "semanticGroup": "goal:massimo",
+      "intent": "Legge il nuovo massimo vantaggio soltanto con storia completa.",
+      "id": "w7v122_goal_massimo_02"
+    },
+    {
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "text": "Mai così avanti in questa partita: gol!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.currentMarginIsNewMaximumForTeam"
+      ],
+      "semanticGroup": "goal:massimo",
+      "intent": "Legge il nuovo massimo vantaggio soltanto con storia completa.",
+      "id": "w7v122_goal_massimo_03"
+    },
+    {
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "text": "Ancora a segno, continua il parziale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "semanticGroup": "goal:parziale",
+      "intent": "Descrive una serie confermata di reti consecutive senza assegnare un numero fisso.",
+      "id": "w7v122_goal_parziale_01"
+    },
+    {
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "text": "Un altro gol nella stessa serie!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "semanticGroup": "goal:parziale",
+      "intent": "Descrive una serie confermata di reti consecutive senza assegnare un numero fisso.",
+      "id": "w7v122_goal_parziale_02"
+    },
+    {
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "text": "La sequenza di reti prosegue!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "semanticGroup": "goal:parziale",
+      "intent": "Descrive una serie confermata di reti consecutive senza assegnare un numero fisso.",
+      "id": "w7v122_goal_parziale_03"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "La conclusione mancina finisce in rete!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.leftHandedAtRelease"
+      ],
+      "semanticGroup": "goal:sinistra",
+      "intent": "Riconosce la mano del tiro associato a questa rete.",
+      "id": "w7v122_goal_sinistra_01"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "A segno con il braccio sinistro!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.leftHandedAtRelease"
+      ],
+      "semanticGroup": "goal:sinistra",
+      "intent": "Riconosce la mano del tiro associato a questa rete.",
+      "id": "w7v122_goal_sinistra_02"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "La palla rimbalza sull’acqua e finisce dentro!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "semanticGroup": "goal:rimbalzo",
+      "intent": "Associa la rete a un contatto con l’acqua realmente osservato.",
+      "id": "w7v122_goal_rimbalzo_01"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "A segno dopo il contatto con l’acqua!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "semanticGroup": "goal:rimbalzo",
+      "intent": "Associa la rete a un contatto con l’acqua realmente osservato.",
+      "id": "w7v122_goal_rimbalzo_02"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Gol, la superiorità produce una rete!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "semanticGroup": "goal:superiorita",
+      "intent": "Riconosce la marcatura classificata in superiorità, senza inventare una percentuale.",
+      "id": "w7v122_goal_superiorita_01"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "A segno con la superiorità numerica!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "semanticGroup": "goal:superiorita",
+      "intent": "Riconosce la marcatura classificata in superiorità, senza inventare una percentuale.",
+      "id": "w7v122_goal_superiorita_02"
+    },
+    {
+      "event": "goal",
+      "speaker": "play_by_play",
+      "text": "Questa superiorità porta il gol!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "semanticGroup": "goal:superiorita",
+      "intent": "Riconosce la marcatura classificata in superiorità, senza inventare una percentuale.",
+      "id": "w7v122_goal_superiorita_03"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Rigore trasformato, c’è la rete!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "goal:rigore",
+      "intent": "Annuncia la trasformazione di un rigore della partita, distinto dalla serie finale.",
+      "id": "w7v122_goal_rigore_01"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Dai cinque metri, pallone in gol!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "goal:rigore",
+      "intent": "Annuncia la trasformazione di un rigore della partita, distinto dalla serie finale.",
+      "id": "w7v122_goal_rigore_02"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Il tiro di rigore vale una rete!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "goal:rigore",
+      "intent": "Annuncia la trasformazione di un rigore della partita, distinto dalla serie finale.",
+      "id": "w7v122_goal_rigore_03"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "La conclusione viene fermata dal portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_01"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Risponde il portiere alla conclusione!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_02"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere nega il gol!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_03"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "C’è la risposta sul tentativo a rete!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_04"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il tiro non passa: interviene il portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_05"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Niente rete, il portiere si oppone!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_06"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Conclusione neutralizzata dal portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_07"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "La risposta tra i pali evita il gol!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "semanticGroup": "save:generica",
+      "intent": "Riconosce l’intervento con esito senza gol, senza anticipare il possesso successivo.",
+      "id": "w7v122_save_generica_08"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere trattiene la conclusione!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_01"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Pallone preso, intervento completato!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_02"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il tiro finisce nelle mani del portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_03"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Parata e presa sul tiro!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_04"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere è riuscito a bloccare il pallone!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_05"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "L’intervento si conclude con una presa!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "semanticGroup": "save:presa",
+      "intent": "Riconosce la presa solo quando il possesso del portiere è confermato.",
+      "id": "w7v122_save_presa_06"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il tiro viene respinto!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_01"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il portiere respinge senza riuscire a bloccare!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_02"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Respinta, la conclusione non entra!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_03"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Il pallone viene respinto dal portiere!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_04"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Niente presa, c’è la respinta!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_05"
+    },
+    {
+      "event": "save",
+      "speaker": "play_by_play",
+      "text": "Devia il tiro senza trattenerlo!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "semanticGroup": "save:respinta",
+      "intent": "Riconosce la respinta senza dedurre chi raccoglierà il pallone o dove uscirà.",
+      "id": "w7v122_save_respinta_06"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Rivediamo il punto in cui il pallone lascia la mano.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il portiere deve leggere il rilascio, oltre alla posizione della palla.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nel tiro, la direzione conta quanto la velocità.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il gesto deve restare coordinato fino all’uscita del pallone.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_04"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Per chi difende, il momento del rilascio è un riferimento decisivo.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_05"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il movimento del corpo prepara il lavoro del braccio.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_06"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il tiratore deve restare in equilibrio durante la conclusione.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_07"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Riguardiamo il gesto completo fino all’uscita della palla.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed"
+      ],
+      "semanticGroup": "replay:principio",
+      "intent": "Offre un principio generale collegato alla rete, senza attribuire una causa non misurata.",
+      "id": "w7v122_replay_principio_08"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nel tiro di polso il caricamento è contenuto.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "replay:polso",
+      "intent": "Spiega il principio del tiro di polso confermato, senza misurare qualità o velocità.",
+      "id": "w7v122_replay_polso_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Questa soluzione affida al polso la chiusura del gesto.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "replay:polso",
+      "intent": "Spiega il principio del tiro di polso confermato, senza misurare qualità o velocità.",
+      "id": "w7v122_replay_polso_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il tiro di polso richiede controllo nell’ultimo tratto del movimento.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "semanticGroup": "replay:polso",
+      "intent": "Spiega il principio del tiro di polso confermato, senza misurare qualità o velocità.",
+      "id": "w7v122_replay_polso_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nel tiro in torsione il busto partecipa alla conclusione.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "replay:torsione",
+      "intent": "Spiega il coinvolgimento del busto nel gesto in torsione.",
+      "id": "w7v122_replay_torsione_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "La rotazione deve accompagnare il braccio, senza spezzare il gesto.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "replay:torsione",
+      "intent": "Spiega il coinvolgimento del busto nel gesto in torsione.",
+      "id": "w7v122_replay_torsione_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Questa conclusione coinvolge il corpo, oltre al braccio.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "semanticGroup": "replay:torsione",
+      "intent": "Spiega il coinvolgimento del busto nel gesto in torsione.",
+      "id": "w7v122_replay_torsione_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Con la beduina si tira senza voltarsi del tutto verso la porta.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "replay:beduina",
+      "intent": "Spiega una beduina confermata senza attribuire un vantaggio sul difensore.",
+      "id": "w7v122_replay_beduina_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "La beduina richiede di orientare il tiro restando di spalle.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "replay:beduina",
+      "intent": "Spiega una beduina confermata senza attribuire un vantaggio sul difensore.",
+      "id": "w7v122_replay_beduina_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Su questa soluzione conta il riferimento della porta alle spalle.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "semanticGroup": "replay:beduina",
+      "intent": "Spiega una beduina confermata senza attribuire un vantaggio sul difensore.",
+      "id": "w7v122_replay_beduina_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Qui la scelta è la sciarpa, mantenendo le spalle alla porta.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "replay:sciarpa",
+      "intent": "Spiega una sciarpa confermata senza confonderla con una girata completa.",
+      "id": "w7v122_replay_sciarpa_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nella sciarpa il braccio disegna il gesto intorno al corpo.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "replay:sciarpa",
+      "intent": "Spiega una sciarpa confermata senza confonderla con una girata completa.",
+      "id": "w7v122_replay_sciarpa_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Per la sciarpa serve coordinazione tra busto e braccio.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "semanticGroup": "replay:sciarpa",
+      "intent": "Spiega una sciarpa confermata senza confonderla con una girata completa.",
+      "id": "w7v122_replay_sciarpa_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il colonnello consente di tirare mantenendo la posizione di nuotata.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "semanticGroup": "replay:colonnello",
+      "intent": "Spiega il principio del colonnello senza dedurre superiorità o libertà del tiratore.",
+      "id": "w7v122_replay_colonnello_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Questa soluzione cerca la porta senza passare a un caricamento classico.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "semanticGroup": "replay:colonnello",
+      "intent": "Spiega il principio del colonnello senza dedurre superiorità o libertà del tiratore.",
+      "id": "w7v122_replay_colonnello_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nel colonnello conta il controllo del pallone vicino all’acqua.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "semanticGroup": "replay:colonnello",
+      "intent": "Spiega il principio del colonnello senza dedurre superiorità o libertà del tiratore.",
+      "id": "w7v122_replay_colonnello_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nello schizzo il pallone viene colpito vicino alla superficie.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "semanticGroup": "replay:schizzo",
+      "intent": "Spiega lo schizzo senza presumere una finta precedente.",
+      "id": "w7v122_replay_schizzo_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "È una soluzione che parte dal contatto con l’acqua.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "semanticGroup": "replay:schizzo",
+      "intent": "Spiega lo schizzo senza presumere una finta precedente.",
+      "id": "w7v122_replay_schizzo_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nello schizzo conta il tocco sul pallone.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "semanticGroup": "replay:schizzo",
+      "intent": "Spiega lo schizzo senza presumere una finta precedente.",
+      "id": "w7v122_replay_schizzo_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Con la rovesciata si cerca la porta alle proprie spalle.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "semanticGroup": "replay:rovesciata",
+      "intent": "Spiega la rovesciata confermata senza inventare l’orientamento del difensore.",
+      "id": "w7v122_replay_rovesciata_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "È una conclusione che richiede riferimenti anche senza guardare la porta.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "semanticGroup": "replay:rovesciata",
+      "intent": "Spiega la rovesciata confermata senza inventare l’orientamento del difensore.",
+      "id": "w7v122_replay_rovesciata_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nella rovesciata la coordinazione del corpo guida l’uscita della palla.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "semanticGroup": "replay:rovesciata",
+      "intent": "Spiega la rovesciata confermata senza inventare l’orientamento del difensore.",
+      "id": "w7v122_replay_rovesciata_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il pallonetto punta sulla quota della traiettoria.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "replay:palombella",
+      "intent": "Spiega il principio del pallonetto osservato, senza dire che il portiere abbia abboccato.",
+      "id": "w7v122_replay_palombella_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Con la palombella si cerca di superare il portiere in altezza.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "replay:palombella",
+      "intent": "Spiega il principio del pallonetto osservato, senza dire che il portiere abbia abboccato.",
+      "id": "w7v122_replay_palombella_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "In questa soluzione la misura della parabola è fondamentale.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "semanticGroup": "replay:palombella",
+      "intent": "Spiega il principio del pallonetto osservato, senza dire che il portiere abbia abboccato.",
+      "id": "w7v122_replay_palombella_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "A questa distanza il tempo per intervenire si riduce.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "semanticGroup": "replay:ravvicinato",
+      "intent": "Spiega la difficoltà temporale generale delle conclusioni ravvicinate.",
+      "id": "w7v122_replay_ravvicinato_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Sotto porta, tiratore e portiere hanno pochissimo tempo per scegliere.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "semanticGroup": "replay:ravvicinato",
+      "intent": "Spiega la difficoltà temporale generale delle conclusioni ravvicinate.",
+      "id": "w7v122_replay_ravvicinato_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Da fuori, la scelta della direzione resta essenziale.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "semanticGroup": "replay:lontano",
+      "intent": "Commenta la distanza realmente misurata senza dedurre forza o visuale ostruita.",
+      "id": "w7v122_replay_lontano_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Portiere fuori posizione, la conclusione parte da lontano.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "semanticGroup": "replay:lontano:portiere_spostato",
+      "intent": "Distanza e posizione del portiere entrambe osservate al rilascio, senza attribuire la causa del gol.",
+      "id": "w7v122_replay_lontano_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il contatto con l’acqua modifica la traiettoria della palla.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "semanticGroup": "replay:rimbalzo",
+      "intent": "Spiega la variazione della traiettoria causata dal contatto osservato con l’acqua.",
+      "id": "w7v122_replay_rimbalzo_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Dopo il rimbalzo il portiere deve rileggere l’altezza del pallone.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "semanticGroup": "replay:rimbalzo",
+      "intent": "Spiega la variazione della traiettoria causata dal contatto osservato con l’acqua.",
+      "id": "w7v122_replay_rimbalzo_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il tiro parte mentre il portiere è fuori posizione.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "semanticGroup": "replay:posizione",
+      "intent": "Usa soltanto il disallineamento del portiere misurato al rilascio.",
+      "id": "w7v122_replay_posizione_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "C’è il tocco del portiere, ma il pallone entra ugualmente.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperTouchObserved"
+      ],
+      "semanticGroup": "replay:tocco",
+      "intent": "Distingue il contatto del portiere dal risultato finale della rete.",
+      "id": "w7v122_replay_tocco_01"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo fischiato.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_01"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Arriva il fischio: fallo.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_02"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "C’è il fischio dell’arbitro.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_03"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Segnalato un fallo.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_04"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "L’arbitro ravvisa il fallo.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_05"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Il direttore di gara fischia.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_06"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "L’arbitro segnala il fallo.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_07"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Si sente il fischio dell’arbitro.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_08"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "È segnalata un’irregolarità.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_09"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fischio arbitrale su questa azione.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_10"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "L’arbitro ha rilevato un fallo.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_11"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo segnalato in vasca.",
+      "requiredFacts": [],
+      "semanticGroup": "fallo_semplice",
+      "intent": "Descrivere soltanto il fallo fischiato, senza causa, sanzione o ripresa dedotte.",
+      "id": "w7v122_fallo_semplice_12"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Controfallo, cambia il possesso.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_01"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo offensivo: palla alla difesa.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_02"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Attacco fermato dal fischio arbitrale.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_03"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Sanzionato il fallo di chi attacca.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_04"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Il possesso passa alla squadra avversaria.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_05"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Controfallo: finisce qui questa azione.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_06"
+    },
+    {
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "text": "Pallone perso per un fallo in attacco.",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "semanticGroup": "fallo_attacco",
+      "intent": "Fallo offensivo e cambio di possesso confermati, senza attribuire la causa.",
+      "id": "w7v122_fallo_attacco_07"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "È espulsione.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_01"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "L’arbitro dispone l’uscita.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_02"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Arriva la sanzione di espulsione.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_03"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Giocatore espulso dall’arbitro.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_04"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Fischio e decisione: espulsione.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_05"
+    },
+    {
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "text": "Il direttore di gara lo espelle.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "espulsione",
+      "intent": "Espulsione confermata, senza dedurre superiorità o durata.",
+      "id": "w7v122_espulsione_06"
+    },
+    {
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "È il suo secondo personale.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "secondo_personale",
+      "intent": "Secondo personale dal tipo evento esatto, nessun altro contatto presunto.",
+      "id": "w7v122_secondo_personale_01"
+    },
+    {
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Due falli personali per lui.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "secondo_personale",
+      "intent": "Secondo personale dal tipo evento esatto, nessun altro contatto presunto.",
+      "id": "w7v122_secondo_personale_02"
+    },
+    {
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "L’espulsione vale il secondo personale.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "secondo_personale",
+      "intent": "Secondo personale dal tipo evento esatto, nessun altro contatto presunto.",
+      "id": "w7v122_secondo_personale_03"
+    },
+    {
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Sale a due falli personali.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "secondo_personale",
+      "intent": "Secondo personale dal tipo evento esatto, nessun altro contatto presunto.",
+      "id": "w7v122_secondo_personale_04"
+    },
+    {
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Terzo personale, non può più rientrare.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "terzo_personale",
+      "intent": "Terzo personale effettivo e uscita definitiva dal regolamento corrente.",
+      "id": "w7v122_terzo_personale_01"
+    },
+    {
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Tre falli personali: deve lasciare la partita.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "terzo_personale",
+      "intent": "Terzo personale effettivo e uscita definitiva dal regolamento corrente.",
+      "id": "w7v122_terzo_personale_02"
+    },
+    {
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Raggiunto il limite dei falli personali.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "terzo_personale",
+      "intent": "Terzo personale effettivo e uscita definitiva dal regolamento corrente.",
+      "id": "w7v122_terzo_personale_03"
+    },
+    {
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Terzo fallo grave, incontro concluso per lui.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "terzo_personale",
+      "intent": "Terzo personale effettivo e uscita definitiva dal regolamento corrente.",
+      "id": "w7v122_terzo_personale_04"
+    },
+    {
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "text": "Questa espulsione chiude la sua partita.",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "semanticGroup": "terzo_personale",
+      "intent": "Terzo personale effettivo e uscita definitiva dal regolamento corrente.",
+      "id": "w7v122_terzo_personale_05"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "È rigore!",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_01"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "Decisione dell’arbitro: tiro dai cinque metri.",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_02"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "Si tirerà dalla linea dei cinque metri.",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_03"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "L’arbitro assegna il rigore.",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_04"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "Tiro di rigore concesso.",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_05"
+    },
+    {
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "text": "Fischiato il rigore!",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "semanticGroup": "rigore_assegnato",
+      "intent": "Rigore assegnato ufficialmente; non inventare gravità o posizione della palla.",
+      "id": "w7v122_rigore_assegnato_06"
+    },
+    {
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Il portiere neutralizza il rigore!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_parato",
+      "intent": "Parata con esito definitivamente senza gol; nessuna presa dedotta.",
+      "id": "w7v122_rigore_parato_01"
+    },
+    {
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Parato il tiro dai cinque metri!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_parato",
+      "intent": "Parata con esito definitivamente senza gol; nessuna presa dedotta.",
+      "id": "w7v122_rigore_parato_02"
+    },
+    {
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Il rigore trova la risposta del portiere.",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_parato",
+      "intent": "Parata con esito definitivamente senza gol; nessuna presa dedotta.",
+      "id": "w7v122_rigore_parato_03"
+    },
+    {
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "text": "Risposta del portiere sul rigore!",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_parato",
+      "intent": "Parata con esito definitivamente senza gol; nessuna presa dedotta.",
+      "id": "w7v122_rigore_parato_04"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Rigore trasformato!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_gol",
+      "intent": "Rigore regolamentare trasformato e distinto dalla serie finale.",
+      "id": "w7v122_rigore_gol_01"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Dai cinque metri arriva il gol!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_gol",
+      "intent": "Rigore regolamentare trasformato e distinto dalla serie finale.",
+      "id": "w7v122_rigore_gol_02"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "A segno su rigore!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_gol",
+      "intent": "Rigore regolamentare trasformato e distinto dalla serie finale.",
+      "id": "w7v122_rigore_gol_03"
+    },
+    {
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "text": "Pallone in rete dal rigore!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "semanticGroup": "rigore_gol",
+      "intent": "Rigore regolamentare trasformato e distinto dalla serie finale.",
+      "id": "w7v122_rigore_gol_04"
+    },
+    {
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "text": "La partita si decide ai rigori.",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "semanticGroup": "serie_inizio",
+      "intent": "Inizio reale della serie di rigori dopo parità.",
+      "id": "w7v122_serie_inizio_01"
+    },
+    {
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "text": "Comincia la serie dai cinque metri.",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "semanticGroup": "serie_inizio",
+      "intent": "Inizio reale della serie di rigori dopo parità.",
+      "id": "w7v122_serie_inizio_02"
+    },
+    {
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "text": "Si passa ai tiri di rigore.",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "semanticGroup": "serie_inizio",
+      "intent": "Inizio reale della serie di rigori dopo parità.",
+      "id": "w7v122_serie_inizio_03"
+    },
+    {
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "text": "Ora la decisione è affidata ai rigori.",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "semanticGroup": "serie_inizio",
+      "intent": "Inizio reale della serie di rigori dopo parità.",
+      "id": "w7v122_serie_inizio_04"
+    },
+    {
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "text": "A segno nella serie!",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "semanticGroup": "serie_gol",
+      "intent": "Singolo tentativo finale risolto come rete; non dichiarare vittoria.",
+      "id": "w7v122_serie_gol_01"
+    },
+    {
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "text": "Questo rigore è dentro!",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "semanticGroup": "serie_gol",
+      "intent": "Singolo tentativo finale risolto come rete; non dichiarare vittoria.",
+      "id": "w7v122_serie_gol_02"
+    },
+    {
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "text": "Trasformato questo tentativo.",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "semanticGroup": "serie_gol",
+      "intent": "Singolo tentativo finale risolto come rete; non dichiarare vittoria.",
+      "id": "w7v122_serie_gol_03"
+    },
+    {
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "text": "Trasformato il tiro della serie.",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "semanticGroup": "serie_gol",
+      "intent": "Singolo tentativo finale risolto come rete; non dichiarare vittoria.",
+      "id": "w7v122_serie_gol_04"
+    },
+    {
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "text": "Parata nella serie di rigori!",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "semanticGroup": "serie_parata",
+      "intent": "Parata reale della serie, distinta da palo, errore o mancata esecuzione.",
+      "id": "w7v122_serie_parata_01"
+    },
+    {
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "text": "Il portiere ferma questo tentativo!",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "semanticGroup": "serie_parata",
+      "intent": "Parata reale della serie, distinta da palo, errore o mancata esecuzione.",
+      "id": "w7v122_serie_parata_02"
+    },
+    {
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "text": "Rigore della serie neutralizzato!",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "semanticGroup": "serie_parata",
+      "intent": "Parata reale della serie, distinta da palo, errore o mancata esecuzione.",
+      "id": "w7v122_serie_parata_03"
+    },
+    {
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "text": "Il tentativo si chiude con una parata.",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "semanticGroup": "serie_parata",
+      "intent": "Parata reale della serie, distinta da palo, errore o mancata esecuzione.",
+      "id": "w7v122_serie_parata_04"
+    },
+    {
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "text": "La serie è finita, c’è la vincitrice!",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "semanticGroup": "serie_vittoria",
+      "intent": "Serie terminata con vincitore confermato; nessun titolo o qualificazione dedotti.",
+      "id": "w7v122_serie_vittoria_01"
+    },
+    {
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "text": "Decidono i rigori: partita conclusa!",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "semanticGroup": "serie_vittoria",
+      "intent": "Serie terminata con vincitore confermato; nessun titolo o qualificazione dedotti.",
+      "id": "w7v122_serie_vittoria_02"
+    },
+    {
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "text": "Arriva il verdetto dai cinque metri.",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "semanticGroup": "serie_vittoria",
+      "intent": "Serie terminata con vincitore confermato; nessun titolo o qualificazione dedotti.",
+      "id": "w7v122_serie_vittoria_03"
+    },
+    {
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "text": "Si chiude qui la serie decisiva.",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "semanticGroup": "serie_vittoria",
+      "intent": "Serie terminata con vincitore confermato; nessun titolo o qualificazione dedotti.",
+      "id": "w7v122_serie_vittoria_04"
+    },
+    {
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "text": "Poco tempo per concludere!",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "semanticGroup": "possesso_breve",
+      "intent": "Avviso nei cinque secondi effettivi rimanenti del possesso, non tempo di gara.",
+      "id": "w7v122_possesso_breve_01"
+    },
+    {
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "text": "Il possesso sta per finire.",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "semanticGroup": "possesso_breve",
+      "intent": "Avviso nei cinque secondi effettivi rimanenti del possesso, non tempo di gara.",
+      "id": "w7v122_possesso_breve_02"
+    },
+    {
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "text": "Bisogna arrivare al tiro!",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "semanticGroup": "possesso_breve",
+      "intent": "Avviso nei cinque secondi effettivi rimanenti del possesso, non tempo di gara.",
+      "id": "w7v122_possesso_breve_03"
+    },
+    {
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "text": "Attenzione al tempo dell’azione.",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "semanticGroup": "possesso_breve",
+      "intent": "Avviso nei cinque secondi effettivi rimanenti del possesso, non tempo di gara.",
+      "id": "w7v122_possesso_breve_04"
+    },
+    {
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "text": "Ultimi secondi per questa azione.",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "semanticGroup": "possesso_breve",
+      "intent": "Avviso nei cinque secondi effettivi rimanenti del possesso, non tempo di gara.",
+      "id": "w7v122_possesso_breve_05"
+    },
+    {
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Inizia una nuova frazione.",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "semanticGroup": "tempo_inizio",
+      "intent": "Nuovo periodo ufficialmente iniziato, senza inventare metà gara o direzioni.",
+      "id": "w7v122_tempo_inizio_01"
+    },
+    {
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Prende il via il nuovo periodo.",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "semanticGroup": "tempo_inizio",
+      "intent": "Nuovo periodo ufficialmente iniziato, senza inventare metà gara o direzioni.",
+      "id": "w7v122_tempo_inizio_02"
+    },
+    {
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Via al nuovo tempo di gioco.",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "semanticGroup": "tempo_inizio",
+      "intent": "Nuovo periodo ufficialmente iniziato, senza inventare metà gara o direzioni.",
+      "id": "w7v122_tempo_inizio_03"
+    },
+    {
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "text": "Si apre un altro periodo.",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "semanticGroup": "tempo_inizio",
+      "intent": "Nuovo periodo ufficialmente iniziato, senza inventare metà gara o direzioni.",
+      "id": "w7v122_tempo_inizio_04"
+    },
+    {
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "text": "Termina questa frazione di gioco.",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "semanticGroup": "tempo_fine",
+      "intent": "Periodo chiuso dopo eventuale tiro pendente, non fine definitiva della partita.",
+      "id": "w7v122_tempo_fine_01"
+    },
+    {
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "text": "È finito il tempo.",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "semanticGroup": "tempo_fine",
+      "intent": "Periodo chiuso dopo eventuale tiro pendente, non fine definitiva della partita.",
+      "id": "w7v122_tempo_fine_02"
+    },
+    {
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "text": "Il periodo si chiude qui.",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "semanticGroup": "tempo_fine",
+      "intent": "Periodo chiuso dopo eventuale tiro pendente, non fine definitiva della partita.",
+      "id": "w7v122_tempo_fine_03"
+    },
+    {
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "text": "Si va alla pausa tra i tempi.",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "semanticGroup": "tempo_fine",
+      "intent": "Periodo chiuso dopo eventuale tiro pendente, non fine definitiva della partita.",
+      "id": "w7v122_tempo_fine_04"
+    },
+    {
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "Finisce qui l’incontro.",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "match.notDraw"
+      ],
+      "semanticGroup": "gara_fine",
+      "intent": "Fine gara con esito ufficiale, senza vincitore nominato, titoli o meriti inventati.",
+      "id": "w7v122_gara_fine_01"
+    },
+    {
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "Arriva la conclusione della partita.",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "match.notDraw"
+      ],
+      "semanticGroup": "gara_fine",
+      "intent": "Fine gara con esito ufficiale, senza vincitore nominato, titoli o meriti inventati.",
+      "id": "w7v122_gara_fine_02"
+    },
+    {
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "Risultato definitivo, gara terminata.",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "match.notDraw"
+      ],
+      "semanticGroup": "gara_fine",
+      "intent": "Fine gara con esito ufficiale, senza vincitore nominato, titoli o meriti inventati.",
+      "id": "w7v122_gara_fine_03"
+    },
+    {
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "Si chiude l’incontro.",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "match.notDraw"
+      ],
+      "semanticGroup": "gara_fine",
+      "intent": "Fine gara con esito ufficiale, senza vincitore nominato, titoli o meriti inventati.",
+      "id": "w7v122_gara_fine_04"
+    },
+    {
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "È il termine della partita.",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "match.notDraw"
+      ],
+      "semanticGroup": "gara_fine",
+      "intent": "Fine gara con esito ufficiale, senza vincitore nominato, titoli o meriti inventati.",
+      "id": "w7v122_gara_fine_05"
+    },
+    {
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "text": "Finisce in parità.",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "semanticGroup": "gara_parita",
+      "intent": "Parità alla fine della gara, escluso annuncio anticipato prima dei rigori.",
+      "id": "w7v122_gara_parita_01"
+    },
+    {
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "text": "Nessuna vincitrice, risultato di parità.",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "semanticGroup": "gara_parita",
+      "intent": "Parità alla fine della gara, escluso annuncio anticipato prima dei rigori.",
+      "id": "w7v122_gara_parita_02"
+    },
+    {
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "text": "Le squadre chiudono con lo stesso punteggio.",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "semanticGroup": "gara_parita",
+      "intent": "Parità alla fine della gara, escluso annuncio anticipato prima dei rigori.",
+      "id": "w7v122_gara_parita_03"
+    },
+    {
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "text": "La partita termina senza una vincitrice.",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "semanticGroup": "gara_parita",
+      "intent": "Parità alla fine della gara, escluso annuncio anticipato prima dei rigori.",
+      "id": "w7v122_gara_parita_04"
+    },
+    {
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "Preso il pallone dello scatto.",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "semanticGroup": "scatto_preso",
+      "intent": "Vincitore dello scatto confermato dalla presa, non velocità o meriti dedotti.",
+      "id": "w7v122_scatto_preso_01"
+    },
+    {
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "Conquistato il primo possesso.",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "semanticGroup": "scatto_preso",
+      "intent": "Vincitore dello scatto confermato dalla presa, non velocità o meriti dedotti.",
+      "id": "w7v122_scatto_preso_02"
+    },
+    {
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "La presa decide lo scatto.",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "semanticGroup": "scatto_preso",
+      "intent": "Vincitore dello scatto confermato dalla presa, non velocità o meriti dedotti.",
+      "id": "w7v122_scatto_preso_03"
+    },
+    {
+      "event": "sprint_won",
+      "speaker": "play_by_play",
+      "text": "È assegnato il pallone d’apertura.",
+      "requiredFacts": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "semanticGroup": "scatto_preso",
+      "intent": "Vincitore dello scatto confermato dalla presa, non velocità o meriti dedotti.",
+      "id": "w7v122_scatto_preso_04"
+    },
+    {
+      "event": "post",
+      "speaker": "play_by_play",
+      "text": "Pallone sul palo!",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "palo",
+      "intent": "Impatto sul palo; non dedurre che la conclusione sia definitivamente fuori.",
+      "id": "w7v122_palo_01"
+    },
+    {
+      "event": "post",
+      "speaker": "play_by_play",
+      "text": "La conclusione colpisce il palo.",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "palo",
+      "intent": "Impatto sul palo; non dedurre che la conclusione sia definitivamente fuori.",
+      "id": "w7v122_palo_02"
+    },
+    {
+      "event": "post",
+      "speaker": "play_by_play",
+      "text": "Toccato il palo!",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "palo",
+      "intent": "Impatto sul palo; non dedurre che la conclusione sia definitivamente fuori.",
+      "id": "w7v122_palo_03"
+    },
+    {
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "text": "Pallone sulla traversa!",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "traversa",
+      "intent": "Impatto sulla traversa, senza anticipare l’esito finale.",
+      "id": "w7v122_traversa_01"
+    },
+    {
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "text": "La conclusione tocca la traversa.",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "traversa",
+      "intent": "Impatto sulla traversa, senza anticipare l’esito finale.",
+      "id": "w7v122_traversa_02"
+    },
+    {
+      "event": "crossbar",
+      "speaker": "play_by_play",
+      "text": "Colpita la traversa!",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "semanticGroup": "traversa",
+      "intent": "Impatto sulla traversa, senza anticipare l’esito finale.",
+      "id": "w7v122_traversa_03"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Nel timeout si possono chiarire le consegne.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_01"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "La pausa serve anche a ritrovare ordine.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_02"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Qui c’è tempo per preparare la ripresa.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_03"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Le istruzioni devono essere semplici e precise.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_04"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "Un momento per definire le priorità della ripresa.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_05"
+    },
+    {
+      "event": "timeout",
+      "speaker": "analyst",
+      "text": "In queste pause conta comunicare bene.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_tecnico",
+      "intent": "Principio generale nella pausa effettiva, non intenzione certa dell’allenatore.",
+      "id": "w7v122_timeout_tecnico_06"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Con questa rete arriva a tre gol.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "semanticGroup": "replay_tre_gol",
+      "intent": "Conteggio individuale congelato a tre gol, non classifica o record storico.",
+      "id": "w7v122_replay_tre_gol_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "È il terzo centro della sua partita.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "semanticGroup": "replay_tre_gol",
+      "intent": "Conteggio individuale congelato a tre gol, non classifica o record storico.",
+      "id": "w7v122_replay_tre_gol_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il suo contributo sale a tre reti.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "semanticGroup": "replay_tre_gol",
+      "intent": "Conteggio individuale congelato a tre gol, non classifica o record storico.",
+      "id": "w7v122_replay_tre_gol_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Sono quattro reti personali.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_four_goals"
+      ],
+      "semanticGroup": "replay_quattro_gol",
+      "intent": "Quarto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_quattro_gol_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Questo è il suo quarto gol.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_four_goals"
+      ],
+      "semanticGroup": "replay_quattro_gol",
+      "intent": "Quarto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_quattro_gol_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "La sua partita conta già quattro centri.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_four_goals"
+      ],
+      "semanticGroup": "replay_quattro_gol",
+      "intent": "Quarto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_quattro_gol_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Cinque gol personali con questa conclusione.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_five_goals"
+      ],
+      "semanticGroup": "replay_cinque_gol",
+      "intent": "Quinto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_cinque_gol_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Arriva a cinque reti in questa partita.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_five_goals"
+      ],
+      "semanticGroup": "replay_cinque_gol",
+      "intent": "Quinto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_cinque_gol_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Questo pallone vale il quinto centro personale.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_five_goals"
+      ],
+      "semanticGroup": "replay_cinque_gol",
+      "intent": "Quinto gol personale verificato al momento della rete.",
+      "id": "w7v122_replay_cinque_gol_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "È una serie di gol senza risposta.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified",
+        "three_goal_run"
+      ],
+      "semanticGroup": "replay_parziale",
+      "intent": "Almeno tre gol consecutivi realmente osservati; non dire esattamente tre né attribuire cause.",
+      "id": "w7v122_replay_parziale_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Continua la sequenza di reti della stessa squadra.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified",
+        "three_goal_run"
+      ],
+      "semanticGroup": "replay_parziale",
+      "intent": "Almeno tre gol consecutivi realmente osservati; non dire esattamente tre né attribuire cause.",
+      "id": "w7v122_replay_parziale_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Il parziale favorevole si allunga ancora.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified",
+        "three_goal_run"
+      ],
+      "semanticGroup": "replay_parziale",
+      "intent": "Almeno tre gol consecutivi realmente osservati; non dire esattamente tre né attribuire cause.",
+      "id": "w7v122_replay_parziale_03"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "È il massimo vantaggio per questa squadra.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "semanticGroup": "replay_massimo",
+      "intent": "Nuovo massimo vantaggio solo con storia completa della partita.",
+      "id": "w7v122_replay_massimo_01"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Per questa squadra è il vantaggio più ampio.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "semanticGroup": "replay_massimo",
+      "intent": "Nuovo massimo vantaggio solo con storia completa della partita.",
+      "id": "w7v122_replay_massimo_02"
+    },
+    {
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nuovo massimo vantaggio per la squadra in gol.",
+      "requiredFacts": [
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "semanticGroup": "replay_massimo",
+      "intent": "Nuovo massimo vantaggio solo con storia completa della partita.",
+      "id": "w7v122_replay_massimo_03"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "È stato chiesto un timeout.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_chiamato",
+      "intent": "Timeout ufficialmente iniziato, senza causa tattica dedotta.",
+      "id": "w7v122_timeout_chiamato_01"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Pausa richiesta dalla panchina.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_chiamato",
+      "intent": "Timeout ufficialmente iniziato, senza causa tattica dedotta.",
+      "id": "w7v122_timeout_chiamato_02"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "L’arbitro concede il timeout.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_chiamato",
+      "intent": "Timeout ufficialmente iniziato, senza causa tattica dedotta.",
+      "id": "w7v122_timeout_chiamato_03"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Si apre il timeout.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "semanticGroup": "timeout_chiamato",
+      "intent": "Timeout ufficialmente iniziato, senza causa tattica dedotta.",
+      "id": "w7v122_timeout_chiamato_04"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Pareggio, e siamo nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "pareggio_finale_gol",
+      "intent": "Rete del pareggio nel quarto periodo entro due minuti, senza dire che manchino pochi secondi.",
+      "id": "w7v122_pareggio_finale_gol_01"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Nel finale arriva la rete della parità!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "pareggio_finale_gol",
+      "intent": "Rete del pareggio nel quarto periodo entro due minuti, senza dire che manchino pochi secondi.",
+      "id": "w7v122_pareggio_finale_gol_02"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Si torna in equilibrio proprio nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "pareggio_finale_gol",
+      "intent": "Rete del pareggio nel quarto periodo entro due minuti, senza dire che manchino pochi secondi.",
+      "id": "w7v122_pareggio_finale_gol_03"
+    },
+    {
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "text": "Gol del pareggio nell’ultimo tratto di gara!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "pareggio_finale_gol",
+      "intent": "Rete del pareggio nel quarto periodo entro due minuti, senza dire che manchino pochi secondi.",
+      "id": "w7v122_pareggio_finale_gol_04"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Passa avanti nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "vantaggio_finale_gol",
+      "intent": "Da parità a vantaggio nel finale effettivo; non affermare che sia il gol vittoria.",
+      "id": "w7v122_vantaggio_finale_gol_01"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Arriva il vantaggio nell’ultima parte di gara!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "vantaggio_finale_gol",
+      "intent": "Da parità a vantaggio nel finale effettivo; non affermare che sia il gol vittoria.",
+      "id": "w7v122_vantaggio_finale_gol_02"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Gol, si spezza la parità nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "vantaggio_finale_gol",
+      "intent": "Da parità a vantaggio nel finale effettivo; non affermare che sia il gol vittoria.",
+      "id": "w7v122_vantaggio_finale_gol_03"
+    },
+    {
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "text": "Nel finale c’è una squadra al comando!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "vantaggio_finale_gol",
+      "intent": "Da parità a vantaggio nel finale effettivo; non affermare che sia il gol vittoria.",
+      "id": "w7v122_vantaggio_finale_gol_04"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "Accorcia nel finale: un gol dal pareggio!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin",
+        "one_goal_gap",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "inseguimento_finale",
+      "intent": "Gol che riduce il ritardo a una rete nel finale, senza annunciare pareggio o rimonta riuscita.",
+      "id": "w7v122_inseguimento_finale_01"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "Una sola rete da recuperare, nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin",
+        "one_goal_gap",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "inseguimento_finale",
+      "intent": "Gol che riduce il ritardo a una rete nel finale, senza annunciare pareggio o rimonta riuscita.",
+      "id": "w7v122_inseguimento_finale_02"
+    },
+    {
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "text": "Segna, resta sotto di un gol nel finale!",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin",
+        "one_goal_gap",
+        "late_game",
+        "period.isFinalRegulation"
+      ],
+      "semanticGroup": "inseguimento_finale",
+      "intent": "Gol che riduce il ritardo a una rete nel finale, senza annunciare pareggio o rimonta riuscita.",
+      "id": "w7v122_inseguimento_finale_03"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Un fallo nel finale con la gara aperta.",
+      "requiredFacts": [
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "fallo_finale_stretto",
+      "intent": "Fallo nel finale con divario di una rete; nessuna intenzionalità o sanzione ulteriore dedotta.",
+      "id": "w7v122_fallo_finale_stretto_01"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "C’è il fischio in un finale ancora incerto.",
+      "requiredFacts": [
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "fallo_finale_stretto",
+      "intent": "Fallo nel finale con divario di una rete; nessuna intenzionalità o sanzione ulteriore dedotta.",
+      "id": "w7v122_fallo_finale_stretto_02"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Fallo, con un solo gol tra le squadre.",
+      "requiredFacts": [
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "fallo_finale_stretto",
+      "intent": "Fallo nel finale con divario di una rete; nessuna intenzionalità o sanzione ulteriore dedotta.",
+      "id": "w7v122_fallo_finale_stretto_03"
+    },
+    {
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "text": "Nel finale arriva il fischio.",
+      "requiredFacts": [
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "fallo_finale_stretto",
+      "intent": "Fallo nel finale con divario di una rete; nessuna intenzionalità o sanzione ulteriore dedotta.",
+      "id": "w7v122_fallo_finale_stretto_04"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Timeout, con un solo gol di differenza.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "timeout_finale_stretto",
+      "intent": "Timeout nel finale con scarto esattamente di una rete, senza attribuire uno schema al coach.",
+      "id": "w7v122_timeout_finale_stretto_01"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Nel finale arriva la richiesta di timeout.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "timeout_finale_stretto",
+      "intent": "Timeout nel finale con scarto esattamente di una rete, senza attribuire uno schema al coach.",
+      "id": "w7v122_timeout_finale_stretto_02"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Pausa, la partita resta sul filo di un gol.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "timeout_finale_stretto",
+      "intent": "Timeout nel finale con scarto esattamente di una rete, senza attribuire uno schema al coach.",
+      "id": "w7v122_timeout_finale_stretto_03"
+    },
+    {
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "text": "Timeout in un finale ancora tutto aperto.",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "semanticGroup": "timeout_finale_stretto",
+      "intent": "Timeout nel finale con scarto esattamente di una rete, senza attribuire uno schema al coach.",
+      "id": "w7v122_timeout_finale_stretto_04"
+    }
+  ],
+  "counts": {
+    "newPhrases": 300,
+    "currentRecordedPhrases": 90,
+    "afterAudioImport": 390,
+    "speakers": {
+      "play_by_play": 239,
+      "analyst": 61
+    }
+  },
+  "scope": "Testi interi con guardie osservabili. Non sono asset audio e non modificano il catalogo attivo. I 477 cognomi già registrati si conservano senza nuove generazioni."
+}

@@ -140,3 +140,7 @@ numeri, prove e parole di Ale, è in `docs/regole/<area>.md`: **prima di toccare
 **Lista unica del lavoro: `docs/proposte/lista-completa.md`** (tutte le fonti, ordine e stato);
 aggiornarla a ogni versione. Fino alla v1.20 tutto unito (PR #103); v1.21 telecronaca pronta sul ramo Codex, lotto di 509 clip approvato e importato. Il resto dell'ordine di Ale (10/12) resta da riallineare prima della prossima PR di Claude:
 finte, poi I/J, 06/07 e rifiniture (anche replay breve ed esultanza del portiere); numeri da assegnare dal main effettivo, perché la v1.21 è usata dalla telecronaca E con il consenso al lotto audio. Da Ale: provare il Backbone.
+
+### Repertorio telecronaca proposto, non ancora attivo
+- Preparazione sul ramo `codex/v122-telecronaca-repertorio`: [300 nuovi testi e piano](docs/telecronaca/repertorio-v122.md), 239 Algieba / 61 Orus, 80 gruppi, 33 tipi del motore coperti dopo la futura importazione. Runtime invariato: 90 frasi + 477 nomi, versione 1.21.
+- Nuove registrazioni ancora da autorizzare: non estendere il consenso al lotto 509 già concluso. Nessuna TTS eseguita per questa proposta. Prima dell’attivazione servono ricambio della cache entro gli stessi 24 MiB, asset reali verificati, ascolto e CI; non precaricare tutte le nuove voci decodificate. Il numero della prossima release si assegna dal main aggiornato.

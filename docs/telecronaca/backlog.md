@@ -1,3 +1,7 @@
+## Proposta successiva — repertorio da registrare
+
+[300 nuove frasi pronte per revisione e registrazione](repertorio-v122.md): 239 Algieba e 61 Orus, 80 gruppi con condizioni esplicite; 390 frasi previste e 477 cognomi conservati. I 33 tipi attualmente emessi avrebbero copertura diretta; gli altri temi dell’archivio restano distinti. **Non è una release: audio nuovo non autorizzato/generato, runtime ancora v1.21 con 90 frasi.** Piano deterministico e 7 gruppi di verifica editoriale PASS, lint PASS. Per attivare: consenso al nuovo lotto, cache con ricambio entro 24 MiB, importazione degli asset reali, ascolto e integrazione/CI sul nuovo commit. La versione della prossima PR va assegnata dal main effettivo, conservando gli ID dell’edizione.
+
 ## Incremento v1.21 — completato nel ramo
 
 Lotto di 509 clip esplicitamente autorizzato l'11/12: 32 nuove frasi e 477 nomi per 482 identità, oltre ai 58 audio conservati; 90 frasi e 477 chiamate totali. Regia varia con casualità privata, cognomi da identità congelate e replay tecnico da dati reali; Salta e fine replay fermano anche Orus. Il browser verifica 118 clip, cognomi e Orus, riproduzione offline e cambio rosa: 15.030.720 byte entro 24 MiB, 14 corpi e caso della partita invariati. [Rapporto e limiti](../versioni/v121-telecronaca-contesto.md). Restano pronunce native, ascolto esteso, iPhone, copertura narrativa/statistica/competizioni e ulteriore espansione secondo approvazioni specifiche; il progetto completo da 2.300 testi resta aperto. Le sezioni sotto descrivono le fasi precedenti.

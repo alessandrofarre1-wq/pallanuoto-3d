@@ -1,3 +1,11 @@
+# Repertorio proposto dopo PR #104 — 11 dicembre 2026
+
+Main e5b0adb, PR #104 unita. Ramo `codex/v122-telecronaca-repertorio`: testi e piano, **non** ampliamento audio attivo. [Piano leggibile](telecronaca/repertorio-v122.md), JSON completo e audit nello stesso percorso. Nuovi 300 testi (239 A / 61 B), 80 gruppi, 390 previsti; riuso dei 477 nomi. Consenso per nuove clip ancora pendente, nessuna generazione.
+
+Verifiche: lint, `node tests/telecronaca-repertorio-v122.mjs` (7 gruppi) e `node strumenti/prepara-repertorio-telecronaca.mjs --check` PASS. Nessun browser, build o partita duplicata: nessun file del runtime è cambiato. Questa proposta non ha PR o rilascio; il commit di preparazione esclude la CI completa. La futura PR con audio/codice dovrà avere versione dal main effettivo, nuovi test registrati in CI e tutti i controlli verdi.
+
+Prossimo lavoro dopo il consenso: registrare i 300 input già pronti (prompt e style separati); controllare prima le prime clip del lotto senza generarle due volte; mantenere gli ID. Implementare ricambio anticipato della cache e conservazione compressa prima di attivare il repertorio: 15.030.720 byte attuali su 24 MiB non autorizzano a caricare tutto decodificato. Importare misure reali; controllare variabilità, fatti e sincronizzazione/offline. Nessun cambiamento a IA, fisica, controllo umano, RNG o budget grafico per far parlare le voci. I 174 temi storici non sono tutti agganciati: audit distingue 33 tipi effettivi e temi descrivibili attraverso fatti già esistenti.
+
 ## v1.21 — telecronaca contestuale
 
 Base main 13bd24b/v1.20; 32 frasi (16 A e 16 B) e 477 nomi generati dopo l'approvazione delle 509 clip, più 58 asset intatti. Sorgenti e ricevute private in `/workspace/telecronaca-v121-generazione`; manifest pubblici e [rapporto di produzione](telecronaca/generazione-v121.json). Nessuna API o chiave nel client.
