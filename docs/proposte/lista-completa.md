@@ -21,13 +21,13 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18, unita con la PR #101, con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**), più la lotta al centro disegnata chiesta da Ale il 10/12 | fatto nella v1.19 (PR dopo la #101) |
 | v1.20 | **attacco del computer in parità** (Ale, 10/12): niente palla tenuta per 5-10 s, niente ping-pong tra 1-2 e 4-5, niente passaggi indietro a chi entra dal cambio, tiro sotto porta | fatto nella v1.20 (PR dopo la #102) |
-| prossima dopo v1.21 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | piano approvato da Ale il 10/12 |
+| prossima dopo v1.22 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | piano approvato da Ale il 10/12 |
 | dopo le finte | **I** e **J**: comandi del controller e di tutta la tastiera | spostati dopo le finte (Ale, 10/12) |
 | dopo I/J | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
 | poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
-| v1.21, in parallelo | **E** telecronaca: lotto di 509 clip autorizzato da Ale l'11/12 e completato da Codex | non tocca il gioco |
+| v1.22, in parallelo | **E** telecronaca: lotti 509 + 300 autorizzati e completati da Codex, cache rotante verificata | non tocca il gioco |
 
 La v1.21 viene usata dall'incremento di telecronaca autorizzato l'11/12; l'ordine delle altre attività resta invariato, con numeri da assegnare dal main effettivo. Il piano storico era: Ale, 10/12, sul piano dell'attacco del computer: «Va bene» (v1.20 attacco, v1.21 finte, v1.22 I e J, poi 06 e 07).
 
@@ -40,7 +40,7 @@ geografico. Quella piscina non è un luogo».
 |---|---|---|---|---|
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
-| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | finte secche e diverse (Ale, 10/12) | prossima dopo v1.21 |
+| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | finte secche e diverse (Ale, 10/12) | prossima dopo v1.22 |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, poi |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.23 |
@@ -66,7 +66,7 @@ geografico. Quella piscina non è un luogo».
 | B | TIRO e SPRINT più distanti | fatto nella v1.11 | — |
 | C | Tattica nella scheda, in campo solo schemi e il tasto della boa | fatto: Q/W/E/4 chiamano A/B/C/P, Zona a M o Rientro scelto nella scheda | v1.17 |
 | D | Menu tra i tempi e al time-out | fatto: statistiche, cambi, tattica e Riprendi; anche nel time-out del computer (da confermare con Ale) | v1.17 |
-| E | Telecronaca più ricca | 90 frasi e 477 chiamate nominali locali (509 nuove clip autorizzate), casualità privata, ID congelati e analisi tecnica del replay; 118 clip nel campione, Salta/cambio rosa/offline verificati. Restano ascolto esteso, pronunce native e iPhone fisico | v1.21, in parallelo |
+| E | Telecronaca più ricca | 390 frasi e 477 nomi locali, 300 nuove clip approvate e importate, 80 nuovi gruppi/33 tipi coperti, cache offline 24/12 MiB; warm, Salta e cambio rosa verificati. Restano ascolto esteso, pronunce, iPhone e altri temi osservativi | v1.22, in parallelo |
 | F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
 | G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |
 | H | Rigore arcade | fatto: porta inquadrata, mirino che si stringe tenendo TIRO, TUFFO del portiere (mani basse, presto ricade, tardi non arriva, a due mani se intuisce), anche nella serie | v1.18 |

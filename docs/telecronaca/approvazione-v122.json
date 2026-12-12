@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-11",
+  "source": "Risposta Si di Ale alla domanda esplicita per 300 nuove registrazioni Algieba e Orus",
+  "answer": "Si",
+  "question": "Autorizzi la registrazione delle 300 clip con Algieba e Orus? Il calcolo al listino sui testi e le istruzioni è circa 3,45 USD, senza preventivo finale garantito.",
+  "maximumClips": 300,
+  "scope": {
+    "newPhrases": 300,
+    "play_by_play": 239,
+    "analyst": 61,
+    "newNames": 0
+  },
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "model": "google/gemini-3.8-flash-tts",
+  "phrasesSha256": "a5373b08c959ec1e9e30ac70749c45108b694b9be558f3019d1c697a551ed184",
+  "unlimitedOrFutureProductionApproved": false,
+  "previous509ApprovalApplies": false
+}

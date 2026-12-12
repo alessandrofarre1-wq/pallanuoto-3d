@@ -15,8 +15,8 @@ assert.equal(disponibileTelecronaca('?telecronaca=0', '1'), false);
 assert.equal(disponibileTelecronaca('?telecronaca=1', '0'), false);
 assert.deepEqual(leggiPreferenze({ getItem: () => '{oops' }), { enabled: false, volume: .8, frequency: 'normale' });
 assert.deepEqual(leggiPreferenze({ getItem: () => '{"enabled":true,"volume":9,"frequency":"wrong"}' }), { enabled: true, volume: 1, frequency: 'normale' });
-const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v121.json', import.meta.url), 'utf8'));
-const catalog = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v121.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v122.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v122.json', import.meta.url), 'utf8'));
 const names = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/nomi-audio-v121.json', import.meta.url), 'utf8'));
 const phrases = catalog.phrases;
 const recorded = frasiRegistrate(phrases, manifest.clips);
@@ -33,7 +33,7 @@ const packFor = teams => {
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
-assert.equal(clipCount, 90, 'lotto finale:58frasi conservate e32nuove registrazioni');
+assert.equal(clipCount, 390, 'lotto finale: 90 frasi conservate e 300 nuove registrazioni');
 assert.equal(names.clips.length, 477, 'lotto finale completo dei cognomi, filtrato per partita');
 const phraseIds = (event, speaker) => new Set(manifest.clips.filter(c => c.event === event && c.speaker === speaker).map(c => c.phraseId));
 const playedFor = (debug, event, speaker) => debug.engine.log.findLast(entry => entry.reason === 'played'
@@ -43,7 +43,25 @@ assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
   'Build dist assente: eseguire npm run build prima del test con --no-build.');
 const server = await preview({ logLevel: 'warn', preview: { host: '127.0.0.1', port: 4391 } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-const results = {};
+const results = {}, coldPlays = [];
+async function settleAudio(page) {
+  // Il clock finto non avanza durante la decodifica reale: la prova attende il
+  // completamento fuori dal callback fisico, poi lascia pompare la regia.
+  await page.waitForFunction(() => {
+    const H = window.__pallanuoto; H.telecronaca.poll();
+    const d = H.telecronaca.getDebug(); return d.audio?.prepared && !d.audio.warming;
+  }, null, { timeout: 60000, polling: 50 });
+  const debug = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+  const active = debug.engine.active;
+  if (active && debug.engine.log.some(e => e.reason === 'clip-warming'
+      && e.eventId === active.eventId && e.phraseId === active.phraseId)) {
+    coldPlays.push({ eventId: active.eventId, phraseId: active.phraseId,
+      speaker: active.speaker, type: active.sourceEvent.type });
+  }
+  return debug;
+}
+const playedAt = (debug, eventId, speaker) => debug.engine.log.findLast(e => e.reason === 'played'
+  && e.eventId === eventId && e.speaker === speaker);
 async function open(enabled, search) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors = [], audioRequests = [], externalRequests = [];
@@ -139,7 +157,8 @@ try {
       await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared,
         null, { timeout: 20000, polling: 100 });
       const activated = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
-      assert.equal(activated.audio.cachedClips, selected.clips.length, 'il pulsante dalle Opzioni prepara frasi e soli cognomi convocati');
+      assert.equal(activated.audio.availableClips, selected.clips.length, 'le Opzioni preparano i file compressi e i soli cognomi convocati');
+      assert.ok(activated.audio.cachedClips > 0 && activated.audio.cachedClips < activated.audio.availableClips, 'la preparazione decodifica solo una parte del repertorio');
       assert.equal(activated.rosterKey, selected.rosterKey);
       assert.equal(activated.preferences.enabled, true);
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('waterpolo7-telecronaca-v1')).enabled), true);
@@ -148,7 +167,7 @@ try {
       assert.equal(stopped.engine, undefined); assert.equal(stopped.audio, undefined);
       assert.equal(stopped.preferences.enabled, false);
       results.defaultOptions = { visibleWithoutQuery: true, initiallyOff: true, downloadsBeforeOptIn: 0,
-        simulationUnchanged: true, optInPreparesClips: activated.audio.cachedClips, optOutDisposesRuntime: true };
+        simulationUnchanged: true, optInPreparesClips: activated.audio.availableClips, initialDecodedClips: activated.audio.cachedClips, optOutDisposesRuntime: true };
     } else {
       const baseline = { ...results.baseline }, active = { ...snapshot }; delete baseline.debug; delete active.debug;
       assert.deepEqual(active, baseline, '30 secondi reali, RNG, statistiche, palla e14corpi identici con telecronaca attiva');
@@ -159,18 +178,21 @@ try {
         p95Ms: sortedMs[Math.ceil(sortedMs.length * .95) - 1], maxMs: sortedMs.at(-1), totalMs: samplesMs.reduce((sum, value) => sum + value, 0) };
       await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared, null, { timeout: 20000, polling: 100 });
       const prepared = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
-      assert.equal(prepared.manifestClips, selected.clips.length); assert.equal(prepared.cachedClips, selected.clips.length);
+      assert.equal(prepared.manifestClips, selected.clips.length); assert.equal(prepared.availableClips, selected.clips.length);
+      assert.ok(prepared.cachedClips > 0 && prepared.cachedClips < prepared.availableClips, 'il repertorio completo non è tenuto tutto in PCM');
       assert.equal(prepared.errors, 0); assert.equal(prepared.decodeSampleRate, 24000);
       assert.ok(prepared.decodedBytes > 0 && prepared.decodedBytes <= 24 * 1024 * 1024);
+      assert.ok(prepared.peakDecodedBytes <= 24 * 1024 * 1024);
+      assert.ok(prepared.encodedBytes > 0 && prepared.encodedBytes <= 12 * 1024 * 1024);
       assert.equal(audioRequests.length, selected.clips.length, 'prepare scarica frasi e soli cognomi dei28 convocati');
-      assert.ok(audioRequests.every(url => /\/audio\/telecronaca\/(?:v10[24]|v121(?:-nomi)?)\//.test(url)), 'solo registrazioni locali Algieba/Orus');
+      assert.ok(audioRequests.every(url => /\/audio\/telecronaca\/(?:v10[24]|v121(?:-nomi)?|v122)\//.test(url)), 'solo registrazioni locali Algieba/Orus');
       const expectedURLs = selected.clips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href).sort();
       assert.deepEqual(audioRequests.slice().sort(), expectedURLs, 'nessun cognome di altre nazionali viene precaricato');
       const initialDebug = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
       assert.equal(initialDebug.rosterKey, selected.rosterKey);
       assert.deepEqual(initialDebug.nameSubjectIds.slice().sort(), selected.nameSubjectIds);
       assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.length, 28);
-      assert.equal(prepared.cachedClips, 118, 'si caricano90frasi e28cognomi, non tutti i477');
+      assert.equal(prepared.availableClips, 418, 'sono disponibili 390 frasi e 28 cognomi, non tutti i 477');
       assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Algieba e Orus'));
       assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Azioni, passaggi e commento tecnico'));
       const beforeNetwork = audioRequests.length;
@@ -178,7 +200,7 @@ try {
       await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0,
         null, { timeout: 60000, polling: 100 });
       let spokenName;
-      for (let attempt = 0; attempt < 8 && !spokenName; attempt++) {
+      for (let attempt = 0; attempt < 12 && !spokenName; attempt++) {
         const action = await page.evaluate(attempt => {
           const H = window.__pallanuoto, p = H.teams[0].players[1 + attempt % 6];
           window.__frame += 15 * 60;
@@ -187,6 +209,7 @@ try {
           H.regole.giveBall(p); H.telecronaca.poll(); H.prova.doShoot(p, 1); H.telecronaca.poll();
           return { expectedId: `${p.team.codice}:${p.scheda.id}`, debug: H.telecronaca.getDebug() };
         }, attempt);
+        action.debug = await settleAudio(page);
         const active = action.debug.engine.active;
         if (active?.kind === 'player_name') {
           assert.equal(active.sourceEvent.type, 'shot'); assert.equal(active.subjectId, action.expectedId);
@@ -221,9 +244,10 @@ try {
           H.regole.goalScored(p.team); H.telecronaca.poll();
           return H.telecronaca.getDebug();
         });
+        goal = await settleAudio(page);
         const goalEvent = goal.events.findLast(event => event.facts.includes('goal.confirmed'));
         assert.ok(goalEvent, 'annuncio nativo del gol tradotto');
-        goalPlayed = playedFor(goal, 'goal', 'play_by_play');
+        goalPlayed = playedAt(goal, goalEvent.id, 'play_by_play');
         assert.ok(goalPlayed && goalPlayed.eventId === goalEvent.id, 'gol reale passa a una variante Algieba registrata');
         assert.equal(audioRequests.length, beforeNetwork, 'nessun download per commentare il gol');
         await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0, null, { timeout: 10000, polling: 100 });
@@ -234,7 +258,7 @@ try {
           H.ball.tiroReplay = { ...H.ball.tiroReplay, distanza: 2, tipo: 'sciarpa' };
           window.__step(160); H.telecronaca.poll();
         });
-        replay = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+        replay = await settleAudio(page);
         replayEvent = replay.events.findLast(event => event.type === 'replay');
         const candidate = playedFor(replay, 'replay', 'analyst');
         if (candidate?.eventId === replayEvent?.id) replayPlayed = candidate;
@@ -247,7 +271,7 @@ try {
       assert.ok(replayEvent.facts.includes('shot.distanceAtReleaseAboveConfiguredLongRangeThreshold'));
       assert.equal(replayEvent.facts.includes('shot.actualCloseRangeOrigin'), false);
       assert.equal(replayEvent.facts.includes('shot.gesture.sciarpa'), false);
-      const eligibleTechnical = recorded.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.relevance > 0
+      const eligibleTechnical = recorded.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.requiredFacts.some(f => f.startsWith('shot.'))
         && p.requiredFacts.every(fact => replayEvent.facts.includes(fact)));
       const spokenAnalysis = recorded.find(p => p.id === replayPlayed.phraseId);
       assert.ok(spokenAnalysis.requiredFacts.every(fact => replayEvent.facts.includes(fact)), 'la clip Orus usa soltanto fatti verificati');
@@ -270,7 +294,7 @@ try {
       await page.evaluate(() => window.__pallanuoto.pausa());
       const nativePlayed = [];
       for (const type of ['timeout', 'ordinary_foul', 'exclusion']) {
-        const debug = await page.evaluate(type => {
+        let debug = await page.evaluate(type => {
           const H = window.__pallanuoto, t = H.teams[0], c = t.players[1], d = H.teams[1].players[1];
           window.__frame += 15 * 60;
           H.replay.interrompiReplay(); Object.assign(H.game, { state: 'play', after: null, penalty: null, shot: 20 });
@@ -281,6 +305,7 @@ try {
           else H.regole.exclude(d, c, 'trattenuta');
           H.telecronaca.poll(); return H.telecronaca.getDebug();
         }, type);
+        debug = await settleAudio(page);
         const event = debug.events.findLast(event => event.type === type), played = playedFor(debug, type, 'play_by_play');
         assert.ok(event, `evento nativo ${type} osservato`);
         assert.ok(played && played.eventId === event.id, `${type} riproduce la registrazione Algieba del fatto corrente`);
@@ -288,6 +313,11 @@ try {
         await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0, null, { timeout: 10000, polling: 100 });
       }
       assert.equal(audioRequests.length, beforeNetwork, 'gol, replay, time-out, fallo ed espulsione funzionano senza nuovi download');
+      assert.ok(coldPlays.length > 0, 'almeno una clip non decodificata inizialmente viene scaldata e pronunciata offline');
+      const offlineCache = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
+      assert.ok(offlineCache.peakDecodedBytes <= 24 * 1024 * 1024);
+      assert.ok(offlineCache.encodedBytes <= 12 * 1024 * 1024);
+      assert.equal(offlineCache.errors, 0);
       await context.setOffline(false);
       await page.evaluate(() => window.__pallanuoto.telecronaca.setEnabled(false));
       const disabled = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
@@ -325,8 +355,8 @@ try {
       assert.deepEqual(changed.tournaments, saved.tournaments, 'cambiare voci e nazionali conserva il torneo');
       assert.deepEqual(changed.storage, saved.storage, 'preferenze, formazioni e salvataggi non vengono cancellati');
       assert.equal(changed.selected, 'CRO,SRB'); assert.deepEqual(changed.bodyIds, saved.bodyIds);
-      assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.cachedClips, nextPack.clips.length);
-      assert.equal(changed.debug.audio.cachedClips, 118); assert.equal(nextPack.nameClips.length, 28);
+      assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.availableClips, nextPack.clips.length);
+      assert.equal(changed.debug.audio.availableClips, 418); assert.equal(nextPack.nameClips.length, 28);
       assert.equal(changed.debug.audio.manifestClips, nextPack.clips.length); assert.equal(changed.debug.audio.errors, 0);
       assert.equal(changed.debug.audio.decodeSampleRate, 24000);
       assert.deepEqual(changed.debug.nameSubjectIds.slice().sort(), nextPack.nameSubjectIds, 'il nuovo motore contiene soltanto le identità convocate attuali');
@@ -342,12 +372,12 @@ try {
       else assert.equal(changed.debug.audio.cachedClips, prepared.cachedClips, 'in attesa dei nomi la nuova rosa mantiene le registrazioni disponibili');
       const rosterChange = { from: ['ITA', 'HUN'], to: ['CRO', 'SRB'], rosterKeyChanged: true,
         selectedPlayers: 28, namedSubjects: nextPack.nameSubjectIds.length, requestedNameClips: nextPack.nameClips.length,
-        cachedClips: changed.debug.audio.cachedClips, savedTournamentUnchanged: true, bodyCount: changed.bodyIds.length };
+        availableClips: changed.debug.audio.availableClips, cachedClips: changed.debug.audio.cachedClips, savedTournamentUnchanged: true, bodyCount: changed.bodyIds.length };
       results.active = { gpu: snapshot.gpu, rngCalls: snapshot.rngCalls, eventCount: snapshot.debug.events.length,
         observedTypes: [...new Set(snapshot.debug.events.map(e => e.type))], audio: goal.audio,
-        selected: [spokenName, goalPlayed, replayPlayed, ...nativePlayed], spokenName, pauseStopped: true, replaySkipStopped: true,
+        selected: [spokenName, goalPlayed, replayPlayed, ...nativePlayed], spokenName, coldPlays, offlineCache, pauseStopped: true, replaySkipStopped: true,
         replayTechnicalAssetsAvailable: eligibleTechnical.length, rosterChange, offlinePlayback: true, noGameplayDifference: true,
-        externalRequests: externalRequests.length, preparedClips: prepared.cachedClips, pollTiming };
+        externalRequests: externalRequests.length, preparedClips: prepared.availableClips, initialDecodedClips: prepared.cachedClips, pollTiming };
       const save = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
       if (save) {
         await page.evaluate(() => {
@@ -370,5 +400,5 @@ try {
   const output = { checked: '2026-12-11', defaultOptions: results.defaultOptions, ...results.active };
   const path = process.argv.find(a => a.startsWith('--salva='))?.slice(8);
   if (path) fs.writeFileSync(path, JSON.stringify(output, null, 2) + '\n');
-  console.log(`PASS integrazione telecronaca:${results.active.preparedClips}clip locali per partita (${clipCount}frasi),30s identici, gol/replay e3eventi nativi offline, Salta, cambio rosa e salvataggi`, JSON.stringify(output));
+  console.log(`PASS integrazione telecronaca:${results.active.preparedClips}clip locali per partita (${clipCount}frasi),30 s identici, gol/replay e 3 eventi nativi offline con riscaldamento delle clip, Salta, cambio rosa e salvataggi`, JSON.stringify(output));
 } finally { await browser.close(); await server.httpServer.close(); }

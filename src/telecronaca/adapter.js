@@ -298,9 +298,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
           winner==null?['match.regulationEnded','score.isLevel','match.drawOrRegulationScopeExplicit','match.noShootoutWillFollow']:
           ['match.finalResultConfirmed','match.winnerKnownWhenTextRequiresWinner','score.finalWinnerKnown','match.notDraw']});
     }
-    if(state.state==='play'&&!state.shootout&&state.shotClock>0&&state.shotClock<=5&&state.possession!=null){
+    if(state.state==='play'&&!state.shootout&&!(state.ball.state==='flight'&&state.ball.kind==='shot')&&state.shotClock>0&&state.shotClock<=5&&state.possession!=null){
       const key=`${state.period}:${state.possession}`;
-      if(shotWarningPossession!==key){shotWarningPossession=key;emit('shot_clock_low',{team:state.possession,ttl:500,
+      if(shotWarningPossession!==key){shotWarningPossession=key;emit('shot_clock_low',{team:state.possession,ttl:500,priority:25,
         facts:['game.livePlay','shotClock.positiveAndBelowConfiguredThreshold']});}
     }else if(state.shotClock>6)shotWarningPossession=null;
   });

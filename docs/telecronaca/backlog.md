@@ -1,3 +1,9 @@
+## Incremento v1.22 — implementato nel ramo
+
+300 nuove clip autorizzate e importate: **390 frasi registrate**, 477 nomi riusati, 80 nuovi gruppi di alternative e tutti i 33 tipi oggi emessi coperti direttamente. Cache rotante entro 24 MiB PCM / 12 MiB compressi; candidato fermo durante warm, nessuna rete da play. Lint/build/mirate e browser PASS, esito CI sull’ultimo commit nella PR. [Rapporto](../versioni/v122-telecronaca-repertorio.md), [verifiche per fase](../verifiche/v122/README.md).
+
+Archivio editoriale più catalogo attivo: **1.389 testi distinti**, ancora 911 verso circa 2.300. Non equivalgono a 1.389 registrazioni; nomi separati. Restano ascolto esteso, pronunce native/iPhone e collegamenti osservativi per tattica, competizioni e altri temi dei 174. Nuove produzioni richiedono consenso specifico; non alterare gameplay per provocare battute. Le sezioni sotto sono storiche.
+
 ## Incremento v1.21 — completato nel ramo
 
 Lotto di 509 clip esplicitamente autorizzato l'11/12: 32 nuove frasi e 477 nomi per 482 identità, oltre ai 58 audio conservati; 90 frasi e 477 chiamate totali. Regia varia con casualità privata, cognomi da identità congelate e replay tecnico da dati reali; Salta e fine replay fermano anche Orus. Il browser verifica 118 clip, cognomi e Orus, riproduzione offline e cambio rosa: 15.030.720 byte entro 24 MiB, 14 corpi e caso della partita invariati. [Rapporto e limiti](../versioni/v121-telecronaca-contesto.md). Restano pronunce native, ascolto esteso, iPhone, copertura narrativa/statistica/competizioni e ulteriore espansione secondo approvazioni specifiche; il progetto completo da 2.300 testi resta aperto. Le sezioni sotto descrivono le fasi precedenti.

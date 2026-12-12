@@ -1,3 +1,13 @@
+## v1.22 — repertorio registrato e cache offline
+
+Base e5b0adb / PR #104, ramo `codex/v122-telecronaca-repertorio`. Ale ha autorizzato 300 nuove clip (239 A / 61 B), tutte prodotte una volta/importate; 390 frasi registrate e 477 nomi riusati. [Rapporto](versioni/v122-telecronaca-repertorio.md), [misure per fase](verifiche/v122/README.md), [consenso](telecronaca/approvazione-v122.json), [produzione](telecronaca/generazione-v122.json). Vecchie 90 e JSON v0.15 intatti; nessun cambiamento a gioco/IA/controlli/grafica.
+
+File principali: audio.js (compressi offline + LRU PCM), engine.js (candidato fissato durante warm), avvio.js (v122/cache), adapter.js/regia.js (avviso sul possesso pertinente), manifest/cataloghi v122, assembler, demo. Le nuove analisi replay contestuali ricevono relevance 2 nell’assembler, piano TTS congelato. Tutti i 33 tipi oggi emessi hanno audio proprio; altri temi dei 174 richiedono osservazioni ulteriori.
+
+Lint/build/mirate e browser PASS: 418 file disponibili/72 PCM iniziali, cinque cold→played offline sullo stesso ID, nuovo Orus a 9 m, cognome, Salta, rosa e salvataggi. RNG 1551/14 corpi e 70 draw/148.640 triangoli identici. Stress di due giri offline: 697 eviction, PCM con riserva 25.164.864 byte entro 24 MiB, compressi/copia 8.627.908 entro 12 MiB. Stesso flusso CPU 120 s: 42 chiamate/39 testi contro 42/30. Non è ascolto umano o FPS iPhone; CI finale nella PR.
+
+Sorgenti e ricevute private: /workspace/telecronaca-v122-generazione; **non rigenerare**. Piani/editoriale congelati prima della produzione; i rapporti distinguono fasi e misure. Restano ascolto lungo/pronunce/iPhone, crescita verso 2.300 (archivio+runtime 1.389 testi distinti), collegamenti tattici/competizioni. Nuovi lotti richiedono consenso. Non fare merge/deploy. Il commit iniziale 5d2127d era sola preparazione con CI esclusa; la PR finale include codice/audio e richiede CI verde sull’ultimo commit.
+
 ## v1.21 — telecronaca contestuale
 
 Base main 13bd24b/v1.20; 32 frasi (16 A e 16 B) e 477 nomi generati dopo l'approvazione delle 509 clip, più 58 asset intatti. Sorgenti e ricevute private in `/workspace/telecronaca-v121-generazione`; manifest pubblici e [rapporto di produzione](telecronaca/generazione-v121.json). Nessuna API o chiave nel client.

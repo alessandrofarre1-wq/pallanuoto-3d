@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.22** (Codex, 11/12/2026): 300 nuove clip approvate, 390 frasi e 477 nomi; cache rotante offline entro i limiti e varianti su 33 tipi del motore. [Rapporto](versioni/v122-telecronaca-repertorio.md)
+
 - **v1.21** (Codex, 11/12/2026): telecronaca con varianti meno usate, 477 chiamate nominali e 90 frasi, analisi tecnica del replay da fatti congelati e stop su Salta; lotto di 509 clip approvato e importato, 58 audio intatti. [Rapporto](versioni/v121-telecronaca-contesto.md)
 - **v1.20** (Claude Code, 10/12/2026) — attacco del computer in parità con uno scopo (Ale): niente ping-pong tra 1-2 e 4-5 (la palla va all'ala solo se da lì si tira o si serve il centroboa), chi è marcato stretto si muove e un compagno gli va incontro, trattenuto si prende il fallo, centroboa contrastato che scarica, tiro sotto porta, niente passaggi indietro a chi entra dal cambio. [Rapporto](versioni/v120-attacco-parita.md)
 - **v1.19** (Claude Code, 10/12/2026) — boa, passaggio e gioco senza palla (punti 04, 09, 05 della consegna): rischio del passaggio con il volo vero, boa più facile da servire sul touch, uscita del blocco riletta, forza nel duello al centro; lotta al centro disegnata con i corpi vicini, mani addosso e spinte (richiesta di Ale). [Rapporto](versioni/v119-boa-passaggi.md)

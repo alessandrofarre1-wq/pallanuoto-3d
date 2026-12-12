@@ -70,6 +70,11 @@ export function staleReason(event, current, now, config, { playing = false, anal
     if (current.phase !== 'replay' || (replayId != null
         && (current.replay?.id !== replayId || current.replay?.phase !== 'replay'))) return 'stale-replay';
   }
+  if (!playing && event.type === 'shot_clock_low' && (
+    (current.state != null && current.state !== 'play')
+    || (Number.isFinite(current.shotClock) && (current.shotClock <= 0 || current.shotClock > 5))
+    || (current.ball?.state === 'flight' && current.ball.kind === 'shot')
+  )) return 'stale-shot-clock';
   // B può derivare anche dal gol originale: la fine/sostituzione del filmato
   // chiude comunque l'analisi di quella catena, anche nella pausa di ripresa.
   if (analysis && isGoalEvent(event)) {

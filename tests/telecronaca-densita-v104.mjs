@@ -1,4 +1,4 @@
-// Una sola sequenza CPU reale, tre regie osservative sullo stesso flusso.
+// Una sola sequenza CPU reale, quattro regie osservative sullo stesso flusso.
 // Durate MP3 misurate; uscita temporizzata, senza simulare la sintesi vocale.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,10 +16,10 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'?telecronaca=0');
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{timeout:60000,polling:100});
   const result=await page.evaluate(async()=>{
-    const [{createCommentaryEngine},{createCommentaryAdapter},{snapshotMatch},{FREQUENZE,FAMIGLIE},replay,{HL,PERIOD_LEN},old,newer,oldAudio,newAudio,expandedCatalog,expandedAudio,names,{catalogoPartita}]=await Promise.all([
+    const [{createCommentaryEngine},{createCommentaryAdapter},{snapshotMatch},{FREQUENZE,FAMIGLIE},replay,{HL,PERIOD_LEN},old,newer,oldAudio,newAudio,expandedCatalog,expandedAudio,richCatalog,richAudio,names,{catalogoPartita}]=await Promise.all([
       import('/src/telecronaca/engine.js'),import('/src/telecronaca/adapter.js'),import('/src/telecronaca/contesto.js'),import('/src/telecronaca/avvio.js'),import('/src/replay.js'),import('/src/costanti.js'),
       import('/src/telecronaca/dati/frasi-audio-v102.json'),import('/src/telecronaca/dati/frasi-audio-v104.json'),import('/src/telecronaca/dati/audio-v102.json'),import('/src/telecronaca/dati/audio-v104.json'),
-      import('/src/telecronaca/dati/frasi-audio-v121.json'),import('/src/telecronaca/dati/audio-v121.json'),import('/src/telecronaca/dati/nomi-audio-v121.json'),import('/src/telecronaca/catalogo-partita.js')]);
+      import('/src/telecronaca/dati/frasi-audio-v121.json'),import('/src/telecronaca/dati/audio-v121.json'),import('/src/telecronaca/dati/frasi-audio-v122.json'),import('/src/telecronaca/dati/audio-v122.json'),import('/src/telecronaca/dati/nomi-audio-v121.json'),import('/src/telecronaca/catalogo-partita.js')]);
     const H=window.__pallanuoto,clock=()=>performance.now();
     H.scegliSquadre('ITA','HUN');
     function observer(catalog,audio,config){
@@ -58,7 +58,10 @@ try{
     const selected=catalogoPartita({catalog:expandedCatalog.default,manifest:expandedAudio.default,nomi:names.default,teams:H.teams});
     const c=observer({phrases:selected.phrases},selected.manifest,{...FREQUENZE.normale,familyCooldownMs:FAMIGLIE,
       seedPerMatch:true,replayAnalystChance:0.85,nameShare:0.4});
-    const observers=[a,b,c],events=[];let matchId;
+    const richer=catalogoPartita({catalog:richCatalog.default,manifest:richAudio.default,nomi:names.default,teams:H.teams});
+    const d=observer({phrases:richer.phrases},richer.manifest,{...FREQUENZE.normale,familyCooldownMs:FAMIGLIE,
+      seedPerMatch:true,replayAnalystChance:0.85,nameShare:0.4});
+    const observers=[a,b,c,d],events=[];let matchId;
     const adapter=createCommentaryAdapter({now:clock,readState:()=>snapshotMatch({game:H.game,ball:H.ball,teams:H.teams,stat:H.v046.statPartita,halfLength:HL,periodLength:PERIOD_LEN,replay:replay.osservaReplay(),generation:replay.generazioneReplay}),subscribeAnnouncements:f=>{H.cronaca.ascoltatori.push(f);return()=>{H.cronaca.ascoltatori.splice(H.cronaca.ascoltatori.indexOf(f),1);};},onContext:c=>{
       for(const o of observers){if(c.matchId!==matchId)o.engine.reset(c.matchId);o.engine.setContext(c);o.engine.setPaused(c.phase==='menu'||c.state==='paused');}matchId=c.matchId;
     },onEvent:e=>{events.push({time:e.time,type:e.type,quiet:e.context.quietAnalysisAllowed});for(const o of observers)o.engine.push(e);}});
@@ -66,26 +69,35 @@ try{
     const render=H.renderer.render;H.renderer.render=()=>{};H.senzaCorpi=true;H.senzaDisegno=true;
     try{for(let i=0;i<7200;i++){window.__raf(++window.__frame*1000/60);if(i%15===0){for(const o of observers)o.finish();adapter.poll();for(const o of observers)o.engine.pump();}}}
     finally{H.renderer.render=render;adapter.dispose();for(const o of observers)o.engine.dispose();}
-    return{seconds:120,method:'Stessa sequenza CPU120s,tre regie parallele,seed privato41,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano o misura FPS iPhone',
+    return{seconds:120,method:'Stessa sequenza CPU120s,quattro regie parallele,seed privato41,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano o misura FPS iPhone',
       events,previous:a.summary(),current:b.summary(),expanded:{...c.summary(),manifestClips:selected.manifest.clips.length,
-        namedSubjects:new Set(selected.phrases.filter(p=>p.kind==='player_name').map(p=>p.subject.id)).size},score:H.teams.map(t=>t.score)};
+        namedSubjects:new Set(selected.phrases.filter(p=>p.kind==='player_name').map(p=>p.subject.id)).size},
+      repertoire:{...d.summary(),manifestClips:richer.manifest.clips.length,
+        namedSubjects:new Set(richer.phrases.filter(p=>p.kind==='player_name').map(p=>p.subject.id)).size},score:H.teams.map(t=>t.score)};
   });
   assert.deepEqual(errors,[]);assert.ok(result.events.some(e=>e.type==='pass'));
   assert.ok(result.current.spoken>result.previous.spoken,'più chiamate sulla stessa azione reale');
   assert.ok(result.current.byEvent.pass>0&&result.current.byEvent.shot>0,'copertura di passaggi e tiri reali');
   assert.equal(result.current.peak,1);
-  assert.equal(result.expanded.peak,1);assert.equal(result.expanded.overlaps,0);
-  assert.equal(result.expanded.expiredStarts,0);assert.deepEqual(result.expanded.missing,[]);
-  assert.equal(result.expanded.manifestClips,118);assert.equal(result.expanded.namedSubjects,28);
-  const named=result.expanded.calls.filter(c=>c.kind==='player_name');assert.ok(named.length>0,'un cognome segue naturalmente una vera azione della sequenza CPU');
-  for(const call of named){
-    assert.ok(['pass','shot','save'].includes(call.phraseEvent));assert.ok(call.sourceTypes.includes(call.phraseEvent));
-    assert.equal(call.subjectRole,{pass:'receiver',shot:'shooter',save:'goalkeeper'}[call.phraseEvent]);
-    assert.ok(call.subjectId);assert.equal(call.subjectId,call.frozenSubjectId);assert.equal(call.identityFrozen,true);
-    assert.ok(call.requiredFacts.every(fact=>call.facts.includes(fact)),'identità e fatti richiesti appartengono alla stessa azione');
+  for(const [label,output,expectedClips] of [['v121',result.expanded,118],['v122',result.repertoire,418]]){
+    assert.equal(output.peak,1,label);assert.equal(output.overlaps,0,label);
+    assert.equal(output.expiredStarts,0,label);assert.deepEqual(output.missing,[],label);
+    assert.equal(output.manifestClips,expectedClips,label);assert.equal(output.namedSubjects,28,label);
+    const named=output.calls.filter(c=>c.kind==='player_name');
+    assert.ok(named.length>0,`${label}: un cognome segue naturalmente una vera azione della sequenza CPU`);
+    for(const call of named){
+      assert.ok(['pass','shot','save'].includes(call.phraseEvent));assert.ok(call.sourceTypes.includes(call.phraseEvent));
+      assert.equal(call.subjectRole,{pass:'receiver',shot:'shooter',save:'goalkeeper'}[call.phraseEvent]);
+      assert.ok(call.subjectId);assert.equal(call.subjectId,call.frozenSubjectId);assert.equal(call.identityFrozen,true);
+    }
+    for(const call of output.calls){
+      assert.ok(call.sourceTypes.includes(call.phraseEvent),`${label}: evento esatto o fallback dichiarato`);
+      assert.ok(call.requiredFacts.every(fact=>call.facts.includes(fact)),`${label}: identità e fatti richiesti appartengono alla stessa azione`);
+      assert.ok(!/[{}]/.test(call.text),`${label}: nessuna variabile irrisolta`);
+    }
   }
-  assert.ok(result.expanded.calls.every(c=>c.requiredFacts.every(fact=>c.facts.includes(fact))));
+  assert.ok(result.repertoire.calls.some(c=>c.phraseId.startsWith('w7v122_')), 'la sequenza reale usa le nuove registrazioni');
   const path=process.argv.find(a=>a.startsWith('--salva='))?.slice(8);if(path)fs.writeFileSync(path,JSON.stringify(result,null,2)+'\n');
   const compact=({calls,...summary})=>summary;
-  console.log('PASS densità120s CPU,uscita temporizzata:',JSON.stringify({previous:compact(result.previous),current:compact(result.current),expanded:compact(result.expanded),score:result.score}));
+  console.log('PASS densità120s CPU,uscita temporizzata:',JSON.stringify({previous:compact(result.previous),current:compact(result.current),expanded:compact(result.expanded),repertoire:compact(result.repertoire),score:result.score}));
 }finally{await browser.close();await server.close();}

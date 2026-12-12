@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.21.0",
+  "version": "1.22.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -164,7 +164,13 @@
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",
     "installazione": "node tests/installazione-pwa.mjs",
     "icone-pwa": "node strumenti/icone-pwa.mjs",
-    "tattica-campo": "node tests/tattica-campo-v117.mjs"
+    "tattica-campo": "node tests/tattica-campo-v117.mjs",
+    "telecronaca-repertorio": "node tests/telecronaca-repertorio-v122.mjs",
+    "telecronaca-cache": "node tests/telecronaca-cache-v122.mjs",
+    "telecronaca-cache-regia": "node tests/telecronaca-cache-regia-v122.mjs",
+    "telecronaca-voci-v122": "node tests/telecronaca-voci-v122.mjs",
+    "telecronaca-tempi": "node tests/telecronaca-tempi-v122.mjs",
+    "telecronaca-cache-browser": "node tests/telecronaca-cache-browser-v122.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

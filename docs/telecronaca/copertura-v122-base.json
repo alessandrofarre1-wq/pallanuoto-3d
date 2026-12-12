@@ -1,0 +1,958 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "commit": "e5b0adbb1a0c8b50421af8f32e62c7a13ec1a54c",
+    "version": "1.21.0",
+    "files": [
+      "src/telecronaca/adapter.js",
+      "src/telecronaca/contesto.js",
+      "src/telecronaca/regia.js",
+      "src/telecronaca/dati/frasi-audio-v121.json",
+      "src/telecronaca/dati/catalogo-v101.json"
+    ]
+  },
+  "method": "Audit statico del codice attuale e dei JSON, non esecuzione di una partita. Eventi enumerati da tutti i rami emit(), inclusi tipi calcolati e alternativeTypes. audioExact conta testi registrati per event: non sono tutte varianti generiche intercambiabili, perché guardie, voce e finestra possono escluderli. audioCompatibleBeforeFactGuards include solo fallback di tipo, prima di fact guard, cooldown, disponibilità e regia. I conteggi source non equivalgono a audio o trigger attivi.",
+  "counts": {
+    "recordedPhrases": 90,
+    "exactRecordedEventTypes": 21,
+    "emittedEventTypes": 33,
+    "emittedTypesWithExactAudio": 21,
+    "emittedTypesWithoutExactAudio": 12,
+    "originalMappingEventTypes": 174,
+    "originalMappingTypesNotEmittedAsTypeOrAlias": 142,
+    "editorialV101Phrases": 1011,
+    "editorialV101EventTypes": 174
+  },
+  "commonFacts": {
+    "full_history": "Solo osservazione iniziata periodo 1, gameTime <= 0,01 e 0-0, senza rotture della continuità del punteggio.",
+    "final_period/period.isFinalRegulation": "periodo 4 e nessuna serie finale.",
+    "late_game": "periodo 4, clock <= 120 s e nessuna serie finale.",
+    "team_leading/score.teamLeading": "Squadra pertinente in vantaggio sul punteggio regolamentare o della serie corrente.",
+    "one_goal_gap/two_goal_gap": "Distacco assoluto del punteggio corrente pari a 1/2.",
+    "variable.<key>.resolvedForThisEvent": "Valore non null/non undefined fra team/player/receiver/goalkeeper/score/period/seconds_left/shot_clock e variabili specifiche."
+  },
+  "technicalShotFacts": {
+    "possible": [
+      "shot.gesture.shot",
+      "shot.gesture.polso",
+      "shot.gesture.torsione",
+      "shot.gesture.beduina",
+      "shot.gesture.sciarpa",
+      "shot.gesture.colonnello",
+      "shot.gesture.schizzo",
+      "shot.gesture.rovesciata",
+      "shot.lobFlagAtRelease",
+      "shot.actualCloseRangeOrigin",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "shot.wasRegulationPenalty",
+      "shot.bounceObserved",
+      "shot.leftHandedAtRelease",
+      "shot.rightHandedAtRelease",
+      "shot.goalkeeperOutOfPositionAtRelease",
+      "shot.goalkeeperTouchObserved",
+      "shot.defenderTouchObserved"
+    ],
+    "guards": "Fotografia osservata coerente per partita, periodo, punteggio, chiave rilascio/revisione, età <= 15 s di gioco. Gesto noto, distanza finita <= 4 m o > 8 m, mano S/D, spostamento portiere noto >= 0,6; rimbalzo e contatti solo osservati. Non sono prove di finta riuscita, assist, superiorità numerica geometrica o visuale ostruita."
+  },
+  "events": [
+    {
+      "event": "crossbar",
+      "origin": "native",
+      "trigger": "Annuncio legno con titolo Traversa!.",
+      "factsAlways": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 8,
+      "note": "È contatto, non prova di tiro fuori o gol negato: dopo il legno può ancora arrivare una rete."
+    },
+    {
+      "event": "deficit_reduced",
+      "origin": "native_derived",
+      "trigger": "Punteggio coerente: chi era sotto riduce il distacco ma resta sotto.",
+      "factsAlways": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 11
+    },
+    {
+      "event": "equalizer",
+      "origin": "native_derived",
+      "trigger": "Punteggio coerente: chi segna era sotto e porta il margine a zero.",
+      "factsAlways": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 24
+    },
+    {
+      "event": "exclusion",
+      "origin": "native",
+      "trigger": "Annuncio espulsione con atleta: pf < 2.",
+      "factsAlways": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "conditionalFacts": [
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 2,
+      "audioExactBySpeaker": {
+        "play_by_play": 2
+      },
+      "audioCompatibleBeforeFactGuards": 2,
+      "editorialSourcePhrases": 19
+    },
+    {
+      "event": "goal",
+      "origin": "native_derived",
+      "trigger": "Annuncio gol valido non classificato con gli altri tipi.",
+      "factsAlways": [
+        "goal.confirmed"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 8,
+      "audioExactBySpeaker": {
+        "play_by_play": 6,
+        "analyst": 2
+      },
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 45
+    },
+    {
+      "event": "lead_change",
+      "origin": "native_derived",
+      "trigger": "Punteggio coerente: da parità a vantaggio.",
+      "factsAlways": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 13
+    },
+    {
+      "event": "match_end",
+      "origin": "poll_derived",
+      "trigger": "Fase ended con vincitore regolamentare e senza serie terminata.",
+      "factsAlways": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 12
+    },
+    {
+      "event": "match_end_draw",
+      "origin": "poll_derived",
+      "trigger": "Fase ended con punteggio regolamentare pari, senza serie terminata.",
+      "factsAlways": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 10
+    },
+    {
+      "event": "maximum_lead",
+      "origin": "native_derived",
+      "trigger": "Storia completa: nuovo massimo margine > 1, se nessun tipo precedente ha priorità.",
+      "factsAlways": [
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 8
+    },
+    {
+      "event": "offensive_foul",
+      "origin": "native",
+      "trigger": "Annuncio fallo, fuori serie, titolo Controfallo oppure Fallo in attacco.",
+      "factsAlways": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 2,
+      "audioExactBySpeaker": {
+        "play_by_play": 2
+      },
+      "audioCompatibleBeforeFactGuards": 2,
+      "editorialSourcePhrases": 9
+    },
+    {
+      "event": "ordinary_foul",
+      "origin": "native",
+      "trigger": "Annuncio fallo, fuori serie, titolo Fallo.",
+      "factsAlways": [],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 5,
+      "audioExactBySpeaker": {
+        "play_by_play": 5
+      },
+      "audioCompatibleBeforeFactGuards": 5,
+      "editorialSourcePhrases": 0,
+      "note": "Nessun fatto specifico oltre al tipo; non assumere simulazione, gravità, contatto da dietro o possibilità di tiro diretto."
+    },
+    {
+      "event": "pass",
+      "origin": "signal",
+      "trigger": "ball_received con stessa revisione passaggio, compagni e identità del passatore congelata.",
+      "factsAlways": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "conditionalFacts": [
+        "pass.circulationEstablished dopo almeno 2 ricezioni nello stesso possesso",
+        "pass.longConfirmed distanza fra estremi >= 7 m",
+        "pass.crossedWidth estremi su lati opposti, differenza z >= 5 m",
+        "pass.perimeterReception distanza in x dalla porta >= 6 m",
+        "pass.centerReception distanza in x <= 4,2 m e |z| <= 2,5 m",
+        "pass.returnedOutside da <= 4,2 m a >= 6 m"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 16,
+      "audioExactBySpeaker": {
+        "play_by_play": 10,
+        "analyst": 6
+      },
+      "audioCompatibleBeforeFactGuards": 16,
+      "editorialSourcePhrases": 32,
+      "note": "centerReception è una zona geometrica, non prova del ruolo/specialità centroboa né di una linea libera. Non descrivere assist, anticipo battuto o smarcamento soltanto da queste coordinate."
+    },
+    {
+      "event": "penalty_awarded",
+      "origin": "native",
+      "trigger": "Annuncio rigore il cui titolo comincia con Rigore per.",
+      "factsAlways": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 2,
+      "audioExactBySpeaker": {
+        "play_by_play": 2
+      },
+      "audioCompatibleBeforeFactGuards": 2,
+      "editorialSourcePhrases": 15
+    },
+    {
+      "event": "penalty_goal",
+      "origin": "native_derived",
+      "trigger": "Qualsiasi gol collegato al medesimo rilascio di rigore, fuori dalla serie finale.",
+      "factsAlways": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 15,
+      "note": "penalty_goal conserva anche il tipo contestuale precedente negli alternativeTypes, se presente."
+    },
+    {
+      "event": "penalty_saved",
+      "origin": "native_and_deferred",
+      "trigger": "Stessa parata con fotografia coerente di un rigore regolamentare.",
+      "factsAlways": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "conditionalFacts": [
+        "save.actualReboundNotHeld",
+        "save.heldConfirmed"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 6,
+      "note": "Non aggiunge alternativeTypes save: occorrono frasi proprie per il rigore parato."
+    },
+    {
+      "event": "period_end",
+      "origin": "native",
+      "trigger": "Annuncio di tipo fine.",
+      "factsAlways": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 9,
+      "note": "L’adapter assegna questi fatti dal tipo annuncio: non aggiunge una verifica ulteriore della pausa o dell’ultimo periodo."
+    },
+    {
+      "event": "period_start",
+      "origin": "native",
+      "trigger": "Annuncio ripresa/Via!.",
+      "factsAlways": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 2,
+      "audioExactBySpeaker": {
+        "play_by_play": 2
+      },
+      "audioCompatibleBeforeFactGuards": 2,
+      "editorialSourcePhrases": 6
+    },
+    {
+      "event": "post",
+      "origin": "native",
+      "trigger": "Annuncio legno con titolo Palo!.",
+      "factsAlways": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 10,
+      "note": "È contatto, non prova di tiro fuori o gol negato: dopo il legno può ancora arrivare una rete."
+    },
+    {
+      "event": "replay",
+      "origin": "poll_derived",
+      "trigger": "Nuovo replay.id nella fase replay.",
+      "factsAlways": [
+        "replay.actualPlaybackActive"
+      ],
+      "conditionalFacts": [
+        "replay.confirmedGoalAction e fatti del gol solo sulla catena coerente non chiusa",
+        "technicalShotFacts congelati al gol"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 19,
+      "audioExactBySpeaker": {
+        "analyst": 19
+      },
+      "audioCompatibleBeforeFactGuards": 19,
+      "editorialSourcePhrases": 5,
+      "note": "Analisi legata alla stessa azione; Salta/fine/ID diverso invalidano voce e coda. Nessun replay di tiro sbagliato o parata autonoma disponibile."
+    },
+    {
+      "event": "save",
+      "origin": "native_and_deferred",
+      "trigger": "Annuncio parata/Parata! del portiere fuori dalla serie; respinta attende possesso o palla morta ed esito senza gol.",
+      "factsAlways": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "conditionalFacts": [
+        "save.actualReboundNotHeld",
+        "save.heldConfirmed"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 8,
+      "audioExactBySpeaker": {
+        "play_by_play": 8
+      },
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 33
+    },
+    {
+      "event": "scoring_run",
+      "origin": "native_derived",
+      "trigger": "Storia completa: almeno 3 gol consecutivi della squadra e nessun tipo precedente/nuovo massimo ha priorità.",
+      "factsAlways": [
+        "goal.confirmed",
+        "three_goal_run",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "conditionalFacts": [
+        "goal.correctScoringTeamAndScorer se il tiratore è confermato",
+        "technicalShotFacts dalla fotografia coerente",
+        "lead_extended se margine già positivo e cresce",
+        "three_goal_run/history.consecutiveGoalsSameTeam/history.runCountVerified con storia completa",
+        "history.currentMarginIsNewMaximumForTeam con storia completa",
+        "player_hat_trick/player_four_goals/player_five_goals solo contatore individuale e identità confermati",
+        "power_play_goal da actionType superiorita"
+      ],
+      "alternativeTypes": [
+        "goal"
+      ],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 8,
+      "editorialSourcePhrases": 9
+    },
+    {
+      "event": "second_personal_foul",
+      "origin": "native",
+      "trigger": "Annuncio espulsione con atleta: pf == 2.",
+      "factsAlways": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "conditionalFacts": [
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 8
+    },
+    {
+      "event": "shootout_goal",
+      "origin": "native",
+      "trigger": "Ultimo tentativo della serie risolto gol, sui titoli nativi riconosciuti.",
+      "factsAlways": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 9,
+      "note": "Punteggio letto dalla serie, non sommato ai gol regolamentari; tiratore e portiere cercati nelle due rose attuali."
+    },
+    {
+      "event": "shootout_save",
+      "origin": "native",
+      "trigger": "Ultimo tentativo della serie senza gol con esito parata.",
+      "factsAlways": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 8,
+      "note": "Fuori, palo, non eseguito e altre mancate trasformazioni producono soltanto debug unsupported-shootout-miss, non un evento di cronaca."
+    },
+    {
+      "event": "shootout_start",
+      "origin": "native",
+      "trigger": "Annuncio rigore/Serie di rigori.",
+      "factsAlways": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 8
+    },
+    {
+      "event": "shootout_win",
+      "origin": "poll_derived",
+      "trigger": "Fase ended con serie finale terminata.",
+      "factsAlways": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 8
+    },
+    {
+      "event": "shot",
+      "origin": "signal",
+      "trigger": "shot_released: tiro non lob e gesto diverso da beduina.",
+      "factsAlways": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "conditionalFacts": [
+        "technicalShotFacts",
+        "long_range",
+        "close_range"
+      ],
+      "alternativeTypes": [],
+      "audioExact": 12,
+      "audioExactBySpeaker": {
+        "play_by_play": 12
+      },
+      "audioCompatibleBeforeFactGuards": 12,
+      "editorialSourcePhrases": 26
+    },
+    {
+      "event": "shot_beduina",
+      "origin": "signal",
+      "trigger": "shot_released con type beduina, se non lob.",
+      "factsAlways": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina",
+        "beduina"
+      ],
+      "conditionalFacts": [
+        "shot.gestureIsBeduina solo actionType centroboa",
+        "technicalShotFacts"
+      ],
+      "alternativeTypes": [
+        "shot"
+      ],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 13,
+      "editorialSourcePhrases": 9
+    },
+    {
+      "event": "shot_clock_low",
+      "origin": "poll_derived",
+      "trigger": "Gioco play, fuori serie, cronometro azione > 0 e <= 5 s; una volta per chiave periodo/possesso, riarmato oltre 6 s.",
+      "factsAlways": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 0,
+      "audioExactBySpeaker": {},
+      "audioCompatibleBeforeFactGuards": 0,
+      "editorialSourcePhrases": 9,
+      "note": "TTL 500 ms: richiede frasi brevissime e possibilità reale di avvio. Non prova ultimi 5 s del periodo né ultimo possesso della partita."
+    },
+    {
+      "event": "shot_lob",
+      "origin": "signal",
+      "trigger": "shot_released con shot.lob vero.",
+      "factsAlways": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease",
+        "lob"
+      ],
+      "conditionalFacts": [
+        "technicalShotFacts"
+      ],
+      "alternativeTypes": [
+        "shot"
+      ],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 13,
+      "editorialSourcePhrases": 7
+    },
+    {
+      "event": "sprint_won",
+      "origin": "signal",
+      "trigger": "ball_received con wasSprint vero.",
+      "factsAlways": [
+        "sprint.possessionWinnerConfirmed",
+        "period.openingSprint"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 5
+    },
+    {
+      "event": "third_personal_foul",
+      "origin": "native",
+      "trigger": "Annuncio espulsione con atleta: pf >= 3.",
+      "factsAlways": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 1,
+      "audioExactBySpeaker": {
+        "play_by_play": 1
+      },
+      "audioCompatibleBeforeFactGuards": 1,
+      "editorialSourcePhrases": 10
+    },
+    {
+      "event": "timeout",
+      "origin": "native",
+      "trigger": "Annuncio di tipo timeout.",
+      "factsAlways": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "conditionalFacts": [],
+      "alternativeTypes": [],
+      "audioExact": 4,
+      "audioExactBySpeaker": {
+        "play_by_play": 2,
+        "analyst": 2
+      },
+      "audioCompatibleBeforeFactGuards": 4,
+      "editorialSourcePhrases": 9,
+      "note": "Non conferma piano chiamato, istruzioni effettive dell’allenatore o riuscita della ripresa."
+    }
+  ],
+  "factsWithoutOwnEventTypes": [
+    {
+      "topic": "lead_extended",
+      "use": "Frase di event goal con requiredFacts lead_extended; il tipo lead_extended non viene emesso."
+    },
+    {
+      "topic": "goal_milestone_three/four/five",
+      "use": "Frase di event goal con player_hat_trick/player_four_goals/player_five_goals e identità confermata; quei tipi non vengono emessi."
+    },
+    {
+      "topic": "late_equalizer",
+      "use": "Frase di event equalizer o goal con score.wasTrailingBefore + score.isLevelAfter + late_game; il tipo non viene emesso."
+    },
+    {
+      "topic": "power_play_goal",
+      "use": "Esiste soltanto il fatto power_play_goal da actionType superiorita; non assumere percentuali o denominatore degli attacchi in più."
+    },
+    {
+      "topic": "goal_skip/goal_beduina/goal_deflected/goal_close_range/goal_long_range",
+      "use": "Frasi di event goal con fatti tecnici effettivi, non nuovi tipi inventati."
+    }
+  ],
+  "notEmittedSourceEventTypes": [
+    "aggregate_score_context",
+    "ball_control_recovered",
+    "bronze_medal_win",
+    "center_denied",
+    "center_entry",
+    "center_pass_late",
+    "center_physical_duel",
+    "center_position",
+    "center_pushed_out",
+    "center_turn_penalty",
+    "challenge_clock_restore",
+    "challenge_goal_overturned_penalty",
+    "challenge_requested",
+    "challenge_review",
+    "close_finish",
+    "comeback",
+    "contested_ball",
+    "counterattack",
+    "counterattack_one_vs_zero",
+    "counterattack_penalty",
+    "counterattack_trailer",
+    "counterattack_two_vs_one",
+    "counterattack_two_vs_two",
+    "cross_pass",
+    "crowd_celebration",
+    "defense_switch_pressing",
+    "defense_switch_zone_m",
+    "defensive_rotation",
+    "diagonal_drive_denied",
+    "double_center",
+    "double_exclusion",
+    "double_marking",
+    "double_power_play",
+    "double_red_card",
+    "dribble_under_pressure",
+    "dual_left_handers",
+    "equalizer_chance",
+    "exclusion_off_ball",
+    "feint",
+    "final_defeat_respect",
+    "final_prematch",
+    "first_even_strength_goal_conceded",
+    "first_goal_delayed",
+    "first_leg_goal_margin",
+    "first_power_play_converted",
+    "five_vs_five",
+    "five_vs_four",
+    "former_team_goal",
+    "fourth_place_finish",
+    "goal_assisted",
+    "goal_back_to_goal",
+    "goal_beduina",
+    "goal_close_range",
+    "goal_cross_cage",
+    "goal_deflected",
+    "goal_long_range",
+    "goal_milestone_five",
+    "goal_milestone_four",
+    "goal_milestone_three",
+    "goal_rebound",
+    "goal_screened_release",
+    "goal_sharp_angle",
+    "goal_skip",
+    "goal_tap_in",
+    "goal_through_block",
+    "goal_through_multiple_defenders",
+    "goal_top_corner",
+    "goal_under_arm",
+    "goalkeeper_exceptional_performance",
+    "goalkeeper_hold_final",
+    "goalkeeper_outlet",
+    "goalkeeper_stays_high",
+    "halftime",
+    "historical_medal",
+    "last_possession",
+    "late_equalizer",
+    "lead_extended",
+    "lead_management",
+    "low_shooting_efficiency",
+    "match_start",
+    "multiple_feints",
+    "multiple_players_foul_risk",
+    "off_ball_leg_drive",
+    "offensive_struggles",
+    "pass_error",
+    "pass_up_shot",
+    "penalty_perfect_record",
+    "perfect_shooting",
+    "perimeter_rotation",
+    "period_first_goal_late",
+    "post_inside_goal",
+    "power_play",
+    "power_play_drive_position_one",
+    "power_play_efficiency",
+    "power_play_failed",
+    "power_play_failure_streak",
+    "power_play_formation_3_3",
+    "power_play_goal",
+    "power_play_post_movement",
+    "power_play_reset",
+    "power_play_rotation_4_2_to_3_3",
+    "pressing",
+    "red_card_player",
+    "referee_clock_correction",
+    "replay_missed_equalizer_post",
+    "roster_depleted",
+    "save_onto_post",
+    "save_positional",
+    "save_sequence",
+    "save_streak",
+    "save_two_hands",
+    "semifinal_defeat",
+    "shootout_match_point",
+    "shootout_survival",
+    "shootout_turn",
+    "shot_after_ordinary_foul",
+    "shot_blocked",
+    "shot_clock_expired",
+    "shot_cross",
+    "shot_double_deflection",
+    "shot_first_time",
+    "shot_skip",
+    "shot_timing_disruption",
+    "shot_under_pressure",
+    "shot_wide",
+    "simulation_warning",
+    "sprint_tied",
+    "standings_top_win",
+    "steal",
+    "substitution",
+    "substitution_after_possession",
+    "substitution_temporary_attacking_shortage",
+    "tap_in_missed_reception",
+    "team_salutes_fans",
+    "timeout_stop_run",
+    "title_after_drought",
+    "tournament_advancement",
+    "tournament_win",
+    "turnover",
+    "waiting_for_setup",
+    "winning_chance",
+    "zone_defense"
+  ],
+  "priority": [
+    {
+      "level": "P0",
+      "work": "Varianti per pass, shot/shot_lob/shot_beduina, save, goal; sottogruppi distinti per zona, gesto e presa/respinta. Aumentare alternative compatibili, non soltanto il totale nominale dei testi."
+    },
+    {
+      "level": "P0",
+      "work": "Copertura specifica dei tipi già attivi ma privi di audio proprio: equalizer/lead_change/deficit_reduced/maximum_lead/scoring_run/penalty_goal e cronometro/fine pari/serie rigori. Verificare sempre eventuale fallback goal."
+    },
+    {
+      "level": "P1",
+      "work": "Varianti di sanzioni, time-out, inizio/fine tempo, scatto e legni; distinguere fallo normale, offensivo, temporaneo e terzo personale."
+    },
+    {
+      "level": "P1",
+      "work": "Analisi replay con frasi intercambiabili per lo stesso fatto tecnico; evitare più parafrasi generiche a scapito dei gesti specifici."
+    },
+    {
+      "level": "strumentazione osservativa necessaria",
+      "work": "Recupero/intercetto rispetto a ripresa, tiro fuori e rigore fallito non parato, inizio/esito superiorità con denominatore, cambio volante con identità uscente/entrante, entrata/blocco e conseguenza, veri assetti press/M/scalate, fatica/duello, ripartenze locali e contesto competizione. Non basta che il dato sia citato nel vecchio mapping."
+    },
+    {
+      "level": "non disponibile o da esporre prima",
+      "work": "Challenge/VAR, precedenti e storia reale, ex squadra, titoli/medaglie/stagioni e qualificazione non sono collegati all’adapter corrente. Nessuna frase assertiva senza Competition Context verificato."
+    }
+  ],
+  "editorialReuse": {
+    "preserveOriginal": true,
+    "sourceSha256": "bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3",
+    "sourceEntries": 798,
+    "sourceEvents": 174,
+    "curatedV101Phrases": 1011,
+    "rule": "Riutilizzare i testi originali o le 213 aggiunte curate solo dopo verifica di requiredFacts, binding, presupposti temporali, lunghezza e clip esatta. Non marcare tutte le 1.011 frasi come pronunciabili perché il tipo è presente. Se un fatto è esposto sotto un tipo diverso, creare una nuova edizione con provenienza e guardie esplicite senza alterare il database originale."
+  },
+  "authorization": {
+    "paidGenerationApproved": false,
+    "previous509ApprovalScope": "Solo lotto v121 già completato; nessun consenso per nuovi asset a pagamento.",
+    "providerCallsPerformed": 0
+  },
+  "semanticRisksForReuse": [
+    {
+      "example": "lead_change_541",
+      "risk": "Il tipo lead_change parte anche dal primo 0-0→1-0, non prova un precedente leader avversario. La frase Cambia la squadra al comando richiede score.previousLeaderWasOpponent, fatto non emesso. Non togliere la guardia per farla parlare."
+    },
+    {
+      "example": "maximum_lead_318",
+      "risk": "history.currentMarginIsNewMaximumForTeam è il massimo della squadra che segna, non il massimo distacco assoluto di entrambe. Il divario non era mai stato così ampio in questo incontro può essere falso se prima l’avversario era avanti di più; preferire il loro massimo vantaggio."
+    },
+    {
+      "example": "match_end_draw_381",
+      "risk": "Punteggio pari non prova gara molto combattuta: mancano osservazione editoriale e presupposti temporali richiesti. Conservare guardie o scrivere un testo neutro."
+    },
+    {
+      "example": "exclusion",
+      "risk": "Una singola espulsione annunciata non prova automaticamente sei contro cinque: espulsioni simultanee, più espulsi e rientri cambiano gli effettivi. Per descrivere superiorità e assetto servono conteggi reali e storia dell’episodio."
+    },
+    {
+      "example": "pass.centerReception",
+      "risk": "Ricevere nella zona centrale non prova che riceva il centroboa di ruolo, né che abbia ottenuto vantaggio sul marcatore. La frase può dire al centro senza attribuire specialità o esito."
+    },
+    {
+      "example": "lead_extended e two_goal_gap",
+      "risk": "Punteggio aggiornato non prova da solo strappo decisivo, rimonta completata o vittoria: usare i fatti letterali, non il significato emozionale suggerito dal testo."
+    }
+  ]
+}

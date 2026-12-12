@@ -90,16 +90,20 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
-          return resolved.ok && memory.canUse(phrase, time, settings).ok
-            && !scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
+          if (!resolved.ok || !memory.canUse(phrase, time, settings).ok) return false;
+          const availability = scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
+          return !availability || availability === 'clip-not-ready' && typeof output?.warm === 'function';
         })) {
           analysis = false;
           pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === 'play_by_play');
         }
+        if (item.failedClips) pool = pool.filter(phrase => !item.failedClips.has(phrase.id));
         let delayed = false;
         while (pool.length) {
           const rejected = new Set();
-          const selected = selectPhrase({ phrases: pool, event, memory, now: time, config: settings,
+          if (item.pending && (!pool.includes(item.pending.selected.phrase)
+              || !memory.canUse(item.pending.selected.phrase, time, settings).ok)) item.pending = null;
+          const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: settings,
             speaker: analysis ? 'analyst' : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
           // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
@@ -108,10 +112,34 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           if (!selected) break;
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), settings, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
-          const utterance = candidateUtterance(event, selected);
+          const utterance = item.pending?.utterance || candidateUtterance(event, selected);
           const unavailable = scheduler.availability(utterance);
+          if (unavailable === 'clip-not-ready' && typeof output?.warm === 'function') {
+            // Il candidato resta lo stesso durante la decodifica locale. Non si
+            // favoriscono le sole varianti già in cache, né si aggiorna il TTL.
+            if (!item.pending) item.pending = { selected, utterance, warming: false };
+            if (!item.pending.warming) {
+              const pending = item.pending; pending.warming = true;
+              report({ reason: 'clip-warming', eventId: event.id, phraseId: selected.phrase.id });
+              const failed = error => {
+                if (disposed || !queue.includes(item) || item.pending !== pending) return;
+                (item.failedClips ||= new Set()).add(selected.phrase.id); item.pending = null;
+                report({ reason: 'clip-warm-failed', eventId: event.id, phraseId: selected.phrase.id,
+                  error: error ? String(error) : undefined });
+              };
+              try { Promise.resolve(output.warm(utterance)).then(ok => {
+                if (!ok) failed();
+                else if (item.pending === pending) pending.warming = false;
+              }, failed); }
+              catch (error) { failed(error); }
+            }
+            // Un gol in attesa della cache precede anche una voce ordinaria
+            // già pronta. Il pump seguente rilegge scadenza e contesto.
+            return null;
+          }
           if (unavailable) {
             report({ reason: unavailable, eventId: event.id, phraseId: selected.phrase.id, text: utterance.text, priority: utterance.priority });
+            item.pending = null;
             pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
             continue;
           }
@@ -205,7 +233,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
     },
     getMemory: () => immutableSnapshot({ history: memory.getHistory(), stats: memory.getStats() }),
-    getDebug: () => immutableSnapshot({ enabled, paused, disposed, context, queue: queue.map(item => ({ event: item.event, analysis: item.analysis })),
+    getDebug: () => immutableSnapshot({ enabled, paused, disposed, context, queue: queue.map(item => ({ event: item.event, analysis: item.analysis,
+      warmingPhraseId: item.pending?.selected.phrase.id ?? null })),
       active: scheduler.getActive()?.utterance ?? null, log: debug }),
     dispose() { if (disposed) return; clear('disposed'); disposed = true; scheduler.dispose(); },
   });

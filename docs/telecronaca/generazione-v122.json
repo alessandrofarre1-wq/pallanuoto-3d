@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-11",
+  "phase": "300 clip prodotte e importate; integrazione browser riportata separatamente",
+  "approval": "approvazione-v122.json",
+  "model": "google/gemini-3.8-flash-tts",
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "generation": {
+    "intendedClips": 300,
+    "completed": 300,
+    "uniqueRequestIds": 300,
+    "uniqueSubmissionKeys": 300,
+    "repairs": 0,
+    "transcriptionQualityChecks": 2,
+    "spokenCharacters": 10894,
+    "promptAndStyleCharacters": 76673,
+    "unitPriceUsd": 0.045,
+    "priceUnit": "1000 characters",
+    "automaticTotalEstimate": null,
+    "invoiceTotal": null
+  },
+  "assets": {
+    "preservedGeneral": 90,
+    "newGeneral": 300,
+    "namesReused": 477,
+    "totalGeneral": 390,
+    "totalAssets": 867,
+    "newMp3Bytes": 6587664,
+    "allMp3Bytes": 13450884,
+    "wavSourceBytes": 27420000,
+    "sourceDurationSeconds": 522.75,
+    "sourceDurationRange": [
+      0.65,
+      3.25
+    ],
+    "newMp3ContainerDurationSeconds": 540.672
+  },
+  "integrity": {
+    "planSha256": "95e1c04a4bea4c11816be31f9763764555b11a6f73485861b45a3aeb91e8202c",
+    "originalV015": "bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3",
+    "audioManifestSha256": "905aa31896f71f4386191cea001266fbc8d03940672260ed4b0f4d0321e07073"
+  },
+  "quality": {
+    "decoderSampleCount": 8,
+    "transcriptionChecks": 2,
+    "transcriptions": [
+      {
+        "phraseId": "w7v122_pass_generico_01",
+        "expected": "Il passaggio trova il compagno.",
+        "transcribed": "Il passaggio trova il compagno",
+        "normalizedMatch": true
+      },
+      {
+        "phraseId": "w7v122_replay_principio_02",
+        "expected": "Il portiere deve leggere il rilascio, oltre alla posizione della palla.",
+        "transcribed": "Il portiere deve leggere il rilascio oltre alla posizione della palla",
+        "normalizedMatch": true
+      }
+    ],
+    "humanLongSessionListening": false,
+    "nativeNamePronunciationsCertified": false,
+    "note": "Trascrizione dei due campioni coerente; non certifica naturalezza, emozione o tutti i testi. Nomi preesistenti invariati. Durate misurate, non stimate."
+  },
+  "sourcesAndReceipts": "Conservati fuori dal repository in /workspace/telecronaca-v122-generazione; nessuna chiave nel client o nel repository."
+}

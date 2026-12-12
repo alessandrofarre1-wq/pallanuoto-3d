@@ -1,8 +1,8 @@
-# Telecronaca italiana WATERPOLO 7 — v1.21
+# Telecronaca italiana WATERPOLO 7 — v1.22
 
-Motore osservativo dietro flag, audit completo e **90 frasi + 477 chiamate nominali locali** con le voci scelte da Ale: Algieba cronista, Orus tecnico. [Incremento v1.21](../versioni/v121-telecronaca-contesto.md), [generazione autorizzata](generazione-v121.json), [consenso specifico per 509 clip](approvazione-v121.json). Cataloghi attivi `audio-v121` e `nomi-audio-v121`; per partita caricate solo le 90 frasi e i nomi dei 28 convocati. Pronunce e ascolto esteso da validare, nessuna resa premium certificata automaticamente.
+**390 frasi e 477 chiamate nominali locali**, Algieba cronista e Orus tecnico. [Incremento v1.22](../versioni/v122-telecronaca-repertorio.md), [consenso alle 300 nuove clip](approvazione-v122.json), [produzione](generazione-v122.json), [verifiche](../verifiche/v122/README.md). Cataloghi `audio-v122` / `frasi-audio-v122`, nomi v121 invariati; solo i 28 convocati caricati per partita. Cache rotante PCM 24 MiB / compressi 12 MiB, nessuna AI in gioco.
 
-[Incremento precedente v1.05](../versioni/v105-telecronaca-continua.md): 32 clip nuove, passaggi/tiri/legni e chiamate più presenti, 26 audio precedenti riusati intatti. [Piano](piano-audio-v104.json), [generazione](generazione-v104.json), [manifest precedente](../../src/telecronaca/dati/audio-v104.json).
+[Repertorio e varianti](repertorio-v122.md): 80 nuovi gruppi, 33 tipi del motore con audio proprio. I 174 temi storici non sono tutti agganciati. [v1.21 precedente](../versioni/v121-telecronaca-contesto.md): cognomi, fatti congelati e 90 clip tutte preservate. Resa naturale estesa e pronunce restano da ascoltare con Ale.
 
 ## Documenti
 

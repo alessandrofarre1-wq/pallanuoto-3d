@@ -90,14 +90,14 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     loading = (async () => {
       const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v121.json'), import('./dati/audio-v121.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
+        import('./dati/frasi-audio-v122.json'), import('./dati/audio-v122.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
       function bundle() {
         const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, nomi: names.default, teams: readState()?.teams });
         const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
-          manifest: selected.manifest, volume: preferences.volume, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
+          manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
         const engine = createCommentaryEngine({ phrases: selected.phrases, clock, output: audio,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nel pump del timer indipendente.
@@ -152,7 +152,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const audio = runtime.audio;
     audio.prepare().then(metrics => {
       if (!disposed && preferences.enabled && runtime?.audio === audio) show(metrics.cachedClips
-        ? `Algieba e Orus pronti: ${metrics.cachedClips} registrazioni per questa partita.`
+        ? `Algieba e Orus pronti: ${metrics.availableClips ?? metrics.cachedClips} registrazioni per questa partita.`
         : 'Audio non disponibile: la partita continua.');
     }).catch(error => { if (runtime?.audio === audio) { report(error); show('Audio non disponibile: la partita continua.'); } });
   }
