@@ -127,7 +127,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.23). **Prima di t
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Algieba/Orus: 2.300 frasi e477 nomi registrati,47eventi. Lotto1.910 approvato entro circa25USD; vecchie390+477 intatte, nessuna autorizzazione futura. Opzioni: attiva, volume, frequenza; nessuna AI in partita.
 - Regia: varianti/argomenti meno recenti, gol protetti dal cooldown di famiglia, una sola analisi nel tempo residuo del replay; fatti/ID congelati e28convocati, seme privato.
-- Archivio IndexedDB128MiB, RAM12MiB compressi/24MiB PCM; rete solo prepare, warm locale. 2giri offline2777MP3 PASS, GPU70/148640 eRNG1551 invariati. [Rapporto](docs/versioni/v123-regia-archivio-telecronaca.md); ascolto lungo/iPhone da validare.
+- Archivio IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame, esclusoInfo/Xing; SHA/byte rigorosi. Offline2777MP3 verificati. [Rapporto](docs/versioni/v123-regia-archivio-telecronaca.md); ascolto lungo/iPhone da validare.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.

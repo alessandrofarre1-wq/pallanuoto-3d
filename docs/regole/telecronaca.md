@@ -14,6 +14,8 @@ Ale chiede molte più registrazioni: il [piano](../telecronaca/copertura-v123.md
 - Adapter osservativo: intercetto, furto, recupero al centro, contatto del muro, possesso scaduto, angolo, palla fuori, rimessa del portiere, cambio effettivo, rientro, espulsioni simultanee, ammonizione per simulazione e tentativo della serie senza gol. Titoli e cause native esatte, identità immediate, niente nomi ricavati dalla prosa dei cambi. Un muro non conferma tiro fuori; un rientro non conferma parità numerica. Nessuna modifica a decisioni/clock/fisica.
 - Prove e limiti nelle [verifiche](../verifiche/v123/README.md): distinguere stress sintetico, file MP3 reali e partita. Il campione baseline senzaDisegno non registra replay cinematici: il suo B=0 non dimostra un difetto nelle finestre del gioco reale. Nessuna resa professionale o fluidità iPhone certificata dai soli test.
 
+- Verifica offline delle durate MP3: usare i frame MPEG effettivi escludendo il frame informativo Info/Xing, controllando il conteggio dichiarato dal tag. La tolleranza resta1ms; ffprobe verifica codec, frequenza e canali. Non cambiare i manifest storici per adeguarli al diverso conteggio di un demuxer. Byte eSHA restano rigorosi.
+
 ## v1.22 — repertorio e cache rotante
 
 Ale ha autorizzato 300 nuove registrazioni con Algieba e Orus rispondendo «Si» alla domanda esplicita sul lotto. [Consenso](../telecronaca/approvazione-v122.json); non autorizza produzioni future. Le 300 clip (239 A / 61 B) sono state prodotte una volta e importate: 390 frasi attive nel ramo e 477 nomi riusati, 867 MP3 / 13.450.884 byte. Le 90 registrazioni precedenti e il JSON v0.15 restano intatti. [Rapporto](../versioni/v122-telecronaca-repertorio.md).

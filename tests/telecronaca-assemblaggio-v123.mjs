@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  PATHS, PHRASE_FIELDS, PRESERVED_SHA256, prepareCatalog, runtimePhrase, validateImportedClips,
+  PATHS, PHRASE_FIELDS, PRESERVED_SHA256, measureMp3Frames, prepareCatalog, runtimePhrase, validateImportedClips,
 } from '../strumenti/assembla-telecronaca-v123.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,6 +72,52 @@ try {
     assert.equal(runtimePhrase(frozen).semanticGroup, 'argomento:congelato', 'Nessun ricalcolo dell’argomento');
   });
 
+  await check('la durata canonica esclude il frame Info e coincide con tutti i 2777 manifest attivi', async () => {
+    const active = await load(PATHS.audio);
+    const all = [...active.clips, ...names.clips];
+    assert.equal(all.length, 2777);
+    for (let offset = 0; offset < all.length; offset += 8) {
+      await Promise.all(all.slice(offset, offset + 8).map(async clip => {
+        const bytes = await readFile(resolve(ROOT, 'public', clip.url.slice(2)));
+        assert.equal(bytes.length, clip.bytes, `${clip.id}: byte reali`);
+        assert.equal(hash(bytes), clip.sha256, `${clip.id}: SHA256 reale`);
+        const measured = measureMp3Frames(bytes, clip.id);
+        assert.ok(Math.abs(measured.duration - clip.duration) <= .001, clip.id);
+        assert.equal(measured.sampleRate, clip.sampleRate, clip.id);
+        assert.equal(measured.channels, clip.channels, clip.id);
+        assert.equal(measured.metadataFrames, 1, `${clip.id}: Info/Xing presente`);
+      }));
+    }
+    const clip = imported.clips[1];
+    const measured = measureMp3Frames(await readFile(resolve(publicRoot, clip.url.slice(2))));
+    assert.equal(measured.physicalFrames, 81);
+    assert.equal(measured.audioFrames, 80);
+    assert.equal(measured.duration, 1.920);
+    assert.equal(measured.physicalFrames * 576 / measured.sampleRate, 1.944, 'Includere Info aggiunge un frame, non una durata audio');
+  });
+
+  await check('il parser accetta ID3v1 e rifiuta tag, frame e conteggi MPEG malformati', async () => {
+    const original = await readFile(resolve(publicRoot, imported.clips[1].url.slice(2)));
+    const canonical = measureMp3Frames(original);
+    const id3Size = 10 + [...original.subarray(6, 10)].reduce((n, value) => n * 128 + value, 0);
+    assert.equal(measureMp3Frames(original.subarray(id3Size)).duration, canonical.duration, 'ID3v2 opzionale');
+    const id3v1 = Buffer.alloc(128); id3v1.write('TAG');
+    assert.equal(measureMp3Frames(Buffer.concat([original, id3v1])).duration, canonical.duration, 'ID3v1 non è audio');
+    const mutate = change => { const result = Buffer.from(original); change(result); return result; };
+    assert.throws(() => measureMp3Frames(Buffer.from('ID3')), /header ID3 troncato/);
+    assert.throws(() => measureMp3Frames(mutate(b => b[6] |= 128)), /non synchsafe/);
+    assert.throws(() => measureMp3Frames(mutate(b => b.fill(127, 6, 10))), /tag ID3 troncato/);
+    assert.throws(() => measureMp3Frames(original.subarray(0, -1)), /frame MPEG troncato/);
+    assert.throws(() => measureMp3Frames(mutate(b => b[id3Size] = 0)), /sincronismo MPEG/);
+    assert.throws(() => measureMp3Frames(mutate(b => b[id3Size + 1] &= ~6)), /Layer III/);
+    assert.throws(() => measureMp3Frames(mutate(b => b[id3Size + 2] |= 0xf0)), /bitrate MPEG riservato/);
+    const info = original.indexOf('Info', id3Size);
+    assert.ok(info > id3Size);
+    assert.throws(() => measureMp3Frames(mutate(b => b.writeUInt32BE(canonical.audioFrames + 1, info + 8))), /conteggio Info\/Xing diverso/);
+    assert.throws(() => measureMp3Frames(mutate(b => b.writeUInt32BE(0, info + 4))), /conteggio frame Info\/Xing assente/);
+    assert.throws(() => measureMp3Frames(original.subarray(0, id3Size + 288)), /nessun frame audio MPEG/);
+  });
+
   await check('dieci MP3 locali reali superano misure, hash e verifica delle sorgenti', async () => {
     const reversed = { ...imported, clips: [...imported.clips].reverse() };
     const clips = await validate({ imported: reversed });
@@ -109,7 +155,8 @@ try {
 
   await check('durate dichiarate e hash plausibili non sostituiscono le misure effettive', async () => {
     await assert.rejects(validate({ imported: changed(m => { m.clips[0].duration = 16; m.clips[0].source.duration = 16; }) }), /durata anomala/);
-    await assert.rejects(validate({ imported: changed(m => m.clips[0].duration += .2) }), /durata ffprobe/);
+    await assert.rejects(validate({ imported: changed(m => m.clips[0].duration += .2) }), /durata.*diversa dal manifest/);
+    await assert.rejects(validate({ imported: changed(m => m.clips[0].duration += .024) }), /durata.*diversa dal manifest/);
     await assert.rejects(validate({ imported: changed(m => m.clips[0].bytes += 1) }), /byte del file reale/);
     await assert.rejects(validate({ imported: changed(m => m.clips[0].sha256 = 'f'.repeat(64)) }), /SHA256 del file reale/);
     await assert.rejects(validate({ imported: changed(m => m.clips[0].source.sha256 = 'f'.repeat(64)) }), /sorgente: SHA256 del file reale/);

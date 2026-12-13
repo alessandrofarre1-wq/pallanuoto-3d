@@ -14,4 +14,6 @@ Le misure sono separate per fase. Non certificano l’ascolto umano né gli FPS 
 
 - **Campione finale dopo le quattro rifiniture:** [dati](partita-live.json). 120,02s reali, 90,91s di partita, risultato1–1, RAF/WebAudio nativi e replay cinematici attivi:36chiamate,34testi distinti,12nomi completi e2analisi tecniche concluse. Una chiamata ordinaria interrotta da un evento sopravvenuto; nessun errore pagina o richiesta esterna. Renderer GPU disabilitato,14corpi presenti: misura di regia/audio, non di grafica o iPhone. Nessun gol/salto forzato.
 
+- **Compatibilità dei controlli audio in CI:** il primo giro si è fermato sulla durata della fixtureMP3, per il diverso conteggio del frame Info/Xing fra versioni di FFmpeg. Il verificatore ricava la durata codificata dai frame fisici, escludendo il frame informativo e controllando il conteggio dichiarato dal tag. La tolleranza resta1ms; hash, byte, codec, frequenza e canali restano rigorosi. La prima CI non va indicata come PASS.
+
 Lint, build e prove mirate sono state eseguite localmente; la serie completa e le otto partite ITA–HUN sono affidate alla CI della PR. Lo stato finale si legge sull’ultimo commit: non dedurlo da questa pagina. Nessun merge/deploy. Originali WAV, vecchi tentativi, ricevute e URL dei servizi restano fuori dal repository.

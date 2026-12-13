@@ -82,13 +82,73 @@ async function mapLimited(items, run, concurrency = 8) {
   return results;
 }
 
+/** Durata codificata dai frame MPEG-2 Layer III, indipendente dal demuxer FFmpeg.
+ * Info/Xing occupa un frame fisico di metadati che il conteggio audio esclude.
+ * I file del catalogo sono MP3 a 24 kHz; nessun asset o manifest viene riscritto.
+ */
+export function measureMp3Frames(bytes, label = 'MP3') {
+  assert.ok(Buffer.isBuffer(bytes), `${label}: dati MP3 richiesti`);
+  let start = 0, end = bytes.length;
+  if (bytes.subarray(0, 3).toString('ascii') === 'ID3') {
+    assert.ok(bytes.length >= 10, `${label}: header ID3 troncato`);
+    assert.ok([2, 3, 4].includes(bytes[3]), `${label}: versione ID3 non valida`);
+    const sizes = [...bytes.subarray(6, 10)];
+    assert.ok(sizes.every(value => value < 128), `${label}: dimensione ID3 non synchsafe`);
+    const size = sizes.reduce((n, value) => n * 128 + value, 0);
+    start = 10 + size;
+    if (bytes[3] === 4 && (bytes[5] & 16)) {
+      assert.equal(bytes.subarray(start, start + 3).toString('ascii'), '3DI', `${label}: footer ID3 mancante`);
+      start += 10;
+    }
+    assert.ok(start <= end, `${label}: tag ID3 troncato`);
+  }
+  if (end - start >= 128 && bytes.subarray(end - 128, end - 125).toString('ascii') === 'TAG') end -= 128;
+  const bitrates = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
+  const rates = [22050, 24000, 16000];
+  let offset = start, physicalFrames = 0, metadataFrames = 0, declaredFrames = null, sampleRate, channels;
+  while (offset < end) {
+    assert.ok(offset + 4 <= end, `${label}: header MPEG troncato`);
+    const header = bytes.readUInt32BE(offset);
+    assert.equal(header >>> 21, 0x7ff, `${label}: sincronismo MPEG non valido`);
+    assert.equal((header >>> 19) & 3, 2, `${label}: atteso MPEG-2`);
+    assert.equal((header >>> 17) & 3, 1, `${label}: atteso Layer III`);
+    const rate = rates[(header >>> 10) & 3], bitrate = bitrates[(header >>> 12) & 15];
+    assert.ok(rate && bitrate, `${label}: frequenza o bitrate MPEG riservato`);
+    const channelCount = ((header >>> 6) & 3) === 3 ? 1 : 2;
+    if (physicalFrames === 0) { sampleRate = rate; channels = channelCount; }
+    assert.equal(rate, sampleRate, `${label}: frequenza diversa fra i frame`);
+    assert.equal(channelCount, channels, `${label}: canali diversi fra i frame`);
+    const length = Math.floor(72000 * bitrate / rate) + ((header >>> 9) & 1);
+    assert.ok(offset + length <= end, `${label}: frame MPEG troncato`);
+    if (physicalFrames === 0) {
+      const infoOffset = offset + 4 + ((header & 0x10000) ? 0 : 2) + (channels === 1 ? 9 : 17);
+      const marker = bytes.subarray(infoOffset, infoOffset + 4).toString('ascii');
+      if (marker === 'Info' || marker === 'Xing') {
+        assert.ok(infoOffset + 12 <= offset + length, `${label}: header Info/Xing troncato`);
+        assert.ok(bytes.readUInt32BE(infoOffset + 4) & 1, `${label}: conteggio frame Info/Xing assente`);
+        declaredFrames = bytes.readUInt32BE(infoOffset + 8);
+        assert.ok(declaredFrames > 0, `${label}: conteggio frame Info/Xing vuoto`);
+        metadataFrames = 1;
+      }
+    }
+    physicalFrames++; offset += length;
+  }
+  assert.ok(physicalFrames > metadataFrames, `${label}: nessun frame audio MPEG`);
+  const audioFrames = physicalFrames - metadataFrames;
+  if (declaredFrames !== null) assert.equal(audioFrames, declaredFrames, `${label}: conteggio Info/Xing diverso dai frame fisici`);
+  return { duration: audioFrames * 576 / sampleRate, sampleRate, channels, physicalFrames, audioFrames, metadataFrames };
+}
+
 async function verifyFile(path, metadata, label) {
   const [bytes, info, measured] = await Promise.all([readFile(path), stat(path), probeAudio(path)]);
   assert.ok(info.isFile(), `${label}: file regolare`);
   assert.equal(bytes.length, metadata.bytes, `${label}: byte del file reale`);
   assert.equal(hash(bytes), metadata.sha256, `${label}: SHA256 del file reale`);
-  assert.ok(Math.abs(measured.duration - metadata.duration) <= .001, `${label}: durata ffprobe diversa dal manifest`);
   for (const key of ['codec', 'sampleRate', 'channels']) assert.equal(measured[key], metadata[key], `${label}: ${key} reale`);
+  const canonical = metadata.codec === 'mp3' ? measureMp3Frames(bytes, label) : measured;
+  for (const key of ['sampleRate', 'channels']) assert.equal(canonical[key], metadata[key], `${label}: ${key} dei frame reali`);
+  assert.ok(Math.abs(canonical.duration - metadata.duration) <= .001,
+    `${label}: durata ${metadata.codec === 'mp3' ? 'MP3 canonica' : 'ffprobe'} ${canonical.duration} diversa dal manifest ${metadata.duration}`);
 }
 
 /** Controlla MP3 effettivi: anche un manifest formalmente valido non sostituisce i file. */
