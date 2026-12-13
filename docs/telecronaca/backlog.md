@@ -1,3 +1,11 @@
+## Incremento v1.23 — repertorio registrato e integrato
+
+Completata la produzione di1.910nuovefrasi: **2.300 registrazioni e477nomi**,47eventi,159nuovigruppi. VoceA1610/B690. Cataloghi v123, nomi v121 immutati; [produzione](generazione-v123.json) e [verifiche](../verifiche/v123/README.md). Le quantità delle sezioni seguenti sono storiche. Il piano autorizzato rimane congelato, separato dagli asset reali.
+
+Regia e archivio implementati: gol distinti oltre il cooldown di famiglia, argomenti variati, gesto tecnico preferito nel replay e una sola analisi entro la finestra effettiva; 14nuovieventi osservativi. Cache disco128MiB, RAM12/24MiB, duegiri offline di2777MP3 e integrazione2328clip PASS. Nessuna modifica alla partita per provocare battute. L’esito CI dell’ultimoSHA è nella PR, non dedotto dai test locali.
+
+Da verificare con Ale: ascolto prolungato, equilibrio emozionale e pronunce native/iPhone. Restano da strumentare alcuni contesti tattici, statistiche e competizioni dei174temi storici; non inventare fatti per riempire il repertorio. Altre produzioni massive richiedono un nuovo consenso. Demo dedicata:23nuoveclip in circa81s, scena dimostrativa scritta.
+
 ## Incremento v1.22 — implementato nel ramo
 
 300 nuove clip autorizzate e importate: **390 frasi registrate**, 477 nomi riusati, 80 nuovi gruppi di alternative e tutti i 33 tipi oggi emessi coperti direttamente. Cache rotante entro 24 MiB PCM / 12 MiB compressi; candidato fermo durante warm, nessuna rete da play. Lint/build/mirate e browser PASS, esito CI sull’ultimo commit nella PR. [Rapporto](../versioni/v122-telecronaca-repertorio.md), [verifiche per fase](../verifiche/v122/README.md).

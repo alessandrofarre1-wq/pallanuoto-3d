@@ -41,6 +41,7 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
       family: utterance.family,
       speaker: utterance.speaker,
       intensity: utterance.intensity,
+      topic: typeof utterance.topic === 'string' ? utterance.topic : null,
       kind: utterance.kind,
       subjectId: utterance.subjectId,
       chainId: utterance.chainId,

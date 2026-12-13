@@ -1,0 +1,78 @@
+{
+  "checked": "2026-12-13",
+  "status": "recorded-and-imported-awaiting-final-ci",
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "newPhrases": 1910,
+  "preservedPhrases": 390,
+  "totalPhrases": 2300,
+  "preservedNameClips": 477,
+  "totalMp3Files": 2777,
+  "speakers": {
+    "play_by_play": 1610,
+    "analyst": 690
+  },
+  "newGroups": 159,
+  "newEventTypesWithVariants": 43,
+  "totalRecordedEventTypes": 47,
+  "production": {
+    "model": "google/gemini-3.8-flash-tts",
+    "planSha256": "160031761b4693260de6346e2c9eb44185704510569cf9dd9f3006776145a271",
+    "successfulUniqueResults": 1910,
+    "acceptedModelJobIdsIncludingFailedDispatch": 2023,
+    "failedBeforeExecutionDueToOldAccountBalance": 109,
+    "successfulOutputsRegenerated": 4,
+    "note": "109 richieste già accettate furono rifiutate al dispatch senza output prima della ricarica. Dopo la conferma di Ale sono state ripresentate solo queste, con nuovi ID conservando i rifiuti. Nessuna clip riuscita è stata rigenerata.",
+    "qualityRepairPlan": "quality-repair-plan-v123.json",
+    "qualityRepairNote": "Quattro rifiniture mirate di dizione, una per clip; testo/voce/guardie del piano immutati. Originali e ricevute precedenti conservati. Il controllo automatico non certifica emozione né pronuncia umana."
+  },
+  "measured": {
+    "newMp3Bytes": 53446696,
+    "newMp3DurationSeconds": 4401.048,
+    "newWavBytes": 220660480,
+    "newWavDurationSeconds": 4288.31,
+    "newWavDurationRangeSeconds": [
+      0.87,
+      4.46
+    ],
+    "newMp3DurationRangeSeconds": [
+      0.936,
+      4.512
+    ],
+    "allMp3Bytes": 66897580,
+    "format": {
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bitrateKbps": 96
+    }
+  },
+  "manifestSha256": "b44f29185fdbe8748327bb282436980dd519f49eb419559f5e7494c19f54e072",
+  "catalogSha256": "213d438f436513a6b54346090d56371628eec1407caa5189a76222af14354c51",
+  "budget": {
+    "userAuthorizedApproximateUsd": 25,
+    "approvalFile": "approvazione-v123.json",
+    "arithmeticSuccessfulTtsInputUsd": 17.2887,
+    "arithmeticSpokenOnlyUsd": 4.2981,
+    "invoiceTotalUsd": null,
+    "note": "Calcoli del listino, non fattura. La ricarica del conto fal e il consenso al budget sono operazioni distinte.",
+    "qualityRepairInputCharacters": 1098,
+    "arithmeticQualityRepairInputUsd": 0.0494,
+    "arithmeticAllTtsInputIncludingQualityUsd": 17.3381
+  },
+  "validation": {
+    "importedParts": 8,
+    "assemblerRealFiles": "PASS",
+    "unchangedPrevious390And477": "PASS",
+    "wavHeadersAndFrames": "1910 verificati",
+    "asrNewSamples": 50,
+    "asrInitialSamples": 2,
+    "asrOutcome": "Vedi ../verifiche/v123/asr-campione.json",
+    "listening": "Nessuna certificazione di ascolto umano o resa professionale; demo dedicata per Ale.",
+    "asrProviderJobs": 69,
+    "remainingListeningUncertainty": "Campione993: confronto riconosciuto parzialmente dopo la ripetizione, mentre con i rigori risulta corretto. Da ascoltare con Ale, senza ulteriori rigenerazioni automatiche."
+  },
+  "privacy": "Sorgenti WAV, ricevute, URL provider, chiavi di deduplicazione e vecchi rifiuti conservati privatamente fuori dal repository. Nessuna chiave API nel client."
+}

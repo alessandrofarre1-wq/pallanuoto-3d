@@ -1,8 +1,10 @@
-# Telecronaca italiana WATERPOLO 7 — v1.22
+# Telecronaca italiana WATERPOLO7 — v1.23
 
-**390 frasi e 477 chiamate nominali locali**, Algieba cronista e Orus tecnico. [Incremento v1.22](../versioni/v122-telecronaca-repertorio.md), [consenso alle 300 nuove clip](approvazione-v122.json), [produzione](generazione-v122.json), [verifiche](../verifiche/v122/README.md). Cataloghi `audio-v122` / `frasi-audio-v122`, nomi v121 invariati; solo i 28 convocati caricati per partita. Cache rotante PCM 24 MiB / compressi 12 MiB, nessuna AI in gioco.
+**2.300 frasi e477 cognomi preregistrati**, Algieba eOrus. Il lotto di1.910 nuove frasi è stato autorizzato e importato: [produzione](generazione-v123.json), [consenso](approvazione-v123.json), [revisione editoriale](audit-editoriale-v123.md), [verifiche](../verifiche/v123/README.md). La libreria copre47eventi con alternative legate a fatti reali; i174temi storici non sono tutti disponibili nel motore.
 
-[Repertorio e varianti](repertorio-v122.md): 80 nuovi gruppi, 33 tipi del motore con audio proprio. I 174 temi storici non sono tutti agganciati. [v1.21 precedente](../versioni/v121-telecronaca-contesto.md): cognomi, fatti congelati e 90 clip tutte preservate. Resa naturale estesa e pronunce restano da ascoltare con Ale.
+Cataloghi attivi `audio-v123` / `frasi-audio-v123`, nomi v121 conservati. Per partita2328clip: tutte le frasi e i28convocati. Archivio IndexedDB fino a128MiB, RAM12MiB compressi e24MiB PCM; nessuna AI durante il gioco. Regia con alternanza degli argomenti, priorità al gol e analisi collegate alla vera azione nel tempo del replay. Demo di circa81s in `telecronaca-demo-v123.html`, scena scritta con23nuoveclip, non una partita registrata. Ascolto lungo, pronunce straniere e iPhone restano da verificare con Ale.
+
+[Piano congelato](copertura-v123.md) · [Rapporto versione](../versioni/v123-regia-archivio-telecronaca.md) · [v1.22 precedente](../versioni/v122-telecronaca-repertorio.md)
 
 ## Documenti
 

@@ -54,7 +54,11 @@ check('passaggio solo dopo ricezione e sender congelato al lancio',f=>{
   assert.equal(f.events.length,count,'nessun passaggio inventato senza lancio osservato');
 });
 check('muro non è una parata del portiere',f=>{
-  f.native('parata','Muro!',f.teams[1].players[1]);assert.equal(f.events.length,0);
+  f.native('parata','Muro!',f.teams[1].players[1]);
+  assert.equal(f.events.at(-1).type,'block');
+  assert.ok(f.events.at(-1).facts.includes('shot.defenderContactConfirmed'));
+  assert.equal(f.events.some(e=>e.type==='save'),false);
+  assert.equal(f.events.at(-1).facts.includes('shot.finalOutcomeNoGoal'),false);
 });
 check('respinta che diventa gol non annunciata come tiro fallito',f=>{
   f.shot();f.native('parata','Parata!',f.teams[1].players[0],undefined,'respinta');

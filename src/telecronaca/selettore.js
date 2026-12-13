@@ -1,4 +1,5 @@
 // Solo fatti espliciti e sostituzioni risolte: nessuna deduzione dal testo della frase.
+import { preferFreshTopics, topicCooldownFor } from './argomenti.js';
 const own = (value, key) => value != null && Object.prototype.hasOwnProperty.call(value, key);
 const placeholder = /\{([^{}]+)\}/g;
 const eventTypes = event => [...new Set([event.type, ...(Array.isArray(event.alternativeTypes) ? event.alternativeTypes.filter(type => typeof type === 'string') : [])])];
@@ -76,11 +77,24 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   const desired = speaker || preferredSpeaker(memory, config);
   const matching = preferredTypes.filter(candidate => candidate.phrase.speaker === desired);
   let pool = matching.length ? matching : preferredTypes;
-  const relevance = Math.max(...pool.map(c => Number(c.phrase.relevance) || 0));
-  pool = pool.filter(c => (Number(c.phrase.relevance) || 0) === relevance);
-  const names = pool.filter(c => c.phrase.kind === 'player_name');
-  const general = pool.filter(c => c.phrase.kind !== 'player_name');
-  if (names.length && general.length) pool = memory.random() < (config.nameShare ?? 0.4) ? names : general;
+  const semantic = topicCooldownFor(config, pool[0]?.phrase.speaker) > 0;
+  function chooseNames(candidates) {
+    const names = candidates.filter(c => c.phrase.kind === 'player_name');
+    const general = candidates.filter(c => c.phrase.kind !== 'player_name');
+    return names.length && general.length ? memory.random() < (config.nameShare ?? 0.4) ? names : general : candidates;
+  }
+  if (semantic) {
+    pool = chooseNames(pool);
+    pool = preferFreshTopics(pool, memory.getHistory(), now, config);
+  }
+  // Fra temi freschi, il replay privilegia il gesto realmente documentato.
+  // Un semplice massimo vantaggio non copre automaticamente l'analisi del tiro.
+  const rank = c => (Number(c.phrase.relevance) || 0)
+    + (config.preferTechnicalReplay && event.type === 'replay' && c.phrase.speaker === 'analyst'
+      && c.phrase.requiredFacts?.some(f => f.startsWith('shot.')) ? 1 : 0);
+  const relevance = Math.max(...pool.map(rank));
+  pool = pool.filter(c => rank(c) === relevance);
+  if (!semantic) pool = chooseNames(pool);
   // Sacchetto mescolato privato: prima le varianti meno usate della famiglia
   // compatibile. Le guardie restano il primo filtro; nessun fatto dal testo.
   const history = memory.getHistory();

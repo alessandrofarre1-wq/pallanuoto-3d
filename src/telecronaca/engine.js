@@ -1,4 +1,5 @@
 import { createMemory } from './memoria.js';
+import { topicForPhrase } from './argomenti.js';
 import { resolvePhrase, selectPhrase } from './selettore.js';
 import { createScheduler } from './scheduler.js';
 import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, prepareEvent, speechDelay, staleReason } from './regia.js';
@@ -11,6 +12,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const memory = createMemory({ historyLimit: settings.historyLimit, seed: settings.seed });
   let context = immutableSnapshot({}), queue = [], debug = [], enabled = true, paused = false, disposed = false;
   let sequence = 0, utteranceSequence = 0, lastNow = 0, lastFinishedAt = null, pumping = false, seen = new Map();
+  let contextObservedAt = 0;
   const limit = (value, maximum) => Math.max(1, Math.min(maximum, Math.floor(Number(value) || maximum)));
   function now() {
     const value = Number(clock());
@@ -55,6 +57,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       eventId: event.id, phraseId: phrase.id, text: selected.text,
       speaker: phrase.speaker, intensity: phrase.intensity,
       kind: phrase.kind, subjectId: phrase.subject?.id,
+      topic: topicForPhrase(phrase),
       context: event.context, chainId: event.chainId, priority: phrase.speaker === 'analyst' ? Math.min(event.priority, 50) : event.priority,
       expiresAt: event.expiresAt, family: phrase.family || phrase.event,
       sourceEvent: event,
@@ -70,6 +73,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       sortQueue();
       for (let index = 0; index < queue.length; index++) {
         const item = queue[index], event = item.event;
+        const analysisLimit = Number.isFinite(settings.maxAnalysesPerChain) ? Math.max(0, settings.maxAnalysesPerChain) : Infinity;
+        const analyses = memory.getHistory().filter(h => h.speaker === 'analyst' && h.chainId === event.chainId).length;
+        if ((item.analysis || event.type === 'replay') && analyses >= analysisLimit) {
+          queue.splice(index--, 1); report({ reason: 'analysis-already-covered', eventId: event.id, chainId: event.chainId }); continue;
+        }
         const allowAnalyst = analystAllowed(event, context, memory.getHistory());
         if (item.analysis && !allowAnalyst) continue;
         const stats = memory.getStats();
@@ -84,13 +92,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         }
         const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
         let analysis = item.analysis || linkedReplay;
+        // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
+        // I vincoli della singola frase, i fatti e le identità restano intatti.
+        const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
+        const selectionSettings = !analysis && critical && settings.protectCriticalEvents
+          ? { ...settings, familyCooldownMs: 0 } : settings;
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
         let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
-          if (!resolved.ok || !memory.canUse(phrase, time, settings).ok) return false;
+          if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
           const availability = scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
           return !availability || availability === 'clip-not-ready' && typeof output?.warm === 'function';
         })) {
@@ -102,8 +115,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         while (pool.length) {
           const rejected = new Set();
           if (item.pending && (!pool.includes(item.pending.selected.phrase)
-              || !memory.canUse(item.pending.selected.phrase, time, settings).ok)) item.pending = null;
-          const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: settings,
+              || !memory.canUse(item.pending.selected.phrase, time, selectionSettings).ok)) item.pending = null;
+          const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
             speaker: analysis ? 'analyst' : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
           // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
@@ -113,6 +126,21 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), settings, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
           const utterance = item.pending?.utterance || candidateUtterance(event, selected);
+          if (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay')) {
+            let duration;
+            try { duration = output?.durationMs?.(utterance); } catch { duration = null; }
+            if (!Number.isFinite(context.replay?.remainingMs) || !Number.isFinite(duration) || duration <= 0) {
+              item.pending = null; pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
+              report({ reason: 'replay-window-unknown', eventId: event.id, phraseId: selected.phrase.id }); continue;
+            }
+            const remaining = Math.max(0, context.replay.remainingMs - Math.max(0, time - contextObservedAt));
+            const margin = Number.isFinite(settings.replayMarginMs) ? Math.max(0, settings.replayMarginMs) : 220;
+            if (Number.isFinite(duration) && duration > 0 && duration + margin > remaining) {
+              item.pending = null; pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
+              report({ reason: 'replay-window-too-short', eventId: event.id, phraseId: selected.phrase.id,
+                durationMs: duration, remainingMs: remaining }); continue;
+            }
+          }
           const unavailable = scheduler.availability(utterance);
           if (unavailable === 'clip-not-ready' && typeof output?.warm === 'function') {
             // Il candidato resta lo stesso durante la decodifica locale. Non si
@@ -157,6 +185,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // un passaggio ha una finestra propria, mai il play-by-play del tiro.
           const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
           if (!item.analysis && utterance.speaker === 'play_by_play'
+              && !(settings.preferReplayAnalysis && isGoalEvent(event))
               && catalog.some(phrase => phrase.speaker === 'analyst' && [event.type, ...event.alternativeTypes].includes(phrase.event))
               && memory.random() < followChance) {
             const followEvent = event.type === 'pass'
@@ -213,6 +242,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   function setContext(next = {}) {
     if (disposed) return;
     context = immutableSnapshot({ ...context, ...next });
+    contextObservedAt = now();
     if (context.phase === 'menu') clear('menu');
     else prune(now());
   }
@@ -221,6 +251,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0;
     memory.reset(settings.seedPerMatch ? `${settings.seed}:${matchId}` : settings.seed); lastFinishedAt = null;
     context = immutableSnapshot({ matchId });
+    contextObservedAt = now();
     report({ reason: 'reset', matchId });
   }
   return Object.freeze({

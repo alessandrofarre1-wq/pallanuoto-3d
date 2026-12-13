@@ -1,0 +1,1493 @@
+{
+  "schemaVersion": 1,
+  "speaker": "play_by_play",
+  "groups": [
+    {
+      "id": "v123:contesto:fallo-semplice",
+      "event": "ordinary_foul",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed"
+      ],
+      "intent": "Descrive soltanto il fallo ordinario annunciato, senza causa o sanzione aggiuntiva.",
+      "variants": [
+        "Fischio, fallo semplice.",
+        "C'è fallo, interviene l'arbitro.",
+        "È fallo su questa azione.",
+        "Fallo semplice, arriva il fischio.",
+        "Qui l'arbitro vede un fallo.",
+        "Fischiato un fallo ordinario.",
+        "L'arbitro ferma tutto: fallo.",
+        "Un fallo semplice in questa azione."
+      ]
+    },
+    {
+      "id": "v123:contesto:fallo-semplice-quarto",
+      "event": "ordinary_foul",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Fallo ordinario nel quarto periodo confermato.",
+      "variants": [
+        "Fallo, siamo nel quarto periodo.",
+        "Fischio per un fallo nel quarto tempo.",
+        "Nell'ultima frazione regolamentare c'è un fallo.",
+        "Fallo semplice in questo quarto tempo.",
+        "C'è un fallo nell'ultimo periodo regolamentare.",
+        "Il quarto tempo porta un fallo ordinario.",
+        "Fischio nell'ultima frazione, fallo semplice.",
+        "Un fallo nel quarto periodo di gioco."
+      ]
+    },
+    {
+      "id": "v123:contesto:fallo-semplice-due-gol",
+      "event": "ordinary_foul",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "two_goal_gap"
+      ],
+      "intent": "Fallo ordinario con differenza di due reti verificata.",
+      "variants": [
+        "Fallo, il divario è di due gol.",
+        "Due reti tra le squadre, arriva il fischio.",
+        "Fallo semplice con due gol di scarto.",
+        "Il fallo arriva sul margine di due reti.",
+        "Fischio, ci sono due gol tra le squadre.",
+        "Un fallo con il punteggio distante due reti.",
+        "C'è fallo, restano due le reti di differenza.",
+        "Due gol di margine al fischio per fallo."
+      ]
+    },
+    {
+      "id": "v123:contesto:fallo-finale-un-gol",
+      "event": "ordinary_foul",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Colloca il fallo negli ultimi due minuti del quarto periodo con scarto esattamente di una rete.",
+      "variants": [
+        "Fallo nel finale, un solo gol di scarto.",
+        "Il fischio arriva nel finale, sul minimo scarto.",
+        "Fallo nel finale: la distanza è una rete.",
+        "C'è fallo, finale ancora sul filo.",
+        "Una rete tra le squadre, fallo nel finale.",
+        "Fischio sul finale di una gara in bilico.",
+        "Fallo semplice in un finale da un gol.",
+        "Un solo gol di scarto, fallo segnalato.",
+        "L'arbitro fischia in questo finale ravvicinato.",
+        "Il finale resta stretto, c'è un fallo.",
+        "Fallo ordinario negli ultimi due minuti di gara.",
+        "Fischio, gara vicina anche nel finale."
+      ]
+    },
+    {
+      "id": "v123:contesto:fallo-offensivo",
+      "event": "offensive_foul",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "intent": "Annuncia il fallo offensivo e il possesso assegnato alla squadra avversaria.",
+      "variants": [
+        "Fallo in attacco, palla agli avversari.",
+        "Il fischio toglie palla a chi attacca.",
+        "Controfallo, il pallone va dall'altra parte.",
+        "Cambia il possesso, è fallo offensivo.",
+        "Si ferma l'attacco: c'è controfallo.",
+        "Fallo dell'attacco, il pallone cambia squadra.",
+        "La difesa guadagna palla per il controfallo.",
+        "Fischia contro l'attacco, palla agli avversari.",
+        "Finisce il possesso per fallo offensivo.",
+        "Il controfallo chiude la manovra."
+      ]
+    },
+    {
+      "id": "v123:contesto:fallo-offensivo-quarto",
+      "event": "offensive_foul",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Fallo offensivo e cambio di possesso nel quarto periodo.",
+      "variants": [
+        "Controfallo nel quarto periodo.",
+        "Nell'ultimo tempo regolamentare si perde palla per fallo.",
+        "Quarto tempo, fischiato un fallo offensivo.",
+        "Il controfallo cambia palla nell'ultima frazione.",
+        "Fallo in attacco nel quarto tempo di gioco.",
+        "L'attacco perde palla per fallo, siamo nel quarto.",
+        "Ultima frazione, controfallo e cambio di possesso.",
+        "Il quarto periodo porta un fallo in attacco.",
+        "Cambia palla nel quarto tempo: fallo offensivo.",
+        "Si chiude questo attacco del quarto periodo."
+      ]
+    },
+    {
+      "id": "v123:contesto:espulsione",
+      "event": "exclusion",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "intent": "Annuncia l'espulsione temporanea confermata senza presumere l'equilibrio numerico complessivo.",
+      "variants": [
+        "Fuori per espulsione temporanea.",
+        "Un giocatore deve raggiungere il pozzetto.",
+        "C'è un'espulsione temporanea.",
+        "L'arbitro manda un giocatore al pozzetto.",
+        "Deve uscire, è stato espulso.",
+        "Espulsione temporanea per il giocatore.",
+        "Il fischio manda un uomo al pozzetto.",
+        "È escluso temporaneamente dal gioco."
+      ]
+    },
+    {
+      "id": "v123:contesto:espulsione-quarto",
+      "event": "exclusion",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Espulsione temporanea nel quarto periodo.",
+      "variants": [
+        "Espulsione nel quarto periodo.",
+        "Un uomo al pozzetto nell'ultima frazione regolamentare.",
+        "Il quarto tempo porta un'espulsione.",
+        "È espulso in questa ultima frazione.",
+        "Esclusione temporanea nel quarto tempo.",
+        "L'arbitro espelle nell'ultimo periodo regolamentare.",
+        "Quarto periodo, un giocatore deve uscire.",
+        "C'è un'espulsione nell'ultima frazione di gioco."
+      ]
+    },
+    {
+      "id": "v123:contesto:espulsione-avanti-due",
+      "event": "exclusion",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "score.teamLeading",
+        "two_goal_gap"
+      ],
+      "intent": "Espulsione della squadra attualmente avanti di due reti; nessuna parità numerica dedotta.",
+      "variants": [
+        "Espulsione per la squadra avanti di due.",
+        "Chi conduce di due reti perde un uomo.",
+        "Espulsione con due gol ancora da difendere.",
+        "Espulso un giocatore della squadra avanti di due.",
+        "Un uomo al pozzetto per chi guida di due.",
+        "Due gol di vantaggio, arriva un'espulsione contro.",
+        "L'espulsione colpisce chi ha due reti di margine.",
+        "La squadra al comando di due subisce l'espulsione."
+      ]
+    },
+    {
+      "id": "v123:contesto:espulsione-finale-un-gol",
+      "event": "exclusion",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Segnala l'esclusione temporanea nel finale con una sola rete di scarto, senza attribuirle un esito.",
+      "variants": [
+        "Espulsione nel finale, con una rete di scarto.",
+        "Un gol di differenza, c'è un'esclusione nel finale.",
+        "Un giocatore escluso in questo finale stretto.",
+        "Espulsione: siamo nel finale da un gol.",
+        "L'arbitro espelle, la distanza resta una rete.",
+        "Un uomo al pozzetto in questo finale.",
+        "Un'esclusione mentre le squadre distano un gol.",
+        "La gara è vicina, espulsione nel finale.",
+        "Un gol di margine e un'espulsione nel finale.",
+        "Il finale porta una sanzione di espulsione.",
+        "Esclusione temporanea negli ultimi due minuti di gara.",
+        "Fischio d'espulsione nel finale dal margine minimo."
+      ]
+    },
+    {
+      "id": "v123:contesto:secondo-personale",
+      "event": "second_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Riconosce il secondo personale dal tipo evento confermato, senza anticipare altri falli.",
+      "variants": [
+        "Con questa espulsione sono due personali.",
+        "Il conto sale al secondo personale.",
+        "Seconda espulsione per lui.",
+        "Deve uscire, è il secondo personale.",
+        "Due falli personali dopo questo fischio.",
+        "Questa volta è il secondo personale.",
+        "La sua situazione è di due personali.",
+        "Per lui arriva il fallo personale numero due."
+      ]
+    },
+    {
+      "id": "v123:contesto:secondo-personale-quarto",
+      "event": "second_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Secondo personale nel quarto periodo.",
+      "variants": [
+        "Secondo personale nel quarto tempo.",
+        "È il suo secondo, nell'ultima frazione regolamentare.",
+        "Quarto periodo, arriva al secondo personale.",
+        "Sono due personali in questo quarto tempo.",
+        "L'ultima frazione gli porta il secondo personale.",
+        "Esce col secondo personale nel quarto periodo.",
+        "Il secondo personale arriva nel quarto tempo.",
+        "Quarto tempo, seconda espulsione per lui."
+      ]
+    },
+    {
+      "id": "v123:contesto:terzo-personale",
+      "event": "third_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Annuncia il terzo personale e l'uscita definitiva del giocatore senza deduzioni sul sostituto.",
+      "variants": [
+        "Terzo personale: la sua gara termina adesso.",
+        "È definitivamente fuori per il terzo personale.",
+        "Non rientrerà: è il personale numero tre.",
+        "Il terzo personale impone l'uscita definitiva.",
+        "Ha esaurito i falli personali disponibili.",
+        "Il suo incontro finisce al terzo personale.",
+        "Terza espulsione, non può più rientrare.",
+        "Il conto arriva a tre: uscita definitiva.",
+        "Tre personali, deve lasciare la partita.",
+        "L'espulsione è la terza, non potrà rientrare."
+      ]
+    },
+    {
+      "id": "v123:contesto:terzo-personale-quarto",
+      "event": "third_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Terzo personale nel quarto periodo e uscita definitiva del giocatore.",
+      "variants": [
+        "Terzo personale nell'ultima frazione regolamentare.",
+        "Quarto tempo, per lui la partita finisce qui.",
+        "Non rientrerà più in questo quarto periodo.",
+        "Esce definitivamente nel quarto tempo.",
+        "Tre personali, salta il resto del quarto periodo.",
+        "La sua gara termina nel quarto tempo.",
+        "Terzo personale, non finirà il quarto periodo.",
+        "Nel quarto tempo raggiunge il limite personale.",
+        "Ultima frazione regolamentare, terzo personale per lui.",
+        "L'uscita definitiva arriva durante il quarto periodo."
+      ]
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato",
+      "event": "penalty_awarded",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "intent": "Annuncia il rigore assegnato senza anticipare esecuzione o risultato.",
+      "variants": [
+        "Fischio, sarà tiro di rigore.",
+        "Si va ai cinque metri per un rigore.",
+        "L'arbitro assegna il tiro dai cinque metri.",
+        "C'è un rigore da battere.",
+        "La palla andrà sulla linea del rigore.",
+        "Fischiato un tiro dai cinque metri.",
+        "Il fallo porta al tiro di rigore.",
+        "L'attacco guadagna un rigore."
+      ]
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato-quarto",
+      "event": "penalty_awarded",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rigore assegnato nel quarto periodo, senza esito anticipato.",
+      "variants": [
+        "Rigore nel quarto periodo.",
+        "Nell'ultima frazione regolamentare si va ai cinque metri.",
+        "Il quarto tempo porta un tiro di rigore.",
+        "C'è un rigore in questo ultimo tempo.",
+        "Quarto periodo, l'arbitro indica i cinque metri.",
+        "Il rigore arriva nell'ultima frazione regolamentare.",
+        "Fischio nel quarto tempo, sarà rigore.",
+        "Tiro dai cinque metri durante il quarto periodo."
+      ]
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato-due-gol",
+      "event": "penalty_awarded",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "two_goal_gap"
+      ],
+      "intent": "Rigore assegnato con scarto esattamente di due reti, senza prevedere come cambierà.",
+      "variants": [
+        "Rigore, ci sono due gol tra le squadre.",
+        "Due reti di scarto quando arriva il rigore.",
+        "Si andrà ai cinque metri sul divario di due.",
+        "C'è rigore con due reti di differenza.",
+        "Il tiro di rigore arriva sullo scarto di due.",
+        "Due gol tra le squadre, rigore assegnato.",
+        "La distanza è di due reti: sarà rigore.",
+        "Due gol di margine prima di questo rigore."
+      ]
+    },
+    {
+      "id": "v123:contesto:rigore-finale-un-gol",
+      "event": "penalty_awarded",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Riconosce rigore, finale effettivo e scarto di una rete; non anticipa pareggio o allungo.",
+      "variants": [
+        "Rigore nel finale, un gol tra le squadre.",
+        "La partita dista una rete: rigore assegnato.",
+        "Cinque metri in questo finale dal margine minimo.",
+        "C'è un rigore negli ultimi due minuti.",
+        "Una rete di scarto quando viene fischiato il rigore.",
+        "Si va ai cinque metri nel finale stretto.",
+        "Rigore assegnato, il finale resta da un gol.",
+        "Nel finale si andrà sulla linea del rigore.",
+        "La gara è vicina, arriva un rigore nel finale.",
+        "Un gol di scarto, rigore negli ultimi due minuti.",
+        "L'arbitro indica i cinque metri nel finale.",
+        "Finale sul filo di una rete: tiro di rigore."
+      ]
+    },
+    {
+      "id": "v123:contesto:timeout",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "intent": "Annuncia soltanto il timeout ufficialmente iniziato, senza inventare la richiesta tattica della panchina.",
+      "variants": [
+        "Timeout, si ferma il gioco.",
+        "La panchina ha ottenuto il timeout.",
+        "La squadra chiama la pausa.",
+        "Il gioco si interrompe per il timeout.",
+        "C'è un timeout per la squadra.",
+        "La panchina ferma la partita col timeout.",
+        "Si va alla pausa di timeout.",
+        "Il timeout è cominciato."
+      ]
+    },
+    {
+      "id": "v123:contesto:timeout-quarto",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Timeout ufficialmente iniziato nel quarto periodo.",
+      "variants": [
+        "Timeout durante il quarto periodo.",
+        "L'ultima frazione regolamentare si ferma per il timeout.",
+        "Quarto tempo, la panchina chiama la pausa.",
+        "C'è timeout in questo quarto periodo.",
+        "La squadra chiede pausa nell'ultima frazione.",
+        "Il quarto tempo si interrompe per un timeout.",
+        "Timeout richiesto durante l'ultimo periodo regolamentare.",
+        "Pausa nel quarto tempo per il timeout."
+      ]
+    },
+    {
+      "id": "v123:contesto:timeout-un-gol",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout iniziato con un solo gol di scarto senza dedurre il momento della partita.",
+      "variants": [
+        "Timeout, le squadre sono a un gol di distanza.",
+        "La pausa arriva con una sola rete di scarto.",
+        "Un gol tra le squadre durante il timeout.",
+        "È timeout sul divario di una rete.",
+        "Il timeout arriva con il margine minimo.",
+        "Una rete di differenza, si ferma la partita.",
+        "La panchina chiede pausa con lo scarto minimo.",
+        "Si va al timeout su un gol di differenza."
+      ]
+    },
+    {
+      "id": "v123:contesto:timeout-finale-un-gol",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout nel quarto periodo entro due minuti e con un gol di scarto; nessuna intenzione del tecnico dedotta.",
+      "variants": [
+        "Un solo gol divide le squadre al timeout.",
+        "Timeout nel finale, il margine è minimo.",
+        "La pausa arriva in un finale da una rete.",
+        "È timeout con la partita ancora vicina.",
+        "Una rete di distanza nel timeout di questo finale.",
+        "Si ferma il finale sullo scarto di un gol.",
+        "Timeout negli ultimi due minuti, gara ravvicinata.",
+        "La partita si interrompe sul minimo divario.",
+        "Pausa nel finale, le squadre distano un gol.",
+        "La gara resta vicina durante questo timeout.",
+        "Con un gol di margine si va al timeout.",
+        "Il timeout arriva nel finale sul minimo scarto."
+      ]
+    },
+    {
+      "id": "v123:contesto:timeout-finale-avanti-due",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "two_goal_gap",
+        "score.teamLeading"
+      ],
+      "intent": "Timeout richiesto dalla squadra avanti di due reti negli ultimi due minuti del quarto periodo.",
+      "variants": [
+        "La squadra avanti di due chiede timeout nel finale.",
+        "Timeout per chi conduce di due reti nel finale.",
+        "Chi è avanti chiede pausa negli ultimi due minuti.",
+        "Due gol di vantaggio per chi ferma questo finale.",
+        "Il timeout è di chi guida con due reti.",
+        "Pausa di chi conduce, più due nel finale.",
+        "Chi conduce di due prende il timeout nel finale.",
+        "Nel finale, timeout della squadra con due gol in più.",
+        "Due reti di margine per chi chiama timeout.",
+        "La squadra avanti di due ferma il finale col timeout."
+      ]
+    },
+    {
+      "id": "v123:contesto:inizio-periodo",
+      "event": "period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "intent": "Annuncia l'inizio effettivo del periodo senza numero inventato né situazione di punteggio.",
+      "variants": [
+        "La nuova frazione è cominciata.",
+        "Via, il periodo di gioco è iniziato.",
+        "Parte il cronometro di questa frazione.",
+        "Ha preso il via il periodo di gioco.",
+        "È il fischio d'avvio del periodo.",
+        "La frazione è iniziata adesso.",
+        "Nuovo periodo, il gioco è iniziato.",
+        "Il nuovo tempo adesso è in corso."
+      ]
+    },
+    {
+      "id": "v123:contesto:inizio-periodo-un-gol",
+      "event": "period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "one_goal_gap"
+      ],
+      "intent": "Inizio periodo con differenza di una rete.",
+      "variants": [
+        "Inizia il periodo con un gol tra le squadre.",
+        "Una rete di scarto all'avvio della frazione.",
+        "Il tempo parte sul minimo divario.",
+        "Al via questo periodo, squadre distanti una rete.",
+        "Nuova frazione con il margine minimo.",
+        "Parte il periodo, una sola rete di differenza."
+      ]
+    },
+    {
+      "id": "v123:contesto:inizio-periodo-due-gol",
+      "event": "period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "two_goal_gap"
+      ],
+      "intent": "Inizio periodo con differenza di due reti.",
+      "variants": [
+        "Si apre il tempo con due reti di scarto.",
+        "Due gol tra le squadre all'avvio del periodo.",
+        "La frazione comincia sul divario di due gol.",
+        "Inizia il periodo, la distanza è di due reti.",
+        "È partito il tempo con due gol di differenza.",
+        "Nuovo periodo, due reti separano le squadre."
+      ]
+    },
+    {
+      "id": "v123:contesto:inizio-quarto-periodo",
+      "event": "period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Annuncia l'inizio del quarto e ultimo periodo regolamentare; nessun esito finale presunto.",
+      "variants": [
+        "Comincia il quarto periodo regolamentare.",
+        "Il quarto tempo prende il via.",
+        "È partito l'ultimo periodo regolamentare.",
+        "Via al quarto periodo dell'incontro.",
+        "La partita entra nel quarto tempo.",
+        "Si apre l'ultima frazione regolamentare.",
+        "Il fischio avvia il quarto periodo.",
+        "Quarta frazione, si torna a giocare."
+      ]
+    },
+    {
+      "id": "v123:contesto:inizio-quarto-periodo-un-gol",
+      "event": "period_start",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "final_period",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Inizio del quarto periodo con differenza di una rete.",
+      "variants": [
+        "Un gol di scarto all'inizio del quarto periodo.",
+        "Parte il quarto tempo sul minimo divario.",
+        "L'ultima frazione comincia con un gol di differenza.",
+        "Quarto periodo al via, un gol tra le squadre.",
+        "Inizia l'ultimo tempo con il margine minimo.",
+        "Il quarto tempo si apre su una rete di scarto.",
+        "Squadre distanti un gol, parte il quarto periodo.",
+        "Una rete separa le squadre all'avvio del quarto tempo."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-periodo",
+      "event": "period_end",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "intent": "Annuncia la fine confermata del periodo e l'intervallo, senza chiudere la partita.",
+      "variants": [
+        "Fine del periodo, si va all'intervallo.",
+        "Finisce il tempo, la partita proseguirà.",
+        "Il cronometro chiude questo tempo di gioco.",
+        "È arrivata la pausa di fine periodo.",
+        "La frazione è finita, c'è l'intervallo.",
+        "Termina il periodo con il fischio arbitrale.",
+        "Questo tempo finisce adesso.",
+        "Si chiude la frazione, comincia la pausa.",
+        "Fine periodo, le squadre vanno alla pausa.",
+        "Il gioco si ferma tra un periodo e l'altro."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-periodo-due-gol",
+      "event": "period_end",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "two_goal_gap"
+      ],
+      "intent": "Fine periodo e intervallo con differenza di due reti.",
+      "variants": [
+        "Due gol di scarto alla fine del periodo.",
+        "La pausa arriva con due reti di differenza.",
+        "Finisce il tempo sul margine di due gol.",
+        "Il periodo si chiude con due reti tra le squadre.",
+        "Due gol separano le squadre all'intervallo.",
+        "Fine frazione, la distanza è di due reti.",
+        "Si va alla pausa sul divario di due gol.",
+        "La frazione termina con un margine di due reti.",
+        "Due reti di differenza al fischio di fine tempo.",
+        "Tempo finito, ci sono due gol di scarto."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-periodo-un-gol",
+      "event": "period_end",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "one_goal_gap"
+      ],
+      "intent": "Fine periodo con differenza verificata di una rete; non deduce chi sia avanti.",
+      "variants": [
+        "Fine periodo con una sola rete di scarto.",
+        "All'intervallo resta un gol tra le squadre.",
+        "Il tempo termina sul minimo vantaggio.",
+        "Un gol di differenza alla pausa tra i periodi.",
+        "La frazione finisce con le squadre vicine.",
+        "Si chiude il periodo, la distanza è una rete.",
+        "Pausa di fine tempo su uno scarto minimo.",
+        "Solo un gol separa le squadre all'intervallo.",
+        "Fine frazione: il margine è di una rete.",
+        "La pausa arriva con una rete di differenza.",
+        "Tempo concluso, un gol a dividere le squadre.",
+        "Il periodo si ferma sul divario minimo."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria",
+      "event": "match_end",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw"
+      ],
+      "intent": "Annuncia una partita definitivamente terminata con vincitrice verificata, senza identità non pronunciate o giudizi storici.",
+      "variants": [
+        "È finita, c'è la vittoria.",
+        "Il risultato è questo, partita conclusa.",
+        "La gara si chiude con un successo.",
+        "È arrivato il fischio finale.",
+        "Finisce qui questa partita.",
+        "La partita è finita, il successo è arrivato.",
+        "Il successo adesso è definitivo.",
+        "Finisce la gara, è vittoria."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria-rigore-parato",
+      "event": "penalty_saved",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Rigore regolamentare parato dopo esito senza rete confermato.",
+      "variants": [
+        "Il portiere para il tiro di rigore.",
+        "Sul rigore c'è la parata.",
+        "Niente gol dai cinque metri, para il portiere.",
+        "La parata ferma il tentativo su rigore.",
+        "Il rigore è fermato dal portiere.",
+        "Dai cinque metri risponde chi sta in porta.",
+        "Il portiere impedisce la trasformazione del rigore.",
+        "Non passa il rigore, il portiere c'è."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria-rigore-parato-quarto",
+      "event": "penalty_saved",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rigore regolamentare parato nel quarto periodo dopo esito senza rete confermato.",
+      "variants": [
+        "Rigore parato nel quarto periodo.",
+        "Nell'ultimo tempo il portiere ferma il rigore.",
+        "Cinque metri senza gol nel quarto tempo: parata.",
+        "Il portiere para il rigore nell'ultima frazione.",
+        "Quarto periodo, niente gol dal rigore grazie alla parata.",
+        "Il tiro di rigore è parato nel quarto tempo.",
+        "Il quarto periodo porta una parata su rigore.",
+        "Parata dai cinque metri nell'ultima frazione regolamentare."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-un-gol",
+      "event": "match_end",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "one_goal_gap"
+      ],
+      "intent": "Vittoria definitiva per una sola rete, senza attribuire identità o cause.",
+      "variants": [
+        "Una sola rete assegna la vittoria finale.",
+        "La partita finisce con il margine minimo.",
+        "Successo di un gol al termine dell'incontro.",
+        "Il risultato finale premia per una sola rete.",
+        "Vittoria con un gol di vantaggio.",
+        "Il minimo scarto decide la partita.",
+        "Un gol divide le squadre alla sirena finale.",
+        "La gara è chiusa: successo di misura.",
+        "La vittoria arriva per una rete soltanto.",
+        "Una rete separa le squadre, è finita.",
+        "Si vince per un gol in questa partita.",
+        "Incontro concluso con una vittoria sul minimo margine."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-due-gol",
+      "event": "match_end",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "two_goal_gap"
+      ],
+      "intent": "Vittoria definitiva con scarto esattamente di due reti.",
+      "variants": [
+        "Vittoria finale con due reti di margine.",
+        "È finita, il vantaggio finale è di due gol.",
+        "Due reti tra le squadre nel risultato finale.",
+        "Il successo arriva con due gol di scarto.",
+        "Finisce la partita, due le reti di differenza.",
+        "Il margine finale è di due reti.",
+        "La gara si vince per due gol.",
+        "Si chiude con due reti di scarto.",
+        "La sirena finale fissa il vantaggio di due gol.",
+        "Due gol di margine al termine della gara."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-pareggio",
+      "event": "match_end_draw",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "intent": "Annuncia il pareggio definitivo soltanto quando non seguirà una serie di rigori.",
+      "variants": [
+        "La parità è il risultato definitivo.",
+        "Il pareggio resta fino alla fine.",
+        "L'incontro si chiude sullo stesso numero di reti.",
+        "Finisce qui, le squadre sono pari.",
+        "Il verdetto della partita è un pareggio.",
+        "Si chiude in equilibrio il punteggio.",
+        "Il punteggio finale lascia le squadre appaiate.",
+        "Pareggio alla fine dell'incontro.",
+        "Alla sirena finale le squadre sono pari.",
+        "L'ultimo fischio fissa il pareggio."
+      ]
+    },
+    {
+      "id": "v123:contesto:fine-partita-pareggio-possesso-breve-quarto",
+      "event": "shot_clock_low",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Ultimi secondi del possesso vivo nel quarto periodo, senza anticipare violazione.",
+      "variants": [
+        "Pochi secondi di possesso in questo quarto periodo.",
+        "Quarto tempo, attenzione al cronometro dell'attacco.",
+        "Nell'ultima frazione stringe il tempo di questo possesso.",
+        "Il possesso è agli ultimi secondi nel quarto tempo.",
+        "Resta poco per questo attacco del quarto periodo.",
+        "Quarto periodo, il tempo dell'azione stringe.",
+        "Ultimo tempo, sta per esaurirsi questo possesso.",
+        "Il cronometro stringe sull'attacco del quarto periodo.",
+        "Pochi secondi per concludere nell'ultimo tempo regolamentare.",
+        "Il quarto tempo corre, il possesso sta per finire."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-inizio",
+      "event": "shootout_start",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "intent": "Annuncia l'effettivo avvio della serie di rigori dopo parità regolamentare.",
+      "variants": [
+        "Via alla serie di rigori.",
+        "Dopo la parità regolamentare, tocca ai rigori.",
+        "Ora comincia la serie decisiva.",
+        "I rigori decideranno la vincitrice.",
+        "Si cerca la vittoria dai cinque metri.",
+        "Parte la sequenza dei tiri di rigore.",
+        "La serie dai cinque metri ha preso il via.",
+        "Dopo il pareggio, ecco la serie di rigori.",
+        "Ora la partita si risolve dai cinque metri.",
+        "Il confronto continua con i rigori.",
+        "Via alla serie che assegnerà la vittoria.",
+        "L'incontro passa ai rigori decisivi.",
+        "La serie di rigori comincia adesso.",
+        "Dai cinque metri si risolverà la parità.",
+        "Il risultato attende il verdetto dei rigori.",
+        "È tempo della serie di rigori.",
+        "Sono i rigori a dover separare le squadre.",
+        "Si apre la serie dopo il pareggio regolamentare."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-gol",
+      "event": "shootout_goal",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "intent": "Annuncia il singolo tentativo realizzato nella serie senza decretarne l'esito complessivo.",
+      "variants": [
+        "Dentro, è gol nella serie.",
+        "Pallone dentro nella serie dei rigori.",
+        "Un gol in più nella serie.",
+        "Il tiro dei rigori trova la rete.",
+        "A segno dai cinque metri in questa serie.",
+        "Questo rigore della serie entra.",
+        "Il tiro entra, cambia il punteggio dei rigori.",
+        "Realizzato questo rigore della serie.",
+        "Una rete sul tabellone dei rigori.",
+        "Il pallone finisce dentro nella serie.",
+        "È gol in questa esecuzione della serie.",
+        "Entra il pallone, tiro della serie riuscito.",
+        "Il rigore è buono nella serie.",
+        "Un gol in questa sequenza di rigori.",
+        "Segna in questa esecuzione della serie.",
+        "Dentro questo pallone della serie.",
+        "Tiro realizzato nella sequenza dai cinque metri.",
+        "Il tabellone dei rigori aggiunge questa rete."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-parata",
+      "event": "shootout_save",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "intent": "Riconosce la parata sul singolo tentativo della serie, senza decretare la vincitrice.",
+      "variants": [
+        "Il portiere risponde nella serie decisiva.",
+        "Parata, niente gol in questo rigore della serie.",
+        "Questo tentativo della serie viene parato.",
+        "Il portiere c'è su questo rigore della serie.",
+        "Una parata su questa esecuzione dai cinque metri.",
+        "Il portiere vince il confronto in questo tentativo.",
+        "Parato, il punteggio della serie non cambia.",
+        "Il tiro della serie è fermato dal portiere.",
+        "Non entra: c'è una parata nella serie.",
+        "Il portiere nega questa trasformazione.",
+        "Il rigore della serie trova una parata.",
+        "La risposta in porta ferma questo rigore.",
+        "Nella sequenza dei rigori arriva una parata.",
+        "Rigore della serie fermato da chi sta in porta.",
+        "Questo tiro non segna: lo para il portiere.",
+        "È la parata a chiudere questo tentativo.",
+        "Il portiere ferma l'esecuzione nella serie.",
+        "Niente gol su questo rigore, intervento del portiere."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-vittoria",
+      "event": "shootout_win",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "intent": "Annuncia la conclusione della serie e la vittoria realmente confermata, senza identità o competizioni inventate.",
+      "variants": [
+        "I rigori hanno assegnato la vittoria.",
+        "La serie è chiusa, la partita è finita.",
+        "La vincitrice arriva dal verdetto dei rigori.",
+        "È finita la serie, vittoria assegnata.",
+        "I cinque metri hanno deciso la partita.",
+        "L'incontro trova la sua vincitrice ai rigori.",
+        "Si conclude ai rigori questa partita.",
+        "Il successo arriva dalla serie di rigori.",
+        "La serie ha deciso chi vince l'incontro.",
+        "Non servono altri rigori, vittoria assegnata."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-vittoria-un-gol",
+      "event": "shootout_win",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified",
+        "one_goal_gap"
+      ],
+      "intent": "Serie definitivamente terminata con differenza di una realizzazione e vincitrice verificata.",
+      "variants": [
+        "Un gol di differenza decide la serie.",
+        "La serie finisce con il margine di una rete.",
+        "Una rete di scarto alla fine dei rigori.",
+        "La vittoria ai rigori arriva sul minimo scarto.",
+        "Il verdetto dei rigori ha un gol di margine.",
+        "Serie chiusa con una sola rete di differenza.",
+        "Una realizzazione in più alla fine della serie.",
+        "Il successo ai rigori è per una rete.",
+        "Un gol separa le squadre, la serie è chiusa.",
+        "La serie assegna una vittoria dal margine minimo."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "intent": "Annuncia la parata soltanto dopo esito senza gol confermato; non presume presa, qualità o direzione.",
+      "variants": [
+        "Il tentativo è parato, niente gol.",
+        "Il portiere c'è, la conclusione non entra.",
+        "Il portiere ha fermato questo tentativo.",
+        "Non passa la palla, risponde il portiere.",
+        "Il tiro si risolve nella parata del portiere.",
+        "Parata su questa conclusione.",
+        "La porta resiste a questo tentativo.",
+        "Il portiere impedisce la rete.",
+        "Parato, questo pallone non entra.",
+        "Il tiro trova l'opposizione del portiere."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-quarto",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata nel quarto periodo dopo esito senza rete confermato.",
+      "variants": [
+        "Parata nel quarto periodo.",
+        "Il portiere risponde in questa ultima frazione.",
+        "Quarto tempo, il tiro viene parato.",
+        "C'è una parata nell'ultimo periodo regolamentare.",
+        "Nell'ultima frazione il portiere ferma la conclusione.",
+        "Non entra nel quarto tempo, c'è la parata.",
+        "Il quarto periodo porta una risposta del portiere.",
+        "La conclusione è parata in questo quarto tempo.",
+        "Risponde il portiere nell'ultima frazione regolamentare.",
+        "Quarto periodo, il portiere impedisce questa rete."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-presa",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "intent": "Descrive la parata conclusa con palla effettivamente trattenuta dal portiere.",
+      "variants": [
+        "Presa del portiere sul tiro.",
+        "Il portiere ferma il tiro e trattiene palla.",
+        "Palla in mano al portiere dopo la parata.",
+        "La conclusione è nelle mani del portiere.",
+        "Parata con il pallone trattenuto.",
+        "Il portiere mette il pallone sotto controllo.",
+        "Niente gol, c'è anche la presa.",
+        "Il tiro termina con palla bloccata."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-presa-quarto",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata nel quarto periodo con palla trattenuta.",
+      "variants": [
+        "Il portiere blocca il tiro nel quarto periodo.",
+        "Parata in presa nell'ultima frazione regolamentare.",
+        "Quarto tempo, il portiere tiene il pallone.",
+        "Il tiro del quarto periodo finisce nella presa.",
+        "Palla trattenuta dal portiere in questo quarto tempo.",
+        "Il portiere para e blocca nell'ultima frazione.",
+        "C'è la presa sul tiro nel quarto periodo.",
+        "Parata senza respinta in questo quarto tempo."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-respinta",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "intent": "Descrive la respinta osservata dopo esito del tiro senza rete; nessun possessore successivo presunto.",
+      "variants": [
+        "Il portiere para in respinta.",
+        "C'è una respinta, il tiro non entra.",
+        "Parata in respinta su questa conclusione.",
+        "Il tentativo è fermato con una deviazione.",
+        "Nessun gol dopo la respinta del portiere.",
+        "Il tiro finisce con una respinta del portiere.",
+        "La parata non è in presa: palla respinta.",
+        "Il portiere ferma il tentativo respingendolo."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-respinta-quarto",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata in respinta nel quarto periodo dopo esito senza rete confermato.",
+      "variants": [
+        "Respinta del portiere nel quarto periodo.",
+        "Il quarto tempo porta una parata in respinta.",
+        "Nell'ultima frazione il portiere para senza bloccare.",
+        "Tiro respinto dal portiere in questo quarto tempo.",
+        "Quarto periodo, non entra dopo la respinta.",
+        "C'è la respinta nell'ultimo periodo regolamentare.",
+        "La parata del quarto tempo è senza presa.",
+        "Il portiere risponde in respinta nell'ultima frazione."
+      ]
+    },
+    {
+      "id": "v123:contesto:parata-finale-avanti-un-gol",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap",
+        "score.teamLeading"
+      ],
+      "intent": "Parata nel finale della squadra avanti di una rete; conserva quel margine sul singolo tiro senza prevedere il vincitore.",
+      "variants": [
+        "Parata nel finale, resta il vantaggio di una rete.",
+        "Il portiere conserva il più uno nel finale.",
+        "La rete di margine resiste a questo tentativo.",
+        "Una parata difende il minimo vantaggio nel finale.",
+        "Il tiro non passa, resta un gol di vantaggio.",
+        "Parata e vantaggio minimo conservato nel finale.",
+        "Il portiere tiene avanti la sua squadra di uno.",
+        "Niente pareggio su questo tiro nel finale.",
+        "La risposta in porta mantiene una rete di margine.",
+        "Nel finale la parata protegge il più uno.",
+        "Nessuna parità dopo questo tentativo nel finale.",
+        "Una parata mantiene avanti la squadra nel finale."
+      ]
+    },
+    {
+      "id": "v123:contesto:possesso-ultimi-secondi",
+      "event": "shot_clock_low",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "intent": "Segnala il possesso vivo sotto la soglia degli ultimi cinque secondi, senza anticipare violazione o tiro.",
+      "variants": [
+        "Il tempo dell'attacco si sta esaurendo.",
+        "Scorrono gli ultimi secondi del possesso.",
+        "Resta poco sul cronometro dell'azione.",
+        "Attenzione, il tempo per l'attacco è breve.",
+        "Si avvicina la scadenza del possesso.",
+        "Il cronometro dell'azione lascia pochi secondi.",
+        "Poco tempo rimasto per questo possesso.",
+        "Il limite del possesso è ormai vicino.",
+        "Ultimi istanti sul cronometro dell'attacco.",
+        "La scadenza dell'azione si avvicina.",
+        "Il tempo a disposizione è quasi esaurito.",
+        "Siamo agli ultimi secondi utili del possesso.",
+        "Il cronometro del possesso è vicino allo zero.",
+        "Resta solo qualche secondo per l'attacco.",
+        "Sta per scadere il tempo a disposizione.",
+        "Gli ultimi secondi dell'azione stanno passando.",
+        "Il tempo di possesso stringe adesso.",
+        "Mancano pochi secondi alla scadenza dell'attacco."
+      ]
+    },
+    {
+      "id": "v123:contesto:intercetto",
+      "event": "interception",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.interceptionConfirmed"
+      ],
+      "intent": "Annuncia l'intercetto nativo con recupero difensivo confermato; non presume che il pallone fosse un passaggio.",
+      "variants": [
+        "Intercetto, il pallone è suo.",
+        "Ha preso il pallone sulla traiettoria.",
+        "La palla è della difesa, intercetto.",
+        "La difesa arriva sul pallone e lo prende.",
+        "Intercettato il pallone in movimento.",
+        "Palla intercettata, cambio di possesso.",
+        "Conquista palla con l'intercetto.",
+        "Il difensore intercetta e controlla.",
+        "Il pallone è preso dalla difesa.",
+        "L'intercetto toglie palla agli avversari.",
+        "Intercetto della difesa su questo pallone.",
+        "Pallone recuperato, c'è l'intercetto.",
+        "La difesa prende questo pallone in transito.",
+        "Intercetta la palla e ne prende il possesso."
+      ]
+    },
+    {
+      "id": "v123:contesto:palla-rubata",
+      "event": "steal",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed"
+      ],
+      "intent": "Annuncia la palla rubata con possesso difensivo confermato senza descrivere cause, contatti o sviluppi successivi.",
+      "variants": [
+        "Pallone rubato, il possesso cambia squadra.",
+        "La difesa conquista la palla all'avversario.",
+        "Gli ha portato via il pallone.",
+        "L'attaccante perde palla sul recupero difensivo.",
+        "La palla cambia squadra dopo il recupero.",
+        "Palla rubata, la difesa se la prende.",
+        "Il pallone viene tolto a chi lo controllava.",
+        "Il difensore si prende il possesso.",
+        "Cambio di palla, recupero sull'avversario.",
+        "Il pallone non è più dell'attacco.",
+        "La difesa sottrae il possesso all'avversario.",
+        "Il recupero chiude il possesso avversario.",
+        "C'è una palla rubata in questa azione.",
+        "Palla recuperata direttamente sull'avversario."
+      ]
+    },
+    {
+      "id": "v123:contesto:recupero-centroboa",
+      "event": "center_steal",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed",
+        "recovery.centerDuelStealConfirmed"
+      ],
+      "intent": "Descrive soltanto il recupero diretto nel duello del centroboa, senza valutarne forza o regolarità oltre al fatto confermato.",
+      "variants": [
+        "Pallone rubato nel duello con il centroboa.",
+        "La difesa recupera palla nel confronto al centro.",
+        "Il centroboa perde il possesso nel duello.",
+        "Gli hanno tolto palla al centro.",
+        "Il duello al centro si chiude con un recupero.",
+        "Il difensore sottrae palla al centroboa.",
+        "Recupero difensivo sul pallone del centroboa.",
+        "La lotta al centro consegna palla alla difesa.",
+        "Cambia il possesso nel duello del centroboa.",
+        "Il marcatore prende palla alla boa.",
+        "Palla alla difesa dopo il confronto con la boa.",
+        "Il centroboa si vede portare via il pallone."
+      ]
+    },
+    {
+      "id": "v123:contesto:muro-difensivo",
+      "event": "block",
+      "requiredFacts": [
+        "shot.defenderContactConfirmed",
+        "contact.playerIsOutfieldDefender",
+        "contact.actualDefenderHandOrArmContact"
+      ],
+      "intent": "Annuncia il contatto effettivo di mano o braccio del difensore sul tiro; non presume esito senza rete né cambio di possesso.",
+      "variants": [
+        "Il tiro incontra il braccio del difensore.",
+        "C'è il tocco del muro sulla conclusione.",
+        "Un difensore mette la mano sul tiro.",
+        "Il muro difensivo tocca il pallone.",
+        "La conclusione trova una mano della difesa.",
+        "Il braccio in difesa devia la traiettoria.",
+        "C'è un tocco del difensore sul tiro.",
+        "La mano del difensore arriva sulla conclusione.",
+        "Il muro tocca il pallone in volo.",
+        "La difesa interviene con il braccio sul tiro.",
+        "Il tiro subisce un tocco della difesa.",
+        "Sul pallone arriva la mano del difensore."
+      ]
+    },
+    {
+      "id": "v123:contesto:possesso-scaduto",
+      "event": "shot_clock_violation",
+      "requiredFacts": [
+        "possession.shotClockExpiredConfirmed",
+        "possession.awardedTeamVerified"
+      ],
+      "intent": "Annuncia la scadenza del possesso e l'assegnazione della palla senza inferire tiro, esitazione o decisioni tattiche.",
+      "variants": [
+        "Il tempo di possesso è scaduto.",
+        "Scadenza dell'azione, palla agli avversari.",
+        "Il cronometro del possesso arriva al limite.",
+        "Non c'è più tempo per questo possesso.",
+        "L'attacco perde palla alla scadenza dell'azione.",
+        "Il limite di possesso ferma questa azione.",
+        "Il tempo dell'attacco è terminato.",
+        "Scaduto il possesso, la palla cambia squadra.",
+        "Il cronometro chiude l'azione d'attacco.",
+        "La scadenza consegna palla all'altra squadra.",
+        "È finito il tempo utile di questo attacco.",
+        "Infrazione di possesso, palla agli avversari."
+      ]
+    },
+    {
+      "id": "v123:contesto:angolo",
+      "event": "corner_awarded",
+      "requiredFacts": [
+        "restart.cornerAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia il tiro d'angolo assegnato senza attribuire l'ultimo tocco o promettere una conclusione.",
+      "variants": [
+        "Sarà tiro d'angolo.",
+        "La ripresa sarà da tiro d'angolo.",
+        "Palla da rimettere in gioco dall'angolo.",
+        "C'è un angolo per l'attacco.",
+        "Il gioco riprenderà con un tiro d'angolo.",
+        "Si va alla rimessa dall'angolo.",
+        "Tiro d'angolo per la squadra in attacco.",
+        "L'attacco potrà ripartire dall'angolo.",
+        "C'è l'angolo, l'attacco avrà palla.",
+        "Sarà un angolo a far riprendere il gioco.",
+        "Si prepara il tiro d'angolo.",
+        "La palla va all'attacco per l'angolo."
+      ]
+    },
+    {
+      "id": "v123:contesto:palla-fuori",
+      "event": "throw_in",
+      "requiredFacts": [
+        "restart.ballOutConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia la palla uscita e la conseguente rimessa assegnata; non inventa lato, ultimo tocco o identità.",
+      "variants": [
+        "Pallone fuori, c'è una rimessa.",
+        "La palla è uscita dal campo di gioco.",
+        "Si ripartirà dopo l'uscita del pallone.",
+        "È fuori, si attende la rimessa.",
+        "C'è da rimettere in gioco il pallone uscito.",
+        "Palla oltre il campo, sarà rimessa.",
+        "Il pallone esce, si ripartirà con una rimessa.",
+        "La palla fuori interrompe questa fase.",
+        "L'azione porta il pallone fuori dal campo.",
+        "Fuori il pallone, si prepara la rimessa.",
+        "La palla è fuori, si dovrà riprendere il gioco.",
+        "C'è una rimessa dopo l'uscita della palla."
+      ]
+    },
+    {
+      "id": "v123:contesto:ripresa-portiere",
+      "event": "goalkeeper_restart",
+      "requiredFacts": [
+        "restart.goalkeeperThrowAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia la rimessa del portiere assegnata, senza descriverne un'esecuzione ancora non avvenuta.",
+      "variants": [
+        "La ripresa spetta al portiere.",
+        "Si riprenderà con una rimessa del portiere.",
+        "Sarà rimessa dal fondo.",
+        "Il gioco attende la rimessa del portiere.",
+        "Tocca al portiere rimettere in gioco.",
+        "La prossima ripresa sarà del portiere.",
+        "Palla al portiere per rimetterla in gioco.",
+        "Sarà il portiere a far riprendere il gioco.",
+        "C'è una rimessa dal fondo da eseguire.",
+        "Si va alla rimessa del portiere.",
+        "Il portiere avrà la rimessa dal fondo.",
+        "Pallone al portiere per la ripresa del gioco."
+      ]
+    },
+    {
+      "id": "v123:contesto:cambio-effettuato",
+      "event": "substitution_completed",
+      "requiredFacts": [
+        "substitution.actualChangeConfirmed",
+        "substitution.teamVerified"
+      ],
+      "intent": "Annuncia soltanto la sostituzione completata, anche al pozzetto, senza presumere che il sostituto sia già in gioco.",
+      "variants": [
+        "La sostituzione è stata fatta.",
+        "La squadra cambia un giocatore.",
+        "C'è una sostituzione in questa fase.",
+        "Un giocatore viene sostituito.",
+        "La panchina ha effettuato il cambio.",
+        "Un giocatore lascia il posto al sostituto.",
+        "La sostituzione è fatta.",
+        "Cambio effettuato per la squadra.",
+        "La squadra ha completato la sostituzione.",
+        "Il cambio è stato completato.",
+        "Il posto passa al sostituto.",
+        "È stata effettuata la sostituzione."
+      ]
+    },
+    {
+      "id": "v123:contesto:rientro-pozzetto",
+      "event": "player_returned",
+      "requiredFacts": [
+        "reentry.playerReturnedConfirmed",
+        "reentry.playerIdentityConfirmed"
+      ],
+      "intent": "Annuncia il rientro confermato dal pozzetto, senza affermare parità numerica né che l'entrante fosse personalmente l'espulso.",
+      "variants": [
+        "Un uomo rientra dal pozzetto.",
+        "C'è il rientro di un giocatore.",
+        "Dal pozzetto si rientra in gioco.",
+        "Il rientro è stato effettuato.",
+        "Un giocatore entra dal pozzetto.",
+        "Il giocatore è adesso in gioco.",
+        "Rientra un uomo per la squadra.",
+        "È avvenuto il rientro dal pozzetto.",
+        "Il rientro dal pozzetto avviene adesso.",
+        "Un giocatore ha completato il rientro.",
+        "Il rientro porta un giocatore in campo.",
+        "Rientro dal pozzetto in questa fase."
+      ]
+    },
+    {
+      "id": "v123:contesto:espulsioni-simultanee",
+      "event": "simultaneous_exclusions",
+      "requiredFacts": [
+        "sanctions.simultaneousExclusionsConfirmed",
+        "sanctions.oneExclusionPerTeam"
+      ],
+      "intent": "Annuncia due esclusioni simultanee, una per squadra, senza dedurre parità numerica o identità individuali.",
+      "variants": [
+        "Due espulsioni simultanee, una per parte.",
+        "L'arbitro esclude un giocatore per squadra.",
+        "C'è un'uscita per entrambe le squadre.",
+        "Un'espulsione da una parte e dall'altra.",
+        "Escono nello stesso momento, uno per squadra.",
+        "Doppia esclusione, una per ciascuna squadra.",
+        "Due giocatori esclusi, uno per parte.",
+        "La sanzione manda fuori un uomo per squadra.",
+        "Due giocatori devono uscire contemporaneamente.",
+        "Un giocatore di ciascuna squadra deve uscire.",
+        "Espulsioni contemporanee per le due squadre.",
+        "L'arbitro manda al pozzetto un uomo per parte."
+      ]
+    },
+    {
+      "id": "v123:contesto:ammonizione-simulazione",
+      "event": "simulation_warning",
+      "requiredFacts": [
+        "sanction.teamYellowCardConfirmed",
+        "sanction.repeatedSimulationConfirmed"
+      ],
+      "intent": "Annuncia il cartellino giallo di squadra per simulazione ripetuta, senza attribuirlo a un individuo.",
+      "variants": [
+        "Cartellino giallo alla squadra per simulazione ripetuta.",
+        "L'arbitro ammonisce la squadra per le simulazioni.",
+        "Richiamo alla squadra, le simulazioni si ripetono.",
+        "Ammonizione alla squadra dopo simulazioni ripetute.",
+        "Giallo per le simulazioni ripetute della squadra.",
+        "La squadra riceve il giallo per simulazione.",
+        "È un'ammonizione di squadra per le simulazioni.",
+        "La simulazione ripetuta porta al cartellino giallo.",
+        "Il richiamo per simulazione è rivolto alla squadra.",
+        "L'arbitro mostra il giallo per le simulazioni ripetute."
+      ]
+    },
+    {
+      "id": "v123:contesto:vantaggio-concesso",
+      "event": "advantage_played",
+      "requiredFacts": [
+        "foul.advantageAppliedConfirmed"
+      ],
+      "intent": "Riconosce il vantaggio applicato dall'arbitro senza assegnare attori, motivi o sviluppi futuri.",
+      "variants": [
+        "L'arbitro applica la regola del vantaggio.",
+        "Si continua per il vantaggio concesso.",
+        "C'è il vantaggio, il gioco può proseguire.",
+        "L'arbitro lascia proseguire l'azione.",
+        "Vantaggio in questa fase di gioco.",
+        "Il gioco prosegue con il vantaggio arbitrale.",
+        "L'arbitro accorda il vantaggio sull'azione.",
+        "Vantaggio concesso, si continua a giocare.",
+        "Il vantaggio lascia viva questa azione.",
+        "L'arbitro fa proseguire applicando il vantaggio.",
+        "Si gioca ancora, è stato dato vantaggio.",
+        "Lascia giocare, è vantaggio."
+      ]
+    },
+    {
+      "id": "v123:contesto:serie-rigori-non-realizzato",
+      "event": "shootout_missed",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal"
+      ],
+      "intent": "Annuncia un tentativo della serie terminato senza rete, anche senza rilascio del tiro; non presume fuori, parata o motivo del mancato gol.",
+      "variants": [
+        "Niente gol in questo rigore della serie.",
+        "Il tentativo dei rigori non porta gol.",
+        "Il rigore della serie non è trasformato.",
+        "Non realizzato questo tentativo dai cinque metri.",
+        "Questo tentativo della serie finisce senza rete.",
+        "Il punteggio dei rigori non cambia con questo tentativo.",
+        "Non c'è la realizzazione nella serie.",
+        "Questo tentativo non aggiunge gol alla serie.",
+        "Il tentativo si conclude senza rete nei rigori.",
+        "Il rigore non viene trasformato nella serie.",
+        "Resta fermo il punteggio dopo questo tentativo.",
+        "Il rigore della serie termina senza una rete."
+      ]
+    }
+  ]
+}

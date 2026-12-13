@@ -51,7 +51,8 @@ export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null
       powerPlayGoals:finite(s.superioritaGol),steals:finite(s.palleRubate),interceptions:finite(s.intercetti)})),
     ball:{state:ball.state,kind:ball.kind,holder:snapshotPlayer(ball.holder),shooter:snapshotPlayer(ball.shooter),
       fromShot:!!ball.daTiro,inGoal:!!ball.inRete,shot:snapshotShot(ball)},
-    replay:replay?{id:replay.id,phase:replay.fase,celebration:!!replay.esultanza}:null,
+    replay:replay?{id:replay.id,phase:replay.fase,celebration:!!replay.esultanza,
+      remainingMs:Number.isFinite(replay.remainingMs)&&replay.remainingMs>=0?replay.remainingMs:null}:null,
     shootout:shootout?{score:shootout.gol.slice(),attempts:shootout.tentativi.map(t=>({...t})),
       ended:!!shootout.terminati,winner:shootout.vincitore,phase:shootout.fase}:null});
 }

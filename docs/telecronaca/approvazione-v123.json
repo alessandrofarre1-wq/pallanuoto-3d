@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-12",
+  "source": "Risposta corrente di Ale alla domanda sul budget massimo per passare da 390 a circa 2.300 frasi registrate con Algieba e Orus",
+  "questionItemId": "call_7429a2d253d04d4eab6b36dd585a5228",
+  "question": "Per passare dalle 390 frasi registrate a circa 2.300, quale budget massimo vuoi dedicare alla generazione audio con Algieba e Orus? Il precedente calcolo era circa 3,45 USD per 300 clip; il servizio non offre un preventivo finale garantito.",
+  "answer": "Circa 25 USD",
+  "maximumClips": 1910,
+  "scope": {
+    "newPhrases": 1910,
+    "play_by_play": 1310,
+    "analyst": 600,
+    "newNames": 0
+  },
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "model": "google/gemini-3.8-flash-tts",
+  "approximateBudgetUsd": 25,
+  "invoiceTotalUsd": null,
+  "invoiceStatus": "unknown",
+  "arithmeticPromptAndStyleUsdAtApproval": 17.2887,
+  "providerFinalQuoteAvailable": false,
+  "baseCatalogSha256": "102dd039a45ea6ed7bb1bd4bd61e6c0847d9bfb4886a3ce336d0853b71e75ac5",
+  "sources": [
+    {
+      "path": "docs/telecronaca/repertorio-v123-azione.json",
+      "sha256": "d0c3e8f3d2ba6e9b479e8e77664200c48e5d231d0351e5ae6ceb590bd916c480",
+      "phrases": 640
+    },
+    {
+      "path": "docs/telecronaca/repertorio-v123-contesto.json",
+      "sha256": "c0f5891a3cafd2843660a488fb87d874ab4ca745ee37295a3a4ec8688e78870f",
+      "phrases": 670
+    },
+    {
+      "path": "docs/telecronaca/repertorio-v123-tecnica.json",
+      "sha256": "6a157bfc8dd273b84410e3dcdc0e02d8c6dbaa2dd7176b848d68839265e5d73c",
+      "phrases": 600
+    }
+  ],
+  "phrasesSha256": "8b3762ac85ed50d6dcbffdb5aab253c313e926e60c8f41ad80718d6aa42d10a3",
+  "phrasesSha256Method": "SHA-256 dei byte UTF-8 di JSON.stringify(plan.clips), senza spazi aggiunti né newline: comprende tutti i campi di ciascuna clip, inclusi ID, testo, voce, fatti, family, semanticGroup e generationInput, nell'ordine originale.",
+  "unlimitedOrFutureProductionApproved": false,
+  "previous509And300ApprovalsApply": false
+}

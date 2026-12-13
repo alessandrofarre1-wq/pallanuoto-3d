@@ -9,6 +9,11 @@ export const FREQUENZE = Object.freeze({
 });
 export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000,
   'v121:nome:pass': 5000, 'v121:nome:shot': 3000, 'v121:nome:save': 4000 });
+export const REGIA = Object.freeze({
+  protectCriticalEvents: true, preferReplayAnalysis: true, preferTechnicalReplay: true, maxAnalysesPerChain: 1,
+  fitReplayWindow: true, replayMarginMs: 220,
+  topicCooldownMs: Object.freeze({ analyst: 45000, play_by_play: 8000, default: 0 }),
+});
 const CHIAVE = 'waterpolo7-telecronaca-v1';
 export function leggiPreferenze(storage) {
   let saved;
@@ -46,7 +51,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     <label class="tc-riga" for="tcVolume">Volume <input id="tcVolume" type="range" min="0" max="100" step="5"></label>
     <label class="tc-riga" for="tcFrequenza">Frequenza <select id="tcFrequenza"><option value="discreta">Discreta</option><option value="normale">Normale</option><option value="vivace">Vivace</option></select></label>
     <p id="tcStato" role="status" aria-live="polite"></p>
-    <a class="azione-secondaria" href="./telecronaca-demo.html">Ascolta Algieba e Orus ›</a>`;
+    <a class="azione-secondaria" href="./telecronaca-demo-v123.html">Ascolta Algieba e Orus ›</a>`;
   document.querySelector('#vOpzioni .imp')?.append(panel);
   const toggle = panel.querySelector('#tcAttiva'), volume = panel.querySelector('#tcVolume');
   const frequency = panel.querySelector('#tcFrequenza'), note = panel.querySelector('#tcStato');
@@ -90,7 +95,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     loading = (async () => {
       const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v122.json'), import('./dati/audio-v122.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
+        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
@@ -101,7 +106,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         const engine = createCommentaryEngine({ phrases: selected.phrases, clock, output: audio,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nel pump del timer indipendente.
-          config: { autoPump: false, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true,
+          config: { autoPump: false, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
             replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
         return { engine, audio, rosterKey: selected.rosterKey, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
@@ -152,7 +157,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const audio = runtime.audio;
     audio.prepare().then(metrics => {
       if (!disposed && preferences.enabled && runtime?.audio === audio) show(metrics.cachedClips
-        ? `Algieba e Orus pronti: ${metrics.availableClips ?? metrics.cachedClips} registrazioni per questa partita.`
+        ? metrics.complete === false
+          ? `Audio parzialmente pronto: ${metrics.availableClips ?? metrics.cachedClips} registrazioni disponibili.`
+          : `Algieba e Orus pronti: ${metrics.availableClips ?? metrics.cachedClips} registrazioni per questa partita.`
         : 'Audio non disponibile: la partita continua.');
     }).catch(error => { if (runtime?.audio === audio) { report(error); show('Audio non disponibile: la partita continua.'); } });
   }

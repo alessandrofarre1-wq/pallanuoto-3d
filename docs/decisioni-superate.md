@@ -1,3 +1,7 @@
+## v1.23 — direzione e archivio della telecronaca
+
+Cooldown unico anche fra due gol distinti → deroga della sola famiglia per fatti decisivi, variante ancora soggetta ai propri limiti. Analisi subito dopo gol più altra sul replay → B attende il filmato nativo e massimo una per catena. Avvio senza durata residua → durata locale entro remainingMs osservato meno tempo trascorso e220ms. Scelta per sola variante → preferenza morbida anche per argomento canonico, guardie intatte. Compressi tutti in RAM12MiB → archivio IndexedDB128MiB più LRU RAM negli stessi12/24MiB; timeout45s per operazione per i lotti estesi. 390registrazioni →2.300frasi dopo1.910nuove clip autorizzate da Ale entro circa25USD;477nomi preservati. Quattro rifiniture di dizione separate dal piano congelato, con originali conservati. [Rapporto](versioni/v123-regia-archivio-telecronaca.md).
+
 ## v1.22 — ampliamento della telecronaca
 
 Precaricamento di tutte le voci decodificate → compressi locali entro 12 MiB e cache PCM rotante entro gli stessi 24 MiB; rete solo in prepare. Scelta fra sole voci pronte → candidato fissato durante warm e rivalutato contro TTL/contesto, anche dopo eviction. Replay nuovi con relevance implicita 0 → analisi contestuali a 2 come le precedenti, principi generali a 0; piano TTS intatto. Warning sul possesso osservato anche a tiro partito → solo prima del tiro e scartato in coda dopo reset/pausa/rilascio. 90 frasi → 390 dopo consenso specifico a 300 nuove clip; 477 cognomi invariati, nessun nuovo consenso futuro. [Misure e limiti](verifiche/v122/README.md).

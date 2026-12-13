@@ -59,7 +59,8 @@ export function osservaReplay(){
   const sirena=sessione.info.finePeriodo&&['stop','countdown','over'].includes(game.state);
   if(game.rigoriFinali||(!normale&&!sirena))return null;
   const eta=sessione.eta,diretta=eta<TEMPI_REPLAY.diretta;
-  return {id:sessione.id,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol};
+  return {id:sessione.id,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol,
+    remainingMs:Math.max(0,(TEMPI_REPLAY.diretta+TEMPI_REPLAY.clip-eta)*1000)};
 }
 
 export function interrompiReplay(){ if(sessione) sessione.consumato=true; salto=false; }

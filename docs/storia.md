@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.23** (Codex, 12/12/2026): 1.910 nuove registrazioni importate:2.300frasi e477nomi; regia con argomenti e analisi nel tempo del replay, archivio offline esteso. [Rapporto](versioni/v123-regia-archivio-telecronaca.md)
+
 - **v1.22** (Codex, 11/12/2026): 300 nuove clip approvate, 390 frasi e 477 nomi; cache rotante offline entro i limiti e varianti su 33 tipi del motore. [Rapporto](versioni/v122-telecronaca-repertorio.md)
 
 - **v1.21** (Codex, 11/12/2026): telecronaca con varianti meno usate, 477 chiamate nominali e 90 frasi, analisi tecnica del replay da fatti congelati e stop su Salta; lotto di 509 clip approvato e importato, 58 audio intatti. [Rapporto](versioni/v121-telecronaca-contesto.md)
