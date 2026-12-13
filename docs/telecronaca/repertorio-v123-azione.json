@@ -1,0 +1,1182 @@
+{
+  "schemaVersion": 1,
+  "speaker": "play_by_play",
+  "groups": [
+    {
+      "id": "v123:azione:pass:ricezione",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "intent": "Annuncia uno scambio completato con ricezione e identità coerenti, senza aggiungere direzione o vantaggi.",
+      "variants": [
+        "Riceve il pallone dal compagno.",
+        "Scambio riuscito, la palla è ricevuta.",
+        "Il compagno raccoglie il passaggio.",
+        "Palla controllata dopo il passaggio.",
+        "Il servizio arriva al compagno.",
+        "Riceve il passaggio e controlla.",
+        "Pallone consegnato al compagno.",
+        "Si chiude lo scambio fra compagni.",
+        "Il compagno ha preso palla.",
+        "Passaggio ricevuto, si prosegue.",
+        "Il pallone cambia destinatario.",
+        "L'appoggio raggiunge il compagno.",
+        "C'è il compagno a ricevere.",
+        "Il compagno prende il servizio.",
+        "Lo scambio si completa fra compagni.",
+        "Palla al compagno, passaggio completato.",
+        "Il servizio viene raccolto.",
+        "Riceve palla dopo lo scambio.",
+        "Pallone arrivato a destinazione.",
+        "Il compagno ha ricevuto palla."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:circolazione",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Riconosce almeno due ricezioni nello stesso possesso, senza presumere ritmo, tattica o pressione.",
+      "variants": [
+        "Continua a girare il pallone.",
+        "Un altro compagno riceve nella manovra.",
+        "Ancora uno scambio, palla ricevuta.",
+        "Il pallone circola fra i compagni.",
+        "La costruzione trova un'altra ricezione.",
+        "Si completa un nuovo scambio.",
+        "La squadra continua a scambiarsi palla.",
+        "Riceve ancora un compagno in questo possesso.",
+        "Il giro del pallone prosegue.",
+        "Ancora palla da un compagno all'altro.",
+        "Proseguono gli scambi fra compagni.",
+        "La palla passa ancora di mano.",
+        "Un nuovo scambio porta avanti la manovra.",
+        "La costruzione continua con un passaggio ricevuto.",
+        "Il possesso conta un altro passaggio.",
+        "Si dà continuità agli scambi.",
+        "Ancora una ricezione in questa azione.",
+        "Non si ferma la circolazione del pallone.",
+        "Gli scambi continuano, c'è la ricezione.",
+        "Un ulteriore scambio in questo possesso."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:cambio-lato",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "intent": "Descrive un passaggio ricevuto oltre l’asse trasversale con spostamento laterale confermato.",
+      "variants": [
+        "Cambio di lato, il compagno riceve.",
+        "Il gioco cambia sponda.",
+        "Dall'altro lato arriva la ricezione.",
+        "Pallone trasferito sulla sponda opposta.",
+        "Il compagno riceve dall'altra parte.",
+        "Lo scambio porta palla sull'altro lato.",
+        "Cambio di fronte, il passaggio è ricevuto.",
+        "La costruzione si trasferisce sull'altro lato.",
+        "Il passaggio collega i due lati.",
+        "La palla cambia versante.",
+        "Il servizio raggiunge la parte opposta.",
+        "Cambia lato e trova il compagno.",
+        "Pallone ricevuto sull'altro lato del campo.",
+        "Palla sull'altra sponda, scambio riuscito.",
+        "Il compagno raccoglie palla sulla sponda opposta.",
+        "L'azione ha palla dall'altra parte.",
+        "Va dall'altro lato e trova ricezione.",
+        "Il cambio di lato è completato.",
+        "Pallone da una parte all'altra.",
+        "Dall'altra parte il compagno raccoglie il pallone."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:lungo",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "intent": "Segnala la distanza geometrica del passaggio ricevuto senza chiamare una controfuga.",
+      "variants": [
+        "Il servizio lungo viene raccolto.",
+        "Riceve il pallone arrivato da lontano.",
+        "Lungo passaggio, il compagno lo raccoglie.",
+        "Palla controllata al termine del lancio.",
+        "Il compagno riceve il passaggio lungo.",
+        "Il pallone arriva con un lancio lungo.",
+        "Lancio raccolto, continua il possesso.",
+        "C'è la ricezione sul servizio lungo.",
+        "Il collegamento lungo arriva a destinazione.",
+        "Da lontano trova il compagno.",
+        "Il compagno controlla quel passaggio lungo.",
+        "Palla lunga, il compagno riceve.",
+        "Raccolto il lancio del compagno.",
+        "Passaggio lungo completato fra compagni.",
+        "Il servizio da lontano è ricevuto.",
+        "Palla ricevuta al termine del lancio.",
+        "Coperta la distanza, il compagno controlla.",
+        "Arriva da lontano questo pallone.",
+        "Il lancio si chiude con il controllo.",
+        "Riceve lontano da chi ha passato."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:centro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "intent": "Localizza la ricezione nella zona centrale ravvicinata senza attribuire ruolo, marcatura o libertà al destinatario.",
+      "variants": [
+        "Riceve in posizione centrale vicino alla porta.",
+        "Pallone ricevuto nel settore centrale d'attacco.",
+        "Lo scambio raggiunge la zona sotto porta.",
+        "Davanti alla porta il compagno riceve.",
+        "Arriva un servizio nella zona centrale ravvicinata.",
+        "Il compagno controlla nel cuore dell'attacco.",
+        "Palla vicino alla porta, riceve in mezzo.",
+        "Il servizio interno viene raccolto.",
+        "Riceve in mezzo alla zona di porta.",
+        "Il pallone arriva vicino alla porta, al centro.",
+        "Un appoggio raggiunge il settore centrale.",
+        "Il compagno prende palla centralmente, sotto porta.",
+        "Pallone dentro, ricevuto vicino alla porta.",
+        "La palla arriva nel mezzo dell'attacco.",
+        "Il passaggio porta palla davanti alla porta.",
+        "Il compagno riceve il servizio interno.",
+        "Riceve centrale, nella zona sotto porta.",
+        "Il pallone è ricevuto davanti alla porta.",
+        "Palla dentro, il compagno la controlla.",
+        "Un servizio nel cuore dell'attacco, ricevuto."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:lungo-centro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "intent": "Descrive un servizio lungo ricevuto nella zona centrale ravvicinata, senza presumere ruolo o marcatura.",
+      "variants": [
+        "Il lancio lungo trova ricezione sotto porta.",
+        "Palla lunga in mezzo, il compagno riceve.",
+        "Da lontano arriva il servizio al centro.",
+        "Il compagno centrale raccoglie il passaggio lungo.",
+        "Passaggio lungo, palla ricevuta davanti alla porta.",
+        "Il pallone arriva da lontano nella zona centrale.",
+        "Riceve vicino alla porta dopo il lancio lungo.",
+        "Servizio lungo al centro, il pallone è controllato.",
+        "Un lancio raggiunge il compagno centralmente, sotto porta.",
+        "Pallone ricevuto in mezzo dopo un passaggio lungo."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:perimetro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "intent": "Descrive una ricezione esterna alla zona ravvicinata senza inferire disposizione difensiva o intenzioni.",
+      "variants": [
+        "Il compagno riceve sul perimetro.",
+        "Pallone controllato nella zona esterna.",
+        "Riceve lontano dalla porta.",
+        "Servizio raccolto sul perimetro d'attacco.",
+        "L'appoggio esterno trova il compagno.",
+        "Lo scambio si chiude fuori.",
+        "Palla fuori, trova il compagno.",
+        "Riceve sul perimetro e controlla.",
+        "Il pallone è ricevuto nella zona esterna.",
+        "Il compagno prende palla all'esterno."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:circolazione-perimetro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Descrive un ulteriore passaggio del possesso con ricezione sul perimetro, senza inferire velocità o schema.",
+      "variants": [
+        "Ancora fuori, un compagno riceve.",
+        "Gli scambi proseguono con palla ricevuta fuori.",
+        "Un altro passaggio raggiunge il compagno sul perimetro.",
+        "Ancora un appoggio ricevuto all'esterno.",
+        "Il pallone continua a girare fuori.",
+        "La costruzione continua con palla ricevuta sul perimetro.",
+        "Ancora un servizio ricevuto nella zona esterna.",
+        "La circolazione prosegue con uno scambio sul perimetro.",
+        "Continua a circolare palla, stavolta ricevuta fuori.",
+        "Un altro compagno riceve sul perimetro."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:ritorno-esterno",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "intent": "Descrive esclusivamente il ritorno ricevuto dalla zona ravvicinata all’esterno.",
+      "variants": [
+        "Palla restituita fuori dalla zona ravvicinata.",
+        "Si torna fuori, il compagno riceve.",
+        "Il servizio riporta il pallone all'esterno.",
+        "Ricezione esterna dopo lo scarico.",
+        "Torna fuori e trova il compagno.",
+        "Dalla zona di porta, palla ricevuta fuori.",
+        "Il compagno raccoglie il ritorno all'esterno.",
+        "Pallone riportato fuori e controllato.",
+        "Lo scarico torna sul perimetro, ricevuto.",
+        "Palla fuori dalla zona ravvicinata, riceve il compagno."
+      ]
+    },
+    {
+      "id": "v123:azione:pass:ritorno-esterno-lungo",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception",
+        "pass.longConfirmed"
+      ],
+      "intent": "Descrive uno scarico lungo effettivamente ricevuto sul perimetro dalla zona ravvicinata, senza inventare ragioni tattiche.",
+      "variants": [
+        "Un passaggio lungo riporta palla fuori.",
+        "Lo scarico lungo raggiunge il compagno esterno.",
+        "Dal vicino al lontano, palla ricevuta sul perimetro.",
+        "Ricezione sullo scarico lungo verso l'esterno.",
+        "Il ritorno fuori copre una lunga distanza.",
+        "Dalla zona di porta, servizio lungo al perimetro.",
+        "Pallone ricevuto all'esterno dopo un lungo scarico.",
+        "Lungo scarico fuori, il compagno controlla.",
+        "Si torna sul perimetro con un lancio ricevuto.",
+        "Dalla zona ravvicinata parte un lungo scarico, ricevuto."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:rilascio",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "intent": "Annuncia soltanto il rilascio del tiro, senza anticipare caratteristiche non osservate o risultato.",
+      "variants": [
+        "Scocca il tiro verso la porta.",
+        "Ecco partire la conclusione.",
+        "Il tentativo è partito.",
+        "Ci prova, lascia andare il pallone.",
+        "Ora tira verso la porta.",
+        "Tira verso la porta avversaria.",
+        "Il possesso arriva al tiro.",
+        "Si conclude l'azione con un tiro.",
+        "Palla in volo verso la porta.",
+        "Lascia partire il tiro verso la porta.",
+        "Parte adesso il tentativo.",
+        "La conclusione è in volo.",
+        "Ci prova con questa conclusione.",
+        "Parte il tiro, palla in viaggio.",
+        "Si va al tiro in questa azione.",
+        "Arriva la conclusione verso la porta.",
+        "Dalla mano parte il tiro.",
+        "Cerca la porta con questo tiro.",
+        "Palla in volo, è un tiro.",
+        "Tira, e la palla parte.",
+        "Il tiro è appena partito.",
+        "È il momento della conclusione.",
+        "Tira, il pallone è in viaggio.",
+        "Eccolo al tiro verso la porta."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:polso",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "intent": "Riconosce il gesto di polso registrato al rilascio senza dedurre velocità o pericolosità.",
+      "variants": [
+        "Il tiro viene via di polso.",
+        "Ci prova con un colpo di polso.",
+        "Parte di polso questa conclusione.",
+        "Tiro di polso verso la porta.",
+        "Prova il polso verso la porta.",
+        "Tira di polso, palla in volo.",
+        "Ecco una conclusione col polso.",
+        "Cerca la porta di polso.",
+        "Colpo di polso per questa conclusione.",
+        "Prova il tiro col polso."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:polso-lontano",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Combina gesto di polso e origine lontana del medesimo rilascio, senza qualificarne l’efficacia.",
+      "variants": [
+        "Di polso scocca il tiro da lontano.",
+        "Da lontano ci prova col polso.",
+        "Colpo di polso per il tentativo da fuori.",
+        "Il pallone parte da lontano, tiro di polso.",
+        "Tira di polso dalla lunga distanza.",
+        "È di polso la conclusione da lontano.",
+        "Tiro dalla distanza con il colpo di polso.",
+        "Prova il polso, la porta è lontana.",
+        "Da fuori lascia andare un colpo di polso.",
+        "Cerca la porta da lontano, di polso."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:torsione",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "intent": "Descrive la torsione del corpo osservata nel gesto senza qualificare la riuscita.",
+      "variants": [
+        "Gira il busto e lascia il tiro.",
+        "Il tiro nasce dalla torsione.",
+        "Si avvita col corpo nella conclusione.",
+        "Ruota il corpo e tira.",
+        "Gira e tira verso la porta.",
+        "Conclude ruotando il corpo.",
+        "Il pallone parte durante la torsione.",
+        "Gira il corpo mentre tira.",
+        "Va al tiro con la torsione del busto.",
+        "È in torsione questo tentativo."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:torsione-ravvicinata",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Descrive la torsione del corpo e la distanza ravvicinata osservate nello stesso tiro.",
+      "variants": [
+        "Da vicino ruota il busto e tira.",
+        "Gira sotto porta e lascia il tiro.",
+        "Conclusione in torsione da pochi metri.",
+        "Vicino alla porta conclude girando il corpo.",
+        "Tira in torsione nella zona ravvicinata.",
+        "Il busto gira, il tiro parte da vicino.",
+        "Ci prova in torsione sotto porta.",
+        "Ruota e conclude da distanza ravvicinata.",
+        "Da pochi metri gira e cerca la rete.",
+        "Il tiro da vicino parte con la torsione."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:beduina",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "intent": "Chiama la beduina confermata dal gesto senza attribuire sorpresa, libertà o esito.",
+      "variants": [
+        "Parte una beduina verso la porta.",
+        "Prova la beduina verso la porta.",
+        "Ci prova con una beduina.",
+        "Di spalle conclude con la beduina.",
+        "Il pallone parte con la beduina.",
+        "Va alla conclusione con una beduina.",
+        "Beduina, cerca la porta.",
+        "Lascia andare una beduina.",
+        "Tira di spalle, è una beduina.",
+        "Beduina, e il tiro parte."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:beduina-ravvicinata",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Combina beduina e posizione ravvicinata confermate al tiro, senza dedurre marcatura o risultato.",
+      "variants": [
+        "Da vicino ci prova in beduina.",
+        "Beduina sotto porta, parte il tiro.",
+        "Di spalle, beduina da pochi metri.",
+        "La beduina parte vicino alla porta.",
+        "Prova la beduina nella zona ravvicinata.",
+        "Sotto porta tira con una beduina.",
+        "Il tentativo ravvicinato è una beduina.",
+        "Cerca la porta da vicino, in beduina.",
+        "Pochi metri per questa beduina.",
+        "Una beduina dalla zona sotto porta."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:sciarpa",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "intent": "Chiama la sciarpa registrata al rilascio senza dedurne effetto sui difensori o sul portiere.",
+      "variants": [
+        "Prova una sciarpa verso la porta.",
+        "È una sciarpa verso la porta.",
+        "Ci prova in sciarpa.",
+        "Di spalle conclude in sciarpa.",
+        "Va alla conclusione con una sciarpa.",
+        "Sciarpa, e il pallone è partito.",
+        "Tira di spalle, in sciarpa.",
+        "La conclusione arriva con una sciarpa.",
+        "Cerca la porta in sciarpa.",
+        "Ecco il tentativo in sciarpa."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:sciarpa-ravvicinata",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Combina sciarpa e origine ravvicinata osservate nello stesso tiro, senza anticipare l’esito.",
+      "variants": [
+        "La sciarpa parte da pochi metri.",
+        "Sotto porta conclude in sciarpa.",
+        "Ci prova da vicino con la sciarpa.",
+        "Di spalle, una sciarpa nella zona ravvicinata.",
+        "Prova la sciarpa a distanza ravvicinata.",
+        "È una sciarpa tirata da vicino.",
+        "Pochi metri, la conclusione è in sciarpa.",
+        "Davanti alla porta parte il tiro in sciarpa.",
+        "Cerca la rete da vicino, in sciarpa.",
+        "Una sciarpa dalla zona sotto porta."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:colonnello",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "intent": "Riconosce il colonnello al rilascio senza aggiungere condizioni della difesa.",
+      "variants": [
+        "Prova il tiro in colonnello.",
+        "Ci prova con il colonnello.",
+        "È un colonnello verso la porta.",
+        "Tira in colonnello, palla in volo.",
+        "Cerca la porta col colonnello.",
+        "Ecco il tentativo in colonnello.",
+        "Colonnello, il tiro è partito.",
+        "La conclusione parte in colonnello.",
+        "Parte verso la porta questo colonnello.",
+        "Prova a concludere col colonnello."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:schizzo",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.schizzo"
+      ],
+      "intent": "Riconosce lo schizzo registrato senza dedurre velocità o posizione degli avversari.",
+      "variants": [
+        "Tira di schizzo verso la porta.",
+        "È uno schizzo verso la porta.",
+        "Prova a concludere di schizzo.",
+        "Ecco il tentativo di schizzo.",
+        "Ci prova con lo schizzo.",
+        "Schizzo, e il pallone è in volo.",
+        "Cerca la porta di schizzo.",
+        "Il tiro parte di schizzo.",
+        "Un colpo di schizzo per concludere.",
+        "La conclusione viene via di schizzo."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:rovesciata",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.rovesciata"
+      ],
+      "intent": "Chiama la rovesciata confermata dal gesto senza giudicare l’efficacia.",
+      "variants": [
+        "È una rovesciata verso la porta.",
+        "Il pallone parte in rovesciata.",
+        "Ci prova con una rovesciata.",
+        "Ecco una conclusione di rovesciata.",
+        "Tenta il tiro in rovesciata.",
+        "In rovesciata cerca la porta.",
+        "Tira con una rovesciata.",
+        "Rovesciata, il pallone è in volo.",
+        "Prova la rovesciata verso la porta.",
+        "In rovesciata prova ad andare al tiro."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:palombella",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "intent": "Annuncia la palombella confermata al rilascio senza anticipare il superamento del portiere o il gol.",
+      "variants": [
+        "Il pallone si alza in palombella.",
+        "Ecco la traiettoria del pallonetto.",
+        "La conclusione è una palombella.",
+        "Tira alto, è un pallonetto.",
+        "Va alla conclusione con un pallonetto.",
+        "Il tentativo prende una traiettoria alta.",
+        "La palla sale, è un pallonetto.",
+        "Palombella, il pallone è partito.",
+        "Prova la palombella verso la porta.",
+        "Ci prova alzando un pallonetto."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:palombella-lontana",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Descrive una palombella rilasciata da lontano senza dedurne precisione o stato del portiere.",
+      "variants": [
+        "La palombella parte dalla lunga distanza.",
+        "Da lontano alza il pallone in palombella.",
+        "Pallonetto dalla distanza, la palla sale.",
+        "Il tiro da fuori disegna una parabola.",
+        "Lontano dalla porta, conclusione a pallonetto.",
+        "Ci prova con una palombella da lontano.",
+        "È una palombella tirata dalla distanza.",
+        "Prova ad alzarla da lontano.",
+        "Da fuori cerca la porta in palombella.",
+        "Dalla lunga distanza parte questo pallonetto."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:ravvicinato",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Segnala la zona ravvicinata del rilascio, senza dedurre libertà, facilità o probabilità di rete.",
+      "variants": [
+        "Da vicino lascia partire il tiro.",
+        "La conclusione nasce nei pressi della porta.",
+        "Ci prova da pochi metri.",
+        "Tira nella zona ravvicinata.",
+        "Pochi metri per questa conclusione.",
+        "Il pallone parte vicino alla porta.",
+        "Si conclude da posizione ravvicinata.",
+        "Sotto porta lascia andare la palla.",
+        "Da vicino cerca la rete.",
+        "Ecco il tentativo dalla zona di porta."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:mancino-ravvicinato",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Combina origine ravvicinata e mano sinistra osservate nello stesso tiro.",
+      "variants": [
+        "Da vicino conclude con il sinistro.",
+        "Il tiro mancino parte sotto porta.",
+        "Ci prova col sinistro da pochi metri.",
+        "Pochi metri, pallone scagliato col sinistro.",
+        "Conclusione mancina nei pressi della porta.",
+        "Sotto porta tira di mancino.",
+        "Sotto porta arriva il tentativo di mancino.",
+        "Da vicino, il pallone lascia la mano sinistra.",
+        "È mancino il tiro dalla zona di porta.",
+        "Cerca la rete da vicino col sinistro."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:lontano",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Segnala soltanto l’origine lontana del tiro secondo la soglia osservata.",
+      "variants": [
+        "La conclusione nasce lontano dalla porta.",
+        "Scocca un tiro dalla lunga distanza.",
+        "Il pallone parte da lontano.",
+        "Si va al tentativo da fuori.",
+        "Prova a tirare da lontano.",
+        "Ci prova dalla lunga distanza.",
+        "Lascia andare il tiro da lontano.",
+        "La palla viene tirata da lontano.",
+        "Tenta la via della porta dalla distanza.",
+        "Da fuori cerca la conclusione."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:destro-lontano",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Combina origine lontana e mano destra osservate nello stesso tiro.",
+      "variants": [
+        "Col destro cerca il tiro da lontano.",
+        "Dalla distanza scaglia il pallone col destro.",
+        "È il destro a concludere da fuori.",
+        "Il tiro da lontano nasce dalla destra.",
+        "Conclusione col braccio destro dalla lunga distanza.",
+        "Prova il destro da lontano.",
+        "Da fuori arriva un tentativo col destro.",
+        "Ci prova con la destra, dalla distanza.",
+        "Cerca la porta da fuori col destro.",
+        "Il pallone parte dalla distanza, conclusione di destro."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:mancino",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Annuncia il rilascio con il braccio sinistro confermato nello snapshot.",
+      "variants": [
+        "Tira con il braccio sinistro.",
+        "Il pallone parte dalla mano sinistra.",
+        "È mancino questo tentativo.",
+        "Va alla conclusione col sinistro.",
+        "Prova il tiro con la sinistra.",
+        "Ecco il tiro col braccio mancino.",
+        "Ci prova col braccio sinistro.",
+        "La conclusione parte di mancino.",
+        "Tira di mancino verso la porta.",
+        "Col sinistro lascia andare la palla.",
+        "La conclusione viene dal braccio sinistro.",
+        "Cerca il gol con la sinistra."
+      ]
+    },
+    {
+      "id": "v123:azione:shot:destro",
+      "event": "shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Annuncia il rilascio con il braccio destro confermato nello snapshot.",
+      "variants": [
+        "Il tiro parte dal braccio destro.",
+        "Il pallone lascia la mano destra.",
+        "Va alla conclusione con la destra.",
+        "Ecco il tentativo col braccio destro.",
+        "Prova il tiro di destro.",
+        "La palla parte di destro.",
+        "Ci prova col braccio destro.",
+        "Cerca la porta con la destra.",
+        "Il tentativo nasce dal braccio destro.",
+        "Tira col destro verso la porta.",
+        "Dalla mano destra parte la conclusione.",
+        "Con la destra scaglia il pallone.",
+        "Tenta il gol con il destro.",
+        "Arriva una conclusione col braccio destro."
+      ]
+    },
+    {
+      "id": "v123:azione:save:esito-risolto",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "intent": "Annuncia una parata soltanto dopo esito senza gol risolto, senza attribuire presa o respinta.",
+      "variants": [
+        "Il portiere ferma il tentativo a rete.",
+        "C'è la parata sulla conclusione.",
+        "L'intervento del portiere evita la rete.",
+        "Il pallone trova l'opposizione del portiere.",
+        "Si chiude senza gol, c'è la parata.",
+        "La conclusione incontra la risposta del portiere.",
+        "Il portiere salva sul tiro.",
+        "Interviene il portiere, nessuna rete.",
+        "Il tentativo trova la parata.",
+        "Il tiro è parato.",
+        "Il portiere impedisce al pallone di entrare.",
+        "Si oppone alla conclusione il portiere.",
+        "Tra i pali arriva una parata.",
+        "Non entra, interviene il portiere.",
+        "Il portiere risponde presente sul tiro.",
+        "Risponde il portiere, il tiro non entra.",
+        "Il tentativo a rete viene parato.",
+        "Il portiere risponde, il gol non arriva.",
+        "Nessun gol dopo la parata.",
+        "Fra i pali arriva l'intervento.",
+        "Il portiere risolve senza concedere il gol.",
+        "È la parata a evitare la rete.",
+        "La risposta del portiere impedisce la rete.",
+        "Il tiro si chiude con una parata.",
+        "Il portiere ha evitato la rete.",
+        "L'intervento fra i pali tiene fuori il tiro.",
+        "Conclusione parata, il punteggio non cambia.",
+        "Il pallone non entra dopo l'intervento.",
+        "Sul tentativo c'è l'opposizione del portiere.",
+        "Para il portiere, niente gol su questo tiro."
+      ]
+    },
+    {
+      "id": "v123:azione:save:presa",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "intent": "Descrive la palla trattenuta e il possesso del portiere confermato.",
+      "variants": [
+        "La parata termina col pallone trattenuto.",
+        "Il portiere para e tiene palla.",
+        "La conclusione viene bloccata.",
+        "Il pallone resta in possesso del portiere.",
+        "Presa del portiere sul tentativo.",
+        "Il portiere blocca questo tiro.",
+        "Il portiere controlla il pallone dopo la parata.",
+        "Il portiere fa suo il pallone.",
+        "Palla trattenuta al termine dell'intervento.",
+        "Para il tiro e conserva il pallone.",
+        "Ferma il tiro con una presa.",
+        "Il pallone è bloccato dal portiere.",
+        "Parata conclusa col controllo della palla.",
+        "Prende il pallone sul tiro.",
+        "Il portiere raccoglie e trattiene il tiro.",
+        "Palla in possesso del portiere dopo l'intervento.",
+        "Il tiro viene fermato e trattenuto.",
+        "Blocca la palla sul tentativo a rete.",
+        "Adesso il pallone è del portiere.",
+        "Intervento con presa sulla conclusione."
+      ]
+    },
+    {
+      "id": "v123:azione:save:respinta",
+      "event": "save",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "intent": "Descrive la respinta confermata, senza attribuire direzione, successiva ricezione o possesso.",
+      "variants": [
+        "La parata è una respinta.",
+        "Para il portiere, ma non trattiene.",
+        "Pallone deviato, nessuna presa.",
+        "Para la conclusione e la respinge.",
+        "Non c'è la presa, pallone respinto.",
+        "C'è una respinta sulla conclusione.",
+        "La palla viene parata e respinta.",
+        "Intervento senza trattenere il pallone.",
+        "Il tiro trova la respinta del portiere.",
+        "Non trattiene, ma evita il gol.",
+        "Il pallone viene deviato senza essere bloccato.",
+        "Si chiude con una respinta del portiere.",
+        "Parata senza presa sul tentativo.",
+        "Il portiere para deviando il pallone.",
+        "Devia il pallone, non lo blocca.",
+        "La conclusione è respinta senza gol.",
+        "Il portiere interviene e respinge il tiro.",
+        "Una respinta impedisce la rete.",
+        "Palla respinta al termine della parata.",
+        "Respinge il portiere, la rete non arriva."
+      ]
+    },
+    {
+      "id": "v123:azione:post:contatto",
+      "event": "post",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "intent": "Descrive soltanto il contatto col palo, senza annunciare errore, gol mancato o sorte successiva.",
+      "variants": [
+        "Il pallone va a toccare il palo.",
+        "C'è il contatto con il palo.",
+        "Il tiro batte sul palo.",
+        "La palla batte contro il palo.",
+        "Sul palo arriva il pallone.",
+        "Il tiro incontra il palo.",
+        "È il palo a essere colpito.",
+        "Palo toccato dal pallone.",
+        "La conclusione arriva contro il palo.",
+        "Il pallone ha colpito un palo.",
+        "Il pallone tocca il montante.",
+        "La palla urta il palo.",
+        "Sul montante finisce questa conclusione.",
+        "La conclusione tocca uno dei pali.",
+        "Il pallone batte sul montante.",
+        "Tiro sul montante della porta.",
+        "La palla entra in contatto col palo.",
+        "Colpito il montante con questa conclusione.",
+        "Il tiro va a colpire il montante.",
+        "Il tentativo va contro il palo."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:confermato",
+      "event": "goal",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "intent": "Annuncia la rete confermata senza dedurre gesto, punteggio, parata o rilevanza futura.",
+      "variants": [
+        "Il pallone è entrato, gol.",
+        "La palla finisce dentro la porta.",
+        "C'è il gol su questa conclusione.",
+        "Segna, il tiro è in rete.",
+        "È gol, il pallone è passato.",
+        "La rete arriva da questo tentativo.",
+        "Conclusione a segno.",
+        "Palla dentro, la rete c'è.",
+        "Il tiro trova il gol.",
+        "Arriva un pallone in rete.",
+        "La palla ha varcato la linea di porta.",
+        "Il gol conclude questa azione.",
+        "Si conclude con una rete.",
+        "È finita dentro, gol.",
+        "A segno con questa conclusione.",
+        "La porta è stata superata, è rete.",
+        "Tiro in porta e pallone dentro.",
+        "Il pallone va in gol.",
+        "Segna con il pallone oltre la linea.",
+        "Il tiro è diventato una rete.",
+        "Il gol è arrivato.",
+        "Palla oltre la linea, è una rete.",
+        "Il tentativo si chiude in gol.",
+        "Segna, il pallone ha superato la linea.",
+        "La conclusione entra in porta.",
+        "È rete al termine di questo tentativo.",
+        "Si segna su questa azione.",
+        "Il pallone finisce oltre la linea.",
+        "Il tiro va a segno.",
+        "La palla entra, il gol c'è."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:pareggio",
+      "event": "equalizer",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "intent": "Annuncia il passaggio dallo svantaggio alla parità senza dedurre una rimonta completata da ulteriori reti.",
+      "variants": [
+        "La rete riporta le squadre in parità.",
+        "Con questo gol si torna alla pari.",
+        "Il punteggio è di nuovo in equilibrio.",
+        "Segna, è la rete dell'aggancio.",
+        "La parità arriva con questa conclusione.",
+        "Il gol cancella il divario.",
+        "Ora il tabellone vede le squadre appaiate.",
+        "A segno per ritrovare la parità.",
+        "È entrata, e il risultato è pari.",
+        "L'inseguimento arriva al pareggio.",
+        "Il ritardo è cancellato da questo gol.",
+        "Questa conclusione riporta il pareggio.",
+        "Rete dell'aggancio sul tabellone.",
+        "Il pallone entra e ristabilisce la parità.",
+        "Segna, nessuna squadra è più avanti.",
+        "Il risultato torna pari con questo gol.",
+        "Trovata la rete per raggiungere gli avversari.",
+        "Questo centro riporta le squadre allo stesso punteggio.",
+        "Si azzera lo svantaggio, è gol.",
+        "La rete permette l'aggancio.",
+        "È pari adesso, il pallone è dentro.",
+        "Gol, le due squadre si ritrovano appaiate."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:vantaggio",
+      "event": "lead_change",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "intent": "Annuncia la rete che rompe una parità a favore della squadra marcatrice, senza attribuire vittoria o sorpassi da più reti.",
+      "variants": [
+        "Il gol porta la squadra al comando.",
+        "Si passa dalla parità al vantaggio.",
+        "La rete spezza l'equilibrio del punteggio.",
+        "Adesso è avanti la squadra che ha segnato.",
+        "Il pallone entra, ora una squadra conduce.",
+        "Con questo centro si va al comando.",
+        "È il gol che rompe la parità.",
+        "Una rete assegna ora il vantaggio.",
+        "Il risultato non è più in equilibrio.",
+        "Segna, ora il vantaggio è suo.",
+        "La parità si interrompe con questa rete.",
+        "Va davanti grazie a questo gol.",
+        "Il tabellone cambia, c'è il vantaggio.",
+        "Questa conclusione porta in testa.",
+        "Il gol consegna il comando del punteggio.",
+        "Dalla parità si esce con una rete.",
+        "Chi segna passa ora avanti.",
+        "Il pallone è dentro, la parità è spezzata.",
+        "Arriva la rete per portarsi davanti.",
+        "Il punteggio vede adesso una squadra avanti.",
+        "A segno per prendere il comando.",
+        "Si rompe l'equilibrio, ora c'è chi conduce."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:ritardo-ridotto",
+      "event": "deficit_reduced",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "intent": "Annuncia una riduzione del ritardo con svantaggio ancora presente, senza presumere il divario preciso.",
+      "variants": [
+        "Il gol riduce lo svantaggio.",
+        "Si avvicina nel punteggio, ma insegue ancora.",
+        "La rete rende più piccolo il divario.",
+        "A segno, l'inseguimento continua.",
+        "Il ritardo diminuisce con questo centro.",
+        "Segna e resta in svantaggio.",
+        "Questo gol avvicina agli avversari.",
+        "Accorcia, ma la parità non è raggiunta.",
+        "Una rete in meno da recuperare.",
+        "La squadra si riavvicina con questo gol.",
+        "Il pallone entra, si accorcia il divario.",
+        "È rete per la squadra che insegue.",
+        "Il punteggio resta sfavorevole, ma il ritardo cala.",
+        "Segna, lo svantaggio è adesso più contenuto.",
+        "Una conclusione a segno riduce le distanze.",
+        "C'è il gol che avvicina il pareggio.",
+        "Resta sotto, ma recupera una rete.",
+        "Il divario si riduce sul tabellone.",
+        "La rete accorcia l'inseguimento.",
+        "Questo centro diminuisce il margine da recuperare."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:massimo-vantaggio",
+      "event": "maximum_lead",
+      "requiredFacts": [
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "intent": "Riconosce il nuovo massimo vantaggio della squadra in questa partita, con storia completa.",
+      "variants": [
+        "Il vantaggio sale al massimo della sua partita.",
+        "Mai così avanti in questa gara.",
+        "La rete porta al suo vantaggio più ampio.",
+        "Chi segna raggiunge il suo massimo vantaggio.",
+        "Il gol allarga il vantaggio al suo massimo.",
+        "Questa squadra raggiunge il suo margine più largo.",
+        "È il suo massimo vantaggio nella partita.",
+        "È il gol del suo massimo vantaggio.",
+        "Per chi segna, mai tanto vantaggio in gara.",
+        "Il vantaggio cresce oltre i precedenti della partita.",
+        "Questa rete dà il suo distacco più ampio.",
+        "Mai tanto vantaggio per questa squadra nella partita.",
+        "Segna e tocca il suo massimo vantaggio.",
+        "Ora ha il suo vantaggio più ampio."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:serie-reti",
+      "event": "scoring_run",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "intent": "Descrive la prosecuzione di almeno tre reti consecutive della stessa squadra, senza conteggio esatto o cause dedotte.",
+      "variants": [
+        "Prosegue la serie di gol senza risposta.",
+        "Segna di nuovo la stessa squadra.",
+        "Un'altra rete allunga il parziale.",
+        "La sequenza favorevole trova un nuovo gol.",
+        "È ancora rete nella stessa striscia.",
+        "La serie di centri consecutivi continua.",
+        "Un altro pallone dentro per chi sta segnando.",
+        "Non si interrompe la sequenza di gol.",
+        "Il parziale cresce con questa rete.",
+        "A segno ancora, si prolunga la serie.",
+        "Un centro si aggiunge alla striscia favorevole.",
+        "Continua a segnare la stessa squadra.",
+        "La sequenza senza risposta si allunga.",
+        "Questo gol dà seguito al parziale.",
+        "La stessa squadra trova un'altra rete consecutiva.",
+        "Ancora un centro nella serie senza risposta."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:rigore",
+      "event": "penalty_goal",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Annuncia la trasformazione di un rigore regolamentare confermato, senza dettagli sull’esecuzione.",
+      "variants": [
+        "Il rigore finisce in rete.",
+        "La conclusione dai cinque metri è a segno.",
+        "Trasforma il rigore, il pallone è dentro.",
+        "Il tiro dai cinque metri entra.",
+        "La rete arriva dal tiro di rigore.",
+        "Rigore a segno, palla oltre la linea.",
+        "Si segna sul tiro dai cinque metri.",
+        "Il pallone entra sul rigore.",
+        "Dai cinque metri il pallone entra.",
+        "Trasforma il tiro dai cinque metri.",
+        "Cinque metri, conclusione in rete.",
+        "È dentro la conclusione su rigore.",
+        "Il tiro di rigore supera la linea.",
+        "C'è la rete dai cinque metri.",
+        "A segno il tentativo dai cinque metri.",
+        "Il rigore si chiude con un gol.",
+        "La palla è dentro, rigore realizzato.",
+        "Cinque metri, il pallone è dentro."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:serie-rigori",
+      "event": "shootout_goal",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "intent": "Annuncia soltanto l’esito a segno dell’attuale tiro nella serie, senza dedurre risultato complessivo o vittoria.",
+      "variants": [
+        "Il tentativo della serie finisce in gol.",
+        "A segno questo tiro nella serie.",
+        "Pallone in rete su un tiro della serie.",
+        "Trasforma il rigore della serie.",
+        "Questo tentativo porta una rete nella serie.",
+        "Il tiro della serie va a segno.",
+        "Palla dentro su questo tentativo.",
+        "È realizzato il tentativo della serie.",
+        "Si segna in questo tiro della serie.",
+        "Rete nel tentativo appena concluso.",
+        "Il rigore della serie supera la linea.",
+        "Una trasformazione in questa serie.",
+        "La palla è entrata sul tiro della serie.",
+        "È gol su questo rigore della serie.",
+        "Il tentativo appena eseguito è a segno.",
+        "La serie prosegue con questo tiro a segno.",
+        "Conclusione in rete nella serie dei rigori.",
+        "Il pallone finisce dentro su questo rigore."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:rimbalzo",
+      "event": "goal",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "intent": "Descrive il rimbalzo sull’acqua osservato prima del gol, senza attribuirgli intenzionalità.",
+      "variants": [
+        "Prima il rimbalzo sull'acqua, poi il gol.",
+        "Il pallone entra dopo aver toccato l'acqua.",
+        "Rimbalza sull'acqua e supera la linea.",
+        "La conclusione con rimbalzo finisce in rete.",
+        "Il gol arriva dopo il rimbalzo del pallone.",
+        "Tocco sull'acqua prima della rete.",
+        "È dentro dopo un rimbalzo sull'acqua.",
+        "La palla tocca l'acqua e va in gol.",
+        "Rete sul tiro che ha rimbalzato.",
+        "Tocca l'acqua, rimbalza ed entra in porta."
+      ]
+    },
+    {
+      "id": "v123:azione:goal:superiorita",
+      "event": "goal",
+      "requiredFacts": [
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "intent": "Riconosce una rete in superiorità numerica confermata senza attribuire schema, assist o libertà.",
+      "variants": [
+        "La rete arriva con l'uomo in più.",
+        "Si segna durante la superiorità numerica.",
+        "Pallone dentro nella situazione di superiorità.",
+        "La conclusione in superiorità va a segno.",
+        "È rete con un giocatore in più.",
+        "Il gol nasce nell'attacco in superiorità.",
+        "A segno durante l'uomo in più.",
+        "Il gol arriva nell'azione con superiorità numerica.",
+        "Palla in rete mentre c'è superiorità numerica.",
+        "Il tentativo in superiorità produce il gol."
+      ]
+    }
+  ]
+}

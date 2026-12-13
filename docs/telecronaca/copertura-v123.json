@@ -1,0 +1,2348 @@
+{
+  "schemaVersion": 1,
+  "status": "authorized-recording-plan-only",
+  "recordedNow": 390,
+  "namesRecorded": 477,
+  "plannedNew": 1910,
+  "targetPhrases": 2300,
+  "speakersAfterRecording": {
+    "play_by_play": 1610,
+    "analyst": 690
+  },
+  "approval": {
+    "path": "docs/telecronaca/approvazione-v123.json",
+    "sha256": "c36e1e8e1c5205cef3106bc0e93abfc471491bde83b0675f631c2b7d69382be6",
+    "maximumClips": 1910,
+    "approximateBudgetUsd": 25
+  },
+  "sources": [
+    {
+      "path": "docs/telecronaca/repertorio-v123-azione.json",
+      "sha256": "d0c3e8f3d2ba6e9b479e8e77664200c48e5d231d0351e5ae6ceb590bd916c480",
+      "phrases": 640
+    },
+    {
+      "path": "docs/telecronaca/repertorio-v123-contesto.json",
+      "sha256": "c0f5891a3cafd2843660a488fb87d874ab4ca745ee37295a3a4ec8688e78870f",
+      "phrases": 670
+    },
+    {
+      "path": "docs/telecronaca/repertorio-v123-tecnica.json",
+      "sha256": "6a157bfc8dd273b84410e3dcdc0e02d8c6dbaa2dd7176b848d68839265e5d73c",
+      "phrases": 600
+    }
+  ],
+  "groups": [
+    {
+      "id": "v123:azione:pass:ricezione",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "intent": "Annuncia uno scambio completato con ricezione e identità coerenti, senza aggiungere direzione o vantaggi.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:pass:circolazione",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Riconosce almeno due ricezioni nello stesso possesso, senza presumere ritmo, tattica o pressione.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:pass:cambio-lato",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "intent": "Descrive un passaggio ricevuto oltre l’asse trasversale con spostamento laterale confermato.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:pass:lungo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "intent": "Segnala la distanza geometrica del passaggio ricevuto senza chiamare una controfuga.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:pass:centro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "intent": "Localizza la ricezione nella zona centrale ravvicinata senza attribuire ruolo, marcatura o libertà al destinatario.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:pass:lungo-centro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "intent": "Descrive un servizio lungo ricevuto nella zona centrale ravvicinata, senza presumere ruolo o marcatura.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:pass:perimetro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "intent": "Descrive una ricezione esterna alla zona ravvicinata senza inferire disposizione difensiva o intenzioni.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:pass:circolazione-perimetro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Descrive un ulteriore passaggio del possesso con ricezione sul perimetro, senza inferire velocità o schema.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:pass:ritorno-esterno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "intent": "Descrive esclusivamente il ritorno ricevuto dalla zona ravvicinata all’esterno.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:pass:ritorno-esterno-lungo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception",
+        "pass.longConfirmed"
+      ],
+      "intent": "Descrive uno scarico lungo effettivamente ricevuto sul perimetro dalla zona ravvicinata, senza inventare ragioni tattiche.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:rilascio",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "intent": "Annuncia soltanto il rilascio del tiro, senza anticipare caratteristiche non osservate o risultato.",
+      "variants": 24
+    },
+    {
+      "id": "v123:azione:shot:polso",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "intent": "Riconosce il gesto di polso registrato al rilascio senza dedurre velocità o pericolosità.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:polso-lontano",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Combina gesto di polso e origine lontana del medesimo rilascio, senza qualificarne l’efficacia.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:torsione",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione"
+      ],
+      "intent": "Descrive la torsione del corpo osservata nel gesto senza qualificare la riuscita.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:torsione-ravvicinata",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.torsione",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Descrive la torsione del corpo e la distanza ravvicinata osservate nello stesso tiro.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:beduina",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "intent": "Chiama la beduina confermata dal gesto senza attribuire sorpresa, libertà o esito.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:beduina-ravvicinata",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Combina beduina e posizione ravvicinata confermate al tiro, senza dedurre marcatura o risultato.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:sciarpa",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "intent": "Chiama la sciarpa registrata al rilascio senza dedurne effetto sui difensori o sul portiere.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:sciarpa-ravvicinata",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Combina sciarpa e origine ravvicinata osservate nello stesso tiro, senza anticipare l’esito.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:colonnello",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "intent": "Riconosce il colonnello al rilascio senza aggiungere condizioni della difesa.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:schizzo",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.schizzo"
+      ],
+      "intent": "Riconosce lo schizzo registrato senza dedurre velocità o posizione degli avversari.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:rovesciata",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.rovesciata"
+      ],
+      "intent": "Chiama la rovesciata confermata dal gesto senza giudicare l’efficacia.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:palombella",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease"
+      ],
+      "intent": "Annuncia la palombella confermata al rilascio senza anticipare il superamento del portiere o il gol.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:palombella-lontana",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.lobFlagAtRelease",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Descrive una palombella rilasciata da lontano senza dedurne precisione o stato del portiere.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:ravvicinato",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Segnala la zona ravvicinata del rilascio, senza dedurre libertà, facilità o probabilità di rete.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:mancino-ravvicinato",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.actualCloseRangeOrigin",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Combina origine ravvicinata e mano sinistra osservate nello stesso tiro.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:lontano",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Segnala soltanto l’origine lontana del tiro secondo la soglia osservata.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:destro-lontano",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Combina origine lontana e mano destra osservate nello stesso tiro.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:shot:mancino",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Annuncia il rilascio con il braccio sinistro confermato nello snapshot.",
+      "variants": 12
+    },
+    {
+      "id": "v123:azione:shot:destro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Annuncia il rilascio con il braccio destro confermato nello snapshot.",
+      "variants": 14
+    },
+    {
+      "id": "v123:azione:save:esito-risolto",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "intent": "Annuncia una parata soltanto dopo esito senza gol risolto, senza attribuire presa o respinta.",
+      "variants": 30
+    },
+    {
+      "id": "v123:azione:save:presa",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "intent": "Descrive la palla trattenuta e il possesso del portiere confermato.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:save:respinta",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "intent": "Descrive la respinta confermata, senza attribuire direzione, successiva ricezione o possesso.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:post:contatto",
+      "event": "post",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "intent": "Descrive soltanto il contatto col palo, senza annunciare errore, gol mancato o sorte successiva.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:goal:confermato",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "intent": "Annuncia la rete confermata senza dedurre gesto, punteggio, parata o rilevanza futura.",
+      "variants": 30
+    },
+    {
+      "id": "v123:azione:goal:pareggio",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "intent": "Annuncia il passaggio dallo svantaggio alla parità senza dedurre una rimonta completata da ulteriori reti.",
+      "variants": 22
+    },
+    {
+      "id": "v123:azione:goal:vantaggio",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "intent": "Annuncia la rete che rompe una parità a favore della squadra marcatrice, senza attribuire vittoria o sorpassi da più reti.",
+      "variants": 22
+    },
+    {
+      "id": "v123:azione:goal:ritardo-ridotto",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "intent": "Annuncia una riduzione del ritardo con svantaggio ancora presente, senza presumere il divario preciso.",
+      "variants": 20
+    },
+    {
+      "id": "v123:azione:goal:massimo-vantaggio",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "intent": "Riconosce il nuovo massimo vantaggio della squadra in questa partita, con storia completa.",
+      "variants": 14
+    },
+    {
+      "id": "v123:azione:goal:serie-reti",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "intent": "Descrive la prosecuzione di almeno tre reti consecutive della stessa squadra, senza conteggio esatto o cause dedotte.",
+      "variants": 16
+    },
+    {
+      "id": "v123:azione:goal:rigore",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Annuncia la trasformazione di un rigore regolamentare confermato, senza dettagli sull’esecuzione.",
+      "variants": 18
+    },
+    {
+      "id": "v123:azione:goal:serie-rigori",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "intent": "Annuncia soltanto l’esito a segno dell’attuale tiro nella serie, senza dedurre risultato complessivo o vittoria.",
+      "variants": 18
+    },
+    {
+      "id": "v123:azione:goal:rimbalzo",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "intent": "Descrive il rimbalzo sull’acqua osservato prima del gol, senza attribuirgli intenzionalità.",
+      "variants": 10
+    },
+    {
+      "id": "v123:azione:goal:superiorita",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "intent": "Riconosce una rete in superiorità numerica confermata senza attribuire schema, assist o libertà.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fallo-semplice",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed"
+      ],
+      "intent": "Descrive soltanto il fallo ordinario annunciato, senza causa o sanzione aggiuntiva.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fallo-semplice-quarto",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Fallo ordinario nel quarto periodo confermato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fallo-semplice-due-gol",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "two_goal_gap"
+      ],
+      "intent": "Fallo ordinario con differenza di due reti verificata.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fallo-finale-un-gol",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Colloca il fallo negli ultimi due minuti del quarto periodo con scarto esattamente di una rete.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:fallo-offensivo",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "intent": "Annuncia il fallo offensivo e il possesso assegnato alla squadra avversaria.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fallo-offensivo-quarto",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Fallo offensivo e cambio di possesso nel quarto periodo.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:espulsione",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "intent": "Annuncia l'espulsione temporanea confermata senza presumere l'equilibrio numerico complessivo.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:espulsione-quarto",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Espulsione temporanea nel quarto periodo.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:espulsione-avanti-due",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "score.teamLeading",
+        "two_goal_gap"
+      ],
+      "intent": "Espulsione della squadra attualmente avanti di due reti; nessuna parità numerica dedotta.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:espulsione-finale-un-gol",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Segnala l'esclusione temporanea nel finale con una sola rete di scarto, senza attribuirle un esito.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:secondo-personale",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Riconosce il secondo personale dal tipo evento confermato, senza anticipare altri falli.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:secondo-personale-quarto",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Secondo personale nel quarto periodo.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:terzo-personale",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Annuncia il terzo personale e l'uscita definitiva del giocatore senza deduzioni sul sostituto.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:terzo-personale-quarto",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Terzo personale nel quarto periodo e uscita definitiva del giocatore.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified"
+      ],
+      "intent": "Annuncia il rigore assegnato senza anticipare esecuzione o risultato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato-quarto",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rigore assegnato nel quarto periodo, senza esito anticipato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:rigore-assegnato-due-gol",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "two_goal_gap"
+      ],
+      "intent": "Rigore assegnato con scarto esattamente di due reti, senza prevedere come cambierà.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:rigore-finale-un-gol",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Riconosce rigore, finale effettivo e scarto di una rete; non anticipa pareggio o allungo.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:timeout",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "intent": "Annuncia soltanto il timeout ufficialmente iniziato, senza inventare la richiesta tattica della panchina.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:timeout-quarto",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Timeout ufficialmente iniziato nel quarto periodo.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:timeout-un-gol",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout iniziato con un solo gol di scarto senza dedurre il momento della partita.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:timeout-finale-un-gol",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout nel quarto periodo entro due minuti e con un gol di scarto; nessuna intenzione del tecnico dedotta.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:timeout-finale-avanti-due",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "two_goal_gap",
+        "score.teamLeading"
+      ],
+      "intent": "Timeout richiesto dalla squadra avanti di due reti negli ultimi due minuti del quarto periodo.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:inizio-periodo",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber"
+      ],
+      "intent": "Annuncia l'inizio effettivo del periodo senza numero inventato né situazione di punteggio.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:inizio-periodo-un-gol",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "one_goal_gap"
+      ],
+      "intent": "Inizio periodo con differenza di una rete.",
+      "variants": 6
+    },
+    {
+      "id": "v123:contesto:inizio-periodo-due-gol",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "two_goal_gap"
+      ],
+      "intent": "Inizio periodo con differenza di due reti.",
+      "variants": 6
+    },
+    {
+      "id": "v123:contesto:inizio-quarto-periodo",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Annuncia l'inizio del quarto e ultimo periodo regolamentare; nessun esito finale presunto.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:inizio-quarto-periodo-un-gol",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "final_period",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Inizio del quarto periodo con differenza di una rete.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fine-periodo",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "intent": "Annuncia la fine confermata del periodo e l'intervallo, senza chiudere la partita.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fine-periodo-due-gol",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "two_goal_gap"
+      ],
+      "intent": "Fine periodo e intervallo con differenza di due reti.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fine-periodo-un-gol",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "one_goal_gap"
+      ],
+      "intent": "Fine periodo con differenza verificata di una rete; non deduce chi sia avanti.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw"
+      ],
+      "intent": "Annuncia una partita definitivamente terminata con vincitrice verificata, senza identità non pronunciate o giudizi storici.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria-rigore-parato",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Rigore regolamentare parato dopo esito senza rete confermato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fine-partita-vittoria-rigore-parato-quarto",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rigore regolamentare parato nel quarto periodo dopo esito senza rete confermato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:fine-partita-un-gol",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "one_goal_gap"
+      ],
+      "intent": "Vittoria definitiva per una sola rete, senza attribuire identità o cause.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:fine-partita-due-gol",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "two_goal_gap"
+      ],
+      "intent": "Vittoria definitiva con scarto esattamente di due reti.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fine-partita-pareggio",
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "intent": "Annuncia il pareggio definitivo soltanto quando non seguirà una serie di rigori.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:fine-partita-pareggio-possesso-breve-quarto",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Ultimi secondi del possesso vivo nel quarto periodo, senza anticipare violazione.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:serie-rigori-inizio",
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "intent": "Annuncia l'effettivo avvio della serie di rigori dopo parità regolamentare.",
+      "variants": 18
+    },
+    {
+      "id": "v123:contesto:serie-rigori-gol",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "intent": "Annuncia il singolo tentativo realizzato nella serie senza decretarne l'esito complessivo.",
+      "variants": 18
+    },
+    {
+      "id": "v123:contesto:serie-rigori-parata",
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "intent": "Riconosce la parata sul singolo tentativo della serie, senza decretare la vincitrice.",
+      "variants": 18
+    },
+    {
+      "id": "v123:contesto:serie-rigori-vittoria",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified"
+      ],
+      "intent": "Annuncia la conclusione della serie e la vittoria realmente confermata, senza identità o competizioni inventate.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:serie-rigori-vittoria-un-gol",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified",
+        "one_goal_gap"
+      ],
+      "intent": "Serie definitivamente terminata con differenza di una realizzazione e vincitrice verificata.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "intent": "Annuncia la parata soltanto dopo esito senza gol confermato; non presume presa, qualità o direzione.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:parata-quarto",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata nel quarto periodo dopo esito senza rete confermato.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:parata-presa",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "intent": "Descrive la parata conclusa con palla effettivamente trattenuta dal portiere.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:parata-presa-quarto",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata nel quarto periodo con palla trattenuta.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:parata-respinta",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "intent": "Descrive la respinta osservata dopo esito del tiro senza rete; nessun possessore successivo presunto.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:parata-respinta-quarto",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Parata in respinta nel quarto periodo dopo esito senza rete confermato.",
+      "variants": 8
+    },
+    {
+      "id": "v123:contesto:parata-finale-avanti-un-gol",
+      "event": "save",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap",
+        "score.teamLeading"
+      ],
+      "intent": "Parata nel finale della squadra avanti di una rete; conserva quel margine sul singolo tiro senza prevedere il vincitore.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:possesso-ultimi-secondi",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "intent": "Segnala il possesso vivo sotto la soglia degli ultimi cinque secondi, senza anticipare violazione o tiro.",
+      "variants": 18
+    },
+    {
+      "id": "v123:contesto:intercetto",
+      "event": "interception",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.interceptionConfirmed"
+      ],
+      "intent": "Annuncia l'intercetto nativo con recupero difensivo confermato; non presume che il pallone fosse un passaggio.",
+      "variants": 14
+    },
+    {
+      "id": "v123:contesto:palla-rubata",
+      "event": "steal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed"
+      ],
+      "intent": "Annuncia la palla rubata con possesso difensivo confermato senza descrivere cause, contatti o sviluppi successivi.",
+      "variants": 14
+    },
+    {
+      "id": "v123:contesto:recupero-centroboa",
+      "event": "center_steal",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed",
+        "recovery.centerDuelStealConfirmed"
+      ],
+      "intent": "Descrive soltanto il recupero diretto nel duello del centroboa, senza valutarne forza o regolarità oltre al fatto confermato.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:muro-difensivo",
+      "event": "block",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shot.defenderContactConfirmed",
+        "contact.playerIsOutfieldDefender",
+        "contact.actualDefenderHandOrArmContact"
+      ],
+      "intent": "Annuncia il contatto effettivo di mano o braccio del difensore sul tiro; non presume esito senza rete né cambio di possesso.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:possesso-scaduto",
+      "event": "shot_clock_violation",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "possession.shotClockExpiredConfirmed",
+        "possession.awardedTeamVerified"
+      ],
+      "intent": "Annuncia la scadenza del possesso e l'assegnazione della palla senza inferire tiro, esitazione o decisioni tattiche.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:angolo",
+      "event": "corner_awarded",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "restart.cornerAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia il tiro d'angolo assegnato senza attribuire l'ultimo tocco o promettere una conclusione.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:palla-fuori",
+      "event": "throw_in",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "restart.ballOutConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia la palla uscita e la conseguente rimessa assegnata; non inventa lato, ultimo tocco o identità.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:ripresa-portiere",
+      "event": "goalkeeper_restart",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "restart.goalkeeperThrowAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "intent": "Annuncia la rimessa del portiere assegnata, senza descriverne un'esecuzione ancora non avvenuta.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:cambio-effettuato",
+      "event": "substitution_completed",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "substitution.actualChangeConfirmed",
+        "substitution.teamVerified"
+      ],
+      "intent": "Annuncia soltanto la sostituzione completata, anche al pozzetto, senza presumere che il sostituto sia già in gioco.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:rientro-pozzetto",
+      "event": "player_returned",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "reentry.playerReturnedConfirmed",
+        "reentry.playerIdentityConfirmed"
+      ],
+      "intent": "Annuncia il rientro confermato dal pozzetto, senza affermare parità numerica né che l'entrante fosse personalmente l'espulso.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:espulsioni-simultanee",
+      "event": "simultaneous_exclusions",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanctions.simultaneousExclusionsConfirmed",
+        "sanctions.oneExclusionPerTeam"
+      ],
+      "intent": "Annuncia due esclusioni simultanee, una per squadra, senza dedurre parità numerica o identità individuali.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:ammonizione-simulazione",
+      "event": "simulation_warning",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "sanction.teamYellowCardConfirmed",
+        "sanction.repeatedSimulationConfirmed"
+      ],
+      "intent": "Annuncia il cartellino giallo di squadra per simulazione ripetuta, senza attribuirlo a un individuo.",
+      "variants": 10
+    },
+    {
+      "id": "v123:contesto:vantaggio-concesso",
+      "event": "advantage_played",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "foul.advantageAppliedConfirmed"
+      ],
+      "intent": "Riconosce il vantaggio applicato dall'arbitro senza assegnare attori, motivi o sviluppi futuri.",
+      "variants": 12
+    },
+    {
+      "id": "v123:contesto:serie-rigori-non-realizzato",
+      "event": "shootout_missed",
+      "speaker": "play_by_play",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal"
+      ],
+      "intent": "Annuncia un tentativo della serie terminato senza rete, anche senza rilascio del tiro; non presume fuori, parata o motivo del mancato gol.",
+      "variants": 12
+    },
+    {
+      "id": "v123:tecnica:tiro-standard",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.shot"
+      ],
+      "intent": "Principi del tiro standard osservato; non certifica equilibrio, potenza o precisione dei singoli segmenti.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:polso",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "intent": "Analizza la conclusione di polso tramite principi generali, senza attribuire vantaggi osservati.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:torsione",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "intent": "Principi della rotazione del corpo nel gesto registrato, senza dichiararne efficacia o cause del gol.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:beduina",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "intent": "Commenta la beduina confermata e i riferimenti necessari tirando di spalle.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:sciarpa",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "intent": "Principi della sciarpa osservata, senza inventare libertà, marcatura o intenzioni.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:colonnello",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "intent": "Principi del colonnello dalla postura di nuotata senza affermare controfuga o libertà non verificate.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:schizzo",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "intent": "Descrive lo schizzo e principi del tocco alla superficie, senza affermare un rimbalzo successivo.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:rovesciata",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "intent": "Principi della rovesciata confermata senza ricostruire ricezione, marcatura o vantaggi.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:palombella",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "intent": "Analizza la scelta della parabola, senza affermare salto, anticipo o errore del portiere.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:distanza-ravvicinata",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Principi di scelta e controllo nel tiro ravvicinato verificato; nessuna libertà o pressione inventata.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:distanza-lunga",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Principi del tiro distante verificato senza attribuire potenza, pulizia della visuale o colpa al portiere.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:mano-sinistra",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Mano sinistra verificata al rilascio; non deduce lato di gioco, mano di ricezione o angolo scelto.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:mano-destra",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Mano destra verificata al tiro, senza deduzioni sulla ricezione o sul piazzamento offensivo.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:rimbalzo",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "intent": "Rimbalzo realmente osservato: distingue contatto con acqua da intenzione o errore del portiere.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:tocco-portiere",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperTouchObserved"
+      ],
+      "intent": "Il portiere tocca il tiro poi segnato; non attribuisce presa mancata, errore o deviazione direzionale specifica.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:tocco-difensore",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.defenderTouchObserved"
+      ],
+      "intent": "Contatto del difensore sul tiro confermato, senza ricostruire parte del corpo o deviazione specifica.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:portiere-spostato",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "intent": "Posizione del portiere al rilascio verificata; non deduce uscita, salto, finta o direzione del tiro.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:rigore",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Rete su rigore regolamentare; principi di esecuzione senza inventare angolo, finta o comportamento del portiere.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:pareggio",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "intent": "Rete che ripristina la parità; principi sulle scelte successive senza dichiarare superiorità psicologica.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:sorpasso",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "intent": "Passaggio dalla parità al vantaggio confermato; non chiama rete decisiva o vittoria.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:ritardo-ridotto",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "intent": "Riduzione dello svantaggio confermata, senza affermare parità, rimonta compiuta o divario esatto.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:vantaggio-due",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "lead_extended",
+        "two_goal_gap"
+      ],
+      "intent": "Allungo confermato a due reti; non lo presenta come margine sicuro.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:quarto-periodo",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rete nel quarto periodo verificato; non confonde ultimo periodo con ultimi secondi.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:finale-gara",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "period.isFinalRegulation",
+        "late_game"
+      ],
+      "intent": "Rete negli ultimi due minuti del quarto periodo; niente conto alla rovescia o esito anticipato.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:superiorita",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "intent": "Rete nell’azione nativa di superiorità; principi senza inventare schema, circolazione o difesa.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:tre-gol",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "intent": "Terza rete personale verificata nel match; nessun record, percentuale o leadership statistica dedotta.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:quattro-gol",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_four_goals"
+      ],
+      "intent": "Quarta rete personale verificata; non attribuisce continuità di tiro, primati o confronto con gli avversari.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:cinque-gol",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_five_goals"
+      ],
+      "intent": "Quinta rete personale verificata; non deduce record, precisione, dominio o classifica marcatori.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:parziale",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified",
+        "three_goal_run"
+      ],
+      "intent": "Serie verificata di almeno tre reti senza risposta; non dice esattamente tre né attribuisce cause.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:massimo-vantaggio",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "intent": "Nuovo massimo vantaggio della squadra nella partita completa osservata; non record storico né garanzia di vittoria.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:polso-ravvicinato",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Incrocio gesto di polso e origine ravvicinata; distingue principi generali da esecuzione osservata.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:torsione-lontana",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Incrocio torsione e origine lontana; non certifica forza o correttezza della catena del corpo.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:palombella-portiere-spostato",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "intent": "Palombella con portiere fuori posizione; non dice che abbia saltato o subito una finta.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:rimbalzo-ravvicinato",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Rimbalzo su conclusione ravvicinata; non attribuisce intenzione o sorpresa al portiere.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:timeout-consegne",
+      "event": "timeout",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "intent": "Principi per la pausa ufficiale; non attribuisce istruzioni realmente date o intenzioni alla panchina.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:timeout-finale-stretto",
+      "event": "timeout",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout negli ultimi due minuti con scarto esattamente di una rete; nessuna scelta tattica attribuita.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:intervallo",
+      "event": "period_end",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "intent": "Intervallo confermato con partita non conclusa; principi di preparazione senza bilanci inventati.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:intervallo-scarto-minimo",
+      "event": "period_end",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "one_goal_gap"
+      ],
+      "intent": "Intervallo con una rete di differenza verificata; nessun vincitore, parziale di periodo o dominio dedotto.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:espulsione",
+      "event": "exclusion",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "intent": "Espulsione temporanea confermata; principi per adattarsi senza dedurre numero di effettivi o schema.",
+      "variants": 15
+    },
+    {
+      "id": "v123:tecnica:terzo-personale",
+      "event": "third_personal_foul",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Terzo fallo personale indicato dal tipo nativo; uscita definitiva senza attribuire effetti sul risultato.",
+      "variants": 6
+    },
+    {
+      "id": "v123:tecnica:passaggio-ricezione",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "intent": "Principi della ricezione confermata; voce B solo nella finestra quieta consentita dalla regia e nella stessa catena.",
+      "variants": 14
+    },
+    {
+      "id": "v123:tecnica:passaggio-circolazione",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Più ricezioni nello stesso possesso; principi di circolazione senza certificare velocità o disordine difensivo.",
+      "variants": 14
+    },
+    {
+      "id": "v123:tecnica:passaggio-cambio-lato",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "intent": "Cambio di lato confermato geometricamente; non afferma spostamento difensivo, uomo libero o tiro disponibile.",
+      "variants": 14
+    },
+    {
+      "id": "v123:tecnica:passaggio-lungo",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "intent": "Lancio lungo ricevuto; principi di misura e controllo senza chiamarlo controfuga o vantaggio conquistato.",
+      "variants": 14
+    },
+    {
+      "id": "v123:tecnica:passaggio-centro",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "intent": "Ricezione nella zona centrale ravvicinata verificata; non inventa marcatura, identità di ruolo o libertà.",
+      "variants": 13
+    },
+    {
+      "id": "v123:tecnica:passaggio-perimetro",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "intent": "Ricezione esterna verificata; principi senza dichiarare attacco schierato, pressione o difesa.",
+      "variants": 13
+    },
+    {
+      "id": "v123:tecnica:passaggio-scarico",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "intent": "Ritorno dalla zona ravvicinata all’esterno; non attribuisce difficoltà o intenzioni al passatore.",
+      "variants": 13
+    },
+    {
+      "id": "v123:tecnica:passaggio-lungo-centro",
+      "event": "pass",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "intent": "Lancio lungo ricevuto in zona centrale ravvicinata; non inventa corsa, ruolo o vantaggio.",
+      "variants": 13
+    },
+    {
+      "id": "v123:tecnica:beduina-ravvicinata",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Beduina con origine ravvicinata; principi concreti senza dedurre marcatura o mancato anticipo.",
+      "variants": 9
+    },
+    {
+      "id": "v123:tecnica:sciarpa-ravvicinata",
+      "event": "replay",
+      "speaker": "analyst",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Sciarpa con origine ravvicinata; principi di controllo del braccio senza attribuire qualità all’esecuzione.",
+      "variants": 9
+    }
+  ],
+  "events": [
+    {
+      "event": "advantage_played",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "block",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "center_steal",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "corner_awarded",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "crossbar",
+      "existing": 4,
+      "newPlayByPlay": 0,
+      "newAnalyst": 0
+    },
+    {
+      "event": "deficit_reduced",
+      "existing": 6,
+      "newPlayByPlay": 20,
+      "newAnalyst": 0
+    },
+    {
+      "event": "equalizer",
+      "existing": 9,
+      "newPlayByPlay": 22,
+      "newAnalyst": 0
+    },
+    {
+      "event": "exclusion",
+      "existing": 8,
+      "newPlayByPlay": 36,
+      "newAnalyst": 15
+    },
+    {
+      "event": "goal",
+      "existing": 21,
+      "newPlayByPlay": 50,
+      "newAnalyst": 0
+    },
+    {
+      "event": "goalkeeper_restart",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "interception",
+      "existing": 0,
+      "newPlayByPlay": 14,
+      "newAnalyst": 0
+    },
+    {
+      "event": "lead_change",
+      "existing": 9,
+      "newPlayByPlay": 22,
+      "newAnalyst": 0
+    },
+    {
+      "event": "match_end",
+      "existing": 6,
+      "newPlayByPlay": 30,
+      "newAnalyst": 0
+    },
+    {
+      "event": "match_end_draw",
+      "existing": 4,
+      "newPlayByPlay": 10,
+      "newAnalyst": 0
+    },
+    {
+      "event": "maximum_lead",
+      "existing": 3,
+      "newPlayByPlay": 14,
+      "newAnalyst": 0
+    },
+    {
+      "event": "offensive_foul",
+      "existing": 9,
+      "newPlayByPlay": 20,
+      "newAnalyst": 0
+    },
+    {
+      "event": "ordinary_foul",
+      "existing": 21,
+      "newPlayByPlay": 36,
+      "newAnalyst": 0
+    },
+    {
+      "event": "pass",
+      "existing": 46,
+      "newPlayByPlay": 150,
+      "newAnalyst": 108
+    },
+    {
+      "event": "penalty_awarded",
+      "existing": 8,
+      "newPlayByPlay": 36,
+      "newAnalyst": 0
+    },
+    {
+      "event": "penalty_goal",
+      "existing": 7,
+      "newPlayByPlay": 18,
+      "newAnalyst": 0
+    },
+    {
+      "event": "penalty_saved",
+      "existing": 5,
+      "newPlayByPlay": 16,
+      "newAnalyst": 0
+    },
+    {
+      "event": "period_end",
+      "existing": 5,
+      "newPlayByPlay": 32,
+      "newAnalyst": 30
+    },
+    {
+      "event": "period_start",
+      "existing": 6,
+      "newPlayByPlay": 36,
+      "newAnalyst": 0
+    },
+    {
+      "event": "player_returned",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "post",
+      "existing": 4,
+      "newPlayByPlay": 20,
+      "newAnalyst": 0
+    },
+    {
+      "event": "replay",
+      "existing": 74,
+      "newPlayByPlay": 0,
+      "newAnalyst": 411
+    },
+    {
+      "event": "save",
+      "existing": 28,
+      "newPlayByPlay": 134,
+      "newAnalyst": 0
+    },
+    {
+      "event": "scoring_run",
+      "existing": 3,
+      "newPlayByPlay": 16,
+      "newAnalyst": 0
+    },
+    {
+      "event": "second_personal_foul",
+      "existing": 5,
+      "newPlayByPlay": 16,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shootout_goal",
+      "existing": 4,
+      "newPlayByPlay": 36,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shootout_missed",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shootout_save",
+      "existing": 4,
+      "newPlayByPlay": 18,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shootout_start",
+      "existing": 4,
+      "newPlayByPlay": 18,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shootout_win",
+      "existing": 4,
+      "newPlayByPlay": 20,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shot",
+      "existing": 47,
+      "newPlayByPlay": 220,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shot_beduina",
+      "existing": 1,
+      "newPlayByPlay": 0,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shot_clock_low",
+      "existing": 5,
+      "newPlayByPlay": 28,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shot_clock_violation",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "shot_lob",
+      "existing": 1,
+      "newPlayByPlay": 0,
+      "newAnalyst": 0
+    },
+    {
+      "event": "simulation_warning",
+      "existing": 0,
+      "newPlayByPlay": 10,
+      "newAnalyst": 0
+    },
+    {
+      "event": "simultaneous_exclusions",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "sprint_won",
+      "existing": 5,
+      "newPlayByPlay": 0,
+      "newAnalyst": 0
+    },
+    {
+      "event": "steal",
+      "existing": 0,
+      "newPlayByPlay": 14,
+      "newAnalyst": 0
+    },
+    {
+      "event": "substitution_completed",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "third_personal_foul",
+      "existing": 6,
+      "newPlayByPlay": 20,
+      "newAnalyst": 6
+    },
+    {
+      "event": "throw_in",
+      "existing": 0,
+      "newPlayByPlay": 12,
+      "newAnalyst": 0
+    },
+    {
+      "event": "timeout",
+      "existing": 18,
+      "newPlayByPlay": 46,
+      "newAnalyst": 30
+    }
+  ],
+  "metrics": {
+    "clips": 1910,
+    "spokenCharacters": 95513,
+    "promptAndStyleCharacters": 384193,
+    "publicListPrice": {
+      "checked": "2026-12-12",
+      "usdPer1000Characters": 0.045
+    },
+    "arithmeticSpokenOnlyUsd": 4.2981,
+    "arithmeticPromptAndStyleUsd": 17.2887,
+    "providerEstimate": {
+      "status": "unavailable",
+      "totalUsd": null
+    },
+    "limitation": "Calcolo aritmetico del listino, non preventivo totale garantito né fattura. Nessuna nuova clip prodotta da questo strumento."
+  },
+  "limitations": [
+    "Le 1.910 frasi nuove non sono ancora registrazioni.",
+    "I 174 temi storici non sono tutti implementati dal motore.",
+    "Guardie e unicità sono controllate automaticamente; naturalezza, ridondanze semantiche e pronuncia richiedono revisione editoriale e ascolto."
+  ]
+}

@@ -1,3 +1,11 @@
+## v1.23 — 2.300 frasi registrate, regia e archivio offline
+
+Base main2118074/PR105 unita. Branch `codex/v123-regia-telecronaca`, package1.23.0. Ale ha autorizzato circa25USD:1.910 nuove clip Algieba/Orus importate,2300frasi+477nomi; sorgenti/receipt/jobhandle privati in `/workspace/telecronaca-v123-generazione`, non rigenerare. Cataloghi v123, vecchi390+477 eoriginalev015 immutati. [Produzione](telecronaca/generazione-v123.json), [verifiche](verifiche/v123/README.md), [rapporto](versioni/v123-regia-archivio-telecronaca.md). La produzione incontrò il saldo esaurito:109vecchi job rifiutati al dispatch sono stati recuperati dopo che Ale ha ricaricato, preservando tutti gli output riusciti.
+
+Regia: argomenti/varianti meno recenti, gol distinti protetti dal limite di famiglia, una sola analisi per catena nel tempo effettivo del replay, preferenza al gesto documentato. Quattordici eventi nativi nuovi, sempre osservativi. Archivio IndexedDB128MiB + RAM12MiB compressi/24MiB PCM; prepare soltanto scarica, warm legge locale. Test archivio2777MP3/duegiri offline e integrazione2328clip PASS; RNG1551,14corpi,70calls/148640tri invariati. Demo circa81s,23clip nuove, scena scritta. Report ASR distingue campioni e revisioni, non è ascolto umano.
+
+La CI finale, i numeri dopo le rifiniture di dizione e lo stato merge vanno letti dalla PR dell’ultimoSHA. Nessun merge/deploy. Non ripartire da v0.50 né riaprire grafica/rig/IA. Restano ascolto lungo/pronunce/iPhone, altri agganci tattici/statistici/competizioni; niente nuove clip senza consenso e niente fatti dedotti dal testo.
+
 ## v1.22 — repertorio registrato e cache offline
 
 Base e5b0adb / PR #104, ramo `codex/v122-telecronaca-repertorio`. Ale ha autorizzato 300 nuove clip (239 A / 61 B), tutte prodotte una volta/importate; 390 frasi registrate e 477 nomi riusati. [Rapporto](versioni/v122-telecronaca-repertorio.md), [misure per fase](verifiche/v122/README.md), [consenso](telecronaca/approvazione-v122.json), [produzione](telecronaca/generazione-v122.json). Vecchie 90 e JSON v0.15 intatti; nessun cambiamento a gioco/IA/controlli/grafica.

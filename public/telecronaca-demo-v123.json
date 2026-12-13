@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 1,
+  "edition": "v123",
+  "kind": "scripted-listening-demo",
+  "recordedMatch": false,
+  "description": "Scena dimostrativa scritta. Fatti e conteggi sono fixture esplicite; non è il resoconto di una partita.",
+  "plan": "docs/telecronaca/piano-audio-v123.json",
+  "planSha256": "160031761b4693260de6346e2c9eb44185704510569cf9dd9f3006776145a271",
+  "manifest": "src/telecronaca/dati/audio-v123.json",
+  "manifestSha256": "b44f29185fdbe8748327bb282436980dd519f49eb419559f5e7494c19f54e072",
+  "audioModifiedByThisScript": false,
+  "duration": 80.884,
+  "spokenDuration": 54.384,
+  "cues": [
+    {
+      "sceneId": "lancio-centro",
+      "sceneTitle": "Un lancio lungo trova il centro",
+      "chainId": "demo-lancio-centro",
+      "clipId": "w7v123_v123_azione_pass_lungo_centro_01",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il lancio lungo trova ricezione sotto porta.",
+      "context": {
+        "phase": "live",
+        "quietAnalysisAllowed": true
+      },
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "fixtureFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c6552fba04b6cf02cd0f/clips/w7v123_v123_azione_pass_lungo_centro_01.mp3",
+      "duration": 2.16,
+      "bytes": 26252,
+      "sha256": "93f7a77ccb129b35ce8a67462b1c07d4481d71843fb355398da7ebef603117e1",
+      "start": 0,
+      "end": 2.16,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "lancio-centro",
+      "sceneTitle": "Un lancio lungo trova il centro",
+      "chainId": "demo-lancio-centro",
+      "clipId": "w7v123_v123_tecnica_passaggio_lungo_centro_01",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il lancio lungo arriva davanti alla porta, con una ricezione nella zona centrale.",
+      "context": {
+        "phase": "live",
+        "quietAnalysisAllowed": true
+      },
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "fixtureFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/35ed8f764cdfbaa7532a/clips/w7v123_v123_tecnica_passaggio_lungo_centro_01.mp3",
+      "duration": 3.672,
+      "bytes": 44396,
+      "sha256": "8978d60e3380c36ac02fe2d893a98d504fa706e77cee09953549e13b8e116552",
+      "start": 3.76,
+      "end": 7.432,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "scarico",
+      "sceneTitle": "La palla torna fuori",
+      "chainId": "demo-scarico",
+      "clipId": "w7v123_v123_azione_pass_ritorno_esterno_02",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Si torna fuori, il compagno riceve.",
+      "context": {
+        "phase": "live",
+        "quietAnalysisAllowed": true
+      },
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "fixtureFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c6552fba04b6cf02cd0f/clips/w7v123_v123_azione_pass_ritorno_esterno_02.mp3",
+      "duration": 1.992,
+      "bytes": 24236,
+      "sha256": "27edba670de1ae75f7b576dc7e24ff4a27313d9f164e1c1aed7ef7732d282e32",
+      "start": 8.632,
+      "end": 10.624,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "scarico",
+      "sceneTitle": "La palla torna fuori",
+      "chainId": "demo-scarico",
+      "clipId": "w7v123_v123_tecnica_passaggio_scarico_01",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "La palla torna fuori: chi riceve deve farsi trovare con il braccio libero.",
+      "context": {
+        "phase": "live",
+        "quietAnalysisAllowed": true
+      },
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "fixtureFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/35ed8f764cdfbaa7532a/clips/w7v123_v123_tecnica_passaggio_scarico_01.mp3",
+      "duration": 3.048,
+      "bytes": 36908,
+      "sha256": "3450650ea260c0d9ab791b83cef8974f2710410c0c803838a336920c7c1c9a20",
+      "start": 12.224,
+      "end": 15.272,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "colonnello",
+      "sceneTitle": "Tiro, gol e replay del colonnello",
+      "chainId": "demo-colonnello",
+      "clipId": "w7v123_v123_azione_shot_colonnello_01",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Prova il tiro in colonnello.",
+      "context": {
+        "phase": "live"
+      },
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "fixtureFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_shot_colonnello_01.mp3",
+      "duration": 1.392,
+      "bytes": 17036,
+      "sha256": "9f07816624d6a52246a26cba7c6e97e6cfb44042504a657590ba5d7828ff7377",
+      "start": 16.472,
+      "end": 17.864,
+      "gapAfter": 0.5
+    },
+    {
+      "sceneId": "colonnello",
+      "sceneTitle": "Tiro, gol e replay del colonnello",
+      "chainId": "demo-colonnello",
+      "clipId": "w7v123_v123_azione_goal_confermato_01",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il pallone è entrato, gol.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "fixtureFacts": [
+        "goal.confirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_goal_confermato_01.mp3",
+      "duration": 1.464,
+      "bytes": 17900,
+      "sha256": "7f27d9cfc88ae26925cebfa91a6076c58a3ab6f69eaf9a3134b810dfd81f7934",
+      "start": 18.364,
+      "end": 19.828,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "colonnello",
+      "sceneTitle": "Tiro, gol e replay del colonnello",
+      "chainId": "demo-colonnello",
+      "clipId": "w7v123_v123_tecnica_colonnello_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+      "context": {
+        "phase": "replay",
+        "replayId": "demo-colonnello"
+      },
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "fixtureFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/758e06720e98539535cc/clips/w7v123_v123_tecnica_colonnello_01.mp3",
+      "duration": 3.312,
+      "bytes": 40076,
+      "sha256": "76d6cb733fa99feb02f32fe71cdeebd13a8a8467ae3a509b77900befb5bb7141",
+      "start": 21.428,
+      "end": 24.74,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "sciarpa",
+      "sceneTitle": "Tiro, gol e replay della sciarpa",
+      "chainId": "demo-sciarpa",
+      "clipId": "w7v123_v123_azione_shot_sciarpa_01",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Prova una sciarpa verso la porta.",
+      "context": {
+        "phase": "live"
+      },
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "fixtureFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.sciarpa"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c6552fba04b6cf02cd0f/clips/w7v123_v123_azione_shot_sciarpa_01.mp3",
+      "duration": 1.632,
+      "bytes": 19916,
+      "sha256": "a92ea1cbe27c073ea9f34ccaa3441a00b80de1e04017b003fe023879b413ae76",
+      "start": 25.94,
+      "end": 27.572,
+      "gapAfter": 0.5
+    },
+    {
+      "sceneId": "sciarpa",
+      "sceneTitle": "Tiro, gol e replay della sciarpa",
+      "chainId": "demo-sciarpa",
+      "clipId": "w7v123_v123_azione_goal_confermato_02",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La palla finisce dentro la porta.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "fixtureFacts": [
+        "goal.confirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_goal_confermato_02.mp3",
+      "duration": 1.944,
+      "bytes": 23660,
+      "sha256": "6d568cd0685dec9632c96e62a8bd84e29010a306832bda3a1826eb1c431b4943",
+      "start": 28.072,
+      "end": 30.016,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "sciarpa",
+      "sceneTitle": "Tiro, gol e replay della sciarpa",
+      "chainId": "demo-sciarpa",
+      "clipId": "w7v123_v123_tecnica_sciarpa_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nella sciarpa, il pallone segue il movimento del braccio intorno al corpo.",
+      "context": {
+        "phase": "replay",
+        "replayId": "demo-sciarpa"
+      },
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "fixtureFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/f3668730ab10e8bb1b0f/clips/w7v123_v123_tecnica_sciarpa_01.mp3",
+      "duration": 3.048,
+      "bytes": 36908,
+      "sha256": "1ce8374fe3aa56f6f0f7e4b6bcf4afe98d06a95e519ebd66f23de9b965b69380",
+      "start": 31.616,
+      "end": 34.664,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "beduina",
+      "sceneTitle": "Tiro, gol e replay della beduina",
+      "chainId": "demo-beduina",
+      "clipId": "w7v123_v123_azione_shot_beduina_01",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Parte una beduina verso la porta.",
+      "context": {
+        "phase": "live"
+      },
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "fixtureFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.beduina"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c6552fba04b6cf02cd0f/clips/w7v123_v123_azione_shot_beduina_01.mp3",
+      "duration": 1.728,
+      "bytes": 21068,
+      "sha256": "ac7cfda296978f8be9ee8faf5697b33e82a3ceca626216038e3401dc493448e5",
+      "start": 35.864,
+      "end": 37.592,
+      "gapAfter": 0.5
+    },
+    {
+      "sceneId": "beduina",
+      "sceneTitle": "Tiro, gol e replay della beduina",
+      "chainId": "demo-beduina",
+      "clipId": "w7v123_v123_azione_goal_confermato_03",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "C'è il gol su questa conclusione.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "fixtureFacts": [
+        "goal.confirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_goal_confermato_03.mp3",
+      "duration": 1.944,
+      "bytes": 23660,
+      "sha256": "93c22d8f5390fca983b27c31a6feef7f3137fc13bc1fd51da2d3057a0004c8ee",
+      "start": 38.092,
+      "end": 40.036,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "beduina",
+      "sceneTitle": "Tiro, gol e replay della beduina",
+      "chainId": "demo-beduina",
+      "clipId": "w7v123_v123_tecnica_beduina_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nella beduina, la porta va localizzata prima di completare il gesto.",
+      "context": {
+        "phase": "replay",
+        "replayId": "demo-beduina"
+      },
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "fixtureFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/f3668730ab10e8bb1b0f/clips/w7v123_v123_tecnica_beduina_01.mp3",
+      "duration": 3.12,
+      "bytes": 37772,
+      "sha256": "0fdace09f12971fa5e15d149cb645baadce41da92425f4f955e4ca251d1b123f",
+      "start": 41.636,
+      "end": 44.756,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "parata-timeout",
+      "sceneTitle": "Una parata, poi la pausa della panchina",
+      "chainId": "demo-parata",
+      "clipId": "w7v123_v123_azione_save_presa_01",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La parata termina col pallone trattenuto.",
+      "context": {
+        "phase": "live"
+      },
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "fixtureFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_save_presa_01.mp3",
+      "duration": 2.04,
+      "bytes": 24812,
+      "sha256": "97a810acbd0b7755b581c340ca1c9890b92b3a5a4ff05d92c46034ec37801c6c",
+      "start": 45.956,
+      "end": 47.996,
+      "gapAfter": 0.5
+    },
+    {
+      "sceneId": "parata-timeout",
+      "sceneTitle": "Una parata, poi la pausa della panchina",
+      "chainId": "demo-timeout",
+      "clipId": "w7v123_v123_contesto_timeout_01",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Timeout, si ferma il gioco.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "fixtureFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c87824214d5a170e74e3/clips/w7v123_v123_contesto_timeout_01.mp3",
+      "duration": 1.368,
+      "bytes": 16748,
+      "sha256": "3218aa053ffebaa8523c91b5e7bfa7b31452e244e7682c523d7c12508b8bdf12",
+      "start": 48.496,
+      "end": 49.864,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "parata-timeout",
+      "sceneTitle": "Una parata, poi la pausa della panchina",
+      "chainId": "demo-timeout",
+      "clipId": "w7v123_v123_tecnica_timeout_consegne_01",
+      "event": "timeout",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel timeout, poche parole precise aiutano più di tante indicazioni tutte insieme.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "fixtureFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/35ed8f764cdfbaa7532a/clips/w7v123_v123_tecnica_timeout_consegne_01.mp3",
+      "duration": 3.792,
+      "bytes": 45836,
+      "sha256": "2e9f8c8de9dc8e3409dcab83757d012db716202c5ab68f37690c9eb6b8ba2546",
+      "start": 51.464,
+      "end": 55.256,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "tripletta",
+      "sceneTitle": "Un terzo gol personale nella scena scritta",
+      "chainId": "demo-tripletta",
+      "clipId": "w7v123_v123_azione_goal_confermato_04",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Segna, il tiro è in rete.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "fixtureFacts": [
+        "goal.confirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_goal_confermato_04.mp3",
+      "duration": 1.632,
+      "bytes": 19916,
+      "sha256": "a2b4e1ba004639cae85b2a7301dd9fff6c349758925a3ac786f15dddf4345f71",
+      "start": 56.456,
+      "end": 58.088,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "tripletta",
+      "sceneTitle": "Un terzo gol personale nella scena scritta",
+      "chainId": "demo-tripletta",
+      "clipId": "w7v123_v123_tecnica_tre_gol_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Con questa conclusione arriva la tripletta: tre reti personali nella partita.",
+      "context": {
+        "phase": "replay",
+        "replayId": "demo-tripletta"
+      },
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "fixtureFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/5d83c2d7e28a749d62db/clips/w7v123_v123_tecnica_tre_gol_01.mp3",
+      "duration": 3.624,
+      "bytes": 43820,
+      "sha256": "b539149345c7da488b0482636bab06adc7b11ca47fea9c8dc42abedcb6aa08cc",
+      "start": 59.688,
+      "end": 63.312,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "polso",
+      "sceneTitle": "Tiro, gol e replay del polso",
+      "chainId": "demo-polso",
+      "clipId": "w7v123_v123_azione_shot_polso_01",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il tiro viene via di polso.",
+      "context": {
+        "phase": "live"
+      },
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "fixtureFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.polso"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c6552fba04b6cf02cd0f/clips/w7v123_v123_azione_shot_polso_01.mp3",
+      "duration": 1.44,
+      "bytes": 17612,
+      "sha256": "8f6708efbbb319f111e813d5ecc9d3ee39e6f221db0264b996c72a95e14bf019",
+      "start": 64.512,
+      "end": 65.952,
+      "gapAfter": 0.5
+    },
+    {
+      "sceneId": "polso",
+      "sceneTitle": "Tiro, gol e replay del polso",
+      "chainId": "demo-polso",
+      "clipId": "w7v123_v123_azione_goal_confermato_05",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È gol, il pallone è passato.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "fixtureFacts": [
+        "goal.confirmed"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/a287d2995aaed6abe3a0/clips/w7v123_v123_azione_goal_confermato_05.mp3",
+      "duration": 2.064,
+      "bytes": 25100,
+      "sha256": "2f1c53df7e0dd36c8d3d92cc6b7b9e30d3602b6894b425db2bbc591130ae8d7f",
+      "start": 66.452,
+      "end": 68.516,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "polso",
+      "sceneTitle": "Tiro, gol e replay del polso",
+      "chainId": "demo-polso",
+      "clipId": "w7v123_v123_tecnica_polso_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel colpo di polso, il controllo delle dita completa la spinta.",
+      "context": {
+        "phase": "replay",
+        "replayId": "demo-polso"
+      },
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "fixtureFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/f3668730ab10e8bb1b0f/clips/w7v123_v123_tecnica_polso_01.mp3",
+      "duration": 3.504,
+      "bytes": 42380,
+      "sha256": "c7d71b45fa6f87413a0f80f9122e5654938bdf5a55e8d8304b1b1932422c291f",
+      "start": 70.116,
+      "end": 73.62,
+      "gapAfter": 1.2
+    },
+    {
+      "sceneId": "intervallo",
+      "sceneTitle": "La pausa fra i periodi",
+      "chainId": "demo-intervallo",
+      "clipId": "w7v123_v123_contesto_fine_periodo_01",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fine del periodo, si va all'intervallo.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "fixtureFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/c87824214d5a170e74e3/clips/w7v123_v123_contesto_fine_periodo_01.mp3",
+      "duration": 1.776,
+      "bytes": 21644,
+      "sha256": "4706fe2b4f1045420bf9cdbd134d1eb75007705bf8179e5e969b68a285c388d1",
+      "start": 74.82,
+      "end": 76.596,
+      "gapAfter": 1.6
+    },
+    {
+      "sceneId": "intervallo",
+      "sceneTitle": "La pausa fra i periodi",
+      "chainId": "demo-intervallo",
+      "clipId": "w7v123_v123_tecnica_intervallo_12",
+      "event": "period_end",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "La pausa dà modo di riprendere fiato prima che torni il pallone.",
+      "context": {
+        "phase": "pause"
+      },
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "fixtureFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "url": "./audio/telecronaca/v123/lotti/35ed8f764cdfbaa7532a/clips/w7v123_v123_tecnica_intervallo_12.mp3",
+      "duration": 2.688,
+      "bytes": 32588,
+      "sha256": "91bc14a901b5412f61ed77f6401b0909316792528a8e02fb58d13f5122148f07",
+      "start": 78.196,
+      "end": 80.884,
+      "gapAfter": 0
+    }
+  ]
+}

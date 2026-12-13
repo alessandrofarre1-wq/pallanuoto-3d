@@ -1,0 +1,2348 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "status": "diagnostic-review-required",
+  "planSha256": "160031761b4693260de6346e2c9eb44185704510569cf9dd9f3006776145a271",
+  "phrasesSha256": "8b3762ac85ed50d6dcbffdb5aab253c313e926e60c8f41ad80718d6aa42d10a3",
+  "scope": {
+    "newBatchClips": 1910,
+    "mainControlSamples": 50,
+    "mainControlDistinctEventTypes": 43,
+    "additionalTechnicalSamplesWithinMainControl": 7,
+    "separateInitialSamples": 2,
+    "totalDistinctSampledClips": 52,
+    "all1910Transcribed": false,
+    "asrInput": "Singole clip WAV originali; nessun concatenato usato per questo controllo"
+  },
+  "normalization": {
+    "unicode": "NFKC",
+    "case": "casefold",
+    "apostrophes": "Rimossi; elisioni separate l/d ricongiunte prudentemente",
+    "punctuation": "Ignorata come separatore",
+    "numbers": "Cardinali italiani zero–dieci equivalenti a 0–10; non un/una",
+    "accentsPreservedForMatch": true,
+    "accentFoldedMatch": "Seconda misura ortografica separata, non modifica match",
+    "lexicalDifferencesRemoved": false,
+    "alignment": "SequenceMatcher(autojunk=False)"
+  },
+  "summary": {
+    "mainControlCompleted": 50,
+    "normalizedMatches": 41,
+    "normalizedDifferences": 9,
+    "accentFoldedMatches": 42,
+    "differencePlanIndices": [
+      501,
+      576,
+      1002,
+      686,
+      949,
+      993,
+      1222,
+      1246,
+      1385
+    ],
+    "highListeningPriorityPlanIndices": [
+      993
+    ],
+    "mainControlOriginalWavDurationSeconds": 99.93,
+    "mainControlImportedMp3DurationSeconds": 102.888,
+    "separateInitialCompleted": 2,
+    "separateInitialNormalizedMatches": 2
+  },
+  "transcriptPatternChecks": {
+    "checkedIntroductionMarkers": [
+      "come richiesto",
+      "ecco la trascrizione",
+      "leggi solo il testo",
+      "senza preambolo",
+      "voce naturale",
+      "parole al minuto",
+      "telecronaca italiana"
+    ],
+    "unexpectedIntroductionCandidates": [],
+    "consecutiveRepeatedSequencesOfAtLeastThreeTokens": [],
+    "note": "Controlli sul solo testo riconosciuto. Le aggiunte brevi restano nelle differenze e non sono eliminate come riempitivi."
+  },
+  "samples": [
+    {
+      "planIndex": 129,
+      "clipId": "w7v123_v123_azione_pass_circolazione_perimetro_10",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "expected": "Un altro compagno riceve sul perimetro.",
+      "transcript": "Un altro compagno riceve sul perimetro",
+      "normalizedExpected": "un altro compagno riceve sul perimetro",
+      "normalizedTranscript": "un altro compagno riceve sul perimetro",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.86,
+        "sha256": "caf4d81180a02aad2230d8da7e1770a337021eba3a623e3f6dac1db417f216d3"
+      },
+      "importedMp3DurationSeconds": 1.92,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 260,
+      "clipId": "w7v123_v123_azione_shot_colonnello_07",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.colonnello"
+      ],
+      "expected": "Colonnello, il tiro è partito.",
+      "transcript": "Colonnello, il tiro è partito",
+      "normalizedExpected": "colonnello il tiro è partito",
+      "normalizedTranscript": "colonnello il tiro è partito",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.43,
+        "sha256": "434294049755ddebef290def8691f050529c3e3e1e0ca5424a3a85c51a034be8"
+      },
+      "importedMp3DurationSeconds": 1.488,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 437,
+      "clipId": "w7v123_v123_azione_save_respinta_18",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "expected": "Una respinta impedisce la rete.",
+      "transcript": "Una respinta impedisce la rete",
+      "normalizedExpected": "una respinta impedisce la rete",
+      "normalizedTranscript": "una respinta impedisce la rete",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.38,
+        "sha256": "9adb37b02b1fb656a762b95c6f78f55f1ba050b25156e913e66b6a4ebad38991"
+      },
+      "importedMp3DurationSeconds": 1.44,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 450,
+      "clipId": "w7v123_v123_azione_post_contatto_11",
+      "event": "post",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.actualGoalFrameContact",
+        "contact.correctGoalFramePart"
+      ],
+      "expected": "Il pallone tocca il montante.",
+      "transcript": "Il pallone tocca il montante",
+      "normalizedExpected": "il pallone tocca il montante",
+      "normalizedTranscript": "il pallone tocca il montante",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.44,
+        "sha256": "fe90797c4ff3a509b85ea87a95119eea4a0be91b6e2b68e47d81080fd7c5dc2e"
+      },
+      "importedMp3DurationSeconds": 1.488,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 485,
+      "clipId": "w7v123_v123_azione_goal_confermato_26",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed"
+      ],
+      "expected": "È rete al termine di questo tentativo.",
+      "transcript": "È rete al termine di questo tentativo",
+      "normalizedExpected": "è rete al termine di questo tentativo",
+      "normalizedTranscript": "è rete al termine di questo tentativo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.93,
+        "sha256": "66ee3152c0af13a22d5470da686ba3f624aa2b6fad7be5e0bb9bf3a86b895890"
+      },
+      "importedMp3DurationSeconds": 1.992,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 501,
+      "clipId": "w7v123_v123_azione_goal_pareggio_12",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "expected": "Questa conclusione riporta il pareggio.",
+      "transcript": "Questa conclusione riporta al pareggio",
+      "normalizedExpected": "questa conclusione riporta il pareggio",
+      "normalizedTranscript": "questa conclusione riporta al pareggio",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            3,
+            4
+          ],
+          "transcriptTokenRange": [
+            3,
+            4
+          ],
+          "expectedTokens": [
+            "il"
+          ],
+          "transcriptTokens": [
+            "al"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "article-preposition-substitution",
+        "listeningPriority": "medium",
+        "note": "Il riconoscimento sostituisce «il» con «al». Differenza lessicale reale nel testo ASR; il significato sportivo resta vicino, ma non è una coincidenza esatta. Serve ascolto per attribuire lo scarto ad audio o riconoscimento."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.81,
+        "sha256": "64cbb80a6d058391d4c5ebc2df625af3f3071797250df9c45a3e2bc14102ffc5"
+      },
+      "importedMp3DurationSeconds": 1.872,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 523,
+      "clipId": "w7v123_v123_azione_goal_vantaggio_12",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "expected": "Va davanti grazie a questo gol.",
+      "transcript": "Va davanti grazie a questo gol",
+      "normalizedExpected": "va davanti grazie a questo gol",
+      "normalizedTranscript": "va davanti grazie a questo gol",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.38,
+        "sha256": "4c25c9faf72f1132350c28c97091c0391e6d6327de725adf84e7291a67072c40"
+      },
+      "importedMp3DurationSeconds": 1.44,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 544,
+      "clipId": "w7v123_v123_azione_goal_ritardo_ridotto_11",
+      "event": "deficit_reduced",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "expected": "Il pallone entra, si accorcia il divario.",
+      "transcript": "Il pallone entra, si accorcia il divario",
+      "normalizedExpected": "il pallone entra si accorcia il divario",
+      "normalizedTranscript": "il pallone entra si accorcia il divario",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.98,
+        "sha256": "5fe6d32ed5c25f6ef15dffc249a64c27652146d3e90eacd706ba4c5d4e61742a"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 561,
+      "clipId": "w7v123_v123_azione_goal_massimo_vantaggio_08",
+      "event": "maximum_lead",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "expected": "È il gol del suo massimo vantaggio.",
+      "transcript": "È il gol del suo massimo vantaggio",
+      "normalizedExpected": "è il gol del suo massimo vantaggio",
+      "normalizedTranscript": "è il gol del suo massimo vantaggio",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.77,
+        "sha256": "424bd6a02a60d060f882e7ca161ede8562cc85b27e24a3d298aad941a5de0780"
+      },
+      "importedMp3DurationSeconds": 1.824,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 576,
+      "clipId": "w7v123_v123_azione_goal_serie_reti_09",
+      "event": "scoring_run",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "full_history",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "expected": "Il parziale cresce con questa rete.",
+      "transcript": "E il parziale cresce con questa rete",
+      "normalizedExpected": "il parziale cresce con questa rete",
+      "normalizedTranscript": "e il parziale cresce con questa rete",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "insert",
+          "expectedTokenRange": [
+            0,
+            0
+          ],
+          "transcriptTokenRange": [
+            0,
+            1
+          ],
+          "expectedTokens": [],
+          "transcriptTokens": [
+            "e"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "added-conjunction",
+        "listeningPriority": "low",
+        "note": "Il testo ASR aggiunge una «E» iniziale. È un connettivo, non una frase introduttiva estranea; non viene eliminato dalla normalizzazione."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.78,
+        "sha256": "72b9cace1551da33983c03cf9fe3a033b070f662deaaf382c6f5845ef86d8c7a"
+      },
+      "importedMp3DurationSeconds": 1.848,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 593,
+      "clipId": "w7v123_v123_azione_goal_rigore_10",
+      "event": "penalty_goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "expected": "Trasforma il tiro dai cinque metri.",
+      "transcript": "Trasforma il tiro dai cinque metri",
+      "normalizedExpected": "trasforma il tiro dai 5 metri",
+      "normalizedTranscript": "trasforma il tiro dai 5 metri",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.45,
+        "sha256": "4e5df653d405548dc80a006953fa6f58a429614ecdeb4b71c9027aaefcdea49a"
+      },
+      "importedMp3DurationSeconds": 1.512,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1002,
+      "clipId": "w7v123_v123_contesto_serie_rigori_gol_01",
+      "event": "shootout_goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsGoal"
+      ],
+      "expected": "Dentro, è gol nella serie.",
+      "transcript": "Dentro e gol nella serie",
+      "normalizedExpected": "dentro è gol nella serie",
+      "normalizedTranscript": "dentro e gol nella serie",
+      "match": false,
+      "accentFoldedMatch": true,
+      "differenceOperations": [
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            1,
+            2
+          ],
+          "transcriptTokenRange": [
+            1,
+            2
+          ],
+          "expectedTokens": [
+            "è"
+          ],
+          "transcriptTokens": [
+            "e"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "accent-orthography",
+        "listeningPriority": "low",
+        "note": "L’unico scarto scritto è «è»/«e». Il confronto secondario senza accenti coincide; il risultato non prova da solo come sia stata pronunciata la vocale."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.69,
+        "sha256": "5eebbac963a34d9100ae6c2ca5b1580954302334da0a43024ed28d34097bca3a"
+      },
+      "importedMp3DurationSeconds": 1.752,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 658,
+      "clipId": "w7v123_v123_contesto_fallo_semplice_due_gol_03",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed",
+        "two_goal_gap"
+      ],
+      "expected": "Fallo semplice con due gol di scarto.",
+      "transcript": "Fallo semplice con due gol di scarto",
+      "normalizedExpected": "fallo semplice con 2 gol di scarto",
+      "normalizedTranscript": "fallo semplice con 2 gol di scarto",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.92,
+        "sha256": "9276f6655c676ab16315d65df06ce6a6e624ddaf5c04315d77644185a9568125"
+      },
+      "importedMp3DurationSeconds": 1.968,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 686,
+      "clipId": "w7v123_v123_contesto_fallo_offensivo_quarto_01",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "expected": "Controfallo nel quarto periodo.",
+      "transcript": "Contro fallo nel quarto periodo",
+      "normalizedExpected": "controfallo nel quarto periodo",
+      "normalizedTranscript": "contro fallo nel quarto periodo",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            0,
+            1
+          ],
+          "transcriptTokenRange": [
+            0,
+            2
+          ],
+          "expectedTokens": [
+            "controfallo"
+          ],
+          "transcriptTokens": [
+            "contro",
+            "fallo"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "compound-word-tokenization",
+        "listeningPriority": "low",
+        "note": "«Controfallo» è riconosciuto come «Contro fallo». La separazione grafica è compatibile con lo stesso termine sportivo, ma il confronto rigoroso conserva lo scarto."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.62,
+        "sha256": "82c9db055f36476e47f16d96dfc1a734d2733792dd7a4a22e1629972dcb94203"
+      },
+      "importedMp3DurationSeconds": 1.68,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 721,
+      "clipId": "w7v123_v123_contesto_espulsione_finale_un_gol_02",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "expected": "Un gol di differenza, c'è un'esclusione nel finale.",
+      "transcript": "Un gol di differenza, c'è un'esclusione nel finale",
+      "normalizedExpected": "un gol di differenza cè unesclusione nel finale",
+      "normalizedTranscript": "un gol di differenza cè unesclusione nel finale",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.3,
+        "sha256": "c2b30db2841e134d2ad201938c8b0b9c53da9192f8975e5dcdd662a0cd8cdcc7"
+      },
+      "importedMp3DurationSeconds": 2.352,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 740,
+      "clipId": "w7v123_v123_contesto_secondo_personale_quarto_01",
+      "event": "second_personal_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "expected": "Secondo personale nel quarto tempo.",
+      "transcript": "Secondo personale nel quarto tempo",
+      "normalizedExpected": "secondo personale nel quarto tempo",
+      "normalizedTranscript": "secondo personale nel quarto tempo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.9,
+        "sha256": "2a89f47395353962ea72b00178b1471d981a9ed3511e6b20b166b6af14f61d7b"
+      },
+      "importedMp3DurationSeconds": 1.968,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 761,
+      "clipId": "w7v123_v123_contesto_terzo_personale_quarto_04",
+      "event": "third_personal_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "expected": "Esce definitivamente nel quarto tempo.",
+      "transcript": "Esce definitivamente nel quarto tempo",
+      "normalizedExpected": "esce definitivamente nel quarto tempo",
+      "normalizedTranscript": "esce definitivamente nel quarto tempo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.22,
+        "sha256": "f05f7e868aa342fcdc9d29ab173155f7fc84352d8f1575ab165f739f7d7185c4"
+      },
+      "importedMp3DurationSeconds": 2.28,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 786,
+      "clipId": "w7v123_v123_contesto_rigore_assegnato_due_gol_03",
+      "event": "penalty_awarded",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "penalty.officiallyAwarded",
+        "penalty.attackingTeamAndVictimVerified",
+        "two_goal_gap"
+      ],
+      "expected": "Si andrà ai cinque metri sul divario di due.",
+      "transcript": "Si andrà ai cinque metri sul divario di due",
+      "normalizedExpected": "si andrà ai 5 metri sul divario di 2",
+      "normalizedTranscript": "si andrà ai 5 metri sul divario di 2",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.98,
+        "sha256": "a796a8e0b9302a5f7c53926ae536b9a21ef2741c1c2eff780dbeb875d4b0f6b3"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 842,
+      "clipId": "w7v123_v123_contesto_timeout_finale_avanti_due_03",
+      "event": "timeout",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "two_goal_gap",
+        "score.teamLeading"
+      ],
+      "expected": "Chi è avanti chiede pausa negli ultimi due minuti.",
+      "transcript": "Chi è avanti chiede pausa negli ultimi due minuti",
+      "normalizedExpected": "chi è avanti chiede pausa negli ultimi 2 minuti",
+      "normalizedTranscript": "chi è avanti chiede pausa negli ultimi 2 minuti",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.97,
+        "sha256": "db05053e2042c2cc1ea68cc1a52c238552a3be756afeddd342eae17f9692b116"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 868,
+      "clipId": "w7v123_v123_contesto_inizio_periodo_due_gol_05",
+      "event": "period_start",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "period.newPeriodStarted",
+        "period.actualNumber",
+        "two_goal_gap"
+      ],
+      "expected": "È partito il tempo con due gol di differenza.",
+      "transcript": "È partito il tempo con due gol di differenza",
+      "normalizedExpected": "è partito il tempo con 2 gol di differenza",
+      "normalizedTranscript": "è partito il tempo con 2 gol di differenza",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.98,
+        "sha256": "9dd9d08e888c25a9c935eac4ec068bea454a019ff37fde5b669d648788b96fe6"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 917,
+      "clipId": "w7v123_v123_contesto_fine_periodo_un_gol_12",
+      "event": "period_end",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "one_goal_gap"
+      ],
+      "expected": "Il periodo si ferma sul divario minimo.",
+      "transcript": "Il periodo si ferma sul divario minimo",
+      "normalizedExpected": "il periodo si ferma sul divario minimo",
+      "normalizedTranscript": "il periodo si ferma sul divario minimo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.11,
+        "sha256": "633885523224bfc35ff0e38880e8337ecec93e70bf60ef0941b26a4616705b9e"
+      },
+      "importedMp3DurationSeconds": 2.16,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 949,
+      "clipId": "w7v123_v123_contesto_fine_partita_un_gol_08",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "one_goal_gap"
+      ],
+      "expected": "La gara è chiusa: successo di misura.",
+      "transcript": "La gara è chiusa a successo di Misurà",
+      "normalizedExpected": "la gara è chiusa successo di misura",
+      "normalizedTranscript": "la gara è chiusa a successo di misurà",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "insert",
+          "expectedTokenRange": [
+            4,
+            4
+          ],
+          "transcriptTokenRange": [
+            4,
+            5
+          ],
+          "expectedTokens": [],
+          "transcriptTokens": [
+            "a"
+          ]
+        },
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            6,
+            7
+          ],
+          "transcriptTokenRange": [
+            7,
+            8
+          ],
+          "expectedTokens": [
+            "misura"
+          ],
+          "transcriptTokens": [
+            "misurà"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "added-word-and-stress-spelling",
+        "listeningPriority": "medium",
+        "note": "Il riconoscimento aggiunge «a» e scrive «Misurà» al posto di «misura». Possibile errore ASR su pausa e accento, senza conferma di un difetto nell’audio; ascolto raccomandato."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.55,
+        "sha256": "c9315c61606e39e001b7704af5b4923957f4898a63d5e881aa5d4821e68da846"
+      },
+      "importedMp3DurationSeconds": 1.608,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 934,
+      "clipId": "w7v123_v123_contesto_fine_partita_vittoria_rigore_parato_quarto_01",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty",
+        "final_period",
+        "period.isFinalRegulation"
+      ],
+      "expected": "Rigore parato nel quarto periodo.",
+      "transcript": "Rigore parato nel quarto periodo",
+      "normalizedExpected": "rigore parato nel quarto periodo",
+      "normalizedTranscript": "rigore parato nel quarto periodo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.6,
+        "sha256": "0d0a1a842b225836a17b3a00c0dceeb6def1f5c90add2f116ca1af436087c53d"
+      },
+      "importedMp3DurationSeconds": 1.656,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 969,
+      "clipId": "w7v123_v123_contesto_fine_partita_pareggio_06",
+      "event": "match_end_draw",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "match.regulationEnded",
+        "score.isLevel",
+        "match.drawOrRegulationScopeExplicit",
+        "match.noShootoutWillFollow"
+      ],
+      "expected": "Si chiude in equilibrio il punteggio.",
+      "transcript": "Si chiude in equilibrio il punteggio",
+      "normalizedExpected": "si chiude in equilibrio il punteggio",
+      "normalizedTranscript": "si chiude in equilibrio il punteggio",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.79,
+        "sha256": "766f4fba6d3686dc93742d8fa9ead054ecb22f61847bf8597afc8638a673063e"
+      },
+      "importedMp3DurationSeconds": 1.848,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1126,
+      "clipId": "w7v123_v123_contesto_possesso_ultimi_secondi_05",
+      "event": "shot_clock_low",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "game.livePlay",
+        "shotClock.positiveAndBelowConfiguredThreshold"
+      ],
+      "expected": "Si avvicina la scadenza del possesso.",
+      "transcript": "Si avvicina la scadenza del possesso",
+      "normalizedExpected": "si avvicina la scadenza del possesso",
+      "normalizedTranscript": "si avvicina la scadenza del possesso",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.11,
+        "sha256": "4ae0f16a5d2d5c511124095213ec9037521a62ccf33545b5fc12db40dda7a23a"
+      },
+      "importedMp3DurationSeconds": 2.16,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 993,
+      "clipId": "w7v123_v123_contesto_serie_rigori_inizio_10",
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "expected": "Il confronto continua con i rigori.",
+      "transcript": "Il confronto continua qui di Gorini",
+      "normalizedExpected": "il confronto continua con i rigori",
+      "normalizedTranscript": "il confronto continua qui di gorini",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            3,
+            6
+          ],
+          "transcriptTokenRange": [
+            3,
+            6
+          ],
+          "expectedTokens": [
+            "con",
+            "i",
+            "rigori"
+          ],
+          "transcriptTokens": [
+            "qui",
+            "di",
+            "gorini"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "phrase-substitution-needs-listening",
+        "listeningPriority": "high",
+        "note": "«con i rigori» diventa «qui di Gorini» nel testo ASR. È lo scarto lessicale più rilevante del campione; ascoltare la clip prima di decidere se l’errore appartenga al riconoscimento o alla registrazione."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.35,
+        "sha256": "8a0b1eabdd0632e1b859de4193e756ba961bf2b23565825d7ff749cc6c0d3a8f"
+      },
+      "importedMp3DurationSeconds": 1.416,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1029,
+      "clipId": "w7v123_v123_contesto_serie_rigori_parata_10",
+      "event": "shootout_save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal",
+        "shootout.goalkeeperSaveConfirmed"
+      ],
+      "expected": "Il portiere nega questa trasformazione.",
+      "transcript": "Il portiere nega questa trasformazione",
+      "normalizedExpected": "il portiere nega questa trasformazione",
+      "normalizedTranscript": "il portiere nega questa trasformazione",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.98,
+        "sha256": "a2a13f3008db32d3a72d83c38c231332f91736d85ebf2b0e2aab77a5593e4fad"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1048,
+      "clipId": "w7v123_v123_contesto_serie_rigori_vittoria_un_gol_01",
+      "event": "shootout_win",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.seriesTerminated",
+        "shootout.winnerVerified",
+        "one_goal_gap"
+      ],
+      "expected": "Un gol di differenza decide la serie.",
+      "transcript": "Un gol di differenza decide la serie",
+      "normalizedExpected": "un gol di differenza decide la serie",
+      "normalizedTranscript": "un gol di differenza decide la serie",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.61,
+        "sha256": "bb89b019a0a044135445429ef879ce891fcf183250569d7ea4fe864358ab5d33"
+      },
+      "importedMp3DurationSeconds": 1.68,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1147,
+      "clipId": "w7v123_v123_contesto_intercetto_08",
+      "event": "interception",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.interceptionConfirmed"
+      ],
+      "expected": "Il difensore intercetta e controlla.",
+      "transcript": "Il difensore intercetta e controlla",
+      "normalizedExpected": "il difensore intercetta e controlla",
+      "normalizedTranscript": "il difensore intercetta e controlla",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.71,
+        "sha256": "a0a5d13e9a93e1585c27bb695f373967666c5c11e42d98563d7cc325bc914542"
+      },
+      "importedMp3DurationSeconds": 1.776,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1161,
+      "clipId": "w7v123_v123_contesto_palla_rubata_08",
+      "event": "steal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed"
+      ],
+      "expected": "Il difensore si prende il possesso.",
+      "transcript": "Il difensore si prende il possesso",
+      "normalizedExpected": "il difensore si prende il possesso",
+      "normalizedTranscript": "il difensore si prende il possesso",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.46,
+        "sha256": "d5a602f8c4d072dc9088f6370ee2c84e28d4485c6cb0d6747704d83e1dca4d3a"
+      },
+      "importedMp3DurationSeconds": 1.512,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1174,
+      "clipId": "w7v123_v123_contesto_recupero_centroboa_07",
+      "event": "center_steal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.stealConfirmed",
+        "recovery.centerDuelStealConfirmed"
+      ],
+      "expected": "Recupero difensivo sul pallone del centroboa.",
+      "transcript": "Recupero difensivo sul pallone del centroboa",
+      "normalizedExpected": "recupero difensivo sul pallone del centroboa",
+      "normalizedTranscript": "recupero difensivo sul pallone del centroboa",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.08,
+        "sha256": "c5df8a370844163fedb5ab1f3a912041029308634621482e789a507caaff12ee"
+      },
+      "importedMp3DurationSeconds": 2.136,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1186,
+      "clipId": "w7v123_v123_contesto_muro_difensivo_07",
+      "event": "block",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.defenderContactConfirmed",
+        "contact.playerIsOutfieldDefender",
+        "contact.actualDefenderHandOrArmContact"
+      ],
+      "expected": "C'è un tocco del difensore sul tiro.",
+      "transcript": "C'è un tocco del difensore sul tiro",
+      "normalizedExpected": "cè un tocco del difensore sul tiro",
+      "normalizedTranscript": "cè un tocco del difensore sul tiro",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.58,
+        "sha256": "6b271c0db33d3cadc45694a8f5206e368f8320a1aade1b5afbbaf86088a0795e"
+      },
+      "importedMp3DurationSeconds": 1.632,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1198,
+      "clipId": "w7v123_v123_contesto_possesso_scaduto_07",
+      "event": "shot_clock_violation",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "possession.shotClockExpiredConfirmed",
+        "possession.awardedTeamVerified"
+      ],
+      "expected": "Il tempo dell'attacco è terminato.",
+      "transcript": "Il tempo dell'attacco è terminato",
+      "normalizedExpected": "il tempo dellattacco è terminato",
+      "normalizedTranscript": "il tempo dellattacco è terminato",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.62,
+        "sha256": "1feae649940dc4eafdfb714e04fc52925eeed112d4f733d17b370f1ddde7dd97"
+      },
+      "importedMp3DurationSeconds": 1.68,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1210,
+      "clipId": "w7v123_v123_contesto_angolo_07",
+      "event": "corner_awarded",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "restart.cornerAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "expected": "Tiro d'angolo per la squadra in attacco.",
+      "transcript": "Tiro d'angolo per la squadra in attacco",
+      "normalizedExpected": "tiro dangolo per la squadra in attacco",
+      "normalizedTranscript": "tiro dangolo per la squadra in attacco",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.47,
+        "sha256": "4f3506abac90eed2e5db0c6a502e3431d14088c5d9d24e41668a00faf1056e90"
+      },
+      "importedMp3DurationSeconds": 1.536,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1222,
+      "clipId": "w7v123_v123_contesto_palla_fuori_07",
+      "event": "throw_in",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "restart.ballOutConfirmed",
+        "restart.teamVerified"
+      ],
+      "expected": "Il pallone esce, si ripartirà con una rimessa.",
+      "transcript": "Il pallone esce e si ripartirà con una rimessa",
+      "normalizedExpected": "il pallone esce si ripartirà con una rimessa",
+      "normalizedTranscript": "il pallone esce e si ripartirà con una rimessa",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "insert",
+          "expectedTokenRange": [
+            3,
+            3
+          ],
+          "transcriptTokenRange": [
+            3,
+            4
+          ],
+          "expectedTokens": [],
+          "transcriptTokens": [
+            "e"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "added-conjunction",
+        "listeningPriority": "low",
+        "note": "Il testo ASR aggiunge «e» tra le due proposizioni. Nessuna frase aggiuntiva lunga o istruzione di lettura rilevata; la parola aggiunta resta uno scarto."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.92,
+        "sha256": "f517d4ebec768b334ff79c1bbd6a0e087165ef98aaca5b762057e08d28996792"
+      },
+      "importedMp3DurationSeconds": 1.968,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1234,
+      "clipId": "w7v123_v123_contesto_ripresa_portiere_07",
+      "event": "goalkeeper_restart",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "restart.goalkeeperThrowAwardedConfirmed",
+        "restart.teamVerified"
+      ],
+      "expected": "Palla al portiere per rimetterla in gioco.",
+      "transcript": "Palla al portiere per rimetterla in gioco",
+      "normalizedExpected": "palla al portiere per rimetterla in gioco",
+      "normalizedTranscript": "palla al portiere per rimetterla in gioco",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.63,
+        "sha256": "d54ba186759f654f70815933e23a0d671d11c9d783cf66203a544cd7a6ca3285"
+      },
+      "importedMp3DurationSeconds": 1.68,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1246,
+      "clipId": "w7v123_v123_contesto_cambio_effettuato_07",
+      "event": "substitution_completed",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "substitution.actualChangeConfirmed",
+        "substitution.teamVerified"
+      ],
+      "expected": "La sostituzione è fatta.",
+      "transcript": "La sostituzione fatta",
+      "normalizedExpected": "la sostituzione è fatta",
+      "normalizedTranscript": "la sostituzione fatta",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "delete",
+          "expectedTokenRange": [
+            2,
+            3
+          ],
+          "transcriptTokenRange": [
+            2,
+            2
+          ],
+          "expectedTokens": [
+            "è"
+          ],
+          "transcriptTokens": []
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "omitted-copula",
+        "listeningPriority": "medium",
+        "note": "Il riconoscimento omette «è». Il testo atteso e quello riconosciuto non coincidono; l’ASR da solo non stabilisce se la vocale manchi anche nell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.06,
+        "sha256": "0bca16373030dd83f57ada51d9601c84bbf2439736f56931849373f40e4bf86b"
+      },
+      "importedMp3DurationSeconds": 1.128,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1258,
+      "clipId": "w7v123_v123_contesto_rientro_pozzetto_07",
+      "event": "player_returned",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "reentry.playerReturnedConfirmed",
+        "reentry.playerIdentityConfirmed"
+      ],
+      "expected": "Rientra un uomo per la squadra.",
+      "transcript": "Rientra un uomo per la squadra",
+      "normalizedExpected": "rientra un uomo per la squadra",
+      "normalizedTranscript": "rientra un uomo per la squadra",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.18,
+        "sha256": "5bcbdb4cb6955b111793f7c55df344bf93b996bf7031f1809959e1e64e174024"
+      },
+      "importedMp3DurationSeconds": 1.248,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1270,
+      "clipId": "w7v123_v123_contesto_espulsioni_simultanee_07",
+      "event": "simultaneous_exclusions",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "sanctions.simultaneousExclusionsConfirmed",
+        "sanctions.oneExclusionPerTeam"
+      ],
+      "expected": "Due giocatori esclusi, uno per parte.",
+      "transcript": "Due giocatori esclusi, uno per parte",
+      "normalizedExpected": "2 giocatori esclusi 1 per parte",
+      "normalizedTranscript": "2 giocatori esclusi 1 per parte",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.82,
+        "sha256": "b3fcd8a3263ed71bbe070f8ef43381c1903b28c8f1f5a7713fbca8c208951c81"
+      },
+      "importedMp3DurationSeconds": 1.872,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1281,
+      "clipId": "w7v123_v123_contesto_ammonizione_simulazione_06",
+      "event": "simulation_warning",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "sanction.teamYellowCardConfirmed",
+        "sanction.repeatedSimulationConfirmed"
+      ],
+      "expected": "La squadra riceve il giallo per simulazione.",
+      "transcript": "La squadra riceve il giallo per simulazione",
+      "normalizedExpected": "la squadra riceve il giallo per simulazione",
+      "normalizedTranscript": "la squadra riceve il giallo per simulazione",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.06,
+        "sha256": "c21f691b0b6ee5f7660e095285e4215ee97ac62848dd34660ed3f703c64beee1"
+      },
+      "importedMp3DurationSeconds": 2.112,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1292,
+      "clipId": "w7v123_v123_contesto_vantaggio_concesso_07",
+      "event": "advantage_played",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "foul.advantageAppliedConfirmed"
+      ],
+      "expected": "L'arbitro accorda il vantaggio sull'azione.",
+      "transcript": "L'arbitro accorda il vantaggio sull'azione",
+      "normalizedExpected": "larbitro accorda il vantaggio sullazione",
+      "normalizedTranscript": "larbitro accorda il vantaggio sullazione",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.74,
+        "sha256": "6811bcb5ebddbd5264e5a3aef7fd87b2a7982bfb1f47060c1700ccc8f6acd449"
+      },
+      "importedMp3DurationSeconds": 1.8,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1304,
+      "clipId": "w7v123_v123_contesto_serie_rigori_non_realizzato_07",
+      "event": "shootout_missed",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.currentAttemptResolvedAsNoGoal"
+      ],
+      "expected": "Non c'è la realizzazione nella serie.",
+      "transcript": "Non c'è la realizzazione nella serie",
+      "normalizedExpected": "non cè la realizzazione nella serie",
+      "normalizedTranscript": "non cè la realizzazione nella serie",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.97,
+        "sha256": "83d2112678774465d7a861b166d2eabcd2b3dc6f128087340d7556e04162772a"
+      },
+      "importedMp3DurationSeconds": 2.04,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1515,
+      "clipId": "w7v123_v123_tecnica_rimbalzo_11",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "expected": "La palla incontra l'acqua: il portiere deve restare pronto anche vicino alla superficie.",
+      "transcript": "La palla incontra l'acqua, il portiere deve restare pronto anche vicino alla superficie",
+      "normalizedExpected": "la palla incontra lacqua il portiere deve restare pronto anche vicino alla superficie",
+      "normalizedTranscript": "la palla incontra lacqua il portiere deve restare pronto anche vicino alla superficie",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.83,
+        "sha256": "a13671f0540789ef18d4bfd040a487f3fb9c7679b0581c5baf6e846fff00ad4d"
+      },
+      "importedMp3DurationSeconds": 3.888,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1355,
+      "clipId": "w7v123_v123_tecnica_beduina_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "expected": "Nella beduina, la porta va localizzata prima di completare il gesto.",
+      "transcript": "Nella beduina la porta va localizzata prima di completare il gesto",
+      "normalizedExpected": "nella beduina la porta va localizzata prima di completare il gesto",
+      "normalizedTranscript": "nella beduina la porta va localizzata prima di completare il gesto",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.05,
+        "sha256": "92bebed4906f8dce724745a8705fe3c4ee2ed82e0879e3864203ab6fd2e35b60"
+      },
+      "importedMp3DurationSeconds": 3.12,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1370,
+      "clipId": "w7v123_v123_tecnica_sciarpa_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "expected": "Nella sciarpa, il pallone segue il movimento del braccio intorno al corpo.",
+      "transcript": "Nella sciarpa il pallone segue il movimento del braccio intorno al corpo",
+      "normalizedExpected": "nella sciarpa il pallone segue il movimento del braccio intorno al corpo",
+      "normalizedTranscript": "nella sciarpa il pallone segue il movimento del braccio intorno al corpo",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.98,
+        "sha256": "3ef5bb1e957f058361913e0bfce13a1093c91ed403316a0fa96fe452bf6dd2c9"
+      },
+      "importedMp3DurationSeconds": 3.048,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1385,
+      "clipId": "w7v123_v123_tecnica_colonnello_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "expected": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+      "transcript": "Nel coloniello il tiro deve trovare spazio nella posizione di nuotata",
+      "normalizedExpected": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+      "normalizedTranscript": "nel coloniello il tiro deve trovare spazio nella posizione di nuotata",
+      "match": false,
+      "accentFoldedMatch": false,
+      "differenceOperations": [
+        {
+          "operation": "replace",
+          "expectedTokenRange": [
+            1,
+            2
+          ],
+          "transcriptTokenRange": [
+            1,
+            2
+          ],
+          "expectedTokens": [
+            "colonnello"
+          ],
+          "transcriptTokens": [
+            "coloniello"
+          ]
+        }
+      ],
+      "transcriptOnlyAssessment": {
+        "category": "technical-term-spelling-needs-listening",
+        "listeningPriority": "medium",
+        "note": "Il termine tecnico «colonnello» è trascritto «coloniello». Possibile difficoltà del riconoscitore sul lessico specialistico; non viene normalizzata come equivalenza e richiede ascolto."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.91,
+        "sha256": "6067f4acad8d2eb09ff0429cd5920d9b47faa33795689211dca5e5bbd14ec0ca"
+      },
+      "importedMp3DurationSeconds": 2.976,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1415,
+      "clipId": "w7v123_v123_tecnica_rovesciata_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "expected": "Nella rovesciata, il corpo deve preparare un tiro verso la porta alle spalle.",
+      "transcript": "Nella rovesciata il corpo deve preparare un tiro verso la porta alle spalle",
+      "normalizedExpected": "nella rovesciata il corpo deve preparare un tiro verso la porta alle spalle",
+      "normalizedTranscript": "nella rovesciata il corpo deve preparare un tiro verso la porta alle spalle",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.45,
+        "sha256": "b4a0f4fd98d3cb08e221fe5cce46ae57d528056378d77c9b8bc835bfd472adde"
+      },
+      "importedMp3DurationSeconds": 3.504,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1325,
+      "clipId": "w7v123_v123_tecnica_polso_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "expected": "Nel colpo di polso, il controllo delle dita completa la spinta.",
+      "transcript": "Nel colpo di polso il controllo delle dita completa la spinta",
+      "normalizedExpected": "nel colpo di polso il controllo delle dita completa la spinta",
+      "normalizedTranscript": "nel colpo di polso il controllo delle dita completa la spinta",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.45,
+        "sha256": "1fef0e68849fb43c494b29660b74162ca2bfb422a5da25b9e3b8d174cab7dfa5"
+      },
+      "importedMp3DurationSeconds": 3.504,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1430,
+      "clipId": "w7v123_v123_tecnica_palombella_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "expected": "Nella palombella, dosare l'altezza deve andare insieme al controllo della profondità.",
+      "transcript": "Nella palombella dosare l'altezza deve andare insieme al controllo della profondità",
+      "normalizedExpected": "nella palombella dosare laltezza deve andare insieme al controllo della profondità",
+      "normalizedTranscript": "nella palombella dosare laltezza deve andare insieme al controllo della profondità",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.74,
+        "sha256": "59e12ebdcec77de6c0642b55684dc47c304154621fec7de70f7c25d06f2a3518"
+      },
+      "importedMp3DurationSeconds": 3.792,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1505,
+      "clipId": "w7v123_v123_tecnica_rimbalzo_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "expected": "Qui il pallone incontra l'acqua prima di completare il percorso verso la rete.",
+      "transcript": "Qui il pallone incontra l'acqua prima di completare il percorso verso la rete",
+      "normalizedExpected": "qui il pallone incontra lacqua prima di completare il percorso verso la rete",
+      "normalizedTranscript": "qui il pallone incontra lacqua prima di completare il percorso verso la rete",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 3.33,
+        "sha256": "1f595a4127df4c2fb4933ca7e54f6a40ed78eb5344b460f823544778c1ae95df"
+      },
+      "importedMp3DurationSeconds": 3.384,
+      "manualListeningCompletedByThisAudit": false
+    }
+  ],
+  "separateInitialSamples": [
+    {
+      "planIndex": 370,
+      "clipId": "w7v123_v123_azione_save_esito_risolto_01",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal"
+      ],
+      "expected": "Il portiere ferma il tentativo a rete.",
+      "transcript": "Il portiere ferma il tentativo a rete",
+      "normalizedExpected": "il portiere ferma il tentativo a rete",
+      "normalizedTranscript": "il portiere ferma il tentativo a rete",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 1.6,
+        "sha256": "14a49abf702309b80504e461fa3027abac0d621de9783f6f921d39b4a971f7e0"
+      },
+      "importedMp3DurationSeconds": 1.656,
+      "manualListeningCompletedByThisAudit": false
+    },
+    {
+      "planIndex": 1310,
+      "clipId": "w7v123_v123_tecnica_tiro_standard_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.shot"
+      ],
+      "expected": "Nel tiro classico, le gambe devono sostenere il lavoro del braccio.",
+      "transcript": "Nel tiro classico le gambe devono sostenere il lavoro del braccio",
+      "normalizedExpected": "nel tiro classico le gambe devono sostenere il lavoro del braccio",
+      "normalizedTranscript": "nel tiro classico le gambe devono sostenere il lavoro del braccio",
+      "match": true,
+      "accentFoldedMatch": true,
+      "differenceOperations": [],
+      "transcriptOnlyAssessment": {
+        "category": "normalized-text-match",
+        "listeningPriority": "none",
+        "note": "Testo ASR coincidente dopo le sole normalizzazioni dichiarate; non è una certificazione dell’audio."
+      },
+      "inputAudio": {
+        "kind": "original-production-wav",
+        "durationSeconds": 2.86,
+        "sha256": "b0e48175b60fc6ce6a1ef8279c9c51c6b69e24c7506260b283ccaa3f3ce8e8a7"
+      },
+      "importedMp3DurationSeconds": 2.928,
+      "manualListeningCompletedByThisAudit": false
+    }
+  ],
+  "limitations": [
+    "Il controllo riguarda 50 nuovi campioni, più due iniziali separati: non tutte le 1.910 nuove registrazioni.",
+    "Uno scarto ASR può dipendere dal riconoscimento o dall’audio. Questo audit non ha eseguito ascolto umano e non attribuisce automaticamente il difetto alla clip.",
+    "Non certifica emozione, identità della voce, pronuncia o naturalezza complessiva; nessuna rigenerazione è stata eseguita da questo audit.",
+    "Gli audio e i testi approvati sono invariati. URL, identificativi dei job e dati degli account restano negli artefatti privati e non sono inclusi qui."
+  ],
+  "lastFollowUpDate": "2026-12-13",
+  "followUpStatus": "three-targeted-repairs-match-two-asr-models-one-partial-requires-listening",
+  "baselineSummaryPreserved": true,
+  "independentReview": {
+    "sampleCount": 9,
+    "asrModel": "fal-ai/wizper",
+    "audioScope": "Registrazioni iniziali, prima delle quattro ripetizioni mirate",
+    "normalizedMatches": 2,
+    "normalizedDifferences": 7,
+    "samples": [
+      {
+        "planIndex": 501,
+        "clipId": "w7v123_v123_azione_goal_pareggio_12",
+        "expected": "Questa conclusione riporta il pareggio.",
+        "initialTranscript": "Questa conclusione riporta al pareggio",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Questa conclusione riporta al pareggio.",
+          "normalizedExpected": "questa conclusione riporta il pareggio",
+          "normalizedTranscript": "questa conclusione riporta al pareggio",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "replace",
+              "expectedTokens": [
+                "il"
+              ],
+              "transcriptTokens": [
+                "al"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "nessuna rigenerazione: piccola variante lessicale, nucleo sportivo invariato",
+        "note": "«il»/«al» non cambia il fatto del pareggio. Le trascrizioni restano diverse dal testo approvato e non sono convertite in match.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 576,
+        "clipId": "w7v123_v123_azione_goal_serie_reti_09",
+        "expected": "Il parziale cresce con questa rete.",
+        "initialTranscript": "E il parziale cresce con questa rete",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "E il Partiale cresce con questa rete.",
+          "normalizedExpected": "il parziale cresce con questa rete",
+          "normalizedTranscript": "e il partiale cresce con questa rete",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "insert",
+              "expectedTokens": [],
+              "transcriptTokens": [
+                "e"
+              ]
+            },
+            {
+              "operation": "replace",
+              "expectedTokens": [
+                "parziale"
+              ],
+              "transcriptTokens": [
+                "partiale"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "nessuna rigenerazione: piccola variante lessicale, nucleo sportivo invariato",
+        "note": "L’aggiunta di «E» non cambia il fatto della serie di reti. Il secondo ASR scrive anche «Partiale»: la trascrizione è conservata integralmente, senza normalizzarla in «parziale».",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 1002,
+        "clipId": "w7v123_v123_contesto_serie_rigori_gol_01",
+        "expected": "Dentro, è gol nella serie.",
+        "initialTranscript": "Dentro e gol nella serie",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Dentro è gol nella serie.",
+          "normalizedExpected": "dentro è gol nella serie",
+          "normalizedTranscript": "dentro è gol nella serie",
+          "match": true,
+          "differenceOperations": [],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "nessuna rigenerazione: variante ortografica o segmentazione del riconoscitore",
+        "note": "La seconda trascrizione coincide dopo la normalizzazione rigorosa; la differenza iniziale resta nel rapporto di base.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 686,
+        "clipId": "w7v123_v123_contesto_fallo_offensivo_quarto_01",
+        "expected": "Controfallo nel quarto periodo.",
+        "initialTranscript": "Contro fallo nel quarto periodo",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Controfallo nel quarto periodo.",
+          "normalizedExpected": "controfallo nel quarto periodo",
+          "normalizedTranscript": "controfallo nel quarto periodo",
+          "match": true,
+          "differenceOperations": [],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "nessuna rigenerazione: variante ortografica o segmentazione del riconoscitore",
+        "note": "La seconda trascrizione coincide dopo la normalizzazione rigorosa; la differenza iniziale resta nel rapporto di base.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 949,
+        "clipId": "w7v123_v123_contesto_fine_partita_un_gol_08",
+        "expected": "La gara è chiusa: successo di misura.",
+        "initialTranscript": "La gara è chiusa a successo di Misurà",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "La gara è chiusa a successo di misura.",
+          "normalizedExpected": "la gara è chiusa successo di misura",
+          "normalizedTranscript": "la gara è chiusa a successo di misura",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "insert",
+              "expectedTokens": [],
+              "transcriptTokens": [
+                "a"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "una ripetizione mirata di dizione, stesso testo e voce",
+        "note": "Due trascrizioni hanno inserito una parola dopo «chiusa»; richiesta una pausa più chiara senza cambiare il testo.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 993,
+        "clipId": "w7v123_v123_contesto_serie_rigori_inizio_10",
+        "expected": "Il confronto continua con i rigori.",
+        "initialTranscript": "Il confronto continua qui di Gorini",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Il confronto continua qui di Corì.",
+          "normalizedExpected": "il confronto continua con i rigori",
+          "normalizedTranscript": "il confronto continua qui di corì",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "replace",
+              "expectedTokens": [
+                "con",
+                "i",
+                "rigori"
+              ],
+              "transcriptTokens": [
+                "qui",
+                "di",
+                "corì"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "una ripetizione mirata di dizione, stesso testo e voce",
+        "note": "Due riconoscitori hanno alterato «con i rigori»; richiesta un’articolazione più distinta della stessa frase.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 1222,
+        "clipId": "w7v123_v123_contesto_palla_fuori_07",
+        "expected": "Il pallone esce, si ripartirà con una rimessa.",
+        "initialTranscript": "Il pallone esce e si ripartirà con una rimessa",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Il pallone esce e si ripartirà con una rimessa.",
+          "normalizedExpected": "il pallone esce si ripartirà con una rimessa",
+          "normalizedTranscript": "il pallone esce e si ripartirà con una rimessa",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "insert",
+              "expectedTokens": [],
+              "transcriptTokens": [
+                "e"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "nessuna rigenerazione: piccola variante lessicale, nucleo sportivo invariato",
+        "note": "Il connettivo «e» non cambia il fatto dell’uscita e della rimessa. È comunque una parola aggiunta nei testi ASR e resta uno scarto.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 1246,
+        "clipId": "w7v123_v123_contesto_cambio_effettuato_07",
+        "expected": "La sostituzione è fatta.",
+        "initialTranscript": "La sostituzione fatta",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "La sostituzione fatta.",
+          "normalizedExpected": "la sostituzione è fatta",
+          "normalizedTranscript": "la sostituzione fatta",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "delete",
+              "expectedTokens": [
+                "è"
+              ],
+              "transcriptTokens": []
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "una ripetizione mirata di dizione, stesso testo e voce",
+        "note": "Due trascrizioni hanno omesso la copula «è»; richiesta un’articolazione esplicita, senza cambiare il testo.",
+        "manualListeningCompletedByThisAudit": false
+      },
+      {
+        "planIndex": 1385,
+        "clipId": "w7v123_v123_tecnica_colonnello_01",
+        "expected": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+        "initialTranscript": "Nel coloniello il tiro deve trovare spazio nella posizione di nuotata",
+        "independentTranscription": {
+          "asrModel": "fal-ai/wizper",
+          "transcript": "Nel coloniello il tiro deve trovare spazio nella posizione di nuotata.",
+          "normalizedExpected": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+          "normalizedTranscript": "nel coloniello il tiro deve trovare spazio nella posizione di nuotata",
+          "match": false,
+          "differenceOperations": [
+            {
+              "operation": "replace",
+              "expectedTokens": [
+                "colonnello"
+              ],
+              "transcriptTokens": [
+                "coloniello"
+              ]
+            }
+          ],
+          "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+        },
+        "decision": "una ripetizione mirata di dizione, stesso testo e voce",
+        "note": "Due trascrizioni hanno riconosciuto «coloniello»; richiesta una pronuncia più chiara del termine tecnico «colonnello».",
+        "manualListeningCompletedByThisAudit": false
+      }
+    ]
+  },
+  "targetedDictionRepairs": {
+    "clipCount": 4,
+    "additionalGenerationJobs": 4,
+    "repairCountPerClip": 1,
+    "sourcePlanUnchanged": true,
+    "sameTextAndVoice": true,
+    "originalAudioRetainedPrivately": true,
+    "uniqueNewBatchClipIdsAfterAdoption": 1910,
+    "runtimePhraseCountAfterAdoption": 2300,
+    "postRepairAsrJobs": 8,
+    "bothModelsNormalizedMatches": 3,
+    "partialUncertain": 1,
+    "repairPlan": "../../telecronaca/quality-repair-plan-v123.json",
+    "samples": [
+      {
+        "planIndex": 949,
+        "clipId": "w7v123_v123_contesto_fine_partita_un_gol_08",
+        "event": "match_end",
+        "voice": "Algieba",
+        "expected": "La gara è chiusa: successo di misura.",
+        "repairOrdinal": 1,
+        "sameTextAndVoice": true,
+        "postRepairTranscriptions": [
+          {
+            "asrModel": "fal-ai/wizper",
+            "transcript": "La gara è chiusa. Successo di misura.",
+            "normalizedExpected": "la gara è chiusa successo di misura",
+            "normalizedTranscript": "la gara è chiusa successo di misura",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          },
+          {
+            "asrModel": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+            "transcript": "La gara è chiusa. Successo di misura",
+            "normalizedExpected": "la gara è chiusa successo di misura",
+            "normalizedTranscript": "la gara è chiusa successo di misura",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          }
+        ],
+        "bothModelsNormalizedMatch": true,
+        "decision": "adozione della ripetizione mirata, senza aggiungere una nuova frase al catalogo",
+        "remainingNote": "Entrambi i testi ASR coincidono dopo normalizzazione di ortografia e punteggiatura; non certificano la resa vocale."
+      },
+      {
+        "planIndex": 993,
+        "clipId": "w7v123_v123_contesto_serie_rigori_inizio_10",
+        "event": "shootout_start",
+        "voice": "Algieba",
+        "expected": "Il confronto continua con i rigori.",
+        "repairOrdinal": 1,
+        "sameTextAndVoice": true,
+        "postRepairTranscriptions": [
+          {
+            "asrModel": "fal-ai/wizper",
+            "transcript": "Icofrotto continua con i rigori.",
+            "normalizedExpected": "il confronto continua con i rigori",
+            "normalizedTranscript": "icofrotto continua con i rigori",
+            "match": false,
+            "differenceOperations": [
+              {
+                "operation": "replace",
+                "expectedTokens": [
+                  "il",
+                  "confronto"
+                ],
+                "transcriptTokens": [
+                  "icofrotto"
+                ]
+              }
+            ],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          },
+          {
+            "asrModel": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+            "transcript": "Il cofronto continua con i rigori",
+            "normalizedExpected": "il confronto continua con i rigori",
+            "normalizedTranscript": "il cofronto continua con i rigori",
+            "match": false,
+            "differenceOperations": [
+              {
+                "operation": "replace",
+                "expectedTokens": [
+                  "confronto"
+                ],
+                "transcriptTokens": [
+                  "cofronto"
+                ]
+              }
+            ],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          }
+        ],
+        "bothModelsNormalizedMatch": false,
+        "decision": "adozione della ripetizione mirata, senza aggiungere una nuova frase al catalogo",
+        "remainingNote": "Il segmento «con i rigori» è ora riconosciuto da entrambi; resta incerta «confronto», da ascoltare."
+      },
+      {
+        "planIndex": 1246,
+        "clipId": "w7v123_v123_contesto_cambio_effettuato_07",
+        "event": "substitution_completed",
+        "voice": "Algieba",
+        "expected": "La sostituzione è fatta.",
+        "repairOrdinal": 1,
+        "sameTextAndVoice": true,
+        "postRepairTranscriptions": [
+          {
+            "asrModel": "fal-ai/wizper",
+            "transcript": "La sostituzione è fatta.",
+            "normalizedExpected": "la sostituzione è fatta",
+            "normalizedTranscript": "la sostituzione è fatta",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          },
+          {
+            "asrModel": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+            "transcript": "La sostituzione è fatta",
+            "normalizedExpected": "la sostituzione è fatta",
+            "normalizedTranscript": "la sostituzione è fatta",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          }
+        ],
+        "bothModelsNormalizedMatch": true,
+        "decision": "adozione della ripetizione mirata, senza aggiungere una nuova frase al catalogo",
+        "remainingNote": "Entrambi i testi ASR coincidono dopo normalizzazione di ortografia e punteggiatura; non certificano la resa vocale."
+      },
+      {
+        "planIndex": 1385,
+        "clipId": "w7v123_v123_tecnica_colonnello_01",
+        "event": "replay",
+        "voice": "Orus",
+        "expected": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+        "repairOrdinal": 1,
+        "sameTextAndVoice": true,
+        "postRepairTranscriptions": [
+          {
+            "asrModel": "fal-ai/wizper",
+            "transcript": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+            "normalizedExpected": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+            "normalizedTranscript": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          },
+          {
+            "asrModel": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+            "transcript": "Nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+            "normalizedExpected": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+            "normalizedTranscript": "nel colonnello il tiro deve trovare spazio nella posizione di nuotata",
+            "match": true,
+            "differenceOperations": [],
+            "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+          }
+        ],
+        "bothModelsNormalizedMatch": true,
+        "decision": "adozione della ripetizione mirata, senza aggiungere una nuova frase al catalogo",
+        "remainingNote": "Entrambi i testi ASR coincidono dopo normalizzazione di ortografia e punteggiatura; non certificano la resa vocale."
+      }
+    ]
+  },
+  "permittedRepairLimit": 1,
+  "permittedRepairLimitScope": "Una sola ripetizione mirata per ciascuna delle quattro clip selezionate; nessuna ulteriore ripetizione automatica",
+  "remainingUncertainty": {
+    "planIndex": 993,
+    "clipId": "w7v123_v123_contesto_serie_rigori_inizio_10",
+    "expected": "Il confronto continua con i rigori.",
+    "postRepairTranscriptions": [
+      {
+        "asrModel": "fal-ai/wizper",
+        "transcript": "Icofrotto continua con i rigori.",
+        "normalizedExpected": "il confronto continua con i rigori",
+        "normalizedTranscript": "icofrotto continua con i rigori",
+        "match": false,
+        "differenceOperations": [
+          {
+            "operation": "replace",
+            "expectedTokens": [
+              "il",
+              "confronto"
+            ],
+            "transcriptTokens": [
+              "icofrotto"
+            ]
+          }
+        ],
+        "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+      },
+      {
+        "asrModel": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "transcript": "Il cofronto continua con i rigori",
+        "normalizedExpected": "il confronto continua con i rigori",
+        "normalizedTranscript": "il cofronto continua con i rigori",
+        "match": false,
+        "differenceOperations": [
+          {
+            "operation": "replace",
+            "expectedTokens": [
+              "confronto"
+            ],
+            "transcriptTokens": [
+              "cofronto"
+            ]
+          }
+        ],
+        "assessmentScope": "Testo riconosciuto; non è una certificazione dell’audio o della pronuncia"
+      }
+    ],
+    "conIRigoriRecognizedByBothModels": true,
+    "remainingWord": "confronto",
+    "manualListeningRequired": true,
+    "anotherAutomaticRepairPlanned": false,
+    "note": "Il difetto inizialmente segnalato su «con i rigori» non compare nelle due nuove trascrizioni; il riconoscimento della parola iniziale resta incerto. Non dichiarato match integrale."
+  },
+  "followUpLimitations": [
+    "La base resta 41 coincidenze rigorose e 9 scarti su 50 campioni, più due campioni iniziali separati: nessuna dichiarazione di 52/52 PASS.",
+    "Il secondo controllo riguarda solo i nove scarti; le due verifiche dopo la ripetizione riguardano solo quattro clip.",
+    "Tre clip ripetute coincidono nei due testi ASR; una resta parziale. Nessuna deduzione automatica sull’emozione, sull’identità vocale o sulla naturalezza.",
+    "L’ascolto umano e il gusto dell’utente per le voci restano il riferimento principale; questo audit non ha eseguito ascolto umano."
+  ]
+}

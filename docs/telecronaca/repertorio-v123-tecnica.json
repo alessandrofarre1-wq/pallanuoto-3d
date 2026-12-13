@@ -1,0 +1,1259 @@
+{
+  "schemaVersion": 1,
+  "speaker": "analyst",
+  "groups": [
+    {
+      "id": "v123:tecnica:tiro-standard",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.shot"
+      ],
+      "intent": "Principi del tiro standard osservato; non certifica equilibrio, potenza o precisione dei singoli segmenti.",
+      "variants": [
+        "Nel tiro classico, le gambe devono sostenere il lavoro del braccio.",
+        "La spinta delle gambe aiuta a mantenere stabile il punto di rilascio.",
+        "Nel tiro classico, le dita devono lasciare andare la palla senza trattenerla troppo.",
+        "Nel gesto standard, il gomito prepara la fase finale della frustata.",
+        "Il braccio deve poter avanzare senza perdere il controllo del pallone.",
+        "La mano guida la direzione anche quando il caricamento è ampio.",
+        "Per il tiratore, alzarsi e rilasciare sono due momenti da coordinare.",
+        "Il tiro classico richiede un appoggio continuo delle gambe nell'acqua.",
+        "Il bersaglio si prepara prima che il braccio completi la frustata.",
+        "In questo gesto, cercare forza non deve far perdere la direzione.",
+        "La chiusura del braccio va accompagnata fino all'uscita della palla.",
+        "Nel tiro classico, fermare il braccio dopo la carica può togliere fluidità alla frustata.",
+        "Nel tiro standard, il busto contribuisce senza sostituire la mano.",
+        "Nel tiro classico, il braccio lavora meglio quando le gambe tengono alto il busto.",
+        "Anche nella conclusione classica, accelerazione e controllo devono restare collegati."
+      ]
+    },
+    {
+      "id": "v123:tecnica:polso",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso"
+      ],
+      "intent": "Analizza la conclusione di polso tramite principi generali, senza attribuire vantaggi osservati.",
+      "variants": [
+        "Nel colpo di polso, il controllo delle dita completa la spinta.",
+        "Qui il gesto di polso invita a guardare l'ultima accelerazione.",
+        "Un movimento breve richiede comunque una base stabile nell'acqua.",
+        "Il polso deve orientare la palla senza irrigidire tutto il braccio.",
+        "Con questo tiro conta distinguere la preparazione dalla chiusura della mano.",
+        "La rapidità del gesto non elimina la necessità di scegliere il bersaglio.",
+        "Per il tiro di polso, la presa deve consentire un rilascio pulito.",
+        "La mano resta protagonista, ma il sostegno arriva anche dalle gambe.",
+        "In una conclusione breve, piccoli movimenti della mano cambiano la direzione.",
+        "Il polso lavora meglio quando il pallone resta sotto controllo.",
+        "Su questa soluzione, caricare troppo può togliere il vantaggio della brevità.",
+        "Nel tiro di polso, tenere il gomito sostenuto lascia più libertà alla mano.",
+        "Un tiro di polso va accompagnato, senza bloccare la mano al rilascio.",
+        "Nel gesto corto, scegliere il momento conta insieme alla direzione.",
+        "La conclusione di polso richiede sensibilità, oltre alla velocità della mano."
+      ]
+    },
+    {
+      "id": "v123:tecnica:torsione",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione"
+      ],
+      "intent": "Principi della rotazione del corpo nel gesto registrato, senza dichiararne efficacia o cause del gol.",
+      "variants": [
+        "Nella torsione, il busto deve guidare il braccio senza trascinarlo fuori linea.",
+        "Nella torsione, il braccio deve partire mentre il busto gli lascia ancora spazio.",
+        "Il corpo ruota, ma la mano deve conservare il bersaglio.",
+        "Per questo tiro serve coordinare le spalle con la spinta delle gambe.",
+        "La torsione richiede equilibrio anche mentre cambia l'orientamento del busto.",
+        "Girare di più non significa automaticamente tirare con maggiore precisione.",
+        "Il rilascio deve trovare il suo momento dentro la rotazione.",
+        "Nella torsione, affondare col busto può far perdere altezza al punto di tiro.",
+        "La mano chiude il movimento che il busto ha contribuito a preparare.",
+        "Nella torsione, perdere sostegno nell'acqua può rendere meno controllabile il tiro.",
+        "Nella torsione, le gambe devono tenere il busto alto durante il giro delle spalle.",
+        "Le spalle partecipano, mentre le gambe devono continuare a sostenere.",
+        "La rotazione deve lasciare spazio al passaggio finale del braccio.",
+        "La torsione non deve trascinare la mano lontano dalla linea scelta per il tiro.",
+        "Il controllo del pallone resta necessario durante tutto il giro delle spalle."
+      ]
+    },
+    {
+      "id": "v123:tecnica:beduina",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina"
+      ],
+      "intent": "Commenta la beduina confermata e i riferimenti necessari tirando di spalle.",
+      "variants": [
+        "Nella beduina, la porta va localizzata prima di completare il gesto.",
+        "Di spalle, il tiratore deve sapere dove ha i pali senza voltarsi ogni volta.",
+        "La beduina chiede alla mano di orientare un rilascio poco frontale.",
+        "Nella beduina, la presa deve tenere la palla mentre il braccio va all'indietro.",
+        "Con la beduina, girare completamente verso la porta non è necessario.",
+        "Il sostegno delle gambe serve anche mentre il braccio lavora dietro.",
+        "La posizione di spalle rende essenziale conoscere la propria distanza dalla porta.",
+        "In questa soluzione, il bersaglio va immaginato prima del rilascio.",
+        "La beduina richiede di separare l'orientamento del busto da quello della palla.",
+        "Nella beduina, allargare troppo il braccio può far perdere il controllo della palla.",
+        "Su un tiro di spalle, la sensibilità della mano conta molto.",
+        "La beduina può partire senza una completa rotazione frontale del corpo.",
+        "La mano deve completare la beduina senza chiudersi troppo presto sul pallone.",
+        "La conclusione di beduina richiede una presa compatibile con il movimento.",
+        "Per chi difende, anche un avversario di spalle può concludere."
+      ]
+    },
+    {
+      "id": "v123:tecnica:sciarpa",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa"
+      ],
+      "intent": "Principi della sciarpa osservata, senza inventare libertà, marcatura o intenzioni.",
+      "variants": [
+        "Nella sciarpa, il pallone segue il movimento del braccio intorno al corpo.",
+        "Questo gesto richiede spazio per il braccio anche restando di spalle.",
+        "La sciarpa va orientata pensando alla porta dietro il tiratore.",
+        "Il controllo della palla deve durare lungo tutto il percorso laterale.",
+        "Nella sciarpa, il braccio deve aggirare il busto senza lasciare scappare il pallone.",
+        "Nella sciarpa, il rilascio deve arrivare senza spezzare la continuità.",
+        "Nella sciarpa, la mano deve dare direzione alla palla mentre il braccio gira.",
+        "La presa deve accompagnare un percorso diverso dal tiro frontale.",
+        "Per questa conclusione, busto e braccio devono mantenere tempi compatibili.",
+        "Nella sciarpa conta conoscere la porta senza cercarla continuamente con lo sguardo.",
+        "L'equilibrio nell'acqua resta necessario durante il passaggio del braccio.",
+        "La sciarpa deve finire verso la porta, senza trascinare troppo largo il pallone.",
+        "Qui la sciarpa mostra un'altra possibilità di conclusione dalla posizione di spalle.",
+        "La sensibilità delle dita aiuta a dosare l'uscita in questo gesto.",
+        "Su questa soluzione, allargare il movimento non garantisce da solo precisione."
+      ]
+    },
+    {
+      "id": "v123:tecnica:colonnello",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "intent": "Principi del colonnello dalla postura di nuotata senza affermare controfuga o libertà non verificate.",
+      "variants": [
+        "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+        "La conclusione parte senza richiedere la postura del caricamento classico.",
+        "Nel colonnello, il braccio deve trovare la palla senza aspettare l'alzata del busto.",
+        "Nel colonnello, la mano deve organizzare un rilascio vicino all'acqua.",
+        "Nel colonnello, il tiratore deve vedere la porta anche col corpo disteso.",
+        "Il colonnello richiede di raggiungere la palla mentre il corpo è in posizione di nuotata.",
+        "Il braccio deve poter concludere senza aspettare una completa alzata.",
+        "Per il colonnello, il controllo vicino alla superficie è un aspetto centrale.",
+        "Il gesto consente una conclusione coerente con la postura di nuotata.",
+        "Nel colonnello, la mano deve accompagnare la palla senza trascinarla sotto la superficie.",
+        "La direzione va preparata anche senza il sostegno verticale del tiro classico.",
+        "Nel colonnello, tenere il bersaglio presente aiuta a orientare la mano.",
+        "Il corpo disteso richiede un'organizzazione diversa del gesto di tiro.",
+        "Su questa conclusione, la sensibilità del tocco conta quanto il movimento.",
+        "Il rilascio deve adattarsi alla distanza fra mano, pallone e superficie."
+      ]
+    },
+    {
+      "id": "v123:tecnica:schizzo",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.schizzo"
+      ],
+      "intent": "Descrive lo schizzo e principi del tocco alla superficie, senza affermare un rimbalzo successivo.",
+      "variants": [
+        "Nello schizzo, il contatto utile col pallone avviene vicino all'acqua.",
+        "Qui bisogna guardare il tocco che avvia la conclusione.",
+        "Lo schizzo richiede misura nella spinta, senza una presa di tiro classica.",
+        "Nello schizzo, cercare il pallone troppo sotto può togliere pulizia al tocco.",
+        "In questo gesto, indirizzare il tocco resta una necessità tecnica.",
+        "Il pallone va raggiunto nel momento adatto per poterlo orientare.",
+        "Lo schizzo chiede sensibilità nel rapporto fra mano e pallone.",
+        "Qui la conclusione nasce da un contatto breve vicino alla superficie.",
+        "Il controllo del corpo aiuta a preparare il tocco sul pallone.",
+        "Per questa soluzione, il punto di contatto influisce sulla direzione iniziale.",
+        "Nello schizzo conta arrivare sulla palla con un movimento coordinato.",
+        "Una spinta breve richiede comunque attenzione al bersaglio da raggiungere.",
+        "La mano deve dare direzione alla palla nel tempo del contatto.",
+        "Su questo gesto, cercare soltanto forza può togliere sensibilità al tocco.",
+        "Nello schizzo, la mano deve incontrare la palla vicino alla superficie senza affondarla."
+      ]
+    },
+    {
+      "id": "v123:tecnica:rovesciata",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.rovesciata"
+      ],
+      "intent": "Principi della rovesciata confermata senza ricostruire ricezione, marcatura o vantaggi.",
+      "variants": [
+        "Nella rovesciata, il corpo deve preparare un tiro verso la porta alle spalle.",
+        "Per la rovesciata, il tiratore deve conoscere la porta prima di muovere il braccio.",
+        "Nella rovesciata, il corpo deve sostenere il braccio anche senza guardare verso la porta.",
+        "Il movimento all'indietro va sostenuto senza perdere il controllo del pallone.",
+        "Nella rovesciata, cercare la porta all'ultimo può obbligare ad allungare il movimento.",
+        "La mano deve guidare la palla oltre l'orientamento frontale del busto.",
+        "Nella rovesciata, la posizione del corpo condiziona il percorso del braccio.",
+        "Il sostegno nell'acqua aiuta a controllare un gesto poco frontale.",
+        "Nella rovesciata, la mano deve lasciare la palla senza irrigidirsi nel movimento all'indietro.",
+        "La rovesciata non richiede di presentarsi frontalmente alla porta prima del tiro.",
+        "Per tirare alle proprie spalle, bisogna sapere dove si è rispetto ai pali.",
+        "Il braccio deve completare il gesto senza perdere la direzione scelta.",
+        "In questa soluzione, equilibrio e orientamento vanno preparati insieme.",
+        "La conclusione all'indietro richiede sensibilità nella parte finale del movimento.",
+        "Per il difensore, una postura non frontale non esclude il tiro."
+      ]
+    },
+    {
+      "id": "v123:tecnica:palombella",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease"
+      ],
+      "intent": "Analizza la scelta della parabola, senza affermare salto, anticipo o errore del portiere.",
+      "variants": [
+        "Nella palombella, dosare l'altezza deve andare insieme al controllo della profondità.",
+        "La parabola va misurata rispetto alla porta, oltre che al portiere.",
+        "La palombella deve scavalcare in altezza senza andare oltre la profondità della porta.",
+        "Il pallonetto richiede sensibilità nella mano che accompagna la palla.",
+        "Una traiettoria alta deve comunque ritrovare lo spazio della porta.",
+        "Per questa soluzione, alzare il pallone senza misura non basta.",
+        "La palombella chiede di controllare quanto avanza la palla mentre sale.",
+        "Il bersaglio resta la porta anche quando si sceglie una parabola.",
+        "La palombella deve salire, ma anche ricadere dentro la profondità della porta.",
+        "La mano deve dare morbidezza senza perdere il controllo della direzione.",
+        "Nel pallonetto, il punto di caduta va pensato prima del rilascio.",
+        "La palombella usa una traiettoria diversa dalla conclusione tesa.",
+        "Sulla palombella, il portiere deve seguire la caduta oltre alla salita del pallone.",
+        "Il controllo delle dita aiuta a dosare una palla che deve scendere.",
+        "Su questo tiro, la misura conta insieme alla scelta dell'altezza."
+      ]
+    },
+    {
+      "id": "v123:tecnica:distanza-ravvicinata",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Principi di scelta e controllo nel tiro ravvicinato verificato; nessuna libertà o pressione inventata.",
+      "variants": [
+        "Da vicino, il portiere ha meno spazio per seguire lo sviluppo del tiro.",
+        "A distanza ravvicinata, scegliere la direzione resta necessario anche senza grande caricamento.",
+        "Qui tiratore e portiere devono leggere una palla che percorre poca strada.",
+        "Sotto porta, un movimento contenuto può bastare a organizzare la conclusione.",
+        "Il tiro ravvicinato richiede controllo, anche quando sembra una soluzione semplice.",
+        "Da questa distanza, alzare lo sguardo prima del rilascio aiuta la scelta.",
+        "La vicinanza alla porta non elimina la necessità di trovare il bersaglio.",
+        "In una conclusione ravvicinata, ogni movimento aggiunto richiede tempo.",
+        "Da vicino, la mano deve dosare la palla senza affidarsi soltanto alla spinta.",
+        "Per il portiere, da vicino conta prepararsi prima che il pallone parta.",
+        "La distanza breve rende importante la precisione nell'ultimo tocco.",
+        "Anche sotto porta, il corpo deve sostenere la mano che conclude.",
+        "Da vicino, il controllo della palla precede qualunque scelta di forza.",
+        "Il tiratore deve gestire lo spazio ridotto fra sé e la porta.",
+        "Su un tiro ravvicinato, il rilascio è un momento particolarmente delicato."
+      ]
+    },
+    {
+      "id": "v123:tecnica:distanza-lunga",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Principi del tiro distante verificato senza attribuire potenza, pulizia della visuale o colpa al portiere.",
+      "variants": [
+        "Da questa distanza, la precisione va mantenuta lungo un percorso più ampio.",
+        "Il tiro da lontano richiede una direzione riconoscibile già al rilascio.",
+        "Da fuori, chiudere la mano troppo presto può portare la palla fuori dalla linea scelta.",
+        "Una conclusione esterna non si valuta soltanto dalla forza del braccio.",
+        "Da fuori, il sostegno delle gambe aiuta a mantenere controllabile il gesto.",
+        "Più strada percorre il pallone, più conta orientarlo bene in partenza.",
+        "Per un tiro distante, perdere equilibrio può rendere difficile dosare la direzione.",
+        "Da fuori, perdere altezza col busto può abbassare il punto da cui parte la palla.",
+        "Da lontano, il bersaglio va scelto senza affidarsi soltanto alla potenza.",
+        "La conclusione esterna richiede continuità fra preparazione del corpo e mano.",
+        "Anche da fuori, una spinta forte deve restare indirizzata verso la porta.",
+        "Il controllo del polso serve a rifinire la direzione del tiro distante.",
+        "La distanza offre al portiere più percorso da leggere, a parità di velocità.",
+        "Da lontano, la mano deve accompagnare la palla senza chiudere di colpo l'avambraccio.",
+        "Tirare da lontano richiede una buona misura fra forza e controllo."
+      ]
+    },
+    {
+      "id": "v123:tecnica:mano-sinistra",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.leftHandedAtRelease"
+      ],
+      "intent": "Mano sinistra verificata al rilascio; non deduce lato di gioco, mano di ricezione o angolo scelto.",
+      "variants": [
+        "Il tiro parte dalla sinistra: il portiere deve leggere quel braccio.",
+        "Sul mancino, il difensore deve prendere posizione rispetto al braccio che tira.",
+        "Qui è la mano sinistra a dare l'ultima direzione al pallone.",
+        "Anche per un mancino, il tiro parte da una spinta stabile delle gambe.",
+        "Il braccio sinistro deve trovare spazio senza portare fuori equilibrio il busto.",
+        "Contro un mancino, coprire il tiro richiede di riconoscere subito la mano armata.",
+        "Nel tiro mancino, irrigidire il polso può togliere sensibilità all'uscita della palla.",
+        "Per il portiere, guardare solo la spalla può far perdere il rilascio del mancino.",
+        "La sinistra conclude: il corpo deve sostenerla senza chiuderle il passaggio.",
+        "Un mancino deve poter lavorare con il gomito senza affondare col busto.",
+        "Sul tiro mancino, chi mura deve cercare il pallone e non soltanto il braccio.",
+        "Il rilascio è con la sinistra: la lettura del portiere parte da lì.",
+        "Per un mancino, caricare troppo lontano dal corpo può allungare il movimento.",
+        "La mano sinistra deve accompagnare la palla senza stringerla fino all'ultimo.",
+        "Anche nel tiro mancino, il busto deve lasciare libera la frustata finale."
+      ]
+    },
+    {
+      "id": "v123:tecnica:mano-destra",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.rightHandedAtRelease"
+      ],
+      "intent": "Mano destra verificata al tiro, senza deduzioni sulla ricezione o sul piazzamento offensivo.",
+      "variants": [
+        "La palla lascia la destra, che imprime l'ultima direzione al tiro.",
+        "Sul tiratore destro, chi mura deve cercare il pallone dalla parte del braccio armato.",
+        "Il braccio destro tira, ma sono le gambe a tenere alto il busto.",
+        "Per il portiere, questo tiro va letto dalla mano destra che rilascia.",
+        "La destra deve finire il movimento senza fermarsi appena parte il pallone.",
+        "Nel tiro destro, stringere troppo la palla può togliere sensibilità alle dita.",
+        "Qui è la mano destra a chiudere la spinta verso la porta.",
+        "Per un tiratore destro, il gomito deve poter avanzare senza incastrarsi col busto.",
+        "La destra imprime direzione; cercare soltanto forza può irrigidire l'avambraccio.",
+        "Contro un destro, il difensore deve tenere presente da dove uscirà la palla.",
+        "Nel tiro destro, la spinta del corpo deve arrivare fino alla mano.",
+        "Il portiere deve seguire il pallone sulla destra, oltre al movimento della spalla.",
+        "La mano destra conclude: le dita devono lasciare andare la palla con continuità.",
+        "Il tiratore destro deve tenere il bersaglio presente anche durante il caricamento.",
+        "La destra lavora meglio quando il sostegno delle gambe non viene meno."
+      ]
+    },
+    {
+      "id": "v123:tecnica:rimbalzo",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved"
+      ],
+      "intent": "Rimbalzo realmente osservato: distingue contatto con acqua da intenzione o errore del portiere.",
+      "variants": [
+        "Qui il pallone incontra l'acqua prima di completare il percorso verso la rete.",
+        "La palla rimbalza sull'acqua: il portiere deve seguirla anche dopo quel contatto.",
+        "Dopo il contatto con l'acqua, va seguita di nuovo la direzione della palla.",
+        "Sul rimbalzo, il portiere deve tenere presenti anche i palloni che risalgono dalla superficie.",
+        "Questa rete arriva con un contatto del pallone sulla superficie.",
+        "L'acqua entra nel percorso del tiro prima dell'arrivo in porta.",
+        "Sul tiro che rimbalza, fermare le gambe troppo presto può limitare il recupero del portiere.",
+        "Questa palla arriva in porta dopo avere toccato la superficie dell'acqua.",
+        "Sul rimbalzo, il portiere deve continuare a seguire il pallone.",
+        "La traiettoria comprende una fase precedente e una successiva al contatto con l'acqua.",
+        "La palla incontra l'acqua: il portiere deve restare pronto anche vicino alla superficie.",
+        "Un tiro che rimbalza richiede di leggere anche il tratto vicino all'acqua.",
+        "Qui il gol va riguardato seguendo la palla attraverso il rimbalzo.",
+        "Il contatto con la superficie aggiunge una variabile al percorso del pallone.",
+        "Un pallone che rimbalza può richiedere alle mani di adattarsi mentre la palla risale."
+      ]
+    },
+    {
+      "id": "v123:tecnica:tocco-portiere",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperTouchObserved"
+      ],
+      "intent": "Il portiere tocca il tiro poi segnato; non attribuisce presa mancata, errore o deviazione direzionale specifica.",
+      "variants": [
+        "Il portiere arriva sul pallone, ma il tocco non evita la rete.",
+        "La palla entra anche dopo il contatto: raggiungerla non basta per fermarla.",
+        "Per il portiere conta anche come la mano prende contatto col pallone.",
+        "Qui il pallone va seguito fino in fondo, oltre il tocco del portiere.",
+        "Per completare una parata, la mano deve riuscire a controllare la spinta della palla.",
+        "C'è il contatto del portiere, ma questa conclusione finisce comunque dentro."
+      ]
+    },
+    {
+      "id": "v123:tecnica:tocco-difensore",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.defenderTouchObserved"
+      ],
+      "intent": "Contatto del difensore sul tiro confermato, senza ricostruire parte del corpo o deviazione specifica.",
+      "variants": [
+        "La palla entra dopo un tocco difensivo, senza fermarsi sul contatto.",
+        "C'è un tocco della difesa prima che il tiro finisca in rete.",
+        "Sul muro, il difensore deve cercare la palla tenendo il braccio stabile.",
+        "Il difensore tocca il tiro, ma il pallone passa e arriva dentro.",
+        "Per il portiere, una palla toccata dalla difesa va seguita ancora più a lungo.",
+        "Dopo il contatto difensivo, il portiere deve restare pronto a intervenire."
+      ]
+    },
+    {
+      "id": "v123:tecnica:portiere-spostato",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "intent": "Posizione del portiere al rilascio verificata; non deduce uscita, salto, finta o direzione del tiro.",
+      "variants": [
+        "Il tiro parte quando il portiere è già fuori posizione.",
+        "Al rilascio il portiere è spostato, con la porta da coprire diversamente.",
+        "Per il portiere, recuperare posizione richiede gambe attive senza perdere di vista la palla.",
+        "Il portiere deve avere presenti i pali anche mentre segue il pallone.",
+        "Qui il portiere affronta il tiro partendo da una posizione spostata.",
+        "Quando si è fuori posizione, raggiungere la copertura richiede anche lavoro di gambe."
+      ]
+    },
+    {
+      "id": "v123:tecnica:rigore",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.wasRegulationPenalty"
+      ],
+      "intent": "Rete su rigore regolamentare; principi di esecuzione senza inventare angolo, finta o comportamento del portiere.",
+      "variants": [
+        "Sul rigore, il controllo del gesto deve accompagnare la scelta del bersaglio.",
+        "Questa rete arriva dal rigore, con il confronto diretto fra tiratore e portiere.",
+        "Per il rigorista, preparazione e rilascio devono mantenere un movimento continuo.",
+        "Il tiro di rigore richiede una direzione precisa, oltre alla spinta.",
+        "Sul rigore, il polso deve restare sensibile anche durante l'accelerazione finale.",
+        "Sul rigore, il portiere deve collegare il movimento del braccio al rilascio.",
+        "Il rigorista deve mantenere il controllo del pallone fino all'ultimo contatto.",
+        "Anche dal rigore, la stabilità del corpo sostiene la mano che tira.",
+        "Sul rigore, abbassare il busto può togliere libertà al braccio che tira.",
+        "In questa situazione, il bersaglio si prepara prima dell'accelerazione finale.",
+        "Per il tiratore, cercare forza sul rigore richiede comunque controllo della direzione.",
+        "Sul rigore, il tempo del gesto conta insieme all'orientamento della mano.",
+        "La conclusione su rigore richiede continuità fra la preparazione e il rilascio.",
+        "Qui il rigore si chiude con la palla in rete.",
+        "Il risultato è il gol, dentro il confronto tecnico specifico del rigore."
+      ]
+    },
+    {
+      "id": "v123:tecnica:pareggio",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "intent": "Rete che ripristina la parità; principi sulle scelte successive senza dichiarare superiorità psicologica.",
+      "variants": [
+        "Questo tiro cancella lo svantaggio e rimette le squadre in parità.",
+        "Il pareggio è arrivato: la fretta non deve far perdere il controllo del pallone.",
+        "La rete riporta tutti sullo stesso punteggio, chiudendo il divario precedente.",
+        "Dopo un pareggio, cercare subito la giocata difficile può costare un pallone.",
+        "Con questa conclusione la squadra recupera il ritardo e torna in parità.",
+        "Il gol vale il pareggio; nel possesso serve sempre scegliere prima di forzare."
+      ]
+    },
+    {
+      "id": "v123:tecnica:sorpasso",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter"
+      ],
+      "intent": "Passaggio dalla parità al vantaggio confermato; non chiama rete decisiva o vittoria.",
+      "variants": [
+        "Questo gol rompe la parità e porta avanti la squadra che segna.",
+        "Passare avanti non autorizza a giocare palloni senza una destinazione chiara.",
+        "La parità si spezza con questa conclusione, e adesso cambia il vantaggio.",
+        "Quando si è avanti, proteggere il pallone conta quanto cercare un altro tiro.",
+        "Con questa rete il punteggio passa dall'equilibrio al vantaggio di chi segna.",
+        "Il vantaggio arriva adesso; per gestirlo, ogni passaggio deve avere un compagno pronto."
+      ]
+    },
+    {
+      "id": "v123:tecnica:ritardo-ridotto",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin"
+      ],
+      "intent": "Riduzione dello svantaggio confermata, senza affermare parità, rimonta compiuta o divario esatto.",
+      "variants": [
+        "La rete accorcia le distanze, ma la squadra resta ancora sotto nel punteggio.",
+        "Questo tiro recupera un gol del ritardo che c'era prima dell'azione.",
+        "Quando si insegue, forzare senza guardare la porta può far sprecare un pallone.",
+        "Il divario si riduce: il pareggio non è ancora raggiunto.",
+        "Per recuperare, serve scegliere un tiro possibile prima di cercare quello difficile.",
+        "Accorciare aiuta il punteggio; il pallone va comunque tenuto lontano dalle mani avversarie."
+      ]
+    },
+    {
+      "id": "v123:tecnica:vantaggio-due",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "lead_extended",
+        "two_goal_gap"
+      ],
+      "intent": "Allungo confermato a due reti; non lo presenta come margine sicuro.",
+      "variants": [
+        "Questa conclusione allarga il vantaggio da una rete a due.",
+        "Con due gol di margine, il pallone va protetto senza rinunciare a costruire.",
+        "Il gol aggiunge una rete al vantaggio e lo porta a due.",
+        "Un margine di due reti richiede passaggi sicuri e scelte legate al tempo.",
+        "Adesso sono due i gol che separano le squadre sul tabellone.",
+        "Per difendere un vantaggio, guardare anche chi è senza palla evita ritardi nelle coperture."
+      ]
+    },
+    {
+      "id": "v123:tecnica:quarto-periodo",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "period.isFinalRegulation"
+      ],
+      "intent": "Rete nel quarto periodo verificato; non confonde ultimo periodo con ultimi secondi.",
+      "variants": [
+        "Nel quarto periodo, forzare un tiro senza vedere la porta può costare un pallone.",
+        "Questa rete arriva nell'ultima frazione regolamentare, dove il possesso va gestito con lucidità.",
+        "Nel quarto periodo, una ricezione controllata aiuta a scegliere senza sprecare tempo.",
+        "Nell'ultima frazione, anche le gambe devono restare attive quando il pallone è lontano.",
+        "Il gol arriva nel quarto periodo: ogni conclusione richiede ancora misura nella mano.",
+        "Nell'ultimo periodo, allargare troppo il pallone può esporlo al contrasto.",
+        "La rete entra nel conto della quarta frazione di gioco.",
+        "Nel quarto periodo, la fretta può irrigidire il braccio proprio prima del rilascio.",
+        "Nell'ultima frazione, tenere la testa alta aiuta a vedere prima la giocata.",
+        "Nel quarto periodo, passare una palla controllabile permette al compagno di giocare subito.",
+        "Questo tiro si chiude in rete nell'ultimo periodo regolamentare.",
+        "Nella quarta frazione, il tempo disponibile deve guidare anche la scelta del caricamento.",
+        "La rete aggiorna il punteggio durante l'ultima frazione regolamentare.",
+        "Nel quarto periodo, perdere sostegno con le gambe può togliere libertà al braccio.",
+        "Nell'ultima frazione, cercare potenza non deve far dimenticare la direzione del tiro."
+      ]
+    },
+    {
+      "id": "v123:tecnica:finale-gara",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "period.isFinalRegulation",
+        "late_game"
+      ],
+      "intent": "Rete negli ultimi due minuti del quarto periodo; niente conto alla rovescia o esito anticipato.",
+      "variants": [
+        "Nel finale, controllare il primo contatto evita di dover rincorrere il pallone.",
+        "Questa rete arriva negli ultimi due minuti del quarto periodo.",
+        "Nel finale, caricare a lungo può togliere tempo alla scelta del tiro.",
+        "Il gol cambia il punteggio nell'ultima parte del quarto periodo.",
+        "Negli ultimi due minuti, guardare prima di ricevere aiuta a decidere rapidamente.",
+        "Qui la conclusione finisce in rete dentro il finale di gara.",
+        "Nel finale, accelerare la mano non significa dover irrigidire tutto il braccio.",
+        "Il gol arriva tardi nella partita, quando il tempo pesa sulle scelte.",
+        "Nel finale, un passaggio fuori portata può far perdere tempo oltre al pallone.",
+        "La rete arriva negli ultimi due minuti della partita regolamentare.",
+        "Nel finale, tenere il pallone alto aiuta a giocarlo senza doverlo sollevare di nuovo.",
+        "Negli ultimi due minuti, serve distinguere una conclusione pronta da una forzata.",
+        "Qui il tiro porta un gol nell'ultima parte della gara.",
+        "Nel finale, le gambe devono sostenere il gesto anche quando si decide in fretta.",
+        "Negli ultimi due minuti, il bersaglio va scelto prima dell'ultima accelerazione."
+      ]
+    },
+    {
+      "id": "v123:tecnica:superiorita",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "power_play_goal"
+      ],
+      "intent": "Rete nell’azione nativa di superiorità; principi senza inventare schema, circolazione o difesa.",
+      "variants": [
+        "La rete arriva nell'azione di superiorità, dove serve coordinare le scelte.",
+        "In superiorità, far viaggiare la palla deve avere uno scopo preciso.",
+        "Qui il gol conclude un'azione giocata con la superiorità numerica.",
+        "La superiorità offre possibilità, ma la conclusione richiede comunque controllo.",
+        "Per l'attacco in superiorità, i tempi di passaggio e tiro devono collegarsi.",
+        "Il gol arriva nella situazione di superiorità, senza rendere automatica la conclusione.",
+        "In superiorità, occupare gli spazi richiede attenzione anche lontano dal pallone.",
+        "Qui la rete appartiene a un possesso con vantaggio numerico.",
+        "La scelta del bersaglio resta necessaria anche quando si attacca in superiorità.",
+        "In superiorità, mantenere linee di passaggio utili aiuta a preparare il tiro.",
+        "Il tiro conclude con successo questa azione di superiorità numerica.",
+        "In superiorità, un passaggio fuori portata può togliere tempo al compagno che deve tirare.",
+        "In superiorità, il compagno senza palla deve mostrare una mano che si possa servire.",
+        "Anche in superiorità, il controllo del pallone precede la scelta finale.",
+        "In superiorità, chi ha passato deve tornare disponibile senza nascondersi dietro un avversario."
+      ]
+    },
+    {
+      "id": "v123:tecnica:tre-gol",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_hat_trick"
+      ],
+      "intent": "Terza rete personale verificata nel match; nessun record, percentuale o leadership statistica dedotta.",
+      "variants": [
+        "Con questa conclusione arriva la tripletta: tre reti personali nella partita.",
+        "Tre gol personali: anche il polso deve restare morbido quando si cerca potenza.",
+        "Questa è la terza rete personale, un altro pallone messo dentro.",
+        "Tre gol, e nel tiro il lavoro comincia sempre dalle gambe.",
+        "La tripletta è completa: il terzo centro si aggiunge al conto della squadra.",
+        "Tre reti personali; saper dosare la mano conta quanto caricare il braccio."
+      ]
+    },
+    {
+      "id": "v123:tecnica:quattro-gol",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_four_goals"
+      ],
+      "intent": "Quarta rete personale verificata; non attribuisce continuità di tiro, primati o confronto con gli avversari.",
+      "variants": [
+        "Arriva il quarto gol personale: un altro centro per la sua squadra.",
+        "Quattro reti personali; nel tiro serve sempre una base solida con le gambe.",
+        "È il quarto pallone che mette in rete in questa partita.",
+        "Quarto centro personale: la mano deve restare sensibile anche quando si forza.",
+        "Il suo totale raggiunge quattro gol con la conclusione che rivediamo.",
+        "Quattro gol personali; scegliere l'angolo prima di tirare aiuta a non irrigidirsi."
+      ]
+    },
+    {
+      "id": "v123:tecnica:cinque-gol",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "player_five_goals"
+      ],
+      "intent": "Quinta rete personale verificata; non deduce record, precisione, dominio o classifica marcatori.",
+      "variants": [
+        "Con questa rete il conto personale sale a cinque gol.",
+        "Cinque reti personali; anche per un tiratore conta tenere il busto sostenuto.",
+        "È il suo quinto gol nella stessa partita, un altro contributo al punteggio.",
+        "Cinque gol: nel tiro la mano deve finire il lavoro del corpo.",
+        "Il quinto centro personale arriva con questa palla finita in rete.",
+        "Cinque reti personali; dosare la palla richiede sensibilità fino all'ultimo contatto."
+      ]
+    },
+    {
+      "id": "v123:tecnica:parziale",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified",
+        "three_goal_run"
+      ],
+      "intent": "Serie verificata di almeno tre reti senza risposta; non dice esattamente tre né attribuisce cause.",
+      "variants": [
+        "Un altro gol della stessa squadra, dentro una serie senza risposta.",
+        "Sono almeno tre reti consecutive senza che l'altra squadra abbia segnato.",
+        "Il parziale cresce: chi è avanti deve continuare a giocare ogni pallone.",
+        "Un altro centro senza risposta; la serie di gol si allunga ancora.",
+        "Quando arrivano gol in serie, forzare il passaggio diventa comunque un rischio.",
+        "Continua il parziale favorevole, con un'altra rete dalla stessa parte."
+      ]
+    },
+    {
+      "id": "v123:tecnica:massimo-vantaggio",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "history.currentMarginIsNewMaximumForTeam",
+        "full_history"
+      ],
+      "intent": "Nuovo massimo vantaggio della squadra nella partita completa osservata; non record storico né garanzia di vittoria.",
+      "variants": [
+        "Questa squadra non aveva ancora avuto un vantaggio così ampio nella partita.",
+        "Il gol porta il margine oltre tutti quelli già raggiunti in gara.",
+        "È il nuovo massimo vantaggio: gestirlo richiede palloni giocati con cura.",
+        "Il divario tocca il punto più alto finora per la squadra che segna.",
+        "Con questo margine, buttare via un pallone resta un rischio da evitare.",
+        "Il vantaggio cresce fino al nuovo massimo della squadra in questa partita."
+      ]
+    },
+    {
+      "id": "v123:tecnica:polso-ravvicinato",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.polso",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Incrocio gesto di polso e origine ravvicinata; distingue principi generali da esecuzione osservata.",
+      "variants": [
+        "Da vicino, il colpo di polso richiede una scelta pronta della direzione.",
+        "Questa conclusione combina il gesto di polso con una distanza ravvicinata.",
+        "Sotto porta, il polso deve orientare la palla in uno spazio breve.",
+        "Nel tiro corto di polso, il controllo delle dita merita attenzione.",
+        "Qui il rilascio di polso avviene a poca distanza dalla porta.",
+        "La vicinanza rende utile contenere i movimenti prima della chiusura di polso.",
+        "Da vicino, un gesto breve deve comunque restare indirizzato.",
+        "Il polso conclude sotto porta, dove la palla percorre poca strada.",
+        "Questa soluzione ravvicinata richiede sensibilità nella parte finale della mano.",
+        "Da vicino, preparare il bersaglio aiuta anche nel gesto di polso.",
+        "Il tiro di polso sotto porta chiede equilibrio senza un caricamento ampio.",
+        "Nel polso da vicino, stringere troppo la palla può togliere sensibilità alle dita.",
+        "Nel polso da vicino, rapidità e controllo devono rimanere collegati.",
+        "Il portiere legge da breve distanza un rilascio affidato al polso.",
+        "Sotto porta, il gesto di polso non elimina la necessità di dosare."
+      ]
+    },
+    {
+      "id": "v123:tecnica:torsione-lontana",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.torsione",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+      ],
+      "intent": "Incrocio torsione e origine lontana; non certifica forza o correttezza della catena del corpo.",
+      "variants": [
+        "Da lontano, la torsione deve restare collegata alla direzione della mano.",
+        "Questa rete nasce da una conclusione distante con il corpo in torsione.",
+        "Il busto partecipa al tiro da fuori, senza sostituire il controllo finale.",
+        "Nella torsione da lontano, forza e orientamento vanno gestiti insieme.",
+        "Nella torsione da fuori, il busto deve lasciare al braccio lo spazio per accelerare.",
+        "Il tiro distante richiede che la torsione lasci spazio alla frustata.",
+        "Da fuori, la rotazione deve aiutare il gesto senza disperderne il controllo.",
+        "Questa conclusione unisce distanza dalla porta e partecipazione del busto.",
+        "Nella torsione esterna, mantenere il bersaglio presente aiuta a orientare la palla.",
+        "Il sostegno delle gambe serve anche per un tiro distante in rotazione.",
+        "Da lontano, il tempo del rilascio dentro la torsione merita attenzione.",
+        "Il braccio chiude una conclusione esterna preparata anche dal movimento del corpo.",
+        "Qui la distanza richiede misura mentre il busto accompagna la conclusione.",
+        "La torsione da fuori va valutata seguendo il gesto fino alle dita.",
+        "Una rotazione ampia non garantisce da sola la direzione del tiro distante."
+      ]
+    },
+    {
+      "id": "v123:tecnica:palombella-portiere-spostato",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.lobFlagAtRelease",
+        "shot.goalkeeperOutOfPositionAtRelease"
+      ],
+      "intent": "Palombella con portiere fuori posizione; non dice che abbia saltato o subito una finta.",
+      "variants": [
+        "La palombella parte con il portiere fuori posizione al momento del rilascio.",
+        "Il portiere è spostato, ma il pallonetto deve comunque scendere dentro la porta.",
+        "Qui la parabola trova un portiere già fuori posizione quando parte il tiro.",
+        "Sul pallonetto, il portiere deve recuperare la porta senza perdere di vista la palla.",
+        "Anche col portiere spostato, alzare troppo la palombella può togliere misura al tiro.",
+        "Il portiere affronta questa palombella partendo da una posizione già spostata."
+      ]
+    },
+    {
+      "id": "v123:tecnica:rimbalzo-ravvicinato",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.bounceObserved",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Rimbalzo su conclusione ravvicinata; non attribuisce intenzione o sorpresa al portiere.",
+      "variants": [
+        "Il tiro parte da vicino e incontra l'acqua prima della rete.",
+        "Qui il portiere deve seguire un rimbalzo con poca distanza disponibile.",
+        "La conclusione ravvicinata comprende anche il contatto del pallone con l'acqua.",
+        "Da vicino, il portiere deve seguire il rimbalzo senza abbassare troppo presto le mani.",
+        "La palla parte da vicino, tocca l'acqua e arriva dentro la porta.",
+        "Sul rimbalzo da vicino, le gambe devono tenere il portiere pronto a cambiare altezza.",
+        "La palla incontra l'acqua durante il percorso breve verso la porta.",
+        "Questo tiro ravvicinato passa per l'acqua prima di finire in rete.",
+        "Il contatto con la superficie entra in una conclusione partita sotto porta.",
+        "Sul rimbalzo da vicino, il portiere deve cercare la palla senza fermarsi al primo movimento.",
+        "Questa conclusione arriva dalla zona ravvicinata passando anche per l'acqua.",
+        "Qui il rimbalzo avviene dentro un tiro con origine vicina alla porta.",
+        "Il pallone percorre una distanza breve che comprende il contatto sull'acqua.",
+        "Il rimbalzo arriva su una conclusione partita vicino alla porta.",
+        "Da vicino, una palla che tocca l'acqua va seguita fino all'ultimo tratto."
+      ]
+    },
+    {
+      "id": "v123:tecnica:timeout-consegne",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified"
+      ],
+      "intent": "Principi per la pausa ufficiale; non attribuisce istruzioni realmente date o intenzioni alla panchina.",
+      "variants": [
+        "Nel timeout, poche parole precise aiutano più di tante indicazioni tutte insieme.",
+        "La panchina deve dire chiaramente chi prende il primo pallone alla ripresa.",
+        "In questa pausa si può chiarire dove ciascuno deve farsi trovare.",
+        "Nel timeout, un compito concreto si ricorda meglio di un richiamo generico.",
+        "La ripresa va pensata anche per chi dovrà ricevere il primo passaggio.",
+        "Qui c'è tempo per chiarire quale compagno cercare all'inizio dell'azione.",
+        "Nel timeout, chi ascolta deve capire anche il compito del compagno vicino.",
+        "La panchina può usare questa pausa per dare una sola priorità riconoscibile.",
+        "Nel timeout, ripetere una consegna aiuta a capire se tutti l'hanno recepita.",
+        "La prima palla della ripresa deve trovare compagni pronti a riceverla.",
+        "In questa pausa si può concordare come offrire una mano al portatore.",
+        "Il timeout serve anche a far alzare lo sguardo prima che ricominci l'azione.",
+        "La ripresa richiede giocatori che sappiano dove cercare subito il pallone.",
+        "Dalla panchina servono indicazioni che si possano eseguire appena torna la palla.",
+        "Nel timeout, parlarsi chiaramente evita di affidare la stessa scelta a due compagni."
+      ]
+    },
+    {
+      "id": "v123:tecnica:timeout-finale-stretto",
+      "event": "timeout",
+      "requiredFacts": [
+        "timeout.officiallyStarted",
+        "timeout.requestingTeamVerified",
+        "late_game",
+        "period.isFinalRegulation",
+        "one_goal_gap"
+      ],
+      "intent": "Timeout negli ultimi due minuti con scarto esattamente di una rete; nessuna scelta tattica attribuita.",
+      "variants": [
+        "Con un gol di scarto nel finale, il primo passaggio deve avere un destinatario chiaro.",
+        "Questo timeout arriva con una sola rete di distanza nel punteggio.",
+        "Nel finale stretto, chi riceve deve sapere dove trovare subito un compagno.",
+        "La pausa arriva con un gol di scarto negli ultimi due minuti regolamentari.",
+        "Con una rete di differenza, forzare la prima palla può costare caro.",
+        "Nel timeout del finale, la scelta va pensata insieme al tempo disponibile.",
+        "Una sola rete divide le squadre nella parte conclusiva del quarto periodo.",
+        "Con lo scarto minimo, il pallone della ripresa va messo nella portata del compagno.",
+        "Nel finale, questa pausa permette di scegliere prima che torni la fretta dell'azione.",
+        "Qui il timeout interrompe una situazione con un solo gol tra le squadre.",
+        "Nel finale stretto, chi è senza palla deve offrire una linea raggiungibile.",
+        "Con un gol di scarto, due indicazioni precise aiutano a evitare scelte contraddittorie.",
+        "Il timeout arriva negli ultimi due minuti, con il punteggio distante una rete.",
+        "Nel finale stretto, la panchina deve dare una priorità eseguibile appena si riparte.",
+        "Con una sola rete di distanza, il controllo del pallone resta decisivo alla ripresa."
+      ]
+    },
+    {
+      "id": "v123:tecnica:intervallo",
+      "event": "period_end",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded"
+      ],
+      "intent": "Intervallo confermato con partita non conclusa; principi di preparazione senza bilanci inventati.",
+      "variants": [
+        "Nell'intervallo, due indicazioni chiare aiutano più di un elenco di correzioni.",
+        "Il periodo è finito: adesso si può chiarire come giocare la prima palla.",
+        "Tra i periodi, parlarsi aiuta a evitare che due compagni aspettino la stessa scelta.",
+        "La partita proseguirà, e la prima ricezione del nuovo periodo va preparata.",
+        "In questa pausa si può chiarire chi deve mostrarsi al portatore di palla.",
+        "Nell'intervallo, respirare e ascoltare bene aiuta a rimettere ordine nelle scelte.",
+        "Prima del nuovo periodo, chi dovrà ricevere deve conoscere la posizione dei compagni.",
+        "Nella pausa, la panchina può fissare una priorità semplice da portare in acqua.",
+        "Il periodo si chiude: alla ripresa serviranno compagni disponibili intorno al pallone.",
+        "L'intervallo permette di chiarire dove cercare il primo passaggio del nuovo tempo.",
+        "Tra i periodi, una consegna deve essere abbastanza breve da restare in testa.",
+        "La pausa dà modo di riprendere fiato prima che torni il pallone.",
+        "Il tempo è terminato, ma la partita ha ancora un seguito da giocare.",
+        "Nell'intervallo, i compagni possono chiarire come aiutarsi quando uno riceve palla.",
+        "Il nuovo periodo richiede una prima giocata semplice da capire per tutti."
+      ]
+    },
+    {
+      "id": "v123:tecnica:intervallo-scarto-minimo",
+      "event": "period_end",
+      "requiredFacts": [
+        "period.endConfirmedAfterPendingShotOrPenalty",
+        "period.actualBreakFollows",
+        "match.notFinallyEnded",
+        "one_goal_gap"
+      ],
+      "intent": "Intervallo con una rete di differenza verificata; nessun vincitore, parziale di periodo o dominio dedotto.",
+      "variants": [
+        "All'intervallo c'è una rete di differenza: il primo pallone va giocato con cura.",
+        "Il nuovo periodo comincerà con un solo gol a dividere le squadre.",
+        "Con lo scarto minimo, scegliere subito la giocata difficile può costare un possesso.",
+        "Una sola rete separa le squadre nella pausa fra i periodi.",
+        "Con un gol di scarto, il compagno che riceve deve trovare una mano disponibile.",
+        "Qui l'intervallo arriva con il punteggio distante una sola rete.",
+        "Con il margine minimo, la prima ricezione non va complicata da un passaggio fuori portata.",
+        "La pausa permette di preparare la ripresa con una rete di distanza.",
+        "Con un gol tra le squadre, ogni pallone va giocato con la testa alta.",
+        "Il periodo si chiude con una sola rete di scarto sul tabellone.",
+        "Con questo margine, il primo passaggio deve trovare un compagno pronto a controllarlo.",
+        "All'intervallo lo scarto resta minimo, prima di un altro periodo da giocare.",
+        "Una rete di differenza richiede lucidità anche quando si ascoltano le consegne.",
+        "La gara proseguirà da una situazione con un solo gol di distanza.",
+        "Con lo scarto minimo, chiarire chi riceve la prima palla evita esitazioni."
+      ]
+    },
+    {
+      "id": "v123:tecnica:espulsione",
+      "event": "exclusion",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "intent": "Espulsione temporanea confermata; principi per adattarsi senza dedurre numero di effettivi o schema.",
+      "variants": [
+        "Con un'assenza temporanea, chi resta deve parlarsi prima che il pallone riparta.",
+        "Dopo l'espulsione, guardare soltanto la palla può far perdere un avversario.",
+        "L'uscita è temporanea: i compagni devono sapere chi copre lo spazio lasciato.",
+        "Con l'espulso fuori, chi interviene deve evitare di lasciare una copertura senza avvertire.",
+        "La sanzione richiede di distribuire i compiti fra i giocatori rimasti in acqua.",
+        "Dopo l'espulsione, comunicare un cambio di compito aiuta chi è più lontano dalla palla.",
+        "Qui arriva un'uscita temporanea, e la squadra deve adattarsi subito all'assenza.",
+        "In un'assenza temporanea, muovere soltanto le braccia non sostituisce il lavoro delle gambe.",
+        "Dopo l'espulsione, ogni compagno deve sapere dove cercare l'aiuto più vicino.",
+        "La sanzione è temporanea, ma aspettare in silenzio può creare incomprensioni alla ripresa.",
+        "Con l'espulso fuori, serve controllare anche ciò che succede lontano dal pallone.",
+        "Alla ripresa dopo l'espulsione, il primo movimento deve trovare compagni pronti a collaborare.",
+        "Un'uscita temporanea richiede di riconoscere subito gli spazi che vanno coperti.",
+        "Dopo l'espulsione, chiamare il compagno per tempo aiuta a non intervenire in ritardo.",
+        "Con questa assenza, i giocatori rimasti devono tenere insieme pallone e avversari."
+      ]
+    },
+    {
+      "id": "v123:tecnica:terzo-personale",
+      "event": "third_personal_foul",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "intent": "Terzo fallo personale indicato dal tipo nativo; uscita definitiva senza attribuire effetti sul risultato.",
+      "variants": [
+        "È il terzo personale: questo giocatore non potrà più rientrare in partita.",
+        "Con tre falli personali si esce definitivamente, e la panchina perde un'opzione.",
+        "Il terzo personale chiude la sua gara: al sostituto serviranno consegne chiare.",
+        "La squadra dovrà proseguire senza poter utilizzare ancora il giocatore sanzionato tre volte.",
+        "Dopo il terzo personale, chi entra deve sapere subito dove aiutare i compagni.",
+        "Qui l'uscita è definitiva, perché è arrivato il terzo fallo personale."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-ricezione",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "intent": "Principi della ricezione confermata; voce B solo nella finestra quieta consentita dalla regia e nella stessa catena.",
+      "variants": [
+        "Sulla ricezione, accompagnare la palla con la mano aiuta a non perderla.",
+        "Chi riceve deve tenere il busto sostenuto, senza affondare al contatto.",
+        "Il passaggio arriva al compagno: la mano deve assorbire la spinta del pallone.",
+        "Una mano troppo rigida può far scappare la palla durante la ricezione.",
+        "Chi aspetta il passaggio deve mostrare una mano raggiungibile al compagno.",
+        "Per ricevere bene, le gambe devono sostenere anche il braccio che prende palla.",
+        "Dopo la presa, tenere il pallone fuori dall'acqua facilita il controllo.",
+        "Ricevere con la testa alta aiuta a vedere subito porta e compagni.",
+        "Il controllo deve lasciare il braccio libero, senza costringere a riprendere la palla.",
+        "Quando arriva il passaggio, mano e avambraccio devono cedere quanto basta.",
+        "La palla è ricevuta: allargarla senza controllo può offrirla alle mani avversarie.",
+        "Chi riceve deve proteggere il pallone anche mentre guarda verso la porta.",
+        "Una presa vicina all'acqua richiede sensibilità per non trascinare giù il pallone.",
+        "Il passaggio è completato; tenere attive le gambe aiuta a restare pronti."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-circolazione",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "intent": "Più ricezioni nello stesso possesso; principi di circolazione senza certificare velocità o disordine difensivo.",
+      "variants": [
+        "Nella circolazione, chi passa deve tornare subito disponibile per un altro scambio.",
+        "Far girare la palla richiede compagni visibili, non soltanto braccia alzate.",
+        "Ogni passaggio deve lasciare al ricevitore abbastanza spazio per muovere il braccio.",
+        "La palla continua a cambiare mani: tenerla troppo bassa può rallentare lo scambio.",
+        "Chi è senza palla deve offrire una linea che il compagno possa raggiungere.",
+        "Nella circolazione, guardare prima di ricevere evita di cercare il compagno all'ultimo.",
+        "Più passaggi non bastano: il pallone deve arrivare dove si può giocare.",
+        "Per dare ritmo agli scambi, serve un pallone dosato sulla mano del compagno.",
+        "Chi ha appena passato deve evitare di sparire dietro la linea di un avversario.",
+        "La circolazione richiede gambe attive anche quando il pallone è lontano.",
+        "Un passaggio trattenuto troppo può costringere il compagno a rifare il movimento.",
+        "Far viaggiare la palla deve permettere a chi riceve di alzare lo sguardo.",
+        "Negli scambi, un braccio libero vale poco se il pallone arriva fuori portata.",
+        "Il possesso continua con i passaggi: la testa deve lavorare prima della mano."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-cambio-lato",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "intent": "Cambio di lato confermato geometricamente; non afferma spostamento difensivo, uomo libero o tiro disponibile.",
+      "variants": [
+        "La palla cambia lato: chi riceve deve girare lo sguardo prima del busto.",
+        "Sul cambio di lato, il lancio deve arrivare dove il compagno può controllarlo.",
+        "Passare dall'altra parte richiede forza misurata, senza schiacciare la palla sull'acqua.",
+        "Chi riceve sul lato opposto deve avere il braccio libero per accompagnare la palla.",
+        "Il pallone attraversa il campo: il compagno va servito nella sua portata.",
+        "Sul cambio di lato, il passatore deve tenere alta la testa fino al rilascio.",
+        "La ricezione dall'altra parte richiede una mano pronta prima che arrivi il pallone.",
+        "Cambiare lato può costringere a ruotare il corpo: le gambe devono sostenerlo.",
+        "Per ricevere un pallone trasversale, l'avambraccio deve accompagnarne l'arrivo.",
+        "Il passaggio cambia lato; chi riceve deve ritrovare la porta senza perdere il pallone.",
+        "Un cambio di lato troppo lungo può portare il compagno fuori dalla presa comoda.",
+        "Dall'altra parte serve una ricezione controllata, prima di cercare subito un altro lancio.",
+        "Sul passaggio trasversale, la mano deve assorbire anche la spinta laterale della palla.",
+        "Il cambio di lato richiede di servire il compagno, non soltanto attraversare il campo."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-lungo",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "intent": "Lancio lungo ricevuto; principi di misura e controllo senza chiamarlo controfuga o vantaggio conquistato.",
+      "variants": [
+        "Il lancio lungo deve arrivare al compagno, senza obbligarlo a inseguire la palla.",
+        "Su questa distanza, il passatore deve dosare forza e altezza del pallone.",
+        "Il lancio è ricevuto: la mano deve accompagnare una palla arrivata da lontano.",
+        "Per passare lungo, il busto deve sostenere il braccio fino al rilascio.",
+        "Chi riceve da lontano deve seguire la palla prima di portare avanti la mano.",
+        "Sul lancio lungo, guardare il compagno fino all'ultimo aiuta a dosare la direzione.",
+        "Una palla lanciata lontano deve restare raggiungibile per chi la aspetta.",
+        "Il passaggio lungo chiede una presa morbida, senza irrigidire il gomito.",
+        "Per ricevere da lontano, tenere alto il busto dà più libertà alla mano.",
+        "Nel lancio lungo, cercare soltanto forza può far perdere il punto d'arrivo.",
+        "Chi aspetta il pallone deve preparare la presa senza smettere di sostenersi con le gambe.",
+        "Il lancio arriva al compagno; ora il pallone va tenuto lontano dalle mani avversarie.",
+        "Per dosare un lancio lungo, la mano deve accompagnare la palla fino all'uscita.",
+        "Su un passaggio distante, la traiettoria va pensata anche per chi deve ricevere."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-centro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception"
+      ],
+      "intent": "Ricezione nella zona centrale ravvicinata verificata; non inventa marcatura, identità di ruolo o libertà.",
+      "variants": [
+        "La palla arriva al centro: chi riceve deve sapere dove ha la porta.",
+        "Vicino alla porta, il pallone va tenuto controllato prima di cercare la conclusione.",
+        "Per servire dentro, la palla deve arrivare nella portata del braccio del compagno.",
+        "Chi riceve al centro deve sostenersi con le gambe senza abbandonare il pallone.",
+        "La ricezione è davanti alla porta, dove ogni movimento in più costa tempo.",
+        "In zona centrale, proteggere la palla col corpo può conservare lo spazio per il braccio.",
+        "Il pallone entra vicino alla porta: la mano deve accompagnarlo senza trascinarlo giù.",
+        "Chi riceve dentro deve conoscere la porta anche senza guardarla continuamente.",
+        "Al centro, una presa troppo larga può esporre il pallone alle mani avversarie.",
+        "Per giocare vicino alla porta, il busto deve restare sostenuto durante la presa.",
+        "La palla è ricevuta dentro; il braccio deve poter scegliere se tirare o passare.",
+        "Chi serve il centro deve cercare una mano raggiungibile, senza forzare la distanza.",
+        "Sotto porta, ricevere col pallone controllato permette di scegliere senza doverlo recuperare."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-perimetro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "intent": "Ricezione esterna verificata; principi senza dichiarare attacco schierato, pressione o difesa.",
+      "variants": [
+        "La palla è ricevuta fuori: la testa deve restare alta per vedere dentro.",
+        "Sul perimetro, il pallone va tenuto pronto senza irrigidire il braccio.",
+        "Chi riceve all'esterno deve sostenersi abbastanza per liberare il gomito dall'acqua.",
+        "Da fuori, guardare porta e compagni aiuta a scegliere senza trattenere troppo.",
+        "La ricezione resta sul perimetro: il braccio deve poter passare oppure caricare.",
+        "Chi è fuori deve offrire un bersaglio visibile alla mano del passatore.",
+        "Sul perimetro, abbassare il pallone può obbligare a sollevarlo di nuovo prima del tiro.",
+        "La palla arriva all'esterno, dove il controllo deve lasciare libero lo sguardo.",
+        "Da fuori, aprire troppo il braccio può esporre il pallone all'intervento avversario.",
+        "Chi riceve sul perimetro deve preparare le gambe prima di alzare il pallone.",
+        "All'esterno, un buon controllo permette di guardare dentro senza rincorrere la palla.",
+        "La ricezione sul perimetro richiede una mano morbida e un busto sostenuto.",
+        "Da fuori, il passaggio va pensato anche per la presa del compagno."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-scarico",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "intent": "Ritorno dalla zona ravvicinata all’esterno; non attribuisce difficoltà o intenzioni al passatore.",
+      "variants": [
+        "La palla torna fuori: chi riceve deve farsi trovare con il braccio libero.",
+        "Lo scarico esce dalla zona ravvicinata e raggiunge un compagno sul perimetro.",
+        "Chi riceve lo scarico deve guardare dentro senza perdere il controllo della palla.",
+        "Per scaricare all'esterno, bisogna dare al compagno una palla raggiungibile.",
+        "Il ritorno fuori deve permettere a chi riceve di alzare subito la testa.",
+        "Sullo scarico, una mano rigida può far rimbalzare via il pallone.",
+        "La palla esce da vicino alla porta: il destinatario deve accompagnarne l'arrivo.",
+        "Chi scarica deve vedere il compagno esterno prima di liberarsi del pallone.",
+        "Fuori dalla zona ravvicinata, la presa deve lasciare il braccio disponibile per giocare.",
+        "Lo scarico torna sul perimetro; il compagno deve poterlo ricevere senza affondare.",
+        "Dopo lo scarico, chi ha passato può tornare utile mostrando di nuovo una mano.",
+        "Il ritorno fuori richiede misura, senza mettere il pallone troppo lontano dal compagno.",
+        "Sul pallone che esce dal centro, chi riceve deve preparare prima le gambe."
+      ]
+    },
+    {
+      "id": "v123:tecnica:passaggio-lungo-centro",
+      "event": "pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed",
+        "pass.centerReception"
+      ],
+      "intent": "Lancio lungo ricevuto in zona centrale ravvicinata; non inventa corsa, ruolo o vantaggio.",
+      "variants": [
+        "Il lancio lungo arriva davanti alla porta, con una ricezione nella zona centrale.",
+        "Per servire dentro da lontano, la forza deve restare legata alla misura.",
+        "Chi riceve questo lancio al centro deve conoscere la porta senza cercarla continuamente.",
+        "La palla arriva da lontano: vicino alla porta serve una mano che accompagni.",
+        "Un lancio lungo verso il centro deve finire nella portata del compagno.",
+        "La ricezione è dentro: il busto deve restare alto mentre la mano assorbe la palla.",
+        "Da lontano al centro, il pallone deve viaggiare verso un compagno pronto a prenderlo.",
+        "Chi aspetta il lancio vicino alla porta deve preparare la mano prima dell'arrivo.",
+        "Il lancio viene ricevuto al centro, dove perdere il controllo può togliere tempo alla scelta.",
+        "Per servire il centro da lontano, la testa deve restare alta fino al rilascio.",
+        "La palla arriva dentro da lontano; allargarla troppo può esporla alle mani avversarie.",
+        "La ricezione centrale richiede gambe attive anche quando il pallone arriva su lancio lungo.",
+        "Il passaggio copre distanza e trova il centro vicino alla porta."
+      ]
+    },
+    {
+      "id": "v123:tecnica:beduina-ravvicinata",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.beduina",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Beduina con origine ravvicinata; principi concreti senza dedurre marcatura o mancato anticipo.",
+      "variants": [
+        "Da vicino, la beduina richiede di conoscere la porta senza voltarsi completamente.",
+        "Sotto porta, allungare troppo la beduina può togliere tempo alla conclusione.",
+        "La beduina parte da vicino: la mano deve orientare la palla dietro il corpo.",
+        "Nel gesto di spalle da vicino, le gambe devono sostenere anche il busto.",
+        "Per la beduina ravvicinata, cercare forza non deve far perdere la misura.",
+        "Il tiro di spalle arriva da vicino, con poca strada fino alla porta.",
+        "Sotto porta, la beduina deve trovare spazio senza obbligare a girare tutto il corpo.",
+        "Da vicino, tenere il pallone controllato aiuta a chiudere la beduina senza riprenderlo.",
+        "Nella beduina sotto porta, la sensibilità delle dita aiuta a dosare l'uscita."
+      ]
+    },
+    {
+      "id": "v123:tecnica:sciarpa-ravvicinata",
+      "event": "replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.sciarpa",
+        "shot.actualCloseRangeOrigin"
+      ],
+      "intent": "Sciarpa con origine ravvicinata; principi di controllo del braccio senza attribuire qualità all’esecuzione.",
+      "variants": [
+        "La sciarpa parte da vicino, col braccio che lavora intorno al corpo.",
+        "Sotto porta, la sciarpa deve trovare spazio senza allontanare troppo il pallone.",
+        "Da vicino, il braccio deve completare la sciarpa mantenendo la palla controllata.",
+        "Nella sciarpa ravvicinata, stringere troppo il pallone può togliere sensibilità al rilascio.",
+        "Il tiro in sciarpa arriva da vicino, con la porta alle spalle del tiratore.",
+        "Sotto porta, il busto deve sostenere il braccio anche mentre aggira il corpo.",
+        "Per la sciarpa da vicino, il bersaglio va conosciuto prima di chiudere il gesto.",
+        "Una sciarpa sotto porta richiede misura, senza cercare soltanto l'ampiezza del movimento.",
+        "Da vicino, la mano deve guidare l'uscita della sciarpa senza irrigidirsi."
+      ]
+    }
+  ]
+}

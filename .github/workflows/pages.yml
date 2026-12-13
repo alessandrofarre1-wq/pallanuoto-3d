@@ -68,6 +68,17 @@ jobs:
       - run: npm run telecronaca-cache-regia
       - run: npm run telecronaca-tempi
       - run: npm run telecronaca-voci-v122
+      - run: npm run telecronaca-argomenti
+      - run: npm run telecronaca-finestra
+      - run: npm run telecronaca-regia
+      - run: npm run telecronaca-eventi
+      - run: npm run telecronaca-archivio
+      - run: npm run telecronaca-store
+      - run: npm run telecronaca-repertorio-v123
+      - run: npm run telecronaca-assemblaggio
+      - run: npm run telecronaca-assemblaggio-reale
+      - run: npm run telecronaca-voci-v123
+      - run: npm run telecronaca-demo-v123
 
   numeri:
     name: Prove veloci (numeri del gioco)
@@ -136,6 +147,7 @@ jobs:
       - run: npm run telecronaca-densita
       - run: npm run telecronaca-integrazione -- --no-build
       - run: npm run telecronaca-cache-browser -- --salva=tests/screenshot/telecronaca-cache-v122.json
+      - run: npm run telecronaca-archivio-browser -- --salva=tests/screenshot/telecronaca-archivio-v123.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

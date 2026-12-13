@@ -1,5 +1,6 @@
 // Audio della telecronaca: soltanto frasi intere già prodotte e asset locali.
 // La factory non apre contesti, non scarica file e non installa listener o timer.
+import { createCommentaryAudioStore, MAX_PERSISTENT_AUDIO_BYTES } from './audio-store.js';
 const MAX_DECODED_BYTES=24*1024*1024;
 const MAX_ENCODED_BYTES=12*1024*1024;
 const keyOf=u=>JSON.stringify([u?.speaker,u?.text]);
@@ -19,37 +20,52 @@ function localAsset(path,baseURL){
 /**
  * utterance: {text, speaker}; ricerca esatta, senza concatenazioni o fallback TTS.
  * duck(active) attenua soltanto gli effetti decorativi. Non deve cambiare la voce.
- * prepare({signal}?) è l'unico percorso di rete/decodifica; l'UI lo chiama dopo
+ * prepare({signal}?) è l'unico percorso di rete; l'UI lo chiama dopo
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
  */
 export function createCommentaryAudio({
   getContext=()=>null,manifest={version:1,clips:[]},volume=0.8,onDebug,
   fetcher=(...args)=>globalThis.fetch(...args),duck=()=>{},
-  maxDecodedBytes=MAX_DECODED_BYTES,prepareTimeoutMs=10000,
-  rotatingCache=false,maxEncodedBytes=MAX_ENCODED_BYTES,
+  maxDecodedBytes=MAX_DECODED_BYTES,prepareTimeoutMs=45000,
+  rotatingCache=false,maxEncodedBytes=MAX_ENCODED_BYTES,encodedStore,
   baseURL=globalThis.document?.baseURI||globalThis.location?.href||'http://localhost/',
 }={}){
-  const clips=new Map(),cache=new Map(),failures=new Map(),encoded=new Map(),warming=new Map();
+  const clips=new Map(),cache=new Map(),failures=new Map(),encoded=new Map(),warming=new Map(),localKeys=new Set();
+  const ownsStore=encodedStore===undefined;
+  const store=rotatingCache?(ownsStore?createCommentaryAudioStore():encodedStore):null;
   for(const entry of manifest.clips||[]){
     if(entry&&typeof entry.text==='string'&&entry.text&&typeof entry.speaker==='string'&&entry.speaker&&!clips.has(keyOf(entry))) clips.set(keyOf(entry),Object.freeze({...entry}));
   }
   const budget=Math.min(MAX_DECODED_BYTES,Number.isFinite(maxDecodedBytes)?Math.max(0,maxDecodedBytes):MAX_DECODED_BYTES);
   const encodedBudget=Math.min(MAX_ENCODED_BYTES,Number.isFinite(maxEncodedBytes)?Math.max(0,maxEncodedBytes):MAX_ENCODED_BYTES);
-  const timeout=Number.isFinite(prepareTimeoutMs)?Math.max(1,prepareTimeoutMs):10000;
-  const counts={downloads:0,cacheHits:0,played:0,stopped:0,errors:0,skipped:0,decodes:0,evictions:0};
+  const timeout=Number.isFinite(prepareTimeoutMs)?Math.max(1,prepareTimeoutMs):45000;
+  const counts={downloads:0,cacheHits:0,played:0,stopped:0,errors:0,skipped:0,decodes:0,evictions:0,
+    encodedEvictions:0,localReads:0,persistentErrors:0};
   let gainLevel=level(volume),decodedBytes=0,prepared=false,disposed=false;
   let encodedBytes=0,largestEncodedBytes=0,decodeInputBytes=0,reservedDecodedBytes=0;
   let peakDecodedBytes=0,peakReservedDecodedBytes=0,peakEncodedBytes=0,cacheEpoch=0;
+  let encodedInputBytes=0,encodedIO=Promise.resolve(),protectedEncodedKey=null;
+  let storeStatus=store?'idle':'unavailable',storeReady=false,storeWritable=false,persistentBytes=0,persistentStoredClips=0;
+  let persistentBudget=MAX_PERSISTENT_AUDIO_BYTES;
   let decodeQueue=[],processingQueue=false;
   let decoder=null;
   let active=null,voiceGain=null,gainContext=null,preparing=null,preparation=null,playGeneration=0;
   const debug=(type,details={})=>{ try{ onDebug?.({type,...details}); }catch(e){ /* diagnostica senza conseguenze sul gioco */ } };
   const callback=(f,value)=>{ try{ f?.(value); }catch(e){ debug('callback-error',{message:e.message}); } };
-  const getMetrics=()=>({...counts,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
-    peakDecodedBytes,peakReservedDecodedBytes,reservedDecodedBytes,
-    rotatingCache:!!rotatingCache,encodedBytes,maxEncodedBytes:encodedBudget,decodeInputBytes,peakEncodedBytes,
-    availableClips:rotatingCache?encoded.size:cache.size,warming:warming.size,
-    cachedClips:cache.size,manifestClips:clips.size,decodeSampleRate:decoder?.sampleRate??null,activeSources:active?1:0});
+  function getMetrics(){
+    let availableClips=cache.size;
+    if(rotatingCache){
+      availableClips=localKeys.size;
+      for(const key of encoded.keys())if(!localKeys.has(key))availableClips++;
+      for(const key of cache.keys())if(!localKeys.has(key)&&!encoded.has(key))availableClips++;
+    }
+    return {...counts,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
+      peakDecodedBytes,peakReservedDecodedBytes,reservedDecodedBytes,
+      rotatingCache:!!rotatingCache,encodedBytes,maxEncodedBytes:encodedBudget,decodeInputBytes,encodedInputBytes,peakEncodedBytes,
+      availableClips,warming:warming.size,persistentClips:localKeys.size,persistentBytes,persistentStoredClips,
+      maxPersistentBytes:persistentBudget,storeStatus,complete:prepared&&failures.size===0&&availableClips===clips.size,
+      cachedClips:cache.size,manifestClips:clips.size,decodeSampleRate:decoder?.sampleRate??null,activeSources:active?1:0};
+  }
   function context(){ try{ return getContext(); }catch(e){ return null; } }
   function touch(key){
     if(!cache.has(key))return;
@@ -78,7 +94,7 @@ export function createCommentaryAudio({
   function clearRotating(reason){
     cacheEpoch++;
     for(const job of warming.values())settleWarm(job,false);
-    decodeQueue=[];encoded.clear();encodedBytes=0;largestEncodedBytes=0;
+    decodeQueue=[];encoded.clear();encodedBytes=0;largestEncodedBytes=0;localKeys.clear();
     cache.clear();decodedBytes=0;prepared=false;
     debug('cache-cleared',{reason});
   }
@@ -86,24 +102,120 @@ export function createCommentaryAudio({
     const bytes=encoded.get(key);
     if(bytes){encoded.delete(key);encodedBytes-=bytes.byteLength;}
   }
+  const available=key=>encoded.has(key)||localKeys.has(key)||cache.has(key);
+  const identity=clip=>JSON.stringify([clip.id||'',localAsset(clip.url,baseURL).href,clip.sha256||'',clip.bytes||0]);
+  function observeEncoded(){peakEncodedBytes=Math.max(peakEncodedBytes,encodedBytes+encodedInputBytes+decodeInputBytes);}
+  function touchEncoded(key){
+    const bytes=encoded.get(key);
+    if(bytes){encoded.delete(key);encoded.set(key,bytes);}
+    return bytes;
+  }
+  // Normalmente escono dalla RAM solo i compressi verificati sul disco. Una
+  // lettura locale può liberare anche il ripiego volatile dopo un errore quota.
+  function reserveEncoded(size,copySize=largestEncodedBytes,evictVolatile=false){
+    for(const key of encoded.keys()){
+      if(encodedBytes+encodedInputBytes+decodeInputBytes+size+copySize<=encodedBudget)break;
+      if(key===protectedEncodedKey||(!localKeys.has(key)&&!evictVolatile))continue;
+      discardEncoded(key);counts.encodedEvictions++;
+    }
+    return encodedBytes+encodedInputBytes+decodeInputBytes+size+copySize<=encodedBudget;
+  }
+  function storeError(error){
+    counts.persistentErrors++;
+    storeStatus=error?.name==='QuotaExceededError'?'quota':'error';
+    debug('persistent-error',{reason:error?.message||storeStatus});
+  }
+  function storeCall(run){
+    let timer;
+    const deadline=new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(audioError('persistent-timeout','TimeoutError')),timeout);
+    });
+    return Promise.race([Promise.resolve().then(run),deadline]).finally(()=>clearTimeout(timer));
+  }
+  async function openStore(check){
+    if(!store||storeReady)return;
+    try{
+      const info=await storeCall(()=>store.open());check();
+      persistentBytes=Number.isFinite(info?.bytes)?info.bytes:0;
+      persistentStoredClips=Number.isFinite(info?.clips)?info.clips:0;
+      persistentBudget=Math.min(MAX_PERSISTENT_AUDIO_BYTES,Number.isFinite(info?.maxBytes)?info.maxBytes:MAX_PERSISTENT_AUDIO_BYTES);
+      storeReady=true;storeWritable=true;storeStatus='available';
+    }catch(error){check();storeStatus='unavailable';counts.persistentErrors++;debug('persistent-unavailable',{reason:error.message});}
+  }
+  // La lettura dei corpi fetch/IndexedDB è seriale. Le quattro richieste HTTP
+  // restano parallele, ma non creano quattro nuovi ArrayBuffer nella RAM.
+  function encodedInput(clip,check,read,accept,evictVolatile=false){
+    const run=async()=>{
+      check();
+      const key=keyOf(clip);
+      if(encoded.has(key)){touchEncoded(key);return true;}
+      const expected=Number.isFinite(clip.bytes)&&clip.bytes>0?clip.bytes:encodedBudget/2;
+      const copy=Math.max(largestEncodedBytes,expected);
+      if(expected*2>encodedBudget||!reserveEncoded(expected,copy,evictVolatile))throw audioError('encoded-budget');
+      encodedInputBytes=expected;observeEncoded();
+      try{
+        const bytes=await read();check();
+        if(bytes===null)return false;
+        if(!(bytes instanceof ArrayBuffer)||bytes.byteLength===0)throw audioError('invalid-encoded-buffer');
+        encodedInputBytes=bytes.byteLength;observeEncoded();
+        if(Number.isFinite(clip.bytes)&&clip.bytes>0&&bytes.byteLength!==clip.bytes)throw audioError('encoded-size-mismatch');
+        if(!reserveEncoded(0,Math.max(largestEncodedBytes,bytes.byteLength),evictVolatile))throw audioError('encoded-budget');
+        observeEncoded();
+        await accept(bytes);check();
+        encodedInputBytes=0;
+        encoded.set(key,bytes);encodedBytes+=bytes.byteLength;
+        largestEncodedBytes=Math.max(largestEncodedBytes,bytes.byteLength);observeEncoded();
+        return true;
+      }finally{encodedInputBytes=0;}
+    };
+    const result=encodedIO.then(run,run);
+    encodedIO=result.catch(()=>{});
+    return result;
+  }
+  async function readLocal(key,clip,check){
+    if(!storeReady)return false;
+    return encodedInput(clip,check,async()=>{
+      counts.localReads++;
+      return storeCall(()=>store.get(identity(clip)));
+    },()=>{localKeys.add(key);},localKeys.has(key));
+  }
   async function decodeWarm(job){
     const check=()=>!disposed&&job.epoch===cacheEpoch&&!job.closed;
     if(!check())return false;
     if(cache.has(job.key)){touch(job.key);return true;}
-    const bytes=encoded.get(job.key),clip=clips.get(job.key),decoding=decoder;
-    if(!bytes||!clip||!decoding)return false;
+    const clip=clips.get(job.key),decoding=decoder;
+    if(!clip||!decoding)return false;
+    let bytes=touchEncoded(job.key);
+    if(!bytes&&localKeys.has(job.key)){
+      try{
+        const found=await readLocal(job.key,clip,()=>{if(!check())throw audioError('warm-cancelled','AbortError');});
+        if(!check())return false;
+        if(!found)throw audioError('local-clip-missing');
+        bytes=touchEncoded(job.key);
+      }catch(error){
+        if(check()){
+          if(error.message==='encoded-budget'){debug('cache-busy',{clipId:clip.id});return false;}
+          localKeys.delete(job.key);failures.set(job.key,'local-read-failed');counts.errors++;storeError(error);
+          debug('warm-error',{clipId:clip.id,reason:'local-read-failed'});
+        }
+        return false;
+      }
+    }
+    if(!bytes||!check())return false;
     const rate=Number.isFinite(decoding.sampleRate)?decoding.sampleRate:48000;
     const channels=Number.isFinite(manifest.format?.channels)?manifest.format.channels:1;
     // Il manifest importato misura la durata. Il margine include padding MP3 e
     // arrotondamenti: si libera la capacità PRIMA di chiedere il nuovo buffer.
     const reservation=Math.ceil((clip.duration+0.12)*rate)*channels*4;
     if(!Number.isFinite(clip.duration)||clip.duration<=0||!Number.isFinite(reservation)||reservation>budget){
-      failures.set(job.key,'cache-budget');discardEncoded(job.key);counts.errors++;
+      failures.set(job.key,'cache-budget');discardEncoded(job.key);localKeys.delete(job.key);counts.errors++;
       debug('warm-error',{clipId:clip.id,reason:'cache-budget'});return false;
     }
     if(!reserveDecoded(reservation)){debug('cache-busy',{clipId:clip.id});return false;}
+    protectedEncodedKey=job.key;
+    if(!reserveEncoded(bytes.byteLength,0)){protectedEncodedKey=null;debug('cache-busy',{clipId:clip.id});return false;}
     reservedDecodedBytes=reservation;observeDecoded();
-    decodeInputBytes=bytes.byteLength;peakEncodedBytes=Math.max(peakEncodedBytes,encodedBytes+decodeInputBytes);
+    decodeInputBytes=bytes.byteLength;observeEncoded();
     try{
       counts.decodes++;
       // decodeAudioData può consumare il suo ArrayBuffer: l'originale resta
@@ -120,11 +232,11 @@ export function createCommentaryAudio({
     }catch(error){
       if(check()){
         failures.set(job.key,error.message);counts.errors++;
-        discardEncoded(job.key);
+        discardEncoded(job.key);localKeys.delete(job.key);
         debug('warm-error',{clipId:clip.id,reason:error.message});
       }
       return false;
-    }finally{reservedDecodedBytes=0;decodeInputBytes=0;}
+    }finally{reservedDecodedBytes=0;decodeInputBytes=0;protectedEncodedKey=null;}
   }
   async function processWarmQueue(){
     if(processingQueue)return;
@@ -141,7 +253,7 @@ export function createCommentaryAudio({
   let warmOrder=0;
   function warm(utterance){
     const key=keyOf(utterance);
-    if(disposed||!rotatingCache||!encoded.has(key)||failures.has(key))return Promise.resolve(false);
+    if(disposed||!rotatingCache||!available(key)||failures.has(key))return Promise.resolve(false);
     if(cache.has(key)){touch(key);return Promise.resolve(true);}
     const priority=Number.isFinite(utterance?.priority)?utterance.priority:0;
     if(warming.has(key)){
@@ -162,7 +274,7 @@ export function createCommentaryAudio({
     const ctx=context();
     if(!ctx) return 'no-context';
     if(ctx.state!=='running') return 'context-not-running';
-    if(!cache.has(key)) return failures.get(key)||(rotatingCache&&encoded.has(key)?'clip-not-ready':'not-ready');
+    if(!cache.has(key)) return failures.get(key)||(rotatingCache&&available(key)?'clip-not-ready':'not-ready');
     return true;
   }
   function finish(record,reason,error){
@@ -237,33 +349,44 @@ export function createCommentaryAudio({
     const check=()=>{ if(controller.signal.aborted) throw abortError(); if(disposed) throw audioError('disposed','AbortError'); };
     const externalAbort=()=>controller.abort(audioError('prepare-aborted','AbortError'));
     signal?.addEventListener('abort',externalAbort,{once:true});
-    const timer=setTimeout(()=>controller.abort(audioError('prepare-timeout','TimeoutError')),timeout);
+    const expire=()=>controller.abort(audioError('prepare-timeout','TimeoutError'));
+    // Un archivio di migliaia di clip non ha un limite complessivo di 45 s:
+    // ogni richiesta ha il proprio timeout, oltre all'abort esplicito dell'UI.
+    const timer=rotatingCache?null:setTimeout(expire,timeout);
     let rejectAbort;
     const cancellation=new Promise((resolve,reject)=>{ rejectAbort=()=>reject(abortError()); controller.signal.addEventListener('abort',rejectAbort,{once:true}); });
     const load=async([key,clip])=>{
         check();
-        if(rotatingCache?encoded.has(key):cache.has(key))return;
+        if(rotatingCache?available(key):cache.has(key))return;
+        let requestTimer=null;
         try{
           const url=localAsset(clip.url,baseURL);
           if(!rotatingCache&&decodedBytes>=budget) throw audioError('cache-budget');
           if(rotatingCache&&budget<=0)throw audioError('cache-budget');
-          if(rotatingCache&&Number.isFinite(clip.bytes)&&clip.bytes>encodedBudget)throw audioError('encoded-budget');
+          if(rotatingCache&&Number.isFinite(clip.bytes)&&clip.bytes*2>encodedBudget)throw audioError('encoded-budget');
+          if(rotatingCache)requestTimer=setTimeout(expire,timeout);
+          if(rotatingCache&&storeReady){
+            try{if(await readLocal(key,clip,check)){failures.delete(key);return;}}
+            catch(error){check();if(error.message!=='encoded-budget')storeError(error);}
+          }
           counts.downloads++;
           const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache'});
           check();
           if(!response?.ok) throw audioError('http-error');
           if(response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin)) throw audioError('unsafe-redirect');
-          const bytes=await response.arrayBuffer(); check();
           if(rotatingCache){
-            // Una copia del file più grande è riservata al decoder: il limite
-            // include sia gli originali compressi sia il suo input temporaneo.
-            if(!(bytes instanceof ArrayBuffer)||bytes.byteLength===0)throw audioError('invalid-encoded-buffer');
-            const largest=Math.max(largestEncodedBytes,bytes.byteLength);
-            if(encodedBytes+bytes.byteLength+largest>encodedBudget)throw audioError('encoded-budget');
-            encoded.set(key,bytes);encodedBytes+=bytes.byteLength;largestEncodedBytes=largest;
-            peakEncodedBytes=Math.max(peakEncodedBytes,encodedBytes);failures.delete(key);
+            await encodedInput(clip,check,()=>response.arrayBuffer(),async bytes=>{
+              if(!storeWritable)return;
+              try{
+                const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
+                if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
+                else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
+              }catch(error){check();storeWritable=false;storeError(error);}
+            });
+            failures.delete(key);
             return;
           }
+          const bytes=await response.arrayBuffer(); check();
           // La memoria compressa viene liberata dopo ogni singolo decode.
           if(bytes.byteLength>MAX_DECODED_BYTES) throw audioError('encoded-budget');
           counts.decodes++;
@@ -276,10 +399,13 @@ export function createCommentaryAudio({
         }catch(e){
           check(); failures.set(key,e.message); counts.errors++;
           debug('prepare-clip-error',{clipId:clip.id,reason:e.message});
-        }
+        }finally{clearTimeout(requestTimer);}
     };
     const work=async()=>{
       if(rotatingCache){
+        const openTimer=setTimeout(expire,timeout);
+        try{await openStore(check);}finally{clearTimeout(openTimer);}
+        check();
         const entries=[...clips];let cursor=0;
         await Promise.all(Array.from({length:Math.min(4,entries.length)},async()=>{
           while(cursor<entries.length){const entry=entries[cursor++];await load(entry);}
@@ -287,7 +413,7 @@ export function createCommentaryAudio({
         check();
         const groups=new Map(),initial=[];
         for(const [key,clip] of clips){
-          if(!encoded.has(key))continue;
+          if(!available(key))continue;
           const family=JSON.stringify([clip.event||'unknown',clip.speaker]);
           const size=groups.get(family)||0;
           if(size<2){groups.set(family,size+1);initial.push(clip);}
@@ -297,7 +423,16 @@ export function createCommentaryAudio({
         // Le chiamate urgenti sono scaldate per ultime, così restano pronte
         // anche quando il campione iniziale supera una cache di prova piccola.
         initial.sort((a,b)=>priority(a)-priority(b));
-        for(const clip of initial){check();await warm({...clip,priority:priority(clip)});}
+        for(const clip of initial){
+          check();const decodeTimer=setTimeout(expire,timeout);
+          try{await warm({...clip,priority:priority(clip)});}finally{clearTimeout(decodeTimer);}
+        }
+        if(storeReady&&typeof store.stats==='function'){
+          const statsTimer=setTimeout(expire,timeout);
+          try{const info=await storeCall(()=>store.stats());check();persistentBytes=info.bytes;persistentStoredClips=info.clips;}
+          catch(error){check();storeError(error);}
+          finally{clearTimeout(statsTimer);}
+        }
       }else for(const entry of clips)await load(entry);
       check(); prepared=true;
     };
@@ -317,9 +452,16 @@ export function createCommentaryAudio({
     disposed=true; stop('disposed');
     preparation?.abort(audioError('disposed','AbortError'));
     if(rotatingCache)clearRotating('disposed');
+    if(ownsStore)store?.close();
     cache.clear(); decodedBytes=0; decoder=null;
     if(voiceGain) try{ voiceGain.disconnect(); }catch(e){ /* già disconnessa */ }
     voiceGain=null; gainContext=null;
   }
-  return {canPlay,play,prepare,warm,setVolume,stop,dispose,getMetrics};
+  // Lettura pura: serve alla regia per non iniziare una frase che il replay
+  // interromperebbe. Il manifest misura già anche le clip ancora compresse.
+  function durationMs(utterance){
+    const key=keyOf(utterance),seconds=cache.get(key)?.duration??clips.get(key)?.duration;
+    return Number.isFinite(seconds)&&seconds>0?seconds*1000:null;
+  }
+  return {canPlay,play,prepare,warm,setVolume,stop,dispose,getMetrics,durationMs};
 }

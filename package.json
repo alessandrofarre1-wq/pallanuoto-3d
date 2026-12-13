@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.22.0",
+  "version": "1.23.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -170,7 +170,19 @@
     "telecronaca-cache-regia": "node tests/telecronaca-cache-regia-v122.mjs",
     "telecronaca-voci-v122": "node tests/telecronaca-voci-v122.mjs",
     "telecronaca-tempi": "node tests/telecronaca-tempi-v122.mjs",
-    "telecronaca-cache-browser": "node tests/telecronaca-cache-browser-v122.mjs"
+    "telecronaca-cache-browser": "node tests/telecronaca-cache-browser-v122.mjs",
+    "telecronaca-argomenti": "node tests/telecronaca-argomenti-v123.mjs",
+    "telecronaca-finestra": "node tests/telecronaca-finestra-v123.mjs",
+    "telecronaca-regia": "node tests/telecronaca-regia-v123.mjs",
+    "telecronaca-eventi": "node tests/telecronaca-eventi-v123.mjs",
+    "telecronaca-archivio": "node tests/telecronaca-archivio-v123.mjs",
+    "telecronaca-store": "node tests/telecronaca-store-v123.mjs",
+    "telecronaca-repertorio-v123": "node tests/telecronaca-repertorio-v123.mjs",
+    "telecronaca-archivio-browser": "node tests/telecronaca-archivio-browser-v123.mjs",
+    "telecronaca-assemblaggio": "node tests/telecronaca-assemblaggio-v123.mjs",
+    "telecronaca-assemblaggio-reale": "node strumenti/assembla-telecronaca-v123.mjs --check",
+    "telecronaca-voci-v123": "node tests/telecronaca-voci-v123.mjs",
+    "telecronaca-demo-v123": "node strumenti/prepara-demo-v123.mjs --check"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

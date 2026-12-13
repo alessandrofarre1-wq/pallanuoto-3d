@@ -36,6 +36,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
   let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
+  let observedAnnouncements=new WeakSet(),lastShootoutMiss=null;
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
   const safe=f=>(...args)=>{if(disposed)return;try{return f(...args);}catch(e){report('adapter-error',{message:String(e)});}};
   function read(){
@@ -46,6 +47,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       previousScore=snapshot.score.slice();lastShot=null;lastPass=null;lastGoal=null;pendingSave=null;
       runTeam=null;run=0;maxMargins=[0,0];lastReplay=null;ended=false;shotWarningPossession=null;sequence=0;
       observedPossession=null;confirmedPasses=0;observedPeriod=null;
+      observedAnnouncements=new WeakSet();lastShootoutMiss=null;
     }
     if(snapshot.period!==observedPeriod||(snapshot.possession!=null&&snapshot.possession!==observedPossession))confirmedPasses=0;
     if(snapshot.possession!=null)observedPossession=snapshot.possession;
@@ -218,10 +220,71 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     lastGoal={matchId:state.matchId,period:state.period,score:state.score,time:now(),chainId:event.chainId,
       actor,team,shot:frozenShot,facts:event.facts,variables:event.variables,replayId:null,closed:false};
   }
+  // These are exact native announcements, not keywords in player hints. The
+  // announcement is the evidence; no outcome, clock reset or tactical motive
+  // is inferred from a title. In particular a block can still become a goal.
+  function observedNative(tipo,n,actor,team){
+    const verifiedTeam=teamOf(state,team),verifiedActor=actor?.identity&&actor.team===team&&verifiedTeam;
+    const observed=(type,options)=>{
+      if(!observedAnnouncements.has(n)){
+        observedAnnouncements.add(n);
+        emit(type,options);
+      }
+      return true;
+    };
+    if(tipo==='possesso'&&verifiedActor&&['Intercetto!','Palla rubata!','Palla rubata al centroboa'].includes(n.titolo)){
+      const interception=n.titolo==='Intercetto!',center=n.titolo==='Palla rubata al centroboa';
+      return observed(interception?'interception':center?'center_steal':'steal',{actor,team,ttl:1600,priority:35,
+        facts:['possession.defensiveRecoveryConfirmed','recovery.playerAndTeamVerified',
+          interception?'recovery.interceptionConfirmed':'recovery.stealConfirmed',
+          ...(center?['recovery.centerDuelStealConfirmed']:[])]});
+    }
+    if(tipo==='parata'&&n.titolo==='Muro!'&&verifiedActor&&!actor.isGK){
+      return observed('block',{actor,team,ttl:1100,priority:40,
+        facts:['shot.defenderContactConfirmed','contact.playerIsOutfieldDefender','contact.actualDefenderHandOrArmContact']});
+    }
+    if(tipo==='possesso'&&n.titolo==="Tempo d'azione scaduto"&&verifiedTeam&&!state.shootout){
+      return observed('shot_clock_violation',{team,ttl:2500,priority:50,
+        facts:['possession.shotClockExpiredConfirmed','possession.awardedTeamVerified']});
+    }
+    if(tipo==='ripresa'&&verifiedTeam&&!state.shootout){
+      if(n.titolo==="Tiro d'angolo")return observed('corner_awarded',{team,ttl:2500,priority:50,
+        facts:['restart.cornerAwardedConfirmed','restart.teamVerified']});
+      if(n.titolo==='Palla fuori')return observed('throw_in',{team,ttl:2500,priority:50,
+        facts:['restart.ballOutConfirmed','restart.teamVerified']});
+      if(['Rimessa dal portiere','Fuori! Rimessa dal portiere'].includes(n.titolo))return observed('goalkeeper_restart',{team,ttl:2500,priority:50,
+        facts:['restart.goalkeeperThrowAwardedConfirmed','restart.teamVerified']});
+    }
+    if(tipo==='info'&&n.titolo==='Cambio'&&verifiedTeam){
+      // The native message has no outgoing/entering profile snapshots. Its
+      // prose is deliberately not parsed into player roles or fatigue facts.
+      return observed('substitution_completed',{team,ttl:2500,priority:30,
+        facts:['substitution.actualChangeConfirmed','substitution.teamVerified']});
+    }
+    if(tipo==='info'&&n.titolo==='Rientro'&&verifiedActor&&!actor.excluded){
+      return observed('player_returned',{actor,team,ttl:2500,priority:30,
+        facts:['reentry.playerReturnedConfirmed','reentry.playerIdentityConfirmed',
+          ...(n.dettaglio==='fine espulsione'?['reentry.exclusionTimeEnded']:[]),
+          ...(n.dettaglio==='palla riconquistata'?['reentry.possessionRegained']:[])]});
+    }
+    if(tipo==='info'&&n.titolo==='Espulsioni simultanee'&&verifiedTeam){
+      return observed('simultaneous_exclusions',{team,ttl:3500,priority:75,
+        facts:['sanctions.simultaneousExclusionsConfirmed','sanctions.oneExclusionPerTeam']});
+    }
+    if(tipo==='info'&&n.titolo==='Cartellino giallo'&&n.dettaglio==='per simulazioni ripetute'&&verifiedTeam){
+      return observed('simulation_warning',{team,ttl:3500,priority:75,
+        facts:['sanction.teamYellowCardConfirmed','sanction.repeatedSimulationConfirmed']});
+    }
+    if(tipo==='avviso'&&n.titolo==='Vantaggio'){
+      return observed('advantage_played',{ttl:1100,priority:35,facts:['foul.advantageAppliedConfirmed']});
+    }
+    return false;
+  }
   const native=safe((tipo,piano,n)=>{
     read();
     if(!state||!n)return;
     const actor=snapshotPlayer(n.p),team=n.squadra?.idx??actor?.team;
+    if(observedNative(tipo,n,actor,team))return;
     if(tipo==='gol'){goal(n);return;}
     if(tipo==='parata'&&n.titolo==='Parata!'&&actor?.isGK&&!state.shootout){
       pendingSave={goalkeeper:actor,shot:lastShot,score:state.score,rebound:n.dettaglio==='respinta'};
@@ -240,9 +303,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     }else if(tipo==='fallo'&&!state.shootout&&['Controfallo','Fallo in attacco'].includes(n.titolo)){
       emit('offensive_foul',{actor,team,facts:['foul.offensiveConfirmed','possession.awardedToOpponent']});
     }else if(tipo==='fallo'&&!state.shootout&&n.titolo==='Fallo'){
-      // The supplied catalog has no ordinary-foul family: expose the factual
-      // event to diagnostics, without borrowing an offensive-foul sentence.
-      emit('ordinary_foul',{actor,team,facts:[]});
+      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed']});
     }else if(tipo==='ripresa'&&n.titolo==='Via!'){
       emit('period_start',{facts:['period.newPeriodStarted','period.actualNumber'],ttl:5000});
     }else if(tipo==='fine'){
@@ -257,7 +318,16 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
         variables:{score:scoreText(state.shootout.score)},facts:['shootout.currentAttemptResolvedAsGoal']});
       else if(attempt.esito==='parata')emit('shootout_save',{actor:shooter,goalkeeper,team:shootTeam,
         variables:{score:scoreText(state.shootout.score)},facts:['shootout.currentAttemptResolvedAsNoGoal','shootout.goalkeeperSaveConfirmed']});
-      else report('unsupported-shootout-miss',{outcome:attempt.esito});
+      else if(attempt.gol===false&&['fuori','tempo','controfallo','respinta'].includes(attempt.esito)
+        &&n.titolo===(attempt.esito==='tempo'?'Rigore non eseguito':attempt.esito==='controfallo'?'Controfallo':'Rigore non trasformato')){
+        const key=`${state.matchId}:${state.shootout.attempts.length}`;
+        if(lastShootoutMiss===key)return;
+        lastShootoutMiss=key;
+        const outcomeFact={fuori:'shootout.attemptOutOfPlayConfirmed',tempo:'shootout.attemptTimeExpiredConfirmed',
+          controfallo:'shootout.attemptInterruptedMotionConfirmed',respinta:'shootout.attemptOutfieldRecoveryConfirmed'}[attempt.esito];
+        emit('shootout_missed',{actor:shooter,team:shootTeam,ttl:3500,priority:60,
+          variables:{score:scoreText(state.shootout.score)},facts:['shootout.currentAttemptResolvedAsNoGoal',outcomeFact]});
+      }else report('unsupported-shootout-miss',{outcome:attempt.esito});
     }
   });
   const removeNative=subscribeAnnouncements(native);

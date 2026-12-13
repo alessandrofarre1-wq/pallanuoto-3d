@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "status": "four-targeted-diction-repairs-selected",
+  "sourcePlan": "docs/telecronaca/piano-audio-v123.json",
+  "sourcePlanSha256": "160031761b4693260de6346e2c9eb44185704510569cf9dd9f3006776145a271",
+  "sourcePhrasesSha256": "8b3762ac85ed50d6dcbffdb5aab253c313e926e60c8f41ad80718d6aa42d10a3",
+  "sourcePlanAndEditorialTextsModified": false,
+  "model": "google/gemini-3.8-flash-tts",
+  "voices": {
+    "play_by_play": "Algieba",
+    "analyst": "Orus"
+  },
+  "budget": {
+    "approvalFile": "docs/telecronaca/approvazione-v123.json",
+    "approximateBudgetUsd": 25,
+    "withinExistingProductionBudget": true,
+    "newPhraseExpansion": false,
+    "invoiceTotalUsd": null
+  },
+  "scope": {
+    "targetedClipIds": 4,
+    "additionalGenerationJobs": 4,
+    "permittedRepairLimit": 1,
+    "limitAppliesPerSelectedClip": true,
+    "sameTextAndVoice": true,
+    "newBatchUniqueClipIds": 1910,
+    "runtimePhraseCount": 2300,
+    "newNames": 0,
+    "unlimitedOrFutureProductionApproved": false
+  },
+  "provenance": {
+    "originalGenerationInputRetainedInApprovedPlan": true,
+    "repairedGenerationInputRecordedSeparatelyHere": true,
+    "originalAudioPreservedPrivately": true,
+    "audioReplacementRecordedByImporter": true,
+    "providerRequestsAndReceiptsRetainedPrivately": true
+  },
+  "clips": [
+    {
+      "planIndex": 949,
+      "clipId": "w7v123_v123_contesto_fine_partita_un_gol_08",
+      "event": "match_end",
+      "speaker": "play_by_play",
+      "text": "La gara è chiusa: successo di misura.",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "match.finalResultConfirmed",
+        "match.winnerKnownWhenTextRequiresWinner",
+        "score.finalWinnerKnown",
+        "match.notDraw",
+        "one_goal_gap"
+      ],
+      "repairOrdinal": 1,
+      "reason": "Due trascrizioni hanno inserito una parola dopo «chiusa»; richiesta una pausa più chiara senza cambiare il testo.",
+      "originalGenerationInput": {
+        "prompt": "La gara è chiusa: successo di misura.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica.",
+        "voice": "Algieba"
+      },
+      "repairedGenerationInput": {
+        "prompt": "La gara è chiusa: successo di misura.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica. Fai una breve pausa dopo chiusa. Articola il testo esatto, senza aggiungere parole.",
+        "voice": "Algieba"
+      },
+      "decision": "adopt-targeted-diction-repair",
+      "bothPostRepairAsrModelsNormalizedMatch": true
+    },
+    {
+      "planIndex": 993,
+      "clipId": "w7v123_v123_contesto_serie_rigori_inizio_10",
+      "event": "shootout_start",
+      "speaker": "play_by_play",
+      "text": "Il confronto continua con i rigori.",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "shootout.seriesActuallyStarted",
+        "score.regulationWasLevel"
+      ],
+      "repairOrdinal": 1,
+      "reason": "Due riconoscitori hanno alterato «con i rigori»; richiesta un’articolazione più distinta della stessa frase.",
+      "originalGenerationInput": {
+        "prompt": "Il confronto continua con i rigori.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica.",
+        "voice": "Algieba"
+      },
+      "repairedGenerationInput": {
+        "prompt": "Il confronto continua con i rigori.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica. Articola chiaramente con i rigori, mantenendo distinte le parole, senza aggiungere nulla.",
+        "voice": "Algieba"
+      },
+      "decision": "adopt-targeted-diction-repair",
+      "bothPostRepairAsrModelsNormalizedMatch": false
+    },
+    {
+      "planIndex": 1246,
+      "clipId": "w7v123_v123_contesto_cambio_effettuato_07",
+      "event": "substitution_completed",
+      "speaker": "play_by_play",
+      "text": "La sostituzione è fatta.",
+      "voice": "Algieba",
+      "requiredFacts": [
+        "substitution.actualChangeConfirmed",
+        "substitution.teamVerified"
+      ],
+      "repairOrdinal": 1,
+      "reason": "Due trascrizioni hanno omesso la copula «è»; richiesta un’articolazione esplicita, senza cambiare il testo.",
+      "originalGenerationInput": {
+        "prompt": "La sostituzione è fatta.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica.",
+        "voice": "Algieba"
+      },
+      "repairedGenerationInput": {
+        "prompt": "La sostituzione è fatta.",
+        "style_instructions": "Telecronaca italiana, ritmo pronto di 190 parole al minuto. Tono sportivo naturale, senza enfasi artificiale. Leggi solo il testo, senza preambolo né musica. Articola anche la è del verbo essere, senza omettere parole.",
+        "voice": "Algieba"
+      },
+      "decision": "adopt-targeted-diction-repair",
+      "bothPostRepairAsrModelsNormalizedMatch": true
+    },
+    {
+      "planIndex": 1385,
+      "clipId": "w7v123_v123_tecnica_colonnello_01",
+      "event": "replay",
+      "speaker": "analyst",
+      "text": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+      "voice": "Orus",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.gesture.colonnello"
+      ],
+      "repairOrdinal": 1,
+      "reason": "Due trascrizioni hanno riconosciuto «coloniello»; richiesta una pronuncia più chiara del termine tecnico «colonnello».",
+      "originalGenerationInput": {
+        "prompt": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+        "style_instructions": "Commento tecnico italiano, voce naturale e competente, ritmo pronto di 185 parole al minuto. Leggi solo il testo, senza preambolo né musica.",
+        "voice": "Orus"
+      },
+      "repairedGenerationInput": {
+        "prompt": "Nel colonnello, il tiro deve trovare spazio nella posizione di nuotata.",
+        "style_instructions": "Commento tecnico italiano, voce naturale e competente, ritmo pronto di 185 parole al minuto. Leggi solo il testo, senza preambolo né musica. Pronuncia colonnello come colon-nèl-lo, con la doppia enne, senza aggiungere parole.",
+        "voice": "Orus"
+      },
+      "decision": "adopt-targeted-diction-repair",
+      "bothPostRepairAsrModelsNormalizedMatch": true
+    }
+  ],
+  "qualityReview": {
+    "report": "docs/verifiche/v123/asr-campione.json",
+    "postRepairNormalizedMatchesOnBothAsrModels": 3,
+    "remainingUncertainPlanIndex": 993,
+    "furtherAutomaticRepairs": false
+  },
+  "limitations": [
+    "Queste quattro ripetizioni migliorano la chiarezza della dizione senza cambiare il testo, la voce, i fatti o gli ID del catalogo approvato.",
+    "Le istruzioni aggiuntive sono registrate qui per rendere trasparente la provenienza dell’audio; non sostituiscono retroattivamente gli input originali del piano.",
+    "Le trascrizioni non certificano emozione, pronuncia o naturalezza complessiva. La clip 993 richiede ancora ascolto umano."
+  ]
+}
