@@ -1,0 +1,32 @@
+A: Inizia una nuova frazione.
+A: Pallone conquistato allo scatto.
+A: Burian.
+A: Si appoggia al compagno.
+A: Fischiato un fallo.
+A: Nagy Akos.
+A: Ultimi secondi per questa azione.
+A: L’arbitro fischia fallo.
+A: C'è un'espulsione temporanea.
+A: Palla fuori, trova il compagno.
+A: Rientro dal pozzetto in questa fase.
+A: Cassia.
+A: Continua a girare il pallone.
+A: Fallo fischiato.
+A: Alesiani.
+A: Giocatore espulso dall’arbitro.
+A: Il giro del pallone prosegue.
+A: La squadra cambia un giocatore.
+A: Fa girare la palla.
+A: Tira!
+A: Questa superiorità porta il gol!
+B: Il portiere tocca, ma non basta.
+A: Un appoggio sul perimetro.
+A: Torna fuori e trova il compagno.
+A: Arriva il fischio: fallo.
+A: Da lontano trova il compagno.
+B: Lo scarico esce dalla zona ravvicinata e raggiunge un compagno sul perimetro.
+A: Passaggio lungo.
+A: Poco tempo per concludere!
+A: Fallo, si riparte da qui.
+A: Burian.
+A: Colpita la traversa!

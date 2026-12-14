@@ -1,3 +1,11 @@
+## v1.24 — correzione della regia dopo la prova di Ale
+
+Base main95fe952/PR106 unita, branch `codex/v124-telecronaca-naturale`, package1.24.0. [Audit](telecronaca/audit-regia-v124.md), [verifiche](verifiche/v124/README.md), [rapporto](versioni/v124-telecronaca-naturale.md). Nessun nuovo TTS:2300frasi+477nomi originali conservati; curazione714preferred/835reserve/751archive,1549selezionabili su47eventi.
+
+Proseguire da questo codice, non rigenerare il lotto v123. Runtime: budget comune passaggi/nomi, pausa nominale globale, esiti espliciti, timer esterno tempestivo per urgenze/finewarm e clip breve pronta per il solo rilascio; B preferisce un fatto nuovo della stessa catena e lascia perdere le parafrasi già dette da A. Cataloghi, MP3, identità, guardie, cache e gameplay invariati. Nessun merge/deploy.
+
+I test di flusso usano eventi controllati e durate MP3 reali: non sono una partita o ascolto umano. L'integrazione prova invariabilità della partita/offline e la cattura live prova le scelte/tempi reali; leggere risultati e fase nel rapporto. Restano ascolto lungo/pronunce/iPhone, revisione delle riserve e la verifica degli argomenti composti; non attribuire qualità professionale ai soli numeri. Il piano principale di Claude (finte/I-J/06-07) resta intatto.
+
 ## v1.23 — 2.300 frasi registrate, regia e archivio offline
 
 Base main2118074/PR105 unita. Branch `codex/v123-regia-telecronaca`, package1.23.0. Ale ha autorizzato circa25USD:1.910 nuove clip Algieba/Orus importate,2300frasi+477nomi; sorgenti/receipt/jobhandle privati in `/workspace/telecronaca-v123-generazione`, non rigenerare. Cataloghi v123, vecchi390+477 eoriginalev015 immutati. [Produzione](telecronaca/generazione-v123.json), [verifiche](verifiche/v123/README.md), [rapporto](versioni/v123-regia-archivio-telecronaca.md). La produzione incontrò il saldo esaurito:109vecchi job rifiutati al dispatch sono stati recuperati dopo che Ale ha ricaricato, preservando tutti gli output riusciti.

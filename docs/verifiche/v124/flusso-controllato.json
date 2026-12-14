@@ -1,0 +1,1513 @@
+{
+  "method": "Fixture pubblica controllata, stessi eventi e seme41, catalogo/nomi v123, Normale e REGIA di produzione; baseline naturalEditorial:false, senza curazione/urgentGap. Pump250ms in entrambe; risveglio immediato urgente solo v124. Clock finto, durate dai frame MP3 reali con SHA256/byte verificati. Tutte le clip pronte: non verifica cache, browser, partita, resa acustica o iPhone.",
+  "durationMs": 50000,
+  "fixture": [
+    {
+      "time": 0,
+      "id": "pass-0",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 160,
+      "id": "tiro-durante-passaggio",
+      "type": "shot",
+      "chainId": "tiro-parato",
+      "ttl": 1100,
+      "facts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.gesture.shot",
+        "shot.rightHandedAtRelease"
+      ],
+      "subjectIds": {
+        "shooter": "HUN:p_a525ff4f44e8bfdb"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "flight",
+          "kind": "shot",
+          "shot": {
+            "revision": 1
+          }
+        }
+      }
+    },
+    {
+      "time": 510,
+      "id": "parata-respinta",
+      "type": "save",
+      "chainId": "tiro-parato",
+      "ttl": 3500,
+      "facts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "subjectIds": {
+        "goalkeeper": "ITA:p_d08b6b54507b0d09"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "dead",
+          "kind": "rebound"
+        }
+      }
+    },
+    {
+      "time": 7000,
+      "id": "pass-7000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_4955d61c5b5148b0"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_4955d61c5b5148b0"
+          }
+        }
+      }
+    },
+    {
+      "time": 14000,
+      "id": "pass-14000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 15500,
+      "id": "pass-15500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 17000,
+      "id": "pass-17000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 18500,
+      "id": "pass-18500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_a525ff4f44e8bfdb"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_a525ff4f44e8bfdb"
+          }
+        }
+      }
+    },
+    {
+      "time": 20000,
+      "id": "pass-20000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 21500,
+      "id": "pass-21500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_4955d61c5b5148b0"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_4955d61c5b5148b0"
+          }
+        }
+      }
+    },
+    {
+      "time": 23000,
+      "id": "pass-23000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_9efc4284b6e6032e"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_9efc4284b6e6032e"
+          }
+        }
+      }
+    },
+    {
+      "time": 24500,
+      "id": "pass-24500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_a525ff4f44e8bfdb"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_a525ff4f44e8bfdb"
+          }
+        }
+      }
+    },
+    {
+      "time": 26000,
+      "id": "pass-26000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_332d9585a71119cd"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_332d9585a71119cd"
+          }
+        }
+      }
+    },
+    {
+      "time": 27500,
+      "id": "pass-27500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_4955d61c5b5148b0"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_4955d61c5b5148b0"
+          }
+        }
+      }
+    },
+    {
+      "time": 29000,
+      "id": "pass-29000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_9efc4284b6e6032e"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_9efc4284b6e6032e"
+          }
+        }
+      }
+    },
+    {
+      "time": 30500,
+      "id": "pass-30500",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_a525ff4f44e8bfdb"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_a525ff4f44e8bfdb"
+          }
+        }
+      }
+    },
+    {
+      "time": 36000,
+      "id": "pass-36000",
+      "type": "pass",
+      "ttl": 1600,
+      "facts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "subjectIds": {
+        "receiver": "HUN:p_9efc4284b6e6032e"
+      },
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_9efc4284b6e6032e"
+          }
+        }
+      }
+    },
+    {
+      "time": 36160,
+      "id": "espulsione-dopo-160ms",
+      "type": "exclusion",
+      "ttl": 3500,
+      "facts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed",
+        "sanction.personalFoulCountBelowThree",
+        "sanction.notPermanentExit"
+      ],
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          0
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "held",
+          "kind": null,
+          "holder": {
+            "identity": "HUN:p_9efc4284b6e6032e"
+          }
+        }
+      }
+    },
+    {
+      "time": 39000,
+      "id": "gol-superiorita-vantaggio",
+      "type": "lead_change",
+      "alternativeTypes": [
+        "goal"
+      ],
+      "chainId": "gol-superiorita",
+      "ttl": 9000,
+      "facts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "shot.gesture.shot",
+        "shot.rightHandedAtRelease",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "power_play_goal"
+      ],
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "goal",
+        "phase": "pause",
+        "period": 1,
+        "score": [
+          0,
+          1
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "dead",
+          "kind": "shot"
+        }
+      }
+    },
+    {
+      "time": 41400,
+      "id": "replay-stesso-gol",
+      "type": "replay",
+      "chainId": "gol-superiorita",
+      "replayId": 1,
+      "ttl": 7000,
+      "facts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "shot.gesture.shot",
+        "shot.rightHandedAtRelease",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "power_play_goal"
+      ],
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "goal",
+        "phase": "replay",
+        "period": 1,
+        "score": [
+          0,
+          1
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": {
+          "id": 1,
+          "phase": "replay",
+          "remainingMs": 7000
+        },
+        "ball": {
+          "state": "dead",
+          "kind": "shot"
+        },
+        "replayChainId": "gol-superiorita"
+      }
+    },
+    {
+      "time": 48400,
+      "context": {
+        "matchId": "flusso-v124",
+        "state": "play",
+        "phase": "live",
+        "period": 1,
+        "score": [
+          0,
+          1
+        ],
+        "possession": 1,
+        "quietAnalysisAllowed": false,
+        "clock": 120,
+        "shotClock": 20,
+        "replay": null,
+        "ball": {
+          "state": "dead",
+          "kind": "shot"
+        },
+        "closedReplayChainId": "gol-superiorita"
+      }
+    }
+  ],
+  "measuredMp3": 54,
+  "before": {
+    "input": [
+      "pass-0",
+      "tiro-durante-passaggio",
+      "parata-respinta",
+      "pass-7000",
+      "pass-14000",
+      "pass-15500",
+      "pass-17000",
+      "pass-18500",
+      "pass-20000",
+      "pass-21500",
+      "pass-23000",
+      "pass-24500",
+      "pass-26000",
+      "pass-27500",
+      "pass-29000",
+      "pass-30500",
+      "pass-36000",
+      "espulsione-dopo-160ms",
+      "gol-superiorita-vantaggio",
+      "replay-stesso-gol"
+    ],
+    "calls": [
+      {
+        "time": 0,
+        "eventId": "pass-0",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_3ebe70ff17f0:pass:HUN:p_332d9585a71119cd",
+        "text": "Manhercz.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_332d9585a71119cd",
+        "chainId": "pass-0",
+        "durationMs": 960,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 960
+      },
+      {
+        "time": 1750,
+        "eventId": "parata-respinta",
+        "eventType": "save",
+        "phraseId": "w7v123_v123_contesto_parata_09",
+        "text": "Parato, questo pallone non entra.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "tiro-parato",
+        "durationMs": 1896,
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1896
+      },
+      {
+        "time": 7000,
+        "eventId": "pass-7000",
+        "eventType": "pass",
+        "phraseId": "w7v122_pass_perimetro_01",
+        "text": "La ricezione tiene il gioco all’esterno.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-7000",
+        "durationMs": 1896,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1896
+      },
+      {
+        "time": 14000,
+        "eventId": "pass-14000",
+        "eventType": "pass",
+        "phraseId": "w7v123_v123_azione_pass_ricezione_14",
+        "text": "Il compagno prende il servizio.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-14000",
+        "durationMs": 1584,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1584
+      },
+      {
+        "time": 16500,
+        "eventId": "pass-15500",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_3ebe70ff17f0:pass:HUN:p_332d9585a71119cd",
+        "text": "Manhercz.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_332d9585a71119cd",
+        "chainId": "pass-15500",
+        "durationMs": 960,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 960
+      },
+      {
+        "time": 20000,
+        "eventId": "pass-20000",
+        "eventType": "pass",
+        "phraseId": "w7v123_v123_azione_pass_perimetro_03",
+        "text": "Riceve lontano dalla porta.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-20000",
+        "durationMs": 1272,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1272
+      },
+      {
+        "time": 22250,
+        "eventId": "pass-21500",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_e0614ed26f8d:pass:HUN:p_4955d61c5b5148b0",
+        "text": "Nagy Akos.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_4955d61c5b5148b0",
+        "chainId": "pass-21500",
+        "durationMs": 1488,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1488
+      },
+      {
+        "time": 26000,
+        "eventId": "pass-26000",
+        "eventType": "pass",
+        "phraseId": "w7v123_v123_azione_pass_ricezione_06",
+        "text": "Riceve il passaggio e controlla.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-26000",
+        "durationMs": 1728,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1728
+      },
+      {
+        "time": 29000,
+        "eventId": "pass-29000",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_b8a64482815a:pass:HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "chainId": "pass-29000",
+        "durationMs": 1248,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1248
+      },
+      {
+        "time": 36000,
+        "eventId": "pass-36000",
+        "eventType": "pass",
+        "phraseId": "w7v123_v123_azione_pass_perimetro_08",
+        "text": "Riceve sul perimetro e controlla.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-36000",
+        "durationMs": 1560,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1560
+      },
+      {
+        "time": 38500,
+        "eventId": "espulsione-dopo-160ms",
+        "eventType": "exclusion",
+        "phraseId": "w7v123_v123_contesto_espulsione_02",
+        "text": "Un giocatore deve raggiungere il pozzetto.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "espulsione-dopo-160ms",
+        "durationMs": 1944,
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed",
+          "sanction.personalFoulCountBelowThree",
+          "sanction.notPermanentExit"
+        ],
+        "editorialKind": null,
+        "status": "interrupted",
+        "playedMs": 500
+      },
+      {
+        "time": 39000,
+        "eventId": "gol-superiorita-vantaggio",
+        "eventType": "lead_change",
+        "phraseId": "w7v123_v123_azione_goal_vantaggio_10",
+        "text": "Segna, ora il vantaggio è suo.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "gol-superiorita",
+        "durationMs": 1896,
+        "requiredFacts": [
+          "goal.confirmed",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 1896
+      },
+      {
+        "time": 42500,
+        "eventId": "replay-stesso-gol",
+        "eventType": "replay",
+        "phraseId": "w7v123_v123_tecnica_mano_destra_09",
+        "text": "La destra imprime direzione; cercare soltanto forza può irrigidire l'avambraccio.",
+        "speaker": "analyst",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "gol-superiorita",
+        "durationMs": 3648,
+        "requiredFacts": [
+          "replay.actualPlaybackActive",
+          "replay.confirmedGoalAction",
+          "goal.confirmed",
+          "shot.rightHandedAtRelease"
+        ],
+        "editorialKind": null,
+        "status": "completed",
+        "playedMs": 3648
+      }
+    ],
+    "metrics": {
+      "calls": 13,
+      "byEvent": {
+        "pass": 9,
+        "save": 1,
+        "exclusion": 1,
+        "lead_change": 1,
+        "replay": 1
+      },
+      "ordinaryPasses": 9,
+      "nameCalls": 4,
+      "names": [
+        "Manhercz.",
+        "Nagy Akos.",
+        "Vigvari Vendel."
+      ],
+      "analystCalls": 1,
+      "eventLatencyMs": {
+        "shot": null,
+        "save": 1240,
+        "exclusion": 2340
+      },
+      "reboundSaveCalls": 0,
+      "powerPlayGoalCalls": 0,
+      "handOnlyAnalyses": 1,
+      "spokenSeconds": 20.636,
+      "overlaps": 0,
+      "missingClips": 0,
+      "staleStarts": 0,
+      "expiredStarts": 0
+    },
+    "missing": [],
+    "staleStarts": [],
+    "decisions": [
+      {
+        "time": 510,
+        "reason": "stale-shot",
+        "eventId": "tiro-durante-passaggio"
+      },
+      {
+        "time": 1000,
+        "reason": "silence-gap",
+        "eventId": "parata-respinta"
+      },
+      {
+        "time": 1250,
+        "reason": "silence-gap",
+        "eventId": "parata-respinta"
+      },
+      {
+        "time": 1500,
+        "reason": "silence-gap",
+        "eventId": "parata-respinta"
+      },
+      {
+        "time": 15750,
+        "reason": "silence-gap",
+        "eventId": "pass-15500"
+      },
+      {
+        "time": 16000,
+        "reason": "silence-gap",
+        "eventId": "pass-15500"
+      },
+      {
+        "time": 16250,
+        "reason": "silence-gap",
+        "eventId": "pass-15500"
+      },
+      {
+        "time": 20500,
+        "reason": "expired",
+        "eventId": "pass-14000"
+      },
+      {
+        "time": 21500,
+        "reason": "silence-gap",
+        "eventId": "pass-21500"
+      },
+      {
+        "time": 21750,
+        "reason": "silence-gap",
+        "eventId": "pass-21500"
+      },
+      {
+        "time": 22000,
+        "reason": "silence-gap",
+        "eventId": "pass-21500"
+      },
+      {
+        "time": 26500,
+        "reason": "expired",
+        "eventId": "pass-20000"
+      },
+      {
+        "time": 32500,
+        "reason": "expired",
+        "eventId": "pass-26000"
+      },
+      {
+        "time": 35500,
+        "reason": "expired",
+        "eventId": "pass-29000"
+      },
+      {
+        "time": 37750,
+        "reason": "silence-gap",
+        "eventId": "espulsione-dopo-160ms"
+      },
+      {
+        "time": 38000,
+        "reason": "silence-gap",
+        "eventId": "espulsione-dopo-160ms"
+      },
+      {
+        "time": 38250,
+        "reason": "silence-gap",
+        "eventId": "espulsione-dopo-160ms"
+      },
+      {
+        "time": 41500,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      },
+      {
+        "time": 41750,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      },
+      {
+        "time": 42000,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      },
+      {
+        "time": 42250,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      }
+    ]
+  },
+  "after": {
+    "input": [
+      "pass-0",
+      "tiro-durante-passaggio",
+      "parata-respinta",
+      "pass-7000",
+      "pass-14000",
+      "pass-15500",
+      "pass-17000",
+      "pass-18500",
+      "pass-20000",
+      "pass-21500",
+      "pass-23000",
+      "pass-24500",
+      "pass-26000",
+      "pass-27500",
+      "pass-29000",
+      "pass-30500",
+      "pass-36000",
+      "espulsione-dopo-160ms",
+      "gol-superiorita-vantaggio",
+      "replay-stesso-gol"
+    ],
+    "calls": [
+      {
+        "time": 0,
+        "eventId": "pass-0",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_3ebe70ff17f0:pass:HUN:p_332d9585a71119cd",
+        "text": "Manhercz.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_332d9585a71119cd",
+        "chainId": "pass-0",
+        "durationMs": 960,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": "name",
+        "status": "interrupted",
+        "playedMs": 160
+      },
+      {
+        "time": 160,
+        "eventId": "tiro-durante-passaggio",
+        "eventType": "shot",
+        "phraseId": "w7v104_shot_play_by_play_001",
+        "text": "Tira!",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "tiro-parato",
+        "durationMs": 528,
+        "requiredFacts": [
+          "shot.actualRelease",
+          "shot.shooterSnapshot"
+        ],
+        "editorialKind": "action",
+        "status": "completed",
+        "playedMs": 528
+      },
+      {
+        "time": 750,
+        "eventId": "parata-respinta",
+        "eventType": "save",
+        "phraseId": "w7v123_v123_azione_save_respinta_05",
+        "text": "Non c'è la presa, pallone respinto.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "tiro-parato",
+        "durationMs": 1584,
+        "requiredFacts": [
+          "shot.goalkeeperContactConfirmed",
+          "contact.playerIsGoalkeeper",
+          "shot.finalOutcomeResolved",
+          "shot.finalOutcomeNoGoal",
+          "save.actualReboundNotHeld"
+        ],
+        "editorialKind": "outcome",
+        "status": "completed",
+        "playedMs": 1584
+      },
+      {
+        "time": 7000,
+        "eventId": "pass-7000",
+        "eventType": "pass",
+        "phraseId": "w7v104_pass_play_by_play_004",
+        "text": "Pallone sul perimetro.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-7000",
+        "durationMs": 1128,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": "action",
+        "status": "completed",
+        "playedMs": 1128
+      },
+      {
+        "time": 14000,
+        "eventId": "pass-14000",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_3ebe70ff17f0:pass:HUN:p_332d9585a71119cd",
+        "text": "Manhercz.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_332d9585a71119cd",
+        "chainId": "pass-14000",
+        "durationMs": 960,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": "name",
+        "status": "completed",
+        "playedMs": 960
+      },
+      {
+        "time": 21500,
+        "eventId": "pass-21500",
+        "eventType": "pass",
+        "phraseId": "w7v123_v123_azione_pass_perimetro_07",
+        "text": "Palla fuori, trova il compagno.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-21500",
+        "durationMs": 1680,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": "action",
+        "status": "completed",
+        "playedMs": 1680
+      },
+      {
+        "time": 29000,
+        "eventId": "pass-29000",
+        "eventType": "pass",
+        "phraseId": "w7v122_pass_perimetro_02",
+        "text": "Un appoggio sul perimetro.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "pass-29000",
+        "durationMs": 1248,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity",
+          "pass.perimeterReception"
+        ],
+        "editorialKind": "action",
+        "status": "completed",
+        "playedMs": 1248
+      },
+      {
+        "time": 36000,
+        "eventId": "pass-36000",
+        "eventType": "pass",
+        "phraseId": "w7v121_name_b8a64482815a:pass:HUN:p_9efc4284b6e6032e",
+        "text": "Vigvari Vendel.",
+        "speaker": "play_by_play",
+        "kind": "player_name",
+        "subjectId": "HUN:p_9efc4284b6e6032e",
+        "chainId": "pass-36000",
+        "durationMs": 1248,
+        "requiredFacts": [
+          "pass.receptionConfirmed",
+          "pass.sameSequenceIdentity"
+        ],
+        "editorialKind": "name",
+        "status": "interrupted",
+        "playedMs": 160
+      },
+      {
+        "time": 36160,
+        "eventId": "espulsione-dopo-160ms",
+        "eventType": "exclusion",
+        "phraseId": "w7v122_espulsione_01",
+        "text": "È espulsione.",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "espulsione-dopo-160ms",
+        "durationMs": 1080,
+        "requiredFacts": [
+          "sanction.exclusionConfirmed",
+          "sanction.playerIdentityConfirmed"
+        ],
+        "editorialKind": "action",
+        "status": "completed",
+        "playedMs": 1080
+      },
+      {
+        "time": 39000,
+        "eventId": "gol-superiorita-vantaggio",
+        "eventType": "lead_change",
+        "phraseId": "w7v122_goal_superiorita_03",
+        "text": "Questa superiorità porta il gol!",
+        "speaker": "play_by_play",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "gol-superiorita",
+        "durationMs": 1536,
+        "requiredFacts": [
+          "goal.confirmed",
+          "power_play_goal"
+        ],
+        "editorialKind": "outcome",
+        "status": "completed",
+        "playedMs": 1536
+      },
+      {
+        "time": 42250,
+        "eventId": "replay-stesso-gol",
+        "eventType": "replay",
+        "phraseId": "w7v123_v123_tecnica_sorpasso_01",
+        "text": "Questo gol rompe la parità e porta avanti la squadra che segna.",
+        "speaker": "analyst",
+        "kind": null,
+        "subjectId": null,
+        "chainId": "gol-superiorita",
+        "durationMs": 2664,
+        "requiredFacts": [
+          "replay.actualPlaybackActive",
+          "replay.confirmedGoalAction",
+          "goal.confirmed",
+          "score.scoringTeamNotLeadingBefore",
+          "score.scoringTeamLeadingAfter"
+        ],
+        "editorialKind": "match_context",
+        "status": "completed",
+        "playedMs": 2664
+      }
+    ],
+    "metrics": {
+      "calls": 11,
+      "byEvent": {
+        "pass": 6,
+        "shot": 1,
+        "save": 1,
+        "exclusion": 1,
+        "lead_change": 1,
+        "replay": 1
+      },
+      "ordinaryPasses": 6,
+      "nameCalls": 3,
+      "names": [
+        "Manhercz.",
+        "Vigvari Vendel."
+      ],
+      "analystCalls": 1,
+      "eventLatencyMs": {
+        "shot": 0,
+        "save": 240,
+        "exclusion": 0
+      },
+      "reboundSaveCalls": 1,
+      "powerPlayGoalCalls": 1,
+      "handOnlyAnalyses": 0,
+      "spokenSeconds": 12.728,
+      "overlaps": 0,
+      "missingClips": 0,
+      "staleStarts": 0,
+      "expiredStarts": 0
+    },
+    "missing": [],
+    "staleStarts": [],
+    "decisions": [
+      {
+        "time": 160,
+        "reason": "ordinary-action-interrupt",
+        "eventId": "pass-0",
+        "phraseId": "w7v121_name_3ebe70ff17f0:pass:HUN:p_332d9585a71119cd"
+      },
+      {
+        "time": 20500,
+        "reason": "expired",
+        "eventId": "pass-14000"
+      },
+      {
+        "time": 35500,
+        "reason": "expired",
+        "eventId": "pass-29000"
+      },
+      {
+        "time": 36160,
+        "reason": "ordinary-action-interrupt",
+        "eventId": "pass-36000",
+        "phraseId": "w7v121_name_b8a64482815a:pass:HUN:p_9efc4284b6e6032e"
+      },
+      {
+        "time": 41500,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      },
+      {
+        "time": 41750,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      },
+      {
+        "time": 42000,
+        "reason": "silence-gap",
+        "eventId": "replay-stesso-gol"
+      }
+    ]
+  }
+}

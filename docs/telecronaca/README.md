@@ -1,3 +1,7 @@
+## v1.24 — regia dopo la prova in partita
+
+[Audit e correzioni](audit-regia-v124.md), [misure e limiti](../verifiche/v124/README.md). Cataloghi/2777MP3 conservati; curazione per ID separata. Il numero di registrazioni e le trascrizioni ASR non certificano la naturalezza.
+
 # Telecronaca italiana WATERPOLO7 — v1.23
 
 **2.300 frasi e477 cognomi preregistrati**, Algieba eOrus. Il lotto di1.910 nuove frasi è stato autorizzato e importato: [produzione](generazione-v123.json), [consenso](approvazione-v123.json), [revisione editoriale](audit-editoriale-v123.md), [verifiche](../verifiche/v123/README.md). La libreria copre47eventi con alternative legate a fatti reali; i174temi storici non sono tutti disponibili nel motore.

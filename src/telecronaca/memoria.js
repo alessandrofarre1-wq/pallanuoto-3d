@@ -1,4 +1,5 @@
 // Memoria privata della telecronaca: non legge né consuma il caso della partita.
+import { isMeaningfulPassPhrase } from './argomenti.js';
 const DEFAULT_HISTORY_LIMIT = 256;
 
 function seedNumber(value) {
@@ -35,6 +36,7 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     history.push(Object.freeze({
       id: utterance.id,
       eventId: utterance.eventId,
+      eventType: utterance.eventType ?? utterance.sourceEvent?.type ?? utterance.event,
       phraseId: utterance.phraseId,
       text: utterance.text,
       priority: utterance.priority,
@@ -57,10 +59,15 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
       : Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
     const family = phrase.family || phrase.event;
     const familyWait = cooldownForFamily(config, family);
+    const passWait = config.naturalEditorial && phrase.event === 'pass' && phrase.speaker === 'play_by_play'
+      ? isMeaningfulPassPhrase(phrase) ? config.meaningfulPassCooldownMs ?? 3500 : config.passCooldownMs ?? 6500 : 0;
     for (let index = history.length - 1; index >= 0; index--) {
       const previous = history[index], elapsed = now - previous.time;
       if (phrase.kind === 'player_name' && previous.kind === 'player_name'
-          && previous.subjectId === phrase.subject?.id && elapsed < (config.nameCooldownMs ?? 12000)) return { ok: false, reason: 'name-cooldown' };
+          && (config.naturalEditorial || previous.subjectId === phrase.subject?.id)
+          && elapsed < (config.nameCooldownMs ?? 12000)) return { ok: false, reason: 'name-cooldown' };
+      if (previous.eventType === 'pass' && previous.speaker === 'play_by_play'
+          && elapsed < passWait) return { ok: false, reason: 'pass-cadence' };
       if (previous.phraseId === phrase.id && elapsed < phraseWait) return { ok: false, reason: 'phrase-cooldown' };
       if (previous.family === family && elapsed < familyWait) return { ok: false, reason: 'family-cooldown' };
     }

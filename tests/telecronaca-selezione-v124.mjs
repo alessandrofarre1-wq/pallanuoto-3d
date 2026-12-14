@@ -1,0 +1,224 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { applicaCurazione } from '../src/telecronaca/editoriale.js';
+import { isMeaningfulPassPhrase, topicForPhrase } from '../src/telecronaca/argomenti.js';
+import { createMemory } from '../src/telecronaca/memoria.js';
+import { selectPhrase } from '../src/telecronaca/selettore.js';
+
+const catalog = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url))).phrases;
+const curated = applicaCurazione(catalog);
+const config = { naturalEditorial: true, familyCooldownMs: 0, phraseCooldownMs: 0,
+  nameCooldownMs: 12000, passCooldownMs: 6500, meaningfulPassCooldownMs: 3500,
+  topicCooldownMs: { analyst: 45000, play_by_play: 8000 }, preferTechnicalReplay: true };
+const passFacts = ['pass.receptionConfirmed', 'pass.sameSequenceIdentity', 'pass.circulationEstablished'];
+const goalFacts = ['goal.confirmed', 'goal.correctScoringTeamAndScorer', 'power_play_goal',
+  'score.scoringTeamNotLeadingBefore', 'score.scoringTeamLeadingAfter'];
+const saveFacts = ['shot.goalkeeperContactConfirmed', 'contact.playerIsGoalkeeper',
+  'shot.finalOutcomeResolved', 'shot.finalOutcomeNoGoal', 'save.actualReboundNotHeld'];
+let cases = 0;
+function check(name, run) { run(); cases++; console.log(`PASS ${name}`); }
+function choose(phrases, event, memory = createMemory({ seed: 41 }), now = 0, overrides = {}) {
+  return selectPhrase({ phrases, event, memory, now, speaker: 'play_by_play', config, ...overrides });
+}
+function remember(memory, phrase, now, extra = {}) {
+  memory.record({ ...phrase, phraseId: phrase.id, eventType: phrase.event,
+    topic: topicForPhrase(phrase), subjectId: phrase.subject?.id, ...extra }, now);
+}
+function name(id, event = 'pass') {
+  const labels = { uno: 'Manhercz.', due: 'Angyal.', tre: 'Vigvari Vendel.' };
+  return { id: `nome:${event}:${id}`, event, kind: 'player_name', speaker: 'play_by_play', text: labels[id],
+    requiredFacts: [], family: `nomi:${event}`, cooldownMs: 0, subject: { role: event === 'pass' ? 'receiver' : 'shooter', id } };
+}
+
+check('gol reale in superiorità compete con il tipo vantaggio senza perdere i fatti', () => {
+  const result = choose(curated, { type: 'lead_change', alternativeTypes: ['goal'], facts: goalFacts });
+  assert.ok(result);
+  assert.ok(result.phrase.requiredFacts.includes('power_play_goal'), result.text);
+  const without = choose(curated, { type: 'lead_change', alternativeTypes: ['goal'], facts: goalFacts.filter(f => f !== 'power_play_goal') });
+  assert.ok(without);
+  assert.ok(!without.phrase.requiredFacts.includes('power_play_goal'));
+});
+
+check('B sul tiro standard in superiorità sceglie un fatto utile anziché la sola mano', () => {
+  const event = { type: 'replay', facts: ['replay.actualPlaybackActive', 'replay.confirmedGoalAction',
+    ...goalFacts, 'shot.gesture.shot', 'shot.rightHandedAtRelease'] };
+  const result = choose(curated, event, undefined, 0, { speaker: 'analyst' });
+  assert.ok(result);
+  assert.ok(result.phrase.requiredFacts.includes('power_play_goal'), result.text);
+  assert.ok(!result.phrase.requiredFacts.includes('shot.rightHandedAtRelease'));
+});
+
+check('parata con respinta conserva l’esito anche con quota nominale al cento per cento', () => {
+  const goalkeeper = { ...name('uno', 'save'), subject: { role: 'goalkeeper', id: 'uno' } };
+  const result = choose([...curated, goalkeeper], { type: 'save', facts: saveFacts,
+    subjectIds: { goalkeeper: 'uno' } }, undefined, 0, { config: { ...config, nameShare: 1 } });
+  assert.ok(result);
+  assert.notEqual(result.phrase.kind, 'player_name');
+  assert.ok(result.phrase.requiredFacts.includes('save.actualReboundNotHeld'), result.text);
+});
+
+check('tre cognomi diversi in dieci secondi rispettano la pausa nominale globale', () => {
+  const memory = createMemory({ seed: 1 });
+  const first = name('uno', 'shot'), second = name('due', 'shot'), third = name('tre', 'shot');
+  remember(memory, first, 0);
+  assert.equal(memory.canUse(second, 5000, config).reason, 'name-cooldown');
+  assert.equal(memory.canUse(third, 10000, config).reason, 'name-cooldown');
+  assert.equal(memory.canUse(third, 12000, config).ok, true);
+  memory.reset(); assert.equal(memory.canUse(second, 5000, config).ok, true);
+  assert.equal(memory.canUse(first, 5000, { ...config, naturalEditorial: false }).ok, true);
+  remember(memory, first, 0);
+  assert.equal(memory.canUse(second, 5000, { ...config, naturalEditorial: false }).ok, true);
+});
+
+check('i cognomi restano disponibili sulle azioni e la loro quota non elimina il fallback generico', () => {
+  const memory = createMemory({ seed: 1 }), receiver = name('uno');
+  const ordinary = { id: 'passaggio', event: 'pass', speaker: 'play_by_play', text: 'Passaggio.',
+    requiredFacts: [], editorialTier: 'reserve', editorialValue: 2 };
+  const event = { type: 'pass', facts: passFacts, subjectIds: { receiver: 'uno' } };
+  const options = { config: { ...config, nameShare: 1 } };
+  assert.equal(choose([ordinary, receiver], event, memory, 0, options).phrase.id, receiver.id);
+  remember(memory, receiver, 0);
+  assert.equal(choose([ordinary, receiver], event, memory, 6500, options).phrase.id, ordinary.id);
+  const shooter = name('due', 'shot');
+  assert.equal(choose([shooter], { type: 'shot', facts: [], subjectIds: { shooter: 'due' } }, memory, 12000).phrase.id, shooter.id);
+});
+
+check('nomi e frasi di passaggio condividono la stessa cadenza, anche tra famiglie diverse', () => {
+  const memory = createMemory({ seed: 1 });
+  const ordinary = { ...catalog.find(p => p.id === 'w7v123_v123_azione_pass_ricezione_02'), cooldownMs: 0 };
+  const cross = { ...catalog.find(p => p.id === 'w7v104_pass_play_by_play_005'), cooldownMs: 0 };
+  const receiver = name('due');
+  remember(memory, ordinary, 0);
+  assert.equal(memory.canUse(receiver, 3000, config).reason, 'pass-cadence');
+  assert.equal(memory.canUse(receiver, 6500, config).ok, true);
+  remember(memory, receiver, 6500);
+  assert.equal(memory.getHistory().at(-1).eventType, 'pass');
+  assert.equal(memory.canUse(ordinary, 9000, config).reason, 'pass-cadence');
+  assert.equal(memory.canUse(cross, 10000, config).ok, true);
+  remember(memory, cross, 10000);
+  assert.equal(memory.canUse(ordinary, 13000, config).reason, 'pass-cadence');
+  assert.equal(memory.canUse(cross, 13000, config).reason, 'pass-cadence');
+  assert.equal(memory.canUse(cross, 13500, config).ok, true);
+  assert.equal(memory.canUse(ordinary, 16500, config).ok, true);
+});
+
+check('cambio lato e lancio lungo alternano cognome corretto e descrizione, senza inventare identità', () => {
+  const receiver = name('uno');
+  const event = { type: 'pass', facts: [...passFacts, 'pass.crossedWidth', 'pass.perimeterReception'],
+    subjectIds: { receiver: 'uno' } };
+  const result = choose([...curated, receiver], event, undefined, 0, { config: { ...config, nameShare: 1 } });
+  assert.ok(result);
+  assert.equal(result.phrase.id, receiver.id);
+  const described = choose([...curated, receiver], event, undefined, 0, { config: { ...config, nameShare: 0 } });
+  assert.ok(described.phrase.requiredFacts.includes('pass.crossedWidth'), described.text);
+  const override = choose([...curated, receiver], event, undefined, 0,
+    { config: { ...config, nameShare: 0, passNameShare: 1 } });
+  assert.equal(override.phrase.id, receiver.id);
+  const long = choose([...curated, receiver], { ...event, facts: [...passFacts, 'pass.longConfirmed'] }, undefined, 0,
+    { config: { ...config, passNameShare: 1 } });
+  assert.equal(long.phrase.id, receiver.id);
+  const wrongIdentity = choose([...curated, receiver], { ...event, subjectIds: { receiver: 'due' } }, undefined, 0,
+    { config: { ...config, passNameShare: 1 } });
+  assert.notEqual(wrongIdentity.phrase.kind, 'player_name');
+  assert.ok(wrongIdentity.phrase.requiredFacts.includes('pass.crossedWidth'));
+  assert.equal(isMeaningfulPassPhrase({ event: 'pass', requiredFacts: ['pass.perimeterReception', 'pass.circulationEstablished'] }), false);
+  const without = choose(curated, { ...event, facts: passFacts });
+  assert.ok(!without || !isMeaningfulPassPhrase(without.phrase));
+});
+
+check('B sul massimo vantaggio richiede almeno due reti di scarto nel punteggio vero', () => {
+  const phrases = curated.filter(phrase => phrase.speaker === 'analyst'
+    && phrase.requiredFacts.includes('history.currentMarginIsNewMaximumForTeam'));
+  assert.equal(phrases.length, 4);
+  const event = { type: 'replay', facts: phrases[0].requiredFacts };
+  const options = { speaker: 'analyst' };
+  for (const score of [undefined, [1, 0], [0, 1], [1, 1], [NaN, 0], ['2', 0]]) {
+    assert.equal(choose(phrases, { ...event, context: { score } }, undefined, 0, options), null, JSON.stringify(score));
+  }
+  for (const score of [[2, 0], [0, 2], [4, 1]]) {
+    assert.ok(choose(phrases, { ...event, context: { score } }, undefined, 0, options), JSON.stringify(score));
+  }
+});
+
+check('un giro di scambi ordinari non aggira il budget variando testo o ricevitore', () => {
+  const memory = createMemory({ seed: 4 });
+  const ordinary = catalog.filter(p => p.event === 'pass' && p.speaker === 'play_by_play'
+    && !isMeaningfulPassPhrase(p) && p.requiredFacts.every(f => passFacts.includes(f)));
+  assert.ok(ordinary.length > 10);
+  const phrases = [...ordinary, name('uno'), name('due'), name('tre')];
+  const times = [];
+  for (let now = 0, index = 0; now <= 27000; now += 1500, index++) {
+    const identity = ['uno', 'due', 'tre'][index % 3];
+    const result = choose(phrases, { type: 'pass', facts: passFacts, subjectIds: { receiver: identity } }, memory, now);
+    if (result) { remember(memory, result.phrase, now); times.push(now); }
+  }
+  assert.ok(times.length >= 3 && times.length <= 5, times.join(','));
+  for (let index = 1; index < times.length; index++) assert.ok(times[index] - times[index - 1] >= 6500);
+});
+
+check('B alterna temi freschi prima del valore entro la stessa fascia editoriale', () => {
+  const memory = createMemory({ seed: 1 });
+  const phrase = (id, value, semanticGroup) => ({ id, event: 'replay', speaker: 'analyst', text: id,
+    requiredFacts: [], editorialTier: 'preferred', editorialValue: value, semanticGroup });
+  const mechanism = phrase('meccanismo', 9, 'replay:polso'), context = phrase('situazione', 7, 'goal:superiorita');
+  remember(memory, mechanism, 1000);
+  const result = choose([mechanism, context], { type: 'replay', facts: [] }, memory, 2000, { speaker: 'analyst' });
+  assert.equal(result.phrase.id, context.id);
+});
+
+check('B sviluppa la sciarpa registrata invece di ripetere la superiorità appena detta da A', () => {
+  const memory = createMemory({ seed: 41 });
+  const announcement = curated.find(phrase => phrase.id === 'w7v122_goal_superiorita_01');
+  const analysis = curated.find(phrase => phrase.id === 'w7v123_v123_tecnica_superiorita_03');
+  const sciarpa = curated.find(phrase => phrase.id === 'w7v123_v123_tecnica_sciarpa_01');
+  const event = { type: 'replay', facts: [...new Set([...analysis.requiredFacts, ...sciarpa.requiredFacts])] };
+  remember(memory, announcement, 0);
+  const result = choose(curated, event, memory, 3000, { speaker: 'analyst' });
+  assert.ok(result);
+  assert.equal(result.phrase.editorialTier, 'reserve');
+  assert.ok(result.phrase.requiredFacts.includes('shot.gesture.sciarpa'), result.text);
+  assert.notEqual(topicForPhrase(result.phrase), topicForPhrase(announcement));
+  const withoutGesture = choose(curated, { ...event, facts: event.facts.filter(fact => fact !== 'shot.gesture.sciarpa') },
+    memory, 3000, { speaker: 'analyst' });
+  assert.ok(withoutGesture);
+  assert.equal(withoutGesture.phrase.id, analysis.id, 'il tema recente rimane il fallback se non ci sono altri fatti');
+});
+
+check('B evita la parafrasi dello stesso fatto e catena, conserva altri fatti e spiegazioni', () => {
+  const memory = createMemory({ seed: 41 });
+  const announcement = curated.find(phrase => phrase.id === 'w7v122_goal_superiorita_01');
+  const analysis = curated.find(phrase => phrase.id === 'w7v123_v123_tecnica_superiorita_03');
+  const sciarpa = curated.find(phrase => phrase.id === 'w7v123_v123_tecnica_sciarpa_01');
+  const event = { type: 'replay', chainId: 'goal-uno', facts: analysis.requiredFacts };
+  remember(memory, announcement, 0, { chainId: event.chainId });
+  const rejected = [];
+  assert.equal(choose(curated, event, memory, 3000,
+    { speaker: 'analyst', onReject: (phrase, reason) => rejected.push([phrase.id, reason]) }), null);
+  assert.ok(rejected.some(([id, reason]) => id === analysis.id && reason === 'editorial-repeat-fact'));
+  const alternative = choose(curated, { ...event, facts: [...event.facts, ...sciarpa.requiredFacts] },
+    memory, 3000, { speaker: 'analyst' });
+  assert.ok(alternative);
+  assert.ok(alternative.phrase.requiredFacts.includes('shot.gesture.sciarpa'), alternative.text);
+  assert.ok(choose(curated, { ...event, chainId: 'goal-due' }, memory, 3000, { speaker: 'analyst' }));
+  assert.ok(choose(curated, event, memory, 3000,
+    { speaker: 'analyst', config: { ...config, naturalEditorial: false } }));
+
+  const mechanism = curated.find(phrase => phrase.id === 'w7v122_replay_rimbalzo_02');
+  assert.equal(mechanism.editorialKind, 'mechanism');
+  const bounceMemory = createMemory({ seed: 41 });
+  remember(bounceMemory, { ...announcement, semanticGroup: mechanism.semanticGroup }, 0, { chainId: 'goal-rimbalzo' });
+  const explanation = choose([mechanism], { type: 'replay', chainId: 'goal-rimbalzo', facts: mechanism.requiredFacts },
+    bounceMemory, 3000, { speaker: 'analyst' });
+  assert.ok(explanation, 'una spiegazione sullo stesso tema rimane disponibile');
+  assert.equal(explanation.phrase.id, mechanism.id);
+});
+
+check('la nuova preferenza conserva il comportamento storico quando disattivata', () => {
+  const exact = { id: 'esatto', event: 'lead_change', speaker: 'play_by_play', text: 'Esatto.', requiredFacts: [] };
+  const alternative = { ...exact, id: 'alternativa', event: 'goal', text: 'Alternativa.', editorialTier: 'preferred', editorialValue: 9 };
+  const event = { type: 'lead_change', alternativeTypes: ['goal'], facts: [] };
+  assert.equal(choose([exact, alternative], event).phrase.id, alternative.id);
+  assert.equal(choose([exact, alternative], event, undefined, 0, { config: { ...config, naturalEditorial: false } }).phrase.id, exact.id);
+});
+
+console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);

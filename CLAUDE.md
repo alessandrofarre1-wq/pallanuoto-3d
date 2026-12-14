@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.23). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.24). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti per versione, riferimenti, proposte e passaggi fra Codex e Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -125,12 +125,12 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.23). **Prima di t
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
   Ale; dintorni di Punta Sant'Anna, ma la piscina non è un luogo (striscioni senza città); sette esultanze registrate; 14 corpi completi.
 ### Telecronaca (`docs/regole/telecronaca.md`)
-- Algieba/Orus: 2.300 frasi e477 nomi registrati,47eventi. Lotto1.910 approvato entro circa25USD; vecchie390+477 intatte, nessuna autorizzazione futura. Opzioni: attiva, volume, frequenza; nessuna AI in partita.
-- Regia: varianti/argomenti meno recenti, gol protetti dal cooldown di famiglia, una sola analisi nel tempo residuo del replay; fatti/ID congelati e28convocati, seme privato.
-- Archivio IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame, esclusoInfo/Xing; SHA/byte rigorosi. Offline2777MP3 verificati. [Rapporto](docs/versioni/v123-regia-archivio-telecronaca.md); ascolto lungo/iPhone da validare.
+- Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
+- Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.
+- IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame senzaInfo/Xing, SHA/byte rigorosi. [Audit](docs/telecronaca/audit-regia-v124.md); qualità acustica e iPhone da validare con Ale.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-Lista unica: `docs/proposte/lista-completa.md`. Main v1.22 / PR #105; v1.23 sul ramo Codex: 2.300 frasi registrate, archivio offline e regia verificati. Per Claude resta l’ordine di Ale: finte, I/J, 06/07, rifiniture (replay breve/esultanza portiere); numeri dal main effettivo. Ale prova il Backbone.
+Lista unica: `docs/proposte/lista-completa.md`. Main v1.23/PR106 unita; v1.24 corregge la regia dopo la prova di Ale. Per Claude resta l'ordine: finte, I/J, 06/07, rifiniture; leggere main effettivo e passaggi. Ale prova il Backbone.

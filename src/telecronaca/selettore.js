@@ -1,5 +1,5 @@
 // Solo fatti espliciti e sostituzioni risolte: nessuna deduzione dal testo della frase.
-import { preferFreshTopics, topicCooldownFor } from './argomenti.js';
+import { isMeaningfulPassPhrase, preferFreshTopics, topicCooldownFor, topicForPhrase } from './argomenti.js';
 const own = (value, key) => value != null && Object.prototype.hasOwnProperty.call(value, key);
 const placeholder = /\{([^{}]+)\}/g;
 const eventTypes = event => [...new Set([event.type, ...(Array.isArray(event.alternativeTypes) ? event.alternativeTypes.filter(type => typeof type === 'string') : [])])];
@@ -54,15 +54,42 @@ function preferredSpeaker(memory, config) {
 
 export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject } = {}) {
   if (!event || !memory || !Number.isFinite(now)) return null;
-  const candidates = [], types = eventTypes(event);
+  const candidates = [], types = eventTypes(event), history = memory.getHistory();
   for (const phrase of phrases) {
     const typeRank = types.indexOf(phrase?.event);
     if (typeRank < 0) continue;
     if (speaker && phrase.speaker !== speaker) continue;
+    if (config.naturalEditorial && phrase.matchEligible === false) {
+      onReject?.(phrase, 'editorial-archive');
+      continue;
+    }
+    if (config.naturalEditorial && phrase.kind === 'player_name'
+        && !['pass', 'shot'].includes(event.type)
+        && !(event.type.startsWith('shot_') && event.alternativeTypes?.includes('shot'))) {
+      onReject?.(phrase, 'name-without-outcome');
+      continue;
+    }
+    if (config.naturalEditorial && Number.isFinite(phrase.editorialMinLead)) {
+      const score = event.context?.score;
+      if (!Array.isArray(score) || score.length !== 2 || !score.every(value => Number.isFinite(value) && value >= 0)
+          || Math.abs(score[0] - score[1]) < phrase.editorialMinLead) {
+        onReject?.(phrase, 'editorial-min-lead');
+        continue;
+      }
+    }
     const result = resolvePhrase(phrase, event);
     if (!result.ok) {
       onReject?.(phrase, result.reason);
       continue;
+    }
+    if (config.naturalEditorial && phrase.speaker === 'analyst' && event.chainId != null
+        && ['observed_fact', 'match_context'].includes(phrase.editorialKind)) {
+      const topic = topicForPhrase(phrase);
+      if (topic && history.some(previous => previous.speaker === 'play_by_play'
+          && previous.chainId === event.chainId && previous.topic === topic)) {
+        onReject?.(phrase, 'editorial-repeat-fact');
+        continue;
+      }
     }
     const eligible = memory.canUse(phrase, now, config);
     if (!eligible.ok) {
@@ -73,7 +100,7 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   }
   if (!candidates.length) return null;
   const bestRank = Math.min(...candidates.map(candidate => candidate.typeRank));
-  const preferredTypes = candidates.filter(candidate => candidate.typeRank === bestRank);
+  const preferredTypes = config.naturalEditorial ? candidates : candidates.filter(candidate => candidate.typeRank === bestRank);
   const desired = speaker || preferredSpeaker(memory, config);
   const matching = preferredTypes.filter(candidate => candidate.phrase.speaker === desired);
   let pool = matching.length ? matching : preferredTypes;
@@ -81,23 +108,53 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   function chooseNames(candidates) {
     const names = candidates.filter(c => c.phrase.kind === 'player_name');
     const general = candidates.filter(c => c.phrase.kind !== 'player_name');
-    return names.length && general.length ? memory.random() < (config.nameShare ?? 0.4) ? names : general : candidates;
+    const share = config.naturalEditorial && event.type === 'pass' ? config.passNameShare ?? config.nameShare ?? 0.4 : config.nameShare ?? 0.4;
+    return names.length && general.length ? memory.random() < share ? names : general : candidates;
+  }
+  function preferEditorialValue(candidates) {
+    const value = candidate => Number.isFinite(candidate.phrase.editorialValue) ? candidate.phrase.editorialValue : 0;
+    const bestValue = Math.max(...candidates.map(value));
+    return candidates.filter(candidate => value(candidate) === bestValue);
+  }
+  function preferEditorialTier(candidates) {
+    const tier = candidate => candidate.phrase.editorialTier === 'preferred' ? 1 : 0;
+    const bestTier = Math.max(...candidates.map(tier));
+    return candidates.filter(candidate => tier(candidate) === bestTier);
+  }
+  if (config.naturalEditorial) {
+    // Centro e scarico danno lo sviluppo davanti alla porta; sugli altri
+    // passaggi il ricevitore corretto compete anche con cambio lato e lancio.
+    const nearGoal = pool.some(candidate => candidate.phrase.event === 'pass'
+      && candidate.phrase.requiredFacts?.some(fact => ['pass.centerReception', 'pass.returnedOutside'].includes(fact)));
+    if (!nearGoal) pool = chooseNames(pool);
+    if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(pool);
+    const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));
+    if (preferredPasses.length) pool = preferredPasses;
+    if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialValue(pool);
   }
   if (semantic) {
-    pool = chooseNames(pool);
-    pool = preferFreshTopics(pool, memory.getHistory(), now, config);
+    if (!config.naturalEditorial) pool = chooseNames(pool);
+    pool = preferFreshTopics(pool, history, now, config);
+  }
+  if (config.naturalEditorial && pool[0]?.phrase.speaker === 'analyst') {
+    // B sviluppa un altro fatto della stessa azione prima di ripetere il tema
+    // appena annunciato da A, anche se la variante fresca è di riserva.
+    pool = preferEditorialValue(preferEditorialTier(pool));
   }
   // Fra temi freschi, il replay privilegia il gesto realmente documentato.
   // Un semplice massimo vantaggio non copre automaticamente l'analisi del tiro.
   const rank = c => (Number(c.phrase.relevance) || 0)
-    + (config.preferTechnicalReplay && event.type === 'replay' && c.phrase.speaker === 'analyst'
+    + (!config.naturalEditorial && config.preferTechnicalReplay && event.type === 'replay' && c.phrase.speaker === 'analyst'
       && c.phrase.requiredFacts?.some(f => f.startsWith('shot.')) ? 1 : 0);
   const relevance = Math.max(...pool.map(rank));
   pool = pool.filter(c => rank(c) === relevance);
-  if (!semantic) pool = chooseNames(pool);
+  if (!semantic && !config.naturalEditorial) pool = chooseNames(pool);
+  if (config.naturalEditorial) {
+    const bestType = Math.min(...pool.map(candidate => candidate.typeRank));
+    pool = pool.filter(candidate => candidate.typeRank === bestType);
+  }
   // Sacchetto mescolato privato: prima le varianti meno usate della famiglia
   // compatibile. Le guardie restano il primo filtro; nessun fatto dal testo.
-  const history = memory.getHistory();
   const uses = c => history.filter(h => h.phraseId === c.phrase.id || h.text === c.text).length;
   const fewest = Math.min(...pool.map(uses));
   pool = pool.filter(c => uses(c) === fewest);

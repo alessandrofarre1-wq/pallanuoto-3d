@@ -79,6 +79,10 @@ jobs:
       - run: npm run telecronaca-assemblaggio-reale
       - run: npm run telecronaca-voci-v123
       - run: npm run telecronaca-demo-v123
+      - run: npm run telecronaca-editoriale
+      - run: npm run telecronaca-selezione
+      - run: npm run telecronaca-urgenza
+      - run: npm run telecronaca-flusso
 
   numeri:
     name: Prove veloci (numeri del gioco)

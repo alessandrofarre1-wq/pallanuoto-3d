@@ -112,3 +112,9 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 - I: premere i tasti del Backbone in Opzioni → Prova dei tasti e dire cosa compare.
 - Risposte del 9/12: esultanza del portiere e opzione del replay sì («Va bene tutto»); striscioni anonimi. Per E il costo delle voci
   va confermato con la cifra prima di produrle.
+
+## Telecronaca v1.24 — esito della prova di Ale
+
+La crescita a2300registrazioni non aveva risolto la regia: [audit](../telecronaca/audit-regia-v124.md). Intervento v124: chiamate urgenti, esiti comprensibili, cadenza nominale/passaggi e curazione separata; [misure](../verifiche/v124/README.md). Archivio intatto, nessun altro TTS pagato.
+
+Da valutare con Ale: ascolto lungo delle voci in partita, pronunce straniere, prosodia delle clip meno naturali e resa sul telefono. La curazione lascia1549frasi selezionabili (714preferite/835riserva),751archiviate; non significa che tutte1549siano già state ascoltate o usate in una gara. Le riserve A intervengono quando mancano preferite valide: alcune famiglie ordinarie restano concentrate sulle varianti migliori. Ulteriori revisioni editoriali possono ampliare la qualità utile senza altra produzione automatica. Nuovi fatti tattici richiedono osservazione verificata, non si inventano dalla frase.

@@ -16,6 +16,13 @@ const GOALS = new Set([
 ]);
 export const isGoalEvent = event => GOALS.has(event.type) || event.alternativeTypes?.includes('goal');
 
+// Momenti con un esito da capire subito: non devono restare dietro la
+// descrizione di una ricezione. Nessuna inferenza dal testo pronunciato.
+export const isUrgentEvent = event => isGoalEvent(event) || [event.type, ...(event.alternativeTypes || [])]
+  .some(type => ['shot', 'shot_lob', 'shot_beduina', 'save', 'penalty_saved', 'shootout_save',
+    'post', 'crossbar', 'exclusion', 'second_personal_foul', 'third_personal_foul',
+    'penalty_awarded', 'match_end', 'match_end_draw', 'shootout_win'].includes(type));
+
 export function priorityForEvent(event) {
   if (isGoalEvent(event)) return 100;
   if (Number.isFinite(event.priority)) return event.priority;
@@ -38,8 +45,11 @@ export function immutableSnapshot(value, seen = new WeakMap()) {
 
 export function prepareEvent(event, context, now, config, sequence) {
   const time = Number.isFinite(event.time) ? event.time : now;
-  const ttl = Number.isFinite(event.ttl) ? Math.max(0, event.ttl)
+  let ttl = Number.isFinite(event.ttl) ? Math.max(0, event.ttl)
     : isGoalEvent(event) ? config.goalTtlMs : config.defaultTtlMs;
+  // Un fischio ordinario non si racconta due secondi dopo la ripresa. Le
+  // sanzioni gravi conservano la finestra per comunicare l'esito disciplinare.
+  if (config.naturalEditorial && event.type === 'ordinary_foul') ttl = Math.min(ttl, 1200);
   return immutableSnapshot({
     ...event, id: String(event.id), time, ttl, expiresAt: time + ttl, sequence,
     priority: priorityForEvent(event), chainId: event.chainId ?? String(event.id),
@@ -112,7 +122,8 @@ export function analystAllowed(event, context, history) {
 export function speechDelay(speaker, now, history, config, priority = 0, lastFinishedAt = null) {
   if (!history.length || priority >= 85) return null;
   const last = history.at(-1);
-  const gap = speaker === 'analyst' ? config.analystGapMs : config.minGapMs;
+  const gap = speaker === 'analyst' ? config.analystGapMs
+    : priority >= 40 && Number.isFinite(config.urgentGapMs) ? Math.min(config.minGapMs, config.urgentGapMs) : config.minGapMs;
   if (now - Math.max(last.time, lastFinishedAt ?? last.time) < gap) return 'silence-gap';
   const recent = history.filter(item => now - item.time < 60000);
   if (config.maxPerMinute > 0 && recent.length >= config.maxPerMinute) return 'frequency-limit';
