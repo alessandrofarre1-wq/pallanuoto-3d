@@ -1,0 +1,356 @@
+{
+  "partita": "Italia–Stati Uniti, simulazione autonoma; gol spontaneo. Fotogrammi WebGL senza HUD, camere del gioco.",
+  "viewportCSS": [
+    844,
+    390
+  ],
+  "pixelRatioWebGL": 1.5,
+  "seme": 33,
+  "intervalloCampioni": "Ogni 60 fotogrammi e a ciascuna immagine",
+  "totaleCampioni": 58,
+  "sha256Stato": "2db4fd744dd8c4f5c11770cf0c09c0edcf5a9b9a2d08ccba27a7cb6d4df11fc6",
+  "campioniIdentici": true,
+  "erroriWebGL": [],
+  "fotogrammiPrima": [
+    {
+      "label": "diretta",
+      "frame": 750,
+      "gameClock": 114.85000000000029,
+      "score": [
+        0,
+        0
+      ],
+      "calls": 67,
+      "triangles": 149393,
+      "bodies": 14,
+      "phaseCamera": null,
+      "ball": [
+        3.858826167148477,
+        0.15,
+        4.430736229172925
+      ]
+    },
+    {
+      "label": "esultanza",
+      "frame": 2970,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 37,
+      "triangles": 115122,
+      "bodies": 14,
+      "phase": "diretta",
+      "phaseCamera": null,
+      "ball": [
+        -12.914868354797363,
+        0.06838124245405197,
+        -0.7358516454696655
+      ]
+    },
+    {
+      "label": "replay",
+      "frame": 3101,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 68,
+      "triangles": 149056,
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "tv",
+      "ball": [
+        -12.904297828674316,
+        0.07110091298818588,
+        -0.7211288213729858
+      ]
+    },
+    {
+      "label": "replay-porta",
+      "frame": 3261,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 50,
+      "triangles": 149378,
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "linea",
+      "ball": [
+        -12.904297828674316,
+        0.07110091298818588,
+        -0.7211288213729858
+      ]
+    }
+  ],
+  "fotogrammiDopo": [
+    {
+      "label": "diretta",
+      "frame": 750,
+      "gameClock": 114.85000000000029,
+      "score": [
+        0,
+        0
+      ],
+      "calls": 66,
+      "triangles": 149369,
+      "bodies": 14,
+      "phaseCamera": null,
+      "ball": [
+        3.858826167148477,
+        0.15,
+        4.430736229172925
+      ]
+    },
+    {
+      "label": "esultanza",
+      "frame": 2970,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 36,
+      "triangles": 115098,
+      "bodies": 14,
+      "phase": "diretta",
+      "phaseCamera": null,
+      "ball": [
+        -12.914868354797363,
+        0.06838124245405197,
+        -0.7358516454696655
+      ]
+    },
+    {
+      "label": "replay",
+      "frame": 3101,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 67,
+      "triangles": 149032,
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "tv",
+      "ball": [
+        -12.904297828674316,
+        0.07110091298818588,
+        -0.7211288213729858
+      ]
+    },
+    {
+      "label": "replay-porta",
+      "frame": 3261,
+      "gameClock": 81.51666666666885,
+      "score": [
+        0,
+        1
+      ],
+      "calls": 49,
+      "triangles": 149354,
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "linea",
+      "ball": [
+        -12.904297828674316,
+        0.07110091298818588,
+        -0.7211288213729858
+      ]
+    }
+  ],
+  "limite": "Chromium con SwiftShader, GPU e FPS di iPhone fisico da misurare.",
+  "camereDiVerifica": {
+    "primaDopoIdentici": true,
+    "parametri": "Bordo: camera [9.6,1.2,-7.2], punta a [6.5,1.05,-14.7], FOV 36°. Panorama: camera [7,7.8,12.5], punta a [-27,4.2,-32], FOV 39°.",
+    "sha256Stato": "cd2cf4cf6a334a51047f62534c4c851a452faa0f8c79586d4d2196e709c580a5",
+    "erroriWebGL": [],
+    "fotogrammiPrima": [
+      {
+        "label": "bordo",
+        "frame": 180,
+        "gameClock": 120,
+        "score": [
+          0,
+          0
+        ],
+        "calls": 47,
+        "triangles": 148559,
+        "bodies": 14,
+        "phaseCamera": null,
+        "ball": [
+          0,
+          0.15,
+          0
+        ]
+      },
+      {
+        "label": "panorama",
+        "frame": 181,
+        "gameClock": 120,
+        "score": [
+          0,
+          0
+        ],
+        "calls": 43,
+        "triangles": 149177,
+        "bodies": 14,
+        "phaseCamera": null,
+        "ball": [
+          0,
+          0.14855384826660156,
+          0
+        ]
+      }
+    ],
+    "fotogrammiDopo": [
+      {
+        "label": "bordo",
+        "frame": 180,
+        "gameClock": 120,
+        "score": [
+          0,
+          0
+        ],
+        "calls": 46,
+        "triangles": 148541,
+        "bodies": 14,
+        "phaseCamera": null,
+        "ball": [
+          0,
+          0.15,
+          0
+        ]
+      },
+      {
+        "label": "panorama",
+        "frame": 181,
+        "gameClock": 120,
+        "score": [
+          0,
+          0
+        ],
+        "calls": 42,
+        "triangles": 149153,
+        "bodies": 14,
+        "phaseCamera": null,
+        "ball": [
+          0,
+          0.14855384826660156,
+          0
+        ]
+      }
+    ]
+  },
+  "stressGPU": {
+    "faseDellaProva": "GPU su v1.25, prima dei ritocchi finali alla sfumatura delle montagne e al solo shader della schiuma. Le sei immagini sopra sono riprese sulla build finale.",
+    "costumi": [
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "riserveVisibili": 2,
+        "numeroCampioniDuranteDoppioCambio": 16,
+        "massimiDuranteDoppioCambio": {
+          "calls": 76,
+          "triangles": 149460
+        },
+        "massimiIncludendoAzione": {
+          "calls": 76,
+          "triangles": 149477
+        }
+      },
+      {
+        "viewport": {
+          "width": 667,
+          "height": 375
+        },
+        "riserveVisibili": 2,
+        "numeroCampioniDuranteDoppioCambio": 16,
+        "massimiDuranteDoppioCambio": {
+          "calls": 76,
+          "triangles": 149326
+        },
+        "massimiIncludendoAzione": {
+          "calls": 76,
+          "triangles": 149447
+        }
+      }
+    ],
+    "replay": {
+      "844×390": [
+        {
+          "fase": "esultanza",
+          "calls": 44,
+          "tri": 147385,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "tv",
+          "calls": 49,
+          "tri": 95317,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "linea",
+          "calls": 49,
+          "tri": 147515,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "porta",
+          "calls": 45,
+          "tri": 117286,
+          "dpr": 1.5,
+          "corpi": 14
+        }
+      ],
+      "667×300": [
+        {
+          "fase": "esultanza",
+          "calls": 40,
+          "tri": 132717,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "tv",
+          "calls": 53,
+          "tri": 104589,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "linea",
+          "calls": 46,
+          "tri": 138715,
+          "dpr": 1.5,
+          "corpi": 14
+        },
+        {
+          "fase": "porta",
+          "calls": 40,
+          "tri": 100534,
+          "dpr": 1.5,
+          "corpi": 14
+        }
+      ],
+      "primoDraw": {
+        "corpi": 16,
+        "vertici": 224,
+        "calls": 46,
+        "tri": 90613
+      }
+    }
+  }
+}

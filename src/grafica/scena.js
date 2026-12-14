@@ -5,6 +5,8 @@ import { HL } from '../costanti.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { sottAcqua, tempoAcqua } from './sottacqua.js';
 import { creaSuperficie } from './superficie.js';
+import { tileDraw, materialeFondo, materialePallone } from './rivestimenti.js';
+export { tileDraw };
 import { illuminaArena, creaOmbreAcqua } from './illuminazione.js';
 import { creaArena, creaCorde, creaPorta } from './arena.js';
 import { creaDintorni, DINTORNI } from './dintorni.js';
@@ -42,28 +44,25 @@ export function box(w,h,d,mat,x,y,z){
   m.position.set(x,y,z); scene.add(m); return m;
 }
 export const PX=15, PZ=12.5, DEPTH=2.2;
-// fondo piastrellato
-export const tileDraw=(base,line)=>(x,w,h)=>{ x.fillStyle=base; x.fillRect(0,0,w,h); x.strokeStyle=line; x.lineWidth=2;
-  for(let i=0;i<=w;i+=32){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,h); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(w,i); x.stroke(); } };
-// fondo, corsie e pareti prendono il colore dell'acqua secondo la profondità (sottacqua.js): piastrelle e righe si vedono, ma
-// attenuate come in una piscina vera; sul fondo si muovono giochi di luce leggeri
-box(PX*2,0.1,PZ*2,sottAcqua(new THREE.MeshBasicMaterial({map:canvasTex(256,256,tileDraw('#319fc2','rgba(220,250,255,.18)'),PX/2,PZ/2)}),{luci:'0.3'}),0,-DEPTH,0);
+// Ceramica a moduli da 25 cm. Le linee e le T sono smaltate nello stesso materiale.
+const fondo = canvasTex(256,256,tileDraw('#62b1d0','#4f91a9'),PX,PZ);
+box(PX*2,0.1,PZ*2,materialeFondo(fondo,PX-2),0,-DEPTH,0);
+export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,256,tileDraw('#92ccdf','#6597a8'))}));
 {
-  const righe=[];
-  for(let i=-4;i<=4;i++){
-    const g=new THREE.PlaneGeometry(PX*2-4,0.28); g.rotateX(-Math.PI/2); g.translate(0,-DEPTH+0.07,i*2.5); righe.push(g);
-  }
-  scene.add(new THREE.Mesh(mergeGeometries(righe),sottAcqua(new THREE.MeshLambertMaterial({color:0x124658}),{luci:'0.18'})));
-  righe.forEach(g=>g.dispose());
-}
-export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,256,tileDraw('#8fe0f7','rgba(255,255,255,.55)'),12,1)}));
-{
-  // Stesse quattro pareti, facce e UV; un solo invio anziché quattro anche dalle nuove camere.
+  // La stessa densità di piastrelle sui lati da 25 e 30 m e in verticale.
   const pareti=[];
   for(const s of [-1,1]){
     pareti.push(new THREE.BoxGeometry(PX*2,DEPTH+0.3,0.3).translate(0,-DEPTH/2+0.15,s*(PZ+0.15)));
     pareti.push(new THREE.BoxGeometry(0.3,DEPTH+0.3,PZ*2).translate(s*(PX+0.15),-DEPTH/2+0.15,0));
   }
+  for(const g of pareti){
+    const uv=g.attributes.uv, pos=g.attributes.position, norm=g.attributes.normal;
+    for(let i=0;i<uv.count;i++){
+      const nX=Math.abs(norm.getX(i)), nY=Math.abs(norm.getY(i));
+      uv.setXY(i,(nX>0.5?pos.getZ(i):pos.getX(i))/2,(nY>0.5?pos.getZ(i):pos.getY(i))/2);
+    }
+  }
+  wallMat.map.wrapS=wallMat.map.wrapT=THREE.RepeatWrapping;
   const muro=new THREE.Mesh(mergeGeometries(pareti),wallMat); muro.name='Pareti della vasca'; scene.add(muro);
   pareti.forEach(g=>g.dispose());
 }
@@ -94,10 +93,13 @@ export const schiuma=(()=>{
       void main(){
         vec2 d=vUv*2.0-1.0; float r=length(d), ang=atan(d.y,d.x);
         float spezzato=0.55+0.45*sin(ang*3.0+vSeme*6.283)*sin(ang*5.0-vSeme*12.0+vK*2.0);
-        float anello=1.0-smoothstep(0.0,0.07+0.05*vK,abs(r-0.74));
+        // Il fronte si deforma e si rompe: le singole bracciate non disegnano cerchi identici.
+        float fronte=0.73+0.035*sin(ang*3.0+vSeme*9.0)+0.018*sin(ang*7.0-vK*3.0+vSeme*4.0);
+        float pixel=max(fwidth(r),0.012);
+        float anello=1.0-smoothstep(0.018,0.045+pixel,abs(r-fronte));
         float velo=(1.0-smoothstep(0.0,0.74,r))*0.35*(1.0-vK)*(1.0-vK);
         float aperto=mix(1.0,1.0-smoothstep(-0.2,0.55,d.x),vS);
-        float a=clamp((anello*clamp(spezzato,0.0,1.0)*0.85*aperto+velo*mix(1.0,0.5,vS))*min(1.0,vA*1.6),0.0,0.8);
+        float a=clamp((anello*smoothstep(0.18,0.85,spezzato)*0.58*aperto+velo*mix(0.7,0.4,vS))*min(1.0,vA*1.6),0.0,0.58);
         gl_FragColor=vec4(1.0,1.0,1.0,a);
         #include <colorspace_fragment>
       }` });
@@ -180,38 +182,7 @@ export function makeGoal(sign){
 makeGoal(1); makeGoal(-1);
 
 // palla + ombra + anello del giocatore controllato
-// Palla da pallanuoto gialla e blu come nel concept: 18 spicchi a gruppi di tre (la striscia di mezzo di ogni spicchio è blu),
-// separati da solchi scuri, con la buccia a puntini. Disegno calcolato punto per punto sulla sfera, così i solchi sono curve
-// esatte e non si deformano ai poli. Raggio regolamentare, nella stessa unità di campo e porta.
-export const ball3d = (()=>{
-  const W=1024, H=512, tela=document.createElement('canvas'); tela.width=W; tela.height=H;
-  const xg=tela.getContext('2d'), ig=xg.createImageData(W,H);
-  const caso=(a,b,c)=>{ const t=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453; return t-Math.floor(t); };
-  const QP=4/Math.PI, SOLCO=0.021;                    // mezza larghezza del solco, in radianti
-  for(let j=0;j<H;j++){ const th=(j+0.5)/H*Math.PI, st=Math.sin(th), y=Math.cos(th);
-    for(let i=0;i<W;i++){ const ph=(i+0.5)/W*Math.PI*2, x=-Math.cos(ph)*st, z=Math.sin(ph)*st;
-      // faccia del cubo in cui cade il punto e coordinate "ad angolo uguale" dentro la faccia
-      const ax=Math.abs(x), ay=Math.abs(y), az=Math.abs(z); let u,v,faccia;
-      if(ax>=ay&&ax>=az){ u=Math.atan(y/ax)*QP; v=Math.atan(z/ax)*QP; faccia=0; }      // facce X: tre strisce divise lungo y
-      else if(ay>=az){ u=Math.atan(z/ay)*QP; v=Math.atan(x/ay)*QP; faccia=1; }         // facce Y: divise lungo z
-      else { u=Math.atan(x/az)*QP; v=Math.atan(y/az)*QP; faccia=2; }                   // facce Z: divise lungo x
-      // distanza dal solco più vicino: bordo della faccia oppure una delle due divisioni interne
-      const d=Math.min(1-Math.abs(u),1-Math.abs(v),Math.abs(Math.abs(u)-1/3))*Math.PI/4;
-      const solco=1-Math.min(1,Math.max(0,(d-SOLCO*0.45)/(SOLCO*0.55)));               // 1 nel solco, 0 fuori
-      const spalla=Math.exp(-d/0.05);                                                  // la gomma si scurisce verso il solco
-      // buccia: puntini in rilievo fitti
-      const gx=x*46, gy=y*46, gz=z*46, cx=Math.floor(gx), cy=Math.floor(gy), cz=Math.floor(gz);
-      const dx=gx-cx-0.5, dy=gy-cy-0.5, dz=gz-cz-0.5, punto=Math.max(0,1-(dx*dx+dy*dy+dz*dz)*5)*(0.6+0.4*caso(cx,cy,cz));
-      const striscia=Math.floor((u+1)*1.5)+faccia*3, tono=0.97+0.05*caso(striscia,faccia,7);      // ogni spicchio ha un tono appena diverso
-      const luce=(0.90+0.10*punto)*tono*(1-0.20*spalla);
-      const k=(j*W+i)*4, s1=1-solco, blu=Math.floor((u+1)*1.5)===1;
-      ig.data[k]=(blu?28:250*luce)*s1+20*solco; ig.data[k+1]=(blu?78:203*luce)*s1+22*solco; ig.data[k+2]=(blu?196:22*luce)*s1+40*solco; ig.data[k+3]=255;
-    } }
-  xg.putImageData(ig,0,0);
-  const tg=new THREE.CanvasTexture(tela); tg.colorSpace=THREE.SRGBColorSpace; tg.anisotropy=4;
-  const m=new THREE.Mesh(new THREE.SphereGeometry(raggioVistaPalla,32,24),sottAcqua(new THREE.MeshPhysicalMaterial({map:tg,roughness:0.4,metalness:0,clearcoat:0.65,clearcoatRoughness:0.22,envMapIntensity:0.6})));
-  return m;
-})();
+export const ball3d = new THREE.Mesh(new THREE.SphereGeometry(raggioVistaPalla,32,24),materialePallone());
 scene.add(ball3d);
 export const shadow = new THREE.Mesh(new THREE.CircleGeometry(raggioVistaPalla*1.1,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3}));
 shadow.rotation.x=-Math.PI/2; scene.add(shadow);

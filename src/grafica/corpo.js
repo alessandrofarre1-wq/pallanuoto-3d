@@ -82,13 +82,20 @@ function attaccaFumetto(R,colori,num,seme){
         +'{ float massa=(1.0-smoothstep(1.36,1.44,position.y))*smoothstep(0.08,0.22,position.y)*(1.0-smoothstep(0.55,0.70,abs(position.x))); transformed+=normal*uGonfia*massa; }');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying vec3 vRiposo;')
       .replace('#include <map_fragment>',`#include <map_fragment>
+        vec3 finitura=vec3(0.0,1.0,0.0); // scarto di rugosità, intensità del velo d'acqua, scarto di rugosità del velo
         { vec3 c=diffuseColor.rgb; float lum=dot(c,vec3(0.3,0.5,0.2)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
           // dentro cuffia e costume tutto prende il colore di squadra: il blu tiene le sue luci e ombre, il 7 dipinto (bianco) e il
           // suo bordo vengono coperti a tinta piena
           float blu=smoothstep(0.04,0.15,c.b-max(c.r,c.g)*0.9), num=smoothstep(0.15,0.4,vNum), ombra=mix(1.0,clamp(lum/uLuce,0.3,1.6),blu*(1.0-num));
           float zb=step(0.5,vZona.z), alto=step(1.2,vQuota);
           float zc=max(step(0.5,vZona.x),num*alto), zs=max(step(0.5,vZona.y),num*(1.0-alto));
-          c=mix(c,uCal*ombra,zc);
+          // Due cuciture seguono la curvatura della calotta nella posa di riposo.
+          // La trama sparisce appena la cucitura diventa più piccola di un pixel.
+          float improntaCuffia=fwidth(vRiposo.x);
+          float bordoPannello=abs(abs(vRiposo.x+0.004)-0.053);
+          float cucitura=(1.0-smoothstep(0.0005,0.0018+0.5*improntaCuffia,bordoPannello))
+                        *(1.0-smoothstep(0.002,0.006,improntaCuffia));
+          c=mix(c,uCal*ombra*(1.0-0.18*cucitura),zc);
           // Bandiera grande su davanti e dietro, solidale al tessuto mentre bacino e gambe si muovono.
           // Coordinate dalla posa di riposo: non cambiano con altezza, mano dominante, lato o sostituzioni.
           if(zs>0.5){
@@ -99,6 +106,15 @@ function attaccaFumetto(R,colori,num,seme){
           }
           float pelle=(1.0-max(zc,zs))*(1.0-zb)*smoothstep(0.25,0.45,(mx-mn)/max(mx,0.001));
           diffuseColor.rgb=mix(c,c*uTono,pelle);
+          // La pelle di braccia e spalle restituisce un riflesso concentrato;
+          // cuffia e slip in tessuto lo allargano. La plastica dei paraorecchie
+          // rimane più lucida. Le maschere sono le stesse della tinta del GLB.
+          float tronco=pelle*(1.0-smoothstep(1.45,1.48,vQuota));
+          finitura=mix(finitura,vec3(-0.035,1.12,-0.055),tronco);
+          finitura=mix(finitura,vec3(0.19,0.31,0.16),zc);
+          finitura=mix(finitura,vec3(0.13,0.40,0.10),zs);
+          float paraorecchie=zb*(1.0-num)*smoothstep(1.56,1.61,vQuota)*smoothstep(0.065,0.09,abs(vRiposo.x));
+          finitura=mix(finitura,vec3(-0.12,0.96,-0.065),paraorecchie);
           // sopracciglia del colore dei capelli del giocatore (sotto la cuffia i capelli non si vedono)
           { float sc=smoothstep(0.3,0.7,vScuro); float l=dot(c,vec3(0.3,0.5,0.2)); diffuseColor.rgb=mix(diffuseColor.rgb,uCapelli*(0.55+1.6*l),sc*0.9); }
           // barba (1 leggera, 2 corta, 3 piena): puntini scuri sulla pelle di mento, mascella e baffi, dalla posizione a riposo
@@ -115,7 +131,14 @@ function attaccaFumetto(R,colori,num,seme){
           // Colori del pacchetto di Ale (materiali bocca_interno e denti, con i colori dei vertici dell'interno).
           if(vBocca>1.5) diffuseColor.rgb=vec3(0.96,0.93,0.85);
           else if(vBocca>0.5) diffuseColor.rgb=vec3(0.55,0.17,0.16)*mix(0.392,1.0,clamp((vBocca-1.0)/0.4,0.0,1.0));
-          else if(!gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`); };      // l'interno della testa (visto dalla bocca aperta) è scuro
+          else if(!gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor+=finitura.x;')
+      .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          material.clearcoat*=finitura.y;
+          material.clearcoatRoughness=clamp(material.clearcoatRoughness+finitura.z,0.0525,1.0);
+        #endif
+      `); };
   // sott'acqua il corpo prende il colore dell'acqua secondo la profondità e ondeggia appena; linea bagnata sul pelo dell'acqua
   sottAcqua(mat,{ ondeggia:1, bagnato:1, chiave:'corpo' });
   K.u=u;

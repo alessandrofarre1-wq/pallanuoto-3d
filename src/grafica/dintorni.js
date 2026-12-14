@@ -40,19 +40,53 @@ function tela(w,h){ const c=document.createElement('canvas'); c.width=w; c.heigh
 function pennello(c){ return c.getContext('2d',{willReadFrequently:true}); }
 function texture(c){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; }
 
-// Cielo equirettangolare: azzurro intenso allo zenit, chiaro e velato sull'orizzonte; sotto l'orizzonte il mare lontano nella foschia.
-// Varia solo con l'altezza, quindi basta una striscia di 8 pixel (riga = altezza sull'orizzonte, come nelle mappe equirettangolari).
-export function cieloDintorni(){
-  const c=tela(8,512), x=pennello(c);
-  const su=x.createLinearGradient(0,0,0,256);
-  su.addColorStop(0,'#2a6fc2'); su.addColorStop(0.444,'#3a86d3'); su.addColorStop(0.722,'#5ca2e0');
-  su.addColorStop(0.889,'#94c7ee'); su.addColorStop(0.967,'#c3e0f4'); su.addColorStop(1,'#d8ebf6');
-  x.fillStyle=su; x.fillRect(0,0,8,256);
-  const giu=x.createLinearGradient(0,256,0,512);
-  giu.addColorStop(0,'#b9d3e2'); giu.addColorStop(0.04,'#8fb2c8'); giu.addColorStop(1,'#4f84a6');
-  x.fillStyle=giu; x.fillRect(0,256,8,256);
-  const t=texture(c); t.anisotropy=1; t.generateMipmaps=false; t.minFilter=THREE.LinearFilter;
-  return t;
+// Il cielo usa le ultime 160 righe libere dell'atlante lontano. Il 90% della fascia
+// descrive la cupola sopra l'orizzonte, il resto sfuma nel mare lontano.
+const RIGA_CIELO=864, ALTEZZA_CIELO=160;
+function campoNuvole(colonne,righe,seme){
+  const nodi=Float32Array.from({length:colonne*(righe+1)},(_,i)=>h(seme+i));
+  return (u,v)=>{
+    const x=u*colonne, y=v*righe, ix=Math.floor(x), iy=Math.min(Math.floor(y),righe-1);
+    const fx=smooth(0,1,x-ix), fy=smooth(0,1,y-iy);
+    const sx=iy*colonne+ix%colonne, dx=iy*colonne+(ix+1)%colonne;
+    const basso=nodi[sx]+(nodi[dx]-nodi[sx])*fx;
+    const alto=nodi[sx+colonne]+(nodi[dx+colonne]-nodi[sx+colonne])*fx;
+    return basso+(alto-basso)*fy;
+  };
+}
+
+function dipingiCielo(x){
+  // L'azimut si chiude sullo stesso meridiano. Le masse di vapore e le ombre
+  // sono dipinte una volta; durante l'azione basta il campione dell'atlante.
+  const w=1024, hh=ALTEZZA_CIELO, c=tela(w,hh), ctx=pennello(c);
+  const fondo=ctx.createLinearGradient(0,0,0,hh);
+  for(const [quota,colore] of [[0,'#397caf'],[0.47,'#5d9dcc'],[0.72,'#84b8dc'],[0.86,'#bddeeb'],[0.90,'#d7e8ee'],[0.93,'#b3cfde'],[1,'#789eb7']]){
+    fondo.addColorStop(quota,colore);
+  }
+  ctx.fillStyle=fondo; ctx.fillRect(0,0,w,hh);
+  const immagine=ctx.getImageData(0,0,w,hh);
+  const masse=campoNuvole(14,15,6071), ciuffi=campoNuvole(37,34,1703), bordi=campoNuvole(86,83,1331);
+  // Luce alla stessa longitudine della direzionale della vasca (-10,30,14).
+  const azimutSole=Math.atan2(14,-10);
+  const luce=Float32Array.from({length:w},(_,i)=>(1+Math.cos((i/w-0.5)*Math.PI*2-azimutSole))*0.5);
+  for(let r=0;r<hh;r++){
+    const quota=1-r/(hh*0.9), fascia=smooth(0.01,0.07,quota)*(1-smooth(0.24,0.36,quota));
+    for(let i=0;i<w;i++){
+      const u=i/w, j=(r*w+i)*4, sole=luce[i], aria=sole*sole*(1-Math.min(1,Math.abs(quota)*2));
+      let nube=0, ombra=0;
+      if(fascia>0){
+        const dettaglio=ciuffi(u,quota), rilievo=masse(u,quota)*0.63+dettaglio*0.26+bordi(u,quota)*0.11;
+        nube=smooth(0.54,0.72,rilievo)*fascia*(0.66+sole*0.15);
+        ombra=(1-dettaglio)*0.7;
+      }
+      const d=immagine.data;
+      d[j]+=aria*13+nube*(248-ombra*33-d[j]);
+      d[j+1]+=aria*5+nube*(248-ombra*23-d[j+1]);
+      d[j+2]+=nube*(247-ombra*11-d[j+2]);
+    }
+  }
+  ctx.putImageData(immagine,0,0);
+  x.drawImage(c,0,RIGA_CIELO,2048,hh);
 }
 
 // ---------- atlante lontano (2048×1024): paese, Appennino, Portofino, ponente ----------
@@ -227,18 +261,35 @@ function dipingiAppennino(x,[ox,oy,w,hc]){
   const s=hc/ALTEZZE.appennino, base=oy+hc;
   x.save(); x.translate(ox,0); x.beginPath(); x.rect(0,oy,w,hc); x.clip();
   for(const [seme,alto,basso,colore,neb] of [[41,74,36,'#7d9a92',0.45],[57,56,24,'#5f8468',0.24]]){
+    const crinale=X=>{
+      const t=X/w, bordo=smooth(0,0.1,t)*smooth(0,0.1,1-t);
+      return base-(basso+(alto-basso)*profilo(X/210,seme))*bordo*s;
+    };
     x.beginPath(); x.moveTo(0,base);
-    for(let X=0;X<=w;X+=4){
-      const t=X/w, bordo=smooth(0,0.1,t)*smooth(0,0.1,1-t), q=(basso+(alto-basso)*profilo(X/210,seme))*bordo;
-      x.lineTo(X,base-q*s);
-    }
+    for(let X=0;X<=w;X+=4) x.lineTo(X,crinale(X));
     x.lineTo(w,base); x.closePath();
     const g=x.createLinearGradient(0,base-alto*s,0,base); g.addColorStop(0,mix(colore,NEBBIA,neb)); g.addColorStop(1,mix(colore,NEBBIA,neb+0.25));
     x.fillStyle=g; x.fill();
     x.save(); x.clip();
+    // Velature larghe con bordi sfumati, ritagliate dal crinale. La larghezza,
+    // la pendenza e la distanza fra i valloni variano lungo la costa.
+    for(let X=0,i=0;X<w;i++){
+      const y=crinale(X), dislivello=base-y;
+      const ampiezza=(10+16*h(seme+3*i))*s;
+      x.save();
+      x.translate(X,y+dislivello*0.35);
+      x.transform(ampiezza,0,ampiezza*(0.15+0.8*h(seme+3*i+1)),2+dislivello*0.75,0,0);
+      const velatura=x.createRadialGradient(0,0,0,0,0,1);
+      velatura.addColorStop(0,'rgba(49,77,88,.19)');
+      velatura.addColorStop(0.55,'rgba(55,83,91,.08)');
+      velatura.addColorStop(1,'rgba(60,86,92,0)');
+      x.fillStyle=velatura; x.fillRect(-1,-1,2,2);
+      x.restore();
+      X+=(13+26*h(seme+3*i+2))*s;
+    }
     for(let i=0;i<500;i++){
       const X=h(i*5+seme)*w, y=base-h(i*5+seme+1)*alto*s;
-      x.fillStyle=mix(h(i)<0.5?'#4d6f55':'#6e8a6c',NEBBIA,neb+0.1); x.globalAlpha=0.5;
+      x.fillStyle=mix(h(i)<0.5?'#4d6f55':'#6e8a6c',NEBBIA,neb+0.1); x.globalAlpha=0.22;
       x.beginPath(); x.ellipse(X,y,(2+h(i+3)*4)*s,(0.8+h(i+4))*s,0,0,Math.PI*2); x.fill();
     }
     x.globalAlpha=1; x.restore();
@@ -310,6 +361,7 @@ function atlanteLontano(){
   dipingiAppennino(x,CELLE_LONTANE.appennino);
   dipingiPortofino(x,CELLE_LONTANE.portofino);
   dipingiPonente(x,CELLE_LONTANE.ponente);
+  dipingiCielo(x);
   for(const [cx,cy,cw,ch] of Object.values(CELLE_LONTANE)){
     const piede=x.getImageData(cx,cy+ch-1,cw,1);
     for(let r=0;r<BORDO_FUGA;r++) x.putImageData(piede,cx,cy+ch+r);
@@ -373,8 +425,20 @@ function atlanteVicino(){
     x.clearRect(0,0,128,128);
     for(let i=0;i<11;i++){
       const a=-Math.PI+i*(Math.PI/10), l=48+h(i)*14;
-      x.strokeStyle=i%2?'#3f7536':'#56913f'; x.lineWidth=7; x.lineCap='round';
-      x.beginPath(); x.moveTo(64,52); x.quadraticCurveTo(64+Math.cos(a)*l*0.6,52+Math.sin(a)*l*0.6-14,64+Math.cos(a)*l,52+Math.sin(a)*l*0.4+26); x.stroke();
+      const dx=Math.cos(a)*l, punta=52+Math.sin(a)*l*0.4+26;
+      const ctrlX=64+dx*0.6, ctrlY=38+Math.sin(a)*l*0.6;
+      x.strokeStyle='#596c48'; x.lineWidth=1.6;
+      x.beginPath(); x.moveTo(64,52); x.quadraticCurveTo(ctrlX,ctrlY,64+dx,punta); x.stroke();
+      // Foglioline pendenti lungo la nervatura. Punte triangolari restano
+      // leggibili nelle viste ravvicinate, la mipmap le unisce a distanza.
+      for(let f=1;f<=16;f++){
+        const t=f/17, t0=1-t, X=t0*t0*64+2*t0*t*ctrlX+t*t*(64+dx);
+        const Y=t0*t0*52+2*t0*t*ctrlY+t*t*punta, lung=3+Math.sin(t*Math.PI)*9;
+        x.fillStyle=(i+f)%3?'#437448':'#71925c';
+        x.beginPath(); x.moveTo(X,Y-1.6);
+        x.quadraticCurveTo(X+dx*0.06,Y+lung*0.3,X+dx*0.10,Y+lung);
+        x.lineTo(X-1.3,Y+1.4); x.fill();
+      }
     }
   });
   return c;
@@ -470,14 +534,14 @@ function oggettiVicini(PX,PZ){
 // sfondo di Three.js: 0 vicino (illuminato come prima con Lambert, atlante 512 ripetuto dentro la cella con textureGrad, che evita le
 // righe dei mipmap ai bordi delle tessere); 1 lontano (dipinto: niente luci, nebbia e toni, la foschia è già nei colori); 2 mare (onde
 // con normali analitiche, turchese vicino agli scogli, riflesso del cielo radente; la nebbia lo sfuma all'orizzonte); 3 cielo (un triangolo
-// a tutto schermo sul piano lontano, come lo sfondo che sostituisce: stessa striscia equirettangolare, niente nebbia e toni).
+// a tutto schermo sul piano lontano, come lo sfondo che sostituisce: panorama dipinto nella fascia libera dell’atlante lontano).
 export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3});
 const COLORE_MARE=0x17557f;
-function materialeDintorni({lontano,vicino,cielo},tempo,PX,PZ){
+function materialeDintorni({lontano,vicino},tempo,PX,PZ){
   const bx=PX+7.3, bz=PZ+7.3, R=NASTRI.paese.r;
   const m=new THREE.MeshPhongMaterial({map:lontano,vertexColors:true,side:THREE.DoubleSide,specular:0x88aabb,shininess:80});
   m.onBeforeCompile=sh=>{
-    sh.uniforms.uTempo=tempo; sh.uniforms.mappaVicina={value:vicino}; sh.uniforms.mappaCielo={value:cielo};
+    sh.uniforms.uTempo=tempo; sh.uniforms.mappaVicina={value:vicino};
     sh.vertexShader=sh.vertexShader
       .replace('#include <common>',`#include <common>
       attribute vec4 aRettangolo; attribute float aTipo;
@@ -494,7 +558,7 @@ function materialeDintorni({lontano,vicino,cielo},tempo,PX,PZ){
       }`);
     sh.fragmentShader=sh.fragmentShader
       .replace('#include <common>',`#include <common>
-      uniform float uTempo; uniform sampler2D mappaVicina; uniform sampler2D mappaCielo;
+      uniform float uTempo; uniform sampler2D mappaVicina;
       varying vec4 vRettangolo; flat varying int vTipo; varying vec3 vDintorni;`)
       .replace('#include <map_fragment>',`
       vec2 dxDintorni=dFdx(vMapUv), dyDintorni=dFdy(vMapUv);
@@ -502,6 +566,10 @@ function materialeDintorni({lontano,vicino,cielo},tempo,PX,PZ){
       if(vTipo==0){
         sampledDiffuseColor=textureGrad(mappaVicina,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw,dxDintorni*vRettangolo.zw,dyDintorni*vRettangolo.zw);
         if(sampledDiffuseColor.a<0.4) discard;
+        // La linea di bagnato segue la quota reale del mare. Lati, lastre
+        // alte e ringhiere restano asciutti indipendentemente da UV e scala.
+        float asciutto=smoothstep(${DINTORNI.mare.toFixed(1)},${(DINTORNI.mare+0.82).toFixed(2)},vDintorni.y);
+        sampledDiffuseColor.rgb*=mix(vec3(0.52,0.63,0.64),vec3(1.0),asciutto);
       }else if(vTipo==1){
         sampledDiffuseColor=textureGrad(map,vMapUv,dxDintorni,dyDintorni);
         if(sampledDiffuseColor.a<0.5) discard;
@@ -528,15 +596,24 @@ function materialeDintorni({lontano,vicino,cielo},tempo,PX,PZ){
       .replace('#include <opaque_fragment>',`
       if(vTipo==2){
         vec3 versoCamera=normalize(cameraPosition-vDintorni);
-        float fresnelMare=pow(1.0-clamp(dot(versoCamera,nMare),0.0,1.0),5.0);
-        outgoingLight=mix(outgoingLight,vec3(0.56,0.72,0.84),fresnelMare*0.75);
+        float incidenza=clamp(dot(versoCamera,nMare),0.0,1.0);
+        float fresnelMare=pow(1.0-incidenza,5.0);
+        vec3 cieloRiflesso=mix(vec3(0.72,0.84,0.88),vec3(0.25,0.51,0.71),incidenza);
+        outgoingLight=mix(outgoingLight,cieloRiflesso,fresnelMare*0.78);
       }else if(vTipo==1) outgoingLight=diffuseColor.rgb;
-      else if(vTipo==3) outgoingLight=textureLod(mappaCielo,vec2(0.5,asin(clamp(normalize(vDintorni).y,-1.0,1.0))*RECIPROCAL_PI+0.5),0.0).rgb;
+      else if(vTipo==3){
+        vec3 dir=normalize(vDintorni);
+        float azimut=atan(dir.z,dir.x)*RECIPROCAL_PI2+0.5;
+        float elevazione=asin(clamp(dir.y,-1.0,1.0))*2.0*RECIPROCAL_PI;
+        float vCielo=clamp(0.1+0.9*elevazione,0.0,1.0);
+        outgoingLight=textureLod(map,vec2((0.5+2047.0*azimut)/2048.0,
+          (0.5+${(ALTEZZA_CIELO-1).toFixed(1)}*vCielo)/1024.0),0.0).rgb;
+      }
       #include <opaque_fragment>`)
       .replace('#include <tonemapping_fragment>','vec3 coloreDipinto=gl_FragColor.rgb;\n#include <tonemapping_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreDipinto;')
       .replace('#include <fog_fragment>','vec3 coloreSenzaNebbia=gl_FragColor.rgb;\n#include <fog_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreSenzaNebbia;');
   };
-  m.customProgramCacheKey=()=>`dintorni-v100-${bx}-${bz}`;
+  m.customProgramCacheKey=()=>`dintorni-v125-${bx}-${bz}`;
   return m;
 }
 
@@ -581,7 +658,7 @@ export function creaDintorni(scene,PX,PZ,tempo){
     parte(triangoloCielo(),T.cielo),
   ];
   const geometria=mergeGeometries(parti); parti.forEach(g=>g.dispose());
-  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(atlanteLontano()),vicino:texture(atlanteVicino()),cielo:cieloDintorni()},tempo,PX,PZ));
+  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(atlanteLontano()),vicino:texture(atlanteVicino())},tempo,PX,PZ));
   dintorni.name='Dintorni — Punta Sant’Anna (Recco): cielo, mare, scogli, paese e costa';
   // dopo gli altri oggetti opachi: dove la tribuna o i corpi coprono cielo e mare, la scheda grafica li scarta prima di colorarli
   dintorni.renderOrder=3;
