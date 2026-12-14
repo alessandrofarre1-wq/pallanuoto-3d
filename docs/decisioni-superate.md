@@ -845,3 +845,7 @@ Prove, campione finale, fasi e limiti nel [rapporto v0.71](versioni/v071-portier
 - Italia in blu comandata dal giocatore (scelta iniziale) → la squadra del giocatore in bianco, il computer in blu, portieri in
   rosso (v0.16); nomi inventati → nomi veri autorizzati da Ale (v0.16, rose vere dalla v0.34).
 - Animazioni registrate Mixamo (v0.11) → tutti i movimenti costruiti sulle ossa (v0.12).
+
+### v1.25 — luce e finiture della vasca
+
+Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniforme di pelle/cuffia/costume, le quote del pelo d’acqua indipendenti tra shader e le corsie disegnate da nove piani sopra il fondo. Il cielo a striscia verticale della v1.00 usa ora la fascia libera dell’atlante panoramico. L’arena aggiunge attributi di ombra e una maschera statica ai buffer geometrici della v0.96.

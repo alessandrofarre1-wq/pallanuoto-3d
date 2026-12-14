@@ -43,16 +43,21 @@ function atlanteArena(){
       x.save(); x.translate(a,b); x.beginPath(); x.rect(0,0,256,256); x.clip(); disegna(); x.restore();
     }
     cella('bordo',0,0,()=>{
-      x.fillStyle='#d6d9d6'; x.fillRect(0,0,256,256); x.strokeStyle='#a4b4b8'; x.lineWidth=2;
+      // Lastre chiare: fuga incassata, labbro verso il sole e pietra puntinata.
+      x.fillStyle='#899c9e'; x.fillRect(0,0,256,256);
+      const lastre=['#c2cac8','#c6cecb','#bec8c8','#c4cdca'];
       for(let r=0;r<4;r++) for(let c=0;c<4;c++){
-        x.fillStyle=(c+r)%3===0?'#c6cecf':(c+r)%3===1?'#d8dfdd':'#cdd5d6';
-        x.fillRect(c*64+2,r*64+2,60,60);
+        const sx=c*64, sy=r*64;
+        x.fillStyle=lastre[(c*3+r*r)%4]; x.fillRect(sx+1,sy+1,62,62);
+        x.fillStyle='rgba(255,255,245,.38)'; x.fillRect(sx+1,sy+1,62,1); x.fillRect(sx+1,sy+1,1,62);
+        x.fillStyle='rgba(48,73,78,.17)'; x.fillRect(sx+2,sy+62,61,1);
       }
-      for(let i=0;i<=256;i+=64){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,256); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(256,i); x.stroke(); }
-      // Fughe con un bordo chiaro e grana antiscivolo: leggibili anche dal bordo vasca.
-      x.fillStyle='#dce5e7'; for(let i=1;i<256;i+=64){ x.fillRect(i,2,1,254); x.fillRect(2,i,254,1); }
-      x.fillStyle='rgba(255,255,255,.32)'; for(let i=0;i<250;i++) x.fillRect((i*97)%256,(i*53)%256,2,2);
-      x.fillStyle='rgba(59,89,105,.12)'; for(let i=0;i<250;i++) x.fillRect((i*73+17)%256,(i*41+9)%256,1,1);
+      let grano=1741;
+      for(let i=0;i<1150;i++){
+        grano=(Math.imul(grano,1664525)+1013904223)>>>0;
+        x.fillStyle=i%3?'rgba(246,247,233,.33)':'rgba(51,78,82,.22)';
+        x.fillRect(grano>>>24,(grano>>>13)&255,i%4===0?2:1,1);
+      }
     });
     cella('cimasa',1,0,()=>{
       x.fillStyle='#f5f4e9'; x.fillRect(0,0,256,256); x.fillStyle='#c1c9c5';
@@ -126,7 +131,14 @@ function atlanteArena(){
       const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#126487');g.addColorStop(.28,'#39a8c6');g.addColorStop(.72,'#2189b1');g.addColorStop(1,'#105979');
       x.fillStyle=g;scocca(21,7,214,229,25);x.fill();
       x.strokeStyle='#68c8d5';x.lineWidth=4;x.beginPath();x.moveTo(40,25);x.quadraticCurveTo(128,9,215,25);x.stroke();
-      x.fillStyle='#0f5d83';x.fillRect(59,207,138,11);x.fillStyle='#bce1e4';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText('7',128,53);
+      // Impugnatura incavata e nervature della plastica stampata, anche sulla panchina.
+      x.fillStyle='#095471'; scocca(81,31,94,15,7); x.fill();
+      x.fillStyle='#60adba'; x.fillRect(89,45,78,2);
+      x.strokeStyle='rgba(7,70,95,.48)'; x.lineWidth=7;
+      for(const sx of [54,202]){
+        x.beginPath(); x.moveTo(sx,183); x.quadraticCurveTo(sx+(128-sx)*.36,134,sx,78); x.stroke();
+      }
+      x.fillStyle='#0f5d83'; x.fillRect(59,207,138,8);
     });
     cella('tavolo',1,2,()=>{
       x.fillStyle='#f1f0de'; x.fillRect(0,0,256,256); x.fillStyle='#214c63'; x.fillRect(0,90,256,166);
@@ -149,18 +161,61 @@ function atlanteArena(){
     // Striscia larga: testi leggibili anche dalla regia di partita.
     celle.cartelloni=[2,770,1020,250];
     // v1.14 (Ale: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo»): niente nomi di città
-    const nomi=['WATERPOLO 7','FAIR PLAY','WATERPOLO 7','FORZA AZZURRI','WATERPOLO 7'];
-    for(let i=0;i<5;i++){
-      x.fillStyle=i%2?'#087d91':'#102e48'; x.fillRect(i*205,768,206,256);
-      x.fillStyle='#28c2d3'; x.fillRect(i*205,768,205,12); x.fillStyle='#fff'; x.font='900 120px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-      x.fillText(nomi[i],i*205+102,874,193); x.fillStyle='#7dd7df'; x.font='42px sans-serif'; x.fillText('INTERNATIONAL WATER POLO',i*205+102,964,190);
+    const nomi=['WATERPOLO 7','FAIR PLAY','WATERPOLO 7','FAIR PLAY','WATERPOLO 7'];
+    for(let i=0;i<nomi.length;i++){
+      const sx=i*205;
+      x.save(); x.translate(sx,768); x.beginPath(); x.rect(0,0,205,256); x.clip();
+      const pannello=x.createLinearGradient(0,0,0,256);
+      pannello.addColorStop(0,i%2?'#107f88':'#163c54'); pannello.addColorStop(1,i%2?'#075f71':'#102938');
+      x.fillStyle=pannello; x.fillRect(0,0,205,256);
+      x.fillStyle=i%2?'#28959b':'#22475d';
+      x.beginPath(); x.moveTo(108,255); x.quadraticCurveTo(173,245,219,75); x.lineTo(219,140);
+      x.quadraticCurveTo(165,256,143,256); x.fill();
+      x.fillStyle='#a5d9d8'; x.fillRect(0,5,205,4);
+      x.fillStyle='#f3f5ed'; x.font='bold 134px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+      x.fillText(nomi[i],102,131,i%2?108:168);
+      x.fillStyle='#0c3546'; x.fillRect(203,0,2,256); x.restore();
     }
   });
   return {tex,celle};
 }
 
+// Proiezione ortografica delle strutture fisse sul pavimento. Una sola maschera
+// lineare da 512 × 256, preparata all'avvio senza renderizzare di nuovo la scena.
+function ombreSulBordo(pezzi,mezzoX,mezzoZ){
+  const w=512,h=256,c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#777777';
+  const punti=[new THREE.Vector2(),new THREE.Vector2(),new THREE.Vector2()];
+  for(const g of pezzi){
+    const p=g.attributes.position;
+    ctx.beginPath();
+    for(let i=0;i<p.count;i+=3){
+      if(Math.max(p.getY(i),p.getY(i+1),p.getY(i+2))<=.37)continue;
+      for(let j=0;j<3;j++){
+        const k=i+j,quota=Math.max(0,p.getY(k)-.30);
+        punti[j].set((.5+(p.getX(k)+quota/3)/(2*mezzoX))*w,
+          (.5+(p.getZ(k)-quota*14/30)/(2*mezzoZ))*h);
+      }
+      const [a,b,d]=punti;
+      // Winding concorde anche per i due lati di un montante.
+      const orario=(b.x-a.x)*(d.y-a.y)>(b.y-a.y)*(d.x-a.x);
+      const secondo=orario?b:d,terzo=orario?d:b;
+      ctx.moveTo(a.x,a.y);ctx.lineTo(secondo.x,secondo.y);ctx.lineTo(terzo.x,terzo.y);ctx.closePath();
+    }
+    ctx.fill();
+  }
+  const mappa=new THREE.CanvasTexture(c);
+  mappa.channel=1;
+  return mappa;
+}
+
 export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
-  const {tex,celle}=atlanteArena(), pezzi=[];
+  const {tex,celle}=atlanteArena(), pezzi=[],proiettanoOmbra=[];
+  const mezzoX=PX+12,mezzoZ=PZ+16;
+  const davantiTetto=-PZ-7.85,dietroTetto=-PZ-12.31;
   function pezzo(g,cella,x,y,z,rx=0,ry=0,rz=0){
     const piano=g.type==='PlaneGeometry', wP=g.parameters?.width, hP=g.parameters?.height;
     g=trasforma(g,x,y,z,rx,ry,rz);
@@ -180,6 +235,22 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     }
     g.setAttribute('aRettangolo',new THREE.Float32BufferAttribute(rettangoli,4));
     g.setAttribute('aFinitura',new THREE.BufferAttribute(finiture,2));
+    const p=g.attributes.position, luce=new Float32Array(p.count*3),uvOmbra=new Float32Array(p.count*2);
+    const pavimento=piano&&Math.abs(rx+Math.PI/2)<.01&&y<=.37;
+    for(let i=0;i<p.count;i++){
+      const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
+      if(pavimento){
+        uvOmbra[2*i]=.5+px/(mezzoX*2);uvOmbra[2*i+1]=.5-pz/(mezzoZ*2);
+      }
+      // Il raggio sale verso il sole (-10,30,14) fino al piano della pensilina.
+      const quota=6.9-py,xTetto=px-quota/3,zTetto=pz+quota*14/30;
+      const bordoTetto=Math.min(22.4-Math.abs(xTetto),davantiTetto-zTetto,zTetto-dietroTetto);
+      const ombra=quota>.6?THREE.MathUtils.smoothstep(bordoTetto,-.35,.35):0;
+      luce.set([1-ombra*.34,1-ombra*.29,1-ombra*.21],i*3);
+    }
+    g.setAttribute('color',new THREE.BufferAttribute(luce,3));
+    g.setAttribute('uv1',new THREE.BufferAttribute(uvOmbra,2));
+    if(!pavimento&&!cella.startsWith('pubblico'))proiettanoOmbra.push(g);
     pezzi.push(g);
   }
   const scatola=(w,h,d,c,x,y,z,ry=0)=>{
@@ -379,7 +450,8 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     piano(4.6,.10,'tappeto',s*9.6,.315,PZ+1.2);
     piano(.12,2.0,'giallo',s*(PX+1.0),.315,PZ+1.9);
   }
-  const m=new THREE.MeshPhongMaterial({map:tex,side:THREE.DoubleSide,alphaTest:0.35,shininess:18,specular:0x263c46});
+  const m=new THREE.MeshPhongMaterial({map:tex,vertexColors:true,aoMap:ombreSulBordo(proiettanoOmbra,mezzoX,mezzoZ),
+    side:THREE.DoubleSide,alphaTest:0.35,shininess:18,specular:0x263c46});
   // Ripete ogni tessera entro il suo rettangolo, così una griglia lunga trenta
   // metri conserva fessure piccole senza creare altri oggetti o grandi immagini.
   m.onBeforeCompile=sh=>{
@@ -387,6 +459,11 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vRettangolo=aRettangolo; vFinitura=aFinitura;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n varying vec4 vRettangolo; varying vec2 vFinitura;')
       .replace('#include <map_fragment>','vec4 sampledDiffuseColor=texture2D(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw); diffuseColor*=sampledDiffuseColor;')
+      .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+        #ifdef USE_AOMAP
+          reflectedLight.directDiffuse *= mix(vec3(0.84,0.93,1.0)*ambientOcclusion,vec3(1.0),ambientOcclusion*ambientOcclusion);
+          reflectedLight.directSpecular *= ambientOcclusion;
+        #endif`)
       // Three inizializza il materiale qui, prima di sommare le luci: cambia
       // solo il riflesso locale, lasciando colore e trasparenza dell'atlante.
       .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\n material.specularShininess=vFinitura.x; material.specularColor*=vFinitura.y;');
@@ -445,29 +522,38 @@ function preparaPorta(){
   telaioPorta=unisci(pezzi);
   materialeTelaio=sottAcqua(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,shininess:65}));
   const texture=tela(256,256,x=>{
-    x.strokeStyle='rgba(38,73,85,.55)'; x.lineWidth=7;
-    for(let i=0;i<=256;i+=64){ x.beginPath(); x.moveTo(i+2,0); x.lineTo(i+2,256); x.moveTo(0,i+2); x.lineTo(256,i+2); x.stroke(); }
-    x.strokeStyle='rgba(242,250,245,.97)'; x.lineWidth=3.5;
-    for(let i=0;i<=256;i+=64){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,256); x.moveTo(0,i); x.lineTo(256,i); x.stroke(); }
-    x.fillStyle='#f7fff9'; for(let i=0;i<=256;i+=64) for(let j=0;j<=256;j+=64){ x.beginPath(); x.arc(i,j,2.4,0,7); x.fill(); }
+    // Fra due nodi il cordino flette di pochi millimetri, con la costa in luce.
+    function brins(decalage,largeur,couleur){
+      x.strokeStyle=couleur; x.lineWidth=largeur; x.lineCap='round'; x.beginPath();
+      for(let i=0;i<=256;i+=64)for(let j=0;j<256;j+=64){
+        const d=decalage;
+        x.moveTo(j+d,i+d); x.quadraticCurveTo(j+32+d,i+5+d,j+64+d,i+d);
+        x.moveTo(i+d,j+d); x.quadraticCurveTo(i+2+d,j+32+d,i+d,j+64+d);
+      }
+      x.stroke();
+    }
+    brins(1.6,6,'rgba(61,89,95,.78)'); brins(0,4.2,'#e5e9d8');
+    x.fillStyle='#f9fae9';
+    for(let i=0;i<=256;i+=64)for(let j=0;j<=256;j+=64){x.beginPath();x.ellipse(i,j,3.8,2.7,.45,0,Math.PI*2);x.fill();}
   });
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
   const pannelli=[];
-  function pannello(w,h,x,y,z,rx=0,ry=0){
-    const piano=new THREE.PlaneGeometry(w,h,ry?6:1,ry?3:1);
-    if(ry){
-      const p=piano.attributes.position,u=piano.attributes.uv;
-      for(let i=0;i<p.count;i++)p.setZ(i,.12*Math.sin(u.getX(i)*Math.PI)*(1-u.getY(i)));
-      piano.computeVertexNormals();
+  function pannello(w,h,x,y,z,rx,ry,colonne,righe,curvatura){
+    const piano=new THREE.PlaneGeometry(w,h,colonne,righe);
+    const p=piano.attributes.position,uv=piano.attributes.uv;
+    for(let i=0;i<p.count;i++){
+      const u=uv.getX(i),v=uv.getY(i);
+      // Spanciatura solo all'interno. I quattro bordi di ogni telo restano legati al telaio.
+      p.setZ(i,curvatura*Math.sin(u*Math.PI)*Math.sin(v*Math.PI));
+      uv.setXY(i,u*w/.48,v*h/.48);
     }
-    const g=trasforma(piano,x,y,z,rx,ry), uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*w/0.48,uv.getY(i)*h/0.48);
-    pannelli.push(g);
+    piano.computeVertexNormals();
+    pannelli.push(trasforma(piano,x,y,z,rx,ry));
   }
-  const H=GH+0.34;
-  pannello(GW*2+0.16,H,0.8,H/2-0.3,0,0,Math.PI/2);
-  pannello(0.8,GW*2+0.16,0.4,GH+0.04,0,-Math.PI/2);
-  for(const z of [-GW-0.08,GW+0.08]) pannello(0.8,H,0.4,H/2-0.3,z);
+  const H=GH+.34,larghezza=GW*2+.16;
+  pannello(larghezza,H,.8,H/2-.3,0,0,Math.PI/2,4,2,.14);
+  pannello(.8,larghezza,.4,GH+.04,0,-Math.PI/2,0,2,4,-.055);
+  for(const z of [-GW-.08,GW+.08]) pannello(.8,H,.4,H/2-.3,z,0,0,1,1,0);
   retePorta=unisci(pannelli);
   // Il filtro dei mipmap media fili e vuoti: con una soglia quasi zero la rete
   // lontana diventava un pannello pieno. La copertura conserva i fili vicini.

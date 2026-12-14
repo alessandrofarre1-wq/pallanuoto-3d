@@ -1,3 +1,7 @@
+## v1.25 — grafica della vasca
+
+Da main v1.24 / PR107. Materiali, acqua, ombre statiche, ceramiche, reti e dintorni riveduti. Confronti ripetibili in `docs/verifiche/v125/`, rapporto in `docs/versioni/v125-grafica-vasca.md`. Il modello GLB di Ale è quello della v1.24. Misurare gli FPS sull’iPhone reale prima di attribuire miglioramenti di prestazioni. Leggere main e CI aggiornati prima di riprendere.
+
 ## v1.24 — correzione della regia dopo la prova di Ale
 
 Base main95fe952/PR106 unita, branch `codex/v124-telecronaca-naturale`, package1.24.0. [Audit](telecronaca/audit-regia-v124.md), [verifiche](verifiche/v124/README.md), [rapporto](versioni/v124-telecronaca-naturale.md). Nessun nuovo TTS:2300frasi+477nomi originali conservati; curazione714preferred/835reserve/751archive,1549selezionabili su47eventi.
