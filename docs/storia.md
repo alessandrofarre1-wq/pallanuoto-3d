@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- **v1.24** (Codex, 14/12/2026): regia della telecronaca dopo la prova di Ale: urgenze, esiti chiari, cadenza e analisi utili. [Rapporto](versioni/v124-telecronaca-naturale.md)
+
 - **v1.23** (Codex, 12/12/2026): 1.910 nuove registrazioni importate:2.300frasi e477nomi; regia con argomenti e analisi nel tempo del replay, archivio offline esteso. [Rapporto](versioni/v123-regia-archivio-telecronaca.md)
 
 - **v1.22** (Codex, 11/12/2026): 300 nuove clip approvate, 390 frasi e 477 nomi; cache rotante offline entro i limiti e varianti su 33 tipi del motore. [Rapporto](versioni/v122-telecronaca-repertorio.md)

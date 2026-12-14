@@ -1,3 +1,5 @@
+> Rettifica v1.24: le formulazioni burocratiche non erano tutte eliminate e alcune venivano pronunciate in partita. Questa revisione verificava soprattutto fatti e corrispondenze, non certificava naturalezza editoriale/acustica. Vedere [audit effettivo della regia](audit-regia-v124.md).
+
 # Audit editoriale v1.23
 
 Revisione del 13 dicembre 2026: **1.910 nuove frasi intere**, distribuite in **159 gruppi contestuali e 43 tipi di evento**. Ogni gruppo mantiene evento, voce e fatti richiesti; le varianti non sono frammenti da concatenare. Il piano conserva le 390 frasi già registrate e riusa le **477 chiamate nominali**, conteggiate separatamente.

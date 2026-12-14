@@ -3,6 +3,18 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## v1.24 — telecronaca leggibile e regia tempestiva
+
+L'audit degli eventi/testi/tempi della partita v123 trova23passaggi su36interventi,0/3tiri e due analisi quasi identiche sulla mano. La copertura di2300registrazioni non certifica naturalezza. [Diagnosi e interventi](../telecronaca/audit-regia-v124.md).
+
+- Curazione separata per ID delle registrazioni: preferred/reserve/archive, valore informativo e tema. Testi, MP3 e guardie originali intatti. Le registrazioni archiviate restano disponibili per revisione, non sono nuove clip o file cancellati. Nessun nuovo lotto a pagamento.
+- A descrive chiaramente l'esito: una parata non viene sostituita dal solo cognome. Nomi su ricezioni/tiri, pausa nominale globale12s anche fra identità diverse. Budget comune nomi/passaggi: ordinari6,5s, centro/scarico/lungo/cambio lato3,5s dall'ultimo passaggio pronunciato; perimetro/circolazione restano ordinari.
+- Tiro/parata/espulsione ed esiti decisivi possono interrompere una descrizione ordinaria. Un timer coalescente separato risveglia il controller su urgenza o fine warm, senza selezionare nel callback del gioco. Il timer250ms resta per la manutenzione; nessuna pausa artificiale ordinaria prima delle urgenze. La coda di una chiamata di tiro breve già iniziata può finire entro220ms dal gol, per non troncare la parola; poi parte subito il gol. Contesto e TTL si ricontrollano sempre.
+- Per il solo rilascio, se esiste, la scelta usa una variante compatibile già pronta e breve (massimo1,4s); in mancanza resta warm locale. Negli altri casi si conserva il candidato scelto, senza favorire la sola cache. Nessun rinnovo del TTL o chiamata tardiva dopo l'esito.
+- Durante il replay gli annunci ordinari di passaggi/cambi/rientri/rimesse/falli cedono spazio all’analisi; un fallo ordinario non avviato scade entro1,2s. Il massimo vantaggio di B richiede almeno2reti di scarto reale; dati mancanti non abilitano la frase.
+- B valuta il valore informativo e i temi freschi, senza bonus indiscriminato a shot.* o alla mano. Il solo fatto già raccontato da A nella stessa catena non basta per una nuova analisi; un meccanismo può aggiungere una spiegazione dello stesso gesto. Se non c'è contributo utile verificato, silenzio. Restano massimo un'analisi per catena, durata entro la finestra reale e interruzione su Salta/fine.
+- Archivio, cache e limiti restano quelli sotto. Nessun cambiamento a gioco, IA, comandi, grafica o caso della partita. Test con uscita controllata distinti da cattura live; nessuna certificazione di ascolto umano o FPS iPhone.
+
 ## v1.23 — regia, archivio e produzione estesa
 
 Ale chiede molte più registrazioni: il [piano](../telecronaca/copertura-v123.md) prepara 1.910 testi nuovi per portare le **registrazioni** da390 a2.300, più477nomi. Il piano congelato precede la produzione: Ale ha autorizzato circa25USD e il lotto è stato registrato/importato. [Produzione e misure](../telecronaca/generazione-v123.json). Attivi2.300frasi e477nomi; archivio2777MP3,66.889.516byte prima delle quattro rifiniture di dizione. I cataloghi/MP3v122 sono conservati identici. Nuovi lotti richiedono un nuovo consenso, senza confondere numero di testi e audio reali.

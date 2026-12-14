@@ -1,6 +1,7 @@
 // L'ingresso resta piccolo: catalogo, osservatori e audio si caricano soltanto
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
+import { isUrgentEvent } from './regia.js';
 
 export const FREQUENZE = Object.freeze({
   discreta: { minGapMs: 1700, analystGapMs: 2800, maxPerMinute: 12 },
@@ -13,6 +14,7 @@ export const REGIA = Object.freeze({
   protectCriticalEvents: true, preferReplayAnalysis: true, preferTechnicalReplay: true, maxAnalysesPerChain: 1,
   fitReplayWindow: true, replayMarginMs: 220,
   topicCooldownMs: Object.freeze({ analyst: 45000, play_by_play: 8000, default: 0 }),
+  naturalEditorial: true, urgentGapMs: 0, passCooldownMs: 6500, meaningfulPassCooldownMs: 3500, passNameShare: 0.6,
 });
 const CHIAVE = 'waterpolo7-telecronaca-v1';
 export function leggiPreferenze(storage) {
@@ -41,7 +43,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   try { storage = localStorage; } catch { /* Safari privato: preferenze soltanto in memoria. */ }
   const preferences = leggiPreferenze(storage);
   const diagnostic = new URLSearchParams(location.search).get('debugTelecronaca') === '1';
-  let runtime = null, loading = null, disposed = false, timer = null, token = 0;
+  let runtime = null, loading = null, disposed = false, timer = null, wakeTimer = null, token = 0;
   let status = 'Spenta', events = [], errors = [], polls = 0, cpuMs = 0, maxCpuMs = 0;
   const perf = [];
   const panel = document.createElement('section');
@@ -86,6 +88,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     perf.push(cost); if (perf.length > 512) perf.shift();
     renderDebug();
   }
+  // Fuori dal callback fisico, ma senza attendere fino a due tick per una
+  // conclusione breve. Il timer periodico conserva pause e manutenzione.
+  function requestPump() {
+    if (wakeTimer !== null || disposed || !preferences.enabled) return;
+    wakeTimer = setTimeout(() => { wakeTimer = null; poll(); }, 0);
+  }
   async function activate() {
     if (disposed || !preferences.enabled) return;
     if (runtime) { runtime.engine.setEnabled(true); return; }
@@ -93,9 +101,10 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }, { applicaCurazione }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
         import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
+        import('./editoriale.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
@@ -103,9 +112,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, nomi: names.default, teams: readState()?.teams });
         const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
           manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
-        const engine = createCommentaryEngine({ phrases: selected.phrases, clock, output: audio,
+        const engine = createCommentaryEngine({ phrases: applicaCurazione(selected.phrases), clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
-        // selezione e avvio avvengono solo nel pump del timer indipendente.
+        // selezione e avvio avvengono solo nei timer indipendenti.
           config: { autoPump: false, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
             replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
         return { engine, audio, rosterKey: selected.rosterKey, matchId: null,
@@ -140,6 +149,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         onEvent(event) {
           events.push({ id: event.id, type: event.type, priority: event.priority, facts: event.facts, variables: event.variables, context: event.context });
           events = events.slice(-64); if (runtime && !runtime.updating) runtime.engine.push(event);
+          if (isUrgentEvent(event)) requestPump();
         },
       });
       runtime = { ...bundle(), adapter }; poll();
@@ -168,6 +178,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     if (preferences.enabled) { initAudio(); activate(); }
     else {
       token++; clearInterval(timer); timer = null;
+      clearTimeout(wakeTimer); wakeTimer = null;
       runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
       show('Spenta');
     }
@@ -196,6 +207,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       performance: { polls, cpuMs, maxCpuMs, samples: perf.slice() } }; },
     dispose() {
       if (disposed) return; disposed = true; token++; clearInterval(timer);
+      clearTimeout(wakeTimer); wakeTimer = null;
       runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
       document.removeEventListener('click', unlock, true); document.removeEventListener('visibilitychange', suspend);
       window.removeEventListener('resize', suspend); window.removeEventListener('pagehide', pagehide); panel.remove();

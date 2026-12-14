@@ -30,6 +30,16 @@ const EVENTS = Object.freeze({
 });
 const GESTURES = ['polso', 'torsione', 'beduina', 'sciarpa', 'colonnello', 'schizzo', 'rovesciata'];
 const hasMilestone = facts => ['player_hat_trick', 'player_four_goals', 'player_five_goals'].some(fact => facts.has(fact));
+const MEANINGFUL_PASS_FACTS = new Set([
+  'pass.centerReception', 'pass.returnedOutside', 'pass.longConfirmed', 'pass.crossedWidth',
+]);
+
+// Una ricezione al perimetro o la semplice circolazione non costituiscono da
+// sole un nuovo sviluppo. La guardia della frase deve documentare il dettaglio.
+export function isMeaningfulPassPhrase(phrase) {
+  return phrase?.event === 'pass' && Array.isArray(phrase.requiredFacts)
+    && phrase.requiredFacts.some(fact => MEANINGFUL_PASS_FACTS.has(fact));
+}
 
 function normalizedGroup(group) {
   if (typeof group !== 'string' || !/^[a-z0-9_:-]{1,128}$/i.test(group)) return null;
