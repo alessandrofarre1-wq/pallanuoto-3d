@@ -51,7 +51,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## Finiture v1.25
 
 - La luce riflessa viene precalcolata da un cielo all’aperto con bordo, tribuna e vasca. Pelle bagnata, cuffia/costume in tessuto e paraorecchie hanno risposte distinte nella stessa maglia. Le cuciture della cuffia sfumano con la distanza.
-- Superficie e materiali immersi condividono le due onde lunghe. L’assorbimento dipende da profondità e angolo di vista, le caustiche sono proiettate e filtrate. Su mobile il riflesso radente del bordo è analitico, mentre il riflesso della scena completa conserva la soglia di qualità alta.
+- Superficie e materiali immersi condividono le due onde lunghe. L’assorbimento dipende da profondità e angolo di vista, le caustiche sono proiettate e filtrate. Le scie hanno fronti irregolari, spezzati e meno opachi, filtrati per pixel. Su mobile il riflesso radente del bordo è analitico, mentre il riflesso della scena completa conserva la soglia di qualità alta.
 - Le ceramiche hanno moduli da 25 cm e linee con terminali a T nello stesso materiale del fondo. La gomma del pallone conserva colore e diametro, con grana e solchi nella mappa RGBA esistente.
 - Arena con pietra, sedute e pannelli riveduti, ombre statiche dalla geometria delle strutture in una maschera 512×256 e ombra della pensilina per vertice. Le reti cedono al centro con nodi e filo intrecciato, conservando l’apertura regolamentare.
 - Il cielo dipinto occupa la fascia libera dell’atlante dei dintorni, con nubi e foschia continue sul giro completo. Versanti, palme, mare e scogli hanno più profondità pittorica. La geometria dei dintorni resta identica.

@@ -93,10 +93,13 @@ export const schiuma=(()=>{
       void main(){
         vec2 d=vUv*2.0-1.0; float r=length(d), ang=atan(d.y,d.x);
         float spezzato=0.55+0.45*sin(ang*3.0+vSeme*6.283)*sin(ang*5.0-vSeme*12.0+vK*2.0);
-        float anello=1.0-smoothstep(0.0,0.07+0.05*vK,abs(r-0.74));
+        // Il fronte si deforma e si rompe: le singole bracciate non disegnano cerchi identici.
+        float fronte=0.73+0.035*sin(ang*3.0+vSeme*9.0)+0.018*sin(ang*7.0-vK*3.0+vSeme*4.0);
+        float pixel=max(fwidth(r),0.012);
+        float anello=1.0-smoothstep(0.018,0.045+pixel,abs(r-fronte));
         float velo=(1.0-smoothstep(0.0,0.74,r))*0.35*(1.0-vK)*(1.0-vK);
         float aperto=mix(1.0,1.0-smoothstep(-0.2,0.55,d.x),vS);
-        float a=clamp((anello*clamp(spezzato,0.0,1.0)*0.85*aperto+velo*mix(1.0,0.5,vS))*min(1.0,vA*1.6),0.0,0.8);
+        float a=clamp((anello*smoothstep(0.18,0.85,spezzato)*0.58*aperto+velo*mix(0.7,0.4,vS))*min(1.0,vA*1.6),0.0,0.58);
         gl_FragColor=vec4(1.0,1.0,1.0,a);
         #include <colorspace_fragment>
       }` });

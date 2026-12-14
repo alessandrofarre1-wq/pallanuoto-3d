@@ -249,7 +249,7 @@
     ]
   },
   "stressGPU": {
-    "faseDellaProva": "GPU su v1.25, prima dell’ultimo ritocco pittorico alle montagne. Le sei immagini sopra sono riprese sulla build finale.",
+    "faseDellaProva": "GPU su v1.25, prima dei ritocchi finali alla sfumatura delle montagne e al solo shader della schiuma. Le sei immagini sopra sono riprese sulla build finale.",
     "costumi": [
       {
         "viewport": {
