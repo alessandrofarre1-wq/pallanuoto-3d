@@ -287,7 +287,10 @@ export const FALSO_CENTRO={ zona:4.5, nuota:0.35, arrivato:1.0, raggio:2.4, cede
 export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libero:2.6, lontano:3.8,
   prende:2.65, rientro:6, davanti:.35, proteggi:5, copre:2.6, copreDietro:1,
   guadagno:1.25, saldo:1, aiutoZona:6.5, latoDebole:5.5, esterno:7.5,
-  alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1 };
+  alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1,
+  // v1.26 (punto 06): chi ha battuto il suo uomo a meno di «sottoPorta» m dalla porta può ricevere l'aiuto anche di chi marca un
+  // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai)
+  sottoPorta:4, esternoUrgente:6.5, vicinoPalla:4 };
 // PASSAGGI (v0.79, Ale: «i passaggi possono essere di due modi: o morbido sull'acqua vicino al compagno (di solito quando il ritmo
 // è più rilassato sul perimetro o quando la si passa al centro boa) oppure alto e teso (di solito durante l'uomo in più o quando si
 // palleggia prima della chiusura dell'azione o per cambiare velocemente area del campo)»).

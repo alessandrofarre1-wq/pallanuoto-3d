@@ -89,7 +89,11 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     if(game.time<(s.tenute.get(b)||0))return false;
     if(tardi)return b===tardi.forte&&automatico(b)&&u===tardi.esce;
     if(!urgente&&aiuti&&!aiuti.includes(b.i))return false;
-    if(!automatico(b)||u===q||u===palla||u===centro||!disponibile(u)||dist(u,palla)<C.latoDebole)return false;
+    if(!automatico(b)||u===q||u===palla||u===centro||!disponibile(u))return false;
+    // v1.26 (punto 06): chi è sotto porta e ha battuto il suo uomo (di solito il centroboa) è il pericolo più grave. Aiuta anche chi
+    // marca un tiratore lontano (il punto, dai 6,5 m), se non è attaccato alla palla: meglio concedere un tiro da fuori.
+    if(urgente&&q===urgente&&prof(q)<C.sottoPorta&&!u.cut&&distanzaPorta(u)>=C.esternoUrgente&&dist(u,palla)>=C.vicinoPalla)return true;
+    if(dist(u,palla)<C.latoDebole)return false;
     if(distanzaPorta(u)<C.proteggi)return false;
     // Il tiro lontano scelto dalla zona può essere concesso; una minaccia ai
     // due metri non si abbandona mai. La semplice vicinanza di un compagno

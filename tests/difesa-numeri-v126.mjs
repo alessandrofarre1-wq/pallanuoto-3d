@@ -133,4 +133,29 @@ for(const dir of [1,-1]){
   }
 }
 
-console.log('PASS difesa e numeri v1.26: 6v4/5v4 a quadrato, 6v3 a triangolo, falso centro in tempo e tardi, entrambi i versi.');
+// Centroboa che ha battuto il suo uomo (punto 06): l'aiuto arriva anche da chi marca il punto a 7 m (prima solo oltre 7,5 m, quindi
+// spesso da nessuno). Se la palla ce l'ha proprio il punto, il suo marcatore non lo lascia.
+function scenaBattuto(dir,portatore){
+  const sc=scena(dir),{t,o,A,ball,confini}=sc,gx=12.5*dir;
+  const D=carica('difesa-coordinata',['coordinaDifesa'],{...C,...confini,clamp:C.clamp,dist:C.dist,
+    C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
+  const metti=(p,d,z)=>Object.assign(p,{x:gx-dir*d,z:z*dir,vx:0,vz:0});
+  for(const p of t.players)if(!p.isGK){const f=C.FORM[p.i];metti(p,f[0],f[1]);}
+  for(const d of o.players)A.uomoDi(d);
+  o.accoppiamenti.uomini=o.players.map((d,i)=>i===0?null:t.players[i]);
+  for(const d of o.players)if(!d.isGK){const u=t.players[d.i];metti(d,C.FORM[d.i][0]-.8,C.FORM[d.i][1]);d.lagX=u.x;d.lagZ=u.z;}
+  metti(o.players[1],4.4,.6);
+  const h=t.players[portatore];ball.holder=h;ball.x=h.x;ball.z=h.z;
+  D.coordinaDifesa(o,{uomoDi:A.uomoDi,centro:t.players[1],palla:h,trans:false,rallenta:null,
+    leggiCentro:()=>({ricevibile:true}),cambio:()=>null,aiuti:null});
+  return {o,t};
+}
+for(const dir of [1,-1]){
+  {const {o,t}=scenaBattuto(dir,4);
+    assert.equal(o.aiutoStato?.p,o.players[6],`centroboa battuto: aiuta il marcatore del punto (verso ${dir})`);
+    assert.equal(o.aiutoStato.q,t.players[1]);assert.equal(o.aiutoStato.tipo,'raddoppio');}
+  {const {o}=scenaBattuto(dir,6);
+    assert.notEqual(o.aiutoStato?.p,o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
+}
+
+console.log('PASS difesa e numeri v1.26: 6v4/5v4 a quadrato, 6v3 a triangolo, falso centro in tempo e tardi, aiuto sul centroboa battuto, entrambi i versi.');
