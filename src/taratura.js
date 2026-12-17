@@ -271,6 +271,14 @@ export const ERRORE_PASSAGGIO={ base:1.0, pressione:0.8, disteso:0.3, limite:2 }
 // tiene il nuovo uomo per «tieni» secondi (senza queste due regole, 381-650 scambi a squadra per partita: avanti e indietro). Il
 // difensore comandato dal giocatore e chi rallenta il portatore non prendono un uomo nuovo (ma il loro può prenderlo un compagno).
 export const RIENTRO_SCAMBI={ ogni:0.3, schierata:9.2, davanti:1, dietro:2, battuto:1.5, lontano:5, guadagno:3, tieni:2.5 };
+// FALSO CENTRO (v1.26, punto 06 della consegna di Codex): l'attacco mette al centro un non specialista marcato dal difensore più forte,
+// poi lo fa uscire di lato e fa entrare il centroboa vero, che si ritrova un marcatore più debole (entrate.js ruotaCentro). La difesa lo
+// legge dal nuoto: chi lascia il centro (entro «zona» m dal punto del centro, a più di «nuota» m/s in allontanamento) e chi ci entra
+// (entro «zona» m, a più di «nuota» m/s in avvicinamento, non ancora arrivato: oltre «arrivato» m). Se il marcatore forte è ancora a
+// «raggio» m da chi entra (e l'altro a «raggio»+«cedente» da chi esce) i due si scambiano gli uomini in tempo; se la differenza di
+// Difesa tra i due è sotto «divario» non serve. Se è ormai tardi (il centroboa vero è già al centro), niente scambio: il marcatore
+// forte aiuta sul centro per «aiuto» secondi, anche se il suo uomo è appena uscito a 5-7 m. Misure tattiche del gioco, non regolamento.
+export const FALSO_CENTRO={ zona:4.5, nuota:0.35, arrivato:1.0, raggio:2.4, cedente:1.2, divario:6, aiuto:1.6 };
 // v0.93, Ale: consegne a due e un solo aiuto, senza lasciare un secondo uomo
 // pericoloso. Distanze/tempi tattici del gioco (non misure regolamentari).
 // La consegna conserva un guadagno complessivo e protegge soprattutto centro e palla.

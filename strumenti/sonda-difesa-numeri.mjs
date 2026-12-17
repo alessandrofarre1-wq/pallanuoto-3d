@@ -35,7 +35,7 @@ async function partita(k){
   const r=await pg.evaluate(tempo=>{
     const H=window.__pallanuoto, B=H.ball, G=H.game;
     H.scegliSquadre('ITA','HUN'); H.imposta('len',tempo); document.getElementById('goBtn').click();
-    G.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{};
+    G.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{}; H.senzaCorpi=true; H.senzaDisegno=true;
     const vivi=t=>t.players.filter(p=>!p.isGK&&!p.excluded);
     const gx=t=>12.5*t.dir, dPorta=(t,p)=>Math.hypot(gx(t)-p.x,p.z), dLinea=(t,p)=>Math.abs(gx(t)-p.x);
     const sit={}, S=k=>sit[k]||(sit[k]={t:0,schierata:0,liberi:0,liberi5:0,doppie:0,mucchio:0,paliScoperti:0,latoDebole:0,latoN:0,
@@ -49,11 +49,13 @@ async function partita(k){
       if(ultimaRic&&G.time-ultimaRic.t<4) ricezioni[ultimaRic.libero?'golLibere':'golMarcate']++;
       ultimoTiro=null;
     });
+    const rot={n:0,ricevute:0,libere:0,scambiati:0}; let rotUltima=null, rotCorrente=null;
+    const motivi={}, da0=a=>dPorta(A0,a); let A0=null;
     const vicino=(p,lista)=>{ let b=null,bd=Infinity; for(const q of lista){ const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<bd){bd=d;b=q;} } return [b,bd]; };
     while(G.state!=='over'&&frame<60*60*80){
       window.__passo(); frame++;
       if(G.state!=='play'||!G.possTeam) { continue; }
-      const A=G.possTeam, D=H.teams.find(t=>t!==A), att=vivi(A), dif=vivi(D), chiave=att.length+'v'+dif.length;
+      const A=G.possTeam, D=H.teams.find(t=>t!==A); A0=A; const att=vivi(A), dif=vivi(D), chiave=att.length+'v'+dif.length;
       // episodi di situazione numerica (dall'inizio della situazione al cambio di possesso o di situazione)
       if(!ep||ep.A!==A||ep.sit!==chiave||ep.possT!==G.possT){
         if(ep&&!ep.chiuso) ep.chiuso=true;
@@ -76,6 +78,15 @@ async function partita(k){
           if(p.cut){ entr.ricevute++; if(dd>1.5) entr.ricevuteLibere++; }
         }
       }
+      // falso centro: rotazione del centro avviata dall'attacco (entrate.js ruotaCentro); poi la boa vera riceve? libera? tiro?
+      const rc=A.rotazioneCentro;
+      if(rc&&rc.t0!==rotUltima){ rotUltima=rc.t0; rot.n++; rotCorrente={boa:rc.boa,t0:G.time,possT:G.possT,ricevuta:false}; }
+      if(rotCorrente&&(G.possT!==rotCorrente.possT||G.time-rotCorrente.t0>6)) rotCorrente=null;
+      if(rotCorrente&&!rotCorrente.ricevuta&&B.state==='held'&&B.holder===rotCorrente.boa){
+        rotCorrente.ricevuta=true; rot.ricevute++;
+        const [,dd]=vicino(rotCorrente.boa,dif); if(dd>1.5) rot.libere++;
+        const m=D.players.find(d=>D.accoppiamenti?.uomini?.[d.i]===rotCorrente.boa); if(m&&m.scambiatoFino>G.time) rot.scambiati++;
+      }
       if(frame%6) continue;
       const s=S(chiave); s.t+=0.1;
       const h=B.holder, palla=h||B;
@@ -91,6 +102,15 @@ async function partita(k){
       // liberi: tempo con almeno un libero entro 7 m; liberi5: con un libero entro 5 m
       if(lib.length) s.liberi+=0.1;
       if(lib.some(a=>dPorta(A,a)<5)) s.liberi5+=0.1;
+      // 6v6: chi è il libero entro 5 m e dove sta il suo marcatore (solo lettura delle consegne, nessuna chiamata che le ripari)
+      if(chiave==='6v6') for(const a of lib){
+        if(dPorta(A,a)>=5) continue;
+        const cat=a===h?'portatore':a.cut?'entrata':a===H.prova.centroAttacco(A)?'centro':'altro';
+        const m=D.players.find(d=>!d.isGK&&!d.excluded&&D.accoppiamenti?.uomini?.[d.i]===a);
+        const stato=!m?'nessuno':D.aiutoStato?.p===m?'aiuta':(m.scambiatoFino||0)>G.time?'consegna':
+          dPorta(A,m)>da0(a)+0.65?'battuto':'staccato';
+        motivi[cat+' / '+stato]=(motivi[cat+' / '+stato]||0)+0.1;
+      }
       if(lib.length&&att.some(a=>dif.filter(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.6).length>=2)) s.doppie+=0.1;
       if(h&&h.team===A&&dif.filter(d=>Math.hypot(d.x-h.x,d.z-h.z)<2.5).length>=3) s.mucchio+=0.1;
       if(dif.length<att.length){
@@ -105,7 +125,7 @@ async function partita(k){
         const [,dd]=vicino(a,dif); entrate.set(key,dd); entr.n++; entr.dist+=dd; if(dd>1.5) entr.liberi++;
       }
     }
-    return {sit,ricezioni,entr,score:H.teams.map(t=>t.score)};
+    return {sit,ricezioni,entr,motivi,rot,score:H.teams.map(t=>t.score)};
   },tempo);
   await pg.close();
   return r;
@@ -134,4 +154,9 @@ for(const k of Object.keys(somma).sort((a,b)=>somma[b].t-somma[a].t)){
 }
 console.log(`\nricezioni entro 6,5 m: libere ${ric.libere} (tiro entro 1,5 s ${pc(ric.tiroLibere,ric.libere)}, gol ${ric.golLibere}), marcate ${ric.marcate} (tiro ${pc(ric.tiroMarcate,ric.marcate)}, gol ${ric.golMarcate})`);
 console.log(`entrate arrivate a 4 m: ${entr.n}, libere oltre 1,5 m ${pc(entr.liberi,entr.n)}, distanza media dal difensore ${entr.n?(entr.dist/entr.n).toFixed(2):'—'} m; ricevute ${entr.ricevute}, libere ${entr.ricevuteLibere}`);
+const mot={}; for(const r of tutti) for(const [c,x] of Object.entries(r.motivi||{})) mot[c]=(mot[c]||0)+x;
+const s66=somma['6v6']?.schierata||0, rt={}; for(const r of tutti) for(const [c,x] of Object.entries(r.rot||{})) rt[c]=(rt[c]||0)+x;
+console.log(`falso centro (rotazioni del centro): ${rt.n||0}, boa vera servita entro 6 s ${rt.ricevute||0}, libera oltre 1,5 m ${rt.libere||0}, con consegna difensiva ${rt.scambiati||0}`);
+console.log('6v6 schierata, liberi entro 5 m (chi / dove sta il suo marcatore), quota del tempo schierato: '+
+  Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${pc(x,s66)}`).join(' · '));
 if(json) fs.writeFileSync(json,JSON.stringify({partite,tempo,somma,ric,entr,tutti},null,1));
