@@ -24,6 +24,8 @@ export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZI
 export function manUp(t){ return situazioneNumerica(t,other(t)).scarto>0; }
 export function manDown(t){ return situazioneNumerica(t,other(t)).scarto<0; }
 export function paritaPiena(t){ return situazioneNumerica(t,other(t)).paritaPiena; }
+// v1.26 (punto 07): dopo quanti secondi di superiorità si cerca il tiro pulito; con due uomini in più (6v4, 5v3) molto prima
+export function attesaSuperiorita(t){ return situazioneNumerica(t,other(t)).scarto>=2?SUPERIORITA.doppia:SUPERIORITA.pronta; }
 // l'uomo che marca p: di regola quello del ruolo (MARK); dopo un CAMBIO DI MARCATURA su un'entrata («time switching», Nitzkowski e
 // manuale USA Water Polo) i due difensori si scambiano gli uomini per qualche secondo
 export function uomoDi(p){
@@ -1415,7 +1417,7 @@ export function aiCarrier(p,dt){
   // 15 s dall'inizio della superiorità; nel gioco le superiorità duravano circa 7 s): si tira presto solo subito dopo un cambio di lato
   const dopoCambioSup=manUp(t)&&p.ricevutoCambio&&game.time-(p.ricevutoT||-9)<SUPERIORITA.dopoCambio&&tempoSup>SUPERIORITA.cambioDa;
   // v1.26 (punto 07): con due uomini in più (6v4, 5v3) ci sono sempre due liberi: si cerca il tiro molto prima (SUPERIORITA.doppia)
-  const doppiaSup=manUp(t)&&situazioneNumerica(t,other(t)).scarto>=2, prontaSup=doppiaSup?SUPERIORITA.doppia:SUPERIORITA.pronta;
+  const prontaSup=attesaSuperiorita(t), doppiaSup=manUp(t)&&prontaSup<SUPERIORITA.pronta;
   const supPronta=!manUp(t)||tempoSup>prontaSup||dopoCambioSup;
   const costr=inCostruzione(t);
   // v0.64: il tiro subito dopo la ricezione è sicuro solo nella controfuga vera (con l'uomo in più); nella ripartenza alla pari si

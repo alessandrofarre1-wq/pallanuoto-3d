@@ -43,7 +43,7 @@ function scena(dir=1){
   Object.assign(confini,E,{centroTarget:p=>({x:12.5*p.team.dir-p.team.dir*2.6,z:0}),
     anticipoTarget:()=>({x:1,z:2}),paloCoperto:h=>Math.sign(h.z)||h.team.dir});
   const A=carica('ia',['manUp','manDown','paritaPiena','uomoDi','markTarget','attackTarget','startCut',
-    'aggiornaSchemi','blockR','muroSu','assegnaPostiRipartenza','vantaggioAttacco'],confini);
+    'aggiornaSchemi','blockR','muroSu','assegnaPostiRipartenza','vantaggioAttacco','attesaSuperiorita'],confini);
   return {t,o,teams,game,ball,E,A,confini};
 }
 
@@ -162,4 +162,12 @@ for(const dir of [1,-1]){
     assert.ok(o.aiutoStato?.p!==o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
 }
 
-console.log('PASS difesa e numeri v1.26: 6v4/5v4 a quadrato, 6v3 a triangolo, falso centro in tempo e tardi, aiuto sul centroboa battuto, entrambi i versi.');
+// Con due uomini in più il tiro pulito si cerca dopo SUPERIORITA.doppia secondi; con uno solo restano i 7 s del 6 contro 5.
+for(const [nostri,loro,attesa] of [[[],[3],taratura.SUPERIORITA.pronta],[[],[2,5],taratura.SUPERIORITA.doppia],
+  [[4],[2,5],taratura.SUPERIORITA.pronta],[[],[2,4,5],taratura.SUPERIORITA.doppia]]){
+  const {t,o,A}=scena(1);escludi(t,nostri);escludi(o,loro);
+  assert.equal(A.attesaSuperiorita(t),attesa,`attesa del tiro in ${6-nostri.length}v${6-loro.length}`);
+}
+assert.ok(taratura.SUPERIORITA.doppia<taratura.SUPERIORITA.pronta);
+
+console.log('PASS difesa e numeri v1.26: 6v4/5v4 a quadrato, 6v3 a triangolo, falso centro in tempo e tardi, aiuto sul centroboa battuto, tiro prima nel 6v4, entrambi i versi.');
