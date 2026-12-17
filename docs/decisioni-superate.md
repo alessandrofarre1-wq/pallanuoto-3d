@@ -5,6 +5,8 @@
   primi quattro posti mancava sempre quello del palo e dell'ala sinistri: con la palla all'ala sinistra era libero chi la aveva.
 - Attacco con due uomini in più con gli stessi tempi del 6 contro 5 (tiro pulito dai 7 s, voglia piena da 12 s) → tiro pulito
   dai 2,5 s e voglia che sale da lì (`SUPERIORITA.doppia`).
+- Aiuto sul pericolo urgente solo da chi marca un uomo oltre 7,5 m dalla porta, un'ala larga lontana o il lasciato dalla zona →
+  sul centroboa battuto (a meno di 4 m) aiuta anche chi marca un tiratore oltre 6,5 m e ad almeno 4 m dalla palla (il punto).
 - Falso centro senza risposta della difesa (scambio solo se il marcatore era superato, aiuto solo sul centro ricevibile) → lettura
   dal nuoto: scambio in tempo o aiuto del marcatore forte se tardi (`FALSO_CENTRO`).
 

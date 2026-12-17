@@ -13,8 +13,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   `npm run difesa-numeri`): quando dal centro esce un non specialista marcato dal difensore più forte ed entra il centroboa vero
   marcato da uno più debole (almeno 6 punti di Difesa in meno), la difesa lo legge dal nuoto dei due attaccanti, non dalle intenzioni
   dell'attacco. Se il forte è ancora entro 2,4 m da chi entra (e il debole entro 3,6 m da chi esce) i due si scambiano gli uomini; se
-  è tardi niente scambio: il forte aiuta sul centro a M per 1,6 s anche se il suo uomo è appena uscito a 5-7 m. Su un taglio
-  qualunque o sull'uscita del centroboa vero il marcatore della boa non la lascia.
+  è tardi niente scambio: il forte aiuta sul centro a M per 1,6 s, appena il suo uomo è uscito oltre i 5 m dalla porta (mai lasciato
+  libero sotto porta). Su un taglio qualunque o sull'uscita del centroboa vero il marcatore della boa non la lascia.
+- Centroboa battuto (v1.26, punto 06; `DIFESA_COORDINATA.sottoPorta/esternoUrgente/vicinoPalla`): chi ha battuto il suo uomo a meno
+  di 4 m dalla porta riceve il raddoppio anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
+  palla né sia entro 4 m da lei: meglio concedere un tiro da fuori. Prima aiutava solo chi marcava un uomo oltre 7,5 m, quindi quasi
+  mai il punto (a 7 m): nella sonda il centroboa restava libero sotto porta, con il marcatore dietro, per il 6% del tempo schierato.
 - Muro: braccio dalla parte del palo coperto in parità; con l'uomo in meno braccio a specchio del braccio di tiro e centrale tra i
   pali sul palo lungo; contro il 3-3 i due davanti ai pali stanno a metà tra il loro tiratore e il 6 e saltano su chi ha palla.
 - Difesa di emergenza sul centroboa (v1.17, spunto C di Ale, `emergenza-boa.js`, prova `npm run tattica-campo`): la difesa della
