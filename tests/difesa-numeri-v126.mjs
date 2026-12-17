@@ -137,9 +137,9 @@ for(const dir of [1,-1]){
   }
 }
 
-// Centroboa che ha battuto il suo uomo (punto 06): l'aiuto (a M, sulla linea del passaggio) arriva anche da chi marca il punto a 7 m
-// (prima solo oltre 7,5 m, quindi spesso da nessuno). Se la palla ce l'ha proprio il punto, il suo marcatore non lo lascia.
-function scenaBattuto(dir,portatore){
+// Centroboa che ha battuto il suo uomo (punto 06): contro l'attacco schierato il raddoppio arriva anche da chi marca il punto a 7 m
+// (prima solo oltre 7,5 m, quindi spesso da nessuno); mentre l'attacco arriva in ripartenza il punto non si lascia. Se la palla ce l'ha proprio il punto, il suo marcatore non lo lascia.
+function scenaBattuto(dir,portatore,contro=false){
   const sc=scena(dir),{t,o,A,ball,confini}=sc,gx=12.5*dir;
   const D=carica('difesa-coordinata',['coordinaDifesa'],{...C,...confini,clamp:C.clamp,dist:C.dist,
     C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
@@ -149,15 +149,17 @@ function scenaBattuto(dir,portatore){
   o.accoppiamenti.uomini=o.players.map((d,i)=>i===0?null:t.players[i]);
   for(const d of o.players)if(!d.isGK){const u=t.players[d.i];metti(d,C.FORM[d.i][0]-.8,C.FORM[d.i][1]);d.lagX=u.x;d.lagZ=u.z;}
   metti(o.players[1],4.4,.6);
-  const h=t.players[portatore];ball.holder=h;ball.x=h.x;ball.z=h.z;
+  const h=t.players[portatore];ball.holder=h;ball.x=h.x;ball.z=h.z;t.contro=contro?{ordinati:true}:null;
   D.coordinaDifesa(o,{uomoDi:A.uomoDi,centro:t.players[1],palla:h,trans:false,rallenta:null,
     leggiCentro:()=>({ricevibile:true}),cambio:()=>null,aiuti:null});
   return {o,t};
 }
 for(const dir of [1,-1]){
   {const {o,t}=scenaBattuto(dir,4);
-    assert.ok(o.aiutoStato?.p===o.players[6]&&o.aiutoStato.q===t.players[1]&&o.aiutoStato.tipo==='M',
-      `centroboa battuto: il marcatore del punto chiude la linea del passaggio a M (verso ${dir})`);}
+    assert.ok(o.aiutoStato?.p===o.players[6]&&o.aiutoStato.q===t.players[1]&&o.aiutoStato.tipo==='raddoppio',
+      `centroboa battuto: raddoppia il marcatore del punto (verso ${dir})`);}
+  {const {o}=scenaBattuto(dir,4,true);
+    assert.ok(o.aiutoStato?.p!==o.players[6],`attacco ancora in ripartenza: il marcatore del punto resta sul suo uomo (verso ${dir})`);}
   {const {o}=scenaBattuto(dir,6);
     assert.ok(o.aiutoStato?.p!==o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
 }

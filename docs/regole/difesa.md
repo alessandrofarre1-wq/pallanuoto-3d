@@ -16,9 +16,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   è tardi niente scambio: il forte aiuta sul centro a M per 1,6 s, appena il suo uomo è uscito oltre i 5 m dalla porta (mai lasciato
   libero sotto porta). Su un taglio qualunque o sull'uscita del centroboa vero il marcatore della boa non la lascia.
 - Centroboa battuto (v1.26, punto 06; `DIFESA_COORDINATA.sottoPorta/esternoUrgente/vicinoPalla`): chi ha battuto il suo uomo a meno
-  di 4 m dalla porta riceve l'aiuto anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
-  palla né sia entro 4 m da lei: meglio concedere un tiro da fuori. Questo aiuto chiude la linea del passaggio (a M): il raddoppio
-  addosso, da così lontano, arrivava tardi e costava espulsioni. Prima aiutava solo chi marcava un uomo oltre 7,5 m, quindi quasi
+  di 4 m dalla porta riceve il raddoppio anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
+  palla né sia entro 4 m da lei: meglio concedere un tiro da fuori. Solo contro l'attacco schierato: mentre l'attacco arriva in
+  ripartenza il punto sta ancora nuotando verso il suo posto e non si lascia. Prima aiutava solo chi marcava un uomo oltre 7,5 m, quindi quasi
   mai il punto (a 7 m): nella sonda il centroboa restava libero sotto porta, con il marcatore dietro, per il 6% del tempo schierato.
 - Muro: braccio dalla parte del palo coperto in parità; con l'uomo in meno braccio a specchio del braccio di tiro e centrale tra i
   pali sul palo lungo; contro il 3-3 i due davanti ai pali stanno a metà tra il loro tiratore e il 6 e saltano su chi ha palla.

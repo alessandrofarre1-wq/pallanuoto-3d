@@ -290,7 +290,7 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
   alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1,
   // v1.26 (punto 06): chi ha battuto il suo uomo a meno di «sottoPorta» m dalla porta può ricevere l'aiuto anche di chi marca un
   // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai);
-  // questo aiuto chiude la linea del passaggio (a M) invece di raddoppiare addosso
+  // solo contro l'attacco schierato, non mentre arriva in ripartenza
   sottoPorta:4, esternoUrgente:6.5, vicinoPalla:4 };
 // PASSAGGI (v0.79, Ale: «i passaggi possono essere di due modi: o morbido sull'acqua vicino al compagno (di solito quando il ritmo
 // è più rilassato sul perimetro o quando la si passa al centro boa) oppure alto e teso (di solito durante l'uomo in più o quando si

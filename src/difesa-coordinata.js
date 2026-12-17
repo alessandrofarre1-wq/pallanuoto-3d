@@ -101,9 +101,9 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const alaDebole=urgente&&!u.cut&&Math.abs(u.z)>C.alaLarga&&dist(u,palla)>C.pallaLontana;
     return distanzaPorta(u)>=C.esterno||alaDebole||(u===t.lasciato&&(t.defPlay===1||t.defPlay===3));
   };
-  // v1.26 (punto 06): chi è sotto porta e ha battuto il suo uomo (di solito il centroboa) è il pericolo più grave. Aiuta anche chi
-  // marca un tiratore lontano (il punto, dai 6,5 m), se non è attaccato alla palla: meglio concedere un tiro da fuori. Questo aiuto
-  // chiude la linea del passaggio (a M), senza il raddoppio addosso che arriva da lontano e costa falli.
+  // v1.26 (punto 06): chi è sotto porta e ha battuto il suo uomo (di solito il centroboa) è il pericolo più grave. Contro l'attacco
+  // schierato aiuta anche chi marca un tiratore lontano (il punto, dai 6,5 m), se non è attaccato alla palla: meglio concedere un
+  // tiro da fuori. Mentre l'attacco arriva in ripartenza il punto sta ancora nuotando verso il suo posto e non si lascia.
   const dalPunto=u=>urgente&&q===urgente&&!att.contro&&prof(q)<C.sottoPorta&&!u.cut&&distanzaPorta(u)>=C.esternoUrgente&&dist(u,palla)>=C.vicinoPalla;
   let aiuto=t.aiutoStato;
   if(!aiuto||aiuto.q!==q||game.time>aiuto.fino||!sicuro(aiuto.p)){
