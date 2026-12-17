@@ -111,7 +111,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const p=candidati[0];aiuto=t.aiutoStato=p?{p,q,fino:game.time+C.tieniAiuto}:null;
   }
   if(!aiuto){t.adattamentoEntrata=null;return;}
-  const tipo=urgente?(prof(q)<3.8&&lascia(uomoDi(aiuto.p))?'raddoppio':'M'):tardi?'M':'linea';
+  const tipo=urgente?(prof(q)<3.8&&(lascia(uomoDi(aiuto.p))||dist(aiuto.p,q)<=3)?'raddoppio':'M'):tardi?'M':'linea';
   aiuto.tipo=tipo;
   t.adattamentoEntrata=urgente?{tipo,entrante:q,aiutante:aiuto.p,fino:aiuto.fino}:null;
 }
