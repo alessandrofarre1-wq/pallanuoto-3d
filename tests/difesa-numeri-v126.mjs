@@ -90,14 +90,15 @@ for(const dir of [1,-1])for(let i=1;i<=6;i++){
 // Falso centro (punto 06): esce dal centro un non specialista marcato dal difensore forte ed entra il centroboa vero, marcato da uno più
 // debole. Se il forte è ancora vicino a chi entra i due difensori si scambiano gli uomini; se è tardi il forte aiuta sul centro (M)
 // senza cambiare uomo. Su un'uscita del centroboa vero, o tra difensori di pari forza, nessuno scambio.
-function scenaCentro(dir,{forteVicino=true,rovescia=false,difDebole=70}={}){
+function scenaCentro(dir,{forteVicino=true,rovescia=false,difDebole=70,esceLontano=false}={}){
   const sc=scena(dir),{t,o,A,ball,game,confini}=sc,gx=12.5*dir;
   const D=carica('difesa-coordinata',['coordinaDifesa','bersaglioAiuto'],{...C,...confini,clamp:C.clamp,dist:C.dist,
     C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
   const metti=(p,d,z,vx=0,vz=0)=>Object.assign(p,{x:gx-dir*d,z:z*dir,vx:vx*-dir,vz:vz*dir});
   for(const p of t.players)if(!p.isGK){const f=C.FORM[p.i];metti(p,f[0],f[1]);}
   const [esce,entra]=rovescia?[t.players[1],t.players[6]]:[t.players[6],t.players[1]];
-  metti(esce,2.6,0.3,0,0.8);metti(entra,3.6,-1.6,-0.6,0.8);
+  if(esceLontano)metti(esce,4.6,3,0.5,0.6);else metti(esce,2.6,0.3,0,0.8);
+  metti(entra,3.6,-1.6,-0.6,0.8);
   const h=t.players[4];ball.holder=h;ball.x=h.x;ball.z=h.z;
   for(const d of o.players)A.uomoDi(d);
   // forte (Difesa 85) su chi esce, debole su chi entra; ognuno tra il suo uomo e la porta
@@ -106,7 +107,7 @@ function scenaCentro(dir,{forteVicino=true,rovescia=false,difDebole=70}={}){
   o.accoppiamenti.uomini[6]=esce;o.accoppiamenti.uomini[1]=entra;
   for(const d of o.players)if(!d.isGK){const u=o.accoppiamenti.uomini[d.i];Object.assign(d,{x:u.x+dir*.8,z:u.z,vx:0,vz:0,s:{dif:70}});d.lagX=u.x;d.lagZ=u.z;}
   forte.s={dif:85};debole.s={dif:difDebole};
-  Object.assign(forte,forteVicino?{x:gx-dir*2.2,z:0}:{x:gx-dir*1.9,z:1.6*dir});
+  Object.assign(forte,forteVicino?{x:gx-dir*2.2,z:0}:esceLontano?{x:gx-dir*3.9,z:2.6*dir}:{x:gx-dir*1.9,z:1.6*dir});
   Object.assign(debole,{x:gx-dir*3.9,z:-1.9*dir});
   const coordina=()=>D.coordinaDifesa(o,{uomoDi:A.uomoDi,centro:entra,palla:h,trans:false,rallenta:null,
     leggiCentro:()=>({ricevibile:false}),cambio:()=>null,aiuti:null});
@@ -115,20 +116,23 @@ function scenaCentro(dir,{forteVicino=true,rovescia=false,difDebole=70}={}){
 for(const dir of [1,-1]){
   {const {o,A,forte,debole,esce,entra,coordina}=scenaCentro(dir);
     coordina();
-    assert.equal(A.uomoDi(forte),entra,`falso centro letto in tempo: il forte prende il centroboa vero (verso ${dir})`);
-    assert.equal(A.uomoDi(debole),esce,`falso centro: il debole prende chi esce (verso ${dir})`);
-    assert.equal(o.falsiCambi,1);assert.equal(o.aiutoStato,null);
+    assert.ok(A.uomoDi(forte)===entra,`falso centro letto in tempo: il forte prende il centroboa vero (verso ${dir})`);
+    assert.ok(A.uomoDi(debole)===esce,`falso centro: il debole prende chi esce (verso ${dir})`);
+    assert.ok(o.falsiCambi===1&&o.aiutoStato===null,`falso centro: un solo scambio e nessun aiuto (verso ${dir})`);
     const uomini=o.accoppiamenti.uomini.slice(1);assert.equal(new Set(uomini).size,6,'nessun doppione dopo lo scambio');}
-  {const {o,A,forte,debole,esce,entra,coordina}=scenaCentro(dir,{forteVicino:false});
+  {const {o,A,forte,debole,esce,entra,coordina}=scenaCentro(dir,{forteVicino:false,esceLontano:true});
     coordina();
-    assert.equal(A.uomoDi(forte),esce,`falso centro tardi: nessuno scambio (verso ${dir})`);
-    assert.equal(A.uomoDi(debole),entra);
-    assert.equal(o.aiutoStato?.p,forte,`falso centro tardi: il forte aiuta sul centro (verso ${dir})`);
-    assert.equal(o.aiutoStato.q,entra);assert.equal(o.aiutoStato.tipo,'M');}
+    assert.ok(A.uomoDi(forte)===esce&&A.uomoDi(debole)===entra,`falso centro tardi: nessuno scambio (verso ${dir})`);
+    assert.ok(o.aiutoStato?.p===forte&&o.aiutoStato.q===entra&&o.aiutoStato.tipo==='M',
+      `falso centro tardi: il forte aiuta sul centro a M (verso ${dir})`);}
+  {// tardi, ma chi è uscito è ancora a meno di 5 m dalla porta: il forte non lo lascia
+    const {o,A,forte,esce,coordina}=scenaCentro(dir,{forteVicino:false});
+    coordina();
+    assert.ok(o.falsoCentro&&A.uomoDi(forte)===esce&&o.aiutoStato?.p!==forte,`falso centro tardi vicino alla porta: nessun aiuto (verso ${dir})`);}
   for(const opz of [{rovescia:true},{difDebole:82}]){
     const {o,A,forte,esce,coordina}=scenaCentro(dir,opz);
     coordina();
-    assert.equal(A.uomoDi(forte),esce,`nessuno scambio con ${JSON.stringify(opz)} (verso ${dir})`);
+    assert.ok(A.uomoDi(forte)===esce,`nessuno scambio con ${JSON.stringify(opz)} (verso ${dir})`);
     assert.ok(!o.falsiCambi&&!o.falsoCentro,`nessuna lettura di falso centro con ${JSON.stringify(opz)}`);
   }
 }
@@ -152,10 +156,10 @@ function scenaBattuto(dir,portatore){
 }
 for(const dir of [1,-1]){
   {const {o,t}=scenaBattuto(dir,4);
-    assert.equal(o.aiutoStato?.p,o.players[6],`centroboa battuto: aiuta il marcatore del punto (verso ${dir})`);
-    assert.equal(o.aiutoStato.q,t.players[1]);assert.equal(o.aiutoStato.tipo,'raddoppio');}
+    assert.ok(o.aiutoStato?.p===o.players[6]&&o.aiutoStato.q===t.players[1]&&o.aiutoStato.tipo==='raddoppio',
+      `centroboa battuto: raddoppia il marcatore del punto (verso ${dir})`);}
   {const {o}=scenaBattuto(dir,6);
-    assert.notEqual(o.aiutoStato?.p,o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
+    assert.ok(o.aiutoStato?.p!==o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
 }
 
 console.log('PASS difesa e numeri v1.26: 6v4/5v4 a quadrato, 6v3 a triangolo, falso centro in tempo e tardi, aiuto sul centroboa battuto, entrambi i versi.');

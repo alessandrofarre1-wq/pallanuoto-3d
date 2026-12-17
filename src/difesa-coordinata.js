@@ -77,7 +77,8 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
   // Falso centro letto tardi: il marcatore forte, appena trascinato fuori, aiuta sul centroboa vero invece di cambiare uomo.
   const fa=t.falsoCentro;
   if(fa&&(game.time>fa.fino||!disponibile(fa.entra)||!automatico(fa.forte)||uomoDi(fa.forte)!==fa.esce||palla===fa.esce))t.falsoCentro=null;
-  const tardi=!q&&!consegnato&&t.falsoCentro&&palla!==t.falsoCentro.entra?t.falsoCentro:null;
+  // L'aiuto parte solo quando chi è uscito è ormai lontano dalla porta (oltre «proteggi» m): mai lasciarlo libero sotto porta.
+  const tardi=!q&&!consegnato&&t.falsoCentro&&palla!==t.falsoCentro.entra&&distanzaPorta(t.falsoCentro.esce)>=C.proteggi?t.falsoCentro:null;
   if(tardi)q=tardi.entra;
   if(!q&&!consegnato&&palla&&palla!==centro&&disponibile(centro)&&prof(centro)<4.6&&prof(palla)<8){
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===centro);
