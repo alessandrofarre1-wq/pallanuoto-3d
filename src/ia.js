@@ -1,6 +1,6 @@
 // ================= IA =================
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
-import { ARBITRO, DEF_DOWN, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
+import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
@@ -635,14 +635,47 @@ export function attackTarget(p){
 export const TRE_TRE={ centro:1.6, daMin:4.2, daMax:7.5, latoMin:3.6, addosso:0.9, dentro:0.6, versoTiratore:0.35, aiuto:0.25 };
 // attacco del computer in superiorità (v0.58): numeri SUPERIORITA in taratura.js
 export const INFERIORITA={ esterno:3.6, largo:3.4, spalle:1.0, stretto:2.3 };
+// doppia inferiorità (v1.26): centro = |z| entro cui la palla ai 5 metri è «al centro» (esce l'alto più vicino); stringe = quanto il
+// basso lontano dalla palla scivola verso il centro; coppia = |z| del basso che resta quando l'altro esce sull'esterno (copre i due
+// pali); esce/fuori = distanza da chi tira ai 5 metri e massimo a cui l'alto esce; affonda = dove torna l'alto con la palla lontana
+export const RIDOTTA={ centro:1.2, stringe:0.6, coppia:0.6, esce:0.95, fuori:5, affonda:3.3 };
+const postiMeno=n=>n>=5?DEF_DOWN:n===4?DEF_DOWN4:DEF_DOWN3;
+// DIFESA IN DOPPIA INFERIORITÀ (v1.26, punto 07 della consegna). Con quattro difensori (6 contro 4, 5 contro 4) il quadrato scivola
+// verso la palla; con tre il triangolo. I bassi stanno sui pali e escono sull'esterno dei 2 metri che ha la palla dalla loro parte
+// (l'altro basso allora si stringe al centro e copre i due pali); gli alti escono sul tiratore dei 5 metri dalla loro parte (al
+// centro esce il più vicino) e tornano verso i pali quando la palla è dall'altra parte. Si concede il tiro più lontano o più
+// angolato, mai il palo dalla parte della palla. Restituisce [distanza dalla propria porta, lato].
+function postoRidotto(t,q,s,h,sciv,ruoli,lay){
+  const ogx=ownGoalX(t), L=Math.sign(s[1]), hx=h?Math.abs(ogx-h.x):9, hz=h?h.z:ball.z, lato=Math.sign(hz||1), R=RIDOTTA;
+  const esterno=!!h&&hx<INFERIORITA.esterno&&Math.abs(hz)>INFERIORITA.largo;
+  if(s[0]<3){
+    if(esterno&&lato===L) return [Math.max(1.4,hx-0.2),hz-L*0.8];      // esce sull'esterno con la palla, tra lui e il palo corto
+    if(esterno) return [1.8,lato*R.coppia];                            // il compagno è uscito: si stringe e copre i due pali
+    return [s[0],s[1]+sciv-(lato===L?0:L*R.stringe)];                  // sul suo palo; con la palla lontana verso il centro
+  }
+  if(h&&hx>4){
+    // palla ai 5 metri o più: esce l'alto dalla parte della palla; al centro il più vicino
+    let mio=lato===L||L===0;
+    if(Math.abs(hz)<R.centro){
+      let b=null,bd=Infinity;
+      for(const [d,j] of ruoli){ if(lay[j][0]<3) continue; const m=Math.hypot(d.x-h.x,d.z-h.z); if(m<bd){ bd=m; b=d; } }
+      mio=b===q;
+    }
+    if(mio) return [Math.min(hx-R.esce,R.fuori),Math.abs(hz)<R.centro?hz*0.85:s[1]+(hz-s[1])*0.7];
+    return [R.affonda,s[1]*0.5+sciv];
+  }
+  // palla vicino alla porta (esterno o pali): gli alti si abbassano davanti ai pali, chi è dalla parte della palla di più
+  return [lato===L?3.0:R.affonda,s[1]*0.8+sciv];
+}
 function postiInferiorita(t){
   if(t.postiT===game.time) return t.posti;
   const ogx=ownGoalX(t),defs=t.players.filter(q=>!q.excluded&&!q.isGK),m=new Map(),h=riferimentoPalla(other(t));
   let ruoli=t.postiAssegnati;
+  const lay=postiMeno(defs.length);
   if(!ruoli||ruoli.size!==defs.length||defs.some(q=>!ruoli.has(q))){
     ruoli=new Map();const liberi=new Set(defs);
-    for(let i=0;i<Math.min(DEF_DOWN.length,defs.length);i++){
-      const s=DEF_DOWN[i],x=ogx+t.dir*s[0];let b=null,bd=Infinity;
+    for(let i=0;i<Math.min(lay.length,defs.length);i++){
+      const s=lay[i],x=ogx+t.dir*s[0];let b=null,bd=Infinity;
       for(const q of liberi){const d=Math.hypot(q.x-x,q.z-s[1]);if(d<bd){b=q;bd=d;}}
       liberi.delete(b);ruoli.set(b,i);
     }
@@ -662,12 +695,14 @@ function postiInferiorita(t){
     .sort((a,b)=>Math.abs(a.z-L*3)-Math.abs(b.z-L*3))[0]||null;
   // chi dei due esce sul 6 quando ha la palla: il più vicino a lui
   let suCentro=null;
-  if(centro5&&h===centro5){ let bd=Infinity; for(const [q,i] of ruoli){ if(DEF_DOWN[i][0]<3) continue; const d=Math.hypot(q.x-h.x,q.z-h.z); if(d<bd){ bd=d; suCentro=q; } } }
+  if(centro5&&h===centro5&&lay===DEF_DOWN){ let bd=Infinity; for(const [q,i] of ruoli){ if(lay[i][0]<3) continue; const d=Math.hypot(q.x-h.x,q.z-h.z); if(d<bd){ bd=d; suCentro=q; } } }
   for(const [q,i] of ruoli){
-    const s=DEF_DOWN[i];
+    const s=lay[i];
     let x=s[0], z=s[1]+sciv;
-    if(i!==0) q.copreLungo=null;
-    if(Math.abs(s[1])>3&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
+    if(i!==0||lay!==DEF_DOWN) q.copreLungo=null;
+    if(lay!==DEF_DOWN){
+      [x,z]=postoRidotto(t,q,s,h,sciv,ruoli,lay);
+    }else if(Math.abs(s[1])>3&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
       // palla all'esterno dei 2 metri dalla sua parte: esce sul suo uomo tra lui e il palo corto (con il portiere)
       x=Math.max(1.4,Math.abs(ogx-h.x)-0.2); z=h.z-Math.sign(h.z)*0.8;
     }else if(s[0]>3&&centro5&&lato5(Math.sign(s[1]))){
