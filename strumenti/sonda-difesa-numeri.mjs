@@ -50,7 +50,7 @@ async function partita(k){
       ultimoTiro=null;
     });
     const rot={n:0,ricevute:0,libere:0,scambiati:0}; let rotUltima=null, rotCorrente=null;
-    const motivi={}, da0=a=>dPorta(A0,a); let A0=null;
+    const doppieMot={}, motivi={}, da0=a=>dPorta(A0,a); let A0=null;
     const vicino=(p,lista)=>{ let b=null,bd=Infinity; for(const q of lista){ const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<bd){bd=d;b=q;} } return [b,bd]; };
     while(G.state!=='over'&&frame<60*60*80){
       window.__passo(); frame++;
@@ -68,14 +68,14 @@ async function partita(k){
         if(!ep.tiro){ ep.tiro=G.time-ep.t0; S(chiave).conTiro++; S(chiave).tempoTiro+=ep.tiro; }
         if(ultimaRic&&G.time-ultimaRic.t<1.5&&ultimaRic.p===B.shooter) ricezioni[ultimaRic.libero?'tiroLibere':'tiroMarcate']++;
       }
-      if(B.state==='flight'&&B.kind==='pass'&&B.shooter?.team===A&&volo!==ch) attesaPresa={p:B.target,t:G.time};
+      if(B.state==='flight'&&B.kind==='pass'&&B.shooter?.team===A&&volo!==ch) attesaPresa={p:B.target,t:G.time,cut:!!B.target?.cut};
       volo=B.state==='flight'?ch:null;
       if(attesaPresa&&B.state==='held'&&B.holder){
-        const p=B.holder; attesaPresa=null;
+        const p=B.holder, inEntrata=attesaPresa.cut&&attesaPresa.p===p; attesaPresa=null;
         if(p.team===A&&!p.isGK&&dPorta(A,p)<6.5){
           const [,dd]=vicino(p,dif), libero=dd>2;
           ricezioni[libero?'libere':'marcate']++; ultimaRic={p,t:G.time,libero};
-          if(p.cut){ entr.ricevute++; if(dd>1.5) entr.ricevuteLibere++; }
+          if(inEntrata){ entr.ricevute++; if(dd>1.5) entr.ricevuteLibere++; }
         }
       }
       // falso centro: rotazione del centro avviata dall'attacco (entrate.js ruotaCentro); poi la boa vera riceve? libera? tiro?
@@ -111,7 +111,17 @@ async function partita(k){
           dPorta(A,m)>da0(a)+0.65?'battuto':'staccato';
         motivi[cat+' / '+stato]=(motivi[cat+' / '+stato]||0)+0.1;
       }
-      if(lib.length&&att.some(a=>dif.filter(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.6).length>=2)) s.doppie+=0.1;
+      if(lib.length&&att.some(a=>dif.filter(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.6).length>=2)){
+        s.doppie+=0.1;
+        // 6v6: chi è raddoppiato e perché (l'aiuto di squadra, una consegna in corso o due difensori solo vicini)
+        if(chiave==='6v6') for(const a of att){
+          const due=dif.filter(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.6); if(due.length<2) continue;
+          const cat=a===h?'portatore':a.cut?'entrata':a===H.prova.centroAttacco(A)?'centro':'altro';
+          const perche=due.some(d=>D.aiutoStato?.p===d)?'aiuto':due.some(d=>(d.scambiatoFino||0)>G.time)?'consegna':
+            D.doubleP&&due.includes(D.doubleP)?'raddoppio':'vicini';
+          doppieMot[cat+' / '+perche]=(doppieMot[cat+' / '+perche]||0)+0.1; break;
+        }
+      }
       if(h&&h.team===A&&dif.filter(d=>Math.hypot(d.x-h.x,d.z-h.z)<2.5).length>=3) s.mucchio+=0.1;
       if(dif.length<att.length){
         if(att.some(a=>dLinea(A,a)<3.2&&Math.abs(a.z)<3.6&&!dif.some(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.5))) s.paliScoperti+=0.1;
@@ -125,7 +135,7 @@ async function partita(k){
         const [,dd]=vicino(a,dif); entrate.set(key,dd); entr.n++; entr.dist+=dd; if(dd>1.5) entr.liberi++;
       }
     }
-    return {sit,ricezioni,entr,motivi,rot,score:H.teams.map(t=>t.score)};
+    return {sit,ricezioni,entr,motivi,rot,doppieMot,score:H.teams.map(t=>t.score)};
   },tempo);
   await pg.close();
   return r;
@@ -159,4 +169,7 @@ const s66=somma['6v6']?.schierata||0, rt={}; for(const r of tutti) for(const [c,
 console.log(`falso centro (rotazioni del centro): ${rt.n||0}, boa vera servita entro 6 s ${rt.ricevute||0}, libera oltre 1,5 m ${rt.libere||0}, con consegna difensiva ${rt.scambiati||0}`);
 console.log('6v6 schierata, liberi entro 5 m (chi / dove sta il suo marcatore), quota del tempo schierato: '+
   Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${pc(x,s66)}`).join(' · '));
+const dm={}; for(const r of tutti) for(const [c,x] of Object.entries(r.doppieMot||{})) dm[c]=(dm[c]||0)+x;
+console.log('6v6 schierata, doppie con un libero (chi è raddoppiato / perché): '+
+  Object.entries(dm).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${pc(x,s66)}`).join(' · '));
 if(json) fs.writeFileSync(json,JSON.stringify({partite,tempo,somma,ric,entr,tutti},null,1));
