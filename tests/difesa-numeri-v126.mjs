@@ -137,8 +137,8 @@ for(const dir of [1,-1]){
   }
 }
 
-// Centroboa che ha battuto il suo uomo (punto 06): l'aiuto arriva anche da chi marca il punto a 7 m (prima solo oltre 7,5 m, quindi
-// spesso da nessuno). Se la palla ce l'ha proprio il punto, il suo marcatore non lo lascia.
+// Centroboa che ha battuto il suo uomo (punto 06): l'aiuto (a M, sulla linea del passaggio) arriva anche da chi marca il punto a 7 m
+// (prima solo oltre 7,5 m, quindi spesso da nessuno). Se la palla ce l'ha proprio il punto, il suo marcatore non lo lascia.
 function scenaBattuto(dir,portatore){
   const sc=scena(dir),{t,o,A,ball,confini}=sc,gx=12.5*dir;
   const D=carica('difesa-coordinata',['coordinaDifesa'],{...C,...confini,clamp:C.clamp,dist:C.dist,
@@ -156,8 +156,8 @@ function scenaBattuto(dir,portatore){
 }
 for(const dir of [1,-1]){
   {const {o,t}=scenaBattuto(dir,4);
-    assert.ok(o.aiutoStato?.p===o.players[6]&&o.aiutoStato.q===t.players[1]&&o.aiutoStato.tipo==='raddoppio',
-      `centroboa battuto: raddoppia il marcatore del punto (verso ${dir})`);}
+    assert.ok(o.aiutoStato?.p===o.players[6]&&o.aiutoStato.q===t.players[1]&&o.aiutoStato.tipo==='M',
+      `centroboa battuto: il marcatore del punto chiude la linea del passaggio a M (verso ${dir})`);}
   {const {o}=scenaBattuto(dir,6);
     assert.ok(o.aiutoStato?.p!==o.players[6],`palla al punto: il suo marcatore non lo lascia (verso ${dir})`);}
 }
