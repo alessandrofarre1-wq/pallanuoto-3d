@@ -23,7 +23,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.20 | **attacco del computer in parità** (Ale, 10/12): niente palla tenuta per 5-10 s, niente ping-pong tra 1-2 e 4-5, niente passaggi indietro a chi entra dal cambio, tiro sotto porta | fatto nella v1.20 (PR dopo la #102) |
 | prossima dopo v1.22 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | piano approvato da Ale il 10/12 |
 | dopo le finte | **I** e **J**: comandi del controller e di tutta la tastiera | spostati dopo le finte (Ale, 10/12) |
-| dopo I/J | difesa coordinata e superiorità (punti **06**, **07**) | punto 3 della consegna |
+| v1.26 | difesa coordinata e superiorità (punti **06**, **07**): falso centro letto dalla difesa, difesa a quattro e a tre, tiro prima nel 6 contro 4 | anticipata (Ale, 17/12: «Difesa e superiorità»), le finte le sta rivedendo Codex |
 | poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
@@ -43,8 +43,8 @@ geografico. Quella piscina non è un luogo».
 | 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | finte secche e diverse (Ale, 10/12) | prossima dopo v1.22 |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, poi |
-| 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07) | lettura dell'entrante, copertura del lato lasciato, falso centro | v1.17 (difesa di emergenza), v1.23 |
-| 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07) | 6 contro 4 con il suo schema, difesa a quattro | v1.23 |
+| 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07); falso centro: scambio in tempo o aiuto se tardi (v1.26) | lettura dell'entrante e copertura del lato lasciato su casi veri di Ale | v1.17 (difesa di emergenza), v1.26 |
+| 07 | Superiorità 4-2, 3-3, numeri ridotti (P0) | schemi che si muovono (v0.92), effettivi contati (v1.07); difesa a quattro e a tre, tiro dai 2,5 s nel 6 contro 4 (v1.26) | schemi propri del 6 contro 4 se Ale li vuole | v1.26 |
 | 08 | Controfughe e transizioni (P1) | corsie, rimorchio, lancio lungo, 1 contro 0 fino a 5,4 m (v1.11 anche da 6-8 m) | v1.14: 2 contro 1 e 3 contro 2 vicino alla porta finiscono con un tiro senza passaggi indietro (prove); con la difesa rientrata metà delle ripartenze diventa attacco schierato (sonda). Resta: 2 contro 2, e la prima linea che arriva ai 2 metri prima della palla (oggi scatta solo chi guadagna un vantaggio, scelta di Ale v0.67) | v1.14, v1.16 |
 | 09 | Passaggi e scelta del destinatario (P1) | acqua o mano, anticipo, lungo, scarico; v1.19: rischio con il tempo di volo vero, cono di mira più largo per la boa sul touch | — | fatto v1.19 |
 | 10 | Attributi specialistici (P1) | valutazioni dal database | solo con dati veri, mai inventati | poi |
