@@ -1414,7 +1414,9 @@ export function aiCarrier(p,dt){
   // v0.58 (video di Ale, finale olimpica 2024: 3 passaggi in circa 6 s e tiro dopo il passaggio lungo che cambia lato, gol a circa
   // 15 s dall'inizio della superiorità; nel gioco le superiorità duravano circa 7 s): si tira presto solo subito dopo un cambio di lato
   const dopoCambioSup=manUp(t)&&p.ricevutoCambio&&game.time-(p.ricevutoT||-9)<SUPERIORITA.dopoCambio&&tempoSup>SUPERIORITA.cambioDa;
-  const supPronta=!manUp(t)||tempoSup>SUPERIORITA.pronta||dopoCambioSup;
+  // v1.26 (punto 07): con due uomini in più (6v4, 5v3) ci sono sempre due liberi: si cerca il tiro molto prima (SUPERIORITA.doppia)
+  const doppiaSup=manUp(t)&&situazioneNumerica(t,other(t)).scarto>=2, prontaSup=doppiaSup?SUPERIORITA.doppia:SUPERIORITA.pronta;
+  const supPronta=!manUp(t)||tempoSup>prontaSup||dopoCambioSup;
   const costr=inCostruzione(t);
   // v0.64: il tiro subito dopo la ricezione è sicuro solo nella controfuga vera (con l'uomo in più); nella ripartenza alla pari si
   // decide come in parità
@@ -1512,7 +1514,7 @@ export function aiCarrier(p,dt){
     const quick=manUp(t)&&az&&az.tipo==='superiorita'&&az.quickOk&&game.time-az.t0<3&&press>2.4&&lane&&dGoal<6.5;
     const attesaPari=piano.recupera?piano.costruzione:piano.pari?Math.min(PAZIENZA[0],piano.costruzione+3):PAZIENZA[0];
     const sotto=dGoal<SOTTO_PORTA.distanza&&centroAttacco(t)!==p;      // v1.20: sotto porta niente costruzione
-    const pazienza = quick||sotto ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>SUPERIORITA.libero)?1:clamp((tempoSup-SUPERIORITA.attesa)/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
+    const pazienza = quick||sotto ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>(doppiaSup?prontaSup:SUPERIORITA.libero))?1:clamp((tempoSup-(doppiaSup?prontaSup:SUPERIORITA.attesa))/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
     // con l'uomo in più l'esterno, che ha poco angolo, tira di rado: cerca l'uomo al palo o chi sta ai 5 metri
     // v0.65: sotto SUPERIORITA.stretto la voglia scende ancora (SUPERIORITA.strettoVoglia) e la palla gira verso chi vede più porta
     const angolo = manUp(t) ? clamp(Math.abs(gx-p.x)/Math.max(0.1,dGoal)*2,0.15,1)*(strettoSup?SUPERIORITA.strettoVoglia:1) : 1;
