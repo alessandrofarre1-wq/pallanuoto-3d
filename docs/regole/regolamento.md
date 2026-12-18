@@ -43,6 +43,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   contro 6, quando è stanco e nell'ultimo minuto e mezzo pari o sotto di un gol appena ripresa la palla.
 - Arbitro: espulsioni dalla lotta al centro (crescono con l'azione; quota misurata nella sezione Stato), contrasto a tre livelli, sfondamento, vantaggio
   in controfuga, simulazione e interferenza sul tiro libero. Il semplice anticipo battuto al centroboa non è un fallo.
+  Allontanamento in dorso v1.28 (Ale: «si gira a stile per allontanarsi ... un giocatore vero si allontanerebbe utilizzando il dorso
+  seduto anche perché non deve staccare gli occhi dalla palla»): chi ha fatto fallo arretra sempre con la bicicletta guardando la palla
+  (`targetDopoFallo` con `indietro`, `muoviVerso`), anche se marcava chi ha la palla: prima quella regola lo faceva girare a stile
+  libero, di spalle alla palla (6 casi su 8 nella prova). Il disegno lo mette nel dorso seduto mentre si allontana davvero, pieno da
+  0,9 m (`arretraDopoFallo` in `grafica/pose.js`, fuori dalla regione POSE). Stessa distanza in 1,5 s (0,87-0,96 m). Prova `npm run fallo-dorso`.
   Interferenza v1.06 (`INTERFERENZA`, regole 2026 parte sesta 10.1.1 e 12.7.2.1): chi si allontana senza ostacolare non è mai espulso;
   entro 1 m l'espulsione (45 volte su 100, `ARBITRI.interferenza`) arriva solo se ostacola: davanti a chi batte nella direzione del
   gioco, a contatto sotto 0,85 m, braccio alzato, contrasto o slancio. Dietro, fermo e con il braccio giù l'arbitro lascia giocare.

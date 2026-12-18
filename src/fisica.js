@@ -338,7 +338,7 @@ function portiereSulTiro(dt){
       rigore:!!ball.rigore,fuoriPosto:ball.gkFuoriPosto||0});
     // Il sorteggio sceglie il lato letto, mai una presa. La durata viene
     // limitata sul gesto effettivo, incluso il raccordo se legge il lato errato.
-    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,
+    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,lob:!!ball.lob,
       osservazioneAssorbita:lettura.osservazioneAssorbita,
       ritardoFinta:Math.max(0,finta)*.2+(ball.deviataInPorta?.08:0)});
     t.revisione=ball.revisioneTiro;

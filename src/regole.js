@@ -18,7 +18,7 @@ import { closestTo } from './ia.js';
 import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
-import { CHIAMATE, chiamaAttacco } from './chiamate-attacco.js';
+import { CHIAMATE, avvisoChiamata, chiamaAttacco, chiamateInRotazione } from './chiamate-attacco.js';
 import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { resetDisposizioneTattica } from './entrate.js';
@@ -58,7 +58,9 @@ export function targetDopoFallo(p,ctrlFermo=false){
   if(!(game.state==='play'||puoMuoversiSuFallo(p))||p===ctrl&&!ctrlFermo)return null;
   if(game.time>a.fino||p.excluded||p.uscendo||a.vittima.excluded||a.scheda!==a.vittima.scheda||
     a.possT!==game.possT||ball.holder!==a.vittima||dist(p,a.vittima)>=1.15&&!a.vittima.freeThrow){p.allontanaFallo=null;return null;}
-  return {x:a.x,z:a.z,sprint:false};
+  // v1.28 (Ale: «si gira a stile per allontanarsi: un giocatore vero si allontana in dorso seduto, non deve staccare gli occhi dalla
+  // palla»): si arretra con la bicicletta guardando la palla (partita.js muoviVerso, disegno in pose.js dorsoVista)
+  return {x:a.x,z:a.z,sprint:false,indietro:true};
 }
 function preparaAllontanamento(d,c){
   const dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz),ux=L?dx/L:d.team.dir,uz=L?dz/L:0;
@@ -443,11 +445,12 @@ export function callPlay(i){
     annuncia('avviso',`6c5: ${siglaUomo(sc)}`,{durata:1.6});
     return;
   }
-  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica. In parità i tasti chiamano gli schemi A, B, C e
-  // P (gli stessi del touch, chiamate-attacco.js); in difesa il primo tasto prende la difesa di emergenza quando il tasto compare.
+  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in difesa il primo tasto prende la difesa di
+  // emergenza quando il tasto compare. v1.28: in parità i primi tre tasti chiamano le tre chiamate mostrate in quel possesso (a
+  // rotazione, chiamate-attacco.js chiamateInRotazione), il quarto il blocco; prima erano fissi su A, B, C e P.
   if(game.possTeam===t){
-    const id='ABCP'[i];
-    if(chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio'}`,{durata:1.4,registro:false});
+    const id=i===3?'P':chiamateInRotazione(t)[i]?.id;
+    if(id&&chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${avvisoChiamata(id)}`,{durata:1.4,registro:false});
   } else if(i===0) attivaEmergenza(t);
 }
 export function goalScored(t){

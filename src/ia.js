@@ -8,7 +8,7 @@ import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
-import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
+import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
 import { doFake, falloSenzaPalla, foul, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
@@ -205,7 +205,8 @@ export function aggiornaSchemi(t){
     for(const p of t.players) p.cut=null;
   }
   aggiornaEntrate(t);
-  if(game.possTeam===t&&pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))preparaBloccoAutomatico(t);
+  // v1.28: prima lo schema di turno nel giro (uscita del centro, taglio dell'ala; entrate.js schemaInRotazione), poi il blocco preparato
+  if(game.possTeam===t&&pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaInRotazione(t)||preparaBloccoAutomatico(t);
   const preparato=preparazioneBlocco(t);
   if(preparato?.pronto&&startCut(preparato.p,true,{bloccante:preparato.m,punto:preparato.punto,copertura:preparato.copertura,chiamata:'P'})){
     t.chiamataAttacco=null;if(!preparato.contata)segnaSchema(t,'P');

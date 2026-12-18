@@ -1,3 +1,15 @@
+## v1.28 — portiere sulla palombella, allontanamento dopo il fallo, schemi in parità (Ale, 18/12)
+
+- Palombella non presa trattata come un tiro letto male: corpo e braccio del portiere dalla parte opposta alla palla → verso la palla,
+  con il braccio corto (`parata-portiere.js`, `lob`). Sui tiri tesi l'errore di lato resta.
+- Chi ha fatto fallo marcando chi ha la palla si allontanava a stile libero, di spalle alla palla → arretra sempre con la bicicletta
+  guardando la palla, disegnato in dorso seduto (`targetDopoFallo` `indietro`, `arretraDopoFallo`).
+- Chiamate in parità A, B, C e P, tutte quelle possibili sempre visibili (tre o quattro bottoni) → sei chiamate (in più U uscita del
+  centro e T taglio dell'ala), al massimo tre alla volta a rotazione; Q/W/E e la croce del controller chiamano le tre mostrate, non più
+  A/B/C fissi (`chiamateInRotazione`).
+- Computer contro il pressing: primo schema sempre taglio con il passaggio o blocco → giro solito, uscita del centro (solo con il
+  suo centroboa anticipato), taglio dell'ala (`schemaInRotazione`).
+
 ## v1.26 — difesa e superiorità (punti 06 e 07 della consegna)
 
 - Difesa con due uomini in meno sui primi quattro (o tre) posti della difesa a cinque (`DEF_DOWN`), con le stesse regole di

@@ -6,7 +6,7 @@ import { apriTatticaInCampo, togglePause } from './menu.js';
 import { apriRegistro, chiudiRegistro, registroAperto } from './cronaca.js';
 import { callPlay } from './regole.js';
 import { ctrl, game, teams } from './stato.js';
-import { CHIAMATE, chiamaAttacco } from './chiamate-attacco.js';
+import { CHIAMATE, avvisoChiamata, chiamaAttacco } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
 export const keys={};
@@ -147,7 +147,7 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
     if(chiamaAttacco(teams[0],b.dataset.chiamata)){
       $('chiamateAttacco').hidden=true;document.body.classList.remove('chiamate-visibili');
       const c=CHIAMATE[b.dataset.chiamata];
-      annuncia('avviso',`${c.nome}: ${c.id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio'}`,{durata:1.4,registro:false});
+      annuncia('avviso',`${c.nome}: ${avvisoChiamata(c.id)}`,{durata:1.4,registro:false});
     }
   };
   $('chiamateAttacco').addEventListener('pointerdown',chiama);

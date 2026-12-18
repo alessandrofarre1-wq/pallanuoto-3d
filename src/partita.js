@@ -32,8 +32,10 @@ function muoviVerso(p,tg,dt){
   // scelta di prima, così non si alterna a ogni fotogramma). Ampiezza 0,48: sotto la soglia del nuoto di movePlayer (0,5).
   // chi difende su chi ha la palla non scivola: deve poter chiudere il tiro con la sua velocità piena
   const suPortatore=ball.holder&&ball.holder.team!==p.team&&uomoDi(p)===ball.holder;
-  if(!tg.gk&&!tg.sprint&&!tg.deciso&&!p.uscendo&&!p.excluded&&!suPortatore){      // «deciso»: cambio di fase dell'uomo in più o difesa su un entrante che nuota
-    if(d<1.8) p.scivolaAI=true; else if(d>2.8) p.scivolaAI=false;
+  // v1.28: chi ha fatto fallo arretra sempre così («indietro», regole.js targetDopoFallo), anche se marcava chi ha la palla: prima
+  // quella regola lo faceva girare a stile libero, di spalle alla palla
+  if(!tg.gk&&!tg.sprint&&!tg.deciso&&!p.uscendo&&!p.excluded&&(!suPortatore||tg.indietro)){      // «deciso»: cambio di fase dell'uomo in più o difesa su un entrante che nuota
+    if(d<1.8||tg.indietro) p.scivolaAI=true; else if(d>2.8) p.scivolaAI=false;
     if(p.scivolaAI){ const k=Math.hypot(mx,mz); if(k>0.48){ mx*=0.48/k; mz*=0.48/k; } }
   } else p.scivolaAI=false;
   // v0.67: chi è lontano dal suo posto (oltre 4 m) scatta da solo, tranne nelle transizioni quando il posto dice «nuota» (SCATTI):
