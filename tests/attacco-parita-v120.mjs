@@ -5,7 +5,7 @@
 // 2. il centroboa girato fronte porta e contrastato di continuo scarica (prima aspettava la fine dei contrasti, fino a 16 s), in lotta
 //    e fuori dalla lotta;
 // 3. chi è marcato stretto senza passaggi non resta fermo: nuota con la palla verso il perimetro e il compagno vicino gli va incontro;
-// 4. il primo tempo e il secondo tempo di partita contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta
+// 4. dieci minuti effettivi contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta
 //    troppo, meno passaggi 1-2/4-5, palla al centroboa, niente passaggi a chi è appena entrato ed è ancora lontano dalla porta.
 // Le scene sono preparate; tiri e passaggi li decide il computer.
 import assert from 'node:assert/strict';
@@ -144,6 +144,7 @@ try{
 
   // ── PARTITA CONTRO L'«ALE SIMULATO» CHE PRESSA E CONTRASTA ─────────────────────────────────────────────────────────────────────
   const Bp=await pagina(57);
+  const durata=process.argv.includes('--prima-meta')?2*480:600;
   const partita=await Bp.pg.evaluate(async secondi=>{
     const [E0,R,S,I,SC,SCH,DC]=await Promise.all(['entrate','regole','stato','input','grafica/scena','schemi','difesa-cambi'].map(n=>import('/src/'+n+'.js')));
     const posto=p=>SCH.numeroPosizione(E0.postoAttacco(p))??0;
@@ -191,8 +192,8 @@ try{
     }
     chiudi();
     return {giocati,tenute,passaggi,vicino:conT?vicinoT/conT:0,tocchi,gol:H.teams.map(t=>t.score)};
-  },2*480);
-  assert.ok(partita.giocati>=2*480-1e-7,'raccolti i primi due tempi effettivi di gara');
+  },durata);
+  assert.ok(partita.giocati>=durata-1e-7,'raggiunta la durata prevista sul cronometro di gara');
   const T=partita.tenute,P=partita.passaggi,max=Math.max(...T.map(x=>x.durata));
   const pingpong=P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
   const centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);

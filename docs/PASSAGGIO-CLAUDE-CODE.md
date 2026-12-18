@@ -2,6 +2,8 @@
 
 In `src/varianti-tiro.js` vengono letti il movimento del portiere e le posizioni fisiche del braccio. Entrambi i tiratori usano lo stesso percorso in `src/tiri.js`. Per integrare la v1.34 di Claude, mantenere la sua gestione di respinte, uscite e tap-in. Le varianti della v1.35 riguardano il tiro teso ordinario. La prova in browser è `npm run gol-tiri-contesto`, le regole pure sono in `npm run gol-tiri-regole`. [Rapporto e immagini](versioni/v135-gol-controtempo.md)
 
+Per il lavoro «sotto porta» è riproducibile anche una boa che esaurisce l’azione. Eseguire `npm run attacco-parita -- --prima-meta`. Italia–Ungheria, seme 57, secondo periodo da 1:12 a 1:04, Ungheria in posizione 6 fronte porta, difensore comandato che contrasta ogni 1,2 s. In 8,35 s la boa prova più volte a tirare durante gli intervalli tra i contatti. Nei campioni compaiono tiro ordinario, torsione e polso, nessuna finta e nessun arresto di carica. Il tempo di possesso arriva a zero. La sonda estesa fallisce il limite di 5,5 s su una sola delle 138 ricezioni. Valutare quando scaricare o cercare fallo prima del successivo contrasto. Il caso resta aperto.
+
 ## v1.33 — qualità sul telefono
 
 Base v1.32, PR #114. I livelli grafici si scelgono in Opzioni. Il regolatore è in `src/grafica/qualita.js`. Le prove riproducibili sono `npm run qualita`, `npm run folla` e, dopo la build, `npm run qualita-telefono -- --no-build`. Rimane la verifica della fluidità su telefoni fisici. [Rapporto v1.33](versioni/v133-qualita-telefono.md)

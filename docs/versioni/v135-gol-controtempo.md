@@ -6,5 +6,5 @@ Il controtempo può sfruttare il lato che il portiere sta lasciando, la sua rica
 File principali: `varianti-tiro.js`, `tiri.js`, regia del replay, clip v12 e posa Plask. La v1.34 di Claude mantiene respinte, uscite e tap-in.
 Negli undici tiri predisposti, due gol sono passati sotto il braccio, un altro è entrato di lato, un tentativo è stato respinto e uno bloccato. Il fuori ritmo è finito in gol per il computer e in deviazione per il giocatore. [Scene in partita e misure grafiche](../verifiche/v135/README.md).
 Lint, build e prove mirate superati. Su 39 fotogrammi (22 sui tiri finali, 17 su esultanze e replay) il massimo è di 73 chiamate e 149.416 triangoli. I 14 giocatori hanno il corpo completo anche durante i due cambi.
-La verifica della circolazione contro pressing misura i primi due periodi sul cronometro di gara, a seme fisso. Mantiene le soglie su numero di possessi, passaggi, servizio alla boa e tempi di rilascio.
+In dieci minuti effettivi contro pressing, 59 passaggi, di cui 6 alla boa, e tenuta massima di 3,68 s. Estendendo la prova a due periodi emerge una boa contrastata per 8,35 s. La sequenza è nel [passaggio a Claude](../PASSAGGIO-CLAUDE-CODE.md).
 La panchina ha sedute prive di riserve animate. Le frasi letterali sul sotto braccio e sul rilascio fuori ritmo sono disponibili in testo. Mancano le relative registrazioni con Algieba e Orus.

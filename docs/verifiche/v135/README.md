@@ -10,6 +10,8 @@ Il file delle misure riporta separatamente la variante cercata, il passaggio eff
 
 Su 39 fotogrammi disegnati il massimo è di 73 chiamate e 149.416 triangoli. I 14 giocatori hanno il corpo completo anche durante i due cambi. Il confronto geometrico indipendente ha dato 20.827 attraversamenti e 59.173 rigetti su 80.000 traiettorie mobili, senza discrepanze.
 
+La prova di attacco contro pressing dura dieci minuti sul cronometro di gara. Al seme 57 misura 59 passaggi, di cui 6 al centroboa e 16 fra i posti 1–2 o 4–5. La tenuta più lunga dura 3,68 s. La prova estesa su due periodi (`npm run attacco-parita -- --prima-meta`) trova una tenuta di 8,35 s: la boa tenta più conclusioni tra contrasti ripetuti e consuma il possesso. La sequenza riproducibile è descritta nel [passaggio a Claude](../../PASSAGGIO-CLAUDE-CODE.md).
+
 Per riprodurre le scene, eseguire questi comandi dalla radice del progetto.
 
 ```sh
