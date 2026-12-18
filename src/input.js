@@ -1,5 +1,6 @@
 // ================= INPUT =================
 import { camera, renderer } from './grafica/scena.js';
+import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { $, apriSchemi } from './hud.js';
 import { annuncia } from './cronaca.js';
 import { apriTatticaInCampo, togglePause } from './menu.js';
@@ -98,11 +99,8 @@ export function pollInput(){
   if(sprintBtn) sprintBtn.classList.toggle('scatto',n.sprint);
   const l=Math.hypot(n.x,n.z); if(l>1){ n.x/=l; n.z/=l; }
   n.schermoX=n.x; n.schermoY=n.z;      // v1.18: levetta sul piano dello schermo (mirino del rigore arcade)
-  // Joystick e frecce seguono il piano dello schermo anche quando la
-  // telecamera ruota dolcemente verso una delle porte.
-  const e=camera.matrixWorld.elements, lCamera=Math.hypot(e[0],e[2])||1;
-  const rx=e[0]/lCamera, rz=e[2]/lCamera, x=n.x, z=n.z;
-  n.x=x*rx-z*rz; n.z=x*rz+z*rx;
+  // Nuoto e mira in diretta seguono la camera disegnata anche dietro la porta.
+  direzioneSulCampo(camera,n.schermoX,n.schermoY,n);
   inp=n;
 }
 addEventListener('gamepadconnected',()=>annuncia('avviso','Controller collegato',{durata:1.5}));

@@ -104,6 +104,7 @@ jobs:
       - run: npm run rigori-regole
       - run: npm run limiti-disegno
       - run: npm run inquadratura-arbitro
+      - run: npm run visuali-partita
       - run: npm run dettaglio-palla
       - run: npm run folla
       - run: npm run arbitro-eventi

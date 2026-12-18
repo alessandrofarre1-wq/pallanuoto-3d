@@ -28,7 +28,9 @@ async function apri(vp) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const pg = await ctx.newPage(); const errori = [];
   pg.on('pageerror', e => errori.push(e.message)); pg.on('console', m => { if (m.type() === 'error' && /Error/.test(m.text()) && !/Failed to load/.test(m.text())) errori.push(m.text().split('\n')[0]); });
-  await pg.addInitScript(init); await pg.goto(server.resolvedUrls.local[0]);
+  await pg.addInitScript(init);
+  if(vp.width===667) await pg.addInitScript(()=>localStorage.setItem('pallanuoto-visuale','obsoleta'));
+  await pg.goto(server.resolvedUrls.local[0]);
   await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
   await pg.evaluate(() => window.__vai(2));
   pg.errori = errori; return pg;
@@ -89,9 +91,21 @@ for (const [tel, vp] of Object.entries(TELEFONI)) {
   nota(await pg.evaluate(() => document.querySelectorAll('.comandi li').length) >= 9, 'comandi: raggiungibili anche dalla pausa');
   await foto(pg, `${tel}-4-comandi`);
   await pg.tap('#vComandi [data-indietro]'); await pg.tap('#vPausa [data-va="opzioni"]');
+  const visuale=pg.locator('#selVisuale');
+  nota(await visuale.inputValue()==='tv', 'visuale TV iniziale anche con preferenza obsoleta');
+  for(const modo of ['arena','porta','regia']){
+    await visuale.selectOption(modo);
+    nota(await pg.evaluate(()=>localStorage.getItem('pallanuoto-visuale'))===modo, `visuale dalla pausa: ${modo} salvata`);
+  }
   await foto(pg, `${tel}-5-opzioni`);
   await pg.tap('#vOpzioni [data-indietro]'); await pg.tap('#riprendi');
   nota(await pg.evaluate(() => window.__pallanuoto.game.state !== 'paused' && document.getElementById('menu').style.display === 'none'), 'riprendi: si torna in partita');
+  if(tel==='iphone-orizzontale'){
+    await pg.reload();
+    await pg.waitForFunction(()=>!!window.__pallanuoto, null, {timeout:60000,polling:100});
+    await pg.tap('#vHome [data-va="opzioni"]');
+    nota(await visuale.inputValue()==='regia', 'dopo il riavvio Regia dinamica è ancora selezionata dalla home');
+  }
   if (pg.errori.length) nota(false, `errori: ${pg.errori.slice(0, 2).join(' | ')}`);
   await pg.context().close();
 }

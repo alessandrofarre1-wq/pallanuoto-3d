@@ -1,6 +1,6 @@
 // ================= HUD: tabellone, schemi, giocatore controllato (le notifiche degli eventi sono in cronaca.js) =================
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
-import { dpr, renderer } from './grafica/scena.js';
+import { camera, dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
 import { bip } from './audio.js';
@@ -115,6 +115,9 @@ export function updateHUD(){
   // attacca e può servire il centroboa (v0.44, «le informazioni compaiono quando servono»)
   const lottaUtile=fight.active&&(ctrl===fight.boa||ctrl===fight.def||(game.possTeam===teams[0]&&fight.boa.team===teams[0]));
   if(lottaUtile){
+    // Dalla porta il riquadro centrale coprirebbe il portiere vicino. Segue
+    // l'asse realmente mostrato, anche dopo un time-out in Regia dinamica.
+    fe.classList.toggle('vista-porta',Math.abs(camera.matrixWorld.elements[0])<.35);
     fe.style.display='block';
     const stato=fight.ricevibile?'Boa servibile':fight.stato==='anticipo'?'Anticipo difesa':'Cerca il lato';
     $('fstato').textContent=stato;

@@ -305,6 +305,15 @@
   <section class="vista" id="vOpzioni">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Opzioni</h2></header>
     <div class="imp">
+      <div class="riga">
+        <label for="selVisuale">Visuale di gioco <small id="descrizioneVisuale"></small></label>
+        <span class="tendina"><select id="selVisuale">
+          <option value="tv" data-descrizione="Segue l’azione dal bordo vasca." selected>TV</option>
+          <option value="arena" data-descrizione="Entrambe le porte, l’arbitro e le tribune.">Arena</option>
+          <option value="porta" data-descrizione="Tutto il campo dalla tua porta, anche in difesa.">Dietro la porta</option>
+          <option value="regia" data-descrizione="Cambia inquadratura con la fase di gioco.">Regia dinamica</option>
+        </select></span>
+      </div>
       <div class="riga avanzata"><label>Contatore FPS <small>per le prove di fluidità</small></label><div class="seg"><button type="button" class="on" data-fps="0">No</button><button type="button" data-fps="1">Sì</button></div></div>
       <div class="riga"><label>Controller <small>premi ogni tasto e guarda cosa arriva al gioco</small></label><div class="seg"><button type="button" data-va="provatasti" id="vaiProvaTasti">Prova dei tasti</button></div></div>
     </div>

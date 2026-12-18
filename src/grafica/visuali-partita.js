@@ -1,0 +1,140 @@
+import { HL, HW, GW } from '../costanti.js';
+import { effettivi } from '../situazione-numerica.js';
+
+export const preferenzeCamera = { visuale:'tv' };
+
+export function creaRegiaPartita(){
+  return {
+    modo:null, tempo:-1, direzioneCasa:1, angolo:0, da:0, verso:0, corsa:0, durata:0,
+    centroX:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
+    quadro:{pos:[0,0,0],look:[0,0,0],fov:40,fase:''}
+  };
+}
+
+const RAD=Math.PI/180;
+const raccordo=(dt,velocita)=>-Math.expm1(-dt*velocita);
+
+// Distanza minima lungo l'asse ottico che contiene il punto, con margini
+// NDC per calotte, porta e indicatori. Stessa proiezione di PerspectiveCamera.
+function includi(v,x,y,z){
+  const dx=x-v.cx, dz=z-v.cz, lungo=dx*v.bx+dz*v.bz;
+  const profondita=lungo*v.cos+y*v.sin;
+  const verticale=y*v.cos-lungo*v.sin, orizzontale=dx*v.bz-dz*v.bx;
+  v.d=Math.max(v.d,profondita+Math.abs(orizzontale)*v.perX,
+    profondita+verticale*(verticale>0?v.sopra:v.sotto));
+}
+
+function campo(v,x0,x1,z0,z1){
+  for(const x of [x0,x1])for(const z of [z0,z1]){
+    includi(v,x,-.5,z);
+    includi(v,x,1.35,z);
+  }
+}
+
+function orientaRegia(r,game,ball,teams,dt){
+  // Il motore fa nuotare i non coinvolti durante il fallo semplice. Una vera
+  // pausa dell'intera squadra e il tempo per completare il carrello sono
+  // entrambi necessari prima di cambiare l'asse dei comandi.
+  const fermo=game.state==='countdown'||(game.state==='stop'&&!game.fermoFallo?.length&&!ball.inUscita&&!ball.inRete);
+  if(fermo&&game.timer>=1){
+    const t=game.possTeam;
+    const timeOut=game.menuTempi?.tipo==='timeout'||(game.cambiLiberi&&ball.state==='dead');
+    let verso=r.verso;
+    if(game.state==='countdown')verso=0;
+    else if(t&&timeOut&&effettivi(t)>effettivi(teams[1-t.idx]))verso=-t.dir*Math.PI/2;
+    else if(!t||effettivi(t)<=effettivi(teams[1-t.idx]))verso=0;
+    if(verso!==r.verso){
+      r.da=r.angolo; r.verso=verso; r.corsa=0; r.durata=Math.min(1.05,game.timer*.82);
+    }
+  }
+  if(r.corsa<r.durata&&fermo){
+    r.corsa=Math.min(r.durata,r.corsa+dt);
+    const u=r.corsa/r.durata;
+    r.angolo=r.da+(r.verso-r.da)*u*u*(3-2*u);
+  }
+}
+
+function osservaAzione(r,game,ball){
+  // Durante la rete e il replay il cronometro di gioco è fermo. Una presa
+  // o una rimessa completata chiude il precedente tiro anche a tempo identico.
+  if(ball.holder||game.scattando||game.state==='countdown')r.tiroFino=-1;
+  if(ball.state==='flight'&&(ball.kind==='shot'||ball.kind==='rebound')&&ball.shooter){
+    r.tiroFino=game.time+.72;
+    r.tiratoreX=ball.shooter.x; r.tiratoreZ=ball.shooter.z; r.latoTiro=ball.shooter.team.dir;
+  }
+  if(game.scattando||game.state==='countdown')return 'scatto';
+  if(game.time<=r.tiroFino)return 'tiro';
+  const t=game.possTeam;
+  if(!t||t.contro?.fino>game.time||game.time-game.possT<1.6)return 'ripartenza';
+  // Margini diversi per entrare e uscire dal quadro d'attacco: un passaggio
+  // indietro al punto non deve fare respirare lo zoom a ogni ricezione.
+  const profondita=ball.x*t.dir;
+  if(profondita<(r.quadro.fase==='attacco'?1.1:2.6))return 'ripartenza';
+  return 'attacco';
+}
+
+// L'unico stato scritto è quello della camera. Le squadre mantengono le
+// proprie direzioni anche quando il pallone passa da una formazione all'altra.
+export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
+  if(modo!=='regia'&&modo!=='porta'&&modo!=='arena'){r.modo=null;return null;}
+  const nuova=r.modo!==modo||game.time<r.tempo;
+  r.tempo=game.time; r.modo=modo;
+  if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length)
+    r.direzioneCasa=teams[0].dir;
+  if(nuova){ r.angolo=r.da=r.verso=r.corsa=r.durata=0; r.tiroFino=-1; r.quadro.fase=''; }
+
+  let angolo=0, pitch=33, cx=0, cz=.9, fase=modo;
+  let x0=-HL-1.1,x1=HL+1.1,z0=-HW-.25,z1=HW+.25;
+  if(modo==='porta'){
+    angolo=-r.direzioneCasa*Math.PI/2; pitch=43;
+    cx=-r.direzioneCasa*3.3; cz=0;
+  }else if(modo==='regia'){
+    orientaRegia(r,game,ball,teams,dt);
+    angolo=r.angolo;
+    const frontale=Math.abs(Math.sin(angolo));
+    fase=osservaAzione(r,game,ball);
+    const lato=fase==='tiro'?r.latoTiro:game.possTeam?.dir||r.direzioneCasa;
+    const aperta=fase==='scatto'||fase==='ripartenza'?1:0;
+    if(nuova){r.apertura=aperta; r.velocitaApertura=0; r.centroX=lato*(1-aperta)*(HL-4.6);}
+    // Zoom criticamente smorzato: dopo un recupero parte da velocità zero.
+    const velocita=aperta?3.9:3, scarto=r.apertura-aperta, smorzamento=Math.exp(-velocita*dt);
+    const molla=r.velocitaApertura+velocita*scarto;
+    r.apertura=aperta+(scarto+molla*dt)*smorzamento;
+    r.velocitaApertura=(r.velocitaApertura-velocita*molla*dt)*smorzamento;
+    const chiusa=1-r.apertura;
+    const spostamento=(lato*(1-aperta)*(HL-4.6)-r.centroX)*raccordo(dt,2.4);
+    r.centroX+=Math.max(-5*dt,Math.min(5*dt,spostamento));
+    cx=r.centroX+Math.sin(angolo)*frontale*(1.9+r.apertura*1.3);
+    cz=.9*(1-frontale); pitch=34+10*frontale;
+    const semiLunghezza=(HL+1.1)*r.apertura+6.1*chiusa;
+    x0=r.centroX-semiLunghezza; x1=r.centroX+semiLunghezza;
+    z0=-HW+2*chiusa; z1=HW-2*chiusa;
+  }
+
+  const q=r.quadro;
+  q.fase=fase; q.fov=aspect<1?62:40;
+  const tangente=Math.tan(q.fov*RAD/2);
+  const v={cx,cz,bx:Math.sin(angolo),bz:Math.cos(angolo),sin:Math.sin(pitch*RAD),cos:Math.cos(pitch*RAD),
+    perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:1};
+  campo(v,x0,x1,z0,z1);
+  if(modo==='arena'){
+    // Prima fila centrale della tribuna lontana e l'intero passaggio dell'arbitro.
+    includi(v,-HL,2.25,-18.3); includi(v,HL,2.25,-18.3);
+  }else if(modo==='regia'){
+    includi(v,ball.x,ball.y,ball.z);
+    const att=game.possTeam;
+    if(fase==='attacco'&&att){
+      for(const p of att.players)if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*att.dir>=0)
+        includi(v,p.x,1.35,p.z);
+    }
+    if(fase==='tiro'){
+      includi(v,r.tiratoreX,1.4,r.tiratoreZ);
+      includi(v,r.latoTiro*HL,1.2,-GW); includi(v,r.latoTiro*HL,1.2,GW);
+      const portiere=teams.find(t=>t.dir!==r.latoTiro)?.players[0];
+      if(portiere)includi(v,portiere.x,1.45,portiere.z);
+    }
+  }
+  q.look[0]=cx; q.look[1]=0; q.look[2]=cz;
+  q.pos[0]=cx+v.d*v.cos*v.bx; q.pos[1]=v.d*v.sin; q.pos[2]=cz+v.d*v.cos*v.bz;
+  return q;
+}
