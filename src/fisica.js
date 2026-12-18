@@ -64,7 +64,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const nuotoDiretto=!p.isGK&&!giroTarget&&!difendeCentro;
   let tfx=p.fx, tfz=p.fz;
   const gestoAttivo=p.act&&!p.act.done;
-  const staFintando=hold&&p.act?.kind==='fake';
+  // La chiusura mantiene la mira durante la remata e il tiro preparato. Chi riparte a nuoto riprende subito il fronte.
+  const staFintando=hold&&p.act?.kind==='fake'&&(!p.act.done||p.charging||p.act.combo||!swimming);
   const passaFronte=gestoAttivo&&p.act.kind==='pass'&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   const riceveFronte=riceve&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
