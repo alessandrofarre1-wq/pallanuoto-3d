@@ -144,7 +144,8 @@ export function segnaSchema(t,tipo='taglio'){
 const GIRO_SCHEMI=['solito','U','T'];
 export function schemaInRotazione(t){
   const h=ball.holder,tipo=GIRO_SCHEMI[(t.giroSchemi||0)%GIRO_SCHEMI.length];
-  if(tipo==='solito'||t.contro||ball.state!=='held'||!h||h.team!==t||h.isGK||h.freeThrow||contatoreSchemi(t).n>0||
+  // un blocco in corso non si cancella (inizia lo azzera)
+  if(tipo==='solito'||t.contro||t.blocco||ball.state!=='held'||!h||h.team!==t||h.isGK||h.freeThrow||contatoreSchemi(t).n>0||
     !schemaDovuto(t)||profondita(h)>SP.profondita)return false;
   return valida(t,false,true)&&avviaSchemaParita(t,tipo,false);
 }

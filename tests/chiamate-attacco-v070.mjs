@@ -66,6 +66,8 @@ try{
   });
   const offerte=await page.evaluate(()=>{
     const {S,E,C,U,setup}=window.__chiamate,{t,o,h}=setup();const G=S.game;
+    // v1.28: qui l'inizio del possesso si sposta a mano; la rotazione delle chiamate riparte come al primo possesso
+    t.rotazioneChiamate=null;
     G.possT=G.time-5.49;U.updateHUD();const presto=document.getElementById('chiamateAttacco').hidden;
     G.possT=G.time-5.51;U.updateHUD();const tre=C.offertaChiamate(t).map(c=>c.id),visibile=!document.getElementById('chiamateAttacco').hidden;
     t.players[6].s.vel=t.players[6].s.pre=t.players[6].s.frz=70;t.players[2].s.vel=t.players[2].s.pre=t.players[2].s.frz=70;
