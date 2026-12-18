@@ -1,3 +1,7 @@
+## v1.32 — visuali di partita
+
+Ale ha scelto di aggiungere tre alternative alla ripresa TV unica. TV resta la prima scelta. La visuale dalla porta conserva il lato della propria squadra anche quando cambia il possesso. [Rapporto](versioni/v132-visuali-partita.md)
+
 ## v1.31 — pubblico e luce in vasca
 
 I colori emissivi degli spettatori passano al materiale illuminato. La reazione uniforme al gol lascia posto a tempi e gesti diversi per settore. L’ovale sotto ogni atleta diventa un’ombra proiettata sul fondo dai giunti del modello. [Rapporto](versioni/v131-pubblico-vasca.md)

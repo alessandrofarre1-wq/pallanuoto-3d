@@ -1,3 +1,7 @@
+## v1.32 — quattro visuali di partita
+
+Base v1.31, PR #112. Le preferenze si cambiano da Opzioni anche in pausa. Il rapporto raccoglie inquadrature, casi di gioco, misure e verifica su telefono ancora aperta. [Rapporto v1.32](versioni/v132-visuali-partita.md)
+
 ## v1.31 — pubblico e vasca
 
 La v1.31 nasce dal merge della PR #110. Il confronto visivo, la scena del gol e le misure sono nel [rapporto della versione](versioni/v131-pubblico-vasca.md). Resta la prova di fluidità su telefono fisico.
