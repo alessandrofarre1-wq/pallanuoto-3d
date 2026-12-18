@@ -7,8 +7,8 @@
 - Chiamate in parità A, B, C e P, tutte quelle possibili sempre visibili (tre o quattro bottoni) → sei chiamate (in più U uscita del
   centro e T taglio dell'ala), al massimo tre alla volta a rotazione; Q/W/E e la croce del controller chiamano le tre mostrate, non più
   A/B/C fissi (`chiamateInRotazione`).
-- Computer contro il pressing: primo schema sempre taglio con il passaggio o blocco → giro solito, uscita del centro, taglio dell'ala
-  (`schemaInRotazione`).
+- Computer contro il pressing: primo schema sempre taglio con il passaggio o blocco → giro solito, uscita del centro (solo con il
+  suo centroboa anticipato), taglio dell'ala (`schemaInRotazione`).
 
 ## v1.26 — difesa e superiorità (punti 06 e 07 della consegna)
 

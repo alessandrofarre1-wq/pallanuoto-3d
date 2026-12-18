@@ -252,9 +252,10 @@ export const ENTRATE_REATTIVE={ pressing:1.55, attacco:8.5, appoggio:6.8, fondo:
 // fino a uscitaProfondita m dalla porta e uscitaLato m dal centro; l'ala del lato debole entra al centro a centroProfondita m. Taglio
 // dell'ala: l'ala lontana dalla palla taglia lungo i 2 m fino al palo del suo lato (ENTRATE_REATTIVE fondo e palo). Ala «larga»: entro
 // alaProfondita m dalla porta e oltre alaLargo m dal centro; il lato debole lo decide la palla oltre latoPalla m dal centro. offerte =
-// chiamate mostrate insieme ad Ale.
+// chiamate mostrate insieme ad Ale. Il computer fa l'uscita del centro solo con il centroboa anticipato: marcatore entro anticipo m,
+// dalla parte della palla (sonda-schemi-parita, 8 partite: prima partiva in uno schema su tre, 33 possessi con il 55% in gol; così 16).
 export const SCHEMI_PARITA=Object.freeze({ uscitaProfondita:3.1, uscitaLato:3.8, centroProfondita:2.7, alaProfondita:3.7, alaLargo:3,
-  latoPalla:0.8, offerte:3 });
+  latoPalla:0.8, offerte:3, anticipo:1.8 });
 
 // Servizio alla boa v0.70: qualifiche geometriche del gioco, non dati di frequenza
 // reale. Nessun bonus nuovo al gol: si riusano i punteggi del passaggio già libero.

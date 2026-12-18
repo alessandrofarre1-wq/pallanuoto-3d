@@ -15,7 +15,7 @@ import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo
 import { faseUomo } from './uomo-in-piu.js';
 import { difensoreCentro, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
-import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata } from './entrate.js';
+import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata, uscitaInCorso } from './entrate.js';
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
@@ -213,7 +213,7 @@ const spazioDavantiBoa = m => {
 // portiere restano nel rischio della traiettoria, anche se il proprio uomo è battuto.
 export function occasioneBoa(p,m=centroAttacco(p.team)){
   if(game.state!=='play'||game.possTeam!==p.team||ball.state!=='held'||ball.holder!==p||manUp(p.team)||
-    p.isGK||!m||m===p||m.isGK||m.excluded||m.uscendo||m!==centroAttacco(p.team)||dist(p,m)>S.passaggio)return false;
+    p.isGK||!m||m===p||m.isGK||m.excluded||m.uscendo||m!==centroAttacco(p.team)||dist(p,m)>S.passaggio||uscitaInCorso(m))return false;
   const gx=goalX(p.team),dg=Math.hypot(gx-m.x,m.z),prof=(gx-m.x)*p.team.dir,linea=(gx-p.x)*p.team.dir;
   if(dg>S.porta||prof<0||Math.abs(m.z)<S.areaLaterale&&prof<2&&prof<linea-S.lineaPalla||m.cut&&!entrataPronta(m))return false;
   const def=difensoreCentro(m),lettura=leggiCentro(m,def,p);
@@ -254,6 +254,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
     // preparando. Un'occasione già aperta prevale comunque sullo schema.
     if(preparaP&&(m===c.p||m===c.m)&&!palese&&!boaChiara)continue;
     if(blocco?.possT===game.possT&&game.time<=blocco.fino&&m===blocco.chi&&!palese&&!boaChiara)continue;
+    if(uscitaInCorso(m)&&!palese)continue;      // v1.28: il centroboa che si allarga nell'uscita del centro è un'esca
     if(m.cut&&!palese&&(!taglio||!linea||risk>0.25)) continue;
     if(interno){
       const def=!sup?difensoreCentro(m):other(p.team).players.filter(q=>!q.excluded&&!q.isGK).sort((a,b)=>dist(a,m)-dist(b,m))[0];

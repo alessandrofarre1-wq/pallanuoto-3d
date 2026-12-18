@@ -66,12 +66,16 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Schemi in parità v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione»; scelti
   da Ale: «Uscita del centro», «Taglio dell'ala», «3 alla volta, di quelli che si possono chiamare in quel momento», «anche il
   computer»; `SCHEMI_PARITA`). Uscita del centro (U): il centroboa si allarga verso la palla (3,1 m dalla porta, 3,8 m di lato) e si
-  porta dietro il marcatore, l'ala del lato debole entra al centro (2,7 m); i due non si incrociano. Taglio dell'ala (T): l'ala lontana
+  porta dietro il marcatore, l'ala del lato debole entra al centro (2,7 m); i due non si incrociano. Il centroboa che si allarga è
+  un'esca: finché non arriva al suo posto non lo si serve, salvo se è libero davanti alla porta (`uscitaInCorso`). Taglio dell'ala (T): l'ala lontana
   dalla palla taglia lungo i 2 m fino al palo del suo lato, il centroboa si sposta dall'altra parte. Partono subito al tocco, chi ha la
   palla la tiene e serve chi entra (PASSA neutro lo cerca); alla fine ognuno torna al suo posto. Si mostrano al massimo tre chiamate
   possibili: una coda nell'ordine di lettura, le mostrate passano in fondo; nello stesso possesso restano le stesse
   (`chiamateInRotazione`). Computer contro il pressing: il primo schema di ogni possesso segue il giro solito (taglio o blocco) →
-  uscita del centro → taglio dell'ala (`schemaInRotazione`); se quello di turno non si può fare parte il solito. Prova `npm run schemi-parita`.
+  uscita del centro → taglio dell'ala (`schemaInRotazione`); se quello di turno non si può fare parte il solito. L'uscita del centro
+  il computer la fa solo con il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`):
+  misurata con `strumenti/sonda-schemi-parita.mjs`, quando parte rende molto (circa metà dei possessi in gol contro un quarto senza
+  schemi), così la usa la metà delle volte. Prova `npm run schemi-parita`.
 - Chiamate manuali v0.94: A3→2→5, B3→4→1 (mano/abilità adeguate), C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.
 - La squadra sale per corsie, scaglionata per ruolo: nessuno va tutto sulla palla (richiesta di Ale).
 - Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.

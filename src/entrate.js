@@ -140,13 +140,20 @@ export function segnaSchema(t,tipo='taglio'){
 }
 // v1.28 (Ale: gli schemi nuovi a rotazione, «Sì, anche il computer»): contro il pressing in parità il primo schema di ogni possesso
 // segue un giro: quello di prima (taglio con il passaggio o blocco), poi l'uscita del centro, poi il taglio dell'ala. Il giro avanza a
-// ogni primo schema partito contro il pressing; se quello di turno non si può fare parte il solito.
+// ogni primo schema partito contro il pressing; se quello di turno non si può fare parte il solito. L'uscita del centro il computer la
+// fa quando serve davvero: con il centroboa anticipato (il marcatore tra lui e la palla), che così non si può servire.
 const GIRO_SCHEMI=['solito','U','T'];
+function centroAnticipato(t,h){
+  const c=centroAttacco(t),d=c&&difensoreEntrata(c);if(!d||!h)return false;
+  const r=dist(d,c),l=dist(h,c);
+  return r<=SPa.anticipo&&l>0&&((d.x-c.x)*(h.x-c.x)+(d.z-c.z)*(h.z-c.z))/(r*l||1)>0.5;
+}
 export function schemaInRotazione(t){
   const h=ball.holder,tipo=GIRO_SCHEMI[(t.giroSchemi||0)%GIRO_SCHEMI.length];
   // un blocco in corso non si cancella (inizia lo azzera)
   if(tipo==='solito'||t.contro||t.blocco||ball.state!=='held'||!h||h.team!==t||h.isGK||h.freeThrow||contatoreSchemi(t).n>0||
     !schemaDovuto(t)||profondita(h)>SP.profondita)return false;
+  if(tipo==='U'&&!centroAnticipato(t,h))return false;
   return valida(t,false,true)&&avviaSchemaParita(t,tipo,false);
 }
 export function preparaBloccoAutomatico(t){
@@ -326,6 +333,13 @@ export function limiteAreaEntrata(p,x,z){
     return {x:gx-t.dir*Math.max(d,Math.min(2.12,bd+0.15)),z};
   }
   return {x,z};
+}
+// v1.28 Uscita del centro: il centroboa che si sta allargando è un'esca (Ale: «servi chi entra al centro»); non si serve come boa
+// finché non è arrivato al suo posto, a più di un metro.
+export function uscitaInCorso(m){
+  const t=m.team,a=t.entrataAzione;
+  if(!a||a.tipo!=='U'||a.uscente!==m||a.possT!==game.possT||game.time-a.t0>=E.durata)return false;
+  return Math.hypot(goalX(t)-t.dir*SPa.uscitaProfondita-m.x,-a.side*SPa.uscitaLato*t.dir-m.z)>1;
 }
 export function targetEntrata(p){
   const t=p.team,a=t.entrataAzione,c=p.cut,r=t.rotazioneCentro,gx=goalX(t);

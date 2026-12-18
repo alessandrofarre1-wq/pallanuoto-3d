@@ -143,29 +143,36 @@ try{
     check(`${nome}: i posti restano quelli di prima`,r.posti);
   }
 
-  // 4. COMPUTER: giro solito → uscita del centro → taglio dell'ala contro il pressing; niente contro la zona
+  // 4. COMPUTER: giro solito → uscita del centro → taglio dell'ala contro il pressing; niente contro la zona. L'uscita del centro il
+  // computer la fa con il centroboa anticipato (il marcatore tra lui e la palla); con il marcatore dietro, no.
   const cpu=await page.evaluate(()=>{
-    const {A,E,setup}=window.__sp,out=[];
+    const {A,E,S,setup}=window.__sp,out=[];
+    const anticipa=t=>{const c=E.centroAttacco(t),d=S.other(t).players.find(q=>!q.isGK&&A.uomoDi(q)===c),h=S.ball.holder;
+      const l=Math.hypot(h.x-c.x,h.z-c.z);Object.assign(d,{x:c.x+(h.x-c.x)/l*.8,z:c.z+(h.z-c.z)/l*.8,lagX:c.x,lagZ:c.z});};
     for(const dir of [1,-1]){
       setup({dir,umano:false,nuova:true});
       for(let k=0;k<4;k++){
-        const {t,G}=setup({dir,umano:false,portatore:5});
-        G.time+=0;const giro=t.giroSchemi||0;A.aggiornaSchemi(t);
+        const {t}=setup({dir,umano:false,portatore:5});
+        const giro=t.giroSchemi||0;if(giro%3===1)anticipa(t);A.aggiornaSchemi(t);
         const a=t.entrataAzione,tipo=a?.tipo||null;
         // il possesso «solito» lo apre il taglio con il passaggio (qui segnato a mano): il giro avanza
         if(!a||!['U','T'].includes(tipo))E.segnaSchema(t,'A');
         out.push({dir,k,giro,tipo,uscente:a?.uscente===E.occupanteAttacco(t,1)});
       }
-      const {t}=setup({dir,umano:false,difesa:1});t.giroSchemi=1;A.aggiornaSchemi(t);
-      out.push({dir,zona:true,tipo:t.entrataAzione?.tipo||null});
+      {const {t}=setup({dir,umano:false,difesa:1});t.giroSchemi=1;anticipa(t);A.aggiornaSchemi(t);
+        out.push({dir,zona:true,tipo:t.entrataAzione?.tipo||null});}
+      {const {t}=setup({dir,umano:false,nuova:true});t.giroSchemi=1;A.aggiornaSchemi(t);
+        out.push({dir,dietro:true,tipo:t.entrataAzione?.tipo||null,giro:t.giroSchemi});}
     }
     return out;
   });
   for(const dir of [1,-1]){
-    const r=cpu.filter(c=>c.dir===dir&&!c.zona).map(c=>c.tipo);
+    const r=cpu.filter(c=>c.dir===dir&&!c.zona&&!c.dietro).map(c=>c.tipo);
     check(`computer ${dir}: giro solito, uscita del centro, taglio dell’ala, solito`,!['U','T'].includes(r[0])&&r[1]==='U'&&r[2]==='T'&&!['U','T'].includes(r[3])&&
       cpu.find(c=>c.dir===dir&&c.k===1)?.uscente,{giro:r});
     check(`computer ${dir}: contro la zona nessuno schema nuovo`,cpu.find(c=>c.dir===dir&&c.zona).tipo===null);
+    const d=cpu.find(c=>c.dir===dir&&c.dietro);
+    check(`computer ${dir}: con il centroboa marcato da dietro niente uscita del centro`,d.tipo!=='U',d);
   }
   check('nessun errore nella pagina',!errori.length,errori.length?{errori:errori.slice(0,3)}:{});
 }finally{
