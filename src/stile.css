@@ -205,10 +205,10 @@ body.touch #pname .ruolo{display:none}
 #pstat b{color:var(--h-oro)}
 /* lotta al centro: sopra CAMBI, senza sovrapporsi ai comandi laterali */
 #fight{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(62px + var(--sb));transform:translateX(-50%);width:min(210px,calc(100vw - 440px - var(--sl) - var(--sr)));background:var(--h-bg);border:1px solid var(--h-linea);border-radius:var(--h-r);padding:4px 9px 6px;font-size:10.5px;font-weight:700;z-index:6;pointer-events:none;display:none;box-shadow:var(--h-ombra)}
-#fight.vista-porta{left:calc(8px + var(--sl));top:46%;bottom:auto;transform:translateY(-50%);width:clamp(112px,17vw,160px);box-sizing:border-box}
-#fight.vista-porta .fl{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
-#fight.vista-porta #fstato{grid-column:1/-1;grid-row:1}
-#fight.vista-porta #fboa{text-align:right}
+body.vista-porta #fight{left:calc(8px + var(--sl));top:46%;bottom:auto;transform:translateY(-50%);width:clamp(112px,17vw,160px);box-sizing:border-box}
+body.vista-porta #fight .fl{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+body.vista-porta #fight #fstato{grid-column:1/-1;grid-row:1}
+body.vista-porta #fight #fboa{text-align:right}
 #fight .fl{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;color:var(--h-tenue)}
 #fight .fl b{color:var(--h-testo);letter-spacing:.06em;font-size:9.5px;text-transform:uppercase}
 #fight .fb{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
@@ -1122,6 +1122,8 @@ body.touch #tac .chip[data-apri]{max-width:200px}
 .uomo-lavagna g[data-uomo-ruolo]{cursor:grab}
 .uomo-crea-lato{display:flex;flex-direction:column;gap:6px}
 .uomo-ruolo{font-size:12.5px;font-weight:700;color:#ffd67b;margin:0}
+/* La palette aperta del 6c5 lascia libera l'ala sul palo lontano. */
+body.vista-porta #tac:has(.chip.up.lab){top:calc(88px + var(--st));right:calc(8px + var(--sr));max-width:min(28vw,200px);justify-content:flex-end}
 #tac .chip.up.lab{color:var(--h-oro)}
 @media (orientation:landscape) and (max-height:520px){
   .uomo-scelti{gap:5px}.uomo-slot{min-height:40px}
