@@ -57,7 +57,6 @@ function aggiornaMovimentiSuFallo(dt){
     if(fermi.has(p)||p.excluded||game.time<p.stunUntil)continue;
     const a=uomoDi(p),k=Math.min(1,dt*(2+2*p.st.def*(p.team.human?1:DIFF()))*(p.team.defPlay===3?1.4:1));
     p.lagX+=(a.x-p.lagX)*k;p.lagZ+=(a.z-p.lagZ)*k;
-    p.lagVX=(p.lagVX||0)+((a.vx||0)-(p.lagVX||0))*k;p.lagVZ=(p.lagVZ||0)+((a.vz||0)-(p.lagVZ||0))*k;
   }
   for(const p of allPlayers){
     if(fermi.has(p))continue;
@@ -198,8 +197,6 @@ export function update(dt){
     if(p.excluded||game.time<p.stunUntil) continue;      // chi ha abboccato a una finta resta indietro
     const a=uomoDi(p), k=Math.min(1,dt*(2+2*p.st.def*(p.team.human?1:DIFF()))*(p.team.defPlay===3?1.4:1));      // zona a M: scalate più rapide
     p.lagX+=(a.x-p.lagX)*k; p.lagZ+=(a.z-p.lagZ)*k;
-    // v1.29 (MARCATURA): anche il nuoto dell'uomo si legge con lo stesso ritardo (un taglio si vede partire, non si indovina)
-    p.lagVX=(p.lagVX||0)+((a.vx||0)-(p.lagVX||0))*k; p.lagVZ=(p.lagVZ||0)+((a.vz||0)-(p.lagVZ||0))*k;
   }
   // Un solo controller coordina entrata, liberazione dello spazio e copertura.
   for(const t of teams) aggiornaSchemi(t);

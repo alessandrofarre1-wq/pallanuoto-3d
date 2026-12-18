@@ -206,7 +206,7 @@ export function humanControl(p,dt){
   if(pressed('cmd')){
     if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Taglio',{p:m}); } }
     else if(ball.holder&&ball.holder.team!==p.team){
-      // v1.29: raddoppia chi marca l'uomo meno pericoloso, non il più vicino (ia.js sceltaRaddoppio); finisce quando la palla cambia mano
+      // v1.30: raddoppia chi marca l'uomo meno pericoloso, non il più vicino (ia.js sceltaRaddoppio); finisce quando la palla cambia mano
       const b=sceltaRaddoppio(p.team,ball.holder);
       if(b){ p.team.doubleP=b; p.team.doubleSu=ball.holder; p.team.doubleUntil=game.time+RADDOPPIO.durata; annuncia('avviso','Raddoppio!',{p:b}); }
     }

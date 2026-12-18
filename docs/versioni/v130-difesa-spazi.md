@@ -1,0 +1,9 @@
+# v1.29 — difesa sulla diagonale, raddoppio di uno solo, spazi in attacco
+
+- **Richiesta** (Ale, 18/12): «i raddoppi non funzionano bene»; i difensori non devono inseguire in scia chi riceve in posizione 1 ma «tagliare rispetto alla diagonale immaginaria tra l'attaccante e la porta»; «soluzione definitiva alle ammucchiate», blocchi non insieme; «i 3 metri vanno bene».
+- **Marcatura**: il marcatore legge dove va il suo uomo (0,4 s avanti con la palla, 0,15 s senza); su chi porta palla verso la porta va nel punto della diagonale dove arriva prima, mai dietro (`MARCATURA`). Chi entra senza palla si segue come prima, così le entrate restano possibili.
+- **Raddoppio** (F, B del controller): raddoppia uno solo, chi marca l'uomo meno pericoloso entro 6,5 m (mai chi marca il portatore o il centroboa), tra palla e porta a tenaglia; finisce quando la palla cambia mano (`RADDOPPIO`). Prima il compagno più vicino nuotava sulla palla per 3,5 s.
+- **Spazi**: in parità chi non fa lo schema resta a 3 m da chi ha la palla e dai compagni (`SPAZI`); niente taglio con blocco mentre il centro ruota.
+- **Numeri** (8 partite ITA–HUN, `strumenti/sonda-difesa-numeri.mjs`, v1.28 → v1.29): difensore in scia di chi porta palla verso la porta 16,7% → 10,6%; mucchi (4+ entro 3 m dal portatore) 17,5% → 14,1%, 5+ 3,8% → 3,1%; entrate ricevute 50 → 44. Taratura 16 partite: gol 17,0 → 15,1 (reale 13,3), tiri 40,7 → 38,1 (33), espulsioni 12,8 → 14,1 (11), superiorità 49,8% → 44,6% (52%); 8 voci su 15 a posto come prima.
+- **Verifiche**: prova nuova `npm run difesa-spazi` (job numeri); in locale lint e le prove di difesa, attacco, schemi, boa, cambi, comandi e telecronaca. CI: da scrivere.
+- **Non fatto**: limite di due difensori vicino alla palla (nei mucchi restano soprattutto i marcatori degli attaccanti vicini); espulsioni e superiorità da riguardare con la taratura.

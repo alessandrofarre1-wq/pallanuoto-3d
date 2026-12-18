@@ -4,7 +4,7 @@
 // - a difesa schierata (palla entro 10 m dalla porta, possesso da almeno 4 s): attaccanti entro 7 m senza un difensore entro 2 m
 //   dalla parte della porta («liberi»), di questi quelli entro 5 m; doppie marcature (due difensori entro 1,6 m dallo stesso
 //   attaccante mentre un altro attaccante entro 7 m è libero); tre o più difensori entro 2,5 m dalla palla;
-// - (v1.29) 6v6 schierata, affollamento: giocatori di movimento delle due squadre entro 3 m dalla palla (cinque o più = mucchio),
+// - (v1.30) 6v6 schierata, affollamento: giocatori di movimento delle due squadre entro 3 m dalla palla (cinque o più = mucchio),
 //   compagni del portatore entro 3 m, difensori entro 3 m; portatore entro 8 m che nuota verso la porta (oltre 0,5 m/s) con il
 //   difensore più vicino non dalla parte della porta («in scia»); solo con la palla in mano a un attaccante; nei mucchi (4 o più) che cosa succede: palla al centroboa, blocco,
 //   taglio, compagno in appoggio, aiuto o raddoppio della difesa, oppure niente di voluto («altro»);

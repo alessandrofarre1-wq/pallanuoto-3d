@@ -65,7 +65,7 @@ export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
   // v1.16 (Ale 9/12): il computer non taglia e non blocca durante la transizione (contropiede, che finisce con la squadra schierata)
   if((!p.team.human||game.autoplay)&&p.team.contro)return false;
-  // v1.29 (Ale: «i blocchi che provocano le ammucchiate, di solito non vengono fatti insieme»): uno schema alla volta, niente taglio
+  // v1.30 (Ale: «i blocchi che provocano le ammucchiate, di solito non vengono fatti insieme»): uno schema alla volta, niente taglio
   // con blocco mentre il centro sta ruotando (falso centro)
   if((!p.team.human||game.autoplay)&&p.team.rotazioneCentro?.possT===game.possT)return false;
   if(p.isGK||p.excluded||p.uscendo||ball.holder===p||!paritaPiena(p.team)||p.team.players.some(q=>q!==p&&q.cut)) return false;
@@ -809,7 +809,7 @@ function aiutoDifensivo(p){
   if(t.players.some(d=>d!==p&&coperturaCambio(d,uomoDi(d),boa,h,uomoDi)))return null;
   return bersaglioAiuto(t,st,h);
 }
-// RADDOPPIO (v1.29, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
+// RADDOPPIO (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
 // l'altro lasciando 2 libero»; RADDOPPIO in taratura.js). Prima raddoppiava il compagno più vicino, chiunque marcasse, e nuotava dritto
 // sulla palla per 3,5 s. Ora raddoppia uno solo: chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla; mai il marcatore
 // del portatore o chi marca il centroboa). Si mette tra la palla e la porta e torna sul suo uomo appena la palla cambia mano.
@@ -837,19 +837,24 @@ function bersaglioRaddoppio(t,p){
   const lato=m?-(Math.sign((m.x-h.x)*-uz+(m.z-h.z)*ux)||1):1, R=RADDOPPIO;
   return {x:h.x+ux*R.davanti-uz*lato*R.lato,z:h.z+uz*R.davanti+ux*lato*R.lato,sprint:true,deciso:true};
 }
-// MARCATURA CHE ANTICIPA (v1.29, Ale: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi ... se un
+// MARCATURA CHE ANTICIPA (v1.30, Ale: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi ... se un
 // giocatore in posizione 1 riceve la palla i difensori non devono andargli dietro in scia ma devono tagliare rispetto alla diagonale
 // immaginaria tra l'attaccante e la porta»; MARCATURA in taratura.js). Prima il marcatore puntava dove il suo uomo era un attimo prima
-// (ritardo della Difesa) più 80 cm verso la porta: se l'uomo nuotava verso la porta quel punto restava dietro di lui. Ora legge anche
-// dove va: il riferimento è avanti di MARCATURA.lettura s nel suo nuoto (letto con lo stesso ritardo) e, se l'uomo va verso la porta, il marcatore punta al punto
-// della diagonale uomo-porta che raggiunge prima di lui (alla stessa distanza da tutti e due); se è già dietro, taglia dentro.
+// (ritardo della Difesa) più 80 cm verso la porta: se l'uomo nuotava verso la porta quel punto restava dietro di lui. Ora, su chi ha
+// la palla, legge anche dove va: visto partire il nuoto (dopo MARCATURA.reazione s) il riferimento è avanti di MARCATURA.lettura s e, se l'uomo porta palla
+// verso la porta, il marcatore punta al punto della diagonale uomo-porta che raggiunge prima di lui (alla stessa distanza da tutti e
+// due); se è già dietro, taglia dentro.
 function riferimentoMarcatura(p,att,ogx,pz){
-  const vx=p.lagVX||0,vz=p.lagVZ||0,M2=MARCATURA,conPalla=ball.holder===att,lt=conPalla?M2.lettura:M2.letturaSenzaPalla;
-  const ax=p.lagX+vx*lt,az=p.lagZ+vz*lt;      // nuoto letto in ritardo (partita.js)
+  const M2=MARCATURA,conPalla=ball.holder===att,avx=att.vx||0,avz=att.vz||0,av=Math.hypot(avx,avz);
+  // il marcatore vede partire il nuoto del suo uomo dopo «reazione» s (e di nuovo a ogni cambio di direzione); fermo o appena
+  // spostato si marca come prima (muro, tiro da fermo, scene ricollocate)
+  const nuota=conPalla&&av>=M2.verso,dx0=nuota?avx/av:0,dz0=nuota?avz/av:0;
+  if(!nuota||p.letturaUomo!==att||dx0*(p.letturaX||0)+dz0*(p.letturaZ||0)<0.7){p.letturaUomo=nuota?att:null;p.letturaX=dx0;p.letturaZ=dz0;p.letturaDa=game.time;}
+  const legge=nuota&&game.time-p.letturaDa>=M2.reazione,lt=legge?M2.lettura:0;
+  const ax=p.lagX+avx*lt,az=p.lagZ+avz*lt;      // dal riferimento in ritardo della sua Difesa, avanti nel nuoto
   const gx=ogx-ax,gz=pz-az,gl=Math.hypot(gx,gz)||1,ux=gx/gl,uz=gz/gl;
-  // il taglio sulla diagonale è su chi porta palla verso la porta; chi entra senza palla si segue sul lato porta come prima, così
-  // un'entrata fatta bene può ancora guadagnare mezzo corpo (con il taglio anche su di lui le entrate ricevute passavano da 50 a 16)
-  if(!conPalla||vx*ux+vz*uz<M2.verso)return {ax,az,avanti:0};
+  // solo su chi porta palla: chi entra senza palla si segue sul lato porta come prima (MARCATURA in taratura.js)
+  if(!legge||avx*ux+avz*uz<M2.verso)return {ax,az,avanti:0};
   const rx=p.x-ax,rz=p.z-az,davanti=rx*ux+rz*uz;
   const t=davanti>0.05?(rx*rx+rz*rz)/(2*davanti):M2.avanti;
   return {ax,az,avanti:clamp(t,0,Math.min(M2.avanti,Math.max(0,gl-M2.porta)))};
@@ -1060,12 +1065,13 @@ export function aiTarget(p){
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo
   return {x:-t.dir*FORM[p.i][0]*0.8, z:KICK_Z[p.i]*t.dir, sprint:true};   // palla contesa: ci si ferma a metà campo
 }
-// ORDINE E SPAZI (v1.29, Ale: «non è possibile che i giocatori si ammucchino sulla palla, nelle partite di pallanuoto c'è ordine ...
+// ORDINE E SPAZI (v1.30, Ale: «non è possibile che i giocatori si ammucchino sulla palla, nelle partite di pallanuoto c'è ordine ...
 // se non c'è spazio per muoversi non c'è azione. Tutti gli schemi per avere un esito positivo hanno bisogno di spazio»; «i 3 metri vanno
-// bene»; SPAZI in taratura.js). A uomini pari, ad attacco schierato, chi non fa lo schema in corso resta ad almeno SPAZI.compagni m da
-// chi ha la palla e da ogni compagno: il suo punto d'arrivo si allontana da chi è troppo vicino. Il corpo non si sposta d'ufficio.
-// Restano liberi di avvicinarsi chi ha la palla, chi la riceve, chi taglia o blocca, chi fa lo schema, chi va in appoggio chiesto e il
-// centroboa nella lotta. Prima nella sonda c'erano quattro o più giocatori entro 3 m dalla palla per il 22% del tempo schierato.
+// bene»; SPAZI in taratura.js). A uomini pari, ad attacco schierato, chi non fa lo schema in corso resta ad almeno SPAZI.portatore m da
+// chi ha la palla: il suo punto d'arrivo si allontana (mai nell'area). Il corpo non si sposta d'ufficio. Restano liberi di avvicinarsi
+// chi la riceve, chi taglia o blocca, chi fa lo schema, chi va in appoggio chiesto, il centroboa (tiene il suo posto) e, se chi ha la
+// palla è il centroboa o è contrastato, il compagno dello scarico. Anche 3 m tra tutti i compagni toglieva passaggi al centroboa
+// (prova attacco-parita: 3-4 su 65-85 contro 10 su 69).
 function liberoDiAvvicinarsi(p,t){
   if(ball.holder===p||p.cut||ball.state==='flight'&&ball.target===p||fight.active&&(fight.boa===p||fight.def===p))return true;
   const b=t.blocco;if(b&&b.possT===game.possT&&(b.chi===p||b.entrante===p))return true;
@@ -1073,23 +1079,17 @@ function liberoDiAvvicinarsi(p,t){
   return inSchema(p);
 }
 function spaziaAttacco(p,tg){
-  const t=p.team;
-  if(!tg||p.isGK||p===ctrl||game.possTeam!==t||t.contro||contropiede(t)||!paritaPiena(t)||liberoDiAvvicinarsi(p,t))return tg;
-  const R=SPAZI.compagni,gx=goalX(t),altri=t.players.filter(q=>q!==p&&!q.isGK&&!q.excluded&&!q.uscendo);
+  const t=p.team,h=ball.holder;
+  if(!tg||!h||h.team!==t||h===p||p.isGK||p===ctrl||game.possTeam!==t||t.contro||contropiede(t)||!paritaPiena(t)||p===centroAttacco(t)||
+    h===centroAttacco(t)||game.time<(h.pressatoUntil||0)||liberoDiAvvicinarsi(p,t))return tg;
+  const R=SPAZI.portatore,gx=goalX(t);
   const fuori=(x,z)=>{z=clamp(z,-HW+0.5,HW-0.5);if((gx-x)*t.dir<2.15&&Math.abs(z)<GW+2)x=gx-t.dir*2.15;return [x,z];};
-  const stretto=(x,z)=>altri.some(q=>Math.hypot(x-q.x,z-q.z)<R-0.02);
+  const stretto=(x,z)=>Math.hypot(x-h.x,z-h.z)<R-0.02;
   if(!stretto(tg.x,tg.z))return tg;
-  // prima si allontana da chi è troppo vicino; se restano due compagni stretti si cerca il punto libero più vicino al bersaglio
-  let x=tg.x,z=tg.z;
-  for(let k=0;k<4&&stretto(x,z);k++){
-    for(const q of altri){
-      let dx=x-q.x,dz=z-q.z,d=Math.hypot(dx,dz);
-      if(d>=R)continue;
-      if(d<0.05){dx=p.x-q.x;dz=p.z-q.z;d=Math.hypot(dx,dz);if(d<0.05){dx=0;dz=Math.sign(z)||1;d=1;}}
-      x=q.x+dx/d*R;z=q.z+dz/d*R;
-    }
-    [x,z]=fuori(x,z);
-  }
+  // si allontana da chi ha la palla lungo la stessa direzione; se il bordo o l'area lo riportano vicino, il punto libero più vicino
+  let dx=tg.x-h.x,dz=tg.z-h.z,d=Math.hypot(dx,dz);
+  if(d<0.05){dx=p.x-h.x;dz=p.z-h.z;d=Math.hypot(dx,dz);if(d<0.05){dx=0;dz=Math.sign(tg.z)||1;d=1;}}
+  let [x,z]=fuori(h.x+dx/d*R,h.z+dz/d*R);
   for(let r=0.5;r<=4&&stretto(x,z);r+=0.5)for(let i=0;i<16;i++){
     const [cx,cz]=fuori(tg.x+Math.cos(i*Math.PI/8)*r,tg.z+Math.sin(i*Math.PI/8)*r);
     if(!stretto(cx,cz)){x=cx;z=cz;break;}
