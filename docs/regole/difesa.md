@@ -7,15 +7,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Coordinamento v0.93 (`difesa-coordinata.js`, prova `npm run difesa-coordinata`): consegne a coppie anche vicino alla porta e senza `cut`; valutare entrambi i nuovi uomini, non solo il compagno più vicino al primo pericolo. Marcatore superato/lontano, guadagno reale e seconda minaccia copribile; permanenza 2,5 s. Non cambiare consegne di `ctrl`, né in entrata né in uscita; riservati anche il raddoppiante manuale e chi rallenta il portatore. Coordinate del corpo conservate; riferimento alla nuova identità aggiornato, niente inseguimento del vecchio bersaglio.
 - Un solo aiuto automatico di squadra, senza sommarlo a raddoppio manuale o copertura del cambio volante. Non sottrarre il marcatore alla boa o al portatore; un compagno semplicemente vicino non è una consegna. Concedere solo il perimetro lontano/lasciato dalla zona o, su pericolo urgente, l’ala larga sul lato debole. Usare anche la distanza reale dalla porta. Bersaglio ricalcolato sulle posizioni attuali durante il fallo ordinario; schema pressing/zona/M selezionato conservato.
 - Movimento difensivo v0.93: rientro e M dal posto dell’avversario assegnato, non dal vecchio indice del difensore. Uscente escluso dal rallentamento, incarico mantenuto brevemente se resta utile. Chi segue un avversario che nuota verso la porta usa il nuoto pieno anche a bersaglio vicino, e recupera in sprint se superato; nessun aumento di velocità. Nei movimenti tranquilli resta lo scivolamento.
-- Marcatura che anticipa (v1.29, Ale 18/12: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi
+- Marcatura che anticipa (v1.30, Ale 18/12: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi
   ... se un giocatore in posizione 1 riceve la palla i difensori non devono andargli dietro in scia ma devono tagliare rispetto alla
   diagonale immaginaria tra l'attaccante e la porta»; `MARCATURA`, `riferimentoMarcatura` in `ia.js`, prova `npm run difesa-spazi`).
-  Il marcatore vede il suo uomo con il ritardo della sua Difesa (posizione e ora anche nuoto, `lagVX/lagVZ` in `partita.js`) e lo
-  legge avanti nel suo nuoto: 0,4 s se ha la palla, 0,15 s se non ce l'ha. Se l'uomo porta palla verso la porta, il marcatore va nel
-  punto della diagonale uomo-porta dove arriva prima di lui (al massimo 3 m oltre l'uomo, mai a meno di 1,2 m dalla porta) e ci va
-  nuotando deciso; se è dietro taglia dentro invece di seguirlo in scia. Chi entra senza palla si segue sul lato porta come prima: con
-  il taglio anche su di lui le entrate ricevute passavano da 50 a 16 in 8 partite.
-- Raddoppio (v1.29, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
+  Il marcatore vede il suo uomo con il ritardo della sua Difesa, come prima. Se l'uomo ha la palla e nuota (almeno 0,5 m/s), dopo
+  0,3 s di reazione (di nuovo a ogni cambio di direzione) il marcatore lo legge 0,4 s avanti nel suo nuoto; se porta palla verso la
+  porta va nel punto della diagonale uomo-porta dove arriva prima di lui (al massimo 3 m oltre l'uomo, mai a meno di 1,2 m dalla
+  porta) e ci va nuotando deciso; se è dietro taglia dentro invece di seguirlo in scia. Fermo, o senza palla, si marca come prima:
+  con la lettura anche su chi entra senza palla le entrate ricevute passavano da 50 a 16 in 8 partite.
+- Raddoppio (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
   l'altro lasciando 2 libero»; `RADDOPPIO`, `sceltaRaddoppio`, `bersaglioRaddoppio`). Il comando di raddoppio di Ale (F, B del
   controller) non manda più il compagno più vicino a nuotare sulla palla per 3,5 s: raddoppia uno solo, chi marca l'uomo meno
   pericoloso entro 6,5 m (lontano dalla porta e dalla palla; mai il marcatore del portatore, chi marca il centroboa o il giocatore
