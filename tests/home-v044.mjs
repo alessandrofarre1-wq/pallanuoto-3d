@@ -78,7 +78,8 @@ try{
   assert.ok(await page.locator('#vComandi ul[data-per="touch"]').isHidden(),'desktop: le istruzioni touch sono nascoste');
   await page.locator('#vComandi ul[data-per="tastiera"] [data-dett="schemi"]').click();
   // v1.17 (spunto C): in campo solo gli schemi da chiamare e la difesa di emergenza; la tattica nella scheda Tattica
-  assert.match(await page.locator('#cmDett').textContent(),/Q schema A · W B · E C · 4 o R P.*Q prende la difesa di emergenza.*scheda Tattica/s,'tastiera: i dettagli degli schemi');
+  // v1.28: Q W E chiamano le tre chiamate mostrate a rotazione (non più A, B, C fissi), 4 o R il blocco
+  assert.match(await page.locator('#cmDett').textContent(),/Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.*Q prende la difesa di emergenza.*scheda Tattica/s,'tastiera: i dettagli degli schemi');
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#cmDett').isHidden(),'tastiera: Esc chiude i dettagli');
   await page.locator('#vComandi .cm-modi [data-modo="pad"]').click();
