@@ -86,7 +86,7 @@ function fermaOVola(){
 }
 // Le due squadre devono essere già ricollocate prima di ricostruire gli uomini.
 function riallineaRiferimenti(){
-  for(const p of allPlayers){const a=uomoDi(p);p.lagX=a.x;p.lagZ=a.z;if(p.tentativoPortiere)p.tentativoPortiere.attiva=false;}
+  for(const p of allPlayers){const a=uomoDi(p);p.lagX=a.x;p.lagZ=a.z;p.lagVX=p.lagVZ=0;if(p.tentativoPortiere)p.tentativoPortiere.attiva=false;}
   ball.tentativoPortiere=null;
 }
 // Un cambio fra i tempi può sostituire l'atleta dentro lo stesso posto.
@@ -195,7 +195,7 @@ export function reenter(p,keepPos){
   p.excluded=false; p.alPozzetto=false; p.puoRientrare=false;
   if(p.pf>=3) substitute(p);
   if(!keepPos){ p.x=ownGoalX(p.team)+p.team.dir*0.8; p.z=-HW+0.5; p.vx=p.vz=0; }      // dal pozzetto, appena dentro il campo
-  p.lagX=p.x; p.lagZ=p.z;
+  p.lagX=p.x; p.lagZ=p.z; p.lagVX=p.lagVZ=0;
   sceltaRientro(p);
 }
 export function substitute(p){   // terzo fallo personale: entra un cambio dalla panchina (art. 16.2)
@@ -275,7 +275,7 @@ export function setupPenalty(t,tiratore){    // tiro dai 5 metri
     if(q===s){ q.x=gx-t.dir*5; q.z=0; q.fx=t.dir; q.fz=0; }
     else if(q===ot.players[0]){ q.x=gx-t.dir*0.4; q.z=0; }
   }
-  const metti=(q,x,z)=>{ q.x=x; q.z=z; q.fx=t.dir; q.fz=0; q.lagX=q.x; q.lagZ=q.z; };
+  const metti=(q,x,z)=>{ q.x=x; q.z=z; q.fx=t.dir; q.fz=0; q.lagX=q.x; q.lagZ=q.z; q.lagVX=q.lagVZ=0; };
   // vicino al tiratore, sulla linea dei 6 metri: i difensori dentro (a 3 m), gli attaccanti fuori (a 3,95 m), uno per lato
   dVicini.forEach((q,k)=>metti(q,gx-t.dir*6,(k%2?-1:1)*(3+0.95*Math.floor(k/2)*2)));
   aVicini.forEach((q,k)=>metti(q,gx-t.dir*6,(k%2?-1:1)*(3.95+0.95*Math.floor(k/2)*2)));
