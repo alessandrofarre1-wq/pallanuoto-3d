@@ -546,14 +546,18 @@ export function doShoot(p,power,lob,aimZ,o){
   const inAzione=p.act && ball.holder===p && !p.freeThrow && !p.isGK && !gk.excluded;
   let variante=null,lettura=null;
   if(tiroTeso && inAzione && dPorta<=9){
-    lettura=finestraControtempo(gk,game.time,origine,gx,az,aimZ!=null);
+    lettura=finestraControtempo(gk,game.time,origine,gx,az,aimZ!=null,spd);
+    // Il movimento del portiere può liberare un palo ancora coperto da un difensore.
+    if(lettura && aimZ==null && lettura.az!==az && !laneClear(origine,gx,lettura.az,t,.7))lettura=null;
     if(lettura){
       az=lettura.az;
       if(lettura.variante==='controtempoRicaduta')ay=Math.max(ay,.70);
       variante=lettura.variante;
     }else if(!p.act.arrestoCarica && q.marcato<.35 && press>1.3 && power>=.4){
       const varco=miraSottoBraccio(gk,origine,gx,az,spd,aimZ!=null);
-      if(varco){az=varco.az; ay=varco.ay; variante='sottoBraccio';}
+      if(varco && (aimZ!=null || varco.az===az || laneClear(origine,gx,varco.az,t,.7))){
+        az=varco.az; ay=varco.ay; variante='sottoBraccio';
+      }
     }
   }
   // La carica ha già rallentato e ripreso: anche una conclusione bassa

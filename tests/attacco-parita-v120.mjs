@@ -5,7 +5,7 @@
 // 2. il centroboa girato fronte porta e contrastato di continuo scarica (prima aspettava la fine dei contrasti, fino a 16 s), in lotta
 //    e fuori dalla lotta;
 // 3. chi è marcato stretto senza passaggi non resta fermo: nuota con la palla verso il perimetro e il compagno vicino gli va incontro;
-// 4. dieci minuti di partita contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta
+// 4. il primo tempo e il secondo tempo di partita contro l'«Ale simulato» che sta addosso a chi ha la palla e contrasta ogni 1,2 s: nessuna palla tenuta
 //    troppo, meno passaggi 1-2/4-5, palla al centroboa, niente passaggi a chi è appena entrato ed è ancora lontano dalla porta.
 // Le scene sono preparate; tiri e passaggi li decide il computer.
 import assert from 'node:assert/strict';
@@ -18,6 +18,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const pagina=async seme=>{
   const pg=await browser.newPage({viewport:{width:844,height:390}}),errori=[];
   pg.on('pageerror',e=>errori.push(e.message));
+  pg.on('console',m=>{if(m.type()==='error')errori.push(m.text());});
   await pg.addInitScript(s=>{
     let seed=s,ora=0;
     window.__rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -171,8 +172,13 @@ try{
     };
     const tenute=[],passaggi=[];let tenuta=null,giro=B.revisioneTiro;
     const chiudi=()=>{if(tenuta){tenute.push({posto:tenuta.posto,durata:+(G.time-tenuta.t0).toFixed(2)});tenuta=null;}};
-    for(let i=0;i<60*secondi&&G.state!=='over';i++){
+    // La frequenza dei possessi si misura sul cronometro di gara. Il tempo
+    // della presentazione del gol e i fermi arbitrali non consumano possessi.
+    let giocati=0;
+    for(let i=0;i<60*secondi*3 && giocati+1e-7<secondi && G.state!=='over';i++){
+      const prima=G.clock, periodo=G.period;
       pilota();window.__passo();
+      if(G.period===periodo)giocati+=Math.max(0,prima-G.clock);
       G.menuTempi=null;if(G.state==='paused'&&G.motivoPausa){G.state=G.prevState;G.motivoPausa=null;}
       if(B.revisioneTiro!==giro){giro=B.revisioneTiro;const p=B.shooter;
         if(tenuta&&tenuta.p===p)chiudi();
@@ -184,13 +190,14 @@ try{
       if((!h||G.state!=='play')&&tenuta)chiudi();
     }
     chiudi();
-    return {tenute,passaggi,vicino:conT?vicinoT/conT:0,tocchi,gol:H.teams.map(t=>t.score)};
-  },600);
+    return {giocati,tenute,passaggi,vicino:conT?vicinoT/conT:0,tocchi,gol:H.teams.map(t=>t.score)};
+  },2*480);
+  assert.ok(partita.giocati>=2*480-1e-7,'raccolti i primi due tempi effettivi di gara');
   const T=partita.tenute,P=partita.passaggi,max=Math.max(...T.map(x=>x.durata));
   const pingpong=P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
   const centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
   const lunghe=T.filter(x=>x.durata>5);
-  console.log(`partita: Ale simulato addosso il ${(partita.vicino*100).toFixed(0)}% del tempo, ${partita.tocchi} contrasti; ${T.length} palle tenute (massimo ${max} s, oltre 5 s ${lunghe.length}: ${lunghe.map(x=>'pos '+x.posto+' '+x.durata+' s').join(', ')}); ${P.length} passaggi: 1-2/4-5 ${pingpong}, al centroboa ${centro}, a chi è appena entrato lontano ${lontani.length}; gol ${partita.gol.join('-')}`);
+  console.log(`partita (seme 57): ${partita.giocati.toFixed(1)} s effettivi; Ale simulato addosso il ${(partita.vicino*100).toFixed(0)}% del tempo, ${partita.tocchi} contrasti; ${T.length} palle tenute (massimo ${max} s, oltre 5 s ${lunghe.length}: ${lunghe.map(x=>'pos '+x.posto+' '+x.durata+' s').join(', ')}); ${P.length} passaggi: 1-2/4-5 ${pingpong}, al centroboa ${centro}, a chi è appena entrato lontano ${lontani.length}; gol ${partita.gol.join('-')}`);
   assert.ok(partita.tocchi>=50&&partita.vicino>.4,'l\'Ale simulato pressa davvero');
   // soglie dalla misura (10 minuti, seme 57): 82 palle tenute, massimo 4,35 s; 61 passaggi, 17 tra 1-2 e 4-5 (28%), 10 al centroboa.
   // Prima della v1.20, con la sonda (4 partite contro lo stesso pressing): massimo 16,2 s, 1-2/4-5 il 53%, al centroboa il 7%.

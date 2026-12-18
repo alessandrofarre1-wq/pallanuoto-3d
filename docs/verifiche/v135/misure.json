@@ -383,6 +383,7 @@
         "potenza": 1,
         "velocita": 25.05681839694071,
         "finte": 1,
+        "scivolamentoPortiere": 0.019385256659465444,
         "passo": 92,
         "tiratore": 4,
         "fronte": "play",
@@ -538,6 +539,7 @@
         "potenza": 1,
         "velocita": 24.997469053562536,
         "finte": 1,
+        "scivolamentoPortiere": 0.019714841272655825,
         "passo": 91,
         "tiratore": 4,
         "fronte": "play",
@@ -666,6 +668,7 @@
         "potenza": 1,
         "velocita": 25.00967313734647,
         "finte": 1,
+        "scivolamentoPortiere": 0.01971531889148781,
         "passo": 91,
         "tiratore": 4,
         "fronte": "play",
@@ -794,6 +797,7 @@
         "potenza": 0.8,
         "velocita": 20.773956911134945,
         "finte": 0,
+        "scivolamentoPortiere": -0.08685715057783427,
         "passo": 32,
         "tiratore": 11,
         "fronte": "play",
@@ -868,6 +872,7 @@
         "potenza": 0.4814814814814899,
         "velocita": 18.538715088612424,
         "finte": 0,
+        "scivolamentoPortiere": 0.017702830516142937,
         "passo": 43,
         "tiratore": 4,
         "fronte": "play",
@@ -942,6 +947,7 @@
         "potenza": 0.4814814814814899,
         "velocita": 18.98558661994798,
         "finte": 0,
+        "scivolamentoPortiere": 0,
         "passo": 43,
         "tiratore": 4,
         "fronte": "play",
@@ -1009,6 +1015,7 @@
         "potenza": 1,
         "velocita": 25.460346669773973,
         "finte": 1,
+        "scivolamentoPortiere": 0.03331400914072627,
         "passo": 85,
         "tiratore": 4,
         "fronte": "play",
@@ -1081,8 +1088,9 @@
         "carica": 0,
         "zMirata": -1.1635784969028244,
         "potenza": 0.8,
-        "velocita": 20.706513273959885,
+        "velocita": 20.70651327388925,
         "finte": 0,
+        "scivolamentoPortiere": 1.8711864406778984,
         "passo": 27,
         "tiratore": 11,
         "fronte": "play",
@@ -1092,7 +1100,7 @@
         ],
         "portiere": [
           -11.8,
-          -0.5391525423729115,
+          -0.1391525423729113,
           0
         ]
       },
@@ -1109,24 +1117,51 @@
             -0.98
           ],
           "manoDestra": [
-            -11.548,
-            0.779,
-            -0.891
+            -11.501,
+            0.631,
+            0.061
           ],
           "manoSinistra": [
-            -11.564,
-            0.779,
-            -1.089
+            -11.71,
+            0.768,
+            -0.944
           ],
           "gomitoDestro": [
-            -11.638,
-            0.536,
-            -0.705
+            -11.619,
+            0.339,
+            0.012
           ],
           "gomitoSinistro": [
-            -11.68,
-            0.505,
-            -1.204
+            -11.834,
+            0.473,
+            -0.941
+          ]
+        },
+        {
+          "palla": [
+            -11.579,
+            0.789,
+            -1.027
+          ],
+          "manoDestra": [
+            -11.463,
+            0.648,
+            0.004
+          ],
+          "manoSinistra": [
+            -11.72,
+            0.776,
+            -0.903
+          ],
+          "gomitoDestro": [
+            -11.584,
+            0.356,
+            -0.036
+          ],
+          "gomitoSinistro": [
+            -11.863,
+            0.497,
+            -0.96
           ]
         }
       ],
@@ -1153,20 +1188,21 @@
         "variante": "controtempoRicaduta",
         "gesto": "shot",
         "carica": 0,
-        "zMirata": 1.1157951304641613,
+        "zMirata": 1.1158367839980543,
         "potenza": 0.4814814814814638,
-        "velocita": 18.61932609361487,
+        "velocita": 18.619419036428354,
         "finte": 0,
+        "scivolamentoPortiere": 0.020483118388887084,
         "passo": 43,
         "tiratore": 4,
         "fronte": "play",
         "da": [
-          6.097146172760355,
-          0.016838716871723093
+          6.0971491074950475,
+          0.016839202547449424
         ],
         "portiere": [
           11.8,
-          0.0021508568507345783,
+          0.002150927855990223,
           0
         ]
       },
@@ -1179,7 +1215,7 @@
         {
           "palla": [
             11.252,
-            0.786,
+            0.785,
             0.923
           ],
           "manoDestra": [
@@ -1199,7 +1235,7 @@
           ],
           "gomitoSinistro": [
             11.822,
-            0.477,
+            0.476,
             1.007
           ]
         },
@@ -1226,7 +1262,7 @@
           ],
           "gomitoSinistro": [
             11.839,
-            0.496,
+            0.495,
             1.015
           ]
         }
@@ -1256,8 +1292,9 @@
         "carica": 0.11,
         "zMirata": -1.1099621202233405,
         "potenza": 0.8,
-        "velocita": 21.131427907144662,
+        "velocita": 21.13137494115312,
         "finte": 1,
+        "scivolamentoPortiere": -0.09753938405928642,
         "passo": 80,
         "tiratore": 11,
         "fronte": "play",
@@ -1280,7 +1317,7 @@
         {
           "palla": [
             -10.224,
-            0.835,
+            0.836,
             -0.959
           ],
           "manoDestra": [
@@ -1318,7 +1355,7 @@
           "manoSinistra": [
             -10.986,
             0.698,
-            -0.55
+            -0.549
           ],
           "gomitoDestro": [
             -10.366,
@@ -1361,7 +1398,7 @@
         {
           "palla": [
             -11.168,
-            0.762,
+            0.763,
             -1.022
           ],
           "manoDestra": [
@@ -1406,6 +1443,162 @@
           "riserve": 0,
           "chiamate": 67,
           "triangoli": 148144,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "palo-ancora-coperto",
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 1.2673556496070233,
+        "potenza": 0.8,
+        "velocita": 20.75576387362046,
+        "finte": 0,
+        "scivolamentoPortiere": 1.8711864406778966,
+        "passo": 27,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -6.855122929201505,
+          -0.22837308971442216
+        ],
+        "portiere": [
+          -11.8,
+          -0.5391525423729115,
+          0
+        ]
+      },
+      "esito": "gol",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": "GOL",
+      "passaggio": [
+        {
+          "palla": [
+            -11.433,
+            0.802,
+            0.924
+          ],
+          "manoDestra": [
+            -12.037,
+            0.666,
+            0.565
+          ],
+          "manoSinistra": [
+            -11.433,
+            0.648,
+            -0.601
+          ],
+          "gomitoDestro": [
+            -12.023,
+            0.446,
+            0.334
+          ],
+          "gomitoSinistro": [
+            -11.558,
+            0.356,
+            -0.578
+          ]
+        },
+        {
+          "palla": [
+            -11.732,
+            0.778,
+            1.02
+          ],
+          "manoDestra": [
+            -12.092,
+            0.728,
+            0.576
+          ],
+          "manoSinistra": [
+            -11.419,
+            0.663,
+            -0.483
+          ],
+          "gomitoDestro": [
+            -12.082,
+            0.488,
+            0.366
+          ],
+          "gomitoSinistro": [
+            -11.546,
+            0.371,
+            -0.475
+          ]
+        },
+        {
+          "palla": [
+            -12.03,
+            0.753,
+            1.116
+          ],
+          "manoDestra": [
+            -12.096,
+            0.763,
+            0.507
+          ],
+          "manoSinistra": [
+            -11.396,
+            0.674,
+            -0.382
+          ],
+          "gomitoDestro": [
+            -12.169,
+            0.474,
+            0.394
+          ],
+          "gomitoSinistro": [
+            -11.524,
+            0.382,
+            -0.389
+          ]
+        },
+        {
+          "palla": [
+            -12.325,
+            0.725,
+            1.211
+          ],
+          "manoDestra": [
+            -12.061,
+            0.765,
+            0.412
+          ],
+          "manoSinistra": [
+            -11.345,
+            0.681,
+            -0.31
+          ],
+          "gomitoDestro": [
+            -12.2,
+            0.481,
+            0.368
+          ],
+          "gomitoSinistro": [
+            -11.471,
+            0.388,
+            -0.333
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "palo-ancora-coperto-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 148628,
+          "corpi": 14
+        },
+        {
+          "nome": "palo-ancora-coperto-passaggio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 148604,
           "corpi": 14
         }
       ]

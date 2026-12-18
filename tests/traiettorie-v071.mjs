@@ -130,5 +130,33 @@ for(const r of [.10,.50]){
   assert.equal(ball.rimbalzo,r<.2);
   assert.equal(!!ball.tracciaSottoBraccio,r>=.2);
 }
+// Un difensore sul nuovo corridoio conserva la mira originale automatica.
+// Nella stessa disposizione, il giocatore può ancora mirare a quel palo.
+for(const dir of [-1,1]){
+  teams[0].dir=dir;teams[1].dir=-dir;caso=.5;game.time+=1;
+  Object.assign(p,{x:4.5*dir,z:0,fx:dir,fz:0,ballW:[4.5*dir,1.2,0],freeThrow:false});
+  Object.assign(gk,{x:11.8*dir,z:-.04,vz:1.8,fx:-dir,fz:0});
+  const lancia=(aim=null)=>{p.act={kind:'shot',t:.3};p.stamina=1;ball.holder=p;tiro.doShoot(p,.7,false,aim);};
+  lancia();
+  assert.equal(ball.varianteTiro,'controtempoLato');
+  assert(ball.crossZ<0,'con entrambi i pali liberi sfrutta il movimento laterale');
+  const difensore={team:teams[1],x:9*dir,z:-.6,stunUntil:0};
+  teams[1].players.push(difensore);lancia();
+  assert.equal(ball.varianteTiro,null);
+  assert(ball.crossZ>0,'con il muro sul nuovo corridoio conserva il lato libero');
+  lancia(-.85);
+  assert.equal(ball.varianteTiro,'controtempoLato');
+  assert.equal(ball.crossZ,-.85*1.28,'il difensore non devia la levetta del giocatore');
+  teams[1].players.pop();
+  Object.assign(p,{x:7*dir,ballW:[7*dir,.8,0]});
+  Object.assign(gk,{x:12*dir,z:-.01,vz:0});
+  lancia();assert.equal(ball.varianteTiro,'sottoBraccio');
+  const zSotto=ball.crossZ;
+  Object.assign(difensore,{x:10*dir,z:(3/5.5)*zSotto-.61});
+  teams[1].players.push(difensore);lancia();
+  assert.equal(ball.varianteTiro,null,'il giocatore di movimento copre il nuovo corridoio sotto il braccio');
+  assert(ball.crossZ>zSotto,'resta il bersaglio ordinario più esterno');
+  teams[1].players.pop();
+}
 console.log(JSON.stringify(misure,null,2));
 console.log('PASS traiettorie v071: 22 scene/42 voli Rapier, spin/mira/reset di doShoot, preparazione CPU e comando umano');

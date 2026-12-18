@@ -21,17 +21,23 @@ for(const dir of [-1,1]){
     osservaScivolamento(g,1);
     g.z=.021*lato;
     osservaScivolamento(g,1.02);
-    const scelta=finestraControtempo(g,1.02,origine,gx,.85*lato,false);
+    const scelta=finestraControtempo(g,1.02,origine,gx,.85*lato,false,20);
     assert.equal(scelta.variante,'controtempoLato');
     assert.equal(Math.sign(scelta.az),-lato,'mira dietro lo spostamento reale con vz nullo');
-    assert.equal(finestraControtempo(g,1.02,origine,gx,.85*lato,true),null,'rispetta una mira manuale contraria alla variante');
-    assert.equal(finestraControtempo(g,1.02,origine,gx,-.85*lato,true).az,-.85*lato);
+    assert.equal(finestraControtempo(g,1.02,origine,gx,.85*lato,true,20),null,'rispetta una mira manuale contraria alla variante');
+    assert.equal(finestraControtempo(g,1.02,origine,gx,-.85*lato,true,20).az,-.85*lato);
+
+    // Il portiere si sposta, ma resta davanti al palo che lascia: il lato
+    // originario è ancora più aperto del controtempo quando arriverà la palla.
+    const rientra={...g,z:-.85*lato,vz:lato};
+    assert.equal(finestraControtempo(rientra,2,origine,gx,.98*lato,false,20),null);
+    assert.equal(finestraControtempo(rientra,2,origine,gx,-1.37*lato,true,20).az,-1.37*lato,'un tiratore può comunque scegliere manualmente quel palo');
 
     g.z=0;g.saltoFinta=3;
-    assert.equal(finestraControtempo(g,3.15,origine,gx,lato,true),null);
-    assert.equal(finestraControtempo(g,3+.75*FINTA_DIETRO.aria,origine,gx,.79*lato,true).variante,'controtempoRicaduta');
-    assert.equal(finestraControtempo(g,3+.75*FINTA_DIETRO.aria,origine,gx,.79*lato,true).az,.79*lato);
-    assert.equal(finestraControtempo(g,4,origine,gx,lato,true),null);
+    assert.equal(finestraControtempo(g,3.15,origine,gx,lato,true,20),null);
+    assert.equal(finestraControtempo(g,3+.75*FINTA_DIETRO.aria,origine,gx,.79*lato,true,20).variante,'controtempoRicaduta');
+    assert.equal(finestraControtempo(g,3+.75*FINTA_DIETRO.aria,origine,gx,.79*lato,true,20).az,.79*lato);
+    assert.equal(finestraControtempo(g,4,origine,gx,lato,true,20),null);
     delete g.saltoFinta;
 
     const mira=miraSottoBraccio(g,origine,gx,.85*lato,20,true);

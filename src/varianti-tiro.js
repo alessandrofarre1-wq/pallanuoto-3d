@@ -3,7 +3,7 @@ import { G, GH, GW, HL } from './costanti.js';
 import { P } from './fisica-palla/parametri.js';
 import { contattoPortiere } from './contatto-portiere.js';
 import { creaAttesaPortiere } from './parata-portiere.js';
-import { FINTA_DIETRO } from './taratura.js';
+import { FINTA_DIETRO, PARATA_PORTIERE } from './taratura.js';
 
 const r = P.raggioUrti;
 const latoBraccio = [
@@ -36,15 +36,23 @@ export function osservaScivolamento(gk, ora) {
   m.z = gk.z; m.t = ora;
 }
 
-export function finestraControtempo(gk, ora, origine, gx, az, miraManuale) {
+export function finestraControtempo(gk, ora, origine, gx, az, miraManuale, velocita) {
   const u = (gk.x - origine.x)/(gx - origine.x);
   if (!(u > 0 && u < 1)) return null;
   const campione = movimenti.get(gk);
   const vz = campione?.scheda===gk.scheda && campione?.t===ora ? campione.vz : (gk.vz||0);
   if (Math.abs(vz) > .55) {
     const lato = -Math.sign(vz);
-    const bersaglio = miraManuale ? az : lato * Math.max(.96, Math.abs(az));
-    if ((origine.z + u*(bersaglio-origine.z) - gk.z)*lato > .31) {
+    const bersaglio = miraManuale || az*lato>0 ? az : -az;
+    const linea = origine.z + u*(az-origine.z);
+    const alternativa = origine.z + u*(bersaglio-origine.z);
+    // Un portiere che sta tornando al centro può ancora coprire bene il palo
+    // che lascia. Proiettiamo il moto soltanto durante la breve fase di reazione.
+    const volo = u*Math.hypot(gx-origine.x,bersaglio-origine.z)/velocita;
+    const orizzonte = Math.min(volo,PARATA_PORTIERE.reazioneMin+PARATA_PORTIERE.reazioneRiflessi);
+    const previsto = Math.max(-GW, Math.min(GW,gk.z+vz*orizzonte));
+    const apreSpazio = bersaglio===az || Math.abs(alternativa-previsto)>Math.abs(linea-previsto)+r;
+    if ((alternativa-gk.z)*lato > .31 && apreSpazio) {
       return {variante:'controtempoLato', az:bersaglio, lato};
     }
   }

@@ -18,7 +18,7 @@ let browser;
 
 function installa({foto,riserva}){
   const H=window.__pallanuoto, {game,ball,renderer:R}=H;
-  let acquisisci=false, squadra, p, gk, scatto, numero=0;
+  let acquisisci=false, squadra, p, gk, scatto, numero=0, zPortierePrecedente;
   let lancio, esito, immagini, budget, attesa, passaggio, alRitmo=false, confermato=false, testoGol;
   H.cronaca.ascoltatori.push((tipo,testo,n)=>{if(tipo==='gol')testoGol=n.dettaglio;});
   const draw=R.render.bind(R);
@@ -29,12 +29,15 @@ function installa({foto,riserva}){
   function passo(disegna=false){
     acquisisci=disegna; H.senzaDisegno=!disegna;
     const aveva=ball.holder===p, prima=p?.act;
+    // Il rilascio usa lo spostamento dell’ultimo passo completato: la simulazione cambia il portiere già in questo frame.
+    const scivolamentoPortiere=(gk.z-zPortierePrecedente)*60;
+    zPortierePrecedente=gk.z;
     window.__frame(); scatto++;
     if(lancio && ball.sottoBraccioConfermato)confermato=true;
     if(aveva&&ball.holder!==p&&ball.shooter===p&&!lancio){
       lancio={variante:ball.varianteTiro||null,gesto:prima?.kind,carica:prima?.arrestoCarica||0,
         zMirata:ball.crossZ,potenza:ball.shotPower,velocita:Math.hypot(ball.vx,ball.vy,ball.vz),finte:p.fakeCount,
-        passo:scatto,tiratore:p.uid,fronte:game.state,da:[p.x,p.z],portiere:[gk.x,gk.z,gk.vz]};
+        scivolamentoPortiere,passo:scatto,tiratore:p.uid,fronte:game.state,da:[p.x,p.z],portiere:[gk.x,gk.z,gk.vz]};
     }
     if(lancio&&!esito){
       const sagoma=ball.tentativoPortiere?.sfere;
@@ -62,7 +65,7 @@ function installa({foto,riserva}){
     budget.push({nome,riserve,chiamate:c.calls,triangoli:c.triangles,corpi:H.allPlayers.filter(x=>x.mesh?.corpo).length});
     if(immagine&&foto) immagini[nome]=R.domElement.toDataURL('image/webp',.94).split(',')[1];
   }
-  function prepara({indice=0,periodo=2,clock=110,a=2,b=2,d=5,lato=0,portiereZ=0,seme=135,coperto=false}={}){
+  function prepara({indice=0,periodo=2,clock=110,a=2,b=2,d=5,lato=0,portiereZ=0,seme=135,coperto=false,latoCopertura=.72}={}){
     window.__seme(seme); window.__pad.axes[1]=0; document.activeElement?.blur(); H.replay.azzeraReplay();
     numero++; squadra=H.teams[indice]; p=squadra.players[4]; gk=H.teams[1-indice].players[0];
     const verso=squadra.dir;
@@ -81,8 +84,8 @@ function installa({foto,riserva}){
         qte:null,shootNext:false,decideT:99,pesca:null,pescaDi:null,girata:null});
     }
     Object.assign(p,{x:(12.5-d)*verso,z:lato,stunUntil:0});
-    Object.assign(gk,{z:portiereZ,stunUntil:0});
-    if(coperto)Object.assign(gk.team.players[5],{x:(12.5-2.1)*verso,z:lato+.72});
+    Object.assign(gk,{z:portiereZ,stunUntil:0}); zPortierePrecedente=gk.z;
+    if(coperto)Object.assign(gk.team.players[5],{x:(12.5-2.1)*verso,z:lato+latoCopertura});
     H.regole.giveBall(p); H.__setCtrl(indice===0?p:H.teams[0].players[5]);
     p.decideT=99; game.possT=game.time-5;
     Object.assign(ball,{inRete:false,inUscita:false,contattoPortiere:null,shooter:null,afterShot:false,daTiro:false,
@@ -267,13 +270,14 @@ try{
     {nome:'sotto-mano-gol',d:5.7,lato:-.7,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio'},
     {nome:'sotto-braccio-gol',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio'},
     {nome:'gol-fuori-dal-braccio',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:23508,caricata:true,variante:'sottoBraccio'},
-    {nome:'sotto-braccio-cpu',d:5.5,indice:1,cpu:true,coperto:true,pali:true,seme:4654,semeCpu:525,variante:'sottoBraccio'},
+    {nome:'sotto-braccio-cpu',d:5.5,indice:1,cpu:true,coperto:true,latoCopertura:-.92,pali:true,seme:4654,semeCpu:525,variante:'sottoBraccio'},
     {nome:'sotto-braccio-respinto',d:5.8,indice:0,leva:.55,coperto:true,pali:true,seme:179,variante:'sottoBraccio'},
     {nome:'tiro-ordinario',d:8,indice:0,variante:null},
     {nome:'fuori-ritmo',d:7.8,indice:0,ritmo:true,leva:.70,variante:'controtempoRitmo'},
-    {nome:'lato-lasciato',d:5.7,indice:1,cpu:true,portiereZ:-1.35,coperto:true,semeCpu:1111,variante:'controtempoLato'},
+    {nome:'lato-lasciato',d:5.7,indice:1,cpu:true,portiereZ:-.95,coperto:true,semeCpu:1111,variante:'controtempoLato'},
     {nome:'ricaduta',d:6.4,indice:0,leva:.70,ricaduta:true,coperto:true,variante:'controtempoRicaduta'},
     {nome:'cpu-fuori-ritmo',d:7.8,indice:1,cpu:true,ritmo:true,semeCpu:109,variante:'controtempoRitmo'},
+    {nome:'palo-ancora-coperto',d:5.7,indice:1,cpu:true,portiereZ:-1.35,coperto:true,semeCpu:1111,variante:null},
   ]){
     await page.evaluate(s=>window.__situazioni.ingressoTiro(s),s);
     if(!s.cpu){
@@ -285,6 +289,9 @@ try{
     console.log(s.nome,JSON.stringify(r.lancio),r.esito,r.confermato,r.testoGol);
     assert(r.lancio&&r.esito,'rilascio e conseguenza in '+s.nome);
     assert.equal(r.lancio.variante,s.variante,s.nome);
+    if(s.nome==='lato-lasciato'||s.nome==='palo-ancora-coperto')assert(r.lancio.scivolamentoPortiere>.55,'il portiere si sta spostando verso destra al rilascio');
+    if(s.nome==='lato-lasciato')assert(r.lancio.zMirata<0,'il tiro va sul lato lasciato');
+    if(s.nome==='palo-ancora-coperto')assert(r.lancio.zMirata>0,'il computer conserva il bersaglio libero opposto');
     if(s.ritmo)assert(r.alRitmo&&r.lancio.carica===.11&&r.lancio.finte>=1);
     if(s.nome==='sotto-braccio-gol'||s.nome==='sotto-mano-gol'){
       assert.equal(r.esito,'gol');assert(r.confermato);assert.equal(r.firma,'SOTTO BRACCIO');
