@@ -12,6 +12,7 @@ globalThis.window=globalThis;
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 const H=await import('../src/palla.js');
 const { ALZATA }=await import('../src/costanti.js');
+const { FINTE, scegliFinta, stileFinta }=await import('../src/finte.js');
 const DT=1/240,misure=[];
 function misura(o,profilo){
   const B={x:o.x,y:o.y,z:o.z,...H.velocitaDiLancio(o.x,o.y,o.z,profilo.tx,profilo.ty,profilo.tz,profilo.t,profilo.giri)};
@@ -61,10 +62,10 @@ for(const dir of [1,-1]){
 // niente grafica, ma launch/velocitaDiLancio, errori e azioni restano reali.
 const sorgente=await readFile(new URL('../src/tiri.js',import.meta.url),'utf8');
 const corpo=sorgente.replace(/^import .*;.*\n/gm,'').replace(/^export \{.*\};.*\n/gm,'').replace(/\bexport /g,'');
-const ball={},game={time:10,state:'play',penalty:null},teams=[{idx:0,dir:1,human:true,short:'ITA',players:[]},{idx:1,dir:-1,short:'HUN',players:[]}],allPlayers=[];
+const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{idx:0,dir:1,human:true,short:'ITA',players:[]},{idx:1,dir:-1,short:'HUN',players:[]}],allPlayers=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
-const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,
+const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,

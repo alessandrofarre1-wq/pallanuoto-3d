@@ -125,37 +125,37 @@ const misuraFinte = (forme, quante, tieni = false) => pg.evaluate(({ forme, quan
     if (tieni) H.game.shot = 20;      // v1.11: il possesso della scena (20 s) non scade durante la misura lunga
     window.__salta(1);
     const a = p.act, V = p.giuntiVista;
-    if (a?.kind === 'fake' && a !== ultimo) { if (cur) out.push(cur); ultimo = a; cur = { gomito: 0, lato: 0, lato0: null, diLato: !!p.fintaLatoGesto }; if (forme) window.__formaFinta = formaForzata(out.length + 1); }
+    if (a?.kind === 'fake' && a !== ultimo) { if (cur) out.push(cur); ultimo = a; cur = { stile: a.stileFinta, piegato: a.piegato, gomito: null, lato: 0, lato0: null, diLato: !!p.fintaLatoGesto }; if (forme) window.__formaFinta = formaForzata(out.length + 1); }
     if (cur && a === ultimo && V) {
-      const g = gomito(V), dx = V.hR[0] - V.sR[0], dz = V.hR[2] - V.sR[2], l = -dx * p.fz + dz * p.fx;
+      const dx = V.hR[0] - V.sR[0], dz = V.hR[2] - V.sR[2], l = -dx * p.fz + dz * p.fx;
       if (cur.lato0 === null) cur.lato0 = l;
-      cur.gomito = Math.max(cur.gomito, g); cur.lato = Math.max(cur.lato, Math.abs(l - cur.lato0));      // quanto la mano va di lato dalla carica
+      // Primo fotogramma al culmine dell'accenno. L'ingresso può ancora avere
+      // il gomito disteso della finta precedente, soprattutto nella mista.
+      if (cur.gomito === null && a.done) cur.gomito = Math.round(gomito(V));
+      cur.lato = Math.max(cur.lato, Math.abs(l - cur.lato0));      // quanto la mano va di lato dalla carica
     }
   }
   window.__formaFinta = null;
-  return out.map(f => ({ gomito: Math.round(f.gomito), lato: +f.lato.toFixed(2), diLato: f.diLato }));
+  return out.map(f => ({ stile:f.stile, piegato:f.piegato, gomito: f.gomito, lato: +f.lato.toFixed(2), diLato: f.diLato }));
 }, { forme, quante, tieni });
 await prepara(0, true, 'raffica');
 await pg.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })); });
 const forzate = await misuraFinte(FORME, 4);
 await pg.evaluate(() => { window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown' })); });
 const [dl, ps, ds, pl] = forzate;
-prova(forzate.length === 4 && Math.min(dl.gomito, ds.gomito) >= Math.max(ps.gomito, pl.gomito) + 20,
+prova(forzate.length === 4 && forzate.every(f => Number.isFinite(f.gomito)) && Math.min(dl.gomito, ds.gomito) >= Math.max(ps.gomito, pl.gomito) + 20,
   `disegno: braccio dritto disteso, piegato raccolto (gomito: dritto ${dl.gomito}° e ${ds.gomito}°, piegato ${ps.gomito}° e ${pl.gomito}°)`);
 prova(forzate.length === 4 && forzate.every(f => f.diLato) && dl.lato >= ds.lato + 0.04 && pl.lato >= ps.lato + 0.04,
   `disegno: la finta di lato larga va più verso il palo della stretta (mano di lato: dritto ${dl.lato} contro ${ds.lato} m, piegato ${pl.lato} contro ${ps.lato} m)`);
-// v1.11: la regola degli 85 su 100 vale per gli stili senza braccio fisso: la finta «a raffica» ora tiene sempre il braccio del giocatore
-// (decisione v1.11, `braccioFisso`); qui la mezza finta, la più vicina alla raffica di prima (stretta e veloce, braccio piegato 40 su 100)
-await prepara(0, true, 'mezza');
+// Il repertorio della mista comprende due accenni successivi con il braccio
+// aperto e raccolto. Misura le ossa per il gesto realmente scelto dal gioco.
+await prepara(0, true, 'mista');
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })));
-// v0.90: 20 finte (prima 12): ogni giocatore usa il suo braccio 85 volte su 100 (marchio di fabbrica, v0.87), con 12 finte l'altro
-// braccio poteva mancare per caso (con 20 la probabilità scende da 14 a 4 su 100). v1.11: 30 finte (meno di 1 su 100): con la mezza
-// finta le prime 18 sono uscite tutte con il braccio del giocatore (0,85 alla diciottesima: circa 5 volte su 100), anche nella v1.09
-const scelte = await misuraFinte(null, 30, true);
+const scelte = await misuraFinte(null, 10, true);
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
-const gomiti = scelte.map(f => f.gomito);
-prova(scelte.length >= 10 && gomiti.some(g => g >= 125) && gomiti.some(g => g <= 112),
-  `disegno: nelle finte scelte dal gioco ci sono braccio dritto e piegato (gomito ${gomiti.join(', ')}°)`);
+const miste = scelte.filter(f => f.stile === 'mista' && Number.isFinite(f.gomito));
+prova(scelte.length === 10 && miste.some(f => f.piegato && f.gomito <= 112) && miste.some(f => !f.piegato && f.gomito >= 125),
+  `disegno: gomito alla fine dell'accenno nelle finte miste scelte dal gioco (${miste.map(f => (f.piegato ? 'raccolta ' : 'larga ') + f.gomito + '°').join(', ')})`);
 
 prova(!errori.length, 'nessun errore nella pagina' + (errori.length ? ': ' + errori.slice(0, 2).join(' | ') : ''));
 await browser.close(); await new Promise(r => server.httpServer.close(r));
