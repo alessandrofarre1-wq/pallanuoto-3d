@@ -1067,24 +1067,51 @@ function chiudiFinta(p,f,dGoal){
 // e poi aspettava FINTA_RITMO.attesa e una nuova decisione, che spesso diventava un passaggio). Il tiro è quello del suo seguito.
 function fintaNellaCarica(p,power){
   const F=FINTA_CARICA, t=p.team, peso=F.motivi[p.motivoTiro]||0;
-  if(p.isGK||p.fakeCount||game.penalty===p||!peso||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return false;
+  if(p.isGK||p.fakeCount||p.freeThrow||game.penalty===p||!peso||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return false;
   const gx=goalX(t), dGoal=Math.hypot(gx-p.x,p.z);
   if(dGoal>F.lontano||pianoAttacco(t).chiusura<F.tempo||diSchiena(shotKind(p))) return false;
   for(const o of other(t).players) if(!o.excluded&&!o.isGK&&dist(o,p)<F.spazio) return false;
   const ax=gx-p.x, az=-p.z, l=Math.hypot(ax,az)||1;
   if(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))>F.giro) return false;
   if(rnd()>=(F.quota[stileFinta(p.scheda)]??0)*peso) return false;
-  const f=fintaDi(p);
-  if(startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p))===false) return false;      // startAct dice solo il rifiuto (false)
-  const a=p.act, ritorno=a.recupero-a.ferma;
-  a.combo=true;
-  a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{
-    const carica=Math.max(F.tiro,ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
-    if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta}));
-    if(f.seguito==='lob'&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')) return palombella(p,null);
-    return startAct(p,shotKind(p),carica,()=>doShoot(p,power,false,null));
-  } };
-  p.tiriConFinta=(p.tiriConFinta||0)+1;      // per le sonde
+  // Solo un muro ancora in posizione giustifica altri due accenni.
+  // Se concede la linea o perde l'equilibrio sfruttiamo subito il vantaggio.
+  function continuaSerie(){
+    if(p.fakeUntil>game.time||p.pressatoUntil>game.time||pianoAttacco(t).chiusura<F.tempo) return false;
+    const avversari=other(t).players;
+    if(avversari.some(q=>!q.excluded&&!q.uscendo&&!q.isGK&&dist(q,p)<F.spazio)) return false;
+    return avversari.some(q=>{
+      if(q.isGK||q.excluded||q.uscendo||q.biteUntil>game.time||q.stunUntil>game.time) return false;
+      const dx=q.x-p.x, dz=q.z-p.z, avanti=(dx*ax+dz*az)/l, lato=Math.abs(dx*az-dz*ax)/l;
+      return avanti>0&&avanti<F.muroAvanti&&lato<F.muroLato;
+    });
+  }
+  function accenna(rimaste){
+    const wind=fintaDi(p).wind*(0.8+rnd()*0.4);
+    let prosegue=false;
+    if(startAct(p,'fake',wind,()=>{
+      doFake(p);
+      prosegue=p.act===a&&rimaste>0&&continuaSerie();
+      if(prosegue) a.poi.dopo=a.recupero;
+    })===false) return false;
+    const a=p.act, f=fintaDi(p), ritorno=a.recupero-a.ferma;
+    a.combo=true;
+    a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{
+      if(p===ctrl||p.freeThrow||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return;
+      if(prosegue&&continuaSerie()){
+        accenna(rimaste-1);
+        return;
+      }
+      const carica=Math.max(F.tiro,ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
+      if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta}));
+      if(f.seguito==='lob'&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')) return palombella(p,null);
+      return startAct(p,shotKind(p),carica,()=>doShoot(p,power,false,null));
+    } };
+    return true;
+  }
+  const tripla=pianoAttacco(t).chiusura>=F.tempoSerie&&continuaSerie();
+  if(!accenna(tripla?2:0)) return false;
+  p.tiriConFinta=(p.tiriConFinta||0)+1;
   return true;
 }
 // ALZA E TIRA (v1.13, spunto G di Ale, ALZA_TIRA in taratura.js): con il tiro libero di un fallo semplice da fuori i 6 m, appena
@@ -1490,7 +1517,6 @@ export function aiCarrier(p,dt){
   if(t.timeouts>0 && !t.human && t.vuoleTimeout && timeout(t)){ t.vuoleTimeout=false; t.parzialeSubito=0; return; }
   if(t.timeouts>0 && !t.human && rnd()<0.25){ let st=0,n=0; for(const q of t.players){ if(!q.isGK&&!q.excluded){ st+=q.stamina; n++; } } if(n&&st/n<0.3&&timeout(t)) return; }
   if(p.shootNext){ p.shootNext=false; if(dGoal<9&&!ft){ const f=fintaDi(p);
-      if((p.fakeCount||0)<f.max&&piano.chiusura>RA.chiusura&&rnd()<0.42){ p.shootNext=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
       p.motivoTiro='dopo finta'; chiudiFinta(p,f,dGoal); return; } }
   const gk=other(t).players[0];
   const aim=-Math.sign(gk.z||(rnd()-0.5))*(0.9+rnd()*0.4);
@@ -1532,7 +1558,7 @@ export function aiCarrier(p,dt){
       // poi si tira, oppure si finta e si scarica»): fino a tre, dopo la finta quasi una volta su due la palla va al compagno che si è
       // liberato («finta e scarico»). Prima la finta separata veniva per prima, e la finta nella carica restava quasi senza occasioni.
       aiShoot(p,0.55+rnd()*0.45,false,()=>{ const f=fintaDi(p);
-        if(!((p.fakeCount||0)<f.max && piano.chiusura>5 && rnd()<(p.fakeCount?0.4:0.5))) return false;
+        if(p.fakeCount||piano.chiusura<=5||rnd()>=0.5) return false;
         p.motivoTiro=null; p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return true; });
       return;
     }
@@ -1558,7 +1584,7 @@ export function aiCarrier(p,dt){
       const m=bestPassTarget(p);
       if(m&&Math.hypot(gx-m.x,m.z)<dGoal-1&&openness(m)>=OCCASIONE_PALESE.largo.spazio){ aiPass(p,m); return; }
       const f=fintaDi(p);
-      if((p.fakeCount||0)<f.max&&piano.chiusura>RA.chiusura){ p.fakeUsed=true; p.shootNext=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
+      if(!p.fakeCount&&piano.chiusura>RA.chiusura){ p.fakeUsed=true; p.shootNext=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
       p.motivoTiro='libero'; aiShoot(p,0.6+rnd()*0.35,false); return;
     }
     const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }

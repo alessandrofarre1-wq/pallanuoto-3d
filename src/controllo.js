@@ -23,7 +23,7 @@ let tiroTenuto=null, desktopPass=null;
 function annullaTiroTenuto(){
   if(tiroTenuto){
     const p=tiroTenuto.p;
-    if(p.act===tiroTenuto.act) p.act=null;
+    if(p.act===tiroTenuto.act||!p.act){p.act=null;p.fintaPronto=0;}
     p.charging=false; p.chargeT=0;
   }
   tiroTenuto=null;
@@ -79,7 +79,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
       prossimaFinta:game.time+TIRO_COMANDO.primaFinta,act:null,
       // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
       alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time};
-    p.act=null;p.charging=true;p.chargeT=0;p.mira0=0;
+    p.act=null;p.fintaPronto=0;p.charging=true;p.chargeT=0;p.mira0=0;
   }
   if(!tiroTenuto)return false;
   if(tiroTenuto.p!==p)return false;

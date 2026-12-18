@@ -44,7 +44,7 @@ const finta = (umano, forma) => pg.evaluate(({ umano, forma }) => {
   const p = A.players[4], gx = 12.5 * A.dir; p.scheda = { ...p.scheda, finta: 'larga' }; p.mano = 'D';
   const tieni = () => { p.x = gx - A.dir * 6; p.z = 0; p.fx = A.dir; p.fz = 0; p.vx = p.vz = 0; p.oriz = 0; p.decideT = 99; p.stunUntil = 0; if (B.holder !== p) H.regole.giveBall(p); };
   tieni(); p.fintaPronto = 0; if (umano) H.__setCtrl(p); for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
-  window.__formaFinta = forma; Object.assign(p, { fakeCount: 0, ultimoLatoFinta: 0 });
+  window.__formaFinta = { stile: 'larga', ...forma }; Object.assign(p, { fakeCount: 0, ultimoLatoFinta: 0 });
   const C = p.mesh.corpo, presa = C.prese.D, testa = C.ossa.testa, q = presa.quaternion.clone(), vp = presa.position.clone(), vt = presa.position.clone();
   const misura = fase => {
     presa.getWorldPosition(vp); testa.getWorldPosition(vt); presa.getWorldQuaternion(q);

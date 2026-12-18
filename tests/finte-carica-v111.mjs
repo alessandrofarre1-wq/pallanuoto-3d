@@ -154,6 +154,45 @@ prova(fine.kind === 'fake' && fine.combo && fine.rilascio === 'shot' && fine.oro
 const sirena = await fineAzione(2.2, 1.8);
 prova(sirena.kind && sirena.kind !== 'fake' && sirena.rilascio === 'shot', `fine azione con 2,2 s (sirena): tiro senza finta (${sirena.kind})`);
 
+// Il tiratore legge il muro durante il ritorno. Il solo input controllato,
+// oltre alle posizioni, è l'esito del tentativo difensivo di abboccare.
+async function serieControMuro(esito) {
+  await prepara(1, false, 'raffica');
+  return pg.evaluate(esito => {
+    const H = window.__pallanuoto, p = H.teams[1].players[4], muro = H.teams[0].players[3], g = H.game;
+    const posiziona = () => {
+      muro.x = p.x + 2.2 * p.team.dir; muro.z = p.z; muro.vx = muro.vz = 0;
+    };
+    posiziona();
+    Object.assign(muro, { biteUntil: 0, stunUntil: 0, tackleCD: 99 });
+    Object.assign(g, { shot: 16, clock: 60, period: 1 });
+    p.fakeUntil = 0; p.motivoTiro = 'pazienza';
+    window.__rndFisso = 0.01;
+    H.prova.aiShoot(p, 0.8, false);
+    window.__rndFisso = esito === 'abbocca' ? 0.01 : 0.99;
+    const gesti = [];
+    let precedente = null;
+    for (let i = 0; i < 250; i++) {
+      if (p.act && p.act !== precedente) {
+        gesti.push(p.act.stileFinta || p.act.kind); precedente = p.act;
+        if (p.act.kind !== 'fake') break;
+      }
+      posiziona();
+      if (esito === 'manca tempo' && p.fakeCount > 0) g.shot = 2.4;
+      window.__salta(1);
+    }
+    window.__rndFisso = undefined;
+    return gesti;
+  }, esito);
+}
+const tripla = await serieControMuro('tiene');
+prova(tripla.length === 4 && tripla[0] === 'raffica' && tripla[1] === 'larga' && ['shot','polso'].includes(tripla[3]),
+  `contro un muro ancora in posizione il computer cambia gesto e tira dopo tre finte (${tripla.join(' → ')})`);
+for (const esito of ['abbocca', 'manca tempo']) {
+  const singola = await serieControMuro(esito);
+  prova(singola.length === 2 && singola[0] === 'raffica' && singola[1] === 'polso', `${esito}: conclusione dopo la prima finta (${singola.join(' → ')})`);
+}
+
 // 3. STILI
 const SQUADRE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/dati/squadre.json'), 'utf8')).squadre;
 const codici = (Array.isArray(SQUADRE) ? SQUADRE.map(s => s.codice || s.id) : Object.keys(SQUADRE)).filter(Boolean);
@@ -176,14 +215,16 @@ prova(stili.larga && stili.raffica >= 0.8 && stili.dietro,
 await prepara(1, false, 'mista');
 const mista = await pg.evaluate(() => {
   const H = window.__pallanuoto, p = H.teams[1].players[4], forme = [];
-  for (let k = 0; k < 4; k++) {
-    H.prova.startAct(p, 'fake', 0.16, () => H.regole && null); const a = p.act; forme.push({ largo: +a.largo.toFixed(2), piegato: a.piegato });
+  for (let k = 0; k < 3; k++) {
+    H.prova.startAct(p, 'fake', 0.16, () => H.regole && null); const a = p.act; forme.push({ stile: a.stileFinta, largo: +a.largo.toFixed(2), piegato: a.piegato });
     p.fakeCount = (p.fakeCount || 0) + 1; p.act = null;
   }
   return forme;
 });
-prova(mista.every((f, i) => i === 0 || f.piegato !== mista[i - 1].piegato && Math.abs(f.largo - mista[i - 1].largo) > 0.4) && mista.every(f => f.piegato === f.largo < 0.5),
-  `mista: alterna larga a braccio teso e stretta a braccio piegato (${mista.map(f => `${f.largo} ${f.piegato ? 'piegato' : 'teso'}`).join(' → ')})`);
+const [prima, seconda, terza] = mista;
+prova(prima.stile === 'mista' && seconda.stile === 'mista' && seconda.piegato !== prima.piegato &&
+  Math.abs(seconda.largo - prima.largo) > 0.4 && [prima, seconda].every(f => f.piegato === (f.largo < 0.5)) && terza.stile === 'polsoTeso',
+  `mista: alterna i due bracci, poi sceglie la variante personale (${mista.map(f => f.stile + ' ' + f.largo).join(' → ')})`);
 await prepara(1, false, 'polsoTeso');
 // come finte-v087: il giocatore resta fermo e dritto (oriz 0) a ogni fotogramma; mano e palmo dalle ossa disegnate
 const polso = await pg.evaluate(() => {

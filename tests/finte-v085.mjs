@@ -118,12 +118,14 @@ const misuraFinte = (forme, quante, tieni = false) => pg.evaluate(({ forme, quan
   const H = window.__pallanuoto, p = H.teams[0].players[4], out = []; let ultimo = null, cur = null;
   const gomito = V => { const u = [0, 1, 2].map(k => V.eR[k] - V.sR[k]), w = [0, 1, 2].map(k => V.hR[k] - V.eR[k]);
     const c = (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / Math.hypot(...u) / Math.hypot(...w); return 180 - Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; };
-  if (forme) window.__formaFinta = forme[0];
+  // Confrontiamo l’effetto dell’ampiezza sullo stesso gesto del repertorio.
+  const formaForzata = i => ({ stile: p.scheda.finta, ...forme[i % forme.length] });
+  if (forme) window.__formaFinta = formaForzata(0);
   for (let i = 0; i < 60 * 45 && out.length < quante; i++) {
     if (tieni) H.game.shot = 20;      // v1.11: il possesso della scena (20 s) non scade durante la misura lunga
     window.__salta(1);
     const a = p.act, V = p.giuntiVista;
-    if (a?.kind === 'fake' && a !== ultimo) { if (cur) out.push(cur); ultimo = a; cur = { gomito: 0, lato: 0, lato0: null, diLato: !!p.fintaLatoGesto }; if (forme) window.__formaFinta = forme[(out.length + 1) % forme.length]; }
+    if (a?.kind === 'fake' && a !== ultimo) { if (cur) out.push(cur); ultimo = a; cur = { gomito: 0, lato: 0, lato0: null, diLato: !!p.fintaLatoGesto }; if (forme) window.__formaFinta = formaForzata(out.length + 1); }
     if (cur && a === ultimo && V) {
       const g = gomito(V), dx = V.hR[0] - V.sR[0], dz = V.hR[2] - V.sR[2], l = -dx * p.fz + dz * p.fx;
       if (cur.lato0 === null) cur.lato0 = l;

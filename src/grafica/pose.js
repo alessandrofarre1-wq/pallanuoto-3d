@@ -1,4 +1,4 @@
-import { FINTA_FIRMA, FINTA_LATO, abitudine, fintaDi, firmaFinta } from '../finte.js';
+import { FINTE, FINTA_FIRMA, abitudine, firmaFinta, stileFinta } from '../finte.js';
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, VIS, clamp, dist, rndGrafica } from '../costanti.js';
@@ -19,6 +19,7 @@ import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
+import { gestoFintaVista } from './finta-vista.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 import { lottaViva } from './lotta-vista.js';
@@ -390,14 +391,7 @@ export const ACCOMPAGNA={ shot:[0.54,0.20,-0.08], torsione:[0.50,0.18,-0.20], po
 // passaggio di lato (v0.63): quota dell'angolo verso il compagno fatta girando il busto (opposto = dalla parte opposta al braccio che
 // passa, stesso = dalla sua parte), giro massimo del busto e della testa (rad)
 export const PASSAGGIO_VISTA={ opposto:0.7, stesso:0.35, max:1.1, testa:1.3 };
-// FORMA DELLA FINTA (v0.85, Ale: «movimenti stretti e veloci o più ampi e lenti e con il braccio teso o piegato»). La larghezza e i
-// tempi li decide il gioco a ogni finta (a.largo, tiri.js startAct, FINTA_AMPIEZZA in taratura.js); qui solo il disegno, con il caso
-// della grafica per il braccio. Braccio dritto: il braccio si distende, verso l'alto nella stretta («dritto», arco corto) e verso la
-// porta nell'ampia («dritto2», arco lungo); piegato: il gomito resta piegato e l'avambraccio spinge la mano di «piegato» (× 0,7-1,3 con
-// la larghezza) davanti alla carica, al massimo a «raggio» dalla spalla (gomito a circa 90°). L'ampia gira di più il busto (torsione
-// × 0,75-1,25) e nella finta di lato, da destra verso sinistra, porta il braccio più in là (FINTA_LATO.gesto × 0,55-1,45); a braccio
-// piegato la mano, vicina alla testa, si sposta anche di lato di «latoPiegato» × (0,5 + larghezza) metri.
-export const FINTA_FORMA={ dritto:[0.04,0.60,0.06], dritto2:[0.26,0.56,0.04], piegato:[0.16,0.05,0.03], raggio:0.43, latoPiegato:0.1 };
+// La forma è scelta una volta per gesto. La traiettoria si costruisce in finta-vista.js.
 const formeFinta=new WeakMap();      // una forma per ogni gesto di finta (la memoria è del disegno, non del giocatore)
 export function formaFinta(p,a){
   let f=formeFinta.get(a); if(f) return f;
@@ -405,11 +399,16 @@ export function formaFinta(p,a){
   // forma scelta a mano (la larghezza vale anche per i tempi, tiri.js)
   const forzata=typeof window!=='undefined'?window.__formaFinta:null;
   // v0.87: il braccio è quello del marchio di fabbrica del giocatore (firmaFinta), FINTA_FIRMA.braccio volte su 100
-  const mio=firmaFinta(p.scheda).piegato, st=fintaDi(p);
+  const mio=firmaFinta(p.scheda).piegato;
+  const st=FINTE[a.stileFinta||stileFinta(p.scheda)]||FINTE.larga;
   // v1.11: la finta mista decide il braccio a ogni finta nel gioco (a.piegato: piegato nella stretta, teso nella larga); quella di solo
   // polso resta sempre a braccio teso; negli stili descritti da Ale (braccioFisso: larga, a raffica, dietro la testa) il braccio del
   // marchio di fabbrica vale in ogni finta
-  f={ largo:a.largo??forzata?.largo??0.5, piegato:forzata?forzata.piegato:st.soloPolso?false:a.piegato??(st.braccioFisso||rndGrafica()<FINTA_FIRMA.braccio?mio:!mio) };
+  const piegato=forzata?.piegato??(st.soloPolso?false:a.piegato??(st.braccioFisso||rndGrafica()<FINTA_FIRMA.braccio?mio:!mio));
+  // Fissato all'avvio: se il portatore ruota di profilo durante la finta,
+  // la mano continua verso lo stesso lato del suo corpo.
+  const verso=Math.sign((p.fintaLatoGesto||0)*p.fx)*(p.mano==='S'?-1:1);
+  f={ largo:a.largo??forzata?.largo??.5, piegato, verso };
   formeFinta.set(a,f); return f;
 }
 // ricezione (v0.63): chi aspetta un passaggio gira la testa verso la palla in volo, fino a RICEZIONE_TESTA rad
@@ -472,10 +471,19 @@ const CARICA_VISTA={
 const ultimeFinte=new WeakMap();
 function attoDisegnato(p,hold){
   const a=attoVista(p,hold);
-  if(a?.kind==='fake'){ ultimeFinte.set(p,a); return a; }
-  if(a||!hold||p.charging) return a;
-  const f=ultimeFinte.get(p);
-  return f&&game.state==='play'&&game.time<(p.fintaPronto||0)&&(p.oriz||0)<0.3?f:null;
+  if(!hold||game.state!=='play'||p.act&&p.act.kind!=='fake') {
+    ultimeFinte.delete(p);
+    return a?.kind==='fake'?null:a;
+  }
+  const ultima=ultimeFinte.get(p);
+  if(a){
+    if(ultima?.atto!==a)ultimeFinte.set(p,{atto:a,scheda:p.scheda,numero:p.num,ricevuto:p.ricevutoT});
+    return a;
+  }
+  const stessaPresa=ultima&&ultima.scheda===p.scheda&&ultima.numero===p.num&&ultima.ricevuto===p.ricevutoT;
+  if(stessaPresa&&p.fintaPronto>0&&(p.charging||game.time<p.fintaPronto)&&(p.oriz||0)<.3)return ultima.atto;
+  ultimeFinte.delete(p);
+  return null;
 }
 // ESULTANZA del marcatore: secondi dal suo gol finché la regia non rimette le squadre a metà campo (placeHalves azzera inRete e
 // shooter), altrimenti null. Con il corpo vero la posa è quella registrata (v1.04, esultanza-registrata.js).
@@ -483,7 +491,7 @@ function tempoEsultanza(p,hold){
   return !hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
-function articolaVista(p,J,T,t,gestoVista,dt){
+function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
   // Copie: i palmi smussati della posa originale non diventano stato della nuova animazione.
@@ -542,7 +550,6 @@ function articolaVista(p,J,T,t,gestoVista,dt){
       braccio(s,mano,hint,palmo,recupera?-0.10+0.12*(-sn):0.12+0.22*sn,e);
     }
   }
-  const a=attoDisegnato(p,hold);
   const kind=a?.kind||(p.charging?shotKind(p):null), th=kind?(THROW[kind]||THROW.shot):null;
   // v1.09: nel gesto con la palla protetta la rotazione della protezione si scioglie fino al rilascio (residuoProtezioneVista), per
   // tutto il gesto: prima valeva solo sotto 0,7 di assetto e un passaggio che partiva da mezzo disteso la perdeva in un fotogramma
@@ -671,15 +678,15 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     }
     return V;
   }
-  // v0.87 (Ale: la finta va «avanti e indietro»): nel ritorno braccio e busto rifanno la strada al contrario fino alla posa caricata
-  // (MANO_FINTA.ritorno del recupero), dove restano finché non parte il gesto dopo; prima tornavano alla palla tenuta, con il palmo
-  // in giù e la palla davanti al viso. Niente chiusura del tiro nella finta (chiudeV = 0).
-  const finta=kind==='fake', ritorno=finta?ease(clamp(chiude/MANO_FINTA.ritorno,0,1)):0, chiudeV=finta?0:chiude;
-  const busto=ease(clamp((volo-0.02)/0.70,0,1))*(1-ritorno);
-  const braccioK=ease(clamp((volo-0.14)/0.86,0,1))*(1-ritorno), polso=ease(clamp((volo-0.62)/0.38,0,1));
+  const finta=kind==='fake'&&a, chiudeV=finta?0:chiude;
+  const ff=finta?formaFinta(p,a):null;
+  const stile=finta?(a.stileFinta||stileFinta(p.scheda)):null, fp=finta?(FINTE[stile]||FINTE.larga):null;
+  const caricata=mix3(HOLD_VISTA,fp?fp.vista:CARICA_VISTA[kind]||CARICA_VISTA.shot,carica);
+  const gestoFinta=finta?gestoFintaVista(stile,ff,a,caricata):null;
+  const busto=finta?gestoFinta.fase:ease(clamp((volo-0.02)/0.70,0,1));
+  const braccioK=finta?gestoFinta.fase:ease(clamp((volo-0.14)/0.86,0,1)), polso=ease(clamp((volo-0.62)/0.38,0,1));
   const rientra=ease(clamp((chiudeV-0.55)/0.45,0,1));
-  const ff=kind==='fake'&&a?formaFinta(p,a):null;      // v0.85: finta larga o stretta, braccio piegato o dritto (FINTA_FORMA)
-  const base0=kind==='fake'?-0.84*(fintaDi(p).torsione)*(ff?0.75+0.5*ff.largo:1):kind==='shot'||kind==='torsione'?-0.84:kind==='beduina'||kind==='rovesciata'?0.72:kind==='sciarpa'?-0.72:th.tw0;
+  const base0=finta?-.42*fp.torsione:kind==='shot'||kind==='torsione'?-.84:kind==='beduina'||kind==='rovesciata'?.72:kind==='sciarpa'?-.72:th.tw0;
   const base1=kind==='shot'?0.48:kind==='torsione'?0.72:th.tw1;
   // PASSAGGIO DI LATO (v0.63, foglio a tre lati): verso il compagno il busto gira (di più se il passaggio va dalla parte opposta al
   // braccio, dove prima l'avambraccio passava davanti al viso e la mano finiva sulla faccia), la testa lo guarda e la mano lo segue
@@ -694,7 +701,13 @@ function articolaVista(p,J,T,t,gestoVista,dt){
   }
   // v0.99: beduina e sciarpa hanno una loro linea del tempo (schiena-vista.js): busto, braccio, palmo e polso coordinati
   const sv=gestoSchiena(kind)?posaSchiena(kind,th,faseSchiena(p,a,game.time)):null;
-  const twist=sv?sv.twist*lato:((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
+  if(finta) {
+    T.fintaTorace=gestoFinta.torace*lato;
+    T.fintaPolsoTeso=!!fp.soloPolso;
+    T.fintaPolsoTesoFase=gestoFinta.fase;
+    T.testaGiro=gestoFinta.sguardo*lato;
+  }
+  const twist=finta?base0*carica*lato+T.fintaTorace:sv?sv.twist*lato:((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
   const centro=mix3(V.sL,V.sR,0.5), mezzo=Math.hypot(V.sR[0]-V.sL[0],V.sR[2]-V.sL[2])/2;
   for(const s of [1,-1]){
     const spalla=V[s>0?'sR':'sL'];
@@ -715,8 +728,7 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     rilascio=rilascio.map(v=>v*d);
   }
   // finta personale (finte.js): ogni giocatore ha il suo gesto (larga, a raffica, di polso, mezza, di bomba, di spalla)
-  const fp=kind==='fake'?fintaDi(p):null;
-  if(fp&&fp.alza){ const su=fp.alza*carica*(1-chiudeV); for(const k of ['head','chest','sR','sL']) V[k][1]+=su; }
+  if(fp&&fp.alza){ const su=fp.alza*gestoFinta.fase; for(const k of ['head','chest','sR','sL']) V[k][1]+=su; }
   // TIRO DA FUORI (v0.61, Mandić e Varga nei video di Ale): chi tira forte da lontano esce dall'acqua molto di più, quasi fino ai
   // fianchi, in circa 0,4 s. Solo il corpo disegnato: la palla parte sempre da p.ballW (il raccordo di render.js unisce i due).
   if((kind==='shot'||kind==='torsione')&&a){
@@ -725,14 +737,7 @@ function articolaVista(p,J,T,t,gestoVista,dt){
     if(su>0) for(const j of JK) V[j][1]+=su;
     T.alzataTiro=k;      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
-  const caricata=mix3(HOLD_VISTA,fp?fp.vista:CARICA_VISTA[kind]||CARICA_VISTA.shot,carica);
-  if(ff){
-    if(ff.piegato){      // braccio piegato: l'avambraccio spinge la mano avanti, il gomito resta piegato
-      const k=0.7+0.6*ff.largo; rilascio=add3(caricata,FINTA_FORMA.piegato.map(v=>v*k));
-      const r=Math.hypot(...rilascio); if(r>FINTA_FORMA.raggio) rilascio=rilascio.map(v=>v*FINTA_FORMA.raggio/r);
-    } else rilascio=mix3(FINTA_FORMA.dritto,FINTA_FORMA.dritto2,ff.largo);      // braccio dritto verso la porta
-  }
-  let off=tt>=0&&a&&kind!=='fake'
+  let off=finta?gestoFinta.mano:tt>=0&&a
     ? frustaVista(gestoVista.off,caricata,rilascio,ACCOMPAGNA[kind]||th.F,tt,fr)
     : mix3(caricata,rilascio,braccioK);
   // gomito in fuori e un po' indietro durante la carica (prima indietro e in alto: con la mano davanti il braccio si girava
@@ -749,18 +754,8 @@ function articolaVista(p,J,T,t,gestoVista,dt){
   // della finta di lato): al cielo dietro, in avanti sopra, in giù davanti con la palla attaccata sotto
   // v1.11: nella finta di solo polso il braccio resta teso e il polso va dal vassoio (palmo al cielo, piegato indietro) alla palla
   // attaccata sotto la mano (palmo in giù) e torna, con il gesto della finta invece che con la posizione della mano
-  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])):null;
+  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])+gestoFinta.polso):null;
   if(manoFinta) n=manoFinta.n;
-  // finta di lato (v0.59, Varga): il braccio va verso il palo scelto, non dritto alla porta
-  if(kind==='fake'&&p.fintaLatoGesto){
-    // v0.87: il braccio va di lato nella preparazione di questa finta e torna al centro nel ritorno (prima: con la carica, che dalla
-    // seconda finta è già piena, e quindi di colpo)
-    const quanto=ease(clamp(a.t/Math.max(a.wind,0.05),0,1))*(1-ritorno);
-    const la=p.fintaLatoGesto*p.fx*lato, ang=Math.sign(la)*FINTA_LATO.gesto*(ff?0.55+0.9*ff.largo:1)*quanto, c=Math.cos(ang),s=Math.sin(ang);
-    const ruota=v=>[v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c];
-    off=ruota(off); hint=ruota(hint); n=ruota(n);
-    if(ff?.piegato) off[2]+=Math.sign(la)*FINTA_FORMA.latoPiegato*(0.5+ff.largo)*quanto;
-  }
   if(kind==='pass'&&a?.aim){
     // il braccio punta al compagno fino al rientro (prima tornava dritto già nell'accompagnamento e attraversava la faccia)
     const ang=angPass*carica*(1-rientra), c=Math.cos(ang),s=Math.sin(ang);
@@ -882,10 +877,11 @@ export function updateRig(p,dt,t){
   // e girato (v0.51, video e diagnosi di Ale su iPhone: corpo contro moto fino al 35% dopo i replay).
   R.g.position.set(p.x,0,p.z); R.g.rotation.set(0,Math.atan2(-p.fz,p.fx),0);
   const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
-  const gestoVista=preparaGestoVista(p,attoDisegnato(p,ball.holder===p),ball.holder===p,game.time,dt,t,resetVista);
+  const atto=attoDisegnato(p,ball.holder===p);
+  const gestoVista=preparaGestoVista(p,atto,ball.holder===p,game.time,dt,t,resetVista);
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
-  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt),T,t,dt);
+  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt,atto),T,t,dt);
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
   const Jv=parataCondivisa?vista:raccordaGestoVista(gestoVista,vista,T);
   // BRACCIA SENZA SCATTI (v0.56, Ale: «i passaggi sembrano calamitati»): le pose aggiunte solo nel disegno (palla protetta, palla in

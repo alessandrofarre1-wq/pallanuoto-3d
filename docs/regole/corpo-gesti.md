@@ -83,6 +83,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   (stile ± 0,25; a ogni finta ± 0,1) e il suo braccio (85 volte su 100). Stile e marchio non dipendono dal numero di calottina. La
   scheda del giocatore mostra «Finta larga · da destra a sinistra · braccio teso». Prova `npm run finte-mano`, foglio `npm run
   finte-mano-foglio`.
+- Finte v1.27. Ogni atleta ha una firma e uno o due gesti complementari. La scelta considera spazio, tempo e numero di accenni già fatti nel possesso. Nella larga la mano percorre un arco verso il palo, nella raffica il gomito resta piegato, nella mista si alternano i due gesti. Dietro la testa il braccio accenna il tiro e la palla si ferma brevemente. A braccio teso il polso porta il palmo dal cielo verso l’acqua. Restano anche finta di polso, mezza finta, bomba e spalla. TIRO tenuto ripete gli accenni e il rilascio avvia il tiro dalla posa corrente.
 - Finte v1.11 (Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «chi finta in modo lento e con
   movimenti larghi [...] chi finta solo di polso con il braccio teso»; `FINTA_CARICA`, `FINTA_DIETRO`, `CARICHE` in `taratura.js`).
   FINTA NELLA CARICA (`fintaNellaCarica` in `ia.js`, `a.poi` in `updateActs`): il computer che ha deciso di tirare dal perimetro con

@@ -16,11 +16,13 @@ const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',p
 await server.listen();
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined);
 const browser=await chromium.launch({executablePath,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const errori=[],violazioni=[],scene=[],rilasciPrecoci=[];
+const errori=[],violazioni=[],scene=[],rilasciPrecoci=[],serieLibere=[];
 try{
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   page.on('pageerror',e=>errori.push(e.message));
   await page.addInitScript(()=>{
+    let seme=47;
+    window.__rnd=()=>{seme=(Math.imul(seme,1664525)+1013904223)>>>0;return seme/4294967296;};
     let ora=0;
     performance.now=()=>ora;
     window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
@@ -50,12 +52,11 @@ try{
       window.__pad.buttons.forEach(b=>{b.pressed=false;b.value=0;});window.__pad.axes=[0,0];
       document.activeElement?.blur();document.querySelector('#menu').style.display='none';
       const time=100+ ++scena*20;
-      // v0.85: a ogni finta il disegno sceglie una forma (larga o stretta, braccio dritto o piegato: grafica/pose.js FINTA_FORMA).
-      // Avvio e cicli caricati si confrontano a parità di forma: ogni scena ne usa una, a rotazione, e ogni stile le prova tutte e quattro.
-      // v0.86: anche il lato è fisso nella scena (in partita ogni finta va di lato 65 volte su 100, a caso): con una prima finta avanti
-      // e i due cicli di lato il confronto mescolava due gesti diversi e la prova falliva a caso. Larga, polso e bomba avanti e
-      // indietro, raffica, mezza e spalla di lato: ogni forma con i due lati.
-      window.__formaFinta={...[{largo:.9,piegato:false},{largo:.1,piegato:true},{largo:.1,piegato:false},{largo:.9,piegato:true}][scena%4],
+      // Le quattro forme forzate coprono il comportamento storico dei primi sei stili.
+      // Mista, dietro la testa e solo polso devono invece usare il gesto personale reale.
+      const personale=['mista','dietro','polsoTeso'].includes(stile);
+      window.__formaFinta=personale?{stile}:{stile,
+        ...[{largo:.9,piegato:false},{largo:.1,piegato:true},{largo:.1,piegato:false},{largo:.9,piegato:true}][scena%4],
         lato:((scena-1)>>2)%2};
       Object.assign(H.game,{state:'play',autoplay:false,time,clock:180,shot:28,period:1,after:null,
         fermoFallo:null,penalty:null,rigoriFinali:null,possTeam:H.teams[0],possT:time,passaggi:0,cambiLiberi:false});
@@ -84,7 +85,8 @@ try{
       for(const [n,o] of Object.entries(bones))rot[n]=o.getWorldQuaternion(new Q()).premultiply(rig).normalize().toArray();
       const v=O['mano'+s].getWorldPosition(new V());R.g.worldToLocal(v);
       const dita=C.mani?.find(m=>m.lato===s)?.dita.flatMap(d=>d.ossa.map(o=>o.quaternion.toArray()))||[];
-      return {rot,mano:v.toArray(),dita,heading:Math.atan2(p.fz,p.fx),carica:p.chargeT};
+      const presa=C.prese[s], palmo=C.normaliPrese[s].clone().applyQuaternion(presa.getWorldQuaternion(new Q())).normalize();
+      return {rot,mano:v.toArray(),dita,palmoY:palmo.y,heading:Math.atan2(p.fz,p.fx),carica:p.chargeT};
     },ciclo(campioni){
       const maxPasso={anca:0,torso:0,braccio:0,avambraccio:0,mano:0},percorso={anca:0,torso:0};
       let passoMano=0,escursioneMano=0,escursioneBraccio=0,ditaMaxDelta=0,ditaMaxPasso=0;
@@ -104,7 +106,9 @@ try{
         }
         passoMano=Math.max(passoMano,distanza(a.mano,campioni[i-1].mano));
       }
-      return {frames:campioni.length,maxPasso,percorso,passoMano,escursioneMano,escursioneBraccio,
+      const altezzePalmo=campioni.map(f=>f.palmoY);
+      const giroPalmo=Math.max(...altezzePalmo)-Math.min(...altezzePalmo);
+      return {frames:campioni.length,giroPalmo,maxPasso,percorso,passoMano,escursioneMano,escursioneBraccio,
         falangi:primo.dita.length,ditaMaxDelta,ditaMaxPasso,
         derivaAnca:angolo(primo.rot.anca,ultimo.rot.anca),derivaTorso:angolo(primo.rot.torso,ultimo.rot.torso)};
     },esegui(stile,mano,dir,fase){
@@ -150,12 +154,35 @@ try{
         window.__avanza(1);
       }
       const da=p.act?{kind:p.act.kind,done:p.act.done,t:p.act.t,wind:p.act.wind,frusta:p.act.frusta}:null;
+      // Il primo intervallo attraversa il cambio di atto dal finto al vero tiro.
+      const raccordo=[this.campiona(p)];
       window.__pad.buttons[2]={pressed:false,value:0};window.__avanza(1);
       const rilascio={gesto:p.act?.kind,potenza:p.act?.potenza};
-      window.__avanza(32);
+      raccordo.push(this.campiona(p));
+      const innesto=this.ciclo(raccordo);
+      for(let f=0;f<32;f++){window.__avanza(1);if(H.ball.holder===p&&!this.lanci.length)raccordo.push(this.campiona(p));}
+      const finoAlLancio=this.ciclo(raccordo);
+
       const avvio={...this.ciclo(campioniAvvio),durata:profiloAvvio.at(-1).t,profilo:profiloAvvio};
-      return {stile,mano,dir,fase,frames,carica09,maxCarica,avvio,cicli,tenuta,trovata,da,rilascio,
+      return {stile,mano,dir,fase,frames,carica09,maxCarica,avvio,cicli,tenuta,trovata,da,rilascio,innesto,finoAlLancio,
         lanci:this.lanci.filter(x=>x.uid===p.uid)};
+    },serieLibera(mano){
+      const p=this.prepara('larga',mano,1);
+      window.__formaFinta=undefined;
+      const atti=[],stili=[],cambi=[];
+      let prima=this.campiona(p);
+      window.__pad.buttons[2]={pressed:true,value:1};
+      for(let f=0;f<360&&atti.length<3;f++){
+        window.__avanza(1);
+        const ora=this.campiona(p),a=p.act;
+        if(a?.kind==='fake'&&a!==atti.at(-1)){
+          atti.push(a);stili.push(a.stileFinta);
+          cambi.push(this.ciclo([prima,ora]));
+        }
+        prima=ora;
+      }
+      window.__pad.buttons[2]={pressed:false,value:0};window.__avanza(35);
+      return {mano,stili,cambi,lanci:this.lanci.filter(x=>x.uid===p.uid).length};
     },rilasciaPresto(mano,dir){
       const p=this.prepara('larga',mano,dir),inizio=H.game.time;
       window.__pad.buttons[2]={pressed:true,value:1};window.__avanza(24);
@@ -167,8 +194,8 @@ try{
     }};
   });
   const verifica=(ok,messaggio)=>{if(!ok)violazioni.push(messaggio);};
-  for(const stile of soloFoto?[]:['larga','raffica','polso','mezza','bomba','spalla'])for(const mano of ['D','S'])for(const dir of [1,-1]){
-    const m=await page.evaluate(({stile,mano,dir})=>window.__finta.esegui(stile,mano,dir,mano==='D'?'frusta':'recupero'),{stile,mano,dir});
+  for(const stile of soloFoto?[]:['larga','raffica','polso','mezza','bomba','spalla','mista','dietro','polsoTeso'])for(const mano of ['D','S'])for(const dir of [1,-1]){
+    const m=await page.evaluate(({stile,mano,dir})=>window.__finta.esegui(stile,mano,dir,dir===1?'frusta':'recupero'),{stile,mano,dir});
     scene.push(m);const id=[stile,mano,dir].join('/');
     verifica(m.cicli.length===2,id+': due cicli completi dopo la piena carica');
     verifica(Math.abs(m.carica09-.9)<1e-6&&Math.abs(m.maxCarica-.9)<1e-6,id+': carica massima a .9s');
@@ -185,16 +212,20 @@ try{
     }
     for(const [i,c] of m.cicli.entries()){
       const nome=id+' ciclo '+(i+1);
-      verifica(c.escursioneMano>.035&&c.escursioneBraccio>.06,nome+': movimento reale del braccio dominante');
+      if(stile==='polsoTeso')verifica(c.giroPalmo>.8,nome+': il palmo cambia orientamento a braccio teso');
+      else verifica(c.escursioneMano>.035&&c.escursioneBraccio>.06,nome+': movimento reale del braccio dominante');
       // In verticale un accenno non deve ruotare il bacino di un quarto di
       // giro in un frame, né aggiungere un giro completo durante un ciclo.
       verifica(c.maxPasso.anca<.25&&c.maxPasso.torso<.30,nome+': continuità torso/anca');
       verifica(c.percorso.anca<1.5&&c.percorso.torso<3.5,nome+': niente avvitamento');
       verifica(c.derivaAnca<.30&&c.derivaTorso<.40,nome+': ritorno continuo alla carica');
       verifica(c.passoMano<.16,nome+': mano senza scatto');
-      verifica(Math.max(c.maxPasso.braccio,c.maxPasso.avambraccio,c.maxPasso.mano)<.9,nome+': braccio senza salto angolare');
+      verifica(Math.max(c.maxPasso.braccio,c.maxPasso.avambraccio,c.maxPasso.mano)<.16,nome+': spalla, gomito e polso continui a 60 Hz');
       verifica(c.falangi===15&&c.ditaMaxDelta<.55&&c.ditaMaxPasso<.35,nome+': dita coerenti con la presa, senza inversione');
     }
+    verifica(m.innesto.passoMano<.09&&m.innesto.maxPasso.torso<.16&&m.innesto.maxPasso.mano<.40,
+      id+': la prima posa di tiro continua la finta visibile al rilascio');
+    verifica(m.finoAlLancio.maxPasso.mano<.65,id+': il raccordo resta continuo fino al lancio');
     verifica(m.trovata,id+': rilascio durante '+m.fase);
     verifica(['shot','torsione'].includes(m.rilascio.gesto)&&m.rilascio.potenza===1,id+': il rilascio avvia subito il tiro carico');
     verifica(m.lanci.length===1&&m.lanci[0].kind==='shot'&&m.lanci[0].libera&&m.lanci[0].potenza===1&&m.lanci[0].velocita>10,id+': un tiro reale senza residui');
@@ -210,6 +241,14 @@ try{
     verifica(m.lanci.length===1&&m.lanci[0].tempo-m.rilasciato<=m.rilascio.frusta+1/30+1e-6,
       id+': lancio entro la frusta, senza attendere il completamento ingresso');
   }
+  if(!soloFoto)for(const mano of ['D','S']){
+    const s=await page.evaluate(m=>window.__finta.serieLibera(m),mano);
+    serieLibere.push(s);
+    verifica(s.stili.length===3&&new Set(s.stili).size>=2,'tenuta '+mano+': il portatore usa il suo repertorio');
+    verifica(s.cambi.every(c=>c.passoMano<.09&&c.maxPasso.torso<.16&&c.maxPasso.mano<.40),
+      'tenuta '+mano+': raccordo nei cambi di stile');
+    verifica(s.lanci===1,'tenuta '+mano+': un tiro al rilascio dopo il cambio di stile');
+  }
   verifica(errori.length===0,'errori browser: '+errori.join('; '));
   const massimi={};
   for(const m of scene)for(const c of m.cicli)for(const [k,v] of Object.entries({anca:c.maxPasso.anca,torso:c.maxPasso.torso,
@@ -219,8 +258,8 @@ try{
   for(const m of scene)for(const [k,v] of Object.entries({anca:m.avvio.maxPasso.anca,torso:m.avvio.maxPasso.torso,
     braccio:m.avvio.maxPasso.braccio,avambraccio:m.avvio.maxPasso.avambraccio,mano:m.avvio.maxPasso.mano,
     passoMano:m.avvio.passoMano}))massimiAvvio[k]=Math.max(massimiAvvio[k]||0,v);
-  const misure={root,scene,rilasciPrecoci,limiti:{passoAnca:.25,passoTorso:.30,percorsoAnca:1.5,percorsoTorso:3.5,
-    derivaAnca:.30,derivaTorso:.40,passoMano:.16,passoBraccio:.9,ditaMaxDelta:.55,ditaMaxPasso:.35,
+  const misure={root,scene,serieLibere,rilasciPrecoci,limiti:{passoAnca:.25,passoTorso:.30,percorsoAnca:1.5,percorsoTorso:3.5,
+    derivaAnca:.30,derivaTorso:.40,passoMano:.16,passoBraccio:.16,ditaMaxDelta:.55,ditaMaxPasso:.35,
     avvio:{durata:1.2,passoAnca:.12,passoTorso:.12,passoMano:.16,rapportoBraccio:1.5,minimoLimiteBraccio:.15}},
     massimi,massimiAvvio,violazioni,errori};
   if(arg('misure')){const dest=path.resolve(arg('misure'));fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(misure,null,2)+'\n');}

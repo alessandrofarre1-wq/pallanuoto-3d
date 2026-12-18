@@ -2,7 +2,7 @@
 // Nessuna mesh o peso modificati.
 import * as THREE from 'three';
 import dati from './dati/tiro-plask-01.js';
-import { FINTA_MOVIMENTO, impulsoFinta } from '../finta-movimento.js';
+import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
 import { restoProtezioneVista } from './gesto-vista.js';
@@ -50,10 +50,13 @@ export function preparaTiroRegistrato(R,C){
     let latoMano=0;
     for(let o=osso.parent;o;o=o.parent){if(o===C.ossa.manoD){latoMano=1;break;}if(o===C.ossa.manoS){latoMano=-1;break;}}
     return {osso,tail,index,mirror:mirror<0?index:mirror,latoFinta,latoMano,mondoFinta:latoFinta?new THREE.Quaternion():null,
-      inizio:new THREE.Quaternion(),ultima:new THREE.Quaternion(),obiettivo:new THREE.Quaternion()};
+      direzionePrecedente:latoFinta?new THREE.Quaternion():null,
+      inizio:new THREE.Quaternion(),ultima:new THREE.Quaternion(),obiettivo:new THREE.Quaternion(),
+      uscitaFinta:latoFinta||latoMano||osso===C.schiena[0]?new THREE.Quaternion():null};
   });
   for(const n of nodi)n.padre=nodi.findIndex(p=>p.osso===n.osso.parent);
-  return {nodi,pose:nodi.map(()=>new THREE.Quaternion()),peso:0,eta:0,attivo:false,tempo:dati.source.start,velocita:0,flight:null,
+  const braccio=l=>[C.ossa['brac'+l],C.ossa['avam'+l],C.ossa['mano'+l]].map(osso=>nodi.find(n=>n.osso===osso));
+  return {nodi,braccioD:braccio('D'),braccioS:braccio('S'),bacinoPrecedente:new THREE.Vector3(),bacinoInizioTiro:new THREE.Vector3(),pose:nodi.map(()=>new THREE.Quaternion()),peso:0,eta:0,attivo:false,tempo:dati.source.start,velocita:0,flight:null,
     uid:null,numero:null,scheda:null,ultimaPartita:null,footD:new THREE.Quaternion(),toeD:new THREE.Quaternion(),footS:new THREE.Quaternion(),toeS:new THREE.Quaternion(),correzioniGambe:0,
     manoFintaD:nodi.find(n=>n.osso===C.ossa.manoD),manoFintaS:nodi.find(n=>n.osso===C.ossa.manoS),deltaMano:new THREE.Quaternion(),
     ingressoTenuta:false,precedenteValida:false};
@@ -61,6 +64,28 @@ export function preparaTiroRegistrato(R,C){
 function ricordaPosa(s,valida){
   s.precedenteValida=valida;
   if(valida)for(const n of s.nodi)n.ultima.copy(n.osso.quaternion);
+}
+// Il polso può ammettere due soluzioni IK quasi opposte vicino alla verticale.
+// Seguiamo la direzione anatomica nel riferimento del giocatore. Procediamo
+// dalla spalla alla mano, così la correzione del gomito tiene conto della spalla.
+function accompagnaBraccio(R,p,T,s,memoria,dt){
+  if(!memoria.hold){s.latoPrecedente=null;return;}
+  const lato=T.manoS?'S':'D',limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake');
+  R.g.getWorldQuaternion(qg);
+  for(const n of lato==='S'?s.braccioS:s.braccioD){
+    n.osso.getWorldQuaternion(qc);
+    const locale=qb.copy(qg).invert().multiply(qc);
+    if(limita){
+      const passo=Math.max(0,dt)*8.8;
+      if(n.direzionePrecedente.angleTo(locale)>passo){
+        n.direzionePrecedente.rotateTowards(locale,passo);
+        mondo(n.osso,qc.copy(qg).multiply(n.direzionePrecedente));
+        continue;
+      }
+    }
+    n.direzionePrecedente.copy(locale);
+  }
+  s.latoPrecedente=lato;
 }
 // La posa attraversa carica, rilascio e recupero senza azzerare la velocità al lancio.
 function hermite(A,B,u,D,v0,v1){u=clamp(u);const u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*A+(u3-2*u2+u)*D*v0+(-2*u3+3*u2)*B+(u3-u2)*D*v1;}
@@ -96,7 +121,10 @@ function correggiPalmo(C,p,T,peso){
   const lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato],mano=T.manoS?C.ossa.manoS:C.ossa.manoD;
   if(!presa||!normale||!mano||!C.ossa.testa)return;
   presa.getWorldPosition(a);C.ossa.testa.getWorldPosition(b);
-  const n=palmoFinta(((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS).n,z=T.manoS?-1:1;
+  const avanzamento=T.fintaPolsoTeso
+    ? -MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase
+    : ((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS;
+  const n=palmoFinta(avanzamento).n,z=T.manoS?-1:1;
   palmoVoluto.set(n[0]*p.fx-n[2]*z*p.fz,n[1],n[0]*p.fz+n[2]*z*p.fx).normalize();
   presa.getWorldQuaternion(qc);palmoAttuale.copy(normale).applyQuaternion(qc).normalize();
   qd.setFromUnitVectors(palmoAttuale,palmoVoluto);qb.identity().slerp(qd,peso);
@@ -109,10 +137,22 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;}
+  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.tenutaFinta=false;s.uscita=null;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
-  const finta=kind==='fake'&&p.charging&&memoria.hold;
+  // Durante l'attesa tra due accenni il disegno conserva la mano caricata.
+  const gestoFinta=memoria.gesto?.kind==='fake'?memoria.gesto:atto?.kind==='fake'?atto:null;
+  const finta=!!(gestoFinta&&p.charging&&memoria.hold);
+  if(s.eraFinta&&!gestoFinta&&atto&&s.precedenteValida){
+    s.uscita=atto;
+    s.ancoraUscita=true;
+    s.bacinoInizioTiro.copy(s.bacinoPrecedente);
+    for(const n of s.nodi)if(n.uscitaFinta)n.uscitaFinta.copy(n.ultima);
+  }
+  if(s.uscita!==atto)s.uscita=null;
+  if(finta&&!s.tenutaFinta)s.inizioFinta=memoria.gameTime-gestoFinta.t;
+  s.tenutaFinta=finta;
+  s.eraFinta=!!gestoFinta;
   const attivo=((kind==='shot'||kind==='torsione')&&(p.charging||atto&&(atto.wind>=.06||memoria.caricaIngresso>.4))||finta)&&!p.isGK;
   if(attivo){
     if(!s.attivo){
@@ -140,10 +180,15 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     s.eta+=Math.max(0,dt);s.peso=(s.daPeso||0)*(1-ease(s.eta/.12));s.flight=null;
   }
   s.attivo=attivo;const peso=s.peso*(1-ease(T.oriz||0));
-  if(peso<1e-6){ricordaPosa(s,!!memoria.hold);return false;}
-  // v0.87: la finta ampia porta il braccio fino al gesto intero del disegno (la mano passa davanti alla testa e il palmo può girarsi
-  // in giù, MANO_FINTA); la stretta resta a FINTA_MOVIMENTO.braccio come nella v0.76
-  const lato=T.manoS?-1:1,impulso=finta?impulsoFinta(atto):0,ampiezza=impulso*(FINTA_MOVIMENTO.braccio+(1-FINTA_MOVIMENTO.braccio)*(atto?.largo??.5));
+  if(peso<1e-6){
+    accompagnaBraccio(R,p,T,s,memoria,dt);
+    s.bacinoPrecedente.copy(C.ossa.bacino.position);
+    ricordaPosa(s,!!memoria.hold);return false;
+  }
+  // L'IK ha già animato spalla, gomito e polso. Il raccordo serve solo a
+  // raggiungere la prima preparazione, poi seguiamo il gesto anche al ritorno.
+  const lato=T.manoS?-1:1;
+  const ampiezza=finta?ease((memoria.gameTime-s.inizioFinta)/Math.max(.24,gestoFinta.wind)):0;
   if(finta)for(const n of s.nodi)if(n.latoFinta===lato)n.osso.getWorldQuaternion(n.mondoFinta);
   campionaPosaRegistrata(s.tempo,s.pose);R.g.getWorldQuaternion(qg);
   if(finta){
@@ -173,8 +218,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     }
   }
   if(finta&&C.schiena.length){
-    const busto=C.schiena[0],verso=p.fintaLatoGesto?Math.sign(p.fintaLatoGesto*p.fx):-lato;
-    busto.getWorldQuaternion(qc);qd.setFromAxisAngle(up,verso*FINTA_MOVIMENTO.torace*impulso);
+    const busto=C.schiena[0];
+    busto.getWorldQuaternion(qc);qd.setFromAxisAngle(up,(T.fintaTorace||0)*ampiezza*peso);
     mondo(busto,qc.premultiply(qd));
   }
   {const carica=p.charging&&memoria.hold||atto&&!atto.done&&atto.t<atto.wind;
@@ -202,6 +247,21 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     if(k>1e-4){const d=s.spalleInizio-lineaSpalle(R,C);qd.setFromAxisAngle(up,-k*Math.atan2(Math.sin(d),Math.cos(d)));
       C.schiena[0].getWorldQuaternion(qc);mondo(C.schiena[0],qc.premultiply(qd));}
   }
+  // Rilasciare al culmine o a metà ritorno avvia la frusta dalla posa
+  // effettivamente vista. Il raccordo si esaurisce entro il lancio fisico.
+  if(s.uscita){
+    const durata=Math.min(.18,atto.wind+atto.frusta);
+    const k=ease(atto.t/Math.max(.01,durata));
+    if(k<1){
+      for(const n of s.nodi)if(n.uscitaFinta){
+        // Un solo arco verso il tiro. Ricalcolarlo a ogni fotogramma può
+        // invertire il verso del polso mentre il bersaglio supera mezzo giro.
+        if(s.ancoraUscita)n.uscitaFinta.multiply(qb.copy(n.osso.quaternion).invert());
+        n.osso.quaternion.premultiply(qb.identity().slerp(n.uscitaFinta,1-k));
+      }
+      s.ancoraUscita=false;
+    }else s.uscita=null;
+  }
   // La radice della registrazione non muove il giocatore. Si adatta la quota
   // alla vasca, mantenendo la forma e la coordinazione della posa completa.
   const O=C.ossa,pv=O.bacino.position;pv.set(0,0,0);
@@ -209,6 +269,9 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   pv.set(-(J.sL[2]+J.sR[2])/2/C.scala-a.x,(J.sL[1]+J.sR[1])/2/C.scala-a.y,(J.sL[0]+J.sR[0])/2/C.scala-a.z);
   O.bacino.getWorldPosition(a);const max=-.22+.06*clamp(T.alzataTiro||0);
   if(a.y>max){a.y=max;O.bacino.parent.worldToLocal(a);pv.copy(a);}
+  if(s.uscita)pv.lerp(s.bacinoInizioTiro,1-ease(atto.t/Math.max(.01,Math.min(.18,atto.wind+atto.frusta))));
+  s.bacinoPrecedente.copy(pv);
+  accompagnaBraccio(R,p,T,s,memoria,dt);
   for(const [thigh,knee,foot,toe,fq,tq]of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD,s.footD,s.toeD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS,s.footS,s.toeS]]){
     foot.getWorldQuaternion(fq);toe.getWorldQuaternion(tq);
     const c1=abbassaEstremo(thigh,knee,-.10),c2=abbassaEstremo(knee,foot,-.12);

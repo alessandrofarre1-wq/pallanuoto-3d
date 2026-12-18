@@ -21,7 +21,7 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.18 | **H**: rigore arcade con il mirino (punto 16) | fatto nella v1.18, unita con la PR #101, con il portiere tra mani basse e alte chiesto da Ale il 10/12 |
 | v1.19 | punto 2 della consegna: boa, passaggio, gioco senza palla (punti **04**, **09**, **05**), più la lotta al centro disegnata chiesta da Ale il 10/12 | fatto nella v1.19 (PR dopo la #101) |
 | v1.20 | **attacco del computer in parità** (Ale, 10/12): niente palla tenuta per 5-10 s, niente ping-pong tra 1-2 e 4-5, niente passaggi indietro a chi entra dal cambio, tiro sotto porta | fatto nella v1.20 (PR dopo la #102) |
-| prossima dopo v1.22 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | piano approvato da Ale il 10/12 |
+| prossima dopo v1.22 | **finte** rifatte (Ale, 10/12: «quasi tutte uguali e molto lente»): tipi diversi e secchi, una o tre e poi il tiro, due o tre per giocatore | implementato nella [v1.27](../versioni/v127-finte.md) |
 | dopo le finte | **I** e **J**: comandi del controller e di tutta la tastiera | spostati dopo le finte (Ale, 10/12) |
 | v1.26 | difesa coordinata e superiorità (punti **06**, **07**): falso centro letto dalla difesa, difesa a quattro e a tre, tiro prima nel 6 contro 4 | anticipata (Ale, 17/12: «Difesa e superiorità»), le finte le sta rivedendo Codex |
 | poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
@@ -40,7 +40,7 @@ geografico. Quella piscina non è un luogo».
 |---|---|---|---|---|
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
 | 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
-| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | finte secche e diverse (Ale, 10/12) | prossima dopo v1.22 |
+| 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | nove traiettorie e repertorio personale nella v1.27 | provare sul telefono |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna | v1.19, poi |
 | 06 | Pressing, zona M, aiuti (P0) | consegne a coppie, un solo aiuto; muro non contato se stordito (v1.07); falso centro: scambio in tempo o aiuto se tardi (v1.26) | lettura dell'entrante e copertura del lato lasciato su casi veri di Ale | v1.17 (difesa di emergenza), v1.26 |
