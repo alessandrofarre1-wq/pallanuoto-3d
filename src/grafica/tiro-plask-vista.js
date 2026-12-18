@@ -68,15 +68,61 @@ function ricordaPosa(s,valida){
 // Il polso può ammettere due soluzioni IK quasi opposte vicino alla verticale.
 // Seguiamo la direzione anatomica nel riferimento del giocatore. Procediamo
 // dalla spalla alla mano, così la correzione del gomito tiene conto della spalla.
+// Il palmo anticipa di poco il passaggio della mano sopra la testa. La
+// pronazione ha la precedenza sul rollio residuo della posa, entro il limite
+// di velocità del polso. La misura resta nel riferimento
+// del giocatore anche mentre scivola o cambia fronte.
+// Velocità visive in radianti/s. Spalla e gomito lasciano al polso il tempo
+// di completare la pronazione mentre la mano attraversa il piano del viso.
+const FINTA_BRACCIO=3.3, FINTA_POLSO=8.8;
+const normaleMano=new THREE.Vector3(),direzionePalmo=new THREE.Vector3();
+const versoPalmo=new THREE.Quaternion();
+function orientaPresa(R,p,T,s,n,locale,dt,passo){
+  const C=R.corpo,lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato];
+  if(!presa||!normale)return false;
+  presa.getWorldPosition(a);C.ossa.testa.getWorldPosition(b);
+  const x=((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS;
+  const dx=s.manoAvanti==null?0:x-s.manoAvanti;
+  s.manoAvanti=x;
+  const anticipo=dt>0?Math.max(-.18,Math.min(.18,.024*dx/dt)):0;
+  if(T.fintaPolsoTeso){
+    const palmo=palmoFinta(-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase).n;
+    direzionePalmo.fromArray(palmo);
+  }else{
+    const angolo=Math.min(1.38,Math.max(-1.28,-4.9*(x+anticipo+.065)));
+    direzionePalmo.set(Math.cos(angolo),Math.sin(angolo),.04);
+  }
+  if(T.manoS)direzionePalmo.z*=-1;
+  direzionePalmo.normalize();
+  // Normale dell'appoggio nel riferimento dell'osso mano.
+  presa.getWorldQuaternion(qa);n.osso.getWorldQuaternion(qc);
+  normaleMano.copy(normale).applyQuaternion(qa).applyQuaternion(qc.invert()).normalize();
+  const prima=n.direzionePrecedente;
+  qd.setFromUnitVectors(a.copy(normaleMano).applyQuaternion(prima),direzionePalmo);
+  versoPalmo.copy(prima).premultiply(qd);
+  const giro=Math.min(passo,prima.angleTo(versoPalmo));
+  prima.rotateTowards(versoPalmo,giro);
+  // Solo la rotazione residua attorno al palmo proviene dalla posa del braccio.
+  qd.setFromUnitVectors(a.copy(normaleMano).applyQuaternion(locale),direzionePalmo);
+  versoPalmo.copy(locale).premultiply(qd);
+  prima.rotateTowards(versoPalmo,Math.max(0,passo-giro));
+  mondo(n.osso,qc.copy(qg).multiply(prima));
+  return true;
+}
 function accompagnaBraccio(R,p,T,s,memoria,dt){
-  if(!memoria.hold){s.latoPrecedente=null;return;}
+  if(!memoria.hold){s.latoPrecedente=null;s.manoAvanti=null;return;}
   const lato=T.manoS?'S':'D',limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake');
+  const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging);
+  if(!guida||!limita)s.manoAvanti=null;
   R.g.getWorldQuaternion(qg);
   for(const n of lato==='S'?s.braccioS:s.braccioD){
     n.osso.getWorldQuaternion(qc);
     const locale=qb.copy(qg).invert().multiply(qc);
     if(limita){
-      const passo=Math.max(0,dt)*8.8;
+      // Il braccio arriva alla tempia prima di completare il giro del polso.
+      const polso=n.osso===R.corpo.ossa['mano'+lato];
+      const passo=Math.max(0,dt)*(guida&&!polso?FINTA_BRACCIO:FINTA_POLSO);
+      if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo))continue;
       if(n.direzionePrecedente.angleTo(locale)>passo){
         n.direzionePrecedente.rotateTowards(locale,passo);
         mondo(n.osso,qc.copy(qg).multiply(n.direzionePrecedente));

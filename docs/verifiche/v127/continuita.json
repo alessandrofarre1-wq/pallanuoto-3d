@@ -16,14 +16,34 @@
     "tiriDaTenuta": 36,
     "rilasciPrecoci": 4
   },
-  "v126": {
+  "v127": {
     "scene": 36,
     "cicli": 72,
     "saltoManoAlRilascioCmMax": 0.0,
     "saltoAngolareManoAlRilascioGradiMax": 0.0,
     "rotazioneManoInFintaGradiPerFrameMax": 8.403,
-    "rotazioneManoDuranteFrustaGradiPerFrameMax": 18.005,
+    "rotazioneManoDuranteFrustaGradiPerFrameMax": 17.98,
     "tiriDaTenuta": 36,
-    "rilasciPrecoci": 4
+    "rilasciPrecoci": 4,
+    "serieConCambioStile": [
+      {
+        "mano": "D",
+        "stili": [
+          "larga",
+          "raffica",
+          "larga"
+        ],
+        "tiri": 1
+      },
+      {
+        "mano": "S",
+        "stili": [
+          "larga",
+          "raffica",
+          "larga"
+        ],
+        "tiri": 1
+      }
+    ]
   }
 }

@@ -134,4 +134,4 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.27). **Prima di t
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-Lista unica: `docs/proposte/lista-completa.md`. v1.26: 06/07. v1.27: finte. I/J e rifiniture nel backlog. Ale prova il Backbone.
+Lista unica: `docs/proposte/lista-completa.md`. v1.26: 06/07. v1.27: finte e corsie del pozzetto. I/J e rifiniture nel backlog. Ale prova il Backbone.
