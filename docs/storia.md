@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.29 — finte e corsie del pozzetto](versioni/v129-finte.md).
+
 - [v1.28 — portiere sulla palombella, fallo in dorso, schemi in parità a rotazione](versioni/v128-portiere-fallo-schemi.md).
 
 - [v1.26 — difesa e superiorità: falso centro, centroboa battuto, 6 contro 4](versioni/v126-difesa-superiorita.md).

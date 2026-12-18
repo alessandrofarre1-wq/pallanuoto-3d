@@ -77,7 +77,12 @@ try{
   });
   assert.deepEqual(errors,[]);assert.ok(result.events.some(e=>e.type==='pass'));
   assert.ok(result.current.spoken>result.previous.spoken,'più chiamate sulla stessa azione reale');
-  assert.ok(result.current.byEvent.pass>0&&result.current.byEvent.shot>0,'copertura di passaggi e tiri reali');
+  // L'adapter classifica anche beduina e palombella come tiri al rilascio.
+  // Una parata o il successivo gol appartenenti alla stessa azione non bastano.
+  const tiroRaccontato=result.current.calls.some(c=>c.sourceTypes.includes('shot')
+    && c.facts.includes('shot.actualRelease') && c.sourceTypes.includes(c.phraseEvent)
+    && c.speaker==='play_by_play' && c.playedMs>0 && c.time<c.expiresAt);
+  assert.ok(result.current.byEvent.pass>0&&tiroRaccontato,'copertura di passaggi e tiri reali');
   assert.equal(result.current.peak,1);
   for(const [label,output,expectedClips] of [['v121',result.expanded,118],['v122',result.repertoire,418]]){
     assert.equal(output.peak,1,label);assert.equal(output.overlaps,0,label);

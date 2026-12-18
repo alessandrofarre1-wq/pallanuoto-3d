@@ -348,7 +348,7 @@ export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
 // bomba 0,35, di spalla 0,25), «liberato» 0,5 → 0,8 e nuovo motivo «occasione palese» 0,6 (libero davanti al portiere tra 5 e 6,5 m:
 // la finta fa saltare il portiere). Restano fuori l'occasione chiara dopo il passaggio (si tira subito, v0.81) e la controfuga.
 export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.8, 'occasione palese':0.6 }),
-  lontano:9, spazio:1.5, tempo:3, giro:1.2, ritorno:0.5, tiro:0.1,
+  lontano:9, spazio:1.5, tempo:3, tempoSerie:5, muroAvanti:3.2, muroLato:1.1, giro:1.2, ritorno:0.5, tiro:0.1,
   quota:Object.freeze({ dietro:0.95, mista:0.7, raffica:0.7, larga:0.7, polsoTeso:0.55, polso:0.55, mezza:0.75, bomba:0.5, spalla:0.35 }) });
 // FINTA CON LA PALLA DIETRO LA TESTA (v1.11, Ale: «chi utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi
 // bloccando la palla prima del tiro per far "saltare il portiere")»; stile «dietro» in finte.js): il braccio va avanti come nel tiro e

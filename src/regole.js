@@ -157,7 +157,7 @@ export function giveBall(p){
   ball.state='held'; ball.inUscita=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null; ball.holder=p; ball.holdTime=0; ball.kind=null; ball.target=null; ball.lastTeam=p.team;
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
-  p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
+  p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
   for(const q of allPlayers){q.freeThrow=false;if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;}
@@ -620,6 +620,7 @@ export function doFake(p,{continua=false}={}){
     gk.fakedUntil=game.time+(dietro?FINTA_DIETRO.durata:1.1); gk.fintaParata=dietro?FINTA_DIETRO.parata:0.25; if(dietro) gk.saltoFinta=game.time;
     if(lato) gk.fintaLato={lato,fino:game.time+FINTA_LATO.durata}; bit++; }
   if(bit) p.fakeUntil=game.time+1.3;
+  p.ultimaFintaStile=p.act?.stileFinta;
   p.ultimaFintaT=game.time;      // per la firma (finte.js): il seguito tipico entro poco spiazza di più
   if(bit||!continua){ const f=fintaDi(p); annuncia('avviso',bit?`Finta ${f.nome}${lato?' di lato':''} riuscita!`:`Finta ${f.nome}`,{durata:0.8}); }
 }

@@ -64,16 +64,18 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const nuotoDiretto=!p.isGK&&!giroTarget&&!difendeCentro;
   let tfx=p.fx, tfz=p.fz;
   const gestoAttivo=p.act&&!p.act.done;
+  // La chiusura mantiene la mira durante la remata e il tiro preparato. Chi riparte a nuoto riprende subito il fronte.
+  const staFintando=hold&&p.act?.kind==='fake'&&(!p.act.done||p.charging||p.act.combo||!swimming);
   const passaFronte=gestoAttivo&&p.act.kind==='pass'&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   const riceveFronte=riceve&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
-  else if(hold&&!moving&&!gestoAttivo&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
+  else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
     // lasciare fermo il corpo invece di proteggere il pallone.
     tfx=p.x-p.pressatoDa.x; tfz=p.z-p.pressatoDa.z;
   }
   // La chiusura del braccio resta visibile, ma un gesto già rilasciato non trattiene il fronte contro la levetta.
-  else if(p.act?.aim&&(gestoAttivo||!moving)){ tfx=p.act.aim[0]-p.x; tfz=p.act.aim[1]-p.z; }
+  else if(p.act?.aim&&(gestoAttivo||staFintando||!moving)){ tfx=p.act.aim[0]-p.x; tfz=p.act.aim[1]-p.z; }
   else if(p.turnedUntil>game.time&&!moving){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
   else if(p.charging){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(diSchiena(shotKind(p))){ tfx=-tfx; tfz=-tfz; } }
   else if(muroOra){ tfx=hm.x-p.x; tfz=hm.z-p.z; }
@@ -141,7 +143,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const o=p.oriz||0, veloce=clamp(sp/1.4,0,1);
   // v1.06 (GIRO_TIRO): nel tiro, gesto o carica di TIRO, il corpo si gira al massimo a GIRO_TIRO.velocita (prima 16 rad/s come ogni gesto)
   // v1.11 (FINTA_CARICA): anche per tutta la finta dentro la carica del tiro del computer (p.act.combo), ritorno compreso
-  const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||!!p.act?.combo||!!p.charging;
+  const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||staFintando||!!p.charging;
   const omega=Math.min(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce),tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
   const risposta=nuotoDiretto?1-Math.exp(-dt*(gestoAttivo?14:13)):Math.min(1,dt*(p.act?14:9));
   const giro=clamp(diff*risposta,-omega,omega);

@@ -8,7 +8,7 @@ import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
 import { FINTA_DIETRO, PASSAGGI_SCOPO, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
-import { FINTA_AMPIEZZA, FINTA_RITMO, FIRMA, firma, fintaDi, firmaFinta, versoFinta } from './finte.js';
+import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO } from './finta-movimento.js';
 import { ALZATA, clamp, dist, gauss, rnd } from './costanti.js';
 import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
@@ -29,7 +29,7 @@ export function startAct(p,kind,wind,fn,aim){
   // sotto pressione (contrasto di disturbo) non si tira: si può solo passare o proteggere la palla; il rigore no
   if(kind!=='pass'&&kind!=='fake'&&p.pressatoUntil>game.time&&game.penalty!==p) return false;
   const gx=goalX(p.team);
-  if(!aim) aim = diSchiena(kind) ? [2*p.x-gx,2*p.z] : [gx,0];
+  if(!aim) aim = (diSchiena(kind)||kind==='fake'&&diSchiena(shotKind(p))) ? [2*p.x-gx,2*p.z] : [gx,0];
   // chi sta ancora nuotando disteso deve prima raddrizzarsi: piccolo ritardo (non per il colonnello, che si tira in nuotata)
   // (il gesto parte anche mentre il corpo sta ancora scivolando: si aspetta solo il tempo di alzarsi)
   if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0);
@@ -46,11 +46,14 @@ export function startAct(p,kind,wind,fn,aim){
   // fabbrica del giocatore (firmaFinta, versoFinta, FINTA_FIRMA): di lato da destra verso sinistra attraverso il corpo (per un mancino
   // al contrario), di lato verso l'esterno, oppure avanti e indietro (lato 0); con la levetta il giocatore sceglie il palo.
   // Il gesto successivo parte solo a braccio tornato carico più FINTA_RITMO.attesa (p.fintaPronto: ia.js aiCarrier, controllo.js).
-  let largo=null, recupero=0.36, ferma=0, piegato;
+  let largo=null, recupero=0.36, ferma=0, piegato, stile;
   if(kind==='fake'){
     const A=FINTA_AMPIEZZA, forzata=typeof window!=='undefined'?window.__formaFinta:null;      // forma scelta a mano: solo strumenti e prove
-    const vicino=clamp((A.vicino-Math.hypot(gx-p.x,p.z))/2,0,1), st=fintaDi(p);
-    let base=firmaFinta(p.scheda).largo;
+    const vicino=clamp((A.vicino-Math.hypot(gx-p.x,p.z))/2,0,1);
+    stile=Object.hasOwn(FINTE,forzata?.stile)?forzata.stile:scegliFinta(p,spazioMovimento(p),Math.min(game.shot,game.clock));
+    const st=FINTE[stile], principale=stileFinta(p.scheda), firmaGiocatore=firmaFinta(p.scheda);
+    let base=st.largo+(firmaGiocatore.largo-FINTE[principale].largo);
+    if(stile!==principale) piegato=st.piegato>=.5;
     // v1.11 (stile «mista», Ale: «chi mischia i due movimenti»): una finta larga e lenta a braccio teso, la successiva stretta e veloce a
     // braccio piegato, e così via; la prima del possesso a caso
     if(st.mista){ p.mistaLarga=(p.fakeCount||0)?!p.mistaLarga:rnd()<0.5; base=st.mista[p.mistaLarga?1:0]; piegato=!p.mistaLarga; }
@@ -66,12 +69,12 @@ export function startAct(p,kind,wind,fn,aim){
     // strumenti e prove possono fissare anche il lato (window.__formaFinta.lato: 0 avanti e indietro, 1 di lato attraverso il corpo,
     // −1 di lato verso l'esterno); in partita non c'è
     const traverso=(p.mano==='S'?1:-1)*p.team.dir, latoForzato=typeof window!=='undefined'?window.__formaFinta?.lato:undefined;
-    const verso=p.fintaLatoVoluto?null:latoForzato!==undefined?(latoForzato>0?'traverso':latoForzato<0?'fuori':'avanti'):versoFinta(p.scheda,rnd());
+    const verso=p.fintaLatoVoluto?null:latoForzato!==undefined?(latoForzato>0?'traverso':latoForzato<0?'fuori':'avanti'):versoFinta(p.scheda,rnd(),stile);
     const lato=p.fintaLatoVoluto||(verso==='traverso'?traverso:verso==='fuori'?-traverso:0);
     p.fintaLatoGesto=lato; p.fintaLatoVoluto=0; if(lato) p.ultimoLatoFinta=lato;
     pronto=wind+frusta+recupero+FINTA_RITMO.attesa; p.fintaPronto=game.time+pronto;
   }
-  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,pronto,fn,aim,done:false,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
 }
 // tiri del centroboa spalle alla porta

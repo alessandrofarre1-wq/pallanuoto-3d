@@ -873,3 +873,7 @@ Prove, campione finale, fasi e limiti nel [rapporto v0.71](versioni/v071-portier
 ### v1.25 — luce e finiture della vasca
 
 Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniforme di pelle/cuffia/costume, le quote del pelo d’acqua indipendenti tra shader e le corsie disegnate da nove piani sopra il fondo. Il cielo a striscia verticale della v1.00 usa ora la fascia libera dell’atlante panoramico. L’arena aggiunge attributi di ombra e una maschera statica ai buffer geometrici della v0.96.
+
+### v1.29 — repertorio delle finte
+
+La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.

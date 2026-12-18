@@ -18,7 +18,7 @@ import { apriRegistro } from './cronaca.js';
 import { kickoff } from './regole.js';
 import { allPlayers, ball, fight, game, teams } from './stato.js';
 import { iconaMano } from './mano.js';
-import { FINTE, firmaFinta, stileFinta } from './finte.js';
+import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
 import { chiamaUomo, passaAZona } from './ia.js';
 import { resetTap } from './controllo.js';
 import { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
@@ -101,9 +101,9 @@ const datiTornei=g=>{ const d=g.dati; if(!d) return '<small class="fm-dati">ness
 // il marchio di fabbrica del giocatore (firmaFinta), cioè il verso preferito (per un mancino il gesto attraverso il corpo va da
 // sinistra a destra) e il braccio teso o piegato
 const versoScheda=g=>{ const v=firmaFinta(g).verso; return v==='avanti'?'avanti e indietro':(v==='traverso')===(g.mano!=='S')?'da destra a sinistra':'da sinistra a destra'; };
-const fintaScheda=g=>{ if(g.ruolo===0) return ''; const st=FINTE[stileFinta(g)];
+const fintaScheda=g=>{ if(g.ruolo===0) return ''; const [firma,...altre]=repertorioFinta(g), st=FINTE[firma];
   // v1.11: la finta mista alterna il braccio teso e quello piegato
-  return `<small class="fm-finta" title="${st.descr}">Finta ${st.nome} · ${versoScheda(g)} · braccio ${st.mista?'teso e piegato':firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
+  return `<small class="fm-finta" title="${st.descr}. Altre finte: ${altre.map(k=>FINTE[k].nome).join(', ')}.">Finta ${st.nome} · ${versoScheda(g)} · braccio ${st.mista?'teso e piegato':firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
 // v0.86: chi non è nella lista della partita non ha ancora un numero (si assegna a ogni lista): si mostrano i ruoli e i tornei
 const ruoliScheda=g=>(g.ruoli||[]).filter(r=>r!==g.ruolo).map(r=>RUOLI[r]).join(', ');
 const scheda=(g,extra,fuori)=>`<span class="ov">${g.ovr}</span><b>${fuori?'':`#${g.num} `}${g.nome}${iconaMano(g.mano)}</b><br>${RUOLI[g.ruolo]}${ruoliScheda(g)?` <small>(anche ${ruoliScheda(g)})</small>`:''}${extra||''}${fintaScheda(g)}${datiTornei(g)}`+
