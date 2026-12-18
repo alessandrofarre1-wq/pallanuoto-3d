@@ -306,14 +306,15 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
 // rispetto alla diagonale immaginaria tra l'attaccante e la porta, altrimenti non ci arrivano più»; «i raddoppi non funzionano bene»;
 // «dobbiamo trovare una soluzione definitiva alle ammucchiate ... nelle partite di pallanuoto c'è ordine»; «i 3 metri vanno bene»).
 // Misure tattiche del gioco, non regolamento. Sonda: strumenti/sonda-difesa-numeri.mjs (doppie, mucchi, difensore in scia).
-// MARCATURA: il marcatore legge il suo uomo «lettura» s avanti nel suo nuoto, dal riferimento in ritardo della sua Difesa; se l'uomo
+// MARCATURA: il marcatore legge il suo uomo «lettura» s avanti nel suo nuoto se ha la palla, «letturaSenzaPalla» s se non ce l'ha
+// (dal riferimento in ritardo della sua Difesa: chi entra senza palla con uno scatto può ancora guadagnare mezzo corpo); se l'uomo
 // nuota verso la porta a più di «verso» m/s va nel punto della diagonale uomo-porta dove arriva prima di lui (al massimo «avanti» m
 // oltre l'uomo, non più vicino di «porta» m alla porta): se è dietro taglia dentro verso la porta invece di inseguirlo in scia.
-export const MARCATURA=Object.freeze({ lettura:0.4, verso:0.5, avanti:3, porta:1.2 });
+export const MARCATURA=Object.freeze({ lettura:0.4, letturaSenzaPalla:0.15, verso:0.5, avanti:3, porta:1.2 });
 // RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
 // «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
 // marcatore; dura al massimo «durata» s e finisce appena la palla cambia mano.
-export const RADDOPPIO=Object.freeze({ raggio:6.5, davanti:1.1, lato:0.6, durata:3.5 });
+export const RADDOPPIO=Object.freeze({ raggio:6.5, davanti:0.9, lato:1, durata:3.5 });
 // SPAZI: in attacco a uomini pari, ad attacco schierato, chi non fa lo schema in corso (taglio, blocco, entrata, appoggio chiesto, il
 // centroboa nella lotta) resta ad almeno «compagni» m da chi ha la palla e da ogni compagno: si sposta il suo punto d'arrivo.
 export const SPAZI=Object.freeze({ compagni:3 });

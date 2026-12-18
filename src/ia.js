@@ -65,6 +65,9 @@ export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
   // v1.16 (Ale 9/12): il computer non taglia e non blocca durante la transizione (contropiede, che finisce con la squadra schierata)
   if((!p.team.human||game.autoplay)&&p.team.contro)return false;
+  // v1.29 (Ale: «i blocchi che provocano le ammucchiate, di solito non vengono fatti insieme»): uno schema alla volta, niente taglio
+  // con blocco mentre il centro sta ruotando (falso centro)
+  if((!p.team.human||game.autoplay)&&p.team.rotazioneCentro?.possT===game.possT)return false;
   if(p.isGK||p.excluded||p.uscendo||ball.holder===p||!paritaPiena(p.team)||p.team.players.some(q=>q!==p&&q.cut)) return false;
   if(preparato){
     const bl=preparato.bloccante,pt=preparato.punto;
@@ -840,8 +843,8 @@ function bersaglioRaddoppio(t,p){
 // (ritardo della Difesa) più 80 cm verso la porta: se l'uomo nuotava verso la porta quel punto restava dietro di lui. Ora legge anche
 // dove va: il riferimento è avanti di MARCATURA.lettura s nel suo nuoto (letto con lo stesso ritardo) e, se l'uomo va verso la porta, il marcatore punta al punto
 // della diagonale uomo-porta che raggiunge prima di lui (alla stessa distanza da tutti e due); se è già dietro, taglia dentro.
-function riferimentoMarcatura(p,ogx,pz){
-  const vx=p.lagVX||0,vz=p.lagVZ||0,M2=MARCATURA,ax=p.lagX+vx*M2.lettura,az=p.lagZ+vz*M2.lettura;      // nuoto letto in ritardo (partita.js)
+function riferimentoMarcatura(p,att,ogx,pz){
+  const vx=p.lagVX||0,vz=p.lagVZ||0,M2=MARCATURA,lt=ball.holder===att?M2.lettura:M2.letturaSenzaPalla,ax=p.lagX+vx*lt,az=p.lagZ+vz*lt;      // nuoto letto in ritardo (partita.js)
   const gx=ogx-ax,gz=pz-az,gl=Math.hypot(gx,gz)||1,ux=gx/gl,uz=gz/gl;
   if(vx*ux+vz*uz<M2.verso)return {ax,az,avanti:0};
   const rx=p.x-ax,rz=p.z-az,davanti=rx*ux+rz*uz;
@@ -865,7 +868,7 @@ export function markTarget(p){
   // il difensore reagisce con un piccolo ritardo ai movimenti del suo uomo
   // contro chi ha la palla vicino alla porta ci si mette tra lui e il palo da coprire (muro.js), non tra lui e il centro
   const conPalla=ball.holder===att&&Math.abs(ogx-att.x)<9, pz=conPalla?paloCoperto(att)*GW*0.55:0;
-  const rif=riferimentoMarcatura(p,ogx,pz), ax=rif.ax, az=rif.az, dx=ogx-ax, dz=pz-az, l=Math.hypot(dx,dz)||1;
+  const rif=riferimentoMarcatura(p,att,ogx,pz), ax=rif.ax, az=rif.az, dx=ogx-ax, dz=pz-az, l=Math.hypot(dx,dz)||1;
   let gap = ball.holder===att ? 0.85 : 1.0;
   // zona: ci si stacca verso il centroboa; chi marca il giocatore "lasciato" si stacca di più e resta staccato anche quando
   // quello ha la palla (gli si concede il tiro), gli altri restano più vicini al proprio uomo
@@ -1069,22 +1072,25 @@ function liberoDiAvvicinarsi(p,t){
 function spaziaAttacco(p,tg){
   const t=p.team;
   if(!tg||p.isGK||p===ctrl||game.possTeam!==t||t.contro||contropiede(t)||!paritaPiena(t)||liberoDiAvvicinarsi(p,t))return tg;
-  const R=SPAZI.compagni,gx=goalX(t);let x=tg.x,z=tg.z;
-  for(let k=0;k<3;k++){
-    let mosso=false;
-    for(const q of t.players){
-      if(q===p||q.isGK||q.excluded||q.uscendo)continue;
+  const R=SPAZI.compagni,gx=goalX(t),altri=t.players.filter(q=>q!==p&&!q.isGK&&!q.excluded&&!q.uscendo);
+  const fuori=(x,z)=>{z=clamp(z,-HW+0.5,HW-0.5);if((gx-x)*t.dir<2.15&&Math.abs(z)<GW+2)x=gx-t.dir*2.15;return [x,z];};
+  const stretto=(x,z)=>altri.some(q=>Math.hypot(x-q.x,z-q.z)<R-0.02);
+  if(!stretto(tg.x,tg.z))return tg;
+  // prima si allontana da chi è troppo vicino; se restano due compagni stretti si cerca il punto libero più vicino al bersaglio
+  let x=tg.x,z=tg.z;
+  for(let k=0;k<4&&stretto(x,z);k++){
+    for(const q of altri){
       let dx=x-q.x,dz=z-q.z,d=Math.hypot(dx,dz);
       if(d>=R)continue;
       if(d<0.05){dx=p.x-q.x;dz=p.z-q.z;d=Math.hypot(dx,dz);if(d<0.05){dx=0;dz=Math.sign(z)||1;d=1;}}
-      x=q.x+dx/d*R;z=q.z+dz/d*R;mosso=true;
+      x=q.x+dx/d*R;z=q.z+dz/d*R;
     }
-    z=clamp(z,-HW+0.5,HW-0.5);
-    // nell'area di porta (fino a 2 m oltre i pali) senza palla non si sta
-    if((gx-x)*t.dir<2.15&&Math.abs(z)<GW+2)x=gx-t.dir*2.15;
-    if(!mosso)break;
+    [x,z]=fuori(x,z);
   }
-  if(Math.abs(x-tg.x)<0.01&&Math.abs(z-tg.z)<0.01)return tg;
+  for(let r=0.5;r<=4&&stretto(x,z);r+=0.5)for(let i=0;i<16;i++){
+    const [cx,cz]=fuori(tg.x+Math.cos(i*Math.PI/8)*r,tg.z+Math.sin(i*Math.PI/8)*r);
+    if(!stretto(cx,cz)){x=cx;z=cz;break;}
+  }
   // chi deve allargarsi di più di mezzo metro nuota deciso, non scivola sulle gambe
   return {...tg,x,z,deciso:tg.deciso||Math.hypot(x-tg.x,z-tg.z)>0.5};
 }
