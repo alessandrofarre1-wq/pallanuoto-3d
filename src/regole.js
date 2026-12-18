@@ -58,7 +58,9 @@ export function targetDopoFallo(p,ctrlFermo=false){
   if(!(game.state==='play'||puoMuoversiSuFallo(p))||p===ctrl&&!ctrlFermo)return null;
   if(game.time>a.fino||p.excluded||p.uscendo||a.vittima.excluded||a.scheda!==a.vittima.scheda||
     a.possT!==game.possT||ball.holder!==a.vittima||dist(p,a.vittima)>=1.15&&!a.vittima.freeThrow){p.allontanaFallo=null;return null;}
-  return {x:a.x,z:a.z,sprint:false};
+  // v1.28 (Ale: «si gira a stile per allontanarsi: un giocatore vero si allontana in dorso seduto, non deve staccare gli occhi dalla
+  // palla»): si arretra con la bicicletta guardando la palla (partita.js muoviVerso, disegno in pose.js dorsoVista)
+  return {x:a.x,z:a.z,sprint:false,indietro:true};
 }
 function preparaAllontanamento(d,c){
   const dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz),ux=L?dx/L:d.team.dir,uz=L?dz/L:0;

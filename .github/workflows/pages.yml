@@ -218,6 +218,7 @@ jobs:
       - run: npm run nuoto -- --no-build
       - run: npm run nuoto-coerente -- --no-build
       - run: npm run gioco-fermo -- --no-build
+      - run: npm run fallo-dorso -- --no-build
       - run: npm run orientamento -- --no-build
       - run: npm run fisica-palla -- --no-build
       - run: npm run sezione1 -- --no-build
