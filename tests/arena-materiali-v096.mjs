@@ -13,7 +13,7 @@ const contesto=new Proxy({}, {
   set:(target,nome,valore)=>(target[nome]=valore,true),
 });
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>contesto})};
-const { creaArena }=await import('../src/grafica/arena.js');
+const { creaArena, creaCorde }=await import('../src/grafica/arena.js');
 const scena=new THREE.Scene(), arena=creaArena(scena,15,12.5);
 const g=arena.geometry, m=arena.material;
 
@@ -83,3 +83,39 @@ assert.equal(nuovaScena.children.length,1,'gradoni e sedute adattate restano fus
 conPacchetto.geometry.dispose();conPacchetto.material.map.dispose();conPacchetto.material.dispose();
 g.dispose(); m.map.dispose(); m.dispose();
 console.log(`OK: arena 1 mesh / 2192 triangoli / atlante 1024²; ${tessere.size} tessere con finitura; buffer SHA256 ${sha256}; hook Phong compatibile.`);
+
+// I terminali dei cavi devono raggiungersi, anche dove i rulli cambiano colore.
+const { HL, HW, GW }=await import('../src/costanti.js');
+const { puntoPozzetto, POZZETTO }=await import('../src/pozzetto.js');
+const bordi=new THREE.Scene(), corde=creaCorde(bordi,15,12.5);
+assert.equal(bordi.children.length,1,'tutte le corde in una sola mesh istanziata');
+const cavi=new Map(), chiave=(asse,v)=>asse+v.toFixed(3);
+for(let i=0;i<corde.count;i++){
+  const m=new THREE.Matrix4();corde.getMatrixAt(i,m);
+  const a=new THREE.Vector3(-.155,0,0).applyMatrix4(m), b=new THREE.Vector3(.155,0,0).applyMatrix4(m);
+  const lungoX=Math.abs(a.x-b.x)>.01, asse=lungoX?'x':'z', k=chiave(asse,lungoX?a.z:a.x);
+  const c=new THREE.Color();corde.getColorAt(i,c);
+  if(!cavi.has(k))cavi.set(k,[]);
+  cavi.get(k).push({da:Math.min(a[asse],b[asse]),a:Math.max(a[asse],b[asse]),colore:c.getHex()});
+}
+function continui(pezzi,inizio,fine){
+  assert.ok(pezzi.length,'tratto presente');
+  let punto=inizio;
+  for(const p of pezzi.sort((a,b)=>a.da-b.da)){
+    assert.ok(Math.abs(p.da-punto)<1e-4,'cavo continuo fino al modulo successivo');punto=p.a;
+  }
+  assert.ok(Math.abs(punto-fine)<1e-4,'cavo agganciato al limite');
+}
+for(const segno of [-1,1]){
+  continui(cavi.get(chiave('x',segno*(HW+.2))),-15,15); // oltre entrambi gli incroci
+  const fondo=cavi.get(chiave('z',segno*HL));
+  continui(fondo.filter(p=>p.da<0),-12.5,-GW);
+  continui(fondo.filter(p=>p.da>0),GW,12.5); // apertura libera fra i pali
+  const P=puntoPozzetto({dir:-segno});
+  const ritorno=cavi.get(chiave('z',segno*(HL-1.7)));
+  continui(ritorno,-12.5,-HW-.2);
+  assert.ok(ritorno.every(p=>p.colore===0xe73440),'ritorno rosso fino alla parete');
+  assert.ok(Math.abs(P.x)+POZZETTO.arrivo<HL&&Math.abs(P.x)-POZZETTO.arrivo>HL-1.7&&
+    P.z+POZZETTO.arrivo<-HW-.2&&P.z-POZZETTO.arrivo>-12.5,'intera zona di arrivo dell’espulso dentro il pozzetto');
+}
+console.log(`Corde: ${corde.count} rulli, ${corde.geometry.attributes.position.count/3*corde.count} triangoli. Due pozzetti, quattro incroci e aperture delle porte verificati.`);

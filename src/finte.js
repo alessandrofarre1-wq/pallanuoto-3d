@@ -61,7 +61,33 @@ export function stileFinta(g){
   for(const [k,w] of Object.entries(pesi)){ if((r-=w)<=0) return (g.finta=k); }
   return (g.finta='larga');
 }
-export const fintaDi=p=>FINTE[stileFinta(p?.scheda)]||FINTE.larga;
+// Una firma riconoscibile e uno o due gesti complementari. Si assegnano all'atleta,
+// non alla maglia: un cambio o una nuova partita conservano il repertorio.
+const complementari={
+  larga:['raffica','dietro'], raffica:['larga','polso'], polso:['bomba','spalla'],
+  mezza:['larga','polsoTeso'], bomba:['mezza','dietro'], spalla:['dietro','raffica'],
+  mista:['polsoTeso','dietro'], dietro:['raffica','bomba'], polsoTeso:['larga','spalla']
+};
+const repertori=new WeakMap();
+export function repertorioFinta(g){
+  const principale=stileFinta(g);
+  if(!g) return ['larga','raffica'];
+  let r=repertori.get(g);
+  if(r?.[0]===principale) return r;
+  const [seconda,terza]=complementari[principale]||complementari.larga;
+  r=Object.freeze(abitudine(g,'terza-finta',.5)?[principale,seconda,terza]:[principale,seconda]);
+  repertori.set(g,r);
+  return r;
+}
+// Una sola scelta all'inizio del gesto: sotto contrasto (oppure alla sirena) serve
+// la più raccolta. Con spazio si presenta la firma; ripetendo si cambia accenno.
+export function scegliFinta(p,spazio,tempo){
+  const r=repertorioFinta(p.scheda), n=p.fakeCount||0;
+  if(spazio<1.6||tempo<2) return r.reduce((a,b)=>FINTE[a].largo<=FINTE[b].largo?a:b);
+  // La mista è già una coppia: completala prima di passare a una variante.
+  return r[r[0]==='mista'?Math.floor(n/2)%r.length:n%r.length];
+}
+export const fintaDi=p=>FINTE[p?.act?.stileFinta||(p?.fakeCount&&p.ultimaFintaStile)||stileFinta(p?.scheda)]||FINTE.larga;
 // un'abitudine fissa del giocatore (v0.88, per esempio la mano sopra o sotto la palla nel rigore): vera «quota» volte su cento tra i
 // giocatori, sempre la stessa per lo stesso giocatore (dal suo id, niente caso del gioco)
 export const abitudine=(g,tag,quota)=>!!g&&hash(chiave(g)+'|'+tag)<quota;
@@ -82,9 +108,9 @@ export function firmaFinta(g){
   firme.set(g,f); return f;
 }
 // il verso di una finta (r = un numero del caso del gioco): il suo FINTA_FIRMA.verso volte su 100, gli altri con i pesi FINTA_FIRMA.versi
-export function versoFinta(g,r){
-  const F=FINTA_FIRMA, mio=firmaFinta(g).verso;
-  if(r<F.verso||FINTE[stileFinta(g)]?.ferma) return mio;      // v1.11: la finta dietro la testa va sempre avanti e indietro
+export function versoFinta(g,r,stile=stileFinta(g)){
+  const F=FINTA_FIRMA, mio=FINTE[stile]?.verso||firmaFinta(g).verso;
+  if(r<F.verso||FINTE[stile]?.ferma) return mio;      // v1.11: la finta dietro la testa va sempre avanti e indietro
   const altri=Object.entries(F.versi).filter(([v])=>v!==mio), tot=altri.reduce((s,[,w])=>s+w,0);
   let x=(r-F.verso)/(1-F.verso)*tot;
   for(const [v,w] of altri){ if((x-=w)<=0) return v; }

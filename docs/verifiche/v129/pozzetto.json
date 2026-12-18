@@ -1,0 +1,148 @@
+{
+  "screen": [
+    844,
+    390
+  ],
+  "dpr": 1.5,
+  "player": {
+    "uid": 4,
+    "number": 5,
+    "pos": [
+      -11.736432154275764,
+      -10.727450938798905
+    ],
+    "excluded": true,
+    "alPozzetto": true
+  },
+  "errors": [],
+  "metodo": "Stessa partita Italia–Ungheria e stessa camera per ogni coppia. Espulsione attivata con la regola di gioco e possesso avversario mantenuto durante la nuotata. Due geometrie delle corde alternate sullo stesso frame senza avanzare la simulazione. renderer.info azzerato prima di ogni singolo disegno. Il conteggio della versione nuova coincide per tutte le viste con il frame RAF del gioco.",
+  "baseCorde": "76003ba",
+  "screenshot": "pozzetto-prima-dopo.webp",
+  "viste": [
+    {
+      "vista": "campo",
+      "camera": {
+        "position": [
+          -16.5,
+          6.6,
+          -14.5
+        ],
+        "look": [
+          -9.4,
+          0.05,
+          -7.4
+        ],
+        "fov": 48
+      },
+      "corpiInScena": 14,
+      "prima": {
+        "calls": 75,
+        "triangles": 147037
+      },
+      "dopo": {
+        "calls": 75,
+        "triangles": 146929
+      }
+    },
+    {
+      "vista": "angolo",
+      "camera": {
+        "position": [
+          -17,
+          5.4,
+          -12.7
+        ],
+        "look": [
+          -11.1,
+          0.05,
+          -9.6
+        ],
+        "fov": 39
+      },
+      "corpiInScena": 14,
+      "prima": {
+        "calls": 37,
+        "triangles": 81367
+      },
+      "dopo": {
+        "calls": 37,
+        "triangles": 81259
+      }
+    },
+    {
+      "vista": "vasca",
+      "camera": {
+        "position": [
+          -13.6,
+          6.7,
+          -17.8
+        ],
+        "look": [
+          -10.4,
+          0.08,
+          -7.9
+        ],
+        "fov": 42
+      },
+      "corpiInScena": 14,
+      "prima": {
+        "calls": 69,
+        "triangles": 149333
+      },
+      "dopo": {
+        "calls": 69,
+        "triangles": 149225
+      }
+    },
+    {
+      "vista": "fronte",
+      "camera": {
+        "position": [
+          -8,
+          5.8,
+          -7.3
+        ],
+        "look": [
+          -12,
+          0.1,
+          -10.65
+        ],
+        "fov": 36
+      },
+      "corpiInScena": 14,
+      "prima": {
+        "calls": 18,
+        "triangles": 31372
+      },
+      "dopo": {
+        "calls": 18,
+        "triangles": 31264
+      }
+    },
+    {
+      "vista": "destra",
+      "camera": {
+        "position": [
+          17,
+          5.4,
+          -12.7
+        ],
+        "look": [
+          11.1,
+          0.05,
+          -9.6
+        ],
+        "fov": 39
+      },
+      "corpiInScena": 14,
+      "prima": {
+        "calls": 29,
+        "triangles": 72750
+      },
+      "dopo": {
+        "calls": 29,
+        "triangles": 72642
+      }
+    }
+  ]
+}

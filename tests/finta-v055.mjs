@@ -52,14 +52,25 @@ await rilascia();
 // un marchio di fabbrica dei giocatori»): ogni finta va di lato nei due sensi (attraverso il corpo o verso l'esterno) o avanti e
 // indietro, e più spesso nel verso preferito del giocatore; con la levetta inclinata va da quella parte.
 await prepara(); await premi();
-const lati = await pg.evaluate(() => { const H=window.__pallanuoto,p=H.teams[0].players[4],lati=[]; let contate=0;
-  for(let i=0;i<600&&lati.length<5;i++){ window.__salta(1); if(p.fakeCount>contate){contate=p.fakeCount;lati.push(p.fintaLatoGesto||0);} }
-  const attraverso=(p.mano==='S'?1:-1)*p.team.dir, verso=H.finte.firmaFinta(p.scheda).verso;
-  return { lati, attraverso, verso, mio:verso==='traverso'?attraverso:verso==='fuori'?-attraverso:0 }; });
+const gesti = await pg.evaluate(() => {
+  const H = window.__pallanuoto, p = H.teams[0].players[4], gesti = [];
+  const attraverso = (p.mano === 'S' ? 1 : -1) * p.team.dir;
+  const firma = H.finte.firmaFinta(p.scheda);
+  for (let i = 0; i < 600 && gesti.length < 5; i++) {
+    window.__salta(1);
+    if (p.fakeCount <= gesti.length) continue;
+    const stile = p.ultimaFintaStile;
+    // Larga e dietro hanno un verso proprio anche quando sono la seconda finta del repertorio.
+    const verso = H.finte.FINTE[stile].verso || firma.verso;
+    const atteso = verso === 'traverso' ? attraverso : verso === 'fuori' ? -attraverso : 0;
+    gesti.push({ stile, lato: p.fintaLatoGesto, atteso });
+  }
+  return gesti;
+});
 await rilascia();
-const miei = lati.lati.filter(l => l === lati.mio).length;
-prova(lati.lati.length === 5 && lati.lati.every(l => l === 0 || Math.abs(l) === 1) && miei >= 3,
-  `finte: di lato nei due sensi o avanti e indietro, più spesso nel verso del giocatore (${lati.lati.join(', ')}; il suo: ${lati.verso}, ${miei} su 5)`);
+const preferiti = gesti.filter(g => g.lato === g.atteso).length;
+prova(gesti.length === 5 && gesti.every(g => g.lato === 0 || Math.abs(g.lato) === 1) && preferiti >= 3,
+  `finte: più spesso nel verso naturale del gesto scelto (${gesti.map(g => g.stile + ' ' + g.lato).join(', ')}, ${preferiti} su 5)`);
 await prepara();
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' })));
 await premi();

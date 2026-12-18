@@ -1,3 +1,7 @@
+## v1.29 — Finte
+
+Riallineata alla v1.28 di Claude (PR #111). Repertorio personale, muro e gesto del tiro sono descritti nel [rapporto v1.29](versioni/v129-finte.md). Restano i comandi I/J e la prova sul telefono.
+
 ## v1.25 — grafica della vasca
 
 Da main v1.24 / PR107. Materiali, acqua, ombre statiche, ceramiche, reti e dintorni riveduti. Confronti ripetibili in `docs/verifiche/v125/`, rapporto in `docs/versioni/v125-grafica-vasca.md`. Il modello GLB di Ale è quello della v1.24. Misurare gli FPS sull’iPhone reale prima di attribuire miglioramenti di prestazioni. Leggere main e CI aggiornati prima di riprendere.

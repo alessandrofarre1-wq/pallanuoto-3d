@@ -571,7 +571,7 @@ export function creaPorta(scene,sign){
 
 // Rulli esagonali con testate ritagliate e cavo continuo: 18 triangoli per
 // galleggiante. La sagoma resta a sei lati, anche nei replay dal pelo dell'acqua.
-export function creaCorde(scene){
+export function creaCorde(scene,semiVascaX,semiVascaZ){
   const side=new THREE.CylinderGeometry(0.085,0.085,0.18,6,1,true); side.rotateZ(-Math.PI/2);
   const parete=side.toNonIndexed();side.dispose();
   for(let i=0;i<parete.attributes.uv.count;i++) parete.attributes.uv.setY(i,.5+parete.attributes.uv.getY(i)*.5);
@@ -585,8 +585,41 @@ export function creaCorde(scene){
   const cavo=trasforma(new THREE.PlaneGeometry(0.31,0.022),0,0,0,-Math.PI/2);
   for(let i=0;i<cavo.attributes.uv.count;i++) cavo.attributes.uv.setY(i,2); parti.push(cavo);
   const g=unisci(parti), punti=[];
-  for(const z of [-HW-0.2,HW+0.2]) for(let x=-HL;x<=HL+0.01;x+=0.3){ const a=HL-Math.abs(x); punti.push([x,z,0,a<2?0xe73440:a<6?0xffd733:0x2ebf7b]); }
-  for(const x of [-HL-0.6,HL+0.6]) for(let z=-HW;z<=HW;z+=0.3) punti.push([x,z,Math.PI/2,0xf4f7ed]);
+  const bianco=0xf4f7ed, rosso=0xe73440, laterale=HW+.2, larghezzaPozzetto=1.7;
+  // I tratti condividono gli estremi: nei nodi si incrociano i cavi, con
+  // i rulli ai due lati. Le due altezze evitano superfici sovrapposte al nodo.
+  function tratto(x0,z0,x1,z1,colore){
+    const dx=x1-x0, dz=z1-z0, lunghezza=Math.hypot(dx,dz);
+    const numero=Math.max(1,Math.round(lunghezza/.37));
+    const angolo=-Math.atan2(dz,dx), passo=lunghezza/numero;
+    for(let i=0;i<numero;i++){
+      const u=(i+.5)/numero, x=x0+dx*u, z=z0+dz*u;
+      punti.push([x,z,angolo,typeof colore==='function'?colore(x):colore,passo/.31,dx===0?.046:.04]);
+    }
+  }
+  function zonaLaterale(x){
+    const metri=HL-Math.abs(x);
+    return metri<0?bianco:metri<2?rosso:metri<6?0xffd733:0x2ebf7b;
+  }
+  for(const lato of [-1,1]){
+    const z=lato*laterale;
+    const nodi=[-semiVascaX,-HL];
+    if(lato<0)nodi.push(-HL+larghezzaPozzetto,HL-larghezzaPozzetto);
+    nodi.push(HL,semiVascaX);
+    for(let i=1;i<nodi.length;i++)tratto(nodi[i-1],z,nodi[i],z,zonaLaterale);
+  }
+  for(const fondo of [-1,1]){
+    const x=fondo*HL;
+    for(const lato of [-1,1]){
+      const z=lato*laterale;
+      tratto(x,lato*GW,x,z,bianco);
+      tratto(x,z,x,lato*semiVascaZ,lato<0?rosso:bianco);
+    }
+    // L'espulso raggiunge il lato delle panchine, 60 cm dentro la linea
+    // di porta e un metro fuori campo. La cimasa è il quarto lato della tasca.
+    const ritorno=fondo*(HL-larghezzaPozzetto);
+    tratto(ritorno,-laterale,ritorno,-semiVascaZ,rosso);
+  }
   const map=tela(64,128,x=>{
     x.fillStyle='#f3f5ef';x.fillRect(0,0,64,64);
     // Anelli del rullo: gole scure e labbro chiaro, distinguibili dal cavo.
@@ -603,8 +636,8 @@ export function creaCorde(scene){
   sottAcqua(m,{chiave:'corde-rulli-cavo-v068'});
   m.forceSinglePass=true;
   const corde=new THREE.InstancedMesh(g,m,punti.length), matrix=new THREE.Matrix4(), q=new THREE.Quaternion();
-  punti.forEach(([x,z,a,c],i)=>{
-    matrix.compose(new THREE.Vector3(x,0.04,z),q.setFromAxisAngle(Y,a),new THREE.Vector3(1,1,1));
+  punti.forEach(([x,z,a,c,scala,y],i)=>{
+    matrix.compose(new THREE.Vector3(x,y,z),q.setFromAxisAngle(Y,a),new THREE.Vector3(scala,1,1));
     corde.setMatrixAt(i,matrix); corde.setColorAt(i,new THREE.Color(c));
   });
   corde.name='Corde con rulli e cavo'; scene.add(corde); return corde;

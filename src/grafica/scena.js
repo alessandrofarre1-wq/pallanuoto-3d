@@ -163,7 +163,7 @@ export function contatto(i,x,z,ang,lungo,largo,forza,vel){
   contattoForza.array[i]=forza; contattoVel.array[i]=vel;
 }
 // corde di delimitazione con i colori delle zone
-creaCorde(scene);
+creaCorde(scene,PX,PZ);
 {
   const mtx=new THREE.Matrix4();
   const mk=[[HL,0xffffff],[HL-2,0xe11d2a],[HL-5,0xe11d2a],[HL-6,0xfacc15],[0,0xffffff],[-HL,0xffffff],[-HL+2,0xe11d2a],[-HL+5,0xe11d2a],[-HL+6,0xfacc15]];

@@ -1,0 +1,49 @@
+{
+  "frequenzaHz": 60,
+  "viewport": [
+    844,
+    390
+  ],
+  "prove": "tests/finta-fluida-v076.mjs",
+  "scalaCmPerUnita": 110,
+  "v125": {
+    "scene": 36,
+    "cicli": 72,
+    "saltoManoAlRilascioCmMax": 31.711,
+    "saltoAngolareManoAlRilascioGradiMax": 118.698,
+    "rotazioneManoInFintaGradiPerFrameMax": 51.219,
+    "rotazioneManoDuranteFrustaGradiPerFrameMax": 118.698,
+    "tiriDaTenuta": 36,
+    "rilasciPrecoci": 4
+  },
+  "v127": {
+    "scene": 36,
+    "cicli": 72,
+    "saltoManoAlRilascioCmMax": 0.0,
+    "saltoAngolareManoAlRilascioGradiMax": 0.0,
+    "rotazioneManoInFintaGradiPerFrameMax": 8.403,
+    "rotazioneManoDuranteFrustaGradiPerFrameMax": 17.98,
+    "tiriDaTenuta": 36,
+    "rilasciPrecoci": 4,
+    "serieConCambioStile": [
+      {
+        "mano": "D",
+        "stili": [
+          "larga",
+          "raffica",
+          "larga"
+        ],
+        "tiri": 1
+      },
+      {
+        "mano": "S",
+        "stili": [
+          "larga",
+          "raffica",
+          "larga"
+        ],
+        "tiri": 1
+      }
+    ]
+  }
+}
