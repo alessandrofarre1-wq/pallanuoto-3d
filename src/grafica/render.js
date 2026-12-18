@@ -42,6 +42,7 @@ function disegnaScena(){
   aggiornaDettaglioPalla(ball3d,camera,altezza);
   preparaArbitro(camera,altezza);
   aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
+  aggiornaOmbreAcqua(allPlayers,comparsePerReplay);
   preparaPubblico(camera,altezza,stimacostoScena(scene,camera));
   renderer.render(scene,camera);
 }
@@ -86,6 +87,9 @@ export function render(dt,now){
   if(wl>0.01){ _wq.setFromAxisAngle(_wv.divideScalar(wl),wl*dt); ball3d.quaternion.premultiply(_wq); }
   shadow.position.set(ball3d.position.x,0.015,ball3d.position.z);
   shadow.visible=ball3d.position.y>raggioVistaPalla+0.15;
+  const altezzaPalla=clamp(ball3d.position.y-raggioVistaPalla,0,2);
+  shadow.scale.setScalar(1+altezzaPalla*.22);
+  shadow.material.opacity=.35-altezzaPalla*.075;
   // Preparazione del tiro: lo stesso anello sul pelo dell'acqua si schiarisce
   // fino al pronto e resta stabile mentre si tiene premuto, anche durante le finte.
   const prepara=!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ball.holder===ctrl&&ctrl.charging&&game.state==='play');
@@ -160,7 +164,6 @@ export function render(dt,now){
   // lookAt cambia la rotazione dopo aver aggiornato il mondo: rendi subito
   // coerenti le proiezioni anche quando il disegno GPU è sospeso nelle prove.
   camera.updateMatrixWorld();
-  aggiornaOmbreAcqua(allPlayers);
   renderer.info.reset();
   if(!presentaReplay(disegnaScena,now)){
     disegnaScena();

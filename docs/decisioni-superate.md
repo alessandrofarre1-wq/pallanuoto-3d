@@ -1,3 +1,7 @@
+## v1.31 — pubblico e luce in vasca
+
+I colori emissivi degli spettatori passano al materiale illuminato. La reazione uniforme al gol lascia posto a tempi e gesti diversi per settore. L’ovale sotto ogni atleta diventa un’ombra proiettata sul fondo dai giunti del modello. [Rapporto](versioni/v131-pubblico-vasca.md)
+
 ## v1.28 — portiere sulla palombella, allontanamento dopo il fallo, schemi in parità (Ale, 18/12)
 
 - Palombella non presa trattata come un tiro letto male: corpo e braccio del portiere dalla parte opposta alla palla → verso la palla,

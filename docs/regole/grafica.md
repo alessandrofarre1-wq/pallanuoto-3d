@@ -60,3 +60,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ### Corsie e pozzetto (v1.29)
 
 Le corde laterali proseguono fino alla parete di fondo. Le corde di fondo vanno dal palo alla parete laterale e incrociano quelle laterali. Sul lato delle panchine il breve tratto rosso delimita il pozzetto davanti alla propria linea di porta a entrambe le estremità. La sua posizione contiene il punto di attesa usato dagli espulsi.
+
+### Pubblico, tribuna e acqua (v1.31)
+
+- I quattro modelli del pacchetto usano i colori dei PNG originali nella luce dello stadio. L’ombra della pensilina dipende dal posto. Le varianti della tinta del tessuto lasciano visibili le stampe. Un gol fa reagire i settori secondo la squadra e la distanza dall’azione.
+- Sul fondo della vasca l’ombra degli atleti segue la posa visibile, incluse le comparse dei cambi. Nel replay si proietta dalla posizione registrata di busto e arti. La palla in volo mantiene un riferimento morbido a pelo d’acqua.
+- Fondo e superficie condividono la tessera ottica delle increspature. I riflessi si attenuano con la distanza e le scie si aprono nella direzione del nuoto.
+- Arena. I 22 pannelli degli schienali si estendono fino alla pedata, con mensola e piastra dipinte in una cella libera dell’atlante. Le sedute larghe 52 cm e gli schienali laterali hanno le UV centrate sugli stessi posti. Sulla panchina ogni piano mostra una singola scocca. Le UV secondarie portano sulle gradinate le ombre delle sedie. La pietra bagnata riflette il cielo al bordo e i cartelloni corti mantengono le proporzioni della grafica. Arena di partita 1.772 triangoli in una mesh, maschera 512×256 e atlante 1024².

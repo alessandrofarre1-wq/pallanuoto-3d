@@ -1,3 +1,7 @@
+## v1.31 — pubblico e vasca
+
+La v1.31 nasce dal merge della PR #110. Il confronto visivo, la scena del gol e le misure sono nel [rapporto della versione](versioni/v131-pubblico-vasca.md). Resta la prova di fluidità su telefono fisico.
+
 ## v1.29 — Finte
 
 Riallineata alla v1.28 di Claude (PR #111). Repertorio personale, muro e gesto del tiro sono descritti nel [rapporto v1.29](versioni/v129-finte.md). Restano i comandi I/J e la prova sul telefono.

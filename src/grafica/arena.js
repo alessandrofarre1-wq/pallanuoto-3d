@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GH, GW, HL, HW, rndGrafica } from '../costanti.js';
 import { sottAcqua } from './sottacqua.js';
+import { ombraPensilina } from './ombra-pensilina.js';
 
 const Y=new THREE.Vector3(0,1,0);
 // Esponente del riflesso e intensità rispetto allo speculare comune: cemento e
@@ -13,7 +14,7 @@ const FINITURE_ARENA={
   bordo:[14,.28], cimasa:[30,.62], griglia:[34,.80], cemento:[5,.07],
   parapetto:[22,.38], pubblico0:[4,.025], pubblico1:[4,.025], accesso:[12,.18],
   acciaio:[58,1.50], scuro:[12,.20], schermo:[42,.70], giallo:[14,.25],
-  teli:[4,.035], tappeto:[3,.045], seduta:[34,.90], tavolo:[18,.35],
+  teli:[4,.035], tappeto:[3,.045], seduta:[34,.90], schienale:[34,.90], tavolo:[18,.35],
   ufficiale:[5,.06], pelle:[14,.25], scala:[8,.13], cartelloni:[16,.28],
 };
 function unisci(pezzi){
@@ -35,7 +36,7 @@ function tela(w,h,disegna){
 }
 
 // Tutte le superfici dell'arena, compreso il pubblico ritagliato, condividono 1024².
-function atlanteArena(){
+function atlanteArena(pubblicoPacchetto){
   const celle={};
   const tex=tela(1024,1024,x=>{
     function cella(nome,c,r,disegna){
@@ -45,7 +46,7 @@ function atlanteArena(){
     cella('bordo',0,0,()=>{
       // Lastre chiare: fuga incassata, labbro verso il sole e pietra puntinata.
       x.fillStyle='#899c9e'; x.fillRect(0,0,256,256);
-      const lastre=['#c2cac8','#c6cecb','#bec8c8','#c4cdca'];
+      const lastre=['#c2c2b9','#c9c7bc','#bfc1ba','#c8c8be'];
       for(let r=0;r<4;r++) for(let c=0;c<4;c++){
         const sx=c*64, sy=r*64;
         x.fillStyle=lastre[(c*3+r*r)%4]; x.fillRect(sx+1,sy+1,62,62);
@@ -75,9 +76,12 @@ function atlanteArena(){
       x.fillStyle='#eff5f3'; x.fillRect(0,0,256,2); x.fillRect(0,249,256,2);
     });
     cella('cemento',3,0,()=>{
-      x.fillStyle='#8fa5b6'; x.fillRect(0,0,256,256); x.fillStyle='#aebfca'; x.fillRect(0,0,256,12);
-      x.fillStyle='#6d879b'; x.fillRect(0,236,256,20); x.strokeStyle='#8399aa'; x.lineWidth=2;
-      x.strokeRect(1,1,254,254);
+      const calce=x.createLinearGradient(0,0,0,256);
+      calce.addColorStop(0,'#c7c9bd');calce.addColorStop(.10,'#b4bcb6');
+      calce.addColorStop(.79,'#a4b0ae');calce.addColorStop(1,'#879b9d');
+      x.fillStyle=calce; x.fillRect(0,0,256,256);
+      x.fillStyle='#d4d4c7'; x.fillRect(0,0,256,5);
+      x.fillStyle='#76898c'; x.fillRect(0,250,256,6);
     });
     cella('parapetto',0,1,()=>{
       x.fillStyle='#13364d'; x.fillRect(0,0,256,256); x.fillStyle='#24b7cd'; x.fillRect(0,23,256,14);
@@ -127,19 +131,42 @@ function atlanteArena(){
         x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);
         x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();
       };
-      x.fillStyle='#093d5b';scocca(14,5,228,246,30);x.fill();
-      const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#126487');g.addColorStop(.28,'#39a8c6');g.addColorStop(.72,'#2189b1');g.addColorStop(1,'#105979');
-      x.fillStyle=g;scocca(21,7,214,229,25);x.fill();
-      x.strokeStyle='#68c8d5';x.lineWidth=4;x.beginPath();x.moveTo(40,25);x.quadraticCurveTo(128,9,215,25);x.stroke();
-      // Impugnatura incavata e nervature della plastica stampata, anche sulla panchina.
-      x.fillStyle='#095471'; scocca(81,31,94,15,7); x.fill();
-      x.fillStyle='#60adba'; x.fillRect(89,45,78,2);
-      x.strokeStyle='rgba(7,70,95,.48)'; x.lineWidth=7;
-      for(const sx of [54,202]){
-        x.beginPath(); x.moveTo(sx,183); x.quadraticCurveTo(sx+(128-sx)*.36,134,sx,78); x.stroke();
-      }
-      x.fillStyle='#0f5d83'; x.fillRect(59,207,138,8);
+      // Sagoma di una scocca stampata, larga alle spalle e stretta agli attacchi.
+      // La tinta di settore viene dal colore dei vertici, la luce chiara dal bordo.
+      const guscio=x.createLinearGradient(0,0,235,95);
+      guscio.addColorStop(0,'#eff0e9');guscio.addColorStop(.27,'#cbd7d8');
+      guscio.addColorStop(.64,'#acbfc2');guscio.addColorStop(1,'#67868d');
+      x.fillStyle=guscio;x.strokeStyle='#637e87';x.lineWidth=5;
+      x.beginPath();x.moveTo(50,13);x.quadraticCurveTo(128,-3,206,13);
+      x.bezierCurveTo(237,17,245,36,239,73);x.lineTo(219,180);
+      x.quadraticCurveTo(213,203,220,224);x.quadraticCurveTo(218,244,189,247);
+      x.quadraticCurveTo(128,254,67,247);x.quadraticCurveTo(38,244,36,224);
+      x.quadraticCurveTo(43,203,37,180);x.lineTo(17,73);
+      x.quadraticCurveTo(7,23,50,13);x.closePath();x.fill();x.stroke();
+      const invaso=x.createLinearGradient(0,64,0,232);
+      invaso.addColorStop(0,'#e1e6e2');invaso.addColorStop(.32,'#c2d0ce');
+      invaso.addColorStop(.76,'#79959e');invaso.addColorStop(1,'#c4d2d3');
+      x.fillStyle=invaso;x.beginPath();x.moveTo(40,68);
+      x.bezierCurveTo(40,116,70,128,64,201);x.quadraticCurveTo(63,229,127,231);
+      x.quadraticCurveTo(194,229,192,201);x.bezierCurveTo(186,128,216,116,216,68);
+      x.quadraticCurveTo(130,100,40,68);x.fill();
+      x.strokeStyle='#eef1e8';x.lineWidth=4;x.beginPath();x.moveTo(40,25);x.quadraticCurveTo(128,6,216,25);x.stroke();
+      x.fillStyle='#607c83'; scocca(83,27,90,19,9);x.fill();
+      x.save();x.globalCompositeOperation='destination-out';scocca(88,31,80,11,5);x.fill();x.restore();
     });
+    if(pubblicoPacchetto){
+      // Nel gioco i tifosi sono modelli 3D. Una delle celle delle vecchie
+      // sagome può quindi ospitare scocca e mensola, sulla stessa faccia.
+      cella('schienale',2,1,()=>{
+        x.clearRect(0,0,256,256);
+        x.fillStyle='#849395';x.fillRect(115,120,24,124);
+        x.fillStyle='#b9c9c8';x.fillRect(115,120,6,123);
+        x.fillStyle='#45565c';x.fillRect(133,125,7,118);
+        x.fillRect(78,128,100,10);x.fillRect(97,241,61,15);
+        x.fillStyle='#adbcbe';x.fillRect(98,239,58,4);
+        x.drawImage(x.canvas,0,512,256,256,0,0,256,139);
+      });
+    }
     cella('tavolo',1,2,()=>{
       x.fillStyle='#f1f0de'; x.fillRect(0,0,256,256); x.fillStyle='#214c63'; x.fillRect(0,90,256,166);
       x.fillStyle='#fff'; x.textAlign='center'; x.font='bold 35px sans-serif'; x.fillText('OFFICIALS',128,169);
@@ -161,28 +188,34 @@ function atlanteArena(){
     // Striscia larga: testi leggibili anche dalla regia di partita.
     celle.cartelloni=[2,770,1020,250];
     // v1.14 (Ale: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo»): niente nomi di città
-    const nomi=['WATERPOLO 7','FAIR PLAY','WATERPOLO 7','FAIR PLAY','WATERPOLO 7'];
-    for(let i=0;i<nomi.length;i++){
-      const sx=i*205;
-      x.save(); x.translate(sx,768); x.beginPath(); x.rect(0,0,205,256); x.clip();
-      const pannello=x.createLinearGradient(0,0,0,256);
-      pannello.addColorStop(0,i%2?'#107f88':'#163c54'); pannello.addColorStop(1,i%2?'#075f71':'#102938');
-      x.fillStyle=pannello; x.fillRect(0,0,205,256);
-      x.fillStyle=i%2?'#28959b':'#22475d';
-      x.beginPath(); x.moveTo(108,255); x.quadraticCurveTo(173,245,219,75); x.lineTo(219,140);
-      x.quadraticCurveTo(165,256,143,256); x.fill();
-      x.fillStyle='#a5d9d8'; x.fillRect(0,5,205,4);
-      x.fillStyle='#f3f5ed'; x.font='bold 134px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-      x.fillText(nomi[i],102,131,i%2?108:168);
-      x.fillStyle='#0c3546'; x.fillRect(203,0,2,256); x.restore();
+    // Impaginazione sulle proporzioni del pannello installato, comprese le
+    // testate corte che mostrano metà striscia. Le onde collegano le campate.
+    x.save(); x.translate(0,768);x.scale(1024/3072,256/96);
+    for(let i=0;i<4;i++){
+      x.save();x.translate(i*768,0);x.beginPath();x.rect(0,0,768,96);x.clip();
+      const azzurro=i%2===1, pannello=x.createLinearGradient(0,0,768,96);
+      pannello.addColorStop(0,azzurro?'#185467':'#152b46');
+      pannello.addColorStop(1,azzurro?'#0c394f':'#24485f');
+      x.fillStyle=pannello;x.fillRect(0,0,768,96);
+      for(let onda=0;onda<3;onda++){
+        const quota=onda*16;
+        x.strokeStyle=['#34788a','#489995','#a8c9b9'][onda];x.lineWidth=7-onda*2;
+        x.beginPath();x.moveTo(440,118+quota);
+        x.bezierCurveTo(567,101+quota,626,-44+quota,793,8+quota);x.stroke();
+      }
+      x.fillStyle='#e8f0e9';x.font=azzurro?'600 38px sans-serif':'italic bold 52px sans-serif';
+      x.textAlign='left';x.textBaseline='middle';x.fillText(azzurro?'FAIR PLAY':'WATERPOLO 7',58,48);
+      x.fillStyle='#b8cdbf';x.fillRect(0,0,768,2);x.fillStyle='#0c2739';x.fillRect(764,0,4,96);
+      x.restore();
     }
+    x.restore();
   });
   return {tex,celle};
 }
 
 // Proiezione ortografica delle strutture fisse sul pavimento. Una sola maschera
 // lineare da 512 × 256, preparata all'avvio senza renderizzare di nuovo la scena.
-function ombreSulBordo(pezzi,mezzoX,mezzoZ){
+function ombreSulBordo(pezzi,pedate,sedili,mezzoX,mezzoZ){
   const w=512,h=256,c=document.createElement('canvas');
   c.width=w;c.height=h;
   const ctx=c.getContext('2d',{willReadFrequently:true});
@@ -207,24 +240,52 @@ function ombreSulBordo(pezzi,mezzoX,mezzoZ){
     }
     ctx.fill();
   }
+  // Sulle gradinate la superficie che riceve l'ombra è la pedata, a quote
+  // diverse dal ponte. La stessa maschera contiene le scocche proiettate
+  // sulla pedata sottostante, con i corridoi e i posti senza sedia liberi.
+  ctx.save();ctx.translate(w/2,h/2);ctx.scale(w/(2*mezzoX),h/(2*mezzoZ));
+  for(const pedata of pedate){
+    const {min,max}=pedata;
+    ctx.save();ctx.beginPath();ctx.rect(min.x,min.z,max.x-min.x,max.z-min.z);ctx.clip();
+    ctx.fillStyle='white';ctx.fillRect(min.x,min.z,max.x-min.x,max.z-min.z);
+    for(const s of sedili){
+      const altezza=s.y-max.y;
+      if(altezza<=0||altezza>.72)continue;
+      const x=s.x+altezza/3,z=s.z-altezza*14/30;
+      if(x<min.x-.4||x>max.x+.4||z<min.z-.4||z>max.z+.4)continue;
+      ctx.fillStyle='#d3d3d3';ctx.beginPath();ctx.ellipse(x,z,.32,.24,s.angolo,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#a5a5a5';ctx.beginPath();ctx.ellipse(x,z,.23,.15,s.angolo,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
   const mappa=new THREE.CanvasTexture(c);
   mappa.channel=1;
   return mappa;
 }
 
 export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
-  const {tex,celle}=atlanteArena(), pezzi=[],proiettanoOmbra=[];
+  const {tex,celle}=atlanteArena(pubblicoPacchetto), pezzi=[],proiettanoOmbra=[],pedate=[],sedili=[];
   const mezzoX=PX+12,mezzoZ=PZ+16;
-  const davantiTetto=-PZ-7.85,dietroTetto=-PZ-12.31;
+  const poltrone=[0x3e718c,0x68a6ab,0x59899e].map(c=>new THREE.Color(c));
   function pezzo(g,cella,x,y,z,rx=0,ry=0,rz=0){
     const piano=g.type==='PlaneGeometry', wP=g.parameters?.width, hP=g.parameters?.height;
+    // Ogni elemento della panchina è già una sedia separata. In tribuna una
+    // striscia di scocche da 52 cm coincide con i posti in posti-pubblico.js.
+    const passoSedile=pubblicoPacchetto&&wP<1?wP:.52;
+    const scocca=cella==='seduta'||cella==='schienale';
     g=trasforma(g,x,y,z,rx,ry,rz);
     const [a,b,w,h]=celle[cella], uv=g.attributes.uv, rettangoli=[];
     const finitura=FINITURE_ARENA[cella], finiture=new Float32Array(uv.count*2);
     for(let i=0;i<uv.count;i++){
       let u=uv.getX(i), v=uv.getY(i);
       if(piano&&cella==='bordo'){ u*=wP/2.4; v*=hP/2.4; }
-      if(piano&&cella==='seduta') u*=wP/0.52;
+      if(piano&&scocca){
+        // Dietro le porte lo schienale verticale e il piano orizzontale
+        // hanno gli assi U opposti. Anche l'ultima sedia deve combaciare.
+        if(pubblicoPacchetto&&Math.abs(ry)>1)u=1-u;
+        u*=wP/passoSedile;
+      }
       if(piano&&cella==='tappeto'){u*=wP/1.2;v*=hP/1.2;}
       if(piano&&(cella==='griglia'||cella==='cimasa')){
         if(hP>wP){ const temp=u; u=v; v=temp; }
@@ -236,17 +297,27 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     g.setAttribute('aRettangolo',new THREE.Float32BufferAttribute(rettangoli,4));
     g.setAttribute('aFinitura',new THREE.BufferAttribute(finiture,2));
     const p=g.attributes.position, luce=new Float32Array(p.count*3),uvOmbra=new Float32Array(p.count*2);
-    const pavimento=piano&&Math.abs(rx+Math.PI/2)<.01&&y<=.37;
+    const orizzontale=piano&&Math.abs(rx+Math.PI/2)<.01;
+    const pavimento=orizzontale&&y<=.37;
+    const pedata=orizzontale&&cella==='cemento'&&y>.4;
+    if(pedata){
+      g.computeBoundingBox();pedate.push(g.boundingBox);
+    }
+    if(orizzontale&&cella==='seduta'&&wP>1){
+      for(let centro=passoSedile/2;centro<wP;centro+=passoSedile){
+        const u=centro-wP/2;
+        sedili.push({x:x+Math.cos(rz)*u,y,z:z-Math.sin(rz)*u,angolo:-rz});
+      }
+    }
+    const tinta=poltrone[y>2.9?1:Math.abs(x)>8?0:2];
     for(let i=0;i<p.count;i++){
       const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
-      if(pavimento){
+      if(pavimento||pedata||orizzontale&&cella==='scala'){
         uvOmbra[2*i]=.5+px/(mezzoX*2);uvOmbra[2*i+1]=.5-pz/(mezzoZ*2);
       }
-      // Il raggio sale verso il sole (-10,30,14) fino al piano della pensilina.
-      const quota=6.9-py,xTetto=px-quota/3,zTetto=pz+quota*14/30;
-      const bordoTetto=Math.min(22.4-Math.abs(xTetto),davantiTetto-zTetto,zTetto-dietroTetto);
-      const ombra=quota>.6?THREE.MathUtils.smoothstep(bordoTetto,-.35,.35):0;
-      luce.set([1-ombra*.34,1-ombra*.29,1-ombra*.21],i*3);
+      const ombra=ombraPensilina(px,py,pz,PZ);
+      luce.set([(1-ombra*.34)*(scocca?tinta.r:1),(1-ombra*.29)*(scocca?tinta.g:1),
+        (1-ombra*.21)*(scocca?tinta.b:1)],i*3);
     }
     g.setAttribute('color',new THREE.BufferAttribute(luce,3));
     g.setAttribute('uv1',new THREE.BufferAttribute(uvOmbra,2));
@@ -316,7 +387,8 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     for(const [x,w] of [[-15.1,13.8],[0,13.2],[15.1,13.8]]){
       if(pubblicoPacchetto&&[2,5].includes(r))continue;
       piano(w,0.34,'seduta',x,y+(pubblicoPacchetto?.38:.14),z-passo*0.44);
-      pezzo(new THREE.PlaneGeometry(w,0.43),'seduta',x,y+(pubblicoPacchetto?.62:.38),z-passo*0.76,-0.12);
+      if(pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(w,.84),'schienale',x,y+.42,z-.54,-.12);
+      else pezzo(new THREE.PlaneGeometry(w,.43),'seduta',x,y+.38,z-passo*.76,-.12);
       if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(w,1.06),'pubblico'+(r%2),x,y+0.39,z-passo*0.48);
     }
   }
@@ -387,8 +459,8 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       pezzo(new THREE.PlaneGeometry(larghezza,salita),'cemento',s*(fronteX+r*passo-spazio),y-salita/2,centroZ,0,-s*Math.PI/2);
       piano(passo,0.9,'scala',s*x,y+0.006,centroZ+larghezza/2-0.7);
       if(pubblicoPacchetto&&r===1)continue;
-      const sedili=new THREE.PlaneGeometry(12.9,.38);
-      pezzo(sedili,'seduta',s*(x+.18),y+(pubblicoPacchetto?.55:.29),centroZ-.55,0,-s*Math.PI/2);
+      const schienale=new THREE.PlaneGeometry(12.9,pubblicoPacchetto?.75:.38);
+      pezzo(schienale,pubblicoPacchetto?'schienale':'seduta',s*(x+(pubblicoPacchetto?.15:.18)),y+(pubblicoPacchetto?.375:.29),centroZ-.55,0,-s*Math.PI/2);
       pezzo(new THREE.PlaneGeometry(12.9,.30),'seduta',s*x,y+(pubblicoPacchetto?.38:.12),centroZ-.55,-Math.PI/2,0,s*Math.PI/2);
       if(!pubblicoPacchetto)pezzo(new THREE.PlaneGeometry(13.2,1.1),'pubblico'+(r%2),s*x,y+0.28,centroZ-0.6,0,-s*Math.PI/2);
     }
@@ -450,15 +522,38 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     piano(4.6,.10,'tappeto',s*9.6,.315,PZ+1.2);
     piano(.12,2.0,'giallo',s*(PX+1.0),.315,PZ+1.9);
   }
-  const m=new THREE.MeshPhongMaterial({map:tex,vertexColors:true,aoMap:ombreSulBordo(proiettanoOmbra,mezzoX,mezzoZ),
+  const m=new THREE.MeshPhongMaterial({map:tex,vertexColors:true,aoMap:ombreSulBordo(proiettanoOmbra,pedate,sedili,mezzoX,mezzoZ),
     side:THREE.DoubleSide,alphaTest:0.35,shininess:18,specular:0x263c46});
-  // Ripete ogni tessera entro il suo rettangolo, così una griglia lunga trenta
-  // metri conserva fessure piccole senza creare altri oggetti o grandi immagini.
+  // La fascia bagnata occupa la pietra vicina all'acqua. Posizione e riflesso
+  // dipendono dalla vasca e dalla camera, a parità di letture dell'atlante.
   m.onBeforeCompile=sh=>{
+    sh.uniforms.uVascaArena={value:new THREE.Vector2(PX,PZ)};
+    sh.uniforms.uMappaArena={value:new THREE.Vector2(2*mezzoX,2*mezzoZ)};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n attribute vec4 aRettangolo; varying vec4 vRettangolo;\n attribute vec2 aFinitura; varying vec2 vFinitura;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n vRettangolo=aRettangolo; vFinitura=aFinitura;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n varying vec4 vRettangolo; varying vec2 vFinitura;')
-      .replace('#include <map_fragment>','vec4 sampledDiffuseColor=texture2D(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw); diffuseColor*=sampledDiffuseColor;')
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+        vRettangolo=aRettangolo; vFinitura=aFinitura;
+        // I cartelloni corti alle testate sono larghi metà del lato lungo.
+        if(aRettangolo.z>0.9 && abs(normal.x)>0.9) vMapUv.x*=0.5;`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec4 vRettangolo; varying vec2 vFinitura;
+      uniform vec2 uVascaArena; uniform vec2 uMappaArena;`)
+      .replace('#include <map_fragment>',`
+        // Gradiente prima di fract: ai bordi delle scocche, i mipmap leggono
+        // la scala della fila anziché il salto fra fine e inizio tessera.
+        vec4 sampledDiffuseColor=textureGrad(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw,
+          dFdx(vMapUv)*vRettangolo.zw,dFdy(vMapUv)*vRettangolo.zw);
+        diffuseColor*=sampledDiffuseColor;
+        float bagnato=0.0;
+        // Prima tessera dell'atlante, riservata alla pietra calpestabile.
+        if(vRettangolo.x<0.01 && vRettangolo.y>0.7){
+          vec2 pos=(vAoMapUv-0.5)*uMappaArena;
+          vec2 distanza=abs(pos)-uVascaArena;
+          float bordo=max(distanza.x,distanza.y);
+          float lungo=distanza.x>distanza.y?pos.y:pos.x;
+          float fascia=1.42+0.29*sin(1.7*lungo)+0.14*sin(3.2*lungo+0.8*bordo);
+          bagnato=1.0-smoothstep(fascia-0.32,fascia+0.18,bordo);
+          diffuseColor.rgb*=mix(vec3(1.0),vec3(0.65,0.73,0.75),bagnato);
+        }`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
         #ifdef USE_AOMAP
           reflectedLight.directDiffuse *= mix(vec3(0.84,0.93,1.0)*ambientOcclusion,vec3(1.0),ambientOcclusion*ambientOcclusion);
@@ -466,9 +561,17 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
         #endif`)
       // Three inizializza il materiale qui, prima di sommare le luci: cambia
       // solo il riflesso locale, lasciando colore e trasparenza dell'atlante.
-      .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\n material.specularShininess=vFinitura.x; material.specularColor*=vFinitura.y;');
+      .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
+        material.specularShininess=vFinitura.x; material.specularColor*=vFinitura.y;
+        material.specularShininess+=bagnato*48.0;material.specularColor*=1.0+2.7*bagnato;`)
+      .replace('#include <opaque_fragment>',`
+        if(bagnato>0.0){
+          float radente=1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);
+          outgoingLight=mix(outgoingLight,vec3(0.47,0.63,0.70),bagnato*radente*radente*0.25);
+        }
+        #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey=()=>'arena-atlante-finiture-v096';
+  m.customProgramCacheKey=()=>'arena-atlante-v131';
   m.forceSinglePass=true;
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
   return arena;

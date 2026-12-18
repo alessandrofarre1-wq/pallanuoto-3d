@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HL } from '../costanti.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
-import { sottAcqua, tempoAcqua } from './sottacqua.js';
+import { ONDE_VASCA, sottAcqua, tempoAcqua } from './sottacqua.js';
 import { creaSuperficie } from './superficie.js';
 import { tileDraw, materialeFondo, materialePallone } from './rivestimenti.js';
 export { tileDraw };
@@ -19,7 +19,6 @@ renderer.setSize(innerWidth,innerHeight);
 document.body.prepend(renderer.domElement);
 export const scene = new THREE.Scene();
 illuminaArena(renderer,scene);
-export const aggiornaOmbreAcqua=creaOmbreAcqua(scene);
 export function canvasTex(w,h,draw,rx,ry){
   const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace;
@@ -44,6 +43,7 @@ export function box(w,h,d,mat,x,y,z){
   m.position.set(x,y,z); scene.add(m); return m;
 }
 export const PX=15, PZ=12.5, DEPTH=2.2;
+export const aggiornaOmbreAcqua=creaOmbreAcqua(scene,-DEPTH+.05);
 // Ceramica a moduli da 25 cm. Le linee e le T sono smaltate nello stesso materiale.
 const fondo = canvasTex(256,256,tileDraw('#62b1d0','#4f91a9'),PX,PZ);
 box(PX*2,0.1,PZ*2,materialeFondo(fondo,PX-2),0,-DEPTH,0);
@@ -81,26 +81,42 @@ const schiumaEta=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),
 const schiumaScia=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),1);     // 1 = scia di chi nuota
 export const schiuma=(()=>{
   const g=new THREE.PlaneGeometry(2,2); g.rotateX(-Math.PI/2); g.setAttribute('aAlfa',schiumaAlfa); g.setAttribute('aEta',schiumaEta); g.setAttribute('aScia',schiumaScia);
-  const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
+  const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{uTempo:tempoAcqua},
     vertexShader:`attribute float aAlfa; attribute float aEta; attribute float aScia; varying float vA; varying float vK; varying float vS; varying float vSeme; varying vec2 vUv;
-      void main(){ vA=aAlfa; vK=aEta; vS=aScia; vUv=uv; vSeme=fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*1.71); vec3 transformed=position;
-        #include <project_vertex>
+      uniform float uTempo;
+      ${ONDE_VASCA}
+      void main(){ vA=aAlfa; vK=aEta; vS=aScia; vUv=uv; vSeme=fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*1.71);
+        vec4 p=instanceMatrix*vec4(position,1.0); p.y+=quotaVasca(p.xz,uTempo);
+        gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
-    // increspatura: un anello sottile un po' spezzato che si allarga e svanisce, con un velo chiaro dentro appena nato;
-    // le scie dei nuotatori sono anelli allungati nella direzione del nuoto, aperti davanti: restano i lati e la coda, cioè due
-    // strisce chiare che si allontanano dal corpo
+    // Un impatto crea un'increspatura. La scia lascia due fronti divergenti,
+    // aperti dietro il nuotatore, con bollicine nell'acqua appena smossa.
     fragmentShader:`varying float vA; varying float vK; varying float vS; varying float vSeme; varying vec2 vUv;
       void main(){
-        vec2 d=vUv*2.0-1.0; float r=length(d), ang=atan(d.y,d.x);
-        float spezzato=0.55+0.45*sin(ang*3.0+vSeme*6.283)*sin(ang*5.0-vSeme*12.0+vK*2.0);
-        // Il fronte si deforma e si rompe: le singole bracciate non disegnano cerchi identici.
-        float fronte=0.73+0.035*sin(ang*3.0+vSeme*9.0)+0.018*sin(ang*7.0-vK*3.0+vSeme*4.0);
-        float pixel=max(fwidth(r),0.012);
-        float anello=1.0-smoothstep(0.018,0.045+pixel,abs(r-fronte));
-        float velo=(1.0-smoothstep(0.0,0.74,r))*0.35*(1.0-vK)*(1.0-vK);
-        float aperto=mix(1.0,1.0-smoothstep(-0.2,0.55,d.x),vS);
-        float a=clamp((anello*smoothstep(0.18,0.85,spezzato)*0.58*aperto+velo*mix(0.7,0.4,vS))*min(1.0,vA*1.6),0.0,0.58);
-        gl_FragColor=vec4(1.0,1.0,1.0,a);
+        vec2 d=vUv*2.0-1.0; float r=length(d), seme=vSeme*6.283;
+        float pixel=max(length(fwidth(d)),0.012);
+        float cresta, conca, luce, bolle;
+        if(vS>0.5){
+          float coda=clamp((0.72-d.x)/1.65,0.0,1.0);
+          float fronte=abs(d.y+0.035*sin(7.0*d.x+seme))-0.07-coda*(1.03-0.31*coda);
+          float termina=smoothstep(-0.99,-0.73,d.x)*(1.0-smoothstep(0.54,0.8,d.x));
+          cresta=(1.0-smoothstep(0.014,0.092+pixel,abs(fronte)))*termina;
+          conca=(1.0-smoothstep(0.01,0.16+pixel,abs(fronte+0.14)))*termina;
+          luce=0.56+0.44*sin(d.x*7.0+seme+d.y*2.0);
+          float grana=sin(d.x*19.0+d.y*8.0+seme)*sin(d.y*16.0-d.x*5.0+seme);
+          bolle=smoothstep(0.12,0.76,grana)*(1.0-smoothstep(0.02,0.42,abs(d.y)))*termina;
+        }else{
+          float ang=atan(d.y,d.x+0.00001);
+          float fronte=r-0.70-0.055*sin(ang*3.0+seme)-0.025*sin(ang*5.0-vK*2.0);
+          cresta=1.0-smoothstep(0.015,0.062+pixel,abs(fronte));
+          conca=1.0-smoothstep(0.015,0.095+pixel,abs(fronte+0.10));
+          luce=0.48+0.52*sin(ang*2.0+seme)*sin(ang*3.0-seme);
+          bolle=(1.0-smoothstep(0.0,0.63,r))*0.32;
+        }
+        float bianco=cresta*(0.14+0.40*luce)+bolle*0.32*(1.0-vK);
+        float scuro=conca*0.18;
+        float a=min(0.52,vA*(bianco+scuro));
+        gl_FragColor=vec4(mix(vec3(0.018,0.22,0.30),vec3(0.86,0.98,1.0),bianco/max(0.001,bianco+scuro)),a);
         #include <colorspace_fragment>
       }` });
   const im=new THREE.InstancedMesh(g,m,N_SCHIUMA); im.frustumCulled=false; scene.add(im);
@@ -117,7 +133,7 @@ export function updateFoam(dt){
     // la scia è più lunga nel verso del nuoto e un po' più stretta di traverso
     const scia=!!(f.dx||f.dz), lungo=scia?1.7:1, largo=scia?0.75:1, s2=sc*1.25;
     _sq.setFromAxisAngle(_sy,scia?Math.atan2(-f.dz,f.dx):0);
-    _ms.compose(_sp.set(f.x,0.06+i*0.0002,f.z),_sq,_sv.set(s2*lungo,1,s2*largo)); schiuma.setMatrixAt(i,_ms); schiumaAlfa.array[i]=al; schiumaEta.array[i]=k; schiumaScia.array[i]=scia?1:0; }
+    _ms.compose(_sp.set(f.x,0.012,f.z),_sq,_sv.set(s2*lungo,1,s2*largo)); schiuma.setMatrixAt(i,_ms); schiumaAlfa.array[i]=al; schiumaEta.array[i]=k; schiumaScia.array[i]=scia?1:0; }
   schiuma.instanceMatrix.needsUpdate=true; schiumaAlfa.needsUpdate=true; schiumaEta.needsUpdate=true; schiumaScia.needsUpdate=true;
   contatti.instanceMatrix.needsUpdate=true; contattoForza.needsUpdate=true; contattoVel.needsUpdate=true;
 }
@@ -131,8 +147,11 @@ export const contatti=(()=>{
   const g=new THREE.PlaneGeometry(2,2); g.rotateX(-Math.PI/2); g.setAttribute('aForza',contattoForza); g.setAttribute('aVel',contattoVel);
   const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uTempo:tempoAcqua },
     vertexShader:`attribute float aForza; attribute float aVel; varying float vF; varying float vV; varying float vSeme; varying vec2 vUv;
-      void main(){ vF=aForza; vV=aVel; vUv=uv; vSeme=fract(instanceMatrix[3].x*0.37+instanceMatrix[3].z*0.71)*6.283; vec3 transformed=position;
-        #include <project_vertex>
+      uniform float uTempo;
+      ${ONDE_VASCA}
+      void main(){ vF=aForza; vV=aVel; vUv=uv; vSeme=fract(float(gl_InstanceID)*0.618034)*6.283;
+        vec4 p=instanceMatrix*vec4(position,1.0); p.y+=quotaVasca(p.xz,uTempo);
+        gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
     fragmentShader:`uniform float uTempo; varying float vF; varying float vV; varying float vSeme; varying vec2 vUv;
       void main(){
@@ -144,12 +163,15 @@ export const contatti=(()=>{
         float onde=0.0;
         for(int i=0;i<2;i++){ float k=fract(t*0.75+float(i)*0.5+vSeme*0.16);
           onde+=(1.0-smoothstep(0.0,0.05+0.04*k,abs(r-0.62-0.36*k)))*(1.0-k)*(1.0-k)*(0.55+0.45*sin(ang*4.0+vSeme+float(i)*2.0)); }
-        // onda davanti a chi nuota
-        float prua=smoothstep(0.15,0.75,d.x)*(1.0-smoothstep(0.0,0.16,abs(r-0.66)))*vV;
+        // Al passo di nuoto si accumula una cresta davanti alla testa. Dietro
+        // le spalle la superficie si abbassa: il contatto smette di essere un anello.
+        float arco=0.64-1.45*d.y*d.y;
+        float prua=(1.0-smoothstep(0.02,0.14,abs(d.x-arco)))*smoothstep(0.04,0.34,d.x)*vV;
+        float depressione=(1.0-smoothstep(0.02,0.18,abs(d.x-arco+0.15)))*smoothstep(-0.05,0.28,d.x)*vV;
         // le increspature che si allargano ci sono solo quando il corpo si muove o si alza: da fermi resta il bordo (niente rumore)
-        float a=(bordo*0.5+onde*0.28*smoothstep(0.3,0.75,vF))*vF+prua*0.5;
-        a*=1.0-smoothstep(0.92,1.0,r);
-        gl_FragColor=vec4(1.0,1.0,1.0,clamp(a,0.0,0.7));
+        float bianco=(bordo*(0.43-0.22*vV)+onde*0.24*smoothstep(0.3,0.75,vF))*vF+prua*0.44;
+        float a=bianco+depressione*0.2;
+        gl_FragColor=vec4(mix(vec3(0.02,0.20,0.29),vec3(0.87,0.98,1.0),bianco/max(0.001,a)),min(a,0.6)*(1.0-smoothstep(0.9,1.0,r)));
         #include <colorspace_fragment>
       }` });
   const im=new THREE.InstancedMesh(g,m,N_CONTATTI); im.frustumCulled=false;
@@ -159,7 +181,7 @@ export const contatti=(()=>{
 // i = numero del giocatore (0..15); ang = direzione del corpo; lungo/largo = mezze misure in metri; forza 0..1; vel 0..1 (onda davanti)
 export function contatto(i,x,z,ang,lungo,largo,forza,vel){
   if(i>=N_CONTATTI) return;
-  _sq.setFromAxisAngle(_sy,ang); _ms.compose(_sp.set(x,0.03+i*0.0003,z),_sq,_sv.set(lungo,1,largo)); contatti.setMatrixAt(i,_ms);
+  _sq.setFromAxisAngle(_sy,ang); _ms.compose(_sp.set(x,0.016,z),_sq,_sv.set(lungo,1,largo)); contatti.setMatrixAt(i,_ms);
   contattoForza.array[i]=forza; contattoVel.array[i]=vel;
 }
 // corde di delimitazione con i colori delle zone
@@ -184,7 +206,15 @@ makeGoal(1); makeGoal(-1);
 // palla + ombra + anello del giocatore controllato
 export const ball3d = new THREE.Mesh(new THREE.SphereGeometry(raggioVistaPalla,32,24),materialePallone());
 scene.add(ball3d);
-export const shadow = new THREE.Mesh(new THREE.CircleGeometry(raggioVistaPalla*1.1,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3}));
+// Riferimento del pallone in volo: nucleo scuro e penombra morbida sul pelo.
+const ombraPalla=canvasTex(64,64,(ctx,w,h)=>{
+  const alone=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
+  alone.addColorStop(0,'rgba(9,43,54,1)');
+  alone.addColorStop(.42,'rgba(9,43,54,.85)');
+  alone.addColorStop(1,'rgba(9,43,54,0)');
+  ctx.fillStyle=alone;ctx.fillRect(0,0,w,h);
+});
+export const shadow = new THREE.Mesh(new THREE.PlaneGeometry(raggioVistaPalla*3.2,raggioVistaPalla*3.2),new THREE.MeshBasicMaterial({map:ombraPalla,transparent:true,depthWrite:false,opacity:0.32}));
 shadow.rotation.x=-Math.PI/2; scene.add(shadow);
 export const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55,0.05,8,32),new THREE.MeshBasicMaterial({color:0xfacc15}));
 ring.rotation.x=Math.PI/2; scene.add(ring);
