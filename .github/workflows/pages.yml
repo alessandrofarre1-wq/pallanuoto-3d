@@ -95,6 +95,7 @@ jobs:
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri
+      - run: npm run difesa-spazi
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
       - run: npm run traiettorie

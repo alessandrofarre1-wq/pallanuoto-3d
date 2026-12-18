@@ -302,6 +302,24 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
   // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai);
   // solo contro l'attacco schierato, non mentre arriva in ripartenza
   sottoPorta:4, esternoUrgente:6.5, vicinoPalla:4 };
+// ORDINE E SPAZI (v1.30, Ale 18/12: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi ... tagliare
+// rispetto alla diagonale immaginaria tra l'attaccante e la porta, altrimenti non ci arrivano più»; «i raddoppi non funzionano bene»;
+// «dobbiamo trovare una soluzione definitiva alle ammucchiate ... nelle partite di pallanuoto c'è ordine»; «i 3 metri vanno bene»).
+// Misure tattiche del gioco, non regolamento. Sonda: strumenti/sonda-difesa-numeri.mjs (doppie, mucchi, difensore in scia).
+// MARCATURA: quando il suo uomo ha la palla e nuota (almeno «verso» m/s) il marcatore se ne accorge dopo «reazione» s e lo legge
+// «lettura» s avanti nel suo nuoto (dal riferimento in ritardo della sua Difesa); se porta palla verso la porta va nel punto della
+// diagonale uomo-porta dove arriva prima di lui (al massimo «avanti» m oltre l'uomo, non più vicino di «porta» m alla porta): se è
+// dietro taglia dentro invece di inseguirlo in scia. Chi entra senza palla si marca come prima: un'entrata fatta bene guadagna ancora
+// mezzo corpo (con la lettura anche senza palla le entrate ricevute passavano da 50 a 16 in 8 partite).
+export const MARCATURA=Object.freeze({ reazione:0.3, lettura:0.4, verso:0.5, avanti:3, porta:1.2 });
+// RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
+// «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
+// marcatore; dura al massimo «durata» s e finisce appena la palla cambia mano.
+export const RADDOPPIO=Object.freeze({ raggio:6.5, davanti:0.9, lato:1, durata:3.5 });
+// SPAZI: in attacco a uomini pari, ad attacco schierato, chi non fa lo schema in corso (taglio, blocco, entrata, appoggio chiesto) resta
+// ad almeno «portatore» m da chi ha la palla: si sposta il suo punto d'arrivo. Il centroboa tiene il suo posto; vicino al centroboa con
+// la palla o a chi è contrastato si può andare per lo scarico.
+export const SPAZI=Object.freeze({ portatore:3 });
 // PASSAGGI (v0.79, Ale: «i passaggi possono essere di due modi: o morbido sull'acqua vicino al compagno (di solito quando il ritmo
 // è più rilassato sul perimetro o quando la si passa al centro boa) oppure alto e teso (di solito durante l'uomo in più o quando si
 // palleggia prima della chiusura dell'azione o per cambiare velocemente area del campo)»).

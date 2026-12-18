@@ -341,6 +341,14 @@ export function uscitaInCorso(m){
   if(!a||a.tipo!=='U'||a.uscente!==m||a.possT!==game.possT||game.time-a.t0>=E.durata)return false;
   return Math.hypot(goalX(t)-t.dir*SPa.uscitaProfondita-m.x,-a.side*SPa.uscitaLato*t.dir-m.z)>1;
 }
+// v1.30 (SPAZI): chi fa lo schema in corso (entrata, uscita del centro, taglio dell'ala, chiamata, falso centro) può avvicinarsi ai
+// compagni; gli altri tengono le distanze (ia.js spaziaAttacco).
+export function inSchema(p){
+  const t=p.team,a=t.entrataAzione,c=chiamataAttuale(t),r=t.rotazioneCentro;
+  if(a&&a.possT===game.possT&&game.time-a.t0<E.durata&&(p===a.entrante||p===a.appoggio||p===a.uscente))return true;
+  if(c&&(p===c.p||p===c.m||p===c.copertura))return true;
+  return !!r&&r.possT===game.possT&&(p===r.uscente||p===r.boa);
+}
 export function targetEntrata(p){
   const t=p.team,a=t.entrataAzione,c=p.cut,r=t.rotazioneCentro,gx=goalX(t);
   const prepara=chiamataAttuale(t);

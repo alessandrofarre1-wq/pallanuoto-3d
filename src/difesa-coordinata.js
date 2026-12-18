@@ -8,7 +8,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
   const att=other(t),gx=ownGoalX(t),prof=p=>(p.x-gx)*t.dir;
   const distanzaPorta=p=>Math.hypot(prof(p),p.z);
   const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
-  const raddoppio=t.doubleP&&game.time<t.doubleUntil&&ball.holder?.team===att;
+  const raddoppio=t.doubleP&&game.time<t.doubleUntil&&ball.holder?.team===att&&(!t.doubleSu||ball.holder===t.doubleSu);
   const riservato=p=>p===ctrl||raddoppio&&p===t.doubleP;
   const automatico=p=>disponibile(p)&&!riservato(p)&&game.time>=(p.stunUntil||0);
   if(game.possTeam!==att||t.players.some(p=>p.excluded)||att.players.some(p=>p.excluded)){

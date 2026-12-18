@@ -66,10 +66,9 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.32). **Prima di t
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
-- Replay del gol (10,6 s, saltabile): rete 0,6 s, esultanza in primo piano fino a 2,4 s, replay a mondo fermo di 7 s in tre riprese
-  (TV, linea di tiro, porta), ripresa 1,2 s.
+- Replay del gol 10,6 s saltabile: rete, esultanza, tre riprese a mondo fermo (TV, tiro, porta).
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
-- App: installabile da Android e iPhone (manifest, istruzioni in Informazioni), nessun service worker né offline;
+- App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
@@ -102,25 +101,26 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.32). **Prima di t
 - Circolazione con 0,4-0,7 s di palla in mano, costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
-  nessuno scambio di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
+  senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 m, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
   (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
-  muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P, uscita del
-  centro, taglio dell'ala (`SCHEMI_PARITA`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
-- Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un
-  compagno gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
+  muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P, uscita del centro, taglio dell'ala (`SCHEMI_PARITA`), uno alla volta, gli
+  altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
+- Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
+  gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
   scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s.
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
   pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`).
-  Falso centro: scambio in tempo o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo.
+  Falso centro: scambio o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si
+  taglia la diagonale (`MARCATURA`); raddoppia solo chi marca l'uomo meno pericoloso.
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
   espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
   time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
-  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; interferenza solo se ostacola;
-  arbitro tarato in `taratura.js`. Superiorità contata sugli effettivi di movimento.
+  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; interferenza solo se
+  ostacola; arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di

@@ -27,4 +27,4 @@ Le due cifre in ogni casella sono i massimi distinti di chiamate di disegno e tr
 
 Il seme 33 riproduce Italia–USA in Chromium con WebGL software. Ai punti di controllo coincidono punteggio, palla e posizioni dei 14 giocatori nelle quattro viste e con la v1.31. Coincidono anche posizione, rotazione e focale della TV fra le due versioni. Il JSON riporta le build e i fotogrammi effettivamente misurati. [Misure](misure.json)
 
-Per ripetere la partita, dopo la build eseguire `node strumenti/foglio-visuali.mjs --dist=dist --uscita=/tmp/visuali`. Per controllare il portiere e il riquadro nella frontale aggiungere `--solo-hud --modi=porta`.
+La registrazione precede l’integrazione della PR #113 sulla difesa. Per riprodurre gli stessi eventi e fotogrammi usare il gioco e la sonda del commit `77a1583`. Dopo la build eseguire `node strumenti/foglio-visuali.mjs --dist=dist --uscita=/tmp/visuali`. Per controllare il portiere e il riquadro nella frontale aggiungere `--solo-hud --modi=porta`.
