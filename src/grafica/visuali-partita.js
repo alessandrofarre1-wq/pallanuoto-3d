@@ -6,7 +6,7 @@ export const preferenzeCamera = { visuale:'tv' };
 export function creaRegiaPartita(){
   return {
     modo:null, tempo:-1, direzioneCasa:1, angolo:0, da:0, verso:0, corsa:0, durata:0,
-    centroX:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
+    centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
     quadro:{pos:[0,0,0],look:[0,0,0],fov:40,fase:''}
   };
 }
@@ -73,6 +73,22 @@ function osservaAzione(r,game,ball){
   return 'attacco';
 }
 
+// Il carrello longitudinale ha tre riferimenti: metà offensiva, centrovasca,
+// metà difensiva. Fra i due archi segue la palla con un breve anticipo sul
+// volo; nell'arco schierato il passaggio da un'ala all'altra non lo sposta.
+function seguiMetaCampo(r,game,ball,fase,dt,nuova){
+  const vx=ball.state==='flight'?ball.vx:ball.holder?.vx;
+  const avanti=Math.max(-2.2,Math.min(2.2,(vx||0)*.20));
+  const x=ball.x+avanti;
+  const u=Math.min(1,Math.abs(x)/5);
+  let centro=Math.sign(x)*6.7*u*u*(3-2*u);
+  if(fase==='scatto')centro=0;
+  if(fase==='attacco')centro=game.possTeam.dir*6.7;
+  if(fase==='tiro')centro=r.latoTiro*6.7;
+  const passo=(centro-r.zonaFrontale)*raccordo(dt,3.8);
+  r.zonaFrontale=nuova?centro:r.zonaFrontale+Math.max(-13*dt,Math.min(13*dt,passo));
+}
+
 // L'unico stato scritto è quello della camera. Le squadre mantengono le
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
 export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
@@ -85,14 +101,15 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
 
   let angolo=0, pitch=33, cx=0, cz=.9, fase=modo;
   let x0=-HL-1.1,x1=HL+1.1,z0=-HW-.25,z1=HW+.25;
+  if(modo!=='arena'){
+    fase=osservaAzione(r,game,ball);
+    seguiMetaCampo(r,game,ball,fase,dt,nuova);
+  }
   if(modo==='porta'){
-    angolo=-r.direzioneCasa*Math.PI/2; pitch=43;
-    cx=-r.direzioneCasa*3.3; cz=0;
+    angolo=-r.direzioneCasa*Math.PI/2;
   }else if(modo==='regia'){
     orientaRegia(r,game,ball,teams,dt);
     angolo=r.angolo;
-    const frontale=Math.abs(Math.sin(angolo));
-    fase=osservaAzione(r,game,ball);
     const lato=fase==='tiro'?r.latoTiro:game.possTeam?.dir||r.direzioneCasa;
     const aperta=fase==='scatto'||fase==='ripartenza'?1:0;
     if(nuova){r.apertura=aperta; r.velocitaApertura=0; r.centroX=lato*(1-aperta)*(HL-4.6);}
@@ -104,24 +121,41 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
     const chiusa=1-r.apertura;
     const spostamento=(lato*(1-aperta)*(HL-4.6)-r.centroX)*raccordo(dt,2.4);
     r.centroX+=Math.max(-5*dt,Math.min(5*dt,spostamento));
-    cx=r.centroX+Math.sin(angolo)*frontale*(1.9+r.apertura*1.3);
-    cz=.9*(1-frontale); pitch=34+10*frontale;
+    cx=r.centroX; pitch=34;
     const semiLunghezza=(HL+1.1)*r.apertura+6.1*chiusa;
     x0=r.centroX-semiLunghezza; x1=r.centroX+semiLunghezza;
     z0=-HW+2*chiusa; z1=HW-2*chiusa;
   }
 
+  // Si ritaglia la metà che contiene l'azione già durante la rotazione della
+  // regia. I 6,7 m a destra e a sinistra includono le posizioni delle ali;
+  // l'effettivo sviluppo della giocata può richiedere più spazio (sotto).
+  const bx=Math.sin(angolo), frontale=Math.abs(bx);
+  if(frontale>0){
+    const zona=r.zonaFrontale;
+    cx+=(zona+bx*1.55-cx)*frontale;
+    cz*=1-frontale; pitch+=(39-pitch)*frontale;
+    x0+=(zona-6.75-x0)*frontale; x1+=(zona+6.75-x1)*frontale;
+    z0+=(-6.7-z0)*frontale; z1+=(6.7-z1)*frontale;
+  }
+
   const q=r.quadro;
   q.fase=fase; q.fov=aspect<1?62:40;
   const tangente=Math.tan(q.fov*RAD/2);
-  const v={cx,cz,bx:Math.sin(angolo),bz:Math.cos(angolo),sin:Math.sin(pitch*RAD),cos:Math.cos(pitch*RAD),
+  const v={cx,cz,bx,bz:Math.cos(angolo),sin:Math.sin(pitch*RAD),cos:Math.cos(pitch*RAD),
     perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:1};
   campo(v,x0,x1,z0,z1);
   if(modo==='arena'){
     // Prima fila centrale della tribuna lontana e l'intero passaggio dell'arbitro.
     includi(v,-HL,2.25,-18.3); includi(v,HL,2.25,-18.3);
-  }else if(modo==='regia'){
+  }else{
     includi(v,ball.x,ball.y,ball.z);
+    if(frontale>0&&fase==='scatto'){
+      for(const t of teams){
+        const p=t.scattoInizio?.nuotatore;
+        if(p)includi(v,p.x,.9,p.z);
+      }
+    }
     const att=game.possTeam;
     if(fase==='attacco'&&att){
       for(const p of att.players)if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*att.dir>=0)
@@ -134,6 +168,15 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
       if(portiere)includi(v,portiere.x,1.45,portiere.z);
     }
   }
+  // Il destinatario e la porta possono essere ancora a venti metri quando
+  // parte il rilancio. Il loro ingresso nel quadro si raccorda. Solo la palla
+  // richiede spazio nello stesso fotogramma, anche se accelera su un tiro.
+  if(frontale>0&&!nuova){
+    const scarto=(v.d-r.distanza)*raccordo(dt,5);
+    v.d=r.distanza+Math.max(-12*dt,Math.min(20*dt,scarto));
+    includi(v,ball.x,ball.y,ball.z);
+  }
+  r.distanza=v.d;
   q.look[0]=cx; q.look[1]=0; q.look[2]=cz;
   q.pos[0]=cx+v.d*v.cos*v.bx; q.pos[1]=v.d*v.sin; q.pos[2]=cz+v.d*v.cos*v.bz;
   return q;

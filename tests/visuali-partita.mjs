@@ -27,25 +27,79 @@ function visibile(q,s,x,y,z){
 assert.equal(preferenzeCamera.visuale,'tv');
 for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   const s=stato(w/h),r=creaRegiaPartita(),{teams,game,ball}=s;
-  for(const modo of ['porta','arena']){
-    const q=inquadraPartita(r,modo,s),pos=q.pos.slice(),look=q.look.slice();
-    for(const t of teams)for(const p of t.players)visibile(q,s,p.x,.92,p.z);
-    for(const x of [-12.5,12.5])for(const z of [-10,10])for(const y of [-.5,1.35])visibile(q,s,x,y,z);
-    if(modo==='arena'){
-      for(const x of [-12,0,12]){visibile(q,s,x,2.1,-13.55);visibile(q,s,x,2.2,-18.3);}
-    }else{
-      const propria=proietta(q,s.aspect,-12.5,.9,0),avversaria=proietta(q,s.aspect,12.5,.9,0);
-      assert.ok(avversaria.y>propria.y+.65,'la squadra attacca verso la porta in alto');
+  const qArena=inquadraPartita(r,'arena',s),posArena=qArena.pos.slice();
+  for(const t of teams)for(const p of t.players)visibile(qArena,s,p.x,.92,p.z);
+  for(const x of [-12.5,12.5])for(const z of [-10,10])for(const y of [-.5,1.35])visibile(qArena,s,x,y,z);
+  for(const x of [-12,0,12]){visibile(qArena,s,x,2.1,-13.55);visibile(qArena,s,x,2.2,-18.3);}
+  game.possTeam=teams[1]; ball.x=-9;
+  assert.deepEqual(inquadraPartita(r,'arena',s).pos,posArena);
+
+  const porta=()=>inquadraPartita(r,'porta',s);
+  const asse=q=>Math.sign(q.look[0]-q.pos[0]);
+  for(const t of teams){
+    game.possTeam=t;ball.x=t.dir*6.86; ball.z=5.1*t.dir;
+    for(let i=0;i<180;i++){game.time+=dt;porta();}
+    const q=porta(),ferma=q.look[0];
+    assert.equal(asse(q),1);
+    for(const p of t.players.slice(1))visibile(q,s,p.x,1.35,p.z);
+    for(const z of [-1.5,1.5])for(const y of [-.2,.9])visibile(q,s,12.5*t.dir,y,z);
+    assert.ok(Math.abs(proietta(q,s.aspect,-12.5*t.dir,.9,0).y)>1,'porta della metà inattiva fuori quadro');
+    const diametro=quadro=>Math.abs(proietta(quadro,s.aspect,ball.x,.3,ball.z+.11).x-proietta(quadro,s.aspect,ball.x,.3,ball.z-.11).x)*w/2;
+    if(t===teams[0]&&w===844){
+      const vecchia={pos:[-26.45121,21.58885,0],look:[-3.3,0,0],fov:40};
+      const scala=diametro(q)/diametro(vecchia);
+      assert.ok(scala>1.45,`scala palla in attacco ${scala}`);
+      console.log(`Proiezione frontale 844×390 all'attacco dai 5,6 m: diametro ${diametro(q).toFixed(2)} px CSS, rapporto ${scala.toFixed(2)}.`);
     }
-    game.possTeam=teams[1]; ball.x=-9; ball.z=-8;
-    assert.deepEqual(inquadraPartita(r,modo,s).pos,pos);assert.deepEqual(q.look,look);
+    for(let i=0;i<40;i++){ball.x=t.dir*(5+i/8);ball.z=Math.cos(i*.16)*6.7;porta();assert.ok(Math.abs(q.look[0]-ferma)<.005);}
+    // Intercetto nella stessa metà: la sola maglia del portatore non muove il quadro.
+    game.possTeam=teams[1-t.idx]; game.possT=game.time; const prima=q.look[0]; porta();
+    assert.ok(Math.abs(q.look[0]-prima)<.005); game.possT=0;
   }
+  game.possT=game.time; game.possTeam=teams[0];
+  ball.state='flight';ball.kind='pass';ball.vx=20;ball.z=1.6;
+  for(const lato of [1,-1]){
+    const t=teams[lato===1?0:1];
+    game.possTeam=t;game.possT=0;
+    ball.x=-9.5*lato;ball.z=-4*lato;ball.vx=20*lato;
+    for(let i=0;i<120;i++){game.time+=dt;porta();}
+    for(let i=0;i<=57;i++){
+      const prima=r.quadro.pos.slice();
+      game.time+=dt;ball.x=lato*(-9.5+19*i/57);ball.z=lato*(-4+8*i/57);
+      ball.y=.3+1.7*Math.sin(i/57*Math.PI);porta();
+      visibile(r.quadro,s,ball.x,ball.y,ball.z); assert.equal(asse(r.quadro),1);
+      const passo=Math.hypot(...prima.map((v,j)=>r.quadro.pos[j]-v));
+      assert.ok(passo<.65,`carrello sul lancio, ${w} verso ${lato}, frame ${i}, passo ${passo}`);
+    }
+  }
+  // Tiro lungo: al rilascio l'altra porta è ancora lontana. Né la camera né
+  // il pallone saltano e quando il tiro arriva si vedono anche i due pali.
+  for(const lato of [1,-1]){
+    const team=teams[lato===1?0:1];
+    game.possTeam=team;ball.state='held';ball.kind=null;ball.x=-4*lato;ball.z=1;
+    ball.holder=team.players[2];
+    for(let i=0;i<180;i++){game.time+=dt;porta();}
+    ball.holder=null;ball.state='flight';ball.kind='shot';ball.vx=19*lato;
+    ball.shooter={team,x:ball.x,z:ball.z};
+    for(let i=0;i<=55;i++){
+      const prima=r.quadro.pos.slice();game.time+=dt;
+      ball.x=lato*(-4+16.5*i/55);ball.y=.4+1.6*Math.sin(i/55*Math.PI);
+      const q=porta();visibile(q,s,ball.x,ball.y,ball.z);
+      const passo=Math.hypot(...prima.map((v,j)=>q.pos[j]-v));
+      assert.ok(passo<.65,`tiro lungo, ${w} verso ${lato}, frame ${i}, passo ${passo}`);
+      if(i===55)for(const z of [-1.5,1.5])visibile(q,s,12.5*lato,.9,z);
+    }
+  }
+  game.time+=1;
+  ball.state='free';ball.kind=null;ball.x=0;ball.y=.2;ball.z=0;game.possTeam=null;
+  for(let i=0;i<130;i++){game.time+=dt;porta();}
+  assert.ok(Math.abs(r.quadro.look[0])<2,'palla libera a metà campo');
   game.possTeam=teams[0];
   const cam=()=>inquadraPartita(r,'regia',s);
   game.state='countdown';game.timer=3;game.scattando=true; const larga=cam().pos[1];assert.equal(cam().fase,'scatto');
   for(const t of teams)for(const p of t.players)visibile(cam(),s,p.x,1,p.z);
   game.state='play';game.scattando=false; ball.x=8;ball.z=4.5;
-  teams[0].contro={fino:16};assert.equal(cam().fase,'ripartenza');
+  teams[0].contro={fino:game.time+8};assert.equal(cam().fase,'ripartenza');
   for(const [x,z] of [[4,3],[8,-4.5],[10.5,0],[12,.2]])visibile(cam(),s,x,1,z); // 2 contro 1 e portiere
   teams[0].contro=null;
   for(let i=0;i<240;i++){game.time+=dt;cam();}
@@ -84,6 +138,8 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   game.state='stop';game.timer=2.6;game.menuTempi={tipo:'timeout'};game.fermoFallo=null;
   for(let i=0;i<90;i++){game.timer-=dt;cam();}
   assert.equal(r.angolo,-Math.PI/2);
+  for(const z of [-1.5,1.5])visibile(q,s,12.5,.9,z);
+  assert.ok(Math.abs(proietta(q,s.aspect,-12.5,.9,0).y)>1,'anche la regia frontale lascia fuori la metà inattiva');
   game.state='play';game.menuTempi=null;game.possTeam=teams[1];teams[1].players[5].excluded=false;
   for(let i=0;i<60;i++){game.time+=dt;cam();assert.equal(r.angolo,-Math.PI/2);}
   game.state='stop';game.timer=1.4;
@@ -92,7 +148,7 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
 
   game.state='play';const iniziale=inquadraPartita(r,'porta',s).pos.slice();
   teams[0].dir=-1;teams[1].dir=1;assert.deepEqual(inquadraPartita(r,'porta',s).pos,iniziale);
-  game.state='countdown';assert.ok(inquadraPartita(r,'porta',s).pos[0]>12.5,'guarda la vasca dal nuovo lato fisico');
+  game.state='countdown';assert.equal(asse(inquadraPartita(r,'porta',s)),-1,'guarda la vasca dal nuovo lato fisico');
   assert.equal(inquadraPartita(r,'tv',s),null);
 }
 console.log(`PASS visuali: ${proiezioni} proiezioni su quattro formati, lati, coperture, furto, tiro/deviazione, superiorità e time-out.`);
