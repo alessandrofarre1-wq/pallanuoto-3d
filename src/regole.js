@@ -18,7 +18,7 @@ import { closestTo } from './ia.js';
 import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
-import { CHIAMATE, chiamaAttacco } from './chiamate-attacco.js';
+import { CHIAMATE, avvisoChiamata, chiamaAttacco, chiamateInRotazione } from './chiamate-attacco.js';
 import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { resetDisposizioneTattica } from './entrate.js';
@@ -445,11 +445,12 @@ export function callPlay(i){
     annuncia('avviso',`6c5: ${siglaUomo(sc)}`,{durata:1.6});
     return;
   }
-  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica. In parità i tasti chiamano gli schemi A, B, C e
-  // P (gli stessi del touch, chiamate-attacco.js); in difesa il primo tasto prende la difesa di emergenza quando il tasto compare.
+  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in difesa il primo tasto prende la difesa di
+  // emergenza quando il tasto compare. v1.28: in parità i primi tre tasti chiamano le tre chiamate mostrate in quel possesso (a
+  // rotazione, chiamate-attacco.js chiamateInRotazione), il quarto il blocco; prima erano fissi su A, B, C e P.
   if(game.possTeam===t){
-    const id='ABCP'[i];
-    if(chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio'}`,{durata:1.4,registro:false});
+    const id=i===3?'P':chiamateInRotazione(t)[i]?.id;
+    if(id&&chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${avvisoChiamata(id)}`,{durata:1.4,registro:false});
   } else if(i===0) attivaEmergenza(t);
 }
 export function goalScored(t){

@@ -38,7 +38,8 @@ try{
       S.setCtrl(null);S.fight.active=false;t.dir=dir;o.dir=-dir;
       for(const team of S.teams){
         team.human=manuale&&team===t;Q.applicaSchema(team,Q.copiaSchema('arco'));E.resetDisposizioneTattica(team);
-        Object.assign(team,{contro:null,coda:[],cambio:null,schemiPossesso:null,uomo:null,uomoPossT:null,timeouts:0,
+        // v1.28: ogni scena parte come il primo possesso della partita (rotazione delle chiamate e giro degli schemi azzerati)
+        Object.assign(team,{contro:null,coda:[],cambio:null,schemiPossesso:null,uomo:null,uomoPossT:null,timeouts:0,rotazioneChiamate:null,giroSchemi:0,
           doubleP:null,doubleUntil:0,prossimoControllo:Infinity,schemaStato:{possT:G.possT,schema:team.schema,next:Infinity,entrata:0}});
       }
       for(const p of S.allPlayers){
@@ -127,9 +128,12 @@ try{
         check(`schema ${tipo} ${dir}: niente attesa oltre la sirena`,!E.attesaEntrata(app));
       }
       const portatoreP=preparaP(dir),primaP=foto(),offerti=C.opzioniChiamata(t).map(c=>c.id);
-      check(`P ${dir}: almeno tre movimenti senza coppia mancina`,offerti.length===3&&['A','C','P'].every(id=>offerti.includes(id)));
+      // v1.28: con centroboa e ala larga al loro posto si possono chiamare anche l'uscita del centro (U) e il taglio dell'ala (T)
+      const vecchie=ids=>ids.filter(id=>'ABCP'.includes(id));
+      check(`P ${dir}: A, C e P senza coppia mancina, più uscita del centro e taglio dell'ala`,vecchie(offerti).length===3&&
+        ['A','C','P','U','T'].every(id=>offerti.includes(id)));
       t.players[6].mano=t.players[2].mano='S';
-      check(`P ${dir}: quattro movimenti con il lato tecnico`,C.opzioniChiamata(t).length===4);
+      check(`P ${dir}: anche B con il lato tecnico`,vecchie(C.opzioniChiamata(t).map(c=>c.id)).length===4);
       const chiama=C.chiamaAttacco(t,'P'),c=E.chiamataAttuale(t),metri=c?distanza(c.m,c.punto):0;
       A.aggiornaSchemi(t);
       check(`P ${dir}: preparazione prima del taglio`,chiama&&c&&metri>3.2&&!c.p.cut&&E.targetEntrata(c.m)&&
@@ -181,7 +185,7 @@ try{
     window.__schemiV094={S,E,C,U,preparaP};
     return out;
   });
-  // Stessa barra touch, quarto bottone solo se B è tecnicamente adatta.
+  // Stessa barra touch: v1.28 al massimo tre bottoni alla volta, anche quando B è tecnicamente adatta (prima quattro).
   // Verifica geometria DOM e input reali senza acquisizioni GPU superflue.
   for(const [width,height] of [[667,375],[844,390]])for(const safe of [0,47]){
     await page.setViewportSize({width,height});
@@ -196,7 +200,7 @@ try{
       const barra=document.getElementById('chiamateAttacco'),bottoni=[...barra.querySelectorAll('button')].map(rect);
       const comandi=[document.getElementById('joy'),...document.querySelectorAll('.tb'),cambi].filter(e=>getComputedStyle(e).display!=='none').map(rect);
       const overlap=(a,b)=>a.x<b.r&&a.r>b.x&&a.y<b.b&&a.b>b.y;
-      return{width,height,safe,bottoni,ok:!barra.hidden&&bottoni.length===4&&bottoni.every(b=>b.w>=44&&b.h>=44&&b.x>=safe-.1&&
+      return{width,height,safe,bottoni,ok:!barra.hidden&&bottoni.length===3&&bottoni.every(b=>b.w>=44&&b.h>=44&&b.x>=safe-.1&&
         b.r<=width-safe+.1&&b.y>=0&&b.b<=height-12+.1&&!comandi.some(c=>overlap(b,c)))};
     },{width,height,safe});
     r.push({nome:`P layout ${width} safe${safe}`,ok:layout.ok,...layout});

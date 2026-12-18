@@ -35,7 +35,8 @@ try{
       t.dir=dir;o.dir=-dir;t.human=true;o.human=false;S.setCtrl(null);S.fight.active=false;
       for(const team of S.teams){
         Q.applicaSchema(team,Q.copiaSchema('arco'));E.resetDisposizioneTattica(team);
-        Object.assign(team,{coda:[],cambio:null,prossimoControllo:Infinity,contro:null,timeouts:0,fugaFino:0,postiT:-1,postiAssegnati:null});
+        // v1.28: ogni scena parte come il primo possesso della partita (rotazione delle chiamate e giro degli schemi azzerati)
+        Object.assign(team,{coda:[],cambio:null,prossimoControllo:Infinity,contro:null,timeouts:0,fugaFino:0,postiT:-1,postiAssegnati:null,rotazioneChiamate:null,giroSchemi:0});
       }
       for(const p of S.allPlayers){
         Object.assign(p,{excluded:false,uscendo:false,act:null,charging:false,chargeT:0,cut:null,girata:null,oriz:0,stamina:1,
@@ -83,7 +84,9 @@ try{
     return {presto,tre,visibile,due,mancini,boaAperta,duelloMarginale,propriaMeta,sceltaInViaggio,hintInViaggio,esecuzioneAttende,holder:h.i};
   });
   assert.ok(offerte.presto&&offerte.visibile&&offerte.boaAperta&&offerte.duelloMarginale,'scelte dopo5,5s: assenti su boa davvero libera, presenti nel duello marginale');
-  assert.deepEqual(new Set(offerte.tre),new Set(['A','B','C']));assert.deepEqual(new Set(offerte.due),new Set(['A','C']));assert.ok(offerte.mancini.includes('B'));
+  // v1.28: tra le possibili anche uscita del centro (U) e taglio dell'ala (T), provate in schemi-parita-v128; qui le quattro di prima
+  const vecchie=ids=>ids.filter(id=>'ABCP'.includes(id));
+  assert.deepEqual(new Set(offerte.tre),new Set(['A','B','C']));assert.deepEqual(new Set(vecchie(offerte.due)),new Set(['A','C']));assert.ok(offerte.mancini.includes('B'));
   assert.ok(offerte.propriaMeta&&offerte.sceltaInViaggio&&offerte.esecuzioneAttende&&offerte.hintInViaggio.startsWith('Avanza'),'dopo5,5s si chiama già nella propria metà, ma lo schema attende l’attacco');
 
   const scene=[];

@@ -257,6 +257,7 @@ jobs:
       - run: npm run tattica -- --no-build
       - run: npm run boa-fronte
       - run: npm run chiamate-attacco
+      - run: npm run schemi-parita
       - run: npm run servizio-boa
       - run: npm run entrate -- --no-build
       - run: npm run entrate-integrazione -- --no-build

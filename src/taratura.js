@@ -246,6 +246,15 @@ export const ENTRATE_REATTIVE={ pressing:1.55, attacco:8.5, appoggio:6.8, fondo:
   // Margine per arresto/arrivo: il corpo si ferma poco prima dell'obiettivo (12 cm),
   // senza restare appena fuori dai 5 m richiesti per decidere il passaggio.
   circolazione:6, passaggi:2, mezzaMetri:1.4, mezzaMin:0.6, mezzaMargine:0.2 };
+// SCHEMI IN PARITÀ v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione»; scelti
+// da Ale «Uscita del centro» e «Taglio dell'ala», «3 alla volta, di quelli che si possono chiamare in quel momento», «anche il computer»;
+// entrate.js e chiamate-attacco.js). Geometria in metri, nessuna probabilità. Uscita del centro: il centroboa si allarga verso la palla
+// fino a uscitaProfondita m dalla porta e uscitaLato m dal centro; l'ala del lato debole entra al centro a centroProfondita m. Taglio
+// dell'ala: l'ala lontana dalla palla taglia lungo i 2 m fino al palo del suo lato (ENTRATE_REATTIVE fondo e palo). Ala «larga»: entro
+// alaProfondita m dalla porta e oltre alaLargo m dal centro; il lato debole lo decide la palla oltre latoPalla m dal centro. offerte =
+// chiamate mostrate insieme ad Ale.
+export const SCHEMI_PARITA=Object.freeze({ uscitaProfondita:3.1, uscitaLato:3.8, centroProfondita:2.7, alaProfondita:3.7, alaLargo:3,
+  latoPalla:0.8, offerte:3 });
 
 // Servizio alla boa v0.70: qualifiche geometriche del gioco, non dati di frequenza
 // reale. Nessun bonus nuovo al gol: si riusano i punteggi del passaggio già libero.
