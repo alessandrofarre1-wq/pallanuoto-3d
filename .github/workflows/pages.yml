@@ -96,6 +96,7 @@ jobs:
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri
       - run: npm run contatto-portiere
+      - run: npm run palombella-portiere
       - run: npm run traiettorie
       - run: npm run tiro-visuale
       - run: npm run rig-mani

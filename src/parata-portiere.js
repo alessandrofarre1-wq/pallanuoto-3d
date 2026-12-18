@@ -71,8 +71,11 @@ function disegnaTentativo(t,gk,B){
   // rallentare soltanto verso il bersaglio giusto copriva ancora le quadrelle.
   // La sagoma rimane sempre un ostacolo, anche quando il portiere è spiazzato.
   // Congelare il bersaglio letto evita di invertirlo di nuovo mentre scivola.
+  // v1.28 (Ale: «sulla palomba il portiere si sposta completamente dalla traiettoria, ma non deve essere così»): la palombella si
+  // vede salire, non c'è un lato da indovinare. Chi non ci arriva torna verso la palla e allunga il braccio, ma resta corto
+  // (lo stesso arrivo ridotto del tentativo sbagliato); prima andava dal lato opposto come su un tiro letto male.
   if(!t.riuscita&&!t.bersaglioLetto){
-    const lato=-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c;
+    const lato=t.lob?0:-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c;
     t.bersaglioLetto=[t.bersaglio[0]+2*lato*s,t.bersaglio[1],t.bersaglio[2]-2*lato*c];
   }
   const bersaglio=t.riuscita?t.bersaglio:t.bersaglioLetto;
@@ -164,13 +167,13 @@ export function stimaArrivoPortiere(gk,B){
 }
 // In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
 // non la palla viva con velocità e destinazione note al simulatore.
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0}){
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false}){
   const {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
     time>=precedente.time&&time-precedente.time<=.5;
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,tempoVolo:Math.max(0,B.flightT||0),
-    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),
+    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,
     arrivoStimato:Math.max(0,B.flightT||0)+residuo,
     // L'acquisizione visiva fa già parte della risposta: il tiro libero non
     // paga una seconda reazione dopo il campione iniziale a60Hz.
