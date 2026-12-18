@@ -110,3 +110,7 @@ Ale chiede una telecronaca più ricca, dinamica e imprevedibile, con i cognomi d
   il primo giro locale99passi resta storico. Correzione solo di pipeline/test, senza cambi al gioco.
 
 Nota v1.21: anche il gol riceve i fatti tecnici dello stesso rilascio; una presa del portiere avversario conserva lo snapshot coerente fino all'annuncio della parata, senza ereditare tiri dopo passaggi o rilasci diversi.
+
+## Gesti di tiro e racconto del gol
+
+La finestra del fuori ritmo viene rilevata sul gesto realmente interrotto. Il sotto braccio richiede il passaggio osservato del pallone sotto un tratto del braccio alzato e la rete. Il testo tecnico accompagna il riquadro di gol e nella cronaca rimangono punteggio e marcatore. Le due frasi specifiche del sotto braccio e quella del fuori ritmo sono nell’archivio testuale. La voce usa soltanto registrazioni compatibili già installate.

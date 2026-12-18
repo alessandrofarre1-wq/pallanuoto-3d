@@ -5,7 +5,7 @@ import dati from './dati/tiro-plask-01.js';
 import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
-import { restoProtezioneVista } from './gesto-vista.js';
+import { restoProtezioneVista, tempoFrustaVista } from './gesto-vista.js';
 const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
 const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
 const N=dati.bones.length,STRIDE=N*4,CONTROL=dati.frames*STRIDE;
@@ -140,11 +140,17 @@ function hermite(A,B,u,D,v0,v1){u=clamp(u);const u2=u*u,u3=u2*u;return (2*u3-3*u
 // del gioco (0,12-0,3 s) ripercorreva tutto il prefisso registrato (5,9 s), dove il busto parte girato di circa 127° dal bersaglio e
 // arriva a 25° solo alla carica: un giro del busto fino a 2.900°/s, avanti e indietro, prima di ogni tiro. Il peso della posa
 // registrata raccorda la posa del gioco con quella caricata; la frusta e il recupero restano quelli di prima.
-function tempoDelGesto(s,p,memoria){
+function tempoDelGesto(s,p){
   const atto=p.act,S=dati.source;
-  if(!atto||atto.t<atto.wind)return S.loadEnd;
-  if(s.flight!==atto){s.flight=atto;s.da=s.tempo;s.v0=Math.max(0,s.velocita);}
-  const D=atto.frusta||.175,tt=atto.t-atto.wind,A=s.da,B=S.releaseAnchor,C=S.end;
+  if(!atto)return S.loadEnd;
+  const tt=tempoFrustaVista(atto);
+  if(tt<0)return S.loadEnd;
+  if(s.flight!==atto){
+    s.flight=atto;
+    s.da=atto.arrestoCarica?S.loadEnd:s.tempo;
+    s.v0=atto.arrestoCarica?0:Math.max(0,s.velocita);
+  }
+  const D=atto.frusta||.175,A=s.da,B=S.releaseAnchor,C=S.end;
   const v0=Math.min(s.v0,3*(B-A)/D),v1=Math.min(((B-A)/D+(C-B)/.36)/2,3*Math.min((B-A)/D,(C-B)/.36));
   return tt<=D?hermite(A,B,tt/D,D,v0,v1):hermite(B,C,(tt-D)/.36,.36,v1,0);
 }
@@ -216,7 +222,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.
     if(p.charging&&memoria.hold){s.flight=null;s.tempo=dati.source.loadEnd;}
-    else s.tempo=Math.max(dati.source.start,Math.min(dati.source.end,tempoDelGesto(s,p,memoria)));
+    else s.tempo=Math.max(dati.source.start,Math.min(dati.source.end,tempoDelGesto(s,p)));
     if(dt>0)s.velocita=(s.tempo-precedente)/dt;
   }else{
     if(s.attivo){

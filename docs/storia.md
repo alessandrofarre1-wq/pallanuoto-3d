@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.35 — esultanze secondo il gol, sotto braccio e controtempo](versioni/v135-gol-controtempo.md).
+
 - [v1.33 — qualità grafica adattiva su telefono](versioni/v133-qualita-telefono.md).
 
 - [v1.32 — quattro visuali di partita](versioni/v132-visuali-partita.md).

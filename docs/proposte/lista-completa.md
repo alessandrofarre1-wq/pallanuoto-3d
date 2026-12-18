@@ -26,7 +26,9 @@ e «Stato» qui e scriverlo nel rapporto della versione.
 | v1.26 | difesa coordinata e superiorità (punti **06**, **07**): falso centro letto dalla difesa, difesa a quattro e a tre, tiro prima nel 6 contro 4 | anticipata (Ale, 17/12: «Difesa e superiorità»), le finte le sta rivedendo Codex |
 | v1.28 | tre punti di Ale (18/12): portiere che va verso la palombella, allontanamento dopo il fallo in dorso seduto guardando la palla, schemi in parità uscita del centro e taglio dell'ala con tre chiamate a rotazione (anche il computer) | richiesta di Ale; la v1.29 è la PR delle finte di Codex |
 | v1.30 | difesa e spazi (Ale, 18/12): marcatore che taglia sulla diagonale invece di inseguire in scia chi porta palla, raddoppio di uno solo dall'uomo meno pericoloso, compagni a 3 m da chi ha la palla in parità e uno schema alla volta contro le ammucchiate | richiesta di Ale |
-| poi | rifiniture su casi veri (01, 02, 03), 11, 13, 14, 12, 10; piccoli: opzione del replay, esultanza del portiere; i due punti di Claude della v1.09 (giri del fronte, uscite dal dorso) | dopo il nucleo del gioco |
+| v1.34 (Claude) | seconda parata, uscite e tap-in su respinta o passaggio al palo (01, 02) | lavoro sotto porta in parallelo |
+| v1.35 (Codex) | **02** sotto il braccio del portiere e due modi di tirare in controtempo. **14** esultanze contestuali del marcatore e del portiere | rifiniture su casi veri scelte da Ale |
+| poi | Claude prosegue con i blocchi che liberano un compagno (05), il 2 contro 2 in ripartenza (08) e il computer secondo il risultato (11). Restano le prove sul campo di 01 e 03, i punti 13, 12 e 10, la panchina per il punto 14, l'opzione del replay e i due raccordi del nuoto della v1.09 | dopo il lavoro sotto porta |
 | in coda | 17, 18, 19, 20 (P2/P3) | modalità e cerimonie |
 | quando lo attiva Ale | campionati di club tipo Champions League: ogni piscina con il suo luogo, le sue peculiarità, i suoi colori e la sua tifoseria (Ale, 9/12) | oggi la piscina non è un luogo |
 | v1.22, in parallelo | **E** telecronaca: lotti 509 + 300 autorizzati e completati da Codex, cache rotante verificata | non tocca il gioco |
@@ -41,7 +43,7 @@ geografico. Quella piscina non è un luogo».
 | # | Punto | Fatto finora | Cosa resta | Versione |
 |---|---|---|---|---|
 | 01 | Portiere: lettura, posizione, recupero (P0) | v1.07 legge la palla dopo il rilascio, con la visuale coperta; v1.11 salta sulla finta dietro la testa; v1.28 sulla palombella non presa va comunque verso la palla | seconda conclusione, uscita, braccia nella visuale coperta, su casi veri | poi |
-| 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione; posa Plask (v1.06) | tap-in volontario, controtempo, tiro sotto braccio | poi (G nella v1.13 aggiunge l'alza e tira) |
+| 02 | Varietà dei tiri (P0) | beduina, sciarpa, palombella, rimbalzo, prima intenzione, posa Plask e alza e tira. Nella v1.35 sotto braccio e controtempo sul movimento del portiere o con arresto della carica | tap-in su respinta o passaggio al palo, affidato a Claude | v1.34 in parallelo, v1.35 |
 | 03 | Finte efficaci (P0) | v1.11: finte nella carica, nove stili, abbocco del portiere; v1.13: finta nella carica più frequente, finta e poi passaggio più raro | nove traiettorie e repertorio personale nella v1.29 | provare sul telefono |
 | 04 | Duello boa-marcatore (P0) | anticipo, posizione, girata, falli; v1.19: forza, peso, equilibrio e specialità pesano su espulsioni, falli in attacco, palle rubate e girata (`LOTTA_FORZA`); lotta disegnata con corpi vicini, mani e spinte | su casi veri | v1.19, poi |
 | 05 | Movimenti senza palla, entrate, blocchi (P0) | tagli A/B/C/P, coperture, blocco con uscita; v1.19: se il tagliante riceve prima, l'uscita si rilegge; v1.28: uscita del centro e taglio dell'ala, tre chiamate a rotazione, anche il computer | uno dei due che si libera e riceve davvero (in partita il 5% dei blocchi, prima 8%); lettura del difensore che consegna; difesa contro l'uscita del centro (v1.28: chi entra al centro segna troppo spesso) | v1.19, poi |
@@ -53,7 +55,7 @@ geografico. Quella piscina non è un luogo».
 | 11 | IA secondo il risultato (P1) | ultimi 120 s, scarto ±2, time-out | rischio secondo rendimento e stanchezza | poi |
 | 12 | Fatica differenziata (P1) | un'energia sola che conta in tutto | nuoto, gambe e braccia separati solo se cambiano le scelte | poi |
 | 13 | Sostituzioni (P1) | cambi volanti, ruoli, terzo fallo | cambi nel menu tra i tempi (D); computer che guarda anche i falli | v1.17, poi |
-| 14 | Replay ed esultanze contestuali (P1) | tre riprese, sette esultanze | esultanza secondo il gol (decisivo, pareggio); portiere e panchina | poi |
+| 14 | Replay ed esultanze contestuali (P1) | tre riprese saltabili, sette clip del marcatore scelte secondo il gol. Due reazioni del proprio portiere per il pari o il sorpasso nel finale | reazione della panchina, che richiede riserve animate | v1.35 |
 | 15 | Comandi dell'allenatore (P1) | preset, pausa, chiamate in azione | tattica nella scheda, in campo solo schemi (C) | v1.17 |
 | 16 | Serie di rigori (P1) | funziona nei tornei; rigore arcade anche nella serie (v1.18) | — | v1.18 |
 | 17 | Memoria dei tornei (P2) | campagne e medaglie salvate | archivio tra edizioni | in coda |

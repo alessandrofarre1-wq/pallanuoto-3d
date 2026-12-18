@@ -16,7 +16,15 @@ const N=dati.bones.length,STRIDE=N*4;
 // come il tiro da fuori (bacino a 16 cm sotto il pelo dell'acqua); schiaffo: velocità (m/s) con cui una mano che entra in acqua
 // fa lo schizzo dello schiaffo, dal più piccolo al pieno (pose.js, evento 'schiaffo' di acqua-eventi.js)
 export const ESULTANZA_REGISTRATA=Object.freeze({ ritardo:0.06, ingresso:0.3, uscita:0.15, giro:0.3, bacino:-0.16, ginocchio:-0.10, piede:-0.12, schiaffo:[1.0,3.0] });
-export const ESULTANZE=Object.freeze(dati.clips.map(c=>c.name));
+const nomiClip=dati.clips.map(c=>c.name);
+// Gli strumenti del marcatore e la posa forzata usano soltanto le sue sette clip.
+export const ESULTANZE=Object.freeze(nomiClip.filter(nome=>nome.startsWith('celebrate')));
+const gestiGol={
+  decisivo:['celebrate_double_fist_pump','celebrate_bolt_to_di_world','celebrate_charge_up_fist_pump'],
+  pareggio:['celebrate_water_slap','celebrate_fist_pump_overhead'],
+  ampioVantaggio:['celebrate','celebrate_point_assist'],
+  ordinario:['celebrate','celebrate_fist_pump_overhead','celebrate_point_assist'],
+};
 // MANI (v1.06, Ale: «le mani nelle esultanze sono flosce oppure hanno delle posizioni innaturali»). Le dita delle clip del pacchetto
 // hanno due soli stati: la posa di riposo del modello (dita tese e aperte a ventaglio, rigide) e un pugno con il pollice dritto che
 // pende lungo il polso; la mano che non fa il gesto resta a ventaglio per tutta l'esultanza (anche nel «doppio pugno» e nell'«arco
@@ -55,11 +63,13 @@ const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeA
 // Quale esultanza: un numero fisso dal giocatore (id del database, altrimenti nome e numero) e dal gol della partita, così lo stesso
 // gol rivisto è sempre uguale e due gol dello stesso giocatore di solito sono diversi. window.__esultanza (prove e strumenti):
 // nome o indice della clip.
-export function sceltaEsultanza(p,gol){
+export function sceltaEsultanza(p,gol,contestoGol='ordinario',portiere=false){
+  if(portiere) return nomiClip.indexOf(contestoGol==='decisivo'?'goalie_save_fist_roar':'goalie_save_arms_wide');
   const forzata=typeof window!=='undefined'?window.__esultanza:null;
   if(forzata!=null){const i=typeof forzata==='number'?forzata:ESULTANZE.indexOf(forzata);if(i>=0&&i<ESULTANZE.length)return i;}
   const g=p.scheda,chi=g?.id!=null?'id|'+g.id:String(p.name||'')+'|'+p.num;
-  return hash(chi+'|gol|'+gol)%ESULTANZE.length;
+  const gesti=gestiGol[contestoGol]||gestiGol.ordinario;
+  return nomiClip.indexOf(gesti[hash(chi+'|gol|'+gol)%gesti.length]);
 }
 function fotogramma(clip,t,out){
   const f=Math.max(0,Math.min(clip.frames-1,t*dati.fps)),i=Math.min(clip.frames-2,Math.floor(f)),u=f-i,base=(clip.offset+i)*STRIDE;
@@ -195,7 +205,7 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;
   const E=ESULTANZA_REGISTRATA,attivo=Number.isFinite(esulta?.tempo);
   if(attivo){
-    if(!s.attivo||s.gol!==esulta.gol){s.clip=sceltaEsultanza(p,esulta.gol);s.gol=esulta.gol;}
+    if(!s.attivo||s.gol!==esulta.gol){s.clip=sceltaEsultanza(p,esulta.gol,esulta.contestoGol,esulta.portiere);s.gol=esulta.gol;}
     s.tempo=Math.max(0,esulta.tempo-E.ritardo);s.peso=s.daPeso=ease(s.tempo/E.ingresso);s.eta=0;
   }else{s.eta+=Math.max(0,dt);s.peso=s.daPeso*(1-ease(s.eta/E.uscita));}
   s.attivo=attivo;

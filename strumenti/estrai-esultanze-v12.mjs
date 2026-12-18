@@ -1,4 +1,4 @@
-// Esultanze del pacchetto v12 di Ale (v1.04): pose complete delle 52 ossa per le sette esultanze del marcatore, nessuna mesh.
+// Esultanze del pacchetto v12 di Ale (v1.04): pose complete delle 52 ossa per le sette esultanze del marcatore e due reazioni del portiere, nessuna mesh.
 // Ale: «è un nuovo modello che ha anche delle esultanze [...] verifica se è meglio o peggio di quello che c'è già montato»: il
 // modello resta quello del gioco (più leggero e già verificato), si prendono il viso (strumenti/viso-v12.mjs) e le esultanze.
 // Stesso metodo del tiro registrato (strumenti/estrai-tiro-plask.mjs): per ogni osso la sua direzione anatomica (verso il figlio,
@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = n => process.argv.find(a => a.startsWith('--' + n + '='))?.slice(n.length + 3);
 const SHA_PACCHETTO = 'fe5e9dca122dc0440be179a766ffc5b340622ddce2349f970f7f3d2a9095d149';      // manifest.json del pacchetto v12
 const FPS = 30;
-// le sette esultanze del marcatore (le due del portiere e la posa in acqua restano fuori), con il nome che compare nei documenti
+// Le sette esultanze del marcatore, poi le due reazioni del portiere. La posa in acqua è il riferimento.
 const CLIP = [
   ['celebrate', 'braccio alzato'],
   ['celebrate_double_fist_pump', 'doppio pugno'],
@@ -27,6 +27,8 @@ const CLIP = [
   ['celebrate_water_slap', "schiaffo all'acqua"],
   ['celebrate_bolt_to_di_world', 'arco verso il cielo'],
   ['celebrate_charge_up_fist_pump', 'carica e pugno'],
+  ['goalie_save_arms_wide', 'portiere a braccia aperte'],
+  ['goalie_save_fist_roar', 'pugno del portiere'],
 ];
 const input = path.resolve(arg('pacchetto') || path.join(ROOT, 'dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb'));
 const output = path.resolve(arg('uscita') || path.join(ROOT, 'src/grafica/dati/esultanze-v12.js'));
@@ -144,7 +146,7 @@ for (const clip of clips) {
 }
 const packed = Buffer.alloc(quaternioni.length * joints.length * 4 * 2); let off = 0;
 for (const riga of quaternioni) for (const r of riga) for (const x of r.toArray()) { packed.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x)) * 32767), off); off += 2; }
-const data = { source: { file: 'dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb', sha256: sha, note: 'Esultanze del marcatore del pacchetto v12 di Ale; tracce del viso escluse; dita ammorbidite su 5 fotogrammi.' },
+const data = { source: { file: 'dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb', sha256: sha, note: 'Esultanze del marcatore e reazioni del portiere dal pacchetto v12 di Ale; tracce del viso escluse; dita ammorbidite su 5 fotogrammi.' },
   bones: descriptors, fps: FPS, torsoMm, clips, encoding: 'signed-int16-le-quaternions', packed: packed.toString('base64') };
 fs.writeFileSync(output, '// Generato da strumenti/estrai-esultanze-v12.mjs: pose delle esultanze del pacchetto v12 di Ale, nessuna mesh.\nexport default ' + JSON.stringify(data) + ';\n');
 console.log(JSON.stringify({ output: path.relative(ROOT, output), byte: fs.statSync(output).size, ossa: joints.length, fotogrammi: quaternioni.length, torsoMm,

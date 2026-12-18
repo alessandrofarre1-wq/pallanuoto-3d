@@ -53,8 +53,24 @@ export function frustaVista(out,K,R,F,tempo,frusta,dopo=.198){
   }
   return out;
 }
+// Il controtempo di ritmo accenna la frusta, frena e riparte col pallone ancora
+// nel palmo. L'arresto appartiene già al tempo di gioco. Il fotogramma del
+// distacco e l'intero accompagnamento conservano i tempi della registrazione.
+export function tempoFrustaVista(a){
+  const t=a.t-a.wind, pausa=a.arrestoCarica;
+  if(!pausa || t>=a.frusta) return t;
+  if(t < -pausa) return t+pausa;
+  const accenno=.30;
+  if(t<=0) return a.frusta*accenno*ease((t+pausa)/(.72*pausa));
+  // Una cubica dal gomito frenato al distacco: velocità zero alla ripartenza,
+  // velocità del gesto originale quando la mano accompagna la palla.
+  const u=t/a.frusta;
+  return a.frusta*(accenno+(1-accenno)*ease(u)+u*u*(u-1));
+}
 export function caricaVista(a,carica,ingresso=0){
-  return a?a.wind>0?ingresso+(1-ingresso)*ease(a.t/a.wind):1:ease(carica/.5);
+  if(!a) return ease(carica/.5);
+  const preparazione=a.wind-(a.arrestoCarica||0);
+  return preparazione>0?ingresso+(1-ingresso)*ease(a.t/preparazione):1;
 }
 // Il guadagno non cambia a done: cresce all'ingresso e torna al valore di base
 // durante tutta la chiusura già prevista dal gesto, senza aggiungere una molla.

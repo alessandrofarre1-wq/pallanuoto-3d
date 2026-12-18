@@ -3,10 +3,33 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { catenaTiroVista, raccordaCatenaTiroVista } from '../src/grafica/tiro-vista.js';
+import { caricaVista, tempoFrustaVista } from '../src/grafica/gesto-vista.js';
 
 const campi=['peso','bacino','gambe','crunch','anticipo','spinta','sweep','pull','gomito','trasferimento'];
 const campione=(carica=1,volo=0,chiude=0,lato=1,oriz=0)=>catenaTiroVista({},carica,volo,chiude,lato,oriz);
 const vicino=(a,b,messaggio,tolleranza=1e-10)=>assert.ok(Math.abs(a-b)<tolleranza,messaggio+': '+a+' / '+b);
+
+// Il gesto di polso e il tiro registrato leggono la stessa interruzione reale.
+for(const frusta of [.11,.166,.189]){
+  const pausa=.12,wind=.2,distacco=wind+frusta;
+  const fase=t=>tempoFrustaVista({t,wind,frusta,arrestoCarica:pausa});
+  assert.equal(caricaVista({t:wind-pausa,wind,arrestoCarica:pausa},0),1,'braccio pronto all’arresto');
+  vicino(fase(wind-pausa),0,'partenza da braccio carico');
+  assert.ok(fase(wind-.02)>0 && fase(wind-.02)<frusta,'accenno con palla in mano');
+  vicino(fase(wind-.02),fase(wind),'il braccio si assesta prima della frusta');
+  const h=1e-6;
+  vicino((fase(wind+h)-fase(wind))/h,0,'ripartenza senza scatto',.0002);
+  vicino(fase(distacco),frusta,'posa del distacco al lancio fisico');
+  vicino((fase(distacco)-fase(distacco-h))/h,1,'velocità continua al distacco',.0002);
+  let prima=-Infinity;
+  for(let i=0;i<90;i++){
+    const t=i/120,v=fase(t);
+    assert.ok(v>=prima,'nessun fotogramma percorso al contrario');
+    if(t>distacco) vicino(v,t-wind,'accompagnamento intero');
+    vicino(tempoFrustaVista({t,wind,frusta}),t-wind,'ritmo originale senza interruzione');
+    prima=v;
+  }
+}
 
 const out={J:Object.freeze({fisico:true}),ballW:Object.freeze([1,2,3])};
 assert.equal(catenaTiroVista(out,1,0,0),out,'il calcolo riusa lo stato visuale');

@@ -14,7 +14,7 @@ import { applicaPrimoPiano, pianoPrimoPiano, preparaPrimoPiano } from './replay-
 import { geometriaAltaDefinizione } from './corpo-hd.js';
 import { stimacostoScena } from './limiti-disegno.js';
 import { MAX_PUNTI, inviluppoEsultanza } from './esultanza-registrata.js';
-import { TEMPI_REPLAY } from '../replay.js';
+import { soggettoEsultanza, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
 
 // limite: triangoli della scena senza pubblico (marcatore già suddiviso compreso) oltre i quali il primo piano resta con il
 // modello normale; il pubblico ha il resto fino a 149.500. Una sola scelta per esultanza, senza sfarfallio tra i due modelli:
@@ -27,8 +27,8 @@ const effetti=[freccia,mirino,passMark,ring], effettiVisibili=new Uint8Array(eff
 const numeriVisibili=new Uint8Array(allPlayers.length);
 
 // Lo stesso atleta del gol: il corpo (uid) e l'identità registrata al tiro. Dopo un cambio immediato il corpo è di un altro.
-function marcatoreInAcqua(info){
-  return allPlayers.find(p=>p.uid===info.uid&&p.num===info.numero&&p.name===info.nome&&!p.excluded&&!p.uscendo&&
+function atletaInAcqua(info){
+  return allPlayers.find(p=>stessaIdentitaGol(p,info)&&!p.excluded&&!p.uscendo&&
     p.mesh?.g?.visible&&p.mesh.corpo)||null;
 }
 // [radice, testa, mano destra, mano sinistra], come i punti registrati dal replay
@@ -53,9 +53,11 @@ export function preparaAltaDefinizione(){
 // Una volta, allo stacco: angolo davanti al viso senza corpi in mezzo. null se non c'è un marcatore da inquadrare (rimpallo,
 // autogol, gol sulla sirena a gioco ormai finito): resta la diretta TV.
 export function preparaEsultanza(info){
-  if(game.state!=='stop'||!info||!Number.isFinite(info.uid)) return null;
-  const p=marcatoreInAcqua(info);
+  if(game.state!=='stop'||!info) return null;
+  const marcatore=atletaInAcqua(info), portiere=info.portiere && atletaInAcqua(info.portiere);
+  const p=soggettoEsultanza(info,marcatore,portiere);
   if(!p) return null;
+  const identita=p===marcatore?info:info.portiere;
   const m=misura(p,new Float64Array(12)), altri=[];
   for(const q of allPlayers){
     if(q===p||q.excluded||!q.mesh?.g?.visible) continue;
@@ -75,7 +77,7 @@ export function preparaEsultanza(info){
     const hd=geometriaAltaDefinizione(o.geometry);
     if(hd) maglie.push({o,base:o.geometry,hd,extra:hd.index.count/3-o.geometry.index.count/3});
   });
-  return {p,info,piano,m,maglie,hd:false,braccia:new Float64Array(MAX_PUNTI*3)};
+  return {p,identita,piano,m,maglie,hd:false,braccia:new Float64Array(MAX_PUNTI*3)};
 }
 
 // Il marcatore suddiviso per il solo disegno di questo fotogramma, se la scena resta nel limite; false = modello normale.
@@ -91,7 +93,7 @@ function vestiAltaDefinizione(e){
 
 // k 0..1 dentro l'esultanza. false (e nessun disegno) se il marcatore non è più lui o non è più in acqua: torna la diretta TV.
 export function disegnaEsultanza(e,k,draw){
-  if(!e||game.state!=='stop'||marcatoreInAcqua(e.info)!==e.p) return false;
+  if(!e||game.state!=='stop'||atletaInAcqua(e.identita)!==e.p) return false;
   misura(e.p,e.m);
   posizione.copy(camera.position); rotazione.copy(camera.quaternion);
   for(let i=0;i<effetti.length;i++){ effettiVisibili[i]=effetti[i].visible?1:0; effetti[i].visible=false; }

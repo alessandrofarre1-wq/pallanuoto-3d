@@ -13,6 +13,7 @@ globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 const H=await import('../src/palla.js');
 const { ALZATA }=await import('../src/costanti.js');
 const { FINTE, scegliFinta, stileFinta }=await import('../src/finte.js');
+const variantiTiro=await import('../src/varianti-tiro.js');
 const DT=1/240,misure=[];
 function misura(o,profilo){
   const B={x:o.x,y:o.y,z:o.z,...H.velocitaDiLancio(o.x,o.y,o.z,profilo.tx,profilo.ty,profilo.tz,profilo.t,profilo.giri)};
@@ -66,6 +67,7 @@ const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
 const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,
+  ...variantiTiro,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,
@@ -119,5 +121,14 @@ const lobCPU=p.act;assert.ok(lobCPU.wind>=fintaCPU.recupero+FINTA_RITMO.attesa-.
 tiro.updateActs(lobCPU.wind+lobCPU.frusta-.002);assert.equal(ball.state,'held','palombella non anticipata');
 tiro.updateActs(.004);assert.equal(ball.lob,true);assert.equal(ball.state,'flight');
 ball.holder=p;p.act=null;ai(p,.4,true);assert.equal(p.act.kind,'lob','una finta già completata basta');
+// L'arresto già compiuto resta misurabile anche quando il tiro normale
+// sorteggia la traiettoria a rimbalzo. Un tiro diretto traccia anche l'arto.
+for(const r of [.10,.50]){
+  caso=r;ball.holder=p;p.act={kind:'shot',arrestoCarica:.11,t:.3};p.stamina=1;
+  tiro.doShoot(p,.7,false,null);
+  assert.equal(ball.varianteTiro,'controtempoRitmo');
+  assert.equal(ball.rimbalzo,r<.2);
+  assert.equal(!!ball.tracciaSottoBraccio,r>=.2);
+}
 console.log(JSON.stringify(misure,null,2));
 console.log('PASS traiettorie v071: 22 scene/42 voli Rapier, spin/mira/reset di doShoot, preparazione CPU e comando umano');

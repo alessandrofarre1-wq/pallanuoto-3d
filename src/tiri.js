@@ -20,11 +20,13 @@ import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, re
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
+import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
 import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
 import { P } from './fisica-palla/parametri.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
+const ultimaFinta = new WeakMap();
 export function startAct(p,kind,wind,fn,aim){
   if(kind!=='pass'&&kind!=='fake'&&game.penalty!==p&&tiroLiberoVietato(p))return false;
   // sotto pressione (contrasto di disturbo) non si tira: si può solo passare o proteggere la palla; il rigore no
@@ -75,12 +77,27 @@ export function startAct(p,kind,wind,fn,aim){
     p.fintaLatoGesto=lato; p.fintaLatoVoluto=0; if(lato) p.ultimoLatoFinta=lato;
     pronto=wind+frusta+recupero+FINTA_RITMO.attesa; p.fintaPronto=game.time+pronto;
   }
-  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  // Sia il comando TIRO sia il computer possono interrompere una finta propria
+  // durante il ritorno. Il cronometro deve lasciare tempo per l'intero rilascio.
+  const ultima = ultimaFinta.get(p);
+  const ordinario = (kind==='shot'||kind==='polso') && !p.freeThrow && !game.penalty && !p.isGK;
+  const arrestoCarica = ordinario && ball.holder===p && p.fakeCount>0 &&
+    Math.hypot(gx-p.x,p.z)<=9 && Math.min(game.shot,game.clock)>wind+frusta+.15
+    ? pausaControtempo(ultima, game.time-p.ultimaFintaT) : 0;
+  wind+=arrestoCarica;
+  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  if(kind==='fake')ultimaFinta.set(p,p.act);
+  else if(ultima)ultimaFinta.delete(p);
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
 }
 // tiri del centroboa spalle alla porta
 export const diSchiena = kind => kind==='beduina'||kind==='sciarpa'||kind==='rovesciata';
 export function updateActs(dt){
+  for(const t of teams){
+    const gk=t.players[0];
+    if(gk && gk.isGK)osservaScivolamento(gk,game.time);
+  }
+  if(ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
   for(const p of allPlayers){
     const a=p.act; if(!a) continue;
     a.t+=dt;
@@ -104,6 +121,7 @@ export function updateRecuperi(dt){
 }
 export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   ball.tiroReplay=null; ball.raccordoPresa=null;
+  ball.varianteTiro=null; ball.sottoBraccioConfermato=false; ball.tracciaSottoBraccio=null;
   ball.tentativoPortiere=null; ball.contattoPortiere=null; ball.parataRegistrata=false; ball.parataDaRegistrare=null;
   ball.costoTentativoPortiere=false; ball.deviataInPorta=false;
   ball.revisioneTiro=(ball.revisioneTiro||0)+1;
@@ -519,20 +537,47 @@ export function doShoot(p,power,lob,aimZ,o){
   // PALOMBELLA (v0.88, Ale: «non è detto che sia gol per forza»): il pallonetto è un gesto di misura, più difficile del tiro teso:
   // errore di lato × PALOMBELLA.errore e in lunghezza (troppo lunga sopra la traversa, troppo corta in mano al portiere che rientra)
   // con il fattore PALOMBELLA.erroreAlto al posto di 0,35. Prima con il portiere fuori dai pali entrava quasi sempre.
+  // Velocità al rilascio, 22,8 ± 2,4 m/s a tutta forza per il tiro classico.
+  const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);
+  const spd = vMax*(0.5+0.5*power)*(0.75+0.25*p.stamina)*(o.torsione?0.92:1);
+  const origine=p.ballW?{x:p.ballW[0],y:Math.max(0.3,p.ballW[1]),z:p.ballW[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
+  const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione;
+  const tiroTeso=gestoOrdinario && !o.rimbalzo;
+  const inAzione=p.act && ball.holder===p && !p.freeThrow && !p.isGK && !gk.excluded;
+  let variante=null,lettura=null;
+  if(tiroTeso && inAzione && dPorta<=9){
+    lettura=finestraControtempo(gk,game.time,origine,gx,az,aimZ!=null);
+    if(lettura){
+      az=lettura.az;
+      if(lettura.variante==='controtempoRicaduta')ay=Math.max(ay,.70);
+      variante=lettura.variante;
+    }else if(!p.act.arrestoCarica && q.marcato<.35 && press>1.3 && power>=.4){
+      const varco=miraSottoBraccio(gk,origine,gx,az,spd,aimZ!=null);
+      if(varco){az=varco.az; ay=varco.ay; variante='sottoBraccio';}
+    }
+  }
+  // La carica ha già rallentato e ripreso: anche una conclusione bassa
+  // a rimbalzo conserva quel ritmo, con la normale traiettoria scelta.
+  if(gestoOrdinario && inAzione && p.act.arrestoCarica>0)variante='controtempoRitmo';
   const eLob=lob?PALOMBELLA.errore:1;
   if(!o.mira){ az+=gauss()*errBase*mano*sforzo*(0.45+d*0.09)*eLob; ay+=gauss()*errBase*mano*sforzo*(o.rimbalzo?0.15:lob?PALOMBELLA.erroreAlto:0.35)*eLob; }
-  // Velocità al rilascio (dati riportati nella tesi): professionisti 22,8 ± 2,4 m/s a tutta forza. La bravura al tiro sposta
-  // il massimo tra circa 20 e 25 m/s; il tiro classico è il più veloce.
-  const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);      // Potenza: da circa 20 (60) a 25 m/s (90)
-  const spd = vMax*(0.5+0.5*power)*(0.75+0.25*p.stamina)*(o.torsione?0.92:1);
+  if(lettura && variante!=='controtempoRitmo'){
+    const u=(gk.x-origine.x)/(gx-origine.x), latoPalla=origine.z+u*(az-origine.z)-gk.z;
+    if(variante==='controtempoLato' && latoPalla*lettura.lato<=0)variante=null;
+    // Un errore che manda il tiro basso contro il busto non sfrutta la ricaduta.
+    if(variante==='controtempoRicaduta' && ay<.52)variante=null;
+  }
   // tiro a schizzo (sezione 4): schiaffo dalla superficie, palla bassa e tesa (sostituisce il vecchio tiro che rimbalzava
   // apposta prima della porta)
   if(o.speciale==='schizzo') ay=clamp(0.12+(ay-0.15)*0.45,0.08,0.5);
   if(p.act) p.act.potenza=power;
   p.effettoTiro={tipo,forza:power,inizio:game.time};
-  const origine=p.ballW?{x:p.ballW[0],y:Math.max(0.3,p.ballW[1]),z:p.ballW[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
   const profilo=profiloTraiettoria({...origine,gx,ay,az,velocita:spd,lob,rimbalzo:!!o.rimbalzo,gkX:gk.x});
   launch(p,profilo.tx,profilo.ty,profilo.tz,profilo.t,'shot',profilo.giri);
+  ball.varianteTiro=variante;
+  if(tiroTeso){
+    ball.tracciaSottoBraccio={revisione:ball.revisioneTiro,dir:t.dir,punto:[ball.x,ball.y,ball.z]};
+  }
   if(o.speciale==='schizzo') ball.y=Math.min(ball.y,0.32);      // parte dal pelo dell'acqua
   ball.shotPower=lob?0.3:power; ball.lob=lob; ball.crossZ=az; ball.paloCoperto=paloCoperto(p); ball.rigore=game.penalty===p;
   ball.tipoTiro=tipoAzione; registraTiro(p,tipoAzione);

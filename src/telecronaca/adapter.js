@@ -17,6 +17,9 @@ function technicalShotFacts(shot,shooter){
     ...(Number.isFinite(shot.distance)&&shot.distance<=4?['shot.actualCloseRangeOrigin']:[]),
     ...(Number.isFinite(shot.distance)&&shot.distance>8?['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold']:[]),
     ...(shot.penalty?['shot.wasRegulationPenalty']:[]),
+    ...(shot.variant==='controtempoRitmo'?['gesture.actualPauseThenRestartMeasured','gesture.sameShotSequence']:[]),
+    ...(shot.variant==='controtempoLato'?['shot.intoSideKeeperIsLeavingAtRelease']:[]),
+    ...(shot.variant==='controtempoRicaduta'?['shot.duringKeeperDescentAfterFeint']:[]),
     ...(shot.bounced?['shot.bounceObserved']:[]),
     ...(shooter?.hand==='S'?['shot.leftHandedAtRelease']:shooter?.hand==='D'?['shot.rightHandedAtRelease']:[]),
     ...(Number.isFinite(shot.goalkeeperDisplacement)&&shot.goalkeeperDisplacement>=0.6?['shot.goalkeeperOutOfPositionAtRelease']:[]),
@@ -124,7 +127,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     lastShot=frozen({...payload,chainId:`${state.matchId}:shot:${payload.shot.revision}`,
       matchId:state.matchId,period:state.period,gameTime:state.gameTime,score:state.score});
     const p=payload.shooter,shot=payload.shot;
-    const type=shot.lob?'shot_lob':shot.type==='beduina'?'shot_beduina':'shot';
+    const type=shot.variant==='controtempoRitmo'?'shot_timing_disruption':shot.lob?'shot_lob':shot.type==='beduina'?'shot_beduina':'shot';
     emit(type,{actor:p,shooter:p,team:p.team,chainId:lastShot.chainId,alternativeTypes:type==='shot'?[]:['shot'],ttl:1100,
       shot,facts:['shot.actualRelease','shot.shooterSnapshot',...technicalShotFacts(shot,p),...(shot.lob?['lob']:[]),
         ...(shot.type==='beduina'?['beduina',...(shot.actionType==='centroboa'?['shot.gestureIsBeduina']:[])]:[]),
@@ -175,13 +178,15 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     const coherent=previousScore&&same(before,previousScore);
     if(!coherent)fullHistory=false;
     const current=state.ball.shot,shot=matchingShot(team,before);
-    const frozenShot=shot?frozen({...shot.shot,bounced:current.bounced,
+    const underRaisedArm=!!shot && current.underRaisedArm===true && state.ball.inGoal;
+    const frozenShot=shot?frozen({...shot.shot,bounced:current.bounced,underRaisedArm,
       goalkeeperTouch:current.goalkeeperTouch,defenderTouch:current.defenderTouch}):null;
     // Native replay fields freeze the name even if a body is substituted while
     // the ball is in flight. Personal milestones need the release identity too.
     const replay=state.ball.shot.shooter;
     const actor=shot?.shooter||(replay?.name&&replay.code===teamOf(state,team)?.code?{name:replay.name,team}:null);
     const facts=['goal.confirmed',...technicalShotFacts(frozenShot,actor)];
+    if(underRaisedArm)facts.push('trajectory.ballPassedBelowActualGoalkeeperArm');
     if(actor?.name&&actor.team===team)facts.push('goal.correctScoringTeamAndScorer');
     let type='goal';
     const oldMargin=before[team]-before[1-team],margin=after[team]-after[1-team];
@@ -207,6 +212,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     }
     if(shot?.shot.actionType==='superiorita')facts.push('power_play_goal');
     let alternativeTypes=type==='goal'?[]:['goal'];
+    if(underRaisedArm)alternativeTypes.push('goal_under_arm');
     if(shot?.shot.penalty&&!state.shootout){
       facts.push('shot.wasRegulationPenalty');
       alternativeTypes=type==='goal'?['goal']:[type,'goal'];

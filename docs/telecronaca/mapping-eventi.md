@@ -2,6 +2,8 @@
 
 Base `3cb4bee5756e22d72863e87ed51a82cffbe390b2`. Audit statico in sola lettura del motore, senza browser, TTS, generazioni o spese. Originale `dati-sorgente/telecronaca/waterpolo7_telecronaca_v015.json` invariato: **798 frasi / 174 eventi**; SHA-256 `bdf4519542bde9bbb6a0d415e74db9323c7855a238e2d27728a66fcf3f7944f3`. Il JSON contiene esattamente un record per evento e conserva tutte le variabili richieste dal database.
 
+Dalla v1.35 l’adattatore espone `goal_under_arm` al gol su attraversamento confermato e `shot_timing_disruption` al rilascio dopo la sospensione del gesto. Le righe 92 e 126 e i conteggi seguenti fotografano la v1.00. [Condizioni correnti e copertura audio](../regole/telecronaca.md#gesti-di-tiro-e-racconto-del-gol).
+
 ## Criteri e primo incremento verificabile
 
 `supported` = hook già esistente; `derived` = ricostruzione deterministica da stato pubblico letto con snapshot ordinati; `instrumentation` = serve osservazione causale, dati privati da esporre o nuove misure, senza cambiare IA/fisica; `unavailable` = capacità/storia/regola assente. Uno status riguarda il fatto base: **non rende vere tutte le frasi della famiglia**. I dettagli delle clip devono superare le proprie guardie. Nessun evento viene attivato da questi documenti.

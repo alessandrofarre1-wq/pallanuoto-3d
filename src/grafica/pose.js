@@ -8,12 +8,13 @@ import { setSeg } from './modello.js';
 import { contatto, spawnFoam } from './scena.js';
 import { evento } from './acqua-eventi.js';
 import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
+import { infoGolInDiretta, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
 import { shotKind } from '../tiri.js';
 import { braccioMuro, braccioVerso } from '../muro.js';
 import { visoGiocatore } from './espressioni.js';
 import { aggiornaMani } from './mani.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
-import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, smussoGestoVista } from './gesto-vista.js';
+import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, smussoGestoVista, tempoFrustaVista } from './gesto-vista.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
@@ -500,6 +501,18 @@ function attoDisegnato(p,hold){
 function tempoEsultanza(p,hold){
   return !hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
 }
+function reazioneEsultanza(p) {
+  const info=infoGolInDiretta();
+  if (info) {
+    if (p.excluded || p.uscendo || ball.holder===p) return null;
+    const portiere=stessaIdentitaGol(p,info.portiere);
+    if (!portiere && !stessaIdentitaGol(p,info)) return null;
+    return {tempo:TEMPI_REPLAY.attesaGol-game.timer,gol:info.numeroGol,contestoGol:info.contestoGol,portiere};
+  }
+  // Supporta anche la posa isolata del marcatore nelle prove delle clip.
+  const tempo=tempoEsultanza(p,ball.holder===p);
+  return tempo===null ? null : {tempo,gol:teams[0].score+teams[1].score};
+}
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
@@ -565,7 +578,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // tutto il gesto: prima valeva solo sotto 0,7 di assetto e un passaggio che partiva da mezzo disteso la perdeva in un fotogramma
   const residuo=th&&hold?residuoProtezioneVista(gestoVista,a,p.chargeT):0;
   if(th?!hold:(!hold||e>=0.7))rotazioneProtezioneVista(gestoVista,0,dt);
-  const fr=a?.frusta||0.18, tt=a?a.t-a.wind:0, carica=gestoVista.carica;
+  const fr=a?.frusta||0.18, tt=a?tempoFrustaVista(a):0, carica=gestoVista.carica;
   // v1.11: nella finta dietro la testa il braccio resta a fine accenno a.ferma secondi prima del ritorno (FINTA_DIETRO)
   const ferma=a?.ferma||0, volo=a?clamp(tt/fr,0,1):0, chiude=a?clamp((tt-fr-ferma)/Math.max(0.05,(a.recupero??0.36)-ferma),0,1):0;
   const tiro=T.tiroVista=raccordaCatenaTiroVista(gestoVista,kind==='shot',carica,volo,chiude,lato,e);
@@ -907,7 +920,7 @@ export function updateRig(p,dt,t){
   { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
   if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){ muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
-    applicaEsultanzaRegistrata(R,p,T,Jv,{tempo:tempoEsultanza(p,ball.holder===p),gol:teams[0].score+teams[1].score},dt); } }
+    applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);

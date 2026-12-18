@@ -1,0 +1,1414 @@
+{
+  "gol": [
+    {
+      "contesto": "decisivo",
+      "prima": [
+        7,
+        7
+      ],
+      "dopo": [
+        8,
+        7
+      ],
+      "uid": 4,
+      "numero": 5,
+      "nome": "Ferrero",
+      "gesti": [
+        {
+          "attribuzione": "Ferrero",
+          "badge": "VANTAGGIO",
+          "clip": 5,
+          "attivo": true,
+          "portiere": 8,
+          "reagisce": true,
+          "rivale": false
+        },
+        {
+          "attribuzione": "Ferrero",
+          "badge": "VANTAGGIO",
+          "clip": 5,
+          "attivo": true,
+          "portiere": 8,
+          "reagisce": true,
+          "rivale": false
+        }
+      ],
+      "camere": [
+        "tv",
+        "linea",
+        "porta"
+      ],
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -0.8350267951017324,
+        "potenza": 0.7,
+        "velocita": 20.9439945748884,
+        "finte": 0,
+        "passo": 154,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          7.841399835285754,
+          0.06597933475635698
+        ],
+        "portiere": [
+          11.676758089139312,
+          1.7404047977124057,
+          0.21196394211947187
+        ]
+      },
+      "esito": "gol",
+      "budget": [
+        {
+          "nome": "doppiCambi-30",
+          "riserve": 2,
+          "chiamate": 71,
+          "triangoli": 146988,
+          "corpi": 14
+        },
+        {
+          "nome": "doppiCambi-60",
+          "riserve": 2,
+          "chiamate": 71,
+          "triangoli": 146988,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-rete-8",
+          "riserve": 0,
+          "chiamate": 65,
+          "triangoli": 148576,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-esultanza-78",
+          "riserve": 0,
+          "chiamate": 43,
+          "triangoli": 148721,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-esultanza-115",
+          "riserve": 0,
+          "chiamate": 40,
+          "triangoli": 148883,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-tv-175",
+          "riserve": 0,
+          "chiamate": 73,
+          "triangoli": 148774,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-linea-320",
+          "riserve": 0,
+          "chiamate": 54,
+          "triangoli": 149416,
+          "corpi": 14
+        },
+        {
+          "nome": "decisivo-porta-480",
+          "riserve": 0,
+          "chiamate": 53,
+          "triangoli": 148373,
+          "corpi": 14
+        }
+      ],
+      "fermato": true,
+      "ripresa": 1,
+      "clock": 16.23333333333349
+    },
+    {
+      "contesto": "pareggio",
+      "prima": [
+        7,
+        6
+      ],
+      "dopo": [
+        7,
+        7
+      ],
+      "uid": 11,
+      "numero": 12,
+      "nome": "Irving",
+      "gesti": [
+        {
+          "attribuzione": "Gol di Irving",
+          "badge": "PAREGGIO",
+          "clip": 4,
+          "attivo": true,
+          "portiere": 7,
+          "reagisce": true,
+          "rivale": false
+        },
+        {
+          "attribuzione": "Gol di Irving",
+          "badge": "PAREGGIO",
+          "clip": 4,
+          "attivo": true,
+          "portiere": 7,
+          "reagisce": true,
+          "rivale": false
+        }
+      ],
+      "camere": [],
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -1.0943671710041383,
+        "potenza": 0.7,
+        "velocita": 19.31759074462552,
+        "finte": 0,
+        "passo": 109,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -7.626159166546332,
+          -0.41991307965591734
+        ],
+        "portiere": [
+          -11.587388411177184,
+          1.3053662352018793,
+          0.12061614766474918
+        ]
+      },
+      "esito": "gol",
+      "budget": [
+        {
+          "nome": "pareggio-rete-8",
+          "riserve": 0,
+          "chiamate": 64,
+          "triangoli": 147354,
+          "corpi": 14
+        },
+        {
+          "nome": "pareggio-esultanza-78",
+          "riserve": 0,
+          "chiamate": 47,
+          "triangoli": 148888,
+          "corpi": 14
+        },
+        {
+          "nome": "pareggio-esultanza-115",
+          "riserve": 0,
+          "chiamate": 45,
+          "triangoli": 148112,
+          "corpi": 14
+        }
+      ],
+      "fermato": true,
+      "ripresa": 0,
+      "clock": 6.9500000000001165
+    },
+    {
+      "contesto": "ampioVantaggio",
+      "prima": [
+        6,
+        3
+      ],
+      "dopo": [
+        7,
+        3
+      ],
+      "uid": 4,
+      "numero": 5,
+      "nome": "Ferrero",
+      "gesti": [
+        {
+          "attribuzione": "Ferrero",
+          "badge": "ALLUNGO",
+          "clip": 3,
+          "attivo": true,
+          "portiere": 8,
+          "reagisce": false,
+          "rivale": false
+        },
+        {
+          "attribuzione": "Ferrero",
+          "badge": "ALLUNGO",
+          "clip": 3,
+          "attivo": true,
+          "portiere": 8,
+          "reagisce": false,
+          "rivale": false
+        }
+      ],
+      "camere": [],
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -0.8341292438710439,
+        "potenza": 0.7,
+        "velocita": 20.96041106211402,
+        "finte": 0,
+        "passo": 109,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          7.796756608326846,
+          0.18595741017487094
+        ],
+        "portiere": [
+          11.582506736983495,
+          1.3190272521509911,
+          0.12061614766474216
+        ]
+      },
+      "esito": "gol",
+      "budget": [
+        {
+          "nome": "ampioVantaggio-rete-8",
+          "riserve": 0,
+          "chiamate": 64,
+          "triangoli": 148396,
+          "corpi": 14
+        },
+        {
+          "nome": "ampioVantaggio-esultanza-78",
+          "riserve": 0,
+          "chiamate": 43,
+          "triangoli": 149021,
+          "corpi": 14
+        },
+        {
+          "nome": "ampioVantaggio-esultanza-115",
+          "riserve": 0,
+          "chiamate": 42,
+          "triangoli": 149113,
+          "corpi": 14
+        }
+      ],
+      "fermato": true,
+      "ripresa": 1,
+      "clock": 72.96666666666678
+    },
+    {
+      "contesto": "ordinario",
+      "prima": [
+        3,
+        3
+      ],
+      "dopo": [
+        3,
+        4
+      ],
+      "uid": 11,
+      "numero": 12,
+      "nome": "Irving",
+      "gesti": [
+        {
+          "attribuzione": "Irving",
+          "badge": "GOL",
+          "clip": 3,
+          "attivo": true,
+          "portiere": 7,
+          "reagisce": false,
+          "rivale": false
+        },
+        {
+          "attribuzione": "Irving",
+          "badge": "GOL",
+          "clip": 3,
+          "attivo": true,
+          "portiere": 7,
+          "reagisce": false,
+          "rivale": false
+        }
+      ],
+      "camere": [],
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -1.093635724873927,
+        "potenza": 0.7,
+        "velocita": 19.333627597164277,
+        "finte": 0,
+        "passo": 109,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -7.625437507118267,
+          -0.390178604779953
+        ],
+        "portiere": [
+          -11.588421414932396,
+          1.3053662352017836,
+          0.1206161476647331
+        ]
+      },
+      "esito": "gol",
+      "budget": [
+        {
+          "nome": "ordinario-rete-8",
+          "riserve": 0,
+          "chiamate": 64,
+          "triangoli": 147354,
+          "corpi": 14
+        },
+        {
+          "nome": "ordinario-esultanza-78",
+          "riserve": 0,
+          "chiamate": 26,
+          "triangoli": 78481,
+          "corpi": 14
+        },
+        {
+          "nome": "ordinario-esultanza-115",
+          "riserve": 0,
+          "chiamate": 36,
+          "triangoli": 109951,
+          "corpi": 14
+        }
+      ],
+      "fermato": true,
+      "ripresa": 0,
+      "clock": 9.949999999999898
+    }
+  ],
+  "tiri": [
+    {
+      "nome": "sotto-mano-gol",
+      "lancio": {
+        "variante": "sottoBraccio",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 0.5243824941011449,
+        "potenza": 1,
+        "velocita": 25.05681839694071,
+        "finte": 1,
+        "passo": 92,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          6.796888075273519,
+          -0.6861949176731021
+        ],
+        "portiere": [
+          12.169792771429677,
+          -0.1355101093111054,
+          0
+        ]
+      },
+      "esito": "gol",
+      "alRitmo": false,
+      "confermato": true,
+      "testoGol": "Il pallone passa sotto il braccio del portiere!",
+      "firma": "SOTTO BRACCIO",
+      "passaggio": [
+        {
+          "palla": [
+            11.553,
+            0.287,
+            0.349
+          ],
+          "manoDestra": [
+            11.875,
+            0.579,
+            -0.734
+          ],
+          "manoSinistra": [
+            12.003,
+            0.587,
+            0.491
+          ],
+          "gomitoDestro": [
+            11.984,
+            0.287,
+            -0.666
+          ],
+          "gomitoSinistro": [
+            12.093,
+            0.295,
+            0.4
+          ]
+        },
+        {
+          "palla": [
+            11.924,
+            0.22,
+            0.418
+          ],
+          "manoDestra": [
+            11.8,
+            0.558,
+            -0.763
+          ],
+          "manoSinistra": [
+            12.055,
+            0.607,
+            0.434
+          ],
+          "gomitoDestro": [
+            11.926,
+            0.268,
+            -0.724
+          ],
+          "gomitoSinistro": [
+            12.136,
+            0.315,
+            0.335
+          ]
+        },
+        {
+          "palla": [
+            12.291,
+            0.151,
+            0.486
+          ],
+          "manoDestra": [
+            11.712,
+            0.518,
+            -0.761
+          ],
+          "manoSinistra": [
+            12.119,
+            0.626,
+            0.368
+          ],
+          "gomitoDestro": [
+            11.857,
+            0.233,
+            -0.771
+          ],
+          "gomitoSinistro": [
+            12.187,
+            0.334,
+            0.26
+          ]
+        },
+        {
+          "palla": [
+            12.65,
+            0.1,
+            0.552
+          ],
+          "manoDestra": [
+            11.642,
+            0.478,
+            -0.731
+          ],
+          "manoSinistra": [
+            12.18,
+            0.644,
+            0.301
+          ],
+          "gomitoDestro": [
+            11.795,
+            0.207,
+            -0.801
+          ],
+          "gomitoSinistro": [
+            12.234,
+            0.352,
+            0.185
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "sotto-mano-gol-rilascio",
+          "riserve": 0,
+          "chiamate": 65,
+          "triangoli": 147828,
+          "corpi": 14
+        },
+        {
+          "nome": "sotto-mano-gol-passaggio",
+          "riserve": 0,
+          "chiamate": 64,
+          "triangoli": 149026,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "sotto-braccio-gol",
+      "lancio": {
+        "variante": "sottoBraccio",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 0.5579601671833796,
+        "potenza": 1,
+        "velocita": 24.997469053562536,
+        "finte": 1,
+        "passo": 91,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          6.946832774366749,
+          -0.4362075009259928
+        ],
+        "portiere": [
+          12.169792771429679,
+          -0.08874247869148373,
+          0
+        ]
+      },
+      "esito": "gol",
+      "alRitmo": false,
+      "confermato": true,
+      "testoGol": "Il pallone passa sotto il braccio del portiere!",
+      "firma": "SOTTO BRACCIO",
+      "passaggio": [
+        {
+          "palla": [
+            11.727,
+            0.255,
+            0.441
+          ],
+          "manoDestra": [
+            11.836,
+            0.579,
+            -0.67
+          ],
+          "manoSinistra": [
+            12.044,
+            0.587,
+            0.544
+          ],
+          "gomitoDestro": [
+            11.949,
+            0.287,
+            -0.61
+          ],
+          "gomitoSinistro": [
+            12.128,
+            0.295,
+            0.447
+          ]
+        },
+        {
+          "palla": [
+            12.099,
+            0.189,
+            0.497
+          ],
+          "manoDestra": [
+            11.749,
+            0.558,
+            -0.687
+          ],
+          "manoSinistra": [
+            12.11,
+            0.607,
+            0.483
+          ],
+          "gomitoDestro": [
+            11.879,
+            0.268,
+            -0.659
+          ],
+          "gomitoSinistro": [
+            12.181,
+            0.315,
+            0.378
+          ]
+        },
+        {
+          "palla": [
+            12.468,
+            0.121,
+            0.553
+          ],
+          "manoDestra": [
+            11.667,
+            0.518,
+            -0.678
+          ],
+          "manoSinistra": [
+            12.172,
+            0.626,
+            0.412
+          ],
+          "gomitoDestro": [
+            11.81,
+            0.234,
+            -0.7
+          ],
+          "gomitoSinistro": [
+            12.23,
+            0.334,
+            0.298
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "sotto-braccio-gol-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 148840,
+          "corpi": 14
+        },
+        {
+          "nome": "sotto-braccio-gol-passaggio",
+          "riserve": 0,
+          "chiamate": 68,
+          "triangoli": 149302,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "gol-fuori-dal-braccio",
+      "lancio": {
+        "variante": "sottoBraccio",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 0.7931262170638189,
+        "potenza": 1,
+        "velocita": 25.00967313734647,
+        "finte": 1,
+        "passo": 91,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          6.946835092124538,
+          -0.4362069687533496
+        ],
+        "portiere": [
+          12.169792771429677,
+          -0.08874242580372646,
+          0
+        ]
+      },
+      "esito": "gol",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": "GOL",
+      "passaggio": [
+        {
+          "palla": [
+            11.695,
+            0.292,
+            0.634
+          ],
+          "manoDestra": [
+            11.803,
+            0.579,
+            -0.659
+          ],
+          "manoSinistra": [
+            12.079,
+            0.587,
+            0.546
+          ],
+          "gomitoDestro": [
+            11.92,
+            0.289,
+            -0.6
+          ],
+          "gomitoSinistro": [
+            12.158,
+            0.295,
+            0.445
+          ]
+        },
+        {
+          "palla": [
+            12.064,
+            0.225,
+            0.707
+          ],
+          "manoDestra": [
+            11.707,
+            0.562,
+            -0.693
+          ],
+          "manoSinistra": [
+            12.144,
+            0.607,
+            0.476
+          ],
+          "gomitoDestro": [
+            11.844,
+            0.278,
+            -0.649
+          ],
+          "gomitoSinistro": [
+            12.209,
+            0.315,
+            0.366
+          ]
+        },
+        {
+          "palla": [
+            12.431,
+            0.157,
+            0.779
+          ],
+          "manoDestra": [
+            11.612,
+            0.526,
+            -0.702
+          ],
+          "manoSinistra": [
+            12.201,
+            0.626,
+            0.394
+          ],
+          "gomitoDestro": [
+            11.769,
+            0.249,
+            -0.692
+          ],
+          "gomitoSinistro": [
+            12.252,
+            0.334,
+            0.277
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "gol-fuori-dal-braccio-rilascio",
+          "riserve": 0,
+          "chiamate": 65,
+          "triangoli": 148728,
+          "corpi": 14
+        },
+        {
+          "nome": "gol-fuori-dal-braccio-passaggio",
+          "riserve": 0,
+          "chiamate": 64,
+          "triangoli": 149026,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "sotto-braccio-cpu",
+      "lancio": {
+        "variante": "sottoBraccio",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 0.4146876847727347,
+        "potenza": 0.8,
+        "velocita": 20.773956911134945,
+        "finte": 0,
+        "passo": 32,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -7.050150979724703,
+          -0.26300078116128484
+        ],
+        "portiere": [
+          -12.080786775372932,
+          -0.05099021311706051,
+          0
+        ]
+      },
+      "esito": "bloccata",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            -11.438,
+            0.307,
+            0.236
+          ],
+          "manoDestra": [
+            -11.75,
+            0.282,
+            0.433
+          ],
+          "manoSinistra": [
+            -11.751,
+            0.282,
+            0.103
+          ],
+          "gomitoDestro": [
+            -11.884,
+            0.18,
+            0.704
+          ],
+          "gomitoSinistro": [
+            -11.699,
+            0.188,
+            -0.198
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "sotto-braccio-cpu-rilascio",
+          "riserve": 0,
+          "chiamate": 70,
+          "triangoli": 149294,
+          "corpi": 14
+        },
+        {
+          "nome": "sotto-braccio-cpu-passaggio",
+          "riserve": 0,
+          "chiamate": 70,
+          "triangoli": 149204,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "sotto-braccio-respinto",
+      "lancio": {
+        "variante": "sottoBraccio",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 0.5003123796478242,
+        "potenza": 0.4814814814814899,
+        "velocita": 18.538715088612424,
+        "finte": 0,
+        "passo": 43,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          6.697531760073673,
+          0.013190074678820794
+        ],
+        "portiere": [
+          12.169792771429677,
+          0.0018592528059143956,
+          0
+        ]
+      },
+      "esito": "deviata",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            11.587,
+            0.259,
+            0.448
+          ],
+          "manoDestra": [
+            11.827,
+            0.181,
+            0.361
+          ],
+          "manoSinistra": [
+            11.846,
+            0.181,
+            0.559
+          ],
+          "gomitoDestro": [
+            11.806,
+            0.096,
+            0.055
+          ],
+          "gomitoSinistro": [
+            11.972,
+            0.144,
+            0.849
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "sotto-braccio-respinto-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 149006,
+          "corpi": 14
+        },
+        {
+          "nome": "sotto-braccio-respinto-passaggio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 148702,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "tiro-ordinario",
+      "lancio": {
+        "variante": null,
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -1.0438351988044063,
+        "potenza": 0.4814814814814899,
+        "velocita": 18.98558661994798,
+        "finte": 0,
+        "passo": 43,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          4.5,
+          0
+        ],
+        "portiere": [
+          11.3359632982601,
+          0,
+          0
+        ]
+      },
+      "esito": "bloccata",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            10.568,
+            0.807,
+            -0.728
+          ],
+          "manoDestra": [
+            10.966,
+            0.728,
+            -0.892
+          ],
+          "manoSinistra": [
+            10.948,
+            0.728,
+            -0.695
+          ],
+          "gomitoDestro": [
+            11.084,
+            0.488,
+            -1.066
+          ],
+          "gomitoSinistro": [
+            10.974,
+            0.576,
+            -0.416
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "tiro-ordinario-rilascio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 147936,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "fuori-ritmo",
+      "lancio": {
+        "variante": "controtempoRitmo",
+        "gesto": "shot",
+        "carica": 0.11,
+        "zMirata": 0.7428330152624718,
+        "potenza": 1,
+        "velocita": 25.460346669773973,
+        "finte": 1,
+        "passo": 85,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          4.694845374902198,
+          0.03326212868888187
+        ],
+        "portiere": [
+          10.732323740130347,
+          0.006969036247792204,
+          0
+        ]
+      },
+      "esito": "deviata",
+      "alRitmo": true,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            10.055,
+            0.806,
+            0.565
+          ],
+          "manoDestra": [
+            10.42,
+            0.607,
+            -0.455
+          ],
+          "manoSinistra": [
+            10.599,
+            0.676,
+            0.666
+          ],
+          "gomitoDestro": [
+            10.533,
+            0.315,
+            -0.394
+          ],
+          "gomitoSinistro": [
+            10.705,
+            0.377,
+            0.632
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "fuori-ritmo-arresto",
+          "riserve": 0,
+          "chiamate": 70,
+          "triangoli": 148006,
+          "corpi": 14
+        },
+        {
+          "nome": "fuori-ritmo-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 147596,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "lato-lasciato",
+      "lancio": {
+        "variante": "controtempoLato",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": -1.1635784969028244,
+        "potenza": 0.8,
+        "velocita": 20.706513273959885,
+        "finte": 0,
+        "passo": 27,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -6.850952320583193,
+          -0.22830227274969517
+        ],
+        "portiere": [
+          -11.8,
+          -0.5391525423729115,
+          0
+        ]
+      },
+      "esito": "deviata",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            -11.267,
+            0.812,
+            -0.98
+          ],
+          "manoDestra": [
+            -11.548,
+            0.779,
+            -0.891
+          ],
+          "manoSinistra": [
+            -11.564,
+            0.779,
+            -1.089
+          ],
+          "gomitoDestro": [
+            -11.638,
+            0.536,
+            -0.705
+          ],
+          "gomitoSinistro": [
+            -11.68,
+            0.505,
+            -1.204
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "lato-lasciato-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 146830,
+          "corpi": 14
+        },
+        {
+          "nome": "lato-lasciato-passaggio",
+          "riserve": 0,
+          "chiamate": 68,
+          "triangoli": 148454,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "ricaduta",
+      "lancio": {
+        "variante": "controtempoRicaduta",
+        "gesto": "shot",
+        "carica": 0,
+        "zMirata": 1.1157951304641613,
+        "potenza": 0.4814814814814638,
+        "velocita": 18.61932609361487,
+        "finte": 0,
+        "passo": 43,
+        "tiratore": 4,
+        "fronte": "play",
+        "da": [
+          6.097146172760355,
+          0.016838716871723093
+        ],
+        "portiere": [
+          11.8,
+          0.0021508568507345783,
+          0
+        ]
+      },
+      "esito": "deviata",
+      "alRitmo": false,
+      "confermato": false,
+      "testoGol": "",
+      "firma": null,
+      "passaggio": [
+        {
+          "palla": [
+            11.252,
+            0.786,
+            0.923
+          ],
+          "manoDestra": [
+            11.499,
+            0.68,
+            -0.031
+          ],
+          "manoSinistra": [
+            11.673,
+            0.735,
+            0.895
+          ],
+          "gomitoDestro": [
+            11.617,
+            0.388,
+            0.019
+          ],
+          "gomitoSinistro": [
+            11.822,
+            0.477,
+            1.007
+          ]
+        },
+        {
+          "palla": [
+            11.528,
+            0.759,
+            0.965
+          ],
+          "manoDestra": [
+            11.464,
+            0.682,
+            0.015
+          ],
+          "manoSinistra": [
+            11.681,
+            0.735,
+            0.876
+          ],
+          "gomitoDestro": [
+            11.584,
+            0.39,
+            0.058
+          ],
+          "gomitoSinistro": [
+            11.839,
+            0.496,
+            1.015
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "ricaduta-rilascio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 148516,
+          "corpi": 14
+        },
+        {
+          "nome": "ricaduta-passaggio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 146988,
+          "corpi": 14
+        }
+      ]
+    },
+    {
+      "nome": "cpu-fuori-ritmo",
+      "lancio": {
+        "variante": "controtempoRitmo",
+        "gesto": "shot",
+        "carica": 0.11,
+        "zMirata": -1.1099621202233405,
+        "potenza": 0.8,
+        "velocita": 21.131427907144662,
+        "finte": 1,
+        "passo": 80,
+        "tiratore": 11,
+        "fronte": "play",
+        "da": [
+          -5.060951094977227,
+          -0.497617513243612
+        ],
+        "portiere": [
+          -10.747737828943233,
+          0.3313216259103746,
+          0
+        ]
+      },
+      "esito": "gol",
+      "alRitmo": true,
+      "confermato": false,
+      "testoGol": "Lascia partire il tiro in controtempo!",
+      "firma": "CONTROTEMPO",
+      "passaggio": [
+        {
+          "palla": [
+            -10.224,
+            0.835,
+            -0.959
+          ],
+          "manoDestra": [
+            -10.25,
+            0.637,
+            0.624
+          ],
+          "manoSinistra": [
+            -10.912,
+            0.669,
+            -0.498
+          ],
+          "gomitoDestro": [
+            -10.377,
+            0.345,
+            0.607
+          ],
+          "gomitoSinistro": [
+            -10.887,
+            0.439,
+            -0.279
+          ]
+        },
+        {
+          "palla": [
+            -10.541,
+            0.813,
+            -0.98
+          ],
+          "manoDestra": [
+            -10.238,
+            0.653,
+            0.502
+          ],
+          "manoSinistra": [
+            -10.986,
+            0.698,
+            -0.55
+          ],
+          "gomitoDestro": [
+            -10.366,
+            0.361,
+            0.496
+          ],
+          "gomitoSinistro": [
+            -10.947,
+            0.466,
+            -0.334
+          ]
+        },
+        {
+          "palla": [
+            -10.856,
+            0.789,
+            -1.001
+          ],
+          "manoDestra": [
+            -10.229,
+            0.667,
+            0.372
+          ],
+          "manoSinistra": [
+            -11.04,
+            0.732,
+            -0.551
+          ],
+          "gomitoDestro": [
+            -10.357,
+            0.375,
+            0.382
+          ],
+          "gomitoSinistro": [
+            -11.038,
+            0.46,
+            -0.384
+          ]
+        },
+        {
+          "palla": [
+            -11.168,
+            0.762,
+            -1.022
+          ],
+          "manoDestra": [
+            -10.209,
+            0.677,
+            0.26
+          ],
+          "manoSinistra": [
+            -11.031,
+            0.754,
+            -0.494
+          ],
+          "gomitoDestro": [
+            -10.334,
+            0.384,
+            0.286
+          ],
+          "gomitoSinistro": [
+            -11.104,
+            0.459,
+            -0.397
+          ]
+        }
+      ],
+      "budget": [
+        {
+          "nome": "cpu-fuori-ritmo-arresto",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 148030,
+          "corpi": 14
+        },
+        {
+          "nome": "cpu-fuori-ritmo-rilascio",
+          "riserve": 0,
+          "chiamate": 69,
+          "triangoli": 148030,
+          "corpi": 14
+        },
+        {
+          "nome": "cpu-fuori-ritmo-passaggio",
+          "riserve": 0,
+          "chiamate": 67,
+          "triangoli": 148144,
+          "corpi": 14
+        }
+      ]
+    }
+  ]
+}

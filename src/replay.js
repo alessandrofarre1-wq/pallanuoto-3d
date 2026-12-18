@@ -1,12 +1,12 @@
 // Regia del replay: osserva il gol, senza cambiare tiri, probabilità o cronometri.
 import { ball, game, teams } from './stato.js';
+import { firmaDelGol, rilascioDelMarcatore } from './replay-firme.js';
 
 // v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto tecnico
 // almeno tre volte da tre angolature diverse»): la rete in diretta per `gol` secondi, poi l'esultanza dal vivo in primo piano
 // fino a `diretta`, sempre dentro i 2,6 s regolamentari del gol (`attesaGol`: il mondo continua come prima); infine il replay a
 // mondo fermo, `clip` secondi in tre riprese del gesto. Prima (v0.63): 1,2 s di diretta e 5,2 s di replay con il primo piano.
 export const TEMPI_REPLAY=Object.freeze({gol:0.6,diretta:2.4,clip:7.0,attesaGol:2.6});
-const FIRME={beduina:'BEDUINA',schizzo:'SCHIZZO',colonnello:'COLONNELLO',rovesciata:'ROVESCIATA',sciarpa:'SCIARPA'};
 let sessione=null, progressivo=0, salto=false;
 export let generazioneReplay=0;
 
@@ -15,21 +15,53 @@ export function registraTiroReplay(p,{tipo,distanza,rigore=false}={}){
     dir:p.team.dir,tipo:tipo||'shot',distanza,rigore,tiroX:p.x,tiroZ:p.z});
 }
 
+// Il punteggio è già aggiornato da goalScored. Un +1 nel finale è un vantaggio, anche se resta tempo per pareggiare.
+const ULTIMI_SECONDI = 30;
+function contestoDelGol(scarto, finaleStretto) {
+  if (scarto === 0) return 'pareggio';
+  if (scarto === 1 && finaleStretto) return 'decisivo';
+  if (scarto >= 4) return 'ampioVantaggio';
+  return 'ordinario';
+}
+
 export function datiGolReplay(t){
   const s=ball.shooter,tiro=ball.tiroReplay;
-  const valido=s?.team===t&&tiro?.uid===s.uid&&tiro.squadra===t.short;
-  return Object.freeze({squadra:t.short,avversaria:teams[1-t.idx].short,
+  const secondi=game.clock, avversaria=teams[1-t.idx], finaleStretto=game.period===4 && secondi<=ULTIMI_SECONDI;
+  const contestoGol=contestoDelGol(t.score-avversaria.score,finaleStretto);
+  const reagiscePortiere=finaleStretto && (contestoGol==='decisivo' || contestoGol==='pareggio');
+  const gk=reagiscePortiere && t.players.find(p=>p.isGK && !p.excluded && !p.uscendo);
+  const portiere=gk ? Object.freeze({uid:gk.uid,numero:gk.num,nome:gk.name,squadra:t.short}) : null;
+  const valido=rilascioDelMarcatore(ball,t);
+  return Object.freeze({squadra:t.short,avversaria:avversaria.short,secondi,contestoGol,portiere,numeroGol:t.score+avversaria.score,
     finePeriodo:game.clock<=0,periodo:game.period,casa:teams[0].short,ospite:teams[1].short,punteggio:`${teams[0].score} – ${teams[1].score}`,
     uid:valido?tiro.uid:s?.team===t?s.uid:null,
     numero:valido?tiro.numero:s?.team===t?s.num:null,
     nome:valido?tiro.nome:s?.team===t?s.name:'',
-    firma:valido?(tiro.rigore?'RIGORE':FIRME[tiro.tipo]||(tiro.distanza>=6?'TIRO DA FUORI':'GOL')):'GOL',
+    firma:firmaDelGol(ball,t),
     dir:t.dir,tiroX:valido?tiro.tiroX:ball.x-t.dir*4,tiroZ:valido?tiro.tiroZ:ball.z,
     xGol:ball.x,zGol:ball.z});
 }
 
 export function segnalaGolReplay(info,riprendi){
   sessione={id:++progressivo,info,riprendi,consumato:false,attiva:false,eta:0}; salto=false;
+}
+
+// La maglia può passare a una riserva durante il fermo. L'uid da solo identifica il posto in acqua.
+export function stessaIdentitaGol(p, identita) {
+  return !!identita && p.uid===identita.uid && p.num===identita.numero &&
+    p.name===identita.nome && p.team.short===identita.squadra;
+}
+
+// Un solo primo piano dal vivo. Sul pareggio a dieci secondi o meno si cerca la reazione del proprio portiere.
+export function soggettoEsultanza(info, marcatore, portiere) {
+  const pariAlloScadere = info.periodo===4 && info.secondi<=10 && info.contestoGol==='pareggio';
+  return pariAlloScadere ? portiere || marcatore : marcatore || portiere;
+}
+
+// Solo durante il fermo di questo preciso gol. Il risultato fotografato al gol sopravvive anche nel replay.
+export function infoGolInDiretta() {
+  if (game.state!=='stop' || !sessione || sessione.consumato || sessione.riprendi!==game.after) return null;
+  return sessione.info;
 }
 
 export function avanzaTempoReplay(dt){
