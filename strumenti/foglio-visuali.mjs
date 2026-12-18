@@ -1,5 +1,6 @@
 // Dopo npm run build: node strumenti/foglio-visuali.mjs --uscita=/tmp/visuali [--dist=dist].
 // --solo-hud --modi=porta verifica il pannello al fotogramma 1100. --film-timeout --modi=regia registra il movimento con ffmpeg.
+// --confronta=misure-precedenti.json confronta la scala del portatore al frame 1100 nella stessa posa e con la camera precedente.
 // Partita ITA–USA ripetuta dallo stesso seme. Dopo il gol e il replay, casi predisposti con due cambi e time-out in superiorità.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -17,6 +18,10 @@ const modi = arg('modi', 'tv,arena,porta,regia').split(',');
 const dist = arg('dist', 'dist');
 const soloHUD = process.argv.includes('--solo-hud') || process.argv.includes('--film-timeout');
 const filmTimeout = process.argv.includes('--film-timeout');
+const soloTimeout = process.argv.includes('--solo-timeout');
+const confronto = arg('confronta',null);
+const misurePrecedenti = confronto && JSON.parse(await readFile(confronto));
+const posaPrecedente = misurePrecedenti?.confrontoFrontale?.posaPrecedente ?? misurePrecedenti?.viste.porta.camera.find(p=>p[0]===1100);
 const riserva = JSON.parse(await readFile(path.join(root, 'src/grafica/modelli/riserva-indici.json'))).triangoli;
 const server = await preview({ root, logLevel:'warn', build:{ outDir:dist }, preview:{ port:4692, host:'127.0.0.1' } });
 
@@ -26,6 +31,22 @@ const arrotonda = n => +n.toFixed(5);
 const sommario = campioni => ({
   campioni:campioni.length, chiamate:Math.max(...campioni.map(c => c.chiamate)), triangoli:Math.max(...campioni.map(c => c.triangoli))
 });
+function verificaMetaCampo({attacco,difesa}) {
+  for (const m of [attacco,difesa]) {
+    const bersagli=[m.palla,m.portiere,m.boa,...m.ali,...m.porta];
+    assert(bersagli.every(p=>p.inQuadro && !p.sottoHUD.length),JSON.stringify(m));
+    assert(!m.portiereLontano.inQuadro && m.opposta.every(p=>!p.inQuadro),JSON.stringify(m));
+    assert(m.direzione[0]>0 && Math.abs(m.direzione[2])<.01);
+  }
+}
+function verificaFrontaleRegia({ripresaTimeOut,schierataTimeOut}) {
+  for (const m of [ripresaTimeOut,schierataTimeOut]) {
+    const bersagli=[m.palla,m.portiere,m.boa,...m.ali,...m.porta];
+    assert(bersagli.every(p=>p.inQuadro && !p.sottoHUD.length),JSON.stringify(m));
+    assert(m.opposta.every(p=>!p.inQuadro),JSON.stringify(m));
+  }
+  assert(ripresaTimeOut.portiereLontano.inQuadro, 'Il portiere con il pallone a metà campo deve essere visibile');
+}
 await mkdir(uscita,{ recursive:true });
 try {
   for (const modo of modi) {
@@ -49,11 +70,11 @@ try {
       await pg.goto(server.resolvedUrls.local[0]);
       await pg.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__raf, null, { polling:100, timeout:60000 });
       const cdp = await pg.context().newCDPSession(pg);
-      await pg.exposeFunction('salvaVisualeHUD', async () => {
+      await pg.exposeFunction('salvaVisualeHUD', async (tipo='hud') => {
         const { data } = await cdp.send('Page.captureScreenshot',{ format:'webp', quality:87, fromSurface:true });
-        await writeFile(path.join(uscita,modo+'-hud.webp'), Buffer.from(data,'base64'));
+        await writeFile(path.join(uscita,modo+'-'+tipo+'.webp'), Buffer.from(data,'base64'));
       });
-      const esito = await pg.evaluate(async ({ modo, riserva, soloHUD, filmTimeout }) => {
+      const esito = await pg.evaluate(async ({ modo, riserva, soloHUD, filmTimeout, soloTimeout, posaPrecedente }) => {
         const H = window.__pallanuoto, R = H.renderer, g = H.game, b = H.ball;
         const Rrender = R.render.bind(R);
         let disegna = false, frame = 0;
@@ -70,7 +91,7 @@ try {
         } else if (modo !== 'tv') throw Error('Selettore visuale assente');
         document.getElementById('goBtn').click();
         H.replay.forzaRegistrazione = true;
-        const pose = [], foto = [], campioni = [], impronte = [], eventi = [], film = [];
+        const pose = [], foto = [], campioni = [], impronte = [], eventi = [], film = [], metaCampo = {};
         const fasi = new Map([
           [280,'scatto'], [1100,'schierata'], [1798,'prima-del-recupero'], [2010,'ripartenza'],
           [3485,'prima-espulsione'], [3545,'superiorita'], [3845,'tiro'], [3862,'rimbalzo-sul-palo'],
@@ -108,12 +129,67 @@ try {
             replay:replay && (H.replay.diagnostica().faseCamera || (replay.esultanza ? 'esultanza' : replay.fase))
           };
         }
-        while (frame < (soloHUD ? 1100 : 5550)) {
+        // Rettangoli CSS effettivi. La quota e la posizione delle due ali vengono dalla formazione in acqua.
+        function quadroMeta() {
+          const att=g.possTeam, dif=H.teams[1-att.idx], cam=H.camera;
+          const ostacoli=Array.from(document.querySelectorAll('#joy,.tb,#hud,#fight,#tac .chip,#player,#tCambi,#chiamateAttacco button'))
+            .filter(el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))
+            .map(el=>[el.id||el.dataset.b||el.textContent.trim(),el.getBoundingClientRect()]);
+          function punto(x,y,z) {
+            const v=proietta(x,y,z), sx=(1+v.x)*innerWidth/2, sy=(1-v.y)*innerHeight/2;
+            return { xy:[+sx.toFixed(1),+sy.toFixed(1)], inQuadro:entro(v),
+              sottoHUD:ostacoli.filter(([,r])=>sx>=r.left && sx<=r.right && sy>=r.top && sy<=r.bottom).map(([nome])=>nome) };
+          }
+          function giocatore(p) { return punto(p.x,.35,p.z); }
+          function pali(x) { return [-1.5,1.5].flatMap(z=>[0,.9].map(y=>punto(x,y,z))); }
+          const chip=ostacoli.filter(([nome])=>!['joy','hud','fight','player','tCambi','shoot','pass','lob','sw','sprint'].includes(nome))
+            .map(([nome,r])=>({nome,rect:[r.left,r.top,r.right,r.bottom].map(n=>+n.toFixed(1))}));
+          const portatore=b.holder, squadra=att.short;
+          const q = {frame,squadra,chip,palla:punto(...H.ball3d.position.toArray()),portatore:portatore&&giocatore(portatore),
+            porta:pali(12.5*att.dir),opposta:pali(-12.5*att.dir),portiere:giocatore(dif.players[0]),
+            portiereLontano:giocatore(att.players[0]), ali:[att.players[2],att.players[3]].map(giocatore),boa:giocatore(att.players[1]),
+            direzione:cam.getWorldDirection(cam.position.clone()).toArray()};
+          if (frame===1100 && portatore) {
+            function scala(c) {
+              const w=c.position.clone(), lim=[Infinity,Infinity,-Infinity,-Infinity];
+              portatore.mesh.corpo.radice.traverse(o=>{
+                if(!o.isSkinnedMesh || !o.visible) return;
+                for(let i=0;i<o.geometry.attributes.position.count;i++){
+                  o.getVertexPosition(i,w).applyMatrix4(o.matrixWorld);
+                  if(w.y<0) continue;
+                  w.project(c);
+                  const x=(1+w.x)*innerWidth/2,y=(1-w.y)*innerHeight/2;
+                  lim[0]=Math.min(lim[0],x);lim[1]=Math.min(lim[1],y);
+                  lim[2]=Math.max(lim[2],x);lim[3]=Math.max(lim[3],y);
+                }
+              });
+              const r=H.ball3d.geometry.parameters.radius*H.ball3d.scale.x, dx=w.setFromMatrixColumn(c.matrixWorld,0).multiplyScalar(r);
+              const bordo=segno=>H.ball3d.position.clone().addScaledVector(dx,segno).project(c).x;
+              return { diametroPallaCSS:+((bordo(1)-bordo(-1))*innerWidth/2).toFixed(2),
+                sagomaEmersaCSS:[+(lim[2]-lim[0]).toFixed(2),+(lim[3]-lim[1]).toFixed(2)] };
+            }
+            q.scala = { num:portatore.num, ora:scala(cam) };
+            if(posaPrecedente){
+              const prima=cam.clone();prima.position.fromArray(posaPrecedente,1);prima.quaternion.fromArray(posaPrecedente,4);
+              prima.fov=posaPrecedente[8];prima.updateProjectionMatrix();prima.updateMatrixWorld();
+              q.scala.prima=scala(prima);
+            }
+          }
+          return q;
+        }
+        while (frame < (soloHUD ? (modo==='porta' ? 2550 : 1100) : 5550)) {
           const n = frame+1, fase = fasi.get(n);
           const nelFilm = filmTimeout && modo==='regia' && n>=1064 && n%4===0;
           if (nelFilm && n===1064) R.setPixelRatio(1); // Video alla risoluzione CSS, separato dalle misure GPU a DPR del gioco.
-          const misura = nelFilm || (soloHUD ? n===1100 : !!fase || n % 120 === 0);
+          const difesa = n===2550 && modo==='porta';
+          const misura = !soloTimeout && (difesa || nelFilm || (soloHUD ? n===1100 : !!fase || n % 120 === 0));
           avanza(misura);
+          if (difesa) {
+            metaCampo.difesa=quadroMeta();
+            await window.salvaVisualeHUD('difesa');
+            if (soloHUD) return metaCampo;
+            continue; // Fotogramma aggiuntivo, separato dalle impronte accoppiate della v1.31.
+          }
           if (nelFilm) film.push(R.domElement.toDataURL('image/jpeg',.84));
           if (misura) {
             campioni.push(rileva(fase || 'diretta'));
@@ -123,9 +199,10 @@ try {
             pose.push([frame,...H.camera.position.toArray(),...H.camera.quaternion.toArray(),H.camera.fov]);
             if (fase && (modo === 'regia' || fase === 'schierata')) foto.push([fase,R.domElement.toDataURL('image/webp',.9)]);
             if (fase === 'schierata') {
+              if (modo==='porta') metaCampo.attacco=quadroMeta();
               await window.salvaVisualeHUD();
-              if (soloHUD) {
-                const gk = H.teams[0].players[0], q = proietta(gk.x,.35,gk.z);
+              if (soloHUD && modo!=='porta') {
+                const gk = H.teams[1-g.possTeam.idx].players[0], q = proietta(gk.x,.35,gk.z);
                 const x = (1+q.x)*innerWidth/2, y = (1-q.y)*innerHeight/2;
                 const r = document.getElementById('fight').getBoundingClientRect();
                 const verifica = { x,y, indicatore:[r.left,r.top,r.right,r.bottom], alRiparoDallIndicatore:x<r.left || x>r.right || y<r.top || y>r.bottom };
@@ -133,11 +210,16 @@ try {
                   const t = b.holder.team, d = H.teams[1-t.idx].players.find(p=>!p.isGK && !p.excluded);
                   H.regole.exclude(d,b.holder);
                   if (!H.regole.timeout(t)) throw Error('Time-out non accordato nel filmato');
-                  for (let i=1; i<=196; i++) {
+                  let uscita=0,ricezione=0;
+                  for (let i=1; i<=360; i++) {
                     avanza(i%4===0);
+                    if (!uscita && b.kind==='pass' && b.state==='flight' && b.shooter?.isGK) uscita=i;
+                    if (uscita && !ricezione && b.holder?.team===t && !b.holder.isGK) ricezione=i;
                     if (i%4===0) film.push(R.domElement.toDataURL('image/jpeg',.84));
+                    if (ricezione && i-ricezione>=30) break;
                   }
-                  return { ...verifica, film };
+                  if (!ricezione) throw Error('Nel filmato manca la ricezione del rilancio del portiere');
+                  return { ...verifica, film, passaggioDalCentro:uscita, ricezione };
                 }
                 return verifica;
               }
@@ -152,7 +234,7 @@ try {
         }
         const stress = [];
         for (let i=0; i<180; i++) {
-          const misura = i%12 === 0;
+          const misura = i%12 === 0 && !soloTimeout;
           avanza(misura);
           if (!misura) continue;
           let riserve = 0;
@@ -177,23 +259,47 @@ try {
             if (!misura) continue;
             const direzione = H.camera.getWorldDirection(H.camera.position.clone()).toArray();
             sequenza.push({ ...rileva('timeout'), passo:i, asseX:+direzione[0].toFixed(3), asseZ:+direzione[2].toFixed(3) });
-            if (i===180) foto.push(['superiorita-dopo-timeout',R.domElement.toDataURL('image/webp',.9)]);
+            if (i===180) {
+              foto.push(['superiorita-dopo-timeout',R.domElement.toDataURL('image/webp',.9)]);
+              metaCampo.ripresaTimeOut=quadroMeta();
+              if (soloTimeout) await window.salvaVisualeHUD('timeout-ripresa');
+            }
           }
-          // Cambio di possesso predisposto a gioco vivo: l'asse resta frontale.
+          // Il primo appoggio del portiere parte realmente da centrovasca. Si lascia al carrello il
+          // tempo di seguire il servizio nell'altra metà prima di predisporre il cambio di possesso.
+          let passo=185;
+          for (;passo<450;passo++) {
+            const pronto=passo>230 && g.state==='play' && b.holder?.team===t && !b.holder.isGK && b.x*t.dir>3.5;
+            if (pronto) break;
+            avanza(false);
+          }
+          if (passo===450) throw Error('Nessuna ricezione offensiva dopo il time-out');
+          avanza(true);
+          metaCampo.schierataTimeOut=quadroMeta();
+          if (soloTimeout) await window.salvaVisualeHUD('timeout-ricezione');
+          sequenza.push({...rileva('prima-ricezione'),passo});
+          foto.push(['superiorita-schierata',R.domElement.toDataURL('image/webp',.9)]);
           const altra = H.teams[1-t.idx], avversario = altra.players.find(p => !p.isGK && !p.excluded && !p.uscendo);
           H.regole.giveBall(avversario);
           avanza(true);
           const dopoRecupero = H.camera.getWorldDirection(H.camera.position.clone());
-          sequenza.push({ ...rileva('possesso-avversario'), passo:185, asseX:+dopoRecupero.x.toFixed(3), asseZ:+dopoRecupero.z.toFixed(3) });
+          sequenza.push({ ...rileva('possesso-avversario'), passo:passo+1, asseX:+dopoRecupero.x.toFixed(3), asseZ:+dopoRecupero.z.toFixed(3) });
           if (!H.regole.timeout(altra)) throw Error('Secondo time-out non concesso');
           for (let i=0; i<90; i++) avanza(i===89);
           const dopoFermo = H.camera.getWorldDirection(H.camera.position.clone());
-          sequenza.push({ ...rileva('secondo-timeout'), passo:275, asseX:+dopoFermo.x.toFixed(3), asseZ:+dopoFermo.z.toFixed(3) });
+          sequenza.push({ ...rileva('secondo-timeout'), passo:passo+91, asseX:+dopoFermo.x.toFixed(3), asseZ:+dopoFermo.z.toFixed(3) });
           timeOut = sequenza;
         }
-        return { pose, campioni, stress, timeOut, impronte, eventi, foto, dpr:R.getPixelRatio() };
-      },{ modo,riserva,soloHUD,filmTimeout });
+        return { pose, campioni, stress, timeOut, metaCampo, impronte, eventi, foto, dpr:R.getPixelRatio() };
+      },{ modo,riserva,soloHUD,filmTimeout,soloTimeout,posaPrecedente });
       await cdp.detach();
+      if (soloTimeout) {
+        assert(esito.timeOut?.length);
+        await writeFile(path.join(uscita,modo+'-inquadratura-timeout.json'), JSON.stringify(esito.metaCampo,null,2)+'\n');
+        verificaFrontaleRegia(esito.metaCampo);
+        assert.deepEqual(errori,[]);
+        continue;
+      }
       if (soloHUD) {
         if (esito.film) {
           const jpeg = esito.film.map(s=>Buffer.from(s.split(',')[1],'base64'));
@@ -205,7 +311,7 @@ try {
         }
         console.log('HUD', modo, esito);
         await writeFile(path.join(uscita,modo+'-posizione-hud.json'),JSON.stringify(esito,null,2)+'\n');
-        if (modo==='porta') assert(esito.alRiparoDallIndicatore);
+        if (modo==='porta') verificaMetaCampo(esito);
         continue;
       }
       const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -215,7 +321,7 @@ try {
       const report = {
         dpr:esito.dpr, improntaPartita:hash(esito.impronte), improntaCamera:hash(esito.pose), eventi:esito.eventi,
         partita:sommario(esito.campioni.filter(c => !c.replay)), replay:sommario(esito.campioni.filter(c => c.replay)),
-        dueCambi:sommario(doppi), timeOutControllato:esito.timeOut, fotogrammi:immagini, camera:esito.pose.filter(p => immagini.some(c => c.frame === p[0])).map(p => p.map(arrotonda))
+        dueCambi:sommario(doppi), metaCampo:esito.metaCampo, timeOutControllato:esito.timeOut, fotogrammi:immagini, camera:esito.pose.filter(p => immagini.some(c => c.frame === p[0])).map(p => p.map(arrotonda))
       };
       risultati.viste[modo] = report;
       await writeFile(path.join(uscita,'misure.json'),JSON.stringify(risultati,null,2)+'\n');
@@ -225,21 +331,24 @@ try {
       assert(esito.eventi.some(([f,t]) => t === 'legno' && f === 3853), 'Sequenza non riprodotta: manca il palo');
       assert(esito.eventi.some(([f,t]) => t === 'gol' && f === 4839), 'Sequenza non riprodotta: manca il gol');
       if (esito.timeOut) {
+        verificaFrontaleRegia(esito.metaCampo);
         const recupero = esito.timeOut.at(-2), fermo = esito.timeOut.at(-1);
         assert(Math.abs(recupero.asseX)>.6 && Math.abs(recupero.asseZ)<.02, 'Asse frontale fino al recupero: '+JSON.stringify(recupero));
         assert(Math.abs(fermo.asseZ)>.6 && Math.abs(fermo.asseX)<.02, 'Ritorno laterale al secondo time-out: '+JSON.stringify(fermo));
       }
+      if (modo==='porta') verificaMetaCampo(esito.metaCampo);
       for (const c of [...esito.campioni,...esito.stress,...(esito.timeOut || [])]) {
         assert(c.chiamate > 0 && c.chiamate < 100 && c.triangoli < 150000 && c.corpi === 14, JSON.stringify(c));
-        if (['arena','porta'].includes(modo) && !c.replay) {
+        if (modo === 'arena' && !c.replay) {
           assert(c.entrambeLePorte && c.inQuadro === 14 && c.pallaInQuadro, JSON.stringify(c));
         }
+        if (modo === 'porta' && !c.replay) assert(c.pallaInQuadro,JSON.stringify(c));
         if (modo === 'arena' && !c.replay) assert(c.arbitroInQuadro,JSON.stringify(c));
         if (modo === 'arena' && c.fase === 'schierata') assert(c.spettatori>0,JSON.stringify(c));
       }
     } catch (errore) { console.error(errore); throw errore; } finally { await browser.close(); }
   }
-  if (!soloHUD) assert.equal(new Set(Object.values(risultati.viste).map(r => r.improntaPartita)).size,1,'Le visuali alterano la partita');
+  if (!soloHUD && !soloTimeout) assert.equal(new Set(Object.values(risultati.viste).map(r => r.improntaPartita)).size,1,'Le visuali alterano la partita');
 } finally {
   await new Promise(resolve => server.httpServer.close(resolve));
 }

@@ -71,6 +71,6 @@ Le corde laterali proseguono fino alla parete di fondo. Le corde di fondo vanno 
 ### Visuali della diretta (v1.32)
 
 - TV segue la palla con la diagonale e l’apertura sull’arbitro già presenti. Arena resta sul lato lungo e comprende le due porte, il camminamento dell’arbitro e le prime file della tribuna lontana.
-- Dietro la porta guarda nel senso d’attacco della squadra di casa dal lato del suo portiere. Le due porte e l’intera vasca stanno nell’inquadratura in orizzontale. Una palla rubata conserva il lato di ripresa.
-- La regia dinamica allarga sullo scatto e sulla controfuga. In attacco tiene il quadro sullo schieramento. Su tiro e rimpallo conserva tiratore, portiere e pali fino alla presa o alla conclusione dell’azione. Il time-out in superiorità può portarla sull’asse della porta. Mantiene quell’asse durante la ripresa e può tornare di lato al successivo arresto completo.
+- Dietro la porta guarda nel senso d’attacco della squadra di casa. In attacco schierato riprende la metà della porta avversaria, in difesa quella della propria porta. Sullo scatto e nel passaggio tra le due metà accompagna la palla con lo stesso orientamento.
+- La regia dinamica allarga sullo scatto e sulla controfuga. In attacco tiene il quadro sullo schieramento. Su tiro e rimpallo conserva tiratore, portiere e pali fino alla presa o alla conclusione dell’azione. Il time-out in superiorità può portarla sull’asse della porta, con lo stesso taglio a metà campo della frontale. Mantiene quell’asse durante la ripresa e può tornare di lato al successivo arresto completo.
 - Il rigore arcade, l’esultanza e le tre riprese del replay hanno le proprie camere. Le quattro scelte riguardano il gioco in diretta.

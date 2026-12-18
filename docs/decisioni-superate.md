@@ -1,6 +1,6 @@
 ## v1.32 — visuali di partita
 
-Ale ha scelto di aggiungere tre alternative alla ripresa TV unica. TV resta la prima scelta. La visuale dalla porta conserva il lato della propria squadra anche quando cambia il possesso. [Rapporto](versioni/v132-visuali-partita.md)
+Ale ha scelto di aggiungere tre alternative alla ripresa TV unica. TV resta la prima scelta. Dopo la prova sul telefono Ale ha sostituito la frontale a vasca intera con la metà in cui si svolge l’azione. Il punto di vista conserva il verso della propria squadra anche quando cambia il possesso. [Rapporto](versioni/v132-visuali-partita.md)
 
 ## v1.31 — pubblico e luce in vasca
 

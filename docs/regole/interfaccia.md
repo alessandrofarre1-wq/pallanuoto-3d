@@ -11,7 +11,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   giocatore solo per 3 s dopo un cambio manuale e a inizio partita; CAMBI in basso al centro solo con un consiglio urgente o un
   cambio in corso (area di tocco 44 px); registro degli eventi dal menu di pausa; notifiche in stile telecronaca ai margini, mai al
   centro (`cronaca.js`); colori con significato fisso (oro = tu e azioni richieste, rosso = sanzioni e urgenza, ciano = servizio).
-- Nelle inquadrature frontali la barra del duello al centro si sposta sul margine sinistro, tra tabellone e levetta, per lasciare visibili il portiere vicino e la porta.
+- Nelle inquadrature frontali la barra del duello al centro si sposta sul margine sinistro, tra tabellone e levetta, per lasciare libera la zona davanti alla porta inquadrata. I pulsanti degli schemi di superiorità, quando aperti in frontale, stanno sul margine destro sotto il time-out.
 - Chiamate in parità: dopo5,5s dal possesso (compreso il viaggio), se la boa non è davvero servibile, scelte touch in basso al centro (A/C/P normali, B con mano/abilità adeguate; v1.28 anche U uscita del centro e T taglio dell'ala, al massimo tre alla volta a rotazione). Una scelta le nasconde; area44px, CAMBI rapido conservato; pausa nasconde le proposte. Il testo indica appoggio e avanzamento; i passaggi restano manuali.
 - Tattica in campo (v1.17, spunto C di Ale: «I cambi di tipo di difesa inseriamoli nella sezione tattica e al massimo lasciamo un
   tasto che compare per tornare a zona M o un rientro (che viene scelto nella sezione tattica) se il difensore di boa è in
