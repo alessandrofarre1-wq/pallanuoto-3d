@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.35.0",
+  "version": "1.36.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -82,8 +82,9 @@
     "costumi": "node tests/costumi-v044.mjs",
     "home": "node tests/home-v044.mjs",
     "replay": "node tests/replay-v048.mjs",
-    "gol-tiri-regole": "node tests/replay-contesto.mjs && node tests/varianti-tiro-v135.mjs",
+    "gol-tiri-regole": "node tests/replay-contesto.mjs && node tests/varianti-tiro-v135.mjs && node tests/mimica-esultanze.mjs",
     "gol-tiri-contesto": "node tests/gol-tiri-contesto.mjs",
+    "esultanze-originali": "node tests/esultanze-originali.mjs",
     "replay-ui": "node tests/replay-ui-v047.mjs",
     "gesti": "node strumenti/gesti-v049.mjs --verifica",
     "nuoto-coerente": "node tests/nuoto-coerente-v050.mjs",

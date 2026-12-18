@@ -1,3 +1,7 @@
+## v1.36 — esultanze
+
+Tre nuovi gesti del marcatore, schiaffo a palmi alternati al contatto con l’onda e mimica specifica per tutte le dodici clip. Il primo piano dell’orecchio mostra la mano a coppa. Il generatore usa il rig v12 e conserva la bicicletta di Ale. Per provare dalla partita, eseguire `npm run build` e `npm run esultanze-originali`. Il caso della boa per il tuo lavoro sotto porta è ancora nel passaggio v1.35 qui sotto. [Rapporto e filmato](versioni/v136-esultanze.md)
+
 ## v1.35 — esultanze e tiri sul movimento del portiere
 
 In `src/varianti-tiro.js` vengono letti il movimento del portiere e le posizioni fisiche del braccio. Entrambi i tiratori usano lo stesso percorso in `src/tiri.js`. Per integrare la v1.34 di Claude, mantenere la sua gestione di respinte, uscite e tap-in. Le varianti della v1.35 riguardano il tiro teso ordinario. La prova in browser è `npm run gol-tiri-contesto`, le regole pure sono in `npm run gol-tiri-regole`. [Rapporto e immagini](versioni/v135-gol-controtempo.md)

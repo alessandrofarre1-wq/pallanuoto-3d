@@ -88,11 +88,12 @@ try {
     const p = S.teams[0].players[4], C = p.mesh.corpo;
     const assi = { gioco: controllaAssi(C.radice), pacchetto: controllaAssi(src) };
     const righe = [];
-    for (const [indice, nome] of E.ESULTANZE.entries()) {
+    const esultanze = gltf.animations.filter(a => a.name.startsWith('celebrate'));
+    for (const [indice, clip] of esultanze.entries()) {
       if (solo && !solo.includes(indice)) continue;
-      const clip = gltf.animations.find(a => a.name === nome); if (!clip) throw new Error('esultanza mancante nel pacchetto: ' + nome);
+      const nome = clip.name;
       mixer.stopAllAction(); mixer.clipAction(clip).reset().play();
-      window.__esultanza = indice; S.teams[0].dir = 1;
+      window.__esultanza = nome; S.teams[0].dir = 1;
       for (const x of S.allPlayers) x.mesh.g.visible = false;
       Object.assign(p, { x: 0, z: 0, fx: 1, fz: 0, vx: 0, vz: 0, act: null, charging: false, excluded: false, oriz: 0, phase: 0, J: null, palmi: null, spina: null, giuntiVista: null, bracciaVista: null, mano: mancino ? 'S' : 'D' });
       p.mesh.g.visible = true;

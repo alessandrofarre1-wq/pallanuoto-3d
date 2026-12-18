@@ -1,0 +1,8 @@
+# v1.36 — esultanze, schiaffo sull’acqua e mimica
+Il marcatore ha tre gesti nuovi. Ascolta la tribuna dopo un sorpasso nel finale, richiama i compagni dopo un pareggio o un gol ordinario e può battere due volte il pugno sul cuore anche durante un allungo. L’orecchio segue il lato dominante. I colpi al petto arrivano sul pettorale sinistro anche per i mancini.
+Nell’ascolto il gomito scende all’altezza della spalla, la mano si raccoglie dietro il paraorecchie e il capo si inclina. La regia cerca il lato della mano. Nello schiaffo il giocatore alterna i palmi e ogni spruzzo nasce all’impatto con la superficie. La mano frena sott’acqua e riprende la remata davanti al busto.
+Il viso segue le fasi delle dieci esultanze del marcatore e delle due del portiere. Il giocatore si concentra per ascoltare, espira quando colpisce l’acqua e apre la bocca per richiamare i compagni. Alla ripresa, anche dopo Salta, mani e volto escono dalla posa.
+Le quattro animazioni create o riviste hanno 46 pose ciascuna sulle 52 ossa del rig. Il generatore è `strumenti/crea-esultanze-originali.mjs`, i controller sono in `src/grafica/esultanza-registrata.js` e `src/grafica/mimica-esultanza.js`.
+[Confronto tra le due versioni](../verifiche/v136/confronto.mp4) · [Le quattro esultanze in partita](../verifiche/v136/esultanze.mp4) · [Fotogrammi, misure e procedura](../verifiche/v136/README.md).
+Su otto gol, con destri e mancini, 124 fotogrammi disegnati e 14 corpi completi: massimo 43 chiamate e 149.492 triangoli. Nei quattro colpi la mano frena a 13–15 cm sotto la superficie e torna a remare a 2–6 cm.
+Superati lint, build e prove su contesto del gol e mimica a 30/60 fps. Il confronto visivo è in Chromium touch. La fluidità su un iPhone fisico resta da misurare.

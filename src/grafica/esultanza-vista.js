@@ -13,7 +13,7 @@ import { camera, freccia, mirino, passMark, ring, scene } from './scena.js';
 import { applicaPrimoPiano, pianoPrimoPiano, preparaPrimoPiano } from './replay-camera.js';
 import { geometriaAltaDefinizione } from './corpo-hd.js';
 import { stimacostoScena } from './limiti-disegno.js';
-import { MAX_PUNTI, inviluppoEsultanza } from './esultanza-registrata.js';
+import { MAX_PUNTI, NOMI_CLIP_ESULTANZA, inviluppoEsultanza, sceltaEsultanza } from './esultanza-registrata.js';
 import { soggettoEsultanza, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
 
 // limite: triangoli della scena senza pubblico (marcatore già suddiviso compreso) oltre i quali il primo piano resta con il
@@ -68,8 +68,10 @@ export function preparaEsultanza(info){
   // l'asse x locale del gruppo è il fronte del giocatore (updateRig in pose.js)
   p.mesh.g.getWorldQuaternion(qa); v.set(1,0,0).applyQuaternion(qa);
   const faccia=Math.hypot(v.x,v.z)>0.2?Math.atan2(v.z,v.x):undefined;
+  const clip=sceltaEsultanza(p,info.numeroGol,info.contestoGol,stessaIdentitaGol(p,info.portiere));
+  const latoAscolto=NOMI_CLIP_ESULTANZA[clip]==='celebrate_listen_crowd'?(p.mano==='S'?-1:1):0;
   const piano=pianoPrimoPiano();
-  if(!preparaPrimoPiano(piano,m,altri,(Math.sign(info.dir)||1)*HL,faccia)) return null;
+  if(!preparaPrimoPiano(piano,m,altri,(Math.sign(info.dir)||1)*HL,faccia,latoAscolto)) return null;
   // maglie del marcatore e loro versione suddivisa (costruita una volta per modello, poi riusata)
   const maglie=[];
   if(!p.mesh.riserva) p.mesh.g.traverse(o=>{

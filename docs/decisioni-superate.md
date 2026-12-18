@@ -1,3 +1,7 @@
+## v1.36 — gesti del marcatore
+
+Il repertorio della v1.35 attingeva alle sette clip del pacchetto v12 di Ale. Ora comprende anche tre animazioni create sullo stesso scheletro per il primo piano dopo il gol. Lo schiaffo, prima un gesto simultaneo ripetuto a entrambe le mani, ora alterna i due palmi. Il sorriso che restava al massimo per tutta l’esultanza lascia spazio a espressioni legate alle fasi di ciascun gesto. [Rapporto v1.36](versioni/v136-esultanze.md)
+
 ## v1.35 — tiro sotto braccio, controtempo ed esultanze secondo il gol
 
 - Prima l'identità del marcatore e il numero del gol bastavano a scegliere fra tutte e sette le esultanze. Ora il punteggio dopo la rete e il tempo residuo determinano il repertorio. Le due clip del portiere accantonate nella v1.04 entrano nei pareggi e nei sorpassi degli ultimi 30 s del quarto tempo.

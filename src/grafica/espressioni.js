@@ -6,6 +6,9 @@
 // per ottenere sette espressioni, con passaggi morbidi e ritorno al viso neutro. Se il modello non ha le forme (o ne ha solo
 // alcune) si usano solo quelle che il file .glb contiene davvero, lette al caricamento; senza forme non succede nulla.
 import { ball, game, fight, teams, goalX } from '../stato.js';
+import { TEMPI_REPLAY } from '../replay.js';
+import { NOMI_CLIP_ESULTANZA } from './esultanza-registrata.js';
+import { mimicaEsultanza, preparaMimica } from './mimica-esultanza.js';
 
 // ricetta di ogni espressione: peso (0-1) di ciascuna forma del viso. Come nel foglio delle espressioni del concept di Ale,
 // ogni espressione muove TUTTO il viso (sopracciglia, occhi, guance, naso, bocca, mento), non solo la bocca.
@@ -38,7 +41,16 @@ export function preparaViso(maglia) {
   }
   if (!Object.keys(ricette).length) return null;
   const pesi = maglia.morphTargetInfluences; pesi.fill(0);
-  return { pesi, ricette, forme, voluti: new Float32Array(pesi.length), attuale: null };
+  return { pesi, ricette, forme, indici:D, mimica:preparaMimica(D), voluti:new Float32Array(pesi.length),
+    attuale:null, esultava:false, uscitaGol:0 };
+}
+
+function raccorda(V, dt, entra, esce) {
+  const su=1-Math.exp(-entra*dt), giu=1-Math.exp(-esce*dt);
+  for (let i=0;i<V.pesi.length;i++) {
+    const a=V.pesi[i], b=V.voluti[i];
+    V.pesi[i]=Math.min(1,Math.max(0,a+(b-a)*(b>a?su:giu)));
+  }
 }
 
 // porta il viso verso l'espressione «nome» (null = neutro) con l'intensità data (0-1), in modo morbido
@@ -47,26 +59,25 @@ export function aggiornaViso(V, nome, intensita, dt) {
   V.attuale = nome && V.ricette[nome] ? nome : null;
   V.voluti.fill(0);
   if (V.attuale) { const k = Math.min(1, Math.max(0, intensita)); for (const [i, w] of V.ricette[V.attuale]) V.voluti[i] = w * k; }
-  for (let i = 0; i < V.pesi.length; i++) {
-    const a = V.pesi[i], b = V.voluti[i], vel = b > a ? ENTRA : ESCE;
-    V.pesi[i] = Math.min(1, Math.max(0, a + (b - a) * (1 - Math.exp(-vel * dt))));
-  }
+  raccorda(V,dt,ENTRA,V.uscitaGol>0?24:ESCE);
 }
 
 // MOMENTI: espressioni a tempo, avviate da cambiamenti di stato che il gioco ha già (nessuna regola nuova)
 const momento = new WeakMap();      // giocatore → { nome, k, fino }
-const segna = (p, nome, k, durata) => { if (p) momento.set(p, { nome, k, fino: game.time + durata }); };
+const segna = (p, nome, k, durata, gol=false) => { if (p) momento.set(p, { nome, k, fino: game.time + durata, gol }); };
+const fermoDelGol = () => game.state==='stop' && ball.inRete && !ball.holder;
 let golPrima = false; const parataPrima = new WeakMap(), esclusoPrima = new WeakMap();
 function osserva(p) {
   // gol: palla appena entrata in rete → euforia per chi ha segnato e (un po' meno) per i compagni, delusione per gli altri
-  if (ball.inRete && !golPrima) {
+  const gol=fermoDelGol();
+  if (gol && !golPrima) {
     const segnano = teams.find(t => Math.sign(goalX(t)) === Math.sign(ball.x));
     for (const t of teams) for (const q of t.players) {
-      if (t === segnano) segna(q, 'euphoria', q === ball.shooter ? 1 : 0.75, 2.8);
-      else segna(q, 'disappointed', q.isGK ? 1 : 0.8, 3.2);
+      if (t === segnano) segna(q, 'celebrate', q === ball.shooter ? .46 : .34, TEMPI_REPLAY.attesaGol, true);
+      else segna(q, 'disappointed', q.isGK ? .79 : .56, TEMPI_REPLAY.attesaGol, true);
     }
   }
-  golPrima = ball.inRete;
+  golPrima = gol;
   // parata: il portiere che si è allungato ed è arrivato sulla palla esulta (parata spettacolare); chi ha tirato è deluso
   if (p.isGK) {
     const ora = !!p.parataFatta;
@@ -87,11 +98,15 @@ function osserva(p) {
 export function espressioneDi(p) {
   if (!p || !p.team) return [null, 0];
   const m = momento.get(p);
-  if (m && game.time < m.fino) return [m.nome, m.k];
-  if (ball.inRete) {
-    const segnano = teams.find(t => Math.sign(goalX(t)) === Math.sign(ball.x));
-    if (segnano) return segnano === p.team ? ['celebrate', 1] : ['disappointed', 0.6];
+  if (m?.gol) {
+    if (fermoDelGol()) {
+      // Durante lo stop scorre il conto alla ripresa; il tempo dei gesti normali rimane fermo.
+      const fase=Math.max(0,Math.min(1,1-game.timer/TEMPI_REPLAY.attesaGol));
+      return [m.nome,m.k*Math.sin(Math.PI*fase)];
+    }
+    momento.delete(p);
   }
+  else if (m && game.time < m.fino) return [m.nome, m.k];
   if (game.state !== 'play') return [null, 0];
   if (p.fakeUntil > game.time) return ['wink', 1];      // finta riuscita (regole.js): occhiolino
   if ((p.act && !p.act.done) || p.charging) return ['effort', 1];
@@ -106,6 +121,19 @@ export function espressioneDi(p) {
 export function visoGiocatore(p, dt) {
   const V = p.mesh && p.mesh.corpo && p.mesh.corpo.viso; if (!V) return;
   osserva(p);
+  const es=p.mesh.corpo.esultanzaRegistrata;
+  if (es?.attivo && !ball.holder && game.state==='stop' && !p.excluded && !p.uscendo) {
+    const clip=NOMI_CLIP_ESULTANZA[es.clip];
+    if (mimicaEsultanza(V,clip,es)) {
+      V.attuale=clip;
+      V.esultava=true;
+      raccorda(V,dt,34,32);
+      return;
+    }
+  }
+  if (V.esultava) V.uscitaGol=.30;
+  V.esultava=false;
   const [nome, k] = espressioneDi(p);
   aggiornaViso(V, nome, k, dt);
+  V.uscitaGol=Math.max(0,V.uscitaGol-dt);
 }

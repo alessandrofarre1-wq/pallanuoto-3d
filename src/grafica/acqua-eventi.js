@@ -124,7 +124,7 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
       spawnFoam(x, z, 0.12 + 0.08 * k, 0.5); break;
     case 'schiaffo':       // v1.04: mano che batte sull'acqua nell'esultanza: schizzo largo e basso attorno alla mano (le gocce
                            // salgono al massimo una ventina di centimetri: il viso del primo piano resta libero), anello
-      lancia(3 + 7 * k, x, 0.03, z, 0.6 + 0.8 * k, 1.5, 0, 0, 0.035 + 0.01 * k);
+      lancia(3 + 7 * k, x, y+0.03, z, 0.6 + 0.8 * k, 1.5, 0, 0, 0.035 + 0.01 * k);
       spawnFoam(x, z, 0.16 + 0.12 * k, 0.65); break;
     case 'parata':         // nel punto delle mani del portiere
       lancia(4 + 8 * k, x, Math.min(y, 0.4), z, 1.2 + 1.2 * k, 1.0, 0, 0, 0.04);
