@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.31 — il pubblico, la tribuna e la luce in vasca](versioni/v131-pubblico-vasca.md).
+
 - [v1.30 — difesa sulla diagonale, raddoppio di uno solo, spazi da chi ha la palla](versioni/v130-difesa-spazi.md).
 
 - [v1.29 — finte e corsie del pozzetto](versioni/v129-finte.md).

@@ -127,6 +127,15 @@ const originaliCaricati=caricati.map(({gltf})=>fonte(gltf));
 const scene=new THREE.Scene(),pubblico=creaPubblico3D(scene,manifest,caricati);
 prova('130 personaggi 3D deterministici',()=>{
   assert.equal(postiTridimensionali().length,130);assert.deepEqual(postiTridimensionali(),postiTridimensionali());
+  const posti=postiTridimensionali();
+  assert.equal(posti.filter(p=>p.z<-16).length,90,'tribuna principale');
+  for(const p of posti){
+    const settore=p.z<-16?Math.round(p.x/15.1):null;
+    const larghezza=settore==null?12.9:settore===0?13.2:13.8;
+    const lungo=settore==null?(-1.75-p.z)*Math.sign(p.x):p.x-settore*15.1;
+    const indice=(lungo+larghezza/2)/.52-.5;
+    assert.ok(Math.abs(indice-Math.round(indice))<1e-8,'persona allineata al centro di una sedia');
+  }
   assert.equal(pubblico.root.parent,scene);assert.equal(pubblico.diagnosi().persone,130);assert.equal(pubblico.diagnosi().tipo,'personaggi-3d');
 });
 prova('reazioni, ritorno idle e pausa',()=>{
@@ -161,10 +170,17 @@ prova('GPU tre LOD e CPU due LOD, scheletri indipendenti',()=>{
   const d=pubblico.diagnosi();assert.ok(d.livelli.original>0);assert.ok(d.livelli.near4000>0);
   const gpu=[],cpu=[];pubblico.root.traverse(n=>{if(n.isInstancedMesh&&n.geometry.getAttribute('aFase'))gpu.push(n);if(n.isSkinnedMesh)cpu.push(n);});
   assert.equal(gpu.length,12);assert.ok(cpu.length>0);
+  const png=new Set(caricati.map(({gltf},i)=>gltf.scene.getObjectByName(manifest.models[i].levels[0].node).material.emissiveMap));
+  for(const mesh of [...gpu,...cpu]){
+    assert.ok(png.has(mesh.material.map),'il colore illuminato usa il PNG originale anche in primo piano');
+    assert.equal(mesh.material.emissiveMap,null);assert.equal(mesh.material.metalness,0);
+  }
   for(const mesh of cpu){const source=caricati.flatMap(({gltf})=>{const bones=[];gltf.scene.traverse(n=>{if(n.isBone)bones.push(n);});return bones;});for(const bone of mesh.skeleton.bones)assert.ok(!source.includes(bone),'SkeletonUtils clona ogni osso');}
   for(const mesh of gpu){
     const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};mesh.material.onBeforeCompile(shader);
     assert.ok(caricati.some(c=>c.palette===shader.uniforms.uPalette.value),'palette originale condivisa');
+    assert.equal(mesh.geometry.getAttribute('aAbito').itemSize,4);
+    assert.ok(shader.fragmentShader.includes('uPigmento')&&shader.fragmentShader.includes('reflectedLight.directDiffuse*='));
     assert.equal(shader.uniforms.uClip.value.length,34);assert.equal(shader.uniforms.uGruppi.value.length,36);
     assert.ok(shader.vertexShader.includes('uniform vec3 uClip[34]')&&shader.vertexShader.includes('transformed=(posa*vec4(transformed,1.)).xyz;'));
     assert.ok(!shader.vertexShader.includes('attribute vec3 instancePosition'),'nessun cartellone per il pubblico');
@@ -175,8 +191,9 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
   const places=postiTridimensionali();
   const nomi=['idle_watch','clap','wave_arms','fist_pump','cheer_bounce','cheer_goal','sit_idle','sit_clap','sit_cheer'];
   const gpu=pubblico.root.children.find(n=>n.isInstancedMesh&&n.geometry.getAttribute('aFase'));
-  const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader};gpu.material.onBeforeCompile(shader);
+  const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};gpu.material.onBeforeCompile(shader);
   function posaAttesa(stato,inizio){
+    const turno=shader.uniforms.uTurno.value,squadra=shader.uniforms.uSquadra.value,origine=shader.uniforms.uOrigine.value;
     const visible=[];pubblico.root.traverseVisible(n=>{if(n.isSkinnedMesh)visible.push(n);});assert.ok(visible.length>0);
     for(const mesh of visible){
       const world=mesh.getWorldPosition(new THREE.Vector3());
@@ -185,11 +202,14 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
       const p=places[id],variante=(id*17+Math.floor(p.fase*37))%12;
       const asset=caricati.findIndex(({gltf},index)=>manifest.models[index].levels.some(l=>gltf.scene.getObjectByName(l.node).geometry===mesh.geometry));
       assert.ok(asset>=0);
+      const v=variante+turno, sostiene=squadra<0||p.squadra===squadra||p.squadra===2&&v%3===0;
       let gruppo=p.seduto?6:0;
-      if(stato)gruppo=p.seduto?(stato>2?8:7):stato===2?(variante%2?3:1):1+variante%5;
+      if(stato&&sostiene)gruppo=p.seduto?(stato===3&&v%4!==0?8:7):stato===2?(v%3===0?3:1):stato===3?1+v%5:v%4===0?2:1;
       const clips=manifest.models[asset].clips,indici=clips.map((c,i)=>c.nome.startsWith(nomi[gruppo]+'_p')?i:-1).filter(i=>i>=0);
-      const ci=indici[(variante%4)%indici.length],clip=clips[ci];
-      const eta=stato?Math.max(0,pubblico.diagnosi().tempo-inizio-p.fase*.28):pubblico.diagnosi().tempo;
+      const guarda=gruppo===0||gruppo===6;
+      const ci=indici[((guarda?variante:v)%4)%indici.length],clip=clips[ci];
+      const ritardo=.045+Math.min(35,Math.abs(p.x-origine))*.015+p.fase*.135;
+      const eta=guarda?pubblico.diagnosi().tempo:Math.max(0,pubblico.diagnosi().tempo-inizio-ritardo);
       const t=(eta+p.fase*clip.durata)%clip.durata,source=originali[asset],mixer=new THREE.AnimationMixer(source.scene);
       mixer.clipAction(source.animations[ci]).reset().play();mixer.setTime(t);
       for(const bone of mesh.skeleton.bones){const expected=source.scene.getObjectByName(bone.name);for(let axis=0;axis<4;axis++)assert.ok(Math.abs(bone.quaternion.toArray()[axis]-expected.quaternion.toArray()[axis])<1e-5,`CPU ${clip.nome}/${bone.name}: rotazione reale della clip`);}
@@ -197,14 +217,17 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
     }
     return visible.map(m=>m.skeleton.bones.map(b=>[b.position.toArray(),b.quaternion.toArray()]));
   }
-  pubblico.aggiorna(5);pubblico.prepara(close,390);posaAttesa(0,0);
-  const start=pubblico.diagnosi().tempo;pubblico.evento('gol','Gol');pubblico.aggiorna(.8);pubblico.prepara(close,390);
+  pubblico.aggiorna(5);pubblico.aggiorna(1);pubblico.prepara(close,390);posaAttesa(0,0);
+  const start=pubblico.diagnosi().tempo;pubblico.evento('gol','Gol',{p:{x:10,team:{idx:0}}});
+  // I tifosi nella ripresa a x=-21 vedono l'azione a destra: nei primi 160 ms stanno ancora guardando.
+  pubblico.aggiorna(.16);pubblico.prepara(close,390);posaAttesa(0,0);
+  pubblico.aggiorna(.84);pubblico.prepara(close,390);
   assert.equal(shader.uniforms.uEvento.value,3);const paused=posaAttesa(3,start),time=shader.uniforms.uTempo.value;
   for(let i=0;i<30;i++){pubblico.aggiorna(0);pubblico.prepara(close,390);}
   assert.equal(shader.uniforms.uTempo.value,time);assert.deepEqual(posaAttesa(3,start),paused);
   pubblico.aggiorna(4);pubblico.prepara(close,390);assert.equal(shader.uniforms.uEvento.value,0);
-  const parata=pubblico.diagnosi().tempo;pubblico.evento('parata','Parata!');pubblico.aggiorna(.8);pubblico.prepara(close,390);assert.equal(shader.uniforms.uEvento.value,2);posaAttesa(2,parata);
-  pubblico.aggiorna(2.1);assert.equal(shader.uniforms.uEvento.value,0);pubblico.aggiorna(.6);pubblico.prepara(close,390);posaAttesa(0,0);
+  const parata=pubblico.diagnosi().tempo;pubblico.evento('parata','Parata!',{p:{x:12,team:{idx:1}}});pubblico.aggiorna(1);pubblico.prepara(close,390);assert.equal(shader.uniforms.uEvento.value,2);posaAttesa(2,parata);
+  pubblico.aggiorna(2.1);assert.equal(shader.uniforms.uEvento.value,0);pubblico.aggiorna(1);pubblico.prepara(close,390);posaAttesa(0,0);
 });
 prova('factory, animazioni CPU e prepara lasciano intatte le fonti',()=>{
   caricati.forEach(({gltf},i)=>assert.equal(fonte(gltf),originaliCaricati[i],'geometrie, rig/TRS, clip e materiali fonte immutati'));

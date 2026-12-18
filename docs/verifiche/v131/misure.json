@@ -1,0 +1,306 @@
+{
+  "baseCommit": "23f9f5e",
+  "bundleDopo": "index-BDcnTTpO.js",
+  "partita": "Italia–USA, CPU, seme 33, gol naturale al frame 4839, 0–1",
+  "viewportCSS": [
+    844,
+    390
+  ],
+  "pixelRatioWebGL": 1.5,
+  "pariStatoPartita": {
+    "campioni": 90,
+    "sha256": "51aea8465ed4521b33a95e512d60ad19a13cc9be42ee4c070afa1a2363f0451e",
+    "inclusi": "Posizione e orientamento di giocatori, palla e camera. Cronometri, punteggi, consumo RNG del gioco."
+  },
+  "camerePartita": [
+    {
+      "label": "diretta",
+      "frame": 750,
+      "gameClock": 114.85000000000029,
+      "score": [
+        0,
+        0
+      ],
+      "bodies": 14,
+      "phaseCamera": null,
+      "ball": [
+        3.858826167148477,
+        0.15,
+        4.430736229172925
+      ],
+      "prima": {
+        "chiamate": 66,
+        "triangoli": 149261
+      },
+      "dopo": {
+        "chiamate": 65,
+        "triangoli": 148817
+      }
+    },
+    {
+      "label": "esultanza",
+      "frame": 4919,
+      "gameClock": 50.06666666666899,
+      "score": [
+        0,
+        1
+      ],
+      "bodies": 14,
+      "phase": "diretta",
+      "phaseCamera": null,
+      "ball": [
+        -12.899276733398438,
+        0.07770313322544098,
+        -1.4393177032470703
+      ],
+      "prima": {
+        "chiamate": 68,
+        "triangoli": 148932
+      },
+      "dopo": {
+        "chiamate": 67,
+        "triangoli": 148656
+      }
+    },
+    {
+      "label": "replay",
+      "frame": 5050,
+      "gameClock": 50.06666666666899,
+      "score": [
+        0,
+        1
+      ],
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "tv",
+      "ball": [
+        -12.890678405761719,
+        0.07334255427122116,
+        -1.4391765594482422
+      ],
+      "prima": {
+        "chiamate": 68,
+        "triangoli": 149464
+      },
+      "dopo": {
+        "chiamate": 68,
+        "triangoli": 149032
+      }
+    },
+    {
+      "label": "replay-porta",
+      "frame": 5210,
+      "gameClock": 50.06666666666899,
+      "score": [
+        0,
+        1
+      ],
+      "bodies": 14,
+      "phase": "replay",
+      "phaseCamera": "linea",
+      "ball": [
+        -12.890678405761719,
+        0.07334255427122116,
+        -1.4391765594482422
+      ],
+      "prima": {
+        "chiamate": 46,
+        "triangoli": 148877
+      },
+      "dopo": {
+        "chiamate": 46,
+        "triangoli": 148975
+      }
+    }
+  ],
+  "tribuna": {
+    "camereDiagnostiche": {
+      "tribuna": {
+        "pos": [
+          -2,
+          2.1,
+          -13.6
+        ],
+        "look": [
+          -0.5,
+          2.3,
+          -19.8
+        ],
+        "fov": 29,
+        "prima": {
+          "spettatoriMin": 20,
+          "spettatoriMax": 20,
+          "maxChiamate": 35,
+          "maxTriangoli": 147989
+        },
+        "dopo": {
+          "spettatoriMin": 20,
+          "spettatoriMax": 21,
+          "maxChiamate": 36,
+          "maxTriangoli": 147623
+        }
+      },
+      "acqua": {
+        "pos": [
+          9.6,
+          1.2,
+          -7.2
+        ],
+        "look": [
+          6.5,
+          1.05,
+          -14.7
+        ],
+        "fov": 36,
+        "prima": {
+          "spettatoriMin": 42,
+          "spettatoriMax": 42,
+          "maxChiamate": 47,
+          "maxTriangoli": 147621
+        },
+        "dopo": {
+          "spettatoriMin": 48,
+          "spettatoriMax": 48,
+          "maxChiamate": 45,
+          "maxTriangoli": 149257
+        }
+      },
+      "lato": {
+        "pos": [
+          12.5,
+          1.75,
+          -1.7
+        ],
+        "look": [
+          19,
+          1.7,
+          -2.8
+        ],
+        "fov": 30,
+        "prima": {
+          "spettatoriMin": 18,
+          "spettatoriMax": 18,
+          "maxChiamate": 35,
+          "maxTriangoli": 144557
+        },
+        "dopo": {
+          "spettatoriMin": 14,
+          "spettatoriMax": 14,
+          "maxChiamate": 31,
+          "maxTriangoli": 119627
+        }
+      }
+    },
+    "seme": 33,
+    "evento": [
+      {
+        "tipo": "gol",
+        "txt": "Gol · USA #7",
+        "frame": 4839,
+        "squadra": 1
+      }
+    ],
+    "campioniIdentici": 78,
+    "sha256": "b4a6a7fe324683bae176586e739dd05da31e131ee93c6df9889ae8b15fbb499b",
+    "verificaVideo": "Due sequenze da 76 fotogrammi a 30 FPS, stesso angolo e stesso momento. Durante questa sola ripresa il cambio di camera post-gol viene disattivato. La simulazione mantiene la normale pausa regolamentare dopo il gol."
+  },
+  "erroriWebGL": [],
+  "visibilitaAcqua": {
+    "test": "npm run acqua-effetti",
+    "casiRichiesti": 10,
+    "sceneMisurate": 10,
+    "casiNonPresenti": [],
+    "campioni": [
+      {
+        "nome": "1-fermo",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 70,
+        "oggetti": 66,
+        "triangoli": 148515
+      },
+      {
+        "nome": "2-nuoto-lento",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 7,
+        "oggetti": 68,
+        "triangoli": 148817
+      },
+      {
+        "nome": "3-sprint",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 0.875,
+        "gocce": 13,
+        "oggetti": 68,
+        "triangoli": 148817
+      },
+      {
+        "nome": "4-cambio-direzione",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 30,
+        "oggetti": 71,
+        "triangoli": 149487
+      },
+      {
+        "nome": "5-elevazione",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 19,
+        "oggetti": 66,
+        "triangoli": 148130
+      },
+      {
+        "nome": "6-ricaduta",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 41,
+        "oggetti": 67,
+        "triangoli": 149420
+      },
+      {
+        "nome": "7-parata",
+        "trovato": true,
+        "pallaVisibile": 0.9878048780487805,
+        "testaVisibile": 1,
+        "gocce": 42,
+        "oggetti": 68,
+        "triangoli": 148778
+      },
+      {
+        "nome": "8-contrasto",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 30,
+        "oggetti": 65,
+        "triangoli": 148128
+      },
+      {
+        "nome": "9-tiro-a-schizzo",
+        "trovato": true,
+        "pallaVisibile": 0.9452054794520548,
+        "testaVisibile": 1,
+        "gocce": 40,
+        "oggetti": 66,
+        "triangoli": 146720
+      },
+      {
+        "nome": "10-affollata",
+        "trovato": true,
+        "pallaVisibile": 1,
+        "testaVisibile": 1,
+        "gocce": 10,
+        "oggetti": 67,
+        "triangoli": 147204
+      }
+    ]
+  }
+}

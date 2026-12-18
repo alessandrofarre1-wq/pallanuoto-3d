@@ -1,3 +1,7 @@
+## v1.31 — pubblico e luce in vasca
+
+I colori emissivi degli spettatori passano al materiale illuminato. La reazione uniforme al gol lascia posto a tempi e gesti diversi per settore. L’ovale sotto ogni atleta diventa un’ombra proiettata sul fondo dai giunti del modello. [Rapporto](versioni/v131-pubblico-vasca.md)
+
 ## v1.30 — marcatura sulla diagonale, raddoppio, spazi in attacco (Ale, 18/12)
 
 - Marcatore che punta dove il suo uomo era un attimo prima (riferimento in ritardo della Difesa) più 0,8-1 m verso la porta: con
