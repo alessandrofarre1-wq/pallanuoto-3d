@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.31). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.32). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -59,7 +59,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.31). **Prima di t
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica (rigore di Ale: la porta), ritmo unico.
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, ritmo unico.
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli nel riquadro «i»,

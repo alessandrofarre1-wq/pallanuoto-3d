@@ -7,6 +7,7 @@ import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 import { azzeraStatistiche, stat } from './statistiche.js';
 import { initAudio } from './audio.js';
 import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './costanti.js';
+import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
 import { RUOLI, CHIAVE, STAT_NOMI, candidati, convocati, liste, listaPartita, ratingLista, roseTornei, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
@@ -70,9 +71,12 @@ function gruppo(attr,applica,chiave){
   for(const b of bottoni) b.onclick=()=>scegli(b.dataset[attr]);
   const v=chiave&&leggi(chiave); if(v&&bottoni.some(x=>x.dataset[attr]===v)) scegli(v);
 }
-// impostazioni della partita: menu a tendina (come nel concept), con i valori di prima
+function scegliVisuale(v){
+  preferenzeCamera.visuale=v;
+  $('descrizioneVisuale').textContent=$('selVisuale').selectedOptions[0].dataset.descrizione;
+}
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
-  arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'] };
+  arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
 export function imposta(nome,valore){
   if(!TENDINE[nome]) return;
@@ -80,9 +84,10 @@ export function imposta(nome,valore){
   if(![...sel.options].some(o=>o.value===String(valore))) return;
   sel.value=String(valore); applica(sel.value); salva(chiave,sel.value);
 }
-for(const [nome,[id,applica]] of Object.entries(TENDINE)){
+for(const [nome,[id,applica,chiave]] of Object.entries(TENDINE)){
   const sel=$(id); sel.onchange=()=>imposta(nome,sel.value);
-  const v=leggi(TENDINE[nome][2]); if(v) imposta(nome,v); else applica(sel.value);
+  const v=leggi(chiave); if([...sel.options].some(o=>o.value===v)) sel.value=v;
+  applica(sel.value);
 }
 gruppo('fps',v=>setFps(v==='1'),null);
 if(fpsIniziale()) document.querySelector('[data-fps="1"]').click();

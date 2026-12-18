@@ -11,6 +11,7 @@ import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sc
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
+import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
@@ -162,15 +163,14 @@ export function humanControl(p,dt){
     // Un nuovo tocco punta con la direzione attuale; altrimenti resta quella
     // scelta prima della presa, anche se nel frattempo la levetta è tornata ferma.
     if(!passa){
-      const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
-      passa=true;ix=c.x*rx-c.z*rz;iz=c.x*rz+c.z*rx;
+      direzioneSulCampo(camera,c.schermoX,c.schermoY,c);
+      passa=true;ix=c.x;iz=c.z;
     }
   }
   if(!hasBall&&passa&&!pressed('shoot')&&!pressed('lob')&&!pressed('cmd')&&p===ctrl&&
     game.state==='play'&&!game.penalty&&!p.excluded&&!p.uscendo&&game.possTeam===p.team&&presaVicina(p)){
-    const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
     passaggioRicezione={p,numero:p.num,scheda:p.scheda,possT:game.possT,epoch:inputEpoch,
-      shooter:ball.shooter,revisione:ball.revisioneTiro,x:ix*rx+iz*rz,z:-ix*rz+iz*rx,fino:game.time+.24,ricevuta:false};
+      shooter:ball.shooter,revisione:ball.revisioneTiro,schermoX:inp.schermoX,schermoY:inp.schermoY,fino:game.time+.24,ricevuta:false};
     p.voloPronto=false;p.voloTocco=-9;
   }
   // Il passaggio porta automaticamente il controllo al ricevente mentre la

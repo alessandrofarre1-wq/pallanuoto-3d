@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.31.0",
+  "version": "1.32.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -140,6 +140,7 @@
     "arbitro-eventi": "node tests/arbitro-eventi-v096.mjs",
     "ambiente-animato": "node tests/ambiente-animato-v096.mjs",
     "limiti-disegno": "node tests/limiti-disegno-v097.mjs",
+    "visuali-partita": "node tests/visuali-partita.mjs && node tests/comandi-visuali.mjs",
     "inquadratura-arbitro": "node tests/inquadratura-arbitro-v097.mjs",
     "dettaglio-palla": "node tests/dettaglio-palla-v097.mjs",
     "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs",

@@ -1,6 +1,6 @@
 // ================= HUD: tabellone, schemi, giocatore controllato (le notifiche degli eventi sono in cronaca.js) =================
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
-import { dpr, renderer } from './grafica/scena.js';
+import { camera, dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
 import { bip } from './audio.js';
@@ -34,6 +34,8 @@ export function aggiornaTabellone(){
 aggiornaTabellone();
 export function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 export function updateHUD(){
+  // L'asse mostrato vale anche quando è la regia a passare dietro la porta.
+  document.body.classList.toggle('vista-porta',Math.abs(camera.matrixWorld.elements[0])<.35);
   aggiornaPulsanteCambi();      // pulsante CAMBI: cambio consigliato, in corso o in attesa
   aggiornaChiamate();
   aggiornaEmergenzaVista();

@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.32 — quattro visuali di partita](versioni/v132-visuali-partita.md).
+
 - [v1.31 — il pubblico, la tribuna e la luce in vasca](versioni/v131-pubblico-vasca.md).
 
 - [v1.30 — difesa sulla diagonale, raddoppio di uno solo, spazi da chi ha la palla](versioni/v130-difesa-spazi.md).

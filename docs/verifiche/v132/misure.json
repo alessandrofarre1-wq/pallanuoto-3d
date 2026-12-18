@@ -1,0 +1,2394 @@
+{
+  "viewportCSS": {
+    "width": 844,
+    "height": 390
+  },
+  "partita": "Italia–USA, CPU, seme 33, tempi da 120 s",
+  "viste": {
+    "arena": {
+      "dpr": 1.5,
+      "improntaPartita": "7a895773d418467495d30fa7f309654315bf6bbea0d6c4db2d12f832a05e1d52",
+      "improntaCamera": "204844de34105f30bf8d762f2b1d795e036dcaba8a45c9d1f36ac00c26bfe852",
+      "eventi": [
+        [
+          1807,
+          "fallo",
+          "Fallo in attacco · ITA #3 · spinge il difensore"
+        ],
+        [
+          2595,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          2759,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3122,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3494,
+          "espulsione",
+          "Espulsione · ITA #3 · fallo su USA #7 · USA in superiorità 6 c 5 · 18\""
+        ],
+        [
+          3853,
+          "legno",
+          "Legno · Palo! · USA #12"
+        ],
+        [
+          4839,
+          "gol",
+          "Gol · USA #7"
+        ]
+      ],
+      "partita": {
+        "campioni": 50,
+        "chiamate": 69,
+        "triangoli": 149461
+      },
+      "replay": {
+        "campioni": 9,
+        "chiamate": 70,
+        "triangoli": 149459
+      },
+      "dueCambi": {
+        "campioni": 15,
+        "chiamate": 71,
+        "triangoli": 149497
+      },
+      "timeOutControllato": null,
+      "fotogrammi": [
+        {
+          "frame": 280,
+          "fase": "scatto",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.17
+        },
+        {
+          "frame": 1100,
+          "fase": "schierata",
+          "chiamate": 67,
+          "triangoli": 149461,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.95
+        },
+        {
+          "frame": 1798,
+          "fase": "prima-del-recupero",
+          "chiamate": 67,
+          "triangoli": 149461,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.25
+        },
+        {
+          "frame": 2010,
+          "fase": "ripartenza",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.13
+        },
+        {
+          "frame": 3485,
+          "fase": "prima-espulsione",
+          "chiamate": 67,
+          "triangoli": 149461,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.19
+        },
+        {
+          "frame": 3545,
+          "fase": "superiorita",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.29
+        },
+        {
+          "frame": 3845,
+          "fase": "tiro",
+          "chiamate": 67,
+          "triangoli": 149461,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.18
+        },
+        {
+          "frame": 3862,
+          "fase": "rimbalzo-sul-palo",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 84,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 4.27
+        },
+        {
+          "frame": 3949,
+          "fase": "recupero-rimbalzo",
+          "chiamate": 68,
+          "triangoli": 149397,
+          "corpi": 14,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "arbitroInQuadro": true,
+          "spettatori": 67,
+          "replay": null,
+          "diametroPallaCSSApprossimato": 3.92
+        },
+        {
+          "frame": 4845,
+          "fase": "gol",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "spettatori": 84,
+          "replay": "diretta"
+        },
+        {
+          "frame": 4919,
+          "fase": "esultanza",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "spettatori": 84,
+          "replay": "esultanza"
+        },
+        {
+          "frame": 5050,
+          "fase": "replay-tv",
+          "chiamate": 70,
+          "triangoli": 149392,
+          "corpi": 14,
+          "spettatori": 47,
+          "replay": "tv"
+        },
+        {
+          "frame": 5300,
+          "fase": "replay-porta",
+          "chiamate": 40,
+          "triangoli": 122091,
+          "corpi": 14,
+          "spettatori": 0,
+          "replay": "porta"
+        }
+      ],
+      "camera": [
+        [
+          280,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          1100,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          1798,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          2010,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          3485,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          3545,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          3845,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          3862,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          3949,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          4845,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          4919,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          5050,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ],
+        [
+          5300,
+          0,
+          15.00514,
+          24.00589,
+          -0.28402,
+          0,
+          0,
+          0.95882,
+          40
+        ]
+      ]
+    },
+    "porta": {
+      "dpr": 1.5,
+      "improntaPartita": "7a895773d418467495d30fa7f309654315bf6bbea0d6c4db2d12f832a05e1d52",
+      "improntaCamera": "bb2c5bfefe76d9c237a059d4e977de7d05a98492b41133467e4b72b76f580b14",
+      "eventi": [
+        [
+          1807,
+          "fallo",
+          "Fallo in attacco · ITA #3 · spinge il difensore"
+        ],
+        [
+          2595,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          2759,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3122,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3494,
+          "espulsione",
+          "Espulsione · ITA #3 · fallo su USA #7 · USA in superiorità 6 c 5 · 18\""
+        ],
+        [
+          3853,
+          "legno",
+          "Legno · Palo! · USA #12"
+        ],
+        [
+          4839,
+          "gol",
+          "Gol · USA #7"
+        ]
+      ],
+      "partita": {
+        "campioni": 50,
+        "chiamate": 70,
+        "triangoli": 149387
+      },
+      "replay": {
+        "campioni": 9,
+        "chiamate": 70,
+        "triangoli": 149392
+      },
+      "dueCambi": {
+        "campioni": 15,
+        "chiamate": 70,
+        "triangoli": 146772
+      },
+      "metaCampo": {
+        "attacco": {
+          "frame": 1100,
+          "squadra": "ITA",
+          "palla": {
+            "xy": [
+              584.6,
+              151.9
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portatore": {
+            "xy": [
+              581.8,
+              159.5
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "porta": [
+            {
+              "xy": [
+                384.7,
+                80
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                383.7,
+                59.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                459.3,
+                80
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                460.3,
+                59.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "opposta": [
+            {
+              "xy": [
+                44.5,
+                2990.6
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                -92.4,
+                3764.2
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                799.5,
+                2990.6
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                936.4,
+                3764.2
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            }
+          ],
+          "portiere": {
+            "xy": [
+              445.7,
+              80.2
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portiereLontano": {
+            "xy": [
+              486.1,
+              2465.3
+            ],
+            "inQuadro": false,
+            "sottoHUD": []
+          },
+          "ali": [
+            {
+              "xy": [
+                580.1,
+                86.6
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                415.2,
+                194
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "boa": {
+            "xy": [
+              401.6,
+              117.6
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "direzione": [
+            0.7771459614569711,
+            -0.6293203910498374,
+            0
+          ],
+          "scala": {
+            "num": 5,
+            "ora": {
+              "diametroPallaCSS": 6.96,
+              "sagomaEmersaCSS": [
+                19.95,
+                22.96
+              ]
+            },
+            "prima": {
+              "diametroPallaCSS": 3.05,
+              "sagomaEmersaCSS": [
+                9.25,
+                9.95
+              ]
+            }
+          }
+        },
+        "difesa": {
+          "frame": 2550,
+          "squadra": "USA",
+          "palla": {
+            "xy": [
+              644.7,
+              226.5
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portatore": {
+            "xy": [
+              660.3,
+              240.9
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "porta": [
+            {
+              "xy": [
+                357.9,
+                309.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                354.9,
+                283.5
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                486.1,
+                309.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                489.1,
+                283.5
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "opposta": [
+            {
+              "xy": [
+                396.9,
+                -23.8
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                396.4,
+                -39.7
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                447.1,
+                -23.8
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                447.6,
+                -39.7
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            }
+          ],
+          "portiere": {
+            "xy": [
+              460.3,
+              276.8
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portiereLontano": {
+            "xy": [
+              427.1,
+              -26.3
+            ],
+            "inQuadro": false,
+            "sottoHUD": []
+          },
+          "ali": [
+            {
+              "xy": [
+                274.3,
+                159.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                419.3,
+                103.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "boa": {
+            "xy": [
+              436.7,
+              211
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "direzione": [
+            0.7771459614569709,
+            -0.6293203910498374,
+            0
+          ]
+        }
+      },
+      "timeOutControllato": null,
+      "fotogrammi": [
+        {
+          "frame": 280,
+          "fase": "scatto",
+          "chiamate": 64,
+          "triangoli": 138984,
+          "corpi": 14,
+          "spettatori": 10,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.07,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 1100,
+          "fase": "schierata",
+          "chiamate": 66,
+          "triangoli": 137894,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.96,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 1798,
+          "fase": "prima-del-recupero",
+          "chiamate": 66,
+          "triangoli": 137894,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.39,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 2010,
+          "fase": "ripartenza",
+          "chiamate": 65,
+          "triangoli": 137892,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.94,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3485,
+          "fase": "prima-espulsione",
+          "chiamate": 63,
+          "triangoli": 139247,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.63,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3545,
+          "fase": "superiorita",
+          "chiamate": 62,
+          "triangoli": 139245,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.95,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3845,
+          "fase": "tiro",
+          "chiamate": 63,
+          "triangoli": 139247,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 8.77,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3862,
+          "fase": "rimbalzo-sul-palo",
+          "chiamate": 62,
+          "triangoli": 139245,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 8.64,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3949,
+          "fase": "recupero-rimbalzo",
+          "chiamate": 62,
+          "triangoli": 141851,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 12,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.38,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 4845,
+          "fase": "gol",
+          "chiamate": 63,
+          "triangoli": 143365,
+          "corpi": 14,
+          "spettatori": 5,
+          "replay": "diretta"
+        },
+        {
+          "frame": 4919,
+          "fase": "esultanza",
+          "chiamate": 62,
+          "triangoli": 139245,
+          "corpi": 14,
+          "spettatori": 4,
+          "replay": "esultanza"
+        },
+        {
+          "frame": 5050,
+          "fase": "replay-tv",
+          "chiamate": 70,
+          "triangoli": 149392,
+          "corpi": 14,
+          "spettatori": 47,
+          "replay": "tv"
+        },
+        {
+          "frame": 5300,
+          "fase": "replay-porta",
+          "chiamate": 40,
+          "triangoli": 122091,
+          "corpi": 14,
+          "spettatori": 0,
+          "replay": "porta"
+        }
+      ],
+      "camera": [
+        [
+          280,
+          -15.82961,
+          11.5634,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          1100,
+          -7.16413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          1798,
+          -7.16413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          2010,
+          -7.16413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          3485,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          3545,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          3845,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          3862,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          3949,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          4845,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          4919,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          5050,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ],
+        [
+          5300,
+          -20.56413,
+          9.97178,
+          0,
+          -0.23604,
+          -0.66655,
+          -0.23604,
+          0.66655,
+          40
+        ]
+      ]
+    },
+    "regia": {
+      "dpr": 1.5,
+      "improntaPartita": "7a895773d418467495d30fa7f309654315bf6bbea0d6c4db2d12f832a05e1d52",
+      "improntaCamera": "0d488520c876b00f2d454559a76d1eee38a525e4893f74c3b92f76944ea51728",
+      "eventi": [
+        [
+          1807,
+          "fallo",
+          "Fallo in attacco · ITA #3 · spinge il difensore"
+        ],
+        [
+          2595,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          2759,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3122,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3494,
+          "espulsione",
+          "Espulsione · ITA #3 · fallo su USA #7 · USA in superiorità 6 c 5 · 18\""
+        ],
+        [
+          3853,
+          "legno",
+          "Legno · Palo! · USA #12"
+        ],
+        [
+          4839,
+          "gol",
+          "Gol · USA #7"
+        ],
+        [
+          5730,
+          "espulsione",
+          "Espulsione · USA #10 · fallo su ITA #9 · ITA in superiorità 6 c 5 · 18\""
+        ]
+      ],
+      "partita": {
+        "campioni": 50,
+        "chiamate": 69,
+        "triangoli": 149461
+      },
+      "replay": {
+        "campioni": 9,
+        "chiamate": 70,
+        "triangoli": 149392
+      },
+      "dueCambi": {
+        "campioni": 15,
+        "chiamate": 72,
+        "triangoli": 149485
+      },
+      "metaCampo": {
+        "ripresaTimeOut": {
+          "frame": 5911,
+          "squadra": "ITA",
+          "chip": [
+            {
+              "nome": "6c5 ▴",
+              "rect": [
+                639.6,
+                88,
+                688.9,
+                113
+              ]
+            },
+            {
+              "nome": "1 4-2›3-3",
+              "rect": [
+                692.9,
+                88,
+                762.5,
+                113
+              ]
+            },
+            {
+              "nome": "2 3-3›4-2",
+              "rect": [
+                766.5,
+                88,
+                836,
+                113
+              ]
+            },
+            {
+              "nome": "3 Doppio lato",
+              "rect": [
+                637.2,
+                117,
+                735.1,
+                142
+              ]
+            },
+            {
+              "nome": "4 Esce il 6 1/3",
+              "rect": [
+                739.1,
+                117,
+                836,
+                142
+              ]
+            },
+            {
+              "nome": "5 Tasca dx",
+              "rect": [
+                693.5,
+                146,
+                773.2,
+                171
+              ]
+            },
+            {
+              "nome": "4 Base",
+              "rect": [
+                777.2,
+                146,
+                836,
+                171
+              ]
+            },
+            {
+              "nome": "to",
+              "rect": [
+                798,
+                52,
+                834,
+                82
+              ]
+            }
+          ],
+          "palla": {
+            "xy": [
+              437.4,
+              197.6
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portatore": {
+            "xy": [
+              422,
+              202.1
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "porta": [
+            {
+              "xy": [
+                390.2,
+                33
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                389.5,
+                14.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                453.8,
+                33
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                454.5,
+                14.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "opposta": [
+            {
+              "xy": [
+                284.9,
+                934.4
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                270.2,
+                942.7
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                559.1,
+                934.4
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                573.8,
+                942.7
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            }
+          ],
+          "portiere": {
+            "xy": [
+              422,
+              31.6
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portiereLontano": {
+            "xy": [
+              422,
+              202.1
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "ali": [
+            {
+              "xy": [
+                545,
+                43.3
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                299,
+                43.3
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "boa": {
+            "xy": [
+              458.6,
+              53.1
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "direzione": [
+            0.7771459614569709,
+            -0.6293203910498374,
+            0
+          ]
+        },
+        "schierataTimeOut": {
+          "frame": 6013,
+          "squadra": "ITA",
+          "chip": [
+            {
+              "nome": "6c5 ▴",
+              "rect": [
+                639.6,
+                88,
+                688.9,
+                113
+              ]
+            },
+            {
+              "nome": "1 4-2›3-3",
+              "rect": [
+                692.9,
+                88,
+                762.5,
+                113
+              ]
+            },
+            {
+              "nome": "2 3-3›4-2",
+              "rect": [
+                766.5,
+                88,
+                836,
+                113
+              ]
+            },
+            {
+              "nome": "3 Doppio lato",
+              "rect": [
+                637.2,
+                117,
+                735.1,
+                142
+              ]
+            },
+            {
+              "nome": "4 Esce il 6 2/3",
+              "rect": [
+                739.1,
+                117,
+                836,
+                142
+              ]
+            },
+            {
+              "nome": "5 Tasca dx",
+              "rect": [
+                693.5,
+                146,
+                773.2,
+                171
+              ]
+            },
+            {
+              "nome": "4 Base",
+              "rect": [
+                777.2,
+                146,
+                836,
+                171
+              ]
+            },
+            {
+              "nome": "to",
+              "rect": [
+                798,
+                52,
+                834,
+                82
+              ]
+            }
+          ],
+          "palla": {
+            "xy": [
+              279,
+              79.7
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portatore": {
+            "xy": [
+              278.3,
+              90.8
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "porta": [
+            {
+              "xy": [
+                385.3,
+                75.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                384.3,
+                54.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                458.7,
+                75.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                459.7,
+                54.4
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "opposta": [
+            {
+              "xy": [
+                96.6,
+                2544.9
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                -0.2,
+                3047.2
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                747.4,
+                2544.9
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                844.2,
+                3047.2
+              ],
+              "inQuadro": false,
+              "sottoHUD": []
+            }
+          ],
+          "portiere": {
+            "xy": [
+              391,
+              75.1
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "portiereLontano": {
+            "xy": [
+              409.8,
+              346.1
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "ali": [
+            {
+              "xy": [
+                556.2,
+                81.1
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            },
+            {
+              "xy": [
+                278.3,
+                90.8
+              ],
+              "inQuadro": true,
+              "sottoHUD": []
+            }
+          ],
+          "boa": {
+            "xy": [
+              468.7,
+              98.7
+            ],
+            "inQuadro": true,
+            "sottoHUD": []
+          },
+          "direzione": [
+            0.7771459614569711,
+            -0.6293203910498374,
+            0
+          ]
+        }
+      },
+      "timeOutControllato": [
+        {
+          "frame": 5731,
+          "fase": "timeout",
+          "chiamate": 69,
+          "triangoli": 149393,
+          "corpi": 14,
+          "spettatori": 80,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "diametroPallaCSS": 5.27,
+          "arbitroInQuadro": true,
+          "replay": null,
+          "passo": 0,
+          "asseX": 0.001,
+          "asseZ": -0.829
+        },
+        {
+          "frame": 5761,
+          "fase": "timeout",
+          "chiamate": 66,
+          "triangoli": 148608,
+          "corpi": 14,
+          "spettatori": 64,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 4.72,
+          "arbitroInQuadro": true,
+          "replay": null,
+          "passo": 30,
+          "asseX": 0.551,
+          "asseZ": -0.572
+        },
+        {
+          "frame": 5806,
+          "fase": "timeout",
+          "chiamate": 65,
+          "triangoli": 147922,
+          "corpi": 14,
+          "spettatori": 29,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.66,
+          "arbitroInQuadro": false,
+          "replay": null,
+          "passo": 75,
+          "asseX": 0.777,
+          "asseZ": 0
+        },
+        {
+          "frame": 5881,
+          "fase": "timeout",
+          "chiamate": 65,
+          "triangoli": 143772,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 12,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.7,
+          "arbitroInQuadro": false,
+          "replay": null,
+          "passo": 150,
+          "asseX": 0.777,
+          "asseZ": 0
+        },
+        {
+          "frame": 5911,
+          "fase": "timeout",
+          "chiamate": 65,
+          "triangoli": 140355,
+          "corpi": 14,
+          "spettatori": 4,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.87,
+          "arbitroInQuadro": false,
+          "replay": null,
+          "passo": 180,
+          "asseX": 0.777,
+          "asseZ": 0
+        },
+        {
+          "frame": 6013,
+          "fase": "prima-ricezione",
+          "chiamate": 69,
+          "triangoli": 143657,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.12,
+          "arbitroInQuadro": false,
+          "replay": null,
+          "passo": 282
+        },
+        {
+          "frame": 6014,
+          "fase": "possesso-avversario",
+          "chiamate": 69,
+          "triangoli": 143657,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.15,
+          "arbitroInQuadro": false,
+          "replay": null,
+          "passo": 283,
+          "asseX": 0.777,
+          "asseZ": 0
+        },
+        {
+          "frame": 6104,
+          "fase": "secondo-timeout",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "spettatori": 84,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "diametroPallaCSS": 4.08,
+          "arbitroInQuadro": true,
+          "replay": null,
+          "passo": 373,
+          "asseX": 0,
+          "asseZ": -0.829
+        }
+      ],
+      "fotogrammi": [
+        {
+          "frame": 280,
+          "fase": "scatto",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "spettatori": 84,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "diametroPallaCSS": 4.23,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 1100,
+          "fase": "schierata",
+          "chiamate": 63,
+          "triangoli": 148663,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.98,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 1798,
+          "fase": "prima-del-recupero",
+          "chiamate": 66,
+          "triangoli": 148998,
+          "corpi": 14,
+          "spettatori": 49,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.84,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 2010,
+          "fase": "ripartenza",
+          "chiamate": 66,
+          "triangoli": 149459,
+          "corpi": 14,
+          "spettatori": 84,
+          "inQuadro": 14,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "diametroPallaCSS": 4.19,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3485,
+          "fase": "prima-espulsione",
+          "chiamate": 66,
+          "triangoli": 149346,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.74,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3545,
+          "fase": "superiorita",
+          "chiamate": 65,
+          "triangoli": 149344,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.92,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3845,
+          "fase": "tiro",
+          "chiamate": 66,
+          "triangoli": 149346,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.7,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3862,
+          "fase": "rimbalzo-sul-palo",
+          "chiamate": 65,
+          "triangoli": 149344,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.87,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3949,
+          "fase": "recupero-rimbalzo",
+          "chiamate": 66,
+          "triangoli": 148742,
+          "corpi": 14,
+          "spettatori": 50,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 5.25,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 4845,
+          "fase": "gol",
+          "chiamate": 64,
+          "triangoli": 149344,
+          "corpi": 14,
+          "spettatori": 50,
+          "replay": "diretta"
+        },
+        {
+          "frame": 4919,
+          "fase": "esultanza",
+          "chiamate": 64,
+          "triangoli": 149344,
+          "corpi": 14,
+          "spettatori": 50,
+          "replay": "esultanza"
+        },
+        {
+          "frame": 5050,
+          "fase": "replay-tv",
+          "chiamate": 70,
+          "triangoli": 149392,
+          "corpi": 14,
+          "spettatori": 47,
+          "replay": "tv"
+        },
+        {
+          "frame": 5300,
+          "fase": "replay-porta",
+          "chiamate": 40,
+          "triangoli": 122091,
+          "corpi": 14,
+          "spettatori": 0,
+          "replay": "porta"
+        }
+      ],
+      "camera": [
+        [
+          280,
+          0,
+          15.25083,
+          23.51028,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          1100,
+          6.2743,
+          11.57346,
+          18.05837,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          1798,
+          7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          2010,
+          0.00972,
+          15.25066,
+          23.51003,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          3485,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          3545,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          3845,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          3862,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          3949,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          4845,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          4919,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          5050,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ],
+        [
+          5300,
+          -7.9,
+          11.25161,
+          17.5812,
+          -0.29237,
+          0,
+          0,
+          0.9563,
+          40
+        ]
+      ]
+    },
+    "tv": {
+      "dpr": 1.5,
+      "improntaPartita": "7a895773d418467495d30fa7f309654315bf6bbea0d6c4db2d12f832a05e1d52",
+      "improntaCamera": "fbdc301031a710d51e7bbd9ced0cf091db7c2b9cefefe3d3f6b82637ca562802",
+      "eventi": [
+        [
+          1807,
+          "fallo",
+          "Fallo in attacco · ITA #3 · spinge il difensore"
+        ],
+        [
+          2595,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          2759,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3122,
+          "fallo",
+          "Fallo · ITA #5 · tiro libero USA"
+        ],
+        [
+          3494,
+          "espulsione",
+          "Espulsione · ITA #3 · fallo su USA #7 · USA in superiorità 6 c 5 · 18\""
+        ],
+        [
+          3853,
+          "legno",
+          "Legno · Palo! · USA #12"
+        ],
+        [
+          4839,
+          "gol",
+          "Gol · USA #7"
+        ]
+      ],
+      "partita": {
+        "campioni": 50,
+        "chiamate": 72,
+        "triangoli": 149474
+      },
+      "replay": {
+        "campioni": 9,
+        "chiamate": 70,
+        "triangoli": 149336
+      },
+      "dueCambi": {
+        "campioni": 15,
+        "chiamate": 73,
+        "triangoli": 149411
+      },
+      "timeOutControllato": null,
+      "fotogrammi": [
+        {
+          "frame": 280,
+          "fase": "scatto",
+          "chiamate": 69,
+          "triangoli": 149451,
+          "corpi": 14,
+          "spettatori": 76,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": true,
+          "diametroPallaCSS": 5.7,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 1100,
+          "fase": "schierata",
+          "chiamate": 67,
+          "triangoli": 147084,
+          "corpi": 14,
+          "spettatori": 16,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 8.02,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 1798,
+          "fase": "prima-del-recupero",
+          "chiamate": 67,
+          "triangoli": 148466,
+          "corpi": 14,
+          "spettatori": 18,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.05,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 2010,
+          "fase": "ripartenza",
+          "chiamate": 64,
+          "triangoli": 148124,
+          "corpi": 14,
+          "spettatori": 19,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.82,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3485,
+          "fase": "prima-espulsione",
+          "chiamate": 66,
+          "triangoli": 146930,
+          "corpi": 14,
+          "spettatori": 15,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.13,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3545,
+          "fase": "superiorita",
+          "chiamate": 68,
+          "triangoli": 149440,
+          "corpi": 14,
+          "spettatori": 42,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.13,
+          "arbitroInQuadro": true,
+          "replay": null
+        },
+        {
+          "frame": 3845,
+          "fase": "tiro",
+          "chiamate": 65,
+          "triangoli": 147752,
+          "corpi": 14,
+          "spettatori": 18,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.12,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3862,
+          "fase": "rimbalzo-sul-palo",
+          "chiamate": 64,
+          "triangoli": 147740,
+          "corpi": 14,
+          "spettatori": 18,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 7.06,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 3949,
+          "fase": "recupero-rimbalzo",
+          "chiamate": 67,
+          "triangoli": 148928,
+          "corpi": 14,
+          "spettatori": 12,
+          "inQuadro": 13,
+          "pallaInQuadro": true,
+          "entrambeLePorte": false,
+          "diametroPallaCSS": 6.63,
+          "arbitroInQuadro": false,
+          "replay": null
+        },
+        {
+          "frame": 4845,
+          "fase": "gol",
+          "chiamate": 64,
+          "triangoli": 148950,
+          "corpi": 14,
+          "spettatori": 19,
+          "replay": "diretta"
+        },
+        {
+          "frame": 4919,
+          "fase": "esultanza",
+          "chiamate": 67,
+          "triangoli": 148656,
+          "corpi": 14,
+          "spettatori": 59,
+          "replay": "esultanza"
+        },
+        {
+          "frame": 5050,
+          "fase": "replay-tv",
+          "chiamate": 68,
+          "triangoli": 149032,
+          "corpi": 14,
+          "spettatori": 48,
+          "replay": "tv"
+        },
+        {
+          "frame": 5300,
+          "fase": "replay-porta",
+          "chiamate": 40,
+          "triangoli": 122091,
+          "corpi": 14,
+          "spettatori": 0,
+          "replay": "porta"
+        }
+      ],
+      "camera": [
+        [
+          280,
+          0,
+          12.16985,
+          15.6975,
+          -0.28836,
+          0,
+          0,
+          0.95752,
+          41.85845
+        ],
+        [
+          1100,
+          5.5977,
+          11.14534,
+          15.2531,
+          -0.36868,
+          -0.11367,
+          -0.04548,
+          0.92146,
+          40.00024
+        ],
+        [
+          1798,
+          4.17386,
+          11,
+          13.50539,
+          -0.37076,
+          -0.08985,
+          -0.03607,
+          0.92367,
+          40.00024
+        ],
+        [
+          2010,
+          4.76835,
+          10.91243,
+          13.09451,
+          -0.36305,
+          -0.1112,
+          -0.04369,
+          0.92408,
+          40.15923
+        ],
+        [
+          3485,
+          -3.4034,
+          10.99977,
+          12.78528,
+          -0.37586,
+          0.07648,
+          0.03115,
+          0.92299,
+          40.00041
+        ],
+        [
+          3545,
+          -3.50322,
+          10.28092,
+          13.0224,
+          -0.31185,
+          0.08315,
+          0.02741,
+          0.94609,
+          41.30742
+        ],
+        [
+          3845,
+          -4.66831,
+          10.99986,
+          11.81777,
+          -0.37024,
+          0.11037,
+          0.04436,
+          0.92129,
+          40.00026
+        ],
+        [
+          3862,
+          -5.10947,
+          10.99993,
+          12.54412,
+          -0.36998,
+          0.12196,
+          0.04906,
+          0.91969,
+          40.00024
+        ],
+        [
+          3949,
+          -3.18018,
+          11,
+          12.11739,
+          -0.37515,
+          0.06588,
+          0.02674,
+          0.92423,
+          40.00023
+        ],
+        [
+          4845,
+          -5.0681,
+          10.95477,
+          12.95522,
+          -0.36302,
+          0.12038,
+          0.04736,
+          0.92276,
+          40.0824
+        ],
+        [
+          4919,
+          -5.50541,
+          10.05318,
+          12.31334,
+          -0.28412,
+          0.12871,
+          0.03852,
+          0.94933,
+          41.72149
+        ],
+        [
+          5050,
+          -5.52377,
+          10.46648,
+          12.28326,
+          -0.32778,
+          0.12669,
+          0.04441,
+          0.93517,
+          40.97005
+        ],
+        [
+          5300,
+          -5.52377,
+          10.46648,
+          12.28326,
+          -0.32778,
+          0.12669,
+          0.04441,
+          0.93517,
+          40.97005
+        ]
+      ]
+    }
+  },
+  "build": {
+    "baseline": "v1.31 index-BDcnTTpO.js",
+    "arena": "v1.32 index-D5srYDbH.js",
+    "tv": "v1.32 index-B5SNNBAz.js",
+    "porta_regia": "v1.32 index-B2sDK40d.js",
+    "differenza": "La revisione della frontale riguarda solo Dietro la porta e il tratto frontale di Regia. Per TV e Arena si conservano le precedenti misure.",
+    "controlloChip6c5": "v1.32 index-DQQaLoa3.js, selezione aperta in frontale: confronto tra proiezioni di palla, porta, boa, portiere e ali e rettangoli dei singoli elementi visibili."
+  },
+  "baselineTV": {
+    "improntaPartita": "7a895773d418467495d30fa7f309654315bf6bbea0d6c4db2d12f832a05e1d52",
+    "improntaCamera": "fbdc301031a710d51e7bbd9ced0cf091db7c2b9cefefe3d3f6b82637ca562802",
+    "partita": {
+      "campioni": 50,
+      "chiamate": 72,
+      "triangoli": 149474
+    },
+    "replay": {
+      "campioni": 9,
+      "chiamate": 70,
+      "triangoli": 149336
+    },
+    "dueCambi": {
+      "campioni": 15,
+      "chiamate": 73,
+      "triangoli": 149411
+    }
+  },
+  "criterio": "Contatori renderer.info.render WebGL su Chromium con viewport touch orizzontale. Massimi distinti sui fotogrammi campionati. Replay comprende rete, esultanza e riproduzione storica. Due cambi richiesti dalla sonda e verificati sulle due riserve realmente presenti in scena. Impronte su fotogrammi identici prima della situazione predisposta. Il caso con time-out è distinto dalla partita naturale.",
+  "confrontoFrontale": {
+    "frame": 1100,
+    "prima": "Campo intero con riquadro di lotta corretto (index-B5SNNBAz.js)",
+    "posaPrecedente": [
+      1100,
+      -26.45121,
+      21.58885,
+      0,
+      -0.25916,
+      -0.6579,
+      -0.25916,
+      0.6579,
+      40
+    ],
+    "metodo": "Diametro del pallone proiettato al suo raggio effettivo, inviluppo dei vertici del portatore nel modello animato sopra quota acqua. Posa e orientamento del giocatore identici.",
+    "scala": {
+      "num": 5,
+      "ora": {
+        "diametroPallaCSS": 6.96,
+        "sagomaEmersaCSS": [
+          19.95,
+          22.96
+        ]
+      },
+      "prima": {
+        "diametroPallaCSS": 3.05,
+        "sagomaEmersaCSS": [
+          9.25,
+          9.95
+        ]
+      }
+    }
+  },
+  "filmTimeOut": {
+    "fps": 15,
+    "fotogrammi": 83,
+    "passaggioDalCentro": 233,
+    "ricezione": 263,
+    "passoSimulazione": "1/60 s dopo la chiamata; il film inizia 0,6 s prima del time-out"
+  }
+}

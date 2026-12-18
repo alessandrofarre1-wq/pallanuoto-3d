@@ -2,6 +2,7 @@ import { registraTiroReplay } from './replay.js';
 import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from './telecronaca/contesto.js';
 import { Vector3 } from 'three';
+import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
@@ -338,8 +339,8 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     // input.js ruota la levetta sul piano dell'acqua per il nuoto. Qui si
     // ricostruisce il comando sullo schermo: è lì che il giocatore punta il
     // compagno, con profondità e prospettiva compresse dalla camera reale.
-    const e=camera.matrixWorld.elements,L=Math.hypot(e[0],e[2])||1,rx=e[0]/L,rz=e[2]/L;
-    miraX=(ix*rx+iz*rz)/il;miraZ=(-ix*rz+iz*rx)/il;
+    direzioneSulloSchermo(camera,ix,iz,passanteVista);
+    miraX=passanteVista.x/il;miraZ=passanteVista.z/il;
     passanteVista.set(p.x,.2,p.z).project(camera);
   }
   let best=null, bs=-1e9, portiere=null, angoloBest=0, distanzaBest=0;
