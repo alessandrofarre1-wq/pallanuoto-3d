@@ -1,7 +1,7 @@
 // ================= CONTROLLO UMANO =================
-import { MARK, dist } from './costanti.js';
+import { dist } from './costanti.js';
 import { annuncia } from './cronaca.js';
-import { closestTo, pallaVagante, startCut } from './ia.js';
+import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, released } from './input.js';
 import { fightOn, girata } from './lotta.js';
 import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './regole.js';
@@ -11,7 +11,7 @@ import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sc
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
-import { ALZA_TIRA, CARICHE, PRESA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
@@ -206,9 +206,9 @@ export function humanControl(p,dt){
   if(pressed('cmd')){
     if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Taglio',{p:m}); } }
     else if(ball.holder&&ball.holder.team!==p.team){
-      let b=null,bd=1e9;
-      for(const m of p.team.players){ if(m===p||m.excluded||m.isGK||MARK[m.i]===ball.holder.i) continue; const d=dist(m,ball.holder); if(d<bd){bd=d;b=m;} }
-      if(b){ p.team.doubleP=b; p.team.doubleUntil=game.time+3.5; annuncia('avviso','Raddoppio!'); }
+      // v1.30: raddoppia chi marca l'uomo meno pericoloso, non il più vicino (ia.js sceltaRaddoppio); finisce quando la palla cambia mano
+      const b=sceltaRaddoppio(p.team,ball.holder);
+      if(b){ p.team.doubleP=b; p.team.doubleSu=ball.holder; p.team.doubleUntil=game.time+RADDOPPIO.durata; annuncia('avviso','Raddoppio!',{p:b}); }
     }
   }
   if(hasBall){

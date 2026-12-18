@@ -8,7 +8,7 @@ import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
-import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata } from './entrate.js';
+import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
 import { doFake, falloSenzaPalla, foul, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
@@ -17,7 +17,7 @@ import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } fr
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -65,6 +65,9 @@ export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
   // v1.16 (Ale 9/12): il computer non taglia e non blocca durante la transizione (contropiede, che finisce con la squadra schierata)
   if((!p.team.human||game.autoplay)&&p.team.contro)return false;
+  // v1.30 (Ale: «i blocchi che provocano le ammucchiate, di solito non vengono fatti insieme»): uno schema alla volta, niente taglio
+  // con blocco mentre il centro sta ruotando (falso centro)
+  if((!p.team.human||game.autoplay)&&p.team.rotazioneCentro?.possT===game.possT)return false;
   if(p.isGK||p.excluded||p.uscendo||ball.holder===p||!paritaPiena(p.team)||p.team.players.some(q=>q!==p&&q.cut)) return false;
   if(preparato){
     const bl=preparato.bloccante,pt=preparato.punto;
@@ -801,17 +804,67 @@ function rientro(p){
 function aiutoDifensivo(p){
   const t=p.team,st=t.aiutoStato,h=riferimentoPalla(other(t));
   if(p===ctrl||!st?.q||st.p!==p||game.time>st.fino||st.q?.excluded||st.q?.uscendo)return null;
-  if(!h||uomoDi(p)===h||t.doubleP&&game.time<t.doubleUntil&&ball.holder?.team===other(t))return null;
+  if(!h||uomoDi(p)===h||raddoppioAttivo(t))return null;
   const boa=centroAttacco(other(t));
   if(t.players.some(d=>d!==p&&coperturaCambio(d,uomoDi(d),boa,h,uomoDi)))return null;
   return bersaglioAiuto(t,st,h);
+}
+// RADDOPPIO (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
+// l'altro lasciando 2 libero»; RADDOPPIO in taratura.js). Prima raddoppiava il compagno più vicino, chiunque marcasse, e nuotava dritto
+// sulla palla per 3,5 s. Ora raddoppia uno solo: chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla; mai il marcatore
+// del portatore o chi marca il centroboa). Si mette tra la palla e la porta e torna sul suo uomo appena la palla cambia mano.
+export function raddoppioAttivo(t){
+  return !!t.doubleP&&game.time<t.doubleUntil&&ball.holder?.team===other(t)&&(!t.doubleSu||ball.holder===t.doubleSu);
+}
+export function sceltaRaddoppio(t,h){
+  if(!h||h.team===t)return null;
+  const ogx=ownGoalX(t),boa=centroAttacco(other(t));
+  const pericolo=u=>!u||u.excluded?0:clamp((9-Math.hypot(ogx-u.x,u.z))/5,0,1.4)+clamp((6-dist(u,h))/4,0,1)*0.6;
+  let b=null,bs=Infinity;
+  for(const d of t.players){
+    if(d.isGK||d.excluded||d.uscendo||d===ctrl)continue;
+    const u=uomoDi(d);if(u===h||u===boa||dist(d,h)>RADDOPPIO.raggio)continue;
+    const v=pericolo(u)+0.12*dist(d,h);
+    if(v<bs){bs=v;b=d;}
+  }
+  return b;
+}
+function bersaglioRaddoppio(t,p){
+  if(t.doubleP!==p||!raddoppioAttivo(t))return null;
+  const h=ball.holder,ogx=ownGoalX(t),dx=ogx-h.x,dz=-h.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;
+  // il marcatore copre il palo: il raddoppio prende l'altra metà della linea palla-porta
+  const m=t.players.find(d=>d!==p&&!d.excluded&&uomoDi(d)===h);
+  const lato=m?-(Math.sign((m.x-h.x)*-uz+(m.z-h.z)*ux)||1):1, R=RADDOPPIO;
+  return {x:h.x+ux*R.davanti-uz*lato*R.lato,z:h.z+uz*R.davanti+ux*lato*R.lato,sprint:true,deciso:true};
+}
+// MARCATURA CHE ANTICIPA (v1.30, Ale: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi ... se un
+// giocatore in posizione 1 riceve la palla i difensori non devono andargli dietro in scia ma devono tagliare rispetto alla diagonale
+// immaginaria tra l'attaccante e la porta»; MARCATURA in taratura.js). Prima il marcatore puntava dove il suo uomo era un attimo prima
+// (ritardo della Difesa) più 80 cm verso la porta: se l'uomo nuotava verso la porta quel punto restava dietro di lui. Ora, su chi ha
+// la palla, legge anche dove va: visto partire il nuoto (dopo MARCATURA.reazione s) il riferimento è avanti di MARCATURA.lettura s e, se l'uomo porta palla
+// verso la porta, il marcatore punta al punto della diagonale uomo-porta che raggiunge prima di lui (alla stessa distanza da tutti e
+// due); se è già dietro, taglia dentro.
+function riferimentoMarcatura(p,att,ogx,pz){
+  const M2=MARCATURA,conPalla=ball.holder===att,avx=att.vx||0,avz=att.vz||0,av=Math.hypot(avx,avz);
+  // il marcatore vede partire il nuoto del suo uomo dopo «reazione» s (e di nuovo a ogni cambio di direzione); fermo o appena
+  // spostato si marca come prima (muro, tiro da fermo, scene ricollocate)
+  const nuota=conPalla&&av>=M2.verso,dx0=nuota?avx/av:0,dz0=nuota?avz/av:0;
+  if(!nuota||p.letturaUomo!==att||dx0*(p.letturaX||0)+dz0*(p.letturaZ||0)<0.7){p.letturaUomo=nuota?att:null;p.letturaX=dx0;p.letturaZ=dz0;p.letturaDa=game.time;}
+  const legge=nuota&&game.time-p.letturaDa>=M2.reazione,lt=legge?M2.lettura:0;
+  const ax=p.lagX+avx*lt,az=p.lagZ+avz*lt;      // dal riferimento in ritardo della sua Difesa, avanti nel nuoto
+  const gx=ogx-ax,gz=pz-az,gl=Math.hypot(gx,gz)||1,ux=gx/gl,uz=gz/gl;
+  // solo su chi porta palla: chi entra senza palla si segue sul lato porta come prima (MARCATURA in taratura.js)
+  if(!legge||avx*ux+avz*uz<M2.verso)return {ax,az,avanti:0};
+  const rx=p.x-ax,rz=p.z-az,davanti=rx*ux+rz*uz;
+  const t=davanti>0.05?(rx*rx+rz*rz)/(2*davanti):M2.avanti;
+  return {ax,az,avanti:clamp(t,0,Math.min(M2.avanti,Math.max(0,gl-M2.porta)))};
 }
 export function markTarget(p){
   const t=p.team, ogx=ownGoalX(t);
   if(manDown(t)){            // inferiorità reale: in parità ridotta si conservano le marcature vive
     const posto=postiInferiorita(t).get(p); if(posto) return posto;
   }
-  if(t.doubleP===p && game.time<t.doubleUntil && ball.holder && ball.holder.team!==t) return {x:ball.holder.x,z:ball.holder.z,sprint:true};
+  { const r=bersaglioRaddoppio(t,p); if(r) return r; }
   const att=uomoDi(p);
   if(!att||att.excluded) return { x:ogx+t.dir*3.5, z:clamp(ball.z*0.4,-2,2) };
   const boa=centroAttacco(other(t)),cambio=coperturaCambio(p,att,boa,riferimentoPalla(other(t)),uomoDi);
@@ -823,7 +876,7 @@ export function markTarget(p){
   // il difensore reagisce con un piccolo ritardo ai movimenti del suo uomo
   // contro chi ha la palla vicino alla porta ci si mette tra lui e il palo da coprire (muro.js), non tra lui e il centro
   const conPalla=ball.holder===att&&Math.abs(ogx-att.x)<9, pz=conPalla?paloCoperto(att)*GW*0.55:0;
-  const ax=p.lagX, az=p.lagZ, dx=ogx-ax, dz=pz-az, l=Math.hypot(dx,dz)||1;
+  const rif=riferimentoMarcatura(p,att,ogx,pz), ax=rif.ax, az=rif.az, dx=ogx-ax, dz=pz-az, l=Math.hypot(dx,dz)||1;
   let gap = ball.holder===att ? 0.85 : 1.0;
   // zona: ci si stacca verso il centroboa; chi marca il giocatore "lasciato" si stacca di più e resta staccato anche quando
   // quello ha la palla (gli si concede il tiro), gli altri restano più vicini al proprio uomo
@@ -847,6 +900,8 @@ export function markTarget(p){
   // e ci si sposta di 30 cm verso il palo da coprire, così il braccio alzato sta davanti a quella traiettoria
   const sp=conPalla&&!lasc?paloCoperto(att)*0.3:0;
   if(tira) return { x:ax+dx/l*Math.min(gap,0.75), z:az+dz/l*Math.min(gap,0.75)+sp, sprint:true };
+  // l'uomo va verso la porta: si taglia sulla diagonale, nel punto dove si arriva prima di lui (mai in scia)
+  if(rif.avanti>gap) return { x:ax+dx/l*rif.avanti, z:az+dz/l*rif.avanti, sprint:true, deciso:true, nuota:true };
   // MARCATURA SECONDO LA DISTANZA DALLA PALLA (v0.53, richiesta di Ale: «marcatori incollati»): chi marca un attaccante lontano
   // dalla palla si stacca verso la porta e verso il lato della palla, pronto ad aiutare; mano a mano che la palla si avvicina
   // al suo uomo torna a stringere. Tra 5 m (incollato come prima) e 10 m (staccato fino a 1,6 m e 0,4 m verso la palla).
@@ -996,7 +1051,7 @@ export function aiTarget(p){
   const t=p.team;
   if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p) return {x:ball.tx,z:ball.tz,sprint:true};
   const poss = game.possTeam || (ball.lastTeam);
-  if(poss===t) return attackTarget(p);
+  if(poss===t) return spaziaAttacco(p,attackTarget(p));
   if(poss===other(t)){
     const tg=rientro(p)||markTarget(p),a=uomoDi(p);
     // Un entrante che nuota verso la porta non si segue a mezza velocità
@@ -1009,6 +1064,38 @@ export function aiTarget(p){
   }
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo
   return {x:-t.dir*FORM[p.i][0]*0.8, z:KICK_Z[p.i]*t.dir, sprint:true};   // palla contesa: ci si ferma a metà campo
+}
+// ORDINE E SPAZI (v1.30, Ale: «non è possibile che i giocatori si ammucchino sulla palla, nelle partite di pallanuoto c'è ordine ...
+// se non c'è spazio per muoversi non c'è azione. Tutti gli schemi per avere un esito positivo hanno bisogno di spazio»; «i 3 metri vanno
+// bene»; SPAZI in taratura.js). A uomini pari, ad attacco schierato, chi non fa lo schema in corso resta ad almeno SPAZI.portatore m da
+// chi ha la palla: il suo punto d'arrivo si allontana (mai nell'area). Il corpo non si sposta d'ufficio. Restano liberi di avvicinarsi
+// chi la riceve, chi taglia o blocca, chi fa lo schema, chi va in appoggio chiesto, il centroboa (tiene il suo posto) e, se chi ha la
+// palla è il centroboa o è contrastato, il compagno dello scarico. Anche 3 m tra tutti i compagni toglieva passaggi al centroboa
+// (prova attacco-parita: 3-4 su 65-85 contro 10 su 69).
+function liberoDiAvvicinarsi(p,t){
+  if(ball.holder===p||p.cut||ball.state==='flight'&&ball.target===p||fight.active&&(fight.boa===p||fight.def===p))return true;
+  const b=t.blocco;if(b&&b.possT===game.possT&&(b.chi===p||b.entrante===p))return true;
+  const a=t.appoggioChiesto;if(a&&a.chi===p&&a.possT===game.possT&&game.time<=a.fino)return true;
+  return inSchema(p);
+}
+function spaziaAttacco(p,tg){
+  const t=p.team,h=ball.holder;
+  if(!tg||!h||h.team!==t||h===p||p.isGK||p===ctrl||game.possTeam!==t||t.contro||contropiede(t)||!paritaPiena(t)||p===centroAttacco(t)||
+    h===centroAttacco(t)||game.time<(h.pressatoUntil||0)||liberoDiAvvicinarsi(p,t))return tg;
+  const R=SPAZI.portatore,gx=goalX(t);
+  const fuori=(x,z)=>{z=clamp(z,-HW+0.5,HW-0.5);if((gx-x)*t.dir<2.15&&Math.abs(z)<GW+2)x=gx-t.dir*2.15;return [x,z];};
+  const stretto=(x,z)=>Math.hypot(x-h.x,z-h.z)<R-0.02;
+  if(!stretto(tg.x,tg.z))return tg;
+  // si allontana da chi ha la palla lungo la stessa direzione; se il bordo o l'area lo riportano vicino, il punto libero più vicino
+  let dx=tg.x-h.x,dz=tg.z-h.z,d=Math.hypot(dx,dz);
+  if(d<0.05){dx=p.x-h.x;dz=p.z-h.z;d=Math.hypot(dx,dz);if(d<0.05){dx=0;dz=Math.sign(tg.z)||1;d=1;}}
+  let [x,z]=fuori(h.x+dx/d*R,h.z+dz/d*R);
+  for(let r=0.5;r<=4&&stretto(x,z);r+=0.5)for(let i=0;i<16;i++){
+    const [cx,cz]=fuori(tg.x+Math.cos(i*Math.PI/8)*r,tg.z+Math.sin(i*Math.PI/8)*r);
+    if(!stretto(cx,cz)){x=cx;z=cz;break;}
+  }
+  // chi deve allargarsi di più di mezzo metro nuota deciso, non scivola sulle gambe
+  return {...tg,x,z,deciso:tg.deciso||Math.hypot(x-tg.x,z-tg.z)>0.5};
 }
 // ultimo minuto dell'ultimo tempo, sotto di un gol: la squadra del computer attacca in 7 contro 6 con il portiere avanzato
 export function setteControSei(t){

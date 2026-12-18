@@ -4,6 +4,10 @@
 // - a difesa schierata (palla entro 10 m dalla porta, possesso da almeno 4 s): attaccanti entro 7 m senza un difensore entro 2 m
 //   dalla parte della porta («liberi»), di questi quelli entro 5 m; doppie marcature (due difensori entro 1,6 m dallo stesso
 //   attaccante mentre un altro attaccante entro 7 m è libero); tre o più difensori entro 2,5 m dalla palla;
+// - (v1.30) 6v6 schierata, affollamento: giocatori di movimento delle due squadre entro 3 m dalla palla (cinque o più = mucchio),
+//   compagni del portatore entro 3 m, difensori entro 3 m; portatore entro 8 m che nuota verso la porta (oltre 0,5 m/s) con il
+//   difensore più vicino non dalla parte della porta («in scia»); solo con la palla in mano a un attaccante; nei mucchi (4 o più) che cosa succede: palla al centroboa, blocco,
+//   taglio, compagno in appoggio, aiuto o raddoppio della difesa, oppure niente di voluto («altro»);
 // - con la difesa in meno: pali scoperti (attaccante entro 3,2 m dalla linea di porta e a meno di 3,6 m dal centro, nessun
 //   difensore entro 1,5 m) e, con la palla da un lato, quanti difensori stanno dal lato opposto;
 // - entrate (attaccante con `cut`): distanza dal difensore più vicino quando arriva a 4 m dalla porta, ricezioni libere;
@@ -51,6 +55,7 @@ async function partita(k){
     });
     const rot={n:0,ricevute:0,libere:0,scambiati:0}; let rotUltima=null, rotCorrente=null;
     const doppieMot={}, motivi={}, da0=a=>dPorta(A0,a); let A0=null;
+    const aff={t:0,cinque:0,quattro:0,compagni:0,difensori:0,verso:0,scia:0}, perMucchio={}, chiMucchio={};
     const vicino=(p,lista)=>{ let b=null,bd=Infinity; for(const q of lista){ const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<bd){bd=d;b=q;} } return [b,bd]; };
     while(G.state!=='over'&&frame<60*60*80){
       window.__passo(); frame++;
@@ -123,6 +128,37 @@ async function partita(k){
         }
       }
       if(h&&h.team===A&&dif.filter(d=>Math.hypot(d.x-h.x,d.z-h.z)<2.5).length>=3) s.mucchio+=0.1;
+      if(chiave==='6v6'&&h&&h.team===A){
+        const vic=q=>q!==h&&Math.hypot(q.x-palla.x,q.z-palla.z)<3, nc=att.filter(vic).length, nd=dif.filter(vic).length, n=nc+nd+(h?1:0);
+        aff.t+=0.1; aff.compagni+=nc*0.1; aff.difensori+=nd*0.1; if(n>=5) aff.cinque+=0.1; if(n>=4) aff.quattro+=0.1;
+        if(n>=4){
+          const vc=att.filter(vic), vd=dif.filter(vic), bl=A.blocco;
+          const cat=h&&h===H.prova.centroAttacco(A)?'palla al centroboa':bl&&[bl.chi,bl.entrante].some(q=>vc.includes(q)||q===h)?'blocco':
+            vc.some(q=>q.cut)||h?.cut?'taglio':A.appoggioChiesto&&vc.includes(A.appoggioChiesto.chi)?'appoggio chiesto':
+            D.doubleP&&vd.includes(D.doubleP)?'raddoppio':D.aiutoStato&&vd.includes(D.aiutoStato.p)?'aiuto':
+            vc.includes(H.prova.centroAttacco(A))?'centroboa vicino':'altro';
+          perMucchio[cat]=(perMucchio[cat]||0)+0.1;
+          const centro=H.prova.centroAttacco(A),ea=A.entrataAzione;
+          for(const q of vc){
+            const r=q.cut?'att: taglio':bl&&(bl.chi===q||bl.entrante===q)?'att: blocco':A.appoggioChiesto?.chi===q?'att: appoggio':
+              ea&&[ea.entrante,ea.appoggio,ea.uscente].includes(q)?'att: schema':q===centro?'att: centroboa':'att: compagno';
+            chiMucchio[r]=(chiMucchio[r]||0)+0.1;
+          }
+          for(const d of vd){
+            const u=D.accoppiamenti?.uomini?.[d.i];
+            const r=u===h?'dif: marca il portatore':D.aiutoStato?.p===d?'dif: aiuto':u&&Math.hypot(u.x-palla.x,u.z-palla.z)<3?'dif: marca uno vicino':
+              u&&Math.hypot(u.x-palla.x,u.z-palla.z)<4.5?'dif: marca uno a 3-4,5 m':'dif: staccato dal suo uomo';
+            chiMucchio[r]=(chiMucchio[r]||0)+0.1;
+          }
+        }
+        if(h&&h.team===A&&dPorta(A,h)<8){
+          const ux=(gx(A)-h.x)/dPorta(A,h), uz=-h.z/dPorta(A,h);
+          if((h.vx||0)*ux+(h.vz||0)*uz>0.5){
+            aff.verso+=0.1; const [d]=vicino(h,dif);
+            if(d&&dPorta(A,d)>dPorta(A,h)) aff.scia+=0.1;
+          }
+        }
+      }
       if(dif.length<att.length){
         if(att.some(a=>dLinea(A,a)<3.2&&Math.abs(a.z)<3.6&&!dif.some(d=>Math.hypot(d.x-a.x,d.z-a.z)<1.5))) s.paliScoperti+=0.1;
         if(Math.abs(palla.z)>2){ s.latoN++; s.latoDebole+=dif.filter(d=>Math.sign(d.z)===-Math.sign(palla.z)&&Math.abs(d.z)>1).length; }
@@ -135,7 +171,7 @@ async function partita(k){
         const [,dd]=vicino(a,dif); entrate.set(key,dd); entr.n++; entr.dist+=dd; if(dd>1.5) entr.liberi++;
       }
     }
-    return {sit,ricezioni,entr,motivi,rot,doppieMot,score:H.teams.map(t=>t.score)};
+    return {sit,ricezioni,entr,motivi,rot,doppieMot,aff,perMucchio,chiMucchio,score:H.teams.map(t=>t.score)};
   },tempo);
   await pg.close();
   return r;
@@ -172,4 +208,14 @@ console.log('6v6 schierata, liberi entro 5 m (chi / dove sta il suo marcatore), 
 const dm={}; for(const r of tutti) for(const [c,x] of Object.entries(r.doppieMot||{})) dm[c]=(dm[c]||0)+x;
 console.log('6v6 schierata, doppie con un libero (chi è raddoppiato / perché): '+
   Object.entries(dm).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${pc(x,s66)}`).join(' · '));
+const af={}; for(const r of tutti) for(const [c,x] of Object.entries(r.aff||{})) af[c]=(af[c]||0)+x;
+console.log(`6v6 schierata con la palla in mano, affollamento entro 3 m dal portatore: 4 o più giocatori ${pc(af.quattro||0,af.t)}, 5 o più ${pc(af.cinque||0,af.t)}; `+
+  `in media ${(af.compagni/af.t||0).toFixed(2)} compagni del portatore e ${(af.difensori/af.t||0).toFixed(2)} difensori; portatore entro 8 m che nuota verso la porta `+
+  `${pc(af.verso||0,af.t)} del tempo, con il difensore più vicino dietro di lui (in scia) ${pc(af.scia||0,af.verso)}`);
+const pm={}; for(const r of tutti) for(const [c,x] of Object.entries(r.perMucchio||{})) pm[c]=(pm[c]||0)+x;
+console.log('6v6 schierata, mucchi (4 o più entro 3 m) per che cosa succede, quota del tempo schierato: '+
+  Object.entries(pm).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${pc(x,af.t)}`).join(' · '));
+const cm={}; for(const r of tutti) for(const [c,x] of Object.entries(r.chiMucchio||{})) cm[c]=(cm[c]||0)+x;
+console.log('6v6 schierata, chi c\'è nei mucchi oltre al portatore (presenze per secondo di mucchio): '+
+  Object.entries(cm).sort((a,b)=>b[1]-a[1]).map(([c,x])=>`${c} ${(x/Math.max(0.1,af.quattro||0)).toFixed(2)}`).join(' · '));
 if(json) fs.writeFileSync(json,JSON.stringify({partite,tempo,somma,ric,entr,tutti},null,1));

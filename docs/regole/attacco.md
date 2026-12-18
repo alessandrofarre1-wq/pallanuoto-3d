@@ -76,6 +76,16 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   il computer la fa solo con il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`):
   misurata con `strumenti/sonda-schemi-parita.mjs`, quando parte rende molto (circa metà dei possessi in gol contro un quarto senza
   schemi), così la usa la metà delle volte. Prova `npm run schemi-parita`.
+- Ordine e spazi v1.30 (Ale 18/12: «dobbiamo trovare una soluzione definitiva alle ammucchiate ... nelle partite di pallanuoto c'è
+  ordine ... se non c'è spazio per muoversi non c'è azione»; «i blocchi ... di solito non vengono fatti insieme»; «i 3 metri vanno
+  bene»; `SPAZI`, `spaziaAttacco` in `ia.js`, prova `npm run difesa-spazi`). In parità, ad attacco schierato (non in ripartenza), chi
+  non fa lo schema in corso resta ad almeno 3 m da chi ha la palla: il suo punto d'arrivo si allontana dal portatore e, se non basta,
+  si prende il punto libero più vicino (mai nell'area); se deve spostarsi di più di mezzo metro nuota deciso. Possono avvicinarsi chi
+  riceve, chi taglia o blocca, chi fa lo schema (`inSchema` in `entrate.js`), chi va in appoggio chiesto, il centroboa (che resta al
+  suo posto) e tutti quando la palla ce l'ha il centroboa o un compagno pressato (serve l'appoggio vicino). Solo dal portatore: con i
+  3 m anche fra tutti i compagni la palla al centro spariva (prova `attacco-parita`: 3-4 passaggi al centro su 65-85, prima 10 su 69). Uno schema alla volta: già prima un solo taglio con il suo blocco e nessuno
+  schema nuovo durante un'entrata; ora il computer non parte con taglio e blocco nemmeno mentre il centro sta ruotando (falso centro).
+  Il giocatore comandato da Ale non viene mai spostato.
 - Chiamate manuali v0.94: A3→2→5, B3→4→1 (mano/abilità adeguate), C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.
 - La squadra sale per corsie, scaglionata per ruolo: nessuno va tutto sulla palla (richiesta di Ale).
 - Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.
