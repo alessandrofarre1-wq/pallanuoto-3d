@@ -1,3 +1,15 @@
+## v1.29 — marcatura sulla diagonale, raddoppio, spazi in attacco (Ale, 18/12)
+
+- Marcatore che punta dove il suo uomo era un attimo prima (riferimento in ritardo della Difesa) più 0,8-1 m verso la porta: con
+  l'uomo che porta palla verso la porta quel punto restava dietro di lui, in scia → lo legge avanti nel suo nuoto (0,4 s con la
+  palla, 0,15 s senza) e, su chi porta palla verso la porta, taglia sulla diagonale uomo-porta (`MARCATURA`, `riferimentoMarcatura`).
+- Raddoppio di Ale (F, B del controller): il compagno più vicino, chiunque marcasse, nuotava dritto sulla palla per 3,5 s →
+  raddoppia uno solo, chi marca l'uomo meno pericoloso entro 6,5 m (mai il marcatore del portatore o del centroboa), tra la palla e
+  la porta a tenaglia con il marcatore; finisce anche quando la palla cambia mano (`RADDOPPIO`, `sceltaRaddoppio`).
+- In parità gli attaccanti senza compito potevano andare dove li portava il posto o l'appoggio, anche addosso a chi aveva la palla →
+  chi non fa lo schema resta ad almeno 3 m dal portatore e dai compagni (`SPAZI`, `spaziaAttacco`); niente taglio con blocco
+  mentre il centro sta ruotando.
+
 ## v1.28 — portiere sulla palombella, allontanamento dopo il fallo, schemi in parità (Ale, 18/12)
 
 - Palombella non presa trattata come un tiro letto male: corpo e braccio del portiere dalla parte opposta alla palla → verso la palla,
