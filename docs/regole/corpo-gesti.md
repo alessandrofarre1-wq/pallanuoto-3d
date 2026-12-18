@@ -111,6 +111,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   sua altezza o più avanti entro 2 m dalla linea palla-porta; chi insegue da dietro non conta: controfuga, entrata, difensore battuto)
   esce dai pali verso la palla di 1 m più 1,4 m × Uscita (la statistica, da 40 a 99), mai a meno di 1,6 m da chi porta palla; così
   lascia lo spazio alla palombella (circa 12 uscite a partita). Prima stava sempre a 0,7 m dalla linea.
+- Portiere dopo la respinta v1.34 (Ale, 18/12: «Portiere: seconda parata e uscite»; `RESPINTA.portiere` in `chiVaSullaPalla`): sulla
+  palla vagante esce dai pali solo se ci arriva prima dell'attaccante più vicino, con 0,4 m di margine; se no resta in porta, pronto
+  alla seconda parata sul tiro che segue (prima ci andava sempre, se era il più vicino della sua squadra entro 6,5 m). Le uscite su chi
+  è libero verso la porta, misurate senza i rigori (`strumenti/sonda-respinte.mjs`), funzionano: con il tiratore libero da almeno 1 s
+  il portiere è fuori di 1,8 m in media; restano come nella v0.88.
 - Portiere sulla palombella v1.28 (Ale: «sulla palomba il portiere si sposta completamente dalla traiettoria, ma non deve essere
   così»; `parata-portiere.js` `disegnaTentativo`, `lob` nel tentativo): la palombella si vede salire, non c'è un lato da indovinare.
   Quando il sorteggio dice che non ci arriva, corpo e braccio vanno comunque verso la palla e restano corti (lo stesso arrivo ridotto

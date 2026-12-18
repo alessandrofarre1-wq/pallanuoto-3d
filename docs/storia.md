@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.34 — sotto porta: respinta, seconda parata e tap-in](versioni/v134-sotto-porta.md).
+
 - [v1.33 — qualità grafica adattiva su telefono](versioni/v133-qualita-telefono.md).
 
 - [v1.32 — quattro visuali di partita](versioni/v132-visuali-partita.md).

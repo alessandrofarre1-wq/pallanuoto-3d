@@ -1,3 +1,7 @@
+## v1.34 — sotto porta (Claude Code)
+
+Base v1.33. Respinta, seconda parata e tap-in in `RESPINTA` (`taratura.js`), `vaSullaRespinta` e `sullaRespinta` (`ia.js`), presa della respinta in volo (`fisica.js`) e `o.tapIn` in `doShoot`. Per integrare la v1.35: il tap-in è un tiro di polso con `power=0` (10-12 m/s) e `ball.tiroReplay.tipo==='tapin'`, utile per una scritta del replay; le varianti sotto braccio e controtempo del tiro teso non devono cambiarne la forza. Prova `npm run sotto-porta`, sonda `strumenti/sonda-respinte.mjs`. Il caso della boa fronte porta che tiene palla 8 s resta aperto. [Rapporto v1.34](versioni/v134-sotto-porta.md)
+
 ## v1.33 — qualità sul telefono
 
 Base v1.32, PR #114. I livelli grafici si scelgono in Opzioni. Il regolatore è in `src/grafica/qualita.js`. Le prove riproducibili sono `npm run qualita`, `npm run folla` e, dopo la build, `npm run qualita-telefono -- --no-build`. Rimane la verifica della fluidità su telefoni fisici. [Rapporto v1.33](versioni/v133-qualita-telefono.md)

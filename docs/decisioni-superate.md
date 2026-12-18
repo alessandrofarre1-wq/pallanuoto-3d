@@ -1,3 +1,14 @@
+## v1.34 — sotto porta: respinta, seconda parata, tap-in (Ale, 18/12)
+
+- Sul tiro gli attaccanti restavano ai loro posti → i due più vicini alla porta entro 4,5 m vanno davanti alla porta per la
+  respinta (`RESPINTA`, `vaSullaRespinta`).
+- La respinta in volo la poteva prendere solo la difesa (intercetto); l'attacco aspettava che cadesse in acqua → la prende chi le
+  passa a portata di mano, di tutte e due le squadre, tranne l'attaccante sulla palla che sta entrando in porta.
+- Il portiere usciva sulla palla vagante ogni volta che era il più vicino della sua squadra entro 6,5 m → esce solo se arriva prima
+  dell'attaccante più vicino (0,4 m di margine), se no resta in porta per la seconda parata.
+- Chi riprendeva la respinta sotto porta ripartiva con la costruzione (il centroboa escluso dal tiro immediato) → tira subito con una
+  linea verso un palo; entro 2,2 m è un tap-in senza forza verso il lato lontano dal portiere (`sullaRespinta`, `o.tapIn`).
+
 ## v1.33 — qualità su telefono
 
 La v1.32 adattava la risoluzione e legava il riflesso dell’acqua alla soglia di 1,75×. Dalla v1.33 i dettagli di acqua e pubblico hanno tre livelli e Automatica li sceglie in base ai tempi di disegno osservati in partita. In Alta su touch il riflesso dei telai delle porte si calcola nel materiale della vasca. [Rapporto](versioni/v133-qualita-telefono.md)

@@ -186,6 +186,7 @@ export function giveBall(p){
     if(att.human) att.nextDrive=game.time+6+rnd()*4;
   } else if(ball.afterShot){ game.shot=SHOT_RESET; }                  // art. 8.12a
   if(!azioneAperta()) apriAzione(p.team);      // nuova azione: cambio di possesso o rimbalzo ripreso dopo un tiro
+  p.daRespinta=!changed&&ball.afterShot?game.time:-9;      // v1.34 (RESPINTA, ia.js sullaRespinta): respinta ripresa dall'attacco
   ball.afterShot=false;
   if(p.team!==teams[0]) autoSwitch(p);
   if(haOsservatori())emettiSegnale('ball_received',{receiver:snapshotPlayer(p),wasSprint:scattoOsservato,

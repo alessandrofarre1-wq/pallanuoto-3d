@@ -7,7 +7,7 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
@@ -1021,11 +1021,15 @@ function chiVaSullaPalla(){
   let tt=0.35;
   if(ball.state==='flight'){ const g=9.8, vy=ball.vy||0; tt=Math.min(1.3,(vy+Math.sqrt(vy*vy+2*g*Math.max(0,ball.y)))/g); }
   _vag.x=clamp(ball.x+ball.vx*tt*0.8,-12.3,12.3); _vag.z=clamp(ball.z+ball.vz*tt*0.8,-HW+0.3,HW-0.3);
+  // v1.34 (RESPINTA.portiere): il portiere esce dalla porta per la palla vagante solo se ci arriva prima dell'avversario più vicino;
+  // se no resta in porta, pronto alla seconda parata
+  const vicino=t=>Math.min(99,...t.players.filter(q=>!q.isGK&&!q.excluded&&game.time>=q.stunUntil).map(q=>Math.hypot(q.x-_vag.x,q.z-_vag.z)));
   for(const t of teams){
-    const cand=[];
+    const cand=[], avversario=vicino(other(t));
     for(const q of t.players){
       if(q.excluded||game.time<q.stunUntil) continue;
       if(q.isGK && Math.hypot(_vag.x-ownGoalX(t),_vag.z)>6.5) continue;
+      if(q.isGK && Math.hypot(q.x-_vag.x,q.z-_vag.z)>avversario-RESPINTA.portiere) continue;
       cand.push([Math.hypot(q.x-_vag.x,q.z-_vag.z),q]);
     }
     cand.sort((a,b)=>a[0]-b[0]);
@@ -1033,6 +1037,26 @@ function chiVaSullaPalla(){
     if(cand[1] && cand[0][1]===ctrl) _vag.chi.add(cand[1][1]);
   }
   return _vag;
+}
+// SULLA RESPINTA (v1.34, RESPINTA in taratura.js): sul tiro i più vicini alla porta della squadra che tira vanno davanti alla porta,
+// dal loro lato, per la respinta; restano lì finché la palla è vagante. Scelti una volta per tiro.
+const _resp={ chiave:null, t0:-9, chi:new Set() };
+export function vaSullaRespinta(p){
+  const t=p.team, R=RESPINTA, s=ball.shooter;
+  if(!s||s.team!==t||p.isGK||p===s||p===ctrl||p.excluded||p.uscendo) return null;
+  const inVolo=ball.state==='flight'&&ball.daTiro&&ball.kind==='shot';
+  if(inVolo){
+    const t0=game.time-ball.flightT, chiave=s.uid+':'+ball.revisioneTiro;
+    if(_resp.chiave!==chiave||Math.abs(_resp.t0-t0)>0.05){
+      _resp.chiave=chiave; _resp.t0=t0; _resp.chi.clear();
+      const gx=goalX(t);
+      t.players.filter(q=>!q.isGK&&q!==s&&q!==ctrl&&!q.excluded&&!q.uscendo&&Math.hypot(gx-q.x,q.z)<R.raggio)
+        .sort((a,b)=>Math.hypot(gx-a.x,a.z)-Math.hypot(gx-b.x,b.z)).slice(0,R.quanti).forEach(q=>_resp.chi.add(q));
+    }
+  } else if(!(pallaVagante()&&ball.afterShot&&game.time-_resp.t0<R.durata)) return null;
+  if(!_resp.chi.has(p)) return null;
+  const gx=goalX(t);
+  return { x:gx-t.dir*R.davanti, z:clamp(p.z*0.6,-R.lato,R.lato), sprint:true, deciso:true };
 }
 export function aiTarget(p){
   const dopoFallo=targetDopoFallo(p);if(dopoFallo)return dopoFallo;
@@ -1048,6 +1072,7 @@ export function aiTarget(p){
   if(p.isGK && setteControSei(p.team) && game.possTeam===p.team) return { x:goalX(p.team)-p.team.dir*8.6, z:2.6, sprint:true };      // 7 contro 6: il portiere sale a fare il settimo attaccante
   if(pallaVagante()){ const v=chiVaSullaPalla(); if(v.chi.has(p)) return { x:v.x, z:v.z, sprint:true }; }
   if(p.isGK) return gkTarget(p);
+  { const r=vaSullaRespinta(p); if(r) return r; }
   const t=p.team;
   if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p) return {x:ball.tx,z:ball.tz,sprint:true};
   const poss = game.possTeam || (ball.lastTeam);
@@ -1392,6 +1417,19 @@ function cercaFallo(p,piano){
   if(game.time-inizio<SBLOCCO.fallo||d.excluded||dist(p,d)>1.35) return false;
   p.motivoFallo='lascia la palla'; foul(d,p); return true;
 }
+// v1.34 (RESPINTA): ripresa la respinta vicino alla porta si tira subito, prima che il portiere si rimetta; vicinissimo è un tap-in
+function sullaRespinta(p,dGoal){
+  const t=p.team, gx=goalX(t), R=RESPINTA;
+  if(game.time-(p.daRespinta??-9)>R.finestra||dGoal>=R.tiro||ball.holdTime<R.reazione||tiroLiberoVietato(p)||
+    p.pressatoUntil>game.time||game.penalty) return false;
+  if(!laneClear(p,gx,GW*0.6,t,R.corridoio)&&!laneClear(p,gx,-GW*0.6,t,R.corridoio)) return false;
+  p.motivoTiro='respinta';
+  if(dGoal<R.tapIn){ startAct(p,'polso',CARICHE.tocco,()=>doShoot(p,0,false,null,{tapIn:true})); return true; }
+  const k=shotKind(p);
+  if(k!=='shot') startAct(p,k,0.1,()=>doShoot(p,0.7,false,null));
+  else startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.6,false,null,{polso:true}));
+  return true;
+}
 function sottoPorta(p,dGoal,slot){
   const t=p.team, gx=goalX(t), SP=SOTTO_PORTA;
   if(dGoal>=SP.distanza||ball.holdTime<SP.reazione||manUp(t)||slot.unoZero||tiroLiberoVietato(p)||p.pressatoUntil>game.time||
@@ -1430,6 +1468,8 @@ export function aiCarrier(p,dt){
     return;
   }
   if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
+  // v1.34 (RESPINTA): la respinta ripresa sotto porta si tira subito, anche dal centroboa in lotta
+  if((!p.act||p.act.done)&&sullaRespinta(p,Math.hypot(gx-p.x,p.z))){ p.target={x:p.x,z:p.z}; return; }
   if(!manUp(t)&&fight.active&&fight.boa===p){ p.target={x:p.x,z:p.z}; return; }     // il centroboa in lotta decide in boaHold
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);
