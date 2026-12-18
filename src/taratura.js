@@ -184,7 +184,9 @@ export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:1.15, bloccoDurata:3
 // 30% (difesa e portiere ormai piazzati) → pronta 9 → 7 s; le ali sui 2 metri facevano quasi metà dei tiri con il 27% di gol (i
 // tiri frontali il 57%) → sotto «stretto» di apertura (distanza dalla linea di porta divisa per la distanza dalla porta: 1 = di
 // fronte, 0,35 = ala sui 2 metri) non si tira al volo e la voglia si moltiplica per «strettoVoglia»: la palla va a chi vede più porta.
-export const SUPERIORITA={ pronta:7, dopoCambio:1.6, cambioDa:3, libero:8, attesa:8, rampa:4, stretto:0.5, strettoVoglia:0.25 };
+// v1.26 (punto 07): con due uomini in più (6 contro 4) il tiro pulito si cerca dopo «doppia» secondi (non 7) e la voglia di tirare sale
+// da lì: la difesa a quattro non può coprire sei attaccanti e due restano sempre liberi.
+export const SUPERIORITA={ pronta:7, dopoCambio:1.6, cambioDa:3, libero:8, attesa:8, rampa:4, stretto:0.5, strettoVoglia:0.25, doppia:2.5 };
 // RIPARTENZA con la palla a un giocatore di movimento (v0.58): arrivato = sotto questa distanza dal posto non si scatta più;
 // transizione = finché la palla è oltre questi metri dalla porta avversaria i compagni vanno dritti ai loro posti d'attacco scattando
 // (fuori dalla controfuga organizzata). v1.16: tolto d3 (il 3 andava a 7 m), ora il posto d'arrivo è quello dell'attacco schierato.
@@ -271,13 +273,25 @@ export const ERRORE_PASSAGGIO={ base:1.0, pressione:0.8, disteso:0.3, limite:2 }
 // tiene il nuovo uomo per «tieni» secondi (senza queste due regole, 381-650 scambi a squadra per partita: avanti e indietro). Il
 // difensore comandato dal giocatore e chi rallenta il portatore non prendono un uomo nuovo (ma il loro può prenderlo un compagno).
 export const RIENTRO_SCAMBI={ ogni:0.3, schierata:9.2, davanti:1, dietro:2, battuto:1.5, lontano:5, guadagno:3, tieni:2.5 };
+// FALSO CENTRO (v1.26, punto 06 della consegna di Codex): l'attacco mette al centro un non specialista marcato dal difensore più forte,
+// poi lo fa uscire di lato e fa entrare il centroboa vero, che si ritrova un marcatore più debole (entrate.js ruotaCentro). La difesa lo
+// legge dal nuoto: chi lascia il centro (entro «zona» m dal punto del centro, a più di «nuota» m/s in allontanamento) e chi ci entra
+// (entro «zona» m, a più di «nuota» m/s in avvicinamento, non ancora arrivato: oltre «arrivato» m). Se il marcatore forte è ancora a
+// «raggio» m da chi entra (e l'altro a «raggio»+«cedente» da chi esce) i due si scambiano gli uomini in tempo; se la differenza di
+// Difesa tra i due è sotto «divario» non serve. Se è ormai tardi (il centroboa vero è già al centro), niente scambio: il marcatore
+// forte aiuta sul centro per «aiuto» secondi, anche se il suo uomo è appena uscito a 5-7 m. Misure tattiche del gioco, non regolamento.
+export const FALSO_CENTRO={ zona:4.5, nuota:0.35, arrivato:1.0, raggio:2.4, cedente:1.2, divario:6, aiuto:1.6 };
 // v0.93, Ale: consegne a due e un solo aiuto, senza lasciare un secondo uomo
 // pericoloso. Distanze/tempi tattici del gioco (non misure regolamentari).
 // La consegna conserva un guadagno complessivo e protegge soprattutto centro e palla.
 export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libero:2.6, lontano:3.8,
   prende:2.65, rientro:6, davanti:.35, proteggi:5, copre:2.6, copreDietro:1,
   guadagno:1.25, saldo:1, aiutoZona:6.5, latoDebole:5.5, esterno:7.5,
-  alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1 };
+  alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1,
+  // v1.26 (punto 06): chi ha battuto il suo uomo a meno di «sottoPorta» m dalla porta può ricevere l'aiuto anche di chi marca un
+  // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai);
+  // solo contro l'attacco schierato, non mentre arriva in ripartenza
+  sottoPorta:4, esternoUrgente:6.5, vicinoPalla:4 };
 // PASSAGGI (v0.79, Ale: «i passaggi possono essere di due modi: o morbido sull'acqua vicino al compagno (di solito quando il ritmo
 // è più rilassato sul perimetro o quando la si passa al centro boa) oppure alto e teso (di solito durante l'uomo in più o quando si
 // palleggia prima della chiusura dell'azione o per cambiare velocemente area del campo)»).

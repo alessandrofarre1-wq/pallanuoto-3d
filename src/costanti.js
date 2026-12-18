@@ -21,6 +21,11 @@ export const FORM_UP = [null,[2.1,1.75],[2.0,5.4],[2.0,-5.4],[5.2,2.5],[5.2,-2.5
 // Uomo in meno, posizione di partenza: [distanza dalla propria porta, spostamento laterale]. Tre sulla linea dei 2 metri, ciascuno
 // in mezzo tra due dei quattro attaccanti; due davanti ai pali, a metà tra gli attaccanti ai 2 metri e quelli a 5.
 export const DEF_DOWN = [[1.8,0],[3.6,1.6],[3.6,-1.6],[1.9,3.55],[1.9,-3.55]];
+// Doppia inferiorità (v1.26, punto 07): con quattro difensori un quadrato davanti alla porta (due bassi sui pali, due alti davanti ai
+// tiratori dei 5 metri), con tre un triangolo (due bassi e uno alto al centro). Prima la difesa a quattro prendeva i primi quattro posti
+// di quella a cinque e lasciava sempre scoperto il lato sinistro.
+export const DEF_DOWN4 = [[2.0,1.9],[2.0,-1.9],[4.2,1.8],[4.2,-1.8]];
+export const DEF_DOWN3 = [[2.0,1.7],[2.0,-1.7],[4.2,0]];
 export const ATK = ['Arco','Entrata','Incrocio','Palla al boa'], DEFN = ['A uomo','Zona','Pressing','Zona a M'];
 // marcature a uomo per zona di campo: ogni difensore prende l'attaccante che gioca dal suo lato;
 // il punto marca il centroboa (e viceversa)

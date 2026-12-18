@@ -123,6 +123,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   fermo); la squadra del giocatore che non chiama niente parte da sola dopo 2 s con il primo dei suoi schemi che si muove (notifica),
   non se sceglie la base; nei primi 2 s di una fase chi deve spostarsi di più di 0,8 m nuota invece di scivolare. Superiorità
   trasformate 37,8% → 51,3% (16 partite). Prove `npm run uomo` e `npm run uomo-movimento`.
+- Due uomini in più (v1.26, punto 07; `SUPERIORITA.doppia`, `attesaSuperiorita` in `ia.js`): nel 6 contro 4 (e 5 contro 3) il
+  tiro pulito si cerca dopo 2,5 s invece di 7 e la voglia di tirare sale da lì; il resto della superiorità (schemi, posti, ala che
+  non tira al volo) è quello del 6v5.
 - Entrate (`ENTRATA`): il computer, nell'8% delle azioni in parità, manda in entrata un mezzo (lo schema del giocatore resta il
   suo); al massimo un'entrata automatica ogni 12 s; a chi entra la palla arriva solo a meno di 5 m dalla porta e con almeno 1 m di vantaggio
   sul difensore (o 2 m di spazio), e chi riceve così tira subito; con l'uomo in più o in meno l'entrata finisce.

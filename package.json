@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.25.0",
+  "version": "1.26.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -161,6 +161,7 @@
     "telecronaca-voci": "node tests/telecronaca-voci-v121.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
+    "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",
     "installazione": "node tests/installazione-pwa.mjs",
     "icone-pwa": "node strumenti/icone-pwa.mjs",

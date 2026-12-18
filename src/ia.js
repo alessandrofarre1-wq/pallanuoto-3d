@@ -1,6 +1,6 @@
 // ================= IA =================
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
-import { ARBITRO, DEF_DOWN, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
+import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
@@ -24,6 +24,8 @@ export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZI
 export function manUp(t){ return situazioneNumerica(t,other(t)).scarto>0; }
 export function manDown(t){ return situazioneNumerica(t,other(t)).scarto<0; }
 export function paritaPiena(t){ return situazioneNumerica(t,other(t)).paritaPiena; }
+// v1.26 (punto 07): dopo quanti secondi di superiorità si cerca il tiro pulito; con due uomini in più (6v4, 5v3) molto prima
+export function attesaSuperiorita(t){ return situazioneNumerica(t,other(t)).scarto>=2?SUPERIORITA.doppia:SUPERIORITA.pronta; }
 // l'uomo che marca p: di regola quello del ruolo (MARK); dopo un CAMBIO DI MARCATURA su un'entrata («time switching», Nitzkowski e
 // manuale USA Water Polo) i due difensori si scambiano gli uomini per qualche secondo
 export function uomoDi(p){
@@ -635,14 +637,47 @@ export function attackTarget(p){
 export const TRE_TRE={ centro:1.6, daMin:4.2, daMax:7.5, latoMin:3.6, addosso:0.9, dentro:0.6, versoTiratore:0.35, aiuto:0.25 };
 // attacco del computer in superiorità (v0.58): numeri SUPERIORITA in taratura.js
 export const INFERIORITA={ esterno:3.6, largo:3.4, spalle:1.0, stretto:2.3 };
+// doppia inferiorità (v1.26): centro = |z| entro cui la palla ai 5 metri è «al centro» (esce l'alto più vicino); stringe = quanto il
+// basso lontano dalla palla scivola verso il centro; coppia = |z| del basso che resta quando l'altro esce sull'esterno (copre i due
+// pali); esce/fuori = distanza da chi tira ai 5 metri e massimo a cui l'alto esce; affonda = dove torna l'alto con la palla lontana
+export const RIDOTTA={ centro:1.2, stringe:0.6, coppia:0.6, esce:0.95, fuori:5, affonda:3.3 };
+const postiMeno=n=>n>=5?DEF_DOWN:n===4?DEF_DOWN4:DEF_DOWN3;
+// DIFESA IN DOPPIA INFERIORITÀ (v1.26, punto 07 della consegna). Con quattro difensori (6 contro 4, 5 contro 4) il quadrato scivola
+// verso la palla; con tre il triangolo. I bassi stanno sui pali e escono sull'esterno dei 2 metri che ha la palla dalla loro parte
+// (l'altro basso allora si stringe al centro e copre i due pali); gli alti escono sul tiratore dei 5 metri dalla loro parte (al
+// centro esce il più vicino) e tornano verso i pali quando la palla è dall'altra parte. Si concede il tiro più lontano o più
+// angolato, mai il palo dalla parte della palla. Restituisce [distanza dalla propria porta, lato].
+function postoRidotto(t,q,s,h,sciv,ruoli,lay){
+  const ogx=ownGoalX(t), L=Math.sign(s[1]), hx=h?Math.abs(ogx-h.x):9, hz=h?h.z:ball.z, lato=Math.sign(hz||1), R=RIDOTTA;
+  const esterno=!!h&&hx<INFERIORITA.esterno&&Math.abs(hz)>INFERIORITA.largo;
+  if(s[0]<3){
+    if(esterno&&lato===L) return [Math.max(1.4,hx-0.2),hz-L*0.8];      // esce sull'esterno con la palla, tra lui e il palo corto
+    if(esterno) return [1.8,lato*R.coppia];                            // il compagno è uscito: si stringe e copre i due pali
+    return [s[0],s[1]+sciv-(lato===L?0:L*R.stringe)];                  // sul suo palo; con la palla lontana verso il centro
+  }
+  if(h&&hx>4){
+    // palla ai 5 metri o più: esce l'alto dalla parte della palla; al centro il più vicino
+    let mio=lato===L||L===0;
+    if(Math.abs(hz)<R.centro){
+      let b=null,bd=Infinity;
+      for(const [d,j] of ruoli){ if(lay[j][0]<3) continue; const m=Math.hypot(d.x-h.x,d.z-h.z); if(m<bd){ bd=m; b=d; } }
+      mio=b===q;
+    }
+    if(mio) return [Math.min(hx-R.esce,R.fuori),Math.abs(hz)<R.centro?hz*0.85:s[1]+(hz-s[1])*0.7];
+    return [R.affonda,s[1]*0.5+sciv];
+  }
+  // palla vicino alla porta (esterno o pali): gli alti si abbassano davanti ai pali, chi è dalla parte della palla di più
+  return [lato===L?3.0:R.affonda,s[1]*0.8+sciv];
+}
 function postiInferiorita(t){
   if(t.postiT===game.time) return t.posti;
   const ogx=ownGoalX(t),defs=t.players.filter(q=>!q.excluded&&!q.isGK),m=new Map(),h=riferimentoPalla(other(t));
   let ruoli=t.postiAssegnati;
+  const lay=postiMeno(defs.length);
   if(!ruoli||ruoli.size!==defs.length||defs.some(q=>!ruoli.has(q))){
     ruoli=new Map();const liberi=new Set(defs);
-    for(let i=0;i<Math.min(DEF_DOWN.length,defs.length);i++){
-      const s=DEF_DOWN[i],x=ogx+t.dir*s[0];let b=null,bd=Infinity;
+    for(let i=0;i<Math.min(lay.length,defs.length);i++){
+      const s=lay[i],x=ogx+t.dir*s[0];let b=null,bd=Infinity;
       for(const q of liberi){const d=Math.hypot(q.x-x,q.z-s[1]);if(d<bd){b=q;bd=d;}}
       liberi.delete(b);ruoli.set(b,i);
     }
@@ -662,12 +697,14 @@ function postiInferiorita(t){
     .sort((a,b)=>Math.abs(a.z-L*3)-Math.abs(b.z-L*3))[0]||null;
   // chi dei due esce sul 6 quando ha la palla: il più vicino a lui
   let suCentro=null;
-  if(centro5&&h===centro5){ let bd=Infinity; for(const [q,i] of ruoli){ if(DEF_DOWN[i][0]<3) continue; const d=Math.hypot(q.x-h.x,q.z-h.z); if(d<bd){ bd=d; suCentro=q; } } }
+  if(centro5&&h===centro5&&lay===DEF_DOWN){ let bd=Infinity; for(const [q,i] of ruoli){ if(lay[i][0]<3) continue; const d=Math.hypot(q.x-h.x,q.z-h.z); if(d<bd){ bd=d; suCentro=q; } } }
   for(const [q,i] of ruoli){
-    const s=DEF_DOWN[i];
+    const s=lay[i];
     let x=s[0], z=s[1]+sciv;
-    if(i!==0) q.copreLungo=null;
-    if(Math.abs(s[1])>3&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
+    if(i!==0||lay!==DEF_DOWN) q.copreLungo=null;
+    if(lay!==DEF_DOWN){
+      [x,z]=postoRidotto(t,q,s,h,sciv,ruoli,lay);
+    }else if(Math.abs(s[1])>3&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
       // palla all'esterno dei 2 metri dalla sua parte: esce sul suo uomo tra lui e il palo corto (con il portiere)
       x=Math.max(1.4,Math.abs(ogx-h.x)-0.2); z=h.z-Math.sign(h.z)*0.8;
     }else if(s[0]>3&&centro5&&lato5(Math.sign(s[1]))){
@@ -1379,7 +1416,9 @@ export function aiCarrier(p,dt){
   // v0.58 (video di Ale, finale olimpica 2024: 3 passaggi in circa 6 s e tiro dopo il passaggio lungo che cambia lato, gol a circa
   // 15 s dall'inizio della superiorità; nel gioco le superiorità duravano circa 7 s): si tira presto solo subito dopo un cambio di lato
   const dopoCambioSup=manUp(t)&&p.ricevutoCambio&&game.time-(p.ricevutoT||-9)<SUPERIORITA.dopoCambio&&tempoSup>SUPERIORITA.cambioDa;
-  const supPronta=!manUp(t)||tempoSup>SUPERIORITA.pronta||dopoCambioSup;
+  // v1.26 (punto 07): con due uomini in più (6v4, 5v3) ci sono sempre due liberi: si cerca il tiro molto prima (SUPERIORITA.doppia)
+  const prontaSup=attesaSuperiorita(t), doppiaSup=manUp(t)&&prontaSup<SUPERIORITA.pronta;
+  const supPronta=!manUp(t)||tempoSup>prontaSup||dopoCambioSup;
   const costr=inCostruzione(t);
   // v0.64: il tiro subito dopo la ricezione è sicuro solo nella controfuga vera (con l'uomo in più); nella ripartenza alla pari si
   // decide come in parità
@@ -1477,7 +1516,7 @@ export function aiCarrier(p,dt){
     const quick=manUp(t)&&az&&az.tipo==='superiorita'&&az.quickOk&&game.time-az.t0<3&&press>2.4&&lane&&dGoal<6.5;
     const attesaPari=piano.recupera?piano.costruzione:piano.pari?Math.min(PAZIENZA[0],piano.costruzione+3):PAZIENZA[0];
     const sotto=dGoal<SOTTO_PORTA.distanza&&centroAttacco(t)!==p;      // v1.20: sotto porta niente costruzione
-    const pazienza = quick||sotto ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>SUPERIORITA.libero)?1:clamp((tempoSup-SUPERIORITA.attesa)/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
+    const pazienza = quick||sotto ? 1 : manUp(t) ? (dopoCambioSup||(libero&&tempoSup>(doppiaSup?prontaSup:SUPERIORITA.libero))?1:clamp((tempoSup-(doppiaSup?prontaSup:SUPERIORITA.attesa))/SUPERIORITA.rampa,0,1)) : davanti===0 ? 1 : libero ? (costr&&dGoal>COSTRUZIONE.vicino?COSTRUZIONE.libero:1) : clamp(((piano.recupera||piano.pari?piano.eta:SHOT_CLOCK-game.shot)-attesaPari)/PAZIENZA[1],0,1);
     // con l'uomo in più l'esterno, che ha poco angolo, tira di rado: cerca l'uomo al palo o chi sta ai 5 metri
     // v0.65: sotto SUPERIORITA.stretto la voglia scende ancora (SUPERIORITA.strettoVoglia) e la palla gira verso chi vede più porta
     const angolo = manUp(t) ? clamp(Math.abs(gx-p.x)/Math.max(0.1,dGoal)*2,0.15,1)*(strettoSup?SUPERIORITA.strettoVoglia:1) : 1;

@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.26 — difesa e superiorità: falso centro, centroboa battuto, 6 contro 4](versioni/v126-difesa-superiorita.md).
+
 - [v1.25 — luce, acqua e finiture della piscina](versioni/v125-grafica-vasca.md).
 
 - **v1.24** (Codex, 14/12/2026): regia della telecronaca dopo la prova di Ale: urgenze, esiti chiari, cadenza e analisi utili. [Rapporto](versioni/v124-telecronaca-naturale.md)

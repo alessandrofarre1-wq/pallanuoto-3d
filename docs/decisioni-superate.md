@@ -1,3 +1,15 @@
+## v1.26 — difesa e superiorità (punti 06 e 07 della consegna)
+
+- Difesa con due uomini in meno sui primi quattro (o tre) posti della difesa a cinque (`DEF_DOWN`), con le stesse regole di
+  scivolamento → posti propri: quadrato con quattro (`DEF_DOWN4`), triangolo con tre (`DEF_DOWN3`), mosso da `postoRidotto`. Con i
+  primi quattro posti mancava sempre quello del palo e dell'ala sinistri: con la palla all'ala sinistra era libero chi la aveva.
+- Attacco con due uomini in più con gli stessi tempi del 6 contro 5 (tiro pulito dai 7 s, voglia piena da 12 s) → tiro pulito
+  dai 2,5 s e voglia che sale da lì (`SUPERIORITA.doppia`).
+- Aiuto sul pericolo urgente solo da chi marca un uomo oltre 7,5 m dalla porta, un'ala larga lontana o il lasciato dalla zona →
+  sul centroboa battuto (a meno di 4 m) aiuta anche chi marca un tiratore oltre 6,5 m e ad almeno 4 m dalla palla (il punto), contro l'attacco schierato.
+- Falso centro senza risposta della difesa (scambio solo se il marcatore era superato, aiuto solo sul centro ricevibile) → lettura
+  dal nuoto: scambio in tempo o aiuto del marcatore forte se tardi (`FALSO_CENTRO`).
+
 ## v1.24 — qualità editoriale e tempi delle chiamate
 
 Catalogo interamente equivalente e “tanti testi diversi” come prova di naturalezza → curazione esplicita separata per ID, qualità distinta da copertura. Passaggi nominali/generici con cadenze indipendenti → budget comune, nome globale12s. Nome al posto della parata → esito comprensibile. Solo gol interrompe A → anche azione urgente interrompe la descrizione ordinaria; risveglio fuori dal callback fisico, senza attendere due tick. Candidato sempre freddo possibile sul tiro brevissimo → eccezione al solo rilascio per chiamata breve locale pronta, senza allungare TTL. Bonus automatico a shot.* → fatto utile/tema fresco, non mano da sola; B evita ripetere il fatto appena detto da A nella stessa catena. Taglio immediato anche dell’ultima sillaba di “Tira!” → coda breve massimo220ms, poi gol senza pausa ordinaria. Falli ordinari tardivi → scadenza1,2s; annunci di cambi/rientri durante replay → focus all’analisi; massimo vantaggio tecnico sull’1–0 → minimo2reti reali. L'audit v123 non dimostrava l'eliminazione di tutta la prosa burocratica. [Audit](telecronaca/audit-regia-v124.md).

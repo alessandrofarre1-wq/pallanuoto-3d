@@ -2,11 +2,11 @@
 
 Gioco di pallanuoto 3D nel browser, «una sorta di FIFA per la pallanuoto», giocato soprattutto da iPhone in orizzontale con i
 comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore agonista, non programmatore: spiega in italiano
-semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; chiedi conferma prima di cambiamenti grossi di
+semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
-`docs/README.md` indicizza storia, archivi, decisioni superate, rapporti per versione, riferimenti, proposte e passaggi fra Codex e Claude Code.
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.26). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+`docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
@@ -42,9 +42,9 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di t
 ## Mappa del codice (`src/`)
 - Partita e regole: `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`.
-- Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli del gioco li importano e riesportano con lo stesso nome).
+- Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
-- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `lotta.js` (centroboa), `centroboa.js`,
+- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`. Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
@@ -52,11 +52,11 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di t
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
   (primo piano ed esultanze), `dintorni.js`, `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
-- Telecronaca (v1.01): `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
+- Telecronaca: `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
   `dati-sorgente/telecronaca/`), documenti in `docs/telecronaca/`, clip in `public/audio/`.
 - Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/bandiere.js`.
 
-## Regole in vigore (sintesi; il testo completo è nel file indicato)
+## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
   fermo), menu anche in verticale; margini sicuri per notch e Safari. Regia TV unica (rigore di Ale: la porta), ritmo unico.
@@ -81,7 +81,6 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di t
   `RIGORE_ARCADE`): levetta = mirino, TIRO tenuto stringe l'anello, si rilascia stretto; in porta TIRO è TUFFO.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E/4 schemi A/B/C/P
   (Q in difesa: emergenza sulla boa); R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
-  Resto della tastiera e del gamepad nella v1.22.
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
 - Stile libero a testa alta, palla spinta davanti alla testa; da fermi corpo inclinato, in nuotata orizzontale con onda; alzata in
   0,25 s; transizioni continue; bicicletta da fermi; corpi e palla non si compenetrano; gambe mai fuori dall'acqua; stanchezza al
@@ -109,11 +108,12 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di t
   muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P contro il pressing; blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro e un
   compagno gli va incontro, poi tira o passa (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
-  scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m.
+  scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s (v1.26).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
   pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`, v1.17).
+  Falso centro: scambio in tempo o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo (v1.26).
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
   espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
@@ -134,4 +134,4 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.25). **Prima di t
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
 
 ## Stato e prossimi passi
-Lista unica: `docs/proposte/lista-completa.md`. Main v1.24/PR107 unita; v1.25 cura la grafica. Finte, I/J, 06/07 e rifiniture restano nel backlog di Claude. Ale prova il Backbone.
+Lista unica: `docs/proposte/lista-completa.md`. v1.26: 06/07. Finte (Codex), I/J e rifiniture nel backlog. Ale prova il Backbone.

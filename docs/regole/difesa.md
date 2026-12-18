@@ -9,6 +9,17 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Movimento difensivo v0.93: rientro e M dal posto dell’avversario assegnato, non dal vecchio indice del difensore. Uscente escluso dal rallentamento, incarico mantenuto brevemente se resta utile. Chi segue un avversario che nuota verso la porta usa il nuoto pieno anche a bersaglio vicino, e recupera in sprint se superato; nessun aumento di velocità. Nei movimenti tranquilli resta lo scivolamento.
 - Accoppiamenti iniziali da `MARK`, con il marcatore specialista sul centro effettivo; consegne per identità conservate finché si riorganizza la difesa, senza ritorno automatico dopo5s in gioco vivo. Quando le regole ricollocano le squadre dopo gol/time-out o a inizio tempo, si ricostruiscono posti, marcature, riferimenti e memoria del cambio; nessun reset sui recuperi vivi. Pressing, zona e M scelgono chi lasciare sul perimetro usando i posti attuali. Un aiuto tardivo sul taglio può coprire temporaneamente a M o raddoppiare, conservando la scelta persistente del giocatore.
 - Cambio volante AVVERSARIO (`difesa-cambi.js`): il difensore non segue l’uscente verso la panchina. Copre palla-centroboa/porta; due coperture si dividono centro e lato debole. Il sostituto si marca quando è davvero rientrato nella zona d’attacco (entro10,5m dalla porta), anche dopo la fine del percorso visuale. Pressing ripreso se selezionato, zona conservata; mai spostamenti del difensore comandato dal giocatore.
+- Falso centro (v1.26, punto 06 della consegna; `FALSO_CENTRO` in `taratura.js`, `falsoCentro` in `difesa-coordinata.js`, prova
+  `npm run difesa-numeri`): quando dal centro esce un non specialista marcato dal difensore più forte ed entra il centroboa vero
+  marcato da uno più debole (almeno 6 punti di Difesa in meno), la difesa lo legge dal nuoto dei due attaccanti, non dalle intenzioni
+  dell'attacco. Se il forte è ancora entro 2,4 m da chi entra (e il debole entro 3,6 m da chi esce) i due si scambiano gli uomini; se
+  è tardi niente scambio: il forte aiuta sul centro a M per 1,6 s, appena il suo uomo è uscito oltre i 5 m dalla porta (mai lasciato
+  libero sotto porta). Su un taglio qualunque o sull'uscita del centroboa vero il marcatore della boa non la lascia.
+- Centroboa battuto (v1.26, punto 06; `DIFESA_COORDINATA.sottoPorta/esternoUrgente/vicinoPalla`): chi ha battuto il suo uomo a meno
+  di 4 m dalla porta riceve il raddoppio anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
+  palla né sia entro 4 m da lei: meglio concedere un tiro da fuori. Solo contro l'attacco schierato: mentre l'attacco arriva in
+  ripartenza il punto sta ancora nuotando verso il suo posto e non si lascia. Prima aiutava solo chi marcava un uomo oltre 7,5 m, quindi quasi
+  mai il punto (a 7 m): nella sonda il centroboa restava libero sotto porta, con il marcatore dietro, per il 6% del tempo schierato.
 - Muro: braccio dalla parte del palo coperto in parità; con l'uomo in meno braccio a specchio del braccio di tiro e centrale tra i
   pali sul palo lungo; contro il 3-3 i due davanti ai pali stanno a metà tra il loro tiratore e il 6 e saltano su chi ha palla.
 - Difesa di emergenza sul centroboa (v1.17, spunto C di Ale, `emergenza-boa.js`, prova `npm run tattica-campo`): la difesa della
@@ -18,3 +29,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   pressing, ha superato l'anticipo ed è servibile (a uomo e a zona il marcatore sta dietro per scelta: lì conta solo la palla al
   centro). Toccato (o Q, croce su), vale fino al cambio di possesso o all'inizio del tempo, poi si torna alla difesa scelta; dalla
   zona a M di emergenza si riparte comunque in controfuga. Finché non si tocca è solo lettura: le partite del computer non cambiano.
+- Due uomini in meno (v1.26, punto 07; `DEF_DOWN4`, `DEF_DOWN3` in `costanti.js`, `RIDOTTA` e `postoRidotto` in `ia.js`, prova
+  `npm run difesa-numeri`): con quattro difensori un quadrato davanti alla porta (due bassi ai 2 m davanti ai pali, due alti a
+  4,2 m) che scivola verso la palla. Palla all'esterno dei 2 metri: il basso di quel lato esce su di lei, l'altro copre i due pali.
+  Palla ai 5 metri: esce l'alto di quel lato (al centro il più vicino), l'altro affonda a 3,3 m. Con tre difensori un triangolo (due
+  bassi, uno alto). Prima la difesa a quattro usava i primi quattro posti di quella a cinque e lasciava sempre scoperto il lato
+  sinistro, anche chi aveva la palla all'ala.

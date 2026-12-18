@@ -13,7 +13,7 @@ function carica(file,nomi,confini){
     .replace(/\bexport (?=(?:function|const|let|class)\b)/g,'');
   return vm.runInNewContext(`(function(){${sorgente}\nreturn {${nomi.join(',')}};})()`,confini,{filename:file+'.js'});
 }
-const C=carica('costanti',['FORM','FORM_UP','MARK','DEF_DOWN','GW','HW','clamp','dist'],{window:{}});
+const C=carica('costanti',['FORM','FORM_UP','MARK','DEF_DOWN','DEF_DOWN3','DEF_DOWN4','GW','HW','clamp','dist'],{window:{}});
 const Q=carica('schemi',['schemaSquadra','numeroPosizione','SCHEMI_PRESET'],C);
 const U=carica('uomo-in-piu',['postiUomo','postiUomoDi','ePalo','perimetroUomo','avanzaUomo','avviaUomo',
   'SCELTI_COMPUTER','trova','scelti'],{...C,...taratura});
