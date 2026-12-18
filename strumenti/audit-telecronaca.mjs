@@ -39,7 +39,8 @@ function rules(events, availability, facts, references, note = '') {
   }
 }
 
-// Sono contratti semantici da soddisfare nell'adattatore futuro, NON hook già installati.
+// Contratti sul commit 3cb4bee (v1.00), usati per riprodurre il catalogo v1.01.
+// Per il supporto introdotto in v1.35 a goal_under_arm e shot_timing_disruption, vedi docs/regole/telecronaca.md.
 rules('match_start', 'derived', 'period.isFirst|sprint.firstPossessionResolved', 'src/regole.js:119|src/regole.js:150', 'Attendere il primo possesso, non il solo avvio del gioco.');
 rules('sprint_won', 'derived', 'sprint.possessionWinnerConfirmed|period.openingSprint', 'src/regole.js:150');
 rules('pass', 'derived', 'pass.receptionConfirmed|pass.sameSequenceIdentity', 'src/tiri.js:337|src/regole.js:135', 'Non confondere lancio, destinatario previsto e presa riuscita.');
@@ -495,6 +496,7 @@ const detailRows = audited.map(e => {
 const md = `# Audit testuale della telecronaca v0.15\n\n` +
   `Originale: \`${path.relative(ROOT, SOURCE)}\`, SHA-256 \`${sha}\`, ${bytes.length} byte. **Originale conservato integralmente.** Base del codice: main \`3cb4bee\` (v1.00).\n\n` +
   `Riproduzione senza rete, browser, audio o dipendenze nuove: \`node strumenti/audit-telecronaca.mjs --out docs/telecronaca\`. Il comando rigenera questi tre rapporti; hash inatteso o schema incompleto interrompono il lavoro. Nessuna modifica a src o mapping.\n\n` +
+  `Aggiornamento v1.35. Il motore osserva ora il gol sotto il braccio e il rilascio fuori ritmo. Le due righe di questo audit descrivono il commit v1.00. [Fatti di gioco e copertura delle registrazioni](../regole/telecronaca.md#gesti-di-tiro-e-racconto-del-gol).\n\n` +
   `## Risultato e limiti\n\n` +
   `${summary.entries} frasi, ${summary.events} eventi e ${summary.sources} fonti. ${summary.schemaProblems} problemi di placeholder; ${summary.modes.allow || 0} frasi **allow**, ${summary.modes.guarded || 0} **guarded**, ${summary.modes.disabled || 0} **disabled**. ${summary.exactDuplicateGroups} gruppi di duplicati esatti (${summary.exactDuplicateEntries} frasi), ${summary.normalizedDuplicateGroups} gruppi dopo normalizzazione (${summary.normalizedDuplicateEntries} frasi) e ${summary.quasiSemanticCandidatePairs} coppie candidate quasi semantiche.\n\n` +
   `Controlli deterministici su tutte le 798 frasi e lettura semantica assistita dell’intero testo; ${summary.explicitSemanticOverrides} ID hanno osservazioni specifiche esplicite. **Nessuna revisione umana indipendente e nessuna verifica audio.** Le 15 origini in sottotitoli non verificano voce, emozione, pause, pronuncia o durata; includono highlight ed estratti. ${summary.entriesWithoutSourceIndex} frasi non hanno source_index e ${summary.entriesWithApproximateTimestamp} hanno solo timestamp indicativo. Nessuna fonte è trattata come istruzione eseguibile.\n\n` +

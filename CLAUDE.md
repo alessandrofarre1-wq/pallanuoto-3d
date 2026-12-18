@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.33). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.35, con v1.34 assegnata a Claude). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -66,7 +66,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.33). **Prima di t
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
-- Replay del gol 10,6 s saltabile: rete, esultanza, tre riprese a mondo fermo (TV, tiro, porta).
+- Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. Seguono le tre riprese TV, tiro e porta.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
@@ -87,6 +87,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.33). **Prima di t
 - Tiro 20-25 m/s, frusta 166-189 ms, gomito alto, mancini allo specchio; posa Plask di Ale per tiro standard e tenuta (bacino al
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
+- Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato.
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; 2–3 gesti per atleta, nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
@@ -124,7 +125,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.33). **Prima di t
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
-  Ale; dintorni anonimi, sette esultanze e 14 corpi completi. v1.31: spalti illuminati, reazioni per settore, ombre
+  Ale; dintorni anonimi, sette esultanze del marcatore, due del portiere e 14 corpi completi. v1.31: spalti illuminati, reazioni per settore, ombre
   degli atleti sulle piastrelle e caustiche dalle increspature. v1.33: Opzioni → Qualità grafica, Automatica iniziale oppure Fluida,
   Bilanciata, Alta. In Automatica acqua e tribune cambiano a gioco fermo. Su touch i riflessi si calcolano nel materiale dell’acqua.
 ### Telecronaca (`docs/regole/telecronaca.md`)

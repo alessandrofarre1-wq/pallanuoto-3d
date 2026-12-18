@@ -14,3 +14,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ### Orientamento nelle visuali di gioco (v1.32)
 
 Touch, tastiera e controller muovono il giocatore secondo la camera visibile. PASSA sceglie fra i compagni nella direzione indicata sullo schermo anche quando si prepara lo scarico prima di ricevere. Sul rigore la levetta sposta il mirino direttamente sulla porta.
+
+## Controtempo e sotto braccio
+
+Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentare la breve sospensione e la frusta fuori ritmo. La mira può cercare il lato che il portiere lascia mentre scivola. Vicino alla porta un tiro ordinario può passare nel varco sotto l’avambraccio alzato. La scheda Comandi spiega le letture nel dettaglio «i» del tiro, comune a telefono, tastiera e controller.

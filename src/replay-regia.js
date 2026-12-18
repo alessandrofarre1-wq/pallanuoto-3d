@@ -5,7 +5,7 @@
 import { game } from './stato.js';
 import { resetInput } from './input.js';
 import { attivaRiproduzioneReplay, generazioneReplay, interrompiReplay, richiediSaltoReplay, statoReplay, TEMPI_REPLAY } from './replay.js';
-import { aggiornaReplay, lampoReplay, mostraReplay, nascondiReplay, registraSalto, siglaReplay } from './replay-ui.js';
+import { aggiornaReplay, indicaAutoreGol, lampoReplay, mostraReplay, nascondiReplay, registraSalto, siglaReplay } from './replay-ui.js';
 import { azzeraArchivioReplay, disegnaClipReplay, preparaClipReplay, registraFotogrammaReplay, ripreseReplay, svuotaArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 import { disegnaEsultanza, preparaAltaDefinizione, preparaEsultanza } from './grafica/esultanza-vista.js';
 
@@ -22,7 +22,7 @@ export function chiudiPresentazioneReplay(){
 
 // Per le prove: cosa sta mostrando la regia del gol in questo momento
 export function statoPresentazioneReplay(){
-  return corrente?{id:corrente.id,clip:!!corrente.clip,esultanza:!!corrente.esultanza,primoPiano:corrente.primoPiano,altaDefinizione:!!corrente.esultanza?.hd,
+  return corrente?{id:corrente.id,clip:!!corrente.clip,esultanza:!!corrente.esultanza,primoPiano:corrente.primoPiano,altaDefinizione:!!corrente.esultanza?.hd,portiere:!!corrente.esultanza?.p.isGK,
     replay:corrente.replay,passo:corrente.passo,mostrata:corrente.mostrata,sigle:corrente.sigle}:null;
 }
 
@@ -51,9 +51,12 @@ export function presentaReplay(draw,now){
   if(s.fase==='diretta'){
     if(corrente.clip&&!(corrente.sigle&1)&&s.eta>=TEMPI_REPLAY.diretta-SIGLA_REPLAY){ corrente.sigle|=1; siglaReplay(); }
     const k=(s.eta-TEMPI_REPLAY.gol)/(TEMPI_REPLAY.diretta-TEMPI_REPLAY.gol);
-    if(corrente.esultanza&&disegnaEsultanza(corrente.esultanza,k,draw)){ corrente.primoPiano=true; return true; }
-    // il marcatore è uscito con un cambio immediato: si torna alla diretta TV, con lo stesso lampo degli stacchi
-    if(corrente.primoPiano) lampoReplay();
+    if(corrente.esultanza&&disegnaEsultanza(corrente.esultanza,k,draw)){
+      if(!corrente.primoPiano && corrente.esultanza.p.isGK) indicaAutoreGol(s.info,true);
+      corrente.primoPiano=true; return true;
+    }
+    // Il soggetto è uscito durante la ripresa: si torna alla diretta TV.
+    if(corrente.primoPiano){ indicaAutoreGol(s.info,false); lampoReplay(); }
     corrente.esultanza=null; corrente.primoPiano=false;
     return false;
   }

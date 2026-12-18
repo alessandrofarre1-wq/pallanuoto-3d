@@ -1,3 +1,8 @@
+## v1.35 — tiro sotto braccio, controtempo ed esultanze secondo il gol
+
+- Prima l'identità del marcatore e il numero del gol bastavano a scegliere fra tutte e sette le esultanze. Ora il punteggio dopo la rete e il tempo residuo determinano il repertorio. Le due clip del portiere accantonate nella v1.04 entrano nei pareggi e nei sorpassi degli ultimi 30 s del quarto tempo.
+- L'espressione «sotto braccio» indica il braccio alzato del portiere. La chiamata della telecronaca richiede l'attraversamento effettivo sotto il suo braccio, dalla spalla alla mano. Per «controtempo» valgono sia il tiro sul lato lasciato libero o sulla ricaduta del portiere, sia il tiro fuori ritmo dopo una breve sospensione della carica.
+
 ## v1.33 — qualità su telefono
 
 La v1.32 adattava la risoluzione e legava il riflesso dell’acqua alla soglia di 1,75×. Dalla v1.33 i dettagli di acqua e pubblico hanno tre livelli e Automatica li sceglie in base ai tempi di disegno osservati in partita. In Alta su touch il riflesso dei telai delle porte si calcola nel materiale della vasca. [Rapporto](versioni/v133-qualita-telefono.md)

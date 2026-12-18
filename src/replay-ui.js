@@ -6,7 +6,9 @@
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 
-const FIRME = new Set(['BEDUINA', 'SCHIZZO', 'COLONNELLO', 'ROVESCIATA', 'SCIARPA', 'TIRO DA FUORI', 'RIGORE', 'GOL']);
+import { firmeReplay } from './replay-firme.js';
+
+const BADGE_GOL = { decisivo: 'VANTAGGIO', pareggio: 'PAREGGIO', ampioVantaggio: 'ALLUNGO' };
 let ui = null, visibile = false, salto = null, saltoRichiesto = false, focusPrima = null;
 let avanzamento = -1, ripresa = '', sigla = null;
 
@@ -74,6 +76,14 @@ function creaUI() {
   return ui;
 }
 
+// La fascia identifica sempre l'autore della rete, anche quando si inquadra la reazione del portiere.
+export function indicaAutoreGol(info, sulPortiere) {
+  const nome = String(info.nome || '');
+  const testo = sulPortiere ? (nome ? `Gol di ${nome}` : `Gol ${info.squadra}`) : nome;
+  ui.Nome.textContent = testo;
+  ui.Nome.title = testo;
+}
+
 // info: { squadra (marcatore), numero, nome, firma, casa, ospite, punteggio, avversaria }.
 // firma deve essere il gesto registrato sul tiro; in sua assenza compare soltanto GOL.
 // modo: 'replay' (predefinito) o 'gol' (esultanza dal vivo); riprese: [{inizio}] per le tacche della barra.
@@ -83,7 +93,7 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   const gol = modo === 'gol';
   u.el.dataset.modo = gol ? 'gol' : 'replay';
   u.el.setAttribute('aria-label', gol ? 'Gol' : 'Replay del gol');
-  u.Badge.textContent = gol ? 'GOL' : 'REPLAY';
+  u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : 'REPLAY';
   ripresa = ''; u.Ripresa.textContent = '';
   u.tacche.forEach((t, i) => {
     const inizio = Number(riprese?.[i + 1]?.inizio);
@@ -99,9 +109,8 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   u.Bandiera.innerHTML = /^[A-Z]{3}$/.test(squadra) ? bandiera(squadra, 'replay-bandiera') : '';
   u.Nazione.textContent = squadra;
   u.Numero.textContent = info.numero == null || info.numero === '' ? '' : '#' + info.numero;
-  u.Nome.textContent = String(info.nome || '');
-  u.Nome.title = String(info.nome || '');
-  u.Firma.textContent = FIRME.has(firma) ? firma : 'GOL';
+  indicaAutoreGol(info, false);
+  u.Firma.textContent = firmeReplay.has(firma) ? firma : 'GOL';
   u.el.dataset.firma = u.Firma.textContent;
   saltoRichiesto = false;
   visibile = true;

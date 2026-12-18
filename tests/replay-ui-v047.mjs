@@ -112,7 +112,7 @@ try {
   assert.equal(await page.locator('#replayNome').getAttribute('title'), nomeHtml);
   assert.equal(await page.locator('#replayNome img, #replayNome b').count(), 0, 'nessun elemento creato dal nome');
   assert.equal(await page.evaluate(() => !!window.__nomeHtml), false);
-  for (const firma of ['BEDUINA', 'SCHIZZO', 'COLONNELLO', 'ROVESCIATA', 'SCIARPA', 'TIRO DA FUORI', 'RIGORE', 'GOL']) {
+  for (const firma of ['BEDUINA', 'SCHIZZO', 'COLONNELLO', 'ROVESCIATA', 'SCIARPA', 'SOTTO BRACCIO', 'CONTROTEMPO', 'TIRO DA FUORI', 'RIGORE', 'GOL']) {
     await mostra({ ...info, firma: ' ' + firma.toLowerCase() + ' ' });
     assert.equal(await page.locator('#replayFirma').textContent(), firma, 'riconoscimento della firma registrata: ' + firma);
   }
