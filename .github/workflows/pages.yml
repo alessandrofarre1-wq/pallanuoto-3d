@@ -96,6 +96,7 @@ jobs:
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri
       - run: npm run contatto-portiere
+      - run: npm run palombella-portiere
       - run: npm run traiettorie
       - run: npm run tiro-visuale
       - run: npm run rig-mani
@@ -217,6 +218,7 @@ jobs:
       - run: npm run nuoto -- --no-build
       - run: npm run nuoto-coerente -- --no-build
       - run: npm run gioco-fermo -- --no-build
+      - run: npm run fallo-dorso -- --no-build
       - run: npm run orientamento -- --no-build
       - run: npm run fisica-palla -- --no-build
       - run: npm run sezione1 -- --no-build
@@ -255,6 +257,7 @@ jobs:
       - run: npm run tattica -- --no-build
       - run: npm run boa-fronte
       - run: npm run chiamate-attacco
+      - run: npm run schemi-parita
       - run: npm run servizio-boa
       - run: npm run entrate -- --no-build
       - run: npm run entrate-integrazione -- --no-build

@@ -1,6 +1,6 @@
-## v1.27 — Finte
+## v1.29 — Finte
 
-Basata sulla v1.26 di Claude (PR #109). Repertorio personale, muro e gesto del tiro sono descritti nel [rapporto v1.27](versioni/v127-finte.md). Restano i comandi I/J e la prova sul telefono.
+Riallineata alla v1.28 di Claude (PR #111). Repertorio personale, muro e gesto del tiro sono descritti nel [rapporto v1.29](versioni/v129-finte.md). Restano i comandi I/J e la prova sul telefono.
 
 ## v1.25 — grafica della vasca
 

@@ -45,7 +45,7 @@ try{
       for(const team of S.teams){Q.applicaSchema(team,Q.copiaSchema('arco'));
         Object.assign(team,{human:false,accoppiamenti:null,occupantiAttacco:null,entrataAzione:null,rotazioneCentro:null,preparaEntrata:null,entrataDopo:Infinity,
           schemaStato:null,contro:null,coda:[],cambio:null,prossimoControllo:Infinity,timeouts:0,adattamentoEntrata:null,scambio:null,appoggioChiesto:null,
-          vuoleTimeout:false,atkPlay:0,nextDrive:Infinity,cross:false});}
+          vuoleTimeout:false,atkPlay:0,nextDrive:Infinity,cross:false,giroSchemi:0});}      // v1.28: ogni scena è il primo possesso (schemaInRotazione)
       for(const p of S.allPlayers)Object.assign(p,{vx:0,vz:0,fx:p.team.dir,fz:0,act:null,charging:false,chargeT:0,excluded:false,uscendo:false,freeThrow:false,
         girata:null,turnedUntil:0,pressatoUntil:0,pressatoDa:null,stunUntil:0,cut:null,appoggio:null,tackleCD:9,colpi:[],rientro:null,lunge:0,stamina:1,
         sblocco:null,motivoTiro:null,motivoFallo:null,pressatoDal:null,ricevutoPassaggio:false,decideT:0.3,reazioneT:0});

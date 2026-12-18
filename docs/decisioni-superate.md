@@ -1,3 +1,15 @@
+## v1.28 — portiere sulla palombella, allontanamento dopo il fallo, schemi in parità (Ale, 18/12)
+
+- Palombella non presa trattata come un tiro letto male: corpo e braccio del portiere dalla parte opposta alla palla → verso la palla,
+  con il braccio corto (`parata-portiere.js`, `lob`). Sui tiri tesi l'errore di lato resta.
+- Chi ha fatto fallo marcando chi ha la palla si allontanava a stile libero, di spalle alla palla → arretra sempre con la bicicletta
+  guardando la palla, disegnato in dorso seduto (`targetDopoFallo` `indietro`, `arretraDopoFallo`).
+- Chiamate in parità A, B, C e P, tutte quelle possibili sempre visibili (tre o quattro bottoni) → sei chiamate (in più U uscita del
+  centro e T taglio dell'ala), al massimo tre alla volta a rotazione; Q/W/E e la croce del controller chiamano le tre mostrate, non più
+  A/B/C fissi (`chiamateInRotazione`).
+- Computer contro il pressing: primo schema sempre taglio con il passaggio o blocco → giro solito, uscita del centro (solo con il
+  suo centroboa anticipato), taglio dell'ala (`schemaInRotazione`).
+
 ## v1.26 — difesa e superiorità (punti 06 e 07 della consegna)
 
 - Difesa con due uomini in meno sui primi quattro (o tre) posti della difesa a cinque (`DEF_DOWN`), con le stesse regole di
@@ -862,6 +874,6 @@ Prove, campione finale, fasi e limiti nel [rapporto v0.71](versioni/v071-portier
 
 Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniforme di pelle/cuffia/costume, le quote del pelo d’acqua indipendenti tra shader e le corsie disegnate da nove piani sopra il fondo. Il cielo a striscia verticale della v1.00 usa ora la fascia libera dell’atlante panoramico. L’arena aggiunge attributi di ombra e una maschera statica ai buffer geometrici della v0.96.
 
-### v1.27 — repertorio delle finte
+### v1.29 — repertorio delle finte
 
 La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.

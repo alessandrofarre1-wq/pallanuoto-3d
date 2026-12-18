@@ -30,7 +30,8 @@ try{
       Object.assign(G,{state:'play',time:200+ ++n*20,possT:192+n*20,possTeam:t,autoplay:true,period:1,clock:180,shot:24,passaggi:2,penalty:null,rigoriFinali:null});t.dir=dir;o.dir=-dir;
       for(const team of S.teams){
         Q.applicaSchema(team,Q.copiaSchema('arco'));E.resetDisposizioneTattica(team);
-        Object.assign(team,{human:false,contro:null,coda:[],cambio:null,timeouts:0,prossimoControllo:Infinity,schemiPossesso:null,
+        // v1.28: giroSchemi azzerato, ogni scena è il primo possesso della partita (entrate.js schemaInRotazione)
+        Object.assign(team,{human:false,contro:null,coda:[],cambio:null,timeouts:0,prossimoControllo:Infinity,schemiPossesso:null,giroSchemi:0,
           schemaStato:{possT:G.possT,schema:team.schema,next:Infinity,entrata:0},doubleP:null,doubleUntil:0,postiT:-1,rallT:-1,fugaFino:0});
       }
       o.defPlay=difesa;

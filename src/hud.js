@@ -175,7 +175,6 @@ function aggiornaChiamate(){
   const el=$('chiamateAttacco');if(!el)return;
   const opzioni=offertaChiamate(teams[0]);
   const visibile=opzioni.length>0;
-  el.classList.toggle('quattro',opzioni.length===4);
   el.hidden=!visibile;
   document.body.classList.toggle('chiamate-visibili',visibile);
   const stato=$('tCambi')?.dataset.stato;

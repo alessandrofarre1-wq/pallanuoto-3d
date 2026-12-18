@@ -265,6 +265,16 @@ const DORSO_CHIAVI=['hip','chest','head','mR','mL'];
 // spalle, testa; le mani seguono le spalle e, senza gesto, la remata larga del dorso disegnato. computePose e le giunture del gioco
 // (J, p.ballW) restano quelle di prima (la regione POSE è protetta dai test): qui si usano le stesse formule del dorso e, nel dorso
 // del gioco, quelle della posa verticale del giocatore libero; quando il gioco ha già spento il dorso la posa verticale si ricava da T.
+// v1.28 (Ale: «chi fa fallo si allontana in dorso seduto, senza staccare gli occhi dalla palla»): mentre chi ha fatto fallo arretra
+// guardando la palla (regole.js targetDopoFallo) il corpo disegnato va nel dorso di attesa, anche vicino a chi ha la palla, dove il
+// gioco tiene la posa di marcatura, se si allontana davvero dalla vittima; fermo, torna verticale in DORSO_VISTA.uscita s.
+function arretraDopoFallo(p){
+  const a=p.allontanaFallo, v=a?.vittima;
+  if(!v||p.excluded||p.isGK||game.time>a.fino) return 0;
+  const dx=p.x-v.x, dz=p.z-v.z, L=Math.hypot(dx,dz)||1, via=((p.vx||0)*dx+(p.vz||0)*dz)/L, fronte=(p.fx*dx+p.fz*dz)/L;
+  // il dorso cresce con la distanza (pieno da 0,9 m): le gambe che vanno avanti non finiscono tra quelle di chi ha subito il fallo
+  return via>0.12&&fronte<0.3?clamp((L-0.55)/0.35,0,1):0;
+}
 function dorsoVista(p,T,dt,t){
   const hold=ball.holder===p, act=hold&&p.act?.done?null:p.act, th=!!(act||p.charging);
   const dg=T.dorso||0, e=T.oriz||0, q=1-e, bob=Math.sin(t*2.2+p.uid)*0.02, eg=t*5.5+p.uid;
@@ -274,7 +284,7 @@ function dorsoVista(p,T,dt,t){
     presa=ease(clamp(1-Math.hypot(bx,bz)/(vel*0.45),0,1));
     pallaL=[(bx*p.fx+bz*p.fz)/VIS, ball.y/VIS, (-bx*p.fz+bz*p.fx)/VIS];
   }
-  const dPrima=p.dorsoVista??dg, dVoluto=dg*(1-presa);
+  const dPrima=p.dorsoVista??dg, dVoluto=Math.max(dg*(1-presa),th||hold?0:arretraDopoFallo(p));
   const dv=dVoluto>=dPrima?Math.min(dVoluto,dPrima+dt/DORSO_VISTA.entrata):Math.max(dVoluto,dPrima-dt/DORSO_VISTA.uscita);
   p.dorsoVista=dv;
   if(Math.abs(dv-dg)<=1e-4) return null;

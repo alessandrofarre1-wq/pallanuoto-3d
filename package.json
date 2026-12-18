@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.27.0",
+  "version": "1.29.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -162,6 +162,9 @@
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
+    "palombella-portiere": "node tests/palombella-portiere-v128.mjs",
+    "fallo-dorso": "node tests/fallo-dorso-v128.mjs",
+    "schemi-parita": "node tests/schemi-parita-v128.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",
     "installazione": "node tests/installazione-pwa.mjs",
     "icone-pwa": "node strumenti/icone-pwa.mjs",
