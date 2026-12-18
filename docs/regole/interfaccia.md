@@ -29,7 +29,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   2° tempo»); dalla pausa lo apre «Statistiche». Non si apre nelle partite del computer da solo (`menuTempiAttivo`).
 - Energia del selezionato: «#N Cognome», barra e percentuale sempre visibili durante il gioco (v0.78, richiesta di Ale; riquadro su telefono 170 px, iPhone piccoli 152); posto/ruolo e statistiche restano temporanei. Vale in attacco e difesa, senza mostrare un pannello grande permanente.
 - Replay del gol v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto
-  tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): 10,6 s, saltabili dall'esultanza in poi.
+  tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): si può saltare dall'esultanza in poi.
+  v1.35: sul pareggio negli ultimi 10 s del quarto tempo la camera mostra il proprio portiere e la fascia indica «Gol di» con il nome del marcatore.
   Rete in diretta 0,6 s; esultanza dal vivo fino a 2,4 s (dentro i 2,6 s regolamentari del gol: il mondo continua) in primo piano a
   pelo d'acqua davanti al viso del marcatore, che esulta con una delle sette esultanze registrate (v1.04, sotto in Grafica; niente
   primo piano se è stato sostituito o a partita finita); replay a mondo fermo di

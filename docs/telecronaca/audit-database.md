@@ -4,6 +4,8 @@ Originale: `dati-sorgente/telecronaca/waterpolo7_telecronaca_v015.json`, SHA-256
 
 Riproduzione senza rete, browser, audio o dipendenze nuove: `node strumenti/audit-telecronaca.mjs --out docs/telecronaca`. Il comando rigenera questi tre rapporti; hash inatteso o schema incompleto interrompono il lavoro. Nessuna modifica a src o mapping.
 
+Aggiornamento v1.35. Il motore osserva ora il gol sotto il braccio e il rilascio fuori ritmo. Le due righe di questo audit descrivono il commit v1.00. [Fatti di gioco e copertura delle registrazioni](../regole/telecronaca.md#gesti-di-tiro-e-racconto-del-gol).
+
 ## Risultato e limiti
 
 798 frasi, 174 eventi e 15 fonti. 0 problemi di placeholder; 73 frasi **allow**, 666 **guarded**, 59 **disabled**. 0 gruppi di duplicati esatti (0 frasi), 1 gruppi dopo normalizzazione (2 frasi) e 84 coppie candidate quasi semantiche.

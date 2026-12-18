@@ -1,6 +1,7 @@
 import { datiGolReplay, segnalaGolReplay } from './replay.js';
 import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
-import { snapshotPlayer } from './telecronaca/contesto.js';
+import { dettaglioGolTecnico, snapshotPlayer } from './telecronaca/contesto.js';
+import { confermaSottoBraccio } from './varianti-tiro.js';
 // ================= REGOLE / FASI =================
 import { CONTRO, attackTarget, chiLasciare, chiamaUomo, manUp, markTarget, scegliDifesa, setteControSei, uomoDi } from './ia.js';
 import { siglaUomo } from './uomo-in-piu.js';
@@ -460,7 +461,9 @@ export function goalScored(t){
   if(ball.shooter&&ball.shooter.team===t&&ball.shooter.scheda) ball.shooter.scheda.gol=(ball.shooter.scheda.gol||0)+1;      // gol del giocatore (panchina)
   // parziale: tre gol subiti di fila fanno chiamare il time-out all'allenatore del computer
   { const sub=other(t); t.parzialeSubito=0; sub.parzialeSubito=(sub.parzialeSubito||0)+1; if(sub.parzialeSubito>=3) sub.vuoleTimeout=true; }
-  annuncia('gol','Gol',{p:ball.shooter,squadra:t});
+  // Anche l'ultimo passo, con il portiere sulla linea, può contenere l'attraversamento.
+  if(ball.inRete&&ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
+  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t)});
   ball.state='dead';      // la palla prosegue fino in fondo alla rete (fisica.js)
   const conceding=other(t);
   deadBall(2.6,()=>{

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
+import { applicaCurazione } from '../src/telecronaca/editoriale.js';
+import { resolvePhrase } from '../src/telecronaca/selettore.js';
 import { createCommentaryAdapter } from '../src/telecronaca/adapter.js';
-import { snapshotMatch, snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
+import { dettaglioGolTecnico, snapshotMatch, snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
 import { ascoltaSegnali, emettiSegnale, haOsservatori } from '../src/telecronaca/segnali.js';
 
 let cases=0;
@@ -124,6 +128,67 @@ check('serie usa il proprio punteggio senza qualificatori del quarto periodo',f=
   assert.equal(goal.variables.score,'3 a 2');assert.ok(goal.facts.includes('one_goal_gap'));
   for(const fact of ['late_game','final_period','period.isFinalRegulation','two_goal_gap'])assert.equal(goal.facts.includes(fact),false,fact);
   assert.deepEqual(goal.context.score,[7,7],'il contesto mantiene distinto il punteggio regolamentare');
+});
+check('sotto braccio richiede passaggio reale e rete della stessa azione',f=>{
+  const t=f.teams[0],p=t.players[1],fatto='trajectory.ballPassedBelowActualGoalkeeperArm';
+  f.ball.varianteTiro='sottoBraccio'; f.shot(p);
+  assert(!f.events.at(-1).facts.includes(fatto),'mirare sotto il braccio non basta');
+  t.score++; f.native('gol','Gol',p);
+  assert(!f.events.at(-1).facts.includes(fatto));
+  assert.equal(dettaglioGolTecnico(f.ball,t),'');
+  f.ball.varianteTiro=null;  // un tiro teso può trovare il varco anche senza averlo mirato
+  f.shot(p); f.ball.inRete=true; f.ball.sottoBraccioConfermato=true;
+  t.score++; f.native('gol','Gol',p);
+  const gol=f.events.at(-1);
+  assert(gol.facts.includes(fatto)); assert(gol.alternativeTypes.includes('goal_under_arm'));
+  assert.equal(dettaglioGolTecnico(f.ball,t),'Trova lo spazio sotto il braccio del portiere!');
+  assert.equal(dettaglioGolTecnico(f.ball,f.teams[1]),'');
+  f.game.state='stop'; f.replay={id:5,fase:'replay'}; f.adapter.poll();
+  assert(f.events.at(-1).facts.includes(fatto));
+  assert.equal(f.events.at(-1).chainId,gol.chainId);
+});
+
+check('una deviazione successiva non diventa un gol sotto braccio',f=>{
+  const t=f.teams[0],p=t.players[1];
+  f.ball.varianteTiro='sottoBraccio'; f.shot(p);
+  f.ball.inRete=true; f.ball.sottoBraccioConfermato=true; f.ball.kind='rebound';
+  f.ball.toccoPortiere=true; t.score++; f.native('gol','Gol',p);
+  assert(!f.events.at(-1).alternativeTypes.includes('goal_under_arm'));
+  assert.equal(dettaglioGolTecnico(f.ball,t),'');
+});
+
+check('controtempo di ritmo distinto dal lato lasciato e dalla ricaduta',f=>{
+  const t=f.teams[0],p=t.players[1];
+  for(const [variante,fatto] of [
+    ['controtempoLato','shot.intoSideKeeperIsLeavingAtRelease'],
+    ['controtempoRicaduta','shot.duringKeeperDescentAfterFeint'],
+    ['controtempoRitmo','gesture.actualPauseThenRestartMeasured'],
+  ]){
+    f.ball.varianteTiro=variante; f.shot(p);
+    const rilascio=f.events.at(-1);
+    assert(rilascio.facts.includes(fatto));
+    assert.equal(rilascio.facts.includes('gesture.sameShotSequence'),variante==='controtempoRitmo');
+    assert([rilascio.type,...rilascio.alternativeTypes].includes('shot'),'resta disponibile la chiamata audio del tiro');
+    assert.equal(rilascio.type==='shot_timing_disruption',variante==='controtempoRitmo');
+  }
+  f.shot(p,{rigore:true});
+  assert.equal(f.events.at(-1).facts.includes('gesture.actualPauseThenRestartMeasured'),false);
+});
+const [catalog,manifest]=await Promise.all(['frasi-audio-v123','audio-v123'].map(async nome=>
+  JSON.parse(await readFile(new URL('../src/telecronaca/dati/'+nome+'.json',import.meta.url),'utf8'))));
+const registrate=applicaCurazione(catalogoPartita({catalog,manifest,teams:[]}).phrases);
+check('le due azioni conservano una frase registrata con il suo testo e le sue guardie',f=>{
+  const t=f.teams[0],p=t.players[1];
+  f.ball.varianteTiro='controtempoRitmo'; f.shot(p);
+  const tiro=registrate.find(p=>p.id==='w7v104_shot_play_by_play_001');
+  assert.deepEqual(resolvePhrase(tiro,f.events.at(-1)),{ok:true,text:'Tira!'});
+  f.ball.varianteTiro=null; f.shot(p);
+  f.ball.sottoBraccioConfermato=true; f.ball.inRete=true; t.score++; f.native('gol','Gol',p);
+  const gol=f.events.at(-1);
+  assert(gol.alternativeTypes.includes('goal_under_arm'));
+  const rete=registrate.find(p=>p.id==='goal_471');
+  assert.deepEqual(resolvePhrase(rete,gol),{ok:true,text:'Pallone in fondo alla rete!'});
+  assert.equal(resolvePhrase(rete,{...gol,facts:[]}).ok,false);
 });
 const off=ascoltaSegnali(()=>{throw new Error('test');});
 assert.doesNotThrow(()=>emettiSegnale('test',{}));off();assert.equal(haOsservatori(),false);

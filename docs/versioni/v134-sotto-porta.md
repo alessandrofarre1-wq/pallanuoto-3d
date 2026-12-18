@@ -1,6 +1,6 @@
 # v1.34 — sotto porta: respinta, seconda parata e tap-in
 
-- **Richiesta** (Ale, 18/12, dalle rifiniture su casi veri): «Portiere: seconda parata e uscite. Tiri nuovi: tap-in». Esultanze secondo il gol, tiro sotto braccio e controtempo li fa Codex (PR della v1.35).
+- **Richiesta** (Ale, 18/12, dalle rifiniture su casi veri): «Portiere: seconda parata e uscite. Tiri nuovi: tap-in». Esultanze secondo il gol, tiro sotto braccio e controtempo li ha fatti Codex nella v1.35, già in main: la PR resta v1.34 come concordato e la versione resta 1.35.0; il tap-in non prende le varianti del tiro teso.
 - **Respinta**: sul tiro i due attaccanti più vicini alla porta entro 4,5 m vanno davanti alla porta, a 1,6 m dalla linea; la respinta in volo la prende chi le passa a portata di mano, anche l'attacco (prima solo la difesa), mai sulla palla che sta entrando in porta (`RESPINTA`).
 - **Portiere**: sulla palla vagante esce solo se ci arriva prima dell'attaccante più vicino, se no resta in porta per la seconda parata. Le uscite su chi è libero verso la porta, misurate senza i rigori, funzionano (fuori di 1,8 m in media): restano come prima.
 - **Seconda conclusione e tap-in**: chi riprende la respinta entro 4,5 m con una linea verso un palo tira subito (palla via in 0,4-0,55 s), anche il centroboa in lotta; entro 2,2 m è un tap-in: tocco senza forza (10-12 m/s) verso il lato lontano dal portiere. Anche il giocatore di Ale: TIRO toccato o tenuto mentre arriva la respinta o il passaggio.

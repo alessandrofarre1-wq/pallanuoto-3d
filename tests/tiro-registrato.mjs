@@ -48,6 +48,24 @@ for(const manoS of [false,true])for(const carica of [0,.3,.7,1]){
   const normal=palmLocal[side].clone().applyQuaternion(get(targetHand).getWorldQuaternion(new THREE.Quaternion())).normalize(),expected=new THREE.Vector3(0,1,0).applyQuaternion(hq);
   maxPalmError=Math.max(maxPalmError,1-normal.dot(expected));assert.ok(normal.dot(expected)>.995,'palmo calibrato sul modello, senza inversioni');
  }
+ if(carica===1){
+  const atto={kind:'shot',t:0,wind:.24,frusta:.18,arrestoCarica:.12};
+  p.charging=false;p.act=atto;
+  const mano=C.ossa[manoS?'manoS':'manoD'],orientamenti=new Map();
+  let ultimoTempo=dati.source.loadEnd;
+  for(let i=0;i<=78;i++){
+   atto.t=i/100;atto.done=i>=42;
+   applicaTiroRegistrato(R,p,T,J,{gameTime:2+atto.t,hold:!atto.done,carica:1,caricaIngresso:1},.01);
+   assert.ok(s.tempo>=ultimoTempo-1e-8,'il braccio percorre la clip in avanti');
+   ultimoTempo=s.tempo;
+   if([12,22,23,24,42].includes(i))orientamenti.set(i,mano.getWorldQuaternion(new THREE.Quaternion()));
+   if(i===42)assert.ok(Math.abs(s.tempo-dati.source.releaseAnchor)<1e-7,'fotogramma registrato di rilascio sincrono');
+  }
+  assert.ok(orientamenti.get(12).angleTo(orientamenti.get(22))>.07,'la mano accenna il tiro prima di frenare');
+  assert.ok(orientamenti.get(22).angleTo(orientamenti.get(24))<1e-5,'arresto reale della mano registrata');
+  assert.ok(orientamenti.get(24).angleTo(orientamenti.get(42))>.4,'frusta dopo l’arresto');
+  assert.ok(Math.abs(s.tempo-dati.source.end)<1e-7,'accompagnamento fino all’ultimo fotogramma della clip');
+ }
 }
 for(let f=0;f<1000;f++){campionaPosaRegistrata(dati.source.start+(dati.source.end-dati.source.start)*f/999,pose);for(const q of pose)assert.ok(Number.isFinite(q.w)&&Math.abs(q.length()-1)<1e-6);}
 console.log('PASS tiro completo: 52 ossa, modello intatto, piedi e palmi D/S fedeli alle pose; errori '+JSON.stringify({maxFootError,maxPalmError}));

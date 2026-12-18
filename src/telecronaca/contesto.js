@@ -1,3 +1,6 @@
+import { passatoSottoBraccio } from '../replay-firme.js';
+export { dettaglioGolTecnico } from '../replay-firme.js';
+
 // Snapshot JSON piccoli e indipendenti da Three/DOM. Non conservano riferimenti
 // ai corpi riutilizzati dalle sostituzioni o alle statistiche mutabili.
 const finite=(n,fallback=0)=>Number.isFinite(n)?n:fallback;
@@ -23,6 +26,8 @@ export function snapshotShot(ball){
     replay.tipo,replay.distanza,replay.rigore,replay.tiroX,replay.tiroZ]):null;
   return frozen({revision:ball.revisioneTiro??null,releaseKey,type:replay?.tipo||null,
     penalty:!!(replay?.rigore||ball.rigore),distance:finite(replay?.distanza,null),
+    variant:replay&&ball.daTiro&&!ball.rigore&&!replay.rigore?ball.varianteTiro||null:null,
+    underRaisedArm:passatoSottoBraccio(ball),
     lob:!!ball.lob,skip:!!ball.rimbalzo,bounced:ball.skipped===true,actionType:ball.tipoTiro||null,
     goalkeeperDisplacement:finite(ball.gkFuoriPosto,null),
     goalkeeperTouch:ball.toccoPortiere===true,defenderTouch:ball.toccoDifesa!=null&&ball.toccoPortiere===false,

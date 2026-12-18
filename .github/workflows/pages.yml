@@ -98,6 +98,7 @@ jobs:
       - run: npm run difesa-spazi
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
+      - run: npm run gol-tiri-regole
       - run: npm run traiettorie
       - run: npm run tiro-visuale
       - run: npm run rig-mani
@@ -182,6 +183,7 @@ jobs:
       - run: npm run scatto-inizio
       - run: npm run dimensioni-palla -- --salva=tests/screenshot/dimensioni-v072.json --foto=tests/screenshot/dimensioni-v072
       - run: npm run regia-tiro -- --no-build
+      - run: npm run gol-tiri-contesto -- --no-build
       - run: npm run gesti-fluidi
       - run: npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json
       - run: npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json
