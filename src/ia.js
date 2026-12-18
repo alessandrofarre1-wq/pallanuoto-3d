@@ -844,9 +844,12 @@ function bersaglioRaddoppio(t,p){
 // dove va: il riferimento è avanti di MARCATURA.lettura s nel suo nuoto (letto con lo stesso ritardo) e, se l'uomo va verso la porta, il marcatore punta al punto
 // della diagonale uomo-porta che raggiunge prima di lui (alla stessa distanza da tutti e due); se è già dietro, taglia dentro.
 function riferimentoMarcatura(p,att,ogx,pz){
-  const vx=p.lagVX||0,vz=p.lagVZ||0,M2=MARCATURA,lt=ball.holder===att?M2.lettura:M2.letturaSenzaPalla,ax=p.lagX+vx*lt,az=p.lagZ+vz*lt;      // nuoto letto in ritardo (partita.js)
+  const vx=p.lagVX||0,vz=p.lagVZ||0,M2=MARCATURA,conPalla=ball.holder===att,lt=conPalla?M2.lettura:M2.letturaSenzaPalla;
+  const ax=p.lagX+vx*lt,az=p.lagZ+vz*lt;      // nuoto letto in ritardo (partita.js)
   const gx=ogx-ax,gz=pz-az,gl=Math.hypot(gx,gz)||1,ux=gx/gl,uz=gz/gl;
-  if(vx*ux+vz*uz<M2.verso)return {ax,az,avanti:0};
+  // il taglio sulla diagonale è su chi porta palla verso la porta; chi entra senza palla si segue sul lato porta come prima, così
+  // un'entrata fatta bene può ancora guadagnare mezzo corpo (con il taglio anche su di lui le entrate ricevute passavano da 50 a 16)
+  if(!conPalla||vx*ux+vz*uz<M2.verso)return {ax,az,avanti:0};
   const rx=p.x-ax,rz=p.z-az,davanti=rx*ux+rz*uz;
   const t=davanti>0.05?(rx*rx+rz*rz)/(2*davanti):M2.avanti;
   return {ax,az,avanti:clamp(t,0,Math.min(M2.avanti,Math.max(0,gl-M2.porta)))};

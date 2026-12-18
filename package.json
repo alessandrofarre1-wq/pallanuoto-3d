@@ -162,6 +162,7 @@
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
+    "difesa-spazi": "node tests/difesa-spazi-v129.mjs",
     "palombella-portiere": "node tests/palombella-portiere-v128.mjs",
     "fallo-dorso": "node tests/fallo-dorso-v128.mjs",
     "schemi-parita": "node tests/schemi-parita-v128.mjs",

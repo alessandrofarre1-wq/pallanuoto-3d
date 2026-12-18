@@ -51,7 +51,8 @@ const dRetta=(q,a,gx)=>{const dx=gx-a.x,dz=-a.z,l=Math.hypot(dx,dz);return Math.
 
 // 1. Diagonale. L'attaccante in posizione 2 con la palla nuota verso la porta a 1,6 m/s (il suo marcatore lo legge in ritardo, come
 // in partita); il marcatore è finito dietro di lui. Prima il punto d'arrivo era l'uomo in ritardo più 0,8 m: inseguiva in scia. Ora va
-// sulla diagonale uomo-porta, più vicino alla porta dell'uomo. Fermo, resta la marcatura di prima (tra l'uomo e la porta).
+// sulla diagonale uomo-porta, più vicino alla porta dell'uomo. Senza palla lo legge meno avanti e resta sul suo lato porta. Fermo,
+// resta la marcatura di prima (tra l'uomo e la porta).
 for(const dir of [1,-1])for(const conPalla of [true,false]){
   const {t,ball,A,gx,marcatore}=scena(dir,conPalla?2:4),a=t.players[2],d=marcatore(a);
   const ux=(gx-a.x)/dGoal(a,gx),uz=-a.z/dGoal(a,gx);
@@ -62,7 +63,9 @@ for(const dir of [1,-1])for(const conPalla of [true,false]){
   const m=A.markTarget(d),caso=`${conPalla?'con':'senza'} palla, verso ${dir}`;
   assert.ok(dGoal(m,gx)<dGoal(a,gx)-0.5,`diagonale ${caso}: il marcatore va più vicino alla porta dell'uomo (${dGoal(m,gx).toFixed(2)} contro ${dGoal(a,gx).toFixed(2)})`);
   assert.ok(dRetta(m,a,gx)<(conPalla?1:0.35),`diagonale ${caso}: il punto è sulla linea uomo-porta (${dRetta(m,a,gx).toFixed(2)} m)`);
-  assert.ok(m.sprint&&m.deciso,`diagonale ${caso}: ci va nuotando deciso`);
+  if(conPalla)assert.ok(m.sprint&&m.deciso,`diagonale ${caso}: ci va nuotando deciso`);
+  // senza palla niente taglio lungo: resta sul lato porta del suo uomo (un'entrata fatta bene può ancora guadagnare mezzo corpo)
+  else assert.ok(!m.nuota&&Math.hypot(m.x-a.x,m.z-a.z)<1.3,`entrata senza palla ${caso}: marcatura sul lato porta, senza taglio lungo`);
   assert.ok(dGoal(m,gx)>taratura.MARCATURA.porta-0.01,`diagonale ${caso}: non entra in porta`);
   // fermo: nessun taglio, si marca tra l'uomo e la porta a meno di un metro e mezzo
   Object.assign(a,{vx:0,vz:0});Object.assign(d,{lagVX:0,lagVZ:0,lagX:a.x,lagZ:a.z});ball.holder=conPalla?a:t.players[4];
@@ -128,4 +131,4 @@ for(const dir of [1,-1]){
   assert.ok(Math.hypot(sl.x-lontano.x,sl.z-lontano.z)<0.01,`spazi verso ${dir}: nessuno spostamento se c'è già spazio`);
 }
 
-console.log('PASS difesa e spazi v1.29: marcatore sulla diagonale uomo-porta con e senza palla, raddoppio di uno solo dal meno pericoloso tra palla e porta, 3 m tra compagni in parità, entrambi i versi.');
+console.log('PASS difesa e spazi v1.29: marcatore sulla diagonale uomo-porta su chi porta palla (lato porta senza palla), raddoppio di uno solo dal meno pericoloso tra palla e porta, 3 m tra compagni in parità, entrambi i versi.');

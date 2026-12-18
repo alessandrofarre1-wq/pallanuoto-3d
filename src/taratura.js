@@ -308,8 +308,8 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
 // Misure tattiche del gioco, non regolamento. Sonda: strumenti/sonda-difesa-numeri.mjs (doppie, mucchi, difensore in scia).
 // MARCATURA: il marcatore legge il suo uomo «lettura» s avanti nel suo nuoto se ha la palla, «letturaSenzaPalla» s se non ce l'ha
 // (dal riferimento in ritardo della sua Difesa: chi entra senza palla con uno scatto può ancora guadagnare mezzo corpo); se l'uomo
-// nuota verso la porta a più di «verso» m/s va nel punto della diagonale uomo-porta dove arriva prima di lui (al massimo «avanti» m
-// oltre l'uomo, non più vicino di «porta» m alla porta): se è dietro taglia dentro verso la porta invece di inseguirlo in scia.
+// porta palla verso la porta a più di «verso» m/s va nel punto della diagonale uomo-porta dove arriva prima di lui (al massimo
+// «avanti» m oltre l'uomo, non più vicino di «porta» m alla porta): se è dietro taglia dentro invece di inseguirlo in scia.
 export const MARCATURA=Object.freeze({ lettura:0.4, letturaSenzaPalla:0.15, verso:0.5, avanti:3, porta:1.2 });
 // RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
 // «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
