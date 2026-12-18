@@ -6,6 +6,7 @@
 //  - il passaggio fuori/dentro è una fascia morbida che ondeggia, con una linea chiara di acqua bagnata sul corpo;
 //  - sui corpi i punti sott'acqua ondeggiano di poco, come visti attraverso l'acqua mossa.
 // Tutto avviene nel disegno di ciascun oggetto: nessun passaggio di disegno in più.
+import { otticaVasca, UV_OTTICA } from './ottica-vasca.js';
 export const tempoAcqua={ value:0 };
 
 // Le due onde lunghe descrivono sia il pelo sul modello sia la superficie visibile.
@@ -28,10 +29,15 @@ vec3 ondeggia(vec3 p, float forza){
 }`;
 const FRAMMENTO=`
 ${ONDE_VASCA}
+${UV_OTTICA}
+uniform sampler2D uOttica;
 vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
   // Proiezione nella direzione del sole anche sulle pareti verticali.
   vec2 proiezione=p.xz-p.y*vec2(-0.33,0.47);
-  float impronta=length(fwidth(proiezione));
+  vec2 pixelX=dFdx(proiezione)/periodoOttica, pixelY=dFdy(proiezione)/periodoOttica;
+  // Sopra la cresta più alta (1,5 cm) e la fascia bagnata (3,5 cm),
+  // il viso e le braccia non richiedono né onde né letture della tessera.
+  if(p.y>0.05) return luce;
   float y=p.y-quotaVasca(p.xz,uTempoAcqua);
   if(y>0.035) return luce;
   float dentro=1.0-smoothstep(-0.035,0.018,y);
@@ -39,18 +45,17 @@ vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
   // Cammino della luce in acqua secondo Snell (n=1,33). La pelle
   // appena immersa rimane leggibile, i rossi si attenuano prima del blu.
   float cammino=max(-y,0.0)*inversesqrt(0.44+0.56*vista.y*vista.y);
-  vec3 trasmissione=exp(-cammino*vec3(1.05,0.53,0.36));
-  vec3 diffusa=vec3(0.014,0.215,0.33);
+  vec3 trasmissione=exp(-cammino*vec3(1.12,0.58,0.32));
+  vec3 diffusa=vec3(0.009,0.21,0.38);
   vec3 colore=mix(luce,mix(diffusa,luce,trasmissione),dentro);
-  // Le pieghe proiettate si illuminano soprattutto dove si incontrano.
-  // Si allargano e perdono contrasto quando occupano meno di un pixel.
-  vec2 q=proiezione*3.1;
-  q+=0.85*sin(q.yx*vec2(0.73,0.57)+uTempoAcqua*vec2(0.42,-0.36));
-  vec2 pieghe=abs(sin(vec2(q.x+0.37*q.y,q.y-0.42*q.x)+0.75*sin(q.yx+uTempoAcqua*vec2(0.32,-0.29))));
-  float margine=0.11+min(0.20,impronta);
-  vec2 raggi=1.0-smoothstep(vec2(0.015),vec2(margine),pieghe);
-  float caustica=(max(raggi.x,raggi.y)*0.55+raggi.x*raggi.y*0.75)*(1.0-smoothstep(0.10,0.35,impronta));
-  colore*=1.0+intensitaCaustiche*dentro*caustica;
+  // Leggiamo quanta luce converge qui. Nei nodi si accendono chiazze larghe;
+  // nelle zone divergenti resta visibile l'ombra d'acqua fra i filamenti.
+  float flusso=textureGrad(uOttica,uvOttica(proiezione,uTempoAcqua),pixelX,pixelY).b;
+  // Sulle piastrelle profonde e viste di sbieco il contrasto si disperde.
+  // I riflessi più incisi restano vicino al pelo e nelle zone illuminate.
+  float contrasto=(0.24+0.62*trasmissione.b)*(0.58+0.42*smoothstep(0.08,0.82,vista.y));
+  float inviluppo=0.83+0.17*cos(dot(proiezione,vec2(0.65,-0.41))-0.29*uTempoAcqua);
+  colore*=1.0+intensitaCaustiche*dentro*(flusso-0.35)*2.1*contrasto*inviluppo;
   float menisco=1.0-smoothstep(0.0,0.026,abs(y+0.005));
   colore+=vec3(0.33,0.52,0.65)*menisco*0.24*bagnato;
   return colore;
@@ -64,6 +69,7 @@ export function sottAcqua(mat,opz={}){
   mat.onBeforeCompile=(sh,r)=>{
     if(prima) prima(sh,r);
     sh.uniforms.uTempoAcqua=tempoAcqua;
+    sh.uniforms.uOttica=otticaVasca;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+COMUNE+VERTICE)
       .replace('#include <project_vertex>',`
         vec4 mvPosition=vec4(transformed,1.0);

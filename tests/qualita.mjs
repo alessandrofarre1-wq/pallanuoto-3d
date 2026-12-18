@@ -20,16 +20,28 @@ q.reset(); frame(5000); secondi(1); assert.equal(dpr,1.125,'ritorno da altra app
 secondi(65); assert.equal(dpr,1.5,'recupero fino al dettaglio iniziale');
 const piccolo=creaQualitaAdattiva(0.8);
 assert.equal(piccolo.aggiorna(16,true,0.8),0.8,'rispetta dispositivi sotto DPR 1');
-const scene=new THREE.Scene(), aggiornaOmbre=creaOmbreAcqua(scene);
-const g={excluded:true,mesh:{g:{visible:true}},oriz:0,x:1,z:2,fx:1,fz:0};
+const scene=new THREE.Scene(), fondo=-2.15, aggiornaOmbre=creaOmbreAcqua(scene,fondo);
+const ossa={};
+for(const nome of ['collo','bacino','avamD','avamS','manoD','manoS','gambaD','gambaS','piedeD','piedeS']){
+  ossa[nome]=new THREE.Bone();ossa[nome].matrixWorld.makeTranslation(1,0,2);
+}
+const g={excluded:true,mesh:{g:{visible:true},corpo:{ossa}}};
+aggiornaOmbre([], [g]);
+const ombre=scene.children[0],mani=ombre.geometry.getAttribute('mani'),matrice=new THREE.Matrix4();
+ombre.getMatrixAt(0,matrice);
+assert.equal(ombre.count,1,'ombra presente anche per il giocatore visibile durante il cambio');
+assert.ok(Math.abs(matrice.elements[13]-fondo)<.01,'ombra sulle mattonelle');
+const x=mani.getX(0), z=mani.getY(0);
+assert.ok(x>1 && z<2,'proiezione opposta al sole');
+ossa.manoD.matrixWorld.makeTranslation(1,1,2);
 aggiornaOmbre([g]);
-const matrice=new THREE.Matrix4(); scene.children[0].getMatrixAt(0,matrice);
-assert.ok(matrice.elements[0]>0,'ombra presente per espulso visibile');
-g.mesh.g.visible=false; aggiornaOmbre([g]); scene.children[0].getMatrixAt(0,matrice);
-assert.equal(matrice.elements[0],0,'nessuna ombra per corpo nascosto');
+assert.ok(Math.abs(mani.getX(0)-x-1/3)<.001 && Math.abs(mani.getY(0)-z+14/30)<.001,'il braccio alzato proietta la posa effettiva');
+assert.equal(mani.getZ(0),x,'la mano opposta resta ferma');
+g.mesh.g.visible=false; aggiornaOmbre([g]);
+assert.equal(ombre.count,0,'nessuna ombra per corpo nascosto');
 const modello=fs.readFileSync(new URL('../src/grafica/modelli/pallanuotista.glb',import.meta.url));
 const riserva=JSON.parse(fs.readFileSync(new URL('../src/grafica/modelli/riserva-indici.json',import.meta.url)));
 assert.equal(riserva.sha256,createHash('sha256').update(modello).digest('hex'),'indici riserva aggiornati al modello originale');
 assert.ok(riserva.triangoli<=2800 && riserva.indici.length===riserva.triangoli*3,'budget della riserva');
 assert.ok(riserva.indici.every(i=>Number.isInteger(i)&&i>=0&&i<riserva.vertici),'indici riserva validi');
-console.log('Qualità, ombra e modello riserva: 13 controlli superati');
+console.log('PASS qualità adattiva, ombre dalla posa e modello riserva');

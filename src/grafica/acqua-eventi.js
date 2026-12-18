@@ -56,8 +56,14 @@ export const gocceMesh = (() => {
     vertexShader: `attribute float aAlfa; attribute float aDim; varying float vA; varying vec2 vUv;
       void main(){ vA=aAlfa; vUv=uv; vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.0); c.xy+=position.xy*aDim; gl_Position=projectionMatrix*c; }`,
     fragmentShader: `varying float vA; varying vec2 vUv;
-      void main(){ vec2 d=vUv*2.0-1.0; float r=length(d); if(r>1.0) discard;
-        float a=vA*(1.0-smoothstep(0.55,1.0,r)); vec3 c=mix(vec3(0.80,0.93,1.0),vec3(1.0),smoothstep(0.6,0.0,length(d-vec2(-0.3,0.35))));
+      void main(){ vec2 d=vUv*2.0-1.0; d.x*=1.24; float r=length(d); if(r>1.0) discard;
+        // Al centro si intravede ciò che sta dietro. Il bordo basso rifrange il
+        // colore della vasca, la luce del cielo prende il lato opposto della goccia.
+        float spessore=sqrt(max(0.0,1.0-r*r));
+        float riflesso=1.0-smoothstep(0.08,0.45,length(d-vec2(-0.28,0.37)));
+        float a=vA*(1.0-smoothstep(0.72,1.0,r))*(0.62+0.38*riflesso);
+        vec3 c=mix(vec3(0.18,0.52,0.66),vec3(0.79,0.92,0.98),spessore*(0.7+0.3*d.y));
+        c=mix(c,vec3(1.0),riflesso);
         gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
       }` });

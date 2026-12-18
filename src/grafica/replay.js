@@ -131,15 +131,18 @@ function preparaStruttura(){
   }
   ball3d.traverse(aggiungi); shadow.traverse(aggiungi); aggiungi(camera);
   aggiungiValore(tempoAcqua,'value');
-  // Schiuma, gocce, contatti e ombre restano gli stessi oggetti: registriamo i loro buffer reali.
-  const ombre=scene.children.filter(o=>o.isInstancedMesh&&(/ombr/i.test(o.name)||o.material?.fragmentShader?.includes('0.005,0.075,0.10')));
+  // Schiuma, gocce e contatti sono eventi. Le ombre si ricavano dai corpi
+  // nella posa del replay: i loro buffer servono soltanto per ripristinare la diretta.
+  const ombre=scene.children.filter(o=>o.userData.ombraDallaPosa);
   effetti=[freccia,mirino,passMark,ring];
   for(const oggetto of new Set([schiuma,contatti,gocceMesh,...ombre])){
     const istanza={oggetto,offset:stride,blocchi:[]}; stride+=2;
     const attributi=new Set([oggetto.instanceMatrix,oggetto.instanceColor,...Object.values(oggetto.geometry.attributes).filter(a=>a.isInstancedBufferAttribute)]);
     for(const attributo of attributi){
       if(!attributo) continue;
-      istanza.blocchi.push({attributo,offset:stride,salvati:new Float32Array(attributo.array.length)}); stride+=attributo.array.length;
+      const dallaPosa=!!oggetto.userData.ombraDallaPosa;
+      istanza.blocchi.push({attributo,offset:dallaPosa?-1:stride,salvati:new Float32Array(attributo.array.length)});
+      if(!dallaPosa)stride+=attributo.array.length;
     }
     istanze.push(istanza);
   }
@@ -186,7 +189,7 @@ function cattura(dest,base){
     dest[base+i.offset]=i.oggetto.count; dest[base+i.offset+1]=i.oggetto.visible?1:0;
     for(const b of i.blocchi){
       if(dest===attuale) b.salvati.set(b.attributo.array);
-      else dest.set(b.attributo.array,base+b.offset);
+      else if(b.offset>=0)dest.set(b.attributo.array,base+b.offset);
     }
   }
 }
@@ -301,6 +304,7 @@ function applica(a,b,k){
   for(const i of istanze){
     i.oggetto.count=clip[scelta+i.offset]; i.oggetto.visible=!!clip[scelta+i.offset+1];
     for(const b of i.blocchi){
+      if(b.offset<0)continue;
       b.attributo.array.set(clip.subarray(scelta+b.offset,scelta+b.offset+b.attributo.array.length));
       b.attributo.needsUpdate=true;
     }

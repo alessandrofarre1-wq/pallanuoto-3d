@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { RAPPORTO_SCALA_PRECEDENTE as scala } from '../scala-grafica.js';
 // Luce riflessa dalla vasca all'aperto. Questa scatola viene disegnata soltanto
 // durante la precalcolazione: in partita tutti i materiali riusano la stessa mappa.
 function ambienteDellaVasca(renderer){
@@ -45,30 +44,81 @@ export function illuminaArena(renderer,scene){
   riempimento.position.set(8,9,-12); scene.add(riempimento);
 }
 
-export function creaOmbreAcqua(scene){
+// Il sole arriva da (-10,30,14). All'ingresso in acqua il raggio si avvicina
+// alla verticale (indice 1,33). L'ombra si posa sulle piastrelle, dietro le gambe.
+const direzioneSole=new THREE.Vector3(-10,30,14).normalize();
+const verticaleAcqua=Math.sqrt(1-(direzioneSole.x**2+direzioneSole.z**2)/1.33**2);
+const derivaX=-direzioneSole.x/(1.33*verticaleAcqua), derivaZ=-direzioneSole.z/(1.33*verticaleAcqua);
+const giuntiOmbra=[
+  ['tronco','collo','bacino','chest','pelvis'],
+  ['gomiti','avamD','avamS','uaR','uaL'], ['mani','manoD','manoS','haR','haL'],
+  ['ginocchia','gambaD','gambaS','thR','thL'], ['piedi','piedeD','piedeS','snR','snL'],
+];
+
+export function creaOmbreAcqua(scene,quotaFondo){
   const geo=new THREE.PlaneGeometry(2,2); geo.rotateX(-Math.PI/2);
-  const mat=new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
-    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; vec3 transformed=position;
-      #include <project_vertex>
-    }`,
-    fragmentShader:`varying vec2 vUv; void main(){ float r=length(vUv*2.0-1.0);
-      float a=(1.0-smoothstep(0.15,1.0,r))*0.23;
-      gl_FragColor=vec4(0.005,0.075,0.10,a);
-      #include <colorspace_fragment>
-    }`,
+  const capacita=24;
+  const punti=giuntiOmbra.map(([nome])=>{
+    const a=new THREE.InstancedBufferAttribute(new Float32Array(4*capacita),4).setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute(nome,a);return a;
   });
-  const ombre=new THREE.InstancedMesh(geo,mat,24); ombre.frustumCulled=false;
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
+    vertexShader:`attribute vec4 tronco,gomiti,mani,ginocchia,piedi;
+      varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP;
+      void main(){
+        vCorpo=tronco; vGomiti=gomiti; vMani=mani; vGinocchia=ginocchia; vPiedi=piedi;
+        vec4 p=instanceMatrix*vec4(position,1.0); vP=p.xz;
+        gl_Position=projectionMatrix*modelViewMatrix*p;
+      }`,
+    fragmentShader:`varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP;
+      float segmento(vec2 a,vec2 b,float r){
+        vec2 d=b-a; float t=clamp(dot(vP-a,d)/max(dot(d,d),0.00001),0.0,1.0);
+        return length(vP-a-d*t)-r;
+      }
+      void main(){
+        float d=segmento(vCorpo.xy,vCorpo.zw,.18);
+        d=min(d,segmento(vCorpo.xy,vGomiti.xy,.085)); d=min(d,segmento(vGomiti.xy,vMani.xy,.065));
+        d=min(d,segmento(vCorpo.xy,vGomiti.zw,.085)); d=min(d,segmento(vGomiti.zw,vMani.zw,.065));
+        d=min(d,segmento(vCorpo.zw,vGinocchia.xy,.105)); d=min(d,segmento(vGinocchia.xy,vPiedi.xy,.075));
+        d=min(d,segmento(vCorpo.zw,vGinocchia.zw,.105)); d=min(d,segmento(vGinocchia.zw,vPiedi.zw,.075));
+        float a=(1.0-smoothstep(-.13,.20,d))*.32;
+        gl_FragColor=vec4(.008,.060,.095,a);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const ombre=new THREE.InstancedMesh(geo,mat,capacita);
+  ombre.name='Ombre dei giocatori sul fondo';ombre.count=0;ombre.renderOrder=-2;ombre.frustumCulled=false;
+  ombre.userData.ombraDallaPosa=true;
   ombre.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(ombre);
-  const m=new THREE.Matrix4(), q=new THREE.Quaternion(), p=new THREE.Vector3(), s=new THREE.Vector3(), su=new THREE.Vector3(0,1,0);
-  return giocatori=>{
-    ombre.count=Math.min(giocatori.length,24);
-    for(let i=0;i<ombre.count;i++){
-      const g=giocatori[i], visibile=g.mesh.g.visible, o=g.oriz||0;
-      q.setFromAxisAngle(su,Math.atan2(-g.fz,g.fx));
-      s.set(visibile?(0.45+0.65*o)*scala:0,1,visibile?0.38*scala:0);
-      m.compose(p.set(g.x-0.15*scala*g.fx*o,-0.025,g.z-0.15*scala*g.fz*o),q,s);
-      ombre.setMatrixAt(i,m);
+  const m=new THREE.Matrix4();
+  function aggiungi(g){
+    const R=g.mesh;
+    if(!R?.g.visible||ombre.count===capacita)return;
+    const ossa=R.corpo?.ossa;
+    if(!ossa)R.g.updateWorldMatrix(true,true);
+    const indice=ombre.count++;
+    let minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
+    for(let i=0;i<giuntiOmbra.length;i++){
+      const coppia=giuntiOmbra[i],attributo=punti[i];
+      for(let lato=0;lato<2;lato++){
+        const nodo=ossa?ossa[coppia[1+lato]]:R[coppia[3+lato]];
+        // Le matrici sono quelle appena aggiornate per il culling, anche in replay.
+        const e=nodo.matrixWorld.elements,aria=Math.max(0,e[13]);
+        const acqua=Math.max(0,Math.min(0,e[13])-quotaFondo);
+        const x=e[12]+aria/3+acqua*derivaX,z=e[14]-aria*14/30+acqua*derivaZ;
+        const j=indice*4+lato*2; attributo.array[j]=x;attributo.array[j+1]=z;
+        minX=Math.min(minX,x); maxX=Math.max(maxX,x); minZ=Math.min(minZ,z); maxZ=Math.max(maxZ,z);
+      }
     }
+    // Rettangolo stretto attorno al corpo: lo shader sfuma solo i pixel necessari.
+    m.makeScale((maxX-minX)/2+.39,1,(maxZ-minZ)/2+.39);
+    m.setPosition((minX+maxX)/2,quotaFondo+.006,(minZ+maxZ)/2);ombre.setMatrixAt(indice,m);
+  }
+  return (giocatori,comparse)=>{
+    ombre.count=0;
+    for(const g of giocatori)aggiungi(g);
+    if(comparse)for(const g of comparse)aggiungi(g);
+    for(const a of punti)a.needsUpdate=true;
     ombre.instanceMatrix.needsUpdate=true;
   };
 }
