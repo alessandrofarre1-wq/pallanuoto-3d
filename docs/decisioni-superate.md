@@ -1,3 +1,7 @@
+## v1.33 — qualità su telefono
+
+La v1.32 adattava la risoluzione e legava il riflesso dell’acqua alla soglia di 1,75×. Dalla v1.33 i dettagli di acqua e pubblico hanno tre livelli e Automatica li sceglie in base ai tempi di disegno osservati in partita. In Alta su touch il riflesso dei telai delle porte si calcola nel materiale della vasca. [Rapporto](versioni/v133-qualita-telefono.md)
+
 ## v1.32 — visuali di partita
 
 Ale ha scelto di aggiungere tre alternative alla ripresa TV unica. TV resta la prima scelta. Dopo la prova sul telefono Ale ha sostituito la frontale a vasca intera con la metà in cui si svolge l’azione. Il punto di vista conserva il verso della propria squadra anche quando cambia il possesso. [Rapporto](versioni/v132-visuali-partita.md)

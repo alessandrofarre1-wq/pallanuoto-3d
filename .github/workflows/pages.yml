@@ -325,6 +325,7 @@ jobs:
         with:
           browser: true
           dist: true
+      - run: npm run qualita-telefono -- --no-build
       - run: npm run ambiente-animato
       - run: npm run costumi -- --no-build
       - run: npm run replay -- --no-build

@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HL } from '../costanti.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { ONDE_VASCA, sottAcqua, tempoAcqua } from './sottacqua.js';
+import { qualitaVisiva } from './qualita.js';
 import { creaSuperficie } from './superficie.js';
 import { tileDraw, materialeFondo, materialePallone } from './rivestimenti.js';
 export { tileDraw };
@@ -13,7 +14,7 @@ import { creaDintorni, DINTORNI } from './dintorni.js';
 // ================= SCENA =================
 export const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.info.autoReset=false;   // il conteggio degli oggetti disegnati si azzera a mano una volta per fotogramma (render.js)
-export let dpr=Math.min(window.devicePixelRatio||1,('ontouchstart' in window)?1.5:2);
+export let dpr=qualitaVisiva.massimo;
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth,innerHeight);
 document.body.prepend(renderer.domElement);

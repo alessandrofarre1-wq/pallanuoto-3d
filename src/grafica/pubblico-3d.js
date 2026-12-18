@@ -7,6 +7,14 @@ export {postiTridimensionali};
 import {abitoPubblico,materialePubblico} from './materiale-pubblico.js';
 const UP=new THREE.Vector3(0,1,0),UNIT=new THREE.Vector3(1,1,1);
 const BUDGET_TRI=149500,MAX_VICINI=40;
+const PRIMO_PIANO_PX=38;
+// In diretta l'intera tribuna usa una quota del margine lasciato dal campo.
+// In primo piano si può spendere il margine restante sulle figure grandi.
+const TRIBUNA={
+  fluida:{quotaSfondo:.58,soglia300:16,soglia1200:30},
+  bilanciata:{quotaSfondo:.82,soglia300:10,soglia1200:20},
+  alta:{quotaSfondo:1,soglia300:8,soglia1200:16},
+};
 const NOMI=['idle_watch','clap','wave_arms','fist_pump','cheer_bounce','cheer_goal','sit_idle','sit_clap','sit_cheer'];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Il segnale raggiunge prima la tribuna vicina alla porta. Il piccolo scarto
@@ -158,7 +166,8 @@ export function creaPubblico3D(scene,manifest,caricati){
     tempo+=Math.max(0,dt);comuni.uTempo.value=tempo;
     if(comuni.uEvento.value&&tempo>=fino)cambiaReazione(0,-1,comuni.uOrigine.value);
   }
-  function prepara(camera,altezza,costoBase={triangoli:0,chiamate:0}){
+  function prepara(camera,altezza,costoBase={triangoli:0,chiamate:0},profilo='bilanciata'){
+    const tribuna=TRIBUNA[profilo];
     pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pv);inv.copy(camera.matrixWorldInverse);
     for(const a of assets){for(const b of a.batches){b.posti.length=0;b.mesh.count=0;}for(const c of a.pool){c.usato=false;c.obj.visible=false;}}
     const visibili=[];
@@ -186,18 +195,34 @@ export function creaPubblico3D(scene,manifest,caricati){
         }
         px=Math.max(0,Math.min(1,alto)-Math.max(-1,basso))*altezza/2;
       }else px=1.8*altezza/(2*Math.tan(camera.fov*Math.PI/360)*profondita);
-      const desiderato=px>=160?'original':px>=38?'near4000':px>=20?'mid1200':px>=10?'far300-profile':'far180-profile';
+      const desiderato=px>=160?'original':px>=PRIMO_PIANO_PX?'near4000':px>=tribuna.soglia1200?'mid1200':px>=tribuna.soglia300?'far300-profile':'far180-profile';
       visibili.push({p,px,desiderato,nome:'far180-profile'});
     }
     visibili.sort((a,b)=>b.px-a.px);
     const livelli=['far180-profile','far300-profile','mid1200','near4000','original'];
     const costo=(p,n)=>assets[p.tipo].livelli.find(l=>l.nome===n).triangoli;
     const poggia=p=>p.seduto&&p.tipo===3?12:0;
-    let totale=visibili.reduce((s,e)=>s+costo(e.p,e.nome)+poggia(e.p),0),vicini=0;
-    const limite=Math.max(0,BUDGET_TRI-costoBase.triangoli),esclusi=[];
+    const margine=Math.max(0,BUDGET_TRI-costoBase.triangoli),esclusi=[];
+    const limiteSfondo=Math.floor(margine*tribuna.quotaSfondo);
+    // La lista è già ordinata per altezza visibile. Tra 70 e 160 pixel CSS la
+    // camera si avvicina abbastanza da distinguere il volto e le dita.
+    const figuraMaggiorePx=visibili[0]?.px??0;
+    const u=clamp((figuraMaggiorePx-70)/(160-70),0,1);
+    const limite=Math.floor(limiteSfondo+(margine-limiteSfondo)*u*u*(3-2*u));
+    let totale=0,triangoliSfondo=0,vicini=0;
+    for(const e of visibili){
+      const triangoli=costo(e.p,e.nome)+poggia(e.p);
+      totale+=triangoli;
+      if(e.px<PRIMO_PIANO_PX)triangoliSfondo+=triangoli;
+    }
     // In una vista molto larga si riduce la densità dello sfondo più piccolo.
     // I modelli vicini conservano volume e dettagli; nessun atleta viene tolto.
-    while(totale>limite&&visibili.length){const e=visibili.pop();totale-=costo(e.p,e.nome)+poggia(e.p);esclusi.push(e);}
+    while((totale>limite||triangoliSfondo>limiteSfondo)&&visibili.length){
+      const e=visibili.pop(),triangoli=costo(e.p,e.nome)+poggia(e.p);
+      totale-=triangoli;
+      if(e.px<PRIMO_PIANO_PX)triangoliSfondo-=triangoli;
+      esclusi.push(e);
+    }
     const ids=new Set(visibili.map(e=>e.p.id)),pedaneVisibili=appoggi.filter(p=>ids.has(p.id));
     const massimoVicini=Math.min(MAX_VICINI,Math.max(0,98-costoBase.chiamate-13));
     let ridotti=0;
@@ -207,6 +232,10 @@ export function creaPubblico3D(scene,manifest,caricati){
       if(l<=livelli.indexOf(e.desiderato)&&livelli.indexOf(e.nome)===l-1){
         const n=livelli[l],cpu=l>=3,delta=costo(e.p,n)-costo(e.p,e.nome);
         if(totale+delta>limite||cpu&&e.nome!=='near4000'&&vicini>=massimoVicini)continue;
+        if(e.px<PRIMO_PIANO_PX){
+          if(triangoliSfondo+delta>limiteSfondo)continue;
+          triangoliSfondo+=delta;
+        }
         if(cpu&&e.nome!=='near4000')vicini++;
         totale+=delta;e.nome=n;
       }
@@ -247,7 +276,7 @@ export function creaPubblico3D(scene,manifest,caricati){
     const offset=new THREE.Vector3(),m=new THREE.Matrix4(),q=new THREE.Quaternion();
     pedaneVisibili.forEach((p,i)=>{q.setFromAxisAngle(UP,p.ry);offset.set(0,.019,.275).applyQuaternion(q).add(new THREE.Vector3(p.x,p.y,p.z));m.compose(offset,q,UNIT);pedane.setMatrixAt(i,m);});pedane.instanceMatrix.needsUpdate=true;
     const chiamate=assets.reduce((s,a)=>s+a.batches.filter(b=>b.mesh.count).length+a.pool.filter(c=>c.usato).length,0)+(pedane.count?1:0);
-    datiUltimi={persone:posti.length,visibili:visibili.length,triangoli:totale,chiamate,qualitaRidotta:ridotti,budgetEsclusi:esclusi.length,massimoPixelEscluso:Math.max(0,...esclusi.map(e=>e.px)),viciniSemplificati:visibili.filter(e=>livelli.indexOf(e.desiderato)>=3&&livelli.indexOf(e.nome)<3).length,base:costoBase,livelli:Object.fromEntries(livelli.map(n=>[n,visibili.filter(e=>e.nome===n).length])),massimoPixelRidotto:Math.max(0,...visibili.filter(e=>e.nome!==e.desiderato).map(e=>e.px))};
+    datiUltimi={profilo,figuraMaggiorePx,limiteTriangoli:limite,persone:posti.length,visibili:visibili.length,triangoli:totale,chiamate,qualitaRidotta:ridotti,budgetEsclusi:esclusi.length,massimoPixelEscluso:Math.max(0,...esclusi.map(e=>e.px)),viciniSemplificati:visibili.filter(e=>livelli.indexOf(e.desiderato)>=3&&livelli.indexOf(e.nome)<3).length,base:costoBase,livelli:Object.fromEntries(livelli.map(n=>[n,visibili.filter(e=>e.nome===n).length])),massimoPixelRidotto:Math.max(0,...visibili.filter(e=>e.nome!==e.desiderato).map(e=>e.px))};
     if(chiamate+costoBase.chiamate>=100)throw Error('Budget chiamate pubblico superato');
   }
   return {root,evento,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};

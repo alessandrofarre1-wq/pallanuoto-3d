@@ -165,6 +165,59 @@ for(const dati of camere)for(const base of [{triangoli:0,chiamate:0},{triangoli:
   if(dati.nome==='panoramica completa'&&base.triangoli===130000){assert.ok(d.budgetEsclusi>0,'densità lontana ridotta quando il minimo non entra');assert.ok(d.massimoPixelEscluso<38,'nessuna figura grande esclusa');}
   misure.push({camera:dati.nome,base:base.triangoli,evento,triangoli:d.triangoli,chiamate:d.chiamate,livelli:d.livelli,budgetEsclusi:d.budgetEsclusi,massimoPixelEscluso:d.massimoPixelEscluso});
 });
+prova('tre profili nella stessa inquadratura e sullo stesso fotogramma',()=>{
+  const panoramica=camera(camere[3]),base={triangoli:130000,chiamate:30};
+  const vicina=camera({pos:[-21.1,1.8,-16],look:[-21.1,1.6,-18.2],fov:28});
+  const tribune=[];
+  for(const profilo of ['fluida','bilanciata','alta']){
+    pubblico.prepara(panoramica,390,base,profilo);
+    const d=pubblico.diagnosi(),costo=costoScena();
+    assert.equal(d.profilo,profilo);
+    assert.equal(costo.triangoli,d.triangoli);
+    assert.equal(costo.chiamate,d.chiamate);
+    assert.ok(costo.triangoli+base.triangoli<150000&&costo.chiamate+base.chiamate<100);
+    assert.ok(d.massimoPixelEscluso<38);
+    tribune.push(d);
+    pubblico.prepara(vicina,390,undefined,profilo);
+    assert.ok(pubblico.diagnosi().livelli.original>0,'modello originale nei primi piani');
+  }
+  for(let i=1;i<tribune.length;i++){
+    assert.ok(tribune[i].visibili>tribune[i-1].visibili,'più sedute occupate in panoramica');
+    assert.ok(tribune[i].triangoli>tribune[i-1].triangoli,'costo reale distinto');
+    assert.equal(tribune[i].tempo,tribune[i-1].tempo);
+    assert.equal(tribune[i].evento,tribune[i-1].evento);
+  }
+  pubblico.prepara(panoramica,390,base,'fluida');
+  assert.deepEqual(pubblico.diagnosi(),tribune[0],'ritorno al profilo iniziale nella stessa posa');
+  misure.push({camera:'panoramica per profilo',base:base.triangoli,profili:tribune.map(({profilo,visibili,triangoli,chiamate})=>({profilo,visibili,triangoli,chiamate}))});
+});
+prova('in diretta anche le figure vicine rispettano il profilo, nel primo piano recuperano dettaglio',()=>{
+  pubblico.aggiorna(5);pubblico.aggiorna(1);
+  const base={triangoli:134000,chiamate:60},margine=149500-base.triangoli;
+  const campioni=[];
+  for(const distanza of [30,10,8,6]){
+    const ripresa=camera({pos:[4,3,distanza-18.2],look:[0,1.4,-18.2],fov:48});
+    const profili=['fluida','bilanciata','alta'].map(profilo=>{
+      pubblico.prepara(ripresa,390,base,profilo);
+      const d=pubblico.diagnosi(),costo=costoScena();
+      assert.equal(costo.triangoli,d.triangoli);
+      assert.equal(costo.chiamate,d.chiamate);
+      assert.ok(d.triangoli<=d.limiteTriangoli&&d.limiteTriangoli<=margine);
+      assert.ok(costo.chiamate+base.chiamate<100);
+      return d;
+    });
+    campioni.push(profili);
+  }
+  const [fluida,bilanciata,alta]=campioni[0];
+  assert.ok(fluida.figuraMaggiorePx>38&&fluida.figuraMaggiorePx<70,'vista mista con figure sopra la soglia del fondale');
+  assert.ok(fluida.triangoli<bilanciata.triangoli*.9&&bilanciata.triangoli<alta.triangoli*.9,'le figure vicine non spendono il risparmio dello sfondo');
+  for(const indice of [0,1]){
+    const limiti=campioni.map(profili=>profili[indice].limiteTriangoli);
+    assert.ok(limiti[0]<limiti[1]&&limiti[1]<limiti[2]&&limiti[2]<limiti[3]);
+    assert.equal(limiti[3],margine,'l’intero margine torna disponibile in primo piano');
+  }
+  misure.push({camera:'avvicinamento tribuna',distanze:campioni.map(profili=>({altezzaPx:profili[0].figuraMaggiorePx,triangoli:profili.map(p=>p.triangoli)}))});
+});
 prova('GPU tre LOD e CPU due LOD, scheletri indipendenti',()=>{
   pubblico.aggiorna(5);pubblico.prepara(camera({pos:[-21.1,1.8,-16],look:[-21.1,1.6,-18.2],fov:28}),390);
   const d=pubblico.diagnosi();assert.ok(d.livelli.original>0);assert.ok(d.livelli.near4000>0);

@@ -413,7 +413,7 @@ body.touch #fps b{font-size:12px}
 .tendina select{-webkit-appearance:none;appearance:none;font:700 14.5px system-ui,-apple-system,sans-serif;color:#fff;background:rgba(5,20,50,.75);border:1.5px solid rgba(150,205,255,.4);border-radius:12px;padding:8px 34px 8px 14px;min-width:118px}
 .tendina::after{content:'';position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .tendina select option{color:#111}
-#selVisuale{min-height:44px}
+#selVisuale,#selQualita{min-height:44px}
 .seg{display:flex;background:rgba(0,0,0,.25);border-radius:11px;padding:3px;gap:2px}
 .seg button{min-width:44px;min-height:36px;padding:0 11px;border-radius:9px;font-size:13px!important;font-weight:700!important;color:rgba(235,245,255,.7)!important}
 .seg button.on{background:var(--h-oro)!important;color:#0b1d33!important}
@@ -668,7 +668,7 @@ body.touch #qte{display:none}
 /* iOS 26, app aggiunta alla Home: sotto la pagina resta una striscia (difetto noto di WebKit) che nessuna regola copre e che prende
    il colore di sfondo della pagina (#07131d). Il menu sfuma verso quello stesso colore in basso, così la striscia non si vede. */
 #menu [hidden]{display:none!important}
-#menu button:focus-visible,#menu summary:focus-visible{outline:3px solid var(--m-ciano);outline-offset:3px}
+#menu button:focus-visible,#menu summary:focus-visible,#selQualita:focus-visible{outline:3px solid var(--m-ciano);outline-offset:3px}
 #menu .m-cta{background:var(--m-ciano)!important;border-radius:5px;box-shadow:none;color:#06202b!important}
 #menu .m-cta b{font-weight:900;letter-spacing:-.03em}
 #menu .m-play::after{border-left-color:var(--m-ciano)}

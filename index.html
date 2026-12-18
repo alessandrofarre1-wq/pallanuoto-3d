@@ -314,6 +314,15 @@
           <option value="regia" data-descrizione="Cambia inquadratura con la fase di gioco.">Regia dinamica</option>
         </select></span>
       </div>
+      <div class="riga">
+        <label for="selQualita"><span id="etichettaQualita">Qualità grafica</span><small id="livelloQualita"></small></label>
+        <span class="tendina"><select id="selQualita" aria-labelledby="etichettaQualita" aria-describedby="livelloQualita">
+          <option value="auto" selected>Automatica</option>
+          <option value="fluida">Fluida</option>
+          <option value="bilanciata">Bilanciata</option>
+          <option value="alta">Alta</option>
+        </select></span>
+      </div>
       <div class="riga avanzata"><label>Contatore FPS <small>per le prove di fluidità</small></label><div class="seg"><button type="button" class="on" data-fps="0">No</button><button type="button" data-fps="1">Sì</button></div></div>
       <div class="riga"><label>Controller <small>premi ogni tasto e guarda cosa arriva al gioco</small></label><div class="seg"><button type="button" data-va="provatasti" id="vaiProvaTasti">Prova dei tasti</button></div></div>
     </div>

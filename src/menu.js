@@ -8,6 +8,7 @@ import { azzeraStatistiche, stat } from './statistiche.js';
 import { initAudio } from './audio.js';
 import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './costanti.js';
 import { preferenzeCamera } from './grafica/visuali-partita.js';
+import { impostaQualita, preferenzaQualita, qualitaVisiva } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
 import { RUOLI, CHIAVE, STAT_NOMI, candidati, convocati, liste, listaPartita, ratingLista, roseTornei, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
@@ -45,6 +46,7 @@ export function vai(v,senzaStoria){
   for(const [k,id] of Object.entries(VISTE)) $(id).classList.toggle('on',k===v);
   M.scrollTop=0; $(VISTE[v]).scrollTop=0;
   if(v==='home') disegnaHome();
+  if(v==='opzioni') aggiornaOpzioneQualita();
   if(v==='nazionale') disegnaNazionali();
   if(v==='torneo') disegnaTorneo();
   if(v==='convocazione') disegnaConvocazione();
@@ -89,6 +91,15 @@ for(const [nome,[id,applica,chiave]] of Object.entries(TENDINE)){
   const v=leggi(chiave); if([...sel.options].some(o=>o.value===v)) sel.value=v;
   applica(sel.value);
 }
+const selettoreQualita=$('selQualita');
+function aggiornaOpzioneQualita(){
+  selettoreQualita.value=preferenzaQualita();
+  $('livelloQualita').textContent=selettoreQualita.value==='auto' ? `Ora in modalità ${qualitaVisiva.livello}` : '';
+}
+selettoreQualita.onchange=()=>{
+  impostaQualita(selettoreQualita.value);
+  aggiornaOpzioneQualita();
+};
 gruppo('fps',v=>setFps(v==='1'),null);
 if(fpsIniziale()) document.querySelector('[data-fps="1"]').click();
 
