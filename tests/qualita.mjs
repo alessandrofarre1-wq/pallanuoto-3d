@@ -20,6 +20,53 @@ q.reset(); frame(5000); secondi(1); assert.equal(dpr,1.125,'ritorno da altra app
 secondi(65); assert.equal(dpr,1.5,'recupero fino al dettaglio iniziale');
 const piccolo=creaQualitaAdattiva(0.8);
 assert.equal(piccolo.aggiorna(16,true,0.8),0.8,'rispetta dispositivi sotto DPR 1');
+// I livelli muovono il dettaglio di acqua/tribuna alla prima interruzione utile.
+const archivio = new Map();
+const memoria = { getItem: k => archivio.get(k), setItem: (k,v) => archivio.set(k,v) };
+const profili = creaQualitaAdattiva(1.5, memoria);
+let scala = 1.5;
+function azione(secondi, ms) {
+  for (let i=0; i<Math.ceil(secondi*1000/ms); i++) scala=profili.aggiorna(ms, true, scala);
+}
+function pausa() { scala=profili.aggiorna(16, false, scala, true); }
+assert.equal(profili.livello, 'bilanciata');
+azione(3, 32);
+assert.equal(profili.richiesto, 'fluida');
+assert.equal(profili.livello, 'bilanciata', 'durante il tiro si adatta solo la risoluzione');
+profili.aggiorna(16, false, scala, false);  // replay in corso
+assert.equal(profili.livello, 'bilanciata');
+pausa();
+assert.equal(profili.livello, 'fluida');
+azione(40, 1000/60); pausa();
+assert.equal(scala,1.5);
+assert.equal(profili.livello,'bilanciata', 'recupera un livello per volta, dopo la risoluzione');
+azione(22, 1000/60);
+assert.equal(profili.richiesto, 'alta');
+azione(3, 33);
+assert.equal(profili.richiesto, 'bilanciata', 'carico cambiato prima del fischio');
+pausa(); assert.equal(profili.livello,'bilanciata');
+azione(45, 1000/60); pausa();
+assert.equal(profili.livello, 'alta');
+
+profili.imposta('alta'); azione(10, 32); pausa();
+assert.equal(profili.livello, 'alta', 'la riduzione della risoluzione conserva la scelta manuale');
+assert.equal(creaQualitaAdattiva(1.5, memoria).preferenza, 'alta');
+profili.imposta('sconosciuta'); assert.equal(profili.preferenza, 'alta');
+profili.imposta('auto');
+assert.equal(creaQualitaAdattiva(1.5, memoria).preferenza, 'auto');
+const ristabilita = creaQualitaAdattiva(1.5);
+let dprRecuperato = 1.5;
+for(let i=0;i<70;i++) dprRecuperato=ristabilita.aggiorna(1000/30,true,dprRecuperato);
+assert.equal(ristabilita.richiesto,'fluida');
+for(let i=0;i<1660;i++) dprRecuperato=ristabilita.aggiorna(1000/60,true,dprRecuperato);
+ristabilita.aggiorna(16,false,dprRecuperato,true);
+assert.equal(dprRecuperato,1.5);
+assert.equal(ristabilita.livello,'bilanciata','un breve rallentamento già risolto non svuota le tribune al fischio');
+const guasta = creaQualitaAdattiva(1, {getItem: ()=>'vecchio-profilo'});
+assert.equal(guasta.preferenza, 'auto','valore archiviato da una versione diversa');
+const blocco = () => { throw Error('memoria bloccata'); };
+const privata = creaQualitaAdattiva(1, {getItem: blocco, setItem: blocco});
+privata.imposta('fluida'); assert.equal(privata.livello, 'fluida');
 const scene=new THREE.Scene(), fondo=-2.15, aggiornaOmbre=creaOmbreAcqua(scene,fondo);
 const ossa={};
 for(const nome of ['collo','bacino','avamD','avamS','manoD','manoS','gambaD','gambaS','piedeD','piedeS']){

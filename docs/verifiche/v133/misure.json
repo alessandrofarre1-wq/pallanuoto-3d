@@ -1,0 +1,174 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "risultati": {
+    "auto": {
+      "diretta": {
+        "campioni": 3,
+        "chiamate": 69,
+        "triangoli": 146703
+      },
+      "dueCambi": {
+        "campioni": 4,
+        "chiamate": 74,
+        "triangoli": 147849
+      },
+      "esultanza": {
+        "campioni": 2,
+        "chiamate": 37,
+        "triangoli": 108040
+      },
+      "replay": {
+        "campioni": 7,
+        "chiamate": 72,
+        "triangoli": 146628
+      },
+      "arena": {
+        "fase": "diretta",
+        "frame": 660,
+        "calls": 69,
+        "triangles": 146691,
+        "livello": "bilanciata",
+        "acqua": 1,
+        "specchio": 0,
+        "corpi": 14,
+        "spettatori": 67,
+        "triFolla": 12320
+      }
+    },
+    "fluida": {
+      "diretta": {
+        "campioni": 3,
+        "chiamate": 69,
+        "triangoli": 143031
+      },
+      "dueCambi": {
+        "campioni": 4,
+        "chiamate": 74,
+        "triangoli": 145629
+      },
+      "esultanza": {
+        "campioni": 2,
+        "chiamate": 37,
+        "triangoli": 105240
+      },
+      "replay": {
+        "campioni": 7,
+        "chiamate": 72,
+        "triangoli": 143169
+      },
+      "arena": {
+        "fase": "diretta",
+        "frame": 660,
+        "calls": 69,
+        "triangles": 143031,
+        "livello": "fluida",
+        "acqua": 0,
+        "specchio": 0,
+        "corpi": 14,
+        "spettatori": 47,
+        "triFolla": 8660
+      }
+    },
+    "bilanciata": {
+      "diretta": {
+        "campioni": 3,
+        "chiamate": 69,
+        "triangoli": 146703
+      },
+      "dueCambi": {
+        "campioni": 4,
+        "chiamate": 74,
+        "triangoli": 147849
+      },
+      "esultanza": {
+        "campioni": 2,
+        "chiamate": 37,
+        "triangoli": 108040
+      },
+      "replay": {
+        "campioni": 7,
+        "chiamate": 72,
+        "triangoli": 146628
+      },
+      "arena": {
+        "fase": "diretta",
+        "frame": 660,
+        "calls": 69,
+        "triangles": 146691,
+        "livello": "bilanciata",
+        "acqua": 1,
+        "specchio": 0,
+        "corpi": 14,
+        "spettatori": 67,
+        "triFolla": 12320
+      }
+    },
+    "alta": {
+      "diretta": {
+        "campioni": 3,
+        "chiamate": 69,
+        "triangoli": 149461
+      },
+      "dueCambi": {
+        "campioni": 4,
+        "chiamate": 73,
+        "triangoli": 149407
+      },
+      "esultanza": {
+        "campioni": 2,
+        "chiamate": 37,
+        "triangoli": 108040
+      },
+      "replay": {
+        "campioni": 7,
+        "chiamate": 72,
+        "triangoli": 149284
+      },
+      "viste": [
+        {
+          "modo": "tv",
+          "calls": 68,
+          "triangles": 149317,
+          "livello": "alta",
+          "corpi": 14
+        },
+        {
+          "modo": "arena",
+          "calls": 68,
+          "triangles": 149463,
+          "livello": "alta",
+          "corpi": 14
+        },
+        {
+          "modo": "porta",
+          "calls": 62,
+          "triangles": 128982,
+          "livello": "alta",
+          "corpi": 14
+        },
+        {
+          "modo": "regia",
+          "calls": 68,
+          "triangles": 149453,
+          "livello": "alta",
+          "corpi": 14
+        }
+      ],
+      "arena": {
+        "fase": "diretta",
+        "frame": 660,
+        "calls": 69,
+        "triangles": 149391,
+        "livello": "alta",
+        "acqua": 2,
+        "specchio": 0,
+        "corpi": 14,
+        "spettatori": 82,
+        "triFolla": 15020
+      }
+    }
+  }
+}

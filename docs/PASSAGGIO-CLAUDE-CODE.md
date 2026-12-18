@@ -1,3 +1,7 @@
+## v1.33 — qualità sul telefono
+
+Base v1.32, PR #114. I livelli grafici si scelgono in Opzioni. Il regolatore è in `src/grafica/qualita.js`. Le prove riproducibili sono `npm run qualita`, `npm run folla` e, dopo la build, `npm run qualita-telefono -- --no-build`. Rimane la verifica della fluidità su telefoni fisici. [Rapporto v1.33](versioni/v133-qualita-telefono.md)
+
 ## v1.32 — quattro visuali di partita
 
 Base v1.31, PR #112. Le preferenze si cambiano da Opzioni anche in pausa. Il rapporto raccoglie inquadrature, casi di gioco, misure e verifica su telefono ancora aperta. [Rapporto v1.32](versioni/v132-visuali-partita.md)

@@ -1,22 +1,29 @@
-// Onde geometriche basse, normali analitiche e Fresnel. Il riflesso della scena
-// ha una piccola texture dedicata e viene escluso dalla qualità adattiva.
+// La stessa altezza delle onde e la stessa trasparenza in ogni profilo.
 import * as THREE from 'three';
+import { GH, GW, HL } from '../costanti.js';
 import { ONDE_VASCA } from './sottacqua.js';
 import { otticaVasca, UV_OTTICA } from './ottica-vasca.js';
+import { qualitaVisiva, schermoTouch } from './qualita.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
+const dettaglioAcqua={fluida:0,bilanciata:1,alta:2};
+
 export function creaSuperficie(larghezza, profondita, tempo){
-  const telefono='ontouchstart' in window || navigator.maxTouchPoints>0;
-  const geometria=new THREE.PlaneGeometry(larghezza,profondita,telefono?32:100,telefono?24:80);
+  const geometria=new THREE.PlaneGeometry(larghezza,profondita,schermoTouch?32:100,schermoTouch?24:80);
   geometria.rotateX(-Math.PI/2);
-  const specchio=new Reflector(new THREE.PlaneGeometry(larghezza,profondita),{
-    textureWidth:384,textureHeight:192,multisample:0,clipBias:0.003,
-  });
-  specchio.rotation.x=-Math.PI/2; specchio.updateMatrixWorld();
-  const inversa=specchio.matrixWorld.clone().invert(), matrice=new THREE.Matrix4();
+  // Sui telefoni il riflesso resta nel materiale dell'acqua, anche in Alta.
+  const matrice=new THREE.Matrix4(), inversa=new THREE.Matrix4();
+  let specchio=null;
+  if(!schermoTouch){
+    specchio=new Reflector(new THREE.PlaneGeometry(larghezza,profondita),{
+      textureWidth:384,textureHeight:192,multisample:0,clipBias:0.003,
+    });
+    specchio.rotation.x=-Math.PI/2; specchio.updateMatrixWorld();
+    inversa.copy(specchio.matrixWorld).invert();
+  }
   const materiale=new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{ uTempo:tempo, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio.getRenderTarget().texture}, uMatrice:{value:matrice}, uConRiflesso:{value:0}, uOttica:otticaVasca },
+    uniforms:{ uTempo:tempo, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio?.getRenderTarget().texture??null}, uMatrice:{value:matrice}, uConRiflesso:{value:0}, uOttica:otticaVasca, uDettaglio:{value:1} },
     vertexShader:`
       uniform float uTempo;
       uniform mat4 uMatrice;
@@ -35,11 +42,29 @@ export function creaSuperficie(larghezza, profondita, tempo){
       uniform sampler2D uRiflesso;
       uniform sampler2D uOttica;
       uniform float uConRiflesso;
+      uniform float uDettaglio;
       uniform vec2 uSemivasca;
       varying vec3 vMondo;
       varying vec4 vRiflesso;
       ${ONDE_VASCA}
       ${UV_OTTICA}
+      // Intersezione del raggio riflesso con i pali e la traversa. Le onde
+      // deformano il telaio mentre la sfocatura ne disperde la luce in lontananza.
+      float riflessoPorta(vec3 p,vec3 r){
+        if(abs(r.x)<0.001) return 0.0;
+        const float linea=${HL.toFixed(3)}, palo=${(GW+.04).toFixed(3)}, traversa=${(GH+.04).toFixed(3)};
+        float lato=abs(p.x)>linea ? sign(p.x) : sign(r.x);
+        float t=(lato*linea-p.x)/r.x;
+        if(t<=0.0 || t>12.0) return 0.0;
+        vec2 colpo=p.yz+t*r.yz;
+        colpo.y=abs(colpo.y);
+        vec2 suPalo=vec2(clamp(colpo.x,0.0,traversa),palo);
+        vec2 suTraversa=vec2(traversa,min(colpo.y,palo));
+        float distanza=min(length(colpo-suPalo),length(colpo-suTraversa));
+        float sfocatura=0.035+0.035*t;
+        return (1.0-smoothstep(0.0,0.04+sfocatura,distanza))*0.075/(0.04+sfocatura)
+              *(1.0-smoothstep(8.0,12.0,t));
+      }
       void main(){
         vec2 p=vMondo.xz;
         vec2 fasi=fasiVasca(p,uTempo);
@@ -48,9 +73,17 @@ export function creaSuperficie(larghezza, profondita, tempo){
         // Il secondo treno di onde incrocia il primo e ne rompe la periodicità.
         vec2 uv=uvOttica(p,uTempo);
         vec2 corte=texture2D(uOttica,uv).rg*2.0-1.0;
-        vec2 traverso=texture2D(uOttica,vec2(-uv.y,uv.x)*1.71+vec2(0.19,0.035*uTempo)).rg*2.0-1.0;
         vec2 pendenza=vec2(2.1,1.3)*lunghe.x*0.024+vec2(3.7,-2.5)*lunghe.y*0.016
-                     +0.48*corte+0.18*vec2(traverso.y,-traverso.x);
+                     +0.48*corte;
+        if(uDettaglio>=1.0){
+          vec2 traverso=texture2D(uOttica,vec2(-uv.y,uv.x)*1.71+vec2(0.19,0.035*uTempo)).rg*2.0-1.0;
+          pendenza+=0.18*vec2(traverso.y,-traverso.x);
+        }
+        if(uDettaglio>=2.0){
+          // Increspature fini. I mipmap ne attenuano il luccichio a distanza.
+          vec2 fini=texture2D(uOttica,uv*3.4+vec2(0.021,-0.047)*uTempo).rg*2.0-1.0;
+          pendenza+=0.12*fini;
+        }
         vec3 V=normalize(cameraPosition-vMondo);
         // A filo d'acqua si vedono soprattutto le faccette rivolte alla camera:
         // quelle schermate dalle creste vicine concorrono solo alla riflessione media.
@@ -74,6 +107,8 @@ export function creaSuperficie(larghezza, profondita, tempo){
         if(uConRiflesso>0.5){
           vec2 uv=vRiflesso.xy/vRiflesso.w+pendenza*0.03;
           ambiente=mix(ambiente,texture2D(uRiflesso,clamp(uv,0.002,0.998)).rgb,0.82);
+        }else if(uDettaglio>=2.0){
+          ambiente=mix(ambiente,vec3(1.38,1.36,1.27),riflessoPorta(vMondo,R));
         }
         // La luce trasmessa arriva già dai corpi e dal fondo. Componiamo
         // il solo velo e la luce riflessa senza applicare Fresnel due volte.
@@ -93,13 +128,14 @@ export function creaSuperficie(larghezza, profondita, tempo){
       }`,
   });
   const superficie=new THREE.Mesh(geometria,materiale);
+  superficie.name='Superficie della vasca';
   superficie.renderOrder=-1;
   // Un riflesso a risoluzione contenuta. Non include gli indicatori sopra le teste.
   superficie.onBeforeRender=(renderer,scene,camera)=>{
-    // Alta = DPR almeno 1,75. Su iPhone il massimo è 1,50: resta il
-    // riflesso dell'ambiente, senza un secondo disegno di tutti i corpi.
-    materiale.uniforms.uConRiflesso.value=renderer.getPixelRatio()>=1.75?1:0;
-    if(!materiale.uniforms.uConRiflesso.value) return;
+    const livello=qualitaVisiva.livello;
+    materiale.uniforms.uDettaglio.value=dettaglioAcqua[livello];
+    materiale.uniforms.uConRiflesso.value=specchio && livello==='alta'?1:0;
+    if(!specchio || livello!=='alta') return;
     const riflesso=specchio.getReflectionCamera(camera); riflesso.layers.set(0);
     superficie.visible=false;
     try {
@@ -107,11 +143,6 @@ export function creaSuperficie(larghezza, profondita, tempo){
       matrice.copy(specchio.material.uniforms.textureMatrix.value).multiply(inversa);
     } finally { superficie.visible=true; }
   };
-  superficie.userData.riduciQualita=()=>{
-    if(!materiale.uniforms.uConRiflesso.value) return false;
-    materiale.uniforms.uConRiflesso.value=0;
-    return true;
-  };
-  superficie.userData.dispose=()=>{specchio.dispose();specchio.geometry.dispose();};
+  superficie.userData.dispose=()=>{specchio?.dispose();specchio?.geometry.dispose();};
   return superficie;
 }

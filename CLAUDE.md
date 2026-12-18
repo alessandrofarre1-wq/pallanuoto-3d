@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.32). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa (versione di lavoro: v1.33). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -125,7 +125,8 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.32). **Prima di t
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
   Ale; dintorni anonimi, sette esultanze e 14 corpi completi. v1.31: spalti illuminati, reazioni per settore, ombre
-  degli atleti sulle piastrelle e caustiche dalle increspature. Riflesso completo solo su alta.
+  degli atleti sulle piastrelle e caustiche dalle increspature. v1.33: Opzioni → Qualità grafica, Automatica iniziale oppure Fluida,
+  Bilanciata, Alta. In Automatica acqua e tribune cambiano a gioco fermo. Su touch i riflessi si calcolano nel materiale dell’acqua.
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.

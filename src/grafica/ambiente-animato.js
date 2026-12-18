@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {creaPubblico3D} from './pubblico-3d.js';
+import {qualitaVisiva} from './qualita.js';
 import {creaArbitro} from './arbitro.js';
 import {ascoltatori} from '../cronaca.js';
 import {ball,game,teams} from '../stato.js';
@@ -31,6 +32,6 @@ export function aggiornaAmbienteAnimato(dt){
   folla.aggiorna(dt);arbitro.aggiorna(dt,{game,ball,teams});
 }
 export function diagnosiAmbiente(){return {pronto:ambientePronto,folla:folla?.diagnosi(),arbitro:arbitro?.diagnosi()};}
-export function preparaPubblico(camera,altezza,costoBase){folla?.prepara(camera,altezza,costoBase);}
+export function preparaPubblico(camera,altezza,costoBase){folla?.prepara(camera,altezza,costoBase,qualitaVisiva.livello);}
 export function arbitroSegnala(){return !!arbitro?.diagnosi().segnale;}
 export function preparaArbitro(camera,altezza){arbitro?.prepara(camera,altezza);}

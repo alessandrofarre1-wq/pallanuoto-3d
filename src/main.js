@@ -45,15 +45,14 @@ import { callPlay, cornerThrow, exclude, foul, giveBall, goalScored, kickoff, pe
 import { allPlayers, ball, ctrl, fight, game, setCtrl, teams } from './stato.js';
 import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/ambiente-animato.js';
 
-import { creaQualitaAdattiva } from './grafica/qualita.js';
+import { qualitaVisiva } from './grafica/qualita.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
-const qualita=creaQualitaAdattiva(dpr);
 preparaAmbienteAnimato(scene).catch(e=>console.error('Ambiente animato',e));
 let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"
 // uscendo dall'app (o cambiando scheda) a partita in corso il gioco va in pausa: al ritorno si riprende dal menu
-document.addEventListener('visibilitychange',()=>{ qualita.reset(); last=performance.now();
+document.addEventListener('visibilitychange',()=>{ qualitaVisiva.reset(); last=performance.now();
   if(document.hidden){ replay.interrompiReplay(); chiudiPresentazioneReplay(); }
   if(document.hidden && ['play','stop','countdown'].includes(game.state)){ cronaca.chiudiRegistro(); togglePause(); } });
 // il gioco è solo in orizzontale: in verticale resta fermo sotto la schermata "Ruota il dispositivo" (stile.css) e riparte da
@@ -65,7 +64,7 @@ function loop(now){
   const raw=Math.min(0.1,frameMs/1000); last=now;
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay();
   document.body.classList.toggle('gioco',inPartita);
-  if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiPresentazioneReplay(); qualita.reset(); requestAnimationFrame(loop); return; }
+  if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
   replay.avanzaTempoReplay(raw*SPEED);
   const saltati=replay.eseguiSaltoReplay(update);
   if(saltati){ input.resetInput(); cronaca.tick(saltati); }
@@ -77,7 +76,11 @@ function loop(now){
     else for(let i=0;i<n;i++) update(dt/n);
   }catch(e){ console.error(e); }
   aggiornaPannelloFisica(raw);
-  const nuovoDpr=qualita.aggiorna(frameMs,inPartita&&!document.hidden&&['play','stop','countdown'].includes(game.state),dpr);
+  const visibile = !document.hidden;
+  const presentazione = game.state !== 'play' && !!replay.osservaReplay();
+  const campiona = visibile && inPartita && !presentazione && ['play','stop','countdown'].includes(game.state);
+  const giocoFermo = visibile && !presentazione && game.state !== 'play';
+  const nuovoDpr = qualitaVisiva.aggiorna(frameMs, campiona, dpr, giocoFermo);
   if(nuovoDpr!==dpr){ setDpr(nuovoDpr); renderer.setPixelRatio(dpr); }
   cronaca.tick(dt);
   render(dt,now);
@@ -91,7 +94,7 @@ function loop(now){
 // "vista" permette alla verifica di mettere la telecamera dove vuole (primi piani): { pos:[x,y,z], look:[x,y,z], fov };
 // "senzaCorpi" ferma l'animazione degli scheletri (serve solo ad accelerare le partite simulate)
 // "senzaDisegno" salta la preparazione del disegno (dettaglio, limiti, pubblico) quando nessuna immagine viene disegnata (v1.15, idem)
-window.__pallanuoto = { imposta, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, senzaDisegno:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, aiTarget, aiShoot, aiPass, bestPassTarget, passLaneRisk, shotKind, attackTarget, inSuperiorita, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, arcade:{ stato:statoArcade, raggio:raggioAnello, numeri:RIGORE_ARCADE }, panchina:{ chiediCambio, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
+window.__pallanuoto = { qualita:qualitaVisiva, imposta, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, senzaDisegno:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, aiTarget, aiShoot, aiPass, bestPassTarget, passLaneRisk, shotKind, attackTarget, inSuperiorita, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, arcade:{ stato:statoArcade, raggio:raggioAnello, numeri:RIGORE_ARCADE }, panchina:{ chiediCambio, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
 // scena iniziale dietro al menu
 kickoff(); game.state='menu';
 const telecronaca = installaTelecronaca({
