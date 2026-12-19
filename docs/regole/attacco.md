@@ -173,6 +173,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 La CPU può concatenare tre accenni se ha almeno cinque secondi e il difensore resta sulla linea di tiro. Dopo ogni accenno rilegge tempo, spazio e reazione del muro. Se trova il varco chiude la serie e tira.
 
+### Dalla finta alla ricezione in parità (v1.38)
+
+Mentre il portatore accenna il tiro, la boa può scivolare lateralmente sul fianco da cui vede la palla e può schermare il proprio marcatore. La destinazione rispetta compagni, avversari e linea dei due metri; l’atleta la raggiunge con il movimento ordinario. La chiamata di uno schema, il taglio già iniziato e le situazioni di superiorità conservano i propri movimenti.
+
+Al ritorno della finta il computer legge la linea effettiva di tiro, la reazione del portiere e la posizione raggiunta dalla boa. Un centroboa che tiene il difensore dietro può ricevere di schiena su una linea libera. Se un secondo uomo raddoppia o il marcatore torna davanti durante la preparazione, il portatore può trattenere il passaggio. Con tempo, centro coperto e due pali chiusi cerca un appoggio. La scelta manuale resta a chi ha la palla.
+
 ### Uscita dal blocco e circolazione a difesa schierata (v1.37)
 
 Il bloccante può staccarsi da un compagno già a contatto quando i due si allontanano. Controlla che il percorso e il punto di ricezione siano liberi anche rispetto a chi porta palla. Se il passaggio è in volo alla fine della sosta, rilegge l'uscita alla presa. Se lo scarico viene occupato, cerca una seconda linea tra quelle dello schema.

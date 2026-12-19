@@ -10,6 +10,7 @@
 //    versi preferiti, larghezze e braccia diversi tra i giocatori; nel complesso più finte da destra verso sinistra.
 // 4. La scheda del giocatore (schermata Squadre) mostra verso e braccio della sua finta.
 // Uso: node tests/finte-v087.mjs [--no-build]
+import { FINTA_RITMO } from '../src/taratura.js';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import path from 'node:path';
@@ -113,7 +114,8 @@ controlla('computer', cpu, 0.10);
 // 2. il ritorno porta alla carica e lì resta fino al gesto dopo (prima tornava alla palla tenuta, davanti al viso)
 { const fine = cpu.filter(s => s.fase === 'ritorno').slice(-3), attesa = cpu.filter(s => s.fase === 'attesa');
   const dietro = [...fine, ...attesa].every(s => s.pallaAvanti < -0.10);
-  prova(fine.length === 3 && attesa.length >= 6 && dietro,
+  // La permanenza in carica deve coprire tutta la pausa effettiva, entro un fotogramma a 60 Hz.
+  prova(fine.length === 3 && Math.abs(attesa.length / 60 - FINTA_RITMO.attesa) <= 1 / 60 && dietro,
     `computer: la finta torna alla carica e il braccio resta carico nell'attesa (palla ${Math.max(...[...fine, ...attesa].map(s => s.pallaAvanti)).toFixed(2)} m dietro la testa al massimo, ${attesa.length} fotogrammi di attesa)`); }
 // 3. giocatore che tiene TIRO (posa Plask con la finta sovrapposta)
 controlla('giocatore che tiene TIRO', await finta(true, { largo: 0.9, piegato: false, lato: 0 }), 0.08);

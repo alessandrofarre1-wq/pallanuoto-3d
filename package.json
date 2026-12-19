@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.37.0",
+  "version": "1.38.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -74,6 +74,7 @@
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",
     "boa-passaggi": "node tests/boa-passaggi-v119.mjs",
+    "azione-dopo-finta": "node tests/azione-dopo-finta.mjs",
     "attacco-parita": "node tests/attacco-parita-v120.mjs",
     "tattica": "node tests/tattica-v041.mjs",
     "strategie": "node tests/strategie-v041.mjs",

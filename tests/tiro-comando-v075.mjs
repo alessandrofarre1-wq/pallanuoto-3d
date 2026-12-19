@@ -31,7 +31,7 @@ try{
         // che la palla lasci davvero la mano del suo tiratore in questo passo.
         if((H.ball.revisioneTiro||0)!==prima&&portatore&&H.ball.shooter===portatore&&H.ball.holder!==portatore&&window.__comando){
           const b=H.ball,gk=H.teams[1-portatore.team.idx].players[0];
-          window.__comando.lanci.push({uid:H.ball.shooter?.uid,kind:H.ball.kind,potenza:H.ball.shotPower,
+          window.__comando.lanci.push({uid:H.ball.shooter?.uid,kind:H.ball.kind,destinatario:b.target?.uid,potenza:H.ball.shotPower,
             velocita:Math.hypot(b.vx,b.vy,b.vz),libera:b.holder===null,vx:b.vx,crossZ:b.crossZ,
             latoVolo:b.z+(gk.x-b.x)*b.vz/b.vx-gk.z,portiereZ:gk.z});
         }
@@ -340,6 +340,61 @@ try{
   },manoIniziale);
 
   if(foto)fs.writeFileSync(path.join(foto,'misure.json'),JSON.stringify({misure,budget,geometriaBoa,ricezioniBoa,miraInPartita},null,2));
+  // Due soli pollici: il sinistro mira alla boa, il destro può passare a
+  // fine finta senza staccarsi da TIRO e generare prima un tiro involontario.
+  for(const esito of ['pass','shot','cancel','perdita']){
+    await prepara();
+    const boa=await page.evaluate(()=>{
+      const {players}=window.__pallanuoto.teams[0],b=players[1],p=players[4];
+      p.scheda={...p.scheda,finta:'polsoTeso'};
+      Object.assign(b,{x:10,z:0});return b.uid;
+    });
+    const sx={id:3,x:85,y:235},mira={...sx,x:143},tiro=await centro();
+    const pass=await page.locator('[data-b="pass"]').evaluate(b=>{
+      const r=b.getBoundingClientRect();return {id:7,x:r.x+r.width/2,y:r.y+r.height/2};
+    });
+    await touch('touchStart',[sx]);await touch('touchMove',[mira]);await touch('touchStart',[mira,tiro]);
+    const finta=await page.evaluate(()=>{
+      const p=window.__pallanuoto.teams[0].players[4];
+      for(let i=0;i<180&&!p.fakeCount;i++)window.__avanza(1);
+      return p.fakeCount;
+    });
+    assert.ok(finta>0,'portatore in partita ha completato la finta');
+    await touch('touchMove',[mira,pass]);await frame(1);
+    assert.ok(await page.locator('[data-b="pass"]').evaluate(b=>b.classList.contains('on')),'PASSA sotto il pollice');
+    if(esito==='shot'){await touch('touchMove',[mira,tiro]);await frame(1);}
+    if(esito==='perdita')await page.evaluate(()=>{
+      const H=window.__pallanuoto;H.regole.giveBall(H.teams[1].players[1]);
+    });
+    if(esito==='cancel')await touch('touchCancel',[]);
+    else await touch('touchEnd',[esito==='shot'?tiro:pass]);
+    if(esito==='pass'){
+      const raccordo=await page.evaluate(()=>{
+        const p=window.__pallanuoto.teams[0].players[4],osso=p.mesh.corpo.ossa['mano'+p.mano];
+        const pos=osso.getWorldPosition(p.mesh.g.position.clone()),rot=osso.getWorldQuaternion(osso.quaternion.clone()).normalize();
+        const posNuova=pos.clone(),rotNuova=rot.clone();
+        let primoSposto=0,primoAngolo=0,massimo=0;
+        // Primi 180 ms: dalla vera presa dell'ultima finta alla preparazione del passaggio.
+        for(let i=0;i<11;i++){
+          window.__avanza(1);osso.getWorldPosition(posNuova);osso.getWorldQuaternion(rotNuova).normalize();
+          const sposto=pos.distanceTo(posNuova);massimo=Math.max(massimo,sposto);
+          if(!i){primoSposto=sposto;primoAngolo=rot.angleTo(rotNuova)*180/Math.PI;}
+          pos.copy(posNuova);rot.copy(rotNuova);
+        }
+        return {primoSposto,primoAngolo,massimo};
+      });
+      assert.ok(raccordo.primoSposto<.03&&raccordo.primoAngolo<4&&raccordo.massimo<.12,
+        'mano continua dalla finta al passaggio: '+JSON.stringify(raccordo));
+      console.log('Raccordo finta–passaggio a 60 Hz '+JSON.stringify(raccordo));
+    }
+    await frame(esito==='pass'?24:35);const {lanci}=await stato();
+    if(esito==='cancel'||esito==='perdita')assert.equal(lanci.length,0,'nessun rilascio residuo: '+esito);
+    else{
+      assert.equal(lanci.length,1);assert.equal(lanci[0].kind,esito);
+      if(esito==='pass')assert.equal(lanci[0].destinatario,boa,'servita la boa mirata con la levetta');
+    }
+    if(esito!=='cancel')await touch('touchEnd',[]);
+  }
   assert.deepEqual(errori,[],'nessun errore JavaScript');
   console.log('PASS tiro v0.75: touch vero, Space/K/controller, polso, finte e ossa in movimento, rilascio, boa e annullamenti '+JSON.stringify({misure,budget,ricezioniBoa,miraInPartita}));
 }finally{await browser.close();await server.close();}

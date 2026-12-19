@@ -11,7 +11,10 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const pg = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 const errori = []; pg.on('pageerror', e => errori.push(e.message));
 await pg.addInitScript(() => {
-  let a = 11; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  let a = 11; window.__rnd = () => {
+    if (window.__decileFinta != null) return window.__decileFinta;
+    a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
   let now = 0; performance.now = () => now; window.requestAnimationFrame = cb => { window.__raf = cb; return 1; };
   window.__salta = n => { const R = window.__pallanuoto.renderer; const d = R.render; R.render = () => {}; for (let i = 0; i < n; i++) { now += 1000 / 60; window.__raf(now); } R.render = d; };
 });
@@ -43,7 +46,7 @@ const stato = () => pg.evaluate(() => { const H = window.__pallanuoto, p = H.tea
 
 await prepara(); await tocco(80); const a = await pg.evaluate(() => { window.__salta(1); const H=window.__pallanuoto,p=H.teams[0].players[4]; return {gesto:p.act?.kind,finte:p.fakeCount}; });
 prova(a.gesto === 'polso' && a.finte === 0, `un tocco e rilascio su TIRO = polso, senza finta (${a.gesto}, finte ${a.finte})`);
-// v0.87: la larghezza (e quindi la durata) delle finte è quella del giocatore (marchio di fabbrica): un ciclo dura da 0,9 a 1,22 s
+// La larghezza e la leva del gesto determinano la durata del ciclo.
 await prepara(); await premi(); await pg.evaluate(() => window.__salta(240)); const b = await stato();
 prova(b.tiene && b.finte >= 3, `TIRO tenuto = finte continue con la palla in mano (${b.finte} in 4 s)`);
 await rilascia();
@@ -56,21 +59,26 @@ const gesti = await pg.evaluate(() => {
   const H = window.__pallanuoto, p = H.teams[0].players[4], gesti = [];
   const attraverso = (p.mano === 'S' ? 1 : -1) * p.team.dir;
   const firma = H.finte.firmaFinta(p.scheda);
-  for (let i = 0; i < 600 && gesti.length < 5; i++) {
+  // Dieci decili coprono la regola del 70% senza inferirla da cinque
+  // estrazioni casuali. Il dito rimane sul pulsante per tutta la sequenza.
+  for (let i = 0; i < 900 && gesti.length < 10; i++) {
+    const decile = (gesti.length + .5) / 10;
+    window.__decileFinta = !p.act && p.charging ? decile : null;
     window.__salta(1);
     if (p.fakeCount <= gesti.length) continue;
     const stile = p.ultimaFintaStile;
     // Larga e dietro hanno un verso proprio anche quando sono la seconda finta del repertorio.
-    const verso = H.finte.FINTE[stile].verso || firma.verso;
+    const forma = H.finte.FINTE[stile], verso = forma.verso || firma.verso;
     const atteso = verso === 'traverso' ? attraverso : verso === 'fuori' ? -attraverso : 0;
-    gesti.push({ stile, lato: p.fintaLatoGesto, atteso });
+    gesti.push({ stile, lato: p.fintaLatoGesto, atteso, preferito: decile < .70 || forma.ferma === true });
   }
+  window.__decileFinta = null;
   return gesti;
 });
 await rilascia();
 const preferiti = gesti.filter(g => g.lato === g.atteso).length;
-prova(gesti.length === 5 && gesti.every(g => g.lato === 0 || Math.abs(g.lato) === 1) && preferiti >= 3,
-  `finte: più spesso nel verso naturale del gesto scelto (${gesti.map(g => g.stile + ' ' + g.lato).join(', ')}, ${preferiti} su 5)`);
+prova(gesti.length === 10 && gesti.every(g => (g.lato === 0 || Math.abs(g.lato) === 1) && (g.lato === g.atteso) === g.preferito),
+  `finte nei dieci decili della scelta di verso (${gesti.map(g => g.stile + ' ' + g.lato).join(', ')}, ${preferiti} nel verso personale)`);
 await prepara();
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' })));
 await premi();

@@ -1,3 +1,9 @@
+## v1.38 — La scelta dopo la finta
+
+Nella combinazione di finta e carica il seguito era già un tiro. Ora la CPU può servire la boa se questa ha preso posizione; rilegge la linea mentre la palla è ancora in mano. Sul telefono il rilascio del pollice partito da TIRO teneva conto soltanto del tasto iniziale. Si può ora rilasciare quel dito su PASSA mantenendo la mira con l’altro pollice.
+
+Il primo accenno durante la tenuta cominciava a 0,37 s, e ogni gesto completo aveva altri 0,20 s di attesa dopo il richiamo del braccio. Nella v1.38 parte a 0,25 s, il richiamo è più breve e l’attesa dura 0,08 s. La pausa volontaria dietro la testa resta distinta dal recupero.
+
 ## v1.37 — il possesso di Serbia–Croazia
 
 - v1.37. La finta corta di solo polso in precedenza ribaltava il palmo dal cielo verso il fondo anche con il braccio fermo al lato della testa. Ale vedeva soprattutto la palla girare. Nel primo tentativo di correzione la piega diminuiva, ma il palmo puntava ancora 40° a sinistra. Ora il gomito e l’avambraccio orientano la presa verso la porta anche tra due finte; la mano originale flette attorno all’asse delle nocche. Nelle finte ampie la direzione del palmo continua a seguire la posizione raggiunta dalla palla.

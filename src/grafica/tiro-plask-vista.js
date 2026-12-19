@@ -211,6 +211,14 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
   const polsoInAttesa=T.miraFintaX!=null&&memoria.gesto?.kind==='fake';
   const limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa);
   const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging);
+  const finta=memoria.gesto;
+  // Nei richiami veloci il braccio deve tornare in carica mentre il palmo si
+  // rigira sotto la palla. Limitiamo l'ampiezza angolare al secondo per entrambi.
+  const ritorno=finta?.kind==='fake'&&finta.done&&!p.charging&&!T.fintaPolsoTeso;
+  const durata=ritorno?Math.max(.15,(finta.recupero??.36)-(finta.ferma||0)):0;
+  const velocitaBraccio=ritorno?Math.max(FINTA_BRACCIO,Math.min(3.9,
+    (1.05+.33*(finta.largo??.5))/durata)):FINTA_BRACCIO;
+  const velocitaPolso=Math.min(9.4,FINTA_POLSO*velocitaBraccio/FINTA_BRACCIO);
   if(!guida||!limita)s.manoAvanti=null;
   R.g.getWorldQuaternion(qg);
   const braccio=lato==='S'?s.braccioS:s.braccioD;
@@ -222,7 +230,7 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
     if(limita){
       // Il braccio arriva alla tempia prima di completare il giro del polso.
       const polso=n.osso===R.corpo.ossa['mano'+lato];
-      const passo=Math.max(0,dt)*(guida&&!polso&&!pronazione?FINTA_BRACCIO:FINTA_POLSO);
+      const passo=Math.max(0,dt)*(guida&&!polso&&!pronazione?velocitaBraccio:velocitaPolso);
       if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo,memoria.gesto?.kind==='fake'||p.act?.kind==='fake'))continue;
       if(n.direzionePrecedente.angleTo(locale)>passo){
         n.direzionePrecedente.rotateTowards(locale,passo);
@@ -265,6 +273,13 @@ function abbassaEstremo(osso,figlio,y){
   qd.setFromUnitVectors(old,c);osso.getWorldQuaternion(qc).premultiply(qd);mondo(osso,qc);return true;
 }
 const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'avamS',hR:'manoD',hL:'manoS',kR:'gambaD',kL:'gambaS',fR:'piedeD',fL:'piedeS'};
+function giuntiDisegnati(R,C,J){
+  const O=C.ossa;
+  // Indicatori, scie e replay seguono il modello realmente disegnato, senza
+  // modificare J o ballW, che restano le giunture del motore.
+  for(const [key,osso]of Object.entries(visuali)){O[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
+  C.schiena.at(-1).getWorldPosition(a);R.g.worldToLocal(a);J.chest[0]=a.x;J.chest[1]=a.y;J.chest[2]=a.z;
+}
 // MANO NELLA FINTA (v0.87, mano-finta.js): con la palla caricata dietro la testa (tenuta del giocatore e sue finte, carica del tiro)
 // il palmo della posa registrata si corregge verso quello del disegno del computer: al cielo dietro la testa («vassoio»), in avanti
 // sopra, in giù davanti con la palla attaccata. Ruota solo l'osso della mano (le dita, figlie, lo seguono); la palla disegnata si
@@ -293,7 +308,7 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=null;}
+  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=s.scarico=null;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
   // Durante l'attesa tra due accenni il disegno conserva la mano caricata.
@@ -302,6 +317,26 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   // Anche il rilascio diretto da una tenuta ha un polso già orientato. La
   // frusta deve partire da quella posa prima di raggiungere la clip del tiro.
   const rilascioTenuta=s.caricava&&!p.charging&&(kind==='shot'||kind==='torsione');
+  // La tenuta umana usa Plask e il passaggio usa la posa procedurale già
+  // calcolata in muoviCorpo. Un solo raccordo, dall'ultimo disegno fino alla
+  // frusta del nuovo gesto, evita che la dissolvenza della clip (0,12 s)
+  // tronchi il gesto a metà. Il pallone segue sempre la presa del modello.
+  if(s.attivo&&s.caricava&&memoria.hold&&kind==='pass'&&s.precedenteValida){
+    s.scarico=atto;s.bacinoInizioTiro.copy(s.bacinoPrecedente);
+    for(const n of s.nodi)n.inizio.copy(n.ultima);
+    s.peso=s.daPeso=0;s.attivo=s.caricava=s.eraFinta=s.tenutaFinta=false;s.uscita=null;
+  }
+  if(s.scarico&&s.scarico===atto&&memoria.hold&&!atto.done){
+    const durata=Math.min(.18,atto.wind+atto.frusta);
+    const k=ease(atto.t/durata);
+    if(k<1){
+      for(const n of s.nodi)n.osso.quaternion.slerp(n.inizio,1-k);
+      C.ossa.bacino.position.lerp(s.bacinoInizioTiro,1-k);
+      giuntiDisegnati(R,C,J);s.bacinoPrecedente.copy(C.ossa.bacino.position);
+      ricordaPosa(s,true);return true;
+    }
+  }
+  s.scarico=null;
   if((s.eraFinta||rilascioTenuta)&&!gestoFinta&&atto&&s.precedenteValida){
     s.uscita=atto;
     s.ancoraUscita=true;
@@ -441,10 +476,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     const c1=abbassaEstremo(thigh,knee,-.10),c2=abbassaEstremo(knee,foot,-.12);
     if(c1||c2){s.correzioniGambe++;mondo(foot,fq);mondo(toe,tq);}
   }
-  // Indicatori, scie e replay seguono il modello realmente disegnato, senza
-  // modificare J o ballW, che restano le giunture del motore.
-  for(const [key,osso]of Object.entries(visuali)){O[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
-  C.schiena.at(-1).getWorldPosition(a);R.g.worldToLocal(a);J.chest[0]=a.x;J.chest[1]=a.y;J.chest[2]=a.z;
+  giuntiDisegnati(R,C,J);
   ricordaPosa(s,!!memoria.hold||attivo||peso>0);
   return true;
 }

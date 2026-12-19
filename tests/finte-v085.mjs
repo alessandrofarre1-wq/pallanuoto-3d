@@ -55,7 +55,7 @@ for (let k = 0; k < 6; k++) {
     // decisione già pronta (tiro dopo la finta, nessuna pausa personale): senza la regola v0.85 il gesto dopo partirebbe a fine accenno
     Object.assign(p, { shootNext: true, decideT: 0, scaricoDopoFinta: false });
     H.prova.startAct(p, 'fake', 0.16, () => {});
-    const a = p.act, t0 = g.time, attesa = a.wind + a.frusta + a.recupero + 0.2;
+    const a = p.act, t0 = g.time, attesa = a.wind + a.frusta + a.recupero + 0.08;
     let dopo = null;
     for (let i = 0; i < 150 && !dopo; i++) {
       window.__salta(1);
@@ -74,15 +74,17 @@ prova(conDopo.every(r => r.dopo.t <= r.attesa + 0.6), `computer: il gesto dopo l
 await prepara(0, true, 'raffica');
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' })));
 const umano = await pg.evaluate(() => {
-  const H = window.__pallanuoto, g = H.game, p = H.teams[0].players[4], inizi = [];
+  const H = window.__pallanuoto, g = H.game, p = H.teams[0].players[4], inizi = [], inizio = g.time;
   let ultimo = null;
   for (let i = 0; i < 60 * 4 && inizi.length < 3; i++) { window.__salta(1); if (p.act && p.act !== ultimo && p.act.kind === 'fake') { ultimo = p.act; inizi.push({ t: g.time, durata: p.act.wind + p.act.frusta + p.act.recupero }); } }
-  return { tiene: H.ball.holder === p, inizi: inizi.map(x => ({ t: +x.t.toFixed(3), durata: +x.durata.toFixed(3) })) };
+  return { tiene: H.ball.holder === p, ritardo: inizi[0]?.t - inizio, inizi: inizi.map(x => ({ t: +x.t.toFixed(3), durata: +x.durata.toFixed(3) })) };
 });
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
+prova(umano.tiene && Math.abs(umano.ritardo - .25) <= 2 / 60 + 1e-6,
+  `prima finta con TIRO tenuto a ${umano.ritardo?.toFixed(3)} s dalla pressione`);
 const intervalli = umano.inizi.slice(1).map((x, i) => +(x.t - umano.inizi[i].t).toFixed(3));
-prova(umano.inizi.length === 3 && intervalli.every((d, i) => Math.abs(d - umano.inizi[i].durata - 0.2) <= 2 / 60),
-  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno del suo stile + 0,2 s di attesa)`);
+prova(umano.inizi.length === 3 && intervalli.every((d, i) => Math.abs(d - umano.inizi[i].durata - 0.08) <= 2 / 60),
+  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno del suo stile + 0,08 s di attesa)`);
 
 // 3. v0.87: il verso di ogni finta (di lato attraverso il corpo, di lato verso l'esterno, avanti e indietro) è quello preferito dal
 // giocatore FINTA_FIRMA.verso volte su 100, gli altri due le altre volte. v1.11: la regola vale per gli stili senza un verso fisso; il
@@ -120,7 +122,7 @@ const cadenze=await pg.evaluate(()=>{
   return risultato;
 });
 prova(cadenze.polsoTeso.accenno+.09<cadenze.larga.accenno && cadenze.raffica.prossima+.2<cadenze.larga.prossima &&
-  cadenze.dietro.prossima>cadenze.larga.prossima,
+  cadenze.dietro.prossima>cadenze.larga.prossima && cadenze.raffica.prossima<.55 && cadenze.larga.prossima<.78,
   `anche a pari ampiezza: accenno del polso e della larga, ritorno della raffica e arresto dietro la testa: ${JSON.stringify(cadenze)}`);
 
 // 4. disegno (giocatore che tiene TIRO, stile a raffica). Si misura l'angolo del gomito disegnato al culmine di ogni finta (180° =

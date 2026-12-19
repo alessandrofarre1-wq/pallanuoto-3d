@@ -51,7 +51,12 @@ export function gestoFintaVista(stile, forma, atto, carica) {
   mano[1] += g.arco*arco;
   // La palla attraversa il piano della testa lungo un arco alto. Il gomito
   // resta all'esterno anche nei cambi di direzione del mancino.
-  if(tipo!=='larga'||forma.piegato) mano[2] += verso*g.laterale*(.08+ampiezza)*x;
+  if(tipo!=='larga'||forma.piegato){
+    // La finta a gomito piegato può essere ampia: è la spalla che porta
+    // lateralmente l'intero avambraccio, senza distendere il gomito.
+    const apertura=forma.piegato&&g.laterale>0?.14*ampiezza*ampiezza:0;
+    mano[2]+=verso*(g.laterale*(.08+ampiezza)+apertura)*x;
+  }
   if (tipo === 'polsoTeso' && verso) {
     // Col braccio teso di lato il polso può girare tenendo la palla fuori dal
     // profilo della testa. Incliniamo la stessa leva, senza piegare il gomito.

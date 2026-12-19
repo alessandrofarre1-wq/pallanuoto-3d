@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const DETTAGLI={
   tiro:{ titolo:'Tiro', righe:{
-    touch:['Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
+    touch:['Per passare durante una finta, mira con la levetta e fai scivolare il pollice da TIRO a PASSA. Sollevalo su PASSA.','Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
       'Rigore: la levetta muove il mirino, rilascia TIRO con l’anello stretto. In porta TIRO diventa TUFFO.'],
     tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.',
       'Rigore: le frecce muovono il mirino, rilascia Spazio o K con l’anello stretto. In porta è il tuffo.'],

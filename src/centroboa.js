@@ -53,6 +53,52 @@ export function centroTarget(boa){
   return {x:gx-dir*clamp(d,0.5,10),z:clamp(z*dir,-HW+0.5,HW-0.5)};
 }
 
+// Il centro prepara la ricezione mentre il compagno alza la palla. Sceglie
+// una sola spalla per quella finta: cambiare lato a ogni passo lo farebbe
+// oscillare davanti al marcatore. Il punto è una destinazione di nuoto.
+const offerteInFinta=new WeakMap();
+function passoLiberoAlCentro(boa,punto){
+  const dx=punto.x-boa.x,dz=punto.z-boa.z;
+  for(const t of [boa.team,other(boa.team)])for(const q of t.players){
+    if(q===boa||q.excluded||q.uscendo)continue;
+    // Un avversario già a contatto può essere lasciato alle spalle. Non si
+    // attraversa una spalla o un compagno che entra nel tragitto.
+    if((q.x-boa.x)*dx+(q.z-boa.z)*dz>0&&distanzaSegmento(q,boa,punto)<(t===boa.team?1:.75))return false;
+  }
+  return true;
+}
+export function offertaInFinta(boa,h){
+  const precedente=offerteInFinta.get(boa),gesto=h.act;
+  if(precedente?.portatore===h&&precedente.possT===game.possT&&precedente.identita===boa.scheda&&precedente.portatoreId===h.scheda&&
+    (gesto===precedente.gesto || h.fakeCount>0&&h.ultimaFintaT>=precedente.inizio&&game.time-h.ultimaFintaT<1.5&&gesto?.kind!=='fake')){
+    if(precedente.punto)return passoLiberoAlCentro(boa,precedente.punto)?precedente.punto:null;
+    // Un aiuto può uscire proprio sulla finta: rileggi lo spazio finché il
+    // gesto è in corso. Una spalla già scelta non cambia a ogni fotogramma.
+    if(game.time-precedente.inizio<.12)return null;
+  }
+  if(gesto?.kind!=='fake')return null;
+  const gx=goalX(boa.team),profondita=(gx-boa.x)*boa.team.dir;
+  if(profondita<2||profondita>4.5||Math.abs(boa.z)>3||Math.hypot(gx-h.x,h.z)>9)return null;
+  const def=difensoreCentro(boa);
+  if(!def||Math.hypot(def.x-boa.x,def.z-boa.z)>2.1)return null;
+  let migliore=null,valore=-Infinity;
+  for(const lato of [-1,1]){
+    const punto={x:gx-boa.team.dir*clamp(profondita,2.4,3.8),z:clamp(boa.z+lato*1.25,-3,3)};
+    if(!passoLiberoAlCentro(boa,punto))continue;
+    let spazio=2;
+    for(const d of other(boa.team).players)if(!d.excluded&&!d.uscendo)
+      spazio=Math.min(spazio,distanzaSegmento(d,h,punto));
+    if(spazio<.42)continue;
+    // Legge l'intera diagonale e se il proprio corpo può schermare il marcatore.
+    const margine=Math.hypot(def.x-punto.x,def.z-punto.z);
+    const lettura=leggiCentro({...punto,team:boa.team},def,h);
+    const voto=spazio+Math.min(margine,1.8)*.25+lettura.apertura*.35-Math.hypot(h.x-punto.x,h.z-punto.z)*.06;
+    if(voto>valore){valore=voto;migliore=punto;}
+  }
+  offerteInFinta.set(boa,{gesto,portatore:h,portatoreId:h.scheda,identita:boa.scheda,possT:game.possT,inizio:game.time,punto:migliore});
+  return migliore;
+}
+
 export function anticipoTarget(def,boa){
   const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2||def.team.defPlay===3;
   const s=anticipo&&ball.holder!==boa?unita(ball.x-boa.x,ball.z-boa.z):g;
