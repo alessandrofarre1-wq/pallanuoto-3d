@@ -1,7 +1,7 @@
 # Dal possesso alla conclusione
 Una finta dovrebbe far leggere il lato aperto. Il portatore deve poter continuare il gesto, tirare dalla presa che si vede o servire un compagno libero. Le prove usano il modello del gioco, i comandi e il campo da 25 metri.
 
-[Palmo verso la porta, dal portiere e dall’alto](polso-verso-porta.mp4) · [Fermo immagine al culmine della finta](polso-verso-porta.jpg) · [Le due ampiezze a velocità reale](finte-e-tiro.mp4) · [Il gol di Ferrero nelle due riprese](replay-tiro.mp4) · [Possessi completi](possessi-cpu.md)
+[Due tiri dello stesso atleta ai lati del portiere](tiro-ai-lati.mp4) · [Palmo verso la porta, dal portiere e dall’alto](polso-verso-porta.mp4) · [Fermo immagine al culmine della finta](polso-verso-porta.jpg) · [Le due ampiezze a velocità reale](finte-e-tiro.mp4) · [Il gol di Ferrero nelle due riprese](replay-tiro.mp4) · [Possessi completi](possessi-cpu.md)
 
 ## Mano e pallone nella finta di polso
 
@@ -15,6 +15,16 @@ Nelle 16 combinazioni di mano, comando umano o CPU, porta attaccata e ala a ±3,
 
 Nel confronto corretto lo stesso gesto destro passa da −13,2° in carica a +21,8° al culmine. La palla parte circa 8 cm sopra il polso; al culmine il centro della sfera è all’altezza del polso, 4 mm più in basso. Le otto prove su destri e mancini, con comando e CPU, misurano il contatto sulla pelle deformata. Tutti e cinque i polpastrelli arrivano entro 1,72 mm dalla sfera. La base del pollice entra localmente di circa 1 cm. Alla fine di un tiro partito a metà accenno o durante il ritorno, le falangi coincidono con la posa originale di rilascio.
 
+## Indirizzare il tiro rispetto al portiere
+
+Nel tiro normale, rapido o in torsione il gioco proietta la linea di mira alla profondità del portiere. Il gesto resta neutro entro 12 cm dal centro della sua figura. La guida cresce fino a 5,5° con uno scarto di 90 cm. La prova sullo scheletro confronta 48 combinazioni di mano, porta, gesto e ampiezza: a metà guida la mano e l’ultima falange dell’indice accompagnano di 2,75°, a guida piena di 5,50°. Il polso conserva la traiettoria del braccio. Se il portiere scivola durante la carica e il computer sceglie il controtempo al distacco, la mano raccorda la nuova mira nei primi 60 ms della chiusura. Quattro prove speculari osservano il cambio effettivo di lato. Sul rigore il test distingue la mira voluta dall’errore che manda la palla dall’altra parte. La deviazione cresce al massimo di 1,47° in 10 ms nella fase che precede il distacco.
+
+Nel filmato a visuale fissa l’atleta parte dalla stessa presa. Nel fotogramma precedente al distacco il palmo guarda a 9,49° verso sinistra in un tiro e 0,99° verso destra nell’altro, rispetto all’asse della vasca. Quando il portiere tocca la palla, le posizioni trasversali reali sono −0,91 m e +0,68 m rispetto al centro della porta.
+
+Nella prova dei comandi 12 tiri con touch, controller e CPU attraversano i due lati del campo. I quattro casi CPU scelgono un corridoio prima del tiro e conservano la possibilità del rimbalzo. La dispersione fisica resta a carico del tiratore e il portiere può arrivare sulla palla.
+
+Nel browser, altri 12 tiri usano il doppio tocco sullo schermo o il gamepad. Negli otto tiri a mira esplicita il primo volo punta da 0,86 a 1,25 m a lato del portiere, dal lato richiesto. Con la levetta neutra e il portiere sul primo palo, i quattro tiri puntano allo spazio opposto. La misura riguarda la velocità iniziale, prima di deviazioni o parate.
+
 ## Gesti e ripresa ravvicinata
 
 Nel secondo estratto di Serbia–Croazia, fra 1:12,23 e 1:13,39, la palla scende mentre il difensore alza il braccio, poi il portatore la rialza. L'inquadratura permette di confrontare questa sequenza. Per l'orientamento preciso di polso e palmo nel tiro il riferimento è la registrazione Plask di Ale.
@@ -23,7 +33,7 @@ Nel secondo estratto di Serbia–Croazia, fra 1:12,23 e 1:13,39, la palla scende
 - A parità di atleta, situazione e reazione del difensore, al culmine della finta larga la mano arriva 9,3 cm più in basso e 9,7 cm più di lato rispetto al solo polso. Il busto si inclina di 23,7° contro 13,8°. Il gomito è a 135,9° nella larga, a 155,7° nel solo polso e a 88,9° nella raffica.
 - Il filmato del gol mostra la stessa ricezione e lo stesso tiro in due riprese automatiche. Nei 4,2 secondi il dettaglio ingrandisce i pixel della ripresa originale. La partita è una scena controllata con i giocatori del gioco.
 - Il test `replay` confronta il centro della sfera sullo stesso istante prima e dopo il rilascio in una presa in corso. Il vecchio punto teorico dista 28,9 cm dalla palla mostrata. Il nuovo scarto è zero su entrambe le mani. Il replay dello stesso gol controlla il contatto in 64 campioni intermedi sulle due mani, di cui 22 durante la finta che precede il tiro.
-- In `tiro-registrato` la mano ruotava di 11,60° a destra e 11,73° a sinistra nei primi 10 ms dopo il comando. Ora ruota rispettivamente di 0,10° e 0,10°. A fine preparazione circa 11° della pronazione provengono dall'avambraccio e circa 5,9° dal polso. Al distacco il palmo ha un errore di 0,54° rispetto alla clip.
+- In `tiro-registrato` la mano ruotava di 11,60° a destra e 11,73° a sinistra nei primi 10 ms dopo il comando. Ora ruota rispettivamente di 0,10° e 0,10°. A fine preparazione circa 11° della pronazione provengono dall'avambraccio e circa 5,9° dal polso. Nel tiro neutro, al distacco il palmo dista 0,54° dalla clip.
 - Quando la boa riceve con la schiena alla porta e un secondo difensore sul fianco, il polso del modello si libera sul lato opposto. In sedici scene speculari la distanza orizzontale dal centro del difensore al rilascio sale da 0,52–0,56 m a 0,99–1,13 m. La prova include sia il comando manuale sia la decisione della CPU.
 
 ## Gioco collettivo e comandi
@@ -37,3 +47,5 @@ Le prove di movimento usano il motore e il renderer; i tempi del telefono fisico
 La visibilità è verificata in dieci scene con schizzi, contrasti e tiro a rimbalzo. Nel fotogramma del rimbalzo si distinguono tutti i 33 pixel del pallone con 70 gocce in campo. Massimi in queste dieci scene su Chromium con visuale iPhone: 71 chiamate di disegno e 149.480 triangoli.
 
 Nel primo giro di otto partite complete con le nuove decisioni di gioco (8f27170), il confronto con main sullo stesso campione dà 16,4 → 16,6 gol e 40,1 → 41,3 tiri per squadra. I falli semplici passano da 61,3 a 58,3, i rigori da 1,7 a 2,3. Nove dei quindici indicatori rientrano nella fascia del progetto, rispetto agli otto di main. [Bilancio delle otto partite](https://github.com/alessandrofarre1-wq/pallanuoto-3d/actions/runs/50462029951/job/155704617968).
+
+Dopo la correzione difensiva (c72b620) e prima della guida del polso, sulle otto partite il confronto con main dà 17,4 gol e 39,9 tiri per squadra, 56,9 falli semplici e 2,0 rigori. Otto indicatori su quindici rientrano nella fascia del progetto, come su main. [Bilancio della correzione difensiva](https://github.com/alessandrofarre1-wq/pallanuoto-3d/actions/runs/50463586055/job/155709655625).

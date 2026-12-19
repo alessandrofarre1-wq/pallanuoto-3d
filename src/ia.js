@@ -1315,7 +1315,7 @@ function alzaETira(p,dGoal){
   p.motivoTiro='alza e tira';
   return true;
 }
-export function aiShoot(p,power,lob,altrimenti){
+export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
   // v0.88 (Ale): dentro l'area il tiro lo sceglie la situazione, come per il giocatore (controfuga.js sceltaTiroArea): palombella con il
   // portiere fuori dai pali; nella controfuga vera schizzo o colonnello SPECIALI.computer volte su uno, altrimenti il tiro classico
   if(!lob){ const s=sceltaTiroArea(p); if(s==='lob') return palombella(p,null); if(s&&rnd()<SPECIALI.computer) return tiroSpeciale(p,s,null); }
@@ -1337,9 +1337,9 @@ export function aiShoot(p,power,lob,altrimenti){
   // v1.11: chi non finta nella carica (aiCarrier) può ancora fintare a parte e poi decidere di nuovo (v0.55, «finta e scarico»)
   if(altrimenti?.()) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
-  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}));        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
-  else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}));                  // torsione e diagonale
-  else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null));
+  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}),null,miraPaloZ);        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
+  else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
+  else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null),null,miraPaloZ);
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
@@ -1683,7 +1683,7 @@ export function aiCarrier(p,dt){
     const sit=situazioneTiro(p),gk=other(t).players[0],aim=-Math.sign(gk.z||1);
     p.alVolo=false;
     if(sit.marcato<0.2&&sit.vicino>1.25&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,aim,t,0.7)){
-      p.motivoTiro='al volo'; startAct(p,'shot',0.03,()=>doShoot(p,0.62,false,null,{volo:true}));return;
+      p.motivoTiro='al volo'; startAct(p,'shot',0.03,()=>doShoot(p,0.62,false,null,{volo:true}),null,aim);return;
     }
   }
   const ft=tiroLiberoVietato(p);       // tiro libero dentro i 6 metri: non si può tirare direttamente
@@ -1774,7 +1774,7 @@ export function aiCarrier(p,dt){
       // liberato («finta e scarico»). Prima la finta separata veniva per prima, e la finta nella carica restava quasi senza occasioni.
       aiShoot(p,0.55+rnd()*0.45,false,()=>{ const f=fintaDi(p);
         if(p.fakeCount||piano.chiusura<=5||rnd()>=0.5) return false;
-        p.motivoTiro=null; p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return true; });
+        p.motivoTiro=null; p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return true; },aim);
       return;
     }
   }

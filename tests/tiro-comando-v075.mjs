@@ -30,8 +30,10 @@ try{
         // La revisione cambia anche su rimbalzo/deviazione: un lancio richiede
         // che la palla lasci davvero la mano del suo tiratore in questo passo.
         if((H.ball.revisioneTiro||0)!==prima&&portatore&&H.ball.shooter===portatore&&H.ball.holder!==portatore&&window.__comando){
+          const b=H.ball,gk=H.teams[1-portatore.team.idx].players[0];
           window.__comando.lanci.push({uid:H.ball.shooter?.uid,kind:H.ball.kind,potenza:H.ball.shotPower,
-            velocita:Math.hypot(H.ball.vx,H.ball.vy,H.ball.vz),libera:H.ball.holder===null});
+            velocita:Math.hypot(b.vx,b.vy,b.vz),libera:b.holder===null,vx:b.vx,crossZ:b.crossZ,
+            latoVolo:b.z+(gk.x-b.x)*b.vz/b.vx-gk.z,portiereZ:gk.z});
         }
       }}finally{H.renderer.render=draw;}
     };
@@ -43,22 +45,22 @@ try{
     const H=window.__pallanuoto;
     const [I,C,S,{ring},T]=await Promise.all(['input','controllo','stato','grafica/scena','tiri'].map(n=>import('/src/'+n+'.js')));
     let scena=0;
-    window.__comando={I,C,S,ring,lanci:[],prepara(){
+    window.__comando={I,C,S,ring,lanci:[],prepara(dir=1){
       I.resetInput();C.resetTap();H.replay.interrompiReplay();
       window.__pad.buttons.forEach(b=>{b.pressed=false;b.value=0;});window.__pad.axes=[0,0];
       document.activeElement?.blur();document.querySelector('#menu').style.display='none';
       Object.assign(H.game,{state:'play',autoplay:false,time:100+ ++scena*10,clock:180,shot:28,period:1,
         after:null,fermoFallo:null,penalty:null,rigoriFinali:null,possTeam:H.teams[0],possT:100+scena*10,passaggi:0});
       H.fight.active=false;
-      for(const t of H.teams){t.human=t.idx===0;t.dir=t.idx===0?1:-1;t.atkPlay=0;t.timeouts=2;}
-      for(const q of H.allPlayers)Object.assign(q,{x:-9+q.i*.1,z:q.team.idx?8:-8,vx:0,vz:0,fx:q.team.dir,fz:0,
+      for(const t of H.teams){t.human=t.idx===0;t.dir=t.idx===0?dir:-dir;t.atkPlay=0;t.timeouts=2;}
+      for(const q of H.allPlayers)Object.assign(q,{x:(-9+q.i*.1)*dir,z:q.team.idx?8:-8,vx:0,vz:0,fx:q.team.dir,fz:0,
         act:null,cut:null,girata:null,charging:false,chargeT:0,oriz:0,orizPrec:0,phase:0,J:null,palmi:null,spina:null,
         giuntiVista:null,bracciaVista:null,ballW:null,ballVistaW:null,excluded:false,uscendo:false,stamina:1,
         pressatoUntil:0,stunUntil:H.game.time+100,tackleCD:100,colpi:[],contactT:0,turnedUntil:0,
         freeThrow:false,fakeCount:0,ultimoLatoFinta:0,fintaLatoGesto:0,fintaLato:null,voloPronto:false,
         voloTocco:-9,qte:null,qteDopo:H.game.time+100,ricevutoPassaggio:false,shootNext:false});
-      const p=H.teams[0].players[4];Object.assign(p,{x:4,z:0,fx:1,fz:0,stunUntil:0});
-      const gk=H.teams[1].players[0];gk.x=11.8;gk.z=0;
+      const p=H.teams[0].players[4];Object.assign(p,{x:4*dir,z:0,fx:dir,fz:0,stunUntil:0});
+      const gk=H.teams[1].players[0];gk.x=11.8*dir;gk.z=0;
       H.regole.giveBall(p);H.__setCtrl(p);
       Object.assign(H.ball,{kind:null,shooter:null,afterShot:false,inRete:false,vx:0,vy:0,vz:0});
       window.__avanza(3);this.lanci=[];return p.uid;
@@ -273,8 +275,71 @@ try{
       delete scatto.png;budget.push({viewport,...scatto});await rilascia('k');await frame(1);
       await page.evaluate(()=>{window.__pallanuoto.vista=null;});
     }
-    fs.writeFileSync(path.join(foto,'misure.json'),JSON.stringify({misure,budget,geometriaBoa,ricezioniBoa},null,2));
   }
+  // Nella visuale dietro la propria porta, destra sul telefono cambia segno
+  // in piscina dopo il cambio campo. Nessun comando interno né tiro forzato.
+  const miraInPartita=[];
+  const manoIniziale=await page.evaluate(()=>window.__pallanuoto.teams[0].players[4].mano);
+  for(const dir of [1,-1]){
+    await page.evaluate(async dir=>{
+      const {imposta}=await import('/src/menu.js');
+      imposta('visuale','tv');window.__comando.prepara(dir);imposta('visuale','porta');window.__avanza(1);
+    },dir);
+    for(const mano of ['D','S'])for(const leva of [-1,0,1]){
+      await page.evaluate(({dir,mano,leva})=>{
+        const D=window.__comando,H=window.__pallanuoto;D.prepara(dir);
+        const p=H.teams[0].players[4];p.mano=mano;p.x=dir*6;
+        // Dall'ala il portiere vero stringe sul primo palo durante la carica.
+        // Dal centro, con la mira manuale, resta invece fra i due pali.
+        if(!leva)p.z=(mano==='D'?3.5:-3.5)*dir;
+        window.__avanza(1);
+      },{dir,mano,leva});
+      // Si trattiene la levetta anche nel frame in cui si rilascia TIRO.
+      // Il centro equivale a lasciare la mira al gioco.
+      const canale=mano==='D'?'touch':'pad';
+      const centroJoy={id:3,x:100,y:260},levaJoy={...centroJoy,x:centroJoy.x+70*leva};
+      if(canale==='touch'){
+        await touch('touchStart',[centroJoy]);await premi('touch');await frame(29);
+        await touch('touchMove',[levaJoy,await centro()]);await frame(2);
+        // CDP solleva il contatto indicato da id: la levetta (3) resta attiva.
+        await touch('touchEnd',[await centro()]);
+      }else{
+        await premi('pad');await frame(29);
+        await page.evaluate(leva=>{window.__pad.axes=[leva,0];},leva);await frame(2);
+        await page.evaluate(()=>{window.__pad.buttons[2]={pressed:false,value:0};});
+      }
+      await frame(1);
+      const atto=await page.evaluate(()=>{
+        const H=window.__pallanuoto,p=H.teams[0].players[4],a=p.act;
+        return {gesto:a?.kind,mira:a?.miraTiroZ,lato:a?.latoTiroZ,tiene:H.ball.holder===p};
+      });
+      assert.ok(atto.tiene&&['shot','torsione'].includes(atto.gesto),'TIRO è avviato con palla ancora in mano '+JSON.stringify({dir,mano,leva,atto}));
+      if(canale==='touch')await touch('touchEnd',[]);
+      else await page.evaluate(()=>{window.__pad.axes=[0,0];});
+      await frame(45);
+      const {lanci}=await stato();assert.equal(lanci.length,1,'un solo rilascio effettivo');
+      const lancio=lanci[0],id=JSON.stringify({dir,mano,leva,atto,lancio});
+      assert.ok(lancio.libera&&lancio.kind==='shot'&&lancio.vx*dir>5,'palla verso la porta avversaria '+id);
+      if(leva){
+        const segno=leva*dir;
+        assert.equal(Math.sign(atto.mira),segno,'palo scelto inquadrato '+id);
+        assert.equal(Math.sign(atto.lato),segno,'lato del portiere deciso prima del volo '+id);
+        assert.equal(Math.sign(lancio.latoVolo),segno,'il primo volo passa sul lato scelto del portiere '+id);
+      }else{
+        assert.equal(atto.mira,null,'levetta neutra lascia la scelta al gioco '+id);
+        assert.equal(atto.lato,null,'nessun lato richiesto al polso '+id);
+        assert.ok(Math.abs(lancio.portiereZ)>.3&&lancio.latoVolo*lancio.portiereZ<0,
+          'senza mira trova spazio dalla parte lasciata dal portiere '+id);
+      }
+      miraInPartita.push({canale,dir,mano,leva,mira:atto.mira,lato:atto.lato,zVolo:+lancio.latoVolo.toFixed(2),zPortiere:+lancio.portiereZ.toFixed(2)});
+    }
+  }
+  await page.evaluate(async mano=>{
+    const {imposta}=await import('/src/menu.js');imposta('visuale','tv');
+    window.__pallanuoto.teams[0].players[4].mano=mano;
+  },manoIniziale);
+
+  if(foto)fs.writeFileSync(path.join(foto,'misure.json'),JSON.stringify({misure,budget,geometriaBoa,ricezioniBoa,miraInPartita},null,2));
   assert.deepEqual(errori,[],'nessun errore JavaScript');
-  console.log('PASS tiro v0.75: touch vero, Space/K/controller, polso, finte e ossa in movimento, rilascio, boa e annullamenti '+JSON.stringify({misure,budget,ricezioniBoa}));
+  console.log('PASS tiro v0.75: touch vero, Space/K/controller, polso, finte e ossa in movimento, rilascio, boa e annullamenti '+JSON.stringify({misure,budget,ricezioniBoa,miraInPartita}));
 }finally{await browser.close();await server.close();}

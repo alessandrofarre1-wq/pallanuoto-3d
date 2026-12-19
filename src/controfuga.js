@@ -1,3 +1,4 @@
+import { miraComandoZ } from './tiro-comando.js';
 // ================= TIRI SPECIALI IN CONTROFUGA (sezione 4, v0.31) E PALOMBELLA (v0.88) =================
 // Solo in controfuga: chi porta palla nuotando e non ha più difensori davanti alla porta, entro QTE.eta s dal recupero (v0.81).
 // - SCHIZZO (descrizione di Ale): si resta distesi; la mano debole sta sotto la palla a pelo d'acqua e la mano forte la
@@ -87,11 +88,11 @@ export function aggiornaQte(p) {
 }
 export function palombella(p, aimZ) {
   p.qte = null; p.qteDopo = game.time + PALOMBELLA.pausa;
-  return startAct(p, 'lob', 0.1, () => doShoot(p, 0.4, true, aimZ));
+  return startAct(p, 'lob', 0.1, () => doShoot(p, 0.4, true, aimZ),null,miraComandoZ(aimZ));
 }
 export function tiroSpeciale(p, tipo, aimZ) {
   p.qte = null; p.qteDopo = game.time + QTE.pausa;
-  return startAct(p, tipo, tipo === 'schizzo' ? 0.05 : 0.08, () => doShoot(p, tipo === 'schizzo' ? 0.85 : 0.75, false, aimZ, { speciale: tipo }));
+  return startAct(p, tipo, tipo === 'schizzo' ? 0.05 : 0.08, () => doShoot(p, tipo === 'schizzo' ? 0.85 : 0.75, false, aimZ, { speciale: tipo }),null,miraComandoZ(aimZ));
 }
 // il computer: si avvicina e, se l'occasione dura, la sfrutta (più spesso chi tira bene)
 export function aiControfuga(p, dt) {

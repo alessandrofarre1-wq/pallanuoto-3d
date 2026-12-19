@@ -1,3 +1,4 @@
+import { miraComandoZ } from './tiro-comando.js';
 // ================= CICLO DI GIOCO =================
 import { bip, whistle } from './audio.js';
 import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
@@ -113,7 +114,7 @@ export function aggiornaRigoriFinali(dt){
       if(!s.act&&s.fermoRigore>RIGORE_TIRO.fermo){ s.fermoRigore=0; concludiRigoreFinale(false,'controfallo'); return; }
       if(!s.act&&s.charging&&released('shoot')){
         const pw=clamp(s.chargeT/0.9,0.5,1), az=Math.abs(inp.z)>0.3?inp.z:null;
-        startAct(s,'shot',0,()=>doShoot(s,pw,false,az));
+        startAct(s,'shot',0,()=>doShoot(s,pw,false,az),null,miraComandoZ(az));
       }
       if((!s.act&&game.penT>=7)||game.penT>=7.5){ concludiRigoreFinale(false,'tempo'); return; }
     } else if(game.penT>1.3&&!s.act) startAct(s,'shot',0.3,()=>doShoot(s,0.8+rnd()*0.2,false,null));
@@ -174,7 +175,7 @@ export function update(dt){
         if(!s.act&&s.fermoRigore>RIGORE_TIRO.fermo){ controfalloRigore(s); return; }
         if(!s.act&&((s.charging&&released('shoot'))||game.penT>7)){
           const pw=clamp(s.chargeT/0.9,0.5,1), az=Math.abs(inp.z)>0.3?inp.z:null;
-          startAct(s,'shot',0,()=>doShoot(s,pw,false,az));
+          startAct(s,'shot',0,()=>doShoot(s,pw,false,az),null,miraComandoZ(az));
         }
       } else if(game.penT>1.3&&!s.act) startAct(s,'shot',0.3,()=>doShoot(s,0.8+rnd()*0.2,false,null));
       updateBall(dt);

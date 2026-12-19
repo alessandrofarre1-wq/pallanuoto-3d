@@ -10,6 +10,8 @@ const camera=new PerspectiveCamera(40,844/390,.1,120);
 globalThis.cameraDiProva=camera;
 const nodo={addEventListener(){},classList:{add(){},contains(){return false;}}};
 globalThis.window=globalThis;
+let casoTiro=.61,chiamateTiro=0;
+window.__rnd=()=>{chiamateTiro++;return casoTiro;};
 globalThis.document={body:nodo,addEventListener(){},getElementById:()=>nodo,querySelectorAll:()=>[]};
 globalThis.addEventListener=()=>{};
 let pad=null;
@@ -38,6 +40,8 @@ const {applicaSquadre}=await import('../src/giocatori.js');
 const {humanPassTarget,updateActs,passLaneRisk}=await import('../src/tiri.js');
 const {humanControl}=await import('../src/controllo.js');
 const {centroAttacco}=await import('../src/entrate.js');
+const {aiShoot}=await import('../src/ia.js');
+const {latoTiroAlPortiere}=await import('../src/tiro-comando.js');
 const {aggiornaArcade}=await import('../src/rigore-arcade.js');
 applicaSquadre('ITA','HUN');game.state='play';
 const [squadra,avversari]=teams,portatore=squadra.players[3];
@@ -47,15 +51,15 @@ const proietta=p=>new Vector3(p.x,.2,p.z).project(camera);
 function orienta(x,y,z){
   camera.position.set(x,y,z);camera.lookAt(0,0,0);camera.updateMatrixWorld();
 }
-function comando(periferica,x,y,passa=false){
+function comando(periferica,x,y,passa=false,tira=false){
   Object.assign(I.keys,{ArrowLeft:false,ArrowRight:false,ArrowUp:false,ArrowDown:false});
-  I.touch.x=I.touch.z=0;I.touch.btn.pass=passa&&periferica==='touch';
+  I.touch.x=I.touch.z=0;I.touch.btn.pass=passa&&periferica==='touch';I.touch.btn.shoot=tira&&periferica==='touch';
   I.keys.KeyD=passa&&periferica==='frecce';pad=null;
   if(periferica==='frecce'){
     if(x)I.keys[x>0?'ArrowRight':'ArrowLeft']=true;
     if(y)I.keys[y>0?'ArrowDown':'ArrowUp']=true;
   }else if(periferica==='touch'){I.touch.x=x;I.touch.z=y;}
-  else pad={axes:[x,y],buttons:[{pressed:passa}]};
+  else pad={axes:[x,y],buttons:[{pressed:passa},{pressed:false},{pressed:tira}]};
   I.pollInput();
 }
 
@@ -155,3 +159,55 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
 }
 assert.deepEqual([servizi,cambiLato,distinti],[34,36,2]);
 console.log(`PASS servizio manuale: ${servizi} indicazioni verso la boa, ${cambiLato} cambi di lato, ${distinti} diagonali distinte, con lancio e corridoio coperto.`);
+
+// La direzione nominale è già disponibile prima della frusta. La palla può
+// sbagliare e il portiere può spostarsi senza riscrivere il gesto iniziato.
+let tiriPolso=0,rimbalziCPU=0;
+for(const dir of [1,-1])for(const lato of [1,-1]){
+  const p=portatore,gk=avversari.players[0],gx=dir*12.5;
+  squadra.dir=dir;avversari.dir=-dir;
+  camera.position.set(-dir*21,19,0);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  for(const q of avversari.players)Object.assign(q,{x:-dir*5,z:7,excluded:false});
+  for(const q of squadra.players)q.excluded=false;
+  function prepara(){
+    Object.assign(p,{x:gx-dir*8,z:0,fx:dir,fz:0,oriz:0,stamina:1,act:null,charging:false,cut:null,freeThrow:false,pressatoUntil:0,daRespinta:-9,motivoTiro:null});
+    Object.assign(gk,{x:gx-dir*.8,z:0,vz:0,oriz:0});
+    Object.assign(ball,{holder:p,state:'held',holdTime:.45,x:p.x,y:.5,z:p.z});
+    Object.assign(game,{state:'play',time:120,clock:60,shot:20,autoplay:false,possTeam:squadra,penalty:null});
+    setCtrl(p);casoTiro=.61;
+  }
+  for(const dispositivo of ['pad','touch','cpu']){
+    prepara();
+    const z=lato*.65;
+    if(dispositivo==='cpu'){
+      // Corridoio valutato prima del gesto: il portiere è sul palo opposto.
+      gk.z=-lato*.2;
+      aiShoot(p,.68,false,null,z);
+    }else{
+      const schermo=z/(dir*1.28);
+      comando(dispositivo,0,0);humanControl(p,1/60);
+      comando(dispositivo,schermo,0,false,true);humanControl(p,1/60);
+      comando(dispositivo,schermo,0);humanControl(p,1/60);
+    }
+    const a=p.act,asse=latoTiroAlPortiere(p,gk,gx,a.miraTiroZ);
+    assert.ok(a.kind==='polso'||a.kind==='shot');
+    assert.equal(a.latoTiroZ,asse);
+    assert.ok(asse*lato>0&&Math.abs(asse)<1,`guida proporzionale ${dispositivo}, ${dir}/${lato}`);
+    const faseRng=chiamateTiro;
+    for(let i=0;i<60;i++)assert.equal(latoTiroAlPortiere(p,gk,gx,a.miraTiroZ),asse);
+    assert.equal(chiamateTiro,faseRng,'leggere il lato non consuma il caso di gioco');
+    gk.z=lato*.3;casoTiro=dispositivo==='cpu'?.10:.61;
+    for(let i=0;i<90&&ball.holder;i++)updateActs(1/60);
+    assert.equal(ball.kind,'shot');assert.equal(a.latoTiroZ,asse);assert.equal(Math.sign(ball.crossZ),lato);
+    if(dispositivo==='cpu'){assert.ok(ball.rimbalzo,'la mira della CPU conserva il rimbalzo automatico');rimbalziCPU++;}
+    tiriPolso++;
+  }
+  prepara();
+  assert.equal(latoTiroAlPortiere(p,gk,gx,null),null);
+  assert.equal(latoTiroAlPortiere(p,gk,gx,lato*.11),0);
+  // A 8 m il portiere è a nove decimi del percorso. Con 51 cm
+  // effettivi sul suo piano, la guida deve essere a metà fra 12 e 90 cm.
+  assert.ok(Math.abs(latoTiroAlPortiere(p,gk,gx,lato*.51/.9)-lato*.5)<1e-8);
+  assert.equal(latoTiroAlPortiere(p,gk,gx,lato*1.25),lato);
+}
+console.log(`PASS mira prima del rilascio: ${tiriPolso} tiri touch/pad/CPU, 2 versi e 2 lati, guida intermedia, centro e palo; ${rimbalziCPU} rimbalzi CPU.`);

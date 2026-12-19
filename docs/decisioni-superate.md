@@ -2,6 +2,7 @@
 
 - v1.37. La finta corta di solo polso in precedenza ribaltava il palmo dal cielo verso il fondo anche con il braccio fermo al lato della testa. Ale vedeva soprattutto la palla girare. Nel primo tentativo di correzione la piega diminuiva, ma il palmo puntava ancora 40° a sinistra. Ora il gomito e l’avambraccio orientano la presa verso la porta anche tra due finte; la mano originale flette attorno all’asse delle nocche. Nelle finte ampie la direzione del palmo continua a seguire la posizione raggiunta dalla palla.
 
+- Nel tiro il palmo ripeteva la stessa uscita qualunque fosse il palo scelto. Ora mano e dita accompagnano la mira solo alla fine della frusta e nel primo tratto della chiusura.
 - Il portiere poteva ricevere subito l’annuncio di parata su una palla che finiva ancora in rete. Il contatto fisico resta immediato; l’esito determina parata, gol e reazione del pubblico.
 - L’ordine delle proposte e l’altezza della fila potevano cambiare durante la lettura. I posti touch sono stabili e anche la scorciatoia sceglie la proposta visibile.
 - La finta laterale mostrava il vecchio braccio di muro e la ricezione anticipata tendeva la destra anche per il mancino. Il disegno ora segue la copertura e la mano del ricevente.

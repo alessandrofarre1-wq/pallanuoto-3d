@@ -115,7 +115,7 @@ function tuffa(A,m,dueMani){
 function tira(A,s,m=A.mira){
   const r=raggioAnello(s,A.tenuto), punto=puntoNellAnello(m,r), pw=clamp(s.chargeT/CARICA,0.5,1);
   A.rilascio={r,mira:{...m},punto,t:game.time};
-  startAct(s,'shot',0,()=>doShoot(s,pw,false,null,{mira:punto}));
+  startAct(s,'shot',0,()=>doShoot(s,pw,false,null,{mira:punto}),null,m.z);
 }
 function muoviMira(A,dt){
   // levetta sullo schermo: l'inquadratura guarda la porta da dietro il tiratore, quindi destra = z·dir, su = più alto

@@ -131,6 +131,28 @@ function avambraccioVersoPorta(avam,mano,polso,T){
   const torsione=Math.atan2(asse.dot(a.crossVectors(normale,normaleMira)),normale.dot(normaleMira)-dot*dot);
   mondo(avam,posaAvambraccio.premultiply(qd.setFromAxisAngle(asse,torsione)));
 }
+// A fine frusta mano e dita accompagnano sul lato già scelto dal tiratore.
+// Il movimento cresce negli ultimi 55–85 ms e si riassorbe dopo il distacco.
+// orientaPolso ripartisce la componente assiale sull'avambraccio, lasciando
+// alla mano la deviazione laterale e alle falangi la presa della posa originale.
+function indirizzaRilascio(C,p,T,memoria){
+  const atto=p.act;
+  if(!atto||(atto.kind!=='shot'&&atto.kind!=='polso'&&atto.kind!=='torsione')||memoria.hold&&atto.done)return;
+  const iniziale=atto.latoTiroZ??0,rilascio=atto.latoRilascioZ??iniziale;
+  if(!iniziale&&!rilascio)return;
+  const frusta=atto.frusta;
+  const dalDistacco=tempoFrustaVista(atto)-frusta;
+  const prima=Math.min(.085,frusta*.5),dopo=.14;
+  if(dalDistacco<=-prima||dalDistacco>=dopo)return;
+  const peso=dalDistacco<0?ease(1+dalDistacco/prima):1-ease(dalDistacco/dopo);
+  // Se il portiere cambia la finestra utile proprio al lancio, il seguito
+  // passa gradualmente alla nuova mira nominale. L'errore del pallone è estraneo alla posa.
+  const mira=iniziale+(rilascio-iniziale)*ease(dalDistacco/.060);
+  const angolo=-p.team.dir*mira*(5.5*Math.PI/180)*peso;
+  const lato=T.manoS?'S':'D',mano=C.ossa['mano'+lato];
+  mano.getWorldQuaternion(qc).premultiply(qd.setFromAxisAngle(up,angolo));
+  orientaPolso(C,lato,qc);
+}
 function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
   const C=R.corpo,lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato];
   if(!presa||!normale)return false;
@@ -320,6 +342,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   s.attivo=attivo;const peso=s.peso*(1-ease(T.oriz||0));
   if(peso<1e-6){
     accompagnaBraccio(R,p,T,s,memoria,dt);
+    indirizzaRilascio(C,p,T,memoria);
     s.bacinoPrecedente.copy(C.ossa.bacino.position);
     ricordaPosa(s,!!memoria.hold);return false;
   }
@@ -412,6 +435,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   if(s.uscita)pv.lerp(s.bacinoInizioTiro,1-ease(atto.t/Math.max(.01,Math.min(.18,atto.wind+atto.frusta))));
   s.bacinoPrecedente.copy(pv);
   accompagnaBraccio(R,p,T,s,memoria,dt);
+  indirizzaRilascio(C,p,T,memoria);
   for(const [thigh,knee,foot,toe,fq,tq]of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD,s.footD,s.toeD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS,s.footS,s.toeS]]){
     foot.getWorldQuaternion(fq);toe.getWorldQuaternion(tq);
     const c1=abbassaEstremo(thigh,knee,-.10),c2=abbassaEstremo(knee,foot,-.12);

@@ -19,6 +19,7 @@ import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata, uscitaInCorso } from './entrate.js';
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
+import { latoTiroAlPortiere, miraComandoZ } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
 import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
@@ -27,7 +28,7 @@ import { paloCoperto } from './muro.js';
 import { P } from './fisica-palla/parametri.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
 const ultimaFinta = new WeakMap();
-export function startAct(p,kind,wind,fn,aim){
+export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   if(kind!=='pass'&&kind!=='fake'&&game.penalty!==p&&tiroLiberoVietato(p))return false;
   // sotto pressione (contrasto di disturbo) non si tira: si può solo passare o proteggere la palla; il rigore no
   if(kind!=='pass'&&kind!=='fake'&&p.pressatoUntil>game.time&&game.penalty!==p) return false;
@@ -89,6 +90,10 @@ export function startAct(p,kind,wind,fn,aim){
   p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
+  // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
+  // Una finta, uno scarico o un tiro privo di scelta direzionale restano neutri.
+  p.act.miraTiroZ=kind==='fake'||kind==='pass'?null:miraTiroZ;
+  p.act.latoTiroZ=p.act.miraTiroZ==null?null:latoTiroAlPortiere(p,other(p.team).players[0],gx,p.act.miraTiroZ);
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
 }
 // tiri del centroboa spalle alla porta
@@ -544,7 +549,15 @@ export function doShoot(p,power,lob,aimZ,o){
   // disponibili bersagli bassi e alti, con la medesima velocità e precisione.
   const forte=game.penalty!==p&&!lob&&power>=T.forteDa&&!o.speciale&&!o.polso&&!o.torsione&&!o.tapIn;
   // o.mira (v1.18, rigore arcade): punto già deciso sulla linea di porta, errore compreso (l'anello del mirino, rigore-arcade.js)
-  let az = o.mira ? o.mira.z : aimZ!=null ? clamp(aimZ*1.28,-1.28,1.28) : -Math.sign(gk.z||(rnd()-0.5))*(forte?T.quadrellaZ+rnd()*T.quadrellaLarghezza:0.85+rnd()*0.38);
+  const comandata=miraComandoZ(aimZ);
+  const paloScelto=p.act?.miraTiroZ;
+  // L'IA può aver già scelto un corridoio verso un palo. Mantiene quel lato,
+  // con la normale ampiezza della quadrella e l'errore personale al distacco.
+  let az=o.mira?o.mira.z:comandata;
+  if(az==null){
+    const lato=paloScelto!=null?Math.sign(paloScelto):-Math.sign(gk.z||(rnd()-.5));
+    az=lato*(forte?T.quadrellaZ+rnd()*T.quadrellaLarghezza:.85+rnd()*.38);
+  }
   let ay = o.mira ? o.mira.y : lob ? 0.55 : forte?T.quadrellaY+rnd()*T.quadrellaAltezza:0.15+rnd()*0.55;
   // TIRO BASSO CHE RIMBALZA (Berlino 2018: in parità i tiri bassi e quelli che toccano l'acqua davanti alla porta rendono di più;
   // il tiro alto senza rimbalzo segna il 31%): il computer lo sceglie una volta su cinque nei tiri classici in parità
@@ -579,6 +592,7 @@ export function doShoot(p,power,lob,aimZ,o){
   const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione && !o.tapIn;      // v1.34: il tap-in non è un tiro teso
   const tiroTeso=gestoOrdinario && !o.rimbalzo;
   const inAzione=p.act && ball.holder===p && !p.freeThrow && !p.isGK && !gk.excluded;
+  const miraPrimaDellaLettura=az;
   let variante=null,lettura=null;
   if(tiroTeso && inAzione && dPorta<=9){
     lettura=finestraControtempo(gk,game.time,origine,gx,az,aimZ!=null,spd);
@@ -598,6 +612,14 @@ export function doShoot(p,power,lob,aimZ,o){
   // La carica ha già rallentato e ripreso: anche una conclusione bassa
   // a rimbalzo conserva quel ritmo, con la normale traiettoria scelta.
   if(gestoOrdinario && inAzione && p.act.arrestoCarica>0)variante='controtempoRitmo';
+  // Solo il seguito del gesto può mostrare una scelta compiuta al distacco.
+  // Sul rigore arcade o.mira include già l'errore del mirino: il polso
+  // conserva esclusivamente il bersaglio indicato dal giocatore o dal computer.
+  if(p.act && (tipo==='shot'||tipo==='polso'||tipo==='torsione') &&
+     (p.act.latoTiroZ==null || az!==miraPrimaDellaLettura)){
+    const bersaglio=o.mira?p.act.miraTiroZ:az;
+    if(bersaglio!=null)p.act.latoRilascioZ=latoTiroAlPortiere(origine,gk,gx,bersaglio);
+  }
   const eLob=lob?PALOMBELLA.errore:1;
   if(!o.mira){ az+=gauss()*errBase*mano*sforzo*(0.45+d*0.09)*eLob; ay+=gauss()*errBase*mano*sforzo*(o.rimbalzo?0.15:lob?PALOMBELLA.erroreAlto:0.35)*eLob; }
   if(lettura && variante!=='controtempoRitmo'){
