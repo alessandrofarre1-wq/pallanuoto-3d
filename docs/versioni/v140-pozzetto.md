@@ -1,0 +1,6 @@
+# v1.40 — Il pozzetto dietro la propria linea di fondo
+Su entrambi i lati, il pozzetto rosso comincia alla linea di fondo e si estende per 1,70 m dietro di essa, dalla parte delle panchine. La corsia laterale prosegue fino alla parete. Il centro della zona di attesa è a 0,85 m dietro la linea e un metro fuori dal campo in larghezza.
+Durante il gioco l’espulso nuota verso l’angolo, aspetta nel pozzetto e, quando ha il permesso, oltrepassa nuovamente le corde a nuoto. Il percorso vale anche per il portiere.
+Nella stessa espulsione, dalla stessa visuale, Ferrero aspettava a 0,75 m davanti al fondo e ora si ferma a 0,67 m dietro. Sullo schermo touch emulato a 844×390 il fotogramma passa da 51 chiamate e 134.968 triangoli a 52 e 134.970. [Fotogrammi prima e dopo](../verifiche/v140/pozzetto-prima-dopo.jpg)
+Nelle due prove di rientro a 60 Hz dai fondi opposti lo spostamento massimo in un fotogramma passa da circa 1,08 m a meno di 5 cm sia per l’esterno sia per il portiere. La prova geometrica verifica le corde e l’intera zona di arrivo su entrambi i fondi.
+Superati lint, 12 verifiche su espulsione e rientro e 12 casi di espulsione a cavallo dei tempi. Le corde usano un’unica mesh con 296 rulli (5.328 triangoli).

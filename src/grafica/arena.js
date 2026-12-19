@@ -2,7 +2,7 @@
 // Nessun modello ad alta risoluzione viene caricato durante la partita.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GH, GW, HL, HW, rndGrafica } from '../costanti.js';
+import { GH, GW, HL, HW, LARGHEZZA_POZZETTO, rndGrafica } from '../costanti.js';
 import { sottAcqua } from './sottacqua.js';
 import { ombraPensilina } from './ombra-pensilina.js';
 
@@ -688,7 +688,7 @@ export function creaCorde(scene,semiVascaX,semiVascaZ){
   const cavo=trasforma(new THREE.PlaneGeometry(0.31,0.022),0,0,0,-Math.PI/2);
   for(let i=0;i<cavo.attributes.uv.count;i++) cavo.attributes.uv.setY(i,2); parti.push(cavo);
   const g=unisci(parti), punti=[];
-  const bianco=0xf4f7ed, rosso=0xe73440, laterale=HW+.2, larghezzaPozzetto=1.7;
+  const bianco=0xf4f7ed, rosso=0xe73440, laterale=HW+.2, retroPozzetto=HL+LARGHEZZA_POZZETTO;
   // I tratti condividono gli estremi: nei nodi si incrociano i cavi, con
   // i rulli ai due lati. Le due altezze evitano superfici sovrapposte al nodo.
   function tratto(x0,z0,x1,z1,colore){
@@ -700,16 +700,17 @@ export function creaCorde(scene,semiVascaX,semiVascaZ){
       punti.push([x,z,angolo,typeof colore==='function'?colore(x):colore,passo/.31,dx===0?.046:.04]);
     }
   }
-  function zonaLaterale(x){
+  function zonaLaterale(x,lato){
     const metri=HL-Math.abs(x);
-    return metri<0?bianco:metri<2?rosso:metri<6?0xffd733:0x2ebf7b;
+    if(metri<0)return lato<0&&-metri<LARGHEZZA_POZZETTO?rosso:bianco;
+    return metri<2?rosso:metri<6?0xffd733:0x2ebf7b;
   }
   for(const lato of [-1,1]){
     const z=lato*laterale;
-    const nodi=[-semiVascaX,-HL];
-    if(lato<0)nodi.push(-HL+larghezzaPozzetto,HL-larghezzaPozzetto);
-    nodi.push(HL,semiVascaX);
-    for(let i=1;i<nodi.length;i++)tratto(nodi[i-1],z,nodi[i],z,zonaLaterale);
+    const nodi=lato<0
+      ? [-semiVascaX,-retroPozzetto,-HL,HL,retroPozzetto,semiVascaX]
+      : [-semiVascaX,-HL,HL,semiVascaX];
+    for(let i=1;i<nodi.length;i++)tratto(nodi[i-1],z,nodi[i],z,x=>zonaLaterale(x,lato));
   }
   for(const fondo of [-1,1]){
     const x=fondo*HL;
@@ -718,9 +719,9 @@ export function creaCorde(scene,semiVascaX,semiVascaZ){
       tratto(x,lato*GW,x,z,bianco);
       tratto(x,z,x,lato*semiVascaZ,lato<0?rosso:bianco);
     }
-    // L'espulso raggiunge il lato delle panchine, 60 cm dentro la linea
-    // di porta e un metro fuori campo. La cimasa è il quarto lato della tasca.
-    const ritorno=fondo*(HL-larghezzaPozzetto);
+    // Sul lato panchine il pozzetto è compreso fra la linea di fondo e il
+    // ritorno rosso alle sue spalle. La parete laterale chiude il quarto lato.
+    const ritorno=fondo*retroPozzetto;
     tratto(ritorno,-laterale,ritorno,-semiVascaZ,rosso);
   }
   const map=tela(64,128,x=>{

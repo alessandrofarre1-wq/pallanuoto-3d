@@ -61,9 +61,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Il cielo dipinto occupa la fascia libera dell’atlante dei dintorni, con nubi e foschia continue sul giro completo. Versanti, palme, mare e scogli hanno più profondità pittorica. La geometria dei dintorni resta identica.
 - Validazione e confronti della stessa azione in `docs/verifiche/v125/`. Le misure Chromium dei limiti grafici non sostituiscono la misura degli FPS su iPhone.
 
-### Corsie e pozzetto (v1.29)
+### Corsie e pozzetto
 
-Le corde laterali proseguono fino alla parete di fondo. Le corde di fondo vanno dal palo alla parete laterale e incrociano quelle laterali. Sul lato delle panchine il breve tratto rosso delimita il pozzetto davanti alla propria linea di porta a entrambe le estremità. La sua posizione contiene il punto di attesa usato dagli espulsi.
+Le corde laterali proseguono fino alla parete di fondo. Le corde di fondo vanno dal palo alla parete laterale e incrociano quelle laterali. Sul lato delle panchine, a entrambe le estremità il pozzetto rosso comincia sulla linea di fondo e si estende per 1,70 m dietro di essa. Il prolungamento della corsia laterale incontra le due corde rosse trasversali. Il punto di attesa dell’espulso si trova a 0,85 m dietro il proprio fondo e 1 m oltre la linea laterale.
 
 ### Pubblico, tribuna e acqua (v1.31)
 

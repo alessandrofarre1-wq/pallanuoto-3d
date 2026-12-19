@@ -36,11 +36,11 @@ const espelli = (k, i, x) => pg.evaluate(({ k, i, x }) => {
 // ---------- verso il pozzetto mentre si gioca ----------
 await espelli(0, 4, 2);
 const viaggio = await pg.evaluate(() => {
-  const H = window.__pallanuoto, T = H.teams[0], d = T.players[4], P = { x: -12.5 * T.dir + T.dir * 0.6, z: -11 };
+  const H = window.__pallanuoto, T = H.teams[0], d = T.players[4], P = { x: -(12.5 + 1.7 / 2) * T.dir, z: -11 };
   const d0 = Math.hypot(d.x - P.x, d.z - P.z), stati = new Set(); let t = 0;
   const r = { inizio: d0 };
   const gkO = H.teams[1].players[0]; for (let i = 0; i < 60 * 17 && !d.alPozzetto; i++) { if (H.ball.holder !== gkO) H.regole.giveBall(gkO); H.ball.holdTime = 0; gkO.decideT = 99; gkO.reazioneT = 99; gkO.act = null; window.__salta(1); stati.add(H.game.state); t = i / 60; d.exclUntil = H.game.time + 30; }
-  r.dopo = Math.hypot(d.x - P.x, d.z - P.z); r.arrivato = d.alPozzetto; r.tempo = t; r.z = d.z; r.visibile = d.mesh.g.visible; r.stati = [...stati];
+  r.dopo = Math.hypot(d.x - P.x, d.z - P.z); r.arrivato = d.alPozzetto; r.tempo = t; r.x = d.x; r.z = d.z; r.oltreFondo = -T.dir * d.x - 12.5; r.visibile = d.mesh.g.visible; r.stati = [...stati];
   // recupero nel pozzetto
   H.game.autoplay = false; T.human = true;      // qui niente cambi automatici: si misura solo il recupero
   d.stamina = 0.3; const st = {}; const gk = H.teams[1].players[0]; for (let i = 0; i < 300; i++) { if (H.ball.holder !== gk) H.regole.giveBall(gk); H.ball.holdTime = 0; gk.decideT = 99; gk.reazioneT = 99; window.__salta(1); st[H.game.state] = (st[H.game.state] || 0) + 1; } r.stamina = d.stamina; r.ancoraEspulso = d.excluded;
@@ -48,26 +48,41 @@ const viaggio = await pg.evaluate(() => {
   return r;
 });
 prova(viaggio.arrivato && viaggio.dopo < 0.6, `l'espulso nuota al pozzetto: da ${viaggio.inizio.toFixed(1)} m a ${viaggio.dopo.toFixed(2)} m in ${viaggio.tempo.toFixed(1)} s`);
-prova(viaggio.z < -10 && viaggio.visibile, `nel pozzetto è fuori dal campo di gioco (z ${viaggio.z.toFixed(1)}) e si vede`);
+prova(viaggio.oltreFondo > 0 && viaggio.oltreFondo < 1.7 && viaggio.z < -10.2 && viaggio.visibile,
+  `l'espulso aspetta a ${viaggio.oltreFondo.toFixed(2)} m dietro il proprio fondo, oltre la corsia laterale`);
 prova(viaggio.stati.every(s => s === 'play' || s === 'stop'), `intanto la partita va avanti (${viaggio.stati.join(', ')})`);
 prova(viaggio.stamina > 0.45 && viaggio.ancoraEspulso, `nel pozzetto recupera in fretta: da 30% a ${Math.round(viaggio.stamina * 100)}% in 5 s`);
 
 // ---------- rientra solo dal pozzetto ----------
-await espelli(0, 3, 6);
+await espelli(1, 0, 10);
 const rientro = await pg.evaluate(() => {
-  const H = window.__pallanuoto, T = H.teams[0], d = T.players[3];
-  d.exclUntil = H.game.time + 0.5; window.__salta(60);
-  const r = { primaDiArrivare: d.excluded };
-  for (let i = 0; i < 60 * 20 && d.excluded; i++) window.__salta(1);
-  r.rientrato = !d.excluded; r.z = d.z; r.x = d.x;
-  return r;
+  // Portiere espulso dall'altra parte: il limite del portiere in gioco non deve
+  // impedirgli di lasciare la linea. La scadenza arriva durante il tragitto.
+  const H = window.__pallanuoto, T = H.teams[1], d = T.players[0], avversario = H.teams[0].players[0];
+  const dentro = () => -T.dir * d.x < 12.5 && d.z > -10;
+  let passoMax = 0;
+  function passo() {
+    if (H.ball.holder !== avversario) H.regole.giveBall(avversario);
+    H.ball.holdTime = 0; avversario.decideT = avversario.reazioneT = 99; avversario.act = null;
+    const { x, z } = d;
+    window.__salta(1);
+    passoMax = Math.max(passoMax, Math.hypot(d.x - x, d.z - z));
+  }
+  d.exclUntil = H.game.time + 0.5;
+  for (let i = 0; i < 60; i++) passo();
+  const primaDiArrivare = d.excluded;
+  for (let i = 0; i < 60 * 20 && d.excluded; i++) passo();
+  const dietroAlPermesso = -T.dir * d.x > 12.5 && d.z < -10.2;
+  for (let i = 0; i < 60 * 8 && !d.excluded && !dentro(); i++) passo();
+  return { primaDiArrivare, dietroAlPermesso, rientrato: !d.excluded && dentro(), passoMax };
 });
 prova(rientro.primaDiArrivare, 'a tempo scaduto ma lontano dal pozzetto non rientra ancora');
-prova(rientro.rientrato && rientro.z < -9, `rientra appena arriva al pozzetto, dal bordo (z ${rientro.z.toFixed(1)})`);
+prova(rientro.dietroAlPermesso && rientro.rientrato && rientro.passoMax < .15,
+  `il portiere passa dal pozzetto dietro il proprio fondo e rientra a nuoto (passo massimo ${rientro.passoMax.toFixed(3)} m a 60 Hz)`);
 
 // ---------- al rientro il computer sceglie: controfuga o difesa sul portatore ----------
 // (l'espulso è messo direttamente nel pozzetto, così la prova non dipende da come va l'azione mentre nuota)
-const rientroDa = (conPalla) => pg.evaluate((conPalla) => {
+const rientroDa = (conPalla) => pg.evaluate(({ conPalla, x, z }) => {
   const H = window.__pallanuoto, T = H.teams[0], O = H.teams[1], d = T.players[2], gx = -12.5 * T.dir;
   H.game.state = 'play'; H.game.after = null; H.game.penalty = null; H.game.clock = 400;
   for (const q of H.allPlayers) { q.excluded = false; q.rientro = null; }
@@ -75,13 +90,13 @@ const rientroDa = (conPalla) => pg.evaluate((conPalla) => {
   const h = conPalla ? T.players[6] : O.players[4];
   if (!conPalla) { h.x = gx + T.dir * 6; h.z = -3; }
   H.regole.giveBall(h);
-  d.excluded = true; d.alPozzetto = true; d.puoRientrare = false; d.x = gx + T.dir * 0.6; d.z = -11; d.vx = d.vz = 0; d.stamina = 1; d.exclUntil = H.game.time + 0.05;
+  d.excluded = true; d.alPozzetto = true; d.puoRientrare = false; d.x = x; d.z = z; d.vx = d.vz = 0; d.stamina = 1; d.exclUntil = H.game.time + 0.05;
   for (let i = 0; i < 10 && d.excluded; i++) { if (H.ball.holder !== h) H.regole.giveBall(h); h.decideT = 99; h.reazioneT = 99; h.act = null; window.__salta(1); }
   const r = { rientrato: !d.excluded, modo: d.rientro && d.rientro.modo, x0: d.x, d0: Math.hypot(d.x - h.x, d.z - h.z) };
   for (let i = 0; i < 90; i++) { if (!conPalla) { h.x = gx + T.dir * 6; h.z = -3; h.vx = h.vz = 0; } if (H.ball.holder !== h) H.regole.giveBall(h); h.decideT = 99; h.reazioneT = 99; h.act = null; window.__salta(1); }
   r.avanti = (d.x - r.x0) * T.dir; r.d1 = Math.hypot(d.x - h.x, d.z - h.z);
   return r;
-}, conPalla);
+}, { conPalla, x: viaggio.x, z: viaggio.z });
 const fuga = await rientroDa(true);
 prova(fuga.rientrato && fuga.modo === 'fuga' && fuga.avanti > 1.5, `al rientro, con la palla, riparte in controfuga (${fuga.modo}, ${fuga.avanti.toFixed(1)} m avanti in 1,5 s)`);
 const difesa = await rientroDa(false);

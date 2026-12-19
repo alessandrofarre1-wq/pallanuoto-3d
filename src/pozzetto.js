@@ -4,15 +4,20 @@
 // il tempo o la sua squadra riconquista palla; se ci arriva tardi, rientra appena ci arriva. Dal pozzetto si può fare un
 // cambio senza il «cinque» (WP2.6 e 9.2). Qui: nel pozzetto si recupera stamina più in fretta; al rientro il computer sceglie
 // se ripartire in controfuga (palla nostra) o difendere su chi ha la palla.
-import { HW, dist } from './costanti.js';
+import { HW, LARGHEZZA_POZZETTO, dist } from './costanti.js';
 import { ball, ctrl, game, goalX, ownGoalX } from './stato.js';
 export const POZZETTO = { recupero: 0.05, arrivo: 0.45, sceltaDurata: 4, vicinoPorta: 10 };
-export const puntoPozzetto = t => ({ x: ownGoalX(t) + t.dir * 0.6, z: -HW - 1.0 });
+export const puntoPozzetto = t => ({ x: ownGoalX(t) - t.dir * LARGHEZZA_POZZETTO / 2, z: -HW - 1.0 });
+// L'ultimo tratto passa per l'angolo del campo, lontano dai pali e dalla rete.
+export const imboccoPozzetto = t => ({ x: ownGoalX(t) + t.dir * 0.8, z: -HW + 0.5 });
 // dove nuota l'espulso (o null se è già nel pozzetto)
 export function obiettivoEspulso(p) {
   const P = puntoPozzetto(p.team);
   if (!p.alPozzetto && dist(p, P) < POZZETTO.arrivo) { p.alPozzetto = true; p.arrivoPozzetto = game.time; }
-  return p.alPozzetto ? null : { x: P.x, z: P.z, sprint: dist(p, P) > 2.5 };      // ci va di corsa: prima arriva, prima può rientrare
+  if (p.alPozzetto) return null;
+  const angolo = (p.x - ownGoalX(p.team)) * p.team.dir < 1.2 && p.z < -HW + 0.9;
+  const q = angolo ? P : imboccoPozzetto(p.team);
+  return { x: q.x, z: q.z, sprint: dist(p, q) > 2.5 };
 }
 export function recuperoPozzetto(p, dt) { if (p.alPozzetto) p.stamina = Math.min(1, p.stamina + dt * POZZETTO.recupero); }
 // al rientro: palla nostra → controfuga lungo il lato lontano; palla avversaria vicino alla nostra porta → su chi ha la palla

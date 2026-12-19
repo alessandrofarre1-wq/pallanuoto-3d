@@ -128,7 +128,7 @@ g.dispose(); m.map.dispose(); m.dispose();
 console.log(`OK: arena 1 mesh / 2192 triangoli / atlante 1024²; ${tessere.size} tessere con finitura; buffer SHA256 ${sha256}; hook Phong compatibile.`);
 
 // I terminali dei cavi devono raggiungersi, anche dove i rulli cambiano colore.
-const { HL, HW, GW }=await import('../src/costanti.js');
+const { HL, HW, GW, LARGHEZZA_POZZETTO }=await import('../src/costanti.js');
 const { puntoPozzetto, POZZETTO }=await import('../src/pozzetto.js');
 const bordi=new THREE.Scene(), corde=creaCorde(bordi,15,12.5);
 assert.equal(bordi.children.length,1,'tutte le corde in una sola mesh istanziata');
@@ -155,10 +155,19 @@ for(const segno of [-1,1]){
   continui(fondo.filter(p=>p.da<0),-12.5,-GW);
   continui(fondo.filter(p=>p.da>0),GW,12.5); // apertura libera fra i pali
   const P=puntoPozzetto({dir:-segno});
-  const ritorno=cavi.get(chiave('z',segno*(HL-1.7)));
+  const retro=HL+LARGHEZZA_POZZETTO, rosso=0xe73440;
+  const ritorno=cavi.get(chiave('z',segno*retro));
   continui(ritorno,-12.5,-HW-.2);
-  assert.ok(ritorno.every(p=>p.colore===0xe73440),'ritorno rosso fino alla parete');
-  assert.ok(Math.abs(P.x)+POZZETTO.arrivo<HL&&Math.abs(P.x)-POZZETTO.arrivo>HL-1.7&&
-    P.z+POZZETTO.arrivo<-HW-.2&&P.z-POZZETTO.arrivo>-12.5,'intera zona di arrivo dell’espulso dentro il pozzetto');
+  assert.ok(ritorno.every(p=>p.colore===rosso),'ritorno rosso fino alla parete');
+  const laterale=cavi.get(chiave('x',-HW-.2));
+  const bordo=laterale.filter(p=>{
+    const oltreFondo=segno*(p.da+p.a)/2-HL;
+    return oltreFondo>0&&oltreFondo<LARGHEZZA_POZZETTO;
+  });
+  continui(bordo,Math.min(segno*HL,segno*retro),Math.max(segno*HL,segno*retro));
+  assert.ok(bordo.every(p=>p.colore===rosso),'il bordo rosso comincia esattamente sul fondo');
+  assert.ok(!cavi.has(chiave('z',segno*(HL-LARGHEZZA_POZZETTO))),'nessuna seconda tasca davanti al fondo');
+  assert.ok(segno*P.x-POZZETTO.arrivo>HL&&segno*P.x+POZZETTO.arrivo<retro&&
+    P.z+POZZETTO.arrivo<-HW-.2&&P.z-POZZETTO.arrivo>-12.5,'intera zona di arrivo dietro il proprio fondo e dentro il pozzetto');
 }
 console.log(`Corde: ${corde.count} rulli, ${corde.geometry.attributes.position.count/3*corde.count} triangoli. Due pozzetti, quattro incroci e aperture delle porte verificati.`);
