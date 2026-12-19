@@ -156,7 +156,9 @@ function installa({foto,riserva}){
     let frame=0;
     for(;frame<(s.ritmo||s.caricata?180:s.polso?4:26);frame++){
       passo();
-      if(s.caricata&&p.fakeCount&&(!p.act||p.act.done&&p.act.t-p.act.wind-p.act.frusta>=p.act.recupero-.005))break;
+      // Il caso misura un tiro normale a piena potenza, dopo il primo accenno.
+      // Una seconda finta può essere già in preparazione quando la carica arriva al massimo.
+      if(s.caricata&&p.fakeCount&&p.chargeT>=.9&&(!p.act||!p.act.done||p.act.t>=p.act.wind+p.act.frusta+p.act.recupero-.005))break;
       if(s.ritmo&&p.act?.kind==='fake'&&p.act.done&&p.act.t-p.act.wind-p.act.frusta>=p.act.ferma+.38*(p.act.recupero-p.act.ferma))break;
     }
     return {finte:p.fakeCount,fase:p.act?.kind,frame};
@@ -292,6 +294,7 @@ try{
     if(s.nome==='lato-lasciato'||s.nome==='palo-ancora-coperto')assert(r.lancio.scivolamentoPortiere>.55,'il portiere si sta spostando verso destra al rilascio');
     if(s.nome==='lato-lasciato')assert(r.lancio.zMirata<0,'il tiro va sul lato lasciato');
     if(s.nome==='palo-ancora-coperto')assert(r.lancio.zMirata>0,'il computer conserva il bersaglio libero opposto');
+    if(s.caricata)assert(r.lancio.potenza===1&&r.lancio.finte>=1&&r.lancio.gesto==='shot'&&!r.alRitmo,'tiro normale a piena potenza dopo la finta');
     if(s.ritmo)assert(r.alRitmo&&r.lancio.carica===.11&&r.lancio.finte>=1);
     if(s.nome==='sotto-braccio-gol'||s.nome==='sotto-mano-gol'){
       assert.equal(r.esito,'gol');assert(r.confermato);assert.equal(r.firma,'SOTTO BRACCIO');
