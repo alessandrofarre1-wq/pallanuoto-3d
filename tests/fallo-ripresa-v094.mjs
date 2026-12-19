@@ -59,6 +59,35 @@ try{
       return {c,d,q};
     }
     for(const dir of [1,-1]){
+      // Un contrasto appartiene al duello corrente: ricezione, battuta e cambio di controllo
+      // non devono trasformare due disturbi precedenti nel fallo di un nuovo difensore.
+      for(const cambio of ['comando','ricevente','fischio']){
+        const {c,d,q}=setup(dir),altro=o.players[3];
+        d.tackleCD=0;window.__rndValore=.99;
+        R.contrasto(d,c);G.time+=.1;R.contrasto(d,c);
+        let portatore=c;
+        if(cambio==='comando')H.__setCtrl(d);
+        if(cambio==='ricevente'){q.x=c.x;q.z=c.z;R.giveBall(q);portatore=q;}
+        if(cambio==='fischio'){
+          R.foul(altro,c);G.state='play';G.fermoFallo=null;G.after=null;R.autoBatti(c);
+        }
+        G.time+=.1;R.contrasto(d,portatore);
+        check(`pressing ${dir} ${cambio}: primo intervento del nuovo duello`,G.state==='play'&&d.colpi.length===1&&portatore.pressatoUntil>G.time);
+        if(cambio==='comando'){
+          G.time+=.1;R.contrasto(d,c);G.time+=.1;R.contrasto(d,c);
+          check(`pressing ${dir}: terzo tocco effettivo punibile`,G.state==='stop'&&c.freeThrow&&c.falloDa===d);
+        }
+        window.__rndValore=.5;
+      }
+      {
+        const {c,d}=setup(dir),aiuto=o.players[3];
+        R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;G.possT=G.time-20;
+        Object.assign(aiuto,{x:c.x+.45*dir,z:c.z,stunUntil:0,tackleCD:0,colpi:[]});
+        window.__rndValore=.001;window.__passoFallo();window.__rndValore=.5;
+        check(`pressing ${dir}: attende la battuta anche il secondo difensore`,B.holder===c&&c.freeThrow&&!(c.pressatoUntil>G.time)&&!aiuto.colpi.length);
+        R.autoBatti(c);G.time+=.05;R.contrasto(aiuto,c);
+        check(`pressing ${dir}: dopo la battuta la palla è contendibile`,c.pressatoUntil>G.time&&c.pressatoDa===aiuto);
+      }
       {
         const {c,d,q}=setup(dir),prima=H.allPlayers.map(p=>[p.x,p.z]);
         c.vx=dir;d.vx=-dir;q.vx=dir*.7;

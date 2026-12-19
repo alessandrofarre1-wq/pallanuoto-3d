@@ -1,6 +1,6 @@
 // ================= IA =================
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
-import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, ROLES, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
+import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
@@ -1144,7 +1144,7 @@ export function chiLasciare(dif){
 }
 export function passaAZona(t,quale,annuncia){
   t.defPlay=quale; t.lasciato=chiLasciare(t);
-  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (${ROLES[t.lasciato.i].toLowerCase()})`,durata:1.6});
+  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
 }
 // il computer, mentre difende: pressing all'inizio, zona nella seconda parte dell'azione se il centroboa sta vincendo il duello
 // (o comunque, a volte, negli ultimi secondi, per togliere riferimenti)

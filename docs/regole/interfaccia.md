@@ -52,3 +52,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Controller, aperta quella del dispositivo in uso (controller collegato, schermo touch, altrimenti tastiera); foto della partita
   di oggi con i comandi a schermo (`node strumenti/foto-comandi.mjs`, poi conversione in `src/immagini/comandi.webp`);
   dettagli del tiro e degli schemi nel riquadro «i» (`comandi-vista.js`). Ogni cambio di tasti o di pulsanti aggiorna questa schermata.
+
+## Posizione dei comandi e cambi in coda nella v1.37
+
+La fila degli schemi rimane sopra lo spazio di CAMBI anche quando il consiglio scompare. In panchina, se tutti i sostituti consigliati sono già prenotati, compare «Nessun altro cambio consigliato». L’avviso sulla zona distingue il numero di calotta dalla posizione occupata.

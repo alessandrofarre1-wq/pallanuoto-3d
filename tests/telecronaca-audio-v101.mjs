@@ -203,10 +203,10 @@ await prova('dispose annulla un pre-caricamento e impedisce risurrezioni tardive
 });
 
 await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi attenuabili',async()=>{
-  const precedente=globalThis.window, gains=[], destination={kind:'destination'};
+  const precedente=globalThis.window, gains=[], urti=[], destination={kind:'destination'};
   let contexts=0;
   class AudioContext{
-    constructor(){contexts++;this.currentTime=0;this.destination=destination;}
+    constructor(){contexts++;this.currentTime=0;this.destination=destination;this.state='running';}
     resume(){}
     createGain(){
       const gain={value:1,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;},
@@ -216,6 +216,16 @@ await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi a
     }
     createOscillator(){
       return {frequency:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){}};
+    }
+    createBuffer(channels,length,sampleRate){
+      assert.equal(channels,1);
+      const data=new Float32Array(length);
+      return {duration:length/sampleRate,getChannelData:()=>data};
+    }
+    createBufferSource(){
+      const source={playbackRate:{value:1},connect(g){this.gainNode=g;},disconnect(){this.gainNode=null;},
+        start(){urti.push(this);}};
+      return source;
     }
   }
   globalThis.window={AudioContext};
@@ -234,6 +244,29 @@ await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi a
     assert.equal(gains[start].connections[0],destination,'sirena e segnale cronometro non attenuati');
     start=gains.length;mixer.accentoGol();mixer.urtoLegno();
     assert.ok(gains.slice(start).every(g=>g.connections[0]===bus));
+    mixer.urtoAcqua(1,false);
+    assert.equal(urti.length,0,'la palla lenta non genera un colpo');
+    mixer.urtoAcqua(7,false);mixer.urtoAcqua(16,true);mixer.urtoPortiere(12,'mano');mixer.urtoPortiere(12,'torace');
+    assert.equal(urti.length,4);
+    const [acqua,rimbalzo,mano,corpo]=urti;
+    assert.equal(acqua.buffer,rimbalzo.buffer);assert.equal(mano.buffer,corpo.buffer);
+    assert.notEqual(acqua.buffer,mano.buffer);
+    assert.ok(acqua.gainNode.gain.value<rimbalzo.gainNode.gain.value,'intensità dall’urto reale');
+    assert.ok(corpo.playbackRate.value<mano.playbackRate.value);
+    assert.ok(mano.buffer.duration<acqua.buffer.duration&&acqua.buffer.duration<=.181);
+    for(const s of urti){
+      const pcm=s.buffer.getChannelData(0);
+      assert.ok(pcm.some(x=>Math.abs(x)>.1)&&pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+      const g=s.gainNode;assert.equal(g.connections[0],bus);
+      s.onended();assert.equal(s.gainNode,null);assert.equal(g.connections.length,0);
+    }
+    const primaMuto=gains.length;
+    mixer.abilitaEffetti(false);
+    mixer.whistle();mixer.bip();mixer.accentoGol();mixer.urtoLegno();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');
+    assert.equal(gains.length,primaMuto,'effetti spenti senza disattivare il contesto delle voci');
+    mixer.abilitaEffetti(true);mixer.getAudioContext().state='suspended';mixer.urtoAcqua(15,true);
+    assert.equal(urti.length,4,'un contatto in sospensione non rimane in coda');
+    mixer.getAudioContext().state='running';
     mixer.duckDecorative(false);assert.equal(bus.gain.value,1,'guadagno originale ripristinato');
     assert.equal(contexts,1,'condivide il contesto sbloccato dal gioco');
   }finally{if(precedente===undefined)delete globalThis.window;else globalThis.window=precedente;}

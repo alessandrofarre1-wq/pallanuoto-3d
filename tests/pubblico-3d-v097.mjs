@@ -143,6 +143,14 @@ prova('reazioni, ritorno idle e pausa',()=>{
   pubblico.evento('gol','Gol',{squadra:{idx:1}});assert.equal(pubblico.diagnosi().evento,3);pubblico.aggiorna(.5);
   const before=pubblico.diagnosi();for(let i=0;i<60;i++)pubblico.aggiorna(0);assert.deepEqual(pubblico.diagnosi(),before,'dt0 mantiene tempo e reazione');
   pubblico.aggiorna(3.6);assert.equal(pubblico.diagnosi().evento,0);
+  pubblico.evento('gol','Gol',{squadra:{idx:0},extra:{contestoGol:'ampioVantaggio'}});
+  assert.equal(pubblico.diagnosi().evento,2,'sul largo vantaggio i tifosi applaudono');
+  pubblico.aggiorna(2.4);assert.equal(pubblico.diagnosi().evento,0);
+  pubblico.evento('gol','Gol',{squadra:{idx:0},extra:{contestoGol:'decisivo'}});
+  pubblico.aggiorna(4.2);assert.equal(pubblico.diagnosi().evento,3,'il tifo continua dopo il sorpasso decisivo');
+  pubblico.aggiorna(.9);assert.equal(pubblico.diagnosi().evento,0);
+
+  pubblico.evento('parata','Muro!',{p:{isGK:false,team:{idx:0}}});assert.equal(pubblico.diagnosi().evento,0,'un muro non festeggia una parata del portiere');
   pubblico.evento('parata','Parata!',{p:{team:{idx:0}}});assert.equal(pubblico.diagnosi().evento,2);pubblico.aggiorna(1.9);assert.equal(pubblico.diagnosi().evento,0);
   pubblico.evento('ripresa','Ripresa · Via!',{titolo:'Via!'});assert.equal(pubblico.diagnosi().evento,4);pubblico.aggiorna(2.1);assert.equal(pubblico.diagnosi().evento,0);
 });

@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import * as numeri from '../src/situazione-numerica.js';
 import * as taratura from '../src/taratura.js';
 import { braccioMuro } from '../src/muro.js';
+import { muroFintaVista } from '../src/grafica/finta-vista.js';
 
 // Esegue le funzioni reali senza avviare scena, audio o browser. Gli import
 // della UI sono sostituiti dai soli confini necessari a queste scene di gioco.
@@ -252,4 +253,17 @@ for(const dir of [1,-1]){
   assert.equal(game.possT,possT);assert.equal(t.schemaStato,stato);
   assert.equal(t.schemaStato.entrata,5,'il taglio prescritto torna disponibile al rientro');
   assert.equal(A.startCut(t.players[5],true),true,'al rientro il taglio può partire davvero');
+}
+
+// La sagoma copre lo stesso palo valutato dalla fisica. La mano cambia lato
+// nelle due direzioni d'attacco e il peso torna a zero senza uno scatto.
+for(const dir of [-1,1]) for(const lato of [-1,1]){
+  const fine=3, d={team:{dir},fx:dir,fz:0};
+  assert.equal(muroFintaVista(d,2.4,0),null);
+  d.fintaLato={lato,fino:fine};
+  const salita=muroFintaVista(d,1.95,0), tenuta=muroFintaVista(d,2.4,0), ricaduta=muroFintaVista(d,2.95,0);
+  assert.ok(salita.peso>0&&salita.peso<.25&&tenuta.peso===1&&ricaduta.peso>0&&ricaduta.peso<.25);
+  assert.equal(tenuta.braccio,dir*lato);
+  assert.equal(tenuta.fianco*dir,lato);
+  assert.equal(muroFintaVista(d,fine,0),null);
 }

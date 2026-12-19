@@ -9,7 +9,7 @@ const {PARATA_PORTIERE,FINTA_LATO,pesata}=await import('../src/taratura.js');
 const vicino=(a,b,msg)=>assert.ok(Math.abs(a-b)<1e-8,`${msg}: ${a} / ${b}`);
 const finite=t=>assert.ok([...Object.values(t.giunti),...t.sfere.map(s=>s.centro),...t.sferePrima.map(s=>s.centro)].flat().every(Number.isFinite),'sagoma sempre finita');
 const sorgente=await readFile(new URL('../src/fisica.js',import.meta.url),'utf8');
-const ramoFinta=sorgente.slice(sorgente.indexOf('function gkFinta('),sorgente.indexOf('function registraParataUnaVolta('));
+const ramoFinta=sorgente.slice(sorgente.indexOf('function gkFinta('),sorgente.indexOf('const voloDi='));
 const ramoPortiere=sorgente.slice(sorgente.indexOf('let tempoPortieri='),sorgente.indexOf('function toccoPortiere('));
 
 // Il ramo reale della fisica viene eseguito con il contesto numerico, senza

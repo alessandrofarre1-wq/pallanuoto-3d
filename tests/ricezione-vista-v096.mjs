@@ -52,6 +52,24 @@ try{
   return out;
  });
  for(const r of result){r.fisicaSHA256=createHash('sha256').update(JSON.stringify(r.fisica)).digest('hex');delete r.fisica;}
+ // Prima del contatto il mancino deve già offrire la sinistra. Il test di
+ // accompagnamento sopra partirebbe troppo tardi per vedere un cambio di mano.
+ const invito=await pg.evaluate(async()=>{
+  const H=window.__pallanuoto,{updateRig}=await import('/src/grafica/pose.js'),out=[];
+  const p=H.teams[0].players[4];
+  for(const dir of [1,-1])for(const mano of ['D','S']){
+   Object.assign(p,{mano,fx:dir,fz:0,x:0,z:0,oriz:0,J:null,bracciaVista:null,giuntiVista:null,ricevutoPassaggio:false});
+   Object.assign(H.ball,{holder:null,kind:'pass',state:'flight',target:p,vx:-7*dir,vz:0,y:.50});
+   for(let i=0;i<36;i++){
+    H.game.time+=1/60;H.ball.x=(4.4-i*7/60)*dir;H.ball.z=(mano==='D'?1:-1)*dir*.22;
+    updateRig(p,1/60,H.game.time);
+   }
+   const v=p.giuntiVista,dislivello=v.hR[1]-v.hL[1];
+   out.push({mano,dir,alta:dislivello*(mano==='D'?1:-1)});
+  }
+  return out;
+ });
+ assert.ok(invito.every(p=>p.alta>.1),'il destinatario offre la mano di presa già sul passaggio in volo: '+JSON.stringify(invito));
  const foto=await pg.evaluate(()=>window.__fotoRicezione);
  if(arg('foto')){fs.mkdirSync(arg('foto'),{recursive:true});for(const f of foto)fs.writeFileSync(path.join(arg('foto'),'ricezione-'+f.n+'.png'),Buffer.from(f.png.split(',')[1],'base64'));}
  const report={scene:result,errori:errors};

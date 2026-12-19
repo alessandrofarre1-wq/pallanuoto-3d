@@ -79,7 +79,7 @@ const N_SCHIUMA=320;
 export const foams=[]; let foamI=0;
 const schiumaAlfa=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),1);
 const schiumaEta=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),1);      // 0 appena nata, 1 finita
-const schiumaScia=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),1);     // 1 = scia di chi nuota
+const schiumaScia=new THREE.InstancedBufferAttribute(new Float32Array(N_SCHIUMA),1);     // 1–2 = scia con intensità crescente
 export const schiuma=(()=>{
   const g=new THREE.PlaneGeometry(2,2); g.rotateX(-Math.PI/2); g.setAttribute('aAlfa',schiumaAlfa); g.setAttribute('aEta',schiumaEta); g.setAttribute('aScia',schiumaScia);
   const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{uTempo:tempoAcqua},
@@ -105,7 +105,10 @@ export const schiuma=(()=>{
           conca=(1.0-smoothstep(0.01,0.16+pixel,abs(fronte+0.14)))*termina;
           luce=0.56+0.44*sin(d.x*7.0+seme+d.y*2.0);
           float grana=sin(d.x*19.0+d.y*8.0+seme)*sin(d.y*16.0-d.x*5.0+seme);
-          bolle=smoothstep(0.12,0.76,grana)*(1.0-smoothstep(0.02,0.42,abs(d.y)))*termina;
+          float sforzo=clamp(vS-1.0,0.0,1.0);
+          float asse=d.y+0.08*sin(d.x*7.0+seme);
+          float fascia=1.0-smoothstep(0.02,0.30+0.26*sforzo,abs(asse));
+          bolle=(0.24+1.55*sforzo)*smoothstep(-0.2,0.66,grana)*fascia*termina;
         }else{
           float ang=atan(d.y,d.x+0.00001);
           float fronte=r-0.70-0.055*sin(ang*3.0+seme)-0.025*sin(ang*5.0-vK*2.0);
@@ -126,15 +129,15 @@ export const schiuma=(()=>{
 })();
 const _ms=new THREE.Matrix4();
 // dx,dz (facoltativi) = direzione del nuoto: la scia viene allungata in quella direzione
-export function spawnFoam(x,z,size,life,dx,dz){ const f=foams[foamI=(foamI+1)%foams.length]; f.max=(life||0.9)*1.5; f.life=f.max; f.size=size; f.x=x; f.z=z; f.dx=dx||0; f.dz=dz||0; }
+export function spawnFoam(x,z,size,life,dx,dz,turbolenza=0){ const f=foams[foamI=(foamI+1)%foams.length]; f.max=(life||0.9)*1.5; f.life=f.max; f.size=size; f.turbolenza=turbolenza; f.x=x; f.z=z; f.dx=dx||0; f.dz=dz||0; }
 const _sq=new THREE.Quaternion(), _sv=new THREE.Vector3(), _sp=new THREE.Vector3(), _sy=new THREE.Vector3(0,1,0);
 export function updateFoam(dt){
   for(let i=0;i<N_SCHIUMA;i++){ const f=foams[i]; let sc=0, al=0, k=1;
     if(f.life>0){ f.life-=dt; k=1-Math.max(0,f.life)/f.max; sc=f.size*(0.7+1.9*k); al=0.85*(1-k)*(1-k); }
     // la scia è più lunga nel verso del nuoto e un po' più stretta di traverso
-    const scia=!!(f.dx||f.dz), lungo=scia?1.7:1, largo=scia?0.75:1, s2=sc*1.25;
+    const scia=!!(f.dx||f.dz), lungo=scia?1.7+0.6*f.turbolenza:1, largo=scia?0.75:1, s2=sc*1.25;
     _sq.setFromAxisAngle(_sy,scia?Math.atan2(-f.dz,f.dx):0);
-    _ms.compose(_sp.set(f.x,0.012,f.z),_sq,_sv.set(s2*lungo,1,s2*largo)); schiuma.setMatrixAt(i,_ms); schiumaAlfa.array[i]=al; schiumaEta.array[i]=k; schiumaScia.array[i]=scia?1:0; }
+    _ms.compose(_sp.set(f.x,0.012,f.z),_sq,_sv.set(s2*lungo,1,s2*largo)); schiuma.setMatrixAt(i,_ms); schiumaAlfa.array[i]=al; schiumaEta.array[i]=k; schiumaScia.array[i]=scia?1+f.turbolenza:0; }
   schiuma.instanceMatrix.needsUpdate=true; schiumaAlfa.needsUpdate=true; schiumaEta.needsUpdate=true; schiumaScia.needsUpdate=true;
   contatti.instanceMatrix.needsUpdate=true; contattoForza.needsUpdate=true; contattoVel.needsUpdate=true;
 }

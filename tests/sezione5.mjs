@@ -38,17 +38,19 @@ const vista = await pg.evaluate(() => {
   p.stamina = 0.2; window.__salta(1);
   H.pausa();
   window.__salta(2);
+  for (const q of t.players) if (q !== p) { q.stamina = 1; q.pf = 0; q.scheda.tiriP = 0; }
   document.getElementById('vaiPanchina').click();
   const box = document.getElementById('panchinaBox');
   const r = { righe: box.querySelectorAll('.pc-g').length, sugg: !!box.querySelector('.pc-cons'), testoSugg: (box.querySelector('.pc-cons') || {}).textContent || '', visibile: document.getElementById('vPanchina').classList.contains('on') };
   const b = box.querySelector('.pc-cons'); if (b) b.click();
   r.coda = (t.coda || []).map(x => `${x.esce.num}->${x.entra.num}`);
-  r.esce = p.num;
+  r.esce = p.num; r.dopoRichiesta = box.querySelector('.pc-ok')?.textContent;
   return r;
 });
 prova(vista.visibile && vista.righe === 14, `schermata Panchina dalla pausa: ${vista.righe} giocatori (7 in acqua, 7 riserve)`);
 prova(vista.sugg, `suggerimento per chi è stanco: «${vista.testoSugg.trim()}»`);
 prova(vista.coda.length === 1, `cambio programmato con un tocco: ${vista.coda.join(', ')}`);
+prova(vista.dopoRichiesta === 'Nessun altro cambio consigliato.', 'il titolare stanco ha già un cambio in attesa');
 
 // ---------- cambio volante: chi esce va alla zona, cinque, scambio, il gioco non si ferma ----------
 const volante = await pg.evaluate(() => {

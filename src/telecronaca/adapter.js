@@ -108,7 +108,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       chainId:pending.shot?.chainId,ttl:3500,facts:[
         'shot.goalkeeperContactConfirmed','contact.playerIsGoalkeeper','shot.finalOutcomeResolved','shot.finalOutcomeNoGoal',
         ...(pending.rebound?['save.actualReboundNotHeld']:[]),
-        ...(pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
+        ...(!pending.rebound&&pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
         ...(penalty?['shot.wasRegulationPenalty']:[])]});
   }
   function matchingShot(team,score=state.score){
@@ -294,7 +294,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(tipo==='gol'){goal(n);return;}
     if(tipo==='parata'&&n.titolo==='Parata!'&&actor?.isGK&&!state.shootout){
       pendingSave={goalkeeper:actor,shot:lastShot,score:state.score,rebound:n.dettaglio==='respinta'};
-      if(!pendingSave.rebound)resolveSave();
+      if(n.extra?.esitoConfermato||!pendingSave.rebound)resolveSave();
     }else if(tipo==='legno'&&['Palo!','Traversa!'].includes(n.titolo)){
       emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,chainId:lastShot?.chainId,
         facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});

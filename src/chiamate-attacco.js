@@ -32,20 +32,27 @@ export function opzioniChiamata(t){
 // La zona invita prima a cercare il palo, il pressing il taglio incrociato.
 // È un ordine di lettura: corridoio e vantaggio restano verificati in campo.
 const ordineLettura=t=>other(t).defPlay===2?['A','B','C','P','U','T']:['C','A','P','B','T','U'];
-// v1.28 (Ale: gli schemi a uomini pari «vanno messi a disposizione a rotazione», «3 alla volta, di quelli che si possono chiamare in
-// quel momento»): le chiamate stanno in una coda (all'inizio nell'ordine di lettura); a ogni possesso si mostrano le prime
-// SCHEMI_PARITA.offerte che si possono chiamare e passano in fondo alla coda. Nello stesso possesso restano le stesse; se una non si può
-// più chiamare la sostituisce la prossima della coda. Prima comparivano tutte quelle possibili, sempre le stesse tre o quattro.
-export function chiamateInRotazione(t){
-  const possibili=opzioniChiamata(t);if(!possibili.length)return [];
-  const r=t.rotazioneChiamate??={coda:ordineLettura(t),possT:null,periodo:null,scelte:[]};
-  if(r.possT!==game.possT||r.periodo!==game.period)Object.assign(r,{possT:game.possT,periodo:game.period,scelte:[]});
-  const ids=possibili.map(c=>c.id),mostrate=r.scelte.filter(id=>ids.includes(id)).slice(0,SPa.offerte);
-  for(const id of [...r.coda]){
-    if(mostrate.length>=SPa.offerte)break;
-    if(ids.includes(id)&&!mostrate.includes(id)){mostrate.push(id);r.scelte.push(id);r.coda=[...r.coda.filter(x=>x!==id),id];}
+// Tre proposte a rotazione per possesso. Durante la scelta ogni posto conserva
+// il suo schema, tappabile solo finché il movimento è praticabile.
+export function chiamateInRotazione(t,possibili=opzioniChiamata(t)){
+  if(!possibili.length){
+    if(t.rotazioneChiamate)t.rotazioneChiamate.aperta=false;
+    return [];
   }
-  return possibili.filter(c=>mostrate.includes(c.id));
+  const r=t.rotazioneChiamate??={coda:ordineLettura(t),scelte:[]};
+  if(r.possT!==game.possT||r.periodo!==game.period)
+    Object.assign(r,{possT:game.possT,periodo:game.period,scelte:[],aperta:false});
+  const lecite=new Set(possibili.map(c=>c.id));
+  if(!r.aperta){
+    const scelte=r.scelte.filter(id=>lecite.has(id));
+    const nuove=r.coda.filter(id=>lecite.has(id)&&!scelte.includes(id)).slice(0,SPa.offerte-scelte.length);
+    let prossima=0;
+    const posti=r.scelte.map(id=>lecite.has(id)?id:nuove[prossima++]);
+    r.scelte=posti.concat(nuove.slice(prossima)).filter(Boolean);
+    r.coda=r.coda.filter(id=>!nuove.includes(id)).concat(nuove);
+    r.aperta=true;
+  }
+  return r.scelte.map(id=>lecite.has(id)?CHIAMATE[id]:{...CHIAMATE[id],disabilitata:true});
 }
 export function boaServibileAdesso(t){
   const h=ball.holder,b=centroAttacco(t);
@@ -53,11 +60,11 @@ export function boaServibileAdesso(t){
 }
 export function offertaChiamate(t){
   chiamataAttuale(t);
-  if(game.state!=='play'||game.penalty||game.rigoriFinali||game.time-game.possT<5.5||game.shot<=4||
-    ball.state!=='held'||ball.holder?.team!==t||ball.holder.isGK||
-    t.entrataAzione||t.rotazioneCentro||t.players.some(p=>p.cut)||t.chiamataAttacco||
-    t.chiamataPossesso?.possT===game.possT&&t.chiamataPossesso.periodo===game.period||boaServibileAdesso(t))return [];
-  return chiamateInRotazione(t);
+  const visibile=game.state==='play'&&!game.penalty&&!game.rigoriFinali&&game.time-game.possT>=5.5&&game.shot>4&&
+    ball.state==='held'&&ball.holder?.team===t&&!ball.holder.isGK&&
+    !t.entrataAzione&&!t.rotazioneCentro&&!t.players.some(p=>p.cut)&&!t.chiamataAttacco&&
+    !(t.chiamataPossesso?.possT===game.possT&&t.chiamataPossesso.periodo===game.period)&&!boaServibileAdesso(t);
+  return chiamateInRotazione(t,visibile?opzioniChiamata(t):[]);
 }
 export function chiamaAttacco(t,id){
   return opzioniChiamata(t).some(c=>c.id===id)&&chiamaEntrata(t,id);

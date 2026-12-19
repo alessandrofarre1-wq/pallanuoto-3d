@@ -50,3 +50,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Palla ai 5 metri: esce l'alto di quel lato (al centro il più vicino), l'altro affonda a 3,3 m. Con tre difensori un triangolo (due
   bassi, uno alto). Prima la difesa a quattro usava i primi quattro posti di quella a cinque e lasciava sempre scoperto il lato
   sinistro, anche chi aveva la palla all'ala.
+
+## Contrasti e ripresa nella v1.37
+
+I tre tocchi ravvicinati devono riferirsi al medesimo duello. Si ricomincia a contarli alla ricezione di un altro portatore, dopo un fischio e al passaggio di controllo fra utente e IA. La difesa automatica aspetta la battuta del libero e il difensore che arretra completa il proprio movimento. Restano applicabili il disturbo manuale della battuta e le sue sanzioni.

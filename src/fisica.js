@@ -1,9 +1,9 @@
 // ================= FISICA GIOCATORI =================
 import { manUp, rif01, setteControSei } from './ia.js';
-import { registraIntercetto, registraParata } from './statistiche.js';
+import { registraIntercetto } from './statistiche.js';
 import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
-import { urtoLegno } from './audio.js';
+import { urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
 import { avanzaTentativoPortiere, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
@@ -202,7 +202,9 @@ function passo(dt,corpiAttivi){
   for(let i=0;i<allPlayers.length;i++){ const p=allPlayers[i], g=_giocatori[i]||(_giocatori[i]={x:0,z:0,attivo:false});
     g.x=p.x; g.z=p.z; g.attivo=corpiAttivi&&!p.excluded&&p!==ball.shooter&&p!==ball.ignora&&
       !(p.isGK&&ball.daTiro&&ball.tentativoPortiere?.attiva); }
+  const inVoloSopraAcqua=ball.state==='flight'&&ball.y>=RAGGIO;
   const e=passoPalla(ball,dt,_giocatori);
+  if(inVoloSopraAcqua&&e.acqua)urtoAcqua(e.acqua.forza,e.acqua.radente);
   if(e.acqua) ball.spruzzo={ forza:e.acqua.forza, schizzo:e.acqua.tipo==='schizzo'||e.acqua.radente };      // lo disegna render.js
   return e;
 }
@@ -214,7 +216,6 @@ function passo(dt,corpiAttivi){
 // rimessa del portiere (art. 13.1.2.2.3: prima nel gioco era angolo)
 function fuoriDalFondo(att){
   const def=other(att);
-  if(ball.parataDaRegistrare)registraParataUnaVolta(ball.parataDaRegistrare.att,ball.parataDaRegistrare.def);
   if((ball.toccoDifesa===def&&ball.toccoPortiere)||ball.lastTeam===def) cornerThrow(att); else goalThrow(def,'Fuori! Rimessa dal portiere');
 }
 // la palla ha passato la linea di porta in questo passo? (px = posizione prima del passo)
@@ -245,16 +246,6 @@ function gkFinta(gk,zOsservata){
   return gk.fakedUntil>game.time?gk.fintaParata??0.25:0;      // v1.11: 0,4 dopo la finta dietro la testa (FINTA_DIETRO)
 }
 
-function registraParataUnaVolta(att,def){
-  if(ball.parataRegistrata)return;
-  ball.parataRegistrata=true;ball.parataDaRegistrare=null;registraParata(att,def);
-}
-function chiudiParataInAttesa(){
-  const p=ball.parataDaRegistrare;
-  if(!p)return;
-  if(ball.inRete){ball.parataDaRegistrare=null;return;}
-  if(ball.state==='held'||ball.state==='dead'||ball.state==='free'&&ball.vx*p.att.dir<=0)registraParataUnaVolta(p.att,p.def);
-}
 // PORTIERE DEL RIGORE ARCADE (v1.18, rigore-arcade.js; Ale: «studia meglio la posizione del portiere tra mani basse e alte, è una
 // questione di riflessi: se alza le mani troppo presto non riesce a muoversi verso il punto in cui dovrebbe impattare la palla, se si
 // muove troppo tardi semplicemente non para; può parare basso o alto, sopra la testa o negli angoli, e se intuisce l'angolo anche a
@@ -376,6 +367,8 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
   const linea=dx?(gx-px)/dx:Infinity;
   if(linea>=0&&linea<=1&&hit.t>linea+1e-8)return false; // una palla già entrata non si para
   const v=Math.hypot(ball.vx,ball.vy,ball.vz),n=hit.normale;
+  const normale=ball.vx*n[0]+ball.vy*n[1]+ball.vz*n[2];
+  urtoPortiere(-normale,hit.parte);
   ball.x=hit.punto[0]+n[0]*.001;ball.y=hit.punto[1]+n[1]*.001;ball.z=hit.punto[2]+n[2]*.001;
   ball.saveChecked=true;ball.afterShot=true;ball.toccoDifesa=def;ball.toccoPortiere=true;ball.ignora=gk;
   ball.raccordoVista=null;
@@ -385,18 +378,14 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
     Math.hypot(m.centro[0]-ball.x,m.centro[1]-ball.y,m.centro[2]-ball.z)<=m.raggio+RAGGIO+RA.presaMargine);
   const presa=dueMani?RA.presaDueMani:probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
   if(presa>0&&rnd()<presa){
-    registraParataUnaVolta(att,def);
+    ball.parataDaRegistrare={att,portiere:gk,dettaglio:dueMani?'a due mani!':undefined};
     ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};giveBall(gk);if(ball.contattoPortiere)ball.contattoPortiere.dueMani=dueMani;
-    annuncia('parata','Parata!',{p:gk,dettaglio:dueMani?'a due mani!':undefined});      // titolo fisso: lo legge la telecronaca
     concludiTentativoPortiere(t,tempoPortieri);return true;
   }
-  const normale=ball.vx*n[0]+ball.vy*n[1]+ball.vz*n[2];
   if(normale<0){const k=(1+PARATA_PORTIERE.restituzione)*normale;ball.vx-=k*n[0];ball.vy-=k*n[1];ball.vz-=k*n[2];}
   ball.vy=Math.max(.25,ball.vy);ball.wx*=.4;ball.wz*=.4;ball.kind='rebound';ball.pickupCD=.18;
-  if(ball.vx*att.dir<=0)registraParataUnaVolta(att,def);
-  else ball.parataDaRegistrare={att,def}; // una deviazione che entra resta un gol, non una parata
-  concludiTentativoPortiere(t,tempoPortieri);
-  annuncia('parata','Parata!',{p:gk,dettaglio:'respinta'});return true;
+  ball.parataDaRegistrare={att,portiere:gk,dettaglio:'respinta'};
+  concludiTentativoPortiere(t,tempoPortieri);return true;
 }
 
 function deviaMuro(p){
@@ -417,7 +406,6 @@ function deviaMuro(p){
 
 export function updateBall(dt){
   tempoPortieri+=dt;
-  chiudiParataInAttesa();
   const gkSulTiro=portiereSulTiro(dt);
   if(ball.state==='held'){
     const p=ball.holder; ball.holdTime+=dt; ball.x=p.x; ball.z=p.z; ball.y=BRV;
@@ -453,7 +441,7 @@ export function updateBall(dt){
     // la linea e i giocatori lo inseguivano dentro la porta
     { const l=lineaDiPorta(px,py,pz);
       if(l){
-        if(l.dentro){ ball.parataDaRegistrare=null; ball.inRete=true; goalScored(l.att); return; }
+        if(l.dentro){ ball.inRete=true; goalScored(l.att); return; }
         fuoriDalFondo(l.att); return;
       }
     }

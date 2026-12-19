@@ -176,7 +176,7 @@ function correggiPalmo(C,p,T,peso){
   const avanzamento=T.fintaPolsoTeso
     ? -MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase
     : ((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS;
-  const n=palmoFinta(avanzamento).n,z=T.manoS?-1:1;
+  const n=palmoFinta(avanzamento,T.giroPalmoFinta).n,z=T.manoS?-1:1;
   palmoVoluto.set(n[0]*p.fx-n[2]*z*p.fz,n[1],n[0]*p.fz+n[2]*z*p.fx).normalize();
   presa.getWorldQuaternion(qc);palmoAttuale.copy(normale).applyQuaternion(qc).normalize();
   qd.setFromUnitVectors(palmoAttuale,palmoVoluto);qb.identity().slerp(qd,peso);

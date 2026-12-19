@@ -138,11 +138,13 @@ export function render(dt,now){
 
 function applicaCamera(dt,arcade,AR){
   const visuale=game.state==='menu'?'tv':preferenzeCamera.visuale;
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt});
   // Mantiene pronto il ritorno alla TV anche durante il mirino del rigore.
   const ripartenza=game.state!=='menu' && Math.abs(ball.x)<HL-9.2 ? 1 : 0;
   camLargo+=(ripartenza-camLargo)*Math.min(1,dt*(ripartenza>camLargo?1.6:0.9));
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
+
+  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,
+    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -155,9 +157,10 @@ function applicaCamera(dt,arcade,AR){
     camLook.lerp(_cv.set(AR.gx,RIGORE_VISTA.guarda,0),taglio?1:Math.min(1,dt*5));
     fovVoluta=RIGORE_VISTA.fov*(camera.aspect<1?1.9:1); kFov=taglio?1:Math.min(1,dt*5);
   } else if(quadro){
-    camPos.fromArray(quadro.pos);
-    camLook.fromArray(quadro.look);
-    fovVoluta=quadro.fov; kFov=1;
+    const raccordaTV=visuale==='tv'&&!taglio;
+    camPos.lerp(_cv.fromArray(quadro.pos),raccordaTV?Math.min(1,dt*2.5):1);
+    camLook.lerp(_cv.fromArray(quadro.look),raccordaTV?Math.min(1,dt*3):1);
+    fovVoluta=quadro.fov; kFov=raccordaTV?Math.min(1,dt*2.5):1;
   } else {
     fovVoluta=applicaTV(dt,taglio);
     kFov=taglio?1:Math.min(1,dt*2.5);

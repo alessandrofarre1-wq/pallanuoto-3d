@@ -154,8 +154,14 @@ export function creaPubblico3D(scene,manifest,caricati){
   function evento(tipo,testo,n={}){
     testo=n.titolo||testo;
     let stato,durata;
-    if(tipo==='gol'||tipo==='rigore'&&testo==='Gol ai rigori'){stato=3;durata=4;}
-    else if(tipo==='parata'){stato=2;durata=1.8;}
+    if(tipo==='gol'||tipo==='rigore'&&testo==='Gol ai rigori'){
+      const contesto=n.extra?.contestoGol;
+      // Stessa lettura del punteggio usata dal replay: applausi sul largo
+      // vantaggio, esultanza più lunga per il pareggio o il sorpasso decisivo.
+      stato=contesto==='ampioVantaggio'?2:3;
+      durata=stato===2?2.3:contesto==='decisivo'||contesto==='pareggio'?5:4;
+    }
+    else if(tipo==='parata'&&testo==='Parata!'){stato=2;durata=1.8;}
     else if(tipo==='ripresa'&&testo==='Via!'){stato=4;durata=2;}
     else return;
     const squadra=n.squadra??n.p?.team;

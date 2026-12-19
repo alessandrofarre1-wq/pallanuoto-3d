@@ -9,7 +9,7 @@ import { elevazione } from './tiri.js';
 import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { sceltaRientro } from './pozzetto.js';
-import { apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraRigore, registraTimeout } from './statistiche.js';
+import { apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
 import { accentoGol, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
@@ -19,7 +19,7 @@ import { closestTo } from './ia.js';
 import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
-import { CHIAMATE, avvisoChiamata, chiamaAttacco, chiamateInRotazione } from './chiamate-attacco.js';
+import { CHIAMATE, avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { resetDisposizioneTattica } from './entrate.js';
@@ -140,6 +140,17 @@ export function placeHalves(){
   }
   riallineaRiferimenti();
 }
+// Il contatto del portiere può ancora mandare la palla in rete. Il tabellino e
+// gli osservatori ricevono lo stesso esito quando qualcuno la prende o il tiro termina.
+export function confermaParata(){
+  const tocco=ball.parataDaRegistrare;
+  if(!tocco)return;
+  ball.parataDaRegistrare=null;
+  if(ball.inRete||ball.parataRegistrata)return;
+  ball.parataRegistrata=true;
+  registraParata(tocco.att,tocco.portiere.team);
+  annuncia('parata','Parata!',{p:tocco.portiere,dettaglio:tocco.dettaglio,extra:{esitoConfermato:true}});
+}
 export function giveBall(p){
   const scattoOsservato=haOsservatori()&&!!game.scattando;
   game.scattando=false;
@@ -156,12 +167,17 @@ export function giveBall(p){
   const daPassaggio = ball.kind==='pass' && ball.state==='flight' && !changed;
   const ricezione=daPassaggio&&ball.target===p?{p,shooter:ball.shooter,revisione:ball.revisioneTiro}:null;
   ball.state='held'; ball.inUscita=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null; ball.holder=p; ball.holdTime=0; ball.kind=null; ball.target=null; ball.lastTeam=p.team;
+  confermaParata();
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
   p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
-  for(const q of allPlayers){q.freeThrow=false;if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;}
+  for(const q of allPlayers){
+    q.freeThrow=false;
+    if(q.team!==p.team&&q.colpi?.length)q.colpi.length=0; // nuova presa: il pressing riparte sul ricevente
+    if(q!==p||changed||nuovaRipresa||daPassaggio&&ball.shooter!==p)q.autobattuta=null;
+  }
   // v1.13: espulsione fischiata con la palla in volo (exclude): chi la riceve batte il tiro libero; un intercetto lo annulla
   { const tl=ball.tiroLiberoPer; ball.tiroLiberoPer=null; if(tl&&tl===p.team&&daPassaggio) p.freeThrow=true; }
   resetTap(ricezione);
@@ -207,6 +223,7 @@ export function substitute(p){   // terzo fallo personale: entra un cambio dalla
   if(g){ vesti(p,g); p.pf=g.pf||0; p.stamina=g.stamina??1; } else { p.pf=0; p.stamina=1; }
 }
 export function cornerThrow(att){   // art. 13
+  confermaParata();
   if(serieAttiva()){ concludiRigoreFinale(false,'parata'); return; }
   whistle(0.25); annuncia('ripresa',"Tiro d'angolo",{squadra:att});
   const side=ball.z>=0?1:-1;
@@ -367,6 +384,7 @@ export function controfalloTiroLibero(p){
 export function concludiRigoreFinale(gol,esito){
   const serie=game.rigoriFinali;
   if(!serie || !registraRigoreFinale(serie,gol,esito)) return false;
+  if(!gol)confermaParata();
   const tiro=serie.tentativi.at(-1), p=teams[tiro.squadra].players.find(q=>q.num===tiro.num);
   game.penalty=null; game.after=null; game.state='play';
   ball.state='dead'; ball.holder=null; ball.inUscita=false;
@@ -378,6 +396,7 @@ export function concludiRigoreFinale(gol,esito){
   return true;
 }
 export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l'ultimo tocco; 12.3.1.1: muro su tiro alla difesa
+  confermaParata();
   if(serieAttiva()){ concludiRigoreFinale(false,'fuori'); return; }
   // lastTeam conserva chi ha lanciato: una respinta non gli assegna un nuovo possesso.
   const ultimo=ball.toccoDifesa||ball.lastTeam, muro=ball.daTiro&&ball.toccoDifesa&&!ball.toccoPortiere;
@@ -451,11 +470,13 @@ export function callPlay(i){
   // emergenza quando il tasto compare. v1.28: in parità i primi tre tasti chiamano le tre chiamate mostrate in quel possesso (a
   // rotazione, chiamate-attacco.js chiamateInRotazione), il quarto il blocco; prima erano fissi su A, B, C e P.
   if(game.possTeam===t){
-    const id=i===3?'P':chiamateInRotazione(t)[i]?.id;
-    if(id&&chiamaAttacco(t,id)) annuncia('avviso',`${CHIAMATE[id].nome}: ${avvisoChiamata(id)}`,{durata:1.4,registro:false});
+    const opzione=i===3?CHIAMATE.P:offertaChiamate(t)[i];
+    if(opzione&&!opzione.disabilitata&&chiamaAttacco(t,opzione.id))
+      annuncia('avviso',`${opzione.nome}: ${avvisoChiamata(opzione.id)}`,{durata:1.4,registro:false});
   } else if(i===0) attivaEmergenza(t);
 }
 export function goalScored(t){
+  ball.parataDaRegistrare=null;
   if(serieAttiva()){ concludiRigoreFinale(true,'gol'); return; }
   t.score++; whistle(0.6); rumble(350,1); registraGol(t,ball); game.cambiLiberi=true;      // dopo un gol i cambi sono liberi
   if(ball.shooter&&ball.shooter.team===t&&ball.shooter.scheda) ball.shooter.scheda.gol=(ball.shooter.scheda.gol||0)+1;      // gol del giocatore (panchina)
@@ -463,7 +484,8 @@ export function goalScored(t){
   { const sub=other(t); t.parzialeSubito=0; sub.parzialeSubito=(sub.parzialeSubito||0)+1; if(sub.parzialeSubito>=3) sub.vuoleTimeout=true; }
   // Anche l'ultimo passo, con il portiere sulla linea, può contenere l'attraversamento.
   if(ball.inRete&&ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
-  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t)});
+  const replayGol=datiGolReplay(t);
+  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol}});
   ball.state='dead';      // la palla prosegue fino in fondo alla rete (fisica.js)
   const conceding=other(t);
   deadBall(2.6,()=>{
@@ -474,10 +496,10 @@ export function goalScored(t){
     annuncia('ripresa','Ripresa dal centro',{squadra:conceding,registro:false});
     deadBall(1.2,null);
   });
-  const replayGol=datiGolReplay(t);
   segnalaGolReplay(replayGol,game.after); accentoGol(replayGol.firma);
 }
 export function goalThrow(defTeam,text){
+  confermaParata();
   if(serieAttiva()){ concludiRigoreFinale(false,'fuori'); return; }
   whistle(0.25); annuncia('ripresa',text||'Rimessa dal portiere',{squadra:defTeam});
   fermaOVola(); if(!ball.inUscita){ ball.y=BRV; ball.x=clamp(ball.x,-HL-0.5,HL+0.5); }
@@ -518,6 +540,7 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   // v1.13: la pressione del contrasto (CONTRASTO.pressione) finisce con il fischio. Il tempo è fermo nel fischio e chi batteva restava
   // «pressato» alla ripresa: niente tiro (startAct lo rifiuta), quindi niente alza e tira (sonda: 2 tiri su 90 riprese con la linea libera)
   c.pressatoUntil=0; c.pressatoDa=null;
+  for(const q of d.team.players)if(q.colpi?.length)q.colpi.length=0; // il fischio chiude anche i contrasti dei compagni
   annuncia('fallo','Fallo',{p:d,dettaglio:`tiro libero ${c.team.short}`});
   // v1.06: nel fischio si ferma solo chi ha subito il fallo; chi l'ha fatto si allontana (targetDopoFallo). Prima si fermavano tutti e
   // due (v0.94) e l'autore non poteva liberare chi batteva: 8,3 espulsioni per interferenza a squadra a partita nella v0.98 (0 nella v0.92).
@@ -552,7 +575,7 @@ export function contrasto(d,c){
   d.colpi=(d.colpi||[]).filter(t=>game.time-t<CONTRASTO.finestra); d.colpi.push(game.time);
   d.fintaC=game.time+0.35;                                     // la mano parte verso la palla (solo disegno)
   if(d.colpi.length>=CONTRASTO.fallo){ d.colpi=[]; d.tackleCD=0; return tackle(d,c,{fallo:true}); }
-  if(!(c.pressatoUntil>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
+  if(c.pressatoDa!==d||!(c.pressatoUntil>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
   c.pressatoUntil=game.time+CONTRASTO.pressione; c.pressatoDa=d;
   return tackle(d,c,{soloRuba:true});
 }

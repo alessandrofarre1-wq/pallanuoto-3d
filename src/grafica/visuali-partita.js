@@ -6,18 +6,20 @@ export const preferenzeCamera = { visuale:'tv' };
 export function creaRegiaPartita(){
   return {
     modo:null, tempo:-1, direzioneCasa:1, angolo:0, da:0, verso:0, corsa:0, durata:0,
-    centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
+    latoTV:0, centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
     quadro:{pos:[0,0,0],look:[0,0,0],fov:40,fase:''}
   };
 }
 
 const RAD=Math.PI/180;
+const RIENTRO_META=3.3; // metri oltre metà campo: l’attacco ha ripiegato davvero
 const raccordo=(dt,velocita)=>-Math.expm1(-dt*velocita);
 
 // Distanza minima lungo l'asse ottico che contiene il punto, con margini
 // NDC per calotte, porta e indicatori. Stessa proiezione di PerspectiveCamera.
 function includi(v,x,y,z){
   const dx=x-v.cx, dz=z-v.cz, lungo=dx*v.bx+dz*v.bz;
+  y-=v.cy;
   const profondita=lungo*v.cos+y*v.sin;
   const verticale=y*v.cos-lungo*v.sin, orizzontale=dx*v.bz-dz*v.bx;
   v.d=Math.max(v.d,profondita+Math.abs(orizzontale)*v.perX,
@@ -69,7 +71,7 @@ function osservaAzione(r,game,ball){
   // Margini diversi per entrare e uscire dal quadro d'attacco: un passaggio
   // indietro al punto non deve fare respirare lo zoom a ogni ricezione.
   const profondita=ball.x*t.dir;
-  if(profondita<(r.quadro.fase==='attacco'?1.1:2.6))return 'ripartenza';
+  if(profondita<(r.quadro.fase==='attacco'?-RIENTRO_META:2.6))return 'ripartenza';
   return 'attacco';
 }
 
@@ -89,12 +91,57 @@ function seguiMetaCampo(r,game,ball,fase,dt,nuova){
   r.zonaFrontale=nuova?centro:r.zonaFrontale+Math.max(-13*dt,Math.min(13*dt,passo));
 }
 
+// La TV tiene porta e appoggi nella stessa diagonale dal momento in cui
+// l’attacco ha guadagnato la metà campo. Il passaggio indietro al compagno
+// arretrato appartiene ancora allo stesso attacco, anche durante il volo.
+function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
+  const t=game.possTeam;
+  if(!t||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
+    r.latoTV=0;
+    return null;
+  }
+  const profondita=ball.x*t.dir;
+  if(r.latoTV!==t.dir||profondita < -RIENTRO_META)r.latoTV=0;
+  if(!r.latoTV){
+    if(profondita<3.3)return null;
+    const avanzati=t.players.reduce((n,p)=>n+(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=2.6?1:0),0);
+    if(avanzati<3)return null;
+    r.latoTV=t.dir;
+  }
+
+  const far=piccolo?1.1:1, cx=t.dir*(HL-6), cz=1.9*far;
+  const cy=(.35+2.35*segnale)*far, dx=-.35*cx, dz=9.8*far;
+  const orizz=Math.hypot(dx,dz), dy=(10-segnale)*far-cy, distanza=Math.hypot(orizz,dy);
+  const q=r.quadro;
+  q.fase='attacco';q.fov=40+2*segnale;
+  const tangente=Math.tan(q.fov*RAD/2);
+  const v={cx,cy,cz,bx:dx/orizz,bz:dz/orizz,sin:dy/distanza,cos:orizz/distanza,
+    perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:distanza};
+  // Base stabile per entrambe le ali. Se un appoggio si allarga oltre il
+  // perimetro ordinario, inquadralo già prima che il portatore lo serva.
+  campo(v,0,t.dir*(HL+.3),-6.2,6.2);
+  for(const p of t.players){
+    if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=0){
+      includi(v,p.x,.15,p.z);includi(v,p.x,1.35,p.z);
+    }
+  }
+  if(ball.state==='flight'&&ball.kind==='pass'&&ball.target)includi(v,ball.target.x,1.35,ball.target.z);
+  includi(v,ball.x,ball.y,ball.z);
+  q.look[0]=cx;q.look[1]=cy;q.look[2]=cz;
+  q.pos[0]=cx+v.d*v.cos*v.bx;q.pos[1]=cy+v.d*v.sin;q.pos[2]=cz+v.d*v.cos*v.bz;
+  return q;
+}
+
 // L'unico stato scritto è quello della camera. Le squadre mantengono le
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
-export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
-  if(modo!=='regia'&&modo!=='porta'&&modo!=='arena'){r.modo=null;return null;}
+export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0}){
   const nuova=r.modo!==modo||game.time<r.tempo;
   r.tempo=game.time; r.modo=modo;
+  if(modo==='tv'){
+    if(nuova)r.latoTV=0;
+    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale);
+  }
+  if(modo!=='regia'&&modo!=='porta'&&modo!=='arena')return null;
   if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length)
     r.direzioneCasa=teams[0].dir;
   if(nuova){ r.angolo=r.da=r.verso=r.corsa=r.durata=0; r.tiroFino=-1; r.quadro.fase=''; }
@@ -142,7 +189,7 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt}){
   const q=r.quadro;
   q.fase=fase; q.fov=aspect<1?62:40;
   const tangente=Math.tan(q.fov*RAD/2);
-  const v={cx,cz,bx,bz:Math.cos(angolo),sin:Math.sin(pitch*RAD),cos:Math.cos(pitch*RAD),
+  const v={cx,cy:0,cz,bx,bz:Math.cos(angolo),sin:Math.sin(pitch*RAD),cos:Math.cos(pitch*RAD),
     perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:1};
   campo(v,x0,x1,z0,z1);
   if(modo==='arena'){

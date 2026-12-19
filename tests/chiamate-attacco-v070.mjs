@@ -91,6 +91,30 @@ try{
   assert.deepEqual(new Set(offerte.tre),new Set(['A','B','C']));assert.deepEqual(new Set(vecchie(offerte.due)),new Set(['A','C']));assert.ok(offerte.mancini.includes('B'));
   assert.ok(offerte.propriaMeta&&offerte.sceltaInViaggio&&offerte.esecuzioneAttende&&offerte.hintInViaggio.startsWith('Avanza'),'dopo5,5s si chiama già nella propria metà, ma lo schema attende l’attacco');
 
+  const stabilita=await page.evaluate(()=>{
+    const {S,U,R,setup}=window.__chiamate,{t,o}=setup('B',1,'S');
+    const bottoni=()=>[...document.querySelectorAll('#chiamateAttacco button')];
+    const prima=bottoni(), ids=prima.map(b=>b.dataset.chiamata);
+    const indice=ids.indexOf('B');
+    o.defPlay=1;U.updateHUD();
+    const stesseScelte=prima.every((b,i)=>b===bottoni()[i]);
+    for(const i of [2,6]){
+      const p=t.players[i];p.mano='D';p.s.vel=p.s.pre=p.s.frz=70;
+    }
+    U.updateHUD();
+    const bloccata=bottoni()[indice]?.disabled===true;
+    R.callPlay(indice);
+    const nessunaChiamata=!t.chiamataPossesso;
+    S.ball.state='flight';U.updateHUD();const chiusa=document.getElementById('chiamateAttacco').hidden;
+    S.ball.state='held';U.updateHUD();
+    const riaperte=bottoni().map(b=>b.dataset.chiamata);
+    return {ids,stesseScelte,bloccata,nessunaChiamata,chiusa,riaperte};
+  });
+  assert.ok(stabilita.ids.includes('B')&&stabilita.stesseScelte&&stabilita.bloccata&&stabilita.nessunaChiamata,
+    'ordine stabile al cambio di difesa e comando disabilitato sulla mano inadatta');
+  assert.ok(stabilita.chiusa&&stabilita.riaperte.length>0&&!stabilita.riaperte.includes('B'),
+    'alla ricezione successiva si riaprono le proposte lecite');
+
   const scene=[];
   for(const tipo of soloLayout?[]:['A','B','C'])for(const dir of [1,-1]){
     await page.evaluate(({tipo,dir})=>{
@@ -178,11 +202,14 @@ try{
       const fuori=bottoni.some(b=>b.x<safe-.1||b.r>width-safe+.1||b.y<0||b.b>height-12+.1);
       const interseca=bottoni.some(b=>comandi.some(c=>overlap(b,c))||overlap(b,cr));
       const fight=getComputedStyle(document.getElementById('fight')).display;
-      return {width,height,safe,bottoni,fuori,interseca,fight,visibile:!row.hidden&&getComputedStyle(row).visibility==='visible'};
+      cambi.dataset.stato='vuoto';U.updateHUD();
+      const fermi=[...row.querySelectorAll('button')].map(rect).every((b,i)=>b.x===bottoni[i].x&&b.y===bottoni[i].y);
+      cambi.dataset.stato='corso';U.updateHUD();
+      return {width,height,safe,bottoni,fermi,fuori,interseca,fight,visibile:!row.hidden&&getComputedStyle(row).visibility==='visible'};
     },{safe,width,height});
     layout.push(r);
     console.log('LAYOUT',JSON.stringify(r));
-    assert.ok(r.visibile&&!r.fuori&&!r.interseca&&r.fight==='none',`chiamate e CAMBI separati ${width} safe${safe}`);
+    assert.ok(r.visibile&&r.fermi&&!r.fuori&&!r.interseca&&r.fight==='none',`chiamate e CAMBI separati ${width} safe${safe}`);
     assert.ok(r.bottoni.every(b=>b.w>=43.9&&b.h>=43.9),'aree di tocco44px');
     if(foto){
       await page.evaluate(()=>window.__chiamate.ridisegna());

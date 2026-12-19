@@ -23,7 +23,7 @@ export function disegnaPanchina() {
   const sugg = consigli(t, 4);
   let h = '';
   if (sugg.length) h += `<div class="pc-sugg"><b>Consigliati</b>${sugg.map(x => `<button type="button" class="pc-cons" data-esce="${x.p.i}" data-entra="${x.g.num}"><span>Esce <strong>${x.p.scheda.nomeIntero || x.p.name}</strong> (${RUOLI_BREVI[x.p.scheda.ruolo]} · ${x.p.ovr}) → entra <strong>${x.g.nomeIntero || x.g.nome}</strong> (${RUOLI_BREVI[x.g.ruolo]} · ${x.g.ovr})<small>${x.motivo}</small></span><em>Cambia</em></button>`).join('')}</div>`;
-  else h += `<div class="pc-sugg"><b>Consigliati</b><span class="pc-ok">Per ora nessun cambio necessario: tutti in forma.</span></div>`;
+  else h += `<div class="pc-sugg"><b>Consigliati</b><span class="pc-ok">${coda.length || t.cambio ? 'Nessun altro cambio consigliato.' : 'Nessun cambio consigliato.'}</span></div>`;
   if (coda.length) h += `<div class="pc-coda"><b>Cambi in attesa: partono al primo momento utile</b>${coda.map(x => `<span>esce #${x.esce.num} → entra #${x.entra.num} ${x.entra.nome} <button type="button" class="pc-x" data-annulla="${x.esce.i}" aria-label="Annulla">✕</button></span>`).join('')}</div>`;
   h += `<h3>In acqua <small>${sel ? `scegli chi entra al posto di #${sel.num}` : 'tocca chi vuoi far uscire'}</small></h3><div class="pc-lista">`;
   const bloccato = p => p.excluded && p.pf >= 3;      // terzo fallo grave: esce comunque, entra la riserva in automatico

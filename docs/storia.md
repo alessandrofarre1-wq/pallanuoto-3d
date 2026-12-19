@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.37 — Finta, pressing e lettura delle azioni di Serbia–Croazia](versioni/v137-gesti-e-ritmo.md).
+
 - [v1.36 — tre nuove esultanze del marcatore](versioni/v136-esultanze.md).
 
 - [v1.34 — sotto porta: respinta, seconda parata e tap-in](versioni/v134-sotto-porta.md).

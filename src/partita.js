@@ -10,7 +10,7 @@ import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade } from './rigore-arcade.js';
-import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -242,7 +242,9 @@ export function update(dt){
     if(p.team.defPlay===2 && game.possTeam===other(p.team) && !p.isGK) p.stamina=Math.max(0,p.stamina-dt*PRESSING_CONSUMO);  // il pressing stanca (taratura.js)
     // pressing e contrasti dei difensori controllati dall'IA
     if(ball.holder && ball.holder.team!==p.team && !p.isGK && !ball.holder.isGK){
-      if(fightOn(p,ball.holder)) continue;
+      // La difesa ha già ripreso la copertura. Finché il libero non è battuto non
+      // tenta di rubarlo; l’autore del fallo completa il suo arretramento.
+      if(ball.holder.freeThrow||p.allontanaFallo?.vittima===ball.holder||fightOn(p,ball.holder)) continue;
       const marking = uomoDi(p)===ball.holder;
       if((marking||dist(p,ball.holder)<0.9) && dist(p,ball.holder)<1.0){
         // il computer difende con la stessa logica: prova a rubare quando la palla è esposta e non arriva da dietro; chi ha poca
@@ -296,6 +298,7 @@ export function update(dt){
   // prima della chiusura del periodo; il cronometro resta a zero.
   if(game.clock<=0 && game.state==='play'&&!game.rigoreDifferito&&
     !(ball.state==='flight'&&ball.daTiro)){
+    confermaParata();
     game.clock=0; whistle(0.9); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
     if(game.period<4){
       annuncia('fine',`Fine ${game.period}° tempo`,{dettaglio:`${teams[0].short} ${teams[0].score} - ${teams[1].score} ${teams[1].short}`});

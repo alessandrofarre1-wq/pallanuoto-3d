@@ -108,6 +108,12 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
   const k = clamp(intensita, 0, 1) * attenuazione(x, z, tipo);
   if (k < 0.03) return;
   switch (tipo) {
+    case 'scia': {
+      // Un solo segno orientato contiene la V e l’acqua aerata dietro i piedi.
+      // Al passo la traccia è fine, nello scatto cresce e dura più a lungo.
+      const turbolenza=k*k;
+      spawnFoam(x,z,0.18+0.29*k,0.45+0.57*k,dx,dz,turbolenza);
+      break; }
     case 'bracciata':      // mano che rientra: poche gocce basse, increspatura piccola
       lancia(2 + 5 * k, x, 0.04, z, 1.0 + 1.4 * k, 0.5, dx * 0.4, dz * 0.4, 0.04 + 0.02 * k);
       spawnFoam(x, z, 0.08 + 0.05 * k, 0.45); break;

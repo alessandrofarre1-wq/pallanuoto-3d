@@ -136,3 +136,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   e testa girata dall'altra parte. Dopo TIRO tenuto la frusta parte dalla posa caricata. `THROW`, `p.ballW` e tempi invariati.
 - Avambracci v0.99 (`corpo.js`, `ROT_VEL`, tutte le braccia): oltre ±120° l'avambraccio resta dalla parte da cui arriva e non gira
   più di 30 rad/s; mai più salti da un estremo all'altro (prima 722 in 25 s di partita, quasi tutti nella remata senza palla).
+
+## La finta di lato e la ricezione nella v1.37
+
+Nella finta laterale di solo polso il braccio resta aperto e la mano segue il lato scelto. Quando il marcatore abbocca, la sua posa mostra il braccio della copertura effettiva e un appoggio con la mano opposta. Il raccordo torna alla postura di difesa. In arrivo sul passaggio il mancino anticipa con la sinistra. La clip completa del tiro Plask e lo scheletro rimangono i riferimenti.

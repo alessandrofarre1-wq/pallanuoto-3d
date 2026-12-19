@@ -5,7 +5,7 @@ import { BRV, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { aggiornaNumero, muoviCorpo } from './corpo.js';
 import { setSeg } from './modello.js';
-import { contatto, spawnFoam } from './scena.js';
+import { contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
 import { quotaSuperficie } from './sottacqua.js';
 import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
@@ -21,7 +21,7 @@ import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
-import { gestoFintaVista } from './finta-vista.js';
+import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 import { lottaViva } from './lotta-vista.js';
@@ -718,6 +718,34 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(s,add3(sp,[0.16+0.05*g,-0.13,s*(0.40+0.04*g)]),[0,-1,s*0.8],[0.1*g,-1,s*0.3],0.18,(1-e)*0.85);
       }
     }
+    // La posa fisica prepara la destra prima di una presa. Il mancino anticipa
+    // invece la palla con la sinistra, la stessa mano che la terrà dopo il tocco.
+    if(!hold&&!p.isGK&&p.mano==='S'&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
+      const dx=ball.x-p.x, dz=ball.z-p.z, velocita=Math.hypot(ball.vx,ball.vz)||1;
+      const peso=ease(clamp(1-Math.hypot(dx,dz)/(velocita*.45),0,1))*(1-e);
+      if(peso>0){
+        const arrivo=[(dx*p.fx+dz*p.fz)/VIS,ball.y/VIS,(-dx*p.fz+dz*p.fx)/VIS];
+        const normale=arrivo.map((v,i)=>v-V.sL[i]);
+        braccio(-1,arrivo,[-.10,-.4,-1],normale,-.12,peso);
+        braccio(1,add3(V.sR,[.20,-.14,.33]),[0,-1,.7],[.1,-1,.2],.18,peso);
+      }
+    }
+    // Solo chi ha ceduto sul lato indicato dalla finta porta la spalla e una
+    // mano in quella linea; la mano opposta rema. La copertura torna gradualmente.
+    const attacco=ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null);
+    if(attacco&&attacco!==p.team&&!p.isGK&&!p.excluded&&game.state==='play'){
+      const m=muroFintaVista(p,game.time,e);
+      if(m){
+        const {braccio:s,avanti,fianco,peso}=m;
+        for(const key of ['chest','head','sL','sR']){
+          V[key][0]+=.075*avanti*peso;
+          V[key][2]+=.075*fianco*peso;
+        }
+        const alta=V[s>0?'sR':'sL'], bassa=V[s>0?'sL':'sR'];
+        braccio(s,add3(alta,[.13+.23*avanti,.45,.10*s+.29*fianco]),[-.12,.08,s],[1,.1,.25*s],.10,peso);
+        braccio(-s,add3(bassa,[.20,-.17,-.32*s]),[0,-1,-s],[.1,-1,-.2*s],.18,peso);
+      }
+    }
     return V;
   }
   const finta=kind==='fake'&&a, chiudeV=finta?0:chiude;
@@ -747,6 +775,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     T.fintaTorace=gestoFinta.torace*lato;
     T.fintaPolsoTeso=!!fp.soloPolso;
     T.fintaPolsoTesoFase=gestoFinta.fase;
+    T.giroPalmoFinta=gestoFinta.giroPalmo;
     T.testaGiro=gestoFinta.sguardo*lato;
   }
   const twist=finta?base0*carica*lato+T.fintaTorace:sv?sv.twist*lato:((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
@@ -796,7 +825,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // della finta di lato): al cielo dietro, in avanti sopra, in giù davanti con la palla attaccata sotto
   // v1.11: nella finta di solo polso il braccio resta teso e il polso va dal vassoio (palmo al cielo, piegato indietro) alla palla
   // attaccata sotto la mano (palmo in giù) e torna, con il gesto della finta invece che con la posizione della mano
-  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])+gestoFinta.polso):null;
+  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])+gestoFinta.polso,gestoFinta.giroPalmo):null;
   if(manoFinta) n=manoFinta.n;
   if(kind==='pass'&&a?.aim){
     // il braccio punta al compagno fino al rientro (prima tornava dritto già nell'accompagnamento e attraversava la faccia)
@@ -1012,15 +1041,16 @@ export function updateRig(p,dt,t){
         else evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz); }
       Y[k]=_mano.y; });
   }
-  // scia: nasce ogni 0,28 m percorsi (non a tempo), dietro il corpo e allungata nel verso in cui ci si sposta davvero; più grande
-  // se si va veloci; ogni due scie, oltre metà velocità, due scie laterali che si aprono a V dai fianchi. L'onda davanti la fa il
-  // contatto (scena.js). Solo disegno: rndGrafica.
-  if(T.swim && sp>0.3){ p.sciaD=(p.sciaD||0)+sp*dt; if(p.sciaD>=0.28){ p.sciaD=0;
-    const f=0.45+0.75*vel, ux=p.vx/sp, uz=p.vz/sp;
-    spawnFoam(p.x-ux*VIS*1.0+(rndGrafica()-0.5)*0.2,p.z-uz*VIS*1.0+(rndGrafica()-0.5)*0.2,(0.2+rndGrafica()*0.1)*f,0.8,ux,uz);
-    p.sciaV=!p.sciaV;
-    if(p.sciaV&&vel>0.5) for(const l of [1,-1]){ const a=0.45*l, dx=ux*Math.cos(a)-uz*Math.sin(a), dz=ux*Math.sin(a)+uz*Math.cos(a);
-      spawnFoam(p.x-ux*VIS*0.4-uz*l*0.22,p.z-uz*VIS*0.4+ux*l*0.22,0.11*f,0.8,dx,dz); } } }
+  // Il dorso della scia nasce dietro il corpo, per distanza percorsa. Conta
+  // la velocità effettiva: una richiesta di sprint da fermo non smuove l'acqua.
+  if(T.swim && sp>0.3){
+    p.sciaD=(p.sciaD||0)+sp*dt;
+    if(p.sciaD>=0.28){
+      p.sciaD%=0.28;
+      const ux=p.vx/sp, uz=p.vz/sp;
+      evento('scia',p.x-ux*VIS,0,p.z-uz*VIS,clamp(sp/2.6,0,1),ux,uz);
+    }
+  }else p.sciaD=0;
   // elevazione e ricaduta del busto (tiro, parata, muro): dalla velocità con cui il petto sale o scende
   { const yP=VIS*J.chest[1], vy=p.pettoY===undefined?0:(yP-p.pettoY)/Math.max(dt,1e-3); p.pettoY=yP;
     if(vy>0.9&&!p.salito){ p.salito=true; evento('elevazione',p.x,0,p.z,clamp(vy/2.2,0.2,1)); }
