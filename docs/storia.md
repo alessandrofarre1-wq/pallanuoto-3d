@@ -13,6 +13,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 - [v1.36 — tre nuove esultanze del marcatore](versioni/v136-esultanze.md).
 
+- [v1.34 — sotto porta: respinta, seconda parata e tap-in](versioni/v134-sotto-porta.md).
+
 - [v1.35 — esultanze secondo il gol, sotto braccio e controtempo](versioni/v135-gol-controtempo.md).
 
 - [v1.33 — qualità grafica adattiva su telefono](versioni/v133-qualita-telefono.md).

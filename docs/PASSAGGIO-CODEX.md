@@ -1,3 +1,7 @@
+## v1.34 — sotto porta (Claude Code)
+
+Base v1.33, unita dopo la v1.35 (versione 1.35.0 invariata). Respinta, seconda parata e tap-in in `RESPINTA` (`taratura.js`), `vaSullaRespinta` e `sullaRespinta` (`ia.js`), presa della respinta in volo (`fisica.js`) e `o.tapIn` in `doShoot`. Con la v1.35: il tap-in è un tiro di polso con `power=0` (10-12 m/s) e `ball.tiroReplay.tipo==='tapin'`, utile per una scritta del replay; le varianti sotto braccio e controtempo del tiro teso non devono cambiarne la forza. Prova `npm run sotto-porta`, sonda `strumenti/sonda-respinte.mjs`. Il caso della boa fronte porta che tiene palla 8 s resta aperto. In `attacco-parita` la partita contro il pressing ora sono due (semi 57 e 58, stesse soglie): su un seme solo la quota dei passaggi al centroboa cambiava con il caso tra il 6,7% e il 12,5%. [Rapporto v1.34](versioni/v134-sotto-porta.md)
+
 ## v1.35 — esultanze e tiri sul movimento del portiere
 
 In `src/varianti-tiro.js` vengono letti il movimento del portiere e le posizioni fisiche del braccio. Entrambi i tiratori usano lo stesso percorso in `src/tiri.js`. Per integrare la v1.34 di Claude, mantenere la sua gestione di respinte, uscite e tap-in. Le varianti della v1.35 riguardano il tiro teso ordinario. La prova in browser è `npm run gol-tiri-contesto`, le regole pure sono in `npm run gol-tiri-regole`. [Rapporto e immagini](versioni/v135-gol-controtempo.md)

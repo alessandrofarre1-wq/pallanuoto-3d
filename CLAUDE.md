@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.36, con v1.34 assegnata a Claude). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa della v1.36, che include il lavoro sotto porta della v1.34 e le esultanze della v1.35 e della v1.36. **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -96,7 +96,8 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.36, con v1.34 ass
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
 - Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
-  legge il tiro da posizioni visibili; salta sulla finta dietro la testa; va verso la palombella. Nel rigore arcade mani basse; tuffo presto
+  legge il tiro da posizioni visibili; salta sulla finta dietro la testa; va verso la palombella; sulla palla vagante esce solo se
+  arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
 - Circolazione con 0,4-0,7 s di palla in mano, costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
@@ -109,7 +110,8 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.36, con v1.34 ass
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
   gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
-  scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s.
+  scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s. v1.34: sul tiro i due più
+  vicini vanno sulla respinta, presa in volo anche dall'attacco, seconda conclusione subito, tap-in entro 2,2 m (`RESPINTA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
   pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:

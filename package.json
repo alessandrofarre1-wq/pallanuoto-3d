@@ -169,6 +169,7 @@
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
     "difesa-spazi": "node tests/difesa-spazi-v130.mjs",
     "palombella-portiere": "node tests/palombella-portiere-v128.mjs",
+    "sotto-porta": "node tests/sotto-porta-v134.mjs",
     "fallo-dorso": "node tests/fallo-dorso-v128.mjs",
     "schemi-parita": "node tests/schemi-parita-v128.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",

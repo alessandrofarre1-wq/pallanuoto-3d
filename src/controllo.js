@@ -234,7 +234,9 @@ export function humanControl(p,dt){
     p.charging=false; p.chargeT=0; pendingQuick=null;
     // tiro al volo: basta TENERE o anche solo TOCCARE TIRO mentre arriva il passaggio (v0.55, telefono e controller;
     // con la tastiera resta la regola v0.45: Spazio tenuto prima della ricezione non tira da solo)
-    const inArrivo=ball.state==='flight' && ball.kind==='pass' && ball.target===p;
+    // v1.34 (RESPINTA): anche la respinta che arriva vicino (tap-in con TIRO toccato o tenuto mentre arriva)
+    const inArrivo=ball.state==='flight' && (ball.kind==='pass' && ball.target===p ||
+      ball.kind==='rebound' && ball.afterShot && ball.shooter?.team===p.team && Math.hypot(ball.x-p.x,ball.z-p.z)<2.5);
     if(inArrivo&&pressed('legacyShoot')) p.voloTocco=game.time;
     p.voloPronto = inArrivo && (inp.legacyShoot || game.time-(p.voloTocco||-9)<1.5);
     const h=ball.holder;
