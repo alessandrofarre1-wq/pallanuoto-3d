@@ -2,18 +2,22 @@
 // spalla dominante. Il gomito viene risolto a lunghezza costante in pose.js.
 // arco e laterale danno profondità e direzione alla traiettoria fra i due estremi.
 import { impulsoFinta } from '../finta-movimento.js';
+import { FINTA_LATO } from '../taratura.js';
+import { braccioVerso } from '../muro.js';
 
 const gesti = {
-  larga:     { punta:[.34,.47,.12], arco:.095, laterale:.26, torace:.20 },
-  raffica:   { punta:[.16,.55,.09], arco:.025, laterale:.16, torace:.065 },
+  larga:     { punta:[.38,.47,.12], arco:.095, laterale:.32, torace:.27 },
+  raffica:   { punta:[.16,.55,.09], arco:.022, laterale:.11, torace:.045 },
   polso:     { punta:[.22,.48,.12], arco:.045, laterale:.14, torace:.065 },
   mezza:     { punta:[.15,.56,.11], arco:.050, laterale:.15, torace:.08 },
   bomba:     { punta:[.27,.46,.17], arco:.16,  laterale:.18, torace:.20 },
-  spalla:    { punta:[.13,.53,.12], arco:.035, laterale:.11, torace:.24 },
+  spalla:    { punta:[.13,.53,.12], arco:.035, laterale:.08, torace:.30 },
   dietro:    { punta:[.36,.45,.10], arco:.12,  laterale:0,   torace:.12 },
   polsoTeso: { punta:[.02,.60,.08], arco:0,    laterale:0,   torace:0 }
 };
 const ease = u => u*u*(3-2*u);
+const aperturaPolso = Math.PI/9;
+const cosApertura = Math.cos(aperturaPolso), sinApertura = Math.sin(aperturaPolso);
 export function gestoFintaVista(stile, forma, atto, carica) {
   // La mista alterna due meccaniche complete, non due dimensioni dello stesso arco.
   const tipo = stile === 'mista' ? (forma.piegato ? 'raffica' : 'larga') : stile;
@@ -24,6 +28,7 @@ export function gestoFintaVista(stile, forma, atto, carica) {
   const x = tipo === 'dietro' || tipo === 'spalla' ? fase*fase : fase;
   const arco = 4*x*(1-x);
   const ampiezza = forma.largo;
+  const verso = forma.verso;
   let punta = g.punta;
   if (forma.piegato && tipo !== 'polsoTeso') {
     // Con il braccio raccolto il gomito resta fuori e il palmo è vicino
@@ -36,18 +41,46 @@ export function gestoFintaVista(stile, forma, atto, carica) {
     // Anche la variante stretta col braccio disteso conserva la lunghezza:
     // punta verso l'alto, mentre quella ampia porta la palla verso la porta.
     const avanti = g.punta[0]*(.45+.70*ampiezza);
-    punta = [avanti, Math.sqrt(Math.max(.04,.58**2-avanti**2-g.punta[2]**2)),g.punta[2]];
+    // Nella larga il gomito trascina la palla in un arco laterale più basso.
+    // La lunghezza comprende già lo spostamento verso il palo: aggiungerlo
+    // dopo costringeva l'IK ad accorciare l'apertura visibile al culmine.
+    const fianco = tipo==='larga' ? .08+verso*(.10+.28*ampiezza) : g.punta[2];
+    punta = [avanti, Math.sqrt(Math.max(.02,.58**2-avanti**2-fianco**2)),fianco];
   }
-  const verso = forma.verso;
   const mano = carica.map((v,i) => v+(punta[i]-v)*x);
   mano[1] += g.arco*arco;
   // La palla attraversa il piano della testa lungo un arco alto. Il gomito
   // resta all'esterno anche nei cambi di direzione del mancino.
-  mano[2] += verso*g.laterale*(.08+ampiezza)*x;
-  if (tipo === 'dietro') mano[0] -= .10*arco;
+  if(tipo!=='larga'||forma.piegato) mano[2] += verso*g.laterale*(.08+ampiezza)*x;
+  if (tipo === 'polsoTeso' && verso) {
+    // Col braccio teso di lato il polso può girare tenendo la palla fuori dal
+    // profilo della testa. Incliniamo la stessa leva, senza piegare il gomito.
+    const verticale = mano[1], esterno = mano[2];
+    mano[1] = cosApertura*verticale - sinApertura*esterno;
+    mano[2] = sinApertura*verticale + cosApertura*esterno;
+  }
+  if (tipo === 'dietro') mano[0] -= .16*arco;
   if (tipo === 'spalla') mano[0] -= .05*arco;
   const polso = tipo === 'polso' ? ease(x)*.12 : 0;
   const anticipoSpalla = tipo === 'spalla' ? fase*(2-fase) : fase;
   const torace = g.torace*anticipoSpalla*(verso ? -verso : 1);
-  return { mano, fase, torace, polso, sguardo: tipo === 'spalla' ? torace*.65 : 0 };
+  // Col solo polso l'accenno avviene fra mano e avambraccio. L'ampiezza
+  // complessiva è 35 gradi, con un'estensione iniziale e il richiamo.
+  const flessione=tipo==='polsoTeso'?-.23+.61*fase:0;
+  const pendenza=tipo==='larga' ? (.055+.11*ampiezza)*fase : tipo==='bomba' ? .08*fase : 0;
+  return { mano, fase, torace, pendenza, polso, flessione, sguardo: tipo === 'spalla' ? torace*.65 : 0 };
+}
+
+// La fisica del muro valuta il lato in coordinate di vasca. La sagoma deve
+// mostrare la stessa apertura anche quando si attacca verso l'altra porta.
+export function muroFintaVista(d, ora, oriz) {
+  const segnale = d.fintaLato;
+  if (!segnale?.lato || ora >= segnale.fino) return null;
+  const u = 1 - (segnale.fino-ora)/FINTA_LATO.durata;
+  if (u <= 0 || oriz >= 1) return null;
+  const peso = ease(Math.min(1,u/.22))*ease(Math.min(1,(1-u)/.48))*(1-oriz);
+  return {
+    braccio:braccioVerso(d,segnale.lato,-d.team.dir)==='D'?1:-1,
+    avanti:d.fz*segnale.lato, fianco:d.fx*segnale.lato, peso
+  };
 }

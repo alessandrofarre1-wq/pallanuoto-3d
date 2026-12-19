@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa della v1.36, che include il lavoro sotto porta della v1.34 e le esultanze della v1.35 e della v1.36. **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md). Nella finta corta l’avambraccio orienta il palmo verso la porta, il polso si piega e le dita accompagnano la palla sul modello originale. Al distacco, nel tiro normale, rapido o in torsione, il polso accompagna il lato scelto rispetto al portiere. La finta larga ha una cadenza e una posa distinte; il pallone resta nella presa anche al rallentatore. Il servizio alla boa, il blocco, il gesto sotto porta e la copertura del due contro uno seguono spazio e distanze reali. La visuale TV conserva porta e perimetro durante la circolazione. Le proposte tattiche mantengono il proprio posto mentre sono tappabili. Una deviazione resta viva fino all’esito e il pubblico reagisce al punteggio. Il conteggio dei contrasti appartiene al duello corrente. **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)

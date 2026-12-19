@@ -24,7 +24,8 @@ function attesaTifo(x,fase,origine){
 }
 function gruppo(p,evento,squadra,turno){
   const guarda=p.seduto?6:0, v=p.variante+turno;
-  if(evento<2||squadra>=0&&(p.squadra===2?v%3!==0:p.squadra!==squadra))return guarda;
+  if(evento===0||squadra>=0&&(p.squadra===2?v%3!==0:p.squadra!==squadra))return guarda;
+  if(evento===1)return p.squadra===squadra&&v%5===0?(p.seduto?7:1):guarda;
   if(p.seduto)return evento===3&&v%4!==0?8:7;
   if(evento===2)return v%3===0?3:1;
   return evento===3?1+v%5:v%4===0?2:1;
@@ -62,7 +63,8 @@ function preparaGPU(asset,geometria,capacita,comuni){
       }
       float gruppo(float stato,float squadra,float turno){
         float guarda=aSeduto>.5?6.:0., v=aVariante+turno;
-        if(stato<1.5 || (squadra>=0. && (aSquadra>1.5?mod(v,3.)>.5:abs(aSquadra-squadra)>.5)))return guarda;
+        if(stato<.5 || (squadra>=0. && (aSquadra>1.5?mod(v,3.)>.5:abs(aSquadra-squadra)>.5)))return guarda;
+        if(stato<1.5)return abs(aSquadra-squadra)<.5&&mod(v,5.)<.5?(aSeduto>.5?7.:1.):guarda;
         if(aSeduto>.5)return stato==3.&&mod(v,4.)>.5?8.:7.;
         if(stato==2.)return mod(v,3.)<.5?3.:1.;
         return stato==3.?1.+mod(v,5.):mod(v,4.)<.5?2.:1.;
@@ -154,13 +156,28 @@ export function creaPubblico3D(scene,manifest,caricati){
   function evento(tipo,testo,n={}){
     testo=n.titolo||testo;
     let stato,durata;
-    if(tipo==='gol'||tipo==='rigore'&&testo==='Gol ai rigori'){stato=3;durata=4;}
-    else if(tipo==='parata'){stato=2;durata=1.8;}
+    if(tipo==='gol'||tipo==='rigore'&&testo==='Gol ai rigori'){
+      const contesto=n.extra?.contestoGol;
+      // Stessa lettura del punteggio usata dal replay: applausi sul largo
+      // vantaggio, esultanza più lunga per il pareggio o il sorpasso decisivo.
+      stato=contesto==='ampioVantaggio'?2:3;
+      durata=stato===2?2.3:contesto==='decisivo'||contesto==='pareggio'?5:4;
+    }
+    else if(tipo==='parata'&&testo==='Parata!'){stato=2;durata=1.8;}
     else if(tipo==='ripresa'&&testo==='Via!'){stato=4;durata=2;}
     else return;
     const squadra=n.squadra??n.p?.team;
     const origine=n.p?.x??0;
     cambiaReazione(stato,squadra?.idx??-1,origine);fino=tempo+durata;
+  }
+  function attesa(p){
+    if(!p){
+      if(comuni.uEvento.value===1)cambiaReazione(0,-1,comuni.uOrigine.value);
+      return false;
+    }
+    if(comuni.uEvento.value!==0)return false;
+    cambiaReazione(1,p.team.idx,p.x);fino=tempo+1.2;
+    return true;
   }
   function aggiorna(dt){
     tempo+=Math.max(0,dt);comuni.uTempo.value=tempo;
@@ -279,5 +296,5 @@ export function creaPubblico3D(scene,manifest,caricati){
     datiUltimi={profilo,figuraMaggiorePx,limiteTriangoli:limite,persone:posti.length,visibili:visibili.length,triangoli:totale,chiamate,qualitaRidotta:ridotti,budgetEsclusi:esclusi.length,massimoPixelEscluso:Math.max(0,...esclusi.map(e=>e.px)),viciniSemplificati:visibili.filter(e=>livelli.indexOf(e.desiderato)>=3&&livelli.indexOf(e.nome)<3).length,base:costoBase,livelli:Object.fromEntries(livelli.map(n=>[n,visibili.filter(e=>e.nome===n).length])),massimoPixelRidotto:Math.max(0,...visibili.filter(e=>e.nome!==e.desiderato).map(e=>e.px))};
     if(chiamate+costoBase.chiamate>=100)throw Error('Budget chiamate pubblico superato');
   }
-  return {root,evento,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};
+  return {root,evento,attesa,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};
 }

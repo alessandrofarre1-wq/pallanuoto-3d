@@ -176,16 +176,18 @@ function aggiornaEmergenzaVista(){
 function aggiornaChiamate(){
   const el=$('chiamateAttacco');if(!el)return;
   const opzioni=offertaChiamate(teams[0]);
-  const visibile=opzioni.length>0;
+  const visibile=opzioni.some(c=>!c.disabilitata);
   el.hidden=!visibile;
   document.body.classList.toggle('chiamate-visibili',visibile);
-  const stato=$('tCambi')?.dataset.stato;
-  el.classList.toggle('sopra-cambi',stato==='consiglio'||stato==='corso');
   if(!visibile)return;
   const key=opzioni.map(c=>c.id).join('');
-  if(key===chiamateKey)return;
-  chiamateKey=key;
-  el.innerHTML=opzioni.map(c=>`<button type="button" data-chiamata="${c.id}" title="${c.descrizione}" aria-label="${c.nome}. ${c.descrizione}"><small>${c.tipo}</small><b>${c.breve}</b></button>`).join('');
+  if(key!==chiamateKey){
+    chiamateKey=key;
+    el.innerHTML=opzioni.map(c=>`<button type="button" data-chiamata="${c.id}" title="${c.descrizione}" aria-label="${c.nome}. ${c.descrizione}"><small>${c.tipo}</small><b>${c.breve}</b></button>`).join('');
+  }
+  for(const [i,c] of opzioni.entries()){
+    if(el.children[i].disabled!==!!c.disabilitata)el.children[i].disabled=!!c.disabilitata;
+  }
 }
 
 // ================= CONTATORE DI FOTOGRAMMI =================

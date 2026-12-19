@@ -32,10 +32,20 @@ try{
       const H=window.__pallanuoto,draw=H.renderer.render;H.renderer.render=()=>{};
       try{for(let i=0;i<n;i++){
         const prima=H.ball.revisioneTiro||0,portatore=H.ball.holder;
+        const centroPrima=portatore?.act&&!portatore.act.done?H.ball3d.position.clone():null;
         ora+=1000/60;window.__raf(ora);
         if((H.ball.revisioneTiro||0)!==prima&&portatore&&H.ball.shooter===portatore&&H.ball.holder!==portatore){
+          // Il primo frame in volo comprende già un tratto di traiettoria.
+          // Misuriamo lo scarto in più rispetto a quel tratto fisico.
+          let scartoPartenza=null;
+          const origine=H.ball.raccordoVista?.origine;
+          if(centroPrima&&origine){
+            const dx=H.ball.x-origine[0],dy=H.ball.y-origine[1],dz=H.ball.z-origine[2];
+            const centro=H.ball3d.position;
+            scartoPartenza=Math.hypot(centro.x-centroPrima.x-dx,centro.y-centroPrima.y-dy,centro.z-centroPrima.z-dz);
+          }
           window.__finta?.lanci.push({uid:portatore.uid,kind:H.ball.kind,potenza:H.ball.shotPower,tempo:H.game.time,
-            velocita:Math.hypot(H.ball.vx,H.ball.vy,H.ball.vz),libera:H.ball.holder===null});
+            velocita:Math.hypot(H.ball.vx,H.ball.vy,H.ball.vz),libera:H.ball.holder===null,scartoPartenza});
         }
       }}finally{H.renderer.render=draw;}
     };
@@ -86,7 +96,13 @@ try{
       const v=O['mano'+s].getWorldPosition(new V());R.g.worldToLocal(v);
       const dita=C.mani?.find(m=>m.lato===s)?.dita.flatMap(d=>d.ossa.map(o=>o.quaternion.toArray()))||[];
       const presa=C.prese[s], palmo=C.normaliPrese[s].clone().applyQuaternion(presa.getWorldQuaternion(new Q())).normalize();
-      return {rot,mano:v.toArray(),dita,palmoY:palmo.y,heading:Math.atan2(p.fz,p.fx),carica:p.chargeT};
+      const medio=O['mano'+s].getObjectByName(s==='D'?'rightHandMiddle1':'leftHandMiddle1');
+      const avanti=medio.getWorldPosition(new V()).sub(O['mano'+s].getWorldPosition(new V())).normalize();
+      const avam=O['mano'+s].getWorldPosition(new V()).sub(O['avam'+s].getWorldPosition(new V())).normalize();
+      const flessione=Math.atan2(-avam.dot(palmo),avam.dot(avanti))*180/Math.PI;
+      const appoggio=presa.getWorldPosition(new V()),dx=12.5*p.team.dir-appoggio.x,dz=-appoggio.z;
+      const miraPorta=Math.atan2(Math.abs(palmo.x*dz-palmo.z*dx),palmo.x*dx+palmo.z*dz)*180/Math.PI;
+      return {rot,mano:v.toArray(),dita,palmoY:palmo.y,flessione,miraPorta,heading:Math.atan2(p.fz,p.fx),carica:p.chargeT};
     },ciclo(campioni){
       const maxPasso={anca:0,torso:0,braccio:0,avambraccio:0,mano:0},percorso={anca:0,torso:0};
       let passoMano=0,escursioneMano=0,escursioneBraccio=0,ditaMaxDelta=0,ditaMaxPasso=0;
@@ -108,7 +124,8 @@ try{
       }
       const altezzePalmo=campioni.map(f=>f.palmoY);
       const giroPalmo=Math.max(...altezzePalmo)-Math.min(...altezzePalmo);
-      return {frames:campioni.length,giroPalmo,maxPasso,percorso,passoMano,escursioneMano,escursioneBraccio,
+      const angoli=campioni.map(f=>f.flessione);
+      return {frames:campioni.length,giroPalmo,erroreMiraMax:Math.max(...campioni.map(f=>f.miraPorta)),flessioneMin:Math.min(...angoli),flessioneMax:Math.max(...angoli),maxPasso,percorso,passoMano,escursioneMano,escursioneBraccio,
         falangi:primo.dita.length,ditaMaxDelta,ditaMaxPasso,
         derivaAnca:angolo(primo.rot.anca,ultimo.rot.anca),derivaTorso:angolo(primo.rot.torso,ultimo.rot.torso)};
     },esegui(stile,mano,dir,fase){
@@ -124,7 +141,7 @@ try{
         const t=H.game.time-inizio;
         if(t<=1.2+1e-6){
           campioniAvvio.push(campione);
-          profiloAvvio.push({t,carica:p.chargeT,gesto:a?.kind||'carica',attoT:a?.t??null,done:a?.done||false,
+          profiloAvvio.push({t,carica:p.chargeT,gesto:a?.kind||'carica',attoT:a?.t??null,done:a?.done||false,miraPorta:campione.miraPorta,
             maxPasso:Object.fromEntries(Object.keys(campione.rot).map(n=>[n,angolo(campione.rot[n],prima.rot[n])])),
             passoMano:distanza(campione.mano,prima.mano)});
         }
@@ -203,6 +220,8 @@ try{
     verifica(m.avvio.frames===73&&Math.abs(m.avvio.durata-1.2)<1e-6,id+': avvio completo dalla pressione a 1.2s');
     verifica(m.avvio.maxPasso.anca<.12&&m.avvio.maxPasso.torso<.12,id+': continuità anca/torso fin dalla prima pressione');
     verifica(m.avvio.passoMano<.16,id+': mano senza scatto durante avvio');
+    if(stile==='polsoTeso')verifica(m.avvio.flessioneMin > -40 && m.avvio.flessioneMax < 35,
+      id+': la prima alzata, la prima frusta e le pause mantengono il polso entro la flessione prevista');
     m.avvio.limitiBraccio={};m.avvio.rapportiBraccio={};
     for(const n of ['braccio','avambraccio','mano']){
       const steady=Math.max(...m.cicli.map(c=>c.maxPasso[n]));
@@ -212,7 +231,11 @@ try{
     }
     for(const [i,c] of m.cicli.entries()){
       const nome=id+' ciclo '+(i+1);
-      if(stile==='polsoTeso')verifica(c.giroPalmo>.8,nome+': il palmo cambia orientamento a braccio teso');
+      if(stile==='polsoTeso'){
+        verifica(c.flessioneMin < -8 && c.flessioneMax > 14 && c.flessioneMax-c.flessioneMin < 45,
+          nome+': il polso si estende e flette rispetto all’avambraccio entro un arco anatomico');
+        verifica(c.erroreMiraMax<10,nome+': il palmo guarda la porta durante preparazione, accenno, richiamo e tenuta');
+      }
       else verifica(c.escursioneMano>.035&&c.escursioneBraccio>.06,nome+': movimento reale del braccio dominante');
       // In verticale un accenno non deve ruotare il bacino di un quarto di
       // giro in un frame, né aggiungere un giro completo durante un ciclo.
@@ -229,6 +252,10 @@ try{
     verifica(m.trovata,id+': rilascio durante '+m.fase);
     verifica(['shot','torsione'].includes(m.rilascio.gesto)&&m.rilascio.potenza===1,id+': il rilascio avvia subito il tiro carico');
     verifica(m.lanci.length===1&&m.lanci[0].kind==='shot'&&m.lanci[0].libera&&m.lanci[0].potenza===1&&m.lanci[0].velocita>10,id+': un tiro reale senza residui');
+    if(stile==='polsoTeso'||stile==='polso'){
+      const d=m.lanci[0]?.scartoPartenza;
+      verifica(Number.isFinite(d)&&d<.04,id+': al distacco il centro segue la palla disegnata, scarto '+d+' m oltre il tratto di volo');
+    }
   }
   if(!soloFoto)for(const mano of ['D','S'])for(const dir of [1,-1]){
     const m=await page.evaluate(({mano,dir})=>window.__finta.rilasciaPresto(mano,dir),{mano,dir});
@@ -248,6 +275,15 @@ try{
     verifica(s.cambi.every(c=>c.passoMano<.09&&c.maxPasso.torso<.16&&c.maxPasso.mano<.40),
       'tenuta '+mano+': raccordo nei cambi di stile');
     verifica(s.lanci===1,'tenuta '+mano+': un tiro al rilascio dopo il cambio di stile');
+  }
+  // Sulle ossa del GLB due accenni possono finire a tempi diversi ma restare
+  // quasi identici a video. A parità di mano e verso del campo la larga deve
+  // spostare la mano chiaramente più della sola pronazione del polso.
+  for(const larga of scene.filter(m=>m.stile==='larga')){
+    const polso=scene.find(m=>m.stile==='polsoTeso'&&m.mano===larga.mano&&m.dir===larga.dir);
+    const menoAmpia=Math.min(...larga.cicli.map(c=>c.escursioneMano));
+    const piuAmpio=Math.max(...polso.cicli.map(c=>c.escursioneMano));
+    verifica(menoAmpia>piuAmpio+.08,'ampiezza distinta sul GLB, larga e solo polso '+larga.mano+'/'+larga.dir);
   }
   verifica(errori.length===0,'errori browser: '+errori.join('; '));
   const massimi={};

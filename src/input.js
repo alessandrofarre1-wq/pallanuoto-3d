@@ -7,7 +7,7 @@ import { apriTatticaInCampo, togglePause } from './menu.js';
 import { apriRegistro, chiudiRegistro, registroAperto } from './cronaca.js';
 import { callPlay } from './regole.js';
 import { ctrl, game, teams } from './stato.js';
-import { CHIAMATE, avvisoChiamata, chiamaAttacco } from './chiamate-attacco.js';
+import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
 export const keys={};
@@ -142,9 +142,10 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
     if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
     const b=e.target.closest('[data-chiamata]');if(!b)return;
     e.preventDefault();e.stopPropagation();
-    if(chiamaAttacco(teams[0],b.dataset.chiamata)){
+    if(b.disabled)return;
+    const c=offertaChiamate(teams[0]).find(op=>op.id===b.dataset.chiamata);
+    if(c&&!c.disabilitata&&chiamaAttacco(teams[0],c.id)){
       $('chiamateAttacco').hidden=true;document.body.classList.remove('chiamate-visibili');
-      const c=CHIAMATE[b.dataset.chiamata];
       annuncia('avviso',`${c.nome}: ${avvisoChiamata(c.id)}`,{durata:1.4,registro:false});
     }
   };

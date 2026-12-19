@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Vector3 } from 'three';
+import { latoTiroAlPortiere } from '../src/tiro-comando.js';
 import { profiloTraiettoria } from '../src/profili-traiettorie.js';
 import { P } from '../src/fisica-palla/parametri.js';
 import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, GIRO_TIRO, MIRA, PALOMBELLA, RESPINTA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata } from '../src/taratura.js';
-import { FINTA_MOVIMENTO } from '../src/finta-movimento.js';
+import { FINTA_MOVIMENTO, cadenzaFinta } from '../src/finta-movimento.js';
 import { emettiSegnale, haOsservatori } from '../src/telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
 // La fisica della partita usa Rapier anche qui, senza renderer o browser.
@@ -66,8 +67,8 @@ const corpo=sorgente.replace(/^import .*;.*\n/gm,'').replace(/^export \{.*\};.*\
 const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{idx:0,dir:1,human:true,short:'ITA',players:[]},{idx:1,dir:-1,short:'HUN',players:[]}],allPlayers=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
-const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
-  ...variantiTiro,
+const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,cadenzaFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
+  ...variantiTiro,latoTiroAlPortiere,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,
@@ -158,5 +159,30 @@ for(const dir of [-1,1]){
   assert(ball.crossZ>zSotto,'resta il bersaglio ordinario più esterno');
   teams[1].players.pop();
 }
+// Al distacco il portiere sta scivolando verso la prima scelta CPU.
+// La lettura avviene nel ciclo dell'azione, senza anticipare il volo.
+for(const dir of [-1,1])for(const lato of [-1,1]){
+  teams[0].dir=dir;teams[1].dir=-dir;game.time+=1;
+  Object.assign(p,{x:4.5*dir,z:0,fx:dir,fz:0,ballW:[4.5*dir,1.2,0],act:null,stamina:1});
+  Object.assign(gk,{x:11.8*dir,z:-.35*lato,vz:0});
+  ball.holder=p;ball.state='held';
+  tiro.startAct(p,'shot',.12,()=>tiro.doShoot(p,.7,false,null),null,lato*.95);
+  const atto=p.act,iniziale=atto.latoTiroZ;
+  assert.equal(Math.sign(iniziale),lato);
+  for(let i=0;i<30 && !atto.done;i++){
+    assert.equal(atto.latoRilascioZ,undefined,'la scelta tardiva non precede il distacco');
+    game.time+=1/60;gk.z+=1.4*lato/60;tiro.updateActs(1/60);
+  }
+  assert.equal(ball.state,'flight');assert.equal(ball.varianteTiro,'controtempoLato');
+  assert.equal(atto.latoTiroZ,iniziale,'la preparazione conserva il primo palo');
+  assert.equal(Math.sign(atto.latoRilascioZ),-lato,'il seguito punta al lato lasciato');
+  assert.equal(Math.sign(ball.crossZ),-lato);
+}
+// Sul rigore arcade persino un errore che attraversa il centro della porta
+// non guida il polso sul lato sbagliato.
+game.penalty=p;gk.z=0;ball.holder=p;
+tiro.startAct(p,'shot',.12,()=>{},null,.72);
+tiro.doShoot(p,1,false,null,{mira:{z:-.4,y:.3}});
+assert(p.act.latoTiroZ>0 && p.act.latoRilascioZ==null && ball.crossZ<0);
 console.log(JSON.stringify(misure,null,2));
 console.log('PASS traiettorie v071: 22 scene/42 voli Rapier, spin/mira/reset di doShoot, preparazione CPU e comando umano');

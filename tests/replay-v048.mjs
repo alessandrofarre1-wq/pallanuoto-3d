@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'), foto=process.argv.includes('--foto');
-const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,strictPort:true}});
+// Un aggiornamento HMR durante la simulazione sostituirebbe lo stato della partita.
+const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
 let browser;
 try{
@@ -78,6 +79,50 @@ try{
     D.manualGoal=()=>{R.giveBall(D.p);T.doShoot(D.p,.8,false,0);R.goalScored(S.teams[0]);};
     D.prepare();
   });
+  const primiPiani=await page.evaluate(()=>{
+    const D=window.__replay048,{R,T,B,G,W,A}=D,misure=[];
+    for(const lato of ['D','S']){
+      D.prepare();const p=D.p;p.mano=lato;R.giveBall(p);p.charging=true;p.chargeT=1;D.step(30);
+      const centro=W.ball3d.position.clone();
+      // Passaggio appena arrivato: il volo del tiro di prima deve partire
+      // dal medesimo punto mostrato, anche dentro il raccordo della presa.
+      B.raccordoPresa={x:centro.x+.24,y:centro.y+.14,z:centro.z-.08,t:G.time};
+      D.paint(0);const prima=W.ball3d.position.clone();
+      const saltoOrigineTeorica=prima.distanceTo(centro.fromArray(p.ballVistaW));
+      T.doShoot(p,.85,false,0);D.paint(0);
+      const salto=W.ball3d.position.distanceTo(prima);
+      D.need(salto<.002,'la palla salta al tiro dopo la ricezione '+lato+': '+salto);
+      // Campioni reali di carica e frusta. Al rallentatore si misura il
+      // centro nel riferimento della presa durante il possesso saldo.
+      D.prepare();const q=D.p;q.mano=lato;R.giveBall(q);q.charging=true;q.chargeT=1;B.raccordoPresa=null;
+      D.step(36);const mano=q.mesh.corpo.prese[lato];
+      const aggancio=mano.worldToLocal(W.ball3d.position.clone());
+      window.__formaFinta={stile:'polsoTeso',lato:0};
+      T.startAct(q,'fake',.12,()=>{});
+      D.step(17);
+      delete window.__formaFinta;
+      q.charging=false;T.startAct(q,'shot',.30,()=>T.doShoot(q,.85,false,0));
+      const tempoPreparazione=q.act.wind+q.act.frusta;
+      D.stepFino(()=>G.state==='stop',120,'rete dal tiro del primo piano');
+      D.step(42);
+      const info=D.Q.statoReplay().info,ev=A.diagnosticaReplay().eventi;let massimo=0,campioni=0,campioniFinta=0;
+      for(let i=0;i<140;i++){
+        A.disegnaClipReplay(i/140,info,()=>{
+          const r=A.ultimaRegiaReplay();
+          const primaDelDistacco=ev.rilascio-r.sorgente;
+          const nellaFinta=primaDelDistacco>tempoPreparazione+.05&&primaDelDistacco<tempoPreparazione+.23;
+          if(!nellaFinta&&(primaDelDistacco>.25||primaDelDistacco<.05))return;
+          if(nellaFinta)campioniFinta++;
+          const atteso=mano.localToWorld(aggancio.clone());
+          massimo=Math.max(massimo,W.ball3d.position.distanceTo(atteso));campioni++;
+        });
+      }
+      D.need(campioni>=6&&campioniFinta>=3&&massimo<.003,'presa nel replay durante finta e tiro '+lato+' '+JSON.stringify({campioni,campioniFinta,massimo}));
+      misure.push({lato,saltoOrigineTeorica,salto,campioni,campioniFinta,massimo});
+    }
+    D.prepare();return misure;
+  });
+  console.log('Mano e palla tra presa, tiro e replay',JSON.stringify(primiPiani));
   const core=await page.evaluate(()=>{
     const D=window.__replay048,{S,T,F,R,Q,A,RG,G,B,need}=D;
     // Primo gol esclusivamente fisico; il nuoto precedente offre fotogrammi realmente differenti.
@@ -261,9 +306,17 @@ try{
     return {firme,saltati,saltatiReplay,maxBytes:Math.max(...memoria),textures:A.diagnosticaReplay().textures};
   });
   console.log('✓ firme, skip nell’esultanza e nel replay, pausa, reset, buffer, rigori e memoria',JSON.stringify(casi));
-  await page.evaluate(()=>{const D=window.__replay048;D.prepare();D.step(70);D.G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);});
+  await page.evaluate(()=>{
+    const D=window.__replay048;D.prepare();D.step(70);D.G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);
+    D.need(D.G.state==='over'&&D.Q.statoReplay()?.esultanza&&D.modo()==='gol','l’ultimo gol arriva alla diretta sulla sirena');
+  });
   await page.waitForTimeout(1650);
-  assert.equal(await page.evaluate(()=>document.getElementById('menu').style.display==='none'&&document.body.classList.contains('replay')),true,'risultato e premiazione aspettano la fine del replay');
+  const attesaFine=await page.evaluate(()=>{
+    const D=window.__replay048,s=D.Q.statoReplay();
+    return {menu:document.getElementById('menu').style.display,replay:document.body.classList.contains('replay'),
+      fase:s?.fase,eta:s?.eta,stato:D.G.state,nascosto:document.hidden};
+  });
+  assert.ok(attesaFine.menu==='none'&&attesaFine.replay,'risultato e premiazione aspettano la fine del replay '+JSON.stringify(attesaFine));
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.__frame());
   assert.equal(await page.evaluate(()=>window.__replay048.G.state==='over'&&!document.body.classList.contains('replay')),true,'rotazione dopo sirena chiude il replay');
   await page.waitForFunction(()=>document.getElementById('menu').style.display!=='none',null,{polling:100,timeout:2000});

@@ -172,6 +172,11 @@ await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 
   nota(seq.n === 1, '6. mai più di una notifica a schermo');
   nota(seq.tab && seq.visti[0] === 'fallo', `6. l'espulsione apre la sua linguetta sotto la squadra, il resto passa in ordine di importanza: ${seq.visti.join(' → ')}`); }
 // 7. registro
+{ const voce=await pg.evaluate(()=>{
+    const H=window.__pallanuoto,C=H.cronaca;C.annuncia('parata','Muro!',{p:H.teams[0].players[1]});
+    return C.registro.at(-1).testo;
+  });
+  nota(voce==='Muro!','7. il muro del difensore è registrato come muro'); }
 // dalla v0.44 il registro si apre dal menu di pausa (scelta di Ale): pausa → «Eventi della partita»
 { const r = await pg.evaluate(() => { const H = window.__pallanuoto; H.game.state = 'play'; const t0 = H.game.clock; return { t0, logVisibile: getComputedStyle(document.getElementById('tLog')).display !== 'none' }; });
   nota(!r.logVisibile, '7. il pulsante del registro non è più a schermo durante il gioco');

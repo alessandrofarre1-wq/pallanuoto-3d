@@ -20,3 +20,9 @@ Ale (10/12): «Studia meglio la posizione del portiere tra mani basse e alte (è
 - Presto: disteso resta al massimo `tenuta` 0,25 s, poi ricade in 0,25 s con le mani alte (0,85 m) vicino al corpo (±0,45 m): non arriva più negli angoli, e il tiratore del computer che lo vede partire 0,3 s prima cambia lato l'85% delle volte.
 - Tardi: la palla arriva prima delle mani. Giusto (da 0,3 a 0,02 s prima che il braccio del tiratore parta in avanti): circa 9 parate su 10; se la palla passa fra le due mani del tuffo anticipato la blocca (`presaDueMani` 0,75), annuncio «Parata!» con «a due mani!».
 - Misure della sonda (20-30 rigori per caso, Ale in porta): tuffo giusto 18 parate su 20 (da 4 a 7 bloccate a due mani), nessun tuffo 8 gol su 8 (prova), lato sbagliato 27 gol su 30, lato giusto e altezza sbagliata 10 gol e 17 parate su 30, 0,45 s troppo presto 17 gol su 20, 0,2 s tardi 19 gol e 1 fuori su 20.
+
+## Deviazione ancora in gioco nella v1.37
+
+La presa chiude subito il tiro. Sulla deviazione si conserva il portiere autore del contatto fino al recupero, all’uscita o alla fine dell’azione. Se la stessa palla entra, si registra il gol. Negli altri casi si unificano il conteggio e l’annuncio della parata, anche prima di un secondo tiro. Il muro di un uomo di movimento conserva il proprio significato.
+
+Sotto porta anche il secondo difensore a contatto limita il lato della beduina o della sciarpa. La scelta della spalla tiene conto della mano dominante per l'utente e per la CPU.

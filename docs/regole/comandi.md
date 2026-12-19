@@ -18,3 +18,13 @@ Touch, tastiera e controller muovono il giocatore secondo la camera visibile. PA
 ## Controtempo e sotto braccio
 
 Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentare la breve sospensione e la frusta fuori ritmo. La mira può cercare il lato che il portiere lascia mentre scivola. Vicino alla porta un tiro ordinario può passare nel varco sotto l’avambraccio alzato. La scheda Comandi spiega le letture nel dettaglio «i» del tiro, comune a telefono, tastiera e controller.
+
+## Indirizzare il tiro nella v1.37
+
+La levetta al rilascio indica il bersaglio. Nel tiro normale, rapido e in torsione il polso accompagna la mira rispetto alla posizione del portiere. La mano segue anche il cambio di lato deciso durante la tenuta. Pressione difensiva, abilità del tiratore e intervento del portiere determinano dove finisce la palla.
+
+## Scegliere uno schema nella v1.37
+
+Durante la scelta ogni pulsante conserva lo schema assegnato. Uno schema temporaneamente impraticabile si disattiva nel proprio posto. Alla riapertura le alternative valide mantengono il loro ordine quando possibile. Tastiera e controller consultano la stessa offerta della fila touch.
+
+Sul servizio ai due metri si distingue la linea raggiungibile dalla boa dalla mira puntata precisamente sul giocatore più lontano. Vale anche per il mirino e per il rilascio contemporaneo di frecce e tasto di passaggio.

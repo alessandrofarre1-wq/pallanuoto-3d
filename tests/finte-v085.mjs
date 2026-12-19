@@ -2,7 +2,7 @@
 // rallentate»; «avanti-indietro ma più spesso destra-sinistra, larghe o strette, braccio piegato o dritto»).
 // 1. Computer: dopo una finta il gesto successivo (finta, tiro o passaggio) parte solo a braccio tornato carico più
 //    FINTA_RITMO.attesa (prima partiva alla fine dell'accenno, a metà del ritorno).
-// 2. Giocatore che tiene TIRO: una finta dopo l'altra a braccio tornato carico più la stessa attesa (almeno 0,9 s).
+// 2. Giocatore che tiene TIRO: il gesto successivo riparte al termine del recupero tipico dello stile e della pausa comune.
 // 3. Le finte vanno di lato nei due sensi o avanti e indietro, più spesso nel verso preferito del giocatore (v0.87, FINTA_FIRMA; nella
 //    v0.85 di lato due volte su tre e sempre da destra verso sinistra); strette e veloci o ampie e lente (FINTA_AMPIEZZA), più strette
 //    davanti alla porta.
@@ -81,8 +81,8 @@ const umano = await pg.evaluate(() => {
 });
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
 const intervalli = umano.inizi.slice(1).map((x, i) => +(x.t - umano.inizi[i].t).toFixed(3));
-prova(umano.inizi.length === 3 && intervalli.every((d, i) => d >= umano.inizi[i].durata + 0.2 - 1 / 60 - 1e-6 && d >= 0.9 - 1 / 60),
-  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno + attesa, almeno 0,9 s)`);
+prova(umano.inizi.length === 3 && intervalli.every((d, i) => Math.abs(d - umano.inizi[i].durata - 0.2) <= 2 / 60),
+  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno del suo stile + 0,2 s di attesa)`);
 
 // 3. v0.87: il verso di ogni finta (di lato attraverso il corpo, di lato verso l'esterno, avanti e indietro) è quello preferito dal
 // giocatore FINTA_FIRMA.verso volte su 100, gli altri due le altre volte. v1.11: la regola vale per gli stili senza un verso fisso; il
@@ -109,6 +109,19 @@ prova(ampia.accenno >= stretta.accenno + 0.08 && ampia.ritorno >= stretta.ritorn
   `stretta e veloce, ampia e lenta: accenno ${stretta.accenno} contro ${ampia.accenno} s, ritorno ${stretta.ritorno} contro ${ampia.ritorno} s`);
 prova(vicinoPorta.largo <= ampia.largo - 0.15 && vicinoPorta.accenno < ampia.accenno,
   `davanti alla porta più strette e veloci: larghezza ${vicinoPorta.largo} a 3,5 m contro ${ampia.largo} a 8 m (accenno ${vicinoPorta.accenno} s)`);
+const cadenze=await pg.evaluate(()=>{
+  const H=window.__pallanuoto,p=H.teams[1].players[4],risultato={};
+  for(const stile of ['raffica','polsoTeso','larga','dietro']){
+    window.__formaFinta={stile,largo:.4,lato:1};p.act=null;p.oriz=0;
+    H.prova.startAct(p,'fake',.04,()=>{});
+    const a=p.act;risultato[stile]={accenno:a.wind+a.frusta,prossima:a.pronto};
+  }
+  delete window.__formaFinta;
+  return risultato;
+});
+prova(cadenze.polsoTeso.accenno+.09<cadenze.larga.accenno && cadenze.raffica.prossima+.2<cadenze.larga.prossima &&
+  cadenze.dietro.prossima>cadenze.larga.prossima,
+  `anche a pari ampiezza: accenno del polso e della larga, ritorno della raffica e arresto dietro la testa: ${JSON.stringify(cadenze)}`);
 
 // 4. disegno (giocatore che tiene TIRO, stile a raffica). Si misura l'angolo del gomito disegnato al culmine di ogni finta (180° =
 // braccio disteso) e quanto la mano va di lato: le quattro forme scelte a mano (window.__formaFinta, come nel foglio delle foto),

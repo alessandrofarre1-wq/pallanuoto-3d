@@ -5,7 +5,7 @@ import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 // Le funzioni di gioco sono quelle di prima: scegliSquadre, newMatch, togglePause, endMatch; cambia solo come si presentano.
 // Il menu si usa sia in verticale sia in orizzontale; la partita solo in orizzontale (main.js, stile.css).
 import { azzeraStatistiche, stat } from './statistiche.js';
-import { initAudio } from './audio.js';
+import { abilitaEffetti, initAudio } from './audio.js';
 import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './costanti.js';
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita, qualitaVisiva } from './grafica/qualita.js';
@@ -78,6 +78,7 @@ function scegliVisuale(v){
   $('descrizioneVisuale').textContent=$('selVisuale').selectedOptions[0].dataset.descrizione;
 }
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
+  effetti:['selEffetti',v=>abilitaEffetti(v==='1'),'pallanuoto-effetti'],
   arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
 export function imposta(nome,valore){
@@ -497,7 +498,7 @@ export function newMatch(){
     pressatoUntil:0,turnedUntil:0,fakedUntil:0,biteUntil:0,qteDopo:0,fintaFino:0,sfondaT:0,lunge:0,aggrT:0,cinqueUntil:0,cutT:0,ricevutoT:0,arrivoPozzetto:0,contactT:0,decideT:0,reazioneT:0,
     pressatoDa:null,scaricoDopoFinta:false,ricevutoDopoFinta:false,voloTocco:-9,rientro:null,appoggio:null,daChi:null,ricevutoPassaggio:false,ricevutoCambio:false,alVolo:false,voloPronto:false,shootNext:false,fakeUsed:false,fakeCount:0,fintaPronto:0,tiriDiSchiena:0,perno:false,uscendo:false,alPozzetto:false,puoRientrare:false,valutatoPozzetto:false,colpi:[],sprinting:false,scambiatoFino:0});
   for(const t of teams){
-    Object.assign(t,{atkPlay:0,defPlay:2,difesaBase:null,cross:false,timeouts:2,vuoleTimeout:false,timeoutFinale:false,parzialeSubito:0,espulsioniT:[],setteAnnunciato:false,fugaFino:0,doubleP:null,doubleUntil:0,nextDrive:0,alaConPalla:null,postiT:-1,posti:null,rallT:-1,rall:null,schema:null,postiAssegnati:null,simulazioni:0,difesaMeno:null,minuti:null,contro:null,scambi:0,blocchi:0});
+    Object.assign(t,{atkPlay:0,defPlay:2,difesaBase:null,rotazioneChiamate:null,cross:false,timeouts:2,vuoleTimeout:false,timeoutFinale:false,parzialeSubito:0,espulsioniT:[],setteAnnunciato:false,fugaFino:0,doubleP:null,doubleUntil:0,nextDrive:0,alaConPalla:null,postiT:-1,posti:null,rallT:-1,rall:null,schema:null,postiAssegnati:null,simulazioni:0,difesaMeno:null,minuti:null,contro:null,scambi:0,blocchi:0});
     resetDisposizioneTattica(t);
   }
   // Strategia scelta prima della gara: i posti restano relativi alla porta anche al cambio campo.

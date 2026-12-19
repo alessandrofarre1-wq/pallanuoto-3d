@@ -83,6 +83,12 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
   if(!angolo&&Math.abs(fuori[2])>C.HW)assert.ok(Math.abs(B.holder.x)<=C.HL-1&&Math.abs(B.holder.z)<C.HW,nome+': battuta dentro il campo');
   assert.equal(ST.stat.squadre[s.dif.idx].parate,parata?1:0,nome+': tabellino parate');
   assert.equal(ST.stat.squadre[s.att.idx].gol,0,nome+': nessun gol inventato');
+  const parate=N.eventi.filter(e=>e.testo==='Parata!');
+  assert.equal(parate.length,parata?1:0,nome+': avviso coerente con il tabellino');
+  if(parata){
+    assert.equal(parate[0].p,s.gk,nome+': autore della deviazione');
+    assert.ok(N.eventi.indexOf(parate[0])<N.eventi.indexOf(avviso),nome+': esito prima della rimessa');
+  }
   assert.ok(!B.toccoDifesa&&!B.toccoPortiere,nome+': la nuova presa pulisce i tocchi precedenti');
   misure.push({nome,tocco,fuori,possesso:attesa.idx,secondiPrima:fermo.possesso,secondi:G.shot,parata,parataInAttesa});
 }
@@ -104,7 +110,13 @@ for(const idx of [0,1])for(const dir of [1,-1])for(const side of [1,-1])for(cons
     let contatto=null;
     for(let i=0;i<150&&G.state==='play'&&B.state!=='held';i++){
       const prima=[B.vx,B.vy,B.vz];passo();
-      if(!contatto&&B.toccoDifesa)contatto={frame:i+1,punto:[B.x,B.y,B.z],prima,dopo:[B.vx,B.vy,B.vz]};
+      if(!contatto&&B.toccoDifesa){
+        contatto={frame:i+1,punto:[B.x,B.y,B.z],prima,dopo:[B.vx,B.vy,B.vz]};
+        if(tocco==='portiere'){
+          assert.ok(B.parataDaRegistrare,nome+': deviazione ancora viva');
+          assert.equal(N.eventi.some(e=>e.testo==='Parata!'),false,nome+': nessun annuncio al contatto');
+        }
+      }
     }
     assert.equal(!!contatto,tocco!=='nessuno',nome+': tocco prodotto dalla fisica '+JSON.stringify({scala:C.VIS,quota:B.y,palla:[B.x,B.z],portiere:[s.gk.x,s.gk.z]}));
     if(contatto){
@@ -115,10 +127,43 @@ for(const idx of [0,1])for(const dir of [1,-1])for(const side of [1,-1])for(cons
     assert.equal(B.lastTeam.idx,att.idx,nome+': lastTeam conserva chi ha lanciato');
     assert.equal(B.contattoPortiere!==null,tocco==='portiere',nome+': nessuna parata inventata');
     assert.ok(bordo==='laterale'?Math.abs(B.z)>C.HW+.2:Math.abs(B.x)>C.HL,nome+': attraversa il bordo richiesto');
-    if(tocco==='portiere'&&bordo==='laterale'&&offLaterale===.28)assert.ok(B.parataDaRegistrare,nome+': respinta in avanti ancora in attesa del tabellino');
+    assert.equal(B.parataDaRegistrare,null,nome+': esito chiuso all’uscita fisica, anche sul laterale');
     riprendi(nome,s,tocco==='portiere'?att:dif,{angolo:tocco==='portiere'&&bordo==='fondo',parata:tocco==='portiere'});
     misure.at(-1).contatto=contatto;
   }
 }
+// La stessa pipeline per una deviazione in rete, una presa pulita e una seconda conclusione.
+for(const dir of [1,-1])for(const esito of ['gol','presa','secondo tiro']){
+  const s=prepara(dir),{att,dif,gk}=s,r=att.players[2],presa=esito==='presa';
+  const prima=att.score,gx=dir*(esito==='gol'?12.34:11.85);
+  Object.assign(gk,{x:gx,z:0,stunUntil:0,fx:-dir,fz:0});
+  if(esito==='secondo tiro')Object.assign(r,{x:11.1*dir,z:0,stunUntil:0});
+  const z=dir*(presa?.78:esito==='gol'?.18:0);
+  lancia(s,{x:gx-3*dir,z,y:presa?.16:.35,tx:gx,tz:z,t:presa?.24:.15});
+  caso=presa?0:.999;
+  let toccata=false;
+  for(let i=0;i<120&&G.state==='play'&&B.state!=='held';i++){
+    passo();
+    if(B.contattoPortiere&&!toccata){
+      toccata=true;
+      assert.equal(B.state==='held',presa,esito+': presa o deviazione al contatto');
+      assert.equal(N.eventi.some(e=>e.testo==='Parata!'),presa,esito+': avviso immediato solo sulla presa');
+    }
+  }
+  assert.ok(toccata,esito+': contatto prodotto dalla fisica');
+  assert.equal(att.score-prima,esito==='gol'?1:0,esito+': esito del primo tiro');
+  if(presa)assert.equal(B.holder,gk);
+  if(esito==='secondo tiro'){
+    assert.equal(B.holder,r,'ripresa effettiva da parte dell’attacco');
+    assert.equal(N.eventi.filter(e=>e.testo==='Parata!').length,1,'la seconda conclusione parte dopo la prima parata');
+    gk.uscendo=true;
+    lancia({...s,p:r},{x:r.x,y:.45,z:r.z,tx:12.75*dir,ty:.45,tz:.75*dir,t:.12});
+    for(let i=0;i<60&&G.state==='play';i++)passo();
+    assert.equal(att.score-prima,1,'gol sul secondo tiro');
+  }
+  assert.equal(B.parataDaRegistrare,null,esito+': nessun esito pendente');
+  assert.equal(N.eventi.filter(e=>e.testo==='Parata!').length,esito==='gol'?0:1,esito+': avvisi univoci');
+  assert.equal(ST.stat.squadre[dif.idx].parate,esito==='gol'?0:1,esito+': statistica coerente con gli avvisi');
+}
 if(salva)fs.writeFileSync(salva,JSON.stringify(misure,null,2)+'\n');
-console.log(`PASS rimesse v0.72: ${misure.length} voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta`);
+console.log(`PASS rimesse v0.72: ${misure.length} voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta; 6 esiti presa/deviazione-gol/secondo tiro`);

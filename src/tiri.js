@@ -10,7 +10,7 @@ import { FINTA_DIETRO, PASSAGGI_SCOPO, RESPINTA, RITMO_ATTACCO } from './taratur
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
-import { FINTA_MOVIMENTO } from './finta-movimento.js';
+import { FINTA_MOVIMENTO, cadenzaFinta } from './finta-movimento.js';
 import { ALZATA, clamp, dist, gauss, rnd } from './costanti.js';
 import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
 import { faseUomo } from './uomo-in-piu.js';
@@ -19,6 +19,7 @@ import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata, uscitaInCorso } from './entrate.js';
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
+import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
 import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
@@ -27,7 +28,7 @@ import { paloCoperto } from './muro.js';
 import { P } from './fisica-palla/parametri.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
 const ultimaFinta = new WeakMap();
-export function startAct(p,kind,wind,fn,aim){
+export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   if(kind!=='pass'&&kind!=='fake'&&game.penalty!==p&&tiroLiberoVietato(p))return false;
   // sotto pressione (contrasto di disturbo) non si tira: si può solo passare o proteggere la palla; il rigore no
   if(kind!=='pass'&&kind!=='fake'&&p.pressatoUntil>game.time&&game.penalty!==p) return false;
@@ -44,12 +45,12 @@ export function startAct(p,kind,wind,fn,aim){
   // "frusta" = tempo dal braccio caricato al rilascio. Dati riportati nella tesi Patumi (Melchiorri 2015): 166 ms per i
   // professionisti, 189 ms per i semi-professionisti: chi tira meglio rilascia prima. Passaggio e finta sono gesti più corti.
   // FINTE (v0.85, Ale: «avanti e indietro ma, più frequentemente, da destra verso sinistra; movimenti stretti e veloci o più ampi e
-  // lenti»). Larghezza a ogni finta (FINTA_AMPIEZZA, finte.js): la stretta ha i tempi minimi della v0.76 (FINTA_MOVIMENTO), l'ampia
-  // prepara, accenna e torna più lentamente; davanti alla porta più strette. Dalla v0.87 larghezza e verso vengono dal marchio di
+  // lenti»). La leva e la larghezza della finta determinano la durata di preparazione, accenno e ritorno.
+  // Davanti alla porta la finta si stringe. Dalla v0.87 larghezza e verso vengono dal marchio di
   // fabbrica del giocatore (firmaFinta, versoFinta, FINTA_FIRMA): di lato da destra verso sinistra attraverso il corpo (per un mancino
   // al contrario), di lato verso l'esterno, oppure avanti e indietro (lato 0); con la levetta il giocatore sceglie il palo.
   // Il gesto successivo parte solo a braccio tornato carico più FINTA_RITMO.attesa (p.fintaPronto: ia.js aiCarrier, controllo.js).
-  let largo=null, recupero=0.36, ferma=0, piegato, stile;
+  let largo=null, recupero=0.36, ferma=0, piegato, stile, cadenza=1;
   if(kind==='fake'){
     const A=FINTA_AMPIEZZA, forzata=typeof window!=='undefined'?window.__formaFinta:null;      // forma scelta a mano: solo strumenti e prove
     const vicino=clamp((A.vicino-Math.hypot(gx-p.x,p.z))/2,0,1);
@@ -61,12 +62,13 @@ export function startAct(p,kind,wind,fn,aim){
     // braccio piegato, e così via; la prima del possesso a caso
     if(st.mista){ p.mistaLarga=(p.fakeCount||0)?!p.mistaLarga:rnd()<0.5; base=st.mista[p.mistaLarga?1:0]; piegato=!p.mistaLarga; }
     largo=forzata?.largo??clamp(base+(rnd()-0.5)*A.varia-A.stretta*vicino,0,1);
-    wind=Math.max(wind,FINTA_MOVIMENTO.anticipazione+A.preparazione*largo);
+    cadenza=cadenzaFinta(stile,p.mistaLarga);
+    wind=Math.max(wind,(FINTA_MOVIMENTO.anticipazione+A.preparazione*largo)*cadenza);
     // v1.11 (stile «dietro la testa», FINTA_DIETRO): a fine accenno la palla resta quasi ferma «ferma» secondi, poi il ritorno
     if(st.ferma) ferma=FINTA_DIETRO.ferma;
-    recupero=FINTA_MOVIMENTO.recupero+A.ritorno*largo+ferma;
+    recupero=(FINTA_MOVIMENTO.recupero+A.ritorno*largo)*cadenza+ferma;
   }
-  const frusta = kind==='fake'?FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo:kind==='pass' ? 0.09 : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
+  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? 0.09 : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
   let pronto;
   if(kind==='fake'){
     // strumenti e prove possono fissare anche il lato (window.__formaFinta.lato: 0 avanti e indietro, 1 di lato attraverso il corpo,
@@ -88,6 +90,10 @@ export function startAct(p,kind,wind,fn,aim){
   p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
+  // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
+  // Una finta, uno scarico o un tiro privo di scelta direzionale restano neutri.
+  p.act.miraTiroZ=kind==='fake'||kind==='pass'?null:miraTiroZ;
+  p.act.latoTiroZ=p.act.miraTiroZ==null?null:latoTiroAlPortiere(p,other(p.team).players[0],gx,p.act.miraTiroZ);
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
 }
 // tiri del centroboa spalle alla porta
@@ -129,7 +135,7 @@ export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   if(p.ballW){ ball.x=p.ballW[0]; ball.y=Math.max(0.3,p.ballW[1]); ball.z=p.ballW[2]; }
   else { ball.x=p.x+p.fx*0.25; ball.z=p.z+p.fz*0.25; ball.y=1.0; }
   const vista=p.ballVistaW;
-  ball.raccordoVista=vista?.every(Number.isFinite)?{x:vista[0]-ball.x,y:vista[1]-ball.y,z:vista[2]-ball.z,durata:Math.min(0.08,Math.max(1/60,t*0.25))}:null;
+  ball.raccordoVista=vista?.every(Number.isFinite)?{origine:[ball.x,ball.y,ball.z],x:vista[0]-ball.x,y:vista[1]-ball.y,z:vista[2]-ball.z,durata:Math.min(0.08,Math.max(1/60,t*0.25))}:null;
   // velocità e rotazione di partenza: la palla gira all'indietro (di più nella palombella) e la mira tiene conto dell'aria
   const giri = Number.isFinite(giriVoluti)?giriVoluti:kind==='pass' ? P.giriPassaggio : ty>0.55 ? P.giriPalombella : P.giriTiro;
   const L=velocitaDiLancio(ball.x,ball.y,ball.z,tx,ty,tz,t,giri);
@@ -203,12 +209,19 @@ export function shotKind(p){
     const fronte=(p.fx*dx+p.fz*dz)/(Math.hypot(dx,dz)||1);
     if((lettura.spalle||lettura.addosso)&&fronte<-.2){
       const mano=p.mano==='S'?-1:1,f=Math.hypot(p.fx,p.fz)||1,nx=-p.fz/f*mano,nz=p.fx/f*mano;
-      const distanza=dist(def,p)||.001;
       const portaDalBraccio=(dx*nx+dz*nz)/(Math.hypot(dx,dz)||1);
-      // Un marcatore vicino sulla spalla dominante chiude l'uscita esterna;
-      // verso il limite del duello (leggiCentro) prevale l'orientamento.
-      const copreEsterno=((def.x-p.x)*nx+(def.z-p.z)*nz)/distanza*(1-distanza/1.65);
-      return portaDalBraccio>=copreEsterno?'beduina':'sciarpa';
+      // Il marcatore assegnato tiene la boa di schiena. Anche chi raddoppia
+      // può chiudere un fianco: su ciascun lato conta il corpo più vicino alla
+      // linea della mano, senza sommare due marcatori nello stesso varco.
+      let esterno=0,interno=0;
+      for(const q of other(p.team).players){
+        if(q.isGK||q.excluded||q.uscendo)continue;
+        const x=q.x-p.x,z=q.z-p.z,r=Math.hypot(x,z);
+        if(r>=1.65||r<.001)continue;
+        const copertura=(x*nx+z*nz)/r*(1-r/1.65);
+        esterno=Math.max(esterno,copertura);interno=Math.max(interno,-copertura);
+      }
+      return portaDalBraccio+interno>=esterno?'beduina':'sciarpa';
     }
   }
   // colonnello e schizzo: solo in controfuga, con il tasto a comparsa (controfuga.js)
@@ -303,7 +316,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false}={}){
       (dg<Math.hypot(gx-p.x,p.z)-1||sup&&Math.sign(m.z)!==Math.sign(p.z));
     if(occasione&&linea&&risk<0.18) s+=2.6;
     // Un ritorno può essere la risposta corretta alla difesa: si limita solo il ping-pong senza progresso.
-    if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press});
+    if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press,spazio:aperto});
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!p.isGK) s-=costoScopo(p,m,{interno,palese,taglio,aperto,dg,press});
     if(variabile) s+=(rnd()-0.5)*clamp((99-pesata(p.s.vis))/59,0,1)*0.8;
     if(s>bs){ bs=s; best=m; }
@@ -343,6 +356,21 @@ export function passaggioVicolo(p,m){
   return alaVicolo(p,m,openness(m),Math.hypot(gx-m.x,m.z));
 }
 const passanteVista=new Vector3(),riceventeVista=new Vector3();
+// La stessa mira sul telefono copre angoli diversi in acqua nelle viste da
+// fondo e di lato. Misura in metri quanto il raggio passa vicino alla boa.
+function distanzaDallaMira(p,m,dx,dz,camera){
+  if(camera){
+    const e=camera.matrixWorld.elements;
+    // Tangente alla retta sullo schermo: destra e basso negli assi della camera.
+    // Togliendo la componente verticale lungo la linea di vista otteniamo la
+    // stessa retta sul piano y=0,2 m usato per proiettare i destinatari.
+    const verticale=e[1]*dx-e[5]*dz;
+    const k=verticale/(.2-e[13]);
+    const tx=e[0]*dx-e[4]*dz-k*(p.x-e[12]);
+    dz=e[2]*dx-e[6]*dz-k*(p.z-e[14]); dx=tx;
+  }
+  return Math.abs((m.x-p.x)*dz-(m.z-p.z)*dx)/Math.hypot(dx,dz);
+}
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
   if(il<0.3){
@@ -362,7 +390,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     passanteVista.set(p.x,.2,p.z).project(camera);
   }
   let best=null, bs=-1e9, portiere=null, angoloBest=0, distanzaBest=0;
-  const vicini=[];
+  const vicini=[],sup=manUp(p.team),centro=sup?null:centroAttacco(p.team);
   for(const m of p.team.players){
     if(m===p||m.excluded||m.uscendo) continue;
     const dx=m.x-p.x, dz=m.z-p.z, d=Math.hypot(dx,dz)||1;
@@ -375,12 +403,12 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     }
     if(c<0.35) continue;
     if(m.isGK&&!setteControSei(p.team)){ if(!inAttacco&&c>0.8) portiere=m; continue; }
-    const boa=(!manUp(p.team)&&centroAttacco(p.team)===m)||(manUp(p.team)&&paloUomo(m));
+    const boa=centro===m||(sup&&paloUomo(m));
     // v0.79 (Ale: «troppi passaggi sbagliati»): conta la direzione della levetta (MIRA_PASSAGGIO). Prima un compagno più vicino o
     // più libero spostato di 25-30°, o il centroboa entro 60° verso la porta, vinceva su quello puntato
-    const s=c*MIRA_PASSAGGIO.direzione - d*MIRA_PASSAGGIO.distanza + (laneClear(p,m.x,m.z,p.team)?MIRA_PASSAGGIO.libero:0) + (boa&&versoPorta>0.55&&c>MIRA_PASSAGGIO.boaCono?MIRA_PASSAGGIO.boa:0);
+    const s=c*MIRA_PASSAGGIO.direzione - d*MIRA_PASSAGGIO.distanza + (MIRA_PASSAGGIO.libero&&laneClear(p,m.x,m.z,p.team)?MIRA_PASSAGGIO.libero:0) + (boa&&versoPorta>0.55&&c>MIRA_PASSAGGIO.boaCono?MIRA_PASSAGGIO.boa:0);
     if(s>bs){ bs=s; best=m; angoloBest=Math.acos(clamp(c,-1,1)); distanzaBest=d; }
-    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1)),centro:!manUp(p.team)&&centroAttacco(p.team)===m});
+    vicini.push({m,d,angolo:Math.acos(clamp(c,-1,1)),centro:centro===m});
   }
   // Due compagni quasi in fila non si distinguono con il solo coseno: una
   // piccola imprecisione della levetta spediva la palla oltre la boa fino
@@ -397,8 +425,16 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     // tutti ai suoi solo quando la mira si allontana dal compagno puntato (prova mira-passaggi: mira esatta almeno 90%).
     const M=MIRA_PASSAGGIO, k=M.precisoBoa>0?clamp(angoloBest/M.precisoBoa,0,1):1;
     const conoBoa=M.conoVicino+(M.conoBoa-M.conoVicino)*k, scartoBoa=M.scartoVicino+(M.scartoBoa-M.scartoVicino)*k;
-    const ambigui=vicini.filter(q=>q.angolo<=(q.centro?conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?scartoBoa:M.scartoVicino)&&
-      q.d<=distanzaBest/M.rapportoVicino&&distanzaBest-q.d>=M.metriVicino);
+    const ambigui=vicini.filter(q=>{
+      if(distanzaBest-q.d<M.metriVicino) return false;
+      if(q.angolo<=(q.centro?conoBoa:M.conoVicino)&&q.angolo<=angoloBest+(q.centro?scartoBoa:M.scartoVicino)&&q.d<=distanzaBest/M.rapportoVicino) return true;
+      // Anche se il compagno dietro è soltanto due metri oltre la boa, si
+      // può mirare allo spazio dove la boa raccoglie la palla. Un puntamento
+      // preciso sul compagno lontano resta una scelta esplicita di cambiare lato.
+      return q.centro&&q.angolo<=angoloBest+scartoBoa&&
+        Math.hypot(gx-q.m.x,q.m.z)<6&&distanzaDallaMira(p,q.m,miraX,miraZ,camera)<=M.presaBoa&&
+        distanzaDallaMira(p,best,miraX,miraZ,camera)>M.spalla;
+    });
     if(ambigui.length){ ambigui.sort((a,b)=>a.d-b.d||a.angolo-b.angolo); best=ambigui[0].m; }
   }
   return best||portiere||bestPassTarget(p,false);
@@ -413,7 +449,7 @@ export { PASSAGGI };
 // al centroboa della v0.55 è superata: il centro si serve puntandolo.
 export const MIRA_PASSAGGIO={ direzione:10, distanza:0.01, libero:0, boa:0, boaCono:1,
   conoVicino:10*Math.PI/180, scartoVicino:8*Math.PI/180, rapportoVicino:1.5, metriVicino:2, conoBoa:11*Math.PI/180, scartoBoa:9*Math.PI/180,
-  precisoBoa:4*Math.PI/180 };
+  precisoBoa:4*Math.PI/180, presaBoa:.7, spalla:.32 };
 // v0.79 (Ale): che passaggio fare, morbido sull'acqua o alto e teso (PASSAGGI in taratura.js). d = lunghezza del passaggio
 export function tipoPassaggio(p,m,d){
   if(manUp(p.team)) return 'teso';                                          // uomo in più
@@ -465,7 +501,7 @@ export function doPass(p,m){
     if(lett.tipo==='anticipo'&&def) anticipo=def;
   }
   registraPassaggioEntrata(p,m);
-  registraCircolazione(p,m);
+  registraCircolazione(p,m,openness(p));
   launch(p,tx,ty,tz,t,'pass'); ball.tipoPassaggio=tipoFinale; ball.anticipoBattuto=anticipo; ball.target=m; ball.tx=tx; ball.tz=tz; ball.dopoFinta=p.fakeUntil>game.time||game.time<(p.fintaFino||0); ball.firma=firma(p,'pass'); if(ball.firma) p.ultimaFintaT=-9;
   game.passaggi=(game.passaggi||0)+1; if(Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1)) game.cambiLato=(game.cambiLato||0)+1;
   m.daChi=p; ball.cambioLato=Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1);      // passaggio da un lato all'altro: chi riceve può tirare al volo
@@ -567,6 +603,13 @@ export function doShoot(p,power,lob,aimZ,o){
   // La carica ha già rallentato e ripreso: anche una conclusione bassa
   // a rimbalzo conserva quel ritmo, con la normale traiettoria scelta.
   if(gestoOrdinario && inAzione && p.act.arrestoCarica>0)variante='controtempoRitmo';
+  // Solo il seguito del gesto può mostrare una scelta compiuta al distacco.
+  // Sul rigore arcade o.mira include già l'errore del mirino: il polso
+  // conserva esclusivamente il bersaglio indicato dal giocatore o dal computer.
+  if(p.act && !o.mira && (tipo==='shot'||tipo==='polso'||tipo==='torsione')){
+    const latoNominale=latoTiroAlPortiere(origine,gk,gx,az);
+    if(latoNominale!==p.act.latoTiroZ)p.act.latoRilascioZ=latoNominale;
+  }
   const eLob=lob?PALOMBELLA.errore:1;
   if(!o.mira){ az+=gauss()*errBase*mano*sforzo*(0.45+d*0.09)*eLob; ay+=gauss()*errBase*mano*sforzo*(o.rimbalzo?0.15:lob?PALOMBELLA.erroreAlto:0.35)*eLob; }
   if(lettura && variante!=='controtempoRitmo'){

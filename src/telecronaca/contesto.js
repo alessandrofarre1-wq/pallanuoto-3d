@@ -54,7 +54,7 @@ export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null
     stats:(stat?.squadre||[]).map(s=>({shots:finite(s.tiri),goals:finite(s.gol),saves:finite(s.parate),
       exclusions:finite(s.espulsioni),penalties:finite(s.rigori),penaltyGoals:finite(s.rigoriGol),
       powerPlayGoals:finite(s.superioritaGol),steals:finite(s.palleRubate),interceptions:finite(s.intercetti)})),
-    ball:{state:ball.state,kind:ball.kind,holder:snapshotPlayer(ball.holder),shooter:snapshotPlayer(ball.shooter),
+    ball:{state:ball.state,kind:ball.kind,freeThrow:!!holder?.freeThrow,holder:snapshotPlayer(ball.holder),shooter:snapshotPlayer(ball.shooter),
       fromShot:!!ball.daTiro,inGoal:!!ball.inRete,shot:snapshotShot(ball)},
     replay:replay?{id:replay.id,phase:replay.fase,celebration:!!replay.esultanza,
       remainingMs:Number.isFinite(replay.remainingMs)&&replay.remainingMs>=0?replay.remainingMs:null}:null,

@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { preparaMani, aggiornaMani } from '../src/grafica/mani.js';
+import { verificaPresaFinta } from './presa-finta-polso.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const argomento=nome=>process.argv.find(a=>a.startsWith('--'+nome+'='))?.slice(nome.length+3);
@@ -364,7 +365,10 @@ g.reset();
 assert.equal(preparaMani(new THREE.Group()),null,'compatibilità col modello precedente senza falangi');
 aggiornaMani(null,physical,{},1/60);
 
-const report={sha256:createHash('sha256').update(g.raw).digest('hex'),triangles,vertices:g.pos.length,joints:g.jointNames.length,bindError,bounds:bb,fingers:support,fingerProbes:movimenti,morphOriginals:{count:14,activeRuntimeVertices:activeRuntime,activeOriginalVertices:activeOriginal},visoV12:{formeCambiate:CAMBIATE,coincidenti,daVicini,scartoCambiate,verticiBocca,triangoliBocca:inBocca.length,triangoliBoccaV102:boccaV102,scartoBoccaMm:scartoBocca.map(x=>+(x*1000).toFixed(3)),normaliForme},controller,
+const polpastrelli=[];
+for(const lato of ['D','S'])for(const umano of [true,false])for(const stile of ['polso','polsoTeso'])
+  polpastrelli.push(verificaPresaFinta(leggiGLB(MODELLO),lato,umano,stile));
+const report={polpastrelli,sha256:createHash('sha256').update(g.raw).digest('hex'),triangles,vertices:g.pos.length,joints:g.jointNames.length,bindError,bounds:bb,fingers:support,fingerProbes:movimenti,morphOriginals:{count:14,activeRuntimeVertices:activeRuntime,activeOriginalVertices:activeOriginal},visoV12:{formeCambiate:CAMBIATE,coincidenti,daVicini,scartoCambiate,verticiBocca,triangoliBocca:inBocca.length,triangoliBoccaV102:boccaV102,scartoBoccaMm:scartoBocca.map(x=>+(x*1000).toFixed(3)),normaliForme},controller,
   limite:'Verifica Node indipendente di mesh/skin e controller mani; nessuna verifica della mimica facciale, nessun rendering o misura FPS.'};
 if(argomento('salva'))fs.writeFileSync(path.resolve(argomento('salva')),JSON.stringify(report,null,2)+'\n');
 console.log('PASS mani v0.73: budget, 24 giunture originali, skin reale, falangi indipendenti/speculari, 14 morph originali, viso v12 (4 forme, bocca, normali) e presa/rilascio D/S');

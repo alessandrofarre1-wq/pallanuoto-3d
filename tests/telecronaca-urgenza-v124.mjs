@@ -35,6 +35,33 @@ await test('tiro in volo350ms: usa la breve pronta, senza attendere la clip fred
   f.setTime(350); f.calls[0].end(); f.engine.setContext({ ...base, ball: { state: 'held' } });
   assert.equal(f.engine.getDebug().queue.length, 0);
 });
+await test('ricezione davanti alla porta: frase breve già registrata e precedenza al vero tiro', () => {
+  const brevi = { ...phrase('centro', 'pass'), requiredFacts: ['pass.centerReception'] };
+  const f = fixture([phrase('appoggio', 'pass'), brevi, { ...brevi, id: 'lunga' }, phrase('tira', 'shot')], {
+    durationMs: u => u.phraseId === 'lunga' ? 2050 : 1056,
+  });
+  const held = { ...base, state: 'play', ball: { state: 'held', holder: { identity: 'ITA:6', x:10, z:.2, team:0 } } };
+  f.engine.setContext(held); f.push('c','pass',{context:held,facts:['pass.centerReception']}); f.engine.pump();
+  assert.equal(f.calls[0].u.phraseId,'centro');assert.equal(f.calls[0].u.priority,30);
+  f.setTime(720);
+  const flight = { ...base, ball: { state:'flight', kind:'shot', shot:{ revision:8 } } };
+  f.engine.setContext(flight);f.push('s','shot',{context:flight});f.engine.pump();
+  assert.equal(f.calls[0].stopped,true);assert.equal(f.calls[1].u.phraseId,'tira');
+});
+await test('presa centrale prima di fallo, arretramento o passaggio: scade anche a pari possesso', () => {
+  const held = { ...base, state:'play', teams:[{idx:0,goalX:12.5}],
+    ball:{ state:'held', holder:{ identity:'ITA:6', x:10, z:.2, team:0 } } };
+  for (const updated of [
+    {...held,phase:'pause',state:'stop'}, {...held,ball:{...held.ball,freeThrow:true}},
+    {...held,ball:{...held.ball,holder:{...held.ball.holder,x:5}}},
+    {...held,ball:{state:'flight',kind:'pass'}},
+  ]){
+    const f=fixture([phrase('riceve','pass')]);f.engine.setContext(held);
+    f.push('c','pass',{context:held,facts:['pass.centerReception']});f.setTime(120);
+    f.engine.setContext(updated);f.engine.pump();assert.equal(f.calls.length,0);
+    assert.ok(f.engine.getDebug().log.some(e=>e.reason==='stale-pass'));
+  }
+});
 await test('fine warm prima dell’esito: sveglia il controller, non aspetta il tick250ms', async () => {
   let ready = false, finish;
   const f = fixture([phrase('tira', 'shot')], { canPlay: () => ready || 'clip-not-ready',

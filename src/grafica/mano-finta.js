@@ -18,6 +18,7 @@ const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 // u = quanto la mano sta davanti (+) o dietro (−) alla testa, nel verso della finta (unità del corpo)
 export function palmoFinta(u){
   const M=MANO_FINTA, dietro=ease(-u/M.dietro), davanti=ease(u/M.davanti);
-  return { n:mix(mix(M.avanti,M.vassoio,dietro),M.giu,davanti),
+  const n=mix(mix(M.avanti,M.vassoio,dietro),M.giu,davanti);
+  return { n,
     polso:(M.polsoAvanti*(1-dietro)+M.polsoVassoio*dietro)*(1-davanti)+M.polsoGiu*davanti, dietro, davanti };
 }

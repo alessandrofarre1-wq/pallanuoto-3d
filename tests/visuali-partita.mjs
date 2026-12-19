@@ -151,4 +151,54 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   game.state='countdown';assert.equal(asse(inquadraPartita(r,'porta',s)),-1,'guarda la vasca dal nuovo lato fisico');
   assert.equal(inquadraPartita(r,'tv',s),null);
 }
+// Tre giocatori davanti e due passaggi di fila (ala → appoggio arretrato →
+// opposto) nello stesso possesso: la porta attaccata deve restare un riferimento.
+for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of [1,-1]){
+  const s=stato(w/h),r=creaRegiaPartita(),{game,teams,ball}=s;
+  s.piccolo=true;
+  const att=teams[lato===1?0:1];
+  game.possTeam=att;
+  const tv=()=>inquadraPartita(r,'tv',s);
+  const ala=att.players[2],appoggio=att.players[6],opposto=att.players[3];
+  appoggio.x=-1.05*lato;appoggio.z=.5;
+  Object.assign(ball,{x:ala.x,y:.3,z:ala.z,holder:ala});
+  const prima=tv();
+  assert.equal(prima.fase,'attacco');
+  const palo=proietta(prima,s.aspect,lato*12.5,.9,1.5);
+  for(const [da,a] of [[ala,appoggio],[appoggio,opposto]]){
+    ball.state='flight';ball.kind='pass';ball.target=a;ball.holder=null;
+    for(let i=0;i<=30;i++){
+      const u=i/30;
+      game.time+=dt;ball.x=da.x+(a.x-da.x)*u;ball.z=da.z+(a.z-da.z)*u;ball.y=.3+Math.sin(Math.PI*u);
+      const q=tv();
+      visibile(q,s,ball.x,ball.y,ball.z);visibile(q,s,a.x,1.35,a.z);
+      visibile(q,s,lato*12.5,.9,-1.5);
+      const ora=proietta(q,s.aspect,lato*12.5,.9,1.5);
+      assert.ok(Math.abs(ora.x-palo.x)*w/2<3,'palo stabile nei due passaggi');
+      assert.ok(Math.abs(proietta(q,s.aspect,-lato*12.5,.9,0).x)>1,'porta opposta fuori quadro');
+    }
+    Object.assign(ball,{state:'held',holder:a,kind:null,target:null});
+    assert.equal(tv().fase,'attacco');
+  }
+  for(const modo of ['porta','regia']){
+    const regia=creaRegiaPartita();
+    Object.assign(ball,{state:'held',x:ala.x,z:ala.z,holder:ala});
+    const cameraDiGioco=()=>inquadraPartita(regia,modo,s);
+    for(let i=0;i<120;i++){game.time+=dt;cameraDiGioco();}
+    Object.assign(ball,{state:'flight',kind:'pass',holder:null,target:appoggio});
+    for(let i=0;i<=30;i++){
+      const u=i/30;
+      game.time+=dt;ball.x=ala.x+(appoggio.x-ala.x)*u;ball.z=ala.z+(appoggio.z-ala.z)*u;
+      const q=cameraDiGioco();assert.equal(q.fase,'attacco');visibile(q,s,ball.x,.3,ball.z);
+    }
+    Object.assign(ball,{state:'held',kind:null,target:null,holder:appoggio});
+    assert.equal(cameraDiGioco().fase,'attacco');
+  }
+  game.possTeam=teams[1-att.idx];game.possT=game.time;assert.equal(tv(),null,'il recupero apre la ripartenza');
+  game.possTeam=att;game.possT=0;ball.x=ala.x;assert.equal(tv().fase,'attacco');
+  ball.x=-4*lato;assert.equal(tv(),null,'la palla rientrata stabilmente nella propria metà riapre il campo');
+  ball.x=8*lato;
+  for(const p of att.players)p.uscendo=p!==ala;
+  assert.equal(tv(),null,'uno scattista solo davanti non chiude il campo sulla ripartenza');
+}
 console.log(`PASS visuali: ${proiezioni} proiezioni su quattro formati, lati, coperture, furto, tiro/deviazione, superiorità e time-out.`);

@@ -21,7 +21,7 @@ function fixture(){
     readState:()=>snapshotMatch({game,ball,teams,stat:{squadre:[]},periodLength:180,replay,generation}),
     onContext:c=>{context=c;},onEvent:e=>{assert.equal(context.matchId,e.context.matchId);assert.deepEqual(context.score,e.context.score);events.push(e);},
     subscribeAnnouncements:f=>{listener=f;return()=>{listener=null;};},onDebug:e=>errors.push(e)});
-  const native=(type,title,p=null,team=p?.team,detail='')=>listener(type,title,{titolo:title,p,squadra:team,dettaglio:detail});
+  const native=(type,title,p=null,team=p?.team,detail='',extra=null)=>listener(type,title,{titolo:title,p,squadra:team,dettaglio:detail,extra});
   const shot=(p=teams[0].players[1],extra={})=>{
     ball.state='flight';ball.kind='shot';ball.shooter=p;ball.daTiro=true;ball.revisioneTiro++;
     ball.tiroReplay={uid:p.uid,nome:p.name,numero:p.num,squadra:p.team.short,tipo:'shot',distanza:6,rigore:false,...extra};
@@ -75,6 +75,23 @@ check('respinta risolta soltanto quando il pallone è ripreso',f=>{
   f.adapter.poll();assert.equal(f.events.some(e=>e.type==='save'),false);
   f.ball.state='held';f.ball.holder=f.teams[0].players[2];f.adapter.poll();
   const save=f.events.at(-1);assert.equal(save.type,'save');assert.ok(save.facts.includes('shot.finalOutcomeNoGoal'));
+});
+check('respinta confermata dal motore prima del fischio di rimessa',f=>{
+  f.shot();const shot=f.events.at(-1),gk=f.teams[1].players[0];
+  f.native('parata','Parata!',gk,undefined,'respinta',{esitoConfermato:true});
+  const save=f.events.at(-1);
+  assert.equal(save.type,'save');assert.equal(save.chainId,shot.chainId);
+  assert.ok(save.facts.includes('save.actualReboundNotHeld'));
+  assert.ok(!save.facts.includes('save.heldConfirmed'));
+  f.ball.state='dead';f.adapter.poll();
+  assert.equal(f.events.filter(e=>e.type==='save').length,1);
+});
+check('il portiere può recuperare la propria respinta senza aver bloccato il tiro',f=>{
+  f.shot();const gk=f.teams[1].players[0];f.ball.state='held';f.ball.holder=gk;
+  f.native('parata','Parata!',gk,undefined,'respinta',{esitoConfermato:true});
+  const save=f.events.at(-1);assert.equal(save.type,'save');
+  assert.ok(save.facts.includes('save.actualReboundNotHeld'));
+  assert.ok(!save.facts.includes('save.heldConfirmed'));
 });
 check('palo non certifica un esito senza gol',f=>{
   f.shot();f.native('legno','Palo!',f.teams[0].players[1]);

@@ -1,3 +1,4 @@
+import {inZonaCentrale} from '../attesa-tribuna.js';
 import { ascoltaSegnali } from './segnali.js';
 import { frozen, snapshotPlayer } from './contesto.js';
 
@@ -108,7 +109,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       chainId:pending.shot?.chainId,ttl:3500,facts:[
         'shot.goalkeeperContactConfirmed','contact.playerIsGoalkeeper','shot.finalOutcomeResolved','shot.finalOutcomeNoGoal',
         ...(pending.rebound?['save.actualReboundNotHeld']:[]),
-        ...(pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
+        ...(!pending.rebound&&pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
         ...(penalty?['shot.wasRegulationPenalty']:[])]});
   }
   function matchingShot(team,score=state.score){
@@ -162,11 +163,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
       if(Number.isFinite(goalX)){
         const before=Math.abs(goalX-from.x),after=Math.abs(goalX-to.x);
         if(after>=6)facts.push('pass.perimeterReception');
-        if(after<=4.2&&Math.abs(to.z)<=2.5)facts.push('pass.centerReception');
+        if(inZonaCentrale(to,goalX))facts.push('pass.centerReception');
         if(before<=4.2&&after>=6)facts.push('pass.returnedOutside');
       }
       emit('pass',{actor:lastPass.shooter,receiver:payload.receiver,team:payload.receiver.team,
-        chainId:`${state.matchId}:pass:${lastPass.revision}`,ttl:1600,
+        chainId:`${state.matchId}:pass:${lastPass.revision}`,ttl:facts.includes('pass.centerReception')?1200:1600,
         facts});
     }
     lastPass=null;
@@ -294,7 +295,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(tipo==='gol'){goal(n);return;}
     if(tipo==='parata'&&n.titolo==='Parata!'&&actor?.isGK&&!state.shootout){
       pendingSave={goalkeeper:actor,shot:lastShot,score:state.score,rebound:n.dettaglio==='respinta'};
-      if(!pendingSave.rebound)resolveSave();
+      if(n.extra?.esitoConfermato||!pendingSave.rebound)resolveSave();
     }else if(tipo==='legno'&&['Palo!','Traversa!'].includes(n.titolo)){
       emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,chainId:lastShot?.chainId,
         facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});

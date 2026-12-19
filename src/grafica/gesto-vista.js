@@ -1,6 +1,12 @@
 // Raccordi soltanto del disegno: nessuna lettura/scrittura di J, ballW o del motore.
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{const u=clamp(x);return u*u*(3-2*u);};
+// Velocità reale attraverso le spalle: la remata entra anche durante una
+// frenata obliqua e si spegne gradualmente quando il corpo si distende.
+export function scivoloLateraleVista(p,oriz){
+  const diLato=p.fx*p.vz-p.fz*p.vx;
+  return Math.sign(diLato)*ease((Math.abs(diLato)-.10)/.68)*(1-ease(oriz/.78));
+}
 export const GIUNTI_GESTO_VISTA=['hip','chest','head','sR','sL','eR','eL','hR','hL','kL','kR','fL','fR'];
 // v0.90 (video di Ale: dopo la finta «parte quel movimento molto veloce che sembra quasi uno spasmo; o va rallentato o va tolto»):
 // il raccordo tra due pose dura quanto serve a non superare «velocita» unità del corpo al secondo con la giuntura che si sposta di

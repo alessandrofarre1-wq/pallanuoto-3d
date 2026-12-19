@@ -7,6 +7,7 @@ import { comparsePerReplay } from '../panchina.js';
 import { ball3d, camera, contatti, freccia, mirino, passMark, ring, scene, schiuma, shadow } from './scena.js';
 import { gocceMesh } from './acqua-eventi.js';
 import { tempoAcqua } from './sottacqua.js';
+import { presaDellaPalla } from './presa-palla.js';
 import { applicaCameraReplay, applicaVistaReplay, direzioneTV, FASCIA_REPLAY, preparaCameraReplay, preparaVistaReplay, REGIA_REPLAY } from './replay-camera.js';
 
 // v0.63: archivio di 4,2 s e clip fino a 3,6 s. v1.00: la clip si fissa all'inizio dell'esultanza (0,6 s dopo la rete), così
@@ -18,6 +19,11 @@ const tempi=new Float64Array(CAPACITA), tempiClip=new Float64Array(MAX_CLIP);
 const qA=new THREE.Quaternion(), qB=new THREE.Quaternion(), punto=new THREE.Vector3();
 const cameraExtra=new Float64Array(48);
 const META=3, POSIZIONI=corpi.length*12;
+// Per una presa vera si conserva il centro in coordinate della mano: tra i
+// campioni la frusta descrive un arco, mentre la palla libera segue il volo.
+const prese=new Int16Array(CAPACITA), preseClip=new Int16Array(MAX_CLIP);
+const offsetPresa=new Float32Array(CAPACITA*7), offsetPresaClip=new Float32Array(MAX_CLIP*7);
+const primoCentro=new THREE.Vector3(), secondoCentro=new THREE.Vector3();
 const metadati=new Int32Array(CAPACITA*META), metaClip=new Int32Array(MAX_CLIP*META);
 const numeri=new Uint16Array(CAPACITA*corpi.length), numeriClip=new Uint16Array(MAX_CLIP*corpi.length);
 const nomi=new Array(CAPACITA*corpi.length).fill(null),nomiClip=new Array(MAX_CLIP*corpi.length).fill(null);
@@ -195,6 +201,16 @@ function cattura(dest,base){
 }
 
 function catturaEventi(fotogramma){
+  const h=ball.state==='held'?ball.holder:null,presa=presaDellaPalla(h,ball3d.position);
+  prese[fotogramma]=-1;
+  if(presa){
+    const i=corpi.indexOf(h);
+    if(i>=0){
+      prese[fotogramma]=2*i+Number(h.mano==='S');
+      presa.worldToLocal(primoCentro.copy(ball3d.position)).toArray(offsetPresa,7*fotogramma);
+      presa.getWorldQuaternion(qA).invert().multiply(ball3d.quaternion).toArray(offsetPresa,7*fotogramma+3);
+    }
+  }
   metadati[fotogramma*META]=ball.holder?.uid??-1;
   metadati[fotogramma*META+1]=ball.shooter?.uid??-1;
   metadati[fotogramma*META+2]=(ball.inRete?1:0)|(ball.daTiro?2:0)|(ball.state==='flight'?4:0)|(ball.state==='free'?8:0)|(ball.state==='held'?16:0);
@@ -273,6 +289,8 @@ export function preparaClipReplay(info={}){
   for(let i=0;i<quanti;i++){
     const sorgente=indice(inizio+i);
     clip.set(dati.subarray(sorgente*stride,(sorgente+1)*stride),i*stride); tempiClip[i]=tempi[sorgente];
+    preseClip[i]=prese[sorgente];
+    offsetPresaClip.set(offsetPresa.subarray(7*sorgente,7*sorgente+7),7*i);
     metaClip.set(metadati.subarray(sorgente*META,(sorgente+1)*META),i*META);
     numeriClip.set(numeri.subarray(sorgente*corpi.length,(sorgente+1)*corpi.length),i*corpi.length);
     for(let j=0;j<corpi.length;j++)nomiClip[i*corpi.length+j]=nomi[sorgente*corpi.length+j];
@@ -508,6 +526,18 @@ export function disegnaClipReplay(progresso,info,draw){
   inDisegno=true;
   try{
     applica(a,b,k);
+    const indicePresa=preseClip[a];
+    if(indicePresa>=0&&indicePresa===preseClip[b]){
+      const atleta=indicePresa>>1;
+      if(numeriClip[a*corpi.length+atleta]===numeriClip[b*corpi.length+atleta]){
+        const presa=corpi[atleta].mesh.corpo.prese[indicePresa%2?'S':'D'];
+        primoCentro.fromArray(offsetPresaClip,7*a);
+        secondoCentro.fromArray(offsetPresaClip,7*b);
+        presa.localToWorld(ball3d.position.copy(primoCentro).lerp(secondoCentro,k));
+        qA.fromArray(offsetPresaClip,7*a+3).slerp(qB.fromArray(offsetPresaClip,7*b+3),k);
+        presa.getWorldQuaternion(ball3d.quaternion).multiply(qA);
+      }
+    }
     for(const e of effetti) e.visible=false;
     const R=riprese[s.passo];
     if(R.vista==='tv'){
@@ -573,7 +603,7 @@ export function diagnosticaReplay(){
     durata:count>1?tempi[(testa-1+CAPACITA)%CAPACITA]-tempi[(testa-count+CAPACITA)%CAPACITA]:0,
     durataClip:countClip>1?tempiClip[countClip-1]-tempiClip[0]:0,
     bytes:dati.byteLength+clip.byteLength+attuale.byteLength+matrici.byteLength+matriciDisegno.byteLength+tempi.byteLength+tempiClip.byteLength+
-      metadati.byteLength+metaClip.byteLength+numeri.byteLength+numeriClip.byteLength+posizioni.byteLength+posizioniClip.byteLength+
+      prese.byteLength+preseClip.byteLength+offsetPresa.byteLength+offsetPresaClip.byteLength+metadati.byteLength+metaClip.byteLength+numeri.byteLength+numeriClip.byteLength+posizioni.byteLength+posizioniClip.byteLength+
       puntiPrincipali.byteLength+puntiTiro.byteLength+puntiPalla.byteLength+puntiLinea.byteLength+puntiPorta.byteLength+pallaLinea.byteLength+pallaPorta.byteLength+bersagliUltimi.byteLength+posizioneCameraUltima.byteLength+(nomi.length+nomiClip.length)*8+
       istanze.reduce((n,i)=>n+i.blocchi.reduce((s,b)=>s+b.salvati.byteLength,0),0)+textureCongelate.reduce((n,r)=>n+r.tex.image.width*r.tex.image.height*4,0),
   };

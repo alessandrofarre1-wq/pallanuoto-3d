@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { HL, clamp } from '../costanti.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { updateRig } from './pose.js';
+import { presaDellaPalla } from './presa-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
 import { animateWater, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
@@ -19,6 +20,9 @@ import {inquadraArbitro} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
 import { statoArcade } from '../rigore-arcade.js';
+let ultimoPortatore=null, ultimoRaccordo=null, ultimaPresa=null, tempoUltimaPresa=-Infinity;
+const rotazionePresa=new THREE.Quaternion(), rotazioneRelativa=new THREE.Quaternion();
+const ultimoCentro=new THREE.Vector3(), scartoRilascio=new THREE.Vector3();
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
@@ -73,15 +77,32 @@ export function render(dt,now){
   else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
   const raccordo=ball.raccordoVista;
   if(ball.state==='flight'&&raccordo&&ball.flightT<raccordo.durata){
+    if(ultimoRaccordo!==raccordo){
+      ultimoRaccordo=raccordo;
+      if(ultimoPortatore===ball.shooter&&game.time>=tempoUltimaPresa&&game.time-tempoUltimaPresa<.12&&raccordo.origine){
+        scartoRilascio.fromArray(raccordo.origine).negate().add(ultimoCentro);
+      }else scartoRilascio.set(raccordo.x,raccordo.y,raccordo.z);
+    }
     const u=clamp(ball.flightT/raccordo.durata,0,1),k=1-u*u*(3-2*u);
-    ball3d.position.x+=raccordo.x*k; ball3d.position.y+=raccordo.y*k; ball3d.position.z+=raccordo.z*k;
+    ball3d.position.addScaledVector(scartoRilascio,k);
     by=ball3d.position.y;
   }
+  // Sul tiro di prima la presa può essere ancora in raccordo. Il volo
+  // parte dal centro già mostrato, anche quando il polso si trova più in alto.
+  ultimoPortatore=ball.state==='held'?h:null;
+  if(ultimoPortatore){ultimoCentro.copy(ball3d.position);tempoUltimaPresa=game.time;}
   // palla che tocca l'acqua: evento «palla» (gocce e schiuma in proporzione all'impatto; radente = spruzzo allungato in avanti)
   if(ball.spruzzo){ const S=ball.spruzzo; ball.spruzzo=null; evento('palla',ball.x,0,ball.z,clamp(S.forza/16,0.15,1),ball.vx,ball.vz,!!S.schizzo); }
   prevBY=by;
   aggiornaVisibilita(); updateFoam(dt); aggiornaGocce(dt);
   // rotazione: in aria quella data dal tiro (e dagli urti); in acqua la palla rotola nella direzione in cui scivola; in mano gira poco
+  const presa=presaDellaPalla(ultimoPortatore,ball3d.position);
+  if(presa){
+    presa.getWorldQuaternion(rotazionePresa);
+    if(presa!==ultimaPresa)rotazioneRelativa.copy(rotazionePresa).invert().multiply(ball3d.quaternion);
+    ball3d.quaternion.copy(rotazionePresa).multiply(rotazioneRelativa);
+  }
+  ultimaPresa=presa;
   if(ball.state==='held') _wv.set(0,0,0);
   else if(ball.y<raggioVistaPalla) _wv.set(ball.vz,0,-ball.vx).multiplyScalar(4);
   else _wv.set(ball.wx||0,ball.wy||0,ball.wz||0);
@@ -138,11 +159,13 @@ export function render(dt,now){
 
 function applicaCamera(dt,arcade,AR){
   const visuale=game.state==='menu'?'tv':preferenzeCamera.visuale;
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt});
   // Mantiene pronto il ritorno alla TV anche durante il mirino del rigore.
   const ripartenza=game.state!=='menu' && Math.abs(ball.x)<HL-9.2 ? 1 : 0;
   camLargo+=(ripartenza-camLargo)*Math.min(1,dt*(ripartenza>camLargo?1.6:0.9));
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
+
+  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,
+    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -155,9 +178,10 @@ function applicaCamera(dt,arcade,AR){
     camLook.lerp(_cv.set(AR.gx,RIGORE_VISTA.guarda,0),taglio?1:Math.min(1,dt*5));
     fovVoluta=RIGORE_VISTA.fov*(camera.aspect<1?1.9:1); kFov=taglio?1:Math.min(1,dt*5);
   } else if(quadro){
-    camPos.fromArray(quadro.pos);
-    camLook.fromArray(quadro.look);
-    fovVoluta=quadro.fov; kFov=1;
+    const raccordaTV=visuale==='tv'&&!taglio;
+    camPos.lerp(_cv.fromArray(quadro.pos),raccordaTV?Math.min(1,dt*2.5):1);
+    camLook.lerp(_cv.fromArray(quadro.look),raccordaTV?Math.min(1,dt*3):1);
+    fovVoluta=quadro.fov; kFov=raccordaTV?Math.min(1,dt*2.5):1;
   } else {
     fovVoluta=applicaTV(dt,taglio);
     kFov=taglio?1:Math.min(1,dt*2.5);

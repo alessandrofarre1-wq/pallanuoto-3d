@@ -1,3 +1,14 @@
+## v1.37 — il possesso di Serbia–Croazia
+
+- v1.37. La finta corta di solo polso in precedenza ribaltava il palmo dal cielo verso il fondo anche con il braccio fermo al lato della testa. Ale vedeva soprattutto la palla girare. Nel primo tentativo di correzione la piega diminuiva, ma il palmo puntava ancora 40° a sinistra. Ora il gomito e l’avambraccio orientano la presa verso la porta anche tra due finte; la mano originale flette attorno all’asse delle nocche. Nelle finte ampie la direzione del palmo continua a seguire la posizione raggiunta dalla palla.
+
+- Nel tiro il palmo ripeteva la stessa uscita qualunque fosse il palo scelto. Ora mano e dita accompagnano la mira solo alla fine della frusta e nel primo tratto della chiusura.
+- La prima versione del tiro mirato fissava anche per il computer il palo letto prima della frusta. La lettura iniziale guida la preparazione della mano. La CPU rivaluta il portiere al distacco, come prima della modifica.
+- Il portiere poteva ricevere subito l’annuncio di parata su una palla che finiva ancora in rete. Il contatto fisico resta immediato; l’esito determina parata, gol e reazione del pubblico.
+- L’ordine delle proposte e l’altezza della fila potevano cambiare durante la lettura. I posti touch sono stabili e anche la scorciatoia sceglie la proposta visibile.
+- La finta laterale mostrava il vecchio braccio di muro e la ricezione anticipata tendeva la destra anche per il mancino. Il disegno ora segue la copertura e la mano del ricevente.
+- Il pressing poteva trasferire tocchi già contati a un nuovo portatore o a un diverso controllore. Il conteggio ricomincia per il nuovo duello. La camera TV e la scia distinguono possesso schierato, ripartenza e scatto.
+
 ## v1.36 — gesti del marcatore
 
 Il repertorio della v1.35 attingeva alle sette clip del pacchetto v12 di Ale. Ora comprende anche tre animazioni create sullo stesso scheletro per il primo piano dopo il gol. Lo schiaffo, prima un gesto simultaneo ripetuto a entrambe le mani, ora alterna i due palmi. Il sorriso che restava al massimo per tutta l’esultanza lascia spazio a espressioni legate alle fasi di ciascun gesto. [Rapporto v1.36](versioni/v136-esultanze.md)
@@ -921,3 +932,5 @@ Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniform
 ### v1.29 — repertorio delle finte
 
 La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.
+
+Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il replay non interpola più in coordinate di vasca una palla che è ancora nel palmo. In ripartenza il difensore in un due contro uno aspetta il rientro effettivo del compagno prima di lasciare una delle due linee.

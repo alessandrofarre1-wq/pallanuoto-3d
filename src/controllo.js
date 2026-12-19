@@ -2,11 +2,11 @@
 import { dist } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
-import { inp, inputEpoch, pressed, released } from './input.js';
+import { inp, inputEpoch, pressed, prev, released } from './input.js';
 import { fightOn, girata } from './lotta.js';
 import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './regole.js';
-import { FINTA_RITMO, fintaDi } from './finte.js';
-import { TIRO_COMANDO } from './tiro-comando.js';
+import { fintaDi } from './finte.js';
+import { TIRO_COMANDO, miraComandoZ } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
@@ -102,11 +102,11 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
       const pw=.42;p.chargeT=pw*TIRO_COMANDO.carica;
       // v1.11 (CARICHE): il tempo del dito sul tasto conta nella carica, che dura almeno CARICHE.polso (prima sempre 0,04 s dopo il rilascio)
-      startAct(p,diSchiena(kind)?kind:'polso',Math.max(CARICHE.tocco,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}));
+      startAct(p,diSchiena(kind)?kind:'polso',Math.max(CARICHE.tocco,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}),null,miraComandoZ(aimZ));
     }else{
       const pw=Math.min(1,carica/TIRO_COMANDO.carica);
       const torsione=kind==='shot'&&((p.mira0&&aimZ!==null&&Math.sign(aimZ)!==p.mira0)||inp.sprint);
-      startAct(p,torsione?'torsione':kind,0,()=>doShoot(p,pw,false,aimZ,{torsione}));
+      startAct(p,torsione?'torsione':kind,0,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
     }
     return true;
   }
@@ -121,7 +121,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
       }
     });
     // v0.85: la finta dopo parte a braccio tornato carico più FINTA_RITMO.attesa (prima 0,12 s), come per il computer
-    c.act=p.act;c.prossimaFinta=game.time+Math.max(TIRO_COMANDO.pausaFinta,p.act.wind+p.act.frusta+p.act.recupero+FINTA_RITMO.attesa);
+    c.act=p.act;c.prossimaFinta=p.fintaPronto;
     p.charging=true;p.chargeT=carica;
   }
   return true;
@@ -157,7 +157,15 @@ export function humanControl(p,dt){
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
   if(pressed('desktopPass')&&hasBall&&!p.excluded&&game.state==='play'&&!game.penalty) desktopPass={p,possT:game.possT,epoch:inputEpoch};
-  if(released('desktopPass')&&desktopPass?.p===p){ passa=true; desktopPass=null; }
+  if(released('desktopPass')&&desktopPass?.p===p){
+    // D e le frecce possono essere rilasciati nello stesso fotogramma. In
+    // quel caso vale la direzione appena vista; D da fermo resta assistito.
+    if(ix===0&&iz===0&&Math.hypot(prev.schermoX,prev.schermoY)>=.3){
+      direzioneSulCampo(camera,prev.schermoX,prev.schermoY,desktopPass);
+      ix=desktopPass.x;iz=desktopPass.z;
+    }
+    passa=true; desktopPass=null;
+  }
   if(hasBall&&passaggioRicezione?.ricevuta){
     const c=passaggioRicezione;passaggioRicezione=null;
     // Un nuovo tocco punta con la direzione attuale; altrimenti resta quella
@@ -226,7 +234,7 @@ export function humanControl(p,dt){
       return; }
     if(lob&&!p.isGK){ pendingQuick=null; palombella(p,aimZ); return; }
     // tiro al volo: TIRO tenuto premuto mentre il passaggio era in volo → si tira appena arriva la palla
-    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; startAct(p,shotKind(p),0.03,()=>doShoot(p,0.62,false,aimZ,{volo:true})); return; }
+    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; startAct(p,shotKind(p),0.03,()=>doShoot(p,0.62,false,aimZ,{volo:true}),null,miraComandoZ(aimZ)); return; }
     p.voloPronto=false;
 
   } else {
