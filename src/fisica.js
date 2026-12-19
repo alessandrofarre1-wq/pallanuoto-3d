@@ -229,6 +229,13 @@ function lineaDiPorta(px,py=ball.y,pz=ball.z){
   return null;
 }
 // presa del passaggio: distanza massima dal corpo e altezza massima della palla (PRESA in taratura.js)
+// v1.34: la palla in volo va verso la porta attaccata da «t» e passerebbe la linea tra i pali e sotto la traversa
+function versoLaRete(t){
+  const gx=goalX(t), vx=ball.vx*t.dir; if(vx<=0.05) return false;
+  const tt=(gx-ball.x)*t.dir/vx; if(tt<0||tt>1.5) return false;
+  const z=ball.z+ball.vz*tt, y=ball.y+ball.vy*tt-4.9*tt*tt;
+  return Math.abs(z)<GW+0.1&&y<GH+0.1;
+}
 function distSegmento(x,z,ax,az,bx,bz){ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz; const u=L2>1e-9?clamp(((x-ax)*dx+(z-az)*dz)/L2,0,1):0; return Math.hypot(x-ax-u*dx,z-az-u*dz); }
 // finta e portiere: dritta = para un quarto in meno (come prima); di lato (v0.59) = para molto meno sul lato opposto, un po' di più
 // sullo stesso lato
@@ -496,6 +503,12 @@ export function updateBall(dt){
         if(ball.kind==='pass' && p===ball.target && ball.flightT>0.15 && ball.y<PRESA.alto && distSegmento(p.x,p.z,px,pz,ball.x,ball.z)<(p.isGK?PRESA.portiere:PRESA.raggio)){
           ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
           const ab=ball.anticipoBattuto; giveBall(p); if(ab) anticipoBattuto(ab,p); return; }
+        // v1.34 (RESPINTA): la respinta in volo (portiere, legni, muro) si prende quando passa a portata di mano, da tutte e due le
+        // squadre; prima la poteva prendere solo la difesa (intercetto) e l'attacco doveva aspettare che cadesse in acqua
+        // (l'attaccante non ferma una palla che sta entrando in porta: palo o respinta che va dentro restano gol)
+        if(ball.kind==='rebound'&&ball.afterShot&&!p.isGK&&ball.pickupCD<=0&&game.time>=p.stunUntil&&ball.y<PRESA.alto&&
+          !(p.team===ball.shooter?.team&&versoLaRete(p.team))&&distSegmento(p.x,p.z,px,pz,ball.x,ball.z)<PRESA.raggio){
+          ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time}; giveBall(p); return; }
       }
     }
     // acqua (palla.js calcola le forze; qui solo la regola): la palla che esce dall'acqua dopo averla toccata ha fatto uno

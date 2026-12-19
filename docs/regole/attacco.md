@@ -22,6 +22,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
   palo tira dopo 0,2 s, anche con il marcatore vicino, prima degli schemi; non se è contrastato, con il tiro libero dentro i 6 m, in
   superiorità o nell'1 contro 0. Prova `npm run attacco-parita`, sonda `strumenti/sonda-decisioni-attacco.mjs`.
+- Sulla respinta e tap-in v1.34 (Ale, 18/12: «Portiere: seconda parata e uscite. Tiri nuovi: tap-in»; `RESPINTA`, `vaSullaRespinta`
+  e `sullaRespinta` in `ia.js`, presa in volo in `fisica.js`, `o.tapIn` in `doShoot`). Sul tiro i due attaccanti più vicini alla porta
+  entro 4,5 m (non chi tira, non il giocatore di Ale) vanno davanti alla porta a 1,6 m dalla linea, dal loro lato, finché la palla
+  resta vagante (al massimo 2,5 s). La respinta in volo (portiere, legni, muro) la prende chi le passa a portata di mano, di tutte e
+  due le squadre (prima solo la difesa); l'attaccante non ferma la palla che sta entrando in porta. Chi riprende la respinta entro
+  4,5 m con una linea verso un palo tira subito (dopo 0,1 s, entro 0,8 s), anche il centroboa e anche marcato; entro 2,2 m è un
+  tap-in: tocco di polso in 0,04 s verso il lato lontano dal portiere, senza forza (10-12 m/s), senza quadrella né rimbalzo. Il tiro
+  al volo entro 2,2 m (anche il giocatore di Ale con TIRO toccato o tenuto mentre la respinta o il passaggio arrivano) è un tap-in.
+  Prova `npm run sotto-porta`, sonda `strumenti/sonda-respinte.mjs`.
 - Giro prima del tiro v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare e
   questa cosa non va bene»; `GIRO_TIRO`, `GIRO_BACINO_VISTA`): il tiro diretto (computer, al volo, rigore del computer) parte dalla posa
   caricata come la tenuta di TIRO, senza ripercorrere nella carica il prefisso registrato; la posa registrata entra in tutta la carica

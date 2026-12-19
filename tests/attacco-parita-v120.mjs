@@ -143,8 +143,13 @@ try{
   await A.pg.close();
 
   // ── PARTITA CONTRO L'«ALE SIMULATO» CHE PRESSA E CONTRASTA ─────────────────────────────────────────────────────────────────────
-  const Bp=await pagina(57);
-  const durata=process.argv.includes('--prima-meta')?2*480:600;
+  // v1.34: due partite (semi 57 e 58) invece di una. Su una sola partita di 10 minuti la quota dei passaggi al centroboa cambiava
+  // con il caso tra il 6,7% e il 12,5% (cinque semi su main v1.35 e sulla v1.34, tre su una variante): una soglia all'8% su un seme
+  // solo cadeva per qualunque cambiamento del gioco. Le soglie restano le stesse; palle tenute, passaggi e pressing si controllano
+  // in ogni partita, le quote sulle due insieme.
+  const durata=process.argv.includes('--prima-meta')?2*480:600, parti=[];
+  for(const seme of [57,58]){
+  const Bp=await pagina(seme);
   const partita=await Bp.pg.evaluate(async secondi=>{
     const [E0,R,S,I,SC,SCH,DC]=await Promise.all(['entrate','regole','stato','input','grafica/scena','schemi','difesa-cambi'].map(n=>import('/src/'+n+'.js')));
     const posto=p=>SCH.numeroPosizione(E0.postoAttacco(p))??0;
@@ -194,19 +199,25 @@ try{
     return {giocati,tenute,passaggi,vicino:conT?vicinoT/conT:0,tocchi,gol:H.teams.map(t=>t.score)};
   },durata);
   assert.ok(partita.giocati>=durata-1e-7,'raggiunta la durata prevista sul cronometro di gara');
-  const T=partita.tenute,P=partita.passaggi,max=Math.max(...T.map(x=>x.durata));
-  const pingpong=P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
-  const centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
-  const lunghe=T.filter(x=>x.durata>5);
-  console.log(`partita (seme 57): ${partita.giocati.toFixed(1)} s effettivi; Ale simulato addosso il ${(partita.vicino*100).toFixed(0)}% del tempo, ${partita.tocchi} contrasti; ${T.length} palle tenute (massimo ${max} s, oltre 5 s ${lunghe.length}: ${lunghe.map(x=>'pos '+x.posto+' '+x.durata+' s').join(', ')}); ${P.length} passaggi: 1-2/4-5 ${pingpong}, al centroboa ${centro}, a chi è appena entrato lontano ${lontani.length}; gol ${partita.gol.join('-')}`);
-  assert.ok(partita.tocchi>=50&&partita.vicino>.4,'l\'Ale simulato pressa davvero');
+  assert.deepEqual(Bp.errori,[]);
+  await Bp.pg.close();
+  parti.push({seme,...partita});
+  }
+  const ping=P=>P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
+  for(const x of parti){
+    const T=x.tenute,P=x.passaggi,max=Math.max(...T.map(y=>y.durata)),lunghe=T.filter(y=>y.durata>5);
+    console.log(`partita (seme ${x.seme}): ${x.giocati.toFixed(1)} s effettivi; Ale simulato addosso il ${(x.vicino*100).toFixed(0)}% del tempo, ${x.tocchi} contrasti; ${T.length} palle tenute (massimo ${max} s, oltre 5 s ${lunghe.length}: ${lunghe.map(y=>'pos '+y.posto+' '+y.durata+' s').join(', ')}); ${P.length} passaggi: 1-2/4-5 ${ping(P)}, al centroboa ${P.filter(y=>y.a===6).length}, a chi è appena entrato lontano ${P.filter(y=>y.lontano).length}; gol ${x.gol.join('-')}`);
+    assert.ok(x.tocchi>=50&&x.vicino>.4,`seme ${x.seme}: l'Ale simulato pressa davvero`);
+    assert.ok(T.length>=50&&P.length>=40,`seme ${x.seme}: abbastanza palle e passaggi da misurare`);
+  }
   // soglie dalla misura (10 minuti, seme 57): 82 palle tenute, massimo 4,35 s; 61 passaggi, 17 tra 1-2 e 4-5 (28%), 10 al centroboa.
   // Prima della v1.20, con la sonda (4 partite contro lo stesso pressing): massimo 16,2 s, 1-2/4-5 il 53%, al centroboa il 7%.
-  assert.ok(T.length>=50&&P.length>=40,'abbastanza palle e passaggi da misurare');
+  const T=parti.flatMap(x=>x.tenute),P=parti.flatMap(x=>x.passaggi),max=Math.max(...T.map(x=>x.durata));
+  const pingpong=ping(P),centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
+  console.log(`due partite insieme: ${T.length} palle tenute (massimo ${max} s); ${P.length} passaggi: 1-2/4-5 ${pingpong} (${(100*pingpong/P.length).toFixed(1)}%), al centroboa ${centro} (${(100*centro/P.length).toFixed(1)}%)`);
   assert.ok(max<=5.5,`nessuna palla tenuta oltre 5,5 s (massimo ${max} s)`);
   assert.ok(pingpong/P.length<.36,`passaggi 1-2/4-5 sotto il 36% (${pingpong} su ${P.length})`);
   assert.ok(centro/P.length>=.08,`almeno l'8% dei passaggi al centroboa (${centro} su ${P.length})`);
   assert.equal(lontani.length,0,'nessun passaggio a chi è appena entrato ed è ancora lontano dalla porta');
-  assert.deepEqual(Bp.errori,[]);
   console.log('PASS attacco in parità v1.20: tiro sotto porta, centroboa che scarica, portatore che si muove, partita contro il pressing');
 }finally{await browser.close();await server.close();}

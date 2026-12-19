@@ -6,7 +6,7 @@ import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
-import { FINTA_DIETRO, PASSAGGI_SCOPO, RITMO_ATTACCO } from './taratura.js';
+import { FINTA_DIETRO, PASSAGGI_SCOPO, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
@@ -503,17 +503,21 @@ export function doShoot(p,power,lob,aimZ,o){
   o=o||{};
   const tipoAzione=tipoDiTiro(p,ball);
   const t=p.team, gx=goalX(t), gk=other(t).players[0];
+  // TAP-IN (v1.34, RESPINTA): vicinissimo alla porta, sulla respinta ripresa o al volo, la palla si tocca subito verso la porta,
+  // lontano dal portiere: senza quadrella né rimbalzo e senza forza (metà della velocità massima, 10-12 m/s invece di 17-25)
+  o.tapIn=!lob&&!o.mira&&game.penalty!==p&&Math.hypot(gx-p.x,p.z)<RESPINTA.tapIn&&(!!o.tapIn||!!o.volo||game.time-(p.daRespinta??-9)<RESPINTA.finestra);
+  if(o.tapIn) power=0;
   // La quadrella resta dentro l'ingombro utile della porta prima dell'errore
   // personale; la direzione manuale conserva la stessa scala e priorità.
   // Su rigore la potenza non impone sempre la stessa quadrella alta: restano
   // disponibili bersagli bassi e alti, con la medesima velocità e precisione.
-  const forte=game.penalty!==p&&!lob&&power>=T.forteDa&&!o.speciale&&!o.polso&&!o.torsione;
+  const forte=game.penalty!==p&&!lob&&power>=T.forteDa&&!o.speciale&&!o.polso&&!o.torsione&&!o.tapIn;
   // o.mira (v1.18, rigore arcade): punto già deciso sulla linea di porta, errore compreso (l'anello del mirino, rigore-arcade.js)
   let az = o.mira ? o.mira.z : aimZ!=null ? clamp(aimZ*1.28,-1.28,1.28) : -Math.sign(gk.z||(rnd()-0.5))*(forte?T.quadrellaZ+rnd()*T.quadrellaLarghezza:0.85+rnd()*0.38);
   let ay = o.mira ? o.mira.y : lob ? 0.55 : forte?T.quadrellaY+rnd()*T.quadrellaAltezza:0.15+rnd()*0.55;
   // TIRO BASSO CHE RIMBALZA (Berlino 2018: in parità i tiri bassi e quelli che toccano l'acqua davanti alla porta rendono di più;
   // il tiro alto senza rimbalzo segna il 31%): il computer lo sceglie una volta su cinque nei tiri classici in parità
-  if(!lob&&aimZ==null&&!o.speciale&&!game.penalty&&!manUp(p.team)&&rnd()<0.2) { ay=P.raggioUrti-T.rimbalzoImmersione; o.rimbalzo=true; }
+  if(!lob&&aimZ==null&&!o.speciale&&!o.tapIn&&!game.penalty&&!manUp(p.team)&&rnd()<0.2) { ay=P.raggioUrti-T.rimbalzoImmersione; o.rimbalzo=true; }
   else if(o.rimbalzo&&!lob)ay=P.raggioUrti-T.rimbalzoImmersione;
   const d=Math.hypot(gx-p.x,az-p.z);
   let press=99; for(const o of other(t).players){ if(!o.excluded&&!o.isGK&&game.time>=o.stunUntil) press=Math.min(press,dist(o,p)); }
@@ -541,7 +545,7 @@ export function doShoot(p,power,lob,aimZ,o){
   const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);
   const spd = vMax*(0.5+0.5*power)*(0.75+0.25*p.stamina)*(o.torsione?0.92:1);
   const origine=p.ballW?{x:p.ballW[0],y:Math.max(0.3,p.ballW[1]),z:p.ballW[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
-  const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione;
+  const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione && !o.tapIn;      // v1.34: il tap-in non è un tiro teso
   const tiroTeso=gestoOrdinario && !o.rimbalzo;
   const inAzione=p.act && ball.holder===p && !p.freeThrow && !p.isGK && !gk.excluded;
   let variante=null,lettura=null;
@@ -590,13 +594,13 @@ export function doShoot(p,power,lob,aimZ,o){
   ball.gkVz0=gk.vz; ball.rimbalzo=profilo.rimbalzo;      // portiere ancora in movimento di lato al momento del tiro (Berlino 2018)
   // sorpresa per portiere e muro: il polso parte senza caricare (ancora di più dopo una finta); con la torsione il portiere
   // si sposta verso il primo palo e la palla va sull'altro
-  ball.sorpresa = o.polso ? (o.dopoFinta?0.26:0.15) : o.torsione ? 0.08 : o.volo ? 0.06 : o.speciale==='schizzo' ? 0.14 : o.speciale==='colonnello' ? 0.1 : 0;
+  ball.sorpresa = o.tapIn ? 0.1 : o.polso ? (o.dopoFinta?0.26:0.15) : o.torsione ? 0.08 : o.volo ? 0.06 : o.speciale==='schizzo' ? 0.14 : o.speciale==='colonnello' ? 0.1 : 0;
   // FIRMA (v0.55, finte.js): la finta personale chiusa con il suo seguito tipico spiazza un po' di più portiere e muro
-  { const seguito=lob?'lob':o.polso?'polso':o.volo||o.speciale?null:'shot'; ball.firma=!!seguito&&firma(p,seguito); if(ball.firma){ ball.sorpresa+=FIRMA.sorpresa; p.ultimaFintaT=-9; } }
+  { const seguito=lob?'lob':o.tapIn?null:o.polso?'polso':o.volo||o.speciale?null:'shot'; ball.firma=!!seguito&&firma(p,seguito); if(ball.firma){ ball.sorpresa+=FIRMA.sorpresa; p.ultimaFintaT=-9; } }
   ball.elevazione=elev;
   // per il portiere: tiro da lontano o da poco angolo = più tempo e meno porta; tiro "da fermo" con tutti piazzati = facile da
   // leggere; tiro subito dopo un cambio di lato della palla = portiere ancora in viaggio
-  registraTiroReplay(p,{tipo:o.speciale||tipo,distanza:dPorta,rigore:ball.rigore});
+  registraTiroReplay(p,{tipo:o.tapIn?'tapin':o.speciale||tipo,distanza:dPorta,rigore:ball.rigore});
   ball.distTiro=dPorta; ball.angoloTiro=Math.abs(gx-p.x)/Math.max(0.5,dPorta); ball.marcato=q.marcato; ball.liberato=q.liberato;
   ball.dopoCambio=q.dopoCambio; ball.daFermo=q.daFermo&&!o.polso&&!o.torsione;
   if(o.torsione) ball.gkZ0-=Math.sign(az||1)*0.4;

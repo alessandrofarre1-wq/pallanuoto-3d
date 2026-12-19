@@ -1,3 +1,14 @@
+## v1.34 — sotto porta: respinta, seconda parata, tap-in (Ale, 18/12)
+
+- Sul tiro gli attaccanti restavano ai loro posti → i due più vicini alla porta entro 4,5 m vanno davanti alla porta per la
+  respinta (`RESPINTA`, `vaSullaRespinta`).
+- La respinta in volo la poteva prendere solo la difesa (intercetto); l'attacco aspettava che cadesse in acqua → la prende chi le
+  passa a portata di mano, di tutte e due le squadre, tranne l'attaccante sulla palla che sta entrando in porta.
+- Il portiere usciva sulla palla vagante ogni volta che era il più vicino della sua squadra entro 6,5 m → esce solo se arriva prima
+  dell'attaccante più vicino (0,4 m di margine), se no resta in porta per la seconda parata.
+- Chi riprendeva la respinta sotto porta ripartiva con la costruzione (il centroboa escluso dal tiro immediato) → tira subito con una
+  linea verso un palo; entro 2,2 m è un tap-in senza forza verso il lato lontano dal portiere (`sullaRespinta`, `o.tapIn`).
+
 ## v1.35 — tiro sotto braccio, controtempo ed esultanze secondo il gol
 
 - Prima l'identità del marcatore e il numero del gol bastavano a scegliere fra tutte e sette le esultanze. Ora il punteggio dopo la rete e il tempo residuo determinano il repertorio. Le due clip del portiere accantonate nella v1.04 entrano nei pareggi e nei sorpassi degli ultimi 30 s del quarto tempo.

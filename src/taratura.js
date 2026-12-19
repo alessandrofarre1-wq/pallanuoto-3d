@@ -173,6 +173,20 @@ export const SBLOCCO=Object.freeze({ muovi:1.2, metri:2.2, appoggio:2.8, forza:2
 // partiva a 0,18 s); senza linea libera passa come prima. Non con l'uomo in più (lo schema), non il centroboa (lotta e girata), non con
 // il tiro libero dentro i 6 m (regolamento). Stime.
 export const SOTTO_PORTA=Object.freeze({ distanza:5, angolo:0.45, corridoio:0.6, reazione:0.2 });
+// SULLA RESPINTA E TAP-IN (v1.34, Ale 18/12: «Portiere: seconda parata e uscite. Tiri nuovi: tap-in»; sonda strumenti/sonda-respinte.mjs,
+// 8 partite tra computer: 251 respinte del portiere, l'attacco riprendeva la palla 33 volte, dopo 1,7 s, e le seconde conclusioni
+// entro 3 s erano 4; i tiratori che seguono il tiro non c'erano e la respinta in volo la poteva prendere solo la difesa).
+// - Sul tiro i «quanti» attaccanti più vicini alla porta entro «raggio» m (non chi tira, non il giocatore di Ale) vanno sulla respinta:
+//   a «davanti» m dalla linea di porta, dal loro lato entro «lato» m dal centro, finché la palla resta vagante (al massimo «durata» s).
+// - La respinta in volo si prende a portata di mano (PRESA.raggio) da tutte e due le squadre, non più solo dalla difesa.
+// - Chi riprende la respinta entro «tiro» m dalla porta tira subito (dopo «reazione» s, entro «finestra» s) se ha una linea verso un
+//   palo (corridoio «corridoio» m), anche il centroboa; entro «tapIn» m è un tap-in: tocco subito verso la porta (CARICHE.tocco),
+//   senza forza (metà della velocità massima: 10-12 m/s), lontano dal portiere. Anche il tiro al volo entro «tapIn» m è un tap-in.
+// - Il portiere va sulla palla vagante solo se ci arriva prima dell'attaccante più vicino («portiere» m di margine); se no resta in porta
+//   per la seconda parata (prima andava sempre, se era il più vicino della sua squadra entro 6,5 m).
+// Misure tattiche del gioco (stime), non regolamento.
+export const RESPINTA=Object.freeze({ raggio:4.5, quanti:2, davanti:1.6, lato:1.4, durata:2.5, tiro:4.5, reazione:0.1, finestra:0.8,
+  corridoio:0.45, tapIn:2.2, portiere:0.4 });
 export const MOVIMENTI_ATTACCO=Object.freeze({ bloccoVicino:1.15, bloccoDurata:3.2, bloccoSosta:0.6,
   bloccoScarto:1.35, bloccoArrivo:.3, bloccoLatoMin:1, uscitaDurata:2.2, uscitaProfondita:4.15, uscitaLato:3.1, spazioCentro:1.25,
   preparaBlocco:3.2, preparaBloccoMetri:6, riprovaUscita:.2, usciteAlternative:[[5,3.8],[4.3,4.8],[3.8,3.4]] });
