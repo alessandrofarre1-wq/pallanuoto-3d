@@ -94,7 +94,7 @@ function seguiMetaCampo(r,game,ball,fase,dt,nuova){
 // La TV tiene porta e appoggi nella stessa diagonale dal momento in cui
 // l’attacco ha guadagnato la metà campo. Il passaggio indietro al compagno
 // arretrato appartiene ancora allo stesso attacco, anche durante il volo.
-function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
+function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch){
   const t=game.possTeam;
   if(!t||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
     r.latoTV=0;
@@ -111,7 +111,11 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
 
   const far=piccolo?1.1:1, cx=t.dir*(HL-6), cz=1.9*far;
   const cy=(.35+2.35*segnale)*far, dx=-.35*cx, dz=9.8*far;
-  const orizz=Math.hypot(dx,dz), dy=(10-segnale)*far-cy, distanza=Math.hypot(orizz,dy);
+  const orizz=Math.hypot(dx,dz);
+  // Dal bordo più basso le due ali occupano meno altezza sul telefono.
+  // Si può tenere il primo piano sopra i comandi conservando la scala delle calotte.
+  const dy=touch&&piccolo?orizz*Math.tan((32-2*segnale)*RAD):(10-segnale)*far-cy;
+  const distanza=Math.hypot(orizz,dy);
   const q=r.quadro;
   q.fase='attacco';q.fov=40+2*segnale;
   const tangente=Math.tan(q.fov*RAD/2);
@@ -134,12 +138,12 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
 
 // L'unico stato scritto è quello della camera. Le squadre mantengono le
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
-export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0}){
+export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0,touch=false}){
   const nuova=r.modo!==modo||game.time<r.tempo;
   r.tempo=game.time; r.modo=modo;
   if(modo==='tv'){
     if(nuova)r.latoTV=0;
-    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale);
+    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch);
   }
   if(modo!=='regia'&&modo!=='porta'&&modo!=='arena')return null;
   if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length)

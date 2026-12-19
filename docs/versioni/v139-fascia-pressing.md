@@ -1,0 +1,7 @@
+# v1.39 — Palla sulla fascia e consegne in pressing
+Su telefono in orizzontale, la TV e la ripresa laterale della regia tengono conto di schemi, CAMBI e comandi di gioco. La camera accompagna portatore e ricevente e conserva la porta nell’attacco schierato.
+Nello stesso possesso Serbia–Croazia a 844×390 la palla passa da dietro CAMBI a 34 px sopra gli schemi, con entrambi i pali visibili. Sull’altra porta a 667×375 il margine è di 28 px. Il fotogramma a 844×390 passa da 71 a 73 chiamate di disegno e da 144.954 a 145.310 triangoli, con 14 corpi.
+Nel pressing umano, quando da almeno 0,25 s copri il portatore dal lato della porta e hai lasciato il precedente uomo, il vecchio marcatore prende in consegna quell’avversario. Un aiuto automatico richiede una minaccia concreta e la possibilità di recuperare il proprio uomo.
+Dallo scatto del secondo tempo abbiamo misurato i secondi con almeno due serbi sul portatore, compreso quello guidato, e un croato libero entro 8 m. Nei tre avvii la durata passa da 2,90 a 0 s, da 0,28 a 0 s e da 2,13 a 1,28 s. Nel primo, a 2:54,5 la distanza di Žuvela dal difensore più vicino scende da 2,16 a 0,83 m.
+Le prove comprendono scatto guidato, 26 situazioni difensive nei due versi, 5.152 proiezioni di camera e mira touch su passaggi e tiri.
+[Confronto della camera, lavagna del pressing e condizioni di prova](../verifiche/v139/README.md). Le dimensioni dello schermo sono emulate. Il giudizio al pollice e la copertura in altre partite richiedono gioco sul telefono.

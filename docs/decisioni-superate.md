@@ -1,3 +1,9 @@
+## v1.39 — Palla sulla fascia e pressing guidato
+
+La visuale laterale verificava se la palla restava nel campo della camera anche quando sul telefono quel punto era coperto da CAMBI o dagli schemi. La ripresa considera ora la posizione dei comandi visibili e lo spazio necessario per testa, palla e ricezione.
+
+Nel pressing guidato il vecchio marcatore poteva continuare a seguire il portatore anche quando il difensore mosso con la levetta lo aveva già preso. Questa presa, se mantenuta dal lato della porta, consente una consegna reciproca. Il compagno raggiunge a nuoto il nuovo uomo.
+
 ## v1.38 — La scelta dopo la finta
 
 Nella combinazione di finta e carica il seguito era già un tiro. Ora la CPU può servire la boa se questa ha preso posizione; rilegge la linea mentre la palla è ancora in mano. Sul telefono il rilascio del pollice partito da TIRO teneva conto soltanto del tasto iniziale. Si può ora rilasciare quel dito su PASSA mantenendo la mira con l’altro pollice.

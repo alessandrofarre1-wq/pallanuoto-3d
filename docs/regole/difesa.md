@@ -4,8 +4,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUD
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
 ## Difesa
-- Coordinamento v0.93 (`difesa-coordinata.js`, prova `npm run difesa-coordinata`): consegne a coppie anche vicino alla porta e senza `cut`; valutare entrambi i nuovi uomini, non solo il compagno più vicino al primo pericolo. Marcatore superato/lontano, guadagno reale e seconda minaccia copribile; permanenza 2,5 s. Non cambiare consegne di `ctrl`, né in entrata né in uscita; riservati anche il raddoppiante manuale e chi rallenta il portatore. Coordinate del corpo conservate; riferimento alla nuova identità aggiornato, niente inseguimento del vecchio bersaglio.
-- Un solo aiuto automatico di squadra, senza sommarlo a raddoppio manuale o copertura del cambio volante. Non sottrarre il marcatore alla boa o al portatore; un compagno semplicemente vicino non è una consegna. Concedere solo il perimetro lontano/lasciato dalla zona o, su pericolo urgente, l’ala larga sul lato debole. Usare anche la distanza reale dalla porta. Bersaglio ricalcolato sulle posizioni attuali durante il fallo ordinario; schema pressing/zona/M selezionato conservato.
+- Coordinamento v0.93 (`difesa-coordinata.js`, prova `npm run difesa-coordinata`): consegne a coppie anche vicino alla porta e senza `cut`; valutare entrambi i nuovi uomini, non solo il compagno più vicino al primo pericolo. Marcatore superato/lontano, guadagno reale e seconda minaccia copribile; permanenza 2,5 s. La consegna del controllato resta riservata, salvo la presa effettiva del portatore nel pressing guidato descritta sotto. Sono riservati anche il raddoppiante manuale e chi rallenta il portatore. Coordinate del corpo conservate; riferimento alla nuova identità aggiornato, niente inseguimento del vecchio bersaglio.
+- Un solo aiuto automatico di squadra, senza sommarlo a raddoppio manuale o copertura del cambio volante. Non sottrarre il marcatore alla boa o al portatore; un compagno semplicemente vicino non è una consegna. La zona e il computer possono concedere il perimetro lontano o, su pericolo urgente, l’ala larga sul lato debole. Il pressing della squadra guidata richiede invece che il difensore conservi la copertura del proprio uomo. Usare anche la distanza reale dalla porta. Bersaglio ricalcolato sulle posizioni attuali durante il fallo ordinario; schema pressing/zona/M selezionato conservato.
 - Movimento difensivo v0.93: rientro e M dal posto dell’avversario assegnato, non dal vecchio indice del difensore. Uscente escluso dal rallentamento, incarico mantenuto brevemente se resta utile. Chi segue un avversario che nuota verso la porta usa il nuoto pieno anche a bersaglio vicino, e recupera in sprint se superato; nessun aumento di velocità. Nei movimenti tranquilli resta lo scivolamento.
 - Marcatura che anticipa (v1.30, Ale 18/12: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi
   ... se un giocatore in posizione 1 riceve la palla i difensori non devono andargli dietro in scia ma devono tagliare rispetto alla
@@ -28,10 +28,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   `npm run difesa-numeri`): quando dal centro esce un non specialista marcato dal difensore più forte ed entra il centroboa vero
   marcato da uno più debole (almeno 6 punti di Difesa in meno), la difesa lo legge dal nuoto dei due attaccanti, non dalle intenzioni
   dell'attacco. Se il forte è ancora entro 2,4 m da chi entra (e il debole entro 3,6 m da chi esce) i due si scambiano gli uomini; se
-  è tardi niente scambio: il forte aiuta sul centro a M per 1,6 s, appena il suo uomo è uscito oltre i 5 m dalla porta (mai lasciato
+  è tardi niente scambio: il forte può aiutare sul centro a M per 1,6 s, appena il suo uomo è uscito oltre i 5 m dalla porta. Nel pressing guidato vale anche il limite di recupero del proprio uomo (mai lasciato
   libero sotto porta). Su un taglio qualunque o sull'uscita del centroboa vero il marcatore della boa non la lascia.
 - Centroboa battuto (v1.26, punto 06; `DIFESA_COORDINATA.sottoPorta/esternoUrgente/vicinoPalla`): chi ha battuto il suo uomo a meno
-  di 4 m dalla porta riceve il raddoppio anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
+  di 4 m dalla porta, con la zona o contro la difesa del computer, può ricevere il raddoppio anche da chi marca un tiratore oltre 6,5 m (di solito il punto), purché quello non abbia la
   palla né sia entro 4 m da lei: meglio concedere un tiro da fuori. Solo contro l'attacco schierato: mentre l'attacco arriva in
   ripartenza il punto sta ancora nuotando verso il suo posto e non si lascia. Prima aiutava solo chi marcava un uomo oltre 7,5 m, quindi quasi
   mai il punto (a 7 m): nella sonda il centroboa restava libero sotto porta, con il marcatore dietro, per il 6% del tempo schierato.
@@ -56,3 +56,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 I tre tocchi ravvicinati devono riferirsi al medesimo duello. Si ricomincia a contarli alla ricezione di un altro portatore, dopo un fischio e al passaggio di controllo fra utente e IA. La difesa automatica aspetta la battuta del libero e il difensore che arretra completa il proprio movimento. Restano applicabili il disturbo manuale della battuta e le sue sanzioni.
 
 Se un solo difensore deve contenere due attaccanti su corsie distinte, resta sull'interno. Quando il secondo rientrante copre davvero un avversario, il primo può chiudere sull'altro. Vale anche sulle diagonali lunghe: se un compagno è già dalla parte della porta e vicino al portatore, il difensore vicino al ricevitore ne protegge la corsia. La scelta rispetta la posizione fisica e il giocatore comandato.
+
+
+## Pressing della squadra guidata nella v1.39
+
+Quando il difensore comandato resta sul portatore avversario per almeno 0,25 s, entro 1,55 m e dal lato della porta (tolleranza longitudinale 0,35 m), può far propria la marcatura. Se il suo precedente uomo è ormai oltre 2 m, il vecchio marcatore del portatore nuota a coprirlo. Se è ancora lontano, un altro compagno meglio piazzato può rilevarlo alla lettura successiva, purché il primo possa coprire il nuovo uomo. Un incrocio breve, un tiro libero e un raddoppio comandato preservano le consegne. In rientro, il controllato già sul portatore può anche rallentarlo, liberando un compagno per l’altra corsia.
+
+In pressing guidato, la sola possibilità di un passaggio alla boa non fa partire un aiuto automatico. Se un attaccante ha superato la marcatura, oppure il falso centro è stato letto tardi, il compagno può chiudere se resta dal lato della porta e a distanza di recupero (2 m) dal proprio avversario sia all’inizio sia al punto di arrivo. Un avversario che taglia mantiene il suo marcatore. La zona, la zona a M, la copertura dei cambi volanti e il comando di raddoppio conservano le proprie regole.
+
+La prova `npm run pressing-giocatore` ripete lo scatto del secondo periodo Serbia–Croazia e verifica consegne, aiuti e ricezione dopo un passaggio nei due versi del campo.
