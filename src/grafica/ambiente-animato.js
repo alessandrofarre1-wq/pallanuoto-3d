@@ -4,9 +4,15 @@ import {creaPubblico3D} from './pubblico-3d.js';
 import {qualitaVisiva} from './qualita.js';
 import {creaArbitro} from './arbitro.js';
 import {ascoltatori} from '../cronaca.js';
+import {apriAttesaTribuna,chiudiAttesaTribuna} from '../audio.js';
+import {creaAttesaTribuna} from '../attesa-tribuna.js';
 import {ball,game,teams} from '../stato.js';
 let folla=null,arbitro=null;
 export let ambientePronto=false;
+const osservaAttesa=creaAttesaTribuna(p=>{
+  if(folla.attesa(p))apriAttesaTribuna();
+  else chiudiAttesaTribuna();
+});
 export async function preparaAmbienteAnimato(scene){
   const base=import.meta.env.BASE_URL+'modelli/';
   const [dati,gltf,refOriginale]=await Promise.all([
@@ -24,11 +30,17 @@ export async function preparaAmbienteAnimato(scene){
   folla=creaPubblico3D(scene,dati,caricati);let geometriaRef;
   refOriginale.scene.traverse(o=>{if(o.isMesh)geometriaRef=o.geometry;});
   arbitro=creaArbitro(scene,gltf,geometriaRef);
-  ascoltatori.push((tipo,testo,n)=>{folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);});
+  ascoltatori.push((tipo,testo,n)=>{
+    if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
+    folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)chiudiAttesaTribuna();});
   ambientePronto=true;
 }
 export function aggiornaAmbienteAnimato(dt){
-  if(!ambientePronto||game.state==='paused')return;
+  if(!ambientePronto)return;
+  osservaAttesa(game,ball);
+  if(game.state==='paused')return;
   folla.aggiorna(dt);arbitro.aggiorna(dt,{game,ball,teams});
 }
 export function diagnosiAmbiente(){return {pronto:ambientePronto,folla:folla?.diagnosi(),arbitro:arbitro?.diagnosi()};}

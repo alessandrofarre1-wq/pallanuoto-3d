@@ -24,3 +24,5 @@ Ale (10/12): «Studia meglio la posizione del portiere tra mani basse e alte (è
 ## Deviazione ancora in gioco nella v1.37
 
 La presa chiude subito il tiro. Sulla deviazione si conserva il portiere autore del contatto fino al recupero, all’uscita o alla fine dell’azione. Se la stessa palla entra, si registra il gol. Negli altri casi si unificano il conteggio e l’annuncio della parata, anche prima di un secondo tiro. Il muro di un uomo di movimento conserva il proprio significato.
+
+Sotto porta anche il secondo difensore a contatto limita il lato della beduina o della sciarpa. La scelta della spalla tiene conto della mano dominante per l'utente e per la CPU.

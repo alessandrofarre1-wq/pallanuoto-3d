@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { ball, allPlayers } from '../stato.js';
 import { clamp, rndGrafica } from '../costanti.js';
-import { scene, spawnFoam } from './scena.js';
+import { ball3d, scene, spawnFoam } from './scena.js';
+import { raggioVistaPalla } from './dimensioni-palla.js';
 
 export const LIMITI = {
   gocceMax: 96,          // gocce attive in tutto
@@ -52,16 +53,25 @@ const aDim = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
 export const gocceMesh = (() => {
   const g = new THREE.PlaneGeometry(2, 2); g.setAttribute('aAlfa', aAlfa); g.setAttribute('aDim', aDim);
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+    uniforms:{uCentroPalla:{value:ball3d.position},uRaggioPalla:{value:raggioVistaPalla},
+      uBordoGoccia:{value:LIMITI.dimGoccia[1]},uAttenuaPalla:{value:LIMITI.attenuaPalla}},
     // goccia rivolta sempre alla telecamera: il centro viene dalla copia, la forma dal quadrato attorno
-    vertexShader: `attribute float aAlfa; attribute float aDim; varying float vA; varying vec2 vUv;
-      void main(){ vA=aAlfa; vUv=uv; vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.0); c.xy+=position.xy*aDim; gl_Position=projectionMatrix*c; }`,
-    fragmentShader: `varying float vA; varying vec2 vUv;
+    vertexShader: `attribute float aAlfa; attribute float aDim; uniform vec3 uCentroPalla;
+      varying float vA; varying vec2 vUv, vDallaPalla;
+      void main(){ vA=aAlfa; vUv=uv; vec4 c=viewMatrix*vec4(instanceMatrix[3].xyz,1.0); c.xy+=position.xy*aDim;
+        // Distanza in metri sul piano della palla vista dalla camera corrente.
+        vec4 p=viewMatrix*vec4(uCentroPalla,1.0);
+        vDallaPalla=p.z<0.0?c.xy*(p.z/min(-0.001,c.z))-p.xy:vec2(1000.0);
+        gl_Position=projectionMatrix*c; }`,
+    fragmentShader: `varying float vA; varying vec2 vUv, vDallaPalla;
+      uniform float uRaggioPalla, uBordoGoccia, uAttenuaPalla;
       void main(){ vec2 d=vUv*2.0-1.0; d.x*=1.24; float r=length(d); if(r>1.0) discard;
         // Al centro si intravede ciò che sta dietro. Il bordo basso rifrange il
         // colore della vasca, la luce del cielo prende il lato opposto della goccia.
         float spessore=sqrt(max(0.0,1.0-r*r));
         float riflesso=1.0-smoothstep(0.08,0.45,length(d-vec2(-0.28,0.37)));
-        float a=vA*(1.0-smoothstep(0.72,1.0,r))*(0.62+0.38*riflesso);
+        float lettura=mix(uAttenuaPalla,1.0,smoothstep(uRaggioPalla,uRaggioPalla+uBordoGoccia,length(vDallaPalla)));
+        float a=vA*(1.0-smoothstep(0.72,1.0,r))*(0.62+0.38*riflesso)*lettura;
         vec3 c=mix(vec3(0.18,0.52,0.66),vec3(0.79,0.92,0.98),spessore*(0.7+0.3*d.y));
         c=mix(c,vec3(1.0),riflesso);
         gl_FragColor=vec4(c,a);
@@ -112,7 +122,7 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
       // Un solo segno orientato contiene la V e l’acqua aerata dietro i piedi.
       // Al passo la traccia è fine, nello scatto cresce e dura più a lungo.
       const turbolenza=k*k;
-      spawnFoam(x,z,0.18+0.29*k,0.45+0.57*k,dx,dz,turbolenza);
+      spawnFoam(x,z,0.17+0.21*k,0.39+0.36*k,dx,dz,turbolenza);
       break; }
     case 'bracciata':      // mano che rientra: poche gocce basse, increspatura piccola
       lancia(2 + 5 * k, x, 0.04, z, 1.0 + 1.4 * k, 0.5, dx * 0.4, dz * 0.4, 0.04 + 0.02 * k);

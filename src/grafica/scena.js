@@ -99,16 +99,19 @@ export const schiuma=(()=>{
         float cresta, conca, luce, bolle;
         if(vS>0.5){
           float coda=clamp((0.72-d.x)/1.65,0.0,1.0);
-          float fronte=abs(d.y+0.035*sin(7.0*d.x+seme))-0.07-coda*(1.03-0.31*coda);
+          float fronte=abs(d.y+0.09*sin(5.0*d.x+seme+vK))-0.08-coda*(1.02-0.34*coda);
           float termina=smoothstep(-0.99,-0.73,d.x)*(1.0-smoothstep(0.54,0.8,d.x));
-          cresta=(1.0-smoothstep(0.014,0.092+pixel,abs(fronte)))*termina;
-          conca=(1.0-smoothstep(0.01,0.16+pixel,abs(fronte+0.14)))*termina;
+          // Nel crawl il fronte si spezza dietro i piedi; linee continue di ogni
+          // istanza si sommerebbero in due strisce bianche a bordo corsia.
+          float frammenti=smoothstep(-0.3,0.8,sin(5.0*d.x+seme+3.0*d.y)*cos(3.0*d.y-seme-vK));
+          cresta=(1.0-smoothstep(0.018,0.11+pixel,abs(fronte)))*termina*(0.13+0.45*frammenti);
+          conca=(1.0-smoothstep(0.01,0.14+pixel,abs(fronte+0.13)))*termina*(0.22+0.36*frammenti);
           luce=0.56+0.44*sin(d.x*7.0+seme+d.y*2.0);
           float grana=sin(d.x*19.0+d.y*8.0+seme)*sin(d.y*16.0-d.x*5.0+seme);
           float sforzo=clamp(vS-1.0,0.0,1.0);
           float asse=d.y+0.08*sin(d.x*7.0+seme);
           float fascia=1.0-smoothstep(0.02,0.30+0.26*sforzo,abs(asse));
-          bolle=(0.24+1.55*sforzo)*smoothstep(-0.2,0.66,grana)*fascia*termina;
+          bolle=(0.16+0.90*sforzo)*smoothstep(0.08,0.71,grana)*fascia*termina;
         }else{
           float ang=atan(d.y,d.x+0.00001);
           float fronte=r-0.70-0.055*sin(ang*3.0+seme)-0.025*sin(ang*5.0-vK*2.0);

@@ -3,28 +3,11 @@
 // --ia-prima=/tmp/ia-prima.js esegue le stesse scene sul sorgente precedente.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { registerHooks } from 'node:module';
+import { avviaMotoreNode } from './motore-node.mjs';
 
 const arg=k=>process.argv.find(a=>a.startsWith('--'+k+'='))?.slice(k.length+3);
-const prima=arg('ia-prima'),originale=prima?fs.readFileSync(prima,'utf8'):null;
-const base=new URL('../src/',import.meta.url).href,esiti=[],misure=[];
-const stub=new Map([
-  ['grafica/modello.js','export const makePlayerMesh=()=>({g:{visible:true}}),coloraGiocatore=()=>{};'],
-  ['grafica/costumi.js','export const profiloCostume=()=>({});'],
-  ['grafica/scena.js','export const camera=null,spawnFoam=()=>{};'],
-  ['cronaca.js','export const annuncia=()=>{};'],
-  ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=()=>false,released=()=>false,rumble=()=>{},pollInput=()=>{};'],
-  ['menu.js','export const endMatch=()=>{},apriMenuTempi=()=>false;'],
-]);
-registerHooks({load(url,context,next){
-  if(url.startsWith(base)){
-    const name=url.slice(base.length);
-    if(stub.has(name))return {format:'module',shortCircuit:true,source:stub.get(name)};
-    if(name.endsWith('.json'))return {format:'module',shortCircuit:true,source:'export default '+fs.readFileSync(new URL(url),'utf8')};
-    if(originale&&name==='ia.js')return {format:'module',shortCircuit:true,source:originale};
-  }
-  return next(url,context);
-}});
+const esiti=[],misure=[];
+avviaMotoreNode({'ia.js':arg('ia-prima')});
 let caso=.999;
 globalThis.window=globalThis;window.__rnd=()=>caso;
 const S=await import('../src/stato.js'),C=await import('../src/costanti.js');
@@ -186,8 +169,97 @@ for(const idx of [0,1])for(const dir of [1,-1]){
   verifica(Number.isFinite(difesa.x+difesa.z)&&!vicino(profondita(t,difesa),15)&&identiche(prima),`${idx}/${dir}: difende dalle coordinate raggiunte`);
   misure.push({scena:'respinta',idx,dir,frame,bersaglioRespinta:tg,bersaglioDifesa:difesa});
 }
+// Due corsie occupate in controfuga. Le distanze sono dalla linea di porta attaccata.
+function preparaDue(dir, lato=1){
+  const {t,o}=prepara(1,dir),h=t.players[2],appoggio=t.players[3];
+  const libero=o.players[2],compagno=o.players[3],gx=S.goalX(t);
+  const metti=(p,d,z)=>Object.assign(p,{x:gx-dir*d,z:dir*lato*z});
+  for(const p of S.allPlayers)if(!p.isGK)metti(p,19+p.i*.4,(p.i-3)*2);
+  metti(h,11,3.8);metti(appoggio,10,-3.4);metti(libero,8.5,.4);
+  Object.assign(B,{state:'held',kind:null,holder:h,target:null,lastTeam:t,x:h.x,z:h.z});
+  G.possT=G.time-3;
+  const bersaglio=p=>{const b=A.aiTarget(p);return {d:(gx-b.x)*dir,z:b.z*dir*lato};};
+  return {t,o,h,appoggio,libero,compagno,metti,bersaglio};
+}
+for(const dir of [1,-1])for(const lato of [1,-1]){
+  const {appoggio,libero,compagno,metti,bersaglio}=preparaDue(dir,lato);
+  const vicinoPalla=b=>b.z>2.65&&b.d<10.5, copreAppoggio=b=>b.z< -1.6&&b.d<=10.2;
+  const leggi=(nome,ok)=>{
+    G.time+=dt;
+    const prima=posizioni(),a=bersaglio(libero),b=bersaglio(compagno);
+    verifica(ok(a,b)&&identiche(prima),`${dir}/${lato}: ${nome}`,{libero:a,compagno:b});
+    return a;
+  };
+  const centrale=a=>Math.abs(a.z)<1.1&&a.d<10&&a.d>=6.5;
+  const senzaAiuto=leggi('il solo difensore protegge l’interno fra le due corsie',centrale);
+  metti(compagno,11.8,3.7);
+  leggi('chi insegue da dietro non sostituisce il difensore già davanti',centrale);
+  metti(compagno,10,-8.7);
+  leggi('un giocatore largo sul bordo non copre il ricevitore',centrale);
+  metti(compagno,12,-3.1);
+  leggi('compagno ancora dietro: raggiunge il ricevitore mentre il libero temporeggia',(a,b)=>centrale(a)&&copreAppoggio(b));
+  metti(compagno,9.3,-3);
+  for(const key of ['excluded','uscendo','stunUntil']){
+    compagno[key]=key==='stunUntil'?G.time+3:true;
+    leggi('compagno non disponibile: '+key,centrale);
+    compagno[key]=key==='stunUntil'?0:false;
+  }
+  const conAiuto=leggi('compagno rientrato sul ricevitore: il libero prende il portatore',(a,b)=>vicinoPalla(a)&&copreAppoggio(b));
+  metti(compagno,10.4,3.6);
+  leggi('compagno rientrato sul portatore: il libero copre il ricevitore',(a,b)=>copreAppoggio(a)&&vicinoPalla(b));
+  metti(compagno,20,3);metti(appoggio,14,-3.4);
+  const uno=leggi('uno contro uno: il portatore si contrasta ancora sulla linea di porta',vicinoPalla);
+  metti(appoggio,10,3.1);
+  leggi('due attaccanti nella stessa corsia non aprono la diagonale',vicinoPalla);
+  metti(appoggio,10,-3.4);appoggio.uscendo=true;
+  leggi('chi nuota al cambio non è un secondo attaccante',vicinoPalla);
+  misure.push({scena:'due contro uno',dir,lato,senzaAiuto,conAiuto,uno});
+}
+// I due difensori nuotano davvero sui bersagli scelti nel ciclo partita;
+// si misura l'istante della consegna e dove si trova allora il rientrante.
+for(const dir of [1,-1]){
+  const {h,appoggio,libero,compagno,metti,bersaglio}=preparaDue(dir);
+  metti(compagno,9,-6.45);
+  const iniziale=bersaglio(libero);
+  let frame=0,distAlCambio=null,passoMax=0;
+  while(frame<120&&G.state==='play'&&B.holder===h){
+    const prima={x:compagno.x,z:compagno.z};P.update(dt);frame++;
+    passoMax=Math.max(passoMax,distanza(compagno,prima));
+    const b=bersaglio(libero);
+    if(Math.abs(b.z-h.z*dir)<.9){distAlCambio=distanza(compagno,appoggio);break;}
+  }
+  verifica(Math.abs(iniziale.z)<1.1&&frame>2&&distAlCambio!==null&&distAlCambio<2.8&&passoMax<.09,
+    `${dir}: la consegna avviene dopo il rientro a nuoto del compagno`,{frame,distAlCambio,passoMax});
+  misure.push({scena:'consegna a nuoto',dir,frame,distAlCambio,passoMax});
+}
+// Passaggio fisico fra i due attaccanti e prima ricezione, con il difensore
+// ancora solo. L'assenza del portatore nei fotogrammi di volo non libera il centro.
+for(const dir of [1,-1]){
+  const {h,appoggio,libero,bersaglio}=preparaDue(dir);
+  const iniziale=bersaglio(libero);
+  h.ballW=[h.x,.78,h.z];T.doPass(h,appoggio);
+  let frame=0,scarto=0;
+  while(B.state==='flight'&&frame++<90){
+    G.time+=dt;
+    const b=bersaglio(libero);
+    scarto=Math.max(scarto,Math.hypot(b.d-iniziale.d,b.z-iniziale.z));
+    F.updateBall(dt);
+  }
+  G.time+=dt;
+  const arrivo=bersaglio(libero);
+  verifica(frame>12&&B.holder===appoggio,`${dir}: servizio reale ricevuto dal secondo attaccante`,{frame});
+  verifica(scarto<.4&&Math.abs(arrivo.z)<1.1,`${dir}: posizione interna durante il passaggio e al cambio di portatore`,{scarto,arrivo});
+  misure.push({scena:'passaggio nel due contro uno',dir,frame,scarto,arrivo});
+}
+for(const dir of [1,-1]){
+  const {o,libero}=preparaDue(dir);
+  G.autoplay=false;o.human=true;S.setCtrl(libero);I.inp.z=-dir;
+  const prima=libero.z;
+  for(let n=0;n<12;n++)P.update(dt);
+  verifica(S.ctrl===libero&&(libero.z-prima)*dir<-.08,`${dir}: la levetta guida il difensore sul lato scelto`,{spostamento:(libero.z-prima)*dir});
+}
 const falliti=esiti.filter(e=>!e.ok),report={totale:esiti.length,passati:esiti.length-falliti.length,falliti,misure};
 if(arg('salva'))fs.writeFileSync(arg('salva'),JSON.stringify(report,null,2)+'\n');
 for(const e of falliti)console.error('FAIL '+e.nome+(e.dati?' '+JSON.stringify(e.dati):''));
-console.log(`Rientro posizioni v0.96: ${report.passati}/${report.totale} PASS; 24 disposizioni in parità, 12 in superiorità, 4 sequenze di nuoto, 4 respinte reali.`);
+console.log(`Rientro posizioni v0.96: ${report.passati}/${report.totale} PASS; 24 disposizioni in parità, 12 in superiorità, 4 sequenze di nuoto, 4 respinte, 4 disposizioni due contro uno, 2 consegne a nuoto e 2 passaggi in transizione.`);
 if(!process.argv.includes('--diagnosi'))assert.equal(falliti.length,0,'rientro dal posto attuale e controlli conservati');

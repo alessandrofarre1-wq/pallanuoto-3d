@@ -134,7 +134,7 @@
     "speciali": "node tests/speciali-v094.mjs",
     "boa-movimenti": "node tests/boa-movimenti-v094.mjs",
     "finali-intensita": "node tests/finali-intensita-v094.mjs",
-    "attacco-coordinato": "node tests/attacco-coordinato-v095.mjs",
+    "attacco-coordinato": "node tests/blocco-circolazione-v137.mjs && node tests/attacco-coordinato-v095.mjs",
     "protezione-palla": "node tests/protezione-palla-v096.mjs",
     "rientro-posizioni": "node tests/rientro-posizioni-v096.mjs",
     "passaggio-ricezione": "node tests/passaggio-ricezione-v096.mjs",

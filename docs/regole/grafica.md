@@ -87,3 +87,5 @@ Le onde di base, il colore e la trasparenza dell’acqua sono comuni. Fluida usa
 ## La partita Serbia–Croazia nella v1.37
 
 La TV mantiene la zona d’attacco nell’inquadratura quando la squadra è schierata, anche su un passaggio arretrato. Recuperi e veri arretramenti riaprono il campo. La scia nasce a distanza percorsa dal nuotatore: dimensione, acqua aerata e dissolvenza crescono con la velocità effettiva. Si usa il pool esistente e si attenua la scia vicino alla palla. Gli spettatori applaudono brevemente sul largo vantaggio ed esultano più a lungo sul pareggio o sul vantaggio decisivo.
+
+La scia del crawl si interrompe e si allarga dietro i piedi secondo lo sforzo; nello scivolamento emergono le increspature dell'appoggio. Nei primi piani del replay l'interpolazione della sfera segue la mano finché dura la presa. Dopo il distacco segue la traiettoria del tiro.

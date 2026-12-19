@@ -33,9 +33,11 @@ registerHooks({load(url,context,next){
 }});
 
 const I=await import('../src/input.js');
-const {game,teams,ball}=await import('../src/stato.js');
+const {game,teams,ball,setCtrl}=await import('../src/stato.js');
 const {applicaSquadre}=await import('../src/giocatori.js');
-const {humanPassTarget}=await import('../src/tiri.js');
+const {humanPassTarget,updateActs,passLaneRisk}=await import('../src/tiri.js');
+const {humanControl}=await import('../src/controllo.js');
+const {centroAttacco}=await import('../src/entrate.js');
 const {aggiornaArcade}=await import('../src/rigore-arcade.js');
 applicaSquadre('ITA','HUN');game.state='play';
 const [squadra,avversari]=teams,portatore=squadra.players[3];
@@ -45,14 +47,15 @@ const proietta=p=>new Vector3(p.x,.2,p.z).project(camera);
 function orienta(x,y,z){
   camera.position.set(x,y,z);camera.lookAt(0,0,0);camera.updateMatrixWorld();
 }
-function comando(periferica,x,y){
+function comando(periferica,x,y,passa=false){
   Object.assign(I.keys,{ArrowLeft:false,ArrowRight:false,ArrowUp:false,ArrowDown:false});
-  I.touch.x=I.touch.z=0;pad=null;
+  I.touch.x=I.touch.z=0;I.touch.btn.pass=passa&&periferica==='touch';
+  I.keys.KeyD=passa&&periferica==='frecce';pad=null;
   if(periferica==='frecce'){
     if(x)I.keys[x>0?'ArrowRight':'ArrowLeft']=true;
     if(y)I.keys[y>0?'ArrowDown':'ArrowUp']=true;
   }else if(periferica==='touch'){I.touch.x=x;I.touch.z=y;}
-  else pad={axes:[x,y],buttons:[]};
+  else pad={axes:[x,y],buttons:[{pressed:passa}]};
   I.pollInput();
 }
 
@@ -95,3 +98,60 @@ for(const dir of [1,-1]){
   }
 }
 console.log('PASS comandi visuali: 4 angoli, 2 versi, frecce/touch/pad, cambio possesso, 16 servizi mirati, rigore arcade.');
+
+// Dall'ala il corridoio verso la boa ai due metri e quello verso il lato debole
+// sono separati di pochi gradi sul telefono. Usiamo il comando e il rilascio
+// fisico del gioco, anche con un difensore fra portatore e centroboa.
+let servizi=0,cambiLato=0,distinti=0;
+for(const dir of [1,-1])for(const lato of [1,-1]){
+  squadra.dir=dir;avversari.dir=-dir;
+  const boa=centroAttacco(squadra),ala=squadra.players[4];
+  for(const q of squadra.players)Object.assign(q,{excluded:false,uscendo:false,x:0,z:lato*8.5});
+  for(const q of avversari.players)Object.assign(q,{excluded:false,uscendo:false,x:-dir*4,z:-lato*6});
+  Object.assign(portatore,{x:dir*9.5,z:lato*6});
+  Object.assign(boa,{x:dir*10.15,z:lato*.32});
+  Object.assign(ala,{x:dir*9.0,z:-lato*2.15});
+  Object.assign(avversari.players[2],{x:(boa.x+portatore.x)/2,z:(boa.z+portatore.z)/2});
+  assert.ok(passLaneRisk(portatore,boa)>.5,'difensore sul corridoio');
+  function servizio(periferica,sx,sy,destinatario){
+    Object.assign(ball,{holder:portatore,state:'held',holdTime:.45,x:portatore.x,y:.5,z:portatore.z});
+    Object.assign(game,{state:'play',possTeam:squadra,autoplay:false,clock:180,shot:20});
+    portatore.act=null;setCtrl(portatore);
+    comando(periferica,sx,sy,false);
+    const indicato=humanPassTarget(portatore,I.inp.x,I.inp.z,{camera});
+    comando(periferica,sx,sy,true);humanControl(portatore,1/60);
+    if(periferica==='frecce'){
+      // In uno dei due versi anche D e le frecce si alzano insieme.
+      comando(periferica,dir>0?0:sx,dir>0?0:sy,false);humanControl(portatore,1/60);
+    }
+    assert.equal(portatore.act?.kind,'pass');
+    for(let i=0;i<60&&ball.holder;i++)updateActs(1/60);
+    assert.equal(ball.state,'flight');assert.equal(ball.target?.uid,indicato?.uid,'cerchio e lancio coincidono');
+    assert.equal(ball.target?.uid,destinatario.uid,`${periferica} in ${dir}/${lato}, mira ${sx}/${sy}`);
+  }
+  for(const [x,y,z,lookX] of [[-dir*21,19,0,0],[dir*9.5,17,21,dir*9.5],[0,17,21,0]]){
+    camera.position.set(x,y,z);camera.lookAt(lookX,0,0);camera.updateMatrixWorld();
+    const centro=proietta(portatore);
+    const mira=a=>{ const b=proietta(a),sx=(b.x-centro.x)*camera.aspect,sy=centro.y-b.y,l=Math.hypot(sx,sy);return [sx/l,sy/l]; };
+    const [sx,sy]=mira({x:portatore.x,z:boa.z}),[ax,ay]=mira(ala);
+    for(const input of ['touch','pad']){
+      servizio(input,sx,sy,boa);servizi++;
+      servizio(input,ax,ay,ala);cambiLato++;
+    }
+    // Le frecce descrivono otto direzioni. Nei due casi in cui la diagonale
+    // è a 29° dalla boa, l'ala è effettivamente il compagno meglio puntato.
+    const ottavo=Math.round(Math.atan2(sy,sx)/(Math.PI/4)),perTasto=a=>[Math.round(Math.cos(a*Math.PI/4)),Math.round(Math.sin(a*Math.PI/4))];
+    const [kx,ky]=perTasto(ottavo);
+    const [bx,by]=mira(boa),errore=Math.acos((kx*bx+ky*by)/Math.hypot(kx,ky));
+    const sbilanciata=errore>25*Math.PI/180;
+    servizio('frecce',kx,ky,sbilanciata?ala:boa);if(sbilanciata)distinti++;else servizi++;
+    // La direzione discreta appena oltre l'ala sceglie il cambio di lato.
+    const al=Math.atan2(ay,ax),angBoa=Math.atan2(by,bx);
+    const verso=Math.sign(Math.sin(al-angBoa));
+    const direzioneLunga=verso>0?Math.ceil(al/(Math.PI/4)):Math.floor(al/(Math.PI/4));
+    const [lx,ly]=perTasto(direzioneLunga);
+    servizio('frecce',lx,ly,ala);cambiLato++;
+  }
+}
+assert.deepEqual([servizi,cambiLato,distinti],[34,36,2]);
+console.log(`PASS servizio manuale: ${servizi} indicazioni verso la boa, ${cambiLato} cambi di lato, ${distinti} diagonali distinte, con lancio e corridoio coperto.`);

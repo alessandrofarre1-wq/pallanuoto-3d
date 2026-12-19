@@ -4,7 +4,7 @@ import { whistle } from './audio.js';
 import { BRV, DIFF, clamp, dist, rnd } from './costanti.js';
 import { spawnFoam } from './grafica/scena.js';
 import { annuncia } from './cronaca.js';
-import { aiPass, aiShoot, closestTo } from './ia.js';
+import { aiPass, aiShoot, closestTo, scaricoCentro } from './ia.js';
 import { inp } from './input.js';
 import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
@@ -139,7 +139,7 @@ export function boaHold(b,d,dt){
 function scaricaRipresa(b,dt){
   fight.decT-=dt;if(fight.decT>0)return;
   fight.decT=.2;
-  const m=bestPassTarget(b,false);if(m)aiPass(b,m);
+  scaricoCentro(b);
 }
 export function girata(b,d){
   if(!avviaGirata(b,d)) return false;

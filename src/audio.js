@@ -1,24 +1,27 @@
 // ================= AUDIO =================
 export let actx=null;
 let effettiAttivi=true;
-export function abilitaEffetti(attivi){ effettiAttivi=attivi; }
+export function abilitaEffetti(attivi){ effettiAttivi=attivi; if(!attivi) chiudiAttesaTribuna(); }
 const puoSuonare=()=>effettiAttivi&&actx?.state==='running'&&!globalThis.document?.hidden;
 // La telecronaca usa lo stesso contesto sbloccato dal gesto Gioca. Il bus degli
-// effetti decorativi nasce solo quando una voce comincia: funzionalità spenta,
-// percorso originale e nessun nodo aggiuntivo. Fischi e sirena restano diretti.
+// effetti decorativi nasce al primo intervento della voce o della tribuna.
+// Fischi e sirena restano diretti.
 let decorativeBus=null,decorativeContext=null;
 export const getAudioContext=()=>actx;
+function busDecorativo(){
+  if(decorativeContext!==actx){
+    decorativeBus?.disconnect(); decorativeBus=null; decorativeContext=actx;
+  }
+  if(!decorativeBus){
+    decorativeBus=actx.createGain(); decorativeBus.gain.value=1;
+    decorativeBus.connect(actx.destination);
+  }
+  return decorativeBus;
+}
 export function duckDecorative(active){
-  if(!actx)return;
+  if(!actx||!active&&!decorativeBus)return;
   try{
-    if(decorativeContext!==actx){
-      decorativeBus?.disconnect(); decorativeBus=null; decorativeContext=actx;
-    }
-    if(!decorativeBus){
-      if(!active)return;
-      decorativeBus=actx.createGain(); decorativeBus.gain.value=1;
-      decorativeBus.connect(actx.destination);
-    }
+    busDecorativo();
     const t=actx.currentTime;
     decorativeBus.gain.cancelScheduledValues(t);
     decorativeBus.gain.setTargetAtTime(active?0.45:1,t,0.04);
@@ -118,3 +121,50 @@ function riproduciUrto(acqua,velocita,tono){
 }
 export function urtoAcqua(velocita,radente){ riproduciUrto(true,velocita,radente?1.17:.90); }
 export function urtoPortiere(velocita,parte){ riproduciUrto(false,velocita,parte==='mano'?1.19:.76); }
+
+// Poche mani dal settore vicino, senza cori in loop. Impulsi asciutti con una
+// prima riflessione di vasca: un solo buffer mono da circa 36 KB per partita.
+let battimani=null,attesaTribuna=null;
+function campioneBattimani(){
+  if(battimani)return battimani;
+  const hz=16000;
+  battimani=actx.createBuffer(1,Math.ceil(.56*hz),hz);
+  const dati=battimani.getChannelData(0);
+  let seme=12017;
+  for(const [inizio,ampiezza] of [[.035,.33],[.093,.5],[.169,.42],[.235,.66],[.315,.50],[.392,.62]]){
+    const base=Math.round(inizio*hz);
+    let lento=0,veloce=0;
+    for(let i=0;i<.10*hz;i++){
+      seme=(Math.imul(seme,1664525)+1013904223)>>>0;
+      const rumore=seme/2147483648-1,t=i/hz;
+      lento+=.14*(rumore-lento);veloce+=.75*(rumore-veloce);
+      const impulso=(veloce-lento)*Math.min(1,t/.001)*Math.exp(-t*66)*ampiezza;
+      dati[base+i]+=impulso;
+      dati[base+i+704]+=impulso*.18;
+    }
+  }
+  return battimani;
+}
+export function apriAttesaTribuna(){
+  if(!puoSuonare()||attesaTribuna)return;
+  try{
+    const fonte=actx.createBufferSource(),livello=actx.createGain();
+    fonte.buffer=campioneBattimani();livello.gain.value=.065;
+    fonte.connect(livello);livello.connect(busDecorativo());
+    attesaTribuna={fonte,livello};
+    fonte.onended=()=>{
+      if(attesaTribuna?.fonte===fonte)attesaTribuna=null;
+      fonte.disconnect();livello.disconnect();
+    };
+    fonte.start();
+  }catch{attesaTribuna=null;}
+}
+export function chiudiAttesaTribuna(){
+  if(!attesaTribuna)return;
+  const {fonte,livello}=attesaTribuna;attesaTribuna=null;
+  try{
+    const t=actx.currentTime;
+    livello.gain.setTargetAtTime(0,t,.016);
+    fonte.stop(t+.065);
+  }catch{}
+}

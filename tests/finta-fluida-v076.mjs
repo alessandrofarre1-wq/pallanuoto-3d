@@ -249,6 +249,15 @@ try{
       'tenuta '+mano+': raccordo nei cambi di stile');
     verifica(s.lanci===1,'tenuta '+mano+': un tiro al rilascio dopo il cambio di stile');
   }
+  // Sulle ossa del GLB due accenni possono finire a tempi diversi ma restare
+  // quasi identici a video. A parità di mano e verso del campo la larga deve
+  // spostare la mano chiaramente più della sola pronazione del polso.
+  for(const larga of scene.filter(m=>m.stile==='larga')){
+    const polso=scene.find(m=>m.stile==='polsoTeso'&&m.mano===larga.mano&&m.dir===larga.dir);
+    const menoAmpia=Math.min(...larga.cicli.map(c=>c.escursioneMano));
+    const piuAmpio=Math.max(...polso.cicli.map(c=>c.escursioneMano));
+    verifica(menoAmpia>piuAmpio+.08,'ampiezza distinta sul GLB, larga e solo polso '+larga.mano+'/'+larga.dir);
+  }
   verifica(errori.length===0,'errori browser: '+errori.join('; '));
   const massimi={};
   for(const m of scene)for(const c of m.cicli)for(const [k,v] of Object.entries({anca:c.maxPasso.anca,torso:c.maxPasso.torso,

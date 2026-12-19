@@ -140,3 +140,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## La finta di lato e la ricezione nella v1.37
 
 Nella finta laterale di solo polso il braccio resta aperto e la mano segue il lato scelto. Quando il marcatore abbocca, la sua posa mostra il braccio della copertura effettiva e un appoggio con la mano opposta. Il raccordo torna alla postura di difesa. In arrivo sul passaggio il mancino anticipa con la sinistra. La clip completa del tiro Plask e lo scheletro rimangono i riferimenti.
+
+In scivolamento la remata dipende dalla velocità trasversale reale. Il giocatore orienta lo sguardo verso il passaggio e mantiene l'appoggio nel passaggio tra nuoto, presa e arresto.
+Nella finta ampia palla e gomito attraversano la linea delle spalle; quella di solo polso conserva il braccio alto. L'accenno di polso e la raffica richiamano prima il braccio; ampiezza, attesa e recupero dipendono dallo stile. Il tiro da una tenuta continua dalla posa vista al rilascio del comando.
+La pronazione si distribuisce sull'avambraccio. Il centro della palla resta sul palmo durante il gesto; nella presa in corso il volo parte dal punto effettivamente disegnato. Per la ripresa al rallentatore si registrano posizione e orientamento della palla rispetto alla mano quando c'è contatto.

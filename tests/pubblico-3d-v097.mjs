@@ -1,5 +1,6 @@
 // Asset reali e runtime in Node: nessun browser o compilatore GPU necessario.
 import assert from 'node:assert/strict';
+import {creaAttesaTribuna,osservaPresa} from '../src/attesa-tribuna.js';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -154,6 +155,28 @@ prova('reazioni, ritorno idle e pausa',()=>{
   pubblico.evento('parata','Parata!',{p:{team:{idx:0}}});assert.equal(pubblico.diagnosi().evento,2);pubblico.aggiorna(1.9);assert.equal(pubblico.diagnosi().evento,0);
   pubblico.evento('ripresa','Ripresa · Via!',{titolo:'Via!'});assert.equal(pubblico.diagnosi().evento,4);pubblico.aggiorna(2.1);assert.equal(pubblico.diagnosi().evento,0);
 });
+prova('servizio al centro e scarico: attesa breve soltanto dalla presa effettiva',()=>{
+  let aperture=0;
+  const game={time:1,state:'play'},ball={state:'flight',kind:'pass',holder:null};
+  const p={team:{idx:0},x:10,z:.5,scheda:{}},aggiorna=creaAttesaTribuna(q=>{
+    if(pubblico.attesa(q))aperture++;
+  });
+  osservaPresa(null,12.5,game.time);aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,0);
+  ball.state='held';ball.holder=p;osservaPresa({p},12.5,game.time);
+  aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,1);
+  game.time+=.1;aggiorna(game,ball);assert.equal(aperture,1,'la stessa presa non si ripete');
+  ball.state='flight';ball.holder=null;aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,0);
+  ball.state='held';ball.holder=p;osservaPresa({p},12.5,game.time);aggiorna(game,ball);
+  assert.equal(pubblico.diagnosi().evento,0,'due servizi ravvicinati lasciano un silenzio');
+  game.time+=5;p.x=-10;osservaPresa({p},-12.5,game.time);aggiorna(game,ball);
+  assert.equal(pubblico.diagnosi().evento,1,'vale nelle due direzioni');
+  game.state='stop';aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,0);
+  game.state='play';aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,0,'la ripresa non ripete la presa prima del fischio');
+  game.time+=5;osservaPresa({p},-12.5,game.time);aggiorna(game,ball);
+  pubblico.evento('parata','Parata!',{p:{team:{idx:1}}});
+  ball.holder=null;aggiorna(game,ball);assert.equal(pubblico.diagnosi().evento,2,'l’esito prende e conserva la precedenza');
+  pubblico.aggiorna(2);
+});
 const camere=[
   {nome:'TV',pos:[0,10.5,16],look:[0,0,0],fov:40},
   {nome:'tribuna',pos:[0,4,-10],look:[0,2,-20],fov:50},
@@ -163,8 +186,10 @@ const camere=[
 function camera(dati){const c=new THREE.PerspectiveCamera(dati.fov,844/390,.1,200);c.position.set(...dati.pos);c.lookAt(...dati.look);c.updateMatrixWorld(true);return c;}
 function costoScena(){let triangoli=0,chiamate=0;scene.traverseVisible(n=>{if(!n.isMesh||n.isInstancedMesh&&n.count===0)return;triangoli+=(n.geometry.index?n.geometry.index.count:n.geometry.getAttribute('position').count)/3*(n.isInstancedMesh?n.count:1);chiamate++;});return {triangoli,chiamate};}
 const misure=[];
-for(const dati of camere)for(const base of [{triangoli:0,chiamate:0},{triangoli:130000,chiamate:30}])for(const evento of ['idle','gol'])prova(`${dati.nome}/${base.triangoli}/${evento}: budget reale`,()=>{
-  pubblico.aggiorna(5);if(evento==='gol'){pubblico.evento('gol','Gol',{squadra:{idx:1}});pubblico.aggiorna(.5);}
+for(const dati of camere)for(const base of [{triangoli:0,chiamate:0},{triangoli:130000,chiamate:30}])for(const evento of ['idle','attesa','gol'])prova(`${dati.nome}/${base.triangoli}/${evento}: budget reale`,()=>{
+  pubblico.aggiorna(5);
+  if(evento==='attesa'){assert.ok(pubblico.attesa({team:{idx:1},x:10}));pubblico.aggiorna(.5);}
+  if(evento==='gol'){pubblico.evento('gol','Gol',{squadra:{idx:1}});pubblico.aggiorna(.5);}
   pubblico.prepara(camera(dati),390,base);const d=pubblico.diagnosi(),cost=costoScena();
   assert.equal(d.persone,130);assert.ok(d.visibili>0&&d.visibili<=130);assert.equal(d.tipo,'personaggi-3d');
   assert.equal(d.triangoli,cost.triangoli,'diagnosi uguale ai triangoli effettivi dei draw');assert.equal(d.chiamate,cost.chiamate);
@@ -265,7 +290,8 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
       assert.ok(asset>=0);
       const v=variante+turno, sostiene=squadra<0||p.squadra===squadra||p.squadra===2&&v%3===0;
       let gruppo=p.seduto?6:0;
-      if(stato&&sostiene)gruppo=p.seduto?(stato===3&&v%4!==0?8:7):stato===2?(v%3===0?3:1):stato===3?1+v%5:v%4===0?2:1;
+      if(stato===1&&p.squadra===squadra&&v%5===0)gruppo=p.seduto?7:1;
+      if(stato>=2&&sostiene)gruppo=p.seduto?(stato===3&&v%4!==0?8:7):stato===2?(v%3===0?3:1):stato===3?1+v%5:v%4===0?2:1;
       const clips=manifest.models[asset].clips,indici=clips.map((c,i)=>c.nome.startsWith(nomi[gruppo]+'_p')?i:-1).filter(i=>i>=0);
       const guarda=gruppo===0||gruppo===6;
       const ci=indici[((guarda?variante:v)%4)%indici.length],clip=clips[ci];
@@ -279,6 +305,9 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
     return visible.map(m=>m.skeleton.bones.map(b=>[b.position.toArray(),b.quaternion.toArray()]));
   }
   pubblico.aggiorna(5);pubblico.aggiorna(1);pubblico.prepara(close,390);posaAttesa(0,0);
+  const attesa=pubblico.diagnosi().tempo;assert.ok(pubblico.attesa({team:{idx:0},x:-10}));
+  pubblico.aggiorna(1);pubblico.prepara(close,390);assert.equal(shader.uniforms.uEvento.value,1);posaAttesa(1,attesa);
+  pubblico.attesa(null);pubblico.aggiorna(1);pubblico.prepara(close,390);posaAttesa(0,0);
   const start=pubblico.diagnosi().tempo;pubblico.evento('gol','Gol',{p:{x:10,team:{idx:0}}});
   // I tifosi nella ripresa a x=-21 vedono l'azione a destra: nei primi 160 ms stanno ancora guardando.
   pubblico.aggiorna(.16);pubblico.prepara(close,390);posaAttesa(0,0);
@@ -293,5 +322,5 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
 prova('factory, animazioni CPU e prepara lasciano intatte le fonti',()=>{
   caricati.forEach(({gltf},i)=>assert.equal(fonte(gltf),originaliCaricati[i],'geometrie, rig/TRS, clip e materiali fonte immutati'));
 });
-console.log(`PASS pubblico3D: ${casi} casi Node; 4modelli/5LOD/23ossa/34clip, ${verticiPosa} pose-vertice, erroreHalf ${(maxErrorePosa*1000).toFixed(3)}mm; 130persone, 3camere+panoramica×2budget×idle/gol, draw reali<150000tri/<100calls, fonte immutata.`);
+console.log(`PASS pubblico3D: ${casi} casi Node; 4modelli/5LOD/23ossa/34clip, ${verticiPosa} pose-vertice, erroreHalf ${(maxErrorePosa*1000).toFixed(3)}mm; 130persone, 3camere+panoramica×2budget×idle/attesa/gol, draw reali<150000tri/<100calls, fonte immutata.`);
 console.log(JSON.stringify(misure));

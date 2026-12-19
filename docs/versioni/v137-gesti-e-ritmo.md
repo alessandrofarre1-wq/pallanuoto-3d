@@ -1,8 +1,7 @@
-# v1.37 — gesti, ritmo e lettura della partita
-Dai filmati di Ale: ricezione con la mano dominante, finta laterale di polso e braccio del difensore coerente con il lato su cui ha reagito. Il tiro mantiene il movimento Plask completo.
-La TV conserva porta e ricevitori durante lo scarico. I tasti degli schemi mantengono il proprio posto mentre si sceglie. La rotazione della difesa indica il numero di posizione.
-I tre tocchi del contrasto appartengono allo stesso duello. La difesa aspetta la battuta e l’autore del fallo arretra. Su sei inizi SRB–CRO in pressing (55 secondi ciascuno), 5 falli semplici prima e 3 dopo. La serie dei nove fischi del filmato non si è riprodotta nelle sei aperture.
-Dopo una deviazione del portiere, avviso, tabellino, tribuna e telecronaca seguono l’esito della palla. Provato sui due lati anche con rete diretta, presa e secondo tiro. Il muro di movimento ha una voce distinta nel registro.
-La scia segue l’avanzamento. La reazione della tribuna dura di più per un gol decisivo e si accorcia sul largo vantaggio. Acqua e portiere producono suoni distinti al contatto con la palla, regolabili nelle opzioni con gli altri effetti.
-Superate 98 verifiche di fallo e ripresa, 62 voli di palla, 36 casi del pubblico e 5.152 proiezioni della camera. Nello scarico ala–appoggio–ala opposta a 844×390 il palo si spostava di 377 pixel, ora rimane fermo.
-La verifica della fluidità e dell’audio su telefono fisico resta aperta.
+# v1.37 — dalla ricezione al tiro
+Il tiro parte dal centro della palla che si vede a schermo. Al rallentatore una palla ancora in presa segue l’arco del palmo. In una ricezione con tiro immediato il salto al distacco passa da 28,9 cm a zero nelle due mani. Nei primi 10 ms del tiro da una tenuta la rotazione della mano passa da circa 11,7° a 0,1°; al rilascio l’orientamento del palmo dista 0,54° dalla registrazione Plask.
+Le finte di polso, in raffica, di spalla e a braccio largo hanno gesti e cadenze distinti. Cambiano anche la remata nello scivolamento, la mano di ricezione e il braccio del difensore che abbocca.
+Il mirino touch segue la linea utile del servizio alla boa. In 36 situazioni con due ricevitori quasi allineati, la boa viene servita 34 volte contro 14. Tutti i 36 cambi di lato intenzionali raggiungono il destinatario indicato al lancio. Sul blocco chi esce trova spazio anche rispetto al portatore.
+Il centroboa sceglie la spalla di tiro considerando anche il secondo difensore. Se resta chiuso, un compagno offre lo scarico. In controfuga il difensore solo contiene due corsie finché un compagno raggiunge davvero il portatore o l’appoggio.
+La TV tiene in quadro porta e ricevitori, i tasti degli schemi conservano il posto. La tribuna anticipa una vera ricezione centrale e reagisce al peso del gol. Su palla deviata in rete si sente il contatto e viene annunciato il gol. Il conteggio dei contrasti riparte al cambio del duello.
+[Filmati e verifiche della v1.37](../verifiche/v137/README.md). Le prove comprendono i due lati, ricezioni, tiro e replay, cambi, budget grafico e partite complete in CI. La resa e l’audio su telefono fisico restano da verificare.

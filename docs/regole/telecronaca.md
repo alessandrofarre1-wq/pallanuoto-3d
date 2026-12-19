@@ -118,3 +118,5 @@ La finestra del fuori ritmo viene rilevata sul gesto realmente interrotto. Il so
 ## Interventi del portiere ed effetti nella v1.37
 
 Un tocco con pallone ancora libero produce il suono fisico, mentre l’esito confermato guida annuncio, statistica e tribuna. Sul rimbalzo della palla l’impatto suona all’ingresso in acqua. La preferenza Effetti sonori è distinta dal volume delle voci; gli urti usano il canale attenuato durante il parlato.
+
+Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia una reazione breve. La regia può anticipare la chiamata della presa rispetto alla circolazione; lo scarico o il fischio chiudono l'occasione. Le voci attingono alle registrazioni locali.

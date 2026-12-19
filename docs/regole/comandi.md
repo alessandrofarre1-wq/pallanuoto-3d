@@ -22,3 +22,5 @@ Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentar
 ## Scegliere uno schema nella v1.37
 
 Durante la scelta ogni pulsante conserva lo schema assegnato. Uno schema temporaneamente impraticabile si disattiva nel proprio posto. Alla riapertura le alternative valide mantengono il loro ordine quando possibile. Tastiera e controller consultano la stessa offerta della fila touch.
+
+Sul servizio ai due metri si distingue la linea raggiungibile dalla boa dalla mira puntata precisamente sul giocatore più lontano. Vale anche per il mirino e per il rilascio contemporaneo di frecce e tasto di passaggio.

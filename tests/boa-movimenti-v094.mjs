@@ -19,8 +19,8 @@ try{
   await pg.goto(server.resolvedUrls.local[0]);
   await pg.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   const r=await pg.evaluate(async()=>{
-    const [S,C,E,A,F,T,R,Q,P,L]=await Promise.all(['stato','centroboa','entrate','ia','fisica','tiri','regole','schemi','grafica/pose','lotta'].map(n=>import('/src/'+n+'.js')));
-    const G=S.game,B=S.ball,dt=1/60,geometria=[],movimenti=[],gesti=[],rientri=[],riprese=[],finali=[];
+    const [S,C,E,A,F,T,R,Q,P,L,H,I]=await Promise.all(['stato','centroboa','entrate','ia','fisica','tiri','regole','schemi','grafica/pose','lotta','controllo','input'].map(n=>import('/src/'+n+'.js')));
+    const G=S.game,B=S.ball,dt=1/60,geometria=[],movimenti=[],gesti=[],rientri=[],riprese=[],finali=[],raddoppi=[];
     let n=0;
     const punto=p=>[p.x,p.z];
     const distanza=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -169,6 +169,35 @@ try{
         }
         finali.push({dir,mano,fronte,pallaTenuta,gesto,motivo,girata,rilascio,rigReale:!!b.mesh.corpo.ossa.bracD});
       }
+      for(const cpu of [false,true])for(const aiuto of [-1,1]){
+        const {b,d,t,altri}=prepara(dir,mano,undefined,false),q=altri[0];
+        const latoMano=mano==='S'?-1:1;
+        Object.assign(d,{x:b.x+dir*1.04,z:b.z});
+        Object.assign(q,{x:b.x+dir*.28,z:b.z-dir*latoMano*aiuto*.72});
+        Object.assign(B,{state:'flight',kind:'pass',holder:null,target:b,shooter:t.players[1]});
+        R.giveBall(b);B.holdTime=.35;G.shot=2;G.autoplay=cpu;t.human=!cpu;S.setCtrl(cpu?null:b);
+        Object.assign(S.fight,{active:true,boa:b,def:d,v:0,holdT:1,decT:0,possT:G.possT,forza:0});
+        F.separate();
+        const contatto=distanza(b,q);
+        for(let k=0;k<28;k++){G.time+=dt;P.updateRig(b,dt,G.time);}
+        if(cpu)L.boaHold(b,d,dt);
+        else{
+          I.inp.shoot=true;I.prev.shoot=false;H.humanControl(b,dt);
+          I.inp.shoot=false;I.prev.shoot=true;G.time+=dt;H.humanControl(b,dt);I.prev.shoot=false;
+        }
+        const gesto=b.act?.kind;
+        let rilascio=null;
+        for(let k=0;k<120&&b.act&&!rilascio;k++){
+          G.time+=dt;F.movePlayer(b,0,0,false,dt);F.separate();T.updateActs(dt);P.updateRig(b,dt,G.time);
+          if(B.state==='flight'&&B.kind==='shot'&&B.shooter===b){
+            const polso=b.mesh.corpo.ossa[mano==='S'?'manoS':'manoD'];
+            b.mesh.g.updateWorldMatrix(true,true);
+            const w=polso.getWorldPosition(polso.position.clone());
+            rilascio={fiancoPalla:(B.z-b.z)*-dir*latoMano,distPolso:Math.hypot(w.x-q.x,w.z-q.z),fronte:b.fx*dir};
+          }
+        }
+        raddoppi.push({cpu,dir,mano,aiuto,gesto,contatto,rilascio});
+      }
       for(const fronte of [false,true]){
         const {b,d,t}=prepara(dir,mano),appoggio=t.players[4];
         Object.assign(d,{x:b.x+dir*(fronte?-.9:.9),z:b.z});b.fx=fronte?dir:-dir;
@@ -182,7 +211,7 @@ try{
         riprese.push({dir,mano,fronte,battuta,gesto,passaggio,vincoloFinito:!R.tiroLiberoVietato(b)});
       }
     }
-    return {geometria,movimenti,gesti,rientri,riprese,finali};
+    return {geometria,movimenti,gesti,rientri,riprese,finali,raddoppi};
   });
   if(salva)fs.writeFileSync(salva,JSON.stringify({...r,errori},null,2)+'\n');
   for(const x of r.geometria){
@@ -208,6 +237,11 @@ try{
       controllo.rigReale&&secondo.rigReale&&x.scartoPorta<.03,'il secondo uomo conserva il corpo di spalle rispetto al controllo '+JSON.stringify(x));
     assert.ok(['beduina','sciarpa'].includes(secondo.gesto)&&secondo.gesto===controllo.gesto,'il secondo uomo non impone una rotazione nel marcatore '+JSON.stringify(x));
   }
+  for(const x of r.raddoppi){
+    assert.ok(Math.abs(x.contatto-.8)<.001,'aiuto a contatto fisico dopo la separazione '+JSON.stringify(x));
+    assert.ok(x.gesto===(x.aiuto===1?'sciarpa':'beduina')&&x.rilascio?.fronte<0&&
+      x.rilascio.fiancoPalla*x.aiuto<0&&x.rilascio.distPolso>x.contatto,'tiro di schiena con la mano nel varco libero '+JSON.stringify(x));
+  }
   for(const x of r.rientri)assert.ok(x.tenuta&&x.chiusa,'il rientro reale del marcatore richiude la girata '+JSON.stringify(x));
   for(const x of r.finali)assert.ok(x.fronte<-.99&&x.pallaTenuta&&['beduina','sciarpa'].includes(x.gesto)&&x.motivo==='fine azione centroboa'&&
     !x.girata&&x.rilascio?.clock>0&&x.rilascio.shot>18&&x.rilascio.fronte<0&&x.rilascio.origine<.00001&&
@@ -215,5 +249,5 @@ try{
   'la boa conclude di spalle prima della sirena invece di iniziare una girata '+JSON.stringify(x));
   for(const x of r.riprese)assert.ok(x.battuta&&x.gesto==='pass'&&x.passaggio&&x.vincoloFinito,'autobattuta della boa: scarico invece di tiro o attesa indefinita '+JSON.stringify(x));
   assert.deepEqual(errori,[]);
-  console.log(`PASS boa v0.94: ${r.geometria.length} geometrie,${r.movimenti.length} girate fisiche/rig (${r.movimenti.filter(x=>x.conLotta).length} con lotta),${r.gesti.length} scelte accoppiate con doppia marcatura,${r.rientri.length} rientri,${r.riprese.length} autobattute,${r.finali.length} conclusioni prima della sirena`);
+  console.log(`PASS boa v0.94: ${r.geometria.length} geometrie,${r.movimenti.length} girate fisiche/rig (${r.movimenti.filter(x=>x.conLotta).length} con lotta),${r.gesti.length} scelte accoppiate con doppia marcatura,${r.raddoppi.length} tiri contro raddoppio laterale,${r.rientri.length} rientri,${r.riprese.length} autobattute,${r.finali.length} conclusioni prima della sirena`);
 }finally{if(browser)await browser.close();await server.close();}

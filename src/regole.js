@@ -1,3 +1,4 @@
+import { osservaPresa } from './attesa-tribuna.js';
 import { datiGolReplay, segnalaGolReplay } from './replay.js';
 import { emettiSegnale, haOsservatori } from './telecronaca/segnali.js';
 import { dettaglioGolTecnico, snapshotPlayer } from './telecronaca/contesto.js';
@@ -180,6 +181,7 @@ export function giveBall(p){
   }
   // v1.13: espulsione fischiata con la palla in volo (exclude): chi la riceve batte il tiro libero; un intercetto lo annulla
   { const tl=ball.tiroLiberoPer; ball.tiroLiberoPer=null; if(tl&&tl===p.team&&daPassaggio) p.freeThrow=true; }
+  osservaPresa(ricezione,goalX(p.team),game.time);
   resetTap(ricezione);
   if(changed){
     game.possTeam=p.team; game.shot=SHOT_CLOCK;

@@ -129,15 +129,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === 'play_by_play');
         }
         if (item.failedClips) pool = pool.filter(phrase => !item.failedClips.has(phrase.id));
-        // Il volo può durare meno di un tick. Per il solo rilascio scegli una
-        // chiamata breve già decodificata, se compatibile; gli altri eventi
-        // conservano tutta la varietà e il candidato fermo durante warm.
-        if (settings.naturalEditorial && !analysis && event.alternativeTypes.concat(event.type).includes('shot') && !item.pending) {
+        // La ricezione interna può sfociare subito in un tiro: privilegia la
+        // chiamata breve sul centro, già pronta, senza sacrificare la varietà.
+        const alCentro = event.type === 'pass' && event.facts.includes('pass.centerReception');
+        if (settings.naturalEditorial && !analysis && !item.pending && (alCentro || event.alternativeTypes.concat(event.type).includes('shot'))) {
           const ready = pool.filter(phrase => {
+            if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
             const resolved = resolvePhrase(phrase, event);
             if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
             const utterance = { phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker };
-            return !scheduler.availability(utterance) && output?.durationMs?.(utterance) <= 1400;
+            if (scheduler.availability(utterance)) return false;
+            const duration = output?.durationMs?.(utterance);
+            return Number.isFinite(duration) && duration > 0 && duration <= 1400;
           });
           if (ready.length) pool = ready;
         }

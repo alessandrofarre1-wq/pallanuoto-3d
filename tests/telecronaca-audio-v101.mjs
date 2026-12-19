@@ -224,7 +224,7 @@ await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi a
     }
     createBufferSource(){
       const source={playbackRate:{value:1},connect(g){this.gainNode=g;},disconnect(){this.gainNode=null;},
-        start(){urti.push(this);}};
+        start(){urti.push(this);},stop(t){this.stopTime=t;}};
       return source;
     }
   }
@@ -260,12 +260,20 @@ await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi a
       const g=s.gainNode;assert.equal(g.connections[0],bus);
       s.onended();assert.equal(s.gainNode,null);assert.equal(g.connections.length,0);
     }
+    mixer.apriAttesaTribuna();mixer.apriAttesaTribuna();
+    assert.equal(urti.length,5,'un unico breve battimani locale');
+    const folla=urti[4],pcm=folla.buffer.getChannelData(0);
+    assert.ok(folla.buffer.duration<=.57&&pcm.length*4<37000);
+    assert.ok(pcm.some(x=>Math.abs(x)>.1)&&pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+    assert.equal(folla.gainNode.connections[0],bus);
+    mixer.chiudiAttesaTribuna();assert.equal(folla.gainNode.gain.value,0);assert.ok(folla.stopTime<=.07);
+    folla.onended();assert.equal(folla.gainNode,null);
     const primaMuto=gains.length;
     mixer.abilitaEffetti(false);
-    mixer.whistle();mixer.bip();mixer.accentoGol();mixer.urtoLegno();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');
+    mixer.whistle();mixer.bip();mixer.accentoGol();mixer.urtoLegno();mixer.apriAttesaTribuna();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');
     assert.equal(gains.length,primaMuto,'effetti spenti senza disattivare il contesto delle voci');
     mixer.abilitaEffetti(true);mixer.getAudioContext().state='suspended';mixer.urtoAcqua(15,true);
-    assert.equal(urti.length,4,'un contatto in sospensione non rimane in coda');
+    assert.equal(urti.length,5,'un contatto in sospensione non rimane in coda');
     mixer.getAudioContext().state='running';
     mixer.duckDecorative(false);assert.equal(bus.gain.value,1,'guadagno originale ripristinato');
     assert.equal(contexts,1,'condivide il contesto sbloccato dal gioco');

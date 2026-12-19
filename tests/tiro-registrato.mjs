@@ -12,13 +12,21 @@ assert.ok(dati.source.start<=1/60&&Math.abs(dati.source.end-dati.source.fullDura
 assert.ok(dati.frames>=415,'nessun taglio della preparazione registrata');
 assert.equal(dati.source.sha256,'41c8bebc664fa2f5afd0d2c1e6488051686132ab98cbc0b73fb91468b037ab98');
 const len=raw.readUInt32LE(12),g=JSON.parse(raw.toString('utf8',20,20+len));
-function model(){
+function model(conPrese=false){
  const nodes=g.nodes.map(n=>{const o=new THREE.Object3D();o.name=n.name||'';if(n.matrix)new THREE.Matrix4().fromArray(n.matrix).decompose(o.position,o.quaternion,o.scale);else{o.position.fromArray(n.translation||[0,0,0]);o.quaternion.fromArray(n.rotation||[0,0,0,1]);o.scale.fromArray(n.scale||[1,1,1]);}return o;});
  g.nodes.forEach((n,i)=>n.children?.forEach(c=>nodes[i].add(nodes[c])));const radice=new THREE.Group();g.scenes[g.scene||0].nodes.forEach(i=>radice.add(nodes[i]));radice.rotation.y=Math.PI/2;
  const get=n=>radice.getObjectByName(n),R={g:new THREE.Group()};R.g.scale.setScalar(1.1);R.g.add(radice);R.g.updateMatrixWorld(true);
  const C={radice,scala:1,ossa:{},schiena:[get('spine_01'),get('spine_02'),get('spine_03')]};
  const names={bacino:'pelvis',testa:'head',collo:'neck_01',bracD:'upperarm_r',bracS:'upperarm_l',avamD:'lowerarm_r',avamS:'lowerarm_l',manoD:'hand_r',manoS:'hand_l',cosciaD:'thigh_r',cosciaS:'thigh_l',gambaD:'calf_r',gambaS:'calf_l',piedeD:'foot_r',piedeS:'foot_l',puntaD:'ball_r',puntaS:'ball_l'};
- for(const [n,v]of Object.entries(names))C.ossa[n]=get(v);R.corpo=C;C.tiroRegistrato=preparaTiroRegistrato(R,C);return R;
+ for(const [n,v]of Object.entries(names))C.ossa[n]=get(v);R.corpo=C;
+ if(conPrese){
+  // Identici al bind di corpo.js: gli appoggi palmo_* sono nodi del GLB.
+  const normaleBind=new THREE.Vector3(0,0,1).applyQuaternion(radice.getWorldQuaternion(new THREE.Quaternion()));
+  C.prese={D:get('palmo_r'),S:get('palmo_l')};C.normaliPrese={};
+  for(const lato of ['D','S'])C.normaliPrese[lato]=normaleBind.clone()
+    .applyQuaternion(C.prese[lato].getWorldQuaternion(new THREE.Quaternion()).invert()).normalize();
+ }
+ C.tiroRegistrato=preparaTiroRegistrato(R,C);return R;
 }
 const pose=dati.bones.map(()=>new THREE.Quaternion());let maxFootError=0,maxPalmError=0;
 // La frusta parte dalla vera carica del file, non dal fotogramma ancora disteso.
@@ -67,5 +75,54 @@ for(const manoS of [false,true])for(const carica of [0,.3,.7,1]){
   assert.ok(Math.abs(s.tempo-dati.source.end)<1e-7,'accompagnamento fino all’ultimo fotogramma della clip');
  }
 }
+// Ruotare l'avambraccio attorno al proprio asse deve alleggerire il polso
+// mantenendo sia la posizione della mano sia il palmo del vero rilascio Plask.
+const world=o=>o.getWorldQuaternion(new THREE.Quaternion());
+const point=o=>o.getWorldPosition(new THREE.Vector3());
+const deg=180/Math.PI;
+function twist(q,axis){
+ const a=2*Math.atan2(q.x*axis.x+q.y*axis.y+q.z*axis.z,q.w);
+ return Math.atan2(Math.sin(a),Math.cos(a))*deg;
+}
+const misuraPresa={};
+for(const lato of ['D','S']){
+ const R=model(true),C=R.corpo,s=C.tiroRegistrato,manoS=lato==='S';
+ const [,avam,mano]=manoS?s.braccioS:s.braccioD;
+ const asseBind=point(mano.osso).sub(point(avam.osso)).normalize().applyQuaternion(world(avam.osso).invert());
+ const J=Object.fromEntries(['hip','chest','head','sR','sL','eR','eL','hR','hL','kR','kL','fR','fL'].map(k=>[k,[0,0,0]]));
+ const p={fx:1,fz:0,uid:1,num:5,scheda:{},charging:true,act:null,isGK:false},T={manoS,oriz:0,alzataTiro:1};
+ let totale,avambraccio,rimasto,prima,giroIniziale,maxPassoPreparazione=0;
+ for(let f=0;f<=126;f++){
+  if(f===91){p.charging=false;p.act={kind:'shot',t:0,wind:.18,frusta:.18};}
+  if(p.act){p.act.t=(f-90)/100;p.act.done=f>=126;}
+  J.sR=[0,.45,.2];J.sL=[0,.45,-.2];
+  applicaTiroRegistrato(R,p,T,J,{gameTime:f/100,hold:!p.act?.done,carica:1,caricaIngresso:1},.01);
+  const asse=asseBind.clone().applyQuaternion(avam.obiettivo);
+  if(f>=91&&f<108){
+   const passo=prima.angleTo(world(mano.osso))*deg;
+   if(f===91)giroIniziale=passo;
+   maxPassoPreparazione=Math.max(maxPassoPreparazione,passo);
+  }
+  prima=world(mano.osso);
+  if(f===107){
+   const deltaAvam=world(avam.osso).multiply(avam.obiettivo.clone().invert());
+   const deltaMano=world(mano.osso).multiply(mano.obiettivo.clone().invert());
+   totale=twist(deltaMano,asse);avambraccio=twist(deltaAvam,asse);rimasto=totale-avambraccio;
+   assert.ok(Math.abs(totale)>8&&avambraccio/totale>.5&&avambraccio/totale<.85,'la maggior parte della pronazione viene dall’avambraccio '+lato);
+   assert.ok(Math.abs(rimasto)>1,'anche il polso partecipa');
+   const veroAsse=point(mano.osso).sub(point(avam.osso)).normalize();
+   assert.ok(veroAsse.angleTo(asse)*deg<.1,'gomito e polso rimangono sulla retta della clip');
+  }
+ }
+ assert.ok(giroIniziale<2&&maxPassoPreparazione<2,'la tenuta si scioglie senza uno scatto di polso nei primi frame');
+ campionaPosaRegistrata(dati.source.releaseAnchor,pose);
+ const q=pose[manoS?mano.mirror:mano.index].clone();if(manoS)q.set(-q.x,-q.y,q.z,q.w);
+ const palmoClip=new THREE.Vector3(0,1,0).applyQuaternion(q);
+ const palmoVero=C.normaliPrese[lato].clone().applyQuaternion(world(C.prese[lato]));
+ const erroreRilascio=palmoVero.angleTo(palmoClip)*deg;
+ assert.ok(erroreRilascio<1,'direzione del palmo al distacco fedele alla clip '+lato+': '+erroreRilascio);
+ misuraPresa[lato]={totale,avambraccio,rimasto,erroreRilascio,giroIniziale,maxPassoPreparazione};
+}
+console.log('Presa GLB al tiro (gradi):',JSON.stringify(misuraPresa));
 for(let f=0;f<1000;f++){campionaPosaRegistrata(dati.source.start+(dati.source.end-dati.source.start)*f/999,pose);for(const q of pose)assert.ok(Number.isFinite(q.w)&&Math.abs(q.length()-1)<1e-6);}
 console.log('PASS tiro completo: 52 ossa, modello intatto, piedi e palmi D/S fedeli alle pose; errori '+JSON.stringify({maxFootError,maxPalmError}));

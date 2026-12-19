@@ -928,3 +928,5 @@ Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniform
 ### v1.29 — repertorio delle finte
 
 La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.
+
+Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il replay non interpola più in coordinate di vasca una palla che è ancora nel palmo. In ripartenza il difensore in un due contro uno aspetta il rientro effettivo del compagno prima di lasciare una delle due linee.

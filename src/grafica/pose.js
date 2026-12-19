@@ -15,7 +15,7 @@ import { braccioMuro, braccioVerso } from '../muro.js';
 import { visoGiocatore } from './espressioni.js';
 import { aggiornaMani } from './mani.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
-import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, smussoGestoVista, tempoFrustaVista } from './gesto-vista.js';
+import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, scivoloLateraleVista, smussoGestoVista, tempoFrustaVista } from './gesto-vista.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
@@ -604,6 +604,15 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const suff=lato>0?'R':'L', locale=v=>[v[0],v[1],v[2]*lato];
   if(th) T['morbido'+suff]=0.2; else if(hold) T['morbido'+suff]=Math.min(T['morbido'+suff],0.45);
   if(!th){
+    const gioca=game.state==='play'||puoMuoversiSuFallo(p);
+    const scivolo=gioca&&!p.isGK&&!p.excluded&&!p.uscendo&&!(fight.active&&(fight.boa===p||fight.def===p))
+      ? scivoloLateraleVista(p,e):0;
+    // Anche prima del passaggio il compagno che scivola vede chi ha palla.
+    // Il collo segue lo sguardo; il corpo può continuare a muoversi di lato.
+    if(scivolo&&!hold&&ball.holder?.team===p.team){
+      const dx=ball.holder.x-p.x,dz=ball.holder.z-p.z;
+      T.testaGiro=-Math.abs(scivolo)*clamp(Math.atan2(-dx*p.fz+dz*p.fx,dx*p.fx+dz*p.fz),-.95,.95);
+    }
     // Nel taglio coordinato il collo segue il portatore o la palla in volo;
     // busto e direzione fisica del nuoto restano quelli dell'avanzamento.
     if(!hold&&p.cut?.coordinata&&p.cut.guarda&&(game.state==='play'||puoMuoversiSuFallo(p))){
@@ -614,7 +623,9 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     // RICEZIONE (v0.63, foglio a tre lati): chi aspetta il passaggio guarda la palla che arriva (prima guardava dritto davanti a sé)
     if(!hold&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
       const dx=ball.x-p.x, dz=ball.z-p.z;
-      T.testaGiro=clamp(-Math.atan2(-dx*p.fz+dz*p.fx,dx*p.fx+dz*p.fz),-RICEZIONE_TESTA,RICEZIONE_TESTA)*(1-e);
+      // Durante l'ultima bracciata può già seguire la palla con il collo.
+      // A corpo disteso resta una piccola occhiata, anche prima dell'alzata.
+      T.testaGiro=clamp(-Math.atan2(-dx*p.fz+dz*p.fx,dx*p.fx+dz*p.fz),-RICEZIONE_TESTA,RICEZIONE_TESTA)*(1-.72*e);
     }
     // ESULTANZA (v0.63, punto 10): dopo il gol chi ha segnato si alza con la bicicletta e agita il pugno con il braccio alzato
     // (prima alzava solo il braccio). È quello che il replay mostra nel primo piano. Solo disegno, a gioco fermo.
@@ -718,6 +729,21 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(s,add3(sp,[0.16+0.05*g,-0.13,s*(0.40+0.04*g)]),[0,-1,s*0.8],[0.1*g,-1,s*0.3],0.18,(1-e)*0.85);
       }
     }
+    // Nello scivolamento la mano spinge l'acqua al contrario dello spostamento,
+    // poi torna di taglio vicino alla superficie. Chi riceve o ha già la palla
+    // rema soltanto con la mano libera, continuando la stessa passata dopo il tocco.
+    if(scivolo){
+      const peso=Math.abs(scivolo), verso=Math.sign(scivolo);
+      const ricevente=ball.state==='flight'&&ball.kind==='pass'&&ball.target===p;
+      for(const s of [1,-1]){
+        const sf=s>0?'R':'L', sp=V['s'+sf];
+        if((hold||ricevente)&&s===(p.mano==='S'?-1:1))continue;
+        if(!hold&&!ricevente&&V['h'+sf][1]>sp[1]-.02)continue;
+        const fase=t*4.8+p.uid+(s>0?0:Math.PI), arco=Math.sin(fase), spinta=(1+Math.cos(fase))*.5;
+        const h=add3(sp,[.23+.065*Math.cos(fase),-.12-.11*spinta,s*.26-verso*.15*arco]);
+        braccio(s,h,[-.10,-.85,s*.65],[.16,-1+.65*spinta,-verso*.92*spinta],.12+.09*spinta,peso);
+      }
+    }
     // La posa fisica prepara la destra prima di una presa. Il mancino anticipa
     // invece la palla con la sinistra, la stessa mano che la terrà dopo il tocco.
     if(!hold&&!p.isGK&&p.mano==='S'&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
@@ -727,7 +753,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         const arrivo=[(dx*p.fx+dz*p.fz)/VIS,ball.y/VIS,(-dx*p.fz+dz*p.fx)/VIS];
         const normale=arrivo.map((v,i)=>v-V.sL[i]);
         braccio(-1,arrivo,[-.10,-.4,-1],normale,-.12,peso);
-        braccio(1,add3(V.sR,[.20,-.14,.33]),[0,-1,.7],[.1,-1,.2],.18,peso);
+        braccio(1,add3(V.sR,[.20,-.14,.33]),[0,-1,.7],[.1,-1,.2],.18,peso*(1-Math.abs(scivolo)));
       }
     }
     // Solo chi ha ceduto sul lato indicato dalla finta porta la spalla e una
@@ -773,6 +799,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const sv=gestoSchiena(kind)?posaSchiena(kind,th,faseSchiena(p,a,game.time)):null;
   if(finta) {
     T.fintaTorace=gestoFinta.torace*lato;
+    T.fintaPendenza=gestoFinta.pendenza;
     T.fintaPolsoTeso=!!fp.soloPolso;
     T.fintaPolsoTesoFase=gestoFinta.fase;
     T.giroPalmoFinta=gestoFinta.giroPalmo;
@@ -786,7 +813,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     spalla[1]+=0.018*carica*(1-chiudeV)*(s===lato?1:-0.3);
   }
   T.torsioneVista=twist*(1-e*0.6);
-  const avanti=sv?sv.avanti:(-0.025*carica*(1-busto)+0.035*busto)*(1-chiudeV);
+  const avanti=sv?sv.avanti:(-0.025*carica*(1-busto)+0.035*busto)*(1-chiudeV)+(gestoFinta?.pendenza||0)*.22;
   V.chest[0]+=avanti; V.head[0]+=avanti*0.6;
   // Il peso passa dal lato dominante arretrato al piede controlaterale avanti;
   // il core conclude la rotazione con un piccolo piegamento, restando verticale.
@@ -1008,7 +1035,11 @@ export function updateRig(p,dt,t){
   }
   // LA PALLA NON ENTRA NEGLI ALTRI CORPI (v0.55): se la palla disegnata finisce dentro la testa o il busto di un altro giocatore
   // vicino viene spinta fuori, in orizzontale, fino a toccarlo appena (raggio PALLA_FUORI dal suo asse). Solo disegno.
-  if(p.ballVistaW){ const b=p.ballVistaW;
+  // Una sfera già stretta nella mano che finta o tira non può essere
+  // spinta sul lato opposto del marcatore lasciando ferma la mano.
+  const presaSulGesto=T.ballHand&&!(T.ballDavanti>.01)&&!(T.pescaPalla>.01)&&
+    (p.charging||atto&&!atto.done&&atto.kind!=='pass');
+  if(p.ballVistaW&&!presaSulGesto){ const b=p.ballVistaW;
     for(const q of allPlayers){ if(q===p||q.excluded) continue;
       // asse del corpo e testa disegnata dell'altro (dal fotogramma più recente): la palla resta fuori da entrambi
       const h=q.Jv?.head||q.J?.head, c=q.fx, sn=-q.fz, hx=h?q.x+VIS*(h[0]*c+h[2]*sn):q.x, hz=h?q.z+VIS*(-h[0]*sn+h[2]*c):q.z, hy=h?VIS*h[1]:0.35;

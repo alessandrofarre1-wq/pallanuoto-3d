@@ -172,3 +172,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ### Finte contro il muro (v1.29)
 
 La CPU può concatenare tre accenni se ha almeno cinque secondi e il difensore resta sulla linea di tiro. Dopo ogni accenno rilegge tempo, spazio e reazione del muro. Se trova il varco chiude la serie e tira.
+
+### Uscita dal blocco e circolazione a difesa schierata (v1.37)
+
+Il bloccante può staccarsi da un compagno già a contatto quando i due si allontanano. Controlla che il percorso e il punto di ricezione siano liberi anche rispetto a chi porta palla. Se il passaggio è in volo alla fine della sosta, rilegge l'uscita alla presa. Se lo scarico viene occupato, cerca una seconda linea tra quelle dello schema.
+
+In parità il computer penalizza il ritorno immediato al passatore che è arretrato con il marcatore ancora addosso. L'avanzamento verso la porta, uno smarcamento che guadagna spazio, un tiro aperto o la pressione su chi porta palla giustificano il ritorno. In ripartenza rimane disponibile l'appoggio in movimento.
+
+Il centroboa fronte porta ha la precedenza per tirare. Se il contrasto gli impedisce il tiro, cerca uno scarico sicuro. Solo dopo 2,8 s di palla in mano, ancora sotto pressione e a parità schierata, può chiamare un esterno in appoggio e accettare lo stesso rischio di passaggio degli altri portatori bloccati (fino a 0,42 nel modello). La linea deve essere libera e viene ricontrollata al rilascio. Il libero da battere e la ripartenza conservano le proprie scelte.

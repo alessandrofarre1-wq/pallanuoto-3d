@@ -2,10 +2,10 @@
 import { dist } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
-import { inp, inputEpoch, pressed, released } from './input.js';
+import { inp, inputEpoch, pressed, prev, released } from './input.js';
 import { fightOn, girata } from './lotta.js';
 import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './regole.js';
-import { FINTA_RITMO, fintaDi } from './finte.js';
+import { fintaDi } from './finte.js';
 import { TIRO_COMANDO } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
@@ -121,7 +121,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
       }
     });
     // v0.85: la finta dopo parte a braccio tornato carico più FINTA_RITMO.attesa (prima 0,12 s), come per il computer
-    c.act=p.act;c.prossimaFinta=game.time+Math.max(TIRO_COMANDO.pausaFinta,p.act.wind+p.act.frusta+p.act.recupero+FINTA_RITMO.attesa);
+    c.act=p.act;c.prossimaFinta=p.fintaPronto;
     p.charging=true;p.chargeT=carica;
   }
   return true;
@@ -157,7 +157,15 @@ export function humanControl(p,dt){
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
   if(pressed('desktopPass')&&hasBall&&!p.excluded&&game.state==='play'&&!game.penalty) desktopPass={p,possT:game.possT,epoch:inputEpoch};
-  if(released('desktopPass')&&desktopPass?.p===p){ passa=true; desktopPass=null; }
+  if(released('desktopPass')&&desktopPass?.p===p){
+    // D e le frecce possono essere rilasciati nello stesso fotogramma. In
+    // quel caso vale la direzione appena vista; D da fermo resta assistito.
+    if(ix===0&&iz===0&&Math.hypot(prev.schermoX,prev.schermoY)>=.3){
+      direzioneSulCampo(camera,prev.schermoX,prev.schermoY,desktopPass);
+      ix=desktopPass.x;iz=desktopPass.z;
+    }
+    passa=true; desktopPass=null;
+  }
   if(hasBall&&passaggioRicezione?.ricevuta){
     const c=passaggioRicezione;passaggioRicezione=null;
     // Un nuovo tocco punta con la direzione attuale; altrimenti resta quella

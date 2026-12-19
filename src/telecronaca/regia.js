@@ -1,3 +1,5 @@
+import {inZonaCentrale} from '../attesa-tribuna.js';
+
 // Regole editoriali pure: nessun accesso al mondo, al DOM o al caso del gioco.
 export const DEFAULT_CONFIG = Object.freeze({
   autoPump: true,
@@ -30,6 +32,7 @@ export function priorityForEvent(event) {
   if (event.type === 'exclusion' || event.type === 'third_personal_foul') return 75;
   if (event.type === 'save' || event.type === 'penalty_saved' || event.type === 'shootout_save') return 60;
   if (event.type === 'shot' || event.type.startsWith('shot_')) return 40;
+  if (event.type === 'pass' && event.facts?.includes('pass.centerReception')) return 30;
   if (event.type === 'pass' || event.type === 'cross_pass' || event.type === 'center_entry') return 10;
   return 50;
 }
@@ -91,6 +94,11 @@ export function staleReason(event, current, now, config, { playing = false, anal
     if (playing && !['pause', 'replay'].includes(current.phase)) return 'analysis-window-closed';
     if (current.closedReplayChainId === event.chainId || (current.phase === 'replay'
         && Object.hasOwn(current, 'replayChainId') && current.replayChainId !== event.chainId)) return 'stale-replay';
+  }
+  if (!playing && event.type === 'pass' && event.facts?.includes('pass.centerReception')) {
+    const holder = current.ball?.holder, goalX = current.teams?.find(t => t.idx === holder?.team)?.goalX;
+    if (current.phase !== 'live' || current.state && current.state !== 'play' || current.ball?.freeThrow
+        || holder && Number.isFinite(goalX) && !inZonaCentrale(holder, goalX)) return 'stale-pass';
   }
   if (!playing && event.type === 'pass' && !event.commentaryAnalysis
       && before.ball?.holder?.identity && current.ball

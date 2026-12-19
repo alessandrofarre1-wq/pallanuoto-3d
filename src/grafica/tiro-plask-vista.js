@@ -77,7 +77,25 @@ function ricordaPosa(s,valida){
 const FINTA_BRACCIO=3.3, FINTA_POLSO=8.8;
 const normaleMano=new THREE.Vector3(),direzionePalmo=new THREE.Vector3();
 const versoPalmo=new THREE.Quaternion();
-function orientaPresa(R,p,T,s,n,locale,dt,passo){
+const asseAvambraccio=new THREE.Vector3(), estremita=new THREE.Vector3();
+const posaMano=new THREE.Quaternion(), deltaPresa=new THREE.Quaternion(), posaAvambraccio=new THREE.Quaternion();
+// La pronazione avviene lungo l'avambraccio. Ruotarlo attorno all'asse
+// gomito-polso lascia il polso al suo posto e conserva la mira del palmo.
+function orientaPolso(C,lato,obiettivo,limite=1.1){
+  const mano=C.ossa['mano'+lato],avam=C.ossa['avam'+lato];
+  posaMano.copy(obiettivo);
+  avam.getWorldPosition(estremita);
+  mano.getWorldPosition(asseAvambraccio).sub(estremita).normalize();
+  mano.getWorldQuaternion(deltaPresa).invert().premultiply(posaMano);
+  const asse=asseAvambraccio,q=deltaPresa;
+  const angolo=2*Math.atan2(q.x*asse.x+q.y*asse.y+q.z*asse.z,q.w);
+  const giro=.65*Math.atan2(Math.sin(angolo),Math.cos(angolo));
+  avam.getWorldQuaternion(posaAvambraccio);
+  deltaPresa.setFromAxisAngle(asse,Math.max(-limite,Math.min(limite,giro)));
+  mondo(avam,posaAvambraccio.premultiply(deltaPresa));
+  mondo(mano,posaMano);
+}
+function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
   const C=R.corpo,lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato];
   if(!presa||!normale)return false;
   presa.getWorldPosition(a);C.ossa.testa.getWorldPosition(b);
@@ -86,10 +104,13 @@ function orientaPresa(R,p,T,s,n,locale,dt,passo){
   s.manoAvanti=x;
   const anticipo=dt>0?Math.max(-.18,Math.min(.18,.024*dx/dt)):0;
   if(T.fintaPolsoTeso){
-    const palmo=palmoFinta(-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase).n;
+    const palmo=palmoFinta(-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase,T.giroPalmoFinta).n;
     direzionePalmo.fromArray(palmo);
   }else{
-    const angolo=Math.min(1.38,Math.max(-1.28,-4.9*(x+anticipo+.065)));
+    // L'asta di contatto è il palmo, mentre la leva compie un arco. Una
+    // transizione un poco più raccolta intorno alla verticale presenta il
+    // palmo sotto la palla dietro la testa e sopra di essa davanti al viso.
+    const angolo=Math.min(1.38,Math.max(-1.28,-(finta?5.7:4.9)*(x+anticipo+.065)));
     direzionePalmo.set(Math.cos(angolo),Math.sin(angolo),.04);
   }
   if(T.manoS)direzionePalmo.z*=-1;
@@ -106,7 +127,14 @@ function orientaPresa(R,p,T,s,n,locale,dt,passo){
   qd.setFromUnitVectors(a.copy(normaleMano).applyQuaternion(locale),direzionePalmo);
   versoPalmo.copy(locale).premultiply(qd);
   prima.rotateTowards(versoPalmo,Math.max(0,passo-giro));
-  mondo(n.osso,qc.copy(qg).multiply(prima));
+  // La spalla e il gomito hanno già impiegato parte del passo del fotogramma.
+  // Il resto va alla pronazione, registrando la rotazione davvero disegnata
+  // affinché al fotogramma seguente la stessa correzione non venga ripetuta.
+  orientaPolso(C,lato,qc.copy(qg).multiply(prima),finta?Math.min(1.1,dt*4.5):1.1);
+  if(finta){
+    const avam=lato==='D'?s.braccioD[1]:s.braccioS[1];
+    avam.osso.getWorldQuaternion(qc);avam.direzionePrecedente.copy(qg).invert().multiply(qc);
+  }
   return true;
 }
 function accompagnaBraccio(R,p,T,s,memoria,dt){
@@ -122,7 +150,7 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
       // Il braccio arriva alla tempia prima di completare il giro del polso.
       const polso=n.osso===R.corpo.ossa['mano'+lato];
       const passo=Math.max(0,dt)*(guida&&!polso?FINTA_BRACCIO:FINTA_POLSO);
-      if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo))continue;
+      if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo,memoria.gesto?.kind==='fake'||p.act?.kind==='fake'))continue;
       if(n.direzionePrecedente.angleTo(locale)>passo){
         n.direzionePrecedente.rotateTowards(locale,passo);
         mondo(n.osso,qc.copy(qg).multiply(n.direzionePrecedente));
@@ -169,7 +197,7 @@ const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'av
 // sopra, in giù davanti con la palla attaccata. Ruota solo l'osso della mano (le dita, figlie, lo seguono); la palla disegnata si
 // rimette sul palmo in pose.js. Il peso entra ed esce in circa 0,05 s, anche al rilascio del tiro.
 const palmoAttuale=new THREE.Vector3(),palmoVoluto=new THREE.Vector3();
-function correggiPalmo(C,p,T,peso){
+function correggiPalmo(C,p,T,peso,finta){
   const lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato],mano=T.manoS?C.ossa.manoS:C.ossa.manoD;
   if(!presa||!normale||!mano||!C.ossa.testa)return;
   presa.getWorldPosition(a);C.ossa.testa.getWorldPosition(b);
@@ -180,7 +208,11 @@ function correggiPalmo(C,p,T,peso){
   palmoVoluto.set(n[0]*p.fx-n[2]*z*p.fz,n[1],n[0]*p.fz+n[2]*z*p.fx).normalize();
   presa.getWorldQuaternion(qc);palmoAttuale.copy(normale).applyQuaternion(qc).normalize();
   qd.setFromUnitVectors(palmoAttuale,palmoVoluto);qb.identity().slerp(qd,peso);
-  mano.getWorldQuaternion(qc);mondo(mano,qc.premultiply(qb));
+  mano.getWorldQuaternion(qc).premultiply(qb);
+  // In una tenuta il riparto anatomico viene applicato una sola volta, dopo
+  // il limite del braccio. Il tiro diretto lo applica già su questa posa.
+  if(finta)mondo(mano,qc);
+  else orientaPolso(C,lato,qc);
 }
 function rotazioneRegistrata(n,s,manoS,out){
   out.copy(s.pose[manoS?n.mirror:n.index]);if(manoS)out.set(-out.x,-out.y,out.z,out.w);
@@ -189,13 +221,16 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.tenutaFinta=false;s.uscita=null;}
+  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=null;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
   // Durante l'attesa tra due accenni il disegno conserva la mano caricata.
   const gestoFinta=memoria.gesto?.kind==='fake'?memoria.gesto:atto?.kind==='fake'?atto:null;
   const finta=!!(gestoFinta&&p.charging&&memoria.hold);
-  if(s.eraFinta&&!gestoFinta&&atto&&s.precedenteValida){
+  // Anche il rilascio diretto da una tenuta ha un polso già orientato. La
+  // frusta deve partire da quella posa prima di raggiungere la clip del tiro.
+  const rilascioTenuta=s.caricava&&!p.charging&&(kind==='shot'||kind==='torsione');
+  if((s.eraFinta||rilascioTenuta)&&!gestoFinta&&atto&&s.precedenteValida){
     s.uscita=atto;
     s.ancoraUscita=true;
     s.bacinoInizioTiro.copy(s.bacinoPrecedente);
@@ -204,6 +239,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   if(s.uscita!==atto)s.uscita=null;
   if(finta&&!s.tenutaFinta)s.inizioFinta=memoria.gameTime-gestoFinta.t;
   s.tenutaFinta=finta;
+  s.caricava=!!(p.charging&&memoria.hold);
   s.eraFinta=!!gestoFinta;
   const attivo=((kind==='shot'||kind==='torsione')&&(p.charging||atto&&(atto.wind>=.06||memoria.caricaIngresso>.4))||finta)&&!p.isGK;
   if(attivo){
@@ -272,11 +308,13 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   if(finta&&C.schiena.length){
     const busto=C.schiena[0];
     busto.getWorldQuaternion(qc);qd.setFromAxisAngle(up,(T.fintaTorace||0)*ampiezza*peso);
-    mondo(busto,qc.premultiply(qd));
+    qc.premultiply(qd);
+    if(T.fintaPendenza)qc.premultiply(qd.setFromAxisAngle(b.set(p.fz,0,-p.fx),T.fintaPendenza*ampiezza*peso));
+    mondo(busto,qc);
   }
   {const carica=p.charging&&memoria.hold||atto&&!atto.done&&atto.t<atto.wind;
     s.pesoPalmo=(s.pesoPalmo||0)+((carica?MANO_FINTA.plask:0)-(s.pesoPalmo||0))*(1-Math.exp(-Math.max(0,dt)/.05));
-    if(s.pesoPalmo>1e-3)correggiPalmo(C,p,T,s.pesoPalmo*peso);}
+    if(s.pesoPalmo>1e-3)correggiPalmo(C,p,T,s.pesoPalmo*peso,!!gestoFinta);}
   // v0.90: in acqua il caricamento lo fanno spalle e busto, le anche restano quasi ferme sulla bicicletta. Il bacino (e con lui le
   // gambe) tiene solo PLASK_ANCHE.quota della sua rotazione attorno alla verticale; la schiena resta dov'era nel mondo, quindi spalle,
   // braccio e palla restano quelli della posa e il busto si torce sopra le anche. Solo disegno.
