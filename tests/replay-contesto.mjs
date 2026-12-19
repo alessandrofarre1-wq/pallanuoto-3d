@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 globalThis.window={};
 const {ball,game,teams}=await import('../src/stato.js');
 const {azzeraReplay,datiGolReplay,infoGolInDiretta,registraTiroReplay,segnalaGolReplay,soggettoEsultanza,statoReplay,stessaIdentitaGol}=await import('../src/replay.js');
-const {sceltaEsultanza,ESULTANZE}=await import('../src/grafica/esultanza-registrata.js');
-const {default:dati}=await import('../src/grafica/dati/esultanze-v12.js');
+const {sceltaEsultanza,ESULTANZE,NOMI_CLIP_ESULTANZA}=await import('../src/grafica/esultanza-registrata.js');
+const {pianoPrimoPiano,preparaPrimoPiano}=await import('../src/grafica/replay-camera.js');
 
 function atleta(t,uid,num,isGK=false) { return {uid,num,name:'Atleta '+uid,team:t,isGK,x:t.dir*6,z:0}; }
 for(const t of teams) t.players=[atleta(t,t.idx*7,1,true),atleta(t,t.idx*7+1,2)];
@@ -74,13 +74,36 @@ for(const squadra of teams) {
   assert.equal(datiGolReplay(squadra).firma,'GOL','la tecnica appartiene al rilascio del marcatore');
   assert.equal(verificato.firma,'SOTTO BRACCIO','il tiro successivo non cambia il replay del gol precedente');
 }
-const p=teams[0].players[1],clip=(gol,contesto,portiere=false)=>dati.clips[sceltaEsultanza(p,gol,contesto,portiere)].name;
-const gesti=(contesto)=>new Set(Array.from({length:80},(_,i)=>clip(i,contesto)));
-assert.equal(ESULTANZE.length,7);
-assert.deepEqual(gesti('decisivo'),new Set(['celebrate_double_fist_pump','celebrate_charge_up_fist_pump','celebrate_bolt_to_di_world']));
-assert.deepEqual(gesti('pareggio'),new Set(['celebrate_water_slap','celebrate_fist_pump_overhead']));
-assert.deepEqual(gesti('ampioVantaggio'),new Set(['celebrate','celebrate_point_assist']));
+const p=teams[0].players[1],clip=(gol,contesto,portiere=false)=>NOMI_CLIP_ESULTANZA[sceltaEsultanza(p,gol,contesto,portiere)];
+const gruppi={
+  decisivo:['celebrate_double_fist_pump','celebrate_charge_up_fist_pump','celebrate_bolt_to_di_world','celebrate_listen_crowd','celebrate_heart_taps'],
+  pareggio:['celebrate_water_slap','celebrate_fist_pump_overhead','celebrate_call_team'],
+  ampioVantaggio:['celebrate','celebrate_point_assist','celebrate_heart_taps'],
+  ordinario:['celebrate','celebrate_fist_pump_overhead','celebrate_point_assist','celebrate_heart_taps','celebrate_call_team'],
+};
+assert.equal(ESULTANZE.length,10);
+for(const [contesto,nomi] of Object.entries(gruppi)){
+  const giro=nomi.map((_,i)=>clip(i,contesto));
+  assert.deepEqual(new Set(giro),new Set(nomi),contesto+': raggiungibili tutti i gesti prima di ripeterne uno');
+}
+for(const [indice,nome] of ESULTANZE.entries()){
+  window.__esultanza=indice;assert.equal(clip(9,'ordinario'),nome);
+  window.__esultanza=nome;assert.equal(clip(9,'ordinario'),nome);
+}
+delete window.__esultanza;
 assert.equal(clip(9,'decisivo'),clip(9,'decisivo'));
 assert.equal(clip(2,'decisivo',true),'goalie_save_fist_roar');
 assert.equal(clip(2,'pareggio',true),'goalie_save_arms_wide');
-console.log('PASS esultanze su 18 situazioni di punteggio e tempo, identità, cambio, soggetto del primo piano e clip dal pacchetto; firme di entrambe le squadre');
+// Chi ascolta gli spalti mostra la mano alla camera. Se c'è un atleta in mezzo,
+// rimane disponibile una vista libera davanti al viso, da entrambi i lati del campo.
+const posizioni=[0,0,0,0,.4,0,0,.5,.12,0,.3,-.25];
+for(const dir of [1,-1])for(const lato of [1,-1]){
+  const viso=dir===1?0:Math.PI;
+  const camera=altri=>preparaPrimoPiano(pianoPrimoPiano(),posizioni,altri,dir*12.5,viso,lato);
+  const libero=camera([]);
+  assert.ok(Math.abs(libero.ang-viso-lato*.65)<1e-8,'tre quarti della mano che ascolta');
+  assert.equal(libero.verso,lato);
+  const ostacolo=camera([dir,.4,dir*lato*1.3]);
+  assert.equal(ostacolo.ang,viso,'vista frontale libera con un atleta sul lato che ascolta');
+}
+console.log('PASS esultanze su 18 situazioni di punteggio e tempo, identità, cambio, soggetto del primo piano e rotazione dei dieci gesti; firme di entrambe le squadre');

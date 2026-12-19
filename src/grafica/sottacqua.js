@@ -16,6 +16,10 @@ vec2 fasiVasca(vec2 p,float t){
 }
 float quotaVasca(vec2 p,float t){ return dot(sin(fasiVasca(p,t)),vec2(0.009,0.006)); }
 `;
+// Altezza della stessa superficie per il contatto visuale delle mani.
+export function quotaSuperficie(x,z,t=tempoAcqua.value){
+  return .009*Math.sin(2.1*x+1.3*z-1.7*t)+.006*Math.sin(3.7*x-2.5*z+2.1*t);
+}
 const COMUNE=`
 uniform float uTempoAcqua;
 varying vec3 vPosAcqua;

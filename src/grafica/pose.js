@@ -7,6 +7,7 @@ import { aggiornaNumero, muoviCorpo } from './corpo.js';
 import { setSeg } from './modello.js';
 import { contatto, spawnFoam } from './scena.js';
 import { evento } from './acqua-eventi.js';
+import { quotaSuperficie } from './sottacqua.js';
 import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
 import { infoGolInDiretta, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
 import { shotKind } from '../tiri.js';
@@ -19,7 +20,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
-import { ESULTANZA_REGISTRATA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
+import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista } from './finta-vista.js';
 import { palmoFinta, MANO_FINTA } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
@@ -317,7 +318,25 @@ function dorsoVista(p,T,dt,t){
     mR:remata(HR,[0.04+0.10*s,-0.03,0.70+0.04*c]), mL:remata(HL,[0.04-0.10*s,-0.03,-0.70-0.04*c]) };
 }
 export const JK=['hip','chest','head','sL','sR','eL','eR','hL','hR','kL','kR','fL','fR'];
-const _mano=new THREE.Vector3();
+const _mano=new THREE.Vector3(),_palmo=new THREE.Vector3();
+function colpisciAcqua(es,k,dt){
+  es.noccheMedio[k].getWorldPosition(_palmo).lerp(_mano,.4);
+  const {x,y,z}=_palmo, altezza=y-quotaSuperficie(x,z);
+  const prima=es.palmiPrima[k], precedente=prima?.y;
+  // La discesa del gesto attraversa il pelo con il centro della palma.
+  // La mano in appoggio, il recupero e il raccordo dopo Salta non battono l'acqua.
+  const fase=es.tempo-((es.manoS?1-k:k)===0?0:.44);
+  if(!es.colpiAcqua[k] && fase>=.72 && fase<=1.08 && precedente>0 && altezza<=0 && dt>0){
+    const velocita=(precedente-altezza)/dt, [min,max]=ESULTANZA_REGISTRATA.schiaffo;
+    if(velocita>min){
+      const u=precedente/(precedente-altezza), cx=prima.x+u*(x-prima.x), cz=prima.z+u*(z-prima.z);
+      const cy=quotaSuperficie(cx,cz);
+      evento('schiaffo',cx,cy,cz,clamp((velocita-min)/(max-min),.25,1));
+      es.colpiAcqua[k]={tempo:es.tempo-dt*(1-u),x:cx,y:cy,z:cz,velocita};
+    }
+  }
+  (es.palmiPrima[k]??=new THREE.Vector3()).set(x,altezza,z);
+}
 const _normalePresa=new THREE.Vector3(), _scalaPresa=new THREE.Vector3(), _quaternionePresa=new THREE.Quaternion();
 // POSTURA DISEGNATA IN NUOTATA (solo disegno: le giunture del gioco, da cui parte la palla, restano quelle di computePose).
 // Nel crawl da pallanuoto la testa e le spalle stanno fuori dall'acqua e il corpo è inclinato: bacino e gambe scendono.
@@ -496,10 +515,10 @@ function attoDisegnato(p,hold){
   ultimeFinte.delete(p);
   return null;
 }
-// ESULTANZA del marcatore: secondi dal suo gol finché la regia non rimette le squadre a metà campo (placeHalves azzera inRete e
-// shooter), altrimenti null. Con il corpo vero la posa è quella registrata (v1.04, esultanza-registrata.js).
-function tempoEsultanza(p,hold){
-  return !hold&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
+// Dopo «Salta» la squadra avversaria può già avere il pallone durante il fermo.
+// La posa del gol termina alla consegna anche se inRete e shooter descrivono ancora l'ultimo tiro.
+function tempoEsultanza(p){
+  return !ball.holder&&ball.inRete&&ball.shooter===p&&game.state==='stop'&&!p.excluded&&!p.uscendo&&!p.isGK&&ball.tiroReplay?.uid===p.uid&&ball.tiroReplay.numero===p.num?2.6-game.timer:null;
 }
 function reazioneEsultanza(p) {
   const info=infoGolInDiretta();
@@ -510,7 +529,7 @@ function reazioneEsultanza(p) {
     return {tempo:TEMPI_REPLAY.attesaGol-game.timer,gol:info.numeroGol,contestoGol:info.contestoGol,portiere};
   }
   // Supporta anche la posa isolata del marcatore nelle prove delle clip.
-  const tempo=tempoEsultanza(p,ball.holder===p);
+  const tempo=tempoEsultanza(p);
   return tempo===null ? null : {tempo,gol:teams[0].score+teams[1].score};
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
@@ -600,7 +619,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     // ESULTANZA (v0.63, punto 10): dopo il gol chi ha segnato si alza con la bicicletta e agita il pugno con il braccio alzato
     // (prima alzava solo il braccio). È quello che il replay mostra nel primo piano. Solo disegno, a gioco fermo.
     // v1.04: con il corpo vero esulta con le clip del pacchetto v12 (esultanza-registrata.js); questa resta senza corpo.
-    if(e<0.4&&tempoEsultanza(p,hold)!==null&&!esultanzaRegistrata(p)){
+    if(e<0.4&&tempoEsultanza(p)!==null&&!esultanzaRegistrata(p)){
       const te=2.6-game.timer, k=ease(clamp((te-0.06)/0.3,0,1))*(1-e), pugno=ease(clamp((te-0.35)/0.25,0,1));
       for(const j of JK) V[j][1]+=ESULTA.su*k;
       const batte=Math.sin(Math.max(0,te-0.35)*2*Math.PI*ESULTA.ritmo)*pugno;
@@ -987,7 +1006,8 @@ export function updateRig(p,dt,t){
   if(R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const Y=p.maniY||(p.maniY=[0,0]), es=R.corpo.esultanzaRegistrata, [v0,v1]=ESULTANZA_REGISTRATA.schiaffo;
     [R.corpo.ossa.manoD,R.corpo.ossa.manoS].forEach((o,k)=>{ o.getWorldPosition(_mano);
-      if(Y[k]>0.04&&_mano.y<=0.04){ const giu=dt>0?(Y[k]-_mano.y)/dt:0;
+      if(es?.attivo&&es.clip===INDICE_SCHIAFFO) colpisciAcqua(es,k,dt);
+      else if(Y[k]>0.04&&_mano.y<=0.04){ const giu=dt>0?(Y[k]-_mano.y)/dt:0;
         if(es&&es.attivo&&es.clip>=0&&giu>v0) evento('schiaffo',_mano.x,0,_mano.z,clamp((giu-v0)/(v1-v0),0.25,1));
         else evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz); }
       Y[k]=_mano.y; });

@@ -1,29 +1,36 @@
-// Esultanze del pacchetto v12 di Ale (v1.04) sul modello del gioco. Solo disegno.
-// Ale: «è un nuovo modello che ha anche delle esultanze». Il modello resta quello del gioco; delle sette esultanze del marcatore
-// (strumenti/estrai-esultanze-v12.mjs) si prende la posa completa delle 52 ossa, con lo stesso metodo del tiro registrato
-// (tiro-plask-vista.js): ogni osso segue la sua direzione anatomica nella clip, quindi ossa, pesi e maglia non cambiano.
-// Dopo il gol il marcatore esulta con una delle sette (sempre la stessa per lo stesso gol, mai rndGrafica) finché la regia rimette
+// Esultanze del pacchetto v12 di Ale e gesti originali sul modello del gioco. Solo disegno.
+// La posa completa delle 52 ossa è nel sistema anatomico del giocatore come nel tiro registrato (tiro-plask-vista.js).
+// Dopo il gol il marcatore esulta con un gesto scelto per l'occasione (sempre lo stesso per lo stesso gol) finché la regia rimette
 // le squadre a metà campo: la rete in diretta, poi il primo piano (esultanza-vista.js), poi il replay. Il corpo sale come nella
 // clip, con le spalle che restano dove le mette il gioco in orizzontale; bacino, ginocchia e piedi sempre sott'acqua. Il viso
 // resta quello delle espressioni del gioco (espressioni.js). Le giunture del gioco (p.J, p.ballW) non cambiano.
 import * as THREE from 'three';
 import dati from './dati/esultanze-v12.js';
-const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
-const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
+import originali from './dati/esultanze-originali.js';
+function leggiClip(pacchetto){
+  const bytes=Uint8Array.from(atob(pacchetto.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
+  const valori=new Float32Array(bytes.length/2);
+  for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
+  return pacchetto.clips.map(clip=>({...clip,valori,fps:pacchetto.fps}));
+}
+// Mantiene gli indici v12 e usa la nuova esecuzione per il solo schiaffo.
+const aggiunte=leggiClip(originali), schiaffo=aggiunte.find(c=>c.name==='celebrate_water_slap');
+const clips=[...leggiClip(dati).map(c=>c.name===schiaffo.name?schiaffo:c),...aggiunte.filter(c=>c!==schiaffo)];
+export const INDICE_SCHIAFFO=clips.indexOf(schiaffo);
 const N=dati.bones.length,STRIDE=N*4;
 // ritardo: reazione al gol; ingresso: dalla posa in acqua alla clip; uscita: se il gol smette di valere per il marcatore (cambio,
 // nuotata); giro: raccordo quando una clip più corta dell'esultanza ricomincia; bacino/ginocchio/piede: quote massime (m) nel mondo,
 // come il tiro da fuori (bacino a 16 cm sotto il pelo dell'acqua); schiaffo: velocità (m/s) con cui una mano che entra in acqua
 // fa lo schizzo dello schiaffo, dal più piccolo al pieno (pose.js, evento 'schiaffo' di acqua-eventi.js)
 export const ESULTANZA_REGISTRATA=Object.freeze({ ritardo:0.06, ingresso:0.3, uscita:0.15, giro:0.3, bacino:-0.16, ginocchio:-0.10, piede:-0.12, schiaffo:[1.0,3.0] });
-const nomiClip=dati.clips.map(c=>c.name);
-// Gli strumenti del marcatore e la posa forzata usano soltanto le sue sette clip.
-export const ESULTANZE=Object.freeze(nomiClip.filter(nome=>nome.startsWith('celebrate')));
+export const NOMI_CLIP_ESULTANZA=Object.freeze(clips.map(c=>c.name));
+// Gli indici del pacchetto v12 comprendono i due portieri. La scelta forzata per numero enumera solo i gesti del marcatore.
+export const ESULTANZE=Object.freeze(NOMI_CLIP_ESULTANZA.filter(nome=>nome.startsWith('celebrate')));
 const gestiGol={
-  decisivo:['celebrate_double_fist_pump','celebrate_bolt_to_di_world','celebrate_charge_up_fist_pump'],
-  pareggio:['celebrate_water_slap','celebrate_fist_pump_overhead'],
-  ampioVantaggio:['celebrate','celebrate_point_assist'],
-  ordinario:['celebrate','celebrate_fist_pump_overhead','celebrate_point_assist'],
+  decisivo:['celebrate_double_fist_pump','celebrate_listen_crowd','celebrate_bolt_to_di_world','celebrate_heart_taps','celebrate_charge_up_fist_pump'],
+  pareggio:['celebrate_water_slap','celebrate_call_team','celebrate_fist_pump_overhead'],
+  ampioVantaggio:['celebrate','celebrate_heart_taps','celebrate_point_assist'],
+  ordinario:['celebrate','celebrate_call_team','celebrate_fist_pump_overhead','celebrate_heart_taps','celebrate_point_assist'],
 };
 // MANI (v1.06, Ale: «le mani nelle esultanze sono flosce oppure hanno delle posizioni innaturali»). Le dita delle clip del pacchetto
 // hanno due soli stati: la posa di riposo del modello (dita tese e aperte a ventaglio, rigide) e un pugno con il pollice dritto che
@@ -46,11 +53,14 @@ export const MANI_ESULTANZA=Object.freeze({
   forme:{
     rilassata:{ Thumb:[0.72,0.38,0.58, -0.25,0.88,-0.40, 12,15], Index:[18,25,10,6], Middle:[22,30,12,-6], Ring:[26,34,14,-11], Pinky:[30,36,15,-12] },
     pala:     { Thumb:[0.86,0.18,0.47, -0.15,0.95,-0.27, 4,4],    Index:[0,-7,0,8],   Middle:[2,-7,0,-5],   Ring:[2,-7,0,-12],   Pinky:[-3,-4,0,-15] },
+    // Orecchio: dita vicine, falangi distali quasi distese, una lieve concavità
+    // crescente verso il mignolo. Il pollice accompagna il bordo della mano.
+    coppa:    { Thumb:[0.89,0.12,0.44, -0.22,0.94,-0.27, 11,7],    Index:[6,6,2,7],    Middle:[9,7,3,-7],    Ring:[13,10,3,-12],   Pinky:[17,12,4,-16] },
     pugno:    { Thumb:[0.74,0.62,0.26, 0.42,-0.08,-0.90, 50,42], Index:[82,100,55,7], Middle:[88,100,55,-5], Ring:[90,98,55,-9], Pinky:[90,92,50,-9] },
   },
   indica:{ Index:[-3,-8,0,4], Thumb:[0.95,0.25,0.18, 0.05,0.50,-0.86, 25,20] },
   chiusura:[14,100],
-  clip:{ celebrate_water_slap:{base:'pala'}, celebrate_double_fist_pump:{sinistra:'destra'}, celebrate_bolt_to_di_world:{sinistra:'destra'} },
+  clip:{ celebrate_water_slap:{base:'pala'}, celebrate_double_fist_pump:{sinistra:'destra'}, celebrate_bolt_to_di_world:{sinistra:'destra'}, celebrate_listen_crowd:{destra:'coppa'} },
 });
 // punti dei polsi per l'inquadratura: due per fotogramma della clip (30 al secondo) per i 1,8 s del primo piano, più il raccordo
 export const MAX_PUNTI=160;
@@ -64,32 +74,37 @@ const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeA
 // gol rivisto è sempre uguale e due gol dello stesso giocatore di solito sono diversi. window.__esultanza (prove e strumenti):
 // nome o indice della clip.
 export function sceltaEsultanza(p,gol,contestoGol='ordinario',portiere=false){
-  if(portiere) return nomiClip.indexOf(contestoGol==='decisivo'?'goalie_save_fist_roar':'goalie_save_arms_wide');
+  if(portiere) return NOMI_CLIP_ESULTANZA.indexOf(contestoGol==='decisivo'?'goalie_save_fist_roar':'goalie_save_arms_wide');
   const forzata=typeof window!=='undefined'?window.__esultanza:null;
-  if(forzata!=null){const i=typeof forzata==='number'?forzata:ESULTANZE.indexOf(forzata);if(i>=0&&i<ESULTANZE.length)return i;}
+  const nomeForzato=Number.isInteger(forzata)?ESULTANZE[forzata]:forzata;
+  if(ESULTANZE.includes(nomeForzato))return NOMI_CLIP_ESULTANZA.indexOf(nomeForzato);
   const g=p.scheda,chi=g?.id!=null?'id|'+g.id:String(p.name||'')+'|'+p.num;
   const gesti=gestiGol[contestoGol]||gestiGol.ordinario;
-  return nomiClip.indexOf(gesti[hash(chi+'|gol|'+gol)%gesti.length]);
+  // Ogni giocatore comincia da un punto diverso della rotazione. Due reti consecutive
+  // dello stesso marcatore, nel medesimo contesto, mostrano sempre due gesti diversi.
+  return NOMI_CLIP_ESULTANZA.indexOf(gesti[(hash(chi)+gol)%gesti.length]);
 }
 function fotogramma(clip,t,out){
-  const f=Math.max(0,Math.min(clip.frames-1,t*dati.fps)),i=Math.min(clip.frames-2,Math.floor(f)),u=f-i,base=(clip.offset+i)*STRIDE;
+  const {valori}=clip;
+  const f=Math.max(0,Math.min(clip.frames-1,t*clip.fps)),i=Math.min(clip.frames-2,Math.floor(f)),u=f-i,base=(clip.offset+i)*STRIDE;
   for(let j=0;j<N;j++){const k=base+j*4;qa.fromArray(valori,k).normalize();qb.fromArray(valori,k+STRIDE).normalize();out[j].copy(qa.slerp(qb,u));}
 }
 // valore di una traccia per fotogramma (passo voci per fotogramma, a partire da i0) al tempo t della clip
 function traccia(lista,passo,i0,clip,t){
-  const f=Math.max(0,Math.min(clip.frames-1,t*dati.fps)),i=Math.min(clip.frames-2,Math.floor(f)),u=f-i,a=lista[i*passo+i0];
+  const f=Math.max(0,Math.min(clip.frames-1,t*clip.fps)),i=Math.min(clip.frames-2,Math.floor(f)),u=f-i,a=lista[i*passo+i0];
   return a+(lista[(i+1)*passo+i0]-a)*u;
 }
 // Una clip più corta dell'esultanza («celebrate», 1,6 s) ricomincia ogni P secondi: la ripetizione g≥1 parte mentre la precedente
 // finisce i suoi ultimi `giro` secondi e le due si raccordano, senza salti. u: tempo nella clip; prima: tempo nella ripetizione
 // precedente durante il raccordo (altrimenti null); k: peso di u.
 function tempoClip(clip,t){
+  if(clip===schiaffo)return {u:Math.max(0,Math.min(t,clip.duration)),prima:null,k:1};
   const X=ESULTANZA_REGISTRATA.giro,P=clip.duration-X,g=Math.floor(Math.max(0,t)/P),u=Math.max(0,t)-g*P;
   return g>=1&&u<X?{u,prima:u+P,k:ease(u/X)}:{u,prima:null,k:1};
 }
 // Posa (nel sistema del giocatore) e salita in millimetri della clip al tempo t
 export function campionaEsultanza(indice,t,out,altra){
-  const clip=dati.clips[indice],{u,prima,k}=tempoClip(clip,t);
+  const clip=clips[indice],{u,prima,k}=tempoClip(clip,t);
   fotogramma(clip,u,out);
   if(prima===null)return traccia(clip.salitaMm,1,0,clip,u);
   fotogramma(clip,prima,altra);
@@ -99,7 +114,7 @@ export function campionaEsultanza(indice,t,out,altra){
 // Dove staranno i polsi tra i tempi da e a della clip, un punto per fotogramma e per mano, rispetto al punto tra le spalle nel
 // sistema del giocatore (millimetri della clip; mancino allo specchio). Restituisce quanti punti ha scritto in out (x, y, z).
 function puntiMani(clip,da,a,manoS,out){
-  const passi=Math.max(1,Math.ceil((a-da)*dati.fps));let n=0;
+  const passi=Math.max(1,Math.ceil((a-da)*clip.fps));let n=0;
   for(let i=0;i<=passi;i++){
     const t=tempoClip(clip,da+(a-da)*i/passi);
     for(const u of t.prima===null?[t.u]:[t.u,t.prima])for(let m=0;m<2&&n<MAX_PUNTI;m++,n++)for(let k=0;k<3;k++)
@@ -150,6 +165,8 @@ export function preparaEsultanzaRegistrata(R,C){
     chiusura:{D:{altre:0,indice:0},S:{altre:0,indice:0}},
     salita:spalle.distanceTo(punto(C.ossa.bacino))/dati.torsoMm,      // unità del gruppo del giocatore per millimetro della clip
     peso:0,daPeso:0,eta:0,attivo:false,tempo:0,clip:-1,gol:null,uid:null,numero:null,scheda:null,manoS:false,mani:new Float32Array(MAX_PUNTI*3),nMani:0,chiave:'',
+    noccheMedio:[C.radice.getObjectByName('rightHandMiddle1'),C.radice.getObjectByName('leftHandMiddle1')],
+    palmiPrima:[null,null],colpiAcqua:[null,null],
     footD:new THREE.Quaternion(),toeD:new THREE.Quaternion(),footS:new THREE.Quaternion(),toeS:new THREE.Quaternion()};
 }
 function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
@@ -165,23 +182,25 @@ const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'av
 const RAD=Math.PI/180,AX=new THREE.Vector3(1,0,0),AZ=new THREE.Vector3(0,0,1),qf=new THREE.Quaternion();
 const angoloClip=(s,i,j)=>2*Math.acos(Math.min(1,Math.abs(s.pose[i].dot(s.pose[j]))))/RAD;
 function chiusuraClip(s){
-  const M=MANI_ESULTANZA,[a0,a1]=M.chiusura,cfg=M.clip[dati.clips[s.clip].name]||{};
+  const M=MANI_ESULTANZA,[a0,a1]=M.chiusura,cfg=M.clip[clips[s.clip].name]||{};
   const leggi=lato=>{
     const F=s.falangi[lato],k=n=>clamp((angoloClip(s,F[n][0],F[n][1])-a0)/(a1-a0));
     return {altre:(k('Middle')+k('Ring')+k('Pinky'))/3,indice:k('Index')};
   };
   const destra=leggi('right'),sinistra=cfg.sinistra==='destra'?destra:leggi('left'),[D,S]=s.manoS?[sinistra,destra]:[destra,sinistra];
   Object.assign(s.chiusura.D,D);Object.assign(s.chiusura.S,S);s.base=cfg.base||'rilassata';
+  s.chiusura.D.forma=!s.manoS&&cfg.destra||'pugno';
+  s.chiusura.S.forma=s.manoS&&cfg.destra||'pugno';
 }
 // rotazione dell'osso del dito: riposo, apertura alla prima nocca (attorno a z, verso il mignolo), piega (attorno a x, verso il
 // palmo); la mano sinistra è lo specchio della destra (l'apertura cambia verso, la piega no, come in mani.js)
 const _dir=new THREE.Vector3(),_pad=new THREE.Vector3(),_lato=new THREE.Vector3();
 function formaDito(s,n,out){
-  const {lato,nome,k,riposo}=n.dito,M=MANI_ESULTANZA,F=M.forme,ch=s.chiusura[lato],aperta=F[s.base][nome],pugno=F.pugno[nome];
+  const {lato,nome,k,riposo}=n.dito,M=MANI_ESULTANZA,F=M.forme,ch=s.chiusura[lato],aperta=F[s.base][nome],destinazione=F[ch.forma][nome];
   // la mano che indica: quanto le altre dita sono più chiuse dell'indice (piena da 0,8); l'indice aperto è dritto, il pollice
   // chiuso sta sul medio
   const w=clamp((ch.altre-ch.indice)*1.25),I=M.indica[nome],da=i=>nome==='Index'&&w>0?aperta[i]+(I[i]-aperta[i])*w:aperta[i];
-  const a=i=>nome==='Thumb'&&w>0?pugno[i]+(I[i]-pugno[i])*w:pugno[i];
+  const a=i=>nome==='Thumb'&&w>0?destinazione[i]+(I[i]-destinazione[i])*w:destinazione[i];
   const u=nome==='Index'?ch.indice:ch.altre,v=i=>da(i)+(a(i)-da(i))*u;
   if(nome==='Thumb'){
     // pollice: le due falangi si piegano verso il polpastrello; il metacarpo ha direzione e polpastrello dal sistema della mano
@@ -205,13 +224,15 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;
   const E=ESULTANZA_REGISTRATA,attivo=Number.isFinite(esulta?.tempo);
   if(attivo){
-    if(!s.attivo||s.gol!==esulta.gol){s.clip=sceltaEsultanza(p,esulta.gol,esulta.contestoGol,esulta.portiere);s.gol=esulta.gol;}
+    if(!s.attivo||s.gol!==esulta.gol){s.clip=sceltaEsultanza(p,esulta.gol,esulta.contestoGol,esulta.portiere);s.gol=esulta.gol; s.colpiAcqua.fill(null); s.palmiPrima.fill(null);}
     s.tempo=Math.max(0,esulta.tempo-E.ritardo);s.peso=s.daPeso=ease(s.tempo/E.ingresso);s.eta=0;
   }else{s.eta+=Math.max(0,dt);s.peso=s.daPeso*(1-ease(s.eta/E.uscita));}
   s.attivo=attivo;
   const peso=s.peso*(1-ease(T.oriz||0));
   if(peso<1e-6||s.clip<0)return false;
-  const su=campionaEsultanza(s.clip,s.tempo,s.pose,s.altra)*s.salita*peso,manoS=s.manoS=p.mano==='S';
+  const su=campionaEsultanza(s.clip,s.tempo,s.pose,s.altra)*s.salita*peso;
+  // La mano sul cuore arriva al pettorale sinistro anche per un mancino.
+  const manoS=s.manoS=p.mano==='S'&&clips[s.clip].name!=='celebrate_heart_taps';
   R.g.getWorldQuaternion(qg);
   for(const n of s.nodi){
     if(n.dito)continue;
@@ -250,7 +271,7 @@ export function inviluppoEsultanza(R,da,a,out){
   const s=R?.corpo?.esultanzaRegistrata;
   if(!s||s.clip<0||s.peso<0.5)return 0;
   const E=ESULTANZA_REGISTRATA,chiave=s.clip+'|'+s.manoS+'|'+da+'|'+a;
-  if(s.chiave!==chiave){s.nMani=puntiMani(dati.clips[s.clip],Math.max(0,da-E.ritardo),Math.max(0,a-E.ritardo),s.manoS,s.mani);s.chiave=chiave;}
+  if(s.chiave!==chiave){s.nMani=puntiMani(clips[s.clip],Math.max(0,da-E.ritardo),Math.max(0,a-E.ritardo),s.manoS,s.mani);s.chiave=chiave;}
   const O=R.corpo.ossa;
   O.bracD.getWorldPosition(_spalle);O.bracS.getWorldPosition(_punto);_spalle.add(_punto).multiplyScalar(0.5);R.g.worldToLocal(_spalle);
   for(let i=0;i<s.nMani;i++){_punto.fromArray(s.mani,i*3).multiplyScalar(s.salita).add(_spalle);R.g.localToWorld(_punto).toArray(out,i*3);}

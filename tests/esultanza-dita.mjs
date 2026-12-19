@@ -32,7 +32,7 @@ await server.listen();let browser;
 // del medio); stato della clip: chiusura della seconda nocca, chiusa sopra 0,9, aperta sotto 0,1 (in mezzo il passaggio)
 const SOGLIE={pugno:200,indiceDritto:20,rilassataMax:110,palaMax:20,indietro:-3,ventaglio:20,scatto:35,specchio:0.5,
   pollice:{davanti:0.15,dentro:0.1,avanti:0.5}};
-const SEGUE_DESTRA=['celebrate_double_fist_pump','celebrate_bolt_to_di_world'],PALA=['celebrate_water_slap'];
+const SEGUE_DESTRA=['celebrate_double_fist_pump','celebrate_bolt_to_di_world'];
 try{
  browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
@@ -80,11 +80,12 @@ try{
    return {altre:(k('Middle')+k('Ring')+k('Pinky'))/3,indice:k('Index')};
   };
   const records=[];
-  for(const [indice,nome] of E.ESULTANZE.entries()){
-   const clip=gltf.animations.find(a=>a.name===nome);if(!clip)throw new Error('esultanza mancante nel pacchetto: '+nome);
+  const esultanze=gltf.animations.filter(a=>a.name.startsWith('celebrate'));
+  for(const [indice,clip] of esultanze.entries()){
+   const nome=clip.name;
    mixer.stopAllAction();mixer.clipAction(clip).reset().play();
    for(const mano of ['D','S'])for(const dir of [1,-1]){
-    window.__esultanza=indice;S.teams[0].dir=dir;const p=S.teams[0].players[4];
+    window.__esultanza=nome;S.teams[0].dir=dir;const p=S.teams[0].players[4];
     for(const x of S.allPlayers)x.mesh.g.visible=false;
     Object.assign(p,{x:0,z:0,fx:dir,fz:0,vx:0,vz:0,act:null,charging:false,excluded:false,oriz:0,phase:0,J:null,palmi:null,spina:null,giuntiVista:null,bracciaVista:null,mano});p.mesh.g.visible=true;
     Object.assign(S.game,{state:'stop',time:100,timer:2.6,penalty:null});
@@ -111,7 +112,7 @@ try{
    }
   }
   window.__esultanza=null;
-  return {records,esultanze:E.ESULTANZE};
+  return {records,esultanze:esultanze.map(a=>a.name)};
  });
  assert.deepEqual(errors,[]);
  const R=result.records,somma=a=>a[0]+a[1]+a[2],aspettative=[],problemi=[];
@@ -119,10 +120,12 @@ try{
  // stato atteso di una mano del gioco: quella della clip dalla stessa parte (mancino: la parte opposta, allo specchio); la sinistra
  // del destro (la destra del mancino) segue la mano del gesto nel doppio pugno e nel Bolt
  const atteso=(r,lato)=>{
+  // La nuova battuta in acqua tiene entrambe le mani aperte a pala per il colpo e l'appoggio.
+  if(r.nome==='celebrate_water_slap')return 'pala';
   const gesto=r.mano==='S'?'S':'D',clipLato=lato===gesto?'D':'S';
   const c=clipLato==='S'&&SEGUE_DESTRA.includes(r.nome)?r.clip.D:r.clip[clipLato];
   if(c.min.altre>=0.9)return c.min.indice>=0.9?'pugno':c.max.indice<=0.1?'indica':null;
-  return c.max.altre<=0.1&&c.max.indice<=0.1?(PALA.includes(r.nome)?'pala':'aperta'):null;
+  return c.max.altre<=0.1&&c.max.indice<=0.1?'aperta':null;
  };
  const conta={pugno:0,indica:0,aperta:0,pala:0},peggio={pugno:1e9,indiceDritto:0,rilassata:0,pala:0,indietro:0,ventaglio:0,scatto:0,specchio:0,
   polliceDavanti:1e9,polliceFuori:-1e9,polliceAvanti:1e9};

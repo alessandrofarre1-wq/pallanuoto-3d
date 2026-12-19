@@ -162,14 +162,17 @@ function aggiornaFascia(camera,piano){
 // marcatore; altri = teste e radici degli altri corpi visibili; faccia = angolo (nel piano dell'acqua) verso cui guarda il
 // marcatore: dopo una beduina dà le spalle alla porta. La camera va davanti al viso, di tre quarti, senza corpi in mezzo né
 // attaccati all'obiettivo, dentro la vasca e davanti alla linea di porta.
-export function preparaPrimoPiano(piano,m,altri,gx,faccia){
+export function preparaPrimoPiano(piano,m,altri,gx,faccia,latoAscolto=0){
   const P=REGIA_REPLAY.primoPiano;
   const base=Number.isFinite(faccia)?faccia:Math.atan2(-m[2],gx-m[0]);
   let migliore=null;
-  for(const a of P.angoli){
+  // Solo per la mano all'orecchio proviamo anche il fronte esatto: se un altro
+  // corpo copre il tre quarti della mano, si può ancora vedere il palmo da davanti.
+  const angoli=latoAscolto?[...P.angoli,0]:P.angoli;
+  for(const a of angoli){
     const ang=base+a, ux=Math.cos(ang), uz=Math.sin(ang);
     const cx=m[3]+ux*2.4, cz=m[5]+uz*2.4, cy=m[4]-0.1;
-    let costo=0.6*Math.abs(Math.abs(a)-0.65)+(cz<m[5]?0.2:0);
+    let costo=latoAscolto?Math.abs(a-latoAscolto*.65):0.6*Math.abs(Math.abs(a)-0.65)+(cz<m[5]?0.2:0);
     if(Math.abs(cz)>HW-0.2||Math.sign(gx)*cx>HL-0.4||Math.abs(cx)>HL-0.2) costo+=8;
     for(let i=0;i<altri.length;i+=3){
       const vx=m[3]-cx,vy=m[4]-cy,vz=m[5]-cz,l2=vx*vx+vy*vy+vz*vz;
@@ -184,7 +187,7 @@ export function preparaPrimoPiano(piano,m,altri,gx,faccia){
       else if(t<P.davanti&&q2<t*t*l2*0.6) costo+=P.scena*Math.min(1,(P.davanti-t)/0.35);
     }
     // l'arco dell'esultanza allarga il tre quarti; dal quasi profilo invece torna verso il viso
-    if(!migliore||costo<migliore.costo) migliore={costo,ang,verso:(Math.abs(a)>1.1?-1:1)*(Math.sign(a)||1)};
+    if(!migliore||costo<migliore.costo) migliore={costo,ang,verso:(Math.abs(a)>1.1?-1:1)*(Math.sign(a)||latoAscolto||1)};
   }
   piano.primo=migliore;
   return migliore;

@@ -253,7 +253,7 @@ try{
     for(const g of r.gesti){
       assert.equal(g.badge,badge);
       assert.equal(g.attribuzione,s.atteso==='pareggio'?'Gol di '+r.nome:r.nome);
-      const palette={decisivo:[1,5,6],pareggio:[2,4],ampioVantaggio:[0,3],ordinario:[0,2,3]};
+      const palette={decisivo:[1,5,6,9,10],pareggio:[2,4,11],ampioVantaggio:[0,3,9],ordinario:[0,2,3,9,11]};
       assert(palette[s.atteso].includes(g.clip),'gesto del marcatore pertinente al gol');
       const indice=s.atteso==='decisivo'?8:s.atteso==='pareggio'?7:null;
       assert.equal(g.reagisce,indice!==null);

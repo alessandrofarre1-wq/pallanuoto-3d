@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Sintesi delle regole in vigore e mappa (versione di lavoro: v1.35, con dentro la v1.34 di Claude). **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
+Sintesi delle regole in vigore e mappa della v1.36, che include il lavoro sotto porta della v1.34 e le esultanze della v1.35 e della v1.36. **Prima di toccare un’area leggere `docs/regole/<area>.md`.**
 `docs/README.md` indicizza storia, archivi, decisioni superate, rapporti, riferimenti, proposte e passaggi Codex–Claude Code.
 
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
@@ -127,7 +127,7 @@ Sintesi delle regole in vigore e mappa (versione di lavoro: v1.35, con dentro la
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
-  Ale; dintorni anonimi, sette esultanze del marcatore, due del portiere e 14 corpi completi. v1.31: spalti illuminati, reazioni per settore, ombre
+  Ale; dintorni anonimi, dieci esultanze del marcatore, due del portiere e 14 corpi completi. Le tre aggiunte nella v1.36 sono due tocchi sul petto, l’ascolto della tribuna e il richiamo dei compagni. Nello schiaffo rivisto i palmi colpiscono l’acqua uno dopo l’altro. La mimica segue i tempi di ogni esultanza. v1.31: spalti illuminati, reazioni per settore, ombre
   degli atleti sulle piastrelle e caustiche dalle increspature. v1.33: Opzioni → Qualità grafica, Automatica iniziale oppure Fluida,
   Bilanciata, Alta. In Automatica acqua e tribune cambiano a gioco fermo. Su touch i riflessi si calcolano nel materiale dell’acqua.
 ### Telecronaca (`docs/regole/telecronaca.md`)

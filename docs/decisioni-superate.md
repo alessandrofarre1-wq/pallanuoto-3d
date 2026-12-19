@@ -1,3 +1,7 @@
+## v1.36 — gesti del marcatore
+
+Il repertorio della v1.35 attingeva alle sette clip del pacchetto v12 di Ale. Ora comprende anche tre animazioni create sullo stesso scheletro per il primo piano dopo il gol. Lo schiaffo, prima un gesto simultaneo ripetuto a entrambe le mani, ora alterna i due palmi. Il sorriso che restava al massimo per tutta l’esultanza lascia spazio a espressioni legate alle fasi di ciascun gesto. [Rapporto v1.36](versioni/v136-esultanze.md)
+
 ## v1.34 — sotto porta: respinta, seconda parata, tap-in (Ale, 18/12)
 
 - Sul tiro gli attaccanti restavano ai loro posti → i due più vicini alla porta entro 4,5 m vanno davanti alla porta per la
