@@ -56,7 +56,9 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo, `sonda-difesa-numeri`
   per la difesa in ogni situazione numerica: liberi vicino alla porta e perché, doppie, falso centro, entrate, 6v5 e 6v4), `sonda-schemi-parita`
   per gli schemi in parità (quanto rende ogni schema per possesso, chi tira, da dove, `--salva=`), `sonda-respinte` per quello che
-  succede dopo una respinta del portiere (chi riprende, seconde conclusioni) e le uscite su chi è libero, rigori esclusi). Tra due giri da 8 partite c'è qualche punto di variazione:
+  succede dopo una respinta del portiere (chi riprende, seconde conclusioni) e le uscite su chi è libero, rigori esclusi), `sonda-parita`
+  per le azioni in parità (durata e rischio secondo per secondo per esito, palla in mano prima del passaggio, cambi di lato, giro di
+  palla, primo servizio al centroboa, motivi delle espulsioni; `--salva=`, `--unisci=`). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
   con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,

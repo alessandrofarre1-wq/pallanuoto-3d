@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
-import { penalitaRitorno, registraCircolazione } from './ritmo-attacco.js';
+import { penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
 import { FINTA_DIETRO, PASSAGGI_SCOPO, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
@@ -322,6 +322,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     // Un ritorno può essere la risposta corretta alla difesa: si limita solo il ping-pong senza progresso.
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press,spazio:aperto});
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!p.isGK) s-=costoScopo(p,m,{interno,palese,taglio,aperto,dg,press});
+    if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!interno&&!taglio) s+=premioGiro(p,m);      // v1.41 (GIRO_PALLA): la palla gira
     if(variabile) s+=(rnd()-0.5)*clamp((99-pesata(p.s.vis))/59,0,1)*0.8;
     if(s>bs){ bs=s; best=m; }
   }
