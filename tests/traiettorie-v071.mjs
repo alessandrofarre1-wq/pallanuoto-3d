@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Vector3 } from 'three';
-import { latoTiroAlPortiere, miraComandoZ } from '../src/tiro-comando.js';
+import { latoTiroAlPortiere } from '../src/tiro-comando.js';
 import { profiloTraiettoria } from '../src/profili-traiettorie.js';
 import { P } from '../src/fisica-palla/parametri.js';
 import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, GIRO_TIRO, MIRA, PALOMBELLA, RESPINTA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata } from '../src/taratura.js';
@@ -68,7 +68,7 @@ const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
 const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,cadenzaFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
-  ...variantiTiro,latoTiroAlPortiere,miraComandoZ,
+  ...variantiTiro,latoTiroAlPortiere,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,

@@ -10,8 +10,8 @@ const camera=new PerspectiveCamera(40,844/390,.1,120);
 globalThis.cameraDiProva=camera;
 const nodo={addEventListener(){},classList:{add(){},contains(){return false;}}};
 globalThis.window=globalThis;
-let casoTiro=.61,chiamateTiro=0;
-window.__rnd=()=>{chiamateTiro++;return casoTiro;};
+let casoTiro=.61,chiamateTiro=0,campioneTiro=()=>casoTiro;
+window.__rnd=()=>{chiamateTiro++;return campioneTiro();};
 globalThis.document={body:nodo,addEventListener(){},getElementById:()=>nodo,querySelectorAll:()=>[]};
 globalThis.addEventListener=()=>{};
 let pad=null;
@@ -37,7 +37,7 @@ registerHooks({load(url,context,next){
 const I=await import('../src/input.js');
 const {game,teams,ball,setCtrl}=await import('../src/stato.js');
 const {applicaSquadre}=await import('../src/giocatori.js');
-const {humanPassTarget,updateActs,passLaneRisk}=await import('../src/tiri.js');
+const {humanPassTarget,updateActs,passLaneRisk,startAct,doShoot}=await import('../src/tiri.js');
 const {humanControl}=await import('../src/controllo.js');
 const {centroAttacco}=await import('../src/entrate.js');
 const {aiShoot}=await import('../src/ia.js');
@@ -162,7 +162,7 @@ console.log(`PASS servizio manuale: ${servizi} indicazioni verso la boa, ${cambi
 
 // La direzione nominale è già disponibile prima della frusta. La palla può
 // sbagliare e il portiere può spostarsi senza riscrivere il gesto iniziato.
-let tiriPolso=0,rimbalziCPU=0;
+let tiriPolso=0,rimbalziCPU=0,confrontiFisica=0;
 for(const dir of [1,-1])for(const lato of [1,-1]){
   const p=portatore,gk=avversari.players[0],gx=dir*12.5;
   squadra.dir=dir;avversari.dir=-dir;
@@ -198,8 +198,12 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
     assert.equal(chiamateTiro,faseRng,'leggere il lato non consuma il caso di gioco');
     gk.z=lato*.3;casoTiro=dispositivo==='cpu'?.10:.61;
     for(let i=0;i<90&&ball.holder;i++)updateActs(1/60);
-    assert.equal(ball.kind,'shot');assert.equal(a.latoTiroZ,asse);assert.equal(Math.sign(ball.crossZ),lato);
-    if(dispositivo==='cpu'){assert.ok(ball.rimbalzo,'la mira della CPU conserva il rimbalzo automatico');rimbalziCPU++;}
+    assert.equal(ball.kind,'shot');assert.equal(a.latoTiroZ,asse);
+    if(dispositivo==='cpu'){
+      assert.equal(Math.sign(a.latoRilascioZ),-lato,'la lettura aggiornata segue il palo lasciato dal portiere');
+      assert.equal(Math.sign(ball.crossZ),-lato);
+      assert.ok(ball.rimbalzo,'la mira della CPU conserva il rimbalzo automatico');rimbalziCPU++;
+    }else assert.equal(Math.sign(ball.crossZ),lato,'la mira umana conserva il palo scelto');
     tiriPolso++;
   }
   prepara();
@@ -209,5 +213,25 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
   // effettivi sul suo piano, la guida deve essere a metà fra 12 e 90 cm.
   assert.ok(Math.abs(latoTiroAlPortiere(p,gk,gx,lato*.51/.9)-lato*.5)<1e-8);
   assert.equal(latoTiroAlPortiere(p,gk,gx,lato*1.25),lato);
+  for(const zAlDistacco of [0,lato*.32]){
+    function volo(intenzione){
+      prepara();gk.z=-lato*.2;
+      startAct(p,'shot',.12,()=>{},null,intenzione);
+      gk.z=zAlDistacco;
+      const sequenza=[.73,.11,.08,.36,.83,.65,.25,.49],prima=campioneTiro;
+      let n=0;
+      campioneTiro=()=>{assert.ok(n<sequenza.length,'estrazione inattesa');return sequenza[n++];};
+      try{
+        doShoot(p,.68,false,null);
+        return {az:ball.crossZ,velocita:[ball.vx,ball.vy,ball.vz],rimbalzo:ball.rimbalzo,n};
+      }finally{campioneTiro=prima;}
+    }
+    const senza=volo(null),con=volo(lato*.65);
+    assert.deepEqual(con,senza,'stesso tiro CPU, con o senza intenzione visiva');
+    assert.equal(con.n,zAlDistacco===0?8:7,'solo col portiere centrato si estrae anche il lato');
+    assert.equal(con.rimbalzo,zAlDistacco!==0);
+    confrontiFisica++;
+  }
 }
 console.log(`PASS mira prima del rilascio: ${tiriPolso} tiri touch/pad/CPU, 2 versi e 2 lati, guida intermedia, centro e palo; ${rimbalziCPU} rimbalzi CPU.`);
+console.log(`PASS fisica CPU: ${confrontiFisica} coppie con/senza intenzione, direzione, velocità, rimbalzo e consumo casuale identici.`);
