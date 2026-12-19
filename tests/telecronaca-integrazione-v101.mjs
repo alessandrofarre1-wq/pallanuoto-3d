@@ -144,7 +144,7 @@ try {
         debug: H.telecronaca ? { ...H.telecronaca.getDebug(), nativePollMs: window.__commentaryPollMs.slice() } : null };
     });
     assert.equal(snapshot.players.length, 14, 'i corpi dei giocatori restano14');
-    assert.equal(snapshot.rngCalls, 954, 'v1.37: la sequenza di 30 secondi con riprese e pressing aggiornati conserva 954 chiamate RNG');
+    assert.equal(snapshot.rngCalls, 1334, 'v1.41: la sequenza di 30 secondi con il giro di palla del computer conserva 1334 chiamate RNG');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {
