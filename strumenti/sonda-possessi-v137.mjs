@@ -54,6 +54,16 @@ function evento(r,tipo,dati={}){
   r.traccia.push({t:arrotonda(G.time-r.a.t0),tipo,...dati});
 }
 let squadraPrima,fasePrima,pallaPrima,passaggioInAttesa,presaDelFrame;
+// Collega il lancio alla finta dello stesso portatore nello stesso possesso.
+// Una firma personale può consumare ultimaFintaT proprio nel callback del tiro.
+let ultimaFinta = null;
+const finte = [];
+function seguitoFinta(tiratore, tipo) {
+  if (ultimaFinta?.p !== tiratore || ultimaFinta.possT !== G.possT ||
+      G.time - ultimaFinta.t > 2 || ultimaFinta.seguito) return null;
+  ultimaFinta.seguito = tipo;
+  return ultimaFinta;
+}
 let erroreOsservatore;
 ascoltaSegnali((tipo,payload)=>{
   try{
@@ -78,6 +88,7 @@ ascoltaSegnali((tipo,payload)=>{
       const l=lanci.get(payload.passRevision);
       if(!l||r!==l.r||l.m!==p||!p.ricevutoPassaggio)return;
       l.ricevuto=true;
+      if(l.finta)l.finta.ricevuta=true;
       const prima=r.ultimoRicevuto;
       if(prima&&prima.m===l.p&&prima.p===p&&prima.rev+1===l.rev&&
         prima.porta<11&&l.porta<11&&!prima.destinatarioBoa&&!l.destinatarioBoa&&!prima.dallaBoa&&!l.dallaBoa&&
@@ -90,6 +101,7 @@ ascoltaSegnali((tipo,payload)=>{
       const p=B.shooter,r=record(chiusa?.a);
       if(r&&p&&r.a.t===p.team&&Math.abs(G.time-(chiusa.a.t0+chiusa.d))<.035){
         r.tiro=true;r.areaAlTiro=inArea(p.team);r.seiAlTiro=entroSei(p.team);
+        seguitoFinta(p,'tiro');
         evento(r,'tiro',{chi:nome(p),metriPorta:arrotonda(dallaPorta(p)),difesaSei:r.seiAlTiro,difesaArea:r.areaAlTiro,marcatoreM:arrotonda(spazio(p)),gesto:payload.shot.type});
       }
     }
@@ -99,7 +111,12 @@ const secondi=Number(opzione('secondi')||180);
 for(let f=0;f<60*450&&G.period===1;f++){
   if(G.clock<=180-secondi)break;
   squadraPrima=G.possTeam;fasePrima=G.state;pallaPrima=B.state;
+  const h=B.holder,numeroFinte=h?.fakeCount||0;
   update(1/60);
+  if(h && B.holder===h && h.fakeCount>numeroFinte && h.ultimaFintaT===G.time){
+    ultimaFinta={p:h,possT:G.possT,t:G.time,seguito:null,ricevuta:false};
+    finte.push(ultimaFinta);
+  } else if(B.holder && B.holder!==ultimaFinta?.p) ultimaFinta=null;
   if(erroreOsservatore)throw erroreOsservatore;
   if(presaDelFrame){
     const {r,p}=presaDelFrame;presaDelFrame=null;
@@ -113,6 +130,7 @@ for(let f=0;f<60*450&&G.period===1;f++){
     l.m=B.target;l.destinatarioBoa=centroAttacco(l.p.team)===l.m;
     l.boa=l.destinatarioBoa&&Math.abs(goalX(l.p.team)-l.m.x)<6&&Math.abs(l.m.z)<GW+2;
     l.dallaBoa=centroAttacco(l.p.team)===l.p;
+    l.finta=seguitoFinta(l.p,l.boa?'servizio':'altro passaggio');
     lanci.set(l.rev,l);l.r.passaggi.push(l);
     evento(l.r,'passaggio',{da:nome(l.p),a:nome(l.m),centro:l.boa});
   }
@@ -136,6 +154,9 @@ assert.equal(tiri.length,conteggi.reduce((n,r)=>n+r.tiro+r.gol,0),'ogni conclusi
 const nLanci=[...lanci.values()];
 const esiti=Object.fromEntries([...new Set(finite.map(a=>a.esito))].map(e=>[e,finite.filter(a=>a.esito===e).length]));
 const riepilogo={seme,secondiGioco:arrotonda(180-G.clock),azioniChiuse:finite.length,incomplete:tutte.length-finite.length,esiti,
+  finte:finte.length,tiriEntro2sDaFinta:finte.filter(f=>f.seguito==='tiro').length,
+  serviziAlCentroEntro2sDaFinta:finte.filter(f=>f.seguito==='servizio').length,
+  presiAlCentroDopoFinta:finte.filter(f=>f.seguito==='servizio'&&f.ricevuta).length,
   lanci:nLanci.length,ricezioni:nLanci.filter(l=>l.ricevuto).length,
   passaggiAlPostoDiBoaOvunque:nLanci.filter(l=>l.destinatarioBoa).length,
   tentativiAlCentro:nLanci.filter(l=>l.boa).length,ricezioniAlCentro:nLanci.filter(l=>l.boa&&l.ricevuto).length,

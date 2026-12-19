@@ -257,6 +257,7 @@ jobs:
       - run: npm run gameplay -- --no-build
       - run: npm run centroboa -- --no-build
       - run: npm run boa-passaggi
+      - run: npm run azione-dopo-finta
       - run: npm run attacco-parita
       - run: npm run sotto-porta
       - run: npm run tattica -- --no-build

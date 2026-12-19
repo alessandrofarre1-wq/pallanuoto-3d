@@ -1,8 +1,8 @@
 // Una finta completa: accenno, arresto e ritorno alla stessa posizione di carica.
-export const FINTA_MOVIMENTO=Object.freeze({anticipazione:.16,frusta:.18,recupero:.36,braccio:.8,torace:.10,ingresso:.70});
+export const FINTA_MOVIMENTO=Object.freeze({anticipazione:.14,frusta:.16,recupero:.27,braccio:.8,torace:.10,ingresso:.70});
 // Quanto tempo serve per muovere e richiamare la leva. Il solo polso e il
 // gomito raccolto tornano pronti prima del braccio largo e della finta alta.
-const cadenze=Object.freeze({raffica:.70,polsoTeso:.73,mezza:.77,polso:.81,spalla:.85,bomba:.96,dietro:.98});
+const cadenze=Object.freeze({raffica:.68,polsoTeso:.73,mezza:.77,polso:.81,spalla:.85,bomba:.96,dietro:.98});
 export function cadenzaFinta(stile,mistaLarga){
   if(stile==='mista')return mistaLarga?1:cadenze.raffica;
   return cadenze[stile]??1;

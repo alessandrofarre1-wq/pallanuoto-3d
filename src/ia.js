@@ -1,7 +1,7 @@
 // ================= IA =================
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
-import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro } from './centroboa.js';
+import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFinta } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
@@ -16,7 +16,7 @@ import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
+import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -613,6 +613,10 @@ export function attackTarget(p){
     if(tagliante&&p!==ball.holder){
       const lato=Math.sign(tagliante.cut?.z??tagliante.z)||1;
       return {x:gx-t.dir*2.7,z:-lato*M.spazioCentro,deciso:true};
+    }
+    if(ball.holder!==p&&ball.holder?.team===t&&p!==ctrl&&contestoFintaAlCentro(ball.holder,p)){
+      const punto=offertaInFinta(p,ball.holder);
+      if(punto)return punto;
     }
     const tg=centroTarget(p),d=Math.max(Math.abs(gx-tg.x),Math.abs(gx-ball.x)-14);
     return {...tg,x:gx-t.dir*d};
@@ -1239,6 +1243,61 @@ export function aggiornaDifesa(t,dt){
   }
 }
 // finte personali (v0.55, finte.js): il ritmo tra una finta e l'altra e il seguito dipendono dallo stile del giocatore
+function contestoFintaAlCentro(p,boa){
+  if(p.act?.kind!=='fake'&&!(p.fakeCount>0&&game.time-p.ultimaFintaT<1.5))return false;
+  const t=p.team;
+  return game.state==='play'&&game.possTeam===t&&ball.holder===p&&!p.isGK&&!p.freeThrow&&!game.penalty&&
+    !t.contro&&!t.blocco&&!t.entrataAzione&&!t.chiamataAttacco&&!t.rotazioneCentro&&paritaPiena(t)&&
+    boa&&boa!==p&&!boa.excluded&&!boa.uscendo&&!boa.cut&&!sostitutoLontano(boa);
+}
+// Il corpo rimane un ostacolo anche se il difensore alza il braccio sul
+// lato sbagliato. Sul lato lasciato può però aprirsi una traiettoria radente.
+function finestraTiroDopoFinta(p,lato){
+  const dx=goalX(p.team)-p.x,dz=lato*1.15-p.z,L2=dx*dx+dz*dz;
+  let muroBattuto=false;
+  for(const q of other(p.team).players){
+    if(q.isGK||q.excluded||q.uscendo)continue;
+    const u=((q.x-p.x)*dx+(q.z-p.z)*dz)/L2;
+    if(u<.05||u>.95)continue;
+    const margine=Math.hypot(q.x-p.x-u*dx,q.z-p.z-u*dz);
+    if(margine>=.65)continue;
+    if(margine<.38||q.biteUntil<=game.time||!(q.stunUntil>game.time||fintaLatoAttiva(q)===-lato))return 'chiusa';
+    muroBattuto=true;
+  }
+  return muroBattuto?'liberata':'aperta';
+}
+function giocaDopoFinta(p,continuaCarica=false){
+  const t=p.team,boa=centroAttacco(t),tempo=Math.min(game.shot,game.clock);
+  if(p===ctrl||p.servizioFintaT===p.ultimaFintaT||!contestoFintaAlCentro(p,boa)||p.pressatoUntil>game.time||tiroLiberoVietato(p)||tempo<1||
+    Math.hypot(goalX(t)-boa.x,boa.z)>5||dist(p,boa)>8.5)return false;
+  const gk=other(t).players[0],palo=-(Math.sign(gk.z)||fintaLatoAttiva(gk)||paloCoperto(p));
+  const finestra=finestraTiroDopoFinta(p,palo);
+  const altra=finestraTiroDopoFinta(p,-palo);
+  // Quando il portiere è al centro il lato automatico resta da scegliere.
+  // Una sola diagonale libera non basta per impegnarsi in quel tiro.
+  const spostato=Math.abs(gk.z)>.15;
+  if((finestra==='liberata'&&(spostato||altra==='liberata')||
+    gk.fakedUntil>game.time&&finestra!=='chiusa'&&(spostato||altra!=='chiusa'))){
+    if(continuaCarica)return false;
+    p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro='dopo finta';
+    chiudiFinta(p,fintaDi(p),Math.hypot(goalX(t)-p.x,p.z));
+    return true;
+  }
+  if(offertaInFinta(boa,p)&&occasioneBoa(p,boa,true)){
+    if(!aiPass(p,boa,RA.rischioPassaggio,()=>occasioneBoa(p,boa,true)))return false;
+  }else{
+    // Con tempo e due pali coperti il seguito della combinazione può essere
+    // un appoggio. La sirena e i tiri in campo aperto conservano l'urgenza.
+    if(tempo<=RA.chiusura||finestra!=='chiusa'||altra!=='chiusa')return false;
+    const m=bestPassTarget(p,false,{escludi:boa});
+    if(!m||!aiPass(p,m))return false;
+  }
+  // Una chiusura durante la preparazione restituisce il possesso alla normale
+  // decisione: la stessa finta non fa ripartire un secondo servizio annullato.
+  p.servizioFintaT=p.ultimaFintaT;
+  p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=null;
+  return true;
+}
 function pausaFinta(p,f){ p.decideT=f.pausa[0]+rnd()*(f.pausa[1]-f.pausa[0]); }
 function chiudiFinta(p,f,dGoal){
   // v0.88: la palombella dopo la finta (stile di bomba) solo quando il portiere è fuori dai pali (controfuga.js); altrimenti il tiro
@@ -1283,6 +1342,7 @@ function fintaNellaCarica(p,power){
     a.combo=true;
     a.poi={ dopo:a.ferma+ritorno*F.ritorno, via:()=>{
       if(p===ctrl||p.freeThrow||tiroLiberoVietato(p)||p.pressatoUntil>game.time) return;
+      if(giocaDopoFinta(p,true))return;
       if(prosegue&&continuaSerie()){
         accenna(rimaste-1);
         return;
@@ -1341,7 +1401,7 @@ export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
   else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null),null,miraPaloZ);
 }
-export function aiPass(p,m,rischio=RA.rischioPassaggio){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
+export function aiPass(p,m,rischio=RA.rischioPassaggio,verificaRicezione=null){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<rischio;
@@ -1350,7 +1410,7 @@ export function aiPass(p,m,rischio=RA.rischioPassaggio){      // v1.20: rischio 
     // Una consegna difensiva o un taglio può cambiare la situazione durante
     // la preparazione. Non servire un entrante ancora lontano solo perché
     // era un appoggio valido prima che cominciasse a nuotare.
-    if(passabile(true)){
+    if(passabile(true)&&(!verificaRicezione||verificaRicezione())){
       doPass(p,m);
       const b=p.team.blocco;
       // Il passaggio deve arrivare prima di perdere la lettura dell'uscita.
@@ -1568,6 +1628,7 @@ export function aiCarrier(p,dt){
   // v0.85 (Ale: «le finte vicino alla porta sono troppo veloci»): dopo una finta nessun gesto nuovo finché il braccio non è tornato
   // carico e ha atteso FINTA_RITMO.attesa (tiri.js, p.fintaPronto); la pausa personale della finta intanto scorre
   if(game.time<(p.fintaPronto||0)){ p.decideT-=dt; return; }
+  if(p.fakeCount>0&&!p.act?.combo&&giocaDopoFinta(p))return;
   if(alzaETira(p,dGoal)) return;
   if(!manUp(t)&&centroAttacco(t)===p&&boaFrontePorta(p)&&!tiroLiberoVietato(p)){
     if(ball.holdTime>=.12&&!(p.pressatoUntil>game.time)){

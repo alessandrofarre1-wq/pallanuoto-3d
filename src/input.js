@@ -6,7 +6,7 @@ import { annuncia } from './cronaca.js';
 import { apriTatticaInCampo, togglePause } from './menu.js';
 import { apriRegistro, chiudiRegistro, registroAperto } from './cronaca.js';
 import { callPlay } from './regole.js';
-import { ctrl, game, teams } from './stato.js';
+import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
@@ -38,6 +38,7 @@ export function aggiornaSprint(premuto,t){
 }
 export let inp={x:0,z:0}, prev={x:0,z:0}, padStart=false;
 export let inputEpoch=0;
+let ditoTiro=null, scaricoTouch=null;
 let faseInput=game.state;
 let tiroDaRilasciare=false;
 export function resetInput(){
@@ -47,6 +48,7 @@ export function resetInput(){
   for(const k in keys) keys[k]=false;
   for(const k in touch.btn) touch.btn[k]=false;
   touch.x=touch.z=0;
+  ditoTiro=scaricoTouch=null;
   if(resetJoystick) resetJoystick();
   // Un cambio di finestra non equivale al rilascio volontario di TIRO/PASSA.
   inp={x:0,z:0}; prev=inp; inputEpoch++;
@@ -89,6 +91,7 @@ export function pollInput(){
   }
   n.x+=touch.x; n.z+=touch.z;
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
+  if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
   n.legacyShoot=n.shoot;
   n.shoot=n.shoot||n.desktopShoot;  // HUD e rigori leggono il comando TIRO comune.
   if(tiroDaRilasciare){
@@ -156,8 +159,41 @@ if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classLi
   document.querySelectorAll('.tb').forEach(b=>{
     const k=b.dataset.b;
     if(k==='sprint') sprintBtn=b;      // sprint a tocchi: il pulsante resta acceso (classe «scatto») finché lo scatto dura
-    b.addEventListener('touchstart',e=>{ e.preventDefault(); touch.btn[k]=true; b.classList.add('on'); },{passive:false});
-    const up=e=>{ e.preventDefault(); touch.btn[k]=false; b.classList.remove('on'); };
+    b.addEventListener('touchstart',e=>{
+      e.preventDefault();touch.btn[k]=true;b.classList.add('on');
+      if(k==='shoot'&&!ditoTiro&&ctrl&&ball.holder===ctrl&&game.state==='play'&&!game.penalty){
+        const t=Array.from(e.changedTouches).find(tocco=>b.contains(tocco.target));
+        if(t)ditoTiro={id:t.identifier,p:ctrl,possT:game.possT,pulsante:null};
+      }
+    },{passive:false});
+    // Un touch resta sul suo target iniziale anche quando il dito passa sopra
+    // un altro tasto. Il pollice della levetta deve poter continuare a mirare.
+    function sopraPassa(e){
+      if(!ditoTiro)return null;
+      const t=Array.from(e.changedTouches).find(tocco=>tocco.identifier===ditoTiro.id);
+      if(!t)return null;
+      const valido=ctrl===ditoTiro.p&&ball.holder===ctrl&&game.possT===ditoTiro.possT&&
+        game.state==='play'&&!game.penalty&&ctrl.charging;
+      const pulsante=valido?document.elementFromPoint(t.clientX,t.clientY)?.closest('.tb[data-b="pass"]'):null;
+      if(ditoTiro.pulsante!==pulsante){
+        if(ditoTiro.pulsante&&!touch.btn.pass)ditoTiro.pulsante.classList.remove('on');
+        pulsante?.classList.add('on');ditoTiro.pulsante=pulsante;
+      }
+      return t;
+    }
+    if(k==='shoot')b.addEventListener('touchmove',e=>{e.preventDefault();sopraPassa(e);},{passive:false});
+    const up=e=>{
+      e.preventDefault();
+      if(k==='shoot'&&ditoTiro){
+        if(!sopraPassa(e))return;
+        if(ditoTiro.pulsante){
+          scaricoTouch={p:ditoTiro.p,possT:ditoTiro.possT,x:touch.x,y:touch.z};
+          if(!touch.btn.pass)ditoTiro.pulsante.classList.remove('on');
+        }
+        ditoTiro=null;
+      }
+      touch.btn[k]=false;b.classList.remove('on');
+    };
     b.addEventListener('touchend',up,{passive:false});
     b.addEventListener('touchcancel',e=>{ e.preventDefault();resetInput(); },{passive:false});
   });

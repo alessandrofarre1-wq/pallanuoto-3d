@@ -19,6 +19,10 @@ Touch, tastiera e controller muovono il giocatore secondo la camera visibile. PA
 
 Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentare la breve sospensione e la frusta fuori ritmo. La mira può cercare il lato che il portiere lascia mentre scivola. Vicino alla porta un tiro ordinario può passare nel varco sotto l’avambraccio alzato. La scheda Comandi spiega le letture nel dettaglio «i» del tiro, comune a telefono, tastiera e controller.
 
+## Passare dalla finta sul telefono (v1.38)
+
+Con il pollice sinistro sulla levetta, tieni TIRO col destro per fintare. Puoi trascinare quel dito su PASSA e sollevarlo sul pulsante per servire il compagno indicato. PASSA si illumina quando il dito è sopra. Se torni su TIRO e rilasci, parte il tiro. Un tocco annullato dal sistema cancella la tenuta.
+
 ## Indirizzare il tiro nella v1.37
 
 La levetta al rilascio indica il bersaglio. Nel tiro normale, rapido e in torsione il polso accompagna la mira rispetto alla posizione del portiere. La mano segue anche il cambio di lato deciso durante la tenuta. Pressione difensiva, abilità del tiratore e intervento del portiere determinano dove finisce la palla.

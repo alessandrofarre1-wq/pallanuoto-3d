@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.38 — Dalla finta al servizio alla boa o al tiro](versioni/v138-azione-completa.md).
+
 - [v1.37 — Dalla ricezione al tiro, in diretta e in replay](versioni/v137-gesti-e-ritmo.md).
 
 - [v1.36 — tre nuove esultanze del marcatore](versioni/v136-esultanze.md).

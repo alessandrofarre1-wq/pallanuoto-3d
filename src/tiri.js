@@ -246,7 +246,7 @@ const spazioDavantiBoa = m => {
 // Una boa davvero liberata non deve aspettare il bonus temporale della costruzione.
 // Il marcatore e la linea di servizio sono due letture diverse: gli aiuti e il
 // portiere restano nel rischio della traiettoria, anche se il proprio uomo è battuto.
-export function occasioneBoa(p,m=centroAttacco(p.team)){
+export function occasioneBoa(p,m=centroAttacco(p.team),presaDiPosizione=false){
   if(game.state!=='play'||game.possTeam!==p.team||ball.state!=='held'||ball.holder!==p||manUp(p.team)||
     p.isGK||!m||m===p||m.isGK||m.excluded||m.uscendo||m!==centroAttacco(p.team)||dist(p,m)>S.passaggio||uscitaInCorso(m))return false;
   const gx=goalX(p.team),dg=Math.hypot(gx-m.x,m.z),prof=(gx-m.x)*p.team.dir,linea=(gx-p.x)*p.team.dir;
@@ -260,18 +260,22 @@ export function occasioneBoa(p,m=centroAttacco(p.team)){
     if(Math.hypot(dx,dz)<portata)return false;
   }
   if(spazioMovimento(m)>S.spazio)return true;
+  // Dopo la finta si può servire anche la boa di schiena: deve avere il
+  // marcatore sul lato porta e la propria spalla effettivamente davanti a lui.
+  if(presaDiPosizione&&lettura.spalle&&lettura.apertura>.75&&
+    !other(p.team).players.some(d=>d!==def&&!d.isGK&&!d.excluded&&!d.uscendo&&dist(d,m)<1.45))return true;
   const fronte=((m.fx||0)*(gx-m.x)-(m.fz||0)*m.z)/(dg*(Math.hypot(m.fx||0,m.fz||0)||1));
   const vantaggio=def?(m.x-def.x)*p.team.dir:99;
   if(fronte<S.fronte||vantaggio<ENTRATA.vantaggio)return false;
   return !other(p.team).players.some(d=>d!==def&&!d.isGK&&!d.excluded&&!d.uscendo&&dist(d,m)<S.spazio);
 }
-export function bestPassTarget(p,variabile=true,{assistita=false}={}){
+export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={}){
   let best=null,bs=-1e9; const sup=manUp(p.team),schema=schemaSquadra(p.team),gx=goalX(p.team),press=openness(p);
   const c=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.chiamataAttacco:null;
   const preparaP=c?.tipo==='P'&&c.possT===game.possT&&c.periodo===game.period&&game.time<=c.preparaFino;
   const blocco=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.blocco:null;
   for(const m of p.team.players){
-    if(m===p||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
+    if(m===p||m===escludi||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
     if(sostitutoLontano(m)) continue;      // v0.82: il sostituto appena entrato da metà campo riceve quando arriva in attacco
     const d=dist(p,m); if(d<1.2) continue;
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);

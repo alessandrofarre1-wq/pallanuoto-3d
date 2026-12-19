@@ -156,6 +156,11 @@ export function humanControl(p,dt){
   const hasBall = ball.holder===p;
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
+  const scarico=inp.scaricoTouch;
+  if(scarico?.p===p&&scarico.possT===game.possT&&tiroTenuto?.p===p&&released('shoot')){
+    const mira=direzioneSulCampo(camera,scarico.x,scarico.y,{});
+    passa=true;ix=mira.x;iz=mira.z;
+  }
   if(pressed('desktopPass')&&hasBall&&!p.excluded&&game.state==='play'&&!game.penalty) desktopPass={p,possT:game.possT,epoch:inputEpoch};
   if(released('desktopPass')&&desktopPass?.p===p){
     // D e le frecce possono essere rilasciati nello stesso fotogramma. In

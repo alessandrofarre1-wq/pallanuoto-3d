@@ -509,19 +509,14 @@ export const FINTA_FIRMA=Object.freeze({ versi:{ traverso:0.5, avanti:0.3, fuori
 // AMPIEZZA DELLE FINTE (v0.85, Ale: «in generale può essere fatta con movimenti stretti e veloci o più ampi e lenti»). A ogni finta la
 // larghezza (0 stretta, 1 ampia) = quella del giocatore (v0.87, FINTA_FIRMA; v0.85: la tendenza dello stile) ± varia/2 (v0.85: 0,5);
 // entro «vicino» metri dalla porta più stretta di «stretta» (da 2 m prima; Ale: «sotto porta hai meno tempo, di solito sono un po' più
-// veloci che da fuori area»). Stretta = veloce: i tempi minimi della v0.76 (FINTA_MOVIMENTO:
-// preparazione 0,16 s, accenno 0,18 s, ritorno 0,36 s); ampia = lenta: fino a «preparazione», «accenno» e «ritorno» secondi in più.
-export const FINTA_AMPIEZZA={ varia:0.2, vicino:6, stretta:0.25, preparazione:0.10, accenno:0.10, ritorno:0.12 };
-// RITMO DELLE FINTE (v0.85, Ale: «davanti alla porta finta veloce ma non troppo»; «ora quelle vicino alla porta sono troppo veloci,
-// vanno rallentate»). Video di Dénes Varga (v0.58): finta larga circa 0,6 s tra andata e ritorno, tiro circa 0,2 s dopo la ricarica.
-// Prima il computer partiva con il gesto successivo (quasi sempre un passaggio) a metà del ritorno del braccio: 0,50 s in media
-// dall'inizio della finta, ritorno interrotto 82 volte su 100 tra 5 e 7 m (sonda-finte, 4 partite). Ora dopo ogni finta il braccio
-// torna alla carica (FINTA_MOVIMENTO.recupero, 0,36 s) e resta carico ancora «attesa» secondi prima del gesto successivo (finta,
-// tiro o passaggio), per il computer e per il giocatore che tiene TIRO (prima 0,12 s). Il rilascio di TIRO tira sempre subito.
+// veloci che da fuori area»). I tempi base e il fattore personale sono in finta-movimento.js. Una leva più lunga richiede tempo in più in ciascuna fase.
+export const FINTA_AMPIEZZA={ varia:0.2, vicino:6, stretta:0.25, preparazione:0.08, accenno:0.08, ritorno:0.08 };
+// Il braccio completa il richiamo prima di un altro accenno. La breve pausa serve a distinguere i due gesti;
+// il rilascio manuale può sempre interromperli. Il portiere legge il culmine effettivo del movimento.
 // v0.90 (video di Ale: dopo la finta il giocatore del computer si distendeva subito a nuotare verso il suo posto con il braccio ancora
 // carico, «un movimento molto veloce che sembra quasi uno spasmo; o va rallentato o va tolto»): durante la finta e finché non parte il
 // gesto dopo (p.fintaPronto) chi ha la palla resta dritto e si sposta al massimo di «scivolo» metri alla volta con la bicicletta.
-export const FINTA_RITMO={ attesa:0.2, scivolo:1.2 };
+export const FINTA_RITMO={ attesa:0.08, scivolo:1.2 };
 
 // ---------- FATICA E CAMBI (fisica.js, panchina.js) ----------
 // STANCO = quota della velocità che resta a stamina zero (−18%), CON_PALLA = velocità con la palla (−7%), SPRINT_CONSUMO = fatica
