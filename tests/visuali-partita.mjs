@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 globalThis.window={};
 const {creaRegiaPartita,inquadraPartita,preferenzeCamera}=await import('../src/grafica/visuali-partita.js');
 
+const {liberaFasciaTouch}=await import('../src/grafica/fascia-touch.js');
 const camera=new PerspectiveCamera();
 const dt=1/60;
 let proiezioni=0;
@@ -200,5 +201,57 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
   ball.x=8*lato;
   for(const p of att.players)p.uscendo=p!==ala;
   assert.equal(tv(),null,'uno scattista solo davanti non chiude il campo sulla ripartenza');
+}
+// Sul touch il bordo utile è quello prima delle chiamate e dei pollici.
+// Misure in pixel CSS, come i DOMRect letti in partita. Includiamo un Safari basso.
+for(const [w,h] of [[844,390],[667,375],[667,320]])for(const lato of [1,-1])for(const modo of ['tv','regia']){
+  const s=stato(w/h), regia=creaRegiaPartita(), correzione={arretra:0,abbassa:0};
+  const {ball,game,teams}=s, t=teams[lato===1?0:1], ala=t.players[2], altra=t.players[3];
+  Object.assign(s,{touch:true,piccolo:true});
+  Object.assign(ala,{x:7.05*lato,z:8.7});
+  Object.assign(altra,{x:9.3*lato,z:-6});
+  Object.assign(ball,{holder:ala,x:ala.x,z:ala.z,y:.32});
+  game.possTeam=t;
+  const metaChiamate=Math.min(330,w-440)/2;
+  const rettangoli=[
+    {left:w/2-metaChiamate,right:w/2+metaChiamate,top:h-104},
+    {left:18,right:138,top:h-136},
+    {left:w-82,right:w-16,top:h-148},
+    {left:w-154,right:w-88,top:h-80},
+  ];
+  const fascia={larghezza:w,altezza:h,rettangoli};
+  function passo(){
+    game.time+=dt;
+    const q=inquadraPartita(regia,modo,s);
+    camera.aspect=s.aspect; camera.fov=q.fov;camera.updateProjectionMatrix();
+    camera.position.fromArray(q.pos);camera.lookAt(...q.look);
+    liberaFasciaTouch(camera,game,ball,fascia,correzione,dt);
+    camera.updateMatrixWorld();
+  }
+  function schermo(x,y,z){
+    const p=new Vector3(x,y,z).project(camera);
+    return {x:(1+p.x)*w/2,y:(1-p.y)*h/2};
+  }
+  function libero(p){
+    assert.ok(p.x>8&&p.x<w-8&&p.y>8&&p.y<h-8,'soggetto intero in quadro');
+    for(const r of rettangoli)assert.ok(p.x<r.left-3||p.x>r.right+3||p.y<r.top-3,
+      `${modo}, ${w}×${h}, lato ${lato}: soggetto ${JSON.stringify(p)} dietro ${JSON.stringify(r)}`);
+  }
+  for(let i=0;i<150;i++)passo();
+  for(const [x,y,z] of [[ball.x,.32,ball.z],[ala.x,-.55,ala.z],[ala.x,1.3,ala.z],
+      [altra.x,1.3,altra.z],[12.5*lato,1.1,-1.5],[12.5*lato,1.1,1.5]])libero(schermo(x,y,z));
+  Object.assign(ball,{state:'flight',kind:'pass',holder:null,target:altra});
+  for(let i=0;i<=36;i++){
+    const u=i/36, precedente=camera.position.clone();
+    Object.assign(ball,{x:ala.x+(altra.x-ala.x)*u,y:.32+Math.sin(u*Math.PI)*1.25,z:ala.z+(altra.z-ala.z)*u});
+    passo();libero(schermo(ball.x,ball.y,ball.z));
+    assert.ok(precedente.distanceTo(camera.position)<.4,'raccordo continuo durante il passaggio');
+  }
+  Object.assign(ball,{holder:altra,state:'held',kind:null,target:null});
+  ala.z=1.5;
+  for(const p of t.players)p.z=Math.min(2,Math.max(-3,p.z));
+  ball.z=altra.z;
+  for(let i=0;i<180;i++)passo();
+  assert.ok(correzione.arretra<.01&&correzione.abbassa<.01,'fascia bassa vuota, nessun arretramento per i comandi');
 }
 console.log(`PASS visuali: ${proiezioni} proiezioni su quattro formati, lati, coperture, furto, tiro/deviazione, superiorità e time-out.`);

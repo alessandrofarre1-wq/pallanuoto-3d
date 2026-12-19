@@ -4,6 +4,17 @@ import { ball, ctrl, game, other, ownGoalX } from './stato.js';
 import { specialistaBoa } from './entrate.js';
 import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, RIENTRO_SCAMBI as R } from './taratura.js';
 
+export function presidiaPortatore(t,h){
+  return h&&h===ball.holder&&h.team!==t&&!h.isGK&&!h.freeThrow&&t.human&&t.defPlay===2&&ctrl?.team===t&&
+    !ctrl.isGK&&!ctrl.excluded&&!ctrl.uscendo&&game.time>=(ctrl.stunUntil||0)&&!(ctrl.rientro?.fino>game.time)&&
+    (ctrl.x-h.x)*t.dir<=C.davanti&&dist(ctrl,h)<=C.presaPortatore;
+}
+
+export function puoRecuperareUomo(t,d,u,punto){
+  return !u.cut&&dist(d,u)<=C.recuperaUomo&&dist(punto,u)<=C.recuperaUomo&&
+    (d.x-u.x)*t.dir<=C.davanti&&(punto.x-u.x)*t.dir<=C.davanti;
+}
+
 export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro,cambio,aiuti}){
   const att=other(t),gx=ownGoalX(t),prof=p=>(p.x-gx)*t.dir;
   const distanzaPorta=p=>Math.hypot(prof(p),p.z);
@@ -42,9 +53,26 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     if(trans)t.scambiRientro=(t.scambiRientro||0)+1;
     t.aiutoStato=t.adattamentoEntrata=null;consegnato=true;
   };
+  // Se il giocatore ha preso di propria iniziativa il portatore, il vecchio
+  // marcatore rileva il suo uomo. Un incrocio fugace non basta. Nessun movimento
+  // viene imposto al controllato; i due riferimenti restano distinti dopo il passaggio.
+  const pressingGuidato=t.human&&t.defPlay===2&&ctrl?.team===t;
+  const mio=pressingGuidato?uomoDi(ctrl):null;
+  if(pressingGuidato&&!raddoppio&&presidiaPortatore(t,palla)&&mio!==palla&&disponibile(mio)&&dist(ctrl,mio)>C.recuperaUomo){
+    if(s.presa?.ctrl!==ctrl||s.presa.palla!==palla||s.presa.mio!==mio)s.presa={ctrl,palla,mio,da:game.time};
+    else if(game.time-s.presa.da>=C.confermaPresa){
+      const compagno=t.players.find(d=>automatico(d)&&uomoDi(d)===palla);
+      if(compagno&&!cambio(compagno)){
+        consegna(compagno,ctrl,palla,mio);s.presa=null;
+        // Il recupero richiede nuoto. Se il nuovo uomo è già sfuggito, lascia
+        // subito disponibile una seconda consegna a chi gli è realmente vicino.
+        if(dist(compagno,mio)>C.copre||prof(compagno)>prof(mio)+C.copreDietro)s.tenute.delete(compagno);
+      }
+    }
+  }else s.presa=null;
   if(game.time>=s.dopo){
     s.dopo=game.time+R.ogni;
-    const fc=trans||raddoppio?null:falsoCentro(t,att,uomoDi,automatico,s.tenute);
+    const fc=trans||raddoppio||consegnato?null:falsoCentro(t,att,uomoDi,automatico,s.tenute);
     if(fc?.cambio){consegna(fc.debole,fc.forte,fc.entra,fc.esce);t.falsoCentro=null;t.falsiCambi=(t.falsiCambi||0)+1;}
     else if(fc&&t.falsoCentro?.entra!==fc.entra){t.falsoCentro={...fc,fino:game.time+F.aiuto};t.falsiAiuti=(t.falsiAiuti||0)+1;}
     for(const q of consegnato?[]:pericoli){
@@ -84,13 +112,16 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===centro);
     if(leggiCentro(centro,d,palla).ricevibile)q=centro;
   }
-  if(!q||!palla||palla.isGK){t.aiutoStato=t.adattamentoEntrata=null;return;}
+  if(!q||!palla||palla.isGK||pressingGuidato&&q===palla&&presidiaPortatore(t,palla)){t.aiutoStato=t.adattamentoEntrata=null;return;}
+  const tipo=urgente?(prof(q)<3.8?'raddoppio':'M'):tardi?'M':'linea';
+  const punto=pressingGuidato?bersaglioAiuto(t,{q,tipo},palla):null;
   const sicuro=b=>{
     const u=uomoDi(b);
     if(game.time<(s.tenute.get(b)||0))return false;
-    if(tardi)return b===tardi.forte&&automatico(b)&&u===tardi.esce;
+    if(tardi)return b===tardi.forte&&automatico(b)&&u===tardi.esce&&(!pressingGuidato||puoRecuperareUomo(t,b,u,punto));
     if(!urgente&&aiuti&&!aiuti.includes(b.i))return false;
     if(!automatico(b)||u===q||u===palla||u===centro||!disponibile(u))return false;
+    if(pressingGuidato)return urgente&&puoRecuperareUomo(t,b,u,punto);
     return lascia(u)||dalPunto(u);
   };
   const lascia=u=>{
@@ -111,7 +142,6 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const p=candidati[0];aiuto=t.aiutoStato=p?{p,q,fino:game.time+C.tieniAiuto}:null;
   }
   if(!aiuto){t.adattamentoEntrata=null;return;}
-  const tipo=urgente?(prof(q)<3.8?'raddoppio':'M'):tardi?'M':'linea';
   aiuto.tipo=tipo;
   t.adattamentoEntrata=urgente?{tipo,entrante:q,aiutante:aiuto.p,fino:aiuto.fino}:null;
 }

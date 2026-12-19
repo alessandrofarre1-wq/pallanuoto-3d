@@ -5,7 +5,7 @@ import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFin
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
-import { bersaglioAiuto, coordinaDifesa } from './difesa-coordinata.js';
+import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema } from './entrate.js';
@@ -835,6 +835,9 @@ function chiRallenta(t){
     const davanti=Math.abs(precedente.x-ogx)<Math.abs(h.x-ogx)+0.3;
     if(dist(precedente,h)+(davanti?0:3.5)<=bs+.75)b=precedente;
   }
+  // Sul portatore già contenuto dal controllato, il compagno in rientro
+  // protegge l'altra corsia anziché arrivare sulla stessa spalla.
+  if(h&&h.team!==t&&t.human&&presidiaPortatore(t,h))b=ctrl;
   t.rallDue=h&&h.team===game.possTeam&&h.team!==t&&!h.isGK?leggiDueControUno(t,h,ogx,b):null;
   if(t.rallDue)b=t.rallDue.primo;
   if(b!==precedente||h!==t.rallPortatore)t.rallFino=game.time+.8;
@@ -883,7 +886,10 @@ function aiutoDifensivo(p){
   if(!h||uomoDi(p)===h||raddoppioAttivo(t))return null;
   const boa=centroAttacco(other(t));
   if(t.players.some(d=>d!==p&&coperturaCambio(d,uomoDi(d),boa,h,uomoDi)))return null;
-  return bersaglioAiuto(t,st,h);
+  const punto=bersaglioAiuto(t,st,h);
+  if(t.human&&t.defPlay===2&&ctrl?.team===t&&
+    (st.q===h&&presidiaPortatore(t,h)||!puoRecuperareUomo(t,p,uomoDi(p),punto)))return null;
+  return punto;
 }
 // RADDOPPIO (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
 // l'altro lasciando 2 libero»; RADDOPPIO in taratura.js). Prima raddoppiava il compagno più vicino, chiunque marcasse, e nuotava dritto

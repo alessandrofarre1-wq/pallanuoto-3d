@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.39 — Palla sulla fascia e consegne in pressing](versioni/v139-fascia-pressing.md).
+
 - [v1.38 — Dalla finta al servizio alla boa o al tiro](versioni/v138-azione-completa.md).
 
 - [v1.37 — Dalla ricezione al tiro, in diretta e in replay](versioni/v137-gesti-e-ritmo.md).

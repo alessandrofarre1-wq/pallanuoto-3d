@@ -18,6 +18,7 @@ import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} f
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
 import {inquadraArbitro} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
+import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
 import { statoArcade } from '../rigore-arcade.js';
 let ultimoPortatore=null, ultimoRaccordo=null, ultimaPresa=null, tempoUltimaPresa=-Infinity;
@@ -37,6 +38,8 @@ const BIANCO=new THREE.Color(0xffffff);
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
+const fasciaTouch=TOUCH?misuraComandiDiretta():null;
+const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
 // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
 function disegnaScena(){
@@ -165,7 +168,7 @@ function applicaCamera(dt,arcade,AR){
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
 
   const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,
-    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro});
+    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro,touch:TOUCH});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -189,6 +192,12 @@ function applicaCamera(dt,arcade,AR){
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
+  if(fasciaTouch&&camera.aspect>1&&innerHeight<520&&!arcade&&!game.scattando&&
+      game.state!=='menu'&&game.state!=='countdown'&&game.possTeam&&
+      (visuale==='tv'||visuale==='regia')){
+    const peso=visuale==='tv'?1:Math.cos(regiaPartita.angolo)**2;
+    liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,peso);
+  }else spazioTouch.arretra=spazioTouch.abbassa=0;
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }
   camera.updateMatrixWorld();

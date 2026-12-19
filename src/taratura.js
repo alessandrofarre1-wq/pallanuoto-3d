@@ -312,6 +312,9 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
   prende:2.65, rientro:6, davanti:.35, proteggi:5, copre:2.6, copreDietro:1,
   guadagno:1.25, saldo:1, aiutoZona:6.5, latoDebole:5.5, esterno:7.5,
   alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1,
+  // Pressing guidato: presa effettiva del portatore (metri, secondi) e distanza
+  // massima dal proprio uomo quando si esce per aiutare senza una consegna.
+  presaPortatore:1.55, confermaPresa:.25, recuperaUomo:2,
   // v1.26 (punto 06): chi ha battuto il suo uomo a meno di «sottoPorta» m dalla porta può ricevere l'aiuto anche di chi marca un
   // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai);
   // solo contro l'attacco schierato, non mentre arriva in ripartenza
