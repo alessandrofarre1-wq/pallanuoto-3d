@@ -54,7 +54,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Arbitro ritarato v1.06 (16 partite): lotta al centro `ESPULSIONI.centro` 9 → 5,2, contrasti 0,21 → 0,15, `ARBITRI.palleggio`
   0,28 → 0,13, `RIGORI` 0,45/0,25/0,5 → 0,27/0,15/0,3; espulsioni 23,0 → 13,0 a squadra (66,7% dal centro, procurate nel 21,9% delle
   azioni in parità, vero 22%; il totale è alto per le troppe azioni), rigori 2,6 → 2,1.
-- Espulso che nuota al pozzetto e rientra solo da lì; cambio dal pozzetto senza «cinque»; cambi volanti con il cinque, immediati
+- Espulso che nuota al pozzetto dietro il proprio fondo sul lato delle panchine e rientra solo da lì; cambio dal pozzetto senza «cinque»; cambi volanti con il cinque, immediati
   dopo gol, time-out e tra i tempi; il computer cambia chi scende sotto il 34%; consigli di cambio mai in difesa né nei primi 90 s.
 - Cambi volanti v0.82 (Ale; `PANCHINA`, regole 2025 art. 18): zona dei cambi a 11 m dalla propria linea di porta, vicino alla metà
   campo; si cambia solo in transizione (palla da meno di 7 s o nella propria metà), mai ad attacco impostato né in difesa, per il

@@ -39,7 +39,7 @@ try{
       const residuoSirena=p.exclUntil-G.time,fuoriAllaSirena=p.excluded;
       for(let f=0;f<240&&G.state!=='countdown';f++)P.update(dt);
       const poz=Q.puntoPozzetto(t),inizio={periodo:G.period,escluso:p.excluded,nelPozzetto:p.alPozzetto,
-        distanzaPozzetto:Math.hypot(p.x-poz.x,p.z-poz.z),residuo:p.exclUntil-G.time,falli:p.pf,identita:p.scheda===scheda};
+        dietroAlFondo:(p.x-S.ownGoalX(t))*t.dir<0,distanzaPozzetto:Math.hypot(p.x-poz.x,p.z-poz.z),residuo:p.exclUntil-G.time,falli:p.pf,identita:p.scheda===scheda};
       const tempoIntervallo=G.time;
       for(let f=0;f<240&&G.state==='countdown';f++)P.update(dt);
       const residuoAlVia=p.exclUntil-G.time,clockAlVia=G.clock,intervalloFermo=Math.abs(G.time-tempoIntervallo)<1e-9;
@@ -74,7 +74,7 @@ try{
   for(const s of r.scene){
     const nome=`squadra${s.k} dir${s.dir} ${s.nostra?'scatto vinto':'scatto perso'} pf${s.falli}`;
     assert.ok(s.fuoriAllaSirena&&s.inizio.periodo===2&&s.inizio.escluso&&s.inizio.nelPozzetto,nome+': espulsione attraversa il periodo');
-    assert.ok(s.inizio.distanzaPozzetto<.01&&s.inizio.identita&&s.inizio.falli===s.falli,nome+': attesa nel pozzetto, identità e falli conservati');
+    assert.ok(s.inizio.dietroAlFondo&&s.inizio.distanzaPozzetto<.01&&s.inizio.identita&&s.inizio.falli===s.falli,nome+': attesa nel pozzetto, identità e falli conservati');
     assert.ok(s.intervalloFermo&&Math.abs(s.residuoSirena-s.residuoAlVia)<1e-8,nome+': sanzione ferma nell’intervallo e nel countdown');
     assert.ok(s.durataScatto>1&&Math.abs(s.primaPresa.clock-s.clockAlVia)<1e-8,nome+': scatto nuotato e cronometro fermo fino alla prima presa');
     assert.equal(s.primaPresa.squadra,s.nostra?s.k:1-s.k,nome+': esito determinato dalla presa fisica');

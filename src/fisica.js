@@ -1,7 +1,7 @@
 // ================= FISICA GIOCATORI =================
 import { manUp, rif01, setteControSei } from './ia.js';
 import { registraIntercetto } from './statistiche.js';
-import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, clamp, dist, rnd } from './costanti.js';
+import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, LARGHEZZA_POZZETTO, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
@@ -134,8 +134,13 @@ export function movePlayer(p,dx,dz,sprint,dt){
   p.x+=nuotoDiretto?tvx*dt+(vx0-tvx)*a/ritmo:p.vx*dt;
   p.z+=nuotoDiretto?tvz*dt+(vz0-tvz)*a/ritmo:p.vz*dt;
   // l'espulso nuota fino al pozzetto, fuori dal campo di gioco (sezione 6): può uscire dalle corde fino al bordo della vasca
-  if(p.excluded){ p.x=clamp(p.x,-HL-1,HL+1); p.z=clamp(p.z,-HW-1.6,HW-0.25); } else { p.x=clamp(p.x,-HL+0.25,HL-0.25); p.z=clamp(p.z,-HW+0.25,HW-0.25); }
-  if(p.isGK && !setteControSei(p.team)){ const og=ownGoalX(p.team); p.x = p.team.dir>0 ? clamp(p.x,og+0.3,0) : clamp(p.x,0,og-0.3); }      // il portiere resta nella sua metà, tranne nel 7 contro 6
+  if(p.excluded||p.rientro?.varco){
+    p.x=clamp(p.x,-HL-LARGHEZZA_POZZETTO,HL+LARGHEZZA_POZZETTO);
+    p.z=clamp(p.z,-HW-1.6,HW-.25);
+  }else{
+    p.x=clamp(p.x,-HL+.25,HL-.25);p.z=clamp(p.z,-HW+.25,HW-.25);
+    if(p.isGK&&!setteControSei(p.team)){const og=ownGoalX(p.team);p.x=p.team.dir>0?clamp(p.x,og+.3,0):clamp(p.x,0,og-.3);}
+  }
   // Rotazione continua: remata rapida in verticale e curva breve da distesi, senza scatti di orientamento.
   const ang=Math.atan2(p.fz,p.fx), dest=Math.atan2(tfz,tfx);
   let diff=dest-ang; while(diff>Math.PI) diff-=2*Math.PI; while(diff<-Math.PI) diff+=2*Math.PI;

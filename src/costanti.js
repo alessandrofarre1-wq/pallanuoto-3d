@@ -1,5 +1,6 @@
 // Costanti di gioco, impostazioni scelte dal menu e piccole funzioni matematiche
 // ================= COSTANTI =================
+export const LARGHEZZA_POZZETTO = 1.7; // metri dietro il fondo, sul lato delle panchine
 export const G = 9.8;          // gravità
 export const HL = 12.5;        // metà lunghezza campo: 25 m tra le linee di porta (art. 1.2)
 export const HW = 10;          // metà larghezza campo (20 m)

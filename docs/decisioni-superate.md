@@ -1,3 +1,7 @@
+## v1.40 — Pozzetto dietro la linea di fondo
+
+Dalla v1.29 il pozzetto rosso occupava 1,70 m davanti alla linea di fondo e l’espulso attendeva a 0,60 m dal lato del campo. Ora la tasca e il punto di attesa sono dietro la linea, accanto alla propria porta sul lato delle panchine.
+
 ## v1.39 — Palla sulla fascia e pressing guidato
 
 La visuale laterale verificava se la palla restava nel campo della camera anche quando sul telefono quel punto era coperto da CAMBI o dagli schemi. La ripresa considera ora la posizione dei comandi visibili e lo spazio necessario per testa, palla e ricezione.

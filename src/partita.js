@@ -17,7 +17,7 @@ import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from '.
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
 import { doShoot, startAct, updateActs, updateRecuperi } from './tiri.js';
 import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
-import { obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
+import { imboccoPozzetto, obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
 import { aggiornaGiocoFermo } from './gioco-fermo.js';
 import { CONTR_AI, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
 export { CONTR_AI, PRESSING_CONSUMO };
@@ -48,6 +48,16 @@ function muoviVerso(p,tg,dt){
   movePlayer(p,mx,mz,sprint,dt);
 }
 
+// Il permesso di rientro è immediato. Il corpo supera le corde a nuoto prima
+// di riprendere la consegna o i comandi ordinari.
+function attraversaVarco(p,dt){
+  if(!p.rientro?.varco)return false;
+  const q=imboccoPozzetto(p.team);
+  if((p.x-q.x)*p.team.dir>=-.45&&p.z>=q.z-.25){p.rientro.varco=false;return false;}
+  muoviVerso(p,{...q,sprint:true},dt);
+  return true;
+}
+
 function aggiornaMovimentiSuFallo(dt){
   const fermi=new Set(game.fermoFallo);
   aggiornaGiocoFermo(dt,false,game.fermoFallo);
@@ -68,6 +78,7 @@ function aggiornaMovimentiSuFallo(dt){
       // Il pozzetto resta raggiungibile, ma la sanzione usa solo tempo effettivo.
       continue;
     }
+    if(attraversaVarco(p,dt))continue;
     if(p===ctrl){
       // v1.06: senza levetta il difensore di Ale che ha fatto fallo si allontana da solo durante il fischio
       const via=Math.hypot(inp.x||0,inp.z||0)<0.2?targetDopoFallo(p,true):null;
@@ -207,6 +218,7 @@ export function update(dt){
   for(const p of allPlayers){
     if(p.excluded) continue;
     p.tackleCD-=dt;
+    if(attraversaVarco(p,dt))continue;
     if(p===ctrl){
       humanControl(p,dt);
       if(game.state!=='play') return;

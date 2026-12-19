@@ -9,7 +9,7 @@ import { siglaUomo } from './uomo-in-piu.js';
 import { elevazione } from './tiri.js';
 import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
-import { sceltaRientro } from './pozzetto.js';
+import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
 import { apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
 import { accentoGol, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
@@ -212,11 +212,14 @@ export function giveBall(p){
     changed,passRevision:ricezione?.revisione??null});
 }
 export function reenter(p,keepPos){
+  const dalPozzetto=p.alPozzetto&&!keepPos;
   p.excluded=false; p.alPozzetto=false; p.puoRientrare=false;
   if(p.pf>=3) substitute(p);
-  if(!keepPos){ p.x=ownGoalX(p.team)+p.team.dir*0.8; p.z=-HW+0.5; p.vx=p.vz=0; }      // dal pozzetto, appena dentro il campo
+  // Dopo il gol anche chi era ancora in viaggio si schiera per la ripresa.
+  if(!keepPos&&!dalPozzetto){Object.assign(p,imboccoPozzetto(p.team)); p.vx=p.vz=0;}
   p.lagX=p.x; p.lagZ=p.z;
   sceltaRientro(p);
+  p.rientro.varco=dalPozzetto;
 }
 export function substitute(p){   // terzo fallo personale: entra un cambio dalla panchina (art. 16.2)
   const t=p.team, g=riservaPer(p); t.subs++;

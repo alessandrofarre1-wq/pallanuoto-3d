@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.40](docs/versioni/v140-pozzetto.md) il pozzetto inizia dietro ciascuna linea di fondo sul lato delle panchine. L’espulso raggiunge a nuoto il punto di attesa a 0,85 m oltre il fondo e rientra dallo stesso angolo.
+
 Nella [v1.39](docs/versioni/v139-fascia-pressing.md) la regia laterale sul telefono riserva lo spazio dei comandi per tenere visibili palla, ricevente e porta. In pressing, se chi difende prende stabilmente il portatore con la levetta, il compagno rileva l’uomo liberato. Per un aiuto automatico deve poter tornare sul proprio uomo.
 
 Nella [v1.38](docs/versioni/v138-azione-completa.md) la prima finta comincia dopo 0,25 s di pressione e le successive hanno un richiamo più breve, diverso secondo lo stile. La boa cerca una spalla libera durante la finta del compagno. Al ritorno il portatore valuta la linea di passaggio e lo spazio per il tiro. Sul telefono si può concludere la finta rilasciando dentro PASSA il pollice partito da TIRO. La mano accompagna lo scarico dall’ultima posa della finta.
