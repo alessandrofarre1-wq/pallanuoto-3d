@@ -764,7 +764,7 @@ function postiInferiorita(t){
 const RIENTRO_BASE=[0,2.8,3.0,3.0,5.0,5.0,3.4];      // profondità minima a cui si ripiega, per ruolo (metri dalla propria porta)
 // Due attaccanti su corsie distinte. L'ultimo difensore protegge la diagonale finché
 // un compagno può davvero prendere uno dei due dalla parte della porta.
-function leggiDueControUno(t,h,ogx){
+function leggiDueControUno(t,h,ogx,rallenta){
   const precedente=t.rallDue, continuazione=!!precedente&&precedente.possT===game.possT;
   const profondita=p=>(p.x-ogx)*t.dir;
   const dh=profondita(h);
@@ -798,7 +798,13 @@ function leggiDueControUno(t,h,ogx){
   }
   if(!interno)return null;
   let primo=interno,secondo=null;
-  if(altro){
+  // Su una diagonale lunga, chi ha già raggiunto il portatore può essere
+  // fuori dai 6 m attorno al punto d'intercetto. Non richiamare lì anche
+  // l'ultimo difensore lasciando libero il ricevitore davanti alla porta.
+  if(rallenta&&rallenta!==interno&&!(rallenta.rientro?.fino>game.time)&&profondita(rallenta)<=dh+.3&&
+    dist(rallenta,h)<=TRANSIZIONE.aggira&&dist(interno,appoggio)<dist(interno,h)){
+    primo=rallenta;secondo=interno;
+  }else if(altro){
     // Solo chi ha già raggiunto la corsia può liberare il compagno. Se è tornato sul
     // portatore prende lui la palla e il difensore centrale scala sul ricevitore.
     const suAppoggio=dist(altro,appoggio),suPalla=dist(altro,h);
@@ -825,7 +831,7 @@ function chiRallenta(t){
     const davanti=Math.abs(precedente.x-ogx)<Math.abs(h.x-ogx)+0.3;
     if(dist(precedente,h)+(davanti?0:3.5)<=bs+.75)b=precedente;
   }
-  t.rallDue=h&&h.team===game.possTeam&&h.team!==t&&!h.isGK?leggiDueControUno(t,h,ogx):null;
+  t.rallDue=h&&h.team===game.possTeam&&h.team!==t&&!h.isGK?leggiDueControUno(t,h,ogx,b):null;
   if(t.rallDue)b=t.rallDue.primo;
   if(b!==precedente||h!==t.rallPortatore)t.rallFino=game.time+.8;
   t.rallPortatore=h;t.rallT=game.time;t.rall=b;return b;

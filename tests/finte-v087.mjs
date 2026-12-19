@@ -37,19 +37,42 @@ const finta = (umano, forma) => pg.evaluate(({ umano, forma }) => {
   const H = window.__pallanuoto, B = H.ball, A = H.teams[0], g = H.game;
   H.replay?.interrompiReplay?.();
   window.__pad.buttons.forEach(b => { b.pressed = false; b.value = 0; }); window.__pad.axes = [0, 0];
-  g.state = 'play'; g.after = null; g.penalty = null; H.fight.active = false;
+  // Ogni lato è un possesso indipendente: il cronometro dello scenario
+  // precedente non deve fischiare o avviare un replay durante questo gesto.
+  Object.assign(g, { state:'play', after:null, penalty:null, clock:180, shot:28, possT:g.time, possTeam:A });
+  H.fight.active=false;
   for (const t of H.teams) t.human = umano && t === A;
   g.autoplay = !umano; if (umano) { window.dispatchEvent(new Event('blur')); document.activeElement?.blur(); }
   for (const q of H.allPlayers) { q.act = null; q.excluded = false; q.charging = false; q.chargeT = 0; q.decideT = 99; q.reazioneT = 99; q.x = -6 + q.i; q.z = (q.team === A ? 6 : -6); q.vx = q.vz = 0; q.oriz = 0; q.stunUntil = g.time + 99; q.tackleCD = 99; q.colpi = []; }
-  const p = A.players[4], gx = 12.5 * A.dir; p.scheda = { ...p.scheda, finta: 'larga' }; p.mano = 'D';
-  const tieni = () => { p.x = gx - A.dir * 6; p.z = 0; p.fx = A.dir; p.fz = 0; p.vx = p.vz = 0; p.oriz = 0; p.decideT = 99; p.stunUntil = 0; if (B.holder !== p) H.regole.giveBall(p); };
+  if (forma.versoCampo) { A.dir = forma.versoCampo; H.teams[1].dir = -A.dir; }
+  const p = A.players[4], gx = 12.5 * A.dir; p.scheda = { ...p.scheda, finta: forma.stile || 'larga' }; p.mano = forma.mano || 'D';
+  const tieni = () => { p.x = gx - A.dir * 6; p.z = forma.fianco || 0; p.fx = A.dir; p.fz = 0; p.vx = p.vz = 0; p.oriz = 0; p.decideT = 99; p.stunUntil = 0; if (B.holder !== p) H.regole.giveBall(p); };
   tieni(); p.fintaPronto = 0; if (umano) H.__setCtrl(p); for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
   window.__formaFinta = { stile: 'larga', ...forma }; Object.assign(p, { fakeCount: 0, ultimoLatoFinta: 0 });
-  const C = p.mesh.corpo, presa = C.prese.D, testa = C.ossa.testa, q = presa.quaternion.clone(), vp = presa.position.clone(), vt = presa.position.clone();
+  const C = p.mesh.corpo, presa = C.prese[p.mano], testa = C.ossa.testa, q = presa.quaternion.clone(), vp = presa.position.clone(), vt = presa.position.clone();
+  let primoCentro, primaRotazione;
   const misura = fase => {
     presa.getWorldPosition(vp); testa.getWorldPosition(vt); presa.getWorldQuaternion(q);
-    const n = C.normaliPrese.D.clone().applyQuaternion(q).normalize(), b = p.ballVistaW, av = (x, z) => x * p.fx + z * p.fz;
-    return { fase, palmoSu: n.y, manoAvanti: av(vp.x - vt.x, vp.z - vt.z), pallaAvanti: b ? av(b[0] - vt.x, b[2] - vt.z) : null,
+    const n = C.normaliPrese[p.mano].clone().applyQuaternion(q).normalize(), b = p.ballVistaW, av = (x, z) => x * p.fx + z * p.fz;
+    // Durante l’accenno la trama della sfera e il centro restano fermi rispetto
+    // al palmo. La rotazione assoluta della palla da sola non misura il polso.
+    let slittamento = null;
+    if (p.act?.kind === 'fake' && B.state === 'held' && B.holder === p && !B.raccordoPresa && p.davantiPalla < .01) {
+      const centro = H.ball3d.position.clone().sub(vp).applyQuaternion(q.clone().invert());
+      const rotazione = q.clone().invert().multiply(H.ball3d.quaternion);
+      primoCentro ??= centro.clone();
+      primaRotazione ??= rotazione.clone();
+      slittamento = [centro.distanceTo(primoCentro), rotazione.angleTo(primaRotazione)];
+    }
+    let porta=null;
+    const atto=p.act;
+    if(atto?.kind==='fake'&&slittamento||fase==='attesa'&&B.state==='held'&&B.holder===p){
+      const dx=gx-vp.x,dz=-vp.z;
+      const errore=Math.atan2(Math.abs(n.x*dz-n.z*dx),n.x*dx+n.z*dz)*180/Math.PI;
+      const sulPiano=n.x*dx>0?vp.z+(gx-vp.x)*n.z/n.x:null;
+      porta={fase:atto?.kind==='fake'?atto.t/(atto.wind+atto.frusta):null,errore,sulPiano,orizzontale:Math.hypot(n.x,n.z)};
+    }
+    return { fase, slittamento, porta, palmoSu: n.y, manoAvanti: av(vp.x - vt.x, vp.z - vt.z), pallaAvanti: b ? av(b[0] - vt.x, b[2] - vt.z) : null,
       sulPalmo: b ? (b[0] - vp.x) * n.x + (b[1] - vp.y) * n.y + (b[2] - vp.z) * n.z : null };
   };
   const serie = [];
@@ -94,6 +117,35 @@ controlla('computer', cpu, 0.10);
     `computer: la finta torna alla carica e il braccio resta carico nell'attesa (palla ${Math.max(...[...fine, ...attesa].map(s => s.pallaAvanti)).toFixed(2)} m dietro la testa al massimo, ${attesa.length} fotogrammi di attesa)`); }
 // 3. giocatore che tiene TIRO (posa Plask con la finta sovrapposta)
 controlla('giocatore che tiene TIRO', await finta(true, { largo: 0.9, piegato: false, lato: 0 }), 0.08);
+
+// Il polsino, il palmo e i pannelli del pallone si vedono allineati anche
+// con la sinistra. Misuriamo sulla sfera disegnata in partita.
+for (const umano of [false, true]) for (const mano of ['D', 'S']) {
+  for (const versoCampo of [1,-1]) for (const fianco of [-3.5,3.5]) {
+    const serie = await finta(umano, { stile: 'polsoTeso', mano, versoCampo, fianco, lato: 0 });
+    const prese = serie.map(s => s.slittamento).filter(Boolean);
+    const centro = Math.max(...prese.map(s => s[0])), angolo = Math.max(...prese.map(s => s[1]));
+    const caso = `solo polso ${mano} ${umano ? 'manuale' : 'CPU'}, campo ${versoCampo}, z ${fianco}`;
+    prova(prese.length >= 15 && centro < .001 && angolo < .01,
+      `${caso}: scorrimento sul palmo ${(centro*1000).toFixed(2)} mm, rotazione indipendente ${(angolo*180/Math.PI).toFixed(2)}°`);
+    // La normale della pelle, proiettata sull’acqua, deve guardare dentro
+    // i pali. Il tiratore resta parallelo al campo anche partendo dall’ala.
+    const tratti=serie.map(s=>s.porta).filter(Boolean);
+    const apice=tratti.filter(p=>p.fase>=.82&&p.fase<=1.18);
+    const errore=Math.max(...apice.map(p=>p.errore));
+    const dentro=apice.every(p=>p.orizzontale>.4&&p.sulPiano!==null&&Math.abs(p.sulPiano)<=1.5);
+    if(!umano){
+      const attesa=serie.filter(s=>s.fase==='attesa').map(s=>s.porta);
+      const scartoAttesa=Math.max(...attesa.map(p=>p?.errore??Infinity));
+      prova(attesa.length>=4&&attesa.every(p=>p?.sulPiano!=null&&Math.abs(p.sulPiano)<=1.5),
+        `${caso}: nel braccio carico tra due accenni il palmo guarda ancora la porta (${scartoAttesa.toFixed(1)}°)`);
+    }
+    const ritorno=tratti.filter(p=>p.fase>=1.35&&p.fase<=1.85);
+    prova(ritorno.length>=2&&ritorno.every(p=>p.sulPiano!==null&&Math.abs(p.sulPiano)<=1.5),
+      `${caso}: il palmo resta orientato fra i pali anche nel richiamo`);
+    prova(apice.length>=3&&dentro,`${caso}: al culmine il palmo indica la porta in ${apice.length} fotogrammi, scarto massimo dal centro ${errore.toFixed(1)}°`);
+  }
+}
 
 // 4. marchio di fabbrica
 const firma = await pg.evaluate(() => {

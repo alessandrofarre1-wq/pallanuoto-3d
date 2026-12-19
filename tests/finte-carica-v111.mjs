@@ -225,26 +225,33 @@ const [prima, seconda, terza] = mista;
 prova(prima.stile === 'mista' && seconda.stile === 'mista' && seconda.piegato !== prima.piegato &&
   Math.abs(seconda.largo - prima.largo) > 0.4 && [prima, seconda].every(f => f.piegato === (f.largo < 0.5)) && terza.stile === 'polsoTeso',
   `mista: alterna i due bracci, poi sceglie la variante personale (${mista.map(f => f.stile + ' ' + f.largo).join(' → ')})`);
-await prepara(1, false, 'polsoTeso');
-// come finte-v087: il giocatore resta fermo e dritto (oriz 0) a ogni fotogramma; mano e palmo dalle ossa disegnate
-const polso = await pg.evaluate(() => {
-  const H = window.__pallanuoto, g = H.game, t = H.teams[1], p = t.players[4];
-  const x0 = p.x, z0 = p.z, tieni = () => { p.x = x0; p.z = z0; p.fx = t.dir; p.fz = 0; p.vx = p.vz = 0; p.oriz = 0; p.decideT = 99; };
-  for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
-  p.fakeCount = 0; H.prova.startAct(p, 'fake', 0.16, () => {}); const a = p.act;
-  const C = p.mesh.corpo, presa = C.prese.D, spalla = C.ossa.bracD, q = presa.quaternion.clone(), vp = presa.position.clone(), vs = presa.position.clone();
-  let mano0 = null, mano = 0, palmoMin = 9, palmoMax = -9;
-  for (let i = 0; i < 80 && p.act === a; i++) {
-    tieni(); window.__salta(1);
-    if (a.t < a.wind + 0.03) continue;
-    presa.getWorldPosition(vp); spalla.getWorldPosition(vs); presa.getWorldQuaternion(q);
-    const r = [vp.x - vs.x, vp.y - vs.y, vp.z - vs.z]; if (!mano0) mano0 = r;
-    mano = Math.max(mano, Math.hypot(r[0] - mano0[0], r[1] - mano0[1], r[2] - mano0[2]));
-    const n = C.normaliPrese.D.clone().applyQuaternion(q).normalize(); palmoMin = Math.min(palmoMin, n.y); palmoMax = Math.max(palmoMax, n.y);
-  }
-  return { mano: +mano.toFixed(3), palmo: +(palmoMax - palmoMin).toFixed(2), su: +palmoMax.toFixed(2), giu: +palmoMin.toFixed(2) };
-});
-prova(polso.mano < 0.12 && polso.palmo > 0.8, `solo polso: la mano si sposta ${polso.mano} m rispetto alla spalla, il palmo gira da ${polso.su} a ${polso.giu} sulla verticale`);
+// Il polso flette sul piano del palmo: avambraccio, nodo mano e nocca media misurati sul GLB.
+for(const lato of ['D','S']){
+  await prepara(1,false,'polsoTeso');
+  const polso=await pg.evaluate(lato=>{
+    const H=window.__pallanuoto,t=H.teams[1],p=t.players[4],x0=p.x,z0=p.z;
+    p.mano=lato;window.__formaFinta={stile:'polsoTeso',lato:-1,largo:.1};
+    const aggiorna=()=>{Object.assign(p,{x:x0,z:z0,fx:t.dir,fz:0,vx:0,vz:0,oriz:0,decideT:99});window.__salta(1);};
+    for(let i=0;i<40;i++)aggiorna();
+    const C=p.mesh.corpo,O=C.ossa,m=O['mano'+lato],avam=O['avam'+lato],spalla=O['brac'+lato];
+    const presa=C.prese[lato],medio=m.getObjectByName(lato==='D'?'rightHandMiddle1':'leftHandMiddle1');
+    const punto=o=>o.getWorldPosition(m.position.clone());let minimo=180,massimo=-180,moto=0,base=null;
+    for(let ciclo=0;ciclo<2;ciclo++){
+      H.prova.startAct(p,'fake',.16,()=>{});const a=p.act;
+      for(let i=0;i<80&&p.act===a;i++){
+        aggiorna();if(ciclo===0||p.act!==a)continue;
+        const polso=punto(m),lungo=punto(medio).sub(polso).normalize(),asse=polso.clone().sub(punto(avam)).normalize();
+        const palmo=C.normaliPrese[lato].clone().applyQuaternion(presa.getWorldQuaternion(m.quaternion.clone()));
+        const flex=Math.atan2(-asse.dot(palmo),asse.dot(lungo))*180/Math.PI;
+        minimo=Math.min(minimo,flex);massimo=Math.max(massimo,flex);
+        polso.sub(punto(spalla));if(!base)base=polso.clone();moto=Math.max(moto,polso.distanceTo(base));
+      }
+    }
+    delete window.__formaFinta;return {minimo,massimo,moto};
+  },lato);
+  prova(polso.moto<.12&&polso.minimo < -8&&polso.massimo>14&&polso.massimo-polso.minimo<45,
+    `solo polso CPU ${lato}: flessione locale da ${polso.minimo.toFixed(1)}° a ${polso.massimo.toFixed(1)}°, polso a ${polso.moto.toFixed(3)} m dalla sua posizione iniziale rispetto alla spalla`);
+}
 
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.slice(0, 3).join(' | ') : ''}`);
 await browser.close(); await server.close();

@@ -55,4 +55,4 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 I tre tocchi ravvicinati devono riferirsi al medesimo duello. Si ricomincia a contarli alla ricezione di un altro portatore, dopo un fischio e al passaggio di controllo fra utente e IA. La difesa automatica aspetta la battuta del libero e il difensore che arretra completa il proprio movimento. Restano applicabili il disturbo manuale della battuta e le sue sanzioni.
 
-Se un solo difensore deve contenere due attaccanti su corsie distinte, resta sull'interno. Quando il secondo rientrante copre davvero un avversario, il primo può chiudere sull'altro. La scelta rispetta la posizione fisica e il giocatore comandato.
+Se un solo difensore deve contenere due attaccanti su corsie distinte, resta sull'interno. Quando il secondo rientrante copre davvero un avversario, il primo può chiudere sull'altro. Vale anche sulle diagonali lunghe: se un compagno è già dalla parte della porta e vicino al portatore, il difensore vicino al ricevitore ne protegge la corsia. La scelta rispetta la posizione fisica e il giocatore comandato.

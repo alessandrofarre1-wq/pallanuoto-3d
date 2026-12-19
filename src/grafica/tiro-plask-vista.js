@@ -35,6 +35,21 @@ function frame(axis,reference){
   if(b.lengthSq()<1e-5)b.copy(up).addScaledVector(a,-a.y);
   b.normalize();c.crossVectors(a,b).normalize();return new THREE.Quaternion().setFromRotationMatrix(matrix.makeBasis(a,b,c));
 }
+// In bind la nocca del medio dà la direzione del metacarpo. La linea fra
+// indice e mignolo, proiettata sul suo piano trasversale, è la cerniera del
+// polso. Il segno indica in entrambe le mani la flessione verso il palmo.
+function cernieraPolso(C,lato){
+  const mano=C.ossa['mano'+lato],prefix=lato==='D'?'rightHand':'leftHand';
+  const medio=mano.getObjectByName(prefix+'Middle1'),indice=mano.getObjectByName(prefix+'Index1'),mignolo=mano.getObjectByName(prefix+'Pinky1');
+  if(!medio||!indice||!mignolo||!C.prese?.[lato])return null;
+  const lungo=medio.position.clone().normalize(),asse=indice.position.clone().sub(mignolo.position);
+  asse.addScaledVector(lungo,-asse.dot(lungo)).normalize();
+  const normale=C.normaliPrese[lato].clone().applyQuaternion(C.prese[lato].quaternion);
+  if(new THREE.Vector3().crossVectors(asse,lungo).dot(normale)<0)asse.negate();
+  const avanti=lungo.clone().applyQuaternion(mano.quaternion);
+  const neutra=new THREE.Quaternion().setFromUnitVectors(avanti,mano.position.clone().normalize()).multiply(mano.quaternion);
+  return {asse,neutra,normale};
+}
 export function preparaTiroRegistrato(R,C){
   R.g.updateWorldMatrix(true,true);R.g.getWorldQuaternion(qg).invert();
   const punto=o=>R.g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
@@ -59,7 +74,7 @@ export function preparaTiroRegistrato(R,C){
   return {nodi,braccioD:braccio('D'),braccioS:braccio('S'),bacinoPrecedente:new THREE.Vector3(),bacinoInizioTiro:new THREE.Vector3(),pose:nodi.map(()=>new THREE.Quaternion()),peso:0,eta:0,attivo:false,tempo:dati.source.start,velocita:0,flight:null,
     uid:null,numero:null,scheda:null,ultimaPartita:null,footD:new THREE.Quaternion(),toeD:new THREE.Quaternion(),footS:new THREE.Quaternion(),toeS:new THREE.Quaternion(),correzioniGambe:0,
     manoFintaD:nodi.find(n=>n.osso===C.ossa.manoD),manoFintaS:nodi.find(n=>n.osso===C.ossa.manoS),deltaMano:new THREE.Quaternion(),
-    ingressoTenuta:false,precedenteValida:false};
+    polsi:{D:cernieraPolso(C,'D'),S:cernieraPolso(C,'S')},ingressoTenuta:false,precedenteValida:false};
 }
 function ricordaPosa(s,valida){
   s.precedenteValida=valida;
@@ -95,6 +110,27 @@ function orientaPolso(C,lato,obiettivo,limite=1.1){
   mondo(avam,posaAvambraccio.premultiply(deltaPresa));
   mondo(mano,posaMano);
 }
+// La pronazione ruota l'intero avambraccio intorno al segmento gomito-polso.
+// L'angolo tra palmo e segmento resta quindi invariato. Nel piano verticale
+// che passa per la porta troviamo la normale con lo stesso angolo: le nocche
+// continuano a flettere, mentre la direzione orizzontale è quella del bersaglio.
+const miraPresa=new THREE.Vector3(),normaleMira=new THREE.Vector3();
+function avambraccioVersoPorta(avam,mano,polso,T){
+  avam.getWorldQuaternion(posaAvambraccio);
+  const asse=asseAvambraccio.copy(mano.position).normalize().applyQuaternion(posaAvambraccio);
+  posaMano.copy(posaAvambraccio).multiply(polso.neutra).multiply(qd.setFromAxisAngle(polso.asse,T.flessioneFinta??-.23));
+  const normale=normaleMano.copy(polso.normale).applyQuaternion(posaMano);
+  miraPresa.set(T.miraFintaX,0,T.miraFintaZ);
+  const h=asse.dot(miraPresa),v=asse.y,proiezione=Math.hypot(h,v);
+  if(proiezione<1e-4)return;
+  const cos=Math.max(-1,Math.min(1,asse.dot(normale)/proiezione));
+  const sin=Math.sign(v||1)*Math.sqrt(1-cos*cos);
+  normaleMira.copy(miraPresa).multiplyScalar((h*cos+v*sin)/proiezione);
+  normaleMira.y=(v*cos-h*sin)/proiezione;
+  const dot=asse.dot(normale);
+  const torsione=Math.atan2(asse.dot(a.crossVectors(normale,normaleMira)),normale.dot(normaleMira)-dot*dot);
+  mondo(avam,posaAvambraccio.premultiply(qd.setFromAxisAngle(asse,torsione)));
+}
 function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
   const C=R.corpo,lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato];
   if(!presa||!normale)return false;
@@ -103,17 +139,25 @@ function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
   const dx=s.manoAvanti==null?0:x-s.manoAvanti;
   s.manoAvanti=x;
   const anticipo=dt>0?Math.max(-.18,Math.min(.18,.024*dx/dt)):0;
-  if(T.fintaPolsoTeso){
-    const palmo=palmoFinta(-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase,T.giroPalmoFinta).n;
-    direzionePalmo.fromArray(palmo);
-  }else{
-    // L'asta di contatto è il palmo, mentre la leva compie un arco. Una
-    // transizione un poco più raccolta intorno alla verticale presenta il
-    // palmo sotto la palla dietro la testa e sopra di essa davanti al viso.
-    const angolo=Math.min(1.38,Math.max(-1.28,-(finta?5.7:4.9)*(x+anticipo+.065)));
-    direzionePalmo.set(Math.cos(angolo),Math.sin(angolo),.04);
+  const polso=T.fintaPolsoTeso&&s.polsi[lato];
+  if(polso){
+    // L'avambraccio guida l'orientamento della mano. Le nocche, le dita e
+    // il punto d'appoggio della palla seguono il vero cardine nel GLB.
+    const theta=T.flessioneFinta??-.23;
+    n.osso.parent.getWorldQuaternion(qa);
+    versoPalmo.copy(qg).invert().multiply(qa).multiply(polso.neutra).multiply(qd.setFromAxisAngle(polso.asse,theta));
+    n.direzionePrecedente.rotateTowards(versoPalmo,passo);
+    mondo(n.osso,qc.copy(qg).multiply(n.direzionePrecedente));
+    return true;
   }
-  if(T.manoS)direzionePalmo.z*=-1;
+  // Mentre la leva compie un arco, la rotazione intorno alla verticale
+  // presenta il palmo sotto la palla dietro la testa e sopra davanti al viso.
+  const angolo=Math.min(1.38,Math.max(-1.28,-(finta?5.7:4.9)*(x+anticipo+.065)));
+  if(T.miraFintaX!=null){
+    direzionePalmo.set(T.miraFintaX*Math.cos(angolo),Math.sin(angolo),T.miraFintaZ*Math.cos(angolo)).applyQuaternion(qd.copy(qg).invert());
+  }else{
+    direzionePalmo.set(Math.cos(angolo),Math.sin(angolo),T.manoS?-.04:.04);
+  }
   direzionePalmo.normalize();
   // Normale dell'appoggio nel riferimento dell'osso mano.
   presa.getWorldQuaternion(qa);n.osso.getWorldQuaternion(qc);
@@ -139,17 +183,24 @@ function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
 }
 function accompagnaBraccio(R,p,T,s,memoria,dt){
   if(!memoria.hold){s.latoPrecedente=null;s.manoAvanti=null;return;}
-  const lato=T.manoS?'S':'D',limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake');
+  const lato=T.manoS?'S':'D';
+  // Nel breve intervallo fra due finte il computer ha già concluso l'atto
+  // fisico, ma mostra ancora la presa carica nella posa disegnata.
+  const polsoInAttesa=T.miraFintaX!=null&&memoria.gesto?.kind==='fake';
+  const limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa);
   const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging);
   if(!guida||!limita)s.manoAvanti=null;
   R.g.getWorldQuaternion(qg);
-  for(const n of lato==='S'?s.braccioS:s.braccioD){
+  const braccio=lato==='S'?s.braccioS:s.braccioD;
+  for(const n of braccio){
+    const pronazione=guida&&T.miraFintaX!=null&&T.fintaPolsoTeso&&s.polsi[lato]&&n===braccio[1];
+    if(pronazione)avambraccioVersoPorta(n.osso,braccio[2].osso,s.polsi[lato],T);
     n.osso.getWorldQuaternion(qc);
     const locale=qb.copy(qg).invert().multiply(qc);
     if(limita){
       // Il braccio arriva alla tempia prima di completare il giro del polso.
       const polso=n.osso===R.corpo.ossa['mano'+lato];
-      const passo=Math.max(0,dt)*(guida&&!polso?FINTA_BRACCIO:FINTA_POLSO);
+      const passo=Math.max(0,dt)*(guida&&!polso&&!pronazione?FINTA_BRACCIO:FINTA_POLSO);
       if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo,memoria.gesto?.kind==='fake'||p.act?.kind==='fake'))continue;
       if(n.direzionePrecedente.angleTo(locale)>passo){
         n.direzionePrecedente.rotateTowards(locale,passo);
@@ -198,13 +249,12 @@ const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'av
 // rimette sul palmo in pose.js. Il peso entra ed esce in circa 0,05 s, anche al rilascio del tiro.
 const palmoAttuale=new THREE.Vector3(),palmoVoluto=new THREE.Vector3();
 function correggiPalmo(C,p,T,peso,finta){
+  if(T.fintaPolsoTeso)return;
   const lato=T.manoS?'S':'D',presa=C.prese?.[lato],normale=C.normaliPrese?.[lato],mano=T.manoS?C.ossa.manoS:C.ossa.manoD;
   if(!presa||!normale||!mano||!C.ossa.testa)return;
   presa.getWorldPosition(a);C.ossa.testa.getWorldPosition(b);
-  const avanzamento=T.fintaPolsoTeso
-    ? -MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*T.fintaPolsoTesoFase
-    : ((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS;
-  const n=palmoFinta(avanzamento,T.giroPalmoFinta).n,z=T.manoS?-1:1;
+  const avanzamento=((a.x-b.x)*p.fx+(a.z-b.z)*p.fz)/VIS;
+  const n=palmoFinta(avanzamento).n,z=T.manoS?-1:1;
   palmoVoluto.set(n[0]*p.fx-n[2]*z*p.fz,n[1],n[0]*p.fz+n[2]*z*p.fx).normalize();
   presa.getWorldQuaternion(qc);palmoAttuale.copy(normale).applyQuaternion(qc).normalize();
   qd.setFromUnitVectors(palmoAttuale,palmoVoluto);qb.identity().slerp(qd,peso);

@@ -98,7 +98,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   STILI di Ale (`finte.js`): larga sempre da sinistra a destra (verso l'esterno per il destro) a braccio teso; a raffica stretta,
   veloce e a braccio piegato (90 giocatori su 100); mista che alterna larga tesa e stretta piegata; dietro la testa (avanti e
   indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in
-  0,6 s, per 0,9 s para 0,4 in meno); solo polso (braccio teso, palmo dal cielo in giù). Negli stili di Ale il braccio del marchio
+  0,6 s, per 0,9 s para 0,4 in meno); solo polso (braccio alto, accenno sull’articolazione fra mano e avambraccio). Negli stili di Ale il braccio del marchio
   vale in ogni finta (`braccioFisso`). Nove stili nelle 24 rose, dal 7 al 14% dei giocatori. CARICHE da dritti: passaggio del
   computer 0,15 s (dal nuoto 0,25), del giocatore 0,15 s, tiro di polso 0,15 s (prima 0,08, 0,18, 0,05 e 0,04). Il tocco di TIRO del
   giocatore non finta (confermato da Ale l'8/12). Prova `npm run finte-carica`, foglio `npm run finte-stili`.
@@ -139,7 +139,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## La finta di lato e la ricezione nella v1.37
 
-Nella finta laterale di solo polso il braccio resta aperto e la mano segue il lato scelto. Quando il marcatore abbocca, la sua posa mostra il braccio della copertura effettiva e un appoggio con la mano opposta. Il raccordo torna alla postura di difesa. In arrivo sul passaggio il mancino anticipa con la sinistra. La clip completa del tiro Plask e lo scheletro rimangono i riferimenti.
+Nella finta di solo polso il braccio resta alto. L’avambraccio orienta il palmo verso la porta effettivamente attaccata, anche dall’ala o a campo invertito. La mano si piega rispetto all’avambraccio attorno all’asse trasversale delle nocche e torna in presa. La palla e le dita seguono la mano. Per misurare il gesto si confrontano gomito, polso e nocche del modello nei due lati. La rotazione della trama del pallone, presa da sola, non misura la piega del polso. Quando il marcatore abbocca, la sua posa mostra il braccio della copertura effettiva e un appoggio con la mano opposta. Il raccordo torna alla postura di difesa. In arrivo sul passaggio il mancino anticipa con la sinistra. La clip completa del tiro Plask e lo scheletro rimangono i riferimenti.
 
 In scivolamento la remata dipende dalla velocità trasversale reale. Il giocatore orienta lo sguardo verso il passaggio e mantiene l'appoggio nel passaggio tra nuoto, presa e arresto.
 Nella finta ampia palla e gomito attraversano la linea delle spalle; quella di solo polso conserva il braccio alto. L'accenno di polso e la raffica richiamano prima il braccio; ampiezza, attesa e recupero dipendono dallo stile. Il tiro da una tenuta continua dalla posa vista al rilascio del comando.

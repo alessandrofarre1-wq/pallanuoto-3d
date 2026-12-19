@@ -97,20 +97,28 @@ try{
       D.prepare();const q=D.p;q.mano=lato;R.giveBall(q);q.charging=true;q.chargeT=1;B.raccordoPresa=null;
       D.step(36);const mano=q.mesh.corpo.prese[lato];
       const aggancio=mano.worldToLocal(W.ball3d.position.clone());
+      window.__formaFinta={stile:'polsoTeso',lato:0};
+      T.startAct(q,'fake',.12,()=>{});
+      D.step(17);
+      delete window.__formaFinta;
       q.charging=false;T.startAct(q,'shot',.30,()=>T.doShoot(q,.85,false,0));
+      const tempoPreparazione=q.act.wind+q.act.frusta;
       D.stepFino(()=>G.state==='stop',120,'rete dal tiro del primo piano');
       D.step(42);
-      const info=D.Q.statoReplay().info,ev=A.diagnosticaReplay().eventi;let massimo=0,campioni=0;
+      const info=D.Q.statoReplay().info,ev=A.diagnosticaReplay().eventi;let massimo=0,campioni=0,campioniFinta=0;
       for(let i=0;i<140;i++){
         A.disegnaClipReplay(i/140,info,()=>{
           const r=A.ultimaRegiaReplay();
-          if(r.sorgente<ev.rilascio-.25||r.sorgente>ev.rilascio-.05)return;
+          const primaDelDistacco=ev.rilascio-r.sorgente;
+          const nellaFinta=primaDelDistacco>tempoPreparazione+.05&&primaDelDistacco<tempoPreparazione+.23;
+          if(!nellaFinta&&(primaDelDistacco>.25||primaDelDistacco<.05))return;
+          if(nellaFinta)campioniFinta++;
           const atteso=mano.localToWorld(aggancio.clone());
           massimo=Math.max(massimo,W.ball3d.position.distanceTo(atteso));campioni++;
         });
       }
-      D.need(campioni>=6&&massimo<.003,'presa nel replay '+lato+' '+JSON.stringify({campioni,massimo}));
-      misure.push({lato,saltoOrigineTeorica,salto,campioni,massimo});
+      D.need(campioni>=6&&campioniFinta>=3&&massimo<.003,'presa nel replay durante finta e tiro '+lato+' '+JSON.stringify({campioni,campioniFinta,massimo}));
+      misure.push({lato,saltoOrigineTeorica,salto,campioni,campioniFinta,massimo});
     }
     D.prepare();return misure;
   });

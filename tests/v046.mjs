@@ -98,14 +98,23 @@ await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 
 // 5. uomo in più: 10 schemi validi; gesto del centroboa dalla situazione; minuti in acqua
 { const r = await pg.evaluate(() => { const H = window.__pallanuoto, U = H.uomo, it = H.teams[0], hu = H.teams[1];
     const lib = U.LIBRERIA.map(s => s.id), validi = U.LIBRERIA.every(s => U.validaUomo(s));
-    const c = window.__scena(0); const boa = it.players[1], gx = 12.5 * it.dir, def = hu.players.find(q => q.i === 6);
-    boa.x = gx - it.dir * 2.3; boa.z = 0; boa.fx = -it.dir; boa.fz = 0; def.x = gx - it.dir * 1.6; def.z = 0.05; H.regole.giveBall(boa);
-    boa.mano='D'; boa.tiriDiSchiena = 3; const k3 = H.prova.shotKind(boa); boa.tiriDiSchiena = 0; const k0 = H.prova.shotKind(boa);
-    def.z=-it.dir*.55; const coperto=H.prova.shotKind(boa);
+    window.__scena(0);
+    const boa=H.prova.centroAttacco(it),def=H.prova.difensoreCentro(boa),gx=12.5*it.dir;
+    const aiuto=hu.players.find(q=>!q.isGK&&q!==def);
+    // Il secondo uomo della prova di cambio marcatura era rimasto a 1,26 m
+    // sul lato del braccio. Prepariamo prima il duello, poi il vero raddoppio.
+    for(const q of hu.players)if(!q.isGK&&q!==def){q.x=gx-8*it.dir;q.z=7;}
+    Object.assign(boa,{x:gx-it.dir*2.3,z:0,fx:-it.dir,fz:0,mano:'D'});
+    Object.assign(def,{x:gx-it.dir*1.6,z:it.dir*.05});H.regole.giveBall(boa);
+    boa.tiriDiSchiena=3;const k3=H.prova.shotKind(boa);boa.tiriDiSchiena=0;const k0=H.prova.shotKind(boa);
+    def.z=-it.dir*.55;const coperto=H.prova.shotKind(boa);
+    def.z=it.dir*.05;Object.assign(aiuto,{x:boa.x-it.dir*.4,z:-it.dir*1.2});
+    const raddoppio=H.prova.shotKind(boa);aiuto.z=it.dir*1.2;const altroFianco=H.prova.shotKind(boa);
     const g = it.players[2].scheda, m0 = g.minuti || 0; window.__scena(0); window.__salta(600); const m1 = g.minuti || 0;
-    return { lib, validi, k3, k0, coperto, m0, m1 }; });
+    return { lib, validi, k3, k0, coperto, raddoppio, altroFianco, m0, m1 }; });
   prova(r.lib.length === 10 && r.validi && r.lib.includes('utasca') && r.lib.includes('u33-entra') && r.lib.includes('u6esce'), `uomo in più: ${r.lib.length} schemi validi, compresi i due del manuale USA e l'uscita del 6 (v0.58)`);
   prova(r.k3 === 'beduina' && r.k0 === 'beduina' && r.coperto === 'sciarpa', `centroboa di spalle: conta la spalla coperta, non il numero dei tiri (${r.k0}/${r.k3} → ${r.coperto})`);
+  prova(r.raddoppio==='sciarpa'&&r.altroFianco==='beduina', `il secondo difensore chiude il lato del braccio o quello opposto (${r.raddoppio}/${r.altroFianco})`);
   prova(r.m1 > r.m0 + 0.05, `minuti in acqua contati a gioco in corso (${r.m0.toFixed(2)} → ${r.m1.toFixed(2)} min)`); }
 
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.slice(0, 2).join(' | ') : ''}`);

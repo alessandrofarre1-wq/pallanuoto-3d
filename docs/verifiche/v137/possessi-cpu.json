@@ -122,58 +122,58 @@
     "pr": {
       "totale": {
         "secondiGioco": 540,
-        "azioniChiuse": 49,
+        "azioniChiuse": 46,
         "incomplete": 3,
-        "lanci": 286,
-        "ricezioni": 284,
-        "passaggiAlPostoDiBoaOvunque": 24,
-        "tentativiAlCentro": 15,
-        "ricezioniAlCentro": 14,
-        "tiri": 23,
-        "difensoriNelSettore6_alTiro": 91,
-        "difensoriInArea_alTiro": 17,
-        "passaggiPrimaDeiTiri": 104,
-        "ritorniSenzaGuadagno": 40,
-        "recuperiOsservati3s": 8,
-        "atletiOsservati3s": 48,
-        "metriRientro3s": 246.96,
+        "lanci": 297,
+        "ricezioni": 294,
+        "passaggiAlPostoDiBoaOvunque": 25,
+        "tentativiAlCentro": 14,
+        "ricezioniAlCentro": 13,
+        "tiri": 20,
+        "difensoriNelSettore6_alTiro": 76,
+        "difensoriInArea_alTiro": 14,
+        "passaggiPrimaDeiTiri": 106,
+        "ritorniSenzaGuadagno": 34,
+        "recuperiOsservati3s": 10,
+        "atletiOsservati3s": 60,
+        "metriRientro3s": 304.36,
         "difesaNelSettore6_alRecupero": 0,
         "difesaNelSettore6_dopo3s": 1,
         "esiti": {
-          "espulsione": 7,
-          "falloAttacco": 8,
-          "gol": 13,
-          "persa": 6,
-          "rigore": 5,
-          "tiro": 10
+          "espulsione": 6,
+          "falloAttacco": 6,
+          "gol": 14,
+          "persa": 8,
+          "rigore": 6,
+          "tiro": 6
         }
       },
       "perSeme": [
         {
           "seme": 137,
           "secondiGioco": 180,
-          "azioniChiuse": 16,
+          "azioniChiuse": 13,
           "incomplete": 1,
           "esiti": {
-            "falloAttacco": 4,
-            "gol": 4,
-            "persa": 2,
-            "tiro": 5,
-            "espulsione": 1
+            "falloAttacco": 2,
+            "gol": 5,
+            "persa": 4,
+            "rigore": 1,
+            "tiro": 1
           },
-          "lanci": 85,
-          "ricezioni": 84,
-          "passaggiAlPostoDiBoaOvunque": 7,
-          "tentativiAlCentro": 4,
-          "ricezioniAlCentro": 3,
-          "tiri": 9,
-          "difensoriNelSettore6_alTiro": 37,
-          "difensoriInArea_alTiro": 4,
-          "passaggiPrimaDeiTiri": 45,
-          "ritorniSenzaGuadagno": 13,
-          "recuperiOsservati3s": 3,
-          "atletiOsservati3s": 18,
-          "metriRientro3s": 100.24,
+          "lanci": 96,
+          "ricezioni": 94,
+          "passaggiAlPostoDiBoaOvunque": 8,
+          "tentativiAlCentro": 3,
+          "ricezioniAlCentro": 2,
+          "tiri": 6,
+          "difensoriNelSettore6_alTiro": 22,
+          "difensoriInArea_alTiro": 1,
+          "passaggiPrimaDeiTiri": 47,
+          "ritorniSenzaGuadagno": 7,
+          "recuperiOsservati3s": 5,
+          "atletiOsservati3s": 30,
+          "metriRientro3s": 157.64,
           "difesaNelSettore6_alRecupero": 0,
           "difesaNelSettore6_dopo3s": 0
         },
@@ -240,176 +240,214 @@
   "sequenzePR": [
     {
       "seme": 137,
-      "squadra": "ITA",
-      "inizio": 39.05,
-      "durata": 11.5,
+      "squadra": "HUN",
+      "inizio": 101.85,
+      "durata": 9.3,
       "esito": "falloAttacco",
-      "recuperoInGioco": true,
+      "recuperoInGioco": false,
       "tipo": "parita",
       "traccia": [
         {
           "t": 0,
-          "tipo": "recupero in gioco",
-          "chi": "ITA #9",
-          "metriPorta": 20.34,
-          "difesaSei": 0,
+          "tipo": "possesso",
+          "chi": "HUN #14",
+          "metriPorta": 12.9,
+          "difesaSei": 1,
           "difesaArea": 0
         },
         {
-          "t": 1.33,
+          "t": 1.35,
           "tipo": "passaggio",
-          "da": "ITA #9",
-          "a": "ITA #8",
+          "da": "HUN #14",
+          "a": "HUN #8",
           "centro": false
         },
         {
-          "t": 1.52,
+          "t": 1.72,
           "tipo": "ricezione",
-          "chi": "ITA #8",
-          "metriPorta": 16.81,
-          "marcatoreM": 2.38,
-          "difesaSei": 0
-        },
-        {
-          "t": 3.02,
-          "tipo": "rientro 3 s",
-          "difesaSei": 0,
-          "difesaArea": 0,
-          "metriMedi": 4.2
-        },
-        {
-          "t": 4.8,
-          "tipo": "passaggio",
-          "da": "ITA #8",
-          "a": "ITA #2",
-          "centro": false
-        },
-        {
-          "t": 5.3,
-          "tipo": "ricezione",
-          "chi": "ITA #2",
-          "metriPorta": 8.04,
-          "marcatoreM": 2.72,
-          "difesaSei": 0
-        },
-        {
-          "t": 7.6,
-          "tipo": "passaggio",
-          "da": "ITA #2",
-          "a": "ITA #14",
-          "centro": false
-        },
-        {
-          "t": 8.25,
-          "tipo": "ricezione",
-          "chi": "ITA #14",
-          "metriPorta": 12.9,
-          "marcatoreM": 0.81,
+          "chi": "HUN #8",
+          "metriPorta": 15.76,
+          "marcatoreM": 7.53,
           "difesaSei": 1
         },
         {
-          "t": 8.75,
+          "t": 3.4,
           "tipo": "passaggio",
-          "da": "ITA #14",
-          "a": "ITA #8",
+          "da": "HUN #8",
+          "a": "HUN #2",
+          "centro": false
+        },
+        {
+          "t": 3.7,
+          "tipo": "ricezione",
+          "chi": "HUN #2",
+          "metriPorta": 9.03,
+          "marcatoreM": 2.53,
+          "difesaSei": 3
+        },
+        {
+          "t": 4.65,
+          "tipo": "passaggio",
+          "da": "HUN #2",
+          "a": "HUN #8",
+          "centro": false
+        },
+        {
+          "t": 5,
+          "tipo": "ricezione",
+          "chi": "HUN #8",
+          "metriPorta": 9.39,
+          "marcatoreM": 0.9,
+          "difesaSei": 3
+        },
+        {
+          "t": 7.65,
+          "tipo": "passaggio",
+          "da": "HUN #8",
+          "a": "HUN #9",
           "centro": true
         },
         {
-          "t": 9.67,
+          "t": 8.1,
           "tipo": "presa boa",
-          "chi": "ITA #8",
-          "metriPorta": 4.47,
-          "marcatoreM": 0.8,
-          "difesaSei": 2
+          "chi": "HUN #9",
+          "metriPorta": 3.24,
+          "marcatoreM": 0.98,
+          "difesaSei": 4
         }
       ]
     },
     {
       "seme": 137,
-      "squadra": "HUN",
-      "inizio": 50.55,
-      "durata": 9.6,
+      "squadra": "ITA",
+      "inizio": 111.15,
+      "durata": 13.2,
       "esito": "gol",
       "recuperoInGioco": false,
-      "tipo": "controfuga",
+      "tipo": "parita",
       "traccia": [
         {
           "t": 0,
           "tipo": "ripresa · falloAttacco",
-          "chi": "HUN #14",
-          "metriPorta": 20.09,
+          "chi": "ITA #13",
+          "metriPorta": 23.53,
           "difesaSei": 0,
           "difesaArea": 0
         },
         {
-          "t": 0.47,
+          "t": 2.37,
           "tipo": "passaggio",
-          "da": "HUN #14",
-          "a": "HUN #3",
+          "da": "ITA #13",
+          "a": "ITA #5",
           "centro": false
         },
         {
-          "t": 1.03,
+          "t": 2.63,
           "tipo": "ricezione",
-          "chi": "HUN #3",
-          "metriPorta": 13.32,
-          "marcatoreM": 2.59,
+          "chi": "ITA #5",
+          "metriPorta": 19.54,
+          "marcatoreM": 1.88,
           "difesaSei": 0
         },
         {
-          "t": 3.47,
+          "t": 3.72,
           "tipo": "passaggio",
-          "da": "HUN #3",
-          "a": "HUN #2",
+          "da": "ITA #5",
+          "a": "ITA #2",
           "centro": false
         },
         {
-          "t": 4.03,
+          "t": 4.13,
           "tipo": "ricezione",
-          "chi": "HUN #2",
-          "metriPorta": 6.19,
-          "marcatoreM": 2.96,
+          "chi": "ITA #2",
+          "metriPorta": 12.25,
+          "marcatoreM": 3.85,
           "difesaSei": 0
         },
         {
-          "t": 7.27,
+          "t": 5.07,
           "tipo": "passaggio",
-          "da": "HUN #2",
-          "a": "HUN #10",
+          "da": "ITA #2",
+          "a": "ITA #3",
           "centro": false
         },
         {
-          "t": 7.72,
+          "t": 5.38,
           "tipo": "ricezione",
-          "chi": "HUN #10",
-          "metriPorta": 8.29,
-          "marcatoreM": 2.26,
+          "chi": "ITA #3",
+          "metriPorta": 6.99,
+          "marcatoreM": 2.16,
           "difesaSei": 2
         },
         {
-          "t": 8.83,
+          "t": 7.15,
           "tipo": "passaggio",
-          "da": "HUN #10",
-          "a": "HUN #9",
+          "da": "ITA #3",
+          "a": "ITA #12",
+          "centro": false
+        },
+        {
+          "t": 7.35,
+          "tipo": "ricezione",
+          "chi": "ITA #12",
+          "metriPorta": 7.62,
+          "marcatoreM": 1.06,
+          "difesaSei": 2
+        },
+        {
+          "t": 8.2,
+          "tipo": "passaggio",
+          "da": "ITA #12",
+          "a": "ITA #11",
+          "centro": false
+        },
+        {
+          "t": 8.45,
+          "tipo": "ricezione",
+          "chi": "ITA #11",
+          "metriPorta": 6.42,
+          "marcatoreM": 0.8,
+          "difesaSei": 2
+        },
+        {
+          "t": 10.63,
+          "tipo": "passaggio",
+          "da": "ITA #11",
+          "a": "ITA #5",
+          "centro": false
+        },
+        {
+          "t": 11.12,
+          "tipo": "ricezione",
+          "chi": "ITA #5",
+          "metriPorta": 8.89,
+          "marcatoreM": 1.44,
+          "difesaSei": 5
+        },
+        {
+          "t": 12.07,
+          "tipo": "passaggio",
+          "da": "ITA #5",
+          "a": "ITA #3",
           "centro": true
         },
         {
-          "t": 9.02,
+          "t": 12.35,
           "tipo": "presa boa",
-          "chi": "HUN #9",
-          "metriPorta": 4.83,
-          "marcatoreM": 1.83,
-          "difesaSei": 3
+          "chi": "ITA #3",
+          "metriPorta": 3.44,
+          "marcatoreM": 1.6,
+          "difesaSei": 5
         },
         {
-          "t": 9.6,
+          "t": 13.2,
           "tipo": "tiro",
-          "chi": "HUN #9",
-          "metriPorta": 4.54,
-          "difesaSei": 4,
+          "chi": "ITA #3",
+          "metriPorta": 3.45,
+          "difesaSei": 5,
           "difesaArea": 0,
-          "marcatoreM": 1.38,
-          "gesto": "lob"
+          "marcatoreM": 0.86,
+          "gesto": "shot"
         }
       ]
     },
@@ -559,5 +597,6 @@
         }
       ]
     }
-  ]
+  ],
+  "improntaIaPR": "f5ca1faeca9b49bdd5ef24e47b57943c625f369a"
 }

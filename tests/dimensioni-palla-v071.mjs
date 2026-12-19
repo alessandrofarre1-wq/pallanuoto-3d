@@ -44,7 +44,17 @@ try{
     const fisica=()=>JSON.stringify([H.game.time,H.game.clock,H.game.shot,H.ball.x,H.ball.y,H.ball.z,H.ball.vx,H.ball.vy,H.ball.vz,H.ball.state]);
     const prima=fisica();for(let i=0;i<90;i++)render(1/60,100000+i*1000/60);
     const dopo=fisica();scene.updateMatrixWorld(true);
-    const bb=new THREE.Box3().setFromObject(ball3d),diametro=bb.getSize(new THREE.Vector3()).toArray();
+    // Box3.setFromObject proietta sul campo gli otto vertici della scatola locale.
+    // Il polso ruota quella scatola: per il diametro servono i vertici della sfera.
+    const bb=new THREE.Box3(),vPalla=new THREE.Vector3(),origine=ball3d.getWorldPosition(new THREE.Vector3());
+    const assiPalla=ball3d.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const verticiPalla=ball3d.geometry.attributes.position,raggiVertici=[Infinity,0];
+    for(let i=0;i<verticiPalla.count;i++){
+      ball3d.getVertexPosition(i,vPalla);ball3d.localToWorld(vPalla).sub(origine);
+      const r=vPalla.length();raggiVertici[0]=Math.min(raggiVertici[0],r);raggiVertici[1]=Math.max(raggiVertici[1],r);
+      bb.expandByPoint(vPalla.applyQuaternion(assiPalla));
+    }
+    const diametro=bb.getSize(new THREE.Vector3()).toArray();
     let m;p.mesh.corpo.radice.traverse(o=>{if(o.isSkinnedMesh)m=o;});m.skeleton.update();m.computeBoundingSphere();m.computeBoundingBox();
     // Misura in assi anatomici della testa, mantenendo la scala in metri.
     // La proiezione sullo Z del campo includeva anche la profondità quando
@@ -62,7 +72,7 @@ try{
     const altezzeAtleti=H.allPlayers.map(q=>{let mesh;q.mesh.corpo.radice.traverse(o=>{if(o.isSkinnedMesh)mesh=o;});const box=new THREE.Box3().setFromBufferAttribute(mesh.geometry.attributes.position);const O=q.mesh.corpo.ossa,v=new THREE.Vector3(),w=new THREE.Vector3();return {nome:q.name,portiere:q.isGK,altezzaBindWorld:box.getSize(new THREE.Vector3()).y*q.mesh.corpo.scala*q.mesh.g.scale.y,spalle:O.bracD.getWorldPosition(v).distanceTo(O.bracS.getWorldPosition(w)),aperturaMani:O.manoD.getWorldPosition(v).distanceTo(O.manoS.getWorldPosition(w))};});
     const porte=scene.children.filter(q=>q.name==='Porta 3 × 0,90 m').map(g=>{const o=new THREE.Vector3(g.position.x,.45,0),misura=d=>new THREE.Raycaster(o,new THREE.Vector3(...d),0,4).intersectObject(g.children[0],false)[0]?.distance;return {x:g.position.x,luce:misura([0,0,1])+misura([0,0,-1]),altezza:.45+misura([0,1,0])};});
     const corpi=H.allPlayers.filter(q=>q.mesh.g.visible&&q.mesh.corpo?.radice.visible).length;
-    out.push({mano,diametro,campo:[HL*2,HW*2],porte,altezzeAtleti,larghezzaTesta,rapportoPallaTesta:diametro[0]/larghezzaTesta,distanzaPalmo:hit?.distance??null,pixelCss:Math.abs(b.x-a.x)*innerWidth/2,corpi,gpu,fisicaImmutata:prima===dopo,png:foto?renderer.domElement.toDataURL('image/png'):null});
+    out.push({mano,diametro,raggiVertici,campo:[HL*2,HW*2],porte,altezzeAtleti,larghezzaTesta,rapportoPallaTesta:diametro[0]/larghezzaTesta,distanzaPalmo:hit?.distance??null,pixelCss:Math.abs(b.x-a.x)*innerWidth/2,corpi,gpu,fisicaImmutata:prima===dopo,png:foto?renderer.domElement.toDataURL('image/png'):null});
    }
    return out;
   },!!arg('foto'));
@@ -71,6 +81,7 @@ try{
    if(q.png){fs.mkdirSync(arg('foto'),{recursive:true});fs.writeFileSync(path.join(arg('foto'),`${width}-${q.mano}.png`),Buffer.from(q.png.split(',')[1],'base64'));}delete q.png;
    console.log(JSON.stringify({width,height,...q}));
    assert.ok(q.diametro.every(d=>Math.abs(d-2*P.raggioUrti)<1e-5),'diametro fisico e grafico22,12cm, corpi riportati a scala adulta');
+   assert.ok(q.raggiVertici.every(r=>Math.abs(r-P.raggioUrti)<1e-5),'tutti i vertici disegnati giacciono sulla sfera regolamentare');
    assert.ok(q.distanzaPalmo!==null,'la sfera ha davanti la superficie reale della mano');
    assert.ok(Math.abs(q.distanzaPalmo-raggioVistaPalla)<.005,'palla appoggiata sul palmo entro5mm, senza il vecchio distacco');
    assert.ok(q.rapportoPallaTesta>.7&&q.rapportoPallaTesta<1,'pallone coerente con testa cartoon, senza ripristinare la vecchia sfera39cm');

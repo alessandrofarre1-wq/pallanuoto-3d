@@ -1,13 +1,28 @@
 # Dal possesso alla conclusione
 Una finta dovrebbe far leggere il lato aperto. Il portatore deve poter continuare il gesto, tirare dalla presa che si vede o servire un compagno libero. Le prove usano il modello del gioco, i comandi e il campo da 25 metri.
 
-[Solo polso e finta larga a velocità reale](finte-e-tiro.mp4) · [Il gol di Ferrero nelle due riprese](replay-tiro.mp4) · [Le mani al culmine](finte-al-culmine.jpg) · [Tre primi tempi con recuperi, servizi alla boa ed esiti](possessi-cpu.md)
+[Palmo verso la porta, dal portiere e dall’alto](polso-verso-porta.mp4) · [Fermo immagine al culmine della finta](polso-verso-porta.jpg) · [Le due ampiezze a velocità reale](finte-e-tiro.mp4) · [Il gol di Ferrero nelle due riprese](replay-tiro.mp4) · [Possessi completi](possessi-cpu.md)
+
+## Mano e pallone nella finta di polso
+
+Il modello del gioco ha un osso di avambraccio, uno di mano e tre falangi per dito su ciascun lato. Ruotando solo la seconda falange dell'indice di 45°, la pelle dell'indice si sposta fino a 35,9 mm sul modello; quella delle altre dita meno di 0,001 mm. Il riferimento geometrico della piega del polso è l'angolo del medio rispetto all'avambraccio attorno alla linea delle nocche. Nel secondo ciclo destro della versione del primo filmato il polso si ribaltava da circa −75° a +66°.
+
+Nella posa caricata precedente, il pollice sfiorava la sfera e il mignolo vi entrava di circa 5 mm. Sulla destra i polpastrelli di indice, medio e anulare distavano invece 30, 33 e 23 mm dalla superficie; la sinistra dà lo stesso risultato entro 1 mm. Nella stessa versione la sfera e la mano ruotavano insieme: il difetto percepito coincide con la presa aperta e il ribaltamento del polso.
+
+Il [confronto intermedio sulla piega](polso-prima-dopo.mp4) isola la flessione del polso. In quella fase il palmo puntava ancora a sinistra. Nella versione finale l'avambraccio ruota attorno al segmento gomito–polso e porta la presa verso la porta dalla posizione del tiratore. Nel secondo accenno di Alesiani lo scarto al culmine passa da 39,79° a sinistra a 2,80° a destra, misurati tra la normale del palmo e il centro della porta sul piano della vasca. La telecamera è identica nelle due versioni. Il video mostra le stesse immagini a velocità reale e a metà velocità.
+
+Nelle 16 combinazioni di mano, comando umano o CPU, porta attaccata e ala a ±3,5 m, la normale entra fra i pali sia al culmine sia nel richiamo. Nelle otto prove CPU rimane verso la porta anche nell'attesa tra due accenni: lo scarto massimo passa da 42,1° a 2,2°. La prova misura la mano disegnata in campo, indipendentemente da dove si trova la telecamera.
+
+Nel confronto corretto lo stesso gesto destro passa da −13,2° in carica a +21,8° al culmine. La palla parte circa 8 cm sopra il polso; al culmine il centro della sfera è all’altezza del polso, 4 mm più in basso. Le otto prove su destri e mancini, con comando e CPU, misurano il contatto sulla pelle deformata. Tutti e cinque i polpastrelli arrivano entro 1,72 mm dalla sfera. La base del pollice entra localmente di circa 1 cm. Alla fine di un tiro partito a metà accenno o durante il ritorno, le falangi coincidono con la posa originale di rilascio.
 
 ## Gesti e ripresa ravvicinata
 
-- A parità di atleta, situazione e reazione del difensore, al culmine della finta larga la mano arriva 15 cm più in basso e 16 cm più di lato rispetto al solo polso. Il busto si inclina di 24° contro 14°; nella raffica il gomito è più raccolto (94° contro 144° del solo polso).
+Nel secondo estratto di Serbia–Croazia, fra 1:12,23 e 1:13,39, la palla scende mentre il difensore alza il braccio, poi il portatore la rialza. L'inquadratura permette di confrontare questa sequenza. Per l'orientamento preciso di polso e palmo nel tiro il riferimento è la registrazione Plask di Ale.
+
+- Nelle 36 scene provate a braccio pronto, l'escursione media della mano del modello è 14,0 cm nel solo polso, 23,9 cm nella finta di spalla, 25,8 cm nella raffica, 49,3 cm in quella larga e 58,8 cm dietro la testa. La suite di continuità comprende anche quattro rilasci anticipati.
+- A parità di atleta, situazione e reazione del difensore, al culmine della finta larga la mano arriva 9,3 cm più in basso e 9,7 cm più di lato rispetto al solo polso. Il busto si inclina di 23,7° contro 13,8°. Il gomito è a 135,9° nella larga, a 155,7° nel solo polso e a 88,9° nella raffica.
 - Il filmato del gol mostra la stessa ricezione e lo stesso tiro in due riprese automatiche. Nei 4,2 secondi il dettaglio ingrandisce i pixel della ripresa originale. La partita è una scena controllata con i giocatori del gioco.
-- Il test `replay` confronta il centro della sfera sullo stesso istante prima e dopo il rilascio in una presa in corso. Il vecchio punto teorico dista 28,9 cm dalla palla mostrata. Il nuovo scarto è zero su entrambe le mani. Sul tiro caricato controlla anche 44 fotogrammi intermedi nel riferimento della presa, durante la riproduzione.
+- Il test `replay` confronta il centro della sfera sullo stesso istante prima e dopo il rilascio in una presa in corso. Il vecchio punto teorico dista 28,9 cm dalla palla mostrata. Il nuovo scarto è zero su entrambe le mani. Il replay dello stesso gol controlla il contatto in 64 campioni intermedi sulle due mani, di cui 22 durante la finta che precede il tiro.
 - In `tiro-registrato` la mano ruotava di 11,60° a destra e 11,73° a sinistra nei primi 10 ms dopo il comando. Ora ruota rispettivamente di 0,10° e 0,10°. A fine preparazione circa 11° della pronazione provengono dall'avambraccio e circa 5,9° dal polso. Al distacco il palmo ha un errore di 0,54° rispetto alla clip.
 - Quando la boa riceve con la schiena alla porta e un secondo difensore sul fianco, il polso del modello si libera sul lato opposto. In sedici scene speculari la distanza orizzontale dal centro del difensore al rilascio sale da 0,52–0,56 m a 0,99–1,13 m. La prova include sia il comando manuale sia la decisione della CPU.
 
@@ -18,3 +33,7 @@ Una finta dovrebbe far leggere il lato aperto. Il portatore deve poter continuar
 - Su sei aperture controllate di Serbia–Croazia in pressing si osservano 5 falli semplici prima e 3 dopo (55 secondi di cronometro per apertura). La raffica dei nove fischi della registrazione di Ale non è ricomparsa nei sei avvii. Le cause isolate sono coperte da `fallo-ripresa`.
 
 Le prove di movimento usano il motore e il renderer; i tempi del telefono fisico e l'ascolto sull'altoparlante del dispositivo richiedono una partita sul dispositivo. I casi controllati rendono confrontabile un gesto o una decisione senza stimarne la frequenza su un campionato.
+
+La visibilità è verificata in dieci scene con schizzi, contrasti e tiro a rimbalzo. Nel fotogramma del rimbalzo si distinguono tutti i 33 pixel del pallone con 70 gocce in campo. Massimi in queste dieci scene su Chromium con visuale iPhone: 71 chiamate di disegno e 149.480 triangoli.
+
+Nel primo giro di otto partite complete con le nuove decisioni di gioco (8f27170), il confronto con main sullo stesso campione dà 16,4 → 16,6 gol e 40,1 → 41,3 tiri per squadra. I falli semplici passano da 61,3 a 58,3, i rigori da 1,7 a 2,3. Nove dei quindici indicatori rientrano nella fascia del progetto, rispetto agli otto di main. [Bilancio delle otto partite](https://github.com/alessandrofarre1-wq/pallanuoto-3d/actions/runs/50462029951/job/155704617968).

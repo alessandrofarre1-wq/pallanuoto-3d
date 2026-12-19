@@ -64,9 +64,11 @@ export function gestoFintaVista(stile, forma, atto, carica) {
   const polso = tipo === 'polso' ? ease(x)*.12 : 0;
   const anticipoSpalla = tipo === 'spalla' ? fase*(2-fase) : fase;
   const torace = g.torace*anticipoSpalla*(verso ? -verso : 1);
-  const giroPalmo = tipo === 'polsoTeso' ? .34*verso*arco : 0;
+  // Col solo polso l'accenno avviene fra mano e avambraccio. L'ampiezza
+  // complessiva è 35 gradi, con un'estensione iniziale e il richiamo.
+  const flessione=tipo==='polsoTeso'?-.23+.61*fase:0;
   const pendenza=tipo==='larga' ? (.055+.11*ampiezza)*fase : tipo==='bomba' ? .08*fase : 0;
-  return { mano, fase, torace, pendenza, polso, giroPalmo, sguardo: tipo === 'spalla' ? torace*.65 : 0 };
+  return { mano, fase, torace, pendenza, polso, flessione, sguardo: tipo === 'spalla' ? torace*.65 : 0 };
 }
 
 // La fisica del muro valuta il lato in coordinate di vasca. La sagoma deve

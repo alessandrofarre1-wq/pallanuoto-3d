@@ -1,23 +1,25 @@
 # Possessi CPU e rientro difensivo
 
-Italia–Ungheria, primi tempi da 180 secondi con i semi 137, 138 e 139. Ogni versione ha giocato 540 secondi. Il motore sceglie in autonomia passaggi, contrasti e tiri. Il confronto usa gli stessi semi iniziali. Le singole azioni possono divergere appena cambia una decisione.
+Italia–Ungheria, primi tempi da 180 secondi con i semi 137, 138 e 139. Ogni versione ha giocato 540 secondi. La rilevazione della PR comprende la correzione difensiva del due contro uno. Rispetto alla rilevazione precedente cambia il seme 137. Il motore sceglie in autonomia passaggi, contrasti e tiri. Il confronto usa gli stessi semi iniziali. Le singole azioni possono divergere appena cambia una decisione.
 
 | Misura | main 68c8dc4 | PR v1.37 |
 |---|---:|---:|
-| Azioni con esito | 46 | 49 |
-| Conclusioni di azione, inclusi i gol | 25 | 23 |
-| Lanci per azione che si conclude con un tiro | 6,76 | 4,52 |
-| Servizi tentati / ricevuti al posto di boa nel corridoio centrale | 14 / 13 | 15 / 14 |
-| Restituzioni immediate sul perimetro senza guadagno osservato / lanci totali | 44 / 306 | 40 / 286 |
-| Metri medi di rientro di un difensore nei primi 3 s dopo un recupero vivo | 5,14 | 5,15 |
-| Difensori di movimento entro i 6 m al tiro, media | 4,20 | 3,96 |
-| Difensori di movimento nell’area di porta al tiro, media | 0,52 | 0,74 |
+| Azioni con esito | 46 | 46 |
+| Conclusioni di azione, inclusi i gol | 25 | 20 |
+| Lanci per azione che si conclude con un tiro | 6,76 | 5,30 |
+| Servizi tentati / ricevuti al posto di boa nel corridoio centrale | 14 / 13 | 14 / 13 |
+| Restituzioni immediate sul perimetro senza guadagno osservato / lanci totali | 44 / 306 | 34 / 297 |
+| Metri medi di rientro di un difensore nei primi 3 s dopo un recupero vivo | 5,14 | 5,07 |
+| Difensori di movimento entro i 6 m al tiro, media | 4,20 | 3,80 |
+| Difensori di movimento nell’area di porta al tiro, media | 0,52 | 0,70 |
 
 Per il servizio al centro contano l’occupante del posto tattico di boa e la sua posizione al lancio, entro 6 m dalla linea di porta e 2 m oltre ciascun palo. Una ricezione richiede che proprio quel giocatore prenda la palla dello stesso passaggio. Per il ritorno immediato contano due passaggi A→B→A ricevuti sul perimetro, senza altre revisioni della palla. Entrambi i passatori sono entro 11 m dalla porta. A guadagna meno di 0,75 m verso la porta e meno di 0,50 m di spazio dal difensore più vicino. Il conteggio resta alto in entrambe le versioni.
 
-Il rientro misura lo spostamento longitudinale verso la propria porta di chi era in acqua al recupero ed è ancora attivo dopo 3 s. Sono 42 osservazioni di difensori in sette recuperi per main e 48 in otto recuperi per la PR. Le riprese dopo un fischio sono distinte dai recuperi a gioco vivo. L’area di porta usa il rettangolo del motore, profondo 2 m, che arriva 2 m oltre ciascun palo.
+Il rientro misura lo spostamento longitudinale verso la propria porta di chi era in acqua al recupero ed è ancora attivo dopo 3 s. Sono 42 osservazioni di difensori in sette recuperi per main e 60 in dieci recuperi per la PR. Le riprese dopo un fischio sono distinte dai recuperi a gioco vivo. L’area di porta usa il rettangolo del motore, profondo 2 m, che arriva 2 m oltre ciascun palo.
 
-Nel seme 137 l’Italia recupera a 20,34 m dalla porta avversaria. Dopo 3,02 s i difensori sono rientrati di 4,20 m in media. A 9,67 s il numero 8 riceve al centro a 4,47 m dalla porta con il difensore a 0,80 m. A 11,50 s l’azione si chiude con un fallo in attacco. L’Ungheria riparte sul fischio, fa quattro passaggi e il numero 9 riceve al centro. Segna con una palombella 0,58 s dopo la presa, mentre il marcatore è arrivato a 1,38 m. Il file dati conserva anche la sequenza del seme 139 chiusa da un’espulsione. [Dati e cronologia](possessi-cpu.json)
+Nel seme 139 il numero 10 italiano recupera a 20,47 m dalla porta. In 3 s i difensori rientrano di 5,23 m in media. L’Italia fa circolare la palla e dopo otto passaggi lo stesso numero 10 riceve al centro a 3,15 m, con il difensore a 0,92 m. L’azione termina con un’espulsione 0,53 s dopo la presa.
+
+Nel seme 137 l’Ungheria serve al centro il numero 9, a 3,24 m dalla porta. Il marcatore è a 0,98 m. L’azione si chiude con un fallo in attacco. L’Italia riparte sul fischio e fa sette passaggi. Il numero 3 riceve a 3,44 m con il difensore a 1,60 m. Segna 0,85 s dopo la presa con cinque difensori entro i 6 m e il marcatore ormai a 0,86 m. [Dati e cronologia](possessi-cpu.json)
 
 ## Riproduzione
 

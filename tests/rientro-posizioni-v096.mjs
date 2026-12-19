@@ -215,6 +215,19 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
   leggi('chi nuota al cambio non è un secondo attaccante',vicinoPalla);
   misure.push({scena:'due contro uno',dir,lato,senzaAiuto,conAiuto,uno});
 }
+// Il ricevitore è nove metri avanti. Un secondo difensore vicino alla
+// palla può già rallentarla pur essendo lontano dal punto d'intercetto.
+for(const dir of [1,-1])for(const lato of [1,-1]){
+  const {h,appoggio,libero,compagno,metti,bersaglio}=preparaDue(dir,lato);
+  metti(h,13.5,0);metti(appoggio,4.5,3.5);metti(libero,3.2,2.4);
+  Object.assign(B,{x:h.x,z:h.z});
+  for(const coperto of [false,true]){
+    metti(compagno,coperto?12.3:15.5,.4);G.time+=dt;
+    const a=bersaglio(libero),b=bersaglio(compagno);
+    verifica(coperto?a.z>2.7&&a.d<4.5&&b.d>10:Math.abs(a.z)<2,
+      `${dir}/${lato}: diagonale lunga con ${coperto?'portatore già coperto':'compagno ancora dietro'}`,{libero:a,compagno:b});
+  }
+}
 // I due difensori nuotano davvero sui bersagli scelti nel ciclo partita;
 // si misura l'istante della consegna e dove si trova allora il rientrante.
 for(const dir of [1,-1]){

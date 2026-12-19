@@ -1,7 +1,7 @@
 import { FINTE, FINTA_FIRMA, abitudine, firmaFinta, stileFinta } from '../finte.js';
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
-import { BRV, VIS, clamp, dist, rndGrafica } from '../costanti.js';
+import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { aggiornaNumero, muoviCorpo } from './corpo.js';
 import { setSeg } from './modello.js';
@@ -13,7 +13,7 @@ import { infoGolInDiretta, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js'
 import { shotKind } from '../tiri.js';
 import { braccioMuro, braccioVerso } from '../muro.js';
 import { visoGiocatore } from './espressioni.js';
-import { aggiornaMani } from './mani.js';
+import { aggiornaMani, presaFintaPolso } from './mani.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
 import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, scivoloLateraleVista, smussoGestoVista, tempoFrustaVista } from './gesto-vista.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
@@ -22,7 +22,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
-import { palmoFinta, MANO_FINTA } from './mano-finta.js';
+import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 import { lottaViva } from './lotta-vista.js';
 //<POSE>
@@ -800,9 +800,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   if(finta) {
     T.fintaTorace=gestoFinta.torace*lato;
     T.fintaPendenza=gestoFinta.pendenza;
-    T.fintaPolsoTeso=!!fp.soloPolso;
-    T.fintaPolsoTesoFase=gestoFinta.fase;
-    T.giroPalmoFinta=gestoFinta.giroPalmo;
+    T.flessioneFinta=gestoFinta.flessione;
     T.testaGiro=gestoFinta.sguardo*lato;
   }
   const twist=finta?base0*carica*lato+T.fintaTorace:sv?sv.twist*lato:((base0*carica*(1-busto)+base1*busto)*(1-ease(chiudeV))+giroPass)*lato;
@@ -850,9 +848,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   n=mix3(n,ACCOMPAGNA[kind]?PALMO_ACCOMPAGNA:[0.15,-0.9,-0.2],ease(chiudeV));
   // MANO NELLA FINTA (v0.87, mano-finta.js): il palmo segue la mano rispetto alla testa, nel verso della finta (prima della rotazione
   // della finta di lato): al cielo dietro, in avanti sopra, in giù davanti con la palla attaccata sotto
-  // v1.11: nella finta di solo polso il braccio resta teso e il polso va dal vassoio (palmo al cielo, piegato indietro) alla palla
-  // attaccata sotto la mano (palmo in giù) e torna, con il gesto della finta invece che con la posizione della mano
-  const manoFinta=finta?palmoFinta(fp?.soloPolso?-MANO_FINTA.dietro+(MANO_FINTA.dietro+MANO_FINTA.davanti)*braccioK:off[0]-(V.head[0]-V['s'+suff][0])+gestoFinta.polso,gestoFinta.giroPalmo):null;
+  // Nel solo polso il braccio resta sostenuto e il metacarpo flette sul cardine anatomico del GLB.
+  const manoFinta=finta?palmoFinta(off[0]-(V.head[0]-V['s'+suff][0])+gestoFinta.polso):null;
   if(manoFinta) n=manoFinta.n;
   if(kind==='pass'&&a?.aim){
     // il braccio punta al compagno fino al rientro (prima tornava dritto già nell'accompagnamento e attraversava la faccia)
@@ -994,7 +991,17 @@ export function updateRig(p,dt,t){
     p.pallaAcquaVista=(p.pallaAcquaVista||0)+((T.pallaInAcqua||0)-(p.pallaAcquaVista||0))*kb; T.pallaInAcqua=p.pallaAcquaVista; }
   { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
-  if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){ muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
+  if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
+    const stile=atto?.kind==='fake'?(atto.stileFinta||stileFinta(p.scheda)):p.charging&&!p.act?stileFinta(p.scheda):null;
+    if(stile==='polsoTeso'||stile==='polso'){
+      const gx=goalX(p.team),mira=atto?.aim;
+      const gz=mira&&Math.abs(mira[0]-gx)<.05?clamp(mira[1],-GW,GW):0;
+      const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz)||1;
+      T.miraFintaX=dx/d;T.miraFintaZ=dz/d;
+      T.fintaPolsoTeso=stile==='polsoTeso';
+    }
+    muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
+    presaFintaPolso(R.corpo,p,T,gestoVista,stile,dt);
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
