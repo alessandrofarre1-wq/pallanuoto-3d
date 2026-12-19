@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'), foto=process.argv.includes('--foto');
-const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,strictPort:true}});
+// Un aggiornamento HMR durante la simulazione sostituirebbe lo stato della partita.
+const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
 let browser;
 try{
@@ -297,10 +298,16 @@ try{
     return {firme,saltati,saltatiReplay,maxBytes:Math.max(...memoria),textures:A.diagnosticaReplay().textures};
   });
   console.log('✓ firme, skip nell’esultanza e nel replay, pausa, reset, buffer, rigori e memoria',JSON.stringify(casi));
-  await page.evaluate(()=>{const D=window.__replay048;D.prepare();D.step(70);D.G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);});
+  await page.evaluate(()=>{
+    const D=window.__replay048;D.prepare();D.step(70);D.G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);
+    D.need(D.G.state==='over'&&D.Q.statoReplay()?.esultanza&&D.modo()==='gol','l’ultimo gol arriva alla diretta sulla sirena');
+  });
   await page.waitForTimeout(1650);
-  const attesaFine=await page.evaluate(()=>({menu:document.getElementById('menu').style.display,
-    replay:document.body.classList.contains('replay'),fase:window.__replay048.Q.statoReplay()?.fase}));
+  const attesaFine=await page.evaluate(()=>{
+    const D=window.__replay048,s=D.Q.statoReplay();
+    return {menu:document.getElementById('menu').style.display,replay:document.body.classList.contains('replay'),
+      fase:s?.fase,eta:s?.eta,stato:D.G.state,nascosto:document.hidden};
+  });
   assert.ok(attesaFine.menu==='none'&&attesaFine.replay,'risultato e premiazione aspettano la fine del replay '+JSON.stringify(attesaFine));
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.__frame());
   assert.equal(await page.evaluate(()=>window.__replay048.G.state==='over'&&!document.body.classList.contains('replay')),true,'rotazione dopo sirena chiude il replay');
