@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { inquadraArbitro } from '../src/grafica/inquadratura-arbitro.js';
+globalThis.window={};
+const { inquadraArbitro }=await import('../src/grafica/inquadratura-arbitro.js');
 
 const limita=(v,min,max)=>Math.min(max,Math.max(min,v));
 const vicino=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} / ${b}`);
@@ -11,23 +12,26 @@ const schermo=(camera,x,y,z)=>{
 const cameraPer=(s,ampiezza)=>{
   const q=inquadraArbitro({...s,ampiezza});
   const c=new THREE.PerspectiveCamera(q.fov,s.w/s.h,.1,300);
-  c.position.set(s.fx*.65,q.cameraY,11.7*s.far+s.sz);
-  c.lookAt(s.fx,q.lookY,1.9*s.far+s.sz);c.updateMatrixWorld();
+  c.position.set(q.cameraX,q.cameraY,q.cameraZ);
+  c.lookAt(s.fx,q.lookY,q.lookZ);c.updateMatrixWorld();
   return c;
 };
 
 let casi=0,minTesta=1,maxTesta=0,maxPalla=0,arbitriLaterali=0;
 for(const [w,h] of [[844,390],[667,300]])for(const largo of [0,1]){
   // Stessi fattori di campo largo e diagonale del render su telefono touch.
-  const k=1.1*(1+.22*largo),far=k;
+  const k=1.1*(1+.06*largo),far=k;
   for(const ballX of [-12,0,12])for(const ballZ of [-7,0,7]){
     const fx=limita(ballX*.9+limita(ballX,0,12.5)*.12,-8.5,11),sz=ballZ*.45/k;
     const s={w,h,far,fx,sz,ballX,ballZ};
     const prima=JSON.stringify(s);
     const riposo=inquadraArbitro({...s,ampiezza:0});
-    vicino(riposo.cameraY,10*far);vicino(riposo.lookY,.35*far);vicino(riposo.fov,40);
+    const laterale=Math.abs(riposo.cameraX-fx), bordo=riposo.cameraZ-riposo.lookZ;
+    const pitch=Math.atan2(riposo.cameraY-riposo.lookY,Math.hypot(laterale,bordo))*180/Math.PI;
+    vicino(pitch,39);assert.ok(Math.atan2(laterale,bordo)*180/Math.PI<5,'diagonale della TV contenuta');
+    vicino(riposo.fov,40);
     const segnale=inquadraArbitro({...s,ampiezza:1});
-    vicino(segnale.cameraY,9*far);vicino(segnale.fov,42);
+    vicino(segnale.cameraY,riposo.cameraY-far);vicino(segnale.fov,42);
     assert.ok(segnale.lookY>riposo.lookY&&segnale.lookY<=2.7*far);
     for(const ampiezza of [0,.1,.25,.5,.75,.9,1]){
       const c=cameraPer(s,ampiezza),p=schermo(c,ballX,.3,ballZ);
@@ -52,7 +56,7 @@ for(const [w,h] of [[844,390],[667,300]])for(const largo of [0,1]){
     // La porta attaccata resta leggibile nei casi vicino alla linea di fondo.
     if(ballX!==0)for(const z of [-1.5,1.5]){
       const palo=schermo(c,Math.sign(ballX)*12.5,.9,z);
-      assert.ok(palo.x>.1&&palo.x<.9&&palo.y>0&&palo.y<.78,'traversa della porta attaccata visibile');casi++;
+      assert.ok(palo.x>.1&&palo.x<.9&&palo.y>0&&palo.y<.78,`traversa della porta attaccata visibile: ${JSON.stringify({s,palo})}`);casi++;
     }
     assert.equal(JSON.stringify(s),prima,'gli ingressi non vengono modificati');
     assert.deepEqual(inquadraArbitro({...s,ampiezza:-2}),riposo);

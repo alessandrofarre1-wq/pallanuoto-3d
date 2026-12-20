@@ -1,3 +1,9 @@
+## v1.43 — Tiri, recupero della palla e gioco schierato
+
+La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante il giro. Ora la ricezione apre il duello con il marcatore anche durante la costruzione. Nel tiro normale la coda della clip portava il busto oltre la linea della porta. Il rigore e le conclusioni di prima dall’esterno condividono meno pose con le deviazioni sotto porta.
+
+La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.
+
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.

@@ -5,9 +5,11 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.43](docs/versioni/v143-gesti-riprese-boa-tv.md) il tiro normale chiude in avanti. Il rigore ha una raccolta continua e la volée esterna usa le gambe e la spalla. Alla rimessa laterale il battitore raggiunge la palla e torna alla corda. Dopo il time-out i giocatori di movimento sono schierati nella metà offensiva. La visuale TV segue il possesso con meno diagonale sotto porta.
+
 Nella [v1.42](docs/versioni/v142-replay-panchina.md) il replay tiene nello stesso piano tiro e risposta del portiere. La finta e il distacco usano la posa realmente disegnata della mano del tiratore. Negli ultimi 30 s del quarto tempo, dopo un pareggio o un gol del vantaggio di una rete, può seguire un breve taglio sulle riserve della nazionale che ha segnato. In partita indossano la calotta numerata anche quando tengono l’accappatoio.
 
-Nella [v1.41](docs/versioni/v141-giro-palla.md) il computer, in parità ad attacco schierato, fa girare la palla prima di cercare il centro: 5 passaggi con 2 cambi di lato, oppure 18 s. Durante il giro la palla entra e esce dal centro, la lotta resta calma e le entrate automatiche aspettano. Il tiro di rigore non conta più come azione.
+Nella [v1.41](docs/versioni/v141-giro-palla.md) il computer, in parità ad attacco schierato, fa girare la palla prima di cercare il centro: 5 passaggi con 2 cambi di lato, oppure 18 s. Le entrate automatiche aspettano il giro. Dalla v1.43 un buon ingresso alla boa apre subito il duello. Il tiro di rigore non conta più come azione.
 
 Nella [v1.40](docs/versioni/v140-pozzetto.md) il pozzetto inizia dietro ciascuna linea di fondo sul lato delle panchine. L’espulso raggiunge a nuoto il punto di attesa a 0,85 m oltre il fondo e rientra dallo stesso angolo.
 
@@ -110,7 +112,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
-- Circolazione con 0,4-0,7 s di palla in mano, giro di palla prima del centro (`GIRO_PALLA`, v1.41), costruzione di 18 s, palla al centroboa nei duelli marginali, occasioni chiare
+- Circolazione con 0,4-0,7 s di palla in mano, giro sul perimetro (`GIRO_PALLA`), servizio al centroboa con linea utile anche durante la costruzione, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
   senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in

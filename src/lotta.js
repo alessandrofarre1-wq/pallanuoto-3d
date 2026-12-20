@@ -1,14 +1,14 @@
 // ================= LOTTA AL CENTRO (centroboa contro il suo marcatore) =================
 import { ARBITRO } from './costanti.js';
 import { whistle } from './audio.js';
-import { BRV, DIFF, clamp, dist, rnd } from './costanti.js';
+import { BRV, DIFF, GW, clamp, dist, rnd } from './costanti.js';
 import { spawnFoam } from './grafica/scena.js';
 import { annuncia } from './cronaca.js';
-import { aiPass, aiShoot, closestTo, scaricoCentro } from './ia.js';
+import { aiShoot, closestTo, scaricoCentro } from './ia.js';
 import { inp } from './input.js';
 import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
-import { bestPassTarget, elevazione } from './tiri.js';
+import { diSchiena, elevazione, laneClear, shotKind } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
 import { centroAttacco, specialistaBoa } from './entrate.js';
 import { fineGiro, pianoAttacco } from './ritmo-attacco.js';
@@ -66,7 +66,7 @@ const aggressivita=d=>d===ctrl ? (d.aggrT>game.time?1.6:0.35) : (d.team.defPlay=
 // v1.41 (GIRO_PALLA): durante il giro di palla dell'attacco schierato del computer la lotta resta al minimo; dopo il giro cresce fino
 // al pieno in GIRO_PALLA.lotta s, non prima di LOTTA_FASE.da (ritmo-attacco.js fineGiro). Senza giro (squadra di Ale, transizione)
 // resta la rampa di prima
-function faseLotta(t){ const az=azioneAperta(); if(!az||az.t!==t||az.tipo!=='parita') return 1; const e=game.time-az.t0, g=fineGiro(t);
+function faseLotta(t,pallaAlCentro=false){ const az=azioneAperta(); if(!az||az.t!==t||az.tipo!=='parita') return 1; const e=game.time-az.t0, g=pallaAlCentro?0:fineGiro(t);
   if(g==null) return LOTTA_FASE.minimo;
   const da=Math.max(LOTTA_FASE.da,g), a=g>0?Math.min(LOTTA_FASE.a,da+GIRO_PALLA.lotta):LOTTA_FASE.a;
   return clamp(LOTTA_FASE.minimo+(1-LOTTA_FASE.minimo)*(e-da)/Math.max(0.1,a-da),LOTTA_FASE.minimo,1); }
@@ -76,7 +76,7 @@ function lottaSenzaPalla(b,d,lettura,dt){
   const ag=aggressivita(d), sev=Math.pow(ARBITRO,1.5)*(1.5-(pesata(d.s.dis)-40)/59);
   const posizione=lettura.ricevibile?1:0.35+0.4*Math.max(0,fight.v);      // chi ha preso posizione davanti al difensore lo obbliga a trattenere
   const fz=fight.forza||0, F=LOTTA_FORZA;      // v1.19: il centroboa più forte costringe a trattenerlo e spinge meno all'indietro
-  const fl=faseLotta(b.team), C=CENTRO_SENZA_PALLA, rE=(inArrivo?C.inArrivo:C.espulsione)*posizione*ag*sev*(ESPULSIONI.centro/7)*fl*(1+F.espulsione*fz), rF=C.fallo*ag*(1-posizione*0.5)*fl, rO=C.contro*(1+Math.max(0,-fight.v))*fl*(1-F.contro*fz);
+  const fl=faseLotta(b.team,inArrivo&&dist(ball,b)<CENTRO_PALLA.addosso), C=CENTRO_SENZA_PALLA, rE=(inArrivo?C.inArrivo:C.espulsione)*posizione*ag*sev*(ESPULSIONI.centro/7)*fl*(1+F.espulsione*fz), rF=C.fallo*ag*(1-posizione*0.5)*fl, rO=C.contro*(1+Math.max(0,-fight.v))*fl*(1-F.contro*fz);
   const r=rnd();
   if(r<rE*dt){ if(h&&h.team===b.team) h.freeThrow=true; exclude(d,b,inArrivo?'affonda il centroboa sul passaggio':'trattiene il centroboa','centro'); return; }
   if(!inArrivo&&r<(rE+rF)*dt&&h){ foul(d,h); return; }      // fallo semplice al centro: nessuna minaccia immediata, tiro libero
@@ -112,7 +112,9 @@ export function boaHold(b,d,dt){
   const sev=Math.pow(ARBITRO,1.5);
   // v1.19 (LOTTA_FORZA): la forza del centroboa contro quella del marcatore pesa su espulsioni, falli in attacco e palle rubate
   const fz=fight.forza||0, F=LOTTA_FORZA;
-  const L=LOTTA_PALLA, fl=faseLotta(b.team), rE=Math.max(0.12,L.espulsione+L.vantaggio*v)*ESPULSIONI.centro*ag*(1.5-(pesata(d.s.dis)-40)/59)*sev*fl*(1+F.espulsione*fz), rF=L.fallo*ag*fl, rO=(L.contro+L.controSpinta*Math.max(0,-v))*fl*(1-F.contro*fz), rS=(L.ruba+L.rubaSpinta*Math.max(0,-v))*(d===ctrl&&d.aggrT>game.time?1.5:1)*(1-F.ruba*fz);
+  // La circolazione modera la lotta lontano dalla palla. Qui il centro ha già
+  // controllato: il duello ha gli stessi tempi di un ingresso a giro compiuto.
+  const L=LOTTA_PALLA, fl=faseLotta(b.team,true), rE=Math.max(0.12,L.espulsione+L.vantaggio*v)*ESPULSIONI.centro*ag*(1.5-(pesata(d.s.dis)-40)/59)*sev*fl*(1+F.espulsione*fz), rF=L.fallo*ag*fl, rO=(L.contro+L.controSpinta*Math.max(0,-v))*fl*(1-F.contro*fz), rS=(L.ruba+L.rubaSpinta*Math.max(0,-v))*(d===ctrl&&d.aggrT>game.time?1.5:1)*(1-F.ruba*fz);
   if(fight.holdT>0.35&&dist(b,d)<1.15){
     const r=rnd();
     if(r<rE*dt){
@@ -133,18 +135,25 @@ export function boaHold(b,d,dt){
   if(pianoAttacco(b.team).chiusura<=FINE_AZIONE.secondi&&ball.holdTime>=.3&&b.pressatoUntil<=game.time&&b.stunUntil<=game.time){
     b.motivoTiro='fine azione centroboa';aiShoot(b,.75,false);return;
   }
-  // centroboa gestito dal computer: beduina o sciarpa di spalle, girata o scarico (v0.81, CENTRO_PALLA; prima la girata al
-  // 35% e il tiro al 15% solo dopo 0,8 s: le girate finivano in tiri di fronte e le beduine erano zero)
+  // L'uscita del pallone si legge dalla spalla impegnata. Un difensore
+  // schiacciato sulla schiena non chiude automaticamente entrambi i pali.
   fight.decT-=dt; if(fight.decT>0) return;
   fight.decT=0.45+rnd()*0.4;
-  const C=CENTRO_PALLA;
-  // v1.41 (GIRO_PALLA): durante il giro di palla il centroboa servito di spalle attira la difesa e la riapre fuori (scarico dopo
-  // GIRO_PALLA.boaScarico s), senza beduina né girata; a giro compiuto decide come prima. Servito dopo la finta di un compagno (v1.38,
-  // la spalla che si apre) conclude come prima: è l'occasione che la circolazione ha creato
-  const giro=fineGiro(b.team)==null&&!b.ricevutoDopoFinta;
-  if(!giro&&fight.holdT>C.tiroDa&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
-  if(!giro&&fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata*(1+F.girata*fz)){ girata(b,d); return; }
-  if(fight.holdT>(giro?GIRO_PALLA.boaScarico:C.scarico)||(v<-0.4&&rnd()<0.5)){ const m=bestPassTarget(b); if(m) aiPass(b,m); }
+  const C=CENTRO_PALLA, stretto=b.pressatoUntil>game.time||b.stunUntil>game.time;
+  if(fight.holdT<C.tiroDa)return;
+  const gesto=shotKind(b), aperto=!stretto&&diSchiena(gesto)&&varcoDiSpalle(b,gesto);
+  const duelloLungo=fight.holdT>=C.scarico;
+  if(aperto&&(duelloLungo||rnd()<C.tiro)){
+    b.motivoTiro='centroboa';aiShoot(b,.6+rnd()*.3,false);return;
+  }
+  if(!stretto&&fight.holdT>C.girataDa&&(!aperto||rnd()<C.girata*(1+F.girata*fz))&&girata(b,d))return;
+  if(!aperto&&duelloLungo)scaricoCentro(b);
+}
+function varcoDiSpalle(b,gesto){
+  const lato=(b.mano==='S'?-1:1)*(gesto==='beduina'?1:-1);
+  const spalla={x:b.x-b.fz*lato*.45,z:b.z+b.fx*lato*.45};
+  const porta=goalX(b.team);
+  return laneClear(spalla,porta,GW*.8,b.team,.45)||laneClear(spalla,porta,-GW*.8,b.team,.45);
 }
 function scaricaRipresa(b,dt){
   fight.decT-=dt;if(fight.decT>0)return;

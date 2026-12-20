@@ -1,5 +1,6 @@
 import { HL, HW, GW } from '../costanti.js';
 import { effettivi } from '../situazione-numerica.js';
+import { asseTV } from './inquadratura-arbitro.js';
 
 export const preferenzeCamera = { visuale:'tv' };
 
@@ -37,7 +38,7 @@ function orientaRegia(r,game,ball,teams,dt){
   // Il motore fa nuotare i non coinvolti durante il fallo semplice. Una vera
   // pausa dell'intera squadra e il tempo per completare il carrello sono
   // entrambi necessari prima di cambiare l'asse dei comandi.
-  const fermo=game.state==='countdown'||(game.state==='stop'&&!game.fermoFallo?.length&&!ball.inUscita&&!ball.inRete);
+  const fermo=game.state==='countdown'||(game.state==='stop'&&!game.fermoFallo?.length&&!game.rimessaLaterale&&!ball.inUscita&&!ball.inRete);
   if(fermo&&game.timer>=1){
     const t=game.possTeam;
     const timeOut=game.menuTempi?.tipo==='timeout'||(game.cambiLiberi&&ball.state==='dead');
@@ -59,6 +60,7 @@ function orientaRegia(r,game,ball,teams,dt){
 function osservaAzione(r,game,ball){
   // Durante la rete e il replay il cronometro di gioco è fermo. Una presa
   // o una rimessa completata chiude il precedente tiro anche a tempo identico.
+  if(game.rimessaLaterale){r.tiroFino=-1;return 'ripartenza';}
   if(ball.holder||game.scattando||game.state==='countdown')r.tiroFino=-1;
   if(ball.state==='flight'&&(ball.kind==='shot'||ball.kind==='rebound')&&ball.shooter){
     r.tiroFino=game.time+.72;
@@ -94,9 +96,9 @@ function seguiMetaCampo(r,game,ball,fase,dt,nuova){
 // La TV tiene porta e appoggi nella stessa diagonale dal momento in cui
 // l’attacco ha guadagnato la metà campo. Il passaggio indietro al compagno
 // arretrato appartiene ancora allo stesso attacco, anche durante il volo.
-function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch){
+function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
   const t=game.possTeam;
-  if(!t||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
+  if(!t||game.rimessaLaterale||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
     r.latoTV=0;
     return null;
   }
@@ -109,13 +111,14 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch){
     r.latoTV=t.dir;
   }
 
-  const far=piccolo?1.1:1, cx=t.dir*(HL-6), cz=1.9*far;
-  const cy=(.35+2.35*segnale)*far, dx=-.35*cx, dz=9.8*far;
-  const orizz=Math.hypot(dx,dz);
-  // Dal bordo più basso le due ali occupano meno altezza sul telefono.
-  // Si può tenere il primo piano sopra i comandi conservando la scala delle calotte.
-  const dy=touch&&piccolo?orizz*Math.tan((32-2*segnale)*RAD):(10-segnale)*far-cy;
-  const distanza=Math.hypot(orizz,dy);
+  let arretrato=HL-5;
+  for(const p of t.players){
+    const x=p.x*t.dir;
+    if(!p.isGK&&!p.excluded&&!p.uscendo&&x>=-RIENTRO_META)arretrato=Math.min(arretrato,x);
+  }
+  const far=piccolo?1.1:1, cx=t.dir*(HL+arretrato)*.5, cz=1.9*far;
+  const {dx,dy,dz,lookY:cy}=asseTV(cx,far,segnale,37);
+  const orizz=Math.hypot(dx,dz), distanza=Math.hypot(orizz,dy);
   const q=r.quadro;
   q.fase='attacco';q.fov=40+2*segnale;
   const tangente=Math.tan(q.fov*RAD/2);
@@ -123,9 +126,11 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch){
     perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:distanza};
   // Base stabile per entrambe le ali. Se un appoggio si allarga oltre il
   // perimetro ordinario, inquadralo già prima che il portatore lo serva.
-  campo(v,0,t.dir*(HL+.3),-6.2,6.2);
+  includi(v,t.dir*(HL+.3),1.35,-GW);
+  includi(v,t.dir*(HL+.3),1.35,GW);
+  includi(v,cx,1.35,-6.2);includi(v,cx,-.5,6.2);
   for(const p of t.players){
-    if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=0){
+    if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=-RIENTRO_META){
       includi(v,p.x,.15,p.z);includi(v,p.x,1.35,p.z);
     }
   }
@@ -138,15 +143,15 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch){
 
 // L'unico stato scritto è quello della camera. Le squadre mantengono le
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
-export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0,touch=false}){
+export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0}){
   const nuova=r.modo!==modo||game.time<r.tempo;
   r.tempo=game.time; r.modo=modo;
   if(modo==='tv'){
     if(nuova)r.latoTV=0;
-    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale,touch);
+    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale);
   }
   if(modo!=='regia'&&modo!=='porta'&&modo!=='arena')return null;
-  if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length)
+  if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length&&!game.rimessaLaterale)
     r.direzioneCasa=teams[0].dir;
   if(nuova){ r.angolo=r.da=r.verso=r.corsa=r.durata=0; r.tiroFino=-1; r.quadro.fase=''; }
 

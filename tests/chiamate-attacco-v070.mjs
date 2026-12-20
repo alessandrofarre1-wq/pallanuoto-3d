@@ -2,6 +2,7 @@
 // Nessun gol/ricezione imposto; camera e pose restano quelli della partita.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { verificaCameraComandi } from './camera-comandi.mjs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
@@ -218,8 +219,9 @@ try{
       fs.writeFileSync(`${foto}/chiamate-${width}-safe${safe}.png`,Buffer.from(img.data,'base64'));await cdp.detach();
     }
   }
+  const cameraComandi=await verificaCameraComandi(page,foto);
   assert.deepEqual(errori,[]);
-  const risultato={offerte,scene,rinunce,controlloManuale,layout};
+  const risultato={offerte,scene,rinunce,controlloManuale,layout,cameraComandi};
   if(salva)fs.writeFileSync(salva,JSON.stringify(risultato,null,2)+'\n');
   console.log(JSON.stringify(risultato,null,2));console.log(soloLayout?'PASS layout chiamate v0.70: offerte, annullamenti e quattro layout44px (ricezioni non ripetute)':'PASS chiamate v0.70: scelta touch, due passaggi reali A/B/C, annullamenti e layout44px');
 }finally{await browser.close();await server.close();}

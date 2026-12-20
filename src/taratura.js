@@ -225,12 +225,12 @@ export const CENTRO_ATTESA={ da:3, a:9, ingresso:1.2 };
 // ITA–HUN, v1.40: azioni in parità di 13,9 s contro circa 21 s nelle partite vere, Mondiali 2009; 0,8 cambi di lato e 5,6 passaggi per
 // azione). Nell'attacco schierato del computer in parità il giro è compiuto dopo «passaggi» passaggi tra giocatori di movimento e
 // «cambi» cambi di lato della palla (oltre «lato» m dal centro del campo), oppure dopo «secondi» d'azione, oppure agli ultimi «chiusura»
-// secondi del possesso. Durante il giro: «verso» = vantaggio del passaggio dall'altra parte o che continua il giro; il centroboa servito
-// di spalle riapre fuori dopo «boaScarico» s (dentro e fuori, senza beduina né girata; servito dopo una finta conclude come prima); la
-// lotta al centro resta a LOTTA_FASE.minimo e l'entrata automatica aspetta. Dopo il giro la lotta arriva al pieno in «lotta» s.
+// secondi del possesso. «verso» premia il cambio lato o la prosecuzione del giro. L'entrata automatica aspetta.
+// La lotta lontano dal servizio resta a LOTTA_FASE.minimo e dopo il giro cresce in «lotta» s. Su un servizio
+// in arrivo o controllato, la difesa reagisce alla minaccia reale.
 // Sonda, 6 partite, variante più vicina: azioni in parità 13,9 → 14,5-15,0 s, passaggi per azione 5,3 → 6,4-6,7, cambi di lato
 // 1,5 → 1,8-1,9. Stime da partite viste, senza fonte numerica.
-export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9, verso:1, boaScarico:1, lotta:8 };
+export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9, verso:1, lotta:8 };
 // CENTROBOA CON LA PALLA (v0.81, Ale: «poche beduine e pochi passaggi al centroboa»). Studio su 11 partite d'élite maschili (7 di
 // campionato italiano, 4 di Champions League; «Elite water polo: a technical and tactical analysis of the centre forward role»): delle
 // azioni del centroboa, gol 6,7%, tiro senza gol 7,2%, espulsione procurata 41,4%, fallo in attacco 17,9%, palla rubata 16,6%,
@@ -239,7 +239,7 @@ export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9,
 // addosso = entro questi metri (la distanza della lotta) il marcatore al fianco o dietro non lo lascia girare: tiene la palla di
 // spalle alla porta (con 1,3 m bastava che il marcatore si staccasse di poco perché si girasse da solo e tirasse); ogni
 // decisione (0,45-0,85 s), dopo «tiroDa» s di lotta tira di beduina o di sciarpa con probabilità «tiro», dopo «girataDa» s prova a
-// girarsi nuotando attorno al marcatore con probabilità «girata», dopo «scarico» s scarica al perimetro. girarsi = secondi di palla
+// girarsi nuotando attorno al marcatore con probabilità «girata». Dopo «scarico» s cerca l’appoggio se entrambe le uscite sono chiuse. girarsi = secondi di palla
 // in mano prima del tiro quando riceve già girato verso la porta con il marcatore ancora nella lotta (prima 0,12 s: tirava subito).
 // girataDurata: il giro reale da dietro richiede circa 2,6 s con l'inerzia ordinaria; 2,4 s lo interrompeva prima del vantaggio.
 export const CENTRO_PALLA={ addosso:1.8, tiroDa:0.4, tiro:0.3, girataDa:0.6, girata:0.15, girataDurata:3, scarico:1.8, girarsi:0.45 };
@@ -463,6 +463,10 @@ export const CENTRO_SENZA_PALLA={ espulsione:0.07, inArrivo:0.9, fallo:0.18, con
 // svantaggio = fallo in attacco del centroboa; ruba + spinta × svantaggio = palla rubata dal difensore. v0.64: contro 0,14 → 0,45,
 // ruba 0,08 → 0,14.
 export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.45, controSpinta:0.3, ruba:0.14, rubaSpinta:0.25 };
+// Una correzione di contatto può accompagnare al massimo uno scatto di 2,4 m/s
+// per atleta (4 cm a 60 Hz), anche quando si toccano tre giocatori insieme.
+export const PASSO_CONTATTO=2.4;
+
 // LOTTA_FORZA (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; prima la lotta era solo geometria e
 // un centroboa di Forza 96 vinceva quanto uno di 60). Spinta di ciascuno, 0-1: Forza pesata («forza»), peso del corpo tra 85 e 115 kg
 // («peso»), equilibrio = elevazione di tiri.js (Forza, Resistenza, stanchezza; «equilibrio»), più «specialista» per il centroboa

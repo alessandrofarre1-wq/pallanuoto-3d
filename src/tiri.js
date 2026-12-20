@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
-import { penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
+import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
 import { FINTA_DIETRO, PASSAGGI_SCOPO, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
@@ -87,7 +87,11 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
     Math.hypot(gx-p.x,p.z)<=9 && Math.min(game.shot,game.clock)>wind+frusta+.15
     ? pausaControtempo(ultima, game.time-p.ultimaFintaT) : 0;
   wind+=arrestoCarica;
-  p.act={t:0,kind,wind,frusta,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  // Con un tocco breve il tiratore deve ancora alzare la palla dai cinque metri.
+  const suRigore=kind==='shot'&&game.penalty===p;
+  const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
+  if(suRigore)wind=Math.max(wind,.30*(1-Math.min(1,caricaRigore/.45)));
+  p.act={t:0,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
   // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
@@ -95,6 +99,32 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   p.act.miraTiroZ=kind==='fake'||kind==='pass'?null:miraTiroZ;
   p.act.latoTiroZ=p.act.miraTiroZ==null?null:latoTiroAlPortiere(p,other(p.team).players[0],gx,p.act.miraTiroZ);
   if(diSchiena(kind)) p.tiriDiSchiena=(p.tiriDiSchiena||0)+1;
+}
+// Il tiratore sul perimetro prepara la presa alla quota del pallone in arrivo.
+// Guarda la porta anche se in distinta è il centroboa uscito dai 2 m.
+export function preparaPrimaIntenzione(p){
+  if(ball.state!=='flight'||ball.kind!=='pass'||ball.target!==p||p.isGK)return false;
+  const d=Math.hypot(goalX(p.team)-p.x,p.z);
+  if(d<RESPINTA.tapIn||d>=10)return false;
+  if(!p.voloPronto){
+    if(p.team.human&&!game.autoplay)return false;
+    const entrata=p.team.entrataAzione;
+    if(!ball.cambioLato&&!ball.dopoFinta&&!manUp(p.team)&&!(entrata?.allargata&&entrata.ala===p))return false;
+  }
+  return d>=4.5||!diSchiena(shotKind(p));
+}
+// Sotto porta si può deviare il pallone con un tocco breve. Dal perimetro
+// la presa ammortizza l'arrivo e prepara un tiro sopra la spalla: anche se
+// si tira di prima, la mano e le gambe hanno il tempo di caricare la frusta.
+export function avviaTiroAlVolo(p,potenza,aimZ=null,miraTiroZ=null){
+  const distanza=Math.hypot(goalX(p.team)-p.x,p.z);
+  const tipo=shotKind(p),tocco=distanza<RESPINTA.tapIn&&!diSchiena(tipo);
+  const presa=ball.raccordoPresa;
+  const bassa=presa&&game.time-presa.t<.25&&presa.y<.3;
+  const carica=tocco?.03:diSchiena(tipo)?.08:bassa?.18:.12;
+  if(startAct(p,tocco?'polso':tipo,carica,()=>doShoot(p,potenza,false,aimZ,{volo:true}),null,miraTiroZ)===false)return false;
+  p.act.primaIntenzione=tocco?'deviazione':diSchiena(tipo)?'schiena':'sopraSpalla';
+  return true;
 }
 // tiri del centroboa spalle alla porta
 export const diSchiena = kind => kind==='beduina'||kind==='sciarpa'||kind==='rovesciata';
@@ -260,9 +290,10 @@ export function occasioneBoa(p,m=centroAttacco(p.team),presaDiPosizione=false){
     if(Math.hypot(dx,dz)<portata)return false;
   }
   if(spazioMovimento(m)>S.spazio)return true;
-  // Dopo la finta si può servire anche la boa di schiena: deve avere il
-  // marcatore sul lato porta e la propria spalla effettivamente davanti a lui.
-  if(presaDiPosizione&&lettura.spalle&&lettura.apertura>.75&&
+  // La linea di servizio è stata controllata sopra. Se il marcatore è dietro
+  // o sul fianco opposto alla ricezione, la boa può proteggere la presa.
+  const spallaProtetta=lettura.spalle&&lettura.apertura>.75||lettura.tipo==='lato'&&lettura.apertura>.85;
+  if(presaDiPosizione&&spallaProtetta&&
     !other(p.team).players.some(d=>d!==def&&!d.isGK&&!d.excluded&&!d.uscendo&&dist(d,m)<1.45))return true;
   const fronte=((m.fx||0)*(gx-m.x)-(m.fz||0)*m.z)/(dg*(Math.hypot(m.fx||0,m.fz||0)||1));
   const vantaggio=def?(m.x-def.x)*p.team.dir:99;
@@ -281,7 +312,11 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);
     if(!assistita&&(!p.team.human||game.autoplay)&&(!linea||risk>=RITMO_ATTACCO.rischioPassaggio))continue;
     const interno=(!sup&&centroAttacco(p.team)===m)||(sup&&paloUomo(m));
-    const boaChiara=!sup&&interno&&occasioneBoa(p,m);
+    const cercaSpalla=interno&&!sup&&!assistita&&!p.isGK&&(!p.team.human||game.autoplay)&&!giroCompiuto(p.team)&&dg<4.5;
+    const boaChiara=!sup&&interno&&occasioneBoa(p,m,cercaSpalla);
+    // Durante il giro il centro ai due metri si serve per un vantaggio reale.
+    // Una semplice sponda marcata lascia il pallone sul perimetro.
+    if(cercaSpalla&&!boaChiara)continue;
     // Il portiere può intercettare (controllato sopra); la sua distanza dalla
     // propria porta non equivale però a una marcatura dell'uomo sul centro.
     const aperto=boaChiara?spazioDavantiBoa(m):openness(m);
@@ -546,7 +581,7 @@ export function doShoot(p,power,lob,aimZ,o){
   const t=p.team, gx=goalX(t), gk=other(t).players[0];
   // TAP-IN (v1.34, RESPINTA): vicinissimo alla porta, sulla respinta ripresa o al volo, la palla si tocca subito verso la porta,
   // lontano dal portiere: senza quadrella né rimbalzo e senza forza (metà della velocità massima, 10-12 m/s invece di 17-25)
-  o.tapIn=!lob&&!o.mira&&game.penalty!==p&&Math.hypot(gx-p.x,p.z)<RESPINTA.tapIn&&(!!o.tapIn||!!o.volo||game.time-(p.daRespinta??-9)<RESPINTA.finestra);
+  o.tapIn=!lob&&!o.mira&&game.penalty!==p&&Math.hypot(gx-p.x,p.z)<RESPINTA.tapIn&&!diSchiena(p.act?.kind)&&(!!o.tapIn||!!o.volo||game.time-(p.daRespinta??-9)<RESPINTA.finestra);
   if(o.tapIn) power=0;
   // La quadrella resta dentro l'ingombro utile della porta prima dell'errore
   // personale; la direzione manuale conserva la stessa scala e priorità.

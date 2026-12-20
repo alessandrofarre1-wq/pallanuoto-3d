@@ -35,7 +35,7 @@ const out={J:Object.freeze({fisico:true}),ballW:Object.freeze([1,2,3])};
 assert.equal(catenaTiroVista(out,1,0,0),out,'il calcolo riusa lo stato visuale');
 assert.deepEqual(out.J,{fisico:true});assert.deepEqual(out.ballW,[1,2,3]);
 const caricata=campione(),rilascio=campione(1,1),anchePronte=campione(1,.54);
-assert.ok(caricata.bacino<-.2&&rilascio.bacino>.2,'il bacino carica e ruota verso il bersaglio');
+assert.ok(caricata.bacino<-.2&&Math.abs(rilascio.bacino)<.01,'le anche caricano e tornano in asse con la porta al rilascio');
 vicino(anchePronte.anticipo,1,'le anche completano la rotazione prima del braccio');
 assert.ok(anchePronte.crunch<rilascio.crunch,'il core completa la catena dopo le anche');
 assert.ok(caricata.sweep>caricata.pull&&rilascio.pull>rilascio.sweep,'la mano libera spazza e poi tira in basso');

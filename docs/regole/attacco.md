@@ -29,12 +29,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   due le squadre (prima solo la difesa); l'attaccante non ferma la palla che sta entrando in porta. Chi riprende la respinta entro
   4,5 m con una linea verso un palo tira subito (dopo 0,1 s, entro 0,8 s), anche il centroboa e anche marcato; entro 2,2 m è un
   tap-in: tocco di polso in 0,04 s verso il lato lontano dal portiere, senza forza (10-12 m/s), senza quadrella né rimbalzo. Il tiro
-  al volo entro 2,2 m (anche il giocatore di Ale con TIRO toccato o tenuto mentre la respinta o il passaggio arrivano) è un tap-in.
+  al volo entro 2,2 m e fronte alla porta (anche il giocatore di Ale con TIRO toccato o tenuto mentre la respinta o il passaggio arrivano) è un tap-in. Di schiena resta possibile la conclusione dalla spalla libera.
   Prova `npm run sotto-porta`, sonda `strumenti/sonda-respinte.mjs`.
 - Giro prima del tiro v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare e
-  questa cosa non va bene»; `GIRO_TIRO`, `GIRO_BACINO_VISTA`): il tiro diretto (computer, al volo, rigore del computer) parte dalla posa
+  questa cosa non va bene»; `GIRO_TIRO`, `GIRO_BACINO_VISTA`): il tiro diretto sopra la spalla raggiunge la posa
   caricata come la tenuta di TIRO, senza ripercorrere nella carica il prefisso registrato; la posa registrata entra in tutta la carica
-  (0,10-0,30 s). Palla protetta e busto del rigore: bacino e gambe seguono il 40% del giro delle spalle, con lo stesso segno. Nel tiro
+  (0,10-0,30 s). Con palla protetta bacino e gambe seguono il 40% del giro delle spalle. Nel rigore vale la raccolta dedicata descritta nelle regole del corpo. Nel tiro
   (gesto o carica di TIRO) il corpo si gira al massimo a 6 rad/s e la carica dura quanto serve al giro oltre 0,5 rad (mezzo giro circa
   0,44 s); passaggi, finte, beduina e sciarpa come prima. Prova `npm run rotazione-tiro`, sonda `strumenti/sonda-rotazione-tiro.mjs`.
 - v0.94 (Ale: ritorni1–2/3–4 senza sbocco, sovrapposizioni negli schemi, finali senza urgenza): memoria dei lanci reali nella stessa azione, penalità dei ritorni senza progresso; scarico sotto pressione, compagno avanzato e occasione vera conservati. La penalità non cambia la scelta umana assistita né la superiorità. Le scelte CPU escludono linee chiuse/rischio≥0,3; `aiPass` rivaluta anche al rilascio, prima di servire chi nel frattempo è partito in taglio, è coperto o è stato sostituito. `doPass` umano resta intenzionale, anche rischioso.
@@ -61,9 +61,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   libero di 2,5 m, entro 17 m. v1.11 (prova `npm run attacco`): senza nessuno davanti la scelta generica del tiro (e la sua finta) non
   parte prima di 4,6 m, nel 1 contro 0 della controfuga prima di 5,4 m (`VANTAGGIO.unoZero`), salvo un difensore che raggiunge da
   dietro entro 1,6 m; prima poteva partire per caso da 6-8 m.
-- Centroboa del computer nella lotta (v0.81, `CENTRO_PALLA`): ogni 0,45-0,85 s, dopo 0,4 s beduina o sciarpa (30%), dopo 0,6 s
-  girata (15%), dopo 1,8 s scarico; girato verso la porta con il marcatore ancora nella lotta aspetta 0,45 s prima di tirare (se il
-  marcatore rientra si torna alla lotta); girato e libero tira subito (decisione v0.69 conservata).
+- Centroboa del computer nella lotta (`CENTRO_PALLA`). Dopo il controllo rilegge la posizione del marcatore e il corridoio dalla spalla verso i pali. Di schiena sceglie beduina o sciarpa dal lato disponibile. Se il marcatore chiude il varco può provare una girata sulla spalla libera. Dopo 1,8 s un tiro ancora aperto ha precedenza. Se la girata è impraticabile e il tiro coperto può scaricare a un compagno servibile. La pressione attiva e il divieto di tiro dopo l'autobattuta conservano le proprie regole. Girato di fronte, ancora a contatto, aspetta 0,45 s per alzarsi; già libero tira subito.
 - Forza nel duello al centro (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; `LOTTA_FORZA`,
   `forzaDuello` in `lotta.js`): spinta di ciascuno da Forza, peso (85-115 kg), equilibrio (`elevazione`: Forza, Resistenza,
   stanchezza) e specialità (centroboa e difensore centrale veri); il vantaggio va da −1 a 1 e moltiplica espulsioni guadagnate e falli
@@ -194,6 +192,6 @@ Ale (19/12): «Attacco più paziente però ci deve essere circolazione di palla 
 
 Il giro è compiuto dopo 5 passaggi con 2 cambi di lato (oltre 1,5 m dal centro del campo), oppure dopo 18 s, oppure a 9 s dalla fine dell'azione (`GIRO_PALLA`). Durante il giro la palla preferisce il compagno dall'altra parte o quello che continua il giro nello stesso verso.
 
-Durante il giro la palla entra e esce dal centro: il centroboa servito di spalle la riapre fuori dopo 1 s, senza beduina né girata, e la lotta al centro resta al minimo (`LOTTA_FASE.minimo`). L'entrata automatica aspetta la fine del giro. Dopo il giro la lotta cresce fino al pieno in 8 s e il centroboa decide come prima.
+Durante il giro il computer serve il centro vicino alla porta quando può ricevere davanti al marcatore, libero o con la spalla protetta e senza un aiuto vicino. Il portiere può ancora uscire e un difensore può tagliare il passaggio in volo. Una volta controllata la palla, le opzioni sono quelle del duello anche nei primi secondi del possesso. Prima del servizio la lotta lontano dalla palla resta calma e l'entrata automatica aspetta la fine del giro. Quando il pallone arriva a portata del centro, la lotta usa la normale progressione dell’azione.
 
 Restano subito: il centroboa libero o fronte porta, l'occasione chiara e palese, il tiro sotto porta, la spalla che si apre durante la finta del compagno (v1.38), il taglio riuscito, gli schemi chiamati e il tiro di fine azione. Il tiro di rigore non conta come azione nuova nelle statistiche.

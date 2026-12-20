@@ -1,4 +1,4 @@
-import { FINTE, FINTA_FIRMA, abitudine, firmaFinta, stileFinta } from '../finte.js';
+import { FINTE, FINTA_FIRMA, firmaFinta, stileFinta } from '../finte.js';
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
@@ -10,7 +10,7 @@ import { evento } from './acqua-eventi.js';
 import { quotaSuperficie } from './sottacqua.js';
 import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
 import { infoGolInDiretta, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
-import { shotKind } from '../tiri.js';
+import { preparaPrimaIntenzione, shotKind } from '../tiri.js';
 import { braccioMuro, braccioVerso } from '../muro.js';
 import { visoGiocatore } from './espressioni.js';
 import { aggiornaMani, presaFintaPolso } from './mani.js';
@@ -22,6 +22,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
+import { posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 import { lottaViva } from './lotta-vista.js';
@@ -466,15 +467,6 @@ export const DAVANTI_VISTA=0.15;
 // palla resta dov'è stata presa e la mano la raccoglie e la porta su come nella pesca, in «durata» secondi; se chi riceve riparte a
 // nuotare la raccolta si interrompe e la palla va davanti alla testa. Solo disegno: la presa del gioco e p.ballW non cambiano.
 export const PRESA_ACQUA=Object.freeze({ alta:0.3, durata:0.32, dritto:0.05 });      // dritto: solo chi riceve da fermo in verticale
-// RIGORE (v0.88, Ale: «la posizione iniziale per battere un rigore è palla in acqua e braccio dietro la schiena con mano o sopra la palla
-// o sotto. Poi parte il movimento che deve essere unico»): prima del gesto la palla galleggia dietro, dalla parte del braccio che tira
-// («palla»: metri indietro e di lato rispetto alla spalla, unità del corpo), con il braccio teso dietro la schiena e la mano sopra la palla
-// (palmo in giù) o sotto (palmo in su): un'abitudine del giocatore, sopra per «sopra» giocatori su cento. La carica la porta su in un solo
-// movimento fino al braccio caricato (con la mano sotto si parte già dalla salita). Prima (v0.84) la palla stava in acqua davanti.
-// Solo disegno: il controfallo per il movimento spezzato resta quello della v0.84 (RIGORE_TIRO).
-// v0.90 (Ale: «se il giocatore tiene il braccio in quel modo deve ruotare un po' il busto e le spalle verso la palla»): «busto» = rad di
-// rotazione di spalle e busto verso la palla (la spalla del braccio che tira va indietro), la testa resta verso la porta.
-export const RIGORE_VISTA={ palla:[-0.40,0.24], sopra:0.6, busto:0.5 };
 // ESULTANZA (v0.63, punto 10): quanto si alza il corpo (unità del corpo, ×1,45 = metri), altezza della mano sopra la spalla, ampiezza
 // e ritmo (colpi al secondo) del pugno agitato
 export const ESULTA={ su:0.08, alto:0.48, pugno:0.07, ritmo:2.2 };
@@ -550,7 +542,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  T.alzataTiro=0;
+  T.alzataTiro=0;T.preparaAlVolo=false;
   const parata=p.isGK&&!hold&&p.tentativoPortiere;
   if(parata?.attiva&&parata.gid===p.uid&&parata.num===p.num&&parata.scheda===p.scheda&&!p.excluded){
     // La stessa posa numerica muove il modello e i volumi che toccano la palla.
@@ -569,6 +561,12 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     V['e'+suff]=piega[0]; V['h'+suff]=piega[1];
     T['n'+suff]=mix3(T['n'+suff],n,k); T['polso'+suff]=T['polso'+suff]*(1-k)+polso*k;
   };
+  const attoRigore=a?.caricaRigore!=null?a:null;
+  if ((game.penalty===p&&hold)||attoRigore) {
+    const tenuto=game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0);
+    posaRigore(V,T,tenuto,attoRigore,braccio);
+    return V;
+  }
   // SALTO DEL PORTIERE (v1.11, FINTA_DIETRO; Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): il portiere
   // che abbocca alla finta dietro la testa esce dall'acqua fino a FINTA_DIETRO.salto metri con le braccia alte e ricade in
   // FINTA_DIETRO.aria secondi. Solo disegno: J, sagoma e parata seguono la regola del gioco (gkFinta in fisica.js).
@@ -668,20 +666,6 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       // CENTROBOA CON IL DIFENSORE DIETRO (v0.55, Ale: «la palla non può stare nel dorso della mano: o sta in acqua oppure il
       // giocatore per tenerla in mano si deve girare o tirare una beduina o una sciarpa»): finché non fa un gesto, la palla resta in
       // acqua davanti a lui, con la mano sopra (palmo in giù); girata, beduina e sciarpa sono i gesti che la alzano
-      // RIGORE (v0.84, Ale: «la palla deve partire dall'acqua»): prima del gesto la palla sta in acqua davanti a chi tira, con la mano
-      // sopra (come il centroboa con il difensore dietro); la carica la pesca dall'acqua (PESCA). Solo disegno: p.ballW non cambia.
-      // v0.88 (RIGORE_VISTA): la palla dietro, il braccio dietro la schiena con la mano sopra o sotto la palla
-      if(game.penalty===p&&!p.charging&&!(p.act&&!p.act.done)){
-        const sopra=abitudine(p.scheda,'rigore',RIGORE_VISTA.sopra), sp=V['s'+suff];
-        const pl=[sp[0]+RIGORE_VISTA.palla[0],0.05,sp[2]+RIGORE_VISTA.palla[1]*lato];
-        // v0.90: spalle e busto girati verso la palla (la spalla del braccio che tira va indietro), la testa resta verso la porta
-        { const giro=lato*RIGORE_VISTA.busto*(1-e);
-          if(Math.abs(giro)>0.01){ const c=mix3(V.sL,V.sR,0.5), cs=Math.cos(giro), sn=Math.sin(giro);
-            const ruota=v=>{ const x=v[0]-c[0], z=v[2]-c[2]; v[0]=c[0]+x*cs-z*sn; v[2]=c[2]+x*sn+z*cs; };
-            for(const key of ['sR','sL','eR','eL','hR','hL']) ruota(V[key]);
-            T.torsioneVista=(T.torsioneVista||0)-giro*(1-GIRO_BACINO_VISTA); T.testaGiro=0; } }
-        braccio(lato,add3(pl,[0,sopra?0.10:-0.09,0]),locale([-0.35,-0.25,1]),locale(sopra?[0.1,-1,0.05]:[0.1,1,0.05]),sopra?0.15:-0.25,1-e);
-        T.pallaInAcqua=1-e; T.rigoreAcqua=pl; return V; }
       if(fight.active&&fight.boa===p&&fight.def){ const q=fight.def, dx=q.x-p.x, dz=q.z-p.z, l=Math.hypot(dx,dz)||1;
         if((dx*p.fx+dz*p.fz)/l<-0.3){
           braccio(lato,add3(V['s'+suff],locale(BOA_ACQUA)),locale([-0.2,-0.6,1]),locale([0.12,-1,0.05]),0.15,1-e);
@@ -744,9 +728,27 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(s,h,[-.10,-.85,s*.65],[.16,-1+.65*spinta,-verso*.92*spinta],.12+.09*spinta,peso);
       }
     }
+    const attesaVolo=preparaPrimaIntenzione(p),rp=ball.raccordoPresa;
+    if(attesaVolo)gestoVista.ultimaPresaVolo=game.time;
+    const presaVolo=hold&&rp&&game.time-rp.t<.045&&Math.abs(game.time-(gestoVista.ultimaPresaVolo??-9))<.055;
+    if(attesaVolo||presaVolo){
+      // La mano intercetta il passaggio sulla propria spalla. Al primo
+      // fotogramma di possesso continua a sostenerlo nello stesso punto.
+      const palla=attesaVolo?ball:rp,dx=palla.x-p.x,dz=palla.z-p.z;
+      const velocita=Math.max(1,Math.hypot(ball.vx,ball.vz));
+      const anticipo=presaVolo?1:ease(clamp(1-Math.hypot(dx,dz)/(velocita*.55),0,1));
+      for(const j of JK)V[j][1]+=.22*anticipo;
+      V.hip[0]+=(V.chest[0]-V.hip[0])*.85*anticipo;
+      T.alzataTiro=anticipo;T.preparaAlVolo=anticipo>0;
+      const s=p.mano==='S'?-1:1,sp=V[s<0?'sL':'sR'],d=Math.hypot(dx,dz)||1;
+      const av=(dx*p.fx+dz*p.fz)/d,fianco=(-dx*p.fz+dz*p.fx)/d;
+      const altezza=clamp(palla.y/VIS-sp[1]-.06,-.24,.57);
+      braccio(s,add3(sp,[.07+.15*av,altezza,.035*s+.16*fianco]),[-.18,.08,s],[av,.40,fianco],-.12,anticipo);
+      braccio(-s,add3(V[s<0?'sR':'sL'],[.20,-.16,-.28*s]),[0,-1,-s],[.1,-1,-.2*s],.18,anticipo);
+    }
     // La posa fisica prepara la destra prima di una presa. Il mancino anticipa
     // invece la palla con la sinistra, la stessa mano che la terrà dopo il tocco.
-    if(!hold&&!p.isGK&&p.mano==='S'&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
+    if(!hold&&!T.preparaAlVolo&&!p.isGK&&p.mano==='S'&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
       const dx=ball.x-p.x, dz=ball.z-p.z, velocita=Math.hypot(ball.vx,ball.vz)||1;
       const peso=ease(clamp(1-Math.hypot(dx,dz)/(velocita*.45),0,1))*(1-e);
       if(peso>0){
@@ -783,7 +785,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const braccioK=finta?gestoFinta.fase:ease(clamp((volo-0.14)/0.86,0,1)), polso=ease(clamp((volo-0.62)/0.38,0,1));
   const rientra=ease(clamp((chiudeV-0.55)/0.45,0,1));
   const base0=finta?-.42*fp.torsione:kind==='shot'||kind==='torsione'?-.84:kind==='beduina'||kind==='rovesciata'?.72:kind==='sciarpa'?-.72:th.tw0;
-  const base1=kind==='shot'?0.48:kind==='torsione'?0.72:th.tw1;
+  const base1=kind==='shot'?0.035:kind==='torsione'?0.72:th.tw1;
   // PASSAGGIO DI LATO (v0.63, foglio a tre lati): verso il compagno il busto gira (di più se il passaggio va dalla parte opposta al
   // braccio, dove prima l'avambraccio passava davanti al viso e la mano finiva sulla faccia), la testa lo guarda e la mano lo segue
   // anche nell'accompagnamento. Le gambe e il bacino restano verso la porta. Solo disegno.
@@ -829,7 +831,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // fianchi, in circa 0,4 s. Solo il corpo disegnato: la palla parte sempre da p.ballW (il raccordo di render.js unisce i due).
   if((kind==='shot'||kind==='torsione')&&a){
     const lontano=clamp((Math.hypot(12.5*p.team.dir-p.x,p.z)-ALZATA_TIRO.da)/ALZATA_TIRO.rampa,0,1);
-    const k=lontano*carica*(1-0.7*chiude), su=ALZATA_TIRO.su*k;
+    const giaAlto=a.primaIntenzione==='sopraSpalla'&&a.t<.22?1-ease(a.t/.22):0;
+    const k=Math.max(giaAlto,lontano*carica*(1-0.7*chiude)),su=ALZATA_TIRO.su*k+.10*giaAlto;
     if(su>0) for(const j of JK) V[j][1]+=su;
     T.alzataTiro=k;      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
@@ -875,13 +878,11 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     // una pesca già cominciata continua anche se la carica del giocatore diventa un gesto (tocco breve di TIRO)
     const inCorso=p.pesca&&game.time-p.pesca.t0<p.pesca.D*1.35;
     if(!inCorso) p.pesca=gestoId&&kind!=='colonnello'&&kind!=='schizzo'&&hold&&(p.davantiVista||0)>0.5&&p.pallaDavantiLocale
-      ? { t0:game.time, D:a?Math.min(PESCA.durata,0.8*Math.max(0.05,a.wind)):PESCA.durata, Pl:p.pallaDavantiLocale.slice(),
-        rigore:game.penalty===p, sotto:game.penalty===p&&!abitudine(p.scheda,'rigore',RIGORE_VISTA.sopra) } : null; }
+      ? { t0:game.time, D:a?Math.min(PESCA.durata,0.8*Math.max(0.05,a.wind)):PESCA.durata, Pl:p.pallaDavantiLocale.slice() } : null; }
   if(p.pesca){
-    // v0.88: nel rigore la palla sale da dietro fino al braccio caricato in un solo movimento (con la mano già sotto si parte dalla salita)
-    const pe=p.pesca, u0=(game.time-pe.t0)/pe.D, u=pe.sotto&&u0<1?PESCA.sotto+u0*(1-PESCA.sotto):u0;
+    const pe=p.pesca, u=(game.time-pe.t0)/pe.D;
     if(u<1.35&&hold){
-      const sopra=add3(pe.Pl,[-0.03,0.07,0.03*lato]), sotto=add3(pe.Pl,[-0.07,-0.05,0.04*lato]), su=pe.rigore?mano.slice():add3(V['s'+suff],locale(PESCA.spalla));
+      const sopra=add3(pe.Pl,[-0.03,0.07,0.03*lato]), sotto=add3(pe.Pl,[-0.07,-0.05,0.04*lato]), su=add3(V['s'+suff],locale(PESCA.spalla));
       const giu=[0.3,-1,0], palmoSu=[0.2,1,0.1*lato];
       let h, nn;
       if(u<PESCA.arriva){ h=sopra; nn=giu; }
@@ -978,7 +979,7 @@ export function updateRig(p,dt,t){
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
   const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt,atto),T,t,dt);
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
-  const Jv=parataCondivisa?vista:raccordaGestoVista(gestoVista,vista,T);
+  const Jv=parataCondivisa||T.gestoRigore?vista:raccordaGestoVista(gestoVista,vista,T);
   // BRACCIA SENZA SCATTI (v0.56, Ale: «i passaggi sembrano calamitati»): le pose aggiunte solo nel disegno (palla protetta, palla in
   // acqua del centroboa, accompagnamento) cambiavano di colpo quando cambiava la situazione, e la palla in mano saltava fino a
   // 1,4 m in un fotogramma subito dopo la presa. Gomiti e mani disegnati seguono la posa con un breve smussamento (più rapido
@@ -992,7 +993,7 @@ export function updateRig(p,dt,t){
   { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
   if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
-    const stile=atto?.kind==='fake'?(atto.stileFinta||stileFinta(p.scheda)):p.charging&&!p.act?stileFinta(p.scheda):null;
+    const stile=T.gestoRigore?null:atto?.kind==='fake'?(atto.stileFinta||stileFinta(p.scheda)):p.charging&&!p.act?stileFinta(p.scheda):null;
     if(stile==='polsoTeso'||stile==='polso'){
       const gx=goalX(p.team),mira=atto?.aim;
       const gz=mira&&Math.abs(mira[0]-gx)<.05?clamp(mira[1],-GW,GW):0;

@@ -2,7 +2,7 @@ import { miraComandoZ } from './tiro-comando.js';
 // ================= CICLO DI GIOCO =================
 import { bip, whistle } from './audio.js';
 import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
-import { DIFF, GW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
+import { DIFF, GW, HL, HW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
 import { movePlayer, separate, updateBall } from './fisica.js';
 import { annuncia } from './cronaca.js';
 import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, closestTo, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
@@ -12,6 +12,7 @@ import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -58,6 +59,38 @@ function attraversaVarco(p,dt){
   return true;
 }
 
+function aggiornaRimessaLaterale(r,dt){
+  r.attesa+=dt;
+  if(!r.battitore||r.battitore.excluded||r.battitore.uscendo){
+    r.battitore=scegliBattitore(r.squadra,ball);r.raccolta=false;
+  }
+  if(!r.raccolta)updateBall(dt);
+  // Chi ha perso palla ha tempo di rientrare tra il proprio uomo e la porta.
+  // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
+  const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
+  for(const p of allPlayers){
+    if(p===r.battitore)continue;
+    if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
+    if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
+    if(p.excluded){const tg=obiettivoEspulso(p);if(tg)muoviVerso(p,tg,dt);continue;}
+    if(attraversaVarco(p,dt))continue;
+    if(p.team!==r.squadra&&!p.isGK){
+      const a=uomoDi(p),gx=goalX(r.squadra);
+      if(a&&!a.excluded){
+        const d=Math.hypot(gx-a.x,a.z)||1;
+        muoviVerso(p,{x:clamp(a.x+(gx-a.x)/d,-HL+.5,HL-.5),z:clamp(a.z-a.z/d,-HW+1,HW-1),nuota:true},dt);
+        continue;
+      }
+    }
+    movePlayer(p,0,0,false,dt);
+  }
+  separate(null,dt);
+  return recuperaPallaFuori(r,ball,dt,(p,meta)=>{
+    if(manuale(p))movePlayer(p,inp.x,inp.z,inp.sprint,dt);
+    else muoviVerso(p,{x:meta.x,z:meta.z,deciso:true},dt);
+  });
+}
+
 function aggiornaMovimentiSuFallo(dt){
   const fermi=new Set(game.fermoFallo);
   aggiornaGiocoFermo(dt,false,game.fermoFallo);
@@ -92,7 +125,7 @@ function aggiornaMovimentiSuFallo(dt){
     tg=obiettivoRientro(p)||tg;
     if(tg)muoviVerso(p,tg,dt);else movePlayer(p,0,0,false,dt);
   }
-  separate(fermi);
+  separate(fermi,dt);
 }
 
 export function aggiornaRigoriFinali(dt){
@@ -156,12 +189,14 @@ export function update(dt){
     return;
   }
   if(game.state==='stop'){
-    if(game.fermoFallo?.length)aggiornaMovimentiSuFallo(dt);else aggiornaGiocoFermo(dt);
+    const rimessa=game.rimessaLaterale;
+    const pronta=rimessa?aggiornaRimessaLaterale(rimessa,dt):true;
+    if(!rimessa){if(game.fermoFallo?.length)aggiornaMovimentiSuFallo(dt);else aggiornaGiocoFermo(dt);}
     if(ball.inRete) updateRecuperi(dt);
     aggiornaPanchina(dt,!!game.cambiLiberi);      // dopo un gol o nel time-out i cambi si fanno subito; su un fallo il cambio volante continua
-    if(ball.state==='dead') updateBall(dt);
-    game.timer-=dt;
-    if(game.timer<=0){ const f=game.after; game.after=null; game.fermoFallo=null; game.state='play'; game.cambiLiberi=false; if(f) f(); }
+    if(!rimessa&&ball.state==='dead')updateBall(dt);
+    game.timer=Math.max(0,game.timer-dt);
+    if(game.timer<=0&&pronta){ const f=game.after; game.after=null; game.rimessaLaterale=null; game.fermoFallo=null; game.state='play'; game.cambiLiberi=false; if(f) f(); }
     return;
   }
   // --- gioco attivo ---
@@ -278,7 +313,7 @@ export function update(dt){
       if(game.state!=='play') return;
     }
   }
-  separate();
+  separate(null,dt);
   updateFight(dt);
   aggiornaEmergenza(teams[0]);      // v1.17: tasto della difesa di emergenza quando il centroboa passa davanti (solo lettura)
   if(game.state!=='play') return;

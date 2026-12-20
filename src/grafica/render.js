@@ -16,7 +16,7 @@ import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
 import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} from './ambiente-animato.js';
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
-import {inquadraArbitro} from './inquadratura-arbitro.js';
+import {inseguiTV} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
 import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
@@ -163,12 +163,12 @@ export function render(dt,now){
 function applicaCamera(dt,arcade,AR){
   const visuale=game.state==='menu'?'tv':preferenzeCamera.visuale;
   // Mantiene pronto il ritorno alla TV anche durante il mirino del rigore.
-  const ripartenza=game.state!=='menu' && Math.abs(ball.x)<HL-9.2 ? 1 : 0;
+  const ripartenza=game.state==='menu'?0:clamp(1-Math.abs(ball.x)/6,0,1);
   camLargo+=(ripartenza-camLargo)*Math.min(1,dt*(ripartenza>camLargo?1.6:0.9));
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
 
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,
-    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro,touch:TOUCH});
+  const piccolo=Math.min(innerWidth,innerHeight)<520;
+  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,piccolo,segnale:mostraArbitro});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -180,20 +180,20 @@ function applicaCamera(dt,arcade,AR){
     camPos.lerp(_cv.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato),taglio?1:Math.min(1,dt*5));
     camLook.lerp(_cv.set(AR.gx,RIGORE_VISTA.guarda,0),taglio?1:Math.min(1,dt*5));
     fovVoluta=RIGORE_VISTA.fov*(camera.aspect<1?1.9:1); kFov=taglio?1:Math.min(1,dt*5);
-  } else if(quadro){
-    const raccordaTV=visuale==='tv'&&!taglio;
-    camPos.lerp(_cv.fromArray(quadro.pos),raccordaTV?Math.min(1,dt*2.5):1);
-    camLook.lerp(_cv.fromArray(quadro.look),raccordaTV?Math.min(1,dt*3):1);
-    fovVoluta=quadro.fov; kFov=raccordaTV?Math.min(1,dt*2.5):1;
   } else {
-    fovVoluta=applicaTV(dt,taglio);
-    kFov=taglio?1:Math.min(1,dt*2.5);
+    const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,
+      scatto:game.scattando||game.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
+    // Stesso raccordo per punto guardato e posizione; evita una rotazione
+    // momentanea all'entrata in attacco e al recupero dell'altra squadra.
+    const k=visuale==='tv'&&!taglio?-Math.expm1(-dt*3):1;
+    camPos.lerp(_cv.fromArray(q.pos),k);camLook.lerp(_cv.fromArray(q.look),k);
+    fovVoluta=q.fov;kFov=k;
   }
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
   if(fasciaTouch&&camera.aspect>1&&innerHeight<520&&!arcade&&!game.scattando&&
-      game.state!=='menu'&&game.state!=='countdown'&&game.possTeam&&
+      game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&
       (visuale==='tv'||visuale==='regia')){
     const peso=visuale==='tv'?1:Math.cos(regiaPartita.angolo)**2;
     liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,peso);
@@ -201,24 +201,4 @@ function applicaCamera(dt,arcade,AR){
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }
   camera.updateMatrixWorld();
-}
-
-function applicaTV(dt,taglio){
-  const portrait=camera.aspect<1;
-  // Larghezza dell'inquadratura: schermo piccolo (telefono: più larga, soprattutto in verticale dove il campo
-  // era tagliato) × momento di gioco: nelle ripartenze (sprint iniziale, controfughe, palla lontana dalle porte) si allarga da
-  // sola per far vedere chi sale e chi rientra, nell'attacco schierato torna stretta
-  const piccolo=Math.min(innerWidth,innerHeight)<520;
-  const k=(piccolo?(portrait?1.22:1.1):1)*(1+(portrait?0.3:0.22)*camLargo);
-  // su telefono in orizzontale l'azione va tenuta nella fascia libera tra joystick (a sinistra) e pulsanti (a destra):
-  // vicino alla porta di destra la telecamera avanza di più, così porta e tiratori non finiscono sotto i pulsanti
-  const fx = TOUCH&&!portrait ? clamp(ball.x*0.9+clamp(ball.x,0,HL)*0.12,-HL+4,HL-1.5) : clamp(ball.x*0.85,-HL+4,HL-4);
-  // Vista televisiva: il punto guardato segue l'azione, mentre la
-  // posizione resta un po' verso il centro. Alle porte nasce così una
-  // diagonale speculare, con orizzonte stabile e senza cambi di modalità.
-  const far=(portrait?1.9:1)*k, sz=ball.z*0.45/k;
-  const quadro=inquadraArbitro({far,fx,sz,ballX:ball.x,ballZ:ball.z,ballY:ball.y,ampiezza:mostraArbitro,portrait});
-  camPos.lerp(_cv.set(fx*0.65,quadro.cameraY,11.7*far+sz),taglio?1:Math.min(1,dt*2.5));
-  camLook.lerp(_cv.set(fx,quadro.lookY,1.9*far+sz),taglio?1:Math.min(1,dt*3));
-  return quadro.fov;
 }

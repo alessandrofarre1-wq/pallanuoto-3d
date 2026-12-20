@@ -9,7 +9,7 @@ import { fintaDi } from './finte.js';
 import { TIRO_COMANDO, miraComandoZ } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
-import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
+import { avviaTiroAlVolo, diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
@@ -239,7 +239,7 @@ export function humanControl(p,dt){
       return; }
     if(lob&&!p.isGK){ pendingQuick=null; palombella(p,aimZ); return; }
     // tiro al volo: TIRO tenuto premuto mentre il passaggio era in volo → si tira appena arriva la palla
-    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; startAct(p,shotKind(p),0.03,()=>doShoot(p,0.62,false,aimZ,{volo:true}),null,miraComandoZ(aimZ)); return; }
+    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; avviaTiroAlVolo(p,.62,aimZ,miraComandoZ(aimZ)); return; }
     p.voloPronto=false;
 
   } else {

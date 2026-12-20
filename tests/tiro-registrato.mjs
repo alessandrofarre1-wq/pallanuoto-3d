@@ -145,20 +145,27 @@ function campionaMira(lato,dir,kind,scelta,rilascio=null){
   }
   p.charging=false;p.act=atto;
  }
- for(let ms=0;ms<=540;ms+=10){
+ for(let ms=0;ms<=840;ms+=10){
   // In partita muoviCorpo ricostruisce la posa procedurale prima di Plask.
   C.tiroRegistrato.nodi.forEach((n,i)=>n.osso.quaternion.copy(base[i]));C.ossa.bacino.position.copy(radice);
   atto.t=ms/1000;atto.done=atto.t>=atto.wind+atto.frusta-1e-8;
   if(atto.done&&rilascio!=null)atto.latoRilascioZ=rilascio;
+  if(atto.t>=atto.wind+atto.frusta+.36)p.act=null;
   J.sR=[0,.45,.2];J.sL=[0,.45,-.2];
   applicaTiroRegistrato(R,p,T,J,{gameTime:atto.t,hold:!atto.done,carica:1,caricaIngresso:1},.01);
-  campioni.push({dal:ms-Math.round(1000*(atto.wind+atto.frusta)),polso:point(mano),mano:world(mano).normalize(),dito:world(indice).normalize()});
+  const linea=point(C.ossa.bracD).sub(point(C.ossa.bracS));
+  campioni.push({spalle:Math.atan2(linea.x*dir,linea.z*dir)*deg,dal:ms-Math.round(1000*(atto.wind+atto.frusta)),polso:point(mano),mano:world(mano).normalize(),dito:world(indice).normalize()});
  }
  return campioni;
 }
 let massimoMira=0,mezzaMira=0,passoMira=0;
 for(const lato of ['D','S'])for(const dir of [1,-1])for(const kind of ['shot','polso','torsione']){
  const senza=campionaMira(lato,dir,kind,null),centro=campionaMira(lato,dir,kind,0);
+ if(kind==='shot') {
+  const chiusura=senza.filter(f=>f.dal>=0);
+  assert.ok(chiusura.every(f=>Math.abs(f.spalle)<5),'dopo il lancio le spalle sono rivolte alla porta '+lato+'/'+dir);
+  assert.ok(chiusura.slice(1).every((f,i)=>Math.abs(f.spalle-chiusura[i].spalle)<1.5),'il ritorno al sostegno in acqua continua dallo stesso asse');
+ }
  for(const mira of [-1,-.5,.5,1]){
   const mire=campionaMira(lato,dir,kind,mira),ampiezza=5.5*Math.abs(mira);let prima=0;
   for(let i=0;i<mire.length;i++){

@@ -4,6 +4,7 @@ import { registraIntercetto } from './statistiche.js';
 import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, LARGHEZZA_POZZETTO, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
+import { P as VASCA } from './fisica-palla/parametri.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
 import { avanzaTentativoPortiere, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
@@ -13,11 +14,11 @@ import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
 import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
 import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
-import { diSchiena, shotKind } from './tiri.js';
+import { diSchiena, preparaPrimaIntenzione, shotKind } from './tiri.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CON_PALLA, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -54,7 +55,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const hm=ball.holder, muroOra=!p.isGK&&hm&&hm.team!==p.team&&Math.hypot(hm.x-p.x,hm.z-p.z)<2&&(hm.charging||(hm.act&&!hm.act.done&&hm.act.kind!=='pass'&&hm.act.kind!=='fake'));
   const gesto=p.charging||(p.act&&!p.act.done&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')||muroOra;
   // chi sta per ricevere un passaggio si alza un attimo prima che la palla arrivi (e continua a scivolare)
-  const riceve=ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
+  const primaIntenzione=preparaPrimaIntenzione(p);
+  const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
   // inversione: per tornare indietro non si fa una curva a U distesi, ci si alza, si gira sul posto e si riparte
   const cosGiro=swimming?(p.fx*dx+p.fz*dz)/mag:1;
   if(swimming&&!p.isGK&&!lunging){ if(cosGiro<-0.25) p.perno=true; else if(cosGiro>0.45) p.perno=false; } else p.perno=false;
@@ -67,7 +69,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // La chiusura mantiene la mira durante la remata e il tiro preparato. Chi riparte a nuoto riprende subito il fronte.
   const staFintando=hold&&p.act?.kind==='fake'&&(!p.act.done||p.charging||p.act.combo||!swimming);
   const passaFronte=gestoAttivo&&p.act.kind==='pass'&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
-  const riceveFronte=riceve&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
+  const riceveFronte=riceve&&!p.isGK&&(primaIntenzione||p!==centroAttacco(p.team))&&Math.abs(goalX(p.team)-p.x)<10;
   if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
@@ -99,7 +101,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   p.oriz=clamp((p.oriz||0)+clamp(deltaAssetto,-dt/ALZATA,dt/(ALZATA+0.1)),0,1);
   // da verticale si riparte subito, ma finché il corpo non è disteso non si spinge a piena forza
   if(swimming) base*=0.62+0.38*p.oriz;
-  if(game.time<p.stunUntil) base*=0.15;
+  const stordito=game.time+(game.rimessaLaterale?.attesa||0)<p.stunUntil;
+  if(stordito)base*=0.15;
   p.contactT=(p.contactT||0)-dt;
   if(p.contactT>0) base*=0.55;                       // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
@@ -120,7 +123,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(!moving) ritmo=0.8+0.6*(1-p.oriz);
   else if(sp>0.3 && (p.vx*dx+p.vz*dz)<-0.3*sp*mag) ritmo=2.4;
   else ritmo=tsp>sp?1.5:1.25;
-  if(game.time<p.stunUntil||p.contactT>0) ritmo=Math.max(ritmo,2.6);
+  if(stordito||p.contactT>0) ritmo=Math.max(ritmo,2.6);
   if(p.isGK) ritmo=Math.max(ritmo,2.2);            // il portiere si muove di gambe, a scatti brevi
   // L'esponenziale e l'integrale dello spostamento mantengono la stessa frenata a 30, 60 e 120 Hz.
   const a=nuotoDiretto?1-Math.exp(-dt*ritmo):Math.min(1,dt*ritmo),vx0=p.vx,vz0=p.vz;
@@ -134,7 +137,10 @@ export function movePlayer(p,dx,dz,sprint,dt){
   p.x+=nuotoDiretto?tvx*dt+(vx0-tvx)*a/ritmo:p.vx*dt;
   p.z+=nuotoDiretto?tvz*dt+(vz0-tvz)*a/ritmo:p.vz*dt;
   // l'espulso nuota fino al pozzetto, fuori dal campo di gioco (sezione 6): può uscire dalle corde fino al bordo della vasca
-  if(p.excluded||p.rientro?.varco){
+  if(game.state==='stop'&&game.rimessaLaterale?.battitore===p){
+    p.x=clamp(p.x,-VASCA.vascaX+.25,VASCA.vascaX-.25);
+    p.z=clamp(p.z,-VASCA.vascaZ+.25,VASCA.vascaZ-.25);
+  }else if(p.excluded||p.rientro?.varco){
     p.x=clamp(p.x,-HL-LARGHEZZA_POZZETTO,HL+LARGHEZZA_POZZETTO);
     p.z=clamp(p.z,-HW-1.6,HW-.25);
   }else{
@@ -167,19 +173,32 @@ export function movePlayer(p,dx,dz,sprint,dt){
   }
   p.fx=Math.cos(na); p.fz=Math.sin(na);
 }
-export function separate(fermi=null){
+// Appoggio in acqua. Una forte sovrapposizione può coinvolgere più corpi
+// nella stessa remata: il limite di spostamento è per atleta e fotogramma.
+const margineContatto=[];
+export function separate(fermi=null,dt=1/60){
   const ps=allPlayers.filter(active);
+  for(let i=0;i<ps.length;i++)margineContatto[i]=PASSO_CONTATTO*Math.max(0,dt);
   for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
     // distanza minima tra due corpi: tra avversari c'è contatto, tra compagni un po' di spazio in più (meno ammassi)
     const a=ps[i], b=ps[j], opp=a.team!==b.team, R=opp?0.8:0.75;
     const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz);
-    if(d>=R||d<0.0001) continue;
+    if(d>=R) continue;
     const fa=fermi?.has(a),fb=fermi?.has(b);if(fa&&fb)continue;
     // v1.19 (LOTTA_FORZA): tra il centroboa e il suo marcatore il più forte cede meno posizione nel contatto (prima metà e metà)
     const duello=opp&&fight.active&&fight.forza?(fight.boa===a&&fight.def===b?1:fight.boa===b&&fight.def===a?-1:0):0;
     const quota=duello?0.5*(1-LOTTA_FORZA.posizione*fight.forza*duello):0.5;
-    const nx=dx/d, nz=dz/d, pa=fb?R-d:(R-d)*quota, pb=fa?R-d:(R-d)*(1-quota);
-    if(!fa){a.x-=nx*pa; a.z-=nz*pa;}if(!fb){b.x+=nx*pb;b.z+=nz*pb;}
+    const quotaA=fa?0:fb?1:quota,quotaB=1-quotaA;
+    let spazio=R-d;
+    if(quotaA>0)spazio=Math.min(spazio,margineContatto[i]/quotaA);
+    if(quotaB>0)spazio=Math.min(spazio,margineContatto[j]/quotaB);
+    const pa=spazio*quotaA,pb=spazio*quotaB;
+    // Se i centri coincidono non esiste ancora una normale geometrica.
+    // Il fronte di chi arriva dà una direzione coerente anche da fermi.
+    const nx=d>1e-8?dx/d:a.fx,nz=d>1e-8?dz/d:a.fz;
+    a.x-=nx*pa;a.z-=nz*pa;b.x+=nx*pb;b.z+=nz*pb;
+    margineContatto[i]=Math.max(0,margineContatto[i]-pa);
+    margineContatto[j]=Math.max(0,margineContatto[j]-pb);
     if(opp){   // un avversario davanti fa resistenza: si perde la velocità verso di lui e si deve girargli attorno
       // chi ha la palla e nuota dritto addosso al difensore fa fallo in attacco (sfondamento); si decide una volta per contatto
       if(game.state==='play'&&(ball.holder===a||ball.holder===b)&&!(fight.active&&(fight.boa===a||fight.boa===b))){
@@ -494,7 +513,22 @@ export function updateBall(dt){
         // faceva saltare la palla disegnata di circa un metro verso la mano. Il passaggio che passa più lontano non si
         // ferma: va avanti, cade in acqua e diventa una palla vagante
         if(ball.kind==='pass' && p===ball.target && ball.flightT>0.15 && ball.y<PRESA.alto && distSegmento(p.x,p.z,px,pz,ball.x,ball.z)<(p.isGK?PRESA.portiere:PRESA.raggio)){
-          ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
+          // Su un tiro preparato il passaggio deve arrivare al lato della
+          // mano. La normale presa a 55 cm dal corpo, sull'altro fianco,
+          // poteva anticipare di due o tre fotogrammi l'arrivo al tiratore.
+          let frazione=1;
+          if(preparaPrimaIntenzione(p)){
+            const lato=p.mano==='S'?-1:1,dx=p.x+.09*p.fx-.13*p.fz*lato-ball.x,dz=p.z+.09*p.fz+.13*p.fx*lato-ball.z;
+            const passo=Math.hypot(ball.x-px,ball.z-pz);
+            if(passo>.001){
+              const ancora=(dx*(ball.x-px)+dz*(ball.z-pz))/passo-.15;
+              if(ancora>0)continue;
+              // Il contatto può cadere tra due frame: il pallone non deve
+              // oltrepassare il palmo e tornargli indietro al frame seguente.
+              frazione=clamp(1+ancora/passo,0,1);
+            }
+          }
+          ball.raccordoPresa={x:px+(ball.x-px)*frazione,y:py+(ball.y-py)*frazione,z:pz+(ball.z-pz)*frazione,t:game.time};
           const ab=ball.anticipoBattuto; giveBall(p); if(ab) anticipoBattuto(ab,p); return; }
         // v1.34 (RESPINTA): la respinta in volo (portiere, legni, muro) si prende quando passa a portata di mano, da tutte e due le
         // squadre; prima la poteva prendere solo la difesa (intercetto) e l'attacco doveva aspettare che cadesse in acqua

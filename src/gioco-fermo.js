@@ -4,12 +4,13 @@ import { allPlayers, game } from './stato.js';
 
 // Sul fallo si arresta solo chi è nella lista del fischio (dalla v1.06 la vittima; prima anche l'autore, che ora si allontana);
 // gli altri possono riposizionarsi.
-export const puoMuoversiSuFallo=p=>game.state==='stop'&&!!game.fermoFallo?.length&&!game.fermoFallo.includes(p);
+export const puoMuoversiSuFallo=p=>game.state==='stop'&&(!!game.rimessaLaterale||!!game.fermoFallo?.length&&!game.fermoFallo.includes(p));
 
-export function aggiornaGiocoFermo(dt=0,istantaneo=false,giocatori=allPlayers){
+export function aggiornaGiocoFermo(dt=0,istantaneo=false,giocatori=allPlayers,conservaMoto=false){
   const alzata=Math.max(0,dt)/ALZATA;
   for(const p of giocatori){
-    p.vx=p.vz=0; p.sprinting=false; p.perno=false; p.lunge=0;
+    if(!conservaMoto){p.vx=p.vz=0;p.sprinting=false;p.perno=false;}
+    p.lunge=0;
     p.charging=false; p.chargeT=0;
     // Un gesto ancora da rilasciare non può sopravvivere al fischio e partire alla ripresa.
     // Quelli già rilasciati conservano invece la chiusura, senza richiamarne la callback.

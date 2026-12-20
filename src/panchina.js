@@ -144,7 +144,7 @@ export function aggiornaPanchina(dt, liberi = false) {
       const r = t.coda[0], valido = t.players.includes(r.esce) && !r.entra.inAcqua && !r.entra.fuori;
       if (!valido || (r.esce.excluded && r.esce.pf >= 3)) t.coda.shift();
       else if (r.esce.excluded) { if (r.esce.alPozzetto) { t.coda.shift(); cambioPozzetto(t, r.esce, r.entra); } }      // aspetta che arrivi al pozzetto
-      else if (!r.attesa || liberi || momentoUtile(t, r.esce)) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
+      else if (r.esce!==game.rimessaLaterale?.battitore && (!r.attesa || liberi || momentoUtile(t, r.esce))) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
     }
     const C = t.cambio; if (!C) continue;
     const c = comparse[t.idx], p = C.esce, Z = zonaCambi(t);
@@ -153,7 +153,7 @@ export function aggiornaPanchina(dt, liberi = false) {
       continue;
     }
     if (p.excluded) { annullaCambio(t); continue; }
-    if (liberi && C.fase === 'esce') { scambia(t, p, C.entra); annullaCambio(t); continue; }
+    if (liberi && (C.fase === 'esce' || C.fase === 'cinque')) { scambia(t, p, C.entra); annullaCambio(t); continue; }
     if (C.fase === 'esce') {
       const pronto = vaVerso(c, { x: Z.x - t.dir * 0.5, z: Z.z }, dt);
       if (pronto && ball.holder !== p && dist(p, { x: Z.x, z: Z.z }) < 0.9) { C.fase = 'cinque'; C.t0 = game.time; p.cinqueUntil = c.cinqueUntil = game.time + PANCHINA.cinque; c.fx = t.dir; c.fz = 0; }
