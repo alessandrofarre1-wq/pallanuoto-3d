@@ -6,7 +6,7 @@ import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
-import { pianoAttacco } from './ritmo-attacco.js';
+import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
@@ -237,8 +237,9 @@ export function aggiornaSchemi(t){
     const lato=h.z*t.dir>0?5:4, q=occupanteAttacco(t,lato);
     if(q&&q!==h&&q!==ctrl&&!q.excluded&&!q.uscendo&&dist(h,q)>=3&&startCut(q,true)){ segnaSchema(t); st.next=game.time+ENTRATA.ogni; return; }
   }
+  // v1.41 (GIRO_PALLA): l'entrata automatica parte dopo il giro di palla, quando la difesa si è spostata
   if(t.entrataAzione||t.rotazioneCentro||game.time<(t.entrataDopo||0)||!st.entrata||!paritaPiena(t)||!h||h.team!==t||h.isGK||!p||p===h||p===ctrl||p.excluded||p.uscendo||p.cut||game.time<st.next||
-    Math.abs(goalX(t)-h.x)>8.5||dist(h,p)<3||t.players.some(q=>q.cut)) return;
+    Math.abs(goalX(t)-h.x)>8.5||dist(h,p)<3||t.players.some(q=>q.cut)||!giroCompiuto(t)) return;
   // Entrare dietro il difensore che si è abbassato o quando il lato opposto tiene la palla.
   const def=other(t).players.find(q=>!q.excluded&&!q.isGK&&uomoDi(q)===p);
   const spazio=!def||Math.abs(goalX(t)-def.x)<Math.abs(goalX(t)-p.x)-0.6||Math.sign(h.z)!==Math.sign(p.z);

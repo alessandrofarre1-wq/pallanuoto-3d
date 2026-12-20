@@ -10,7 +10,7 @@ import { elevazione } from './tiri.js';
 import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
-import { apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
+import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
 import { accentoGol, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
@@ -310,7 +310,11 @@ export function setupPenalty(t,tiratore){    // tiro dai 5 metri
   aMezzo.sort((a,b)=>a.z-b.z).forEach((q,k)=>metti(q,-t.dir*R.meta,corsia(k)));
   dMezzo.sort((a,b)=>a.z-b.z).forEach((q,k)=>metti(q,-t.dir*R.meta,corsia(k)+0.8));
   ball.daTiro=false;
+  // v1.41: il tiro di rigore non è una nuova azione (l'azione che lo ha procurato è già chiusa con l'esito «rigore»); prima giveBall
+  // ne apriva una di 1,8 s, in parità, che contava come azione in più e come gol o tiro sbagliato della parità
+  const aperta=azioneAperta();
   giveBall(s); game.possTeam=t; game.penalty=s; game.penT=0; s.fermoRigore=0;
+  if(!aperta) annullaAzione();
   // v1.18: il rigore della squadra di Ale si gioca con il mirino e l'avviso lo dà rigore-arcade.js
   if(t.human) setCtrl(s);
 }

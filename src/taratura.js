@@ -220,6 +220,17 @@ export const SCATTI={ ripartenza:0, spazio:3, rientro:0 };
 // fianco (palla in acqua davanti al centroboa, poi lotta): prima la palla gli arrivava quasi solo da libero o con il marcatore
 // davanti, e lui si girava e tirava.
 export const CENTRO_ATTESA={ da:3, a:9, ingresso:1.2 };
+// GIRO_PALLA (v1.41, Ale 19/12: «attacco più paziente però ci deve essere circolazione di palla e non che un giocatore si tiene la palla
+// per 10 secondi e poi la passa. Il punto è far circolare la palla per aprire gli spazi»; sonda `strumenti/sonda-parita.mjs`, 6 partite
+// ITA–HUN, v1.40: azioni in parità di 13,9 s contro circa 21 s nelle partite vere, Mondiali 2009; 0,8 cambi di lato e 5,6 passaggi per
+// azione). Nell'attacco schierato del computer in parità il giro è compiuto dopo «passaggi» passaggi tra giocatori di movimento e
+// «cambi» cambi di lato della palla (oltre «lato» m dal centro del campo), oppure dopo «secondi» d'azione, oppure agli ultimi «chiusura»
+// secondi del possesso. Durante il giro: «verso» = vantaggio del passaggio dall'altra parte o che continua il giro; il centroboa servito
+// di spalle riapre fuori dopo «boaScarico» s (dentro e fuori, senza beduina né girata; servito dopo una finta conclude come prima); la
+// lotta al centro resta a LOTTA_FASE.minimo e l'entrata automatica aspetta. Dopo il giro la lotta arriva al pieno in «lotta» s.
+// Sonda, 6 partite, variante più vicina: azioni in parità 13,9 → 14,5-15,0 s, passaggi per azione 5,3 → 6,4-6,7, cambi di lato
+// 1,5 → 1,8-1,9. Stime da partite viste, senza fonte numerica.
+export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9, verso:1, boaScarico:1, lotta:8 };
 // CENTROBOA CON LA PALLA (v0.81, Ale: «poche beduine e pochi passaggi al centroboa»). Studio su 11 partite d'élite maschili (7 di
 // campionato italiano, 4 di Champions League; «Elite water polo: a technical and tactical analysis of the centre forward role»): delle
 // azioni del centroboa, gol 6,7%, tiro senza gol 7,2%, espulsione procurata 41,4%, fallo in attacco 17,9%, palla rubata 16,6%,

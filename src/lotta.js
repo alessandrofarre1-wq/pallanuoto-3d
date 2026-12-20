@@ -11,9 +11,9 @@ import { ball, ctrl, fight, game, goalX, other } from './stato.js';
 import { bestPassTarget, elevazione } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
 import { centroAttacco, specialistaBoa } from './entrate.js';
-import { pianoAttacco } from './ritmo-attacco.js';
+import { fineGiro, pianoAttacco } from './ritmo-attacco.js';
 import { azioneAperta, chiudiAzione } from './statistiche.js';
-import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, GIRO_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
 // FORZA NEL DUELLO (v1.19, LOTTA_FORZA in taratura.js): spinta 0-1 di ciascuno (Forza, peso, equilibrio, specialità) e vantaggio
@@ -63,7 +63,13 @@ const aggressivita=d=>d===ctrl ? (d.aggrT>game.time?1.6:0.35) : (d.team.defPlay=
 // minaccia immediata; la spinta all'indietro del centroboa è fallo in attacco (contro-fallo).
 // LA LOTTA CRESCE CON L'AZIONE (v0.56): nei primi secondi di un'azione in parità la squadra si sta schierando, espulsioni e falli
 // al centro crescono fino al pieno (LOTTA_FASE in taratura.js)
-function faseLotta(t){ const az=azioneAperta(); if(!az||az.t!==t||az.tipo!=='parita') return 1; const e=game.time-az.t0; return clamp(LOTTA_FASE.minimo+(1-LOTTA_FASE.minimo)*(e-LOTTA_FASE.da)/(LOTTA_FASE.a-LOTTA_FASE.da),LOTTA_FASE.minimo,1); }
+// v1.41 (GIRO_PALLA): durante il giro di palla dell'attacco schierato del computer la lotta resta al minimo; dopo il giro cresce fino
+// al pieno in GIRO_PALLA.lotta s, non prima di LOTTA_FASE.da (ritmo-attacco.js fineGiro). Senza giro (squadra di Ale, transizione)
+// resta la rampa di prima
+function faseLotta(t){ const az=azioneAperta(); if(!az||az.t!==t||az.tipo!=='parita') return 1; const e=game.time-az.t0, g=fineGiro(t);
+  if(g==null) return LOTTA_FASE.minimo;
+  const da=Math.max(LOTTA_FASE.da,g), a=g>0?Math.min(LOTTA_FASE.a,da+GIRO_PALLA.lotta):LOTTA_FASE.a;
+  return clamp(LOTTA_FASE.minimo+(1-LOTTA_FASE.minimo)*(e-da)/Math.max(0.1,a-da),LOTTA_FASE.minimo,1); }
 function lottaSenzaPalla(b,d,lettura,dt){
   const h=ball.holder, inArrivo=ball.state==='flight'&&ball.kind==='pass'&&ball.target===b;
   if(!(inArrivo||(h&&h.team===b.team&&h!==b))||dist(b,d)>1.15||game.state!=='play') return;
@@ -132,9 +138,13 @@ export function boaHold(b,d,dt){
   fight.decT-=dt; if(fight.decT>0) return;
   fight.decT=0.45+rnd()*0.4;
   const C=CENTRO_PALLA;
-  if(fight.holdT>C.tiroDa&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
-  if(fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata*(1+F.girata*fz)){ girata(b,d); return; }
-  if(fight.holdT>C.scarico||(v<-0.4&&rnd()<0.5)){ const m=bestPassTarget(b); if(m) aiPass(b,m); }
+  // v1.41 (GIRO_PALLA): durante il giro di palla il centroboa servito di spalle attira la difesa e la riapre fuori (scarico dopo
+  // GIRO_PALLA.boaScarico s), senza beduina né girata; a giro compiuto decide come prima. Servito dopo la finta di un compagno (v1.38,
+  // la spalla che si apre) conclude come prima: è l'occasione che la circolazione ha creato
+  const giro=fineGiro(b.team)==null&&!b.ricevutoDopoFinta;
+  if(!giro&&fight.holdT>C.tiroDa&&rnd()<C.tiro){ b.motivoTiro='centroboa'; aiShoot(b,0.6+rnd()*0.3,false); return; }
+  if(!giro&&fight.holdT>C.girataDa&&v>-0.1&&rnd()<C.girata*(1+F.girata*fz)){ girata(b,d); return; }
+  if(fight.holdT>(giro?GIRO_PALLA.boaScarico:C.scarico)||(v<-0.4&&rnd()<0.5)){ const m=bestPassTarget(b); if(m) aiPass(b,m); }
 }
 function scaricaRipresa(b,dt){
   fight.decT-=dt;if(fight.decT>0)return;

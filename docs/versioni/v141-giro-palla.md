@@ -1,0 +1,8 @@
+# v1.41 — Giro di palla prima del centro
+Ale: «Attacco più paziente però ci deve essere circolazione di palla e non che un giocatore si tiene la palla per 10 secondi e poi la passa». Vale per il computer in parità ad attacco schierato. La squadra di Ale, le ripartenze e le superiorità restano come prima.
+Prima di cercare il centro la palla fa il giro: 5 passaggi con 2 cambi di lato, oppure 18 s, oppure gli ultimi 9 s del possesso. Nel giro si premia il passaggio dall'altra parte o quello che continua nello stesso verso. La palla entra e esce dal centro: il centroboa servito di spalle la riapre fuori dopo 1 s. La lotta resta calma e le entrate automatiche aspettano. Dopo il giro la lotta arriva al pieno in 8 s.
+Restano subito il centroboa libero o fronte porta, le occasioni chiare, il tiro sotto porta, il servizio dopo la finta (v1.38) e il tiro di fine azione. Il tiro di rigore non conta più come azione nuova.
+Numeri (sonda `strumenti/sonda-parita.mjs`, 6 partite, variante più vicina; base v1.40): azioni in parità 13,9 → 14,5-15,0 s (dal vivo 21 s), azioni per squadra 74 → 70-72, passaggi per azione 5,3 → 6,4-6,7.
+Contro il pressing (prova attacco-parita, 2 partite): 150 passaggi, il 10% al centroboa, ping-pong 1-2/4-5 al 30,7%, palla mai tenuta oltre 3,3 s.
+Verifiche locali: lint; 17 prove sull'attacco, 14 su una versione intermedia e le tre corrette (attacco, attacco-parita, azione-dopo-finta) sulla finale. La serie completa gira nella CI.
+Non fatto: per arrivare ai 21 s veri servirebbe rallentare tutto il gioco (per esempio il nuoto), da decidere con Ale. Il tempo di palla in mano scelto una volta per ricezione è stato tolto perché disturbava le prove delle ripartenze.

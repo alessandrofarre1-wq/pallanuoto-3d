@@ -104,7 +104,7 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Punto | Da dove | Versione |
 |---|---|---|
 | Tattica in parità: attacco più paziente, movimenti senza palla, lato debole | proposta aperta | in parte v1.20 (passaggi con uno scopo, portatore che si sblocca, appoggio del compagno); lato debole poi |
-| Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | poi (la v1.20 ha preso l'attacco segnalato da Ale) |
+| Ritmo: troppe azioni e troppo brevi; capire perché, senza abbassare mira, potenza o arbitro | punto 4 della consegna | **in parte v1.41** (giro di palla prima del centro, `sonda-parita`); per arrivare a 21 s servirebbe rallentare tutto il gioco, da decidere con Ale |
 | Giri del fronte della fisica a 630°/s e sfarfallio tra disteso e dritto (37,5 al minuto) | v1.09, cambiano il gioco | poi (la v1.19 ha preso la lotta disegnata) |
 | Dieci uscite dal dorso con la testa che si sposta di 9-18 cm in un fotogramma | v1.09, solo disegno | poi (la v1.19 ha preso la lotta disegnata) |
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |

@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.41 — Giro di palla prima del centro](versioni/v141-giro-palla.md).
+
 - [v1.40 — Il pozzetto dietro la propria linea di fondo](versioni/v140-pozzetto.md).
 
 - [v1.39 — Palla sulla fascia e consegne in pressing](versioni/v139-fascia-pressing.md).
