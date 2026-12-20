@@ -9,6 +9,9 @@ const pose = {
   commosso: {sopracciglia_su_interno:.44, guance_su:.17, mento_su:.30, labbra_strette:.30},
   accenna: {sorriso_d:.30, sorriso_s:.23, guance_su:.28, occhi_stretti:.23, bocca_aperta:.045},
   prepara: {sopracciglia_aggrottate:.41, sopracciglia_giu:.20, occhi_stretti:.32, labbra_strette:.36},
+  serra: {labbra_strette:.78, mento_su:.31, sopracciglia_aggrottate:.64, sopracciglia_giu:.34, occhi_stretti:.27},
+  sfogo: {bocca_aperta:.59, bocca_larga:.16, labbro_su:.23, sopracciglia_aggrottate:.46, sopracciglia_giu:.16, occhi_stretti:.38, guance_su:.17},
+  sollievo: {sorriso_d:.56, sorriso_s:.44, guance_su:.46, occhi_stretti:.23, sopracciglia_su_interno:.18, bocca_aperta:.12},
   espira: {bocca_aperta:.36, sopracciglia_aggrottate:.23, occhi_stretti:.36, guance_su:.09},
   chiama: {bocca_aperta:.46, bocca_larga:.13, sopracciglia_su:.30, guance_su:.07},
   esulta: {bocca_aperta:.50, bocca_larga:.21, sorriso_s:.17, sorriso_d:.22, sopracciglia_su:.42, guance_su:.26},
@@ -20,7 +23,19 @@ const acqua = [[0,'neutra'],[.47,'inspira'],[.76,'prepara'],[.93,'espira'],[1.17
 const pugno = [[0,'neutra'],[.50,'prepara'],[1.08,'esulta'],[1.41,'espira'],[1.78,'accenna'],[2.43,'neutra']];
 const saluto = [[0,'neutra'],[.55,'inspira'],[.97,'accenna'],[1.29,'chiama'],[1.71,'accenna'],[2.36,'neutra']];
 const portiere = [[0,'neutra'],[.58,'inspira'],[1.02,'chiama'],[1.47,'esulta'],[1.90,'espira'],[2.43,'neutra']];
+// Nel pugno alto il polso supera la spalla a ~0,83 s e culmina a 1 s.
+// Nel pugno raccolto le mani restano davanti al torace: il fiato esce più tardi.
+const sfoghi={
+  celebrate_water_throw:{chiavi:[[0,'neutra'],[.60,'serra'],[1.04,'sfogo'],[1.44,'espira'],[1.90,'sollievo'],[2.53,'neutra']],battiti:[1.32]},
+  celebrate_fist_pump_overhead:{chiavi:[[0,'neutra'],[.61,'serra'],[.99,'sfogo'],[1.34,'espira'],[1.75,'sollievo'],[2.05,'accenna'],[2.43,'neutra']],battiti:[1.53]},
+  celebrate_charge_up_fist_pump:{chiavi:[[0,'neutra'],[.70,'serra'],[1.10,'sfogo'],[1.42,'espira'],[1.85,'sollievo'],[2.11,'accenna'],[2.43,'neutra']],battiti:[1.63]},
+};
+// La prima levata invita; nella seconda, più larga, il giocatore chiama
+// davvero gli spalti e poi torna a sorridere mentre riabbassa il braccio.
+const curva=[[0,'neutra'],[.47,'ascolta'],[.68,'inspira'],[.95,'accenna'],[1.24,'inspira'],[1.72,'chiama'],[2.00,'sollievo'],[2.43,'neutra']];
 const gesti = {
+  celebrate_water_throw:{chiavi:[[0,'neutra'],[.54,'inspira'],[.81,'raccoglie'],[1.12,'esulta'],[1.68,'sollievo'],[2.53,'neutra']],battiti:[1.32]},
+  celebrate_lift_crowd:{chiavi:curva,battiti:[1.14]},
   celebrate:{chiavi:saluto, battiti:[1.83]},
   celebrate_point_assist:{chiavi:saluto, battiti:[1.74]},
   celebrate_fist_pump_overhead:{chiavi:pugno, battiti:[.76]},
@@ -56,7 +71,7 @@ function faseSchiaffo(es,t) {
 }
 
 export function mimicaEsultanza(V, nome, es) {
-  const gesto=gesti[nome];
+  const gesto=(es.emozioneGol==='liberatoria'&&sfoghi[nome])||gesti[nome];
   if (!gesto) return false;
   const {peso}=es, tempo=gesto.chiavi===acqua?faseSchiaffo(es,es.tempo):es.tempo;
   const {chiavi,battiti}=gesto;

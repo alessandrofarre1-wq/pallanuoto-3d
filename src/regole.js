@@ -530,14 +530,15 @@ export function callPlay(i){
 export function goalScored(t){
   ball.parataDaRegistrare=null;
   if(serieAttiva()){ concludiRigoreFinale(true,'gol'); return; }
-  t.score++; whistle(0.6); rumble(350,1); registraGol(t,ball); game.cambiLiberi=true;      // dopo un gol i cambi sono liberi
+  t.score++; whistle(0.6); rumble(350,1);
+  const motivoLiberatoria=registraGol(t,ball); game.cambiLiberi=true;      // dopo un gol i cambi sono liberi
   if(ball.shooter&&ball.shooter.team===t&&ball.shooter.scheda) ball.shooter.scheda.gol=(ball.shooter.scheda.gol||0)+1;      // gol del giocatore (panchina)
   // parziale: tre gol subiti di fila fanno chiamare il time-out all'allenatore del computer
   { const sub=other(t); t.parzialeSubito=0; sub.parzialeSubito=(sub.parzialeSubito||0)+1; if(sub.parzialeSubito>=3) sub.vuoleTimeout=true; }
   // Anche l'ultimo passo, con il portiere sulla linea, può contenere l'attraversamento.
   if(ball.inRete&&ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
-  const replayGol=datiGolReplay(t);
-  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol}});
+  const replayGol=datiGolReplay(t,motivoLiberatoria);
+  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol,emozioneGol:replayGol.emozioneGol,motivoLiberatoria}});
   ball.state='dead';      // la palla prosegue fino in fondo alla rete (fisica.js)
   const conceding=other(t);
   deadBall(2.6,()=>{

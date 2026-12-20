@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import dati from './dati/esultanze-v12.js';
 import originali from './dati/esultanze-originali.js';
+import curva from './dati/esultanza-chiama-curva.js';
+import lancioAcqua from './dati/esultanza-lancio-acqua.js';
 function leggiClip(pacchetto){
   const bytes=Uint8Array.from(atob(pacchetto.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
   const valori=new Float32Array(bytes.length/2);
@@ -15,7 +17,9 @@ function leggiClip(pacchetto){
 }
 // Mantiene gli indici v12 e usa la nuova esecuzione per il solo schiaffo.
 const aggiunte=leggiClip(originali), schiaffo=aggiunte.find(c=>c.name==='celebrate_water_slap');
-const clips=[...leggiClip(dati).map(c=>c.name===schiaffo.name?schiaffo:c),...aggiunte.filter(c=>c!==schiaffo)];
+const clips=[...leggiClip(dati).map(c=>c.name===schiaffo.name?schiaffo:c),...aggiunte.filter(c=>c!==schiaffo),...leggiClip(curva),...leggiClip(lancioAcqua)];
+export const INDICE_RICHIAMO_CURVA=clips.findIndex(c=>c.name==='celebrate_lift_crowd');
+export const INDICE_LANCIO_ACQUA=clips.findIndex(c=>c.name==='celebrate_water_throw');
 export const INDICE_SCHIAFFO=clips.indexOf(schiaffo);
 const N=dati.bones.length,STRIDE=N*4;
 // ritardo: reazione al gol; ingresso: dalla posa in acqua alla clip; uscita: se il gol smette di valere per il marcatore (cambio,
@@ -27,8 +31,9 @@ export const NOMI_CLIP_ESULTANZA=Object.freeze(clips.map(c=>c.name));
 // Gli indici del pacchetto v12 comprendono i due portieri. La scelta forzata per numero enumera solo i gesti del marcatore.
 export const ESULTANZE=Object.freeze(NOMI_CLIP_ESULTANZA.filter(nome=>nome.startsWith('celebrate')));
 const gestiGol={
-  decisivo:['celebrate_double_fist_pump','celebrate_listen_crowd','celebrate_bolt_to_di_world','celebrate_heart_taps','celebrate_charge_up_fist_pump'],
-  pareggio:['celebrate_water_slap','celebrate_call_team','celebrate_fist_pump_overhead'],
+  liberatoria:['celebrate_charge_up_fist_pump','celebrate_fist_pump_overhead','celebrate_water_throw'],
+  decisivo:['celebrate_double_fist_pump','celebrate_listen_crowd','celebrate_bolt_to_di_world','celebrate_heart_taps','celebrate_charge_up_fist_pump','celebrate_lift_crowd'],
+  pareggio:['celebrate_water_slap','celebrate_call_team','celebrate_fist_pump_overhead','celebrate_water_throw'],
   ampioVantaggio:['celebrate','celebrate_heart_taps','celebrate_point_assist'],
   ordinario:['celebrate','celebrate_call_team','celebrate_fist_pump_overhead','celebrate_heart_taps','celebrate_point_assist'],
 };
@@ -60,7 +65,7 @@ export const MANI_ESULTANZA=Object.freeze({
   },
   indica:{ Index:[-3,-8,0,4], Thumb:[0.95,0.25,0.18, 0.05,0.50,-0.86, 25,20] },
   chiusura:[14,100],
-  clip:{ celebrate_water_slap:{base:'pala'}, celebrate_double_fist_pump:{sinistra:'destra'}, celebrate_bolt_to_di_world:{sinistra:'destra'}, celebrate_listen_crowd:{destra:'coppa'} },
+  clip:{ celebrate_water_throw:{base:'coppa'}, celebrate_water_slap:{base:'pala'}, celebrate_double_fist_pump:{sinistra:'destra'}, celebrate_bolt_to_di_world:{sinistra:'destra'}, celebrate_listen_crowd:{destra:'coppa'} },
 });
 // punti dei polsi per l'inquadratura: due per fotogramma della clip (30 al secondo) per i 1,8 s del primo piano, più il raccordo
 export const MAX_PUNTI=160;
@@ -73,16 +78,17 @@ const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeA
 // Quale esultanza: un numero fisso dal giocatore (id del database, altrimenti nome e numero) e dal gol della partita, così lo stesso
 // gol rivisto è sempre uguale e due gol dello stesso giocatore di solito sono diversi. window.__esultanza (prove e strumenti):
 // nome o indice della clip.
-export function sceltaEsultanza(p,gol,contestoGol='ordinario',portiere=false){
+export function sceltaEsultanza(p,gol,contestoGol='ordinario',portiere=false,emozioneGol=null){
   if(portiere) return NOMI_CLIP_ESULTANZA.indexOf(contestoGol==='decisivo'?'goalie_save_fist_roar':'goalie_save_arms_wide');
   const forzata=typeof window!=='undefined'?window.__esultanza:null;
   const nomeForzato=Number.isInteger(forzata)?ESULTANZE[forzata]:forzata;
   if(ESULTANZE.includes(nomeForzato))return NOMI_CLIP_ESULTANZA.indexOf(nomeForzato);
   const g=p.scheda,chi=g?.id!=null?'id|'+g.id:String(p.name||'')+'|'+p.num;
-  const gesti=gestiGol[contestoGol]||gestiGol.ordinario;
+  const gesti=emozioneGol==='liberatoria'?gestiGol.liberatoria:(gestiGol[contestoGol]||gestiGol.ordinario);
   // Ogni giocatore comincia da un punto diverso della rotazione. Due reti consecutive
   // dello stesso marcatore, nel medesimo contesto, mostrano sempre due gesti diversi.
-  return NOMI_CLIP_ESULTANZA.indexOf(gesti[(hash(chi)+gol)%gesti.length]);
+  const ordine=contestoGol==='decisivo'||contestoGol==='pareggio'?Math.floor(gol/2):gol;
+  return NOMI_CLIP_ESULTANZA.indexOf(gesti[(hash(chi)+ordine)%gesti.length]);
 }
 function fotogramma(clip,t,out){
   const {valori}=clip;
@@ -98,7 +104,7 @@ function traccia(lista,passo,i0,clip,t){
 // finisce i suoi ultimi `giro` secondi e le due si raccordano, senza salti. u: tempo nella clip; prima: tempo nella ripetizione
 // precedente durante il raccordo (altrimenti null); k: peso di u.
 function tempoClip(clip,t){
-  if(clip===schiaffo)return {u:Math.max(0,Math.min(t,clip.duration)),prima:null,k:1};
+  if(clip===schiaffo||clip.name==='celebrate_water_throw'||clip.name==='celebrate_lift_crowd')return {u:Math.max(0,Math.min(t,clip.duration)),prima:null,k:1};
   const X=ESULTANZA_REGISTRATA.giro,P=clip.duration-X,g=Math.floor(Math.max(0,t)/P),u=Math.max(0,t)-g*P;
   return g>=1&&u<X?{u,prima:u+P,k:ease(u/X)}:{u,prima:null,k:1};
 }
@@ -224,7 +230,11 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;
   const E=ESULTANZA_REGISTRATA,attivo=Number.isFinite(esulta?.tempo);
   if(attivo){
-    if(!s.attivo||s.gol!==esulta.gol){s.clip=sceltaEsultanza(p,esulta.gol,esulta.contestoGol,esulta.portiere);s.gol=esulta.gol; s.colpiAcqua.fill(null); s.palmiPrima.fill(null);}
+    if(!s.attivo||s.gol!==esulta.gol){
+      s.emozioneGol=esulta.portiere?null:esulta.emozioneGol;
+      s.clip=sceltaEsultanza(p,esulta.gol,esulta.contestoGol,esulta.portiere,s.emozioneGol);
+      s.gol=esulta.gol; s.colpiAcqua.fill(null); s.palmiPrima.fill(null);
+    }
     s.tempo=Math.max(0,esulta.tempo-E.ritardo);s.peso=s.daPeso=ease(s.tempo/E.ingresso);s.eta=0;
   }else{s.eta+=Math.max(0,dt);s.peso=s.daPeso*(1-ease(s.eta/E.uscita));}
   s.attivo=attivo;

@@ -36,7 +36,7 @@ function battimani(fase) {
   return fase<.43?morbida(fase/.43):1-morbida((fase-.43)/.57);
 }
 
-export function pesiReazione(tempo, posto, intensa, inUscita, pesi) {
+export function pesiReazione(tempo, posto, intensa, inUscita, pesi, emozioneGol=null) {
   pesi.fill(0);
   const fase=tempo-ritardi[posto];
   if(fase<=0)return;
@@ -53,9 +53,13 @@ export function pesiReazione(tempo, posto, intensa, inUscita, pesi) {
   const salita=morbida(fase/salitaPosto[posto])*(1-ritorno);
   pesi[4]=(1-salita)*seduto;
   if(posto===1){
-    const slancio=morbida((tempo-.48)/.34);
-    const rientro=morbida((tempo-.82)/.62);
-    const pugno=slancio*(1-.89*rientro)*(intensa?1:.56);
+    // Sul gol che scioglie la tensione questo solo compagno trattiene il pugno
+    // presso il petto, espira sullo slancio e recupera. Gli applausi vicini
+    // proseguono ai loro tempi, anche se il primo piano taglia il gesto a metà.
+    const liberatoria=emozioneGol==='liberatoria';
+    const slancio=liberatoria?morbida((tempo-.59)/.30):morbida((tempo-.48)/.34);
+    const rientro=liberatoria?morbida((tempo-1.04)/.50):morbida((tempo-.82)/.62);
+    const pugno=slancio*(1-.89*rientro)*(intensa||liberatoria?1:.56);
     pesi[2]=salita*pugno;
     pesi[3]=salita*(1-pugno);
     return;
@@ -93,9 +97,9 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
     if(!t.rosa){gruppo.posti.fill(null);return;}
     aggiornaSeduti(gruppo.posti,t,comparse[t.idx]);
   }
-  function gol(t,contesto,totale,periodo,comparse) {
+  function gol(t,contesto,totale,periodo,comparse,emozioneGol) {
     leggi(t,comparse);
-    evento={squadra:t,dir:t.dir,codice:t.short,rosa:t.rosa,totale,periodo,da:tempo,
+    evento={squadra:t,dir:t.dir,codice:t.short,rosa:t.rosa,totale,periodo,emozioneGol,da:tempo,
       intensa:contesto==='pareggio'||contesto==='decisivo',posti:gruppi[t.idx].posti.slice()};
   }
   function reazione(info) {
@@ -144,7 +148,7 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
         const n=l.mesh.count++;
         trasformazione.position.set(x,PANCA.suolo+.51*(1-scala),z+.04);
         const pesi=l.posa.morphTargetInfluences;
-        pesiReazione(eta,i,intensa,!ripresa,pesi);
+        pesiReazione(eta,i,intensa,!ripresa,pesi,ripresa?taglio.evento.emozioneGol:evento?.emozioneGol);
         const inPiedi=pesi[0]+pesi[1]+pesi[2]+pesi[3],versoPorta=-lato;
         // I compagni seguono il campo. Chi si alza per primo guarda verso la
         // porta del gol; chi gli siede accanto si gira un po' verso di lui.
