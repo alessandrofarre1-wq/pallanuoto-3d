@@ -1,6 +1,6 @@
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
-Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. Le riserve in accappatoio occupano i propri posti anche durante la partita.
+Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.
 
 ## v1.41 — Giro di palla prima del centro
 

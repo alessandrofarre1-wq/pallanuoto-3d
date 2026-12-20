@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { TONI_PELLE } from '../aspetto.js';
+import { TONI_PELLE, CAPELLI, BARBE } from '../aspetto.js';
+import { creaDivisePanchina } from './divise-panchina.js';
 
 // Le sei scocche di ogni panchina sono sul bordo lontano. Il posto interno
 // all'estremità ospita gli asciugamani della squadra.
@@ -8,13 +9,6 @@ export const xSedia = (lato, i) => lato * PANCA.centroX + (i - 2.5) * PANCA.pass
 
 const sedieSinistra=[0,1,2,3,4], sedieDestra=[5,4,3,2,1];
 const robustezza={snello:.96,atletico:1,robusto:1.04};
-// Fattori in luce lineare rispetto al castano del modello Rodin. Le ciocche,
-// le sopracciglia e la loro trama restano quelle dell'atleta originale.
-const riflessiCapelli={
-  nero:[.36,.40,.48],castano_scuro:[.65,.71,.78],castano:[1,1,1],castano_chiaro:[1.65,1.63,1.48],
-  biondo_scuro:[2.15,2.52,1.88],biondo:[3.25,4.2,3.0],rosso:[2.2,1.18,.74],grigio:[1.5,2.35,2.75]
-};
-
 // Al cambio resta libero il posto del riservista già sceso in acqua. Gli
 // altri compagni mantengono la sedia anche se cambia l'ordine nella rosa.
 export function aggiornaSeduti(posti, squadra, comparsa) {
@@ -46,61 +40,24 @@ export function pesiReazione(tempo, posto, intensa, inUscita, pesi) {
   pesi[2]=salita*pugno;
 }
 
-function lotto(scene, modello, nome, atlante) {
-  const g=modello.geometry.clone();
-  // Il secondo canale UV del GLB conserva le coordinate del petto in metri
-  // anche quando il braccio si alza. Il resto del corpo ha UV fuori dalla toppa.
-  g.setAttribute('petto',g.getAttribute('uv1'));
-  const toni=new THREE.InstancedBufferAttribute(new Float32Array(5*3).fill(1),3);
-  g.setAttribute('tonoPelle',toni.setUsage(THREE.DynamicDrawUsage));
-  const capelli=toni.clone();g.setAttribute('tonoCapelli',capelli);
-  const materiale=modello.material.clone();
-  const tessuto={value:new THREE.Color()}, stemma={value:new THREE.Vector4()};
-  materiale.onBeforeCompile=sh=>{
-    sh.uniforms.tessutoPanca=tessuto;
-    sh.uniforms.toppaPanca=stemma;
-    sh.uniforms.bandierePanca={value:atlante};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
-      attribute float _tessuto; attribute vec3 tonoPelle; attribute vec3 tonoCapelli; attribute vec2 petto;
-      varying float vTessuto; varying vec3 vTono; varying vec2 vPetto; varying vec4 vCapelli;`)
-      .replace('#include <begin_vertex>',`#include <begin_vertex>
-      vTessuto=_tessuto; vTono=tonoPelle; vPetto=petto;
-      vCapelli=vec4(tonoCapelli,smoothstep(1.34,1.48,position.y)*(1.-_tessuto));`);
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      uniform vec3 tessutoPanca; uniform sampler2D bandierePanca; uniform vec4 toppaPanca;
-      varying float vTessuto; varying vec3 vTono; varying vec2 vPetto; varying vec4 vCapelli;`)
-      .replace('#include <map_fragment>',`#include <map_fragment>
-      vec3 originale=diffuseColor.rgb;
-      float luce=dot(originale,vec3(.2126,.7152,.0722));
-      float ciocca=vCapelli.a*(1.-smoothstep(.055,.15,luce));
-      diffuseColor.rgb *= mix(mix(vTono,tessutoPanca,vTessuto),vCapelli.rgb,ciocca);
-      vec2 uvToppa=(vPetto-vec2(.105,1.31))/vec2(.105,.068)+.5;
-      if(vTessuto>.7 && all(greaterThan(uvToppa,vec2(0.))) && all(lessThan(uvToppa,vec2(1.)))){
-        diffuseColor.rgb=texture2D(bandierePanca,toppaPanca.xy+uvToppa*toppaPanca.zw).rgb
-          * (.48+.52*min(1.,dot(originale,vec3(.2126,.7152,.0722))));
-      }`);
-  };
-  materiale.customProgramCacheKey=()=> 'accappatoio-nazionale-1';
-  const mesh=new THREE.InstancedMesh(g,materiale,5);
-  mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  // Three dimensiona la texture dei morph con il count corrente.
-  const posa={morphTargetInfluences:new Array(g.morphAttributes.position.length).fill(0)};
-  mesh.setMorphAt(0,posa);mesh.count=0;mesh.visible=false;
-  scene.add(mesh);
-  const forme=['in_piedi','battimani','esulta'].map(k=>modello.morphTargetDictionary[k]);
-  return {mesh,toni,capelli,posa,forme,tessuto,stemma,tri:g.index.count/3};
-}
-
 const sfera=new THREE.Sphere(new THREE.Vector3(),1.18), frustum=new THREE.Frustum(), vp=new THREE.Matrix4();
 const trasformazione=new THREE.Object3D(), pesi=[0,0,0];
-export function creaPanchine(scene, glb, atlante, semiVascaZ) {
+export function creaPanchine(scene, rodin, atleta, atlante, semiVascaZ) {
   const root=new THREE.Group();root.name='Panchine delle nazionali';root.userData.panchina3D=true;scene.add(root);
   const z=-semiVascaZ-PANCA.zDalBordo;
-  const gruppi=[0,1].map(idx=>({
-    posti:new Array(5).fill(null),
-    lontana:lotto(root,glb.scene.getObjectByName('riserva_lontana'),'Riserve '+idx+' campo',atlante),
-    vicina:lotto(root,glb.scene.getObjectByName('riserva_vicina'),'Riserve '+idx+' primo piano',atlante)
-  }));
+  const lotto=creaDivisePanchina(rodin,atleta,atlante);
+  const gruppi=[0,1].map(idx=>{
+    const gruppo={posti:new Array(5).fill(null),lotti:[]};
+    for(const abito of ['accappatoio','costume']){
+      gruppo[abito]={};
+      for(const dettaglio of ['vicina','lontana']){
+        const nome='Riserve '+idx+(dettaglio==='vicina'?' primo piano':' campo')+(abito==='costume'?' costume':'');
+        const l=lotto(root,nome,abito,dettaglio);
+        gruppo[abito][dettaglio]=l;gruppo.lotti.push(l);
+      }
+    }
+    return gruppo;
+  });
   let evento=null, tempo=0, taglio=null, costo={chiamate:0,triangoli:0};
 
   function leggi(t,comparse) {
@@ -120,7 +77,7 @@ export function creaPanchine(scene, glb, atlante, semiVascaZ) {
     return evento;
   }
   function prepara(camera,altezza,base,squadre,comparse,inReplay,attiva) {
-    for(const g of gruppi)for(const l of [g.lontana,g.vicina]){l.mesh.count=0;l.mesh.visible=false;}
+    for(const g of gruppi)for(const l of g.lotti){l.mesh.count=0;l.mesh.visible=false;}
     costo={chiamate:0,triangoli:0};
     if(!attiva) return costo;
     camera.updateMatrixWorld();
@@ -144,14 +101,16 @@ export function creaPanchine(scene, glb, atlante, semiVascaZ) {
         if(!frustum.intersectsSphere(sfera))continue;
         const metri=Math.max(.5,sfera.center.distanceTo(camera.position));
         const px=altezza/(metri*Math.tan(camera.fov*Math.PI/360));
-        let l=(ripresa||px>95)?gruppo.vicina:gruppo.lontana;
-        if(costo.triangoli+l.tri>margine)l=gruppo.lontana;
+        const abito=i===1||i===3?'costume':'accappatoio',divisa=gruppo[abito];
+        let l=(ripresa||px>95)?divisa.vicina:divisa.lontana;
+        if(costo.triangoli+l.tri>margine)l=divisa.lontana;
         if(costo.triangoli+l.tri>margine||(!l.mesh.count&&costo.chiamate>=massimeChiamate))continue;
         if(!l.mesh.count){
           costo.chiamate++;
           // Per il Settebello la divisa di rappresentanza è azzurra.
           l.tessuto.value.setHex(t.short==='ITA'?0x1374bd:t.costume);
           l.stemma.value.fromArray(t.profiloCostume.rettangolo);
+          l.calotta.value.setHex(t.calottina.cal);l.inchiostro.value.set(t.calottina.testo);
         }
         costo.triangoli+=l.tri;
         const n=l.mesh.count++;
@@ -166,17 +125,24 @@ export function creaPanchine(scene, glb, atlante, semiVascaZ) {
         const larghezza=scala*(robustezza[g.profilo?.bodyBuild]??1);
         trasformazione.scale.set(larghezza,scala,larghezza);trasformazione.updateMatrix();
         l.mesh.setMatrixAt(n,trasformazione.matrix);
-        const colore=TONI_PELLE[g.profilo?.skinTone]||TONI_PELLE[1];l.toni.setXYZ(n,...colore);
-        l.capelli.setXYZ(n,...(riflessiCapelli[g.profilo?.hairColor]||riflessiCapelli.castano));
-        for(let j=0;j<3;j++)l.posa.morphTargetInfluences[l.forme[j]]=pesi[j];
+        const p=g.profilo,portiere=g.ruolo===0;
+        l.tonoNumero.setXYZW(n,...(TONI_PELLE[p?.skinTone]||TONI_PELLE[1]),portiere?-g.num:g.num);
+        l.tratti.setXYZW(n,...(CAPELLI[p?.hairColor]||CAPELLI.castano),BARBE.indexOf(p?.beardStyle));
+        l.atleti[n]=g;l.posti[n]=i;
+        for(let j=0;j<3;j++)l.posa.morphTargetInfluences[j]=pesi[j];
         l.mesh.setMorphAt(n,l.posa);
       }
     }
-    for(const g of gruppi)for(const l of [g.lontana,g.vicina])if(l.mesh.count){
-      l.mesh.visible=true;l.mesh.instanceMatrix.needsUpdate=l.toni.needsUpdate=l.capelli.needsUpdate=l.mesh.morphTexture.needsUpdate=true;
+    for(const g of gruppi)for(const l of g.lotti)if(l.mesh.count){
+      l.mesh.visible=true;l.mesh.instanceMatrix.needsUpdate=l.tonoNumero.needsUpdate=l.tratti.needsUpdate=l.mesh.morphTexture.needsUpdate=true;
     }
     return costo;
   }
   return {prepara,gol,reazione,z,aggiorna:dt=>{tempo+=dt;},impostaTaglio:valore=>{taglio=valore;},
-    diagnosi:()=>({...costo,squadra:taglio?.evento.codice||null,posti:gruppi.map(g=>g.posti.map(p=>p?.id??null))})};
+    diagnosi:()=>({...costo,squadra:taglio?.evento.codice||null,posti:gruppi.map(g=>g.posti.map(p=>p?.id??null)),
+      atleti:gruppi.map(g=>g.lotti.flatMap(l=>Array.from({length:l.mesh.count},(_,i)=>{
+        const atleta=l.atleti[i],portiere=atleta.ruolo===0;
+        return {posto:l.posti[i],numero:atleta.num,portiere,abito:l.abito,dettaglio:l.dettaglio,
+          coloreCalotta:portiere?0xd62828:l.calotta.value.getHex()};
+      })))})};
 }

@@ -56,6 +56,14 @@ try{
   applicaSquadre('ITA','CRO');
   const risultati=[];
   for(const [idx,direzione] of [[0,1],[1,-1],[0,-1]]){
+   // Invertiamo le porte con una nuova rosa e il secondo portiere sul
+   // primo posto disponibile, così si vede anche la sua calotta rossa.
+   if(idx===0&&direzione===-1){
+     applicaSquadre('ITA','CRO');
+     const rosa=H.teams[0].rosa,riserva=rosa.find(g=>!g.inAcqua&&g.ruolo===0);
+     if(!riserva)throw Error('Manca il secondo portiere della rosa');
+     rosa.splice(rosa.indexOf(riserva),1);rosa.unshift(riserva);
+   }
    const t=H.teams[idx],altra=H.teams[1-idx];H.replay.interrompiReplay();
    Object.assign(H.game,{period:4,clock:19,state:'play'});t.dir=direzione;altra.dir=-direzione;t.score=altra.score=9;
    H.ball.shooter=t.players[2];H.regole.goalScored(t);
@@ -66,12 +74,29 @@ try{
     sbagliata:preparaReazionePanchina({...info,squadra:altra.short})===null};
    disegnaReazionePanchina(ripresa,.77,()=>{
     preparaPubblico(H.camera,600,stimacostoScena(scene,H.camera));H.renderer.info.reset();H.renderer.render(scene,H.camera);
-    const batch=scene.getObjectByName('Riserve '+idx+' primo piano'),{uniforms}=H.renderer.properties.get(batch.material);
-    const {triangles,calls}=H.renderer.info.render,m={morphTargetInfluences:[0,0,0]},pose=[];
-    for(let i=0;i<batch.count;i++){batch.getMorphAt(i,m);pose.push([...m.morphTargetInfluences]);}
-    Object.assign(r,{triangles,calls,pose,selezionata:H.ambiente().panchina.squadra,
+    const batch=scene.getObjectByName('Riserve '+idx+' primo piano');
+    const costume=scene.getObjectByName('Riserve '+idx+' primo piano costume');
+    const {uniforms}=H.renderer.properties.get(batch.material);
+    const {triangles,calls}=H.renderer.info.render,m={morphTargetInfluences:[0,0,0]},pose=[],numeriDisegnati=[];
+    for(const gruppo of [batch,costume]){
+      if(!gruppo?.visible)continue;
+      const valori=gruppo.geometry.getAttribute('tonoNumero'),u=H.renderer.properties.get(gruppo.material).uniforms;
+      for(let i=0;i<gruppo.count;i++){
+        gruppo.getMorphAt(i,m);pose.push([...m.morphTargetInfluences]);
+        const numero=valori.getW(i);
+        numeriDisegnati.push({numero:Math.abs(numero),portiere:numero<0,colore:(numero<0?u.calottaPortierePanca:u.calottaPanca).value.getHex()});
+      }
+    }
+    const panca=H.ambiente().panchina,atleti=panca.atleti[idx];
+    const persone=atleti.map(a=>{
+      const g=ripresa.evento.posti[a.posto];
+      return {numero:a.numero,atteso:g.num,portiere:a.portiere,ruolo:g.ruolo,abito:a.abito,dettaglio:a.dettaglio,
+        calotta:a.coloreCalotta,calottaAttesa:g.ruolo===0?0xd62828:t.calottina.cal};
+    });
+    Object.assign(r,{triangles,calls,pose,persone,numeriDisegnati,selezionata:panca.squadra,
      colore:uniforms.tessutoPanca.value.getHex(),toppa:uniforms.toppaPanca.value.toArray(),
-     x:batch.instanceMatrix.array[12],posti:batch.count,riserve:ripresa.evento.posti.filter(Boolean).every(g=>t.rosa.includes(g)&&!g.inAcqua),
+     x:batch.instanceMatrix.array[12],posti:pose.length,accappatoi:batch.count,costumi:costume?.count??0,
+     riserve:ripresa.evento.posti.filter(Boolean).every(g=>t.rosa.includes(g)&&!g.inAcqua),
      foto:salvaFoto?H.renderer.domElement.toDataURL('image/png'):null});
    });
    r.ripristino=prima===posizioni()&&H.ambiente().panchina.squadra===null;
@@ -82,9 +107,22 @@ try{
   return {risultati,cambio:!posti.includes(iniziali[0])&&!posti.includes(iniziali[1])&&iniziali.slice(2).every((g,i)=>posti[i+2]===g)};
  },!!out);
  assert.ok(panche.cambio,'cambio volante, riserve e sedie occupate');
+ assert.ok(panche.risultati.some(r=>r.numeriDisegnati.some(g=>g.portiere)),'secondo portiere inquadrato con la calotta rossa');
  for(const r of panche.risultati){
   assert.ok(r.sbagliata&&r.ripristino&&r.riserve);assert.equal(r.selezionata,r.codice);
   assert.equal(r.colore,r.atteso);assert.deepEqual(r.toppa,r.bandiera);assert.equal(Math.sign(r.x),-r.dir);
+  assert.ok(r.accappatoi>0&&r.costumi>0,'la ripresa mostra atleti con e senza accappatoio');
+  assert.ok(r.persone.length>=r.posti,'ogni primo piano usa una riserva della rosa');
+  assert.equal(new Set(r.persone.map(p=>p.numero)).size,r.persone.length,'nessuna calotta duplicata');
+  for(const p of r.persone){
+    assert.equal(p.numero,p.atteso,'numero del riservista sul posto ripreso');
+    assert.equal(p.portiere,p.ruolo===0);assert.equal(p.calotta,p.calottaAttesa,'calotta da gara');
+    assert.ok(['costume','accappatoio'].includes(p.abito));
+  }
+  for(const g of r.numeriDisegnati){
+    const p=r.persone.find(p=>p.numero===g.numero&&p.dettaglio==='vicina');
+    assert.ok(p,'numero letto dalla mesh realmente in primo piano');assert.equal(g.portiere,p.portiere);assert.equal(g.colore,p.calottaAttesa);
+  }
   assert.ok(r.posti>=3&&new Set(r.pose.map(p=>p.join())).size>=3,'reazioni sfalsate');assert.ok(r.calls<100&&r.triangles<150000,'limiti GPU');
   if(out)fs.writeFileSync(path.join(out,'panchina-'+r.codice+'-'+r.dir+'.png'),Buffer.from(r.foto.split(',')[1],'base64'));
   delete r.foto;console.log('Panchina',r.codice,'direzione',r.dir,r.posti,'riserve,',r.calls,'draw call,',r.triangles,'triangoli');
