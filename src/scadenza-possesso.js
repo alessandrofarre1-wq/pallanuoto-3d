@@ -64,6 +64,36 @@ export function scegliRecuperanteScadenza(r){
   }
 }
 
+// Durante una raccolta vicina, il riferimento di marcatura può cadere
+// proprio sul pallone. I soli corpi sul tragitto fanno un passo di lato e
+// tengono quel posto fino alla presa. Anche un compagno può fare schermo.
+export function spazioPerLaRaccolta(r,p){
+  const b=r.battitore;
+  if(r.raccolta||!b||r.bordo||ball.y>BRV+.16||dist(b,ball)>2.15)return null;
+  let c=r.corridoio;
+  if(!c||c.battitore!==b||dist(c,ball)>.4){
+    const dx=b.x-ball.x,dz=b.z-ball.z,l=Math.hypot(dx,dz);
+    if(l<.01)return null;
+    c=r.corridoio={x:ball.x,z:ball.z,ux:dx/l,uz:dz/l,l,battitore:b,posti:new Map()};
+  }
+  if(c.posti.has(p))return c.posti.get(p);
+  const x=p.x-c.x,z=p.z-c.z,lungo=clamp(x*c.ux+z*c.uz,0,c.l);
+  const px=c.x+c.ux*lungo,pz=c.z+c.uz*lungo;
+  if(Math.hypot(p.x-px,p.z-pz)>1.05)return null;
+  // Sceglie il fianco più vicino che lascia davvero spazio, anche lungo
+  // la corda. Stessa posizione di raccolta e stesso raggio della mano.
+  const lato=(p.z-pz)*c.ux-(p.x-px)*c.uz>=0?1:-1;
+  let meta=null,qualita=-Infinity;
+  for(const segno of [lato,-lato]){
+    const q={x:clamp(px-segno*c.uz*1.25,-HL+.25,HL-.25),z:clamp(pz+segno*c.ux*1.25,-HW+.25,HW-.25),indietro:true};
+    const utile=Math.abs((q.z-pz)*c.ux-(q.x-px)*c.uz);
+    const valore=Math.min(1.1,utile)*3-dist(q,p);
+    if(valore>qualita){meta=q;qualita=valore;}
+  }
+  c.posti.set(p,meta);
+  return meta;
+}
+
 export function aggiornaRecuperoScadenza(r,dt,muovi,decidi){
   const p=r.battitore;
   if(!p)return;

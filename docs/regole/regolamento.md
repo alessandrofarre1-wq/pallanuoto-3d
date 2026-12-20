@@ -1,6 +1,6 @@
 # Regole in vigore: regole del gioco e arbitro
 
-Allo scadere dei 28 s senza tiro il pallone resta dov’è. Se un passaggio o uno scarico è già partito, continua la propria traiettoria. La squadra avversaria deve arrivarci e battere. Cronometro di gara e di possesso ripartono alla battuta sul posto o quando il passaggio lascia la mano. Nel frattempo chi ha perso palla può rientrare. Un tiro già rilasciato può ancora concludersi e la fine del quarto ha precedenza sulla rimessa.
+Allo scadere dei 28 s senza tiro il pallone resta dov’è. Se un passaggio o uno scarico è già partito, continua la propria traiettoria. La squadra avversaria deve arrivarci e battere. Cronometro di gara e di possesso ripartono alla battuta sul posto o quando il passaggio lascia la mano. Il battitore umano inattivo si batte la palla dopo una breve attesa. Nel frattempo chi ha perso palla può rientrare. Un tiro già rilasciato può ancora concludersi e la fine del quarto ha precedenza sulla rimessa.
 
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.

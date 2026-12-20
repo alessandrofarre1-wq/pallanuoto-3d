@@ -71,13 +71,44 @@ prova(schiera.difVicini === 2 && schiera.attVicini <= 2 && schiera.attVicini >= 
 prova(schiera.distanza >= 3 - 1e-6, `chi sta vicino è sulla linea dei 6 metri ad almeno 3 m dal tiratore (${schiera.distanza.toFixed(2)} m)`);
 prova(schiera.aMetaCampo && schiera.altri === 7, `gli altri ${schiera.altri} giocatori di movimento sono a metà campo (${schiera.aMetaCampo})`);
 
-// 1. posizione iniziale: spalle e busto girati verso la palla (la spalla del braccio che tira va indietro), testa verso la porta
-const posa = await pg.evaluate(() => {
-  const H = window.__pallanuoto, s = H.game.penalty; s.mano = 'D'; window.__salta(30);
-  const V = s.giuntiVista; return { dx: +(V.sR[0] - V.sL[0]).toFixed(3), palla: s.davantiVista, ballY: +s.ballVistaW[1].toFixed(2) };
-});
-prova(posa.dx < -0.08, `rigore: la spalla destra (braccio che tira) è indietro rispetto alla sinistra di ${(-posa.dx).toFixed(2)} (busto girato verso la palla)`);
-prova(posa.ballY < 0.3, `la palla resta in acqua prima del gesto (${posa.ballY} m)`);
+// Rigore v1.43: il palmo parte sopra il pallone in acqua. La spalla del
+// tiratore arretra quando la palla sale dietro la testa, su entrambi i lati.
+for (const mano of ['D', 'S']) {
+  const posa = await pg.evaluate(mano => {
+    const H = window.__pallanuoto, t = H.teams[0];
+    const p = t.players.find(q => !q.isGK && q.mano === mano);
+    if (!p) throw Error('Manca un tiratore di mano ' + mano);
+    Object.assign(H.game, { state: 'play', after: null, penalty: null, arcade: null, autoplay: false });
+    H.regole.setupPenalty(t, p);
+    window.__salta(30);
+    const corpo = p.mesh.corpo, punto = corpo.ossa.testa.position.clone();
+    const spallaTiro = corpo.ossa['brac' + mano];
+    const spallaLibera = mano === 'D' ? corpo.ossa.bracS : corpo.ossa.bracD;
+    const differenza = punto.clone();
+    const arretramento = () => {
+      spallaLibera.getWorldPosition(differenza).sub(spallaTiro.getWorldPosition(punto));
+      return differenza.x * p.fx + differenza.z * p.fz;
+    };
+    const attesa = arretramento(), acqua = p.ballVistaW[1];
+    const sopra = corpo.prese[mano].getWorldPosition(punto).y - acqua;
+    let carica = -Infinity;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' }));
+    for (let i = 0; i < 64; i++) {
+      window.__salta(1);
+      const b = p.ballVistaW, testa = corpo.ossa.testa.getWorldPosition(punto);
+      if (H.ball.holder === p && b && b[1] > testa.y + .10 && (testa.x - b[0]) * t.dir > .10)
+        carica = Math.max(carica, arretramento());
+    }
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' }));
+    window.__salta(1);
+    return { nome: p.name, attesa, sopra, acqua, carica };
+  }, mano);
+  const cm = n => Number.isFinite(n) ? (100 * n).toFixed(1) + ' cm' : 'assente';
+  prova(Math.abs(posa.attesa) < .08 && posa.acqua < .3 && posa.sopra > .025,
+    `rigore ${posa.nome} (${mano}), attesa: spalle quasi frontali (scarto ${cm(posa.attesa)}), mano ${cm(posa.sopra)} sopra la palla a quota ${cm(posa.acqua)}`);
+  prova(posa.carica > .08,
+    `rigore ${posa.nome} (${mano}), palla alta dietro la testa: la spalla del tiratore arretra di ${cm(posa.carica)}`);
+}
 
 // nella serie finale nessuno vicino al tiratore
 const serie = await pg.evaluate(() => {

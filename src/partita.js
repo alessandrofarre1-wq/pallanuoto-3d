@@ -14,7 +14,7 @@ import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFin
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
 import { aggiornaRestituzione, fermoAlControfallo } from './restituzione-controfallo.js';
-import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza } from './scadenza-possesso.js';
+import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
 import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, difensoriDavanti } from './statistiche.js';
@@ -86,6 +86,8 @@ function aggiornaRimessaLaterale(r,dt){
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
     if(p.excluded){const tg=obiettivoEspulso(p);if(tg)muoviVerso(p,tg,dt);continue;}
     if(attraversaVarco(p,dt))continue;
+    const libera=scadenza?spazioPerLaRaccolta(r,p):null;
+    if(libera){muoviVerso(p,libera,dt);continue;}
     if(p.team!==r.squadra&&!p.isGK){
       const a=uomoDi(p),gx=goalX(r.squadra);
       if(a&&!a.excluded){

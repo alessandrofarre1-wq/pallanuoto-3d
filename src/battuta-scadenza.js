@@ -30,9 +30,9 @@ export function bersaglioBattutaScadenza(p, ix = inp.x, iz = inp.z) {
 }
 
 export function scegliBattutaScadenza(r) {
-  const p = r.battitore;
+  const p = r.battitore, dallaPresa = r.attesa - r.prontaDa;
   if (!p.team.human || game.autoplay)
-    return r.attesa - r.prontaDa >= .35 ? appoggioLibero(p) : undefined;
+    return dallaPresa >= .35 ? appoggioLibero(p) : undefined;
 
   // Per il movimento conta il gesto sullo schermo: la camera può ancora
   // ruotare mentre una leva già inclinata resta nella stessa posizione.
@@ -46,9 +46,13 @@ export function scegliBattutaScadenza(r) {
     let mira = inp;
     if (released('desktopPass') && !x && !y && Math.hypot(prev.schermoX, prev.schermoY) >= .3)
       mira = camera ? direzioneSulCampo(camera, prev.schermoX, prev.schermoY, {}) : prev;
-    return bersaglioBattutaScadenza(p, mira.x, mira.z) ?? undefined;
+    const compagno = bersaglioBattutaScadenza(p, mira.x, mira.z);
+    if (compagno) return compagno;
   }
-  if (inp.desktopPass) return; // si può ancora mirare fino al rilascio di D
+  // Chi ha iniziato a mirare con D può completare il passaggio al rilascio.
+  // Il limite parte dalla presa, anche se il tasto resta premuto o viene ripetuto.
+  if (dallaPresa >= (c.tastoD && inp.desktopPass ? 4 : 3)) return null;
+  if (inp.desktopPass) return;
   const modulo = Math.hypot(x, y), iniziale = Math.hypot(c.x, c.y);
   if (modulo < .18) { c.x = 0; c.y = 0; }
   // Serve una nuova spinta o un cambio chiaro di direzione (oltre 45°).

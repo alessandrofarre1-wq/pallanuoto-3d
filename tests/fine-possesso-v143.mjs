@@ -133,6 +133,37 @@ export function provaFinePossesso(prepara,numeroCasuale){
   assert.deepEqual(teams.map(t=>t.score),[0,0]);comanda();assert.ok(game.clock<clock&&game.time>eff&&game.shot<SHOT_CLOCK);
   tracce.push(traccia);
  }
+ function raccoltaTraICorpi(dir){
+  // Seme 1000, T3 0:28,97, fotogramma 37587 della partita senza comandi.
+  // Fotogramma reale: ITA 9 è a 11 cm dal pallone e due coppie quasi
+  // sovrapposte separano la palla ferma da HUN 6, a 69 cm.
+  const {att,dif}=scena(dir);
+  const punti=[[-11.80,0],[8.401,.515],[10.777,3.284],[10.691,-2.881],[7.838,2.964],[9.912,-5.183],[8.867,-.073],
+   [11.80,-.286],[9.83,1.09],[11.697,-2.927],[11.766,3.343],[10.963,-5.417],[8.868,3.037],[9.525,.382]];
+  for(const q of allPlayers){
+   const [x,z]=punti[q.team.idx*7+q.i];posiziona(q,x*dir,z*dir);
+  }
+  const ostacolo=att.players[6],compagno=dif.players[1],b=dif.players[6];
+  Object.assign(ostacolo,{vx:-.156*dir,vz:.232*dir,fx:.868*dir,fz:.497*dir});
+  Object.assign(b,{vx:-.017*dir,vz:-.024*dir,fx:-.814*dir,fz:-.580*dir});
+  setCtrl(ostacolo);dif.human=false;
+  Object.assign(game,{period:3,time:523.883,clock:28.967,shot:0,possTeam:att});
+  Object.assign(ball,{state:'free',holder:null,x:8.960*dir,y:.073,z:-.019*dir,vx:0,vy:0,vz:0});
+  comanda();const r=game.rimessaLaterale,clock=game.clock;
+  assert.ok(r?.battitore===b&&dist(b,ball)>.65&&dist(ostacolo,ball)<.12);
+  const inizio=pos(ostacolo),inizioCompagno=pos(compagno);
+  let passoMax=0;
+  for(let i=0;i<240&&r.fase==='recupera';i++){
+   const prima=allPlayers.map(pos);comanda();
+   for(let j=0;j<prima.length;j++)passoMax=Math.max(passoMax,dist(prima[j],allPlayers[j]));
+   assert.equal(game.clock,clock);assert.equal(game.shot,0);
+  }
+  assert.ok(r.fase==='pronta'&&ball.holder===b&&dist(ball,b)<=.48,'presa raggiunta senza spostare la palla');
+  assert.ok(dist(inizio,ostacolo)>.18&&dist(inizioCompagno,compagno)>.1,'sia marcatore che compagno fanno spazio');
+  assert.ok(passoMax<.065,'ciascuno apre il varco con il normale movimento in acqua');
+  for(let i=0;i<90&&game.state==='stop';i++)comanda();
+  assert.ok(game.state==='play'&&game.possTeam===dif&&game.shot===SHOT_CLOCK&&fischi().length===1);
+ }
  function tiroInTempo(dir,finePeriodo){
   const {att,p,gk}=scena(dir);
   posiziona(p,dir*7.8,1.8);p.ballW=[p.x+dir*.15,.94,p.z];posiziona(gk,dir*11.5,-4);
@@ -238,13 +269,54 @@ export function provaFinePossesso(prepara,numeroCasuale){
   assert.equal(r.fase,passabile?'passaggio':'autobattuta','scelta alla presa CPU');
   if(passabile)assert.ok(r.destinatario===c);
  }
+ // Il caso "senza comandi" usa davvero una squadra umana inattiva. La distanza
+ // impone una nuotata più lunga della finestra assistita prima ancora della presa.
+ function battutaAssistita(caso,dir){
+  const {att,dif}=scena(dir);
+  for(const q of dif.players)posiziona(q,dir*(q.isGK?11.8:9.7),-5.8+q.i*.38);
+  game.shot=dt/2;comanda();
+  const r=game.rimessaLaterale,clock=game.clock,eff=game.time;
+  function verificaStop(){
+   assert.equal(game.state,'stop');assert.equal(game.clock,clock);assert.equal(game.time,eff);
+   assert.equal(game.shot,0);assert.ok(game.possTeam===att);
+  }
+  while(r.fase==='recupera'&&r.attesa<25){
+   assert.equal(ball.holder,null);comanda();verificaStop();
+  }
+  assert.ok(r.fase==='pronta'&&r.prontaDa>3.1&&ball.holder===r.battitore,'la nuotata non consuma la finestra assistita');
+  const conD=caso==='D trattenuto'||caso==='rilascio D';
+  const tempoComando=caso==='levetta'?2.70:conD?4:3;
+  while(r.attesa+dt-r.prontaDa<tempoComando){
+   comanda(conD?{desktopPass:true}:{});
+   verificaStop();assert.equal(r.fase,'pronta','nessuna battuta anticipata: '+caso);
+  }
+  const input={pass:caso==='PASSA',desktopPass:caso==='D trattenuto',x:caso==='levetta'?.80:0};
+  comanda(input);verificaStop();
+  const passa=caso==='PASSA'||caso==='rilascio D',inizioGesto=r.attesa;
+  assert.equal(r.fase,passa?'passaggio':'autobattuta','priorità al comando manuale: '+caso);
+  assert.ok(r.attesa-r.prontaDa>=tempoComando&&r.attesa-r.prontaDa<tempoComando+dt);
+  let alto=ball.y,basso=ball.y;
+  for(let i=0;i<60&&game.state==='stop';i++){
+   verificaStop();comanda();
+   alto=Math.max(alto,ball.y);basso=Math.min(basso,ball.y);
+  }
+  assert.equal(game.state,'play');assert.equal(game.clock,clock);assert.equal(game.time,eff);
+  assert.equal(game.shot,SHOT_CLOCK);assert.ok(game.possTeam===dif);assert.equal(fischi().length,1);
+  if(passa)assert.ok(ball.holder===null&&ball.kind==='pass'&&ball.shooter===r.battitore);
+  else{
+   assert.ok(ball.holder===r.battitore&&tiroLiberoVietato(r.battitore));
+   assert.ok(alto-basso>.10&&r.attesa-inizioGesto>=.28&&r.attesa-inizioGesto<.28+dt,'si riparte solo al ritorno del palleggio reale');
+  }
+  comanda();assert.ok(game.clock<clock&&game.time>eff&&game.shot<SHOT_CLOCK);
+  assert.deepEqual(conteggi(),[[0,0,0],[0,0,0]]);
+ }
  for(const dir of [-1,1]){
   for(const tipo of ['appoggio','volo','angolo'])scadenza(dir,tipo);
   scadenza(dir,'angolo',-1);
   tiroInTempo(dir,false);tiroInTempo(dir,true);intercetto(dir);gestoInRitardo(dir);
   for(const caso of ['in mira','tempo ampio','fine quarto'])scaricoUmano(dir,caso);
   for(const scelta of ['tiro','angolo','lascia'])sceltaComputer(dir,scelta);
-  battutaCPU(dir,true);battutaCPU(dir,false);recuperoAlBordo(dir);
+  battutaCPU(dir,true);battutaCPU(dir,false);recuperoAlBordo(dir);raccoltaTraICorpi(dir);
   const {att}=scena(dir);att.timeouts=2;game.shot=dt/2;comanda({to:true});
   assert.equal(att.timeouts,2);assert.equal(stat.squadre[att.idx].timeout,0);
   assert.equal(fischi().length,1);assert.equal(game.rimessaLaterale?.tipo,'scadenza');
@@ -252,7 +324,8 @@ export function provaFinePossesso(prepara,numeroCasuale){
   assert.equal(game.clock,0);assert.equal(fischi().length,0);assert.ok(eventi.some(e=>e.tipo==='fine'));
   assert.ok(!game.rimessaLaterale,'alla fine del periodo nessuna battuta dei 28 secondi');
  }
+ for(const [i,caso] of ['inattivo','PASSA','levetta','D trattenuto','rilascio D'].entries())battutaAssistita(caso,i%2?1:-1);
  const file=process.argv.find(a=>a.startsWith('--traccia-fine-possesso='))?.split('=')[1];
  if(file)writeFileSync(file,JSON.stringify(tracce,null,2));
- console.log('PASS fine possesso, 38 scene a due versi:',tracce.map(t=>t.tipo+' '+t.dir+'/'+t.lato+' pronto '+t.tempoPresa.toFixed(2)+' s, gesto '+t.tempoGesto.toFixed(2)+' s').join(' | '));
+ console.log('PASS fine possesso, 45 scene a due versi:',tracce.map(t=>t.tipo+' '+t.dir+'/'+t.lato+' pronto '+t.tempoPresa.toFixed(2)+' s, gesto '+t.tempoGesto.toFixed(2)+' s').join(' | '));
 }
