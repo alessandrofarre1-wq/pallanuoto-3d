@@ -97,7 +97,7 @@ export function giocatoriClub(c){
       ruoli:[v.ruolo], mano:'D', s, ovr:ovr(s,v.ruolo), statisticheStimate:true, inRosa13:true, club:c.codice, ...(v.senzaNome?{ senzaNome:true }:{}) };
   });
 }
-// L'ATLETA DELLA CARRIERA (v1.44, carriera.js): durante le gare della carriera si aggiunge ai disponibili della sua nazionale, con un
+// L'ATLETA DELLA CARRIERA (v1.44, carriera.js): durante le gare della carriera si aggiunge ai disponibili del club o della nazionale (v1.48), con un
 // aspetto suo (aspetto.js); finita la gara si toglie, così la partita singola e i tornei restano con i giocatori veri
 export function aggiungiAtleta(codice,g){ const P=tutti(codice); if(!P.some(x=>x.id===g.id)){ if(!g.profilo) profiliSquadra([g],codice); P.push(g); } return g; }
 export function togliAtleta(codice,id){ const P=tutti(codice), i=P.findIndex(x=>x.id===id); if(i>=0) P.splice(i,1); }

@@ -1349,3 +1349,11 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
 .carriera-classifica th{font-size:8px;letter-spacing:.1em;color:var(--m-tenue,rgba(244,247,251,.64));font-weight:600;text-align:left;padding:5px 4px}
 .carriera-classifica td{padding:6px 4px;border-top:1px solid var(--m-linea)}.carriera-classifica tr.tua td{color:var(--h-oro)}
 .link-carriera{background:none;border:0;color:var(--h-rosso);font:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
+.carriera-squadre{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px;font-size:12px;font-weight:700;color:#dbeaf0}.carriera-squadre i{font-style:normal;color:var(--m-tenue)}
+.carriera-squadre .band,.carriera-competizioni .band,.carriera-bacheca .band,.carriera-classifica .band,#carrieraContenuto .calendario-riga .band{display:inline-block;width:20px;height:14px;vertical-align:-2px}
+.carriera-competizioni div,.carriera-bacheca div{grid-template-columns:22px 1fr auto}
+.carriera-mercato{margin-top:12px;grid-template-columns:minmax(150px,240px) minmax(200px,360px);align-items:end}.carriera-mercato .m-cta{grid-column:auto}
+.carriera-bacheca div.argento span:first-child,.carriera-bacheca div.bronzo span:first-child{opacity:.8}
+.carriera-calendario{margin-top:8px}
+.carriera-sfida{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media (max-width:600px){.carriera-mercato{grid-template-columns:1fr}.carriera-classifica td:nth-child(4),.carriera-classifica th:nth-child(4),.carriera-classifica td:nth-child(5),.carriera-classifica th:nth-child(5){display:none}}

@@ -1,5 +1,5 @@
 // Impianti (v1.47): sei tipi, piscina di casa per ogni club, Final Four ed Europei nella grande arena, Mondiali e Olimpiadi nello
-// stadio del nuoto, carriera di nazionale sempre nello stesso tipo per la stessa squadra di casa, partita veloce dalla tendina.
+// stadio del nuoto, altre gare con una nazionale di casa sempre nello stesso tipo, partita veloce dalla tendina (la carriera v1.48 usa le competizioni).
 // Uso: node tests/impianti-dati.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,7 +49,7 @@ for(const fase of ['gironi','quarti','semifinali','finale'])
 assert.equal(impiantoPartita({tipo:'olimpiadi',fase:'finale',casa:'SRB'}),'stadio','Olimpiadi: stadio del nuoto');
 assert.equal(impiantoPartita({tipo:'europei',fase:'gironi',casa:'HUN'}),'arena','Europei: grande arena');
 
-// ---------- carriera di nazionale ----------
+// ---------- altra gara con una nazionale di casa (la carriera della v1.47; dalla v1.48 la carriera passa la competizione vera) ----------
 const codNaz=NAZ.map(n=>n.codice);
 for(const c of codNaz){
   const a=impiantoPartita({tipo:'carriera',casa:c});

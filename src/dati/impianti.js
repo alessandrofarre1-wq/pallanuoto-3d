@@ -25,8 +25,8 @@ export const IMPIANTO_CLUB=Object.freeze({
 });
 
 // Scelta per la partita: competizione e fase decidono le grandi occasioni (Final Four e Europei nella grande arena, Mondiali e
-// Olimpiadi nello stadio del nuoto), nei campionati e nei gironi dei club si gioca nella piscina della squadra di casa. Le gare
-// della carriera di nazionale girano fra i sei tipi secondo la squadra di casa (sempre lo stesso per la stessa nazionale).
+// Olimpiadi nello stadio del nuoto), nei campionati e nei gironi dei club si gioca nella piscina della squadra di casa. La carriera
+// (v1.48) passa la sua competizione vera; un'altra gara con una nazionale di casa gira fra i sei tipi (sempre lo stesso per la stessa).
 export function impiantoPartita({ tipo=null, fase=null, casa=null, scelta=null }={}){
   if(tipo==='champions'&&['semifinali','finale','bronzo'].includes(fase)) return 'arena';
   if(tipo==='mondiali'||tipo==='olimpiadi') return 'stadio';

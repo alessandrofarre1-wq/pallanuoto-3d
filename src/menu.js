@@ -23,7 +23,7 @@ import { iconaMano } from './mano.js';
 import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
 import { chiamaUomo, passaAZona } from './ia.js';
 import { resetTap } from './controllo.js';
-import { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
+import { COMPETIZIONI, classificaGirone, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
 import { applicaSchema, caricaSchema, copiaSchema, nomePosizione } from './schemi.js';
 import { inizializzaEditor, aggiornaRiepilogoStrategia } from './tattiche-menu.js';
 import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
@@ -245,7 +245,7 @@ for(const tipo of Object.keys(COMPETIZIONI)){
 let bacheca=leggiJSON(CHIAVE_BACHECA); if(!Array.isArray(bacheca)) bacheca=[];
 const nome=c=>sq(c)?.nome||c;
 const finito=t=>['campione','concluso','eliminato'].includes(t.stato);
-const faseNome=f=>({campionato:'Stagione regolare',playoff_quarti:'Quarti scudetto',playoff_semifinali:'Semifinali scudetto',playoff_finale:'Finale scudetto',quarti_gironi:'Gironi dei quarti',gironi:'Prima fase a gironi',prima_fase:'Prima fase a gironi',seconda_fase:'Seconda fase a gironi',seconda:'Seconda fase a gironi',spareggi:'Spareggi',quarti:'Quarti di finale',semifinali:'Semifinali',finale:'Finale',bronzo:'Finale per il bronzo',concluso:'Torneo concluso',terminato:'Torneo concluso'}[f]||String(f||'Gironi').replaceAll('_',' '));
+const faseNome=nomeFase;
 const sfida=m=>`${nome(m.casa)} – ${nome(m.ospite)}`;
 const risultato=m=>m.golCasa==null?'Da giocare':`${m.golCasa} – ${m.golOspite}${m.rigoriCasa!=null?` (${m.rigoriCasa}–${m.rigoriOspite} dcr)`:''}`;
 const esitoTorneo=t=>t.medaglia==='oro'?'Campioni!':COMPETIZIONI[t.tipo]?.club?`${t.piazzamento||'—'}° posto`:t.medaglia==='argento'?'Medaglia d’argento':t.medaglia==='bronzo'?'Medaglia di bronzo':`${t.piazzamento||'—'}° posto`;
@@ -500,7 +500,7 @@ $('esciPartita').onclick=()=>{
 // v1.47: nelle competizioni la piscina la decidono la squadra di casa e la fase (dati/impianti.js), nella partita veloce la tendina.
 function impiantoDellaGara(){
   if(partitaTorneo&&torneoAttivo) return impiantoPartita({ tipo:torneoAttivo.tipo, fase:partitaTorneo.fase, casa:partitaTorneo.casa });
-  const g=garaCarriera(); if(g) return impiantoPartita({ tipo:'carriera', casa:g.casa });
+  const g=garaCarriera(); if(g) return impiantoPartita({ tipo:g.tipo, fase:g.fase, casa:g.casa }); // v1.48: la competizione vera della carriera
   return impiantoPartita({ scelta:$('selPiscina').value });
 }
 function aggiornaPiscina(){
@@ -516,6 +516,9 @@ export function newMatch(){
   if(partitaTorneo&&torneoAttivo){
     game.torneoMatch={id:partitaTorneo.id,tipo:torneoAttivo.tipo,nazionale:torneoAttivo.nazionale};
     torneoAttivo.impostazioni={durata:$('selLen').value,difficolta:$('selDiff').value,arbitro:$('selArb').value}; salvaTorneo(torneoAttivo);
+  }else if(garaCarriera()){
+    // v1.48: le gare della carriera sono gare di A1, Champions e nazionale: sul pareggio la serie di rigori (come nei tornei)
+    const g=garaCarriera(); game.torneoMatch={id:g.id,tipo:g.tipo,nazionale:g.squadra,carriera:true};
   }else game.torneoMatch=null;
   game.torneo=!!game.torneoMatch;
   impostaImpianto(impiantoDellaGara());
@@ -544,15 +547,15 @@ export function endMatch(){
   const a=teams[0].score, b=teams[1].score, rigori=game.rigoriFinali?.terminati?game.rigoriFinali:null;
   const vinto=rigori?rigori.vincitore===0:a>b, perso=rigori?rigori.vincitore===1:a<b;
   let premiazione=false;
-  // v1.44: gara della carriera (carriera-vista.js): voto, esperienza e crescita nella schermata finale
-  const garaC=garaCarriera(), rigaCarriera=garaC?chiudiGaraCarriera():null; ultimaCarriera=!!garaC;
+  // v1.44: gara della carriera (carriera-vista.js): voto, esperienza e crescita nella schermata finale; v1.48 con i rigori sul pareggio
+  const garaC=garaCarriera(), rigaCarriera=garaC?chiudiGaraCarriera(rigori):null; ultimaCarriera=!!garaC;
   if(torneoAttivo&&partitaTorneo){
     const inCasa=partitaTorneo.casa===teams[0].codice;
     registraPartita(torneoAttivo,partitaTorneo.id,{golCasa:inCasa?a:b,golOspite:inCasa?b:a,...(rigori?{rigoriCasa:rigori.gol[inCasa?0:1],rigoriOspite:rigori.gol[inCasa?1:0]}:{})});
     salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo);
     premiazione=finito(torneoAttivo)&&!!torneoAttivo.medaglia&&!torneoAttivo.premiazioneVista;
   }
-  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · GIORNATA ${garaC.giornata}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>`;
+  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>`;
   $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':'Rigioca';
   $('rigioca').querySelector('small').textContent=garaC?'Classifica, obiettivi e prossima gara':torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
   const mostraFine=()=>{

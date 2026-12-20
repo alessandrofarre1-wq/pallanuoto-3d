@@ -29,8 +29,9 @@ function completa(t,decidi=()=>true){
     giocate.push(p); gioca(t,p,decidi(p,giocate.length));
   }
   assert.ok(t.partite.every(p=>Number.isInteger(p.golCasa)&&Number.isInteger(p.golOspite)),'ogni piazzamento è simulato');
-  assert.equal(Object.keys(t.piazzamenti).length,16);
-  assert.deepEqual(Object.values(t.piazzamenti).sort((a,b)=>a-b),Array.from({length:16},(_,i)=>i+1));
+  const n=t.tipo==='olimpiadi'?12:16; // v1.48: le Olimpiadi della carriera hanno 12 squadre
+  assert.equal(Object.keys(t.piazzamenti).length,n);
+  assert.deepEqual(Object.values(t.piazzamenti).sort((a,b)=>a-b),Array.from({length:n},(_,i)=>i+1));
   return giocate;
 }
 function fixture(incontri,ordine=['A','B','C','D']){
@@ -279,7 +280,7 @@ prova('Ripresa JSON a ogni gara e consultazioni extra mantengono simulazioni ide
   assert.deepEqual(Object.keys(storico.piazzamenti).sort(),Object.values(prima.gruppi).flat().sort());
 });
 
-prova('Tutte le 24 scelte mondiali e le 16 europee arrivano al titolo o all’eliminazione',()=>{
+prova('Tutte le 24 scelte mondiali e olimpiche e le 16 europee arrivano al titolo o all’eliminazione',()=>{
   // v1.46: le competizioni dei club hanno la loro prova (tests/competizioni-club.mjs)
   for(const [tipo,c] of Object.entries(COMPETIZIONI).filter(([,c])=>!c.club)) for(const [i,nazionale] of c.codici.entries()){
     for(const vinci of [true,false]){

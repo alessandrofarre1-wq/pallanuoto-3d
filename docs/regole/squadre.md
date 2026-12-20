@@ -36,6 +36,25 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
   un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
   primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.
+  Dalla v1.48 la stagione della v1.44 è sostituita dalla carriera nel club (voce seguente); voto e crescita restano.
+- Carriera nel club (v1.48, Ale: «chi fa la carriera sceglie un club e fa il campionato, la champions league e il mondiale o gli
+  europei o le olimpiadi (queste ultime 3 dipende dall'anno)»; stato `versione: 2`). Alla creazione si sceglie anche il club, uno dei
+  14 di Serie A1 (`CLUB_CARRIERA`). La stagione `anno` va da settembre 2026 (2026-27) all’estate dopo e apre i suoi tornei di `tornei.js` con
+  semi presi dal seme della carriera. Serie A1 sempre. Champions se il club partecipa: nel 2026-27 i gironi veri, poi i 14 club stranieri più le
+  prime 2 della A1 appena finita (`qualificateChampions`, `CARRIERA.champions`) con un nuovo sorteggio (4 fasce per forza, club della
+  stessa nazione in gironi diversi). Con la nazionale (`impegniStagione`): Europei a gennaio degli anni pari (solo nazionali europee),
+  d’estate Olimpiadi negli anni multipli di 4 e Mondiali negli anni dispari. Olimpiadi (`COMPETIZIONI.olimpiadi`, solo carriera): 12
+  nazionali, l’ospitante dell’anno (`OSPITI_OLIMPIADI`: USA 2028, Australia 2032), quella dell’atleta e le più forti; due gironi da 6
+  di sola andata, quarti A1-B4, B2-A3, B1-A4, A2-B3, semifinali, finale e bronzo; quinte e seste per i posti 9-12.
+  Calendario in settimane (`settimana`): A1 giornate 1-13, pausa con gli Europei, giornate 14-26, play-off; Champions fra due giornate
+  (gironi e gironi dei quarti), Final Four dopo i play-off; Mondiali e Olimpiadi alla fine. La prossima gara è sempre la prima del
+  calendario fra le competizioni aperte. Si gioca da titolare nel club (A1, Champions) o nella nazionale, nella piscina della
+  competizione e con i rigori sul pareggio (`game.torneoMatch`). In alternativa si simula: niente voto né esperienza. Esperienza: 25 per punto di voto
+  sopra il 5, 8 a gol (2 a parata), 10 alla vittoria (anche ai rigori), 150 per obiettivo e 200 per trofeo; ogni 500 un livello.
+  Obiettivi: 12 gol (10 alla boa, 90 parate in porta), voto medio 6,5, prime 4 della A1 a stagione conclusa. Fine stagione: esito di
+  ogni competizione, trofei e medaglie in bacheca (scudetto, Champions League, oro/argento/bronzo con la nazionale), stagione nello
+  storico, scelta del club per l’anno dopo. Le carriere della v1.44 continuano nel club scelto (`convertiCarriera`: livello,
+  statistiche e stagioni passate restano).
 - Club e competizioni dei club (v1.46, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
   League»; scelte: rose vere dal web, formato vero, a tappe). 28 club: i 14 della Serie A1 2026-27 e i 16 della Champions League
   2026-27 (European Aquatics), Recco e Brescia in entrambe; dati in `src/dati/club.json`, copia delle rose lette in
@@ -60,6 +79,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Piscine delle gare (v1.47, `dati/impianti.js`, `impiantoPartita`): in A1 (stagione e play-off) e nei gironi e quarti di Champions si
   gioca nella piscina della squadra di casa, con il tipo d’impianto che le somiglia (`IMPIANTO_CLUB`: coperta o all’aperto, sul mare o
   in città, nuova o storica; da confermare con Ale); la Final Four è nella grande arena; Mondiali e Olimpiadi nello stadio del nuoto,
-  Europei nella grande arena; nella carriera di nazionale la squadra di casa ha sempre lo stesso dei sei tipi (dal codice). Nella
+  Europei nella grande arena; la carriera (v1.48) usa la competizione e la fase della gara (fino alla v1.47 la carriera di nazionale
+  dava alla squadra di casa sempre lo stesso dei sei tipi, dal codice). Nella
   partita veloce si sceglie in Impostazioni → Piscina (salvata, «Sul mare» se nessuna scelta); nelle competizioni la tendina mostra
   l’impianto deciso ed è bloccata.
