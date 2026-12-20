@@ -26,7 +26,7 @@ import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { postoAttacco, resetDisposizioneTattica } from './entrate.js';
 import { preparaEspulsoAlTempo } from './espulsioni-tempi.js';
 import { puntoBattuta, scegliBattitore } from './rimessa-laterale.js';
-import { scegliRicevente, puntoConsegna } from './restituzione-controfallo.js';
+import { scegliRaccoglitore, scegliRicevente } from './restituzione-controfallo.js';
 import { schemaSquadra } from './schemi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
@@ -426,17 +426,22 @@ export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l
 // Il diritto al tiro libero non equivale al possesso della palla. La lotta e
 // l'infrazione sono già state registrate dal chiamante; qui si cura la
 // restituzione a gioco fermo, senza contabilizzarla come passaggio o furto.
+// v1.50 (Ale): al fischio chi ha la palla la lascia; il difensore più vicino alla palla la raccoglie e la passa a chi ha subito il
+// fallo oppure al portiere, che batte il tiro libero (restituzione-controfallo.js). Se il più vicino è proprio chi batte, la prende
+// e batte lui. Prima era l'attaccante a ripassarla al punto del fallo o a un difensore dietro la sua linea.
 export function restituisciSuControfallo(autore,vittima=null,designato=null){
   const squadra=other(autore.team),origine=ball.state==='held'?ball.holder:null;
   const r={tipo:'controfallo',squadra,punto:{x:clamp(autore.x,-HL+.3,HL-.3),z:clamp(autore.z,-HW+.3,HW-.3)},
-    origine,vittima,designato,fermi:[autore,vittima].filter(Boolean),fase:origine?'prepara':'recupera',attesa:0,raccolta:false};
+    origine,vittima,designato,fermi:[autore,vittima].filter(Boolean),fase:'raccogli',attesa:0,raccolta:false,
+    lancia:(q,meta)=>{ startAct(q,'pass',.23,()=>{},[meta.x,meta.z]); return q.act; }};
+  r.raccoglitore=scegliRaccoglitore(r,ball);
   r.battitore=scegliRicevente(r);
+  if(!r.raccoglitore||r.raccoglitore===r.battitore)r.fase='recupera';
   fight.active=false;
   ball.afterShot=false;ball.daTiro=false;ball.inRete=false;ball.tiroLiberoPer=null;ball.parataDaRegistrare=null;
-  if(!origine){
-    ball.inUscita=ball.state==='flight'||Math.hypot(ball.vx,ball.vy,ball.vz)>.1;
-    ball.state='dead';ball.holder=null;ball.kind=null;ball.target=null;
-  }
+  if(origine){ origine.act=null; origine.charging=false; origine.chargeT=0; }
+  ball.inUscita=ball.state==='flight'||Math.hypot(ball.vx,ball.vy,ball.vz)>.1;
+  ball.state='dead';ball.holder=null;ball.kind=null;ball.target=null;
   deadBall(.9,()=>{
     const p=r.battitore;
     ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
@@ -444,12 +449,6 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
   },r.fermi,r);
   const trattenuti=[...new Set([...r.fermi,origine].filter(Boolean))];
   aggiornaGiocoFermo(0,false,trattenuti);
-  if(origine){
-    r.presa={x:origine.x,y:ball.y,z:origine.z};
-    const meta=puntoConsegna(r);
-    startAct(origine,'pass',.23,()=>{},[meta.x,meta.z]);
-    r.gesto=origine.act;
-  }
 }
 // Sfondamento (fallo in attacco, art. 8): chi ha la palla nuota dritto addosso a un difensore fermo o che arretra.
 // Come lo sfondamento del basket: palla alla difesa, tiro libero dal punto del contatto.

@@ -13,7 +13,7 @@ import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
-import { aggiornaRestituzione, fermoAlControfallo } from './restituzione-controfallo.js';
+import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione } from './restituzione-controfallo.js';
 import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
 import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
@@ -82,7 +82,7 @@ function aggiornaRimessaLaterale(r,dt){
       // neutra orienta il corpo e alza il busto senza spostarlo dal fischio.
       movePlayer(p,0,0,false,dt);continue;
     }
-    if(p===r.battitore)continue;
+    if(p===r.battitore||controfallo&&guidatoDallaRestituzione(r,p))continue;
     if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
     if(p.excluded){const tg=obiettivoEspulso(p);if(tg)muoviVerso(p,tg,dt);continue;}

@@ -7,7 +7,7 @@ const S=await import('../src/stato.js');
 const {applicaSquadre,riservaPer}=await import('../src/giocatori.js');
 const {applicaSchema,copiaSchema}=await import('../src/schemi.js');
 const {giveBall}=await import('../src/regole.js');
-const {chiediCambio,comparsePerReplay,zonaCambi}=await import('../src/panchina.js');
+const {chiediCambio,comparsePerReplay,zonaCambi,scegliZonaCambio}=await import('../src/panchina.js');
 const {update}=await import('../src/partita.js');
 const {aggiornaPulsanteCambi}=await import('../src/panchinaVista.js');
 const testo={},pulsante={dataset:{},querySelector:()=>testo};
@@ -32,11 +32,12 @@ function gara(verso){
     const p=t.players[3],g=riservaPer(p),vecchia=p.scheda,vicina=(verso===1)===(idx===0);
     // In una squadra aspetta chi deve uscire. Nell'altra deve aspettare chi entra.
     Object.assign(p,{x:vicina?-t.dir:4*t.dir,z:vicina?-9.2:8.7});
-    assert.ok(chiediCambio(t,p,g,true));
     return {t,p,g,vecchia,c:comparsePerReplay[t.idx],vicina,passi:[],ultimo:new Map(),attesa:0,attesaUscente:0,
       contatto:false,entrato:false,fatto:false,maxPasso:0,minDistacco:Infinity,minZ:Infinity};
   });
+  // v1.50: la zona del cinque dipende dall'azione, quindi la palla è già al portiere quando si chiede il cambio.
   S.setCtrl(h);giveBall(h);
+  for(const s of sequenze)assert.ok(chiediCambio(s.t,s.p,s.g,true));
   for(let i=0;i<60*27;i++){
     update(dt);
     assert.equal(S.game.state,'play','si continua a giocare mentre avvengono i cambi');
@@ -67,13 +68,18 @@ function gara(verso){
         assert(c.z<linea,'dal tuffo fino al cinque si resta nella corsia esterna');
         s.minZ=Math.min(s.minZ,c.z);
         if(passo==='attesa')s.attesa+=dt;
+        if(passo==='tuffo')assert((c.x-S.ownGoalX(t))*t.dir<0,'la riserva entra in acqua dietro la propria linea di porta');
         const z=zonaCambi(t);
         if(passo==='corsia'&&Math.hypot(p.x-z.x,p.z-z.z)<.24&&Math.hypot(c.x-p.x,c.z-p.z)>1)s.attesaUscente+=dt;
       }
       if(passo==='cinque'){
         assert.equal(p.scheda,vecchia);assert.equal(c.num,g.num);
         assert(c.z<linea&&p.z<linea,'il cinque avviene fuori campo');
-        assert(c.x*t.dir<0&&Math.abs(c.x)<2.5,'propria metà vicino a metà vasca');
+        // v1.50 (Ale): il cinque può avvenire fra la linea di porta e la metà vasca, nel punto scelto all'inizio del cambio
+        const daPorta=(c.x-S.ownGoalX(t))*t.dir;
+        assert(daPorta>0&&daPorta<12.5,'propria metà, fra la linea di porta e la metà vasca');
+        assert(Math.abs(p.x-C.zonaX)<.3,'cinque nel punto scelto');
+        s.zona=+((C.zonaX-S.ownGoalX(t))*t.dir).toFixed(1);
         const a=p.cinqueCambio,b=c.cinqueCambio;
         if(a&&a.u>=.52&&a.u<=.68){
           assert.equal(a.altro,c);assert.equal(b.altro,p);assert.equal(a.u,b.u);
@@ -99,12 +105,25 @@ function gara(verso){
   for(const s of sequenze){
     assert(s.fatto,s.t.short+' '+s.passi.join(' → '));
     assert.deepEqual(s.passi.filter(p=>p!=='attesa'),['tuffo','corsia','cinque','entra','uscita']);
-    if(s.vicina)assert(s.attesaUscente>.25,s.t.short+' il titolare aspetta la riserva');
-    else assert(s.attesa>.25,s.t.short+' il subentrante aspetta il compagno');
+    // v1.50: il punto del cinque si sceglie perché i due arrivino insieme; chi arriva prima aspetta l'altro, mai a lungo.
+    assert(s.attesa+s.attesaUscente<1.5,s.t.short+' attese brevi nel punto scelto '+JSON.stringify([s.zona,s.attesaUscente,s.attesa]));
     assert(s.maxPasso<.18,s.t.short+' salto di identità '+s.maxPasso.toFixed(3)+' m');
     assert(s.minDistacco>.49,'il sostituto attraversa la corda accanto al titolare, distanza minima '+s.minDistacco);
     assert(!s.c.visibile);
   }
-  return sequenze.map(s=>({squadra:s.t.short,verso:s.t.dir,attese:[+s.attesaUscente.toFixed(2),+s.attesa.toFixed(2)],passoMax:+s.maxPasso.toFixed(3),minDistacco:+s.minDistacco.toFixed(3)}));
+  return sequenze.map(s=>({squadra:s.t.short,verso:s.t.dir,zona:s.zona,attese:[+s.attesaUscente.toFixed(2),+s.attesa.toFixed(2)],passoMax:+s.maxPasso.toFixed(3),minDistacco:+s.minDistacco.toFixed(3)}));
 }
+// v1.50: il punto del cinque sta fra la linea di porta e la metà vasca e segue l'azione (palla e posizione di chi esce).
+function zone(){
+  applicaSquadre('ITA','HUN');const t=S.teams[0];t.dir=1;const p=t.players[3],dir={};
+  for(const [nome,bx,px,pz] of [['difesa',-11,-10,-3],['attacco',10,4,8.7],['centro',0,-1,-9.2]]){
+    S.ball.x=bx;S.ball.z=0;Object.assign(p,{x:px,z:pz});
+    dir[nome]=(scegliZonaCambio(t,p)-S.ownGoalX(t))*t.dir;
+    assert(dir[nome]>=1.5-1e-6&&dir[nome]<=11.6+1e-6,nome+' cinque fra la linea di porta e la metà vasca '+dir[nome]);
+  }
+  assert(dir.difesa<3,'in difesa vicino alla propria porta '+dir.difesa);
+  assert(dir.attacco>10,'in attacco vicino alla metà vasca '+dir.attacco);
+  return dir;
+}
+console.log('PASS zone del cinque',JSON.stringify(zone()));
 console.log('PASS cambi volanti simultanei',JSON.stringify([...gara(1),...gara(-1)]));

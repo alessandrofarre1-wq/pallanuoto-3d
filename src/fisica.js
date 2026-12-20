@@ -138,7 +138,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   p.x+=nuotoDiretto?tvx*dt+(vx0-tvx)*a/ritmo:p.vx*dt;
   p.z+=nuotoDiretto?tvz*dt+(vz0-tvz)*a/ritmo:p.vz*dt;
   // l'espulso nuota fino al pozzetto, fuori dal campo di gioco (sezione 6): può uscire dalle corde fino al bordo della vasca
-  if(game.state==='stop'&&game.rimessaLaterale?.battitore===p){
+  // v1.50: anche il difensore che raccoglie la palla del fallo in attacco (restituzione-controfallo.js)
+  if(game.state==='stop'&&game.rimessaLaterale&&(game.rimessaLaterale.battitore===p||game.rimessaLaterale.fase==='raccogli'&&game.rimessaLaterale.raccoglitore===p)){
     p.x=clamp(p.x,-VASCA.vascaX+.25,VASCA.vascaX-.25);
     p.z=clamp(p.z,-VASCA.vascaZ+.25,VASCA.vascaZ-.25);
   }else if(p.uscendo&&ball.holder!==p&&p.team.cambio?.esce===p){
