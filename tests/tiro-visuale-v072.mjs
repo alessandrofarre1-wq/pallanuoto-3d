@@ -98,8 +98,9 @@ for(const lato of [1,-1]){
   const separazione=Math.abs(torsioneCarica*lato-bacino)*180/Math.PI;
   assert.ok(separazione>=25&&separazione<=35,'carica elastica fra bacino e torace: '+separazione+'°');
 }
+// v1.43: il blocco include la preparazione del portiere e la copertura bassa.
 const fisica=posa.slice(posa.indexOf('//<POSE>'),posa.indexOf('//</POSE>')+'//</POSE>'.length);
-assert.equal(createHash('sha256').update(fisica).digest('hex'),'bd1833d84ab7553fcfcf95d21c20c619fdaafab91eb657405ce7b51a6e17c231','posa fisica e traiettorie del lancio conservate');
+assert.equal(createHash('sha256').update(fisica).digest('hex'),'312e32fe6db3ed7a2bb96cc973290149a49b85233cbebc23abd94fed5eaadc45','posa fisica e traiettorie del lancio conservate');
 
 // Non basta avere nomi di ossa: gomiti, polsi, anche e gambe devono deformare la mesh.
 const glb=fs.readFileSync(new URL('../src/grafica/modelli/pallanuotista.glb',import.meta.url));
