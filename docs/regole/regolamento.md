@@ -1,5 +1,7 @@
 # Regole in vigore: regole del gioco e arbitro
 
+Allo scadere dei 28 s senza tiro il pallone resta dov’è. Se un passaggio o uno scarico è già partito, continua la propria traiettoria. La squadra avversaria deve arrivarci e battere. Cronometro di gara e di possesso ripartono alla battuta sul posto o quando il passaggio lascia la mano. Nel frattempo chi ha perso palla può rientrare. Un tiro già rilasciato può ancora concludersi e la fine del quarto ha precedenza sulla rimessa.
+
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
@@ -30,7 +32,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.
   Fuori dal fondo: angolo se tocca per ultimo il portiere o se lancia la squadra che difende; tiro murato da un difensore di
   movimento = rimessa del portiere; fuori di lato = tiro libero agli avversari di chi ha toccato per ultimo. Nessun tempo per
-  superare la metà campo; passare indietro e al portiere è permesso; fallo per chi rinuncia apposta al possesso. Time-out 2 a
+  superare la metà campo; passare indietro e al portiere è permesso; fallo per chi rinuncia apposta al possesso. Uno scarico nello spazio negli ultimi secondi resta una palla giocabile fino al fischio. Time-out 2 a
   squadra, solo in possesso, ripresa da metà campo; rigori finali nei tornei.
 - Rigore arcade v1.18 (spunto H di Ale, vedi `docs/regole/comandi.md`): resta la procedura del regolamento (schieramento, fischio, palla dall'acqua, controfallo oltre 0,5 s a braccio carico, tiro entro i tempi) e cambia solo come si sceglie il punto: mirino del tiratore e tuffo del portiere comandati da Ale, inquadratura sulla porta. Il computer segue la stessa regola: come tiratore sceglie l'angolo (80% angoli bassi o alti, 10% sopra la testa, il resto a mezza altezza) e il ritmo della carica; come portiere intuisce il lato dal 35 al 50% delle volte (Riflessi), a volte resta al centro, e si tuffa con un anticipo che dipende dai Riflessi. Riferimento: nei tornei internazionali d'élite si segna il 77-80% dei rigori (Lupo e altri, Int. J. Performance Analysis in Sport 11(2), 2011, Mondiali 2007-2009 e sei tornei); con la sonda Ale che tira negli angoli a PRONTO senza guardare il portiere segna l'82% su 140 tiri (80% nei 30 della prova); rilasciando presto (0,6 s) il 77%, tardi (1,1 s) il 67% con 6 tiri fuori su 40.
 - Alla rimessa laterale il battitore raggiunge la palla nel punto in cui ricade e la riporta alla linea, presso il punto dove era uscita. Se il lancio sorvola anche la parete della vasca, il pallone viene restituito dal bordo con un arco nel tratto d'acqua raggiungibile. Il battitore vi nuota, prende la palla e rientra allo stesso punto di battuta. Il cronometro resta fermo. Si può guidare il nuoto con la levetta e i difensori possono rientrare; il tiro libero e il nuovo possesso sono assegnati all'arrivo. La decisione sull'ultimo tocco del portiere o del muro e i 18/28 secondi restano quelli della regola sulla palla fuori.

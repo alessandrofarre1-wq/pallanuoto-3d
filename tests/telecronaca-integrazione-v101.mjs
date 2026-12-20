@@ -144,9 +144,10 @@ try {
         debug: H.telecronaca ? { ...H.telecronaca.getDebug(), nativePollMs: window.__commentaryPollMs.slice() } : null };
     });
     assert.equal(snapshot.players.length, 14, 'i corpi dei giocatori restano14');
-    // Campione Italia–Ungheria a motore v1.43, rilevato con la telecronaca disabilitata.
-    // Le tre modalità devono riprodurre sia questo conteggio sia il medesimo stato completo.
-    assert.equal(snapshot.rngCalls, 954, 'v1.43: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // Seme 41, 1.800 frame. Al fischio ITA #2 (frame 1106) si chiude subito il passo di gioco vivo.
+    // Se lo si lascia proseguire per gli atleti restanti tornano le 954 estrazioni della versione precedente.
+    // La baseline è rilevata a telecronaca disabilitata; ogni modalità riproduce anche il medesimo stato completo.
+    assert.equal(snapshot.rngCalls, 1399, 'v1.43: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {

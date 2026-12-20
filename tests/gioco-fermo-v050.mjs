@@ -130,17 +130,29 @@ try{
     const scena=p.mesh.g.parent,radici=new Set(P.map(q=>q.mesh.g));
     const comparse=scena.children.filter(o=>o.isGroup&&!radici.has(o)&&o.children.some(c=>c.isSprite));
     const comparsa=comparse.find(c=>c.visible);need(!!comparsa,'comparsa del cambio presente');
-    let corpoComparsa=null,assettoComparsa=0,faseComparsa=0;
-    if(sorgenti){
-      const PN=await import('/src/panchina.js');corpoComparsa=PN.comparsePerReplay.find(c=>c.visibile);
-      need(!!corpoComparsa,'riferimento alla comparsa reale');
-      if(corpoComparsa){assettoComparsa=corpoComparsa.oriz;faseComparsa=corpoComparsa.phase;corpoComparsa.oriz=.65;}
+    const riserva=H.panchina.comparseVisibili?.().find(c=>c.team===p.team);
+    need(riserva?.mesh.g===comparsa,'la figura osservata è proprio la riserva in ingresso');
+    // Fischia quando sta per riemergere, poi osserva la vera transizione tra
+    // il tuffo e il crawl. I tempi del riservista sono quelli del cambio.
+    for(let i=0;i<60&&p.team.cambio?.tratto==='tuffo'&&riserva.tuffoCambio<.62;i++)step(1);
+    const inTuffo=p.team.cambio?.tratto==='tuffo';
+    const faseInTuffo=riserva?.phase??0,orizInTuffo=riserva?.oriz??0;
+    H.regole.cornerThrow(p.team,1);
+    const posCampo=posizioni(),cx=comparsa?.position.x,cz=comparsa?.position.z;
+    const clockAngolo=G.clock,tempoAngolo=G.time;let deltaAssettoMax=0,faseCorsia=null,xCorsia=null;
+    for(let i=0;i<42;i++){
+      const prima=riserva?.oriz??0;step(1);
+      if(riserva)deltaAssettoMax=Math.max(deltaAssettoMax,Math.abs(riserva.oriz-prima));
+      if(p.team.cambio?.tratto==='corsia'&&faseCorsia===null){faseCorsia=riserva.phase;xCorsia=riserva.x;}
     }
-    H.regole.cornerThrow(p.team,1);const posCampo=posizioni(),cx=comparsa?.position.x,cz=comparsa?.position.z;step(12);
     const spostamentoComparsa=comparsa?Math.hypot(comparsa.position.x-cx,comparsa.position.z-cz):0;
+    const faseComparsaViva=!!riserva&&faseCorsia!==null&&riserva.phase>faseCorsia&&riserva.phase>faseInTuffo;
+    const avanzamentoCorsia=xCorsia===null?0:Math.abs(riserva.x-xCorsia);
+    const orizInCorsia=riserva?.oriz??0;
+    need(G.state==='stop'&&G.clock===clockAngolo&&G.time===tempoAngolo,'il cronometro resta fermo durante tuffo e crawl');
     need(spostamentoComparsa>.05&&posizioni()===posCampo&&maxVel()===0,'cambio a bordo continua, campo fermo');
-    const faseComparsaViva=corpoComparsa?corpoComparsa.phase>faseComparsa&&corpoComparsa.oriz===.65:null;
-    if(corpoComparsa){need(faseComparsaViva,'comparsa con assetto non verticale: fase continua anche in stop');corpoComparsa.oriz=assettoComparsa;corpoComparsa.orizPrec=assettoComparsa;corpoComparsa.phase=faseComparsa;corpoComparsa.J=null;corpoComparsa.palmi=null;corpoComparsa.spina=null;}
+    need(inTuffo&&faseComparsaViva&&avanzamentoCorsia>.15,'dopo il tuffo la vera bracciata avanza in corsia durante lo stop');
+    need(orizInTuffo<.20&&orizInCorsia>.55&&deltaAssettoMax<.10,'raccordo graduale dal tuffo al crawl fuori campo');
     // La chiusura del gol già rilasciato avanza, senza callback né tempo di gioco.
     prepara();H.prova.startAct(p,'shot',.1,()=>{callback++;});const rilasciato=p.act;rilasciato.done=true;rilasciato.t=rilasciato.wind+rilasciato.frusta;
     Object.assign(B,{state:'dead',holder:null,inRete:true,vx:0,vy:0,vz:0,shooter:p});H.regole.goalScored(p.team);
@@ -155,7 +167,7 @@ try{
     const congelato=H.replay.trattieniMondoReplay();
     const snapshot=()=>JSON.stringify({timer:G.timer,clock:G.clock,time:G.time,corpi:P.map(q=>[q.x,q.z,q.vx,q.vz,q.oriz,q.phase,q.act?.t])});
     const fermo=snapshot();step(10);need(congelato&&H.replay.trattieniMondoReplay()&&snapshot()===fermo,'replay: mondo e assetto restano congelati');
-    return {primaFallo,immediato,dopoFallo,movimentoCompagno,movimentoUmano,rientroSuFallo,rientroSenzaPalla,deltaFaseFallo:dopoFallo.fase-fase,gestoAnnullato,countdown,rigore,esclusioneViva,spostamentoComparsa,faseComparsaViva,recuperoGol,replayCongelato:congelato};
+    return {primaFallo,immediato,dopoFallo,movimentoCompagno,movimentoUmano,rientroSuFallo,rientroSenzaPalla,deltaFaseFallo:dopoFallo.fase-fase,gestoAnnullato,countdown,rigore,esclusioneViva,spostamentoComparsa,faseComparsaViva,avanzamentoCorsia,orizInTuffo,orizInCorsia,deltaAssettoMax,recuperoGol,replayCongelato:congelato};
   },{prima,sorgenti:!dist});
   assert.deepEqual(errori,[],'nessun errore JavaScript');
   if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(misure,null,2));

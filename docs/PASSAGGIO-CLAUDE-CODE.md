@@ -1,3 +1,7 @@
+## v1.43 — Fine dei 28 secondi senza tiro
+
+Nella PR #125, sulla base della #124, l'attacco può lasciare la palla sul posto o giocarla nell'angolo opposto alla concentrazione dei difensori. Lo scarico usa il normale comando PASSA. In `scadenza-possesso.js` raccolta e battuta sono due momenti distinti. Entrambi gli orologi ripartono alla conclusione dell'autobattuta o al distacco del passaggio. Le prove passano da `npm run rimesse` e `npm run azione`. [Prove sui 28 secondi](verifiche/v143/fine-possesso.md) · [Altre correzioni della PR](verifiche/v143/stato-consegna.md)
+
 ## v1.36 — esultanze
 
 Tre nuovi gesti del marcatore, schiaffo a palmi alternati al contatto con l’onda e mimica specifica per tutte le dodici clip. Il primo piano dell’orecchio mostra la mano a coppa. Il generatore usa il rig v12 e conserva la bicicletta di Ale. Per provare dalla partita, eseguire `npm run build` e `npm run esultanze-originali`. Il caso della boa per il tuo lavoro sotto porta è ancora nel passaggio v1.35 qui sotto. [Rapporto e filmato](versioni/v136-esultanze.md)

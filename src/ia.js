@@ -1,4 +1,5 @@
 // ================= IA =================
+import { angoloPerRientro, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFinta } from './centroboa.js';
@@ -1679,6 +1680,14 @@ export function aiCarrier(p,dt){
       (liberoDavanti(m)||entrataPronta(m)||ft&&md<8.5&&openness(m)>1.5||md<dGoal-1.5&&md<7&&openness(m)>1.8);
     if(riceveETira){aiPass(p,m);return;}
     const angolo=Math.abs(gx-p.x)/Math.max(0.1,dGoal);
+    // Il passaggio che prepara un tiro è già stato valutato. Se il periodo
+    // continua e manca un tiro credibile, valuta quanto dovranno nuotare per la ripresa.
+    if(!p.freeThrow&&game.shot<=2&&game.clock>game.shot&&
+      (pressato||ft||dGoal>=13||angolo<.45||dGoal>7&&![-1,1].some(l=>laneClear(p,gx,l*GW*.8,t,.58)))){
+      const punto=angoloPerRientro(p);
+      if(punto)avviaPallaInAngolo(p,punto);
+      return;
+    }
     if(!ft&&!pressato&&((dGoal<9&&angolo>0.5&&laneClear(p,gx,0,t,0.55))||tempo<2.5&&dGoal<13||piano.recupera&&piano.chiusura<1&&dGoal<9&&angolo>0.5)){
       p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=tempo<2.5?'sirena':piano.recupera?'recuperare nel finale':'fine azione';
       if(fintaNellaCarica(p,0.75)) return;      // v1.11 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta

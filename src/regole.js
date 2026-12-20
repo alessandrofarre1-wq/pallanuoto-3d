@@ -32,6 +32,7 @@ import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
 import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
+export { battiScadenza } from './scadenza-possesso.js';
 export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
 const serieAttiva = () => game.rigoriFinali && !game.rigoriFinali.terminati;
 // L'autobattuta riapre il nuoto, non un tiro diretto. Il vincolo appartiene

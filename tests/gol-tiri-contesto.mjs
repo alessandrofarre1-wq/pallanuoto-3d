@@ -55,12 +55,11 @@ function installa({foto,riserva}){
   }
   function misura(nome,immagine){
     const c=R.info.render;
-    let riserve=0;
-    H.ball3d.parent.traverse(o=>{
-      if(!o.isSkinnedMesh||o.geometry.index?.count!==riserva*3)return;
-      for(let v=o;v;v=v.parent)if(!v.visible)return;
-      riserve++;
-    });
+    // Una riserva può essere già entrata in acqua ma trovarsi fuori dall’inquadratura.
+    const lista=R.renderLists.get(H.ball3d.parent,0);
+    const riserve=new Set([...lista.opaque,...lista.transmissive,...lista.transparent]
+      .filter(({object,geometry})=>object.isSkinnedMesh&&geometry.index?.count===riserva*3)
+      .map(({object})=>object)).size;
     if(!acquisisci||!c.calls||!c.triangles)throw Error('Manca un draw per '+nome);
     budget.push({nome,riserve,chiamate:c.calls,triangoli:c.triangles,corpi:H.allPlayers.filter(x=>x.mesh?.corpo).length});
     if(immagine&&foto) immagini[nome]=R.domElement.toDataURL('image/webp',.94).split(',')[1];
@@ -103,7 +102,7 @@ function installa({foto,riserva}){
     for(let i=0;i<72;i++)passo();
     if(caso.cambi){
       for(const t of H.teams){
-        const uscente=t.players.find(q=>q!==p&&!q.isGK&&!q.excluded&&!q.uscendo);
+        const uscente=t.players.find(q=>q!==p&&q!==ball.holder&&!q.isGK&&!q.excluded&&!q.uscendo);
         const entrante=t.rosa.find(q=>!q.inAcqua&&q.ruolo!==0&&!q.fuori);
         if(!H.panchina.chiediCambio(t,uscente,entrante,true))throw Error('Doppio cambio rifiutato');
       }
@@ -266,7 +265,11 @@ try{
       assert.equal(g.reagisce,indice!==null);
       if(indice!==null)assert.equal(g.portiere,indice);
     }
-    if(s.cambi)assert(r.budget.some(c=>c.riserve===2),'due riserve effettivamente visibili');
+    if(s.cambi){
+      const diretta=r.budget.filter(c=>c.nome.startsWith('doppiCambi-'));
+      assert(diretta.some(c=>c.riserve===2),'due riserve effettivamente visibili in diretta: '+JSON.stringify(diretta));
+      console.log('Due cambi in diretta',JSON.stringify(diretta));
+    }
     if(!s.saltaPresto)assert.equal(new Set(r.camere).size,3);
     dati.gol.push(r);
   }

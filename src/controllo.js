@@ -1,5 +1,6 @@
 // ================= CONTROLLO UMANO =================
 import { dist } from './costanti.js';
+import { angoloPerMira, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { guidaRecupero } from './recupero-difensore.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
@@ -229,7 +230,9 @@ export function humanControl(p,dt){
     const aimZ=Math.abs(iz)>0.3?iz:null;
     const ftBlock = tiroLiberoVietato(p);
     // v0.79: si ricorda la levetta usata per mirare: se resta tenuta così, chi riceve va lo stesso incontro alla palla (aiutoGuida)
-    if(passa){ pendingQuick=null; const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
+    if(passa){ pendingQuick=null;
+      if(avviaPallaInAngolo(p,angoloPerMira(p,ix,iz,camera)))return;
+      const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
       if(m) startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,05 → CARICHE.passaggio
         doPass(p,m); if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===m&&Math.hypot(mx,mz)>=0.3) ball.levettaMira={x:mx,z:mz}; },[m.x,m.z]); return; }
     if(ftBlock && (lob||pressed('shoot'))){ annuncia('avviso',p.freeThrow?'Tiro libero dentro i 6 metri':'Dopo l’autobattuta devi passare',{dettaglio:p.freeThrow?'devi passare o uscire oltre i 6':'servi un compagno prima del tiro',durata:1.6}); return; }

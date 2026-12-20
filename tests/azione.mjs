@@ -45,9 +45,27 @@ const esiti = await pg.evaluate(() => {
   // 6) il tempo scende di un secondo al secondo mentre si tiene palla
   { const p = A.players[6]; p.x = 0; p.z = 0; R.giveBall(p); G.shot = 20; fermi(); const t0 = G.shot; for (let i = 0; i < 120; i++) { fermi(); window.__step(1); }
     out.push(['due secondi di gioco tolgono due secondi', Math.abs((t0 - G.shot) - 2) < 0.1 && B.holder === p, (t0 - G.shot).toFixed(2)]); }
-  // 7) allo scadere la palla passa agli avversari, che ripartono con 28
-  { const p = B.holder; G.shot = 0.4; let fischio = false; for (let i = 0; i < 60 * 4; i++) { fermi(); window.__step(1); if (G.state === 'stop') fischio = true; if (fischio && G.state === 'play' && B.holder) break; }
-    out.push(['allo scadere palla agli avversari con 28 secondi', fischio && B.holder && B.holder.team !== p.team && G.shot > 27, `${B.holder ? B.holder.team.short : '-'} ${G.shot.toFixed(1)}`]); }
+  // 7) L’avversario raggiunge la palla e sceglie come battere. I due orologi aspettano il gesto.
+  {
+    const vecchia = B.holder.team;
+    G.shot = .4;
+    let rimessa = null, fischio, pronta = false, cronometriFermi = true;
+    for (let i = 0; i < 60 * 30; i++) {
+      fermi(); window.__step(1);
+      const r = G.rimessaLaterale;
+      if (r?.tipo === 'scadenza') {
+        if (!rimessa) { rimessa = r; fischio = G.clock; }
+        cronometriFermi &&= G.state === 'stop' && G.clock === fischio && G.shot === 0;
+        if (r.fase === 'pronta') pronta = B.holder === r.battitore && B.holder.team !== vecchia;
+      }
+      if (rimessa && G.state === 'play') break;
+    }
+    const p = rimessa?.battitore;
+    const eseguita = p && (B.holder === p && p.autobattuta || B.kind === 'pass' && B.shooter === p);
+    out.push(['allo scadere, orologi fermi fino alla battuta effettiva', !!(pronta && cronometriFermi && eseguita &&
+      G.state === 'play' && G.possTeam !== vecchia && G.possTeam === p.team && G.shot > 27.9),
+      `${G.possTeam?.short} ${G.shot.toFixed(1)}`]);
+  }
   // 8) negli ultimi 5 secondi il numero lampeggia
   { R.giveBall(A.players[6]); G.shot = 4.2; fermi(); for (let i = 0; i < 6; i++) { fermi(); window.__step(1); }
     const el = document.getElementById('shotclock'); out.push(['ultimi 5 secondi: numero in evidenza', el.classList.contains('urg') && el.textContent === '5', el.textContent]); }

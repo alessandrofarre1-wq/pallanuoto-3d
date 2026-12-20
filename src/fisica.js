@@ -268,6 +268,11 @@ function versoLaRete(t){
   const z=ball.z+ball.vz*tt, y=ball.y+ball.vy*tt-4.9*tt*tt;
   return Math.abs(z)<GW+0.1&&y<GH+0.1;
 }
+// Alla sirena può ancora entrare un tiro che, appena posato sull'acqua,
+// avanza verso lo specchio. Usa la stessa lettura della respinta in porta.
+export function tiroInCorsoAllaSirena(){
+  return ball.daTiro&&(ball.state==='flight'||ball.state==='free'&&ball.shooter&&versoLaRete(ball.shooter.team));
+}
 function distSegmento(x,z,ax,az,bx,bz){ const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz; const u=L2>1e-9?clamp(((x-ax)*dx+(z-az)*dz)/L2,0,1):0; return Math.hypot(x-ax-u*dx,z-az-u*dz); }
 // finta e portiere: dritta = para un quarto in meno (come prima); di lato (v0.59) = para molto meno sul lato opposto, un po' di più
 // sullo stesso lato

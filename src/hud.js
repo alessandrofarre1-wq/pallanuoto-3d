@@ -20,7 +20,7 @@ import { statoArcade } from './rigore-arcade.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, ultimoBip=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
-let schemiAperti=!TOUCH;
+let schemiAperti=!TOUCH, invitoBattuta=false;
 export function apriSchemi(v){ schemiAperti = v===undefined ? !schemiAperti : (TOUCH ? v : true); }
 export function aggiornaTabellone(){
   // ogni squadra: colore della calottina (pallino a forma di cuffia e filo sotto la sigla), sigla sempre scritta, e il segno
@@ -69,11 +69,24 @@ export function updateHUD(){
     const vedi=!!ctrl&&(game.time<3||(dal>=0&&dal<3)); const pl=$('player'); pl.hidden=!ctrl;
     if(pl.classList.contains('vis')!==vedi) pl.classList.toggle('vis',vedi); }
   // la nostra squadra ha la palla (v0.88: il pulsante PALOMB. compare solo come tasto a comparsa, body.palomba)
-  { const nostra=game.possTeam===teams[0]; if(document.body.classList.contains('nostra-palla')!==nostra) document.body.classList.toggle('nostra-palla',nostra);
-    // v0.78 (Ale): con la palla agli avversari il tasto PASSA diventa CONTRASTA (stesso comando: 1-2 tocchi disturbano, il terzo è fallo)
-    const difesa=game.possTeam===teams[1];
-    if(document.body.classList.contains('in-difesa')!==difesa){ document.body.classList.toggle('in-difesa',difesa);
-      const b=document.querySelector('.tb[data-b="pass"]'); if(b) b.setAttribute('aria-label',difesa?'Contrasta: uno o due tocchi disturbano il portatore, il terzo ravvicinato è fallo':'Passa'); } }
+  { const r=game.rimessaLaterale;
+    // Alla sirena il tabellone conserva il vecchio possesso fino alla battuta.
+    // Le azioni della mano seguono invece chi ha raccolto fisicamente il pallone.
+    const raccolta=game.state==='stop'&&r?.tipo==='scadenza'&&r.battitore&&ball.holder===r.battitore;
+    const squadra=raccolta?r.squadra:game.possTeam, difesa=squadra===teams[1];
+    const pronta=!!raccolta&&r.fase==='pronta'&&ctrl===r.battitore&&ctrl.team.human&&!game.autoplay;
+    const nostra=squadra===teams[0];
+    if(document.body.classList.contains('nostra-palla')!==nostra)document.body.classList.toggle('nostra-palla',nostra);
+    if(document.body.classList.contains('in-difesa')!==difesa||invitoBattuta!==pronta){
+      document.body.classList.toggle('in-difesa',difesa);
+      const b=document.querySelector('.tb[data-b="pass"]');
+      if(b)b.setAttribute('aria-label',pronta?'Passa al compagno per battere':difesa?'Contrasta: uno o due tocchi disturbano il portatore, il terzo ravvicinato è fallo':'Passa');
+    }
+    if(invitoBattuta!==pronta){
+      invitoBattuta=pronta;
+      document.querySelector('#joy span').textContent=pronta?'MUOVI PER BATTERE':'MUOVI';
+    }
+  }
   if(ctrl){
     { const sup=game.possTeam===ctrl.team&&manUp(ctrl.team);
       const posto=!sup&&game.possTeam===ctrl.team?postoAttacco(ctrl):ctrl.i;

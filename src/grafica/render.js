@@ -11,6 +11,7 @@ import { animateWater, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, pass
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget } from '../tiri.js';
+import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
@@ -69,18 +70,28 @@ export function render(dt,now){
   const h=ball.holder; let by;
   if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);
     // presa (v0.56): la palla disegnata non salta nella mano, ci arriva in RACCORDO_PRESA secondi da dove l'ha presa
-    const rp=ball.raccordoPresa, u=rp?(game.time-rp.t)/RACCORDO_PRESA:1;
+    const rp=ball.raccordoPresa, u=rp?(game.time-rp.t+(rp.pausa||0))/RACCORDO_PRESA:1;
     if(rp&&u>=0&&u<1){ const k=1-u*u*(3-2*u); ball3d.position.x+=(rp.x-ball3d.position.x)*k; ball3d.position.y+=(rp.y-ball3d.position.y)*k; ball3d.position.z+=(rp.z-ball3d.position.z)*k; by=ball3d.position.y; }
     else if(rp) ball.raccordoPresa=null;
     // Piccola autobattuta nel palmo prima di riprendere il nuoto: solo
     // disegno, nessun teletrasporto della palla fisica o nuovo oggetto.
     const autoU=(game.time-(h.autoBattutaT??-99))/.34;
-    if(autoU>=0&&autoU<1){ball3d.position.y+=.14*4*autoU*(1-autoU);by=ball3d.position.y;}
+    const palleggio=game.rimessaLaterale?.fase==='autobattuta'?game.rimessaLaterale.palleggio:autoU;
+    if(palleggio>=0&&palleggio<1){ball3d.position.y+=.14*4*palleggio*(1-palleggio);by=ball3d.position.y;}
   }
   else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
   // Durante la restituzione il tempo di gara è fermo. Lo scarto fra il
   // palmo disegnato e l’origine della traiettoria si spegne sul tempo di volo.
   const ripresa=game.rimessaLaterale;
+  if(ripresa?.tipo==='scadenza'&&ripresa.portatore&&ripresa.fase==='recupera'&&ripresa.attesa<.20){
+    if(ultimoRaccordo!==ripresa){
+      ultimoRaccordo=ripresa;
+      if(ultimoPortatore===ripresa.portatore)scartoRilascio.set(-ball.x,-ball.y,-ball.z).add(ultimoCentro);
+      else scartoRilascio.set(0,0,0);
+    }
+    const u=ripresa.attesa/.20;
+    ball3d.position.addScaledVector(scartoRilascio,1-u*u*(3-2*u));by=ball3d.position.y;
+  }
   if(ripresa?.tipo==='controfallo'&&ripresa.fase==='volo'&&ripresa.lancio.t<.10){
     const l=ripresa.lancio;
     if(ultimoRaccordo!==l){
@@ -161,8 +172,13 @@ export function render(dt,now){
   }
   // indicatore del compagno a cui passeresti
   passMark.visible=false;
-  if(ctrl&&ball.holder===ctrl&&game.state==='play'&&!arcade){
-    const m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
+  if(ctrl&&ball.holder===ctrl&&!arcade){
+    let m=null;
+    if(game.state==='play')m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
+    else if(game.state==='stop'&&ripresa?.tipo==='scadenza'&&ripresa.battitore===ctrl&&ctrl.team.human&&!game.autoplay){
+      if(ripresa.fase==='pronta')m=bersaglioBattutaScadenza(ctrl);
+      else if(ripresa.fase==='passaggio')m=ripresa.destinatario;
+    }
     if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
   }
   applicaCamera(dt,arcade,AR);

@@ -11,10 +11,10 @@ const originale=prima?fs.readFileSync(prima,'utf8'):null;
 const stub=new Map([
   ['grafica/modello.js','export const makePlayerMesh=()=>({g:{visible:true}}),coloraGiocatore=()=>{};'],
   ['grafica/costumi.js','export const profiloCostume=()=>({});'],
-  // Input sempre neutro: questa suite di rimesse non usa mira o rendering.
+  // L'hardware è sostituito: la prova del fine possesso invia leve e fronti dei tasti al controller di gioco.
   ['grafica/scena.js','export const camera=null,spawnFoam=()=>{};'],
   ['cronaca.js','export const eventi=[];export const annuncia=(tipo,testo,opzioni={})=>eventi.push({tipo,testo,...opzioni});'],
-  ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=()=>false,released=()=>false,rumble=()=>{},pollInput=()=>{};'],
+  ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=k=>!!inp[k]&&!prev[k],released=k=>!inp[k]&&!!prev[k],rumble=()=>{},pollInput=()=>{};'],
   ['menu.js','export const endMatch=()=>{},apriMenuTempi=()=>false;'],
 ]);
 registerHooks({load(url,context,next){
@@ -290,4 +290,6 @@ console.log('PASS 10 time-out, due squadre e due versi, parità, superiorità e 
 if(!prima){
   const {provaControfalli}=await import('./controfallo-v143.mjs');
   provaControfalli(prepara,valore=>{caso=valore;});
+  const {provaFinePossesso}=await import('./fine-possesso-v143.mjs');
+  provaFinePossesso(prepara,valore=>{caso=valore;});
 }

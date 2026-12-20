@@ -9,10 +9,18 @@ export function puntoBattuta(palla){
   return {x:clamp(x,-HL+.45,HL-.45),z:lato*(HW-.55)};
 }
 
-export function scegliBattitore(squadra,punto){
-  const disponibili=squadra.players.filter(p=>!p.excluded&&!p.uscendo&&!p.rientro?.varco);
-  const esterni=disponibili.filter(p=>!p.isGK);
-  return (esterni.length?esterni:disponibili).reduce((a,p)=>!a||dist(p,punto)<dist(a,punto)?p:a,null);
+export const disponibileAllaBattuta=p=>p&&!p.excluded&&!p.uscendo&&!p.rientro?.varco;
+export function scegliBattitore(squadra,punto,includiPortiere=false){
+  let migliore=null,distanza=Infinity;
+  for(const p of squadra.players){
+    if(!disponibileAllaBattuta(p))continue;
+    // Alla laterale si preferisce un esterno anche se il portiere è più
+    // vicino. Alla scadenza si raccoglie in gioco, anche davanti alla porta.
+    if(!includiPortiere&&p.isGK&&migliore&&!migliore.isGK)continue;
+    const d=dist(p,punto);
+    if(d<distanza||!includiPortiere&&migliore?.isGK&&!p.isGK){migliore=p;distanza=d;}
+  }
+  return migliore;
 }
 
 // Il campo finisce alla corda. Un lancio alto può superare anche la parete
@@ -21,7 +29,12 @@ export function scegliBattitore(squadra,punto){
 export function aggiornaPallaRimessa(r,palla,dt,aggiornaVolo){
   if(!r.bordo){
     aggiornaVolo(dt);
-    if(Math.abs(palla.x)<=VASCA.vascaX+.30&&Math.abs(palla.z)<=VASCA.vascaZ+.30)return;
+    // Il centro di un nuotatore si arresta a 25 cm dal bordo. Misuriamo
+    // anche la diagonale agli angoli: un pallone a più di un braccio da
+    // questo rettangolo sull'asciutto non può essere recuperato nuotando.
+    const dx=Math.max(0,Math.abs(palla.x)-(VASCA.vascaX-.25));
+    const dz=Math.max(0,Math.abs(palla.z)-(VASCA.vascaZ-.25));
+    if(Math.hypot(dx,dz)<=.45)return;
     const acqua={x:clamp(palla.x,-VASCA.vascaX+.8,VASCA.vascaX-.8),z:clamp(palla.z,-VASCA.vascaZ+.8,VASCA.vascaZ-.8)};
     r.bordo={acqua,tempo:0,rinvio:null};
     palla.inUscita=false;
