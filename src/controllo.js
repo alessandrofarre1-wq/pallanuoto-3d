@@ -1,5 +1,6 @@
 // ================= CONTROLLO UMANO =================
 import { dist } from './costanti.js';
+import { guidaRecupero } from './recupero-difensore.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, prev, released } from './input.js';
@@ -291,7 +292,8 @@ export function aiutoGuida(p,ix,iz){
     if(d>0.2){ const k=Math.min(1,d/0.6); _g[0]=dx/d*k; _g[1]=dz/d*k; } else { _g[0]=_g[1]=0; }
     return _g;
   }
-  if(m<0.3||ball.holder===p) return _g;
+  if(ball.holder===p||m<=.05)return _g;
+  if(guidaRecupero(p,ix,iz,m,_g)||m<.3)return _g;
   let tx=null, tz=0;
   const h=ball.holder;
   if(pallaVagante()){ const tt=Math.min(0.6,dist(p,ball)/3); tx=ball.x+ball.vx*tt; tz=ball.z+ball.vz*tt; }

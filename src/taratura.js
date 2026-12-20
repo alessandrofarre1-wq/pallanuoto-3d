@@ -466,6 +466,10 @@ export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.4
 // Una correzione di contatto può accompagnare al massimo uno scatto di 2,4 m/s
 // per atleta (4 cm a 60 Hz), anche quando si toccano tre giocatori insieme.
 export const PASSO_CONTATTO=2.4;
+// Distanze fra i centri dei corpi. La guida della levetta deve usare gli
+// stessi ingombri della fisica quando sceglie la spalla che può superare.
+export const DISTANZA_CORPI={avversari:.80,compagni:.75};
+export const RECUPERO_LEVETTA={vicino:1.55,spazioBracciata:.06};
 
 // LOTTA_FORZA (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; prima la lotta era solo geometria e
 // un centroboa di Forza 96 vinceva quanto uno di 60). Spinta di ciascuno, 0-1: Forza pesata («forza»), peso del corpo tra 85 e 115 kg
@@ -607,7 +611,7 @@ export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // strumenti/sonda-decisioni-attacco.mjs, 8 partite: il 6% dei passaggi ad attacco arrivato andava a chi era entrato da meno di 10 s,
 // anche di 6-7 m all'indietro a chi era entrato da 1,3 s): zona 10,5 → 8,5 m, cioè il sostituto riceve quando è arrivato al perimetro
 // (il punto gioca a 7 m), non appena supera la metà del suo viaggio.
-export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 0.9, cinque: 0.5, distZona: 11, ingresso: 8.5, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
+export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 1.65, cinque: 0.60, distZona: 11.6, ingresso: 2.9, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
 
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento

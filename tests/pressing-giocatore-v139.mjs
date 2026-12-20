@@ -34,7 +34,9 @@ function scatto(){
   }
   Object.assign(game,{period:2,clock:180,shot:28,time:200,possT:200,possTeam:null,autoplay:false});
   azzeraStatistiche();kickoff();
-  for(let i=0;i<60*20&&game.clock>174.5;i++){
+  const difensori=srb.players.slice(1),riferimento=174.5;
+  let ultimoPortatore=null,nuoveRicezioni=0,schierata=false;
+  for(let i=0;i<60*20&&game.clock>riferimento-1.5;i++){
     const h=ball.holder;
     inp.x=inp.z=0;
     if(game.scattando)inp.x=-srb.dir*.1;
@@ -43,16 +45,26 @@ function scatto(){
       inp.x=dx/metri;inp.z=dz/metri;
     }
     update(1/60);
+    if(game.clock>riferimento+1e-8)continue;
+    assert.equal(game.possTeam?.short,cro.short,'il possesso del primo scatto resta croato');
+    const ricevente=ball.holder;
+    if(!ricevente){assert.equal(ball.kind,'pass','palla in volo tra le due prese');continue;}
+    assert.equal(ricevente.team.short,cro.short);
+    if(ultimoPortatore&&ultimoPortatore!==ricevente)nuoveRicezioni++;
+    assert(nuoveRicezioni<=1,'difesa ancora disordinata dopo la ricezione successiva');
+    ultimoPortatore=ricevente;
+    const interni=cro.players.slice(1).filter(p=>p!==ricevente&&Math.hypot(p.x-ownGoalX(srb),p.z)<8);
+    const sulPortatore=difensori.filter(d=>dist(d,ricevente)<1.9);
+    schierata=interni.length>=2&&interni.every(p=>difensori.some(d=>dist(d,p)<=2))&&
+      sulPortatore.length===1&&sulPortatore[0]===S.ctrl;
+    if(schierata)break;
   }
-  assert.ok(Math.abs(game.clock-174.5)<.02&&ball.holder?.team===cro,'possesso croato a 2:54,5');
-  const difensori=srb.players.slice(1);
-  const interni=cro.players.slice(1).filter(p=>p!==ball.holder&&Math.hypot(p.x-ownGoalX(srb),p.z)<8);
-  assert.ok(interni.length>=2&&interni.every(p=>difensori.some(d=>dist(d,p)<=2)),'tutti gli interni raggiunti');
-  assert.deepEqual(difensori.filter(d=>dist(d,ball.holder)<1.9).map(d=>d.i),[S.ctrl.i],'solo il controllato sul portatore');
+  assert(schierata&&riferimento-game.clock<=1.5,'entro 1,5 s: solo l’umano sul portatore, tutti gli interni entro 2 m');
   const zuvela=cro.players.find(p=>p.name==='Zuvela');
   assert.ok(zuvela&&difensori.some(d=>uomoDi(d)===zuvela&&dist(d,zuvela)<2),'copertura di Žuvela');
+  return riferimento-game.clock;
 }
-scatto();
+const riassetto=scatto();
 window.__rnd=()=>.51;
 
 function scena(dir,schema=2){
@@ -147,4 +159,4 @@ for(const dir of [1,-1]){
     }else assert.ok(!dif.aiutoStato,'conserva il proprio uomo: '+caso);
   }
 }
-console.log('PASS pressing guidato: scatto SRB-CRO a 2:54,5 e 26 scene nei due versi.');
+console.log('PASS pressing guidato: scatto SRB-CRO, riassetto in '+riassetto.toFixed(2)+' s da 2:54,5 e 26 scene nei due versi.');

@@ -96,7 +96,7 @@ function seguiMetaCampo(r,game,ball,fase,dt,nuova){
 // La TV tiene porta e appoggi nella stessa diagonale dal momento in cui
 // l’attacco ha guadagnato la metà campo. Il passaggio indietro al compagno
 // arretrato appartiene ancora allo stesso attacco, anche durante il volo.
-function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
+function centroAttaccoTV(r,game,ball,aspect){
   const t=game.possTeam;
   if(!t||game.rimessaLaterale||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
     r.latoTV=0;
@@ -116,25 +116,52 @@ function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
     const x=p.x*t.dir;
     if(!p.isGK&&!p.excluded&&!p.uscendo&&x>=-RIENTRO_META)arretrato=Math.min(arretrato,x);
   }
-  const far=piccolo?1.1:1, cx=t.dir*(HL+arretrato)*.5, cz=1.9*far;
+  return t.dir*(HL+arretrato)*.5;
+}
+
+// Al controfallo lontano dal portatore, il passaggio di restituzione collega
+// due azioni contemporanee. La telecamera mantiene il proprio asse su entrambe.
+function includiControfallo(v,rimessa){
+  const punto=rimessa.punto,battitore=rimessa.battitore||punto;
+  includi(v,punto.x,.05,punto.z);includi(v,punto.x,1.35,punto.z);
+  includi(v,battitore.x,.05,battitore.z);includi(v,battitore.x,1.35,battitore.z);
+}
+
+function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
+  const rimessa=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale:null;
+  const t=game.possTeam, far=piccolo?1.1:1;
+  let cx,cz=1.9*far;
+  if(rimessa){
+    r.latoTV=0;
+    const punto=rimessa.punto,battitore=rimessa.battitore||punto;
+    cx=(Math.min(ball.x,punto.x,battitore.x)+Math.max(ball.x,punto.x,battitore.x))/2;
+    cz+=(Math.min(ball.z,punto.z,battitore.z)+Math.max(ball.z,punto.z,battitore.z))*.35;
+  }else{
+    cx=centroAttaccoTV(r,game,ball,aspect);
+    if(cx===null)return null;
+  }
   const {dx,dy,dz,lookY:cy}=asseTV(cx,far,segnale,37);
   const orizz=Math.hypot(dx,dz), distanza=Math.hypot(orizz,dy);
   const q=r.quadro;
-  q.fase='attacco';q.fov=40+2*segnale;
+  q.fase=rimessa?'controfallo':'attacco';q.fov=40+2*segnale;
   const tangente=Math.tan(q.fov*RAD/2);
   const v={cx,cy,cz,bx:dx/orizz,bz:dz/orizz,sin:dy/distanza,cos:orizz/distanza,
     perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:distanza};
-  // Base stabile per entrambe le ali. Se un appoggio si allarga oltre il
-  // perimetro ordinario, inquadralo già prima che il portatore lo serva.
-  includi(v,t.dir*(HL+.3),1.35,-GW);
-  includi(v,t.dir*(HL+.3),1.35,GW);
-  includi(v,cx,1.35,-6.2);includi(v,cx,-.5,6.2);
-  for(const p of t.players){
-    if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=-RIENTRO_META){
-      includi(v,p.x,.15,p.z);includi(v,p.x,1.35,p.z);
+  if(rimessa){
+    includiControfallo(v,rimessa);
+  }else{
+    // Base stabile per entrambe le ali. Se un appoggio si allarga oltre il
+    // perimetro ordinario, inquadralo già prima che il portatore lo serva.
+    includi(v,t.dir*(HL+.3),1.35,-GW);
+    includi(v,t.dir*(HL+.3),1.35,GW);
+    includi(v,cx,1.35,-6.2);includi(v,cx,-.5,6.2);
+    for(const p of t.players){
+      if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=-RIENTRO_META){
+        includi(v,p.x,.15,p.z);includi(v,p.x,1.35,p.z);
+      }
     }
+    if(ball.state==='flight'&&ball.kind==='pass'&&ball.target)includi(v,ball.target.x,1.35,ball.target.z);
   }
-  if(ball.state==='flight'&&ball.kind==='pass'&&ball.target)includi(v,ball.target.x,1.35,ball.target.z);
   includi(v,ball.x,ball.y,ball.z);
   q.look[0]=cx;q.look[1]=cy;q.look[2]=cz;
   q.pos[0]=cx+v.d*v.cos*v.bx;q.pos[1]=cy+v.d*v.sin;q.pos[2]=cz+v.d*v.cos*v.bz;
@@ -206,6 +233,7 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,
     includi(v,-HL,2.25,-18.3); includi(v,HL,2.25,-18.3);
   }else{
     includi(v,ball.x,ball.y,ball.z);
+    if(game.rimessaLaterale?.tipo==='controfallo')includiControfallo(v,game.rimessaLaterale);
     if(frontale>0&&fase==='scatto'){
       for(const t of teams){
         const p=t.scattoInizio?.nuotatore;

@@ -52,7 +52,7 @@ let dati=new Float32Array(0), clip=new Float32Array(0), attuale=new Float64Array
 let matrici=new Float64Array(0), flags=new Uint8Array(0), visEffetti=new Uint8Array(0);
 let matriciDisegno=new Float64Array(0);
 let mappe=[], mappeClip=[], mappeAttuali=[];
-let stride=0, testa=0, count=0, countClip=0, tempo=0, accumulo=PASSO, inDisegno=false;
+let primoNodoScena=0, stride=0, testa=0, count=0, countClip=0, tempo=0, accumulo=PASSO, inDisegno=false;
 const textureCongelate=[];
 let eventi={ricezione:null,rilascio:null,gol:null}, infoClip=null, pianoCamera=null, marcatore=-1;
 let ultimoDisegno=null, riprese=[];
@@ -137,6 +137,7 @@ function preparaStruttura(){
     if(R.corpo?.u) for(const u of Object.values(R.corpo.u)) aggiungiValore(u,'value');
     if(R.corpo?.texNum) for(const m of materiali) if(m.mat.map===R.corpo.texNum) m.mutable=R.corpo.texNum;
   }
+  primoNodoScena=nodi.length;
   const lunghezza=Math.max(...riferimenti.map(r=>r.lunghezza));
   gesto=creaArchivioGesto(CAPACITA,lunghezza);gestoClip=creaArchivioGesto(MAX_CLIP,lunghezza);
   ball3d.traverse(aggiungi);nodoPalla=nodi.find(n=>n.oggetto===ball3d);
@@ -332,7 +333,14 @@ export function preparaClipReplay(info={}){
 
 function applica(a,b,k){
   const pa=a*stride, pb=b*stride, scelta=k<0.5?pa:pb;
-  for(const n of nodi)interpolaNodo(n,clip,pa,clip,pb,k,qA,qB);
+  // Al cambio i due numeri scambiano slot fra titolare e comparsa. Un
+  // raccordo tra numeri diversi farebbe attraversare i due corpi nella moviola.
+  for(let i=0;i<riferimenti.length;i++){
+    const stessaCalotta=numeriClip[a*corpi.length+i]===numeriClip[b*corpi.length+i];
+    const peso=stessaCalotta?k:Number(k>=.5);
+    for(const n of riferimenti[i].nodi)interpolaNodo(n,clip,pa,clip,pb,peso,qA,qB);
+  }
+  for(let i=primoNodoScena;i<nodi.length;i++)interpolaNodo(nodi[i],clip,pa,clip,pb,k,qA,qB);
   for(const n of numerici)for(let j=0;j<n.chiavi.length;j++){
     const offset=n.offset+j;
     n.oggetto[n.chiavi[j]]=n.continuo?THREE.MathUtils.lerp(clip[pa+offset],clip[pb+offset],k):clip[scelta+offset];

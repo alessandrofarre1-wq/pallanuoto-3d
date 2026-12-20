@@ -168,11 +168,13 @@ try{
         const {c,d}=setup(dir,7.2);c.pressatoUntil=G.time+1.1;c.pressatoDa=d;
         R.foul(d,c);G.state='play';G.fermoFallo=null;G.after=null;d.z=3;d.x=c.x;d.allontanaFallo=null;
         IN.resetInput();IN.keys.KeyK=true;let finte=0;
-        for(let k=0;k<Math.round(tenuta*60);k++){window.__passoFallo();if(c.act?.kind==='fake')finte++;if(B.holder!==c)break;}
-        IN.keys.KeyK=false;for(let k=0;k<20&&B.holder===c;k++)window.__passoFallo();
-        const lungo=tenuta>TA.ALZA_TIRA.tenuta;
+        for(let k=0;k<Math.round(tenuta*60);k++){window.__passoFallo();if(c.act?.kind==='fake')finte++;if(G.rimessaLaterale||B.holder!==c)break;}
+        IN.keys.KeyK=false;for(let k=0;k<20&&!G.rimessaLaterale&&B.holder===c;k++)window.__passoFallo();
+        const lungo=tenuta>TA.ALZA_TIRA.tenuta, r=G.rimessaLaterale;
+        const assegnato=r?.tipo==='controfallo'&&r.battitore.team===o;
+        if(lungo)for(let k=0;k<600&&r&&G.rimessaLaterale===r;k++)window.__passoFallo();
         check(`alza e tira Ale tenuto ${tenuta.toFixed(2)} s ${dir}: ${lungo?'controfallo':'tiro'}`,
-          finte===0&&(lungo?B.holder?.team===o&&!!B.holder.freeThrow:B.shooter===c&&(B.kind==='shot'||B.state==='flight'||G.state==='stop')),
+          finte===0&&(lungo?assegnato&&G.state==='play'&&B.holder===r.battitore&&B.holder.freeThrow:B.shooter===c&&(B.kind==='shot'||B.state==='flight'||G.state==='stop')),
           {finte,holder:B.holder?.team?.short,shooter:B.shooter===c,kind:B.kind,stato:B.state});
       }
       // v1.06: entro 1 m l'interferenza c'è solo se ostacola la battuta (davanti nella direzione del gioco, addosso, braccio alzato,

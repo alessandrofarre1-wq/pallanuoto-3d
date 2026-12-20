@@ -286,3 +286,8 @@ for(const dir of [-1,1]){
   for(const d of dif.players)assert.ok(d.x*dir>0);
 }
 console.log('PASS 10 time-out, due squadre e due versi, parità, superiorità e portiere espulso');
+
+if(!prima){
+  const {provaControfalli}=await import('./controfallo-v143.mjs');
+  provaControfalli(prepara,valore=>{caso=valore;});
+}

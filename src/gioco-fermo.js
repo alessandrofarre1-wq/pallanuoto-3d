@@ -2,9 +2,16 @@
 import { ALZATA } from './costanti.js';
 import { allPlayers, game } from './stato.js';
 
+import { fermoAlControfallo } from './restituzione-controfallo.js';
+
 // Sul fallo si arresta solo chi è nella lista del fischio (dalla v1.06 la vittima; prima anche l'autore, che ora si allontana);
 // gli altri possono riposizionarsi.
-export const puoMuoversiSuFallo=p=>game.state==='stop'&&(!!game.rimessaLaterale||!!game.fermoFallo?.length&&!game.fermoFallo.includes(p));
+export function puoMuoversiSuFallo(p){
+  if(game.state!=='stop')return false;
+  const r=game.rimessaLaterale;
+  if(r?.tipo==='controfallo')return !fermoAlControfallo(r,p);
+  return !!r||!!game.fermoFallo?.length&&!game.fermoFallo.includes(p);
+}
 
 export function aggiornaGiocoFermo(dt=0,istantaneo=false,giocatori=allPlayers,conservaMoto=false){
   const alzata=Math.max(0,dt)/ALZATA;

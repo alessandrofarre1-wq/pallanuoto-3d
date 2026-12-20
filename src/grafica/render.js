@@ -78,6 +78,19 @@ export function render(dt,now){
     if(autoU>=0&&autoU<1){ball3d.position.y+=.14*4*autoU*(1-autoU);by=ball3d.position.y;}
   }
   else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
+  // Durante la restituzione il tempo di gara è fermo. Lo scarto fra il
+  // palmo disegnato e l’origine della traiettoria si spegne sul tempo di volo.
+  const ripresa=game.rimessaLaterale;
+  if(ripresa?.tipo==='controfallo'&&ripresa.fase==='volo'&&ripresa.lancio.t<.10){
+    const l=ripresa.lancio;
+    if(ultimoRaccordo!==l){
+      ultimoRaccordo=l;
+      if(ultimoPortatore===ripresa.origine)scartoRilascio.set(-l.a.x,-l.a.y,-l.a.z).add(ultimoCentro);
+      else scartoRilascio.set(0,0,0);
+    }
+    const u=l.t/.10;
+    ball3d.position.addScaledVector(scartoRilascio,1-u*u*(3-2*u));by=ball3d.position.y;
+  }
   const raccordo=ball.raccordoVista;
   if(ball.state==='flight'&&raccordo&&ball.flightT<raccordo.durata){
     if(ultimoRaccordo!==raccordo){

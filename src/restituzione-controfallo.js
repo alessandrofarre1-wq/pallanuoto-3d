@@ -1,0 +1,83 @@
+// La squadra guadagna il diritto alla battuta al fischio. Il possesso
+// fisico cambia solo al recupero del pallone, anche quando il fallo è lontano.
+import { BRV, G, HL, HW, clamp, dist } from './costanti.js';
+
+const disponibilePerBattuta=p=>p&&!p.excluded&&!p.uscendo&&!p.rientro?.varco;
+const dietro=(r,x)=>(x-r.punto.x)*r.squadra.dir<=1e-6;
+export const fermoAlControfallo=(r,p)=>(r.attesa<.55&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.origine);
+
+export function scegliRicevente(r){
+  const validi=r.squadra.players.filter(disponibilePerBattuta);
+  const designato=r.designato;
+  if(disponibilePerBattuta(designato)&&dietro(r,designato.x))return designato;
+  const vicini=validi.filter(p=>dietro(r,p.x));
+  if(vicini.includes(r.vittima)&&dist(r.vittima,r.punto)<1.15)return r.vittima;
+  return (vicini.length?vicini:validi).reduce((a,p)=>!a||dist(p,r.punto)<dist(a,r.punto)?p:a,null);
+}
+export function puntoConsegna(r){
+  const b=r.battitore;
+  if(!b||!dietro(r,b.x))return r.punto;
+  return {x:clamp(b.x,-HL+.25,HL-.25),z:clamp(b.z,-HW+.25,HW-.25)};
+}
+function avviaVolo(r,b){
+  const p=r.origine, a={x:b.x,y:b.y,z:b.z};
+  const fine=puntoConsegna(r),durata=clamp(.24+dist(a,fine)/10,.28,1.9);
+  r.lancio={a,fine,durata,t:0};
+  r.fase='volo';p.act.done=true;
+  Object.assign(b,a,{state:'dead',holder:null,kind:null,shooter:null,target:null,inUscita:false,raccordoVista:null,raccordoPresa:null});
+}
+export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
+  if(!disponibilePerBattuta(r.battitore))r.battitore=scegliRicevente(r);
+  const p=r.battitore;
+  if(!p)return false;
+  const atto=r.origine?.act;
+  if(atto&&atto===r.gesto){
+    atto.t+=dt;
+    if(atto.done&&atto.t>atto.wind+atto.frusta+atto.recupero)r.origine.act=null;
+  }
+  if(r.fase==='prepara'){
+    if(!atto||atto!==r.gesto){r.fase='recupera';b.state='dead';b.holder=null;}
+    else {
+      const o=r.origine,u=Math.min(1,atto.t/(atto.wind+atto.frusta)),k=u*u*(3-2*u);
+      const fianco=o.mano==='S'?-.19:.19;
+      const mano={x:o.x+o.fx*.18-o.fz*fianco,y:.53,z:o.z+o.fz*.18+o.fx*fianco};
+      b.x=r.presa.x+(mano.x-r.presa.x)*k;b.y=r.presa.y+(mano.y-r.presa.y)*k;b.z=r.presa.z+(mano.z-r.presa.z)*k;
+      if(u<1)return false;
+      avviaVolo(r,b);
+    }
+  }
+  if(r.fase==='volo'){
+    const {a,fine,durata}=r.lancio;
+    r.lancio.t=Math.min(durata,r.lancio.t+dt);
+    const u=r.lancio.t/durata;
+    // Arco della restituzione. La destinazione si fissa al rilascio, perciò
+    // se il ricevente si muove la palla cade e va recuperata dove arriva.
+    b.x=a.x+(fine.x-a.x)*u;b.z=a.z+(fine.z-a.z)*u;
+    b.y=a.y+(BRV-a.y)*u+G*durata*durata*u*(1-u)/2;
+    b.vx=(fine.x-a.x)/durata;b.vz=(fine.z-a.z)/durata;b.vy=(BRV-a.y)/durata+G*durata*(.5-u);
+    if(u<1){if(!fermoAlControfallo(r,p))muovi(p,fine);return false;}
+    b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;r.fase='recupera';
+  }else if(!r.raccolta)aggiornaVagante();
+  const dentro=()=>Math.abs(p.x)<HL-.20&&Math.abs(p.z)<HW-.20;
+  // Il punto mirato per nuotare è un po' oltre la linea, per attraversarla
+  // davvero anche se il fallo era a pochi centimetri dal fondo. Da fuori
+  // vasca si mira invece verso l'interno; si può battere al primo punto utile.
+  const rientro=dentro()?{x:r.punto.x-.35*r.squadra.dir,z:r.punto.z}:
+    {x:clamp(r.punto.x,-HL+.55,HL-.55),z:clamp(r.punto.z,-HW+.55,HW-.55)};
+  const meta=r.raccolta?r.battuta||rientro:r.bordo?.acqua||b;
+  if(!fermoAlControfallo(r,p))muovi(p,meta);
+  if(!r.raccolta){
+    if(r.bordo||dist(p,b)>.48||b.y>1.0)return false;
+    r.raccolta=true;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
+  }
+  if(dentro()&&dietro(r,p.x)&&dist(p,b)<.55){
+    r.battuta??={x:p.x,z:p.z};
+    return true;
+  }
+  r.battuta=null;
+  // Palla raccolta davanti alla linea o all'esterno: il battitore rientra
+  // con la palla davanti, finché può davvero battere dal punto legale.
+  const k=1-Math.exp(-dt*12);
+  b.x+=(p.x+p.fx*.23-b.x)*k;b.z+=(p.z+p.fz*.23-b.z)*k;b.y+=(BRV-b.y)*k;
+  return false;
+}

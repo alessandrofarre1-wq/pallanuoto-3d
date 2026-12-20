@@ -107,7 +107,10 @@ prova(a3.fov > 30 && a3.fase !== 'mira' && !a3.classe && a3.passa, `A9. partito 
 await pg.evaluate(() => { window.__salta(60); window.__pallanuoto.replay?.interrompiReplay?.(); });
 const a4 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(0); const s = H.game.penalty, gk = H.teams[1].players[0];
   window.__tasto('keydown', 'KeyK'); for (let i = 0; i < 60 * 1.6 && H.game.penalty; i++) window.__salta(1); window.__tasto('keyup', 'KeyK');
-  return { controfallo: !H.game.penalty && H.ball.holder === gk && !!gk.freeThrow, tiro: !!s.act, arcade: !!H.game.arcade }; });
+  const r=H.game.rimessaLaterale, assegnato=!H.game.penalty&&r?.tipo==='controfallo'&&r.battitore===gk;
+  const tiro=s.act?.kind==='shot'||(H.ball.kind==='shot'&&H.ball.shooter===s), arcade=!!H.game.arcade;
+  for(let i=0;i<600&&r&&H.game.rimessaLaterale===r;i++)window.__salta(1);
+  return { controfallo: assegnato && H.game.state==='play' && H.ball.holder===gk && !!gk.freeThrow, tiro, arcade }; });
 prova(a4.controfallo && !a4.tiro && !a4.arcade, `A10. fermo con TIRO tenuto oltre la carica piena: controfallo, palla al portiere (${a4.controfallo})`);
 await pg.evaluate(() => window.__salta(60));
 const a5 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(0); const s = H.game.penalty; let tiro = false, t = 0;

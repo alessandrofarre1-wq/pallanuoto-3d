@@ -64,7 +64,7 @@ const volante = await pg.evaluate(() => {
   for (let i = 0; i < 60 * 25 && (t.cambio || (t.coda && t.coda.length)); i++) {
     if (H.game.state !== 'play' && H.game.state !== 'stop') r.fermato = true;
     if (t.cambio) { if (!r.fasi.includes(t.cambio.fase)) r.fasi.push(t.cambio.fase); }
-    if (p.cinqueUntil > H.game.time) r.cinque = true;
+    if (t.cambio?.contattoMani && p.cinqueCambio?.u >= .52) r.cinque = true;
     ferma(); window.__salta(1); r.tempo = i / 60;
   }
   window.__salta(240);

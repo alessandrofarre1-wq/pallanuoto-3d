@@ -6,7 +6,8 @@
 // - durante i time-out, tra i tempi e dopo un gol i cambi sono liberi (qui: immediati).
 // Lato della vasca: il tavolo della giuria è sul lato vicino alla telecamera (z positivo); panchine, zona dei cambi e pozzetti
 // sono sul lato lontano (z negativo). Qui si gestiscono le comparse in acqua dei due cambi. Le riserve sedute seguono la rosa in grafica/riserve-panchina.js.
-import { HW, dist } from './costanti.js';
+import { HW, clamp, dist } from './costanti.js';
+import { P as VASCA } from './fisica-palla/parametri.js';
 import { annuncia } from './cronaca.js';
 import { colora, riservaPer, vesti } from './giocatori.js';
 import { makePlayerMesh } from './grafica/modello.js';
@@ -15,12 +16,8 @@ import { ball, ctrl, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { puntoPozzetto } from './pozzetto.js';
 import { PANCHINA } from './taratura.js';      // soglie e tempi dei cambi: numeri del bilanciamento
 import { registraEntranteCambio } from './difesa-cambi.js';
-export { PANCHINA };
-// punti della propria metà (lato lontano dalla telecamera): A = dove compare chi entra, sul bordo poco prima della zona dei cambi
-// (v0.82; prima dietro la linea di porta); Z = zona dei cambi lungo il bordo, vicino alla metà campo (v0.82; prima a 3,2 m dalla porta)
-export const puntoIngresso = t => ({ x: ownGoalX(t) + t.dir * PANCHINA.ingresso, z: -HW + 0.35 });
-export const zonaCambi = t => ({ x: ownGoalX(t) + t.dir * PANCHINA.distZona, z: -HW + 0.45 });
-
+import { attesaCorsia, corsiaZ, imbocco, lineaCambio, puntoIngresso, zonaCambi } from './corsia-cambi.js';
+export { PANCHINA, puntoIngresso, zonaCambi };
 // chi entra o esce: un corpo in più per squadra, visibile solo durante il cambio
 const comparse = teams.map((t, k) => {
   const m = makePlayerMesh(20 + k, t, true); m.g.visible = false;
@@ -31,17 +28,34 @@ const comparse = teams.map((t, k) => {
 export const comparsePerReplay = Object.freeze(comparse.slice());
 export const comparseVisibili = () => comparse.filter(c => c.visibile);
 function mostra(c, g, punto) {
-  c.num = g.num; c.name = g.nome; c.mano = g.mano; c.s = g.s; c.st = valoriMotore(g.s); c.x = punto.x; c.z = punto.z; c.vx = c.vz = 0;
-  colora(c.mesh, c.team, false, g.num, g); c.visibile = true; c.mesh.g.visible = true; c.J = null; c.palmi = null; c.spina = null;
+  c.num = g.num; c.name = g.nome; c.mano = g.mano; c.scheda=g; c.isGK=g.ruolo===0; c.s = g.s; c.st = valoriMotore(g.s); c.x = punto.x; c.z = punto.z; c.vx = c.vz = 0;
+  colora(c.mesh, c.team, c.isGK, g.num, g); c.visibile = true; c.mesh.g.visible = true; c.J = null; c.palmi = null; c.spina = null;
 }
 function nascondi(c) { c.visibile = false; c.mesh.g.visible = false; }
-// si sposta lungo il bordo in verticale, tenendosi alla parete (niente tuffo)
-function vaVerso(c, punto, dt) {
-  const dx = punto.x - c.x, dz = punto.z - c.z, d = Math.hypot(dx, dz);
-  if (d < 0.05) { c.vx = c.vz = 0; return true; }
-  const v = Math.min(PANCHINA.velBordo, d / Math.max(dt, 1e-3));
-  c.vx = dx / d * v; c.vz = dz / d * v; c.x += c.vx * dt; c.z += c.vz * dt; c.fx = dx / d; c.fz = dz / d;
-  return d < 0.15;
+function guarda(c,dx,dz,dt){
+  if(Math.hypot(dx,dz)<1e-6)return;
+  const a=Math.atan2(c.fz,c.fx),v=Math.atan2(dz,dx)-a;
+  const ang=a+clamp(Math.atan2(Math.sin(v),Math.cos(v)),-dt*5,dt*5);
+  c.fx=Math.cos(ang);c.fz=Math.sin(ang);
+}
+// Il riservista fuori campo ha la stessa fase del crawl degli altri. Frenata
+// e raddrizzamento cominciano prima del punto d'attesa.
+function vaVerso(c,punto,dt){
+  const dx=punto.x-c.x,dz=punto.z-c.z,d=Math.hypot(dx,dz);
+  const velocita=Math.min(PANCHINA.velBordo,d*3),k=1-Math.exp(-dt*7);
+  const ux=d>0?dx/d:0,uz=d>0?dz/d:0;
+  c.vx+=(ux*velocita-c.vx)*k;c.vz+=(uz*velocita-c.vz)*k;
+  const passo=Math.hypot(c.vx,c.vz)*dt;
+  if(passo>=d){c.x=punto.x;c.z=punto.z;c.vx=c.vz=0;}
+  else{c.x+=c.vx*dt;c.z+=c.vz*dt;}
+  const v=Math.hypot(c.vx,c.vz);
+  if(d>.14)guarda(c,dx,dz,dt);
+  c.oriz+=(clamp((v-.18)/.9,0,.9)-c.oriz)*(1-Math.exp(-dt*5));
+  return Math.hypot(punto.x-c.x,punto.z-c.z)<.06;
+
+}
+function resetGesti(c){
+  c.tuffoCambio=null;c.cinqueCambio=null;c.cinqueUntil=0;
 }
 
 // la riserva più adatta per far rifiatare p: stesso ruolo se possibile, la più fresca
@@ -78,7 +92,7 @@ export function consiglioInGioco(t) {
 export function annullaRichiesta(t, p) { t.coda = (t.coda || []).filter(x => x.esce !== p); }
 export function annullaCambio(t) {
   const C = t.cambio; if (!C) return;
-  C.esce.uscendo = false; nascondi(comparse[t.idx]); t.cambio = null;
+  C.esce.uscendo = false; resetGesti(C.esce); resetGesti(comparse[t.idx]); nascondi(comparse[t.idx]); t.cambio = null;
 }
 // scambio vero e proprio: chi esce lascia la sua stamina e i suoi falli alla scheda, chi entra prende quelli della sua
 function scambia(t, p, g, dalPozzetto) {
@@ -93,14 +107,15 @@ function scambia(t, p, g, dalPozzetto) {
 function cambioPozzetto(t, p, g) {
   const vecchio = scambia(t, p, g, true), c = comparse[t.idx], P = puntoPozzetto(t);
   mostra(c, vecchio, { x: P.x - t.dir * 0.5, z: P.z - 0.3 });
-  t.cambio = { esce: p, entra: g, fase: 'pozzetto', t0: game.time };
+  t.cambio = { esce:p, entra:g, schedaUscente:vecchio, fase:'pozzetto', t0:game.time };
 }
 function inizia(t, p, g, liberi) {
   if (liberi) { scambia(t, p, g); return; }      // dopo un gol, nel time-out e tra i tempi il cambio è libero e immediato
-  t.cambio = { esce: p, entra: g, fase: 'esce', t0: game.time };
+  t.cambio = { esce:p, entra:g, schedaUscente:p.scheda, fase:'esce', tratto:'tuffo', trascorso:0, t0:game.time };
   p.uscendo = true;
   if (ctrl === p) { const altro = t.players.filter(q => q !== p && !q.excluded && !q.isGK && !q.uscendo).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; if (altro) setCtrl(altro); }
-  mostra(comparse[t.idx], g, puntoIngresso(t));
+  const c=comparse[t.idx];mostra(c,g,puntoIngresso(t));resetGesti(c);
+  c.fx=0;c.fz=1;c.oriz=0;c.tuffoCambio=0;
 }
 // il computer cambia chi è stanco quando è lontano dalla palla e non la sta giocando
 function cambiDelComputer(t) {
@@ -144,7 +159,7 @@ export function aggiornaPanchina(dt, liberi = false) {
       const r = t.coda[0], valido = t.players.includes(r.esce) && !r.entra.inAcqua && !r.entra.fuori;
       if (!valido || (r.esce.excluded && r.esce.pf >= 3)) t.coda.shift();
       else if (r.esce.excluded) { if (r.esce.alPozzetto) { t.coda.shift(); cambioPozzetto(t, r.esce, r.entra); } }      // aspetta che arrivi al pozzetto
-      else if (r.esce!==game.rimessaLaterale?.battitore && (!r.attesa || liberi || momentoUtile(t, r.esce))) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
+      else if ((r.esce!==ball.holder||liberi)&&r.esce!==game.rimessaLaterale?.battitore && !(game.rimessaLaterale?.fase==='prepara'&&r.esce===game.rimessaLaterale.origine) && (!r.attesa || liberi || momentoUtile(t, r.esce))) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
     }
     const C = t.cambio; if (!C) continue;
     const c = comparse[t.idx], p = C.esce, Z = zonaCambi(t);
@@ -153,20 +168,74 @@ export function aggiornaPanchina(dt, liberi = false) {
       continue;
     }
     if (p.excluded) { annullaCambio(t); continue; }
-    if (liberi && (C.fase === 'esce' || C.fase === 'cinque')) { scambia(t, p, C.entra); annullaCambio(t); continue; }
-    if (C.fase === 'esce') {
-      const pronto = vaVerso(c, { x: Z.x - t.dir * 0.5, z: Z.z }, dt);
-      if (pronto && ball.holder !== p && dist(p, { x: Z.x, z: Z.z }) < 0.9) { C.fase = 'cinque'; C.t0 = game.time; p.cinqueUntil = c.cinqueUntil = game.time + PANCHINA.cinque; c.fx = t.dir; c.fz = 0; }
-    } else if (C.fase === 'cinque') {
-      if (game.time - C.t0 >= PANCHINA.cinque) {
-        const vecchio = scambia(t, p, C.entra);
-        mostra(c, vecchio, { x: c.x, z: c.z }); c.x = p.x; c.z = p.z;      // chi esce prende il posto: ora la comparsa è lui
-        p.x = Z.x - t.dir * 0.5; p.z = Z.z + 0.3;
-        registraEntranteCambio(p);
-        C.fase = 'uscita';
+    if(liberi&&C.fase!=='uscita'&&p.z>=-HW+.25){
+      scambia(t,p,C.entra);annullaCambio(t);continue;
+    }
+    if(C.fase==='esce'){
+      if(C.tratto==='tuffo'){
+        C.trascorso+=dt;
+        const u=Math.min(1,C.trascorso/.85),via=puntoIngresso(t);
+        const percorso=u*u*(3-2*u);
+        const riemerge=clamp((u-.60)/.4,0,1);
+        c.oriz=.75*riemerge*riemerge*(3-2*riemerge);
+        c.tuffoCambio=u;c.z=via.z+(corsiaZ-via.z)*percorso;c.vz=(corsiaZ-via.z)*6*u*(1-u)/.85;
+        if(u>=1){C.tratto='corsia';c.tuffoCambio=null;c.oriz=.75;}
+      }else if(C.tratto==='corsia'){
+        if(vaVerso(c,attesaCorsia(t),dt))C.tratto='attesa';
+      }else{
+        c.vx=c.vz=0;c.oriz*=Math.exp(-dt*7);guarda(c,p.x-c.x,p.z-c.z,dt);
+        if(ball.holder!==p&&p.z<lineaCambio&&dist(p,Z)<.24&&dist(p,c)<.88){
+          C.fase='cinque';C.trascorso=0;C.contattoMani=false;
+          const punto={x:(p.x+c.x)/2,y:.55,z:(p.z+c.z)/2};
+          for(const [a,b] of [[p,c],[c,p]]){
+            const lato=-(b.x-a.x)*a.fz+(b.z-a.z)*a.fx;
+            a.cinqueCambio={altro:b,punto,mano:lato>=0?1:-1,u:0};
+          }
+        }
       }
-    } else if (C.fase === 'uscita') {
-      if (vaVerso(c, puntoIngresso(t), dt)) { nascondi(c); t.cambio = null; }
+    }else if(C.fase==='cinque'){
+      // Un arrivo interrotto non trasferisce il posto al sostituto.
+      if(ball.holder===p||p.z>=lineaCambio||dist(p,c)>.96){
+        p.cinqueCambio=c.cinqueCambio=null;C.fase='esce';C.tratto='attesa';continue;
+      }
+      const dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz);
+      guarda(c,-dx,-dz,dt);
+      // Alla battuta entrambi devono poter raggiungere lo stesso punto e
+      // aver completato la rotazione. Vale anche senza il renderer.
+      const pronti=d<=.88&&d>.36&&(p.fx*dx+p.fz*dz)>.65*d&&(-c.fx*dx-c.fz*dz)>.65*d;
+      C.trascorso+=dt;
+      if(!C.contattoMani&&C.trascorso>=PANCHINA.cinque*.52){
+        if(pronti)C.contattoMani=true;
+        else C.trascorso=PANCHINA.cinque*.5;
+      }
+      const u=Math.min(1,C.trascorso/PANCHINA.cinque),punto=p.cinqueCambio.punto;
+      punto.x=(p.x+c.x)/2;punto.z=(p.z+c.z)/2;
+      p.cinqueCambio.u=c.cinqueCambio.u=u;
+      if(u>=1&&C.contattoMani){p.cinqueCambio=c.cinqueCambio=null;C.fase='entra';C.tratto='apre';}
+    }else if(C.fase==='entra'){
+      const ingresso=imbocco(t);
+      if(C.tratto==='apre'){
+        // Prima libera la spalla sul lato della propria panchina: un tragitto
+        // diagonale diretto verso il campo passerebbe attraverso l'uscente.
+        if(vaVerso(c,{x:ingresso.x,z:corsiaZ},dt))C.tratto='attraversa';
+      }else if(vaVerso(c,ingresso,dt)){
+        // Le due persone conservano i loro due punti. Solo lo slot con cui
+        // il motore identifica il posto in campo cambia proprietario.
+        const moto=['x','z','fx','fz','vx','vz','oriz','phase','J','Jd','dorsoS','palmi','spina','bracciaVista','giuntiVista'];
+        const uscita=moto.map(k=>p[k]),entrata=moto.map(k=>c[k]);
+        const vecchio=scambia(t,p,C.entra);
+        mostra(c,vecchio,p);
+        moto.forEach((k,i)=>{p[k]=entrata[i];c[k]=uscita[i];});
+        registraEntranteCambio(p);C.fase='uscita';C.tratto='rientroCorsia';
+      }
+    }else if(C.fase==='uscita'){
+      if(C.tratto==='rientroCorsia'){
+        if(vaVerso(c,attesaCorsia(t),dt))C.tratto='ritorno';
+      }else if(C.tratto==='ritorno'){
+        if(vaVerso(c,{x:puntoIngresso(t).x,z:corsiaZ},dt))C.tratto='bordo';
+      }else if(vaVerso(c,{x:puntoIngresso(t).x,z:-VASCA.vascaZ+.22},dt)){
+        nascondi(c);t.cambio=null;
+      }
     }
   }
 }

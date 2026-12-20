@@ -12,7 +12,7 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 try{
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
+  await page.addInitScript(()=>{window.requestAnimationFrame=()=>1;window.__rnd=()=>window.__estrazioneDuello??Math.random();});
   await page.goto('http://127.0.0.1:4381');
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:60000});
   const out=await page.evaluate(async()=>{
@@ -121,7 +121,74 @@ try{
       G.time+=dt;F.movePlayer(b,0,0,false,dt);
       negativi.push({vincolo,avviata,attiva:!!b.girata,fronte:b.turnedUntil>G.time,rigore:!!G.penalty});
     }
-    return {geometria,movimento,giri,posture,passaggi,negativi};
+    // Fischio dal ramo produttivo della lotta. Cerchiamo una sua estrazione,
+    // senza duplicarne le soglie né attribuire una spinta a ogni controfallo.
+    const {centroAttacco}=await import('/src/entrate.js');
+    const {registro}=await import('/src/cronaca.js');
+    function scenaSpinta(ti){
+      const {dir}=prepara(ti),t=teams[ti],b=centroAttacco(t),d=L.boaDef(t);
+      const h=t.players.find(q=>q!==b&&!q.isGK);
+      Object.assign(G,{rimessaLaterale:null,fermoFallo:null});
+      Object.assign(b,{x:S.goalX(t)-dir*3,z:0,fx:-dir,fz:0,mano:ti===0?'D':'S'});
+      Object.assign(d,{x:b.x+dir*.84,z:.18,fx:-dir,fz:0});
+      Object.assign(h,{x:b.x-dir*4,z:.8,fx:dir,fz:0});
+      Object.assign(B,{holder:h,state:'held',x:h.x,z:h.z});
+      for(const q of [b,d]){q.spintaCentroVista=null;q.lottaOff=null;q.giuntiVista=null;q.lottaVivaW=0;q.lottaSpalle=null;q.offertaCentroVista=null;q.bracciaVista=null;q.J=null;}
+      S.fight.foamT=9;S.setCtrl(h);return {h,b,d};
+    }
+    function ossa(p){
+      p.mesh.g.updateWorldMatrix(true,true);
+      const os=p.mesh.corpo.ossa;
+      return ['collo','manoD','manoS'].map(n=>os[n].getWorldPosition(os[n].position.clone()).toArray());
+    }
+    const spinte=[];
+    for(const ti of [0,1]){
+      let selezionata=null;
+      for(let bin=1;bin<400;bin++){
+        const {b,d}=scenaSpinta(ti);
+        window.__estrazioneDuello=bin/8192;L.updateFight(dt);
+        if(b.spintaCentroVista?.altro===d){selezionata=bin;break;}
+      }
+      if(!selezionata)throw Error('Nessuna spinta effettiva nella scena '+ti);
+      const {b,d,h}=scenaSpinta(ti);const gioc=[b,d];
+      window.__estrazioneDuello=.75;
+      const prima=[];
+      for(let f=0;f<90;f++){
+        L.updateFight(0);for(const q of gioc)P.updateRig(q,dt,G.time+f*dt);
+        if(f>=30)prima.push(gioc.map(ossa));
+      }
+      const maniOfferte=b.offertaCentroVista?.peso||0;
+      const calma=gioc.every(q=>!q.spintaCentroVista);
+      const posizione=gioc.map(q=>[q.x,q.z]),numEventi=registro.length;
+      window.__estrazioneDuello=selezionata/8192;L.updateFight(dt);window.__estrazioneDuello=.75;
+      const corretti=b.spintaCentroVista?.autore===true&&b.spintaCentroVista.altro===d&&
+        d.spintaCentroVista?.autore===false&&d.spintaCentroVista.altro===b&&!h.spintaCentroVista;
+      const dettaglio=registro.slice(numEventi).filter(e=>e.tipo==='fallo').map(e=>e.dettaglio);
+      const attivi=[], campioni=[prima.at(-1)];let manoDiAppoggio;
+      for(let f=0;f<55;f++){
+        for(const q of gioc)P.updateRig(q,dt,G.time+(90+f)*dt);
+        if(f===0)manoDiAppoggio=b.spintaCentroVista.mano===(b.mano==='S'?1:-1);
+        campioni.push(gioc.map(ossa));attivi.push(gioc.every(q=>q.spintaCentroVista));
+      }
+      let passoMax=0,minColli=Infinity,critico=null;
+      for(let f=1;f<campioni.length;f++){
+        const a=campioni[f],prec=campioni[f-1];
+        minColli=Math.min(minColli,distanza(a[0][0],a[1][0]));
+        for(let q=0;q<2;q++)for(let n=0;n<3;n++){
+          const passo=distanza(a[q][n],prec[q][n]);
+          if(passo>passoMax){passoMax=passo;critico={frame:f,ruolo:q?'marcatore':'boa',osso:['collo','manoD','manoS'][n]};}
+        }
+      }
+      const movimento=prima.map(v=>v[1][0][1]),contatto=campioni.slice(1,16).map(v=>v[1][0][1]);
+      const abbassamento=campioni[0][1][0][1]-Math.min(...contatto);
+      spinte.push({ti,calma,maniOfferte,manoDiAppoggio,corretti,dettaglio,aspettato:'Spinta al centro senza palla su #'+d.num,
+        durata:attivi.filter(Boolean).length*dt,passoMax,minColli,abbassamento,critico,
+        levaPrima:Math.max(...movimento)-Math.min(...movimento),fermi:gioc.every((q,i)=>q.x===posizione[i][0]&&q.z===posizione[i][1])});
+      G.rimessaLaterale=null;G.state='play';L.simulazione(b);
+      spinte.at(-1).simulazioneDistinta=gioc.every(q=>!q.spintaCentroVista);
+    }
+    delete window.__estrazioneDuello;
+    return {geometria,movimento,giri,posture,passaggi,negativi,spinte};
   });
   console.log(JSON.stringify(out,null,2));assert.deepEqual(errors,[],'pagina senza errori');
   for(const g of out.geometria){
@@ -142,6 +209,13 @@ try{
     assert.ok(p.maxBraccio<=.30001&&p.maxAvambraccio<=.29001,caso+' lunghezze IK nei limiti');
   }
   for(const n of out.negativi){assert.equal(n.attiva,false,n.vincolo);assert.equal(n.fronte,false,n.vincolo);assert.equal(n.rigore,false,n.vincolo);assert.equal(n.avviata,['possessoPerso','pressioneDurante'].includes(n.vincolo),n.vincolo);}
+  for(const s of out.spinte){
+    assert.ok(s.calma&&s.corretti&&s.fermi&&s.simulazioneDistinta,'due soli protagonisti al fischio, posizioni fisiche conservate');
+    assert.deepEqual(s.dettaglio,[s.aspettato],'un solo motivo confermato nel registro');
+    assert.ok(s.manoDiAppoggio&&s.maniOfferte>.8&&s.levaPrima>.035,'contatto e offerta della mano prima del fallo');
+    assert.ok(s.durata>.70&&s.durata<.85&&s.abbassamento>.035,'spinta, perdita di appoggio del marcatore e recupero');
+    assert.ok(s.passoMax<.13&&s.minColli>.35,'nessun salto di mano/collo o compenetrazione');
+  }
   if(process.argv.includes('--foto')){
     await page.setViewportSize({width:760,height:520});
     await page.addStyleTag({content:'#menu,#hud,#tac,#player,#cronaca,#tLog,#fight,#touch,#fps,#ruota,#tCambi{display:none!important}'});

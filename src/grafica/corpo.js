@@ -330,6 +330,51 @@ function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_F
   _fd.copy(giu).multiplyScalar(Math.cos(flex)).addScaledVector(_pn,Math.sin(flex)).normalize();
   allinea(mano,B.mano.a,B.mano.r,_fd,_pn);
 }
+// Il bersaglio è la superficie del palmo, non la punta del polso. Il conto
+// usa le lunghezze e il punto di presa della maglia che indossa questo atleta.
+const polsoCinque=new THREE.Vector3(), superficieCinque=new THREE.Vector3(), asseCinque=new THREE.Vector3();
+const normaleCinque=new THREE.Vector3(), spallaCinque=new THREE.Vector3();
+const riposoCinque=[0,1,2].map(()=>new THREE.Quaternion());
+const LATO_TUFFO=new THREE.Vector3(0,0,1);
+const origineCinque=[0,0,0], versoCinque=[0,0,0], gomitoCinque=[0,0,0], palmoCinque=[0,0,0];
+const dirCinque=(da,a,out)=>out.fromArray(a).normalize();
+export function incontraPalmoCambio(R,p,stato,peso,dt){
+  if(peso<=0)return;
+  const C=R.corpo,O=C.ossa,lato=stato.mano,s=lato>0?'D':'S', B=C.bracci[lato],presa=C.prese[s];
+  if(!presa)return;
+  const brac=O['brac'+s],avam=O['avam'+s],mano=O['mano'+s];
+  riposoCinque[0].copy(brac.quaternion);riposoCinque[1].copy(avam.quaternion);riposoCinque[2].copy(mano.quaternion);
+  normaleCinque.set(stato.altro.x-p.x,0,stato.altro.z-p.z).normalize();
+  // Dita in alto e palmi contrapposti, leggermente inclinati verso il
+  // compagno. Le due superfici non dipendono dall'ordine di disegno.
+  asseCinque.set(0,1,0);
+  allinea(mano,B.mano.a,B.mano.r,asseCinque,normaleCinque);
+  mano.getWorldPosition(polsoCinque);presa.getWorldPosition(superficieCinque);
+  const c=stato.punto;
+  polsoCinque.sub(superficieCinque);polsoCinque.x+=c.x;polsoCinque.y+=c.y;polsoCinque.z+=c.z;
+  brac.getWorldPosition(spallaCinque);
+  C.radice.getWorldScale(_scalaCorpo);
+  const portata=(B.lunghezzaSu+B.lunghezzaGiu)*_scalaCorpo.x;
+  polsoCinque.sub(spallaCinque);
+  // Con la spalla ancora arretrata dall'ultima bracciata, il polso da solo
+  // non arriva. Il giocatore si porta sul braccio alzato con le gambe: la
+  // spalla avanza e sale di quanto manca lasciando il gomito appena piegato.
+  const distanza=polsoCinque.length(),slancio=Math.max(0,distanza-.96*portata);
+  if(slancio>0){
+    superficieCinque.copy(polsoCinque).multiplyScalar(peso*slancio/distanza);
+    R.g.position.add(superficieCinque);R.g.updateWorldMatrix(true,false);
+    polsoCinque.sub(superficieCinque);
+  }
+  polsoCinque.multiplyScalar(.59/portata).toArray(versoCinque);
+  gomitoCinque[0]=-.16*p.fx-.42*lato*p.fz;gomitoCinque[1]=-.62;gomitoCinque[2]=-.16*p.fz+.42*lato*p.fx;
+  superficieCinque.copy(normaleCinque).applyQuaternion(_qa.copy(R.g.quaternion).invert()).toArray(palmoCinque);
+  const torsioneRemata=B.angolo;
+  braccio(C,brac,avam,mano,origineCinque,gomitoCinque,versoCinque,palmoCinque,lato,dirCinque,0,0,dt);
+  B.angolo=torsioneRemata;
+  allinea(mano,B.mano.a,B.mano.r,asseCinque,normaleCinque);
+  brac.quaternion.slerp(riposoCinque[0],1-peso);avam.quaternion.slerp(riposoCinque[1],1-peso);mano.quaternion.slerp(riposoCinque[2],1-peso);
+}
+
 // J = giunture (smussate) nel sistema del giocatore: x avanti, y su, z a destra.
 // T = posa richiesta: T.oriz dice quanto il corpo è disteso (0 = verticale, 1 = orizzontale in nuotata).
 export function muoviCorpo(R,J,T,dt){
@@ -375,7 +420,7 @@ export function muoviCorpo(R,J,T,dt){
   // piedi restano comunque sotto, sottoIlPelo); T.alzataTiro viene da pose.js (0 fuori dal tiro da fuori)
   const limiteBacino=-0.22+(BACINO_TIRO+0.22)*Math.max(0,Math.min(1,T.alzataTiro||0));
   O.bacino.getWorldPosition(_b);
-  if(_b.y>limiteBacino){ _b.y=limiteBacino; O.bacino.parent.worldToLocal(_b); pv.copy(_b); }
+  if(!T.angoloTuffo&&_b.y>limiteBacino){ _b.y=limiteBacino; O.bacino.parent.worldToLocal(_b); pv.copy(_b); }
   // --- gambe: bicicletta (calcio a rana alternato) da verticali, battuta a gambe unite da distesi, con passaggio continuo ---
   const sforzo=Math.min(1,Math.max(0,(J.chest[1]+0.06)/0.26))*(1-e);
   // girandosi da verticali le gambe cambiano ritmo e ampiezza (è la bicicletta che fa ruotare il corpo)
@@ -400,7 +445,7 @@ export function muoviCorpo(R,J,T,dt){
       if(qGambe)_gambaTiro.applyQuaternion(qGambe);
       _d.lerp(_gambaTiro,pesoTiro).normalize();
     }
-    sottoIlPelo(coscia,gamba,_d,0.10);
+    if(!T.angoloTuffo)sottoIlPelo(coscia,gamba,_d,0.10);
     punta(coscia,gamba,_d);
     // sotto il ginocchio: il piede gira in cerchio (verso opposto tra destra e sinistra, mezzo giro di ritardo)
     _d.copy(_su).multiplyScalar(-0.80).addScaledVector(_de,lato*0.46*cs*amp).addScaledVector(_av,-0.15+0.42*sn*amp).normalize();
@@ -411,7 +456,7 @@ export function muoviCorpo(R,J,T,dt){
       if(qGambe)_gambaTiro.applyQuaternion(qGambe);
       _d.lerp(_gambaTiro,pesoTiro).normalize();
     }
-    sottoIlPelo(gamba,piede,_d,0.12);
+    if(!T.angoloTuffo)sottoIlPelo(gamba,piede,_d,0.12);
     punta(gamba,piede,_d);
     // in battuta il piede si distende in linea con la gamba; nella bicicletta il piede resta quasi orizzontale e si inclina
     // durante la spinta in fuori (angolo d'attacco, Kawai 2026), così spinge l'acqua verso il basso
@@ -434,6 +479,6 @@ export function muoviCorpo(R,J,T,dt){
   // --- testa alta e ferma, che guarda avanti: sia da fermi sia in nuotata ---
   // v0.55: la testa può girarsi rispetto al corpo (T.testaGiro, rad attorno alla verticale, smussato in pose.js): per esempio verso
   // la porta mentre si protegge la palla (Ale: «l'attaccante non può guardare il difensore in faccia con il braccio teso indietro»)
-  _qr.copy(_qg); if(T.testaGiro) _qr.multiply(_qy.setFromAxisAngle(SU,T.testaGiro)); _qr.multiply(ROT_MODELLO);
+  _qr.copy(_qg); if(T.angoloTuffo)_qr.multiply(_qd.setFromAxisAngle(LATO_TUFFO,-T.angoloTuffo*.82)); if(T.testaGiro) _qr.multiply(_qy.setFromAxisAngle(SU,T.testaGiro)); _qr.multiply(ROT_MODELLO);
   orienta(O.collo,_qr,0.5); orienta(O.testa,_qr,0.9);
 }

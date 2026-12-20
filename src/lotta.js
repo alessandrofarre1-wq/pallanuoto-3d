@@ -1,12 +1,12 @@
 // ================= LOTTA AL CENTRO (centroboa contro il suo marcatore) =================
 import { ARBITRO } from './costanti.js';
 import { whistle } from './audio.js';
-import { BRV, DIFF, GW, clamp, dist, rnd } from './costanti.js';
+import { DIFF, GW, clamp, dist, rnd } from './costanti.js';
 import { spawnFoam } from './grafica/scena.js';
 import { annuncia } from './cronaca.js';
-import { aiShoot, closestTo, scaricoCentro } from './ia.js';
+import { aiShoot, scaricoCentro } from './ia.js';
 import { inp } from './input.js';
-import { ESPULSIONI, deadBall, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
+import { ESPULSIONI, restituisciSuControfallo, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
 import { diSchiena, elevazione, laneClear, shotKind } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
@@ -80,7 +80,7 @@ function lottaSenzaPalla(b,d,lettura,dt){
   const r=rnd();
   if(r<rE*dt){ if(h&&h.team===b.team) h.freeThrow=true; exclude(d,b,inArrivo?'affonda il centroboa sul passaggio':'trattiene il centroboa','centro'); return; }
   if(!inArrivo&&r<(rE+rF)*dt&&h){ foul(d,h); return; }      // fallo semplice al centro: nessuna minaccia immediata, tiro libero
-  if(!inArrivo&&r<(rE+rF+rO)*dt){ offFoul(b); return; }
+  if(!inArrivo&&r<(rE+rF+rO)*dt){ spintaAlCentro(b,d); return; }
 }
 export function boaHold(b,d,dt){
   fight.holdT+=dt;
@@ -131,7 +131,7 @@ export function boaHold(b,d,dt){
     // simulazione (WP 21.16): fallo semplice contro chi simula; ripetuta, cartellino giallo alla squadra e poi espulsione
     if(v<-0.2&&b!==ctrl&&r>1-0.03*dt*(1.5-(pesata(b.s.dis)-40)/59)*ARBITRO){ simulazione(b); return; }
     if(r<(rE+rF)*dt){ foul(d,b); return; }
-    if(r<(rE+rF+rO)*dt){ offFoul(b); return; }
+    if(r<(rE+rF+rO)*dt){ spintaAlCentro(b,d); return; }
     if(r<(rE+rF+rO+rS)*dt){ giveBall(d); annuncia('possesso','Palla rubata al centroboa',{p:d}); return; }
   }
   if(b===ctrl) return;
@@ -171,14 +171,20 @@ export function girata(b,d){
   annuncia('info','Girata: cerca lo spazio',{p:b});
   return true;
 }
-export function offFoul(b,titolo='Fallo in attacco',dettaglio='spinge il difensore'){       // fallo in attacco del centroboa (spinta sul difensore): palla alla difesa
+function spintaAlCentro(b,d){
+  const conPalla=ball.holder===b;
+  const dx=d.x-b.x,dz=d.z-b.z,r=Math.hypot(dx,dz)||1;
+  for(const p of [b,d]){
+    const altro=p===b?d:b;
+    p.spintaCentroVista={altro,autore:p===b,conPalla,identita:p.scheda,avversario:altro.scheda,
+      ux:dx/r,uz:dz/r,periodo:game.period,istante:game.time,eta:0};
+  }
+  offFoul(b,'Fallo in attacco',`Spinta al centro${conPalla?'':' senza palla'} su #${d.num}`,d);
+}
+export function offFoul(b,titolo='Fallo in attacco',dettaglio='spinge il difensore',difensore=boaDef(b.team)){
   chiudiAzione('falloAttacco'); whistle(0.22);
-  const t=other(b.team);
   annuncia('fallo',titolo,{p:b,dettaglio});
-  ball.state='dead'; ball.holder=null; ball.vx=ball.vy=ball.vz=0; ball.y=BRV;
-  const r=boaDef(b.team)||closestTo(t,b);
-  giveBall(r); r.freeThrow=true;
-  deadBall(0.9,null,[b,r]);
+  restituisciSuControfallo(b,difensore);
 }
 
 // due espulsi insieme: il centroboa e il suo marcatore (v0.45)
@@ -193,7 +199,7 @@ export function simultanea(b,d){
 // chi simula ancora viene espulso (comportamento antisportivo ripetuto, WP 22.13)
 export function simulazione(b){
   const t=b.team; t.simulazioni=(t.simulazioni||0)+1;
-  if(t.simulazioni>=3){ exclude(b,null,'simulazione ripetuta dopo il giallo','altro'); const r=boaDef(t); if(r){ giveBall(r); r.freeThrow=true; } return; }
+  if(t.simulazioni>=3){ exclude(b,null,'simulazione ripetuta dopo il giallo','altro'); restituisciSuControfallo(b,boaDef(t)); return; }
   offFoul(b,'Simulazione',t.simulazioni===2?'cartellino giallo alla squadra':'fallo contro chi simula');
   if(t.simulazioni===2) annuncia('info','Cartellino giallo',{squadra:t,dettaglio:'per simulazioni ripetute'});
 }

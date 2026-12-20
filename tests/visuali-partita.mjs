@@ -308,4 +308,20 @@ for(const [w,h] of [[844,390],[667,375]])for(const lato of [1,-1]){
     }
   }
 }
+// Fischio sul centro con il portatore ancora sul perimetro: nello stesso
+// quadro si devono leggere il duello e la restituzione, anche al portiere.
+for(const [w,h] of [[844,390],[667,375],[1400,780]]){
+  const s=stato(w/h), regia=creaRegiaPartita();
+  for(const dir of [-1,1])for(const x of [1,5,8])for(const z of [-6.6,6.6]){
+    const punto={x:dir*10.6,z:.4}, battitore={x:dir*11.9,z:-.05};
+    Object.assign(s.ball,{x:x*dir,y:.53,z});
+    s.game.state='stop';
+    s.game.rimessaLaterale={tipo:'controfallo',punto,battitore,squadra:s.teams[1]};
+    for(const segnale of [0,1]){
+      const q=inquadraPartita(regia,'tv',{...s,piccolo:h<520,segnale});
+      assert.equal(q.fase,'controfallo');
+      for(const p of [s.ball,punto,battitore])visibile(q,s,p.x,p.y??1.20,p.z);
+    }
+  }
+}
 console.log(`PASS visuali: ${proiezioni} proiezioni su quattro formati, lati, coperture, furto, tiro/deviazione, superiorità e time-out.`);

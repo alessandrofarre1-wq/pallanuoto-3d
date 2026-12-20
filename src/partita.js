@@ -13,6 +13,7 @@ import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
+import { aggiornaRestituzione, fermoAlControfallo } from './restituzione-controfallo.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -61,14 +62,21 @@ function attraversaVarco(p,dt){
 
 function aggiornaRimessaLaterale(r,dt){
   r.attesa+=dt;
-  if(!r.battitore||r.battitore.excluded||r.battitore.uscendo){
+  const controfallo=r.tipo==='controfallo';
+  if(!controfallo&&(!r.battitore||r.battitore.excluded||r.battitore.uscendo)){
     r.battitore=scegliBattitore(r.squadra,ball);r.raccolta=false;
   }
-  if(!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
+  if(!controfallo&&!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
   // Chi ha perso palla ha tempo di rientrare tra il proprio uomo e la porta.
   // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
   const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
+  const fermi=controfallo?new Set(allPlayers.filter(p=>fermoAlControfallo(r,p))):null;
   for(const p of allPlayers){
+    if(fermi?.has(p)){
+      // Il portatore conclude solo il gesto della restituzione. La remata
+      // neutra orienta il corpo e alza il busto senza spostarlo dal fischio.
+      movePlayer(p,0,0,false,dt);continue;
+    }
     if(p===r.battitore)continue;
     if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
@@ -84,11 +92,13 @@ function aggiornaRimessaLaterale(r,dt){
     }
     movePlayer(p,0,0,false,dt);
   }
-  separate(null,dt);
-  return recuperaPallaFuori(r,ball,dt,(p,meta)=>{
+  separate(fermi,dt);
+  const muoviBattitore=(p,meta)=>{
     if(manuale(p))movePlayer(p,inp.x,inp.z,inp.sprint,dt);
     else muoviVerso(p,{x:meta.x,z:meta.z,deciso:true},dt);
-  });
+  };
+  if(controfallo)return aggiornaRestituzione(r,ball,dt,()=>aggiornaPallaRimessa(r,ball,dt,updateBall),muoviBattitore);
+  return recuperaPallaFuori(r,ball,dt,muoviBattitore);
 }
 
 function aggiornaMovimentiSuFallo(dt){
@@ -276,7 +286,8 @@ export function update(dt){
     let tg;
     if(ball.holder===p && !p.team.human){ aiCarrier(p,dt); tg=p.target; }
     else tg=aiTarget(p);
-    if(ball.holder===p && p.team.human && p!==ctrl){ aiCarrier(p,dt); tg=p.target; }
+    if(game.state!=='play')return;
+    if(ball.holder===p && p.team.human && p!==ctrl){ aiCarrier(p,dt); if(game.state!=='play')return; tg=p.target; }
     if(p.uscendo && ball.holder!==p) tg=obiettivoUscita(p);      // cambio volante: va alla zona dei cambi
     { const r=obiettivoRientro(p); if(r) tg=r; }      // appena rientrato dal pozzetto: controfuga o difesa sul portatore
     // Chi taglia troppo presto sotto i 2 m rientra nuotando: nessuno spostamento
@@ -314,6 +325,7 @@ export function update(dt){
     }
   }
   separate(null,dt);
+  if(game.state!=='play')return;
   updateFight(dt);
   aggiornaEmergenza(teams[0]);      // v1.17: tasto della difesa di emergenza quando il centroboa passa davanti (solo lettura)
   if(game.state!=='play') return;

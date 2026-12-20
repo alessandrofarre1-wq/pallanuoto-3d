@@ -84,7 +84,8 @@ export function aggiornaMani(mani,p,T,dt){
   for(const mano of mani){
     const afferra=mano.lato===dominante?tiene:0;
     mano.presa=afferra;
-    const aperta=!!(p.isGK&&p.parataIn)||!!T.alzato;
+    const cinque=p.cinqueCambio;
+    const aperta=!!(p.isGK&&p.parataIn)||!!T.alzato||(cinque&&(cinque.mano>0?'D':'S')===mano.lato&&cinque.u>.12&&cinque.u<.85);
     for(const dito of mano.dita){
       const pollice=dito.nome==='Thumb';
       for(let i=0;i<3;i++){

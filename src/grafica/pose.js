@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { FINTA_DIETRO } from '../taratura.js';
-import { aggiornaNumero, muoviCorpo } from './corpo.js';
+import { aggiornaNumero, muoviCorpo, incontraPalmoCambio } from './corpo.js';
 import { setSeg } from './modello.js';
 import { contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
@@ -25,7 +25,8 @@ import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
-import { lottaViva } from './lotta-vista.js';
+import { chiudiSpintaCentro, lottaViva } from './lotta-vista.js';
+import { posaTuffoCambio, altezzaTuffoCambio, pesoCinque } from './cambio-volante-vista.js';
 //<POSE>
 export const L1=0.30, L2=0.29;
 export function ik(S,H,l1,l2,hint){
@@ -138,7 +139,6 @@ export function computePose(p,dt,t){
   // palla vicina: portiere pronto, gomiti piegati e larghi, mani avanti all'altezza delle spalle con i palmi verso il tiratore
   else if(p.isGK&&!hold&&vicinaGK>0.02){ hR=mix3(hR,add3(vSR,[0.24,0.10,0.24]),vicinaGK); hL=mix3(hL,add3(vSL,[0.24,0.10,-0.24]),vicinaGK);
     hintR=[-0.2,-1,0.7]; hintL=[-0.2,-1,-0.7]; nR=mix3(nR,[1,-0.1,0.15],vicinaGK); nL=mix3(nL,[1,-0.1,-0.15],vicinaGK); }
-  else if(p.cinqueUntil>game.time){ hR=add3(vSR,[0.30,0.52,0.06]); hintR=[0,-0.3,1]; nR=[1,0.1,0]; lift+=0.05; }      // cambio: il «cinque» con il compagno
   else if(muro||abbocca||(defUp&&!(p.fintaC>game.time))){
     // braccio dalla parte del palo da coprire (muro.js); alto a murare quando l'avversario tira, a metà quando lo marca
     const alto=muro||abbocca, su=alto?[0.16,0.74,0.08]:[0.28,0.34,0.05];
@@ -298,8 +298,7 @@ function dorsoVista(p,T,dt,t){
     const lift=bob+0.12*presa, vC=[0.02,-0.06+lift,0], vSR=add3(vC,[0,0,0.2]), vSL=add3(vC,[0,0,-0.2]);
     W={ hip:[-0.06*q,(-0.6+lift)*q,0], chest:[vC[0]*q,vC[1]*q,0], head:[0.05*q,(0.16+lift)*q,0] };
     HR=add3(vSR,[0.27+0.06*Math.sin(eg),-0.14-lift*0.6,0.07+0.09*Math.cos(eg)]); HL=add3(vSL,[0.27-0.06*Math.sin(eg),-0.14-lift*0.6,-0.07-0.09*Math.cos(eg)]);
-    if(p.cinqueUntil>game.time) HR=add3(vSR,[0.30,0.52,0.06]);
-    else if(p.fintaC>game.time) HR=add3(vSR,[0.50,0.04,-0.04]);
+    if(p.fintaC>game.time) HR=add3(vSR,[0.50,0.04,-0.04]);
     if(presa>0.01){ const v=[pallaL[0]-vSR[0],pallaL[1]-vSR[1],pallaL[2]-vSR[2]], l=Math.hypot(v[0],v[1],v[2])||1, m=Math.min(1,0.55/l); HR=mix3(HR,add3(vSR,[v[0]*m,Math.max(0.1,v[1]*m),v[2]*m]),presa); }
   } else {      // dorso già spento dal gioco: la posa del gioco meno la parte distesa (le stesse pose orizzontali di computePose)
     const guarda=hold?0:ease(clamp((Math.sin(t*1.7+p.uid*2.3)-0.72)/0.2,0,1));
@@ -978,6 +977,7 @@ export function updateRig(p,dt,t){
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
   const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt,atto),T,t,dt);
+  chiudiSpintaCentro(p,vista,T,dt);
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
   const Jv=parataCondivisa||T.gestoRigore?vista:raccordaGestoVista(gestoVista,vista,T);
   // BRACCIA SENZA SCATTI (v0.56, Ale: «i passaggi sembrano calamitati»): le pose aggiunte solo nel disegno (palla protetta, palla in
@@ -1001,7 +1001,16 @@ export function updateRig(p,dt,t){
       T.miraFintaX=dx/d;T.miraFintaZ=dz/d;
       T.fintaPolsoTeso=stile==='polsoTeso';
     }
-    muoviCorpo(R,Jv,T,dt); aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
+    const cinque=p.cinqueCambio, tuffo=Number.isFinite(p.tuffoCambio);
+    if(tuffo)posaTuffoCambio(p.tuffoCambio,Jv,T);
+    muoviCorpo(R,Jv,T,dt);
+    if(tuffo)altezzaTuffoCambio(p.tuffoCambio,R);
+    if(cinque){
+      const peso=pesoCinque(cinque.u);
+      R.g.position.y+=.19*peso;R.g.updateWorldMatrix(true,false);
+      incontraPalmoCambio(R,p,cinque,peso,dt);
+    }
+    aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dt);
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=Jd;

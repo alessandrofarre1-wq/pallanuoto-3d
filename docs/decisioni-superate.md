@@ -5,6 +5,8 @@ La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante
 La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.
 Il primo tentativo sul rigore metteva già il gomito in flessione e il palmo sotto la palla prima del comando. Ale ha precisato che la mano parte sopra la sfera galleggiante e passa sotto solo durante la raccolta.
 
+Il controfallo lontano dal portatore assegnava la palla direttamente in mano al difensore. Ora il fischio cambia il diritto di battere e la ripresa aspetta che il pallone arrivi davvero.
+
 Il layout touch usava gli stessi tasti piccoli anche sui tablet, a ridosso della barra di Android. In orizzontale, sui grandi schermi touch, i comandi e la levetta crescono e lasciano una fascia libera sopra la navigazione di sistema.
 
 ## v1.42 — Durata, rilascio e reazioni nel replay
@@ -970,3 +972,6 @@ Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniform
 La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.
 
 Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il replay non interpola più in coordinate di vasca una palla che è ancora nel palmo. In ripartenza il difensore in un due contro uno aspetta il rientro effettivo del compagno prima di lasciare una delle due linee.
+
+- v1.43, guida del difensore. L’assistenza che punta al centro del portatore entro 18° bloccava il recupero sulla spalla. Al contatto, quando la levetta indica la propria porta, si segue la tangente percorribile.
+- v1.43, cambio volante. Chi entrava compariva già in campo e scorreva in verticale lungo la linea. Ora si tuffa nella corsia laterale, aspetta il cinque e attraversa fisicamente la linea.

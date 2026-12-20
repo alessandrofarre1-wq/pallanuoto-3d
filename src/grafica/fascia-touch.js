@@ -90,6 +90,10 @@ export function liberaFasciaTouch(camera,game,ball,fascia,stato,dt,pesoLaterale=
     }
   }
   misura(ball.x,ball.y,ball.z,false);misura(ball.x,ball.y,ball.z,true);
+  if(game.rimessaLaterale?.tipo==='controfallo'){
+    const {punto}=game.rimessaLaterale;
+    misura(punto.x,1.30,punto.z,true);misura(punto.x,-.4,punto.z,false);
+  }
   if(game.rimessaLaterale?.battitore)giocatore(game.rimessaLaterale.battitore,true);
   if(ball.holder)giocatore(ball.holder,true);
   if(ball.kind==='pass'&&ball.state==='flight'&&ball.target)giocatore(ball.target,true);

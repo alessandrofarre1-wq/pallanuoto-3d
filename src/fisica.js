@@ -15,10 +15,11 @@ import { blockR } from './ia.js';
 import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
 import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { diSchiena, preparaPrimaIntenzione, shotKind } from './tiri.js';
+import { fuoriPerCambio, zonaCambi } from './corsia-cambi.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CON_PALLA, DISTANZA_CORPI, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -140,6 +141,11 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(game.state==='stop'&&game.rimessaLaterale?.battitore===p){
     p.x=clamp(p.x,-VASCA.vascaX+.25,VASCA.vascaX-.25);
     p.z=clamp(p.z,-VASCA.vascaZ+.25,VASCA.vascaZ-.25);
+  }else if(p.uscendo&&ball.holder!==p&&p.team.cambio?.esce===p){
+    // Solo alla zona del cambio il giocatore può oltrepassare la laterale.
+    const Z=zonaCambi(p.team);
+    const allImbocco=Math.abs(p.x-Z.x)<.95||p.z<-HW+.25;
+    p.x=clamp(p.x,-HL+.25,HL-.25);p.z=clamp(p.z,allImbocco?Z.z-.10:-HW+.25,HW-.25);
   }else if(p.excluded||p.rientro?.varco){
     p.x=clamp(p.x,-HL-LARGHEZZA_POZZETTO,HL+LARGHEZZA_POZZETTO);
     p.z=clamp(p.z,-HW-1.6,HW-.25);
@@ -148,6 +154,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
     if(p.isGK&&!setteControSei(p.team)){const og=ownGoalX(p.team);p.x=p.team.dir>0?clamp(p.x,og+.3,0):clamp(p.x,0,og-.3);}
   }
   // Rotazione continua: remata rapida in verticale e curva breve da distesi, senza scatti di orientamento.
+  if(p.cinqueCambio){tfx=p.cinqueCambio.altro.x-p.x;tfz=p.cinqueCambio.altro.z-p.z;}
   const ang=Math.atan2(p.fz,p.fx), dest=Math.atan2(tfz,tfx);
   let diff=dest-ang; while(diff>Math.PI) diff-=2*Math.PI; while(diff<-Math.PI) diff+=2*Math.PI;
   if(p.giroRuotaPossT===game.possT&&p.giroRuotaUntil>game.time&&p.turnedUntil>game.time&&Math.abs(diff)>Math.PI-.25&&p.giroVerso)diff=Math.abs(diff)*p.giroVerso;
@@ -181,7 +188,7 @@ export function separate(fermi=null,dt=1/60){
   for(let i=0;i<ps.length;i++)margineContatto[i]=PASSO_CONTATTO*Math.max(0,dt);
   for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
     // distanza minima tra due corpi: tra avversari c'è contatto, tra compagni un po' di spazio in più (meno ammassi)
-    const a=ps[i], b=ps[j], opp=a.team!==b.team, R=opp?0.8:0.75;
+    const a=ps[i], b=ps[j], opp=a.team!==b.team, R=opp?DISTANZA_CORPI.avversari:DISTANZA_CORPI.compagni;
     const dx=b.x-a.x, dz=b.z-a.z, d=Math.hypot(dx,dz);
     if(d>=R) continue;
     const fa=fermi?.has(a),fb=fermi?.has(b);if(fa&&fb)continue;
@@ -224,7 +231,7 @@ const _giocatori=[];
 function passo(dt,corpiAttivi){
   // i corpi dei giocatori fanno rimbalzare solo la palla vagante (su tiri e passaggi decidono parata, muro e intercetto)
   for(let i=0;i<allPlayers.length;i++){ const p=allPlayers[i], g=_giocatori[i]||(_giocatori[i]={x:0,z:0,attivo:false});
-    g.x=p.x; g.z=p.z; g.attivo=corpiAttivi&&!p.excluded&&p!==ball.shooter&&p!==ball.ignora&&
+    g.x=p.x; g.z=p.z; g.attivo=corpiAttivi&&!p.excluded&&!fuoriPerCambio(p)&&p!==ball.shooter&&p!==ball.ignora&&
       !(p.isGK&&ball.daTiro&&ball.tentativoPortiere?.attiva); }
   const inVoloSopraAcqua=ball.state==='flight'&&ball.y>=RAGGIO;
   const e=passoPalla(ball,dt,_giocatori);
@@ -473,7 +480,7 @@ export function updateBall(dt){
     if(ball.y<1.35){
       const tiroEffettivo=ball.kind==='shot'||ball.kind==='rebound'&&ball.deviataInPorta&&!ball.toccoPortiere&&ball.shooter&&ball.vx*ball.shooter.team.dir>0;
       for(const p of allPlayers){
-        if(p.excluded) continue;
+        if(p.excluded||fuoriPerCambio(p)) continue;
         const hd=Math.hypot(p.x-ball.x,p.z-ball.z);
         if(p.team!==ball.lastTeam && !p.isGK && game.time>=p.stunUntil && hd<blockR(p) && (ball.kind!=='pass'||!ball.target||hd<Math.hypot(ball.target.x-ball.x,ball.target.z-ball.z)) && ball.flightT>0.12 && !ball.intercept.has(p)){
           ball.intercept.add(p);
@@ -557,7 +564,7 @@ export function updateBall(dt){
     }
     if(ball.pickupCD<=0){
       let best=null,bd=1e9;
-      for(const p of allPlayers){ if(p.excluded||game.time<p.stunUntil) continue; const d=dist(p,ball); const r=p.isGK?0.95:0.6; if(d<r&&d<bd){bd=d;best=p;} }
+      for(const p of allPlayers){ if(p.excluded||fuoriPerCambio(p)||game.time<p.stunUntil) continue; const d=dist(p,ball); const r=p.isGK?0.95:0.6; if(d<r&&d<bd){bd=d;best=p;} }
       if(best) giveBall(best);
     }
   }

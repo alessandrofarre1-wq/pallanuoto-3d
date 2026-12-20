@@ -141,7 +141,7 @@ function ciclo(idx,dir,difesa,umano=false){
 for(const idx of [0,1])for(const dir of [1,-1])for(const difesa of [2,1,3])ciclo(idx,dir,difesa);
 ciclo(0,1,2,true);
 
-// Due cambi reali consecutivi con due sostituti ancora nella propria metà. Il primo è comandato:
+// Due cambi reali consecutivi. Fino a 10,5 m dalla porta d’attacco l’entrante è ancora coperto a zona. Il primo è comandato:
 // nuota per scelta nella sua metà anche dopo che la comparsa dell'uscente è già sparita.
 function dueCambi(idx,dir,difesa){
   const ctx=prepara(idx,dir,difesa),{att,dif}=ctx,a=att.players[5],b=att.players[2],m1=dif.players.find(p=>A.uomoDi(p)===a),m2=dif.players.find(p=>A.uomoDi(p)===b);
@@ -159,7 +159,7 @@ function dueCambi(idx,dir,difesa){
     if(entratoA&&(S.goalX(att)-a.x)*dir>12.5){
       const d=(m1.x-S.ownGoalX(dif))*dif.dir;maxProf=Math.max(maxProf,d);if(d>12.5)oltre+=dt;
     }
-    if(entratoB&&!a.uscendo&&!b.uscendo&&(S.goalX(att)-a.x)*dir>12.5&&(S.goalX(att)-b.x)*dir>12.5){
+    if(entratoB&&!a.uscendo&&!b.uscendo&&(S.goalX(att)-a.x)*dir>10.5&&(S.goalX(att)-b.x)*dir>10.5){
       doppia+=dt;
       const t1=A.markTarget(m1),t2=A.markTarget(m2);
       minSeparazione=Math.min(minSeparazione,dist(t1,t2));

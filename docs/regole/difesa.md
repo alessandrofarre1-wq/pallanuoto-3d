@@ -65,3 +65,5 @@ Quando il difensore comandato resta sul portatore avversario per almeno 0,25 s, 
 In pressing guidato, la sola possibilità di un passaggio alla boa non fa partire un aiuto automatico. Se un attaccante ha superato la marcatura, oppure il falso centro è stato letto tardi, il compagno può chiudere se resta dal lato della porta e a distanza di recupero (2 m) dal proprio avversario sia all’inizio sia al punto di arrivo. Un avversario che taglia mantiene il suo marcatore. La zona, la zona a M, la copertura dei cambi volanti e il comando di raddoppio conservano le proprie regole.
 
 La prova `npm run pressing-giocatore` ripete lo scatto del secondo periodo Serbia–Croazia e verifica consegne, aiuti e ricezione dopo un passaggio nei due versi del campo.
+
+Quando il difensore umano spinge la levetta verso la propria porta e ha un attaccante addosso sulla traiettoria, il comando segue la spalla percorribile. Questo vale sia lontano dalla palla sia sul portatore. Il giocatore tiene la scelta del lato, l’intensità e lo sprint. Contatti, velocità e recupero dipendono dalla partita.

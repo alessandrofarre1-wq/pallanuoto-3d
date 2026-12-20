@@ -35,6 +35,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   marcatore davanti spinge sulla schiena. Le mani mirano al corpo disegnato dell'altro (ossa del modello) e lasciano stare la mano con
   la palla e quella che riceve. La spinta della lotta sul busto è smussata (`SPINTA_SMUSSO`). Posizioni del gioco, `p.J`, `p.ballW` e
   regione POSE invariati; misura `strumenti/sonda-lotta-vista.mjs`, foglio `strumenti/lotta-sequenza.mjs`.
+- Nel duello ravvicinato la spalla che regge il contatto sale mentre l'altra cede. Con il marcatore dietro e una linea di ricezione aperta, la boa può offrire la mano al compagno che la guarda. Se l'arbitro fischia la spinta della boa, si vede il braccio completare la spinta sul marcatore e il marcatore perdere e ritrovare l'appoggio. Il recupero dei due dura 0,8 s. La simulazione conserva il proprio esito e il proprio motivo nel registro.
 - Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore
   ×0,6) nella circolazione tranquilla con la linea libera; alto e teso alla mano (11-15,5 m/s) con l'uomo in più, negli ultimi 8 s,
   oltre 8 m, cambiando lato, in transizione, con un avversario vicino alla linea e al compagno libero in posizione di tiro. Presa alla mano (0,55 m, portiere 0,9 m); errore
