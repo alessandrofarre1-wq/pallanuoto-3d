@@ -1328,3 +1328,24 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
   #vIntervallo .iv-azioni .m-cta{min-height:46px;padding:6px 12px}
   #vIntervallo .iv-azioni .m-voce{min-height:44px;padding:5px 10px}
 }
+
+/* ================= CARRIERA (v1.44) ================= */
+.carriera-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-top:14px}
+.carriera-form label{display:flex;flex-direction:column;gap:5px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--m-tenue,rgba(244,247,251,.64))}
+.carriera-form input,.carriera-form select{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid var(--m-linea);border-radius:8px;padding:9px 10px;user-select:text;-webkit-user-select:text}
+.carriera-form select option{color:#07131d}
+.carriera-form .m-cta{grid-column:1/-1}
+.carriera-ovr{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:8px 10px;border:1px solid var(--m-linea);border-radius:10px}
+.carriera-ovr b{font-size:28px;line-height:1;color:var(--h-oro)}.carriera-ovr small{font-size:9px;letter-spacing:.12em;color:var(--m-tenue,rgba(244,247,251,.64))}
+.carriera-livello{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:11px}
+.carriera-livello small{color:var(--m-tenue,rgba(244,247,251,.64));white-space:nowrap}
+.carriera-barra{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.carriera-barra i{display:block;height:100%;background:var(--h-oro)}
+.carriera-stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:12px}
+.carriera-stat span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:7px 9px;border:1px solid var(--m-linea);border-radius:8px;font-size:11px}
+.carriera-stat span small{color:var(--m-tenue,rgba(244,247,251,.64));font-size:9px}.carriera-stat span.chiave{border-color:#ffc93c66}.carriera-stat span.chiave b{color:var(--h-oro)}
+.carriera-obiettivi div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:8px 2px;border-top:1px solid var(--m-linea);font-size:11px}
+.carriera-obiettivi div.fatto span:first-child{color:var(--h-verde)}
+.carriera-classifica{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.carriera-classifica th{font-size:8px;letter-spacing:.1em;color:var(--m-tenue,rgba(244,247,251,.64));font-weight:600;text-align:left;padding:5px 4px}
+.carriera-classifica td{padding:6px 4px;border-top:1px solid var(--m-linea)}.carriera-classifica tr.tua td{color:var(--h-oro)}
+.link-carriera{background:none;border:0;color:var(--h-rosso);font:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 6px}

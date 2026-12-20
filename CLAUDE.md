@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.44](docs/versioni/v144-carriera.md) la home offre la Carriera del giocatore. Si crea l’atleta (nome, ruolo, mano, numero, nazionale) e si gioca una stagione di 5 giornate contro le 5 nazionali più vicine per forza. In ogni gara l’atleta è titolare nel suo ruolo. Al termine riceve un voto da 4 a 10 ed esperienza: ogni 100 punti +2 a una statistica chiave. Tre obiettivi di stagione: gol o parate, voto medio 6,5, primi tre posti. Logica in `carriera.js`, schermate in `carriera-vista.js`, salvataggio locale.
+
 Nella [v1.43](docs/versioni/v143-gesti-riprese-boa-tv.md) il tiro normale chiude in avanti. Il rigore ha una raccolta continua e la volée esterna usa le gambe e la spalla. Alla rimessa laterale il battitore raggiunge la palla e torna alla corda. Sul fallo in attacco la palla viaggia fino al punto del fallo o a un ricevente dietro la sua linea. A 28 s scaduti senza tiro, la palla può restare sul posto oppure arrivare nell’angolo dopo uno scarico. Entrambi gli orologi aspettano il recupero e la battuta. Dopo il time-out i giocatori di movimento sono schierati nella metà offensiva. La visuale TV segue il possesso con meno diagonale sotto porta. Sui tablet in orizzontale i comandi touch sono più grandi e lasciano una fascia libera sopra la navigazione di sistema. Nel cambio volante la riserva si tuffa nella corsia e attende il cinque a metà campo. In difesa la levetta può guidare il recupero sul fianco dell’avversario. Il pallone riprende il WP550C fotografato da Ale, con fondo giallo, fasce blu incrociate, inserti rosa e valvola sul disco rosa. I numeri si leggono sulle calotte. Il sottile contorno della freccia del giocatore selezionato ha gli stessi colori della barra del fiato. Nella moviola del rigore la ripresa lungo la linea di tiro comincia con la mano sul pallone in acqua. Ai 5 metri il tondino bianco indica il punto scelto con la levetta. Il portiere sceglie la mano e l’assetto in base a lato, altezza e tempo disponibile. In azione può uscire basso sul tiro a rimbalzo.
 
 Nella [v1.42](docs/versioni/v142-replay-panchina.md) il replay tiene nello stesso piano tiro e risposta del portiere. La finta e il distacco usano la posa realmente disegnata della mano del tiratore. Negli ultimi 30 s del quarto tempo, dopo un pareggio o un gol del vantaggio di una rete, può seguire un breve taglio sulle riserve della nazionale che ha segnato. In partita indossano la calotta numerata. Sotto l’accappatoio si vede lo stesso modello completo del giocatore in vasca, con le sue mani e il suo viso. La veste segue la seduta fra le cosce. Nei primi piani della panchina palmi e dita sono dimensionati per il corpo cartoon. Il compagno in costume alza e riabbassa il pugno. Gli altri sorridono o applaudono con tempi diversi, anche chi rimane seduto. Il risultato e la storia delle reti cambiano il tono del marcatore. Due nuovi gesti chiamano la curva e lanciano l’acqua con entrambe le mani. Nel doppio schiaffo le gocce partono all’impatto.
@@ -53,13 +55,13 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`.
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`. Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
-  `uomo-editor.js`, `replay*.js`, `tornei.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
+  `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
   (primo piano ed esultanze), `dintorni.js`, `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
@@ -79,7 +81,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
-- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
+- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Comandi, Informazioni; Squadre → Impostazioni → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
@@ -148,7 +150,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame senzaInfo/Xing, SHA/byte rigorosi. [Audit](docs/telecronaca/audit-regia-v124.md); qualità acustica e iPhone da validare con Ale.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
-  `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata.
+  `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata; carriera
+  del giocatore (v1.44, `CARRIERA`): atleta creato titolare nella sua nazionale, stagione, voto, esperienza, obiettivi.
 
 ## Stato e prossimi passi
 Lista unica: `docs/proposte/lista-completa.md`. Finte e pozzetto v1.29. Restano I/J. Ale prova il Backbone.

@@ -71,6 +71,10 @@ export function tutti(codice){
   }),codice);
   return disponibili[codice]=generata(codice);
 }
+// L'ATLETA DELLA CARRIERA (v1.44, carriera.js): durante le gare della carriera si aggiunge ai disponibili della sua nazionale, con un
+// aspetto suo (aspetto.js); finita la gara si toglie, così la partita singola e i tornei restano con i giocatori veri
+export function aggiungiAtleta(codice,g){ const P=tutti(codice); if(!P.some(x=>x.id===g.id)){ if(!g.profilo) profiliSquadra([g],codice); P.push(g); } return g; }
+export function togliAtleta(codice,id){ const P=tutti(codice), i=P.findIndex(x=>x.id===id); if(i>=0) P.splice(i,1); }
 // LA LISTA DELLA PARTITA (v0.86): la scelta è in dati/lista-partita.js (anche per il costruttore delle rose); qui con la valutazione ovr
 export { LISTA };
 export const listaPartita=(giocatori,n=LISTA.partita)=>sceltaLista(giocatori,n,ovr);

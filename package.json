@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.43.0",
+  "version": "1.44.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -34,7 +34,7 @@
     "sonda-centro": "node strumenti/sonda-centro.mjs",
     "sonda-rientri": "node strumenti/sonda-rientri.mjs",
     "sonda-tipi-passaggio": "node strumenti/sonda-tipi-passaggio.mjs",
-    "verifica": "node tests/qualita.mjs && node tests/tornei.mjs && node tests/verifica.mjs --no-legacy",
+    "verifica": "node tests/qualita.mjs && node tests/tornei.mjs && node tests/carriera.mjs && node tests/verifica.mjs --no-legacy",
     "verifica:legacy": "node tests/verifica.mjs",
     "occasioni": "node tests/occasioni.mjs",
     "uomo": "node tests/uomo-in-piu.mjs",
@@ -71,6 +71,8 @@
     "regia-tiro": "node tests/regia-tiro.mjs",
     "tornei": "node tests/tornei.mjs",
     "tornei-menu": "node tests/tornei-menu.mjs",
+    "carriera": "node tests/carriera.mjs",
+    "carriera-menu": "node tests/carriera-menu.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",

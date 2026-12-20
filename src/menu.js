@@ -31,13 +31,14 @@ import { renderTattichePausa } from './tattiche-pausa.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
+import { annullaGaraCarriera, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -49,6 +50,7 @@ export function vai(v,senzaStoria){
   if(v==='opzioni') aggiornaOpzioneQualita();
   if(v==='nazionale') disegnaNazionali();
   if(v==='torneo') disegnaTorneo();
+  if(v==='carriera') disegnaCarriera();
   if(v==='convocazione') disegnaConvocazione();
   if(v==='bacheca') disegnaBacheca();
   if(v==='tattiche') disegnaTattiche();
@@ -65,6 +67,8 @@ document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=
 document.querySelectorAll('[data-indietro]').forEach(b=>b.addEventListener('click',indietro));
 inizializzaEditor({apri:()=>vai('strategie'),torna:()=>indietro()});
 inizializzaUomo({apri:()=>vai('uomo'),torna:()=>indietro()});
+// v1.44: la gara della carriera lascia il torneo come la partita singola (si riprende dal centro torneo)
+inizializzaCarriera({ vai, scegliSquadre:(a,b)=>scegliSquadre(a,b), prepara:()=>{ torneoAttivo=null; partitaTorneo=null; game.torneoMatch=null; game.torneo=false; game.state='menu'; } });
 
 // ---------- impostazioni: valori di prima, ricordati per la prossima volta ----------
 function gruppo(attr,applica,chiave){
@@ -226,7 +230,7 @@ $('scambia').onclick=()=>{ if(game.state==='menu'||game.state==='over') scegliSq
 // ---------- campagne: uno slot indipendente per competizione ----------
 const CHIAVE_TORNEO='pallanuoto-torneo-', CHIAVE_BACHECA='pallanuoto-bacheca';
 const campagne={};
-let tipoScelto='mondiali', nazionaleScelta='ITA', torneoAttivo=null, partitaTorneo=null, fineTimer=null, cerimoniaTimer=null, memoriaDisponibile=true;
+let ultimaCarriera=false, tipoScelto='mondiali', nazionaleScelta='ITA', torneoAttivo=null, partitaTorneo=null, fineTimer=null, cerimoniaTimer=null, memoriaDisponibile=true;
 function leggiJSON(k){ try{ return JSON.parse(leggi(k)); }catch(e){ return null; } }
 function salvaJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ memoriaDisponibile=false; return false; } }
 for(const tipo of Object.keys(COMPETIZIONI)){
@@ -308,6 +312,7 @@ function disegnaTorneo(){
 }
 function preparaGaraTorneo(){
   if(!torneoAttivo||finito(torneoAttivo)) return;
+  annullaGaraCarriera();
   const m=prossimaSalvata(torneoAttivo); if(!m) return;
   partitaTorneo=m; game.state='menu';
   if(!torneoAttivo.convocati) torneoAttivo.convocati=convocatiAutomatici(torneoAttivo.nazionale);
@@ -317,6 +322,7 @@ function preparaGaraTorneo(){
   vai('impostazioni');
 }
 function preparaSingola(){
+  annullaGaraCarriera(); ultimaCarriera=false;
   torneoAttivo=null; partitaTorneo=null; game.torneoMatch=null; game.torneo=false; game.state='menu';
   // v0.86: in partita veloce tutti i disponibili, e le liste scelte per la partita veloce
   for(const k of Object.keys(convocati)) delete convocati[k];
@@ -376,7 +382,7 @@ $('sorteggiaTorneo').onclick=()=>{
 };
 $('torneoGioca').onclick=preparaGaraTorneo;
 $('simulaBronzo').onclick=()=>{ if(!torneoAttivo) return; simulaBronzo(torneoAttivo); salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo); disegnaTorneo(); if(torneoAttivo.medaglia) avviaCerimonia(torneoAttivo,'torneo'); };
-document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{ game.state='menu'; partitaTorneo=null; game.torneoMatch=null; apriMenu('home'); });
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{ game.state='menu'; partitaTorneo=null; game.torneoMatch=null; annullaGaraCarriera(); apriMenu('home'); });
 
 // ---------- avvio, pausa, fine ----------
 function chiudiMenu(){ $('menu').style.display='none'; storia.length=0; chiudiProvaTasti(); }
@@ -390,7 +396,7 @@ $('goBtn').onclick=()=>{
 };
 $('riprendi').onclick=()=>$('goBtn').click();
 $('riprendiTattiche').onclick=()=>$('goBtn').click();
-$('rigioca').onclick=()=>{ if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else $('goBtn').click(); };
+$('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else $('goBtn').click(); };
 export function togglePause(){
   if(game.state==='menu'||game.state==='over') return;
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
@@ -477,7 +483,7 @@ $('esciPartita').onclick=()=>{
   if(!window.confirm(torneoAttivo?'I risultati delle gare concluse sono salvati. La gara in corso ripartirà dall’inizio. Tornare alla home?':'La gara in corso sarà persa. Tornare alla home?')) return;
   if(torneoAttivo) salvaTorneo(torneoAttivo);
   annullaSchermateFinali(); for(const t of teams) annullaCambio(t);
-  game.state='menu'; game.prevState=null; game.torneoMatch=null; partitaTorneo=null;
+  game.state='menu'; game.prevState=null; game.torneoMatch=null; partitaTorneo=null; annullaGaraCarriera();
   apriMenu('home');
 };
 export function newMatch(){
@@ -513,15 +519,17 @@ export function endMatch(){
   const a=teams[0].score, b=teams[1].score, rigori=game.rigoriFinali?.terminati?game.rigoriFinali:null;
   const vinto=rigori?rigori.vincitore===0:a>b, perso=rigori?rigori.vincitore===1:a<b;
   let premiazione=false;
+  // v1.44: gara della carriera (carriera-vista.js): voto, esperienza e crescita nella schermata finale
+  const garaC=garaCarriera(), rigaCarriera=garaC?chiudiGaraCarriera():null; ultimaCarriera=!!garaC;
   if(torneoAttivo&&partitaTorneo){
     const inCasa=partitaTorneo.casa===teams[0].codice;
     registraPartita(torneoAttivo,partitaTorneo.id,{golCasa:inCasa?a:b,golOspite:inCasa?b:a,...(rigori?{rigoriCasa:rigori.gol[inCasa?0:1],rigoriOspite:rigori.gol[inCasa?1:0]}:{})});
     salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo);
     premiazione=finito(torneoAttivo)&&!!torneoAttivo.medaglia&&!torneoAttivo.premiazioneVista;
   }
-  $('final').innerHTML=`<p class="soprattitolo">${torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>`;
-  $('rigioca').querySelector('b').textContent=torneoAttivo?'Vai al centro torneo':'Rigioca';
-  $('rigioca').querySelector('small').textContent=torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
+  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · GIORNATA ${garaC.giornata}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>`;
+  $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':'Rigioca';
+  $('rigioca').querySelector('small').textContent=garaC?'Classifica, obiettivi e prossima gara':torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
   const mostraFine=()=>{
     // La premiazione deve cominciare davanti al giocatore, dopo il replay. v1.00: anche durante la diretta del gol sulla sirena che
     // precede il replay (2,4 s; prima 1,2 s, finita prima di questo primo controllo). eta>0: la diretta scorre davvero.
