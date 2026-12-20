@@ -127,11 +127,10 @@ try{
     // Il percorso della comparsa del cambio continua nel gioco fermo; i 14 in acqua non traslano.
     prepara();const q=p.team.players[2],g=p.team.rosa.find(g=>!g.inAcqua&&!g.fuori&&g.ruolo!==0);q.x=-2;q.z=-8.5;
     H.panchina.chiediCambio(p.team,q,g,true);step(1);
-    const scena=p.mesh.g.parent,radici=new Set(P.map(q=>q.mesh.g));
-    const comparse=scena.children.filter(o=>o.isGroup&&!radici.has(o)&&o.children.some(c=>c.isSprite));
-    const comparsa=comparse.find(c=>c.visible);need(!!comparsa,'comparsa del cambio presente');
-    const riserva=H.panchina.comparseVisibili?.().find(c=>c.team===p.team);
-    need(riserva?.mesh.g===comparsa,'la figura osservata è proprio la riserva in ingresso');
+    const riserva=H.panchina.comparseVisibili().find(c=>c.team===p.team);
+    const comparsa=riserva?.mesh.g;
+    need(comparsa?.isGroup&&comparsa.visible&&comparsa.parent===p.mesh.g.parent,'riserva in ingresso visibile nella scena');
+    need(!P.some(titolare=>titolare.mesh.g===comparsa),'la riserva ha un corpo distinto dai 14 titolari');
     // Fischia quando sta per riemergere, poi osserva la vera transizione tra
     // il tuffo e il crawl. I tempi del riservista sono quelli del cambio.
     for(let i=0;i<60&&p.team.cambio?.tratto==='tuffo'&&riserva.tuffoCambio<.62;i++)step(1);
