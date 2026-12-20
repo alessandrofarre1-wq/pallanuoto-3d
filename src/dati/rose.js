@@ -8,6 +8,7 @@
 import dati from './squadre.json';
 import MANI from './mancini.json';
 import DB from './rose-db.json';
+import CLUB from './club.json';
 import { profiliSquadra } from '../aspetto.js';
 import { LISTA, listaPartita as sceltaLista } from './lista-partita.js';
 import { pesata } from '../taratura.js';
@@ -69,7 +70,32 @@ export function tutti(codice){
     const m=MANI[`${codice}-${g.num}`], mano=m==='sinistra'?'S':m==='destra'?'D':g.mano;
     return { ...g, numDb:g.num, numStimatoDb:!!g.numStimato, mano, s:{ ...g.s }, ovr:ovr(g.s,g.ruolo) };
   }),codice);
+  if(clubPerCodice.has(codice)) return disponibili[codice]=profiliSquadra(giocatoriClub(clubPerCodice.get(codice)),codice);
   return disponibili[codice]=generata(codice);
+}
+// I CLUB (v1.46, strumenti/club-dal-web.mjs → club.json): Serie A1 e Champions League 2026-27 con le rose delle pagine Wikipedia dei club.
+// Chi è nel database delle nazionali porta statistiche, ruolo e mano del database (stessa scheda, stesso aspetto); gli altri hanno
+// statistiche stimate uguali per ruolo dal livello del club, come le convocazioni europee senza dati. Nessun nome inventato: i posti
+// senza fonte (solo Hannover) restano «da completare».
+export const club=CLUB.club;
+const clubPerCodice=new Map(club.map(c=>[c.codice,c]));
+export const eClub=codice=>clubPerCodice.has(codice);
+let dbPerId=null;
+const stimate=(base,ruolo)=>{ const s={};
+  for(const st of ['vel','res','pot','pre','pas','vis','dif','dis','frz']) s[st]=lim(base+PROFILO[ruolo][st]);
+  for(const st of ['rif','pos','usc','rig']) s[st]=lim(base+(ruolo===0?3:-28));
+  return s; };
+export function giocatoriClub(c){
+  if(!dbPerId){ dbPerId=new Map(); for(const [naz,P] of Object.entries(DB.tutti)) for(const g of P) dbPerId.set(g.id,{ g, naz }); }
+  return c.giocatori.map((v,k)=>{
+    const num=v.num||0;
+    if(v.db){ const d=dbPerId.get(v.db); if(!d) throw new Error(`Giocatore ${v.db} di ${c.codice} assente dal database`);
+      const { g, naz }=d, m=MANI[`${naz}-${g.num}`], mano=m==='sinistra'?'S':m==='destra'?'D':g.mano;
+      return { ...g, num, numDb:num, numStimatoDb:false, nazione:naz, mano, s:{ ...g.s }, ovr:ovr(g.s,g.ruolo), convocazioni:[], convocazione:null, inRosa13:true, club:c.codice }; }
+    const s=stimate(c.livello,v.ruolo);
+    return { id:`club-${c.codice}-${k+1}`, num, numDb:num, nome:v.nome, nomeIntero:v.nomeIntero, nomeCompleto:v.nomeIntero, nazione:v.nazione, ruolo:v.ruolo,
+      ruoli:[v.ruolo], mano:'D', s, ovr:ovr(s,v.ruolo), statisticheStimate:true, inRosa13:true, club:c.codice, ...(v.senzaNome?{ senzaNome:true }:{}) };
+  });
 }
 // L'ATLETA DELLA CARRIERA (v1.44, carriera.js): durante le gare della carriera si aggiunge ai disponibili della sua nazionale, con un
 // aspetto suo (aspetto.js); finita la gara si toglie, così la partita singola e i tornei restano con i giocatori veri
@@ -154,4 +180,7 @@ function generata(codice){
   return profiliSquadra(out,codice);
 }
 export const squadre=dati.squadre;
-export const squadra=codice=>dati.squadre.find(x=>x.codice===codice);
+// scheda della squadra per menu e partita: le nazionali da squadre.json, i club con i colori sociali (costume nel primo colore)
+const schedeClub=new Map(club.map(c=>[c.codice,{ codice:c.codice, nome:c.nome, forza:c.forza, club:true, citta:c.citta, nazione:c.nazione, piscina:c.piscina,
+  coloriBandiera:c.colori, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], competizioni:c.competizioni }]));
+export const squadra=codice=>dati.squadre.find(x=>x.codice===codice)||schedeClub.get(codice);

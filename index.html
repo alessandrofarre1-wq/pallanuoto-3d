@@ -83,6 +83,7 @@
         <button type="button" class="m-voce modo-torneo" data-competizione="mondiali"><span class="modo-num">01</span><span><b>Mondiali</b><small>Scegli fra 24 nazionali</small></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-competizione="europei"><span class="modo-num">02</span><span><b>Europei</b><small>Due fasi a gironi · un solo titolo</small></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-va="carriera"><span class="modo-num">03</span><span><b>Carriera</b><small>Crea il tuo atleta e fallo crescere</small></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-va="club"><span class="modo-num">04</span><span><b>Club</b><small>Serie A1 e Champions League</small></span><i>›</i></button>
       </div>
       <nav class="home-link" aria-label="Altre sezioni"><button type="button" data-va="bacheca">Bacheca <span id="numeroTrofei">0</span></button><button type="button" data-va="comandi">Comandi</button><button type="button" data-va="info">Informazioni</button></nav>
     </div>
@@ -92,12 +93,24 @@
   <section class="vista" id="vNazionale">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2 id="nazionaleTitolo">Scegli la nazionale</h2></header>
     <div class="contenuto-torneo">
-      <p class="soprattitolo">UNA NAZIONALE. TUTTO IL TORNEO.</p><h1 class="titolo-sezione">I TUOI COLORI.</h1>
+      <p class="soprattitolo" id="nazionaleSopra">UNA NAZIONALE. TUTTO IL TORNEO.</p><h1 class="titolo-sezione">I TUOI COLORI.</h1>
       <p class="testo-tenue" id="formulaTorneo"></p>
       <div id="slotEsistente"></div>
       <div id="nazionaliTorneo" class="nazionali-torneo" aria-label="Nazionali partecipanti"></div>
       <p class="nota-torneo" id="nazionaleScelta" aria-live="polite"></p>
       <button type="button" class="m-cta corta" id="sorteggiaTorneo"><span><b>Sorteggia i gironi</b><small>Le scelte e il sorteggio saranno salvati</small></span><i>›</i></button>
+    </div>
+  </section>
+
+  <section class="vista" id="vClub">
+    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Club</h2></header>
+    <div class="contenuto-torneo">
+      <p class="soprattitolo">STAGIONE 2026-27</p><h1 class="titolo-sezione">SCEGLI LA COMPETIZIONE.</h1>
+      <div class="modalita-home club-scelta">
+        <button type="button" class="m-voce modo-torneo" data-competizione="a1"><span class="modo-num">A1</span><span><b>Serie A1</b><small>14 club · stagione regolare e play-off scudetto</small></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-competizione="champions"><span class="modo-num">CL</span><span><b>Champions League</b><small>16 club · gironi, quarti a gironi, Final Four</small></span><i>›</i></button>
+      </div>
+      <p class="nota-torneo">Rose dalle pagine Wikipedia dei club. Chi gioca in nazionale porta le sue statistiche; per gli altri sono stimate dal livello del club.</p>
     </div>
   </section>
 

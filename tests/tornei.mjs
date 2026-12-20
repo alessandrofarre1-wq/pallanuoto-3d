@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 // Vite importa JSON senza attributi. Qui la sola tabella dati è caricata nello
 // stesso modo anche da Node, senza coinvolgere DOM, rendering o motore partita.
 const hook=registerHooks({load(url,context,next){
-  if(url.endsWith('/src/dati/squadre.json'))
+  if(/\/src\/dati\/(squadre|club)\.json$/.test(url))
     return {format:'module',source:`export default ${readFileSync(new URL(url),'utf8')}`,shortCircuit:true};
   return next(url,context);
 }});
@@ -280,7 +280,8 @@ prova('Ripresa JSON a ogni gara e consultazioni extra mantengono simulazioni ide
 });
 
 prova('Tutte le 24 scelte mondiali e le 16 europee arrivano al titolo o all’eliminazione',()=>{
-  for(const [tipo,c] of Object.entries(COMPETIZIONI)) for(const [i,nazionale] of c.codici.entries()){
+  // v1.46: le competizioni dei club hanno la loro prova (tests/competizioni-club.mjs)
+  for(const [tipo,c] of Object.entries(COMPETIZIONI).filter(([,c])=>!c.club)) for(const [i,nazionale] of c.codici.entries()){
     for(const vinci of [true,false]){
       const t=creaTorneo(tipo,nazionale,100+i); completa(t,()=>vinci);
       assert.equal(t.stato,vinci?'campione':'eliminato');

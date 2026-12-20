@@ -307,6 +307,7 @@ jobs:
       - run: npm run installazione -- --no-build
       - run: npm run tornei-menu -- --no-build
       - run: npm run carriera-menu -- --no-build
+      - run: npm run club-menu -- --no-build
       - run: npm run rigori-finali -- --no-build
       - run: npm run desktop -- --no-build
       - run: npm run home -- --no-build

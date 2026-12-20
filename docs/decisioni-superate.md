@@ -1,3 +1,7 @@
+## v1.46 — Club nella home
+
+La home aveva tre riquadri sotto Partita singola (Mondiali, Europei, Carriera); ora ce n’è un quarto, «04 Club», che apre la Serie A1 e la Champions League. La prova dei tornei (`tests/tornei.mjs`) ripeteva ogni competizione con le regole delle nazionali; ora vale solo per Mondiali ed Europei, mentre le competizioni dei club hanno la loro prova (`tests/competizioni-club.mjs`). L’atlante dei costumi da 768 × 768 con le sole 24 bandiere diventa da 1024 × 1024 con anche i 28 stemmi dei club.
+
 ## v1.45 — Sciarpa
 
 Avvicinare il punto di rilascio disegnato a quello fisico tagliava la spalla durante il primo tratto di volo. Il cambio di possesso restituiva anche il gomito alla lotta col marcatore a gesto ancora in corso. Ora la palla esce oltre la spalla opposta e la lotta aspetta la fine dell’accompagnamento. [Prove in partita e in replay](versioni/v145-sciarpa.md).
