@@ -195,3 +195,7 @@ Il giro è compiuto dopo 5 passaggi con 2 cambi di lato (oltre 1,5 m dal centro 
 Durante il giro il computer serve il centro vicino alla porta quando può ricevere davanti al marcatore, libero o con la spalla protetta e senza un aiuto vicino. Il portiere può ancora uscire e un difensore può tagliare il passaggio in volo. Una volta controllata la palla, le opzioni sono quelle del duello anche nei primi secondi del possesso. Prima del servizio la lotta lontano dalla palla resta calma e l'entrata automatica aspetta la fine del giro. Quando il pallone arriva a portata del centro, la lotta usa la normale progressione dell’azione.
 
 Restano subito: il centroboa libero o fronte porta, l'occasione chiara e palese, il tiro sotto porta, la spalla che si apre durante la finta del compagno (v1.38), il taglio riuscito, gli schemi chiamati e il tiro di fine azione. Il tiro di rigore non conta come azione nuova nelle statistiche.
+
+La spalla protetta rimane un’opzione per il servizio anche dopo aver completato il giro del perimetro, se il passaggio è libero e il secondo difensore non chiude.
+
+Durante una girata, la boa del computer può arrivare fronte porta mentre il marcatore le scivola al fianco. Se ha già guadagnato spazio nuotando e vede lo specchio libero, può tirare in quell’istante. Un difensore sulla linea può chiudere la conclusione. Quando la boa è comandata dal giocatore, il momento del tiro resta manuale.

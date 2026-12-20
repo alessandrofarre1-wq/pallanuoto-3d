@@ -60,8 +60,19 @@ try{
       const fronte=C.boaFrontePorta(b);L.boaHold(b,d,dt);
       rinunce.push({dir,caso,fronte,gesto:b.act?.kind??null});
     }
+    const girate=[];
+    for(const dir of [1,-1])for(const caso of ['specchio','fermo','raddoppio','umano']){
+      const {b,d,o}=setup(dir);
+      Object.assign(d,{x:b.x+.15*dir,z:b.z+.85});
+      const avviata=C.avviaGirata(b,d);
+      if(caso!=='fermo')b.x+=.32*dir;
+      if(caso==='raddoppio')Object.assign(o.players[2],{x:b.x+1.1*dir,z:b.z});
+      if(caso==='umano'){G.autoplay=false;S.setCtrl(b);}
+      B.holdTime=1.25;L.boaHold(b,d,dt);
+      girate.push({dir,caso,avviata,gesto:b.act?.kind??null,continua:!!b.girata});
+    }
     const {b,d}=setup();G.autoplay=false;S.setCtrl(b);L.boaHold(b,d,dt);
-    return {tiri,rinunce,umano:{controllo:S.ctrl===b,gesto:b.act?.kind??null}};
+    return {tiri,rinunce,girate,umano:{controllo:S.ctrl===b,gesto:b.act?.kind??null}};
   });
   console.log(JSON.stringify(r,null,2));
   for(const t of r.tiri){
@@ -72,6 +83,11 @@ try{
     assert.equal(t.rigore,false,nome+': la ricezione non assegna rigori');
   }
   for(const x of r.rinunce){assert.equal(x.fronte,false,x.caso+' non è una ricezione libera fronteporta');assert.notEqual(x.gesto,'shot',x.caso+' non obbliga a un tiro frontale');}
+  for(const x of r.girate){
+    assert.ok(x.avviata,'girata iniziale '+JSON.stringify(x));
+    assert.equal(x.gesto,x.caso==='specchio'?'shot':null,'tiro deciso dal varco durante la girata '+JSON.stringify(x));
+    assert.equal(x.continua,x.caso!=='specchio','la boa umana o ancora coperta conserva la girata');
+  }
   assert.ok(r.umano.controllo&&r.umano.gesto===null,'la boa comandata conserva la scelta del giocatore');
-  assert.deepEqual(errors,[]);console.log('PASS boa fronteporta: 4 tiri reali, 8 rinunce geometriche/regolamentari, controllo umano');
+  assert.deepEqual(errors,[]);console.log('PASS boa fronteporta: 4 tiri reali, 8 rinunce geometriche/regolamentari, 8 aperture durante la girata, controllo umano');
 }finally{await browser.close();await server.close();}

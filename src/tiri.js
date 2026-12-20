@@ -90,7 +90,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   // Con un tocco breve il tiratore deve ancora alzare la palla dai cinque metri.
   const suRigore=kind==='shot'&&game.penalty===p;
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
-  if(suRigore)wind=Math.max(wind,.30*(1-Math.min(1,caricaRigore/.45)));
+  if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
   p.act={t:0,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
@@ -312,11 +312,11 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);
     if(!assistita&&(!p.team.human||game.autoplay)&&(!linea||risk>=RITMO_ATTACCO.rischioPassaggio))continue;
     const interno=(!sup&&centroAttacco(p.team)===m)||(sup&&paloUomo(m));
-    const cercaSpalla=interno&&!sup&&!assistita&&!p.isGK&&(!p.team.human||game.autoplay)&&!giroCompiuto(p.team)&&dg<4.5;
+    const cercaSpalla=interno&&!sup&&!assistita&&!p.isGK&&(!p.team.human||game.autoplay)&&dg<4.5;
     const boaChiara=!sup&&interno&&occasioneBoa(p,m,cercaSpalla);
     // Durante il giro il centro ai due metri si serve per un vantaggio reale.
     // Una semplice sponda marcata lascia il pallone sul perimetro.
-    if(cercaSpalla&&!boaChiara)continue;
+    if(cercaSpalla&&!boaChiara&&!giroCompiuto(p.team))continue;
     // Il portiere può intercettare (controllato sopra); la sua distanza dalla
     // propria porta non equivale però a una marcatura dell'uomo sul centro.
     const aperto=boaChiara?spazioDavantiBoa(m):openness(m);

@@ -86,7 +86,13 @@ export function boaHold(b,d,dt){
   fight.holdT+=dt;
   if(b.act) return;
   const vietato=tiroLiberoVietato(b);
-  if(b.girata){if(!vietato)return;b.girata=null;}
+  if(b.girata){
+    // Durante l'aggiramento il marcatore può scivolare al fianco: se la boa
+    // ha già mosso il corpo e vede lo specchio, può concludere da lì.
+    const g=b.girata;
+    if(!vietato&&(b===ctrl||Math.hypot(b.x-g.x0,b.z-g.z0)<=.25||!boaFrontePorta(b)))return;
+    b.girata=null;
+  }
   if(b.turnedUntil>game.time&&!girataAncoraAperta(b,d)){b.turnedUntil=0;b.giroRuotaUntil=0;}
   const fronte=boaFrontePorta(b);
   if(fronte||b.turnedUntil>game.time){

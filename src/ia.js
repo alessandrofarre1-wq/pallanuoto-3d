@@ -1780,6 +1780,10 @@ export function aiCarrier(p,dt){
     const m=bestPassTarget(p,false);
     // v0.66: il compagno in entrata pronto a ricevere (vicino alla porta, davanti al suo difensore) la riceve subito
     if(m&&m.cut&&entrataPronta(m)&&!sottoPressione&&laneClear(p,m.x,m.z,t,0.55)){ aiPass(p,m); return; }
+    // La boa può schermare con il corpo il proprio marcatore e tenere libera
+    // la mano. La lettura va confermata al rilascio, prima che arrivi un aiuto.
+    if(m===centroAttacco(t)&&!t.contro&&!sottoPressione&&!dopoFintaRiuscita&&occasioneBoa(p,m,true)&&
+      aiPass(p,m,RA.rischioPassaggio,()=>occasioneBoa(p,m,true)))return;
     if(m&&laneClear(p,m.x,m.z,t)&&openness(m)>1.5){
       const md=Math.hypot(gx-m.x,m.z),ma=Math.abs(gx-m.x)/Math.max(0.1,md);
       const vantaggio=openness(m)>2.1&&openness(m)>press+0.8&&md<8.5&&ma>0.5&&
