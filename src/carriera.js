@@ -1,36 +1,41 @@
 // CARRIERA DEL GIOCATORE (v1.44, Ale 20/12: «se volessi progettare un percorso di carriera nel gioco ... cominciamo a mettere su una
-// versione base e poi ci costruiamo sopra»; scelte: carriera da giocatore, con le nazionali di oggi, e nella base l'atleta da creare,
-// la stagione con calendario e classifica, la crescita delle statistiche, il voto della partita e gli obiettivi).
-// Lo stato contiene solo dati JSON e si salva come i tornei. Le partite delle altre squadre si simulano con un caso proprio della
-// carriera (salvato nello stato), mai con quello della partita. I numeri sono in CARRIERA (stime per il gioco, senza fonte numerica).
+// versione base e poi ci costruiamo sopra»; scelte: carriera da giocatore, l'atleta da creare, il voto della partita, la crescita delle
+// statistiche e gli obiettivi). v1.48, Ale: «chi fa la carriera sceglie un club e fa il campionato, la champions league e il mondiale o
+// gli europei o le olimpiadi (queste ultime 3 dipende dall'anno)». La stagione va da settembre all'estate dell'anno dopo: Serie A1 con il
+// club, Champions League se il club è qualificato, poi con la nazionale gli Europei a gennaio degli anni pari, i Mondiali d'estate negli
+// anni dispari e le Olimpiadi nel 2028 e ogni quattro anni. Ogni competizione è un torneo di tornei.js; le gare si giocano o si simulano
+// nell'ordine del calendario (settimana()). Lo stato contiene solo dati JSON e si salva come i tornei; le altre partite si simulano con
+// il caso di ciascun torneo, mai con quello della partita. I numeri sono in CARRIERA (stime per il gioco, senza fonte numerica).
 import dati from './dati/squadre.json';
 import { CHIAVE, ovr } from './dati/rose.js';
+import { COMPETIZIONI, OSPITI_OLIMPIADI, classificaGirone, creaTorneo, prossimaPartita as prossimaTorneo, registraPartita, simulaProssima } from './tornei.js';
 
 export const CARRIERA=Object.freeze({
-  squadre:6,                 // la propria nazionale e 5 avversarie vicine per forza; girone all'italiana di sola andata (5 giornate)
-  punti:Object.freeze({ vittoria:3, pareggio:1, sconfitta:0 }),
+  annoInizio:2026,           // prima stagione 2026-27: le rose dei club sono di quella stagione (dati/club.json)
   eta:18,                    // età del primo anno
   // statistiche di partenza: le tre chiave del ruolo (CHIAVE in dati/rose.js) più alte, le altre basse (valutazione circa 56)
   partenza:Object.freeze({ chiave:62, resistenza:58, disciplina:60, altre:50 }),
-  livello:100,               // punti esperienza per salire di livello
+  livello:500,               // punti esperienza per salire di livello (v1.48: 100 con 5 gare a stagione, ora una stagione ne ha 30-55)
   crescita:2,                // punti statistica a ogni livello, sulle statistiche chiave del ruolo a turno
   massimo:99,
   // voto della partita (da 4 a 10, a mezzi punti): 6 di base, gol e tiri, falli gravi, risultato; per il portiere parate e gol subiti
   voto:Object.freeze({ base:6, gol:0.7, tiroSbagliato:0.05, falloGrave:0.5, vittoria:0.4, sconfitta:0.3, parata:0.12, subito:0.15, minuti:2 }),
-  // esperienza: dal voto (sopra il 5), dai gol o dalle parate, dalla vittoria; bonus per ogni obiettivo di stagione raggiunto
-  esperienza:Object.freeze({ voto:25, gol:8, parata:2, vittoria:10, obiettivo:40 }),
+  // esperienza: dal voto (sopra il 5), dai gol o dalle parate, dalla vittoria; bonus per ogni obiettivo raggiunto e per ogni trofeo
+  esperienza:Object.freeze({ voto:25, gol:8, parata:2, vittoria:10, obiettivo:150, trofeo:200 }),
+  champions:2,               // posti italiani in Champions dalla seconda stagione: le prime due della A1 appena finita
+  obiettivi:Object.freeze({ gol:12, golCentro:10, parate:90, voto:6.5, postoA1:4 }),
 });
+// ordine delle competizioni nella stagione e chi gioca (club o nazionale)
+export const COMPETIZIONI_CARRIERA=Object.freeze(['a1','champions','europei','mondiali','olimpiadi']);
+const DEL_CLUB=new Set(['a1','champions']);
+export const CLUB_CARRIERA=Object.freeze([...COMPETIZIONI.a1.codici]);
 
 const STAT=['vel','res','pot','pre','pas','vis','dif','dis','frz','rif','pos','usc','rig'];
 const forza=Object.fromEntries(dati.squadre.map(s=>[s.codice,s.forza]));
 const hash=s=>{ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; };
-function casuale(c){
-  c.rng=(c.rng+0x6D2B79F5)>>>0;
-  let x=c.rng; x=Math.imul(x^(x>>>15),x|1); x^=x+Math.imul(x^(x>>>7),x|61);
-  return ((x^(x>>>14))>>>0)/4294967296;
-}
 const completata=p=>Number.isInteger(p.golCasa)&&Number.isInteger(p.golOspite);
-const propria=(c,p)=>p.casa===c.nazionale||p.ospite===c.nazionale;
+export const stagioneTesto=anno=>`${anno}-${String((anno+1)%100).padStart(2,'0')}`;
+export const squadraDi=(c,tipo)=>DEL_CLUB.has(tipo)?c.club:c.nazionale;
 
 export function statistichePartenza(ruolo){
   const P=CARRIERA.partenza, s=Object.fromEntries(STAT.map(k=>[k,P.altre]));
@@ -39,87 +44,100 @@ export function statistichePartenza(ruolo){
   return s;
 }
 
-// le 5 avversarie: le nazionali più vicine per forza (alla pari si sceglie a caso, ma una volta sola: il calendario è salvato)
-function scegliSquadre(c){
-  const f=forza[c.nazionale]??50;
-  const altre=dati.squadre.map(s=>s.codice).filter(k=>k!==c.nazionale)
-    .map(k=>({k,d:Math.abs((forza[k]??50)-f)+casuale(c)*4})).sort((a,b)=>a.d-b.d).slice(0,CARRIERA.squadre-1).map(x=>x.k);
-  return [c.nazionale,...altre];
+/** Impegni con la nazionale nella stagione che comincia a settembre di «anno»: Europei a gennaio dell'anno dopo se è pari (solo per
+ *  le nazionali europee), d'estate Olimpiadi negli anni multipli di 4 e Mondiali negli anni dispari. */
+export function impegniStagione(anno,nazionale){
+  const fine=anno+1;
+  return { europei:fine%2===0&&COMPETIZIONI.europei.codici.includes(nazionale), estate:fine%4===0?'olimpiadi':fine%2===1?'mondiali':null };
 }
-// girone all'italiana (metodo del cerchio): in ogni giornata tutte le squadre giocano una volta
-function calendario(c){
-  const S=[...c.squadre], n=S.length, partite=[];
-  for(let g=0;g<n-1;g++){
-    for(let i=0;i<n/2;i++){
-      const a=S[i], b=S[n-1-i], casa=(g+i)%2?b:a, ospite=casa===a?b:a;
-      partite.push({ id:`s${c.stagione}-g${g+1}-${i+1}`, giornata:g+1, casa, ospite, golCasa:null, golOspite:null });
-    }
-    S.splice(1,0,S.pop());
-  }
-  return partite;
-}
-function obiettivi(c){
-  const r=c.atleta.ruolo;
-  return [
-    r===0 ? { id:'parate', testo:'Fai almeno 30 parate', soglia:30 } : { id:'gol', testo:`Segna almeno ${r===1?4:5} gol`, soglia:r===1?4:5 },
-    { id:'voto', testo:'Chiudi con un voto medio di almeno 6,5', soglia:6.5 },
-    { id:'posto', testo:'Arriva tra le prime 3', soglia:3 },
-  ];
-}
-function apriStagione(c){
-  c.squadre=scegliSquadre(c); c.partite=calendario(c); c.obiettivi=obiettivi(c);
-  c.statoStagione='in_corso'; c.esitoStagione=null;
+// Calendario della stagione in settimane da settembre: A1 giornate 1-13 (autunno), pausa per gli Europei (settimane 14-18), giornate
+// 14-26, poi i play-off; Champions fra una giornata e l'altra, Final Four a fine stagione; Mondiali e Olimpiadi d'estate.
+const ORDINE_FASI={ gironi:0, spareggi:1, seconda_fase:1, quarti:2, semifinali:3, finale:4, bronzo:4 };
+export function settimana(tipo,p){
+  if(tipo==='a1') return p.fase==='campionato'?(p.turno<=13?p.turno:p.turno+5):({playoff_quarti:32,playoff_semifinali:34,playoff_finale:36}[p.fase]??36)+(p.turno-1)*0.4;
+  if(tipo==='champions') return p.fase==='gironi'?0.5+2*p.turno:p.fase==='quarti_gironi'?18.5+2*p.turno:p.fase==='semifinali'?38:38.5;
+  return (tipo==='europei'?14:41)+(ORDINE_FASI[p.fase]??0)+(p.turno||1)*0.1;
 }
 
-/** Crea la carriera: l'atleta (nome, cognome, ruolo 0-6, mano D/S, numero, nazionale) e la prima stagione. */
-export function creaCarriera({nome,cognome,ruolo,mano,numero,nazionale},seme=Date.now()){
-  if(!forza[nazionale]&&forza[nazionale]!==0) throw new Error('Nazionale sconosciuta');
+function obiettivi(c){
+  const r=c.atleta.ruolo, O=CARRIERA.obiettivi, gol=r===1?O.golCentro:O.gol;
+  return [
+    r===0 ? { id:'parate', testo:`Fai almeno ${O.parate} parate`, soglia:O.parate } : { id:'gol', testo:`Segna almeno ${gol} gol`, soglia:gol },
+    { id:'voto', testo:'Chiudi con un voto medio di almeno 6,5', soglia:O.voto },
+    { id:'posto', testo:`Arriva tra le prime ${O.postoA1} della Serie A1`, soglia:O.postoA1 },
+  ];
+}
+// Champions dalla seconda stagione: i 16 club veri con i due posti italiani alle prime due della A1 appena finita
+function partecipantiChampions(qualificate){
+  const italiane=COMPETIZIONI.champions.codici.filter(k=>COMPETIZIONI.a1.codici.includes(k));
+  const altre=COMPETIZIONI.champions.codici.filter(k=>!italiane.includes(k));
+  return [...altre,...qualificate.slice(0,CARRIERA.champions)];
+}
+function apriStagione(c){
+  const seme=k=>hash(`${c.seed}:${c.anno}:${k}`), imp=impegniStagione(c.anno,c.nazionale);
+  const comp={ a1:creaTorneo('a1',c.club,seme('a1')) };
+  const partecipanti=c.qualificateChampions?.length?partecipantiChampions(c.qualificateChampions):null;
+  if((partecipanti||COMPETIZIONI.champions.codici).includes(c.club))
+    comp.champions=creaTorneo('champions',c.club,seme('champions'),partecipanti?{partecipanti}:{});
+  if(imp.europei) comp.europei=creaTorneo('europei',c.nazionale,seme('europei'));
+  if(imp.estate) comp[imp.estate]=creaTorneo(imp.estate,c.nazionale,seme(imp.estate),imp.estate==='olimpiadi'?{ ospite:OSPITI_OLIMPIADI[c.anno+1]??null }:{});
+  c.competizioni=comp; c.obiettivi=obiettivi(c); c.statoStagione='in_corso'; c.esitoStagione=null;
+}
+
+/** Crea la carriera: l'atleta (nome, cognome, ruolo 0-6, mano D/S, numero), la nazionale, il club di A1 e la prima stagione. */
+export function creaCarriera({nome,cognome,ruolo,mano,numero,nazionale,club},seme=Date.now()){
+  if(forza[nazionale]==null) throw new Error('Nazionale sconosciuta');
+  if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
   const r=Math.max(0,Math.min(6,ruolo|0)), seed=typeof seme==='number'&&Number.isFinite(seme)?seme>>>0:hash(seme);
   const n=String(nome||'').trim().slice(0,18)||'Nuovo', k=String(cognome||'').trim().slice(0,18)||'Atleta';
-  const c={ versione:1, seed, rng:seed, nazionale, stagione:1,
+  const c={ versione:2, seed, nazionale, club, anno:CARRIERA.annoInizio, stagione:1,
     atleta:{ id:`carriera-${seed.toString(36)}`, nome:n, cognome:k, ruolo:r, mano:mano==='S'?'S':'D',
       num:Math.max(1,Math.min(15,numero|0||(r===0?13:9))), eta:CARRIERA.eta, s:statistichePartenza(r), xp:0, livello:1 },
-    storico:[] };
+    storico:[], bacheca:[], qualificateChampions:null };
+  apriStagione(c);
+  return c;
+}
+/** Una carriera della v1.44 (solo nazionale) continua nel club scelto: atleta, livello e stagioni passate restano. */
+export function convertiCarriera(vecchia,club,seme=vecchia?.seed??Date.now()){
+  if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
+  const c={ versione:2, seed:(seme>>>0)||1, nazionale:vecchia.nazionale, club, anno:CARRIERA.annoInizio, stagione:(vecchia.stagione|0)+(vecchia.statoStagione==='finita'?1:0)||1,
+    atleta:{ ...vecchia.atleta, s:{ ...vecchia.atleta.s } }, storico:(vecchia.storico||[]).map(s=>({ ...s, soloNazionale:true })), bacheca:[], qualificateChampions:null };
   apriStagione(c);
   return c;
 }
 
 export const valutazione=c=>ovr(c.atleta.s,c.atleta.ruolo);
 
-/** La scheda dell'atleta nel formato delle rose (dati/rose.js), per metterlo nella lista della sua nazionale. */
+/** La scheda dell'atleta nel formato delle rose (dati/rose.js), per metterlo nella lista del club o della nazionale. */
 export function schedaAtleta(c){
   const a=c.atleta;
   return { id:a.id, num:a.num, numDb:a.num, nome:a.cognome, nomeIntero:`${a.nome} ${a.cognome}`, nomeCompleto:`${a.cognome.toUpperCase()} ${a.nome}`,
     ruolo:a.ruolo, ruoli:[a.ruolo], mano:a.mano, s:{...a.s}, ovr:valutazione(c), carriera:true, inRosa13:true, convocazioni:['wc2026_finals'] };
 }
 
-function poisson(c,media){ const L=Math.exp(-media); let k=0,p=1; do{ k++; p*=casuale(c); }while(p>L); return k-1; }
-function simula(c,p){
-  // stessa idea dei tornei: gol attesi dalla differenza di forza
-  const d=((forza[p.casa]??50)-(forza[p.ospite]??50))/10;
-  p.golCasa=poisson(c,Math.max(3,9+d)); p.golOspite=poisson(c,Math.max(3,9-d)); p.simulata=true;
-}
-// si simulano le partite delle altre squadre delle giornate già raggiunte (mai una partita già registrata)
-function avanza(c){
-  const m=c.partite.find(p=>propria(c,p)&&!completata(p));
-  const fino=m?m.giornata:Infinity;
-  for(const p of c.partite) if(!completata(p)&&!propria(c,p)&&p.giornata<=fino) simula(c,p);
-  return m||null;
-}
-export function prossimaPartita(c){ return c.statoStagione==='in_corso'?avanza(c):null; }
-
-export function classifica(c){
-  const R=Object.fromEntries(c.squadre.map(k=>[k,{ codice:k, g:0, v:0, n:0, p:0, gf:0, gs:0, punti:0 }]));
-  for(const p of c.partite){
-    if(!completata(p)) continue;
-    const a=R[p.casa], b=R[p.ospite], P=CARRIERA.punti;
-    a.g++; b.g++; a.gf+=p.golCasa; a.gs+=p.golOspite; b.gf+=p.golOspite; b.gs+=p.golCasa;
-    if(p.golCasa>p.golOspite){ a.v++; b.p++; a.punti+=P.vittoria; b.punti+=P.sconfitta; }
-    else if(p.golCasa<p.golOspite){ b.v++; a.p++; b.punti+=P.vittoria; a.punti+=P.sconfitta; }
-    else { a.n++; b.n++; a.punti+=P.pareggio; b.punti+=P.pareggio; }
+/** Prossima gara dell'atleta, la prima nel calendario fra le competizioni ancora aperte: { tipo, partita, settimana, squadra }. */
+export function prossimaPartita(c){
+  if(c.statoStagione!=='in_corso') return null;
+  let migliore=null;
+  for(const tipo of COMPETIZIONI_CARRIERA){
+    const t=c.competizioni[tipo]; if(!t) continue;
+    const p=prossimaTorneo(t); if(!p) continue;
+    const s=settimana(tipo,p);
+    if(!migliore||s<migliore.settimana) migliore={ tipo, partita:p, settimana:s, squadra:squadraDi(c,tipo) };
   }
-  return Object.values(R).sort((x,y)=>y.punti-x.punti||(y.gf-y.gs)-(x.gf-x.gs)||y.gf-x.gf||(forza[y.codice]??0)-(forza[x.codice]??0));
+  return migliore;
 }
+/** Tutte le gare dell'atleta già in calendario (giocate, simulate o da giocare), in ordine di settimana. */
+export function gareStagione(c){
+  const tutte=[];
+  for(const tipo of COMPETIZIONI_CARRIERA){
+    const t=c.competizioni[tipo]; if(!t) continue;
+    const k=squadraDi(c,tipo);
+    for(const p of t.partite) if((p.casa===k||p.ospite===k)&&p.fase!=='piazzamenti') tutte.push({ tipo, partita:p, settimana:settimana(tipo,p) });
+  }
+  return tutte.sort((a,b)=>a.settimana-b.settimana);
+}
+export const classificaA1=c=>classificaGirone(c.competizioni.a1,'A1');
 
 /** Voto della partita da 4 a 10 (a mezzi punti), null se l'atleta non è entrato in acqua. */
 export function votoPartita(prest,esito,ruolo){
@@ -145,51 +163,80 @@ function guadagna(c,xp,crescite){
   const a=c.atleta; a.xp+=xp;
   while(a.xp>=CARRIERA.livello){ a.xp-=CARRIERA.livello; a.livello++; cresci(c,CARRIERA.crescita,crescite); }
 }
-const mediaVoti=c=>{ const v=c.partite.filter(p=>p.voto!=null).map(p=>p.voto); return v.length?v.reduce((x,y)=>x+y,0)/v.length:null; };
 export function totaliStagione(c){
-  const mie=c.partite.filter(p=>propria(c,p)&&completata(p));
-  const somma=k=>mie.reduce((s,p)=>s+(p.prestazione?.[k]||0),0);
-  return { partite:mie.length, giocate:mie.filter(p=>p.voto!=null).length, gol:somma('gol'), tiri:somma('tiri'), parate:somma('parate'), voto:mediaVoti(c) };
+  const mie=gareStagione(c).map(g=>g.partita).filter(completata);
+  const somma=k=>mie.reduce((s,p)=>s+(p.prestazione?.[k]||0),0), voti=mie.filter(p=>p.voto!=null).map(p=>p.voto);
+  return { partite:mie.length, giocate:voti.length, simulate:mie.filter(p=>p.simulata).length, gol:somma('gol'), tiri:somma('tiri'), parate:somma('parate'),
+    voto:voti.length?voti.reduce((x,y)=>x+y,0)/voti.length:null };
 }
+// posto in A1: quello finale a stagione conclusa, altrimenti quello attuale della stagione regolare
+const postoA1=c=>c.competizioni.a1.piazzamenti?.[c.club]??(classificaA1(c).findIndex(r=>r.codice===c.club)+1);
 export function progressoObiettivo(c,o){
   const T=totaliStagione(c);
   if(o.id==='gol') return { valore:T.gol, ok:T.gol>=o.soglia };
   if(o.id==='parate') return { valore:T.parate, ok:T.parate>=o.soglia };
   if(o.id==='voto') return { valore:T.voto, ok:T.voto!=null&&T.voto>=o.soglia };
-  const posto=classifica(c).findIndex(r=>r.codice===c.nazionale)+1;
-  return { valore:posto, ok:c.statoStagione==='finita'&&posto<=o.soglia };
+  const posto=postoA1(c);
+  return { valore:posto, ok:c.competizioni.a1.faseAttiva==='concluso'&&posto<=o.soglia };
+}
+/** Com'è andata ogni competizione della stagione per la squadra dell'atleta: posto, medaglia, titolo. */
+export function esitiCompetizioni(c){
+  return COMPETIZIONI_CARRIERA.filter(k=>c.competizioni[k]).map(tipo=>{
+    const t=c.competizioni[tipo], k=squadraDi(c,tipo), posto=t.piazzamenti?.[k]??null;
+    return { tipo, nome:COMPETIZIONI[tipo].nome, squadra:k, concluso:t.faseAttiva==='concluso', posto, medaglia:DEL_CLUB.has(tipo)?null:t.medaglia,
+      titolo:posto===1?(tipo==='a1'?'Scudetto':DEL_CLUB.has(tipo)?COMPETIZIONI[tipo].nome:`Oro · ${COMPETIZIONI[tipo].nome}`):null, fase:t.fase };
+  });
+}
+// a stagione finita: obiettivi e trofei danno esperienza, la stagione va nello storico e i trofei in bacheca
+function controllaFine(c,crescite){
+  if(prossimaPartita(c)) return null;
+  c.statoStagione='finita';
+  const E=CARRIERA.esperienza, esiti=esitiCompetizioni(c), raggiunti=c.obiettivi.filter(o=>progressoObiettivo(c,o).ok).map(o=>o.id);
+  const trofei=esiti.filter(e=>e.titolo||e.medaglia).map(e=>({ anno:c.anno, stagione:stagioneTesto(c.anno), tipo:e.tipo, squadra:e.squadra, titolo:e.titolo||`Medaglia di ${e.medaglia} · ${e.nome}`, medaglia:e.medaglia||'oro' }));
+  const bonus=raggiunti.length*E.obiettivo+trofei.filter(x=>x.medaglia==='oro').length*E.trofeo;
+  guadagna(c,bonus,crescite);
+  const T=totaliStagione(c), a1=c.competizioni.a1;
+  c.qualificateChampions=Object.entries(a1.piazzamenti||{}).sort((x,y)=>x[1]-y[1]).slice(0,CARRIERA.champions).map(([k])=>k);
+  c.esitoStagione={ esiti, raggiunti, bonus, trofei };
+  c.bacheca.push(...trofei);
+  c.storico.push({ stagione:c.stagione, anno:c.anno, eta:c.atleta.eta, club:c.club, nazionale:c.nazionale,
+    esiti:esiti.map(e=>({ tipo:e.tipo, posto:e.posto, medaglia:e.medaglia })), partite:T.partite, giocate:T.giocate, gol:T.gol, parate:T.parate, voto:T.voto,
+    raggiunti:raggiunti.length, obiettivi:c.obiettivi.length, valutazione:valutazione(c) });
+  return c.esitoStagione;
+}
+function garaDisponibile(c,tipo,id){
+  const m=prossimaPartita(c);
+  if(!m||m.tipo!==tipo||m.partita.id!==id) throw new Error('Partita non disponibile');
+  return m;
 }
 
-/** Registra la gara della propria nazionale: risultato e prestazione dell'atleta (gol, tiri, falli, minuti, parate, subiti).
- *  Restituisce il resoconto: voto, esperienza guadagnata, statistiche cresciute e, all'ultima giornata, l'esito della stagione. */
-export function registraGara(c,id,{golCasa,golOspite,prestazione}){
-  const p=c.partite.find(x=>x.id===id);
-  if(!p||!propria(c,p)||completata(p)) throw new Error('Partita non disponibile');
-  if(!Number.isInteger(golCasa)||!Number.isInteger(golOspite)||golCasa<0||golOspite<0) throw new Error('Risultato non valido');
-  p.golCasa=golCasa; p.golOspite=golOspite;
-  const inCasa=p.casa===c.nazionale, nostri=inCasa?golCasa:golOspite, loro=inCasa?golOspite:golCasa, esito=Math.sign(nostri-loro);
+/** Registra la gara giocata: risultato (rigori se pari) e prestazione dell'atleta (gol, tiri, falli, minuti, parate, subiti).
+ *  Restituisce il resoconto: voto, esperienza, statistiche cresciute e, all'ultima gara, l'esito della stagione. */
+export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigoriOspite=null,prestazione}){
+  const m=garaDisponibile(c,tipo,id), p=m.partita, t=c.competizioni[tipo], k=m.squadra;
+  registraPartita(t,id,{ golCasa,golOspite,rigoriCasa,rigoriOspite });
+  const inCasa=p.casa===k, nostri=inCasa?golCasa:golOspite, loro=inCasa?golOspite:golCasa;
+  const esito=Math.sign(nostri-loro)||Math.sign((inCasa?rigoriCasa-rigoriOspite:rigoriOspite-rigoriCasa)||0);
   const pr={ gol:prestazione?.gol|0, tiri:prestazione?.tiri|0, falli:prestazione?.falli|0, minuti:+(prestazione?.minuti||0), parate:prestazione?.parate|0, subiti:prestazione?.subiti|0 };
   p.prestazione=pr; p.voto=votoPartita(pr,esito,c.atleta.ruolo);
   const E=CARRIERA.esperienza, crescite=[];
   const xp=p.voto==null?0:Math.max(0,Math.round((p.voto-5)*E.voto))+(c.atleta.ruolo===0?E.parata*pr.parate:E.gol*pr.gol)+(esito>0?E.vittoria:0);
   p.xp=xp; guadagna(c,xp,crescite);
-  const resoconto={ voto:p.voto, xp, crescite, livello:c.atleta.livello, stagione:null };
-  if(!c.partite.some(x=>propria(c,x)&&!completata(x))){
-    for(const x of c.partite) if(!completata(x)) simula(c,x);
-    c.statoStagione='finita';
-    const posto=classifica(c).findIndex(r=>r.codice===c.nazionale)+1, raggiunti=c.obiettivi.filter(o=>progressoObiettivo(c,o).ok).map(o=>o.id);
-    const bonus=raggiunti.length*E.obiettivo; guadagna(c,bonus,crescite);
-    const T=totaliStagione(c);
-    c.esitoStagione={ posto, raggiunti, bonus };
-    c.storico.push({ stagione:c.stagione, eta:c.atleta.eta, nazionale:c.nazionale, posto, partite:T.partite, gol:T.gol, parate:T.parate, voto:T.voto, raggiunti:raggiunti.length, obiettivi:c.obiettivi.length, valutazione:valutazione(c) });
-    resoconto.stagione=c.esitoStagione; resoconto.livello=c.atleta.livello;
-  }
-  return resoconto;
+  const stagione=controllaFine(c,crescite);
+  return { voto:p.voto, xp, crescite, livello:c.atleta.livello, stagione };
+}
+/** Simula la prossima gara (l'atleta resta senza voto e senza esperienza); a stagione finita restituisce anche l'esito. */
+export function simulaGara(c){
+  const m=prossimaPartita(c); if(!m) return null;
+  simulaProssima(c.competizioni[m.tipo]); m.partita.voto=null;
+  const crescite=[], stagione=controllaFine(c,crescite);
+  return { tipo:m.tipo, partita:m.partita, crescite, stagione };
 }
 
-/** Passa alla stagione successiva (solo a stagione finita): un anno in più, nuovo calendario e nuovi obiettivi. */
-export function nuovaStagione(c){
+/** Passa alla stagione successiva (solo a stagione finita): un anno in più, nuovi calendari; con {club} l'atleta cambia squadra. */
+export function nuovaStagione(c,{club=c.club}={}){
   if(c.statoStagione!=='finita') throw new Error('La stagione non è finita');
-  c.stagione++; c.atleta.eta++; apriStagione(c);
+  if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
+  c.club=club; c.anno++; c.stagione++; c.atleta.eta++; apriStagione(c);
   return c;
 }

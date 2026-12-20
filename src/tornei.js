@@ -27,6 +27,16 @@ const clubA1=CLUB.club.filter(c=>c.competizioni.a1).map(c=>c.codice);
 const gironiCL=Object.fromEntries(['A','B','C','D'].map(g=>[g,CLUB.club.filter(c=>c.competizioni.champions===g).map(c=>c.codice)]));
 COMPETIZIONI.a1={ nome:'Serie A1', club:true, formato:'campionato', fasce:[clubA1], codici:[...clubA1], numeroPartecipanti:clubA1.length };
 COMPETIZIONI.champions={ nome:'Champions League', club:true, formato:'champions', gironi:gironiCL, fasce:Object.values(gironiCL), codici:Object.values(gironiCL).flat(), numeroPartecipanti:16 };
+// OLIMPIADI (v1.48, solo nella carriera; Ale: «il mondiale o gli europei o le olimpiadi … dipende dall'anno»). Formula di Parigi 2024,
+// confermata per Los Angeles 2028: 12 nazionali in due gironi da 6 (sola andata), le prime 4 ai quarti incrociati (A1-B4, B2-A3, B1-A4,
+// A2-B3), semifinali, finale e bronzo; le quinte e le seste giocano per i posti dal 9 al 12, chi perde i quarti per quelli dal 5 all'8.
+// Partecipanti: la nazionale ospitante (USA nel 2028, Australia nel 2032: OSPITI_OLIMPIADI; {ospite} in creaTorneo), quella
+// dell'atleta e le altre più forti del ranking (squadre.json, «forza»).
+export const OSPITI_OLIMPIADI=Object.freeze({ 2028:'USA', 2032:'AUS' });
+COMPETIZIONI.olimpiadi={ nome:'Olimpiadi', formato:'olimpiadi', soloCarriera:true, ospite:'USA', fasce:[[...ordineMondiali]], codici:[...ordineMondiali], numeroPartecipanti:12 };
+const nazioneClub=Object.fromEntries(CLUB.club.map(c=>[c.codice,c.nazione]));
+const NOMI_FASI=Object.freeze({campionato:'Stagione regolare',playoff_quarti:'Quarti scudetto',playoff_semifinali:'Semifinali scudetto',playoff_finale:'Finale scudetto',quarti_gironi:'Gironi dei quarti',gironi:'Prima fase a gironi',prima_fase:'Prima fase a gironi',seconda_fase:'Seconda fase a gironi',seconda:'Seconda fase a gironi',spareggi:'Spareggi',quarti:'Quarti di finale',semifinali:'Semifinali',finale:'Finale',bronzo:'Finale per il bronzo',concluso:'Torneo concluso',terminato:'Torneo concluso'});
+export const nomeFase=f=>NOMI_FASI[f]||String(f||'Gironi').replaceAll('_',' ');
 // Serie: quante vittorie servono e chi gioca in casa a ogni gara (true = la meglio classificata in stagione regolare)
 export const SERIE=Object.freeze({
   playoff_quarti:{ vince:2, casaMigliore:[false,true,true] },
@@ -72,6 +82,27 @@ function calendarioGirone(t,codice,fase='gironi',ritorno=false){
     for(const [a,b] of coppie) aggiungi(t,q[b],q[a],fase,codice,turno+4);
   }
 }
+// girone da 6 di sola andata (Olimpiadi): metodo del cerchio, 5 giornate da 3 partite
+function calendarioSei(t,codice){
+  const giro=[...t.gruppi[codice]], n=giro.length;
+  for(let g=0;g<n-1;g++){
+    for(let i=0;i<n/2;i++){ const a=giro[i],b=giro[n-1-i]; aggiungi(t,(g+i)%2?b:a,(g+i)%2?a:b,'gironi',codice,g+1); }
+    giro.splice(1,0,giro.pop());
+  }
+}
+// Sorteggio della Champions con partecipanti diversi da quelli veri (carriera, dalla seconda stagione): quattro fasce da 4 per forza,
+// una squadra per fascia in ogni girone, due club della stessa nazione mai nello stesso girone quando si può evitare.
+function sorteggioChampions(t,partecipanti){
+  const ordinati=[...partecipanti].sort((a,b)=>(forza[b]??0)-(forza[a]??0)), fasce=[0,1,2,3].map(i=>ordinati.slice(i*4,i*4+4));
+  let gironi=null;
+  for(let prova=0;prova<60;prova++){
+    const g=[[],[],[],[]];
+    for(const f of fasce) mescola(t,f).forEach((k,i)=>g[i].push(k));
+    gironi=g;
+    if(g.every(q=>new Set(q.map(k=>nazioneClub[k])).size===q.length)) break;
+  }
+  return Object.fromEntries(['A','B','C','D'].map((k,i)=>[k,gironi[i]]));
+}
 // campionato a 14 squadre: metodo del cerchio, 13 giornate di andata e 13 di ritorno a campi invertiti
 function calendarioCampionato(t,codice){
   const q=mescola(t,t.gruppi[codice]), n=q.length, giornate=[];
@@ -85,11 +116,12 @@ function calendarioCampionato(t,codice){
   giornate.forEach((c,g)=>c.forEach(([a,b])=>aggiungi(t,b,a,'campionato',codice,g+n)));
 }
 
-/** Crea e salva sorteggio per fasce, calendario e sequenza casuale autonoma. */
-export function creaTorneo(tipo,nazionale,seme=Date.now()){
+/** Crea e salva sorteggio per fasce, calendario e sequenza casuale autonoma. Con {partecipanti} la Champions si sorteggia da capo
+ *  (carriera, dalla seconda stagione). */
+export function creaTorneo(tipo,nazionale,seme=Date.now(),{partecipanti=null,ospite}={}){
   const c=COMPETIZIONI[tipo];
   if(!c) throw new Error('Competizione sconosciuta');
-  if(!c.codici.includes(nazionale)) throw new Error('Nazionale non ammessa alla competizione');
+  if(!(partecipanti||c.codici).includes(nazionale)) throw new Error('Nazionale non ammessa alla competizione');
   const seed=typeof seme==='number'&&Number.isFinite(seme)?seme>>>0:hash(seme);
   const t={versione:1,tipo,nazionale,seed,rng:seed,fase:'gironi',faseAttiva:'gironi',
     stato:'in_corso',eliminatoDalTitolo:false,gruppi:{},partite:[],sorteggiParita:{},
@@ -99,8 +131,20 @@ export function creaTorneo(tipo,nazionale,seme=Date.now()){
     gruppo(t,'A1',c.codici); calendarioCampionato(t,'A1'); return t;
   }
   if(c.formato==='champions'){
-    Object.assign(t,{ partecipanti:[...c.codici], fasce:Object.values(c.gironi).map(g=>[...g]) });
-    for(const [g,q] of Object.entries(c.gironi)){ gruppo(t,g,q); calendarioGirone(t,g,'gironi',true); }
+    const gironi=partecipanti?sorteggioChampions(t,partecipanti):c.gironi;
+    Object.assign(t,{ partecipanti:Object.values(gironi).flat(), fasce:Object.values(gironi).map(g=>[...g]) });
+    for(const [g,q] of Object.entries(gironi)){ gruppo(t,g,q); calendarioGirone(t,g,'gironi',true); }
+    return t;
+  }
+  if(c.formato==='olimpiadi'){
+    const scelte=[...new Set([ospite===undefined?c.ospite:ospite,nazionale,...ordineMondiali].filter(Boolean))].slice(0,c.numeroPartecipanti).sort((a,b)=>(forza[b]??0)-(forza[a]??0));
+    const A=[],B=[];
+    for(let i=0;i<scelte.length;i+=2){
+      const coppia=casuale(t)<0.5?[scelte[i],scelte[i+1]]:[scelte[i+1],scelte[i]];
+      if((i/2)%2){ A.push(coppia[1]); B.push(coppia[0]); } else { A.push(coppia[0]); B.push(coppia[1]); }
+    }
+    Object.assign(t,{ partecipanti:[...A,...B], fasce:[A,B] });
+    gruppo(t,'A',A); gruppo(t,'B',B); calendarioSei(t,'A'); calendarioSei(t,'B');
     return t;
   }
   const estrazioni=c.fasce.map(f=>{
@@ -326,6 +370,13 @@ function secondaFase(t,classifiche){
 function transizione(t,daiClub=false){
   if(!daiClub&&COMPETIZIONI[t.tipo]?.club) return transizioneClub(t);
   const fase=t.faseAttiva,ps=fasePartite(t);
+  if(fase==='gironi'&&t.tipo==='olimpiadi'){
+    const a=classificaGirone(t,'A').map(r=>r.codice),b=classificaGirone(t,'B').map(r=>r.codice);
+    piazzamentoQuattro(t,[a[4],b[5],b[4],a[5]],9);
+    if([...a.slice(4),...b.slice(4)].includes(t.nazionale)) fuori(t);
+    for(const [x,y] of [[a[0],b[3]],[b[1],a[2]],[b[0],a[3]],[a[1],b[2]]]) aggiungi(t,x,y,'quarti');
+    impostaFase(t,'quarti'); return;
+  }
   if(fase==='gironi'){
     const c=Object.fromEntries(['A','B','C','D'].map(g=>[g,classificaGirone(t,g).map(r=>r.codice)]));
     piazzamentoQuattro(t,[c.A[3],c.B[3],c.C[3],c.D[3]],13);
@@ -410,6 +461,12 @@ export function registraPartita(t,id,risultato){
   }
   if(prossimaPartita(t)?.id!==id) throw new Error('La gara non è la prossima del torneo');
   Object.assign(p,r); avanza(t); return t;
+}
+
+/** Simula la prossima gara della propria squadra (carriera: «Simula») e fa avanzare il torneo; restituisce la gara simulata. */
+export function simulaProssima(t){
+  const p=prossimaPartita(t); if(!p) return null;
+  simula(t,p); p.simulata=true; avanza(t); return p;
 }
 
 /** Alternativa al pulsante Gioca per il bronzo; non abbandona né risorteggia. */

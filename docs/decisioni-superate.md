@@ -1,3 +1,7 @@
+## v1.48 — Carriera solo con la nazionale
+
+Nella v1.44 la stagione era un girone di sola andata fra la nazionale dell’atleta e le cinque più vicine per forza: 5 giornate, punti 3/1/0, niente rigori sul pareggio. Ora la carriera si gioca con un club di Serie A1, la Champions League e la nazionale secondo l’anno, e ogni gara segue le regole della sua competizione, anche i rigori sul pareggio. Con 30-55 gare a stagione un livello vale 500 punti esperienza invece di 100, i bonus valgono 150 per obiettivo e 200 per trofeo, e gli obiettivi sono 12 gol (10 per il centroboa, 90 parate), voto 6,5 e prime 4 in A1. Prima erano 5 gol, 30 parate e primi tre posti. Le Olimpiadi entrano fra le competizioni (solo nella carriera) e la prova dei tornei le controlla con le altre nazionali. La piscina della carriera viene dalla competizione e non più da un tipo fisso per la squadra di casa. [Rapporto](versioni/v148-carriera-club.md).
+
 ## v1.47 — Una sola piscina
 
 Dalla v1.00 si giocava sempre nella piscina sul mare ispirata a Punta Sant’Anna, e la regola v1.14 rimandava luoghi, colori e tifoserie propri di ogni piscina ai campionati di club, «quando li attiva Ale». Con i club della v1.46 Ale li ha attivati: ora ci sono sei tipi d’impianto, scelti dalla squadra di casa o dalla fase nelle competizioni e dalla tendina Piscina nella partita veloce. Restano i tipi senza nomi di città. La regola grafica «niente loghi o stemmi» diventa «niente loghi veri»: dalla v1.46 i costumi dei club portano uno stemma disegnato dal gioco. [Rapporto](versioni/v147-piscine.md).

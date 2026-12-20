@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.48](docs/versioni/v148-carriera-club.md) la carriera si gioca nel club: alla creazione si sceglie uno dei 14 club di A1. La stagione va da settembre all’estate con la A1 e la Champions se il club è qualificato (dal secondo anno le prime due della A1). Con la nazionale si giocano gli Europei a gennaio degli anni pari, i Mondiali negli anni dispari e le Olimpiadi nel 2028 e ogni 4 anni (12 squadre). Le gare vanno in ordine di calendario, giocate da titolare con i rigori sul pareggio, oppure simulate. A fine stagione arrivano trofei in bacheca e il cambio di club. Un livello vale 500 punti esperienza (`carriera.js`, `carriera-vista.js`, `COMPETIZIONI.olimpiadi`).
+
 Nella [v1.47](docs/versioni/v147-piscine.md) si gioca in sei impianti: sul mare (la piscina di sempre), di sera, palazzetto, grande arena, stadio del nuoto e piscina storica. Ogni club gioca in casa nel suo tipo d’impianto. La Final Four e gli Europei vanno nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto. Nella partita veloce si sceglie da Impostazioni → Piscina. Cambiano dintorni, luci, riflessi, seggiolini e cartelloni, sempre con un solo oggetto e una sola chiamata. Se la camera è lontana, pareti e soffitto si aprono come in uno spaccato (`dati/impianti.js`, `grafica/impianti.js`, `grafica/impianti-sale.js`, `npm run impianti`).
 
 Nella [v1.46](docs/versioni/v146-club.md) la home offre «04 Club» con la Serie A1 e la Champions League 2026-27. Ci sono 28 club con le rose prese da Wikipedia (`src/dati/club.json`, `strumenti/club-dal-web.mjs`): i nazionali del database tengono le loro statistiche, gli altri le hanno stimate per ruolo e livello del club. La A1 si gioca con andata e ritorno, rigori sul pareggio (3/2/1/0) e play-off scudetto fra le prime 8 al meglio di 3 gare (finale al meglio di 5). La Champions parte dai gironi veri, prosegue con i quarti a gironi e termina con la Final Four. Il costume porta lo stemma del club. Seguono le piscine (v1.47) e la carriera nel club (v1.48).
@@ -87,7 +89,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
-- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
+- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
@@ -160,12 +162,13 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata; carriera
-  del giocatore (v1.44, `CARRIERA`): atleta creato titolare nella sua nazionale, stagione, voto, esperienza, obiettivi.
+  del giocatore (v1.44, `CARRIERA`; nel club dalla v1.48): atleta con club di A1 e nazionale, stagione con A1, Champions se qualificato e
+  Europei/Mondiali/Olimpiadi secondo l’anno, gare giocate da titolare o simulate, voto, esperienza (500 a livello), obiettivi, bacheca.
 - Club (v1.46): 28 club di A1 e Champions 2026-27 con rose da Wikipedia, statistiche del database per i nazionali e stimate per gli
   altri, forza dalla valutazione dei 14; A1 andata e ritorno (3/2/1/0) e play-off scudetto a serie; Champions gironi, quarti a gironi,
   Final Four. `squadre` resta solo nazionali; `squadra()` e `tutti()` valgono anche per i club.
 - Piscine (v1.47, `impiantoPartita`): in A1 e nei gironi di Champions la piscina della squadra di casa (`IMPIANTO_CLUB`), Final Four ed
-  Europei nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto, carriera di nazionale con un tipo fisso per la squadra di casa.
+  Europei nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto; la carriera (v1.48) usa la competizione della gara.
 
 ## Stato e prossimi passi
 Lista unica: `docs/proposte/lista-completa.md`. Finte e pozzetto v1.29. Restano I/J. Ale prova il Backbone.
