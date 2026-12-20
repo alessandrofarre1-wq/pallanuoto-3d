@@ -177,6 +177,7 @@ jobs:
           dist: true
       - run: npm run tiro-registrato
       - run: npm run rotazione-tiro
+      - run: npm run tiro-avanti
       - run: npm run naturalezza
       - run: npm run finte-carica
       - run: npm run tiro-comando

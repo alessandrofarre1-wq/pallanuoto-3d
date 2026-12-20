@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.49](docs/versioni/v149-tiro-avanti.md) dopo il rilascio il corpo va solo in avanti: in nessun tiro, torsione compresa, spalle e anche girano verso il braccio libero, e la mano resta dal suo lato. Nel tiro al volo, dopo la presa, la mano continua indietro con la palla fino a 46 cm dietro le spalle e scarica senza pause, come una fionda. È corretto anche uno scatto del busto a fine rigore. Solo disegno (`TIRO_AVANTI` in `grafica/pose.js`, `TIRO_FIONDA` in `grafica/tiro-plask-vista.js`, `npm run tiro-avanti`).
+
 Nella [v1.48](docs/versioni/v148-carriera-club.md) la carriera si gioca nel club: alla creazione si sceglie uno dei 14 club di A1. La stagione va da settembre all’estate con la A1 e la Champions se il club è qualificato (dal secondo anno le prime due della A1). Con la nazionale si giocano gli Europei a gennaio degli anni pari, i Mondiali negli anni dispari e le Olimpiadi nel 2028 e ogni 4 anni (12 squadre). Le gare vanno in ordine di calendario, giocate da titolare con i rigori sul pareggio, oppure simulate. A fine stagione arrivano trofei in bacheca e il cambio di club. Un livello vale 500 punti esperienza (`carriera.js`, `carriera-vista.js`, `COMPETIZIONI.olimpiadi`).
 
 Nella [v1.47](docs/versioni/v147-piscine.md) si gioca in sei impianti: sul mare (la piscina di sempre), di sera, palazzetto, grande arena, stadio del nuoto e piscina storica. Ogni club gioca in casa nel suo tipo d’impianto. La Final Four e gli Europei vanno nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto. Nella partita veloce si sceglie da Impostazioni → Piscina. Cambiano dintorni, luci, riflessi, seggiolini e cartelloni, sempre con un solo oggetto e una sola chiamata. Se la camera è lontana, pareti e soffitto si aprono come in uno spaccato (`dati/impianti.js`, `grafica/impianti.js`, `grafica/impianti-sale.js`, `npm run impianti`).
@@ -109,6 +111,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Tiro 20-25 m/s, frusta 166-189 ms, gomito alto, mancini allo specchio; posa Plask di Ale per tiro standard e tenuta (bacino al
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
+- Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
+  suo lato; tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
 - Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato.
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; 2–3 gesti per atleta, nove stili, cinque di Ale

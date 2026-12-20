@@ -18,6 +18,12 @@ export const PLASK_ANCHE=Object.freeze({ quota:0.3 });
 // protetta a quella registrata entro il rilascio (restoProtezioneVista), senza superare nessuna delle due. Con una protezione di almeno
 // «piena» radianti (20°) il passaggio è intero, sotto in proporzione; senza protezione il tiro resta quello della v1.06.
 export const PROTEZIONE_TIRO=Object.freeze({ piena:0.35 });
+// v1.49 TIRO AL VOLO A FIONDA (Ale: «chi riceve usa il braccio come se fosse una fionda: riceve già spostando il braccio dietro la linea
+// delle spalle e poi scarica velocemente in porta»). Prima la mano arrivava alla carica registrata in 0,07 s e lì restava ferma fino alla
+// frusta, con il braccio quasi verticale: si vedeva solo l'avambraccio. Ora, dopo la presa, gomito e mano continuano indietro con la palla
+// per tutta la carica (braccio, rad, attorno all'asse delle spalle) e la spalla che tira arretra (busto, rad, solo verso l'apertura); dal
+// culmine il braccio torna in avanti senza pause e a metà frusta è di nuovo sulla posa registrata. Solo disegno: p.J e p.ballW invariati.
+export const TIRO_FIONDA=Object.freeze({ braccio:0.62, busto:0.30, ritorno:0.5 });
 const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4();
 const opposite=n=>n.replace(/left|right|_l$|_r$/g,s=>({left:'right',right:'left',_l:'_r',_r:'_l'})[s]);
 export function campionaPosaRegistrata(tempo,out){
@@ -291,6 +297,37 @@ function chiusuraFrontale(R,C,manoS,frusta,tempo){
     braccio.getWorldQuaternion(qc);
     mondo(braccio,braccioAlDistacco.slerp(qc,segueTronco));
   }
+  ancheFrontali(R,C,lato,estensione);
+}
+// v1.49 (Ale: «il corpo non si deve chiudere né a destra né a sinistra, al massimo va in avanti»): anche il bacino, che tiene il 30%
+// della rotazione registrata, nella coda del gesto passava il fronte di circa 7°. Si ferma allo stesso margine delle spalle; la
+// schiena resta dov'è nel mondo, quindi spalle, braccio e palla non cambiano.
+const troncoFermo=new THREE.Quaternion();
+function ancheFrontali(R,C,lato,estensione){
+  const O=C.ossa;if(!O.cosciaD||!O.cosciaS||!C.schiena.length)return;
+  O.cosciaD.getWorldPosition(a);O.cosciaS.getWorldPosition(b);R.g.worldToLocal(a);R.g.worldToLocal(b);
+  const angolo=lato*(Math.PI/2-Math.atan2(a.z-b.z,a.x-b.x));
+  const normale=Math.atan2(Math.sin(angolo),Math.cos(angolo));
+  if(normale<=0)return;
+  const margine=.055,correzione=lato*estensione*(margine*Math.tanh(normale/margine)-normale);
+  C.schiena[0].getWorldQuaternion(troncoFermo);
+  O.bacino.getWorldQuaternion(qc);mondo(O.bacino,qc.premultiply(qd.setFromAxisAngle(up,correzione)));
+  mondo(C.schiena[0],troncoFermo);
+}
+const asseSpalle=new THREE.Vector3();
+function pesoFionda(atto){
+  const fine=atto.frusta*TIRO_FIONDA.ritorno;
+  if(atto.t<=atto.wind)return ease(atto.t/Math.max(.01,atto.wind));
+  return 1-ease((atto.t-atto.wind)/fine);
+}
+function caricaFionda(R,C,p,manoS,atto){
+  const peso=pesoFionda(atto);if(peso<1e-4)return;
+  const lato=manoS?-1:1,tronco=C.schiena[0],braccio=C.ossa[manoS?'bracS':'bracD'];
+  // la spalla che tira arretra: rotazione del busto verso l'apertura (mai verso la chiusura)
+  tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,-lato*TIRO_FIONDA.busto*peso)));
+  // gomito e mano indietro con la palla: rotazione del braccio attorno all'asse delle spalle, la mano alta passa dietro la testa
+  asseSpalle.set(-p.fz,0,p.fx).normalize();
+  braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,TIRO_FIONDA.braccio*peso)));
 }
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
@@ -334,7 +371,9 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset||T.gestoRigore){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=s.scarico=s.tiroFrontale=null;s.ingressoPrima=false;}
+  // v1.49: anche il peso d'uscita (daPeso) si azzera. Prima, dopo un rigore tirato da chi aveva già tirato in azione, a fine gesto
+  // tornava per 0,12 s l'inizio della ripresa registrata, con il busto girato fino a 126°.
+  if(reset||T.gestoRigore){s.peso=s.eta=s.daPeso=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=s.scarico=s.tiroFrontale=null;s.ingressoPrima=false;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
   if(T.gestoRigore)return false;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
@@ -499,7 +538,9 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       s.ancoraUscita=false;
     }else s.uscita=null;
   }
-  if(atto?.kind==='shot')s.tiroFrontale=atto;
+  if(atto?.primaIntenzione==='sopraSpalla'&&attivo&&C.schiena.length)caricaFionda(R,C,p,T.manoS,atto);
+  // v1.49: anche la torsione (prima solo il tiro normale) scarica la carica fino a trovarsi di fronte alla porta e non gira oltre
+  if(atto?.kind==='shot'||atto?.kind==='torsione')s.tiroFrontale=atto;
   else if(attivo||atto||reset)s.tiroFrontale=null;
   if(s.tiroFrontale&&C.schiena.length){
     const tiro=s.tiroFrontale;

@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.49 — Tiro in avanti e tiro al volo a fionda](versioni/v149-tiro-avanti.md).
 - [v1.48 — Carriera nel club con il calendario dell’anno](versioni/v148-carriera-club.md).
 - [v1.47 — Sei piscine diverse](versioni/v147-piscine.md).
 - [v1.46 — Club, Serie A1 e Champions League](versioni/v146-club.md).

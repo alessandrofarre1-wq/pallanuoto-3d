@@ -430,12 +430,17 @@ export const PALMO_PALLA=[0.85,0.5,0.1];
 // v0.61: alzata del tiro da fuori (unità del corpo, ×1,45 = metri: 0,12 = 17 cm in più) da ALZATA_TIRO.da metri dalla porta,
 // piena dopo altri ALZATA_TIRO.rampa metri; salto di preparazione del portiere (su, mani rispetto alle spalle, entro quanti metri)
 export const ALZATA_TIRO={ su:0.12, da:5, rampa:2 };
+// TIRO IN AVANTI (v1.49, Ale): tiri verso la porta in cui il corpo, dopo il rilascio, va solo in avanti; busto = rotazione del busto
+// al rilascio (rad, come il tiro normale dalla v0.55). Beduina, sciarpa e rovesciata (di spalle) hanno la loro rotazione.
+export const TIRO_AVANTI=Object.freeze({ tiri:Object.freeze(['shot','torsione','polso','lob','colonnello','schizzo']), busto:0.035 });
 export const PREPARA_GK={ su:0.2, mano:[0.12,0.36,0.40], entro:10, tiri:['shot','torsione','polso','lob','beduina','sciarpa','rovesciata','colonnello','schizzo'] };
 // ACCOMPAGNAMENTO dopo il rilascio (v0.55, Ale: «non gli sta dando uno schiaffo, è un accompagnamento»): la mano continua verso il
 // bersaglio con il braccio quasi disteso, all'altezza del petto, palmo verso la porta e dita che puntano dove va la palla; poi
 // scende piano (rientra). Prima la mano finiva sotto la spalla e attraverso il corpo con il palmo in giù. Solo disegno.
 // v0.63: palombella con il gomito appena piegato (circa 155°) nell'accompagnamento; prima il braccio restava teso come un bastone
-export const ACCOMPAGNA={ shot:[0.54,0.20,-0.08], torsione:[0.50,0.18,-0.20], polso:[0.46,0.30,-0.04], pass:[0.48,0.26,-0.02], lob:[0.38,0.43,0.0] };
+// v1.49 (Ale: «quando un giocatore tira il movimento del corpo non si deve chiudere né a destra né a sinistra … al massimo il corpo va
+// in avanti»): anche nella torsione la mano accompagna in avanti come nel tiro normale (prima finiva 20 cm verso l'altra spalla).
+export const ACCOMPAGNA={ shot:[0.54,0.20,-0.08], torsione:[0.54,0.20,-0.08], polso:[0.46,0.30,-0.04], pass:[0.48,0.26,-0.02], lob:[0.38,0.43,0.0] };
 // passaggio di lato (v0.63): quota dell'angolo verso il compagno fatta girando il busto (opposto = dalla parte opposta al braccio che
 // passa, stesso = dalla sua parte), giro massimo del busto e della testa (rad)
 export const PASSAGGIO_VISTA={ opposto:0.7, stesso:0.35, max:1.1, testa:1.3 };
@@ -811,7 +816,9 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const braccioK=finta?gestoFinta.fase:ease(clamp((volo-0.14)/0.86,0,1)), polso=ease(clamp((volo-0.62)/0.38,0,1));
   const rientra=ease(clamp((chiudeV-0.55)/0.45,0,1));
   const base0=finta?-.42*fp.torsione:kind==='shot'||kind==='torsione'?-.84:kind==='beduina'||kind==='rovesciata'?.72:kind==='sciarpa'?-.72:th.tw0;
-  const base1=kind==='shot'?0.035:kind==='torsione'?0.72:th.tw1;
+  // v1.49 (TIRO_AVANTI): nei tiri verso la porta il busto arriva al rilascio di fronte alla porta e non gira oltre; prima la torsione
+  // chiudeva a 0,72 rad (41°), il polso a 0,18 e palombella, colonnello e schizzo fino a 0,25 dalla parte del braccio che tira.
+  const base1=TIRO_AVANTI.tiri.includes(kind)?TIRO_AVANTI.busto:th.tw1;
   // PASSAGGIO DI LATO (v0.63, foglio a tre lati): verso il compagno il busto gira (di più se il passaggio va dalla parte opposta al
   // braccio, dove prima l'avambraccio passava davanti al viso e la mano finiva sulla faccia), la testa lo guarda e la mano lo segue
   // anche nell'accompagnamento. Le gambe e il bacino restano verso la porta. Solo disegno.
