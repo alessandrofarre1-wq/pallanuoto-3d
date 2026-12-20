@@ -33,7 +33,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Sul pareggio o sul vantaggio di una rete negli ultimi 30 s del quarto tempo, la coda può mostrare per 1,35 s le riserve di chi ha segnato. Occorrono riserve disponibili e modello caricato. Durante il replay l'orologio di gara è fermo. Salta torna alla rimessa anche dalla panchina. La telecronaca riceve il tempo effettivo ancora disponibile.
 - Su telefono la fascia del marcatore occupa una riga. I comandi degli schemi scompaiono e Salta resta accessibile. Le prove `npm run replay` e `npm run replay-ui` controllano riprese, margini, passaggio al gioco e identità del marcatore. La dimensione minima visibile della palla nelle tre riprese tecniche è di 4 px CSS.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, terzo riquadro), Club (v1.46, quarto riquadro: Serie A1 e Champions League, poi la scelta del club con città e forza, «Inizia la stagione» e il centro torneo con classifica, giornata e serie dei play-off), Comandi, Informazioni; Squadre (formazione dei 7, strategie
-  prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
+  prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro e, dalla v1.47, piscina:
+  sei impianti nella partita veloce, bloccata con la nota «Decisa dalla competizione» in tornei e carriera) → Gioca.
 - Testi (v1.13, Ale 8/12: «A volte ci sono delle descrizioni molto verbose ma un gioco normalmente non è fatto così. Le descrizioni
   sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori dettagli. Inoltre eviterei di inserire fonti o dati non utili
   alla comprensione del gioco»): una riga breve per voce; i dettagli in un riquadro che si apre a richiesta («i»); niente fonti

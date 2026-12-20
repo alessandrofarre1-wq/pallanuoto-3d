@@ -55,12 +55,16 @@ function campoNuvole(colonne,righe,seme){
   };
 }
 
-function dipingiCielo(x){
+// v1.47: di sera (impianto «Di sera») lo stesso cielo passa dal blu notte all'arancio del tramonto sull'orizzonte, con le nuvole in
+// controluce e qualche stella; di giorno colori e nuvole sono quelli di sempre.
+const CIELO_GIORNO=[[0,'#397caf'],[0.47,'#5d9dcc'],[0.72,'#84b8dc'],[0.86,'#bddeeb'],[0.90,'#d7e8ee'],[0.93,'#b3cfde'],[1,'#789eb7']];
+const CIELO_SERA=[[0,'#0f1636'],[0.42,'#232f63'],[0.66,'#4c4a86'],[0.79,'#a8628a'],[0.86,'#e98d63'],[0.90,'#f6bb7c'],[0.93,'#8a5f74'],[1,'#2e3352']];
+export function dipingiCielo(x,sera=false){
   // L'azimut si chiude sullo stesso meridiano. Le masse di vapore e le ombre
   // sono dipinte una volta; durante l'azione basta il campione dell'atlante.
   const w=1024, hh=ALTEZZA_CIELO, c=tela(w,hh), ctx=pennello(c);
   const fondo=ctx.createLinearGradient(0,0,0,hh);
-  for(const [quota,colore] of [[0,'#397caf'],[0.47,'#5d9dcc'],[0.72,'#84b8dc'],[0.86,'#bddeeb'],[0.90,'#d7e8ee'],[0.93,'#b3cfde'],[1,'#789eb7']]){
+  for(const [quota,colore] of sera?CIELO_SERA:CIELO_GIORNO){
     fondo.addColorStop(quota,colore);
   }
   ctx.fillStyle=fondo; ctx.fillRect(0,0,w,hh);
@@ -80,6 +84,14 @@ function dipingiCielo(x){
         ombra=(1-dettaglio)*0.7;
       }
       const d=immagine.data;
+      if(sera){
+        // nuvole viola in controluce, accese d'arancio dal lato del sole che tramonta
+        d[j]+=aria*26+nube*(118+sole*96-ombra*40-d[j]);
+        d[j+1]+=aria*9+nube*(78+sole*44-ombra*30-d[j+1]);
+        d[j+2]+=nube*(112-ombra*30-d[j+2]);
+        if(quota>0.42&&h(r*7919+i*104729)>0.9986){ const k=0.45+0.55*h(i*31+r); d[j]+=(236-d[j])*k; d[j+1]+=(238-d[j+1])*k; d[j+2]+=(250-d[j+2])*k; }
+        continue;
+      }
       d[j]+=aria*13+nube*(248-ombra*33-d[j]);
       d[j+1]+=aria*5+nube*(248-ombra*23-d[j+1]);
       d[j+2]+=nube*(247-ombra*11-d[j+2]);
@@ -355,13 +367,13 @@ function dipingiPonente(x,[ox,oy,w,hc]){
   x.restore();
 }
 
-function atlanteLontano(){
+function atlanteLontano(sera=false){
   const c=tela(2048,1024), x=pennello(c);
   dipingiPaese(x,CELLE_LONTANE.paese);
   dipingiAppennino(x,CELLE_LONTANE.appennino);
   dipingiPortofino(x,CELLE_LONTANE.portofino);
   dipingiPonente(x,CELLE_LONTANE.ponente);
-  dipingiCielo(x);
+  dipingiCielo(x,sera);
   for(const [cx,cy,cw,ch] of Object.values(CELLE_LONTANE)){
     const piede=x.getImageData(cx,cy+ch-1,cw,1);
     for(let r=0;r<BORDO_FUGA;r++) x.putImageData(piede,cx,cy+ch+r);
@@ -445,12 +457,12 @@ function atlanteVicino(){
 }
 
 // Un pezzo dell'oggetto vicino: geometria trasformata, colore per vertice e cella (ripetuta ogni "passo" metri).
-function preparaPezzi(){
+export function preparaPezzi(celle=CELLE_VICINE){
   const pezzi=[];
   function pezzo(g,cella,colore,{x=0,y=0,z=0,rx=0,ry=0,rz=0,su=1,sv=1}={}){
     if(g.index){ const n=g.toNonIndexed(); g.dispose(); g=n; }
     g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(1,1,1)));
-    const [i,j]=CELLE_VICINE[cella], c=new THREE.Color(colore), n=g.attributes.position.count;
+    const [i,j]=celle[cella], c=new THREE.Color(colore), n=g.attributes.position.count;
     const uv=g.attributes.uv, col=new Float32Array(n*3), rett=new Float32Array(n*4);
     for(let k=0;k<n;k++){
       uv.setXY(k,uv.getX(k)*su,uv.getY(k)*sv);
@@ -537,9 +549,17 @@ function oggettiVicini(PX,PZ){
 // a tutto schermo sul piano lontano, come lo sfondo che sostituisce: panorama dipinto nella fascia libera dell’atlante lontano).
 export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3});
 const COLORE_MARE=0x17557f;
-function materialeDintorni({lontano,vicino},tempo,PX,PZ){
+function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
   const bx=PX+7.3, bz=PZ+7.3, R=NASTRI.paese.r;
   const m=new THREE.MeshPhongMaterial({map:lontano,vertexColors:true,side:THREE.DoubleSide,specular:0x88aabb,shininess:80});
+  // v1.47, «Di sera»: paese e monti in controluce (più caldi in basso, dove arrivano i lampioni) e mare scuro che riflette il
+  // tramonto. Solo con SERA definito: di giorno il programma è quello di prima.
+  if(sera) m.defines={SERA:''};
+  // v1.47, impianti al chiuso o con le tribune intorno: pareti, soffitto e gradoni hanno la faccia verso la vasca. Quando una camera
+  // lontana (visuale Arena o Porta, tablet) li guarda dal di fuori, spariscono come in uno spaccato e la vasca resta in vista.
+  // Con il soffitto basso (palazzetto) anche travi e lampade appese spariscono quando la camera sale sopra il tetto.
+  if(sala) m.defines={SALA:'',...(sala.tetto?{TETTO_SALA:sala.tetto.toFixed(1)}:{})};
+  m.userData.mappaVicina=vicino;
   m.onBeforeCompile=sh=>{
     sh.uniforms.uTempo=tempo; sh.uniforms.mappaVicina={value:vicino};
     sh.vertexShader=sh.vertexShader
@@ -563,6 +583,12 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ){
       .replace('#include <map_fragment>',`
       vec2 dxDintorni=dFdx(vMapUv), dyDintorni=dFdy(vMapUv);
       vec4 sampledDiffuseColor=vec4(1.0);
+      #ifdef SALA
+      if(vTipo<2&&!gl_FrontFacing) discard;
+      #endif
+      #ifdef TETTO_SALA
+      if(vTipo<2&&cameraPosition.y>TETTO_SALA&&vDintorni.y>TETTO_SALA-2.0) discard;
+      #endif
       if(vTipo==0){
         sampledDiffuseColor=textureGrad(mappaVicina,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw,dxDintorni*vRettangolo.zw,dyDintorni*vRettangolo.zw);
         if(sampledDiffuseColor.a<0.4) discard;
@@ -573,7 +599,14 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ){
       }else if(vTipo==1){
         sampledDiffuseColor=textureGrad(map,vMapUv,dxDintorni,dyDintorni);
         if(sampledDiffuseColor.a<0.5) discard;
+        #ifdef SERA
+        float lampioni=1.0-smoothstep(0.3,24.0,vDintorni.y);
+        sampledDiffuseColor.rgb*=mix(vec3(0.27,0.28,0.44),vec3(0.66,0.50,0.40),lampioni*0.55);
+        #endif
       }
+      #ifdef SERA
+      if(vTipo==2) diffuseColor.rgb*=vec3(0.30,0.32,0.50);
+      #endif
       diffuseColor*=sampledDiffuseColor;`)
       .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\nif(vTipo!=2) specularStrength=0.0;')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -599,6 +632,9 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ){
         float incidenza=clamp(dot(versoCamera,nMare),0.0,1.0);
         float fresnelMare=pow(1.0-incidenza,5.0);
         vec3 cieloRiflesso=mix(vec3(0.72,0.84,0.88),vec3(0.25,0.51,0.71),incidenza);
+        #ifdef SERA
+        cieloRiflesso=mix(vec3(0.93,0.58,0.42),vec3(0.10,0.13,0.32),incidenza);
+        #endif
         outgoingLight=mix(outgoingLight,cieloRiflesso,fresnelMare*0.78);
       }else if(vTipo==1) outgoingLight=diffuseColor.rgb;
       else if(vTipo==3){
@@ -613,12 +649,12 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ){
       .replace('#include <tonemapping_fragment>','vec3 coloreDipinto=gl_FragColor.rgb;\n#include <tonemapping_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreDipinto;')
       .replace('#include <fog_fragment>','vec3 coloreSenzaNebbia=gl_FragColor.rgb;\n#include <fog_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreSenzaNebbia;');
   };
-  m.customProgramCacheKey=()=>`dintorni-v125-${bx}-${bz}`;
+  m.customProgramCacheKey=()=>`dintorni-v125-${bx}-${bz}${sera?'-sera':''}${sala?'-sala':''}${sala?.tetto?'-'+sala.tetto:''}`;
   return m;
 }
 
 // Cielo: un solo triangolo in coordinate dello schermo (da -1 a 3) che copre tutta la vista, come lo sfondo di Three.js.
-function triangoloCielo(){
+export function triangoloCielo(){
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0, 3,-1,0, -1,3,0],3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0, 2,0, 0,2],2));
@@ -626,7 +662,7 @@ function triangoloCielo(){
 }
 
 // Prepara una parte per l'unione: triangoli separati, stesse voci per tutti (colore, cella, tipo).
-function parte(g,tipo,colore=0xffffff){
+export function parte(g,tipo,colore=0xffffff){
   if(g.index){ const n=g.toNonIndexed(); g.dispose(); g=n; }
   const n=g.attributes.position.count, c=new THREE.Color(colore);
   if(!g.attributes.normal){ const nn=new Float32Array(n*3); for(let k=0;k<n;k++) nn[k*3+1]=1; g.setAttribute('normal',new THREE.BufferAttribute(nn,3)); }
@@ -650,7 +686,7 @@ function geometriaMare(PX,PZ){
   return g;
 }
 
-export function creaDintorni(scene,PX,PZ,tempo){
+export function creaDintorni(scene,PX,PZ,tempo,{sera=false}={}){
   const T=TIPI_DINTORNI, parti=[
     ...oggettiVicini(PX,PZ).map(g=>parte(g,T.vicino)),
     ...['appennino','paese','portofino','ponente'].map(k=>parte(nastro(NASTRI[k],CELLE_LONTANE[k],ALTEZZE[k],k==='appennino'||k==='paese'?40:16),T.lontano)),
@@ -658,10 +694,22 @@ export function creaDintorni(scene,PX,PZ,tempo){
     parte(triangoloCielo(),T.cielo),
   ];
   const geometria=mergeGeometries(parti); parti.forEach(g=>g.dispose());
-  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(atlanteLontano()),vicino:texture(atlanteVicino())},tempo,PX,PZ));
-  dintorni.name='Dintorni — Punta Sant’Anna (Recco): cielo, mare, scogli, paese e costa';
+  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(atlanteLontano(sera)),vicino:texture(atlanteVicino())},tempo,PX,PZ,sera));
+  dintorni.name=sera?'Dintorni — sul mare di sera: cielo al tramonto, mare, scogli, paese e costa'
+    :'Dintorni — Punta Sant’Anna (Recco): cielo, mare, scogli, paese e costa';
   // dopo gli altri oggetti opachi: dove la tribuna o i corpi coprono cielo e mare, la scheda grafica li scarta prima di colorarli
   dintorni.renderOrder=3;
   scene.add(dintorni);
   return dintorni;
 }
+
+// v1.47: gli altri impianti (grafica/impianti-sale.js) riusano lo stesso materiale e le stesse quattro parti, con atlanti propri:
+// un solo oggetto e una sola chiamata come i dintorni del mare, quindi i limiti del telefono restano quelli di prima.
+export function creaDintorniDa(scene,PX,PZ,tempo,{parti,lontano,vicino,nome,tetto=0}){
+  const geometria=mergeGeometries(parti); parti.forEach(g=>g.dispose());
+  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(lontano),vicino:texture(vicino)},tempo,PX,PZ,false,{tetto}));
+  dintorni.name=nome; dintorni.renderOrder=3;
+  scene.add(dintorni);
+  return dintorni;
+}
+export { tela, pennello, h as hashDintorni };

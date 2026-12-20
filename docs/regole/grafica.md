@@ -6,13 +6,13 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## Grafica
 - Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni; viso con i denti del pacchetto v12 dalla v1.04), colorato per squadra; aspetto dal database (pelle,
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
-  bandiera; numero sulla cuffia; niente loghi o stemmi.
+  bandiera (nei club lo stemma disegnato dal gioco, v1.46); numero sulla cuffia; niente loghi veri di squadre o marchi.
 - In partita il numero identifica l'atleta sulla calotta. Solo l'atleta controllato ha una piccola freccia avorio sopra la testa. Il bordo sottile indica la stamina. La freccia scompare nelle riprese del gol e durante la mira del rigore arcade.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso della scena completa in Alta sui dispositivi senza touch. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
 - Piscina senza luogo v1.14 (Ale, 9/12: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un
   luogo»): nessun nome di città o località sugli striscioni (`arena.js`, `cartelloni`: «MILANO» → «FAIR PLAY»). I dintorni restano
-  un'ispirazione senza nomi. Luoghi, colori e tifoserie propri di ogni piscina solo con i campionati di club (tipo Champions League),
-  quando li attiva Ale.
+  un'ispirazione senza nomi. Con i campionati di club (v1.47) ogni piscina ha il suo tipo d’impianto, i suoi colori di seggiolini e
+  cartelloni, sempre senza nomi di città (vedi Impianti).
 - Dintorni v1.00 (Ale: «sembra che sia sospesa nel vuoto»; «ispirati a quella di Recco a Punta Sant'Anna»; `grafica/dintorni.js`,
   `DINTORNI`): piscina all'aperto su una punta sul mare, ispirazione e non copia: mare, muri e scogli sotto il bordo, dietro la
   tribuna il paese ligure con campanile, viadotto e ulivi, poi l'Appennino; Portofino con Camogli a est, la costa verso Genova a
@@ -102,3 +102,18 @@ Le riserve occupano fino a cinque scocche per squadra sul bordo lontano. In part
 Dopo il gol la gioia della panchina si legge anche sul compagno seduto. Durante l’applauso il sorriso resta sulle guance mentre le mani si riaprono. Dopo la reazione i giocatori tornano alla posa di attesa. In acqua il portiere festeggia una parata quando il motore ne conferma l’esito.
 
 Per il lancio liberatorio la mano ruota sotto il pelo, raccoglie davanti al corpo e accelera in alto e verso l’esterno. Ogni palma solleva un solo getto, dal punto di uscita sull’onda. Lo stesso pool di gocce serve le due mani, con il caso riservato al disegno. Nel richiamo alla curva, due levate del palmo aperto si distinguono per ampiezza; il volto anticipa il busto.
+- Impianti v1.47 (Ale, 20/12: «creare diverse piscine così cambiano location»; scelta «6 tipi di impianto»; `dati/impianti.js`,
+  `grafica/impianti.js`, `grafica/impianti-sale.js`): sei tipi, non copie di piscine vere: **Sul mare** (i dintorni v1.00, identici),
+  **Di sera** (stessi dintorni al tramonto: cielo viola con stelle, mare scuro con il riflesso arancio, paese in controluce),
+  **Palazzetto** (piastrelle, finestre alte, travi blu, lampade, tabellone), **Grande arena** (al buio, gradinate rosse su due anelli,
+  led, anello di fari, maxischermo a quattro facce), **Stadio del nuoto** (all’aperto, tribune blu tutto intorno, tetto a sbalzo con
+  26 fari, cielo) e **Piscina storica** (volta a botte con lucernario, lunette a raggiera, finestroni ad arco, pilastri, cotto).
+  Ogni impianto diverso dal mare è un solo oggetto con lo stesso materiale dei dintorni (vicino illuminato, lontano dipinto, cielo):
+  150-300 triangoli contro i 1033 del mare, una chiamata. Per impianto cambiano anche emisfero, sole e riempimento, luce riflessa
+  (`rigeneraAmbiente`, toni come `TONI_MARE`), esposizione, foschia e sfondo, cielo e sole riflessi dall’acqua (uniform della
+  superficie), le tre tinte dei seggiolini e la tavolozza dei cartelloni (stessa mesh dell’arena, testi «WATERPOLO 7» e «FAIR PLAY»).
+  Le facce delle sale guardano la vasca e il materiale ne scarta il retro (`SALA`): quando la camera è fuori (visuale Arena o Porta, sul
+  tablet fino a 34 m) pareti e soffitto si aprono come uno spaccato; nel palazzetto anche travi e lampade spariscono se la camera è
+  sopra il tetto (`TETTO_SALA`). Il cambio si fa alla partenza della gara (`newMatch`) in meno di 0,2 s; i dintorni del mare restano
+  pronti, gli altri si liberano. Misure su iPhone 667: massimo 60 chiamate e 148.033 triangoli, vasca sempre sopra il 47% del quadro
+  (`npm run impianti`, job «Grafica»).
