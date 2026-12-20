@@ -34,6 +34,8 @@ Massimi letti da Three.js dopo il disegno su Chromium con WebGL software e viewp
 
 Nella ripresa delle riserve il solo accappatoio con i giocatori in primo piano e gli altri posti visibili occupa una chiamata di disegno e 14.000 triangoli. La frequenza a cui sono campionate le immagini serve alla riproduzione del filmato. Le prestazioni su un iPhone fisico restano da misurare.
 
+La prova delle divise ripete lo stesso primo piano per le due nazionali a 1.000×600. [Accappatoi di Italia e Croazia](panchine-italia-croazia.jpg)
+
 ## Riferimenti dalle partite vere
 
 - Nel primo filmato, da **1:19 a 1:24**, l’inquadratura passa dalla porta a Fatović che apre le braccia, poi ai compagni in panchina. Uno alza il pugno, un altro solleva entrambe le braccia, un terzo applaude. A 1:24 torna il campo largo. Il confronto con il gioco riguarda la durata della reazione e la varietà dei gesti fra le riserve. [Filmato della partita](https://photos.icloud.com/shared/album/0cc8ds8SS9uVAcOKB3HcGJLLg)
