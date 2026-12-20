@@ -18,7 +18,7 @@ import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } fr
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -1059,7 +1059,11 @@ export function gkTarget(p){
       if(d<U.da&&d>U.distanza+0.7&&liberoVersoPorta(h,t,ogx)){
         const altezza=p.scheda?.altezza;
         const statura=Number.isFinite(altezza)&&altezza>=155&&altezza<=222?clamp((altezza-190)/32,-.22,.3):0;
-        const fuori=Math.min(U.base+statura+U.extra*clamp((pesata(p.s?.usc??60)-40)/59,0,1),d-U.distanza);
+        // Un portiere prudente sfrutta solo una parte della sua statura.
+        // Dal valore di riferimento in su conserva tutta la sua estensione.
+        const uscita=p.s?.usc??60;
+        const usaStatura=clamp((uscita-40)/(STAT_PARTITA.riferimento-40),0,1);
+        const fuori=Math.min(U.base+statura*usaStatura+U.extra*clamp((pesata(uscita)-40)/59,0,1),d-U.distanza);
         let z=clamp(dz/d*fuori,-GW,GW);
         { const fl=fintaLatoAttiva(p); if(fl) z=clamp(z+fl*FINTA_LATO.portiere,-GW,GW); }      // anche fuori dai pali abbocca alla finta di lato (v0.59)
         return { x:ogx+dx/d*fuori, z, gk:true };

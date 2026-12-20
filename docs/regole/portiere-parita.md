@@ -15,7 +15,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## Braccia, avanzamento e raccolta del portiere nella v1.43
 
-In azione il portiere può abbassare entrambi i palmi e allargarli verso il tiratore quando ha già lasciato la linea per chiudere una controfuga o un corridoio libero. Parte dalla posizione effettivamente raggiunta, con la stessa sagoma usata per gli urti. La capacità di uscita determina la profondità. La statura, quando è censita nella scheda, può modificarla da −22 a +30 cm. Se manca, resta valida l'uscita determinata dall'abilità.
+In azione il portiere può abbassare entrambi i palmi e allargarli verso il tiratore quando ha già lasciato la linea per chiudere una controfuga o un corridoio libero. Parte dalla posizione effettivamente raggiunta, con la stessa sagoma usata per gli urti. La capacità di uscita determina la profondità. La statura censita può modificare la profondità da −22 a +30 cm. Il portiere sfrutta una quota crescente di questa estensione con Uscita da 40 a 75. Se manca, resta valida l'uscita determinata dall'abilità.
 
 Dopo due campioni visibili il portiere stima dove e quando incontrerà il pallone. I due lati permettono il tuffo basso o alto con una mano. Su una palla alta e centrale prova a portarla sopra la testa. La mano opposta fa appoggio. Una lettura riuscita di un tiro entro 49 cm lateralmente può impegnare entrambi i palmi se restano più di 0,15 s, il portiere è stabile e ha fiato. La selezione avviene una volta per traiettoria letta. Una deviazione richiede una nuova lettura. In caso di uscita bassa le braccia coprono i due lati e una mano va sul pallone.
 

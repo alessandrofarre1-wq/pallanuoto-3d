@@ -28,6 +28,8 @@ Per i **16 rigori centrali con la normale dispersione** il portiere ha tentato l
 
 Nell'altra direzione di controllo il tiratore umano ha mirato negli angoli a carica piena. Si sono verificati 26 gol e 4 parate su 30 tiri. Su un tiro a +1,18 m lateralmente e 0,78 m di altezza, la CPU ha letto il settore e parato avviando il tuffo 0,30 s prima del distacco. Due tiri alti sul lato intuito sono invece entrati con tuffi iniziati 0,033 s dopo oppure 0,583 s prima del distacco. I risultati si riferiscono a questi tiri predisposti. [Prova arcade](../../../tests/rigore-arcade-v118.mjs)
 
+Nella controfuga di prova contro lo stesso portiere, con Uscita impostata a 40 l’avanzamento è di 1,38 m dalla linea. Con Uscita 95 arriva a 2,21 m. Se il difensore si è già messo fra portatore e porta, il portiere resta a 0,70 m. La prova passa dal comando `npm run palombella`.
+
 ## Riproduzione
 
 `npm run contatto-portiere` esegue le prove geometriche, la lettura del tiro e questi 274 lanci nel job CI esistente. `node tests/portiere-parate-v143.mjs --salva=/tmp/portiere.json` conserva l’esito di ogni lancio. Per ripetere il confronto storico, estrarre `src` dalla revisione `e045123` con `git archive` e usare `--prima=/percorso/istantanea/src` sullo stesso comando Node.
