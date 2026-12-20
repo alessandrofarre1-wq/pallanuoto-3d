@@ -3,6 +3,8 @@
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.
 La prima veste riutilizzava collo e mani di un altro corpo. Il giocatore in accappatoio ora usa lo stesso pallanuotista intero che si vede in costume. La veste aggiunge soltanto tessuto. La prima correzione stringeva soltanto la cintura. Ora la caduta del davanti dipende anche dalla posizione di bacino e cosce. La mano che prima si fermava aperta sopra la testa completa una sola alzata con il pugno chiuso.
 
+La prima versione conservava per le mani della panchina le dimensioni del modello in acqua. Nei primi piani apparivano piccole rispetto a spalle e testa. La riproporzione tiene fermo il polso e corregge il contatto fra i palmi nell’applauso.
+
 Il battimani riportava ciclicamente il volto verso l’attesa e il compagno seduto rimaneva quasi immobile. Il volto mantiene l’emozione mentre le braccia cambiano direzione e la riserva seduta ha una reazione propria.
 
 ## v1.41 — Giro di palla prima del centro
@@ -961,3 +963,5 @@ Superati l’ambiente riflesso da stanza chiusa della v0.38, la finitura uniform
 La firma personale della v1.11 resta il primo gesto del repertorio. Una o due alternative si scelgono in funzione della pressione e del tempo. La mano segue la traiettoria del gesto durante tutta la tenuta. Il tiro parte dalla posa raggiunta al rilascio.
 
 Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il replay non interpola più in coordinate di vasca una palla che è ancora nel palmo. In ripartenza il difensore in un due contro uno aspetta il rientro effettivo del compagno prima di lasciare una delle due linee.
+
+- v1.42, gol ed esultanze. La sola rotazione sul totale delle reti saltava metà delle varianti nei pareggi e nei vantaggi di misura. La rotazione tiene conto dei punteggi possibili e il replay conserva il motivo dello sfogo. I palmi dello schiaffo e del lancio muovono l’acqua in direzioni diverse. [Prove in partita](verifiche/v142/emozioni-gol.md)

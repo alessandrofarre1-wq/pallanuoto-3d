@@ -22,7 +22,7 @@ function contestoDelGol(scarto, finaleStretto) {
   return 'ordinario';
 }
 
-export function datiGolReplay(t){
+export function datiGolReplay(t,motivoLiberatoria=null){
   const s=ball.shooter,tiro=ball.tiroReplay;
   const secondi=game.clock, avversaria=teams[1-t.idx], finaleStretto=game.period===4 && secondi<=ULTIMI_SECONDI;
   const contestoGol=contestoDelGol(t.score-avversaria.score,finaleStretto);
@@ -30,7 +30,8 @@ export function datiGolReplay(t){
   const gk=reagiscePortiere && t.players.find(p=>p.isGK && !p.excluded && !p.uscendo);
   const portiere=gk ? Object.freeze({uid:gk.uid,numero:gk.num,nome:gk.name,squadra:t.short}) : null;
   const valido=rilascioDelMarcatore(ball,t);
-  return Object.freeze({squadra:t.short,avversaria:avversaria.short,secondi,contestoGol,portiere,numeroGol:t.score+avversaria.score,
+  return Object.freeze({squadra:t.short,avversaria:avversaria.short,secondi,contestoGol,emozioneGol:motivoLiberatoria?'liberatoria':null,motivoLiberatoria,
+    portiere,numeroGol:t.score+avversaria.score,
     finePeriodo:game.clock<=0,periodo:game.period,casa:teams[0].short,ospite:teams[1].short,punteggio:`${teams[0].score} – ${teams[1].score}`,
     uid:valido?tiro.uid:s?.team===t?s.uid:null,
     numero:valido?tiro.numero:s?.team===t?s.num:null,

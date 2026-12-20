@@ -1,5 +1,7 @@
 # Il gol del vantaggio e la reazione delle panchine
 
+[Guarda i tre gesti di Ferrero dopo il gol e leggi le misure degli spruzzi](esultanze-acqua-curva.md)
+
 [Guarda le panchine aggiornate di Italia e Croazia](panchine-replay.mp4) · [Confronta le divise nello stesso istante](panchine-italia-croazia.jpg) · [Apri il fotogramma dell’Italia](panchina-italia.jpg)
 
 Il filmato delle panchine dura 9 s. In due azioni separate sul 9–9 nel quarto periodo, Italia e Croazia segnano il gol del vantaggio. Le posizioni iniziali e il cronometro sono predisposti. Il motore calcola passaggio, tiro ed esito del volo, rileva il gol e avvia la regia. Il montaggio conserva 0,45 s della ripresa dalla porta e passa alla panchina della nazionale che ha segnato. Dopo i due esempi a velocità di gioco si vedono di nuovo le reazioni a metà velocità. Le immagini del gioco sono a 20 fps, senza audio e senza sovrimpressioni dei comandi.
@@ -69,3 +71,5 @@ Il filmato principale e i due fotogrammi usano il modello `panchina-atleta.glb` 
 
 - Nel primo filmato, da **1:19 a 1:24**, l’inquadratura passa dalla porta a Fatović che apre le braccia, poi ai compagni in panchina. Uno alza il pugno, un altro solleva entrambe le braccia, un terzo applaude. A 1:24 torna il campo largo. Il confronto con il gioco riguarda la durata della reazione e la varietà dei gesti fra le riserve. [Filmato della partita](https://photos.icloud.com/shared/album/0cc8ds8SS9uVAcOKB3HcGJLLg)
 - Nel secondo, da **1:02 a 1:06**, uno stesso piano mostra palla in mano, distensione del tiratore, braccia del portiere e ricaduta. La regia del gioco riprende la continuità fra rilascio, volo e porta. In quel tratto gli spruzzi nascondono in parte il polso, per cui l’orientamento della mano si verifica separatamente contro il gesto del gioco in diretta. [Filmato della partita](https://photos.icloud.com/shared/album/005ZzrREDCOQ4ZH2PfXAc4ghw)
+
+I primi piani conclusivi documentano [le proporzioni delle mani](mani-panchina.md), [la reazione a un gol atteso](emozioni-gol.md) e [i tre gesti in acqua alla velocità di partita](esultanze-acqua-curva.md).

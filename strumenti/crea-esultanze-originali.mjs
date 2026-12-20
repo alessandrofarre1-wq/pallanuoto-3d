@@ -1,11 +1,12 @@
 // Tre gesti del marcatore, disegnati in metri sul rig v12. Rigenera il piccolo
 // pacchetto di pose a 15 Hz. Il gioco interpola le rotazioni a ogni disegno.
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { Vector3, Quaternion, Matrix4, Object3D, Euler, QuaternionKeyframeTrack, MathUtils } from 'three';
 import { braccioSchiaffo, chiaviSchiaffo } from './gesto-schiaffo.mjs';
 import base from '../src/grafica/dati/esultanze-v12.js';
 
-const fps=15, durata=3, frames=fps*durata+1;
+const durata=3;
 const v=(x=0,y=0,z=0)=>new Vector3(x,y,z), q=()=>new Quaternion();
 const avanti=v(1), alto=v(0,1), destra=v(0,0,1), rad=MathUtils.degToRad;
 const raw=fs.readFileSync(new URL('../dati-sorgente/modelli/pallanuotista-v12/player_pool_celebrations_anim.glb',import.meta.url));
@@ -161,50 +162,67 @@ const esultanze=[
   {name:'celebrate_call_team',nome:'richiamo ai compagni',tipo:'squadra',chiavi:chiaviSquadra},
   {name:'celebrate_water_slap',nome:'due colpi alternati in acqua',tipo:'acqua',chiavi:chiaviSchiaffo},
 ];
-const clips=[], righe=[];
-for(const {name,nome,tipo,chiavi} of esultanze){
-  const offset=righe.length, maniMm=[], salitaMm=[];
-  for(let i=0;i<frames;i++){
-    const t=i/fps,[a,b,su]=campiona(chiavi,t), posa=bici(t);
-    const giro=tipo==='acqua'?8*b:(tipo==='orecchio'?6:tipo==='cuore'?5:-3)*a, pendenza=(tipo==='orecchio'?1:tipo==='cuore'?2:0)*a;
-    const cenno=tipo==='acqua'?-4.5*a:(tipo==='cuore'?-3*b:tipo==='squadra'?3*b:-1*a);
-    for(const [n,peso] of [['spine',.28],['spine1',.60],['spine2',1],['neck',1.14],['head',1.3]]){
-      const ascolto=tipo==='orecchio'&&(n==='neck'||n==='head')?b*(n==='head'?1:.45):0;
-      const volta=rotazione(pendenza*peso+11*ascolto,giro*peso+8*ascolto,cenno*peso-2*ascolto);
-      posa[n]=volta.multiply(riposo[n]);
-    }
-    const busto=rotazione(pendenza,giro,cenno);
-    for(const lato of ['right','left']){
-      posa[lato+'Shoulder']=busto.clone().multiply(riposo[lato+'Shoulder']);
-      const spalla=bind[lato+'Arm'].clone();
-      if(tipo==='orecchio'&&lato==='right'){
-        // La scapola accompagna il gomito con una lieve protrazione e abbassamento.
-        // La mano può così restare sul bordo della cuffia con l’avambraccio ascendente.
-        const scapola=rotazione(2*a,15*a,0),origine=bind.rightShoulder;
-        spalla.sub(origine).applyQuaternion(scapola).add(origine);
-        posa.rightShoulder=busto.clone().multiply(scapola).multiply(riposo.rightShoulder);
-      }
-      spalla.applyQuaternion(busto);
-      const gesto=tipo==='acqua'?braccioSchiaffo(t,lato):postura(tipo,a,b,lato);
-      for(const punto of [gesto.polso,gesto.direzione,gesto.palmo,gesto.gomito])punto.applyQuaternion(busto);
-      braccio(posa,lato,spalla,gesto);
-      maniMm.push(...gesto.polso.toArray().map(x=>Math.round(x*1000)));
-    }
-    salitaMm.push(Math.round(su));
-    const riga=nomi.map((n,j)=>{
-      const r=posa[n].normalize();
-      if(i&&r.dot(righe.at(-1)[j])<0)r.set(-r.x,-r.y,-r.z,-r.w);
-      return r;
-    });
-    righe.push(riga);
+function campionaOriginale({tipo,chiavi},t){
+  const [a,b,su]=campiona(chiavi,t), posa=bici(t), maniMm=[];
+  const giro=tipo==='acqua'?8*b:(tipo==='orecchio'?6:tipo==='cuore'?5:-3)*a, pendenza=(tipo==='orecchio'?1:tipo==='cuore'?2:0)*a;
+  const cenno=tipo==='acqua'?-4.5*a:(tipo==='cuore'?-3*b:tipo==='squadra'?3*b:-1*a);
+  for(const [n,peso] of [['spine',.28],['spine1',.60],['spine2',1],['neck',1.14],['head',1.3]]){
+    const ascolto=tipo==='orecchio'&&(n==='neck'||n==='head')?b*(n==='head'?1:.45):0;
+    const volta=rotazione(pendenza*peso+11*ascolto,giro*peso+8*ascolto,cenno*peso-2*ascolto);
+    posa[n]=volta.multiply(riposo[n]);
   }
-  const chiusura=Math.max(...righe[offset].map((r,j)=>r.angleTo(righe.at(-1)[j])));
-  clips.push({name,nome,duration:durata,frames,offset,chiusuraGradi:+MathUtils.radToDeg(chiusura).toFixed(1),salitaMm,maniMm});
+  const busto=rotazione(pendenza,giro,cenno);
+  for(const lato of ['right','left']){
+    posa[lato+'Shoulder']=busto.clone().multiply(riposo[lato+'Shoulder']);
+    const spalla=bind[lato+'Arm'].clone();
+    if(tipo==='orecchio'&&lato==='right'){
+      // La scapola accompagna il gomito con una lieve protrazione e abbassamento.
+      // La mano può così restare sul bordo della cuffia con l’avambraccio ascendente.
+      const scapola=rotazione(2*a,15*a,0),origine=bind.rightShoulder;
+      spalla.sub(origine).applyQuaternion(scapola).add(origine);
+      posa.rightShoulder=busto.clone().multiply(scapola).multiply(riposo.rightShoulder);
+    }
+    spalla.applyQuaternion(busto);
+    const gesto=tipo==='acqua'?braccioSchiaffo(t,lato):postura(tipo,a,b,lato);
+    for(const punto of [gesto.polso,gesto.direzione,gesto.palmo,gesto.gomito])punto.applyQuaternion(busto);
+    braccio(posa,lato,spalla,gesto);
+    maniMm.push(...gesto.polso.toArray().map(x=>Math.round(x*1000)));
+  }
+  return {posa,su,maniMm};
 }
-const bytes=Buffer.alloc(righe.length*nomi.length*8);let off=0;
-for(const riga of righe)for(const r of riga)for(const x of r.toArray()){
-  bytes.writeInt16LE(Math.round(x*32767),off);off+=2;
+
+// Il pacchetto contiene solo la clip nuova quando chiamato da un altro gesto.
+// Ordine delle ossa, unità e precisione coincidono con il retarget del gioco.
+export function registraGesti(voci,campionaGesto,fps=15,durataClip=3){
+  const frames=Math.round(fps*durataClip)+1, clips=[], righe=[];
+  for(const gesto of voci){
+    const {name,nome}=gesto, offset=righe.length, maniMm=[], salitaMm=[];
+    for(let i=0;i<frames;i++){
+      const {posa,su,maniMm:mani}=campionaGesto(gesto,i/fps);
+      maniMm.push(...mani);
+      salitaMm.push(Math.round(su));
+      const riga=nomi.map((n,j)=>{
+        const r=posa[n].normalize();
+        if(i&&r.dot(righe.at(-1)[j])<0)r.set(-r.x,-r.y,-r.z,-r.w);
+        return r;
+      });
+      righe.push(riga);
+    }
+    const chiusura=Math.max(...righe[offset].map((r,j)=>r.angleTo(righe.at(-1)[j])));
+    clips.push({name,nome,duration:durataClip,frames,offset,chiusuraGradi:+MathUtils.radToDeg(chiusura).toFixed(1),salitaMm,maniMm});
+  }
+  const bytes=Buffer.alloc(righe.length*nomi.length*8);let off=0;
+  for(const riga of righe)for(const r of riga)for(const x of r.toArray()){
+    bytes.writeInt16LE(Math.round(x*32767),off);off+=2;
+  }
+  return {fps,clips,packed:bytes.toString('base64')};
 }
-const output=new URL('../src/grafica/dati/esultanze-originali.js',import.meta.url);
-fs.writeFileSync(output,'// Generato da strumenti/crea-esultanze-originali.mjs.\nexport default '+JSON.stringify({fps,clips,packed:bytes.toString('base64')})+';\n');
-console.log(clips.map(c=>c.name+' '+c.frames+' pose').join(', ')+'. '+bytes.length+' byte di quaternioni.');
+
+export {v, q, avanti, alto, frame, bici, bind, riposo, braccio, rotazione};
+
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+  const dati=registraGesti(esultanze,campionaOriginale);
+  const output=new URL('../src/grafica/dati/esultanze-originali.js',import.meta.url);
+  fs.writeFileSync(output,'// Generato da strumenti/crea-esultanze-originali.mjs.\nexport default '+JSON.stringify(dati)+';\n');
+  console.log(dati.clips.map(c=>c.name+' '+c.frames+' pose').join(', ')+'.');
+}

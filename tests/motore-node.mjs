@@ -15,9 +15,9 @@ export function avviaMotoreNode(sorgenti={}){
   registerHooks({load(url,context,next){
     if(url.startsWith(base)){
       const name=url.slice(base.length);
+      if(sorgenti[name])return {format:'module',shortCircuit:true,source:fs.readFileSync(sorgenti[name],'utf8')};
       if(stub.has(name))return {format:'module',shortCircuit:true,source:stub.get(name)};
       if(name.endsWith('.json'))return {format:'module',shortCircuit:true,source:'export default '+fs.readFileSync(new URL(url),'utf8')};
-      if(sorgenti[name])return {format:'module',shortCircuit:true,source:fs.readFileSync(sorgenti[name],'utf8')};
     }
     return next(url,context);
   }});

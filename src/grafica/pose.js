@@ -20,7 +20,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
-import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
+import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
@@ -327,13 +327,32 @@ function colpisciAcqua(es,k,dt){
   // La mano in appoggio, il recupero e il raccordo dopo Salta non battono l'acqua.
   const fase=es.tempo-((es.manoS?1-k:k)===0?0:.44);
   if(!es.colpiAcqua[k] && fase>=.72 && fase<=1.08 && precedente>0 && altezza<=0 && dt>0){
-    const velocita=(precedente-altezza)/dt, [min,max]=ESULTANZA_REGISTRATA.schiaffo;
+    const u=precedente/(precedente-altezza), cx=prima.x+u*(x-prima.x), cz=prima.z+u*(z-prima.z);
+    const cy=quotaSuperficie(cx,cz);
+    // Velocità rispetto all’onda lungo la normale locale. Il getto segue la
+    // componente orizzontale della palma e parte nel punto interpolato di contatto.
+    const sx=(quotaSuperficie(cx+.02,cz)-quotaSuperficie(cx-.02,cz))/.04;
+    const sz=(quotaSuperficie(cx,cz+.02)-quotaSuperficie(cx,cz-.02))/.04;
+    const velocita=(precedente-altezza)/(dt*Math.hypot(1,sx,sz)), [min,max]=ESULTANZA_REGISTRATA.schiaffo;
     if(velocita>min){
-      const u=precedente/(precedente-altezza), cx=prima.x+u*(x-prima.x), cz=prima.z+u*(z-prima.z);
-      const cy=quotaSuperficie(cx,cz);
-      evento('schiaffo',cx,cy,cz,clamp((velocita-min)/(max-min),.25,1));
-      es.colpiAcqua[k]={tempo:es.tempo-dt*(1-u),x:cx,y:cy,z:cz,velocita};
+      const dx=x-prima.x,dz=z-prima.z,d=Math.hypot(dx,dz)||1;
+      const gocce=evento('colpoPalmo',cx,cy,cz,clamp((velocita-min)/(max-min),.25,1),dx/d,dz/d);
+      es.colpiAcqua[k]={tempo:es.tempo-dt*(1-u),x:cx,y:cy,z:cz,velocita,gocce};
     }
+  }
+  (es.palmiPrima[k]??=new THREE.Vector3()).set(x,altezza,z);
+}
+// Il getto parte dalla palma che solleva l'acqua. La successiva remata
+// di appoggio non rilancia le gocce, nemmeno attraverso pausa o replay.
+function sollevaAcqua(es,k,dt){
+  es.noccheMedio[k].getWorldPosition(_palmo).lerp(_mano,.4);
+  const {x,y,z}=_palmo, altezza=y-quotaSuperficie(x,z), prima=es.palmiPrima[k];
+  if(!es.colpiAcqua[k] && es.tempo>=.64 && es.tempo<1.23 && prima?.y<0 && altezza>=0 && dt>0){
+    const u=-prima.y/(altezza-prima.y), cx=prima.x+(x-prima.x)*u, cz=prima.z+(z-prima.z)*u;
+    const velocita=(altezza-prima.y)/dt, dx=(x-prima.x)/dt, dz=(z-prima.z)/dt;
+    const cy=quotaSuperficie(cx,cz);
+    const gocce=evento('lancioAcqua',cx,cy,cz,clamp(velocita/2.5,0,1),dx,dz);
+    es.colpiAcqua[k]={tempo:es.tempo-dt*(1-u),x:cx,y:cy,z:cz,velocita,gocce};
   }
   (es.palmiPrima[k]??=new THREE.Vector3()).set(x,altezza,z);
 }
@@ -526,7 +545,7 @@ function reazioneEsultanza(p) {
     if (p.excluded || p.uscendo || ball.holder===p) return null;
     const portiere=stessaIdentitaGol(p,info.portiere);
     if (!portiere && !stessaIdentitaGol(p,info)) return null;
-    return {tempo:TEMPI_REPLAY.attesaGol-game.timer,gol:info.numeroGol,contestoGol:info.contestoGol,portiere};
+    return {tempo:TEMPI_REPLAY.attesaGol-game.timer,gol:info.numeroGol,contestoGol:info.contestoGol,emozioneGol:info.emozioneGol,portiere};
   }
   // Supporta anche la posa isolata del marcatore nelle prove delle clip.
   const tempo=tempoEsultanza(p);
@@ -1074,8 +1093,9 @@ export function updateRig(p,dt,t){
     const Y=p.maniY||(p.maniY=[0,0]), es=R.corpo.esultanzaRegistrata, [v0,v1]=ESULTANZA_REGISTRATA.schiaffo;
     [R.corpo.ossa.manoD,R.corpo.ossa.manoS].forEach((o,k)=>{ o.getWorldPosition(_mano);
       if(es?.attivo&&es.clip===INDICE_SCHIAFFO) colpisciAcqua(es,k,dt);
+      else if(es?.attivo&&es.clip===INDICE_LANCIO_ACQUA) sollevaAcqua(es,k,dt);
       else if(Y[k]>0.04&&_mano.y<=0.04){ const giu=dt>0?(Y[k]-_mano.y)/dt:0;
-        if(es&&es.attivo&&es.clip>=0&&giu>v0) evento('schiaffo',_mano.x,0,_mano.z,clamp((giu-v0)/(v1-v0),0.25,1));
+        if(es&&es.attivo&&es.clip>=0&&es.clip!==INDICE_RICHIAMO_CURVA&&giu>v0) evento('schiaffo',_mano.x,0,_mano.z,clamp((giu-v0)/(v1-v0),0.25,1));
         else evento(T.swim?'bracciata':'appoggio',_mano.x,0,_mano.z,T.swim?clamp(0.3+sp/2.4,0.3,1):0.4,p.vx,p.vz); }
       Y[k]=_mano.y; });
   }

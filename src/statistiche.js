@@ -1,5 +1,6 @@
 // Numeri della partita, per squadra: servono al bilanciamento (prove automatiche) e, più avanti, al tabellino.
 import { ball, game, teams, other } from './stato.js';
+import { PERIOD_LEN, SHOT_CLOCK } from './costanti.js';
 import { centroAttacco } from './entrate.js';
 import { situazioneNumerica } from './situazione-numerica.js';
 
@@ -9,7 +10,9 @@ const nuovaAz=()=>Object.fromEntries([['n',0],['durata',0],...ESITI.map(e=>[e,0]
 const nuova=()=>({ azioni:{parita:nuovaAz(),controfuga:nuovaAz(),superiorita:nuovaAz()}, difesa:[0,0,0,0], tiri:0, inPorta:0, gol:0, parate:0, espulsioni:0, espCentro:0, espFuga:0, espAltro:0, espMotivi:{}, superiorita:0, superioritaGol:0, rigori:0, rigoriGol:0, rigMotivi:{}, palleRubate:0, intercetti:0, falli:0, tiriLontani:0, golLontani:0, tiriSoli:0, golCostruiti:0, passaggiGol:0, timeout:0, etaPossesso:0, gesti:{},
   golTipo:Object.fromEntries(TIPI.map(t=>[t,0])), tiriTipo:Object.fromEntries(TIPI.map(t=>[t,0])) });
 export const stat={ squadre:[nuova(),nuova()] };
-export function azzeraStatistiche(){ stat.squadre=[nuova(),nuova()]; azione=null; ultimaChiusa=null; }
+const diarioGol=()=>({ultimo:[null,null],ritardo:[0,0],giocato:0,completo:true});
+let golPartita=diarioGol();
+export function azzeraStatistiche(){ stat.squadre=[nuova(),nuova()]; golPartita=diarioGol(); azione=null; ultimaChiusa=null; }
 const di=t=>stat.squadre[t.idx];
 
 // quanti difensori (portiere escluso) sono più vicini alla porta di chi ha la palla, o gli stanno addosso
@@ -43,6 +46,33 @@ export function tipoDiTiro(p,ball){
 export function registraTiro(p,tipo){ const s=di(p.team); s.tiri++; tiroChiude(); if(p.scheda) p.scheda.tiriP=(p.scheda.tiriP||0)+1;      // tiri del giocatore in questa partita (consigli dei cambi)
   const dPorta=Math.hypot(p.team.dir*12.5-p.x,p.z); ball.distTiro=dPorta; if(dPorta>8) s.tiriLontani++;
   if(tipo!=='rigore'&&difensoriDavanti(p)===0) s.tiriSoli++; s.tiriTipo[tipo]++; s.etaPossesso+=game.time-(game.possT||0); const g=p.act?p.act.kind:'altro'; s.gesti[g]=(s.gesti[g]||0)+1; }
+// Chiamata una volta per rete con il tabellone e le statistiche già aggiornati.
+// Le pause, i time-out, lo scatto e il replay non consumano tempo di gioco.
+function leggiStoriaGol(t){
+  const squadra=t.idx,avversaria=1-squadra,scarto=t.score-teams[avversaria].score;
+  const giocato=game.period*PERIOD_LEN-game.clock;
+  if(!golPartita.completo)return null;
+  if(!stat.squadre.every((s,k)=>s.gol===teams[k].score)||
+    !Number.isInteger(game.period)||game.period<1||game.period>4||
+    !Number.isFinite(giocato)||giocato<golPartita.giocato||game.clock<0||game.clock>PERIOD_LEN){
+    golPartita.completo=false;
+    return null;
+  }
+  const ultima=golPartita.ultimo[squadra],attesa=giocato-(ultima??0),ritardo=golPartita.ritardo[squadra];
+  golPartita.ultimo[squadra]=giocato;
+  golPartita.giocato=giocato;
+  // Dal pareggio parte un nuovo svantaggio per chi subisce. Una squadra che
+  // si porta avanti dopo la rimonta ha concluso la sua rincorsa.
+  if(scarto>0)golPartita.ritardo[squadra]=0;
+  if(scarto>1)golPartita.ritardo[avversaria]=Math.max(golPartita.ritardo[avversaria],scarto);
+  else golPartita.ritardo[avversaria]=Math.max(0,scarto);
+  if(ritardo>=2&&(scarto===0||(scarto===1&&ultima!==null&&attesa<=2*SHOT_CLOCK)))return 'rimonta';
+  // Da -2 a +1 la rete può ancora riaprire o sbloccare la partita. La soglia
+  // va da 90 s nei quarti brevi a 3 min nei quarti lunghi.
+  const digiuno=Math.max(90,Math.min(180,.75*PERIOD_LEN));
+  if(scarto>=-2&&scarto<=1&&attesa>=digiuno)return ultima===null?'primaRete':'digiuno';
+  return null;
+}
 export function registraGol(t,ball){
   const s=di(t); s.gol++; s.inPorta++; golDaTiro(t);
   if(ball.shooter&&ball.shooter.team===t){ if(ball.distTiro>8) s.golLontani++; s.passaggiGol+=game.passaggi||0; if((game.passaggi||0)>=2||(game.cambiLato||0)>=1) s.golCostruiti++; }
@@ -50,6 +80,7 @@ export function registraGol(t,ball){
   s.golTipo[tipo]++;
   if(tipo==='superiorita') s.superioritaGol=Math.min(s.superiorita,s.superioritaGol+1);
   if(tipo==='rigore') s.rigoriGol++;
+  return leggiStoriaGol(t);
 }
 export function registraParata(att,dif){ di(att).inPorta++; di(dif).parate++; }
 // Denominatore storico: esclusioni avversarie, non opportunità con vantaggio effettivo.

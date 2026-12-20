@@ -37,7 +37,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
   arbitro=creaArbitro(scene,gltf,geometriaRef);
   if(atleta)panchine=creaPanchine(scene,atleta,atlanteCostumi,semiVascaZ);
   ascoltatori.push((tipo,testo,n)=>{
-    if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay);
+    if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
     folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
   });

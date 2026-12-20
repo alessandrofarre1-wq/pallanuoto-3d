@@ -44,6 +44,43 @@ const bind = new Map([...oggetti].map(([n,o])=>[n, {q:o.quaternion.clone(), p:o.
 const mondo = o => o.getWorldQuaternion(new Quaternion());
 const inversi = skin.getInverseBindMatrices().getArray();
 const ossa = skin.listJoints().map(n=>leggi(n.getName()));
+
+// Solo per le riserve. Il modello in acqua conserva la presa del pallone.
+// La misura parte dalla piega del polso, che resta dov’è anche nel pugno.
+const maniPanchina=['l','r'].map(lato=>{
+  const mano=leggi('hand_'+lato), prefisso=lato==='r'?'rightHand':'leftHand';
+  const lungo=bind.get(prefisso+'Middle1').p.clone().normalize();
+  const largo=bind.get(prefisso+'Index1').p.clone().sub(bind.get(prefisso+'Pinky1').p);
+  largo.addScaledVector(lungo,-largo.dot(lungo)).normalize();
+  const spessore=lungo.clone().cross(largo).normalize();
+  const polso=mano.getWorldPosition(v()), asse=lungo.clone().applyQuaternion(mondo(mano)), punti=[];
+  for(let i=0;i<vertici;i++){
+    const d=punto(pos,i).sub(polso).dot(asse);
+    if(d<=.005)continue;
+    const u=Math.min(1,(d-.005)/.039);
+    punti.push([i,u*u*(3-2*u)]);
+  }
+  return {mano,lungo,largo,spessore,punti};
+});
+function proporzionaMani(P,N){
+  const q=v(),n=v();
+  for(const {mano,lungo,largo,spessore,punti} of maniPanchina){
+    const polso=mano.getWorldPosition(v()), rot=mondo(mano);
+    const assi=[lungo,largo,spessore].map(asse=>asse.clone().applyQuaternion(rot));
+    for(const [i,peso] of punti){
+      q.fromArray(P,3*i).sub(polso);n.fromArray(N,3*i);
+      const scala=[1+.145*peso,1+.215*peso,1+.13*peso];
+      // Stessa trasformazione del palmo e delle cinque dita già articolate.
+      const finale=polso.clone(), normale=v();
+      for(let j=0;j<3;j++){
+        finale.addScaledVector(assi[j],q.dot(assi[j])*scala[j]);
+        normale.addScaledVector(assi[j],n.dot(assi[j])/scala[j]);
+      }
+      finale.toArray(P,i*3);normale.normalize().toArray(N,i*3);
+    }
+  }
+}
+
 function ruotaMondo(o, rotazione) {
   o.quaternion.copy(mondo(o.parent).invert().multiply(rotazione));
   o.updateWorldMatrix(false,true);
@@ -136,8 +173,10 @@ function posa(fase) {
       dita=avambraccio.clone(); normale=v(-s,.0,.08);
     }else{
       braccio=v(s*(applauso?.04:.82),-.48,1);
-      avambraccio=v(-s*(applauso?1.50:.65),.9,.55);
-      dita=v(-s*(applauso?.27:.1),.98,.17); normale=v(-s,0,0);
+      // Gli avambracci accompagnano entrambe le mani fino al contatto.
+      // Al culmine i medi restano quasi paralleli.
+      avambraccio=v(-s*(applauso?2.14:.65),.9,.55);
+      dita=v(applauso?0:-s*.1,.98,.17); normale=v(-s,0,0);
     }
     const orientamento=orientamentoMano(lato,dita,normale);
     if(pugno){
@@ -157,8 +196,12 @@ function posa(fase) {
     for(const dito of ['Thumb','Index','Middle','Ring','Pinky']){
       for(let j=1;j<=3;j++) {
         const q=leggi(prefisso+dito+j);
-        const angolo=dito==='Thumb'?.035:seduto?.13:.06;
+        const angolo=applauso?.008:dito==='Thumb'?.035:seduto?.13:.06;
         q.rotateX(angolo);
+        // Nel battimani il pollice si apre sul piano della mano e lascia i
+        // palmi liberi di incontrarsi prima delle punte.
+        if(applauso&&dito==='Thumb'&&j===1)
+          q.quaternion.premultiply(new Quaternion().setFromAxisAngle(v(1,0,0),-1.10));
       }
     }
   }
@@ -176,6 +219,7 @@ function posa(fase) {
     }
     puntoPosa.toArray(P,i*3); normalePosa.normalize().toArray(N,i*3);
   }
+  proporzionaMani(P,N);
   // Piedi a terra in ogni posa; la stessa traslazione vale per tutto il corpo.
   let fondo=Infinity; for(let i=1;i<P.length;i+=3) fondo=Math.min(fondo,P[i]);
   for(let i=1;i<P.length;i+=3) P[i]-=fondo;

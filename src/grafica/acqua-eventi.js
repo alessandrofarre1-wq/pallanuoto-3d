@@ -94,6 +94,7 @@ function lancia(n, x, y, z, vSu, vFuori, dx, dz, dim) {
     g.max = g.vita = LIMITI.vitaGoccia * (0.6 + 0.4 * rndGrafica());
     g.dim = clamp(dim * (0.7 + 0.6 * rndGrafica()), LIMITI.dimGoccia[0], LIMITI.dimGoccia[1]);
   }
+  return n;
 }
 const _m = new THREE.Matrix4();
 export function aggiornaGocce(dt) {
@@ -138,6 +139,16 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
     case 'lotta':          // acqua mossa tra due corpi
       lancia(1 + 3 * k, x, 0.05, z, 0.8 + 0.8 * k, 0.8, 0, 0, 0.03);
       spawnFoam(x, z, 0.12 + 0.08 * k, 0.5); break;
+    case 'lancioAcqua': {  // mani a coppa: due archi alti lungo l'uscita dei polsi
+      const d=Math.hypot(dx,dz), spinta=Math.min(d,2)/(d||1);
+      const n=lancia(8+12*k,x,y+.015,z,2.4+1.5*k,.50+.32*k,dx*spinta,dz*spinta,.048+.014*k);
+      spawnFoam(x,z,.11+.10*k,.49);
+      return n; }
+    case 'colpoPalmo': {   // esultanza alternata: il palmo comprime il pelo, il ventaglio esce in avanti e ai lati
+      const spinta=.34+.32*k;
+      const n=lancia(7+12*k,x,y+.015,z,1.25+.95*k,1.5+.7*k,dx*spinta,dz*spinta,.047+.012*k);
+      spawnFoam(x,z,.17+.18*k,.65);
+      return n; }
     case 'schiaffo':       // v1.04: mano che batte sull'acqua nell'esultanza: schizzo largo e basso attorno alla mano (le gocce
                            // salgono al massimo una ventina di centimetri: il viso del primo piano resta libero), anello
       lancia(3 + 7 * k, x, y+0.03, z, 0.6 + 0.8 * k, 1.5, 0, 0, 0.035 + 0.01 * k);
