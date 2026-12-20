@@ -8,6 +8,7 @@ Il primo tentativo sul rigore metteva già il gomito in flessione e il palmo sot
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.
+La prima veste riutilizzava collo e mani di un altro corpo. Il giocatore in accappatoio ora usa lo stesso pallanuotista intero che si vede in costume. La veste aggiunge soltanto tessuto.
 
 ## v1.41 — Giro di palla prima del centro
 

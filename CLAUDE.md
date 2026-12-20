@@ -7,7 +7,7 @@ direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora 
 
 Nella [v1.43](docs/versioni/v143-gesti-riprese-boa-tv.md) il tiro normale chiude in avanti. Il rigore ha una raccolta continua e la volée esterna usa le gambe e la spalla. Alla rimessa laterale il battitore raggiunge la palla e torna alla corda. Dopo il time-out i giocatori di movimento sono schierati nella metà offensiva. La visuale TV segue il possesso con meno diagonale sotto porta.
 
-Nella [v1.42](docs/versioni/v142-replay-panchina.md) il replay tiene nello stesso piano tiro e risposta del portiere. La finta e il distacco usano la posa realmente disegnata della mano del tiratore. Negli ultimi 30 s del quarto tempo, dopo un pareggio o un gol del vantaggio di una rete, può seguire un breve taglio sulle riserve della nazionale che ha segnato. In partita indossano la calotta numerata anche quando tengono l’accappatoio.
+Nella [v1.42](docs/versioni/v142-replay-panchina.md) il replay tiene nello stesso piano tiro e risposta del portiere. La finta e il distacco usano la posa realmente disegnata della mano del tiratore. Negli ultimi 30 s del quarto tempo, dopo un pareggio o un gol del vantaggio di una rete, può seguire un breve taglio sulle riserve della nazionale che ha segnato. In partita indossano la calotta numerata. Sotto l’accappatoio si vede lo stesso modello completo del giocatore in vasca, con le sue mani e il suo viso.
 
 Nella [v1.41](docs/versioni/v141-giro-palla.md) il computer, in parità ad attacco schierato, fa girare la palla prima di cercare il centro: 5 passaggi con 2 cambi di lato, oppure 18 s. Le entrate automatiche aspettano il giro. Dalla v1.43 un buon ingresso alla boa apre subito il duello. Il tiro di rigore non conta più come azione.
 

@@ -6,12 +6,14 @@ Il filmato delle panchine dura 9 s. In due azioni separate sul 9–9 nel quarto 
 
 | Squadra che segna | Marcatore | Seme | Fotogrammi sulla panchina | Chiamate, massimo | Triangoli, massimo |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Italia | Ferrero (#5) | 71 | 27 | 44 | 139.743 |
-| Croazia | Brubnjak (#10) | 71 | 27 | 42 | 137.498 |
+| Italia | Ferrero (#5) | 71 | 27 | 39 | 147.960 |
+| Croazia | Brubnjak (#10) | 71 | 27 | 38 | 148.860 |
 
 Per l’Italia sono in costume il #8 e il #15, con il #1, il #11 e il #4 in accappatoio. Per la Croazia sono in costume il #2 e il #12, con il #13, il #8 e il #3 in accappatoio. I portieri di riserva indossano la calotta rossa, con il numero 1 per l’Italia e il 13 per la Croazia.
 
-Il filmato documenta il modello finale in movimento. I due fotogrammi fissi comprendono anche l’ultima rifinitura del numero sul lato della calotta. I valori sono letti dal renderer Chromium/WebGL sulla singola sequenza mostrata. Le condizioni della prova sono una viewport touch di 844×390 e un DPR di 1,5.
+Nei fotogrammi e nel filmato compare la geometria del giocatore in acqua. La versione in accappatoio aggiunge soltanto la stoffa sopra al corpo da gara. Mani, braccia, piedi, collo e testa appartengono allo stesso atleta. Delle cinque riserve visibili nella ripresa, quelle renderizzate al livello di dettaglio ravvicinato per fotogramma sono ITA 5, CRO 5. I valori sono letti dal renderer Chromium/WebGL sulla singola sequenza mostrata. Le condizioni della prova sono una viewport touch di 844×390 e un DPR di 1,5.
+
+[Guarda lo stesso giocatore in costume e in accappatoio accanto al riferimento Fal](confronto-stesso-giocatore.jpg)
 
 ## Confronto della regia precedente alla revisione delle divise
 
@@ -49,7 +51,7 @@ Massimi letti da Three.js dopo il disegno su Chromium con WebGL software e viewp
 
 Nella ripresa delle riserve il solo accappatoio con i giocatori in primo piano e gli altri posti visibili occupa una chiamata di disegno e 14.000 triangoli. La frequenza a cui sono campionate le immagini serve alla riproduzione del filmato. Le prestazioni su un iPhone fisico restano da misurare.
 
-Il primo piano delle due panchine all’inizio della pagina usa il modello `panchina-atleta.glb` con SHA-256 `f57463ea1bf08fad1fca1b6d682ad1486296ed1eab8648fef5e9accc386540c6`.
+Il filmato e i due fotogrammi usano il modello `panchina-atleta.glb` con SHA-256 `e8d4a7c008c21d090a9b004e32edab6f28ea484c80b2c248aba09f1b70c07b53`.
 
 ## Riferimenti dalle partite vere
 
