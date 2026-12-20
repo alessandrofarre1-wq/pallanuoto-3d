@@ -46,8 +46,39 @@ export function materialeFondo(mappa, fineRighe) {
   return sottAcqua(mat, { luci: '0.3', chiave: 'fondoCeramico' });
 }
 
+// Timbro del pannello equatoriale. La copertura dell’inchiostro viene
+// trasferita sulla stessa mappa della gomma una sola volta al caricamento.
+function inchiostroPallone() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 144;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  g.font = '900 56px Arial, sans-serif';
+  g.fillText('MIKASA', 128, 83, 239);
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const angolo = i * Math.PI / 5 - Math.PI / 2;
+    const r = i % 2 ? 3.8 : 9;
+    const x = 81 + r * Math.cos(angolo), y = 33 + r * Math.sin(angolo);
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.closePath();
+  g.fill();
+  g.font = 'bold 12px Arial, sans-serif';
+  g.fillText('WP550C', 128, 126);
+  g.font = '9px Arial, sans-serif';
+  g.fillText('WATER POLO  ·  SIZE 5', 128, 137);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
 export function materialePallone() {
   const w = 1024, h = 512, texel = new Uint8Array(w * h * 4);
+  const stampa = inchiostroPallone();
+  const giallo = [255, 204, 25], blu = [13, 45, 114], rosa = [251, 60, 142];
   const cosPhi = new Float64Array(w), sinPhi = new Float64Array(w);
   for (let i = 0; i < w; i++) {
     const phi = (i + 0.5) * 2 * Math.PI / w;
@@ -74,14 +105,29 @@ export function materialePallone() {
       const gx = x * 48, gy = y * 48, gz = z * 48;
       const dx = gx - Math.floor(gx) - 0.5, dy = gy - Math.floor(gy) - 0.5, dz = gz - Math.floor(gz) - 0.5;
       const grano = Math.max(0, 1 - 4.3 * (dx * dx + dy * dy + dz * dz));
-      // Giallo limone e carminio: anche il colore medio dei pannelli lontani
-      // resta caldo contro la vasca. La grana della gomma modula entrambi.
-      const fascia = Math.abs(u) < Math.PI / 12;
-      const luce = (0.95 + 0.05 * grano) * bordo;
+      // Due fasce su cerchi massimi inclinati si incrociano sui fianchi.
+      // Le losanghe rosa si assottigliano verso il pannello frontale.
+      const distanzaFascia = .813 * ay - .582 * az;
+      const fascia = Math.abs(distanzaFascia) < .153;
+      const tratto = ax + .55 * distanzaFascia;
+      const losanga = Math.abs(ax - .59) / .45 + Math.abs(ay - .34) / .19 < 1;
+      let tinta = giallo;
+      if (fascia) tinta = tratto > .62 && tratto < .81 ? rosa : blu;
+      else if (losanga) tinta = rosa;
+      // Una faccia polare porta la valvola sul disco rosa; l’altra è blu.
+      if (ay > .871) tinta = y > 0 ? rosa : blu;
+      let inchiostro = 0;
+      if (y > 0 && x*x + z*z < .00024) inchiostro = .94;
+      if (az > .75 && ax < .56 && ay < .315) {
+        const colonna = Math.floor((.5 + (z > 0 ? x : -x) / 1.12) * stampa.width);
+        const riga = Math.floor((.5 - y / .63) * stampa.height);
+        inchiostro = .94 * stampa.data[(riga * stampa.width + colonna) * 4 + 3] / 255;
+      }
+      const luce = (.95 + .05 * grano) * (.66 + .34 * bordo);
       const k = ((h - 1 - j) * w + i) * 4;
-      texel[k] = (fascia ? 210 : 255) * luce + 69 * (1 - bordo);
-      texel[k + 1] = (fascia ? 29 : 240) * luce + 35 * (1 - bordo);
-      texel[k + 2] = (fascia ? 78 : 27) * luce + 45 * (1 - bordo);
+      for (let canale = 0; canale < 3; canale++) {
+        texel[k + canale] = (tinta[canale] * (1 - inchiostro) + 22 * inchiostro) * luce;
+      }
       texel[k + 3] = 255 * bordo * (0.80 + 0.20 * grano);
     }
   }
@@ -99,9 +145,21 @@ export function materialePallone() {
   const mat = new THREE.MeshPhysicalMaterial({
     map, roughness: 0.47, metalness: 0, clearcoat: 0.36, clearcoatRoughness: 0.28, envMapIntensity: 0.60
   });
+  const leggibilitaPalla = { value: 0 };
+  mat.userData.leggibilitaPalla = leggibilitaPalla;
   mat.onBeforeCompile = shader => {
+    shader.uniforms.uLeggibilita = leggibilitaPalla;
     shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uLeggibilita;')
       .replace('#include <map_fragment>', `#include <map_fragment>
+        // A pochi pixel impunture e stampa perdono risoluzione. Privilegiamo il
+        // giallo del fondo mantenendo distinti i due colori delle bande.
+        float blu = smoothstep(.03, .16, diffuseColor.b - diffuseColor.r);
+        float quotaVerde = diffuseColor.g / max(.03, diffuseColor.r);
+        float rosa = smoothstep(.10, .52, diffuseColor.r) * (1.0 - smoothstep(.20, .57, quotaVerde));
+        vec3 pigmento = mix(vec3(1.0, .97, .007), vec3(.055, .027, .41), blu);
+        pigmento = mix(pigmento, vec3(1.0, .025, .25), rosa);
+        diffuseColor.rgb = mix(diffuseColor.rgb, pigmento, .56 * uLeggibilita);
         float rilievoGomma = sampledDiffuseColor.a * 0.0012;
         diffuseColor.a = opacity;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
