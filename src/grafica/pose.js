@@ -139,6 +139,7 @@ export function computePose(p,dt,t){
   // palla vicina: portiere pronto, gomiti piegati e larghi, mani avanti all'altezza delle spalle con i palmi verso il tiratore
   else if(p.isGK&&!hold&&vicinaGK>0.02){ hR=mix3(hR,add3(vSR,[0.24,0.10,0.24]),vicinaGK); hL=mix3(hL,add3(vSL,[0.24,0.10,-0.24]),vicinaGK);
     hintR=[-0.2,-1,0.7]; hintL=[-0.2,-1,-0.7]; nR=mix3(nR,[1,-0.1,0.15],vicinaGK); nL=mix3(nL,[1,-0.1,-0.15],vicinaGK); }
+  else if(p.cinqueUntil>game.time){ hR=add3(vSR,[0.30,0.52,0.06]); hintR=[0,-0.3,1]; nR=[1,0.1,0]; lift+=0.05; }      // cambio: il «cinque» con il compagno
   else if(muro||abbocca||(defUp&&!(p.fintaC>game.time))){
     // braccio dalla parte del palo da coprire (muro.js); alto a murare quando l'avversario tira, a metà quando lo marca
     const alto=muro||abbocca, su=alto?[0.16,0.74,0.08]:[0.28,0.34,0.05];
@@ -298,7 +299,8 @@ function dorsoVista(p,T,dt,t){
     const lift=bob+0.12*presa, vC=[0.02,-0.06+lift,0], vSR=add3(vC,[0,0,0.2]), vSL=add3(vC,[0,0,-0.2]);
     W={ hip:[-0.06*q,(-0.6+lift)*q,0], chest:[vC[0]*q,vC[1]*q,0], head:[0.05*q,(0.16+lift)*q,0] };
     HR=add3(vSR,[0.27+0.06*Math.sin(eg),-0.14-lift*0.6,0.07+0.09*Math.cos(eg)]); HL=add3(vSL,[0.27-0.06*Math.sin(eg),-0.14-lift*0.6,-0.07-0.09*Math.cos(eg)]);
-    if(p.fintaC>game.time) HR=add3(vSR,[0.50,0.04,-0.04]);
+    if(p.cinqueUntil>game.time) HR=add3(vSR,[0.30,0.52,0.06]);
+    else if(p.fintaC>game.time) HR=add3(vSR,[0.50,0.04,-0.04]);
     if(presa>0.01){ const v=[pallaL[0]-vSR[0],pallaL[1]-vSR[1],pallaL[2]-vSR[2]], l=Math.hypot(v[0],v[1],v[2])||1, m=Math.min(1,0.55/l); HR=mix3(HR,add3(vSR,[v[0]*m,Math.max(0.1,v[1]*m),v[2]*m]),presa); }
   } else {      // dorso già spento dal gioco: la posa del gioco meno la parte distesa (le stesse pose orizzontali di computePose)
     const guarda=hold?0:ease(clamp((Math.sin(t*1.7+p.uid*2.3)-0.72)/0.2,0,1));
