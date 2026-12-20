@@ -186,6 +186,7 @@ jobs:
       - run: npm run regia-tiro -- --no-build
       - run: npm run gol-tiri-contesto -- --no-build
       - run: npm run gesti-fluidi
+      - run: npm run sciarpa -- --no-build
       - run: npm run ricezione-vista -- --salva=tests/screenshot/ricezione-v096.json
       - run: npm run protezione-palla -- --salva=tests/screenshot/protezione-v096.json
       - run: npm run finta -- --no-build

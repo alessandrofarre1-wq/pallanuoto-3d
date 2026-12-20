@@ -1,4 +1,4 @@
-// Club nel menu (v1.45): home → Club → Serie A1 con la Pro Recco, centro torneo con classifica e giornata, gara con la rosa del club
+// Club nel menu (v1.46): home → Club → Serie A1 con la Pro Recco, centro torneo con classifica e giornata, gara con la rosa del club
 // (giocatori del database e stimati), stemma sul costume, rigori se pari, risultato registrato e seconda giornata; poi la Champions
 // League con il Brescia nel suo girone vero. Il risultato si impone a fine quarto tempo come in tests/tornei-menu.mjs.
 // Uso: node tests/club-menu.mjs [--no-build] [--foto=<cartella>]

@@ -1,3 +1,11 @@
+## v1.46 — Club nella home
+
+La home aveva tre riquadri sotto Partita singola (Mondiali, Europei, Carriera); ora ce n’è un quarto, «04 Club», che apre la Serie A1 e la Champions League. La prova dei tornei (`tests/tornei.mjs`) ripeteva ogni competizione con le regole delle nazionali; ora vale solo per Mondiali ed Europei, mentre le competizioni dei club hanno la loro prova (`tests/competizioni-club.mjs`). L’atlante dei costumi da 768 × 768 con le sole 24 bandiere diventa da 1024 × 1024 con anche i 28 stemmi dei club.
+
+## v1.45 — Sciarpa
+
+Avvicinare il punto di rilascio disegnato a quello fisico tagliava la spalla durante il primo tratto di volo. Il cambio di possesso restituiva anche il gomito alla lotta col marcatore a gesto ancora in corso. Ora la palla esce oltre la spalla opposta e la lotta aspetta la fine dell’accompagnamento. [Prove in partita e in replay](versioni/v145-sciarpa.md).
+
 ## v1.44 — Carriera nella home
 
 La home offriva soltanto la partita singola e due competizioni, i Mondiali e gli Europei. Ora un terzo riquadro apre la carriera del giocatore. Le competizioni a squadre restano invariate.
@@ -987,5 +995,3 @@ Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il
 
 - v1.43, guida del difensore. L’assistenza che punta al centro del portatore entro 18° bloccava il recupero sulla spalla. Al contatto, quando la levetta indica la propria porta, si segue la tangente percorribile.
 - v1.43, cambio volante. Chi entrava compariva già in campo e scorreva in verticale lungo la linea. Ora si tuffa nella corsia laterale, aspetta il cinque e attraversa fisicamente la linea.
-
-- v1.45, home e competizioni. La home aveva tre riquadri sotto Partita singola (Mondiali, Europei, Carriera); ora ce n’è un quarto, «04 Club», che apre la Serie A1 e la Champions League. La prova dei tornei (`tests/tornei.mjs`) ripeteva ogni competizione con le regole delle nazionali; ora vale solo per Mondiali ed Europei, mentre le competizioni dei club hanno la loro prova (`tests/competizioni-club.mjs`). L’atlante dei costumi da 768 × 768 con le sole 24 bandiere diventa da 1024 × 1024 con anche i 28 stemmi dei club.

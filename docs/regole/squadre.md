@@ -36,7 +36,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
   un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
   primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.
-- Club e competizioni dei club (v1.45, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
+- Club e competizioni dei club (v1.46, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
   League»; scelte: rose vere dal web, formato vero, a tappe). 28 club: i 14 della Serie A1 2026-27 e i 16 della Champions League
   2026-27 (European Aquatics), Recco e Brescia in entrambe; dati in `src/dati/club.json`, copia delle rose lette in
   `dati-sorgente/club-2026-27.json`, ricostruzione con `npm run club-db` (`strumenti/club-dal-web.mjs`, `--estrai=<cartella>` per

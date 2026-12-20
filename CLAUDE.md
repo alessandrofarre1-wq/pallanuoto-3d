@@ -5,7 +5,9 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Nella [v1.45](docs/versioni/v145-club.md) la home offre «04 Club» con la Serie A1 e la Champions League 2026-27. Ci sono 28 club con le rose prese da Wikipedia (`src/dati/club.json`, `strumenti/club-dal-web.mjs`): i nazionali del database tengono le loro statistiche, gli altri le hanno stimate per ruolo e livello del club. La A1 si gioca con andata e ritorno, rigori sul pareggio (3/2/1/0) e play-off scudetto fra le prime 8 al meglio di 3 gare (finale al meglio di 5). La Champions parte dai gironi veri, prosegue con i quarti a gironi e termina con la Final Four. Il costume porta lo stemma del club. Seguono le piscine (v1.46) e la carriera nel club (v1.47).
+Nella [v1.46](docs/versioni/v146-club.md) la home offre «04 Club» con la Serie A1 e la Champions League 2026-27. Ci sono 28 club con le rose prese da Wikipedia (`src/dati/club.json`, `strumenti/club-dal-web.mjs`): i nazionali del database tengono le loro statistiche, gli altri le hanno stimate per ruolo e livello del club. La A1 si gioca con andata e ritorno, rigori sul pareggio (3/2/1/0) e play-off scudetto fra le prime 8 al meglio di 3 gare (finale al meglio di 5). La Champions parte dai gironi veri, prosegue con i quarti a gironi e termina con la Final Four. Il costume porta lo stemma del club. Seguono le piscine (v1.47) e la carriera nel club (v1.48).
+
+Nella [v1.45](docs/versioni/v145-sciarpa.md) il centroboa porta la sciarpa davanti al petto e libera la palla oltre la spalla opposta. La lotta con il marcatore riprende il controllo del braccio alla fine del gesto. `npm run sciarpa` misura i contatti sul modello animato in diretta e nei replay di gol su entrambi i lati.
 
 Nella [v1.44](docs/versioni/v144-carriera.md) la home offre la Carriera del giocatore. Si crea l’atleta (nome, ruolo, mano, numero, nazionale) e si gioca una stagione di 5 giornate contro le 5 nazionali più vicine per forza. In ogni gara l’atleta è titolare nel suo ruolo. Al termine riceve un voto da 4 a 10 ed esperienza: ogni 100 punti +2 a una statistica chiave. Tre obiettivi di stagione: gol o parate, voto medio 6,5, primi tre posti. Logica in `carriera.js`, schermate in `carriera-vista.js`, salvataggio locale.
 
@@ -83,7 +85,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
-- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Club (v1.45: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni → Gioca.
+- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
@@ -154,7 +156,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata; carriera
   del giocatore (v1.44, `CARRIERA`): atleta creato titolare nella sua nazionale, stagione, voto, esperienza, obiettivi.
-- Club (v1.45): 28 club di A1 e Champions 2026-27 con rose da Wikipedia, statistiche del database per i nazionali e stimate per gli
+- Club (v1.46): 28 club di A1 e Champions 2026-27 con rose da Wikipedia, statistiche del database per i nazionali e stimate per gli
   altri, forza dalla valutazione dei 14; A1 andata e ritorno (3/2/1/0) e play-off scudetto a serie; Champions gironi, quarti a gironi,
   Final Four. `squadre` resta solo nazionali; `squadra()` e `tutti()` valgono anche per i club.
 

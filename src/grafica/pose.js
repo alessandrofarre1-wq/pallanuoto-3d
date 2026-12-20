@@ -914,9 +914,13 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       if(u<PESCA.arriva){ h=sopra; nn=giu; }
       else if(u<PESCA.sotto){ const k=ease((u-PESCA.arriva)/(PESCA.sotto-PESCA.arriva)); h=mix3(sopra,sotto,k); nn=mix3(giu,palmoSu,k); }
       else { const k=ease(clamp((u-PESCA.sotto)/(1-PESCA.sotto),0,1)); h=mix3(sotto,su,k); nn=mix3(palmoSu,[0.5,0.7,0.2*lato],k); }
-      const w=1-ease(clamp((u-1)/0.35,0,1));      // finita la pesca si passa con gradualità alla carica di sempre
+      // Su una ricezione bassa seguita subito dalla sciarpa la raccolta può
+      // durare più del tiro. Cede il posto alla spazzata prima del rilascio.
+      const pesoRaccolta=pe.presa&&a?.kind==='sciarpa'
+        ?1-ease(clamp(a.t/(a.wind+.25*a.frusta),0,1)):1;
+      const w=(1-ease(clamp((u-1)/0.35,0,1)))*pesoRaccolta;
       mano=mix3(mano,h,w); nM=mix3(nM,nn,w); hintM=mix3(hintM,[-0.1,0.2,lato],w); flex=flex*(1-w)+0.1*w;
-      T.pescaPalla=pescaPalla(u); T.pescaPl=pe.Pl; T.pescaGesto=true;
+      T.pescaPalla=pescaPalla(u)*pesoRaccolta; T.pescaPl=pe.Pl; T.pescaGesto=true;
     } else p.pesca=null;
   }
   braccio(lato,mano,hintM,nM,flex);

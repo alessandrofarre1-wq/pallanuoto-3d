@@ -73,7 +73,7 @@ export function tutti(codice){
   if(clubPerCodice.has(codice)) return disponibili[codice]=profiliSquadra(giocatoriClub(clubPerCodice.get(codice)),codice);
   return disponibili[codice]=generata(codice);
 }
-// I CLUB (v1.45, strumenti/club-dal-web.mjs → club.json): Serie A1 e Champions League 2026-27 con le rose delle pagine Wikipedia dei club.
+// I CLUB (v1.46, strumenti/club-dal-web.mjs → club.json): Serie A1 e Champions League 2026-27 con le rose delle pagine Wikipedia dei club.
 // Chi è nel database delle nazionali porta statistiche, ruolo e mano del database (stessa scheda, stesso aspetto); gli altri hanno
 // statistiche stimate uguali per ruolo dal livello del club, come le convocazioni europee senza dati. Nessun nome inventato: i posti
 // senza fonte (solo Hannover) restano «da completare».

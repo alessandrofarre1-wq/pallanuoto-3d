@@ -26,14 +26,18 @@ try{
     window.__avanza=n=>{
       const H=window.__pallanuoto,draw=H.renderer.render;H.renderer.render=()=>{};
       try{for(let i=0;i<n;i++){
-        const prima=H.ball.revisioneTiro||0,portatore=H.ball.holder;ora+=1000/60;window.__raf(ora);
+        const prima=H.ball.revisioneTiro||0,portatore=H.ball.holder;
+        const presa=portatore?.act?.kind==='sciarpa'?portatore.mesh.corpo.prese[portatore.mano]:null;
+        const manoPrima=presa?.getWorldPosition(presa.position.clone());
+        ora+=1000/60;window.__raf(ora);
         // La revisione cambia anche su rimbalzo/deviazione: un lancio richiede
         // che la palla lasci davvero la mano del suo tiratore in questo passo.
         if((H.ball.revisioneTiro||0)!==prima&&portatore&&H.ball.shooter===portatore&&H.ball.holder!==portatore&&window.__comando){
           const b=H.ball,gk=H.teams[1-portatore.team.idx].players[0];
           window.__comando.lanci.push({uid:H.ball.shooter?.uid,kind:H.ball.kind,destinatario:b.target?.uid,potenza:H.ball.shotPower,
             velocita:Math.hypot(b.vx,b.vy,b.vz),libera:b.holder===null,vx:b.vx,crossZ:b.crossZ,
-            latoVolo:b.z+(gk.x-b.x)*b.vz/b.vx-gk.z,portiereZ:gk.z});
+            latoVolo:b.z+(gk.x-b.x)*b.vz/b.vx-gk.z,portiereZ:gk.z,
+            passoMano:presa?manoPrima.distanceTo(presa.getWorldPosition(presa.position.clone())):undefined});
         }
       }}finally{H.renderer.render=draw;}
     };
@@ -176,6 +180,8 @@ try{
     assert.equal(gesto,atteso,'TIRO della boa dopo la ricezione'+(volo?' al volo':''));
     await frame(28);const esito=await page.evaluate(()=>window.__comando.statoBoa());
     assert.equal(esito.lanci.length,1,'un solo lancio reale della boa');
+    if(gesto==='sciarpa')assert.ok(esito.lanci[0].passoMano<.22,
+      'la mano continua il tiro senza saltare di un diametro di pallone al distacco: '+esito.lanci[0].passoMano+' m');
     assert.equal(esito.lanci[0].potenza,volo?.62:.42,'potenza del comando conservata');
     ricezioniBoa.push({dir,mano,coperto,volo,gesto});
   }

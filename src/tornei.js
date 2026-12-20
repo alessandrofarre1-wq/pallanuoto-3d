@@ -17,7 +17,7 @@ export const COMPETIZIONI={
     ['NED','SVK','GEO','FRA'], ['SLO','TUR','MLT','ISR'],
   ]),
 };
-// COMPETIZIONI DEI CLUB (v1.45, Ale 20/12: «creiamo altre due competizioni ... il campionato italiano di A1 e ... la Champions
+// COMPETIZIONI DEI CLUB (v1.46, Ale 20/12: «creiamo altre due competizioni ... il campionato italiano di A1 e ... la Champions
 // League»; formato vero). Serie A1 2026-27 (Wikipedia, norme FIN): 14 squadre, andata e ritorno, niente pareggi (rigori: 3 punti la
 // vittoria, 2 ai rigori, 1 la sconfitta ai rigori); play-off scudetto per le prime 8 come nel 2025-26 (1-8, 4-5, 2-7, 3-6): quarti e
 // semifinali al meglio delle 3 gare, finale al meglio delle 5. Champions League 2026-27 (European Aquatics): i 16 club e i quattro gironi
@@ -372,7 +372,7 @@ function transizione(t,daiClub=false){
   }
 }
 function avanza(t){
-  // v1.45: con le serie dei play-off (fino a 13 gare in tre turni) servono più passaggi
+  // v1.46: con le serie dei play-off (fino a 13 gare in tre turni) servono più passaggi
   for(let sicurezza=0;sicurezza<60;sicurezza++){
     if(t.faseAttiva==='concluso') return null;
     const ps=fasePartite(t);

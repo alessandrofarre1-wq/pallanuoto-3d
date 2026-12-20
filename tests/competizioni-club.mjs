@@ -1,4 +1,4 @@
-// Serie A1 e Champions League (v1.45): calendari, punti senza pareggi, serie dei play-off, gironi dei quarti, Final Four e posti finali.
+// Serie A1 e Champions League (v1.46): calendari, punti senza pareggi, serie dei play-off, gironi dei quarti, Final Four e posti finali.
 // Uso: node tests/competizioni-club.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,5 +1,5 @@
 // Un solo atlante locale per le bandiere sui costumi: stessi SVG del menu, nessun oggetto 3D aggiunto.
-// v1.45: anche gli stemmi dei club (dati/club.json) nello stesso atlante 1024×1024: 6 colonne × 9 righe, celle di 170×113 pixel.
+// v1.46: anche gli stemmi dei club (dati/club.json) nello stesso atlante 1024×1024: 6 colonne × 9 righe, celle di 170×113 pixel.
 import * as THREE from 'three';
 import { bandiera } from '../dati/bandiere.js';
 import dati from '../dati/squadre.json';

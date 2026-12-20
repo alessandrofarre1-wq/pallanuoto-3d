@@ -187,7 +187,7 @@ function disegnaRosa(){
 // formazioni e liste ricordate dalle volte precedenti (v0.86: per id; la vecchia chiave per numero non vale più)
 for(const q of squadre){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
   const l=leggi('pallanuoto-lista-'+q.codice); if(l) liste[q.codice]=l.split(','); }
-const sq=c=>squadra(c);      // v1.45: nazionali e club
+const sq=c=>squadra(c);      // v1.46: nazionali e club
 export function scegliSquadre(a,b){
   if(a===b) b=squadre.find(q=>q.codice!==a).codice;
   scelta[0]=a; scelta[1]=b; applicaSquadre(a,b); aggiornaTabellone(); disegnaRosa(); disegnaSquadre();
@@ -264,7 +264,7 @@ function disegnaHome(){
 function disegnaNazionali(){
   const c=COMPETIZIONI[tipoScelto], attuale=campagne[tipoScelto];
   $('nazionaleTitolo').textContent=c.nome;
-  // v1.45: per i club la stessa schermata sceglie la squadra e avvia la stagione (calendario e gironi veri)
+  // v1.46: per i club la stessa schermata sceglie la squadra e avvia la stagione (calendario e gironi veri)
   $('nazionaleSopra').textContent=c.club?'UN CLUB. TUTTA LA STAGIONE.':'UNA NAZIONALE. TUTTO IL TORNEO.';
   $('sorteggiaTorneo').querySelector('b').textContent=c.club?'Inizia la stagione':'Sorteggia i gironi';
   $('sorteggiaTorneo').querySelector('small').textContent=c.club?'Calendario e risultati saranno salvati':'Le scelte e il sorteggio saranno salvati';

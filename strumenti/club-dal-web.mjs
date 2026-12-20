@@ -1,4 +1,4 @@
-// Club della Serie A1 e della Champions League 2026-27 (v1.45, Ale 20/12: «facciamo così, creiamo altre due competizioni. Uno è il
+// Club della Serie A1 e della Champions League 2026-27 (v1.46, Ale 20/12: «facciamo così, creiamo altre due competizioni. Uno è il
 // campionato italiano di A1 e l'altro è la Champions League ... devi andare online a prenderti le info»).
 //
 // Due passi:

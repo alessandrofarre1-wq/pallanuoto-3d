@@ -31,7 +31,7 @@ const DISEGNI = {
   SGP: () => R(0, 0, 60, 40, '#FFFFFF') + R(0, 0, 60, 20, '#EF3340') + '<circle cx="12" cy="10" r="6" fill="#FFFFFF"/><circle cx="14.2" cy="10" r="5.6" fill="#EF3340"/>' + [[19, 6], [22.5, 8.6], [21.2, 12.6], [16.8, 12.6], [15.5, 8.6]].map(([x, y]) => stella(x, y, 1.3, '#FFFFFF')).join(''),
   RSA: () => R(0, 0, 60, 40, '#FFFFFF') + R(0, 0, 60, 13.3, '#E03C31') + R(0, 26.7, 60, 13.3, '#001489') + '<path d="M0 0L24 20 0 40" fill="#FFB81C"/><path d="M0 4.5L19 20 0 35.5" fill="#000000"/><path d="M13 13.3L24 20 13 26.7H60V13.3z" fill="#007749"/><path d="M0 -2L26 20 0 42" fill="none" stroke="#FFFFFF" stroke-width="0" />'
 };
-// STEMMI DEI CLUB (v1.45): disegni originali del gioco con i colori sociali e la sigla, non i loghi ufficiali
+// STEMMI DEI CLUB (v1.46): disegni originali del gioco con i colori sociali e la sigla, non i loghi ufficiali
 const luminosita = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
 for (const c of CLUB.club) {
   const [a, b] = c.colori, testo = luminosita(a) > 0.62 ? '#14213D' : '#FFFFFF';
