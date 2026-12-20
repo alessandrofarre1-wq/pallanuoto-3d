@@ -1,6 +1,7 @@
 // Congela quattro pose dello scheletro del pallanuotista del gioco. Le dieci
 // riserve si disegnano per istanze senza dieci scheletri animati in diretta.
 import { fileURLToPath } from 'node:url';
+import { aggiungiVesti } from './veste-sul-giocatore.mjs';
 import sharp from 'sharp';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';
@@ -9,7 +10,7 @@ import { Matrix4, Object3D, Quaternion, Triangle, Vector3 } from 'three';
 const file = nome => fileURLToPath(new URL('../' + nome, import.meta.url));
 const io = new NodeIO();
 const origine = await io.read(file('src/grafica/modelli/pallanuotista.glb'));
-const accappatoio = await io.read(file('public/modelli/panchina-accappatoio.glb'));
+const stoffa = await io.read(file('dati-sorgente/modelli/stoffa-accappatoio.glb'));
 const p = origine.getRoot().listMeshes()[0].listPrimitives()[0];
 const attr = nome => p.getAttribute(nome).getArray();
 const pos = attr('POSITION'), norm = attr('NORMAL'), uv = attr('TEXCOORD_0');
@@ -81,8 +82,8 @@ function posa(fase) {
     ruotaMondo(leggi(sn('foot')),new Quaternion());
     let braccio, avambraccio, dita, normale;
     if(seduto){
-      braccio=v(s*.34,-1,.40); avambraccio=v(-s*.40,-.74,.81);
-      dita=v(-s*.30,-.45,.84); normale=v(0,-1,-.35);
+      braccio=v(s*.25,-.94,.60); avambraccio=v(-s*.35,-.43,1);
+      dita=v(-s*.24,-.36,1); normale=v(0,-1,-.32);
     }else if(alzato){
       braccio=v(-s*.26,.90,.30); avambraccio=v(s*.10,1,-.11);
       dita=v(s*.05,.95,.18); normale=v(0,0,1);
@@ -123,7 +124,12 @@ function posa(fase) {
   // Piedi a terra in ogni posa; la stessa traslazione vale per tutto il corpo.
   let fondo=Infinity; for(let i=1;i<P.length;i+=3) fondo=Math.min(fondo,P[i]);
   for(let i=1;i<P.length;i+=3) P[i]-=fondo;
-  return {P,N};
+  const giunture={};
+  for(const [nome,o] of oggetti){
+    const luogo=o.getWorldPosition(v());luogo.y-=fondo;
+    giunture[nome]={luogo,rotazione:mondo(o)};
+  }
+  return {P,N,giunture};
 }
 // Sono le stesse espressioni del viso di gara. Chi applaude sorride appena,
 // chi solleva il pugno accompagna il grido con mento e sopracciglia.
@@ -146,60 +152,12 @@ const visi=espressioni.map(e=>{
 });
 const pose=['seduto',...nomi].map(posa);
 
-// Nei nodi usati sull'accappatoio il volto segue la testa Rodin originale.
-// Un fit rigido su naso e tempie e' stabile anche nel cambio seduto/alzato.
-const rodin=accappatoio.getRoot().listMeshes().find(m=>m.getName()==='riserva_vicina').listPrimitives()[0];
-const rp=rodin.getAttribute('POSITION').getArray(), rn=rodin.listTargets().map(t=>t.getAttribute('POSITION').getArray());
-function baricentro(a, zona) {
-  const somma=v(); let n=0;
-  for(let i=0;i<rp.length/3;i++) if(zona(punto(rp,i))) {somma.add(punto(a,i)); n++;}
-  if(n<3) throw Error('Riferimento testa mancante');
-  return somma.multiplyScalar(1/n);
-}
-function telaio(a) {
-  const alto=baricentro(a,p=>p.y>1.55);
-  const tempia=segno=>baricentro(a,p=>p.y>1.38&&p.y<1.46&&segno*p.x>.07);
-  const sx=tempia(1), dx=tempia(-1), mezzo=sx.clone().lerp(dx,.5);
-  const x=sx.sub(dx).normalize(), z=x.clone().cross(alto.clone().sub(mezzo)).normalize();
-  return new Matrix4().makeBasis(x,z.clone().cross(x).normalize(),z).setPosition(mezzo);
-}
-const fermo=telaio(rp), matriciTesta=[new Matrix4(),...rn.map(delta=>telaio(rp.map((x,i)=>x+delta[i])).multiply(fermo.clone().invert()))];
-const collo=v(.005,-.209,.17);
-const teste=matriciTesta.map((m,fase)=>{
-  const P=new Float32Array(pos.length), N=new Float32Array(norm.length);
-  for(let i=0;i<vertici;i++) {
-    // Sotto la mandibola la pelle continua fino al torace, dentro i
-    // risvolti dell'accappatoio. Il profilo si stringe e rientra sotto la stoffa.
-    const q=punto(visi[fase].P,i).add(collo);
-    const u=Math.max(0,Math.min(1,(1.32-q.y)/.042));
-    const raccordo=u*u*(3-2*u);
-    // L'apertura del bavero si stringe a ±8,8 cm appena sopra y=1,28.
-    // La sezione cervicale resta interna a entrambi i risvolti anche
-    // visti di tre quarti. Le clavicole scendono nella veste.
-    const allargamento=Math.max(0,Math.min(1,(q.y-1.22)/.062));
-    const rx=.066+.010*allargamento, rz=.070+.017*allargamento;
-    const asseZ=.102+.026*allargamento;
-    const radiale=Math.hypot((q.x-.003)/rx,(q.z-asseZ)/rz);
-    const scala=1-raccordo*(1-1/Math.max(1,radiale));
-    q.x=.003+(q.x-.003)*scala;
-    q.z=asseZ+(q.z-asseZ)*scala;
-    const basso=Math.max(0,Math.min(1,(1.256-q.y)/.047));
-    q.z-=Math.max(0,q.z-.098)*.92*basso*basso*(3-2*basso);
-    q.applyMatrix4(m).toArray(P,3*i);
-    punto(visi[fase].N,i).transformDirection(m).toArray(N,3*i);
-  }
-  return {P,N};
-});
 const indici=p.getIndices().getArray(), bocca=attr('_BOCCA'), zona=attr('_ZONA');
-const esterni=[], testa=[], interni=[];
+const esterni=[];
 for(let i=0;i<indici.length;i+=3){
   const t=Array.from(indici.slice(i,i+3));
-  if(t.every(k=>bocca[k]>.5)){interni.push(...t);continue;}
+  if(t.every(k=>bocca[k]>.5))continue;
   esterni.push(...t);
-  if(t.every(k=> {
-    const y=pos[3*k+1], x=Math.abs(pos[3*k]);
-    return y>1.51||(y>1.18&&x<.212);
-  })) testa.push(...t);
 }
 const lim=(n,a,b)=>Math.max(a,Math.min(b,n));
 const smooth=(a,b,x)=>{const u=lim((x-a)/(b-a),0,1); return u*u*(3-2*u);};
@@ -279,16 +237,14 @@ async function atlanteLontano(nome,indice){
   return {coord,mat:materiale.clone().setBaseColorTexture(tex)};
 }
 async function costruisci(nome, selezione, forme, limite, vicino) {
-  const numBocca=vicino?56:0;
-  let [indice]=MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(selezione),pos,3,vincoli,5,
-    [.35,.35,.035,.035,.035],null,3*(limite-numBocca),1,vicino?[]:['Permissive']);
-  if(vicino){
-    const [b]=MeshoptSimplifier.simplify(new Uint32Array(interni),pos,3,numBocca*3,1,['Permissive']);
-    indice=Uint32Array.from([...indice,...b]);
-  }
-  const id=vicino?[...new Set(indice)]:Array.from(indice), remap=new Map(id.map((k,i)=>[k,i]));
+  // Un solo corpo in primo piano: stessi 8.365 triangoli e 8.021 vertici,
+  // numerati esattamente come nel GLB dell'atleta in acqua. La veste si
+  // disegna sopra. Soltanto da lontano cambia il livello di dettaglio.
+  const indice=vicino?new Uint32Array(indici):MeshoptSimplifier.simplifyWithAttributes(
+    new Uint32Array(selezione),pos,3,vincoli,5,[.35,.35,.035,.035,.035],null,3*limite,1,['Permissive'])[0];
+  const id=vicino?Array.from({length:vertici},(_,i)=>i):Array.from(indice);
   const texLontana=vicino?null:await atlanteLontano(nome,indice);
-  const order=Uint16Array.from(indice,(k,i)=>vicino?remap.get(k):i);
+  const order=Uint16Array.from(indice,(k,i)=>vicino?k:i);
   const prim=documento.createPrimitive().setMaterial(texLontana?.mat??materiale).setIndices(access('SCALAR',order));
   for(const [at,n,a] of [['POSITION',3,forme[0].P],['NORMAL',3,forme[0].N],['TEXCOORD_0',2,uv],
     ['TEXCOORD_1',2,bandiera],['_RIPOSOY',1,quota],['_BOCCA',1,bocca],['_ZONA',3,zona],['_NUMERO',1,sette],['_UVNUM',2,numero],['_VOLTO',2,volto]])
@@ -305,8 +261,7 @@ async function costruisci(nome, selezione, forme, limite, vicino) {
   scena.addChild(documento.createNode(nome).setMesh(m));
   console.log(nome,indice.length/3,'triangoli');
 }
-await costruisci('atleta_vicino',esterni,pose,2800,true);
+await costruisci('atleta_vicino',esterni,pose,indici.length/3,true);
 await costruisci('atleta_lontano',esterni,pose,560,false);
-await costruisci('testa_vicina',testa,teste,790,true);
-await costruisci('testa_lontana',testa,teste,148,false);
+await aggiungiVesti({stoffa,pose,documento,scena,access,nomi,corpo:{indici:esterni,pos}});
 await io.write(file('public/modelli/panchina-atleta.glb'),documento);

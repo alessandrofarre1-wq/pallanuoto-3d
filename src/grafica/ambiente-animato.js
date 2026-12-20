@@ -19,11 +19,10 @@ const osservaAttesa=creaAttesaTribuna(p=>{
 });
 export async function preparaAmbienteAnimato(scene,semiVascaZ){
   const base=import.meta.env.BASE_URL+'modelli/';
-  const [dati,gltf,refOriginale,accappatoio,atleta]=await Promise.all([
+  const [dati,gltf,refOriginale,atleta]=await Promise.all([
     fetch(base+'folla3d/manifest.json').then(r=>{if(!r.ok)throw Error('Caricamento pubblico 3D');return r.json();}),
     new GLTFLoader().loadAsync(base+'arbitro.glb'),
     new GLTFLoader().loadAsync(base+'arbitro-corpo-originale.glb'),
-    new GLTFLoader().loadAsync(base+'panchina-accappatoio.glb').catch(e=>{console.warn('Caricamento panchina',e);return null;}),
     new GLTFLoader().loadAsync(base+'panchina-atleta.glb').catch(e=>{console.warn('Caricamento atleta in panchina',e);return null;}),
   ]);
   const caricati=await Promise.all(dati.models.map(async m=>{
@@ -36,7 +35,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
   folla=creaPubblico3D(scene,dati,caricati);let geometriaRef;
   refOriginale.scene.traverse(o=>{if(o.isMesh)geometriaRef=o.geometry;});
   arbitro=creaArbitro(scene,gltf,geometriaRef);
-  if(accappatoio&&atleta)panchine=creaPanchine(scene,accappatoio,atleta,atlanteCostumi,semiVascaZ);
+  if(atleta)panchine=creaPanchine(scene,atleta,atlanteCostumi,semiVascaZ);
   ascoltatori.push((tipo,testo,n)=>{
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
