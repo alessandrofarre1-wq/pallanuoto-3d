@@ -23,7 +23,7 @@ export function creaSuperficie(larghezza, profondita, tempo){
   }
   const materiale=new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{ uTempo:tempo, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio?.getRenderTarget().texture??null}, uMatrice:{value:matrice}, uConRiflesso:{value:0}, uOttica:otticaVasca, uDettaglio:{value:1} },
+    uniforms:{ uTempo:tempo, uCieloOrizzonte:{value:new THREE.Vector3(0.72,0.86,0.94)}, uCieloZenit:{value:new THREE.Vector3(0.18,0.42,0.68)}, uLuceSole:{value:new THREE.Vector3(1.0,0.94,0.79)}, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio?.getRenderTarget().texture??null}, uMatrice:{value:matrice}, uConRiflesso:{value:0}, uOttica:otticaVasca, uDettaglio:{value:1} },
     vertexShader:`
       uniform float uTempo;
       uniform mat4 uMatrice;
@@ -44,6 +44,8 @@ export function creaSuperficie(larghezza, profondita, tempo){
       uniform float uConRiflesso;
       uniform float uDettaglio;
       uniform vec2 uSemivasca;
+      // v1.47: cielo riflesso e riflesso del sole (o delle lampade) dell'impianto; i valori iniziali sono quelli del mare.
+      uniform vec3 uCieloOrizzonte, uCieloZenit, uLuceSole;
       varying vec3 vMondo;
       varying vec4 vRiflesso;
       ${ONDE_VASCA}
@@ -101,7 +103,7 @@ export function creaSuperficie(larghezza, profondita, tempo){
         // larghezza fissa sulla parete. Un piccolo cambio di normale lontano
         // dal bordo non può far sparire tutto il cielo nello spazio di un pixel.
         float sfocatura=0.18+0.16*distanzaBordo;
-        vec3 cielo=mix(vec3(0.72,0.86,0.94),vec3(0.18,0.42,0.68),clamp(R.y,0.0,1.0));
+        vec3 cielo=mix(uCieloOrizzonte,uCieloZenit,clamp(R.y,0.0,1.0));
         vec3 bordo=mix(vec3(0.16,0.36,0.44),vec3(0.55,0.70,0.74),smoothstep(0.20-sfocatura,0.20+sfocatura,altezzaBordo));
         vec3 ambiente=mix(bordo,cielo,smoothstep(0.64-sfocatura,0.64+sfocatura,altezzaBordo));
         if(uConRiflesso>0.5){
@@ -121,7 +123,7 @@ export function creaSuperficie(larghezza, profondita, tempo){
         vec3 colore=mix(acqua,ambiente,fresnel/alpha);
         vec3 meta=normalize(V+normalize(vec3(-10.0,30.0,14.0)));
         float sole=pow(max(0.0,dot(N,meta)),105.0);
-        colore+=vec3(1.0,0.94,0.79)*sole*(0.30+0.78*sole);
+        colore+=uLuceSole*sole*(0.30+0.78*sole);
         gl_FragColor=vec4(colore,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

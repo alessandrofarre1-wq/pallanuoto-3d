@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 // Luce riflessa dalla vasca all'aperto. Questa scatola viene disegnata soltanto
 // durante la precalcolazione: in partita tutti i materiali riusano la stessa mappa.
-function ambienteDellaVasca(renderer){
+// v1.47: ogni impianto ha i suoi toni (grafica/impianti.js); senza toni restano i numeri di sempre, scritti uguali nel programma.
+export const TONI_MARE=Object.freeze({ acquaBassa:'0.055,0.27,0.32', bordo:'0.81,0.84,0.78', orizzonte:'0.94,1.15,1.28',
+  zenit:'0.23,0.53,0.95', tribuna:'0.16,0.24,0.31', alone:'1.7,1.35,0.91' });
+function ambienteDellaVasca(renderer,t=TONI_MARE){
   const pmrem=new THREE.PMREMGenerator(renderer);
   const fondale=new THREE.Scene();
   const geo=new THREE.BoxGeometry(2,2,2);
@@ -16,15 +19,15 @@ function ambienteDellaVasca(renderer){
       void main(){
         vec3 d=normalize(direzione);
         // Il bordo chiaro si riflette radente, la vasca manda luce turchese dal basso.
-        vec3 sotto=mix(vec3(0.055,0.27,0.32),vec3(0.81,0.84,0.78),smoothstep(-0.49,-0.05,d.y));
-        vec3 sopra=mix(vec3(0.94,1.15,1.28),vec3(0.23,0.53,0.95),smoothstep(0.0,0.9,d.y));
+        vec3 sotto=mix(vec3(${t.acquaBassa}),vec3(${t.bordo}),smoothstep(-0.49,-0.05,d.y));
+        vec3 sopra=mix(vec3(${t.orizzonte}),vec3(${t.zenit}),smoothstep(0.0,0.9,d.y));
         vec3 luce=mix(sotto,sopra,smoothstep(-0.035,0.035,d.y));
         // La tribuna lontana spezza la fascia del bordo. Il cielo si schiarisce
         // attorno al sole; il riflesso puntuale viene già dalla luce direzionale.
         float tribuna=smoothstep(0.28,0.85,-d.z)*(1.0-smoothstep(0.02,0.18,abs(d.y-0.045)));
-        luce=mix(luce,vec3(0.16,0.24,0.31),tribuna*0.68);
+        luce=mix(luce,vec3(${t.tribuna}),tribuna*0.68);
         float alone=pow(max(0.0,dot(d,normalize(vec3(-10.0,30.0,14.0)))),16.0);
-        gl_FragColor=vec4(luce+vec3(1.7,1.35,0.91)*alone,1.0);
+        gl_FragColor=vec4(luce+vec3(${t.alone})*alone,1.0);
       }`,
   });
   fondale.add(new THREE.Mesh(geo,cielo));
@@ -42,6 +45,13 @@ export function illuminaArena(renderer,scene){
   scene.userData.ambiente=ambiente;
   const riempimento=new THREE.DirectionalLight(0xb6ddf2,0.57);
   riempimento.position.set(8,9,-12); scene.add(riempimento);
+  scene.userData.riempimento=riempimento;
+}
+// Cambio d'impianto: nuova luce riflessa con i toni dell'impianto, la precedente si libera.
+export function rigeneraAmbiente(renderer,scene,toni){
+  const ambiente=ambienteDellaVasca(renderer,toni);
+  scene.userData.ambiente?.dispose();
+  scene.environment=ambiente.texture; scene.userData.ambiente=ambiente;
 }
 
 // Il sole arriva da (-10,30,14). All'ingresso in acqua il raggio si avvicina

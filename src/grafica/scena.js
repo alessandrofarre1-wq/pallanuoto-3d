@@ -37,7 +37,7 @@ camera.layers.enable(1);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?62:40;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 // intensità ritarate per Three.js moderno (colori calcolati in spazio lineare) in modo da restare come nella v0.9
 export const LUCE_CIELO=1.4, LUCE_SOLE=2.8;
-scene.add(new THREE.HemisphereLight(0xd9f3ff,0x16465b,LUCE_CIELO));
+export const luceCielo=new THREE.HemisphereLight(0xd9f3ff,0x16465b,LUCE_CIELO); scene.add(luceCielo);
 export const sun = new THREE.DirectionalLight(0xfff3dc,LUCE_SOLE); sun.position.set(-10,30,14); scene.add(sun);
 
 export function box(w,h,d,mat,x,y,z){
@@ -69,7 +69,7 @@ export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,
   pareti.forEach(g=>g.dispose());
 }
 // Bordo, griglie, panchine, tavolo ufficiali e tribune a gradoni condividono un atlante.
-creaArena(scene,PX,PZ,{pubblicoPacchetto:true});
+export const arena=creaArena(scene,PX,PZ,{pubblicoPacchetto:true});
 export const dintorni=creaDintorni(scene,PX,PZ,tempoAcqua);
 // Onde e riflessi in un solo passaggio, sincronizzati con l'immersione dei corpi.
 export const acqua=creaSuperficie(PX*2,PZ*2,tempoAcqua);

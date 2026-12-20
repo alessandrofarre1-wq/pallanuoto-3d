@@ -32,6 +32,8 @@ import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
 import { annullaGaraCarriera, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
+import { impiantoPartita } from './dati/impianti.js';
+import { impostaImpianto } from './grafica/impianti.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -51,6 +53,7 @@ export function vai(v,senzaStoria){
   if(v==='nazionale') disegnaNazionali();
   if(v==='torneo') disegnaTorneo();
   if(v==='carriera') disegnaCarriera();
+  if(v==='impostazioni') aggiornaPiscina();
   if(v==='convocazione') disegnaConvocazione();
   if(v==='bacheca') disegnaBacheca();
   if(v==='tattiche') disegnaTattiche();
@@ -83,7 +86,9 @@ function scegliVisuale(v){
 }
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
   effetti:['selEffetti',v=>abilitaEffetti(v==='1'),'pallanuoto-effetti'],
-  arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'] };
+  arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'],
+  // v1.47: la piscina scelta vale per la partita veloce e si monta alla partenza (newMatch), non a ogni tocco della tendina
+  piscina:['selPiscina',()=>{},'pallanuoto-piscina'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
 export function imposta(nome,valore){
   if(!TENDINE[nome]) return;
@@ -492,6 +497,19 @@ $('esciPartita').onclick=()=>{
   game.state='menu'; game.prevState=null; game.torneoMatch=null; partitaTorneo=null; annullaGaraCarriera();
   apriMenu('home');
 };
+// v1.47: nelle competizioni la piscina la decidono la squadra di casa e la fase (dati/impianti.js), nella partita veloce la tendina.
+function impiantoDellaGara(){
+  if(partitaTorneo&&torneoAttivo) return impiantoPartita({ tipo:torneoAttivo.tipo, fase:partitaTorneo.fase, casa:partitaTorneo.casa });
+  const g=garaCarriera(); if(g) return impiantoPartita({ tipo:'carriera', casa:g.casa });
+  return impiantoPartita({ scelta:$('selPiscina').value });
+}
+function aggiornaPiscina(){
+  const sel=$('selPiscina'), automatica=!!(partitaTorneo&&torneoAttivo)||!!garaCarriera();
+  if(automatica) sel.value=impiantoDellaGara();
+  else{ const v=leggi('pallanuoto-piscina'); if([...sel.options].some(o=>o.value===v)) sel.value=v; }
+  sel.disabled=automatica;
+  $('notaPiscina').textContent=automatica?'Decisa dalla competizione':'';
+}
 export function newMatch(){
   azzeraReplay();
   annullaSchermateFinali();
@@ -500,6 +518,7 @@ export function newMatch(){
     torneoAttivo.impostazioni={durata:$('selLen').value,difficolta:$('selDiff').value,arbitro:$('selArb').value}; salvaTorneo(torneoAttivo);
   }else game.torneoMatch=null;
   game.torneo=!!game.torneoMatch;
+  impostaImpianto(impiantoDellaGara());
   for(const t of teams) annullaCambio(t);
   applicaSquadre(teams[0].codice,teams[1].codice);
   teams[0].score=teams[1].score=0;

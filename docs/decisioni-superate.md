@@ -1,3 +1,7 @@
+## v1.47 — Una sola piscina
+
+Dalla v1.00 si giocava sempre nella piscina sul mare ispirata a Punta Sant’Anna, e la regola v1.14 rimandava luoghi, colori e tifoserie propri di ogni piscina ai campionati di club, «quando li attiva Ale». Con i club della v1.46 Ale li ha attivati: ora ci sono sei tipi d’impianto, scelti dalla squadra di casa o dalla fase nelle competizioni e dalla tendina Piscina nella partita veloce. Restano i tipi senza nomi di città. La regola grafica «niente loghi o stemmi» diventa «niente loghi veri»: dalla v1.46 i costumi dei club portano uno stemma disegnato dal gioco. [Rapporto](versioni/v147-piscine.md).
+
 ## v1.46 — Club nella home
 
 La home aveva tre riquadri sotto Partita singola (Mondiali, Europei, Carriera); ora ce n’è un quarto, «04 Club», che apre la Serie A1 e la Champions League. La prova dei tornei (`tests/tornei.mjs`) ripeteva ogni competizione con le regole delle nazionali; ora vale solo per Mondiali ed Europei, mentre le competizioni dei club hanno la loro prova (`tests/competizioni-club.mjs`). L’atlante dei costumi da 768 × 768 con le sole 24 bandiere diventa da 1024 × 1024 con anche i 28 stemmi dei club.

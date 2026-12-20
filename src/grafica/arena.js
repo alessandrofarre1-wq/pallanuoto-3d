@@ -36,6 +36,34 @@ function tela(w,h,disegna){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
 }
 
+// v1.14 (Ale: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo»): niente nomi di città
+// Impaginazione sulle proporzioni del pannello installato, comprese le
+// testate corte che mostrano metà striscia. Le onde collegano le campate.
+// v1.47: i colori cambiano con l'impianto (grafica/impianti.js), i testi restano gli stessi; questa è la tavolozza di sempre.
+export const TAVOLOZZA_CARTELLONI=Object.freeze({ scuro:['#152b46','#24485f'], chiaro:['#185467','#0c394f'],
+  onde:['#34788a','#489995','#a8c9b9'], testo:'#e8f0e9', testoChiaro:'#e8f0e9', filo:'#b8cdbf', fuga:'#0c2739' });
+function dipingiCartelloni(x,t){
+    x.save(); x.translate(0,768);x.scale(1024/3072,256/96);
+    for(let i=0;i<4;i++){
+      x.save();x.translate(i*768,0);x.beginPath();x.rect(0,0,768,96);x.clip();
+      const azzurro=i%2===1, pannello=x.createLinearGradient(0,0,768,96);
+      pannello.addColorStop(0,azzurro?t.chiaro[0]:t.scuro[0]);
+      pannello.addColorStop(1,azzurro?t.chiaro[1]:t.scuro[1]);
+      x.fillStyle=pannello;x.fillRect(0,0,768,96);
+      for(let onda=0;onda<3;onda++){
+        const quota=onda*16;
+        x.strokeStyle=t.onde[onda];x.lineWidth=7-onda*2;
+        x.beginPath();x.moveTo(440,118+quota);
+        x.bezierCurveTo(567,101+quota,626,-44+quota,793,8+quota);x.stroke();
+      }
+      x.fillStyle=azzurro?t.testoChiaro:t.testo;x.font=azzurro?'600 38px sans-serif':'italic bold 52px sans-serif';
+      x.textAlign='left';x.textBaseline='middle';x.fillText(azzurro?'FAIR PLAY':'WATERPOLO 7',58,48);
+      x.fillStyle=t.filo;x.fillRect(0,0,768,2);x.fillStyle=t.fuga;x.fillRect(764,0,4,96);
+      x.restore();
+    }
+    x.restore();
+}
+
 // Tutte le superfici dell'arena, compreso il pubblico ritagliato, condividono 1024².
 function atlanteArena(pubblicoPacchetto){
   const celle={};
@@ -188,28 +216,7 @@ function atlanteArena(pubblicoPacchetto){
     });
     // Striscia larga: testi leggibili anche dalla regia di partita.
     celle.cartelloni=[2,770,1020,250];
-    // v1.14 (Ale: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un luogo»): niente nomi di città
-    // Impaginazione sulle proporzioni del pannello installato, comprese le
-    // testate corte che mostrano metà striscia. Le onde collegano le campate.
-    x.save(); x.translate(0,768);x.scale(1024/3072,256/96);
-    for(let i=0;i<4;i++){
-      x.save();x.translate(i*768,0);x.beginPath();x.rect(0,0,768,96);x.clip();
-      const azzurro=i%2===1, pannello=x.createLinearGradient(0,0,768,96);
-      pannello.addColorStop(0,azzurro?'#185467':'#152b46');
-      pannello.addColorStop(1,azzurro?'#0c394f':'#24485f');
-      x.fillStyle=pannello;x.fillRect(0,0,768,96);
-      for(let onda=0;onda<3;onda++){
-        const quota=onda*16;
-        x.strokeStyle=['#34788a','#489995','#a8c9b9'][onda];x.lineWidth=7-onda*2;
-        x.beginPath();x.moveTo(440,118+quota);
-        x.bezierCurveTo(567,101+quota,626,-44+quota,793,8+quota);x.stroke();
-      }
-      x.fillStyle='#e8f0e9';x.font=azzurro?'600 38px sans-serif':'italic bold 52px sans-serif';
-      x.textAlign='left';x.textBaseline='middle';x.fillText(azzurro?'FAIR PLAY':'WATERPOLO 7',58,48);
-      x.fillStyle='#b8cdbf';x.fillRect(0,0,768,2);x.fillStyle='#0c2739';x.fillRect(764,0,4,96);
-      x.restore();
-    }
-    x.restore();
+    dipingiCartelloni(x,TAVOLOZZA_CARTELLONI);
   });
   return {tex,celle};
 }
@@ -310,7 +317,8 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
         sedili.push({x:x+Math.cos(rz)*u,y,z:z-Math.sin(rz)*u,angolo:-rz});
       }
     }
-    const tinta=poltrone[y>2.9?1:Math.abs(x)>8?0:2];
+    const settore=y>2.9?1:Math.abs(x)>8?0:2, tinta=poltrone[settore];
+    const ombraScocca=scocca?new Float32Array(p.count*3):null;
     for(let i=0;i<p.count;i++){
       const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);
       if(pavimento||pedata||orizzontale&&cella==='scala'){
@@ -319,7 +327,9 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       const ombra=ombraPensilina(px,py,pz,PZ);
       luce.set([(1-ombra*.34)*(scocca?tinta.r:1),(1-ombra*.29)*(scocca?tinta.g:1),
         (1-ombra*.21)*(scocca?tinta.b:1)],i*3);
+      if(scocca) ombraScocca.set([1-ombra*.34,1-ombra*.29,1-ombra*.21],i*3);
     }
+    if(scocca) g.userData.scocca={settore,ombra:ombraScocca};
     g.setAttribute('color',new THREE.BufferAttribute(luce,3));
     g.setAttribute('uv1',new THREE.BufferAttribute(uvOmbra,2));
     if(!pavimento&&!cella.startsWith('pubblico'))proiettanoOmbra.push(g);
@@ -574,7 +584,22 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   };
   m.customProgramCacheKey=()=>'arena-atlante-v131';
   m.forceSinglePass=true;
+  // v1.47: i seggiolini prendono i colori dell'impianto (tre tinte per settore, come le poltrone di sempre) e i cartelloni la sua
+  // tavolozza. Si ricolorano solo i vertici delle scocche e la striscia dei cartelloni: stessa mesh, nessuna chiamata in più.
+  const scocche=[]; let inizio=0;
+  for(const g of pezzi){ const n=g.attributes.position.count; if(g.userData.scocca) scocche.push({inizio,n,...g.userData.scocca}); inizio+=n; }
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
+  arena.userData.tingiSedute=tinte=>{
+    const colori=tinte.map(c=>new THREE.Color(c)), attributo=arena.geometry.attributes.color, a=attributo.array;
+    for(const {inizio,n,settore,ombra} of scocche){
+      const c=colori[settore];
+      for(let i=0;i<n;i++){ const j=(inizio+i)*3; a[j]=ombra[i*3]*c.r; a[j+1]=ombra[i*3+1]*c.g; a[j+2]=ombra[i*3+2]*c.b; }
+    }
+    attributo.needsUpdate=true;
+  };
+  arena.userData.dipingiCartelloni=tavolozza=>{
+    const x=tex.image.getContext('2d'); dipingiCartelloni(x,tavolozza); tex.needsUpdate=true;
+  };
   return arena;
 }
 

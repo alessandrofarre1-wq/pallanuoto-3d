@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.47](docs/versioni/v147-piscine.md) si gioca in sei impianti: sul mare (la piscina di sempre), di sera, palazzetto, grande arena, stadio del nuoto e piscina storica. Ogni club gioca in casa nel suo tipo d’impianto. La Final Four e gli Europei vanno nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto. Nella partita veloce si sceglie da Impostazioni → Piscina. Cambiano dintorni, luci, riflessi, seggiolini e cartelloni, sempre con un solo oggetto e una sola chiamata. Se la camera è lontana, pareti e soffitto si aprono come in uno spaccato (`dati/impianti.js`, `grafica/impianti.js`, `grafica/impianti-sale.js`, `npm run impianti`).
+
 Nella [v1.46](docs/versioni/v146-club.md) la home offre «04 Club» con la Serie A1 e la Champions League 2026-27. Ci sono 28 club con le rose prese da Wikipedia (`src/dati/club.json`, `strumenti/club-dal-web.mjs`): i nazionali del database tengono le loro statistiche, gli altri le hanno stimate per ruolo e livello del club. La A1 si gioca con andata e ritorno, rigori sul pareggio (3/2/1/0) e play-off scudetto fra le prime 8 al meglio di 3 gare (finale al meglio di 5). La Champions parte dai gironi veri, prosegue con i quarti a gironi e termina con la Final Four. Il costume porta lo stemma del club. Seguono le piscine (v1.47) e la carriera nel club (v1.48).
 
 Nella [v1.45](docs/versioni/v145-sciarpa.md) il centroboa porta la sciarpa davanti al petto e libera la palla oltre la spalla opposta. La lotta con il marcatore riprende il controllo del braccio alla fine del gesto. `npm run sciarpa` misura i contatti sul modello animato in diretta e nei replay di gol su entrambi i lati.
@@ -68,11 +70,11 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
-  (primo piano ed esultanze), `dintorni.js`, `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
+  (primo piano ed esultanze), `dintorni.js`, `impianti.js` e `impianti-sale.js` (sei piscine), `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
 - Telecronaca: `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
   `dati-sorgente/telecronaca/`), documenti in `docs/telecronaca/`, clip in `public/audio/`.
-- Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/club.json` (28 club, da `npm run club-db`), `dati/bandiere.js` (anche gli stemmi dei club).
+- Dati: `dati/squadre.json`, `dati/rose-db.json` (da `npm run rose-db`), `dati/club.json` (28 club, da `npm run club-db`), `dati/bandiere.js` (anche gli stemmi dei club), `dati/impianti.js` (sei impianti, piscina di casa dei club).
 
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
@@ -85,7 +87,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
-- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni → Gioca.
+- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
@@ -148,6 +150,9 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Ale; dintorni anonimi, dieci esultanze del marcatore, due del portiere e 14 corpi completi. Le tre aggiunte nella v1.36 sono due tocchi sul petto, l’ascolto della tribuna e il richiamo dei compagni. Nello schiaffo rivisto i palmi colpiscono l’acqua uno dopo l’altro. La mimica segue i tempi di ogni esultanza. v1.31: spalti illuminati, reazioni per settore, ombre
   degli atleti sulle piastrelle e caustiche dalle increspature. v1.33: Opzioni → Qualità grafica, Automatica iniziale oppure Fluida,
   Bilanciata, Alta. In Automatica acqua e tribune cambiano a gioco fermo. Su touch i riflessi si calcolano nel materiale dell’acqua.
+- Impianti v1.47 (`IMPIANTI`, `GRAFICA_IMPIANTI`): sul mare, di sera, palazzetto, grande arena, stadio del nuoto, piscina storica; tipi
+  senza nomi di città. Vasca, arena, pubblico e acqua restano; cambiano dintorni (un oggetto, stesso materiale), luci, luce riflessa,
+  foschia, cielo nell’acqua, seggiolini e cartelloni. Si monta alla partenza; «Sul mare» è identico a prima. Da fuori le sale si aprono.
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.
@@ -159,6 +164,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Club (v1.46): 28 club di A1 e Champions 2026-27 con rose da Wikipedia, statistiche del database per i nazionali e stimate per gli
   altri, forza dalla valutazione dei 14; A1 andata e ritorno (3/2/1/0) e play-off scudetto a serie; Champions gironi, quarti a gironi,
   Final Four. `squadre` resta solo nazionali; `squadra()` e `tutti()` valgono anche per i club.
+- Piscine (v1.47, `impiantoPartita`): in A1 e nei gironi di Champions la piscina della squadra di casa (`IMPIANTO_CLUB`), Final Four ed
+  Europei nella grande arena, Mondiali e Olimpiadi nello stadio del nuoto, carriera di nazionale con un tipo fisso per la squadra di casa.
 
 ## Stato e prossimi passi
 Lista unica: `docs/proposte/lista-completa.md`. Finte e pozzetto v1.29. Restano I/J. Ale prova il Backbone.

@@ -57,3 +57,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Champions League (`COMPETIZIONI.champions`, formato `champions`): 4 gironi veri da 4 ad andata e ritorno con i rigori sul pareggio
   (3/2/1/0); le prime 2 ai quarti, che sono due gironi da 4 (E: 1A, 2B, 1C, 2D; F: 1B, 2A, 1D, 2C) ad andata e ritorno; le prime 2
   di ciascuno alla Final Four (semifinali incrociate, finale e terzo posto, gara secca).
+- Piscine delle gare (v1.47, `dati/impianti.js`, `impiantoPartita`): in A1 (stagione e play-off) e nei gironi e quarti di Champions si
+  gioca nella piscina della squadra di casa, con il tipo d’impianto che le somiglia (`IMPIANTO_CLUB`: coperta o all’aperto, sul mare o
+  in città, nuova o storica; da confermare con Ale); la Final Four è nella grande arena; Mondiali e Olimpiadi nello stadio del nuoto,
+  Europei nella grande arena; nella carriera di nazionale la squadra di casa ha sempre lo stesso dei sei tipi (dal codice). Nella
+  partita veloce si sceglie in Impostazioni → Piscina (salvata, «Sul mare» se nessuna scelta); nelle competizioni la tendina mostra
+  l’impianto deciso ed è bloccata.
