@@ -78,7 +78,7 @@ Le corde laterali proseguono fino alla parete di fondo. Le corde di fondo vanno 
 - TV segue la palla con la diagonale e l’apertura sull’arbitro già presenti. Arena resta sul lato lungo e comprende le due porte, il camminamento dell’arbitro e le prime file della tribuna lontana.
 - Dietro la porta guarda nel senso d’attacco della squadra di casa. In attacco schierato riprende la metà della porta avversaria, in difesa quella della propria porta. Sullo scatto e nel passaggio tra le due metà accompagna la palla con lo stesso orientamento.
 - La regia dinamica allarga sullo scatto e sulla controfuga. In attacco tiene il quadro sullo schieramento. Su tiro e rimpallo conserva tiratore, portiere e pali fino alla presa o alla conclusione dell’azione. Il time-out in superiorità può portarla sull’asse della porta, con lo stesso taglio a metà campo della frontale. Mantiene quell’asse durante la ripresa e può tornare di lato al successivo arresto completo.
-- Il rigore arcade, l’esultanza e le tre riprese del replay hanno le proprie camere. Le quattro scelte riguardano il gioco in diretta.
+- Il rigore arcade, l’esultanza, le riprese del tiro e la reazione della panchina hanno le proprie camere. Le quattro scelte riguardano il gioco in diretta.
 
 ## Profili per telefono v1.33
 
@@ -90,3 +90,10 @@ Le onde di base, il colore e la trasparenza dell’acqua sono comuni. Fluida usa
 La TV mantiene la zona d’attacco nell’inquadratura quando la squadra è schierata, anche su un passaggio arretrato. Recuperi e veri arretramenti riaprono il campo. La scia nasce a distanza percorsa dal nuotatore: dimensione, acqua aerata e dissolvenza crescono con la velocità effettiva. Si usa il pool esistente e si attenua la scia vicino alla palla. Gli spettatori applaudono brevemente sul largo vantaggio ed esultano più a lungo sul pareggio o sul vantaggio decisivo.
 
 La scia del crawl si interrompe e si allarga dietro i piedi secondo lo sforzo; nello scivolamento emergono le increspature dell'appoggio. Nei primi piani del replay l'interpolazione della sfera segue la mano finché dura la presa. Dopo il distacco segue la traiettoria del tiro.
+
+
+## Riprese del tiro e panchine delle nazionali nella v1.42
+
+L’archivio registra i corpi a 30 Hz e conserva un campione intermedio per il portatore e la palla. All'ultimo istante in mano si usa la presa locale effettiva. Dopo il distacco vale la traiettoria registrata. Il primo piano del marcatore considera gli ostacoli fra obiettivo e viso.
+
+Le riserve occupano fino a cinque scocche per squadra sul bordo lontano. Il modello originale in accappatoio usa il colore della nazionale, lo stemma sul petto e la carnagione della rosa. Chi è in acqua o sta entrando lascia la sedia. Nella coda del replay contano squadra, lato, punteggio e riserve presenti al gol. Ai due livelli di dettaglio corrispondono 560 e 2.800 triangoli per riserva. Panchine e pubblico condividono il margine di disegno disponibile dopo i corpi in acqua.

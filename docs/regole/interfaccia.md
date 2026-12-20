@@ -28,19 +28,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   superiorità e gol, rigori e gol, espulsioni, palle rubate, time-out rimasti, marcatori), Cambi, Tattica e Riprendi («Inizia il
   2° tempo»); dalla pausa lo apre «Statistiche». Non si apre nelle partite del computer da solo (`menuTempiAttivo`).
 - Energia del selezionato: «#N Cognome», barra e percentuale sempre visibili durante il gioco (v0.78, richiesta di Ale; riquadro su telefono 170 px, iPhone piccoli 152); posto/ruolo e statistiche restano temporanei. Vale in attacco e difesa, senza mostrare un pannello grande permanente.
-- Replay del gol v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto
-  tecnico almeno tre volte da tre angolature diverse»; `TEMPI_REPLAY`, `RIPRESE_REPLAY`): si può saltare dall'esultanza in poi.
-  v1.35: sul pareggio negli ultimi 10 s del quarto tempo la camera mostra il proprio portiere e la fascia indica «Gol di» con il nome del marcatore.
-  Rete in diretta 0,6 s; esultanza dal vivo fino a 2,4 s (dentro i 2,6 s regolamentari del gol: il mondo continua) in primo piano a
-  pelo d'acqua davanti al viso del marcatore, che esulta con una delle sette esultanze registrate (v1.04, sotto in Grafica; niente
-  primo piano se è stato sostituito o a partita finita); replay a mondo fermo di
-  7 s in tre riprese dello stesso gesto, ognuna dal rilascio alla rete: TV 2,8 s (orbita di circa 32° che scende), linea di tiro
-  2,2 s (bassa dietro il tiratore, lontana dall'angolatura della TV), dalla porta 2,0 s (camera sempre sopra la vasca); lampo a ogni stacco,
-  sigla con il logo prima e dopo il replay; poi 1,2 s di ripresa. Sovrimpressione GOL nell'esultanza, REPLAY con «2/3 · LINEA DI
-  TIRO» e tacche nel replay. Risultato e premiazione aspettano diretta e replay. Prove `npm run replay` (i 18 casi passano a turno le sette esultanze) e `npm run replay-ui`. La
-  camera misura il raggio grafico effettivo: palla almeno 4 px CSS in ogni ripresa, testa, mano e palla fuori dalle
-  sovrimpressioni, viso dell'esultanza almeno 2× rispetto all'azione TV. La scala cartoon comune di palla e corpi viene dalle
-  proporzioni, non dal test del replay; FOV conservato.
+- Il replay è saltabile dal primo piano dal vivo. I primi 0,6 s restano sulla rete. Fino a 2,4 s si vede il marcatore, oppure il suo portiere se il pareggio arriva negli ultimi 10 s del quarto tempo. La fascia riporta chi ha segnato. Se il soggetto è uscito, la regia conserva la diretta.
+- La ripresa TV mostra preparazione, rilascio, portiere e rete. La camera mantiene l'angolo durante il volo. Seguono le due letture al rallentatore dalla linea di tiro e dalla porta quando l'archivio contiene il distacco e il volo dello stesso tiro. Con immagini parziali si mostra la sola TV. La durata delle riprese dipende dal gesto. I tagli sono netti e la sigla apre e chiude il replay.
+- Sul pareggio o sul vantaggio di una rete negli ultimi 30 s del quarto tempo, la coda può mostrare per 1,35 s le riserve di chi ha segnato. Occorrono riserve disponibili e modello caricato. Durante il replay l'orologio di gara è fermo. Salta torna alla rimessa anche dalla panchina. La telecronaca riceve il tempo effettivo ancora disponibile.
+- Su telefono la fascia del marcatore occupa una riga. I comandi degli schemi scompaiono e Salta resta accessibile. Le prove `npm run replay` e `npm run replay-ui` controllano riprese, margini, passaggio al gioco e identità del marcatore. La dimensione minima visibile della palla nelle tre riprese tecniche è di 4 px CSS.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre (formazione dei 7, strategie
   prepartita: sei preset e una personale, schemi dell'uomo in più) → Impostazioni (durata, difficoltà, arbitro) → Gioca.
 - Testi (v1.13, Ale 8/12: «A volte ci sono delle descrizioni molto verbose ma un gioco normalmente non è fatto così. Le descrizioni

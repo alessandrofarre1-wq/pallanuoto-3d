@@ -2,10 +2,8 @@
 import { ball, game, teams } from './stato.js';
 import { firmaDelGol, rilascioDelMarcatore } from './replay-firme.js';
 
-// v1.00 (Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»; «far vedere il gesto tecnico
-// almeno tre volte da tre angolature diverse»): la rete in diretta per `gol` secondi, poi l'esultanza dal vivo in primo piano
-// fino a `diretta`, sempre dentro i 2,6 s regolamentari del gol (`attesaGol`: il mondo continua come prima); infine il replay a
-// mondo fermo, `clip` secondi in tre riprese del gesto. Prima (v0.63): 1,2 s di diretta e 5,2 s di replay con il primo piano.
+// Il fermo regolamentare resta 2,6 s. Quando sono disponibili le immagini,
+// la durata prevista di 7 s lascia posto alla durata effettiva del montaggio.
 export const TEMPI_REPLAY=Object.freeze({gol:0.6,diretta:2.4,clip:7.0,attesaGol:2.6});
 let sessione=null, progressivo=0, salto=false;
 export let generazioneReplay=0;
@@ -43,7 +41,7 @@ export function datiGolReplay(t){
 }
 
 export function segnalaGolReplay(info,riprendi){
-  sessione={id:++progressivo,info,riprendi,consumato:false,attiva:false,eta:0}; salto=false;
+  sessione={id:++progressivo,info,riprendi,consumato:false,attiva:false,eta:0,azione:TEMPI_REPLAY.clip,panchina:0}; salto=false;
 }
 
 // La maglia può passare a una riserva durante il fermo. L'uid da solo identifica il posto in acqua.
@@ -78,8 +76,12 @@ export function statoReplay(){
   }
   const eta=sessione.eta, diretta=eta<TEMPI_REPLAY.diretta;
   // esultanza: la parte della diretta in cui la regia mostra il marcatore (e si può già saltare tutto)
+  const tempoClip=Math.max(0,eta-TEMPI_REPLAY.diretta);
+  const totale=sessione.azione+sessione.panchina;
   return {id:sessione.id,info:sessione.info,eta,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol,
-    progresso:Math.max(0,Math.min(1,(eta-TEMPI_REPLAY.diretta)/TEMPI_REPLAY.clip))};
+    durataClip:totale,progresso:totale>0?Math.min(1,tempoClip/totale):0,
+    progressoAzione:sessione.azione>0?Math.min(1,tempoClip/sessione.azione):0,
+    reazionePanchina:sessione.panchina>0&&tempoClip>=sessione.azione?Math.min(1,(tempoClip-sessione.azione)/sessione.panchina):null};
 }
 
 // Lettura senza effetti collaterali per gli osservatori: statoReplay(), usato
@@ -92,12 +94,17 @@ export function osservaReplay(){
   if(game.rigoriFinali||(!normale&&!sirena))return null;
   const eta=sessione.eta,diretta=eta<TEMPI_REPLAY.diretta;
   return {id:sessione.id,fase:diretta?'diretta':'replay',esultanza:diretta&&eta>=TEMPI_REPLAY.gol,
-    remainingMs:Math.max(0,(TEMPI_REPLAY.diretta+TEMPI_REPLAY.clip-eta)*1000)};
+    remainingMs:Math.max(0,(TEMPI_REPLAY.diretta+sessione.azione+sessione.panchina-eta)*1000)};
 }
 
 export function interrompiReplay(){ if(sessione) sessione.consumato=true; salto=false; }
 export function richiediSaltoReplay(){ const s=statoReplay(); if(s&&(s.fase==='replay'||s.esultanza)) salto=true; }
-export function attivaRiproduzioneReplay(){ if(sessione&&!sessione.consumato) sessione.attiva=true; }
+export function impostaDurataReplay(azione,panchina){
+  if(sessione&&!sessione.consumato){ sessione.azione=azione; sessione.panchina=panchina; }
+}
+export function attivaRiproduzioneReplay(){
+  if(sessione&&!sessione.consumato) sessione.attiva=true;
+}
 // Il tempo aggiuntivo appartiene soltanto al filmato: nessun recupero, cambio,
 // esclusione o cronometro avanza durante la sua riproduzione.
 export function trattieniMondoReplay(){ return !!sessione?.attiva&&statoReplay()?.fase==='replay'; }
@@ -107,7 +114,7 @@ export function trattieniMondoReplay(){ return !!sessione?.attiva&&statoReplay()
 // degli stessi secondi non giocati; nessun comando premuto viene conservato.
 // Durante l'esultanza il mondo non è fermo: si salta comunque solo l'attesa rimasta.
 export function eseguiSaltoReplay(avanza){
-  const automatico=sessione?.attiva&&sessione.eta>=TEMPI_REPLAY.diretta+TEMPI_REPLAY.clip;
+  const automatico=sessione?.attiva&&sessione.eta>=TEMPI_REPLAY.diretta+sessione.azione+sessione.panchina;
   if(!salto&&!automatico) return 0;
   salto=false;
   const s=sessione;

@@ -46,7 +46,50 @@ try{
   if(evento==='gol')assert.equal(r.durante.folla.evento,3);if(evento==='inizio')assert.equal(r.durante.folla.evento,4);
   if(out)fs.writeFileSync(path.join(out,evento+'.png'),Buffer.from(r.foto.split(',')[1],'base64'));delete r.foto;risultati.push({evento,...r});
  }
+ // Riserve della rosa e accappatoi nazionali nelle due direzioni di attacco.
+ const panche=await pg.evaluate(async salvaFoto=>{
+  const H=window.__pallanuoto,{scene}=await import('/src/grafica/scena.js');
+  const {applicaSquadre}=await import('/src/giocatori.js'),{infoGolInDiretta}=await import('/src/replay.js');
+  const {preparaReazionePanchina,disegnaReazionePanchina}=await import('/src/grafica/panchina-replay.js');
+  const {preparaPubblico}=await import('/src/grafica/ambiente-animato.js'),{stimacostoScena}=await import('/src/grafica/limiti-disegno.js');
+  const {aggiornaSeduti}=await import('/src/grafica/riserve-panchina.js');
+  applicaSquadre('ITA','CRO');
+  const risultati=[];
+  for(const [idx,direzione] of [[0,1],[1,-1],[0,-1]]){
+   const t=H.teams[idx],altra=H.teams[1-idx];H.replay.interrompiReplay();
+   Object.assign(H.game,{period:4,clock:19,state:'play'});t.dir=direzione;altra.dir=-direzione;t.score=altra.score=9;
+   H.ball.shooter=t.players[2];H.regole.goalScored(t);
+   const info=infoGolInDiretta(),ripresa=preparaReazionePanchina(info);
+   if(!ripresa)throw Error('Manca la panchina per il gol del '+t.short);
+   const posizioni=()=>[...H.camera.position.toArray(),...H.camera.quaternion.toArray(),H.camera.fov].join();
+   const prima=posizioni(),r={codice:t.short,dir:t.dir,atteso:t.short==='ITA'?0x1374bd:t.costume,bandiera:t.profiloCostume.rettangolo,
+    sbagliata:preparaReazionePanchina({...info,squadra:altra.short})===null};
+   disegnaReazionePanchina(ripresa,.77,()=>{
+    preparaPubblico(H.camera,600,stimacostoScena(scene,H.camera));H.renderer.info.reset();H.renderer.render(scene,H.camera);
+    const batch=scene.getObjectByName('Riserve '+idx+' primo piano'),{uniforms}=H.renderer.properties.get(batch.material);
+    const {triangles,calls}=H.renderer.info.render,m={morphTargetInfluences:[0,0,0]},pose=[];
+    for(let i=0;i<batch.count;i++){batch.getMorphAt(i,m);pose.push([...m.morphTargetInfluences]);}
+    Object.assign(r,{triangles,calls,pose,selezionata:H.ambiente().panchina.squadra,
+     colore:uniforms.tessutoPanca.value.getHex(),toppa:uniforms.toppaPanca.value.toArray(),
+     x:batch.instanceMatrix.array[12],posti:batch.count,riserve:ripresa.evento.posti.filter(Boolean).every(g=>t.rosa.includes(g)&&!g.inAcqua),
+     foto:salvaFoto?H.renderer.domElement.toDataURL('image/png'):null});
+   });
+   r.ripristino=prima===posizioni()&&H.ambiente().panchina.squadra===null;
+   risultati.push(r);
+  }
+  const t=H.teams[0],posti=Array(5).fill(null);aggiornaSeduti(posti,t);
+  const iniziali=posti.slice();t.cambio={entra:iniziali[0]};aggiornaSeduti(posti,t,{visibile:true,num:iniziali[1].num});
+  return {risultati,cambio:!posti.includes(iniziali[0])&&!posti.includes(iniziali[1])&&iniziali.slice(2).every((g,i)=>posti[i+2]===g)};
+ },!!out);
+ assert.ok(panche.cambio,'cambio volante, riserve e sedie occupate');
+ for(const r of panche.risultati){
+  assert.ok(r.sbagliata&&r.ripristino&&r.riserve);assert.equal(r.selezionata,r.codice);
+  assert.equal(r.colore,r.atteso);assert.deepEqual(r.toppa,r.bandiera);assert.equal(Math.sign(r.x),-r.dir);
+  assert.ok(r.posti>=3&&new Set(r.pose.map(p=>p.join())).size>=3,'reazioni sfalsate');assert.ok(r.calls<100&&r.triangles<150000,'limiti GPU');
+  if(out)fs.writeFileSync(path.join(out,'panchina-'+r.codice+'-'+r.dir+'.png'),Buffer.from(r.foto.split(',')[1],'base64'));
+  delete r.foto;console.log('Panchina',r.codice,'direzione',r.dir,r.posti,'riserve,',r.calls,'draw call,',r.triangles,'triangoli');
+ }
  assert.deepEqual(errori,[],'nessun errore GLB/shader/JavaScript');
- if(out)fs.writeFileSync(path.join(out,'misure.json'),JSON.stringify({risultati,errori},null,2)+'\n');
+ if(out)fs.writeFileSync(path.join(out,'misure.json'),JSON.stringify({risultati,panche,errori},null,2)+'\n');
  console.log('PASS ambiente animato:6segnali in WebGL,2da regole vere, pausa, ritorno idle, fisica immutata; errori0.');
 }finally{await browser.close();await server.close();}

@@ -31,7 +31,7 @@ import { PANCHINA, chiediCambio, momentoUtile, suggerimento, zonaCambi } from '.
 import './menu.js';
 import { SPEED, PERIOD_LEN, HL } from './costanti.js';
 import { render } from './grafica/render.js';
-import { ball3d, camera, contatti, dpr, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
+import { ball3d, camera, contatti, dpr, PZ, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
 import { LIMITI, gocceAttive, gocceMesh } from './grafica/acqua-eventi.js';
 import { creaCampagna, continuaTorneo, esportaSalvataggi, imposta, scegliSquadre, togglePause } from './menu.js';
 import { modelloPronto } from './grafica/corpo.js';
@@ -48,7 +48,7 @@ import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/
 import { qualitaVisiva } from './grafica/qualita.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
-preparaAmbienteAnimato(scene).catch(e=>console.error('Ambiente animato',e));
+preparaAmbienteAnimato(scene,PZ).catch(e=>console.error('Ambiente animato',e));
 let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"
 // uscendo dall'app (o cambiando scheda) a partita in corso il gioco va in pausa: al ritorno si riprende dal menu

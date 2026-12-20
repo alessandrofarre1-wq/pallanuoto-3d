@@ -77,14 +77,24 @@ function simula({riserva,foto}){
   const marcatore=H.teams[0].players.find(p=>!p.isGK&&!p.excluded&&!p.uscendo);
   H.regole.giveBall(marcatore);
   H.prova.doShoot(marcatore,.8,false,0);
-  H.regole.goalScored(marcatore.team);
-  const quadroReplay=new Set([60,100,155,205,265,325,400,480,545]);
+  // Registra almeno due campioni del volo prima di predisporre l’esito:
+  // una rete senza tiro filmato ha la sola TV.
+  for(let i=0;i<5;i++)passo();
+  if(!H.replay.osservaReplay()){
+    Object.assign(H.ball,{x:marcatore.team.dir*12.6,y:.45,z:0,inRete:true});
+    H.regole.goalScored(marcatore.team);
+  }
+  let visteMontate=null;
   for(let i=1;i<=1000 && H.replay.osservaReplay();i++){
-    passo(quadroReplay.has(i));
-    if(!quadroReplay.has(i)) continue;
-    const stato=H.replay.osservaReplay();
-    if(stato?.fase==='replay'){ camereReplay.add(H.replay.diagnostica().faseCamera); misura('replay'); }
-    else if(stato?.esultanza) misura('esultanza');
+    const s=H.replay.statoReplay();
+    if(s.fase==='replay'&&!visteMontate) visteMontate=H.replay.diagnostica().riprese;
+    // Un fotogramma a metà di ogni ripresa, a prescindere dalla durata del tiro filmato.
+    const vista=visteMontate?.find(r=>!camereReplay.has(r.vista)&&s.progressoAzione>=(r.inizio+r.fine)/2&&s.progressoAzione<r.fine);
+    const esultanza=s.esultanza&&(i===60||i===100);
+    passo(esultanza||!!vista);
+    if(vista){
+      camereReplay.add(H.replay.diagnostica().faseCamera); misura('replay');
+    }else if(esultanza) misura('esultanza');
   }
   const viste=[];
   if(H.qualita.preferenza==='alta'){

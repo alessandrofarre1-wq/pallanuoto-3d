@@ -119,10 +119,15 @@ function installa({foto,riserva}){
     const r=H.replay.statoReplay();
     if(!lancio||!r||!ball.inRete)throw Error('La palla non ha segnato in '+caso.atteso+': '+JSON.stringify({lancio,esito,palla:ball.state}));
     const marcatore=squadra.players.find(v=>v.uid===r.info.uid),portiere=squadra.players[0];
-    const fotogrammi=[8,78,115,175,320,480];
     const gesti=[], camere=[];
-    for(let i=1;i<=480;i++){
-      const mostra=fotogrammi.includes(i);passo(mostra);
+    let montaggio=null;
+    for(let i=1;i<=900;i++){
+      const prima=H.replay.statoReplay();
+      if(!prima)break;
+      if(prima.fase==='replay'&&!montaggio)montaggio=H.replay.diagnostica().riprese;
+      const vista=montaggio?.find(v=>!camere.includes(v.vista)&&prima.progressoAzione>=(v.inizio+v.fine)/2&&prima.progressoAzione<v.fine);
+      const mostra=i===8||i===78||i===115||!!vista;
+      passo(mostra);
       if(!mostra)continue;
       const stato=H.replay.statoReplay();
       if(!stato)break;
@@ -135,7 +140,7 @@ function installa({foto,riserva}){
         gesti.push({attribuzione:document.querySelector('#replayNome')?.textContent,badge:document.querySelector('#replayBadge')?.textContent,clip:m.clip,attivo:m.attivo,portiere:g.clip,reagisce:g.attivo,rivale:avversario.attivo});
       }
       if(stato.fase==='replay')camere.push(fase);
-      if(i===115 && caso.saltaPresto || i===480)break;
+      if(i===115 && caso.saltaPresto || montaggio && camere.length===montaggio.length)break;
     }
     document.querySelector('#replaySalta').click(); passo(); passo();
     return {contesto:r.info.contestoGol,prima:[caso.a,caso.b],dopo:H.teams.map(t=>t.score),uid:marcatore.uid,

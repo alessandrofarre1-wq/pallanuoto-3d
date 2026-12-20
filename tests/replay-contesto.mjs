@@ -106,4 +106,9 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
   const ostacolo=camera([dir,.4,dir*lato*1.3]);
   assert.equal(ostacolo.ang,viso,'vista frontale libera con un atleta sul lato che ascolta');
 }
+// Il difensore vicino alla macchina ha peso solo quando nasconde il marcatore.
+const ritratto=altri=>preparaPrimoPiano(pianoPrimoPiano(),posizioni,altri,12.5,0).ang;
+const sgombro=ritratto([]);
+assert.equal(ritratto([1.85,.4,1.3]),sgombro,'un difensore fuori quadro lascia il tre quarti sul viso');
+assert.notEqual(ritratto([1.1,.4,.45]),sgombro,'se copre il viso si cambia lato');
 console.log('PASS esultanze su 18 situazioni di punteggio e tempo, identità, cambio, soggetto del primo piano e rotazione dei dieci gesti; firme di entrambe le squadre');

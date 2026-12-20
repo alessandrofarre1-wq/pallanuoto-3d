@@ -1,16 +1,18 @@
 // Presentazione visuale del gol (v1.00, Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»):
 // la rete in diretta, poi l'esultanza dal vivo in primo piano (il mondo continua soltanto nella pausa regolamentare del gol) e
-// infine il replay a mondo fermo, tre riprese dello stesso gesto con un lampo a ogni stacco. La sigla con il logo copre il
+// infine il replay a mondo fermo, fino a tre riprese del gesto con stacchi netti. La sigla con il logo copre il
 // passaggio dall'esultanza al replay e quello dal replay alla ripresa del gioco.
 import { game } from './stato.js';
 import { resetInput } from './input.js';
-import { attivaRiproduzioneReplay, generazioneReplay, interrompiReplay, richiediSaltoReplay, statoReplay, TEMPI_REPLAY } from './replay.js';
-import { aggiornaReplay, indicaAutoreGol, lampoReplay, mostraReplay, nascondiReplay, registraSalto, siglaReplay } from './replay-ui.js';
+import { attivaRiproduzioneReplay, impostaDurataReplay, generazioneReplay, interrompiReplay, richiediSaltoReplay, statoReplay, TEMPI_REPLAY } from './replay.js';
+import { aggiornaReplay, indicaAutoreGol, mostraReplay, nascondiReplay, registraSalto, siglaReplay } from './replay-ui.js';
 import { azzeraArchivioReplay, disegnaClipReplay, preparaClipReplay, registraFotogrammaReplay, ripreseReplay, svuotaArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 import { disegnaEsultanza, preparaAltaDefinizione, preparaEsultanza } from './grafica/esultanza-vista.js';
+import { preparaReazionePanchina, disegnaReazionePanchina } from './grafica/panchina-replay.js';
 
 // secondi tra l'avvio della sigla e lo stacco che copre (a metà animazione la banda copre tutto lo schermo)
 export const SIGLA_REPLAY=0.3;
+const REAZIONE_PANCHINA=1.35;
 let generazione=-1, ultimoCampione=null, corrente=null;
 registraSalto(richiediSaltoReplay);
 
@@ -23,7 +25,19 @@ export function chiudiPresentazioneReplay(){
 // Per le prove: cosa sta mostrando la regia del gol in questo momento
 export function statoPresentazioneReplay(){
   return corrente?{id:corrente.id,clip:!!corrente.clip,esultanza:!!corrente.esultanza,primoPiano:corrente.primoPiano,altaDefinizione:!!corrente.esultanza?.hd,portiere:!!corrente.esultanza?.p.isGK,
-    replay:corrente.replay,passo:corrente.passo,mostrata:corrente.mostrata,sigle:corrente.sigle}:null;
+    replay:corrente.replay,panchina:!!corrente.sullaPanchina,passo:corrente.passo,mostrata:corrente.mostrata,sigle:corrente.sigle}:null;
+}
+
+// Subito dopo la rete è già nota la durata delle immagini disponibili:
+// anche la telecronaca può scegliere un intervento che arrivi alla fine.
+function montaRiprese(info){
+  const riprese=ripreseReplay(), durata=riprese.reduce((somma,r)=>somma+r.secondi,0);
+  const decisivo=info.periodo===4&&info.secondi<=30&&['pareggio','decisivo'].includes(info.contestoGol);
+  corrente.panca=decisivo&&preparaReazionePanchina(info);
+  const coda=corrente.panca?REAZIONE_PANCHINA:0, quota=durata/(durata+coda);
+  corrente.viste=riprese.map(r=>({...r,inizio:r.inizio*quota,fine:r.fine*quota}));
+  if(corrente.panca)corrente.viste.push({inizio:quota,fine:1,etichetta:'Panchina '+info.squadra});
+  impostaDurataReplay(durata,coda);
 }
 
 export function presentaReplay(draw,now){
@@ -34,7 +48,7 @@ export function presentaReplay(draw,now){
   if(['menu','paused'].includes(game.state)||document.hidden){
     interrompiReplay(); chiudiPresentazioneReplay(); return false;
   }
-  const s=statoReplay();
+  let s=statoReplay();
   if(!s||(s.fase==='diretta'&&!s.esultanza)){
     chiudiPresentazioneReplay();
     document.body.classList.toggle('replay-attesa-fine',!!s&&game.state==='over');
@@ -46,6 +60,9 @@ export function presentaReplay(draw,now){
     const clip=ultimoCampione!==null&&now-ultimoCampione<=120&&preparaClipReplay(s.info);
     corrente={id:s.id,clip,esultanza:null,primoPiano:false,mostrata:false,replay:false,passo:-1,sigle:0};
     resetInput(); mostraReplay(s.info,'gol'); corrente.mostrata=true;
+    if(clip) montaRiprese(s.info);
+    else impostaDurataReplay(0,0);
+    s=statoReplay();
     if(s.fase==='diretta') corrente.esultanza=preparaEsultanza(s.info);
   }
   if(s.fase==='diretta'){
@@ -56,19 +73,25 @@ export function presentaReplay(draw,now){
       corrente.primoPiano=true; return true;
     }
     // Il soggetto è uscito durante la ripresa: si torna alla diretta TV.
-    if(corrente.primoPiano){ indicaAutoreGol(s.info,false); lampoReplay(); }
+    if(corrente.primoPiano)indicaAutoreGol(s.info,false);
     corrente.esultanza=null; corrente.primoPiano=false;
     return false;
   }
   if(!corrente.clip){ interrompiReplay(); chiudiPresentazioneReplay(); return false; }
   if(!corrente.replay){
-    corrente.replay=true; corrente.primoPiano=false; attivaRiproduzioneReplay(); resetInput();
-    mostraReplay(s.info,'replay',ripreseReplay());
+    corrente.replay=true; corrente.primoPiano=false; resetInput();
+    attivaRiproduzioneReplay();
+    mostraReplay(s.info,'replay',corrente.viste);
   }
-  if(!(corrente.sigle&2)&&s.eta>=TEMPI_REPLAY.diretta+TEMPI_REPLAY.clip-SIGLA_REPLAY){ corrente.sigle|=2; siglaReplay(); }
-  if(disegnaClipReplay(s.progresso,s.info,draw)){
+  if(!(corrente.sigle&2)&&s.eta>=TEMPI_REPLAY.diretta+s.durataClip-SIGLA_REPLAY){ corrente.sigle|=2; siglaReplay(); }
+  if(s.reazionePanchina!==null){
+    if(!corrente.sullaPanchina)indicaAutoreGol(s.info,true);
+    corrente.sullaPanchina=true; corrente.passo=corrente.viste.length-1;
+    aggiornaReplay(s.progresso,{passo:corrente.passo,riprese:corrente.viste.length,etichetta:corrente.viste.at(-1).etichetta});
+    if(disegnaReazionePanchina(corrente.panca,s.reazionePanchina,draw))return true;
+  }else if(disegnaClipReplay(s.progressoAzione,s.info,draw)){
     const r=ultimaRegiaReplay();
-    if(r&&r.passo!==corrente.passo){ if(corrente.passo>=0) lampoReplay(); corrente.passo=r.passo; }
+    if(r){ corrente.passo=r.passo; r.riprese=corrente.viste.length; }
     aggiornaReplay(s.progresso,r);
     return true;
   }

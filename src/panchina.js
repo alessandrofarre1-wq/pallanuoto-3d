@@ -5,7 +5,7 @@
 //   nella propria metà) e il sostituto entra dopo il «cinque»; nei pozzetti (rientro degli espulsi) il cinque non serve più;
 // - durante i time-out, tra i tempi e dopo un gol i cambi sono liberi (qui: immediati).
 // Lato della vasca: il tavolo della giuria è sul lato vicino alla telecamera (z positivo); panchine, zona dei cambi e pozzetti
-// sono sul lato lontano (z negativo). Si disegnano in 3D solo i due giocatori del cambio, non le riserve sedute.
+// sono sul lato lontano (z negativo). Qui si gestiscono le comparse in acqua dei due cambi. Le riserve sedute seguono la rosa in grafica/riserve-panchina.js.
 import { HW, dist } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { colora, riservaPer, vesti } from './giocatori.js';

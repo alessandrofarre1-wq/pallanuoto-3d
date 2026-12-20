@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GH, GW, HL, HW, LARGHEZZA_POZZETTO, rndGrafica } from '../costanti.js';
 import { sottAcqua } from './sottacqua.js';
 import { ombraPensilina } from './ombra-pensilina.js';
+import { PANCA, xSedia } from './riserve-panchina.js';
 
 const Y=new THREE.Vector3(0,1,0);
 // Esponente del riflesso e intensità rispetto allo speculare comune: cemento e
@@ -478,12 +479,12 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   }
   // Due panchine e tavolo degli ufficiali, fuori dal corridoio lungo la vasca.
   for(const s of [-1,1]){
-    const x=s*9.6, z=-PZ-1.8;
+    const x=s*PANCA.centroX, z=-PZ-PANCA.zDalBordo;
     piano(6.1,1.45,'tappeto',x,.312,z);
     scatola(5.4,.10,.12,'acciaio',x,.67,z);
     // Sei posti divisi: seduta, schienale inclinato e braccioli alle estremità.
-    for(let i=0;i<6;i++){
-      const sx=x+(i-2.5)*.82;
+    for(let i=0;i<PANCA.posti;i++){
+      const sx=xSedia(s,i);
       piano(.72,.59,'seduta',sx,.82,z);
       pezzo(new THREE.PlaneGeometry(.72,.59),'seduta',sx,1.14,z-.3,-.13);
     }

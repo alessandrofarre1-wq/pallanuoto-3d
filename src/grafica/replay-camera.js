@@ -1,14 +1,13 @@
 // Regia del replay (v0.61, v1.00). Ale, con il replay della finale olimpica: «ha senso che l'inquadratura cambi. Non come la
 // stai facendo ora che è statica». v1.00 (Ale: «far vedere il gesto tecnico almeno tre volte da tre angolature diverse in modo
 // che si capisca cosa è successo»): lo stesso gesto in tre riprese, ognuna scelta sulla sequenza registrata.
-// 1) TV: camera alta che gira da un lato del campo verso dietro il tiratore e intanto scende. A ogni fotogramma la distanza si
-//    ricalcola sulle proiezioni (palla, tiratore, portiere e porta sempre dentro la fascia libera dall'interfaccia); attorno al
-//    rilascio la ripresa si stringe sui soli punti del tiro. Resta sempre sul lato della giuria (mai girata di 180°).
+// 1) TV: l'arrivo della palla e la preparazione si vedono dal lato della giuria. La camera può accompagnare la ricezione;
+//    completa il raccordo prima del rilascio, poi tiene nello stesso quadro tiratore, portiere, palla e porta fino all'esito.
 // 2) LINEA DI TIRO: alle spalle di chi tira, un po' di lato (dalla parte della mano che tira) e in alto, verso la porta; la camera
 //    si avvicina e intanto scivola dietro il tiratore. Su una beduina o una sciarpa mostra il tiratore di fronte.
 // 3) DALLA PORTA: controcampo dall'angolo della porta, sopra l'acqua tra la linea di porta e il bordo vasca: il tiratore di fronte,
 //    il portiere di spalle e la palla che arriva.
-// Le riprese 2 e 3 non devono restare sul lato della giuria: sono controcampi dichiarati dall'etichetta. Tra più angoli si sceglie
+// Per le riprese 2 e 3 si conserva il lato della linea tiratore-arrivo fra le posizioni in vasca. Tra più angoli si sceglie
 // quello senza corpi tra la camera e il gesto e dentro la vasca. PRIMO PIANO: l'esultanza (dal vivo dalla v1.00) inquadra la testa
 // e la mano alzata del marcatore, quasi a pelo d'acqua. Non si modificano fov o qualità: si muovono posizione e direzione.
 import * as THREE from 'three';
@@ -16,20 +15,20 @@ import { HL, HW } from '../costanti.js';
 
 export const FASCIA_REPLAY=Object.freeze({left:0.06,right:0.94,top:0.16,bottom:0.78});
 // angoli in radianti: orbita = angolo dietro il tiratore (0 = ripresa di lato) e altezza della camera sull'orizzonte;
-// stretta = secondi prima e dopo il rilascio in cui la ripresa passa ai soli punti del tiro;
+// stretta = istanti prima del rilascio in cui parte e si conclude il raccordo ai punti del tiro;
 // primoPiano: altezza (negativa = camera più bassa della testa, guarda un po' in su), margine all'inizio e alla fine
 // (avvicinamento), arco laterale durante l'esultanza, distanza minima e angoli provati attorno alla direzione della porta
 export const REGIA_REPLAY=Object.freeze({
-  orbita:Object.freeze({giro:0.56,quotaDa:0.72,quotaA:0.46}),
+  orbita:Object.freeze({giro:0.30,quotaDa:0.66,quotaA:0.57}),
   pallaMinima:4,
-  stretta:Object.freeze({prima:0.35,dopo:0.12}),
+  stretta:Object.freeze({prima:0.48,fermaPrima:0.08}),
   // La fascia esclude già i pannelli con7px di margine e la testa ha un
   // involucro di20cm. Nel primo piano basta un ulteriore2% di sicurezza;
   // l'arco e il gesto muovono la ripresa senza rimpicciolire il viso.
-  // v1.00: angoli fino a 1,35 (quasi di profilo) quando un difensore sta davanti al viso; davanti/scena: un corpo nell'inquadratura
-  // più vicino alla camera di davanti × la distanza del marcatore costa fino a scena (per punto: radice e testa)
-  primoPiano:Object.freeze({quota:-0.05,margine:Object.freeze([1.00,1.00]),sicurezza:1.02,arco:0.18,minimo:1.5,
-    angoli:Object.freeze([0.3,0.65,1.0,1.35,-0.3,-0.65,-1.0,-1.35]),vicino:1.5,davanti:1.05,scena:1.5}),
+  // L'angolo frontale e il tre quarti tengono leggibile il viso. Rimane
+  // disponibile il profilo per una testa o un busto che copre davvero il marcatore.
+  primoPiano:Object.freeze({quota:-0.05,margine:Object.freeze([1.00,1.00]),sicurezza:1.02,arco:0.10,minimo:1.5,
+    angoli:Object.freeze([0.3,0.65,1.0,1.35,-0.3,-0.65,-1.0,-1.35,0]),scena:1.5}),
   // v1.00. angoli: scarto dalla linea di tiro (rad; 0 = esattamente dietro chi tira o davanti alla porta); quote: altezza della
   // camera sopra l'orizzonte (rad); finoA: quanto dell'angolo resta alla fine (la camera scivola verso la linea); scendi: quota
   // persa durante la ripresa; carrello: distanza iniziale rispetto a quella minima (la camera si avvicina); minimo: distanza
@@ -166,25 +165,26 @@ export function preparaPrimoPiano(piano,m,altri,gx,faccia,latoAscolto=0){
   const P=REGIA_REPLAY.primoPiano;
   const base=Number.isFinite(faccia)?faccia:Math.atan2(-m[2],gx-m[0]);
   let migliore=null;
-  // Solo per la mano all'orecchio proviamo anche il fronte esatto: se un altro
-  // corpo copre il tre quarti della mano, si può ancora vedere il palmo da davanti.
-  const angoli=latoAscolto?[...P.angoli,0]:P.angoli;
-  for(const a of angoli){
+  for(const a of P.angoli){
     const ang=base+a, ux=Math.cos(ang), uz=Math.sin(ang);
     const cx=m[3]+ux*2.4, cz=m[5]+uz*2.4, cy=m[4]-0.1;
-    let costo=latoAscolto?Math.abs(a-latoAscolto*.65):0.6*Math.abs(Math.abs(a)-0.65)+(cz<m[5]?0.2:0);
-    if(Math.abs(cz)>HW-0.2||Math.sign(gx)*cx>HL-0.4||Math.abs(cx)>HL-0.2) costo+=8;
+    let costo=latoAscolto?Math.abs(a-latoAscolto*.65):.6*Math.abs(Math.abs(a)-.45)+(cz<m[5]?.12:0);
+    costo+=4*Math.max(0,Math.abs(a)-.75);
+    if(Math.abs(cz)>HW-.2||Math.sign(gx)*cx>HL-.4||Math.abs(cx)>HL-.2)costo+=8;
+    const vx=m[3]-cx,vy=m[4]-cy,vz=m[5]-cz,l2=vx*vx+vy*vy+vz*vz;
     for(let i=0;i<altri.length;i+=3){
-      const vx=m[3]-cx,vy=m[4]-cy,vz=m[5]-cz,l2=vx*vx+vy*vy+vz*vz;
       const wx=altri[i]-cx,wy=altri[i+1]-cy,wz=altri[i+2]-cz;
-      if(wx*wx+wz*wz<P.vicino*P.vicino){ costo+=6; continue; }      // un corpo attaccato alla camera copre tutto
+      // Nella mano all'orecchio serve spazio anche per la palma laterale.
+      if(latoAscolto&&wx*wx+wz*wz<1.5*1.5){costo+=6;continue;}
+      if(wx*wx+wy*wy+wz*wz<.35*.35){costo+=12;continue;}
       const t=(wx*vx+wy*vy+wz*vz)/l2;
-      if(t<0.05||t>0.92) continue;
-      const qx=vx*t-wx,qy=vy*t-wy,qz=vz*t-wz, q2=qx*qx+qy*qy+qz*qz;
-      if(q2<0.45*0.45) costo+=3;
-      // v1.00, esultanza dal vivo: un corpo dentro l'inquadratura e più vicino alla camera del marcatore sembra più grande di lui e
-      // gli ruba la scena anche senza coprirlo; alla sua stessa distanza o dietro di lui va bene
-      else if(t<P.davanti&&q2<t*t*l2*0.6) costo+=P.scena*Math.min(1,(P.davanti-t)/0.35);
+      if(t<=0||t>1.3)continue;
+      const qx=wx-vx*t,qy=wy-vy*t,qz=wz-vz*t,scarto=Math.hypot(qx,qy,qz);
+      // Misura la sovrapposizione apparente: anche un atleta vicino
+      // all'obiettivo può essere del tutto fuori dall'inquadratura.
+      const margine=.34+.23*t;
+      if(scarto<margine)costo+=(t<1?9:4)*(1-scarto/margine);
+      if(t<1&&scarto<t*.9)costo+=P.scena*(1-t);
     }
     // l'arco dell'esultanza allarga il tre quarti; dal quasi profilo invece torna verso il viso
     if(!migliore||costo<migliore.costo) migliore={costo,ang,verso:(Math.abs(a)>1.1?-1:1)*(Math.sign(a)||latoAscolto||1)};
@@ -325,6 +325,10 @@ export function preparaVistaReplay(camera,piano,vista,d){
   for(const a of P.angoli) for(const quota of P.quote){
     const V={vista,a,base,quota,centro:centroV,punti:d.punti,n:d.n};
     let costo=0.5*Math.abs(Math.abs(a)-P.preferito)+0.8*(quota-P.quote[0]);
+    // Due camere su lati opposti del segmento tiratore-arrivo invertono
+    // il verso del tiro sullo schermo. Prima scegli un punto legale in vasca,
+    // poi conserva il lato della TV anche passando dietro il portiere.
+    if(d.asseTV && (ux*d.asseTV.z-uz*d.asseTV.x)*(ux*Math.sin(base+a)-uz*Math.cos(base+a))<0)costo+=60;
     if(vista==='linea'&&lato&&-Math.sign(a)!==lato) costo+=0.3;
     for(const u of [0,0.5,1]){
       const v=posizioneVista(camera,piano,vista,V,u,prova);

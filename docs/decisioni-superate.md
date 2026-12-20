@@ -1,3 +1,7 @@
+## v1.42 — Durata, rilascio e reazioni nel replay
+
+Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. Le riserve in accappatoio occupano i propri posti anche durante la partita.
+
 ## v1.41 — Giro di palla prima del centro
 
 Nell'attacco schierato del computer in parità la lotta al centro cresceva con i soli secondi d'azione, dai 12 ai 26 s (`LOTTA_FASE`): ora resta al minimo fino al giro di palla (`GIRO_PALLA`) e poi cresce in 8 s. Durante il giro il centroboa servito di spalle non tira più di beduina o di sciarpa ma riapre fuori, e l'entrata automatica non parte più dopo 6 s ma dopo il giro. Il tiro di rigore non apre più un'azione nuova nelle statistiche: conta l'azione che l'ha guadagnato.
