@@ -268,6 +268,7 @@ body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var
    solo la levetta, che muove il mirino, e TIRO (TUFFO quando para Ale); gli altri tasti tornano dopo il tiro */
 body.rigore-arcade :is(.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
 body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
+body.rigore-arcade:not(.touch) #tiroStato:not(:empty){position:static;display:block;width:auto;height:auto;margin:3px 0 0;clip-path:none;color:var(--h-oro);font-weight:700}
 /* T.O.: quadrato piccolo sotto la pausa (comando raro) */
 .tb.ang{right:calc(10px + var(--sr));top:calc(52px + var(--st));width:36px;height:30px;border-radius:8px;background:var(--h-bg);border:1px solid var(--h-linea)}
 .tb.ang::before{border-radius:8px;inset:-6px}

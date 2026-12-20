@@ -302,7 +302,7 @@ export function setupPenalty(t,tiratore){    // tiro dai 5 metri
     if(q.excluded) continue;
     q.vx=q.vz=0; q.cut=null; q.act=null; q.charging=false; q.chargeT=0;
     if(q===s){ q.x=gx-t.dir*5; q.z=0; q.fx=t.dir; q.fz=0; }
-    else if(q===ot.players[0]){ q.x=gx-t.dir*0.4; q.z=0; }
+    else if(q===ot.players[0]){ q.x=gx; q.z=0; q.fx=-t.dir; q.fz=0; }
   }
   const metti=(q,x,z)=>{ q.x=x; q.z=z; q.fx=t.dir; q.fz=0; q.lagX=q.x; q.lagZ=q.z; };
   // vicino al tiratore, sulla linea dei 6 metri: i difensori dentro (a 3 m), gli attaccanti fuori (a 3,95 m), uno per lato

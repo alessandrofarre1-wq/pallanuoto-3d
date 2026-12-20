@@ -167,8 +167,51 @@ try{
       }
       g.preseDirette=campioni?g.esiti.PRESA/campioni:0;gruppi.push(g);
     }
+    // Nei replay la mano del modello deve raggiungere il pallone proprio nel
+    // fotogramma del primo urto. Controlliamo anche la pelle deformata, che
+    // segue gli ossi delle dita, indipendentemente dalla sfera del portiere.
+    const palmiAlti=[];
+    if(!prima)for(const dir of [-1,1]){
+      // Il portiere controllato resta fermo al centro. Un tiro alto 34 cm a
+      // lato permette di verificare la mano visibile sui due lati anatomici.
+      const lato=dir,z=.34*lato,settore=z*dir;
+      const {gk,p}=prepara({dir,distanza:6.5,y:.74,z,potenza:.73,velocita:13,seme:911});
+      const tVolo=Math.abs(gk.x-dir*.33-p.x)/13;
+      const lancio=H.palla.velocitaDiLancio(p.x,.75,0,gk.x-dir*.33,.74,settore,tVolo,0);
+      Object.assign(B,lancio,{x:p.x,y:.75,z:0,distTiro:6.5,tipoTiro:'perimetro',crossZ:settore,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:0,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false,rimbalzo:false});
+      window.__casoGK.modo='costante';window.__casoGK.valore=.1;
+      let gesto=null,frames=0;
+      for(;frames<65&&!B.contattoPortiere&&B.state==='flight';frames++){
+        frame(1/60);
+        const t=gk.tentativoPortiere;
+        if(t?.gesto)gesto={nome:t.gesto,riuscita:t.riuscita,bersaglio:t.bersaglio,progresso:t.progresso};
+      }
+      const h=B.contattoPortiere,corpo=gk.mesh.corpo,segno=lato<0?1:-1;
+      if(h?.parte!=='mano'||h.latoMano!==segno){
+        palmiAlti.push({dir,parte:h?.parte,mano:h?.latoMano,esito:B.state,gesto,frames,palla:snap(B),portiere:[gk.x,gk.z]});continue;
+      }
+      H.renderer.render=draw;H.__ridisegna();H.renderer.render=()=>{};
+      const punto=corpo.radice.position.clone().fromArray(h.punto),tmp=punto.clone();
+      const presa=corpo.prese[segno===1?'D':'S'];
+      const centroPalmo=presa.getWorldPosition(tmp).distanceTo(punto);
+      const nome=segno===1?/^rightHand/i:/^leftHand/i;
+      let pelle=Infinity,vertici=0;
+      corpo.radice.traverseVisible(mesh=>{
+        if(!mesh.isSkinnedMesh)return;
+        mesh.updateWorldMatrix(true,false);
+        const {skinIndex,skinWeight}=mesh.geometry.attributes;
+        for(let v=0;v<skinIndex.count;v++){
+          let massimo=0;
+          for(let k=1;k<4;k++)if(skinWeight.getComponent(v,k)>skinWeight.getComponent(v,massimo))massimo=k;
+          if(!nome.test(mesh.skeleton.bones[skinIndex.getComponent(v,massimo)].name))continue;
+          mesh.getVertexPosition(v,tmp);mesh.localToWorld(tmp);vertici++;
+          pelle=Math.min(pelle,tmp.distanceTo(punto));
+        }
+      });
+      palmiAlti.push({dir,parte:h.parte,mano:h.latoMano,vertici,centroPalmo,pelle});
+    }
     return {nota:'Traiettorie imposte dopo doShoot per isolare il portiere; metadati reali, portiere controllato e neutro, difficoltà media, valori delle squadre normalizzati. Primo evento: una respinta può ancora entrare successivamente. Le frequenze non rappresentano partite complete.',
-      raggioFisicoAtteso:rb,mirati,muri,gruppi,simmetria,statistiche,immagini};
+      raggioFisicoAtteso:rb,mirati,muri,palmiAlti,gruppi,simmetria,statistiche,immagini};
   },{campioni,foto:!!foto,prima});
   assert.deepEqual(errori,[],'nessun errore JavaScript o shader');
   if(foto){fs.mkdirSync(foto,{recursive:true});for(const f of r.immagini)fs.writeFileSync(path.join(foto,f.nome+'.png'),Buffer.from(f.png.split(',')[1],'base64'));}
@@ -185,6 +228,11 @@ try{
         assert.ok(m.contatto.punto[0]*m.dir<12.5,m.nome+': contatto prima della linea di gol');
       }else assert.equal(m.esito,'GOL',m.nome+': la traiettoria libera su lato/sopra spalla resta realizzabile '+JSON.stringify(m));
     }
+  }
+  for(const p of r.palmiAlti){
+    assert.ok(p.parte==='mano'&&p.vertici>25,'il tiro alto incontra la mano attiva del modello visibile '+JSON.stringify(p));
+    assert.ok(p.centroPalmo<=r.raggioFisicoAtteso+.015&&p.pelle<=r.raggioFisicoAtteso+.012,
+      'il centro del pallone al primo urto dista dalla vera pelle e dal palmo al massimo un raggio con margine di campionamento '+JSON.stringify(p));
   }
   for(const m of r.muri){
     assert.ok(m.deviazione,m.nome+': deviaMuro avviene nel ciclo RAF '+JSON.stringify(m));
@@ -207,6 +255,6 @@ try{
     assert.ok(vicinoDebole.preseDirette<=.1,'tiro debole ravvicinato: la presa diretta non è automatica '+JSON.stringify(vicinoDebole));
     assert.equal(r.simmetria.esitiDiversi,0,'coppie specchiate con stessi valori/seme: regole simmetriche '+JSON.stringify(r.simmetria));
   }
-  console.log(JSON.stringify({prima,mirati:r.mirati.map(({traccia,...m})=>m),muri:r.muri.map(({traccia,...m})=>m),gruppi:r.gruppi,simmetria:r.simmetria},null,2));
+  console.log(JSON.stringify({prima,mirati:r.mirati.map(({traccia,...m})=>m),muri:r.muri.map(({traccia,...m})=>m),palmiAlti:r.palmiAlti,gruppi:r.gruppi,simmetria:r.simmetria},null,2));
   console.log(`${prima?'MISURA PRIMA':'PASS'} portiere v0.71: ${r.mirati.length} scene reali RAF, ${r.muri.length} muri con seguito reale e ${campioni*4} tiri diagnostici, primo esito e controllo umano`);
 }finally{if(browser)await browser.close();if(dist)await new Promise(r=>server.httpServer.close(r));else await server.close();}

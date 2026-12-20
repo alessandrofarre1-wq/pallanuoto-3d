@@ -48,6 +48,7 @@ function muoviVerso(p,tg,dt){
   const sprint = tg.gk ? false : ((tg.sprint && d>0.6) || (!tg.nuota && d>4 && p.stamina>0.35));
   if(tg.gk){ // spostamento laterale del portiere: di posizione (lento o svelto secondo Posizione) oppure in tuffo (Riflessi); stanco è più lento
     const fresco=0.75+0.25*p.stamina, sp=(tg.tuffo ? 1.6+2.2*rif01(p) : 1.1+1.3*pos01(p))*fresco; p.z+=clamp(tg.z-p.z,-sp*dt,sp*dt); mz=0;
+    if(tg.avanti){p.x+=clamp(dx,-sp*dt,sp*dt);mx=0;}
   }
   movePlayer(p,mx,mz,sprint,dt);
 }

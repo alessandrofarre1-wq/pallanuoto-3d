@@ -21,4 +21,14 @@ Al primo contatto sul passaggio il corpo inizialmente guardava verso il passator
 
 [Rigore di profilo, dalla mano sulla palla fino al distacco](rigore-presa-bassa.jpg)
 
-Prima del comando, il polso si trova 10,9 cm sopra il centro del pallone ancora in acqua. Durante la raccolta la differenza diventa 10,6 cm sotto. Nel caricamento dietro la testa il centro del pallone supera la sommità della calotta di 16,6 cm. La distanza orizzontale dal centro della testa verso la schiena è 21,3 cm. La misura della calotta usa i vertici animati del modello. Da quel fotogramma al distacco passano 0,08 s.
+Nel filmato dei quattro gesti, ripreso prima dell’ultima correzione alla pesca, il polso si trova 10,9 cm sopra il centro del pallone ancora in acqua. Durante la raccolta la differenza diventa 10,6 cm sotto. Nel caricamento dietro la testa il centro del pallone supera la sommità della calotta di 16,6 cm. La distanza orizzontale dal centro della testa verso la schiena è 21,3 cm. La misura della calotta usa i vertici animati del modello. Da quel fotogramma al distacco passano 0,08 s.
+
+## Pesca del rigore sul modello animato
+
+Il test `npm run rigore` segue a 60 Hz la presa sul palmo per ogni fotogramma, dall’attesa al rilascio, e misura l’angolo tra braccio e avambraccio. Usa il comando di tiro con mirino per Bruni (destro) e Carnesecchi (mancino), entrambi come tiratori CPU verso l’altra porta, un tocco breve del mancino e un rigore CPU contro il portiere umano. La serie finale comprende un tiro comandato negli ultimi due fotogrammi utili a cronometro di gara fermo.
+
+Nella prima versione della PR #125, pur partendo da sopra e arrivando sotto, il palmo attraversava la palla tra queste due posizioni. Con Bruni e Carnesecchi al mirino il punto di presa arrivava a 3,27 e 3,35 cm dal centro di una palla di raggio 11,06 cm. La distanza misurata sul modello corretto è 10,74 cm durante il giro, la piccola differenza corrisponde allo spessore di pelle previsto tra il punto di presa e la superficie. Il centro della palla resta a 7 cm sul piano della vasca finché la mano la sostiene da sotto.
+
+[Il rigore dalla chiamata al replay con la leva e il tasto TIRO](rigore-arcade.md) mostra la presa definitiva, il tiro a velocità di gioco e il confronto con la regia della v1.42.
+
+Cento millisecondi prima del distacco i due tiratori manuali avevano già il gomito aperto di 145–146°, per poi richiuderlo a 117–118° proprio al rilascio. Nella verifica finale sono a 114–115° e lo distendono fino a 160°. Nei sei tiri il gomito si apre al massimo di 15,3° in un aggiornamento a 60 Hz. La frustata fa avanzare il pallone a 9,1–10,2 m/s nell’ultimo decimo. Nel campione storico la palla sale da 7 a 65 cm nel primo mezzo secondo di pressione.

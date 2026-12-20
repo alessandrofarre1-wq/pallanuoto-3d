@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HL } from '../costanti.js';
+import { coloriStamina, fasciaStamina } from '../colori-stamina.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { ONDE_VASCA, sottAcqua, tempoAcqua } from './sottacqua.js';
 import { qualitaVisiva } from './qualita.js';
@@ -225,16 +226,37 @@ export const shadow = new THREE.Mesh(new THREE.PlaneGeometry(raggioVistaPalla*3.
 shadow.rotation.x=-Math.PI/2; scene.add(shadow);
 export const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55,0.05,8,32),new THREE.MeshBasicMaterial({color:0xfacc15}));
 ring.rotation.x=Math.PI/2; scene.add(ring);
-// freccia bianca sopra la testa del giocatore controllato (come nel riferimento)
-export const freccia = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true,map:canvasTex(64,64,(x,w,h)=>{
-  x.beginPath(); x.moveTo(8,10); x.lineTo(w-8,10); x.lineTo(w/2,h-8); x.closePath();
-  x.lineJoin='round'; x.lineWidth=9; x.strokeStyle='#0b1d33'; x.stroke(); x.fillStyle='#fff'; x.fill(); })}));
-freccia.scale.set(0.5,0.5,1); freccia.renderOrder=5; scene.add(freccia);
+const bordiFreccia=coloriStamina.map(colore=>{
+  const mappa=canvasTex(64,64,ctx=>{
+    ctx.beginPath(); ctx.moveTo(12,14); ctx.lineTo(52,14); ctx.lineTo(32,51); ctx.closePath();
+    ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(21,46,57,.7)'; ctx.lineWidth=10.8; ctx.stroke();
+    ctx.strokeStyle=colore; ctx.lineWidth=8; ctx.stroke();
+    ctx.fillStyle='#f6f1e4'; ctx.fill();
+  });
+  mappa.minFilter=THREE.LinearFilter; mappa.generateMipmaps=false;
+  return mappa;
+});
+export const freccia=new THREE.Sprite(new THREE.SpriteMaterial({map:bordiFreccia[2],transparent:true,
+  depthTest:false,depthWrite:false,toneMapped:false,fog:false,sizeAttenuation:false}));
+freccia.name='freccia-selezionato'; freccia.layers.set(1); freccia.center.set(.5,.08); freccia.renderOrder=5; scene.add(freccia);
+export function aggiornaFreccia(energia) {
+  freccia.material.map=bordiFreccia[fasciaStamina(energia)];
+  // Su 18 px CSS di tela il bordo visibile (4 texel) è di 1,125 px e il filetto esterno di 0,39 px.
+  freccia.scale.setScalar(36/(innerHeight*camera.projectionMatrix.elements[5]));
+}
 // mirino sulla porta: mostra dove andrà il tiro mentre lo si carica (come nel riferimento)
-export const mirino = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true,map:canvasTex(64,64,(x,w,h)=>{
+export const miraTiro = new THREE.SpriteMaterial({depthTest:false,transparent:true,map:canvasTex(64,64,(x,w,h)=>{
   for(const [colore,spessore] of [['#0b1d33',9],['#fff',4]]){ x.strokeStyle=colore; x.lineWidth=spessore; x.lineCap='round';
     x.beginPath(); x.arc(w/2,h/2,20,0,7); x.stroke();
-    for(const [a,b,c,d] of [[w/2,3,w/2,17],[w/2,h-3,w/2,h-17],[3,h/2,17,h/2],[w-3,h/2,w-17,h/2]]){ x.beginPath(); x.moveTo(a,b); x.lineTo(c,d); x.stroke(); } } })}));
+    for(const [a,b,c,d] of [[w/2,3,w/2,17],[w/2,h-3,w/2,h-17],[3,h/2,17,h/2],[w-3,h/2,w-17,h/2]]){ x.beginPath(); x.moveTo(a,b); x.lineTo(c,d); x.stroke(); } } })});
+export const puntoRigore = new THREE.SpriteMaterial({name:'punto-rigore',transparent:true,depthTest:false,
+  depthWrite:false,toneMapped:false,fog:false,sizeAttenuation:false,map:canvasTex(64,64,ctx=>{
+    ctx.beginPath(); ctx.arc(32,32,22,0,Math.PI*2); ctx.fillStyle='#182a3a'; ctx.fill();
+    ctx.beginPath(); ctx.arc(32,32,16.5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+  })});
+export const mirino = new THREE.Sprite(miraTiro);
+mirino.name='mira-sulla-porta';
 mirino.scale.set(0.8,0.8,1); mirino.renderOrder=6; mirino.visible=false; scene.add(mirino);
 export const passMark = new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));
 passMark.rotation.x=Math.PI/2; scene.add(passMark);

@@ -150,8 +150,10 @@ export function movePlayer(p,dx,dz,sprint,dt){
     p.x=clamp(p.x,-HL-LARGHEZZA_POZZETTO,HL+LARGHEZZA_POZZETTO);
     p.z=clamp(p.z,-HW-1.6,HW-.25);
   }else{
-    p.x=clamp(p.x,-HL+.25,HL-.25);p.z=clamp(p.z,-HW+.25,HW-.25);
-    if(p.isGK&&!setteControSei(p.team)){const og=ownGoalX(p.team);p.x=p.team.dir>0?clamp(p.x,og+.3,0):clamp(p.x,0,og-.3);}
+    if(p.isGK&&!setteControSei(p.team)){
+      const og=ownGoalX(p.team);p.x=p.team.dir>0?clamp(p.x,og,0):clamp(p.x,0,og);
+    }else p.x=clamp(p.x,-HL+.25,HL-.25);
+    p.z=clamp(p.z,-HW+.25,HW-.25);
   }
   // Rotazione continua: remata rapida in verticale e curva breve da distesi, senza scatti di orientamento.
   if(p.cinqueCambio){tfx=p.cinqueCambio.altro.x-p.x;tfz=p.cinqueCambio.altro.z-p.z;}
@@ -289,7 +291,7 @@ function gkFinta(gk,zOsservata){
 // - attesa con le mani basse sull'acqua: il portiere può ancora spingersi di lato;
 // - TUFFO (o la scelta del computer): parte dopo la sua reazione (Riflessi, fiato) e porta le mani nel punto scelto alla velocità di
 //   braccio dei portieri (PARATA_PORTIERE), alzandosi dall'acqua; se parte prima che la palla lasci la mano ha intuito l'angolo e ci
-//   va con tutte e due le mani;
+//   può usare due mani su una palla meno angolata;
 // - disteso resta al massimo RA.tenuta secondi, poi ricade con le mani alte vicino al corpo: da lì non arriva più negli angoli.
 // È lo stesso gesto fisico della parata: un tentativo «riuscito» verso quel punto, con il proprio orologio anche prima del tiro, che
 // ferma solo la palla che incontra davvero. Sta prima di tempoPortieri perché tests/portiere-lettura-v106.mjs esegue il testo da lì a
@@ -302,15 +304,15 @@ export function maniBassePortiere(gk){
   const t=tuffoArcade(creaAttesaPortiere(gk,fermo(gk.x,0,gk.z),{time:tempoPortieri,basse:true}));
   gk.tentativoPortiere=t; gk.tuffoArcade=null; return t;
 }
-export function tuffaPortiere(gk,[x,y,z],{dueMani=false}={}){
+export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false}={}){
   const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:0,time:tempoPortieri,precedente}),{tuffo:true,dueMani});
+  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente}),{tuffo:true,zPartenza:gk.z});
   gk.tentativoPortiere=t; gk.tuffoArcade=t; return t;
 }
 function ricadutaPortiere(gk,t){
   const [bx,,bz]=t.bersaglio, z=gk.z+clamp(bz-gk.z,-RA.vicino,RA.vicino);
-  const r=tuffoArcade(creaTentativoPortiere(gk,fermo(bx,RA.maniAlte,z),{probabilita:1,caso:0,time:tempoPortieri,precedente:t}),
-    {tuffo:true,ricaduta:true,dueMani:true,reazione:0});
+  const r=tuffoArcade(creaTentativoPortiere(gk,fermo(bx,RA.maniAlte,z),{probabilita:1,caso:0,time:tempoPortieri,precedente:t,ricaduta:true}),
+    {tuffo:true,reazione:0});
   r.durataBraccio=Math.max(r.durataBraccio,RA.ricaduta);
   gk.tentativoPortiere=r; gk.tuffoArcade=r; if(ball.tentativoPortiere===t) ball.tentativoPortiere=r;
   return r;
@@ -326,7 +328,15 @@ function portiereSulTiro(dt){
     if(!arriva||q!==gk)q.letturaPallaPortiere=null;
     // rigore arcade: attesa a mani basse e tuffo contano il proprio tempo finché la palla non arriva
     if(p?.arcade&&p.attiva&&game.arcade?.gk===q&&!(arriva&&q===gk)){
-      avanzaTentativoPortiere(p,q,voloDi(p),tempoPortieri);if(disteso(p))ricadutaPortiere(q,p);continue;
+      const volo=voloDi(p);
+      if(p.tuffo&&!p.ricaduta&&ball.holder===game.arcade.s&&ball.state==='held'){
+        // La gambata sposta il corpo lungo la linea dopo la reazione. Il
+        // settore resta quello scelto anche se il tiratore cambia lato.
+        const u=Math.min(1,Math.max(0,(volo.flightT-p.reazione)/Math.max(.26,p.durataBraccio)));
+        const passo=Math.min(.38,Math.abs(p.bersaglio[2]-p.zPartenza)*.34)*(u*u*(3-2*u));
+        q.z=p.zPartenza+Math.sign(p.bersaglio[2]-p.zPartenza)*passo;
+      }
+      avanzaTentativoPortiere(p,q,volo,tempoPortieri);if(disteso(p))ricadutaPortiere(q,p);continue;
     }
     if(p?.attiva&&(!arriva||q!==gk)){
       concludiTentativoPortiere(p,tempoPortieri);avanzaTentativoPortiere(p,q,p.arcade?voloDi(p):ball,tempoPortieri);
@@ -348,7 +358,7 @@ function portiereSulTiro(dt){
   if(!t?.attiva||t.gid!==gk.uid||t.num!==gk.num||t.scheda!==gk.scheda||t.revisione!==ball.revisioneTiro||game.time<t.oraGioco){
     const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
     gk.letturaPallaPortiere=null;
-    t=creaAttesaPortiere(gk,ball,{time:tempoPortieri,precedente});t.revisione=ball.revisioneTiro;
+    t=creaAttesaPortiere(gk,ball,{time:tempoPortieri,precedente,portatore:ball.rigore?null:ball.shooter});t.revisione=ball.revisioneTiro;
     t.oraGioco=game.time;
     // Anche senza vedere la traiettoria il portiere ha un corpo: i tiri
     // ravvicinati possono incontrarlo prima che inizi il gesto volontario.
@@ -365,16 +375,17 @@ function portiereSulTiro(dt){
     const lettura=osservazione.lettura;
     if(!lettura)return gk;
     const precedente=t,previsione=stimaArrivoPortiere(gk,lettura),finta=gkFinta(gk,previsione.bersaglio[2]);
+    const lob=Math.hypot(lettura.vx,lettura.vz)<12&&(lettura.vy>1.3||lettura.y>1.5);
     const prob=probabilitaTentativo({riflessi:rif01(gk),stamina:gk.stamina,tempoVolo:lettura.flightT+previsione.residuo,
       distanzaTiro:ball.distTiro||6,angolo:ball.angoloTiro??1,marcato:ball.marcato||0,
       daFermo:!!ball.daFermo,dopoCambio:!!ball.dopoCambio,liberato:!!ball.liberato,
       tipoTiro:ball.tipoTiro,parataSuperiorita:PARATA_SUP,zPalla:previsione.bersaglio[2],yPalla:previsione.bersaglio[1],
-      zPrima:ball.gkZ0??gk.z,vzPrima:ball.gkVz0||0,forza:ball.shotPower??.7,lob:!!ball.lob,
+      zPrima:ball.gkZ0??gk.z,vzPrima:ball.gkVz0||0,forza:ball.shotPower??.7,lob,
       finta,schizzo:!!ball.skipped,sorpresa:ball.sorpresa||0,difficolta:gk.team.human?1:DIFF_GK(),
       rigore:!!ball.rigore,fuoriPosto:ball.gkFuoriPosto||0});
     // Il sorteggio sceglie il lato letto, mai una presa. La durata viene
     // limitata sul gesto effettivo, incluso il raccordo se legge il lato errato.
-    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,lob:!!ball.lob,
+    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,lob,consentiDueMani:!(ball.rigore&&game.arcade),
       osservazioneAssorbita:lettura.osservazioneAssorbita,
       ritardoFinta:Math.max(0,finta)*.2+(ball.deviataInPorta?.08:0)});
     t.revisione=ball.revisioneTiro;
@@ -408,11 +419,19 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
   ball.x=hit.punto[0]+n[0]*.001;ball.y=hit.punto[1]+n[1]*.001;ball.z=hit.punto[2]+n[2]*.001;
   ball.saveChecked=true;ball.afterShot=true;ball.toccoDifesa=def;ball.toccoPortiere=true;ball.ignora=gk;
   ball.raccordoVista=null;
-  ball.contattoPortiere={parte:hit.parte,t:game.time,punto:hit.punto.slice(),normale:n.slice(),velocita:v};
-  // rigore arcade: la palla presa fra le due mani del portiere che ha intuito l'angolo resta sua (RA.presaDueMani)
-  const dueMani=t.dueMani&&hit.parte==='mano'&&[t.sfere[24],t.sfere[25]].every(m=>
-    Math.hypot(m.centro[0]-ball.x,m.centro[1]-ball.y,m.centro[2]-ball.z)<=m.raggio+RAGGIO+RA.presaMargine);
-  const presa=dueMani?RA.presaDueMani:probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
+  ball.contattoPortiere={parte:hit.parte,latoMano:hit.indice===24?1:hit.indice===25?-1:0,t:game.time,punto:hit.punto.slice(),normale:n.slice(),velocita:v};
+  // Due mani effettivamente a contatto: il rigore conserva la sua probabilità di presa.
+  const altraMano=t.dueMani&&hit.parte==='mano'?(hit.indice===24?25:24):0;
+  let dueMani=false;
+  if(altraMano){
+    const a=t.sferePrima[altraMano],b=t.sfere[altraMano],u=hit.t;
+    const dx=hit.punto[0]-a.centro[0]-u*(b.centro[0]-a.centro[0]);
+    const dy=hit.punto[1]-a.centro[1]-u*(b.centro[1]-a.centro[1]);
+    const dz=hit.punto[2]-a.centro[2]-u*(b.centro[2]-a.centro[2]);
+    const r=RAGGIO+a.raggio+u*(b.raggio-a.raggio);
+    dueMani=dx*dx+dy*dy+dz*dz<=(r+1e-6)**2;
+  }
+  const presa=dueMani&&t.arcade?RA.presaDueMani:probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
   if(presa>0&&rnd()<presa){
     ball.parataDaRegistrare={att,portiere:gk,dettaglio:dueMani?'a due mani!':undefined};
     ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};giveBall(gk);if(ball.contattoPortiere)ball.contattoPortiere.dueMani=dueMani;

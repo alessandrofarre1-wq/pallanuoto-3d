@@ -4,11 +4,11 @@ const $=id=>document.getElementById(id);
 const DETTAGLI={
   tiro:{ titolo:'Tiro', righe:{
     touch:['Per passare durante una finta, mira con la levetta e fai scivolare il pollice da TIRO a PASSA. Sollevalo su PASSA.','Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
-      'Rigore: la levetta muove il mirino, rilascia TIRO con l’anello stretto. In porta TIRO diventa TUFFO.'],
+      'Rigore: la levetta sposta il punto bianco. Rilascia TIRO su PRONTO. In porta TIRO diventa TUFFO.'],
     tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.',
-      'Rigore: le frecce muovono il mirino, rilascia Spazio o K con l’anello stretto. In porta è il tuffo.'],
+      'Rigore: le frecce spostano il punto bianco. Rilascia Spazio o K su PRONTO. In porta è il tuffo.'],
     pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.',
-      'Rigore: la levetta muove il mirino, rilascia X con l’anello stretto. In porta X è il tuffo.'],
+      'Rigore: la levetta sposta il punto bianco. Rilascia X su PRONTO. In porta X è il tuffo.'],
     tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
       'Mira sul lato che il portiere sta lasciando. Da vicino, se tiene una mano alta, puoi cercare il varco sotto il braccio.',
       'Per spezzare il ritmo, rilascia il tasto del tiro mentre il braccio rientra dalla finta.',

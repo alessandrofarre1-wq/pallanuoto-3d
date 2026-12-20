@@ -1,6 +1,7 @@
 // Corpo dei giocatori: modello con scheletro mosso interamente da noi, osso per osso (nessuna animazione registrata).
 // pose.js decide dove stanno le giunture (bacino, petto, spalle, gomiti, mani, ginocchia, piedi); qui le si applica
 // alle ossa di un modello qualsiasi descritto in modelli/*.js, e si aggiungono le gambe a bicicletta.
+import { raggioVistaPalla } from './dimensioni-palla.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaConScheletro } from 'three/addons/utils/SkeletonUtils.js';
@@ -283,7 +284,7 @@ const _spallaVera=new THREE.Vector3(),_gomitoVero=new THREE.Vector3(),_manoVera=
 // resta più disteso di quanto chiederebbe la posa. Con 1 la distanza spalla-mano recupera il 42% di quanto manca al braccio teso,
 // quindi il gomito si apre e le braccia girano larghe e morbide; il braccio che tira e la bracciata del crawl lo usano poco.
 export const BRACCIO_MORBIDO=0.42;
-function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_FLEX,morbido=0,dt=0,rigore=false){
+function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_FLEX,morbido=0,dt=0,rigore=false,angoloFisso){
   const B=C.bracci[lato];
   brac.getWorldPosition(_spallaVera);C.radice.getWorldScale(_scalaCorpo);
   const l1=B.lunghezzaSu*_scalaCorpo.x,l2=B.lunghezzaGiu*_scalaCorpo.x;
@@ -322,6 +323,7 @@ function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_F
       ang=verso>=0?limite:-limite;
     }
     if(prec!==undefined&&dt>0){ const m=velocita*dt; ang=Math.max(prec-m,Math.min(prec+m,ang)); } }
+  if(angoloFisso!==undefined)ang=angoloFisso;
   B.angolo=ang;
   _hw.copy(_cg).applyAxisAngle(giu,ang*0.5); allinea(avam,B.avam.a,B.avam.r,giu,_hw);
   // mano: palmo ruotato dell'angolo intero (l'altra metà la fa il polso); dita appena piegate verso il palmo (mano a coppa)
@@ -336,8 +338,8 @@ const polsoCinque=new THREE.Vector3(), superficieCinque=new THREE.Vector3(), ass
 const normaleCinque=new THREE.Vector3(), spallaCinque=new THREE.Vector3();
 const riposoCinque=[0,1,2].map(()=>new THREE.Quaternion());
 const LATO_TUFFO=new THREE.Vector3(0,0,1);
-const origineCinque=[0,0,0], versoCinque=[0,0,0], gomitoCinque=[0,0,0], palmoCinque=[0,0,0];
-const dirCinque=(da,a,out)=>out.fromArray(a).normalize();
+const origineBraccio=[0,0,0], versoCinque=[0,0,0], gomitoCinque=[0,0,0], palmoCinque=[0,0,0];
+const direzioneInMondo=(da,a,out)=>out.fromArray(a).normalize();
 export function incontraPalmoCambio(R,p,stato,peso,dt){
   if(peso<=0)return;
   const C=R.corpo,O=C.ossa,lato=stato.mano,s=lato>0?'D':'S', B=C.bracci[lato],presa=C.prese[s];
@@ -369,10 +371,57 @@ export function incontraPalmoCambio(R,p,stato,peso,dt){
   gomitoCinque[0]=-.16*p.fx-.42*lato*p.fz;gomitoCinque[1]=-.62;gomitoCinque[2]=-.16*p.fz+.42*lato*p.fx;
   superficieCinque.copy(normaleCinque).applyQuaternion(_qa.copy(R.g.quaternion).invert()).toArray(palmoCinque);
   const torsioneRemata=B.angolo;
-  braccio(C,brac,avam,mano,origineCinque,gomitoCinque,versoCinque,palmoCinque,lato,dirCinque,0,0,dt);
+  braccio(C,brac,avam,mano,origineBraccio,gomitoCinque,versoCinque,palmoCinque,lato,direzioneInMondo,0,0,dt);
   B.angolo=torsioneRemata;
   allinea(mano,B.mano.a,B.mano.r,asseCinque,normaleCinque);
   brac.quaternion.slerp(riposoCinque[0],1-peso);avam.quaternion.slerp(riposoCinque[1],1-peso);mano.quaternion.slerp(riposoCinque[2],1-peso);
+}
+
+const versoPallaParata=new THREE.Vector3();
+const superficieParata=new THREE.Vector3(),polsoParata=new THREE.Vector3(),spallaParata=new THREE.Vector3();
+const flessioneParata=new THREE.Vector3(),orientamentoParata=new THREE.Quaternion();
+const metaParata=[0,0,0],gomitoParata=[0,0,0];
+
+// hR/hL è il centro del volume di contatto della mano. Nella maglia il punto
+// corrispondente si trova sul palmo, alcuni centimetri oltre il polso. Per
+// arrivarci conserva angolo del polso, lunghezze e lato di piega del gomito.
+function portaPalmoSullaSagoma(R,T,lato){
+  const C=R.corpo,s=lato===1?'D':'S',suffix=lato===1?'R':'L',presa=C.prese[s],t=T.parataSagoma;
+  if(!presa)return;
+  const O=C.ossa,B=C.bracci[lato],mano=O['mano'+s],avam=O['avam'+s],brac=O['brac'+s];
+  presa.getWorldPosition(superficieParata);
+  mano.getWorldPosition(polsoParata);mano.getWorldQuaternion(orientamentoParata);
+  brac.getWorldPosition(spallaParata);avam.getWorldPosition(flessioneParata).sub(spallaParata).toArray(gomitoParata);
+  C.radice.getWorldScale(_scalaCorpo);
+  const portata=(B.lunghezzaSu+B.lunghezzaGiu)*_scalaCorpo.x;
+  const sfera=t.sfere[lato===1?24:25],bersaglio=flessioneParata.fromArray(sfera.centro);
+  if(T.puntoPallaParata){
+    // La collisione è tra due volumi. La pelle va sul bordo che incontra
+    // la sfera: metterla al centro del volume lascerebbe aria nel replay.
+    const direzione=versoPallaParata.fromArray(T.puntoPallaParata).sub(bersaglio);
+    const d=direzione.length(),vicino=THREE.MathUtils.smoothstep(.70-d,0,.44);
+    if(d>0&&vicino>0){
+      const superficie=Math.min(sfera.raggio,Math.max(0,d-raggioVistaPalla+.003));
+      bersaglio.addScaledVector(direzione,vicino*superficie/d);
+    }
+  }
+  const peso=T.chiusuraPortiere??1;
+  polsoParata.addScaledVector(bersaglio.sub(superficieParata),peso).sub(spallaParata);
+  // Il braccio del GLB è più corto della catena nominale. Per il pallone
+  // laterale la spinta delle gambe porta anche busto e spalla verso la mano:
+  // le ossa non crescono e il braccio d'appoggio viene risolto subito dopo.
+  const distanza=polsoParata.length();
+  if(!t.dueMani&&t.latoMano===lato&&distanza>portata-.001){
+    const u=THREE.MathUtils.smoothstep(t.progresso,0,.65)*peso;
+    const slancio=Math.min(.32,distanza-portata+.001)*u;
+    bersaglio.copy(polsoParata).multiplyScalar(slancio/distanza);
+    R.g.position.add(bersaglio);R.g.updateWorldMatrix(true,false);
+    polsoParata.sub(bersaglio);
+  }
+  polsoParata.multiplyScalar(.59/portata).toArray(metaParata);
+  braccio(C,brac,avam,mano,origineBraccio,gomitoParata,metaParata,T['n'+suffix],lato,direzioneInMondo,T['polso'+suffix],0,0,false,B.angolo);
+  mano.parent.getWorldQuaternion(_qp);
+  mano.quaternion.copy(_qp.invert()).multiply(orientamentoParata);
 }
 
 // J = giunture (smussate) nel sistema del giocatore: x avanti, y su, z a destra.
@@ -476,6 +525,10 @@ export function muoviCorpo(R,J,T,dt){
   // --- braccia: gomito e mano dove li mette pose.js; gomito che si piega come un cardine, avambraccio e polso che ruotano ---
   braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dt,T.gestoRigore&&!T.manoS);
   braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dt,T.gestoRigore&&T.manoS);
+  if(T.parataSagoma){
+    const lato=T.parataSagoma.latoMano||1;
+    portaPalmoSullaSagoma(R,T,lato);portaPalmoSullaSagoma(R,T,-lato);
+  }
   // --- testa alta e ferma, che guarda avanti: sia da fermi sia in nuotata ---
   // v0.55: la testa può girarsi rispetto al corpo (T.testaGiro, rad attorno alla verticale, smussato in pose.js): per esempio verso
   // la porta mentre si protegge la palla (Ale: «l'attaccante non può guardare il difensore in faccia con il braccio teso indietro»)

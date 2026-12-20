@@ -5,7 +5,7 @@
 // 4. Il computer tira sempre con un movimento continuo.
 // Uso: node tests/rigore-v084.mjs [--no-build] [--dist=cartella] [--foto]   (--foto salva due immagini in docs/immagini/, dalla v0.88 v088-rigore-*.png)
 import { chromium } from 'playwright';
-import { quotaGalleggiamentoVistaPalla } from '../src/grafica/dimensioni-palla.js';
+import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
 import { build, preview } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,16 +86,22 @@ prova(cpu.tiro && !cpu.controfallo, `il rigore del computer parte con un movimen
 
 // Traccia sul modello davvero disegnato. Nelle serie la carica continua ad
 // avanzare anche a cronometro fermo; in partita la stessa presa è speculare.
-for(const mano of ['D','S'])for(const dir of [1,-1]){
-  const umano=dir===1;
-  const r=await pg.evaluate(({mano,dir,umano,quotaAcqua})=>{
+const casiGesto=[
+  {mano:'D',dir:1,modo:'mirino',tenuta:64},{mano:'S',dir:1,modo:'mirino',tenuta:64},
+  {mano:'D',dir:-1,modo:'CPU',tenuta:0},{mano:'S',dir:-1,modo:'CPU',tenuta:0},
+  {mano:'S',dir:-1,modo:'tocco breve',tenuta:4},{mano:'D',dir:1,modo:'portiere umano',tenuta:0}
+];
+for(const caso of casiGesto){
+  const {mano,dir,modo}=caso;
+  const r=await pg.evaluate(({mano,dir,modo,tenuta,quotaAcqua,raggio})=>{
     const H=window.__pallanuoto, t=H.teams[0], o=H.teams[1];
+    const umano=modo==='mirino'||modo==='tocco breve',portiereUmano=modo==='portiere umano';
     const p=t.players.find(q=>q.mano===mano&&!q.isGK)||t.players[4];
     const manoPrecedente=p.mano, versoPrecedente=t.dir;
     H.replay.interrompiReplay();
-    Object.assign(H.game,{state:'play',after:null,penalty:null,arcade:null,rigoriFinali:null,autoplay:!umano});
+    Object.assign(H.game,{state:'play',after:null,penalty:null,arcade:null,rigoriFinali:null,autoplay:!umano&&!portiereUmano});
     for(const q of H.allPlayers)Object.assign(q,{act:null,excluded:false,charging:false,chargeT:0});
-    t.human=umano;o.human=false;t.dir=dir;o.dir=-dir;p.mano=mano;
+    t.human=umano;o.human=portiereUmano;t.dir=dir;o.dir=-dir;p.mano=mano;
     H.ball.raccordoPresa={x:p.x+2,y:.8,z:p.z+1,t:H.game.time};p.autoBattutaT=H.game.time;
     H.regole.setupPenalty(t,p);
     const nuovaPresa=H.ball.raccordoPresa===null&&p.autoBattutaT===null;window.__salta(30);
@@ -110,15 +116,16 @@ for(const mano of ['D','S'])for(const dir of [1,-1]){
       const h=polso.getWorldPosition(v).clone(), ang=spalla.clone().sub(gomito).angleTo(h.clone().sub(gomito))*180/Math.PI;
       const b=p.ballVistaW, centro=os.testa.getWorldPosition(v).clone();
       const presa=p.mesh.corpo.prese[mano].getWorldPosition(v).clone();
-      return {p:b?.slice(),visiva:b?H.ball3d.position.distanceTo(v.set(b[0],Math.max(b[1],quotaAcqua),b[2])):0,mano:h.toArray(),q:q.toArray(),pron:braccio.angolo,palma:[palma.x*dir,palma.y],
+      return {corpo:p.mesh.g.position.toArray(),p:b?.slice(),visiva:b?H.ball3d.position.distanceTo(v.set(b[0],Math.max(b[1],quotaAcqua),b[2])):0,mano:h.toArray(),q:q.toArray(),pron:braccio.angolo,palma:[palma.x*dir,palma.y],
         apertura:ang,sopra:b?presa.y-b[1]:null,
         distanzaPalla:b?Math.hypot(presa.x-b[0],presa.y-b[1],presa.z-b[2]):null,
+        distanzaLaterale:b?Math.hypot(presa.x-b[0],presa.z-b[2]):null,
         sopraTesta:b?b[1]-centro.y:null,dietroTesta:b?(centro.x-b[0])*dir:null,tw:Math.atan2(sx.x*dir,sx.z*dir)};
     }
     const attesa=misura(), dopo=[];let partita=false;
     if(umano)tasto('keydown');
     for(let i=0;i<180;i++){
-      if(umano&&i===64)tasto('keyup');
+      if(umano&&i===tenuta)tasto('keyup');
       window.__salta(1);
       if(H.ball.holder!==p){
         if(!dopo.length)partita=H.ball.shooter===p&&H.ball.kind==='shot';
@@ -127,10 +134,11 @@ for(const mano of ['D','S'])for(const dir of [1,-1]){
     }
     p.mano=manoPrecedente;t.dir=versoPrecedente;o.dir=-versoPrecedente;
     const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
-    let polsoMax=0,spalleMax=0,minTratto=Infinity,pronazioneMax=0;
+    let polsoMax=0,spalleMax=0,minTratto=Infinity,pronazioneMax=0,passoCorpoMax=0;
     const sequenza=[attesa,...traccia,...dopo];
     for(let j=1;j<sequenza.length;j++){
       const a=sequenza[j-1],b=sequenza[j];
+      passoCorpoMax=Math.max(passoCorpoMax,dist(a.corpo,b.corpo));
       pronazioneMax=Math.max(pronazioneMax,Math.abs(b.pron-a.pron)*180/Math.PI);
       const dot=Math.abs(a.q.reduce((sum,v,k)=>sum+v*b.q[k],0));
       polsoMax=Math.max(polsoMax,2*Math.acos(Math.min(1,dot))*180/Math.PI);
@@ -142,17 +150,31 @@ for(const mano of ['D','S'])for(const dir of [1,-1]){
     const ultimo=traccia.at(-1), indice=traccia.indexOf(apice), inizio=traccia.findIndex(f=>f.p[1]>.15);
     const velocita=(primo,fine)=>{let metri=0;for(let i=primo+1;i<=fine;i++)metri+=dist(traccia[i].p,traccia[i-1].p);
       return fine>primo?metri*60/(fine-primo):0;};
-    return {partita,nuovaPresa,scartoVista:Math.max(...traccia.map(f=>f.visiva)),frames:traccia.length,nome:p.name,polsoMax,spalleMax,minTratto,pronazioneMax,attesa,
+    const finePesca=traccia.indexOf(sotto),acqua=[attesa,...traccia.slice(0,finePesca+1)];
+    const diFianco=acqua.filter(f=>Math.abs(f.sopra)<raggio*.45);
+    const ultimoDecimo=traccia.slice(-7);
+    const passoGomito=Math.max(...ultimoDecimo.slice(1).map((f,i)=>Math.abs(f.apertura-ultimoDecimo[i].apertura)));
+    const armamento=carichi.filter(f=>f.sopraTesta>.10);
+    return {partita,nuovaPresa,
+      passoCorpoMax,centroFermo:Math.max(...acqua.map(f=>dist(f.p,attesa.p))),
+      minimoPalmo:Math.min(attesa.distanzaPalla,...traccia.map(f=>f.distanzaPalla)),
+      maxSullAcqua:Math.max(...acqua.map(f=>f.distanzaPalla)),
+      fianco:diFianco.length?Math.max(...diFianco.map(f=>f.distanzaLaterale)):null,
+      gomitoArmato:armamento.length?Math.min(...armamento.map(f=>f.apertura)):null,
+      gomitoPrima:ultimoDecimo[0]?.apertura,gomitoDistacco:ultimo?.apertura,passoGomito,
+      scartoVista:Math.max(...traccia.map(f=>f.visiva)),frames:traccia.length,nome:p.name,polsoMax,spalleMax,minTratto,pronazioneMax,attesa,
       distanzaPresa:Math.max(...traccia.map(f=>f.distanzaPalla),attesa.distanzaPalla),
       quotaRaccolta:sotto?.p[1], sopraTesta:apice?.sopraTesta,dietroTesta:apice?.dietroTesta,
       velocitaRaccolta:velocita(Math.max(0,inizio),indice),velocitaFrusta:velocita(traccia.length-7,traccia.length-1),
       versoPorta:ultimo?.palma[0],accompagna:dopo[3]?(dopo[3].mano[0]-ultimo.mano[0])*dir:0};
-  },{mano,dir,umano,quotaAcqua:quotaGalleggiamentoVistaPalla});
+  },{...caso,quotaAcqua:quotaGalleggiamentoVistaPalla,raggio:raggioVistaPalla});
   const n=x=>Number.isFinite(x)?x.toFixed(2):'assente';
   prova(r.partita&&r.nuovaPresa&&r.scartoVista<.003&&r.frames>=15&&r.minTratto>.002&&r.polsoMax<23&&r.spalleMax<6&&r.pronazioneMax<6
     &&r.attesa.apertura>140&&r.attesa.apertura<177&&Math.abs(r.attesa.tw)<.27&&r.attesa.palma[1]<-.55&&r.attesa.sopra>.025&&r.attesa.p[1]<.14
+    &&r.passoCorpoMax<.065&&r.minimoPalmo>=raggioVistaPalla-.018&&r.maxSullAcqua<=raggioVistaPalla+.025&&r.fianco>=raggioVistaPalla-.022&&r.centroFermo<.04
+    &&r.passoGomito<22&&r.gomitoArmato!==null&&r.gomitoDistacco>140&&r.gomitoDistacco-r.gomitoArmato>12&&r.gomitoDistacco-r.gomitoPrima>6
     &&r.quotaRaccolta<.28&&r.distanzaPresa<.20&&r.sopraTesta>.19&&r.dietroTesta>.10&&r.velocitaFrusta>r.velocitaRaccolta*1.25&&r.versoPorta>.18&&r.accompagna>.007,
-    `rigore ${umano?'manuale':'CPU'} ${r.nome}, ${mano} verso ${dir}. Attesa gomito ${n(r.attesa.apertura)}°, spalle ${n(r.attesa.tw*180/Math.PI)}°, palmo verticale ${n(r.attesa.palma[1])}, ${n(r.attesa.sopra*100)} cm sopra la palla; raccolta da sotto a quota ${n(r.quotaRaccolta)} m (distanza massima di presa ${n(r.distanzaPresa)} m). Carica ${n(r.sopraTesta)} m sopra e ${n(r.dietroTesta)} m dietro il centro della testa. Velocità raccolta/frusta ${n(r.velocitaRaccolta)}/${n(r.velocitaFrusta)} m/s, palmo verso porta ${n(r.versoPorta)}, accompagnamento avanti ${n(r.accompagna*100)} cm. In 100 ms mano ≥${n(r.minTratto*100)} cm; balzi polso/pronazione/spalle ${n(r.polsoMax)}°/${n(r.pronazioneMax)}°/${n(r.spalleMax)}° per frame.`);
+    `rigore ${modo} ${r.nome}, ${mano} verso ${dir}. Attesa gomito ${n(r.attesa.apertura)}°, spalle ${n(r.attesa.tw*180/Math.PI)}°, palmo verticale ${n(r.attesa.palma[1])}, ${n(r.attesa.sopra*100)} cm sopra la palla; raccolta da sotto a quota ${n(r.quotaRaccolta)} m (palmo a ${n(100*r.minimoPalmo)}–${n(100*r.distanzaPresa)} cm; passaggio laterale ${n(100*r.fianco)} cm; centro in acqua si muove di ${n(100*r.centroFermo)} cm). Gomito in carica ${n(r.gomitoArmato)}°, 100 ms prima ${n(r.gomitoPrima)}°, al distacco ${n(r.gomitoDistacco)}° (massimo ${n(r.passoGomito)}° per frame). Carica ${n(r.sopraTesta)} m sopra e ${n(r.dietroTesta)} m dietro il centro della testa. Velocità raccolta/frusta ${n(r.velocitaRaccolta)}/${n(r.velocitaFrusta)} m/s, palmo verso porta ${n(r.versoPorta)}, accompagnamento avanti ${n(r.accompagna*100)} cm. In 100 ms mano ≥${n(r.minTratto*100)} cm, passo massimo del corpo ${n(r.passoCorpoMax*100)} cm/frame; balzi polso/pronazione/spalle ${n(r.polsoMax)}°/${n(r.pronazioneMax)}°/${n(r.spalleMax)}° per frame.`);
 }
 // Un tocco breve appena prima del limite deve finire la raccolta anche se
 // l'orologio è fermo nella serie. La scadenza senza comando resta a 7 s.

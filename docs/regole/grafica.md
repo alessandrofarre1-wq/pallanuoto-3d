@@ -7,6 +7,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni; viso con i denti del pacchetto v12 dalla v1.04), colorato per squadra; aspetto dal database (pelle,
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera; numero sulla cuffia; niente loghi o stemmi.
+- In partita il numero identifica l'atleta sulla calotta. Solo l'atleta controllato ha una piccola freccia avorio sopra la testa. Il bordo sottile indica la stamina. La freccia scompare nelle riprese del gol e durante la mira del rigore arcade.
 - Acqua unica disegnata, colori sott’acqua per profondità, contatti e scie dal movimento vero; qualità automatica che abbassa e recupera la risoluzione; riflesso della scena completa in Alta sui dispositivi senza touch. Arena con sedute, pensilina, corrimani, panchine e ufficiali, porte con pontoni/giunti e rete. Strutture in una mesh fusa e atlante 1024². Finiture v0.96 per tessera: acciaio, griglia, sedute, cimasa, pavimento, cemento e tessuti rispondono diversamente alla luce. Il solo intervento sui materiali conserva esattamente geometria, normali e UV; pubblico e arbitro aggiunti sotto sono una successiva richiesta di Ale.
 - Piscina senza luogo v1.14 (Ale, 9/12: «gli striscioni vanno resi anonimi dal punto di vista geografico. Quella piscina non è un
   luogo»): nessun nome di città o località sugli striscioni (`arena.js`, `cartelloni`: «MILANO» → «FAIR PLAY»). I dintorni restano
@@ -56,7 +57,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 - La luce riflessa viene precalcolata da un cielo all’aperto con bordo, tribuna e vasca. Pelle bagnata, cuffia/costume in tessuto e paraorecchie hanno risposte distinte nella stessa maglia. Le cuciture della cuffia sfumano con la distanza.
 - Superficie e materiali immersi condividono le due onde lunghe. L’assorbimento dipende da profondità e angolo di vista, le caustiche sono proiettate e filtrate. Le scie hanno fronti irregolari, spezzati e meno opachi, filtrati per pixel. Su mobile il riflesso radente del bordo è analitico, mentre il riflesso della scena completa si attiva in Alta sui dispositivi senza touch.
-- Le ceramiche hanno moduli da 25 cm e linee con terminali a T nello stesso materiale del fondo. La gomma del pallone conserva colore e diametro, con grana e solchi nella mappa RGBA esistente.
+- Le ceramiche hanno moduli da 25 cm e linee con terminali a T nello stesso materiale del fondo. Il pallone regolamentare ha pannelli giallo limone con fasce carminio, grana e solchi nella mappa RGBA della gomma.
 - Arena con pietra, sedute e pannelli riveduti, ombre statiche dalla geometria delle strutture in una maschera 512×256 e ombra della pensilina per vertice. Le reti cedono al centro con nodi e filo intrecciato, conservando l’apertura regolamentare.
 - Il cielo dipinto occupa la fascia libera dell’atlante dei dintorni, con nubi e foschia continue sul giro completo. Versanti, palme, mare e scogli hanno più profondità pittorica. La geometria dei dintorni resta identica.
 - Validazione e confronti della stessa azione in `docs/verifiche/v125/`. Le misure Chromium dei limiti grafici non sostituiscono la misura degli FPS su iPhone.

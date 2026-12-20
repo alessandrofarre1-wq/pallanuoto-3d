@@ -1,17 +1,17 @@
 // RIGORE ARCADE (v1.18, spunto H). Ale: «Per il rigore devi cambiare inquadratura e far vedere solo la porta. Se sono in difesa devo
 // controllare il portiere e se sono in attacco il tiratore. Devo usare i comandi per indicare al portiere dove parare e al tiratore dove
 // tirare. Creiamo una versione arcade in cui bisogna fare qualcosa per essere precisi e segnare o parare. Poi una volta effettuato il tiro
-// la visuale torna ad essere quella normale.» Deciso il 7/12: mirino che si stringe con TIRO al momento giusto, sempre (anche nella serie
+// la visuale torna ad essere quella normale.» Il punto bianco indica dove mirare; il tempo di rilascio determina la precisione (anche nella serie
 // finale dei tornei), e quando tocca parare Ale comanda il portiere (dove e quando si tuffa). Il 10/12 sul portiere: «studia meglio la
 // posizione tra mani basse e alte, è una questione di riflessi [...] può parare basso o alto, sopra la testa o negli angoli; la maggior
 // parte delle volte si tira negli angoli bassi o alti, ma se il portiere intuisce l'angolo potrebbe parare anche a due mani».
 //
 // Vale in ogni rigore in cui c'è la squadra di Ale (non nelle partite del computer da solo, che restano come prima). Numeri in
 // RIGORE_ARCADE; il gesto del portiere è in fisica.js (maniBassePortiere, tuffaPortiere).
-// - Tira Ale: la levetta muove il mirino sulla porta; tenendo TIRO l'anello si stringe fino alla carica piena (PRONTO), poi si
-//   riallarga; al rilascio la palla va in un punto a caso dentro l'anello. Tenere oltre RIGORE_TIRO.fermo dalla carica piena resta
+// - Tira Ale: la levetta muove un punto sulla porta; tenendo TIRO il margine di errore diminuisce fino alla carica piena (PRONTO), poi si
+//   riallarga; il tiro può discostarsi dal punto scelto entro questo raggio. Tenere oltre RIGORE_TIRO.fermo dalla carica piena resta
 //   controfallo. Il portiere del computer aspetta con le mani basse, intuisce (o no) lato e altezza e parte quando la carica è quasi
-//   piena: chi rilascia prima lo sorprende, ma con l'anello più largo.
+//   piena: chi rilascia prima lo sorprende, ma con maggiore imprecisione.
 // - Para Ale: la levetta sceglie il punto, TIRO (TUFFO) fa partire il portiere. Il tiratore del computer tira quasi sempre negli angoli,
 //   aspetta, carica e rilascia; se vede il portiere partire molto prima cambia lato.
 // L'inquadratura sulla porta (grafica/render.js) dura finché la palla parte; il resto (rete, parata, rimbalzo) è quello di sempre.
@@ -28,7 +28,7 @@ export const arcadeAttivo=s=>!game.autoplay&&!!(s?.team?.human||s&&other(s.team)
 const tra=a=>a[0]+rnd()*(a[1]-a[0]);
 const riflessi=gk=>clamp((pesata(gk.s?.rif??70)-40)/59,0,1);
 
-// Raggio dell'anello (m) dopo t secondi di TIRO tenuto: si stringe fino alla carica piena, poi si riallarga fino al controfallo.
+// Raggio di dispersione del tiro (m) dopo t secondi di TIRO tenuto: si stringe fino alla carica piena, poi si riallarga fino al controfallo.
 export function raggioAnello(p,t){
   const pre=p?.s?.pre??75, fiato=clamp(p?.stamina??1,0,1);
   const min=RA.minimo*(1+Math.max(0,90-pre)/30*RA.precisione)*(1+(1-fiato)*RA.stanchezza);
@@ -56,14 +56,12 @@ function pianoPortiere(gk){
     lato:rnd()<RA.intuitoLato[0]+(RA.intuitoLato[1]-RA.intuitoLato[0])*rif,
     altezza:rnd()<RA.intuitoAltezza[0]+(RA.intuitoAltezza[1]-RA.intuitoAltezza[0])*rif };
 }
-// dove va il portiere del computer, data la mira vera di Ale: lato e altezza giusti o sbagliati secondo il suo piano
-function sceltaPortiere(P,m){
-  if(P.centro) return { z:0, y:RA.maniAlte };
-  const centrale=Math.abs(m.z)<RA.mezzaZ[0], alto=(m.y>=0.47)===P.altezza, verso=(a,b)=>a+(b-a)*RA.letturaPunto;
-  const y=alto?RA.angoloAlto[0]+0.06:RA.angoloBasso[1]-0.04;
-  // ha intuito: va verso il punto vero (lato, e altezza se l'ha indovinata); altrimenti nell'angolo opposto
-  if(P.lato) return { z:centrale?m.z*0.5:Math.sign(m.z)*verso(1.1,Math.abs(m.z)), y:(m.y>=0.47)===alto?verso(y,m.y):y };
-  return { z:(centrale?P.latoCaso:-Math.sign(m.z))*1.1, y };
+// Il tiratore suggerisce un settore durante la carica. Il portiere sceglie
+// un lato e un'altezza senza ricevere la posizione precisa del mirino.
+function sceltaPortiere(P,indizio){
+  if(P.centro)return {z:0,y:RA.maniAlte};
+  const {lato}=indizio,alto=indizio.alto===P.altezza;
+  return {z:(P.lato?lato:lato?-lato:P.latoCaso)*1.12,y:alto?.70:.24};
 }
 
 function avvia(s){
@@ -71,7 +69,7 @@ function avvia(s){
   game.arcade={ s, gk, ruolo, fase:'mira', mira:{z:0,y:0.45}, tenuto:0, tuffoT:null, lancioT:null, ctrlPrima:ctrl,
     tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, cambioLato:false, dueMani:false };
   gk.portiereManuale=true; maniBassePortiere(gk);
-  if(ruolo==='tiro'){ setCtrl(s); annuncia('avviso','Rigore: muovi il mirino e tieni TIRO',{p:s,dettaglio:'rilascia quando l’anello è più stretto',durata:2.4}); }
+  if(ruolo==='tiro'){ setCtrl(s); annuncia('avviso','Rigore: muovi il mirino e tieni TIRO',{p:s,dettaglio:'rilascia quando leggi PRONTO',durata:2.4}); }
   else { setCtrl(gk); annuncia('avviso','Para il rigore: scegli il punto, TUFFO al tiro',{p:gk,dettaglio:'presto ricadi, tardi non arrivi',durata:2.4}); }
 }
 export function chiudiArcade(){ chiudi(); }
@@ -91,11 +89,15 @@ export function seguiArcade(){
       B.fase='volo'; B.lancioT=game.time;
       // al tiro la regia torna quella di sempre; il portiere di Ale torna a muoversi da solo, il controllo al giocatore di prima
       if(B.ruolo==='parata'&&B.ctrlPrima&&!B.ctrlPrima.excluded) setCtrl(B.ctrlPrima);
-      // il portiere del computer sorpreso dal tiro: si tuffa solo vedendo partire la palla, con una mano e leggendo male
-      if(B.ruolo==='tiro'&&B.tuffoT==null){ const p=B.rilascio?.punto||B.mira, e=1-0.5*riflessi(B.gk);
-        tuffa(B,{ z:p.z+(rnd()-0.5)*0.6*e, y:p.y+(rnd()-0.5)*0.3*e },false); }
+      // Se il tiratore lo sorprende, il portiere acquisisce la palla con
+      // le stesse due osservazioni visibili di un tiro in azione.
+      if(B.ruolo==='tiro'&&B.tuffoT==null)B.gk.portiereManuale=false;
     } else if(!game.penalty||ball.holder!==B.s&&!B.s.act) chiudi();
   } else if(B?.fase==='volo'){
+    const letto=B.gk.tentativoPortiere;
+    if(B.ruolo==='tiro'&&B.tuffoT==null&&letto?.attiva&&!letto.arcade&&!letto.inAttesaLettura){
+      B.tuffoT=game.time;B.dueMani=letto.dueMani;
+    }
     if(B.ruolo==='parata'&&B.tuffoT==null&&pressed('shoot')) tuffa(B,B.mira,false);      // tuffo in ritardo: una mano, si prova lo stesso
     if(!(ball.state==='flight'&&(ball.kind==='shot'||ball.kind==='rebound'))||game.time-B.lancioT>1.5) chiudi();
   }
@@ -106,11 +108,11 @@ export function rigoreArcade(s){
   if(game.arcade?.s!==s){ chiudi(); avvia(s); }
   return game.arcade.fase==='mira';
 }
-// tuffo verso il punto: partito prima che la palla lasci la mano del tiratore ha intuito l'angolo e ci va con due mani
-function tuffa(A,m,dueMani){
-  const gk=A.gk; A.tuffoT=game.time; A.dueMani=dueMani; A.tuffoPunto={z:m.z,y:m.y};
+// Il tuffo ben preparato permette la seconda mano soltanto se può raggiungere il pallone.
+function tuffa(A,m,consentiDueMani){
+  const gk=A.gk; A.tuffoT=game.time; A.tuffoPunto={z:m.z,y:m.y};
   // il punto sta sul piano del portiere, poco davanti a lui (come la lettura del tiro)
-  tuffaPortiere(gk,[gk.x-A.s.team.dir*0.35,m.y,m.z],{dueMani});
+  A.dueMani=tuffaPortiere(gk,[gk.x-A.s.team.dir*0.35,m.y,m.z],{dueMani:consentiDueMani}).dueMani;
 }
 function tira(A,s,m=A.mira){
   const r=raggioAnello(s,A.tenuto), punto=puntoNellAnello(m,r), pw=clamp(s.chargeT/CARICA,0.5,1);
@@ -141,7 +143,10 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
     if(!s.act){
       if(inp.shoot){ s.charging=true; s.chargeT=Math.min(CARICA,s.chargeT+dt); A.tenuto+=dt; }
       // il portiere del computer parte quando la carica è quasi piena (A.portiere.anticipo s prima)
-      if(A.tuffoT==null&&s.charging&&A.tenuto>=CARICA-A.portiere.anticipo) tuffa(A,sceltaPortiere(A.portiere,A.mira),true);
+      if(!A.indizio&&s.charging&&A.tenuto>=.24){
+        A.indizio={lato:Math.abs(A.mira.z)<RA.mezzaZ[0]?0:Math.sign(A.mira.z),alto:A.mira.y>=.47};
+      }
+      if(A.tuffoT==null&&A.indizio&&A.tenuto>=CARICA-A.portiere.anticipo)tuffa(A,sceltaPortiere(A.portiere,A.indizio),true);
       if(s.charging&&inp.shoot&&A.tenuto>CARICA+RIGORE_TIRO.fermo) return 'controfallo';
       if(s.charging&&released('shoot')){ tira(A,s); return null; }
       if(scaduto==='tira'&&game.penT>7){ tira(A,s); return null; }

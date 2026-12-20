@@ -1,6 +1,8 @@
-## v1.43 — Fine dei 28 secondi senza tiro
+## v1.43 — Rigori, portieri e fine dei 28 secondi
 
-Nella PR #125, sulla base della #124, l'attacco può lasciare la palla sul posto o giocarla nell'angolo opposto alla concentrazione dei difensori. Lo scarico usa il normale comando PASSA. In `scadenza-possesso.js` raccolta e battuta sono due momenti distinti. Entrambi gli orologi ripartono alla conclusione dell'autobattuta o al distacco del passaggio. Le prove passano da `npm run rimesse` e `npm run azione`. [Prove sui 28 secondi](verifiche/v143/fine-possesso.md) · [Altre correzioni della PR](verifiche/v143/stato-consegna.md)
+La PR #125 punta a main dopo il merge della #124. Nella moviola del rigore la ripresa lungo la traiettoria torna al primo fotogramma della raccolta. I due ruoli usano un punto di mira bianco. Per la scelta del portiere leggere `parata-portiere.js` e per il gesto renderizzato `grafica/portiere-vista.js`. I test `npm run contatto-portiere` misurano il primo impatto con i palmi e distinguono le respinte di braccio o corpo. Nei 192 tiri appaiati i contatti simultanei di due palmi passano da 64 a 32. Il campione comprende tiri verso i quattro angoli e il centro. [Rigore con comandi touch e replay](verifiche/v143/rigore-arcade.md) · [Gesti e risultati del portiere](verifiche/v143/portiere-parate.md) · [Colore del pallone alla scala di gioco](verifiche/v143/palla-colore.md)
+
+Alla scadenza del possesso l'attacco può lasciare la palla sul posto o giocarla nell'angolo opposto alla concentrazione dei difensori. Lo scarico usa il normale comando PASSA. In `scadenza-possesso.js` raccolta e battuta sono due momenti distinti. Entrambi gli orologi ripartono alla conclusione dell'autobattuta o al distacco del passaggio. Le prove passano da `npm run rimesse` e `npm run azione`. [Prove sui 28 secondi](verifiche/v143/fine-possesso.md) · [Altre correzioni della PR](verifiche/v143/stato-consegna.md)
 
 ## v1.36 — esultanze
 

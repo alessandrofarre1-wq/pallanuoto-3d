@@ -74,12 +74,14 @@ export function materialePallone() {
       const gx = x * 48, gy = y * 48, gz = z * 48;
       const dx = gx - Math.floor(gx) - 0.5, dy = gy - Math.floor(gy) - 0.5, dz = gz - Math.floor(gz) - 0.5;
       const grano = Math.max(0, 1 - 4.3 * (dx * dx + dy * dy + dz * dz));
-      const blu = Math.abs(u) < Math.PI / 12;
+      // Giallo limone e carminio: anche il colore medio dei pannelli lontani
+      // resta caldo contro la vasca. La grana della gomma modula entrambi.
+      const fascia = Math.abs(u) < Math.PI / 12;
       const luce = (0.95 + 0.05 * grano) * bordo;
       const k = ((h - 1 - j) * w + i) * 4;
-      texel[k] = (blu ? 28 : 250) * luce + 23 * (1 - bordo);
-      texel[k + 1] = (blu ? 78 : 203) * luce + 34 * (1 - bordo);
-      texel[k + 2] = (blu ? 196 : 22) * luce + 45 * (1 - bordo);
+      texel[k] = (fascia ? 210 : 255) * luce + 69 * (1 - bordo);
+      texel[k + 1] = (fascia ? 29 : 240) * luce + 35 * (1 - bordo);
+      texel[k + 2] = (fascia ? 78 : 27) * luce + 45 * (1 - bordo);
       texel[k + 3] = 255 * bordo * (0.80 + 0.20 * grano);
     }
   }

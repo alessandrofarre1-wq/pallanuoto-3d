@@ -1,5 +1,7 @@
 ## v1.43 — Tiri, recupero della palla e gioco schierato
 
+I numeri sovrapposti alle calotte sono stati rimossi. In diretta l’indicatore sul giocatore comandato segnala il fiato. Sui rigori la finestra fissa della ripresa lungo la linea di tiro poteva iniziare a raccolta già avviata. Ora la finestra parte dal campione della mano in acqua. Il grande mirino a raggio variabile lascia il posto a un punto bianco. L’anticipo giusto su rigore prima imponeva l’uso di due mani. Ora si può arrivare con una sola mano, e la geometria del contatto distingue una deviazione da una presa.
+
 La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante il giro. Ora la ricezione apre il duello con il marcatore anche durante la costruzione. Nel tiro normale la coda della clip portava il busto oltre la linea della porta. Il rigore e le conclusioni di prima dall’esterno condividono meno pose con le deviazioni sotto porta.
 
 La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.

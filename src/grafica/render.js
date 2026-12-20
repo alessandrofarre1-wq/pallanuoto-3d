@@ -7,7 +7,7 @@ import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-pa
 import { updateRig } from './pose.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
-import { animateWater, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
+import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, miraTiro, mirino, passMark, puntoRigore, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget } from '../tiri.js';
@@ -30,12 +30,10 @@ export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _
 export let prevBY=quotaGalleggiamentoVistaPalla;
 const regiaPartita=creaRegiaPartita();
 let camLargo=0,mostraArbitro=0,vistaArcade=false,ultimaVisuale='tv';
-const MIRINO_RAGGIO=20/64;      // raggio dell'anello nel disegno del mirino (scena.js), in frazioni della sua larghezza
 // inquadratura del rigore arcade: dietro il tiratore (distanza dalla porta, altezza, spostamento dal lato del braccio), punto guardato e
 // apertura verticale in gradi (in verticale quasi doppia)
 // (testa e braccio del tiratore in basso, porta al centro; v1.18)
 const RIGORE_VISTA={ distanza:9, altezza:1.45, lato:0.55, guarda:0.3, fov:22 };
-const BIANCO=new THREE.Color(0xffffff);
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
@@ -148,18 +146,15 @@ export function render(dt,now){
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  // RIGORE ARCADE (v1.18, rigore-arcade.js): mirino che si stringe per chi tira, punto del tuffo per il portiere di Ale
+  // Sul rigore entrambe le azioni indicano con un punto la mira effettiva sulla linea di porta.
   const AR=statoArcade(), arcade=AR?.fase==='mira';
-  freccia.visible=!!ctrl&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
-  if(ctrl){ ctrl.mesh.spr.getWorldPosition(_cv); freccia.position.set(_cv.x,_cv.y+0.48+Math.sin(now*0.006)*0.05,_cv.z); }
+  freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
+  if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
-  mirino.visible=false; mirino.material.color.copy(BIANCO); mirino.material.opacity=1;
+  mirino.visible=false; mirino.material=arcade?puntoRigore:miraTiro; mirino.layers.set(arcade?1:0);
   if(arcade){
     if(!(AR.ruolo==='parata'&&AR.tuffo)){
-      const r=AR.ruolo==='tiro'?AR.raggio:0.2, sc=r/MIRINO_RAGGIO;
-      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z); mirino.scale.set(sc,sc,1);
-      mirino.material.opacity=0.95-0.4*Math.min(1,Math.max(0,(r-0.25)/0.5));      // largo = più trasparente, non copre il portiere
-      if(AR.ruolo==='parata'||AR.pronto) mirino.material.color.copy(ORO_PRONTO);
+      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z);
     }
   } else if(ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
     const gk=teams[1-ctrl.team.idx].players[0];
@@ -182,6 +177,11 @@ export function render(dt,now){
     if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
   }
   applicaCamera(dt,arcade,AR);
+  if(freccia.visible) aggiornaFreccia(ctrl.stamina);
+  if(arcade&&mirino.visible){
+    // Il disco occupa 44/64 della tela da 14 px CSS, anche al primo frame del cambio di camera.
+    mirino.scale.setScalar(28/(innerHeight*camera.projectionMatrix.elements[5]));
+  }
   renderer.info.reset();
   if(!presentaReplay(disegnaScena,now)){
     disegnaScena();

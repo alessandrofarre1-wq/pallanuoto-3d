@@ -1038,10 +1038,17 @@ export function gkTarget(p){
     const valida=parata?.attiva&&parata===ball.tentativoPortiere&&parata.fine===undefined&&
       parata.gid===p.uid&&parata.num===p.num&&parata.scheda===p.scheda&&
       (parata.tuffo||parata.revisione===ball.revisioneTiro&&ball.flightT>=parata.voloInizio);
+    // Dopo la tenuta le gambe hanno esaurito quella spinta: ricade sul
+    // posto raggiunto, senza una seconda traslazione verso le mani in alto.
+    if(valida&&parata.ricaduta)return {x:p.x,z:p.z,gk:true,tuffo:false};
     const bersaglio=valida&&(parata.riuscita?parata.bersaglio:parata.bersaglioLetto);
     // v1.18: il tuffo di Ale nel rigore (rigore-arcade.js) conta il suo tempo dal tocco di TIRO, anche prima del tiro
     const reagisce=!!bersaglio&&(parata.tuffo?parata.tempoVolo:ball.flightT-parata.voloInizio)>=parata.reazione;
-    return { x:ogx+t.dir*0.7, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce };
+    // Resta sull'angolo già chiuso durante la lettura; un solo passo
+    // ulteriore se la discesa vista è ancora raggiungibile davanti al corpo.
+    const x=valida&&parata.aperturaUscita>.2&&!parata.lob?
+      parata.xUscita+t.dir*(reagisce?parata.passoUscita||0:0):ball.rigore&&!reagisce?p.x:ogx+t.dir*.7;
+    return { x, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce, avanti:reagisce&&parata.passoUscita>0 };
   }
   // USCITA (v0.88): su chi porta palla libero verso la porta (controfuga, entrata, difensore battuto che insegue da dietro) il portiere
   // esce dai pali verso di lui per chiudere l'angolo; quanto, lo dice la sua Uscita (USCITA_PORTIERE). Chi esce lascia la porta scoperta
@@ -1050,7 +1057,9 @@ export function gkTarget(p){
     if(h&&h.team!==t&&!h.isGK&&ball.state==='held'){
       const dx=h.x-ogx, dz=h.z, d=Math.hypot(dx,dz), U=USCITA_PORTIERE;
       if(d<U.da&&d>U.distanza+0.7&&liberoVersoPorta(h,t,ogx)){
-        const fuori=Math.min(U.base+U.extra*clamp((pesata(p.s?.usc??60)-40)/59,0,1),d-U.distanza);
+        const altezza=p.scheda?.altezza;
+        const statura=Number.isFinite(altezza)&&altezza>=155&&altezza<=222?clamp((altezza-190)/32,-.22,.3):0;
+        const fuori=Math.min(U.base+statura+U.extra*clamp((pesata(p.s?.usc??60)-40)/59,0,1),d-U.distanza);
         let z=clamp(dz/d*fuori,-GW,GW);
         { const fl=fintaLatoAttiva(p); if(fl) z=clamp(z+fl*FINTA_LATO.portiere,-GW,GW); }      // anche fuori dai pali abbocca alla finta di lato (v0.59)
         return { x:ogx+dx/d*fuori, z, gk:true };

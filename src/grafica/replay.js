@@ -1,7 +1,7 @@
 // Archivio del disegno: non ricalcola pose, fisica, regole o numeri casuali.
 // Il solo intervallo che modifica la scena è protetto da finally, attorno a draw().
 import * as THREE from 'three';
-import { allPlayers, ball } from '../stato.js';
+import { allPlayers, ball, game } from '../stato.js';
 import { GH, GW, HL } from '../costanti.js';
 import { comparsePerReplay } from '../panchina.js';
 import { ball3d, camera, contatti, freccia, mirino, passMark, ring, scene, schiuma, shadow } from './scena.js';
@@ -19,7 +19,7 @@ const corpi=[...allPlayers,...comparsePerReplay];
 const tempi=new Float64Array(CAPACITA), tempiClip=new Float64Array(MAX_CLIP);
 const qA=new THREE.Quaternion(), qB=new THREE.Quaternion(), punto=new THREE.Vector3();
 const cameraExtra=new Float64Array(48);
-const META=3, POSIZIONI=corpi.length*12;
+const META=3, POSIZIONI=corpi.length*12, RACCOLTA_RIGORE=32;
 // Per una presa vera si conserva il centro in coordinate della mano: tra i
 // campioni la frusta descrive un arco, mentre la palla libera segue il volo.
 const prese=new Int16Array(CAPACITA), preseClip=new Int16Array(MAX_CLIP);
@@ -54,7 +54,7 @@ let matriciDisegno=new Float64Array(0);
 let mappe=[], mappeClip=[], mappeAttuali=[];
 let primoNodoScena=0, stride=0, testa=0, count=0, countClip=0, tempo=0, accumulo=PASSO, inDisegno=false;
 const textureCongelate=[];
-let eventi={ricezione:null,rilascio:null,gol:null}, infoClip=null, pianoCamera=null, marcatore=-1;
+let eventi={ricezione:null,rilascio:null,gol:null,raccoltaRigore:null}, infoClip=null, pianoCamera=null, marcatore=-1;
 let ultimoDisegno=null, riprese=[];
 
 function liberaMappe(a){
@@ -79,7 +79,7 @@ export function svuotaArchivioReplay(){ svuotaArchivio(); }
 export function azzeraArchivioReplay(){
   svuotaArchivio(); liberaMappe(mappeClip); countClip=0; tempo=0;
   pulisciTexture(true);
-  eventi={ricezione:null,rilascio:null,gol:null}; infoClip=null; pianoCamera=null; marcatore=-1;
+  eventi={ricezione:null,rilascio:null,gol:null,raccoltaRigore:null}; infoClip=null; pianoCamera=null; marcatore=-1;
   ultimoDisegno=null; riprese=[];
   nomi.fill(null);nomiClip.fill(null);
 }
@@ -232,7 +232,9 @@ function catturaEventi(fotogramma){
   voloCampione[fotogramma]=ball.flightT||0;
   metadati[fotogramma*META]=ball.holder?.uid??-1;
   metadati[fotogramma*META+1]=ball.shooter?.uid??-1;
-  metadati[fotogramma*META+2]=(ball.inRete?1:0)|(ball.daTiro?2:0)|(ball.state==='flight'?4:0)|(ball.state==='free'?8:0)|(ball.state==='held'?16:0);
+  const h=ball.holder;
+  const pesca=h&&game.penalty===h&&(h.charging||h.act?.caricaRigore!=null);
+  metadati[fotogramma*META+2]=(pesca?RACCOLTA_RIGORE:0)|(ball.inRete?1:0)|(ball.daTiro?2:0)|(ball.state==='flight'?4:0)|(ball.state==='free'?8:0)|(ball.state==='held'?16:0);
   for(let i=0;i<corpi.length;i++){
     const r=riferimenti[i], base=fotogramma*POSIZIONI+i*12;
     numeri[fotogramma*corpi.length+i]=corpi[i].num;
@@ -275,7 +277,7 @@ export function preparaClipReplay(info={}){
   if(count<2||strutturaCambiata()) return false;
   const primo=(testa-count+CAPACITA)%CAPACITA, indice=i=>(primo+i)%CAPACITA;
   const uid=Number.isFinite(info.uid)?info.uid:-1;
-  let gol=-1,rilascio=-1,ricezione=-1;
+  let gol=-1,rilascio=-1,ricezione=-1,raccoltaRigore=-1;
   for(let i=count-1;i>=0;i--){
     const f=indice(i), m=f*META;
     if((metadati[m+2]&1)&&(uid<0||metadati[m+1]===uid)) gol=i;
@@ -290,8 +292,9 @@ export function preparaClipReplay(info={}){
     if(rilascio>=0&&uid>=0){
       for(let i=rilascio-1;i>=0;i--){
         const m=indice(i)*META;
-        if(metadati[m]===uid&&(metadati[m+2]&16)) ricezione=i;
-        else break;
+        if(metadati[m]!==uid||!(metadati[m+2]&16))break;
+        ricezione=i;
+        if(metadati[m+2]&RACCOLTA_RIGORE)raccoltaRigore=i;
       }
     }
   }
@@ -321,7 +324,8 @@ export function preparaClipReplay(info={}){
   countClip=quanti;
   if(tempiClip[countClip-1]-tempiClip[0]<0.45){ liberaMappe(mappeClip); countClip=0; pulisciTexture(); return false; }
   const relativo=i=>i>=inizio&&i<=ultimo?tempi[indice(i)]-tempiClip[0]:null;
-  eventi={ricezione:relativo(ricezione),rilascio:relativo(rilascio),gol:relativo(gol)};
+  eventi={ricezione:relativo(ricezione),rilascio:relativo(rilascio),gol:relativo(gol),
+    raccoltaRigore:relativo(raccoltaRigore)};
   if(eventi.rilascio!==null&&rilascio>inizio){
     // flightT proviene dal volo reale. Il primo fotogramma con palla in aria
     // può già mostrarla parecchi centimetri lontana dalla mano.
@@ -371,7 +375,14 @@ function preparaRipresa(R,ril,gol,fine){
   const t1=Math.min(fine,gol+R.dopo);
   let t0=Math.max(0,ril-R.prima);
   if(R.vista==='tv'&&eventi.ricezione!==null) t0=Math.max(t0,eventi.ricezione-0.55);
-  const limite=Math.max(0,Math.min(t1-0.3,ril-MINIMO_PRIMA[R.vista]));
+  let limite=Math.max(0,Math.min(t1-0.3,ril-MINIMO_PRIMA[R.vista]));
+  if(R.vista==='linea'&&eventi.raccoltaRigore!==null){
+    // Includi il fotogramma con la mano ancora sulla palla, anche dopo
+    // una mira lunga. Il tratto aggiunto si vede a velocità naturale.
+    const attesa=Math.max(0,eventi.raccoltaRigore-PASSO);
+    t0=Math.min(t0,attesa);
+    limite=Math.min(limite,attesa);
+  }
   const integra=da=>{ let w=0; const n=24, h=(t1-da)/n; for(let i=0;i<n;i++) w+=pesoRipresa(R,da+(i+0.5)*h,ril,gol)*h; return w; };
   for(let i=0;i<6&&t0<limite;i++){
     const eccesso=integra(t0)-R.schermo;
@@ -596,9 +607,6 @@ export function disegnaClipReplay(progresso,info,draw){
       const tiro=eventi.rilascio!==null?THREE.MathUtils.smootherstep(s.t,eventi.rilascio-S.prima,eventi.rilascio-S.fermaPrima):0;
       applicaCameraReplay(camera,pianoCamera,{azione:carrelloTV(R,s.t,eventi.rilascio??R.t1),tiro});
     }else{
-      // da vicino i numeri sopra le teste sarebbero grandi e coprirebbero il gesto: si leggono quelli sulla cuffia
-      // (sono nodi registrati: il finally li riporta come erano)
-      for(const p of corpi) if(p.mesh?.spr) p.mesh.spr.visible=false;
       if(!pianoCamera[R.vista]) preparaVistaReplay(camera,pianoCamera,R.vista,R.dati);
       applicaVistaReplay(camera,pianoCamera,R.vista,s.u);
     }

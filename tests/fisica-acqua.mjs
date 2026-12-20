@@ -19,6 +19,23 @@ let ok = true; const errore = t => { console.log('ERRORE ' + t); ok = false; };
 const r = RAGGIO;
 const { BRV } = await import('../src/costanti.js');
 const ARIA_DA = Math.max(r, BRV);           // sopra questa quota del centro il gioco non applica forze dell'acqua
+// Una palla recuperata sott’acqua viene rilanciata dalla mano. Deve attraversare
+// il pelo nel NUOVO volo prima che portiere o pubblico possano osservare uno schizzo.
+{
+  const b={x:-6,y:QUOTA_GALLEGGIA,z:0,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0};
+  passoPalla(b,1/60,null);
+  Object.assign(b,{y:.78,vx:8,vy:1.6});
+  let impatto=false,schizzo=false;
+  for(let i=0;i<75&&!schizzo;i++){
+    const e=passoPalla(b,1/60,null);
+    if(e.acqua?.tipo==='impatto')impatto=true;
+    if(e.acqua?.tipo==='schizzo'){
+      if(!impatto)errore('uscita dall’acqua segnalata prima del primo impatto del nuovo lancio');
+      schizzo=true;
+    }
+  }
+  if(!schizzo)errore('il vero rimbalzo successivo al rilancio non è stato osservato');
+}
 // segue la palla per "durata" secondi a "fps" passi al secondo; registra traiettoria, contatti con l'acqua e uscite
 function segui(B0, durata, fps = 60, giocatori = null) {
   const B = { wx: 0, wy: 0, wz: 0, ...B0 }, dt = 1 / fps, storia = [], urti = [], eventi = [];
