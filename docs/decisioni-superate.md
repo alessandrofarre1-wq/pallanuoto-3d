@@ -5,6 +5,8 @@ La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante
 La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.
 Il primo tentativo sul rigore metteva già il gomito in flessione e il palmo sotto la palla prima del comando. Ale ha precisato che la mano parte sopra la sfera galleggiante e passa sotto solo durante la raccolta.
 
+Il layout touch usava gli stessi tasti piccoli anche sui tablet, a ridosso della barra di Android. In orizzontale, sui grandi schermi touch, i comandi e la levetta crescono e lasciano una fascia libera sopra la navigazione di sistema.
+
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.

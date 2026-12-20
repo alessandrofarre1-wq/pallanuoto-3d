@@ -37,7 +37,7 @@ const RIGORE_VISTA={ distanza:9, altezza:1.45, lato:0.55, guarda:0.3, fov:22 };
 const BIANCO=new THREE.Color(0xffffff);
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
-const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
+const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
 const fasciaTouch=TOUCH?misuraComandiDiretta():null;
 const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
@@ -192,7 +192,7 @@ function applicaCamera(dt,arcade,AR){
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
-  if(fasciaTouch&&camera.aspect>1&&innerHeight<520&&!arcade&&!game.scattando&&
+  if(fasciaTouch&&camera.aspect>1&&(innerHeight<520||document.body.classList.contains('touch-tablet'))&&!arcade&&!game.scattando&&
       game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&
       (visuale==='tv'||visuale==='regia')){
     const peso=visuale==='tv'?1:Math.cos(regiaPartita.angolo)**2;

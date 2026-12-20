@@ -10,6 +10,7 @@
     "lint": "eslint src tests strumenti",
     "prove": "node tests/prove.mjs",
     "comandi-interfaccia": "node tests/comandi-interfaccia.mjs",
+    "comandi-tablet": "node tests/comandi-tablet.mjs",
     "passaggi": "node tests/passaggi.mjs",
     "cambi-marcatura": "node tests/cambi-marcatura.mjs",
     "tiri-centro": "node tests/tiri-centro-v081.mjs",

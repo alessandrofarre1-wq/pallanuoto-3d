@@ -19,6 +19,12 @@ export function misuraComandiDiretta(){
   };
   const misure=new ResizeObserver(aggiorna);
   for(const e of [...elementi,...testata])misure.observe(e);
+  // La leva flottante cambia posizione al primo tocco e al rilascio pur
+  // mantenendo le stesse dimensioni; il trascinamento muove solo il pomello.
+  const leva=document.getElementById('joy');
+  if(leva)new MutationObserver(()=>{
+    if(document.body.classList.contains('touch-tablet'))aggiorna();
+  }).observe(leva,{attributes:true,attributeFilter:['style']});
   addEventListener('resize',aggiorna);
   aggiorna();
   return fascia;
