@@ -52,7 +52,10 @@ function superficie(mesh, accappatoio) {
       disegno.setXY(i,(at.uv1.getX(i)-.105)/.105+.5,(at.uv1.getY(i)-1.31)/.068+.5);
     }else{
       zona.setXYZW(i,at._zona.getX(i),at._zona.getY(i),at._zona.getZ(i),at._numero.getX(i));
-      disegno.setXYZW(i,at.uv1.getX(i),at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
+      const u=at.uv1.getX(i),quota=at._riposoy.getX(i);
+      // Sullo slip l'UV è orientata davanti/dietro, al centro della calotta
+      // serve la distanza simmetrica dalla fronte, già prima dell'interpolazione.
+      disegno.setXYZW(i,quota>1.47?Math.abs(u-.5):u,at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
       volto.setXYZW(i,at._volto.getX(i),at._volto.getY(i),at._bocca.getX(i),at._riposoy.getX(i));
     }
   }
@@ -139,7 +142,7 @@ export function creaDivisePanchina(rodin,atleta,bandiere) {
                 float cifra=texture2D(numeriPanca,(cella+vDisegno.zw)/8.).a;
                 // Le UV laterali convergono alla sommità: il numero resta
                 // sulla tempia, senza striarsi sulla giunzione frontale.
-                float tempia=smoothstep(.13,.22,abs(vDisegno.x-.5));
+                float tempia=smoothstep(.06,.11,vDisegno.x);
                 tinta=mix(tinta,portiere?vec3(1.):testoPanca,cifra*tempia);
               }
               c=mix(c,tinta,cuffia);
