@@ -1,6 +1,6 @@
 // BEDUINA E SCIARPA (v0.99, Ale: «entrambi i movimenti sono totalmente scoordinati e innaturali. Il braccio, il polso e la mano si
 // muovono in modo innaturale»). Solo disegno: le giunture del gioco (THROW in pose.js), p.ballW, i tempi del gesto e il punto di
-// rilascio restano quelli di prima; qui si decide soltanto come il braccio disegnato arriva a quel punto e come ne esce.
+// rilascio fisico restano quelli di prima. Qui si disegnano il percorso della mano e l’accompagnamento.
 //
 // Misura prima (strumento nello scratchpad, centroboa di spalle con il difensore dietro, gesto del computer con 0,16 s di carica):
 // - avambraccio e palmo ruotavano di circa 120° in un solo fotogramma tre volte per gesto (all'avvio, a metà frusta e prima del
@@ -18,20 +18,20 @@
 // Come funziona: una sola linea del tempo, dalla palla presa (0) al rilascio (1) e alla chiusura (fino a 2). Il gesto del computer
 // e il tocco breve la percorrono in tutto il tempo che il gioco concede fino al rilascio (carica + frusta); con TIRO tenuto il braccio
 // si ferma caricato (CARICA) e la frusta riparte da lì. Le pose chiave sono nel sistema del BUSTO (avanti, su, destra rispetto alla
-// spalla del braccio che tira, unità del corpo), così il braccio segue la rotazione del busto invece di girare da solo; la posa di
-// rilascio si ricava da THROW (stessa mano del gioco). Il palmo nasce dalla rotazione naturale dell'avambraccio (palmoDaGomito) e
+// spalla del braccio che tira, unità del corpo), così il braccio segue la rotazione del busto invece di girare da solo; la beduina usa la posa di
+// rilascio di THROW e la sciarpa ha un punto esterno alla spalla opposta. Il palmo nasce dalla rotazione naturale dell'avambraccio (palmoDaGomito) e
 // corpo.js non lascia mai saltare l'avambraccio da un estremo all'altro (ROT_VEL).
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=k=>{ const u=clamp(k); return u*u*(3-2*u); };
 // chiavi: u (0 presa, 1 rilascio, 1+c chiusura), mano (busto), giro del busto (rad, + = spalla del braccio che tira in avanti),
 // gomito (verso cui si piega, busto), testa (giro della testa, rad: − verso destra), pron = rotazione dell'avambraccio (gradi:
 // 0 palmo supinato, verso l'interno del gomito; −105 molto pronato; il braccio umano non va oltre), polso (rad, + = verso il palmo),
-// avanti (busto in avanti, unità del corpo), scarto (solo nel rilascio: spostamento della mano disegnata dal punto del gioco).
-// Nella chiave di rilascio mano e giro sono null: li dà THROW (R e tw1). Il palmo non si chiede più come direzione fissa (era la
+// avanti (busto in avanti, unità del corpo).
+// Nella beduina mano e giro al rilascio vengono da THROW (R e tw1). Il palmo non si chiede più come direzione fissa (era la
 // causa dei salti): nasce dalla posizione del gomito e dalla pronazione, quindi resta sempre dentro i movimenti possibili.
 // Gomiti e pronazioni scelti con una ricerca a tavolino (palmo verso il moto della mano e verso la porta, gomito e braccio lontani
 // dalla testa, gomito che non cambia lato di colpo): nella beduina il gomito alto davanti, con l'avambraccio che scende verso la
-// palla di lato e poi sale indietro (palmo verso la porta); nella sciarpa il gomito basso davanti e il palmo che spinge la palla
+// palla di lato e poi sale indietro (palmo verso la porta); nella sciarpa il gomito resta aperto davanti al busto e il palmo che spinge la palla
 // nel verso della spazzata. Le ultime chiavi tornano alla remata di base (la posa del braccio senza palla).
 export const SCHIENA_VISTA=Object.freeze({
   carica:0.5,
@@ -50,14 +50,14 @@ export const SCHIENA_VISTA=Object.freeze({
     { u:0,    mano:[0.40,-0.08,0.06], giro:0,     gomito:[-0.17,-0.51,0.85], pron:-105, polso:0.15,  avanti:0 },
     { u:0.22, mano:[0.40,-0.05,0.20], giro:-0.15, gomito:[-0.22,-0.5,0.84],  pron:-70,  polso:0,     avanti:0.02 },
     { u:0.5,  mano:[0.38,0.02,0.36],  giro:-0.40, gomito:[-0.22,-0.5,0.84],  pron:0,    polso:-0.25, avanti:0.03 },
-    { u:0.72, mano:[0.52,0.10,0.04],  giro:0.10,  gomito:[-0.22,-0.5,0.84],  pron:0,    polso:-0.25, avanti:0.02 },
-    { u:0.87, mano:[0.42,0.22,-0.20], giro:0.55,  gomito:[-0.22,-0.5,0.84],  pron:-35,  polso:0,     avanti:0,     testa:-0.15 },
-    // rilascio: la mano disegnata sta 10 cm più avanti e a sinistra del punto del gioco (il braccio gira attorno alla testa senza
-    // toccarla); la palla disegnata raggiunge quella vera nei primi centesimi di volo (raccordoVista di tiri.js, già esistente)
-    { u:1,    mano:null,              giro:null,  gomito:[0.82,-0.41,-0.41], pron:-85,  polso:0.55,  avanti:-0.02, testa:-0.35, scarto:[0.07,-0.03,-0.06] },
-    { u:1.3,  mano:[0.26,0.18,-0.56], giro:1.05,  gomito:[0.30,-0.81,0.51],  pron:-100, polso:0.6,   avanti:-0.02, testa:-0.35 },
-    { u:1.62, mano:[0.30,0.0,-0.32],  giro:0.70,  gomito:[0.1,-0.8,0.6],     pron:-100, polso:0.35,  avanti:0,     testa:-0.1 },
-    { u:2,    mano:[0.32,-0.12,0.05], giro:0,     gomito:[0,-1,0.8],         pron:-105, polso:0.18,  avanti:0 },
+    // La mano passa davanti al petto su un arco. Il gomito resta davanti alla
+    // spalla mentre il busto gira, poi la palla esce oltre la spalla opposta.
+    { u:0.72, mano:[0.49,0.10,0.21], giro:0.27, gomito:[0.32,-0.15,0.94], pron:-20,  polso:-0.18, avanti:0.02 },
+    { u:0.87, mano:[0.51,0.18,0.06], giro:1.04, gomito:[0.40,0.16,0.90],  pron:-44,  polso:0,     avanti:0,     testa:-0.15 },
+    { u:1,    mano:[0.51,0.19,0.00], giro:1.52, gomito:[0.38,0.18,0.91],  pron:-72,  polso:0.42,  avanti:-0.02, testa:-0.32 },
+    { u:1.3,  mano:[0.45,0.08,0.04], giro:1.46, gomito:[0.28,0.06,0.96],  pron:-88,  polso:0.40,  avanti:-0.02, testa:-0.32 },
+    { u:1.62, mano:[0.42,-0.07,0.16], giro:0.77, gomito:[0.18,-0.32,0.93], pron:-98,  polso:0.28,  avanti:0,     testa:-0.12 },
+    { u:2,    mano:[0.32,-0.12,0.08], giro:0,    gomito:[0,-1,0.8],         pron:-105, polso:0.18,  avanti:0 },
   ],
 });
 export const gestoSchiena=kind=>kind==='beduina'||kind==='sciarpa';
@@ -70,7 +70,7 @@ const cache=new Map();
 function chiavi(kind,th){
   const c=cache.get(kind); if(c&&c.th===th) return c.k;
   const k=SCHIENA_VISTA[kind].map(x=>({ ...x, gomito:norma(x.gomito), pron:x.pron*Math.PI/180, testa:x.testa||0,
-    ...(x.u===1?{ mano:alBusto(th.R,th.tw1).map((v,i)=>v+(x.scarto?.[i]||0)), giro:th.tw1 }:{}) }));
+    ...(x.mano===null?{ mano:alBusto(th.R,th.tw1), giro:th.tw1 }:{}) }));
   cache.set(kind,{th,k}); return k;
 }
 // interpolazione cubica di Hermite con tangenti alle differenze finite (C1, anche con chiavi non equidistanti)

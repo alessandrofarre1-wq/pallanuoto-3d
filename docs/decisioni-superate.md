@@ -1,3 +1,7 @@
+## v1.44 — Sciarpa
+
+Avvicinare il punto di rilascio disegnato a quello fisico tagliava la spalla durante il primo tratto di volo. Il cambio di possesso restituiva anche il gomito alla lotta col marcatore a gesto ancora in corso. Ora la palla esce oltre la spalla opposta e la lotta aspetta la fine dell’accompagnamento. [Prove in partita e in replay](versioni/v144-sciarpa.md).
+
 ## v1.43 — Tiri, recupero della palla e gioco schierato
 
 Per seguire meglio la palla avevamo provato una trama gialla e carminio. Ale ha poi fornito le viste del WP550C. La palla di partita ne riprende il giallo, le fasce blu e gli inserti rosa. La misura 5 vale anche nei primi piani.

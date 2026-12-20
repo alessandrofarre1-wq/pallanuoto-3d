@@ -25,6 +25,8 @@ import { statoArcade } from '../rigore-arcade.js';
 let ultimoPortatore=null, ultimoRaccordo=null, ultimaPresa=null, tempoUltimaPresa=-Infinity;
 const rotazionePresa=new THREE.Quaternion(), rotazioneRelativa=new THREE.Quaternion();
 const ultimoCentro=new THREE.Vector3(), scartoRilascio=new THREE.Vector3();
+const latoSciarpa=new THREE.Vector3();
+let fineUscitaSciarpa=null;
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
@@ -101,15 +103,30 @@ export function render(dt,now){
     ball3d.position.addScaledVector(scartoRilascio,1-u*u*(3-2*u));by=ball3d.position.y;
   }
   const raccordo=ball.raccordoVista;
-  if(ball.state==='flight'&&raccordo&&ball.flightT<raccordo.durata){
+  const sciarpa=raccordo?.origine&&ball.shooter?.act?.kind==='sciarpa';
+  if(sciarpa&&(ball.kind!=='shot'||ball.toccoDifesa||ball.spruzzo||ball.skipped))fineUscitaSciarpa=raccordo;
+  if(ball.state==='flight'&&raccordo&&(sciarpa?fineUscitaSciarpa!==raccordo:ball.flightT<raccordo.durata)){
     if(ultimoRaccordo!==raccordo){
       ultimoRaccordo=raccordo;
       if(ultimoPortatore===ball.shooter&&game.time>=tempoUltimaPresa&&game.time-tempoUltimaPresa<.12&&raccordo.origine){
         scartoRilascio.fromArray(raccordo.origine).negate().add(ultimoCentro);
       }else scartoRilascio.set(raccordo.x,raccordo.y,raccordo.z);
+      if(sciarpa)latoSciarpa.set(-ball.shooter.fz,0,ball.shooter.fx).normalize();
     }
-    const u=clamp(ball.flightT/raccordo.durata,0,1),k=1-u*u*(3-2*u);
+    let u=clamp(ball.flightT/raccordo.durata,0,1),spostamentoLaterale=0;
+    if(sciarpa){
+      // La sciarpa esce accanto alla spalla opposta. Prima avanza oltre la
+      // sagoma, poi converge sulla diagonale del tiro. Misure in metri.
+      const dx=ball.x-raccordo.origine[0],dz=ball.z-raccordo.origine[2];
+      const avanzamento=Math.max(Math.abs(dx*latoSciarpa.z-dz*latoSciarpa.x),.5*Math.hypot(dx,dz));
+      u=clamp((avanzamento-.42)/.88,0,1);
+      const versoTesta=ball.shooter.mano==='S'?-1:1;
+      spostamentoLaterale=versoTesta*Math.max(0,versoTesta*(dx*latoSciarpa.x+dz*latoSciarpa.z));
+      if(u===1)fineUscitaSciarpa=raccordo;
+    }
+    const k=1-u*u*(3-2*u);
     ball3d.position.addScaledVector(scartoRilascio,k);
+    if(sciarpa)ball3d.position.addScaledVector(latoSciarpa,-spostamentoLaterale*k);
     by=ball3d.position.y;
   }
   // Sul tiro di prima la presa può essere ancora in raccordo. Il volo

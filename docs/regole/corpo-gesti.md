@@ -125,9 +125,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   `grafica/schiena-vista.js`, `SCHIENA_VISTA`, solo disegno): linea del tempo propria dalla presa al rilascio e alla chiusura, pose nel
   sistema del busto (il busto guida), palmo dalla rotazione naturale dell'avambraccio attorno al gomito (`palmoDaGomito`, mai
   direzioni fisse). Beduina: palla presa davanti, portata di lato a gomito alto, arco dal basso verso l'alto e rilascio sopra la
-  spalla (rotazione esterna di busto e spalla); sciarpa: braccio lungo a destra, spazzata davanti lontana dal viso, rotazione
-  interna del busto, braccio che avvolge la testa; rilascio disegnato 10 cm più in là del punto del gioco (`raccordoVista` esistente)
-  e testa girata dall'altra parte. Dopo TIRO tenuto la frusta parte dalla posa caricata. `THROW`, `p.ballW` e tempi invariati.
+  spalla (rotazione esterna di busto e spalla). Nella sciarpa il gomito resta aperto. La mano accompagna la palla davanti al petto
+  fino a superare la spalla opposta. Da una ricezione bassa il peso della raccolta sfuma prima del rilascio. Il primo tratto del volo
+  prosegue all’esterno della calotta e si raccorda alla traiettoria del tiro. La lotta riprende il braccio dominante dopo
+  l’accompagnamento. Dopo TIRO tenuto la frusta parte dalla posa caricata. [Verifica della sciarpa v1.44](../versioni/v144-sciarpa.md).
 - Avambracci v0.99 (`corpo.js`, `ROT_VEL`, tutte le braccia): oltre ±120° l'avambraccio resta dalla parte da cui arriva e non gira
   più di 30 rad/s; mai più salti da un estremo all'altro (prima 722 in 25 s di partita, quasi tutti nella remata senza palla).
 
