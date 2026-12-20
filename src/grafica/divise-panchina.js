@@ -15,44 +15,34 @@ function atlanteNumeri() {
 }
 
 function attributoFloat(attributo) {
-  // Il GLB Rodin ha buffer semplici, quello derivato dall'atleta alterna più
-  // attributi nello stesso buffer. Ricostruire qui il layout comune conserva
-  // anche gli offset delle normali e delle UV interlacciate nel GLB.
+  // L'atleta e la veste possono avere stride diversi nel GLB. Uniformiamo
+  // soltanto la disposizione dei buffer, conservando coordinate e pose.
   const n=attributo.itemSize, out=new Float32Array(attributo.count*n);
   for(let i=0;i<attributo.count;i++)
     for(let k=0;k<n;k++)out[i*n+k]=attributo.getComponent(i,k);
   return new THREE.Float32BufferAttribute(out,n);
 }
 
-// Per l'accappatoio usiamo il corpo Rodin fino al bavero. Testa e costume
-// hanno la stessa texture, i paraorecchie e il viso del giocatore in acqua.
-// Il taglio si fa una volta sola sulla posa seduta: resta valido nelle tre morph.
 function superficie(mesh, accappatoio) {
   const src=mesh.geometry, g=new THREE.BufferGeometry(), at=src.attributes;
   for(const key of ['position','normal','uv'])g.setAttribute(key,attributoFloat(at[key]));
   g.setIndex(src.index);
   for(const [key,pose] of Object.entries(src.morphAttributes))g.morphAttributes[key]=pose.map(attributoFloat);
   g.morphTargetsRelative=src.morphTargetsRelative;
-  if(accappatoio){
-    const indici=[], testa=i=>at.position.getY(i)>1.255 && at._tessuto.getX(i)<.5;
-    for(let i=0;i<src.index.count;i+=3){
-      const a=src.index.getX(i),b=src.index.getX(i+1),c=src.index.getX(i+2);
-      if(!(testa(a)&&testa(b)&&testa(c)))indici.push(a,b,c);
-    }
-    g.setIndex(indici);
-  }
   const count=at.position.count;
   const zona=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
   const disegno=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
   const volto=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
   for(let i=0;i<count;i++){
     if(accappatoio){
-      zona.setW(i,-1-at._tessuto.getX(i));
-      volto.setX(i,at.position.getX(i));volto.setW(i,at.position.getY(i));
+      zona.setW(i,-1);
       disegno.setXY(i,(at.uv1.getX(i)-.105)/.105+.5,(at.uv1.getY(i)-1.31)/.068+.5);
     }else{
       zona.setXYZW(i,at._zona.getX(i),at._zona.getY(i),at._zona.getZ(i),at._numero.getX(i));
-      disegno.setXYZW(i,at.uv1.getX(i),at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
+      const u=at.uv1.getX(i),quota=at._riposoy.getX(i);
+      // Sullo slip l'UV è orientata davanti/dietro, al centro della calotta
+      // serve la distanza simmetrica dalla fronte, già prima dell'interpolazione.
+      disegno.setXYZW(i,quota>1.47?Math.abs(u-.5):u,at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
       volto.setXYZW(i,at._volto.getX(i),at._volto.getY(i),at._bocca.getX(i),at._riposoy.getX(i));
     }
   }
@@ -60,19 +50,19 @@ function superficie(mesh, accappatoio) {
   return g;
 }
 
-export function creaDivisePanchina(rodin,atleta,bandiere) {
-  const numeri=atlanteNumeri();
-  const modelli={};
-  for(const [dettaglio,corpo,testa] of [['vicina','vicino','vicina'],['lontana','lontano','lontana']]){
-    const robe=rodin.scene.getObjectByName('riserva_'+dettaglio);
-    const viso=atleta.scene.getObjectByName('testa_'+testa), costume=atleta.scene.getObjectByName('atleta_'+corpo);
+export function creaDivisePanchina(atleta,bandiere) {
+  const numeri=atlanteNumeri(),modelli={};
+  for(const [dettaglio,nome] of [['vicina','vicino'],['lontana','lontano']]){
+    const giocatore=atleta.scene.getObjectByName('atleta_'+nome);
+    const veste=atleta.scene.getObjectByName('veste_'+dettaglio);
+    const corpo=superficie(giocatore,false);
+    // Stesso atleta dalla calotta ai piedi e stessi morph. Si aggiunge solo
+    // il tessuto (cintura, maniche e bavero) dopo l'ultimo indice del corpo.
     modelli[dettaglio]={
-      accappatoio:mergeGeometries([superficie(robe,true),superficie(viso,false)]),
-      costume:superficie(costume,false),
-      atlanti:{accappatoio:viso.material.map,costume:costume.material.map}
+      costume:corpo,accappatoio:mergeGeometries([corpo,superficie(veste,true)]),
+      pelle:giocatore.material.map,stoffa:veste.material.map
     };
   }
-  const mRodin=rodin.scene.getObjectByName('riserva_vicina').material;
   function lotto(root,nome,abito,dettaglio) {
     // Solo gli attributi per istanza cambiano fra le squadre. I buffer del
     // modello e delle pose restano condivisi, anche sul dispositivo mobile.
@@ -84,10 +74,10 @@ export function creaDivisePanchina(rodin,atleta,bandiere) {
     const tonoNumero=istanza(),tratti=istanza();g.setAttribute('tonoNumero',tonoNumero);g.setAttribute('trattiPanca',tratti);
     const tessuto={value:new THREE.Color()},stemma={value:new THREE.Vector4()};
     const calotta={value:new THREE.Color()},inchiostro={value:new THREE.Color()};
-    const materiale=new THREE.MeshStandardMaterial({map:mRodin.map,roughness:.72});
+    const materiale=new THREE.MeshStandardMaterial({map:modelli[dettaglio].stoffa,roughness:.72,side:THREE.DoubleSide});
     materiale.onBeforeCompile=sh=>{
       Object.assign(sh.uniforms,{
-        tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].atlanti[abito]},
+        tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,
         calottaPortierePanca:{value:new THREE.Color(0xd62828)}
       });
@@ -108,14 +98,8 @@ export function creaDivisePanchina(rodin,atleta,bandiere) {
         vec3 bandiera(vec2 uv) { return texture2D(bandierePanca,toppaPanca.xy+clamp(uv,0.,1.)*toppaPanca.zw).rgb; }`)
         .replace('#include <map_fragment>',`
           if(vZona.w<-.5){
-            // Le facce lunghe attraversano il collo Rodin. Un taglio esatto al
-            // bavero preserva il petto senza lasciare risalire la vecchia mandibola.
-            float bordoCollo=1.255-.045*smoothstep(.055,.122,abs(vVolto.x));
-            if(vVolto.w>bordoCollo && vZona.w>-1.5)discard;
-            vec3 c=texture2D(map,vMapUv).rgb;
-            float tessuto=clamp(-1.-vZona.w,0.,1.);
-            c*=mix(vGiocatore.rgb,tessutoPanca,tessuto);
-            if(tessuto>.7 && inToppa(vDisegno.xy)) c=bandiera(vDisegno.xy)*(.68+.32*min(1.,dot(c,vec3(.21,.72,.07))));
+            vec3 c=texture2D(map,vMapUv).rgb*tessutoPanca;
+            if(inToppa(vDisegno.xy)) c=bandiera(vDisegno.xy)*(.68+.32*min(1.,dot(c,vec3(.21,.72,.07))));
             diffuseColor.rgb=c;
           }else{
             vec3 c=texture2D(atletaPanca,vMapUv).rgb;
@@ -139,7 +123,7 @@ export function creaDivisePanchina(rodin,atleta,bandiere) {
                 float cifra=texture2D(numeriPanca,(cella+vDisegno.zw)/8.).a;
                 // Le UV laterali convergono alla sommità: il numero resta
                 // sulla tempia, senza striarsi sulla giunzione frontale.
-                float tempia=smoothstep(.13,.22,abs(vDisegno.x-.5));
+                float tempia=smoothstep(.06,.11,vDisegno.x);
                 tinta=mix(tinta,portiere?vec3(1.):testoPanca,cifra*tempia);
               }
               c=mix(c,tinta,cuffia);
@@ -155,7 +139,7 @@ export function creaDivisePanchina(rodin,atleta,bandiere) {
             diffuseColor.rgb=c;
           }`);
     };
-    materiale.customProgramCacheKey=()=> 'divisa-panchina-2';
+    materiale.customProgramCacheKey=()=> 'divisa-panchina-3';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const posa={morphTargetInfluences:[0,0,0]};

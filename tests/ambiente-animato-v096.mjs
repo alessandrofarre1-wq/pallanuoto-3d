@@ -54,6 +54,24 @@ try{
   const {preparaPubblico}=await import('/src/grafica/ambiente-animato.js'),{stimacostoScena}=await import('/src/grafica/limiti-disegno.js');
   const {aggiornaSeduti}=await import('/src/grafica/riserve-panchina.js');
   applicaSquadre('ITA','CRO');
+  // Vestire una riserva aggiunge soltanto l'indumento. A ogni fotogramma
+  // il corpo, dal collo alle dita, deve deformarsi esattamente come in costume.
+  for(const vista of ['primo piano','campo']){
+    const corpo=scene.getObjectByName('Riserve 0 '+vista+' costume').geometry;
+    const vestito=scene.getObjectByName('Riserve 0 '+vista).geometry;
+    const stessaSuperficie=(a,b)=>a.itemSize===b.itemSize&&a.count<=b.count&&a.array.every((n,i)=>n===b.array[i]);
+    const verifica=(ok,dettaglio)=>{if(!ok)throw Error('Atleta in accappatoio, '+vista+': '+dettaglio);};
+    for(const [k,a] of Object.entries(corpo.attributes)){
+      if(!a.isInstancedBufferAttribute)verifica(stessaSuperficie(a,vestito.attributes[k]),k+' del corpo');
+    }
+    for(const [k,pose] of Object.entries(corpo.morphAttributes)){
+      verifica(pose.length===vestito.morphAttributes[k].length,'numero di pose '+k);
+      pose.forEach((a,i)=>verifica(stessaSuperficie(a,vestito.morphAttributes[k][i]),k+' nella posa '+i));
+    }
+    verifica(stessaSuperficie(corpo.index,vestito.index),'triangoli del pallanuotista');
+    const aggiunti=vestito.index.array.subarray(corpo.index.count);
+    verifica(aggiunti.length>0&&aggiunti.every(i=>i>=corpo.attributes.position.count),'soltanto stoffa oltre il corpo originale');
+  }
   const risultati=[];
   for(const [idx,direzione] of [[0,1],[1,-1],[0,-1]]){
    // Invertiamo le porte con una nuova rosa e il secondo portiere sul

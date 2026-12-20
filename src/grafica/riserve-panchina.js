@@ -42,10 +42,10 @@ export function pesiReazione(tempo, posto, intensa, inUscita, pesi) {
 
 const sfera=new THREE.Sphere(new THREE.Vector3(),1.18), frustum=new THREE.Frustum(), vp=new THREE.Matrix4();
 const trasformazione=new THREE.Object3D(), pesi=[0,0,0];
-export function creaPanchine(scene, rodin, atleta, atlante, semiVascaZ) {
+export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
   const root=new THREE.Group();root.name='Panchine delle nazionali';root.userData.panchina3D=true;scene.add(root);
   const z=-semiVascaZ-PANCA.zDalBordo;
-  const lotto=creaDivisePanchina(rodin,atleta,atlante);
+  const lotto=creaDivisePanchina(atleta,atlante);
   const gruppi=[0,1].map(idx=>{
     const gruppo={posti:new Array(5).fill(null),lotti:[]};
     for(const abito of ['accappatoio','costume']){

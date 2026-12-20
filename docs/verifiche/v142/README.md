@@ -1,8 +1,23 @@
-# Replay di un gol del vantaggio, Italia–Croazia
+# Il gol del vantaggio e la reazione delle panchine
 
-[Guarda il confronto prima e dopo (MP4, 19,2 s, 1,83 MB)](replay-prima-dopo.mp4) · [Guarda la panchina italiana nel replay del gol (JPG)](panchina-italia.jpg)
+[Guarda le panchine aggiornate di Italia e Croazia](panchine-replay.mp4) · [Confronta le divise nello stesso istante](panchine-italia-croazia.jpg) · [Apri il fotogramma dell’Italia](panchina-italia.jpg)
 
-Nel confronto le etichette «v1.40» e «v1.41» identificano la base e il primo candidato replay al momento della registrazione. Il candidato è confluito nella v1.42 dopo il merge del giro di palla di Claude.
+Il filmato delle panchine dura 9 s. In due azioni separate sul 9–9 nel quarto periodo, Italia e Croazia segnano il gol del vantaggio. Le posizioni iniziali e il cronometro sono predisposti. Il motore calcola passaggio, tiro ed esito del volo, rileva il gol e avvia la regia. Il montaggio conserva 0,45 s della ripresa dalla porta e passa alla panchina della nazionale che ha segnato. Dopo i due esempi a velocità di gioco si vedono di nuovo le reazioni a metà velocità. Le immagini del gioco sono a 20 fps, senza audio e senza sovrimpressioni dei comandi.
+
+| Squadra che segna | Marcatore | Seme | Fotogrammi sulla panchina | Chiamate, massimo | Triangoli, massimo |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Italia | Ferrero (#5) | 71 | 27 | 44 | 139.743 |
+| Croazia | Brubnjak (#10) | 71 | 27 | 42 | 137.498 |
+
+Per l’Italia sono in costume il #8 e il #15, con il #1, il #11 e il #4 in accappatoio. Per la Croazia sono in costume il #2 e il #12, con il #13, il #8 e il #3 in accappatoio. I portieri di riserva indossano la calotta rossa, con il numero 1 per l’Italia e il 13 per la Croazia.
+
+Il filmato documenta il modello finale in movimento. I due fotogrammi fissi comprendono anche l’ultima rifinitura del numero sul lato della calotta. I valori sono letti dal renderer Chromium/WebGL sulla singola sequenza mostrata. Le condizioni della prova sono una viewport touch di 844×390 e un DPR di 1,5.
+
+## Confronto della regia precedente alla revisione delle divise
+
+[Guarda l’evoluzione delle inquadrature del gol (MP4, 19,2 s)](replay-prima-dopo.mp4)
+
+Nel filmato storico le etichette «v1.40» e «v1.41» identificano la base e il primo candidato, confluito nella v1.42 dopo il merge del giro di palla. La sua inquadratura finale documenta il precedente modello della panchina, con testa scoperta e solo accappatoi. Il filmato all’inizio di questa pagina mostra le divise attuali.
 
 Italia e Croazia sono sul 9–9 a 22 secondi dalla fine del quarto tempo. L’Italia ha la palla e attacca verso destra. Il passaggio dal centro del perimetro arriva a Ferrero, numero 5. Ferrero finta, tira e segna il 10–9 a 20,15 secondi dalla fine. Il punteggio e il nome del marcatore provengono dal motore.
 
@@ -18,7 +33,7 @@ La v1.41 dedica a questo tiro circa 2,05 s in TV, 2 s sulla linea di tiro e 2 s 
 
 Nel primo piano del marcatore, a 0,85, 1,30 e 1,95 s dalla rete, l’angolo fra il davanti della testa di Ferrero e l’obiettivo passa rispettivamente da 80,8° a 42,2°, da 78,2° a 43,8° e da 71,5° a 46,2°. Il volto si vede di tre quarti. L’avversario Butić resta in primo piano a destra.
 
-## Misure durante il gol
+## Misure del primo candidato durante il gol
 
 Massimi letti da Three.js dopo il disegno su Chromium con WebGL software e viewport touch 844×390. La disposizione comprende 14 giocatori in acqua. In ciascuna colonna compare il massimo osservato, anche quando cade su un altro fotogramma. Il filmato completo contiene 384 fotogrammi a 20 fps, in H.264.
 
@@ -34,7 +49,7 @@ Massimi letti da Three.js dopo il disegno su Chromium con WebGL software e viewp
 
 Nella ripresa delle riserve il solo accappatoio con i giocatori in primo piano e gli altri posti visibili occupa una chiamata di disegno e 14.000 triangoli. La frequenza a cui sono campionate le immagini serve alla riproduzione del filmato. Le prestazioni su un iPhone fisico restano da misurare.
 
-La prova delle divise ripete lo stesso primo piano per le due nazionali a 1.000×600. [Accappatoi di Italia e Croazia](panchine-italia-croazia.jpg)
+Il primo piano delle due panchine all’inizio della pagina usa il modello `panchina-atleta.glb` con SHA-256 `f57463ea1bf08fad1fca1b6d682ad1486296ed1eab8648fef5e9accc386540c6`.
 
 ## Riferimenti dalle partite vere
 
