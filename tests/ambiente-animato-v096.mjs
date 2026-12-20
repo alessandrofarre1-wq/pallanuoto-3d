@@ -103,15 +103,36 @@ try{
    const posizioni=()=>[...H.camera.position.toArray(),...H.camera.quaternion.toArray(),H.camera.fov].join();
    const prima=posizioni(),r={codice:t.short,dir:t.dir,atteso:t.short==='ITA'?0x1374bd:t.costume,bandiera:t.profiloCostume.rettangolo,
     sbagliata:preparaReazionePanchina({...info,squadra:altra.short})===null};
+   if(!risultati.length){
+    // Quasi un fotogramma ogni 50 ms della regia. I pesi letti dal vero
+    // lotto per ogni numero includono chi applaude e chi rimane seduto.
+    r.reazioni=[];
+    for(let frame=0;frame<=27;frame++){
+     disegnaReazionePanchina(ripresa,frame/27,()=>{
+      preparaPubblico(H.camera,600,stimacostoScena(scene,H.camera));
+      const forme=new Map();
+      for(const suffisso of ['',' costume']){
+       const mesh=scene.getObjectByName('Riserve '+idx+' primo piano'+suffisso);
+       const numeri=mesh.geometry.attributes.tonoNumero;
+       for(let i=0;i<mesh.count;i++){
+        const m={morphTargetInfluences:new Array(mesh.geometry.morphAttributes.position.length).fill(0)};
+        mesh.getMorphAt(i,m);forme.set(Math.abs(numeri.getW(i)),m.morphTargetInfluences);
+       }
+      }
+      r.reazioni.push(ripresa.evento.posti.map(g=>forme.get(g.num)));
+     });
+    }
+   }
    disegnaReazionePanchina(ripresa,.77,()=>{
     preparaPubblico(H.camera,600,stimacostoScena(scene,H.camera));H.renderer.info.reset();H.renderer.render(scene,H.camera);
     const batch=scene.getObjectByName('Riserve '+idx+' primo piano');
     const costume=scene.getObjectByName('Riserve '+idx+' primo piano costume');
     const {uniforms}=H.renderer.properties.get(batch.material);
-    const {triangles,calls}=H.renderer.info.render,m={morphTargetInfluences:[0,0,0]},pose=[],numeriDisegnati=[];
+    const {triangles,calls}=H.renderer.info.render,pose=[],numeriDisegnati=[];
     for(const gruppo of [batch,costume]){
       if(!gruppo?.visible)continue;
       const valori=gruppo.geometry.getAttribute('tonoNumero'),u=H.renderer.properties.get(gruppo.material).uniforms;
+      const m={morphTargetInfluences:new Array(gruppo.geometry.morphAttributes.position.length).fill(0)};
       for(let i=0;i<gruppo.count;i++){
         gruppo.getMorphAt(i,m);pose.push([...m.morphTargetInfluences]);
         const numero=valori.getW(i);
@@ -139,6 +160,20 @@ try{
  },!!out);
  assert.ok(panche.cambio,'cambio volante, riserve e sedie occupate');
  assert.ok(panche.risultati.some(r=>r.numeriDisegnati.some(g=>g.portiere)),'secondo portiere inquadrato con la calotta rossa');
+ const gesti=panche.risultati[0].reazioni;
+ const pugno=gesti.map(p=>p[1]),seduto=gesti.map(p=>p[4]);
+ assert.ok(pugno.every(p=>p.length===5&&p[0]===0&&p[1]===0),'chi alza il pugno non batte le mani');
+ assert.ok(pugno[0][3]>.15&&pugno[0][2]===0,'la mano si chiude mentre il compagno si leva');
+ const apice=pugno.findIndex(p=>p[2]>.99);
+ assert.ok(apice>0&&apice<pugno.length/2,'slancio fino alla tempia nella prima metà della ripresa');
+ assert.ok(pugno.slice(apice+2).every((p,i)=>p[2]<=pugno[apice+i+1][2]),'il pugno scende in un solo gesto');
+ assert.ok(pugno.at(-1)[3]>.75,'il gomito ritorna al fianco entro la fine della ripresa');
+ assert.ok(seduto.every(p=>p.slice(0,4).every(n=>n===0)),'resta a sedere per tutta la ripresa');
+ assert.ok(Math.max(...seduto.map(p=>p[4]))>.9&&seduto.at(-1)[4]<.75,'partecipa da seduto e poi si rilassa');
+ const contatti=[0,2,3].map(posto=>gesti.findIndex(p=>p[posto][1]>.95));
+ assert.ok(contatti.every(i=>i>0)&&new Set(contatti).size===3,'ciascuno dei tre compagni applaude in un momento distinto');
+ const centro=gesti.at(-1)[2];
+ assert.ok(centro[0]+centro[1]<.8&&centro[4]>.1,'il compagno centrale comincia a risedersi');
  for(const r of panche.risultati){
   assert.ok(r.sbagliata&&r.ripristino&&r.riserve);assert.equal(r.selezionata,r.codice);
   assert.equal(r.colore,r.atteso);assert.deepEqual(r.toppa,r.bandiera);assert.equal(Math.sign(r.x),-r.dir);

@@ -10,7 +10,9 @@ Il layout touch usava gli stessi tasti piccoli anche sui tablet, a ridosso della
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.
-La prima veste riutilizzava collo e mani di un altro corpo. Il giocatore in accappatoio ora usa lo stesso pallanuotista intero che si vede in costume. La veste aggiunge soltanto tessuto.
+La prima veste riutilizzava collo e mani di un altro corpo. Il giocatore in accappatoio ora usa lo stesso pallanuotista intero che si vede in costume. La veste aggiunge soltanto tessuto. La prima correzione stringeva soltanto la cintura. Ora la caduta del davanti dipende anche dalla posizione di bacino e cosce. La mano che prima si fermava aperta sopra la testa completa una sola alzata con il pugno chiuso.
+
+Il battimani riportava ciclicamente il volto verso l’attesa e il compagno seduto rimaneva quasi immobile. Il volto mantiene l’emozione mentre le braccia cambiano direzione e la riserva seduta ha una reazione propria.
 
 ## v1.41 — Giro di palla prima del centro
 

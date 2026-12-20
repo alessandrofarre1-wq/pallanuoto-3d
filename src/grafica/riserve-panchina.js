@@ -24,24 +24,52 @@ export function aggiornaSeduti(posti, squadra, comparsa) {
 
 const morbida = x => { x=Math.min(1,Math.max(0,x)); return x*x*(3-2*x); };
 
-// L'ultimo compagno resta seduto. Il primo si leva e alza un pugno,
-// gli altri applaudono a tempi diversi. Le tre forme vengono dal medesimo GLB.
+const ritardi=[.10,.09,.37,.31,.12];
+const salitaPosto=[.68,.57,.76,.66,0];
+const ritornoPosto=[1.89,1.97,1.32,1.80,0];
+const tempoApplauso=[.54,0,.65,.45,0];
+
+// Velocità nulla al contatto e all'apertura successiva. Le mani
+// si incontrano una volta per battito e si riaprono per una via più lenta.
+function battimani(fase) {
+  if(fase<=0||fase>=1)return 0;
+  return fase<.43?morbida(fase/.43):1-morbida((fase-.43)/.57);
+}
+
 export function pesiReazione(tempo, posto, intensa, inUscita, pesi) {
-  const ritardi=[.28,.09,.46,.32,.72];
+  pesi.fill(0);
   const fase=tempo-ritardi[posto];
-  const ampiezza=intensa?(posto===4?.09:1):(posto===1?.7:.06);
-  const salita=morbida(fase/.57)*ampiezza*(inUscita?1-morbida((tempo-2.0)/.68):1);
-  const pugno=posto===1?morbida((fase-.12)/.5):0;
-  // Due mani aperte prima del primo contatto, poi un ritorno morbido.
-  const applauso=posto===1||posto===4?0:
-    morbida((fase-.36)/.3)*(.5-.5*Math.cos(Math.max(0,fase-.36)*(10.6+.7*posto)));
-  pesi[0]=salita*(1-pugno-applauso);
+  if(fase<=0)return;
+  // Tutti si accorgono del gol. Anche chi continua a seguire la partita
+  // da seduto si sporge, guarda il compagno e poi si rilassa.
+  const seduto=morbida(fase/.45)*(1-.32*morbida((fase-.84)/.58))*(1-morbida((fase-1.78)/.95));
+  if(posto===4||(!intensa&&posto!==1)){
+    pesi[4]=seduto*(intensa?1:.46);
+    return;
+  }
+  // Il compagno al centro torna a sedersi per primo; gli altri finiscono
+  // l'applauso. Anche la regia breve mostra l'inizio di questo rientro.
+  const ritorno=inUscita||posto===2?morbida((tempo-ritornoPosto[posto])/.86):0;
+  const salita=morbida(fase/salitaPosto[posto])*(1-ritorno);
+  pesi[4]=(1-salita)*seduto;
+  if(posto===1){
+    const slancio=morbida((tempo-.48)/.34);
+    const rientro=morbida((tempo-.82)/.62);
+    const pugno=slancio*(1-.89*rientro)*(intensa?1:.56);
+    pesi[2]=salita*pugno;
+    pesi[3]=salita*(1-pugno);
+    return;
+  }
+  const battito=(fase-salitaPosto[posto]+.08)/tempoApplauso[posto];
+  // Chi ha aspettato il compagno batte le mani una volta e si risiede;
+  // gli altri gli rispondono con due battiti distanziati.
+  const applauso=battimani(battito)+(posto===2?0:battimani((battito-1.12)/1.08));
+  pesi[0]=salita*(1-applauso);
   pesi[1]=salita*applauso;
-  pesi[2]=salita*pugno;
 }
 
 const sfera=new THREE.Sphere(new THREE.Vector3(),1.18), frustum=new THREE.Frustum(), vp=new THREE.Matrix4();
-const trasformazione=new THREE.Object3D(), pesi=[0,0,0];
+const trasformazione=new THREE.Object3D();
 export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
   const root=new THREE.Group();root.name='Panchine delle nazionali';root.userData.panchina3D=true;scene.add(root);
   const z=-semiVascaZ-PANCA.zDalBordo;
@@ -115,13 +143,14 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
         costo.triangoli+=l.tri;
         const n=l.mesh.count++;
         trasformazione.position.set(x,PANCA.suolo+.51*(1-scala),z+.04);
+        const pesi=l.posa.morphTargetInfluences;
         pesiReazione(eta,i,intensa,!ripresa,pesi);
-        const inPiedi=pesi[0]+pesi[1]+pesi[2],versoPorta=-lato;
+        const inPiedi=pesi[0]+pesi[1]+pesi[2]+pesi[3],versoPorta=-lato;
         // I compagni seguono il campo. Chi si alza per primo guarda verso la
         // porta del gol; chi gli siede accanto si gira un po' verso di lui.
         const sguardo=versoPorta*(.17+.035*((g.num??i)%5));
         const reazione=versoPorta*[.52,.68,-.08,.38,.18][i];
-        trasformazione.rotation.y=sguardo+(reazione-sguardo)*inPiedi;
+        trasformazione.rotation.y=sguardo+(reazione-sguardo)*(inPiedi+.35*pesi[4]);
         const larghezza=scala*(robustezza[g.profilo?.bodyBuild]??1);
         trasformazione.scale.set(larghezza,scala,larghezza);trasformazione.updateMatrix();
         l.mesh.setMatrixAt(n,trasformazione.matrix);
@@ -129,7 +158,6 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
         l.tonoNumero.setXYZW(n,...(TONI_PELLE[p?.skinTone]||TONI_PELLE[1]),portiere?-g.num:g.num);
         l.tratti.setXYZW(n,...(CAPELLI[p?.hairColor]||CAPELLI.castano),BARBE.indexOf(p?.beardStyle));
         l.atleti[n]=g;l.posti[n]=i;
-        for(let j=0;j<3;j++)l.posa.morphTargetInfluences[j]=pesi[j];
         l.mesh.setMorphAt(n,l.posa);
       }
     }

@@ -6,14 +6,26 @@ Il filmato delle panchine dura 9 s. In due azioni separate sul 9–9 nel quarto 
 
 | Squadra che segna | Marcatore | Seme | Fotogrammi sulla panchina | Chiamate, massimo | Triangoli, massimo |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Italia | Ferrero (#5) | 71 | 27 | 39 | 147.960 |
-| Croazia | Brubnjak (#10) | 71 | 27 | 38 | 148.860 |
+| Italia | Ferrero (#5) | 71 | 27 | 39 | 148.362 |
+| Croazia | Brubnjak (#10) | 71 | 27 | 38 | 149.262 |
 
 Per l’Italia sono in costume il #8 e il #15, con il #1, il #11 e il #4 in accappatoio. Per la Croazia sono in costume il #2 e il #12, con il #13, il #8 e il #3 in accappatoio. I portieri di riserva indossano la calotta rossa, con il numero 1 per l’Italia e il 13 per la Croazia.
 
 Nei fotogrammi e nel filmato compare la geometria del giocatore in acqua. La versione in accappatoio aggiunge soltanto la stoffa sopra al corpo da gara. Mani, braccia, piedi, collo e testa appartengono allo stesso atleta. Delle cinque riserve visibili nella ripresa, quelle renderizzate al livello di dettaglio ravvicinato per fotogramma sono ITA 5, CRO 5. I valori sono letti dal renderer Chromium/WebGL sulla singola sequenza mostrata. Le condizioni della prova sono una viewport touch di 844×390 e un DPR di 1,5.
 
 [Guarda lo stesso giocatore in costume e in accappatoio accanto al riferimento Fal](confronto-stesso-giocatore.jpg)
+
+## Vestibilità dell’accappatoio
+
+La tavola mostra il giocatore italiano nella stessa inquadratura in piedi e da seduto. In piedi, a metà coscia, la profondità complessiva della veste passa da 38,8 a 28,8 cm. Da seduto il telo scende di 6–9 cm nello spazio fra le cosce, che prima restava quasi piatto. Le due colonne hanno la stessa scala. [Confronta l’accappatoio nelle due pose](vestibilita-accappatoio.jpg)
+
+## Esultanza di Gianazza
+
+Dopo la rete del 10–9, Gianazza (#8) si alza dal secondo posto della panchina italiana. Prima, a 0,50 s dall’inquadratura, il braccio era già teso in alto e vi restava. Ora il pugno parte dal petto, sale accanto alla tempia e torna al petto entro 1,20 s. Le due riprese dello stesso gol sono sincronizzate dal primo fotogramma sulla panchina. Ogni esecuzione dura 1,35 s ed è mostrata due volte a velocità di gioco. Il ritaglio è identico sui due lati. [Guarda Gianazza prima e dopo](pugno-prima-dopo.mp4) · [Esamina il pugno da tre angoli](pugno-panchina.jpg)
+
+## La reazione al gol di Condemi
+
+Dopo il 10–9 di Ferrero, il compagno Condemi (#11) si alza e applaude insieme alle altre riserve. Mentre applaude, gli angoli della bocca di Condemi si sollevano e si vedono i denti. Gianazza (#8), alla sua destra, accompagna il pugno con un sorriso più aperto. Il confronto affianca lo stesso gol, sincronizzato dal primo fotogramma sulla panchina italiana. La prima esecuzione mostra il busto e le mani. La seconda ripete gli stessi 1,35 s con un ritaglio sul volto, alla stessa velocità e con lo stesso ingrandimento per le due versioni. [Guarda l’esultanza prima e dopo](esultanza-volto-prima-dopo.mp4)
 
 ## Confronto della regia precedente alla revisione delle divise
 
@@ -51,7 +63,7 @@ Massimi letti da Three.js dopo il disegno su Chromium con WebGL software e viewp
 
 Nella ripresa delle riserve il solo accappatoio con i giocatori in primo piano e gli altri posti visibili occupa una chiamata di disegno e 14.000 triangoli. La frequenza a cui sono campionate le immagini serve alla riproduzione del filmato. Le prestazioni su un iPhone fisico restano da misurare.
 
-Il filmato e i due fotogrammi usano il modello `panchina-atleta.glb` con SHA-256 `e8d4a7c008c21d090a9b004e32edab6f28ea484c80b2c248aba09f1b70c07b53`.
+Il filmato principale e i due fotogrammi usano il modello `panchina-atleta.glb` con SHA-256 `78e116c1b97f8a8ce2e9602060c176fdf8bbe48a3b3af56d0a4310a81f53bfd3`. Nel confronto sul volto la colonna «Prima» usa `8bc3fdb141a1c3d0fda57f7cb5b8d55ed4bb45753e2738bc46e5777ed57fd328`. Lo stesso modello è il «Dopo» della tavola sulla vestibilità. Nei confronti di vestibilità e pugno la colonna «Prima» usa `c219c1effbccc5b8df2dce28357afd65f494985fbca4570698e4ecf46d04b657`.
 
 ## Riferimenti dalle partite vere
 

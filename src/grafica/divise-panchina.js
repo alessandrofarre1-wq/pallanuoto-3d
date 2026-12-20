@@ -165,7 +165,8 @@ export function creaDivisePanchina(atleta,bandiere) {
     materiale.customProgramCacheKey=()=> 'divisa-panchina-4';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    const posa={morphTargetInfluences:[0,0,0]};
+    // La larghezza della texture per istanza viene fissata al primo setMorphAt.
+    const posa={morphTargetInfluences:[0,0,0,0,0]};
     mesh.setMorphAt(0,posa);mesh.count=0;mesh.visible=false;
     root.add(mesh);
     return {mesh,tonoNumero,tratti,posa,tessuto,stemma,calotta,inchiostro,tri:g.index.count/3,
