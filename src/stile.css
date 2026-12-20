@@ -1157,11 +1157,9 @@ body:not(.palomba) .tb[data-b="lob"]{display:none}      /* v0.88: la palombella 
 
 /* ===== Replay del gol (v0.47): informazioni ai margini, campo libero al centro ===== */
 /* Le interfacce normali conservano il proprio stato: tornano appena finisce il playback. */
-body.replay :is(#hud,#espulsioni,#tac,#emergenzaBoa,#cronaca,#qte,#fight,#player,#tCambi,#tLog,#registro,#touch,#fps,#cambiBox,#pannelloFisica){visibility:hidden!important;pointer-events:none!important}
+body.replay :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#qte,#fight,#player,#tCambi,#tLog,#registro,#touch,#fps,#cambiBox,#pannelloFisica){visibility:hidden!important;pointer-events:none!important}
 #replayOverlay{--r-ciano:#57e2df;--r-oro:#ffd465;position:fixed;inset:0;z-index:35;color:#f4faff;background:linear-gradient(180deg,#07131d52,transparent 28%,transparent 65%,#07131d52);touch-action:none;isolation:isolate}
 #replayOverlay[hidden]{display:none}
-.replay-lampo{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.replay-lampo.vai{animation:replayLampo .26s ease-out}
-@keyframes replayLampo{0%{opacity:.6}100%{opacity:0}}
 .replay-testa{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:center;gap:8px;max-width:calc(100% - 180px - var(--sl) - var(--sr))}
 .replay-badge{display:flex;align-items:center;gap:5px;min-height:29px;padding:0 9px;border-radius:4px;background:var(--r-ciano);color:#06232e;font-size:10px;font-weight:900;letter-spacing:.1em;white-space:nowrap}
 .replay-badge svg{width:14px;height:14px;flex:none}
@@ -1215,6 +1213,16 @@ body.replay :is(#hud,#espulsioni,#tac,#emergenzaBoa,#cronaca,#qte,#fight,#player
 @media (max-width:480px){
   .replay-testa{max-width:calc(100% - 28px - var(--sl) - var(--sr));gap:6px}.replay-marchio{display:none}
   .replay-fascia{width:calc(100% - 28px - var(--sl) - var(--sr));bottom:calc(70px + var(--sb))}
+}
+
+/* Il marcatore è già stato presentato al gol. In moviola basta una riga:
+   lo spazio sotto la mano e la porta torna disponibile anche in orizzontale. */
+@media (orientation:landscape){
+  #replayOverlay[data-modo="replay"] .replay-fascia{width:fit-content;max-width:min(420px,calc(100% - 132px - var(--sl) - var(--sr)))}
+  #replayOverlay[data-modo="replay"] .replay-marcatore{display:flex;align-items:center;gap:12px;padding:5px 10px}
+  #replayOverlay[data-modo="replay"] #replayFirma{flex:none;margin:0;font-size:10px}
+  #replayOverlay[data-modo="replay"] #replayFirma::before{display:none}
+  #replayOverlay[data-modo="replay"][data-firma="GOL"] #replayFirma{display:none}
 }
 
 /* Il gol sulla sirena precede il risultato finale senza cambiare lo stato della gara. */

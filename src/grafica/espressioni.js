@@ -66,7 +66,16 @@ export function aggiornaViso(V, nome, intensita, dt) {
 const momento = new WeakMap();      // giocatore → { nome, k, fino }
 const segna = (p, nome, k, durata, gol=false) => { if (p) momento.set(p, { nome, k, fino: game.time + durata, gol }); };
 const fermoDelGol = () => game.state==='stop' && ball.inRete && !ball.holder;
-let golPrima = false; const parataPrima = new WeakMap(), esclusoPrima = new WeakMap();
+let golPrima = false; const esclusoPrima = new WeakMap();
+
+// Una respinta può finire in rete. Il tabellino conferma la parata solo
+// quando il tiro è concluso, prima che cambi l'identità di chi ha tirato.
+export function reazioneAllaParata(tipo, testo, evento) {
+  if (tipo!=='parata' || !evento?.extra?.esitoConfermato || !evento.p?.isGK) return;
+  const portiere=evento.p, tiratore=ball.shooter;
+  segna(portiere,'euphoria',.8,1.6);
+  if (tiratore && tiratore.team!==portiere.team) segna(tiratore,'disappointed',.9,1.8);
+}
 function osserva(p) {
   // gol: palla appena entrata in rete → euforia per chi ha segnato e (un po' meno) per i compagni, delusione per gli altri
   const gol=fermoDelGol();
@@ -78,12 +87,6 @@ function osserva(p) {
     }
   }
   golPrima = gol;
-  // parata: il portiere che si è allungato ed è arrivato sulla palla esulta (parata spettacolare); chi ha tirato è deluso
-  if (p.isGK) {
-    const ora = !!p.parataFatta;
-    if (ora && !parataPrima.get(p) && p.parataIn) { segna(p, 'euphoria', 0.8, 1.6); if (ball.shooter && ball.shooter.team !== p.team) segna(ball.shooter, 'disappointed', 0.9, 1.8); }
-    parataPrima.set(p, ora);
-  }
   // espulsione appena fischiata: rabbia
   const escl = !!p.excluded;
   if (escl && !esclusoPrima.get(p)) segna(p, 'anger', 1, 3.5);

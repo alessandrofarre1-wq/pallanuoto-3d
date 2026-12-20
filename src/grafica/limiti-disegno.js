@@ -226,7 +226,7 @@ export function stimacostoScena(scene, camera, { escludi = new Set() } = {}) {
     if ((o.isMesh || o.isSprite) && effettivo.wireframe !== true) costo.triangoli += Math.ceil(elementi / 3) * istanze * passaggi;
   }
   function visita(o) {
-    if (o.visible === false || escludi.has(o) || o.userData.pubblico3D) return;
+    if (o.visible === false || escludi.has(o) || o.userData.pubblico3D || o.userData.panchina3D) return;
     if (o.layers.test(camera.layers) && (o.isMesh || o.isSprite || o.isLine || o.isPoints) && interseca(o, camera)) {
       if (Array.isArray(o.material)) {
         for (const gruppo of o.geometry?.groups || []) aggiungi(o, o.material[gruppo.materialIndex], gruppo);

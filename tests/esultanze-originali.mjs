@@ -15,6 +15,8 @@ const gesti=[
   ['celebrate_listen_crowd','decisivo'],
   ['celebrate_call_team','pareggio'],
   ['celebrate_water_slap','pareggio'],
+  ['celebrate_water_throw','pareggio'],
+  ['celebrate_lift_crowd','decisivo'],
 ];
 
 const daVerificare=scelte?scelte.map(n=>{
@@ -107,7 +109,7 @@ function installa(){
       viso[nome]=pesi[D[nome]];
     }
     let palmi;
-    if(nomeGesto==='celebrate_water_slap'){
+    if(['celebrate_water_slap','celebrate_water_throw','celebrate_lift_crowd'].includes(nomeGesto)){
       palmi=['right','left'].map((l,i)=>{
         const dito=n=>pos(p.mesh.corpo.radice.getObjectByName(l+'Hand'+n));
         const M=dito('Middle1'), P=lati[i], centro=M.clone().lerp(P,.4);
@@ -116,7 +118,9 @@ function installa(){
         if(impatto&&impatto!==ultimiColpi[i]){
           colpi.push({mano:i,...impatto});ultimiColpi[i]=impatto;
         }
-        return {xyz:centro.toArray(),normaleY:normale.y*(i===0?1:-1)};
+        const gomito=pos(O[i===0?'avamD':'avamS']);
+        const flessione=M.clone().sub(P).angleTo(P.clone().sub(gomito))*180/Math.PI;
+        return {xyz:centro.toArray(),normaleY:normale.y*(i===0?1:-1),flessione};
       });
     }
     const puntoViso=testa.clone();puntoViso.y+=.08;puntoViso.project(c);
@@ -276,6 +280,23 @@ try{
         }
         assert(apice.lato*(mano==='D'?1:-1)>.11,'il palmo resta sul lato esterno del capo');
         assert(apice.camera*(mano==='D'?1:-1)>.10,'la camera vede il lato con la mano alla calottina');
+      }else if(nome==='celebrate_water_throw'){
+        assert.equal(r.colpi.length,2,'un solo getto per mano, anche durante il rientro');
+        assert.equal(new Set(r.colpi.map(q=>q.mano)).size,2);
+        for(const q of r.colpi){
+          const prima=al(q.tempo-.1).palmi[q.mano], dopo=al(q.tempo+.15).palmi[q.mano];
+          assert(prima.xyz[1]<q.y && dopo.xyz[1]>q.y+.12 && q.velocita>1,'l’acqua esce insieme alla palma in salita');
+          assert(q.gocce>0 && prima.flessione<35 && dopo.flessione<35,'presa senza polso piegato e spruzzo visibile');
+        }
+        assert(al(1.13).apertura-al(.65).apertura>.27,'le mani raccolgono e aprono il lancio in due archi');
+      }else if(nome==='celebrate_lift_crowd'){
+        const manoAttiva=mano==='D'?0:1, primo=al(.95),intervallo=al(1.25),secondo=al(1.72);
+        assert(primo.alzata-intervallo.alzata>.1 && secondo.alzata-primo.alzata>.08,'due levate distinte, più ampia la seconda');
+        for(const m of r.misure.filter(x=>x.t>=.70&&x.t<=1.90)){
+          assert(m.palmi[manoAttiva].normaleY>.52 && m.palmi[manoAttiva].flessione<40,'il palmo invita dal basso con il polso in asse');
+          assert(m.palmi[1-manoAttiva].normaleY<-.55,'l’altra mano continua a remare in acqua');
+        }
+        assert(bocca(1.72)>bocca(.95)+.24 && sorriso(2.02)>sorriso(1.72)+.15,'cenno, richiamo e sorriso di ritorno');
       }else if(nome==='celebrate_call_team'){
         assert(bocca(1.38)>.32&&bocca(2.03)<.12,'la mascella si apre durante il richiamo e poi si richiude');
         assert(al(.95).apertura>1.10&&al(.95).apertura-al(1.54).apertura>.18,'apertura delle braccia e richiamo');
@@ -292,7 +313,10 @@ try{
           const k=(q.tempo-a.t)/(b.t-a.t);
           const [x,y,z]=A.xyz.map((v,i)=>v+k*(B.xyz[i]-v));
           assert(Math.hypot(x-q.x,y-q.y,z-q.z)<.02,'spruzzo nel punto in cui il vero palmo scende in acqua');
-          assert(A.xyz[1]>B.xyz[1]&&q.velocita>1&&Math.abs(q.y)<.025,'mano in discesa fino alla superficie');
+          const carica=r.misure.filter(m=>m.t>q.tempo-.27&&m.t<q.tempo-.08).map(m=>m.palmi[q.mano].xyz[1]);
+          assert(Math.max(...carica)-q.y>.28,'la palma si solleva prima di colpire');
+          assert(A.xyz[1]>B.xyz[1]&&q.velocita>2.65&&Math.abs(q.y)<.025,'impatto deciso lungo la normale dell’onda');
+          assert(Number.isInteger(q.gocce)&&q.gocce>0&&q.gocce<=24,'ogni contatto emette un ventaglio nel pool reale');
           assert(A.normaleY<-.55&&B.normaleY<-.55,'ai due contatti il palmo guarda l’acqua');
           const campioni=(da,a)=>r.misure.filter(m=>q.tempo+da<=m.t&&m.t<=q.tempo+a).map(m=>m.palmi[q.mano].xyz);
           const frenata=campioni(0,.35),appoggio=campioni(.35,.70);

@@ -68,7 +68,7 @@ export function preparaEsultanza(info){
   // l'asse x locale del gruppo è il fronte del giocatore (updateRig in pose.js)
   p.mesh.g.getWorldQuaternion(qa); v.set(1,0,0).applyQuaternion(qa);
   const faccia=Math.hypot(v.x,v.z)>0.2?Math.atan2(v.z,v.x):undefined;
-  const clip=sceltaEsultanza(p,info.numeroGol,info.contestoGol,stessaIdentitaGol(p,info.portiere));
+  const clip=sceltaEsultanza(p,info.numeroGol,info.contestoGol,stessaIdentitaGol(p,info.portiere),info.emozioneGol);
   const latoAscolto=NOMI_CLIP_ESULTANZA[clip]==='celebrate_listen_crowd'?(p.mano==='S'?-1:1):0;
   const piano=pianoPrimoPiano();
   if(!preparaPrimoPiano(piano,m,altri,(Math.sign(info.dir)||1)*HL,faccia,latoAscolto)) return null;

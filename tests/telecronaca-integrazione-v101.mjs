@@ -258,8 +258,15 @@ try {
           // Un tiro reale da9m fornisce un fatto tecnico controllabile. Il
           // vantaggio ampio evita una seconda analisi del solo punteggio.
           H.teams[0].score = Math.max(H.teams[0].score, H.teams[1].score + 3);
-          p.x = p.team.dir * (12.5 - 9); p.z = 0; p.freeThrow = false; p.pressatoUntil = 0;
-          H.regole.giveBall(p); H.telecronaca.poll(); H.prova.doShoot(p, 1); window.__step(1);
+          H.game.autoplay=false; p.team.human=true; H.game.shot=28;
+          Object.assign(p,{x:p.team.dir*(12.5-9),z:0,vx:0,vz:0,act:null,charging:false,freeThrow:false,pressatoUntil:0});
+          for(const d of H.teams[1].players) d.z=7;
+          // Il commento tecnico richiede immagini del tiro. Registra la
+          // preparazione e il volo prima di predisporre l’esito di questa prova.
+          H.regole.giveBall(p); H.__setCtrl(p); H.telecronaca.poll(); window.__step(55);
+          H.prova.doShoot(p, 1); H.telecronaca.poll(); window.__step(9);
+          if(H.ball.state!=='flight'||H.ball.shooter!==p||!(H.ball.tiroReplay?.distanza>8)) throw Error('Volo del tiro da 9 m mancante');
+          Object.assign(H.ball,{inRete:true,x:p.team.dir*12.6,z:0,y:.45});
           H.regole.goalScored(p.team); H.telecronaca.poll();
           return H.telecronaca.getDebug();
         });
@@ -287,7 +294,8 @@ try {
       assert.equal(replayPlayed.eventId, replayEvent?.id, 'risponde al replay attuale');
       assert.equal(replayPlayed.chainId, goalPlayed.chainId, 'la risposta resta collegata alla stessa azione del gol');
       assert.ok(replayEvent.facts.includes('replay.confirmedGoalAction'));
-      assert.ok(replayEvent.facts.includes('shot.distanceAtReleaseAboveConfiguredLongRangeThreshold'));
+      assert.ok(replayEvent.facts.includes('shot.distanceAtReleaseAboveConfiguredLongRangeThreshold'),
+        'il replay conserva il tiro da fuori: '+JSON.stringify({facts:replayEvent.facts,shot:replayEvent.shot}));
       assert.equal(replayEvent.facts.includes('shot.actualCloseRangeOrigin'), false);
       assert.equal(replayEvent.facts.includes('shot.gesture.sciarpa'), false);
       const eligibleTechnical = recorded.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.requiredFacts.some(f => f.startsWith('shot.'))

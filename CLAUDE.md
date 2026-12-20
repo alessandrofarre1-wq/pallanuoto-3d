@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.42](docs/versioni/v142-replay-panchina.md) il replay tiene nello stesso piano tiro e risposta del portiere. La finta e il distacco usano la posa realmente disegnata della mano del tiratore. Negli ultimi 30 s del quarto tempo, dopo un pareggio o un gol del vantaggio di una rete, può seguire un breve taglio sulle riserve della nazionale che ha segnato. In partita indossano la calotta numerata. Sotto l’accappatoio si vede lo stesso modello completo del giocatore in vasca, con le sue mani e il suo viso. La veste segue la seduta fra le cosce. Nei primi piani della panchina palmi e dita sono dimensionati per il corpo cartoon. Il compagno in costume alza e riabbassa il pugno. Gli altri sorridono o applaudono con tempi diversi, anche chi rimane seduto. Il risultato e la storia delle reti cambiano il tono del marcatore. Due nuovi gesti chiamano la curva e lanciano l’acqua con entrambe le mani. Nel doppio schiaffo le gocce partono all’impatto.
+
 Nella [v1.41](docs/versioni/v141-giro-palla.md) il computer, in parità ad attacco schierato, fa girare la palla prima di cercare il centro: 5 passaggi con 2 cambi di lato, oppure 18 s. Durante il giro la palla entra e esce dal centro, la lotta resta calma e le entrate automatiche aspettano. Il tiro di rigore non conta più come azione.
 
 Nella [v1.40](docs/versioni/v140-pozzetto.md) il pozzetto inizia dietro ciascuna linea di fondo sul lato delle panchine. L’espulso raggiunge a nuoto il punto di attesa a 0,85 m oltre il fondo e rientra dallo stesso angolo.
@@ -74,7 +76,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
-- Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. Seguono le tre riprese TV, tiro e porta.
+- Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Comandi, Informazioni; Squadre → Impostazioni → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
   icona illustrata scelta da Ale (`public/pwa/`).

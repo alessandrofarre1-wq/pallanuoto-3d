@@ -1,6 +1,6 @@
 // Replay vero: nuoto/passaggio/ricezione/tiro/gol, poi sola riproduzione della scena.
 // v1.00: la rete in diretta, l'esultanza dal vivo in primo piano (il mondo continua nel tempo regolamentare del gol), poi il
-// replay a mondo fermo in tre riprese del gesto (TV, linea di tiro, dalla porta) con lampi e sigla.
+// replay a mondo fermo in tre riprese del gesto (TV, linea di tiro, dalla porta) con stacchi netti e sigla.
 // Uso: node tests/replay-v048.mjs [--foto]. GPU accesa soltanto in pochi fotogrammi (primo draw del replay, esultanza e riprese).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -81,7 +81,7 @@ try{
   });
   const primiPiani=await page.evaluate(()=>{
     const D=window.__replay048,{R,T,B,G,W,A}=D,misure=[];
-    for(const lato of ['D','S']){
+    for(const lato of ['D','S'])for(const sfasamento of [0,1]){
       D.prepare();const p=D.p;p.mano=lato;R.giveBall(p);p.charging=true;p.chargeT=1;D.step(30);
       const centro=W.ball3d.position.clone();
       // Passaggio appena arrivato: il volo del tiro di prima deve partire
@@ -95,16 +95,26 @@ try{
       // Campioni reali di carica e frusta. Al rallentatore si misura il
       // centro nel riferimento della presa durante il possesso saldo.
       D.prepare();const q=D.p;q.mano=lato;R.giveBall(q);q.charging=true;q.chargeT=1;B.raccordoPresa=null;
-      D.step(36);const mano=q.mesh.corpo.prese[lato];
+      D.step(36+sfasamento);const mano=q.mesh.corpo.prese[lato];
       const aggancio=mano.worldToLocal(W.ball3d.position.clone());
       window.__formaFinta={stile:'polsoTeso',lato:0};
       T.startAct(q,'fake',.12,()=>{});
-      D.step(17);
+      const polso=q.mesh.corpo.ossa['mano'+lato],v=W.ball3d.position,orientamento=W.ball3d.quaternion;
+      const diretta=[];
+      let golCampionato,conteggio=A.diagnosticaReplay().count;
+      function registra(){
+        D.step();
+        const n=A.diagnosticaReplay().count;
+        if(B.inRete&&golCampionato===undefined&&n!==conteggio)golCampionato=window.__now/1000;
+        conteggio=n;
+        diretta.push({t:window.__now/1000,palla:v.clone(),polso:polso.getWorldQuaternion(orientamento.clone()),volo:B.state==='flight'});
+      }
+      for(let f=0;f<17;f++)registra();
       delete window.__formaFinta;
       q.charging=false;T.startAct(q,'shot',.30,()=>T.doShoot(q,.85,false,0));
       const tempoPreparazione=q.act.wind+q.act.frusta;
-      D.stepFino(()=>G.state==='stop',120,'rete dal tiro del primo piano');
-      D.step(42);
+      for(let f=0;f<160&&golCampionato===undefined;f++)registra();
+      D.need(golCampionato!==undefined,'gol del tiro registrato');D.step(42);
       const info=D.Q.statoReplay().info,ev=A.diagnosticaReplay().eventi;let massimo=0,campioni=0,campioniFinta=0;
       for(let i=0;i<140;i++){
         A.disegnaClipReplay(i/140,info,()=>{
@@ -118,7 +128,28 @@ try{
         });
       }
       D.need(campioni>=6&&campioniFinta>=3&&massimo<.003,'presa nel replay durante finta e tiro '+lato+' '+JSON.stringify({campioni,campioniFinta,massimo}));
-      misure.push({lato,saltoOrigineTeorica,salto,campioni,campioniFinta,massimo});
+      // Confronto al medesimo istante di partita, incluse le ultime dita
+      // sulla palla e il primo frame del volo, sui due sfasamenti del buffer a 30 Hz.
+      const volo=diretta.findIndex(f=>f.volo);
+      let errorePalla=0,errorePolso=0,ultimoInMano=Infinity;
+      for(let f=0;f<=volo+1;f++){
+        const vero=diretta[f],istante=vero.t-golCampionato+ev.gol;
+        let da=0,a=A.ripreseReplay()[0].fine-1e-8;
+        if(istante<A.descriviFotogrammaReplay(da).sorgente)continue;
+        for(let passo=0;passo<26;passo++){
+          const mezzo=(da+a)/2;
+          if(A.descriviFotogrammaReplay(mezzo).sorgente<istante)da=mezzo;
+          else a=mezzo;
+        }
+        A.disegnaClipReplay((a+da)/2,info,()=>{
+          const scarto=v.distanceTo(vero.palla);
+          errorePalla=Math.max(errorePalla,scarto);
+          errorePolso=Math.max(errorePolso,vero.polso.angleTo(polso.getWorldQuaternion(orientamento.clone())));
+          if(f===volo-1)ultimoInMano=scarto;
+        });
+      }
+      D.need(ultimoInMano<.001&&errorePalla<.001&&errorePolso<.001,'posa della diretta nel replay '+JSON.stringify({lato,sfasamento,ultimoInMano,errorePalla,errorePolso}));
+      misure.push({lato,sfasamento,saltoOrigineTeorica,salto,campioni,campioniFinta,massimo,ultimoInMano,errorePalla,errorePolso});
     }
     D.prepare();return misure;
   });
@@ -174,14 +205,15 @@ try{
     let errore=false;try{A.disegnaClipReplay(.4,info,()=>{throw new Error('draw intenzionale');});}catch(e){errore=e.message==='draw intenzionale';}
     need(errore&&D.engine()===engine&&D.visual()===visual,'finally ripristina anche quando draw lancia');
     // Le tre riprese scorrono in ordine, ognuna con la sua indicazione; la sigla chiude il replay.
-    const passiVisti=[],etichette=[];
+    const durataMontaggio=Q.statoReplay().durataClip,passiVisti=[],etichette=[];
+    need(Math.abs(riprese[0].secondi-(riprese[0].finestra[1]-riprese[0].finestra[0]))<1e-6,'inquadratura TV a velocità reale');
     let stop=passi/60;
     while(G.state==='stop'&&stop<12){
       const t=G.timer;D.step();stop+=Math.min(1/60,t);
       const pr=RG.statoPresentazioneReplay();
       if(Q.statoReplay()&&passiVisti.at(-1)!==pr.passo){passiVisti.push(pr.passo);etichette.push(document.getElementById('replayRipresa').textContent);}
     }
-    need(G.state==='play'&&Math.abs(stop-10.6)<1/60+1e-8&&G.clock===clock&&G.shot===28,'2,4 diretta (rete ed esultanza) +7,0 replay +1,2 ripresa (v1.00); cronometro invariato '+stop);
+    need(G.state==='play'&&Math.abs(stop-(Q.TEMPI_REPLAY.diretta+durataMontaggio+1.2))<=2/60+1e-8&&G.clock===clock&&G.shot===28,'durata del gesto registrato e della moviola, cronometro di gioco invariato '+stop);
     need(passiVisti.join()==='0,1,2'&&etichette.join('|')==='1/3 · TV|2/3 · LINEA DI TIRO|3/3 · DALLA PORTA','tre riprese in ordine '+JSON.stringify({passiVisti,etichette}));
     need(RG.statoPresentazioneReplay().sigle===3&&!!document.getElementById('replaySigla')&&!document.body.classList.contains('replay'),'sigla anche alla fine e replay chiuso');
     need(JSON.stringify(S.teams.map(t=>t.score))===JSON.stringify(score)&&JSON.stringify(D.H.v046.statPartita)===stat&&D.riprese===1,'gol/statistiche non duplicati e una sola ripresa');
@@ -263,11 +295,18 @@ try{
     while(G.state==='stop')D.step();need(G.clock===clock,'Salta non consuma cronometro');
     // v1.00: Salta anche durante le riprese, a mondo fermo: resta solo l'attesa del gol non ancora giocata (circa 0,2 s).
     D.prepare();D.step(70);D.manualGoal();const primaReplay=D.riprese;
-    D.stepFino(()=>Q.trattieniMondoReplay(),200,'replay prima del salto');D.step(30);
+    D.stepFino(()=>Q.trattieniMondoReplay(),200,'replay prima del salto');
+    need(A.ripreseReplay().map(r=>r.vista).join()==='tv','senza volo osservato la TV non inventa un dettaglio tecnico'); D.step(30);
     const rimasto=G.timer;Q.richiediSaltoReplay();const saltatiReplay=Q.eseguiSaltoReplay(P.update);
     need(rimasto>.15&&rimasto<.25&&Math.abs(saltatiReplay-rimasto)<1e-6&&G.state==='stop'&&Math.abs(G.timer-1.2)<1e-9&&D.riprese===primaReplay+1,'Salta nel replay consuma soltanto il resto dell’attesa regolamentare '+JSON.stringify({saltatiReplay,rimasto}));
     D.paint();need(!document.body.classList.contains('replay')&&!Q.trattieniMondoReplay()&&!Q.statoReplay(),'Salta chiude subito il replay');
     while(G.state==='stop')D.step();
+    D.prepare();D.step(70);G.period=4;G.clock=21;D.manualGoal();
+    D.stepFino(()=>RG.statoPresentazioneReplay()?.panchina,450,'panchina del gol del vantaggio nel quarto tempo');
+    const ripresePrimaDelTaglio=D.riprese, secondiPrimaDelSalto=G.clock;
+    Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
+    need(!Q.statoReplay()&&!document.body.classList.contains('replay')&&G.clock===secondiPrimaDelSalto&&
+      D.riprese===ripresePrimaDelTaglio+1&&S.teams[0].score===1,'Salta dalla panchina ripristina il gioco e conta il gol una volta sola');
     D.prepare();D.step(70);G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);
     need(G.state==='over'&&document.body.classList.contains('replay')&&!RG.statoPresentazioneReplay().primoPiano,'gol sulla sirena: fascia del gol prima del risultato, senza primo piano a partita finita');
     const scoreFine=S.teams[0].score;Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
@@ -361,9 +400,10 @@ try{
       D.gpu=true;D.paint();misura('esultanza');D.gpu=false;
       D.need(out[0].alta===true,'primo piano dell’esultanza con il modello suddiviso');
       D.stepFino(()=>D.Q.trattieniMondoReplay(),200,'replay dopo l’esultanza');
-      for(const obiettivo of [.1,.65,.95]){
+      for(const ripresa of D.A.ripreseReplay()){
+        const obiettivo=(ripresa.inizio+ripresa.fine)/2;
         const attuale=D.Q.statoReplay().progresso;
-        D.gpu=false;D.step(Math.max(0,Math.ceil((obiettivo-attuale)*D.Q.TEMPI_REPLAY.clip*60)));D.gpu=true;D.paint();
+        D.gpu=false;D.step(Math.max(0,Math.ceil((obiettivo-attuale)*D.Q.statoReplay().durataClip*60)));D.gpu=true;D.paint();
         misura(D.A.ultimaRegiaReplay().vista);
       }
       D.gpu=false;return out;
@@ -458,12 +498,24 @@ try{
           if(X.ultima){X.passo=Math.max(X.passo,c.position.distanceTo(X.ultima.p));X.giro=Math.max(X.giro,c.quaternion.angleTo(X.ultima.q));}
           if(!X.prima)X.prima={p:c.position.clone(),q:c.quaternion.clone()};
           X.ultima={p:c.position.clone(),q:c.quaternion.clone()};
-          if(!X.avanti&&r.sorgente>=r.rilascio)X.avanti=v.clone().set(0,0,-1).applyQuaternion(c.quaternion);
+          if(!X.avanti&&r.sorgente>=r.rilascio){
+            X.avanti=v.clone().set(0,0,-1).applyQuaternion(c.quaternion);
+            const destra=v.clone().set(1,0,0).applyQuaternion(c.quaternion);
+            X.versoSchermo=Math.sign((info.xGol-info.tiroX)*destra.x+(info.zGol-info.tiroZ)*destra.z);
+          }
+          if(r.vista==='tv'&&r.sorgente>=r.rilascio){
+            if(!X.ferma)X.ferma=c.matrixWorld.clone();
+            D.need(X.ferma.elements.every((a,i)=>Math.abs(a-c.matrixWorld.elements[i])<1e-6),'TV tiene lo stesso quadro dal rilascio alla rete: '+dove);
+          }
           X.vista=r.vista;X.n++;prec=r.passo;
         });
         const [tv,linea,porta]=R,giro=tv.prima.q.angleTo(tv.ultima.q);
-        D.need(ordine==='tlp'&&tagli===2&&R.every(X=>X.n>=15),`${nome} dir${dir}: tre riprese TV, linea di tiro e porta con due stacchi (${ordine}, ${tagli} stacchi, ${R.map(X=>X.n)} campioni)`);
-        D.need(giro>=0.25,`${nome} dir${dir}: la camera TV gira davvero (${giro.toFixed(3)} rad)`);
+        const intervalli=D.A.ripreseReplay();
+        D.need(ordine==='tlp'&&tagli===2&&R.every((X,i)=>X.n>=Math.max(2,Math.floor(60*(intervalli[i].fine-intervalli[i].inizio)))),`${nome} dir${dir}: tre riprese TV, linea di tiro e porta con due stacchi (${ordine}, ${tagli} stacchi, ${R.map(X=>X.n)} campioni)`);
+        // Da un'ala stretta la vasca può precludere una posizione: per il tiro centrale
+        // entrambi i lati sono disponibili. Si deve mantenere il verso dei tre quadri.
+        if(nome==='da fuori')D.need(R.every(X=>X.versoSchermo===tv.versoSchermo),`${nome} dir${dir}: il verso del tiro sullo schermo si conserva nei due stacchi (${R.map(X=>X.versoSchermo)})`);
+        D.need(giro<=0.33,`${nome} dir${dir}: raccordo breve prima del tiro (${giro.toFixed(3)} rad)`);
         D.need(tv.giro<=0.16&&tv.passo<=1.6,`${nome} dir${dir}: nessuno scatto nella ripresa TV (giro max ${tv.giro.toFixed(3)} rad, passo max ${tv.passo.toFixed(2)} m)`);
         for(const X of [linea,porta])D.need(X.giro<=0.1&&X.passo<=1,`${nome} dir${dir}: nessuno scatto nella ripresa ${X.vista} (giro max ${X.giro.toFixed(3)} rad, passo max ${X.passo.toFixed(2)} m)`);
         D.need(es.testa>=2*tv.testaMax,`${nome} dir${dir}: nell'esultanza la testa è almeno il doppio che nell'azione TV (${es.testa.toFixed(1)} contro ${tv.testaMax.toFixed(1)} px)`);
@@ -472,7 +524,7 @@ try{
         D.need(angoli.every(a=>a>=0.4),`${nome} dir${dir}: tre angolature davvero diverse al rilascio (${angoli.map(a=>a.toFixed(2))} rad)`);
         const ev=D.A.diagnosticaReplay().eventi;
         D.need(D.A.ripreseReplay().every(r=>r.finestra[0]<=ev.rilascio+1e-6&&r.finestra[1]>=ev.gol-1e-6),`${nome} dir${dir}: ogni ripresa mostra rilascio e rete`);
-        risultati.push({nome,dir,esultanza:{clip,n:es.n,testa:+es.testa.toFixed(1)},riprese:R.map(X=>({vista:X.vista,n:X.n,palla:+X.palla.toFixed(2),testa:[+X.testaMin.toFixed(1),+X.testaMax.toFixed(1)],passo:+X.passo.toFixed(2),giro:+X.giro.toFixed(3)})),giroTV:+giro.toFixed(3),angoli:angoli.map(a=>+a.toFixed(2))});
+        risultati.push({nome,dir,esultanza:{clip,n:es.n,testa:+es.testa.toFixed(1)},riprese:R.map(X=>({vista:X.vista,verso:X.versoSchermo,n:X.n,palla:+X.palla.toFixed(2),testa:[+X.testaMin.toFixed(1),+X.testaMax.toFixed(1)],passo:+X.passo.toFixed(2),giro:+X.giro.toFixed(3)})),giroTV:+giro.toFixed(3),angoli:angoli.map(a=>+a.toFixed(2))});
       }
       window.__esultanza=null;
       return risultati;

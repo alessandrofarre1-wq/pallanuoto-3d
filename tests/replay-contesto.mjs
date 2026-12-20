@@ -76,15 +76,33 @@ for(const squadra of teams) {
 }
 const p=teams[0].players[1],clip=(gol,contesto,portiere=false)=>NOMI_CLIP_ESULTANZA[sceltaEsultanza(p,gol,contesto,portiere)];
 const gruppi={
-  decisivo:['celebrate_double_fist_pump','celebrate_charge_up_fist_pump','celebrate_bolt_to_di_world','celebrate_listen_crowd','celebrate_heart_taps'],
-  pareggio:['celebrate_water_slap','celebrate_fist_pump_overhead','celebrate_call_team'],
+  decisivo:['celebrate_double_fist_pump','celebrate_charge_up_fist_pump','celebrate_bolt_to_di_world','celebrate_listen_crowd','celebrate_heart_taps','celebrate_lift_crowd'],
+  pareggio:['celebrate_water_slap','celebrate_fist_pump_overhead','celebrate_call_team','celebrate_water_throw'],
   ampioVantaggio:['celebrate','celebrate_point_assist','celebrate_heart_taps'],
   ordinario:['celebrate','celebrate_fist_pump_overhead','celebrate_point_assist','celebrate_heart_taps','celebrate_call_team'],
+  liberatoria:['celebrate_charge_up_fist_pump','celebrate_fist_pump_overhead','celebrate_water_throw'],
 };
-assert.equal(ESULTANZE.length,10);
-for(const [contesto,nomi] of Object.entries(gruppi)){
-  const giro=nomi.map((_,i)=>clip(i,contesto));
-  assert.deepEqual(new Set(giro),new Set(nomi),contesto+': raggiungibili tutti i gesti prima di ripeterne uno');
+assert.equal(ESULTANZE.length,12);
+assert.deepEqual(new Set(Object.values(gruppi).flat()),new Set(ESULTANZE),'tutte le clip del marcatore hanno almeno un contesto');
+for(const squadra of teams){
+  const marcatore=squadra.players[1],gk=squadra.players[0];
+  for(const [contesto,nomi] of Object.entries(gruppi)){
+    const emozione=contesto==='liberatoria'?contesto:null;
+    const esiti=emozione?['ordinario','pareggio','decisivo']:[contesto];
+    for(const esito of esiti){
+      const scegli=gol=>NOMI_CLIP_ESULTANZA[sceltaEsultanza(marcatore,gol,esito,false,emozione)];
+      // Un 2–2, 3–3, … ha sempre un totale pari. Per 2–1, 3–2, … è dispari.
+      // Provare tutti gli interi nasconderebbe i gesti irraggiungibili per lo stesso atleta.
+      const totale=i=>esito==='pareggio'?4+2*i:esito==='decisivo'?3+2*i:5+i;
+      const giro=nomi.map((_,i)=>scegli(totale(i)));
+      assert.deepEqual(new Set(giro),new Set(nomi),squadra.short+' '+esito+' '+contesto);
+      assert.notEqual(scegli(totale(nomi.length-1)),scegli(totale(nomi.length)),'gesti diversi al cambio di giro');
+      for(const [i,nome] of giro.entries())assert.equal(scegli(totale(i)),nome,'il replay ripete il gesto dello stesso gol');
+    }
+  }
+  for(const [esito,nome] of [['pareggio','goalie_save_arms_wide'],['decisivo','goalie_save_fist_roar']]){
+    assert.equal(NOMI_CLIP_ESULTANZA[sceltaEsultanza(gk,7,esito,true,'liberatoria')],nome);
+  }
 }
 for(const [indice,nome] of ESULTANZE.entries()){
   window.__esultanza=indice;assert.equal(clip(9,'ordinario'),nome);
@@ -106,4 +124,9 @@ for(const dir of [1,-1])for(const lato of [1,-1]){
   const ostacolo=camera([dir,.4,dir*lato*1.3]);
   assert.equal(ostacolo.ang,viso,'vista frontale libera con un atleta sul lato che ascolta');
 }
-console.log('PASS esultanze su 18 situazioni di punteggio e tempo, identità, cambio, soggetto del primo piano e rotazione dei dieci gesti; firme di entrambe le squadre');
+// Il difensore vicino alla macchina ha peso solo quando nasconde il marcatore.
+const ritratto=altri=>preparaPrimoPiano(pianoPrimoPiano(),posizioni,altri,12.5,0).ang;
+const sgombro=ritratto([]);
+assert.equal(ritratto([1.85,.4,1.3]),sgombro,'un difensore fuori quadro lascia il tre quarti sul viso');
+assert.notEqual(ritratto([1.1,.4,.45]),sgombro,'se copre il viso si cambia lato');
+console.log('PASS esultanze su 18 situazioni di punteggio e tempo, identità, cambio, soggetto del primo piano e rotazione dei dodici gesti del marcatore; firme di entrambe le squadre');

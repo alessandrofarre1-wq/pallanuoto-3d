@@ -27,7 +27,6 @@ function creaUI() {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', 'Replay del gol');
   el.innerHTML = `
-    <div class="replay-lampo" aria-hidden="true"></div>
     <div class="replay-testa">
       <span class="replay-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 1 10l6 6V4Zm9 0-6 6 6 6V4Z" fill="currentColor"/></svg><span id="replayBadge">REPLAY</span></span>
       <div class="replay-score" aria-label="Punteggio"><span id="replaySquadra"></span><b id="replayPunteggio"></b><span id="replayAvversaria"></span></div>
@@ -95,6 +94,11 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   u.el.setAttribute('aria-label', gol ? 'Gol' : 'Replay del gol');
   u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : 'REPLAY';
   ripresa = ''; u.Ripresa.textContent = '';
+  // Le due tacche storiche rimangono per le tre angolature; una quarta
+  // immagine (la panchina) compare solo per il gol che l'ha fatta reagire.
+  if(riprese?.length===4&&u.tacche.length===2){
+    const tacca=u.tacche[0].cloneNode();u.progresso.append(tacca);u.tacche.push(tacca);
+  }
   u.tacche.forEach((t, i) => {
     const inizio = Number(riprese?.[i + 1]?.inizio);
     t.hidden = !(inizio > 0 && inizio < 1);
@@ -151,15 +155,6 @@ export function nascondiReplay() {
     else ui.salta.blur();
   }
   focusPrima = null;
-}
-
-// v0.61: lampo bianco breve al cambio d'inquadratura, come la dissolvenza dei replay in TV (v1.00: tra una ripresa e l'altra)
-export function lampoReplay() {
-  const l = ui?.el.querySelector('.replay-lampo');
-  if (!l || !visibile) return;
-  l.classList.remove('vai');
-  void l.offsetWidth;
-  l.classList.add('vai');
 }
 
 // v1.00: sigla con il logo, fuori dal dialogo (resta visibile anche quando il replay si chiude). La banda copre tutto lo schermo

@@ -32,7 +32,7 @@ try {
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
   await page.evaluate(async () => {
     const [U, I, C, S, R] = await Promise.all(['replay-ui', 'input', 'controllo', 'stato', 'regole'].map(m => import('/src/' + m + '.js')));
-    const selettori = ['#hud', '#espulsioni', '#tac', '#cronaca', '#qte', '#fight', '#player', '#tCambi', '#tLog', '#registro', '#touch', '#fps'];
+    const selettori = ['#hud', '#espulsioni', '#tac', '#chiamateAttacco', '#cronaca', '#qte', '#fight', '#player', '#tCambi', '#tLog', '#registro', '#touch', '#fps'];
     const focus = document.createElement('button');
     focus.id = 'replayFocusPrima';
     focus.textContent = 'Focus prima del replay';
@@ -210,6 +210,7 @@ try {
       assert.ok(misure.ripresa.right <= misure.testa.right + 0.5 && misure.ripresa.right < misure.logo.x, 'ripresa nella testata, separata dal logo');
       for (const [nome, r] of Object.entries(misure)) assert.ok(r.x >= sl && r.y >= st && r.right <= width - sr && r.bottom <= height - sb, `${width}×${height}, margini ${sl}/${sr}/${sb}: ${nome} dentro l'area sicura (${JSON.stringify(r)})`);
       assert.ok(misure.salta.width >= 44 && misure.salta.height >= 44, 'Salta ha un bersaglio di almeno 44×44 px');
+      assert.ok(misure.fascia.height <= 36, 'il marcatore occupa una sola riga durante il tiro');
       assert.ok(misure.fascia.right < misure.salta.x, 'fascia e Salta restano separati');
       assert.ok(misure.testa.right < misure.logo.x, 'badge/punteggio e logo restano separati');
       if (FOTO && sl === 44) {

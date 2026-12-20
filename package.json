@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.41.0",
+  "version": "1.42.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -83,7 +83,7 @@
     "costumi": "node tests/costumi-v044.mjs",
     "home": "node tests/home-v044.mjs",
     "replay": "node tests/replay-v048.mjs",
-    "gol-tiri-regole": "node tests/replay-contesto.mjs && node tests/varianti-tiro-v135.mjs && node tests/mimica-esultanze.mjs",
+    "gol-tiri-regole": "node tests/replay-contesto.mjs && node tests/emozione-gol-v142.mjs && node tests/varianti-tiro-v135.mjs && node tests/mimica-esultanze.mjs",
     "gol-tiri-contesto": "node tests/gol-tiri-contesto.mjs",
     "esultanze-originali": "node tests/esultanze-originali.mjs",
     "replay-ui": "node tests/replay-ui-v047.mjs",
@@ -143,7 +143,7 @@
     "arena-materiali": "node tests/arena-materiali-v096.mjs",
     "folla": "node tests/pubblico-3d-v097.mjs",
     "arbitro-eventi": "node tests/arbitro-eventi-v096.mjs",
-    "ambiente-animato": "node tests/ambiente-animato-v096.mjs",
+    "ambiente-animato": "node tests/pugno-panchina.mjs && node tests/visi-panchina.mjs && node tests/ambiente-animato-v096.mjs",
     "limiti-disegno": "node tests/limiti-disegno-v097.mjs",
     "visuali-partita": "node tests/visuali-partita.mjs && node tests/comandi-visuali.mjs",
     "inquadratura-arbitro": "node tests/inquadratura-arbitro-v097.mjs",

@@ -31,7 +31,8 @@ import { PANCHINA, chiediCambio, momentoUtile, suggerimento, zonaCambi } from '.
 import './menu.js';
 import { SPEED, PERIOD_LEN, HL } from './costanti.js';
 import { render } from './grafica/render.js';
-import { ball3d, camera, contatti, dpr, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
+import { reazioneAllaParata } from './grafica/espressioni.js';
+import { ball3d, camera, contatti, dpr, PZ, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
 import { LIMITI, gocceAttive, gocceMesh } from './grafica/acqua-eventi.js';
 import { creaCampagna, continuaTorneo, esportaSalvataggi, imposta, scegliSquadre, togglePause } from './menu.js';
 import { modelloPronto } from './grafica/corpo.js';
@@ -48,7 +49,7 @@ import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/
 import { qualitaVisiva } from './grafica/qualita.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
-preparaAmbienteAnimato(scene).catch(e=>console.error('Ambiente animato',e));
+preparaAmbienteAnimato(scene,PZ).catch(e=>console.error('Ambiente animato',e));
 let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"
 // uscendo dall'app (o cambiando scheda) a partita in corso il gioco va in pausa: al ritorno si riprende dal menu
@@ -97,6 +98,7 @@ function loop(now){
 window.__pallanuoto = { qualita:qualitaVisiva, imposta, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, senzaDisegno:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, giroCompiuto, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, aiTarget, aiShoot, aiPass, bestPassTarget, passLaneRisk, shotKind, attackTarget, inSuperiorita, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, arcade:{ stato:statoArcade, raggio:raggioAnello, numeri:RIGORE_ARCADE }, panchina:{ chiediCambio, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
 // scena iniziale dietro al menu
 kickoff(); game.state='menu';
+cronaca.ascoltatori.push(reazioneAllaParata);
 const telecronaca = installaTelecronaca({
   readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN, halfLength: HL,
     replay: replay.osservaReplay(), generation: replay.generazioneReplay }),
