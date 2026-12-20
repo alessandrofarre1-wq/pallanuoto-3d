@@ -143,7 +143,7 @@
     "arena-materiali": "node tests/arena-materiali-v096.mjs",
     "folla": "node tests/pubblico-3d-v097.mjs",
     "arbitro-eventi": "node tests/arbitro-eventi-v096.mjs",
-    "ambiente-animato": "node tests/ambiente-animato-v096.mjs",
+    "ambiente-animato": "node tests/pugno-panchina.mjs && node tests/visi-panchina.mjs && node tests/ambiente-animato-v096.mjs",
     "limiti-disegno": "node tests/limiti-disegno-v097.mjs",
     "visuali-partita": "node tests/visuali-partita.mjs && node tests/comandi-visuali.mjs",
     "inquadratura-arbitro": "node tests/inquadratura-arbitro-v097.mjs",

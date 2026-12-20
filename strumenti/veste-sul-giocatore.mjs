@@ -1,7 +1,8 @@
 // Il capo e le mani restano quelli del giocatore. Questo modulo trasferisce
 // esclusivamente tessuto, cintura e risvolti dall'abito in posa A alle stesse
-// giunture usate nel calcolo delle quattro pose del giocatore.
+// giunture usate nel calcolo delle pose del giocatore.
 import { Matrix4, Triangle, Vector3 } from 'three';
+import sharp from 'sharp';
 const v=(x,y,z)=>new Vector3(x,y,z);
 const smooth=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
 function telaio(a,b,fronte){
@@ -135,7 +136,11 @@ function superficieCorpo(posa,corpo){
     for(const f of vicini){
       const bx=Math.abs(f.centro.x);
       if(aderenza){
-        if(f.centro.x>-.095||f.centro.x<-.44||f.centro.y<1.265)continue;
+        if(f.centro.x*origine.x<0||f.centro.y<1.255)continue;
+        if(aderenza==='manica'){
+          const avambraccio=1-smooth(1.13,1.29,origine.y);
+          if(bx<.112+avambraccio*.25||bx>.51+avambraccio*.20)continue;
+        }else if(f.centro.x>-.095||f.centro.x<-.44)continue;
       }else if(manica){
         if(f.centro.x*origine.x<0||bx<(ascella?.09:.20)||f.centro.y<1.11)continue;
       }else if(bx>.29||Math.abs(f.centro.y-origine.y)>.35)continue;
@@ -147,8 +152,8 @@ function superficieCorpo(posa,corpo){
     if(aderenza){
       // La spalla dell'abito cade sulla testa dell'omero. A pugno alto
       // il peso resta sul deltoide, evitando stoffa tesa a punta lateralmente.
-      const d=Math.sqrt(dist),agio=.034+.012*smooth(-.30,-.10,origine.x);
-      return d>agio?contatto.clone().sub(q).multiplyScalar((d-agio)/d):v();
+      const d=Math.sqrt(dist),agio=aderenza==='manica'?.027:.034+.012*smooth(-.30,-.10,origine.x);
+      return d>agio?contatto.clone().sub(q).multiplyScalar(Math.min(d-agio,.062)/d):v();
     }
     const bar=scelta.tri.getBarycoord(contatto,tmp), ns=scelta.normale;
     const n=ns[0].clone().multiplyScalar(bar.x).addScaledVector(ns[1],bar.y).addScaledVector(ns[2],bar.z).normalize();
@@ -156,7 +161,14 @@ function superficieCorpo(posa,corpo){
     return n.multiplyScalar(Math.max(0,Math.min(.042,.014-lato)));
   };
 }
-function fuoriDallaPelle(pos,indice,riposo,spinta,pugno){
+// L'olecrano porta indietro la stoffa quando l'avambraccio sale davanti
+// al viso. Il tassello posteriore resta ampio tra polsino e bicipite.
+function agioDietroGomito(q){
+  const articolazione=1-smooth(.036,.090,Math.abs(q.y-1.21));
+  const retro=(1-smooth(-.065,.070,q.z))*smooth(.97,1.05,q.y)*(1-smooth(1.27,1.36,q.y));
+  return Math.max(articolazione,retro);
+}
+function fuoriDallaPelle(pos,indice,riposo,spinta,pugno,maniche){
   // UV indipendenti su ogni faccia: un vertice condiviso riceve la stessa
   // correzione su entrambi i lati della cucitura. Si provano anche i centri e
   // i lati dei triangoli, affinché una faccia larga non tagli la spalla.
@@ -164,7 +176,11 @@ function fuoriDallaPelle(pos,indice,riposo,spinta,pugno){
   for(let i=0;i<pos.length/3;i++){
     const q=v().fromArray(riposo,3*i), chiave=q.toArray().join('/');
     if(!mappa.has(chiave)){
-      mappa.set(chiave,unici.length); unici.push(v().fromArray(pos,3*i));origini.push(q);
+      mappa.set(chiave,unici.length); const p=v().fromArray(pos,3*i);
+      const gomito=agioDietroGomito(q);
+      const agio=(1-gomito)*smooth(.12,.86,maniche[i])*smooth(.90,1.06,q.y)*(1-smooth(1.44,1.53,q.y));
+      if(agio>0)p.addScaledVector(spinta(p,q,'manica'),agio*.93);
+      unici.push(p);origini.push(q);
     }
     id.push(mappa.get(chiave));
   }
@@ -193,13 +209,141 @@ function fuoriDallaPelle(pos,indice,riposo,spinta,pugno){
   }
   for(let i=0;i<id.length;i++)unici[id[i]].toArray(pos,3*i);
 }
+// L'allaccio tiene la stoffa contro il fianco. La falda sovrapposta scende
+// in diagonale dal nodo; dal ginocchio torna verso l'altro lembo. Il rilievo
+// è nella geometria e resta leggibile anche nei colori scuri delle nazionali.
+function piegaDavanti(q){
+  const u=1-smooth(.42,.99,q.y),cucitura=.018-.105*u+.018*Math.sin(Math.PI*u);
+  const x=q.x-cucitura,fronte=smooth(.024,.12,q.z);
+  const labbro=Math.exp(-((x/.030)**2)),rientro=Math.exp(-(((x+.037)/.032)**2));
+  return {fronte,labbro,rilievo:fronte*(.014*labbro-.012*rientro),rialzo:fronte*(.035*labbro+.012*smooth(-.04,.0,x))};
+}
+function sagomaTronco(p,q,manica,g){
+  const fianco=smooth(.04,.185,Math.abs(q.x)),legatura=smooth(.83,.97,q.y)*(1-smooth(1.02,1.22,q.y));
+  const taglio=(1-manica)**2*smooth(.85,.96,q.y)*(1-smooth(1.35,1.48,q.y));
+  p.x*=1-taglio*fianco*(.13+.055*legatura);
+  p.z+=(g.spine_02.luogo.z-p.z)*taglio*(.19+.07*legatura);
+}
+// Nelle pose erette il tessuto scende a piombo intorno alle cosce e si
+// richiude all'orlo. In quella seduta il davanti si stende sulle cosce,
+// scende tra loro e oltre la rotula. La parte dietro resta sotto la seduta.
+function sagomaFalde(p,q,g,seduto){
+  const forza=1-smooth(.83,.98,q.y);
+  if(!forza)return;
+  const u=Math.max(0,Math.min(1,(.935-q.y)/.522));
+  const anca=g[q.x>=0?'thigh_l':'thigh_r'].luogo,ginocchio=g[q.x>=0?'calf_l':'calf_r'].luogo;
+  const piega=piegaDavanti(q),orlo=1-smooth(.42,.55,q.y);
+  if(!seduto){
+    const asseZ=anca.z+(ginocchio.z-anca.z)*u;
+    const rientro=.13+.24*u;
+    p.x*=1-forza*(.035+.12*u)*smooth(.03,.18,Math.abs(q.x));
+    p.z+=(asseZ-p.z)*rientro*forza;
+    const onde=.010*Math.cos((q.x-.03)*38)*smooth(.025,.11,q.z)*smooth(.44,.55,q.y);
+    p.z+=forza*(piega.rilievo+onde);
+    p.y+=orlo*piega.rialzo*forza;
+    return;
+  }
+  // Quando il ginocchio è piegato l'orlo continua a pendere: stringere
+  // tutta la circonferenza verso la rotula orienterebbe il foro in avanti.
+  const davanti=smooth(-.04,.105,q.z),lato=Math.abs(q.x);
+  const asseX=Math.abs(anca.x+(ginocchio.x-anca.x)*u);
+  const centro=1-smooth(.026,asseX*.91,lato),interno=smooth(-.06,.105,q.z);
+  const coscia=smooth(.03,.20,u)*(1-smooth(.74,.97,u));
+  const oltre=ginocchio.z+.105,fuoriGinocchio=Math.max(0,p.z-oltre);
+  // Avvicina il pannello al dorso delle cosce sfruttando la rotazione
+  // dell'anca e la sede reale delle ginocchia. L'orlo va davanti agli stinchi.
+  p.y-=forza*interno*coscia*(.043+.072*centro);
+  p.y+=piega.rialzo*orlo*.55;
+  p.z-=forza*(.68*fuoriGinocchio+.018*u*centro*interno);
+  p.x*=1-forza*.040*smooth(.115,.23,lato);
+  p.y+=forza*coscia*piega.rilievo;
+  p.z+=forza*orlo*piega.rilievo*davanti;
+}
+// Separa soltanto la faccia esterna del davanti. I lembi condividono la
+// cucitura alla cintura, più in basso si sormontano con il bordo di quello
+// esterno sollevato. La fodera e la trama UV rimangono continue al di sotto.
+const bordoFalda=q=>.123-.253*Math.max(0,Math.min(1,(.935-q.y)/.505));
+function portafoglio(xyz,indice,uv,toppa,pose,normaliBind,sedute){
+  const pos=pose.map(()=>[]),tex=[],stemma=[];
+  function vertice(j){
+    const q=v().fromArray(xyz,j*3);
+    return {q,d:q.x-bordoFalda(q),uv:[uv[2*j],uv[2*j+1]],toppa:[toppa[2*j],toppa[2*j+1]],
+      pose:pose.map(p=>v().fromArray(p,j*3))};
+  }
+  function incrocio(a,b){
+    const u=a.d/(a.d-b.d), lerp=(p,q)=>p.map((x,k)=>x+(q[k]-x)*u);
+    return {q:a.q.clone().lerp(b.q,u),d:0,uv:lerp(a.uv,b.uv),toppa:lerp(a.toppa,b.toppa),
+      pose:a.pose.map((p,f)=>p.clone().lerp(b.pose[f],u))};
+  }
+  function scrivi(p,esterno){
+    tex.push(...p.uv);stemma.push(...p.toppa);
+    const q=p.q,tessuto=smooth(.055,.105,q.z)*(1-smooth(.83,.95,q.y));
+    const bordo=tessuto*(1-smooth(.012,.103,Math.abs(p.d)));
+    const orlo=(1-smooth(.422,.565,q.y))*bordo;
+    for(let f=0;f<pose.length;f++){
+      const pt=p.pose[f].clone();
+      if(esterno!==null){
+        const aggetto=(esterno?.025:-.007)*bordo;
+        const seduto=sedute[f]?smooth(.52,.72,q.y):0;
+        pt.x+=(esterno?-.038:.011)*bordo;
+        pt.y+=(esterno?.072:.006)*orlo+aggetto*seduto;
+        pt.z+=aggetto*(1-seduto);
+      }
+      pos[f].push(...pt.toArray());
+    }
+  }
+  for(let i=0;i<indice.length;i+=3){
+    const ids=indice.subarray(i,i+3),tri=Array.from(ids,vertice);
+    const q=tri.reduce((a,p)=>a.add(p.q),v()).divideScalar(3);
+    const n=Array.from(ids,j=>normaliBind[j*3+2]).reduce((a,b)=>a+b)/3;
+    if(q.z<=.043||n<.08||q.y>.98){tri.forEach(p=>scrivi(p,null));continue;}
+    const attraversa=tri.some(p=>p.d>0)&&tri.some(p=>p.d<0);
+    if(!attraversa){tri.forEach(p=>scrivi(p,tri.some(v=>v.d>0)));continue;}
+    for(const segno of [-1,1]){
+      const poligono=[];
+      for(let j=0;j<3;j++){
+        const a=tri[j],b=tri[(j+1)%3];
+        if(a.d*segno>=0)poligono.push(a);
+        if(a.d*b.d<0)poligono.push(incrocio(a,b));
+      }
+      for(let k=1;k+1<poligono.length;k++)for(const p of [poligono[0],poligono[k],poligono[k+1]])scrivi(p,segno===1);
+    }
+  }
+  return {pos:pos.map(a=>Float32Array.from(a)),uv:Float32Array.from(tex),toppa:Float32Array.from(stemma),
+    indice:Uint16Array.from({length:tex.length/2},(_,i)=>i)};
+}
+// Nell'atlante originale i lembi erano chiusi nella posa A. Sul nuovo
+// sormonto resta la stessa spugna; si aggiunge l'ombra corta del bordo che
+// sporge e una luce molto sottile sulla cucitura, nei texel già esistenti.
+async function ombraSormonto(tessuto,xyz,indice,uv,normaliBind){
+  const {data,info}=await sharp(tessuto.getImage()).removeAlpha().greyscale().raw().toBuffer({resolveWithObject:true});
+  for(let i=0;i<indice.length;i+=3){
+    const ind=indice.subarray(i,i+3),[a,b,c]=Array.from(ind,j=>v().fromArray(xyz,j*3));
+    if((a.z+b.z+c.z)/3<.043||(a.y+b.y+c.y)/3>.98||
+        Array.from(ind,j=>normaliBind[j*3+2]).reduce((a,b)=>a+b)/3<.08)continue;
+    const [u,v0,w]=Array.from(ind,j=>[uv[2*j]*info.width-.5,uv[2*j+1]*info.height-.5]);
+    const bordi=[u,v0,w],x0=Math.max(0,Math.floor(Math.min(...bordi.map(p=>p[0])))-1),x1=Math.min(info.width-1,Math.ceil(Math.max(...bordi.map(p=>p[0])))+1);
+    const y0=Math.max(0,Math.floor(Math.min(...bordi.map(p=>p[1])))-1),y1=Math.min(info.height-1,Math.ceil(Math.max(...bordi.map(p=>p[1])))+1);
+    const det=(v0[1]-w[1])*(u[0]-w[0])+(w[0]-v0[0])*(u[1]-w[1]);if(!det)continue;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const wa=Math.max(0,((v0[1]-w[1])*(x-w[0])+(w[0]-v0[0])*(y-w[1]))/det);
+      const wb=Math.max(0,((w[1]-u[1])*(x-w[0])+(u[0]-w[0])*(y-w[1]))/det),wc=Math.max(0,1-wa-wb);
+      const q=a.clone().multiplyScalar(wa).addScaledVector(b,wb).addScaledVector(c,wc).divideScalar(wa+wb+wc);
+      const d=q.x-bordoFalda(q),peso=smooth(.045,.13,q.z)*(1-smooth(.83,.96,q.y));
+      const ombra=d<0?.42*Math.exp(-((d/.024)**2)):.19*Math.exp(-((d/.006)**2));
+      const filo=.065*Math.exp(-(((d-.010)/.006)**2));
+      const k=y*info.width+x;data[k]=Math.min(255,Math.round(data[k]*(1+peso*(filo-ombra))));
+    }
+  }
+  return sharp(data,{raw:info}).png().toBuffer();
+}
 export async function aggiungiVesti({stoffa,pose,documento,scena,access,nomi,corpo}){
   const matrici=pose.map(p=>scheletroAbito(p.giunture)),urti=pose.map(p=>superficieCorpo(p,corpo));
   for(const dettaglio of ['vicina','lontana']){
     const nome='veste_'+dettaglio;
     const origine=stoffa.getRoot().listMeshes().find(m=>m.getName()==='stoffa_'+dettaglio).listPrimitives()[0];
     const xyz=origine.getAttribute('POSITION').getArray(),indice=origine.getIndices().getArray(),N=xyz.length/3;
-    const maniche=appartenenzaManiche(xyz,indice);
+    const maniche=appartenenzaManiche(xyz,indice),normaliBind=origine.getAttribute('NORMAL').getArray();
     const posizioni=matrici.map(()=>new Float32Array(xyz.length)),toppa=new Float32Array(N*2).fill(-2);
     for(let i=0;i<N;i++){
       const q=v().fromArray(xyz,3*i),pesi=pesiAbito(q,maniche[i]);
@@ -209,35 +353,67 @@ export async function aggiungiVesti({stoffa,pose,documento,scena,access,nomi,cor
       const polsino=smooth(.28,.39,Math.abs(q.x))*(1-smooth(.94,1.15,q.y));
       const centroPolso=v(Math.sign(q.x)*(.477+(.331-.477)*(q.y-.954)/.255),
         q.y,.041+(-.024-.041)*(q.y-.954)/.255);
-      const suManica=q.clone().lerp(centroPolso,.12*polsino);
+      const suManica=q.clone().lerp(centroPolso,.17*polsino);
+      // Il giro manica segue il cilindro del braccio. Assottiglia la parte
+      // sotto l'ascella; il deltoide viene controllato più avanti sul corpo.
+      const agioGomito=1-agioDietroGomito(q);
+      const spallaManica=agioGomito*smooth(.99,1.23,q.y)*(1-smooth(1.42,1.50,q.y))*maniche[i];
+      const asse=segmenti.find(s=>s[0]==='braccio_'+(q.x>0?'l':'r'));
+      const sBraccio=Math.max(0,Math.min(1,(q.y-asse[4].y)/(asse[3].y-asse[4].y)));
+      const asseBraccio=asse[4].clone().lerp(asse[3],sBraccio);
+      suManica.x+=(asseBraccio.x-suManica.x)*.19*spallaManica;
+      suManica.z+=(asseBraccio.z-suManica.z)*.18*spallaManica;
       for(let f=0;f<pose.length;f++){
         const risultato=v();
         for(const [nome,peso] of pesi)risultato.addScaledVector(suManica.clone().applyMatrix4(matrici[f][nome]),peso);
+        sagomaTronco(risultato,q,maniche[i],pose[f].giunture);
+        if(maniche[i]<.01)sagomaFalde(risultato,q,pose[f].giunture,pose[f].seduto);
         const spalla=smooth(1.31,1.45,q.y)*smooth(.08,.15,Math.abs(q.x))*(1-smooth(.26,.32,Math.abs(q.x)));
-        risultato.addScaledVector(v(Math.sign(q.x)*.012,.03,0).applyQuaternion(pose[f].giunture.spine_03.rotazione),spalla);
+        risultato.addScaledVector(v(Math.sign(q.x)*.006,.014,0).applyQuaternion(pose[f].giunture.spine_03.rotazione),spalla);
         risultato.toArray(posizioni[f],3*i);
       }
       if(q.z>.058&&q.x>-.02&&q.x<.238&&q.y>1.165&&q.y<1.43)toppa.set([q.x,q.y],2*i);
     }
-    for(let f=0;f<pose.length;f++)fuoriDallaPelle(posizioni[f],indice,xyz,urti[f],f===3);
-    const ns=posizioni.map(p=>normali(p,indice));
+    for(let f=0;f<pose.length;f++)fuoriDallaPelle(posizioni[f],indice,xyz,urti[f],f===3,maniche);
+    for(let j=0;j<N;j++){
+      const q=v().fromArray(xyz,3*j),n=v().fromArray(normaliBind,3*j);
+      // La fodera ha triangoli molto più grandi dei risvolti e tra due
+      // cuciture può passare davanti al diritto quando cambia la curvatura.
+      // Tiene il proprio spessore verso l'interno, fino al giro cucito dell'orlo.
+      const distanza=Math.hypot(q.x,q.z+.012)||1;
+      const dentro=-(n.x*q.x+n.z*(q.z+.012))/distanza;
+      const allontana=.057*smooth(.28,.78,dentro)*smooth(.41,.495,q.y)*(1-smooth(.78,.93,q.y));
+      if(!allontana)continue;
+      for(let f=0;f<pose.length;f++){
+        const vettore=v();
+        for(const [nome,peso] of pesiAbito(q,maniche[j])){
+          const m=matrici[f][nome];
+          vettore.addScaledVector(q.clone().addScaledVector(n,allontana).applyMatrix4(m).sub(q.clone().applyMatrix4(m)),peso);
+        }
+        const arr=posizioni[f];v().fromArray(arr,j*3).add(vettore).toArray(arr,j*3);
+      }
+    }
+    const capo=portafoglio(xyz,indice,origine.getAttribute('TEXCOORD_0').getArray(),toppa,posizioni,normaliBind,pose.map(p=>p.seduto));
+    const ns=capo.pos.map(p=>normali(p,capo.indice));
     const sorgente=origine.getMaterial();
     const clona=t=>documento.createTexture(t.getName()).setImage(t.getImage()).setMimeType(t.getMimeType());
-    const mat=documento.createMaterial(nome).setBaseColorTexture(clona(sorgente.getBaseColorTexture()))
+    const tessuto=sorgente.getBaseColorTexture(), base=clona(tessuto);
+    base.setImage(await ombraSormonto(tessuto,xyz,indice,origine.getAttribute('TEXCOORD_0').getArray(),normaliBind));
+    const mat=documento.createMaterial(nome).setBaseColorTexture(base)
       .setMetallicFactor(0).setRoughnessFactor(sorgente.getRoughnessFactor()).setDoubleSided(true);
     if(sorgente.getNormalTexture())mat.setNormalTexture(clona(sorgente.getNormalTexture()));
     if(sorgente.getMetallicRoughnessTexture())mat.setMetallicRoughnessTexture(clona(sorgente.getMetallicRoughnessTexture()));
-    const prim=documento.createPrimitive().setMaterial(mat).setIndices(access('SCALAR',indice));
-    prim.setAttribute('POSITION',access('VEC3',posizioni[0])).setAttribute('NORMAL',access('VEC3',ns[0]))
-      .setAttribute('TEXCOORD_0',access('VEC2',origine.getAttribute('TEXCOORD_0').getArray()))
-      .setAttribute('TEXCOORD_1',access('VEC2',toppa)).setAttribute('_TESSUTO',access('SCALAR',new Float32Array(N).fill(1)));
+    const prim=documento.createPrimitive().setMaterial(mat).setIndices(access('SCALAR',capo.indice));
+    prim.setAttribute('POSITION',access('VEC3',capo.pos[0])).setAttribute('NORMAL',access('VEC3',ns[0]))
+      .setAttribute('TEXCOORD_0',access('VEC2',capo.uv))
+      .setAttribute('TEXCOORD_1',access('VEC2',capo.toppa)).setAttribute('_TESSUTO',access('SCALAR',new Float32Array(capo.indice.length).fill(1)));
     for(let f=1;f<pose.length;f++){
-      const target=documento.createPrimitiveTarget();
-      for(const [semantic,data] of [['POSITION',posizioni],['NORMAL',ns]])
+      const target=documento.createPrimitiveTarget(nomi[f-1]);
+      for(const [semantic,data] of [['POSITION',capo.pos],['NORMAL',ns]])
         target.setAttribute(semantic,access('VEC3',data[f].map((x,i)=>x-data[0][i])));
       prim.addTarget(target);
     }
-    scena.addChild(documento.createNode(nome).setMesh(documento.createMesh(nome).addPrimitive(prim).setWeights([0,0,0]).setExtras({targetNames:nomi})));
-    console.log(nome,indice.length/3,'triangoli');
+    scena.addChild(documento.createNode(nome).setMesh(documento.createMesh(nome).addPrimitive(prim).setWeights(nomi.map(()=>0)).setExtras({targetNames:nomi})));
+    console.log(nome,capo.indice.length/3,'triangoli');
   }
 }

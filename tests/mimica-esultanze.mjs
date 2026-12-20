@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 globalThis.window={};
 const {ball,game,teams}=await import('../src/stato.js');
 const {NOMI_CLIP_ESULTANZA}=await import('../src/grafica/esultanza-registrata.js');
-const {preparaViso,visoGiocatore,BOCCA_MAX}=await import('../src/grafica/espressioni.js');
+const {preparaViso,visoGiocatore,reazioneAllaParata,BOCCA_MAX}=await import('../src/grafica/espressioni.js');
 const {TEMPI_REPLAY}=await import('../src/replay.js');
 const glb=readFileSync(new URL('../src/grafica/modelli/pallanuotista.glb',import.meta.url));
 const modello=JSON.parse(glb.toString('utf8',20,20+glb.readUInt32LE(12)));
@@ -78,8 +78,32 @@ for(const manoS of [false,true])for(const impatti of [[.83,1.28],[.95,1.43]]){
 const parziale=preparaViso({morphTargetDictionary:{bocca_aperta:0},morphTargetInfluences:[0]});
 assert(parziale && !parziale.mimica.ascolta.length);
 assert.equal(preparaViso({}),null);
-// Il compagno sullo sfondo e il portiere battuto hanno una reazione propria, finita alla rimessa.
 const reazione=t=>({team:t,mesh:{corpo:{viso:preparaViso({morphTargetDictionary:dizionario,morphTargetInfluences:Array(nomi.length).fill(0)})}}});
+// Il tuffo parte prima dell'esito: una palla a portata di mano può ancora
+// entrare. Reagiscono soltanto al riscontro già confermato per il tabellino.
+const controllaParata=(confermata)=>{
+  const tiratore=reazione(teams[0]),portiere=reazione(teams[1]);portiere.isGK=true;
+  teams[0].players=[tiratore];teams[1].players=[portiere];
+  Object.assign(game,{state:'play',time:350});
+  Object.assign(ball,{holder:null,shooter:tiratore,inRete:false,state:'flight',kind:'shot',x:12});
+  Object.assign(portiere,{parataIn:true,parataFatta:true});
+  reazioneAllaParata('parata','Muro!',{p:portiere});
+  visoGiocatore(portiere,1/60);
+  assert.notEqual(portiere.mesh.corpo.viso.attuale,'euphoria');
+  if(confermata){
+    reazioneAllaParata('parata','Parata!',{p:portiere,extra:{esitoConfermato:true}});
+    visoGiocatore(portiere,1/60);visoGiocatore(tiratore,1/60);
+    assert.equal(portiere.mesh.corpo.viso.attuale,'euphoria');
+    assert.equal(tiratore.mesh.corpo.viso.attuale,'disappointed');
+  }else{
+    Object.assign(ball,{inRete:true,state:'dead'});Object.assign(game,{state:'stop',timer:1.6});
+    visoGiocatore(portiere,1/60);visoGiocatore(tiratore,1/60);
+    assert.equal(portiere.mesh.corpo.viso.attuale,'disappointed');
+    assert.equal(tiratore.mesh.corpo.viso.attuale,'celebrate');
+  }
+};
+controllaParata(true);controllaParata(false);
+// Il compagno sullo sfondo e il portiere battuto hanno una reazione propria, finita alla rimessa.
 const compagno=reazione(teams[0]),battuto=reazione(teams[1]);battuto.isGK=true;
 teams[0].players=[compagno];teams[1].players=[battuto];
 Object.assign(game,{state:'play',time:400});

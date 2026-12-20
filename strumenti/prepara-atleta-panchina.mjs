@@ -1,6 +1,7 @@
-// Congela quattro pose dello scheletro del pallanuotista del gioco. Le dieci
+// Congela le pose dello scheletro del pallanuotista del gioco. Le dieci
 // riserve si disegnano per istanze senza dieci scheletri animati in diretta.
 import { fileURLToPath } from 'node:url';
+import { MANI_ESULTANZA } from '../src/grafica/esultanza-registrata.js';
 import { aggiungiVesti } from './veste-sul-giocatore.mjs';
 import sharp from 'sharp';
 import { Document, NodeIO } from '@gltf-transform/core';
@@ -16,7 +17,7 @@ const attr = nome => p.getAttribute(nome).getArray();
 const pos = attr('POSITION'), norm = attr('NORMAL'), uv = attr('TEXCOORD_0');
 const skin = origine.getRoot().listSkins()[0];
 const giunti = attr('JOINTS_0'), pesi = attr('WEIGHTS_0');
-const nomi = ['in_piedi', 'battimani', 'esulta'];
+const nomi = ['in_piedi', 'battimani', 'esulta', 'prepara_pugno', 'esulta_seduto'];
 const vertici = pos.length / 3;
 const v = (x, y, z) => new Vector3(x, y, z);
 const punto = (a, i) => new Vector3().fromArray(a, 3*i);
@@ -53,11 +54,45 @@ function direzione(nome, figlio, verso) {
   const giro=new Quaternion().setFromUnitVectors(asse, verso.normalize());
   ruotaMondo(o, giro.multiply(mondo(o)));
 }
-function mano(lato, asse, palmo) {
-  const o=leggi('hand_'+lato), segno=lato==='l'?1:-1;
-  const x=asse.clone().normalize().multiplyScalar(segno);
+function orientamentoMano(lato, asse, palmo) {
+  const x=asse.clone().normalize().multiplyScalar(lato==='l'?1:-1);
   const y=palmo.clone().cross(x).normalize(), z=x.clone().cross(y).normalize();
-  ruotaMondo(o, new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,z)));
+  return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x,y,z));
+}
+function segmento(nome,figlio,verso,orientamento){
+  const dal=bind.get(figlio).p.clone().normalize().applyQuaternion(orientamento);
+  const correzione=new Quaternion().setFromUnitVectors(dal,verso.clone().normalize());
+  ruotaMondo(leggi(nome),correzione.multiply(orientamento));
+}
+
+// Profilo per il pugno mantenuto fermo. Le distanze sulla mesh, incluse le
+// estremità, guidano la chiusura: le nocche dell'indice e del medio fanno
+// da appoggio al pollice senza che i polpastrelli entrino nel palmo.
+// Le coordinate del pollice seguono lo stesso sistema dell'atleta in acqua.
+const pugnoPanchina={
+  Thumb:[.4542,.6324,.3297,.2765,-.3569,-.90,58.97,45.17],
+  Index:[77.6,75.4,29.3,7],Middle:[78.7,89.9,41.5,-5],
+  Ring:[70.5,86.9,38.8,-9],Pinky:[66.5,79.3,37.6,-9],
+};
+function ditaEsultanza(lato, forma) {
+  const rad=Math.PI/180, verso=lato==='r'?1:-1, prefisso=verso===1?'rightHand':'leftHand';
+  const base=n=>bind.get(prefisso+n+'1').p;
+  const avanti=base('Middle').clone().normalize();
+  const palmo=base('Index').clone().sub(base('Pinky')).cross(avanti).multiplyScalar(verso).normalize();
+  const laterale=avanti.clone().cross(palmo).multiplyScalar(verso);
+  const vettore=(x,y,z)=>avanti.clone().multiplyScalar(x).addScaledVector(palmo,y).addScaledVector(laterale,z);
+  for(const [dito,profilo] of Object.entries(forma==='pugno'?pugnoPanchina:MANI_ESULTANZA.forme.rilassata)){
+    const ossa=[1,2,3].map(n=>leggi(prefisso+dito+n));
+    if(dito==='Thumb'){
+      const asse=vettore(...profilo.slice(0,3)).normalize(),tampone=vettore(...profilo.slice(3,6));
+      tampone.addScaledVector(asse,-asse.dot(tampone)).normalize();
+      ossa[0].quaternion.setFromRotationMatrix(new Matrix4().makeBasis(asse.clone().cross(tampone),asse,tampone));
+      for(let j=1;j<3;j++)ossa[j].quaternion.setFromAxisAngle(v(1,0,0),profilo[5+j]*rad);
+    }else{
+      ossa[0].rotateZ(verso*profilo[3]*rad);
+      for(let j=0;j<3;j++)ossa[j].rotateX(profilo[j]*rad);
+    }
+  }
 }
 
 // Le ginocchia arrivano davanti alla seduta, i palmi si guardano
@@ -67,12 +102,14 @@ function posa(fase) {
     o.position.copy(bind.get(nome).p); o.quaternion.copy(bind.get(nome).q);
   }
   root.updateMatrixWorld(true);
-  const seduto=fase==='seduto', applauso=fase==='battimani', pugno=fase==='esulta';
+  const esultaSeduto=fase==='esulta_seduto', seduto=fase==='seduto'||esultaSeduto, applauso=fase==='battimani', prepara=fase==='prepara_pugno',
+    pugno=fase==='esulta'||prepara;
   const anca=leggi('pelvis');
   anca.position.z+=seduto?0:.36;
   anca.position.y-=seduto?.364:0;
-  leggi('spine_01').rotateX(seduto?.12:.045);
-  leggi('neck_01').rotateX(seduto?-.07:-.03);
+  leggi('spine_01').rotateX(esultaSeduto?.18:seduto?.12:.045);
+  leggi('neck_01').rotateX(esultaSeduto?-.16:seduto?-.07:-.03);
+  if(esultaSeduto)leggi('neck_01').rotateY(-.07);
   root.updateMatrixWorld(true);
   for(const [lato,s] of [['l',1],['r',-1]]){
     const sn=nome=>nome+'_'+lato;
@@ -82,27 +119,45 @@ function posa(fase) {
     ruotaMondo(leggi(sn('foot')),new Quaternion());
     let braccio, avambraccio, dita, normale;
     if(seduto){
-      braccio=v(s*.25,-.94,.60); avambraccio=v(-s*.35,-.43,1);
+      braccio=v(s*.25,-.94,.60); avambraccio=v(-s*.35,esultaSeduto?-.23:-.43,1);
       dita=v(-s*.24,-.36,1); normale=v(0,-1,-.32);
     }else if(alzato){
-      braccio=v(-s*.26,.90,.30); avambraccio=v(s*.10,1,-.11);
-      dita=v(s*.05,.95,.18); normale=v(0,0,1);
+      // Gomito libero davanti alle costole in preparazione. Il colpo sale
+      // con il gomito ancora flesso e le nocche in asse con l'avambraccio.
+      braccio=prepara?v(-.29,-.95,.36):v(-.55,.13,.60);
+      avambraccio=prepara?v(.45,.71,.39):v(.47,.96,-.24);
+      dita=avambraccio.clone();
+      normale=v(.92,0,-.34);
+      // Davanti al petto il palmo è più basso e rivolto all'interno. La
+      // pronazione accompagna la salita; le dita chiuse non si attraversano.
+      if(prepara)normale.applyAxisAngle(avambraccio.clone().normalize(),-40*Math.PI/180);
     }else if(pugno){
-      braccio=v(s*.44,-1,.35); avambraccio=v(-s*.40,-.49,.74);
-      dita=v(-s*.18,-.56,.81); normale=v(-s,.0,-.08);
+      braccio=v(s*.33,-1,.12); avambraccio=v(-s*.06,-.93,.36);
+      dita=avambraccio.clone(); normale=v(-s,.0,.08);
     }else{
       braccio=v(s*(applauso?.04:.82),-.48,1);
       avambraccio=v(-s*(applauso?1.50:.65),.9,.55);
       dita=v(-s*(applauso?.27:.1),.98,.17); normale=v(-s,0,0);
     }
+    const orientamento=orientamentoMano(lato,dita,normale);
+    if(pugno){
+      // L'incavo del gomito guarda la flessione. La pronazione è
+      // distribuita sull'avambraccio invece di torcere la pelle al polso.
+      segmento(sn('upperarm'),sn('lowerarm'),braccio,orientamentoMano(lato,braccio,avambraccio));
+      segmento(sn('lowerarm'),sn('hand'),avambraccio,orientamento);
+      ruotaMondo(leggi(sn('hand')),orientamento);
+      ditaEsultanza(lato,alzato?'pugno':'rilassata');
+      continue;
+    }
     direzione(sn('upperarm'),sn('lowerarm'),braccio);
-    direzione(sn('lowerarm'),sn('hand'),avambraccio);
-    mano(lato,dita,normale);
+    if(seduto)segmento(sn('lowerarm'),sn('hand'),avambraccio,orientamento);
+    else direzione(sn('lowerarm'),sn('hand'),avambraccio);
+    ruotaMondo(leggi(sn('hand')),orientamento);
     const prefisso=s===1?'leftHand':'rightHand';
     for(const dito of ['Thumb','Index','Middle','Ring','Pinky']){
       for(let j=1;j<=3;j++) {
         const q=leggi(prefisso+dito+j);
-        const angolo=alzato?(dito==='Thumb'?.31:[.95,1.08,.72][j-1]):(dito==='Thumb'?.035:seduto?.13:.06);
+        const angolo=dito==='Thumb'?.035:seduto?.13:.06;
         q.rotateX(angolo);
       }
     }
@@ -129,15 +184,23 @@ function posa(fase) {
     const luogo=o.getWorldPosition(v());luogo.y-=fondo;
     giunture[nome]={luogo,rotazione:mondo(o)};
   }
-  return {P,N,giunture};
+  return {P,N,giunture,seduto};
 }
-// Sono le stesse espressioni del viso di gara. Chi applaude sorride appena,
-// chi solleva il pugno accompagna il grido con mento e sopracciglia.
+// Il sorriso di chi applaude resta riconoscibile anche tra due battimani.
+// Nel grido le commissure rimangono sollevate mentre si apre la mandibola.
+// Le sei pose attingono alle espressioni originali del modello in acqua.
+const sorrisoApplauso={sorriso_s:.98,sorriso_d:.93,guance_su:.72,occhi_stretti:.22,
+  labbro_su:.21,bocca_larga:.25,sopracciglia_su:.40,sopracciglia_su_interno:.25};
 const espressioni=[
   {occhi_stretti:.055,sopracciglia_su_interno:.035},
-  {occhi_spalancati:.18,sopracciglia_su:.22,bocca_aperta:.09},
-  {sorriso_s:.31,sorriso_d:.24,guance_su:.21,occhi_stretti:.14,bocca_aperta:.085},
-  {sopracciglia_giu:.18,occhi_spalancati:.10,bocca_aperta:.23,bocca_larga:.13,sorriso_s:.10},
+  {...sorrisoApplauso,bocca_aperta:.16},
+  {...sorrisoApplauso,bocca_aperta:.13,guance_su:.75},
+  {sorriso_s:1,sorriso_d:.97,guance_su:.85,occhi_stretti:.24,
+    sopracciglia_su:.49,sopracciglia_su_interno:.32,bocca_aperta:.32,bocca_larga:.32,labbro_su:.22},
+  {sorriso_s:.81,sorriso_d:.94,guance_su:.64,occhi_stretti:.20,
+    sopracciglia_su:.26,sopracciglia_su_interno:.17,bocca_aperta:.085,bocca_larga:.23,labbro_su:.09},
+  {sorriso_s:.92,sorriso_d:.78,guance_su:.73,occhi_stretti:.26,
+    sopracciglia_su:.31,sopracciglia_su_interno:.21,bocca_aperta:.025,bocca_larga:.17,labbro_su:.03},
 ];
 const nomiViso=origine.getRoot().listMeshes()[0].getExtras().targetNames;
 const visi=espressioni.map(e=>{
@@ -249,15 +312,15 @@ async function costruisci(nome, selezione, forme, limite, vicino) {
   for(const [at,n,a] of [['POSITION',3,forme[0].P],['NORMAL',3,forme[0].N],['TEXCOORD_0',2,uv],
     ['TEXCOORD_1',2,bandiera],['_RIPOSOY',1,quota],['_BOCCA',1,bocca],['_ZONA',3,zona],['_NUMERO',1,sette],['_UVNUM',2,numero],['_VOLTO',2,volto]])
     prim.setAttribute(at,access(n===1?'SCALAR':'VEC'+n,at==='TEXCOORD_0'&&texLontana?texLontana.coord:compatti(a,n,id)));
-  for(const f of forme.slice(1)) {
-    const t=documento.createPrimitiveTarget();
+  for(const [i,f] of forme.slice(1).entries()) {
+    const t=documento.createPrimitiveTarget(nomi[i]);
     for(const [at,key] of [['POSITION','P'],['NORMAL','N']]){
       const delta=f[key].map((x,i)=>x-forme[0][key][i]);
       t.setAttribute(at,access('VEC3',compatti(delta,3,id)));
     }
     prim.addTarget(t);
   }
-  const m=documento.createMesh(nome).addPrimitive(prim).setWeights([0,0,0]).setExtras({targetNames:nomi});
+  const m=documento.createMesh(nome).addPrimitive(prim).setWeights(nomi.map(()=>0)).setExtras({targetNames:nomi});
   scena.addChild(documento.createNode(nome).setMesh(m));
   console.log(nome,indice.length/3,'triangoli');
 }
