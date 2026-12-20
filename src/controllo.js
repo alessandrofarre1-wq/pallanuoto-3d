@@ -1,5 +1,7 @@
 // ================= CONTROLLO UMANO =================
 import { dist } from './costanti.js';
+import { angoloPerMira, avviaPallaInAngolo } from './palla-in-angolo.js';
+import { guidaRecupero } from './recupero-difensore.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, prev, released } from './input.js';
@@ -9,7 +11,7 @@ import { fintaDi } from './finte.js';
 import { TIRO_COMANDO, miraComandoZ } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
-import { diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
+import { avviaTiroAlVolo, diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
@@ -228,7 +230,9 @@ export function humanControl(p,dt){
     const aimZ=Math.abs(iz)>0.3?iz:null;
     const ftBlock = tiroLiberoVietato(p);
     // v0.79: si ricorda la levetta usata per mirare: se resta tenuta così, chi riceve va lo stesso incontro alla palla (aiutoGuida)
-    if(passa){ pendingQuick=null; const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
+    if(passa){ pendingQuick=null;
+      if(avviaPallaInAngolo(p,angoloPerMira(p,ix,iz,camera)))return;
+      const m=humanPassTarget(p,ix,iz,{camera}), mx=ix, mz=iz;
       if(m) startAct(p,'pass',CARICHE.passaggio,()=>{      // v1.11: carica 0,05 → CARICHE.passaggio
         doPass(p,m); if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===m&&Math.hypot(mx,mz)>=0.3) ball.levettaMira={x:mx,z:mz}; },[m.x,m.z]); return; }
     if(ftBlock && (lob||pressed('shoot'))){ annuncia('avviso',p.freeThrow?'Tiro libero dentro i 6 metri':'Dopo l’autobattuta devi passare',{dettaglio:p.freeThrow?'devi passare o uscire oltre i 6':'servi un compagno prima del tiro',durata:1.6}); return; }
@@ -239,7 +243,7 @@ export function humanControl(p,dt){
       return; }
     if(lob&&!p.isGK){ pendingQuick=null; palombella(p,aimZ); return; }
     // tiro al volo: TIRO tenuto premuto mentre il passaggio era in volo → si tira appena arriva la palla
-    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; startAct(p,shotKind(p),0.03,()=>doShoot(p,0.62,false,aimZ,{volo:true}),null,miraComandoZ(aimZ)); return; }
+    if(p.voloPronto && ball.holdTime<0.2 && !p.isGK && !ftBlock){ p.voloPronto=false; p.voloTocco=-9; p.charging=false; p.chargeT=0; avviaTiroAlVolo(p,.62,aimZ,miraComandoZ(aimZ)); return; }
     p.voloPronto=false;
 
   } else {
@@ -291,7 +295,8 @@ export function aiutoGuida(p,ix,iz){
     if(d>0.2){ const k=Math.min(1,d/0.6); _g[0]=dx/d*k; _g[1]=dz/d*k; } else { _g[0]=_g[1]=0; }
     return _g;
   }
-  if(m<0.3||ball.holder===p) return _g;
+  if(ball.holder===p||m<=.05)return _g;
+  if(guidaRecupero(p,ix,iz,m,_g)||m<.3)return _g;
   let tx=null, tz=0;
   const h=ball.holder;
   if(pallaVagante()){ const tt=Math.min(0.6,dist(p,ball)/3); tx=ball.x+ball.vx*tt; tz=ball.z+ball.vz*tt; }

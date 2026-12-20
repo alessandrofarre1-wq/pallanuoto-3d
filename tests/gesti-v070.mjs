@@ -11,8 +11,9 @@ import { caricaVista, conservaGestoVista, frustaVista, GIUNTI_GESTO_VISTA, prepa
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3);
 const source=fs.readFileSync(path.join(root,'src/grafica/pose.js'),'utf8');
+// v1.43: il blocco include la preparazione del portiere e la copertura bassa.
 const fisica=source.slice(source.indexOf('//<POSE>'),source.indexOf('//</POSE>')+'//</POSE>'.length);
-assert.equal(createHash('sha256').update(fisica).digest('hex'),'bd1833d84ab7553fcfcf95d21c20c619fdaafab91eb657405ce7b51a6e17c231','posa fisica e costanti del lancio conservate dalla v0.69');
+assert.equal(createHash('sha256').update(fisica).digest('hex'),'312e32fe6db3ed7a2bb96cc973290149a49b85233cbebc23abd94fed5eaadc45','posa di riferimento v1.43, incluse le costanti del lancio');
 const curve=[
   {K:[-.2,.36,.08],R:[.42,.54,-.02],F:[.54,.2,-.08],fr:.166},
   {K:[-.12,.37,.12],R:[.36,.44,.02],F:[.48,.26,-.02],fr:.09},

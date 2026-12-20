@@ -75,29 +75,41 @@ try{
     window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight',key:'ArrowRight',bubbles:true}));
     const movimentoUmano=Math.hypot(libero.x-origineLibero[0],libero.z-origineLibero[1]);
     need(movimentoUmano>.05&&JSON.stringify([p,d].map(q=>[q.x,q.z]))===fermiUmano,'controllo umano libero, attori immobili');
-    // Un fallo in attacco cambia subito il possesso: chi era salito deve iniziare il rientro,
-    // mentre il colpevole e il nuovo battitore restano al punto del fischio.
+    // Il diritto di battuta cambia al fischio: gli altri iniziano il rientro
+    // mentre autore e vittima si fermano e la palla viene restituita.
     let rientroSuFallo=null,rientroSenzaPalla=null;
     if(sorgenti){
       const R=await import('/src/regole.js');prepara();
+      function destinatarioAlFischio(squadra){
+        const r=G.rimessaLaterale;
+        need(r?.tipo==='controfallo'&&r.battitore.team===squadra&&B.holder?.team!==squadra,'il fischio assegna il tiro libero prima della ricezione');
+        return r;
+      }
+      function completaRestituzione(r){
+        for(let i=0;i<600&&G.rimessaLaterale===r;i++)step(1);
+        need(G.state==='play'&&B.holder===r.battitore&&B.holder.freeThrow&&G.possTeam===r.battitore.team,
+          'il battitore riceve effettivamente la palla e riparte col tiro libero');
+      }
       const q=H.teams[0].players[2];Object.assign(q,{x:7,z:-5.5,vx:1.4,vz:0,stunUntil:0,fx:1,fz:0});
-      R.sfondamento(p,d);const origine=q.x,attori=JSON.stringify([p,d].map(v=>[v.x,v.z])),c=G.clock,t=G.time;
-      step(30);rientroSuFallo={possesso:G.possTeam===d.team,spostamento:q.x-origine,velocita:q.vx};
-      need(rientroSuFallo.possesso&&q.x<origine-.05&&q.vx<-.1,'fallo in attacco: cambio possesso e rientro reale nella nuova direzione');
+      R.sfondamento(p,d);const sfonda=destinatarioAlFischio(d.team),origine=q.x,attori=JSON.stringify([p,d].map(v=>[v.x,v.z])),c=G.clock,t=G.time;
+      step(30);rientroSuFallo={diritto:G.rimessaLaterale===sfonda&&B.holder?.team!==d.team,spostamento:q.x-origine,velocita:q.vx};
+      need(rientroSuFallo.diritto&&q.x<origine-.05&&q.vx<-.1,'fallo in attacco: cambio possesso e rientro reale nella nuova direzione');
       need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attori&&G.clock===c&&G.time===t,'attori e cronometri fermi durante il rientro degli altri');
-      // Lo stesso vale per un blocco/spinta senza palla: il portatore è un terzo atleta,
-      // il possesso cambia già al fischio e si fermano solo colpevole e vittima.
+      completaRestituzione(sfonda);
+      // Su un blocco senza palla il portatore è un terzo atleta. Anche qui i
+      // due del contatto si fermano e i compagni reagiscono prima della presa.
       prepara();const portatore=H.teams[0].players[5],rientrante=H.teams[0].players[2];
       Object.assign(portatore,{x:0,z:3});Object.assign(d,{x:.8,z:0});
       Object.assign(rientrante,{x:7,z:-5.5,vx:1.4,vz:0,stunUntil:0,fx:1,fz:0});
       H.regole.giveBall(portatore);Object.assign(B,{x:portatore.x,z:portatore.z});
       R.falloSenzaPalla(p,d,'blocco irregolare');
-      need(G.possTeam===d.team&&B.holder?.team===d.team&&B.holder.freeThrow,'fallo senza palla: possesso assegnato al fischio');
-      need(G.fermoFallo?.length===2&&G.fermoFallo.includes(p)&&G.fermoFallo.includes(d),'fallo senza palla: solo autore e vittima nel gruppo fermo');
+      const blocco=destinatarioAlFischio(d.team);
+      need(blocco.fermi.length===2&&blocco.fermi.includes(p)&&blocco.fermi.includes(d),'fallo senza palla: solo autore e vittima nel gruppo fermo');
       const origineSenzaPalla=rientrante.x,attoriSenzaPalla=JSON.stringify([p,d].map(v=>[v.x,v.z])),clockSenzaPalla=G.clock,timeSenzaPalla=G.time;
-      step(30);rientroSenzaPalla={possesso:G.possTeam===d.team,spostamento:rientrante.x-origineSenzaPalla,velocita:rientrante.vx};
-      need(rientroSenzaPalla.possesso&&rientrante.x<origineSenzaPalla-.05&&rientrante.vx<-.1,'fallo senza palla: gli altri rientrano realmente prima della ripresa');
+      step(30);rientroSenzaPalla={diritto:G.rimessaLaterale===blocco&&B.holder?.team!==d.team,spostamento:rientrante.x-origineSenzaPalla,velocita:rientrante.vx};
+      need(rientroSenzaPalla.diritto&&rientrante.x<origineSenzaPalla-.05&&rientrante.vx<-.1,'fallo senza palla: gli altri rientrano realmente prima della ripresa');
       need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attoriSenzaPalla&&G.clock===clockSenzaPalla&&G.time===timeSenzaPalla,'fallo senza palla: attori e cronometri restano fermi');
+      completaRestituzione(blocco);
     }
     // Il gesto non rilasciato viene annullato dal deadBall del time-out, non soltanto dal fallo sul portatore.
     prepara();let callback=0;H.prova.startAct(p,'shot',.4,()=>{callback++;});p.charging=true;p.chargeT=.7;
@@ -115,20 +127,31 @@ try{
     // Il percorso della comparsa del cambio continua nel gioco fermo; i 14 in acqua non traslano.
     prepara();const q=p.team.players[2],g=p.team.rosa.find(g=>!g.inAcqua&&!g.fuori&&g.ruolo!==0);q.x=-2;q.z=-8.5;
     H.panchina.chiediCambio(p.team,q,g,true);step(1);
-    const scena=p.mesh.g.parent,radici=new Set(P.map(q=>q.mesh.g));
-    const comparse=scena.children.filter(o=>o.isGroup&&!radici.has(o)&&o.children.some(c=>c.isSprite));
-    const comparsa=comparse.find(c=>c.visible);need(!!comparsa,'comparsa del cambio presente');
-    let corpoComparsa=null,assettoComparsa=0,faseComparsa=0;
-    if(sorgenti){
-      const PN=await import('/src/panchina.js');corpoComparsa=PN.comparsePerReplay.find(c=>c.visibile);
-      need(!!corpoComparsa,'riferimento alla comparsa reale');
-      if(corpoComparsa){assettoComparsa=corpoComparsa.oriz;faseComparsa=corpoComparsa.phase;corpoComparsa.oriz=.65;}
+    const riserva=H.panchina.comparseVisibili().find(c=>c.team===p.team);
+    const comparsa=riserva?.mesh.g;
+    need(comparsa?.isGroup&&comparsa.visible&&comparsa.parent===p.mesh.g.parent,'riserva in ingresso visibile nella scena');
+    need(!P.some(titolare=>titolare.mesh.g===comparsa),'la riserva ha un corpo distinto dai 14 titolari');
+    // Fischia quando sta per riemergere, poi osserva la vera transizione tra
+    // il tuffo e il crawl. I tempi del riservista sono quelli del cambio.
+    for(let i=0;i<60&&p.team.cambio?.tratto==='tuffo'&&riserva.tuffoCambio<.62;i++)step(1);
+    const inTuffo=p.team.cambio?.tratto==='tuffo';
+    const faseInTuffo=riserva?.phase??0,orizInTuffo=riserva?.oriz??0;
+    H.regole.cornerThrow(p.team,1);
+    const posCampo=posizioni(),cx=comparsa?.position.x,cz=comparsa?.position.z;
+    const clockAngolo=G.clock,tempoAngolo=G.time;let deltaAssettoMax=0,faseCorsia=null,xCorsia=null;
+    for(let i=0;i<42;i++){
+      const prima=riserva?.oriz??0;step(1);
+      if(riserva)deltaAssettoMax=Math.max(deltaAssettoMax,Math.abs(riserva.oriz-prima));
+      if(p.team.cambio?.tratto==='corsia'&&faseCorsia===null){faseCorsia=riserva.phase;xCorsia=riserva.x;}
     }
-    H.regole.cornerThrow(p.team,1);const posCampo=posizioni(),cx=comparsa?.position.x,cz=comparsa?.position.z;step(12);
     const spostamentoComparsa=comparsa?Math.hypot(comparsa.position.x-cx,comparsa.position.z-cz):0;
+    const faseComparsaViva=!!riserva&&faseCorsia!==null&&riserva.phase>faseCorsia&&riserva.phase>faseInTuffo;
+    const avanzamentoCorsia=xCorsia===null?0:Math.abs(riserva.x-xCorsia);
+    const orizInCorsia=riserva?.oriz??0;
+    need(G.state==='stop'&&G.clock===clockAngolo&&G.time===tempoAngolo,'il cronometro resta fermo durante tuffo e crawl');
     need(spostamentoComparsa>.05&&posizioni()===posCampo&&maxVel()===0,'cambio a bordo continua, campo fermo');
-    const faseComparsaViva=corpoComparsa?corpoComparsa.phase>faseComparsa&&corpoComparsa.oriz===.65:null;
-    if(corpoComparsa){need(faseComparsaViva,'comparsa con assetto non verticale: fase continua anche in stop');corpoComparsa.oriz=assettoComparsa;corpoComparsa.orizPrec=assettoComparsa;corpoComparsa.phase=faseComparsa;corpoComparsa.J=null;corpoComparsa.palmi=null;corpoComparsa.spina=null;}
+    need(inTuffo&&faseComparsaViva&&avanzamentoCorsia>.15,'dopo il tuffo la vera bracciata avanza in corsia durante lo stop');
+    need(orizInTuffo<.20&&orizInCorsia>.55&&deltaAssettoMax<.10,'raccordo graduale dal tuffo al crawl fuori campo');
     // La chiusura del gol già rilasciato avanza, senza callback né tempo di gioco.
     prepara();H.prova.startAct(p,'shot',.1,()=>{callback++;});const rilasciato=p.act;rilasciato.done=true;rilasciato.t=rilasciato.wind+rilasciato.frusta;
     Object.assign(B,{state:'dead',holder:null,inRete:true,vx:0,vy:0,vz:0,shooter:p});H.regole.goalScored(p.team);
@@ -143,7 +166,7 @@ try{
     const congelato=H.replay.trattieniMondoReplay();
     const snapshot=()=>JSON.stringify({timer:G.timer,clock:G.clock,time:G.time,corpi:P.map(q=>[q.x,q.z,q.vx,q.vz,q.oriz,q.phase,q.act?.t])});
     const fermo=snapshot();step(10);need(congelato&&H.replay.trattieniMondoReplay()&&snapshot()===fermo,'replay: mondo e assetto restano congelati');
-    return {primaFallo,immediato,dopoFallo,movimentoCompagno,movimentoUmano,rientroSuFallo,rientroSenzaPalla,deltaFaseFallo:dopoFallo.fase-fase,gestoAnnullato,countdown,rigore,esclusioneViva,spostamentoComparsa,faseComparsaViva,recuperoGol,replayCongelato:congelato};
+    return {primaFallo,immediato,dopoFallo,movimentoCompagno,movimentoUmano,rientroSuFallo,rientroSenzaPalla,deltaFaseFallo:dopoFallo.fase-fase,gestoAnnullato,countdown,rigore,esclusioneViva,spostamentoComparsa,faseComparsaViva,avanzamentoCorsia,orizInTuffo,orizInCorsia,deltaAssettoMax,recuperoGol,replayCongelato:congelato};
   },{prima,sorgenti:!dist});
   assert.deepEqual(errori,[],'nessun errore JavaScript');
   if(arg('json'))fs.writeFileSync(arg('json'),JSON.stringify(misure,null,2));

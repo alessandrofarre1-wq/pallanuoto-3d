@@ -225,12 +225,12 @@ export const CENTRO_ATTESA={ da:3, a:9, ingresso:1.2 };
 // ITA–HUN, v1.40: azioni in parità di 13,9 s contro circa 21 s nelle partite vere, Mondiali 2009; 0,8 cambi di lato e 5,6 passaggi per
 // azione). Nell'attacco schierato del computer in parità il giro è compiuto dopo «passaggi» passaggi tra giocatori di movimento e
 // «cambi» cambi di lato della palla (oltre «lato» m dal centro del campo), oppure dopo «secondi» d'azione, oppure agli ultimi «chiusura»
-// secondi del possesso. Durante il giro: «verso» = vantaggio del passaggio dall'altra parte o che continua il giro; il centroboa servito
-// di spalle riapre fuori dopo «boaScarico» s (dentro e fuori, senza beduina né girata; servito dopo una finta conclude come prima); la
-// lotta al centro resta a LOTTA_FASE.minimo e l'entrata automatica aspetta. Dopo il giro la lotta arriva al pieno in «lotta» s.
+// secondi del possesso. «verso» premia il cambio lato o la prosecuzione del giro. L'entrata automatica aspetta.
+// La lotta lontano dal servizio resta a LOTTA_FASE.minimo e dopo il giro cresce in «lotta» s. Su un servizio
+// in arrivo o controllato, la difesa reagisce alla minaccia reale.
 // Sonda, 6 partite, variante più vicina: azioni in parità 13,9 → 14,5-15,0 s, passaggi per azione 5,3 → 6,4-6,7, cambi di lato
 // 1,5 → 1,8-1,9. Stime da partite viste, senza fonte numerica.
-export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9, verso:1, boaScarico:1, lotta:8 };
+export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9, verso:1, lotta:8 };
 // CENTROBOA CON LA PALLA (v0.81, Ale: «poche beduine e pochi passaggi al centroboa»). Studio su 11 partite d'élite maschili (7 di
 // campionato italiano, 4 di Champions League; «Elite water polo: a technical and tactical analysis of the centre forward role»): delle
 // azioni del centroboa, gol 6,7%, tiro senza gol 7,2%, espulsione procurata 41,4%, fallo in attacco 17,9%, palla rubata 16,6%,
@@ -239,7 +239,7 @@ export const GIRO_PALLA={ passaggi:5, cambi:2, lato:1.5, secondi:18, chiusura:9,
 // addosso = entro questi metri (la distanza della lotta) il marcatore al fianco o dietro non lo lascia girare: tiene la palla di
 // spalle alla porta (con 1,3 m bastava che il marcatore si staccasse di poco perché si girasse da solo e tirasse); ogni
 // decisione (0,45-0,85 s), dopo «tiroDa» s di lotta tira di beduina o di sciarpa con probabilità «tiro», dopo «girataDa» s prova a
-// girarsi nuotando attorno al marcatore con probabilità «girata», dopo «scarico» s scarica al perimetro. girarsi = secondi di palla
+// girarsi nuotando attorno al marcatore con probabilità «girata». Dopo «scarico» s cerca l’appoggio se entrambe le uscite sono chiuse. girarsi = secondi di palla
 // in mano prima del tiro quando riceve già girato verso la porta con il marcatore ancora nella lotta (prima 0,12 s: tirava subito).
 // girataDurata: il giro reale da dietro richiede circa 2,6 s con l'inerzia ordinaria; 2,4 s lo interrompeva prima del vantaggio.
 export const CENTRO_PALLA={ addosso:1.8, tiroDa:0.4, tiro:0.3, girataDa:0.6, girata:0.15, girataDurata:3, scarico:1.8, girarsi:0.45 };
@@ -463,6 +463,14 @@ export const CENTRO_SENZA_PALLA={ espulsione:0.07, inArrivo:0.9, fallo:0.18, con
 // svantaggio = fallo in attacco del centroboa; ruba + spinta × svantaggio = palla rubata dal difensore. v0.64: contro 0,14 → 0,45,
 // ruba 0,08 → 0,14.
 export const LOTTA_PALLA={ espulsione:0.42, vantaggio:0.5, fallo:0.5, contro:0.45, controSpinta:0.3, ruba:0.14, rubaSpinta:0.25 };
+// Una correzione di contatto può accompagnare al massimo uno scatto di 2,4 m/s
+// per atleta (4 cm a 60 Hz), anche quando si toccano tre giocatori insieme.
+export const PASSO_CONTATTO=2.4;
+// Distanze fra i centri dei corpi. La guida della levetta deve usare gli
+// stessi ingombri della fisica quando sceglie la spalla che può superare.
+export const DISTANZA_CORPI={avversari:.80,compagni:.75};
+export const RECUPERO_LEVETTA={vicino:1.55,spazioBracciata:.06};
+
 // LOTTA_FORZA (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; prima la lotta era solo geometria e
 // un centroboa di Forza 96 vinceva quanto uno di 60). Spinta di ciascuno, 0-1: Forza pesata («forza»), peso del corpo tra 85 e 115 kg
 // («peso»), equilibrio = elevazione di tiri.js (Forza, Resistenza, stanchezza; «equilibrio»), più «specialista» per il centroboa
@@ -558,12 +566,11 @@ export const RIGORE_TIRO={ fermo:0.5 };
 // - Portiere (Ale: «se alza le mani troppo presto non riesce a muoversi verso il punto in cui dovrebbe impattare la palla, se si muove
 //   troppo tardi semplicemente non para»; fisica.js tuffaPortiere): aspetta con le mani basse; parte con la reazione e la velocità
 //   di braccio dei portieri (PARATA_PORTIERE); disteso resta al massimo «tenuta» s, poi in «ricaduta» s torna con le mani alte
-//   («maniAlte» m) entro «vicino» m dal corpo. Partito prima che la palla lasci la mano (ha intuito l'angolo) va con due mani e, se la
-//   palla gli arriva fra le mani (margine «presaMargine» m), la blocca con probabilità «presaDueMani».
-// - Il portiere del computer: intuisce il lato giusto con probabilità intuitoLato (da Riflessi 40 a 99) e l'altezza con intuitoAltezza,
-//   resta alto al centro in «alCentro» dei casi; quando indovina si avvicina al punto vero per «letturaPunto»; parte quando la carica
-//   del tiratore è a «anticipo» s dalla carica piena (negativo: aspetta oltre; finestra più stretta con più Riflessi). Se il tiro
-//   parte prima, si tuffa solo vedendo partire la palla.
+//   («maniAlte» m) entro «vicino» m dal corpo. Un tuffo ben preparato verso il centro consente la seconda mano.
+//   Il bonus «presaDueMani» richiede che entrambe le sfere dei palmi tocchino il pallone nell'istante dell'urto.
+// - La CPU intuisce settore laterale e altezza durante la carica con probabilità intuitoLato/intuitoAltezza
+//   secondo i Riflessi. Può coprire il centro con «alCentro» e anticipare la carica piena di «anticipo» s.
+//   Se il tiratore la sorprende, legge il volo da due posizioni visibili come su azione.
 //   Misura v1.18 (sonda, Ale che tira negli angoli a PRONTO senza guardare il portiere): con il lato indovinato e il tuffo in anticipo
 //   il portiere para circa 6 volte su 10; con intuitoLato 0,45-0,6 Ale segnava il 50-73%, con 0,35-0,5 l'82% su 140 tiri.
 export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisione:1, stanchezza:0.8, riallarga:0.7,
@@ -571,8 +578,8 @@ export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisi
   attesa:[0.9,2.4], ritmo:0.14, lettura:0.3, cambioLato:0.85,
   angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
   sopraZ:0.25, sopraY:[0.72,0.84],
-  tenuta:0.25, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75, presaMargine:0.08,
-  intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6], letturaPunto:0.6, alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
+  tenuta:0.25, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
+  intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
 // tira, su corsie fino a «larghezza» m dal centro. Prima tutti sulla linea dei 6 metri.
@@ -603,7 +610,7 @@ export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // strumenti/sonda-decisioni-attacco.mjs, 8 partite: il 6% dei passaggi ad attacco arrivato andava a chi era entrato da meno di 10 s,
 // anche di 6-7 m all'indietro a chi era entrato da 1,3 s): zona 10,5 → 8,5 m, cioè il sostituto riceve quando è arrivato al perimetro
 // (il punto gioca a 7 m), non appena supera la metà del suo viaggio.
-export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 0.9, cinque: 0.5, distZona: 11, ingresso: 8.5, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
+export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 1.65, cinque: 0.60, distZona: 11.6, ingresso: 2.9, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
 
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento

@@ -35,10 +35,13 @@ await pg.addInitScript(() => {
     finally{R.render=disegna;}
   };
 });
-await pg.goto(server.resolvedUrls.local[0]);
-await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
+async function iniziaPartita() {
+  await pg.goto(server.resolvedUrls.local[0]);
+  await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
+  await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 'HUN'); H.imposta('len', '480'); document.getElementById('goBtn').click(); window.__salta(200); });
+}
+await iniziaPartita();
 let ok = true; const prova = (bene, testo) => { console.log(`${bene ? '✓' : '✗'} ${testo}`); if (!bene) ok = false; };
-await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 'HUN'); H.imposta('len', '480'); document.getElementById('goBtn').click(); window.__salta(200); });
 
 // scena: squadra del computer in attacco (HUN), posti dati in metri dalla porta d'attacco [d, z]; chi non è nominato va lontano, fermo
 const scena = (posti, appenaRecuperata, eta = 20) => pg.evaluate(([posti, appena, eta]) => {
@@ -156,6 +159,7 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
   g.possTeam = dif; H.regole.giveBall(recupera);
   if (esce) att.players[esce].uscendo = true;      // cambio volante appena cominciato: va alla zona dei cambi
   const NUM = [null, 6, 1, 5, 2, 4, 3], num = q => NUM[att.occupantiAttacco?.indexOf(q)] ?? 0;
+  const primoEvento = H.cronaca.registro.length;
   const out = { contro: !!att.contro, sup0: H.prova.inSuperiorita(att), campioni: [], primo: null }, c0 = att.contro;
   const tg = q => H.prova.attackTarget(q), posto = q => { const t = tg(q); return t?.posto ? { d: Math.abs(gx - t.posto.x), z: t.posto.z * att.dir } : null; };
   for (const q of att.players) tg(q);      // il primo calcolo assegna i posti del recupero (contropiede → assegnaPostiRipartenza)
@@ -168,6 +172,9 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
     if (finoAllaFine && !att.contro && out.campioni.length && !out.campioni[out.campioni.length - 1].contro) break;
   }
   out.fineMotivo = c0?.fineMotivo ?? (att.contro === c0 ? 'in corso' : '?');      // perché è finita la transizione (ia.js contropiede)
+  out.effettivi = [att, dif].map(t => t.players.filter(q => !q.isGK && !q.excluded).length);
+  out.possessoMantenuto = g.possTeam === att;
+  out.espulsioni = H.cronaca.registro.slice(primoEvento).filter(e => e.tipo === 'espulsione');
   return out;
 }, [A, D, palla, esce, secondi, finoAllaFine]);
 { // 6a. ala destra (Pos. 1) e mezzo destro (Pos. 2) recuperano nella stessa corsia, a 0,4 m di lato: in 2,5 s l'ala va larga
@@ -190,21 +197,16 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
 // tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri, 2 e 4 a 3/3,5 metri e 3 tra i 4 e i 5 metri», misurati
 // oltre la linea dei 2 m)
 const IN_POSTO = { 1: d => d <= 3.5, 5: d => d <= 3.5, 6: d => d <= 3.5, 2: d => d >= 4 && d <= 6.5, 4: d => d >= 4 && d <= 6.5, 3: d => d >= 5 && d <= 8 };
-{ // 6c. 6 contro 6 senza superiorità: il punto recupera a 19,5 m, ognuno ha il suo difensore dalla parte della porta
-  const r = await ripartenza({ 1: [17, 0.5], 2: [16, 3], 3: [16.5, -3], 4: [18.5, 4], 5: [18.5, -4], 6: [19.5, -1] },
+// Uguali distanze, corsie e portatore nelle due ripartenze. Nella prima il difensore
+// commette un fallo grave: il nuovo 6 contro 5 interrompe il piano a uomini pari.
+const ripartenzaSeiPari = () => ripartenza({ 1: [17, 0.5], 2: [16, 3], 3: [16.5, -3], 4: [18.5, 4], 5: [18.5, -4], 6: [19.5, -1] },
     { 1: [16, 0.3], 2: [15, 2.6], 3: [15.5, -2.6], 4: [17.5, 3.6], 5: [17.5, -3.6], 6: [18.5, -0.6] }, 6, null, 14, true);
-  // chi viene dal perimetro (2, 3, 4) porta la palla dentro i 7 m solo con la prima linea già ai 2 metri (la palla lanciata a un'ala
-  // libera può arrivarci prima: è un vantaggio)
-  const perimetro = r.campioni.filter(c => c.palla < 7 && c.q.some(q => q.palla && [2, 3, 4].includes(q.n)));
-  const a7 = perimetro.find(c => [1, 5, 6].some(n => c.q.find(q => q.n === n)?.d > 3.5)) || perimetro[0], fine = r.campioni.find(c => !c.contro) || r.campioni[r.campioni.length - 1];
-  const prima = a7 && [1, 5, 6].map(n => a7.q.find(q => q.n === n)).filter(Boolean);
-  const dentro = r.campioni.find(c => c.palla < 7 && c.q.some(q => q.palla)), aPrima = dentro?.q.find(q => q.palla && [1, 5, 6].includes(q.n));
-  const fuori = fine ? fine.q.filter(q => !q.esce && !IN_POSTO[q.n]?.(q.d)).map(q => `${q.n} a ${q.d.toFixed(1)} m`) : ['nessun campione'];
-  const senza = Object.entries(r.primo).filter(([, v]) => !v.palla), posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
-  prova(r.contro && !r.sup0 && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
-    `ripartenza senza superiorità: i posti d'arrivo sono quelli indicati da Ale (${posti})`);
-  prova(prima ? prima.length === 3 && prima.every(q => q.d <= 3.5) : !!aPrima, `ripartenza senza superiorità: quando il perimetro porta la palla dentro i 7 m la prima linea è già ai 2 metri (${prima ? `a ${a7.t.toFixed(2)} s: ` + prima.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ') : aPrima ? `la palla ci è arrivata con un passaggio a ${aPrima.n}, libero ai ${aPrima.d.toFixed(1)} m` : 'la palla non è mai arrivata dentro i 7 m'})`);
-  prova(fine && fuori.length === 0, `ripartenza senza superiorità: alla fine della transizione (${fine?.t.toFixed(2)} s, ${r.fineMotivo}) ognuno è al suo posto (${fuori.length ? 'fuori posto: ' + fuori.join(', ') : fine.q.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ')})`);
+{
+  const r = await ripartenzaSeiPari();
+  const fine = r.campioni.find(c => !c.contro);
+  prova(r.contro && !r.sup0 && fine && r.fineMotivo === 'superiorita' && r.possessoMantenuto &&
+    r.effettivi[0] === 6 && r.effettivi[1] === 5 && r.espulsioni.length === 1,
+    `l’espulsione in ripartenza interrompe l’apertura: ${r.espulsioni[0]?.chi}, ${r.effettivi.join(' contro ')} a ${fine?.t.toFixed(2)} s, palla all’attacco`);
 }
 { // 6d. 4 contro 2 vicino alla metà campo: la superiorità va in porta su tre corsie, chi porta palla scatta
   const r = await ripartenza({ 1: [12, 0.5], 2: [11.5, 3.5], 3: [11.5, -3.5], 4: [20, 4], 5: [20, -4], 6: [17, 0] },
@@ -215,6 +217,24 @@ const IN_POSTO = { 1: d => d <= 3.5, 5: d => d <= 3.5, 6: d => d <= 3.5, 2: d =>
   prova(!!vicino && vicino.t <= 5, `ripartenza con superiorità: la palla arriva in porta (dentro i 6 m o tiro) in ${vicino ? vicino.t.toFixed(2) + ' s' : 'più di 6 s'}`);
 }
 
+// 6c. Partita indipendente, con tutte le normali decisioni di gioco e arbitro:
+// la ripartenza resta in parità fino alla conclusione. Lo stesso seme parte da zero.
+await iniziaPartita();
+{
+  const r = await ripartenzaSeiPari();
+  // chi viene dal perimetro (2, 3, 4) porta la palla dentro i 7 m solo con la prima linea già ai 2 metri (la palla lanciata a un'ala
+  // libera può arrivarci prima: è un vantaggio)
+  const perimetro = r.campioni.filter(c => c.palla < 7 && c.q.some(q => q.palla && [2, 3, 4].includes(q.n)));
+  const a7 = perimetro.find(c => [1, 5, 6].some(n => c.q.find(q => q.n === n)?.d > 3.5)) || perimetro[0], fine = r.campioni.find(c => !c.contro);
+  const prima = a7 && [1, 5, 6].map(n => a7.q.find(q => q.n === n)).filter(Boolean);
+  const dentro = r.campioni.find(c => c.palla < 7 && c.q.some(q => q.palla)), aPrima = dentro?.q.find(q => q.palla && [1, 5, 6].includes(q.n));
+  const fuori = fine ? fine.q.filter(q => !q.esce && !IN_POSTO[q.n]?.(q.d)).map(q => `${q.n} a ${q.d.toFixed(1)} m`) : ['nessun campione'];
+  const senza = Object.entries(r.primo).filter(([, v]) => !v.palla), posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
+  prova(r.contro && !r.sup0 && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
+    `ripartenza senza superiorità: i posti d'arrivo sono quelli indicati da Ale (${posti})`);
+  prova(prima ? prima.length === 3 && prima.every(q => q.d <= 3.5) : !!aPrima, `ripartenza senza superiorità: quando il perimetro porta la palla dentro i 7 m la prima linea è già ai 2 metri (${prima ? `a ${a7.t.toFixed(2)} s: ` + prima.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ') : aPrima ? `la palla ci è arrivata con un passaggio a ${aPrima.n}, libero ai ${aPrima.d.toFixed(1)} m` : 'la palla non è mai arrivata dentro i 7 m'})`);
+  prova(fine && r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0 && fuori.length === 0, `ripartenza senza superiorità: alla fine della transizione (${fine?.t.toFixed(2)} s, ${r.fineMotivo}) ognuno è al suo posto (${fuori.length ? 'fuori posto: ' + fuori.join(', ') : fine.q.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ')})`);
+}
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.join(' | ') : ''}`);
 await browser.close(); await new Promise(r => server.httpServer.close(r));
 console.log(ok ? '\nAttacco v0.91: tutte le prove superate' : '\nAttacco v0.91: PROVE FALLITE');

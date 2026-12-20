@@ -1,19 +1,23 @@
 import { miraComandoZ } from './tiro-comando.js';
 // ================= CICLO DI GIOCO =================
-import { bip, whistle } from './audio.js';
+import { whistle } from './audio.js';
 import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
-import { DIFF, GW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
-import { movePlayer, separate, updateBall } from './fisica.js';
+import { DIFF, GW, HL, HW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
+import { movePlayer, separate, tiroInCorsoAllaSirena, updateBall } from './fisica.js';
 import { annuncia } from './cronaca.js';
-import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, closestTo, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
+import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
-import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade } from './rigore-arcade.js';
-import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
+import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
+import { aggiornaRestituzione, fermoAlControfallo } from './restituzione-controfallo.js';
+import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
+import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
-import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
+import { aggiornaAzione, annullaAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
 import { doShoot, startAct, updateActs, updateRecuperi } from './tiri.js';
 import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
@@ -44,6 +48,7 @@ function muoviVerso(p,tg,dt){
   const sprint = tg.gk ? false : ((tg.sprint && d>0.6) || (!tg.nuota && d>4 && p.stamina>0.35));
   if(tg.gk){ // spostamento laterale del portiere: di posizione (lento o svelto secondo Posizione) oppure in tuffo (Riflessi); stanco è più lento
     const fresco=0.75+0.25*p.stamina, sp=(tg.tuffo ? 1.6+2.2*rif01(p) : 1.1+1.3*pos01(p))*fresco; p.z+=clamp(tg.z-p.z,-sp*dt,sp*dt); mz=0;
+    if(tg.avanti){p.x+=clamp(dx,-sp*dt,sp*dt);mx=0;}
   }
   movePlayer(p,mx,mz,sprint,dt);
 }
@@ -56,6 +61,53 @@ function attraversaVarco(p,dt){
   if((p.x-q.x)*p.team.dir>=-.45&&p.z>=q.z-.25){p.rientro.varco=false;return false;}
   muoviVerso(p,{...q,sprint:true},dt);
   return true;
+}
+
+function aggiornaRimessaLaterale(r,dt){
+  r.attesa+=dt;
+  const controfallo=r.tipo==='controfallo';
+  const scadenza=r.tipo==='scadenza';
+  if(!controfallo&&!scadenza&&(!r.battitore||r.battitore.excluded||r.battitore.uscendo)){
+    r.battitore=scegliBattitore(r.squadra,ball);r.raccolta=false;
+  }
+  if(!controfallo&&!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
+  if(scadenza)scegliRecuperanteScadenza(r);
+  // Chi ha perso palla ha tempo di rientrare tra il proprio uomo e la porta.
+  // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
+  const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
+  const fermi=controfallo?new Set(allPlayers.filter(p=>fermoAlControfallo(r,p))):null;
+  for(const p of allPlayers){
+    if(fermi?.has(p)){
+      // Il portatore conclude solo il gesto della restituzione. La remata
+      // neutra orienta il corpo e alza il busto senza spostarlo dal fischio.
+      movePlayer(p,0,0,false,dt);continue;
+    }
+    if(p===r.battitore)continue;
+    if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
+    if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
+    if(p.excluded){const tg=obiettivoEspulso(p);if(tg)muoviVerso(p,tg,dt);continue;}
+    if(attraversaVarco(p,dt))continue;
+    const libera=scadenza?spazioPerLaRaccolta(r,p):null;
+    if(libera){muoviVerso(p,libera,dt);continue;}
+    if(p.team!==r.squadra&&!p.isGK){
+      const a=uomoDi(p),gx=goalX(r.squadra);
+      if(a&&!a.excluded){
+        const d=Math.hypot(gx-a.x,a.z)||1;
+        muoviVerso(p,{x:clamp(a.x+(gx-a.x)/d,-HL+.5,HL-.5),z:clamp(a.z-a.z/d,-HW+1,HW-1),nuota:true},dt);
+        continue;
+      }
+    }
+    movePlayer(p,0,0,false,dt);
+  }
+  separate(scadenza&&r.raccolta?new Set([r.battitore]):fermi,dt);
+  const muoviBattitore=(p,meta,sulPosto=false)=>{
+    if(sulPosto)movePlayer(p,0,0,false,dt);
+    else if(manuale(p))movePlayer(p,inp.x,inp.z,inp.sprint,dt);
+    else muoviVerso(p,{x:meta.x,z:meta.z,deciso:true},dt);
+  };
+  if(scadenza){aggiornaRecuperoScadenza(r,dt,muoviBattitore,scegliBattutaScadenza);return false;}
+  if(controfallo)return aggiornaRestituzione(r,ball,dt,()=>aggiornaPallaRimessa(r,ball,dt,updateBall),muoviBattitore);
+  return recuperaPallaFuori(r,ball,dt,muoviBattitore);
 }
 
 function aggiornaMovimentiSuFallo(dt){
@@ -92,7 +144,7 @@ function aggiornaMovimentiSuFallo(dt){
     tg=obiettivoRientro(p)||tg;
     if(tg)muoviVerso(p,tg,dt);else movePlayer(p,0,0,false,dt);
   }
-  separate(fermi);
+  separate(fermi,dt);
 }
 
 export function aggiornaRigoriFinali(dt){
@@ -127,7 +179,7 @@ export function aggiornaRigoriFinali(dt){
         const pw=clamp(s.chargeT/0.9,0.5,1), az=Math.abs(inp.z)>0.3?inp.z:null;
         startAct(s,'shot',0,()=>doShoot(s,pw,false,az),null,miraComandoZ(az));
       }
-      if((!s.act&&game.penT>=7)||game.penT>=7.5){ concludiRigoreFinale(false,'tempo'); return; }
+      if(tempoRigoreFinale(s,game.penT)){ concludiRigoreFinale(false,'tempo'); return; }
     } else if(game.penT>1.3&&!s.act) startAct(s,'shot',0.3,()=>doShoot(s,0.8+rnd()*0.2,false,null));
   }
   updateBall(dt);
@@ -136,6 +188,22 @@ export function aggiornaRigoriFinali(dt){
   if((ball.kind==='rebound'&&ball.vx*s.team.dir<0&&Math.abs(ball.x)<Math.abs(goalX(s.team))-0.2)||
     (ball.state==='free'&&Math.hypot(ball.vx,ball.vz)<1)||game.penT>=11)
     concludiRigoreFinale(false,ball.saveChecked?'parata':'fuori');
+}
+// La sirena di periodo viene prima di una nuova battuta o di un time-out.
+// Il tiro già in aria e l'eventuale rigore differito conservano il loro esito.
+function chiudiPeriodoSeFinito(){
+  if(game.clock>0||game.state!=='play'||game.rigoreDifferito||tiroInCorsoAllaSirena())return false;
+  confermaParata();
+  game.clock=0; whistle(0.9); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
+  if(game.period<4){
+    annuncia('fine',`Fine ${game.period}° tempo`,{dettaglio:`${teams[0].short} ${teams[0].score} - ${teams[1].score} ${teams[1].short}`});
+    ball.state='dead';
+    // v1.17 (spunto D di Ale): tra un tempo e l'altro si apre il menu con statistiche, cambi e tattica; il conto alla rovescia
+    // parte quando si riprende
+    deadBall(2.5,()=>{ game.period++; game.clock=PERIOD_LEN; kickoff(); if(menuTempiAttivo()) game.menuTempi={tipo:'tempo'}; });
+  } else if(game.torneoMatch&&teams[0].score===teams[1].score) avviaRigoriFinali();
+  else endMatch();
+  return true;
 }
 export function update(dt){
   pollInput();
@@ -156,15 +224,24 @@ export function update(dt){
     return;
   }
   if(game.state==='stop'){
-    if(game.fermoFallo?.length)aggiornaMovimentiSuFallo(dt);else aggiornaGiocoFermo(dt);
+    const rimessa=game.rimessaLaterale;
+    const pronta=rimessa?aggiornaRimessaLaterale(rimessa,dt):true;
+    if(!rimessa){if(game.fermoFallo?.length)aggiornaMovimentiSuFallo(dt);else aggiornaGiocoFermo(dt);}
     if(ball.inRete) updateRecuperi(dt);
     aggiornaPanchina(dt,!!game.cambiLiberi);      // dopo un gol o nel time-out i cambi si fanno subito; su un fallo il cambio volante continua
-    if(ball.state==='dead') updateBall(dt);
-    game.timer-=dt;
-    if(game.timer<=0){ const f=game.after; game.after=null; game.fermoFallo=null; game.state='play'; game.cambiLiberi=false; if(f) f(); }
+    if(!rimessa&&ball.state==='dead')updateBall(dt);
+    game.timer=Math.max(0,game.timer-dt);
+    if(game.timer<=0&&pronta){ const f=game.after; game.after=null; game.rimessaLaterale=null; game.fermoFallo=null; game.state='play'; game.cambiLiberi=false; if(f) f(); }
     return;
   }
   // --- gioco attivo ---
+  // L'ultimo passo deve terminare sulla sirena, anche a un FPS basso: un
+  // gesto che avrebbe rilasciato nel resto del fotogramma non è ancora un tiro.
+  if(!game.penalty&&!game.scattando){
+    if(possessoScaduto()){fischiaScadenza();return;}
+    if(game.clock>0)dt=Math.min(dt,game.clock);
+    if(game.possTeam&&!ball.afterShot&&game.shot>0)dt=Math.min(dt,game.shot);
+  }
   game.time+=dt;
   for(let i=0;i<4;i++) if(pressed('p'+(i+1))) callPlay(i);
   updateActs(dt);
@@ -194,8 +271,12 @@ export function update(dt){
     }
   }
   if(!aggiornaScatto(dt))game.clock=Math.max(0,game.clock-dt);
-  if(game.possTeam && !ball.afterShot) game.shot-=dt;     // dopo un tiro respinto il cronometro riparte solo quando qualcuno riprende palla
-  if(pressed('to')) { timeout(teams[0]); if(game.state!=='play') return; }
+  if(game.possTeam && !ball.afterShot) game.shot=Math.max(0,game.shot-dt);     // dopo un tiro respinto il cronometro riparte solo quando qualcuno riprende palla
+  if(chiudiPeriodoSeFinito())return;
+  // Si sono già conclusi i soli gesti rilasciati in tempo. A palla ancora
+  // in mano non si può chiedere time-out o ottenere un fallo dopo la sirena.
+  if(ball.state==='held'&&possessoScaduto()){fischiaScadenza();return;}
+  if(game.clock>0&&pressed('to')) { timeout(teams[0]); if(game.state!=='play') return; }
   // rientro espulsi
   // espulsi: nuotano al pozzetto, lì recuperano; rientrano solo dal pozzetto (fine del tempo o palla riconquistata)
   for(const p of allPlayers) if(p.excluded){
@@ -241,7 +322,8 @@ export function update(dt){
     let tg;
     if(ball.holder===p && !p.team.human){ aiCarrier(p,dt); tg=p.target; }
     else tg=aiTarget(p);
-    if(ball.holder===p && p.team.human && p!==ctrl){ aiCarrier(p,dt); tg=p.target; }
+    if(game.state!=='play')return;
+    if(ball.holder===p && p.team.human && p!==ctrl){ aiCarrier(p,dt); if(game.state!=='play')return; tg=p.target; }
     if(p.uscendo && ball.holder!==p) tg=obiettivoUscita(p);      // cambio volante: va alla zona dei cambi
     { const r=obiettivoRientro(p); if(r) tg=r; }      // appena rientrato dal pozzetto: controfuga o difesa sul portatore
     // Chi taglia troppo presto sotto i 2 m rientra nuotando: nessuno spostamento
@@ -278,7 +360,8 @@ export function update(dt){
       if(game.state!=='play') return;
     }
   }
-  separate();
+  separate(null,dt);
+  if(game.state!=='play')return;
   updateFight(dt);
   aggiornaEmergenza(teams[0]);      // v1.17: tasto della difesa di emergenza quando il centroboa passa davanti (solo lettura)
   if(game.state!=='play') return;
@@ -298,28 +381,6 @@ export function update(dt){
   updateBall(dt);
   if(game.state!=='play') return;
   aggiornaAzione(dt);
-  // tempo per l'azione
-  if(game.possTeam && game.shot<=0 && ball.state==='held'){
-    chiudiAzione('tempo'); const opp=other(game.possTeam); whistle(0.4); bip(330,0.5,0.07); annuncia('possesso',"Tempo d'azione scaduto",{squadra:opp,dettaglio:`palla ${opp.short}`});
-    const r=closestTo(opp,ball,false); ball.state='dead';
-    deadBall(1.0,()=>giveBall(r));
-  } else if(game.possTeam && game.shot<=0 && ball.state!=='flight'){
-    game.shot=0;
-  }
-  // fine tempo
-  // Il tiro partito in tempo e l'eventuale rigore differito devono avere un esito
-  // prima della chiusura del periodo; il cronometro resta a zero.
-  if(game.clock<=0 && game.state==='play'&&!game.rigoreDifferito&&
-    !(ball.state==='flight'&&ball.daTiro)){
-    confermaParata();
-    game.clock=0; whistle(0.9); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
-    if(game.period<4){
-      annuncia('fine',`Fine ${game.period}° tempo`,{dettaglio:`${teams[0].short} ${teams[0].score} - ${teams[1].score} ${teams[1].short}`});
-      ball.state='dead';
-      // v1.17 (spunto D di Ale): tra un tempo e l'altro si apre il menu con statistiche, cambi e tattica; il conto alla rovescia
-      // parte quando si riprende
-      deadBall(2.5,()=>{ game.period++; game.clock=PERIOD_LEN; kickoff(); if(menuTempiAttivo()) game.menuTempi={tipo:'tempo'}; });
-    } else if(game.torneoMatch&&teams[0].score===teams[1].score) avviaRigoriFinali();
-    else endMatch();
-  }
+  if(possessoScaduto()){fischiaScadenza();return;}
+  chiudiPeriodoSeFinito();
 }

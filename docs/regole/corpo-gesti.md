@@ -35,6 +35,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   marcatore davanti spinge sulla schiena. Le mani mirano al corpo disegnato dell'altro (ossa del modello) e lasciano stare la mano con
   la palla e quella che riceve. La spinta della lotta sul busto è smussata (`SPINTA_SMUSSO`). Posizioni del gioco, `p.J`, `p.ballW` e
   regione POSE invariati; misura `strumenti/sonda-lotta-vista.mjs`, foglio `strumenti/lotta-sequenza.mjs`.
+- Nel duello ravvicinato la spalla che regge il contatto sale mentre l'altra cede. Con il marcatore dietro e una linea di ricezione aperta, la boa può offrire la mano al compagno che la guarda. Se l'arbitro fischia la spinta della boa, si vede il braccio completare la spinta sul marcatore e il marcatore perdere e ritrovare l'appoggio. Il recupero dei due dura 0,8 s. La simulazione conserva il proprio esito e il proprio motivo nel registro.
 - Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore
   ×0,6) nella circolazione tranquilla con la linea libera; alto e teso alla mano (11-15,5 m/s) con l'uomo in più, negli ultimi 8 s,
   oltre 8 m, cambiando lato, in transizione, con un avversario vicino alla linea e al compagno libero in posizione di tiro. Presa alla mano (0,55 m, portiere 0,9 m); errore
@@ -138,4 +139,20 @@ In scivolamento la remata dipende dalla velocità trasversale reale. Il giocator
 Nella finta ampia palla e gomito attraversano la linea delle spalle; quella di solo polso conserva il braccio alto. L'accenno di polso e la raffica richiamano prima il braccio; ampiezza, attesa e recupero dipendono dallo stile. Il tiro da una tenuta continua dalla posa vista al rilascio del comando.
 La pronazione si distribuisce sull'avambraccio. Il centro della palla resta sul palmo durante il gesto; nella presa in corso il volo parte dal punto effettivamente disegnato. Per la ripresa al rallentatore si registrano posizione e orientamento della palla rispetto alla mano quando c'è contatto.
 
-Il tiro normale, quello rapido e quello in torsione hanno un accompagnamento laterale negli ultimi istanti della frusta. La deviazione del polso arriva gradualmente fino a 5,5° verso il bersaglio e rientra nei primi 140 ms dopo il distacco. Si misura lo scarto fra la linea di mira e il portiere alla sua profondità. La stessa geometria vale per destri e mancini, attaccando entrambe le porte. Il gesto centrale conserva la posa di rilascio della registrazione.
+Il polso del tiro normale, di quello rapido e di quello in torsione ha un accompagnamento laterale negli ultimi istanti della frusta. La deviazione del polso arriva gradualmente fino a 5,5° verso il bersaglio e rientra nei primi 140 ms dopo il distacco. Si misura lo scarto fra la linea di mira e il portiere alla sua profondità. La stessa geometria vale per destri e mancini, attaccando entrambe le porte. Il gesto centrale conserva la posa di rilascio della registrazione.
+
+## Tiro frontale, ricezione al volo e rigore nella v1.43
+
+Nel tiro frontale le spalle ruotano dalla carica fino a mettersi in asse con la porta. Se il tiratore protegge la palla con il busto girato, conserva quella posizione all’inizio della carica e si riallinea durante la frusta. Il busto accompagna in avanti mentre il braccio conclude la frusta. La posa finale ritorna per articolazione alla remata in acqua. La presa e la guida del polso restano quelle del tiratore e del bersaglio scelto.
+
+Sul passaggio al perimetro, se il giocatore prepara un tiro di prima, il corpo si orienta verso la porta già durante il volo, le gambe spingono e la mano dominante va incontro al pallone. Sul servizio trasversale il contatto avviene quando la palla raggiunge il lato della mano. Il punto si misura sul tratto di volo compreso fra due aggiornamenti. Dopo la presa la frusta sopra la spalla parte con una preparazione breve, più lunga quando il servizio arriva basso. Il tocco di deviazione è disponibile sotto porta entro 2,2 m. La conclusione di schiena conserva il proprio gesto. Le stesse scelte valgono per il comando e per il computer.
+
+Prima del rigore il braccio è disteso e morbido sul pelo dell’acqua, con la mano appoggiata sopra il pallone galleggiante. All’avvio del gesto la mano scorre sulla superficie esterna del pallone, dal lato fino a sotto, mentre l’acqua lo sostiene. Spalla e gomito accompagnano la presa. Il gomito si piega per portare la palla sopra e dietro la testa, poi si distende gradualmente nella frustata e la mano prosegue verso la porta dopo il distacco. Il comando governa la mira e il rilascio. Il gesto usa il tempo effettivo della pressione e del tiro anche nella serie finale.
+
+Quando si toccano più atleti, ogni giocatore può recuperare al massimo 2,4 metri di separazione per secondo. Il battitore fermato dal fischio conserva il posto. Sul contatto ordinario o sulla lotta fra boa e marcatore rimane la ripartizione dello spostamento secondo la forza.
+
+## Mani del portiere nella v1.43
+
+Su un tiro angolato parte il braccio del lato letto dal portiere. La spinta delle gambe porta il palmo verso il tiro alto o basso e il braccio opposto cerca appoggio. Sul tiro centrale alto il gesto sale sopra la calotta. Solo una traiettoria che permette una chiusura centrale controllabile porta entrambe le mani sullo stesso pallone. Dopo la presa la mano di aiuto si libera gradualmente, così il portiere può rilanciare.
+
+Quando il portiere è già uscito incontro all’attaccante, si abbassa e apre entrambi i palmi sui due lati per coprire lo schizzo. Il gesto parte dalla posizione già raggiunta in vasca. La sagoma fisica, le mani del modello e il replay seguono lo stesso tentativo. Lo spruzzo nasce nel punto del contatto registrato.

@@ -33,14 +33,14 @@ try{
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:120000});
   r=await page.evaluate(async()=>{
-    const [S,P,A,R]=await Promise.all(['stato','grafica/pose','tiri','regole'].map(n=>import('/src/'+n+'.js')));
+    const [S,P,A,R,F]=await Promise.all(['stato','grafica/pose','tiri','regole','fisica'].map(n=>import('/src/'+n+'.js')));
     const {VIS}=await import('/src/costanti.js');
     const H=window.__pallanuoto; H.renderer.render=()=>{};
     const dt=1/60, giro=a=>Math.atan2(Math.sin(a),Math.cos(a)), deg=a=>a*180/Math.PI;
     const casi=[]; let numero=0;
     const scene=[
       {nome:'tiro computer',kind:'shot',wind:.12},{nome:'tiro computer lento',kind:'shot',wind:.22},
-      {nome:'torsione computer',kind:'torsione',wind:.15},{nome:'tiro al volo disteso',kind:'shot',wind:.03,oriz:.6},
+      {nome:'torsione computer',kind:'torsione',wind:.15},{nome:'tiro al volo disteso',kind:'shot',alVolo:true,oriz:.6},
       {nome:'rigore computer',kind:'shot',wind:.3,rigore:true},{nome:'tenuta di TIRO',kind:'shot',wind:0,tenuta:.7},
     ];
     for(const sc of scene)for(const vicino of sc.rigore?[false]:[false,true])for(const dir of [1,-1])for(const mano of ['D','S']){
@@ -82,7 +82,7 @@ try{
       for(let n=0;n<40;n++){ const m=passo(false); if(n>=30&&!sc.tenuta) serie.push(m); }
       if(sc.tenuta) for(let n=0,N=Math.round(sc.tenuta/dt);n<N;n++){ p.charging=true; p.chargeT+=dt; const m=passo(false); if(n>=N-10) serie.push(m); }
       if(sc.tenuta){ p.charging=false; }
-      const ok=A.startAct(p,sc.kind,sc.wind,()=>A.doShoot(p,.8,false,0))!==false;
+      const ok=sc.alVolo?A.avviaTiroAlVolo(p,.8,0):A.startAct(p,sc.kind,sc.wind,()=>A.doShoot(p,.8,false,0))!==false;
       const act=p.act; let rilascio=null;
       for(let n=0;n<60&&rilascio===null;n++){ const m=passo(true); if(act&&act.t<=act.wind+1e-9) serie.push(m); if(act?.done) rilascio=n; }
       const srotola=a=>{ const o=[a[0]]; for(let i=1;i<a.length;i++) o.push(o[i-1]+giro(a[i]-a[i-1])); return o; };
@@ -154,11 +154,59 @@ try{
       giriNuoto.push({kind,ango:deg(ango),dir,mano,ok:ok!==false,partito:!!act?.done&&(S.ball.state==='flight'||S.ball.holder!==p),
         vmax:deg(vmax),passiDistesi,campioni,finito});
     }
-    return {casi,giri,giriNuoto};
+    // La stessa richiesta di tiro di prima prende due strade sul bordo dei
+    // due metri. Il gesto non può eludere una pressione che impedisce il tiro.
+    const prime=[];
+    for(const dir of [1,-1])for(const mano of ['D','S'])for(const metri of [2.1,2.4,7.15]){
+      const t=S.teams[0],p=t.players[4];t.dir=dir;S.teams[1].dir=-dir;
+      Object.assign(S.game,{penalty:null,state:'play',time:++numero*20+6500,possTeam:t});
+      Object.assign(p,{x:dir*(12.5-metri),z:0,fx:dir,fz:0,oriz:0,act:null,mano,freeThrow:false,pressatoUntil:0,charging:false});
+      R.giveBall(p);S.ball.raccordoPresa={x:p.x,y:.82,z:p.z,t:S.game.time};
+      const avvio=A.avviaTiroAlVolo(p,.68),gesto=p.act;
+      p.act=null;p.pressatoUntil=S.game.time+1;
+      const bloccato=!A.avviaTiroAlVolo(p,.68)&&!p.act;
+      prime.push({metri,dir,mano,avvio,bloccato,kind:gesto?.kind,presa:gesto?.primaIntenzione,carica:gesto?.wind});
+    }
+    const prese=[];
+    for(const dir of [1,-1])for(const mano of ['D','S']){
+      const t=S.teams[0],p=t.players[4],c=t.players[3];t.dir=dir;S.teams[1].dir=-dir;
+      Object.assign(S.game,{penalty:null,state:'play',time:++numero*20+6500,clock:50,shot:7,possTeam:t});
+      for(const q of S.allPlayers) Object.assign(q,{x:-10*dir,z:7+q.i*.11,vx:0,vz:0,fx:q.team.dir,fz:0,act:null,charging:false,
+        oriz:0,orizPrec:0,excluded:false,uscendo:false,pressatoUntil:0,freeThrow:false,ballW:null,ballVistaW:null,pesca:null});
+      const lato=mano==='S'?-1:1;
+      Object.assign(p,{x:dir*5.35,z:.3,mano,voloPronto:true,scivolaAI:false});
+      Object.assign(c,{x:p.x-1.2*dir,z:p.z-4*lato*dir});
+      R.giveBall(c);P.updateRig(c,dt,S.game.time);A.doPass(c,p);
+      let distanza=Infinity,avanti=Infinity;
+      for(let f=0;f<60&&S.ball.state==='flight';f++){
+        S.game.time+=dt;F.movePlayer(p,0,0,false,dt);
+        const vx=S.ball.vx,vz=S.ball.vz;F.updateBall(dt);P.updateRig(p,dt,S.game.time);
+        if(S.ball.holder!==p)continue;
+        const rp=S.ball.raccordoPresa,cp=p.ballVistaW;
+        distanza=Math.hypot(rp.x-cp[0],rp.y-cp[1],rp.z-cp[2]);
+        avanti=((p.x+.09*p.fx-.13*p.fz*lato-rp.x)*vx+(p.z+.09*p.fz+.13*p.fx*lato-rp.z)*vz)/Math.hypot(vx,vz);
+      }
+      prese.push({dir,mano,arrivata:S.ball.holder===p,distanza,avanti});
+    }
+    return {casi,giri,giriNuoto,prime,prese};
   });
   assert.deepEqual(errori,[]);
 }finally{ await browser.close(); await server.close(); }
-const {giri,giriNuoto}=r; r=r.casi;
+const {giri,giriNuoto,prime,prese}=r; r=r.casi;
+for(const p of prese){
+  assert.ok(p.arrivata,`ricezione di prima dal lato opposto, ${p.mano} porta ${p.dir}`);
+  assert.ok(p.avanti<=.16,`la palla deve arrivare al lato della presa, ${p.avanti} m`);
+  assert.ok(p.distanza<.34,`la mano disegnata incontra il passaggio, ${p.distanza} m`);
+}
+console.log(`Quattro ricezioni esterne dal lato opposto: distanza massima palma–palla al contatto ${Math.max(...prese.map(p=>p.distanza)).toFixed(2)} m.`);
+for(const p of prime){
+  const vicino=p.metri<2.2;
+  assert.ok(p.avvio&&p.bloccato,'prima intenzione consentita soltanto senza pressione');
+  assert.equal(p.presa,vicino?'deviazione':'sopraSpalla');
+  assert.equal(p.kind,vicino?'polso':'shot');
+  assert.ok(vicino?p.carica<.06:p.carica>=.12,`tempo di presa a ${p.metri} m`);
+}
+console.log(`Prima intenzione da 2,1, 2,4 e 7,15 m: ${prime.length} scenari, due mani e due porte.`);
 const peggio={};
 for(const c of r){ const k=c.nome; const w=peggio[k]||(peggio[k]={velocita:0,escursione:0,anche:0,casi:0}); w.casi++;
   for(const m of ['velocita','escursione','anche']) w[m]=Math.max(w[m],c[m]); }

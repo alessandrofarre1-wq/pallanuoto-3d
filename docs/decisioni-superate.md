@@ -1,3 +1,18 @@
+## v1.43 — Tiri, recupero della palla e gioco schierato
+
+Per seguire meglio la palla avevamo provato una trama gialla e carminio. Ale ha poi fornito le viste del WP550C. La palla di partita ne riprende il giallo, le fasce blu e gli inserti rosa. La misura 5 vale anche nei primi piani.
+
+I numeri sovrapposti alle calotte sono stati rimossi. In diretta l’indicatore sul giocatore comandato segnala il fiato. Sui rigori la finestra fissa della ripresa lungo la linea di tiro poteva iniziare a raccolta già avviata. Ora la finestra parte dal campione della mano in acqua. Il grande mirino a raggio variabile lascia il posto a un punto bianco. L’anticipo giusto su rigore prima imponeva l’uso di due mani. Ora si può arrivare con una sola mano, e la geometria del contatto distingue una deviazione da una presa.
+
+La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante il giro. Ora la ricezione apre il duello con il marcatore anche durante la costruzione. Nel tiro normale la coda della clip portava il busto oltre la linea della porta. Il rigore e le conclusioni di prima dall’esterno condividono meno pose con le deviazioni sotto porta.
+
+La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.
+Il primo tentativo sul rigore metteva già il gomito in flessione e il palmo sotto la palla prima del comando. Ale ha precisato che la mano parte sopra la sfera galleggiante e passa sotto solo durante la raccolta.
+
+Il controfallo lontano dal portatore assegnava la palla direttamente in mano al difensore. Ora il fischio cambia il diritto di battere e la ripresa aspetta che il pallone arrivi davvero. Allo scadere dei 28 s è stata rimossa anche la consegna al difensore dopo un secondo di attesa. Il nuovo attacco comincia all’effettiva battuta, dopo la raccolta.
+
+Il layout touch usava gli stessi tasti piccoli anche sui tablet, a ridosso della barra di Android. In orizzontale, sui grandi schermi touch, i comandi e la levetta crescono e lasciano una fascia libera sopra la navigazione di sistema.
+
 ## v1.42 — Durata, rilascio e reazioni nel replay
 
 Il vecchio montaggio durava sempre 7 s e faceva ruotare la TV anche durante il volo del tiro. Ora il tempo segue le immagini realmente registrate e l'angolo TV si ferma sul rilascio. I lampi fra le letture cedono il posto al taglio di camera. Nei finali stretti si può vedere la squadra che ha appena segnato. La prima prova mostrava tutti i riservisti a testa scoperta in accappatoio. In partita hanno la calotta pronta, sia in costume sia con l’accappatoio.
@@ -965,3 +980,6 @@ La firma personale della v1.11 resta il primo gesto del repertorio. Una o due al
 Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il replay non interpola più in coordinate di vasca una palla che è ancora nel palmo. In ripartenza il difensore in un due contro uno aspetta il rientro effettivo del compagno prima di lasciare una delle due linee.
 
 - v1.42, gol ed esultanze. La sola rotazione sul totale delle reti saltava metà delle varianti nei pareggi e nei vantaggi di misura. La rotazione tiene conto dei punteggi possibili e il replay conserva il motivo dello sfogo. I palmi dello schiaffo e del lancio muovono l’acqua in direzioni diverse. [Prove in partita](verifiche/v142/emozioni-gol.md)
+
+- v1.43, guida del difensore. L’assistenza che punta al centro del portatore entro 18° bloccava il recupero sulla spalla. Al contatto, quando la levetta indica la propria porta, si segue la tangente percorribile.
+- v1.43, cambio volante. Chi entrava compariva già in campo e scorreva in verticale lungo la linea. Ora si tuffa nella corsia laterale, aspetta il cinque e attraversa fisicamente la linea.

@@ -35,7 +35,7 @@ const out={J:Object.freeze({fisico:true}),ballW:Object.freeze([1,2,3])};
 assert.equal(catenaTiroVista(out,1,0,0),out,'il calcolo riusa lo stato visuale');
 assert.deepEqual(out.J,{fisico:true});assert.deepEqual(out.ballW,[1,2,3]);
 const caricata=campione(),rilascio=campione(1,1),anchePronte=campione(1,.54);
-assert.ok(caricata.bacino<-.2&&rilascio.bacino>.2,'il bacino carica e ruota verso il bersaglio');
+assert.ok(caricata.bacino<-.2&&Math.abs(rilascio.bacino)<.01,'le anche caricano e tornano in asse con la porta al rilascio');
 vicino(anchePronte.anticipo,1,'le anche completano la rotazione prima del braccio');
 assert.ok(anchePronte.crunch<rilascio.crunch,'il core completa la catena dopo le anche');
 assert.ok(caricata.sweep>caricata.pull&&rilascio.pull>rilascio.sweep,'la mano libera spazza e poi tira in basso');
@@ -98,8 +98,9 @@ for(const lato of [1,-1]){
   const separazione=Math.abs(torsioneCarica*lato-bacino)*180/Math.PI;
   assert.ok(separazione>=25&&separazione<=35,'carica elastica fra bacino e torace: '+separazione+'°');
 }
+// v1.43: il blocco include la preparazione del portiere e la copertura bassa.
 const fisica=posa.slice(posa.indexOf('//<POSE>'),posa.indexOf('//</POSE>')+'//</POSE>'.length);
-assert.equal(createHash('sha256').update(fisica).digest('hex'),'bd1833d84ab7553fcfcf95d21c20c619fdaafab91eb657405ce7b51a6e17c231','posa fisica e traiettorie del lancio conservate');
+assert.equal(createHash('sha256').update(fisica).digest('hex'),'312e32fe6db3ed7a2bb96cc973290149a49b85233cbebc23abd94fed5eaadc45','posa fisica e traiettorie del lancio conservate');
 
 // Non basta avere nomi di ossa: gomiti, polsi, anche e gambe devono deformare la mesh.
 const glb=fs.readFileSync(new URL('../src/grafica/modelli/pallanuotista.glb',import.meta.url));

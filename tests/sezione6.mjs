@@ -120,7 +120,7 @@ const cambio = await pg.evaluate(() => {
   const g = T.rosa.find(x => !x.inAcqua && !x.fuori && x.ruolo !== 0);
   H.panchina.chiediCambio(T, d, g);
   let cinque = false, prima = null;
-  for (let i = 0; i < 60 * 20 && d.num === esce; i++) { d.exclUntil = H.game.time + 30; if (d.cinqueUntil > H.game.time) cinque = true; if (!d.alPozzetto) prima = d.num; window.__salta(1); }
+  for (let i = 0; i < 60 * 20 && d.num === esce; i++) { d.exclUntil = H.game.time + 30; if (d.cinqueCambio||d.cinqueUntil > H.game.time) cinque = true; if (!d.alPozzetto) prima = d.num; window.__salta(1); }
   const r = { esce, entra: g.num, ora: d.num, ancoraEspulso: d.excluded, cinque, cambiatoPrimaDelPozzetto: prima !== null && prima !== esce };
   const ev = H.cronaca.registro.filter(e => e.testo === 'Cambio').slice(-1)[0]; r.testo = ev ? ev.dettaglio : '';
   T.human = false; H.game.autoplay = true;

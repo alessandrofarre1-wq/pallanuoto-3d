@@ -105,6 +105,9 @@ const contatto={ attivo:false, hMax:0 };      // la palla sta toccando l'acqua (
 // il gioco chiama una volta per fotogramma; qui il fotogramma si divide in passi di al massimo PASSO secondi
 export function passoPalla(B,dt,giocatori){
   esito.urti.length=0; esito.acqua=null;
+  // Durante la presa il motore della palla è fermo. Se un nuovo volo
+  // parte dalla mano in aria, il vecchio contatto con l’acqua è terminato.
+  if(B.y>=RAGGIO)contatto.attivo=false;
   const n=Math.max(1,Math.ceil(dt/PASSO-1e-9)), h=dt/n;
   for(let i=0;i<n;i++) passoSingolo(B,h,giocatori,i===0);
   return esito;

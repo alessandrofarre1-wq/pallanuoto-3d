@@ -94,6 +94,23 @@ try{
       const manoPrima=p.ballW?.slice();P.updateRig(p,dt,G.time);const origine=p.ballW.slice();T.launch(p,p.x-dir*3,.7,p.z,1,'pass');const lancio=Math.hypot(B.x-origine[0],B.y-Math.max(.3,origine[1]),B.z-origine[2]);
       vincoli.push({ti,mano,carica,vietato:vietato===false,tiroPressato,passa,protetto,lancio,manoPrima:!!manoPrima});
     }
+    const sovrapposizioni=[];
+    for(const hz of [30,60,120]){
+      const battitore=prepara(0),dif=S.teams[1].players[4],compagno=S.teams[1].players[5];
+      // Due difensori accanto al battitore fermo al fischio, il primo
+      // esattamente sul suo centro. Misura lo spostamento totale per persona.
+      Object.assign(dif,{x:0,z:0}); Object.assign(compagno,{x:.18,z:.06});
+      const gruppo=[battitore,dif,compagno], fermi=new Set([battitore]);
+      let massimo=0;
+      for(let f=0;f<hz;f++){
+        const prima=gruppo.map(q=>[q.x,q.z]);
+        F.separate(fermi,1/hz);
+        for(const [i,q] of gruppo.entries())massimo=Math.max(massimo,Math.hypot(q.x-prima[i][0],q.z-prima[i][1]));
+      }
+      sovrapposizioni.push({hz,massimo,fermo:Math.hypot(battitore.x,battitore.z),
+        difensori:Math.hypot(dif.x-compagno.x,dif.z-compagno.z),
+        dalBattitore:Math.min(Math.hypot(dif.x,dif.z),Math.hypot(compagno.x,compagno.z))});
+    }
     const contatti=[];
     for(const ti of [0,1]){
       const p=prepara(ti),dir=p.team.dir,d=S.teams[1-ti].players[4];d.x=dir*.78;d.z=0;p.vx=dir*1.7;d.vx=0;F.separate();
@@ -123,7 +140,7 @@ try{
       const arresto=Math.abs(p.x-x);for(let i=0;i<600;i++)passo(p,dir,0,{fresco:true});
       portieri.push({ti,velocita:sp,arresto,x:p.x,dir});
     }
-    return {riferimento:K.SPEED,misure,ripartenze,analogici,vincoli,contatti,ritmi,scatto,energie,portieri};
+    return {riferimento:K.SPEED,misure,ripartenze,analogici,vincoli,contatti,sovrapposizioni,ritmi,scatto,energie,portieri};
   });
   console.log((prima?'PRIMA':'DOPO')+' nuoto v0.44 '+JSON.stringify(out));
   if(arg('json'))writeFileSync(arg('json'),JSON.stringify(out,null,2));
@@ -134,6 +151,11 @@ try{
   for(const e of out.energie)assert.ok(Math.abs(e.stamina-e.attesa)<1e-9,'consumo e recupero conservati: '+e.res+'/'+e.modo);
   for(const p of out.portieri){assert.ok(p.x*p.dir<=0,'portiere nella propria metà');assert.ok(p.arresto>.4&&p.arresto<1,'il portiere conserva la sua risposta');}
   if(!prima){
+    for(const c of out.sovrapposizioni){
+      assert.equal(c.fermo,0,'il giocatore fermato dal fischio conserva la posizione');
+      assert.ok(c.massimo<=2.4/c.hz+1e-8,'tre corpi in contatto si separano senza salti a '+c.hz+' Hz');
+      assert.ok(c.dalBattitore>=.799&&c.difensori>=.749,'gli atleti recuperano spazio anche dopo la coincidenza dei centri');
+    }
     for(const m of out.misure){
       if(m.tipo==='stop'){assert.ok(Math.abs(m.velocita-m.attesa)<.01,'velocità massima invariata');assert.ok(m.distanza>.05&&m.distanza<.28,'piccola inerzia, meno di 28 cm');assert.ok(m.tempo<=.45,'arresto entro 450 ms');}
       else{assert.ok(m.allinea!==null&&m.allinea<.65,'corpo segue il cambio entro 650 ms');assert.ok(m.veloce!==null&&m.veloce<.65,'velocità nuova direzione entro 650 ms');assert.ok(m.oriz>.99,'riprende il nuoto dopo la girata');if(m.angolo===90)assert.ok(Math.abs(m.deriva)<.3,'deriva laterale sotto 30 cm');}

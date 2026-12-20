@@ -1,4 +1,5 @@
 // ================= IA =================
+import { angoloPerRientro, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFinta } from './centroboa.js';
@@ -16,8 +17,8 @@ import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, pesata } from './taratura.js';      // numeri del bilanciamento
+import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
+import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -122,7 +123,7 @@ function aggiornaBlocco(t){
       b.fatto=true;t.blocchi=(t.blocchi||0)+1;
       const dx=b.su.x-b.chi.x,dz=b.su.z-b.chi.z,L=Math.hypot(dx,dz)||1;
       const addosso=((b.chi.vx||0)*dx+(b.chi.vz||0)*dz)/L;
-      if(addosso>.5&&rnd()<.12*ARBITRO){falloSenzaPalla(b.chi,b.su,'blocco irregolare');return;}
+      if(addosso>.5&&rnd()<.12*ARBITRO){falloSenzaPalla(b.chi,b.su,`Blocco in movimento su #${b.su.num} senza palla`);return;}
     }
     const e=b.entrante,oltre=(e.x-b.punto.x)*b.ux+(e.z-b.punto.z)*b.uz;
     const laterale=Math.abs((e.x-b.punto.x)*(-b.uz)+(e.z-b.punto.z)*b.ux);
@@ -1037,10 +1038,17 @@ export function gkTarget(p){
     const valida=parata?.attiva&&parata===ball.tentativoPortiere&&parata.fine===undefined&&
       parata.gid===p.uid&&parata.num===p.num&&parata.scheda===p.scheda&&
       (parata.tuffo||parata.revisione===ball.revisioneTiro&&ball.flightT>=parata.voloInizio);
+    // Dopo la tenuta le gambe hanno esaurito quella spinta: ricade sul
+    // posto raggiunto, senza una seconda traslazione verso le mani in alto.
+    if(valida&&parata.ricaduta)return {x:p.x,z:p.z,gk:true,tuffo:false};
     const bersaglio=valida&&(parata.riuscita?parata.bersaglio:parata.bersaglioLetto);
     // v1.18: il tuffo di Ale nel rigore (rigore-arcade.js) conta il suo tempo dal tocco di TIRO, anche prima del tiro
     const reagisce=!!bersaglio&&(parata.tuffo?parata.tempoVolo:ball.flightT-parata.voloInizio)>=parata.reazione;
-    return { x:ogx+t.dir*0.7, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce };
+    // Resta sull'angolo già chiuso durante la lettura; un solo passo
+    // ulteriore se la discesa vista è ancora raggiungibile davanti al corpo.
+    const x=valida&&parata.aperturaUscita>.2&&!parata.lob?
+      parata.xUscita+t.dir*(reagisce?parata.passoUscita||0:0):ball.rigore&&!reagisce?p.x:ogx+t.dir*.7;
+    return { x, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce, avanti:reagisce&&parata.passoUscita>0 };
   }
   // USCITA (v0.88): su chi porta palla libero verso la porta (controfuga, entrata, difensore battuto che insegue da dietro) il portiere
   // esce dai pali verso di lui per chiudere l'angolo; quanto, lo dice la sua Uscita (USCITA_PORTIERE). Chi esce lascia la porta scoperta
@@ -1049,7 +1057,13 @@ export function gkTarget(p){
     if(h&&h.team!==t&&!h.isGK&&ball.state==='held'){
       const dx=h.x-ogx, dz=h.z, d=Math.hypot(dx,dz), U=USCITA_PORTIERE;
       if(d<U.da&&d>U.distanza+0.7&&liberoVersoPorta(h,t,ogx)){
-        const fuori=Math.min(U.base+U.extra*clamp((pesata(p.s?.usc??60)-40)/59,0,1),d-U.distanza);
+        const altezza=p.scheda?.altezza;
+        const statura=Number.isFinite(altezza)&&altezza>=155&&altezza<=222?clamp((altezza-190)/32,-.22,.3):0;
+        // Un portiere prudente sfrutta solo una parte della sua statura.
+        // Dal valore di riferimento in su conserva tutta la sua estensione.
+        const uscita=p.s?.usc??60;
+        const usaStatura=clamp((uscita-40)/(STAT_PARTITA.riferimento-40),0,1);
+        const fuori=Math.min(U.base+statura*usaStatura+U.extra*clamp((pesata(uscita)-40)/59,0,1),d-U.distanza);
         let z=clamp(dz/d*fuori,-GW,GW);
         { const fl=fintaLatoAttiva(p); if(fl) z=clamp(z+fl*FINTA_LATO.portiere,-GW,GW); }      // anche fuori dai pali abbocca alla finta di lato (v0.59)
         return { x:ogx+dx/d*fuori, z, gk:true };
@@ -1679,6 +1693,14 @@ export function aiCarrier(p,dt){
       (liberoDavanti(m)||entrataPronta(m)||ft&&md<8.5&&openness(m)>1.5||md<dGoal-1.5&&md<7&&openness(m)>1.8);
     if(riceveETira){aiPass(p,m);return;}
     const angolo=Math.abs(gx-p.x)/Math.max(0.1,dGoal);
+    // Il passaggio che prepara un tiro è già stato valutato. Se il periodo
+    // continua e manca un tiro credibile, valuta quanto dovranno nuotare per la ripresa.
+    if(!p.freeThrow&&game.shot<=2&&game.clock>game.shot&&
+      (pressato||ft||dGoal>=13||angolo<.45||dGoal>7&&![-1,1].some(l=>laneClear(p,gx,l*GW*.8,t,.58)))){
+      const punto=angoloPerRientro(p);
+      if(punto)avviaPallaInAngolo(p,punto);
+      return;
+    }
     if(!ft&&!pressato&&((dGoal<9&&angolo>0.5&&laneClear(p,gx,0,t,0.55))||tempo<2.5&&dGoal<13||piano.recupera&&piano.chiusura<1&&dGoal<9&&angolo>0.5)){
       p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=tempo<2.5?'sirena':piano.recupera?'recuperare nel finale':'fine azione';
       if(fintaNellaCarica(p,0.75)) return;      // v1.11 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta
@@ -1742,7 +1764,7 @@ export function aiCarrier(p,dt){
   if(ricezioneAla(p)&&!tiroLiberoVietato(p)&&ball.holdTime<0.25&&dGoal<5.6){
     const sit=situazioneTiro(p);
     if(sit.marcato<0.2&&sit.vicino>1.5&&laneClear(p,gx,0,t,0.65)){
-      p.motivoTiro='ala su entrata';startAct(p,'shot',0.03,()=>doShoot(p,0.68,false,null,{volo:true}));return;
+      p.motivoTiro='ala su entrata';avviaTiroAlVolo(p,.68);return;
     }
   }
   // v0.65: con l'uomo in più chi vede poca porta (ala sui 2 metri) non tira al volo (SUPERIORITA.stretto)
@@ -1751,7 +1773,7 @@ export function aiCarrier(p,dt){
     const sit=situazioneTiro(p),gk=other(t).players[0],aim=-Math.sign(gk.z||1);
     p.alVolo=false;
     if(sit.marcato<0.2&&sit.vicino>1.25&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,aim,t,0.7)){
-      p.motivoTiro='al volo'; startAct(p,'shot',0.03,()=>doShoot(p,0.62,false,null,{volo:true}),null,aim);return;
+      p.motivoTiro='al volo'; avviaTiroAlVolo(p,.62,null,aim);return;
     }
   }
   const ft=tiroLiberoVietato(p);       // tiro libero dentro i 6 metri: non si può tirare direttamente
@@ -1780,6 +1802,10 @@ export function aiCarrier(p,dt){
     const m=bestPassTarget(p,false);
     // v0.66: il compagno in entrata pronto a ricevere (vicino alla porta, davanti al suo difensore) la riceve subito
     if(m&&m.cut&&entrataPronta(m)&&!sottoPressione&&laneClear(p,m.x,m.z,t,0.55)){ aiPass(p,m); return; }
+    // La boa può schermare con il corpo il proprio marcatore e tenere libera
+    // la mano. La lettura va confermata al rilascio, prima che arrivi un aiuto.
+    if(m===centroAttacco(t)&&!t.contro&&!sottoPressione&&!dopoFintaRiuscita&&occasioneBoa(p,m,true)&&
+      aiPass(p,m,RA.rischioPassaggio,()=>occasioneBoa(p,m,true)))return;
     if(m&&laneClear(p,m.x,m.z,t)&&openness(m)>1.5){
       const md=Math.hypot(gx-m.x,m.z),ma=Math.abs(gx-m.x)/Math.max(0.1,md);
       const vantaggio=openness(m)>2.1&&openness(m)>press+0.8&&md<8.5&&ma>0.5&&

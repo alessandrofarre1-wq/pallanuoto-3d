@@ -57,10 +57,14 @@ try{
     // Test dei tiri dell'umano per primi, poi il normale ordine alternato resta invariato.
     s.primo=s.turno=0;
     window.__step(122);
-    return {fase:s.fase,tiratori:s.tiratori,clock:H.game.clock,time:H.game.time,shot:H.game.shot,
+    const arco=H.arcade.stato(),punto=H.ball3d.parent.getObjectByName('mira-sulla-porta');
+    const miraSerie=arco?.fase==='mira'&&punto?.visible&&punto.material.name==='punto-rigore'&&
+      punto.position.distanceTo(H.camera.position.clone().set(arco.gx,arco.mira.y,arco.mira.z))<1e-6;
+    return {fase:s.fase,miraSerie,tiratori:s.tiratori,clock:H.game.clock,time:H.game.time,shot:H.game.shot,
       num:H.game.penalty?.num,score:H.teams.map(t=>t.score),residui:H.allPlayers.some(p=>p.fakeUntil||p.fakedUntil||p.turnedUntil||p.pressatoUntil||p.fintaFino),stamina:H.allPlayers.map(p=>p.stamina)};
   });
   assert.equal(avvio.fase,'tiro'); assert.equal(avvio.clock,0); assert.deepEqual(avvio.score,[7,7]);
+  assert.ok(avvio.miraSerie,'il primo tiro della serie mostra il punto bianco sulla mira effettiva');
   assert.ok(avvio.tiratori.every(t=>t.length===5&&new Set(t.map(p=>p.num)).size===5),'cinque nomi eleggibili diversi');
   assert.equal(avvio.residui,false,'le finte e la pressione dei regolamentari non restano permanenti nei rigori');
   assert.ok(avvio.stamina.every(s=>s<.74),'il passaggio ai rigori non ricarica le energie');

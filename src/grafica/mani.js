@@ -82,9 +82,14 @@ export function aggiornaMani(mani,p,T,dt){
   }
   const k=1-Math.exp(-22*Math.max(0,dt));
   for(const mano of mani){
-    const afferra=mano.lato===dominante?tiene:0;
+    let afferra=mano.lato===dominante?tiene:0;
+    if(T.chiusuraPortiere>0){
+      const parata=T.parataSagoma,chiude=parata.dueMani||mano.lato===(T.latoPresaPortiere>0?'D':'S');
+      afferra+=((chiude?1:0)-afferra)*T.chiusuraPortiere;
+    }
     mano.presa=afferra;
-    const aperta=!!(p.isGK&&p.parataIn)||!!T.alzato;
+    const cinque=p.cinqueCambio;
+    const aperta=T.portiereAperto||!!T.alzato||(cinque&&(cinque.mano>0?'D':'S')===mano.lato&&cinque.u>.12&&cinque.u<.85);
     for(const dito of mano.dita){
       const pollice=dito.nome==='Thumb';
       for(let i=0;i<3;i++){

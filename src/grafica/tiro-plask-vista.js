@@ -74,7 +74,7 @@ export function preparaTiroRegistrato(R,C){
   return {nodi,braccioD:braccio('D'),braccioS:braccio('S'),bacinoPrecedente:new THREE.Vector3(),bacinoInizioTiro:new THREE.Vector3(),pose:nodi.map(()=>new THREE.Quaternion()),peso:0,eta:0,attivo:false,tempo:dati.source.start,velocita:0,flight:null,
     uid:null,numero:null,scheda:null,ultimaPartita:null,footD:new THREE.Quaternion(),toeD:new THREE.Quaternion(),footS:new THREE.Quaternion(),toeS:new THREE.Quaternion(),correzioniGambe:0,
     manoFintaD:nodi.find(n=>n.osso===C.ossa.manoD),manoFintaS:nodi.find(n=>n.osso===C.ossa.manoS),deltaMano:new THREE.Quaternion(),
-    polsi:{D:cernieraPolso(C,'D'),S:cernieraPolso(C,'S')},ingressoTenuta:false,precedenteValida:false};
+    polsi:{D:cernieraPolso(C,'D'),S:cernieraPolso(C,'S')},ingressoTenuta:false,ingressoPrima:false,tiroFrontale:null,precedenteValida:false};
 }
 function ricordaPosa(s,valida){
   s.precedenteValida=valida;
@@ -266,6 +266,32 @@ function tempoDelGesto(s,p){
 function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
 // direzione della linea delle spalle disegnate rispetto al fronte del giocatore (sistema del gruppo R.g, che gira solo attorno alla verticale)
 function lineaSpalle(R,C){C.ossa.bracD.getWorldPosition(a);C.ossa.bracS.getWorldPosition(b);R.g.worldToLocal(a);R.g.worldToLocal(b);return Math.atan2(a.z-b.z,a.x-b.x);}
+// Il tiratore scarica la torsione della carica fino a trovarsi di fronte alla
+// porta. Nella coda della ripresa Plask le spalle continuano invece di altri
+// 35° dopo il distacco. Correggiamo quell'asse sul tronco mantenendo integra
+// la direzione registrata della frusta e delle dita fino al rilascio.
+const braccioAlDistacco=new THREE.Quaternion();
+function chiusuraFrontale(R,C,manoS,frusta,tempo){
+  // Il busto può ancora essere girato a proteggere il pallone durante la
+  // carica. Il limite frontale entra soltanto con l’estensione della frusta.
+  if(tempo<=0)return;
+  const estensione=ease(tempo/(frusta*.6));
+  const lato=manoS?-1:1;
+  const angolo=lato*(Math.PI/2-lineaSpalle(R,C));
+  const normale=Math.atan2(Math.sin(angolo),Math.cos(angolo));
+  if(normale<=0)return;
+  // Tangente unitaria sulla posizione frontale: nessun arresto brusco
+  // mentre le spalle raggiungono il limite fisiologico di pochi gradi.
+  const margine=.055,correzione=lato*estensione*(margine*Math.tanh(normale/margine)-normale);
+  const braccio=C.ossa[manoS?'bracS':'bracD'],tronco=C.schiena[0];
+  braccio.getWorldQuaternion(braccioAlDistacco);
+  tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,correzione)));
+  const segueTronco=ease((tempo-frusta)/.22);
+  if(segueTronco<1){
+    braccio.getWorldQuaternion(qc);
+    mondo(braccio,braccioAlDistacco.slerp(qc,segueTronco));
+  }
+}
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
   const L=a.distanceTo(b),old=b.sub(a).normalize(),dy=Math.max(-1,Math.min(1,(y-a.y)/L)),h=Math.hypot(old.x,old.z);
@@ -308,8 +334,9 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
-  if(reset){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=s.scarico=null;}
+  if(reset||T.gestoRigore){s.peso=s.eta=0;s.attivo=false;s.flight=null;s.tempo=dati.source.start;s.velocita=0;s.ingressoTenuta=s.precedenteValida=false;s.pesoPalmo=0;s.protezioneTiro=0;s.eraFinta=false;s.caricava=false;s.tenutaFinta=false;s.uscita=s.scarico=s.tiroFrontale=null;s.ingressoPrima=false;}
   s.uid=p.uid;s.numero=p.num;s.scheda=p.scheda;s.ultimaPartita=memoria.gameTime;
+  if(T.gestoRigore)return false;
   const kind=p.act?.kind||(p.charging?'shot':null),atto=p.act;
   // Durante l'attesa tra due accenni il disegno conserva la mano caricata.
   const gestoFinta=memoria.gesto?.kind==='fake'?memoria.gesto:atto?.kind==='fake'?atto:null;
@@ -351,7 +378,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const attivo=((kind==='shot'||kind==='torsione')&&(p.charging||atto&&(atto.wind>=.06||memoria.caricaIngresso>.4))||finta)&&!p.isGK;
   if(attivo){
     if(!s.attivo){
-      s.eta=0;s.ingressoTenuta=!!(p.charging&&memoria.hold);
+      s.eta=0;s.ingressoPrima=atto?.primaIntenzione==='sopraSpalla';
+      s.ingressoTenuta=!!(p.charging&&memoria.hold)||s.ingressoPrima;
       if(s.ingressoTenuta)for(const n of s.nodi)n.inizio.copy(s.precedenteValida?n.ultima:n.osso.quaternion);
       // v1.09: spalle della posa protetta all'inizio del tiro diretto, prima della posa registrata (nella tenuta di TIRO il raccordo
       // parte già dalla posa in acqua, n.inizio)
@@ -360,7 +388,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       if(s.protezioneTiro>0)s.spalleInizio=lineaSpalle(R,C);
     }
     // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
-    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
+    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
     const precedente=s.tempo;
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.
@@ -370,16 +398,27 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   }else{
     if(s.attivo){
       s.eta=0;s.daPeso=s.peso;
-      if(s.ingressoTenuta)for(const n of s.nodi)n.inizio.copy(n.ultima);
+      if(s.ingressoTenuta||s.tiroFrontale)for(const n of s.nodi)n.inizio.copy(n.ultima);
+      if(s.tiroFrontale)s.bacinoInizioTiro.copy(s.bacinoPrecedente);
     }
     s.eta+=Math.max(0,dt);s.peso=(s.daPeso||0)*(1-ease(s.eta/.12));s.flight=null;
   }
   s.attivo=attivo;const peso=s.peso*(1-ease(T.oriz||0));
+  if(!attivo&&!atto&&s.tiroFrontale&&peso>=1e-6){
+    // Uscire dal gesto interpolando le ossa locali dell'ultimo disegno.
+    // Una dissolvenza delle rotazioni assolute, su genitori già interpolati,
+    // poteva far scattare le spalle dalla parte opposta nell'ultimo tratto.
+    const residuo=1-ease(s.eta/.12);
+    for(const n of s.nodi)n.osso.quaternion.slerp(n.inizio,residuo);
+    C.ossa.bacino.position.lerp(s.bacinoInizioTiro,residuo);
+    giuntiDisegnati(R,C,J);return true;
+  }
   if(peso<1e-6){
+    s.tiroFrontale=null;
     accompagnaBraccio(R,p,T,s,memoria,dt);
     indirizzaRilascio(C,p,T,memoria);
     s.bacinoPrecedente.copy(C.ossa.bacino.position);
-    ricordaPosa(s,!!memoria.hold);return false;
+    ricordaPosa(s,!!memoria.hold||T.preparaAlVolo);return false;
   }
   // L'IK ha già animato spalla, gomito e polso. Il raccordo serve solo a
   // raggiungere la prima preparazione, poi seguiamo il gesto anche al ritorno.
@@ -459,6 +498,12 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       }
       s.ancoraUscita=false;
     }else s.uscita=null;
+  }
+  if(atto?.kind==='shot')s.tiroFrontale=atto;
+  else if(attivo||atto||reset)s.tiroFrontale=null;
+  if(s.tiroFrontale&&C.schiena.length){
+    const tiro=s.tiroFrontale;
+    chiusuraFrontale(R,C,T.manoS,tiro.frusta,tempoFrustaVista(tiro));
   }
   // La radice della registrazione non muove il giocatore. Si adatta la quota
   // alla vasca, mantenendo la forma e la coordinazione della posa completa.

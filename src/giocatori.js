@@ -28,8 +28,8 @@ export function vesti(p,g){
 // solo l'aspetto (calottina, costume, numero e profilo visivo del giocatore, src/aspetto.js): serve anche per chi entra o esce con un cambio (panchina.js)
 export function colora(mesh,t,isGK,num,scheda){
   const C=t.calottina;
-  coloraGiocatore(mesh,{ costume:t.costume, profiloCostume:t.profiloCostume, calottina:isGK?0xd62828:C.cal, paraorecchie:isGK?0xf2f2ee:C.cal, testo:isGK?'#fff':C.testo,
-    disco:isGK?'#d62828':C.css, discoTesto:isGK?'#fff':C.testo },num,scheda&&scheda.profilo);
+  coloraGiocatore(mesh,{ costume:t.costume, profiloCostume:t.profiloCostume, calottina:isGK?0xd62828:C.cal,
+    paraorecchie:isGK?0xf2f2ee:C.cal, testo:isGK?'#fff':C.testo },num,scheda&&scheda.profilo);
 }
 // formazione scelta dal giocatore nella schermata Squadre: per ogni nazionale gli id dei 7 in acqua, posto per posto
 // (0 portiere, 1 centroboa, 2 ala destra, 3 ala sinistra, 4 mezzo destro, 5 mezzo sinistro, 6 punto). v0.86: per id e non per numero,

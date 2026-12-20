@@ -4,6 +4,7 @@
 // leggibili per intero anche sull'iPhone più piccolo (667×375).
 // Uso: node tests/comandi-interfaccia.mjs [--no-build]
 import { chromium } from 'playwright';
+import { provaFrecciaStamina } from './freccia-stamina-v143.mjs';
 import { build, preview } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +24,7 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
   await pg.addInitScript(() => {
     let a = 11; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     let now = 0; performance.now = () => now; window.requestAnimationFrame = cb => { window.__raf = cb; return 1; };
-    window.__salta = n => { const R = window.__pallanuoto.renderer, d = R.render; R.render = () => {}; for (let i = 0; i < n; i++) { now += 1000 / 60; window.__raf(now); } R.render = d; };
+    window.__salta = (n, osserva = () => {}) => { const R = window.__pallanuoto.renderer, d = R.render; R.render = osserva; for (let i = 0; i < n; i++) { now += 1000 / 60; window.__raf(now); } R.render = d; };
   });
   await pg.goto(server.resolvedUrls.local[0]);
   await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
@@ -94,6 +95,7 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
     prova(/X/.test(pad.tasto) && /Tiro/.test(pad.tasto) && pad.altri === 1, `${nome}: prova dei tasti, il tasto 2 si accende come «X · Tiro» (${pad.tasto.replace(/\s+/g, ' ')})`);
     prova(/#2 X → Tiro/.test(pad.ultimi) && /0,50/.test(pad.asse), `${nome}: prova dei tasti, elenco degli ultimi tasti e levetta a metà corsa`);
     prova(pad.statoStart === 'paused' && pad.statoTenuto === 'paused' && pad.statoDopo !== 'paused', `${nome}: con la prova aperta Start non riprende la partita (${pad.statoStart}, ${pad.statoTenuto}); chiusa la prova, un nuovo Start sì (${pad.statoDopo})`);
+    await provaFrecciaStamina(pg, process.argv.find(a => a.startsWith('--foto-stamina='))?.slice(15));
   }
   await ctx.close();
 }

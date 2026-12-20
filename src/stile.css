@@ -268,6 +268,7 @@ body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var
    solo la levetta, che muove il mirino, e TIRO (TUFFO quando para Ale); gli altri tasti tornano dopo il tiro */
 body.rigore-arcade :is(.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
 body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
+body.rigore-arcade:not(.touch) #tiroStato:not(:empty){position:static;display:block;width:auto;height:auto;margin:3px 0 0;clip-path:none;color:var(--h-oro);font-weight:700}
 /* T.O.: quadrato piccolo sotto la pausa (comando raro) */
 .tb.ang{right:calc(10px + var(--sr));top:calc(52px + var(--st));width:36px;height:30px;border-radius:8px;background:var(--h-bg);border:1px solid var(--h-linea)}
 .tb.ang::before{border-radius:8px;inset:-6px}
@@ -1227,6 +1228,58 @@ body.replay :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#q
 
 /* Il gol sulla sirena precede il risultato finale senza cambiare lo stato della gara. */
 body.replay #menu,body.replay-attesa-fine #menu{visibility:hidden;pointer-events:none}
+
+/* La dimensione utile è quella del viewport in px CSS. Anche in modalità
+   installata la barra di sistema può rimanere visibile e dichiarare inset zero. */
+body.touch-tablet{
+  --t-principale:clamp(84px,7.6vw,112px);
+  --t-secondario:clamp(66px,5.75vw,86px);
+  --t-leva:clamp(144px,12.5vw,196px);
+  --t-spazio:clamp(16px,1.55vw,24px);
+  --t-lato:clamp(26px,3vw,54px);
+  --t-destra:calc(var(--sr) + var(--t-lato));
+  --t-base:calc(var(--sb) + clamp(44px,7vh,76px));
+  --t-fila-alta:calc(var(--t-base) + var(--t-principale) + var(--t-spazio));
+  --t-colonna:calc(var(--t-destra) + var(--t-principale) + var(--t-spazio));
+  --t-gruppo:calc(var(--t-lato) + 2 * var(--t-principale) + 2 * var(--t-spazio) + var(--t-secondario));
+  --t-centro:min(390px,calc(100vw - var(--sl) - var(--sr) - 2 * var(--t-gruppo) - 24px));
+  --t-riga-schemi:calc(var(--t-base) + 62px);
+}
+.touch-tablet #joy{
+  left:calc(var(--sl) + var(--t-lato));bottom:var(--t-base);width:var(--t-leva);height:var(--t-leva);
+}
+.touch-tablet #knob{width:39%;height:39%;left:30.5%;top:30.5%}
+.touch-tablet #joy span{font-size:clamp(12px,1vw,15px);top:-22px}
+.touch-tablet .tb.pri{width:var(--t-principale);height:var(--t-principale)}
+.touch-tablet .tb.sec{width:var(--t-secondario);height:var(--t-secondario)}
+.touch-tablet .tb:not(.ang)::before{inset:-5px}
+.touch-tablet .tb.pri svg{width:clamp(30px,2.7vw,39px);height:clamp(30px,2.7vw,39px)}
+.touch-tablet .tb.sec svg{width:clamp(24px,2.15vw,31px);height:clamp(24px,2.15vw,31px)}
+.touch-tablet .tb.pri b{font-size:clamp(13px,1.12vw,16px)}
+.touch-tablet .tb.pri b.et-contrasta{font-size:clamp(12px,1vw,15px)}
+.touch-tablet .tb.sec b{font-size:clamp(11px,.94vw,14px)}
+.touch-tablet .tb small{font-size:clamp(10px,.85vw,12px)}
+body.touch-tablet .tb[data-b="shoot"]{right:var(--t-destra);bottom:var(--t-fila-alta)}
+body.touch-tablet .tb[data-b="sprint"]{right:calc(var(--t-destra) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-base)}
+body.touch-tablet .tb[data-b="pass"]{right:var(--t-colonna);bottom:var(--t-base)}
+body.touch-tablet .tb[data-b="lob"]{right:calc(var(--t-colonna) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-fila-alta)}
+body.touch-tablet .tb[data-b="sw"]{right:calc(var(--t-colonna) + var(--t-principale) + var(--t-spazio));bottom:var(--t-base)}
+.touch-tablet #chiamateAttacco{bottom:var(--t-riga-schemi);width:var(--t-centro);gap:8px}
+.touch-tablet #chiamateAttacco button{min-height:52px}
+.touch-tablet #chiamateAttacco small,.touch-tablet #emergenzaBoa small{font-size:10px}
+.touch-tablet #chiamateAttacco b,.touch-tablet #emergenzaBoa b{font-size:15px}
+.touch-tablet #tCambi{bottom:var(--t-base);height:52px;max-width:var(--t-centro);padding-inline:14px}
+.touch-tablet #tCambi b{font-size:15px}
+.touch-tablet #tCambi small{font-size:11px}
+.touch-tablet #emergenzaBoa{bottom:var(--t-base);min-height:52px;max-width:var(--t-centro)}
+.touch-tablet #emergenzaBoa.sopra-cambi,.touch-tablet:not(.vista-porta) #fight{bottom:var(--t-riga-schemi)}
+.touch-tablet #tPause,.touch-tablet .tb.ang{right:var(--t-destra);width:46px;height:46px}
+.touch-tablet .tb.ang{top:calc(var(--st) + 67px)}
+.touch-tablet .tb.ang b{font-size:12px}
+body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{right:calc(var(--t-destra) + 62px)}
+.touch-tablet #tac .chip{min-height:44px;font-size:13px}
+.touch-tablet #replaySalta{right:var(--t-destra);bottom:var(--t-base);min-height:52px}
+.touch-tablet #menu{--sb:calc(env(safe-area-inset-bottom,0px) + clamp(24px,4vh,40px))}
 
 /* convocazione del torneo (v0.86) */
 .torneo-convocati{margin:8px 0 2px;padding:8px 10px;border:1px solid rgba(255,255,255,.18);border-radius:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}

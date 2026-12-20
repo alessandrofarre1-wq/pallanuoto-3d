@@ -39,7 +39,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   alla comprensione del gioco»): una riga breve per voce; i dettagli in un riquadro che si apre a richiesta («i»); niente fonti
   (libri, manuali, tornei da cui vengono i dati), percentuali o misure che non servono a giocare. Le fonti restano nel codice e in
   `docs/`.
-- Comandi (v1.13, «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»): schede Telefono, Tastiera e
+- Comandi (v1.13, «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»): schede Touch, Tastiera e
   Controller, aperta quella del dispositivo in uso (controller collegato, schermo touch, altrimenti tastiera); foto della partita
   di oggi con i comandi a schermo (`node strumenti/foto-comandi.mjs`, poi conversione in `src/immagini/comandi.webp`);
   dettagli del tiro e degli schemi nel riquadro «i» (`comandi-vista.js`). Ogni cambio di tasti o di pulsanti aggiorna questa schermata.
@@ -47,3 +47,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## Posizione dei comandi e cambi in coda nella v1.37
 
 La fila degli schemi rimane sopra lo spazio di CAMBI anche quando il consiglio scompare. In panchina, se tutti i sostituti consigliati sono già prenotati, compare «Nessun altro cambio consigliato». L’avviso sulla zona distingue il numero di calotta dalla posizione occupata.
+
+## Comandi touch su tablet in orizzontale
+
+Su uno schermo tattile con almeno 860 × 520 pixel CSS utili, TIRO e PASSA misurano da 84 a 112 px, gli altri tre tasti da 66 a 86 px e la leva da 144 a 196 px. Il primo tocco della leva parte sopra la fascia riservata alla navigazione di sistema. Una volta iniziato, il trascinamento funziona anche se il dito si avvicina al bordo. La fila degli schemi rimane sopra CAMBI e il pulsante di emergenza usa la stessa fascia. La distanza dell’ultima fila dal bordo è da 44 a 76 px oltre al margine segnalato dal sistema, sia nel browser sia quando il gioco è installato.

@@ -64,7 +64,7 @@ const volante = await pg.evaluate(() => {
   for (let i = 0; i < 60 * 25 && (t.cambio || (t.coda && t.coda.length)); i++) {
     if (H.game.state !== 'play' && H.game.state !== 'stop') r.fermato = true;
     if (t.cambio) { if (!r.fasi.includes(t.cambio.fase)) r.fasi.push(t.cambio.fase); }
-    if (p.cinqueUntil > H.game.time) r.cinque = true;
+    if (t.cambio?.contattoMani && p.cinqueCambio?.u >= .52) r.cinque = true;
     ferma(); window.__salta(1); r.tempo = i / 60;
   }
   window.__salta(240);
@@ -115,9 +115,19 @@ const live = await pg.evaluate(() => {
   const gk = t.players[0], tieni = () => { if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.decideT = 99; gk.reazioneT = 99; gk.act = null; H.ball.holdTime = 0; };
   for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
   const b = document.getElementById('tCambi'), r = { vuoto: b.dataset.stato, testoVuoto: b.textContent.trim() };
-  // v0.54: lontano dalla palla (il cambio si propone solo a 6+ m), qualunque sia la posizione lasciata dalla partita precedente
-  t.players[5].x = 0; t.players[5].z = -4; t.players[5].vx = t.players[5].vz = 0;
-  t.players[5].stamina = 0.2; for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
+  // Dopo la partita simulata il portiere può avere la palla anche a metà vasca.
+  // Usiamo la sua posizione per verificare entrambi i lati della distanza minima di 6 m.
+  const stanco = t.players[5];
+  stanco.stamina = 0.2;
+  const proponiA = distanza => {
+    stanco.x = gk.x + (gk.x < 0 ? distanza : -distanza);
+    stanco.z = gk.z; stanco.vx = stanco.vz = 0;
+    for (let i = 0; i < 40; i++) { tieni(); window.__salta(1); }
+    return Math.hypot(stanco.x - H.ball.x, stanco.z - H.ball.z);
+  };
+  r.distanzaVicino = proponiA(2);
+  r.vicino = b.dataset.stato;
+  r.distanzaLontano = proponiA(10);
   r.stato = b.dataset.stato; r.testo = b.textContent.trim().replace(/\s+/g, ' ');
   const prima = t.players.map(p => p.num).join(','), esce = t.players[5].num; b.click(); tieni(); window.__salta(2);
   r.partito = !!t.cambio || (t.coda || []).some(x => !x.attesa); r.esce = esce; r.dopo = b.dataset.stato; r.statoGioco = H.game.state;
@@ -127,7 +137,8 @@ const live = await pg.evaluate(() => {
   return r;
 });
 prova(live.vuoto !== "consiglio", `pulsante CAMBI: non dorato se nessuno è stanco o con 2 falli gravi (${live.vuoto})`);
-prova(live.stato === "consiglio" && /stanco/.test(live.testo), `pulsante CAMBI: dorato con il cambio consigliato per chi è stanco («${live.testo}»)`);
+prova(live.distanzaVicino < 6 && live.vicino === 'vuoto', `pulsante CAMBI: lo stanco ancora nell’azione resta in campo (distanza ${live.distanzaVicino.toFixed(1)} m)`);
+prova(live.distanzaLontano >= 6 && live.stato === "consiglio" && /stanco/.test(live.testo), `pulsante CAMBI: dorato con il cambio consigliato per chi è stanco a ${live.distanzaLontano.toFixed(1)} m («${live.testo}»)`);
 prova(live.partito && live.statoGioco === 'play' && live.cambiato && live.eraLui && !live.barra, `un tocco e il cambio volante parte subito, senza elenchi e senza fermare il gioco (stato ${live.dopo})`);
 
 // ---------- cambi scelti in pausa: partono al primo momento utile ----------
@@ -141,16 +152,18 @@ const attesa = await pg.evaluate(() => {
   H.pausa(); H.panchina.chiediCambio(t, p, g); H.pausa();
   for (let i = 0; i < 120; i++) { tieni(); window.__salta(1); }
   const r = { aspetta: !t.cambio && (t.coda || []).length === 1 && p.num === esce };
-  // l'azione si sposta: la palla passa a noi (momento utile) e lui è lontano dall'azione. v1.19: la posizione è data dalla scena;
-  // prima la lasciava alla transizione, che a volte sceglie proprio lui per ricevere dal portiere (a meno di 6 m dalla palla, e
-  // allora il cambio giustamente aspetta)
-  H.regole.giveBall(t.players[0]); p.x = gx + t.dir * 10; p.z = 1; p.vx = p.vz = 0;
-  let partito = false; for (let i = 0; i < 60 * 20 && p.num === esce; i++) { if (t.cambio) partito = true; const gk = t.players[0]; if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.decideT = 99; gk.reazioneT = 99; H.ball.holdTime = 0; window.__salta(1); }
+  // Il portiere riconquista palla. Chi ha chiesto il cambio è lontano dal nuovo
+  // portatore e deve uscire fisicamente dalla propria posizione.
+  const gk = t.players[0];
+  H.regole.giveBall(gk);
+  p.x = gk.x + (gk.x < 0 ? 9 : -9); p.z = -4; p.vx = p.vz = 0;
+  r.distanza = Math.hypot(p.x - gk.x, p.z - gk.z);
+  let partito = false; for (let i = 0; i < 60 * 20 && p.num === esce; i++) { if (t.cambio) partito = true; if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.decideT = 99; gk.reazioneT = 99; H.ball.holdTime = 0; window.__salta(1); }
   r.partito = partito; r.fatto = p.num === g.num;
   return r;
 });
 prova(attesa.aspetta, 'cambio scelto in pausa: con la squadra in difesa vicino alla porta e il giocatore vicino alla palla aspetta');
-prova(attesa.partito && attesa.fatto, 'appena è il momento utile (palla nostra, lui lontano dall\'azione) il cambio volante parte');
+prova(attesa.distanza >= 6 && attesa.partito && attesa.fatto, `appena è il momento utile (palla nostra, lui a ${attesa.distanza.toFixed(1)} m) il cambio volante parte e si completa`);
 
 // ---------- consiglio sul pulsante CAMBI (v0.42, richieste di Ale): mai a inizio partita, mai mentre si difende ----------
 const regole42 = await pg.evaluate(() => {

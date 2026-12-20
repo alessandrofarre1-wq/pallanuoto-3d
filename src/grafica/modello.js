@@ -3,12 +3,6 @@ import * as THREE from 'three';
 import { aggiornaColori, attaccaCorpo } from './corpo.js';
 import { VIS, rndGrafica } from '../costanti.js';
 import { scene } from './scena.js';
-export function numberTexture(n,bg,fg){
-  const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
-  x.fillStyle=bg; x.beginPath(); x.arc(32,32,28,0,Math.PI*2); x.fill();
-  x.fillStyle=fg; x.font='bold 34px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(String(n),32,34);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
-}
 export const SKIN=[0xe2ad88,0xd59b74,0xc98d66,0xeab995,0xb97f5b];
 export const UPV=new THREE.Vector3(0,1,0), _dv=new THREE.Vector3();
 export function setSeg(m,a,b){
@@ -33,8 +27,8 @@ export function makePlayerMesh(num,team,riserva=false){
   head.add(new THREE.Mesh(new THREE.SphereGeometry(0.105,14,12),skin));
   const cap=new THREE.Mesh(new THREE.SphereGeometry(0.113,14,10,0,Math.PI*2,0,Math.PI*0.6),capM); cap.rotation.z=0.25; head.add(cap);
   g.add(head); R.head=head;
-  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:numberTexture(num,'#f2f2f2','#111'),depthTest:false,transparent:true}));
-  spr.layers.set(1); spr.scale.set(0.2,0.2,1); g.add(spr); R.spr=spr; spr.visible=!riserva;
+  // Punto di riferimento seguito da freccia e primi piani. Il numero è sulla cuffia del corpo.
+  const spr=new THREE.Object3D(); spr.name='riferimento-calotta'; g.add(spr); R.spr=spr;
   // corpo con scheletro: quando il modello è caricato prende il posto di cilindri e sfere (che restano come riserva)
   R.vecchi=g.children.filter(c=>c!==spr);
   attaccaCorpo(R,{ costume:0x0b2a6f, calottina:0xf4f4f4, paraorecchie:0x0b2a6f, testo:'#111' },num,num+team.idx*7);
@@ -45,6 +39,5 @@ export function makePlayerMesh(num,team,riserva=false){
 export function coloraGiocatore(R,c,num,profilo){
   R.suit.color.setHex(c.costume); R.capM.color.setHex(c.calottina);
   R.profiloCostume=c.profiloCostume;
-  R.spr.material.map=numberTexture(num,c.disco,c.discoTesto); R.spr.material.needsUpdate=true;
   aggiornaColori(R,c,num,profilo);
 }

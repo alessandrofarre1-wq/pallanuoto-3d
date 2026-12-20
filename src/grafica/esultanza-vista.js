@@ -1,7 +1,7 @@
 // Esultanza dal vivo (v1.00, Ale: «prima farei l'esultanza e poi farei partire i replay con una regia accattivante»).
 // Nei 2,6 s regolamentari dopo il gol, passata la rete in diretta, la regia stacca sul primo piano del marcatore che esulta: la
-// stessa ripresa quasi a pelo d'acqua che fino alla v0.99 chiudeva il replay, ora sul presente. Solo disegno: la camera e i
-// numeri sopra le teste cambiano per il solo fotogramma disegnato e tornano subito come erano; gioco, pose e archivio no.
+// stessa ripresa quasi a pelo d'acqua che fino alla v0.99 chiudeva il replay, ora sul presente. La regia ripristina la camera
+// e gli indicatori della diretta dopo aver disegnato il primo piano.
 // Ale: «nell'esultanza puoi utilizzare anche un modello con più triangoli visto che ci sono meno oggetti inquadrati». Nel primo
 // piano il marcatore usa la sua maglia suddivisa dove la sagoma era spigolosa (corpo-hd.js: 16.592 triangoli invece di 8366,
 // stesse ossa, uv, colori e forme del viso), solo se la scena resta comunque nel limite dell'iPhone: il pubblico 3D usa come
@@ -24,7 +24,6 @@ export const ESULTANZA_HD=Object.freeze({limite:136000,margine:4000});
 
 const v=new THREE.Vector3(), qa=new THREE.Quaternion(), posizione=new THREE.Vector3(), rotazione=new THREE.Quaternion();
 const effetti=[freccia,mirino,passMark,ring], effettiVisibili=new Uint8Array(effetti.length);
-const numeriVisibili=new Uint8Array(allPlayers.length);
 
 // Lo stesso atleta del gol: il corpo (uid) e l'identità registrata al tiro. Dopo un cambio immediato il corpo è di un altro.
 function atletaInAcqua(info){
@@ -99,8 +98,6 @@ export function disegnaEsultanza(e,k,draw){
   misura(e.p,e.m);
   posizione.copy(camera.position); rotazione.copy(camera.quaternion);
   for(let i=0;i<effetti.length;i++){ effettiVisibili[i]=effetti[i].visible?1:0; effetti[i].visible=false; }
-  // da vicino i numeri sopra le teste sarebbero enormi: si leggono quelli sulla cuffia
-  for(let i=0;i<allPlayers.length;i++){ const s=allPlayers[i].mesh?.spr; numeriVisibili[i]=s?.visible?1:0; if(s) s.visible=false; }
   let vestito=false;
   try{
     // v1.04: lo spazio che le braccia occuperanno in tutta l'esultanza registrata, per una camera ferma (esultanza-registrata.js)
@@ -112,7 +109,6 @@ export function disegnaEsultanza(e,k,draw){
   }finally{
     if(vestito) for(const x of e.maglie) x.o.geometry=x.base;
     for(let i=0;i<effetti.length;i++) effetti[i].visible=!!effettiVisibili[i];
-    for(let i=0;i<allPlayers.length;i++){ const s=allPlayers[i].mesh?.spr; if(s) s.visible=!!numeriVisibili[i]; }
     camera.position.copy(posizione); camera.quaternion.copy(rotazione); camera.updateMatrixWorld(true);
   }
 }

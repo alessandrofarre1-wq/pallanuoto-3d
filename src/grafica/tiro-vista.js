@@ -10,7 +10,7 @@ export function catenaTiroVista(out,carica,volo,chiude,lato=1,oriz=0){
   out.peso=peso;
   // Le spalle caricano a -.84: il bacino meno ruotato mantiene circa 30°
   // di separazione elastica, poi parte prima del torace durante la frusta.
-  out.bacino=(-.32*(1-anticipo)+.34*anticipo)*peso*lato;
+  out.bacino=-.32*(1-anticipo)*peso*lato;
   out.gambe=out.bacino*.85;
   out.crunch=.10*ease((volo-.28)/.72)*peso;
   out.anticipo=anticipo;

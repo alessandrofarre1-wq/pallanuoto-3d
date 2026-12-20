@@ -29,7 +29,7 @@ try{
     const [S,T,F,L,C,A,E]=await Promise.all(['stato','tiri','fisica','lotta','centroboa','ia','entrate'].map(n=>import('/src/'+n+'.js')));
     const {game:G,ball:B,teams,allPlayers}=S,dt=1/60;let scena=0;
     function prepara(){
-      Object.assign(G,{state:'play',autoplay:true,time:300+(++scena)*20,possT:scena,possTeam:teams[0],penalty:null,shot:20,clock:300,period:2,after:null});
+      Object.assign(G,{state:'play',autoplay:true,time:300+(++scena)*20,possT:scena,possTeam:teams[0],penalty:null,shot:20,clock:300,period:2,after:null,rimessaLaterale:null,fermoFallo:null});
       for(const q of allPlayers){
         Object.assign(q,{x:-9+q.i*2.7,z:q.team.idx?9:-9,vx:0,vz:0,fx:q.team.dir,fz:0,act:null,oriz:0,girata:null,turnedUntil:0,stamina:1,excluded:false,uscendo:false,freeThrow:false,pressatoUntil:0,stunUntil:0,contactT:0,charging:false,chargeT:0,cut:null});
         q.team.human=false;q.team.defPlay=1;q.team.blocco=null;
@@ -74,6 +74,9 @@ try{
       Object.assign(bb,{x:S.goalX(t)-dir*3,z:0,fx:-dir,fz:0});Object.assign(d,{x:bb.x+dir*.9,z:0,fx:-dir,fz:0});
       return {t,bb,d,h:t.players[4],dir};
     }
+    // Il fischio assegna il tiro libero prima che la palla raggiunga chi deve
+    // battere. La misura del duello termina al fischio, come per un'espulsione.
+    const controfallo=t=>G.rimessaLaterale?.tipo==='controfallo'&&G.rimessaLaterale.battitore.team!==t;
     const esiti={};
     for(const [fb,fd] of [[96,60],[60,96]]){
       const c={espulsione:0,'fallo in attacco':0,rubata:0,prove:0,minutiSenza:0,espSenza:0,controSenza:0,anticipo:0};
@@ -81,13 +84,14 @@ try{
         const {t,bb,d}=duello(fb,fd);B.holder=bb;B.x=bb.x;B.z=bb.z;c.prove++;
         for(let i=0;i<360;i++){G.time+=dt;B.holdTime+=dt;L.updateFight(dt);
           if(d.excluded){c.espulsione++;break;}
-          if(B.holder&&B.holder.team!==t){c[B.holder.freeThrow?'fallo in attacco':'rubata']++;break;}
+          if(controfallo(t)){c['fallo in attacco']++;break;}
+          if(B.holder&&B.holder.team!==t){c.rubata++;break;}
           if(bb.freeThrow||bb.act||bb.girata||B.holder!==bb)break;}
       }
       for(let k=0;k<160;k++){
         const {t,d,h}=duello(fb,fd);h.x=S.goalX(t)-t.dir*7;h.z=2;B.holder=h;B.x=h.x;B.z=h.z;
         for(let i=0;i<240;i++){G.time+=dt;c.minutiSenza+=dt/60;L.updateFight(dt);
-          if(d.excluded){c.espSenza++;break;} if(h.freeThrow)break; if(B.holder&&B.holder.team!==t){c.controSenza++;break;}}
+          if(d.excluded){c.espSenza++;break;} if(h.freeThrow)break; if(controfallo(t)){c.controSenza++;break;}}
       }
       for(let k=0;k<24;k++){
         const {t,bb,d,h,dir}=duello(fb,fd);d.team.defPlay=2;d.x=bb.x+dir*.9;d.z=(k%2?1:-1)*.3;h.x=S.goalX(t)-dir*7;h.z=2;

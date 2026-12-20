@@ -11,10 +11,10 @@ const originale=prima?fs.readFileSync(prima,'utf8'):null;
 const stub=new Map([
   ['grafica/modello.js','export const makePlayerMesh=()=>({g:{visible:true}}),coloraGiocatore=()=>{};'],
   ['grafica/costumi.js','export const profiloCostume=()=>({});'],
-  // Input sempre neutro: questa suite di rimesse non usa mira o rendering.
+  // L'hardware è sostituito: la prova del fine possesso invia leve e fronti dei tasti al controller di gioco.
   ['grafica/scena.js','export const camera=null,spawnFoam=()=>{};'],
   ['cronaca.js','export const eventi=[];export const annuncia=(tipo,testo,opzioni={})=>eventi.push({tipo,testo,...opzioni});'],
-  ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=()=>false,released=()=>false,rumble=()=>{},pollInput=()=>{};'],
+  ['input.js','export const inp={x:0,z:0},prev={},inputEpoch=0,pressed=k=>!!inp[k]&&!prev[k],released=k=>!inp[k]&&!!prev[k],rumble=()=>{},pollInput=()=>{};'],
   ['menu.js','export const endMatch=()=>{},apriMenuTempi=()=>false;'],
 ]);
 registerHooks({load(url,context,next){
@@ -67,12 +67,23 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
   assert.equal(/angolo/i.test(avviso.testo),angolo,nome+': tipo di rimessa');
   const tocco={squadra:B.toccoDifesa?.idx??null,portiere:!!B.toccoPortiere},fuori=[B.x,B.y,B.z],parataInAttesa=!!B.parataDaRegistrare;
   assert.equal(typeof G.after,'function');
-  const fermo={tempo:G.time,partita:G.clock,possesso:G.shot};let attesaStop=0;
-  while(G.state==='stop'&&attesaStop++<120){
+  const fermo={tempo:G.time,partita:G.clock,possesso:G.shot},rimessa=G.rimessaLaterale;
+  const r=rimessa?.battitore,inizio=r&&[r.x,r.z];
+  // Lo stun artificiale usato per isolare il volo finisce con il fischio.
+  for(const q of S.allPlayers)q.stunUntil=0;
+  let attesaStop=0,massimoPasso=0,presaFisica=false;
+  // La squadra lontana dal bordo deve nuotare per tutta la distanza.
+  while(G.state==='stop'&&attesaStop++<60*45){
+    const x=r?.x,z=r?.z,raccolta=rimessa?.raccolta;
     partita.update(dt);
+    if(r){
+      massimoPasso=Math.max(massimoPasso,Math.hypot(x-r.x,z-r.z));
+      if(!raccolta&&rimessa.raccolta)presaFisica=C.dist(r,B)<.52;
+      if(G.state==='stop')assert.equal(B.holder,null,nome+': nessuna battuta prima del rientro');
+    }
     if(G.state==='stop')assert.equal(G.shot,fermo.possesso,nome+': possesso fermo durante la rimessa');
   }
-  assert.equal(G.state,'play',nome+': il ciclo partita esegue la ripresa');
+  assert.equal(G.state,'play',nome+': il ciclo partita esegue la ripresa '+JSON.stringify(rimessa&&[rimessa.raccolta,r?.x,r?.z,B.x,B.y,B.z,rimessa.punto]));
   assert.equal(G.time,fermo.tempo,nome+': tempo effettivo fermo');
   assert.equal(G.clock,fermo.partita,nome+': cronometro partita fermo');
   assert.equal(B.state,'held',nome+': palla assegnata alla ripresa');
@@ -80,7 +91,12 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
   assert.equal(G.possTeam.idx,attesa.idx,nome+': squadra in possesso aggiornata');
   assert.equal(G.shot,attesa===s.att?C.SHOT_RESET:C.SHOT_CLOCK,nome+': 18/28 secondi');
   assert.equal(!!B.holder.freeThrow,!angolo&&Math.abs(fuori[2])>C.HW,nome+': laterale è tiro libero');
-  if(!angolo&&Math.abs(fuori[2])>C.HW)assert.ok(Math.abs(B.holder.x)<=C.HL-1&&Math.abs(B.holder.z)<C.HW,nome+': battuta dentro il campo');
+  if(r){
+    assert.ok(presaFisica&&massimoPasso<.09,nome+': raccolta vicina, nessun salto '+massimoPasso);
+    assert.ok(Math.hypot(r.x-rimessa.punto.x,r.z-rimessa.punto.z)<.25&&Math.abs(r.z)<C.HW,nome+': battuta dal punto di uscita');
+    assert.ok(attesaStop*dt>=Math.hypot(r.x-inizio[0],r.z-inizio[1])/4,nome+': tempo fisico del recupero');
+    assert.equal(r.team.contro,null,nome+': nessuna controfuga assegnata dalla battuta');
+  }
   assert.equal(ST.stat.squadre[s.dif.idx].parate,parata?1:0,nome+': tabellino parate');
   assert.equal(ST.stat.squadre[s.att.idx].gol,0,nome+': nessun gol inventato');
   const parate=N.eventi.filter(e=>e.testo==='Parata!');
@@ -90,7 +106,7 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
     assert.ok(N.eventi.indexOf(parate[0])<N.eventi.indexOf(avviso),nome+': esito prima della rimessa');
   }
   assert.ok(!B.toccoDifesa&&!B.toccoPortiere,nome+': la nuova presa pulisce i tocchi precedenti');
-  misure.push({nome,tocco,fuori,possesso:attesa.idx,secondiPrima:fermo.possesso,secondi:G.shot,parata,parataInAttesa});
+  misure.push({nome,attesaStop,massimoPasso,presaFisica,tocco,fuori,possesso:attesa.idx,secondiPrima:fermo.possesso,secondi:G.shot,parata,parataInAttesa});
 }
 // WA 18/02/2026: 12.3.1/12.3.1.1 (lato), 13.1.2.2.3/14.1.1 (fondo),
 // 9.8.3.2 e 9.10.3.2 (28/18 secondi). Il muro su tiro lascia la palla alla difesa.
@@ -167,3 +183,113 @@ for(const dir of [1,-1])for(const esito of ['gol','presa','secondo tiro']){
 }
 if(salva)fs.writeFileSync(salva,JSON.stringify(misure,null,2)+'\n');
 console.log(`PASS rimesse v0.72: ${misure.length} voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta; 6 esiti presa/deviazione-gol/secondo tiro`);
+
+
+// Il tiro esce vicino alla metà vasca; il comando manuale continua a muovere
+// il battitore, mentre passaggio e conto dei 28 s aspettano l'arrivo.
+for(const side of [-1,1]){
+  const {att,dif,p}=prepara(1,side);
+  for(const q of S.allPlayers)q.stunUntil=0;
+  Object.assign(p,{x:0,z:side*8.5});
+  const riceve=dif.players[2];Object.assign(riceve,{x:-3,z:side*2});S.setCtrl(riceve);
+  lancia({p,att,dir:1},{x:0,z:side*9.5,tx:0,tz:side*10.8,t:.12});
+  for(let i=0;i<60&&G.state==='play';i++)passo();
+  const rimessa=G.rimessaLaterale;
+  assert.equal(rimessa.battitore,riceve);assert.ok(Math.abs(rimessa.punto.x)<.1);
+  const {inp}=await import('../src/input.js');inp.x=-1;
+  for(let i=0;i<30;i++)partita.update(dt);
+  assert.ok(riceve.x<-3.05&&!B.holder,'la levetta prevale sulla raccolta assistita');
+  inp.x=0;let passi=0;
+  while(G.state==='stop'&&passi++<60*20)partita.update(dt);
+  assert.equal(B.holder,riceve);assert.equal(riceve.freeThrow,true);
+  assert.ok(C.dist(riceve,rimessa.punto)<.25&&Math.abs(riceve.z)<C.HW,'rientra sulla linea prima del tiro libero');
+}
+
+// Se si ferma davvero oltre la corda, il nuotatore deve superarla, prendere
+// la palla e rientrare con essa. La battuta non avviene sulla parete.
+{
+  const {att,dif}=prepara(-1,-1);
+  for(const q of S.allPlayers)q.stunUntil=0;
+  Object.assign(B,{lastTeam:att,holder:null,state:'free',inRete:false,x:0,z:-11.8,y:.08,
+    vx:0,vy:0,vz:0,toccoDifesa:null,toccoPortiere:false});
+  const p=dif.players[3];Object.assign(p,{x:1.5,z:-8.8});
+  R.sideOut();const rimessa=G.rimessaLaterale;
+  let oltre=false,prima=0;
+  for(let i=0;i<1000&&G.state==='stop';i++){
+    partita.update(dt);
+    if(!prima&&rimessa.raccolta){prima=i;oltre=p.z<-C.HW&&C.dist(p,B)<.52;}
+  }
+  assert.ok(prima>1&&oltre,'raccolta dal lato esterno della corda');
+  assert.equal(B.holder,p);assert.ok(C.dist(rimessa.punto,p)<.25);
+}
+console.log('PASS laterale a metà campo con levetta sui due lati e recupero alla parete');
+
+// Seme 6 ITA–HUN: una respinta lunga esce dalla corda e poi sorvola
+// la parete di fondo, alta 5 m. Nella verifica comandi:1 un tiro lungo
+// sorvola invece la parete laterale. Il battitore può nuotare fino al bordo.
+for(const lato of [-1,1])for(const parete of ['laterale','fondo']){
+  const {att,dif}=prepara(1,lato);
+  for(const p of S.allPlayers)p.stunUntil=0;
+  Object.assign(B,{lastTeam:att,holder:null,state:'flight',kind:'rebound',inRete:false,x:10,y:6,z:lato*10.15,
+    vx:parete==='fondo'?20:3,vy:1,vz:lato*(parete==='fondo'?3:20),daTiro:true,toccoDifesa:null,toccoPortiere:false});
+  const p=dif.players[5];Object.assign(p,{x:6,z:lato*7});
+  R.sideOut();const r=G.rimessaLaterale,tempo=G.clock,possesso=G.shot;
+  assert.equal(p,r.battitore);
+  let bordovisto=false,arco=false,presa=false,massimoPasso=0;
+  for(let i=0;i<1200&&G.state==='stop';i++){
+    const [x,y,z]=[B.x,B.y,B.z],px=p.x,pz=p.z,eraRaccolta=r.raccolta;
+    partita.update(dt);
+    if(G.state==='stop'){
+      assert.equal(G.clock,tempo);assert.equal(G.shot,possesso);assert.equal(B.holder,null);
+      massimoPasso=Math.max(massimoPasso,Math.hypot(B.x-x,B.y-y,B.z-z));
+    }
+    assert.ok(Math.hypot(p.x-px,p.z-pz)<.09&&Math.abs(p.x)<15&&Math.abs(p.z)<12.5);
+    bordovisto||=!!r.bordo;
+    arco||=!!r.bordo?.rinvio&&B.y>1.0;
+    if(!eraRaccolta&&r.raccolta)presa=C.dist(p,B)<.52&&Math.abs(B.x)<15&&Math.abs(B.z)<12.5;
+  }
+  assert.ok(bordovisto&&arco&&presa&&massimoPasso<.42,'caduta sul lato asciutto, rinvio visibile, presa in acqua senza salti');
+  assert.equal(G.state,'play');assert.equal(B.holder,p);assert.equal(G.possTeam,dif);
+  assert.equal(G.shot,C.SHOT_CLOCK);assert.ok(C.dist(p,r.punto)<.25);
+}
+console.log('PASS rinvio dal bordo asciutto: quattro voli alti oltre parete laterale e di fondo, recupero e battuta dalla corda');
+
+// Il vecchio attackTarget proiettava i posti sul punto pre-timeout della palla,
+// anche quando la ripresa era affidata al portiere a metà campo.
+for(const dir of [-1,1])for(const idx of [0,1])for(const sup of [false,true]){
+  const {att,dif,p,gk}=prepara(dir,1,idx);
+  G.autoplay=true;att.timeouts=2;att.human=dif.human=true;
+  const ultima=dif.players[3];
+  if(sup)Object.assign(ultima,{excluded:true,x:0,z:-C.HW-1,alPozzetto:true,exclUntil:G.time+10});
+  R.giveBall(p); B.x=p.x=-dir*(C.HL-1); B.z=p.z=-6;
+  const tempo=G.clock,shot=G.shot;
+  assert.equal(R.timeout(att),true);
+  for(let i=0;i<200&&G.state==='stop';i++)partita.update(dt);
+  assert.equal(G.state,'play');assert.equal(G.clock,tempo);assert.equal(G.shot,shot);
+  assert.equal(B.holder,att.players[0]);assert.equal(B.x,B.holder.x);assert.ok(B.x*dir<0&&Math.abs(B.x)<.5);
+  for(const q of [...att.players,...dif.players]){
+    if(q.excluded||q.isGK)continue;
+    assert.ok(q.x*dir>1,`time-out, atleta ${q.num} nella metà d’attacco con verso ${dir}`);
+  }
+  assert.ok(Math.abs(S.ownGoalX(dif)-gk.x)<1);
+  if(sup)assert.ok(ultima.excluded&&ultima.z===-C.HW-1);
+}
+for(const dir of [-1,1]){
+  const {att,dif,p}=prepara(dir);
+  G.autoplay=true;att.timeouts=2;const gk=att.players[0];
+  Object.assign(gk,{excluded:true,alPozzetto:true,exclUntil:G.time+9,x:-dir*13,z:-11});
+  G.possTeam=att;R.giveBall(p); B.x=p.x=-dir*(C.HL-1);
+  assert.ok(R.timeout(att));
+  while(G.state==='stop')partita.update(dt);
+  assert.ok(gk.excluded&&gk.z===-11&&B.holder!==gk&&B.holder.team===att&&Math.abs(B.holder.x)<.5);
+  for(const a of att.players)if(!a.excluded&&a!==B.holder)assert.ok(a.x*dir>1);
+  for(const d of dif.players)assert.ok(d.x*dir>0);
+}
+console.log('PASS 10 time-out, due squadre e due versi, parità, superiorità e portiere espulso');
+
+if(!prima){
+  const {provaControfalli}=await import('./controfallo-v143.mjs');
+  provaControfalli(prepara,valore=>{caso=valore;});
+  const {provaFinePossesso}=await import('./fine-possesso-v143.mjs');
+  provaFinePossesso(prepara,valore=>{caso=valore;});
+}

@@ -7,16 +7,17 @@ import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-pa
 import { updateRig } from './pose.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
-import { animateWater, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
+import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, miraTiro, mirino, passMark, puntoRigore, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget } from '../tiri.js';
+import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
 import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} from './ambiente-animato.js';
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
-import {inquadraArbitro} from './inquadratura-arbitro.js';
+import {inseguiTV} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
 import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
@@ -29,15 +30,13 @@ export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _
 export let prevBY=quotaGalleggiamentoVistaPalla;
 const regiaPartita=creaRegiaPartita();
 let camLargo=0,mostraArbitro=0,vistaArcade=false,ultimaVisuale='tv';
-const MIRINO_RAGGIO=20/64;      // raggio dell'anello nel disegno del mirino (scena.js), in frazioni della sua larghezza
 // inquadratura del rigore arcade: dietro il tiratore (distanza dalla porta, altezza, spostamento dal lato del braccio), punto guardato e
 // apertura verticale in gradi (in verticale quasi doppia)
 // (testa e braccio del tiratore in basso, porta al centro; v1.18)
 const RIGORE_VISTA={ distanza:9, altezza:1.45, lato:0.55, guarda:0.3, fov:22 };
-const BIANCO=new THREE.Color(0xffffff);
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
-const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0;
+const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
 const fasciaTouch=TOUCH?misuraComandiDiretta():null;
 const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
@@ -69,15 +68,38 @@ export function render(dt,now){
   const h=ball.holder; let by;
   if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);
     // presa (v0.56): la palla disegnata non salta nella mano, ci arriva in RACCORDO_PRESA secondi da dove l'ha presa
-    const rp=ball.raccordoPresa, u=rp?(game.time-rp.t)/RACCORDO_PRESA:1;
+    const rp=ball.raccordoPresa, u=rp?(game.time-rp.t+(rp.pausa||0))/RACCORDO_PRESA:1;
     if(rp&&u>=0&&u<1){ const k=1-u*u*(3-2*u); ball3d.position.x+=(rp.x-ball3d.position.x)*k; ball3d.position.y+=(rp.y-ball3d.position.y)*k; ball3d.position.z+=(rp.z-ball3d.position.z)*k; by=ball3d.position.y; }
     else if(rp) ball.raccordoPresa=null;
     // Piccola autobattuta nel palmo prima di riprendere il nuoto: solo
     // disegno, nessun teletrasporto della palla fisica o nuovo oggetto.
     const autoU=(game.time-(h.autoBattutaT??-99))/.34;
-    if(autoU>=0&&autoU<1){ball3d.position.y+=.14*4*autoU*(1-autoU);by=ball3d.position.y;}
+    const palleggio=game.rimessaLaterale?.fase==='autobattuta'?game.rimessaLaterale.palleggio:autoU;
+    if(palleggio>=0&&palleggio<1){ball3d.position.y+=.14*4*palleggio*(1-palleggio);by=ball3d.position.y;}
   }
   else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
+  // Durante la restituzione il tempo di gara è fermo. Lo scarto fra il
+  // palmo disegnato e l’origine della traiettoria si spegne sul tempo di volo.
+  const ripresa=game.rimessaLaterale;
+  if(ripresa?.tipo==='scadenza'&&ripresa.portatore&&ripresa.fase==='recupera'&&ripresa.attesa<.20){
+    if(ultimoRaccordo!==ripresa){
+      ultimoRaccordo=ripresa;
+      if(ultimoPortatore===ripresa.portatore)scartoRilascio.set(-ball.x,-ball.y,-ball.z).add(ultimoCentro);
+      else scartoRilascio.set(0,0,0);
+    }
+    const u=ripresa.attesa/.20;
+    ball3d.position.addScaledVector(scartoRilascio,1-u*u*(3-2*u));by=ball3d.position.y;
+  }
+  if(ripresa?.tipo==='controfallo'&&ripresa.fase==='volo'&&ripresa.lancio.t<.10){
+    const l=ripresa.lancio;
+    if(ultimoRaccordo!==l){
+      ultimoRaccordo=l;
+      if(ultimoPortatore===ripresa.origine)scartoRilascio.set(-l.a.x,-l.a.y,-l.a.z).add(ultimoCentro);
+      else scartoRilascio.set(0,0,0);
+    }
+    const u=l.t/.10;
+    ball3d.position.addScaledVector(scartoRilascio,1-u*u*(3-2*u));by=ball3d.position.y;
+  }
   const raccordo=ball.raccordoVista;
   if(ball.state==='flight'&&raccordo&&ball.flightT<raccordo.durata){
     if(ultimoRaccordo!==raccordo){
@@ -124,18 +146,15 @@ export function render(dt,now){
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  // RIGORE ARCADE (v1.18, rigore-arcade.js): mirino che si stringe per chi tira, punto del tuffo per il portiere di Ale
+  // Sul rigore entrambe le azioni indicano con un punto la mira effettiva sulla linea di porta.
   const AR=statoArcade(), arcade=AR?.fase==='mira';
-  freccia.visible=!!ctrl&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
-  if(ctrl){ ctrl.mesh.spr.getWorldPosition(_cv); freccia.position.set(_cv.x,_cv.y+0.48+Math.sin(now*0.006)*0.05,_cv.z); }
+  freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
+  if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
-  mirino.visible=false; mirino.material.color.copy(BIANCO); mirino.material.opacity=1;
+  mirino.visible=false; mirino.material=arcade?puntoRigore:miraTiro; mirino.layers.set(arcade?1:0);
   if(arcade){
     if(!(AR.ruolo==='parata'&&AR.tuffo)){
-      const r=AR.ruolo==='tiro'?AR.raggio:0.2, sc=r/MIRINO_RAGGIO;
-      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z); mirino.scale.set(sc,sc,1);
-      mirino.material.opacity=0.95-0.4*Math.min(1,Math.max(0,(r-0.25)/0.5));      // largo = più trasparente, non copre il portiere
-      if(AR.ruolo==='parata'||AR.pronto) mirino.material.color.copy(ORO_PRONTO);
+      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z);
     }
   } else if(ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
     const gk=teams[1-ctrl.team.idx].players[0];
@@ -148,11 +167,21 @@ export function render(dt,now){
   }
   // indicatore del compagno a cui passeresti
   passMark.visible=false;
-  if(ctrl&&ball.holder===ctrl&&game.state==='play'&&!arcade){
-    const m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
+  if(ctrl&&ball.holder===ctrl&&!arcade){
+    let m=null;
+    if(game.state==='play')m=humanPassTarget(ctrl,inp.x,inp.z,{camera});
+    else if(game.state==='stop'&&ripresa?.tipo==='scadenza'&&ripresa.battitore===ctrl&&ctrl.team.human&&!game.autoplay){
+      if(ripresa.fase==='pronta')m=bersaglioBattutaScadenza(ctrl);
+      else if(ripresa.fase==='passaggio')m=ripresa.destinatario;
+    }
     if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
   }
   applicaCamera(dt,arcade,AR);
+  if(freccia.visible) aggiornaFreccia(ctrl.stamina);
+  if(arcade&&mirino.visible){
+    // Il disco occupa 44/64 della tela da 14 px CSS, anche al primo frame del cambio di camera.
+    mirino.scale.setScalar(28/(innerHeight*camera.projectionMatrix.elements[5]));
+  }
   renderer.info.reset();
   if(!presentaReplay(disegnaScena,now)){
     disegnaScena();
@@ -163,12 +192,12 @@ export function render(dt,now){
 function applicaCamera(dt,arcade,AR){
   const visuale=game.state==='menu'?'tv':preferenzeCamera.visuale;
   // Mantiene pronto il ritorno alla TV anche durante il mirino del rigore.
-  const ripartenza=game.state!=='menu' && Math.abs(ball.x)<HL-9.2 ? 1 : 0;
+  const ripartenza=game.state==='menu'?0:clamp(1-Math.abs(ball.x)/6,0,1);
   camLargo+=(ripartenza-camLargo)*Math.min(1,dt*(ripartenza>camLargo?1.6:0.9));
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
 
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,
-    piccolo:Math.min(innerWidth,innerHeight)<520,segnale:mostraArbitro,touch:TOUCH});
+  const piccolo=Math.min(innerWidth,innerHeight)<520;
+  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,piccolo,segnale:mostraArbitro});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -180,20 +209,20 @@ function applicaCamera(dt,arcade,AR){
     camPos.lerp(_cv.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato),taglio?1:Math.min(1,dt*5));
     camLook.lerp(_cv.set(AR.gx,RIGORE_VISTA.guarda,0),taglio?1:Math.min(1,dt*5));
     fovVoluta=RIGORE_VISTA.fov*(camera.aspect<1?1.9:1); kFov=taglio?1:Math.min(1,dt*5);
-  } else if(quadro){
-    const raccordaTV=visuale==='tv'&&!taglio;
-    camPos.lerp(_cv.fromArray(quadro.pos),raccordaTV?Math.min(1,dt*2.5):1);
-    camLook.lerp(_cv.fromArray(quadro.look),raccordaTV?Math.min(1,dt*3):1);
-    fovVoluta=quadro.fov; kFov=raccordaTV?Math.min(1,dt*2.5):1;
   } else {
-    fovVoluta=applicaTV(dt,taglio);
-    kFov=taglio?1:Math.min(1,dt*2.5);
+    const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,
+      scatto:game.scattando||game.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
+    // Stesso raccordo per punto guardato e posizione; evita una rotazione
+    // momentanea all'entrata in attacco e al recupero dell'altra squadra.
+    const k=visuale==='tv'&&!taglio?-Math.expm1(-dt*3):1;
+    camPos.lerp(_cv.fromArray(q.pos),k);camLook.lerp(_cv.fromArray(q.look),k);
+    fovVoluta=q.fov;kFov=k;
   }
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
-  if(fasciaTouch&&camera.aspect>1&&innerHeight<520&&!arcade&&!game.scattando&&
-      game.state!=='menu'&&game.state!=='countdown'&&game.possTeam&&
+  if(fasciaTouch&&camera.aspect>1&&(innerHeight<520||document.body.classList.contains('touch-tablet'))&&!arcade&&!game.scattando&&
+      game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&
       (visuale==='tv'||visuale==='regia')){
     const peso=visuale==='tv'?1:Math.cos(regiaPartita.angolo)**2;
     liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,peso);
@@ -201,24 +230,4 @@ function applicaCamera(dt,arcade,AR){
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }
   camera.updateMatrixWorld();
-}
-
-function applicaTV(dt,taglio){
-  const portrait=camera.aspect<1;
-  // Larghezza dell'inquadratura: schermo piccolo (telefono: più larga, soprattutto in verticale dove il campo
-  // era tagliato) × momento di gioco: nelle ripartenze (sprint iniziale, controfughe, palla lontana dalle porte) si allarga da
-  // sola per far vedere chi sale e chi rientra, nell'attacco schierato torna stretta
-  const piccolo=Math.min(innerWidth,innerHeight)<520;
-  const k=(piccolo?(portrait?1.22:1.1):1)*(1+(portrait?0.3:0.22)*camLargo);
-  // su telefono in orizzontale l'azione va tenuta nella fascia libera tra joystick (a sinistra) e pulsanti (a destra):
-  // vicino alla porta di destra la telecamera avanza di più, così porta e tiratori non finiscono sotto i pulsanti
-  const fx = TOUCH&&!portrait ? clamp(ball.x*0.9+clamp(ball.x,0,HL)*0.12,-HL+4,HL-1.5) : clamp(ball.x*0.85,-HL+4,HL-4);
-  // Vista televisiva: il punto guardato segue l'azione, mentre la
-  // posizione resta un po' verso il centro. Alle porte nasce così una
-  // diagonale speculare, con orizzonte stabile e senza cambi di modalità.
-  const far=(portrait?1.9:1)*k, sz=ball.z*0.45/k;
-  const quadro=inquadraArbitro({far,fx,sz,ballX:ball.x,ballZ:ball.z,ballY:ball.y,ampiezza:mostraArbitro,portrait});
-  camPos.lerp(_cv.set(fx*0.65,quadro.cameraY,11.7*far+sz),taglio?1:Math.min(1,dt*2.5));
-  camLook.lerp(_cv.set(fx,quadro.lookY,1.9*far+sz),taglio?1:Math.min(1,dt*3));
-  return quadro.fov;
 }

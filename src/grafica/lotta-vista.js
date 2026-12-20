@@ -70,7 +70,7 @@ export function lottaViva(p,V,T,t,dt){
   const disteso=Math.max(p.oriz||0,o?.oriz||0), D=LV.disteso;
   const voluto=vivo&&!gesto?clamp((LV.portata-d)/0.4,0,1)*clamp((D[1]-disteso)/(D[1]-D[0]),0,1):0, w0=p.lottaVivaW||0;
   const w=p.lottaVivaW=w0+(voluto-w0)*(1-Math.exp(-dt*(voluto>w0?LV.entra:LV.esce)));
-  if(w<0.002||!o||!o.giuntiVista){ p.lottaSpalle=null; if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; }
+  if(w<0.002||!o||!o.giuntiVista){ p.lottaSpalle=null; if(w<0.002){ p.lottaVivaW=0; p.lottaCon=null; p.offertaCentroVista=null; }
     // l'avvicinamento disegnato si scioglie con gradualità anche quando la lotta finisce di colpo
     const O=p.lottaOff; if(O){ const ko=Math.exp(-dt*LV.esce); p.lottaOff=Math.hypot(O[0],O[1])*ko>1e-3?[O[0]*ko,O[1]*ko]:null; }
     return V; }
@@ -105,7 +105,7 @@ export function lottaViva(p,V,T,t,dt){
   // quanto l'altro è davanti, dietro o di fianco: pesi continui, così le mani passano da un compito all'altro senza salti
   const fronte=clamp((av-0.15)/0.35,0,1), dietro=clamp((-av-0.15)/0.35,0,1), fianco=1-Math.max(fronte,dietro);
   // la mano con la palla, o quella che va incontro al passaggio in arrivo, resta del gioco: da lì parte il gesto o la presa
-  const hold=ball.holder===p||(ball.state==='flight'&&ball.target===p), manoPalla=T.manoS?-1:1;
+  const hold=ball.holder===p||(ball.state==='flight'&&ball.target===p), manoPalla=p.mano==='S'?-1:1;
   const ob=osso(o,'bacino'), oc2=osso(o,'collo'), obR=osso(o,'bracD'), obL=osso(o,'bracS'), ossa=ob&&oc2&&obR&&obL;
   const asse=q=>ossa?mix3(ob,oc2,q):mondo(o,mix3(Vo.hip,Vo.chest,q));
   const oR=ossa?obR:mondo(o,Vo.sR), oL=ossa?obL:mondo(o,Vo.sL), zR=locale(p,oR)[2], zL=locale(p,oL)[2];
@@ -158,6 +158,103 @@ export function lottaViva(p,V,T,t,dt){
     const n=norma(mix3(norma([c.bersaglio[0]-S[0],c.bersaglio[1]-S[1],c.bersaglio[2]-S[2]]),[-0.97,-0.24,0],c.indietro));
     T['n'+suff]=mix3(T['n'+suff],n,k);
   }
+  // Il vincitore della leva alza una spalla, l'altro cede al fianco.
+  // Il movimento esiste anche nelle azioni che non porteranno mai a un fallo.
+  const vicino=clamp((1.15-d)/.30,0,1)*w;
+  const leva=(sono==='boa'?-1:1)*colpo;
+  const latoLotta=sono==='boa'?-manoPalla:(boa.mano==='S'?1:-1);
+  const cede=vicino*(.5+.5*leva),sostiene=vicino-cede;
+  const su=V[latoLotta>0?'sR':'sL'],giu=V[latoLotta>0?'sL':'sR'];
+  su[1]+=.065*sostiene;giu[1]-=.055*cede;
+  V.head[1]+=.038*sostiene-.05*cede;
+  const pendenza=.06*cede*latoLotta;
+  for(const key of ['chest','head','sL','sR']) V[key][2]+=pendenza;
+  T.torsioneVista+=.14*latoLotta*(sostiene-cede);
+
+  // La boa apre una mano al compagno e conserva l'altro appoggio. Quando
+  // il passatore guarda altrove o arriva palla, rientra dalla posizione reale.
+  if(sono==='boa'){
+    const h=ball.holder;
+    const O=p.offertaCentroVista||(p.offertaCentroVista={x:0,z:0,peso:0});
+    let richiesta=0;
+    if(vivo&&!gesto&&fight.ricevibile&&dietro>0&&h&&h!==p&&h.team===p.team){
+      const verso=unita(h.x-p.x,h.z-p.z);
+      richiesta=dietro*clamp((-(h.fx*verso[0]+h.fz*verso[1])-.35)/.50,0,1);
+      const k=O.peso>.01?1-Math.exp(-dt*9):1;
+      O.x+=(verso[0]-O.x)*k; O.z+=(verso[1]-O.z)*k;
+    }
+    O.peso+=(richiesta-O.peso)*(1-Math.exp(-dt*(richiesta>O.peso?8:14)));
+    const k=O.peso*w*.78;
+    if(k>.001){
+      const libera=manoPalla>0?'R':'L', S=V['s'+libera];
+      const presa=[S[0]+(O.x*p.fx+O.z*p.fz)*.34,S[1]+.10,
+        S[2]+(-O.x*p.fz+O.z*p.fx)*.34+manoPalla*.08];
+      const catena=ik(S,mix3(V['h'+libera],presa,k),L1,L2,[-.10,-1,manoPalla*.65]);
+      V['e'+libera]=mix3(V['e'+libera],catena[0],k); V['h'+libera]=catena[1];
+    }
+  }
   p.lottaSpalle={sR:V.sR.slice(),sL:V.sL.slice()};
   return V;
+}
+
+const rampa=x=>{const u=clamp(x,0,1);return u*u*(3-2*u);};
+
+// Al fischio il contatto esiste già. La boa finisce la spinta con un braccio,
+// il marcatore cede di spalla e apre la mano per riprendere l'appoggio.
+// Il tempo visivo avanza anche a cronometro fermo; né corpi né pallone fisici
+// vengono spostati. Il gesto termina sulla posa corrente, per entrambe le parti.
+export function chiudiSpintaCentro(p,V,T,dt){
+  const a=p.spintaCentroVista;
+  if(!a)return;
+  const o=a.altro;
+  if(p.scheda!==a.identita||o.scheda!==a.avversario||game.period!==a.periodo||
+    game.time<a.istante||game.time-a.istante>1||p.excluded||o.excluded||
+    !['play','stop','paused'].includes(game.state)){
+    p.spintaCentroVista=null;return;
+  }
+  if(game.state!=='paused')a.eta+=dt;
+  const t=a.eta;
+  if(t>=.80){p.spintaCentroVista=null;return;}
+  const carico=rampa(t/.13)*(1-rampa((t-.16)/.25));
+  const recupero=rampa((t-.16)/.18)*(1-rampa((t-.43)/.37));
+  const avanti=a.ux*p.fx+a.uz*p.fz,lato=-a.ux*p.fz+a.uz*p.fx;
+  if(!a.mano){
+    const manoForte=p.mano==='S'?-1:1,versoAltro=a.autore?lato:-lato;
+    if(a.autore&&(a.conPalla||(p.offertaCentroVista?.peso||0)>.35)){
+      // La mano che sostiene o chiede palla non attraversa la propria spalla
+      // per cercare il difensore dietro: spinge il braccio già in appoggio.
+      a.mano=-manoForte;
+    }else{
+      const petto=osso(o,'collo'),destra=osso(p,'manoD'),sinistra=osso(p,'manoS');
+      if(petto&&destra&&sinistra){
+        const distanza=m=>Math.hypot(m[0]-petto[0],m[1]-petto[1],m[2]-petto[2]);
+        a.mano=distanza(destra)<distanza(sinistra)?1:-1;
+      }else a.mano=Math.abs(versoAltro)>.12?Math.sign(versoAltro):-manoForte;
+    }
+  }
+  const mano=a.mano;
+  const piega=a.autore ? .045*carico-.055*recupero : .13*carico+.045*recupero;
+  const quota=a.autore ? .035*carico : -.085*carico;
+  for(const key of ['chest','head','sL','sR']){
+    const j=V[key],leva=key==='head'?1.18:1;
+    j[0]+=avanti*piega*leva;j[2]+=lato*piega*leva;j[1]+=quota*leva;
+  }
+  if((ball.holder===p&&mano===(p.mano==='S'?-1:1))||(p.act&&!p.act.done))return;
+  const suff=mano>0?'R':'L', S=V['s'+suff];
+  const direzione=a.autore?1:-1;
+  let punto=[S[0]+avanti*direzione*.30,S[1]-.08,S[2]+lato*direzione*.30];
+  if(a.autore){
+    const petto=osso(o,'collo'),anca=osso(o,'bacino');
+    if(petto&&anca){
+      const torace=mix3(anca,petto,.78),superf=superficie(torace,mondo(p,S),false,0);
+      punto=locale(p,superf);
+    }
+  }
+  const ripresa=[S[0]+.10,S[1]-(a.autore ? .27 : .15),S[2]+mano*(a.autore ? .20 : .33)];
+  const k=Math.min(1,carico+recupero);
+  if(k<=0)return;
+  const manoVoluta=mix3(punto,ripresa,recupero/(carico+recupero));
+  const B=ik(S,mix3(V['h'+suff],manoVoluta,k),L1,L2,[-.16,-.85,mano*.8]);
+  V['e'+suff]=mix3(V['e'+suff],B[0],k); V['h'+suff]=B[1];
+  T['n'+suff]=mix3(T['n'+suff],norma([avanti*direzione,-.2,lato*direzione]),carico);
 }

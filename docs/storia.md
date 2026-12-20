@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.43 — Tiro, centroboa, rimesse e visuale TV](versioni/v143-gesti-riprese-boa-tv.md).
+
 - [v1.42 — Il tiro in replay e la reazione della panchina](versioni/v142-replay-panchina.md).
 
 - [v1.41 — Giro di palla prima del centro](versioni/v141-giro-palla.md).

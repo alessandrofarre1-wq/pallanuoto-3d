@@ -144,7 +144,10 @@ try {
         debug: H.telecronaca ? { ...H.telecronaca.getDebug(), nativePollMs: window.__commentaryPollMs.slice() } : null };
     });
     assert.equal(snapshot.players.length, 14, 'i corpi dei giocatori restano14');
-    assert.equal(snapshot.rngCalls, 1334, 'v1.41: la sequenza di 30 secondi con il giro di palla del computer conserva 1334 chiamate RNG');
+    // Seme 41, 1.800 frame. Al fischio ITA #2 (frame 1106) si chiude subito il passo di gioco vivo.
+    // Se lo si lascia proseguire per gli atleti restanti tornano le 954 estrazioni della versione precedente.
+    // La baseline è rilevata a telecronaca disabilitata; ogni modalità riproduce anche il medesimo stato completo.
+    assert.equal(snapshot.rngCalls, 1399, 'v1.43: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {
@@ -246,11 +249,11 @@ try {
       }
       assert.ok(spokenName, 'almeno un cognome registrato viene pronunciato durante una vera azione');
       assert.equal(audioRequests.length, beforeNetwork, 'il cognome gioca dalla cache anche offline');
-      let goal,goalPlayed,replay,replayPlayed,replayEvent;
+      let goal,goalPlayed,replay,replayPlayed,replayEvent,distanzaRilascio;
       // La regia conserva una possibilità di silenzio anche nel replay. La
       // prova richiede una risposta vera entro otto gol, senza imporre B al motore.
       for (let attempt = 0; attempt < 8 && !replayPlayed; attempt++) {
-        goal = await page.evaluate(() => {
+        distanzaRilascio = await page.evaluate(() => {
           const H = window.__pallanuoto, p = H.teams[0].players[1];
           window.__frame += 130 * 60;
           H.replay.interrompiReplay(); H.game.state = 'play'; H.game.penalty = null;
@@ -266,9 +269,10 @@ try {
           H.regole.giveBall(p); H.__setCtrl(p); H.telecronaca.poll(); window.__step(55);
           H.prova.doShoot(p, 1); H.telecronaca.poll(); window.__step(9);
           if(H.ball.state!=='flight'||H.ball.shooter!==p||!(H.ball.tiroReplay?.distanza>8)) throw Error('Volo del tiro da 9 m mancante');
+          const distanza=H.ball.tiroReplay.distanza;
           Object.assign(H.ball,{inRete:true,x:p.team.dir*12.6,z:0,y:.45});
           H.regole.goalScored(p.team); H.telecronaca.poll();
-          return H.telecronaca.getDebug();
+          return distanza;
         });
         goal = await settleAudio(page);
         const goalEvent = goal.events.findLast(event => event.facts.includes('goal.confirmed'));
@@ -305,7 +309,7 @@ try {
       assert.ok(eligibleTechnical.length > 0);
       assert.ok(eligibleTechnical.some(p => p.id === replayPlayed.phraseId), 'Orus analizza la conclusione effettiva con la nuova registrazione tecnica');
       assert.equal(replay.engine.active?.speaker, 'analyst'); assert.equal(replay.audio.activeSources, 1);
-      assert.equal(replay.engine.active.sourceEvent.shot.distance, 9);
+      assert.equal(replay.engine.active.sourceEvent.shot.distance, distanzaRilascio,'Orus usa la distanza effettiva al rilascio');
       assert.equal(replay.engine.context.ball.shot.distance, 2, 'i metadati live mutati non sostituiscono il tiro congelato');
       const skipped = await page.evaluate(() => {
         const H = window.__pallanuoto; H.replay.richiediSaltoReplay(); window.__step(1); H.telecronaca.poll(); return H.telecronaca.getDebug();

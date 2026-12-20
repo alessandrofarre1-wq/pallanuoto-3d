@@ -19,4 +19,14 @@ camera.position.z=distanza(38);camera.updateMatrixWorld(true);assert.equal(aggio
 camera.position.z=distanza(34);camera.updateMatrixWorld(true);assert.equal(aggiornaDettaglioPalla(palla,camera,390).bassa,true);
 camera.position.z=distanza(38);camera.updateMatrixWorld(true);assert.equal(aggiornaDettaglioPalla(palla,camera,390).bassa,true);
 camera.position.z=distanza(42);camera.updateMatrixWorld(true);assert.equal(aggiornaDettaglioPalla(palla,camera,390).bassa,false);
+// Il cambio cromatico viene meno gradualmente prima del primo piano.
+const leggibilita = { value: 0 };
+materiale.userData.leggibilitaPalla = leggibilita;
+for (const [diametro, peso] of [[5, 1], [8, 1], [15, .5], [22, 0], [42, 0]]) {
+  camera.position.z = distanza(diametro);
+  camera.updateMatrixWorld(true);
+  aggiornaDettaglioPalla(palla, camera, 390);
+  assert.ok(Math.abs(leggibilita.value - peso) < 1e-8, 'contrasto alla scala di ' + diametro + ' px');
+  assert.equal(palla.geometry.parameters.radius, r, 'diametro regolamentare a ogni distanza');
+}
 console.log('PASS palla: raggio/materiale/proporzioni invariati, primo piano originale, isteresi e limite0,3px.');

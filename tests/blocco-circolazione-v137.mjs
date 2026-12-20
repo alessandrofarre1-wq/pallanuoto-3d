@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
 globalThis.window=globalThis;
-window.__rnd=()=>.95;
+let estrazione=.95;
+window.__rnd=()=>estrazione;
 const S=await import('../src/stato.js'),A=await import('../src/ia.js'),R=await import('../src/regole.js');
 const E=await import('../src/entrate.js'),ST=await import('../src/statistiche.js'),P=await import('../src/ritmo-attacco.js');
 const Q=await import('../src/schemi.js'),T=await import('../src/tiri.js'),J=await import('../src/giocatori.js'),L=await import('../src/lotta.js');
@@ -81,6 +82,35 @@ for(const dir of [1,-1]){
     misura(dir+' boa '+risposta,!disponibile&&rischio>.30&&rischio<.42&&
       (risposta==='scarica'?preparaPassaggio&&lanciato:risposta==='si richiude'?preparaPassaggio&&!lanciato:!preparaPassaggio&&!lanciato),
       {rischio,opzione:disponibile?.i,preparaPassaggio,lanciato,appoggio:t.appoggioChiesto?.chi?.i});
+  }
+  // Nei primi secondi del giro: un centro ben piazzato deve poter concludere.
+  // La squadra continua a costruire se l'unico passaggio interno è chiuso.
+  for(const mano of ['D','S']){
+    const {h}=prepara(),boa=E.centroAttacco(t),dif=E.difensoreEntrata(boa);
+    t.blocco=null;metti(h,6,0);metti(boa,2.6,.1);metti(dif,1.3,.1);
+    metti(o.players[0],.1,-.8);boa.fx=-dir;boa.fz=0;boa.mano=mano;
+    for(const q of t.players)if(![boa,h].includes(q)&&!q.isGK)metti(q,10,7);
+    R.giveBall(h);ST.apriAzione(t);ST.azioneAperta().t0=G.time;S.setCtrl(null);
+    const presa=T.occasioneBoa(h,boa,true), servizio=T.bestPassTarget(h,false);
+    misura(dir+' '+mano+' spalla protetta prima del giro',presa&&servizio===boa,servizio?.i);
+    metti(dif,3.8,.1);
+    misura(dir+' '+mano+' anticipo toglie il servizio precoce',presa&&!P.giroCompiuto(t)&&
+      !T.occasioneBoa(h,boa,true)&&T.bestPassTarget(h,false)!==boa);
+    metti(dif,1.25,-.5);
+    R.giveBall(boa);Object.assign(B,{x:boa.x,z:boa.z,holdTime:1.1});
+    Object.assign(boa,{fx:-dir,fz:0,ricevutoDopoFinta:false,act:null,turnedUntil:0,girata:null});
+    Object.assign(S.fight,{active:true,boa,def:dif,decT:0,holdT:1.1,v:.5,forza:0});
+    G.autoplay=false;t.human=true;S.setCtrl(boa);L.boaHold(boa,dif,1/60);
+    misura(dir+' '+mano+' la scelta manuale resta aperta',!boa.act&&!boa.girata&&B.holder===boa);
+    G.autoplay=true;t.human=false;S.setCtrl(null);
+    const giroInCorso=!P.giroCompiuto(t);
+    L.boaHold(boa,dif,1/60);
+    misura(dir+' '+mano+' dopo 1 s protegge ancora la palla',B.holder===boa&&!boa.act&&!boa.girata);
+    S.fight.decT=0;estrazione=.05;L.boaHold(boa,dif,1/60);estrazione=.95;
+    const gesto=boa.act?.kind;
+    for(let i=0;i<60&&boa.act&&!boa.act.done;i++){G.time+=1/60;T.updateActs(1/60);}
+    misura(dir+' '+mano+' uno contro uno durante il giro: tiro dalla presa',giroInCorso&&
+      T.diSchiena(gesto)&&B.state==='flight'&&B.kind==='shot'&&B.shooter===boa,{gesto,stato:B.state});
   }
   for(const motivo of ['arretra marcato','rientra libero','dai e vai','portatore contrastato','ripartenza']){
     const {b:p,h:q}=prepara(),d=o.players[3];metti(p,6,2);metti(q,7,-2);metti(d,6.7,2);

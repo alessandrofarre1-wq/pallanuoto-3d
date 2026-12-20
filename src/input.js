@@ -115,23 +115,45 @@ export const pressed = k => inp[k] && !prev[k];
 export const released = k => !inp[k] && prev[k];
 
 // controlli touch
-if('ontouchstart' in window || navigator.maxTouchPoints>0) document.body.classList.add('touch');
+const formatoTablet=window.matchMedia?.('(orientation: landscape) and (min-width: 860px) and (min-height: 520px)');
+const puntatoreTouch=window.matchMedia?.('(any-pointer: coarse)');
+function aggiornaFormatoTouch(){
+  const tocco=navigator.maxTouchPoints>0||puntatoreTouch?.matches;
+  if(formatoTablet){
+    document.body.classList.toggle('touch',!!(tocco||'ontouchstart' in window));
+    document.body.classList.toggle('touch-tablet',!!(tocco&&formatoTablet.matches));
+  }else if(tocco||'ontouchstart' in window){
+    document.body.classList.add('touch');
+  }
+}
+aggiornaFormatoTouch();
+formatoTablet?.addEventListener('change',aggiornaFormatoTouch);
+puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
 {
   const joy=$('joy'), knob=$('knob'); let jid=null, jc=null;
   resetJoystick=()=>{ jid=null; jc=null; touch.x=touch.z=0; knob.style.transform=''; joy.classList.remove('on');
     joy.style.left=''; joy.style.top=''; joy.style.bottom=''; };
   // joystick: zona morta piccola e rotonda (prima era a croce e larga: le diagonali leggere si perdevano), corsa più ampia
-  const setJ=(cx,cy)=>{ const R=joy.offsetWidth/2+6; let dx=(cx-jc.x)/R, dy=(cy-jc.y)/R;
+  const setJ=(cx,cy)=>{ let dx=(cx-jc.x)/jc.raggio, dy=(cy-jc.y)/jc.raggio;
     const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;} const m=Math.min(1,l), ZM=0.09, f=m<ZM?0:(m-ZM)/(1-ZM)/m; touch.x=dx*f; touch.z=dy*f;
-    knob.style.transform='translate('+(dx*(joy.offsetWidth/2-25))+'px,'+(dy*(joy.offsetWidth/2-25))+'px)'; };
+    knob.style.transform='translate('+(dx*jc.corsa)+'px,'+(dy*jc.corsa)+'px)'; };
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
       if(jid!==null) break;
       const tg=t.target;
       if(tg!==renderer.domElement && !joy.contains(tg)) continue;
       if(t.clientX>innerWidth*0.5) continue;
-      jid=t.identifier; jc={x:t.clientX,y:t.clientY};
-      joy.style.left=(jc.x-joy.offsetWidth/2)+'px'; joy.style.top=(jc.y-joy.offsetHeight/2)+'px'; joy.style.bottom='auto';
+      const semilato=joy.offsetWidth/2;
+      let x=t.clientX-semilato, y=t.clientY-joy.offsetHeight/2;
+      if(document.body.classList.contains('touch-tablet')){
+        // Il bordo resta disponibile ai gesti Android anche quando il joystick
+        // viene riposizionato. Durante il drag continua a seguire lo stesso dito.
+        const riposo=joy.getBoundingClientRect();
+        if(t.clientX<riposo.left||t.clientY>riposo.bottom)continue;
+        x=Math.max(x,riposo.left);y=Math.min(y,riposo.top);
+      }
+      jid=t.identifier; jc={x:t.clientX,y:t.clientY,raggio:semilato+6,corsa:semilato-knob.offsetWidth/2-2};
+      joy.style.left=x+'px'; joy.style.top=y+'px'; joy.style.bottom='auto';
       joy.classList.add('on'); setJ(t.clientX,t.clientY); e.preventDefault();
     }
   },{passive:false});

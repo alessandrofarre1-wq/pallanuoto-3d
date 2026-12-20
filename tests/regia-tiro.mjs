@@ -30,15 +30,24 @@ try {
     H.game.state='play';H.game.after=null;H.regole.giveBall(H.teams[0].players[6]);H.__setCtrl(H.teams[0].players[6]);
     H.imposta('spd','1.25');const clock=H.game.clock;window.__step(60);const secondo=clock-H.game.clock;
     H.game.state='paused';H.ball.state='free';H.ball.holder=null;H.ball.x=-9;H.ball.z=0;window.__step(420);
-    const left=H.camera.getWorldDirection(H.camera.position.clone()).x;
+    const azimut=()=>{
+      const direzione=H.camera.getWorldDirection(H.camera.position.clone());
+      return Math.atan2(direzione.x,-direzione.z)*180/Math.PI;
+    };
+    const sinistraGradi=azimut();
     H.ball.x=9;window.__step(420);H.camera.updateMatrixWorld();
-    const right=H.camera.getWorldDirection(H.camera.position.clone()).x,roll=H.camera.matrixWorld.elements[1];
+    const destraGradi=azimut(),roll=H.camera.matrixWorld.elements[1];
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));window.__step(1);
     const e=H.camera.matrixWorld.elements, dot=H.inp.x*e[0]+H.inp.z*e[2];
     window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));window.__step(1);
-    return {left,right,roll,dot,secondo,tabellone:document.getElementById('hud').getBoundingClientRect().left};
+    return {sinistraGradi,destraGradi,roll,dot,secondo,tabellone:document.getElementById('hud').getBoundingClientRect().left};
   });
-  assert.ok(regia.left<-.1&&regia.right>.1,'diagonali opposte verso le due porte');
+  // La TV mantiene una lieve diagonale anche vicino alla porta. L'azimut
+  // misura la direzione sul piano dell'acqua indipendentemente dal beccheggio.
+  const {sinistraGradi,destraGradi}=regia;
+  assert.ok(sinistraGradi>=-5&&sinistraGradi<=-2&&destraGradi>=2&&destraGradi<=5,
+    `diagonali TV opposte da 2° a 5°: ${sinistraGradi}° e ${destraGradi}°`);
+  assert.ok(Math.abs(sinistraGradi+destraGradi)<=1,'diagonali simmetriche entro un grado sui due lati');
   assert.ok(Math.abs(regia.roll)<1e-6,'orizzonte stabile');
   assert.ok(regia.dot>.99,'destra del joystick = destra dello schermo');
   assert.ok(Math.abs(regia.secondo-1)<.03,'ritmo reale unico anche con preferenze vecchie');
