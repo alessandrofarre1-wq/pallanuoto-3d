@@ -10,7 +10,7 @@ import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './cos
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita, qualitaVisiva } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
-import { RUOLI, CHIAVE, STAT_NOMI, candidati, convocati, liste, listaPartita, ratingLista, roseTornei, squadre, tutti } from './dati/rose.js';
+import { RUOLI, CHIAVE, STAT_NOMI, candidati, convocati, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
@@ -38,7 +38,7 @@ const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -187,7 +187,7 @@ function disegnaRosa(){
 // formazioni e liste ricordate dalle volte precedenti (v0.86: per id; la vecchia chiave per numero non vale più)
 for(const q of squadre){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
   const l=leggi('pallanuoto-lista-'+q.codice); if(l) liste[q.codice]=l.split(','); }
-const sq=c=>squadre.find(q=>q.codice===c);
+const sq=c=>squadra(c);      // v1.45: nazionali e club
 export function scegliSquadre(a,b){
   if(a===b) b=squadre.find(q=>q.codice!==a).codice;
   scelta[0]=a; scelta[1]=b; applicaSquadre(a,b); aggiornaTabellone(); disegnaRosa(); disegnaSquadre();
@@ -240,10 +240,10 @@ for(const tipo of Object.keys(COMPETIZIONI)){
 let bacheca=leggiJSON(CHIAVE_BACHECA); if(!Array.isArray(bacheca)) bacheca=[];
 const nome=c=>sq(c)?.nome||c;
 const finito=t=>['campione','concluso','eliminato'].includes(t.stato);
-const faseNome=f=>({gironi:'Prima fase a gironi',prima_fase:'Prima fase a gironi',seconda_fase:'Seconda fase a gironi',seconda:'Seconda fase a gironi',spareggi:'Spareggi',quarti:'Quarti di finale',semifinali:'Semifinali',finale:'Finale',bronzo:'Finale per il bronzo',concluso:'Torneo concluso',terminato:'Torneo concluso'}[f]||String(f||'Gironi').replaceAll('_',' '));
+const faseNome=f=>({campionato:'Stagione regolare',playoff_quarti:'Quarti scudetto',playoff_semifinali:'Semifinali scudetto',playoff_finale:'Finale scudetto',quarti_gironi:'Gironi dei quarti',gironi:'Prima fase a gironi',prima_fase:'Prima fase a gironi',seconda_fase:'Seconda fase a gironi',seconda:'Seconda fase a gironi',spareggi:'Spareggi',quarti:'Quarti di finale',semifinali:'Semifinali',finale:'Finale',bronzo:'Finale per il bronzo',concluso:'Torneo concluso',terminato:'Torneo concluso'}[f]||String(f||'Gironi').replaceAll('_',' '));
 const sfida=m=>`${nome(m.casa)} – ${nome(m.ospite)}`;
 const risultato=m=>m.golCasa==null?'Da giocare':`${m.golCasa} – ${m.golOspite}${m.rigoriCasa!=null?` (${m.rigoriCasa}–${m.rigoriOspite} dcr)`:''}`;
-const esitoTorneo=t=>t.medaglia==='oro'?'Campioni!':t.medaglia==='argento'?'Medaglia d’argento':t.medaglia==='bronzo'?'Medaglia di bronzo':`${t.piazzamento||'—'}° posto`;
+const esitoTorneo=t=>t.medaglia==='oro'?'Campioni!':COMPETIZIONI[t.tipo]?.club?`${t.piazzamento||'—'}° posto`:t.medaglia==='argento'?'Medaglia d’argento':t.medaglia==='bronzo'?'Medaglia di bronzo':`${t.piazzamento||'—'}° posto`;
 function salvaTorneo(t){ campagne[t.tipo]=t; salvaJSON(CHIAVE_TORNEO+t.tipo,t); }
 function prossimaSalvata(t){ const m=prossimaPartita(t); salvaTorneo(t); return m; }
 // Le coppe sono disegni originali del gioco, non riproduzioni dei trofei ufficiali.
@@ -264,8 +264,14 @@ function disegnaHome(){
 function disegnaNazionali(){
   const c=COMPETIZIONI[tipoScelto], attuale=campagne[tipoScelto];
   $('nazionaleTitolo').textContent=c.nome;
-  $('formulaTorneo').textContent=tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi: le prime ai quarti, seconde e terze agli spareggi.':'16 nazionali · quattro gironi. Le prime tre alla seconda fase, poi semifinali e finali.';
-  $('nazionaliTorneo').innerHTML=c.codici.filter(cod=>sq(cod)).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
+  // v1.45: per i club la stessa schermata sceglie la squadra e avvia la stagione (calendario e gironi veri)
+  $('nazionaleSopra').textContent=c.club?'UN CLUB. TUTTA LA STAGIONE.':'UNA NAZIONALE. TUTTO IL TORNEO.';
+  $('sorteggiaTorneo').querySelector('b').textContent=c.club?'Inizia la stagione':'Sorteggia i gironi';
+  $('sorteggiaTorneo').querySelector('small').textContent=c.club?'Calendario e risultati saranno salvati':'Le scelte e il sorteggio saranno salvati';
+  $('formulaTorneo').textContent=tipoScelto==='a1'?'14 club · andata e ritorno, niente pareggi: rigori con 2 punti a chi vince e 1 a chi perde. Le prime 8 ai play-off scudetto: quarti e semifinali al meglio delle 3 gare, finale al meglio delle 5.'
+    :tipoScelto==='champions'?'16 club in quattro gironi veri, andata e ritorno. Le prime due ai gironi dei quarti, poi la Final Four.'
+    :tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi: le prime ai quarti, seconde e terze agli spareggi.':'16 nazionali · quattro gironi. Le prime tre alla seconda fase, poi semifinali e finali.';
+  $('nazionaliTorneo').innerHTML=c.codici.filter(cod=>sq(cod)).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${c.club?sq(cod).citta:cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
   $('nazionaleScelta').textContent=`Giocherai con ${nome(nazionaleScelta)}. Le altre partite sono simulate.`;
   $('slotEsistente').innerHTML=attuale?`<div class="slot-esistente"><span>${finito(attuale)?'Ultimo torneo':'Torneo salvato'}: <b>${nome(attuale.nazionale)}</b> · ${finito(attuale)?esitoTorneo(attuale):faseNome(attuale.fase)}</span><button type="button" data-continua="${tipoScelto}">${finito(attuale)?'Rivedi':'Continua'} ›</button></div>`:'';
 }
@@ -292,7 +298,7 @@ function disegnaTorneo(){
   $('torneoFase').textContent=finale?'TORNEO CONCLUSO':faseNome(t.fase).toUpperCase();
   $('torneoNazionale').innerHTML=`${bandiera(t.nazionale)} ${nome(t.nazionale)}`;
   $('torneoCoppa').innerHTML=coppa(t.tipo,t.medaglia||'oro');
-  $('torneoProssima').innerHTML=m?`<div><p class="soprattitolo">${faseNome(m.fase)}${m.girone?` · GIRONE ${m.girone}`:''}${m.turno?` · GIORNATA ${m.turno}`:''}</p><h2>${bandiera(m.casa)}<span>${nome(m.casa)}</span><i>VS</i><span>${nome(m.ospite)}</span>${bandiera(m.ospite)}</h2></div><span class="tag-tu">TU: ${t.nazionale}</span>`:`<div><p class="soprattitolo">${esitoTorneo(t)}</p><h2>${t.medaglia==='oro'?'IL MONDO È TUO.':t.medaglia?'UN POSTO SUL PODIO.':'IL PERCORSO SI FERMA QUI.'}</h2><p class="testo-tenue">Campione: ${nome(t.campione||t.nazionale)} · ${t.piazzamento||'—'}° posto con ${nome(t.nazionale)}</p></div>`;
+  $('torneoProssima').innerHTML=m?`<div><p class="soprattitolo">${faseNome(m.fase)}${m.girone&&m.girone!=='A1'?` · GIRONE ${m.girone}`:''}${m.turno?(m.serie?` · GARA ${m.turno}`:` · GIORNATA ${m.turno}`):''}</p><h2>${bandiera(m.casa)}<span>${nome(m.casa)}</span><i>VS</i><span>${nome(m.ospite)}</span>${bandiera(m.ospite)}</h2></div><span class="tag-tu">TU: ${t.nazionale}</span>`:`<div><p class="soprattitolo">${esitoTorneo(t)}</p><h2>${t.medaglia==='oro'?'IL MONDO È TUO.':t.medaglia?'UN POSTO SUL PODIO.':'IL PERCORSO SI FERMA QUI.'}</h2><p class="testo-tenue">Campione: ${nome(t.campione||t.nazionale)} · ${t.piazzamento||'—'}° posto con ${nome(t.nazionale)}</p></div>`;
   $('torneoGioca').hidden=!m;
   $('simulaBronzo').hidden=!m||m.fase!=='bronzo';
   if(!t.convocati) t.convocati=convocatiAutomatici(t.nazionale);      // tornei salvati prima della v0.86
@@ -300,11 +306,11 @@ function disegnaTorneo(){
     $('torneoConvocati').innerHTML=`<span>Convocati: <b>${C.length}</b> · ${C.filter(g=>g.ruolo===0).length} portieri</span><button type="button" id="torneoConvocatiApri">${cambiabili?'Scegli i convocati':'Vedi i convocati'}</button><small>${cambiabili?`Prima della prima partita scegli i ${CONVOCATI.totale} tra tutti i ${P.length} disponibili della nazionale; poi a ogni partita ne vanno in lista 14.`:'La convocazione vale per tutto il torneo: a ogni partita ne vanno in lista 14.'}</small>`;
     $('torneoConvocatiApri').onclick=()=>vai('convocazione'); }
   $('torneoNota').textContent=memoriaDisponibile?(finale?'Percorso registrato nella bacheca.':t.eliminatoDalTitolo?'Resta una medaglia: gioca o simula la finale per il bronzo.':'Sorteggio e risultati salvati automaticamente dopo ogni gara.'): 'La memoria del browser non è disponibile: i progressi restano solo in questa sessione.';
-  const fasi=t.tipo==='mondiali'?['gironi','spareggi','quarti','semifinali','finale']:['gironi','seconda_fase','semifinali','finale'];
+  const fasi=t.tipo==='a1'?['campionato','playoff_quarti','playoff_semifinali','playoff_finale']:t.tipo==='champions'?['gironi','quarti_gironi','semifinali','finale']:t.tipo==='mondiali'?['gironi','spareggi','quarti','semifinali','finale']:['gironi','seconda_fase','semifinali','finale'];
   $('torneoPercorso').innerHTML=fasi.map(f=>`<div class="tappa${t.fase===f?' attuale':''}"><b>${faseNome(f)}</b><small>${t.partite.filter(p=>p.fase===f&&(p.casa===t.nazionale||p.ospite===t.nazionale)&&p.golCasa!=null).length} gare completate</small></div>`).join('');
   $('torneoGruppi').innerHTML=Object.entries(t.gruppi).map(([g,codici])=>{
     const righe=classificaGirone(t,g);
-    return `<article class="girone${codici.includes(t.nazionale)?' tuo-girone':''}"><h4>GIRONE ${g}${codici.includes(t.nazionale)?'<span>LA TUA NAZIONALE</span>':''}</h4><table><thead><tr><th scope="col">Nazionale</th><th scope="col">G</th><th scope="col">DR</th><th scope="col">PT</th></tr></thead><tbody>${righe.map((r,i)=>`<tr class="${r.codice===t.nazionale?'riga-tu':''}"><th scope="row"><span>${i+1}</span>${bandiera(r.codice)} ${nome(r.codice)}</th><td>${r.giocate}</td><td>${r.differenzaReti>0?'+':''}${r.differenzaReti}</td><td><b>${r.punti}</b></td></tr>`).join('')}</tbody></table></article>`;
+    return `<article class="girone${codici.includes(t.nazionale)?' tuo-girone':''}"><h4>${g==='A1'?'CLASSIFICA':`GIRONE ${g}`}${codici.includes(t.nazionale)?`<span>${COMPETIZIONI[t.tipo].club?'LA TUA SQUADRA':'LA TUA NAZIONALE'}</span>`:''}</h4><table><thead><tr><th scope="col">${COMPETIZIONI[t.tipo].club?'Squadra':'Nazionale'}</th><th scope="col">G</th><th scope="col">DR</th><th scope="col">PT</th></tr></thead><tbody>${righe.map((r,i)=>`<tr class="${r.codice===t.nazionale?'riga-tu':''}"><th scope="row"><span>${i+1}</span>${bandiera(r.codice)} ${nome(r.codice)}</th><td>${r.giocate}</td><td>${r.differenzaReti>0?'+':''}${r.differenzaReti}</td><td><b>${r.punti}</b></td></tr>`).join('')}</tbody></table></article>`;
   }).join('');
   const partite=t.partite, fasiPresenti=[...new Set(partite.map(p=>p.fase))];
   $('torneoCalendario').innerHTML=fasiPresenti.map(f=>`<details class="calendario-fase"${f===t.fase||finale?' open':''}><summary>${faseNome(f)} <span>${partite.filter(p=>p.fase===f&&p.golCasa!=null).length}/${partite.filter(p=>p.fase===f).length}</span></summary>${partite.filter(p=>p.fase===f).map(p=>`<div class="calendario-riga${p.casa===t.nazionale||p.ospite===t.nazionale?' tua-partita':''}"><span><small>${p.girone?`Girone ${p.girone} · `:''}${p.turno?`Giornata ${p.turno}`:faseNome(p.fase)}</small>${sfida(p)}</span><b>${risultato(p)}</b></div>`).join('')}</details>`).join('');
@@ -369,7 +375,7 @@ function archiviaTorneo(t){
 function disegnaBacheca(){
   $('bachecaTrofei').innerHTML=bacheca.length?bacheca.map(t=>`<article class="bacheca-trofeo ${t.medaglia||'senza-medaglia'}"><div class="premio-bacheca">${t.medaglia?coppa(t.tipo,t.medaglia):'<span class="piazzamento-bacheca">'+t.piazzamento+'°</span>'}</div><div><p class="soprattitolo">${COMPETIZIONI[t.tipo].nome} · ${new Date(t.data).toLocaleDateString('it-IT')}</p><h2>${bandiera(t.nazionale)}${nome(t.nazionale)}</h2><p class="premio-nome">${esitoTorneo(t)}</p><details><summary>Il percorso · ${t.percorso.length} partite</summary>${t.percorso.map(p=>`<div class="calendario-riga"><span><small>${faseNome(p.fase)}</small>${sfida(p)}</span><b>${risultato(p)}</b></div>`).join('')}</details></div></article>`).join(''):`<div class="bacheca-vuota">${coppa('mondiali')}<h2>La prima coppa ti aspetta.</h2><p>Completa un torneo per conservare qui nazionale, risultati e medaglie.</p><button type="button" class="azione-secondaria" data-apri-mondiali>Gioca i Mondiali ›</button></div>`;
 }
-document.querySelectorAll('[data-competizione]').forEach(b=>b.onclick=()=>{ tipoScelto=b.dataset.competizione; nazionaleScelta=COMPETIZIONI[tipoScelto].codici.includes(scelta[0])?scelta[0]:'ITA'; vai('nazionale'); });
+document.querySelectorAll('[data-competizione]').forEach(b=>b.onclick=()=>{ tipoScelto=b.dataset.competizione; const C=COMPETIZIONI[tipoScelto].codici; nazionaleScelta=C.includes(scelta[0])?scelta[0]:C.includes('ITA')?'ITA':C.includes('PRO')?'PRO':C[0]; vai('nazionale'); });
 $('menu').addEventListener('click',e=>{
   const continua=e.target.closest('[data-continua]'); if(continua) continuaTorneo(continua.dataset.continua);
   const nazionale=e.target.closest('[data-nazionale]'); if(nazionale){ nazionaleScelta=nazionale.dataset.nazionale; disegnaNazionali(); }

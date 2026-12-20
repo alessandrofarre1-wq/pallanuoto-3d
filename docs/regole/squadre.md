@@ -36,3 +36,24 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
   un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
   primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.
+- Club e competizioni dei club (v1.45, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
+  League»; scelte: rose vere dal web, formato vero, a tappe). 28 club: i 14 della Serie A1 2026-27 e i 16 della Champions League
+  2026-27 (European Aquatics), Recco e Brescia in entrambe; dati in `src/dati/club.json`, copia delle rose lette in
+  `dati-sorgente/club-2026-27.json`, ricostruzione con `npm run club-db` (`strumenti/club-dal-web.mjs`, `--estrai=<cartella>` per
+  rileggere le pagine scaricate). Rose dalle pagine Wikipedia dei club (stagione più recente disponibile, indicata in `fonte.rosa`);
+  i nazionali del database (stesso nome, poi cognome e iniziale nella stessa nazionale, con i diminutivi) tengono statistiche, mano e
+  valutazione; gli altri hanno statistiche stimate per ruolo dal livello del club (`57 + (livello − 60) × 0,72` più il profilo del
+  ruolo, come `rosaSupplementare`), mano destra, nessun valore inventato per il singolo. Livello: 68 alla prima della A1 2025-26, −1
+  a posizione, 56 alle neopromosse; in Champions 67/65/63/61 per posizione nel girone; vale il più alto. Forza del club =
+  1,298 × valutazione dei 14 − 19,4 (retta delle nazionali), fra 55 e 95. Aspetto dei giocatori dalla loro nazionalità; costume con
+  lo stemma del club (colore, triangolo, cerchio e sigla) nell’atlante delle bandiere 1024 × 1024 (6 × 9 celle). Hannover senza rosa
+  pubblicata: 3 nomi veri dalla nazionale tedesca e posti «Waspo N» (`senzaNome`) da completare. `squadre` resta solo le 24 nazionali
+  (partita singola, Mondiali ed Europei invariati); `squadra(codice)` e `tutti(codice)` valgono anche per i club.
+- Serie A1 (`COMPETIZIONI.a1`, formato `campionato`): andata e ritorno con il metodo del cerchio, 26 giornate e 182 gare; niente pareggi,
+  rigori subito: 3 punti vittoria, 2 vittoria ai rigori, 1 sconfitta ai rigori; classifica con gli spareggi di World Aquatics. Play-off
+  scudetto fra le prime 8 come nel 2025-26: quarti 1-8, 4-5, 2-7, 3-6 e semifinali al meglio di 3, finale al meglio di 5 (`SERIE`, in
+  casa la meglio piazzata alle gare 1, 3 e 5 della finale; ai quarti gara 1 in casa della peggiore). Fuori dai play-off la stagione
+  finisce con il piazzamento; la vincitrice è campione d’Italia.
+- Champions League (`COMPETIZIONI.champions`, formato `champions`): 4 gironi veri da 4 ad andata e ritorno con i rigori sul pareggio
+  (3/2/1/0); le prime 2 ai quarti, che sono due gironi da 4 (E: 1A, 2B, 1C, 2D; F: 1B, 2A, 1D, 2C) ad andata e ritorno; le prime 2
+  di ciascuno alla Final Four (semifinali incrociate, finale e terzo posto, gara secca).

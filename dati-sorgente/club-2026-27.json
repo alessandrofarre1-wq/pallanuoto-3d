@@ -1,0 +1,3175 @@
+{
+ "fonte": "Wikipedia (it, de), pagine dei club consultate il 20 dicembre 2026; squadre e gironi da «Serie A1 2026-2027 (pallanuoto maschile)» e «2026–27 European Aquatics Champions League».",
+ "consultato": "2026-12-20",
+ "club": {
+  "PRO": {
+   "url": "https://it.wikipedia.org/wiki/Pro_Recco_Waterpolo_1913",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Gianmarco Nicosia",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Marko Bijač",
+     "nazione": "CRO",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Luca Perrone",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Matteo Iocchi Gratta",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Francesco Cassia",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mattia Giorgio Di Corato",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Stefano Scarmi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nicholas Presciutti",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Francesco Condemi",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alvaro Granados",
+     "nazione": "ESP",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Andrea Mladossich",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Giacomo Cannella",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Gergő Zalánki",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Carnesecchi",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Tommaso Gianazza",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Rino Burić",
+     "nazione": "CRO",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Andrea Patchaliev",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Maxwell Irwing",
+     "nazione": "USA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "BRE": {
+   "url": "https://it.wikipedia.org/wiki/Associazione_Nuotatori_Brescia",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Tommaso Baggi Necchi",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Francesco Massenza Milani",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Nicolò Corrente",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Filippo Lodi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Stefano Guerrato",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jacopo Alesiani",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Filippo Ferrero",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Mateo Giri",
+     "nazione": "ARG",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Oliver Leinweber",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Antonio Francesco De Simone",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Matteo Foresti",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jayden Cutajar",
+     "nazione": "MLT",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Mario Del Basso",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Jeroen Rouwenhorst",
+     "nazione": "NED",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Vlado Papadic",
+     "nazione": "MNE",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "SAV": {
+   "url": "https://it.wikipedia.org/wiki/Rari_Nantes_Savona",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Marco Del Lungo",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Luciano Giotta Lucifero",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Monguzzi",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Niccolò Rocchi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Davide Occhione",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Tommaso Cora",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Lorenzo Giribaldi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Giglio Rossi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Giobatta Valle",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Tommaso Cannavera",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Emanuele Marini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Mordeglia",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Pietro Bragantini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Gullotta",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Lorenzo Bruni",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Leonardo Corallo",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Michel Fruttero",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Andrea Condemi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Gerard Gil Cedò",
+     "nazione": "ESP",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Hugo Castro Fernandez",
+     "nazione": "ESP",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "POS": {
+   "url": "https://it.wikipedia.org/wiki/Circolo_Nautico_Posillipo_(pallanuoto)",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Luca Izzo",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Enrico Caruso",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Zeno Bertoli",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Pasquale Porzio",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Marco Santoro",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Jeremie Coté",
+     "nazione": "CAN",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mattia Rocchino",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Vincenzo Renzuto Iodice",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Riccardo Iavicoli",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Nicola Cuccovillo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Emiliano Aiello",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Angelos Foskolos",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Giuliano Mattiello",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Balzarini",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Vuk Milojevic",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Simone Corcione",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "TRI": {
+   "url": "https://it.wikipedia.org/wiki/Pallanuoto_Trieste",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Joao Pedro Fernandes",
+     "nazione": "BRA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Paolo Oliva",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Gray Robert Carson",
+     "nazione": "USA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Nikola Pavic",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Danjel Podgornik",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Benedek Baksa",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Francesco Faraglia",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Pietro Faraglia",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Niko Cubranic",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Michele Mezzarobba",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Federico Fumo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Stefano Sordini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Tom Campanile",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Luca Damonte",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Francesco Casavola",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Luca Marziali",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Max Cernecca",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    }
+   ]
+  },
+  "QUI": {
+   "url": "https://it.wikipedia.org/wiki/Sporting_Club_Quinto",
+   "stagione": "attuale",
+   "giocatori": [
+    {
+     "nome": "Towa Nishimura",
+     "nazione": "JPN",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Gregorio Frediani",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Niccolò Figari",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Leonardo Madaschi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Tommaso Pistaffa",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Augusto Massa",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Fabio Testa",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Matteo Villa",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Fabio Jukic",
+     "nazione": "NED",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Oktavian Veklyuk",
+     "nazione": "UKR",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jacopo Gambacciani",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Duilio Puccio",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Mattia Isetta",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Matteo Bisso",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Filippo Gandolfo",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Drasko Gogov",
+     "nazione": "SRB",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Simone Villa",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "DEA": {
+   "url": "https://it.wikipedia.org/wiki/De_Akker_Team",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Simone Santini",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Giulio Bianchi",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Kristijan Milaković",
+     "nazione": "CRO",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mattia Milletti",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mattia Martini",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Lorenzo Guerzoni",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Eduardo Campopiano",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Balázs Erdélyi",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Lucas Andrade De Oliveira",
+     "nazione": "BRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Filippo Gori",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Lorenzo Demarchi",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Niccolò Di Murro",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Matteo Bragantini",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Damiano Borghigiani",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Matteo Marc Andre Lena",
+     "nazione": "FRA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Gregorio Bardulla",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "RVN": {
+   "url": "https://it.wikipedia.org/wiki/Societ%C3%A0_Sportiva_Roma_Vis_Nova_Pallanuoto",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Francesco Massaro",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Vincenzo Correggia",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Mattia Antonucci",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Andrea Poli",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Andrea Urbinati",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Jerko Penava",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Maurizio Maffei",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jake Muscat",
+     "nazione": "MLT",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alec Fenech",
+     "nazione": "MLT",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jacob Mercep",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Matteo Spione",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Francesco Maffei",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Daniele Stopponi",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Luca Pagliarini",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Luca Moccavini",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "OLR": {
+   "url": "https://it.wikipedia.org/wiki/Training_Academy_Olympic_Roma",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Francesco De Michelis",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Jacopo Marella",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Federico Patti",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Andrea Tartaro",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mario Auletta",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Nicolò Casanova",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Francesco Scordo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Marin Tomasovic",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Dory Farkas Zoltan",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Stefano Ballarini",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Angelo Nenni",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Adriano Barigelli Calcari",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Michele De Robertis",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Andrea Grossi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Cristiano Mirarchi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Vitale",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "CNA": {
+   "url": "https://it.wikipedia.org/wiki/Circolo_Canottieri_Napoli_(pallanuoto)",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Francesco Altomare",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Roberto Spinelli",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Nikola Bursac",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mario Coda",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Umberto Esposito",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Mario Catullo",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Michele Gargiulo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Edoardo Manzi",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Vincenzo Raia",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Gianluca Confuorto",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Biagio Borrelli",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Sandro Adeishvili",
+     "nazione": "GEO",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Emanuele Miraldi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Lorenzo Briganti",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Vincenzo Tozzi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "ORT": {
+   "url": "https://it.wikipedia.org/wiki/Circolo_Canottieri_Ortigia_1928",
+   "stagione": "attuale",
+   "giocatori": [
+    {
+     "nome": "Domenico Ruggiero",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Gaetano Reina",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Federico Giovannini",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Simone Rossi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Martino Maurizio Abela",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Marnik Snel",
+     "nazione": "NED",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Sebastiano Di Luciano",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Veljko Tankosic",
+     "nazione": "SRB",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Enrico Trigali",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Dario Polizzi",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Marko Radović",
+     "nazione": "SRB",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Pedro Puleo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Pedro Stellet Finizola",
+     "nazione": "BRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jakov Skiljic",
+     "nazione": "CRO",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Giorgio Marangolo",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Riccardo Torrisi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Federico Trimarchi",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Angelo Sicali",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Bruno Bordone",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "TEL": {
+   "url": "https://it.wikipedia.org/wiki/Telimar_Palermo",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Rocco Valle",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Arhak Hovhannisyan",
+     "nazione": "ARM",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Tullio Rossi",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Giorgio La Rosa",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Riccardo Lo Dico",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Francesco Pettonati",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Andrea Gibberti",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Edoardo Fabiano",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Eugenio Russo",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Adriano Montesanto",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Uroš Vučurović",
+     "nazione": "MNE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Roberto Agulha De Freitas",
+     "nazione": "BRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Tomas Alfonso Pozo",
+     "nazione": "ARG",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Francesco Lo Cascio",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Alessio Privitera",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Andrija Vlahović",
+     "nazione": "CRO",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Luca Modica",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Giovanni Taormina",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "CHI": {
+   "url": "https://it.wikipedia.org/wiki/Associazione_Sportiva_Chiavari_Nuoto",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Nicolò Da Rold",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Federico Merano",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Mario Guidi",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Jacopo Quagliari",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Matteo Antonucci",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nicolò Delnevo",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Bruno Boldizsar Kadar",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Francesco Di Civesio Brambilla",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Nicola Cella",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Jacopo Chiavaccini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Federico Panerai",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Andrea Fracas",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Matteo Perongini",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Andrea Novelli",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Matteo Gitto",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Roberto Ravina",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Pietro Figlioli",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "LAZ": {
+   "url": "https://it.wikipedia.org/wiki/Societ%C3%A0_Sportiva_Lazio_Nuoto",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Tommaso D'Ascoli",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Massimiliano Marchetti",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Andrea Scateni",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Fabrizio Dominici",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Milos Milicic",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Adriano Rosa",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Leonardo Checchini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Francesco Lucci",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Tommaso Righetti",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Mladen Savic",
+     "nazione": "AUT",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Noah Troiani",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Giuseppe Alessandrini",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Giorgio Giacomone",
+     "nazione": "ITA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Samuel Nangle",
+     "nazione": "AUS",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Giovanni Silvestri",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Diego Tresa",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Alberto Costanzo",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Alessio Olivi",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    }
+   ]
+  },
+  "OLY": {
+   "url": "https://it.wikipedia.org/wiki/Olympiakos_Syndesmos_Filathlon_Pireos_(pallanuoto)",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Manos Zerdevas",
+     "link": "Emmanouīl Zerdevas",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": 1
+    },
+    {
+     "nome": "Panagiōtīs Tzōrtzatos",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": 13
+    },
+    {
+     "nome": "Kōstas Limarakīs",
+     "link": "Kōnstantinos Limarakīs",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": 13
+    },
+    {
+     "nome": "Dániel Angyal",
+     "nazione": "HUN",
+     "ruolo": "D",
+     "num": 2
+    },
+    {
+     "nome": "Loren Fatović",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": 3
+    },
+    {
+     "nome": "Kōstas Genidounias",
+     "link": "Kōnstantinos Genidounias",
+     "nazione": "GRE",
+     "ruolo": "CV",
+     "num": 4
+    },
+    {
+     "nome": "Giannīs Fountoulīs",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 5
+    },
+    {
+     "nome": "Alexandros Papanastasiou",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 6
+    },
+    {
+     "nome": "Nikos Gkillas",
+     "link": "Nikolaos Gkillas",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 7
+    },
+    {
+     "nome": "Manōlis Solanakis",
+     "link": "Emmanouīl Solanakis",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": 8
+    },
+    {
+     "nome": "Semir Spachits",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": 8
+    },
+    {
+     "nome": "Zannīs Alafragkīs",
+     "link": "Giannīs Alafragkīs",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 9
+    },
+    {
+     "nome": "Luka Lončar",
+     "nazione": "CRO",
+     "ruolo": "CB",
+     "num": 10
+    },
+    {
+     "nome": "Vangelīs Georvasakis",
+     "link": "Evangelos Georvasakis",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": 10
+    },
+    {
+     "nome": "Konstantin Kharkov",
+     "nazione": "CRO",
+     "ruolo": "A",
+     "num": 11
+    },
+    {
+     "nome": "Alexandros Alamanos",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": 11
+    },
+    {
+     "nome": "Takīs Dīmou",
+     "link": "Dīmītrios Dīmou",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 12
+    },
+    {
+     "nome": "Vangelīs Pouros",
+     "link": "Evangelos Pouros",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 14
+    },
+    {
+     "nome": "Spyros Lykoudīs",
+     "link": "Spyridōn Lykoudīs",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 15
+    },
+    {
+     "nome": "Panagiōtīs Mathiopoulos",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": 16
+    }
+   ]
+  },
+  "JAD": {
+   "url": "https://it.wikipedia.org/wiki/Pliva%C4%8Dki_vaterpolo_klub_Jadran",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Darko Durović",
+     "nazione": "MNE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Ilija Radović",
+     "nazione": "MNE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Bojan Banićević",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Martin Gardasević",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Strahinja Gojković",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dmitrii Kholod",
+     "nazione": "RUS",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tadija Matijasević",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ivan Nagaev",
+     "nazione": "RUS",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Nikola Petrović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Petar Popović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Radivoj Radanović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Danilo Radović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Vasilije Radović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Matija Sladović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "David Stevović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Danilo Stupar",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Uros Vucurović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Damian Vujicić",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jovan Vujović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dusan Vukovic",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Radzivon Zizudin",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Đorđe Lazić",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dimitrije Obradovic",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Francisco Valera",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Lukas Durik",
+     "nazione": "SVK",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "SAB": {
+   "url": "https://it.wikipedia.org/wiki/Club_Nataci%C3%B3_Sabadell_(pallanuoto_maschile)",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Eduardo Lorrio",
+     "nazione": "ESP",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Xavier Teclas",
+     "nazione": "ESP",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Tiago Carrio Mandolini",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Biel Degracia Jarque",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Sergi Franch Pallisera",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Alex Llaurado Corbella",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Aleix Marce Castane",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Noah Romeva Riba",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tomas Soler Roizarena",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Josep Bonet",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Oscar Asensio",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Fynn Schütze",
+     "nazione": "GER",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Stefan Vidović",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Alberto Barroso",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Guus van Ijperen",
+     "nazione": "NED",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Kanstantsin Averka",
+     "nazione": "BLR",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jan Perez",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Blai Mallarach",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Alex Bowen",
+     "nazione": "USA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Martin Faměra",
+     "nazione": "SVK",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Rafael Real",
+     "nazione": "BRA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jack Larsen",
+     "nazione": "USA",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "HAN": {
+   "url": "https://de.wikipedia.org/wiki/Deutsche_Wasserballnationalmannschaft",
+   "stagione": "nazionale tedesca (pagina senza data)",
+   "giocatori": [
+    {
+     "nome": "Felix Benke",
+     "link": null,
+     "nazione": "GER",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Mark Gansen",
+     "link": null,
+     "nazione": "GER",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Niclas Schipper",
+     "link": null,
+     "nazione": "GER",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "RAD": {
+   "url": "https://it.wikipedia.org/wiki/Vaterpolo_klub_Radni%C4%8Dki_Kragujevac",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Radosav Filipovic",
+     "nazione": "SRB",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Strahinja Rašović",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Filip Jankovic",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Marko Jankovic",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Duško Pijetlović",
+     "nazione": "SRB",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Radomir Drasovic",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nikola Jakšić",
+     "nazione": "SRB",
+     "ruolo": "U (D)",
+     "num": null
+    },
+    {
+     "nome": "Bogdan Gavrilovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Lazar Vickovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Petar Jaksic",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nikola Murisic",
+     "nazione": "MNE",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Stefan Todorovski",
+     "nazione": "SRB",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Valiko Dadvani",
+     "nazione": "GEO",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Lazar Antic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Samuil Tsvetanov",
+     "nazione": "BUL",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Boris Bassov",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Nemanja Dordevic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dusan Vasic",
+     "nazione": "GEO",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Sava Ranđelović",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nikola Dedović",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Aggelos Vlachopoulos",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    }
+   ]
+  },
+  "ORA": {
+   "url": "https://it.wikipedia.org/wiki/Clubul_Sportiv_Municipal_Oradea_(pallanuoto)",
+   "stagione": "2023-2024",
+   "giocatori": [
+    {
+     "nome": "Radoslav Filipovic",
+     "nazione": "SRB",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Raul Ionut Gavris",
+     "nazione": "ROU",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Mihai Nicolae Fitero",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Darian Luncan",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ianis Soponar",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marcus Constantin Szilagyi",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "David Belenyesi",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tiberiu Negrean",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Mihnea Gheorghe",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Istvan-Janos Szabo",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Petar Velkić",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Vlad-Gabriel Dragomirescu",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Filip Gardašević",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Flavius Ilisie",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Levente Vancsik",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ferenc Czenk",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Bogdan Remes",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "BAR": {
+   "url": "https://it.wikipedia.org/wiki/Club_Nataci%C3%B3_Atl%C3%A8tic_Barceloneta",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Unai Aguirre",
+     "nazione": "ESP",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Alberto Munárriz",
+     "nazione": "ESP",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Bernat Sanahuja",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Gergely Burian",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Marc Valls",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Vince Pal Vigvari",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Roger Tahull",
+     "nazione": "ESP",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Alessandro Velotto",
+     "nazione": "ITA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Unai Biel",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Alejandro Bustos",
+     "nazione": "ESP",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nicholas Jon Porter",
+     "nazione": "AUS",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Unai Lema Llapur",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tomas Perrone",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Biel Gomila",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Bruno Delmas",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Daniel Merida",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Gonzalo Echenique",
+     "nazione": "ITA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jose Bustos",
+     "nazione": "ESP",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Francesco Di Fulvio",
+     "nazione": "ITA",
+     "ruolo": "CV",
+     "num": null
+    }
+   ]
+  },
+  "MLA": {
+   "url": "https://it.wikipedia.org/wiki/Hrvatski_akademski_vaterpolski_klub_Mladost",
+   "stagione": "2022-2023",
+   "giocatori": [
+    {
+     "nome": "Jerko Jurlina",
+     "nazione": "CRO",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Eugen Sunara",
+     "nazione": "CRO",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Mislav Bakarić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Vito Branković",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Bartul Bucević",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jan Busić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Toni Busić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jakov Cosić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Amar Fajković",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Matija Prizmić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jaksa Mihaljević",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Valiko Dadvani",
+     "nazione": "GEO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ivan Vrbnjak",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Maroje Gluhaic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marko Jelača",
+     "nazione": "GEO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dominik Obuljen",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Sandro Adeishvili",
+     "nazione": "GEO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dario Rakovac",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marko Elez",
+     "nazione": "GEO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "David Mijic",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Branimir Herceg",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tin Fabris",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "NOV": {
+   "url": "https://it.wikipedia.org/wiki/Vaterpolo_klub_Novi_Beograd",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Francesco De Michelis",
+     "nazione": "ITA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Dimitrios Skoumpakis",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Vasilije Martinovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Miloš Ćuk",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Duro Radovic",
+     "nazione": "MNE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Marko Dimitrijevic",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Miroslav Perkovic",
+     "nazione": "MNE",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nikola Lukić",
+     "nazione": "SRB",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Luka Gladovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Milan Glusac",
+     "nazione": "SRB",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Dusan Trtovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Strahinja Krsitc",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Viktor Urosevic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Petar Pajkovic",
+     "nazione": "SRB",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Slobodan Soro",
+     "nazione": "SRB",
+     "ruolo": "P",
+     "num": null
+    }
+   ]
+  },
+  "SPL": {
+   "url": "https://it.wikipedia.org/wiki/Vaterpolski_klub_Jadran_(Spalato)",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Marino Cagalj",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Jerko Marinić Kragić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Toni Radan",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Zvonimir Butić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Duje Pejković",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marin Tomasovic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ivan Domagoj Zovic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marcus Berehulak",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Đusan Banicevic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Antonio Duzević",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Martin Čelar",
+     "nazione": "CRO",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Ferdinand Josip Buselic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Duje Djula",
+     "nazione": "CRO",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Sime Zilić",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Simon Pavlovic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Petar Vodopivec",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Toni Nemet",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Toni Popadic",
+     "nazione": "CRO",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "FTC": {
+   "url": "https://it.wikipedia.org/wiki/Ferencv%C3%A1rosi_Torna_Club_(pallanuoto)",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Daniel Szakonyi",
+     "nazione": "HUN",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Dušan Mandić",
+     "nazione": "SRB",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Krisztián Manhercz",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Stylianos Argyropoulos",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Márton Vámos",
+     "nazione": "HUN",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Edoardo Di Somma",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Gergo Fekete",
+     "nazione": "HUN",
+     "ruolo": "U",
+     "num": null
+    },
+    {
+     "nome": "Vendel Csaba Vigvari",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Vince Varga",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Szilárd Jansik",
+     "nazione": "HUN",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Miguel De Toro",
+     "nazione": "ESP",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Soma Vogel",
+     "nazione": "HUN",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Adam Nagy",
+     "nazione": "HUN",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Zoltán Pohl",
+     "nazione": "HUN",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Akos Nagy",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Erik Molnar",
+     "nazione": "HUN",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Vismeg Zsombor",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "MAR": {
+   "url": "https://it.wikipedia.org/wiki/Cercle_des_Nageurs_de_Marseille",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Petar Tesanovic",
+     "nazione": "MNE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Dániel Angyal",
+     "nazione": "HUN",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ugo Crousillat",
+     "nazione": "FRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Vladan Spaić",
+     "nazione": "MNE",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Thomas Vernoux",
+     "nazione": "FRA",
+     "ruolo": "U",
+     "num": null
+    },
+    {
+     "nome": "Romain Marion Vernoux",
+     "nazione": "FRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alexandre Bouet",
+     "nazione": "FRA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Marc Larumbe",
+     "nazione": "ESP",
+     "ruolo": "CV",
+     "num": null
+    },
+    {
+     "nome": "Michaël Bodegas",
+     "nazione": "FRA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Pierre-Frederic Vanpeperstraete",
+     "nazione": "FRA",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Arshak Hovhannisyan",
+     "nazione": "FRA",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Andrea De Nardi",
+     "nazione": "FRA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Matteo Lena",
+     "nazione": "FRA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Lwandre Ondo Methogo",
+     "nazione": "FRA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Wyatt William Mitchell",
+     "nazione": "FRA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Milan Richard",
+     "nazione": "FRA",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Bilal Gbadamassi",
+     "nazione": "NED",
+     "ruolo": null,
+     "num": null
+    }
+   ]
+  },
+  "PAN": {
+   "url": "https://it.wikipedia.org/wiki/Panathinaikos_Water_Polo_Club",
+   "stagione": "2026-2027",
+   "giocatori": [
+    {
+     "nome": "Nikitas Papaskevopoulos",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Panos Chronopoulos",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Michalis Michalopoulos",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Spyros Kontazis",
+     "nazione": "GRE",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Andrija Komadina",
+     "nazione": "CRO",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Nikitas Kocheilas",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Ioannis Spyropoulos",
+     "nazione": "GRE",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Vincenzo Dolce",
+     "nazione": "ITA",
+     "ruolo": "D",
+     "num": null
+    },
+    {
+     "nome": "Zachos Afroudakis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Nikolaos Gerakoudis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Dimos Dermitzakis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Giannis Kourliaftis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Ioannis Gkaranis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Anastasios Oikonomidis",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Efstathios Chatzistefanou",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Georgios Sideris",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Alexandros Vogazianos",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Panagiotis Papadogkonas",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Paraschos Chatzigoulas",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Andreas Marasoglou",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Nikos Stellatos",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Argyrīs Theodōropoulos",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Vasileios Tzavaras",
+     "nazione": "GRE",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Giōrgos Afroudakīs",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Angelos Foskolos",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": null
+    },
+    {
+     "nome": "Ioannis Pantazopoulos",
+     "nazione": "GRE",
+     "ruolo": "CB",
+     "num": null
+    }
+   ]
+  },
+  "STE": {
+   "url": "https://it.wikipedia.org/wiki/Clubul_Sportiv_al_Armatei_Steaua_Bucure%C8%99ti_(pallanuoto)",
+   "stagione": "2025-2026",
+   "giocatori": [
+    {
+     "nome": "Marius Florin Tic",
+     "nazione": "ROU",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Nebojsa Vusković",
+     "nazione": "MNE",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Vlad-Luca Georgescu",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Tudor-Andrei Fulea",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "David-Joan Bota",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Andrei-Radu-Ionut Neamtu",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Ivan Zivkovic",
+     "nazione": "FRA",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Victor-Andrei Antipa",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Raducu Dinca",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Nicolae Oanta",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Francesco Iudean",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Dimitri Goanta",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Eduard-Mihai Dragușin",
+     "nazione": "ROU",
+     "ruolo": "P",
+     "num": null
+    },
+    {
+     "nome": "Silvian Colodrovschi",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Sebastian Muresan",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Andrei Armean",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Andrei Tepelus",
+     "nazione": "ROU",
+     "ruolo": null,
+     "num": null
+    },
+    {
+     "nome": "Alec Fenech",
+     "nazione": "MLT",
+     "ruolo": "A",
+     "num": null
+    },
+    {
+     "nome": "Đorđe Vučinić",
+     "nazione": "SRB",
+     "ruolo": "D",
+     "num": null
+    }
+   ]
+  }
+ }
+}

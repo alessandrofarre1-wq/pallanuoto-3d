@@ -83,9 +83,11 @@ export function profiliSquadra(rosa, codice) {
   const visti = new Set();
   // v0.86: prima chi era nella rosa di 13 usata fino alla v0.85 (inRosa13), così il loro aspetto non cambia; poi gli altri disponibili
   for (const g of [...rosa].sort((a, b) => (b.inRosa13 ? 1 : 0) - (a.inRosa13 ? 1 : 0) || String(a.id || a.num).localeCompare(String(b.id || b.num)))) {
-    let p = profiloVisivo(g, codice), k = 0;
+    // v1.45: nei club ogni giocatore ha l'aspetto della sua nazionalità (g.nazione); nelle nazionali è la squadra stessa
+    const naz = g.nazione || codice;
+    let p = profiloVisivo(g, naz), k = 0;
     const firma = q => `${q.skinTone}|${q.hairColor}|${q.beardStyle}|${q.bodyBuild}`;
-    while (visti.has(firma(p)) && k < 8) p = profiloVisivo(g, codice, ++k);
+    while (visti.has(firma(p)) && k < 8) p = profiloVisivo(g, naz, ++k);
     visti.add(firma(p)); g.profilo = p;
   }
   return rosa;

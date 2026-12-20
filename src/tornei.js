@@ -2,6 +2,7 @@
 // Lo stato contiene solo dati JSON. Le funzioni lo aggiornano sul posto; consultare
 // la prossima gara è idempotente e non risimula mai un risultato già registrato.
 import dati from './dati/squadre.json';
+import CLUB from './dati/club.json';
 
 // Le fasce della competizione contengono le candidate disponibili; quelle del
 // singolo torneo (t.fasce) contengono le quattro estratte per ciascuna fascia.
@@ -16,7 +17,23 @@ export const COMPETIZIONI={
     ['NED','SVK','GEO','FRA'], ['SLO','TUR','MLT','ISR'],
   ]),
 };
-const forza=Object.fromEntries(dati.squadre.map(s=>[s.codice,s.forza]));
+// COMPETIZIONI DEI CLUB (v1.45, Ale 20/12: «creiamo altre due competizioni ... il campionato italiano di A1 e ... la Champions
+// League»; formato vero). Serie A1 2026-27 (Wikipedia, norme FIN): 14 squadre, andata e ritorno, niente pareggi (rigori: 3 punti la
+// vittoria, 2 ai rigori, 1 la sconfitta ai rigori); play-off scudetto per le prime 8 come nel 2025-26 (1-8, 4-5, 2-7, 3-6): quarti e
+// semifinali al meglio delle 3 gare, finale al meglio delle 5. Champions League 2026-27 (European Aquatics): i 16 club e i quattro gironi
+// veri, andata e ritorno con rigori sul pareggio (stessi punti); le prime due ai gironi dei quarti (due gironi da 4, andata e ritorno:
+// due prime e due seconde per girone, mai due squadre dello stesso girone), le prime due alla Final Four (semifinali, finale, terzo posto).
+const clubA1=CLUB.club.filter(c=>c.competizioni.a1).map(c=>c.codice);
+const gironiCL=Object.fromEntries(['A','B','C','D'].map(g=>[g,CLUB.club.filter(c=>c.competizioni.champions===g).map(c=>c.codice)]));
+COMPETIZIONI.a1={ nome:'Serie A1', club:true, formato:'campionato', fasce:[clubA1], codici:[...clubA1], numeroPartecipanti:clubA1.length };
+COMPETIZIONI.champions={ nome:'Champions League', club:true, formato:'champions', gironi:gironiCL, fasce:Object.values(gironiCL), codici:Object.values(gironiCL).flat(), numeroPartecipanti:16 };
+// Serie: quante vittorie servono e chi gioca in casa a ogni gara (true = la meglio classificata in stagione regolare)
+export const SERIE=Object.freeze({
+  playoff_quarti:{ vince:2, casaMigliore:[false,true,true] },
+  playoff_semifinali:{ vince:2, casaMigliore:[true,false,true] },
+  playoff_finale:{ vince:3, casaMigliore:[true,true,false,false,true] },
+});
+const forza=Object.fromEntries([...dati.squadre.map(s=>[s.codice,s.forza]),...CLUB.club.map(c=>[c.codice,c.forza])]);
 const completata=p=>Number.isInteger(p.golCasa)&&Number.isInteger(p.golOspite);
 const propria=(t,p)=>p.casa===t.nazionale||p.ospite===t.nazionale;
 const vincitrice=p=>p.golCasa===p.golOspite
@@ -45,11 +62,27 @@ function gruppo(t,codice,codici){
   // Una moneta salvata, mai un nuovo lancio aprendo o ricaricando la classifica.
   t.sorteggiParita[codice]=mescola(t,codici);
 }
-function calendarioGirone(t,codice){
-  const q=t.gruppi[codice];
-  for(const [turno,coppie] of [ [[0,3],[1,2]], [[0,2],[3,1]], [[0,1],[2,3]] ].entries()){
-    for(const [a,b] of coppie) aggiungi(t,q[a],q[b],'gironi',codice,turno+1);
+function calendarioGirone(t,codice,fase='gironi',ritorno=false){
+  const q=t.gruppi[codice], turni=[ [[0,3],[1,2]], [[0,2],[3,1]], [[0,1],[2,3]] ];
+  for(const [turno,coppie] of turni.entries()){
+    for(const [a,b] of coppie) aggiungi(t,q[a],q[b],fase,codice,turno+1);
   }
+  // girone all'italiana con il ritorno: stesse giornate a campi invertiti (Champions League)
+  if(ritorno) for(const [turno,coppie] of turni.entries()){
+    for(const [a,b] of coppie) aggiungi(t,q[b],q[a],fase,codice,turno+4);
+  }
+}
+// campionato a 14 squadre: metodo del cerchio, 13 giornate di andata e 13 di ritorno a campi invertiti
+function calendarioCampionato(t,codice){
+  const q=mescola(t,t.gruppi[codice]), n=q.length, giornate=[];
+  const giro=[...q];
+  for(let g=0;g<n-1;g++){
+    const coppie=[];
+    for(let i=0;i<n/2;i++){ const a=giro[i],b=giro[n-1-i]; coppie.push((g+i)%2?[b,a]:[a,b]); }
+    giornate.push(coppie); giro.splice(1,0,giro.pop());
+  }
+  giornate.forEach((c,g)=>c.forEach(([a,b])=>aggiungi(t,a,b,'campionato',codice,g+1)));
+  giornate.forEach((c,g)=>c.forEach(([a,b])=>aggiungi(t,b,a,'campionato',codice,g+n)));
 }
 
 /** Crea e salva sorteggio per fasce, calendario e sequenza casuale autonoma. */
@@ -61,6 +94,15 @@ export function creaTorneo(tipo,nazionale,seme=Date.now()){
   const t={versione:1,tipo,nazionale,seed,rng:seed,fase:'gironi',faseAttiva:'gironi',
     stato:'in_corso',eliminatoDalTitolo:false,gruppi:{},partite:[],sorteggiParita:{},
     piazzamenti:{},piazzamento:null,medaglia:null,campione:null};
+  if(c.formato==='campionato'){
+    Object.assign(t,{ fase:'campionato', faseAttiva:'campionato', partecipanti:[...c.codici], fasce:[[...c.codici]], serie:[] });
+    gruppo(t,'A1',c.codici); calendarioCampionato(t,'A1'); return t;
+  }
+  if(c.formato==='champions'){
+    Object.assign(t,{ partecipanti:[...c.codici], fasce:Object.values(c.gironi).map(g=>[...g]) });
+    for(const [g,q] of Object.entries(c.gironi)){ gruppo(t,g,q); calendarioGirone(t,g,'gironi',true); }
+    return t;
+  }
   const estrazioni=c.fasce.map(f=>{
     const estratte=mescola(t,f);
     if(f.length===4) return estratte;
@@ -194,6 +236,77 @@ function piazzamentoQuattro(t,q,posto){
   piazzamentoDue(t,perdente(a),perdente(b),posto+2);
 }
 function impostaFase(t,fase){ t.faseAttiva=fase; t.fase=fase; }
+// posti assegnati dalla classifica (punti, differenza reti, gol fatti) a chi esce da una fase a gironi
+function piazzaPer(t,righe,da){
+  [...righe].sort((a,b)=>b.punti-a.punti||b.differenzaReti-a.differenzaReti||b.golFatti-a.golFatti).forEach((r,i)=>piazza(t,r.codice,da+i));
+}
+function vittorieSerie(t,s,codice){ return s.partite.map(id=>t.partite.find(p=>p.id===id)).filter(p=>completata(p)&&vincitrice(p)===codice).length; }
+function vincitriceSerie(t,s){ const v=SERIE[s.fase].vince; return vittorieSerie(t,s,s.a)>=v?s.a:vittorieSerie(t,s,s.b)>=v?s.b:null; }
+function garaSerie(t,s){
+  const n=s.partite.length, migliore=SERIE[s.fase].casaMigliore[n];
+  const p=aggiungi(t,migliore?s.a:s.b,migliore?s.b:s.a,s.fase,null,n+1); p.serie=s.id; s.partite.push(p.id);
+}
+function apriSerie(t,fase,coppie){
+  for(const [a,b] of coppie){ const s={ id:`${fase}-${t.serie.length+1}`, fase, a, b, partite:[] }; t.serie.push(s); garaSerie(t,s); }
+  impostaFase(t,fase);
+}
+// a fase finita: le serie ancora aperte giocano la gara successiva; se sono tutte decise si restituiscono vincitrici e perdenti
+function avanzaSerie(t,fase){
+  const S=t.serie.filter(s=>s.fase===fase), aperte=S.filter(s=>!vincitriceSerie(t,s));
+  if(aperte.length){ aperte.forEach(s=>garaSerie(t,s)); return null; }
+  const v=S.map(s=>vincitriceSerie(t,s)), perse=S.map((s,i)=>v[i]===s.a?s.b:s.a);
+  if(perse.includes(t.nazionale)) fuori(t);
+  return { v, perse };
+}
+function transizioneClub(t){
+  const fase=t.faseAttiva, regolare=()=>t.classificaRegolare;
+  if(fase==='campionato'){
+    const c=classificaGirone(t,'A1').map(r=>r.codice); t.classificaRegolare=c;
+    c.slice(8).forEach((k,i)=>piazza(t,k,9+i));
+    if(!c.slice(0,8).includes(t.nazionale)) fuori(t);
+    apriSerie(t,'playoff_quarti',[[c[0],c[7]],[c[3],c[4]],[c[1],c[6]],[c[2],c[5]]]); return;
+  }
+  const meglio=(a,b)=>regolare().indexOf(a)<regolare().indexOf(b)?[a,b]:[b,a];
+  if(fase==='playoff_quarti'){
+    const r=avanzaSerie(t,fase); if(!r) return;
+    [...r.perse].sort((a,b)=>regolare().indexOf(a)-regolare().indexOf(b)).forEach((k,i)=>piazza(t,k,5+i));
+    apriSerie(t,'playoff_semifinali',[meglio(r.v[0],r.v[1]),meglio(r.v[2],r.v[3])]); return;
+  }
+  if(fase==='playoff_semifinali'){
+    const r=avanzaSerie(t,fase); if(!r) return;
+    [...r.perse].sort((a,b)=>regolare().indexOf(a)-regolare().indexOf(b)).forEach((k,i)=>piazza(t,k,3+i));
+    apriSerie(t,'playoff_finale',[meglio(r.v[0],r.v[1])]); return;
+  }
+  if(fase==='playoff_finale'){
+    const r=avanzaSerie(t,fase); if(!r) return;
+    piazza(t,r.v[0],1); piazza(t,r.perse[0],2); concludi(t,r.v[0]);
+    return;
+  }
+  if(fase==='gironi'){
+    const c=Object.fromEntries(['A','B','C','D'].map(g=>[g,classificaGirone(t,g)]));
+    const codici=g=>c[g].map(r=>r.codice);
+    piazzaPer(t,Object.values(c).map(q=>q[2]),9); piazzaPer(t,Object.values(c).map(q=>q[3]),13);
+    if(Object.values(c).some(q=>q.slice(2).some(r=>r.codice===t.nazionale))) fuori(t);
+    gruppo(t,'E',[codici('A')[0],codici('B')[1],codici('C')[0],codici('D')[1]]);
+    gruppo(t,'F',[codici('B')[0],codici('A')[1],codici('D')[0],codici('C')[1]]);
+    calendarioGirone(t,'E','quarti_gironi',true); calendarioGirone(t,'F','quarti_gironi',true);
+    impostaFase(t,'quarti_gironi'); return;
+  }
+  if(fase==='quarti_gironi'){
+    const e=classificaGirone(t,'E'),f=classificaGirone(t,'F');
+    piazzaPer(t,[e[2],f[2]],5); piazzaPer(t,[e[3],f[3]],7);
+    if([...e.slice(2),...f.slice(2)].some(r=>r.codice===t.nazionale)) fuori(t);
+    aggiungi(t,e[0].codice,f[1].codice,'semifinali'); aggiungi(t,f[0].codice,e[1].codice,'semifinali');
+    impostaFase(t,'semifinali'); return;
+  }
+  return transizione(t,true);
+}
+function concludi(t,campione){
+  t.campione=campione; t.piazzamento=t.piazzamenti[t.nazionale];
+  t.medaglia=({1:'oro',2:'argento',3:'bronzo'})[t.piazzamento]||null;
+  t.stato=t.piazzamento===1?'campione':t.piazzamento<=3?'concluso':'eliminato';
+  impostaFase(t,'concluso');
+}
 function fasePartite(t){
   return t.partite.filter(p=>t.faseAttiva==='finali'
     ? p.fase==='finale'||p.fase==='bronzo' : p.fase===t.faseAttiva);
@@ -210,7 +323,8 @@ function secondaFase(t,classifiche){
   }
   impostaFase(t,'seconda_fase');
 }
-function transizione(t){
+function transizione(t,daiClub=false){
+  if(!daiClub&&COMPETIZIONI[t.tipo]?.club) return transizioneClub(t);
   const fase=t.faseAttiva,ps=fasePartite(t);
   if(fase==='gironi'){
     const c=Object.fromEntries(['A','B','C','D'].map(g=>[g,classificaGirone(t,g).map(r=>r.codice)]));
@@ -254,14 +368,12 @@ function transizione(t){
     const finale=ps.find(p=>p.fase==='finale'),bronzo=ps.find(p=>p.fase==='bronzo');
     piazza(t,vincitrice(finale),1); piazza(t,perdente(finale),2);
     piazza(t,vincitrice(bronzo),3); piazza(t,perdente(bronzo),4);
-    t.campione=vincitrice(finale); t.piazzamento=t.piazzamenti[t.nazionale];
-    t.medaglia=({1:'oro',2:'argento',3:'bronzo'})[t.piazzamento]||null;
-    t.stato=t.piazzamento===1?'campione':t.piazzamento<=3?'concluso':'eliminato';
-    impostaFase(t,'concluso');
+    concludi(t,vincitrice(finale));
   }
 }
 function avanza(t){
-  for(let sicurezza=0;sicurezza<12;sicurezza++){
+  // v1.45: con le serie dei play-off (fino a 13 gare in tre turni) servono più passaggi
+  for(let sicurezza=0;sicurezza<60;sicurezza++){
     if(t.faseAttiva==='concluso') return null;
     const ps=fasePartite(t);
     // Solo il bronzo resta giocabile dopo una sconfitta in semifinale.

@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.45 — Club, Serie A1 e Champions League](versioni/v145-club.md).
 - [v1.44 — Carriera del giocatore (versione base)](versioni/v144-carriera.md).
 
 - [v1.43 — Tiro, centroboa, rimesse e visuale TV](versioni/v143-gesti-riprese-boa-tv.md).
