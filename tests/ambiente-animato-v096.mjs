@@ -5,8 +5,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'vite';
+import {NodeIO} from '@gltf-transform/core';
 import {chromium} from 'playwright';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+// Il primo piano deve mantenere anche il dettaglio del modello che gioca in acqua.
+const io=new NodeIO();
+const [campo,panchina]=await Promise.all(['src/grafica/modelli/pallanuotista.glb','public/modelli/panchina-atleta.glb'].map(f=>io.read(path.join(root,f))));
+const originale=campo.getRoot().listMeshes()[0].listPrimitives()[0];
+const riserva=panchina.getRoot().listMeshes().find(m=>m.getName()==='atleta_vicino').listPrimitives()[0];
+assert.deepEqual(riserva.getIndices().getArray(),originale.getIndices().getArray(),'Triangoli del pallanuotista in primo piano');
+for(const k of ['TEXCOORD_0','_BOCCA','_ZONA','_NUMERO']){
+  assert.deepEqual(riserva.getAttribute(k).getArray(),originale.getAttribute(k).getArray(),k+' del pallanuotista in primo piano');
+}
+const veste=panchina.getRoot().listMeshes().find(m=>m.getName()==='veste_vicina').listPrimitives()[0].getMaterial();
+assert.ok(veste.getBaseColorTexture()&&veste.getNormalTexture()&&veste.getMetallicRoughnessTexture(),
+  'Albedo, rilievo e rugosità del tessuto Fal presenti in primo piano');
 const out=process.argv.find(a=>a.startsWith('--foto='))?.slice(7);
 if(out)fs.mkdirSync(out,{recursive:true});
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();

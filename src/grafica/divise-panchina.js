@@ -60,7 +60,7 @@ export function creaDivisePanchina(atleta,bandiere) {
     // il tessuto (cintura, maniche e bavero) dopo l'ultimo indice del corpo.
     modelli[dettaglio]={
       costume:corpo,accappatoio:mergeGeometries([corpo,superficie(veste,true)]),
-      pelle:giocatore.material.map,stoffa:veste.material.map
+      pelle:giocatore.material.map,stoffa:veste.material
     };
   }
   function lotto(root,nome,abito,dettaglio) {
@@ -74,10 +74,16 @@ export function creaDivisePanchina(atleta,bandiere) {
     const tonoNumero=istanza(),tratti=istanza();g.setAttribute('tonoNumero',tonoNumero);g.setAttribute('trattiPanca',tratti);
     const tessuto={value:new THREE.Color()},stemma={value:new THREE.Vector4()};
     const calotta={value:new THREE.Color()},inchiostro={value:new THREE.Color()};
-    const materiale=new THREE.MeshStandardMaterial({map:modelli[dettaglio].stoffa,roughness:.72,side:THREE.DoubleSide});
+    const stoffa=modelli[dettaglio].stoffa;
+    const materiale=new THREE.MeshStandardMaterial({map:stoffa.map,roughness:.72,side:THREE.DoubleSide});
+    if(abito==='accappatoio'){
+      materiale.normalMap=stoffa.normalMap;materiale.normalScale.copy(stoffa.normalScale);
+      materiale.roughnessMap=stoffa.roughnessMap;
+    }
     materiale.onBeforeCompile=sh=>{
       Object.assign(sh.uniforms,{
         tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
+        rugositaVeste:{value:stoffa.roughness},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,
         calottaPortierePanca:{value:new THREE.Color(0xd62828)}
       });
@@ -91,6 +97,7 @@ export function creaDivisePanchina(atleta,bandiere) {
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
         uniform vec3 tessutoPanca, calottaPanca, calottaPortierePanca, testoPanca;
         uniform vec4 toppaPanca;
+        uniform float rugositaVeste;
         uniform sampler2D bandierePanca, atletaPanca, numeriPanca;
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
         varying vec4 vVolto;
@@ -98,9 +105,13 @@ export function creaDivisePanchina(atleta,bandiere) {
         vec3 bandiera(vec2 uv) { return texture2D(bandierePanca,toppaPanca.xy+clamp(uv,0.,1.)*toppaPanca.zw).rgb; }`)
         .replace('#include <map_fragment>',`
           if(vZona.w<-.5){
-            vec3 c=texture2D(map,vMapUv).rgb*tessutoPanca;
-            if(inToppa(vDisegno.xy)) c=bandiera(vDisegno.xy)*(.68+.32*min(1.,dot(c,vec3(.21,.72,.07))));
-            diffuseColor.rgb=c;
+            // Le ombre della cintura e la trama del risvolto sono quelle
+            // del modello Fal. La tinta della squadra colora il filato.
+            vec3 tela=texture2D(map,vMapUv).rgb;
+            float luce=dot(tela,vec3(.2126,.7152,.0722));
+            vec3 tinta=mix(tessutoPanca,vec3(1.),.055*smoothstep(.52,.92,luce));
+            if(inToppa(vDisegno.xy)) tinta=bandiera(vDisegno.xy);
+            diffuseColor.rgb=tela*tinta;
           }else{
             vec3 c=texture2D(atletaPanca,vMapUv).rgb;
             float lum=dot(c,vec3(.3,.5,.2));
@@ -137,9 +148,21 @@ export function creaDivisePanchina(atleta,bandiere) {
             if(vVolto.z>1.5)c=vec3(.96,.93,.85);
             else if(vVolto.z>.5)c=vec3(.55,.17,.16)*mix(.392,1.,clamp((vVolto.z-1.)/.4,0.,1.));
             diffuseColor.rgb=c;
+          }`)
+        .replace('#include <normal_fragment_maps>',`
+          if(vZona.w<-.5){
+            #include <normal_fragment_maps>
+          }`)
+        .replace('#include <roughnessmap_fragment>',`
+          float roughnessFactor=roughness;
+          if(vZona.w<-.5){
+            roughnessFactor=rugositaVeste;
+            #ifdef USE_ROUGHNESSMAP
+              roughnessFactor*=texture2D(roughnessMap,vRoughnessMapUv).g;
+            #endif
           }`);
     };
-    materiale.customProgramCacheKey=()=> 'divisa-panchina-3';
+    materiale.customProgramCacheKey=()=> 'divisa-panchina-4';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const posa={morphTargetInfluences:[0,0,0]};
