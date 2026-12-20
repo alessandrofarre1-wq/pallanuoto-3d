@@ -1,3 +1,7 @@
+## v1.45 — Sciarpa
+
+Avvicinare il punto di rilascio disegnato a quello fisico tagliava la spalla durante il primo tratto di volo. Il cambio di possesso restituiva anche il gomito alla lotta col marcatore a gesto ancora in corso. Ora la palla esce oltre la spalla opposta e la lotta aspetta la fine dell’accompagnamento. [Prove in partita e in replay](versioni/v145-sciarpa.md).
+
 ## v1.44 — Carriera nella home
 
 La home offriva soltanto la partita singola e due competizioni, i Mondiali e gli Europei. Ora un terzo riquadro apre la carriera del giocatore. Le competizioni a squadre restano invariate.

@@ -62,7 +62,9 @@ export function lottaViva(p,V,T,t,dt){
   const attivo=fight.active&&(p===fight.boa||p===fight.def)&&fight.boa&&fight.def;
   if(attivo){ p.lottaCon=p===fight.boa?fight.def:fight.boa; p.lottaRuolo=p===fight.boa?'boa':'def'; }
   const o=p.lottaCon;
-  const gesto=!!(p.act&&!p.act.done)||!!p.charging;
+  // La mano della sciarpa termina la spazzata anche dopo il distacco.
+  const sciarpa = p.act?.kind === 'sciarpa' && !(p.act.done && ball.holder === p);
+  const gesto=!!(p.act&&!p.act.done)||sciarpa||!!p.charging;
   const d=o?Math.hypot(o.x-p.x,o.z-p.z):99;
   const vivo=attivo&&!p.excluded&&!o.excluded&&!o.uscendo&&(game.state==='play'||puoMuoversiSuFallo(p))&&
     fight.stato!=='girata'&&fight.stato!=='fronte'&&!fight.boa.girata;
@@ -119,9 +121,10 @@ export function lottaViva(p,V,T,t,dt){
   // la mano della palla lascia la lotta con gradualità (prima di colpo: fino a 53 cm in un fotogramma quando arrivava un passaggio)
   const MW=p.lottaManoW||(p.lottaManoW={sR:0,sL:0}), compiti=[];
   for(const s of [1,-1]){
-    const km=s>0?'sR':'sL', vm=hold&&s===manoPalla?0:1;
+    const km=s>0?'sR':'sL', vm=(hold||sciarpa)&&s===manoPalla?0:1;
     MW[km]+=(vm-MW[km])*(1-Math.exp(-dt*(vm>MW[km]?LV.entra:LV.esce)));
-    if(MW[km]<0.002) continue;
+    // Anche con un peso minimo il secondo IK imporrebbe il gomito della lotta.
+    if(MW[km]<0.002 || (sciarpa && s===manoPalla)) continue;
     const k=s>0?'sR':'sL', S=V[k], Sv=[S[0]+scarto[k][0],S[1]+scarto[k][1],S[2]+scarto[k][2]];      // spalla disegnata
     const spalla=mondo(p,Sv), turno=transizione(s*cambio);      // turno 1: questa mano trattiene; 0: spinge
     const premi=LV.premi*mio, vicina=clamp(0.5+lato*s*2.5,0,1);      // al fianco lavora la mano dalla parte dell'altro
@@ -185,7 +188,7 @@ export function lottaViva(p,V,T,t,dt){
     }
     O.peso+=(richiesta-O.peso)*(1-Math.exp(-dt*(richiesta>O.peso?8:14)));
     const k=O.peso*w*.78;
-    if(k>.001){
+    if(k>.001&&!sciarpa){
       const libera=manoPalla>0?'R':'L', S=V['s'+libera];
       const presa=[S[0]+(O.x*p.fx+O.z*p.fz)*.34,S[1]+.10,
         S[2]+(-O.x*p.fz+O.z*p.fx)*.34+manoPalla*.08];

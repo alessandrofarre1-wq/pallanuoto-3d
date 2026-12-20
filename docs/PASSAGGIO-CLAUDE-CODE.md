@@ -1,3 +1,7 @@
+## v1.45 — Sciarpa del centroboa
+
+[Filmato, modifiche e prove di contatto sul giocatore in partita e nella moviola](versioni/v145-sciarpa.md).
+
 ## v1.43 — Rigori, portieri e fine dei 28 secondi
 
 La PR #125 punta a main dopo il merge della #124. Nella moviola del rigore la ripresa lungo la traiettoria torna al primo fotogramma della raccolta. I due ruoli usano un punto di mira bianco. Per la scelta del portiere leggere `parata-portiere.js` e per il gesto renderizzato `grafica/portiere-vista.js`. I test `npm run contatto-portiere` misurano il primo impatto con i palmi e distinguono le respinte di braccio o corpo. Nei 192 tiri appaiati i contatti simultanei di due palmi passano da 64 a 32. Il campione comprende tiri verso i quattro angoli e il centro. [Rigore con comandi touch e replay](verifiche/v143/rigore-arcade.md) · [Gesti e risultati del portiere](verifiche/v143/portiere-parate.md) · [Colore del pallone alla scala di gioco](verifiche/v143/palla-colore.md)

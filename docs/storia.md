@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.45 — La sciarpa del centroboa, dalla presa al volo](versioni/v145-sciarpa.md).
 - [v1.44 — Carriera del giocatore (versione base)](versioni/v144-carriera.md).
 
 - [v1.43 — Tiro, centroboa, rimesse e visuale TV](versioni/v143-gesti-riprese-boa-tv.md).
