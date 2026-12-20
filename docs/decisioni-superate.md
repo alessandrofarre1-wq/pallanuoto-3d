@@ -1,3 +1,7 @@
+## v1.44 — Carriera nella home
+
+La home offriva soltanto la partita singola e due competizioni, i Mondiali e gli Europei. Ora un terzo riquadro apre la carriera del giocatore. Le competizioni a squadre restano invariate.
+
 ## v1.43 — Tiri, recupero della palla e gioco schierato
 
 Per seguire meglio la palla avevamo provato una trama gialla e carminio. Ale ha poi fornito le viste del WP550C. La palla di partita ne riprende il giallo, le fasce blu e gli inserti rosa. La misura 5 vale anche nei primi piani.
