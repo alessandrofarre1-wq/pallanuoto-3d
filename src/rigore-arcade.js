@@ -123,6 +123,13 @@ function muoviMira(A,dt){
   A.mira.y-=(inp.schermoY||0)*RA.velocita[1]*dt;
   nellaPorta(A.mira);
 }
+// Il tiratore deve impartire il comando entro 7 s. Si conclude anche un
+// tocco dato all'ultimo istante, quando resta da raccogliere il pallone.
+export function tempoRigoreFinale(s,tempo){
+  if(!s.act)return tempo>=7;
+  const durata=s.act.wind+s.act.frusta;
+  return tempo>=7+Math.max(.5,durata+1/30);
+}
 // Un passo del rigore con il mirino (solo mentre il tiratore ha la palla). scaduto: 'tira' in partita (dopo 7 s il tiro parte),
 // 'perso' nella serie (rigore non eseguito). Restituisce 'controfallo', 'tempo' o null.
 export function aggiornaArcade(dt,{scaduto='tira'}={}){
@@ -137,9 +144,9 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
       if(A.tuffoT==null&&s.charging&&A.tenuto>=CARICA-A.portiere.anticipo) tuffa(A,sceltaPortiere(A.portiere,A.mira),true);
       if(s.charging&&inp.shoot&&A.tenuto>CARICA+RIGORE_TIRO.fermo) return 'controfallo';
       if(s.charging&&released('shoot')){ tira(A,s); return null; }
-      if(scaduto==='perso'&&game.penT>=7) return 'tempo';
       if(scaduto==='tira'&&game.penT>7){ tira(A,s); return null; }
-    } else if(scaduto==='perso'&&game.penT>=7.5) return 'tempo';
+    }
+    if(scaduto==='perso'&&tempoRigoreFinale(s,game.penT))return 'tempo';
     return null;
   }
   // para Ale: tuffo al tocco di TIRO; il tiratore del computer segue il suo piano

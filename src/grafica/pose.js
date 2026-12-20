@@ -16,7 +16,7 @@ import { visoGiocatore } from './espressioni.js';
 import { aggiornaMani, presaFintaPolso } from './mani.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
 import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccordaGestoVista, residuoProtezioneVista, rotazioneProtezioneVista, scivoloLateraleVista, smussoGestoVista, tempoFrustaVista } from './gesto-vista.js';
-import { raggioVistaPalla } from './dimensioni-palla.js';
+import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
@@ -1021,6 +1021,7 @@ export function updateRig(p,dt,t){
   // La palla disegnata tocca il palmo reale del modello, non un offset verticale
   // dal polso. La posizione fisica p.ballW usata dal lancio resta identica.
   p.ballVistaW=null; if(!l) p.davantiPalla=undefined;
+  if(!l||!T.sostegnoRigore)p.acquaRigore=null;
   if(l && R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const C=R.corpo, lato=T.manoS?'S':'D', presa=C.prese?.[lato]||(T.manoS?C.ossa.manoS:C.ossa.manoD);
     presa.getWorldPosition(_mano);
@@ -1035,6 +1036,12 @@ export function updateRig(p,dt,t){
     const avanti=Jv.head[0]+0.30, fianco=Jv.head[2];
     p.ballVistaW=[_mano.x*(1-dv)+(p.x+VIS*(avanti*c+fianco*sn))*dv,
       _mano.y*(1-dv)+VIS*0.05*dv,_mano.z*(1-dv)+(p.z+VIS*(-avanti*sn+fianco*c))*dv];
+    if(T.sostegnoRigore>0){
+      const a=p.ballVistaW, acqua=p.acquaRigore||(p.acquaRigore=[a[0],quotaGalleggiamentoVistaPalla,a[2]]);
+      if(T.rigoreAcqua){acqua[0]=a[0];acqua[2]=a[2];}
+      for(let i=0;i<3;i++)a[i]+=(acqua[i]-a[i])*T.sostegnoRigore;
+      a[1]=Math.max(a[1],quotaGalleggiamentoVistaPalla);
+    }
     // palla in acqua sotto la mano (centroboa con il difensore dietro): galleggia, un terzo sotto il pelo
     if(T.pallaInAcqua>0){ const a=p.ballVistaW; a[1]+=(Math.max(a[1],BRV*0.35)-a[1])*T.pallaInAcqua; }
     // pesca (v0.63): finché la mano non l'ha raccolta la palla resta dov'era, in acqua davanti alla testa

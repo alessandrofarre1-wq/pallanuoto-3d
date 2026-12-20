@@ -271,18 +271,22 @@ function lineaSpalle(R,C){C.ossa.bracD.getWorldPosition(a);C.ossa.bracS.getWorld
 // 35° dopo il distacco. Correggiamo quell'asse sul tronco mantenendo integra
 // la direzione registrata della frusta e delle dita fino al rilascio.
 const braccioAlDistacco=new THREE.Quaternion();
-function chiusuraFrontale(R,C,manoS,dalDistacco){
+function chiusuraFrontale(R,C,manoS,frusta,tempo){
+  // Il busto può ancora essere girato a proteggere il pallone durante la
+  // carica. Il limite frontale entra soltanto con l’estensione della frusta.
+  if(tempo<=0)return;
+  const estensione=ease(tempo/(frusta*.6));
   const lato=manoS?-1:1;
   const angolo=lato*(Math.PI/2-lineaSpalle(R,C));
   const normale=Math.atan2(Math.sin(angolo),Math.cos(angolo));
   if(normale<=0)return;
   // Tangente unitaria sulla posizione frontale: nessun arresto brusco
   // mentre le spalle raggiungono il limite fisiologico di pochi gradi.
-  const margine=.055,correzione=lato*(margine*Math.tanh(normale/margine)-normale);
+  const margine=.055,correzione=lato*estensione*(margine*Math.tanh(normale/margine)-normale);
   const braccio=C.ossa[manoS?'bracS':'bracD'],tronco=C.schiena[0];
   braccio.getWorldQuaternion(braccioAlDistacco);
   tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,correzione)));
-  const segueTronco=ease(dalDistacco/.22);
+  const segueTronco=ease((tempo-frusta)/.22);
   if(segueTronco<1){
     braccio.getWorldQuaternion(qc);
     mondo(braccio,braccioAlDistacco.slerp(qc,segueTronco));
@@ -499,7 +503,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   else if(attivo||atto||reset)s.tiroFrontale=null;
   if(s.tiroFrontale&&C.schiena.length){
     const tiro=s.tiroFrontale;
-    chiusuraFrontale(R,C,T.manoS,tempoFrustaVista(tiro)-tiro.frusta);
+    chiusuraFrontale(R,C,T.manoS,tiro.frusta,tempoFrustaVista(tiro));
   }
   // La radice della registrazione non muove il giocatore. Si adatta la quota
   // alla vasca, mantenendo la forma e la coordinazione della posa completa.

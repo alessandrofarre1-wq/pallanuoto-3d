@@ -311,6 +311,9 @@ export function setupPenalty(t,tiratore){    // tiro dai 5 metri
   const corsia=k=>n<=1?0:-R.larghezza+2*R.larghezza*k/(n-1);
   aMezzo.sort((a,b)=>a.z-b.z).forEach((q,k)=>metti(q,-t.dir*R.meta,corsia(k)));
   dMezzo.sort((a,b)=>a.z-b.z).forEach((q,k)=>metti(q,-t.dir*R.meta,corsia(k)+0.8));
+  // Il pallone è già al dischetto. Il raccordo visivo della precedente
+  // ricezione e l'autobattuta finirebbero per muoverlo anche a tempo fermo.
+  ball.raccordoPresa=null; s.autoBattutaT=null;
   ball.daTiro=false;
   // v1.41: il tiro di rigore non è una nuova azione (l'azione che lo ha procurato è già chiusa con l'esito «rigore»); prima giveBall
   // ne apriva una di 1,8 s, in parità, che contava come azione in più e come gol o tiro sbagliato della parità

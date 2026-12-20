@@ -3,6 +3,7 @@
 La v1.41 riapriva sistematicamente il possesso della boa dopo un secondo durante il giro. Ora la ricezione apre il duello con il marcatore anche durante la costruzione. Nel tiro normale la coda della clip portava il busto oltre la linea della porta. Il rigore e le conclusioni di prima dall’esterno condividono meno pose con le deviazioni sotto porta.
 
 La rimessa laterale assegnava il punto di battuta al giocatore allo scadere di un timer. Ora il tempo necessario dipende da dove sono usciti il pallone e il battitore. I posti al time-out vengono calcolati per la squadra schierata nei posti tattici scelti. La visuale TV accompagna l’attacco con meno rotazione entrando negli ultimi metri.
+Il primo tentativo sul rigore metteva già il gomito in flessione e il palmo sotto la palla prima del comando. Ale ha precisato che la mano parte sopra la sfera galleggiante e passa sotto solo durante la raccolta.
 
 ## v1.42 — Durata, rilascio e reazioni nel replay
 

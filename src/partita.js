@@ -10,9 +10,9 @@ import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
-import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade } from './rigore-arcade.js';
+import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, giveBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
-import { recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
+import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione, chiudiAzione, difensoriDavanti } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
@@ -64,7 +64,7 @@ function aggiornaRimessaLaterale(r,dt){
   if(!r.battitore||r.battitore.excluded||r.battitore.uscendo){
     r.battitore=scegliBattitore(r.squadra,ball);r.raccolta=false;
   }
-  if(!r.raccolta)updateBall(dt);
+  if(!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
   // Chi ha perso palla ha tempo di rientrare tra il proprio uomo e la porta.
   // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
   const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
@@ -160,7 +160,7 @@ export function aggiornaRigoriFinali(dt){
         const pw=clamp(s.chargeT/0.9,0.5,1), az=Math.abs(inp.z)>0.3?inp.z:null;
         startAct(s,'shot',0,()=>doShoot(s,pw,false,az),null,miraComandoZ(az));
       }
-      if((!s.act&&game.penT>=7)||game.penT>=7.5){ concludiRigoreFinale(false,'tempo'); return; }
+      if(tempoRigoreFinale(s,game.penT)){ concludiRigoreFinale(false,'tempo'); return; }
     } else if(game.penT>1.3&&!s.act) startAct(s,'shot',0.3,()=>doShoot(s,0.8+rnd()*0.2,false,null));
   }
   updateBall(dt);

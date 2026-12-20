@@ -224,6 +224,36 @@ for(const side of [-1,1]){
 }
 console.log('PASS laterale a metà campo con levetta sui due lati e recupero alla parete');
 
+// Seme 6 ITA–HUN: una respinta lunga esce dalla corda e poi sorvola
+// la parete di fondo, alta 5 m. Nella verifica comandi:1 un tiro lungo
+// sorvola invece la parete laterale. Il battitore può nuotare fino al bordo.
+for(const lato of [-1,1])for(const parete of ['laterale','fondo']){
+  const {att,dif}=prepara(1,lato);
+  for(const p of S.allPlayers)p.stunUntil=0;
+  Object.assign(B,{lastTeam:att,holder:null,state:'flight',kind:'rebound',inRete:false,x:10,y:6,z:lato*10.15,
+    vx:parete==='fondo'?20:3,vy:1,vz:lato*(parete==='fondo'?3:20),daTiro:true,toccoDifesa:null,toccoPortiere:false});
+  const p=dif.players[5];Object.assign(p,{x:6,z:lato*7});
+  R.sideOut();const r=G.rimessaLaterale,tempo=G.clock,possesso=G.shot;
+  assert.equal(p,r.battitore);
+  let bordovisto=false,arco=false,presa=false,massimoPasso=0;
+  for(let i=0;i<1200&&G.state==='stop';i++){
+    const [x,y,z]=[B.x,B.y,B.z],px=p.x,pz=p.z,eraRaccolta=r.raccolta;
+    partita.update(dt);
+    if(G.state==='stop'){
+      assert.equal(G.clock,tempo);assert.equal(G.shot,possesso);assert.equal(B.holder,null);
+      massimoPasso=Math.max(massimoPasso,Math.hypot(B.x-x,B.y-y,B.z-z));
+    }
+    assert.ok(Math.hypot(p.x-px,p.z-pz)<.09&&Math.abs(p.x)<15&&Math.abs(p.z)<12.5);
+    bordovisto||=!!r.bordo;
+    arco||=!!r.bordo?.rinvio&&B.y>1.0;
+    if(!eraRaccolta&&r.raccolta)presa=C.dist(p,B)<.52&&Math.abs(B.x)<15&&Math.abs(B.z)<12.5;
+  }
+  assert.ok(bordovisto&&arco&&presa&&massimoPasso<.42,'caduta sul lato asciutto, rinvio visibile, presa in acqua senza salti');
+  assert.equal(G.state,'play');assert.equal(B.holder,p);assert.equal(G.possTeam,dif);
+  assert.equal(G.shot,C.SHOT_CLOCK);assert.ok(C.dist(p,r.punto)<.25);
+}
+console.log('PASS rinvio dal bordo asciutto: quattro voli alti oltre parete laterale e di fondo, recupero e battuta dalla corda');
+
 // Il vecchio attackTarget proiettava i posti sul punto pre-timeout della palla,
 // anche quando la ripresa era affidata al portiere a metà campo.
 for(const dir of [-1,1])for(const idx of [0,1])for(const sup of [false,true]){

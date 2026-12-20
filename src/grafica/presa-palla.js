@@ -5,7 +5,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 
 const centroPresa=new Vector3();
 export function presaDellaPalla(portatore,centro){
-  if(!portatore||portatore.davantiPalla>.05)return null;
+  if(!portatore||portatore.davantiPalla>.05||portatore.acquaRigore)return null;
   const presa=portatore.mesh?.corpo?.prese?.[portatore.mano==='S'?'S':'D'];
   if(!presa)return null;
   presa.getWorldPosition(centroPresa);
