@@ -25,3 +25,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   almeno 9 con un portiere), ognuna con la sua valutazione; la scheda della squadra e il confronto usano la valutazione.
 - Mondiali (24 disponibili, 16 estratte per fasce, la scelta di Ale sempre dentro) ed Europei (16), campagna salvata tra le gare,
   bacheca e premiazione.
+- Carriera del giocatore (v1.44, Ale 20/12: «Cominciamo a mettere su una versione base e poi ci costruiamo sopra»; scelte: da
+  giocatore, nazionali di oggi, atleta da creare, stagione con calendario, crescita, obiettivi e voto; `carriera.js`, `CARRIERA`,
+  schermate in `carriera-vista.js`). Atleta con nome, cognome, ruolo, mano, numero e nazionale; 18 anni; 62 nelle tre statistiche
+  chiave del ruolo, 58 resistenza, 60 disciplina, 50 le altre. Stagione: la propria nazionale e le 5 più vicine per `forza`, girone
+  di sola andata (5 giornate, 15 gare, punti 3/1/0), le altre gare simulate con il caso della carriera salvato nello stato. In ogni
+  gara l’atleta entra nella lista dei 14 al posto del più debole del suo reparto (portieri o movimento) ed è titolare nel posto del
+  suo ruolo; niente rigori sul pareggio. Voto da 4 a 10 a mezzi punti: 6 + 0,7 a gol − 0,05 a tiro sbagliato − 0,5 a fallo grave,
+  + 0,4 vittoria / − 0,3 sconfitta; portiere (almeno metà gara) + 0,12 a parata − 0,15 a gol subito; niente voto sotto 2 minuti
+  senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
+  un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
+  primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.

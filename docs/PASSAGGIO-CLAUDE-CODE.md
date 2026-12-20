@@ -1,6 +1,6 @@
-## v1.44 — Sciarpa del centroboa
+## v1.45 — Sciarpa del centroboa
 
-[Filmato, modifiche e prove di contatto sul giocatore in partita e nella moviola](versioni/v144-sciarpa.md).
+[Filmato, modifiche e prove di contatto sul giocatore in partita e nella moviola](versioni/v145-sciarpa.md).
 
 ## v1.43 — Rigori, portieri e fine dei 28 secondi
 
