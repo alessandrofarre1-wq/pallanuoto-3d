@@ -3,7 +3,10 @@
 // (la camera lontana non resta chiusa dietro una parete o un soffitto); un solo oggetto per i dintorni, mai più triangoli di quelli
 // del mare; il ritorno «Sul mare» rimette l'oggetto, le luci e i colori di sempre; due giri completi non lasciano geometrie o
 // immagini in memoria. Nelle competizioni la piscina la decide la squadra di casa e la tendina è bloccata.
-// Uso: node tests/impianti.mjs [--no-build] [--foto=<cartella>]
+// La partita usa un seme fisso (--seme=N per provarne altri): con Math.random la regia inquadrava ogni volta un'azione diversa e
+// la quota d'acqua cambiava da un giro all'altro (35% una volta su GitHub). Se la vasca non è in vista la foto va in
+// tests/screenshot/impianti/, nell'artefatto della CI.
+// Uso: node tests/impianti.mjs [--no-build] [--foto=<cartella>] [--seme=N]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -12,12 +15,14 @@ import { IMPIANTI, IMPIANTO_CLUB } from '../src/dati/impianti.js';
 if(!process.argv.includes('--no-build')) await build({logLevel:'warn'});
 const server=await preview({preview:{host:'127.0.0.1',port:4396}});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const out=process.argv.find(a=>a.startsWith('--foto='))?.slice(7);
+const out=process.argv.find(a=>a.startsWith('--foto='))?.slice(7), seme=+(process.argv.find(a=>a.startsWith('--seme='))?.slice(7)||1);
+const cartellaErrori='tests/screenshot/impianti';
 if(out)fs.mkdirSync(out,{recursive:true});
 const ID=IMPIANTI.map(i=>i.id), VISTE=['tv','arena','porta','regia'];
 try{
   const context=await browser.newContext({viewport:{width:667,height:375},hasTouch:true,isMobile:true,deviceScaleFactor:1});
-  await context.addInitScript(()=>{
+  await context.addInitScript(seme=>{
+    let a=seme; window.__rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     performance.now=()=>0;window.__f=0;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__step=n=>{const R=window.__pallanuoto.renderer,draw=R.render;R.render=()=>{};try{for(let i=0;i<n;i++)window.__raf(++window.__f*1000/60);}finally{R.render=draw;}};
     // stato dell'impianto montato: oggetto dei dintorni, luci, foschia, toni, memoria della scheda grafica
@@ -46,10 +51,10 @@ try{
       for(let i=0;i<d.length;i+=4) if(d[i+2]>d[i]+40&&d[i+1]>d[i]+10) n++;
       return { calls:r.calls, triangoli:r.triangles, acqua:n/(84*39) };
     };
-  });
+  },seme);
   const page=await context.newPage(),errori=[];
   page.on('pageerror',e=>{errori.push(e.message);console.error(e.stack);});
-  const foto=async nome=>{ if(!out) return; const d=await page.evaluate(()=>{const H=window.__pallanuoto;H.__ridisegna();return H.renderer.domElement.toDataURL('image/png');}); fs.writeFileSync(`${out}/${nome}.png`,Buffer.from(d.split(',')[1],'base64')); };
+  const foto=async(nome,cartella=out)=>{ if(!cartella) return; fs.mkdirSync(cartella,{recursive:true}); const d=await page.evaluate(()=>{const H=window.__pallanuoto;H.__ridisegna();return H.renderer.domElement.toDataURL('image/png');}); fs.writeFileSync(`${cartella}/${nome}.png`,Buffer.from(d.split(',')[1],'base64')); };
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   const iniziale=await page.evaluate(()=>window.__leggi());
@@ -86,6 +91,7 @@ try{
       const m=await page.evaluate(()=>window.__acqua());
       misure[id][v]=`${m.calls}/${m.triangoli} acqua ${Math.round(m.acqua*100)}%`;
       assert.ok(m.calls<100&&m.triangoli<150000,`${id} ${v}: ${m.calls} chiamate / ${m.triangoli} triangoli (limiti <100 / <150000)`);
+      if(m.acqua<=0.4) await foto(`${id}-${v}-acqua-${Math.round(m.acqua*100)}`,cartellaErrori);
       assert.ok(m.acqua>0.4,`${id} ${v}: vasca in vista (${Math.round(m.acqua*100)}% di acqua nel quadro)`);
       await foto(`${id}-${v}`);
     }
@@ -123,5 +129,5 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('pallanuoto-piscina')),'storica','la scelta della partita veloce resta quella');
 
   assert.deepEqual(errori,[],'nessun errore nella pagina');
-  console.log(`impianti: ok (${ID.length} impianti × ${VISTE.length} visuali, A1 in casa di ${tendina.casa}: ${tendina.valore})`);
+  console.log(`impianti: ok (${ID.length} impianti × ${VISTE.length} visuali, seme ${seme}, A1 in casa di ${tendina.casa}: ${tendina.valore})`);
 }finally{ await browser.close(); await new Promise(r=>server.httpServer.close(r)); }

@@ -447,6 +447,8 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 /* --- informazioni --- */
 .info{max-width:640px;width:100%;margin:0 auto}
 .info h3{font-size:16px;font-weight:800;margin:6px 0 8px;color:var(--h-oro)}
+/* v1.51: la versione del prototipo sta in Informazioni, non più in fondo alla home */
+.info-versione{font-size:12px;color:rgba(220,235,255,.6);letter-spacing:.06em;margin:4px 0 18px}
 /* v1.11: prova dei tasti del controller (prova-tasti.js): ogni tasto si accende in oro quando arriva al gioco */
 .prova-pad>p{font-size:13px;line-height:1.45;color:rgba(235,245,255,.85);margin-bottom:10px}
 .pp-vuoto{padding:14px;border-radius:14px;background:rgba(14,52,120,.6);border:1px solid rgba(150,205,255,.25);font-size:14px}
@@ -490,13 +492,12 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 .fin-nota{font-size:13px;color:rgba(235,245,255,.65);margin-top:4px}
 /* --- orizzontale (schermo basso): home su due colonne (giocatore a sinistra, logo e pulsanti a destra) --- */
 @media (orientation:landscape) and (max-height:520px){
-  #menu #vHome.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"eroe logo" "eroe azioni" "eroe versione";column-gap:3vw;align-items:center;padding-top:max(10px,var(--st))}
+  #menu #vHome.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:"eroe logo" "eroe azioni";column-gap:3vw;align-items:center;padding-top:max(10px,var(--st))}
   #vHome::after{height:42%}
   #vHome .eroe{grid-area:eroe;align-self:end;width:100%;max-width:520px;margin:0;justify-self:center}
   #vHome .h-logo{grid-area:logo;justify-self:center;align-self:end}
   #vHome .h-logo .logo{width:min(40vw,360px)}
   #vHome .h-azioni{grid-area:azioni;align-self:start;margin-top:10px;gap:9px}
-  #vHome .h-versione{grid-area:versione;justify-self:center;margin:0}
   #vPausa .versione-pausa{grid-column:1/-1;justify-self:center;margin:0}
   .m-cta{min-height:56px} .m-cta b{font-size:19px} .m-cta small{font-size:12px}
   .m-voce{min-height:50px} .m-voce b{font-size:17px} .m-voce small{font-size:12px} .m-voce svg{width:28px;height:28px}
@@ -685,11 +686,10 @@ body.touch #qte{display:none}
 .nota-torneo{font-size:11px;margin:10px 0 18px}
 .etichetta-sezione{font-size:12px;text-transform:uppercase;letter-spacing:.09em;margin:22px 0 10px;color:#dbeaf0}
 #menu .azione-secondaria{min-height:44px;border:1px solid var(--m-linea);border-radius:5px;padding:10px 16px;font-size:12px;font-weight:750;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(10,25,36,.55);color:#cce0e8}
-#menu #vHome.on{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"logo eroe" "azioni eroe" "versione eroe";align-content:center;align-items:center;gap:12px 4vw;padding:max(24px,var(--st)) max(5vw,var(--sr)) max(18px,var(--sb)) max(5vw,var(--sl))}
+#menu #vHome.on{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:"logo eroe" "azioni eroe";align-content:center;align-items:center;gap:12px 4vw;padding:max(24px,var(--st)) max(5vw,var(--sr)) max(18px,var(--sb)) max(5vw,var(--sl))}
 #vHome .h-logo{grid-area:logo;justify-self:start;align-self:center}
 #vHome .h-logo .logo{width:clamp(220px,28vw,360px)}
 #vHome .h-azioni{grid-area:azioni;align-self:center;margin:0;width:100%;max-width:640px;gap:12px}
-#vHome .h-versione{grid-area:versione;margin:0;justify-self:start}
 #vHome .m-angolo{right:max(22px,var(--sr));top:max(18px,var(--st))}
 #vHome .eroe{grid-area:eroe;margin:0;position:relative;align-self:end;width:130%;height:100%;max-width:850px;max-height:85vh;display:flex;align-items:flex-end;justify-content:center;transform:translateX(-3%);pointer-events:none}
 #vHome .eroe img{position:relative;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 18px 34px #0008)}
@@ -697,6 +697,9 @@ body.touch #qte{display:none}
    schermate restano nell'area visibile (100dvh); così in fondo non compare una fascia di un altro colore e nulla finisce sotto le barre */
 #menu{bottom:auto;height:100%;height:max(100%,100lvh)}
 #menu .vista{bottom:auto;height:100%;height:100dvh}
+/* v1.51: aperto dalla schermata Home di iPhone non ci sono barre del browser, ma 100dvh esclude la fascia dell'orologio (difetto di
+   Safari): la schermata restava 59 px più corta dello schermo e la home in verticale, troppo alta, spingeva il logo sotto l'orologio */
+html.ios-installata #menu .vista{height:100%}
 /* in orizzontale il giocatore arriva fino al bordo basso e sfuma, senza taglio dritto */
 #vHome .eroe{margin-bottom:calc(-1 * max(18px,var(--sb)))}
 #vHome .eroe img{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
@@ -875,7 +878,6 @@ body.touch #qte{display:none}
   .modalita-home>.m-voce .modo-num{font-size:10px}
   .home-link{gap:2px}
   .home-link button{padding:4px 8px 4px 0;font-size:9px!important;min-height:36px}
-  #vHome .h-versione{font-size:9px}
   #menu .continua-torneo{min-height:48px;padding:6px 10px;gap:8px}
   .continua-torneo .band{width:24px;height:16px}
   .continua-torneo small{font-size:7px}.continua-torneo b{font-size:12px}.continua-torneo em{font-size:8px}
@@ -916,7 +918,13 @@ body.touch #qte{display:none}
   .modalita-home>.m-voce{min-height:72px;padding:9px 11px;gap:7px}
   .modalita-home>.m-voce b{font-size:18px}.modalita-home>.m-voce small{font-size:8px}
   .home-link button{font-size:10px!important}
-  #vHome .h-versione{align-self:flex-start;z-index:3}
+  /* v1.51: il logo parte sempre sotto la fascia dell'orologio (dalla schermata Home iPhone sfoca anche un tratto più in basso, quindi
+     almeno 88 px), il giocatore subito sotto il logo; se lo spazio non basta la home scorre invece di spingere il logo in alto */
+  #vHome{--logo-su:max(28px,calc(var(--st) + 8px))}
+  html.ios-installata #vHome{--logo-su:max(calc(var(--st) + 30px),88px)}
+  #menu #vHome.on{justify-content:flex-start;padding-top:var(--logo-su)}
+  #vHome .m-angolo{top:calc(var(--logo-su) - 3px)}
+  #vHome .eroe{top:calc(var(--logo-su) + 50px)}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:12px}.nazionale-card .band{width:30px;height:30px}
@@ -945,7 +953,6 @@ body.touch #qte{display:none}
   .modalita-home>.m-cta{min-height:44px;padding:5px 10px}
   .modalita-home>.m-voce{min-height:44px;padding:5px 7px}
   .home-link button{min-height:28px;padding-top:3px;padding-bottom:3px}
-  #vHome .h-versione{font-size:8px;line-height:12px}
 }
 @media (orientation:landscape) and (max-height:300px){#vHome .h-logo .logo{width:180px}}
 @media (orientation:landscape) and (max-width:720px){.modalita-home .modo-num{display:none}}
