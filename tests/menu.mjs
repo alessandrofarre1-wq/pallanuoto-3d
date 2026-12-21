@@ -62,6 +62,20 @@ for (const [tel, vp] of Object.entries(TELEFONI)) {
   await pg.tap('#elencoSq [data-sq="ESP"]'); const s2 = await pg.evaluate(() => document.querySelector('.card-sq[data-lato="0"] .cs-nome').textContent);
   await pg.tap('#elencoSq [data-sq="ITA"]');
   nota(s2 === 'Spagna', 'squadre: toccare una bandiera cambia la tua squadra');
+  // v1.52 (Ale): sezioni Nazionali, Champions League e Serie A1; nazionali e club non si incontrano
+  await pg.tap('#sezioniSq [data-sezione="a1"]');
+  const a1 = await pg.evaluate(() => ({ n: document.querySelectorAll('#elencoSq .es').length, on: document.querySelector('#sezioniSq .on')?.dataset.sezione }));
+  await pg.tap('#elencoSq [data-sq="BRE"]');
+  const clubScelti = await pg.evaluate(() => [...document.querySelectorAll('.card-sq .cs-nome')].map(e => e.textContent));
+  nota(a1.on === 'a1' && a1.n === 14, `squadre: sezione Serie A1 con ${a1.n} club`);
+  nota(clubScelti[0] === 'AN Brescia' && clubScelti[1] === 'Pro Recco', `squadre: un club contro un club (${clubScelti.join(' contro ')})`);
+  nota(await inVista(pg, '#vSquadre .m-cta'), 'squadre con le sezioni: CONTINUA visibile senza scorrere');
+  await pg.tap('#sezioniSq [data-sezione="champions"]');
+  nota(await pg.evaluate(() => document.querySelectorAll('#elencoSq .es').length) === 16, 'squadre: sezione Champions League con 16 club');
+  await foto(pg, `${tel}-2b-squadre-club`);
+  await pg.tap('#sezioniSq [data-sezione="nazionali"]'); await pg.tap('#elencoSq [data-sq="ITA"]');
+  const tornate = await pg.evaluate(() => [...document.querySelectorAll('.card-sq .cs-nome')].map(e => e.textContent));
+  nota(tornate[0] === 'Italia' && tornate[1] === 'Ungheria', `squadre: tornando alle nazionali ${tornate.join(' contro ')}`);
   // 3. impostazioni, poi indietro e avanti: le scelte restano
   await tocca('#vSquadre .m-cta');
   nota(await inVista(pg, '#goBtn'), 'impostazioni: GIOCA visibile senza scorrere');

@@ -390,10 +390,22 @@ body.touch #fps b{font-size:12px}
 .freccia.sx{left:2px} .freccia.dx{right:2px}
 .scambia{width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,#2f7ce0,#1650b0)!important;border:2px solid rgba(190,225,255,.75)!important;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 .scambia svg{width:22px;height:22px}
-.elenco-sq{display:flex;gap:6px;overflow-x:auto;padding:10px;margin:12px auto 0;max-width:640px;width:100%;scrollbar-width:none;touch-action:pan-x!important;
+/* v1.52: sezioni della partita singola (Nazionali, Champions League, Serie A1) sopra l'elenco */
+.scelta-sq{max-width:640px;width:100%;margin:12px auto 0}.sezioni-sq button{flex:1;padding:0 6px}
+.scelta-sq .elenco-sq{margin:8px 0 0}
+/* in orizzontale (schermo basso) le sezioni stanno in colonna a sinistra delle bandiere: stessa altezza di prima, Continua resta nello schermo */
+@media (orientation:landscape) and (max-height:520px){
+  .scelta-sq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-top:8px}
+  .scelta-sq .sezioni-sq{flex-direction:column}
+  .scelta-sq .sezioni-sq button{min-height:0;font-size:11px!important;padding:0 12px;text-align:left}
+  .scelta-sq .elenco-sq{margin:0}
+}
+/* v1.52: l'elenco scorre di lato ma lascia scorrere anche la pagina in verticale (prima pan-x soltanto: dal dito sulle bandiere la
+   schermata non si muoveva) */
+.elenco-sq{display:flex;gap:6px;overflow-x:auto;padding:10px;margin:8px auto 0;max-width:640px;width:100%;scrollbar-width:none;touch-action:pan-x pan-y!important;
   border-radius:18px;background:rgba(10,40,95,.7);border:1px solid rgba(150,205,255,.25)}
 .elenco-sq::-webkit-scrollbar{display:none}
-.es{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:58px;padding:7px 0 6px;border-radius:12px;border:2px solid transparent!important;font-size:12px;font-weight:700;touch-action:pan-x!important}
+.es{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:58px;padding:7px 0 6px;border-radius:12px;border:2px solid transparent!important;font-size:12px;font-weight:700;touch-action:pan-x pan-y!important}
 .es .band.tonda{width:36px;height:36px}
 .es.on{border-color:var(--h-oro)!important;background:rgba(255,201,60,.12)!important}
 .es.altra{opacity:.5}
@@ -925,6 +937,18 @@ html.ios-installata #menu .vista{height:100%}
   #menu #vHome.on{justify-content:flex-start;padding-top:var(--logo-su)}
   #vHome .m-angolo{top:calc(var(--logo-su) - 3px)}
   #vHome .eroe{top:calc(var(--logo-su) + 50px)}
+  /* v1.52: le schede «Continua» vanno su due colonne compatte (la parola CONTINUA la dice la freccia); con tre o quattro tornei
+     salvati anche i modi si abbassano, così Partita singola, i modi e Bacheca · Comandi · Informazioni restano nello schermo */
+  #continuaTornei{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #continuaTornei .continua-torneo:last-child:nth-child(odd){grid-column:1/-1}
+  #menu .continua-torneo{min-height:50px;padding:6px 8px 6px 9px;gap:8px}
+  .continua-torneo .band{width:26px;height:18px}
+  .continua-torneo .continua-parola{display:none}
+  .continua-torneo small{font-size:7px;letter-spacing:.07em}
+  .continua-torneo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .continua-torneo em{font-size:8px}
+  .continua-torneo i{font-size:18px}
+  #vHome[data-salvati="3"] .modalita-home>.m-voce,#vHome[data-salvati="4"] .modalita-home>.m-voce{min-height:64px}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:12px}.nazionale-card .band{width:30px;height:30px}

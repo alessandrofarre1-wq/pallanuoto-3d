@@ -156,7 +156,10 @@
       <button type="button" class="scambia" id="scambia" aria-label="Scambia le squadre"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="card-sq" data-lato="1"><span class="cs-lab">Avversaria</span><div class="cs-band"></div><b class="cs-nome"></b><span class="cs-rating"></span><button type="button" class="freccia sx" data-scorri="-1" aria-label="Precedente">‹</button><button type="button" class="freccia dx" data-scorri="1" aria-label="Successiva">›</button></div>
     </div>
-    <div class="elenco-sq" id="elencoSq" aria-label="Tutte le squadre"></div>
+    <div class="scelta-sq">
+    <div class="seg sezioni-sq" id="sezioniSq" role="tablist" aria-label="Sezioni delle squadre"><button type="button" role="tab" data-sezione="nazionali">Nazionali</button><button type="button" role="tab" data-sezione="champions">Champions League</button><button type="button" role="tab" data-sezione="a1">Serie A1</button></div>
+    <div class="elenco-sq" id="elencoSq" aria-label="Squadre della sezione"></div>
+    </div>
     <div class="confronto" id="confronto"></div>
     <details id="rosaBox"><summary>Formazione: i 14 della partita e tutti i disponibili</summary><div id="rosa"></div></details>
     <div class="m-fondo con-strategie"><button type="button" class="strategia-accesso" id="btStrategieSquadre"><span class="strategia-icona" aria-hidden="true">⌘</span><span><b>Strategie</b><small id="schemaSquadre">Prepara il piano partita</small></span><i aria-hidden="true">›</i></button><button type="button" class="strategia-accesso uomo-accesso" id="btUomoSquadre"><span class="strategia-icona" aria-hidden="true">6c5</span><span><b>Uomo in più</b><small id="uomoRiepSquadre">I tuoi 3 schemi</small></span><i aria-hidden="true">›</i></button><button type="button" class="m-cta corta" data-va="impostazioni"><span><b>Continua</b></span><i>›</i></button></div>
