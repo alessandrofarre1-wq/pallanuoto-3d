@@ -152,6 +152,12 @@ Prima del rigore il braccio è disteso e morbido sul pelo dell’acqua, con la m
 
 Quando si toccano più atleti, ogni giocatore può recuperare al massimo 2,4 metri di separazione per secondo. Il battitore fermato dal fischio conserva il posto. Sul contatto ordinario o sulla lotta fra boa e marcatore rimane la ripartizione dello spostamento secondo la forza.
 
+## Tiro in avanti e tiro al volo a fionda nella v1.49
+
+Richiesta di Ale: dopo il tiro il corpo non si chiude né a destra né a sinistra, al massimo va in avanti. Vale per ogni tiro verso la porta: normale, tenuta di TIRO, torsione, tiro di polso, al volo, rigore, palombella, colonnello e schizzo. Beduina, sciarpa e rovesciata, tirate di spalle, conservano il loro gesto. Dal rilascio in poi le spalle e le anche disegnate si fermano di fronte alla porta, con un margine di circa 3° (`chiusuraFrontale` e `ancheFrontali` in `grafica/tiro-plask-vista.js`). Nei tiri procedurali la torsione del busto al rilascio è quella del tiro normale, 0,035 rad (`TIRO_AVANTI` in `grafica/pose.js`). La mano che tira accompagna verso la porta e resta dal suo lato del corpo. Il giro di tutto il giocatore verso la palla, quando il gesto è finito (0,37 s dopo il rilascio), resta una regola di gioco e va verso l’apertura. A fine rigore la posa registrata non riaffiora più se chi tira aveva già tirato in azione.
+
+Nel tiro al volo dal perimetro (`TIRO_FIONDA`) la mano va incontro al pallone come nella v1.43. Al contatto continua indietro con la palla per tutta la carica del gioco: il braccio ruota fino a 0,62 rad attorno all’asse delle spalle e la spalla che tira arretra di 0,30 rad, solo verso l’apertura. Così la mano arriva a circa 46 cm dietro la linea delle spalle, contro i 22 della carica registrata. Dal culmine il braccio torna in avanti senza fermarsi e a metà frusta è di nuovo sulla posa registrata. Tempi del gioco, punto di rilascio e partita restano quelli di prima. `npm run tiro-avanti` misura i 24 tiri dopo il rilascio e i quattro tiri al volo ricevuti da un passaggio.
+
 ## Mani del portiere nella v1.43
 
 Su un tiro angolato parte il braccio del lato letto dal portiere. La spinta delle gambe porta il palmo verso il tiro alto o basso e il braccio opposto cerca appoggio. Sul tiro centrale alto il gesto sale sopra la calotta. Solo una traiettoria che permette una chiusura centrale controllabile porta entrambe le mani sullo stesso pallone. Dopo la presa la mano di aiuto si libera gradualmente, così il portiere può rilanciare.

@@ -50,7 +50,7 @@ try{
   const page=await context.newPage(),errori=[];
   page.on('pageerror',e=>{errori.push(e.message);console.error(e.stack);});
   const foto=async nome=>{ if(!out) return; const d=await page.evaluate(()=>{const H=window.__pallanuoto;H.__ridisegna();return H.renderer.domElement.toDataURL('image/png');}); fs.writeFileSync(`${out}/${nome}.png`,Buffer.from(d.split(',')[1],'base64')); };
-  await page.goto(server.resolvedUrls.local[0]);
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   const iniziale=await page.evaluate(()=>window.__leggi());
   assert.equal(iniziale.attuale,'mare','all’avvio la piscina di sempre');
@@ -102,7 +102,7 @@ try{
   assert.deepEqual(secondo,primo,`due giri dei sei impianti: memoria ferma (${JSON.stringify(primo)})`);
 
   // ---------- competizione: piscina della squadra di casa, tendina bloccata ----------
-  await page.goto(server.resolvedUrls.local[0]);
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});   // sul server di GitHub il «load» dopo sei impianti superava i 30 s
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   await page.locator('#vHome [data-va="club"]').click();
   await page.locator('#vClub [data-competizione="a1"]').click();
