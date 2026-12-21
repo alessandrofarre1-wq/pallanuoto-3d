@@ -697,6 +697,9 @@ body.touch #qte{display:none}
    schermate restano nell'area visibile (100dvh); così in fondo non compare una fascia di un altro colore e nulla finisce sotto le barre */
 #menu{bottom:auto;height:100%;height:max(100%,100lvh)}
 #menu .vista{bottom:auto;height:100%;height:100dvh}
+/* v1.51: aperto dalla schermata Home di iPhone non ci sono barre del browser, ma 100dvh esclude la fascia dell'orologio (difetto di
+   Safari): la schermata restava 59 px più corta dello schermo e la home in verticale, troppo alta, spingeva il logo sotto l'orologio */
+html.ios-installata #menu .vista{height:100%}
 /* in orizzontale il giocatore arriva fino al bordo basso e sfuma, senza taglio dritto */
 #vHome .eroe{margin-bottom:calc(-1 * max(18px,var(--sb)))}
 #vHome .eroe img{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
@@ -917,6 +920,13 @@ body.touch #qte{display:none}
   .modalita-home>.m-voce b{font-size:18px}.modalita-home>.m-voce small{font-size:8px}
   .home-link button{font-size:10px!important}
   #vHome .h-versione{align-self:flex-start;z-index:3}
+  /* v1.51: il logo parte sempre sotto la fascia dell'orologio (dalla schermata Home iPhone sfoca anche un tratto più in basso, quindi
+     almeno 80 px), il giocatore subito sotto il logo; se lo spazio non basta la home scorre invece di spingere il logo in alto */
+  #vHome{--logo-su:max(20px,var(--st))}
+  html.ios-installata #vHome{--logo-su:max(calc(var(--st) + 22px),80px)}
+  #menu #vHome.on{justify-content:flex-start;padding-top:var(--logo-su)}
+  #vHome .m-angolo{top:calc(var(--logo-su) - 3px)}
+  #vHome .eroe{top:calc(var(--logo-su) + 50px)}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:12px}.nazionale-card .band{width:30px;height:30px}

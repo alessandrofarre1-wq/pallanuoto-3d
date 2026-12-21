@@ -3,6 +3,11 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Home in verticale dalla schermata Home v1.51
+
+- Aperto dall'icona della schermata Home di iPhone (classe `ios-installata`), Safari dà a `100dvh` l'altezza dello schermo meno la fascia dell'orologio (59 px su iPhone 14 Pro): le schermate del menu ora usano tutto lo schermo (`height:100%`). Prima la home in verticale risultava più alta della schermata, il contenuto si spingeva in alto e il logo finiva sotto l'orologio, dove iOS sfoca, con un vuoto in fondo (foto di Ale su iPhone 14 Pro).
+- In verticale il logo parte da `--logo-su`: almeno 20 px o il margine sicuro, e dalla schermata Home il margine più 22 px, almeno 80 px. Il giocatore parte 50 px sotto, il pulsante delle opzioni è allineato al logo; se lo spazio non basta la home scorre invece di spingere il logo in alto. Il sopratitolo è «SCEGLI LA SQUADRA.», valido anche per club e carriera. Prova: `tests/home-v044.mjs`, caso «dalla schermata Home».
+
 ## Icona app v1.10 — illustrazione scelta da Ale
 
 - Base main e9458b0/PR92, package1.10.0. Nuova icona con pallanuotista, impugnatura corretta sulla foto di Ale e titolo WATERPOLO7, dall'ultima proposta scelta per l'integrazione. Sorgente PNG conservata in dati-sorgente/icone; nessuna nuova generazione. [Rapporto](docs/versioni/v110-icona-app.md).

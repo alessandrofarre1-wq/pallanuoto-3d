@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.51 — Home in verticale dalla schermata Home](versioni/v151-home-verticale.md).
 - [v1.50 — Fallo in attacco, cambi volanti e rimessa laterale](versioni/v150-fallo-cambi-rimessa.md).
 - [v1.49 — Tiro in avanti e tiro al volo a fionda](versioni/v149-tiro-avanti.md).
 - [v1.48 — Carriera nel club con il calendario dell’anno](versioni/v148-carriera-club.md).

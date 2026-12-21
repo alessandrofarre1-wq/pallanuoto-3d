@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.51](docs/versioni/v151-home-verticale.md) la home in verticale aperta dalla schermata Home di iPhone usa tutto lo schermo (Safari toglieva a `100dvh` la fascia dell’orologio) e il logo parte almeno 80 px sotto il bordo, fuori dalla zona che iOS sfoca. Il giocatore sta subito sotto il logo; il sopratitolo è «SCEGLI LA SQUADRA.» (`stile.css`, `html.ios-installata`).
+
 Nella [v1.50](docs/versioni/v150-fallo-cambi-rimessa.md) cambiano tre riprese del gioco, al posto delle regole della v1.43. Sul fallo in attacco chi ha la palla la lascia; il difensore più vicino la raccoglie e la passa a chi ha subito il fallo o al portiere, che batte. Nel cambio volante la riserva entra in acqua dietro la propria linea di porta e il cinque, fuori dall’acqua, avviene fra la linea di porta e la metà vasca nel punto che porta prima il giocatore fresco nell’azione (`scegliZonaCambio`). Sulla palla fuori di lato chi batte è già nel punto di uscita (o il portiere, se è dietro) e la panchina gli passa la palla: 1,3 s invece di 3,5-5,4 (`RIMESSA`, `rimessa-laterale.js`, `restituzione-controfallo.js`, `corsia-cambi.js`).
 
 Nella [v1.49](docs/versioni/v149-tiro-avanti.md) dopo il rilascio il corpo va solo in avanti: in nessun tiro, torsione compresa, spalle e anche girano verso il braccio libero, e la mano resta dal suo lato. Nel tiro al volo, dopo la presa, la mano continua indietro con la palla fino a 46 cm dietro le spalle e scarica senza pause, come una fionda. È corretto anche uno scatto del busto a fine rigore. Solo disegno (`TIRO_AVANTI` in `grafica/pose.js`, `TIRO_FIONDA` in `grafica/tiro-plask-vista.js`, `npm run tiro-avanti`).
@@ -94,7 +96,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni; Squadre → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
-- App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline;
+- App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home
+  in verticale usa tutto lo schermo con il logo sotto l’orologio (v1.51);
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio

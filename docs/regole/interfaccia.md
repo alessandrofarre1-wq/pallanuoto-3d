@@ -5,7 +5,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## Piattaforma, schermo, interfaccia
 - Browser, grafica 3D solo Cartoon, avversario il computer, stile simulazione. Partita solo in orizzontale (in verticale «Ruota il
-  dispositivo», gioco fermo); il menu si usa anche in verticale. Margini sicuri per notch e barre di Safari.
+  dispositivo», gioco fermo); il menu si usa anche in verticale. Margini sicuri per notch e barre di Safari. Dalla v1.51 in verticale il
+  logo sta sotto la fascia dell'orologio anche aperto dalla schermata Home (`docs/regole/app.md`).
 - In Opzioni, dalla home o dalla pausa, si sceglie TV, Arena, Dietro la porta o Regia dinamica. La scelta si conserva sul dispositivo. TV è la visuale iniziale, il ritmo resta unico (SPEED 1). Eccezione v1.18 (spunto H): nel rigore con la squadra di Ale la camera passa con un taglio netto dietro il tiratore, con la porta al centro (`RIGORE_VISTA` in `grafica/render.js`: 9 m, 1,45 m d'altezza, campo visivo 22°), e torna con un taglio alla visuale scelta appena parte il tiro; mirino bianco sulla porta (più trasparente quando è largo), freccia e segno del passaggio nascosti.
 - Opzioni → Qualità grafica permette di scegliere Automatica, Fluida, Bilanciata oppure Alta dalla home e dalla pausa. Automatica mostra anche il livello attivo. La preferenza si salva sul dispositivo.
 - HUD: tabellone in alto a sinistra con gli espulsi (nome e tempo) sotto; giocatore, schemi e cambi a destra; pannello del

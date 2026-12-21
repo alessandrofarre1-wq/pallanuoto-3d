@@ -59,6 +59,23 @@ try{
       if(FOTO&&sl===0&&sr===0&&st===0&&sb===0&&height>320) await page.screenshot({path:path.join(fotoDir,`v044-home-${width}x${height}.png`),timeout:120000});
     }
   }
+  // v1.51: aperto dalla schermata Home di iPhone 14 Pro (fascia dell'orologio 59 px). Safari dà a 100dvh 59 px in meno: la home
+  // non deve spingere il logo sotto l'orologio, che iOS sfoca, né lasciare un vuoto in fondo.
+  {
+    const page=touchPage;await page.setViewportSize({width:393,height:852});
+    const stile=await page.addStyleTag({content:'#menu .vista{height:793px}'});
+    await page.evaluate(()=>{const d=document.documentElement;d.classList.add('ios-installata');d.style.setProperty('--st','59px');d.style.setProperty('--sb','34px');});
+    const m=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();
+      return {vista:r('#vHome').height,logo:r('#vHome .h-logo'),eroe:r('#vHome .eroe'),titolo:r('#vHome .home-titolo'),versione:r('#vHome .h-versione'),alto:innerHeight};});
+    assert.ok(Math.abs(m.vista-m.alto)<1,'dalla Home: la schermata occupa tutto lo schermo '+JSON.stringify([m.vista,m.alto]));
+    assert.ok(m.logo.top>=80,'dalla Home: logo sotto la fascia dell’orologio '+m.logo.top);
+    assert.ok(m.eroe.top>=m.logo.bottom&&m.eroe.top-m.logo.bottom<20,'dalla Home: giocatore subito sotto il logo '+JSON.stringify([m.logo.bottom,m.eroe.top]));
+    assert.ok(m.titolo.top>m.eroe.top+m.eroe.height*.5,'dalla Home: il titolo non copre viso e palla '+JSON.stringify([m.eroe.top,m.titolo.top]));
+    assert.ok(m.versione.bottom<=m.alto&&m.versione.bottom>m.alto-40,'dalla Home: niente vuoto in fondo '+m.versione.bottom);
+    await page.evaluate(()=>{const d=document.documentElement;d.classList.remove('ios-installata');for(const k of ['--st','--sb'])d.style.removeProperty(k);});
+    await stile.evaluate(e=>e.remove());
+    console.log('PASS home dalla schermata Home 393×852 · fascia 59');
+  }
   // v1.13: schede Telefono, Tastiera e Controller con testi brevi; i dettagli in un riquadro che si apre con «i»
   await touchPage.locator('#vHome [data-va="comandi"]').click();
   assert.equal(await touchPage.locator('#vComandi').getAttribute('data-modo'),'touch','touch: si apre la scheda Telefono');
