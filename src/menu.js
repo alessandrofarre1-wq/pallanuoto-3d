@@ -10,7 +10,7 @@ import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './cos
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita, qualitaVisiva } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
-import { RUOLI, CHIAVE, STAT_NOMI, candidati, convocati, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
+import { RUOLI, CHIAVE, STAT_NOMI, candidati, club, convocati, eClub, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
@@ -54,6 +54,7 @@ export function vai(v,senzaStoria){
   if(v==='torneo') disegnaTorneo();
   if(v==='carriera') disegnaCarriera();
   if(v==='impostazioni') aggiornaPiscina();
+  if(v==='squadre') apriSezioneSquadre();
   if(v==='convocazione') disegnaConvocazione();
   if(v==='bacheca') disegnaBacheca();
   if(v==='tattiche') disegnaTattiche();
@@ -190,19 +191,36 @@ function disegnaRosa(){
   $('fmRipristina').onclick=()=>{ delete formazioni[t.codice]; salva('pallanuoto-formazione3-'+t.codice,''); salvaLista(t.codice,null); postoScelto=null; riservaScelta=null; ridisegna(); };
 }
 // formazioni e liste ricordate dalle volte precedenti (v0.86: per id; la vecchia chiave per numero non vale più)
-for(const q of squadre){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
+// v1.52: anche i club, ora scelti nella partita singola
+for(const q of [...squadre,...club]){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
   const l=leggi('pallanuoto-lista-'+q.codice); if(l) liste[q.codice]=l.split(','); }
 const sq=c=>squadra(c);      // v1.46: nazionali e club
 export function scegliSquadre(a,b){
   if(a===b) b=squadre.find(q=>q.codice!==a).codice;
   scelta[0]=a; scelta[1]=b; applicaSquadre(a,b); aggiornaTabellone(); disegnaRosa(); disegnaSquadre();
+  if(eClub(a)===eClub(b)) ultimaCoppia[eClub(a)?'club':'nazionali']=[a,b];
   salva('pallanuoto-squadre',a+','+b);
 }
+// v1.52 (Ale): la partita singola ha tre sezioni, Nazionali, Champions League e Serie A1; l'elenco mostra quella scelta e resta
+// tale passando da una squadra all'altra. Nazionali e club non si incontrano: scegliendo un club contro una nazionale (o il
+// contrario) anche l'altra squadra cambia: torna l'ultima scelta di quel tipo o, la prima volta, la prima squadra della sezione.
+const SEZIONI_SQ={ nazionali:()=>squadre.map(q=>q.codice), champions:()=>COMPETIZIONI.champions.codici, a1:()=>COMPETIZIONI.a1.codici };
+let sezioneSq='nazionali';
+const ultimaCoppia={ nazionali:null, club:null };
+const codiciSezione=k=>SEZIONI_SQ[k]().filter(c=>sq(c));
+const sezioneDi=(codice,preferita=sezioneSq)=>codiciSezione(preferita).includes(codice)?preferita
+  :Object.keys(SEZIONI_SQ).find(k=>codiciSezione(k).includes(codice))||'nazionali';
+function apriSezioneSquadre(){ sezioneSq=sezioneDi(scelta[lato]); disegnaSquadre(); }
 // scegliere per un lato la squadra già presa dall'altro scambia le due
 function metti(l,codice){
   if(!(game.state==='menu'||game.state==='over')) return;
-  if(codice===scelta[1-l]) scegliSquadre(scelta[1],scelta[0]);      // già presa dall'altra parte: si scambiano
-  else scegliSquadre(l===0?codice:scelta[0],l===1?codice:scelta[1]);
+  if(codice===scelta[1-l]) return scegliSquadre(scelta[1],scelta[0]);      // già presa dall'altra parte: si scambiano
+  let altra=scelta[1-l];
+  if(eClub(codice)!==eClub(altra)){
+    const prima=ultimaCoppia[eClub(codice)?'club':'nazionali']?.[1-l];
+    altra=prima&&prima!==codice&&sq(prima)?prima:codiciSezione(sezioneDi(codice)).find(c=>c!==codice);
+  }
+  scegliSquadre(l===0?codice:altra,l===1?codice:altra);
 }
 function disegnaSquadre(){
   document.querySelectorAll('.card-sq').forEach(c=>{
@@ -218,17 +236,20 @@ function disegnaSquadre(){
   // la barra allarga lo scarto (le valutazioni dei giocatori stanno tra 60 e 90): 1 punto di differenza = 4% della barra
   $('confronto').innerHTML=`<span class="cf-sig">${a.codice}</span><div class="cf-barra"><i style="width:${Math.max(8,Math.min(92,50+d*4))}%"></i></div><span class="cf-sig">${b.codice}</span>`+
     `<span class="cf-testo">${Math.abs(d)<=1?'Partita equilibrata':(d>0?a.nome:b.nome)+' favorita'+(Math.abs(d)>=6?' di molto':'')}</span>`;
-  $('elencoSq').innerHTML=squadre.map(q=>`<button type="button" class="es${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}">${bandiera(q.codice,'band',true)}<span>${q.codice}</span></button>`).join('');
+  $('sezioniSq').querySelectorAll('[data-sezione]').forEach(b=>{ const on=b.dataset.sezione===sezioneSq; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
+  $('elencoSq').innerHTML=codiciSezione(sezioneSq).map(sq).map(q=>`<button type="button" class="es${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}" title="${q.nome}">${bandiera(q.codice,'band',true)}<span>${q.codice}</span></button>`).join('');
 }
 document.querySelectorAll('.card-sq').forEach(c=>{
   c.addEventListener('click',e=>{ const l=+c.dataset.lato;
     const f=e.target.closest('[data-scorri]');
-    if(f){ const i=squadre.findIndex(q=>q.codice===scelta[l]); let j=(i+(+f.dataset.scorri)+squadre.length)%squadre.length;
-      if(squadre[j].codice===scelta[1-l]) j=(j+(+f.dataset.scorri)+squadre.length)%squadre.length;
-      lato=l; metti(l,squadre[j].codice); return; }
+    // le frecce scorrono la sezione della squadra di quel lato
+    if(f){ const L=codiciSezione(sezioneDi(scelta[l])), n=L.length, i=L.indexOf(scelta[l]); let j=(i+(+f.dataset.scorri)+n)%n;
+      if(L[j]===scelta[1-l]) j=(j+(+f.dataset.scorri)+n)%n;
+      lato=l; metti(l,L[j]); return; }
     lato=l; disegnaSquadre(); });
 });
 $('elencoSq').addEventListener('click',e=>{ const b=e.target.closest('[data-sq]'); if(b) metti(lato,b.dataset.sq); });
+$('sezioniSq').addEventListener('click',e=>{ const b=e.target.closest('[data-sezione]'); if(!b) return; sezioneSq=b.dataset.sezione; disegnaSquadre(); $('elencoSq').scrollLeft=0; });
 $('scambia').onclick=()=>{ if(game.state==='menu'||game.state==='over') scegliSquadre(scelta[1],scelta[0]); };
 { let a='ITA', b='HUN'; const v=(leggi('pallanuoto-squadre')||'').split(','); if(v.length===2&&sq(v[0])&&sq(v[1])) [a,b]=v; scegliSquadre(a,b); }
 
@@ -260,9 +281,12 @@ function coppa(tipo,medaglia='oro'){
   return `<svg class="trofeo-svg ${tipo}" viewBox="0 0 120 150" role="img" aria-label="Coppa ${COMPETIZIONI[tipo].nome}"><defs><linearGradient id="${gradiente}" x2="1" y2=".6"><stop stop-color="#fff4c1"/><stop offset=".45" stop-color="${colore}"/><stop offset="1" stop-color="#a66c23"/></linearGradient></defs><g fill="url(#${gradiente})" stroke="${colore}" stroke-width="2">${tipo==='mondiali'?'<circle cx="60" cy="35" r="25"/><path d="M37 67q23-18 46 0l-11 39H48z"/><path d="M32 30q28 15 56 0M37 48q23-14 46 0" fill="none"/><path d="M60 10q-17 25 0 50q17-25 0-50" fill="none"/>':'<path d="M38 19h44l-6 44q-2 16-16 23q-14-7-16-23z"/><path d="M39 28H23q-4 37 25 39M81 28h16q4 37-25 39" fill="none" stroke-width="7"/><path d="M54 83h12v24H54z"/>'}<path d="M45 108h30l8 14H37z"/><path d="M31 126h58v12H31z"/></g><path d="M40 91q10-9 20 0t20 0" stroke="#59e3e2" stroke-width="4" fill="none"/></svg>`;
 }
 function disegnaHome(){
-  $('continuaTornei').innerHTML=Object.values(campagne).filter(t=>!finito(t)).map(t=>{
+  const salvate=Object.values(campagne).filter(t=>!finito(t));
+  // v1.52: in verticale, con tre o quattro tornei salvati, la home si compatta (stile.css) per restare nello schermo
+  $('vHome').dataset.salvati=String(salvate.length);
+  $('continuaTornei').innerHTML=salvate.map(t=>{
     const m=t.partite.find(p=>p.golCasa==null&&(p.casa===t.nazionale||p.ospite===t.nazionale));
-    return `<button type="button" class="continua-torneo" data-continua="${t.tipo}"><span>${bandiera(t.nazionale)}</span><span><small>CONTINUA ${COMPETIZIONI[t.tipo].nome.toUpperCase()}</small><b>${nome(t.nazionale)}</b><em>${faseNome(t.fase)}${m?` · ${nome(m.casa===t.nazionale?m.ospite:m.casa)}`:''}</em></span><i>›</i></button>`;
+    return `<button type="button" class="continua-torneo" data-continua="${t.tipo}"><span>${bandiera(t.nazionale)}</span><span><small><span class="continua-parola">CONTINUA </span>${COMPETIZIONI[t.tipo].nome.toUpperCase()}</small><b>${nome(t.nazionale)}</b><em>${faseNome(t.fase)}${m?` · ${nome(m.casa===t.nazionale?m.ospite:m.casa)}`:''}</em></span><i>›</i></button>`;
   }).join('');
   $('numeroTrofei').textContent=bacheca.filter(t=>t.medaglia).length;
 }

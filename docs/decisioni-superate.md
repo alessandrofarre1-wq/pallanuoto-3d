@@ -1,3 +1,13 @@
+## v1.52 — Piscina ridisegnata dietro il menu, striscia solo di lato, schede «Continua» a tutta riga e partita singola fra nazionali
+
+Dietro il menu la piscina si ridisegnava a ogni fotogramma («lì si continua a disegnare la piscina dietro il menu», `main.js`), anche se il fondo del menu la copre del tutto. Ora nella home e nella pausa si disegna all’apertura e quando cambiano qualità, risoluzione, piscina o misure dello schermo; con la regia del gol ancora a schermo si continua a disegnare.
+
+La striscia delle squadre (`.elenco-sq`, `.es`) aveva `touch-action:pan-x`: dal dito sulle bandiere la schermata non scorreva in verticale. Ora `pan-x pan-y`.
+
+In verticale le schede «Continua» erano a tutta riga, una sotto l’altra (64 px ciascuna): con quattro tornei la home superava lo schermo. Ora sono su due colonne compatte senza la parola CONTINUA, e con tre o quattro tornei i modi scendono da 72 a 64 px.
+
+La partita singola mostrava solo le 24 nazionali (dalla v0.44). Ora ha le sezioni Nazionali, Champions League e Serie A1; le frecce scorrono la sezione della squadra; scegliendo un club contro una nazionale cambia anche l’altra squadra.
+
 ## v1.51 — Home in verticale spinta in alto e «Scegli la nazionale»
 
 In verticale la home allineava il contenuto in basso (`justify-content:flex-end`) con il logo a `max(20px, margine sicuro)` e il giocatore a `max(128px, margine + 114px)`; le schermate del menu erano alte `100dvh`. Aperto dalla schermata Home di iPhone, Safari toglie a `100dvh` la fascia dell’orologio: la home risultava più alta della schermata e il logo saliva sotto l’orologio (39 px dal bordo su iPhone 14 Pro, sfocato da iOS), con un vuoto in fondo. Ora dalla schermata Home le schermate usano tutto lo schermo, il contenuto parte dall’alto, il logo da almeno 80 px e il giocatore subito sotto. Il sopratitolo della home «SCEGLI LA NAZIONALE.» (dalla v0.44, quando c’erano solo nazionali) diventa «SCEGLI LA SQUADRA.». La riga «Prototipo v1.xx» in fondo alla home passa in fondo a Informazioni (idea di Ale); la prova della home controlla i collegamenti in fondo invece della versione.

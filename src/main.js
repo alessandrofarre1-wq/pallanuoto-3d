@@ -61,6 +61,10 @@ document.addEventListener('visibilitychange',()=>{ qualitaVisiva.reset(); last=p
 // solo appena si gira il telefono
 // (il menu invece si usa anche in verticale: lì si continua a disegnare la piscina dietro il menu)
 const verticale=()=>innerHeight>innerWidth, menuEl=document.getElementById('menu');
+// v1.52: il menu ha un fondo opaco; nella home e nella pausa la piscina dietro si disegna solo all'apertura e quando cambiano qualità,
+// risoluzione, piscina o misure dello schermo. Ridisegnarla a ogni fotogramma non si vedeva e sul telefono rubava tempo allo
+// scorrimento delle schermate.
+let firmaDietroMenu='';
 function loop(now){
   const frameMs=now-last;
   const raw=Math.min(0.1,frameMs/1000); last=now;
@@ -85,7 +89,12 @@ function loop(now){
   const nuovoDpr = qualitaVisiva.aggiorna(frameMs, campiona, dpr, giocoFermo);
   if(nuovoDpr!==dpr){ setDpr(nuovoDpr); renderer.setPixelRatio(dpr); }
   cronaca.tick(dt);
-  render(dt,now);
+  // con la regia del gol ancora a schermo si disegna: è render a chiuderla quando si apre la pausa
+  // (menu davvero a schermo: le prove che lo nascondono con uno stile continuano a disegnare)
+  const dietroMenu=!inPartita&&(game.state==='menu'||game.state==='paused')&&!document.body.classList.contains('replay')&&menuEl.getClientRects().length>0;
+  const firma=dietroMenu?`${qualitaVisiva.livello}|${dpr}|${impiantoAttuale()}|${innerWidth}x${innerHeight}`:'';
+  if(!dietroMenu||firma!==firmaDietroMenu) render(dt,now);
+  firmaDietroMenu=firma;
   aggiornaDiagnosi(raw);
   // Le notifiche evitano porte e palla usando la camera del fotogramma corrente.
   hudT+=raw; if(hudT>0.05){ hudT=0; updateHUD(); }
