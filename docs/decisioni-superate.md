@@ -1,3 +1,11 @@
+## v1.56 — Ritmo a tempo vero, controfallo uguale al fallo semplice, tasti sotto la fascia sfocata
+
+Dalla v0.38 il ritmo era unico e pari al tempo vero (`SPEED=1`). Su richiesta di Ale («il ritmo e la velocità del gioco mi sembrano troppo bassi», tiro e finte compresi) resta unico ma vale 1,3 secondi di gioco per secondo vero. Esultanza e replay restano al tempo vero. Le notifiche e i tocchi dello SPRINT si contano in secondi veri. Per lasciare al dito lo stesso tempo, `ALZA_TIRA.tenuta` passa da 1,15 a 1,5 s di gioco e `RIGORE_TIRO.fermo` da 0,5 a 0,65. Le prove che contano i fotogrammi (finte, tiro, rigore, telecronaca) usano il passo di prima con `window.__ritmo=1` e le stesse soglie; `regia-tiro` e `nuoto` ora si aspettano 1,3.
+
+Il controfallo aveva lo stesso fischio e la stessa notifica neutra del fallo semplice, con il titolo «Fallo in attacco», «Simulazione» o «Controfallo», e spariva dopo 1,7 s. Ora ha sempre il titolo «Controfallo», due fischi, il riquadro rosso con il motivo e la squadra che batte fino alla ripresa, e due segni sul campo. Nel registro e nella telecronaca i titoli non cambiano.
+
+Nell’app della schermata Home solo la home partiva sotto la fascia che iPhone sfoca (88 px, v1.51). Le altre schermate partivano da 59 px, con la freccia per tornare indietro dentro la sfocatura. Ora la regola vale per tutte.
+
 ## v1.55 — Panchina nel replay solo nel finale punto a punto
 
 Dalla v1.42 il taglio sulle riserve chiudeva il replay solo sul pareggio o sul +1 negli ultimi 30 s del quarto tempo. Su proposta di Ale («a volte può essere una variazione») compare anche negli altri gol, circa uno su tre, con l’esultanza piena delle riserve. Nel finale punto a punto resta sempre.

@@ -22,6 +22,7 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
   const pg = await ctx.newPage();
   pg.on('pageerror', e => errori.push(e.message));
   await pg.addInitScript(() => {
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let a = 11; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     let now = 0; performance.now = () => now; window.requestAnimationFrame = cb => { window.__raf = cb; return 1; };
     window.__salta = (n, osserva = () => {}) => { const R = window.__pallanuoto.renderer, d = R.render; R.render = osserva; for (let i = 0; i < n; i++) { now += 1000 / 60; window.__raf(now); } R.render = d; };

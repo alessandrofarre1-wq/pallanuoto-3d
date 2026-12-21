@@ -19,6 +19,7 @@ try{
   page.on('pageerror',e=>errori.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errori.push(m.text());});
   await page.addInitScript(()=>{
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let seed=71;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
     window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
   });

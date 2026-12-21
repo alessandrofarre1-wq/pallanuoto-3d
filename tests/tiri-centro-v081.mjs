@@ -91,6 +91,8 @@ prova(decide.every(e => e.gesto === 'beduina' || e.gesto === 'sciarpa'), `il cen
 const chiara = (o) => pg.evaluate(o => {
   const H = window.__pallanuoto, P = H.prova, T = H.teams[1], O = H.teams[0], gx = 12.5 * T.dir, s = T.dir;
   Object.assign(H.game, { state: 'play', after: null, penalty: null, shot: 25, possTeam: T });
+  // attacco schierato: niente controfuga rimasta dall'azione di prima (lì restano finta, schizzo e colonnello)
+  T.contro = null; O.contro = null;
   H.fight.active = false;
   for (const q of H.allPlayers) Object.assign(q, { act: null, excluded: false, uscendo: false, stunUntil: 0, pressatoUntil: 0, pressatoDa: null, turnedUntil: 0, girata: null, freeThrow: false, cut: null, qte: null, qteDopo: 0, vx: 0, vz: 0, stamina: 1, motivoTiro: null });
   const boa = P.centroAttacco(T), p = T.players.find(q => !q.isGK && q !== boa);

@@ -22,6 +22,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const pg = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errori = []; pg.on('pageerror', e => errori.push(e.message));
 await pg.addInitScript(() => {
+  window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
   // caso del gioco ripetibile; window.__rndFisso lo fissa per una sola decisione (la quota della finta nella carica, il portiere)
   let a = 47; const seme = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   window.__rnd = () => window.__rndFisso ?? seme();

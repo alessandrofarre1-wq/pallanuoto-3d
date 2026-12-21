@@ -22,6 +22,7 @@ try{
     if(m.type()==='error'&&!m.text().startsWith('Ignored attempt to cancel a touchcancel event with cancelable=false'))errori.push(m.text());
   });
   await page.addInitScript(()=>{
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let ora=0,seme=97;
     window.__seme=()=>{seme=97;};
     window.__rnd=()=>{seme=(Math.imul(seme,1664525)+1013904223)>>>0;return(seme+.5)/4294967296;};

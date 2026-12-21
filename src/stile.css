@@ -171,6 +171,11 @@ html.ios-installata #menu{--sb:0px}
   html.ios-installata #menu{--sb:var(--fondo)}
   html.ios-installata #menu .vista:not(#vHome,#vCerimonia){--st:0px;top:var(--zona-su);height:calc(100dvh - var(--zona-su))}
   html.ios-installata #menu .salta-cerimonia{top:var(--zona-su)}
+  /* la fascia in alto toglie spazio: margini più stretti, così nella scelta delle squadre CONTINUA resta in vista anche con caratteri larghi */
+  html.ios-installata #menu .vista>.m-testa{margin-bottom:6px}
+  html.ios-installata #vSquadre>.passi{margin-bottom:8px}
+  html.ios-installata #vSquadre #rosaBox{margin-top:2px}
+  html.ios-installata #vSquadre #rosaBox summary{padding:4px;font-size:12px}
 }
 /* v1.54: dalla schermata Home iOS apre la pagina più corta dello schermo della fascia dell'orologio (793 px su 852) e la allunga a tutto
    schermo solo se la pagina è alta almeno quanto lo schermo: la radice chiede l'altezza intera (al massimo 100lvh, lo schermo). In

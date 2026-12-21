@@ -16,6 +16,7 @@ try{
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
   const errori=[];page.on('pageerror',e=>errori.push(e.message));
   await page.addInitScript(()=>{
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let seme=75,ora=0;
     window.__rafNativo=window.requestAnimationFrame.bind(window);
     window.__rnd=()=>{seme=(Math.imul(seme,1664525)+1013904223)>>>0;return(seme+.5)/4294967296;};
