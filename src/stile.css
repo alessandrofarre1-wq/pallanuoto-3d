@@ -149,6 +149,26 @@ body.touch #tLog{right:calc(52px + var(--sr))}
 /* app aggiunta alla Home (iOS 26): sotto la pagina c'è già la striscia della linea Home che WebKit non lascia disegnare; aggiungere
    anche il margine sicuro raddoppiava il vuoto in fondo e faceva sembrare il menu spostato in alto */
 html.ios-installata #menu{--sb:0px}
+/* v1.54: dalla schermata Home iOS apre la pagina più corta dello schermo della fascia dell'orologio (793 px su 852) e la allunga a tutto
+   schermo solo se la pagina è alta almeno quanto lo schermo: la radice chiede l'altezza intera (al massimo 100lvh, lo schermo). In
+   orizzontale e su Android il margine in alto è 0 e la regola non cambia nulla */
+@media (display-mode:standalone),(display-mode:fullscreen){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+html.ios-installata{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+/* v1.54: prova del tocco (prova-tocco.js, Opzioni): linee ogni 50 px, croce gialla dove arriva il dito, misure dello schermo */
+#provaTocco{position:fixed;inset:0;z-index:80;color:#fff;touch-action:none;overflow:hidden;background:#07131df2}
+#provaTocco[hidden],#provaTocco [hidden]{display:none}
+#provaTocco .pt-righe{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(87,226,223,.85) 0 2px,transparent 2px 100px),repeating-linear-gradient(180deg,rgba(87,226,223,.35) 0 1px,transparent 1px 50px)}
+#provaTocco .pt-quota{position:absolute;left:calc(6px + var(--sl));transform:translateY(-100%);font:600 10px/1 ui-monospace,monospace;color:#57e2dfbb}
+#provaTocco .pt-quota.forte{font-size:13px;font-weight:800;color:#57e2df}
+#provaTocco .pt-croce{position:absolute;inset:0;pointer-events:none}
+#provaTocco .pt-croce i{position:absolute;left:0;right:0;top:var(--y);height:2px;margin-top:-1px;background:#ffcc33}
+#provaTocco .pt-croce b{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#ffcc33}
+#provaTocco .pt-croce::after{content:'';position:absolute;left:var(--x);top:var(--y);width:44px;height:44px;margin:-22px 0 0 -22px;border:2px solid #ffcc33;border-radius:50%}
+#provaTocco .pt-testo{position:absolute;left:calc(16px + var(--sl));right:calc(16px + var(--sr));top:max(18%,calc(var(--st) + 60px));pointer-events:none;padding:10px 12px;border-radius:6px;background:#07131dd9;border:1px solid rgba(185,218,229,.17)}
+#provaTocco .pt-testo p{font-size:13px;font-weight:700;margin-bottom:6px}
+#provaTocco .pt-misure{font:600 12px/1.45 ui-monospace,monospace;white-space:pre-wrap;color:#cce0e8}
+#provaTocco .pt-chiudi{position:absolute;left:calc(16px + var(--sl));right:calc(16px + var(--sr));top:60%;min-height:110px;border:0;border-radius:6px;background:#57e2df;color:#06202b;font:800 18px system-ui,-apple-system,sans-serif}
+@media (orientation:landscape) and (max-height:520px){#provaTocco .pt-testo{top:12px;right:50%}#provaTocco .pt-chiudi{top:auto;bottom:calc(12px + var(--sb));left:52%;min-height:90px}}
 /* con il menu aperto l'interfaccia di gioco non si vede (si intravede solo la piscina) */
 body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#emergenzaBoa,#player,#cronaca,#tLog,#tCambi,#cambiBox,#touch,#fight){visibility:hidden}
 /* solo durante la partita: il menu si usa anche in verticale */
