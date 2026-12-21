@@ -59,37 +59,48 @@ try{
       if(FOTO&&sl===0&&sr===0&&st===0&&sb===0&&height>320) await page.screenshot({path:path.join(fotoDir,`v044-home-${width}x${height}.png`),timeout:120000});
     }
   }
-  // v1.51: aperto dalla schermata Home di iPhone 14 Pro (fascia dell'orologio 59 px). Safari dà a 100dvh 59 px in meno: la home
-  // non deve spingere il logo sotto l'orologio, che iOS sfoca, né lasciare un vuoto in fondo.
+  // v1.51-v1.53: aperto dalla schermata Home di iPhone 14 Pro (iOS 26, fascia dell'orologio 59 px). La pagina si vede solo per
+  // 100dvh = 852 - 59 = 793 px: la striscia in fondo WebKit non la disegna, mentre 100lvh vale lo schermo intero. Qui la pagina è
+  // alta 793 e il menu, come sul telefono, 852. La v1.51 allungava le schermate a 852 e Bacheca · Comandi · Informazioni e il
+  // CONTINUA delle squadre finivano nella striscia invisibile (foto di Ale della v1.52, Pro Recco salvata).
   {
-    const page=touchPage;await page.setViewportSize({width:393,height:852});
-    await page.addStyleTag({content:'#menu .vista{height:793px}'});
+    const page=touchPage;await page.setViewportSize({width:393,height:793});
+    await page.addStyleTag({content:'#menu{height:852px!important}'});
     await page.evaluate(()=>{const d=document.documentElement;d.classList.add('ios-installata');d.style.setProperty('--st','59px');d.style.setProperty('--sb','34px');});
-    const m=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();
-      return {vista:r('#vHome').height,logo:r('#vHome .h-logo'),eroe:r('#vHome .eroe'),titolo:r('#vHome .home-titolo'),link:r('#vHome .home-link'),alto:innerHeight};});
-    assert.ok(Math.abs(m.vista-m.alto)<1,'dalla Home: la schermata occupa tutto lo schermo '+JSON.stringify([m.vista,m.alto]));
+    const misura=()=>page.evaluate(()=>{const v=document.getElementById('vHome'),r=s=>document.querySelector(s).getBoundingClientRect();
+      return {vista:v.getBoundingClientRect().height,scorre:v.scrollHeight-v.clientHeight,logo:r('#vHome .h-logo'),eroe:r('#vHome .eroe'),titolo:r('#vHome .home-titolo'),link:r('#vHome .home-link'),alto:innerHeight};});
+    const m=await misura();
+    assert.ok(Math.abs(m.vista-m.alto)<1,'dalla Home: la schermata è alta quanto la parte che si vede '+JSON.stringify([m.vista,m.alto]));
     assert.ok(m.logo.top>=88,'dalla Home: logo sotto la fascia dell’orologio '+m.logo.top);
     assert.ok(m.eroe.top>=m.logo.bottom&&m.eroe.top-m.logo.bottom<20,'dalla Home: giocatore subito sotto il logo '+JSON.stringify([m.logo.bottom,m.eroe.top]));
     assert.ok(m.titolo.top>m.eroe.top+m.eroe.height*.5,'dalla Home: il titolo non copre viso e palla '+JSON.stringify([m.eroe.top,m.titolo.top]));
-    assert.ok(m.link.bottom<=m.alto&&m.link.bottom>m.alto-50,'dalla Home: niente vuoto in fondo '+m.link.bottom);
-    // v1.52 (Ale non trovava più Informazioni): con quattro tornei salvati la home era alta 1032 px e Bacheca · Comandi ·
-    // Informazioni finivano sotto lo schermo. Ora le schede «Continua» vanno su due colonne e tutto resta nello schermo.
-    const pieno=await page.evaluate(async()=>{
-      const M=await import('/src/menu.js');
-      for(const [tipo,cod] of [['mondiali','ESP'],['europei','ESP'],['a1','PRO'],['champions','OLY']]) M.creaCampagna(tipo,cod,7);
-      M.vai('home');
-      const v=document.getElementById('vHome'),r=s=>document.querySelector(s).getBoundingClientRect(),carte=[...document.querySelectorAll('#continuaTornei .continua-torneo')];
-      return {carte:carte.length,colonne:new Set(carte.map(c=>Math.round(c.getBoundingClientRect().left))).size,scorre:v.scrollHeight-v.clientHeight,
-        logo:r('#vHome .h-logo').top,link:r('#vHome .home-link').bottom,alto:innerHeight};
-    });
-    assert.ok(pieno.carte===4&&pieno.colonne===2,'dalla Home: quattro tornei salvati su due colonne '+JSON.stringify(pieno));
-    assert.ok(pieno.scorre<=1&&pieno.link<=pieno.alto&&pieno.logo>=88,'dalla Home: con quattro tornei salvati tutto nello schermo, Informazioni compresa '+JSON.stringify(pieno));
+    assert.ok(m.link.bottom<=m.alto&&m.link.bottom>m.alto-50,'dalla Home: Informazioni in vista e niente vuoto in fondo '+JSON.stringify([m.link.bottom,m.alto]));
+    // con uno, due o quattro tornei salvati (v1.52: le schede «Continua» su due colonne) tutto resta nello schermo senza scorrere
+    for(const n of [1,2,4]){
+      const pieno=await page.evaluate(async n=>{
+        for(const k of Object.keys(localStorage)) if(k.startsWith('pallanuoto-torneo-')) localStorage.removeItem(k);
+        const M=await import('/src/menu.js');
+        for(const [tipo,cod] of [['a1','PRO'],['champions','OLY'],['mondiali','ESP'],['europei','ESP']].slice(0,n)) M.creaCampagna(tipo,cod,7);
+        M.vai('home');
+        const v=document.getElementById('vHome'),r=s=>document.querySelector(s).getBoundingClientRect(),carte=[...document.querySelectorAll('#continuaTornei .continua-torneo')];
+        return {carte:carte.length,colonne:new Set(carte.map(c=>Math.round(c.getBoundingClientRect().left))).size,scorre:v.scrollHeight-v.clientHeight,
+          logo:r('#vHome .h-logo').top,eroe:r('#vHome .eroe'),titolo:r('#vHome .home-titolo').top,link:r('#vHome .home-link').bottom,alto:innerHeight};
+      },n);
+      assert.equal(pieno.carte,n,'dalla Home: tornei salvati '+n);
+      if(n>1) assert.equal(pieno.colonne,2,'dalla Home: tornei salvati su due colonne '+JSON.stringify(pieno));
+      assert.ok(pieno.scorre<=1&&pieno.link<=pieno.alto&&pieno.logo>=88,`dalla Home: con ${n} tornei salvati tutto nello schermo, Informazioni compresa `+JSON.stringify(pieno));
+      assert.ok(pieno.titolo>pieno.eroe.top+pieno.eroe.height*.5,`dalla Home: con ${n} tornei il titolo resta sul petto `+JSON.stringify(pieno));
+    }
+    // Nuova partita: Strategie, Uomo in più e CONTINUA restano sopra la striscia invisibile
+    await page.evaluate(async()=>(await import('/src/menu.js')).vai('squadre'));
+    const sq=await page.evaluate(()=>({vista:document.getElementById('vSquadre').getBoundingClientRect().height,fondo:document.querySelector('#vSquadre .m-fondo').getBoundingClientRect().bottom,alto:innerHeight}));
+    assert.ok(Math.abs(sq.vista-sq.alto)<1&&sq.fondo<=sq.alto,'dalla Home: CONTINUA della scelta squadre in vista '+JSON.stringify(sq));
     // i tornei di prova si cancellano e la pagina riparte pulita (senza la schermata ridotta di Safari né la classe della Home)
     await page.evaluate(()=>{ for(const k of Object.keys(localStorage)) if(k.startsWith('pallanuoto-torneo-')) localStorage.removeItem(k); });
     await page.reload(); await pronta(page);
     await page.addStyleTag({content:'canvas{display:none!important} *{animation:none!important;transition:none!important}'});
     assert.equal(await page.locator('#continuaTornei .continua-torneo').count(),0,'dalla Home: tornei di prova cancellati');
-    console.log('PASS home dalla schermata Home 393×852 · fascia 59');
+    console.log('PASS home dalla schermata Home 393×852 · si vedono 793 px');
     // v1.51: la versione del prototipo non è più in fondo alla home ma in Informazioni.
     assert.equal(await page.locator('#vHome .h-versione').count(),0,'home: niente riga della versione');
     assert.match(await page.locator('#vInfo #sub').textContent(),/^Prototipo v\d+\.\d+$/,'Informazioni: versione del prototipo');

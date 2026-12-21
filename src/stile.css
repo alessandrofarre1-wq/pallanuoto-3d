@@ -709,9 +709,10 @@ body.touch #qte{display:none}
    schermate restano nell'area visibile (100dvh); così in fondo non compare una fascia di un altro colore e nulla finisce sotto le barre */
 #menu{bottom:auto;height:100%;height:max(100%,100lvh)}
 #menu .vista{bottom:auto;height:100%;height:100dvh}
-/* v1.51: aperto dalla schermata Home di iPhone non ci sono barre del browser, ma 100dvh esclude la fascia dell'orologio (difetto di
-   Safari): la schermata restava 59 px più corta dello schermo e la home in verticale, troppo alta, spingeva il logo sotto l'orologio */
-html.ios-installata #menu .vista{height:100%}
+/* v1.53: aperto dalla schermata Home di iPhone (iOS 26) la pagina si vede solo per 100dvh, cioè lo schermo meno 59 px: la striscia
+   in fondo WebKit non la disegna (vedi --sb sopra). La v1.51 allungava le schermate a 100% (= 100lvh, schermo intero) e i tasti in
+   fondo (Bacheca · Comandi · Informazioni, CONTINUA) finivano nella striscia invisibile, senza poter scorrere: le schermate restano a
+   100dvh e la home in verticale si stringe per starci (più sotto, html.ios-installata) */
 /* in orizzontale il giocatore arriva fino al bordo basso e sfuma, senza taglio dritto */
 #vHome .eroe{margin-bottom:calc(-1 * max(18px,var(--sb)))}
 #vHome .eroe img{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
@@ -949,6 +950,12 @@ html.ios-installata #menu .vista{height:100%}
   .continua-torneo em{font-size:8px}
   .continua-torneo i{font-size:18px}
   #vHome[data-salvati="3"] .modalita-home>.m-voce,#vHome[data-salvati="4"] .modalita-home>.m-voce{min-height:64px}
+  /* v1.53: dalla schermata Home si vedono solo 100dvh (schermo meno 59 px): lo spazio sopra il titolo si misura su quello e non
+     sull'altezza grande di Safari; con tre o quattro tornei salvati la home si stringe ancora un po' e resta nello schermo */
+  html.ios-installata #vHome .h-azioni{padding-top:clamp(110px,22dvh,230px)}
+  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .h-azioni{padding-top:clamp(96px,20dvh,210px);gap:8px}
+  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .modalita-home>.m-cta{min-height:54px;padding-block:6px}
+  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .modalita-home>.m-voce{min-height:56px;padding-block:6px}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:12px}.nazionale-card .band{width:30px;height:30px}
