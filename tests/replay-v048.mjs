@@ -307,6 +307,26 @@ try{
     Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
     need(!Q.statoReplay()&&!document.body.classList.contains('replay')&&G.clock===secondiPrimaDelSalto&&
       D.riprese===ripresePrimaDelTaglio+1&&S.teams[0].score===1,'Salta dalla panchina ripristina il gioco e conta il gol una volta sola');
+    // v1.55 (Ale: «a volte può essere una variazione»): la panchina chiude anche circa un gol su tre fuori dal finale, con la reazione
+    // tranquilla nei gol normali; la scelta viene dal gol (numero, tempo, cronometro) e non dai numeri casuali.
+    let conPanchina=0,provati=0;
+    for(let g=1;g<=30;g++)for(let c=10;c<480;c+=7.3){provati++;conPanchina+=RG.panchinaVariata({numeroGol:g,periodo:1+g%4,secondi:c});}
+    need(conPanchina/provati>.28&&conPanchina/provati<.39,'panchina variata in circa un gol su tre '+conPanchina+'/'+provati);
+    for(const voluta of [true,false]){
+      D.prepare();D.step(70);G.period=2;
+      const numeroGol=S.teams[0].score+S.teams[1].score+1;let c=300;
+      while(RG.panchinaVariata({numeroGol,periodo:2,secondi:c})!==voluta)c=Math.round((c+.1)*10)/10;
+      G.clock=c;D.manualGoal();
+      if(voluta){
+        D.stepFino(()=>RG.statoPresentazioneReplay()?.panchina,450,'panchina come variazione di un gol nel secondo tempo');
+        need(RG.statoPresentazioneReplay().reazionePanchina==='tranquilla','nella variazione la panchina reagisce tranquilla a un gol normale');
+      }else{
+        let vista=false;D.stepFino(()=>{vista||=!!RG.statoPresentazioneReplay()?.panchina;return !Q.statoReplay();},900,'replay senza panchina finito');
+        need(!vista,'senza variazione il replay non mostra la panchina');
+      }
+      Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
+      while(G.state==='stop')D.step();
+    }
     D.prepare();D.step(70);G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);
     need(G.state==='over'&&document.body.classList.contains('replay')&&!RG.statoPresentazioneReplay().primoPiano,'gol sulla sirena: fascia del gol prima del risultato, senza primo piano a partita finita');
     const scoreFine=S.teams[0].score;Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();

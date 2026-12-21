@@ -102,8 +102,9 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
     evento={squadra:t,dir:t.dir,codice:t.short,rosa:t.rosa,totale,periodo,emozioneGol,da:tempo,
       intensa:contesto==='pareggio'||contesto==='decisivo',posti:gruppi[t.idx].posti.slice()};
   }
-  function reazione(info) {
-    if(!evento||!evento.intensa||evento.rosa!==evento.squadra.rosa||
+  // v1.55: la variazione dei replay accetta anche la reazione tranquilla dei gol normali
+  function reazione(info,ancheTranquilla=false) {
+    if(!evento||(!evento.intensa&&!ancheTranquilla)||evento.rosa!==evento.squadra.rosa||
       evento.totale!==info.numeroGol||evento.codice!==info.squadra||evento.dir!==info.dir||
       evento.periodo!==info.periodo||!evento.posti.some(Boolean)) return null;
     return evento;

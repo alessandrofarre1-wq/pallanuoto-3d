@@ -1,3 +1,7 @@
+## v1.55 — Panchina nel replay solo nel finale punto a punto
+
+Dalla v1.42 il taglio sulle riserve chiudeva il replay solo sul pareggio o sul +1 negli ultimi 30 s del quarto tempo. Su proposta di Ale («a volte può essere una variazione») compare anche negli altri gol, circa uno su tre, con la reazione tranquilla se il gol non è un pareggio. Nel finale punto a punto resta sempre.
+
 ## v1.54 — Pagina corta accettata nell’app della schermata Home
 
 La v1.53 prendeva per buona la pagina corta di iOS (`100dvh`, schermo meno 59 px) e stringeva la home per starci. Dopo la foto di Ale («il tap non è preciso, come se tutto fosse shiftato di un tasto») la radice chiede invece l’altezza dello schermo intero (`min(100lvh, 100% + margine in alto)`). Altri sviluppatori riportano che iOS allunga la pagina a tutto schermo quando è alta almeno quanto lo schermo. Le schermate restano a `100dvh`, che dopo l’allungamento vale lo schermo intero.

@@ -6,8 +6,8 @@ import { PANCA } from './riserve-panchina.js';
 const posizione=new THREE.Vector3(), rotazione=new THREE.Quaternion();
 const indicatori=[freccia,mirino,passMark,ring], visibili=new Uint8Array(indicatori.length);
 
-export function preparaReazionePanchina(info) {
-  const panca=panchineDellaPartita(),evento=panca?.reazione(info);
+export function preparaReazionePanchina(info,ancheTranquilla=false) {
+  const panca=panchineDellaPartita(),evento=panca?.reazione(info,ancheTranquilla);
   if(!evento) return null;
   return {panca,evento,secondi:0};
 }
