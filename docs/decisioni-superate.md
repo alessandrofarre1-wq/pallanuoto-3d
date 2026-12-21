@@ -1,3 +1,7 @@
+## v1.53 — Schermate a tutto schermo dalla schermata Home di iPhone
+
+Nella v1.51, aperto dalla schermata Home, le schermate del menu passavano da `100dvh` a `height:100%` (`html.ios-installata #menu .vista`), pensando che Safari togliesse per errore la fascia dell’orologio. Sulla foto di Ale della v1.52 la pagina si vede invece solo per `100dvh` (852 − 59 = 793 px): la striscia in fondo WebKit non la disegna. Le schermate alte 852 mettevano Bacheca · Comandi · Informazioni e il CONTINUA delle squadre nella striscia invisibile, senza poter scorrere. Ora le schermate restano a `100dvh` e la home in verticale si stringe per starci. La prova «dalla schermata Home» simulava una pagina di 852 px con le schermate a 793; ora la pagina è di 793 px e il menu di 852, come sul telefono.
+
 ## v1.52 — Piscina ridisegnata dietro il menu, striscia solo di lato, schede «Continua» a tutta riga e partita singola fra nazionali
 
 Dietro il menu la piscina si ridisegnava a ogni fotogramma («lì si continua a disegnare la piscina dietro il menu», `main.js`), anche se il fondo del menu la copre del tutto. Ora nella home e nella pausa si disegna all’apertura e quando cambiano qualità, risoluzione, piscina o misure dello schermo; con la regia del gol ancora a schermo si continua a disegnare.
