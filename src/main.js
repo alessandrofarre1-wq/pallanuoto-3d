@@ -90,7 +90,8 @@ function loop(now){
   if(nuovoDpr!==dpr){ setDpr(nuovoDpr); renderer.setPixelRatio(dpr); }
   cronaca.tick(dt);
   // con la regia del gol ancora a schermo si disegna: è render a chiuderla quando si apre la pausa
-  const dietroMenu=!inPartita&&(game.state==='menu'||game.state==='paused')&&!document.body.classList.contains('replay');
+  // (menu davvero a schermo: le prove che lo nascondono con uno stile continuano a disegnare)
+  const dietroMenu=!inPartita&&(game.state==='menu'||game.state==='paused')&&!document.body.classList.contains('replay')&&menuEl.getClientRects().length>0;
   const firma=dietroMenu?`${qualitaVisiva.livello}|${dpr}|${impiantoAttuale()}|${innerWidth}x${innerHeight}`:'';
   if(!dietroMenu||firma!==firmaDietroMenu) render(dt,now);
   firmaDietroMenu=firma;
