@@ -16,7 +16,7 @@ import { ball, ctrl, game, ownGoalX, setCtrl, teams } from './stato.js';
 import { puntoPozzetto } from './pozzetto.js';
 import { PANCHINA } from './taratura.js';      // soglie e tempi dei cambi: numeri del bilanciamento
 import { registraEntranteCambio } from './difesa-cambi.js';
-import { attesaCorsia, corsiaZ, imbocco, lineaCambio, puntoIngresso, zonaCambi } from './corsia-cambi.js';
+import { attesaCorsia, corsiaZ, imbocco, lineaCambio, puntoIngresso, xZona, zonaCambi } from './corsia-cambi.js';
 export { PANCHINA, puntoIngresso, zonaCambi };
 // chi entra o esce: un corpo in più per squadra, visibile solo durante il cambio
 const comparse = teams.map((t, k) => {
@@ -109,9 +109,24 @@ function cambioPozzetto(t, p, g) {
   mostra(c, vecchio, { x: P.x - t.dir * 0.5, z: P.z - 0.3 });
   t.cambio = { esce:p, entra:g, schedaUscente:vecchio, fase:'pozzetto', t0:game.time };
 }
+// v1.50 (Ale: il cambio può avvenire fra la metà campo e la linea di porta, «dipende da cosa è meglio per l'azione»): il punto del
+// cinque si sceglie all'inizio del cambio, ogni mezzo metro fra PANCHINA.zonaMin e PANCHINA.distZona dalla propria linea di porta. È
+// quello in cui chi entra arriva prima nell'azione: tuffo dietro la linea di porta e corsia fino al punto, chi esce che nuota fino al
+// punto (il cinque aspetta il più lento), poi la nuotata fino all'altezza della palla.
+export function scegliZonaCambio(t, p) {
+  const og = ownGoalX(t), ingresso = puntoIngresso(t), zz = lineaCambio - .38, azione = clamp((ball.x - og) * t.dir, 0, 25);
+  let migliore = xZona(t, PANCHINA.distZona), costo = Infinity;
+  for (let m = PANCHINA.zonaMin; m <= PANCHINA.distZona + 1e-6; m += .5) {
+    const x = xZona(t, m), entra = .85 + Math.abs(x - ingresso.x) / PANCHINA.velBordo;
+    const esce = Math.hypot(p.x - x, p.z - zz) / PANCHINA.velUscita;
+    const c = Math.max(entra, esce) + Math.abs(azione - m) / PANCHINA.velUscita;
+    if (c < costo - 1e-9) { costo = c; migliore = x; }
+  }
+  return migliore;
+}
 function inizia(t, p, g, liberi) {
   if (liberi) { scambia(t, p, g); return; }      // dopo un gol, nel time-out e tra i tempi il cambio è libero e immediato
-  t.cambio = { esce:p, entra:g, schedaUscente:p.scheda, fase:'esce', tratto:'tuffo', trascorso:0, t0:game.time };
+  t.cambio = { esce:p, entra:g, schedaUscente:p.scheda, fase:'esce', tratto:'tuffo', trascorso:0, t0:game.time, zonaX:scegliZonaCambio(t, p) };
   p.uscendo = true;
   if (ctrl === p) { const altro = t.players.filter(q => q !== p && !q.excluded && !q.isGK && !q.uscendo).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; if (altro) setCtrl(altro); }
   const c=comparse[t.idx];mostra(c,g,puntoIngresso(t));resetGesti(c);
@@ -159,7 +174,7 @@ export function aggiornaPanchina(dt, liberi = false) {
       const r = t.coda[0], valido = t.players.includes(r.esce) && !r.entra.inAcqua && !r.entra.fuori;
       if (!valido || (r.esce.excluded && r.esce.pf >= 3)) t.coda.shift();
       else if (r.esce.excluded) { if (r.esce.alPozzetto) { t.coda.shift(); cambioPozzetto(t, r.esce, r.entra); } }      // aspetta che arrivi al pozzetto
-      else if ((r.esce!==ball.holder||liberi)&&r.esce!==game.rimessaLaterale?.battitore && !(game.rimessaLaterale?.fase==='prepara'&&r.esce===game.rimessaLaterale.origine) && (!r.attesa || liberi || momentoUtile(t, r.esce))) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
+      else if ((r.esce!==ball.holder||liberi)&&r.esce!==game.rimessaLaterale?.battitore && !(game.rimessaLaterale?.fase==='prepara'&&r.esce===game.rimessaLaterale.lanciatore)&&!(game.rimessaLaterale?.fase==='raccogli'&&r.esce===game.rimessaLaterale.raccoglitore) && (!r.attesa || liberi || momentoUtile(t, r.esce))) { t.coda.shift(); inizia(t, r.esce, r.entra, liberi); }      // dalla pausa: al primo momento utile
     }
     const C = t.cambio; if (!C) continue;
     const c = comparse[t.idx], p = C.esce, Z = zonaCambi(t);
@@ -229,11 +244,10 @@ export function aggiornaPanchina(dt, liberi = false) {
         registraEntranteCambio(p);C.fase='uscita';C.tratto='rientroCorsia';
       }
     }else if(C.fase==='uscita'){
+      // v1.50: chi è uscito risale sul bordo davanti al punto del cinque (prima tornava al tuffo, che ora è dietro la linea di porta)
       if(C.tratto==='rientroCorsia'){
-        if(vaVerso(c,attesaCorsia(t),dt))C.tratto='ritorno';
-      }else if(C.tratto==='ritorno'){
-        if(vaVerso(c,{x:puntoIngresso(t).x,z:corsiaZ},dt))C.tratto='bordo';
-      }else if(vaVerso(c,{x:puntoIngresso(t).x,z:-VASCA.vascaZ+.22},dt)){
+        if(vaVerso(c,attesaCorsia(t),dt))C.tratto='bordo';
+      }else if(vaVerso(c,{x:attesaCorsia(t).x,z:-VASCA.vascaZ+.22},dt)){
         nascondi(c);t.cambio=null;
       }
     }

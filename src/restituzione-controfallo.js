@@ -4,15 +4,33 @@ import { BRV, G, HL, HW, clamp, dist } from './costanti.js';
 
 const disponibilePerBattuta=p=>p&&!p.excluded&&!p.uscendo&&!p.rientro?.varco;
 const dietro=(r,x)=>(x-r.punto.x)*r.squadra.dir<=1e-6;
-export const fermoAlControfallo=(r,p)=>(r.attesa<.55&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.origine);
+export const fermoAlControfallo=(r,p)=>(r.attesa<.55&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.lanciatore);
+// v1.50: chi muove la restituzione (non il ciclo generale dei giocatori fermi): il battitore e, finché va sulla palla, chi la raccoglie
+export const guidatoDallaRestituzione=(r,p)=>p===r.battitore||(r.fase==='raccogli'&&p===r.raccoglitore);
 
+// v1.50 FALLO IN ATTACCO (Ale: «il giocatore in difesa più vicino alla palla nel momento del fischio la prende e la lancia o al
+// giocatore che ha subito il fallo per batterlo oppure direttamente al portiere»). Prima la palla la restituiva l'attaccante.
+// v1.50: chi aveva la palla al fischio la lascia e si allontana di poco, così il difensore può raccoglierla. Se la palla gli è
+// rimasta al centro del corpo arretra verso la propria porta.
+export function lasciaLaPalla(r,p,palla){
+  if(p!==r.origine||r.lanciatore||r.raccolta||p===r.raccoglitore||p===r.battitore)return null;
+  let dx=p.x-palla.x,dz=p.z-palla.z,d=Math.hypot(dx,dz);
+  if(d>1.4)return null;
+  if(d<.05){dx=-p.team.dir;dz=0;d=1;}
+  return {x:clamp(palla.x+dx/d*1.6,-HL+.5,HL-.5),z:clamp(palla.z+dz/d*1.6,-HW+.5,HW-.5)};
+}
+export function scegliRaccoglitore(r,palla){
+  return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,palla)<dist(a,palla)?p:a,null);
+}
+// Batte il tiro libero il portiere quando il fallo lo designa (area di porta, controfallo sul rigore), altrimenti chi ha subito il
+// fallo; senza un fallo su un difensore (controfallo sul tiro libero) la palla va direttamente al portiere.
 export function scegliRicevente(r){
-  const validi=r.squadra.players.filter(disponibilePerBattuta);
-  const designato=r.designato;
-  if(disponibilePerBattuta(designato)&&dietro(r,designato.x))return designato;
-  const vicini=validi.filter(p=>dietro(r,p.x));
-  if(vicini.includes(r.vittima)&&dist(r.vittima,r.punto)<1.15)return r.vittima;
-  return (vicini.length?vicini:validi).reduce((a,p)=>!a||dist(p,r.punto)<dist(a,r.punto)?p:a,null);
+  if(disponibilePerBattuta(r.designato))return r.designato;
+  if(disponibilePerBattuta(r.vittima))return r.vittima;
+  const portiere=r.squadra.players.find(p=>p.isGK&&disponibilePerBattuta(p));
+  if(portiere)return portiere;
+  if(disponibilePerBattuta(r.raccoglitore))return r.raccoglitore;
+  return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,r.punto)<dist(a,r.punto)?p:a,null);
 }
 export function puntoConsegna(r){
   const b=r.battitore;
@@ -20,7 +38,7 @@ export function puntoConsegna(r){
   return {x:clamp(b.x,-HL+.25,HL-.25),z:clamp(b.z,-HW+.25,HW-.25)};
 }
 function avviaVolo(r,b){
-  const p=r.origine, a={x:b.x,y:b.y,z:b.z};
+  const p=r.lanciatore, a={x:b.x,y:b.y,z:b.z};
   const fine=puntoConsegna(r),durata=clamp(.24+dist(a,fine)/10,.28,1.9);
   r.lancio={a,fine,durata,t:0};
   r.fase='volo';p.act.done=true;
@@ -30,15 +48,29 @@ export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
   if(!disponibilePerBattuta(r.battitore))r.battitore=scegliRicevente(r);
   const p=r.battitore;
   if(!p)return false;
-  const atto=r.origine?.act;
+  if(r.fase==='raccogli'&&!disponibilePerBattuta(r.raccoglitore))r.fase='recupera';
+  const atto=r.lanciatore?.act;
   if(atto&&atto===r.gesto){
     atto.t+=dt;
-    if(atto.done&&atto.t>atto.wind+atto.frusta+atto.recupero)r.origine.act=null;
+    if(atto.done&&atto.t>atto.wind+atto.frusta+atto.recupero)r.lanciatore.act=null;
+  }
+  if(r.fase==='raccogli'){
+    // Il difensore più vicino va sulla palla, lasciata dall'attaccante o ancora in volo; chi batte aspetta sul punto di consegna.
+    const q=r.raccoglitore;
+    aggiornaVagante();
+    if(!fermoAlControfallo(r,q))muovi(q,r.bordo?.acqua||b);
+    if(!fermoAlControfallo(r,p))muovi(p,puntoConsegna(r),p.isGK);
+    if(r.bordo||dist(q,b)>.48||b.y>1.0)return false;
+    b.state='dead';b.holder=null;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
+    r.lanciatore=q;r.presa={x:b.x,y:b.y,z:b.z};
+    r.gesto=r.lancia(q,puntoConsegna(r));
+    r.fase='prepara';
+    return false;
   }
   if(r.fase==='prepara'){
     if(!atto||atto!==r.gesto){r.fase='recupera';b.state='dead';b.holder=null;}
     else {
-      const o=r.origine,u=Math.min(1,atto.t/(atto.wind+atto.frusta)),k=u*u*(3-2*u);
+      const o=r.lanciatore,u=Math.min(1,atto.t/(atto.wind+atto.frusta)),k=u*u*(3-2*u);
       const fianco=o.mano==='S'?-.19:.19;
       const mano={x:o.x+o.fx*.18-o.fz*fianco,y:.53,z:o.z+o.fz*.18+o.fx*fianco};
       b.x=r.presa.x+(mano.x-r.presa.x)*k;b.y=r.presa.y+(mano.y-r.presa.y)*k;b.z=r.presa.z+(mano.z-r.presa.z)*k;

@@ -54,7 +54,7 @@ prova(momenti.transizione.ok && momenti.propriaMeta.ok, `il cambio volante si fa
 prova(!momenti.impostato.ok, `ad attacco impostato non si cambia (${momenti.impostato.ok})`);
 prova(!momenti.difesa.ok, `in difesa non si cambia (${momenti.difesa.ok})`);
 
-// 2. il computer aspetta il momento utile e il cinque avviene vicino alla metà campo
+// 2. il computer aspetta il momento utile e il cinque avviene nella zona dei cambi (v1.50: fra la linea di porta e la metà vasca)
 const volante = await pg.evaluate(() => {
   const H = window.__pallanuoto, P = H.panchina, t = H.teams[1], g = H.game, gx = 12.5 * t.dir;
   Object.assign(g, { state: 'play', after: null, penalty: null, cambiLiberi: false }); t.coda = []; t.cambio = null;
@@ -70,21 +70,22 @@ const volante = await pg.evaluate(() => {
   const gk = t.players[0];
   const transizione = () => { if (H.ball.holder !== gk) H.regole.giveBall(gk); gk.decideT = 99; gk.reazioneT = 99; gk.act = null; H.ball.holdTime = 0; g.possTeam = t; };
   g.possT = g.time;
-  let xCinque = null, fasi = [];
+  let xCinque = null, zonaCinque = null, dentroTuffo = null, fasi = [];
   const tuffo=[],cinque=[];
   for (let i = 0; i < 60 * 20 && p.num === esce; i++) {
     transizione(); window.__salta(1);
     const c=P.comparseVisibili().find(q=>q.team===t);
+    if(c&&Number.isFinite(c.tuffoCambio)&&dentroTuffo===null)dentroTuffo=(c.x-(-gx))*t.dir;
     if(c&&(Number.isFinite(c.tuffoCambio)||c.cinqueCambio)){
       const m=window.__misuraGestiCambio(p,c);
       if(Number.isFinite(m.uTuffo)&&m.corpo)tuffo.push({u:m.uTuffo,...m.corpo});
       if(m.cinque&&m.cinque.u>=.52&&m.cinque.u<=.68)cinque.push(m.cinque);
     }
     if (t.cambio && !fasi.includes(t.cambio.fase)) fasi.push(t.cambio.fase);
-    if (t.cambio && t.cambio.fase === 'cinque' && xCinque === null) xCinque = Math.abs(p.x - (-gx));
+    if (t.cambio && t.cambio.fase === 'cinque' && xCinque === null) { xCinque = Math.abs(p.x - (-gx)); zonaCinque = Math.abs(p.x - t.cambio.zonaX); }
   }
   r.tuffo=tuffo;r.cinque=cinque;
-  r.fasi = fasi; r.fatto = p.num !== esce; r.xCinque = xCinque; r.zona = P.PANCHINA.distZona;
+  r.fasi = fasi; r.fatto = p.num !== esce; r.xCinque = xCinque; r.zonaCinque = zonaCinque; r.dentroTuffo = dentroTuffo; r.zona = P.PANCHINA.distZona;
   // 3. appena entrato e lontano dalla porta d'attacco: non è un appoggio
   const portatore = t.players[5]; portatore.x = gx - t.dir * 7; portatore.z = -2; H.regole.giveBall(portatore); g.possTeam = t;
   const scelte = new Set(); for (let k = 0; k < 30; k++) { const m = H.prova.bestPassTarget(portatore, true); if (m) scelte.add(m); }
@@ -93,7 +94,10 @@ const volante = await pg.evaluate(() => {
 });
 prova(volante.inCoda && !volante.partitoImpostato, `ad attacco impostato il computer mette in coda il cambio del giocatore stanco e aspetta (in coda: ${volante.inCoda}, partito: ${volante.partitoImpostato})`);
 prova(volante.fatto && volante.fasi.includes('cinque'), `in transizione il cambio parte, con il cinque (${volante.fasi.join(' → ')})`);
-prova(volante.xCinque !== null && volante.xCinque > 9.5 && volante.xCinque < 12.5, `il cinque avviene vicino alla metà campo, nella propria metà: a ${volante.xCinque == null ? '-' : volante.xCinque.toFixed(1)} m dalla propria linea di porta (zona a ${volante.zona} m)`);
+// v1.50: la riserva entra in acqua dietro la propria linea di porta; il cinque avviene fra la linea di porta e la metà vasca, nel
+// punto scelto secondo l'azione (prima sempre vicino alla metà campo, fra 9,5 e 12,5 m).
+prova(volante.dentroTuffo !== null && volante.dentroTuffo < 0, `la riserva si tuffa dietro la propria linea di porta (${volante.dentroTuffo == null ? '-' : volante.dentroTuffo.toFixed(2)} m)`);
+prova(volante.xCinque !== null && volante.xCinque > 1.4 && volante.xCinque < 12.5 && volante.zonaCinque < .3, `il cinque avviene nella propria metà, fra la linea di porta e la metà vasca, nel punto scelto: a ${volante.xCinque == null ? '-' : volante.xCinque.toFixed(1)} m dalla propria linea di porta (scarto ${volante.zonaCinque == null ? '-' : volante.zonaCinque.toFixed(2)} m, limite ${volante.zona} m)`);
 prova(volante.distanzaEntrato > 10.5 && !volante.servitoEntrato, `chi è appena entrato a ${volante.distanzaEntrato.toFixed(1)} m dalla porta non riceve la palla (scelto: ${volante.servitoEntrato})`);
 
 // Il disegno usa il modello di gara: misuriamo palmi, testa e piedi effettivamente posati.

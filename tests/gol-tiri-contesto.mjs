@@ -107,7 +107,9 @@ function installa({foto,riserva}){
         if(!H.panchina.chiediCambio(t,uscente,entrante,true))throw Error('Doppio cambio rifiutato');
       }
     }
-    if(caso.cambi){for(let i=1;i<=60;i++){passo(i%30===0);if(i%30===0)misura('doppiCambi-'+i,false);}}
+    // v1.50: le riserve si tuffano dietro la propria linea di porta; quella della squadra in attacco entra nell'inquadratura
+    // dopo circa 3,5 s di nuoto nella corsia (prima 1 s), quindi si misura per 4 s.
+    if(caso.cambi){for(let i=1;i<=240;i++){passo(i%30===0);if(i%30===0)misura('doppiCambi-'+i,false);}}
     p.act=null; p.fx=verso;p.fz=0;p.x=(12.5-4.7)*verso;p.z=0;
     H.regole.giveBall(p);if(squadra===H.teams[0])H.__setCtrl(p);
     lancio=null;esito=null;confermato=false;
