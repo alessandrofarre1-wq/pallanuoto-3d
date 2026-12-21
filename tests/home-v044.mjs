@@ -95,6 +95,21 @@ try{
     await page.evaluate(async()=>(await import('/src/menu.js')).vai('squadre'));
     const sq=await page.evaluate(()=>({vista:document.getElementById('vSquadre').getBoundingClientRect().height,fondo:document.querySelector('#vSquadre .m-fondo').getBoundingClientRect().bottom,alto:innerHeight}));
     assert.ok(Math.abs(sq.vista-sq.alto)<1&&sq.fondo<=sq.alto,'dalla Home: CONTINUA della scelta squadre in vista '+JSON.stringify(sq));
+    // v1.54: Ale: «il tap non è preciso, come se tutto fosse shiftato di un tasto». La radice chiede l'altezza dello schermo intero
+    // (qui senza margine in alto vale la pagina: nessuno scorrimento) e nelle Opzioni la prova del tocco mostra dove arriva il dito.
+    const radice=await page.evaluate(()=>({min:document.documentElement.getBoundingClientRect().height,regola:getComputedStyle(document.documentElement).minHeight,alto:innerHeight,scroll:document.scrollingElement.scrollHeight}));
+    assert.ok(/^min\(/.test(radice.regola)&&Math.abs(radice.min-radice.alto)<=1&&radice.scroll<=radice.alto+1,'dalla Home: radice alta quanto lo schermo, pagina ferma '+JSON.stringify(radice));
+    await page.evaluate(async()=>(await import('/src/menu.js')).vai('opzioni'));
+    await page.locator('#vaiProvaTocco').click();
+    assert.ok(await page.locator('#provaTocco').isVisible(),'prova del tocco: si apre');
+    await page.touchscreen.tap(120,300);
+    const tocco=await page.evaluate(()=>{const c=document.querySelector('#provaTocco .pt-croce'),o=c.querySelector('i').getBoundingClientRect(),v=c.querySelector('b').getBoundingClientRect();
+      return {oriz:o.top+o.height/2,vert:v.left+v.width/2,testo:document.querySelector('#provaTocco .pt-misure').textContent};});
+    assert.ok(Math.abs(tocco.oriz-300)<=1&&Math.abs(tocco.vert-120)<=1,'prova del tocco: croce sotto il dito '+JSON.stringify(tocco));
+    assert.match(tocco.testo,/^v\d+\.\d+ · app (sì|no)\nschermo \d+ × \d+ · pagina 393 × 793\ndvh \d+ · lvh \d+ · svh \d+\nmargini su \d+ · giù \d+\nscorrimento 0 · vista [\d—/]+\nultimo tocco: x 120 · y 300$/,'prova del tocco: misure dello schermo '+tocco.testo);
+    if(FOTO) await page.screenshot({path:path.join(fotoDir,'v154-prova-tocco.png')});
+    await page.locator('#provaTocco .pt-chiudi').click();
+    assert.ok(await page.locator('#provaTocco').isHidden(),'prova del tocco: si chiude');
     // i tornei di prova si cancellano e la pagina riparte pulita (senza la schermata ridotta di Safari né la classe della Home)
     await page.evaluate(()=>{ for(const k of Object.keys(localStorage)) if(k.startsWith('pallanuoto-torneo-')) localStorage.removeItem(k); });
     await page.reload(); await pronta(page);

@@ -1,3 +1,7 @@
+## v1.54 — Pagina corta accettata nell’app della schermata Home
+
+La v1.53 prendeva per buona la pagina corta di iOS (`100dvh`, schermo meno 59 px) e stringeva la home per starci. Dopo la foto di Ale («il tap non è preciso, come se tutto fosse shiftato di un tasto») la radice chiede invece l’altezza dello schermo intero (`min(100lvh, 100% + margine in alto)`). Altri sviluppatori riportano che iOS allunga la pagina a tutto schermo quando è alta almeno quanto lo schermo. Le schermate restano a `100dvh`, che dopo l’allungamento vale lo schermo intero.
+
 ## v1.53 — Schermate a tutto schermo dalla schermata Home di iPhone
 
 Nella v1.51, aperto dalla schermata Home, le schermate del menu passavano da `100dvh` a `height:100%` (`html.ios-installata #menu .vista`), pensando che Safari togliesse per errore la fascia dell’orologio. Sulla foto di Ale della v1.52 la pagina si vede invece solo per `100dvh` (852 − 59 = 793 px): la striscia in fondo WebKit non la disegna. Le schermate alte 852 mettevano Bacheca · Comandi · Informazioni e il CONTINUA delle squadre nella striscia invisibile, senza poter scorrere. Ora le schermate restano a `100dvh` e la home in verticale si stringe per starci. La prova «dalla schermata Home» simulava una pagina di 852 px con le schermate a 793; ora la pagina è di 793 px e il menu di 852, come sul telefono.

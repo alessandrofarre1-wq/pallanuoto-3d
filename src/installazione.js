@@ -29,13 +29,17 @@ export function attivaInstallazione({finestra=window,doc=document,nav=navigator}
     }catch{if(!installata&&!autonoma())stato.textContent='Per installare il gioco usa il menu del browser descritto qui sopra.';}
     finally{inCorso=false;aggiorna();}
   }
+  // v1.54: dalla schermata Home di iPhone la radice chiede l'altezza dello schermo intero (stile.css) per avere tutto lo schermo; se
+  // iOS non allunga la pagina, la radice resta più alta e qualcosa potrebbe farla scorrere: la pagina torna sempre in cima
+  function inCima(){if(nav.standalone===true&&(finestra.scrollY||finestra.scrollX))finestra.scrollTo(0,0);}
+  finestra.addEventListener('scroll',inCima,{passive:true});
   finestra.addEventListener('beforeinstallprompt',disponibile);
   finestra.addEventListener('appinstalled',completata);
   bottone.addEventListener('click',installa);
   for(const m of media){if(m.addEventListener)m.addEventListener('change',aggiorna);else m.addListener?.(aggiorna);}
   aggiorna();
   return ()=>{
-    finestra.removeEventListener('beforeinstallprompt',disponibile);finestra.removeEventListener('appinstalled',completata);
+    finestra.removeEventListener('scroll',inCima);finestra.removeEventListener('beforeinstallprompt',disponibile);finestra.removeEventListener('appinstalled',completata);
     bottone.removeEventListener('click',installa);
     for(const m of media){if(m.removeEventListener)m.removeEventListener('change',aggiorna);else m.removeListener?.(aggiorna);}
   };

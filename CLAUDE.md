@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.54](docs/versioni/v154-tocco-app.md) Ale segnala dall’app della schermata Home il tocco spostato «di un tasto». Nell’app la radice chiede l’altezza dello schermo intero (`min(100lvh, 100% + margine in alto)`), perché iOS allunga la pagina corta solo se la pagina è alta almeno quanto lo schermo; se la pagina scorre torna in cima. Nelle Opzioni la «Prova del tocco» mostra dove arriva il dito e le misure dello schermo (`prova-tocco.js`, `stile.css`, `installazione.js`).
+
 Nella [v1.53](docs/versioni/v153-schermo-app.md) i tasti in fondo tornano in vista dall’app della schermata Home di iPhone: lì la pagina si vede solo per `100dvh` (schermo meno 59 px, la striscia in fondo iOS non la disegna) e la v1.51 allungava le schermate sotto quella striscia. Le schermate restano a `100dvh`; la home in verticale ci sta intera con 0-4 tornei salvati, Bacheca · Comandi · Informazioni compresi, e il CONTINUA delle squadre è sopra la striscia (`stile.css`, `html.ios-installata`).
 
 Nella [v1.52](docs/versioni/v152-menu-sezioni.md) i menu scorrono meglio: dietro home e pausa la piscina 3D non si ridisegna più a ogni fotogramma, solo all’apertura e quando cambiano qualità, risoluzione, piscina o misure; la striscia delle bandiere lascia scorrere anche la pagina. In verticale le schede «Continua» stanno su due colonne, così con quattro tornei salvati Informazioni resta nello schermo. La partita singola ha le sezioni Nazionali, Champions League e Serie A1; nazionali e club non si incontrano (`main.js`, `menu.js`, `stile.css`).
@@ -78,7 +80,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
-- Comandi: `input.js`, `controllo.js`. Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
+- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
@@ -101,7 +103,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina, quando presente, chiude la sequenza.
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home
-  in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53);
+  in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53); la radice chiede lo schermo intero e Opzioni → Prova del tocco misura il dito (v1.54);
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio

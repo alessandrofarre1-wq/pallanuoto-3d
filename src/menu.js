@@ -30,6 +30,7 @@ import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
 import { renderTattichePausa } from './tattiche-pausa.js';
 import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
+import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
 import { annullaGaraCarriera, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { impiantoPartita } from './dati/impianti.js';
@@ -613,3 +614,5 @@ vai('home',true);
 
 // versione del prototipo (da package.json, vedi vite.config.js): in home e in pausa, così si vede quando il gioco si aggiorna
 for(const el of document.querySelectorAll('#sub, .versione-pausa')) el.textContent='Prototipo v'+__VERSIONE__;
+// v1.54: prova del tocco nelle Opzioni (prova-tocco.js)
+$('vaiProvaTocco')?.addEventListener('click',apriProvaTocco);
