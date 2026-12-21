@@ -10,6 +10,15 @@ export const guidatoDallaRestituzione=(r,p)=>p===r.battitore||(r.fase==='raccogl
 
 // v1.50 FALLO IN ATTACCO (Ale: «il giocatore in difesa più vicino alla palla nel momento del fischio la prende e la lancia o al
 // giocatore che ha subito il fallo per batterlo oppure direttamente al portiere»). Prima la palla la restituiva l'attaccante.
+// v1.50: chi aveva la palla al fischio la lascia e si allontana di poco, così il difensore può raccoglierla. Se la palla gli è
+// rimasta al centro del corpo arretra verso la propria porta.
+export function lasciaLaPalla(r,p,palla){
+  if(p!==r.origine||r.lanciatore||r.raccolta||p===r.raccoglitore||p===r.battitore)return null;
+  let dx=p.x-palla.x,dz=p.z-palla.z,d=Math.hypot(dx,dz);
+  if(d>1.4)return null;
+  if(d<.05){dx=-p.team.dir;dz=0;d=1;}
+  return {x:clamp(palla.x+dx/d*1.6,-HL+.5,HL-.5),z:clamp(palla.z+dz/d*1.6,-HW+.5,HW-.5)};
+}
 export function scegliRaccoglitore(r,palla){
   return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,palla)<dist(a,palla)?p:a,null);
 }

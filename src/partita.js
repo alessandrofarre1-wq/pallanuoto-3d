@@ -12,8 +12,8 @@ import { apriMenuTempi, endMatch } from './menu.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
-import { aggiornaPallaRimessa, recuperaPallaFuori, scegliBattitore } from './rimessa-laterale.js';
-import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione } from './restituzione-controfallo.js';
+import { aggiornaPallaRimessa, rimessaDallaPanchina, scegliBattitoreLaterale } from './rimessa-laterale.js';
+import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla } from './restituzione-controfallo.js';
 import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
 import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
@@ -68,9 +68,9 @@ function aggiornaRimessaLaterale(r,dt){
   const controfallo=r.tipo==='controfallo';
   const scadenza=r.tipo==='scadenza';
   if(!controfallo&&!scadenza&&(!r.battitore||r.battitore.excluded||r.battitore.uscendo)){
-    r.battitore=scegliBattitore(r.squadra,ball);r.raccolta=false;
+    r.battitore=scegliBattitoreLaterale(r.squadra,r.punto);r.raccolta=false;r.taglio=null;
   }
-  if(!controfallo&&!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
+  if(scadenza&&!r.raccolta)aggiornaPallaRimessa(r,ball,dt,updateBall);
   if(scadenza)scegliRecuperanteScadenza(r);
   // Chi ha perso palla ha tempo di rientrare tra il proprio uomo e la porta.
   // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
@@ -83,6 +83,8 @@ function aggiornaRimessaLaterale(r,dt){
       movePlayer(p,0,0,false,dt);continue;
     }
     if(p===r.battitore||controfallo&&guidatoDallaRestituzione(r,p))continue;
+    const lascia=controfallo&&!manuale(p)?lasciaLaPalla(r,p,ball):null;
+    if(lascia){muoviVerso(p,lascia,dt);continue;}
     if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
     if(p.excluded){const tg=obiettivoEspulso(p);if(tg)muoviVerso(p,tg,dt);continue;}
@@ -99,7 +101,7 @@ function aggiornaRimessaLaterale(r,dt){
     }
     movePlayer(p,0,0,false,dt);
   }
-  separate(scadenza&&r.raccolta?new Set([r.battitore]):fermi,dt);
+  separate(scadenza&&r.raccolta||r.taglio?new Set([r.battitore]):fermi,dt);
   const muoviBattitore=(p,meta,sulPosto=false)=>{
     if(sulPosto)movePlayer(p,0,0,false,dt);
     else if(manuale(p))movePlayer(p,inp.x,inp.z,inp.sprint,dt);
@@ -107,7 +109,7 @@ function aggiornaRimessaLaterale(r,dt){
   };
   if(scadenza){aggiornaRecuperoScadenza(r,dt,muoviBattitore,scegliBattutaScadenza);return false;}
   if(controfallo)return aggiornaRestituzione(r,ball,dt,()=>aggiornaPallaRimessa(r,ball,dt,updateBall),muoviBattitore);
-  return recuperaPallaFuori(r,ball,dt,muoviBattitore);
+  return rimessaDallaPanchina(r,ball,dt,muoviBattitore,()=>aggiornaPallaRimessa(r,ball,dt,updateBall));
 }
 
 function aggiornaMovimentiSuFallo(dt){

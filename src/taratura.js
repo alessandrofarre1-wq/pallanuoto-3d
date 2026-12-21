@@ -616,6 +616,10 @@ export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // linea di porta (m); velUscita = velocità stimata di chi esce (m/s) per scegliere il punto del cinque: quello in cui il nuovo entrato
 // arriva prima nell'azione (cinque fatto e nuotata fino alla palla).
 export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 1.65, cinque: 0.60, distZona: 11.6, ingresso: 1.2, zonaMin: 1.5, velUscita: 2.4, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
+// v1.50 (Ale: sulla palla fuori di lato non serve andarla a prendere: chi batte è messo nel punto di uscita, o dietro, anche il
+// portiere, e la panchina gli passa la palla). taglio = secondi di palla che esce prima del taglio; il passaggio dal bordo dura
+// voloMin + voloPerMetro × distanza, fino a voloMax (s). Prima il battitore nuotava fino alla palla e tornava alla corda: 3,5-5,4 s.
+export const RIMESSA = { taglio: 0.6, voloMin: 0.45, voloPerMetro: 0.07, voloMax: 0.9 };
 
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento

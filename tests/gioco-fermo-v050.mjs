@@ -99,7 +99,8 @@ try{
       // Su un blocco senza palla il portatore è un terzo atleta. Anche qui i
       // due del contatto si fermano e i compagni reagiscono prima della presa.
       prepara();const portatore=H.teams[0].players[5],rientrante=H.teams[0].players[2];
-      Object.assign(portatore,{x:0,z:3});Object.assign(d,{x:.8,z:0});
+      // v1.50: la palla la raccoglie il difensore più vicino (qui chi ha subito il blocco) e chi l'aveva si allontana: entrambi si muovono.
+      Object.assign(portatore,{x:0,z:3,stunUntil:0});Object.assign(d,{x:.8,z:0,stunUntil:0});
       Object.assign(rientrante,{x:7,z:-5.5,vx:1.4,vz:0,stunUntil:0,fx:1,fz:0});
       H.regole.giveBall(portatore);Object.assign(B,{x:portatore.x,z:portatore.z});
       R.falloSenzaPalla(p,d,'blocco irregolare');

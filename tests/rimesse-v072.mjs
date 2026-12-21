@@ -71,13 +71,15 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
   const r=rimessa?.battitore,inizio=r&&[r.x,r.z];
   // Lo stun artificiale usato per isolare il volo finisce con il fischio.
   for(const q of S.allPlayers)q.stunUntil=0;
-  let attesaStop=0,massimoPasso=0,presaFisica=false;
+  let attesaStop=0,massimoPasso=0,presaFisica=false,tagli=0;
   // La squadra lontana dal bordo deve nuotare per tutta la distanza.
   while(G.state==='stop'&&attesaStop++<60*45){
-    const x=r?.x,z=r?.z,raccolta=rimessa?.raccolta;
+    const x=r?.x,z=r?.z,raccolta=rimessa?.raccolta,taglio=!!rimessa?.taglio;
     partita.update(dt);
     if(r){
-      massimoPasso=Math.max(massimoPasso,Math.hypot(x-r.x,z-r.z));
+      // v1.50: un solo taglio, quando chi batte viene messo nel punto di uscita; per il resto nessun salto.
+      if(!taglio&&rimessa.taglio)tagli++;
+      else massimoPasso=Math.max(massimoPasso,Math.hypot(x-r.x,z-r.z));
       if(!raccolta&&rimessa.raccolta)presaFisica=C.dist(r,B)<.52;
       if(G.state==='stop')assert.equal(B.holder,null,nome+': nessuna battuta prima del rientro');
     }
@@ -92,9 +94,12 @@ function riprendi(nome,s,attesa,{angolo=false,parata=false}={}){
   assert.equal(G.shot,attesa===s.att?C.SHOT_RESET:C.SHOT_CLOCK,nome+': 18/28 secondi');
   assert.equal(!!B.holder.freeThrow,!angolo&&Math.abs(fuori[2])>C.HW,nome+': laterale è tiro libero');
   if(r){
-    assert.ok(presaFisica&&massimoPasso<.09,nome+': raccolta vicina, nessun salto '+massimoPasso);
-    assert.ok(Math.hypot(r.x-rimessa.punto.x,r.z-rimessa.punto.z)<.25&&Math.abs(r.z)<C.HW,nome+': battuta dal punto di uscita');
-    assert.ok(attesaStop*dt>=Math.hypot(r.x-inizio[0],r.z-inizio[1])/4,nome+': tempo fisico del recupero');
+    // v1.50 (Ale): chi batte è messo nel punto di uscita (il portiere resta dietro) e la panchina gli passa la palla. Prima nuotava
+    // fino alla palla e tornava alla corda, con un tempo almeno pari alla distanza / 4 m/s.
+    assert.ok(presaFisica&&tagli===1&&massimoPasso<.09,nome+': palla della panchina presa in mano, un solo taglio '+JSON.stringify([tagli,massimoPasso]));
+    if(r.isGK)assert.ok((r.x-rimessa.punto.x)*r.team.dir<=0&&r.x===inizio[0]&&r.z===inizio[1],nome+': il portiere batte da dove si trova, dietro il punto');
+    else assert.ok(Math.hypot(r.x-rimessa.punto.x,r.z-rimessa.punto.z)<.25&&Math.abs(r.z)<C.HW,nome+': battuta dal punto di uscita');
+    assert.ok(attesaStop*dt<1.6,nome+': ripresa rapida '+(attesaStop*dt).toFixed(2)+' s');
     assert.equal(r.team.contro,null,nome+': nessuna controfuga assegnata dalla battuta');
   }
   assert.equal(ST.stat.squadre[s.dif.idx].parate,parata?1:0,nome+': tabellino parate');
@@ -185,8 +190,8 @@ if(salva)fs.writeFileSync(salva,JSON.stringify(misure,null,2)+'\n');
 console.log(`PASS rimesse v0.72: ${misure.length} voli reali e riprese, due squadre/versi/lati, possesso18/28s e parate una sola volta; 6 esiti presa/deviazione-gol/secondo tiro`);
 
 
-// Il tiro esce vicino alla metà vasca; il comando manuale continua a muovere
-// il battitore, mentre passaggio e conto dei 28 s aspettano l'arrivo.
+// Il tiro esce vicino alla metà vasca; prima del taglio il comando manuale continua a muovere il battitore, poi (v1.50) lo si
+// mette sul punto di uscita e la panchina gli passa la palla, mentre passaggio e conto dei 28 s aspettano l'arrivo.
 for(const side of [-1,1]){
   const {att,dif,p}=prepara(1,side);
   for(const q of S.allPlayers)q.stunUntil=0;
@@ -202,11 +207,11 @@ for(const side of [-1,1]){
   inp.x=0;let passi=0;
   while(G.state==='stop'&&passi++<60*20)partita.update(dt);
   assert.equal(B.holder,riceve);assert.equal(riceve.freeThrow,true);
-  assert.ok(C.dist(riceve,rimessa.punto)<.25&&Math.abs(riceve.z)<C.HW,'rientra sulla linea prima del tiro libero');
+  assert.ok(C.dist(riceve,rimessa.punto)<.25&&Math.abs(riceve.z)<C.HW,'batte dal punto di uscita il tiro libero');
 }
 
-// Se si ferma davvero oltre la corda, il nuotatore deve superarla, prendere
-// la palla e rientrare con essa. La battuta non avviene sulla parete.
+// v1.50: la palla ferma oltre la corda non si va a prendere. Chi batte è messo sul punto di uscita e la panchina gli passa la
+// palla dal bordo vicino (prima il nuotatore superava la corda, la prendeva e rientrava).
 {
   const {att,dif}=prepara(-1,-1);
   for(const q of S.allPlayers)q.stunUntil=0;
@@ -214,19 +219,47 @@ for(const side of [-1,1]){
     vx:0,vy:0,vz:0,toccoDifesa:null,toccoPortiere:false});
   const p=dif.players[3];Object.assign(p,{x:1.5,z:-8.8});
   R.sideOut();const rimessa=G.rimessaLaterale;
-  let oltre=false,prima=0;
+  assert.equal(rimessa.battitore,p);
+  let oltre=false,partenza=null;
   for(let i=0;i<1000&&G.state==='stop';i++){
     partita.update(dt);
-    if(!prima&&rimessa.raccolta){prima=i;oltre=p.z<-C.HW&&C.dist(p,B)<.52;}
+    oltre||=p.z<-C.HW;
+    if(rimessa.taglio&&!partenza)partenza=[B.x,B.y,B.z];
   }
-  assert.ok(prima>1&&oltre,'raccolta dal lato esterno della corda');
-  assert.equal(B.holder,p);assert.ok(C.dist(rimessa.punto,p)<.25);
+  assert.ok(!oltre,'nessuno supera la corda per riprendere la palla');
+  assert.ok(partenza&&partenza[2]<-12.5&&partenza[1]>.8,'la palla parte dal bordo asciutto, dalle mani della panchina '+JSON.stringify(partenza));
+  assert.equal(B.holder,p);assert.ok(C.dist(rimessa.punto,p)<.25);assert.equal(p.freeThrow,true);
 }
-console.log('PASS laterale a metà campo con levetta sui due lati e recupero alla parete');
+// Palla fuori vicino alla propria porta: batte il portiere, che è dietro il punto, e la palla gli arriva da dietro la porta.
+for(const dir of [-1,1]){
+  const {att,dif}=prepara(dir,1);
+  for(const q of S.allPlayers)q.stunUntil=0;
+  const gk=dif.players[0],porta=S.ownGoalX(dif);
+  Object.assign(gk,{x:porta+dif.dir*.7,z:0});
+  for(const q of dif.players)if(!q.isGK)Object.assign(q,{x:porta+dif.dir*14,z:-4});
+  Object.assign(B,{lastTeam:att,holder:null,state:'free',inRete:false,x:porta+dif.dir*1.5,z:10.6,y:.08,
+    vx:0,vy:0,vz:0,toccoDifesa:null,toccoPortiere:false});
+  R.sideOut();const rimessa=G.rimessaLaterale;
+  assert.equal(rimessa.battitore,gk,'batte il portiere, il più vicino dietro il punto');
+  let partenza=null;
+  for(let i=0;i<1000&&G.state==='stop';i++){partita.update(dt);if(rimessa.taglio&&!partenza)partenza=[B.x,B.y,B.z];}
+  assert.ok(partenza&&Math.abs(partenza[0])>15,'palla dal bordo dietro la porta '+JSON.stringify(partenza));
+  assert.equal(B.holder,gk);assert.equal(gk.freeThrow,true);
+  assert.ok(Math.abs(gk.x-(porta+dif.dir*.7))<.1,'il portiere resta in porta');
+  // Davanti al punto il portiere non può battere: tocca al compagno più vicino.
+  const q={...prepara(dir,1)};for(const x of S.allPlayers)x.stunUntil=0;
+  const gk2=q.dif.players[0];Object.assign(gk2,{x:S.ownGoalX(q.dif)+q.dif.dir*6,z:8});
+  for(const x of q.dif.players)if(!x.isGK)Object.assign(x,{x:S.ownGoalX(q.dif)+q.dif.dir*12,z:-4});
+  Object.assign(B,{lastTeam:q.att,holder:null,state:'free',inRete:false,x:S.ownGoalX(q.dif)+q.dif.dir*3,z:10.6,y:.08,
+    vx:0,vy:0,vz:0,toccoDifesa:null,toccoPortiere:false});
+  R.sideOut();
+  assert.notEqual(G.rimessaLaterale.battitore,gk2,'il portiere davanti al punto non batte');
+}
+console.log('PASS laterale a metà campo con levetta sui due lati, palla oltre la corda e portiere dietro il punto');
 
 // Seme 6 ITA–HUN: una respinta lunga esce dalla corda e poi sorvola
 // la parete di fondo, alta 5 m. Nella verifica comandi:1 un tiro lungo
-// sorvola invece la parete laterale. Il battitore può nuotare fino al bordo.
+// sorvola invece la parete laterale. v1.50: dopo il taglio la palla arriva dalla panchina al battitore sul punto di uscita.
 for(const lato of [-1,1])for(const parete of ['laterale','fondo']){
   const {att,dif}=prepara(1,lato);
   for(const p of S.allPlayers)p.stunUntil=0;
@@ -235,24 +268,25 @@ for(const lato of [-1,1])for(const parete of ['laterale','fondo']){
   const p=dif.players[5];Object.assign(p,{x:6,z:lato*7});
   R.sideOut();const r=G.rimessaLaterale,tempo=G.clock,possesso=G.shot;
   assert.equal(p,r.battitore);
-  let bordovisto=false,arco=false,presa=false,massimoPasso=0;
+  let bordovisto=false,arco=false,presa=false,massimoPasso=0,tagli=0;
   for(let i=0;i<1200&&G.state==='stop';i++){
-    const [x,y,z]=[B.x,B.y,B.z],px=p.x,pz=p.z,eraRaccolta=r.raccolta;
+    const [x,y,z]=[B.x,B.y,B.z],px=p.x,pz=p.z,eraRaccolta=r.raccolta,taglio=!!r.taglio;
     partita.update(dt);
+    const ora=!taglio&&!!r.taglio;tagli+=ora;
     if(G.state==='stop'){
       assert.equal(G.clock,tempo);assert.equal(G.shot,possesso);assert.equal(B.holder,null);
-      massimoPasso=Math.max(massimoPasso,Math.hypot(B.x-x,B.y-y,B.z-z));
+      if(!ora)massimoPasso=Math.max(massimoPasso,Math.hypot(B.x-x,B.y-y,B.z-z));
     }
-    assert.ok(Math.hypot(p.x-px,p.z-pz)<.09&&Math.abs(p.x)<15&&Math.abs(p.z)<12.5);
+    assert.ok((ora||Math.hypot(p.x-px,p.z-pz)<.09)&&Math.abs(p.x)<15&&Math.abs(p.z)<12.5);
     bordovisto||=!!r.bordo;
-    arco||=!!r.bordo?.rinvio&&B.y>1.0;
+    arco||=!!r.taglio&&B.y>.95;
     if(!eraRaccolta&&r.raccolta)presa=C.dist(p,B)<.52&&Math.abs(B.x)<15&&Math.abs(B.z)<12.5;
   }
-  assert.ok(bordovisto&&arco&&presa&&massimoPasso<.42,'caduta sul lato asciutto, rinvio visibile, presa in acqua senza salti');
+  assert.ok(bordovisto&&arco&&presa&&tagli===1&&massimoPasso<.42,'caduta sul lato asciutto, passaggio della panchina visibile, presa in acqua senza altri salti '+JSON.stringify([bordovisto,arco,presa,tagli,massimoPasso]));
   assert.equal(G.state,'play');assert.equal(B.holder,p);assert.equal(G.possTeam,dif);
   assert.equal(G.shot,C.SHOT_CLOCK);assert.ok(C.dist(p,r.punto)<.25);
 }
-console.log('PASS rinvio dal bordo asciutto: quattro voli alti oltre parete laterale e di fondo, recupero e battuta dalla corda');
+console.log('PASS palla sul bordo asciutto: quattro voli alti oltre parete laterale e di fondo, passaggio della panchina e battuta dalla corda');
 
 // Il vecchio attackTarget proiettava i posti sul punto pre-timeout della palla,
 // anche quando la ripresa era affidata al portiere a metà campo.

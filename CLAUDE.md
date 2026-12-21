@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.50](docs/versioni/v150-fallo-cambi-rimessa.md) cambiano tre riprese del gioco, al posto delle regole della v1.43. Sul fallo in attacco chi ha la palla la lascia; il difensore più vicino la raccoglie e la passa a chi ha subito il fallo o al portiere, che batte. Nel cambio volante la riserva entra in acqua dietro la propria linea di porta e il cinque, fuori dall’acqua, avviene fra la linea di porta e la metà vasca nel punto che porta prima il giocatore fresco nell’azione (`scegliZonaCambio`). Sulla palla fuori di lato chi batte è già nel punto di uscita (o il portiere, se è dietro) e la panchina gli passa la palla: 1,3 s invece di 3,5-5,4 (`RIMESSA`, `rimessa-laterale.js`, `restituzione-controfallo.js`, `corsia-cambi.js`).
+
 Nella [v1.49](docs/versioni/v149-tiro-avanti.md) dopo il rilascio il corpo va solo in avanti: in nessun tiro, torsione compresa, spalle e anche girano verso il braccio libero, e la mano resta dal suo lato. Nel tiro al volo, dopo la presa, la mano continua indietro con la palla fino a 46 cm dietro le spalle e scarica senza pause, come una fionda. È corretto anche uno scatto del busto a fine rigore. Solo disegno (`TIRO_AVANTI` in `grafica/pose.js`, `TIRO_FIONDA` in `grafica/tiro-plask-vista.js`, `npm run tiro-avanti`).
 
 Nella [v1.48](docs/versioni/v148-carriera-club.md) la carriera si gioca nel club: alla creazione si sceglie uno dei 14 club di A1. La stagione va da settembre all’estate con la A1 e la Champions se il club è qualificato (dal secondo anno le prime due della A1). Con la nazionale si giocano gli Europei a gennaio degli anni pari, i Mondiali negli anni dispari e le Olimpiadi nel 2028 e ogni 4 anni (12 squadre). Le gare vanno in ordine di calendario, giocate da titolare con i rigori sul pareggio, oppure simulate. A fine stagione arrivano trofei in bacheca e il cambio di club. Un livello vale 500 punti esperienza (`carriera.js`, `carriera-vista.js`, `COMPETIZIONI.olimpiadi`).
@@ -146,9 +148,10 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   taglia la diagonale (`MARCATURA`); raddoppia solo chi marca l'uomo meno pericoloso.
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);
-  espulsione 18 s, terzo fallo grave fuori; cambi volanti nella zona a 11 m solo in transizione; rigore dai 5 m; tiro libero;
+  espulsione 18 s, terzo fallo grave fuori; cambi volanti solo in transizione, con la riserva in acqua dietro la linea di porta e il cinque
+  fuori dall’acqua fra la linea di porta e la metà vasca secondo l’azione (v1.50); rigore dai 5 m; tiro libero;
   time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
-  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; interferenza solo se
+  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa a chi l’ha subito o al portiere; alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
   ostacola; arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso

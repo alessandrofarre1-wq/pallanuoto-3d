@@ -25,7 +25,7 @@ import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { postoAttacco, resetDisposizioneTattica } from './entrate.js';
 import { preparaEspulsoAlTempo } from './espulsioni-tempi.js';
-import { puntoBattuta, scegliBattitore } from './rimessa-laterale.js';
+import { puntoBattuta, scegliBattitore, scegliBattitoreLaterale } from './rimessa-laterale.js';
 import { scegliRaccoglitore, scegliRicevente } from './restituzione-controfallo.js';
 import { schemaSquadra } from './schemi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
@@ -415,7 +415,8 @@ export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l
   const ripresa18=t===game.possTeam&&ball.toccoDifesa&&ultimo!==t; // 9.10.3: tocco difensivo e attacco che conserva palla
   whistle(0.22); annuncia('ripresa','Palla fuori',{squadra:t,dettaglio:`rimessa ${t.short}`});
   ball.holder=null; fermaOVola(); ball.afterShot=false;
-  const rimessa={squadra:t,punto,battitore:scegliBattitore(t,ball),raccolta:false,attesa:0};
+  // v1.50: batte il più vicino al punto di uscita, anche il portiere; lo si mette sul punto e la panchina gli passa la palla.
+  const rimessa={squadra:t,punto,battitore:scegliBattitoreLaterale(t,punto),raccolta:false,attesa:0,taglio:null};
   deadBall(.3,()=>{
     const r=rimessa.battitore;
     ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
