@@ -5,5 +5,5 @@ Controfallo: due fischi, riquadro rosso che resta fino alla ripresa con chi, per
 Schermate: nell’app della schermata Home, in verticale, tutte cominciano 88 px sotto il bordo come la home e i tasti in fondo stanno sopra la linea di iPhone; nella scelta squadre CONTINUA resta in vista.
 Numeri: 60 fotogrammi = 1,30 s di gioco. Nelle 8 partite ITA–HUN i conti restano quelli della v1.55: tiri 40,7 (41,1), gol 16,0 (16,5), tiri in gol 39,3% (40,1%), espulsioni 12,0 (12,5).
 Prove: nuova `npm run ritmo`; `home` controlla tutte le 19 schermate a 393×793 e 393×852. Le prove che contano i fotogrammi usano il passo di prima (`window.__ritmo=1`) con le stesse soglie.
-Verifiche locali: lint e prove legate ai file toccati. CI: in corso.
+Verifiche: lint e 128 prove in locale; CI di GitHub tutta verde (22 controlli, 8 partite ITA–HUN comprese). Due prove sistemate perché l’esito cambiava da solo: la mira dei passaggi non aspettava la misura dei comandi, i tiri dal centro partivano con una controfuga rimasta dall’azione prima.
 Non fatto: il gesto dell’arbitro è lo stesso; la velocità va sentita sull’iPhone di Ale, si alza o si abbassa con un numero.
