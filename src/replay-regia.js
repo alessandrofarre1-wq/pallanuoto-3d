@@ -41,7 +41,7 @@ export function panchinaVariata(info){
 function montaRiprese(info){
   const riprese=ripreseReplay(), durata=riprese.reduce((somma,r)=>somma+r.secondi,0);
   const decisivo=info.periodo===4&&info.secondi<=30&&['pareggio','decisivo'].includes(info.contestoGol);
-  // nella variazione la reazione segue il gol: piena sul pareggio, più tranquilla negli altri (seduti che applaudono, pugno a metà)
+  // nella variazione il primo piano usa l'esultanza piena delle riserve, come nel finale (grafica/panchina-replay.js)
   corrente.panca=(decisivo||panchinaVariata(info))&&preparaReazionePanchina(info,!decisivo);
   const coda=corrente.panca?REAZIONE_PANCHINA:0, quota=durata/(durata+coda);
   corrente.viste=riprese.map(r=>({...r,inizio:r.inizio*quota,fine:r.fine*quota}));

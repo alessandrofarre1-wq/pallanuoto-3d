@@ -102,7 +102,7 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
     evento={squadra:t,dir:t.dir,codice:t.short,rosa:t.rosa,totale,periodo,emozioneGol,da:tempo,
       intensa:contesto==='pareggio'||contesto==='decisivo',posti:gruppi[t.idx].posti.slice()};
   }
-  // v1.55: la variazione dei replay accetta anche la reazione tranquilla dei gol normali
+  // v1.55: la variazione dei replay accetta anche i gol normali (il primo piano poi usa l'esultanza piena, panchina-replay.js)
   function reazione(info,ancheTranquilla=false) {
     if(!evento||(!evento.intensa&&!ancheTranquilla)||evento.rosa!==evento.squadra.rosa||
       evento.totale!==info.numeroGol||evento.codice!==info.squadra||evento.dir!==info.dir||

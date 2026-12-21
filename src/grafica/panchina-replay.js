@@ -6,10 +6,12 @@ import { PANCA } from './riserve-panchina.js';
 const posizione=new THREE.Vector3(), rotazione=new THREE.Quaternion();
 const indicatori=[freccia,mirino,passMark,ring], visibili=new Uint8Array(indicatori.length);
 
-export function preparaReazionePanchina(info,ancheTranquilla=false) {
-  const panca=panchineDellaPartita(),evento=panca?.reazione(info,ancheTranquilla);
+// v1.55: nella variazione (gol fuori dal finale punto a punto) il primo piano mostra la stessa esultanza piena delle riserve, perché
+// da vicino la reazione tranquilla della diretta (tutti seduti) sembra una panchina ferma; la diretta dal campo resta com'è
+export function preparaReazionePanchina(info,variazione=false) {
+  const panca=panchineDellaPartita(),evento=panca?.reazione(info,variazione);
   if(!evento) return null;
-  return {panca,evento,secondi:0};
+  return {panca,evento:variazione&&!evento.intensa?{...evento,intensa:true}:evento,secondi:0};
 }
 
 // Taglio di reazione successivo alla rete. L'obiettivo è all'altezza delle

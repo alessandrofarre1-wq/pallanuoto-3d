@@ -307,8 +307,8 @@ try{
     Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
     need(!Q.statoReplay()&&!document.body.classList.contains('replay')&&G.clock===secondiPrimaDelSalto&&
       D.riprese===ripresePrimaDelTaglio+1&&S.teams[0].score===1,'Salta dalla panchina ripristina il gioco e conta il gol una volta sola');
-    // v1.55 (Ale: «a volte può essere una variazione»): la panchina chiude anche circa un gol su tre fuori dal finale, con la reazione
-    // tranquilla nei gol normali; la scelta viene dal gol (numero, tempo, cronometro) e non dai numeri casuali.
+    // v1.55 (Ale: «a volte può essere una variazione»): la panchina chiude anche circa un gol su tre fuori dal finale, con l’esultanza
+    // piena delle riserve; la scelta viene dal gol (numero, tempo, cronometro) e non dai numeri casuali.
     let conPanchina=0,provati=0;
     for(let g=1;g<=30;g++)for(let c=10;c<480;c+=7.3){provati++;conPanchina+=RG.panchinaVariata({numeroGol:g,periodo:1+g%4,secondi:c});}
     need(conPanchina/provati>.28&&conPanchina/provati<.39,'panchina variata in circa un gol su tre '+conPanchina+'/'+provati);
@@ -319,7 +319,7 @@ try{
       G.clock=c;D.manualGoal();
       if(voluta){
         D.stepFino(()=>RG.statoPresentazioneReplay()?.panchina,450,'panchina come variazione di un gol nel secondo tempo');
-        need(RG.statoPresentazioneReplay().reazionePanchina==='tranquilla','nella variazione la panchina reagisce tranquilla a un gol normale');
+        need(RG.statoPresentazioneReplay().reazionePanchina==='piena','nella variazione il primo piano mostra l’esultanza piena delle riserve');
       }else{
         let vista=false;D.stepFino(()=>{vista||=!!RG.statoPresentazioneReplay()?.panchina;return !Q.statoReplay();},900,'replay senza panchina finito');
         need(!vista,'senza variazione il replay non mostra la panchina');

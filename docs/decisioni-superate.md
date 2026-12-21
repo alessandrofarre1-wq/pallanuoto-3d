@@ -1,6 +1,6 @@
 ## v1.55 — Panchina nel replay solo nel finale punto a punto
 
-Dalla v1.42 il taglio sulle riserve chiudeva il replay solo sul pareggio o sul +1 negli ultimi 30 s del quarto tempo. Su proposta di Ale («a volte può essere una variazione») compare anche negli altri gol, circa uno su tre, con la reazione tranquilla se il gol non è un pareggio. Nel finale punto a punto resta sempre.
+Dalla v1.42 il taglio sulle riserve chiudeva il replay solo sul pareggio o sul +1 negli ultimi 30 s del quarto tempo. Su proposta di Ale («a volte può essere una variazione») compare anche negli altri gol, circa uno su tre, con l’esultanza piena delle riserve. Nel finale punto a punto resta sempre.
 
 ## v1.54 — Pagina corta accettata nell’app della schermata Home
 
