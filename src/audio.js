@@ -28,16 +28,18 @@ export function duckDecorative(active){
   }catch(e){}
 }
 const decorativeDestination=()=>decorativeContext===actx&&decorativeBus||actx.destination;
-export function whistle(len=0.35){
+export function whistle(len=0.35,ritardo=0){
   if(!puoSuonare()) return;
   try{
     const o=actx.createOscillator(), g=actx.createGain(), lfo=actx.createOscillator(), lg=actx.createGain();
     o.type='square'; o.frequency.value=2800; lfo.frequency.value=28; lg.gain.value=160;
     lfo.connect(lg); lg.connect(o.frequency); o.connect(g); g.connect(actx.destination);
-    const t=actx.currentTime; g.gain.setValueAtTime(0.035,t); g.gain.exponentialRampToValueAtTime(0.0005,t+len);
+    const t=actx.currentTime+ritardo; g.gain.setValueAtTime(0.035,t); g.gain.exponentialRampToValueAtTime(0.0005,t+len);
     o.start(t); lfo.start(t); o.stop(t+len); lfo.stop(t+len);
   }catch(e){}
 }
+// v1.56: il controfallo si riconosce anche a orecchio, con due fischi (uno breve e uno più lungo); il fallo semplice ne ha uno solo
+export function fischioControfallo(){ whistle(0.14); whistle(0.34,0.2); }
 export function initAudio(){
   try{ if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx&&actx.resume) actx.resume(); }catch(e){}
 }

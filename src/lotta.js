@@ -1,12 +1,11 @@
 // ================= LOTTA AL CENTRO (centroboa contro il suo marcatore) =================
 import { ARBITRO } from './costanti.js';
-import { whistle } from './audio.js';
 import { DIFF, GW, clamp, dist, rnd } from './costanti.js';
 import { spawnFoam } from './grafica/scena.js';
 import { annuncia } from './cronaca.js';
 import { aiShoot, scaricoCentro } from './ia.js';
 import { inp } from './input.js';
-import { ESPULSIONI, restituisciSuControfallo, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
+import { annunciaControfallo, ESPULSIONI, restituisciSuControfallo, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
 import { diSchiena, elevazione, laneClear, shotKind } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
@@ -179,11 +178,11 @@ function spintaAlCentro(b,d){
     p.spintaCentroVista={altro,autore:p===b,conPalla,identita:p.scheda,avversario:altro.scheda,
       ux:dx/r,uz:dz/r,periodo:game.period,istante:game.time,eta:0};
   }
-  offFoul(b,'Fallo in attacco',`Spinta al centro${conPalla?'':' senza palla'} su #${d.num}`,d);
+  offFoul(b,'Fallo in attacco',`il centroboa ha spinto il #${d.num}${conPalla?'':' lontano dalla palla'}`,d);
 }
-export function offFoul(b,titolo='Fallo in attacco',dettaglio='spinge il difensore',difensore=boaDef(b.team)){
-  chiudiAzione('falloAttacco'); whistle(0.22);
-  annuncia('fallo',titolo,{p:b,dettaglio});
+export function offFoul(b,titolo='Fallo in attacco',dettaglio='ha spinto il difensore',difensore=boaDef(b.team)){
+  chiudiAzione('falloAttacco');
+  annunciaControfallo(b,titolo,dettaglio);
   restituisciSuControfallo(b,difensore);
 }
 
@@ -200,6 +199,6 @@ export function simultanea(b,d){
 export function simulazione(b){
   const t=b.team; t.simulazioni=(t.simulazioni||0)+1;
   if(t.simulazioni>=3){ exclude(b,null,'simulazione ripetuta dopo il giallo','altro'); restituisciSuControfallo(b,boaDef(t)); return; }
-  offFoul(b,'Simulazione',t.simulazioni===2?'cartellino giallo alla squadra':'fallo contro chi simula');
+  offFoul(b,'Simulazione',t.simulazioni===2?'ha simulato ancora: cartellino giallo':'il centroboa ha simulato un fallo');
   if(t.simulazioni===2) annuncia('info','Cartellino giallo',{squadra:t,dettaglio:'per simulazioni ripetute'});
 }

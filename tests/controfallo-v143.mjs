@@ -52,7 +52,7 @@ export function provaControfalli(prepara,numeroCasuale){
    numeroCasuale(bin/8192);updateFight(dt);numeroCasuale(.999);
    if(eventi.some(e=>e.tipo==='fallo'&&e.testo==='Fallo in attacco'&&e.p===s.boa)){
     const evento=eventi.findLast(e=>e.tipo==='fallo');
-    assert.equal(evento.dettaglio,`Spinta al centro${conPalla?'':' senza palla'} su #${s.marcatore.num}`);
+    assert.equal(evento.dettaglio,`il centroboa ha spinto il #${s.marcatore.num}${conPalla?'':' lontano dalla palla'}`);
     assert.ok(s.boa.spintaCentroVista?.altro===s.marcatore&&s.marcatore.spintaCentroVista?.altro===s.boa,'il gesto riguarda solo i due protagonisti');
     return {s,origine,atleti,bin};
    }
@@ -66,7 +66,7 @@ export function provaControfalli(prepara,numeroCasuale){
     possT:game.possT,t0:game.time,fino:game.time+2,punto:punto(s.boa),via:punto(entrante),ux:dir,uz:0};
    s.boa.contactT=s.marcatore.contactT=.2;s.boa.vx=-dir*1.1;
    numeroCasuale(.001);aggiornaSchemi(s.att);numeroCasuale(.999);
-   assert.ok(eventi.some(e=>e.tipo==='fallo'&&e.dettaglio===`Blocco in movimento su #${s.marcatore.num} senza palla`&&e.p===s.boa),'fallo dal contatto del bloccante');
+   assert.ok(eventi.some(e=>e.tipo==='fallo'&&e.dettaglio===`blocco in movimento sul #${s.marcatore.num} lontano dalla palla`&&e.p===s.boa),'fallo dal contatto del bloccante');
    assert.ok(!s.boa.spintaCentroVista&&!s.marcatore.spintaCentroVista,'il blocco non riproduce il gesto della spinta');
  }
  function verifica(dir,conPalla,opzione,idxAttacco,blocco=false){

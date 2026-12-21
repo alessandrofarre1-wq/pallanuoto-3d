@@ -181,7 +181,7 @@ try{
       }
       const movimento=prima.map(v=>v[1][0][1]),contatto=campioni.slice(1,16).map(v=>v[1][0][1]);
       const abbassamento=campioni[0][1][0][1]-Math.min(...contatto);
-      spinte.push({ti,calma,maniOfferte,manoDiAppoggio,corretti,dettaglio,aspettato:'Spinta al centro senza palla su #'+d.num,
+      spinte.push({ti,calma,maniOfferte,manoDiAppoggio,corretti,dettaglio,aspettato:'il centroboa ha spinto il #'+d.num+' lontano dalla palla',
         durata:attivi.filter(Boolean).length*dt,passoMax,minColli,abbassamento,critico,
         levaPrima:Math.max(...movimento)-Math.min(...movimento),fermi:gioc.every((q,i)=>q.x===posizione[i][0]&&q.z===posizione[i][1])});
       G.rimessaLaterale=null;G.state='play';L.simulazione(b);

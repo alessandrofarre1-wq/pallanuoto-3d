@@ -40,6 +40,7 @@ import { modelloPronto } from './grafica/corpo.js';
 import { tickFps, updateHUD } from './hud.js';
 import { aggiornaDiagnosi } from './diagnosi.js';
 import * as cronaca from './cronaca.js';
+import { aggiornaSegniControfallo } from './controfallo-vista.js';
 import { diagnosi, passoPalla, velocitaDiLancio } from './palla.js';
 import { aggiornaPannelloFisica } from './fisica-palla/pannello.js';
 import { update } from './partita.js';
@@ -71,12 +72,16 @@ function loop(now){
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay();
   document.body.classList.toggle('gioco',inPartita);
   if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
-  replay.avanzaTempoReplay(raw*SPEED);
+  // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
+  // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
+  const ritmo=replay.osservaReplay()?1:(window.__ritmo??SPEED);
+  replay.avanzaTempoReplay(raw*ritmo);
   const saltati=replay.eseguiSaltoReplay(update);
   if(saltati){ input.resetInput(); cronaca.tick(saltati); }
-  const dt=raw*SPEED;
-  // un aggiornamento per fotogramma (suddiviso solo se il fotogramma è lungo): movimento continuo, senza scatti
-  const n=Math.max(1,Math.ceil(dt/0.02));
+  const dt=raw*ritmo;
+  // un aggiornamento per fotogramma (suddiviso solo se il fotogramma è lungo): movimento continuo, senza scatti. Si conta sul tempo
+  // vero: a 60 fotogrammi al secondo resta un solo aggiornamento anche con il ritmo più alto, senza lavoro in più per il telefono
+  const n=Math.max(1,Math.ceil(raw/0.02));
   try{
     if(replay.trattieniMondoReplay()) input.pollInput();
     else for(let i=0;i<n;i++) update(dt/n);
@@ -88,12 +93,13 @@ function loop(now){
   const giocoFermo = visibile && !presentazione && game.state !== 'play';
   const nuovoDpr = qualitaVisiva.aggiorna(frameMs, campiona, dpr, giocoFermo);
   if(nuovoDpr!==dpr){ setDpr(nuovoDpr); renderer.setPixelRatio(dpr); }
-  cronaca.tick(dt);
+  cronaca.tick(raw);      // le notifiche si leggono in secondi veri
   // con la regia del gol ancora a schermo si disegna: è render a chiuderla quando si apre la pausa
   // (menu davvero a schermo: le prove che lo nascondono con uno stile continuano a disegnare)
   const dietroMenu=!inPartita&&(game.state==='menu'||game.state==='paused')&&!document.body.classList.contains('replay')&&menuEl.getClientRects().length>0;
   const firma=dietroMenu?`${qualitaVisiva.livello}|${dpr}|${impiantoAttuale()}|${innerWidth}x${innerHeight}`:'';
   if(!dietroMenu||firma!==firmaDietroMenu) render(dt,now);
+  aggiornaSegniControfallo();
   firmaDietroMenu=firma;
   aggiornaDiagnosi(raw);
   // Le notifiche evitano porte e palla usando la camera del fotogramma corrente.

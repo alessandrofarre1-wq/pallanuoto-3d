@@ -66,7 +66,8 @@ try{
   {
     const page=touchPage;await page.setViewportSize({width:393,height:793});
     await page.addStyleTag({content:'#menu{height:852px!important}'});
-    await page.evaluate(()=>{const d=document.documentElement;d.classList.add('ios-installata');d.style.setProperty('--st','59px');d.style.setProperty('--sb','34px');});
+    await page.evaluate(()=>{const d=document.documentElement;d.classList.add('ios-installata');d.style.setProperty('--st','59px');d.style.setProperty('--sb','34px');
+      d.style.setProperty('--fondo','0px');});      // sul telefono 100lvh - 100dvh = 59: la striscia in fondo è già fuori dalla pagina
     const misura=()=>page.evaluate(()=>{const v=document.getElementById('vHome'),r=s=>document.querySelector(s).getBoundingClientRect();
       return {vista:v.getBoundingClientRect().height,scorre:v.scrollHeight-v.clientHeight,logo:r('#vHome .h-logo'),eroe:r('#vHome .eroe'),titolo:r('#vHome .home-titolo'),link:r('#vHome .home-link'),alto:innerHeight};});
     const m=await misura();
@@ -93,7 +94,7 @@ try{
     }
     // Nuova partita: Strategie, Uomo in più e CONTINUA restano sopra la striscia invisibile
     await page.evaluate(async()=>(await import('/src/menu.js')).vai('squadre'));
-    const sq=await page.evaluate(()=>({vista:document.getElementById('vSquadre').getBoundingClientRect().height,fondo:document.querySelector('#vSquadre .m-fondo').getBoundingClientRect().bottom,alto:innerHeight}));
+    const sq=await page.evaluate(()=>({vista:document.getElementById('vSquadre').getBoundingClientRect().bottom,fondo:document.querySelector('#vSquadre .m-fondo').getBoundingClientRect().bottom,alto:innerHeight}));
     assert.ok(Math.abs(sq.vista-sq.alto)<1&&sq.fondo<=sq.alto,'dalla Home: CONTINUA della scelta squadre in vista '+JSON.stringify(sq));
     // v1.54: Ale: «il tap non è preciso, come se tutto fosse shiftato di un tasto». La radice chiede l'altezza dello schermo intero
     // (qui senza margine in alto vale la pagina: nessuno scorrimento) e nelle Opzioni la prova del tocco mostra dove arriva il dito.
@@ -110,6 +111,47 @@ try{
     if(FOTO) await page.screenshot({path:path.join(fotoDir,'v154-prova-tocco.png')});
     await page.locator('#provaTocco .pt-chiudi').click();
     assert.ok(await page.locator('#provaTocco').isHidden(),'prova del tocco: si chiude');
+    // v1.56 (Ale: «la regola della homepage la devi usare in tutte le schermate, così evito di avere i tasti dove c'è quella
+    // trasparenza»). Ogni schermata, con la pagina corta (793, la striscia in fondo è già fuori) e con quella intera (852, sotto c'è
+    // la linea Home): nessun tasto sopra gli 88 px o nella fascia in fondo, all'inizio e a fine scorrimento.
+    for(const [alto,fondo] of [[793,0],[852,34]]){
+      await page.setViewportSize({width:393,height:alto});
+      const esiti=await page.evaluate(async fondo=>{
+        document.documentElement.style.setProperty('--fondo',fondo+'px');
+        const M=await import('/src/menu.js'),H=window.__pallanuoto,out=[];
+        const viste=[...document.querySelectorAll('#menu .vista')].map(v=>v.id);
+        const nomi={vNazionale:'nazionale',vClub:'club',vCarriera:'carriera',vTorneo:'torneo',vConvocazione:'convocazione',vBacheca:'bacheca',vSquadre:'squadre',vImpostazioni:'impostazioni',
+          vStrategie:'strategie',vUomo:'uomo',vComandi:'comandi',vInfo:'info',vOpzioni:'opzioni',vProvaTasti:'provatasti',vPausa:'pausa',vIntervallo:'intervallo',vTattiche:'tattiche',vPanchina:'panchina',vFine:'fine'};
+        for(const id of viste){
+          if(id==='vHome'||id==='vCerimonia') continue;      // la home ha già la sua prova; la premiazione solo il tasto Salta, qui sotto
+          try{ M.vai(nomi[id]); }catch(e){ /* schermata senza dati: si guarda solo la cornice */ document.querySelectorAll('#menu .vista.on').forEach(v=>v.classList.remove('on')); document.getElementById(id).classList.add('on'); }
+          const v=document.getElementById(id),r=v.getBoundingClientRect(),fuori=[];
+          for(const giu of [false,true]){
+            v.scrollTop=giu?v.scrollHeight:0;
+            for(const b of v.querySelectorAll('button,select,input,a')){
+              const q=b.getBoundingClientRect(); if(!q.width||!q.height||!b.checkVisibility()) continue;      // anche dentro un riquadro chiuso
+              const su=Math.max(q.top,r.top), sotto=Math.min(q.bottom,r.bottom);      // la parte che si vede: la schermata taglia il resto
+              if(sotto<=su) continue;
+              if(su<88) fuori.push(['alto',b.id||b.textContent.trim().slice(0,20),Math.round(su)]);
+              if(giu&&q.top<innerHeight-fondo&&q.bottom>innerHeight-Math.max(fondo,0)+.5) fuori.push(['fondo',b.id||b.textContent.trim().slice(0,20),Math.round(q.bottom)]);
+            }
+          }
+          out.push({id,su:r.top,giu:r.bottom,fuori});
+        }
+        document.getElementById('vCerimonia').classList.add('on');
+        const salta=document.querySelector('.salta-cerimonia').getBoundingClientRect().top;
+        document.getElementById('vCerimonia').classList.remove('on');
+        return {out,salta,alto:innerHeight};
+      },fondo);
+      assert.ok(esiti.out.length>=18,'dalla Home: tutte le schermate '+esiti.out.length);
+      for(const e of esiti.out){
+        assert.ok(e.su>=88&&e.giu<=esiti.alto+.5,`dalla Home ${alto}: ${e.id} sotto la sfocatura e dentro la pagina `+JSON.stringify([e.su,e.giu]));
+        assert.deepEqual(e.fuori,[],`dalla Home ${alto}: ${e.id} senza tasti nelle fasce di iPhone`);
+      }
+      assert.ok(esiti.salta>=88,'dalla Home: Salta della premiazione sotto la sfocatura '+esiti.salta);
+    }
+    console.log('PASS tutte le schermate dalla schermata Home · 393×793 e 393×852');
+    await page.setViewportSize({width:393,height:793});
     // i tornei di prova si cancellano e la pagina riparte pulita (senza la schermata ridotta di Safari né la classe della Home)
     await page.evaluate(()=>{ for(const k of Object.keys(localStorage)) if(k.startsWith('pallanuoto-torneo-')) localStorage.removeItem(k); });
     await page.reload(); await pronta(page);
