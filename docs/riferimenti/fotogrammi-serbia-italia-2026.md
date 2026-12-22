@@ -11,7 +11,7 @@ Metodo: dalle corde (0, 2, 5 e 6 m) e dai pali si ricava la telecamera di ogni f
 | Portiere su un tiro letto male | non misurabile | va dalla parte opposta alla palla nel 37% dei tiri angolati |
 | Difensori sul perimetro fra uomo e porta (entro 45°) | 18 su 19 | 78%; stanchi 71%, superati 14% contro 7% da freschi |
 | Loro distanza dall’uomo | circa 2 m | 1,4 m |
-| Attacco in parità | arco: ali a 1,5-2,5 m dal fondo e 5-6 m dal centro, 2 e 4 a 5-6 m, 3 a 7-8 m, boa a 3 m | ali e perimetro simili (non misurati qui) |
+| Attacco in parità | arco: ali a 1,5-2,5 m dal fondo e 5-6 m dal centro, 2 e 4 a 5-6 m, 3 a 7-8 m, boa a 3 m | non misurato |
 | Uomo in più | 3-3: tre davanti a 1-2,6 m, tre dietro a 4-6,7 m; la palla va da una fascia all’altra in 4 s | 4-2 e 3-3 a rotazione |
 | Cinque difensori | raccolti in circa 4,5 m di larghezza | 5,9 m |
 | Tiri da fuori | cinque su cinque dal corridoio centrale (entro 2,3 m dal centro), da 4,4 a 7,2 m | 74% entro 2,5 m |
