@@ -10,7 +10,7 @@ const DETTAGLI={
     pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.',
       'Rigore: la levetta sposta il punto bianco. Rilascia X su PRONTO. In porta X è il tuffo.'],
     tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
-      'Mira sul lato che il portiere sta lasciando. Da vicino, se tiene una mano alta, puoi cercare il varco sotto il braccio.',
+      'Mira sul lato che il portiere sta lasciando. Se abbocca alla finta alza le braccia: da vicino puoi tirare sotto il braccio.',
       'Per spezzare il ritmo, rilascia il tasto del tiro mentre il braccio rientra dalla finta.',
       'Tiro libero dentro i 6 m: passa. Fuori puoi tirare subito, senza fermarti.',
       'In porta sul rigore: tuffo troppo presto e ricadi, troppo tardi e non arrivi; se indovini l’angolo pari a due mani.'] } },

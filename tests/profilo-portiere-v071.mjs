@@ -13,7 +13,7 @@ const arrotonda=a=>a.map(v=>+v.toFixed(9));
 for(const dir of [1,-1]){
   const g=portiere(dir),b=palla(dir),t=creaTentativoPortiere(g,b,opzioni);
   assert.equal(t.riuscita,true);assert.equal(t.sfere.length,26);assert.equal(t.sferePrima.length,26);
-  assert.ok(t.reazione>=.08&&t.reazione<=.18);assert.ok(t.arrivoStimato>.3&&t.arrivoStimato<.4);
+  assert.ok(t.reazione>=PARATA_PORTIERE.reazioneMin&&t.reazione<=.18);assert.ok(t.arrivoStimato>.3&&t.arrivoStimato<.4);
   for(const S of t.sfere)assert.ok(S.centro.every(Number.isFinite)&&S.raggio>0);
   const prima=t.sfere.map(s=>s.centro.slice());g.x+=dir*.08;b.flightT=.2;
   assert.equal(avanzaTentativoPortiere(t,g,b,10.2),true);

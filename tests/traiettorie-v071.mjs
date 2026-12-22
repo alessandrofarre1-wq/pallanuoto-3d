@@ -15,6 +15,7 @@ const H=await import('../src/palla.js');
 const { ALZATA, GESTO }=await import('../src/costanti.js');
 const { FINTE, scegliFinta, stileFinta }=await import('../src/finte.js');
 const variantiTiro=await import('../src/varianti-tiro.js');
+const {bracciaAbboccate}=await import('../src/parata-portiere.js');
 const DT=1/240,misure=[];
 function misura(o,profilo){
   const B={x:o.x,y:o.y,z:o.z,...H.velocitaDiLancio(o.x,o.y,o.z,profilo.tx,profilo.ty,profilo.tz,profilo.t,profilo.giri)};
@@ -68,7 +69,7 @@ const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
 const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,GESTO,FINTE,scegliFinta,stileFinta,cadenzaFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
-  ...variantiTiro,latoTiroAlPortiere,
+  ...variantiTiro,bracciaAbboccate,latoTiroAlPortiere,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,
@@ -151,7 +152,9 @@ for(const dir of [-1,1]){
   assert.equal(ball.crossZ,-.85*1.28,'il difensore non devia la levetta del giocatore');
   teams[1].players.pop();
   Object.assign(p,{x:7*dir,ballW:[7*dir,.8,0]});
-  Object.assign(gk,{x:12*dir,z:-.01,vz:0});
+  Object.assign(gk,{x:12*dir,z:-.01,vz:0,abboccaT:undefined});
+  lancia();assert.equal(ball.varianteTiro,null,'v1.60: mani basse, nessun varco sotto il braccio');
+  gk.abboccaT=game.time-.3;      // ha appena abboccato a una finta: braccia alte
   lancia();assert.equal(ball.varianteTiro,'sottoBraccio');
   const zSotto=ball.crossZ;
   Object.assign(difensore,{x:10*dir,z:(3/5.5)*zSotto-.61});

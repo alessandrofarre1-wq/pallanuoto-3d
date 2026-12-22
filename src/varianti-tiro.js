@@ -61,13 +61,13 @@ export function finestraControtempo(gk, ora, origine, gx, az, miraManuale, veloc
   return null;
 }
 
-// Cerca sotto l'arto alzato. Il pallone deve rimanere
+// Cerca sotto l'arto alzato (v1.60: «alte» = quanto sono alzate le braccia di chi ha abboccato a una finta). Il pallone deve rimanere
 // sopra l'acqua e dentro lo specchio anche prolungando il tiro fino alla porta.
-export function miraSottoBraccio(gk, origine, gx, az, velocita, manuale) {
+export function miraSottoBraccio(gk, origine, gx, az, velocita, manuale, alte=0) {
   const dx = gx-origine.x;
   if (Math.abs(dx)<2.2 || Math.abs(dx)>7 || gk.oriz>.5) return null;
   const precedente = gk.tentativoPortiere;
-  const t = creaAttesaPortiere(gk, {}, {time:0, precedente});
+  const t = creaAttesaPortiere(gk, {}, {time:0, precedente, alte});
   let scelta = null;
   for (const tratto of trattiBraccia) {
     const s=t.sfere[tratto.spalla].centro, mano=t.sfere[tratto.mano].centro;

@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.60](docs/versioni/v160-portiere.md) il portiere è «quasi un gatto»: posto secondo la palla (0,40-1,15 m dalla linea, prima sempre 0,7), vicino ai pali si muove di gambe in verticale e rivolto alla palla, esce man mano che l’attaccante si avvicina e non torna indietro con il tiro in volo, si tuffa dalla parte della palla anche quando legge male (tardi e corto). Aspetta a mani basse: alza le braccia solo se abbocca a una finta, e lì si apre il tiro sotto il braccio. In ripartenza chi porta palla aggira il difensore dal lato senza compagni (`PORTIERE_FELINO`, `portiere-movimento.js`, `parata-portiere.js`, `npm run portiere-felino`).
+
 Nella [v1.59](docs/versioni/v159-highlights.md) a fine tempo, prima delle statistiche, si rivedono da una a cinque azioni (gol, parate difficili, pali, tiri fuori di poco); dopo il quarto tempo il meglio della partita. Una ripresa per azione, rallentatore, commento con le registrazioni già presenti, Salta con un tocco; mondo fermo e scena identica (`highlights.js`, `highlights-regia.js`, `grafica/replay-deposito.js`, `npm run highlights`, `npm run highlights-voce`). La visuale TV, che dava ad Ale «il mal di mare», ha due inquadrature ferme, una per porta, e un solo spostamento morbido a metà campo (`TV_FERMA` in `grafica/visuali-partita.js`); la camera che si muove è Regia dinamica.
 
 Nella [v1.58](docs/versioni/v158-riquadri-squadre.md) i riquadri di «Nuova partita» hanno sempre la stessa grandezza e le squadre sono in ordine alfabetico (`perSigla`, `perNome` in `menu.js`; per forza solo nei sorteggi). La striscia scorre col dito anche dalle bandiere e il dito sul riquadro cambia squadra. Il controfallo, per Ale «troppo invasivo», torna una riga come il fallo, senza rosso né scritte sul campo; un piccolo pallone nel tabellone mostra sempre chi ha la palla.
@@ -87,7 +89,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
-- Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
+- Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
@@ -134,7 +136,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dietro.
 - Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
   suo lato; tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
-- Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato.
+- Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato (dalla v1.60 solo dopo una finta a cui il portiere abbocca).
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; 2–3 gesti per atleta, nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
@@ -142,7 +144,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
-- Portiere: para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
+- Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili; salta sulla finta dietro la testa; va verso la palombella; sulla palla vagante esce solo se
   arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.

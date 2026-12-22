@@ -21,6 +21,7 @@ import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
 import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
+import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
 import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
@@ -637,7 +638,7 @@ export function doShoot(p,power,lob,aimZ,o){
       if(lettura.variante==='controtempoRicaduta')ay=Math.max(ay,.70);
       variante=lettura.variante;
     }else if(!p.act.arrestoCarica && q.marcato<.35 && press>1.3 && power>=.4){
-      const varco=miraSottoBraccio(gk,origine,gx,az,spd,aimZ!=null);
+      const varco=miraSottoBraccio(gk,origine,gx,az,spd,aimZ!=null,bracciaAbboccate(gk,game.time));
       if(varco && (aimZ!=null || varco.az===az || laneClear(origine,gx,varco.az,t,.7))){
         az=varco.az; ay=varco.ay; variante='sottoBraccio';
       }
@@ -678,6 +679,9 @@ export function doShoot(p,power,lob,aimZ,o){
   // dove si trova il portiere nel momento in cui parte il tiro: è da qui che dipende soprattutto la parata
   ball.gkZ0=gk.z; ball.gkFuoriPosto=Math.abs(gk.z-postoPortiere(gk.team,p.x,p.z));
   ball.gkVz0=gk.vz; ball.rimbalzo=profilo.rimbalzo;      // portiere ancora in movimento di lato al momento del tiro (Berlino 2018)
+  // v1.60: nel tiro a rimbalzo il volo misurato finisce sull'acqua, davanti al portiere: la palla disegnata esce dalla mano nello stesso
+  // tempo di un tiro teso, non di fretta (solo disegno).
+  if(profilo.rimbalzo&&ball.raccordoVista)ball.raccordoVista.durata=.08;
   // sorpresa per portiere e muro: il polso parte senza caricare (ancora di più dopo una finta); con la torsione il portiere
   // si sposta verso il primo palo e la palla va sull'altro
   ball.sorpresa = o.tapIn ? 0.1 : o.polso ? (o.dopoFinta?0.26:0.15) : o.torsione ? 0.08 : o.volo ? 0.06 : o.speciale==='schizzo' ? 0.14 : o.speciale==='colonnello' ? 0.1 : 0;

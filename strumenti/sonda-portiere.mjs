@@ -48,10 +48,10 @@ async function partita(k){
         if(tiro.esito||!vola){ tiri.push(tiro); tiro=null; }
       }
       if(vola&&(!tiro||B.flightT<voloPrima)){
-        const A=B.shooter.team, D=H.teams.find(o=>o!==A), gk=D.players[0], gx=HL*A.dir, p=specchio(gx,A.dir);
+        const A=B.shooter.team, D=H.teams.find(o=>o!==A), gk=D.players[0], gx=HL*A.dir, p=specchio(gx,A.dir), qui=specchio(gk.x-.35*A.dir,A.dir);      // qui = dove passa la palla davanti al portiere
         if(p&&!B.rigore){
           const dx=gx-B.x, dz=-B.z, l=Math.hypot(dx,dz)||1, fuori=(gx-gk.x)*A.dir, a=gk.tentativoPortiere;
-          tiro={ gk, t:G.time, d:l, tv:p.t, zArrivo:p.z, yArrivo:p.y, lob:!!B.lob, nello:Math.abs(p.z)<GW&&p.y<GH, gkZ:gk.z, fuori, vz:gk.vz,
+          tiro={ gk, t:G.time, d:l, tv:p.t, zArrivo:qui?qui.z:p.z, yArrivo:p.y, rasente:!qui, lob:!!B.lob, nello:Math.abs(p.z)<GW&&p.y<GH, gkZ:gk.z, fuori, vz:gk.vz,
             // distanza del portiere dalla linea palla-centro della porta (0 = copre)
             linea:Math.abs((gk.x-B.x)*dz-(gk.z-B.z)*dx)/l, oriz:gk.oriz||0, spalle:gk.fx*(B.x-gk.x)+gk.fz*(B.z-gk.z)<0,
             mani0:a?.attiva?(a.sfere[24].centro[2]+a.sfere[25].centro[2])/2:gk.z, esito:null };

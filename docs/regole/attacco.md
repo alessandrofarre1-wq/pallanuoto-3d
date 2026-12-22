@@ -54,6 +54,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   libero è la prima scelta del passaggio; libero tra 5 e 6,5 m (apertura 0,55, 2 m) non passa indietro né scarica per far partire uno
   schema: passaggio solo a un compagno più avanti e libero, altrimenti finta e tiro. Un «libero» a 6,5 m tirato subito prendeva anche i
   tiri dal perimetro contro la zona (29 in gol su 100, tiri da 41 a 50 a squadra): scartato. Prova `npm run attacco`.
+- Chi porta palla in ripartenza (v1.60, `contropiedePortatore`): oltre i 12 m aggira il difensore dal lato senza compagni e, se ne ha uno davanti, resta dalla parte in cui già si trova. Prima poteva scegliere il lato occupato e nuotargli addosso.
 - Controfuga con più attaccanti che difensori vicino alla porta v0.91 (`VANTAGGIO`, `vantaggioAttacco`): nei primi 10 s si punta la porta
   fino a 4,6 m, senza difensori davanti si tira lì (prima se un difensore raggiunge da dietro), la palla va solo avanti al compagno libero
   più vicino alla porta quando il difensore viene addosso; niente costruzione dei 18 s. Lancio lungo (seconda apertura del manuale FIN,
