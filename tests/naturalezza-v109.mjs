@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { GESTO } from '../src/ritmo.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3);
 const prima=arg('prima'), dettagli=process.argv.includes('--dettagli');
@@ -29,7 +30,9 @@ const sostituiti=prima?Object.fromEntries(['src/grafica/pose.js','src/grafica/ge
 // tempo del gioco, non del disegno; le soglie del passaggio sono quindi più larghe di quelle del tiro (palla nell'ultimo fotogramma
 // della carica 22,5-25,2 cm secondo il momento della bracciata in cui parte il passaggio, 37,6 cm prima della v1.09).
 const SOGLIE={ inclinazione:8, scatto:3, palla:{passaggio:0.27,tiro:0.20}, sbalzo:{passaggio:0.17,tiro:0.08},
-  spalle:{tiro:900,tenuta:250,passaggio:1450} };
+  // tiro: 900°/s di orologio del gesto. Dalla v1.57 nei tiri quell'orologio corre GESTO volte più della partita, quindi in secondi di
+  // gioco il limite è 900 × GESTO: sullo schermo sono gli stessi 1170°/s veri della v1.56 (900 × 1,3)
+  spalle:{tiro:Math.round(900*GESTO),tenuta:250,passaggio:1450} };
 const tipo=c=>/passaggio$/.test(c.nome)?'passaggio':/tenuta/.test(c.nome)?'tenuta':'tiro';
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
   plugins:prima?[{name:'naturalezza-prima',enforce:'pre',load:id=>sostituiti[id.split('?')[0]]??null}]:[]});

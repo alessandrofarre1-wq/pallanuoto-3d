@@ -1,6 +1,6 @@
 ## v1.57 — Tutto il gioco a 1,3
 
-Nella v1.56 tutto il gioco andava a 1,3 secondi di gioco per secondo vero. Per Ale era «troppo frenetico». Il confronto con le partite vere gli dà ragione: già a 1,0 si nuotavano 64 m al minuto a testa (circa 54 nel vero), lo scatto massimo valeva 50 m in 17 s (record del mondo circa 21) e un'azione in parità durava 14 s (circa 21). A essere lente erano le finte. Ora la partita va a 1,1 (`SPEED`, spostato in `ritmo.js`) e solo tiro, finte e carica di TIRO restano a 1,3 (`RITMO_GESTI`). `ALZA_TIRA.tenuta` e `RIGORE_TIRO.fermo` seguono `SPEED` da soli (1,15 e 0,5 s veri).
+Nella v1.56 tutto il gioco andava a 1,3 secondi di gioco per secondo vero. Per Ale era «troppo frenetico». Il confronto con le partite vere gli dà ragione: già a 1,0 si nuotavano 64 m al minuto a testa (circa 54 nel vero), lo scatto massimo valeva 50 m in 17 s (record del mondo circa 21) e un'azione in parità durava 14 s (circa 21). A essere lente erano le finte. Ora la partita va a 1,1 (`SPEED`, spostato in `ritmo.js`) e solo tiro, finte e carica di TIRO restano a 1,3 (`RITMO_GESTI`). `ALZA_TIRA.tenuta` e `RIGORE_TIRO.fermo` seguono `SPEED` da soli (1,15 e 0,5 s veri). Le prove che misurano il gesto in secondi di gioco usano `GESTO` (= 1,3 / `SPEED`): in `naturalezza` le spalle nel tiro passano da 900 a 1064°/s di gioco, cioè gli stessi 1170°/s veri della v1.56.
 
 ## v1.56 — Ritmo a tempo vero, controfallo uguale al fallo semplice, tasti sotto la fascia sfocata
 
