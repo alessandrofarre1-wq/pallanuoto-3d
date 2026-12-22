@@ -25,15 +25,24 @@ export function chiudiPresentazioneReplay(){
 // Per le prove: cosa sta mostrando la regia del gol in questo momento
 export function statoPresentazioneReplay(){
   return corrente?{id:corrente.id,clip:!!corrente.clip,esultanza:!!corrente.esultanza,primoPiano:corrente.primoPiano,altaDefinizione:!!corrente.esultanza?.hd,portiere:!!corrente.esultanza?.p.isGK,
-    replay:corrente.replay,panchina:!!corrente.sullaPanchina,passo:corrente.passo,mostrata:corrente.mostrata,sigle:corrente.sigle}:null;
+    replay:corrente.replay,panchina:!!corrente.sullaPanchina,reazionePanchina:corrente.panca?(corrente.panca.evento.intensa?'piena':'tranquilla'):null,passo:corrente.passo,mostrata:corrente.mostrata,sigle:corrente.sigle}:null;
 }
 
 // Subito dopo la rete è già nota la durata delle immagini disponibili:
 // anche la telecronaca può scegliere un intervento che arrivi alla fine.
+// v1.55 (Ale: «nei replay la panchina è stata aggiunta? A volte può essere una variazione»): oltre al finale punto a punto (sempre),
+// circa un gol su tre chiude con la panchina di chi ha segnato. La scelta viene dal gol stesso (numero del gol, tempo e cronometro),
+// così non consuma i numeri casuali della grafica e la stessa partita dà sempre gli stessi replay.
+export function panchinaVariata(info){
+  let h=Math.imul(info.numeroGol|0,0x9E3779B1)^Math.imul(info.periodo|0,0x85EBCA6B)^Math.imul(Math.round((info.secondi||0)*10),0xC2B2AE35);
+  h=Math.imul(h^(h>>>16),0x45D9F3B); h=Math.imul(h^(h>>>16),0x45D9F3B); h^=h>>>16;
+  return (h>>>0)%3===0;
+}
 function montaRiprese(info){
   const riprese=ripreseReplay(), durata=riprese.reduce((somma,r)=>somma+r.secondi,0);
   const decisivo=info.periodo===4&&info.secondi<=30&&['pareggio','decisivo'].includes(info.contestoGol);
-  corrente.panca=decisivo&&preparaReazionePanchina(info);
+  // nella variazione il primo piano usa l'esultanza piena delle riserve, come nel finale (grafica/panchina-replay.js)
+  corrente.panca=(decisivo||panchinaVariata(info))&&preparaReazionePanchina(info,!decisivo);
   const coda=corrente.panca?REAZIONE_PANCHINA:0, quota=durata/(durata+coda);
   corrente.viste=riprese.map(r=>({...r,inizio:r.inizio*quota,fine:r.fine*quota}));
   if(corrente.panca)corrente.viste.push({inizio:quota,fine:1,etichetta:'Panchina '+info.squadra});

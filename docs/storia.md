@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.55 — La panchina nei replay come variazione](versioni/v155-panchina-variazione.md).
 - [v1.54 — Schermo intero e prova del tocco nell’app della schermata Home](versioni/v154-tocco-app.md).
 - [v1.53 — Tasti e Informazioni di nuovo in vista dalla schermata Home](versioni/v153-schermo-app.md).
 - [v1.52 — Menu che scorre, home con i tornei salvati e sezioni della partita singola](versioni/v152-menu-sezioni.md).
