@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
+globalThis.window??={};const {SPEED}=await import('../src/costanti.js');
 if(!process.argv.includes('--no-build')) await build({logLevel:'warn'});
 const server=await preview({preview:{host:'127.0.0.1',port:4361}});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -50,7 +51,7 @@ try {
   assert.ok(Math.abs(sinistraGradi+destraGradi)<=1,'diagonali simmetriche entro un grado sui due lati');
   assert.ok(Math.abs(regia.roll)<1e-6,'orizzonte stabile');
   assert.ok(regia.dot>.99,'destra del joystick = destra dello schermo');
-  assert.ok(Math.abs(regia.secondo-1)<.03,'ritmo reale unico anche con preferenze vecchie');
+  assert.ok(Math.abs(regia.secondo-SPEED)<.03,`ritmo unico (SPEED, v1.56) anche con preferenze vecchie: ${regia.secondo}`);
   assert.ok(regia.tabellone<16,'tabellone in alto a sinistra');
   const carica=await page.evaluate(()=>{
     const H=window.__pallanuoto;H.game.state='play';H.game.autoplay=false;H.teams[0].human=true;

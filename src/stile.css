@@ -95,6 +95,17 @@ canvas{display:block}
 .cr .cnt:empty{display:none}
 /* significato del colore: rigore rosso (sanzione), time-out ciano (servizio), gol oro; gli altri eventi restano neutri */
 .cr.t-rigore{--acc:var(--h-rosso)} .cr.t-timeout{--acc:var(--h-ciano)} .cr.t-gol{--acc:var(--h-oro)} .cr.t-fine,.cr.t-conto{--acc:var(--h-ciano)}
+/* v1.56 controfallo: rosso come le sanzioni; chi l'ha fatto, perché e a chi va la palla (questa resta anche nella riga compatta) */
+.cr.controfallo{--acc:var(--h-rosso)}
+.cr.controfallo .tx b{color:#ffb4ac}
+.cr.controfallo .esito{display:inline-flex!important;align-items:center;gap:5px;font-weight:800;white-space:nowrap;color:#06202b;background:var(--h-ciano);border-radius:5px;padding:1px 7px}
+/* v1.56 segni sul campo (controfallo-vista.js): sopra chi ha fatto controfallo e sopra chi batte */
+.segno-campo{position:fixed;left:0;top:0;z-index:5;pointer-events:none;visibility:hidden;padding:3px 9px 4px;border-radius:6px;font:800 12.5px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.05em;white-space:nowrap;box-shadow:0 2px 8px rgba(3,10,22,.45)}
+.segno-campo.on{visibility:visible}
+.segno-campo::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-bottom:0}
+.segno-campo.colpa{background:#e23d32;color:#fff}.segno-campo.colpa::after{border-top-color:#e23d32}
+.segno-campo.palla{background:var(--h-ciano);color:#06202b}.segno-campo.palla::after{border-top-color:var(--h-ciano)}
+body:not(.gioco) .segno-campo,body.replay .segno-campo{visibility:hidden}
 /* eventi importanti (a gioco fermo): un po' più grandi, titolo in maiuscolo spaziato */
 .cr.grande{padding:6px 13px 6px 9px;background:var(--h-bg-forte)}
 .cr.grande .ico{width:22px;height:22px}
@@ -149,6 +160,23 @@ body.touch #tLog{right:calc(52px + var(--sr))}
 /* app aggiunta alla Home (iOS 26): sotto la pagina c'è già la striscia della linea Home che WebKit non lascia disegnare; aggiungere
    anche il margine sicuro raddoppiava il vuoto in fondo e faceva sembrare il menu spostato in alto */
 html.ios-installata #menu{--sb:0px}
+/* v1.56 (Ale: «la regola che hai utilizzato nella homepage la devi usare in tutte le schermate, così evito di avere i tasti dove c'è
+   quella trasparenza»). In verticale, dall'app della schermata Home, iPhone sfoca la fascia dell'orologio e un tratto sotto:
+   --zona-su è la quota da cui si può disegnare (la stessa del logo della home, almeno 88 px). Tutte le schermate cominciano lì e si
+   fermano lì anche scorrendo, quindi nessun tasto passa sotto la sfocatura; il fondo resta quello del menu.
+   --fondo: se la pagina arriva fino in fondo allo schermo (v1.54) i tasti stanno sopra la linea Home; se iOS la lascia corta, la
+   striscia in fondo è già fuori dalla pagina e non serve altro margine. */
+@media (orientation:portrait){
+  html.ios-installata{--zona-su:max(calc(var(--st) + 30px),88px);--fondo:max(0px,calc(var(--sb) - (100lvh - 100dvh)))}
+  html.ios-installata #menu{--sb:var(--fondo)}
+  html.ios-installata #menu .vista:not(#vHome,#vCerimonia){--st:0px;top:var(--zona-su);height:calc(100dvh - var(--zona-su))}
+  html.ios-installata #menu .salta-cerimonia{top:var(--zona-su)}
+  /* la fascia in alto toglie spazio: margini più stretti, così nella scelta delle squadre CONTINUA resta in vista anche con caratteri larghi */
+  html.ios-installata #menu .vista>.m-testa{margin-bottom:6px}
+  html.ios-installata #vSquadre>.passi{margin-bottom:8px}
+  html.ios-installata #vSquadre #rosaBox{margin-top:2px}
+  html.ios-installata #vSquadre #rosaBox summary{padding:4px;font-size:12px}
+}
 /* v1.54: dalla schermata Home iOS apre la pagina più corta dello schermo della fascia dell'orologio (793 px su 852) e la allunga a tutto
    schermo solo se la pagina è alta almeno quanto lo schermo: la radice chiede l'altezza intera (al massimo 100lvh, lo schermo). In
    orizzontale e su Android il margine in alto è 0 e la regola non cambia nulla */
@@ -954,7 +982,7 @@ body.touch #qte{display:none}
   /* v1.51: il logo parte sempre sotto la fascia dell'orologio (dalla schermata Home iPhone sfoca anche un tratto più in basso, quindi
      almeno 88 px), il giocatore subito sotto il logo; se lo spazio non basta la home scorre invece di spingere il logo in alto */
   #vHome{--logo-su:max(28px,calc(var(--st) + 8px))}
-  html.ios-installata #vHome{--logo-su:max(calc(var(--st) + 30px),88px)}
+  html.ios-installata #vHome{--logo-su:var(--zona-su)}
   #menu #vHome.on{justify-content:flex-start;padding-top:var(--logo-su)}
   #vHome .m-angolo{top:calc(var(--logo-su) - 3px)}
   #vHome .eroe{top:calc(var(--logo-su) + 50px)}

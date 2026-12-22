@@ -72,6 +72,8 @@ try{
   const schermo=[];
   for(const width of [844,667]){
     await pg.setViewportSize({width,height:390});
+    // la fascia dei comandi si rimisura poco dopo il cambio di larghezza e sposta la camera: senza attesa l'esito cambiava da una volta all'altra
+    await pg.waitForTimeout(400);
     schermo.push(...await pg.evaluate(()=>{
       const H=window.__pallanuoto,T=H.teams[0],G=H.game;
       H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();

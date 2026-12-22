@@ -409,12 +409,13 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // fronte (rapporto tra distanza in lunghezza e distanza dalla porta almeno «angolo») e la linea libera, tira entro «entro» s dalla
 // ripresa «quota» volte su uno (di più con Potenza e Precisione alte, di meno da lontano): stima da confrontare con le partite vere, non
 // una misura. Il gesto dura «carica» s, senza finta. Per Ale: TIRO con il tiro libero da fuori i 6 m è un alza e tira, niente finte;
-// tenuto oltre «tenuta» s (carica piena 0,9 s più un attimo) è controfallo. Il difensore che ostacola resta controllaInterferenza.
+// tenuto oltre «tenuta» s (carica piena 0,9 s più un attimo; v1.56: 1,15 → 1,5 s di gioco, con il ritmo a 1,3 gli stessi 1,15 s veri)
+// è controfallo. Il difensore che ostacola resta controllaInterferenza.
 // FINTA PRIMA DELLO SCARICO (v0.55, aiCarrier): chi sta per passare vicino alla porta (entro 9,5 m, con almeno 1,1 m di spazio) prima
 // finta «FINTA_SCARICO» volte su uno. v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi
 // si passa la palla anziché tirare»): 0,3 → 0,15, e mai durante un tiro libero (il gesto va fatto senza fermarsi).
 export const FINTA_SCARICO=0.15;
-export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15 });
+export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.5 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
@@ -551,7 +552,8 @@ export const PRESSING_CONSUMO=0.008;
 // RIGORE (v0.84, Ale: «la palla deve partire dall'acqua e il movimento deve essere continuo, altrimenti controfallo»): chi tira il
 // rigore e resta fermo a braccio caricato (carica piena) per più di «fermo» secondi commette controfallo: palla al portiere (nella
 // serie finale il rigore è sbagliato). Prima si poteva tenere la carica fino a 7 s.
-export const RIGORE_TIRO={ fermo:0.5 };
+// v1.56: 0,5 → 0,65 s di gioco, con il ritmo a 1,3 lo stesso mezzo secondo vero del dito.
+export const RIGORE_TIRO={ fermo:0.65 };
 // RIGORE ARCADE (v1.18, spunto H; Ale il 7/12: «va bene il mirino che si stringe con TIRO al momento giusto»; rigore-arcade.js). Numeri di
 // gioco; riferimento reale: nei grandi tornei internazionali segna il 77-80% dei rigori (Lupo e altri, mondiali 2007-2009 e sei
 // tornei; Int. J. Perf. Analysis in Sport 11(2), 2011). Con la squadra di Ale l'inquadratura va sulla porta e il punto si sceglie con

@@ -33,8 +33,10 @@ export const ATK = ['Arco','Entrata','Incrocio','Palla al boa'], DEFN = ['A uomo
 export const MARK = [0,6,3,2,5,4,1];
 export const KICK_Z = [0,2.5,7.5,-7.5,5,-5,-2.5];   // corsia di ogni ruolo allo sprint iniziale
 export let PERIOD_LEN = 180, DIFF_I = 1;
-// Ritmo unico, misurato in tempo reale (decisione di Ale, 14/11/2026).
-export const SPEED=1;
+// RITMO UNICO (v1.56, Ale: «il ritmo e la velocità del gioco mi sembrano troppo bassi», compresi tiro e finte): secondi di gioco per
+// ogni secondo vero. Nuoto, tiri, finte, palla e cronometri corrono tutti insieme, quindi equilibrio, regole e misure in secondi di
+// gioco non cambiano. Dalla v0.38 era 1. Esultanza e replay restano al tempo vero (main.js).
+export const SPEED=1.3;
 export const DIFF = () => [0.7,1,1.3][DIFF_I];
 export const DIFF_GK = () => [0.8,1,1.12][DIFF_I];
 

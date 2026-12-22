@@ -144,7 +144,7 @@ try{
   });
   console.log((prima?'PRIMA':'DOPO')+' nuoto v0.44 '+JSON.stringify(out));
   if(arg('json'))writeFileSync(arg('json'),JSON.stringify(out,null,2));
-  assert.deepEqual(errors,[],'pagina senza errori');assert.equal(out.riferimento,1,'tempo di gioco invariato');
+  assert.deepEqual(errors,[],'pagina senza errori');assert.equal(out.riferimento,1.3,'ritmo unico della partita (v1.56)');
   for(const m of out.misure){assert.ok(m.maxPasso<.05,'nessun salto di posizione');if(m.tipo==='giro')assert.ok(m.maxGiro<.28,'rotazione continua');}
   for(const v of out.vincoli){assert.ok(v.carica.oriz<.01&&v.carica.fronte>.98,'carica verticale e rivolta alla porta');assert.ok(v.carica.velocita<.4,'carica rallenta il nuoto');assert.equal(v.vietato,true);assert.equal(v.tiroPressato,false);assert.equal(v.passa,true);assert.ok(v.protetto>.3,'ci si allontana sotto pressione');assert.ok(v.lancio<.000001,'lancio dalla mano del motore');}
   for(const c of out.contatti){assert.ok(c.contactT>0&&c.dopoUrto<.2,'urto smorza avanzamento');assert.ok(c.spinto<.5,'contatto resta resistente');}

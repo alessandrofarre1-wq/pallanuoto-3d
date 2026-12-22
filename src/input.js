@@ -1,4 +1,5 @@
 // ================= INPUT =================
+import { SPEED } from './costanti.js';
 import { camera, renderer } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { $, apriSchemi } from './hud.js';
@@ -98,7 +99,8 @@ export function pollInput(){
     if(!n.shoot)tiroDaRilasciare=false;
     n.shoot=n.legacyShoot=n.desktopShoot=false;
   }
-  n.sprint=aggiornaSprint(n.sprint,game.time)&&!(ctrl&&ctrl.stamina<0.06);
+  // v1.56: i tocchi del dito si contano in secondi veri, non in secondi di gioco
+  n.sprint=aggiornaSprint(n.sprint,game.time/SPEED)&&!(ctrl&&ctrl.stamina<0.06);
   if(sprintBtn) sprintBtn.classList.toggle('scatto',n.sprint);
   const l=Math.hypot(n.x,n.z); if(l>1){ n.x/=l; n.z/=l; }
   n.schermoX=n.x; n.schermoY=n.z;      // v1.18: levetta sul piano dello schermo (mirino del rigore arcade)

@@ -10,6 +10,7 @@ try{
   const page=await browser.newPage({viewport:{width:844,height:390}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let seed=41;window.__rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     window.__frame=0;performance.now=()=>window.__frame*1000/60;window.requestAnimationFrame=f=>{window.__raf=f;return 1;};
   });

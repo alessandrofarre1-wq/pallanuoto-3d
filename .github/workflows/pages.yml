@@ -314,6 +314,7 @@ jobs:
       - run: npm run home -- --no-build
       - run: npm run replay-ui -- --no-build
       - run: npm run cronaca -- --no-build --solo-controlli
+      - run: npm run ritmo -- --no-build
       - run: npm run menu -- --no-build --solo-controlli
       - run: npm run comandi-interfaccia -- --no-build
       - run: npm run comandi-tablet -- --no-build

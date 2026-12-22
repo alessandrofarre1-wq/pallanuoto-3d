@@ -23,6 +23,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const pg = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
 const errori = []; pg.on('pageerror', e => errori.push(e.message));
 await pg.addInitScript(() => {
+  window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
   let a = 118;
   window.__semeRigore = () => a >>> 0;
   window.__impostaSemeRigore = seme => { a=seme|0; };

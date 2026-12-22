@@ -123,7 +123,7 @@ function aggiornaBlocco(t){
       b.fatto=true;t.blocchi=(t.blocchi||0)+1;
       const dx=b.su.x-b.chi.x,dz=b.su.z-b.chi.z,L=Math.hypot(dx,dz)||1;
       const addosso=((b.chi.vx||0)*dx+(b.chi.vz||0)*dz)/L;
-      if(addosso>.5&&rnd()<.12*ARBITRO){falloSenzaPalla(b.chi,b.su,`Blocco in movimento su #${b.su.num} senza palla`);return;}
+      if(addosso>.5&&rnd()<.12*ARBITRO){falloSenzaPalla(b.chi,b.su,`blocco in movimento sul #${b.su.num} lontano dalla palla`);return;}
     }
     const e=b.entrante,oltre=(e.x-b.punto.x)*b.ux+(e.z-b.punto.z)*b.uz;
     const laterale=Math.abs((e.x-b.punto.x)*(-b.uz)+(e.z-b.punto.z)*b.ux);

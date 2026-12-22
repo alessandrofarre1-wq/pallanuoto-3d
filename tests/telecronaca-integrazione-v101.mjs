@@ -84,6 +84,7 @@ async function open(enabled, search) {
     if (/audio\/telecronaca/.test(url.href)) audioRequests.push(url.href);
   });
   await page.addInitScript(enabled => {
+    window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     // Conserva il timer reale solo per la misura della prova; il clock della
     // partita e della telecronaca resta quello deterministico dei fotogrammi.
     const nativeNow = performance.now.bind(performance);

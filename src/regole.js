@@ -11,7 +11,7 @@ import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
 import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
-import { accentoGol, whistle } from './audio.js';
+import { accentoGol, fischioControfallo, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
@@ -377,8 +377,8 @@ export function controfalloRigore(s){
   if(game.penalty!==s||ball.holder!==s) return false;
   const d=other(s.team), gk=d.players[0].excluded ? closestTo(d,{x:ownGoalX(d),z:0}) : d.players[0];
   game.penalty=null; s.charging=false; s.chargeT=0; s.act=null; s.fermoRigore=0;
-  chiudiAzione('persa'); whistle(0.22);
-  annuncia('fallo','Controfallo',{p:s,dettaglio:'rigore: carica e tiro in un solo movimento'});
+  chiudiAzione('persa');
+  annunciaControfallo(s,'Controfallo','si è fermato con il braccio carico');
   restituisciSuControfallo(s,null,gk);
   return true;
 }
@@ -387,8 +387,8 @@ export function controfalloRigore(s){
 export function controfalloTiroLibero(p){
   if(ball.holder!==p||game.state!=='play'||game.penalty) return false;
   p.charging=false; p.chargeT=0; p.act=null; p.freeThrow=false;
-  chiudiAzione('falloAttacco'); whistle(0.22); registraFallo(p.team);
-  annuncia('fallo','Controfallo',{p,dettaglio:'alza e tira senza fermarti'});
+  chiudiAzione('falloAttacco'); registraFallo(p.team);
+  annunciaControfallo(p,'Controfallo','tiro libero: si è fermato con il braccio carico');
   restituisciSuControfallo(p);
   return true;
 }
@@ -430,6 +430,12 @@ export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l
 // v1.50 (Ale): al fischio chi ha la palla la lascia; il difensore più vicino alla palla la raccoglie e la passa a chi ha subito il
 // fallo oppure al portiere, che batte il tiro libero (restituzione-controfallo.js). Se il più vicino è proprio chi batte, la prende
 // e batte lui. Prima era l'attaccante a ripassarla al punto del fallo o a un difensore dietro la sua linea.
+// v1.56 (Ale: «non si capiscono molto bene i controfallo»): ogni controfallo ha due fischi, il riquadro rosso con chi l'ha fatto, perché
+// e a chi va la palla (cronaca.js) e i segni sopra i giocatori (controfallo-vista.js). «palla» = squadra che batte.
+export function annunciaControfallo(p,titolo,dettaglio){
+  fischioControfallo();
+  annuncia('fallo',titolo,{p,dettaglio,extra:{palla:other(p.team)}});
+}
 export function restituisciSuControfallo(autore,vittima=null,designato=null){
   const squadra=other(autore.team),origine=ball.state==='held'?ball.holder:null;
   const r={tipo:'controfallo',squadra,punto:{x:clamp(autore.x,-HL+.3,HL-.3),z:clamp(autore.z,-HW+.3,HW-.3)},
@@ -454,14 +460,14 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
 // Sfondamento (fallo in attacco, art. 8): chi ha la palla nuota dritto addosso a un difensore fermo o che arretra.
 // Come lo sfondamento del basket: palla alla difesa, tiro libero dal punto del contatto.
 export function sfondamento(c,d){
-  chiudiAzione('falloAttacco'); whistle(0.22); registraFallo(c.team);
-  annuncia('fallo','Fallo in attacco',{p:c,dettaglio:'nuota addosso al difensore'});
+  chiudiAzione('falloAttacco'); registraFallo(c.team);
+  annunciaControfallo(c,'Fallo in attacco','ha nuotato addosso al difensore');
   c.stunUntil=game.time+0.6; c.vx*=0.2; c.vz*=0.2;
   restituisciSuControfallo(c,d);
 }
 export function areaFoul(q){      // art. 8.2.8: attaccante nell'area di porta davanti alla linea della palla
   const def=other(q.team); chiudiAzione('falloAttacco');
-  whistle(0.25); annuncia('fallo','Fallo in attacco',{p:q,dettaglio:"nell'area di porta davanti alla palla"});
+  annunciaControfallo(q,'Fallo in attacco','era nei 2 metri prima della palla');
   restituisciSuControfallo(q,null,def.players[0]);
 }
 // v1.17 (spunto D di Ale): il menu tra i tempi e al time-out si apre solo a chi gioca davvero (non nelle partite del computer da solo)
@@ -737,7 +743,7 @@ export function controllaInterferenza(c){
 // fallo in attacco di un giocatore senza palla (blocco irregolare, spinta del centroboa lontano dalla palla): palla alla difesa,
 // tiro libero al punto del fallo o dietro la sua linea.
 export function falloSenzaPalla(a,d,dettaglio){
-  chiudiAzione('falloAttacco'); whistle(0.22); registraFallo(a.team);
-  annuncia('fallo','Fallo in attacco',{p:a,dettaglio});
+  chiudiAzione('falloAttacco'); registraFallo(a.team);
+  annunciaControfallo(a,'Fallo in attacco',dettaglio);
   restituisciSuControfallo(a,d);
 }

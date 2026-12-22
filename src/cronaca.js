@@ -18,7 +18,7 @@ const $ = id => document.getElementById(id);
 const fmt = s => { s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 const PRI={ avviso:1, info:2, fallo:2, possesso:2, parata:2, legno:2, ripresa:2, conto:3, espulsione:4, rigore:4, timeout:4, fine:4, gol:5 };
 const GRANDE=new Set(['espulsione','rigore','timeout','gol','fine','conto']);
-const DURATA={ avviso:1.0, info:1.8, fallo:1.7, possesso:1.7, parata:1.6, legno:1.6, ripresa:1.4, conto:0.4, espulsione:2.6, rigore:2.4, timeout:2.6, fine:2.4, gol:2.8 };
+const DURATA={ avviso:1.0, info:1.8, fallo:1.7, controfallo:2.8, possesso:1.7, parata:1.6, legno:1.6, ripresa:1.4, conto:0.4, espulsione:2.6, rigore:2.4, timeout:2.6, fine:2.4, gol:2.8 };
 const NOMI={ info:'', fallo:'Fallo', possesso:'Possesso', parata:'Parata', legno:'Legno', ripresa:'Ripresa', espulsione:'Espulsione', rigore:'Rigore', timeout:'Time-out', fine:'Fine tempo', gol:'Gol', conto:'' };
 // icone disegnate (stile cartoon: forme piene e arrotondate, contorno scuro)
 const ICONE={
@@ -42,7 +42,9 @@ const pallino=t=>t?`<i class="capc" style="background:${t.css}"></i>`:'';
 // tipo: vedi PRI. titolo: testo principale. o: { p (giocatore coinvolto), squadra, dettaglio, durata, registro (sì/no), extra }
 export function annuncia(tipo,titolo,o={}){
   const squadra=o.squadra||(o.p&&o.p.team)||null;
-  const n={ tipo, titolo, p:o.p||null, squadra, dettaglio:o.dettaglio||'', durata:o.durata||DURATA[tipo]||1.5, pri:PRI[tipo]||2, eta:0, attesa:0, extra:o.extra||null };
+  const n={ tipo, titolo, p:o.p||null, squadra, dettaglio:o.dettaglio||'', durata:o.durata||DURATA[tipo]||1.5, pri:PRI[tipo]||2, eta:0, attesa:0, extra:o.extra||null,
+    palla:tipo==='fallo'&&o.extra?.palla||null };      // v1.56: controfallo, la squadra a cui va la palla
+  if(n.palla){ n.pri=PRI.espulsione; n.durata=o.durata||DURATA.controfallo; }
   n.chiave=tipo+'|'+titolo+'|'+chi(n.p);
   const nomeTipo=tipo==='parata'&&titolo==='Muro!'?'':NOMI[tipo];
   const prefisso=nomeTipo&&!titolo.toLowerCase().startsWith(nomeTipo.toLowerCase())?nomeTipo:'';
@@ -68,7 +70,9 @@ function contenuto(n){
   if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${chi(n.p)} <small>${n.p.name}</small></span>`);
   else if(n.squadra) det.push(`<span class="chi">${pallino(n.squadra)}${n.squadra.short}</span>`);
   if(n.dettaglio) det.push(`<span class="det">${n.dettaglio}</span>`);
-  const nome=n.tipo==='gol'?'GOL!':n.titolo;
+  // v1.56: titolo unico per ogni controfallo; il motivo sta nel dettaglio e in fondo c'è sempre a chi va la palla, anche in una riga sola
+  const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.titolo;
+  if(n.palla) det.push(`<span class="esito">${pallino(n.palla)}Palla ${n.palla.short}</span>`);
   // gol: anche il punteggio aggiornato (il tabellone intanto si illumina)
   if(n.tipo==='gol') det.push(`<span class="esito">${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}</span>`);
   return `<span class="ico">${ICONE[ICONA_DI[n.tipo]||'info']}</span><span class="tx"><b>${nome}</b>${det.join('')}</span><span class="cnt"></span>`;
@@ -76,7 +80,7 @@ function contenuto(n){
 function mostra(n){
   attuale=n; n.eta=0; posT=0;
   const el=$('cronaca');
-  el.className='cr t-'+n.tipo+(GRANDE.has(n.tipo)?' grande':'')+(pos?' '+pos:'');
+  el.className='cr t-'+n.tipo+(GRANDE.has(n.tipo)||n.palla?' grande':'')+(n.palla?' controfallo':'')+(pos?' '+pos:'');
   el.style.setProperty('--col',n.squadra?n.squadra.css:'#facc15');
   el.innerHTML=contenuto(n);
   void el.offsetWidth; el.classList.add('vis'); visibile=true;
@@ -97,6 +101,7 @@ export function tick(dt){
   const fermo=game.state==='stop';
   if(attuale.tipo==='timeout'){ const c=$('cronaca').querySelector('.cnt'); if(c) c.textContent=fermo?Math.ceil(game.timer)+'"':''; if(!fermo&&attuale.eta>0.3) chiudi(); return; }
   if(attuale.tipo==='gol'&&fermo&&attuale.eta<4) return;
+  if(attuale.palla&&fermo&&attuale.eta<5) return;      // il controfallo resta finché la palla non è rimessa in gioco
   if(attuale.eta>=attuale.durata) chiudi();
 }
 

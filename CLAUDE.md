@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.56](docs/versioni/v156-ritmo-controfallo.md) la partita corre più veloce: 1,3 secondi di gioco per secondo vero (`SPEED`), con nuoto, tiri, finte e cronometri insieme; esultanza e replay restano al tempo vero. Il controfallo si riconosce: due fischi, riquadro rosso con chi, perché e a chi va la palla, sul campo prima il segno rosso sull’autore e poi «PALLA» con le frecce su chi batte (`annunciaControfallo`, `controfallo-vista.js`, `npm run ritmo`). Nell’app della schermata Home, in verticale, tutte le schermate cominciano sotto la fascia che iPhone sfoca, come la home (`--zona-su`).
+
 Nella [v1.55](docs/versioni/v155-panchina-variazione.md) la panchina nei replay diventa una variazione. Nel finale punto a punto c’è sempre, negli altri gol circa una volta su tre, sempre con l’esultanza piena delle riserve di Codex (da vicino quella tranquilla della diretta sembrava ferma). La scelta viene dal gol stesso, senza numeri casuali (`panchinaVariata` in `replay-regia.js`).
 
 Nella [v1.54](docs/versioni/v154-tocco-app.md) Ale segnala dall’app della schermata Home il tocco spostato «di un tasto». Nell’app la radice chiede l’altezza dello schermo intero (`min(100lvh, 100% + margine in alto)`), perché iOS allunga la pagina corta solo se la pagina è alta almeno quanto lo schermo; se la pagina scorre torna in cima. Nelle Opzioni la «Prova del tocco» mostra dove arriva il dito e le misure dello schermo (`prova-tocco.js`, `stile.css`, `installazione.js`).
@@ -82,7 +84,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
-- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
+- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `controfallo-vista.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
@@ -95,23 +97,23 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, ritmo unico.
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, ritmo unico a 1,3 (v1.56).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
-  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
+  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo in rosso con motivo e squadra che batte, più i segni sul campo (v1.56). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina chiude la sequenza: sempre nel finale punto a punto, negli altri gol circa una volta su tre, con l’esultanza piena (v1.55).
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home
-  in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53); la radice chiede lo schermo intero e Opzioni → Prova del tocco misura il dito (v1.54);
+  in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53); tutte le schermate partono sotto la fascia sfocata (v1.56); la radice chiede lo schermo intero e Opzioni → Prova del tocco misura il dito (v1.54);
   icona illustrata scelta da Ale (`public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
   repertorio, potenza piena in 0,9 s, tiro al rilascio; anello oro e PRONTO, nessuna barra né minigioco, nessun tiro automatico.
   PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo), PALOMB. solo quando compare, SPRINT a tocchi, CAMBIA al più
-  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s
+  vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s veri
   è controfallo (alza e tira). Tiro al volo, PASSA anticipato negli ultimi 0,2 s, colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore arcade (v1.18, anche nella serie;
   `RIGORE_ARCADE`): levetta = mirino, TIRO tenuto stringe l'anello, si rilascia stretto; in porta TIRO è TUFFO.
