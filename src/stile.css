@@ -37,7 +37,7 @@ canvas{display:block}
 /* «tu»: la squadra comandata */
 #hud .sq.tu .sigla::after{content:'TU';margin-left:5px;font-size:8.5px;letter-spacing:.08em;color:#0b1d33;background:var(--h-oro);border-radius:4px;padding:1px 3px;vertical-align:2px}
 /* v1.58 possesso: il pallone accanto alla sigla di chi ha la palla, come in TV; quando cambia squadra fa un piccolo rimbalzo */
-#hud .sqa{padding-right:21px} #hud .sqb{padding-left:21px}
+#hud .sq.sqa{padding-right:21px} #hud .sq.sqb{padding-left:21px}
 .poss{position:absolute;top:50%;width:12px;height:12px;margin-top:-7px;border-radius:50%;opacity:0;background:linear-gradient(160deg,transparent 0 40%,#1d4fd6 40% 58%,transparent 58%),radial-gradient(circle at 35% 30%,#fff3a8,#facc15 55%,#d9a406)}
 .sqa .poss{right:5px} .sqb .poss{left:5px}
 #hud.palla-a .sqa .poss,#hud.palla-b .sqb .poss{opacity:1;animation:palla-passa .9s cubic-bezier(.2,.8,.2,1)}
