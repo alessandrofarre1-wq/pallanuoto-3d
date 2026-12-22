@@ -3,6 +3,7 @@ import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
 import { diagnosticaReplay } from './grafica/replay.js';
 import { chiudiPresentazioneReplay } from './replay-regia.js';
+import { avanzaHighlights, chiudiHighlights, elencoHighlights, highlightsAttivi, highlightsInCorso, osservaHighlights, richiediHighlights, trattieniMondoHighlights } from './highlights.js';
 // Punto d'ingresso: carica i moduli nell'ordine giusto e fa girare il ciclo di gioco
 import { movePlayer } from './fisica.js';
 import { giroCompiuto, pianoAttacco, penalitaRitorno } from './ritmo-attacco.js';
@@ -68,26 +69,27 @@ let firmaDietroMenu='';
 function loop(now){
   const frameMs=now-last;
   const raw=Math.min(0.1,frameMs/1000); last=now;
-  const inPartita=menuEl.style.display==='none'||!!replay.statoReplay();
+  const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
   document.body.classList.toggle('gioco',inPartita);
-  if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
+  if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
   const ritmo=replay.osservaReplay()?1:(window.__ritmo??SPEED);
   replay.avanzaTempoReplay(raw*ritmo);
   const saltati=replay.eseguiSaltoReplay(update);
   if(saltati){ input.resetInput(); cronaca.tick(saltati); }
+  avanzaHighlights(raw,!!replay.statoReplay());      // v1.59: azioni migliori a fine tempo, al tempo vero
   const dt=raw*ritmo;
   // un aggiornamento per fotogramma (suddiviso solo se il fotogramma è lungo): movimento continuo, senza scatti. Si conta sul tempo
   // vero: a 60 fotogrammi al secondo resta un solo aggiornamento anche con il ritmo più alto, senza lavoro in più per il telefono
   const n=Math.max(1,Math.ceil(raw/0.02));
   try{
-    if(replay.trattieniMondoReplay()) input.pollInput();
+    if(replay.trattieniMondoReplay()||trattieniMondoHighlights()) input.pollInput();
     else for(let i=0;i<n;i++) update(dt/n);
   }catch(e){ console.error(e); }
   aggiornaPannelloFisica(raw);
   const visibile = !document.hidden;
-  const presentazione = game.state !== 'play' && !!replay.osservaReplay();
+  const presentazione = game.state !== 'play' && (!!replay.osservaReplay()||highlightsAttivi());
   const campiona = visibile && inPartita && !presentazione && ['play','stop','countdown'].includes(game.state);
   const giocoFermo = visibile && !presentazione && game.state !== 'play';
   const nuovoDpr = qualitaVisiva.aggiorna(frameMs, campiona, dpr, giocoFermo);
@@ -109,13 +111,13 @@ function loop(now){
 // "vista" permette alla verifica di mettere la telecamera dove vuole (primi piani): { pos:[x,y,z], look:[x,y,z], fov };
 // "senzaCorpi" ferma l'animazione degli scheletri (serve solo ad accelerare le partite simulate)
 // "senzaDisegno" salta la preparazione del disegno (dettaglio, limiti, pubblico) quando nessuna immagine viene disegnata (v1.15, idem)
-window.__pallanuoto = { qualita:qualitaVisiva, imposta, impianti:{ imposta:impostaImpianto, attuale:impiantoAttuale }, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, senzaDisegno:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, giroCompiuto, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, aiTarget, aiShoot, aiPass, bestPassTarget, passLaneRisk, shotKind, attackTarget, inSuperiorita, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, arcade:{ stato:statoArcade, raggio:raggioAnello, numeri:RIGORE_ARCADE }, panchina:{ chiediCambio, comparseVisibili, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
+window.__pallanuoto = { qualita:qualitaVisiva, imposta, impianti:{ imposta:impostaImpianto, attuale:impiantoAttuale }, ball3d, cronaca, camera, game, teams, ball, allPlayers, fight, renderer, vista:null, senzaCorpi:false, senzaDisegno:false, replay:{...replay,diagnostica:diagnosticaReplay,forzaRegistrazione:false}, highlights:{ elenco:elencoHighlights, richiedi:richiediHighlights, attivi:highlightsAttivi, inCorso:highlightsInCorso, osserva:osservaHighlights }, costumi:{pronti:costumiPronti,profilo:profiloCostume,atlante:atlanteCostumi,colora,vesti}, tornei:{creaCampagna,continuaTorneo,esportaSalvataggi}, rose:{ tutti:tuttiRose, listaPartita, rosa:rosaPartita, liste:listeRose, convocati:convocatiRose, LISTA, ratingLista, ratingSquadra, roseTornei }, finte:{ FINTA_FIRMA, FINTE, firmaFinta, stileFinta, versoFinta }, palombella:{ PALOMBELLA, SPECIALI, occasionePalombella, portiereFuori, sceltaTiroArea }, palla:{ passoPalla, velocitaDiLancio, diagnosi }, effetti:{ gocce:gocceMesh, schiuma, contatti, LIMITI, gocceAttive }, __ridisegna:()=>renderer.render(scene,camera), regole:{ callPlay, setupPenalty, cornerThrow, exclude, giveBall, tackle, foul, penalty, timeout, goalScored }, scegliSquadre, uomo:UOMO, v046:{ statPartita, azioneAperta, ultimaAzioneChiusa, CONTRO, contropiede, uomoDi, simulazione, simultanea, controllaInterferenza, ARBITRI }, prova:{ provaTimeoutFinale, intensitaContrastoFinale, startCut, destinatarioBlocco, pianoAttacco, giroCompiuto, penalitaRitorno, centroAttacco, boaFrontePorta, difensoreCentro, leggiCentro, occasioneControfuga, doPass, gkTarget, humanPassTarget, MIRA_PASSAGGIO, riceventeApertura, paloUomo, schemiUomo, movePlayer, doShoot, startAct, valoriMotore, aiCarrier, aiTarget, aiShoot, aiPass, bestPassTarget, passLaneRisk, shotKind, attackTarget, inSuperiorita, markTarget, aggiornaSchemi, applicaSchema, copiaSchema, validaSchema }, muro:{ paloCoperto, braccioMuro }, arcade:{ stato:statoArcade, raggio:raggioAnello, numeri:RIGORE_ARCADE }, panchina:{ chiediCambio, comparseVisibili, suggerimento, momentoUtile, zonaCambi, PANCHINA }, pausa:togglePause, __setCtrl:setCtrl, get statistiche(){ return squadreStat(); }, get ctrl(){ return ctrl; }, get inp(){ return input.inp; }, get modelloPronto(){ return modelloPronto&&ambientePronto; }, ambiente:diagnosiAmbiente };
 // scena iniziale dietro al menu
 kickoff(); game.state='menu';
 cronaca.ascoltatori.push(reazioneAllaParata);
 const telecronaca = installaTelecronaca({
   readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN, halfLength: HL,
-    replay: replay.osservaReplay(), generation: replay.generazioneReplay }),
+    replay: replay.osservaReplay(), generation: replay.generazioneReplay, highlight: osservaHighlights() }),
   subscribeAnnouncements(listener) {
     cronaca.ascoltatori.push(listener);
     return () => { const i = cronaca.ascoltatori.indexOf(listener); if (i >= 0) cronaca.ascoltatori.splice(i, 1); };

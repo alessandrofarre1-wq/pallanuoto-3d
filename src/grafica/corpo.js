@@ -61,6 +61,7 @@ function numeroCuffia(tex,num,colore){
   x.font=`900 ${Math.round(c.height*(String(num).length>1?0.62:0.8))}px sans-serif`; x.textAlign='center'; x.textBaseline='middle';
   x.lineWidth=c.height*0.05; x.strokeStyle='rgba(0,0,0,0.25)'; x.strokeText(String(num),c.width/2,c.height*0.54);
   x.fillStyle=colore; x.fillText(String(num),c.width/2,c.height*0.54); tex.needsUpdate=true;
+  tex.userData.disegno=`${num}|${colore}`;      // il replay riusa la copia di un numero già visto (grafica/replay.js)
 }
 function attaccaFumetto(R,colori,num,seme){
   const radice=clonaConScheletro(baseF.scena);

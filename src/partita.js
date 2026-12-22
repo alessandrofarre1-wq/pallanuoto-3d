@@ -9,6 +9,7 @@ import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, inte
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
+import { richiediHighlights } from './highlights.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
@@ -202,7 +203,11 @@ function chiudiPeriodoSeFinito(){
     ball.state='dead';
     // v1.17 (spunto D di Ale): tra un tempo e l'altro si apre il menu con statistiche, cambi e tattica; il conto alla rovescia
     // parte quando si riprende
-    deadBall(2.5,()=>{ game.period++; game.clock=PERIOD_LEN; kickoff(); if(menuTempiAttivo()) game.menuTempi={tipo:'tempo'}; });
+    // v1.59: prima del menu si rivedono le azioni migliori del tempo appena finito (highlights.js)
+    deadBall(2.5,()=>{
+      const finito=game.period; game.period++; game.clock=PERIOD_LEN; kickoff();
+      if(menuTempiAttivo()){ game.menuTempi={tipo:'tempo'}; richiediHighlights('tempo',finito); }
+    });
   } else if(game.torneoMatch&&teams[0].score===teams[1].score) avviaRigoriFinali();
   else endMatch();
   return true;

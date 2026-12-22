@@ -9,6 +9,7 @@ import { gocceMesh } from './acqua-eventi.js';
 import { tempoAcqua } from './sottacqua.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { creaArchivioGesto, copiaGesto, interpolaNodo, registraNodo } from './replay-gesto.js';
+import { avanzaCompressione, byteCompressione, creaCompressione, espandi } from './replay-deposito.js';
 import { applicaCameraReplay, applicaVistaReplay, direzioneTV, FASCIA_REPLAY, preparaCameraReplay, preparaVistaReplay, REGIA_REPLAY } from './replay-camera.js';
 
 // v0.63: archivio di 4,2 s e clip fino a 3,6 s. v1.00: la clip si fissa all'inizio dell'esultanza (0,6 s dopo la rete), così
@@ -43,8 +44,14 @@ export const RIPRESE_REPLAY=Object.freeze([
   Object.freeze({vista:'linea',etichetta:'LINEA DI TIRO',schermo:2.2,prima:0.80,dopo:0.20,lento:Object.freeze({volo:0.35,ril:1.45,gol:0.15})}),
   Object.freeze({vista:'porta',etichetta:'DALLA PORTA',schermo:2.0,prima:0.45,dopo:0.5,lento:Object.freeze({volo:0.8,ril:0.30,gol:1.0})}),
 ]);
+// v1.59, HIGHLIGHTS: una sola ripresa per azione, dalla preparazione all'esito, con il rallentatore dal rilascio in poi. «bordo» è
+// nuova: di lato come la TV ma bassa, quasi a pelo d'acqua, così il gol non si rivede come nel replay appena visto.
+const LENTO_HIGHLIGHTS=Object.freeze({volo:0.7,ril:0.5,gol:0.9});
+const highlight=(vista,etichetta)=>Object.freeze({vista,etichetta,schermo:4,prima:1.5,dopo:0.6,lento:LENTO_HIGHLIGHTS,punti:0.75});
+export const RIPRESE_HIGHLIGHTS=Object.freeze({bordo:highlight('bordo','A bordo vasca'),linea:highlight('linea','Linea di tiro'),
+  porta:highlight('porta','Dalla porta'),tv:highlight('tv','TV')});
 // secondi registrati dopo la rete: la palla nella rete e il primo gesto del marcatore
-const DOPO_GOL=0.5, MINIMO_PRIMA=Object.freeze({tv:0.9,linea:0.35,porta:0.3});
+const DOPO_GOL=0.5, DOPO_ESITO=0.65, MINIMO_PRIMA=Object.freeze({tv:0.9,linea:0.35,porta:0.3,bordo:0.35});
 const nomiBersagli=['palla','testa','manoDestra','manoSinistra','tiratore','portaBassoSinistra','portaAltoSinistra','portaBassoDestra','portaAltoDestra'];
 const bersagliUltimi=new Float64Array(nomiBersagli.length*6), posizioneCameraUltima=new Float64Array(3);
 let nodi=[], numerici=[], materiali=[], scheletri=[], skinned=[], derivati=[], riferimenti=[], effetti=[], istanze=[];
@@ -77,7 +84,7 @@ function svuotaArchivio(){
 // unire due azioni, ma la clip già fissata per il replay in arrivo resta intatta.
 export function svuotaArchivioReplay(){ svuotaArchivio(); }
 export function azzeraArchivioReplay(){
-  svuotaArchivio(); liberaMappe(mappeClip); countClip=0; tempo=0;
+  svuotaDeposito(); svuotaArchivio(); liberaMappe(mappeClip); countClip=0; tempo=0;
   pulisciTexture(true);
   eventi={ricezione:null,rilascio:null,gol:null,raccoltaRigore:null}; infoClip=null; pianoCamera=null; marcatore=-1;
   ultimoDisegno=null; riprese=[];
@@ -169,9 +176,14 @@ function preparaStruttura(){
 }
 
 function textureFissa(tex){
-  const trovata=textureCongelate.find(r=>r.originale===tex&&r.versione===tex.version);
+  // v1.59: lo stesso numero ridisegnato dopo un cambio è la stessa immagine. Senza riconoscerlo le copie finivano a metà partita e
+  // le azioni messe da parte per gli highlights andavano perse.
+  const disegno=tex.userData?.disegno||null;
+  const trovata=textureCongelate.find(r=>disegno?r.disegno===disegno:r.originale===tex&&r.versione===tex.version);
   if(trovata) return trovata.tex;
   if(textureCongelate.length>=MAX_TEXTURE) pulisciTexture();
+  // v1.59: se le azioni messe da parte occupano tutte le copie si lascia andare la meno recente
+  while(textureCongelate.length>=MAX_TEXTURE&&depositate.size){ liberaDepositoReplay(depositate.values().next().value); pulisciTexture(); }
   if(textureCongelate.length>=MAX_TEXTURE) return null;
   const tela=document.createElement('canvas'); tela.width=tex.image.width; tela.height=tex.image.height;
   tela.getContext('2d').drawImage(tex.image,0,0);
@@ -180,7 +192,7 @@ function textureFissa(tex){
   for(const chiave of ['colorSpace','anisotropy','flipY','wrapS','wrapT','magFilter','minFilter','premultiplyAlpha','generateMipmaps']) copia[chiave]=tex[chiave];
   copia.offset.copy(tex.offset); copia.repeat.copy(tex.repeat); copia.center.copy(tex.center); copia.rotation=tex.rotation;
   copia.updateMatrix(); copia.needsUpdate=true;
-  textureCongelate.push({originale:tex,versione:tex.version,tex:copia,usi:0});
+  textureCongelate.push({originale:tex,versione:tex.version,disegno,tex:copia,usi:0});
   return copia;
 }
 function assegnaMappa(a,i,tex){
@@ -272,13 +284,17 @@ export function registraFotogrammaReplay(dt){
 }
 
 // Il buffer della clip è indipendente dal circolare: la diretta può continuare a registrare.
+// v1.59: con info.esito (istante d'archivio di una parata, di un palo o di un tiro fuori di poco) l'azione finisce lì invece che in rete.
 export function preparaClipReplay(info={}){
+  completaDeposito();      // l'azione che si sta mettendo da parte legge ancora questo buffer
   liberaMappe(mappeClip); countClip=0; ultimoDisegno=null; pulisciTexture();
   if(count<2||strutturaCambiata()) return false;
   const primo=(testa-count+CAPACITA)%CAPACITA, indice=i=>(primo+i)%CAPACITA;
   const uid=Number.isFinite(info.uid)?info.uid:-1;
   let gol=-1,rilascio=-1,ricezione=-1,raccoltaRigore=-1;
-  for(let i=count-1;i>=0;i--){
+  const conEsito=Number.isFinite(info.esito);
+  if(conEsito){ gol=count-1; while(gol>0&&tempi[indice(gol-1)]>=info.esito-1e-9) gol--; }
+  else for(let i=count-1;i>=0;i--){
     const f=indice(i), m=f*META;
     if((metadati[m+2]&1)&&(uid<0||metadati[m+1]===uid)) gol=i;
     else if(gol>=0) break;
@@ -299,7 +315,7 @@ export function preparaClipReplay(info={}){
     }
   }
   // Mezzo secondo reale dopo il gol (DOPO_GOL): la palla in rete e il primo gesto del marcatore, senza inventare pose.
-  const fine=gol>=0?tempi[indice(gol)]+DOPO_GOL:tempi[indice(count-1)]-0.1;
+  const fine=gol>=0?tempi[indice(gol)]+(conEsito?DOPO_ESITO:DOPO_GOL):tempi[indice(count-1)]-0.1;
   let ultimo=count-1;
   while(ultimo>1&&tempi[indice(ultimo)]>fine+1e-9) ultimo--;
   let limite=tempi[indice(ultimo)]-SECONDI_CLIP;
@@ -423,7 +439,8 @@ function preparaRegia(info){
   // Una ricezione o un volo che non sono stati filmati non possono
   // diventare un dettaglio tecnico. La sola TV mostra il tratto disponibile.
   const dettagli=eventi.rilascio!==null&&eventi.gol!==null&&eventi.gol>eventi.rilascio;
-  const viste=dettagli?RIPRESE_REPLAY:RIPRESE_REPLAY.slice(0,1);
+  const montaggio=RIPRESE_HIGHLIGHTS[infoClip.vista];
+  const viste=montaggio?[dettagli?montaggio:RIPRESE_HIGHLIGHTS.tv]:dettagli?RIPRESE_REPLAY:RIPRESE_REPLAY.slice(0,1);
   riprese=viste.map(R=>preparaRipresa(R,ril,gol,fineClip));
   const totale=riprese.reduce((n,R)=>n+R.durata,0);
   let p=0;for(const R of riprese){ R.p0=p; p+=R.durata/totale; R.p1=p; }
@@ -453,22 +470,25 @@ function preparaRegia(info){
     }
     if(portiere>=0){const q=f*POSIZIONI+portiere*12+3;sfera(dest,nome,posizioniClip[q],posizioniClip[q+1],posizioniClip[q+2],0.22);}
   };
-  const [tv,linea,vistaPorta]=riprese;
+  // negli highlights la ripresa è una sola: quella di lato usa i dati della linea di tiro, e i tempi valgono anche per l'asse della TV
+  const tv=riprese[0], linea=riprese.find(R=>R.vista==='linea'||R.vista==='bordo'), vistaPorta=riprese.find(R=>R.vista==='porta');
+  // prima della preparazione l'inquadratura non deve allargarsi per seguire un passaggio lungo
+  const daQui=R=>Number.isFinite(R.punti)?Math.max(R.t0,ril-R.punti):R.t0;
   porta(puntiPrincipali,'tv');
   const inizioTiro=eventi.rilascio!==null?eventi.rilascio-REGIA_REPLAY.stretta.prima:Infinity;
   let minDist=Infinity,maxZ=0;
   for(let f=0;f<countClip;f++){
     const t=tempiClip[f]-tempiClip[0], [bx,by,bz]=pallaIn(f);
     // L’inquadratura finale comprende anche i campioni della preparazione immediata.
-    if(t>=tv.t0-PASSO&&t<=tv.t1+PASSO){
+    if(t>=daQui(tv)-PASSO&&t<=tv.t1+PASSO){
       aggiungi(puntiPalla,'palla',bx,by,bz);
       for(const [dest,nome] of t>=inizioTiro-PASSO?[[puntiPrincipali,'tv'],[puntiTiro,'tiro']]:[[puntiPrincipali,'tv']]){
         sfera(dest,nome,bx,by,bz,0.23); corpoTiro(dest,nome,f);
       }
       if(marcatore>=0){ const q=f*POSIZIONI+marcatore*12; minDist=Math.min(minDist,HL-posizioniClip[q]*dir); maxZ=Math.max(maxZ,Math.abs(posizioniClip[q+2])); }
     }
-    if(linea&&t>=linea.t0-PASSO&&t<=linea.t1+PASSO){ sfera(puntiLinea,'linea',bx,by,bz,0.23); corpoTiro(puntiLinea,'linea',f); aggiungi(pallaLinea,'pallaLinea',bx,by,bz); }
-    if(vistaPorta&&t>=vistaPorta.t0-PASSO&&t<=vistaPorta.t1+PASSO){ sfera(puntiPorta,'porta',bx,by,bz,0.23); corpoTiro(puntiPorta,'porta',f); aggiungi(pallaPorta,'pallaPorta',bx,by,bz); }
+    if(linea&&t>=daQui(linea)-PASSO&&t<=linea.t1+PASSO){ sfera(puntiLinea,'linea',bx,by,bz,0.23); corpoTiro(puntiLinea,'linea',f); aggiungi(pallaLinea,'pallaLinea',bx,by,bz); }
+    if(vistaPorta&&t>=daQui(vistaPorta)-PASSO&&t<=vistaPorta.t1+PASSO){ sfera(puntiPorta,'porta',bx,by,bz,0.23); corpoTiro(puntiPorta,'porta',f); aggiungi(pallaPorta,'pallaPorta',bx,by,bz); }
   }
   if(contatori.tiro) porta(puntiTiro,'tiro');
   porta(puntiLinea,'linea');
@@ -494,9 +514,10 @@ function preparaRegia(info){
   const asseTV=direzioneTV(pianoCamera,carrelloTV(tv,ril,ril));
   const comuni={tiratore,mano,arrivo,ostacoli,dir,raggio:raggioPalla,asseTV};
   // la linea di tiro non ripete l'angolatura che la ripresa TV ha al rilascio
-  linea.dati={...comuni,punti:puntiLinea,n:contatori.linea,palla:pallaLinea,nPalla:contatori.pallaLinea,
-    bersagli:[...arrivo,gx,0.45,0,...volo],evita:asseTV};
-  vistaPorta.dati={...comuni,punti:puntiPorta,n:contatori.porta,palla:pallaPorta,nPalla:contatori.pallaPorta,
+  const datiLinea={...comuni,punti:puntiLinea,n:contatori.linea,palla:pallaLinea,nPalla:contatori.pallaLinea};
+  if(linea?.vista==='bordo') linea.dati={...datiLinea,bersagli:[...testa,...(mano||tiratore),...arrivo,...volo]};
+  else if(linea) linea.dati={...datiLinea,bersagli:[...arrivo,gx,0.45,0,...volo],evita:montaggio?null:asseTV};
+  if(vistaPorta) vistaPorta.dati={...comuni,punti:puntiPorta,n:contatori.porta,palla:pallaPorta,nPalla:contatori.pallaPorta,
     bersagli:[...testa,...(mano||tiratore),...volo]};
 }
 
@@ -653,8 +674,93 @@ export function disegnaClipReplay(progresso,info,draw){
   }
 }
 
+// ---------- v1.59: DEPOSITO DEGLI HIGHLIGHTS ----------
+// L'azione appena fissata (preparaClipReplay) si mette da parte compressa e più tardi torna nel buffer del replay per essere
+// rivista. Vale finché i corpi in acqua sono gli stessi: se la scena si ricostruisce il deposito si svuota.
+const depositate=new Set();
+let inLavoro=null;
+export const tempoArchivioReplay=()=>tempo;
+const contaMappa=(tex,n)=>{ const r=tex&&textureCongelate.find(x=>x.tex===tex); if(r) r.usi+=n; };
+
+// prima/dopo: secondi registrati da tenere attorno a rilascio ed esito. null se il gesto non è stato filmato per intero.
+export function depositaClipReplay(prima=1.6,dopo=DOPO_ESITO){
+  if(countClip<2||eventi.rilascio===null||eventi.gol===null||eventi.gol<=eventi.rilascio) return null;
+  completaDeposito();
+  const da=eventi.rilascio-prima, a=eventi.gol+dopo, righe=[];
+  for(let i=0;i<countClip;i++){ const t=tempiClip[i]-tempiClip[0]; if(t>=da-PASSO&&t<=a+PASSO) righe.push(i); }
+  if(righe.length<2||eventi.rilascio-(tempiClip[righe[0]]-tempiClip[0])<0.3) return null;
+  const n=righe.length, r0=righe[0], r1=r0+n, C=corpi.length, M=materiali.length, sposta=tempiClip[r0]-tempiClip[0];
+  const conGesto=righe.filter(i=>gestoClip.atleti[i]>=0), L=gestoClip.lunghezza;
+  const mappeBase=mappeClip.slice(r0*M,r0*M+M), cambiMappe=[], usate=new Set(mappeBase);
+  for(let i=1;i<n;i++) for(let j=0;j<M;j++){
+    const tex=mappeClip[(r0+i)*M+j]; if(tex!==mappeClip[(r0+i-1)*M+j]){ cambiMappe.push([i,j,tex]); usate.add(tex); }
+  }
+  usate.delete(null); for(const tex of usate) contaMappa(tex,1);
+  const d={valida:true,n,stride,righe:creaCompressione(clip,stride,righe),
+    eventi:Object.fromEntries(Object.entries(eventi).map(([k,v])=>[k,v===null?null:Math.max(0,v-sposta)])),
+    tempi:tempiClip.slice(r0,r1),meta:metaClip.slice(r0*META,r1*META),numeri:numeriClip.slice(r0*C,r1*C),nomi:nomiClip.slice(r0*C,r1*C),
+    posizioni:posizioniClip.slice(r0*POSIZIONI,r1*POSIZIONI),prese:preseClip.slice(r0,r1),offsetPresa:offsetPresaClip.slice(r0*7,r1*7),
+    gesto:{righe:conGesto.map(i=>i-r0),atleti:gestoClip.atleti.slice(r0,r1),tempi:gestoClip.tempi.slice(r0,r1),calotte:gestoClip.calotte.slice(r0,r1),
+      prese:gestoClip.prese.slice(r0,r1),palla:gestoClip.palla.slice(r0*7,r1*7),presaLocale:gestoClip.presaLocale.slice(r0*7,r1*7),
+      posa:conGesto.length?creaCompressione(gestoClip.posa,L,conGesto):null},
+    mappeBase,cambiMappe,usate:[...usate]};
+  depositate.add(d); inLavoro=d;
+  return d;
+}
+// Un pezzo del lavoro per fotogramma: circa un terzo di millesimo su un computer, da un quarto a mezzo secondo in tutto.
+export function avanzaDepositoReplay(righe=12){
+  if(!inLavoro) return true;
+  const d=inLavoro;
+  if(d.gesto.posa&&!d.gesto.posa.finita) avanzaCompressione(d.gesto.posa,righe*4);
+  else if(avanzaCompressione(d.righe,righe)) inLavoro=null;
+  return !inLavoro;
+}
+function completaDeposito(){ while(inLavoro) avanzaDepositoReplay(Infinity); }
+export function liberaDepositoReplay(d){
+  if(!d?.valida) return;
+  d.valida=false; depositate.delete(d); if(inLavoro===d) inLavoro=null;
+  for(const tex of d.usate) contaMappa(tex,-1);
+  d.righe=d.gesto=d.mappeBase=d.cambiMappe=d.usate=null;
+}
+function svuotaDeposito(){ for(const d of [...depositate]) liberaDepositoReplay(d); }
+
+// Rimette un'azione nel buffer del replay con la ripresa chiesta in info.vista: poi si disegna con disegnaClipReplay.
+export function richiamaDepositoReplay(d,info){
+  if(!d?.valida||d.stride!==stride||strutturaCambiata()) return false;
+  completaDeposito();
+  liberaMappe(mappeClip); countClip=d.n; ultimoDisegno=null; pianoCamera=null;
+  const C=corpi.length, M=materiali.length, g=d.gesto;
+  espandi(d.righe,clip);
+  tempiClip.set(d.tempi); metaClip.set(d.meta); numeriClip.set(d.numeri); posizioniClip.set(d.posizioni); preseClip.set(d.prese); offsetPresaClip.set(d.offsetPresa);
+  for(let i=0;i<d.n*C;i++) nomiClip[i]=d.nomi[i];
+  gestoClip.atleti.set(g.atleti); gestoClip.tempi.set(g.tempi); gestoClip.calotte.set(g.calotte); gestoClip.prese.set(g.prese);
+  gestoClip.palla.set(g.palla); gestoClip.presaLocale.set(g.presaLocale);
+  if(g.posa){
+    const L=gestoClip.lunghezza, posa=new Float32Array(g.righe.length*L); espandi(g.posa,posa);
+    g.righe.forEach((riga,i)=>gestoClip.posa.set(posa.subarray(i*L,(i+1)*L),riga*L));
+  }
+  const correnti=d.mappeBase.slice(); let k=0;
+  for(let i=0;i<d.n;i++){
+    while(k<d.cambiMappe.length&&d.cambiMappe[k][0]===i){ const [,j,tex]=d.cambiMappe[k++]; correnti[j]=tex; }
+    for(let j=0;j<M;j++) assegnaMappa(mappeClip,i*M+j,correnti[j]);
+  }
+  eventi={...d.eventi};
+  preparaRegia(info);
+  return true;
+}
+// Secondi di schermo dall'inizio della ripresa in cui si vede un istante registrato (per far partire la voce al momento giusto).
+export function istanteSchermoReplay(sorgente){
+  const R=riprese[0]; if(!R||sorgente===null) return null;
+  const {T,S}=R; if(sorgente<=T[0]) return 0;
+  for(let i=1;i<T.length;i++) if(sorgente<=T[i]) return S[i-1]+(S[i]-S[i-1])*(sorgente-T[i-1])/Math.max(1e-9,T[i]-T[i-1]);
+  return S[S.length-1];
+}
+const byteDeposito=d=>byteCompressione(d.righe)+(d.gesto.posa?byteCompressione(d.gesto.posa):0)+
+  [d.tempi,d.meta,d.numeri,d.posizioni,d.prese,d.offsetPresa,d.gesto.atleti,d.gesto.tempi,d.gesto.calotte,d.gesto.prese,d.gesto.palla,d.gesto.presaLocale].reduce((n,x)=>n+x.byteLength,0);
+
 export function diagnosticaReplay(){
   return {
+    deposito:{azioni:depositate.size,bytes:[...depositate].reduce((n,d)=>n+byteDeposito(d),0),inLavoro:!!inLavoro},
     count, fotogrammi:count, clip:countClip, nodi:nodi.length, textures:textureCongelate.length,
     strideFloats:stride, falangiCompatte:nodi.filter(n=>n.soloRotazione).length, effettiRegistrati:istanze.length,
     eventi:{...eventi},marcatoreIdentificato:ultimoDisegno?.marcatoreIdentificato??(countClip>0&&identitaCorretta(0)),faseCamera:ultimoDisegno?.faseCamera||null,

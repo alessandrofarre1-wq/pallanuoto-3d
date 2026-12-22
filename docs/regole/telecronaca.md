@@ -3,6 +3,10 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## v1.59 — la voce sugli highlights
+
+Solo registrazioni già presenti, nessuna nuova produzione. A gara ferma, nella fase `highlights`, l’osservatore riceve due momenti per azione dalle immagini (`emettiSegnale('highlight', …)`): il tiro, circa mezzo secondo prima del rilascio, e l’esito, quando si vede. La chiamata del tiro si sceglie solo se finisce prima dell’esito (`maxDurationMs`). I fatti sono quelli fotografati al momento dell’azione, quindi pareggio, vantaggio, rigore e tipo di gesto restano veri. Una frase non partita vale solo per la sua azione; una già iniziata può finire finché durano gli highlights. Salta la ferma. Per i tiri fuori di poco si commenta solo la conclusione, perché manca una frase registrata sull’esito. Prova `npm run highlights-voce`: catalogo e durate vere, 24 serie, esiti 96 su 96.
+
 ## v1.24 — telecronaca leggibile e regia tempestiva
 
 L'audit degli eventi/testi/tempi della partita v123 trova23passaggi su36interventi,0/3tiri e due analisi quasi identiche sulla mano. La copertura di2300registrazioni non certifica naturalezza. [Diagnosi e interventi](../telecronaca/audit-regia-v124.md).

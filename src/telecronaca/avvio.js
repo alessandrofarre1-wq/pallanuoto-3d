@@ -149,7 +149,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         onEvent(event) {
           events.push({ id: event.id, type: event.type, priority: event.priority, facts: event.facts, variables: event.variables, context: event.context });
           events = events.slice(-64); if (runtime && !runtime.updating) runtime.engine.push(event);
-          if (isUrgentEvent(event)) requestPump();
+          if (isUrgentEvent(event) || event.highlight) requestPump();
         },
       });
       runtime = { ...bundle(), adapter }; poll();

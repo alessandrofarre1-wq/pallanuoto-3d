@@ -83,6 +83,7 @@ jobs:
       - run: npm run telecronaca-selezione
       - run: npm run telecronaca-urgenza
       - run: npm run telecronaca-flusso
+      - run: npm run highlights-voce
 
   numeri:
     name: Prove veloci (numeri del gioco)
@@ -341,6 +342,7 @@ jobs:
       - run: npm run costumi -- --no-build
       - run: npm run impianti -- --no-build
       - run: npm run replay -- --no-build
+      - run: npm run highlights
       - run: npm run esultanze-originali -- --no-build
       - run: npm run aspetto -- --no-build --solo-gioco
       - uses: actions/upload-artifact@v4

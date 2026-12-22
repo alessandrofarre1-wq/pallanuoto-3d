@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.59](docs/versioni/v159-highlights.md) a fine tempo, prima delle statistiche, si rivedono da una a cinque azioni (gol, parate difficili, pali, tiri fuori di poco); dopo il quarto tempo il meglio della partita. Una ripresa per azione, rallentatore, commento con le registrazioni già presenti, Salta con un tocco; mondo fermo e scena identica (`highlights.js`, `highlights-regia.js`, `grafica/replay-deposito.js`, `npm run highlights`, `npm run highlights-voce`). La visuale TV, che dava ad Ale «il mal di mare», ha due inquadrature ferme, una per porta, e un solo spostamento morbido a metà campo (`TV_FERMA` in `grafica/visuali-partita.js`); la camera che si muove è Regia dinamica.
+
 Nella [v1.58](docs/versioni/v158-riquadri-squadre.md) i riquadri di «Nuova partita» hanno sempre la stessa grandezza e le squadre sono in ordine alfabetico (`perSigla`, `perNome` in `menu.js`; per forza solo nei sorteggi). La striscia scorre col dito anche dalle bandiere e il dito sul riquadro cambia squadra. Il controfallo, per Ale «troppo invasivo», torna una riga come il fallo, senza rosso né scritte sul campo; un piccolo pallone nel tabellone mostra sempre chi ha la palla.
 
 Nella [v1.57](docs/versioni/v157-ritmo-gesti.md) la partita rallenta da 1,3 a 1,1 secondi di gioco per secondo vero: a 1,3 per Ale era «troppo frenetico». Tiro, finte e carica di TIRO restano rapidi come nella v1.56 (`RITMO_GESTI` 1,3, orologio del gesto `act.passo` in `tiri.js`); passaggio, nuoto e palla vanno con la partita. I numeri stanno in `ritmo.js`: per cambiare la velocità basta `SPEED`, i tempi del dito la seguono da soli.
@@ -89,9 +91,9 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
-  `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
+  `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
-  `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
+  `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
   (primo piano ed esultanze), `dintorni.js`, `impianti.js` e `impianti-sale.js` (sei piscine), `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
 - Telecronaca: `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
@@ -101,13 +103,13 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale, ferma davanti alla porta dalla v1.59), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
-  = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
+  = scheda) e schemi (v1.17). Highlights a fine tempo e a fine partita, saltabili (v1.59). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina chiude la sequenza: sempre nel finale punto a punto, negli altri gol circa una volta su tre, con l’esultanza piena (v1.55).
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano; v1.58: riquadri di grandezza fissa, ordine alfabetico) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home

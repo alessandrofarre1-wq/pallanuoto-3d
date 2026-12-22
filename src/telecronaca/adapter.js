@@ -75,7 +75,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     return state;
   }
   function emit(type,{actor=null,shooter=null,receiver=null,goalkeeper=null,team=null,
-    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId,replayId,shot=null}={}){
+    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId,replayId,shot=null,highlight,maxDurationMs}={}){
     if(!state)return;
     const t=teamOf(state,team),roles={actor:nameOf(actor),shooter:nameOf(shooter),receiver:nameOf(receiver),goalkeeper:nameOf(goalkeeper)};
     const subjectIds={actor:actor?.identity??null,shooter:shooter?.identity??null,
@@ -94,7 +94,8 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(margin===2)verified.add('two_goal_gap');
     const event=frozen({id:`${state.matchId}:${++sequence}`,type,time:now(),ttl,priority,
       chainId:chainId||`${state.matchId}:event:${sequence}`,replayId,shot,
-      context:state,variables:vars,roles,subjectIds,facts:[...verified],alternativeTypes});
+      context:state,variables:vars,roles,subjectIds,facts:[...verified],alternativeTypes,
+      ...(highlight?{highlight,maxDurationMs}:{})});
     onEvent(event);
     return event;
   }
@@ -171,6 +172,31 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
         facts});
     }
     lastPass=null;
+  }
+  // v1.59: un'azione rivista a fine tempo. I fatti sono quelli fotografati allora, non si leggono dal presente. Prima il tiro,
+  // poi l'esito quando si vede. Per i tiri fuori di poco non c'è una frase registrata sull'esito: si commenta solo la conclusione.
+  function highlightMoment({id,momento,tipo,fatti,tiratore,portiere,tiro,anticipo}){
+    read();
+    if(!state||state.phase!=='highlights'||!tiro)return;
+    const comuni={shooter:tiratore,goalkeeper:portiere,shot:tiro,chainId:`${state.matchId}:highlight:${id}`,highlight:id,priority:90};
+    const tecnici=technicalShotFacts(tiro,tiratore),delTiro={...comuni,actor:tiratore,team:tiratore?.team};
+    if(momento==='tiro'){
+      emit('shot',{...delTiro,ttl:450,maxDurationMs:anticipo+350,facts:['shot.actualRelease','shot.shooterSnapshot',
+        ...tecnici.filter(f=>!/TouchObserved|bounceObserved/.test(f))]});
+    }else if(tipo==='gol'){
+      const pari=fatti.contesto==='pareggio',vantaggio=fatti.scartoDopo===1;
+      const type=fatti.rigore||tiro.penalty?'penalty_goal':pari?'equalizer':vantaggio?'lead_change':'goal';
+      emit(type,{...delTiro,ttl:1700,alternativeTypes:type==='goal'?[]:['goal'],facts:['goal.confirmed',...tecnici,
+        ...(tiratore?['goal.correctScoringTeamAndScorer']:[]),
+        ...(pari?['score.wasTrailingBefore','score.isLevelAfter']:[]),
+        ...(vantaggio?['score.scoringTeamNotLeadingBefore','score.scoringTeamLeadingAfter']:[])]});
+    }else if(tipo==='parata'){
+      emit(tiro.penalty?'penalty_saved':'save',{...comuni,actor:tiro.penalty?tiratore:portiere,team:tiro.penalty?tiratore?.team:portiere?.team,ttl:1700,facts:[
+        'shot.goalkeeperContactConfirmed','contact.playerIsGoalkeeper','shot.finalOutcomeResolved','shot.finalOutcomeNoGoal',
+        fatti.trattenuta?'save.heldConfirmed':'save.actualReboundNotHeld',...(tiro.penalty?['shot.wasRegulationPenalty']:[])]});
+    }else if(tipo==='palo'||tipo==='traversa'){
+      emit(tipo==='palo'?'post':'crossbar',{...delTiro,ttl:1700,facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});
+    }
   }
   function goal(n){
     const team=n.squadra?.idx;
@@ -342,6 +368,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
     if(type==='shot_released')shotReleased(payload);
     else if(type==='pass_released'){lastPass=frozen(payload);lastShot=null;}
     else if(type==='ball_received')ballReceived(payload);
+    else if(type==='highlight')highlightMoment(payload);
   }));
   const poll=safe(()=>{
     const previous=state;

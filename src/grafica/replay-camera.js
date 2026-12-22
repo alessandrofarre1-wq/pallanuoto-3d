@@ -41,7 +41,11 @@ export const REGIA_REPLAY=Object.freeze({
   linea:Object.freeze({angoli:Object.freeze([0.3,-0.3,0.46,-0.46,0.62,-0.62,0.8,-0.8]),quote:Object.freeze([0.30,0.42,0.54]),
     finoA:0.72,scendi:0.04,carrello:1.15,minimo:2.6,quotaMin:1.15,preferito:0.42,diversa:0.6,pesoDiversa:1.2}),
   porta:Object.freeze({angoli:Object.freeze([0.2,-0.2,0.35,-0.35,0.55,-0.55,0.75,-0.75,0.95,-0.95,1.15,-1.15,1.35,-1.35]),quote:Object.freeze([0.38,0.5,0.62,0.74]),
-    finoA:0.88,scendi:0.05,carrello:1.08,minimo:3,quotaMin:1.7,davanti:1.4,dietro:2.4,preferito:0.8})
+    finoA:0.88,scendi:0.05,carrello:1.08,minimo:3,quotaMin:1.7,davanti:1.4,dietro:2.4,preferito:0.8}),
+  // v1.59, highlights: di lato dalla parte della giuria come la TV, ma bassa e vicina; l'angolo si apre un po' alle spalle di chi tira
+  // e la camera scivola verso il fianco dell'azione. oltre: quanto può superare la linea di porta (m)
+  bordo:Object.freeze({angoli:Object.freeze([0.35,0.15,0.55,-0.05,0.75,-0.25,0.95]),quote:Object.freeze([0.17,0.25,0.34,0.44]),
+    finoA:0.55,scendi:0.02,carrello:1.14,minimo:3,quotaMin:0.9,oltre:0.8,preferito:0.35})
 });
 // Limiti della camera nelle riprese 2 e 3: sopra l'acqua, dentro la vasca (fino al bordo: oltre ci sono cartelloni e tribune)
 const LIMITI=Object.freeze({x:HL+2.4,z:HW+1.6,alto:7.5});
@@ -277,7 +281,7 @@ function dentroVasca(v,vista,dir){
   const P=REGIA_REPLAY[vista];
   if(!(Math.abs(v.x)<=LIMITI.x&&Math.abs(v.z)<=LIMITI.z&&v.y>=P.quotaMin&&v.y<=LIMITI.alto)) return false;
   const oltre=v.x*dir-HL;      // > 0: dietro la linea di porta
-  return vista==='porta'?oltre<=P.dietro&&oltre>=-P.davanti:oltre<=-0.5;
+  return vista==='porta'?oltre<=P.dietro&&oltre>=-P.davanti:oltre<=(P.oltre??-0.5);
 }
 // Corpi tra la camera e i bersagli (segmento a meno di 45 cm); un corpo attaccato all'obiettivo copre tutto
 function coperture(v,bersagli,ostacoli){
@@ -306,7 +310,7 @@ function posizioneVista(camera,piano,vista,V,u,dest){
   return posizioneMinima(camera,piano,V.punti,V.n,V.centro,dest,{giuria:false,minimo:P.minimo,k:THREE.MathUtils.lerp(P.carrello,1,e)});
 }
 
-// Sceglie una volta l'angolo della ripresa 'linea' o 'porta' (alla prima immagine, con la fascia dell'interfaccia già misurata).
+// Sceglie una volta l'angolo della ripresa 'linea', 'porta' o 'bordo' (alla prima immagine, con la fascia dell'interfaccia già misurata).
 // d: punti,n = da tenere in vista; palla,nPalla,raggio = palla nella ripresa; tiratore,mano,arrivo = [x,y,z] al rilascio e della
 // palla in porta (mano null se il marcatore non è noto); bersagli = punti da non coprire; ostacoli = teste e radici degli altri;
 // evita = direzione della ripresa TV al rilascio (facoltativa): la linea di tiro preferisce restarne lontana (sotto
@@ -317,18 +321,18 @@ export function preparaVistaReplay(camera,piano,vista,d){
   let ux=d.arrivo[0]-d.tiratore[0], uz=d.arrivo[2]-d.tiratore[2]; const l=Math.hypot(ux,uz);
   if(l>0.3){ ux/=l; uz/=l; } else { ux=dir; uz=0; }
   // dalla scena verso la camera: alle spalle del tiratore oppure oltre la porta
-  const base=vista==='linea'?Math.atan2(-uz,-ux):Math.atan2(uz,ux);
+  const base=vista==='bordo'?Math.PI/2:vista==='linea'?Math.atan2(-uz,-ux):Math.atan2(uz,ux);
   // lato della mano che tira rispetto alla linea di tiro: la camera della linea sta da quella parte (il braccio si vede di profilo)
   const lato=d.mano?Math.sign((d.mano[0]-d.tiratore[0])*-uz+(d.mano[2]-d.tiratore[2])*ux):0;
   const massima=profonditaPalla(camera,d.raggio);
   let migliore=null;
   for(const a of P.angoli) for(const quota of P.quote){
-    const V={vista,a,base,quota,centro:centroV,punti:d.punti,n:d.n};
+    const V={vista,a:vista==='bordo'?a*dir:a,base,quota,centro:centroV,punti:d.punti,n:d.n};      // bordo: a > 0 = alle spalle di chi tira
     let costo=0.5*Math.abs(Math.abs(a)-P.preferito)+0.8*(quota-P.quote[0]);
     // Due camere su lati opposti del segmento tiratore-arrivo invertono
     // il verso del tiro sullo schermo. Prima scegli un punto legale in vasca,
     // poi conserva il lato della TV anche passando dietro il portiere.
-    if(d.asseTV && (ux*d.asseTV.z-uz*d.asseTV.x)*(ux*Math.sin(base+a)-uz*Math.cos(base+a))<0)costo+=60;
+    if(d.asseTV && vista!=='bordo' && (ux*d.asseTV.z-uz*d.asseTV.x)*(ux*Math.sin(base+a)-uz*Math.cos(base+a))<0)costo+=60;
     if(vista==='linea'&&lato&&-Math.sign(a)!==lato) costo+=0.3;
     for(const u of [0,0.5,1]){
       const v=posizioneVista(camera,piano,vista,V,u,prova);

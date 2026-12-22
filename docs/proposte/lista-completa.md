@@ -79,6 +79,27 @@ geografico. Quella piscina non è un luogo».
 | K | Ripartenza sugli schemi di apertura, meno intralcio | **fatto v1.14**: lo schema resta con un cambio volante in corso (prima un istante su cinque tornava ai posti per vicinanza), corsie prese subito, niente scambi di lato tra compagni alla stessa altezza; compagni sotto i 2 m 0,40 → 0,29 per istante, davanti a chi porta palla 0,13 → 0,08 (sonda, 8 partite) | v1.14 |
 | L | Schermata Comandi aggiornata e testi essenziali (Ale 8/12: «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»; «Le descrizioni sono essenziali e nel caso ci sono degli overlay»; niente fonti o dati inutili) | fatto: schede Telefono, Tastiera, Controller, foto nuova, testi dei menu accorciati | v1.13 |
 
+### Richieste di Ale del 22 dicembre 2026
+Ordine dei lavori, una versione per volta. La difesa viene prima degli schemi, perché gli schemi si regolano contro la difesa.
+| Versione | Cosa ha chiesto Ale | Stato |
+|---|---|---|
+| v1.59 | highlights a fine tempo con il commento; TV «una vista sola nel momento in cui la squadra arriva davanti alla porta avversaria» | fatto, [rapporto](../versioni/v159-highlights.md) |
+| v1.60 | **Portiere felino.** «I movimenti del portiere non sono molto lineari: a volte quando parte il tiro lascia scoperta la porta, oppure esce dai pali e poi torna indietro a nuoto, o rimane con le braccia alzate un sacco di tempo in modo innaturale. Il portiere ha dei movimenti che sono puro riflesso, lui sì che può essere scattoso (quasi come un gatto, agile e veloce si avventa sulla palla o la devia)» | da fare, misurare prima |
+| v1.61 | **Posizione in difesa e zona a M** (testo intero sotto) | da fare, misurare prima |
+| v1.62 | **Più schemi a uomini pari.** «Ci sono ancora pochi schemi a uomini pari e alla fine la partita diventa monotona. Gli schemi (oltre ai gesti tecnici) sono l'unica cosa che può dare gioia nel game play. Se uno schema viene chiamato nel momento giusto e si passa veramente la palla al giocatore smarcato, le probabilità di fare gol aumentano.» Compreso l’attacco contro la zona a M | da fare; come attaccare la M è da chiedere ad Ale |
+| v1.63 | **Suoni veri o niente.** «Gli effetti sonori sono una porcheria. O cerchi dei veri suoni che assomigliano veramente a quello che si può sentire in una piscina compreso i fischi dell'arbitro, il tifo, il rumore del pallone e dell'acqua e del contesto in generale, oppure è meglio che togli tutto.» | da fare; servono registrazioni libere con licenza annotata |
+
+**Posizione in difesa e zona a M, parole di Ale:**
+- «alcuni giocatori in difesa, soprattutto quando sono stanchi, non guadagnano la posizione di difesa che devono ricoprire. Un giocatore in difesa in pressione o a uomo (sulla zona è diverso) deve stare sempre tra l'attaccante e la porta, fatta eccezione del marcatore di boa che deve sempre anticipare l'attaccante ragion per cui deve stare sempre tra la palla e l'attaccante in modo da disturbare o anticipare il passaggio»;
+- «Nella zona M ho pure notato che gli esterni di difesa non stanno tanto tra gli attaccanti, ma si incasinano. Nella zona M il difensore di boa, para il tiro incrociato e sta dietro la boa. Il difensore che marcava la posizione 3 arretra e si mette di fronte alla boa per il raddoppio. I giocatori che difendevano su 2 e su 4 si mettono in mezzo rispettivamente tra 2 e 3 e tra 2 e 4 [da leggere: tra 3 e 4], facendo la spola sul giro palla. Chi difende su 1 e 5 tende a stare un po' più stretto sugli attaccanti ma se si allontanano troppo dalla porta, diventando meno pericolosi possono dare una mano a difendere sui pali»;
+- «L'obiettivo della M è dare supporto al marcatore di boa quando la boa passa davanti. La difesa, soprattutto sugli esterni è di sacrificio perché si deve essere molto mobili, inoltre se la squadra in attacco perde palla si parte subito in contropiede, ragion per cui chi attacca la zona M non dovrebbe mai tirare con il 3 perché se sbaglia prende quasi sicuramente contropiede.»
+
+**Idee tenute da Ale, non ancora da costruire:**
+- pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella (il voto esiste già nella carriera, l’azione arriva dagli highlights);
+- finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea;
+- record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto;
+- training center con delle sfide, da definire con Ale.
+
 ## 3. La nota di Codex sui repository (8/12): analisi
 | Strumento | Cosa dice Codex | Cosa c'è già nel gioco | Proposta |
 |---|---|---|---|
