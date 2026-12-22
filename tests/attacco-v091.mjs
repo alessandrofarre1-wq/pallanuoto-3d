@@ -146,7 +146,7 @@ prova(tr.campioni > 0 && tr.intorno / tr.campioni < 0.2, `nessuno resta intorno 
 // 6. v1.14 (K): ripartenza dell'Ungheria dalla propria metà; posti in metri dalla porta da attaccare [d, z], z positivo = destra
 // guardando quella porta. Si registra ogni 0,25 s la posizione di chi occupa ogni posto (numeri di schemi.js: 1 ala destra, 2 mezzo
 // destro, 4 mezzo sinistro, 5 ala sinistra, 6 centroboa, 3 punto).
-const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.evaluate(([A, D, palla, esce, secondi, finoAllaFine]) => {
+const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloGrave = null) => pg.evaluate(([A, D, palla, esce, secondi, finoAllaFine, falloGrave]) => {
   const H = window.__pallanuoto, g = H.game, b = H.ball, att = H.teams[1], dif = H.teams[0], gx = 12.5 * att.dir;
   H.replay?.interrompiReplay?.(); g.state = 'play'; g.after = null; g.penalty = null; g.autoplay = true; H.fight.active = false;
   for (const t of H.teams) { t.human = false; t.cambio = null; t.coda = []; t.prossimoControllo = g.time + 99; }
@@ -167,6 +167,11 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
   out.primo = Object.fromEntries(att.players.filter(q => !q.isGK).map(q => [num(q), { posto: posto(q), sprint: !!tg(q)?.sprint, palla: q === b.holder }]));
   for (let k = 0; k < 60 * secondi; k++) {
     window.__salta(1);
+    // il difensore più vicino commette il fallo grave dal momento chiesto, appena la palla è in mano (prima dipendeva dal sorteggio)
+    if (falloGrave !== null && k >= 60 * falloGrave && b.holder?.team === att && !b.holder.isGK) {
+      const h = b.holder, vicino = dif.players.filter(q => !q.isGK).sort((x, y) => Math.hypot(x.x - h.x, x.z - h.z) - Math.hypot(y.x - h.x, y.z - h.z))[0];
+      H.regole.exclude(vicino, h, 'trattiene'); falloGrave = null;
+    }
     if (b.holder && b.holder.team !== att) break;
     if (k % 15 === 14) out.campioni.push({ t: (k + 1) / 60, contro: !!att.contro, palla: Math.abs(gx - b.x), tiro: b.state === 'flight' && b.kind !== 'pass',
       q: att.players.filter(q => !q.isGK).map(q => ({ i: q.i, n: num(q), d: Math.abs(gx - q.x), z: q.z * att.dir, palla: q === b.holder, esce: !!q.uscendo })) });
@@ -177,7 +182,7 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
   out.possessoMantenuto = g.possTeam === att;
   out.espulsioni = H.cronaca.registro.slice(primoEvento).filter(e => e.tipo === 'espulsione');
   return out;
-}, [A, D, palla, esce, secondi, finoAllaFine]);
+}, [A, D, palla, esce, secondi, finoAllaFine, falloGrave]);
 { // 6a. ala destra (Pos. 1) e mezzo destro (Pos. 2) recuperano nella stessa corsia, a 0,4 m di lato: in 2,5 s l'ala va larga
   const r = await ripartenza({ 1: [16, -1], 2: [19.5, 3.0], 3: [19, -4.5], 4: [21, 3.4], 5: [21.5, -2.5], 6: [22, 0.5] },
     { 1: [15, -0.6], 2: [18.5, 4.2], 3: [18, -4], 4: [19.6, 2.2], 5: [20.5, -2], 6: [21, 0] }, 5, null);
@@ -200,10 +205,10 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false) => pg.
 const IN_POSTO = { 1: d => d <= 3.5, 5: d => d <= 3.5, 6: d => d <= 3.5, 2: d => d >= 4 && d <= 6.5, 4: d => d >= 4 && d <= 6.5, 3: d => d >= 5 && d <= 8 };
 // Uguali distanze, corsie e portatore nelle due ripartenze. Nella prima il difensore
 // commette un fallo grave: il nuovo 6 contro 5 interrompe il piano a uomini pari.
-const ripartenzaSeiPari = () => ripartenza({ 1: [17, 0.5], 2: [16, 3], 3: [16.5, -3], 4: [18.5, 4], 5: [18.5, -4], 6: [19.5, -1] },
-    { 1: [16, 0.3], 2: [15, 2.6], 3: [15.5, -2.6], 4: [17.5, 3.6], 5: [17.5, -3.6], 6: [18.5, -0.6] }, 6, null, 14, true);
+const ripartenzaSeiPari = (falloGrave = null) => ripartenza({ 1: [17, 0.5], 2: [16, 3], 3: [16.5, -3], 4: [18.5, 4], 5: [18.5, -4], 6: [19.5, -1] },
+    { 1: [16, 0.3], 2: [15, 2.6], 3: [15.5, -2.6], 4: [17.5, 3.6], 5: [17.5, -3.6], 6: [18.5, -0.6] }, 6, null, 14, true, falloGrave);
 {
-  const r = await ripartenzaSeiPari();
+  const r = await ripartenzaSeiPari(2);
   const fine = r.campioni.find(c => !c.contro);
   prova(r.contro && !r.sup0 && fine && r.fineMotivo === 'superiorita' && r.possessoMantenuto &&
     r.effettivi[0] === 6 && r.effettivi[1] === 5 && r.espulsioni.length === 1,
