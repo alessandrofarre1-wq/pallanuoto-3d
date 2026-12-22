@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.57 — Partita meno frenetica, tiro e finte sempre rapidi](versioni/v157-ritmo-gesti.md).
 - [v1.56 — Ritmo più veloce, controfallo leggibile, tasti fuori dalla sfocatura di iPhone](versioni/v156-ritmo-controfallo.md).
 - [v1.55 — La panchina nei replay come variazione](versioni/v155-panchina-variazione.md).
 - [v1.54 — Schermo intero e prova del tocco nell’app della schermata Home](versioni/v154-tocco-app.md).

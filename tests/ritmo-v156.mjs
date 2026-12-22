@@ -91,7 +91,7 @@ try{
     while(h.chargeT<.899&&i++<120) window.__passi(1); out.carica=(i+8)/60;
     tasto('keyup','Space'); i=0; while((!h.act||h.act.kind==='fake')&&i++<6) window.__passi(1); out.gesto=h.act?.kind; out.tiro=h.act&&orologio(h,4); i=0; while(H.ball.state!=='flight'&&i++<60) window.__passi(1);
     const x=H.ball.x,y=H.ball.y,z=H.ball.z; window.__passi(3); out.palla=Math.hypot(H.ball.x-x,H.ball.y-y,H.ball.z-z)*20;
-    h=scena(); tasto('keydown','KeyD'); i=0; while(!h.act&&i++<6) window.__passi(1); tasto('keyup','KeyD'); out.scarico=h.act?.kind; out.passaggio=h.act&&orologio(h,4); return out; });
+    h=scena(); tasto('keydown','KeyD'); window.__passi(3); tasto('keyup','KeyD'); i=0; while(!h.act&&i++<12) window.__passi(1); out.scarico=h.act?.kind; out.passaggio=h.act&&orologio(h,4); return out; });
   const vicino=(v,atteso)=>v!==null&&Math.abs(v-atteso)<.03;
   assert.ok(vicino(gesti.finta,RITMO_GESTI)&&gesti.gesto==='shot'&&vicino(gesti.tiro,RITMO_GESTI),'tiro e finta a RITMO_GESTI '+JSON.stringify(gesti));
   assert.ok(gesti.scarico==='pass'&&vicino(gesti.passaggio,SPEED),'il passaggio va con la partita '+JSON.stringify(gesti));
