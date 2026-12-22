@@ -5,5 +5,5 @@ Ordine: striscia e frecce per sigla, schede dei tornei per nome. L’ordine per 
 Scelta col dito: partendo da una bandiera o da una sigla la striscia non scorreva (difetto della v1.52), ora sì. Il dito passato sul riquadro cambia squadra come le frecce. Dopo ⇄ la striscia va alla sezione della squadra nel riquadro acceso.
 Controfallo: via il riquadro rosso e le scritte sul campo (`controfallo-vista.js` tolto). Resta una riga uguale a quella del fallo, «Controfallo · HUN #12 · simulazione · palla ITA», con i due fischi. Novità: un piccolo pallone nel tabellone accanto a chi ha la palla, che passa all’altra squadra al fischio e a ogni cambio di possesso.
 Prove: `menu` misura riquadri, nomi, ordine, dito e scambio su tre telefoni; `ritmo` controlla che il controfallo abbia lo stesso aspetto del fallo; `tornei-menu` l’ordine delle schede.
-Verifiche: ESITI
+Verifiche: lint pulito; CI tutta verde su 937f269 (prove, otto partite, verifica e immagini). Il dito vero va sentito sull’iPhone di Ale.
 Non fatto: nella striscia restano le sigle, i nomi interi non ci stanno.
