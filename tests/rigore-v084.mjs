@@ -4,6 +4,7 @@
 // 3. Fermo a braccio carico oltre mezzo secondo: controfallo, palla al portiere avversario.
 // 4. Il computer tira sempre con un movimento continuo.
 // Uso: node tests/rigore-v084.mjs [--no-build] [--dist=cartella] [--foto]   (--foto salva due immagini in docs/immagini/, dalla v0.88 v088-rigore-*.png)
+import { GESTO } from '../src/ritmo.js';
 import { chromium } from 'playwright';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
 import { build, preview } from 'vite';
@@ -169,8 +170,9 @@ for(const caso of casiGesto){
       velocitaRaccolta:velocita(Math.max(0,inizio),indice),velocitaFrusta:velocita(traccia.length-7,traccia.length-1),
       versoPorta:ultimo?.palma[0],accompagna:dopo[3]?(dopo[3].mano[0]-ultimo.mano[0])*dir:0};
   },{...caso,quotaAcqua:quotaGalleggiamentoVistaPalla,raggio:raggioVistaPalla});
+  // v1.57: polso e pronazione hanno un limite per fotogramma del gesto (21° e 5,8 rad/s); un fotogramma di partita vale GESTO di gesto
   const n=x=>Number.isFinite(x)?x.toFixed(2):'assente';
-  prova(r.partita&&r.nuovaPresa&&r.scartoVista<.003&&r.frames>=15&&r.minTratto>.002&&r.polsoMax<23&&r.spalleMax<6&&r.pronazioneMax<6
+  prova(r.partita&&r.nuovaPresa&&r.scartoVista<.003&&r.frames>=15&&r.minTratto>.002&&r.polsoMax<23*GESTO&&r.spalleMax<6&&r.pronazioneMax<6*GESTO
     &&r.attesa.apertura>140&&r.attesa.apertura<177&&Math.abs(r.attesa.tw)<.27&&r.attesa.palma[1]<-.55&&r.attesa.sopra>.025&&r.attesa.p[1]<.14
     &&r.passoCorpoMax<.065&&r.minimoPalmo>=raggioVistaPalla-.018&&r.maxSullAcqua<=raggioVistaPalla+.025&&r.fianco>=raggioVistaPalla-.022&&r.centroFermo<.04
     &&r.passoGomito<22&&r.gomitoArmato!==null&&r.gomitoDistacco>140&&r.gomitoDistacco-r.gomitoArmato>12&&r.gomitoDistacco-r.gomitoPrima>6
