@@ -40,7 +40,6 @@ import { modelloPronto } from './grafica/corpo.js';
 import { tickFps, updateHUD } from './hud.js';
 import { aggiornaDiagnosi } from './diagnosi.js';
 import * as cronaca from './cronaca.js';
-import { aggiornaSegniControfallo } from './controfallo-vista.js';
 import { diagnosi, passoPalla, velocitaDiLancio } from './palla.js';
 import { aggiornaPannelloFisica } from './fisica-palla/pannello.js';
 import { update } from './partita.js';
@@ -99,7 +98,6 @@ function loop(now){
   const dietroMenu=!inPartita&&(game.state==='menu'||game.state==='paused')&&!document.body.classList.contains('replay')&&menuEl.getClientRects().length>0;
   const firma=dietroMenu?`${qualitaVisiva.livello}|${dpr}|${impiantoAttuale()}|${innerWidth}x${innerHeight}`:'';
   if(!dietroMenu||firma!==firmaDietroMenu) render(dt,now);
-  aggiornaSegniControfallo();
   firmaDietroMenu=firma;
   aggiornaDiagnosi(raw);
   // Le notifiche evitano porte e palla usando la camera del fotogramma corrente.

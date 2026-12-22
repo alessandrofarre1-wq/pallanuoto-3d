@@ -209,6 +209,16 @@ const SEZIONI_SQ={ nazionali:()=>squadre.map(q=>q.codice), champions:()=>COMPETI
 let sezioneSq='nazionali';
 const ultimaCoppia={ nazionali:null, club:null };
 const codiciSezione=k=>SEZIONI_SQ[k]().filter(c=>sq(c));
+// v1.58 (Ale: «metterei le squadre in ordine alfabetico e non in base alla valutazione»): a schermo vale l'ordine di quello che si
+// legge, la sigla nella striscia (anche per le frecce) e il nome nelle schede dei tornei. Gli elenchi per forza restano ai sorteggi
+const perSigla=k=>codiciSezione(k).sort((a,b)=>a.localeCompare(b,'it'));
+const perNome=codici=>codici.filter(c=>sq(c)).sort((a,b)=>sq(a).nome.localeCompare(sq(b).nome,'it'));
+// la striscia porta in vista la squadra scelta, con quella accanto, se è fuori dal bordo
+function mostraScelta(){
+  const e=$('elencoSq'), b=e.querySelector('.on'); if(!b||!e.clientWidth) return;
+  const R=e.getBoundingClientRect(), r=b.getBoundingClientRect(), lato=r.width+12;
+  if(r.left<R.left) e.scrollLeft-=R.left-r.left+lato; else if(r.right>R.right) e.scrollLeft+=r.right-R.right+lato;
+}
 const sezioneDi=(codice,preferita=sezioneSq)=>codiciSezione(preferita).includes(codice)?preferita
   :Object.keys(SEZIONI_SQ).find(k=>codiciSezione(k).includes(codice))||'nazionali';
 function apriSezioneSquadre(){ sezioneSq=sezioneDi(scelta[lato]); disegnaSquadre(); }
@@ -238,20 +248,32 @@ function disegnaSquadre(){
   $('confronto').innerHTML=`<span class="cf-sig">${a.codice}</span><div class="cf-barra"><i style="width:${Math.max(8,Math.min(92,50+d*4))}%"></i></div><span class="cf-sig">${b.codice}</span>`+
     `<span class="cf-testo">${Math.abs(d)<=1?'Partita equilibrata':(d>0?a.nome:b.nome)+' favorita'+(Math.abs(d)>=6?' di molto':'')}</span>`;
   $('sezioniSq').querySelectorAll('[data-sezione]').forEach(b=>{ const on=b.dataset.sezione===sezioneSq; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  $('elencoSq').innerHTML=codiciSezione(sezioneSq).map(sq).map(q=>`<button type="button" class="es${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}" title="${q.nome}">${bandiera(q.codice,'band',true)}<span>${q.codice}</span></button>`).join('');
+  $('elencoSq').innerHTML=perSigla(sezioneSq).map(sq).map(q=>`<button type="button" class="es${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}" title="${q.nome}">${bandiera(q.codice,'band',true)}<span>${q.codice}</span></button>`).join('');
+  mostraScelta();
 }
 document.querySelectorAll('.card-sq').forEach(c=>{
   c.addEventListener('click',e=>{ const l=+c.dataset.lato;
     const f=e.target.closest('[data-scorri]');
     // le frecce scorrono la sezione della squadra di quel lato
-    if(f){ const L=codiciSezione(sezioneDi(scelta[l])), n=L.length, i=L.indexOf(scelta[l]); let j=(i+(+f.dataset.scorri)+n)%n;
-      if(L[j]===scelta[1-l]) j=(j+(+f.dataset.scorri)+n)%n;
-      lato=l; metti(l,L[j]); return; }
+    if(f) return scorri(l,+f.dataset.scorri);
     lato=l; disegnaSquadre(); });
+  // v1.58: il dito passato di lato sul riquadro cambia squadra come le frecce (in verticale la pagina scorre come sempre)
+  let da=null;
+  c.addEventListener('touchstart',e=>{ const t=e.touches[0]; da=e.touches.length===1?[t.clientX,t.clientY]:null; },{passive:true});
+  c.addEventListener('touchcancel',()=>{ da=null; });
+  c.addEventListener('touchend',e=>{ if(!da) return; const t=e.changedTouches[0], dx=t.clientX-da[0], dy=t.clientY-da[1]; da=null;
+    if(Math.abs(dx)>=36&&Math.abs(dx)>1.5*Math.abs(dy)) scorri(+c.dataset.lato,dx<0?1:-1); });
 });
+// la squadra dopo (1) o prima (-1) nella sezione, saltando quella dell'altro lato
+function scorri(l,verso){
+  const L=perSigla(sezioneDi(scelta[l])), n=L.length; let j=(L.indexOf(scelta[l])+verso+n)%n;
+  if(L[j]===scelta[1-l]) j=(j+verso+n)%n;
+  lato=l; sezioneSq=sezioneDi(scelta[l]); metti(l,L[j]);
+}
 $('elencoSq').addEventListener('click',e=>{ const b=e.target.closest('[data-sq]'); if(b) metti(lato,b.dataset.sq); });
-$('sezioniSq').addEventListener('click',e=>{ const b=e.target.closest('[data-sezione]'); if(!b) return; sezioneSq=b.dataset.sezione; disegnaSquadre(); $('elencoSq').scrollLeft=0; });
-$('scambia').onclick=()=>{ if(game.state==='menu'||game.state==='over') scegliSquadre(scelta[1],scelta[0]); };
+$('sezioniSq').addEventListener('click',e=>{ const b=e.target.closest('[data-sezione]'); if(!b) return; sezioneSq=b.dataset.sezione; $('elencoSq').scrollLeft=0; disegnaSquadre(); });
+// dopo lo scambio la striscia passa alla sezione della squadra che ora sta nel riquadro acceso (v1.58)
+$('scambia').onclick=()=>{ if(!(game.state==='menu'||game.state==='over')) return; sezioneSq=sezioneDi(scelta[1-lato]); scegliSquadre(scelta[1],scelta[0]); };
 { let a='ITA', b='HUN'; const v=(leggi('pallanuoto-squadre')||'').split(','); if(v.length===2&&sq(v[0])&&sq(v[1])) [a,b]=v; scegliSquadre(a,b); }
 
 // ---------- campagne: uno slot indipendente per competizione ----------
@@ -301,7 +323,7 @@ function disegnaNazionali(){
   $('formulaTorneo').textContent=tipoScelto==='a1'?'14 club · andata e ritorno, niente pareggi: rigori con 2 punti a chi vince e 1 a chi perde. Le prime 8 ai play-off scudetto: quarti e semifinali al meglio delle 3 gare, finale al meglio delle 5.'
     :tipoScelto==='champions'?'16 club in quattro gironi veri, andata e ritorno. Le prime due ai gironi dei quarti, poi la Final Four.'
     :tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi: le prime ai quarti, seconde e terze agli spareggi.':'16 nazionali · quattro gironi. Le prime tre alla seconda fase, poi semifinali e finali.';
-  $('nazionaliTorneo').innerHTML=c.codici.filter(cod=>sq(cod)).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${c.club?sq(cod).citta:cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
+  $('nazionaliTorneo').innerHTML=perNome(c.codici).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${c.club?sq(cod).citta:cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
   $('nazionaleScelta').textContent=`Giocherai con ${nome(nazionaleScelta)}. Le altre partite sono simulate.`;
   $('slotEsistente').innerHTML=attuale?`<div class="slot-esistente"><span>${finito(attuale)?'Ultimo torneo':'Torneo salvato'}: <b>${nome(attuale.nazionale)}</b> · ${finito(attuale)?esitoTorneo(attuale):faseNome(attuale.fase)}</span><button type="button" data-continua="${tipoScelto}">${finito(attuale)?'Rivedi':'Continua'} ›</button></div>`:'';
 }

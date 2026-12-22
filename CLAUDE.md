@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.58](docs/versioni/v158-riquadri-squadre.md) i riquadri di «Nuova partita» hanno sempre la stessa grandezza e le squadre sono in ordine alfabetico (`perSigla`, `perNome` in `menu.js`; per forza solo nei sorteggi). La striscia scorre col dito anche dalle bandiere e il dito sul riquadro cambia squadra. Il controfallo, per Ale «troppo invasivo», torna una riga come il fallo, senza rosso né scritte sul campo; un piccolo pallone nel tabellone mostra sempre chi ha la palla.
+
 Nella [v1.57](docs/versioni/v157-ritmo-gesti.md) la partita rallenta da 1,3 a 1,1 secondi di gioco per secondo vero: a 1,3 per Ale era «troppo frenetico». Tiro, finte e carica di TIRO restano rapidi come nella v1.56 (`RITMO_GESTI` 1,3, orologio del gesto `act.passo` in `tiri.js`); passaggio, nuoto e palla vanno con la partita. I numeri stanno in `ritmo.js`: per cambiare la velocità basta `SPEED`, i tempi del dito la seguono da soli.
 
 Nella [v1.56](docs/versioni/v156-ritmo-controfallo.md) la partita corre più veloce: 1,3 secondi di gioco per secondo vero (`SPEED`), con nuoto, tiri, finte e cronometri insieme; esultanza e replay restano al tempo vero. Il controfallo si riconosce: due fischi, riquadro rosso con chi, perché e a chi va la palla, sul campo prima il segno rosso sull’autore e poi «PALLA» con le frecce su chi batte (`annunciaControfallo`, `controfallo-vista.js`, `npm run ritmo`). Nell’app della schermata Home, in verticale, tutte le schermate cominciano sotto la fascia che iPhone sfoca, come la home (`--zona-su`).
@@ -86,7 +88,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
-- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `controfallo-vista.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
+- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-camera.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
@@ -102,12 +104,12 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
-  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo in rosso con motivo e squadra che batte, più i segni sul campo (v1.56). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
+  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina chiude la sequenza: sempre nel finale punto a punto, negli altri gol circa una volta su tre, con l’esultanza piena (v1.55).
-- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
+- Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano; v1.58: riquadri di grandezza fissa, ordine alfabetico) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home
   in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53); tutte le schermate partono sotto la fascia sfocata (v1.56); la radice chiede lo schermo intero e Opzioni → Prova del tocco misura il dito (v1.54);
   icona illustrata scelta da Ale (`public/pwa/`).

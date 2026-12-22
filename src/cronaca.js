@@ -43,8 +43,8 @@ const pallino=t=>t?`<i class="capc" style="background:${t.css}"></i>`:'';
 export function annuncia(tipo,titolo,o={}){
   const squadra=o.squadra||(o.p&&o.p.team)||null;
   const n={ tipo, titolo, p:o.p||null, squadra, dettaglio:o.dettaglio||'', durata:o.durata||DURATA[tipo]||1.5, pri:PRI[tipo]||2, eta:0, attesa:0, extra:o.extra||null,
-    palla:tipo==='fallo'&&o.extra?.palla||null };      // v1.56: controfallo, la squadra a cui va la palla
-  if(n.palla){ n.pri=PRI.espulsione; n.durata=o.durata||DURATA.controfallo; }
+    palla:tipo==='fallo'&&o.extra?.palla||null };      // controfallo: la squadra a cui va la palla
+  if(n.palla){ n.pri=PRI.conto; n.durata=o.durata||DURATA.controfallo; }      // l'avviso di ripresa non lo toglie subito
   n.chiave=tipo+'|'+titolo+'|'+chi(n.p);
   const nomeTipo=tipo==='parata'&&titolo==='Muro!'?'':NOMI[tipo];
   const prefisso=nomeTipo&&!titolo.toLowerCase().startsWith(nomeTipo.toLowerCase())?nomeTipo:'';
@@ -67,12 +67,12 @@ export function annuncia(tipo,titolo,o={}){
 }
 function contenuto(n){
   const det=[];
-  if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${chi(n.p)} <small>${n.p.name}</small></span>`);
+  if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${chi(n.p)}${n.palla?'':` <small>${n.p.name}</small>`}</span>`);
   else if(n.squadra) det.push(`<span class="chi">${pallino(n.squadra)}${n.squadra.short}</span>`);
-  if(n.dettaglio) det.push(`<span class="det">${n.dettaglio}</span>`);
-  // v1.56: titolo unico per ogni controfallo; il motivo sta nel dettaglio e in fondo c'è sempre a chi va la palla, anche in una riga sola
+  // controfallo (v1.58): una riga sola come il fallo, motivo in due parole e a chi va la palla; la frase intera è nel registro
+  if(n.dettaglio) det.push(`<span class="det">${n.palla&&n.extra.breve||n.dettaglio}</span>`);
   const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.titolo;
-  if(n.palla) det.push(`<span class="esito">${pallino(n.palla)}Palla ${n.palla.short}</span>`);
+  if(n.palla) det.push(`<span class="a-chi">${pallino(n.palla)}palla ${n.palla.short}</span>`);
   // gol: anche il punteggio aggiornato (il tabellone intanto si illumina)
   if(n.tipo==='gol') det.push(`<span class="esito">${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}</span>`);
   return `<span class="ico">${ICONE[ICONA_DI[n.tipo]||'info']}</span><span class="tx"><b>${nome}</b>${det.join('')}</span><span class="cnt"></span>`;
@@ -80,7 +80,7 @@ function contenuto(n){
 function mostra(n){
   attuale=n; n.eta=0; posT=0;
   const el=$('cronaca');
-  el.className='cr t-'+n.tipo+(GRANDE.has(n.tipo)||n.palla?' grande':'')+(n.palla?' controfallo':'')+(pos?' '+pos:'');
+  el.className='cr t-'+n.tipo+(GRANDE.has(n.tipo)?' grande':'')+(pos?' '+pos:'');
   el.style.setProperty('--col',n.squadra?n.squadra.css:'#facc15');
   el.innerHTML=contenuto(n);
   void el.offsetWidth; el.classList.add('vis'); visibile=true;
@@ -101,7 +101,6 @@ export function tick(dt){
   const fermo=game.state==='stop';
   if(attuale.tipo==='timeout'){ const c=$('cronaca').querySelector('.cnt'); if(c) c.textContent=fermo?Math.ceil(game.timer)+'"':''; if(!fermo&&attuale.eta>0.3) chiudi(); return; }
   if(attuale.tipo==='gol'&&fermo&&attuale.eta<4) return;
-  if(attuale.palla&&fermo&&attuale.eta<5) return;      // il controfallo resta finché la palla non è rimessa in gioco
   if(attuale.eta>=attuale.durata) chiudi();
 }
 
