@@ -33,16 +33,8 @@ export const ATK = ['Arco','Entrata','Incrocio','Palla al boa'], DEFN = ['A uomo
 export const MARK = [0,6,3,2,5,4,1];
 export const KICK_Z = [0,2.5,7.5,-7.5,5,-5,-2.5];   // corsia di ogni ruolo allo sprint iniziale
 export let PERIOD_LEN = 180, DIFF_I = 1;
-// RITMO UNICO (v1.56, Ale: «il ritmo e la velocità del gioco mi sembrano troppo bassi», compresi tiro e finte): secondi di gioco per
-// ogni secondo vero. Nuoto, palla e cronometri corrono tutti insieme, quindi equilibrio, regole e misure in secondi di gioco non
-// cambiano. Dalla v0.38 era 1. Esultanza e replay restano al tempo vero (main.js).
-// v1.57 (Ale: «mi sembra che il ritmo sia troppo frenetico»): 1,3 → 1,1. Misure a 1,0 contro le partite vere: 64 m nuotati al minuto a
-// testa (circa 54), scatto massimo 2,9 m/s (50 m in 17 s; record del mondo circa 21), azione in parità 14 s (circa 21).
-export const SPEED=1.1;
-// GESTI RAPIDI (v1.57, Ale: tiro e finte «ancora troppo lenti» a 1,0, giusti a 1,3): i gesti di tiro, le finte e la carica di TIRO vanno
-// a RITMO_GESTI secondi di gesto per secondo vero qualunque sia il ritmo della partita. GESTO = secondi di gesto per secondo di gioco
-// (tiri.js, act.passo). La forma del gesto e la velocità della palla non cambiano; il passaggio resta al ritmo della partita.
-export const RITMO_GESTI=1.3, GESTO=RITMO_GESTI/SPEED;
+// ritmo della partita e dei gesti (ritmo.js)
+export { GESTO, RITMO_GESTI, SPEED } from './ritmo.js';
 export const DIFF = () => [0.7,1,1.3][DIFF_I];
 export const DIFF_GK = () => [0.8,1,1.12][DIFF_I];
 

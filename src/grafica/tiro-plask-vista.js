@@ -2,7 +2,7 @@
 // Nessuna mesh o peso modificati.
 import * as THREE from 'three';
 import dati from './dati/tiro-plask-01.js';
-import { GESTO } from '../costanti.js';
+import { GESTO } from '../ritmo.js';
 import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
