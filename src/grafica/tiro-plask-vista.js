@@ -2,6 +2,7 @@
 // Nessuna mesh o peso modificati.
 import * as THREE from 'three';
 import dati from './dati/tiro-plask-01.js';
+import { GESTO } from '../costanti.js';
 import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
@@ -370,6 +371,8 @@ function rotazioneRegistrata(n,s,manoS,out){
 }
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
+  // v1.57: gli ingressi della posa seguono l'orologio del gesto (tiri.js act.passo)
+  const passoGesto=p.act?.passo||(p.charging?GESTO:1);
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
   // v1.49: anche il peso d'uscita (daPeso) si azzera. Prima, dopo un rigore tirato da chi aveva già tirato in azione, a fine gesto
   // tornava per 0,12 s l'inizio della ripresa registrata, con il busto girato fino a 126°.
@@ -410,7 +413,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     for(const n of s.nodi)if(n.uscitaFinta)n.uscitaFinta.copy(n.ultima);
   }
   if(s.uscita!==atto)s.uscita=null;
-  if(finta&&!s.tenutaFinta)s.inizioFinta=memoria.gameTime-gestoFinta.t;
+  if(finta&&!s.tenutaFinta)s.inizioFinta=memoria.gameTime-gestoFinta.t/passoGesto;
   s.tenutaFinta=finta;
   s.caricava=!!(p.charging&&memoria.hold);
   s.eraFinta=!!gestoFinta;
@@ -427,7 +430,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       if(s.protezioneTiro>0)s.spalleInizio=lineaSpalle(R,C);
     }
     // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
-    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
+    s.eta+=Math.max(0,dt)*passoGesto;s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
     const precedente=s.tempo;
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.
@@ -462,7 +465,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   // L'IK ha già animato spalla, gomito e polso. Il raccordo serve solo a
   // raggiungere la prima preparazione, poi seguiamo il gesto anche al ritorno.
   const lato=T.manoS?-1:1;
-  const ampiezza=finta?ease((memoria.gameTime-s.inizioFinta)/Math.max(.24,gestoFinta.wind)):0;
+  const ampiezza=finta?ease((memoria.gameTime-s.inizioFinta)*passoGesto/Math.max(.24,gestoFinta.wind)):0;
   if(finta)for(const n of s.nodi)if(n.latoFinta===lato)n.osso.getWorldQuaternion(n.mondoFinta);
   campionaPosaRegistrata(s.tempo,s.pose);R.g.getWorldQuaternion(qg);
   if(finta){

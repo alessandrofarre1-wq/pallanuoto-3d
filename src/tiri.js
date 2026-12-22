@@ -11,7 +11,7 @@ import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO, cadenzaFinta } from './finta-movimento.js';
-import { ALZATA, clamp, dist, gauss, rnd } from './costanti.js';
+import { ALZATA, GESTO, clamp, dist, gauss, rnd } from './costanti.js';
 import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
 import { faseUomo } from './uomo-in-piu.js';
 import { difensoreCentro, leggiCentro } from './centroboa.js';
@@ -36,12 +36,15 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   if(!aim) aim = (diSchiena(kind)||kind==='fake'&&diSchiena(shotKind(p))) ? [2*p.x-gx,2*p.z] : [gx,0];
   // chi sta ancora nuotando disteso deve prima raddrizzarsi: piccolo ritardo (non per il colonnello, che si tira in nuotata)
   // (il gesto parte anche mentre il corpo sta ancora scivolando: si aspetta solo il tempo di alzarsi)
-  if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0);
+  // v1.57 (GESTO): wind, frusta e recupero sono secondi del gesto, che in tiri e finte corre più del gioco; alzata e giro del corpo
+  // restano al ritmo della partita, quindi qui valgono di più
+  const passo=kind==='pass'?1:GESTO;
+  if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
   // v1.06 (GIRO_TIRO, Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): nel tiro il
   // corpo si gira verso il bersaglio a velocità naturale (fisica.js) e la carica aspetta il giro oltre GIRO_TIRO.libero, che fa il busto
   // nel gesto. Prima chi era di spalle vicino alla porta si girava di 180° in 0,2 s e tirava.
   if(kind!=='pass'&&kind!=='fake'){ const ax=aim[0]-p.x, az=aim[1]-p.z, l=Math.hypot(ax,az)||1;
-    wind=Math.max(wind,(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))-GIRO_TIRO.libero)/GIRO_TIRO.velocita); }
+    wind=Math.max(wind,(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))-GIRO_TIRO.libero)/GIRO_TIRO.velocita*passo); }
   // "frusta" = tempo dal braccio caricato al rilascio. Dati riportati nella tesi Patumi (Melchiorri 2015): 166 ms per i
   // professionisti, 189 ms per i semi-professionisti: chi tira meglio rilascia prima. Passaggio e finta sono gesti più corti.
   // FINTE (v0.85, Ale: «avanti e indietro ma, più frequentemente, da destra verso sinistra; movimenti stretti e veloci o più ampi e
@@ -77,7 +80,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
     const verso=p.fintaLatoVoluto?null:latoForzato!==undefined?(latoForzato>0?'traverso':latoForzato<0?'fuori':'avanti'):versoFinta(p.scheda,rnd(),stile);
     const lato=p.fintaLatoVoluto||(verso==='traverso'?traverso:verso==='fuori'?-traverso:0);
     p.fintaLatoGesto=lato; p.fintaLatoVoluto=0; if(lato) p.ultimoLatoFinta=lato;
-    pronto=wind+frusta+recupero+FINTA_RITMO.attesa; p.fintaPronto=game.time+pronto;
+    pronto=wind+frusta+recupero+FINTA_RITMO.attesa; p.fintaPronto=game.time+pronto/passo;
   }
   // Sia il comando TIRO sia il computer possono interrompere una finta propria
   // durante il ritorno. Il cronometro deve lasciare tempo per l'intero rilascio.
@@ -91,7 +94,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const suRigore=kind==='shot'&&game.penalty===p;
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
-  p.act={t:0,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
   // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
@@ -136,7 +139,7 @@ export function updateActs(dt){
   if(ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
   for(const p of allPlayers){
     const a=p.act; if(!a) continue;
-    a.t+=dt;
+    a.t+=dt*(a.passo||1);
     if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play'){controllaInterferenza(p);a.fn();} }
     // v1.11 (FINTA_CARICA, ia.js): nella finta dentro la carica il tiro parte da solo a metà del ritorno del braccio, senza una nuova
     // decisione; se nel frattempo il tiro non è più possibile (pressione, possesso perso) il computer torna a decidere
@@ -151,7 +154,7 @@ export function updateActs(dt){
 export function updateRecuperi(dt){
   for(const p of allPlayers){
     const a=p.act; if(!a?.done) continue;
-    a.t+=dt;
+    a.t+=dt*(a.passo||1);
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }
@@ -562,7 +565,7 @@ export function situazioneTiro(p){
     const cs=((o.x-p.x)*(gx-p.x)+(o.z-p.z)*(-p.z))/((dd||1)*dP);
     if(cs>0.4) marcato=Math.max(marcato,clamp((2-dd)/1.1,0,1)*clamp((cs-0.4)/0.4,0,1));
   }
-  const da=game.time-(p.ricevutoT||0)-(p.act?p.act.t:0);      // tempo tra la ricezione e l'inizio del gesto
+  const da=game.time-(p.ricevutoT||0)-(p.act?p.act.t/(p.act.passo||1):0);      // tempo tra la ricezione e l'inizio del gesto
   return { marcato, vicino, liberato:!!p.ricevutoPassaggio&&da<1.5&&vicino>1.8, dopoCambio:!!p.ricevutoCambio&&da<1.5, daFermo:da>2.5 };
 }
 // errore di mira secondo la Precisione (numeri MIRA in taratura.js; controllo in npm run statistiche: dallo stesso punto Precisione 90
