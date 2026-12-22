@@ -111,7 +111,7 @@ export const TV_FERMA=Object.freeze({
   lontano:-6.2, vicino:5.35,               // z delle ali che stanno fra tabellone e comandi (m)
   cambio:2.5,                             // m oltre la metà vasca a cui il quadro passa alla porta dall'altra parte
   largo:7.4, rientro:5.8,                 // |z| a cui la palla molto larga allarga il quadro, e a cui torna quello normale (m)
-  largoVicino:Object.freeze([-6.1,9.2]), largoLontano:Object.freeze([-9.8,5.4]),      // z tenute in vista in quei due casi
+  largoVicino:Object.freeze([-6.1,9.75]), largoLontano:Object.freeze([-9.8,5.4]),      // z tenute in vista in quei due casi
   molla:2.0, mollaLarga:2.6,              // rapidità dello spostamento (1/s): circa un secondo e mezzo fra una porta e l'altra
   alto:42                                 // pixel occupati in alto dal tabellone
 });
@@ -145,6 +145,10 @@ function larghezzaAzione(game,ball){
   const allarga=p=>{ if(p&&Math.abs(p.z)>Math.abs(z))z=p.z; };
   if(ball.state==='flight'&&ball.kind==='pass')allarga(ball.target);
   allarga(game.rimessaLaterale?.battitore);allarga(game.rimessaLaterale?.punto);
+  // Un compagno già largo dalla parte dei comandi si inquadra prima che gli arrivi la palla: spostarsi durante il passaggio era tardi
+  // (alla presa pallone, mano e calotta restavano sotto i tasti) e brusco.
+  const att=game.possTeam;
+  if(att&&ball.x*att.dir>0)for(const p of att.players)if(!p.isGK&&!p.excluded&&!p.uscendo&&p.z>0&&p.x*att.dir>1)allarga(p);
   return z;
 }
 function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
