@@ -49,6 +49,9 @@ export function updateHUD(){
   // Cambi e schemi non sono disponibili mentre si stanno eseguendo i tiri finali.
   $('tCambi').style.visibility=serie?'hidden':'';
   $('tac').style.visibility=serie?'hidden':'';
+  // v1.58: il pallone nel tabellone sta accanto a chi ha la palla; a gioco fermo, accanto a chi la rimette in gioco
+  { const p=serie?null:game.rimessaLaterale?.squadra||game.possTeam, h=$('hud').classList;
+    h.toggle('palla-a',p===teams[0]); h.toggle('palla-b',p===teams[1]); }
   // tempo per l'azione: negli ultimi 5 secondi il numero lampeggia e suona a ogni secondo
   { const n=serie?(serie.fase==='tiro'?Math.max(0,Math.ceil(7-serie.tempoTiro)):null):game.possTeam?Math.max(0,Math.ceil(game.shot)):null, el=$('shotclock'), urg=n!==null&&n<=5&&game.state==='play'&&(!game.penalty||!!serie);
     el.title=serie?'Tempo per eseguire il rigore':'Tempo rimasto per il possesso';

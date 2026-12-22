@@ -2,7 +2,8 @@
 // 1. in un secondo vero passano SPEED secondi di gioco, con un solo aggiornamento per fotogramma a 60 fps (niente lavoro in più);
 // 2. dal gol alla fine del replay il tempo è quello vero, poi la partita torna al suo ritmo;
 // 3. il dito si misura in secondi veri: SPRINT a tocchi e «alza e tira» tenuto troppo a lungo;
-// 4. un controfallo mostra il riquadro rosso con chi, perché e a chi va la palla, e sul campo prima chi l'ha fatto e poi chi batte.
+// 4. un controfallo (v1.58, Ale: «non con claim rossi in mezzo allo schermo») è una riga come il fallo, con chi, perché e a chi va la
+//    palla, niente sul campo, e il pallone del tabellone passa subito alla squadra che batte;
 // 5. v1.57 (Ale: «mi sembra che il ritmo sia troppo frenetico»): la partita va a SPEED, tiro e finte a RITMO_GESTI, il passaggio con la partita.
 // Uso: node tests/ritmo-v156.mjs [--no-build]
 import assert from 'node:assert/strict';
@@ -51,32 +52,30 @@ try{
     H.game.autoplay=true; return {acceso,tot};
   });
   assert.ok(sprint.tot>=40&&sprint.acceso===sprint.tot,'sprint a tocchi senza buchi '+JSON.stringify(sprint));
-  // 4. controfallo del centroboa: riquadro e segni sul campo
-  const vedi=()=>page.evaluate(()=>{ const c=document.getElementById('cronaca'),segno=k=>{const e=document.querySelector('.segno-campo.'+k),r=e?.getBoundingClientRect();
-      return e?.classList.contains('on')?{testo:e.textContent,x:r.x+r.width/2,y:r.bottom,dentro:r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=innerHeight}:null;};
-    const H=window.__pallanuoto,r=H.game.rimessaLaterale,pt=p=>{const v=H.camera.position.clone().set(p.x,1.05,p.z).project(H.camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];};
-    return {stato:H.game.state,visibile:c.classList.contains('vis'),rosso:c.classList.contains('controfallo'),testo:c.innerText.replace(/\s+/g,' '),html:c.textContent,colpa:segno('colpa'),palla:segno('palla'),
-      autore:r&&pt(r.fermi[0]),batte:r?.battitore&&pt(r.battitore),squadra:r?.squadra.short};});
+  // 4. controfallo del centroboa: la stessa riga del fallo e il pallone del tabellone, niente sul campo
+  const vedi=()=>page.evaluate(()=>{ const H=window.__pallanuoto,c=document.getElementById('cronaca'),r=c.getBoundingClientRect(),stile=getComputedStyle(c),hud=document.getElementById('hud');
+    return {stato:H.game.state,visibile:c.classList.contains('vis'),classi:c.className,testo:c.innerText.replace(/\s+/g,' ').trim(),alto:r.height,largo:r.width,centro:r.y+r.height/2,filo:stile.borderLeftColor,titolo:getComputedStyle(c.querySelector('b')).color,
+      sulCampo:document.querySelectorAll('.segno-campo').length,pallone:[...document.querySelectorAll('#hud .poss')].map(e=>getComputedStyle(e).opacity).join(),
+      batte:H.game.rimessaLaterale?.squadra.short,possesso:H.game.possTeam?.short,lati:H.teams.map(t=>t.short),tabellone:hud.className};});
+  const palloneSu=(v,squadra)=>v.pallone===(v.lati[0]===squadra?'1,0':'0,1');
   await page.evaluate(()=>{ const H=window.__pallanuoto; let i=0; while((H.game.state!=='play'||!H.ball.holder)&&i++<1200) window.__passi(1);
-    const t=H.game.possTeam,b=H.prova.centroAttacco(t); window.__chi=b; t.simulazioni=0; H.v046.simulazione(b); window.__passi(12); });
+    H.cronaca.svuota(); H.cronaca.annuncia('fallo','Fallo',{p:H.game.possTeam.players[3],dettaglio:'tiro libero'}); window.__passi(6); });
+  const semplice=await vedi();
+  assert.ok(palloneSu(semplice,semplice.possesso),'il pallone del tabellone sta accanto a chi ha la palla '+JSON.stringify(semplice));
+  await page.evaluate(()=>{ const H=window.__pallanuoto; H.cronaca.svuota(); let i=0; while((H.game.state!=='play'||!H.ball.holder)&&i++<1200) window.__passi(1);
+    const t=H.game.possTeam,b=H.prova.centroAttacco(t); t.simulazioni=0; H.v046.simulazione(b); window.__passi(12); });
   const fischio=await vedi();
-  assert.ok(fischio.stato==='stop'&&fischio.visibile&&fischio.rosso&&/controfallo/i.test(fischio.testo),'riquadro rosso CONTROFALLO '+JSON.stringify(fischio));
-  assert.match(fischio.html,/il centroboa ha simulato un fallo/,'il motivo è scritto');
-  assert.ok(fischio.html.includes('Palla '+fischio.squadra)&&fischio.testo.includes('Palla '+fischio.squadra),'a chi va la palla, visibile anche nella riga compatta '+fischio.testo);
-  assert.ok(fischio.colpa?.testo==='CONTROFALLO'&&!fischio.palla&&fischio.colpa.dentro,'al fischio un solo segno, su chi ha fatto controfallo '+JSON.stringify(fischio));
-  assert.ok(Math.abs(fischio.colpa.x-fischio.autore[0])<12&&Math.abs(fischio.colpa.y-fischio.autore[1])<14||fischio.autore[0]<60||fischio.autore[0]>784,'il segno rosso è sopra l’autore '+JSON.stringify(fischio));
-  await page.evaluate(()=>window.__passi(66));
-  const batte=await vedi();
-  assert.ok(batte.stato!=='stop'||batte.palla?.testo.includes('PALLA '+batte.squadra)&&!batte.colpa&&batte.palla.dentro,'poi il segno su chi batte '+JSON.stringify(batte));
-  assert.equal(batte.stato,'stop','la battuta arriva dopo i due segni');
-  assert.ok(batte.visibile,'il riquadro resta finché la palla è ferma');
-  const ripresa=await page.evaluate(()=>{ const H=window.__pallanuoto; let i=0; while(H.game.state==='stop'&&i++<600) window.__passi(1); window.__passi(1);
-    return {stato:H.game.state,segni:document.querySelectorAll('.segno-campo.on').length,possesso:H.game.possTeam.short}; });
-  assert.deepEqual(ripresa,{stato:'play',segni:0,possesso:batte.squadra},'alla ripresa i segni spariscono e la palla è della squadra indicata');
-  // il fallo semplice resta com'era: nessun riquadro rosso, nessun segno
-  const semplice=await page.evaluate(()=>{ window.__pallanuoto.cronaca.svuota(); window.__pallanuoto.cronaca.annuncia('fallo','Fallo',{p:window.__chi,dettaglio:'tiro libero'}); return document.getElementById('cronaca').className; });
-  assert.ok(!/controfallo/.test(semplice),'il fallo semplice è diverso '+semplice);
-  console.log(`PASS controfallo: «${fischio.testo}», poi «${batte.palla.testo}»`);
+  assert.ok(fischio.stato==='stop'&&fischio.visibile&&/^Controfallo .*#\d+ simulazione palla /.test(fischio.testo),'una riga: controfallo, chi, perché, a chi va la palla '+JSON.stringify(fischio));
+  assert.ok(fischio.testo.endsWith('palla '+fischio.batte),'la palla va a chi batte '+JSON.stringify(fischio));
+  assert.ok(fischio.sulCampo===0&&fischio.filo===semplice.filo&&fischio.titolo===semplice.titolo&&!/grande|controfallo/.test(fischio.classi),'stesso aspetto del fallo semplice, niente scritte sul campo '+JSON.stringify([semplice,fischio]));
+  assert.ok(fischio.alto<=34&&fischio.centro<100,'una riga sola, sotto il tabellone '+JSON.stringify(fischio));
+  assert.ok(palloneSu(fischio,fischio.batte)&&fischio.batte!==fischio.possesso,'il pallone del tabellone passa subito a chi batte '+JSON.stringify(fischio));
+  const scritto=await page.evaluate(()=>window.__pallanuoto.cronaca.registro.at(-1).dettaglio);
+  assert.equal(scritto,'il centroboa ha simulato un fallo','la frase intera resta nel registro');
+  const ripresa=await page.evaluate(()=>{ const H=window.__pallanuoto; let i=0; while(H.game.state==='stop'&&i++<600) window.__passi(1); window.__passi(4); return i/60; });
+  const dopo=await vedi();
+  assert.ok(dopo.stato==='play'&&dopo.possesso===fischio.batte&&palloneSu(dopo,fischio.batte),'alla ripresa la palla è della squadra indicata '+JSON.stringify(dopo));
+  console.log(`PASS controfallo: «${fischio.testo}» in ${fischio.largo.toFixed(0)}×${fischio.alto.toFixed(0)} punti, ripresa dopo ${ripresa.toFixed(1)} s`);
   // 5. il gesto corre più della partita: tiro e finta a RITMO_GESTI, passaggio a SPEED
   const gesti=await page.evaluate(()=>{ const H=window.__pallanuoto,G=H.game; H.replay.interrompiReplay();
     const tasto=(tipo,code)=>dispatchEvent(new KeyboardEvent(tipo,{code,bubbles:true}));

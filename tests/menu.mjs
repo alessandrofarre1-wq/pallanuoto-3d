@@ -73,6 +73,49 @@ for (const [tel, vp] of Object.entries(TELEFONI)) {
   await pg.tap('#sezioniSq [data-sezione="champions"]');
   nota(await pg.evaluate(() => document.querySelectorAll('#elencoSq .es').length) === 16, 'squadre: sezione Champions League con 16 club');
   await foto(pg, `${tel}-2b-squadre-club`);
+  // v1.58 (Ale): riquadri della stessa grandezza con qualunque nome, squadre in ordine alfabetico, quella scelta sempre in vista
+  const giro = await pg.evaluate(() => {
+    const misure = new Set(), fuori = [], ordini = {}, strisce = [];
+    for (const k of ['nazionali', 'champions', 'a1']) {
+      document.querySelector(`#sezioniSq [data-sezione="${k}"]`).click();
+      const codici = ordini[k] = [...document.querySelectorAll('#elencoSq .es')].map(e => e.dataset.sq);
+      for (const c of codici) {
+        document.querySelector(`#elencoSq [data-sq="${c}"]`).click();
+        const S = document.getElementById('elencoSq').getBoundingClientRect(), on = document.querySelector('#elencoSq .on').getBoundingClientRect();
+        if (on.left < S.left - 1 || on.right > S.right + 1) strisce.push(c);
+        for (const q of document.querySelectorAll('.card-sq')) {
+          const R = q.getBoundingClientRect(), nome = q.querySelector('.cs-nome'), testo = document.createRange(); testo.selectNodeContents(nome);
+          const t = testo.getBoundingClientRect(); misure.add(`${R.width.toFixed(1)}×${R.height.toFixed(1)}`);
+          if (t.left < R.left || t.right > R.right || nome.scrollWidth > nome.clientWidth + 1 || t.bottom > q.querySelector('.cs-rating').getBoundingClientRect().top + 3) fuori.push(nome.textContent);
+        }
+      }
+    }
+    return { misure: [...misure], fuori: [...new Set(fuori)], strisce, ordini };
+  });
+  nota(giro.misure.length === 1, `squadre: riquadri sempre uguali con tutte le squadre (${giro.misure.join(', ')})`);
+  nota(!giro.fuori.length, `squadre: ogni nome sta nel suo riquadro${giro.fuori.length ? ' (fuori: ' + giro.fuori.join(', ') + ')' : ''}`);
+  nota(Object.values(giro.ordini).every(L => L.join() === [...L].sort().join()), `squadre: ordine alfabetico in ogni sezione (${Object.values(giro.ordini).map(L => L.slice(0, 3).join(' ')).join(' · ')}…)`);
+  nota(!giro.strisce.length, `squadre: la squadra scelta resta in vista nella striscia${giro.strisce.length ? ' (fuori: ' + giro.strisce.join(', ') + ')' : ''}`);
+  // v1.58 (Ale: «non funziona molto bene lo swap delle squadre»): il dito fa scorrere la striscia anche partendo da una bandiera, passato
+  // sul riquadro cambia squadra, e dopo lo scambio la striscia mostra la squadra del riquadro acceso
+  const cdp = await pg.context().newCDPSession(pg);
+  const dito = async (sel, dx) => {
+    const [x, y] = await pg.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 10; i++) { await pg.waitForTimeout(12); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 10, y }] }); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(300);
+  };
+  const stato = () => pg.evaluate(() => ({ nomi: [...document.querySelectorAll('.card-sq')].map(e => e.querySelector('.cs-nome').textContent), scorsa: document.getElementById('elencoSq').scrollLeft, sezione: document.querySelector('#sezioniSq .on').dataset.sezione, scelta: document.querySelector('#elencoSq .on')?.title }));
+  await pg.evaluate(() => { const t = s => document.querySelector(s).click(); t('#sezioniSq [data-sezione="a1"]'); t('.card-sq[data-lato="1"]'); t('#elencoSq [data-sq="ORT"]'); t('.card-sq[data-lato="0"]'); t('#sezioniSq [data-sezione="champions"]'); t('#elencoSq [data-sq="BAR"]'); });
+  const fermo = await stato();
+  await dito('#elencoSq .es:nth-child(4) .band', -160); const mossa = await stato();
+  nota(mossa.scorsa > fermo.scorsa + 80 && mossa.nomi[0] === fermo.nomi[0], `squadre: il dito su una bandiera fa scorrere la striscia (${Math.round(mossa.scorsa - fermo.scorsa)} punti) senza cambiare squadra`);
+  await dito('.card-sq[data-lato="0"] .cs-band', -60); const dopoDito = await stato();
+  await dito('.card-sq[data-lato="0"] .cs-band', 60); const tornata = await stato();
+  nota(dopoDito.nomi[0] === 'AN Brescia' && tornata.nomi[0] === 'Atlètic-Barceloneta' && dopoDito.nomi[1] === fermo.nomi[1], `squadre: il dito sul riquadro cambia squadra (${fermo.nomi[0]} → ${dopoDito.nomi[0]} → ${tornata.nomi[0]})`);
+  await pg.tap('#scambia'); const scambiate = await stato();
+  nota(scambiate.nomi.join() === [...tornata.nomi].reverse().join() && scambiate.sezione === 'a1' && scambiate.scelta === scambiate.nomi[0], `squadre: lo scambio mostra ${scambiate.nomi[0]} nella sezione ${scambiate.sezione}`);
+  await pg.evaluate(() => { document.querySelector('#sezioniSq [data-sezione="nazionali"]').click(); document.querySelector('#elencoSq [data-sq="ITA"]').click(); document.querySelector('.card-sq[data-lato="1"]').click(); document.querySelector('#elencoSq [data-sq="HUN"]').click(); document.querySelector('.card-sq[data-lato="0"]').click(); });
   await pg.tap('#sezioniSq [data-sezione="nazionali"]'); await pg.tap('#elencoSq [data-sq="ITA"]');
   const tornate = await pg.evaluate(() => [...document.querySelectorAll('.card-sq .cs-nome')].map(e => e.textContent));
   nota(tornate[0] === 'Italia' && tornate[1] === 'Ungheria', `squadre: tornando alle nazionali ${tornate.join(' contro ')}`);

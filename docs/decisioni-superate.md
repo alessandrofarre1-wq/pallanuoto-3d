@@ -1,3 +1,9 @@
+## v1.58 — Controfallo in rosso con i segni sul campo, squadre in ordine di forza
+
+Dalla v1.56 il controfallo aveva un riquadro rosso grande e due etichette sul campo («CONTROFALLO» sull’autore, poi «PALLA XXX» su chi batte). Per Ale era «troppo invasiva: nessun altro evento viene segnalato così». Ora è una riga come il fallo, e a chi va la palla lo dice anche il pallone del tabellone. Restano i due fischi. La prova `ritmo` che cercava il riquadro rosso e i segni ora controlla che non ci siano.
+
+La striscia delle squadre e le schede dei tornei seguivano la forza (o i gironi). Ora l’ordine è alfabetico su ciò che si legge. Dalla v1.52 la striscia restava sulla sezione aperta anche dopo lo scambio delle squadre: ora segue la squadra del riquadro acceso.
+
 ## v1.57 — Tutto il gioco a 1,3
 
 Nella v1.56 tutto il gioco andava a 1,3 secondi di gioco per secondo vero. Per Ale era «troppo frenetico». Il confronto con le partite vere gli dà ragione: già a 1,0 si nuotavano 64 m al minuto a testa (circa 54 nel vero), lo scatto massimo valeva 50 m in 17 s (record del mondo circa 21) e un'azione in parità durava 14 s (circa 21). A essere lente erano le finte. Ora la partita va a 1,1 (`SPEED`, spostato in `ritmo.js`) e solo tiro, finte e carica di TIRO restano a 1,3 (`RITMO_GESTI`). `ALZA_TIRA.tenuta` e `RIGORE_TIRO.fermo` seguono `SPEED` da soli (1,15 e 0,5 s veri). Le prove che misurano il gesto in secondi di gioco usano `GESTO` (= 1,3 / `SPEED`): in `naturalezza` le spalle nel tiro passano da 900 a 1064°/s di gioco, cioè gli stessi 1170°/s veri della v1.56; in `finta-fluida` la rotazione del braccio per fotogramma di partita da 0,16 a 0,19 rad e in `rigore` il polso da 23 a 27° e la pronazione da 6 a 7°, uguali sullo schermo. Anche il disegno del braccio (`passoGesto` in `ritmo.js`, `dtG` in `pose.js`) segue l'orologio del gesto: con quello della partita a fine finta il braccio era in ritardo.

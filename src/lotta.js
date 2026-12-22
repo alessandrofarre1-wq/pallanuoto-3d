@@ -180,9 +180,9 @@ function spintaAlCentro(b,d){
   }
   offFoul(b,'Fallo in attacco',`il centroboa ha spinto il #${d.num}${conPalla?'':' lontano dalla palla'}`,d);
 }
-export function offFoul(b,titolo='Fallo in attacco',dettaglio='ha spinto il difensore',difensore=boaDef(b.team)){
+export function offFoul(b,titolo='Fallo in attacco',dettaglio='ha spinto il difensore',difensore=boaDef(b.team),breve='spinta'){
   chiudiAzione('falloAttacco');
-  annunciaControfallo(b,titolo,dettaglio);
+  annunciaControfallo(b,titolo,dettaglio,breve);
   restituisciSuControfallo(b,difensore);
 }
 
@@ -199,6 +199,6 @@ export function simultanea(b,d){
 export function simulazione(b){
   const t=b.team; t.simulazioni=(t.simulazioni||0)+1;
   if(t.simulazioni>=3){ exclude(b,null,'simulazione ripetuta dopo il giallo','altro'); restituisciSuControfallo(b,boaDef(t)); return; }
-  offFoul(b,'Simulazione',t.simulazioni===2?'ha simulato ancora: cartellino giallo':'il centroboa ha simulato un fallo');
+  offFoul(b,'Simulazione',t.simulazioni===2?'ha simulato ancora: cartellino giallo':'il centroboa ha simulato un fallo',boaDef(t),t.simulazioni===2?'simulazione, giallo':'simulazione');
   if(t.simulazioni===2) annuncia('info','Cartellino giallo',{squadra:t,dettaglio:'per simulazioni ripetute'});
 }
