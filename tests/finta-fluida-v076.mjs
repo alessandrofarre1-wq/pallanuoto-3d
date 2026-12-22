@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {GESTO} from '../src/ritmo.js';
 
 const arg=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 const soloFoto=process.argv.includes('--solo-foto');
@@ -260,10 +261,10 @@ try{
   }
   if(!soloFoto)for(const mano of ['D','S'])for(const dir of [1,-1]){
     const m=await page.evaluate(({mano,dir})=>window.__finta.rilasciaPresto(mano,dir),{mano,dir});
-    rilasciPrecoci.push(m);const id='rilascio precoce/'+mano+'/'+dir,potenza=.4/.9;
-    verifica(Math.abs(m.tenuta-.4)<1e-6&&Math.abs(m.carica-.4)<1e-6,id+': pressione mantenuta .4s');
+    rilasciPrecoci.push(m);const id='rilascio precoce/'+mano+'/'+dir,potenza=.4*GESTO/.9;   // v1.57: la carica corre con i gesti
+    verifica(Math.abs(m.tenuta-.4)<1e-6&&Math.abs(m.carica-.4*GESTO)<1e-6,id+': pressione mantenuta .4s');
     verifica(['shot','torsione'].includes(m.rilascio.gesto)&&m.rilascio.wind===0&&Math.abs(m.rilascio.potenza-potenza)<1e-6,
-      id+': rilascio avvia subito il tiro con potenza .4/.9');
+      id+': rilascio avvia subito il tiro con potenza .4 × GESTO/.9');
     verifica(m.lanci.length===1&&m.lanci[0].kind==='shot'&&m.lanci[0].libera&&Math.abs(m.lanci[0].potenza-potenza)<1e-6,
       id+': un tiro reale alla potenza prevista');
     verifica(m.lanci.length===1&&m.lanci[0].tempo-m.rilasciato<=m.rilascio.frusta+1/30+1e-6,

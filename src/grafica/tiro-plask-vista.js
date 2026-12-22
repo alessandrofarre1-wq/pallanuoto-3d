@@ -371,7 +371,7 @@ function rotazioneRegistrata(n,s,manoS,out){
 }
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
-  // v1.57: gli ingressi della posa seguono l'orologio del gesto (tiri.js act.passo)
+  // v1.57: dt arriva già con l'orologio del gesto (pose.js dtG); passoGesto serve a leggere gli istanti della partita
   const passoGesto=p.act?.passo||(p.charging?GESTO:1);
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
   // v1.49: anche il peso d'uscita (daPeso) si azzera. Prima, dopo un rigore tirato da chi aveva già tirato in azione, a fine gesto
@@ -430,7 +430,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
       if(s.protezioneTiro>0)s.spalleInizio=lineaSpalle(R,C);
     }
     // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
-    s.eta+=Math.max(0,dt)*passoGesto;s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
+    s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
     const precedente=s.tempo;
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.
