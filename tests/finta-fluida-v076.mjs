@@ -245,7 +245,9 @@ try{
       verifica(c.percorso.anca<1.5&&c.percorso.torso<3.5,nome+': niente avvitamento');
       verifica(c.derivaAnca<.30&&c.derivaTorso<.40,nome+': ritorno continuo alla carica');
       verifica(c.passoMano<.16,nome+': mano senza scatto');
-      verifica(Math.max(c.maxPasso.braccio,c.maxPasso.avambraccio,c.maxPasso.mano)<.16,nome+': spalla, gomito e polso continui a 60 Hz');
+      // v1.57: .16 rad per fotogramma di gesto; qui un fotogramma vale 1/60 di partita, cioè GESTO/60 di gesto. Sullo schermo la
+      // rotazione in un fotogramma vero è la stessa della v1.56
+      verifica(Math.max(c.maxPasso.braccio,c.maxPasso.avambraccio,c.maxPasso.mano)<.16*GESTO,nome+': spalla, gomito e polso continui a 60 Hz');
       verifica(c.falangi===15&&c.ditaMaxDelta<.55&&c.ditaMaxPasso<.35,nome+': dita coerenti con la presa, senza inversione');
     }
     verifica(m.innesto.passoMano<.09&&m.innesto.maxPasso.torso<.16&&m.innesto.maxPasso.mano<.40,

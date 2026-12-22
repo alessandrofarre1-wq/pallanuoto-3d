@@ -11,3 +11,5 @@ export const SPEED=1.1;
 // a RITMO_GESTI secondi di gesto per secondo vero qualunque sia il ritmo della partita. GESTO = secondi di gesto per secondo di gioco
 // (tiri.js, act.passo). La forma del gesto e la velocità della palla non cambiano; il passaggio resta al ritmo della partita.
 export const RITMO_GESTI=1.3, GESTO=RITMO_GESTI/SPEED;
+// orologio del gesto di un giocatore: tiro o finta in corso (act.passo), carica di TIRO, altrimenti quello della partita. Lo usa il disegno (pose.js)
+export const passoGesto=p=>p.act?.passo||(p.charging?GESTO:1);

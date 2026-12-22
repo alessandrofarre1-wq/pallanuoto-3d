@@ -2,7 +2,7 @@
 // Nessuna mesh o peso modificati.
 import * as THREE from 'three';
 import dati from './dati/tiro-plask-01.js';
-import { GESTO } from '../ritmo.js';
+import { passoGesto as orologio } from '../ritmo.js';
 import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
@@ -372,7 +372,7 @@ function rotazioneRegistrata(n,s,manoS,out){
 export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const C=R.corpo,s=C?.tiroRegistrato;if(!s)return false;
   // v1.57: dt arriva già con l'orologio del gesto (pose.js dtG); passoGesto serve a leggere gli istanti della partita
-  const passoGesto=p.act?.passo||(p.charging?GESTO:1);
+  const passoGesto=orologio(p);
   const reset=s.uid!==p.uid||s.numero!==p.num||s.scheda!==p.scheda||s.ultimaPartita!==null&&(memoria.gameTime<s.ultimaPartita||memoria.gameTime-s.ultimaPartita>.25);
   // v1.49: anche il peso d'uscita (daPeso) si azzera. Prima, dopo un rigore tirato da chi aveva già tirato in azione, a fine gesto
   // tornava per 0,12 s l'inizio della ripresa registrata, con il busto girato fino a 126°.

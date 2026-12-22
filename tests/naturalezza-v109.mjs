@@ -48,6 +48,7 @@ try{
   r=await page.evaluate(async()=>{
     const [S,P,A,R]=await Promise.all(['stato','grafica/pose','tiri','regole'].map(n=>import('/src/'+n+'.js')));
     const {VIS}=await import('/src/costanti.js');
+    const {passoGesto}=await import('/src/ritmo.js');      // v1.57: le giunture seguono l'orologio del gesto
     const H=window.__pallanuoto; H.renderer.render=()=>{};
     const dt=1/60, giro=a=>Math.atan2(Math.sin(a),Math.cos(a)), deg=a=>a*180/Math.PI;
     let numero=0;
@@ -69,7 +70,7 @@ try{
       if(mossa) H.prova.movePlayer(p,mossa[0],mossa[1],false,dt);
       const memoria={phase:p.phase,orizPrec:p.orizPrec,parataIn:p.parataIn,dorsoK:p.dorsoK,dorsoVista:p.dorsoVista};
       const T=P.computePose(p,dt,S.game.time); Object.assign(p,memoria);
-      const atteso={}, k=1-Math.exp(-dt*(p.act?34:16));
+      const atteso={}, k=1-Math.exp(-dt*passoGesto(p)*(p.act?34:16));
       for(const key of P.JK) atteso[key]=p.J?T[key].map((x,i)=>p.J[key][i]+(x-p.J[key][i])*k):T[key].slice();
       P.updateRig(p,dt,S.game.time);
       let fisica=0;

@@ -35,6 +35,7 @@ try{
   r=await page.evaluate(async()=>{
     const [S,P,A,R,F]=await Promise.all(['stato','grafica/pose','tiri','regole','fisica'].map(n=>import('/src/'+n+'.js')));
     const {VIS}=await import('/src/costanti.js');
+    const {passoGesto}=await import('/src/ritmo.js');      // v1.57: le giunture seguono l'orologio del gesto
     const H=window.__pallanuoto; H.renderer.render=()=>{};
     const dt=1/60, giro=a=>Math.atan2(Math.sin(a),Math.cos(a)), deg=a=>a*180/Math.PI;
     const casi=[]; let numero=0;
@@ -67,7 +68,7 @@ try{
         S.game.time+=dt; if(atti) A.updateActs(dt);
         const memoria={phase:p.phase,orizPrec:p.orizPrec,parataIn:p.parataIn,dorsoK:p.dorsoK};
         const T=P.computePose(p,dt,S.game.time); Object.assign(p,memoria);
-        const atteso={}, k=1-Math.exp(-dt*(p.act?34:16));
+        const atteso={}, k=1-Math.exp(-dt*passoGesto(p)*(p.act?34:16));
         for(const key of P.JK) atteso[key]=p.J?T[key].map((x,i)=>p.J[key][i]+(x-p.J[key][i])*k):T[key].slice();
         P.updateRig(p,dt,S.game.time);
         for(const key of P.JK) for(let j=0;j<3;j++) supFisica=Math.max(supFisica,Math.abs(p.J[key][j]-atteso[key][j]));

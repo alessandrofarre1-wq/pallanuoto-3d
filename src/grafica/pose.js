@@ -1,7 +1,8 @@
 import { FINTE, FINTA_FIRMA, firmaFinta, stileFinta } from '../finte.js';
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
-import { BRV, GESTO, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
+import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
+import { passoGesto } from '../ritmo.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { aperturaUscitaPortiere } from '../parata-portiere.js';
 import { orientaManiPortiere } from './portiere-vista.js';
@@ -981,7 +982,7 @@ export function updateRig(p,dt,t){
   if(Jnuovo){ p.J={}; for(const k of JK) p.J[k]=T[k].slice(); p.dorsoS=null; }
   // v1.57: in tiri e finte l'orologio del gesto corre più della partita (tiri.js act.passo). Giunture, palmi, raccordi e braccia seguono
   // quell'orologio: con il tempo della partita il braccio restava indietro e a fine finta non era ancora tornato carico
-  const dtG=dt*(p.act?.passo||(p.charging&&!game.penalty?GESTO:1));
+  const dtG=dt*passoGesto(p);
   const J=p.J, k=1-Math.exp(-dtG*(p.act?34:16));
   for(const key of JK){ const a=J[key], b=T[key]; a[0]+=(b[0]-a[0])*k; a[1]+=(b[1]-a[1])*k; a[2]+=(b[2]-a[2])*k; }
   // v1.09 (DORSO_VISTA): lo spostamento del dorso disegnato è smussato come le giunture del gioco, quindi la somma delle due resta
