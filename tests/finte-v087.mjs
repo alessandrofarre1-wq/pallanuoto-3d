@@ -11,6 +11,7 @@
 // 4. La scheda del giocatore (schermata Squadre) mostra verso e braccio della sua finta.
 // Uso: node tests/finte-v087.mjs [--no-build]
 import { FINTA_RITMO } from '../src/taratura.js';
+import { GESTO } from '../src/ritmo.js';      // v1.57: l'attesa è in secondi del gesto, i fotogrammi sono della partita
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import path from 'node:path';
@@ -113,10 +114,12 @@ const controlla = (nome, serie, davantiMin) => {
 const cpu = await finta(false, { largo: 0.9, piegato: false, lato: 0 });
 controlla('computer', cpu, 0.10);
 // 2. il ritorno porta alla carica e lì resta fino al gesto dopo (prima tornava alla palla tenuta, davanti al viso)
-{ const fine = cpu.filter(s => s.fase === 'ritorno').slice(-3), attesa = cpu.filter(s => s.fase === 'attesa');
+// v1.57: gli ultimi 0,05 s del ritorno (3 fotogrammi a orologio pari) sono 2 fotogrammi di partita: la curva è quella della v1.56
+const ultimi = Math.floor(3 / GESTO);
+{ const fine = cpu.filter(s => s.fase === 'ritorno').slice(-ultimi), attesa = cpu.filter(s => s.fase === 'attesa');
   const dietro = [...fine, ...attesa].every(s => s.pallaAvanti < -0.10);
   // La permanenza in carica deve coprire tutta la pausa effettiva, entro un fotogramma a 60 Hz.
-  prova(fine.length === 3 && Math.abs(attesa.length / 60 - FINTA_RITMO.attesa) <= 1 / 60 && dietro,
+  prova(fine.length === ultimi && Math.abs(attesa.length / 60 - FINTA_RITMO.attesa / GESTO) <= 1 / 60 && dietro,
     `computer: la finta torna alla carica e il braccio resta carico nell'attesa (palla ${Math.max(...[...fine, ...attesa].map(s => s.pallaAvanti)).toFixed(2)} m dietro la testa al massimo, ${attesa.length} fotogrammi di attesa)`); }
 // 3. giocatore che tiene TIRO (posa Plask con la finta sovrapposta)
 controlla('giocatore che tiene TIRO', await finta(true, { largo: 0.9, piegato: false, lato: 0 }), 0.08);

@@ -1,5 +1,5 @@
 // ================= CONTROLLO UMANO =================
-import { dist } from './costanti.js';
+import { GESTO, dist } from './costanti.js';
 import { angoloPerMira, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { guidaRecupero } from './recupero-difensore.js';
 import { annuncia } from './cronaca.js';
@@ -79,7 +79,7 @@ function verificaIntenzione(){
 function aggiornaTiroTenuto(p,dt,passa,lob){
   if(pressed('shoot')&&tiroLecito(p)&&(!p.act||p.act.done)){
     tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
-      prossimaFinta:game.time+TIRO_COMANDO.primaFinta,act:null,
+      prossimaFinta:game.time+TIRO_COMANDO.primaFinta/GESTO,act:null,
       // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
       alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time};
     p.act=null;p.fintaPronto=0;p.charging=true;p.chargeT=0;p.mira0=0;
@@ -88,7 +88,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob){
   if(tiroTenuto.p!==p)return false;
   if(!tenutaValida(tiroTenuto)||passa||lob||pressed('cmd')||(!inp.shoot&&!released('shoot'))){ annullaTiroTenuto();return false; }
   const c=tiroTenuto,aimZ=Math.abs(inp.z)>.3?inp.z:null;
-  p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+(inp.shoot?Math.max(0,dt):0));
+  p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+(inp.shoot?Math.max(0,dt)*GESTO:0));      // v1.57: la carica corre con i gesti
   if(!p.mira0&&aimZ!==null)p.mira0=Math.sign(aimZ);
   if(released('shoot')){
     const carica=p.chargeT,kind=shotKind(p),dopoFinta=game.time<(p.fintaFino||0);

@@ -183,7 +183,7 @@ function installa({foto,riserva}){
       }
       const posa=p.act;
       if(attesa.semeVolo!==undefined&&!semeVolo&&posa&&posa.kind!=='fake'&&!posa.done&&
-        posa.t+1/60>=posa.wind+posa.frusta){
+        posa.t+(posa.passo||1)/60>=posa.wind+posa.frusta){
         window.__seme(attesa.semeVolo); semeVolo=true;
       }
       const inPausa=!arresto&&posa?.arrestoCarica>0&&posa.t>=posa.wind-.035&&posa.t<posa.wind;

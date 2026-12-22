@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { GESTO } from '../src/ritmo.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3);
 const prima=arg('prima'), dettagli=process.argv.includes('--dettagli');
@@ -29,7 +30,9 @@ const sostituiti=prima?Object.fromEntries(['src/grafica/pose.js','src/grafica/ge
 // tempo del gioco, non del disegno; le soglie del passaggio sono quindi più larghe di quelle del tiro (palla nell'ultimo fotogramma
 // della carica 22,5-25,2 cm secondo il momento della bracciata in cui parte il passaggio, 37,6 cm prima della v1.09).
 const SOGLIE={ inclinazione:8, scatto:3, palla:{passaggio:0.27,tiro:0.20}, sbalzo:{passaggio:0.17,tiro:0.08},
-  spalle:{tiro:900,tenuta:250,passaggio:1450} };
+  // tiro: 900°/s di orologio del gesto. Dalla v1.57 nei tiri quell'orologio corre GESTO volte più della partita, quindi in secondi di
+  // gioco il limite è 900 × GESTO: sullo schermo sono gli stessi 1170°/s veri della v1.56 (900 × 1,3)
+  spalle:{tiro:Math.round(900*GESTO),tenuta:250,passaggio:1450} };
 const tipo=c=>/passaggio$/.test(c.nome)?'passaggio':/tenuta/.test(c.nome)?'tenuta':'tiro';
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
   plugins:prima?[{name:'naturalezza-prima',enforce:'pre',load:id=>sostituiti[id.split('?')[0]]??null}]:[]});
@@ -45,6 +48,7 @@ try{
   r=await page.evaluate(async()=>{
     const [S,P,A,R]=await Promise.all(['stato','grafica/pose','tiri','regole'].map(n=>import('/src/'+n+'.js')));
     const {VIS}=await import('/src/costanti.js');
+    const {passoGesto}=await import('/src/ritmo.js');      // v1.57: le giunture seguono l'orologio del gesto
     const H=window.__pallanuoto; H.renderer.render=()=>{};
     const dt=1/60, giro=a=>Math.atan2(Math.sin(a),Math.cos(a)), deg=a=>a*180/Math.PI;
     let numero=0;
@@ -66,7 +70,7 @@ try{
       if(mossa) H.prova.movePlayer(p,mossa[0],mossa[1],false,dt);
       const memoria={phase:p.phase,orizPrec:p.orizPrec,parataIn:p.parataIn,dorsoK:p.dorsoK,dorsoVista:p.dorsoVista};
       const T=P.computePose(p,dt,S.game.time); Object.assign(p,memoria);
-      const atteso={}, k=1-Math.exp(-dt*(p.act?34:16));
+      const atteso={}, k=1-Math.exp(-dt*passoGesto(p)*(p.act?34:16));
       for(const key of P.JK) atteso[key]=p.J?T[key].map((x,i)=>p.J[key][i]+(x-p.J[key][i])*k):T[key].slice();
       P.updateRig(p,dt,S.game.time);
       let fisica=0;

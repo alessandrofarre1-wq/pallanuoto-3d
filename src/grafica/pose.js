@@ -2,6 +2,7 @@ import { FINTE, FINTA_FIRMA, firmaFinta, stileFinta } from '../finte.js';
 import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
+import { passoGesto } from '../ritmo.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { aperturaUscitaPortiere } from '../parata-portiere.js';
 import { orientaManiPortiere } from './portiere-vista.js';
@@ -979,12 +980,15 @@ export function updateRig(p,dt,t){
     T.piega={ petto:p.piega.petto+o(0)*0.35, bacino:p.piega.bacino+o(1), gambe:p.piega.gambe+o(2)*1.45 }; }
   const Jnuovo=!p.J;
   if(Jnuovo){ p.J={}; for(const k of JK) p.J[k]=T[k].slice(); p.dorsoS=null; }
-  const J=p.J, k=1-Math.exp(-dt*(p.act?34:16));
+  // v1.57: in tiri e finte l'orologio del gesto corre più della partita (tiri.js act.passo). Giunture, palmi, raccordi e braccia seguono
+  // quell'orologio: con il tempo della partita il braccio restava indietro e a fine finta non era ancora tornato carico
+  const dtG=dt*passoGesto(p);
+  const J=p.J, k=1-Math.exp(-dtG*(p.act?34:16));
   for(const key of JK){ const a=J[key], b=T[key]; a[0]+=(b[0]-a[0])*k; a[1]+=(b[1]-a[1])*k; a[2]+=(b[2]-a[2])*k; }
   // v1.09 (DORSO_VISTA): lo spostamento del dorso disegnato è smussato come le giunture del gioco, quindi la somma delle due resta
   // continua anche quando il gioco cambia posa in un fotogramma; il disegno parte da Jd, il gioco (p.ballW) resta su J
   let Jd=J;
-  { const D=dorsoVista(p,T,dt,t);
+  { const D=dorsoVista(p,T,dtG,t);
     // giunture appena create: lo spostamento parte già intero; altrimenti parte da zero, come le giunture del gioco che lo compensano
     if(D&&!p.dorsoS){ p.dorsoS={}; for(const key of DORSO_CHIAVI) p.dorsoS[key]=Jnuovo?D[key].slice():[0,0,0]; }
     const S=p.dorsoS;
@@ -1002,7 +1006,7 @@ export function updateRig(p,dt,t){
         somma('eL',[(S.chest[0]+S.mL[0])/2,(S.chest[1]+S.mL[1])/2,(S.chest[2]+S.mL[2])/2]);
       } } }
   // palmi (solo disegno): anche loro cambiano direzione con gradualità, poi corpo.js ruota avambraccio e polso
-  { const N=p.palmi||(p.palmi={nR:T.nR.slice(),nL:T.nL.slice()}), kp=1-Math.exp(-dt*(p.act?24:10));
+  { const N=p.palmi||(p.palmi={nR:T.nR.slice(),nL:T.nL.slice()}), kp=1-Math.exp(-dtG*(p.act?24:10));
     for(const key of ['nR','nL']){ const a=N[key], b=T[key]; a[0]+=(b[0]-a[0])*kp; a[1]+=(b[1]-a[1])*kp; a[2]+=(b[2]-a[2])*kp; }
     T.nR=N.nR; T.nL=N.nL; }
   // Tutti e tre gli angoli: il ripristino dopo il replay passa dal quaternione e Three.js lo riscrive come
@@ -1011,10 +1015,10 @@ export function updateRig(p,dt,t){
   R.g.position.set(p.x,0,p.z); R.g.rotation.set(0,Math.atan2(-p.fz,p.fx),0);
   const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
   const atto=attoDisegnato(p,ball.holder===p);
-  const gestoVista=preparaGestoVista(p,atto,ball.holder===p,game.time,dt,t,resetVista);
+  const gestoVista=preparaGestoVista(p,atto,ball.holder===p,game.time,dtG,t,resetVista);
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
-  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dt,atto),T,t,dt);
+  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dtG,atto),T,t,dt);
   chiudiSpintaCentro(p,vista,T,dt);
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
   const Jv=parataCondivisa||T.gestoRigore?vista:raccordaGestoVista(gestoVista,vista,T);
@@ -1023,7 +1027,7 @@ export function updateRig(p,dt,t){
   // 1,4 m in un fotogramma subito dopo la presa. Gomiti e mani disegnati seguono la posa con un breve smussamento (più rapido
   // durante un gesto); anche la palla che scende in acqua sotto la mano arriva con gradualità.
   // (non in nuotata: la bracciata del crawl è rapida e va lasciata intera)
-  { const B=p.bracciaVista||(p.bracciaVista={}), k0=parataCondivisa?1:1-Math.exp(-dt*smussoGestoVista(p.act,BRACCIA_SMUSSO.base,BRACCIA_SMUSSO.gesto)), kb=k0+(1-k0)*Math.max(T.distendiRigore||0,clamp((T.oriz||0)*2,0,1));
+  { const B=p.bracciaVista||(p.bracciaVista={}), k0=parataCondivisa?1:1-Math.exp(-dtG*smussoGestoVista(p.act,BRACCIA_SMUSSO.base,BRACCIA_SMUSSO.gesto)), kb=k0+(1-k0)*Math.max(T.distendiRigore||0,clamp((T.oriz||0)*2,0,1));
     for(const key of ['eR','eL','hR','hL']){ const v=Jv[key]; if(!v) continue; const a=B[key];
       if(!a||Math.hypot(a[0]-v[0],a[1]-v[1],a[2]-v[2])>3){ B[key]=v.slice(); continue; }
       a[0]+=(v[0]-a[0])*kb; a[1]+=(v[1]-a[1])*kb; a[2]+=(v[2]-a[2])*kb; v[0]=a[0]; v[1]=a[1]; v[2]=a[2]; }
@@ -1041,8 +1045,8 @@ export function updateRig(p,dt,t){
     }
     const cinque=p.cinqueCambio, tuffo=Number.isFinite(p.tuffoCambio);
     if(tuffo)posaTuffoCambio(p.tuffoCambio,Jv,T);
-    muoviCorpo(R,Jv,T,dt);
-    if(T.gestoRigore)accompagnaPresaRigore(R,p,T,dt);
+    muoviCorpo(R,Jv,T,dt,dtG);
+    if(T.gestoRigore)accompagnaPresaRigore(R,p,T,dtG);
     else p.polsoFrustaRigore=null;
     if(tuffo)altezzaTuffoCambio(p.tuffoCambio,R);
     if(cinque){
@@ -1050,8 +1054,8 @@ export function updateRig(p,dt,t){
       R.g.position.y+=.19*peso;R.g.updateWorldMatrix(true,false);
       incontraPalmoCambio(R,p,cinque,peso,dt);
     }
-    aggiornaMani(R.corpo.mani,p,T,dt); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dt);
-    presaFintaPolso(R.corpo,p,T,gestoVista,stile,dt);
+    aggiornaMani(R.corpo.mani,p,T,dtG); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dtG);
+    presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
@@ -1080,7 +1084,7 @@ export function updateRig(p,dt,t){
     presa.getWorldScale(_scalaPresa);
     const giaFuori=(C.distanzeSuperficiePrese?.[lato]||0)*Math.abs(_scalaPresa.x);
     _mano.addScaledVector(_normalePresa,Math.max(0,raggioVistaPalla-giaFuori));
-    const dg=T.ballDavanti||0, dPrima=p.davantiPalla??dg, passo=dt/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), c=p.fx, sn=-p.fz;
+    const dg=T.ballDavanti||0, dPrima=p.davantiPalla??dg, passo=dtG/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), c=p.fx, sn=-p.fz;
     p.davantiPalla=dv;
     const avanti=Jv.head[0]+0.30, fianco=Jv.head[2];
     p.ballVistaW=[_mano.x*(1-dv)+(p.x+VIS*(avanti*c+fianco*sn))*dv,

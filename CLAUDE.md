@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.57](docs/versioni/v157-ritmo-gesti.md) la partita rallenta da 1,3 a 1,1 secondi di gioco per secondo vero: a 1,3 per Ale era «troppo frenetico». Tiro, finte e carica di TIRO restano rapidi come nella v1.56 (`RITMO_GESTI` 1,3, orologio del gesto `act.passo` in `tiri.js`); passaggio, nuoto e palla vanno con la partita. I numeri stanno in `ritmo.js`: per cambiare la velocità basta `SPEED`, i tempi del dito la seguono da soli.
+
 Nella [v1.56](docs/versioni/v156-ritmo-controfallo.md) la partita corre più veloce: 1,3 secondi di gioco per secondo vero (`SPEED`), con nuoto, tiri, finte e cronometri insieme; esultanza e replay restano al tempo vero. Il controfallo si riconosce: due fischi, riquadro rosso con chi, perché e a chi va la palla, sul campo prima il segno rosso sull’autore e poi «PALLA» con le frecce su chi batte (`annunciaControfallo`, `controfallo-vista.js`, `npm run ritmo`). Nell’app della schermata Home, in verticale, tutte le schermate cominciano sotto la fascia che iPhone sfoca, come la home (`--zona-su`).
 
 Nella [v1.55](docs/versioni/v155-panchina-variazione.md) la panchina nei replay diventa una variazione. Nel finale punto a punto c’è sempre, negli altri gol circa una volta su tre, sempre con l’esultanza piena delle riserve di Codex (da vicino quella tranquilla della diretta sembrava ferma). La scelta viene dal gol stesso, senza numeri casuali (`panchinaVariata` in `replay-regia.js`).
@@ -78,7 +80,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   delle regole; Blender come modulo Python (`strumenti/blender/`). Viso: niente prove delle espressioni se Ale non le chiede.
 
 ## Mappa del codice (`src/`)
-- Partita e regole: `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
+- Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
@@ -97,7 +99,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, ritmo unico a 1,3 (v1.56).
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo in rosso con motivo e squadra che batte, più i segni sul campo (v1.56). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,

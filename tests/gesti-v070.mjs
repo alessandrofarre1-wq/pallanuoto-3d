@@ -73,6 +73,7 @@ try{
  const r=await page.evaluate(async(foto)=>{
   const [S,P,A,F,R]=await Promise.all(['stato','grafica/pose','tiri','fisica','regole'].map(n=>import('/src/'+n+'.js')));
   const {VIS}=await import('/src/costanti.js');
+  const {passoGesto}=await import('/src/ritmo.js');      // v1.57: le giunture seguono l'orologio del gesto
   const {renderer,camera,scene,ball3d,freccia,ring,passMark}=await import('/src/grafica/scena.js');const H=window.__pallanuoto,draw=renderer.render.bind(renderer);
   H.renderer.render=()=>{};const dt=1/60,misure=[],traccia=[],immagini=[];let numero=0;
   const round=x=>Math.round(x*1e9)/1e9;
@@ -89,7 +90,7 @@ try{
     // La lettura attesa non consuma un secondo passo delle memorie della posa.
     const memoria={phase:p.phase,orizPrec:p.orizPrec,parataIn:p.parataIn,dorsoK:p.dorsoK};
     const T=P.computePose(p,dt,S.game.time);Object.assign(p,memoria);
-    const expected={},k=1-Math.exp(-dt*(p.act?34:16));
+    const expected={},k=1-Math.exp(-dt*passoGesto(p)*(p.act?34:16));
     for(const key of P.JK)expected[key]=p.J?T[key].map((x,i)=>p.J[key][i]+(x-p.J[key][i])*k):T[key].slice();
     P.updateRig(p,dt,S.game.time);
     for(const key of P.JK)for(let j=0;j<3;j++)supFisica=Math.max(supFisica,Math.abs(p.J[key][j]-expected[key][j]));

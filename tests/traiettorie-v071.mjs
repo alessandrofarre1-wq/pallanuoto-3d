@@ -12,7 +12,7 @@ import { snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
 globalThis.window=globalThis;
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
 const H=await import('../src/palla.js');
-const { ALZATA }=await import('../src/costanti.js');
+const { ALZATA, GESTO }=await import('../src/costanti.js');
 const { FINTE, scegliFinta, stileFinta }=await import('../src/finte.js');
 const variantiTiro=await import('../src/varianti-tiro.js');
 const DT=1/240,misure=[];
@@ -67,7 +67,7 @@ const corpo=sorgente.replace(/^import .*;.*\n/gm,'').replace(/^export \{.*\};.*\
 const ball={},game={time:10,state:'play',penalty:null,shot:20,clock:60},teams=[{idx:0,dir:1,human:true,short:'ITA',players:[]},{idx:1,dir:-1,short:'HUN',players:[]}],allPlayers=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),other=t=>teams[1-t.idx],goalX=t=>12.5*t.dir;
 let caso=.5,profiloScelto;
-const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,FINTE,scegliFinta,stileFinta,cadenzaFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
+const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZATA,GESTO,FINTE,scegliFinta,stileFinta,cadenzaFinta,FINTA_MOVIMENTO,FINTA_AMPIEZZA,FINTA_LATO,FINTA_RITMO,PALOMBELLA,MIRA,pesata,Vector3,RITMO_ATTACCO,GIRO_TIRO,RESPINTA,
   ...variantiTiro,latoTiroAlPortiere,
   // Gli import di produzione sono rimossi dal solo harness: iniettiamo il
   // canale osservativo reale, disattivato senza ascoltatori, come nella partita.
@@ -114,12 +114,13 @@ const ai=new Function('fintaDi','startAct','doFake','ball','game','doShoot','sho
   ()=>({wind:.17,pausa:[.35,.6]}),tiro.startAct,q=>{finte++;q.fakeCount++;q.ultimaFintaT=game.time;},ball,game,tiro.doShoot,()=> 'shot',()=>.5);
 ball.holder=p;ball.state='held';p.fakeCount=0;p.act=null;ai(p,.4,true);
 assert.equal(p.act.kind,'fake','CPU prepara almeno una finta personale');
-tiro.updateActs(p.act.wind+p.act.frusta-.001);assert.equal(finte,0,'effetto della finta non anticipato');
+// v1.57: updateActs riceve secondi di gioco, wind e frusta sono secondi del gesto (GESTO)
+tiro.updateActs((p.act.wind+p.act.frusta)/GESTO-.001);assert.equal(finte,0,'effetto della finta non anticipato');
 const fintaCPU=p.act;
 tiro.updateActs(.002);assert.equal(finte,1);assert.equal(p.act.kind,'lob');assert.equal(ball.state,'held');
 // v0.85: la palombella parte a braccio tornato carico (ritorno della finta più FINTA_RITMO.attesa), non a metà del ritorno
 const lobCPU=p.act;assert.ok(lobCPU.wind>=fintaCPU.recupero+FINTA_RITMO.attesa-.002-1e-9,'palombella dopo il ritorno della finta');
-tiro.updateActs(lobCPU.wind+lobCPU.frusta-.002);assert.equal(ball.state,'held','palombella non anticipata');
+tiro.updateActs((lobCPU.wind+lobCPU.frusta)/GESTO-.002);assert.equal(ball.state,'held','palombella non anticipata');
 tiro.updateActs(.004);assert.equal(ball.lob,true);assert.equal(ball.state,'flight');
 ball.holder=p;p.act=null;ai(p,.4,true);assert.equal(p.act.kind,'lob','una finta già completata basta');
 // L'arresto già compiuto resta misurabile anche quando il tiro normale

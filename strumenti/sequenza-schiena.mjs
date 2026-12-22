@@ -64,7 +64,10 @@ for (const gesto of gesti) for (const mano of mani) for (const conReplay of modi
         else { const i = H.allPlayers.indexOf(q); q.x = -A.dir * (3 + (i % 7) * 1.3); q.z = -8.7 + Math.floor(i / 7) * 1.4; q.vx = q.vz = 0; q.oriz = 0; q.decideT = 99; q.act = null; q.charging = false; }
       }
       if (!lotta) H.fight.active = false; H.game.shot = 25;
+      // prima del gesto da misurare il computer non deve cominciarne uno suo (con altri ritmi partiva una beduina e la sciarpa le finiva sopra)
+      if (!usato) { H.fight.holdT = 0; H.fight.decT = 99; }
     };
+    let usato = null;
     for (const q of H.allPlayers) { q.act = null; q.charging = false; q.J = null; q.palmi = null; q.spina = null; q.bracciaVista = null; q.inclVert = undefined; }
     tieni(); R.giveBall(boa);
     for (let i = 0; i < 60; i++) { tieni(); window.__passo(); }
@@ -111,7 +114,7 @@ for (const gesto of gesti) for (const mano of mani) for (const conReplay of modi
       return out;
     };
     if (lotta) { H.fight.active = true; H.fight.boa = boa; H.fight.def = dif; }
-    const righe = [], foto = []; let rilascio = null, usato = null, infoGol = null;
+    const righe = [], foto = []; let rilascio = null, infoGol = null;
     const totale = Math.round((wind + 0.19 + 0.6) * 60) + 8;
     // La clip del test inizia poco prima della partenza della sciarpa; esclude
     // il riposizionamento dei giocatori con cui è stata preparata la scena.

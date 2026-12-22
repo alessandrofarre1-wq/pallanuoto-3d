@@ -36,7 +36,7 @@ try{
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:120000});
   const risultato=await page.evaluate(async opzioni=>{
     const {foto,sequenza}=opzioni;
-    const [S,P,A,F,R,{VIS}]=await Promise.all(['stato','grafica/pose','tiri','fisica','regole','costanti'].map(n=>import('/src/'+n+'.js')));
+    const [S,P,A,F,R,{VIS},{passoGesto}]=await Promise.all(['stato','grafica/pose','tiri','fisica','regole','costanti','ritmo'].map(n=>import('/src/'+n+'.js')));
     const {renderer,camera,scene,ball3d,freccia,ring,passMark}=await import('/src/grafica/scena.js');
     const draw=renderer.render.bind(renderer);renderer.render=()=>{};
     const dt=1/120,traccia=[],casi=[],immagini=[],fasi=[];
@@ -69,7 +69,7 @@ try{
         // computePose ha memorie live: la lettura attesa non deve consumare un secondo passo.
         const memoria={phase:p.phase,orizPrec:p.orizPrec,parataIn:p.parataIn,dorsoK:p.dorsoK};
         const T=P.computePose(p,delta,S.game.time);Object.assign(p,memoria);
-        const attesa={},k=1-Math.exp(-delta*(p.act?34:16));
+        const attesa={},k=1-Math.exp(-delta*passoGesto(p)*(p.act?34:16));
         for(const key of P.JK)attesa[key]=p.J?T[key].map((x,i)=>p.J[key][i]+(x-p.J[key][i])*k):T[key].slice();
         P.updateRig(p,delta,S.game.time);
         for(const key of P.JK)for(let j=0;j<3;j++)supFisica=Math.max(supFisica,Math.abs(p.J[key][j]-attesa[key][j]));
@@ -142,10 +142,10 @@ try{
       check(dt);
       for(const [fase,target] of [['2-spinta',act.frusta*.30],['3-rotazione',act.frusta*.65],
         ['4-rilascio',act.frusta+1e-9],['5-accompagna',act.frusta+.16]]){
-        while(act.t<target-1e-12)avanza(Math.min(dt,target-act.t));
+        while(act.t<target-1e-12)avanza(Math.min(dt,(target-act.t)/act.passo));
         cattura(fase);
       }
-      if(sequenza&&numero===1)while(act.t<act.frusta+.36-1e-12)avanza(Math.min(dt,act.frusta+.36-act.t));
+      if(sequenza&&numero===1)while(act.t<act.frusta+.36-1e-12)avanza(Math.min(dt,(act.frusta+.36-act.t)/act.passo));
       casi.push({nome,dir,mano,supFisica,callback,rilascio,frusta:act.frusta});
     }
     return {casi,traccia,fasi,immagini,render};

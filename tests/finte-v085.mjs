@@ -12,6 +12,7 @@ import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GESTO } from '../src/ritmo.js';      // v1.57: accenno, ritorno e attesa sono secondi del gesto, qui i tempi si leggono sulla partita
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.argv.includes('--no-build')) await build({ root: ROOT, logLevel: 'warn' });
 const server = await preview({ root: ROOT, logLevel: 'warn', preview: { port: 4343, host: '127.0.0.1' } });
@@ -48,6 +49,7 @@ const prepara = (squadra, umano, stile) => pg.evaluate(({ squadra, umano, stile 
 
 // 1. computer: il gesto dopo la finta aspetta il ritorno del braccio e l'attesa
 const ritmo = [];
+await pg.evaluate(g => { window.__gesto = g; }, GESTO);
 for (let k = 0; k < 6; k++) {
   await prepara(1, false, null);
   ritmo.push(await pg.evaluate(() => {
@@ -55,7 +57,7 @@ for (let k = 0; k < 6; k++) {
     // decisione già pronta (tiro dopo la finta, nessuna pausa personale): senza la regola v0.85 il gesto dopo partirebbe a fine accenno
     Object.assign(p, { shootNext: true, decideT: 0, scaricoDopoFinta: false });
     H.prova.startAct(p, 'fake', 0.16, () => {});
-    const a = p.act, t0 = g.time, attesa = a.wind + a.frusta + a.recupero + 0.08;
+    const a = p.act, t0 = g.time, attesa = (a.wind + a.frusta + a.recupero + 0.08) / window.__gesto;
     let dopo = null;
     for (let i = 0; i < 150 && !dopo; i++) {
       window.__salta(1);
@@ -76,15 +78,15 @@ await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { code
 const umano = await pg.evaluate(() => {
   const H = window.__pallanuoto, g = H.game, p = H.teams[0].players[4], inizi = [], inizio = g.time;
   let ultimo = null;
-  for (let i = 0; i < 60 * 4 && inizi.length < 3; i++) { window.__salta(1); if (p.act && p.act !== ultimo && p.act.kind === 'fake') { ultimo = p.act; inizi.push({ t: g.time, durata: p.act.wind + p.act.frusta + p.act.recupero }); } }
+  for (let i = 0; i < 60 * 4 && inizi.length < 3; i++) { window.__salta(1); if (p.act && p.act !== ultimo && p.act.kind === 'fake') { ultimo = p.act; inizi.push({ t: g.time, durata: (p.act.wind + p.act.frusta + p.act.recupero) / window.__gesto }); } }
   return { tiene: H.ball.holder === p, ritardo: inizi[0]?.t - inizio, inizi: inizi.map(x => ({ t: +x.t.toFixed(3), durata: +x.durata.toFixed(3) })) };
 });
 await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' })));
 prova(umano.tiene && Math.abs(umano.ritardo - .25) <= 2 / 60 + 1e-6,
   `prima finta con TIRO tenuto a ${umano.ritardo?.toFixed(3)} s dalla pressione`);
 const intervalli = umano.inizi.slice(1).map((x, i) => +(x.t - umano.inizi[i].t).toFixed(3));
-prova(umano.inizi.length === 3 && intervalli.every((d, i) => Math.abs(d - umano.inizi[i].durata - 0.08) <= 2 / 60),
-  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno del suo stile + 0,08 s di attesa)`);
+prova(umano.inizi.length === 3 && intervalli.every((d, i) => Math.abs(d - umano.inizi[i].durata - 0.08 / GESTO) <= 2 / 60),
+  `giocatore che tiene TIRO: una finta ogni ${intervalli.join(' e ')} s (accenno + ritorno del suo stile + 0,08 s di attesa, orologio del gesto)`);
 
 // 3. v0.87: il verso di ogni finta (di lato attraverso il corpo, di lato verso l'esterno, avanti e indietro) è quello preferito dal
 // giocatore FINTA_FIRMA.verso volte su 100, gli altri due le altre volte. v1.11: la regola vale per gli stili senza un verso fisso; il

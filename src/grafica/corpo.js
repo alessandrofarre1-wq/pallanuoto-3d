@@ -426,7 +426,7 @@ function portaPalmoSullaSagoma(R,T,lato){
 
 // J = giunture (smussate) nel sistema del giocatore: x avanti, y su, z a destra.
 // T = posa richiesta: T.oriz dice quanto il corpo è disteso (0 = verticale, 1 = orizzontale in nuotata).
-export function muoviCorpo(R,J,T,dt){
+export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del gesto (pose.js, v1.57)
   const C=R.corpo; if(!C) return;
   const O=C.ossa, P=C.riposo, s=C.scala, e=T.oriz||0;
   // si riparte ogni volta dalla posa di riposo: il risultato dipende solo dalle giunture di questo istante
@@ -523,8 +523,8 @@ export function muoviCorpo(R,J,T,dt){
     }
   }
   // --- braccia: gomito e mano dove li mette pose.js; gomito che si piega come un cardine, avambraccio e polso che ruotano ---
-  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dt,T.gestoRigore&&!T.manoS);
-  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dt,T.gestoRigore&&T.manoS);
+  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dtBraccia,T.gestoRigore&&!T.manoS);
+  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dtBraccia,T.gestoRigore&&T.manoS);
   if(T.parataSagoma){
     const lato=T.parataSagoma.latoMano||1;
     portaPalmoSullaSagoma(R,T,lato);portaPalmoSullaSagoma(R,T,-lato);

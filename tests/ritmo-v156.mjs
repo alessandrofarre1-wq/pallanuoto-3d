@@ -3,6 +3,7 @@
 // 2. dal gol alla fine del replay il tempo è quello vero, poi la partita torna al suo ritmo;
 // 3. il dito si misura in secondi veri: SPRINT a tocchi e «alza e tira» tenuto troppo a lungo;
 // 4. un controfallo mostra il riquadro rosso con chi, perché e a chi va la palla, e sul campo prima chi l'ha fatto e poi chi batte.
+// 5. v1.57 (Ale: «mi sembra che il ritmo sia troppo frenetico»): la partita va a SPEED, tiro e finte a RITMO_GESTI, il passaggio con la partita.
 // Uso: node tests/ritmo-v156.mjs [--no-build]
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -10,16 +11,17 @@ import { build, preview } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 globalThis.window??={};      // costanti.js legge window.__rnd
-const {SPEED}=await import('../src/costanti.js'),{ALZA_TIRA,RIGORE_TIRO}=await import('../src/taratura.js'),{TIRO_COMANDO}=await import('../src/tiro-comando.js');
+const {SPEED,RITMO_GESTI}=await import('../src/costanti.js'),{ALZA_TIRA,RIGORE_TIRO}=await import('../src/taratura.js'),{TIRO_COMANDO}=await import('../src/tiro-comando.js');
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 if(!process.argv.includes('--no-build')) await build({root:ROOT,logLevel:'warn'});
 const server=await preview({root:ROOT,logLevel:'warn',preview:{port:4478,host:'127.0.0.1',strictPort:true}});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
-  assert.ok(SPEED>1&&SPEED<=1.5,'ritmo più veloce del tempo vero, senza esagerare '+SPEED);
+  assert.ok(SPEED>=1&&SPEED<=1.2,'ritmo vicino al tempo vero: a 1,3 era «troppo frenetico» '+SPEED);
   // il rilascio dopo la carica piena lascia al dito almeno un quarto di secondo vero prima del controfallo
   assert.ok((ALZA_TIRA.tenuta-TIRO_COMANDO.carica)/SPEED>=.25,'alza e tira: tempo per rilasciare '+(ALZA_TIRA.tenuta-TIRO_COMANDO.carica)/SPEED);
-  assert.ok(RIGORE_TIRO.fermo/SPEED>=.5-1e-9,'rigore: mezzo secondo vero a braccio carico '+RIGORE_TIRO.fermo/SPEED);
+  assert.ok(Math.abs(ALZA_TIRA.tenuta/SPEED-1.15)<.02,'alza e tira: controfallo dopo 1,15 s veri '+ALZA_TIRA.tenuta/SPEED);
+  assert.ok(Math.abs(RIGORE_TIRO.fermo/SPEED-.5)<.01,'rigore: mezzo secondo vero a braccio carico '+RIGORE_TIRO.fermo/SPEED);
   const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true}), errori=[];
   page.on('pageerror',e=>errori.push(e.message));
   await page.addInitScript(()=>{
@@ -75,6 +77,27 @@ try{
   const semplice=await page.evaluate(()=>{ window.__pallanuoto.cronaca.svuota(); window.__pallanuoto.cronaca.annuncia('fallo','Fallo',{p:window.__chi,dettaglio:'tiro libero'}); return document.getElementById('cronaca').className; });
   assert.ok(!/controfallo/.test(semplice),'il fallo semplice è diverso '+semplice);
   console.log(`PASS controfallo: «${fischio.testo}», poi «${batte.palla.testo}»`);
+  // 5. il gesto corre più della partita: tiro e finta a RITMO_GESTI, passaggio a SPEED
+  const gesti=await page.evaluate(()=>{ const H=window.__pallanuoto,G=H.game; H.replay.interrompiReplay();
+    const tasto=(tipo,code)=>dispatchEvent(new KeyboardEvent(tipo,{code,bubbles:true}));
+    const scena=()=>{ Object.assign(G,{state:'play',after:null,autoplay:false,penalty:null,shot:26,clock:150}); H.fight.active=false;
+      const [t,o]=H.teams; t.human=true; o.human=false; let k=0;
+      for(const q of H.allPlayers) Object.assign(q,{act:null,excluded:false,uscendo:false,charging:false,chargeT:0,stunUntil:G.time+99,vx:0,vz:0,oriz:0,freeThrow:false,pressatoUntil:0,fakeCount:0,fintaPronto:0});
+      for(const q of H.allPlayers) if(!q.isGK){ q.x=-t.dir*(2+.8*k); q.z=(k++%2?1:-1)*6; }
+      const h=t.players[3]; Object.assign(h,{x:6.5*t.dir,z:0,fx:t.dir,fz:0,stunUntil:0}); H.regole.giveBall(h); H.__setCtrl(h); H.ball.holdTime=1; G.possT=G.time-9; window.__passi(20); return h; };
+    const orologio=(h,n)=>{ const a=h.act,t0=a.t; window.__passi(n); return h.act===a?(a.t-t0)/(n/60):null; };
+    const out={}; let h=scena(),i=0;
+    tasto('keydown','Space'); while(h.act?.kind!=='fake'&&i++<60) window.__passi(1); out.prima=i/60; out.finta=orologio(h,8);
+    while(h.chargeT<.899&&i++<120) window.__passi(1); out.carica=(i+8)/60;
+    tasto('keyup','Space'); i=0; while((!h.act||h.act.kind==='fake')&&i++<6) window.__passi(1); out.gesto=h.act?.kind; out.tiro=h.act&&orologio(h,4); i=0; while(H.ball.state!=='flight'&&i++<60) window.__passi(1);
+    const x=H.ball.x,y=H.ball.y,z=H.ball.z; window.__passi(3); out.palla=Math.hypot(H.ball.x-x,H.ball.y-y,H.ball.z-z)*20;
+    h=scena(); tasto('keydown','KeyD'); window.__passi(3); tasto('keyup','KeyD'); i=0; while(!h.act&&i++<12) window.__passi(1); out.scarico=h.act?.kind; out.passaggio=h.act&&orologio(h,4); return out; });
+  const vicino=(v,atteso)=>v!==null&&Math.abs(v-atteso)<.03;
+  assert.ok(vicino(gesti.finta,RITMO_GESTI)&&gesti.gesto==='shot'&&vicino(gesti.tiro,RITMO_GESTI),'tiro e finta a RITMO_GESTI '+JSON.stringify(gesti));
+  assert.ok(gesti.scarico==='pass'&&vicino(gesti.passaggio,SPEED),'il passaggio va con la partita '+JSON.stringify(gesti));
+  assert.ok(gesti.prima<=.25&&gesti.carica<=.75,'prima finta entro un quarto di secondo, carica piena entro 0,75 s '+JSON.stringify(gesti));
+  assert.ok(gesti.palla>16&&gesti.palla<27.5,'velocità del tiro sullo schermo da partita vera (m/s) '+JSON.stringify(gesti));
+  console.log(`PASS gesti: tiro e finte a ${gesti.tiro.toFixed(2)}, passaggio a ${gesti.passaggio.toFixed(2)}, carica piena in ${gesti.carica.toFixed(2)} s, palla ${(gesti.palla*3.6).toFixed(0)} km/h`);
   // 2. gol: esultanza e replay al tempo vero
   const gol=await page.evaluate(()=>{ const H=window.__pallanuoto; let i=0; while((H.game.state!=='play'||!H.ball.holder||H.ball.holder.isGK)&&i++<1200) window.__passi(1);
     H.ball.shooter=H.ball.holder; H.regole.goalScored(H.ball.holder.team); window.__passi(1); const t0=H.game.timer,t1=H.game.time; window.__passi(30);
