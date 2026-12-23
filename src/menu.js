@@ -19,17 +19,16 @@ import { annullaCambio } from './panchina.js';
 import { azzeraScelta, disegnaPanchina } from './panchinaVista.js';
 import { apriRegistro } from './cronaca.js';
 import { kickoff, menuTempiAttivo } from './regole.js';
-import { allPlayers, ball, fight, game, teams } from './stato.js';
+import { azzeraGara } from './azzera-gara.js';
+import { game, teams } from './stato.js';
 import { iconaMano } from './mano.js';
 import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
 import { chiamaUomo, passaAZona } from './ia.js';
-import { resetTap } from './controllo.js';
 import { COMPETIZIONI, classificaGirone, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
 import { applicaSchema, caricaSchema, copiaSchema, nomePosizione } from './schemi.js';
 import { inizializzaEditor, aggiornaRiepilogoStrategia } from './tattiche-menu.js';
 import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
 import { renderTattichePausa } from './tattiche-pausa.js';
-import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
@@ -37,6 +36,8 @@ import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarrie
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
+import { disegnaAllenamento, disegnaEsitoSfida, registraProva, ultimaSfida } from './allenamento-vista.js';
+import { avviaSfida, lasciaSfida, quandoFinisce, statoSfida } from './sfide.js';
 import { impiantoPartita } from './dati/impianti.js';
 import { impostaImpianto } from './grafica/impianti.js';
 
@@ -45,7 +46,7 @@ const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti', allenamento:'vAllenamento', sfida:'vSfida' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -58,6 +59,8 @@ export function vai(v,senzaStoria){
   if(v==='nazionale') disegnaNazionali();
   if(v==='torneo') disegnaTorneo();
   if(v==='carriera') disegnaCarriera();
+  if(v==='allenamento') disegnaAllenamento();
+  if(v==='sfida') disegnaEsitoSfida();
   if(v==='impostazioni') aggiornaPiscina();
   if(v==='squadre') apriSezioneSquadre();
   if(v==='convocazione') disegnaConvocazione();
@@ -452,6 +455,7 @@ $('menu').addEventListener('click',e=>{
   // v1.69: sezioni della Bacheca, novità della schermata finale, rivincita contro chi ti ha battuto
   const sezione=e.target.closest('[data-bacheca]'); if(sezione){ sezioneBacheca=sezione.dataset.bacheca; disegnaBacheca(); }
   if(e.target.closest('[data-record]')){ sezioneBacheca='record'; vai('bacheca'); }
+  const prova=e.target.closest('.sf-sfida'); if(prova) allenati(prova.dataset.sfida);      // v1.71
   const rivincita=e.target.closest('[data-rivincita]'); if(rivincita) preparaRivincita(rivincita.dataset.mia,rivincita.dataset.rivincita);
   if(e.target.closest('[data-apri-mondiali]')){ tipoScelto='mondiali'; nazionaleScelta=COMPETIZIONI.mondiali.codici.includes(scelta[0])?scelta[0]:'ITA'; vai('nazionale'); }
 });
@@ -462,15 +466,16 @@ $('sorteggiaTorneo').onclick=()=>{
 };
 $('torneoGioca').onclick=preparaGaraTorneo;
 $('simulaBronzo').onclick=()=>{ if(!torneoAttivo) return; simulaBronzo(torneoAttivo); salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo); disegnaTorneo(); if(torneoAttivo.medaglia) avviaCerimonia(torneoAttivo,'torneo'); };
-document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{ game.state='menu'; partitaTorneo=null; game.torneoMatch=null; annullaGaraCarriera(); apriMenu('home'); });
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{ chiudiAllenamento(); game.state='menu'; partitaTorneo=null; game.torneoMatch=null; annullaGaraCarriera(); apriMenu('home'); });
 
 // ---------- avvio, pausa, fine ----------
 function chiudiMenu(){ $('menu').style.display='none'; storia.length=0; chiudiProvaTasti(); }
 function apriMenu(v){ $('menu').style.display='flex'; storia.length=0; vai(v,true); }
 function annullaSchermateFinali(){ clearTimeout(fineTimer); clearInterval(cerimoniaTimer); fineTimer=null; cerimoniaTimer=null; }
+function orizzontale(){ try{ const o=screen.orientation; if(o&&o.lock) o.lock('landscape').catch(()=>{}); }catch(e){ /* non supportato */ } }
 $('goBtn').onclick=()=>{
   initAudio();
-  try{ const o=screen.orientation; if(o&&o.lock) o.lock('landscape').catch(()=>{}); }catch(e){ /* non supportato */ }
+  orizzontale();
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
   newMatch();
 };
@@ -486,6 +491,10 @@ export function togglePause(){
 }
 function preparaPausa(){
   const rigori=game.rigoriFinali;
+  // v1.71: nel training center la pausa ha solo quello che serve
+  $('vPausa').classList.toggle('in-sfida',!!game.sfida);
+  $('esciPartita').textContent=game.sfida?'Esci dalla sfida':'Esci dalla gara e torna alla home';
+  if(game.sfida){ const S=statoSfida(); $('pausaPunteggio').innerHTML=`<p class="soprattitolo">TRAINING CENTER</p><div class="pausa-squadre"><b>${S.nome}</b></div><p class="testo-tenue">${Math.max(1,S.tentativo)} di ${S.totale}</p>`; $('pausaSalvataggio').textContent='Uscendo, questa prova non conta per il record.'; return; }
   $('pausaPunteggio').innerHTML=`<p class="soprattitolo">${torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'PARTITA SINGOLA'}</p><div class="pausa-squadre">${bandiera(teams[0].codice)}<b>${teams[0].short} <strong>${teams[0].score} – ${teams[1].score}</strong> ${teams[1].short}</b>${bandiera(teams[1].codice)}</div><div class="pausa-cronometri"><span><small>${game.period}° TEMPO</small><b>${fmt(game.clock)}</b></span><span><small>POSSESSO ${game.possTeam?.short||'—'}</small><b>${game.possTeam?Math.ceil(game.shot)+' s':'—'}</b></span>${rigori?`<span><small>SERIE DI RIGORI</small><b>${rigori.gol[0]} – ${rigori.gol[1]}</b></span>`:''}</div>`;
   $('pausaSalvataggio').textContent=torneoAttivo?'I risultati delle gare concluse sono salvati. Uscendo, questa gara ripartirà dall’inizio.':'Uscendo perderai questa gara. Puoi riprenderla finché resti in pausa.';
 }
@@ -561,6 +570,7 @@ $('tattichePausa').onclick=e=>{
   aggiornaTabellone(); disegnaTattiche();
 };
 $('esciPartita').onclick=()=>{
+  if(game.sfida){ chiudiAllenamento(); game.state='menu'; game.prevState=null; apriMenu('allenamento'); return; }
   if(!window.confirm(torneoAttivo?'I risultati delle gare concluse sono salvati. La gara in corso ripartirà dall’inizio. Tornare alla home?':'La gara in corso sarà persa. Tornare alla home?')) return;
   if(torneoAttivo) salvaTorneo(torneoAttivo);
   annullaSchermateFinali(); for(const t of teams) annullaCambio(t);
@@ -573,6 +583,29 @@ function impiantoDellaGara(){
   const g=garaCarriera(); if(g) return impiantoPartita({ tipo:g.tipo, fase:g.fase, casa:g.casa }); // v1.48: la competizione vera della carriera
   return impiantoPartita({ scelta:$('selPiscina').value });
 }
+// ---------- training center (v1.71) ----------
+// Si gioca con la squadra scelta nella partita singola, sempre contro la stessa avversaria e a difficoltà e arbitro normali, così i
+// record si possono confrontare. Uscendo tornano le impostazioni scelte.
+const AVVERSARIE={ nazionali:['HUN','ESP'], club:['BRE','PRO'] };
+function chiudiAllenamento(){
+  if(!game.sfida) return;
+  lasciaSfida(); delete document.body.dataset.sfida;
+  setDiff(+$('selDiff').value); setArbitro(+$('selArb').value);
+}
+function allenati(id){
+  initAudio(); orizzontale(); preparaSingola(); annullaSchermateFinali(); azzeraReplay();
+  const mia=scelta[0], [prima,seconda]=AVVERSARIE[eClub(mia)?'club':'nazionali'];
+  impostaImpianto(impiantoDellaGara());
+  for(const t of teams) annullaCambio(t);
+  applicaSquadre(mia,mia===prima?seconda:prima); azzeraStatistiche(); setDiff(1); setArbitro(1);
+  avviaSfida(id); document.body.dataset.sfida=id; aggiornaTabellone(); chiudiMenu();
+}
+quandoFinisce(esito=>{
+  registraProva(esito);
+  fineTimer=setTimeout(()=>{ fineTimer=null; apriMenu('sfida'); },900);
+});
+$('riprovaSfida').onclick=()=>{ const id=ultimaSfida(); if(id) allenati(id); };
+$('altreSfide').onclick=()=>{ chiudiAllenamento(); game.state='menu'; apriMenu('allenamento'); };
 function aggiornaPiscina(){
   const sel=$('selPiscina'), automatica=!!(partitaTorneo&&torneoAttivo)||!!garaCarriera();
   if(automatica) sel.value=impiantoDellaGara();
@@ -581,7 +614,7 @@ function aggiornaPiscina(){
   $('notaPiscina').textContent=automatica?'Decisa dalla competizione':'';
 }
 export function newMatch(){
-  azzeraReplay();
+  chiudiAllenamento(); azzeraReplay();
   annullaSchermateFinali();
   if(partitaTorneo&&torneoAttivo){
     game.torneoMatch={id:partitaTorneo.id,tipo:torneoAttivo.tipo,nazionale:torneoAttivo.nazionale};
@@ -596,20 +629,8 @@ export function newMatch(){
   applicaSquadre(teams[0].codice,teams[1].codice);
   teams[0].score=teams[1].score=0;
   Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,arcade:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
-  // I corpi vengono riutilizzati: i timer assoluti della gara precedente non devono
-  // sopravvivere al ritorno del cronometro a zero (pressione, finte, esclusioni, IA).
-  for(const p of allPlayers) Object.assign(p,{portiereManuale:false,tuffoArcade:null,stamina:1,excluded:false,pf:0,cut:null,girata:null,act:null,charging:false,chargeT:0,exclUntil:0,stunUntil:0,tackleCD:0,fakeUntil:0,freeThrow:false,qte:null,
-    pressatoUntil:0,turnedUntil:0,fakedUntil:0,biteUntil:0,qteDopo:0,fintaFino:0,sfondaT:0,lunge:0,aggrT:0,cinqueUntil:0,cutT:0,ricevutoT:0,arrivoPozzetto:0,contactT:0,decideT:0,reazioneT:0,
-    pressatoDa:null,scaricoDopoFinta:false,ricevutoDopoFinta:false,voloTocco:-9,rientro:null,appoggio:null,daChi:null,ricevutoPassaggio:false,ricevutoCambio:false,alVolo:false,voloPronto:false,shootNext:false,fakeUsed:false,fakeCount:0,fintaPronto:0,tiriDiSchiena:0,perno:false,uscendo:false,alPozzetto:false,puoRientrare:false,valutatoPozzetto:false,colpi:[],sprinting:false,scambiatoFino:0});
-  for(const t of teams){
-    Object.assign(t,{atkPlay:0,defPlay:2,difesaBase:null,rotazioneChiamate:null,schemiVisti:null,cross:false,timeouts:2,vuoleTimeout:false,timeoutFinale:false,parzialeSubito:0,espulsioniT:[],setteAnnunciato:false,fugaFino:0,doubleP:null,doubleUntil:0,nextDrive:0,alaConPalla:null,postiT:-1,posti:null,rallT:-1,rall:null,schema:null,postiAssegnati:null,simulazioni:0,difesaMeno:null,minuti:null,contro:null,scambi:0,blocchi:0});
-    resetDisposizioneTattica(t);
-  }
-  // Strategia scelta prima della gara: i posti restano relativi alla porta anche al cambio campo.
-  applicaSchema(teams[0],caricaSchema());
-  Object.assign(ball,{kind:null,target:null,shooter:null,afterShot:false,flightT:0,saveChecked:false,holdTime:0,shotPower:0,lob:false,raccordoVista:null,raccordoPresa:null,inRete:false,daTiro:false,inUscita:false,rigore:false,cambioLato:false,toccoDifesa:null,ignora:null,skip:false,skipped:false,schizzi:0,lastTeam:null,wx:0,wy:0,wz:0}); ball.intercept.clear();
-  Object.assign(fight,{active:false,v:0,boa:null,def:null,holdT:0,decT:0,foamT:0,stato:null,apertura:0,ricevibile:false});
-  resetTap(); azzeraStatistiche(); aggiornaTabellone(); chiudiMenu(); kickoff();
+  azzeraGara();
+  azzeraStatistiche(); aggiornaTabellone(); chiudiMenu(); kickoff();
 }
 export function endMatch(){
   if(game.state==='over') return;

@@ -28,6 +28,7 @@
   <div class="sq sqb"><i class="poss" aria-hidden="true"></i><b class="piu" id="piuB"></b><span class="sigla" id="nameB">HUN</span><i class="cuffia" id="capB"></i></div>
   <div class="tempo"><span id="period">1°T</span><span id="clock">3:00</span></div>
   <div id="shotclock">28</div>
+  <div id="sfidaPallini" hidden></div>
 </div>
 <div id="espulsioni" aria-label="Espulsioni in corso"><div class="esp" id="espA"></div><div class="esp" id="espB"></div></div>
 <div id="tac"></div>
@@ -80,6 +81,7 @@
       <div id="continuaTornei" aria-label="Tornei salvati"></div>
       <div class="modalita-home">
         <button type="button" class="m-cta" data-va="squadre"><span class="m-play"></span><span><b>Partita singola</b><small>Una sfida, quattro tempi</small></span><i>›</i></button>
+        <button type="button" class="m-voce modo-allenamento" data-va="allenamento"><span class="modo-num">★</span><span><b>Training center</b><small>Sei sfide, tre stelle l’una</small></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-competizione="mondiali"><span class="modo-num">01</span><span><b>Mondiali</b><small>Scegli fra 24 nazionali</small></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-competizione="europei"><span class="modo-num">02</span><span><b>Europei</b><small>Due fasi a gironi · un solo titolo</small></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-va="carriera"><span class="modo-num">03</span><span><b>Carriera</b><small>Crea il tuo atleta e fallo crescere</small></span><i>›</i></button>
@@ -422,6 +424,20 @@
       <button type="button" class="m-cta" id="rigioca"><span class="m-play"></span><span><b>Rigioca</b><small>Stesse squadre</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="pagelle"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span><b>Pagelle</b><small>I voti delle due squadre</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="squadre"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambia squadre</b></span><i>›</i></button>
+      <button type="button" class="azione-secondaria" data-home>Torna alla home</button>
+    </div>
+  </section>
+
+  <!-- TRAINING CENTER (v1.71): scelta della sfida ed esito -->
+  <section class="vista" id="vAllenamento">
+    <header class="m-testa"><button type="button" class="m-icona" data-home aria-label="Home">‹</button><h2>Training center</h2></header>
+    <div class="contenuto-torneo" id="allenamentoBox"></div>
+  </section>
+  <section class="vista" id="vSfida">
+    <div id="esitoSfida" aria-live="polite"></div>
+    <div class="h-azioni">
+      <button type="button" class="m-cta" id="riprovaSfida"><span class="m-play"></span><span><b>Riprova</b></span><i>›</i></button>
+      <button type="button" class="m-voce" id="altreSfide"><span class="modo-num">★</span><span><b>Altre sfide</b></span><i>›</i></button>
       <button type="button" class="azione-secondaria" data-home>Torna alla home</button>
     </div>
   </section>

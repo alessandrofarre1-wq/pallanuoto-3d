@@ -10,6 +10,13 @@ export function creaSerieRigori(tiratori, prima = 0) {
   };
 }
 
+// v1.71, training center: tira sempre la stessa squadra e la serie finisce dopo «totale» rigori, senza vincitore.
+export function creaSerieAllenamento(tiratori, squadra, totale) {
+  const elenco = [[], []]; elenco[squadra] = tiratori;
+  const serie = creaSerieRigori(elenco.map(s => s.length ? s : tiratori), squadra);
+  return { ...serie, sola: { squadra, totale } };
+}
+
 export function preparaRigoreFinale(serie) {
   if (serie.terminati || serie.fase !== 'attesa') return null;
   const squadra = serie.turno, indice = serie.battuti[squadra];
@@ -24,6 +31,11 @@ export function registraRigoreFinale(serie, gol, esito = gol ? 'gol' : 'fuori') 
   const squadra = serie.tiro.squadra;
   serie.tentativi.push({ ...serie.tiro, gol: !!gol, esito });
   serie.battuti[squadra]++; if (gol) serie.gol[squadra]++;
+  if (serie.sola) {
+    serie.terminati = serie.battuti[squadra] >= serie.sola.totale;
+    serie.fase = 'attesa'; serie.attesa = 1.5; serie.tiro = null;
+    return true;
+  }
   const [a, b] = serie.battuti, [ga, gb] = serie.gol;
   if (a <= 5 && b <= 5) {
     if (ga > gb + 5 - b) serie.vincitore = 0;

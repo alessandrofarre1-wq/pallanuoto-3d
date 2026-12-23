@@ -163,7 +163,7 @@ export function aggiornaRigoriFinali(dt){
     aggiornaGiocoFermo(dt);
     if(ball.state==='dead') updateBall(dt);
     serie.attesa-=dt;
-    if(serie.attesa<=0){ if(serie.terminati) endMatch(); else preparaProssimoRigoreFinale(); }
+    if(serie.attesa<=0){ if(serie.terminati){ if(!game.sfida) endMatch(); } else preparaProssimoRigoreFinale(); }
     return;
   }
   const s=game.penalty;
@@ -201,6 +201,7 @@ export function aggiornaRigoriFinali(dt){
 // La sirena di periodo viene prima di una nuova battuta o di un time-out.
 // Il tiro già in aria e l'eventuale rigore differito conservano il loro esito.
 function chiudiPeriodoSeFinito(){
+  if(game.sfida)return false;      // v1.71: la sirena dell'Ultimo attacco la fischia sfide.js
   if(game.clock>0||game.state!=='play'||game.rigoreDifferito||tiroInCorsoAllaSirena())return false;
   confermaParata();
   game.clock=0; whistle(0.9); sirena(true); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
@@ -218,7 +219,9 @@ function chiudiPeriodoSeFinito(){
   else endMatch();
   return true;
 }
-export function update(dt){
+// v1.71: un passo di gioco e poi, solo nel training center, uno sguardo a com'è finito il tentativo (sfide.js).
+export function update(dt){ passo(dt); game.sfida?.osserva(); }
+function passo(dt){
   pollInput();
   if(game.state==='menu'||game.state==='paused') return;
   if(game.menuTempi&&apriMenuTempi()) return;      // v1.17: menu tra i tempi e al time-out (menu.js)
@@ -311,6 +314,7 @@ export function update(dt){
   updateCtrl();
   for(const p of allPlayers){
     if(p.excluded) continue;
+    if(game.sfida?.fermi?.has(p)&&p!==ctrl){ movePlayer(p,0,0,false,dt); continue; }      // v1.71: «Finta e tiro», uno contro il portiere
     p.tackleCD-=dt;
     if(attraversaVarco(p,dt))continue;
     if(p===ctrl){

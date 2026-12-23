@@ -104,7 +104,8 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - ~~pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella~~ fatto nella v1.67;
 - ~~finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea~~ fatto nella v1.68;
 - ~~record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto~~ fatto nella v1.69;
-- training center con delle sfide, divise da Ale in tecnica e tattica. Comandi uguali per tutti, senza combinazioni solo per il controller. Proposta in attesa della sua conferma: rigori, in porta, finta e tiro (tecnica); uomo in più, controfuga, ultimo attacco (tattica).
+- ~~training center con delle sfide, divise da Ale in tecnica e tattica~~ fatto (v1.71): rigori, in porta, finta e tiro; uomo in più, controfuga, ultimo attacco. Comandi uguali per tutti.
+- altre sfide possibili per il training center, da scegliere con Ale: tiro al volo, palombella con il portiere fuori, beduina e sciarpa alla boa, alza e tira da fuori dei 6 metri, contrasto senza fallo; uomo in meno, rientro sulla controfuga, schemi con il compagno libero, palla alla boa, contro la zona a M dopo la sua spiegazione.
 
 **Tasti sullo schermo con controller e tastiera** (23 dicembre): «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere» — fatto nella v1.70, [rapporto](../versioni/v170-tasti-schermo.md).
 

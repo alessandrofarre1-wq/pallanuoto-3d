@@ -19,6 +19,7 @@ import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 import { statoArcade } from './rigore-arcade.js';
 import { comandoInUso, senzaTasti } from './comando-in-uso.js';
+import { statoSfida } from './sfide.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
@@ -61,7 +62,7 @@ export function updateHUD(){
   $('period').textContent=serie?'RIG':game.period+'°T';
   $('clock').textContent=serie?serie.gol.join(' – '):fmt(game.clock);
   $('clock').title=serie?'Risultato della serie di rigori':'Tempo rimasto nel periodo';
-  aggiornaFinaleTeso();
+  aggiornaFinaleTeso(); aggiornaSfida();
   // Durante la serie si conserva il pareggio dei regolamentari e si legge il conto dei rigori accanto a RIG.
   // Cambi e schemi non sono disponibili mentre si stanno eseguendo i tiri finali.
   $('tCambi').style.visibility=serie?'hidden':'';
@@ -190,6 +191,19 @@ export function updateHUD(){
     $('tac').innerHTML=`<span class="chip on" data-tattica-campo="1" role="button" title="Cambia la tattica: si apre la scheda Tattica"></span>`;
     $('tac').firstElementChild.textContent=`${atk?'ATT':'DIF'}: ${testo} ›`;
   }
+}
+
+// v1.71: nel training center il tabellone dice a che tentativo si è e, con un pallino per tentativo, com'è andata
+let palliniKey='';
+function aggiornaSfida(){
+  const S=statoSfida(), el=$('sfidaPallini');
+  if(el.hidden!==!S) el.hidden=!S;
+  if(!S){ palliniKey=''; return; }
+  $('period').textContent=`${Math.max(1,S.tentativo)}/${S.totale}`; if(S.id!=='ultimo') $('clock').textContent='';
+  const key=S.esiti.join('')+'|'+S.tentativo; if(key===palliniKey) return;
+  palliniKey=key;
+  el.innerHTML=Array.from({length:S.totale},(_,i)=>`<i class="${i<S.esiti.length?(S.esiti[i]?S.esiti[i]>1?'preso doppio':'preso':'perso'):i===S.tentativo-1?'adesso':''}"></i>`).join('');
+  el.setAttribute('aria-label',`${S.nome}: ${S.esiti.filter(Boolean).length} riusciti su ${S.esiti.length}`);
 }
 
 // v1.17: tasto a comparsa della difesa di emergenza (emergenza-boa.js), in basso al centro come le chiamate dell'attacco

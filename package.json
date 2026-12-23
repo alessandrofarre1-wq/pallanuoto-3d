@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.70.0",
+  "version": "1.71.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -99,6 +99,7 @@
     "pagelle": "node tests/pagelle-v167.mjs",
     "finale": "node tests/finale-v168.mjs",
     "record": "node tests/record-v169.mjs",
+    "allenamento": "node tests/allenamento-v171.mjs",
     "senza-tasti": "node tests/senza-tasti-v170.mjs",
     "highlights-voce": "node tests/highlights-voce-v159.mjs",
     "gesti": "node strumenti/gesti-v049.mjs --verifica",

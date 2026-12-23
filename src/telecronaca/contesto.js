@@ -37,7 +37,8 @@ export function snapshotShot(ball){
 // highlight (v1.59): l'azione che si sta rivedendo a fine tempo o a fine partita; la gara è ferma e non è una pausa qualunque.
 export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null,highlight=null}){
   const shootout=game.rigoriFinali;
-  const phase=game.state==='menu'?'menu':game.state==='paused'?'pause':highlight?'highlights':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
+  // v1.71: nel training center non si commenta (dieci volte la stessa azione): restano fischi, palla e tribuna
+  const phase=game.state==='menu'||game.sfida?'menu':game.state==='paused'?'pause':highlight?'highlights':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
   const team=game.possTeam, holder=ball.holder, inPass=ball.state==='flight'&&ball.kind==='pass';
   const bx=holder?.x??ball.x,bz=holder?.z??ball.z;
   const nearby=team&&Number.isFinite(halfLength)&&Number.isFinite(bx)&&Number.isFinite(bz)?teams.filter(t=>t.idx!==team.idx)
