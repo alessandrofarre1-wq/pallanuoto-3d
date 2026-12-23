@@ -15,6 +15,10 @@ export function misuraComandiDiretta(){
     const riga=scelte?.getBoundingClientRect();
     fascia.rigaSchemi=riga?.width?riga:null;
     fascia.testata=testata.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.top>=0&&r.bottom<innerHeight*.32);
+    // v1.59: dove comincia la riga degli schemi anche quando è nascosta. La TV ferma la conosce in anticipo e non si sposta quando compare.
+    const tablet=document.body.classList.contains('touch-tablet'),sotto=scelte?parseFloat(getComputedStyle(scelte).bottom):NaN;
+    fascia.fondoTV=innerHeight-(Number.isFinite(sotto)?sotto:60)-(tablet?52:44);
+    fascia.altoTV=tablet?Math.max(42,...fascia.testata.map(r=>r.bottom+4)):42;
     fascia.rettangoli=elementi.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.top>innerHeight*.28);
   };
   const misure=new ResizeObserver(aggiorna);

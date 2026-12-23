@@ -148,7 +148,9 @@ function copre(r){
   const punti=[[aSchermo(ball.x,ball.y||0.2,ball.z),4]];
   if(ctrl) punti.push([aSchermo(ctrl.x,0.5,ctrl.z),2]);
   for(const s of [1,-1]) for(const dz of [-1.5,0,1.5]) punti.push([aSchermo(s*HL,0.5,dz),1]);
-  const m=18; let peso=0;
+  // A gioco fermo basta non toccarli (v1.59): nella TV ferma la palla sulla fascia lontana sta poco sotto il tabellone e il motivo
+  // del fallo o del controfallo spariva anche quando ci stava senza coprirla.
+  const m=game.state==='stop'?6:18; let peso=0;
   for(const [q,w] of punti) if(q&&q[0]>r.left-m&&q[0]<r.right+m&&q[1]>r.top-m&&q[1]<r.bottom+m){
     const dentro=q[0]>r.left&&q[0]<r.right&&q[1]>r.top&&q[1]<r.bottom;
     peso=Math.max(peso,w+(dentro?8:0));
@@ -182,18 +184,20 @@ export function aggiorna(){
   // riduzione automatica: a gioco in corso, se la palla è vicina alla zona delle notifiche (in alto), la notifica è già
   // compatta: una riga sola, senza dettagli
   const pb=aSchermo(ball.x,ball.y||0.2,ball.z), vicina=game.state==='play'&&pb&&pb[1]<sotto+130;
-  let meglio='', minimo=99, ridotta=vicina;
-  for(const compatta of (vicina?[true]:[false,true])){
-    el.classList.toggle('compatto',compatta);
+  // il controfallo (v1.59) ha una misura in mezzo: riga stretta che tiene il motivo, tolto solo se non c'è posto nemmeno così
+  let meglio='', minimo=99, ridotta=vicina, tieni=false;
+  const misure=[...(vicina?[]:[[false,false]]),...(attuale?.palla?[[true,true]]:[]),[true,false]];
+  for(const [compatta,motivo] of misure){
+    el.classList.toggle('compatto',compatta); el.classList.toggle('motivo',motivo);
     for(const p of ['','dx','sx']){
       metti(p); const c=copre(el.getBoundingClientRect());
-      if(c<minimo){ minimo=c; meglio=p; ridotta=compatta; }
+      if(c<minimo){ minimo=c; meglio=p; ridotta=compatta; tieni=motivo; }
       if(!c) break;
     }
     if(!minimo) break;
   }
   if(meglio!==pos){ pos=meglio; posT=0.8; }
-  el.classList.toggle('compatto',ridotta); metti(pos);
+  el.classList.toggle('compatto',ridotta); el.classList.toggle('motivo',tieni); metti(pos);
 }
 
 // ---------- registro degli eventi ----------

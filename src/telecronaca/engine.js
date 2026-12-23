@@ -114,7 +114,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
         const selectionSettings = !analysis && critical && settings.protectCriticalEvents
-          ? { ...settings, familyCooldownMs: 0 } : settings;
+          ? { ...settings, familyCooldownMs: 0 } : event.highlight ? { ...settings, familyCooldownMs: 0, nameCooldownMs: 7000 } : settings;
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
@@ -132,7 +132,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // La ricezione interna può sfociare subito in un tiro: privilegia la
         // chiamata breve sul centro, già pronta, senza sacrificare la varietà.
         const alCentro = event.type === 'pass' && event.facts.includes('pass.centerReception');
-        if (settings.naturalEditorial && !analysis && !item.pending && (alCentro || event.alternativeTypes.concat(event.type).includes('shot'))) {
+        if (settings.naturalEditorial && !analysis && !item.pending && !event.highlight && (alCentro || event.alternativeTypes.concat(event.type).includes('shot'))) {
           const ready = pool.filter(phrase => {
             if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
             const resolved = resolvePhrase(phrase, event);
@@ -161,6 +161,15 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
           const utterance = item.pending?.utterance || candidateUtterance(event, selected);
+          // Una frase più lunga del tempo che manca all'esito coprirebbe il momento da commentare.
+          if (Number.isFinite(event.maxDurationMs)) {
+            let duration;
+            try { duration = output?.durationMs?.(utterance); } catch { duration = null; }
+            if (Number.isFinite(duration) && duration + Math.max(0, time - event.time) > event.maxDurationMs) {
+              item.pending = null; pool = pool.filter(phrase => phrase.id !== selected.phrase.id);
+              report({ reason: 'highlight-window-too-short', eventId: event.id, phraseId: selected.phrase.id }); continue;
+            }
+          }
           if (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay')) {
             let duration;
             try { duration = output?.durationMs?.(utterance); } catch { duration = null; }
@@ -219,7 +228,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // B resta sullo stesso fatto/catena. Solo l'analisi di principio dopo
           // un passaggio ha una finestra propria, mai il play-by-play del tiro.
           const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
-          if (!item.analysis && utterance.speaker === 'play_by_play'
+          if (!item.analysis && !event.highlight && utterance.speaker === 'play_by_play'
               && !(settings.preferReplayAnalysis && isGoalEvent(event))
               && catalog.some(phrase => phrase.speaker === 'analyst' && [event.type, ...event.alternativeTypes].includes(phrase.event))
               && memory.random() < followChance) {
@@ -251,6 +260,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (reason) { report({ reason, eventId: prepared.id }); return false; }
     seen.set(prepared.id, true);
     if (seen.size > 256) seen.delete(seen.keys().next().value);
+    // Le azioni riviste arrivano una dopo l'altra: la voce finisce la frase e poi commenta l'ultima cosa che si vede.
+    if (prepared.highlight) {
+      queue = queue.filter(item => !item.event.highlight);
+      queue.push({ event: prepared, analysis: false }); sortQueue();
+      if (settings.naturalEditorial) wake();
+      if (settings.autoPump !== false) pump();
+      return true;
+    }
     const active = scheduler.getActive()?.utterance;
     if (settings.naturalEditorial && isUrgentEvent(prepared) && active?.sourceEvent.type === 'pass') {
       scheduler.stop('ordinary-action-interrupt');

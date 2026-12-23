@@ -1,5 +1,7 @@
 import { presentaReplay, registraDirettaReplay } from '../replay-regia.js';
 import { trattieniMondoReplay } from '../replay.js';
+import { highlightsAttivi } from '../highlights.js';
+import { presentaHighlights } from '../highlights-regia.js';
 // ================= RENDER =================
 import * as THREE from 'three';
 import { HL, clamp } from '../costanti.js';
@@ -60,6 +62,10 @@ export function render(dt,now){
   if(trattieniMondoReplay()){
     renderer.info.reset();
     if(presentaReplay(disegnaScena,now)) return;
+  }
+  if(highlightsAttivi()){
+    renderer.info.reset();
+    if(presentaHighlights(disegnaScena)) return;
   }
   const t=now*0.001;
   aggiornaAmbienteAnimato(dt);
@@ -214,7 +220,9 @@ function applicaCamera(dt,arcade,AR){
   mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
 
   const piccolo=Math.min(innerWidth,innerHeight)<520;
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,piccolo,segnale:mostraArbitro});
+  const comandi=fasciaTouch&&(innerHeight<520||document.body.classList.contains('touch-tablet'));
+  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,altezza:innerHeight,
+    ...(comandi&&fasciaTouch.fondoTV>0?{alto:fasciaTouch.altoTV,basso:fasciaTouch.fondoTV}:{})});
 
   // L'utente sceglie la visuale dal menu. Il rigore ha la propria camera fino al rilascio.
   const taglio=vistaArcade!==arcade||ultimaVisuale!==visuale;
@@ -238,11 +246,10 @@ function applicaCamera(dt,arcade,AR){
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
-  if(fasciaTouch&&camera.aspect>1&&(innerHeight<520||document.body.classList.contains('touch-tablet'))&&!arcade&&!game.scattando&&
-      game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&
-      (visuale==='tv'||visuale==='regia')){
-    const peso=visuale==='tv'?1:Math.cos(regiaPartita.angolo)**2;
-    liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,peso);
+  // v1.59: la TV ferma ha già il posto per i comandi nella sua inquadratura; solo la Regia dinamica si adatta alla fascia dei pollici.
+  if(comandi&&camera.aspect>1&&!arcade&&!game.scattando&&
+      game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&visuale==='regia'){
+    liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,Math.cos(regiaPartita.angolo)**2);
   }else spazioTouch.arretra=spazioTouch.abbassa=0;
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }

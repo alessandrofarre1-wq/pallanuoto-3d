@@ -1,4 +1,5 @@
 import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
+import { highlightsInCorso, richiediHighlights, saltaHighlights } from './highlights.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
 // Schermate: home → squadre (passo 1) → impostazioni (passo 2, facoltativo) → partita. A parte: comandi, opzioni, pausa, fine.
 // Dalla home a Italia–Ungheria in campo bastano tre tocchi (PARTITA VELOCE, CONTINUA, GIOCA). Indietro conserva le scelte.
@@ -17,7 +18,7 @@ import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { azzeraScelta, disegnaPanchina } from './panchinaVista.js';
 import { apriRegistro } from './cronaca.js';
-import { kickoff } from './regole.js';
+import { kickoff, menuTempiAttivo } from './regole.js';
 import { allPlayers, ball, fight, game, teams } from './stato.js';
 import { iconaMano } from './mano.js';
 import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
@@ -456,6 +457,7 @@ $('riprendi').onclick=()=>$('goBtn').click();
 $('riprendiTattiche').onclick=()=>$('goBtn').click();
 $('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else $('goBtn').click(); };
 export function togglePause(){
+  if(saltaHighlights()) return;      // v1.59: Pausa durante gli highlights porta avanti, come Salta
   if(game.state==='menu'||game.state==='over') return;
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
   game.prevState=game.state; game.state='paused'; game.motivoPausa=null;
@@ -609,9 +611,11 @@ export function endMatch(){
     // La premiazione deve cominciare davanti al giocatore, dopo il replay. v1.00: anche durante la diretta del gol sulla sirena che
     // precede il replay (2,4 s; prima 1,2 s, finita prima di questo primo controllo). eta>0: la diretta scorre davvero.
     const r=statoReplay();
-    if(trattieniMondoReplay()||(r?.fase==='diretta'&&r.eta>0)){ fineTimer=setTimeout(mostraFine,100); return; }
+    if(trattieniMondoReplay()||highlightsInCorso()||(r?.fase==='diretta'&&r.eta>0)){ fineTimer=setTimeout(mostraFine,100); return; }
     fineTimer=null; if(premiazione) avviaCerimonia(torneoAttivo); else apriMenu('fine');
   };
+  // v1.59: prima della schermata finale il meglio di tutta la partita
+  if(menuTempiAttivo()) richiediHighlights('partita');
   fineTimer=setTimeout(mostraFine,1500);
 }
 function avviaCerimonia(t,dopo='fine'){

@@ -113,7 +113,7 @@ canvas{display:block}
 .cr.t-avviso .ico{width:14px;height:14px;color:var(--h-tenue)}
 .cr.t-conto .tx b{font-size:17px}
 /* riduzione automatica: una riga sola, senza dettagli (quando l'azione è vicina o lo spazio manca) */
-.cr.compatto{padding:3px 10px 3px 8px} .cr.compatto .det,.cr.compatto .chi small,.cr.compatto .esito{display:none} .cr.compatto .tx b{font-size:13px} .cr.compatto .ico{width:16px;height:16px}
+.cr.compatto{padding:3px 10px 3px 8px} .cr.compatto:not(.motivo) .det,.cr.compatto .chi small,.cr.compatto .esito{display:none} .cr.compatto .tx b{font-size:13px} .cr.compatto .ico{width:16px;height:16px}
 /* gol: a gioco fermo, più spettacolare ma ancorato sotto il tabellone */
 .cr.t-gol{padding:7px 16px 7px 11px;border-color:rgba(255,201,60,.55);border-left-width:4px;background:linear-gradient(90deg,rgba(255,201,60,.2),var(--h-bg-forte) 55%)}
 .cr.t-gol .tx b{font-size:26px;letter-spacing:.04em;color:var(--h-oro);text-shadow:0 2px 0 rgba(3,10,22,.6)}
@@ -1293,6 +1293,13 @@ body.replay :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#q
 @media (prefers-reduced-motion:reduce){#replaySigla.vai .replay-sigla-banda{animation:replaySiglaFissa .62s linear both}@keyframes replaySiglaFissa{0%,100%{opacity:0;transform:none}40%,60%{opacity:1;transform:none}}}
 #replaySalta:focus-visible{outline:3px solid var(--r-oro);outline-offset:3px}
 #replaySalta:active{background:#17424c;border-color:var(--r-ciano)}
+/* v1.59: highlights di fine tempo. Badge d'oro, titolo sotto il logo nella sigla e dissolvenza breve fra un'azione e l'altra */
+#replayOverlay[data-serie="highlights"] .replay-badge{background:var(--r-oro);color:#2a1d00}
+.replay-sigla-titolo{display:block;margin-top:14px;text-align:center;color:#fff;font-size:clamp(15px,2.6vw,22px);font-weight:850;letter-spacing:.02em}
+.replay-sigla-titolo:empty{display:none}
+#highlightsStacco{position:fixed;inset:0;z-index:34;background:#04101a;opacity:0;pointer-events:none}
+#highlightsStacco.vai{animation:highlightsStacco .24s linear both}
+@keyframes highlightsStacco{0%,100%{opacity:0}40%,65%{opacity:1}}
 @media (max-height:360px){
   .replay-testa{top:calc(8px + var(--st));left:calc(12px + var(--sl));gap:6px}
   .replay-badge,.replay-score{min-height:27px}.replay-score{gap:8px;padding:0 8px}.replay-score b{font-size:16px}
@@ -1313,7 +1320,7 @@ body.replay :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#q
   #replayOverlay[data-modo="replay"] .replay-marcatore{display:flex;align-items:center;gap:12px;padding:5px 10px}
   #replayOverlay[data-modo="replay"] #replayFirma{flex:none;margin:0;font-size:10px}
   #replayOverlay[data-modo="replay"] #replayFirma::before{display:none}
-  #replayOverlay[data-modo="replay"][data-firma="GOL"] #replayFirma{display:none}
+  #replayOverlay[data-modo="replay"]:not([data-serie])[data-firma="GOL"] #replayFirma{display:none}
 }
 
 /* Il gol sulla sirena precede il risultato finale senza cambiare lo stato della gara. */

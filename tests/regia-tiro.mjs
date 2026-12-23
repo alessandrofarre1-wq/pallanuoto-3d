@@ -37,18 +37,20 @@ try {
     };
     const sinistraGradi=azimut();
     H.ball.x=9;window.__step(420);H.camera.updateMatrixWorld();
-    const destraGradi=azimut(),roll=H.camera.matrixWorld.elements[1];
+    const destraGradi=azimut(),roll=H.camera.matrixWorld.elements[1],ferma=H.camera.position.toArray();
+    // v1.59: davanti alla porta la palla gira sul perimetro e la TV resta ferma
+    let spostata=0;
+    for(const [x,z] of [[7,-5],[10.5,-3],[6,4],[11,2],[9,0]]){ H.ball.x=x;H.ball.z=z;window.__step(60);
+      spostata=Math.max(spostata,Math.hypot(...H.camera.position.toArray().map((v,i)=>v-ferma[i]))); }
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));window.__step(1);
     const e=H.camera.matrixWorld.elements, dot=H.inp.x*e[0]+H.inp.z*e[2];
     window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));window.__step(1);
-    return {sinistraGradi,destraGradi,roll,dot,secondo,tabellone:document.getElementById('hud').getBoundingClientRect().left};
+    return {sinistraGradi,destraGradi,spostata,roll,dot,secondo,tabellone:document.getElementById('hud').getBoundingClientRect().left};
   });
-  // La TV mantiene una lieve diagonale anche vicino alla porta. L'azimut
-  // misura la direzione sul piano dell'acqua indipendentemente dal beccheggio.
+  // Dalla v1.59 la TV guarda dritta verso l'altra sponda da due posizioni ferme, una per porta (prima una lieve diagonale, 2°-5°).
   const {sinistraGradi,destraGradi}=regia;
-  assert.ok(sinistraGradi>=-5&&sinistraGradi<=-2&&destraGradi>=2&&destraGradi<=5,
-    `diagonali TV opposte da 2° a 5°: ${sinistraGradi}° e ${destraGradi}°`);
-  assert.ok(Math.abs(sinistraGradi+destraGradi)<=1,'diagonali simmetriche entro un grado sui due lati');
+  assert.ok(Math.abs(sinistraGradi)<.5&&Math.abs(destraGradi)<.5,`TV dritta su entrambe le porte: ${sinistraGradi}° e ${destraGradi}°`);
+  assert.ok(regia.spostata<.02,`TV ferma mentre la palla gira davanti alla porta: ${regia.spostata} m`);
   assert.ok(Math.abs(regia.roll)<1e-6,'orizzonte stabile');
   assert.ok(regia.dot>.99,'destra del joystick = destra dello schermo');
   assert.ok(Math.abs(regia.secondo-SPEED)<.03,`ritmo unico (SPEED, v1.56) anche con preferenze vecchie: ${regia.secondo}`);

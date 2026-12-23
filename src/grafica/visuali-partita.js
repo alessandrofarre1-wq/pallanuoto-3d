@@ -1,13 +1,12 @@
 import { HL, HW, GW } from '../costanti.js';
 import { effettivi } from '../situazione-numerica.js';
-import { asseTV } from './inquadratura-arbitro.js';
 
 export const preferenzeCamera = { visuale:'tv' };
 
 export function creaRegiaPartita(){
   return {
     modo:null, tempo:-1, direzioneCasa:1, angolo:0, da:0, verso:0, corsa:0, durata:0,
-    latoTV:0, centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
+    latoTV:0, tv:null, misuraTV:null, centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
     quadro:{pos:[0,0,0],look:[0,0,0],fov:40,fase:''}
   };
 }
@@ -15,6 +14,7 @@ export function creaRegiaPartita(){
 const RAD=Math.PI/180;
 const RIENTRO_META=3.3; // metri oltre metà campo: l’attacco ha ripiegato davvero
 const raccordo=(dt,velocita)=>-Math.expm1(-dt*velocita);
+const limita=(v,min,max)=>Math.min(max,Math.max(min,v));
 
 // Distanza minima lungo l'asse ottico che contiene il punto, con margini
 // NDC per calotte, porta e indicatori. Stessa proiezione di PerspectiveCamera.
@@ -93,32 +93,6 @@ function seguiMetaCampo(r,game,ball,fase,dt,nuova){
   r.zonaFrontale=nuova?centro:r.zonaFrontale+Math.max(-13*dt,Math.min(13*dt,passo));
 }
 
-// La TV tiene porta e appoggi nella stessa diagonale dal momento in cui
-// l’attacco ha guadagnato la metà campo. Il passaggio indietro al compagno
-// arretrato appartiene ancora allo stesso attacco, anche durante il volo.
-function centroAttaccoTV(r,game,ball,aspect){
-  const t=game.possTeam;
-  if(!t||game.rimessaLaterale||aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando||game.time-game.possT<1.6){
-    r.latoTV=0;
-    return null;
-  }
-  const profondita=ball.x*t.dir;
-  if(r.latoTV!==t.dir||profondita < -RIENTRO_META)r.latoTV=0;
-  if(!r.latoTV){
-    if(profondita<3.3)return null;
-    const avanzati=t.players.reduce((n,p)=>n+(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=2.6?1:0),0);
-    if(avanzati<3)return null;
-    r.latoTV=t.dir;
-  }
-
-  let arretrato=HL-5;
-  for(const p of t.players){
-    const x=p.x*t.dir;
-    if(!p.isGK&&!p.excluded&&!p.uscendo&&x>=-RIENTRO_META)arretrato=Math.min(arretrato,x);
-  }
-  return t.dir*(HL+arretrato)*.5;
-}
-
 // Al controfallo lontano dal portatore, il passaggio di restituzione collega
 // due azioni contemporanee. La telecamera mantiene il proprio asse su entrambe.
 function includiControfallo(v,rimessa){
@@ -127,55 +101,87 @@ function includiControfallo(v,rimessa){
   includi(v,battitore.x,.05,battitore.z);includi(v,battitore.x,1.35,battitore.z);
 }
 
-function quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale){
-  const rimessa=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale:null;
-  const t=game.possTeam, far=piccolo?1.1:1;
-  let cx,cz=1.9*far;
-  if(rimessa){
-    r.latoTV=0;
-    const punto=rimessa.punto,battitore=rimessa.battitore||punto;
-    cx=(Math.min(ball.x,punto.x,battitore.x)+Math.max(ball.x,punto.x,battitore.x))/2;
-    cz+=(Math.min(ball.z,punto.z,battitore.z)+Math.max(ball.z,punto.z,battitore.z))*.35;
-  }else{
-    cx=centroAttaccoTV(r,game,ball,aspect);
-    if(cx===null)return null;
+// TV FERMA (v1.59, Ale: «La telecamera TV mi sta facendo venire il mal di mare. Si muove decisamente troppo. Secondo me deve avere una
+// vista sola nel momento in cui la squadra arriva davanti alla porta avversaria»). Prima posizione e zoom si ricalcolavano a ogni
+// fotogramma da palla, compagni, segnali dell'arbitro e comandi touch. Adesso le inquadrature sono due, una per porta: larghe abbastanza
+// da tenere insieme porta, perimetro e ali fuori dai comandi. La camera si sposta una volta sola, con calma, quando la palla passa
+// dall'altra parte, senza zoom. Solo una palla molto larga (angolo, rimessa, ala sul bordo) allarga un poco il quadro.
+export const TV_FERMA=Object.freeze({
+  pitch:35.4, fov:36, centro:5.5,          // gradi, gradi, m da metà vasca verso la porta inquadrata
+  lontano:-6.2, vicino:5.35,               // z delle ali che stanno fra tabellone e comandi (m)
+  cambio:2.5,                             // m oltre la metà vasca a cui il quadro passa alla porta dall'altra parte
+  largo:7.4, rientro:5.8,                 // |z| a cui la palla molto larga allarga il quadro, e a cui torna quello normale (m)
+  largoVicino:Object.freeze([-6.1,9.75]), largoLontano:Object.freeze([-9.8,5.4]),      // z tenute in vista in quei due casi
+  molla:2.0, mollaLarga:2.6,              // rapidità dello spostamento (1/s): circa un secondo e mezzo fra una porta e l'altra
+  alto:42                                 // pixel occupati in alto dal tabellone
+});
+// Distanza e punto guardato che portano le due ali esattamente ai margini utili: due equazioni lineari in (cz, d).
+function misuraTV(r,aspect,altezza,alto,basso){
+  const chiave=`${aspect.toFixed(4)}|${altezza}|${alto}|${basso}`;
+  if(r.misuraTV?.chiave===chiave)return r.misuraTV;
+  const T=TV_FERMA,t=Math.tan(T.fov*RAD/2),sin=Math.sin(T.pitch*RAD),cos=Math.cos(T.pitch*RAD);
+  const su=1-2*alto/altezza,giu=1-2*basso/altezza;
+  const riga=(n,y,z)=>[sin-n*t*cos,-n*t,-n*t*(z*cos+y*sin)-y*cos+z*sin];
+  function quadro(lontano,vicino){
+    const [a1,b1,c1]=riga(su,1.35,lontano),[a2,b2,c2]=riga(giu,-.45,vicino),det=a1*b2-a2*b1;
+    let cz=(c1*b2-c2*b1)/det,d=(a1*c2-a2*c1)/det;
+    // Schermi quasi quadrati: si arretra finché porta e metà vasca stanno insieme nel quadro.
+    const minimo=9.6/(t*aspect);
+    if(d<minimo){ d=minimo; cz=(c2-b2*d)/a2; }
+    return {cz,d};
   }
-  const {dx,dy,dz,lookY:cy}=asseTV(cx,far,segnale,37);
-  const orizz=Math.hypot(dx,dz), distanza=Math.hypot(orizz,dy);
-  const q=r.quadro;
-  q.fase=rimessa?'controfallo':'attacco';q.fov=40+2*segnale;
-  const tangente=Math.tan(q.fov*RAD/2);
-  const v={cx,cy,cz,bx:dx/orizz,bz:dz/orizz,sin:dy/distanza,cos:orizz/distanza,
-    perX:1/(tangente*aspect*.91),sopra:1/(tangente*.85),sotto:-1/(tangente*.83),d:distanza};
-  if(rimessa){
-    includiControfallo(v,rimessa);
-  }else{
-    // Base stabile per entrambe le ali. Se un appoggio si allarga oltre il
-    // perimetro ordinario, inquadralo già prima che il portatore lo serva.
-    includi(v,t.dir*(HL+.3),1.35,-GW);
-    includi(v,t.dir*(HL+.3),1.35,GW);
-    includi(v,cx,1.35,-6.2);includi(v,cx,-.5,6.2);
-    for(const p of t.players){
-      if(!p.isGK&&!p.excluded&&!p.uscendo&&p.x*t.dir>=-RIENTRO_META){
-        includi(v,p.x,.15,p.z);includi(v,p.x,1.35,p.z);
-      }
-    }
-    if(ball.state==='flight'&&ball.kind==='pass'&&ball.target)includi(v,ball.target.x,1.35,ball.target.z);
-  }
-  includi(v,ball.x,ball.y,ball.z);
-  q.look[0]=cx;q.look[1]=cy;q.look[2]=cz;
-  q.pos[0]=cx+v.d*v.cos*v.bx;q.pos[1]=cy+v.d*v.sin;q.pos[2]=cz+v.d*v.cos*v.bz;
+  const base=quadro(T.lontano,T.vicino),mezza=base.d*t*aspect;
+  // Senza comandi touch il quadro arriva quasi al fondo dello schermo: per vedere la palla sul bordo serve qualche decimetro in più.
+  return r.misuraTV={chiave,quadri:{0:base,1:quadro(T.largoVicino[0],T.largoVicino[1]+(giu<-.7?.8:0)),'-1':quadro(...T.largoLontano)},mezza,
+    centro:Math.max(T.centro,HL+1.1-mezza*.92)};
+}
+// Molla senza rimbalzo: parte da ferma e arriva da ferma, anche se la meta cambia a metà strada.
+function molla(stato,meta,omega,dt){
+  const x=stato.x-meta,e=Math.exp(-omega*dt),m=stato.v+omega*x;
+  stato.x=meta+(x+m*dt)*e; stato.v=(stato.v-omega*m*dt)*e;
+}
+function larghezzaAzione(game,ball){
+  let z=ball.z;
+  const allarga=p=>{ if(p&&Math.abs(p.z)>Math.abs(z))z=p.z; };
+  if(ball.state==='flight'&&ball.kind==='pass')allarga(ball.target);
+  allarga(game.rimessaLaterale?.battitore);allarga(game.rimessaLaterale?.punto);
+  // Un compagno già largo dalla parte dei comandi si inquadra prima che gli arrivi la palla: spostarsi durante il passaggio era tardi
+  // (alla presa pallone, mano e calotta restavano sotto i tasti) e brusco.
+  const att=game.possTeam;
+  if(att&&ball.x*att.dir>0)for(const p of att.players)if(!p.isGK&&!p.excluded&&!p.uscendo&&p.z>0&&p.x*att.dir>1)allarga(p);
+  return z;
+}
+function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
+  if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.latoTV=0; r.tv=null; return null; }
+  const T=TV_FERMA,M=misuraTV(r,aspect,altezza,alto,basso),z=larghezzaAzione(game,ball);
+  if(nuova||!r.tv){ r.latoTV=0; r.tv={x:{x:0,v:0},z:{x:M.quadri[0].cz,v:0},d:{x:M.quadri[0].d,v:0},largo:0}; }
+  const S=r.tv,prima=!r.latoTV;
+  // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là.
+  const x=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto.x:ball.x;
+  if(Math.abs(x)>T.cambio)r.latoTV=Math.sign(x);
+  if(nuova&&prima)S.x.x=r.latoTV*M.centro;
+  if(Math.abs(z)>T.largo)S.largo=Math.sign(z);
+  else if(Math.abs(z)<T.rientro)S.largo=0;
+  // La palla resta sempre nel quadro: conta solo per un lancio che attraversa la vasca più in fretta dello spostamento.
+  const margine=M.mezza*.86*(1-(ball.z-S.z.x)*Math.cos(T.pitch*RAD)/S.d.x),meta=limita(r.latoTV*M.centro,ball.x-margine,ball.x+margine);
+  molla(S.x,meta,T.molla,dt);
+  S.x.x=limita(S.x.x,ball.x-margine*1.05,ball.x+margine*1.05);
+  molla(S.z,M.quadri[S.largo].cz,T.mollaLarga,dt);molla(S.d,M.quadri[S.largo].d,T.mollaLarga,dt);
+  const cx=S.x.x,cz=S.z.x,d=S.d.x,sin=Math.sin(T.pitch*RAD),cos=Math.cos(T.pitch*RAD),q=r.quadro;
+  q.fase='tv';q.fov=T.fov;
+  q.look[0]=cx;q.look[1]=0;q.look[2]=cz;
+  q.pos[0]=cx;q.pos[1]=d*sin;q.pos[2]=cz+d*cos;
   return q;
 }
 
 // L'unico stato scritto è quello della camera. Le squadre mantengono le
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
-export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,piccolo=false,segnale=0}){
+// altezza, alto e basso: altezza dello schermo e pixel dove finisce il tabellone e cominciano i comandi (solo la TV).
+export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,altezza=390,alto=TV_FERMA.alto,basso=altezza*.87}){
   const nuova=r.modo!==modo||game.time<r.tempo;
   r.tempo=game.time; r.modo=modo;
   if(modo==='tv'){
-    if(nuova)r.latoTV=0;
-    return quadroAttaccoTV(r,game,ball,aspect,piccolo,segnale);
+    return quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova);
   }
   if(modo!=='regia'&&modo!=='porta'&&modo!=='arena')return null;
   if(nuova||game.state==='countdown'||game.state==='menu'||game.state==='stop'&&!game.fermoFallo?.length&&!game.rimessaLaterale)

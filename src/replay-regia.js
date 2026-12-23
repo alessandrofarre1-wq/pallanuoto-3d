@@ -9,12 +9,15 @@ import { aggiornaReplay, indicaAutoreGol, mostraReplay, nascondiReplay, registra
 import { azzeraArchivioReplay, disegnaClipReplay, preparaClipReplay, registraFotogrammaReplay, ripreseReplay, svuotaArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 import { disegnaEsultanza, preparaAltaDefinizione, preparaEsultanza } from './grafica/esultanza-vista.js';
 import { preparaReazionePanchina, disegnaReazionePanchina } from './grafica/panchina-replay.js';
+import { saltaHighlights } from './highlights.js';
+import { azzeraOsservatoreHighlights, depositaGolHighlights, osservaPerHighlights } from './highlights-regia.js';
 
 // secondi tra l'avvio della sigla e lo stacco che copre (a metà animazione la banda copre tutto lo schermo)
 export const SIGLA_REPLAY=0.3;
 const REAZIONE_PANCHINA=1.35;
 let generazione=-1, ultimoCampione=null, corrente=null;
-registraSalto(richiediSaltoReplay);
+// v1.59: lo stesso tasto Salta chiude gli highlights di fine tempo, se sono loro a schermo
+registraSalto(()=>{ if(!saltaHighlights()) richiediSaltoReplay(); });
 
 export function chiudiPresentazioneReplay(){
   if(corrente?.mostrata||document.body.classList.contains('replay')){ nascondiReplay(); resetInput(); }
@@ -51,7 +54,7 @@ function montaRiprese(info){
 
 export function presentaReplay(draw,now){
   if(generazione!==generazioneReplay){
-    azzeraArchivioReplay(); generazione=generazioneReplay; ultimoCampione=null; corrente=null;
+    azzeraArchivioReplay(); azzeraOsservatoreHighlights(); generazione=generazioneReplay; ultimoCampione=null; corrente=null;
     chiudiPresentazioneReplay(); preparaAltaDefinizione();
   }
   if(['menu','paused'].includes(game.state)||document.hidden){
@@ -69,7 +72,7 @@ export function presentaReplay(draw,now){
     const clip=ultimoCampione!==null&&now-ultimoCampione<=120&&preparaClipReplay(s.info);
     corrente={id:s.id,clip,esultanza:null,primoPiano:false,mostrata:false,replay:false,passo:-1,sigle:0};
     resetInput(); mostraReplay(s.info,'gol'); corrente.mostrata=true;
-    if(clip) montaRiprese(s.info);
+    if(clip){ montaRiprese(s.info); depositaGolHighlights(s.info); }
     else impostaDurataReplay(0,0);
     s=statoReplay();
     if(s.fase==='diretta') corrente.esultanza=preparaEsultanza(s.info);
@@ -113,4 +116,5 @@ export function registraDirettaReplay(dt,now,disegnato){
   if(ultimoCampione!==null&&(now-ultimoCampione>120||now<ultimoCampione)) svuotaArchivioReplay();
   ultimoCampione=now;
   registraFotogrammaReplay(dt);
+  osservaPerHighlights();
 }

@@ -10,7 +10,7 @@ import { firmeReplay } from './replay-firme.js';
 
 const BADGE_GOL = { decisivo: 'VANTAGGIO', pareggio: 'PAREGGIO', ampioVantaggio: 'ALLUNGO' };
 let ui = null, visibile = false, salto = null, saltoRichiesto = false, focusPrima = null;
-let avanzamento = -1, ripresa = '', sigla = null;
+let avanzamento = -1, ripresa = '', sigla = null, stacco = null;
 
 function richiediSalto() {
   if (!visibile || saltoRichiesto || !salto) return;
@@ -85,18 +85,22 @@ export function indicaAutoreGol(info, sulPortiere) {
 
 // info: { squadra (marcatore), numero, nome, firma, casa, ospite, punteggio, avversaria }.
 // firma deve essere il gesto registrato sul tiro; in sua assenza compare soltanto GOL.
-// modo: 'replay' (predefinito) o 'gol' (esultanza dal vivo); riprese: [{inizio}] per le tacche della barra.
+// modo: 'replay' (predefinito), 'gol' (esultanza dal vivo) o 'highlights' (v1.59: fascia del replay con badge proprio, l'esito
+// dell'azione in info.esito e le tacche fra un'azione e l'altra); riprese: [{inizio}] per le tacche della barra.
 // Passare da 'gol' a 'replay' non sposta il focus di partenza: resta quello di prima del gol.
 export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   const u = creaUI();
-  const gol = modo === 'gol';
+  const gol = modo === 'gol', serie = modo === 'highlights';
   u.el.dataset.modo = gol ? 'gol' : 'replay';
-  u.el.setAttribute('aria-label', gol ? 'Gol' : 'Replay del gol');
-  u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : 'REPLAY';
+  if (serie) u.el.dataset.serie = 'highlights'; else delete u.el.dataset.serie;
+  u.el.setAttribute('aria-label', gol ? 'Gol' : serie ? 'Highlights' : 'Replay del gol');
+  u.salta.setAttribute('aria-label', serie ? 'Salta gli highlights' : 'Salta il replay');
+  u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : serie ? 'HIGHLIGHTS' : 'REPLAY';
   ripresa = ''; u.Ripresa.textContent = '';
   // Le due tacche storiche rimangono per le tre angolature; una quarta
   // immagine (la panchina) compare solo per il gol che l'ha fatta reagire.
-  if(riprese?.length===4&&u.tacche.length===2){
+  // Gli highlights ne chiedono una fra ogni azione e la successiva.
+  while(riprese?.length-1>u.tacche.length){
     const tacca=u.tacche[0].cloneNode();u.progresso.append(tacca);u.tacche.push(tacca);
   }
   u.tacche.forEach((t, i) => {
@@ -114,7 +118,7 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   u.Nazione.textContent = squadra;
   u.Numero.textContent = info.numero == null || info.numero === '' ? '' : '#' + info.numero;
   indicaAutoreGol(info, false);
-  u.Firma.textContent = firmeReplay.has(firma) ? firma : 'GOL';
+  u.Firma.textContent = serie && info.esito ? info.esito : firmeReplay.has(firma) ? firma : 'GOL';
   u.el.dataset.firma = u.Firma.textContent;
   saltoRichiesto = false;
   visibile = true;
@@ -159,17 +163,32 @@ export function nascondiReplay() {
 
 // v1.00: sigla con il logo, fuori dal dialogo (resta visibile anche quando il replay si chiude). La banda copre tutto lo schermo
 // a metà animazione: chi la chiama SIGLA_REPLAY secondi prima di uno stacco lo nasconde.
-export function siglaReplay() {
+// titolo (v1.59, facoltativo): la scritta sotto il logo all'inizio degli highlights.
+export function siglaReplay(titolo = '') {
   if (!sigla) {
     sigla = document.createElement('div');
     sigla.id = 'replaySigla';
     sigla.setAttribute('aria-hidden', 'true');
-    sigla.innerHTML = `<div class="replay-sigla-banda"><div class="replay-sigla-logo">${LOGO()}</div></div>`;
+    sigla.innerHTML = `<div class="replay-sigla-banda"><div class="replay-sigla-logo">${LOGO()}<b class="replay-sigla-titolo"></b></div></div>`;
     document.body.appendChild(sigla);
   }
+  sigla.querySelector('.replay-sigla-titolo').textContent = titolo;
   sigla.classList.remove('vai');
   void sigla.offsetWidth;
   sigla.classList.add('vai');
+}
+
+// v1.59: breve dissolvenza al nero fra due azioni degli highlights; a metà lo schermo è coperto e la scena può cambiare.
+export function staccoHighlights() {
+  if (!stacco) {
+    stacco = document.createElement('div');
+    stacco.id = 'highlightsStacco';
+    stacco.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(stacco);
+  }
+  stacco.classList.remove('vai');
+  void stacco.offsetWidth;
+  stacco.classList.add('vai');
 }
 
 export function registraSalto(fn) {

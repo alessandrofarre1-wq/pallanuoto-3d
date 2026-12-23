@@ -64,7 +64,16 @@ export function prepareEvent(event, context, now, config, sequence) {
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Azioni riviste a fine tempo (v1.59): il punteggio, la palla e il periodo di adesso non le smentiscono, perché i loro fatti sono
+// fotografati. Una frase non partita vale solo per la sua azione; una già iniziata può finire finché durano gli highlights.
+function staleHighlight(event, current, now, playing) {
+  if (event.context?.matchId != null && current.matchId != null && event.context.matchId !== current.matchId) return 'stale-match';
+  if (current.phase !== 'highlights') return 'stale-highlight';
+  if (playing) return null;
+  return now >= event.expiresAt ? 'expired' : current.highlight?.id !== event.highlight ? 'stale-highlight' : null;
+}
 export function staleReason(event, current, now, config, { playing = false, analysis = false } = {}) {
+  if (event.highlight) return staleHighlight(event, current, now, playing);
   // Il TTL limita l’avvio: una frase già iniziata può concludersi, salvo contesto
   // superato, pausa o interruzione prioritaria. Non si taglia una parola al TTL.
   if (!playing && now >= event.expiresAt) return 'expired';
@@ -116,7 +125,7 @@ export function staleReason(event, current, now, config, { playing = false, anal
   }
   if (event.priority < 75 && before.possession != null && current.possession != null
       && !same(before.possession, current.possession)) return 'stale-possession';
-  if (before.phase === 'live' && ['replay', 'ended'].includes(current.phase)) return 'stale-phase';
+  if (before.phase === 'live' && ['replay', 'ended', 'highlights'].includes(current.phase)) return 'stale-phase';
   return null;
 }
 

@@ -33,9 +33,10 @@ export function snapshotShot(ball){
     goalkeeperTouch:ball.toccoPortiere===true,defenderTouch:ball.toccoDifesa!=null&&ball.toccoPortiere===false,
     shooter:replay?{name:replay.nome||null,code:replay.squadra??null,num:replay.numero??null}:null});
 }
-export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null}){
+// highlight (v1.59): l'azione che si sta rivedendo a fine tempo o a fine partita; la gara è ferma e non è una pausa qualunque.
+export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null,highlight=null}){
   const shootout=game.rigoriFinali;
-  const phase=game.state==='menu'?'menu':game.state==='paused'?'pause':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
+  const phase=game.state==='menu'?'menu':game.state==='paused'?'pause':highlight?'highlights':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
   const team=game.possTeam, holder=ball.holder, inPass=ball.state==='flight'&&ball.kind==='pass';
   const bx=holder?.x??ball.x,bz=holder?.z??ball.z;
   const nearby=team&&Number.isFinite(halfLength)&&Number.isFinite(bx)&&Number.isFinite(bz)?teams.filter(t=>t.idx!==team.idx)
@@ -56,6 +57,7 @@ export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null
       powerPlayGoals:finite(s.superioritaGol),steals:finite(s.palleRubate),interceptions:finite(s.intercetti)})),
     ball:{state:ball.state,kind:ball.kind,freeThrow:!!holder?.freeThrow,holder:snapshotPlayer(ball.holder),shooter:snapshotPlayer(ball.shooter),
       fromShot:!!ball.daTiro,inGoal:!!ball.inRete,shot:snapshotShot(ball)},
+    highlight:highlight?{id:highlight.id}:null,
     replay:replay?{id:replay.id,phase:replay.fase,celebration:!!replay.esultanza,
       remainingMs:Number.isFinite(replay.remainingMs)&&replay.remainingMs>=0?replay.remainingMs:null}:null,
     shootout:shootout?{score:shootout.gol.slice(),attempts:shootout.tentativi.map(t=>({...t})),

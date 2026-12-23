@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
 globalThis.window={};
-const {creaRegiaPartita,inquadraPartita,preferenzeCamera}=await import('../src/grafica/visuali-partita.js');
+const {creaRegiaPartita,inquadraPartita,preferenzeCamera,TV_FERMA}=await import('../src/grafica/visuali-partita.js');
 
 const {liberaFasciaTouch}=await import('../src/grafica/fascia-touch.js');
 const camera=new PerspectiveCamera();
@@ -151,7 +151,10 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   for(const raccolta of [false,true]){
     game.rimessaLaterale.raccolta=raccolta;ball.inUscita=!raccolta;
     for(let i=0;i<80;i++){const ripresa=cam();assert.equal(ripresa.fase,'ripartenza');assert.equal(r.angolo,-Math.PI/2);visibile(ripresa,s,ball.x,.11,ball.z);}
-    assert.equal(inquadraPartita(creaRegiaPartita(),'tv',s),null,'la TV segue il recupero del pallone');
+    // v1.59: la TV ferma scorre di poco verso la palla uscita di lato, che resta nel quadro
+    const lato=creaRegiaPartita();let tv;
+    for(let i=0;i<150;i++)tv=inquadraPartita(lato,'tv',{...s,altezza:h});
+    visibile(tv,s,ball.x,.11,ball.z);
   }
   game.rimessaLaterale=null;game.state='stop';game.timer=1.4;
   for(let i=0;i<75;i++){game.timer-=dt;cam();}
@@ -169,12 +172,12 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
   s.piccolo=true;
   const att=teams[lato===1?0:1];
   game.possTeam=att;
-  const tv=()=>inquadraPartita(r,'tv',s);
+  const tv=()=>inquadraPartita(r,'tv',{...s,altezza:h});
   const ala=att.players[2],appoggio=att.players[6],opposto=att.players[3];
   appoggio.x=-1.05*lato;appoggio.z=.5;
   Object.assign(ball,{x:ala.x,y:.3,z:ala.z,holder:ala});
-  const prima=tv();
-  assert.equal(prima.fase,'attacco');
+  const prima=tv(),posizione=prima.pos.slice();
+  assert.equal(prima.fase,'tv');
   const palo=proietta(prima,s.aspect,lato*12.5,.9,1.5);
   for(const [da,a] of [[ala,appoggio],[appoggio,opposto]]){
     ball.state='flight';ball.kind='pass';ball.target=a;ball.holder=null;
@@ -185,11 +188,12 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
       visibile(q,s,ball.x,ball.y,ball.z);visibile(q,s,a.x,1.35,a.z);
       visibile(q,s,lato*12.5,.9,-1.5);
       const ora=proietta(q,s.aspect,lato*12.5,.9,1.5);
-      assert.ok(Math.abs(ora.x-palo.x)*w/2<3,'palo stabile nei due passaggi');
+      assert.ok(Math.abs(ora.x-palo.x)*w/2<1e-6,'palo immobile nei due passaggi');
+      assert.deepEqual(q.pos,posizione,'una vista sola davanti alla porta');
       assert.ok(Math.abs(proietta(q,s.aspect,-lato*12.5,.9,0).x)>1,'porta opposta fuori quadro');
     }
     Object.assign(ball,{state:'held',holder:a,kind:null,target:null});
-    assert.equal(tv().fase,'attacco');
+    assert.deepEqual(tv().pos,posizione);
   }
   for(const modo of ['porta','regia']){
     const regia=creaRegiaPartita();
@@ -205,12 +209,27 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
     Object.assign(ball,{state:'held',kind:null,target:null,holder:appoggio});
     assert.equal(cameraDiGioco().fase,'attacco');
   }
-  game.possTeam=teams[1-att.idx];game.possT=game.time;assert.equal(tv(),null,'il recupero apre la ripartenza');
-  game.possTeam=att;game.possT=0;ball.x=ala.x;assert.equal(tv().fase,'attacco');
-  ball.x=-4*lato;assert.equal(tv(),null,'la palla rientrata stabilmente nella propria metà riapre il campo');
-  ball.x=8*lato;
-  for(const p of att.players)p.uscendo=p!==ala;
-  assert.equal(tv(),null,'uno scattista solo davanti non chiude il campo sulla ripartenza');
+  // v1.59 (Ale: «mal di mare»): recupero, segnale dell'arbitro, compagni che rientrano e palla che resta in quella metà non muovono
+  // la camera. Si sposta una volta sola quando la palla passa dall'altra parte, senza zoom e senza scatti.
+  game.possTeam=teams[1-att.idx];game.possT=game.time;
+  for(const p of att.players)p.x=-6*lato;
+  for(const [x,z] of [[11.8,0],[9,-4],[6,3],[2,0],[-1,1],[-2.4,-2],[4,5.9]]){
+    Object.assign(ball,{state:'held',kind:null,target:null,holder:null,x:x*lato,z});
+    for(let i=0;i<40;i++){game.time+=dt;assert.deepEqual(tv().pos,posizione,`ferma con la palla a ${x},${z}`);}
+    visibile(tv(),s,ball.x,.3,ball.z);
+  }
+  const quota=posizione[1];
+  let passoMax=0,fotogrammi=0,verso=0;
+  for(let i=0;i<240;i++){
+    ball.x=lato*Math.max(-9,-1-i*.12);ball.z=0;ball.y=.4;            // un lancio di 7 m/s verso l'altra porta
+    const era=r.quadro.pos.slice();game.time+=dt;const q=tv(),dx=q.pos[0]-era[0];
+    visibile(q,s,ball.x,ball.y,ball.z);
+    assert.ok(dx*lato<=1e-9,'lo spostamento non torna mai indietro');
+    assert.ok(Math.abs(q.pos[1]-quota)<1e-9&&q.pos[2]===era[2],'nessuno zoom durante lo spostamento');
+    passoMax=Math.max(passoMax,Math.abs(dx));if(Math.abs(dx)>.004)fotogrammi++;verso+=dx;
+  }
+  assert.ok(Math.abs(r.quadro.pos[0]+posizione[0])<.05,'le due inquadrature sono simmetriche');
+  assert.ok(passoMax<.14&&fotogrammi<200,`spostamento morbido: ${passoMax.toFixed(3)} m per fotogramma, ${fotogrammi} fotogrammi`);
 }
 // Sul touch il bordo utile è quello prima delle chiamate e dei pollici.
 // Misure in pixel CSS, come i DOMRect letti in partita. Includiamo un Safari basso.
@@ -233,10 +252,10 @@ for(const [w,h] of [[844,390],[667,375],[667,320]])for(const lato of [1,-1])for(
   const fascia={larghezza:w,altezza:h,rettangoli,testata};
   function passo(){
     game.time+=dt;
-    const q=inquadraPartita(regia,modo,s);
+    const q=inquadraPartita(regia,modo,{...s,altezza:h,basso:h-104});
     camera.aspect=s.aspect; camera.fov=q.fov;camera.updateProjectionMatrix();
     camera.position.fromArray(q.pos);camera.lookAt(...q.look);
-    liberaFasciaTouch(camera,game,ball,fascia,correzione,dt);
+    if(modo==='regia')liberaFasciaTouch(camera,game,ball,fascia,correzione,dt);
     camera.updateMatrixWorld();
   }
   function schermo(x,y,z){
@@ -256,7 +275,8 @@ for(const [w,h] of [[844,390],[667,375],[667,320]])for(const lato of [1,-1])for(
     const a=schermo(ala.x,.32,ala.z),b=schermo(ala.x+.5,.32,ala.z);
     const metri=Math.hypot(a.x-b.x,a.y-b.y)*2;
     const portaInattiva=schermo(-12.5*lato,.9,0);
-    assert.ok(portaInattiva.x<0||portaInattiva.x>w,'sull’ala resta in campo la sola porta attaccata');
+    // v1.59: con la palla larghissima il quadro si allarga una volta; l'altra porta può sfiorare il bordo, mai entrare nell'azione
+    assert.ok(portaInattiva.x<w*.08||portaInattiva.x>w*.92,`sull’ala l’azione resta sulla porta attaccata: ${portaInattiva.x.toFixed(0)}`);
     const altezzaGiocabile=rettangoli[0].top-testata[0].bottom;
     assert.ok(metri>altezzaGiocabile*.12,`scala dell'ala fra tabellone e schemi: ${metri.toFixed(1)} px/m su ${altezzaGiocabile} px utili`);
   }
@@ -285,7 +305,7 @@ for(const [w,h] of [[844,390],[667,375]])for(const lato of [1,-1]){
     game.time+=dt;
     ball.x=lato*Math.min(9.8,i/24);ball.z=Math.sin(i/50)*2;ball.y=.35;
     if(i===260){game.possTeam=teams[1-squadra.idx];game.possT=game.time;}
-    const quadro=inquadraPartita(regia,'tv',s)??inseguiTV(ball,{portrait:false,piccolo:true,touch:true,
+    const quadro=inquadraPartita(regia,'tv',{...s,altezza:h,basso:h-104})??inseguiTV(ball,{portrait:false,piccolo:true,touch:true,
       scatto:false,apertura:Math.max(0,1-Math.abs(ball.x)/6),segnale:0});
     const k=i===0?1:-Math.expm1(-dt*3);
     precedente.copy(posizione);
@@ -311,15 +331,16 @@ for(const [w,h] of [[844,390],[667,375]])for(const lato of [1,-1]){
 // Fischio sul centro con il portatore ancora sul perimetro: nello stesso
 // quadro si devono leggere il duello e la restituzione, anche al portiere.
 for(const [w,h] of [[844,390],[667,375],[1400,780]]){
-  const s=stato(w/h), regia=creaRegiaPartita();
+  const s=stato(w/h);
   for(const dir of [-1,1])for(const x of [1,5,8])for(const z of [-6.6,6.6]){
     const punto={x:dir*10.6,z:.4}, battitore={x:dir*11.9,z:-.05};
     Object.assign(s.ball,{x:x*dir,y:.53,z});
     s.game.state='stop';
+    const regia=creaRegiaPartita();
     s.game.rimessaLaterale={tipo:'controfallo',punto,battitore,squadra:s.teams[1]};
-    for(const segnale of [0,1]){
-      const q=inquadraPartita(regia,'tv',{...s,piccolo:h<520,segnale});
-      assert.equal(q.fase,'controfallo');
+    {
+      const q=inquadraPartita(regia,'tv',{...s,altezza:h,...(h<520?{basso:h-104}:{})});
+      assert.equal(q.fase,'tv');
       for(const p of [s.ball,punto,battitore])visibile(q,s,p.x,p.y??1.20,p.z);
     }
   }

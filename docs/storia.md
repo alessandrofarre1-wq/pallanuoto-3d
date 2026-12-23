@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.59 — Highlights a fine tempo, visuale TV ferma](versioni/v159-highlights.md).
 - [v1.58 — Scelta delle squadre più ordinata, controfallo discreto](versioni/v158-riquadri-squadre.md).
 - [v1.57 — Partita meno frenetica, tiro e finte sempre rapidi](versioni/v157-ritmo-gesti.md).
 - [v1.56 — Ritmo più veloce, controfallo leggibile, tasti fuori dalla sfocatura di iPhone](versioni/v156-ritmo-controfallo.md).
