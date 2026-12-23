@@ -179,6 +179,11 @@ export function creaPubblico3D(scene,manifest,caricati){
     cambiaReazione(1,p.team.idx,p.x);fino=tempo+1.2;
     return true;
   }
+  // v1.68: la tribuna spinge nel finale punto a punto e saluta il fischio finale (stati come in «evento»). Non copre un gol.
+  function tifo(stato,squadra,origine,durata){
+    if(comuni.uEvento.value===3)return;
+    cambiaReazione(stato,squadra,origine);fino=tempo+durata;
+  }
   function aggiorna(dt){
     tempo+=Math.max(0,dt);comuni.uTempo.value=tempo;
     if(comuni.uEvento.value&&tempo>=fino)cambiaReazione(0,-1,comuni.uOrigine.value);
@@ -296,5 +301,5 @@ export function creaPubblico3D(scene,manifest,caricati){
     datiUltimi={profilo,figuraMaggiorePx,limiteTriangoli:limite,persone:posti.length,visibili:visibili.length,triangoli:totale,chiamate,qualitaRidotta:ridotti,budgetEsclusi:esclusi.length,massimoPixelEscluso:Math.max(0,...esclusi.map(e=>e.px)),viciniSemplificati:visibili.filter(e=>livelli.indexOf(e.desiderato)>=3&&livelli.indexOf(e.nome)<3).length,base:costoBase,livelli:Object.fromEntries(livelli.map(n=>[n,visibili.filter(e=>e.nome===n).length])),massimoPixelRidotto:Math.max(0,...visibili.filter(e=>e.nome!==e.desiderato).map(e=>e.px))};
     if(chiamate+costoBase.chiamate>=100)throw Error('Budget chiamate pubblico superato');
   }
-  return {root,evento,attesa,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};
+  return {root,evento,attesa,tifo,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};
 }

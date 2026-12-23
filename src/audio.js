@@ -61,7 +61,7 @@ const decorativeDestination=()=>decorativeContext===actx&&decorativeBus||actx.de
 // Lo stesso fischio identico ogni volta suona finto: il tono cambia di poco, a giro fisso (niente caso della partita).
 const TONI=[1,.985,1.012,.994,1.02];
 let giroToni=0;
-function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false}={}){
+function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0}={}){
   const r=registrazioni.get(nome);
   if(!r||!puoSuonare())return null;
   try{
@@ -69,9 +69,13 @@ function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false}={}){
     fonte.buffer=r.buffer;
     fonte.playbackRate.value=tono*TONI[giroToni++%TONI.length];
     livello.gain.value=VOLUME[nome]*volume;
+    if(salita){      // la voce della tribuna che cresce invece di partire di colpo
+      const da=actx.currentTime+ritardo;
+      livello.gain.setValueAtTime(0,da); livello.gain.linearRampToValueAtTime(VOLUME[nome]*volume,da+salita);
+    }
     fonte.connect(livello); livello.connect(diretto?actx.destination:decorativeDestination());
     fonte.onended=()=>{ fonte.disconnect(); livello.disconnect(); };
-    fonte.start(actx.currentTime+ritardo,r.inizio);
+    fonte.start(actx.currentTime+ritardo,r.inizio+salta);
     return {fonte,livello};
   }catch{ return null; }
 }
@@ -104,10 +108,10 @@ export function presaPalla(velocita){
 }
 
 // ---- Tribuna ----
-let voci=[];      // reazioni in corso: { fonte, livello, attesa }
-function tribuna(nome,opzioni,attesa=false){
+let voci=[];      // reazioni in corso: { fonte, livello, attesa, onda }
+function tribuna(nome,opzioni,{attesa=false,onda=false}={}){
   const s=suona(nome,opzioni); if(!s)return null;
-  const v={...s,attesa},fine=s.fonte.onended;
+  const v={...s,attesa,onda},fine=s.fonte.onended;
   voci.push(v);
   s.fonte.onended=()=>{ voci=voci.filter(x=>x!==v); fine(); };
   return v;
@@ -116,10 +120,18 @@ function sfuma(v,secondi){
   try{ const t=actx.currentTime; v.livello.gain.setTargetAtTime(0,t,secondi/4); v.fonte.stop(t+secondi); }catch{}
 }
 function fermaTribuna(){ for(const v of voci)sfuma(v,.12); }
-// Il gol: l'esplosione della tribuna, un attimo dopo il fischio. Mai rigiocata nel replay.
-export function boatoGol(){ chiudiAttesaTribuna(); tribuna('esultanza',{ritardo:.12}); }
+// Il gol: l'esplosione della tribuna, un attimo dopo il fischio. Mai rigiocata nel replay. Più forte nel finale punto a punto (v1.68).
+export function boatoGol(volume=1){ chiudiAttesaTribuna(); for(const v of voci)if(v.onda)sfuma(v,.6); tribuna('esultanza',{ritardo:.12,volume}); }
 // Applausi per una parata o la fine del tempo; non si sommano fra loro.
-export function applauso(volume=1){ if(!voci.some(v=>!v.attesa))tribuna('applauso',{volume}); }
+export function applauso(volume=1){ if(!voci.some(v=>!v.attesa&&!v.onda))tribuna('applauso',{volume}); }
 // Palla in area: qualche battimani dal settore vicino, che si spegne appena l'occasione finisce.
-export function apriAttesaTribuna(){ if(!voci.length)tribuna('applauso',{volume:.45},true); }
+export function apriAttesaTribuna(volume=.45){ if(!voci.some(v=>!v.onda))tribuna('applauso',{volume},{attesa:true}); }
 export function chiudiAttesaTribuna(){ for(const v of voci)if(v.attesa)sfuma(v,.25); }
+// Finale punto a punto (v1.68): la stessa registrazione del tifo, più piano e in crescita, a ondate. Al massimo due insieme; ogni
+// ondata comincia da un altro punto della registrazione, così non si riconosce la ripetizione.
+const PARTENZE=[0,1.1,.5,1.6];
+let giroOnde=0;
+export function ondataTribuna(volume){
+  if(voci.filter(v=>v.onda).length>=2)return;
+  tribuna('esultanza',{volume,salita:.7,salta:PARTENZE[giroOnde++%PARTENZE.length]},{onda:true});
+}

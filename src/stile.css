@@ -54,6 +54,18 @@ canvas{display:block}
 #shotclock.urg{background:var(--h-rosso);color:#fff;animation:urg .5s steps(2,jump-none) infinite}
 @keyframes urg{from{background:var(--h-rosso)}to{background:rgba(255,91,95,.45)}}
 
+/* v1.68 finale punto a punto: ultimo minuto con il risultato in bilico. Il cronometro passa in chiaro e più grande, con una riga che
+   si consuma sul bordo; negli ultimi 10 secondi segna i decimi e batte (niente lampeggi) */
+#hud.finale{border-color:rgba(255,255,255,.5)}
+#hud .tempo{transition:background var(--h-anim),color var(--h-anim)}
+#hud.finale .tempo{background:var(--h-testo);color:#0b1d33;border-left-color:var(--h-testo)}
+#hud.finale #period{color:rgba(11,29,51,.7)}
+#hud.finale #clock{font-size:20px;min-width:42px;text-align:center}
+#hud.finale .tempo{position:relative}
+#hud.finale .tempo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#1d4fd6;transform:scaleX(var(--resta,1));transform-origin:left}
+#hud.finale.ultimi #clock{animation:batte .9s ease-out infinite}
+@keyframes batte{0%{transform:scale(1.16)}45%,100%{transform:none}}
+
 /* ---------- espulsioni e superiorità: linguette appese sotto la squadra interessata ---------- */
 #espulsioni{position:fixed;top:calc(44px + var(--st));left:calc(8px + var(--sl));display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(340px,calc(100vw - 240px));z-index:6;pointer-events:none}
 #espulsioni .esp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}
@@ -340,7 +352,7 @@ body.touch #fps b{font-size:12px}
   body.touch #player,body.touch #player.vis{max-width:152px} #player .ruolo{display:none}      /* v0.78: c'è anche il cognome */
 }
 @media (max-height:340px){
-  #hud{height:28px} #hud .sq{padding:0 8px;font-size:12px} #score{font-size:18px;padding:0 9px} #clock{font-size:13px} #shotclock{font-size:17px;min-width:36px}
+  #hud{height:28px} #hud .sq{padding:0 8px;font-size:12px} #score{font-size:18px;padding:0 9px} #clock{font-size:13px} #hud.finale #clock{font-size:17px;min-width:38px} #shotclock{font-size:17px;min-width:36px}
   .cr.t-gol .tx b{font-size:22px}
 }
 

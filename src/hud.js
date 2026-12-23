@@ -4,7 +4,8 @@ import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
-import { aggiorna as aggiornaCronaca } from './cronaca.js';
+import { aggiorna as aggiornaCronaca, annuncia } from './cronaca.js';
+import { FINALE_TESO, finaleTeso } from './finale.js';
 import { ball, ctrl, fight, game, teams } from './stato.js';
 import { iconaMano } from './mano.js';
 import { aggiornaPulsanteCambi } from './panchinaVista.js';
@@ -33,6 +34,19 @@ export function aggiornaTabellone(){
 }
 aggiornaTabellone();
 export function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+// v1.68, finale punto a punto (Ale: «tabellone che lo sottolinea»): nell'ultimo minuto in bilico il cronometro passa in chiaro e più
+// grande, con una riga che si consuma sul bordo; negli ultimi dieci secondi segna anche i decimi, come in vasca.
+let finaleDetto=false;
+function aggiornaFinaleTeso(){
+  const teso=finaleTeso(game,teams), ultimi=teso&&game.clock<=FINALE_TESO.ultimi, el=$('hud');
+  el.classList.toggle('finale',teso); el.classList.toggle('ultimi',ultimi);
+  if(teso) el.style.setProperty('--resta',(Math.max(0,game.clock)/FINALE_TESO.secondi).toFixed(3));
+  if(ultimi) $('clock').textContent=(Math.floor(Math.max(0,game.clock)*10)/10).toFixed(1);
+  if(game.period!==4||game.clock>FINALE_TESO.secondi) finaleDetto=false;
+  else if(teso&&!finaleDetto&&game.state==='play'){
+    finaleDetto=true; annuncia('info','Ultimo minuto',{dettaglio:teams[0].score===teams[1].score?'parità':'un gol di scarto',durata:2.6});
+  }
+}
 export function updateHUD(){
   // L'asse mostrato vale anche quando è la regia a passare dietro la porta.
   document.body.classList.toggle('vista-porta',Math.abs(camera.matrixWorld.elements[0])<.35);
@@ -44,6 +58,7 @@ export function updateHUD(){
   $('period').textContent=serie?'RIG':game.period+'°T';
   $('clock').textContent=serie?serie.gol.join(' – '):fmt(game.clock);
   $('clock').title=serie?'Risultato della serie di rigori':'Tempo rimasto nel periodo';
+  aggiornaFinaleTeso();
   // Durante la serie si conserva il pareggio dei regolamentari e si legge il conto dei rigori accanto a RIG.
   // Cambi e schemi non sono disponibili mentre si stanno eseguendo i tiri finali.
   $('tCambi').style.visibility=serie?'hidden':'';

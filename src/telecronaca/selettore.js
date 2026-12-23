@@ -111,6 +111,13 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     const share = config.naturalEditorial && event.type === 'pass' ? config.passNameShare ?? config.nameShare ?? 0.4 : config.nameShare ?? 0.4;
     return names.length && general.length ? memory.random() < share ? names : general : candidates;
   }
+  // v1.68: nell'ultimo minuto in bilico vengono prima le registrazioni nate per il finale stretto («Niente pareggio su questo tiro
+  // nel finale»), che la curazione tiene di riserva perché in una partita normale sono troppo cariche.
+  function preferTightFinish(candidates) {
+    if (!event.context?.tightFinish) return candidates;
+    const late = candidates.filter(candidate => candidate.phrase.requiredFacts?.includes('late_game'));
+    return late.length ? late : candidates;
+  }
   function preferEditorialValue(candidates) {
     const value = candidate => Number.isFinite(candidate.phrase.editorialValue) ? candidate.phrase.editorialValue : 0;
     const bestValue = Math.max(...candidates.map(value));
@@ -127,7 +134,7 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     const nearGoal = pool.some(candidate => candidate.phrase.event === 'pass'
       && candidate.phrase.requiredFacts?.some(fact => ['pass.centerReception', 'pass.returnedOutside'].includes(fact)));
     if (!nearGoal) pool = chooseNames(pool);
-    if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(pool);
+    if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(preferTightFinish(pool));
     const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));
     if (preferredPasses.length) pool = preferredPasses;
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialValue(pool);

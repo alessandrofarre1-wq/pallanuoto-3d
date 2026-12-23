@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.68 — Finale punto a punto](versioni/v168-finale.md).
 - [v1.67 — Pagelle e migliore in acqua](versioni/v167-pagelle.md).
 - [v1.66 — Suoni veri, via quelli finti](versioni/v166-suoni.md).
 - [v1.65 — Schemi a uomini pari che liberano davvero un compagno](versioni/v165-schemi.md).

@@ -8,15 +8,32 @@ import {atlanteCostumi} from './costumi.js';
 import {comparsePerReplay} from '../panchina.js';
 import {osservaReplay} from '../replay.js';
 import {ascoltatori} from '../cronaca.js';
-import {applauso,apriAttesaTribuna,chiudiAttesaTribuna} from '../audio.js';
+import {applauso,apriAttesaTribuna,chiudiAttesaTribuna,ondataTribuna} from '../audio.js';
+import {FINALE_TESO,creaTifoFinale} from '../finale.js';
 import {creaAttesaTribuna} from '../attesa-tribuna.js';
 import {ball,game,teams} from '../stato.js';
 let folla=null,arbitro=null,panchine=null;
 export let ambientePronto=false;
 const osservaAttesa=creaAttesaTribuna(p=>{
-  if(folla.attesa(p))apriAttesaTribuna();
+  if(folla.attesa(p)||p&&tifo.acceso())apriAttesaTribuna(tifo.acceso()?.9:.45);
   else chiudiAttesaTribuna();
 });
+// v1.68: nell'ultimo minuto in bilico la tribuna spinge a ondate, sempre più forte
+// (battimani e pugni alzati di chi attacca; negli ultimi secondi tutti, anche con le braccia al cielo)
+const tifo=creaTifoFinale((forza,squadra,ultimi)=>{
+  ondataTribuna(forza);
+  if(ultimi)folla.tifo(4,-1,ball.x,3.4); else folla.tifo(2,squadra?.idx??-1,ball.x,2.6);
+});
+// Il fischio finale: applausi per tutti, e un boato se la partita era in bilico fino in fondo. Prima finiva nel silenzio.
+let eraFinita=false;
+function fischioFinale(){
+  const finita=game.state==='over', appena=finita&&!eraFinita; eraFinita=finita;
+  if(!appena)return;
+  const serie=game.rigoriFinali, scarto=teams[0].score-teams[1].score, vince=serie?.vincitore??(scarto>0?0:scarto<0?1:-1);
+  const teso=!!serie||Math.abs(scarto)<=FINALE_TESO.scarto;
+  applauso(1); if(teso)ondataTribuna(1);
+  folla.tifo(teso&&vince>=0?3:2,vince,0,teso?5:3);
+}
 export async function preparaAmbienteAnimato(scene,semiVascaZ){
   const base=import.meta.env.BASE_URL+'modelli/';
   const [dati,gltf,refOriginale,atleta]=await Promise.all([
@@ -39,7 +56,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
   ascoltatori.push((tipo,testo,n)=>{
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
-    if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'?1:.75);      // v1.66: applausi veri
+    if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'||tifo.acceso()?1:.75);      // v1.66: applausi veri
     folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)chiudiAttesaTribuna();});
@@ -49,6 +66,7 @@ export function aggiornaAmbienteAnimato(dt){
   if(!ambientePronto)return;
   osservaAttesa(game,ball);
   if(game.state==='paused')return;
+  fischioFinale();tifo.osserva(game,teams);
   panchine?.aggiorna(dt);folla.aggiorna(dt);arbitro.aggiorna(dt,{game,ball,teams});
 }
 export function diagnosiAmbiente(){return {pronto:ambientePronto,folla:folla?.diagnosi(),arbitro:arbitro?.diagnosi(),panchina:panchine?.diagnosi()};}

@@ -130,5 +130,11 @@ Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia
 - `src/audio.js` suona nove file di `public/audio/effetti` (MP3 mono, picco -3 dB, 120 KB in tutto; fonti e licenze in `LICENZA.txt`). Niente suoni costruiti: se un file manca c’è silenzio. Si caricano al tocco di Gioca, una volta sola.
 - Fischietto: corto sotto 0,3 s (riprese), normale (fallo), lungo da 0,5 s (gol, espulsione, inizio); controfallo corto più normale. Tromba (`sirena`) allo scadere dell’azione e a fine tempo. Fischi e tromba non si abbassano durante le voci.
 - Palla: `urtoAcqua`, `urtoPortiere`, `urtoLegno`, `presaPalla`, dal contatto vero; la velocità decide il volume. Tono leggermente diverso a ogni colpo, a giro fisso, senza il caso della partita.
-- Tribuna: boato sul gol, applausi per parata e fine tempo, qualche battimani con la palla in area; una reazione alla volta.
+- Tribuna: boato sul gol, applausi per parata e fine tempo, qualche battimani con la palla in area; una reazione alla volta. Dalla v1.68 applausi anche al fischio finale, con un boato se la partita era in bilico.
+- Finale punto a punto (v1.68, `creaTifoFinale`, `TIFO_FINALE`, `ondataTribuna`): la registrazione del tifo a ondate, a ogni nuovo attacco e almeno ogni 8 s (3 s negli ultimi 10), forza da 0,35 a 0,85, in crescita di 0,7 s, al massimo due insieme; si spengono al gol. `sonda-suoni.mjs --finale=60 --mix=file.mp3` le fa ascoltare.
 - I volumi stanno in `VOLUME`. `node strumenti/sonda-suoni.mjs --mix=file.mp3` conta i suoni di una partita e ne ricostruisce la colonna sonora. Un suono nuovo entra solo se è una registrazione con licenza libera annotata.
+
+## Finale punto a punto (v1.68)
+
+- `tightFinish` nel contesto (`finaleTeso`): ultimo minuto, squadre pari o a un gol. `regiaDelMomento` accorcia le pause (metà), alza il tetto al minuto (per 1,4) e le attese fra passaggi (0,65) rispetto alla frequenza scelta nelle Opzioni.
+- `preferTightFinish` (`selettore.js`): fra le frasi del telecronista vengono prima quelle con il fatto `late_game`, che la curazione v1.24 tiene di riserva. Le guardie sui fatti restano: «Niente pareggio su questo tiro» esce solo se il portiere è avanti di uno.

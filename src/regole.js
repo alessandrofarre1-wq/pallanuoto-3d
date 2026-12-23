@@ -12,6 +12,7 @@ import { annullaCambio } from './panchina.js';
 import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
 import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout, segna } from './statistiche.js';
 import { boatoGol, fischioControfallo, whistle } from './audio.js';
+import { golDaFinale } from './finale.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
@@ -559,7 +560,7 @@ export function goalScored(t){
     annuncia('ripresa','Ripresa dal centro',{squadra:conceding,registro:false});
     deadBall(1.2,null);
   });
-  segnalaGolReplay(replayGol,game.after); boatoGol();
+  segnalaGolReplay(replayGol,game.after); boatoGol(golDaFinale(game,t,conceding)?1.3:1);
 }
 export function goalThrow(defTeam,text){
   confermaParata();
