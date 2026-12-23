@@ -42,6 +42,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   contro 6, quando è stanco e nell'ultimo minuto e mezzo pari o sotto di un gol appena ripresa la palla.
 - Arbitro: espulsioni dalla lotta al centro (crescono con l'azione; quota misurata nella sezione Stato), contrasto a tre livelli, sfondamento, vantaggio
   in controfuga, simulazione e interferenza sul tiro libero. Il semplice anticipo battuto al centroboa non è un fallo.
+  Fallo tattico v1.74 (World Aquatics 2026, art. 10.1.5: un fallo fatto solo per fermare l'attacco è espulsione; `FALLO_TATTICO` e
+  `contropiedeAperto` in `regole.js`, prova `npm run manuale-controfuga`): in ripartenza, con al massimo un difensore davanti a chi porta
+  palla e a più di 6,5 m dalla porta, il fallo da dietro è espulsione 8 volte su 10, di lato 5, di fronte 2 (di più o di meno secondo
+  Disciplina e arbitro). Stesso metro per il computer e per il terzo tocco di CONTRASTA; prima chi giocava se la cavava quasi sempre.
   Allontanamento in dorso v1.28 (Ale: «si gira a stile per allontanarsi ... un giocatore vero si allontanerebbe utilizzando il dorso
   seduto anche perché non deve staccare gli occhi dalla palla»): chi ha fatto fallo arretra sempre con la bicicletta guardando la palla
   (`targetDopoFallo` con `indietro`, `muoviVerso`), anche se marcava chi ha la palla: prima quella regola lo faceva girare a stile

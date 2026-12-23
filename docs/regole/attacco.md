@@ -22,7 +22,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   cambio volante: riceve solo a 8,5 m dalla porta, anche nei passaggi degli schemi (`sostitutoLontano`).
   Portatore bloccato (`SBLOCCO`, `sbloccaPortatore` in `ia.js`): dopo 1,2 s senza passaggi nuota verso il perimetro (mai dentro i
   2,3 m) e chiama il compagno più vicino, che gli va incontro a 2,8 m (`appoggioChiesto`); dopo 2,8 s tira se è entro 8 m, libero e
-  con la linea, altrimenti passa con rischio fino a 0,42; l'attesa degli schemi automatici (P, entrata) dura al massimo 2,2 s.
+  con la linea, altrimenti passa con rischio fino a 0,42 (dalla v1.74 anche chi si è
+  battuto da solo il tiro libero, che non può tirare: prima restava chiuso fino a 7,6 s); l'attesa degli schemi automatici (P, entrata) dura al massimo 2,2 s.
   Trattenuto (contrastato di continuo, difensore entro 1,35 m) per 1,5 s: lascia la palla e si prende il fallo (`cercaFallo`, non
   in controfuga, in superiorità né negli ultimi 4,5 s dell'azione, dove decide il tiro di fine azione). Centroboa fronte porta contrastato: scarica dopo 0,7 s (`boaFrontePorta`, `boaHold`). Sotto
   porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
@@ -131,6 +132,16 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   (decisione v0.58). Sonda: coppie di compagni sotto i 2 m 0,99 → 0,54 per istante. v1.11 (prova `npm run attacco`): oltre 12 m dalla
   porta chi porta palla resta ad almeno 2,4 m di lato dal compagno che gli nuota davanti entro 6 m (`contropiedePortatore`), e chi gli
   sta davanti nella sua corsia entro 3,5 m scatta per lasciargli spazio, anche senza vantaggio sul difensore (`scattoUtile`).
+- Partenza al centro v1.74 (manuale FIN, capitolo sulla controfuga; `CONTROFUGA` in `taratura.js`, prova `npm run manuale-controfuga`, sonda
+  `strumenti/sonda-controfuga.mjs`): al recupero, se chi marcava il centroboa avversario è già davanti a lui di almeno 0,3 m verso la
+  porta da attaccare, prende il posto del 3, passa davanti agli altri nel corridoio centrale e scatta (`marcatoreCheApre`,
+  `varcoCentrale`). Finché il centroboa resta dietro (0,4 m) è superiorità (`apreAlCentro`), dovunque sia la palla. Il portiere apre di
+  lato, al più libero che si è allargato (`primaApertura`). Chi parte al centro nuota senza palla: la riceve a 8,5 m dalla porta, o prima
+  solo se il centroboa si è staccato di 1,6 m (`aperturaNonPronta`, `serviApertura`), perché con la palla si nuota più piano. Con la
+  superiorità 2, 3 e 4 fanno la seconda linea a 4,7 m, 1, 6 e 5 restano la prima. La prima linea non si ferma dietro al difensore: gli
+  passa a fianco dalla parte del suo posto; se lui rientra più veloce di 1,5 m/s gli nuota dietro. Chi porta palla con il difensore solo
+  alle spalle va avanti, non la ridà indietro (`soloInseguito`). Sul tiro di una ripartenza rientrano tutti tranne chi ha tirato e i due
+  sulla respinta. Le transizioni di Ale (v1.16) restano.
 - Ripartenza sugli schemi di apertura v1.14 (spunto K, Ale 8/12: «in ripartenza i giocatori dovrebbero seguire gli schemi di apertura e
   dovrebbero essere meno di intralcio tra di loro»; sonda `strumenti/sonda-ripartenza-partite.mjs`, disegni dall'alto
   `strumenti/traccia-ripartenze.mjs`, prova `npm run attacco`): lo schema d'apertura resta anche con un cambio volante in corso (chi esce

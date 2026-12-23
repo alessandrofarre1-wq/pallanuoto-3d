@@ -5,7 +5,9 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Nella [v1.73](docs/versioni/v173-manuale-boa.md) comincia lo studio a sezioni dei due manuali di Ale, FIN «Dentro la pallanuoto» e fondamentali di Majoni ([confronto](docs/riferimenti/manuali-fin-e-majoni.md)). Prima sezione: in pressing chi marca il centroboa si stacca, gli gira intorno, sta davanti il 66% del tempo (era 57) e lo spinge verso i 2 metri, ma resta addosso mentre un altro entra; il centroboa aspetta di spalle alla porta e gli esterni portano la palla dal lato che apre. Corretto un blocco: dopo un fallo in attacco il gioco poteva restare fermo per sempre. Restano controfuga, zone 1-4, palla rubata a fianco, gesti (`POSIZIONE_BOA`, `anticipoTarget`, `latoAperto`, `npm run manuale-boa`, `strumenti/sonda-manuale.mjs`).
+Nella [v1.74](docs/versioni/v174-controfuga.md) la controfuga segue il manuale FIN con le regole 2026 (Ale: «non andare in contrasto con le regole del gioco del 2026»). Al recupero chi marcava il centroboa, se gli è davanti, parte per primo al centro e riceve davanti alla porta con lui alle spalle; con la superiorità 2, 3 e 4 fanno la seconda linea a 4,7 m; la prima linea passa a fianco del difensore; sul tiro rientra chi non serve. Il terzo tocco di CONTRASTA che ferma una ripartenza è fallo tattico, quasi sempre espulsione da dietro, come per il computer. Dai manuali si prendono movimenti, mai regole ([tabella](docs/riferimenti/manuali-fin-e-majoni.md)). Restano zone 1-4, palla rubata a fianco, gesti (`CONTROFUGA`, `apreAlCentro`, `contropiedeAperto`, `npm run manuale-controfuga`, `strumenti/sonda-controfuga.mjs`).
+
+Nella [v1.73](docs/versioni/v173-manuale-boa.md) comincia lo studio a sezioni dei due manuali di Ale, FIN «Dentro la pallanuoto» e fondamentali di Majoni ([confronto](docs/riferimenti/manuali-fin-e-majoni.md)). Prima sezione: in pressing chi marca il centroboa si stacca, gli gira intorno, sta davanti il 66% del tempo (era 57) e lo spinge verso i 2 metri, ma resta addosso mentre un altro entra; il centroboa aspetta di spalle alla porta e gli esterni portano la palla dal lato che apre. Corretto un blocco: dopo un fallo in attacco il gioco poteva restare fermo per sempre (`POSIZIONE_BOA`, `anticipoTarget`, `latoAperto`, `npm run manuale-boa`, `strumenti/sonda-manuale.mjs`).
 
 Nella [v1.72](docs/versioni/v172-altre-sfide.md) le sfide del Training center sono quindici. Nove nuove: Tiro al volo, Palombella, Alza e tira, Beduina e sciarpa, Contrasto (tecnica); Uomo in meno, Rientro in difesa, Schemi, Palla alla boa (tattica). Il gol con il gesto chiesto vale 2, senza 1. Manca quella contro la zona a M, che aspetta la spiegazione di Ale. In partita TIRO toccato subito dopo PASSA vale come tiro al volo di chi riceve (`voloDopoPassa` in `controllo.js`, `npm run sfide`).
 
@@ -180,7 +182,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
   senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 m, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
-  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
+  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; partenza al centro di chi marcava la boa e seconda linea a 4,7 m (v1.74, `CONTROFUGA`); lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
   muovono (`UOMO_SCHEMI`); entrate; schemi a tappe con incrocio (v1.65: A, B, C, U, T, I, G, V; `TAPPE_SCHEMI`) e blocco P, uno alla volta, gli
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
@@ -200,7 +202,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   fuori dall’acqua fra la linea di porta e la metà vasca secondo l’azione (v1.50); rigore dai 5 m; tiro libero;
   time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
   dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa a chi l’ha subito o al portiere; alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
-  ostacola; arbitro in `taratura.js`. Superiorità contata sugli effettivi.
+  ostacola; fallo tattico in ripartenza = espulsione anche per chi gioca (v1.74); arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di

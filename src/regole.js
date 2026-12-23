@@ -651,6 +651,10 @@ export function contrasto(d,c){
 // falli tattici o interventi irruenti (moltiplicatori ESPULSIONI in taratura.js, tarati sui Mondiali 2025).
 // Regole d'arbitraggio aggiunte nella v0.45 (manuale arbitri FINA 2019-21): fallo su chi palleggia e interferenza sul tiro libero
 // (ARBITRI in taratura.js).
+// FALLO TATTICO (v1.74, World Aquatics 2026 art. 10.1.5): un fallo fatto solo per fermare un'azione d'attacco è espulsione. Vale nella
+// ripartenza, quando davanti a chi porta palla resta al massimo un difensore; lo stesso metro per il computer e per chi gioca.
+const FALLO_TATTICO={ dietro:0.8, lato:0.5, davanti:0.2 };
+export const contropiedeAperto=c=>game.time-(game.possT||0)<11&&difensoriDavanti(c)<=1&&Math.abs(goalX(c.team)-c.x)>6.5;
 export function tackle(d,c,o){
   o=o||{};
   if(d.tackleCD>0||d.excluded||game.time<d.stunUntil) return false;
@@ -660,7 +664,9 @@ export function tackle(d,c,o){
   const lato=latoContrasto(d,c), palla=pallaEsposta(c), gol=probabileGol(d,c);
   // Disciplina: chi ne ha poca sbaglia più spesso il contrasto e commette più falli gravi
   const fDis=1.5-(pesata(d.s.dis)-40)/59, sev=fDis*ARBITRO;
+  const tattico=o.origine==='fuga'||!!o.fallo&&o.origine!=='centro'&&contropiedeAperto(c);
   const grave=()=>{ if(gol&&rnd()<(lato==='dietro'?RIGORI.dietro:RIGORI.altri)){ penalty(d,c); return 'rigore'; }
+    if(tattico){ if(rnd()<FALLO_TATTICO[lato]*sev){ exclude(d,c,undefined,'fuga'); return 'espulsione'; } return null; }
     // chi palleggia NON tiene la palla (WP 22.8, manuale arbitri FINA): chi lo ferma con un fallo viene espulso, soprattutto in controfuga
     if(palla==='palleggio'&&rnd()<ARBITRI.palleggio*sev){ exclude(d,c,'fallo su chi palleggia',azioneAperta()?.tipo==='controfuga'?'fuga':o.origine); return 'espulsione'; }
     if(rnd()<(lato==='dietro'?0.55:lato==='lato'?0.24:0.12)*(palla==='alzata'?1.3:1)*(press?1:0.85)*sev*ESPULSIONI.contrasto){ exclude(d,c,undefined,o.origine); return 'espulsione'; }
@@ -669,7 +675,7 @@ export function tackle(d,c,o){
     // fallo voluto: ferma il gioco; da dietro o su chi è in posizione di tiro si rischia l'espulsione (o il rigore)
     const inTiro=Math.abs(ownGoalX(d.team)-c.x)<7.5&&palla==='alzata';
     if(gol&&rnd()<RIGORI.voluto){ penalty(d,c); return 'rigore'; }
-    if(rnd()<(o.origine==='fuga'?(lato==='dietro'?0.8:lato==='lato'?0.5:0.2):(lato==='dietro'?0.42:inTiro?0.36:0.07))*sev){ exclude(d,c,undefined,o.origine); return 'espulsione'; }      // in controfuga il fallo per fermare l'azione è quasi sempre espulsione
+    if(rnd()<(tattico?FALLO_TATTICO[lato]:(lato==='dietro'?0.42:inTiro?0.36:0.07))*sev){ exclude(d,c,undefined,o.origine); return 'espulsione'; }      // in controfuga il fallo per fermare l'azione è quasi sempre espulsione (FALLO_TATTICO)
     foul(d,c); return 'fallo';
   }
   // Difesa del difensore contro la capacità dell'attaccante di proteggere palla (Forza e Passaggio)

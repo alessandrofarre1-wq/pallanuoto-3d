@@ -12,7 +12,7 @@ import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
 import { FINTA_MOVIMENTO, cadenzaFinta } from './finta-movimento.js';
 import { ALZATA, GESTO, clamp, dist, gauss, rnd } from './costanti.js';
-import { contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
+import { aperturaNonPronta, contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
 import { faseUomo } from './uomo-in-piu.js';
 import { difensoreCentro, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
@@ -314,6 +314,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
   const senzaTre=!sup&&!assistita&&(!p.team.human||game.autoplay)&&other(p.team).defPlay===3&&!p.team.contro&&game.shot<ZONA_EMME.scarico&&game.clock>game.shot?uomoAlTre(p.team):null;
   for(const m of p.team.players){
     if(m===p||m===escludi||m===senzaTre||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
+    if(!assistita&&aperturaNonPronta(p,m)) continue;      // v1.74: chi apre al centro nuota senza palla finché non è davanti alla porta o staccato
     if(sostitutoLontano(m)) continue;      // v0.82: il sostituto appena entrato da metà campo riceve quando arriva in attacco
     const d=dist(p,m); if(d<1.2) continue;
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);

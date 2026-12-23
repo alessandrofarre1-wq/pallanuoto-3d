@@ -19,7 +19,7 @@ import { paloCoperto } from './muro.js';
 import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, CONTROFUGA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -335,8 +335,20 @@ export function contropiede(t){
   const fine=game.possTeam!==t?'persa':game.time>c.fino?'tempo':manUp(t)?'superiorita':(ordinata?Math.hypot(goalX(t)-ball.x,ball.z)<TRANSIZIONE.finePalla:bd<5.5)?'palla':
     ordinata&&schierata(t)?'schierata':null;
   if(fine){ c.fineMotivo=fine; t.contro=null; return null; }
-  if(!c.ordinati){ c.ordinati=true; assegnaPostiRipartenza(t); }
+  if(!c.ordinati){ c.ordinati=true; const apre=c.schema?marcatoreCheApre(t):null; if(assegnaPostiRipartenza(t,apre)&&apre){ c.schema='centrale'; t.apre={p:apre,boa:uomoDi(apre),possT:game.possT}; } }
   return c;
+}
+// APERTURA CENTRALE (v1.74, CONTROFUGA in taratura.js): al recupero, chi marcava il centroboa avversario ed è già davanti a lui verso la porta
+// da attaccare parte per primo al centro. Il centroboa saltato dà il 6 contro 5.
+function marcatoreCheApre(t){
+  const gx=goalX(t), o=other(t), boa=centroAttacco(o); if(!boa||boa.isGK||boa.excluded||o.players.some(q=>q.excluded)) return null;
+  const m=t.players.find(q=>!q.isGK&&!q.excluded&&!q.uscendo&&uomoDi(q)===boa);
+  return m&&m!==centroAttacco(t)&&m.stamina>CONTROFUGA.energia&&Math.abs(gx-boa.x)-Math.abs(gx-m.x)>=CONTROFUGA.apre?m:null;
+}
+// chi ha aperto al centro in questo possesso, finché il centroboa saltato resta alle sue spalle; null se l'ha ripreso
+function apreAlCentro(t){
+  const a=t.apre; if(!a||a.possT!==game.possT||game.time-game.possT>CONTROFUGA.eta||a.p.excluded||a.p.uscendo||a.boa.excluded) return null;
+  const gx=goalX(t); return Math.hypot(gx-a.boa.x,a.boa.z)-Math.hypot(gx-a.p.x,a.p.z)>=CONTROFUGA.battuto?a:null;
 }
 function apertura(t,c){ return !!c.schema&&!t.players.some(q=>q.excluded)&&!inSuperiorita(t,c); }
 function schierata(t){
@@ -352,13 +364,15 @@ const LINEA_POSTO=Object.freeze({1:0,5:0,2:1,4:1,3:2});
 function corsiaPosto(n){ const T=TRANSIZIONE; return n===1?T.corsiaAla:n===5?-T.corsiaAla:n===2?T.corsiaMezzo:n===4?-T.corsiaMezzo:0; }
 // v1.14 (K): anche con un cambio volante in corso (chi esce tiene il suo posto, chi entra lo prende); prima l'assegnazione saltava e
 // ognuno tornava al posto dell'azione precedente, attraversando la vasca
-export function assegnaPostiRipartenza(t){
+export function assegnaPostiRipartenza(t,punto=null){
   if(postoCentro(t)!==1||t.players.some(q=>q.excluded)||other(t).players.some(q=>q.excluded)) return false;
   const T=TRANSIZIONE, gx=goalX(t), k=[2,3,4,5,6], atl=k.map(i=>occupanteAttacco(t,i));
   if(atl.some(a=>!a||a.isGK)) return false;
   const dm=atl.reduce((s,a)=>s+Math.abs(gx-a.x),0)/atl.length;
+  // v1.74: con l'apertura al centro va in prima linea chi è già più avanti (la «seconda apertura» del manuale), chi parte dal fondo fa la seconda
+  const linea=punto?CONTROFUGA.lineaPeso:T.lineaPeso, vicini=punto?CONTROFUGA.incrocioD:T.incrocioD;
   const costo=(a,i)=>{ const n=numeroPosizione(i), za=a.z*t.dir, da=Math.abs(gx-a.x);
-    return Math.abs(za-corsiaPosto(n))+T.lineaPeso*(LINEA_POSTO[n]-1)*(dm-da)-(a.mano==='S'&&corsiaPosto(n)>0?T.mancino:0)-(occupanteAttacco(t,i)===a?T.resta:0); };
+    return Math.abs(za-corsiaPosto(n))+linea*(LINEA_POSTO[n]-1)*(dm-da)-(a.mano==='S'&&corsiaPosto(n)>0?T.mancino:0)-(occupanteAttacco(t,i)===a?T.resta:0)+(punto&&(i===6)!==(a===punto)?99:0); };
   // v1.14 (K): chi andrebbe nella corsia dall'altra parte di un compagno che nuota alla sua altezza (entro «incrocioD» m) costa
   // «incrocio»: con le corsie prese subito (contropiedeTarget, TRANSIZIONE.anticipo) i due si tagliavano la strada
   const lato=a=>a.z*t.dir, dd=a=>Math.abs(gx-a.x), corsie=k.map(i=>corsiaPosto(numeroPosizione(i)));
@@ -366,7 +380,7 @@ export function assegnaPostiRipartenza(t){
   const prova=(resto,scelti)=>{
     if(!resto.length){ let c=0; for(let j=0;j<k.length;j++) c+=costo(scelti[j],k[j]);
       for(let j=0;j<k.length;j++) for(let l=j+1;l<k.length;l++){ const a=scelti[j], b=scelti[l];
-        if((lato(a)-lato(b))*(corsie[j]-corsie[l])<0&&Math.abs(dd(a)-dd(b))<T.incrocioD) c+=T.incrocio; }
+        if((lato(a)-lato(b))*(corsie[j]-corsie[l])<0&&Math.abs(dd(a)-dd(b))<vicini) c+=T.incrocio; }
       if(c<bc){ bc=c; best=scelti; } return; }
     for(let j=0;j<resto.length;j++) prova([...resto.slice(0,j),...resto.slice(j+1)],[...scelti,resto[j]]);
   };
@@ -397,6 +411,7 @@ export const POS_I=Object.freeze({1:2,2:4,3:6,4:5,5:3,6:1});
 export const APERTURE=Object.freeze({
   base:{ nome:'Prima linea ai 2 metri', ricevente:3 },
   apertura2:{ nome:'Apertura del 2', ricevente:2 },
+  centrale:{ nome:'Apertura al centro', ricevente:3 },
 });
 // posto di ogni numero: d = distanza dalla linea di porta avversaria, z = lato (positivo = destra guardando la porta)
 // v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri, 2 e 4 a
@@ -411,6 +426,9 @@ function postoApertura(num,schema,ballD,h,t,sup){
   const gk=h&&h.isGK;
   if(sup&&(num===1||num===5)) return {d:CONTRO.dPrima,z:(num===1?1:-1)*CONTRO.zLati};
   if(sup&&num===6) return {d:CONTRO.dPrima+0.35,z:0};
+  if(sup&&(num===2||num===4)) return {d:CONTROFUGA.seconda,z:(num===2?1:-1)*CONTROFUGA.lato};      // v1.74: seconda linea
+  if(sup&&num===3) return {d:schema==='centrale'?CONTROFUGA.seconda:CONTROFUGA.ultimo,z:0};
+  if(schema==='centrale'){ const ps=postoSchierato(num,t); return gk&&(num===2||num===4)?{d:ps.d,z:(num===2?1:-1)*CONTROFUGA.largo}:ps; }
   if(schema==='base'){
     // v0.58 (Ale: «quando prendo la palla i compagni non possono stare fermi ad aspettarmi: devono nuotare il più velocemente
     // possibile verso le posizioni d'attacco; invece mi stanno intorno»): incontro e appoggio servono solo al PORTIERE che deve
@@ -458,27 +476,38 @@ function corsiaViaggio(p,num,ps){
 // compagno in uscita, cioè un istante su cinque delle ripartenze perché il computer cambia proprio all'inizio dell'attacco, e tutta la
 // squadra ripassava ai posti per vicinanza: il centroboa finiva sull'ala e l'ala al centro, incrociandosi. Con un espulso resta la
 // regola v0.46 (posti per vicinanza, i giocatori di movimento sono cinque).
+// v1.74: chi apre al centro nuota nel corridoio centrale; se un compagno senza palla gli nuota davanti gli passa a fianco dalla parte più libera
+function varcoCentrale(p,ps){
+  const t=p.team, gx=goalX(t), dp=Math.abs(gx-p.x), z=p.z*t.dir;
+  const davanti=t.players.filter(q=>q!==p&&!q.isGK&&!q.excluded&&dp-Math.abs(gx-q.x)>-1&&dp-Math.abs(gx-q.x)<6&&Math.abs(q.z)<CONTROFUGA.varco+.6).sort((a,b)=>Math.abs(gx-b.x)-Math.abs(gx-a.x))[0];
+  if(davanti){ const l=Math.sign(z-davanti.z*t.dir)||1; ps.z=clamp(davanti.z*t.dir+l*CONTROFUGA.varco,-3.4,3.4); }
+}
 function contropiedeTarget(p,c){
   const t=p.team, gx=goalX(t), h=ball.holder&&ball.holder.team===t?ball.holder:null, ballD=Math.abs(gx-ball.x);
   if(c.schema&&!t.players.some(q=>q.excluded)){
     const num=numeroPosizione(postoAttacco(p)); if(!num) return null;      // v0.91: il posto che occupa (assegnato al recupero)
     const sup=inSuperiorita(t,c), ps=postoApertura(num,c.schema,ballD,h,t,sup);
-    if(!(h&&h.isGK)&&h!==p&&!sup) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio; in superiorità le tre corsie verso la porta
+    const apre=num===3&&apreAlCentro(t)?.p===p;      // v1.74: l'apertura al centro non resta dietro il centroboa, gli passa a fianco
+    if(apre) varcoCentrale(p,ps); else if(!(h&&h.isGK)&&h!==p&&!sup) corsiaViaggio(p,num,ps);      // v0.91: corsie separate in viaggio; in superiorità le tre corsie verso la porta
     ps.d=Math.min(ps.d,25-CONTRO.dietroPortiere);      // v0.90: nessun posto dentro la propria porta
     // chi deve stare dietro la palla non scatta; v0.67: scatta solo chi può guadagnare un vantaggio; v1.16 (Ale: «alla fine della
     // transizione tutti i giocatori devono essere nella loro posizione: 1, 6 e 5 ai 2 metri»): la prima linea scatta fino ai 2 metri
     // finché ha energia (TRANSIZIONE.primaStamina), così arriva prima della palla e non insieme
         // e chi è rimasto dietro la palla (di solito il punto, che l'ha portata o passata) scatta per raggiungere il suo posto; nessuno scatta
     // addosso al difensore che gli nuota davanti nella stessa corsia (entro TRANSIZIONE.addosso m): lo spinge e non lo supera
-    const prima=num===1||num===5||num===6, rimorchio=h&&h!==p&&!h.isGK&&!sup&&Math.abs(gx-p.x)>ballD+TRANSIZIONE.rimorchio;
-    const addosso=other(t).players.some(o=>!o.excluded&&!o.isGK&&Math.abs(o.z-p.z)<1&&Math.abs(gx-p.x)-Math.abs(gx-o.x)>0&&Math.abs(gx-p.x)-Math.abs(gx-o.x)<TRANSIZIONE.addosso);
+    const prima=num===1||num===5||num===6||apre, rimorchio=h&&h!==p&&!h.isGK&&!sup&&Math.abs(gx-p.x)>ballD+TRANSIZIONE.rimorchio;
+    const ostacolo=other(t).players.find(o=>!o.excluded&&!o.isGK&&Math.abs(o.z-p.z)<1&&Math.abs(gx-p.x)-Math.abs(gx-o.x)>0&&Math.abs(gx-p.x)-Math.abs(gx-o.x)<TRANSIZIONE.addosso&&(o.vx||0)*t.dir<CONTROFUGA.rientra);      // v1.74: chi sta già rientrando più veloce non è un ostacolo, gli si nuota dietro
+    // v1.74 (manuale FIN: «repentini cambi di direzione», il dirottamento): la prima linea non si ferma dietro al difensore, gli passa a fianco
+    const aggira=ostacolo&&prima&&Math.abs(gx-p.x)>CONTROFUGA.aggiraDa&&p.stamina>TRANSIZIONE.primaStamina, addosso=!!ostacolo&&!aggira;
     const lontano=Math.hypot(gx-t.dir*ps.d-p.x,ps.z*t.dir-p.z)>RIPARTENZA.arrivato, forze=!addosso&&p.stamina>TRANSIZIONE.primaStamina;
-    const sprint=lontano&&(!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&(scattoUtile(p)||prima&&forze)||rimorchio&&forze);
+    const sprint=lontano&&(apre&&forze||!(ps.d>ballD&&Math.abs(gx-p.x)>ps.d-0.5)&&(scattoUtile(p)||prima&&forze)||rimorchio&&forze);
     // v1.14 (K): lontano dal posto si punta un punto della propria corsia TRANSIZIONE.anticipo m più avanti, così ci si allarga subito;
     // prima si puntava il posto lontano 15-20 m e la corsia si raggiungeva solo all'arrivo: ala e mezzo dello stesso lato nuotavano
     // appaiati per tutta la vasca (le coppie più frequenti sotto i 2 m, 4-5 e 1-2)
     const dp=Math.abs(gx-p.x), d=h!==p&&dp-ps.d>TRANSIZIONE.anticipo?dp-TRANSIZIONE.anticipo:ps.d, z=clamp(ps.z*t.dir,-HW+0.5,HW-0.5);
-    return { x:gx-t.dir*d, z, sprint, nuota:!sprint, posto:{ x:gx-t.dir*ps.d, z } };      // nuota = niente scatto automatico da lontano (partita.js); posto = arrivo
+    const lato=Math.sign(Math.abs(z-ostacolo?.z)>0.5?z-ostacolo.z:p.z-ostacolo?.z)||1;      // dalla parte del suo posto
+    const via=aggira?clamp(ostacolo.z+lato*CONTROFUGA.aggiraLato,-HW+0.5,HW-0.5):z;
+    return { x:gx-t.dir*(aggira?Math.min(d,dp-1.5):d), z:via, sprint, nuota:!sprint, posto:{ x:gx-t.dir*ps.d, z } };      // nuota = niente scatto automatico da lontano (partita.js); posto = arrivo
   }
   if(c.calcT!==game.time){
     c.calcT=game.time;
@@ -540,7 +569,8 @@ export function contropiedePortatore(p){
 // portieri, espulsi e chi esce per il cambio non contano
 export function superioritaRipartenza(t){
   const T=TRANSIZIONE, gx=goalX(t), bd=Math.abs(gx-ball.x), conta=(s,m)=>s.players.filter(q=>!q.isGK&&!q.excluded&&!q.uscendo&&Math.abs(gx-q.x)<bd+m).length;
-  return conta(t,T.supAtt)-conta(other(t),T.supDif);
+  const a=apreAlCentro(t), saltato=a&&Math.abs(gx-a.boa.x)<bd+T.supDif?1:0;      // v1.74: il centroboa saltato non rientra
+  return conta(t,T.supAtt)-conta(other(t),T.supDif)+saltato;
 }
 // la superiorità resta per TRANSIZIONE.supTiene s dopo l'ultimo istante in cui c'era, così i posti non saltano a ogni fotogramma; dentro
 // i TRANSIZIONE.supFino m resta quella che c'era quando la palla li ha passati (ai 2 metri, dove si sta ammassati, i conteggi
@@ -549,6 +579,7 @@ export function inSuperiorita(t,c=t.contro){
   if(!c) return false;
   if(c.supFissa!=null) return c.supFissa;
   if(c.supCalcT!==game.time){ c.supCalcT=game.time; if(superioritaRipartenza(t)>0) c.supT=game.time; }
+  if(apreAlCentro(t)) c.supT=game.time;      // v1.74: un difensore saltato è superiorità, dovunque sia la palla
   const sup=c.supT!=null&&game.time-c.supT<TRANSIZIONE.supTiene;
   if(Math.abs(goalX(t)-ball.x)<TRANSIZIONE.supFino) c.supFissa=sup;
   return sup;
@@ -586,7 +617,10 @@ export function attackTarget(p){
   // chi fa ora il punto o il mezzo, non chi aveva quel ruolo all'inizio.
   // In superiorità lo schema assegna invece i posti per indice dell'atleta.
   const posto=manUp(t)?p.i:postoAttacco(p);
-  if(ball.kind==='shot'&&ball.state==='flight'&&ball.shooter?.team===t&&!ball.rigore&&(posto===6||posto===4||posto===5)&&!p.isGK&&ball.shooter!==p)
+  // v1.74 (manuale FIN: chi ha finito il suo compito comincia a tornare): sul tiro di una ripartenza rientrano tutti, tranne chi ha tirato e
+  // i due che vanno sulla respinta (vaSullaRespinta decide prima di questa funzione)
+  const torna=!!t.contro&&!vaSullaRespinta(p);
+  if(ball.kind==='shot'&&ball.state==='flight'&&ball.shooter?.team===t&&!ball.rigore&&(posto===6||posto===4||posto===5||torna)&&!p.isGK&&ball.shooter!==p)
     return { x:gx-t.dir*(posto===6?15:12.5), z:p.z*0.6, sprint:true };
   const coordinato=targetEntrata(p);if(coordinato)return coordinato;
   { const b=t.blocco;
@@ -1513,7 +1547,8 @@ function inCostruzione(t){ const az=azioneAperta(),p=pianoAttacco(t); return !!a
 export function vantaggioAttacco(t){
   if(!paritaPiena(t)||game.time-(game.possT||0)>VANTAGGIO.eta) return false;
   const gx=goalX(t), v=r=>q=>!q.isGK&&!q.excluded&&Math.hypot(gx-q.x,q.z)<r;
-  return t.players.filter(v(9)).length>other(t).players.filter(v(10.5)).length;
+  const saltato=apreAlCentro(t)?.boa, dentro=v(10.5);      // v1.74: il centroboa saltato dall'apertura al centro non conta
+  return t.players.filter(v(9)).length>other(t).players.filter(q=>q!==saltato&&dentro(q)).length;
 }
 // in vantaggio la palla va solo avanti: al compagno libero più vicino alla porta di almeno VANTAGGIO.avanti m
 function avantiInVantaggio(p){
@@ -1527,6 +1562,34 @@ function avantiInVantaggio(p){
 // LANCIO LUNGO (v0.91, seconda apertura del manuale FIN; tattica.md: «il portiere lancia le controfughe con passaggi lunghi»): nella
 // controfuga, al compagno già molto più avanti (TRANSIZIONE.lungo.avanti m) che non ha difensori davanti, libero di almeno «libero» m,
 // con la linea sgombra e poco rischio
+// v1.74 (CONTROFUGA): la palla a chi ha aperto al centro, appena è libero: dal portiere, o dal compagno che ha rubato palla quando lui gli è
+// a fianco o più avanti. Una volta sola: poi porta lui.
+export function aperturaNonPronta(p,m){
+  const a=m.team.apre; if(!a||a.p!==m||a.servito||!m.team.contro||apreAlCentro(m.team)!==a) return false;
+  const gx=goalX(m.team), dm=Math.abs(gx-m.x);
+  return !(dm<=CONTROFUGA.arrivo||Math.abs(gx-a.boa.x)-dm>=CONTROFUGA.stacco&&dm<=Math.abs(gx-p.x)+CONTROFUGA.dietro);
+}
+function serviApertura(p){
+  const C=CONTROFUGA, t=p.team, a=apreAlCentro(t), m=a?.p; if(!m||m===p||a.servito) return null;
+  const d=dist(p,m);
+  // subito solo se il centroboa è staccato davvero: con la palla si nuota più piano e lo riprenderebbe; altrimenti continua a nuotare senza
+  // palla e la riceve davanti alla porta, con lui alle spalle
+  if(aperturaNonPronta(p,m)||d<2||d>C.lungo||openness(m)<C.servito||!laneClear(p,m.x,m.z,t,0.45)||passLaneRisk(p,m)>0.25) return null;
+  a.servito=true; return m;
+}
+// v1.74: in ripartenza chi porta palla con il difensore alle spalle va avanti, non la ridà indietro (manuale FIN e Majoni)
+function soloInseguito(p){
+  const t=p.team, gx=goalX(t); if(!contropiede(t)||p.freeThrow) return false;
+  const vicini=other(t).players.filter(o=>!o.excluded&&!o.isGK&&dist(o,p)<1.6);
+  return vicini.length>0&&vicini.every(o=>Math.hypot(gx-o.x,o.z)-Math.hypot(gx-p.x,p.z)>=CONTROFUGA.battuto);
+}
+// PRIMA APERTURA (v1.74): nell'apertura al centro il portiere dà la palla di lato, al compagno più libero che si è allargato
+function primaApertura(p){
+  const t=p.team; let best=null, bo=CONTROFUGA.primaLibera;
+  for(const m of t.players){ if(m===p||m.isGK||m.excluded||m.uscendo||Math.abs(m.z)<CONTROFUGA.primaLato||dist(p,m)>CONTROFUGA.lungo) continue;
+    const o=openness(m); if(o>bo&&laneClear(p,m.x,m.z,t)&&passLaneRisk(p,m)<=0.25){ bo=o; best=m; } }
+  return best;
+}
 function lancioLungo(p){
   const L=TRANSIZIONE.lungo, t=p.team, gx=goalX(t), dp=Math.abs(gx-p.x); let best=null, bs=-Infinity;
   for(const m of t.players){
@@ -1575,7 +1638,9 @@ export function intensitaContrastoFinale(p,c,lato,palla){
 function aspettaVicolo(p,m){ return !p.freeThrow&&!tiroLiberoVietato(p)&&centroAttacco(p.team)!==p&&ball.holdTime<SBLOCCO.forza&&passaggioVicolo(p,m); }
 function sbloccaPortatore(p,dt,dGoal,piano,slot){
   const t=p.team, S=SBLOCCO, gx=goalX(t);
-  if(manUp(t)||p.isGK||p===ctrl||centroAttacco(t)===p||p.freeThrow||tiroLiberoVietato(p)||slot.unoZero||contropiede(t)||
+  // v1.74: chi si è battuto da solo il tiro libero non può tirare; se dopo SBLOCCO.forza s è ancora chiuso si libera e passa anche lui.
+  // Prima restava fermo fino a 7,6 s
+  if(manUp(t)||p.isGK||p===ctrl||centroAttacco(t)===p||p.freeThrow||tiroLiberoVietato(p)&&ball.holdTime<S.forza||slot.unoZero||contropiede(t)||
     piano.chiusura<=FINE_AZIONE.secondi||ball.holdTime<S.muovi||Math.abs(gx-p.x)>9){ p.sblocco=null; return false; }
   const inizio=game.time-ball.holdTime;
   let s=p.sblocco;
@@ -1600,7 +1665,7 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
   if(s.libero) return false;      // c'è un passaggio sicuro: decide la circolazione
   p.target={x:s.tx,z:s.tz,sprint:false};
   if(ball.holdTime<S.forza||p.act) return false;
-  if(dGoal<S.tiro&&!treNonTira(p)&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,0,t,0.6)){ p.motivoTiro='sblocco'; aiShoot(p,0.6+rnd()*0.3,false); return true; }
+  if(dGoal<S.tiro&&!treNonTira(p)&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,0,t,0.6)){ p.motivoTiro='sblocco'; aiShoot(p,0.6+rnd()*0.3,false); return true; }
   return scaricoSottoPressione(p);
 }
 function scaricoSottoPressione(p){
@@ -1688,7 +1753,9 @@ export function aiCarrier(p,dt){
     if(p.act) return;
     // apertura (v0.54): appena il ricevente è arrivato al suo posto e libero, il portiere gliela dà subito
     if(t.contro&&ball.holdTime>0.45){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura, lancio lungo
-    const r=riceventeApertura(t);
+    if(t.contro&&ball.holdTime>0.3){ const m=serviApertura(p); if(m){ aiPass(p,m); return; } }      // v1.74: apertura al centro, in corsa
+    const r=t.contro?.schema==='centrale'?null:riceventeApertura(t);
+    if(t.contro?.schema==='centrale'&&ball.holdTime>0.45){ const m=primaApertura(p); if(m){ aiPass(p,m); return; } }
     if(r&&ball.holdTime>0.45&&ball.holdTime<4){ const tg=contropiedeTarget(r,t.contro); if(tg&&Math.hypot(tg.x-r.x,tg.z-r.z)<2.5&&openness(r)>1.1&&laneClear(p,r.x,r.z,t)){ aiPass(p,r); return; } if(ball.holdTime<(t.contro.schema==='apertura2'?3.6:2.4)) return; }
     if(ball.holdTime>1.0+rnd()*0.05){ const m=bestPassTarget(p); if(m) aiPass(p,m); }
     return;
@@ -1788,6 +1855,7 @@ export function aiCarrier(p,dt){
   // v0.91 (VANTAGGIO): con più attaccanti che difensori davanti alla porta si punta la porta: tiro senza nessuno davanti, passaggio
   // solo in avanti quando il difensore viene addosso, mai indietro (prima: costruzione e passaggi a chi era più lontano)
   const inVantaggio=!tiroLiberoVietato(p)&&dGoal<9.5&&vantaggioAttacco(t);
+  if(!p.freeThrow&&contropiede(t)&&ball.holdTime>=0.2){ const m=serviApertura(p); if(m){ aiPass(p,m); return; } }      // v1.74
   if(!inVantaggio&&!p.freeThrow&&contropiede(t)&&ball.holdTime>=0.3){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura
   if(inVantaggio){
     const davanti=difensoriDavanti(p);
@@ -1873,8 +1941,8 @@ export function aiCarrier(p,dt){
       // girandosi di spalle (partita.js) e si aspetta: il passaggio che scavalca chi pressa è quello che viene intercettato
       const dP=p.pressatoDa, scarico=!sottoPressione||!dP||((m.x-p.x)*(p.x-dP.x)+(m.z-p.z)*(p.z-dP.z))>0;
       // in ripartenza (v0.54) la palla va avanti: indietro solo se pressati
-      const avanti=!contropiede(t)||sottoPressione||press<1.25||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1;
-      if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita||vantaggio)&&scarico&&avanti&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
+      const avanti=!contropiede(t)||sottoPressione||press<1.25&&!soloInseguito(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1;
+      if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita&&!soloInseguito(p)||vantaggio)&&scarico&&avanti&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
     }
   }
   if(sbloccaPortatore(p,dt,dGoal,piano,slot)) return;      // v1.20 (SBLOCCO): marcato stretto senza passaggi, non resta fermo
@@ -1955,6 +2023,6 @@ export function aiCarrier(p,dt){
       if(!p.fakeCount&&piano.chiusura>RA.chiusura){ p.fakeUsed=true; p.shootNext=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
       p.motivoTiro='libero'; aiShoot(p,0.6+rnd()*0.35,false); return;
     }
-    const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
+    const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3&&!soloInseguito(p)||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
   }
 }
