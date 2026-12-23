@@ -218,3 +218,7 @@ Restano subito: il centroboa libero o fronte porta, l'occasione chiara e palese,
 La spalla protetta rimane un’opzione per il servizio anche dopo aver completato il giro del perimetro, se il passaggio è libero e il secondo difensore non chiude.
 
 Durante una girata, la boa del computer può arrivare fronte porta mentre il marcatore le scivola al fianco. Se ha già guadagnato spazio nuotando e vede lo specchio libero, può tirare in quell’istante. Un difensore sulla linea può chiudere la conclusione. Quando la boa è comandata dal giocatore, il momento del tiro resta manuale.
+
+## Centroboa ad attacco schierato (v1.73, manuale FIN)
+
+Senza palla e entro 5 m il centroboa aspetta di spalle alla porta (`frontePalla` in `fisica.js`, `POSIZIONE_BOA.spalle`): si gira verso la palla solo quando il passaggio è per lui. In superiorità resta come prima. Ad azione costruita chi ha la palla preferisce il compagno da cui la boa si serve, se il marcatore gli copre la linea (`latoAperto` in `tiri.js`, `POSIZIONE_BOA.lato`): la palla va dal lato che la boa apre. Prova `npm run manuale-boa`. Confronto completo con i due manuali e sezioni ancora da fare in `docs/riferimenti/manuali-fin-e-majoni.md`.

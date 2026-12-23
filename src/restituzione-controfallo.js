@@ -12,10 +12,13 @@ export const guidatoDallaRestituzione=(r,p)=>p===r.battitore||(r.fase==='raccogl
 // giocatore che ha subito il fallo per batterlo oppure direttamente al portiere»). Prima la palla la restituiva l'attaccante.
 // v1.50: chi aveva la palla al fischio la lascia e si allontana di poco, così il difensore può raccoglierla. Se la palla gli è
 // rimasta al centro del corpo arretra verso la propria porta.
+// v1.73: chi si trova sulla palla che il battitore va a prendere gli fa posto. Tre corpi le stavano attorno e il gioco restava fermo
+// per sempre (una partita su otto nelle misure).
 export function lasciaLaPalla(r,p,palla){
-  if(p!==r.origine||r.lanciatore||r.raccolta||p===r.raccoglitore||p===r.battitore)return null;
+  const ingombra=r.fase==='recupera'&&palla.y<1;
+  if(p!==r.origine&&!ingombra||r.lanciatore&&!ingombra||r.raccolta||p===r.raccoglitore&&!ingombra||p===r.battitore||p.isGK)return null;
   let dx=p.x-palla.x,dz=p.z-palla.z,d=Math.hypot(dx,dz);
-  if(d>1.4)return null;
+  if(d>(ingombra?1.1:1.4))return null;
   if(d<.05){dx=-p.team.dir;dz=0;d=1;}
   return {x:clamp(palla.x+dx/d*1.6,-HL+.5,HL-.5),z:clamp(palla.z+dz/d*1.6,-HW+.5,HW-.5)};
 }
@@ -99,7 +102,8 @@ export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
   const meta=r.raccolta?r.battuta||rientro:r.bordo?.acqua||b;
   if(!fermoAlControfallo(r,p))muovi(p,meta);
   if(!r.raccolta){
-    if(r.bordo||dist(p,b)>.48||b.y>1.0)return false;
+    // Oltre 4 s la raccoglie allungando il braccio, sempre più lontano: nessun ingombro può tenere fermo il gioco.
+    if(r.bordo||dist(p,b)>.48+Math.max(0,r.attesa-4)*.25||b.y>1.0)return false;
     r.raccolta=true;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
   }
   if(dentro()&&dietro(r,p.x)&&dist(p,b)<.55){

@@ -6,7 +6,7 @@ import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
-import { FINTA_DIETRO, PASSAGGI_SCOPO, RESPINTA, RITMO_ATTACCO } from './taratura.js';
+import { FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
@@ -364,7 +364,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     // Un ritorno può essere la risposta corretta alla difesa: si limita solo il ping-pong senza progresso.
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)) s-=penalitaRitorno(p,m,{interno,palese,taglio,occasione:occasione&&linea&&risk<0.18,press,spazio:aperto});
     if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!p.isGK) s-=costoScopo(p,m,{interno,palese,taglio,aperto,dg,press});
-    if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!interno&&!taglio) s+=premioGiro(p,m);      // v1.41 (GIRO_PALLA): la palla gira
+    if(!sup&&!assistita&&(!p.team.human||game.autoplay)&&!interno&&!taglio) s+=premioGiro(p,m)+latoAperto(p,m);      // v1.41 (GIRO_PALLA): la palla gira
     if(variabile) s+=(rnd()-0.5)*clamp((99-pesata(p.s.vis))/59,0,1)*0.8;
     if(s>bs){ bs=s; best=m; }
   }
@@ -383,6 +383,14 @@ function alaVicolo(p,m,aperto,dg){
   const c=centroAttacco(t), dc=c&&difensoreCentro(c);
   const servizio=!!c&&c!==m&&c!==p&&!c.excluded&&attesaCentro(t,false)>=PS.boa&&leggiCentro(c,dc,m).ricevibile&&!leggiCentro(c,dc,p).ricevibile;
   return !tiro&&!servizio;
+}
+// IL LATO CHE LA BOA APRE (v1.73, manuale FIN, Mistrangelo: con il marcatore da una parte «gli esterni portano la palla» dall'altra):
+// ad azione costruita il compagno da cui la boa si serve vale di più, se da chi ha la palla il marcatore la copre.
+function latoAperto(p,m){
+  const t=p.team,c=centroAttacco(t);
+  if(p.isGK||m.isGK||!c||c===p||c===m||c.excluded||c.uscendo||c.cut||contropiede(t)||attesaCentro(t,false)<PASSAGGI_SCOPO.boa||Math.hypot(goalX(t)-c.x,c.z)>S.porta)return 0;
+  const d=difensoreCentro(c),da=leggiCentro(c,d,m);
+  return da.ricevibile&&laneClear(m,c.x,c.z,t,S.corridoio)?POSIZIONE_BOA.lato*clamp(da.apertura-leggiCentro(c,d,p).apertura,0,1):0;
 }
 function costoScopo(p,m,{interno,palese,taglio,aperto,dg,press}){
   const t=p.team, gx=goalX(t), PS=PASSAGGI_SCOPO;

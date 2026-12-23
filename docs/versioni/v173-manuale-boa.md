@@ -1,0 +1,9 @@
+# v1.73 — Centroboa e marcatore come nel manuale
+Richiesta di Ale: studiare bene il manuale FIN, verificare il posizionamento in acqua e migliorare il gioco a sezioni; poi anche i fondamentali di Majoni. Il [confronto fra i due manuali e il gioco](../riferimenti/manuali-fin-e-majoni.md) elenca cinque sezioni: questa è la prima.
+In pressing chi marca il centroboa si stacca appena, gli gira intorno, si mette davanti e lo spinge verso i 2 metri; legge il passaggio mentre la palla viaggia, prima se la sua Difesa è alta. Mentre un altro attaccante entra gli resta addosso. Zona e M come prima.
+Il centroboa aspetta di spalle alla porta e si gira quando il passaggio è per lui. Gli esterni del computer portano la palla dal lato che lui apre.
+Corretto un blocco vero, che c’era già: dopo un fallo in attacco, con più giocatori addosso alla palla, il gioco poteva restare fermo per sempre. Ora chi la copre fa posto, e dopo 4 s chi batte la raccoglie anche da più lontano.
+Stesse partite prima e dopo: marcatore davanti in pressing 57 → 66% (partita tutta in pressing 70 → 78%), centroboa di spalle 29-40 → 45-67%. Schemi contro il pressing: l’entrata C scende da 34 a 25 gol su 100 chiamate, l’uscita del centro sale da 20 a 27, senza schema 0-3.
+Otto partite ITA–HUN: tiri 41,1 → 43,5, gol 16,4 → 18,1 (reale 13,3: più lontano), espulsioni 12,4 → 11,6 (reale 11), superiorità 48,5 → 48,6%, voci a posto 10 su 15 come prima. Training center: Schemi e Beduina e sciarpa come prima, Palla alla boa più facile (alla prima volta 5,3 su 12 invece di 2,6), stelle invariate.
+Verifiche: lint, prova nuova `npm run manuale-boa` (fallisce con il codice di prima) e altre 21 prove vicine ai file toccati. La telecronaca conta 928 estrazioni invece di 672, perché cambia l’azione della sua scena.
+Non fatto: palla fra boa e portiere con il marcatore tutto davanti, stacco sul dorso, e le sezioni 2-5 (la prossima è la controfuga).

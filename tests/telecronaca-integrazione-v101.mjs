@@ -150,7 +150,8 @@ try {
     // La baseline è rilevata a telecronaca disabilitata; ogni modalità riproduce anche il medesimo stato completo.
     // v1.61: 1399 → 1367, i difensori che riprendono la posizione cambiano le scelte successive.
     // v1.65: 1367 → 672, il marcatore che nuota sul taglio cambia l'azione: l'Ungheria perde palla dopo 10 s invece di tenerla per 20.
-    assert.equal(snapshot.rngCalls, 672, 'v1.65: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v1.73: 672 → 928, il marcatore in anticipo e il lato aperto della boa: l'Italia guadagna un'espulsione dopo 12,8 s, prima tirava a 7,8.
+    assert.equal(snapshot.rngCalls, 928, 'v1.73: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {

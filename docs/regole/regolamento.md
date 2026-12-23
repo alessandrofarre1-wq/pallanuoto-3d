@@ -59,3 +59,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Il cambio viene proposto in transizione (palla da meno di 7 s o nella propria metà), mai ad attacco impostato né in difesa, per il
   giocatore e per il computer (che aspetta in coda); il sostituto appena entrato riceve la palla solo a 8,5 m dalla porta
   d'attacco (`sostitutoLontano`, v1.20: prima 10,5 m; vale anche per i passaggi che fanno partire uno schema); a gioco fermo con i cambi liberi il computer cambia subito fino a due giocatori sotto il 45%.
+
+## Ripresa dopo il fallo in attacco: nessun blocco (v1.73)
+
+Mentre il battitore va a prendere la palla in acqua, chi le sta entro 1,1 m gli fa posto, compagni e avversari (`lasciaLaPalla` in `restituzione-controfallo.js`). Dopo 4 s la raccoglie anche da più lontano, 25 cm in più ogni secondo. Prima tre corpi intorno alla palla potevano lasciare il gioco fermo per sempre. Prova `npm run manuale-boa`.

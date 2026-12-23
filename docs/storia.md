@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.73 — Centroboa e marcatore come nel manuale](versioni/v173-manuale-boa.md).
 - [v1.72 — Training center: altre nove sfide](versioni/v172-altre-sfide.md).
 - [v1.71 — Training center con sei sfide](versioni/v171-training-center.md).
 - [v1.70 — Tasti sullo schermo con controller e tastiera](versioni/v170-tasti-schermo.md).

@@ -400,6 +400,15 @@ export const ZONA_EMME=Object.freeze({ davanti:1.15, dietro:0.9, incrocio:0.7, s
   spola:[0.1,0.35,0.5,0.5], giu:1.1, basso:3.4, ala:{stretto:1.4, debole:0.6, vicina:6.5, lontana:8.5, palo:1.8}, boaFuori:5, fuori:5.5, entra:0.8, sirena:1, scarico:7,
   aggredisce:{raggio:4.5, davanti:0.95, tiene:0.6}, catena:{lontano:2, prende:2.4, davanti:0.35, dietro:1.5, guadagno:0.8, boa:2, tieni:1.2},
   finale:12, voglia:{boaForte:0.3, nonDiRuolo:0.35, dueFalli:0.5} });
+// CENTROBOA E SUO MARCATORE (v1.73, FIN «Dentro la pallanuoto», capitoli di Mistrangelo e Porzio). In pressing il marcatore sta sempre
+// sulla linea fra la palla e la boa: «lettura» = secondi dopo il passaggio in cui legge chi riceve (primo numero, meno il secondo ×
+// Difesa); «giro» = se è fuori linea di più di «oltre» rad le gira intorno a «largo» m, «passo» rad per volta, con lo «scatto» delle
+// gambe; davanti a lei la spinge verso la porta («spinta» = distanza cercata, meno dello spazio fra due corpi) finché è oltre «finoA» m
+// e la palla sta davanti («versoPorta»). Prima la inseguiva a contatto e in anticipo ci stava il 60% del tempo.
+// La boa aspetta di spalle: «spalle» = quanto conta la porta alle spalle contro la palla davanti (0 guarda la palla, prima 0). Il
+// perimetro porta la palla dal lato che la boa apre: «lato» = punti in più al compagno da cui è servibile quando da chi passa non lo è.
+export const POSIZIONE_BOA=Object.freeze({ lettura:[0.4,0.3], giro:{oltre:0.35, passo:0.9, largo:1.25, scatto:2.6, contatto:0.8}, spinta:0.72, finoA:2.3, versoPorta:0.35,
+  spalle:0.5, lato:1.6 });
 // RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
 // «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
 // marcatore; dura al massimo «durata» s e finisce appena la palla cambia mano.
