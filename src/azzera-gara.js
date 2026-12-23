@@ -10,9 +10,9 @@ import { allPlayers, ball, fight, teams } from './stato.js';
 // grandi del cronometro ripartito da zero (il portiere «in uscita», la zona da non rivedere, i cambi del computer fermi per minuti).
 // Li controlla tests/gara-nuova-v176.mjs: un tempo nuovo va aggiunto qui.
 const RICORDI={
-  atleta:['spinta','libera','dopoTiro','uscitaPortiere','abboccaT','fintaLato','ultimoSpruzzoParata','letturaDa','fuoriPostoDa','giraBoa','copreLungo','provaLiberato','fintaC','pressatoDal','falloT','autoBattutaT','effettoTiro','alzaTiraT','sblocco','ultimaFintaT','servizioFintaT'],
-  squadra:['prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT'],
-  palla:['dirottata','scappata','ultimoSuonoLegno'],
+  atleta:['spinta','libera','dopoTiro','uscitaPortiere','abboccaT','fintaLato','ultimoSpruzzoParata','letturaDa','fuoriPostoDa','giraBoa','copreLungo','provaLiberato','fintaC','pressatoDal','falloT','autoBattutaT','effettoTiro','alzaTiraT','sblocco','ultimaFintaT','servizioFintaT','letturaPallaPortiere','autobattuta','pesca','allontanaFallo','spintaCentroVista','anticipoSuperatoT','daRespinta','giroRuotaUntil','giroRuotaPossT','saltoFinta'],
+  squadra:['prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT','cambio','rallDue','falsoCentro'],
+  palla:['dirottata','scappata','ultimoSuonoLegno','contattoPortiere','tentativoPortiere','tracciaSottoBraccio','rimbalzoOsservato'],
   lotta:['possT'],
 };
 const scorda=(o,L)=>{ for(const k of L) if(k in o) o[k]=undefined; };
