@@ -1428,6 +1428,43 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
   #vIntervallo .iv-azioni .m-voce{min-height:44px;padding:5px 10px}
 }
 
+/* ================= PAGELLE (v1.67) ================= */
+.pg-migliore{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:9px 12px;max-width:440px;text-align:left;background:linear-gradient(90deg,#3a2f0e,#16222b);border:1px solid var(--h-oro);border-radius:8px}
+.pg-stella{color:var(--h-oro);font-size:20px;line-height:1}
+.pg-chi{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.pg-chi small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--h-oro)}
+.pg-chi b{font-size:16px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-chi em{font-size:11.5px;font-style:normal;color:rgba(235,245,255,.75)}
+.pg-voto{font-size:30px;font-weight:950;letter-spacing:-.04em;color:var(--h-oro);font-variant-numeric:tabular-nums}
+#pagelleBox .pg-migliore{margin:0 0 12px;max-width:none}
+.pg-squadre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;align-items:start}
+.pg-tabella{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.pg-tabella th,.pg-tabella td{padding:4px 3px;border-bottom:1px solid var(--m-linea);text-align:center;font-size:13px}
+.pg-tabella thead th{font-size:9.5px;font-weight:700;color:var(--m-tenue)}
+.pg-c1{width:26px}
+.pg-c2{width:47px}
+.pg-tabella thead th:first-child{text-align:left;font-size:13px;font-weight:850;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-tabella thead .band{display:inline-block;vertical-align:-3px;width:22px;height:15px;margin-right:4px}
+.pg-tabella tbody th{text-align:left;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-tabella tbody th i{color:var(--h-oro);font-style:normal}
+.pg-tabella .pg-num{color:var(--m-tenue);font-size:11.5px}
+.pg-tabella .pg-parate{font-size:11.5px;color:rgba(235,245,255,.75)}
+.pg-tabella .pg-v{font-size:15px;font-weight:900;color:#fff}
+.pg-primo .pg-v,.pg-mio .pg-v,.pg-mio th{color:var(--h-oro)!important}
+.pg-mio{background:rgba(245,197,66,.1)}
+.pg-info{margin:12px 0 0;font-size:12px;color:rgba(235,245,255,.75)}
+.pg-info summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--m-ciano)}
+.pg-info p{margin:0;line-height:1.45;max-width:70ch}
+@media (orientation:portrait) and (max-width:700px){ .pg-squadre{grid-template-columns:1fr} }
+@media (max-width:360px){ .pg-c1{width:22px} .pg-c2{width:38px} .pg-tabella thead th{font-size:8.5px} .pg-tabella tbody th{font-size:12.5px} }
+@media (orientation:landscape) and (max-height:430px){
+  #vFine .pg-migliore{margin-top:8px;padding:6px 10px;gap:8px} #vFine .pg-chi b{font-size:14px} #vFine .pg-voto{font-size:25px}
+  .pg-tabella th,.pg-tabella td{padding:3px 3px}
+  #pagelleBox .pg-migliore{margin-bottom:6px;padding:4px 12px} #pagelleBox .pg-voto{font-size:22px}
+  #pagelleBox .pg-chi{flex-direction:row;align-items:baseline;gap:10px} #pagelleBox .pg-chi small,#pagelleBox .pg-chi b{flex:none}
+  #pagelleBox .pg-chi em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
 /* ================= CARRIERA (v1.44) ================= */
 .carriera-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;margin-top:14px}
 .carriera-form label{display:flex;flex-direction:column;gap:5px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--m-tenue,rgba(244,247,251,.64))}

@@ -1,6 +1,6 @@
 // ================= FISICA GIOCATORI =================
 import { manUp, rif01, setteControSei } from './ia.js';
-import { registraIntercetto } from './statistiche.js';
+import { registraIntercetto, segna } from './statistiche.js';
 import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, LARGHEZZA_POZZETTO, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { presaPalla, urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
@@ -460,6 +460,7 @@ function deviaMuro(p){
     const t=Math.max(0,(goalX(ball.shooter.team)-ball.x)/ball.vx);
     ball.crossZ=ball.z+ball.vz*t;
   }
+  segna(p,'muri');
   annuncia('parata','Muro!',{p});
 }
 
@@ -539,7 +540,7 @@ export function updateBall(dt){
               // muro: la palla rimbalza sul braccio alzato e resta in gioco
               deviaMuro(p);
             }
-            else { ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time}; registraIntercetto(p.team); giveBall(p); annuncia('possesso','Intercetto!',{p}); }
+            else { ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time}; registraIntercetto(p,ball.shooter); giveBall(p); annuncia('possesso','Intercetto!',{p}); }
             return;
           }
         }

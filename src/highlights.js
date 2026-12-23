@@ -4,6 +4,7 @@
 // non cambia tiri, regole o cronometri. Durante gli highlights il mondo è fermo, come nel replay del gol.
 import { game } from './stato.js';
 import { GH, GW } from './costanti.js';
+import { candidatiMigliore } from './pagelle.js';
 
 export const HIGHLIGHTS=Object.freeze({
   // azioni tenute da parte in un tempo e in tutta la partita, e quante se ne rivedono al massimo
@@ -80,18 +81,25 @@ export function azzeraHighlights(){ for(const a of azioni) libera(a); azioni=[];
 export const elencoHighlights=()=>azioni.slice();
 
 const buone=()=>azioni.filter(a=>a.confermata&&a.clip.valida);
+// v1.67: l'azione più bella di un giocatore, un gol o una parata (g: { sigla, num } da pagelle.js)
+const DA_PREMIO=new Set(['gol','parata']);
+const piuBella=g=>buone().filter(a=>DA_PREMIO.has(a.fatti.tipo)&&a.fascia?.squadra===g.sigla&&a.fascia.numero===g.num).sort(meglio)[0]||null;
 // A fine tempo si rivede il tempo appena finito; a fine partita il meglio di tutta la gara. Lo chiede chi conduce la partita
 // (partita.js, menu.js) e solo se gioca una persona: le partite simulate non cambiano.
-export function richiediHighlights(tipo,periodo=game.period){
+// v1.67: a fine partita l'ultima azione è quella del migliore in acqua (migliore: riga di pagelle.js), se ce n'è una sua da rivedere.
+export function richiediHighlights(tipo,periodo=game.period,migliore=null){
   richiesta=null;
-  const scelte=tipo==='partita'?scegliMigliori(buone(),HIGHLIGHTS.partita,HIGHLIGHTS.massimo):
+  const premio=tipo==='partita'&&migliore?piuBella(migliore):null;
+  const scelte=tipo==='partita'?scegliMigliori(buone().filter(a=>a!==premio),HIGHLIGHTS.partita,HIGHLIGHTS.massimo-(premio?1:0)):
     scegliMigliori(buone().filter(a=>a.periodo===periodo),HIGHLIGHTS.tempo,HIGHLIGHTS.massimo);
-  if(scelte.length) richiesta={tipo,periodo,azioni:scelte,attesa:tipo==='partita'?HIGHLIGHTS.attesaFine:0,pazienza:20};
+  if(premio) scelte.push(premio);
+  if(scelte.length) richiesta={tipo,periodo,azioni:scelte,premio:premio?migliore:null,attesa:tipo==='partita'?HIGHLIGHTS.attesaFine:0,pazienza:20};
   return !!richiesta;
 }
-// Dopo un tempo restano solo le azioni che possono finire negli highlights della partita: la memoria non cresce.
+// Dopo un tempo restano solo le azioni che possono finire negli highlights della partita, compresa la più bella di chi per ora è fra i
+// tre migliori in acqua: al massimo otto, la memoria non cresce.
 function sfoltisci(){
-  const tenute=new Set(scegliMigliori(buone(),HIGHLIGHTS.partita));
+  const tenute=new Set([...scegliMigliori(buone(),HIGHLIGHTS.partita),...candidatiMigliore().map(piuBella)]);
   for(const a of azioni.slice()) if(!tenute.has(a)) togli(a);
 }
 

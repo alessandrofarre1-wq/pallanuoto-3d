@@ -9,6 +9,7 @@
 import dati from './dati/squadre.json';
 import { CHIAVE, ovr } from './dati/rose.js';
 import { COMPETIZIONI, OSPITI_OLIMPIADI, classificaGirone, creaTorneo, prossimaPartita as prossimaTorneo, registraPartita, simulaProssima } from './tornei.js';
+import { votoPartita } from './voto.js';
 
 export const CARRIERA=Object.freeze({
   annoInizio:2026,           // prima stagione 2026-27: le rose dei club sono di quella stagione (dati/club.json)
@@ -18,8 +19,6 @@ export const CARRIERA=Object.freeze({
   livello:500,               // punti esperienza per salire di livello (v1.48: 100 con 5 gare a stagione, ora una stagione ne ha 30-55)
   crescita:2,                // punti statistica a ogni livello, sulle statistiche chiave del ruolo a turno
   massimo:99,
-  // voto della partita (da 4 a 10, a mezzi punti): 6 di base, gol e tiri, falli gravi, risultato; per il portiere parate e gol subiti
-  voto:Object.freeze({ base:6, gol:0.7, tiroSbagliato:0.05, falloGrave:0.5, vittoria:0.4, sconfitta:0.3, parata:0.12, subito:0.15, minuti:2 }),
   // esperienza: dal voto (sopra il 5), dai gol o dalle parate, dalla vittoria; bonus per ogni obiettivo raggiunto e per ogni trofeo
   esperienza:Object.freeze({ voto:25, gol:8, parata:2, vittoria:10, obiettivo:150, trofeo:200 }),
   champions:2,               // posti italiani in Champions dalla seconda stagione: le prime due della A1 appena finita
@@ -139,17 +138,6 @@ export function gareStagione(c){
 }
 export const classificaA1=c=>classificaGirone(c.competizioni.a1,'A1');
 
-/** Voto della partita da 4 a 10 (a mezzi punti), null se l'atleta non è entrato in acqua. */
-export function votoPartita(prest,esito,ruolo){
-  const V=CARRIERA.voto;
-  if(!prest||!((prest.minuti||0)>=V.minuti/60||prest.gol||prest.tiri||prest.parate)) return null;
-  let v=V.base;
-  if(ruolo===0) v+=V.parata*(prest.parate||0)-V.subito*(prest.subiti||0);
-  else v+=V.gol*(prest.gol||0)-V.tiroSbagliato*Math.max(0,(prest.tiri||0)-(prest.gol||0));
-  v-=V.falloGrave*(prest.falli||0);
-  if(esito>0) v+=V.vittoria; else if(esito<0) v-=V.sconfitta;
-  return Math.max(4,Math.min(10,Math.round(v*2)/2));
-}
 function cresci(c,punti,crescite){
   const a=c.atleta, chiave=CHIAVE[a.ruolo];
   for(let i=0;i<punti;i++){
@@ -210,14 +198,17 @@ function garaDisponibile(c,tipo,id){
   return m;
 }
 
-/** Registra la gara giocata: risultato (rigori se pari) e prestazione dell'atleta (gol, tiri, falli, minuti, parate, subiti).
+// quello che conta nel voto (voto.js), dal tabellino personale (pagelle.js, v1.67)
+const VOCI=['gol','tiri','falli','parate','subiti','assist','recuperi','muri','conquistate','perse','falliAttacco'];
+/** Registra la gara giocata: risultato (rigori se pari) e prestazione dell'atleta (gol, tiri, falli, minuti, parate, subiti, assist...).
  *  Restituisce il resoconto: voto, esperienza, statistiche cresciute e, all'ultima gara, l'esito della stagione. */
 export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigoriOspite=null,prestazione}){
   const m=garaDisponibile(c,tipo,id), p=m.partita, t=c.competizioni[tipo], k=m.squadra;
   registraPartita(t,id,{ golCasa,golOspite,rigoriCasa,rigoriOspite });
   const inCasa=p.casa===k, nostri=inCasa?golCasa:golOspite, loro=inCasa?golOspite:golCasa;
   const esito=Math.sign(nostri-loro)||Math.sign((inCasa?rigoriCasa-rigoriOspite:rigoriOspite-rigoriCasa)||0);
-  const pr={ gol:prestazione?.gol|0, tiri:prestazione?.tiri|0, falli:prestazione?.falli|0, minuti:+(prestazione?.minuti||0), parate:prestazione?.parate|0, subiti:prestazione?.subiti|0 };
+  const pr={ minuti:+(prestazione?.minuti||0), durata:prestazione?.durata|0 };
+  for(const v of VOCI) pr[v]=prestazione?.[v]|0;
   p.prestazione=pr; p.voto=votoPartita(pr,esito,c.atleta.ruolo);
   const E=CARRIERA.esperienza, crescite=[];
   const xp=p.voto==null?0:Math.max(0,Math.round((p.voto-5)*E.voto))+(c.atleta.ruolo===0?E.parata*pr.parate:E.gol*pr.gol)+(esito>0?E.vittoria:0);

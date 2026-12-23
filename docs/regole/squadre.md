@@ -36,7 +36,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
   un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
   primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.
-  Dalla v1.48 la stagione della v1.44 è sostituita dalla carriera nel club (voce seguente); voto e crescita restano.
+  Dalla v1.48 la stagione della v1.44 è sostituita dalla carriera nel club (voce seguente); voto e crescita restano. Dalla v1.67 il voto è quello delle pagelle (`voto.js`, sotto).
 - Carriera nel club (v1.48, Ale: «chi fa la carriera sceglie un club e fa il campionato, la champions league e il mondiale o gli
   europei o le olimpiadi (queste ultime 3 dipende dall'anno)»; stato `versione: 2`). Alla creazione si sceglie anche il club, uno dei
   14 di Serie A1 (`CLUB_CARRIERA`). La stagione `anno` va da settembre 2026 (2026-27) all’estate dopo e apre i suoi tornei di `tornei.js` con
@@ -83,3 +83,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   dava alla squadra di casa sempre lo stesso dei sei tipi, dal codice). Nella
   partita veloce si sceglie in Impostazioni → Piscina (salvata, «Sul mare» se nessuna scelta); nelle competizioni la tendina mostra
   l’impianto deciso ed è bloccata.
+
+## Pagelle e migliore in acqua (v1.67)
+
+- Un solo voto per tutto il gioco (`voto.js`, `VOTO`), da 4 a 10 a mezzi punti: 6 di partenza; + 0,7 a gol, 0,3 ad assist, 0,2 a
+  recupero (palla rubata o intercettata), muro ed espulsione o rigore guadagnati, 0,25 a parata; − 0,5 a fallo grave, 0,15 a fallo in
+  attacco, 0,1 a palla persa, 0,05 a tiro sbagliato, 0,18 a gol subito; + 0,4 vittoria, − 0,3 sconfitta. I pesi valgono per i tempi da 3
+  minuti e si riducono in quelli più lunghi, così un 8 vuol dire la stessa cosa con ogni durata. Sotto il 6% della gara senza azioni: «s.v.».
+- Il tabellino sta sulla scheda dell’atleta (`scheda.tab`, `segna` in `statistiche.js`), quindi segue la persona nei cambi. Assist: ultimo
+  passaggio ricevuto da non più di 3 s. La serie finale di rigori non conta, ma decide chi ha vinto. Solo osservazione: partita identica.
+- Migliore in acqua (`pagelle.js`): voto pieno più alto delle due squadre; a pari merito chi ha vinto, poi gol, parate, minuti.
+- Schermata finale con il riquadro oro del migliore e il tasto «Pagelle» (`pagelle-vista.js`): le due squadre dal voto più alto, con gol,
+  assist, recuperi e parate; in carriera la riga dell’atleta è in evidenza. Prova: `npm run pagelle`; scala dei voti: `strumenti/sonda-pagelle.mjs`.

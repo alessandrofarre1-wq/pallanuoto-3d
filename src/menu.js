@@ -33,7 +33,9 @@ import { resetDisposizioneTattica } from './entrate.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
-import { annullaGaraCarriera, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
+import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
+import { pagelle } from './pagelle.js';
+import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { impiantoPartita } from './dati/impianti.js';
 import { impostaImpianto } from './grafica/impianti.js';
 
@@ -42,7 +44,7 @@ const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
@@ -61,6 +63,7 @@ export function vai(v,senzaStoria){
   if(v==='bacheca') disegnaBacheca();
   if(v==='tattiche') disegnaTattiche();
   if(v==='intervallo') disegnaIntervallo();
+  if(v==='pagelle') disegnaPagelle($('pagelleBox'),ultimePagelle?.voti,ultimePagelle?.mio);
   if(v==='squadre') disegnaSquadre();
   if(v==='squadre'||v==='torneo'||v==='impostazioni'){ aggiornaRiepilogoStrategia(); aggiornaRiepilogoUomo(); }
   if(v==='panchina') disegnaPanchina();
@@ -280,6 +283,7 @@ $('scambia').onclick=()=>{ if(!(game.state==='menu'||game.state==='over')) retur
 // ---------- campagne: uno slot indipendente per competizione ----------
 const CHIAVE_TORNEO='pallanuoto-torneo-', CHIAVE_BACHECA='pallanuoto-bacheca';
 const campagne={};
+let ultimePagelle=null;      // { voti, mio } dell'ultima partita finita (v1.67)
 let ultimaCarriera=false, tipoScelto='mondiali', nazionaleScelta='ITA', torneoAttivo=null, partitaTorneo=null, fineTimer=null, cerimoniaTimer=null, memoriaDisponibile=true;
 function leggiJSON(k){ try{ return JSON.parse(leggi(k)); }catch(e){ return null; } }
 function salvaJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ memoriaDisponibile=false; return false; } }
@@ -597,14 +601,16 @@ export function endMatch(){
   const vinto=rigori?rigori.vincitore===0:a>b, perso=rigori?rigori.vincitore===1:a<b;
   let premiazione=false;
   // v1.44: gara della carriera (carriera-vista.js): voto, esperienza e crescita nella schermata finale; v1.48 con i rigori sul pareggio
-  const garaC=garaCarriera(), rigaCarriera=garaC?chiudiGaraCarriera(rigori):null; ultimaCarriera=!!garaC;
+  // v1.67: le pagelle si fissano adesso, con le rose della gara (l'atleta della carriera ne esce subito dopo)
+  const garaC=garaCarriera(); ultimePagelle={ voti:pagelle(rigori), mio:garaC?carrieraSalvata()?.atleta.id:null };
+  const rigaCarriera=garaC?chiudiGaraCarriera(rigori):null; ultimaCarriera=!!garaC;
   if(torneoAttivo&&partitaTorneo){
     const inCasa=partitaTorneo.casa===teams[0].codice;
     registraPartita(torneoAttivo,partitaTorneo.id,{golCasa:inCasa?a:b,golOspite:inCasa?b:a,...(rigori?{rigoriCasa:rigori.gol[inCasa?0:1],rigoriOspite:rigori.gol[inCasa?1:0]}:{})});
     salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo);
     premiazione=finito(torneoAttivo)&&!!torneoAttivo.medaglia&&!torneoAttivo.premiazioneVista;
   }
-  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>`;
+  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>${riquadroMigliore(ultimePagelle.voti)}`;
   $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':'Rigioca';
   $('rigioca').querySelector('small').textContent=garaC?'Classifica, obiettivi e prossima gara':torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
   const mostraFine=()=>{
@@ -615,7 +621,8 @@ export function endMatch(){
     fineTimer=null; if(premiazione) avviaCerimonia(torneoAttivo); else apriMenu('fine');
   };
   // v1.59: prima della schermata finale il meglio di tutta la partita
-  if(menuTempiAttivo()) richiediHighlights('partita');
+  // v1.67: chiude l'azione più bella del migliore in acqua
+  if(menuTempiAttivo()) richiediHighlights('partita',game.period,ultimePagelle.voti.migliore);
   fineTimer=setTimeout(mostraFine,1500);
 }
 function avviaCerimonia(t,dopo='fine'){

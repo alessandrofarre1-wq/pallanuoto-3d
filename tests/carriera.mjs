@@ -5,8 +5,9 @@
 import assert from 'node:assert/strict';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
-const { CARRIERA, CLUB_CARRIERA, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, votoPartita, valutazione,
+const { CARRIERA, CLUB_CARRIERA, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, valutazione,
   schedaAtleta, progressoObiettivo, nuovaStagione, totaliStagione, impegniStagione, settimana, esitiCompetizioni, stagioneTesto }=await import('../src/carriera.js');
+const { votoPartita }=await import('../src/voto.js');
 const { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita:prossimaTorneo, simulaProssima }=await import('../src/tornei.js');
 const { RUOLI }=await import('../src/dati/rose.js');
 const CLUB=(await import('../src/dati/club.json')).default.club, nazioneClub=Object.fromEntries(CLUB.map(c=>[c.codice,c.nazione]));
@@ -45,7 +46,9 @@ assert.equal(votoPartita({minuti:0},1,4),null,'senza minuti in acqua niente voto
 assert.equal(votoPartita({minuti:20,gol:0,tiri:0},0,4),6,'partita senza nulla: 6');
 assert.equal(votoPartita({minuti:20,gol:3,tiri:4},1,4),8.5,'tripletta e vittoria: 8,5');
 assert.equal(votoPartita({minuti:20,gol:0,tiri:6,falli:3},-1,4),4,'tre falli gravi, tiri sbagliati e sconfitta: 4');
-assert.equal(votoPartita({minuti:32,parate:12,subiti:6},1,0),7,'portiere: parate e gol subiti');
+// v1.67: un gol subito pesa meno e una parata di più (prima un portiere nella media stava sempre sotto il 6): 12 parate su 18 valgono 8,5
+assert.equal(votoPartita({minuti:32,parate:12,subiti:6},1,0),8.5,'portiere: parate e gol subiti');
+assert.equal(votoPartita({minuti:32,parate:5,subiti:7},0,0),6,'portiere nella media');
 
 // ---------- stagione 2026-27 giocata tutta, vincendo sempre ----------
 let m=prossimaPartita(c), ultima=-1, prima=null; const per={}, resoconti=[];

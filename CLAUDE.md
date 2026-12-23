@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.67](docs/versioni/v167-pagelle.md) a fine partita ci sono le pagelle: voto da 4 a 10 a chi è entrato in acqua e migliore in acqua nella schermata finale (tasto «Pagelle»). Gli highlights della partita si chiudono con la sua azione più bella. Il voto è uno solo, anche per la carriera: gol, assist, recuperi, muri, espulsioni guadagnate, parate, falli, palle perse, secondo la durata dei tempi. Il tabellino segue l’atleta nei cambi e non tocca la partita (`voto.js`, `pagelle.js`, `segna` in `statistiche.js`, `npm run pagelle`, `strumenti/sonda-pagelle.mjs`).
+
 Nella [v1.66](docs/versioni/v166-suoni.md) gli effetti sonori sono solo registrazioni vere (Ale: «o cerchi dei veri suoni … oppure è meglio che togli tutto»): fischietto, tromba, palla in mano e sull’acqua, legni, boato e applausi, nove file in `public/audio/effetti` con le fonti in `LICENZA.txt`. Mai suoni costruiti dal programma: se un file manca, silenzio. Spariti il bip degli ultimi 5 secondi e le note sul gol. Manca il rumore di fondo della piscina (`audio.js`, `VOLUME`, `npm run telecronaca-audio`, `strumenti/sonda-suoni.mjs`).
 
 Nella [v1.65](docs/versioni/v165-schemi.md) gli schemi a uomini pari liberano davvero un compagno, perché due atleti si incrociano e i marcatori si intralciano. Sono otto, tre alla volta: tagli 3 → 5 e 3 → 1, entrata della 2, uscita del centro, incrocio delle ali, incrocio 1-2, giostra, taglia e torna. Bordo oro sul bottone nel momento giusto, anello oro sul compagno libero e «passa ora». La difesa può leggere lo schema, più facilmente se si ripete. Chi marca nuota anche quando il suo uomo corre di lato verso la porta. L’attacco contro la M aspetta la spiegazione di Ale (`schemi-tappe.js`, `TAPPE_SCHEMI`, `LETTURA_SCHEMI`, `momentoGiusto`, `npm run schemi-tappe`, `strumenti/sonda-schemi-giocatore.mjs`).
@@ -99,13 +101,13 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
-  `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
+  `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
   (primo piano ed esultanze), `dintorni.js`, `impianti.js` e `impianti-sale.js` (sei piscine), `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
@@ -123,7 +125,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione su otto, bordo oro nel momento giusto, v1.65) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
-  = scheda) e schemi (v1.17). Highlights a fine tempo e a fine partita, saltabili (v1.59). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
+  = scheda) e schemi (v1.17). Highlights a fine tempo e a fine partita, saltabili (v1.59); a fine partita chiude l’azione del migliore in acqua, poi schermata finale con «Pagelle» (v1.67). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina chiude la sequenza: sempre nel finale punto a punto, negli altri gol circa una volta su tre, con l’esultanza piena (v1.55).
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano; v1.58: riquadri di grandezza fissa, ordine alfabetico) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home

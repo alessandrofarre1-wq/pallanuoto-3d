@@ -11,7 +11,7 @@ import { diSchiena, elevazione, laneClear, shotKind } from './tiri.js';
 import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
 import { centroAttacco, specialistaBoa } from './entrate.js';
 import { fineGiro, pianoAttacco } from './ritmo-attacco.js';
-import { azioneAperta, chiudiAzione } from './statistiche.js';
+import { azioneAperta, chiudiAzione, segna } from './statistiche.js';
 import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, GIRO_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
@@ -131,7 +131,7 @@ export function boaHold(b,d,dt){
     if(v<-0.2&&b!==ctrl&&r>1-0.03*dt*(1.5-(pesata(b.s.dis)-40)/59)*ARBITRO){ simulazione(b); return; }
     if(r<(rE+rF)*dt){ foul(d,b); return; }
     if(r<(rE+rF+rO)*dt){ spintaAlCentro(b,d); return; }
-    if(r<(rE+rF+rO+rS)*dt){ giveBall(d); annuncia('possesso','Palla rubata al centroboa',{p:d}); return; }
+    if(r<(rE+rF+rO+rS)*dt){ segna(d,'recuperi'); segna(b,'perse'); giveBall(d); annuncia('possesso','Palla rubata al centroboa',{p:d}); return; }
   }
   if(b===ctrl) return;
   if(vietato){scaricaRipresa(b,dt);return;}

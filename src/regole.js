@@ -10,7 +10,7 @@ import { elevazione, startAct } from './tiri.js';
 import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
-import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
+import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout, segna } from './statistiche.js';
 import { boatoGol, fischioControfallo, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
@@ -153,7 +153,7 @@ export function confermaParata(){
   ball.parataDaRegistrare=null;
   if(ball.inRete||ball.parataRegistrata)return;
   ball.parataRegistrata=true;
-  registraParata(tocco.att,tocco.portiere.team);
+  registraParata(tocco.att,tocco.portiere);
   annuncia('parata','Parata!',{p:tocco.portiere,dettaglio:tocco.dettaglio,extra:{esitoConfermato:true}});
 }
 export function giveBall(p,ripresaPosizionale=false){
@@ -175,6 +175,7 @@ export function giveBall(p,ripresaPosizionale=false){
   confermaParata();
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
+  p.assistDa=daPassaggio?ball.shooter:null;      // chi gli ha passato davvero la palla (assist, statistiche.js)
   p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.servizioFintaT=null; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
@@ -265,6 +266,7 @@ export function penalty(d,c,motivo){       // art. 10.2 (motivo: solo per la not
 }
 function assegnaRigore(d,c,motivo){
   const a=c.act&&!c.act.done&&c.act.kind!=='pass'&&c.act.kind!=='fake'?c.act:null;      // per le misure (statistiche.js)
+  if(c.team!==d.team) segna(c,'conquistate');
   chiudiAzione('rigore'); whistle(0.6); d.pf++; registraRigore(c.team,(a?(a.t<a.wind?'nella carica del tiro':'nel tiro'):'con la palla')+(motivo?' · '+motivo:''));
   annuncia('rigore',`Rigore per ${c.team.short}`,{p:c,dettaglio:`fallo di ${d.team.short} #${d.num}${motivo?' · '+motivo:''}`});
   ball.state='dead'; ball.holder=null; ball.x=c.x; ball.z=c.z; ball.y=BRV; ball.vx=ball.vy=ball.vz=0;
@@ -434,7 +436,7 @@ export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l
 // stessa riga del fallo con chi, il motivo in due parole («breve») e a chi va la palla, e il pallone del tabellone che passa
 // all'altra squadra (hud.js). «dettaglio» = la frase intera, nel registro. «palla» = squadra che batte.
 export function annunciaControfallo(p,titolo,dettaglio,breve=''){
-  fischioControfallo();
+  fischioControfallo(); segna(p,'falliAttacco');
   annuncia('fallo',titolo,{p,dettaglio,extra:{palla:other(p.team),breve}});
 }
 export function restituisciSuControfallo(autore,vittima=null,designato=null){
@@ -569,6 +571,7 @@ export function goalThrow(defTeam,text){
 export function exclude(d,c,motivo,origine){      // c e motivo: solo per la notifica; origine: «centro» (lotta), «fuga» (fallo tattico), altro
   chiudiAzione(d.team===game.possTeam?'falloAttacco':'espulsione');
   whistle(0.5); d.pf++; rumble(220,0.8); registraEspulsione(d,origine,motivo);
+  if(c&&c.team!==d.team&&motivo!=='espulsioni simultanee') segna(c,'conquistate');
   // tre espulsioni subite in due minuti: time-out per ridare calma e attenzione in marcatura
   { const T=d.team; T.espulsioniT=(T.espulsioniT||[]).filter(x=>game.time-x<120); T.espulsioniT.push(game.time); if(T.espulsioniT.length>=3){ T.vuoleTimeout=true; T.espulsioniT=[]; } }
   // l'espulso non sparisce: nuota fino al pozzetto (angolo lontano dalla giuria, vicino alla propria porta) mentre si gioca;
@@ -674,7 +677,7 @@ export function tackle(d,c,o){
     *clamp(1+1.4*diff,0.45,1.8)*(press?1.2:1)*(o.stealMul||1),0.004,0.4);
   const pFallo=clamp(0.27*(lato==='dietro'?1.9:lato==='lato'?1:0.75)*(palla==='alzata'?1.6:1)*(0.6+0.4*fDis)*(press?1.2:1),0.05,0.7);
   const r=rnd();
-  if(r<pRuba){ registraPallaRubata(d.team); giveBall(d); annuncia('possesso','Palla rubata!',{p:d}); return 'rubata'; }
+  if(r<pRuba){ registraPallaRubata(d,c); giveBall(d); annuncia('possesso','Palla rubata!',{p:d}); return 'rubata'; }
   if(o.soloRuba) return 'disturbo';      // disturbo: niente fallo, solo pressione
   if(o.fallo||r<pRuba+pFallo){ const g=grave(); if(g) return g; foul(d,c); return 'fallo'; }      // fallo: insistendo (contrasto) è sicuro
   // niente: l'attaccante copre la palla con il corpo e il difensore resta un attimo fuori tempo

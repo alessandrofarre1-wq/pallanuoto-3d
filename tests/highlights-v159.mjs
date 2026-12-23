@@ -116,10 +116,19 @@ try{
   // Fine partita: il meglio di tutta la gara, poi la schermata finale
   await page.evaluate(()=>{ window.__hl.G.clock=Math.min(window.__hl.G.clock,4); });
   await finche(20,true,"D.HL.sequenzaHighlights()?.tipo==='partita'||D.G.rigoriFinali",'highlights della partita');
-  const finale=await page.evaluate(()=>{ const s=window.__hl.HL.sequenzaHighlights();return s&&{periodi:s.azioni.map(a=>a.periodo),valide:s.azioni.every(a=>a.clip.valida),stato:window.__hl.G.state}; });
+  const finale=await page.evaluate(()=>{ const s=window.__hl.HL.sequenzaHighlights();return s&&{premio:s.premio,fascia:s.azioni.at(-1).fascia,tipo:s.azioni.at(-1).fatti.tipo,periodi:s.azioni.map(a=>a.periodo),valide:s.azioni.every(a=>a.clip.valida),stato:window.__hl.G.state}; });
   if(finale){
     assert.equal(finale.stato,'over');assert.ok(finale.valide);assert.ok(finale.periodi.some(p=>p<3),'dentro ci sono anche i primi tempi: '+finale.periodi);
-    assert.deepEqual(finale.periodi,finale.periodi.slice().sort(),'in ordine di gara');
+    // v1.67: chiude la più bella del migliore in acqua, annunciata nella fascia con il voto; le altre restano in ordine di gara
+    const gara=finale.premio?finale.periodi.slice(0,-1):finale.periodi;assert.deepEqual(gara,gara.slice().sort(),'in ordine di gara');
+    assert.ok(finale.premio,'il migliore di questa partita ha un’azione da rivedere');
+    assert.deepEqual([finale.fascia.squadra,finale.fascia.numero],[finale.premio.sigla,finale.premio.num]);assert.ok(['gol','parata'].includes(finale.tipo));
+    await finche(4,true,"D.HL.sequenzaHighlights()?.indice===D.HL.sequenzaHighlights()?.azioni.length-1",'si arriva all’azione del migliore');
+    await esegui(50,true,'false');
+    const premio=await page.evaluate(()=>{ const D=window.__hl;D.gpu=true;window.__frame();D.gpu=false;const o=document.getElementById('replayOverlay'),b=o.querySelector('.replay-badge').getBoundingClientRect(),p=o.querySelector('.replay-score').getBoundingClientRect(),r=o.querySelector('.replay-ripresa').getBoundingClientRect();
+      return {testo:o.innerText,libero:b.right<=p.left&&p.right<=r.left+1,dentro:r.right<=innerWidth}; });
+    assert.match(premio.testo,/MIGLIORE IN ACQUA/);assert.match(premio.testo,/VOTO \d/);assert.ok(premio.testo.includes(finale.premio.nome));assert.ok(premio.libero&&premio.dentro,'la fascia non si accavalla');
+    if(foto)await page.screenshot({path:path.join(foto,'migliore.png'),timeout:60000});
     await finche(4,true,"!D.HL.highlightsInCorso()",'il filmato finale termina');
   }
   // Tornando al menu o cominciando un'altra partita non resta nulla da parte
