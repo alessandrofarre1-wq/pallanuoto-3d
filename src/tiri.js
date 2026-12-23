@@ -19,11 +19,12 @@ import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata, uscitaInCorso } from './entrate.js';
 import { velocitaDiLancio } from './palla.js';
 import { sostitutoLontano } from './difesa-cambi.js';
+import { uomoAlTre } from './zona-emme.js';
 import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
-import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
 import { P } from './fisica-palla/parametri.js';
@@ -309,8 +310,10 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
   const c=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.chiamataAttacco:null;
   const preparaP=c?.tipo==='P'&&c.possT===game.possT&&c.periodo===game.period&&game.time<=c.preparaFino;
   const blocco=!sup&&!assistita&&(!p.team.human||game.autoplay)?p.team.blocco:null;
+  // v1.61: contro la M, a fine azione, la palla non torna al 3 (zona-emme.js treNonTira)
+  const senzaTre=!sup&&!assistita&&(!p.team.human||game.autoplay)&&other(p.team).defPlay===3&&!p.team.contro&&game.shot<ZONA_EMME.scarico&&game.clock>game.shot?uomoAlTre(p.team):null;
   for(const m of p.team.players){
-    if(m===p||m===escludi||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
+    if(m===p||m===escludi||m===senzaTre||m.excluded||m.uscendo||(m.isGK&&!setteControSei(p.team))) continue;
     if(sostitutoLontano(m)) continue;      // v0.82: il sostituto appena entrato da metà campo riceve quando arriva in attacco
     const d=dist(p,m); if(d<1.2) continue;
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);

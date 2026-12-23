@@ -21,11 +21,11 @@ const NOTE_DIFESE = [
   'A uomo: ognuno segue il suo avversario; la Pos. 3 marca il centroboa.',
   'Zona: protegge il centroboa, ma lascia più spazio al tiro da fuori.',
   'Pressing: marcature strette e anticipo; attenzione alle entrate alle spalle.',
-  'Zona a M: due linee compatte davanti alla porta; concede il tiro da fuori.'
+  'Zona a M: il centroboa coperto davanti e dietro; lascia tirare la Pos. 3 e riparte subito in contropiede.'
 ];
 // v1.17 (spunto C di Ale): la difesa del tasto che compare in campo quando il centroboa avversario passa davanti al marcatore
 const NOTE_EMERGENZA = {
-  3:'In campo compare il tasto «Zona a M»: due linee davanti alla porta fino alla fine dell’azione.',
+  3:'In campo compare il tasto «Zona a M»: chi marca la Pos. 3 rientra davanti al centroboa fino alla fine dell’azione.',
   1:'In campo compare il tasto «Rientro»: un compagno rientra sul centroboa fino alla fine dell’azione.'
 };
 let bozza = null, salvata = null, fase = 'attacco', ruolo = 1, ritorno = 'squadre';

@@ -1,3 +1,11 @@
+## v1.61 — Zona a M a due linee, marcatore che scivola quando è fuori posto
+
+Dalla v0.53 la zona a M era «due linee compatte davanti alla porta»: ognuno si abbassava sul proprio uomo, il marcatore del centroboa anticipava come in pressing e si lasciava il tiratore meno pericoloso, scelto per mano e tiro. Per Ale «gli esterni di difesa non stanno tanto tra gli attaccanti, ma si incasinano». Nelle misure il marcatore stava dietro il centroboa solo il 14% del tempo e chi marcava 2 e 4 non andava mai in mezzo. Ora la M ha i cinque compiti di Ale e l’uomo lasciato è sempre il 3. L’aiuto automatico «di linea» sul centroboa nella M non serve più, perché il raddoppio è già lì.
+
+Contro la vecchia M il centroboa tirava 26 volte su 76 e segnava 14 gol, e il 3 tirava 13 volte. Contro la nuova il centroboa tira 4 volte su 70 senza segnare. Il computer non tira più con il 3 da fuori: dà la palla ai lati e, se l’azione finisce, la appoggia nell’angolo.
+
+In pressing e a uomo chi era fuori posto scivolava sulle gambe verso il suo punto, e da stanco lasciava lo stesso spazio che da fresco. Ora ci torna nuotando e da stanco si tiene più largo. La prova `difesa-spazi`, che con l’uomo fermo voleva sempre lo scivolamento, ora accetta il rientro a nuoto senza scatto per chi è finito dietro.
+
 ## v1.60 — Portiere sempre a 0,7 m, braccia alte nell’attesa, tuffo dalla parte sbagliata
 
 Dalla v0.59 il portiere stava a 0,7 m dalla linea con qualunque palla e aspettava il tiro a braccia larghe e alte; dalla v0.71 una lettura sbagliata lo mandava dalla parte opposta. Per Ale «lascia scoperta la porta», «esce dai pali e poi torna indietro a nuoto» e resta «con le braccia alzate un sacco di tempo in modo innaturale». Ora il posto dipende dalla palla (da 0,40 a 1,15 m), l’attesa è a palmi bassi, la lettura sbagliata lo fa partire tardi e corto ma dalla parte della palla; dalla parte opposta va solo se ha abboccato a una finta. Rispetto alla v0.88 è «fuori dai pali» per la palombella oltre 1,5 m (prima 1,3) ed esce man mano che l’attaccante si avvicina.

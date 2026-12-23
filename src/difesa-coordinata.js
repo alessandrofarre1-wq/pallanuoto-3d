@@ -37,7 +37,8 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
   const minacciato=q=>{
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===q);
     if(!d)return null;
-    const perso=prof(d)>prof(q)+C.battuto&&dist(d,q)>C.vicino||dist(d,q)>(prof(q)<5?C.libero:C.lontano);
+    // v1.61: nella zona a M la distanza dal proprio uomo è voluta; è un pericolo solo se il difensore è rimasto dietro
+    const perso=prof(d)>prof(q)+C.battuto&&dist(d,q)>C.vicino||t.defPlay!==3&&dist(d,q)>(prof(q)<5?C.libero:C.lontano);
     return perso?d:null;
   };
   const pericoli=att.players.filter(q=>disponibile(q)&&prof(q)>0&&
@@ -108,7 +109,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
   // L'aiuto parte solo quando chi è uscito è ormai lontano dalla porta (oltre «proteggi» m): mai lasciarlo libero sotto porta.
   const tardi=!q&&!consegnato&&t.falsoCentro&&palla!==t.falsoCentro.entra&&distanzaPorta(t.falsoCentro.esce)>=C.proteggi?t.falsoCentro:null;
   if(tardi)q=tardi.entra;
-  if(!q&&!consegnato&&palla&&palla!==centro&&disponibile(centro)&&prof(centro)<4.6&&prof(palla)<8){
+  if(!q&&!consegnato&&t.defPlay!==3&&palla&&palla!==centro&&disponibile(centro)&&prof(centro)<4.6&&prof(palla)<8){
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===centro);
     if(leggiCentro(centro,d,palla).ricevibile)q=centro;
   }

@@ -15,11 +15,11 @@ const DIFESE=[
   ['A uomo · proteggi la porta','Ognuno segue il suo avversario; la Pos. 3 marca il centroboa.'],
   ['Zona · aiuta e torna','Gli esterni si abbassano e un solo compagno aiuta sul centroboa. Lascia più spazio fuori.'],
   ['Pressing · vicino al tuo uomo','Marcature strette e anticipo sul centroboa. Rischi le entrate alle spalle.'],
-  ['Zona a M · due linee compatte','Due linee davanti alla porta e un solo aiuto sul centro. Concede il tiro da fuori.']
+  ['Zona a M · raddoppia il centroboa','Centroboa coperto davanti e dietro, i mezzi fanno la spola. Lascia tirare la Pos. 3 e riparte in contropiede.']
 ];
 // v1.17 (spunto C di Ale): la difesa del tasto che compare in campo quando il centroboa avversario passa davanti al marcatore
 const EMERGENZE=[
-  [3,'Zona a M · chiudi il centro','Due linee davanti alla porta: il centro torna coperto, concedi il tiro da fuori.'],
+  [3,'Zona a M · chiudi il centro','Chi marca la Pos. 3 rientra davanti al centroboa; concedi il tiro da fuori della Pos. 3.'],
   [1,'Rientro · aiuto sul centroboa','Un compagno rientra sul centroboa e poi torna sul suo uomo.']
 ];
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

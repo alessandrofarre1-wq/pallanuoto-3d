@@ -355,6 +355,26 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
 // dietro taglia dentro invece di inseguirlo in scia. Chi entra senza palla si marca come prima: un'entrata fatta bene guadagna ancora
 // mezzo corpo (con la lettura anche senza palla le entrate ricevute passavano da 50 a 16 in 8 partite).
 export const MARCATURA=Object.freeze({ reazione:0.3, lettura:0.4, verso:0.5, avanti:3, porta:1.2 });
+// POSIZIONE (v1.61, Ale: «alcuni giocatori in difesa, soprattutto quando sono stanchi, non guadagnano la posizione ... deve stare
+// sempre tra l'attaccante e la porta»). Chi marca un uomo sul perimetro è fuori posto quando l'angolo fra la linea uomo-porta e la
+// linea uomo-difensore ha il coseno sotto «angolo» (0,5 = 60°) o quando è rimasto dietro: dopo «reazione» s nuota per riprendere il
+// posto invece di scivolare sulle gambe, e se è stato superato taglia fino a «taglio» m davanti al suo uomo. Chi entra
+// nuotando senza palla si segue come prima: un recupero anche lì spegneva la mezza entrata (prova entrate-integrazione) senza
+// migliorare la posizione. Sotto «fiato» di energia lascia più spazio, fino a «largo» m in più: chi è stanco non può inseguire, quindi
+// parte già fra l'uomo e la porta.
+// Sonda strumenti/sonda-marcature.mjs, 8 partite, pressing, prima → dopo: fuori posto 18,3 → 14,2% del tempo; sotto 0,4 di energia
+// 26,2 → 19,1%; con l'uomo fermo 11,9 → 7,2%; con l'uomo che ha la palla 16,2 → 11,4%.
+export const POSIZIONE_DIFESA=Object.freeze({ angolo:0.5, reazione:0.3, taglio:1.6, entro:8, fiato:0.6, largo:0.7 });
+// ZONA A M (v1.61, zona-emme.js): «davanti» = metri davanti alla boa di chi marcava il 3; «dietro» = metri dietro la boa di chi la
+// marca, spostato verso il palo lontano dalla palla («incrocio», parte della mezza porta); «spola» = quota della strada fra il 2 (o il
+// 4) e il 3 con la palla al suo uomo, sul suo lato, al 3, sul lato opposto; «giu» = metri verso la porta con la palla al suo uomo, al
+// 3, altrove; «ala» = distanza dall'1 o dal 5, più «debole» con la palla dall'altra parte e fino a «palo» m in più se l'uomo è oltre
+// «vicina»-«lontana» m dalla porta; «basso» = mai più vicino di così alla porta; «boaFuori» e «fuori» = oltre questi metri la boa non è
+// al centro e il 3 è un tiratore da lontano; «entra» = m/s verso la porta oltre i quali si marca a uomo.
+// Chi attacca la M: il 3 non tira da oltre «fuori» finché restano più di «sirena» s, dà la palla ai lati, e negli ultimi «scarico» s
+// la palla non gli torna.
+export const ZONA_EMME=Object.freeze({ davanti:1.15, dietro:0.9, incrocio:0.7, spola:[0.1,0.3,0.5,0.55], giu:[1.1,1.2,1.7], basso:3.4,
+  ala:{stretto:1.4, debole:0.6, vicina:6.5, lontana:8.5, palo:1.8}, boaFuori:5, fuori:5.5, entra:0.8, sirena:1, scarico:7 });
 // RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
 // «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
 // marcatore; dura al massimo «durata» s e finisce appena la palla cambia mano.
