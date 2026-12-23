@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.75](docs/versioni/v175-zone.md) la zona è diventata le quattro zone del manuale FIN: chi torna copre la strada fra palla e centroboa e poi esce sul tiro (1: tornano 1, 2 e 3; 2: solo il 2; 3: 2, 3 e 4; 4: 3 e 4), gli altri in pressing, il marcatore davanti quando nessuno può coprire. La palla arriva al centroboa in 14 attacchi su 100 (prima 85). Quale zona la sceglie il gioco secondo i tiratori avversari, oppure Ale nella scheda Tattica. Con un uomo in meno i cinque stanno raccolti: 5,6 m (prima 6,5), circa 4 con la palla ai 5 metri (`zona-mista.js`, `ZONA_MISTA`, `INFERIORITA`, `npm run manuale-zone`, `strumenti/sonda-zone.mjs`).
+
 Nella [v1.74](docs/versioni/v174-controfuga.md) la controfuga segue il manuale FIN con le regole 2026 (Ale: «non andare in contrasto con le regole del gioco del 2026»). Al recupero chi marcava il centroboa, se gli è davanti, parte per primo al centro e riceve davanti alla porta con lui alle spalle; con la superiorità 2, 3 e 4 fanno la seconda linea a 4,7 m; la prima linea passa a fianco del difensore; sul tiro rientra chi non serve. Il terzo tocco di CONTRASTA che ferma una ripartenza è fallo tattico, quasi sempre espulsione da dietro, come per il computer. Dai manuali si prendono movimenti, mai regole ([tabella](docs/riferimenti/manuali-fin-e-majoni.md)). Restano zone 1-4, palla rubata a fianco, gesti (`CONTROFUGA`, `apreAlCentro`, `contropiedeAperto`, `npm run manuale-controfuga`, `strumenti/sonda-controfuga.mjs`).
 
 Nella [v1.73](docs/versioni/v173-manuale-boa.md) comincia lo studio a sezioni dei due manuali di Ale, FIN «Dentro la pallanuoto» e fondamentali di Majoni ([confronto](docs/riferimenti/manuali-fin-e-majoni.md)). Prima sezione: in pressing chi marca il centroboa si stacca, gli gira intorno, sta davanti il 66% del tempo (era 57) e lo spinge verso i 2 metri, ma resta addosso mentre un altro entra; il centroboa aspetta di spalle alla porta e gli esterni portano la palla dal lato che apre. Corretto un blocco: dopo un fallo in attacco il gioco poteva restare fermo per sempre (`POSIZIONE_BOA`, `anticipoTarget`, `latoAperto`, `npm run manuale-boa`, `strumenti/sonda-manuale.mjs`).
@@ -118,7 +120,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
-- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
+- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `zona-mista.js` (zone 1-4), `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `comando-in-uso.js` (dito, tastiera o controller), `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `record-vista.js`, `allenamento-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
@@ -191,10 +193,10 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   vicini vanno sulla respinta, presa in volo anche dall'attacco, seconda conclusione subito, tap-in entro 2,2 m (`RESPINTA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
-  pressing (marcatore della boa davanti, v1.73), zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`), 2 e 4 marcati sulla linea del passaggio, scarico a catena, marcatore proprio dietro la boa (v1.62); chi è fuori posto nuota fra l'uomo e la porta
+  pressing (marcatore della boa davanti, v1.73), zone 1-4 (v1.75, `ZONA_MISTA`); M con i cinque compiti di Ale (v1.61, `ZONA_EMME`), 2 e 4 marcati sulla linea del passaggio, scarico a catena, marcatore proprio dietro la boa (v1.62); chi è fuori posto nuota fra l'uomo e la porta
   (`POSIZIONE_DIFESA`); cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`).
-  Falso centro: scambio o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si
+  Falso centro: scambio o aiuto (`FALSO_CENTRO`); uno in meno: raccolti in circa 5,6 m (v1.75); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si
   taglia la diagonale (`MARCATURA`); raddoppia solo chi marca l'uomo meno pericoloso.
 ### Regolamento (`docs/regole/regolamento.md`, `docs/regole/portiere-parita.md`)
 - World Aquatics 18/2/2026: campo 25 m, porta 3 × 0,90 m, linee 2, 5 e 6 m; possesso 28 s (18 dopo espulsione, angolo, rigore);

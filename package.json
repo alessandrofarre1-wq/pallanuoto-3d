@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.74.0",
+  "version": "1.75.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -190,6 +190,7 @@
     "difesa-posizione": "node tests/difesa-posizione-v161.mjs",
     "manuale-boa": "node tests/manuale-boa-v173.mjs",
     "manuale-controfuga": "node tests/controfuga-v174.mjs",
+    "manuale-zone": "node tests/zone-v175.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",

@@ -408,6 +408,16 @@ export const ZONA_EMME=Object.freeze({ davanti:1.15, dietro:0.9, incrocio:0.7, s
   spola:[0.1,0.35,0.5,0.5], giu:1.1, basso:3.4, ala:{stretto:1.4, debole:0.6, vicina:6.5, lontana:8.5, palo:1.8}, boaFuori:5, fuori:5.5, entra:0.8, sirena:1, scarico:7,
   aggredisce:{raggio:4.5, davanti:0.95, tiene:0.6}, catena:{lontano:2, prende:2.4, davanti:0.35, dietro:1.5, guadagno:0.8, boa:2, tieni:1.2},
   finale:12, voglia:{boaForte:0.3, nonDiRuolo:0.35, dueFalli:0.5} });
+// ZONA (v1.75, manuale FIN, zone 1-4; zona-mista.js). Le figure del manuale danno solo i posti: distanze e tempi sono del gioco, misurati con
+// strumenti/sonda-zone.mjs. «torna» = quota di strada dal proprio uomo al centroboa: con la palla al vicino, con la palla lontana, con la
+// palla al centroboa; fino a «dipiu» in più o in meno secondo quanto il suo uomo tira peggio o meglio degli altri («divario» punti); mai a
+// meno di «boa» m dal centroboa. «linea» = chi copre il passaggio sta a questi metri dal centroboa, davanti. Con la palla al proprio uomo
+// si esce a «fuori» m (a «lasciato» m da chi si lascia tirare), a nuoto se mancano più di «esce» m. «boaFuori» = oltre, il centroboa non è
+// al centro; «dentro» = [metri dalla porta, metri dal centro] in cui un attaccante si marca e basta; la zona si rivede ogni «rivede» s.
+// «voglia» = quanto pesa un centroboa forte (media di Forza e Potenza da «da» in su, in «fino» punti) per ogni difensore in più che torna,
+// quanto si tiene la zona in corso («tiene») e quanto pesa il più forte fra i tiratori lasciati («forte»).
+export const ZONA_MISTA=Object.freeze({ torna:[0.26,0.5,0.7], dipiu:0.12, divario:10, boa:1.35, linea:1.3, fuori:0.95, lasciato:1.25, esce:0.5,
+  boaFuori:5, dentro:[4.6,4.2], rivede:4, voglia:{da:66, fino:20, uomo:3, tiene:3, forte:0.5} });
 // CENTROBOA E SUO MARCATORE (v1.73, FIN «Dentro la pallanuoto», capitoli di Mistrangelo e Porzio). In pressing il marcatore sta sempre
 // sulla linea fra la palla e la boa: «lettura» = secondi dopo il passaggio in cui legge chi riceve (primo numero, meno il secondo ×
 // Difesa); «giro» = se è fuori linea di più di «oltre» rad le gira intorno a «largo» m, «passo» rad per volta, con lo «scatto» delle

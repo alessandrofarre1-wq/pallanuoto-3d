@@ -17,9 +17,10 @@ import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
 import { paloCoperto } from './muro.js';
 import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
+import { aggiornaZona, esceSuUomo, postoZona, tornaAZona } from './zona-mista.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, CONTROFUGA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, CONTROFUGA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -686,14 +687,14 @@ export function attackTarget(p){
 // Poi la zona scivola verso il lato della palla e chi sta davanti al palo esce con il braccio alto su chi ha palla ai 5 metri.
 // misure della difesa con l'uomo in meno (v0.56): esterno = l'attaccante con palla è «all'esterno dei 2 metri» se è entro
 // questa distanza dalla porta e oltre «largo» dal centro; spalle = dove sta il centrale dietro il difensore del palo;
-// stretto = dove si stringe chi difende sull'esterno quando il suo uomo non ha palla
+// stretto = dove si stringe chi difende sull'esterno quando il suo uomo non ha palla; lontano (v1.75) = lo stesso con la palla dall'altra parte
 // difesa contro il 3-3 (v0.58): centro = |z| sotto cui un attaccante tra daMin e daMax metri dalla porta è «il 6 al centro dei 5 metri»;
 // latoMin = da quanti metri dalla porta un attaccante di lato conta come tiratore dei 5 metri; addosso = distanza da chi ha palla
 // quando si salta su di lui; dentro = quanto la posizione di mezzo sta più vicina alla porta; versoTiratore/aiuto = quanto ci si
 // sposta dal punto di mezzo verso il proprio tiratore (palla vicina) o verso il 6 (palla dall'altra parte)
 export const TRE_TRE={ centro:1.6, daMin:4.2, daMax:7.5, latoMin:3.6, addosso:0.9, dentro:0.6, versoTiratore:0.35, aiuto:0.25 };
 // attacco del computer in superiorità (v0.58): numeri SUPERIORITA in taratura.js
-export const INFERIORITA={ esterno:3.6, largo:3.4, spalle:1.0, stretto:2.3 };
+export const INFERIORITA={ esterno:3.6, largo:3.4, spalle:1.0, stretto:2.2, lontano:1.7 };
 // doppia inferiorità (v1.26): centro = |z| entro cui la palla ai 5 metri è «al centro» (esce l'alto più vicino); stringe = quanto il
 // basso lontano dalla palla scivola verso il centro; coppia = |z| del basso che resta quando l'altro esce sull'esterno (copre i due
 // pali); esce/fuori = distanza da chi tira ai 5 metri e massimo a cui l'alto esce; affonda = dove torna l'alto con la palla lontana
@@ -761,7 +762,7 @@ function postiInferiorita(t){
     if(i!==0||lay!==DEF_DOWN) q.copreLungo=null;
     if(lay!==DEF_DOWN){
       [x,z]=postoRidotto(t,q,s,h,sciv,ruoli,lay);
-    }else if(Math.abs(s[1])>3&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
+    }else if(Math.abs(s[1])>2&&h&&Math.abs(ogx-h.x)<INFERIORITA.esterno&&Math.abs(h.z)>INFERIORITA.largo&&Math.sign(h.z)===Math.sign(s[1])){
       // palla all'esterno dei 2 metri dalla sua parte: esce sul suo uomo tra lui e il palo corto (con il portiere)
       x=Math.max(1.4,Math.abs(ogx-h.x)-0.2); z=h.z-Math.sign(h.z)*0.8;
     }else if(s[0]>3&&centro5&&lato5(Math.sign(s[1]))){
@@ -777,14 +778,14 @@ function postiInferiorita(t){
       }
     }else if(s[0]>3&&h&&Math.abs(ogx-h.x)>4&&Math.sign(h.z||1)===Math.sign(s[1])){
       x=Math.min(Math.abs(ogx-h.x)-(anticipo?0.7:0.95),anticipo?5.6:5);z=s[1]+(h.z-s[1])*(anticipo?0.8:0.7);
-    }else if(Math.abs(s[1])>3&&h){
+    }else if(Math.abs(s[1])>2&&h){
       const palo=other(t).players.find(p=>!p.excluded&&(p.i===1||p.i===6)&&Math.sign(p.z)===Math.sign(s[1]));
       if(palo&&Math.abs(ogx-palo.x)>2.7&&Math.sign(h.z||1)===Math.sign(s[1])&&Math.abs(ogx-h.x)>4){
         x=Math.max(1.8,Math.abs(ogx-palo.x)-0.7);z=palo.z+(s[1]-palo.z)*0.25;
       }else{
-        // (v0.56) il suo uomo all'esterno non ha la palla: si stringe verso il palo, di più con la palla dalla sua parte, mentre il
-        // centrale copre l'incrociato
-        x=1.9; z=s[1]+(Math.sign(s[1])*INFERIORITA.stretto-s[1])*(Math.sign(h.z||1)===Math.sign(s[1])?1:0.5);
+        // (v0.56) il suo uomo all'esterno non ha la palla: si stringe verso il palo, mentre il centrale
+        // copre l'incrociato; v1.75: di più con la palla dall'altra parte (prima di meno), perché il suo uomo è il più lontano
+        x=1.9; z=Math.sign(s[1])*(Math.sign(h.z||1)===Math.sign(s[1])?INFERIORITA.stretto:INFERIORITA.lontano);
       }
     }else if(i===0&&h){
       // IL CENTRALE TRA I PALI (v0.56, Ale: «ha il ruolo più scomodo: salta da un palo all'altro senza fare fallo»). Con la palla
@@ -1019,7 +1020,8 @@ export function markTarget(p){
   // zona: ci si stacca verso il centroboa; chi marca il giocatore "lasciato" si stacca di più e resta staccato anche quando
   // quello ha la palla (gli si concede il tiro), gli altri restano più vicini al proprio uomo
   const lasc=(t.defPlay===1||t.defPlay===3)&&att===t.lasciato;
-  if(t.defPlay===1 && att!==boa) gap = lasc ? Math.min(ball.holder===att?2.6:3.4,l*0.6) : ball.holder===att ? 1.1 : Math.min(1.8,l*0.4);
+  // v1.75: chi torna a zona esce sul suo uomo quando ha la palla, gli altri sono in pressing (zona-mista.js)
+  if(t.defPlay===1 && att!==boa) gap = !tornaAZona(t,att) ? 0.8 : lasc ? Math.min(ZONA_MISTA.lasciato,l*0.6) : ZONA_MISTA.fuori;
   if(t.defPlay===2){
     gap = 0.8;                                                                        // pressing
     // L'aiuto sul centro viene assegnato una volta per squadra; gli altri
@@ -1035,13 +1037,15 @@ export function markTarget(p){
   // Dentro il corridoio centrale vicino alla porta non si concede lo stesso
   // spazio del perimetro, anche se lo schema scelto resta una zona.
   if(Math.abs(ogx-att.x)<5&&Math.abs(att.z)<4)gap=Math.min(gap,1.2);
-  // l'attaccante carica il tiro: si va incontro al tiratore con il braccio alto (a meno che non sia quello lasciato tirare)
-  const tira=conPalla&&!lasc&&(att.charging||(att.act&&!att.act.done&&att.act.kind!=='pass'&&att.act.kind!=='fake'));
+  // l'attaccante carica il tiro: si va incontro al tiratore con il braccio alto (a meno che non sia quello lasciato tirare dalla M;
+  // v1.75: nella zona chi torna esce sul tiro anche sull'uomo lasciato)
+  const tira=conPalla&&(!lasc||t.defPlay===1)&&(att.charging||(att.act&&!att.act.done&&att.act.kind!=='pass'&&att.act.kind!=='fake'));
   // e ci si sposta di 30 cm verso il palo da coprire, così il braccio alzato sta davanti a quella traiettoria
   const sp=conPalla&&!lasc?paloCoperto(att)*0.3:0;
   if(tira) return { x:ax+dx/l*Math.min(gap,0.75), z:az+dz/l*Math.min(gap,0.75)+sp, sprint:true };
   // v1.61: nella zona a M il posto lo decide il compito (zona-emme.js), se l'uomo non sta entrando
   if(t.defPlay===3&&!(rif.avanti>gap)){ const e=postoEmme(p,att,riferimentoPalla(other(t))); if(e) return {...e,deciso:Math.hypot(e.x-p.x,e.z-p.z)>.7,nuota:true}; }
+  if(t.defPlay===1&&!(rif.avanti>gap)){ const h=riferimentoPalla(other(t)),e=esceSuUomo(p,att,h,gap,dx,dz)||postoZona(p,att,h); if(e) return {...e,deciso:e.deciso||Math.hypot(e.x-p.x,e.z-p.z)>.7,nuota:true}; }
   // l'uomo va verso la porta: si taglia sulla diagonale, nel punto dove si arriva prima di lui (mai in scia)
   if(rif.avanti>gap) return { x:ax+dx/l*rif.avanti, z:az+dz/l*rif.avanti, sprint:true, deciso:true, nuota:true };
   { const r=riprendePosto(p,att,ogx,gap); if(r) return r; }
@@ -1305,21 +1309,24 @@ export function setteControSei(t){
 export function scegliDifesa(){ return 2; }
 // Chi lasciare tirare: il giocatore di perimetro meno pericoloso in questo momento. Conta la bravura al tiro (Potenza e Precisione)
 // e la mano: dal lato destro (posizioni 1 e 2) un destro ha poco angolo, lì è pericoloso il mancino; dal lato sinistro il contrario.
+export function pericoloTiro(q){
+  const posto=postoAttacco(q),destra=posto===2||posto===4, sinistra=posto===3||posto===5, manc=q.mano==='S';
+  return (q.s.pot+q.s.pre)/2 + (destra?(manc?7:(posto===2?-12:-6)):sinistra?(manc?-8:3):0) + (posto===2||posto===3?-4:0);      // dalle ali si vede meno porta
+}
 export function chiLasciare(dif){
   const att=other(dif),boa=centroAttacco(att); let b=null, bs=1e9;
   // v1.61, Ale: la zona a M lascia il 3; chi lo marcava rientra davanti alla boa
   if(dif.defPlay===3){ const tre=uomoAlTre(att); if(tre) return tre; }
   for(const q of att.players){
-    if(q.isGK||q.excluded||q===boa) continue;
-    const posto=postoAttacco(q),destra=posto===2||posto===4, sinistra=posto===3||posto===5, manc=q.mano==='S';
-    let per=(q.s.pot+q.s.pre)/2 + (destra?(manc?7:(posto===2?-12:-6)):sinistra?(manc?-8:3):0) + (posto===2||posto===3?-4:0);      // dalle ali si vede meno porta
+    if(q.isGK||q.excluded||q===boa||dif.defPlay===1&&dif.zona&&!tornaAZona(dif,q)) continue;      // v1.75: nella zona si lascia uno di chi torna
+    const per=pericoloTiro(q);
     if(per<bs){ bs=per; b=q; }
   }
   return b;
 }
 export function passaAZona(t,quale,annuncia){
-  t.defPlay=quale; t.lasciato=chiLasciare(t);
-  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
+  t.defPlay=quale; aggiornaZona(t,riferimentoPalla(other(t)),pericoloTiro); t.lasciato=chiLasciare(t);
+  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':t.zona?`zona ${t.zona.n}`:'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
 }
 // Quanto il computer vuole la zona a M (v1.62, manuale mandato da Ale il 23/12: «quando chi marca il centroboa non è un difensore di ruolo,
 // oppure se è già gravato di due falli, oppure quando si preferisce il rischio di subire un tiro alla possibilità di subire
@@ -1336,6 +1343,8 @@ export function aggiornaDifesa(t,dt){
   coordinaDifesa(t,{uomoDi,centro:boa,palla:riferimentoPalla(att),trans:inRientro(t),
     rallenta:chiRallenta(t),leggiCentro,cambio:p=>coperturaCambio(p,uomoDi(p),boa,riferimentoPalla(att),uomoDi),
     aiuti:schemaSquadra(t).aiuti});
+  aggiornaZona(t,riferimentoPalla(att),pericoloTiro);
+  if(t.zona?.nuova){ t.zona.nuova=false; t.lasciato=chiLasciare(t); }      // v1.75: l'uomo che si lascia tirare è uno di chi torna in questa zona
   if(t.schema){
     if((t.defPlay===1||t.defPlay===3)&&(!t.lasciato||game.time>(t.lasciatoT||0))){t.lasciato=chiLasciare(t);t.lasciatoT=game.time+0.8;}
     return;

@@ -168,7 +168,7 @@ export function updateHUD(){
   if(up&&hum.uomoPossT!==uomoAperto){ uomoAperto=hum.uomoPossT; uomoChiudi=game.time+5; apriSchemi(true); }
   if(up&&conDito()&&uomoChiudi!=null&&game.time>=uomoChiudi){ uomoChiudi=null; if(!hum.uomo) apriSchemi(false); }
   if(!up){ uomoAperto=null; uomoChiudi=null; }
-  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-')+'|'+schemiAperti+comandoInUso():'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay+(hum.difesaBase??''))+'|'+piano;
+  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-')+'|'+schemiAperti+comandoInUso():'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay+(hum.difesaBase??'')+(hum.zona?.n||''))+'|'+piano;
   if(key!==tacKey&&up){
     tacKey=key;
     const lista=schemiUomo(hum), cur=hum.uomo?hum.uomo.schema:null;
@@ -187,7 +187,7 @@ export function updateHUD(){
     tacKey=key;
     // v1.17 (spunto C di Ale): in parità attacco e difesa si scelgono solo nella scheda Tattica. Qui resta il piano in uso, che apre
     // la scheda (gioco in pausa); in campo si chiamano gli schemi A, B, C e P e, se il centroboa passa davanti, la difesa di emergenza.
-    const testo=atk?(piano||ATK[hum.atkPlay]):hum.difesaBase!=null?`${(EMERGENZE[hum.defPlay]||{nome:DEFN[hum.defPlay]}).nome} · emergenza`:DEFN[hum.defPlay];
+    const testo=atk?(piano||ATK[hum.atkPlay]):hum.difesaBase!=null?`${(EMERGENZE[hum.defPlay]||{nome:DEFN[hum.defPlay]}).nome} · emergenza`:hum.defPlay===1&&hum.zona?`Zona ${hum.zona.n}`:DEFN[hum.defPlay];      // v1.75: quale zona, anche se la sceglie il gioco
     $('tac').innerHTML=`<span class="chip on" data-tattica-campo="1" role="button" title="Cambia la tattica: si apre la scheda Tattica"></span>`;
     $('tac').firstElementChild.textContent=`${atk?'ATT':'DIF'}: ${testo} ›`;
   }

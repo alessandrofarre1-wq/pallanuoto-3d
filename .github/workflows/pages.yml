@@ -99,6 +99,7 @@ jobs:
       - run: npm run difesa-posizione
       - run: npm run manuale-boa
       - run: npm run manuale-controfuga
+      - run: npm run manuale-zone
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri

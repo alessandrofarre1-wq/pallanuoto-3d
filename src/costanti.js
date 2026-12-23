@@ -21,7 +21,9 @@ export const FORM = [null,[2.6,0],[1.7,6.2],[1.7,-6.2],[5.5,4.6],[5.5,-4.6],[7.0
 export const FORM_UP = [null,[2.1,1.75],[2.0,5.4],[2.0,-5.4],[5.2,2.5],[5.2,-2.5],[2.1,-1.75]];
 // Uomo in meno, posizione di partenza: [distanza dalla propria porta, spostamento laterale]. Tre sulla linea dei 2 metri, ciascuno
 // in mezzo tra due dei quattro attaccanti; due davanti ai pali, a metà tra gli attaccanti ai 2 metri e quelli a 5.
-export const DEF_DOWN = [[1.8,0],[3.6,1.6],[3.6,-1.6],[1.9,3.55],[1.9,-3.55]];
+// v1.75: i due bassi partono poco fuori dai pali (2,7 m dal centro, prima 3,55). Nei fotogrammi di Serbia–Italia (Belgrado 2026) i cinque
+// difensori stanno raccolti in 4,5 m davanti alla porta; nel gioco erano larghi 6,5 m. Escono solo quando la palla arriva dalla loro parte.
+export const DEF_DOWN = [[1.8,0],[3.6,1.5],[3.6,-1.5],[1.9,2.7],[1.9,-2.7]];
 // Doppia inferiorità (v1.26, punto 07): con quattro difensori un quadrato davanti alla porta (due bassi sui pali, due alti davanti ai
 // tiratori dei 5 metri), con tre un triangolo (due bassi e uno alto al centro). Prima la difesa a quattro prendeva i primi quattro posti
 // di quella a cinque e lasciava sempre scoperto il lato sinistro.

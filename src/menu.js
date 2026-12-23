@@ -556,10 +556,11 @@ $('tattichePausa').onclick=e=>{
     chiamaUomo(t,i<3?i:-1);
   }
   else if(b.dataset.tattica==='attacco'){
-    const difesa=t.defPlay, emergenza=t.emergenza;
+    const difesa=t.defPlay, emergenza=t.emergenza, zona=t.zonaScelta||0;
     applicaSchema(t,b.dataset.schema==='personale'?caricaSchema():copiaSchema(['arco','entrata','incrocio','boa'][i]));
-    t.defPlay=difesa; t.schema.difesa=difesa; t.emergenza=t.schema.emergenza=emergenza;
+    t.defPlay=difesa; t.schema.difesa=difesa; t.emergenza=t.schema.emergenza=emergenza; t.zonaScelta=t.schema.zona=zona;
   }
+  else if(b.dataset.tattica==='zona'){ t.zonaScelta=[1,2,3,4].includes(i)?i:0; if(t.schema) t.schema.zona=t.zonaScelta; }
   else if(b.dataset.tattica==='emergenza'){ t.emergenza=i===1?1:3; if(t.schema) t.schema.emergenza=t.emergenza; }
   else{
     // v1.17: la difesa scelta qui vale anche per la difesa in corso; un'emergenza attiva finisce

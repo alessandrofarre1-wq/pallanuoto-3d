@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.75 — Zone 1, 2, 3 e 4, uomo in meno più stretto](versioni/v175-zone.md).
 - [v1.74 — Controfuga come nel manuale, con le regole 2026](versioni/v174-controfuga.md).
 - [v1.73 — Centroboa e marcatore come nel manuale](versioni/v173-manuale-boa.md).
 - [v1.72 — Training center: altre nove sfide](versioni/v172-altre-sfide.md).

@@ -32,8 +32,8 @@ export function leggiCentro(boa,def,portatore=ball){
   const sz=portatore===boa||Math.hypot(portatore.x-boa.x,portatore.z-boa.z)<0.1?-g.z:portatore.z-boa.z;
   const s=unita(sx,sz),fronte=(dx*s.x+dz*s.z)/r,porta=(dx*g.x+dz*g.z)/r;
   const lungo=dx*s.x+dz*s.z,laterale=Math.abs(dx*s.z-dz*s.x);
-  // v1.61: nella zona a M un secondo difensore sta davanti alla boa. Il passaggio trova lui, anche se il marcatore è dietro.
-  const davanti=def.team?.defPlay===3&&portatore!==boa&&other(boa.team).players.some(d=>{
+  // v1.61: nella zona a M (v1.75: in tutte le zone) un secondo difensore sta davanti alla boa. Il passaggio trova lui, anche se il marcatore è dietro.
+  const davanti=(def.team?.defPlay===3||def.team?.defPlay===1)&&portatore!==boa&&other(boa.team).players.some(d=>{
     if(d===def||d.isGK||d.excluded||d.uscendo)return false;
     const ex=d.x-boa.x,ez=d.z-boa.z,l=ex*s.x+ez*s.z;return l>.2&&l<2.2&&l<Math.hypot(sx,sz)&&Math.abs(ex*s.z-ez*s.x)<.56;
   });
@@ -112,7 +112,7 @@ function direttrice(def,boa){
     ball.flightT>=POSIZIONE_BOA.lettura[0]-POSIZIONE_BOA.lettura[1]*(def.st?.def??.5)?{x:ball.tx,z:ball.tz}:ball;
 }
 export function anticipoTarget(def,boa){
-  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2,emme=def.team.defPlay===3,davanti=anticipo&&ball.holder!==boa,P=POSIZIONE_BOA;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2||def.team.defPlay===1&&!!def.team.zona?.davanti,emme=def.team.defPlay===3,davanti=anticipo&&ball.holder!==boa,P=POSIZIONE_BOA;
   // v1.62, Ale: nella M chi marca la boa sta «proprio dietro, cioè tra la boa e il portiere; al massimo deve cambiare lato (spalla della
   // boa) se la palla ce l'ha 2 o 4 in modo da parare il tiro incrociato»: la spalla è quella lontana dalla palla.
   const lontano=Math.abs(ball.z)>ZONA_EMME.spalla?-Math.sign(ball.z):0,q=davanti?direttrice(def,boa):null;

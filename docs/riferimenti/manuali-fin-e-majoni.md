@@ -28,7 +28,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 |---|---|---|
 | 1 | Centroboa e suo marcatore | fatta nella v1.73 |
 | 2 | Controfuga: due linee, partenza al centro, copertura sul tiro | fatta nella v1.74 |
-| 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | da fare |
+| 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | fatta nella v1.75 |
 | 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | da fare |
 | 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle | da fare |
 
@@ -66,11 +66,16 @@ Misure con `node strumenti/sonda-controfuga.mjs --scene=40`: 160 recuperi prepar
 
 ## Sezione 3 — Difesa di squadra
 
-| Cosa dice il manuale | Il gioco nella v1.72 |
-|---|---|
-| Pressing: ognuno fra il suo uomo e la porta, vicino | 73% del tempo in generale, circa 90% se l’uomo è fermo; a 1,2 m |
-| Zona 1, 2, 3 e 4: tornano a zona i difensori di 1-2-3, del 2, di 2-3-4 oppure di 3-4; nella 2 il marcatore resta davanti alla boa da quella parte | una sola zona, con un uomo «lasciato» |
-| Zona a M | come nelle figure e come la vuole Ale (v1.61 e v1.62) |
+Misure con `node strumenti/sonda-zone.mjs`: attacchi preparati uguali per ogni difesa, 120 prima e 100 dopo, ITA–HUN.
+
+| Cosa dice il manuale | Il gioco nella v1.74 | Nella v1.75 |
+|---|---|---|
+| Pressing: ognuno fra il suo uomo e la porta, vicino | 73% del tempo in generale, circa 90% se l’uomo è fermo; a 1,2 m | uguale |
+| Zona 1, 2, 3 e 4: tornano a zona i difensori di 1-2-3, del 2, di 2-3-4 oppure di 3-4; nella 2 il marcatore resta davanti alla boa da quella parte | una sola zona, con un uomo «lasciato» e il marcatore sempre dietro | le quattro zone; la sceglie il gioco secondo i tiratori avversari, oppure Ale nella scheda Tattica |
+| Chi torna aiuta sul centroboa e poi esce sul suo uomo | la palla arrivava al centroboa in 85 attacchi su 100, gol 26, espulsioni 37 | palla al centroboa in 14 su 100, gol 17, espulsioni 9; si tira di più da fuori (da 5,2 m, prima 2,9) |
+| Lasciare libero chi tira peggio | contava solo per l’uomo «lasciato» | decide quale zona si usa e quanto si abbassa ognuno; con una zona fissa i gol sono 22-24 su 100 |
+| Uomo in meno: raccolti davanti alla porta (fotogrammi di Serbia–Italia 2026, circa 4,5 m) | larghi 6,5 m | larghi 5,6 m: circa 4 con la palla ai 5 metri, 6,3 quando è all’esterno dei 2 metri |
+| Zona a M | come nelle figure e come la vuole Ale (v1.61 e v1.62) | uguale |
 
 ## Sezione 4 e 5 — I fondamentali di Majoni
 

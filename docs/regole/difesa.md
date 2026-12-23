@@ -32,7 +32,18 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   gira intorno deciso, senza il freno pieno del corpo a corpo. Legge dove arriva un passaggio fra esterni 0,1-0,4 s dopo il lancio,
   prima se la sua Difesa è alta. Conquistata la posizione la spinge verso i 2 metri quando la palla è davanti e la boa è oltre 2,3 m.
   Mentre un compagno della boa entra (`cut`) non si stacca e non spinge: finiva sulla strada di chi taglia e gli schemi non liberavano
-  più nessuno. Davanti alla boa passa dal 57 al 66% del tempo. Zona e M restano come prima, con il marcatore dietro.
+  più nessuno. Davanti alla boa passa dal 57 al 66% del tempo. Nella M resta dietro; nella zona dipende dalla palla (qui sotto).
+- Zone 1, 2, 3 e 4 (v1.75, manuale FIN; `zona-mista.js`, `ZONA_MISTA`, prova `npm run manuale-zone`, misura `strumenti/sonda-zone.mjs`).
+  Alcuni difensori «tornano»: si abbassano verso il centroboa e poi escono sul loro uomo. Gli altri restano in pressing. Zona 1: tornano
+  quelli di 1, 2 e 3; zona 2: solo quello del 2; zona 3: 2, 3 e 4; zona 4: 3 e 4.
+  - La linea fra la palla e il centroboa è sempre coperta: dal più vicino di chi torna, a 1,3 m davanti al centroboa, oppure dal
+    marcatore che gli passa davanti (palla alle ali, sempre nella zona 2, palla al 2 nella zona 1 e al 4 nella zona 4).
+  - Chi torna si abbassa di un quarto della strada con la palla al vicino e di metà con la palla lontana, un po’ di più se il suo uomo
+    tira peggio degli altri. Esce a nuoto appena il passaggio parte per il suo uomo e va incontro al tiro, anche sull’uomo «lasciato».
+  - Chi si è infilato davanti alla porta (entro 4,6 m e 4,2 m dal centro) si marca e basta.
+  - Quale zona: quella che lascia più liberi i tiratori meno pericolosi; con un centroboa forte ne tornano di più (`scegliZona`, rivista
+    ogni 4 s). Nella scheda Tattica si può scegliere: «La sceglie il gioco», 1, 2, 3 o 4 (`zonaScelta`, nella strategia salvata `zona`).
+  - Vale anche per il Rientro di emergenza e per il computer. Le figure del manuale mostrano solo i posti: distanze e tempi sono nostri.
 - Zona a M (v1.61, Ale; `zona-emme.js`, `ZONA_EMME`, stessa prova). «L'obiettivo della M è dare supporto al marcatore di boa quando la
   boa passa davanti.» I compiti seguono il posto dell'attaccante marcato:
   chi marca il centroboa sta proprio dietro, fra lui e il portiere; cambia spalla, verso il palo lontano, solo con la palla al 2 o al 4
@@ -79,11 +90,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   pali sul palo lungo; contro il 3-3 i due davanti ai pali stanno a metà tra il loro tiratore e il 6 e saltano su chi ha palla.
 - Difesa di emergenza sul centroboa (v1.17, spunto C di Ale, `emergenza-boa.js`, prova `npm run tattica-campo`): la difesa della
   squadra di Ale si sceglie solo nella scheda Tattica (prima della gara, in pausa, tra i tempi, nel time-out). Nella stessa scheda si
-  sceglie la difesa di emergenza: zona a M o rientro (la zona «aiuta e torna»: un compagno rientra sul centroboa). Il tasto compare
+  sceglie la difesa di emergenza: zona a M o rientro (la zona, v1.75: chi torna copre il centroboa). Il tasto compare
   quando il marcatore del centroboa è in difficoltà da almeno 0,3 s: il centroboa ha la palla o si gira verso la porta, oppure, in
-  pressing, ha superato l'anticipo ed è servibile (a uomo e a zona il marcatore sta dietro per scelta: lì conta solo la palla al
-  centro). Toccato (o Q, croce su), vale fino al cambio di possesso o all'inizio del tempo, poi si torna alla difesa scelta; dalla
+  pressing, ha superato l'anticipo ed è servibile (a uomo e a zona il marcatore può stare dietro per scelta: lì conta solo la palla
+  al centro). Toccato (o Q, croce su), vale fino al cambio di possesso o all'inizio del tempo, poi si torna alla difesa scelta; dalla
   zona a M di emergenza si riparte comunque in controfuga. Finché non si tocca è solo lettura: le partite del computer non cambiano.
+- Un uomo in meno (v1.75, `DEF_DOWN`, `INFERIORITA`): i due bassi stanno poco fuori dai pali, a 2,2 m dal centro con la palla dalla loro
+  parte e a 1,7 m con la palla dall’altra (prima 3,5 e 3), ed escono solo quando la palla arriva all’esterno dei 2 metri dal loro lato.
+  I cinque passano da 6,5 a 5,6 m di larghezza (circa 4 con la palla ai 5 metri); nei fotogrammi di Serbia–Italia stanno in circa 4,5 m.
 - Due uomini in meno (v1.26, punto 07; `DEF_DOWN4`, `DEF_DOWN3` in `costanti.js`, `RIDOTTA` e `postoRidotto` in `ia.js`, prova
   `npm run difesa-numeri`): con quattro difensori un quadrato davanti alla porta (due bassi ai 2 m davanti ai pali, due alti a
   4,2 m) che scivola verso la palla. Palla all'esterno dei 2 metri: il basso di quel lato esce su di lei, l'altro copre i due pali.

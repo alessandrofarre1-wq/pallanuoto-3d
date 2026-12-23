@@ -38,7 +38,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   schemi»): in parità in alto a destra resta solo il piano in uso («ATT: …» o «DIF: …»), che apre la scheda Tattica a gioco fermo;
   niente scelte di attacco o difesa in campo. Con l'uomo in più restano i tre schemi del 6c5 e la base. Il tasto della difesa di
   emergenza (oro, 44 px, in basso al centro, sopra CAMBI se c'è) compare quando il centroboa passa davanti al suo marcatore
-  (`emergenza-boa.js`) e sparisce dopo la scelta o 1,2 s dopo la fine del pericolo.
+  (`emergenza-boa.js`) e sparisce dopo la scelta o 1,2 s dopo la fine del pericolo. Scelta la Zona (o il Rientro), nella scheda
+  compaiono cinque riquadri (v1.75): «La sceglie il gioco», Zona 1, 2, 3 e 4; in campo si legge «DIF: Zona 3».
 - Menu tra i tempi e nel time-out (v1.17, spunto D di Ale: «tra un tempo e l'altro creiamo un menu di pausa che ti fa vedere le
   statistiche della partita e che ti può permettere di fare dei cambi e cambiare la tattica. Lo stesso menu lo puoi far vedere quando
   chiami il time-out»): si apre da solo a fine di ogni tempo (prima del conto alla rovescia) e 0,9 s dopo il fischio di ogni time-out,

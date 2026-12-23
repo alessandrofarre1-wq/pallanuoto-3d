@@ -4,6 +4,7 @@ import { ball, ctrl, game, other, ownGoalX } from './stato.js';
 import { specialistaBoa } from './entrate.js';
 import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, RIENTRO_SCAMBI as R, ZONA_EMME } from './taratura.js';
 import { scaricaEmme } from './zona-emme.js';
+import { tornaAZona } from './zona-mista.js';
 
 export function presidiaPortatore(t,h){
   return h&&h===ball.holder&&h.team!==t&&!h.isGK&&!h.freeThrow&&t.human&&t.defPlay===2&&ctrl?.team===t&&
@@ -39,7 +40,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===q);
     if(!d)return null;
     // v1.61: nella zona a M la distanza dal proprio uomo è voluta; è un pericolo solo se il difensore è rimasto dietro
-    const perso=prof(d)>prof(q)+C.battuto&&dist(d,q)>C.vicino||t.defPlay!==3&&dist(d,q)>(prof(q)<5?C.libero:C.lontano);
+    const perso=prof(d)>prof(q)+C.battuto&&dist(d,q)>C.vicino||t.defPlay!==3&&!tornaAZona(t,q)&&dist(d,q)>(prof(q)<5?C.libero:C.lontano);      // v1.75: idem chi torna a zona
     return perso?d:null;
   };
   const pericoli=att.players.filter(q=>disponibile(q)&&prof(q)>0&&
@@ -115,7 +116,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
   // L'aiuto parte solo quando chi è uscito è ormai lontano dalla porta (oltre «proteggi» m): mai lasciarlo libero sotto porta.
   const tardi=!q&&!consegnato&&t.falsoCentro&&palla!==t.falsoCentro.entra&&distanzaPorta(t.falsoCentro.esce)>=C.proteggi?t.falsoCentro:null;
   if(tardi)q=tardi.entra;
-  if(!q&&!consegnato&&t.defPlay!==3&&palla&&palla!==centro&&disponibile(centro)&&prof(centro)<4.6&&prof(palla)<8){
+  if(!q&&!consegnato&&t.defPlay!==3&&!t.zona&&palla&&palla!==centro&&disponibile(centro)&&prof(centro)<4.6&&prof(palla)<8){
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===centro);
     if(leggiCentro(centro,d,palla).ricevibile)q=centro;
   }

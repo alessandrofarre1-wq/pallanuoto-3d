@@ -19,7 +19,7 @@ const NOTE_PASSAGGI = {
 };
 const NOTE_DIFESE = [
   'A uomo: ognuno segue il suo avversario; la Pos. 3 marca il centroboa.',
-  'Zona: protegge il centroboa, ma lascia più spazio al tiro da fuori.',
+  'Zona: alcuni si abbassano sul centroboa e poi escono sul tiro; lascia più spazio al tiro da fuori.',
   'Pressing: marcature strette e anticipo; attenzione alle entrate alle spalle.',
   'Zona a M: il centroboa coperto davanti e dietro; lascia tirare la Pos. 3 e riparte subito in contropiede.'
 ];
@@ -121,6 +121,7 @@ function aggiornaCompiti(){
   $('schemaPassaggi').value=bozza.passaggi;
   $('schemaPassaggiNota').textContent=NOTE_PASSAGGI[bozza.passaggi];
   $('schemaDifesaNota').textContent=NOTE_DIFESE[bozza.difesa];
+  $('schemaZona').value=String(bozza.zona); $('schemaZonaCampo').hidden=bozza.difesa!==1&&bozza.emergenza!==1;      // v1.75: le zone 1-4
   $('schemaEmergenza').value=String(bozza.emergenza);
   $('schemaEmergenzaNota').textContent=NOTE_EMERGENZA[bozza.emergenza];
   $('schemaCompiti').textContent=bozza.entrata?`Entra ${nomePosizione(bozza.entrata)}, uno alla volta e senza palla; un compagno resta alto.`:'Nessuna entrata: centroboa davanti alla porta, due appoggi per lato.';
@@ -200,7 +201,7 @@ export function inizializzaEditor({apri,torna}){
   }
   const coordinate=()=>sposta($('schemaDistanza').valueAsNumber,$('schemaLarghezza').valueAsNumber);
   $('schemaDistanza').onchange=coordinate; $('schemaLarghezza').onchange=coordinate;
-  for(const [id,chiave,numerico] of [['schemaEntrata','entrata',true],['schemaDifesa','difesa',true],['schemaEmergenza','emergenza',true],['schemaPassaggi','passaggi',false]]) $(id).onchange=()=>{
+  for(const [id,chiave,numerico] of [['schemaEntrata','entrata',true],['schemaDifesa','difesa',true],['schemaZona','zona',true],['schemaEmergenza','emergenza',true],['schemaPassaggi','passaggi',false]]) $(id).onchange=()=>{
     modificata(); bozza[chiave]=numerico?Number($(id).value):$(id).value;
     aggiornaCompiti(); aggiornaPosizione(); aggiornaStato();
   };
