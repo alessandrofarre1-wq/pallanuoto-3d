@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.61](docs/versioni/v161-difesa.md) chi difende a uomo o in pressing torna sempre fra il suo uomo e la porta: se è fuori posto nuota invece di scivolare, da stanco si tiene più largo; solo chi marca il centroboa anticipa. La zona a M ha i cinque compiti di Ale: il centroboa coperto dietro (tiro incrociato) e davanti da chi marcava il 3, chi marca 2 e 4 in mezzo a fare la spola, 1 e 5 stretti o sul palo. Contro la M il computer non tira con il 3 (`zona-emme.js`, `POSIZIONE_DIFESA`, `ZONA_EMME`, `npm run difesa-posizione`).
+
 Nella [v1.60](docs/versioni/v160-portiere.md) il portiere è «quasi un gatto»: posto secondo la palla (0,40-1,15 m dalla linea, prima sempre 0,7), vicino ai pali si muove di gambe in verticale e rivolto alla palla, esce man mano che l’attaccante si avvicina e non torna indietro con il tiro in volo, si tuffa dalla parte della palla anche quando legge male (tardi e corto). Aspetta a mani basse: alza le braccia solo se abbocca a una finta, e lì si apre il tiro sotto il braccio. In ripartenza chi porta palla aggira il difensore dal lato senza compagni (`PORTIERE_FELINO`, `portiere-movimento.js`, `parata-portiere.js`, `npm run portiere-felino`).
 
 Nella [v1.59](docs/versioni/v159-highlights.md) a fine tempo, prima delle statistiche, si rivedono da una a cinque azioni (gol, parate difficili, pali, tiri fuori di poco); dopo il quarto tempo il meglio della partita. Una ripresa per azione, rallentatore, commento con le registrazioni già presenti, Salta con un tocco; mondo fermo e scena identica (`highlights.js`, `highlights-regia.js`, `grafica/replay-deposito.js`, `npm run highlights`, `npm run highlights-voce`). La visuale TV, che dava ad Ale «il mal di mare», ha due inquadrature ferme, una per porta, e un solo spostamento morbido a metà campo (`TV_FERMA` in `grafica/visuali-partita.js`); la camera che si muove è Regia dinamica.
@@ -90,7 +92,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
-- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `lotta.js` (centroboa), `centroboa.js`,
+- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
@@ -159,11 +161,12 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
   gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
-  scarica; sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s. v1.34: sul tiro i due più
+  scarica; contro la M il 3 non tira da fuori (v1.61); sotto porta si tira (`SOTTO_PORTA`); sostituto servito da 8,5 m. 6v4: tiro dai 2,5 s. v1.34: sul tiro i due più
   vicini vanno sulla respinta, presa in volo anche dall'attacco, seconda conclusione subito, tap-in entro 2,2 m (`RESPINTA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
-  pressing, zona, M; cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
+  pressing, zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`); chi è fuori posto nuota fra l'uomo e la porta
+  (`POSIZIONE_DIFESA`); cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`).
   Falso centro: scambio o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si
   taglia la diagonale (`MARCATURA`); raddoppia solo chi marca l'uomo meno pericoloso.

@@ -76,7 +76,8 @@ for(const dir of [1,-1])for(const conPalla of [true,false]){
   // fermo: nessun taglio, si marca tra l'uomo e la porta a meno di un metro e mezzo
   Object.assign(a,{vx:0,vz:0});Object.assign(d,{lagX:a.x,lagZ:a.z});ball.holder=conPalla?a:t.players[4];
   const f=A.markTarget(d);
-  assert.ok(!f.nuota&&Math.hypot(f.x-a.x,f.z-a.z)<1.5&&dGoal(f,gx)<dGoal(a,gx),`uomo fermo ${caso}: marcatura tra l'uomo e la porta`);
+  // v1.61: chi è fuori posto ci torna nuotando (Ale: «deve stare sempre tra l'attaccante e la porta»), senza scatto se l'uomo è fermo
+  assert.ok(f.nuota&&!f.sprint&&Math.hypot(f.x-a.x,f.z-a.z)<1.5&&dGoal(f,gx)<dGoal(a,gx),`uomo fermo ${caso}: marcatura tra l'uomo e la porta`);
 }
 
 // 2. Raddoppio. Non raddoppia mai chi marca il portatore né chi marca il centroboa, e nemmeno chi è oltre 6,5 m: raddoppia chi marca

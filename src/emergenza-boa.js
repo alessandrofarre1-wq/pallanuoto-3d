@@ -13,14 +13,14 @@ import { ball, fight, game } from './stato.js';
 // se il centroboa perde la posizione per un istante (niente tasto che lampeggia)
 const PRONTO=0.3, CALMO=1.2;
 export const EMERGENZE=Object.freeze({
-  3:{ nome:'Zona a M', dettaglio:'due linee davanti alla porta' },
+  3:{ nome:'Zona a M', dettaglio:'il 3 rientra davanti alla boa' },
   1:{ nome:'Rientro', dettaglio:'un compagno rientra sul centroboa' }
 });
 const stato={ t:null, pericoloDa:-1, calmoDa:-1, offerta:false, possT:-1 };
 
-// il marcatore del centroboa è in difficoltà: il centroboa ha la palla o si è girato verso la porta, oppure, in una difesa che gioca
-// davanti (pressing, zona a M), ha perso l'anticipo e il centro è servibile. Nelle difese che marcano dietro il centroboa è davanti
-// per scelta: lì conta solo la palla al centro.
+// il marcatore del centroboa è in difficoltà: il centroboa ha la palla o si è girato verso la porta, oppure il centro è servibile
+// quando non dovrebbe: in pressing si è perso l'anticipo, nella zona a M manca il raddoppio davanti. A uomo e a zona il centroboa è
+// davanti per scelta: lì conta solo la palla al centro.
 export function boaInVantaggio(t){
   if(!fight.active||fight.def?.team!==t||!fight.boa) return false;
   const boa=fight.boa;

@@ -13,8 +13,28 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Il marcatore vede il suo uomo con il ritardo della sua Difesa, come prima. Se l'uomo ha la palla e nuota (almeno 0,5 m/s), dopo
   0,3 s di reazione (di nuovo a ogni cambio di direzione) il marcatore lo legge 0,4 s avanti nel suo nuoto; se porta palla verso la
   porta va nel punto della diagonale uomo-porta dove arriva prima di lui (al massimo 3 m oltre l'uomo, mai a meno di 1,2 m dalla
-  porta) e ci va nuotando deciso; se è dietro taglia dentro invece di seguirlo in scia. Fermo, o senza palla, si marca come prima:
+  porta) e ci va nuotando deciso; se è dietro taglia dentro invece di seguirlo in scia. Fermo, o senza palla, si marca come prima
+  (dalla v1.61 chi è fuori posto riprende la posizione, vedi sotto):
   con la lettura anche su chi entra senza palla le entrate ricevute passavano da 50 a 16 in 8 partite.
+- Posizione (v1.61, Ale: «un giocatore in difesa in pressione o a uomo deve stare sempre tra l'attaccante e la porta, fatta eccezione
+  del marcatore di boa che deve sempre anticipare»; `POSIZIONE_DIFESA`, `riprendePosto` in `ia.js`, prova `npm run difesa-posizione`,
+  misura `strumenti/sonda-marcature.mjs`). Chi marca sul perimetro è fuori posto quando fra la linea uomo-porta e la linea
+  uomo-difensore ci sono più di 60°, o quando è rimasto dietro. Dopo 0,3 s nuota verso la linea della porta invece di scivolare sulle
+  gambe; se è stato superato punta davanti al suo uomo, fino a 1,6 m, mai alle sue spalle. Chi entra nuotando senza palla si
+  segue come nella v1.30: il mezzo corpo guadagnato resta il premio di un'entrata fatta bene. Sotto 0,6 di
+  energia il marcatore a uomo e in pressing lascia fino a 0,7 m in più: chi non può inseguire parte già fra l'uomo e la porta. In
+  pressing chi marca il centroboa resta fra lui e la palla.
+- Zona a M (v1.61, Ale; `zona-emme.js`, `ZONA_EMME`, stessa prova). «L'obiettivo della M è dare supporto al marcatore di boa quando la
+  boa passa davanti.» I compiti seguono il posto dell'attaccante marcato:
+  chi marca il centroboa sta dietro, fra lui e la porta, spostato verso il palo lontano dalla palla (tiro incrociato);
+  chi marca il 3 arretra a 1,15 m davanti al centroboa, sulla linea del passaggio, anche quando il 3 ha la palla: il 3 è l'uomo
+  lasciato e ci si torna solo se entra oltre i 5,5 m;
+  chi marca il 2 e il 4 sta in mezzo, fra il suo uomo e il 3, e fa la spola: chiude il suo uomo quando ha la palla (10% della strada),
+  30% con la palla sull'ala del suo lato, metà strada con la palla al 3 o dall'altra parte;
+  chi marca l'1 e il 5 sta stretto (1,4 m, 2 m con la palla dall'altra parte) e scende sul palo se il suo uomo è lontano dalla porta.
+  Chi taglia o porta palla verso la porta si marca a uomo finché non si ferma. Con il raddoppio al suo posto il centroboa non è
+  servibile (`leggiCentro`). Niente altro aiuto automatico finché nessuno è superato. A palla riconquistata si riparte subito (era già
+  così). Prima della v1.61 la M era «due linee»: il marcatore del centroboa stava davanti e 2 e 4 non andavano mai in mezzo.
 - Raddoppio (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra
   l'altro lasciando 2 libero»; `RADDOPPIO`, `sceltaRaddoppio`, `bersaglioRaddoppio`). Il comando di raddoppio di Ale (F, B del
   controller) non manda più il compagno più vicino a nuotare sulla palla per 3,5 s: raddoppia uno solo, chi marca l'uomo meno

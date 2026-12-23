@@ -1,9 +1,9 @@
 // Lettura geometrica del duello: FIN, Dentro la pallanuoto, PDF pp. 23–37 e 42–50.
 // I numeri di campo restano quelli del gioco; non sono numeri di cuffia.
-import { HL, HW, clamp } from './costanti.js';
+import { GW, HL, HW, clamp } from './costanti.js';
 import { ball, game, goalX, other } from './stato.js';
 import { difensoreEntrata, postoCentro } from './entrate.js';
-import { CENTRO_PALLA } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
 
 export const difensoreCentro = boa => difensoreEntrata(boa);
 const unita = (x,z) => { const l=Math.hypot(x,z)||1; return {x:x/l,z:z/l}; };
@@ -32,7 +32,12 @@ export function leggiCentro(boa,def,portatore=ball){
   const sz=portatore===boa||Math.hypot(portatore.x-boa.x,portatore.z-boa.z)<0.1?-g.z:portatore.z-boa.z;
   const s=unita(sx,sz),fronte=(dx*s.x+dz*s.z)/r,porta=(dx*g.x+dz*g.z)/r;
   const lungo=dx*s.x+dz*s.z,laterale=Math.abs(dx*s.z-dz*s.x);
-  const chiude=lungo>0&&lungo<Math.hypot(sx,sz)&&laterale<0.56;
+  // v1.61: nella zona a M un secondo difensore sta davanti alla boa. Il passaggio trova lui, anche se il marcatore è dietro.
+  const davanti=def.team?.defPlay===3&&portatore!==boa&&other(boa.team).players.some(d=>{
+    if(d===def||d.isGK||d.excluded||d.uscendo)return false;
+    const ex=d.x-boa.x,ez=d.z-boa.z,l=ex*s.x+ez*s.z;return l>.2&&l<2.2&&l<Math.hypot(sx,sz)&&Math.abs(ex*s.z-ez*s.x)<.56;
+  });
+  const chiude=davanti||lungo>0&&lungo<Math.hypot(sx,sz)&&laterale<0.56;
   const apertura=clamp(1-Math.max(0,fronte)*clamp((1.8-r)/0.9,0,1),0,1);
   const tipo=fronte>0.5?'anticipo':porta>0.45?'dietro':'lato';
   return {tipo,ricevibile:!chiude&&apertura>0.28,apertura,
@@ -100,13 +105,15 @@ export function offertaInFinta(boa,h){
 }
 
 export function anticipoTarget(def,boa){
-  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2||def.team.defPlay===3;
-  const s=anticipo&&ball.holder!==boa?unita(ball.x-boa.x,ball.z-boa.z):g;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2,emme=def.team.defPlay===3;
+  // v1.61, Ale: nella M chi marca la boa sta dietro e para il tiro incrociato, verso il palo lontano dalla palla.
+  const lontano=Math.abs(ball.z)>1?-Math.sign(ball.z):0;
+  const s=anticipo&&ball.holder!==boa?unita(ball.x-boa.x,ball.z-boa.z):emme?unita(goalX(boa.team)-boa.x,lontano*GW*ZONA_EMME.incrocio-boa.z):g;
   const dx=def.x-boa.x,dz=def.z-boa.z,r=Math.hypot(dx,dz),a=r>0.05?Math.atan2(dz,dx):Math.atan2(g.z,g.x);
   const dest=Math.atan2(s.z,s.x),delta=differenza(dest-a);
   // Waypoint sull'arco: una destinazione opposta non passa attraverso il corpo del boa.
   const verso=Math.abs(Math.abs(delta)-Math.PI)<0.05?(def.uid%2?1:-1):Math.sign(delta);
-  const ang=a+verso*Math.min(Math.abs(delta),0.5),rag=0.96;
+  const ang=a+verso*Math.min(Math.abs(delta),0.5),rag=emme?ZONA_EMME.dietro:0.96;
   return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8};
 }
 
