@@ -8,7 +8,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   contropiede»; `treNonTira` in `zona-emme.js`, `ZONA_EMME`): il computer che ha la palla al 3 da oltre 5,5 m non tira, nemmeno dopo
   una finta. La dà al 2, al 4 o a chi è libero; negli ultimi 7 s dell'azione la palla non gli torna. Se l'azione finisce e non c'è
   nessuno, la appoggia nell'angolo. Può tirare solo se il tempo di gioco finisce prima dell'azione (niente contropiede da subire), con
-  l'uomo in più o in ripartenza. Il giocatore comandato da Ale tira quando vuole. Gli altri modi di attaccare la M: v1.62.
+  l'uomo in più o in ripartenza. Dalla v1.62 non tira nemmeno quando è bloccato senza passaggi («sblocco») o con il tiro libero da fuori:
+  con le due linee chiuse serve le ali. Il giocatore comandato da Ale tira quando vuole. Gli altri modi di attaccare la M: da chiedere ad Ale.
 - Attacco in parità con uno scopo v1.20 (Ale, 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla, soprattutto
   1 e 5. Oppure se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna reazione sulla difesa»; «passaggi a giocatori che sono appena
   entrati dal cambio con dei retro passaggi di metri»; «ricevono sotto porta e non tirano e la rimandano al compagno indietro»). Ad

@@ -2,7 +2,8 @@
 import { clamp, dist } from './costanti.js';
 import { ball, ctrl, game, other, ownGoalX } from './stato.js';
 import { specialistaBoa } from './entrate.js';
-import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, RIENTRO_SCAMBI as R } from './taratura.js';
+import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, RIENTRO_SCAMBI as R, ZONA_EMME } from './taratura.js';
+import { scaricaEmme } from './zona-emme.js';
 
 export function presidiaPortatore(t,h){
   return h&&h===ball.holder&&h.team!==t&&!h.isGK&&!h.freeThrow&&t.human&&t.defPlay===2&&ctrl?.team===t&&
@@ -95,6 +96,11 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
       }
       if(!scelta)continue;
       consegna(a,scelta.b,q,scelta.u);break;
+    }
+    // v1.62: nella M chi entra si accompagna e si scarica al compagno più vicino, a catena (zona-emme.js)
+    if(t.defPlay===3&&!trans&&!raddoppio&&!consegnato){
+      const m=scaricaEmme(t,palla,d=>automatico(d)&&!cambio(d)&&game.time>=(s.tenute.get(d)||0));
+      if(m){consegna(m.a,m.b,m.q,m.u);for(const d of [m.a,m.b])s.tenute.set(d,game.time+ZONA_EMME.catena.tieni);t.scarichiEmme=(t.scarichiEmme||0)+1;}
     }
   }
   if(trans||raddoppio){t.aiutoStato=t.adattamentoEntrata=null;return;}

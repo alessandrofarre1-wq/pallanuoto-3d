@@ -27,6 +27,7 @@ import { aggiornaGiocoFermo } from './gioco-fermo.js';
 import { muoviPortiere } from './portiere-movimento.js';
 import { CONTR_AI, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
 export { CONTR_AI, PRESSING_CONSUMO };
+const GUARDA_PALLA=3;      // m dal posto: da più lontano ci arriva a nuoto
 // Stessa risposta di nuoto e scivolamento nel gioco vivo e durante un tiro libero.
 function muoviVerso(p,tg,dt){
   const dx=tg.x-p.x, dz=tg.z-p.z, d=Math.hypot(dx,dz);
@@ -53,7 +54,10 @@ function muoviVerso(p,tg,dt){
     const fresco=0.75+0.25*p.stamina, sp=(tg.tuffo ? 1.6+2.2*rif01(p) : 1.1+1.3*pos01(p))*fresco; p.z+=clamp(tg.z-p.z,-sp*dt,sp*dt); mz=0;
     if(tg.avanti){p.x+=clamp(dx,-sp*dt,sp*dt);mx=0;}
   }
+  // v1.62: chi raddoppia davanti alla boa si sposta senza perdere di vista la palla (zona-emme.js)
+  p.guardaPalla=!!tg.guarda&&d<GUARDA_PALLA;
   movePlayer(p,mx,mz,sprint,dt);
+  p.guardaPalla=false;
 }
 
 // Il permesso di rientro è immediato. Il corpo supera le corde a nuoto prima

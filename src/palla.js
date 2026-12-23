@@ -49,7 +49,7 @@ for(const [x,z,lx,lz] of [[0,P.vascaZ+0.15,P.vascaX,0.15],[0,-P.vascaZ-0.15,P.va
   fisso(RAPIER.ColliderDesc.cuboid(lx,3,lz).setTranslation(x,2,z).setRestitution(P.rimbalzoBordo).setFriction(0.3),'bordo');      // alte 5 m sopra l'acqua: la palla non vola oltre il bordo e non sparisce
 
 // ---------- corpi dei giocatori: testa e spalle fuori dall'acqua fanno rimbalzare la palla vagante ----------
-const corpi=[];
+const corpi=[], SALTO=0.4;      // m in un fotogramma: nessun nuoto né tuffo arriva a tanto
 function creaCorpiGiocatori(n){
   for(let i=corpi.length;i<n;i++){
     const b=mondo.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0,-50,0));
@@ -117,7 +117,12 @@ function passoSingolo(B,dt,giocatori,primo){
   if(giocatori&&corpi.length<giocatori.length) creaCorpiGiocatori(giocatori.length);
   if(giocatori&&primo) for(let i=0;i<corpi.length;i++){ const g=giocatori[i], k=corpi[i], on=!!(g&&g.attivo);
     if(on!==k.attivo){ k.c.setEnabled(on); k.attivo=on; }
-    if(on) k.b.setNextKinematicTranslation({x:g.x,y:P.quotaCorpo,z:g.z}); }
+    if(!on) continue;
+    // Con la palla in mano o a gioco fermo questi corpi non si muovono: al passo dopo il giocatore può essere a metri di distanza. Portarlo
+    // là in un passo solo era un colpo a centinaia di metri al secondo per la palla che incontrava (v1.62): oltre SALTO si rimette al posto.
+    const dove={x:g.x,y:P.quotaCorpo,z:g.z}, era=k.b.translation();
+    if(Math.hypot(dove.x-era.x,dove.z-era.z)>SALTO) k.b.setTranslation(dove,true);
+    else k.b.setNextKinematicTranslation(dove); }
   // aria ed effetto, poi acqua sulla parte immersa (de Mestre 2004): non ci sono regole di rimbalzo, il rimbalzo nasce dalle forze
   let vx=B.vx, vy=B.vy, vz=B.vz, wx=B.wx||0, wy=B.wy||0, wz=B.wz||0;
   aria(vx,vy,vz,wx,wy,wz,_a); vx+=_a[0]*dt; vy+=_a[1]*dt; vz+=_a[2]*dt;

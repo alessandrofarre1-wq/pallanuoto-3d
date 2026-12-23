@@ -106,15 +106,18 @@ export function offertaInFinta(boa,h){
 
 export function anticipoTarget(def,boa){
   const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2,emme=def.team.defPlay===3;
-  // v1.61, Ale: nella M chi marca la boa sta dietro e para il tiro incrociato, verso il palo lontano dalla palla.
-  const lontano=Math.abs(ball.z)>1?-Math.sign(ball.z):0;
+  // v1.62, Ale: nella M chi marca la boa sta «proprio dietro, cioè tra la boa e il portiere; al massimo deve cambiare lato (spalla della
+  // boa) se la palla ce l'ha 2 o 4 in modo da parare il tiro incrociato»: la spalla è quella lontana dalla palla.
+  const lontano=Math.abs(ball.z)>ZONA_EMME.spalla?-Math.sign(ball.z):0;
   const s=anticipo&&ball.holder!==boa?unita(ball.x-boa.x,ball.z-boa.z):emme?unita(goalX(boa.team)-boa.x,lontano*GW*ZONA_EMME.incrocio-boa.z):g;
   const dx=def.x-boa.x,dz=def.z-boa.z,r=Math.hypot(dx,dz),a=r>0.05?Math.atan2(dz,dx):Math.atan2(g.z,g.x);
   const dest=Math.atan2(s.z,s.x),delta=differenza(dest-a);
   // Waypoint sull'arco: una destinazione opposta non passa attraverso il corpo del boa.
   const verso=Math.abs(Math.abs(delta)-Math.PI)<0.05?(def.uid%2?1:-1):Math.sign(delta);
-  const ang=a+verso*Math.min(Math.abs(delta),0.5),rag=emme?ZONA_EMME.dietro:0.96;
-  return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8};
+  // Nella M chi si trova di fianco o davanti alla boa le gira intorno largo e deciso: a contatto ci metteva quasi 6 s.
+  const giro=emme&&Math.abs(delta)>ZONA_EMME.giro.oltre,passo=giro?ZONA_EMME.giro.passo:0.5;
+  const ang=a+verso*Math.min(Math.abs(delta),passo),rag=giro?ZONA_EMME.giro.largo:emme?ZONA_EMME.dietro:0.96;
+  return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8||giro};
 }
 
 function distanzaSegmento(p,a,b){

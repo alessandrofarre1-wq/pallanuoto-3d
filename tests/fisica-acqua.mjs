@@ -19,6 +19,18 @@ let ok = true; const errore = t => { console.log('ERRORE ' + t); ok = false; };
 const r = RAGGIO;
 const { BRV } = await import('../src/costanti.js');
 const ARIA_DA = Math.max(r, BRV);           // sopra questa quota del centro il gioco non applica forze dell'acqua
+// v1.62: mentre la palla è in mano o la partita è ferma i corpi dei giocatori non si aggiornano. Alla ripresa (scatto iniziale) chi era
+// vicino a metà campo e adesso è sulla sua linea di porta non deve colpire la palla ferma a metà: succedeva circa una volta ogni otto inizi di tempo, a 358 m/s.
+{
+  const B={x:0,y:BRV,z:0,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0}, lontana={...B,x:0,z:8};
+  const prima=[-6,-3,.3,3,6].map(x=>({x,z:0,attivo:true})), dopo=prima.map(g=>({x:g.x>0?-12:12,z:g.x,attivo:true}));
+  for(let i=0;i<3;i++)passoPalla(lontana,1/60,prima);
+  let massima=0;
+  for(let i=0;i<30;i++){ passoPalla(B,1/60,dopo); massima=Math.max(massima,Math.hypot(B.vx,B.vz)); }
+  if(massima>.2||Math.hypot(B.x,B.z)>.1)errore(`chi riprende posto colpisce la palla ferma: ${massima.toFixed(1)} m/s, palla a ${B.x.toFixed(2)}, ${B.z.toFixed(2)}`);
+  else console.log(`Ripresa: i giocatori tornano ai posti e la palla resta ferma (${massima.toFixed(2)} m/s).`);
+  passoPalla({...B,x:0,z:8},1/60,prima.map(g=>({...g,attivo:false})));
+}
 // Una palla recuperata sott’acqua viene rilanciata dalla mano. Deve attraversare
 // il pelo nel NUOVO volo prima che portiere o pubblico possano osservare uno schizzo.
 {

@@ -26,10 +26,17 @@ async function partita(k){
     const H=window.__pallanuoto,B=H.ball,G=H.game,uomoDi=H.v046.uomoDi,centro=H.prova.centroAttacco,posto=H.prova.postoAttacco;
     H.scegliSquadre('ITA','HUN'); H.imposta('len',tempo); document.getElementById('goBtn').click();
     window.__logTiri=[]; G.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{}; H.senzaCorpi=true; H.senzaDisegno=true;
-    const righe=[], episodi=[], emme=[], tiri=[], aperti=new Map(); let frame=0, volo=null, gol=0;
+    const righe=[], episodi=[], emme=[], tiri=[], possessi=[], aperti=new Map(); let az=null; let frame=0, volo=null, gol=0;
     while(G.state!=='over'&&frame<60*60*60){
       if(difesa)for(const t of H.teams)if(G.possTeam&&G.possTeam!==t&&t.defPlay!==difesa)t.defPlay=difesa;
       window.__passo(); frame++;
+      // v1.62: come finiscono le azioni contro la M (gol, tiro, palla persa su passaggio, tempo scaduto) e il gol preso subito dopo
+      if(G.possTeam&&(!az||az.t!==G.possTeam||az.possT!==G.possT)){ const t=G.possTeam;
+        if(az){ az.r.gol=az.t.score>az.g; if(az.t!==t&&!az.r.gol&&!az.r.tiro)az.r.persa=B.holder?.team===t||B.state==='flight'?(az.volo?'passaggio':'altro'):'altro'; if(az.parita)possessi.push(az.r); }
+        az={t,possT:G.possT,g:t.score,r:{d:0,tiro:false,passaggi:0},parita:false,volo:false}; }
+      if(az){ const D=H.teams.find(o=>o!==az.t),v=q=>q.players.filter(x=>!x.isGK&&!x.excluded&&!x.uscendo).length;
+        if(G.state==='play'&&!G.penalty&&!az.t.contro&&G.time-G.possT>6&&v(az.t)===6&&v(D)===6){ az.parita=true; az.r.d=D.defPlay; }
+        if(B.state==='flight'){ if(B.kind==='shot')az.r.tiro=true; else if(!az.volo){ az.volo=true; if(az.parita)az.r.passaggi++; } } else if(B.state==='held')az.volo=B.holder?.team!==az.t&&az.volo; }
       // tiri ad attacco schierato in parità: chi tira (posto), perché, contro quale difesa, com'è finita
       if(B.state==='flight'&&B.kind==='shot'&&B.shooter&&B.shooter!==volo?.p){ const p=B.shooter,t=p.team,D=H.teams.find(o=>o!==t);
         volo={p,gol0:H.teams.map(q=>q.score).join()}; const v=q=>q.players.filter(x=>!x.isGK&&!x.excluded&&!x.uscendo).length;
@@ -47,16 +54,17 @@ async function partita(k){
         const ux=gx-u.x,uz=-u.z,ul=Math.hypot(ux,uz)||1,dx=d.x-u.x,dz=d.z-u.z,dl=Math.hypot(dx,dz)||.01,ang=Math.acos(Math.max(-1,Math.min(1,(dx*ux+dz*uz)/dl/ul)))*180/Math.PI;
         const verso=((u.vx||0)*ux+(u.vz||0)*uz)/ul, aiuta=D.aiutoStato?.p===d;
         const bx=B.x-u.x,bz=B.z-u.z,bl=Math.hypot(bx,bz)||1, palla=Math.acos(Math.max(-1,Math.min(1,(dx*bx+dz*bz)/dl/bl)))*180/Math.PI;
-        const riga={boa:u===boa,d:D.defPlay,ang,l:dl,palla,fiato:d.stamina,ha:u===h,verso,vu:Math.hypot(u.vx||0,u.vz||0),taglia:!!u.cut,aiuta,scivola:!!d.scivolaAI,storto:G.time<d.stunUntil,scambio:G.time<(d.scambiatoFino||0),posto:H.prova.numeroPosizione?.(posto(u))??posto(u),vd:Math.hypot(d.vx||0,d.vz||0),profU:prof(u),lasc:u===D.lasciato};
+        const riga={boa:u===boa,d:D.defPlay,ang,l:dl,palla,fiato:d.stamina,ha:u===h,verso,vu:Math.hypot(u.vx||0,u.vz||0),taglia:!!u.cut,aiuta,scivola:!!d.scivolaAI,storto:G.time<d.stunUntil,scambio:G.time<(d.scambiatoFino||0),posto:H.prova.numeroPosizione?.(posto(u))??posto(u),vd:Math.hypot(d.vx||0,d.vz||0),profU:prof(u),lasc:u===D.lasciato,
+          chi:h?(H.prova.numeroPosizione?.(posto(h))??posto(h)):0,palo:Math.sign(ux*dz-uz*dx)*Math.sign(ux*bz-uz*bx)<0,bz:Math.abs(B.z)};
         righe.push(riga);
         if(u===boa||aiuta)continue;
         const fuori=dl>.5&&(ang>60), e=aperti.get(d);
         if(fuori&&(!e||e.u!==u))aperti.set(d,{u,t0:G.time,...riga}); else if(!fuori&&e){ episodi.push({...e,u:null,dur:G.time-e.t0}); aperti.delete(d); }
       }
       if(D.defPlay===3){ const per=n=>att.find(q=>(H.prova.numeroPosizione?.(posto(q))??posto(q))===n), chi=q=>dif.find(d=>uomoDi(d)===q);
-        const r={palla:m(B),boa:boa&&m(boa),n:{}}; for(let n=1;n<=6;n++){ const q=per(n),d=q&&chi(q); r.n[n]=q&&d?{a:m(q),d:m(d),aiuta:D.aiutoStato?.p===d,ha:q===h}:null; } emme.push(r); }
+        const r={palla:m(B),entra:att.some(q=>q.cut||-(q.vx||0)*A.dir*-1>.8&&q!==h),aggr:!!D.emmeSu,chi:h?(H.prova.numeroPosizione?.(posto(h))??posto(h)):0,boa:boa&&m(boa),n:{}}; for(let n=1;n<=6;n++){ const q=per(n),d=q&&chi(q); r.n[n]=q&&d?{a:m(q),d:m(d),vede:Math.acos(Math.max(-1,Math.min(1,((B.x-d.x)*d.fx+(B.z-d.z)*d.fz)/(Math.hypot(B.x-d.x,B.z-d.z)||1))))*180/Math.PI,aiuta:D.aiutoStato?.p===d,ha:q===h}:null; } emme.push(r); }
     }
-    return {righe,episodi,emme,tiri};
+    return {righe,episodi,emme,tiri,possessi,scarichi:H.teams.reduce((a,t)=>a+(t.scarichiEmme||0),0)};
   },[tempo,difesa]);
   await pg.close(); return r;
 }
@@ -73,6 +81,9 @@ for(const d of [2,1,3]){ const a=T.filter(x=>x.d===d&&!x.boa); if(!a.length)cont
 { const f=E.filter(e=>e.d===2), v=(n,a)=>console.log(`  ${n}: ${a.length} volte, durata mediana ${med(a.map(x=>x.dur)).toFixed(2)} s, 90° ${q9(a.map(x=>x.dur)).toFixed(2)}, oltre 1,5 s ${a.filter(x=>x.dur>1.5).length}`);
   if(f.length){console.log('volte in cui un marcatore in pressing perde la posizione'); v('tutte',f); v('freschi',f.filter(e=>e.fiato>.6)); v('stanchi',f.filter(e=>e.fiato<=.4)); v('uomo con la palla',f.filter(e=>e.ha)); v('uomo in taglio',f.filter(e=>e.taglia)); v('uomo quasi fermo',f.filter(e=>e.vu<.3)); } }
 for(const d of [2,1,3]){ const a=T.filter(x=>x.d===d&&x.boa); if(a.length)console.log(`${nome[d]}, chi marca il centroboa: ${a.length}; dalla parte della porta (60°) ${pc(a.filter(x=>x.ang<60).length,a.length)}, dalla parte della palla (60°) ${pc(a.filter(x=>x.palla<60).length,a.length)}, di fianco ${pc(a.filter(x=>x.ang>=60&&x.palla>=60).length,a.length)}; distanza ${med(a.map(x=>x.l)).toFixed(2)}`); }
+{ // Ale, 23/12: «il difensore deve stare proprio dietro alla boa, cioè tra la boa e il portiere. E al massimo deve cambiare lato se la palla ce l'ha 2 o 4»
+  const a=T.filter(x=>x.d===3&&x.boa&&!x.ha); for(const [n,f] of [['palla al 3',x=>x.chi===3],['palla al 2 o al 4',x=>x.chi===2||x.chi===4],["palla all'1 o al 5",x=>x.chi===1||x.chi===5]]){ const b=a.filter(f); if(b.length)console.log(`M, chi marca la boa, ${n}: ${b.length} istanti; dietro (30°) ${pc(b.filter(x=>x.ang<30).length,b.length)}, (45°) ${pc(b.filter(x=>x.ang<45).length,b.length)}, angolo mediano ${med(b.map(x=>x.ang)).toFixed(0)}°, 90° ${q9(b.map(x=>x.ang)).toFixed(0)}°, distanza ${med(b.map(x=>x.l)).toFixed(2)}; sulla spalla lontana dalla palla ${pc(b.filter(x=>x.palo).length,b.length)}`); }
+  const c=M.filter(r=>r.n[3]&&r.boa&&!r.n[3].aiuta).map(r=>r.n[3].vede); if(c.length)console.log(`M, chi raddoppia davanti alla boa guarda la palla: entro 30° ${pc(c.filter(x=>x<30).length,c.length)}, entro 60° ${pc(c.filter(x=>x<60).length,c.length)}, mediana ${med(c).toFixed(0)}°`); }
 if(M.length){ console.log(`zona a M, ${M.length} istanti (metri dalla porta, metri dal centro; + = destra dell'attacco)`);
   const zone=[['palla a destra',r=>r.palla.z>2.5],['palla al centro',r=>Math.abs(r.palla.z)<=2.5],['palla a sinistra',r=>r.palla.z<-2.5]];
   for(const [n,f] of zone){ const a=M.filter(f); console.log(`  ${n} (${a.length})`);
@@ -85,4 +96,11 @@ for(const [d,nome] of [[2,'pressing'],[1,'zona'],[3,'M']]){
   console.log(`${nome}, tiri in parità ad attacco schierato: ${t.length}, gol ${pc(t.filter(x=>x.gol).length,t.length)}; per posto `+[1,2,3,4,5,6].map(n=>{const q=t.filter(x=>x.n===n);return `${n}: ${q.length} (gol ${q.filter(x=>x.gol).length})`;}).join(', '));
   const tre=t.filter(x=>x.n===3), perche={}; for(const x of tre){ const k=`${x.motivo}${x.m<5.5?' da dentro i 5,5 m':''}${x.shot<=4.5?' a fine azione':''}`; perche[k]=(perche[k]||0)+1; }
   console.log(`  il 3: ${JSON.stringify(perche)}`);
+}
+{ // v1.62 (disegno di Ale, 23/12): chi marca 2 e 4 sta sulla linea del passaggio con il 3? Metri dalla linea e quota della strada
+  const linea=(p,q)=>{const vx=q.x-p.a.x,vz=q.z-p.a.z,L=Math.hypot(vx,vz)||1;return {u:((p.d.x-p.a.x)*vx+(p.d.z-p.a.z)*vz)/L/L,m:Math.abs((p.d.x-p.a.x)*vz-(p.d.z-p.a.z)*vx)/L};};
+  for(const [n,f] of [['palla al 3',(r,k)=>r.chi===3],['palla al suo uomo',(r,k)=>r.chi===k],['palla altrove',(r,k)=>r.chi!==3&&r.chi!==k]])for(const k of [2,4]){
+    const b=M.filter(r=>r.n[k]&&r.n[3]&&f(r,k)).map(r=>linea(r.n[k],r.n[3].a)); if(b.length)console.log(`  difensore del ${k}, ${n}: ${b.length} istanti, a ${(100*med(b.map(x=>x.u))).toFixed(0)}% della strada, a ${med(b.map(x=>x.m)).toFixed(2)} m dalla linea, entro 0,6 m ${pc(b.filter(x=>x.m<.6).length,b.length)}`); }
+  { const a=M.filter(r=>r.chi===3), e=a.filter(r=>r.entra), q=R.map(x=>x.scarichi).filter(x=>x!=null); if(a.length)console.log(`  palla al 3 con un'entrata: ${pc(e.length,a.length)} del tempo; allora uno dei due esterni aggredisce il 3 ${pc(e.filter(r=>r.aggr).length,e.length)}; scarichi a catena per partita ${q.length?(q.reduce((x,y)=>x+y,0)/q.length).toFixed(1):'—'}`); }
+  const z=tutti('possessi'); for(const [d,nome] of [[2,'pressing'],[1,'zona'],[3,'M']]){ const a=z.filter(x=>x.d===d); if(a.length)console.log(`${nome}, azioni in parità: ${a.length}; gol ${pc(a.filter(x=>x.gol).length,a.length)}, con tiro ${pc(a.filter(x=>x.tiro).length,a.length)}, palla persa su passaggio ${pc(a.filter(x=>x.persa==='passaggio').length,a.length)}, persa in altro modo ${pc(a.filter(x=>x.persa==='altro').length,a.length)}; passaggi per azione ${(a.reduce((s,x)=>s+x.passaggi,0)/a.length).toFixed(1)}`); }
 }

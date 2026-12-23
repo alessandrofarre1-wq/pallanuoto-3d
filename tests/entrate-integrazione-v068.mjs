@@ -68,7 +68,8 @@ try{
       const occ=t.occupantiAttacco;[occ[2],occ[5]]=[occ[5],occ[2]];
       A.passaAZona(o,3,false);const latoDopoRotazione=o.lasciato===t.players[5];
       t.players[6].s.frz=t.players[6].s.pot=99;t.players[1].s.frz=t.players[1].s.pot=40;
-      o.schema=null;o.defPlay=2;G.shot=20;B.x=t.players[6].x;B.z=t.players[6].z;
+      o.schema=null;o.defPlay=2;G.shot=10;      // v1.62: la M arriva solo sul finire dell'azione (ZONA_EMME.finale)
+      B.x=t.players[6].x;B.z=t.players[6].z;
       window.__casoEntrate=.25;A.aggiornaDifesa(o,1);window.__casoEntrate=.5;
       zone.push({dir,lasciaPeriferico,escludeBoa,latoDopoRotazione,zonaMControBoaForte:o.defPlay===3});
     }

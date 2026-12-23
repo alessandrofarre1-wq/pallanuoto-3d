@@ -1,3 +1,15 @@
+## v1.62 — Esterni della M un metro sotto la linea del passaggio
+
+Nella v1.61 chi marcava il 2 e il 4 stava a metà strada fra il suo uomo e il 3, ma abbassato verso la porta di 1,2 m con la palla al 3 e di 1,7 m altrove: il passaggio gli correva davanti. Ale ha corretto l’immagine con due frecce («devono proprio stare in mezzo sulla linea del passaggio») e ha mandato la figura di un manuale. Ora stanno sulla linea. Con la palla al 3 sono entro 0,6 m dalla linea il 78% del tempo (prima 3%).
+
+Nella v1.61 chi entrava era seguito a uomo da chi lo marcava, e nessuno usciva sul 3. Ora si scarica al compagno più vicino e il più vicino al 3 lo aggredisce. Il 3 del computer, che da bloccato poteva ancora tirare, serve le ali.
+
+Nella v1.61 chi marcava il centroboa si spostava verso il palo lontano appena la palla era a 1 m dal centro, quindi spesso anche con la palla al 3, e girava stretto intorno alla boa: restava di fianco. Per Ale «deve stare proprio dietro alla boa, cioè tra la boa e il portiere». Ora cambia spalla solo con la palla a 2 o 4.
+
+Il computer passava alla M in qualunque momento dell’azione. Il manuale mandato da Ale la descrive come difesa di fine azione: ora solo negli ultimi 12 s. La prova `entrate-integrazione`, che la chiedeva con 20 s sul cronometro, ora parte da 10.
+
+Dalla v1.59 la TV restava sulla vecchia porta finché la palla non passava di 2,5 m la metà campo. Per Ale «si sposta troppo in ritardo nella transizione». Ora parte con il possesso. La prova `visuali-partita`, che la voleva ferma dopo un recupero fino a metà campo, ora la vuole ferma con la palla contesa e sui passaggi all’indietro, e in movimento appena qualcuno ha la palla. L’inclinazione passa da 35,4 a 35,5 gradi.
+
 ## v1.61 — Zona a M a due linee, marcatore che scivola quando è fuori posto
 
 Dalla v0.53 la zona a M era «due linee compatte davanti alla porta»: ognuno si abbassava sul proprio uomo, il marcatore del centroboa anticipava come in pressing e si lasciava il tiratore meno pericoloso, scelto per mano e tiro. Per Ale «gli esterni di difesa non stanno tanto tra gli attaccanti, ma si incasinano». Nelle misure il marcatore stava dietro il centroboa solo il 14% del tempo e chi marcava 2 e 4 non andava mai in mezzo. Ora la M ha i cinque compiti di Ale e l’uomo lasciato è sempre il 3. L’aiuto automatico «di linea» sul centroboa nella M non serve più, perché il raddoppio è già lì.

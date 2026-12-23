@@ -209,27 +209,40 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
     Object.assign(ball,{state:'held',kind:null,target:null,holder:appoggio});
     assert.equal(cameraDiGioco().fase,'attacco');
   }
-  // v1.59 (Ale: «mal di mare»): recupero, segnale dell'arbitro, compagni che rientrano e palla che resta in quella metà non muovono
-  // la camera. Si sposta una volta sola quando la palla passa dall'altra parte, senza zoom e senza scatti.
-  game.possTeam=teams[1-att.idx];game.possT=game.time;
-  for(const p of att.players)p.x=-6*lato;
-  for(const [x,z] of [[11.8,0],[9,-4],[6,3],[2,0],[-1,1],[-2.4,-2],[4,5.9]]){
-    Object.assign(ball,{state:'held',kind:null,target:null,holder:null,x:x*lato,z});
-    for(let i=0;i<40;i++){game.time+=dt;assert.deepEqual(tv().pos,posizione,`ferma con la palla a ${x},${z}`);}
-    visibile(tv(),s,ball.x,.3,ball.z);
+  // v1.59 (Ale: «mal di mare»): in attacco la palla che gira, anche oltre metà campo all'indietro, e una palla contesa non muovono la camera.
+  for(const contesa of [false,true]){
+    if(contesa){game.possTeam=teams[1-att.idx];game.possT=game.time;}
+    for(const [x,z] of [[11.8,0],[9,-4],[6,3],[2,0],[-1,1],[-2.4,-2],[4,5.9]]){
+      Object.assign(ball,{state:contesa?'free':'held',kind:null,target:null,holder:contesa?null:ala,x:x*lato,z});
+      for(let i=0;i<40;i++){game.time+=dt;assert.deepEqual(tv().pos,posizione,`ferma con la palla a ${x},${z}`);}
+      visibile(tv(),s,ball.x,.3,ball.z);
+    }
   }
-  const quota=posizione[1];
-  let passoMax=0,fotogrammi=0,verso=0;
-  for(let i=0;i<240;i++){
-    ball.x=lato*Math.max(-9,-1-i*.12);ball.z=0;ball.y=.4;            // un lancio di 7 m/s verso l'altra porta
-    const era=r.quadro.pos.slice();game.time+=dt;const q=tv(),dx=q.pos[0]-era[0];
-    visibile(q,s,ball.x,ball.y,ball.z);
-    assert.ok(dx*lato<=1e-9,'lo spostamento non torna mai indietro');
-    assert.ok(Math.abs(q.pos[1]-quota)<1e-9&&q.pos[2]===era[2],'nessuno zoom durante lo spostamento');
-    passoMax=Math.max(passoMax,Math.abs(dx));if(Math.abs(dx)>.004)fotogrammi++;verso+=dx;
+  // v1.62 (Ale: «si sposta troppo in ritardo nella transizione»): parte appena la nuova squadra ha la palla, va solo in avanti, senza zoom,
+  // con acqua libera davanti alla palla, e quando la palla è a metà campo inquadra già la porta attaccata.
+  const quota=posizione[1],nuovi=teams[1-att.idx],porta=nuovi.players[4];for(const t of teams)for(const p of t.players)p.team=t;
+  for(const [passo,velocita] of [['a nuoto',2],['lancio',7]]){
+    Object.assign(game,{possTeam:att});Object.assign(ball,{state:'held',holder:ala,kind:null,target:null,x:8*lato,y:.4,z:0});
+    for(let i=0;i<400;i++){game.time+=dt;tv();}
+    assert.ok(Math.abs(r.quadro.pos[0]-posizione[0])<.02,'davanti alla porta torna la stessa inquadratura');
+    Object.assign(game,{possTeam:nuovi,possT:game.time});ball.holder=porta;
+    let passoMax=0,partita=null,aMeta=null;
+    for(let i=0;i<560;i++){
+      if(i>36)ball.x=lato*Math.max(-9,8-(i-36)*dt*velocita);
+      const era=r.quadro.pos.slice();game.time+=dt;const q=tv(),dx=q.pos[0]-era[0];
+      visibile(q,s,ball.x,ball.y,ball.z);
+      assert.ok(dx*lato<=1e-4,`${passo}: lo spostamento non torna mai indietro`);
+      assert.ok(Math.abs(q.pos[1]-quota)<1e-9&&q.pos[2]===era[2],`${passo}: nessuno zoom durante lo spostamento`);
+      passoMax=Math.max(passoMax,Math.abs(dx));
+      if(partita===null&&Math.abs(q.pos[0]-posizione[0])>.2)partita=ball.x*lato;
+      if(aMeta===null&&ball.x*lato<=0)aMeta=-q.pos[0]*lato;
+      if(velocita===2&&i>36)assert.ok(ball.x*lato<-1||(ball.x-q.pos[0])*lato>.5,`${passo}: la palla sta dalla parte da cui si riparte`);
+    }
+    assert.ok(partita>1,`${passo}: parte con la palla ancora nella vecchia metà (${partita?.toFixed(1)} m)`);
+    if(velocita===2)assert.ok(aMeta>Math.abs(posizione[0])-2,`${passo}: con la palla a metà campo la porta attaccata è già inquadrata (${aMeta.toFixed(1)} m)`);
+    assert.ok(Math.abs(r.quadro.pos[0]+posizione[0])<.05,'le due inquadrature sono simmetriche');
+    assert.ok(passoMax<.14,`${passo}: spostamento morbido, ${passoMax.toFixed(3)} m per fotogramma`);
   }
-  assert.ok(Math.abs(r.quadro.pos[0]+posizione[0])<.05,'le due inquadrature sono simmetriche');
-  assert.ok(passoMax<.14&&fotogrammi<200,`spostamento morbido: ${passoMax.toFixed(3)} m per fotogramma, ${fotogrammi} fotogrammi`);
 }
 // Sul touch il bordo utile è quello prima delle chiamate e dei pollici.
 // Misure in pixel CSS, come i DOMRect letti in partita. Includiamo un Safari basso.
