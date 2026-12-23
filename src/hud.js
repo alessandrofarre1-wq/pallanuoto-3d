@@ -14,7 +14,7 @@ import { siglaUomo } from './uomo-in-piu.js';
 import { ultimoCambioManuale } from './controllo.js';
 import { nomePosizione, numeroPosizione } from './schemi.js';
 import { postoAttacco } from './entrate.js';
-import { etichettaChiamata, offertaChiamate } from './chiamate-attacco.js';
+import { etichettaChiamata, momentoGiusto, offertaChiamate } from './chiamate-attacco.js';
 import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 import { statoArcade } from './rigore-arcade.js';
@@ -203,7 +203,9 @@ function aggiornaChiamate(){
     el.innerHTML=opzioni.map(c=>`<button type="button" data-chiamata="${c.id}" title="${c.descrizione}" aria-label="${c.nome}. ${c.descrizione}"><small>${c.tipo}</small><b>${c.breve}</b></button>`).join('');
   }
   for(const [i,c] of opzioni.entries()){
-    if(el.children[i].disabled!==!!c.disabilitata)el.children[i].disabled=!!c.disabilitata;
+    const b=el.children[i],giusto=!c.disabilitata&&momentoGiusto(teams[0],c.id);
+    if(b.disabled!==!!c.disabilitata)b.disabled=!!c.disabilitata;
+    if(b.classList.contains('giusto')!==giusto)b.classList.toggle('giusto',giusto);
   }
 }
 

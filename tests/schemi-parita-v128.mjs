@@ -1,10 +1,10 @@
 // v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione»; scelti da Ale
 // «Uscita del centro» e «Taglio dell'ala», «3 alla volta, di quelli che si possono chiamare in quel momento», «Sì, anche il computer»).
 // 1. Rotazione: al massimo tre chiamate per possesso, le stesse per tutto il possesso, al possesso dopo prima quelle non mostrate;
-//    i tasti Q W E chiamano le tre mostrate nell'ordine. 2. Uscita del centro chiamata con il tocco: il centroboa si allarga verso la
-//    palla, l'ala del lato debole entra al centro, i due non si incrociano, chi ha la palla la tiene. 3. Taglio dell'ala: l'ala lontana
-//    dalla palla taglia lungo i 2 m fino al palo del suo lato, il centroboa le lascia spazio. 4. Computer contro il pressing: giro
-//    solito → uscita del centro → taglio dell'ala; contro la zona niente. Entrambi i versi di attacco.
+//    i tasti Q W E chiamano le tre mostrate nell'ordine. v1.65: sette schemi contro il pressing (il blocco P resta sul quarto tasto).
+// 2. Uscita del centro chiamata con il tocco: dalla v1.65 il centroboa esce dalla parte dell'ala lontana dalla palla e i due si
+//    incrociano, chi ha la palla la tiene. 3. Incrocio delle ali (prima «Taglio dell'ala»): le due ali si scambiano il lato.
+// 4. Computer contro il pressing: giro solito → uscita del centro → incrocio delle ali → incrocio 1-2 → giostra; contro la zona niente.
 // Uso: node tests/schemi-parita-v128.mjs (server dei sorgenti, come chiamate-attacco)
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -67,7 +67,7 @@ try{
     window.__sp={S,P,A,E,T,R,C,U,setup,step};
   });
 
-  // 1. ROTAZIONE (scena con cinque chiamate possibili: A, C, P, U, T)
+  // 1. ROTAZIONE (scena con otto chiamate possibili, sette a rotazione)
   const rot=await page.evaluate(()=>{
     const {C,R,setup}=window.__sp,out={possesso:[]};
     for(let k=0;k<3;k++){
@@ -86,21 +86,20 @@ try{
     return out;
   });
   const [p1,p2,p3]=rot.possesso;
-  check('rotazione: cinque chiamate possibili nella scena',['A','C','P','U','T'].every(id=>p1.possibili.includes(id)),{possibili:p1.possibili});
+  const TUTTE=['A','B','C','G','I','T','U'];
+  check('rotazione: tutte le chiamate possibili nella scena, «taglia e torna» no contro il pressing',JSON.stringify([...p1.possibili].sort())===JSON.stringify([...TUTTE,'P'].sort()),{possibili:p1.possibili});
   check('rotazione: tre alla volta, gli stessi bottoni sullo schermo',rot.possesso.every(p=>p.offerta.length===3&&
     JSON.stringify(p.offerta)===JSON.stringify(p.ancora)&&JSON.stringify(p.bottoni)===JSON.stringify(p.offerta)),{offerte:rot.possesso.map(p=>p.offerta)});
-  check('rotazione: al possesso dopo prima quelle non mostrate',p2.offerta.filter(id=>!p1.offerta.includes(id)).length===2&&
-    new Set([...p1.offerta,...p2.offerta]).size===5,{primo:p1.offerta,secondo:p2.offerta});
-  check('rotazione: al terzo possesso si continua il giro (ogni chiamata torna entro due possessi)',new Set([...p2.offerta,...p3.offerta]).size===5&&
-    JSON.stringify(p3.offerta)!==JSON.stringify(p1.offerta),{terzo:p3.offerta});
+  check('rotazione: al possesso dopo solo quelle non ancora mostrate',p2.offerta.every(id=>!p1.offerta.includes(id)),{primo:p1.offerta,secondo:p2.offerta});
+  check('rotazione: in tre possessi si vedono tutte e sette',[...new Set(rot.possesso.flatMap(p=>p.offerta))].sort().join()===TUTTE.join(),{terzo:p3.offerta});
   check('tasti Q W E: le tre chiamate mostrate, nell’ordine',rot.tasti.every(k=>k.chiamata===k.mostrate[k.i]),{tasti:rot.tasti});
 
   // 2-3. USCITA DEL CENTRO e TAGLIO DELL'ALA chiamati con il tocco, entrambi i versi
   for(const tipo of ['U','T'])for(const dir of [1,-1]){
     await page.evaluate(({dir,tipo})=>{
       const {C,setup}=window.__sp;let s=setup({dir,nuova:true});
-      // la rotazione mostra prima le chiamate di sempre: entro tre possessi compare quella cercata
-      for(let k=0;k<2&&!C.offertaChiamate(s.t).some(c=>c.id===tipo);k++)s=setup({dir});
+      // la rotazione mostra prima le chiamate di sempre: entro quattro possessi compare quella cercata
+      for(let k=0;k<3&&!C.offertaChiamate(s.t).some(c=>c.id===tipo);k++)s=setup({dir});
       window.__scenaSP=s;
     },{dir,tipo});
     const visibile=await page.locator(`[data-chiamata="${tipo}"]`).count();
@@ -111,39 +110,33 @@ try{
       const a=t.entrataAzione,out={partito:!!a&&a.tipo===tipo&&a.chiamata===tipo,nascoste:document.getElementById('chiamateAttacco').hidden,
         hint:C.etichettaChiamata(t),tieneLaPalla:true,minDistanza:99,maxProfondita:0};
       if(!a)return out;
-      const e=a.entrante,c=E.centroAttacco(t),side=a.side,prof=p=>(gx-p.x)*dir,lato=p=>p.z*dir;
+      const e=a.entrante,c=E.centroAttacco(t),altra=E.occupanteAttacco(t,a.side>0?3:2),con=tipo==='U'?c:altra,side=a.side,prof=p=>(gx-p.x)*dir,lato=p=>p.z*dir;
       Object.assign(out,{entranteAla:e===E.occupanteAttacco(t,side>0?2:3),latoDebole:Math.sign(lato(h))===-side,uscente:a.uscente===c});
-      let arrivo=null;
+      a.letta=false;let arrivo=null,incrocio=false,altroLato=-9;const prima=Math.sign((lato(e)-lato(con))*side);
       for(let f=0;f<300;f++){
         step();
         if(B.holder!==h||S.ctrl!==h)out.tieneLaPalla=false;
-        out.minDistanza=Math.min(out.minDistanza,Math.hypot(e.x-c.x,e.z-c.z));
-        if(e.cut)out.maxProfondita=Math.max(out.maxProfondita,prof(e));
-        if(tipo==='U'&&!arrivo&&Math.hypot(prof(e)-2.7,lato(e))<0.9)arrivo={f,centro:[+prof(c).toFixed(2),+lato(c).toFixed(2)],destinatario:E.destinatarioEntrata(h,()=>true)===e};
-        if(tipo==='T'&&!arrivo&&Math.hypot(prof(e)-2.35,lato(e)-side*1.7)<0.8)arrivo={f,centro:[+prof(c).toFixed(2),+lato(c).toFixed(2)],destinatario:E.destinatarioEntrata(h,()=>true)===e};
+        out.minDistanza=Math.min(out.minDistanza,Math.hypot(e.x-con.x,e.z-con.z));
+        if(Math.sign((lato(e)-lato(con))*side)===-prima)incrocio=true;
+        altroLato=Math.max(altroLato,lato(con)*side);
+        if(!arrivo&&(tipo==='U'?Math.hypot(prof(e)-2.7,lato(e))<0.9:lato(e)*-side>1.6))
+          arrivo={f,altro:[+prof(con).toFixed(2),+lato(con).toFixed(2)],destinatario:E.destinatarioEntrata(h,()=>true)===e};
       }
-      Object.assign(out,{arrivo,posti:E.occupanteAttacco(t,1)===c&&E.occupanteAttacco(t,side>0?2:3)===e,side,
-        finaleEntrante:[+prof(e).toFixed(2),+lato(e).toFixed(2)],finaleCentro:[+prof(c).toFixed(2),+lato(c).toFixed(2)],stato:G.state});
+      Object.assign(out,{arrivo,incrocio,altroLato:+altroLato.toFixed(2),posti:E.occupanteAttacco(t,1)===c&&E.occupanteAttacco(t,side>0?2:3)===e,side,stato:G.state});
       return out;
     },tipo);
-    const nome=`${tipo==='U'?'uscita del centro':'taglio dell’ala'} ${dir}`;
-    check(`${nome}: parte subito al tocco, bottoni nascosti`,r.partito&&r.nascoste&&r.hint===`${tipo==='U'?'Uscita centro':'Taglio ala'} · in azione`,{hint:r.hint});
+    const nome=`${tipo==='U'?'uscita del centro':'incrocio delle ali'} ${dir}`;
+    check(`${nome}: parte subito al tocco, bottoni nascosti`,r.partito&&r.nascoste&&r.hint===`${tipo==='U'?'Uscita centro':'Incrocio ali'} · in azione`,{hint:r.hint});
     check(`${nome}: entra l’ala del lato debole`,r.entranteAla&&r.latoDebole&&(tipo==='T'||r.uscente));
     check(`${nome}: chi ha la palla la tiene, nessun passaggio automatico`,r.tieneLaPalla);
     check(`${nome}: arriva`,!!r.arrivo&&r.arrivo.f<270,{arrivo:r.arrivo});
-    check(`${nome}: centroboa e ala non si incrociano`,r.minDistanza>0.9,{min:+r.minDistanza.toFixed(2)});
-    if(tipo==='U'){
-      // il centro si è allargato dalla parte della palla, a più di 2,5 m dal centro, mentre l'ala arriva
-      check(`${nome}: il centroboa si allarga verso la palla`,!!r.arrivo&&r.arrivo.centro[1]*-r.side>2.5&&r.arrivo.centro[0]<4.2,{centro:r.arrivo?.centro});
-    }else{
-      check(`${nome}: taglio lungo i 2 metri`,r.maxProfondita<3.2,{max:+r.maxProfondita.toFixed(2)});
-      check(`${nome}: il centroboa lascia il palo a chi taglia`,!!r.arrivo&&r.arrivo.centro[1]*r.side<0,{centro:r.arrivo?.centro});
-    }
+    check(`${nome}: i due si incrociano senza attraversarsi`,r.incrocio&&r.minDistanza>0.6&&r.minDistanza<2,{min:+r.minDistanza.toFixed(2)});
+    check(`${nome}: l’altro finisce dalla parte opposta`,r.altroLato>(tipo==='U'?3:1.6),{altro:r.altroLato});
     check(`${nome}: chi entra è lo sbocco del passaggio`,!!r.arrivo?.destinatario);
     check(`${nome}: i posti restano quelli di prima`,r.posti);
   }
 
-  // 4. COMPUTER: giro solito → uscita del centro → taglio dell'ala contro il pressing; niente contro la zona. L'uscita del centro il
+  // 4. COMPUTER: giro solito → uscita del centro → incrocio delle ali → incrocio 1-2 → giostra contro il pressing; niente contro la zona. L'uscita del centro il
   // computer la fa con il centroboa anticipato (il marcatore tra lui e la palla); con il marcatore dietro, no.
   const cpu=await page.evaluate(()=>{
     const {A,E,S,setup}=window.__sp,out=[];
@@ -151,12 +144,12 @@ try{
       const l=Math.hypot(h.x-c.x,h.z-c.z);Object.assign(d,{x:c.x+(h.x-c.x)/l*.8,z:c.z+(h.z-c.z)/l*.8,lagX:c.x,lagZ:c.z});};
     for(const dir of [1,-1]){
       setup({dir,umano:false,nuova:true});
-      for(let k=0;k<4;k++){
+      for(let k=0;k<6;k++){
         const {t}=setup({dir,umano:false,portatore:5});
-        const giro=t.giroSchemi||0;if(giro%3===1)anticipa(t);A.aggiornaSchemi(t);
+        const giro=t.giroSchemi||0;if(giro%5===1)anticipa(t);A.aggiornaSchemi(t);
         const a=t.entrataAzione,tipo=a?.tipo||null;
         // il possesso «solito» lo apre il taglio con il passaggio (qui segnato a mano): il giro avanza
-        if(!a||!['U','T'].includes(tipo))E.segnaSchema(t,'A');
+        if(!a?.mosse)E.segnaSchema(t,'A');
         out.push({dir,k,giro,tipo,uscente:a?.uscente===E.occupanteAttacco(t,1)});
       }
       {const {t}=setup({dir,umano:false,difesa:1});t.giroSchemi=1;anticipa(t);A.aggiornaSchemi(t);
@@ -168,7 +161,7 @@ try{
   });
   for(const dir of [1,-1]){
     const r=cpu.filter(c=>c.dir===dir&&!c.zona&&!c.dietro).map(c=>c.tipo);
-    check(`computer ${dir}: giro solito, uscita del centro, taglio dell’ala, solito`,!['U','T'].includes(r[0])&&r[1]==='U'&&r[2]==='T'&&!['U','T'].includes(r[3])&&
+    check(`computer ${dir}: giro solito, uscita del centro, incrocio delle ali, incrocio 1-2, giostra, solito`,r.slice(1,5).join('')==='UTIG'&&![r[0],r[5]].some(t=>'UTIG'.includes(t||'-'))&&
       cpu.find(c=>c.dir===dir&&c.k===1)?.uscente,{giro:r});
     check(`computer ${dir}: contro la zona nessuno schema nuovo`,cpu.find(c=>c.dir===dir&&c.zona).tipo===null);
     const d=cpu.find(c=>c.dir===dir&&c.dietro);
@@ -180,4 +173,4 @@ try{
 }
 const falliti=casi.filter(c=>!c.ok);
 assert.equal(falliti.length,0,`${falliti.length}/${casi.length} casi falliti: ${falliti.map(c=>c.nome).join('; ')}`);
-console.log(`PASS schemi in parità v1.28: ${casi.length} casi (tre chiamate a rotazione, uscita del centro, taglio dell’ala, giro del computer)`);
+console.log(`PASS schemi in parità v1.28: ${casi.length} casi (tre chiamate a rotazione, uscita del centro, incrocio delle ali, giro del computer)`);

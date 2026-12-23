@@ -12,7 +12,7 @@ import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
 import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, miraTiro, mirino, passMark, puntoRigore, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
-import { humanPassTarget } from '../tiri.js';
+import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
 import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
@@ -198,7 +198,13 @@ export function render(dt,now){
       if(ripresa.fase==='pronta')m=bersaglioBattutaScadenza(ctrl);
       else if(ripresa.fase==='passaggio')m=ripresa.destinatario;
     }
-    if(m){ passMark.visible=true; passMark.position.set(m.x,0.03,m.z); }
+    if(m){
+      // v1.65: anello oro, più grande e che pulsa, sul compagno appena liberato dallo schema: è il momento di passare
+      const libero=game.state==='play'&&m===liberatoDalloSchema(ctrl);
+      passMark.visible=true; passMark.position.set(m.x,0.03,m.z);
+      passMark.material.color.setHex(libero?0xfacc15:0xffffff); passMark.material.opacity=libero?1:0.6;
+      passMark.scale.setScalar(libero?1.45+Math.sin(game.time*9)*0.12:1);
+    }
   }
   applicaCamera(dt,arcade,AR);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);

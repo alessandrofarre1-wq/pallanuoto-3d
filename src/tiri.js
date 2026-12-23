@@ -418,13 +418,13 @@ function distanzaDallaMira(p,m,dx,dz,camera){
   }
   return Math.abs((m.x-p.x)*dz-(m.z-p.z)*dx)/Math.hypot(dx,dz);
 }
+const passabileUmano=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPronta(m))&&
+  laneClear(a,m.x,m.z,a.team,.55)&&passLaneRisk(a,m)<.25&&openness(m)>1.1;
+// v1.65: il compagno che lo schema in corso ha appena liberato (anello oro sull'acqua e «passa ora» nella scheda dello schema)
+export const liberatoDalloSchema=p=>p?.team.entrataAzione?.mosse?destinatarioEntrata(p,passabileUmano):null;
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
-  if(il<0.3){
-    const passabile=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPronta(m))&&
-      laneClear(a,m.x,m.z,p.team,.55)&&passLaneRisk(a,m)<.25&&openness(m)>1.1;
-    return passaggioChiamato(p,passabile)||destinatarioEntrata(p,passabile)||bestPassTarget(p,false,{assistita:true});
-  }
+  if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||bestPassTarget(p,false,{assistita:true});
   // Il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione.
   const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<12.5;
   let miraX=ix/il,miraZ=iz/il;

@@ -32,6 +32,6 @@ La levetta al rilascio indica il bersaglio. Nel tiro normale, rapido e in torsio
 
 ## Scegliere uno schema nella v1.37
 
-Durante la scelta ogni pulsante conserva lo schema assegnato. Uno schema temporaneamente impraticabile si disattiva nel proprio posto. Alla riapertura le alternative valide mantengono il loro ordine quando possibile. Tastiera e controller consultano la stessa offerta della fila touch.
+Durante la scelta ogni pulsante conserva lo schema assegnato. Uno schema temporaneamente impraticabile si disattiva nel proprio posto. Alla riapertura le alternative valide mantengono il loro ordine quando possibile. Tastiera e controller consultano la stessa offerta della fila touch. Dalla v1.65 il blocco non è fra i tre bottoni: resta sui tasti 4 e R/5.
 
 Sul servizio ai due metri si distingue la linea raggiungibile dalla boa dalla mira puntata precisamente sul giocatore più lontano. Vale anche per il mirino e per il rilascio contemporaneo di frecce e tasto di passaggio.

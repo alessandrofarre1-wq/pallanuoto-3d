@@ -24,6 +24,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   segue come nella v1.30: il mezzo corpo guadagnato resta il premio di un'entrata fatta bene. Sotto 0,6 di
   energia il marcatore a uomo e in pressing lascia fino a 0,7 m in più: chi non può inseguire parte già fra l'uomo e la porta. In
   pressing chi marca il centroboa resta fra lui e la palla.
+- Sul taglio si nuota (v1.65, `aiTarget`): il marcatore nuota quando il suo uomo corre verso la porta, anche di lato. Prima contava solo
+  la corsa in avanti e l'ala che entrava lungo i 2 metri veniva seguita sulle gambe: ogni uscita del centro lasciava un uomo solo. Se la
+  difesa ha letto lo schema va dove il suo uomo riceverà (`LETTURA_SCHEMI`, vedi `attacco.md`).
 - Zona a M (v1.61, Ale; `zona-emme.js`, `ZONA_EMME`, stessa prova). «L'obiettivo della M è dare supporto al marcatore di boa quando la
   boa passa davanti.» I compiti seguono il posto dell'attaccante marcato:
   chi marca il centroboa sta proprio dietro, fra lui e il portiere; cambia spalla, verso il palo lontano, solo con la palla al 2 o al 4

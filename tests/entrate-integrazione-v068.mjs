@@ -78,6 +78,9 @@ try{
       const chiuso=difesa!=='testa-avanti',schierata=difesa==='schierata';
       const {t,o}=setup(dir),h=t.players[tipo==='C'?4:6],m=t.players[tipo==='B'?5:tipo==='C'?6:4];
       if(tipo==='B'){h.mano=t.players[2].mano='S';}
+      // v1.65: a chiudere il ritorno è soprattutto la difesa che ha letto lo schema (qui lo ha appena visto tre volte); se non lo legge, l'incrocio
+      // con l'ala libera qualcuno anche contro la difesa schierata (schemi-tappe-v165)
+      o.schemiVisti=schierata?[tipo,tipo,tipo]:null;
       if(schierata){
         for(const q of o.players){
           if(q.isGK)continue;
@@ -150,7 +153,8 @@ try{
       // corregge la fixture al primo fotogramma, falsando la misura sui 14 atleti.
       for(const q of o.players)if(!q.isGK)put(q,23,4+q.i*.9,dir);
       put(p,2.6,5.2,dir);p.mano=mano;
-      const d=E.difensoreEntrata(p);put(d,3.85,5.2,dir);d.fx=-dir;d.fz=0;
+      // v1.65: il marcatore nuota anche quando l'ala corre di lato verso la porta; da 1,25 m dietro la riprendeva durante il passaggio
+      const d=E.difensoreEntrata(p);put(d,4.85,5.2,dir);d.fx=-dir;d.fz=0;
       // v0.91: il centroboa resta marcato, fermo 1,4 m davanti a lui verso il campo: libero a 2,6 m dalla porta sarebbe un'occasione palese
       {const c=E.difensoreEntrata(E.centroAttacco(t));if(c&&c!==d){put(c,4,0,dir);c.stunUntil=G.time+99;}}
       d.s.vel=55;d.st=H.prova.valoriMotore(d.s);
@@ -275,6 +279,8 @@ try{
   delete r.fotogrammi;
   console.log(JSON.stringify(r,null,2));
   for(const z of r.zone)assert.ok(z.lasciaPeriferico&&z.escludeBoa&&z.latoDopoRotazione&&z.zonaMControBoaForte,'zona usa centro e lato realmente occupati '+z.dir);
+  {const schierate=r.scene.filter(x=>x.difesa==='schierata'),senza=schierate.filter(x=>x.ritorno===null).length;
+    assert.ok(senza>=4,`schema letto e difesa schierata: il ritorno di solito non c'è (${senza} scene su ${schierate.length})`);}
   for(const x of r.scene){
     const nome=x.tipo+' dir='+x.dir+' '+x.difesa;
     assert.ok(x.preparato&&x.primaDelRilascio&&x.rilascio!==null,nome+': appoggio autonomo e taglio soltanto al rilascio');
@@ -289,7 +295,6 @@ try{
     }
     if(x.difesa==='schierata')assert.ok(x.attesaCoperto>0,nome+': appoggio osservato con taglio ancora coperto');
     assert.equal(x.decisioniNonPronte,0,nome+': nessun servizio deciso sul tagliante ancora coperto');
-    if(x.difesa==='schierata'&&x.tipo==='B')assert.equal(x.ritorno,null,nome+': copertura completa toglie il ritorno');
   }
   for(const x of r.mezze){
     const nome='D dir='+x.dir+' mano='+x.mano;

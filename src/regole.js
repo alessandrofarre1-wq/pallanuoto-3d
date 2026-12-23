@@ -459,7 +459,7 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
   aggiornaGiocoFermo(0,false,trattenuti);
 }
 // Sfondamento (fallo in attacco, art. 8): chi ha la palla nuota dritto addosso a un difensore fermo o che arretra.
-// Come lo sfondamento del basket: palla alla difesa, tiro libero dal punto del contatto.
+// Sfondamento: palla alla difesa, tiro libero dal punto del contatto.
 export function sfondamento(c,d){
   chiudiAzione('falloAttacco'); registraFallo(c.team);
   annunciaControfallo(c,'Fallo in attacco','ha nuotato addosso al difensore','addosso al difensore');
