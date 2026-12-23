@@ -1,3 +1,11 @@
+## v1.76 — Nelle sfide c’erano sempre tutti e quattordici; il contrasto era uguale da ogni parte
+
+Nel training center chi non serviva stava fermo a metà vasca e guardava. Ale: «Ma nelle sfide perché ogni volta metti tutti i giocatori se ne servono molti di meno?». Ora in acqua c’è solo chi serve; in Controfuga e Rientro rientrano due difensori invece di cinque e non ci sono più i quattro compagni che seguivano da lontano. Le prove `npm run allenamento` e `npm run sfide` contavano gli atleti fermi: ora contano quelli in acqua.
+
+Nuotando a fianco CONTRASTA era il contrasto di sempre: ora è un tentativo sulla palla, che riesce solo nel momento giusto della bracciata. La prova della telecronaca conta 968 estrazioni invece di 1.015: a 11,5 secondi l’Italia non ruba più la palla con un contrasto da fianco e l’Ungheria arriva al tiro.
+
+Giocando più partite senza ricaricare la pagina restavano segnati dei tempi di quella prima: il portiere «in uscita», la zona da non rivedere, i cambi del computer fermi, tutto per qualche minuto. Ora ogni gara, e ogni tentativo del training center, comincia pulita (`RICORDI` in `azzera-gara.js`, `npm run gara-nuova`).
+
 ## v1.75 — La zona era una sola, con il marcatore sempre dietro; con un uomo in meno i bassi stavano larghi
 
 Prima nella zona tutti stavano un po’ più larghi, un uomo era «lasciato» e il marcatore del centroboa restava sempre dietro: la palla arrivava al centroboa in 85 attacchi su 100. Ora le zone sono le quattro del manuale FIN: chi torna copre la strada verso il centroboa e poi esce sul tiro, gli altri sono in pressing, e il marcatore passa davanti quando nessuno di chi torna può coprire. Si va incontro anche al tiro dell’uomo «lasciato» (resta lasciato solo nella M). Con un uomo in meno i due bassi si stringevano di più con la palla dalla loro parte: ora di più con la palla dall’altra parte, perché il loro uomo è il più lontano.

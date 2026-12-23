@@ -83,3 +83,6 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
 - **Ambiente**: npm funziona, cdnjs no; Blender si usa come modulo Python (`pip install bpy`) per i modelli
   (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui (nella
   v1.04 l'ha chiesto per bocca e denti del pacchetto v12: prove del modello in `rig-mani-v073`, nessuna prova delle espressioni).
+- **Gara nuova (v1.76)**: il cronometro (`game.time`) riparte da zero a ogni gara e a ogni tentativo del training center. Un tempo nuovo
+  scritto su un atleta, una squadra, la palla o la lotta va cancellato in `src/azzera-gara.js` (`RICORDI`), altrimenti dalla seconda gara
+  vale per minuti. Lo controlla `npm run gara-nuova`.

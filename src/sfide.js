@@ -46,15 +46,16 @@ function metti(p,[metri,lato],versoPorta=true,t=teams[0]){
 }
 const portieri=(t=teams[0],fuori=.7,lato=0)=>{ metti(t.players[0],[24.3,0],true,t); metti(other(t).players[0],[fuori,lato],false,t); };
 // Chi non serve in questa sfida: non si vede, non si muove e per il gioco è come chi sta uscendo per un cambio (uscendo): nessuno lo
-// marca, gli passa la palla o lo sceglie con CAMBIA. Il punto lontano lo tiene fuori anche da distanze e contatti.
-function fuoriDallAcqua(chi){
-  for(const p of chi) Object.assign(p,{ assente:true, uscendo:true, x:-p.team.dir*3, z:-40-2*p.i-p.team.idx, vx:0, vz:0, oriz:0 });
+// marca, gli passa la palla o lo sceglie con CAMBIA. Il punto lontano, e dietro l'azione di chi attacca (t), lo tiene fuori anche da
+// distanze, contatti e conti su chi è davanti alla palla.
+function fuoriDallAcqua(chi,t){
+  for(const p of chi) Object.assign(p,{ assente:true, uscendo:true, x:goalX(t)-t.dir*20, z:-40-2*p.i-p.team.idx, vx:0, vz:0, oriz:0 });
 }
 const tuttiInAcqua=()=>{ for(const p of allPlayers) if(p.assente) Object.assign(p,{ assente:false, uscendo:false }); };
 // Tecnica: in acqua solo chi gioca e il portiere della porta attaccata (t attacca)
 function soltanto(S,t,...giocano){
   const via=allPlayers.filter(p=>!giocano.includes(p)&&p!==other(t).players[0]);
-  tuttiInAcqua(); fuoriDallAcqua(via); S.fermi=new Set(via); S.difesa=2;
+  tuttiInAcqua(); fuoriDallAcqua(via,t); S.fermi=new Set(via); S.difesa=2;
 }
 // Tattica a uomini pari: come alla ripresa di un time-out (schieraTimeout), ma con la palla già sul perimetro e il portiere in porta.
 // La difesa resta quella del tentativo, a uomo in pressing (2) o a zona (1). La zona a M non c'è: avrà la sua sfida.
@@ -71,7 +72,7 @@ function ripartenza(t,k){
   const attacca=giro.slice(0,scena.att.length), difende=dif.slice(0,scena.dif.length+C.insegue.length);
   scena.att.forEach((q,i)=>metti(giro[i],q,true,t));
   [...scena.dif,...C.insegue].forEach((q,i)=>metti(dif[i],q,i>=scena.dif.length,t));
-  fuoriDallAcqua(allPlayers.filter(p=>!p.isGK&&!attacca.includes(p)&&!difende.includes(p)));
+  fuoriDallAcqua(allPlayers.filter(p=>!p.isGK&&!attacca.includes(p)&&!difende.includes(p)),t);
   return { palla:giro[0], dif, tre };
 }
 const inFuga=t=>{ t.contro={ t0:game.time, fino:game.time+CONTRO.durata, schema:'base' }; };

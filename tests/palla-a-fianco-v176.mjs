@@ -11,6 +11,7 @@ const {applicaSquadre}=await import('../src/giocatori.js');
 const {contrasto,giveBall,CONTRASTO}=await import('../src/regole.js');
 const {updateBall,movePlayer}=await import('../src/fisica.js');
 const {affiancato,braccioVicino,chiudiDirottata,momentoFianco,nonLaRiprende,pallaScoperta,provaFianco}=await import('../src/palla-a-fianco.js');
+const {azzeraGara}=await import('../src/azzera-gara.js');
 const {squadreStat}=await import('../src/statistiche.js');
 const {FIANCO:F}=await import('../src/taratura.js');
 const {GESTO_FIANCO,gestoFianco,posaManoFianco}=await import('../src/grafica/palla-a-fianco-vista.js');
@@ -95,5 +96,8 @@ for(const lato of [1,-1])for(const avanti of [.05,.45])caso(()=>{ const {c,d}=sc
   const palla=[(c.x+F.palla-d.x)/VIS,(c.z-d.z)/VIS],m=presoDa.mano,S=V[lato>0?'sL':'sR'];assert.ok(Math.hypot(m[0]-palla[0],m[2]-palla[1])<.16,'mano sulla palla');
   assert.ok(Math.hypot(m[0]-S[0],m[1]-S[1],m[2]-S[2])<.66,'il braccio ci arriva: '+Math.hypot(m[0]-S[0],m[1]-S[1],m[2]-S[2]));
   assert.equal(gestoFianco(d,d.manoFianco.t+GESTO_FIANCO.durata+.01),null);B.holder=d;assert.equal(posaManoFianco(d,V,T,()=>{}),false); });
+// --- Gara nuova: il cronometro riparte da zero, i tempi di quella prima non restano addosso (chi aveva sbagliato nuotava piano) ---
+caso(()=>{ const {c,d}=scena({braccio:AVANTI});provaFianco(d,c);assert.ok(d.mezzaBracciata>G.time);const s=riuscita({avanti:.05});assert.ok(B.scappata&&B.dirottata&&nonLaRiprende(s.c));
+  G.time=0;azzeraGara();assert.ok(allPlayers.every(p=>!(p.mezzaBracciata>0)&&!p.manoFianco&&!nonLaRiprende(p)));assert.ok(!B.dirottata&&!B.scappata); });
 assert.ok(allPlayers.length>=14&&goalX(teams[0])!==goalX(teams[1]));
 console.log(`OK palla rubata a fianco v1.76: ${casi} casi; nel momento giusto riesce ${Math.round(pari*100)} volte su 100 a pari statistiche, ${Math.round(forte*100)} con un ottimo difensore, ${Math.round(debole*100)} contro chi la protegge bene`);

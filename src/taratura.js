@@ -854,6 +854,6 @@ export const ALLENAMENTO={
   centro:{ secondi:20, palla:[4,5,6], difesa:[2,2,1] },
   // chi porta palla comincia a metà vasca; due difensori inseguono da circa 4 m e chiudono se si perde tempo (v1.76: gli altri non sono in acqua)
   controfuga:{ secondi:12, due:{ att:[[13,-2.6],[12,3.4]], dif:[[6.6,.6]] }, tre:{ att:[[13.2,0],[11.6,-5],[11.6,5]], dif:[[6.8,-1.7],[6.8,1.7]] },
-    insegue:[[17,1.6],[17,-1.6]] },
+    insegue:[[18.6,3.2],[18.6,-3.2]] },
   ultimo:{ secondi:20, punteggio:[9,10] },
 };

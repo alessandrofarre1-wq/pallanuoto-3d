@@ -29,8 +29,10 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | 1 | Centroboa e suo marcatore | fatta nella v1.73 |
 | 2 | Controfuga: due linee, partenza al centro, copertura sul tiro | fatta nella v1.74 |
 | 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | fatta nella v1.75 |
-| 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | da fare |
-| 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle | da fare |
+| 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | fatta nella v1.76 |
+| 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle; centroboa che ruota, si stacca e tira di mezza rotazione | da fare |
+| 6 | Attacco contro pressing, zone e zona a M ([Litvak, 2025](#sezione-6--attaccare-pressing-zone-e-zona-a-m-da-fare)) | da fare |
+| 7 | Uomo in più ([Hart](#sezione-7--uomo-in-più-da-fare)) | da fare |
 
 ## Sezione 1 — Centroboa e marcatore
 
@@ -47,6 +49,16 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | Gli esterni portano la palla dal lato che la boa apre | contava solo per le ali | conta per tutti, ad azione costruita |
 | Marcatore tutto davanti: la palla si mette fra la boa e il portiere e la boa tira di fronte | non c’è | da fare |
 | Rovesciamento sul dorso e tiro al volo quando il marcatore anticipa | non c’è | da fare |
+
+**Il documento completo di Mistrangelo.** Il 23 dicembre Ale ha mandato «Il centroboa», appunti di Claudio Mistrangelo (Rari Nantes Savona, 40 pagine, 2009), convinto che fosse già stato analizzato. È quasi così: il capitolo del manuale FIN è la versione breve dello stesso testo, con le stesse posizioni e le stesse regole della tabella qui sopra, che restano valide. In più il documento completo spiega:
+
+- la posizione si conquista **di fronte**, petto contro petto, e si tiene **di schiena**: nel gioco la lotta è già quasi tutta di schiena, la conquista di fronte non è distinta;
+- chi marca può **far cadere** la boa: lei spinge, lui si sposta di colpo e le passa davanti. La boa risponde ruotando su sé stessa, oppure si stacca sul dorso e tira al volo;
+- prima di ogni tiro di spalle la boa dà un **colpo di blocco** al marcatore, e la spalla d’appoggio resta in pressione mentre il braccio parte;
+- con il marcatore di fianco o saltato, il tiro più frequente non è la sciarpa ma la **mezza rotazione** con la spalla libera a proteggere la palla;
+- se l’espulsione arriva mentre la palla è agli esterni, la boa resta libera: va servita subito.
+
+Entrano nella sezione 5 (gesti). Le parti sull’arbitro sono del 2009: vale il regolamento 2026.
 
 ## Sezione 2 — Controfuga
 
@@ -77,15 +89,30 @@ Misure con `node strumenti/sonda-zone.mjs`: attacchi preparati uguali per ogni d
 | Uomo in meno: raccolti davanti alla porta (fotogrammi di Serbia–Italia 2026, circa 4,5 m) | larghi 6,5 m | larghi 5,6 m: circa 4 con la palla ai 5 metri, 6,3 quando è all’esterno dei 2 metri |
 | Zona a M | come nelle figure e come la vuole Ale (v1.61 e v1.62) | uguale |
 
-## Sezione 4 e 5 — I fondamentali di Majoni
+## Sezione 4 — Palla rubata nuotando a fianco
+
+Con le regole 2026: portare la palla nuotando è «dribbling», senza tenerla in mano (art. 2.18), quindi chi difende la può toccare. Impedire di nuotare a chi la porta resta espulsione (art. 10.1.4.1), e il fallo fatto solo per fermare l’azione è fallo tattico; non lo è se chi difende va davvero sulla palla (art. 10.1.5). Per questo qui conta solo la mano sulla palla: il corpo sull’avversario resta fallo.
+
+| Cosa dice il manuale | Il gioco nella v1.75 | Nella v1.76 |
+|---|---|---|
+| Si nuota «pari bracciata», alla stessa altezza | il contrasto era uguale da ogni parte | la mossa c’è solo alla sua altezza, da una parte o dall’altra; da dietro no |
+| Si entra al momento giusto, fra una bracciata e l’altra | non contava | la palla è scoperta quando il braccio vicino è indietro: poco più di metà del tempo; nel momento sbagliato la mano trova il braccio e si perde mezza bracciata |
+| Dirottamento: braccio teso, si tocca la palla e la si sposta di lato | no | la palla va dalla parte di chi difende e resta libera: bisogna andarla a prendere |
+| Levarpalla: mano sotto, scatto del polso, la palla salta e ricade davanti a chi ruba | no | sì, per chi è un po’ più avanti |
+| Con la destra e con la sinistra | no | sì, con il braccio vicino |
+| È un errore non provarci quando si è a fianco | se restava a fianco più di 0,8 secondi il computer rubava la palla 2 volte su 100 | 7 su 100. Ogni squadra ci prova circa 7 volte in una partita da 16 minuti, tocca la palla 2 volte e quasi sempre la riprende |
+
+Misure con `node strumenti/sonda-fianco.mjs --partite=4`, computer contro computer: le palle rubate in tutto passano da 2,4 a 3,1 a squadra. Non sappiamo quanto spesso riesca davvero: «una volta su due a parità di bravura» è una scelta nostra, da provare con Ale.
+
+## I fondamentali di Majoni
 
 | Fondamentale | Nel gioco |
 |---|---|
 | Testa alta, palla portata fra le braccia e spinta dall’onda | c’è |
 | Bicicletta, scivolamenti avanti, indietro e di lato, frenata, spinta indietro sul dorso | ci sono (la spinta indietro dopo un fallo, v1.28) |
 | Colonnello e schizzo, tiro e passaggio; tocco al volo («tiro all’americana») | ci sono come tiri (v1.34 per il tocco) |
-| Dirottamento: nuotando a fianco si entra con il braccio teso e si sposta la palla | non c’è: il contrasto è uguale da ogni parte |
-| Levarpalla: a fianco, mano sotto la palla per farla saltare via | non c’è |
+| Dirottamento: nuotando a fianco si entra con il braccio teso e si sposta la palla | c’è dalla v1.76 |
+| Levarpalla: a fianco, mano sotto la palla per farla saltare via | c’è dalla v1.76 |
 | Dribbling: tre trazioni di fianco con la palla alta, poi si gira sul dorso e riparte | non c’è |
 | Rovesciata | c’è come tiro di chi è di spalle |
 | Mezza rovesciata e passaggio sul dorso a chi segue | non ci sono come passaggi |
@@ -93,3 +120,24 @@ Misure con `node strumenti/sonda-zone.mjs`: attacchi preparati uguali per ogni d
 | Portiere: tensione, vigile, schizzata, parata a due mani | c’è in gran parte (v1.60 e v1.63) |
 
 Errori che Majoni punisce in allenamento, utili come regole per il computer: servire il compagno marcato invece del libero; aspettare la palla fermi; portarla avanti invece di darla al libero; non provare dirottamento o levarpalla quando si è a fianco; andare in fuga o entrare sotto porta senza guardare la palla. Le prime tre si misurano nella sezione 2, la quarta nella 4.
+
+## Sezione 6 — Attaccare pressing, zone e zona a M (da fare)
+
+Dal documento di Dustin Litvak per gli allenatori universitari americani (marzo 2025), mandato da Ale il 23 dicembre. A parole nostre. Nelle sue figure l’1 è disegnato a sinistra di chi attacca: prima di usarle va controllato il verso rispetto ai nostri numeri. Vale comunque il principio: entra chi sta dalla parte opposta a chi si è abbassato.
+
+- **Contro il pressing**: ci si smarca prima di metà campo; attacco largo e in equilibrio; il centroboa tiene i 2 metri. Gli esterni si liberano a tempo e guardandosi, per portare la palla da un lato all’altro; lo scopo è servire il centroboa dall’ala. Se non ci si libera, si entra.
+- **Contro le zone**: palla alta e minaccia di tiro a ogni ricezione. Entra chi è dal lato opposto a chi si abbassa: per segnare, per spostare un difensore, o almeno per tenerlo occupato; se non è libero esce subito. Il centroboa si tira indietro contro la zona, così chi copre ha più acqua da difendere. L’altra ala resta larga e bassa. Si gioca fino in fondo ai 28 secondi: molte difese escono in fretta alla fine.
+- **Contro la zona a M**: un’ala passa dall’altra parte e si guarda se il suo difensore la segue; il 2 o il 4 entra e si resta con due uomini davanti alla porta, cercando il compagno libero nei due triangoli; si sposta la difesa da una parte e si apre l’altra. Non tirare presto dal 3: finire da vicino, con qualcuno pronto a coprire.
+- **Contro le zone a trappola** (lasciano la palla da una parte e chiudono lì): si porta la palla presto dove vogliono, poi si rovescia subito il lato, con movimento immediato dall’altra parte.
+
+## Sezione 7 — Uomo in più (da fare)
+
+Da David Hart, «Power up your power play», mandato da Ale il 23 dicembre. È di qualche anno fa e parla di 20 secondi: vale il regolamento 2026, 18 secondi. Nel gioco si trasforma il 43-45% delle superiorità, nella realtà il 52%.
+
+- **Chi ha la palla si muove subito**, avanti, di lato o indietro: costringe il difensore a lasciare il suo posto e apre linee che la sola finta non apre.
+- **Minaccia sempre il tiro**: guarda porta e portiere appena riceve, prima di passare.
+- **Gli altri cinque cercano acqua libera insieme**: i due pali si spostano al nuovo centro del triangolo di difensori che li circonda.
+- **Passaggio preciso**, già pronto per il tiro; **inganno**: non guardare chi riceve.
+- **Tiro basso**, vicino al corpo e sotto le braccia del muro; dalle ali anche a rimbalzo.
+- I pali a 3 metri invece che a 2 tengono i difensori lontani dalla porta. Si può partire in 3-3 e passare al 4-2 quando il 3 ha la palla.
+- **Dove cercare il gol**: dalla parte dove si è tre contro due. Se il difensore in mezzo segue sempre la palla, tre passaggi veloci (4-1-palo lontano) lo trovano dalla parte sbagliata.

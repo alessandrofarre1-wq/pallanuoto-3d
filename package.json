@@ -192,6 +192,7 @@
     "manuale-controfuga": "node tests/controfuga-v174.mjs",
     "manuale-zone": "node tests/zone-v175.mjs",
     "manuale-fianco": "node tests/palla-a-fianco-v176.mjs",
+    "gara-nuova": "node tests/gara-nuova-v176.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
