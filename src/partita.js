@@ -15,7 +15,7 @@ import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFin
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, contropiedeAperto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { affiancato, pallaScoperta } from './palla-a-fianco.js';
 import { aggiornaPallaRimessa, rimessaDallaPanchina, scegliBattitoreLaterale } from './rimessa-laterale.js';
-import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla } from './restituzione-controfallo.js';
+import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla, liberaLaStrada } from './restituzione-controfallo.js';
 import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
 import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
@@ -92,7 +92,7 @@ function aggiornaRimessaLaterale(r,dt){
       movePlayer(p,0,0,false,dt);continue;
     }
     if(p===r.battitore||controfallo&&guidatoDallaRestituzione(r,p))continue;
-    const lascia=controfallo&&!manuale(p)?lasciaLaPalla(r,p,ball):null;
+    const lascia=controfallo&&!manuale(p)?lasciaLaPalla(r,p,ball)||liberaLaStrada(r,p):null;
     if(lascia){muoviVerso(p,lascia,dt);continue;}
     if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}

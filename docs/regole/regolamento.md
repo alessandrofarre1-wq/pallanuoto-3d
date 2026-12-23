@@ -68,4 +68,4 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## Ripresa dopo il fallo in attacco: nessun blocco (v1.73)
 
-Mentre il battitore va a prendere la palla in acqua, chi le sta entro 1,1 m gli fa posto, compagni e avversari (`lasciaLaPalla` in `restituzione-controfallo.js`). Dopo 4 s la raccoglie anche da più lontano, 25 cm in più ogni secondo. Prima tre corpi intorno alla palla potevano lasciare il gioco fermo per sempre. Prova `npm run manuale-boa`.
+Mentre il battitore va a prendere la palla in acqua, chi le sta entro 1,1 m gli fa posto, compagni e avversari (`lasciaLaPalla` in `restituzione-controfallo.js`). Dopo 4 s la raccoglie anche da più lontano, 25 cm in più ogni secondo. Prima tre corpi intorno alla palla potevano lasciare il gioco fermo per sempre. Prova `npm run manuale-boa`. Presa la palla, chi si trova sulla strada fra lui e il punto del fallo si sposta di lato (`liberaLaStrada`, v1.76); se per 2 s non avanza può battere un po' più avanti.
