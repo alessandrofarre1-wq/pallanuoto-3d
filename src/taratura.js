@@ -123,14 +123,28 @@ export const SPECIALI=Object.freeze({ colonnello:0.6, schizzo:0.35, qualita:70, 
 // occasione, ogni secondo con probabilità «computer». Non è detto che sia gol: precisione, distanza e rientro del portiere decidono.
 // La palombella è un gesto di misura (tiri.js doShoot): errore di lato × «errore», in lunghezza × «errore» con il fattore «erroreAlto» al
 // posto di 0,35 del tiro teso; la Precisione del tiratore lo riduce come per gli altri tiri.
-export const PALOMBELLA=Object.freeze({ area:6, max:10, angolo:0.6, libero:1.6, durata:1.2, pausa:2, portiereFuori:1.3, fuoriLato:2.2, computer:1.4,
+// v1.60: portiereFuori 1,3 → 1,5 m. Al centro il portiere ora sta normalmente fino a 1,15 m dalla linea (prima 0,7): non è «fuori».
+export const PALOMBELLA=Object.freeze({ area:6, max:10, angolo:0.6, libero:1.6, durata:1.2, pausa:2, portiereFuori:1.5, fuoriLato:2.2, computer:1.4,
   errore:1.5, erroreAlto:1.2 });
 // USCITA DEL PORTIERE (v0.88): quando chi porta palla è libero verso la porta (nessun difensore di movimento alla sua altezza o più
 // avanti, fino a «dietro» m indietro, entro «corridoio» m dalla linea palla-porta: controfuga, entrata, difensore battuto che insegue)
 // ed è entro «da» m dalla porta, il portiere esce dai pali verso la palla per chiudere l'angolo: base + extra × Uscita (statistica del
 // portiere da 40 a 99, prima mai usata) metri dalla linea di porta, mai più vicino di «distanza» m a chi porta palla. Prima restava
 // sempre a 0,7 m dalla linea.
-export const USCITA_PORTIERE=Object.freeze({ da:9, base:1.0, extra:1.4, distanza:1.6, corridoio:2, dietro:0.5 });
+// v1.60: «tieni» = secondi per cui l'uscita continua se un difensore entra per un attimo nel corridoio (prima usciva e rientrava);
+// «piena» = distanza dell'attaccante a cui il portiere è fuori del tutto: fra «da» e «piena» avanza un po' alla volta.
+export const USCITA_PORTIERE=Object.freeze({ da:9, base:1.0, extra:1.4, distanza:1.6, corridoio:2, dietro:0.5, tieni:0.6, piena:5.5 });
+// PORTIERE FELINO (v1.60, Ale: «esce dai pali e poi torna indietro a nuoto … ha dei movimenti che sono puro riflesso, lui sì che può
+// essere scattoso, quasi come un gatto»). Riferimento: fotogrammi di Serbia–Italia 2026 (docs/riferimenti/).
+// - posto: metri dalla linea con la palla all'ala e con la palla al centro (fotogrammi: 0,4 e 0,9-1,4; prima sempre 0,7);
+//   uomoInMeno = al centro con un compagno espulso: più vicino ai pali, la palla cambia fascia in fretta (fotogrammi: 0,8);
+//   «angolo» = profondità della palla / distanza dalla porta a cui comincia e finisce il passaggio dall'uno all'altro; con la palla
+//   vicina resta più indietro: al massimo «vicino» volte la distanza oltre il primo metro;
+// - porta: entro questi metri dalla linea si muove sempre in verticale guardando la palla, mai a nuoto;
+// - spinta e frena: accelerazione di gambe in m/s² quando si piazza e quando parte il tiro; tuffo = velocità di lato
+//   in m/s con Riflessi 40 e quanto si aggiunge a 99 (prima 1,6 + 2,2). Stime di gioco, non misure.
+export const PORTIERE_FELINO=Object.freeze({ posto:[0.4,1.15], uomoInMeno:0.8, angolo:[0.3,0.75], vicino:0.35, porta:3.4, lato:3.2,
+  spinta:9, frena:9, spintaTuffo:60, frenaTuffo:40, tuffo:[2,2.4] });
 // PAZIENZA in parità: secondi di possesso (su 28) prima di cominciare a cercare il tiro anche senza occasioni, e secondi per
 // arrivare alla piena voglia di tirare. v0.64: [24, 3] → [25, 2,5].
 export const PAZIENZA=[25,2.5];
@@ -422,7 +436,8 @@ export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
 // (Mondiali 2025). v0.60: 0,2 → 0,3 (prima il gioco era al 32-40%). v0.65: 0,3 → 0,38 (sonda della superiorità: sui tiri nello
 // specchio con l'uomo in più il portiere ne parava il 47%; provato anche 0,46, ma il portiere parava solo l'11% dei tiri).
-export const PARATA_SUP=0.38;
+// v1.60: 0,38 → 0,62 con il portiere felino, che senza ritocco faceva scendere le superiorità trasformate dal 41% al 29%.
+export const PARATA_SUP=0.62;
 // STATISTICHE IN PARTITA (v0.89, riequilibrio; Ale: «una volta fatto queste modifiche puoi anche riequilibrare le partite»): gli effetti
 // continui delle voci SENZA un effetto minimo nella specifica di Ale (v0.16) usano la statistica pesata attorno a «riferimento»:
 // riferimento + (statistica − riferimento) × peso. Sono Riflessi, Posizione e Uscita del portiere, Difesa, Passaggio, Forza,
@@ -581,7 +596,8 @@ export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisi
   attesa:[0.9,2.4], ritmo:0.14, lettura:0.3, cambioLato:0.85,
   angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
   sopraZ:0.25, sopraY:[0.72,0.84],
-  tenuta:0.25, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
+  // v1.60: tenuta 0,25 → 0,34. Il tuffo arriva 0,09 s prima (PARATA_PORTIERE), la ricaduta resta allo stesso istante.
+  tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
@@ -653,11 +669,29 @@ export const REALE=/*#__PURE__*/Object.freeze([
 // Calibrazione di gioco: reazione e velocità limitano il tuffo, non garantiscono
 // l'arrivo sulla palla. La palla ha raggio regolamentare in fisica-palla/parametri.
 export const PARATA_PORTIERE = {
-  reazioneMin: 0.08,
-  reazioneRiflessi: 0.10,
+  // v1.60: 0,08 + 0,10 → 0,05 + 0,08; salita = secondi per uscire dall'acqua (prima 0,22),
+  // quotaBusto = quanto esce: fino ai fianchi, come nei fotogrammi di Serbia–Italia 2026 (prima 0,34).
+  reazioneMin: 0.05,
+  reazioneRiflessi: 0.08,
+  salita: 0.18,
+  quotaBusto: 0.44,
+  inclinazione: 0.8,      // quanto il corpo si butta dal lato della palla (prima 0,55)
   reazioneStanchezza: 0.03,
-  velocitaMano: 7,
+  // v1.60 (Ale: «puro riflesso»): 7 → 8,5 m/s, con una partenza subito rapida (parata-portiere.js scatto).
+  velocitaMano: 8.5,
   durataMinima: 0.05,
+  // v1.60 (Ale: «quando parte il tiro lascia scoperta la porta»): chi legge tardi si tuffa dalla parte giusta, ma parte dopo
+  // «ritardoLettura» s (quando la palla passa è al massimo a «fattoTardi» del gesto) e allunga il braccio per «arrivoTardi» della strada;
+  // l'esitazione cresce da «addosso» m di lato in poi. Dal lato sbagliato (arrivo 0,45) va solo chi è stato
+  // ingannato: finta riuscita, rigore, o portiere che si spostava dall'altra parte a più di «contropiede» m/s.
+  ritardoLettura: 0.09,
+  fattoTardi: 0.05,
+  addosso: [0.25,0.6],
+  arrivoTardi: 0.8,
+  arrivoIngannato: 0.45,
+  contropiede: 0.8,
+  // Dopo un gol o un tiro fuori il tuffo si completa per questi secondi, poi il recupero.
+  slancio: 0.14,
   presaLenta: 0.5,
   presaVeloce: 0.04,
   velocitaLenta: 10,
@@ -670,6 +704,13 @@ export const PARATA_PORTIERE = {
   // Prima0,41 assegnava direttamente la parata. Ora è solo la lettura giusta:
   // servono anche reazione, portata e impatto. Con0,41:210/240rigori in gol.
   letturaRigore: 0.7,
+  // v1.60: presa a due mani se la seconda mano è entro 1,2 cm dalla palla. Il portiere ora guarda sempre la palla, i palmi non sono mai
+  // perfettamente alla pari (prima serviva il contatto nello stesso istante).
+  secondaMano: 0.012,
+  // v1.60: chi abbocca a una finta alza le braccia di scatto («su» s), le tiene alte fino a «tiene» e a «fino» è di nuovo basso.
+  abbocca:Object.freeze({ su:0.1, tiene:0.5, fino:0.75 }),
+  // v1.60: 1,07 → 1,02. Il portiere copre meglio la porta anche quando legge tardi, quindi legge bene un po' meno spesso.
+  letturaBase: 1.02,
 };
 
 // v1.06, LETTURA DEL PORTIERE — ipotesi progettuale, non misura scientifica.

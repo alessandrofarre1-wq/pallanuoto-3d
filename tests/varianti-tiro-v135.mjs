@@ -40,12 +40,14 @@ for(const dir of [-1,1]){
     assert.equal(finestraControtempo(g,4,origine,gx,lato,true,20),null);
     delete g.saltoFinta;
 
-    const mira=miraSottoBraccio(g,origine,gx,.85*lato,20,true);
+    const mira=miraSottoBraccio(g,origine,gx,.85*lato,20,true,1);
     assert(mira && mira.ay>P.raggioUrti && mira.ay<.36 && Math.sign(mira.az)===lato);
-    assert.equal(miraSottoBraccio(g,origine,gx,1.35*lato,20,true),null,'non ruba la quadrella scelta');
-    assert.equal(miraSottoBraccio({...g,x:10*dir},origine,gx,.85*lato,20,true),null,'una porta troppo lontana dietro il portiere non offre un corridoio sopra l’acqua');
+    // v1.60: il portiere aspetta a mani basse; il varco c'è solo quando ha le braccia alte perché ha abboccato a una finta.
+    assert.equal(miraSottoBraccio(g,origine,gx,.85*lato,20,true),null,'mani basse: niente varco');
+    assert.equal(miraSottoBraccio(g,origine,gx,1.35*lato,20,true,1),null,'non ruba la quadrella scelta');
+    assert.equal(miraSottoBraccio({...g,x:10*dir},origine,gx,.85*lato,20,true,1),null,'una porta troppo lontana dietro il portiere non offre un corridoio sopra l’acqua');
 
-    const t=creaAttesaPortiere(g,{},{time:5});
+    const t=creaAttesaPortiere(g,{},{time:5,alte:1});
     t.revisione=9;
     const h=t.sfere[lato===dir?25:24].centro;
     const z=h[2]*.978;
@@ -68,9 +70,9 @@ for(const dir of [-1,1]){
 // dalla linea d'acqua al traguardo. Il limite cambia con la quota di rilascio.
 const gk={x:11.8,z:.0025,fx:-1,fz:.001,oriz:0};
 const origine={x:8.277,y:.882,z:.197};
-const sotto=miraSottoBraccio(gk,origine,12.5,.744,18.27,true);
+const sotto=miraSottoBraccio(gk,origine,12.5,.744,18.27,true,1);
 assert(sotto && sotto.ay>P.raggioUrti+.01 && sotto.ay<.135 && sotto.az>.71 && sotto.az<.74);
-assert.equal(miraSottoBraccio(gk,{...origine,y:1.04},12.5,.744,18.27,true),null);
+assert.equal(miraSottoBraccio(gk,{...origine,y:1.04},12.5,.744,18.27,true,1),null);
 // Parata alta davvero eseguita: resta una luce tra busto e gomito. Qui
 // l'avambraccio è più esterno e non giustificherebbe da solo la conferma.
 for(const dir of [-1,1])for(const lato of [-1,1]){
@@ -82,17 +84,18 @@ for(const dir of [-1,1])for(const lato of [-1,1]){
     avanzaTentativoPortiere(t,g,palla,time);
   }
   g.tentativoPortiere=t;
-  const mira=miraSottoBraccio(g,{x:6*dir,y:.8,z:0},12.5*dir,.7*lato,23,true);
-  assert(mira && Math.abs(mira.az-.7*lato)<.035,'mira sotto il gomito raggiungibile');
-  const da=[g.x-dir*.55,.18,.60*lato],a=[g.x+dir*.2,.18,.60*lato];
+  // v1.60: il corpo si butta di più dal lato della palla, il gomito e il varco sono 12 cm più in fuori (0,70 → 0,82).
+  const mira=miraSottoBraccio(g,{x:6*dir,y:.8,z:0},12.5*dir,.8*lato,23,true);
+  assert(mira && Math.abs(mira.az-.82*lato)<.035,'mira sotto il gomito raggiungibile');
+  const da=[g.x-dir*.55,.18,.72*lato],a=[g.x+dir*.2,.18,.72*lato];
   assert.equal(contattoPortiere(da,a,P.raggioUrti,t.sferePrima,t.sfere),null,'nessun urto con la sagoma intera');
   assert(passaSottoBraccio(da,a,t));
   const [inizio,fine]=lato===dir?[13,25]:[8,24];
-  assert([t.sferePrima,t.sfere].every(sfere=>Math.abs(sfere[inizio].centro[2])>.60 && Math.abs(sfere[fine].centro[2])>.60));
+  assert([t.sferePrima,t.sfere].every(sfere=>Math.abs(sfere[inizio].centro[2])>.72 && Math.abs(sfere[fine].centro[2])>.72));
 }
 // Il centro del polso supera tardi la traiettoria, ma il bordo del palmo
 // passa sopra il pallone a 1,44 cm in pianta (mano di raggio 6,45 cm).
-const mobile=creaAttesaPortiere({x:0,z:0,fx:-1,fz:0},{},{time:0});
+const mobile=creaAttesaPortiere({x:0,z:0,fx:-1,fz:0},{},{time:0,alte:1});
 mobile.sfere[8].centro=[-.06307,.213762,-.56292];
 mobile.sfere[24].centro=[-.13313,.506,-.56798];
 assert(passaSottoBraccio([-.35,.21455,-.62563],[-.10822,.21455,-.58304],mobile));
@@ -107,7 +110,7 @@ assert(!passaSottoBraccio([-.35,.12185353,-.54451330],[-.03735389,.12185353,-.57
 const posPrima=[[12.125301,.233055,.016902],[12.131482,.314818,.336553],[12.049891,.607055,.435047]];
 const posDopo=[[12.137197,.252405,-.053500],[12.183182,.334167,.262886],[12.114507,.626405,.370784]];
 for(const lato of [-1,1]){
-  const ripresa=creaAttesaPortiere({x:12,z:0,fx:-1,fz:0},{},{time:0});
+  const ripresa=creaAttesaPortiere({x:12,z:0,fx:-1,fz:0},{},{time:0,alte:1});
   const specchia=([x,y,z])=>[x,y,z*lato];
   for(const [j,i] of (lato>0?[9,13,25]:[4,8,24]).entries()){
     ripresa.sferePrima[i].centro=specchia(posPrima[j]);
@@ -121,7 +124,7 @@ for(const lato of [-1,1]){
 }
 for(const dir of [-1,1]){
   for(const [x,primaDellaLinea] of [[12.38,true],[12.85,false]]){
-    const t=creaAttesaPortiere({x:x*dir,z:0,fx:-dir,fz:0},{},{time:0});
+    const t=creaAttesaPortiere({x:x*dir,z:0,fx:-dir,fz:0},{},{time:0,alte:1});
     t.revisione=4;
     const da=[12.0*dir,.17,.60], a=[12.90*dir,.17,.60];
     assert(passaSottoBraccio(da,a,t),'il passo intero attraversa sempre l’arto');

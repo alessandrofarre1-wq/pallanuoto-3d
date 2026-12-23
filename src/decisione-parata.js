@@ -14,7 +14,7 @@ export function probabilitaTentativo(o){
   const portata=(.5+.8*R)*fresco+.7*tempo+Math.max(0,d-7.5)*.3;
   if(lontano>=portata||o.yPalla>=1.9)return 0;
   const vicino=clamp((.26-o.tempoVolo)/.26,0,1)*.42;
-  let prob=(1.07-.30*o.forza*(1.25-.5*R)-lontano*(.7-.3*R)-(o.lob?.2:0)-o.finta-
+  let prob=(P.letturaBase-.30*o.forza*(1.25-.5*R)-lontano*(.7-.3*R)-(o.lob?.2:0)-o.finta-
     (o.schizzo?.12:0)-o.sorpresa-vicino+facile)*fresco*o.difficolta*(o.rigore?P.letturaRigore:1);
   if(!o.rigore){
     const contrario=Math.abs(o.vzPrima)>.3&&Math.sign(o.zPalla-o.zPrima)!==Math.sign(o.vzPrima);

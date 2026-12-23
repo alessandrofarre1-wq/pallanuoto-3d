@@ -181,6 +181,8 @@ function installa({foto,riserva}){
         p.act.testRicaduta=true;
         gk.saltoFinta=game.time + p.act.wind+p.act.frusta-p.act.t-.42;
       }
+      // v1.60: il varco sotto il braccio c'è solo se il portiere ha abboccato a una finta e ha ancora le braccia alte.
+      if(attesa.abbocca&&!lancio)gk.abboccaT=game.time-.2;
       const posa=p.act;
       if(attesa.semeVolo!==undefined&&!semeVolo&&posa&&posa.kind!=='fake'&&!posa.done&&
         posa.t+(posa.passo||1)/60>=posa.wind+posa.frusta){
@@ -280,14 +282,14 @@ try{
   // Le esultanze includono due cambi reali; la seconda partita isola gli attaccanti e i portieri di partenza.
   if(!solo)await partitaNuova();
   if(solo!=='gol')for(const s of [
-    {nome:'sotto-mano-gol',d:5.7,lato:-.7,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio'},
-    {nome:'sotto-braccio-gol',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio'},
-    {nome:'gol-fuori-dal-braccio',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:23508,caricata:true,variante:'sottoBraccio'},
-    {nome:'sotto-braccio-cpu',d:5.5,indice:1,cpu:true,coperto:true,latoCopertura:-.92,pali:true,seme:4654,semeCpu:525,variante:'sottoBraccio'},
-    {nome:'sotto-braccio-respinto',d:5.8,indice:0,leva:.55,coperto:true,pali:true,seme:179,variante:'sottoBraccio'},
+    {nome:'sotto-mano-gol',d:5.7,lato:-.7,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio',abbocca:true},
+    {nome:'sotto-braccio-gol',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio',abbocca:true},
+    {nome:'gol-fuori-dal-braccio',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:23508,caricata:true,variante:'sottoBraccio',abbocca:true},
+    {nome:'sotto-braccio-cpu',d:5.5,indice:1,cpu:true,coperto:true,latoCopertura:-.92,pali:true,seme:4654,semeCpu:560,variante:'sottoBraccio',abbocca:true},
+    {nome:'sotto-braccio-respinto',d:5.8,indice:0,leva:.55,coperto:true,pali:true,seme:179,variante:'sottoBraccio',abbocca:true},
     {nome:'tiro-ordinario',d:8,indice:0,variante:null},
     {nome:'fuori-ritmo',d:7.8,indice:0,ritmo:true,leva:.70,variante:'controtempoRitmo'},
-    {nome:'lato-lasciato',d:5.7,indice:1,cpu:true,portiereZ:-.95,coperto:true,semeCpu:1111,variante:'controtempoLato'},
+    {nome:'lato-lasciato',d:5.7,indice:1,cpu:true,portiereZ:-.5,coperto:true,semeCpu:1111,variante:'controtempoLato'},
     {nome:'ricaduta',d:6.4,indice:0,leva:.70,ricaduta:true,coperto:true,variante:'controtempoRicaduta'},
     {nome:'cpu-fuori-ritmo',d:7.8,indice:1,cpu:true,ritmo:true,semeCpu:109,variante:'controtempoRitmo'},
     {nome:'palo-ancora-coperto',d:5.7,indice:1,cpu:true,portiereZ:-1.35,coperto:true,semeCpu:1111,variante:null},

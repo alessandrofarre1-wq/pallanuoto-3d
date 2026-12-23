@@ -5,6 +5,9 @@ import { PARATA_PORTIERE as P, pesata } from './taratura.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>{const q=clamp(x,0,1);return q*q*(3-2*q);};
+// v1.60: spinta e arrivo brevi, in mezzo velocità piena. La punta è 1,25 volte la media (con «ease» era 1,5): stessa mano, prima sulla palla.
+const scatto=x=>{const q=clamp(x,0,1),a=.15,b=.25,v=1/(1-(a+b)/2);
+  return q<a?v*q*q/(2*a):q<1-b?v*(q-a/2):1-v*(1-q)*(1-q)/(2*b);};
 const GIUNTI=['hip','chest','head','sR','sL','eR','eL','hR','hL'];
 const TORACE=[.25,.65,1];
 const OSSA_BRACCIA=[['sR','eR'],['sL','eL'],['eR','hR'],['eL','hL']];
@@ -38,6 +41,12 @@ function orientamento(gk){
   const n=Math.hypot(gk.fx||0,gk.fz||0);
   return n>1e-9?[gk.fx/n,gk.fz/n]:[-(gk.team?.dir||1),0];
 }
+// v1.60: di solito aspetta con le mani basse. Chi abbocca a una finta scatta su con le braccia alte e poi torna basso (P.abbocca,
+// da gk.abboccaT in regole.js doFake): è il momento in cui si può tirare sotto il braccio (varianti-tiro.js). 0 = basse, 1 = alte.
+export function bracciaAbboccate(gk,ora){
+  const u=ora-(gk.abboccaT??-9),A=P.abbocca;
+  return u<0||u>=A.fino?0:ease(u/A.su)*(1-ease((u-A.tiene)/(A.fino-A.tiene)));
+}
 // Il portiere può abbassare e aprire i palmi solo quando è già uscito davvero
 // dai pali, davanti a un portatore vicino. Non contiene informazioni sul tiro.
 export function aperturaUscitaPortiere(gk,portatore){
@@ -70,6 +79,7 @@ function aggiornaSagoma(t,gk){
   }
   mondo(S[24].centro,J.hR,gk,c,s);mondo(S[25].centro,J.hL,gk,c,s);
 }
+const durataGesto=t=>t.durataBraccio*(t.riuscita?1:1.2);
 function disegnaTentativo(t,gk,B){
   const tempo=Math.max(0,(B.flightT||0)-t.voloInizio),n=Math.hypot(gk.fx||0,gk.fz||0);
   const c=n>1e-9?gk.fx/n:-(gk.team?.dir||1),s=n>1e-9?gk.fz/n:0;t.fx=c;t.fz=s;
@@ -84,21 +94,23 @@ function disegnaTentativo(t,gk,B){
   // v1.28 (Ale: «sulla palomba il portiere si sposta completamente dalla traiettoria, ma non deve essere così»): la palombella si
   // vede salire, non c'è un lato da indovinare. Chi non ci arriva torna verso la palla e allunga il braccio, ma resta corto
   // (lo stesso arrivo ridotto del tentativo sbagliato); prima andava dal lato opposto come su un tiro letto male.
+  // v1.60 (Ale: «quando parte il tiro lascia scoperta la porta»): dal lato opposto va solo chi è stato ingannato. Chi legge tardi si
+  // butta dalla parte della palla, ma parte dopo e non ci arriva.
   if(!t.riuscita&&!t.bersaglioLetto){
-    const lato=t.lob?0:-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c;
+    const lato=t.lob||!t.ingannato?0:-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c;
     t.bersaglioLetto=[t.bersaglio[0]+2*lato*s,t.bersaglio[1],t.bersaglio[2]-2*lato*c];
   }
   const bersaglio=t.riuscita?t.bersaglio:t.bersaglioLetto;
   const dx=bersaglio[0]-gk.x,dz=bersaglio[2]-gk.z;
   const lz=clamp((-dx*s+dz*c)/VIS,-1.25/VIS,1.25/VIS),ly=clamp(bersaglio[1],.12,1.5)/VIS;
   // Anche una risposta fortunata richiede un tempo fisico per muovere il braccio.
-  const durata=t.durataBraccio*(t.riuscita?1:1.2);
-  const q=ease((tempo-t.reazione)/durata),arrivo=q*(t.riuscita?1:.45);
+  const durata=durataGesto(t);
+  const q=scatto((tempo-t.reazione)/durata),arrivo=q*(t.riuscita?1:t.ingannato||t.lob?P.arrivoIngannato:P.arrivoTardi);
   const alto=t.gesto==='sopraTesta'||t.gesto==='alto',basso=t.gesto==='basso'||t.gesto==='uscitaBassa';
-  const salita=ease((tempo-t.reazione*.4)/.22);
-  const quotaBusto=t.ricaduta?.16:.34;
+  const salita=ease((tempo-t.reazione*.4)/P.salita);
+  const quotaBusto=t.quotaBusto;
   const lift=t.liftInizio+(quotaBusto-t.liftInizio)*salita+(alto?.055:basso?-.105:0)*arrivo;
-  const lean=t.leanInizio*(1-ease(tempo/.18))+clamp(lz/.7,-1,1)*arrivo*.55,J=t.giunti;
+  const lean=t.leanInizio*(1-ease(tempo/.18))+clamp(lz/.7,-1,1)*arrivo*P.inclinazione,J=t.giunti;
   t.progresso=arrivo;t.lift=lift;t.lean=lean;
   punto(J.hip,-.06,Math.max(-.22/VIS,-.6+lift),lean*.05);
   punto(J.chest,.02,-.06+lift,lean*.38);punto(J.head,.05,.16+lift,lean*.44);
@@ -134,7 +146,7 @@ function limitaVelocita(t,gk,B){
   for(let giro=0;giro<4;giro++){
     // Dopo questi raccordi le mani sono ferme: includere mezzo secondo anche
     // per un gesto breve diluiva i picchi dell'IK in corde di oltre 5 ms.
-    const fine=Math.max(.18,t.reazione*.4+.22,t.reazione+t.durataBraccio*(t.riuscita?1:1.2)),dt=fine/96;
+    const fine=Math.max(.18,t.reazione*.4+P.salita,t.reazione+durataGesto(t)),dt=fine/96;
     prova.flightT=t.voloInizio;disegnaTentativo(t,gk,prova);
     const r=t.sfere[24].centro.slice(),l=t.sfere[25].centro.slice(),picchi=[];let massimo=0;
     for(let i=1;i<=96;i++){
@@ -180,14 +192,14 @@ export function stimaArrivoPortiere(gk,B,fronte=.35){
 }
 // In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
 // non la palla viva con velocità e destinazione note al simulatore.
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false}){
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true}){
   let {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
     time>=precedente.time&&time-precedente.time<=.5;
   const [c,s]=orientamento(gk),apertura=valido?precedente.aperturaUscita||0:0;
   const velocitaFrontale=(B.vx||0)*c+(B.vz||0)*s;
-  const passo=clamp((residuo-.095)*2.1,0,.68)*apertura;
+  const passo=clamp((residuo-.07)*2.5,0,.8)*apertura;
   const anticipata=apertura>.2&&velocitaFrontale<-.5?stimaArrivoPortiere(gk,B,.52+passo):null;
   // La discesa effettivamente vista basta per attaccare la palla prima del
   // contatto con l'acqua. Non distinguiamo uno schizzo programmato da un tiro basso.
@@ -198,18 +210,22 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   const laterale=-(bersaglio[0]-gk.x)*s+(bersaglio[2]-gk.z)*c,distLato=Math.abs(laterale);
   const gesto=ricaduta?'ricaduta':uscita?'uscitaBassa':bersaglio[1]>.59&&distLato<.30?'sopraTesta':
     bersaglio[1]>.55?'alto':bersaglio[1]<.30?'basso':'laterale';
-  const latoMano=distLato<.035?(gk.mano==='S'?-1:1):Math.sign(laterale)*(successo||lob?1:-1);
+  // v1.60: sulla palla addosso anche chi è stato ingannato resta davanti alla palla, non si toglie dalla porta.
+  ingannato=ingannato&&distLato>P.addosso[1];
+  const latoMano=distLato<.035?(gk.mano==='S'?-1:1):Math.sign(laterale)*(successo||lob||!ingannato?1:-1);
   const velocitaLaterale=-(gk.vx||0)*s+(gk.vz||0)*c;
   const stabile=Math.abs(velocitaLaterale)<.95&&ritardoFinta<.055&&stamina>.40;
   const dueMani=!ricaduta&&consentiDueMani&&successo&&!uscita&&distLato<.49&&stabile&&residuo>.15&&caso/probabilita<.46;
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,tempoVolo:Math.max(0,B.flightT||0),
-    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,
+    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,ingannato:!!ingannato,
     gesto,latoMano,dueMani,ricaduta,passoUscita:uscita?passo:0,aperturaUscita:apertura,xUscita:valido?precedente.xUscita:gk.x,
     arrivoStimato:Math.max(0,B.flightT||0)+residuo,
     // L'acquisizione visiva fa già parte della risposta: il tiro libero non
     // paga una seconda reazione dopo il campione iniziale a60Hz.
     reazione:Math.max(0,P.reazioneMin+P.reazioneRiflessi*(1-rif)+P.reazioneStanchezza*(1-stamina)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita)),
     durataBraccio:P.durataMinima,
+    // Sopra la testa si sale quanto serve: la palla va presa con le mani, non con il viso. Da vicino manca il tempo e il corpo fa muro.
+    quotaBusto:ricaduta?.16:gesto==='sopraTesta'&&residuo>.28?clamp((bersaglio[1]-.36)/VIS-.16,.2,P.quotaBusto+.04):P.quotaBusto,
     liftInizio:valido?precedente.lift:.18,leanInizio:valido?precedente.lean:0,
     giuntiInizio:valido?copiaGiunti(precedente.giunti):null,
     bersaglio,
@@ -222,7 +238,13 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   const mani=[t.giunti.hR.slice(),t.giunti.hL.slice()],riuscita=t.riuscita;
   t.riuscita=true;disegnaTentativo(t,gk,{...B,flightT:t.voloInizio+10});
   const strada=Math.max(...['hR','hL'].map((k,i)=>Math.hypot(...t.giunti[k].map((v,j)=>v-mani[i][j]))))*VIS;
-  t.durataBraccio=Math.max(P.durataMinima,1.5*strada/P.velocitaMano);t.riuscita=riuscita;
+  t.durataBraccio=Math.max(P.durataMinima,1.25*strada/P.velocitaMano);t.riuscita=riuscita;
+  // Chi legge tardi esita: quando la palla passa ha fatto al massimo «fattoTardi» del gesto, anche su un tiro lento.
+  // Sulla palla addosso non c'è un lato da leggere: resta il riflesso.
+  if(!riuscita&&!t.lob&&!t.ingannato){
+    const esita=clamp((distLato-P.addosso[0])/(P.addosso[1]-P.addosso[0]),0,1);
+    t.reazione+=esita*Math.max(P.ritardoLettura,residuo-P.fattoTardi*durataGesto(t)-t.reazione);
+  }
   limitaVelocita(t,gk,B);
   disegnaTentativo(t,gk,B);copiaSfere(t.sfere,t.sferePrima);return t;
 }
@@ -231,7 +253,7 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
 // fisico, ma non sceglie un lato. L'attesa non passa dalla scansione del gesto
 // con reazione infinita e tutti i suoi punti rimangono numeri finiti.
 // basse (v1.18, rigore arcade): portiere in attesa con le mani basse sull'acqua, più giù nell'acqua, pronto a spingersi di lato.
-export function creaAttesaPortiere(gk,B,{time,precedente=null,basse=false,portatore=null}){
+export function creaAttesaPortiere(gk,B,{time,precedente=null,basse=false,portatore=null,alte=0}){
   const [c,s]=orientamento(gk);
   const valido=!basse&&precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda;
   const apertura=basse?0:valido?precedente.aperturaUscita||0:aperturaUscitaPortiere(gk,portatore);
@@ -244,28 +266,39 @@ export function creaAttesaPortiere(gk,B,{time,precedente=null,basse=false,portat
     }
     braccio(J.sR,J.hR,J.eR,1);braccio(J.sL,J.hL,J.eL,-1);
   } else if(!valido){
-    punto(J.hip,-.06,Math.max(-.22/VIS,-.42),0);punto(J.chest,.02,.12,0);punto(J.head,.05,.34,0);
+    // v1.60 (fotogrammi di Serbia–Italia 2026): prima del tiro mani basse e aperte sull'acqua, petto in avanti. Prima erano alte.
+    // Alte solo per chi ha appena abboccato a una finta (bracciaAbboccate).
+    const m=(da,a)=>da+(a-da)*alte;
+    punto(J.hip,-.06,Math.max(-.22/VIS,m(-.50,-.42)),0);punto(J.chest,m(.05,.02),m(.11,.12),0);punto(J.head,m(.10,.05),.34,0);
     for(const lato of [1,-1]){
       const S=J[lato>0?'sR':'sL'],H=J[lato>0?'hR':'hL'];
-      punto(S,.02,.12,.2*lato);punto(H,S[0]+.14+.16*apertura,S[1]+.34-.38*apertura,S[2]+(.36+.09*apertura)*lato);
+      punto(S,J.chest[0],J.chest[1],.2*lato);
+      punto(H,S[0]+m(.22+.08*apertura,.14+.16*apertura),S[1]+m(-.04,.34-.38*apertura),S[2]+(m(.40,.36)+m(.05,.09)*apertura)*lato);
     }
     braccio(J.sR,J.hR,J.eR,1);braccio(J.sL,J.hL,J.eL,-1);
   }
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,
     tempoVolo:Math.max(0,B.flightT||0),inAttesaLettura:true,riuscita:true,probabilita:0,reazione:Infinity,
     gesto:apertura>.2?'uscitaBassa':null,aperturaUscita:apertura,xUscita:gk.x,dueMani:false,latoMano:0,
-    bersaglio:null,progresso:0,lift:basse?.1:valido?precedente.lift:.18,lean:valido?precedente.lean:0,
+    bersaglio:null,progresso:0,lift:basse?.1:valido?precedente.lift:.14+.04*alte,lean:valido?precedente.lean:0,
     fx:c,fz:s,giunti:J,giuntiInizio:copiaGiunti(J),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
   Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
   aggiornaSagoma(t,gk);copiaSfere(t.sfere,t.sferePrima);return t;
 }
 
-export function concludiTentativoPortiere(t,time){
+// slancio (v1.60): palla passata senza toccarlo. Il tuffo si completa per P.slancio s, poi il recupero; prima si fermava a metà.
+export function concludiTentativoPortiere(t,time,{slancio=false}={}){
   if(!t?.attiva)return false;
   if(t.fine!==undefined)return true;
-  t.fine=time;t.giuntiFine=copiaGiunti(t.giunti);t.liftFine=t.lift;t.leanFine=t.lean;t.progressoFine=t.progresso;return true;
+  t.fine=time;t.slancio=slancio&&!t.inAttesaLettura?P.slancio:0;t.tempoFine=Math.max(0,t.tempoVolo-t.voloInizio);t.giuntiFine=copiaGiunti(t.giunti);t.liftFine=t.lift;t.leanFine=t.lean;t.progressoFine=t.progresso;return true;
 }
 function disegnaRecupero(t,gk,time){
+  if(t.slancio){
+    const passati=Math.max(0,time-t.fine),fine=passati>=t.slancio;
+    disegnaTentativo(t,gk,{flightT:t.voloInizio+t.tempoFine+Math.min(passati,t.slancio)});
+    if(!fine)return;
+    t.fine+=t.slancio;t.slancio=0;t.giuntiFine=copiaGiunti(t.giunti);t.liftFine=t.lift;t.leanFine=t.lean;t.progressoFine=t.progresso;
+  }
   const elapsed=Math.max(0,time-t.fine),finito=elapsed>=P.recupero-1e-8,k=finito?1:ease(elapsed/P.recupero),J=t.giunti;
   const n=Math.hypot(gk.fx||0,gk.fz||0);
   t.fx=n>1e-9?gk.fx/n:-(gk.team?.dir||1);t.fz=n>1e-9?gk.fz/n:0;

@@ -126,7 +126,8 @@ for(const idx of [0,1])for(const dir of [1,-1])for(const side of [1,-1])for(cons
     if(tocco!=='portiere')s.gk.uscendo=true;
     if(tocco==='muro')caso=0;
     if(tocco==='nessuno'&&bordo==='laterale')lancia(s,{x:5*dir,z:9.6*side,tx:5*dir,tz:11*side,t:.1});
-    else lancia(s,{x:gx-3*dir,y:.6*scala,z:gz+off,tx:gx,ty:.6*scala,tz:gz+off});
+    // v1.60: la testa del portiere è più avanti e 0,6 la prende in pieno; a 0,5 il petto devia la palla fuori, come prima
+    else { const y=(tocco==='portiere'&&bordo==='laterale'?.5:.6)*scala; lancia(s,{x:gx-3*dir,y,z:gz+off,tx:gx,ty:y,tz:gz+off}); }
     assert.ok(!B.toccoDifesa&&!B.toccoPortiere,nome+': lancio pulito');
     let contatto=null;
     for(let i=0;i<150&&G.state==='play'&&B.state!=='held';i++){
@@ -159,8 +160,8 @@ for(const dir of [1,-1])for(const esito of ['gol','presa','secondo tiro']){
   const prima=att.score,gx=dir*(esito==='gol'?12.34:11.85);
   Object.assign(gk,{x:gx,z:0,stunUntil:0,fx:-dir,fz:0});
   if(esito==='secondo tiro')Object.assign(r,{x:11.1*dir,z:0,stunUntil:0});
-  const z=dir*(presa?.78:esito==='gol'?.18:0);
-  lancia(s,{x:gx-3*dir,z,y:presa?.16:.35,tx:gx,tz:z,t:presa?.24:.15});
+  const z=dir*(presa?.78:esito==='gol'?.35:0);      // v1.60: petto più avanti, a 0,18 la respinge; a 0,35 la devia in rete
+  lancia(s,{x:gx-3*dir,z,y:presa?.16:esito==='gol'?.35:.45,tx:gx,tz:z,t:presa?.24:.15});
   caso=presa?0:.999;
   let toccata=false;
   for(let i=0;i<120&&G.state==='play'&&B.state!=='held';i++){

@@ -20,7 +20,7 @@ Touch, tastiera e controller muovono il giocatore secondo la camera visibile. PA
 
 ## Controtempo e sotto braccio
 
-Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentare la breve sospensione e la frusta fuori ritmo. La mira può cercare il lato che il portiere lascia mentre scivola. Vicino alla porta un tiro ordinario può passare nel varco sotto l’avambraccio alzato. La scheda Comandi spiega le letture nel dettaglio «i» del tiro, comune a telefono, tastiera e controller.
+Con TIRO già tenuto, rilascia mentre il braccio rientra da una finta per tentare la breve sospensione e la frusta fuori ritmo. La mira può cercare il lato che il portiere lascia mentre scivola. Vicino alla porta un tiro ordinario può passare nel varco sotto l’avambraccio alzato: dalla v1.60 il portiere aspetta a mani basse e le alza solo se abbocca alla finta. La scheda Comandi spiega le letture nel dettaglio «i» del tiro, comune a telefono, tastiera e controller.
 
 ## Passare dalla finta sul telefono (v1.38)
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 globalThis.window={__rnd:()=>{throw new Error('La percezione pura non deve estrarre il caso');}};
 const {osservaPallaPortiere,pallaVisibilePortiere,sagomaOcclusione}=await import('../src/lettura-portiere.js');
-const {creaAttesaPortiere,creaTentativoPortiere,avanzaTentativoPortiere,concludiTentativoPortiere,stimaArrivoPortiere}=await import('../src/parata-portiere.js');
+const {creaAttesaPortiere,creaTentativoPortiere,avanzaTentativoPortiere,concludiTentativoPortiere,stimaArrivoPortiere,bracciaAbboccate}=await import('../src/parata-portiere.js');
 const {contattoPortiere}=await import('../src/contatto-portiere.js');
 const {probabilitaTentativo}=await import('../src/decisione-parata.js');
 const {PARATA_PORTIERE,FINTA_LATO,pesata}=await import('../src/taratura.js');
@@ -29,9 +29,9 @@ function scena(dir=1,human=true,{schermato=false,alto=false,metadata=1,caso=.42}
   for(const k of ['crossZ','crossY','tx','ty','tz'])Object.defineProperty(ball,k,{get(){throw new Error('Metadata nascosto letto: '+k);}});
   const game={time:10},allPlayers=[gk,altroGK,tiratore,schermo];
   const contesto={ball,game,teams:[att,def],allPlayers,other:t=>t===att?def:att,HL:12.5,RAGGIO:.1106,
-    creaAttesaPortiere,creaTentativoPortiere,avanzaTentativoPortiere,concludiTentativoPortiere,stimaArrivoPortiere,
+    creaAttesaPortiere,creaTentativoPortiere,avanzaTentativoPortiere,concludiTentativoPortiere,stimaArrivoPortiere,bracciaAbboccate,
     osservaPallaPortiere,probabilitaTentativo,rnd:()=>caso,rif01:p=>(pesata(p.s.rif)-40)/59,pesata,
-    fintaLatoAttiva:p=>p.fintaLato||0,FINTA_LATO,PARATA_SUP:.06,DIFF_GK:()=>1};
+    fintaLatoAttiva:p=>p.fintaLato||0,FINTA_LATO,PARATA_PORTIERE,PARATA_SUP:.06,DIFF_GK:()=>1};
   const passo=new Function(...Object.keys(contesto),ramoFinta+ramoPortiere+'\nreturn dt=>{tempoPortieri+=dt;return portiereSulTiro(dt);};')(...Object.values(contesto));
   const aggiorna=(t,dt=1/60)=>{
     ball.flightT=t;ball.x=(4+20*t)*dir;ball.y=(alto?1.6:.5)+1.4*t-4.9*t*t;ball.z=1.6*t*dir;
@@ -78,7 +78,7 @@ for(const dir of [1,-1])for(const human of [true,false]){
   a.ball.revisioneTiro++;const primaDevia=a.aggiorna(.4);
   assert.equal(primaDevia.inAttesaLettura,true);assert.equal(primaDevia.bersaglio,null);
   const dopoDevia=a.aggiorna(.4+1/60);
-  assert.equal(dopoDevia.revisione,2);assert.ok(dopoDevia.voloInizio+dopoDevia.reazione>.4+.1);
+  assert.equal(dopoDevia.revisione,2);assert.ok(dopoDevia.voloInizio+dopoDevia.reazione>.4+PARATA_PORTIERE.reazioneMin);
   casi++;
 }
 

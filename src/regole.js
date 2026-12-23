@@ -705,7 +705,7 @@ export function doFake(p,{continua=false}={}){
   // testa fa abboccare il portiere più spesso; chi abbocca salta (gk.saltoFinta, solo disegno) e per meno tempo para molto meno
   const dietro=!!fintaDi(p).salto;
   if(dG<9 && !gk.excluded && rnd()<0.45*q*(dietro?FINTA_DIETRO.portiere:1)){
-    gk.fakedUntil=game.time+(dietro?FINTA_DIETRO.durata:1.1); gk.fintaParata=dietro?FINTA_DIETRO.parata:0.25; if(dietro) gk.saltoFinta=game.time;
+    gk.fakedUntil=game.time+(dietro?FINTA_DIETRO.durata:1.1); gk.fintaParata=dietro?FINTA_DIETRO.parata:0.25; gk.abboccaT=game.time; if(dietro) gk.saltoFinta=game.time;
     if(lato) gk.fintaLato={lato,fino:game.time+FINTA_LATO.durata}; bit++; }
   if(bit) p.fakeUntil=game.time+1.3;
   p.ultimaFintaStile=p.act?.stileFinta;

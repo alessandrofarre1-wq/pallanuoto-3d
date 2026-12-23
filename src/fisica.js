@@ -7,7 +7,7 @@ import { urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
 import { P as VASCA } from './fisica-palla/parametri.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
-import { avanzaTentativoPortiere, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
+import { avanzaTentativoPortiere, bracciaAbboccate, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
 import { osservaPallaPortiere } from './lettura-portiere.js';
 import { probabilitaPresa, probabilitaTentativo } from './decisione-parata.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
@@ -340,7 +340,7 @@ function portiereSulTiro(dt){
       avanzaTentativoPortiere(p,q,volo,tempoPortieri);if(disteso(p))ricadutaPortiere(q,p);continue;
     }
     if(p?.attiva&&(!arriva||q!==gk)){
-      concludiTentativoPortiere(p,tempoPortieri);avanzaTentativoPortiere(p,q,p.arcade?voloDi(p):ball,tempoPortieri);
+      concludiTentativoPortiere(p,tempoPortieri,{slancio:!p.arcade&&!ball.toccoPortiere});avanzaTentativoPortiere(p,q,p.arcade?voloDi(p):ball,tempoPortieri);
     }
   }
   if(!arriva)return gk&&gk.tentativoPortiere?.attiva?gk:null;
@@ -359,7 +359,7 @@ function portiereSulTiro(dt){
   if(!t?.attiva||t.gid!==gk.uid||t.num!==gk.num||t.scheda!==gk.scheda||t.revisione!==ball.revisioneTiro||game.time<t.oraGioco){
     const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
     gk.letturaPallaPortiere=null;
-    t=creaAttesaPortiere(gk,ball,{time:tempoPortieri,precedente,portatore:ball.rigore?null:ball.shooter});t.revisione=ball.revisioneTiro;
+    t=creaAttesaPortiere(gk,ball,{time:tempoPortieri,precedente,portatore:ball.rigore?null:ball.shooter,alte:ball.rigore?0:bracciaAbboccate(gk,game.time)});t.revisione=ball.revisioneTiro;
     t.oraGioco=game.time;
     // Anche senza vedere la traiettoria il portiere ha un corpo: i tiri
     // ravvicinati possono incontrarlo prima che inizi il gesto volontario.
@@ -386,7 +386,10 @@ function portiereSulTiro(dt){
       rigore:!!ball.rigore,fuoriPosto:ball.gkFuoriPosto||0});
     // Il sorteggio sceglie il lato letto, mai una presa. La durata viene
     // limitata sul gesto effettivo, incluso il raccordo se legge il lato errato.
-    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,caso:rnd(),time:tempoPortieri,precedente,lob,consentiDueMani:!(ball.rigore&&game.arcade),
+    // v1.60: dal lato sbagliato va solo il portiere ingannato (finta, rigore, o sorpreso mentre si spostava dall'altra parte).
+    const versoPalla=Math.sign(previsione.bersaglio[2]-gk.z);
+    const ingannato=!!ball.rigore||finta>0||!!ball.firma||(ball.gkVz0||0)*versoPalla<-PARATA_PORTIERE.contropiede;
+    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,ingannato,caso:rnd(),time:tempoPortieri,precedente,lob,consentiDueMani:!(ball.rigore&&game.arcade),
       osservazioneAssorbita:lettura.osservazioneAssorbita,
       ritardoFinta:Math.max(0,finta)*.2+(ball.deviataInPorta?.08:0)});
     t.revisione=ball.revisioneTiro;
@@ -430,7 +433,7 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
     const dy=hit.punto[1]-a.centro[1]-u*(b.centro[1]-a.centro[1]);
     const dz=hit.punto[2]-a.centro[2]-u*(b.centro[2]-a.centro[2]);
     const r=RAGGIO+a.raggio+u*(b.raggio-a.raggio);
-    dueMani=dx*dx+dy*dy+dz*dz<=(r+1e-6)**2;
+    dueMani=dx*dx+dy*dy+dz*dz<=(r+PARATA_PORTIERE.secondaMano)**2;
   }
   const presa=dueMani&&t.arcade?RA.presaDueMani:probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
   if(presa>0&&rnd()<presa){

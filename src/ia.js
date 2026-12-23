@@ -18,7 +18,7 @@ import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } fr
 import { paloCoperto } from './muro.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -510,14 +510,17 @@ export function contropiedePortatore(p){
   // v0.91: aggira il difensore che gli sta davanti già da TRANSIZIONE.aggira m (prima solo da pressato, 1,9 m), così restando nella
   // sua corsia non gli nuota addosso (sfondamento)
   const gd=Math.abs(gx-p.x), davanti=other(t).players.filter(q=>!q.excluded&&!q.isGK&&dist(q,p)<TRANSIZIONE.aggira&&Math.abs(gx-q.x)<gd+0.4).sort((a,b)=>dist(a,p)-dist(b,p))[0];
-  const via=davanti?(Math.sign(p.z-davanti.z)||1)*1.6:0;
+  let via=davanti?(Math.sign(p.z-davanti.z)||1)*1.6:0;
+  // v1.60: lontano dalla porta aggira dal lato senza compagni; prima poteva scegliere quello occupato e nuotargli addosso
+  const occupata=z=>t.players.some(q=>q!==p&&!q.isGK&&!q.excluded&&gd-Math.abs(gx-q.x)>-.5&&gd-Math.abs(gx-q.x)<6&&Math.abs(q.z-z)<TRANSIZIONE.separa);
+  if(via&&gd>12&&occupata(p.z+via)&&!occupata(p.z-via))via=-via;
   // v0.91 (TRANSIZIONE): lontano dalla porta resta nella sua corsia; prima scivolava sempre verso il centro, dove nuotano centroboa e punto
   let z=(gd>12?clamp(p.z,-6.5,6.5):p.z*0.8)+via;
   // v1.11 (decisione v0.58: nessuno intorno a chi porta palla; prova `npm run attacco`): lontano dalla porta non entra nella corsia del
   // compagno che gli nuota davanti (di solito il centroboa al centro) e se ne tiene ad almeno TRANSIZIONE.separa m di lato; prima,
   // aggirando un difensore, scivolava verso il centro e lo raggiungeva da dietro
   if(gd>12) for(const q of t.players){ if(q===p||q.isGK||q.excluded) continue; const avanti=gd-Math.abs(gx-q.x);
-    if(avanti>-0.5&&avanti<6&&Math.abs(q.z-z)<TRANSIZIONE.separa) z=q.z+(Math.sign(z-q.z)||Math.sign(p.z-q.z)||1)*TRANSIZIONE.separa; }
+    if(avanti>-0.5&&avanti<6&&Math.abs(q.z-z)<TRANSIZIONE.separa) z=q.z+(Math.sign(p.z-q.z)||Math.sign(z-q.z)||1)*TRANSIZIONE.separa; }
   // v1.16 (Ale 9/12: «alla fine della transizione tutti i giocatori devono essere nella loro posizione»): senza superiorità chi porta
   // palla da 2, 3 o 4 si ferma al suo posto dell'attacco schierato (mezzi a 5,5 m, punto a 7 m) e lo raggiunge di lato; prima puntava
   // sempre i 5,2 m e arrivava ai 6 m prima della squadra (sonda: tutti e sei al posto alla fine della transizione nel 2% dei casi)
@@ -1005,7 +1008,13 @@ export function blockR(p){ return ball.kind==='shot' && (p.team.defPlay===1 || p
 // spostandosi DURANTE i passaggi, non quando sono già arrivati. Quanto in fretta lo capisce e quanto velocemente si sposta
 // dipendono dalla statistica Posizione: sulle diagonali lunghe (da 2 a 5, da 4 a 1) un portiere scarso resta indietro.
 export const pos01 = gk => (pesata(gk.s.pos)-40)/59, rif01 = gk => (pesata(gk.s.rif)-40)/59;      // v0.89: statistiche pesate (STAT_PARTITA)
-// dove dovrebbe stare il portiere se la palla fosse in (bx,bz): sulla linea palla–centro porta, a 70 cm dalla linea di porta
+// v1.60 (PORTIERE_FELINO): metri dalla linea di porta secondo la palla. All'ala sta sul palo, con la palla al centro sale a chiudere lo specchio.
+export function fuoriPortiere(t,bx,bz){
+  const F=PORTIERE_FELINO, fondo=Math.abs(bx-ownGoalX(t)), d=Math.hypot(fondo,bz);
+  const u=clamp((fondo/Math.max(.1,d)-F.angolo[0])/(F.angolo[1]-F.angolo[0]),0,1), alto=manDown(t)?F.uomoInMeno:F.posto[1];
+  return clamp(Math.min(F.posto[0]+(alto-F.posto[0])*u*u*(3-2*u),F.vicino*(d-1)),F.posto[0],alto);
+}
+// dove dovrebbe stare il portiere, di lato, se la palla fosse in (bx,bz): verso la linea palla–centro porta
 export function postoPortiere(t,bx,bz){
   const ogx=ownGoalX(t), d=Math.max(1.2,Math.abs(bx-ogx));
   return clamp(bz*0.7/d*1.6,-GW*0.8,GW*0.8);
@@ -1046,9 +1055,10 @@ export function gkTarget(p){
     const reagisce=!!bersaglio&&(parata.tuffo?parata.tempoVolo:ball.flightT-parata.voloInizio)>=parata.reazione;
     // Resta sull'angolo già chiuso durante la lettura; un solo passo
     // ulteriore se la discesa vista è ancora raggiungibile davanti al corpo.
+    // v1.60: con il tiro in volo non torna verso la linea; solo sulla palombella che lo scavalca arretra.
     const x=valida&&parata.aperturaUscita>.2&&!parata.lob?
-      parata.xUscita+t.dir*(reagisce?parata.passoUscita||0:0):ball.rigore&&!reagisce?p.x:ogx+t.dir*.7;
-    return { x, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tuffo:reagisce, avanti:reagisce&&parata.passoUscita>0 };
+      parata.xUscita+t.dir*(reagisce?parata.passoUscita||0:0):reagisce&&parata.lob?ogx+t.dir*.5:p.x;
+    return { x, z:reagisce?clamp(bersaglio[2],-GW-0.2,GW+0.2):p.z, gk:true, tiro:true, tuffo:reagisce, avanti:reagisce&&parata.passoUscita>0 };
   }
   // USCITA (v0.88): su chi porta palla libero verso la porta (controfuga, entrata, difensore battuto che insegue da dietro) il portiere
   // esce dai pali verso di lui per chiudere l'angolo; quanto, lo dice la sua Uscita (USCITA_PORTIERE). Chi esce lascia la porta scoperta
@@ -1056,14 +1066,20 @@ export function gkTarget(p){
   { const h=ball.holder;
     if(h&&h.team!==t&&!h.isGK&&ball.state==='held'){
       const dx=h.x-ogx, dz=h.z, d=Math.hypot(dx,dz), U=USCITA_PORTIERE;
-      if(d<U.da&&d>U.distanza+0.7&&liberoVersoPorta(h,t,ogx)){
+      const inPortata=d<U.da&&d>U.distanza+0.7;
+      if(inPortata&&liberoVersoPorta(h,t,ogx))p.uscitaPortiere={su:h,fino:game.time+U.tieni};
+      const u=p.uscitaPortiere;
+      if(inPortata&&u?.su===h&&game.time<=u.fino&&u.fino-game.time<=U.tieni+.01){
         const altezza=p.scheda?.altezza;
         const statura=Number.isFinite(altezza)&&altezza>=155&&altezza<=222?clamp((altezza-190)/32,-.22,.3):0;
         // Un portiere prudente sfrutta solo una parte della sua statura.
         // Dal valore di riferimento in su conserva tutta la sua estensione.
         const uscita=p.s?.usc??60;
         const usaStatura=clamp((uscita-40)/(STAT_PARTITA.riferimento-40),0,1);
-        const fuori=Math.min(U.base+statura*usaStatura+U.extra*clamp((pesata(uscita)-40)/59,0,1),d-U.distanza);
+        const tutta=Math.min(U.base+statura*usaStatura+U.extra*clamp((pesata(uscita)-40)/59,0,1),d-U.distanza);
+        // v1.60: avanza mentre l'attaccante si avvicina, tutto fuori a «piena» m. Uscire subito regalava la palombella da lontano.
+        const resta=Math.min(fuoriPortiere(t,h.x,h.z),tutta);
+        const fuori=resta+(tutta-resta)*clamp((U.da-d)/(U.da-U.piena),0,1);
         let z=clamp(dz/d*fuori,-GW,GW);
         { const fl=fintaLatoAttiva(p); if(fl) z=clamp(z+fl*FINTA_LATO.portiere,-GW,GW); }      // anche fuori dai pali abbocca alla finta di lato (v0.59)
         return { x:ogx+dx/d*fuori, z, gk:true };
@@ -1080,7 +1096,7 @@ export function gkTarget(p){
   const h=ball.holder;
   if(h&&h.team!==t&&Math.abs(h.x-ogx)<9){ const m=muroSu(h); if(m) z-=paloCoperto(h)*0.28; }      // il muro copre un palo (muro.js): mezzo passo verso l'altro
   { const fl=fintaLatoAttiva(p); if(fl) z+=fl*FINTA_LATO.portiere; }      // ha abboccato alla finta di lato (v0.59): si sposta verso quel palo
-  return { x:ogx+t.dir*0.7, z:clamp(z,-GW*0.85,GW*0.85), gk:true };
+  return { x:ogx+t.dir*fuoriPortiere(t,bx,bz), z:clamp(z,-GW*0.85,GW*0.85), gk:true };
 }
 // steering behaviors: arrive + separation dai compagni + aggiramento degli avversari sulla traiettoria
 // v0.91 (TRANSIZIONE.separa): in transizione (controfuga organizzata o rientro) i compagni si tengono più distanti (prima 1,6 m sempre)

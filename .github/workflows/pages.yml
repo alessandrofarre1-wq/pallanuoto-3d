@@ -93,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/prepara
+      - run: npm run portiere-felino
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri

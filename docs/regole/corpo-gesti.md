@@ -101,12 +101,21 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
+  - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
+    (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
+  - Uscita: avanza mentre l'attaccante si avvicina, tutto fuori a 5,5 m (`piena`); dura ancora 0,6 s se un difensore passa davanti
+    (`tieni`). Con il tiro in volo non torna verso la linea. È «fuori dai pali» per la palombella oltre 1,5 m (prima 1,3).
+  - Tuffo: scatto subito dopo la reazione; anche sulla lettura sbagliata parte dalla parte della palla, in ritardo e corto. Dalla
+    parte opposta va solo se ha abboccato a una finta.
+  - Braccia: attesa bassa con i palmi aperti. Si alzano solo quando abbocca (`abbocca`, circa 0,75 s): lì si apre il tiro sotto il
+    braccio, per Ale e per il computer. Nel rigore resta la posa del rigore.
 - Portiere: segue il passaggio, para in base a posizione, Riflessi, stanchezza, sorpresa e muro; para meno dopo un cambio di lato,
-  in superiorità, dopo una finta o su tiri vicini; mentre l'avversario carica sale a braccia larghe (solo disegno). Uscita v0.88
+  in superiorità, dopo una finta o su tiri vicini; mentre l'avversario carica sale con i palmi bassi e aperti (solo disegno, v1.60). Uscita v0.88
   (`USCITA_PORTIERE`, `liberoVersoPorta`): quando chi porta palla è libero verso la porta entro 9 m (nessun difensore di movimento alla
   sua altezza o più avanti entro 2 m dalla linea palla-porta; chi insegue da dietro non conta: controfuga, entrata, difensore battuto)
   esce dai pali verso la palla di 1 m più 1,4 m × Uscita (la statistica, da 40 a 99), mai a meno di 1,6 m da chi porta palla; così
-  lascia lo spazio alla palombella (circa 12 uscite a partita). Prima stava sempre a 0,7 m dalla linea.
+  lascia lo spazio alla palombella (circa 12 uscite a partita).
 - Portiere dopo la respinta v1.34 (Ale, 18/12: «Portiere: seconda parata e uscite»; `RESPINTA.portiere` in `chiVaSullaPalla`): sulla
   palla vagante esce dai pali solo se ci arriva prima dell'attaccante più vicino, con 0,4 m di margine; se no resta in porta, pronto
   alla seconda parata sul tiro che segue (prima ci andava sempre, se era il più vicino della sua squadra entro 6,5 m). Le uscite su chi
@@ -115,7 +124,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Portiere sulla palombella v1.28 (Ale: «sulla palomba il portiere si sposta completamente dalla traiettoria, ma non deve essere
   così»; `parata-portiere.js` `disegnaTentativo`, `lob` nel tentativo): la palombella si vede salire, non c'è un lato da indovinare.
   Quando il sorteggio dice che non ci arriva, corpo e braccio vanno comunque verso la palla e restano corti (lo stesso arrivo ridotto
-  del tentativo sbagliato); prima andava dalla parte opposta come su un tiro letto male. Sui tiri tesi l'errore di lato resta. Gol
+  del tentativo sbagliato); prima andava dalla parte opposta come su un tiro letto male. Dalla v1.60 vale anche sui tiri tesi, salvo dopo una finta riuscita. Gol
   invariati (sonda di 54 palombelle: 34/33). Prova `npm run palombella-portiere`.
 - Portiere v0.71: il sorteggio decide il tentativo, non una presa senza contatto. Sagoma numerica condivisa con il disegno, sweep3D e reazione/velocità delle mani limitate; corpo/testa respingono, le prese ravvicinate richiedono la mano e sono rare. Stesse regole per le due squadre. Proporzioni v0.72: campo25×20m, porta3×0,90m e palla22,12cm nello stesso mondo. Scala delle giuntureVIS1,45→1,10: modello base2,547→1,932m in bind, profili individuali conservati. Sagoma/mani del portiere, palla sul palmo, ombra e contatto acqua seguono il corpo. Il punto fisico di lancio segue necessariamente la nuova altezza; tempi e velocità del tiro conservati.
 - Traiettorie v0.71: palombella più tesa (CPU dopo una finta, nessun nuovo obbligo umano); forte alto verso le quadrelle con rotazione da tiro, mirino nominale coerente e suono sordo solo su urto reale palo/traversa. Rimbalzo mirato prima del portiere dalla fisica dell’acqua, solo con distanza/spazio adatti. Parametri in `TRAIETTORIE_TIRO`. Il corpo del portiere segue la stessa lettura delle mani, anche sui tiri deviati ancora in arrivo; aspetta la propria reazione e non anticipa il lato vero. Fattore rigore0,41→0,7 per la sola lettura, non per assegnare una parata:188/240gol nel controllo,78,3%; coefficienti globali di precisione/potenza conservati.

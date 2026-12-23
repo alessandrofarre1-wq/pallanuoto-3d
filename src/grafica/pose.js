@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { passoGesto } from '../ritmo.js';
 import { FINTA_DIETRO } from '../taratura.js';
-import { aperturaUscitaPortiere } from '../parata-portiere.js';
+import { aperturaUscitaPortiere, bracciaAbboccate } from '../parata-portiere.js';
 import { orientaManiPortiere } from './portiere-vista.js';
 import { aggiornaNumero, muoviCorpo, incontraPalmoCambio } from './corpo.js';
 import { setSeg } from './modello.js';
@@ -434,7 +434,10 @@ export const ALZATA_TIRO={ su:0.12, da:5, rampa:2 };
 // TIRO IN AVANTI (v1.49, Ale): tiri verso la porta in cui il corpo, dopo il rilascio, va solo in avanti; busto = rotazione del busto
 // al rilascio (rad, come il tiro normale dalla v0.55). Beduina, sciarpa e rovesciata (di spalle) hanno la loro rotazione.
 export const TIRO_AVANTI=Object.freeze({ tiri:Object.freeze(['shot','torsione','polso','lob','colonnello','schizzo']), busto:0.035 });
-export const PREPARA_GK={ su:0.2, mano:[0.12,0.36,0.40], entro:10, tiri:['shot','torsione','polso','lob','beduina','sciarpa','rovesciata','colonnello','schizzo'] };
+// v1.60 (Ale: «rimane con le braccia alzate un sacco di tempo in modo innaturale»; fotogrammi di Serbia–Italia 2026): mentre
+// l'avversario carica o finta il portiere resta basso, petto in avanti e mani aperte sull'acqua; sale solo quando la palla parte.
+// Prima saliva subito (su 0,2) con le braccia spalancate e alte (mano 0,12 / 0,36 / 0,40) e le teneva così per tutta la carica.
+export const PREPARA_GK={ su:0.15, mano:[0.22,-0.02,0.40], entro:10, tiri:['shot','torsione','polso','lob','beduina','sciarpa','rovesciata','colonnello','schizzo'] };
 // ACCOMPAGNAMENTO dopo il rilascio (v0.55, Ale: «non gli sta dando uno schiaffo, è un accompagnamento»): la mano continua verso il
 // bersaglio con il braccio quasi disteso, all'altezza del petto, palmo verso la porta e dita che puntano dove va la palla; poi
 // scende piano (rientra). Prima la mano finiva sotto la spalla e attraverso il corpo con il palmo in giù. Solo disegno.
@@ -599,6 +602,10 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     posaRigore(V,T,tenuto,attoRigore,braccio,L1,L2);
     return V;
   }
+  // v1.60: chi abbocca a una finta scatta su con le braccia alte (stessi punti di creaAttesaPortiere) e torna subito basso.
+  if(p.isGK&&!hold){ const k=bracciaAbboccate(p,game.time);
+    if(k>0){ for(const key of JK) V[key][1]+=.03*k;
+      for(const s of [1,-1]) braccio(s,add3(V[s>0?'sR':'sL'],[0.14,0.34,s*0.36]),[0,-0.3,s],[1,0.15,s*0.25],0.08,k); } }
   // SALTO DEL PORTIERE (v1.11, FINTA_DIETRO; Ale: «quasi bloccando la palla prima del tiro per far "saltare il portiere"»): il portiere
   // che abbocca alla finta dietro la testa esce dall'acqua fino a FINTA_DIETRO.salto metri con le braccia alte e ricade in
   // FINTA_DIETRO.aria secondi. Solo disegno: J, sagoma e parata seguono la regola del gioco (gkFinta in fisica.js).

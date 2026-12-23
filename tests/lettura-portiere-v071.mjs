@@ -8,7 +8,7 @@ const sorgente=await readFile(new URL('../src/ia.js',import.meta.url),'utf8');
 const corpo=sorgente.slice(sorgente.indexOf('export function gkTarget('),sorgente.indexOf('// steering behaviors:')).replace('export ','');
 const ball={},GW=1.5,letture=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const contesto={ball,GW,clamp,ownGoalX:t=>-12.5*t.dir,pos01:()=>.5,
+const contesto={ball,GW,clamp,fuoriPortiere:()=>.7,ownGoalX:t=>-12.5*t.dir,pos01:()=>.5,
   postoPortiere:(t,x,z)=>{letture.push({t,x,z});return .31;},
   muroSu:()=>null,paloCoperto:()=>0,fintaLatoAttiva:()=>0,FINTA_LATO:{portiere:.2},
   setCtrl:()=>{throw new Error('gkTarget non deve cambiare il giocatore controllato');}};

@@ -106,7 +106,8 @@ const alta = await uscita(95), bassa = await uscita(40);
 // v0.89: l'Uscita conta pesata (STAT_PARTITA): con 40 il portiere esce di circa 1,3 m, con 95 di circa 2,1 m
 prova(alta > 1.6 && bassa < 1.5 && alta - bassa > 0.5, `il portiere esce dai pali nella controfuga, di più con Uscita alta: ${alta} m dalla linea con Uscita 95, ${bassa} m con Uscita 40`);
 const inseguito = await uscita(95, 'dietro'), coperto = await uscita(95, 'davanti');
-prova(inseguito > 1.6 && coperto < 1, `esce anche se il difensore battuto insegue da dietro (${inseguito} m), resta se c'è un difensore davanti (${coperto} m)`);
+// v1.60: chi resta sta a 1,15 m dalla linea con la palla centrale (PORTIERE_FELINO.posto; prima 0,7), non esce verso il tiratore
+prova(inseguito > 1.6 && coperto < 1.2, `esce anche se il difensore battuto insegue da dietro (${inseguito} m), resta se c'è un difensore davanti (${coperto} m)`);
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.join(' | ') : ''}`);
 await browser.close(); await new Promise(r => server.httpServer.close(r));
 console.log(ok ? '\nPalombella v0.88: tutte le prove superate' : '\nPalombella v0.88: PROVE FALLITE');
