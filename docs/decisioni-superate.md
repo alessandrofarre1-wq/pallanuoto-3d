@@ -8,7 +8,7 @@ Il portiere spiazzato (finta, tiro in controfuga, tiro di firma) poteva buttarsi
 
 Finito uno schema ognuno tornava al posto di partenza. Dopo «entrata della 2» le due ali riattraversavano l’area davanti alla porta con i marcatori in mezzo. Ora ognuno prende il posto libero più comodo (`riordinaPosti`), e chi resta bloccato davanti alla porta per 0,8 s rinuncia.
 
-Con l’uomo in più chi riceveva stava fermo e i due ai pali aspettavano sul loro posto. Ora chi ha la palla avanza dove vede più porta e gli altri cercano acqua libera (`UOMO_MOVIMENTO`). La prova della telecronaca conta 752 estrazioni invece di 968: a 13,6 secondi l’Ungheria fa girare la palla con l’uomo in più, prima la perdeva con un fallo in attacco. `npm run numeri-gioco` prova i soli posti dello schema, senza l’acqua libera, che ha la sua prova (`npm run attacco-v177`).
+Con l’uomo in più chi riceveva stava fermo e i due ai pali aspettavano sul loro posto. Ora chi ha la palla avanza dove vede più porta e gli altri cercano acqua libera (`UOMO_MOVIMENTO`). La prova della telecronaca conta 773 estrazioni invece di 968: a 13,6 secondi l’Ungheria fa girare la palla con l’uomo in più, prima la perdeva con un fallo in attacco. `npm run numeri-gioco` prova i soli posti dello schema, senza l’acqua libera, che ha la sua prova (`npm run attacco-v177`).
 
 ## v1.76 — Nelle sfide c’erano sempre tutti e quattordici; il contrasto era uguale da ogni parte
 

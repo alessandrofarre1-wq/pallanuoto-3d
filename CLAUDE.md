@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.77](docs/versioni/v177-ordine-e-portiere.md) quattro correzioni dalle foto di Ale. Dopo il tiro il corpo intero resta verso la porta per 0,85 s e poi gira piano: prima partiva subito e sembrava avvitarsi (`DOPO_TIRO`, `strumenti/sonda-giro-tiro.mjs`). Il portiere segue la palombella per tutto il volo e la prende se ci arriva; spiazzato va tardi e corto, ma sempre verso la palla (`palombella-portiere.js`, `npm run portiere-palla`). Finito uno schema ognuno prende il posto libero più comodo e chi è bloccato rinuncia: ammucchiate dall’8 all’1% (`riordinaPosti`, `ORDINE`). Uomo in più dal documento di Hart: chi riceve avanza dove vede più porta, gli altri cercano acqua libera, anello oro sul compagno con un tiro vero; superiorità trasformate dal 43 al 55%, reale 52 (`uomo-in-piu-movimento.js`, `UOMO_MOVIMENTO`, `npm run attacco-v177`).
+
 Nella [v1.76](docs/versioni/v176-palla-a-fianco.md) si ruba la palla nuotando a fianco (Majoni: dirottamento e levarpalla): alla stessa altezza di chi la porta, quando il suo braccio vicino è indietro, bordo di CONTRASTA e anello sulla palla diventano oro; un tocco la sposta di lato o la fa saltare davanti a chi ruba, poi va presa. Riesce una volta su due a pari statistiche; nel momento sbagliato si perde mezza bracciata. Lo fa anche il computer. Il corpo sull’avversario resta fallo (regole 2026). Sedicesima sfida: Palla a fianco. Nel training center, come ha chiesto Ale, in acqua c’è solo chi serve. Corretto un difetto vecchio: dalla seconda gara senza ricaricare restavano dei tempi della prima; un tempo nuovo va aggiunto a `RICORDI` in `azzera-gara.js` (`palla-a-fianco.js`, `FIANCO`, `fuoriDallAcqua`, `npm run manuale-fianco`, `npm run gara-nuova`, `strumenti/sonda-fianco.mjs`).
 
 Nella [v1.75](docs/versioni/v175-zone.md) la zona è diventata le quattro zone del manuale FIN: chi torna copre la strada fra palla e centroboa e poi esce sul tiro (1: tornano 1, 2 e 3; 2: solo il 2; 3: 2, 3 e 4; 4: 3 e 4), gli altri in pressing, il marcatore davanti quando nessuno può coprire. La palla arriva al centroboa in 14 attacchi su 100 (prima 85). Quale zona la sceglie il gioco secondo i tiratori avversari, oppure Ale nella scheda Tattica. Con un uomo in meno i cinque stanno raccolti: 5,6 m (prima 6,5), circa 4 con la palla ai 5 metri (`zona-mista.js`, `ZONA_MISTA`, `INFERIORITA`, `npm run manuale-zone`, `strumenti/sonda-zone.mjs`).
@@ -121,9 +123,9 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
-- Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
+- Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`palombella-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `zona-mista.js` (zone 1-4), `palla-a-fianco.js` (dirottamento e levarpalla), `lotta.js` (centroboa), `centroboa.js`,
-  `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
+  `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js`, `uomo-in-piu-movimento.js` e `schemi.js`.
 - Comandi: `input.js`, `comando-in-uso.js` (dito, tastiera o controller), `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `record-vista.js`, `allenamento-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
@@ -167,7 +169,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
 - Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
-  suo lato; tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
+  suo lato; dalla v1.77 anche il corpo intero resta verso la porta 0,85 s (`DOPO_TIRO`); tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
 - Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato (dalla v1.60 solo dopo una finta a cui il portiere abbocca).
 - Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
 - Finte: 0,16 + 0,18 + 0,36 s minimi; 2–3 gesti per atleta, nove stili, cinque di Ale
@@ -177,7 +179,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
 - Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; parte prima o dopo secondo i Riflessi e non arriva sui tiri imparabili (v1.63); contano anche posizione, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
-  legge il tiro da posizioni visibili; salta sulla finta dietro la testa; va verso la palombella; sulla palla vagante esce solo se
+  legge il tiro da posizioni visibili; salta sulla finta dietro la testa; segue la palombella fino alla mano e spiazzato va comunque verso la palla (v1.77); sulla palla vagante esce solo se
   arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
@@ -187,7 +189,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 m, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
   (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; partenza al centro di chi marcava la boa e seconda linea a 4,7 m (v1.74, `CONTROFUGA`); lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
-  muovono (`UOMO_SCHEMI`); entrate; schemi a tappe con incrocio (v1.65: A, B, C, U, T, I, G, V; `TAPPE_SCHEMI`) e blocco P, uno alla volta, gli
+  muovono (`UOMO_SCHEMI`) e acqua libera intorno ai posti (v1.77, `UOMO_MOVIMENTO`); entrate; schemi a tappe con incrocio (v1.65: A, B, C, U, T, I, G, V; `TAPPE_SCHEMI`; alla fine posti riordinati, v1.77) e blocco P, uno alla volta, gli
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
   gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata
