@@ -122,6 +122,7 @@ const a3 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.a
   window.__tasto('keyup', 'KeyK'); window.__salta(1);
   const R = A.rilascio, d = Math.hypot(R.punto.z - R.mira.z, R.punto.y - R.mira.y);
   let volo = false; for (let i = 0; i < 30 && !volo; i++) { window.__salta(1); volo = H.ball.state === 'flight' && H.ball.shooter === s; }
+  H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));      // v1.70: qui si tira con la tastiera, che toglie i tasti; il dito sull'acqua li rimette
   window.__salta(3); window.__conDisegno();      // il pannello si aggiorna ogni 0,05 s
   const fov = +H.camera.fov.toFixed(1), fase = H.game.arcade?.fase || null, classe = document.body.classList.contains('rigore-arcade');
   const crossZ = H.ball.crossZ, esito = window.__esito(0);

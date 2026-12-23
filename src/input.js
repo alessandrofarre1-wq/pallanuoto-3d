@@ -11,12 +11,20 @@ import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
+import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
 const editing=e=>!!e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],dialog,[role="dialog"],[aria-modal="true"]');
+// v1.70: con tastiera o controller spariscono levetta e tasti dell'azione; la prima volta in partita si dice come riaverli
+let spiegato=false;
+function passaA(modo){
+  if(!usaComando(modo)||spiegato||!senzaTasti()||game.state==='menu'||!document.body.classList.contains('touch'))return;
+  spiegato=true;annuncia('avviso','Tocca l’acqua per riavere i tasti',{durata:2.4,registro:false});
+}
 addEventListener('keydown',e=>{
   const pausaReplay=e.target?.closest?.('#replayOverlay')&&['Escape','KeyP'].includes(e.code);
   if((editing(e)&&!pausaReplay)||e.isComposing||(e.repeat&&!keys[e.code])) return;
+  if(tastoDelGioco(e)) passaA('tastiera');
   keys[e.code]=true;
   if(['KeyR','Digit5'].includes(e.code)&&!e.repeat&&game.state==='play'&&chiamaAttacco(teams[0],'P'))
     annuncia('avviso','Blocco e uscita: aspetta il blocco, poi scegli chi riceve',{durata:1.4,registro:false});
@@ -62,7 +70,7 @@ document.addEventListener('focusin',e=>{ if(editing(e)) resetInput(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInput(); });
 // v1.11: mentre è aperta la prova dei tasti nelle Opzioni (prova-tasti.js) il controller non comanda il gioco: Start non riprende la
 // partita in pausa. Alla chiusura un Start ancora premuto va prima rilasciato.
-let padSospeso=false;
+let padSospeso=false, padCambi=false;
 export function sospendiPad(s){ padSospeso=!!s; padStart=true; }
 export function pollInput(){
   if(faseInput==='play'&&game.state!=='play') resetInput();
@@ -81,6 +89,7 @@ export function pollInput(){
   const pads=padSospeso?[]:navigator.getGamepads?navigator.getGamepads():[];
   for(const gp of pads){
     if(!gp) continue;
+    if(padMosso(gp)) passaA('pad');
     const ax=gp.axes[0]||0, az=gp.axes[1]||0;
     const am=Math.hypot(ax,az);
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
@@ -88,6 +97,8 @@ export function pollInput(){
     if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6))n.to=true;
     if(b(0))n.pass=true; if(b(2))n.shoot=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true;
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
+    // v1.70: View è il cambio consigliato, come B sulla tastiera
+    if(b(8)&&!padCambi&&['play','stop','countdown'].includes(game.state)) cambioRapido(); padCambi=!!b(8);
     break;
   }
   n.x+=touch.x; n.z+=touch.z;
@@ -109,6 +120,7 @@ export function pollInput(){
   inp=n;
 }
 addEventListener('gamepadconnected',()=>annuncia('avviso','Controller collegato',{durata:1.5}));
+addEventListener('gamepaddisconnected',()=>{ if(comandoInUso()==='pad') usaComando('dito'); });
 export function rumble(ms,mag){
   try{ for(const g of (navigator.getGamepads?navigator.getGamepads():[])){
     if(g&&g.vibrationActuator&&g.vibrationActuator.playEffect){ g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:mag,weakMagnitude:mag*0.6}); break; } } }catch(e){}
@@ -139,6 +151,8 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   const setJ=(cx,cy)=>{ let dx=(cx-jc.x)/jc.raggio, dy=(cy-jc.y)/jc.raggio;
     const l=Math.hypot(dx,dy); if(l>1){dx/=l;dy/=l;} const m=Math.min(1,l), ZM=0.09, f=m<ZM?0:(m-ZM)/(1-ZM)/m; touch.x=dx*f; touch.z=dy*f;
     knob.style.transform='translate('+(dx*jc.corsa)+'px,'+(dy*jc.corsa)+'px)'; };
+  // v1.70: un tocco sull'acqua rimette levetta e tasti, prima che la levetta qui sotto prenda lo stesso dito. Schemi e cambi no.
+  document.addEventListener('touchstart',e=>{ if(senzaTasti()&&e.target===renderer.domElement) usaComando('dito'); },{capture:true,passive:true});
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
       if(jid!==null) break;

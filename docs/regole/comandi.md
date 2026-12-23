@@ -35,3 +35,14 @@ La levetta al rilascio indica il bersaglio. Nel tiro normale, rapido e in torsio
 Durante la scelta ogni pulsante conserva lo schema assegnato. Uno schema temporaneamente impraticabile si disattiva nel proprio posto. Alla riapertura le alternative valide mantengono il loro ordine quando possibile. Tastiera e controller consultano la stessa offerta della fila touch. Dalla v1.65 il blocco non è fra i tre bottoni: resta sui tasti 4 e R/5.
 
 Sul servizio ai due metri si distingue la linea raggiungibile dalla boa dalla mira puntata precisamente sul giocatore più lontano. Vale anche per il mirino e per il rilascio contemporaneo di frecce e tasto di passaggio.
+
+## Tasti sullo schermo con controller e tastiera (v1.70)
+
+Ale: «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere, altrimenti come faccio a selezionarli?»
+
+- Conta l’ultimo comando usato (`comando-in-uso.js`). Il browser non segnala una tastiera collegata e mostra un controller solo dopo il primo tasto. Per il controller serve un tasto o metà corsa della levetta; per la tastiera un tasto del gioco, senza Ctrl, Alt o Cmd.
+- Spariscono levetta, TIRO, PASSA/CONTRASTA, PALOMB., SPRINT e CAMBIA (`body.senza-tasti`). La ripresa laterale recupera da sola lo spazio che lasciano.
+- Restano toccabili schemi a uomini pari, fila dell’uomo in più (sempre aperta), difesa di emergenza sulla boa, CAMBI, tattica, T.O. e pausa. Toccarli non fa tornare gli altri tasti.
+- Mostrano il tasto che li sceglie. Controller: ↑ → ↓ i tre schemi, ← la base con l’uomo in più, ↑ l’emergenza, View il cambio consigliato. Tastiera: Q W E, 1 2 3 4 con l’uomo in più, Q l’emergenza, B il cambio.
+- I tasti tornano con un tocco sull’acqua, che può già muovere la levetta ma non fa partire tiri, oppure quando il controller si scollega. Un avviso lo dice la prima volta.
+- La palombella disponibile compare come invito in basso a destra, con Y o L.

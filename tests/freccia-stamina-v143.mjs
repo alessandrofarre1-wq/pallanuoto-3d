@@ -42,8 +42,11 @@ export async function provaFrecciaStamina(pg, foto) {
     H.regole.giveBall(H.teams[1].players[4]); window.__salta(2);
     return H.ctrl.uid;
   });
-  const pulsante = await pg.locator('.tb[data-b="sw"]').boundingBox();
   const touch = await pg.context().newCDPSession(pg);
+  // v1.70: poco prima c'era un controller, che toglie i tasti dell'azione; un tocco sull'acqua li rimette
+  await touch.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:520,y:200}] });
+  await touch.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  const pulsante = await pg.locator('.tb[data-b="sw"]').boundingBox();
   await touch.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:pulsante.x+pulsante.width/2,y:pulsante.y+pulsante.height/2}] });
   await pg.evaluate(() => window.__salta(1));
   await touch.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });

@@ -45,6 +45,8 @@ const scena = o => pg.evaluate(o => {
   };
   tieni(); H.regole.giveBall(p); H.__setCtrl(p); g.possTeam = it; g.possT = o.controfuga ? g.time : g.time - 20;
   window.__tieni = () => { if (!p.act || p.act.kind === 'fake') tieni(); };
+  // v1.70: la prova usa la tastiera, che toglie i tasti dell'azione; ogni scena riparte con il dito sull'acqua, che li rimette
+  H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, changedTouches: [] }));
   window.__salta(3);
 }, o);
 const stato = () => pg.evaluate(() => {
