@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.70](docs/versioni/v170-tasti-schermo.md) con controller o tastiera spariscono dallo schermo solo la levetta e i tasti dell’azione. Ale: «La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere». Schemi, uomo in più, emergenza, CAMBI, tattica, T.O. e pausa restano toccabili e mostrano il tasto che li sceglie (croce e View, Q W E e B). Conta l’ultimo comando usato: un tocco sull’acqua rimette tutto, un tocco su uno schema no (`comando-in-uso.js`, `body.senza-tasti`, `npm run senza-tasti`).
+
 Nella [v1.69](docs/versioni/v169-record.md) la Bacheca ha la sezione «Record»: vittorie di fila, gol e parate in una partita, vittoria più larga, marcatori di tutte le partite e le squadre da battere, con il tasto Rivincita. Nella schermata finale al massimo due novità; dopo una sconfitta in partita singola «Rigioca» diventa «Rivincita». Contano le gare giocate fino in fondo, mai le simulate (`record.js`, `record-vista.js`, `npm run record`).
 
 Nella [v1.68](docs/versioni/v168-finale.md) c’è il finale punto a punto: nell’ultimo minuto del quarto tempo, pari o a un gol, il riquadro del tempo diventa bianco con numeri più grandi e una riga che si consuma (decimi negli ultimi 10 secondi), la tribuna si alza a ondate sempre più forti a ogni attacco e la telecronaca incalza con le frasi già registrate per i finali stretti, prima quasi mai usate. Al fischio finale la tribuna applaude in tutte le partite. La partita non cambia (`finale.js`, `ondataTribuna`, `tightFinish`, `npm run finale`, `strumenti/sonda-suoni.mjs --finale=60`).
@@ -110,7 +112,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
-- Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
+- Comandi: `input.js`, `comando-in-uso.js` (dito, tastiera o controller), `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `record-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
   `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
@@ -144,7 +146,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore arcade (v1.18, anche nella serie;
   `RIGORE_ARCADE`): levetta = mirino, TIRO tenuto stringe l'anello, si rilascia stretto; in porta TIRO è TUFFO.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E chiamate mostrate
-  (Q in difesa: emergenza sulla boa); 4 e R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica; Opzioni → Prova dei tasti.
+  (Q in difesa: emergenza sulla boa); 4 e R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica, View = cambio consigliato; Opzioni → Prova dei tasti. Con tastiera o controller via levetta e tasti dell’azione, mai schemi e cambi (v1.70).
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
 - Stile libero a testa alta, palla spinta davanti alla testa; da fermi corpo inclinato, in nuotata orizzontale con onda; alzata in
   0,25 s; transizioni continue; bicicletta da fermi; corpi e palla non si compenetrano; gambe mai fuori dall'acqua; stanchezza al

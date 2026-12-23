@@ -8,7 +8,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 const base=new URL('../src/',import.meta.url);
 const camera=new PerspectiveCamera(40,844/390,.1,120);
 globalThis.cameraDiProva=camera;
-const nodo={addEventListener(){},classList:{add(){},contains(){return false;}}};
+const nodo={addEventListener(){},classList:{add(){},toggle(){},contains(){return false;}}};
 globalThis.window=globalThis;
 let casoTiro=.61,chiamateTiro=0,campioneTiro=()=>casoTiro;
 window.__rnd=()=>{chiamateTiro++;return campioneTiro();};

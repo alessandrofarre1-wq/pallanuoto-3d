@@ -232,7 +232,7 @@ body.chiamate-visibili #fight{display:none!important}
 #emergenzaBoa small{text-transform:uppercase;font-size:8.5px;letter-spacing:.08em;color:var(--h-oro)}
 #emergenzaBoa b{font-size:14px;white-space:nowrap}
 #emergenzaBoa kbd{position:absolute;right:6px;top:4px;font:700 9px system-ui;color:var(--h-tenue)}
-body.touch #emergenzaBoa kbd{display:none}
+body.touch:not(.senza-tasti) #emergenzaBoa kbd{display:none}
 #emergenzaBoa:active,#emergenzaBoa:focus-visible{background:var(--h-oro);color:#082132;outline:none}
 #emergenzaBoa:active small{color:#082132}
 body.emergenza-visibile #fight{display:none!important}
@@ -281,6 +281,18 @@ body.vista-porta #fight #fboa{text-align:right}
    Il disegno è più piccolo dell'area di tocco: ::before allarga la zona sensibile senza ingombrare la vista. Premuto = oro. */
 #touch{display:none}
 body.touch #touch{display:block}
+/* v1.70: con tastiera o controller spariscono solo la levetta e i tasti dell'azione. Schemi, cambi, tattica, T.O. e pausa restano
+   toccabili e dicono anche il tasto che li sceglie (comando-in-uso.js) */
+body.senza-tasti :is(#joy,.tb:not(.ang)){display:none!important}
+body.senza-tasti :is(#chiamateAttacco button,#tCambi)::after{position:absolute;right:5px;top:3px;font:700 9.5px/1 system-ui;color:var(--h-tenue)}
+body.senza-tasti #chiamateAttacco button{position:relative}
+body.usa-tastiera #chiamateAttacco button:nth-child(1)::after{content:'Q'} body.usa-tastiera #chiamateAttacco button:nth-child(2)::after{content:'W'}
+body.usa-tastiera #chiamateAttacco button:nth-child(3)::after{content:'E'} body.usa-tastiera #tCambi::after{content:'B'}
+body.usa-pad #chiamateAttacco button:nth-child(1)::after{content:'↑'} body.usa-pad #chiamateAttacco button:nth-child(2)::after{content:'→'}
+body.usa-pad #chiamateAttacco button:nth-child(3)::after{content:'↓'} body.usa-pad #tCambi::after{content:'View'}
+body.usa-pad #emergenzaBoa kbd{font-size:0} body.usa-pad #emergenzaBoa kbd::after{content:'↑';font-size:11px}
+body.touch.senza-tasti #qte{left:auto;right:calc(16px + var(--sr));transform:scale(.9);transform-origin:100% 100%}
+body.touch.senza-tasti #qte.on{transform:none}
 #joy{position:fixed;left:calc(18px + var(--sl));bottom:calc(16px + var(--sb));width:118px;height:118px;border-radius:50%;background:rgba(12,27,48,.35);border:1.5px solid rgba(255,255,255,.55);z-index:8;opacity:.55;transition:opacity .15s}
 #joy.on{opacity:1}
 #joy span{position:absolute;left:0;right:0;top:-18px;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:rgba(255,255,255,.75);text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -628,7 +640,7 @@ body:not(.touch) #menu .solo-touch,body.touch #menu .solo-tastiera{display:none}
 #qte.on{opacity:1;transform:translateX(-50%) scale(1);animation:qteBatte .5s ease-in-out infinite alternate}
 #qte small{font-weight:700;opacity:.8;margin-left:.4em}
 @keyframes qteBatte{to{box-shadow:0 0 0 7px rgba(255,200,60,.15),0 4px 14px rgba(0,0,0,.35)}}
-body.touch #qte{display:none}
+body.touch:not(.senza-tasti) #qte{display:none}
 .tb.premi{border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}
 

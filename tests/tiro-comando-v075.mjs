@@ -123,8 +123,11 @@ try{
   const touch=async(type,nuovi)=>{contatti=nuovi;await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:nuovi});};
   const centro=()=>page.locator('[data-b="shoot"]').evaluate(b=>{const r=b.getBoundingClientRect();return {id:7,x:r.x+r.width/2,y:r.y+r.height/2};});
   const canali=['touch','Space','k','pad'];
+  // v1.70: tastiera e controller tolgono i tasti dell'azione; un tocco sull'acqua li rimette, come fa chi torna a giocare con il dito
+  const ditoSullAcqua=()=>page.evaluate(()=>window.__pallanuoto.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]})));
   async function premi(canale,muovi=false){
     if(canale==='touch'){
+      await ditoSullAcqua();
       if(muovi){await touch('touchStart',[{id:3,x:90,y:260}]);await touch('touchMove',[{id:3,x:145,y:260}]);}
       await touch('touchStart',[...contatti,await centro()]);
     }else if(canale==='pad')await page.evaluate(muovi=>{const p=window.__pad;p.buttons[2]={pressed:true,value:1};p.axes=[muovi?1:0,0];},muovi);
@@ -354,7 +357,7 @@ try{
   // Due soli pollici: il sinistro mira alla boa, il destro può passare a
   // fine finta senza staccarsi da TIRO e generare prima un tiro involontario.
   for(const esito of ['pass','shot','cancel','perdita']){
-    await prepara();
+    await prepara();await ditoSullAcqua();
     const boa=await page.evaluate(()=>{
       const {players}=window.__pallanuoto.teams[0],b=players[1],p=players[4];
       p.scheda={...p.scheda,finta:'polsoTeso'};

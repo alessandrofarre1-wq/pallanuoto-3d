@@ -10,7 +10,7 @@ import { sospendiPad } from './input.js';
 // mappatura standard del W3C (https://w3c.github.io/gamepad/#remapping) e comandi di input.js
 export const TASTI_STANDARD=Object.freeze([
   ['A','Passa'], ['B','Taglio · girata · raddoppio'], ['X','Tiro'], ['Y','Palombella'], ['LB','Cambia'], ['RB','Sprint'],
-  ['LT','Time-out'], ['RT','Sprint'], ['View · Opzioni','—'], ['Menu · Start','Pausa'], ['L3 (levetta sinistra premuta)','—'],
+  ['LT','Time-out'], ['RT','Sprint'], ['View · Opzioni','Cambio consigliato'], ['Menu · Start','Pausa'], ['L3 (levetta sinistra premuta)','—'],
   ['R3 (levetta destra premuta)','—'], ['Croce su','Schema A · emergenza sulla boa'], ['Croce giù','Schema C'], ['Croce sinistra','Schema P · blocco'],
   ['Croce destra','Schema B'], ['Home · tasto del controller','—']
 ]);

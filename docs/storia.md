@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.70 — Tasti sullo schermo con controller e tastiera](versioni/v170-tasti-schermo.md).
 - [v1.69 — Record personali](versioni/v169-record.md).
 - [v1.68 — Finale punto a punto](versioni/v168-finale.md).
 - [v1.67 — Pagelle e migliore in acqua](versioni/v167-pagelle.md).

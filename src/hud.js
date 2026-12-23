@@ -18,11 +18,14 @@ import { etichettaChiamata, momentoGiusto, offertaChiamate } from './chiamate-at
 import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 import { statoArcade } from './rigore-arcade.js';
+import { comandoInUso, senzaTasti } from './comando-in-uso.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
 let schemiAperti=!TOUCH, invitoBattuta=false;
-export function apriSchemi(v){ schemiAperti = v===undefined ? !schemiAperti : (TOUCH ? v : true); }
+// v1.70: con tastiera o controller la fila dell'uomo in più resta aperta, come sul computer
+const conDito=()=>TOUCH&&!senzaTasti();
+export function apriSchemi(v){ schemiAperti = v===undefined ? !schemiAperti : (conDito() ? v : true); }
 export function aggiornaTabellone(){
   // ogni squadra: colore della calottina (pallino a forma di cuffia e filo sotto la sigla), sigla sempre scritta, e il segno
   // «tu» sulla squadra comandata: le squadre si distinguono anche senza guardare il colore
@@ -74,7 +77,7 @@ export function updateHUD(){
   // illuminato (body.palomba); prima era il tocco di TIRO per lo schizzo o il colonnello in controfuga
   { const q=ctrl&&ctrl.qte&&ctrl.qte.tipo==='lob'&&palombellaDisponibile(ctrl)&&
       (!ctrl.act||ctrl.act.done||ctrl.act.kind==='fake')?ctrl.qte:null, el=$('qte'), b=document.querySelector('.tb[data-b="lob"]');
-    const t=q?`Palombella!<small>(L) · il portiere è fuori dai pali</small>`:"";
+    const t=q?`Palombella!<small>(${comandoInUso()==='pad'?'Y':'L'}) · il portiere è fuori dai pali</small>`:"";
     if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=t; el.classList.toggle('on',!!q); }
     if(document.body.classList.contains('palomba')!==!!q) document.body.classList.toggle('palomba',!!q);
     if(b){ const on=!!q; if(b.classList.contains('premi')!==on) b.classList.toggle('premi',on); } }
@@ -162,9 +165,9 @@ export function updateHUD(){
   const up=atk&&manUp(hum)&&game.state==='play';
   // si apre da sola a ogni superiorità e, se non si sceglie niente, si richiude dopo 5 s di gioco (resta la pillola chiusa)
   if(up&&hum.uomoPossT!==uomoAperto){ uomoAperto=hum.uomoPossT; uomoChiudi=game.time+5; apriSchemi(true); }
-  if(up&&TOUCH&&uomoChiudi!=null&&game.time>=uomoChiudi){ uomoChiudi=null; if(!hum.uomo) apriSchemi(false); }
+  if(up&&conDito()&&uomoChiudi!=null&&game.time>=uomoChiudi){ uomoChiudi=null; if(!hum.uomo) apriSchemi(false); }
   if(!up){ uomoAperto=null; uomoChiudi=null; }
-  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-')+'|'+schemiAperti:'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay+(hum.difesaBase??''))+'|'+piano;
+  const key=(up?'u'+(hum.uomo?hum.uomo.schema.id+hum.uomo.fase:'-')+'|'+schemiAperti+comandoInUso():'')+(atk?'a'+hum.atkPlay:'d'+hum.defPlay+(hum.difesaBase??''))+'|'+piano;
   if(key!==tacKey&&up){
     tacKey=key;
     const lista=schemiUomo(hum), cur=hum.uomo?hum.uomo.schema:null;
@@ -173,9 +176,10 @@ export function updateHUD(){
     const fase=cur&&cur.fasi.length>1?` ${hum.uomo.fase+1}/${cur.fasi.length}`:'';
     if(!schemiAperti) h=`<span class="chip on up" data-apri="1" title="${cur?cur.nome:'4-2 base'}">6c5 · ${siglaUomo(cur)}${fase} ▾</span>`;
     else {
-      h=`<span class="chip lab up" data-apri="1">6c5${TOUCH?' ▴':''}</span>`;
-      lista.forEach((sc,i)=>{ h+=`<span class="chip up${cur===sc?' on':''}" data-i="${i}" title="${sc.nome}">${i+1} ${siglaUomo(sc)}${cur===sc?fase:''}</span>`; });
-      h+=`<span class="chip up${!cur?' on':''}" data-i="3" title="4-2 della strategia">4 Base</span>`;
+      h=`<span class="chip lab up" data-apri="1">6c5${conDito()?' ▴':''}</span>`;
+      const segno=comandoInUso()==='pad'?['↑','→','↓','←']:[1,2,3,4];      // i tasti che scelgono davvero lo schema
+      lista.forEach((sc,i)=>{ h+=`<span class="chip up${cur===sc?' on':''}" data-i="${i}" title="${sc.nome}">${segno[i]} ${siglaUomo(sc)}${cur===sc?fase:''}</span>`; });
+      h+=`<span class="chip up${!cur?' on':''}" data-i="3" title="4-2 della strategia">${segno[3]} Base</span>`;
     }
     $('tac').innerHTML=h;
   } else if(key!==tacKey){

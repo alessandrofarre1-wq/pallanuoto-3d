@@ -1,5 +1,6 @@
 // Schermata «Comandi» (v1.13). Ale: «le descrizioni sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori
 // dettagli»: una riga per comando, nelle schede Telefono, Tastiera e Controller; il resto in un riquadro che si apre con «i».
+import { comandoInUso } from './comando-in-uso.js';
 const $=id=>document.getElementById(id);
 const DETTAGLI={
   tiro:{ titolo:'Tiro', righe:{
@@ -18,8 +19,8 @@ const DETTAGLI={
   schemi:{ titolo:'Schemi', righe:{
     // v1.65: otto schemi in parità, tre alla volta a rotazione tra quelli possibili in quel momento
     touch:['In attacco compaiono tre schemi alla volta, a rotazione. Bordo oro: è il momento giusto.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],
-    tastiera:['Attacco: Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.','Difesa: Q prende la difesa di emergenza quando compare.','Uomo in più: Q W E i tuoi schemi, 4 la base.'],
-    pad:['Attacco: ↑ → ↓ i tre schemi mostrati, nell’ordine · ← il blocco.','Difesa: ↑ prende la difesa di emergenza quando compare.','Uomo in più: ↑ → ↓ i tuoi schemi, ← la base.'],
+    tastiera:['Attacco: Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.','Difesa: Q prende la difesa di emergenza quando compare.','Uomo in più: Q W E i tuoi schemi, 4 la base.','Sul telefono schemi e cambi si possono anche toccare: restano sullo schermo.'],
+    pad:['Attacco: ↑ → ↓ i tre schemi mostrati, nell’ordine · ← il blocco.','Difesa: ↑ prende la difesa di emergenza quando compare.','Uomo in più: ↑ → ↓ i tuoi schemi, ← la base.','Sul telefono schemi e cambi si possono anche toccare: restano sullo schermo.'],
     tutti:['Quando un compagno si libera ha un anello oro: premi PASSA senza toccare la levetta. Se ripeti sempre lo stesso schema la difesa lo legge.','Attacco, difesa e difesa di emergenza (zona a M o rientro) si scelgono nella scheda Tattica: prima della gara, in pausa, tra i tempi e nel time-out.'] } }
 };
 let modoAttuale=null;
@@ -39,7 +40,8 @@ export function chiudiDettagliComandi(){ const el=$('cmDett'); if(el) el.hidden=
 // all'apertura la scheda giusta: il controller se è collegato, il telefono se lo schermo è touch, altrimenti la tastiera
 export function apriComandi(){
   let pad=false; try{ pad=[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected); }catch(e){ pad=false; }
-  scegliModo(pad?'pad':document.body.classList.contains('touch')?'touch':'tastiera');
+  const uso=comandoInUso();      // v1.70: chi gioca con la tastiera su un tablet trova la sua scheda
+  scegliModo(uso!=='dito'?uso:pad?'pad':document.body.classList.contains('touch')?'touch':'tastiera');
   chiudiDettagliComandi();
 }
 const v=$('vComandi');

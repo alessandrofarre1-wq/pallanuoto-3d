@@ -1,3 +1,7 @@
+## v1.70 — Tasti sempre sullo schermo del telefono
+
+Prima su un telefono levetta e tasti restavano anche giocando con controller o tastiera, e la fila dell’uomo in più si richiudeva dopo 5 secondi. Ora con controller o tastiera i tasti dell’azione spariscono e la fila resta aperta; con il dito è tutto come prima. View sul controller, prima senza funzione, fa il cambio consigliato.
+
 ## v1.69 — La Bacheca teneva solo i trofei
 
 Ora ha due sezioni, Trofei e Record. Nella schermata finale della partita singola la frase di circostanza («Bella partita.») lascia il posto alle novità quando ce ne sono, e dopo una sconfitta «Rigioca» si chiama «Rivincita».

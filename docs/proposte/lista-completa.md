@@ -74,7 +74,7 @@ geografico. Quella piscina non è un luogo».
 | F | Niente tiro diretto dentro i 6 m dopo un'espulsione | **fatto v1.13**: tiri diretti dopo un'espulsione tra 2 e 6 m 9 su 51 → 0 su 46 (sonda, 4 partite); anche con la palla in volo | v1.13 |
 | G | Alza e tira da fuori i 6 m | **fatto v1.13**: tiri diretti dal fallo semplice oltre i 6 m 1 → 19 in 4 partite (2 gol); per Ale TIRO tenuto oltre 1,15 s è controfallo | v1.13 |
 | H | Rigore arcade | fatto: porta inquadrata, mirino che si stringe tenendo TIRO, TUFFO del portiere (mani basse, presto ricade, tardi non arriva, a due mani se intuisce), anche nella serie | v1.18 |
-| I | Controller tipo Backbone | prova dei tasti fatta; aspetta la prova di Ale | v1.22 |
+| I | Controller tipo Backbone | prova dei tasti fatta; nella v1.70 spariscono i tasti dell’azione dallo schermo; aspetta la prova di Ale | v1.22, v1.70 |
 | J | Tastiera | sprint su S fatto | v1.22 |
 | K | Ripartenza sugli schemi di apertura, meno intralcio | **fatto v1.14**: lo schema resta con un cambio volante in corso (prima un istante su cinque tornava ai posti per vicinanza), corsie prese subito, niente scambi di lato tra compagni alla stessa altezza; compagni sotto i 2 m 0,40 → 0,29 per istante, davanti a chi porta palla 0,13 → 0,08 (sonda, 8 partite) | v1.14 |
 | L | Schermata Comandi aggiornata e testi essenziali (Ale 8/12: «La schermata "Comandi di gioco" ha ancora la schermata vecchia e tasti superati»; «Le descrizioni sono essenziali e nel caso ci sono degli overlay»; niente fonti o dati inutili) | fatto: schede Telefono, Tastiera, Controller, foto nuova, testi dei menu accorciati | v1.13 |
@@ -104,7 +104,9 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - ~~pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella~~ fatto nella v1.67;
 - ~~finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea~~ fatto nella v1.68;
 - ~~record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto~~ fatto nella v1.69;
-- training center con delle sfide, da definire con Ale.
+- training center con delle sfide, divise da Ale in tecnica e tattica. Comandi uguali per tutti, senza combinazioni solo per il controller. Proposta in attesa della sua conferma: rigori, in porta, finta e tiro (tecnica); uomo in più, controfuga, ultimo attacco (tattica).
+
+**Tasti sullo schermo con controller e tastiera** (23 dicembre): «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere» — fatto nella v1.70, [rapporto](../versioni/v170-tasti-schermo.md).
 
 ## 3. La nota di Codex sui repository (8/12): analisi
 | Strumento | Cosa dice Codex | Cosa c'è già nel gioco | Proposta |
