@@ -1,20 +1,20 @@
 // Training center (v1.71, v1.72): gioca le sfide da sole, per tarare tempi, posti e stelle (ALLENAMENTO in taratura.js, SFIDE in allenamento.js).
 // Uomo in più, Uomo in meno, Controfuga, Rientro e Ultimo attacco: li gioca il computer al posto del giocatore. Nelle altre dita finte sui
 // tasti veri, con tre mani: «prima volta» (tempi a caso), «discreta», «pratica». «fermo»: chi difende non tocca niente.
-// Uso: node strumenti/sonda-sfide.mjs [--sfide=rigori,uomo] [--volte=8] [--squadra=ITA] [--seme=23]
+// Uso: node strumenti/sonda-sfide.mjs [--sfide=rigori,uomo] [--volte=8] [--squadra=ITA] [--seme=23] [--radice=<copia del progetto>]
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const arg=(k,d)=>process.argv.find(a=>a.startsWith(`--${k}=`))?.slice(k.length+3)??d;
 const volte=+arg('volte',8), squadra=arg('squadra','ITA'), seme=+arg('seme',23);
-const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,uomo,meno,controfuga,rientro,schemi,centro,ultimo').split(',');
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,fianco,uomo,meno,controfuga,rientro,schemi,centro,ultimo').split(',');
+const root=path.resolve(arg('radice',path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')));
 const server=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errori=[];
-const MANI={ uomo:[null], ultimo:[null], controfuga:[null,0,1], meno:[null,'fermo'], rientro:[null,'fermo'], contrasto:['fermo',0,1,2] }, soloMano=arg('mano',null);
+const MANI={ uomo:[null], ultimo:[null], controfuga:[null,0,1], meno:[null,'fermo'], rientro:[null,'fermo'], contrasto:['fermo',0,1,2], fianco:['fermo',0,1,2] }, soloMano=arg('mano',null);
 const lavori=quali.flatMap(id=>(MANI[id]||[0,1,2]).map(mano=>({id,mano}))).filter(l=>soloMano===null||String(l.mano)===soloMano);
 const righe=[];
 async function lavora(){
@@ -31,7 +31,7 @@ async function lavora(){
   while(lavori.length){
     const L=lavori.shift(); const t=Date.now();
     const r=await page.evaluate(async({id,mano,volte})=>{
-      const H=window.__pallanuoto,G=H.game,c=window.__caso,prove=[],motivi={},[St,En,Ch]=await Promise.all(['stato','entrate','chiamate-attacco'].map(n=>import(`/src/${n}.js`)));
+      const H=window.__pallanuoto,G=H.game,c=window.__caso,prove=[],motivi={},[St,En,Ch]=await Promise.all(['stato','entrate','chiamate-attacco'].map(n=>import(`/src/${n}.js`))),Fi=await import('/src/palla-a-fianco.js').catch(()=>null);
       const tasto=(code,giu)=>window.dispatchEvent(new KeyboardEvent(giu?'keydown':'keyup',{code,key:code,bubbles:true}));
       const giu=new Set(),tieni=(code,si)=>{ if(si===giu.has(code)) return; si?giu.add(code):giu.delete(code); tasto(code,si); };
       const gauss=()=>c()+c()+c()-1.5;
@@ -68,7 +68,7 @@ async function lavora(){
             if(mano&&m&&chiuso&&G.time-P.da>.5){ verso(m.x-s.x,m.z-s.z); P.d=G.time+.08; tieni('KeyD',true); continue; }
             if(d<P.tiro||mano&&G.time-S.t0>9){ verso(0,s.z>0?-1:1); P.k=G.time+(mano?.35:.15); tieni('KeyK',true); continue; }
             verso(gx-s.x,-s.z*.5); tieni('KeyS',Math.floor(G.time*8)%2===0);
-          }else if(['volo','palombella','alza','boa','contrasto','schemi','centro'].includes(id)&&!A){
+          }else if(['volo','palombella','alza','boa','contrasto','fianco','schemi','centro'].includes(id)&&!A){
             const via=()=>{ for(const k of [...giu]) tieni(k,false); },B=H.ball,h=B.holder,[t,o]=H.teams,gx=t.dir*12.5,gk=o.players[0];
             if(S.fase!=='gioco'||G.state!=='play'){ via(); P=null; continue; }
             P||={da:G.time,lato:c()<.5?-1:1,a:c(),b:c(),prossimo:0};
@@ -99,6 +99,16 @@ async function lavora(){
               const og=-t.dir*12.5,dx=og-h.x,dz=-h.z,n=Math.hypot(dx,dz)||1,tx=h.x+dx/n*.9,tz=h.z+dz/n*.9;
               const d=Math.hypot(tx-me.x,tz-me.z); if(d>.2) verso(tx-me.x,tz-me.z); else via(); if(d>1.2) tieni('KeyS',Math.floor(G.time*8)%2===0); else tieni('KeyS',false);
               if(Math.hypot(h.x-me.x,h.z-me.z)<1.3&&G.time>=P.prossimo){ P.prossimo=G.time+[.35+c()*.7,.72+c()*.35,.8+c()*.08][mano]; tieni('KeyD',true);P.d=G.time+.06; } else if(G.time>(P.d||0)) tieni('KeyD',false);
+            }else if(id==='fianco'){
+              // prima volta: gli va addosso e tocca a caso; discreta: si mette alla sua altezza e tocca quando capita; pratica: aspetta il segnale d'oro (0,2-0,3 s per reagire)
+              const me=St.ctrl; if(!me) { via();continue; }
+              if(!h){ verso(B.x+B.vx*.3-me.x,B.z+B.vz*.3-me.z); continue; }
+              if(h.team===t) { via();continue; }
+              const lato=Math.sign(-(me.x-h.x)*h.fz+(me.z-h.z)*h.fx)||1,av=mano?.35:-.1,di=mano===2?.9:.95,tx=h.x+h.fx*av-h.fz*lato*di+h.vx*.25,tz=h.z+h.fz*av+h.fx*lato*di+h.vz*.25;
+              if(mano) verso(tx-me.x,tz-me.z,.3); else verso(h.x-me.x,h.z-me.z); tieni('KeyS',Math.floor(G.time*8)%2===0);
+              const oro=Fi?.momentoFianco(me,h); if(!oro) P.oro=null; else P.oro??=G.time+.22+c()*.1;
+              const tocca=mano===2?P.oro&&G.time>=P.oro:mano===1?Fi?.affiancato(me,h)&&G.time>=P.prossimo:Math.hypot(h.x-me.x,h.z-me.z)<1.3&&G.time>=P.prossimo;
+              if(tocca&&G.time>P.prossimo){ P.prossimo=G.time+[.3+c()*.6,.6+c()*.4,.35][mano]; tieni('KeyD',true);P.d=G.time+.06; } else if(G.time>(P.d||0)) tieni('KeyD',false);
             }else if(id==='schemi'||id==='centro'){
               if(h?.team!==t){ if(mano===2&&B.target&&B.target===P.per) tieni('KeyK',false); mira(contro); continue; }
               const d=Math.hypot(gx-h.x,h.z),boa=En.centroAttacco(t);

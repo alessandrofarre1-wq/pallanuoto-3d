@@ -3,7 +3,8 @@
 import { BRV, G, HL, HW, clamp, dist } from './costanti.js';
 
 const disponibilePerBattuta=p=>p&&!p.excluded&&!p.uscendo&&!p.rientro?.varco;
-const dietro=(r,x)=>(x-r.punto.x)*r.squadra.dir<=1e-6;
+// Chi con la palla in mano non avanza per 2 s può battere un po' più avanti, sempre di più: nessun ingombro ferma il gioco (v1.76).
+const dietro=(r,x)=>(x-r.punto.x)*r.squadra.dir<=1e-6+(r.fermoDa==null?0:Math.max(0,r.attesa-r.fermoDa-2)*.3);
 export const fermoAlControfallo=(r,p)=>(r.attesa<.55&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.lanciatore);
 // v1.50: chi muove la restituzione (non il ciclo generale dei giocatori fermi): il battitore e, finché va sulla palla, chi la raccoglie
 export const guidatoDallaRestituzione=(r,p)=>p===r.battitore||(r.fase==='raccogli'&&p===r.raccoglitore);
@@ -21,6 +22,17 @@ export function lasciaLaPalla(r,p,palla){
   if(d>(ingombra?1.1:1.4))return null;
   if(d<.05){dx=-p.team.dir;dz=0;d=1;}
   return {x:clamp(palla.x+dx/d*1.6,-HL+.5,HL-.5),z:clamp(palla.z+dz/d*1.6,-HW+.5,HW-.5)};
+}
+// v1.76: presa la palla, chi batte torna sul punto del fallo o dietro. Chi gli sta davanti si sposta di lato: con un avversario e un
+// compagno in fila sulla strada restava lì per sempre (trovato dalla prova dei cambi: minuti di gioco fermo).
+export function liberaLaStrada(r,p){
+  const b=r.battitore;
+  if(!r.raccolta||!b||p===b||p.isGK||dietro(r,b.x))return null;
+  const mx=r.punto.x-b.x,mz=r.punto.z-b.z,m=Math.hypot(mx,mz)||1,ux=mx/m,uz=mz/m;
+  const dx=p.x-b.x,dz=p.z-b.z,avanti=dx*ux+dz*uz,lato=dz*ux-dx*uz;
+  if(avanti<-.3||avanti>m+1.5||Math.abs(lato)>1)return null;
+  const s=lato<0?-1:1;
+  return {x:clamp(p.x-uz*s*1.3,-HL+.5,HL-.5),z:clamp(p.z+ux*s*1.3,-HW+.5,HW-.5)};
 }
 export function scegliRaccoglitore(r,palla){
   return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,palla)<dist(a,palla)?p:a,null);
@@ -106,6 +118,8 @@ export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
     if(r.bordo||dist(p,b)>.48+Math.max(0,r.attesa-4)*.25||b.y>1.0)return false;
     r.raccolta=true;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
   }
+  const manca=Math.abs(p.x-r.punto.x);
+  if(r.manca==null||manca<r.manca-.08){r.manca=manca;r.fermoDa=r.attesa;}
   if(dentro()&&dietro(r,p.x)&&dist(p,b)<.55){
     r.battuta??={x:p.x,z:p.z};
     return true;

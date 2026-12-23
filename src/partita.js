@@ -13,8 +13,9 @@ import { richiediHighlights } from './highlights.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, contropiedeAperto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { affiancato, pallaScoperta } from './palla-a-fianco.js';
 import { aggiornaPallaRimessa, rimessaDallaPanchina, scegliBattitoreLaterale } from './rimessa-laterale.js';
-import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla } from './restituzione-controfallo.js';
+import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla, liberaLaStrada } from './restituzione-controfallo.js';
 import { aggiornaRecuperoScadenza, fischiaScadenza, possessoScaduto, scegliRecuperanteScadenza, spazioPerLaRaccolta } from './scadenza-possesso.js';
 import { scegliBattutaScadenza } from './battuta-scadenza.js';
 import { aggiornaScatto } from './espulsioni-tempi.js';
@@ -25,7 +26,7 @@ import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
 import { imboccoPozzetto, obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
 import { aggiornaGiocoFermo } from './gioco-fermo.js';
 import { muoviPortiere } from './portiere-movimento.js';
-import { CONTR_AI, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
+import { CONTR_AI, FIANCO, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
 export { CONTR_AI, PRESSING_CONSUMO };
 const GUARDA_PALLA=3;      // m dal posto: da più lontano ci arriva a nuoto
 // Stessa risposta di nuoto e scivolamento nel gioco vivo e durante un tiro libero.
@@ -90,7 +91,7 @@ function aggiornaRimessaLaterale(r,dt){
       movePlayer(p,0,0,false,dt);continue;
     }
     if(p===r.battitore||controfallo&&guidatoDallaRestituzione(r,p))continue;
-    const lascia=controfallo&&!manuale(p)?lasciaLaPalla(r,p,ball):null;
+    const lascia=controfallo&&!manuale(p)?lasciaLaPalla(r,p,ball)||liberaLaStrada(r,p):null;
     if(lascia){muoviVerso(p,lascia,dt);continue;}
     if(manuale(p)&&!p.uscendo&&!p.excluded){movePlayer(p,inp.x,inp.z,inp.sprint,dt);continue;}
     if(p.uscendo){muoviVerso(p,obiettivoUscita(p),dt);continue;}
@@ -363,7 +364,10 @@ function passo(dt){
         // Disciplina ci prova anche quando non dovrebbe; in controfuga, superato, spende il fallo per fermare l'azione
         const c=ball.holder, lato=latoContrasto(p,c), palla=pallaEsposta(c), dis=(pesata(p.s.dis)-40)/59;
         const fuga=contropiedeAperto(c);
-        if(fuga && rnd()<dt*(1.2+1.2*(pesata(p.s.dif)-40)/59)) tackle(p,c,{voluto:true,origine:'fuga'});
+        // v1.76 (Majoni): chi gli nuota a fianco, alla sua altezza, cerca la palla nel momento giusto della bracciata, non il corpo
+        const fianco=affiancato(p,c);
+        if(fuga && rnd()<dt*(fianco?FIANCO.fallo:1)*(1.2+1.2*(pesata(p.s.dif)-40)/59)) tackle(p,c,{voluto:true,origine:'fuga'});
+        else if(fianco&&pallaScoperta(c,fianco)){ if(rnd()<dt*FIANCO.voglia*(.5+(pesata(p.s.dif)-40)/59)&&(p.colpi||[]).filter(t=>game.time-t<1.5).length<2) contrasto(p,c); }
         else {
           const voglia=(lato==='dietro'?0.25+0.9*(1-dis):1)*(palla==='alzata'?0.3+0.8*(1-dis):palla==='palleggio'?1.4:1);
           // stessa regola del giocatore: disturbo a tocchi; il terzo tocco ravvicinato è fallo, e il computer insiste di rado

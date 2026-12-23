@@ -13,9 +13,10 @@ import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, frec
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
+import { momentoFianco } from '../palla-a-fianco.js';
 import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
-import { TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
+import { FIANCO, TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
 import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} from './ambiente-animato.js';
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
@@ -71,7 +72,11 @@ export function render(dt,now){
   const t=now*0.001;
   aggiornaAmbienteAnimato(dt);
   animateWater(t);
-  for(const p of allPlayers) updateRig(p,dt,t);
+  for(const p of allPlayers){
+    // v1.76: nelle sfide chi non serve non è in acqua (sfide.js). Un ultimo passaggio spegne anche il bordo d'acqua attorno al corpo.
+    const primaCera=p.mesh.g.visible; p.mesh.g.visible=!p.assente;
+    if(!p.assente||primaCera) updateRig(p,dt,t);
+  }
   for(const c of comparseVisibili()) updateRig(c,dt,t);      // chi entra o esce con un cambio
   // palla
   const h=ball.holder; let by;
@@ -205,6 +210,11 @@ export function render(dt,now){
       passMark.material.color.setHex(libero?0xfacc15:0xffffff); passMark.material.opacity=libero?1:0.6;
       passMark.scale.setScalar(libero?1.45+Math.sin(game.time*9)*0.12:1);
     }
+  }
+  // v1.76: anello oro sulla palla di chi nuota al fianco del giocatore comandato, nel momento in cui il suo braccio è indietro
+  else if(ctrl?.team.human&&!game.autoplay&&momentoFianco(ctrl,ball.holder)){
+    const c=ball.holder; passMark.visible=true; passMark.position.set(c.x+c.fx*FIANCO.palla,0.05,c.z+c.fz*FIANCO.palla);
+    passMark.material.color.setHex(0xfacc15); passMark.material.opacity=1; passMark.scale.setScalar(.9);
   }
   applicaCamera(dt,arcade,AR);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);

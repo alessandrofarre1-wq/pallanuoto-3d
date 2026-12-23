@@ -25,6 +25,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
+import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
@@ -813,6 +814,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(-s,add3(bassa,[.20,-.17,-.32*s]),[0,-1,-s],[.1,-1,-.2*s],.18,peso);
       }
     }
+    posaManoFianco(p,V,T,braccio);      // v1.76: braccio teso sulla palla di chi nuota a fianco
     return V;
   }
   const finta=kind==='fake'&&a, chiudeV=finta?0:chiude;

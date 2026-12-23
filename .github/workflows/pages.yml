@@ -100,6 +100,7 @@ jobs:
       - run: npm run manuale-boa
       - run: npm run manuale-controfuga
       - run: npm run manuale-zone
+      - run: npm run manuale-fianco
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri
@@ -321,6 +322,7 @@ jobs:
       - run: npm run senza-tasti
       - run: npm run allenamento
       - run: npm run sfide
+      - run: npm run gara-nuova
       - run: npm run rigori-finali -- --no-build
       - run: npm run desktop -- --no-build
       - run: npm run home -- --no-build

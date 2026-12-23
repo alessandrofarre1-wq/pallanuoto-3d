@@ -14,7 +14,7 @@ import { ALLENAMENTO } from '../src/taratura.js';
 const foto=process.argv.find(a=>a.startsWith('--foto='))?.slice(7);if(foto)fs.mkdirSync(foto,{recursive:true});
 
 // ---------- conti ----------
-assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[8,7],'otto sfide di tecnica e sette di tattica (v1.71: tre e tre)');
+assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[9,7],'nove sfide di tecnica e sette di tattica (v1.71: tre e tre; v1.76: Palla a fianco)');
 for(const s of SFIDE){
   assert.ok(s.stelle.length===3&&s.stelle[0]>0&&s.stelle[0]<s.stelle[1]&&s.stelle[1]<s.stelle[2]&&s.stelle[2]<=s.massimo,`${s.id}: tre soglie crescenti e raggiungibili`);
   assert.deepEqual([0,s.stelle[0]-1,s.stelle[0],s.stelle[1],s.stelle[2],s.massimo].map(p=>stelleDi(s,p)),[0,0,1,2,3,3]);
@@ -59,9 +59,9 @@ try{
     await page.screenshot({path:path.join(foto,nome+'.png')});await page.evaluate(()=>document.getElementById('fotoProva')?.remove()); };
   await apri();
 
-  // Dalla home con un dito; in orizzontale tre per riga (v1.72: quindici, l'elenco scorre), in verticale una. Bersagli da dito.
+  // Dalla home con un dito; in orizzontale tre per riga (v1.76: sedici, l'elenco scorre), in verticale una. Bersagli da dito.
   await scatto('home');await page.locator('#vHome [data-va="allenamento"]').tap();assert.equal(await vista(),'allenamento');await page.evaluate(()=>window.__passi(2));
-  assert.equal(await page.locator('.sf-sfida').count(),15);await scatto('scelta');
+  assert.equal(await page.locator('.sf-sfida').count(),16);await scatto('scelta');
   for(const [width,height] of [[844,390],[667,320],[393,852]]){
     await page.setViewportSize({width,height});
     const box=await page.locator('.sf-sfida').evaluateAll(l=>l.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,r:b.right,h:b.height,b:b.bottom,fuori:e.scrollWidth>e.clientWidth+1};}));
@@ -76,7 +76,7 @@ try{
   const avvia=id=>page.evaluate(id=>{ document.querySelector(`.sf-sfida[data-sfida="${id}"]`).click();window.__finche(()=>window.__pallanuoto.game.sfida.fase==='gioco'||window.__pallanuoto.arcade.stato());window.__passi(5); },id);
   const S=()=>page.evaluate(()=>{ const {game:G,ball:B,teams:[t,o],ctrl}=window.__pallanuoto,s=G.sfida,meta=p=>t.dir*(t.dir*12.5-p.x);
     return {stato:G.state,...s,schiera:null,mio:null,autore:null,giro:null,libero:null,fermi:s.fermi?.size,resta:s.fine-G.time,shot:G.shot,clock:G.clock,periodo:G.period,palla:B.holder?{i:B.holder.i,nostra:B.holder.team===t,gk:!!B.holder.isGK,mio:B.holder===ctrl,m:meta(B.holder)}:null,
-      punteggio:[t.score,o.score],espulsi:o.players.filter(p=>p.excluded).length,davanti:o.players.filter(p=>!p.isGK&&!p.excluded&&meta(p)<meta(B.holder||B)-1).length,
+      punteggio:[t.score,o.score],espulsi:o.players.filter(p=>p.excluded).length,davanti:o.players.filter(p=>!p.isGK&&!p.excluded&&!p.uscendo&&meta(p)<meta(B.holder||B)-1).length,
       compagni:t.players.filter(p=>!p.isGK&&meta(p)<meta(B.holder||B)+1).length,falli:[...t.players,...o.players].some(p=>p.pf||p.act),contro:!!t.contro,
       pallini:[...document.querySelectorAll('#sfidaPallini i')].map(e=>e.className).join('|')}; });
   // gol, palla persa, tempo: si provocano con gli strumenti della partita
@@ -90,9 +90,11 @@ try{
 
   // --- Finta e tiro ---
   await avvia('finta');assert.deepEqual(await numeri(),[1,1],'difficoltà e arbitro uguali per tutti');let s=await S();
-  assert.ok(s.fermi===11&&s.palla.mio&&s.palla.m>4.5&&s.palla.m<6.5&&s.davanti===0,JSON.stringify(s));assert.ok(s.shot<=ALLENAMENTO.finta.secondi&&s.shot>7,'il cronometro segna il tempo del tentativo');
-  const fermi=()=>page.evaluate(()=>{ const {game:G}=window.__pallanuoto;return [...G.sfida.fermi].map(p=>[p.x,p.z]); }),prima=await fermi();await page.evaluate(()=>window.__passi(60));
-  assert.ok((await fermi()).every(([x,z],i)=>Math.hypot(x-prima[i][0],z-prima[i][1])<.6),'gli altri guardano da metà vasca');
+  assert.ok(s.fermi===12&&s.palla.mio&&s.palla.m>4.5&&s.palla.m<6.5&&s.davanti===0,JSON.stringify(s));assert.ok(s.shot<=ALLENAMENTO.finta.secondi&&s.shot>7,'il cronometro segna il tempo del tentativo');
+  // v1.76 (Ale: «perché ogni volta metti tutti i giocatori se ne servono molti di meno?»): in acqua solo chi tira e il portiere da battere
+  const inAcqua=()=>page.evaluate(()=>window.__pallanuoto.allPlayers.filter(p=>p.mesh.g.visible).map(p=>[p.team.idx,p.isGK]));
+  await page.evaluate(()=>window.__passi(60));assert.deepEqual(await inAcqua(),[[0,false],[1,true]].map(([t,g])=>[t,g]),'solo chi tira e il portiere');
+  assert.ok(await page.evaluate(()=>window.__pallanuoto.allPlayers.every(p=>p.mesh.g.visible||p.assente&&Math.abs(p.z)>30)),'gli altri non sono in vasca');
   assert.ok(await page.evaluate(()=>['tac','chiamateAttacco','tCambi'].every(id=>!document.getElementById(id)?.offsetParent)&&!document.querySelector('.tb[data-b="to"]')?.offsetParent&&!document.getElementById('score').offsetParent),'niente schemi, cambi, time-out né punteggio');
   await segna();s=await S();assert.deepEqual([s.fase,s.punti,s.esiti],['esito',1,[1]],'gol senza finta: un punto');
   assert.match(await page.locator('#cronaca').innerText(),/GOL!.*1 punto/s);await scatto('gol');
@@ -149,7 +151,7 @@ try{
 
   // Tutto resta dopo il ricaricamento, e la partita dopo è quella di sempre
   const salvato=await page.evaluate(()=>JSON.parse(localStorage.getItem('pallanuoto-allenamento-v1')));assert.deepEqual([salvato.sfide.ultimo.record,salvato.sfide.ultimo.volte],[3,1]);
-  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} STELLE SU 45`));
+  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} STELLE SU 48`));
   await avvia('controfuga');await esci();await page.locator('#vAllenamento [data-home]').tap();
   assert.deepEqual(await page.evaluate(()=>{ const H=window.__pallanuoto;H.scegliSquadre('ITA','ESP');document.getElementById('goBtn').click();window.__passi(400);
     return [H.game.sfida,H.game.period,H.teams.map(t=>t.score+t.timeouts),document.getElementById('sfidaPallini').hidden,!!document.getElementById('score').offsetParent,H.game.state,H.allPlayers.filter(p=>p.excluded).length]; }),[null,1,[2,2],true,true,'play',0],'la partita vera riparte pulita');

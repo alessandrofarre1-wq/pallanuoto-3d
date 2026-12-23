@@ -46,6 +46,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   `contropiedeAperto` in `regole.js`, prova `npm run manuale-controfuga`): in ripartenza, con al massimo un difensore davanti a chi porta
   palla e a più di 6,5 m dalla porta, il fallo da dietro è espulsione 8 volte su 10, di lato 5, di fronte 2 (di più o di meno secondo
   Disciplina e arbitro). Stesso metro per il computer e per il terzo tocco di CONTRASTA; prima chi giocava se la cavava quasi sempre.
+  Palla a fianco v1.76: chi nuota spingendo la palla non la tiene in mano (art. 2.18), quindi toccarla è regolare; resta espulsione
+  impedirgli di nuotare con il corpo (art. 10.1.4.1). Chi va davvero sulla palla non fa fallo tattico (art. 10.1.5).
   Allontanamento in dorso v1.28 (Ale: «si gira a stile per allontanarsi ... un giocatore vero si allontanerebbe utilizzando il dorso
   seduto anche perché non deve staccare gli occhi dalla palla»): chi ha fatto fallo arretra sempre con la bicicletta guardando la palla
   (`targetDopoFallo` con `indietro`, `muoviVerso`), anche se marcava chi ha la palla: prima quella regola lo faceva girare a stile
@@ -66,4 +68,4 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## Ripresa dopo il fallo in attacco: nessun blocco (v1.73)
 
-Mentre il battitore va a prendere la palla in acqua, chi le sta entro 1,1 m gli fa posto, compagni e avversari (`lasciaLaPalla` in `restituzione-controfallo.js`). Dopo 4 s la raccoglie anche da più lontano, 25 cm in più ogni secondo. Prima tre corpi intorno alla palla potevano lasciare il gioco fermo per sempre. Prova `npm run manuale-boa`.
+Mentre il battitore va a prendere la palla in acqua, chi le sta entro 1,1 m gli fa posto, compagni e avversari (`lasciaLaPalla` in `restituzione-controfallo.js`). Dopo 4 s la raccoglie anche da più lontano, 25 cm in più ogni secondo. Prima tre corpi intorno alla palla potevano lasciare il gioco fermo per sempre. Prova `npm run manuale-boa`. Presa la palla, chi si trova sulla strada fra lui e il punto del fallo si sposta di lato (`liberaLaStrada`, v1.76); se per 2 s non avanza può battere un po' più avanti.

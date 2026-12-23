@@ -328,6 +328,7 @@ body.in-difesa .tb[data-b="pass"] :is(.ic-contrasta,.et-contrasta){display:block
 .tb.on small{color:rgba(11,29,51,.7)}
 .tb.scatto{border-color:var(--h-oro);box-shadow:0 0 0 2px var(--h-oro)}      /* sprint a tocchi: acceso finché lo scatto dura */
 .tb.on svg{color:inherit}
+body.in-difesa .tb[data-b="pass"].ora:not(.on){--tb-c:var(--h-oro);box-shadow:0 0 0 3px var(--h-oro)}      /* v1.76: chi nuota a fianco ha la palla scoperta */
 /* v1.11 (Ale: «a volte mi capita di sfiorare il tasto tiro quando voglio scattare»): TIRO 14 px più in alto e SPRINT 4 px più in
    basso: tra i due 26 px invece di 8, e le zone di tocco (8 px attorno a ogni tasto) non si sovrappongono più */
 body.touch .tb[data-b="shoot"]{right:calc(16px + var(--sr));bottom:calc(80px + var(--sb))}
@@ -1523,7 +1524,7 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
   .rc-colonne{gap:0 20px} .rc-colonne h3{margin-top:12px} .rc-riga>strong{width:44px;font-size:26px} .rc-conti span{padding:6px 4px}
 }
 
-/* ================= TRAINING CENTER (v1.71, quindici sfide dalla v1.72) ================= */
+/* ================= TRAINING CENTER (v1.71, quindici sfide dalla v1.72, sedici dalla v1.76) ================= */
 #vHome .modalita-home>.m-cta b{font-size:20px;letter-spacing:-.04em;line-height:1.05}
 #vHome .modalita-home>.m-cta .m-play{flex:none;width:32px;height:32px}
 @media (orientation:landscape) and (max-height:430px){ #vHome .modalita-home>.m-cta{min-height:56px} #vHome .modalita-home>.m-cta b{font-size:16px;white-space:nowrap} #vHome .modalita-home>.m-cta small{font-size:8px} }

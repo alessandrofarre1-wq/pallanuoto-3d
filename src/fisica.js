@@ -19,7 +19,8 @@ import { fuoriPerCambio, zonaCambi } from './corsia-cambi.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, DISTANZA_CORPI, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { nonLaRiprende } from './palla-a-fianco.js';
+import { CON_PALLA, DISTANZA_CORPI, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -35,6 +36,7 @@ function frontePalla(p){
   return [x/l*(1-k)-gx/g*k,z/l*(1-k)+p.z/g*k];
 }
 export function movePlayer(p,dx,dz,sprint,dt){
+  if(p.assente) return;      // v1.76: nelle sfide chi non serve non è in acqua (sfide.js)
   if(Math.hypot(dx,dz)>.2&&p.freeThrow&&ball.holder===p&&!p.act&&!p.charging&&!(game.time<game.sfida?.mira))autoBatti(p);      // v1.72: in Alza e tira la levetta tenuta al fischio è la mira
   controllaAutoBattuta(p);
   // La girata usa lo stesso movimento e gli stessi collisori del nuoto ordinario.
@@ -117,6 +119,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(p.contactT>0) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
   if(lunging) base*=1.35;
+  if(p.mezzaBracciata>game.time) base*=FIANCO.freno;      // v1.76: tentativo a vuoto sulla palla di chi nuota a fianco
   // La remata segue subito la direzione richiesta. Il corpo la accompagna con una piccola curva, oppure si alza per invertire.
   let ux=dx, uz=dz;
   if(swimming && !p.isGK && !lunging&&!giroTarget&&!difendeCentro){
@@ -603,7 +606,7 @@ export function updateBall(dt){
     }
     if(ball.pickupCD<=0){
       let best=null,bd=1e9;
-      for(const p of allPlayers){ if(p.excluded||fuoriPerCambio(p)||game.time<p.stunUntil) continue; const d=dist(p,ball); const r=p.isGK?0.95:0.6; if(d<r&&d<bd){bd=d;best=p;} }
+      for(const p of allPlayers){ if(p.excluded||fuoriPerCambio(p)||game.time<p.stunUntil||nonLaRiprende(p)) continue; const d=dist(p,ball); const r=p.isGK?0.95:0.6; if(d<r&&d<bd){bd=d;best=p;} }
       if(best) giveBall(best);
     }
   }
