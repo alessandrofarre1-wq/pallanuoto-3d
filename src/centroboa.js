@@ -3,7 +3,7 @@
 import { GW, HL, HW, clamp } from './costanti.js';
 import { ball, game, goalX, other } from './stato.js';
 import { difensoreEntrata, postoCentro } from './entrate.js';
-import { CENTRO_PALLA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, POSIZIONE_BOA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
 
 export const difensoreCentro = boa => difensoreEntrata(boa);
 const unita = (x,z) => { const l=Math.hypot(x,z)||1; return {x:x/l,z:z/l}; };
@@ -104,20 +104,34 @@ export function offertaInFinta(boa,h){
   return migliore;
 }
 
+// v1.73, manuale FIN «Dentro la pallanuoto», capitolo sul difensore del centroboa: in pressing il marcatore guarda la direttrice
+// palla-boa. Legge un attimo dopo il passaggio dove arriva la palla, prima se la sua Difesa è alta, e non quando ci è già arrivata.
+function direttrice(def,boa){
+  const m=ball.target;
+  return ball.state==='flight'&&ball.kind==='pass'&&m&&m!==boa&&m.team===boa.team&&Number.isFinite(ball.tx)&&Number.isFinite(ball.tz)&&
+    ball.flightT>=POSIZIONE_BOA.lettura[0]-POSIZIONE_BOA.lettura[1]*(def.st?.def??.5)?{x:ball.tx,z:ball.tz}:ball;
+}
 export function anticipoTarget(def,boa){
-  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2,emme=def.team.defPlay===3;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2,emme=def.team.defPlay===3,davanti=anticipo&&ball.holder!==boa,P=POSIZIONE_BOA;
   // v1.62, Ale: nella M chi marca la boa sta «proprio dietro, cioè tra la boa e il portiere; al massimo deve cambiare lato (spalla della
   // boa) se la palla ce l'ha 2 o 4 in modo da parare il tiro incrociato»: la spalla è quella lontana dalla palla.
-  const lontano=Math.abs(ball.z)>ZONA_EMME.spalla?-Math.sign(ball.z):0;
-  const s=anticipo&&ball.holder!==boa?unita(ball.x-boa.x,ball.z-boa.z):emme?unita(goalX(boa.team)-boa.x,lontano*GW*ZONA_EMME.incrocio-boa.z):g;
+  const lontano=Math.abs(ball.z)>ZONA_EMME.spalla?-Math.sign(ball.z):0,q=davanti?direttrice(def,boa):null;
+  const s=davanti?unita(q.x-boa.x,q.z-boa.z):emme?unita(goalX(boa.team)-boa.x,lontano*GW*ZONA_EMME.incrocio-boa.z):g;
   const dx=def.x-boa.x,dz=def.z-boa.z,r=Math.hypot(dx,dz),a=r>0.05?Math.atan2(dz,dx):Math.atan2(g.z,g.x);
   const dest=Math.atan2(s.z,s.x),delta=differenza(dest-a);
   // Waypoint sull'arco: una destinazione opposta non passa attraverso il corpo del boa.
   const verso=Math.abs(Math.abs(delta)-Math.PI)<0.05?(def.uid%2?1:-1):Math.sign(delta);
   // Nella M chi si trova di fianco o davanti alla boa le gira intorno largo e deciso: a contatto ci metteva quasi 6 s.
-  const giro=emme&&Math.abs(delta)>ZONA_EMME.giro.oltre,passo=giro?ZONA_EMME.giro.passo:0.5;
-  const ang=a+verso*Math.min(Math.abs(delta),passo),rag=giro?ZONA_EMME.giro.largo:emme?ZONA_EMME.dietro:0.96;
-  return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8||giro};
+  // v1.73: lo stesso in pressing per andare davanti (manuale: si stacca appena e le nuota intorno, senza farsi bloccare).
+  // Se un compagno della boa sta entrando non si stacca: le resta addosso, così non finisce sulla strada di chi taglia (con il giro largo
+  // l'entrata della 2 liberava un uomo il 15% delle volte invece del 74%, l'incrocio delle ali il 30% invece del 73%).
+  const libero=davanti&&!boa.team.players.some(q=>q!==boa&&q.cut);
+  const Z=emme?ZONA_EMME.giro:P.giro,giro=(emme||libero)&&Math.abs(delta)>Z.oltre,passo=giro?Z.passo:0.5;
+  // Conquistata la posizione, la spinge verso la linea dei 2 metri: vince il più forte (LOTTA_FORZA in fisica.js separate).
+  const spinge=libero&&!giro&&(goalX(boa.team)-boa.x)*boa.team.dir>P.finoA&&s.x*boa.team.dir<-P.versoPorta;
+  const ang=a+verso*Math.min(Math.abs(delta),passo),rag=giro?Z.largo:emme?ZONA_EMME.dietro:spinge?P.spinta:0.96;
+  if(davanti&&giro)def.giraBoa=game.time+.1;
+  return {x:boa.x+Math.cos(ang)*rag,z:boa.z+Math.sin(ang)*rag,sprint:r>1.8||emme&&giro,deciso:giro};
 }
 
 function distanzaSegmento(p,a,b){

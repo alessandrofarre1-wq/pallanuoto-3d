@@ -27,6 +27,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Sul taglio si nuota (v1.65, `aiTarget`): il marcatore nuota quando il suo uomo corre verso la porta, anche di lato. Prima contava solo
   la corsa in avanti e l'ala che entrava lungo i 2 metri veniva seguita sulle gambe: ogni uscita del centro lasciava un uomo solo. Se la
   difesa ha letto lo schema va dove il suo uomo riceverà (`LETTURA_SCHEMI`, vedi `attacco.md`).
+- Marcatore del centroboa in pressing (v1.73, manuale FIN; `anticipoTarget` in `centroboa.js`, `POSIZIONE_BOA`, prova `npm run manuale-boa`,
+  misura `strumenti/sonda-manuale.mjs`). Sta sulla linea fra la palla e la boa. Se ne è fuori di oltre 0,35 rad si stacca a 1,25 m e le
+  gira intorno deciso, senza il freno pieno del corpo a corpo. Legge dove arriva un passaggio fra esterni 0,1-0,4 s dopo il lancio,
+  prima se la sua Difesa è alta. Conquistata la posizione la spinge verso i 2 metri quando la palla è davanti e la boa è oltre 2,3 m.
+  Mentre un compagno della boa entra (`cut`) non si stacca e non spinge: finiva sulla strada di chi taglia e gli schemi non liberavano
+  più nessuno. Davanti alla boa passa dal 57 al 66% del tempo. Zona e M restano come prima, con il marcatore dietro.
 - Zona a M (v1.61, Ale; `zona-emme.js`, `ZONA_EMME`, stessa prova). «L'obiettivo della M è dare supporto al marcatore di boa quando la
   boa passa davanti.» I compiti seguono il posto dell'attaccante marcato:
   chi marca il centroboa sta proprio dietro, fra lui e il portiere; cambia spalla, verso il palo lontano, solo con la palla al 2 o al 4

@@ -1,3 +1,7 @@
+## v1.73 — Il centroboa guardava sempre la palla; in pressing il marcatore gli restava a contatto
+
+Prima il centroboa senza palla si girava verso la palla, anche se era all’ala, e il marcatore in pressing gli scivolava intorno a contatto, con il freno del corpo a corpo. Ora il centroboa aspetta di spalle alla porta e il marcatore si stacca, gli gira intorno e poi lo spinge, come nel manuale FIN; resta a contatto solo mentre un altro attaccante entra. Sul fallo in attacco non si allontana più solo chi aveva la palla, ma chiunque le stia sopra. La prova della telecronaca conta 928 estrazioni invece di 672, perché nella sua scena l’Italia guadagna un’espulsione invece di tirare.
+
 ## v1.72 — Sei sfide, tutte nello schermo; TIRO subito dopo PASSA
 
 Il training center passa da sei a quindici sfide (otto di tecnica, sette di tattica): in orizzontale l’elenco è su tre colonne e scorre, prima le sei carte stavano tutte nello schermo. In partita TIRO toccato mentre chi passa ha ancora la palla in mano prima si perdeva; ora è il tiro al volo di chi riceve.

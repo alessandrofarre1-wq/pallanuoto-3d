@@ -97,6 +97,7 @@ jobs:
       - run: npm run portiere-riflessi
       - run: npm run schemi-tappe
       - run: npm run difesa-posizione
+      - run: npm run manuale-boa
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri

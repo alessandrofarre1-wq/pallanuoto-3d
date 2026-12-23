@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.73](docs/versioni/v173-manuale-boa.md) comincia lo studio a sezioni dei due manuali di Ale, FIN «Dentro la pallanuoto» e fondamentali di Majoni ([confronto](docs/riferimenti/manuali-fin-e-majoni.md)). Prima sezione: in pressing chi marca il centroboa si stacca, gli gira intorno, sta davanti il 66% del tempo (era 57) e lo spinge verso i 2 metri, ma resta addosso mentre un altro entra; il centroboa aspetta di spalle alla porta e gli esterni portano la palla dal lato che apre. Corretto un blocco: dopo un fallo in attacco il gioco poteva restare fermo per sempre. Restano controfuga, zone 1-4, palla rubata a fianco, gesti (`POSIZIONE_BOA`, `anticipoTarget`, `latoAperto`, `npm run manuale-boa`, `strumenti/sonda-manuale.mjs`).
+
 Nella [v1.72](docs/versioni/v172-altre-sfide.md) le sfide del Training center sono quindici. Nove nuove: Tiro al volo, Palombella, Alza e tira, Beduina e sciarpa, Contrasto (tecnica); Uomo in meno, Rientro in difesa, Schemi, Palla alla boa (tattica). Il gol con il gesto chiesto vale 2, senza 1. Manca quella contro la zona a M, che aspetta la spiegazione di Ale. In partita TIRO toccato subito dopo PASSA vale come tiro al volo di chi riceve (`voloDopoPassa` in `controllo.js`, `npm run sfide`).
 
 Nella [v1.71](docs/versioni/v171-training-center.md) dalla home si entra nel Training center: sei sfide con tre stelle e il record, Tecnica (Rigori, In porta, Finta e tiro) e Tattica (Uomo in più, Controfuga, Ultimo attacco). È il gioco vero con le sue regole e i suoi comandi: `sfide.js` mette tutti al posto, dà la palla e guarda come finisce. Difficoltà e arbitro sempre Normali; niente cambi, time-out, replay, telecronaca e record di partita. Fuori dalle sfide `game.sfida` è null e la partita non cambia (`allenamento.js`, `allenamento-vista.js`, `ALLENAMENTO`, `npm run allenamento`, `strumenti/sonda-sfide.mjs`).
@@ -187,7 +189,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   vicini vanno sulla respinta, presa in volo anche dall'attacco, seconda conclusione subito, tap-in entro 2,2 m (`RESPINTA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
-  pressing, zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`), 2 e 4 marcati sulla linea del passaggio, scarico a catena, marcatore proprio dietro la boa (v1.62); chi è fuori posto nuota fra l'uomo e la porta
+  pressing (marcatore della boa davanti, v1.73), zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`), 2 e 4 marcati sulla linea del passaggio, scarico a catena, marcatore proprio dietro la boa (v1.62); chi è fuori posto nuota fra l'uomo e la porta
   (`POSIZIONE_DIFESA`); cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`).
   Falso centro: scambio o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si

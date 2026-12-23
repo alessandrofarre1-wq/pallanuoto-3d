@@ -13,18 +13,26 @@ import { probabilitaPresa, probabilitaTentativo } from './decisione-parata.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
 import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
-import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
+import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams, ctrl } from './stato.js';
 import { diSchiena, preparaPrimaIntenzione, shotKind } from './tiri.js';
 import { fuoriPerCambio, zonaCambi } from './corsia-cambi.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
-import { CON_PALLA, DISTANZA_CORPI, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CON_PALLA, DISTANZA_CORPI, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
   if(p!==centroAttacco(p.team)||game.penalty===p||Math.hypot(goalX(p.team)-p.x,p.z)>=4.5||other(p.team).players.some(q=>q.excluded)) return false;
   const l=leggiCentro(p,difensoreCentro(p),p); return l.spalle||l.addosso;
+}
+// Senza palla si guarda la palla. v1.73, manuale FIN (Mistrangelo): il centroboa ai 2 metri aspetta di spalle alla porta, anche con la
+// palla all'ala; si gira verso la palla solo quando arriva a lui.
+function frontePalla(p){
+  const x=ball.x-p.x,z=ball.z-p.z,gx=goalX(p.team)-p.x;
+  if(game.possTeam!==p.team||p.isGK||p!==centroAttacco(p.team)||p.cut||ball.state==='flight'&&ball.target===p||Math.hypot(gx,p.z)>5||manUp(p.team))return [x,z];
+  const l=Math.hypot(x,z)||1,g=Math.hypot(gx,p.z)||1,k=POSIZIONE_BOA.spalle;
+  return [x/l*(1-k)-gx/g*k,z/l*(1-k)+p.z/g*k];
 }
 export function movePlayer(p,dx,dz,sprint,dt){
   if(Math.hypot(dx,dz)>.2&&p.freeThrow&&ball.holder===p&&!p.act&&!p.charging&&!(game.time<game.sfida?.mira))autoBatti(p);      // v1.72: in Alza e tira la levetta tenuta al fischio è la mira
@@ -88,10 +96,10 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // v0.81: il centroboa con la palla e il marcatore dietro o al fianco (CENTRO_PALLA.addosso) resta di spalle alla porta, anche
   // mentre scivola nella lotta. Prima lo scivolamento del computer lo girava sempre verso la porta (nessuna beduina) e il marcatore
   // al fianco non bastava a tenerlo di spalle
-  else if(p.scivolaAI&&!swimming&&!p.isGK){ if(hold){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(centroDiSpalle(p)){ tfx=-tfx; tfz=-tfz; } } else { tfx=ball.x-p.x; tfz=ball.z-p.z; } }
+  else if(p.scivolaAI&&!swimming&&!p.isGK){ if(hold){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(centroDiSpalle(p)){ tfx=-tfx; tfz=-tfz; } } else [tfx,tfz]=frontePalla(p); }
   else if((p.isGK?swimming:moving) && !giroTarget && !(p.isGK&&ball.state!=='held'&&!sprint)){ tfx=dx; tfz=dz; }
   else if(hold){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(centroDiSpalle(p)){ tfx=-tfx; tfz=-tfz; } }
-  else { tfx=ball.x-p.x; tfz=ball.z-p.z; }
+  else [tfx,tfz]=frontePalla(p);
   // Si decide prima dove guarda il giocatore: un gesto che guarda altrove
   // richiede la remata in verticale, non il crawl contro la direzione di marcia.
   const fronteRichiesto=Math.hypot(tfx,tfz)||1;
@@ -105,7 +113,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const stordito=game.time+(game.rimessaLaterale?.attesa||0)<p.stunUntil;
   if(stordito)base*=0.15;
   p.contactT=(p.contactT||0)-dt;
-  if(p.contactT>0) base*=0.55;                       // corpo a corpo: si fatica ad avanzare
+  const giraBoa=p.giraBoa>game.time&&p!==ctrl;       // v1.73: in pressing il marcatore scivola intorno alla boa (centroboa.js)
+  if(p.contactT>0) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
   if(lunging) base*=1.35;
   // La remata segue subito la direzione richiesta. Il corpo la accompagna con una piccola curva, oppure si alza per invertire.
@@ -125,6 +134,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(sp>0.3 && (p.vx*dx+p.vz*dz)<-0.3*sp*mag) ritmo=2.4;
   else ritmo=tsp>sp?1.5:1.25;
   if(stordito||p.contactT>0) ritmo=Math.max(ritmo,2.6);
+  if(giraBoa) ritmo=Math.max(ritmo,POSIZIONE_BOA.giro.scatto);
   if(p.isGK) ritmo=Math.max(ritmo,2.2);            // il portiere si muove di gambe, a scatti brevi
   // L'esponenziale e l'integrale dello spostamento mantengono la stessa frenata a 30, 60 e 120 Hz.
   const a=nuotoDiretto?1-Math.exp(-dt*ritmo):Math.min(1,dt*ritmo),vx0=p.vx,vz0=p.vz;

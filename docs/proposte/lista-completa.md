@@ -106,6 +106,7 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - ~~record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto~~ fatto nella v1.69;
 - ~~training center con delle sfide, divise da Ale in tecnica e tattica~~ fatto (v1.71): rigori, in porta, finta e tiro; uomo in più, controfuga, ultimo attacco. Comandi uguali per tutti.
 - ~~altre sfide per il training center~~ fatte (v1.72): tiro al volo, palombella, alza e tira, beduina e sciarpa, contrasto; uomo in meno, rientro in difesa, schemi, palla alla boa. Resta la sfida contro la zona a M, dopo la spiegazione di Ale.
+- studio dei due manuali mandati da Ale, a sezioni ([confronto](../riferimenti/manuali-fin-e-majoni.md)): ~~1. centroboa e marcatore~~ fatta (v1.73); 2. controfuga in due linee e copertura prima di tirare; 3. zone 1, 2, 3 e 4 e difesa più stretta con un uomo in meno; 4. palla rubata nuotando a fianco (dirottamento e levarpalla); 5. gesti (dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata).
 
 **Tasti sullo schermo con controller e tastiera** (23 dicembre): «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere» — fatto nella v1.70, [rapporto](../versioni/v170-tasti-schermo.md).
 
