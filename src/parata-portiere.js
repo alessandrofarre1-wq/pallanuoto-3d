@@ -2,6 +2,7 @@
 // Nessuna lettura del rig, della qualità grafica o del caso: il sorteggio è un input.
 import { G, HL, VIS } from './costanti.js';
 import { PARATA_PORTIERE as P, pesata } from './taratura.js';
+import { tempoReazione } from './decisione-parata.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>{const q=clamp(x,0,1);return q*q*(3-2*q);};
@@ -192,7 +193,7 @@ export function stimaArrivoPortiere(gk,B,fronte=.35){
 }
 // In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
 // non la palla viva con velocità e destinazione note al simulatore.
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true}){
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true,tempi}){
   let {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
@@ -222,7 +223,7 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
     arrivoStimato:Math.max(0,B.flightT||0)+residuo,
     // L'acquisizione visiva fa già parte della risposta: il tiro libero non
     // paga una seconda reazione dopo il campione iniziale a60Hz.
-    reazione:Math.max(0,P.reazioneMin+P.reazioneRiflessi*(1-rif)+P.reazioneStanchezza*(1-stamina)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita)),
+    reazione:Math.max(0,tempoReazione(rif,stamina,tempi)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita)),
     durataBraccio:P.durataMinima,
     // Sopra la testa si sale quanto serve: la palla va presa con le mani, non con il viso. Da vicino manca il tempo e il corpo fa muro.
     quotaBusto:ricaduta?.16:gesto==='sopraTesta'&&residuo>.28?clamp((bersaglio[1]-.36)/VIS-.16,.2,P.quotaBusto+.04):P.quotaBusto,
@@ -280,7 +281,8 @@ export function creaAttesaPortiere(gk,B,{time,precedente=null,basse=false,portat
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,
     tempoVolo:Math.max(0,B.flightT||0),inAttesaLettura:true,riuscita:true,probabilita:0,reazione:Infinity,
     gesto:apertura>.2?'uscitaBassa':null,aperturaUscita:apertura,xUscita:gk.x,dueMani:false,latoMano:0,
-    bersaglio:null,progresso:0,lift:basse?.1:valido?precedente.lift:.14+.04*alte,lean:valido?precedente.lean:0,
+    bersaglio:null,progresso:0,lift:basse?.1:valido?precedente.lift:.18,      // la stessa quota di testa e petto qui sopra: con 0,14 il primo gesto lo abbassava di 3-4 cm
+    lean:valido?precedente.lean:0,
     fx:c,fz:s,giunti:J,giuntiInizio:copiaGiunti(J),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
   Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
   aggiornaSagoma(t,gk);copiaSfere(t.sfere,t.sferePrima);return t;

@@ -1,0 +1,9 @@
+# v1.63 — Portiere: contano i Riflessi, i tiri imparabili entrano
+Richiesta di Ale: «La reattività del portiere dipende dai riflessi. Quindi va bene la reattività ma se il portiere scatta sempre subito finirà per parare qualsiasi cosa, anche ciò che è imparabile».
+Trovato misurando: tutti i portieri partivano quasi insieme (0,06-0,10 s) e da oltre 7,5 m paravano tutto, angoli compresi. Una volta su quattro prendevano anche i tiri fuori portata.
+Riflessi: la partenza va da 0,07 s con 99 a 0,12 s con 78 e 0,17 s con 50. Tiri imparabili: se dopo aver reagito non ha il tempo di arrivare sulla palla è quasi sempre gol; si tuffa lo stesso dalla parte giusta, tardi e corto. Contano insieme angolo, forza, distanza e posizione. Sui tiri facili nessuno è perfetto.
+Portiere fermo al suo posto, parate prima → dopo: angolo a tutta forza con Riflessi 50 32 → 8%, con 96 56 → 15%; tutti i tiri con 50 64 → 33%, con 96 78 → 56%; da 8 m 94 → 66%.
+In 4 partite, prima → dopo: parate nello specchio 45 → 43%, sui tiri fuori portata 24 → 12%. Restano lo scatto, il posto e il tuffo della v1.60; corretto un abbassamento di 3-4 cm appena partiva il tiro. Il rigore arcade tiene i suoi tempi.
+Equilibrio in 8 partite: tiri in gol 34,5 → 38,9% (reale 40%), gol a squadra 14,4 → 15,5 (reale 13,3), superiorità trasformate 48% (reale 52%); 11 voci su 15 nella fascia reale (prima 10).
+Verifiche: lint, prova nuova `portiere-riflessi`, misura `strumenti/sonda-parate.mjs` e circa 45 prove collegate verdi in locale. `gol-tiri-contesto` usa per la parata un tiro alla portata del portiere; `tiro-comando` fissa il sorteggio dell'abbocco alla finta. La serie completa con le otto partite è nella CI della PR.
+Non fatto: i gol a squadra sono al limite alto della fascia, perché i tiri a partita restano troppi (39,8, reale 33). Il giudizio sulla sensazione spetta ad Ale sull'iPhone.

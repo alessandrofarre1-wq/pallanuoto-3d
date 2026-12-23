@@ -286,7 +286,7 @@ try{
     {nome:'sotto-braccio-gol',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:21371,caricata:true,variante:'sottoBraccio',abbocca:true},
     {nome:'gol-fuori-dal-braccio',d:5.55,lato:-.45,indice:0,leva:.58,coperto:true,pali:true,seme:57162,semeVolo:23508,caricata:true,variante:'sottoBraccio',abbocca:true},
     {nome:'sotto-braccio-cpu',d:5.5,indice:1,cpu:true,coperto:true,latoCopertura:-.92,pali:true,seme:4654,semeCpu:560,variante:'sottoBraccio',abbocca:true},
-    {nome:'sotto-braccio-respinto',d:5.8,indice:0,leva:.55,coperto:true,pali:true,seme:179,variante:'sottoBraccio',abbocca:true},
+    {nome:'sotto-braccio-respinto',d:5.8,indice:0,leva:.55,coperto:true,pali:true,seme:247,variante:'sottoBraccio',abbocca:true},
     {nome:'tiro-ordinario',d:8,indice:0,variante:null},
     {nome:'fuori-ritmo',d:7.8,indice:0,ritmo:true,leva:.70,variante:'controtempoRitmo'},
     {nome:'lato-lasciato',d:5.7,indice:1,cpu:true,portiereZ:-.5,coperto:true,semeCpu:1111,variante:'controtempoLato'},

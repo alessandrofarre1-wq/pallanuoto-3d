@@ -626,6 +626,8 @@ export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisi
   angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
   sopraZ:0.25, sopraY:[0.72,0.84],
   // v1.60: tenuta 0,25 → 0,34. Il tuffo arriva 0,09 s prima (PARATA_PORTIERE), la ricaduta resta allo stesso istante.
+  // v1.63: reazione al tuffo comandato, i valori di prima (nelle azioni ora dipende di più dai Riflessi: PARATA_PORTIERE).
+  reazione:[0.05,0.08],
   tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
@@ -698,10 +700,12 @@ export const REALE=/*#__PURE__*/Object.freeze([
 // Calibrazione di gioco: reazione e velocità limitano il tuffo, non garantiscono
 // l'arrivo sulla palla. La palla ha raggio regolamentare in fisica-palla/parametri.
 export const PARATA_PORTIERE = {
-  // v1.60: 0,08 + 0,10 → 0,05 + 0,08; salita = secondi per uscire dall'acqua (prima 0,22),
+  // v1.63 (Ale: «la reattività del portiere dipende dai riflessi … se il portiere scatta sempre subito finirà per parare qualsiasi
+  // cosa»): 0,05 + 0,08 → 0,04 + 0,20 s. Parte dopo circa 0,07 s chi ha Riflessi 99, 0,12 s un 78, 0,17 s un 50 (prima 0,06-0,10).
+  // v1.60: salita = secondi per uscire dall'acqua (prima 0,22),
   // quotaBusto = quanto esce: fino ai fianchi, come nei fotogrammi di Serbia–Italia 2026 (prima 0,34).
-  reazioneMin: 0.05,
-  reazioneRiflessi: 0.08,
+  reazioneMin: 0.04,
+  reazioneRiflessi: 0.2,
   salita: 0.18,
   quotaBusto: 0.44,
   inclinazione: 0.8,      // quanto il corpo si butta dal lato della palla (prima 0,55)
@@ -740,6 +744,12 @@ export const PARATA_PORTIERE = {
   abbocca:Object.freeze({ su:0.1, tiene:0.5, fino:0.75 }),
   // v1.60: 1,07 → 1,02. Il portiere copre meglio la porta anche quando legge tardi, quindi legge bene un po' meno spesso.
   letturaBase: 1.02,
+  vicino: 0.2,
+  // v1.63, TIRI IMPARABILI (Ale: «finirà per parare qualsiasi cosa, anche ciò che è imparabile»): conta la strada dal corpo del
+  // portiere alla palla (oltre «corpo» m, più la quota sopra «quota» m) divisa per il tempo che resta dopo la sua reazione. Fino a
+  // «da» m/s ci arriva se legge bene; da «a» in su è imparabile e la probabilità scende a «resta» volte. «tetto»: anche sul tiro facile
+  // nessuno è perfetto, da Riflessi 40 a 99. Prima da oltre 7,5 m parava tutto, angoli compresi. Stime di gioco, non misure.
+  imparabile:Object.freeze({ corpo:0.35, quota:0.6, da:2.4, a:4.6, resta:0.06, tetto:[0.84,0.97] }),
 };
 
 // v1.06, LETTURA DEL PORTIERE — ipotesi progettuale, non misura scientifica.

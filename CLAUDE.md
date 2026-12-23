@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.63](docs/versioni/v163-riflessi-portiere.md) la reazione del portiere dipende davvero dai Riflessi (0,07 s con 99, 0,17 s con 50, prima quasi uguale per tutti) e i tiri imparabili entrano: conta se, dopo aver reagito, ha il tempo di arrivare sulla palla. Nessuno para tutto nemmeno da lontano; lo scatto e il tuffo della v1.60 restano. Il rigore arcade tiene i suoi tempi (`tempoReazione`, `imparabilita` in `decisione-parata.js`, `PARATA_PORTIERE.imparabile`, `npm run portiere-riflessi`, `strumenti/sonda-parate.mjs`).
+
 Nella [v1.62](docs/versioni/v162-linea-emme.md) nella zona a M chi marca 2 e 4 sta a metà della linea del passaggio con il 3, come nel disegno di Ale; con la palla al suo uomo gli va incontro. Chi entra si accompagna e si scarica al compagno più vicino, a catena, mentre il più vicino al 3 lo aggredisce. Chi marca il centroboa sta proprio dietro di lui e cambia spalla solo con la palla a 2 o 4; chi raddoppia davanti guarda sempre la palla. Il computer usa la M solo negli ultimi 12 s dell’azione. Il 3 del computer non tira nemmeno da bloccato (`scaricaEmme`, `aggressore` in `zona-emme.js`, `vogliaEmme` in `ia.js`, `npm run difesa-posizione`). La TV non aspetta più la metà campo: parte appena la nuova squadra ha la palla, va solo in avanti e si ferma sulla porta (`TV_FERMA`). Corretta la palla che allo scatto iniziale, circa una volta su otto, schizzava via da metà campo (`palla.js`, `SALTO`).
 
 Nella [v1.61](docs/versioni/v161-difesa.md) chi difende a uomo o in pressing torna sempre fra il suo uomo e la porta: se è fuori posto nuota invece di scivolare, da stanco si tiene più largo; solo chi marca il centroboa anticipa. La zona a M ha i cinque compiti di Ale: il centroboa coperto dietro (tiro incrociato) e davanti da chi marcava il 3, chi marca 2 e 4 in mezzo a fare la spola, 1 e 5 stretti o sul palo. Contro la M il computer non tira con il 3 (`zona-emme.js`, `POSIZIONE_DIFESA`, `ZONA_EMME`, `npm run difesa-posizione`).
@@ -148,7 +150,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
-- Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; para per posizione, Riflessi, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
+- Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; parte prima o dopo secondo i Riflessi e non arriva sui tiri imparabili (v1.63); contano anche posizione, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili; salta sulla finta dietro la testa; va verso la palombella; sulla palla vagante esce solo se
   arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
   = ricade, tardi = non arriva, angolo intuito = due mani.
