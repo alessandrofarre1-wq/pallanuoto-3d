@@ -19,7 +19,7 @@ const NOTE_PASSAGGI = {
 };
 const NOTE_DIFESE = [
   'A uomo: ognuno segue il suo avversario; la Pos. 3 marca il centroboa.',
-  'Zona: alcuni si abbassano sul centroboa e poi escono sul tiro; lascia più spazio da fuori.',
+  'Zona: alcuni si abbassano sul centroboa e poi escono sul tiro; lascia più spazio al tiro da fuori.',
   'Pressing: marcature strette e anticipo; attenzione alle entrate alle spalle.',
   'Zona a M: il centroboa coperto davanti e dietro; lascia tirare la Pos. 3 e riparte subito in contropiede.'
 ];
