@@ -70,7 +70,7 @@ export function targetDopoFallo(p,ctrlFermo=false){
   // palla»): si arretra con la bicicletta guardando la palla (partita.js muoviVerso, disegno in pose.js dorsoVista)
   return {x:a.x,z:a.z,sprint:false,indietro:true};
 }
-function preparaAllontanamento(d,c){
+export function preparaAllontanamento(d,c){
   const dx=d.x-c.x,dz=d.z-c.z,L=Math.hypot(dx,dz),ux=L?dx/L:d.team.dir,uz=L?dz/L:0;
   const passo=Math.max(0,1.2-L),candidati=[[ux,uz],[-uz,ux],[uz,-ux]];
   let punto=null,spazio=-Infinity;
@@ -552,7 +552,7 @@ export function goalScored(t){
   // Anche l'ultimo passo, con il portiere sulla linea, può contenere l'attraversamento.
   if(ball.inRete&&ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
   const replayGol=datiGolReplay(t,motivoLiberatoria);
-  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol,emozioneGol:replayGol.emozioneGol,motivoLiberatoria,...(game.sfida&&{esito:esitoGolSfida(game.sfida,other(t).players[0])})}});
+  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol,emozioneGol:replayGol.emozioneGol,motivoLiberatoria,...(game.sfida&&{esito:esitoGolSfida(game.sfida,other(t).players[0],t.idx)})}});
   ball.state='dead';      // la palla prosegue fino in fondo alla rete (fisica.js)
   const conceding=other(t);
   deadBall(2.6,()=>{

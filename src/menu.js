@@ -36,7 +36,7 @@ import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarrie
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
-import { disegnaAllenamento, disegnaEsitoSfida, registraProva, ultimaSfida } from './allenamento-vista.js';
+import { disegnaAllenamento, disegnaEsitoSfida, registraProva, ricordaSfida, ultimaSfida } from './allenamento-vista.js';
 import { avviaSfida, lasciaSfida, quandoFinisce, statoSfida } from './sfide.js';
 import { impiantoPartita } from './dati/impianti.js';
 import { impostaImpianto } from './grafica/impianti.js';
@@ -593,7 +593,7 @@ function chiudiAllenamento(){
   setDiff(+$('selDiff').value); setArbitro(+$('selArb').value);
 }
 function allenati(id){
-  initAudio(); orizzontale(); preparaSingola(); annullaSchermateFinali(); azzeraReplay();
+  ricordaSfida(id); initAudio(); orizzontale(); preparaSingola(); annullaSchermateFinali(); azzeraReplay();
   const mia=scelta[0], [prima,seconda]=AVVERSARIE[eClub(mia)?'club':'nazionali'];
   impostaImpianto(impiantoDellaGara());
   for(const t of teams) annullaCambio(t);

@@ -1,6 +1,6 @@
-// Training center (v1.71): gioca le sei sfide da sole, per tarare tempi, posti e stelle (ALLENAMENTO in taratura.js, SFIDE in allenamento.js).
-// Uomo in più, Controfuga e Ultimo attacco: li gioca il computer al posto del giocatore. Rigori, In porta, Finta e tiro: dita finte sui
-// tasti veri, con tre mani: «prima volta» (tempi a caso), «discreta», «pratica».
+// Training center (v1.71, v1.72): gioca le sfide da sole, per tarare tempi, posti e stelle (ALLENAMENTO in taratura.js, SFIDE in allenamento.js).
+// Uomo in più, Uomo in meno, Controfuga, Rientro e Ultimo attacco: li gioca il computer al posto del giocatore. Nelle altre dita finte sui
+// tasti veri, con tre mani: «prima volta» (tempi a caso), «discreta», «pratica». «fermo»: chi difende non tocca niente.
 // Uso: node strumenti/sonda-sfide.mjs [--sfide=rigori,uomo] [--volte=8] [--squadra=ITA] [--seme=23]
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,13 +8,14 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const arg=(k,d)=>process.argv.find(a=>a.startsWith(`--${k}=`))?.slice(k.length+3)??d;
 const volte=+arg('volte',8), squadra=arg('squadra','ITA'), seme=+arg('seme',23);
-const quali=arg('sfide','rigori,porta,finta,uomo,controfuga,ultimo').split(',');
+const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,uomo,meno,controfuga,rientro,schemi,centro,ultimo').split(',');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const server=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errori=[];
-const lavori=quali.flatMap(id=>(['rigori','porta','finta'].includes(id)?[0,1,2]:id==='controfuga'?[null,0,1]:[null]).map(mano=>({id,mano})));
+const MANI={ uomo:[null], ultimo:[null], controfuga:[null,0,1], meno:[null,'fermo'], rientro:[null,'fermo'], contrasto:['fermo',0,1,2] }, soloMano=arg('mano',null);
+const lavori=quali.flatMap(id=>(MANI[id]||[0,1,2]).map(mano=>({id,mano}))).filter(l=>soloMano===null||String(l.mano)===soloMano);
 const righe=[];
 async function lavora(){
   const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(180000);page.on('pageerror',e=>errori.push(e.message));
@@ -30,7 +31,7 @@ async function lavora(){
   while(lavori.length){
     const L=lavori.shift(); const t=Date.now();
     const r=await page.evaluate(async({id,mano,volte})=>{
-      const H=window.__pallanuoto,G=H.game,c=window.__caso,prove=[],motivi={};
+      const H=window.__pallanuoto,G=H.game,c=window.__caso,prove=[],motivi={},[St,En,Ch]=await Promise.all(['stato','entrate','chiamate-attacco'].map(n=>import(`/src/${n}.js`)));
       const tasto=(code,giu)=>window.dispatchEvent(new KeyboardEvent(giu?'keydown':'keyup',{code,key:code,bubbles:true}));
       const giu=new Set(),tieni=(code,si)=>{ if(si===giu.has(code)) return; si?giu.add(code):giu.delete(code); tasto(code,si); };
       const gauss=()=>c()+c()+c()-1.5;
@@ -41,9 +42,9 @@ async function lavora(){
           window.__passo();
           const S=G.sfida; if(!S) break;
           if(S.esiti.length>esiti){ esiti=S.esiti.length; const m=S.ultimoMotivo||''; motivi[m]=(motivi[m]||0)+1; }
-          if(mano===null) continue;
+          if(mano===null||mano==='fermo') continue;
           const ora=passi/60*1.1;      // la serie dei rigori non fa avanzare game.time
-          const A=G.arcade,chiave=['finta','controfuga'].includes(id)?S.tentativo:G.rigoriFinali?.tiro;
+          const A=G.arcade,chiave=['rigori','porta'].includes(id)?G.rigoriFinali?.tiro:S.tentativo;
           if(chiave!==chi){ chi=chiave; P=null; for(const k of [...giu]) tieni(k,false); }
           if(id==='finta'){
             if(S.fase!=='gioco'){ for(const k of [...giu]) tieni(k,false); P=null; continue; }
@@ -67,10 +68,62 @@ async function lavora(){
             if(mano&&m&&chiuso&&G.time-P.da>.5){ verso(m.x-s.x,m.z-s.z); P.d=G.time+.08; tieni('KeyD',true); continue; }
             if(d<P.tiro||mano&&G.time-S.t0>9){ verso(0,s.z>0?-1:1); P.k=G.time+(mano?.35:.15); tieni('KeyK',true); continue; }
             verso(gx-s.x,-s.z*.5); tieni('KeyS',Math.floor(G.time*8)%2===0);
+          }else if(['volo','palombella','alza','boa','contrasto','schemi','centro'].includes(id)&&!A){
+            const via=()=>{ for(const k of [...giu]) tieni(k,false); },B=H.ball,h=B.holder,[t,o]=H.teams,gx=t.dir*12.5,gk=o.players[0];
+            if(S.fase!=='gioco'||G.state!=='play'){ via(); P=null; continue; }
+            P||={da:G.time,lato:c()<.5?-1:1,a:c(),b:c(),prossimo:0};
+            const verso=(x,z,soglia=.38)=>{ const n=Math.hypot(x,z)||1; x/=n;z/=n; tieni('ArrowRight',x>soglia);tieni('ArrowLeft',x<-soglia);tieni('ArrowDown',z>soglia);tieni('ArrowUp',z<-soglia); };
+            const mira=z=>{ tieni('ArrowRight',false);tieni('ArrowLeft',false);tieni('ArrowDown',z>0);tieni('ArrowUp',z<0); }, contro=mano===2?-Math.sign(gk.z||P.lato):P.lato;
+            const premi=(k,s)=>{ P.k=k;P.fine=G.time+s;tieni(k,true); };
+            if(P.k){ if(P.mira) mira(P.mira); if(G.time>=P.fine){ tieni(P.k,false);P.k=null;P.pausa=G.time+.12; } continue; }
+            if(G.time<(P.pausa||0)) continue;
+            const eta=G.time-P.da;
+            if(id==='volo'){
+              if(h?.team===t&&!P.pass){ if(eta>.3+P.a*.6){ P.pass=G.time;P.chi=h;premi('KeyD',.08); } continue; }
+              if(P.pass&&!P.tiro){ mira(contro); if(mano===0?G.time-P.pass>.3+P.b*1.4:B.state==='flight'&&G.time-P.pass>.15+P.b*.2){ P.tiro=1;premi('KeyK',mano===0?.1+P.b*.4:.12); } }
+            }else if(id==='palombella'){
+              if(h?.team!==t) continue;
+              const fuori=Math.abs(gx-gk.x),d=Math.hypot(gx-h.x,h.z);
+              if(mano&&h.qte?.tipo==='lob'&&(mano===1?d<7.4-P.a:fuori>1.6&&d<5.6-P.a*.5)){ via();premi('KeyL',.08);continue; }
+              if(d<(mano?4.2:5+P.a*2)){ mira(contro);premi('KeyK',mano?.35:.1+P.b*.5);continue; }
+              verso(gx-h.x,-h.z*.5);
+            }else if(id==='alza'){
+              if(h?.team!==t) continue;
+              if(h.freeThrow&&eta>[.3+P.a*.9,.15+P.a*.35,.05+P.a*.15][mano]){ premi('KeyK',[.1+P.b*1.1,.1+P.b*.3,.08][mano]); P.mira=mano===1?P.lato:contro; }
+            }else if(id==='boa'){
+              if(h?.team!==t) continue;
+              const d=St.fight.def||o.players.find(q=>!S.fermi.has(q)&&!q.isGK), libero=-Math.sign(d.z-h.z)||1;
+              mira(mano===2?libero:P.lato); if(eta>(mano===0?.3+P.a*1.5:.25+P.a*.3)) premi('KeyK',mano===0?.1+P.b*.6:mano===1?.1+P.b*.3:.08);
+            }else if(id==='contrasto'){
+              const me=St.ctrl; if(!h||!me||h.team===t) { via();continue; }
+              const og=-t.dir*12.5,dx=og-h.x,dz=-h.z,n=Math.hypot(dx,dz)||1,tx=h.x+dx/n*.9,tz=h.z+dz/n*.9;
+              const d=Math.hypot(tx-me.x,tz-me.z); if(d>.2) verso(tx-me.x,tz-me.z); else via(); if(d>1.2) tieni('KeyS',Math.floor(G.time*8)%2===0); else tieni('KeyS',false);
+              if(Math.hypot(h.x-me.x,h.z-me.z)<1.3&&G.time>=P.prossimo){ P.prossimo=G.time+[.35+c()*.7,.72+c()*.35,.8+c()*.08][mano]; tieni('KeyD',true);P.d=G.time+.06; } else if(G.time>(P.d||0)) tieni('KeyD',false);
+            }else if(id==='schemi'||id==='centro'){
+              if(h?.team!==t){ if(mano===2&&B.target&&B.target===P.per) tieni('KeyK',false); mira(contro); continue; }
+              const d=Math.hypot(gx-h.x,h.z),boa=En.centroAttacco(t);
+              const tira=()=>{ mira(contro); premi('KeyK',mano===0?.1+P.b*.7:mano===1?.35:.1); };
+              if(id==='centro'){
+                if(h===boa){ if(B.holdTime>(mano?.2:.4+P.a*1.2)) tira(); continue; }
+                // si gira la palla una volta e poi si serve il centro (prima volta: quando capita)
+                if(eta>[.3+P.a*4,.4+P.b*1.5,.3][mano]&&B.holdTime>.2){ verso(boa.x-h.x,boa.z-h.z); premi('KeyD',.08); }
+              }else{
+                const chiama=Ch.etichettaChiamata(t)||'';
+                if(S.schema&&B.holdTime>(mano===2?.12:.4)){ tira(); continue; }
+                if(S.libero&&B.holdTime>(mano===2?.1:.4)){ via();premi('KeyD',.08);continue; }
+                // «appoggia alla 2» e «servi la 3»: un tocco di PASSA senza levetta serve chi lo schema aspetta
+                if(/appoggia|servi/.test(chiama)&&B.holdTime>.3){ via();premi('KeyD',.08);continue; }
+                if(!P.schema&&eta>(mano===0?.5+P.a*3:.4+P.a*.6)&&!document.getElementById('chiamateAttacco').hidden){
+                  const n=[...document.querySelectorAll('#chiamateAttacco button')].findIndex(b=>!b.disabled&&(mano===0||b.classList.contains('giusto')));
+                  if(n>=0){ via();P.schema=G.time;premi(['KeyQ','KeyW','KeyE'][n],.08);continue; }
+                }
+                if(P.schema&&G.time-P.schema>7||eta>13) tira(); else if(!P.schema&&B.holdTime>2.5){ via();premi('KeyD',.08); }
+              }
+            }
           }else if(A?.fase==='mira'){
             const err=[.32,.14,.06][mano], [zx,yx]=[A.mira.z,A.mira.y];
             P||={z:(c()<.5?-1:1)*[.6,1.05,1.2][mano]+gauss()*err*.5,y:(c()<.5?[.35,.24,.2]:[.55,.66,.74])[mano],inizio:ora+.4+c()*.5,tieni:.9+gauss()*err*1.3,ritardo:.02+gauss()*err*.9};
-            if(id==='rigori'){
+            if(id!=='porta'){
               const d=A.s.team.dir,ex=(P.z-zx)*d,ey=yx-P.y;
               tieni('ArrowRight',ex>.06);tieni('ArrowLeft',ex<-.06);tieni('ArrowUp',ey<-.04);tieni('ArrowDown',ey>.04);
               tieni('KeyK',ora>P.inizio&&ora<P.inizio+P.tieni);
@@ -91,7 +144,7 @@ async function lavora(){
       return {prove,motivi};
     },{...L,volte});
     const p=r.prove.map(x=>x.punti),ord=[...p].sort((a,b)=>a-b);
-    righe.push({...L,testo:`${L.id.padEnd(11)}${(L.mano===null?'computer':['prima volta','discreta','pratica'][L.mano]).padEnd(13)}media ${(p.reduce((a,b)=>a+b,0)/p.length).toFixed(1).padStart(4)}  da ${ord[0]} a ${ord.at(-1)}  [${p.join(' ')}]  ${Math.round(r.prove.reduce((a,x)=>a+x.secondi,0)/volte)} s a prova  ${JSON.stringify(r.motivi)}  (${((Date.now()-t)/1000).toFixed(0)} s)`});
+    righe.push({...L,testo:`${L.id.padEnd(11)}${(L.mano===null?'computer':L.mano==='fermo'?'fermo':['prima volta','discreta','pratica'][L.mano]).padEnd(13)}media ${(p.reduce((a,b)=>a+b,0)/p.length).toFixed(1).padStart(4)}  da ${ord[0]} a ${ord.at(-1)}  [${p.join(' ')}]  ${Math.round(r.prove.reduce((a,x)=>a+x.secondi,0)/volte)} s a prova  ${JSON.stringify(r.motivi)}  (${((Date.now()-t)/1000).toFixed(0)} s)`});
     console.log(righe.at(-1).testo);
   }
 }

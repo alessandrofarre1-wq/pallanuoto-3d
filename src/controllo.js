@@ -23,6 +23,8 @@ let intenzione=null;
 // Un solo tocco vicino alla presa reale; tenere PASSA non ripete il comando.
 let passaggioRicezione=null;
 let tiroTenuto=null, desktopPass=null;
+// v1.72: TIRO toccato subito dopo PASSA, mentre la palla è ancora in mano a chi passa, vale per il compagno che la riceve (tiro al volo).
+let voloDopoPassa=null;
 function annullaTiroTenuto(){
   if(tiroTenuto){
     const p=tiroTenuto.p;
@@ -36,7 +38,7 @@ export function resetTap(ricezione=null){
   if(c&&ricezione?.p===c.p&&ricezione.shooter===c.shooter&&ricezione.revisione===c.revisione&&
     validaRicezione(c)&&ball.holder===c.p&&!c.ricevuta) c.ricevuta=true;
   else passaggioRicezione=null;
-  tapT=-9; pendingQuick=null; intenzione=null; annullaTiroTenuto(); desktopPass=null;
+  tapT=-9; pendingQuick=null; intenzione=null; annullaTiroTenuto(); desktopPass=null; if(!ricezione) voloDopoPassa=null;
 }
 const tiroLecito=p=>ball.holder===p&&ctrl===p&&game.state==='play'&&!game.penalty&&!p.excluded&&!p.isGK&&
   !tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time);
@@ -206,6 +208,7 @@ export function humanControl(p,dt){
   if(lob&&p.act?.kind==='fake'&&!p.act.done){p.act=null;p.fintaPronto=0;}
   if(p.act&&!p.act.done){
     const resto=p.act.wind+p.act.frusta-p.act.t;
+    if(hasBall&&p.act.kind==='pass'&&pressed('legacyShoot')&&game.state==='play') voloDopoPassa={da:p,possT:game.possT,fino:game.time+1};
     const lobLecito=!p.isGK&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time);
     if(hasBall&&p===ctrl&&game.state==='play'&&!game.penalty&&resto<=0.2&&resto>0 && (passa||(lob&&lobLecito))){
       intenzione={p,act:p.act,possT:game.possT,epoch:inputEpoch,kind:passa?'pass':'lob',x:ix,z:iz,fino:game.time+0.24};
@@ -254,7 +257,9 @@ export function humanControl(p,dt){
     // v1.34 (RESPINTA): anche la respinta che arriva vicino (tap-in con TIRO toccato o tenuto mentre arriva)
     const inArrivo=ball.state==='flight' && (ball.kind==='pass' && ball.target===p ||
       ball.kind==='rebound' && ball.afterShot && ball.shooter?.team===p.team && Math.hypot(ball.x-p.x,ball.z-p.z)<2.5);
-    if(inArrivo&&pressed('legacyShoot')) p.voloTocco=game.time;
+    const chiesto=voloDopoPassa&&ball.kind==='pass'&&ball.shooter===voloDopoPassa.da&&game.possT===voloDopoPassa.possT&&game.time<=voloDopoPassa.fino;
+    if(inArrivo&&(pressed('legacyShoot')||chiesto)) p.voloTocco=game.time;
+    if(inArrivo) voloDopoPassa=null;
     p.voloPronto = inArrivo && (inp.legacyShoot || game.time-(p.voloTocco||-9)<1.5);
     const h=ball.holder;
     const contrasta=pressed('pass')||pressed('desktopPass');

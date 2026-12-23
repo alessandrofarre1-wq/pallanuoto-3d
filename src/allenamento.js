@@ -1,4 +1,5 @@
-// TRAINING CENTER (v1.71, Ale: «training center con delle sfide», divise «in tecnica e tattica»; «parti con le sei sfide»). Qui ci sono
+// TRAINING CENTER (v1.71, Ale: «training center con delle sfide», divise «in tecnica e tattica»; «parti con le sei sfide»; v1.72:
+// «procedi con le altre sfide»). Manca la sfida contro la zona a M: aspetta che Ale spieghi come si attacca. Qui ci sono
 // solo l'elenco, i punti, le stelle e i record: nessun disegno e nessun numero casuale. Le scene in campo, con le regole della partita
 // vera, stanno in sfide.js; le schermate e il salvataggio in allenamento-vista.js. Distanze e tempi: ALLENAMENTO in taratura.js.
 // stelle: i punti che servono per una, due e tre stelle (misurati con strumenti/sonda-sfide.mjs).
@@ -6,8 +7,17 @@ export const SFIDE=Object.freeze([
   { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Segna più rigori che puoi', tentativi:10, massimo:10, stelle:[5,7,9] },
   { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Dieci rigori da parare', obiettivo:'Non farli segnare', tentativi:10, massimo:10, stelle:[2,3,5] },
   { id:'finta', gruppo:'tecnica', nome:'Finta e tiro', cosa:'Tu contro il portiere, dieci volte', obiettivo:'Un gol vale 1, 2 se il portiere ha abboccato', tentativi:10, massimo:20, stelle:[6,10,14], punti:true },
+  { id:'volo', gruppo:'tecnica', nome:'Tiro al volo', cosa:'Un gol vale 1, 2 se tiri al volo', obiettivo:'PASSA, poi TIRO mentre la palla arriva', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
+  { id:'palombella', gruppo:'tecnica', nome:'Palombella', cosa:'Un gol vale 1, 2 se scavalchi il portiere', obiettivo:'Avvicinati: PALOMB. quando il portiere è uscito', tentativi:10, massimo:20, stelle:[5,9,13], punti:true },
+  { id:'alza', gruppo:'tecnica', nome:'Alza e tira', cosa:'Dieci tiri liberi da fuori dei 6 metri', obiettivo:'Al fischio TIRO subito: il portiere sta tornando a posto', tentativi:10, massimo:10, stelle:[2,4,6] },
+  { id:'boa', gruppo:'tecnica', nome:'Beduina e sciarpa', cosa:'Un gol vale 2, un’espulsione 1', obiettivo:'Spalle alla porta: TIRO prima che ti chiuda', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
+  { id:'contrasto', gruppo:'tecnica', nome:'Contrasto', cosa:'Vale 1 se non tira, 2 se rubi la palla', obiettivo:'CONTRASTA con calma: tre tocchi di fila sono fallo', tentativi:10, massimo:20, stelle:[5,8,12], punti:true, difendi:true },
   { id:'uomo', gruppo:'tattica', nome:'Uomo in più', cosa:'Cinque superiorità di 18 secondi', obiettivo:'Segna prima che rientri l’espulso', tentativi:5, massimo:5, stelle:[2,3,4] },
+  { id:'meno', gruppo:'tattica', nome:'Uomo in meno', cosa:'Cinque inferiorità di 18 secondi', obiettivo:'Resisti finché rientra l’espulso', tentativi:5, massimo:5, stelle:[1,2,3], difendi:true },
   { id:'controfuga', gruppo:'tattica', nome:'Controfuga', cosa:'Tre volte 2 contro 1, tre volte 3 contro 2', obiettivo:'Segna prima che rientrino', tentativi:6, massimo:6, stelle:[2,3,5] },
+  { id:'rientro', gruppo:'tattica', nome:'Rientro in difesa', cosa:'Tre volte 1 contro 2, tre volte 2 contro 3', obiettivo:'Non farli segnare: i compagni rientrano', tentativi:6, massimo:6, stelle:[2,3,4], difendi:true },
+  { id:'schemi', gruppo:'tattica', nome:'Schemi', cosa:'Un gol vale 1, 2 se nasce dallo schema', obiettivo:'Scegli uno schema e servi chi si libera', tentativi:5, massimo:10, stelle:[1,3,5], punti:true },
+  { id:'centro', gruppo:'tattica', nome:'Palla alla boa', cosa:'Gol passando dalla boa 2, espulsione 1', obiettivo:'Servi il centroboa quando è libero', tentativi:6, massimo:12, stelle:[4,6,9], punti:true },
   { id:'ultimo', gruppo:'tattica', nome:'Ultimo attacco', cosa:'Sotto di un gol, 20 secondi, cinque volte', obiettivo:'Pareggia prima della sirena', tentativi:5, massimo:5, stelle:[1,2,3] },
 ].map(s=>Object.freeze({ ...s, stelle:Object.freeze(s.stelle) })));
 export const GRUPPI=Object.freeze([['tecnica','Tecnica'],['tattica','Tattica']]);
@@ -21,10 +31,21 @@ export const risultato=(s,punti)=>s.punti?`${punti} ${punti===1?'punto':'punti'}
 
 /** Il portiere è saltato su una finta di questo tentativo (abboccaT lo scrive il gioco, regole.js doFake). */
 export const portiereAbbocca=(S,portiere)=>(portiere?.abboccaT||0)>=S.t0;
+// Quanto vale un gol e che cosa scrivere accanto, sfida per sfida (S: che cosa si è fatto nel tentativo, sfide.js guarda).
+const GOL={
+  finta:(S,portiere)=>portiereAbbocca(S,portiere)?[2]:[1,'senza finta'],
+  volo:S=>S.gesto?.volo?[2,'al volo']:[1,'non al volo'],
+  palombella:S=>S.gesto?.lob?[2]:[1,'senza palombella'],
+  boa:()=>[2],
+  schemi:S=>S.schema?[2,'dallo schema']:[1,'senza schema'],
+  centro:S=>S.dallaBoa?[2]:[0,'non è passata dalla boa'],
+};
+export const valoreGol=(S,portiere)=>GOL[S.id]?.(S,portiere)[0]??1;
 /** Al posto del punteggio della partita, la scritta «GOL!» dice quanto vale nella sfida (regole.js, goalScored). */
-export function esitoGolSfida(S,portiere){
+export function esitoGolSfida(S,portiere,squadra=0){
   if(!S||S.fase!=='gioco') return null;
-  if(trovaSfida(S.id).punti) return portiereAbbocca(S,portiere)?'2 punti':'1 punto · senza finta';
+  if(squadra===1) return 'gol subito';
+  if(trovaSfida(S.id).punti){ const [n,perche]=GOL[S.id](S,portiere); return [`${n} ${n===1?'punto':'punti'}`,perche].filter(Boolean).join(' · '); }
   return S.id==='ultimo'?'pareggio!':`${S.punti+1} su ${S.totale}`;
 }
 

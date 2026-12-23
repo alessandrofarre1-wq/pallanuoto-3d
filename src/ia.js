@@ -1086,8 +1086,8 @@ export function gkTarget(p){
   // esce dai pali verso di lui per chiudere l'angolo; quanto, lo dice la sua Uscita (USCITA_PORTIERE). Chi esce lascia la porta scoperta
   // alla palombella (controfuga.js). Prima restava sempre a 0,7 m.
   { const h=ball.holder;
-    // v1.71: in «Finta e tiro» (gli altri fermi a guardare) resta fra i pali, come su un tiro dal perimetro: è lì che si fa abboccare
-    if(h&&h.team!==t&&!h.isGK&&ball.state==='held'&&!game.sfida?.fermi){
+    // v1.71: in «Finta e tiro» (v1.72: anche al volo e alza e tira) resta fra i pali, come su un tiro dal perimetro: è lì che si fa abboccare
+    if(h&&h.team!==t&&!h.isGK&&ball.state==='held'&&!game.sfida?.pali){
       const dx=h.x-ogx, dz=h.z, d=Math.hypot(dx,dz), U=USCITA_PORTIERE;
       const inPortata=d<U.da&&d>U.distanza+0.7;
       if(inPortata&&liberoVersoPorta(h,t,ogx))p.uscitaPortiere={su:h,fino:game.time+U.tieni};
@@ -1306,7 +1306,7 @@ export function aggiornaDifesa(t,dt){
     if((t.defPlay===1||t.defPlay===3)&&(!t.lasciato||game.time>(t.lasciatoT||0))){t.lasciato=chiLasciare(t);t.lasciatoT=game.time+0.8;}
     return;
   }
-  if(t.human||game.possTeam!==other(t)||t.defPlay!==2&&t.defPlay!==1||game.shot>22||inRientro(t)||manDown(t)) return;
+  if(t.human||game.possTeam!==other(t)||t.defPlay!==2&&t.defPlay!==1||game.shot>22||inRientro(t)||manDown(t)||game.sfida?.difesa) return;      // v1.72: nelle sfide con difesa fissa non cambia
   // La M si decide una volta sola, sul finire dell'azione: dalla zona, o al posto della zona
   const finale=game.shot<=ZONA_EMME.finale&&t.emmeT!==game.possT,emme=()=>{t.emmeT=game.possT;return rnd()<vogliaEmme(t,boa);};
   if(t.defPlay===1){ if(finale&&emme()) passaAZona(t,3,true); return; }
@@ -1476,6 +1476,7 @@ export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null),null,miraPaloZ);
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio,verificaRicezione=null){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
+  if(game.sfida?.fermi) return false;      // v1.72, Contrasto: è da solo, i compagni guardano da metà vasca
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<rischio;
@@ -1630,10 +1631,10 @@ export function scaricoCentro(p){
 // v1.20 (SBLOCCO.fallo; regole WA 2026: si può contrastare chi tiene la palla, non trattenere chi l'ha lasciata): chi è contrastato
 // senza respiro da SBLOCCO.fallo s, con il difensore ancora addosso, lascia la palla sull'acqua e l'arbitro fischia il fallo semplice.
 // Prima un difensore che contrastava ogni 1,2 s (due contrasti in 1,5 s, mai il terzo che fa fallo) teneva fermo chi aveva la palla
-// anche 16 s. Solo per il computer: chi gioca decide da sé.
+// anche 16 s. Solo per il computer: chi gioca decide da sé. v1.72: non nella sfida Contrasto, dove tenerlo lontano dal tiro è il compito.
 function cercaFallo(p,piano){
   const d=p.pressatoDa;
-  if(p===ctrl||p.isGK||p.freeThrow||(p.act&&!p.act.done)||!d||!(p.pressatoUntil>game.time)||manUp(p.team)||game.penalty||game.state!=='play') return false;
+  if(p===ctrl||p.isGK||p.freeThrow||(p.act&&!p.act.done)||!d||game.sfida?.fermi||!(p.pressatoUntil>game.time)||manUp(p.team)||game.penalty||game.state!=='play') return false;
   // negli ultimi secondi dell'azione (FINE_AZIONE.secondi) il fallo semplice non rimette i 28 s e costa tempo: decide il tiro di fine azione
   if(piano.chiusura<=FINE_AZIONE.secondi) return false;
   // in controfuga l'arbitro lascia correre il fallo semplice (regola del vantaggio in foul): lasciare la palla non serve
