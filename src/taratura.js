@@ -800,7 +800,20 @@ export const ALLENAMENTO={
   esito:1.5,             // e dopo l'esito, prima di rimettere tutti al posto
   tiratori:5,            // rigori: a turno i cinque che tirano meglio
   finta:{ secondi:8, posti:[[5.4,0],[5,2.6],[5,-2.6],[5.8,1.3],[5.8,-1.3]], meta:13.1, larghezza:6 },
+  respinta:2.2,          // da soli davanti al portiere: secondi per riprendere la respinta, poi il tentativo è finito
+  volo:{ secondi:8, posti:[[[6.4,-4.2],[4.4,2.6]],[[7,-1.5],[4.8,3.2]],[[5.4,-4.6],[5.4,1.8]]] },      // chi passa e chi tira, un lato e poi l'altro
+  // chi tira parte da lontano; il portiere comincia già fuori dai pali e poi si muove come in partita
+  palombella:{ secondi:7, posti:[[9,0],[8.6,1.8],[8.6,-1.8]], fuori:[3.2,2.6] },
+  // il portiere sta ancora tornando da un palo («portiere», metri di lato): chi tira subito e dall'altra parte lo sorprende. mira = secondi dal fischio in cui
+  // la levetta serve solo a mirare; dopo, chi nuota ha battuto il fallo e deve passare
+  alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.15,-1.15,-1.15,1.15,-1.15,1.15,1.15] },
+  boa:{ secondi:8, posti:[[2.6,0,.45],[2.6,0,-.45],[2.8,1.1,-.4],[2.8,-1.1,.4],[2.4,.6,.45]] },      // metri, lato, spalla coperta dal marcatore
+  contrasto:{ secondi:10, studia:.7, respiro:.6, posti:[[8.5,0],[8.2,2.6],[8.2,-2.6]], chi:[6,4,5] },      // chi porta palla tira dopo «respiro» s senza pressione
   uomo:{ secondi:18, palla:[4,5], espulsi:[6,4,2,5,3] },
+  meno:{ secondi:18 },   // stessi posti di Uomo in più, a parti scambiate
+  rientro:{ secondi:12 },// stessi posti di Controfuga
+  schemi:{ secondi:20, palla:[4,6,5], difesa:[2,2,1,2,1], anticipo:6 },      // la palla parte dalla 2, dalla 3 o dalla 4; difesa 2 = pressing, 1 = zona
+  centro:{ secondi:20, palla:[4,5,6], difesa:[2,2,1] },
   // chi porta palla comincia a metà vasca; gli altri difensori inseguono da circa 4 m e chiudono se si perde tempo
   controfuga:{ secondi:12, due:{ att:[[13,-2.6],[12,3.4]], dif:[[6.6,.6]] }, tre:{ att:[[13.2,0],[11.6,-5],[11.6,5]], dif:[[6.8,-1.7],[6.8,1.7]] },
     insegue:[[17,0],[17.4,3.2],[17.4,-3.2],[18,6.4],[18,-6.4]], segue:[[19.4,1.6],[19.4,-1.6],[20,5],[20,-5]] },

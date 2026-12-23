@@ -1,3 +1,7 @@
+## v1.72 — Sei sfide, tutte nello schermo; TIRO subito dopo PASSA
+
+Il training center passa da sei a quindici sfide (otto di tecnica, sette di tattica): in orizzontale l’elenco è su tre colonne e scorre, prima le sei carte stavano tutte nello schermo. In partita TIRO toccato mentre chi passa ha ancora la palla in mano prima si perdeva; ora è il tiro al volo di chi riceve.
+
 ## v1.71 — Partita singola da sola nella prima riga della home
 
 Prima il riquadro «Partita singola» occupava tutta la larghezza. Ora divide la riga con «Training center», così la home non si allunga e sull’iPhone in verticale restano nello schermo anche i tornei salvati e Informazioni.

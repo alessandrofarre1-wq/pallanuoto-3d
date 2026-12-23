@@ -15,10 +15,15 @@ function carta(s){
   return `<button type="button" class="sf-sfida" data-sfida="${s.id}"><span class="sf-testa"><b>${s.nome}</b>${stelle(n)}</span><span class="sf-cosa">${s.cosa}</span>
     <span class="sf-record">${x?`Record <strong>${risultato(s,x.record)}</strong>`:'Mai provata'}${prossima?` · ${n+1}ª stella a ${prossima}`:' · tutte le stelle'}</span></button>`;
 }
-/** La scelta: Tecnica e Tattica, tre sfide l'una. */
+// Uscendo da una sfida l'elenco si riapre su quella, senza doverla ricercare fra quindici.
+let giocata=null;
+export const ricordaSfida=id=>{ giocata=id; };
+/** La scelta: Tecnica e Tattica. */
 export function disegnaAllenamento(){
-  $('allenamentoBox').innerHTML=`<p class="soprattitolo">SEI SFIDE · ${stelleTotali(salvato)} STELLE SU ${SFIDE.length*3}</p><h1 class="titolo-sezione">METTITI ALLA PROVA.</h1>
-    <div class="sf-gruppi">${GRUPPI.map(([g,nome])=>`<section><h3>${nome}</h3>${SFIDE.filter(s=>s.gruppo===g).map(carta).join('')}</section>`).join('')}</div>`;
+  $('allenamentoBox').innerHTML=`<p class="soprattitolo">${SFIDE.length} SFIDE · ${stelleTotali(salvato)} STELLE SU ${SFIDE.length*3}</p><h1 class="titolo-sezione">METTITI ALLA PROVA.</h1>
+    <div class="sf-gruppi">${GRUPPI.map(([g,nome])=>`<section><h3>${nome}</h3><div class="sf-elenco">${SFIDE.filter(s=>s.gruppo===g).map(carta).join('')}</div></section>`).join('')}</div>`;
+  if(giocata) $('allenamentoBox').querySelector(`[data-sfida="${giocata}"]`)?.scrollIntoView({ block:'center' });
+  giocata=null;
 }
 /** Una sfida finita: aggiorna il record, salva e prepara la schermata dell'esito. */
 export function registraProva({ id, punti, esiti }){

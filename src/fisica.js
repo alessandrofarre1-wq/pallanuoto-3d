@@ -27,7 +27,7 @@ function centroDiSpalle(p){
   const l=leggiCentro(p,difensoreCentro(p),p); return l.spalle||l.addosso;
 }
 export function movePlayer(p,dx,dz,sprint,dt){
-  if(Math.hypot(dx,dz)>.2&&p.freeThrow&&ball.holder===p&&!p.act&&!p.charging)autoBatti(p);
+  if(Math.hypot(dx,dz)>.2&&p.freeThrow&&ball.holder===p&&!p.act&&!p.charging&&!(game.time<game.sfida?.mira))autoBatti(p);      // v1.72: in Alza e tira la levetta tenuta al fischio è la mira
   controllaAutoBattuta(p);
   // La girata usa lo stesso movimento e gli stessi collisori del nuoto ordinario.
   const giroTarget=passoGirata(p);
