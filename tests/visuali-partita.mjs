@@ -218,31 +218,43 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]])for(const lato of 
       visibile(tv(),s,ball.x,.3,ball.z);
     }
   }
-  // v1.62 (Ale: «si sposta troppo in ritardo nella transizione»): parte appena la nuova squadra ha la palla, va solo in avanti, senza zoom,
-  // con acqua libera davanti alla palla, e quando la palla è a metà campo inquadra già la porta attaccata.
+  // v1.62 (Ale: «si sposta troppo in ritardo nella transizione») e v1.64 («allarga l'inquadratura e poi restringila»): al recupero il quadro si
+  // allarga subito su tutta la vasca, una volta sola; si stringe quando la palla passa la metà campo e davanti alla porta è già fermo.
   const quota=posizione[1],nuovi=teams[1-att.idx],porta=nuovi.players[4];for(const t of teams)for(const p of t.players)p.team=t;
+  const palo2=(q,verso)=>Math.abs(proietta(q,s.aspect,verso*12.5,.9,0).x);
   for(const [passo,velocita] of [['a nuoto',2],['lancio',7]]){
     Object.assign(game,{possTeam:att});Object.assign(ball,{state:'held',holder:ala,kind:null,target:null,x:8*lato,y:.4,z:0});
     for(let i=0;i<400;i++){game.time+=dt;tv();}
-    assert.ok(Math.abs(r.quadro.pos[0]-posizione[0])<.02,'davanti alla porta torna la stessa inquadratura');
+    assert.ok(Math.hypot(...r.quadro.pos.map((v,k)=>v-posizione[k]))<.03,'davanti alla porta torna la stessa inquadratura');
     Object.assign(game,{possTeam:nuovi,possT:game.time});ball.holder=porta;
-    let passoMax=0,partita=null,aMeta=null;
-    for(let i=0;i<560;i++){
+    let passoMax=0,partita=null,vista=null,massima=0,stringe=null,ferma=null,inversioni=0,segno=0;
+    for(let i=0;i<640;i++){
       if(i>36)ball.x=lato*Math.max(-9,8-(i-36)*dt*velocita);
-      const era=r.quadro.pos.slice();game.time+=dt;const q=tv(),dx=q.pos[0]-era[0];
+      const era=r.quadro.pos.slice();game.time+=dt;const q=tv(),dx=q.pos[0]-era[0],dy=q.pos[1]-era[1],avanza=-ball.x*lato;
       visibile(q,s,ball.x,ball.y,ball.z);
       assert.ok(dx*lato<=1e-4,`${passo}: lo spostamento non torna mai indietro`);
-      assert.ok(Math.abs(q.pos[1]-quota)<1e-9&&q.pos[2]===era[2],`${passo}: nessuno zoom durante lo spostamento`);
-      passoMax=Math.max(passoMax,Math.abs(dx));
-      if(partita===null&&Math.abs(q.pos[0]-posizione[0])>.2)partita=ball.x*lato;
-      if(aMeta===null&&ball.x*lato<=0)aMeta=-q.pos[0]*lato;
-      if(velocita===2&&i>36)assert.ok(ball.x*lato<-1||(ball.x-q.pos[0])*lato>.5,`${passo}: la palla sta dalla parte da cui si riparte`);
+      if(Math.abs(dy)>1e-3&&Math.sign(dy)!==segno){segno=Math.sign(dy);inversioni++;}
+      passoMax=Math.max(passoMax,Math.hypot(dx,dy,q.pos[2]-era[2]));massima=Math.max(massima,q.pos[1]);
+      if(partita===null&&Math.hypot(dx,dy)>.02)partita=i*dt;
+      if(vista===null&&palo2(q,-lato)<.98)vista=i*dt;
+      if(stringe===null&&dy<-1e-3)stringe=avanza;
+      if(ferma===null&&stringe!==null&&Math.hypot(dx,dy)*60<.25)ferma=avanza;
     }
-    assert.ok(partita>1,`${passo}: parte con la palla ancora nella vecchia metà (${partita?.toFixed(1)} m)`);
-    if(velocita===2)assert.ok(aMeta>Math.abs(posizione[0])-2,`${passo}: con la palla a metà campo la porta attaccata è già inquadrata (${aMeta.toFixed(1)} m)`);
-    assert.ok(Math.abs(r.quadro.pos[0]+posizione[0])<.05,'le due inquadrature sono simmetriche');
-    assert.ok(passoMax<.14,`${passo}: spostamento morbido, ${passoMax.toFixed(3)} m per fotogramma`);
+    assert.ok(partita<.25,`${passo}: parte subito dopo il recupero (${partita?.toFixed(2)} s)`);
+    assert.ok(vista<(w/h>1.6?1.6:2),`${passo}, ${w}×${h}: la porta d'attacco entra subito nel quadro (1,6 s; 2 s sugli schermi quasi quadrati) (${vista?.toFixed(2)} s)`);
+    assert.ok(massima>quota*1.2,`${passo}: in transizione il quadro è più largo (${(massima/quota).toFixed(2)})`);
+    assert.equal(inversioni,2,`${passo}: si allarga e si stringe una volta sola`);
+    assert.ok(stringe>1&&stringe<2,`${passo}: comincia a stringere appena oltre la metà campo (${stringe?.toFixed(1)} m)`);
+    if(velocita===2)assert.ok(ferma<8,`${passo}: ferma prima dei 5 metri (${ferma?.toFixed(1)} m)`);
+    assert.ok(Math.abs(r.quadro.pos[0]+posizione[0])<.05&&Math.abs(r.quadro.pos[1]-quota)<.05,'le due inquadrature sono simmetriche');
+    assert.ok(passoMax<.3,`${passo}: spostamento morbido, ${passoMax.toFixed(3)} m per fotogramma`);
   }
+  // Lancio lungo dal portiere: non si stringe mentre la palla è ancora dietro. Un appoggio all'indietro fino a metà campo non riapre il quadro.
+  Object.assign(game,{possTeam:nuovi,possT:game.time-1});
+  Object.assign(ball,{state:'held',holder:porta,x:8*lato,z:0});for(let i=0;i<300;i++){game.time+=dt;tv();}
+  const larga=r.quadro.pos[1];assert.ok(larga>quota*1.2,'palla riportata nella propria metà: il quadro si riapre');
+  Object.assign(ball,{state:'flight',kind:'pass',holder:null,target:{x:-6*lato,z:0}});
+  for(let i=0;i<10;i++){ball.x=lato*(8-i*.6);game.time+=dt;assert.ok(Math.abs(tv().pos[1]-larga)<.02,'largo finché la palla vola nella propria metà');}
 }
 // Sul touch il bordo utile è quello prima delle chiamate e dei pollici.
 // Misure in pixel CSS, come i DOMRect letti in partita. Includiamo un Safari basso.
@@ -312,25 +324,26 @@ for(const [w,h] of [[844,390],[667,375],[667,320]])for(const lato of [1,-1])for(
 const {inseguiTV}=await import('../src/grafica/inquadratura-arbitro.js');
 for(const [w,h] of [[844,390],[667,375]])for(const lato of [1,-1]){
   const s=stato(w/h), regia=creaRegiaPartita(),{ball,game,teams}=s, squadra=teams[lato===1?0:1];
-  Object.assign(s,{touch:true,piccolo:true});game.possTeam=squadra;
+  Object.assign(s,{touch:true,piccolo:true});game.possTeam=squadra;ball.holder={team:squadra};
   const posizione=new Vector3(),sguardo=new Vector3(), precedente=new Vector3();
   for(let i=0;i<320;i++){
     game.time+=dt;
     ball.x=lato*Math.min(9.8,i/24);ball.z=Math.sin(i/50)*2;ball.y=.35;
-    if(i===260){game.possTeam=teams[1-squadra.idx];game.possT=game.time;}
+    if(i===260){game.possTeam=teams[1-squadra.idx];game.possT=game.time;ball.holder={team:game.possTeam};}
     const quadro=inquadraPartita(regia,'tv',{...s,altezza:h,basso:h-104})??inseguiTV(ball,{portrait:false,piccolo:true,touch:true,
       scatto:false,apertura:Math.max(0,1-Math.abs(ball.x)/6),segnale:0});
-    const k=i===0?1:-Math.expm1(-dt*3);
     precedente.copy(posizione);
-    posizione.lerp(new Vector3(...quadro.pos),k);sguardo.lerp(new Vector3(...quadro.look),k);
+    posizione.fromArray(quadro.pos);sguardo.fromArray(quadro.look);      // v1.64: render.js usa il quadro così com'è, senza un secondo raccordo
     const q={pos:posizione.toArray(),look:sguardo.toArray(),fov:quadro.fov,fase:'TV'};
     visibile(q,s,ball.x,ball.y,ball.z);
     const az=Math.atan2(sguardo.x-posizione.x,posizione.z-sguardo.z);
     assert.ok(Math.abs(az)<5*Math.PI/180,'comandi laterali coerenti da metà campo al recupero');
     if(i>0)assert.ok(precedente.distanceTo(posizione)<.42,'carrello continuo in avanzamento e sul recupero');
-    if(i===0){
+    // v1.64: a metà campo il quadro è largo per scelta di Ale («allarga l'inquadratura e poi restringila»); la misura di prima vale appena si è stretto. Il minimo
+    // largo viene dal telefono più piccolo: 28 metri di vasca in 667 punti sono 23,8 punti per metro.
+    if(i===0||i===130){
       const scala=Math.abs(proietta(q,s.aspect,ball.x+.5,.35,ball.z).x-proietta(q,s.aspect,ball.x-.5,.35,ball.z).x)*.5*w;
-      assert.ok(scala>=.080*h,`mira da centrocampo, un metro occupa ${scala.toFixed(1)} px`);
+      assert.ok(scala>=(i?.080:.060)*h,`${i?'mira dai 7 metri':'ripartenza da centrocampo'}, un metro occupa ${scala.toFixed(1)} px`);
     }
     if(i===250){
       const a=proietta(q,s.aspect,ball.x,.35,0),b=proietta(q,s.aspect,ball.x+1,.35,0);

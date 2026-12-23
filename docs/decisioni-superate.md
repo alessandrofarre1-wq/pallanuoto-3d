@@ -1,3 +1,9 @@
+## v1.64 — TV senza zoom e con un solo spostamento fra le porte
+
+Dalla v1.59 la TV aveva due inquadrature e «nessuno zoom»; nella v1.62 lo spostamento partiva 0,4 s dopo il recupero e tirava la palla verso il bordo. Per Ale «non segue l'azione (o la segue in ritardo)», e la soluzione è sua: «allarga l'inquadratura e poi restringila». Ora fra le due porte c’è un quadro largo e fermo su tutta la vasca. Davanti alla porta resta la vista sola della v1.59.
+
+La prova `visuali-partita` chiedeva «nessuno zoom durante lo spostamento» e un metro largo almeno l’8% dell’altezza dello schermo anche a metà campo. Ora chiede che il quadro si allarghi e si stringa una volta sola; l’8% vale da quando si è stretto, a quadro largo il minimo è il 6%.
+
 ## v1.63 — Portiere che scatta sempre subito e para anche l’imparabile
 
 Dalla v1.60 il portiere reagiva dopo 0,06-0,10 s, quasi uguale per tutti, e la probabilità di parata saliva con la distanza fino al 100%. Per Ale «se il portiere scatta sempre subito finirà per parare qualsiasi cosa, anche ciò che è imparabile». Ora la reazione va da 0,07 a 0,17 s secondo i Riflessi e i tiri che non si possono raggiungere in tempo entrano quasi sempre, anche contro il più forte. Restano lo scatto, il tuffo dalla parte della palla e il posto della v1.60.

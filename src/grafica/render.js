@@ -33,6 +33,7 @@ export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arri
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
 const regiaPartita=creaRegiaPartita();
+const raccordoTV={tipo:null,peso:0,fov:0,pos:new THREE.Vector3(),look:new THREE.Vector3()};
 let camLargo=0,mostraArbitro=0,vistaArcade=false,ultimaVisuale='tv';
 // inquadratura del rigore arcade: dietro il tiratore (distanza dalla porta, altezza, spostamento dal lato del braccio), punto guardato e
 // apertura verticale in gradi (in verticale quasi doppia)
@@ -237,11 +238,18 @@ function applicaCamera(dt,arcade,AR){
   } else {
     const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,
       scatto:game.scattando||game.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
-    // Stesso raccordo per punto guardato e posizione; evita una rotazione
-    // momentanea all'entrata in attacco e al recupero dell'altra squadra.
-    const k=visuale==='tv'&&!taglio?-Math.expm1(-dt*3):1;
-    camPos.lerp(_cv.fromArray(q.pos),k);camLook.lerp(_cv.fromArray(q.look),k);
-    fovVoluta=q.fov;kFov=k;
+    // v1.64: il quadro della TV è già ammorbidito. Il secondo raccordo serve solo quando cambia chi lo calcola (scatto iniziale, uscita dal
+    // rigore, verticale): lo scarto di quel momento si riassorbe, poi la camera è esattamente dove la vuole la regia. Prima restava
+    // sempre acceso e la teneva in ritardo di un terzo di secondo.
+    const tipo=visuale==='tv'?(quadro?'ferma':'insegue'):visuale;
+    if(taglio)raccordoTV.peso=0;
+    else if(tipo!==raccordoTV.tipo){
+      raccordoTV.peso=1;raccordoTV.pos.copy(camPos).sub(_cv.fromArray(q.pos));raccordoTV.look.copy(camLook).sub(_cv.fromArray(q.look));raccordoTV.fov=camera.fov-q.fov;
+    }
+    raccordoTV.tipo=tipo;
+    raccordoTV.peso=raccordoTV.peso<.002?0:raccordoTV.peso*Math.exp(-dt*3);
+    camPos.fromArray(q.pos).addScaledVector(raccordoTV.pos,raccordoTV.peso);camLook.fromArray(q.look).addScaledVector(raccordoTV.look,raccordoTV.peso);
+    fovVoluta=q.fov+raccordoTV.fov*raccordoTV.peso;kFov=1;
   }
   const fov=camera.fov+(fovVoluta-camera.fov)*kFov;
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
