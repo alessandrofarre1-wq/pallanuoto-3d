@@ -7,12 +7,27 @@ Ale: «Vorrei che te lo studiassi bene e verificassi il posizionamento in acqua.
 
 Regole a parole nostre: testo e figure restano degli autori e non sono nel deposito. Misure: `node strumenti/sonda-manuale.mjs`, partite ITA–HUN del computer da 12 minuti; la sezione 1 confronta v1.72 e v1.73 sulle stesse partite.
 
+## Prima di tutto: vale il regolamento 2026
+
+Ale: «Considera però che siamo nel 2026 e quel documento è di un po’ di tempo fa. Quindi non andare in contrasto con le regole del gioco del 2026.» Dai manuali si prendono movimenti e posizioni, mai le regole. Dove parlano di campo, tempi o falli vale il regolamento World Aquatics in vigore dal 18 febbraio 2026 (Parte Sei), che è quello del gioco.
+
+| Nel manuale FIN | Regolamento 2026 (quello del gioco) | Cosa cambia per noi |
+|---|---|---|
+| Possesso di 35, poi 30 secondi | 28 s; 18 s dopo espulsione, angolo e rimbalzo in attacco (art. 9) | niente azioni lunghe: la controfuga si chiude o si schiera in fretta |
+| Uomo in più per 20 secondi | 18 s | uguale nel gioco |
+| «Fuorigioco a 2 metri» su tutta la larghezza | conta solo l’area davanti alla porta, larga 2 m oltre ogni palo: ai lati si può stare anche oltre i 2 metri (art. 8.2.8) | le ali della prima linea stanno a 1,7 m, larghe; il centroboa resta fuori dai 2 metri |
+| Tiro diretto dai 5 metri dopo il fallo semplice | solo da fuori dei 6 metri | uguale nel gioco |
+| Fallo per rallentare la controfuga e dare tempo di rientrare | è un fallo tattico: espulsione (art. 10.1.5) | dalla v1.74 vale anche per chi gioca, prima solo per il computer |
+| Trattenere chi non ha la palla | espulsione (art. 10.1.4); da dietro dentro i 6 metri su chi tira, rigore (art. 11.1.1.4) | il marcatore del centroboa gira e spinge con il corpo, non trattiene |
+
+La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: riguarda solo posizioni e movimenti. La spinta verso i 2 metri è con il corpo e si ferma sulla linea; quando la lotta diventa fallo decide l’arbitro del gioco, con le regole 2026.
+
 ## Le sezioni di lavoro
 
 | Sezione | Cosa | Stato |
 |---|---|---|
 | 1 | Centroboa e suo marcatore | fatta nella v1.73 |
-| 2 | Controfuga: due linee, aperture verso l’esterno, copertura prima di tirare | da fare |
+| 2 | Controfuga: due linee, partenza al centro, copertura sul tiro | fatta nella v1.74 |
 | 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | da fare |
 | 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | da fare |
 | 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle | da fare |
@@ -35,13 +50,19 @@ Regole a parole nostre: testo e figure restano degli autori e non sono nel depos
 
 ## Sezione 2 — Controfuga
 
-| Cosa dice il manuale | Il gioco nella v1.72 |
-|---|---|
-| Negli ultimi 7-8 metri 3-4 giocatori sono già sulla linea dei 2 metri e 2 in seconda linea a 4-5 m | quando la palla arriva a 7 m, in media 0,9 in prima linea, 1,3 in seconda e 1,8 ancora oltre i 9 m |
-| La prima apertura va verso l’esterno con un cambio di direzione, la seconda in profondità; chi porta palla attira il difensore e scarica | da misurare meglio |
-| Il marcatore della boa riparte per primo al centro e porta la palla fino ai 4 metri | da misurare |
-| Compagni in triangolo e distanti, perché un difensore non ne marchi due | due compagni entro 2 m nel 20% delle controfughe |
-| Prima di tirare ci si accerta della copertura; chi ha finito il suo compito comincia a rientrare | al tiro in controfuga nessuno sta già rientrando |
+Misure con `node strumenti/sonda-controfuga.mjs --scene=40`: 160 recuperi preparati uguali (pressing, chi marca il centroboa davanti a lui), metà dopo una parata e metà dopo una palla rubata.
+
+| Cosa dice il manuale | Il gioco nella v1.73 | Nella v1.74 |
+|---|---|---|
+| Chi marcava il centroboa riparte per primo, al centro, e porta la palla fino ai 4 metri | arrivava per ultimo, a 9,7 m dalla porta quando la palla è ai 7 metri, e l’aveva lui 2 volte su 100 | parte per primo, è a 5,8-6,6 m; con la superiorità la palla ai 7 metri ce l’ha lui 50 volte su 100 |
+| La superiorità nasce da un avversario saltato e va tenuta | 2 recuperi su 100 diventano superiorità | 20 su 100 |
+| Il portiere apre di lato, il compagno la dà in profondità | un solo ricevente fisso | nell’apertura al centro la dà al più libero che si è allargato |
+| Chi ha il centroboa ancora attaccato non deve ricevere: con la palla si nuota più piano | non c’era | riceve davanti alla porta, oppure prima se si è staccato di 1,6 m |
+| Cambi di direzione: non ci si ferma dietro al difensore | la prima linea si fermava | gli passa a fianco dalla parte del suo posto; se lui rientra più veloce gli nuota dietro |
+| Palla avanti, non indietro, se il difensore è alle spalle | la ridava indietro | va avanti |
+| Seconda linea a 4-5 m | 2 e 4 ai loro posti dell’attacco schierato | con la superiorità 2, 3 e 4 a 4,7 m |
+| Sul tiro, chi ha finito il suo compito comincia a rientrare | rientravano solo punto e mezzi | tutti tranne chi ha tirato e i due sulla respinta |
+| Negli ultimi 7-8 metri 3-4 giocatori già sulla linea dei 2 metri | 0,4 in media | 0,7 a uomini pari, nessuno con la superiorità: resta lontano dal manuale, perché palla e compagni arrivano insieme |
 
 ## Sezione 3 — Difesa di squadra
 

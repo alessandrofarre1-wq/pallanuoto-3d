@@ -103,6 +103,14 @@ export const UOMO_SCHEMI=Object.freeze({ auto:2, ripete:true, deciso:2 });
 export const TRANSIZIONE=Object.freeze({ lineaPeso:0.6, mancino:0.8, resta:0.5, corsiaAla:6, corsiaMezzo:3, avvicina:5,
   dietroCentro:3, latoCentro:2, separa:2.4, aggira:2.6, anticipo:4, incrocio:4, incrocioD:3, lungo:{ avanti:6, libero:2.5, massimo:17, rischio:0.2 },
   primaStamina:0.35, primaArrivo:4, primaDavanti:4.5, inseguito:2, finePalla:2, schierata:1, rimorchio:3, addosso:1.6, supAtt:0.5, supDif:1.5, supTiene:1, supFino:7 });
+// CONTROFUGA (v1.74, capitolo di Tafuro nel manuale FIN mandato da Ale; tempi, linee e falli restano quelli del regolamento 2026).
+// APERTURA CENTRALE: il marcatore del centroboa che al recupero è già davanti a lui di almeno «apre» m (con almeno «energia») parte per
+// primo al centro, riceve in corsa e porta la palla; i compagni davanti si allargano. Il centroboa alle sue spalle di almeno «battuto» m
+// è saltato: 6 contro 5. Al portiere e a chi ha rubato palla basta che sia libero di «servito» m, davanti a lui o al massimo «dietro» m più
+// indietro, entro «lungo» m.
+// SUPERIORITÀ SU DUE LINEE: 1, 6 e 5 ai 2 metri, 2 e 4 a «seconda» m (a «lato» m dal centro), il 3 a «ultimo» m; prima 2, 4 e 3 andavano ai
+// posti dell'attacco schierato (5,5 e 7 m). In triangolo, così nessun difensore ne marca due.
+export const CONTROFUGA=Object.freeze({ apre:0.3, energia:0.35, battuto:0.4, servito:0.8, dietro:1.5, stacco:1.6, arrivo:8.5, lungo:14, primaLibera:1.1, primaLato:2, seconda:4.7, lato:2.4, ultimo:6.3, varco:1.7, largo:4.4, eta:12, lineaPeso:2, incrocioD:1.6, rientra:1.5, aggiraDa:6, aggiraLato:1.5 });
 // TIRI SPECIALI IN CONTROFUGA (v0.31, prima scritti in controfuga.js): tasto a comparsa per il giocatore e scelta del computer.
 // durata e pausa del tasto (s); sotto «vicino» m colonnello, sopra schizzo; tra «min» e «max» m dalla porta; il computer arriva fino a
 // «maxComputer». v0.81 (Ale: «troppi tiri a schizzo e colonnello»): solo nella controfuga vera, entro «eta» s dal recupero della

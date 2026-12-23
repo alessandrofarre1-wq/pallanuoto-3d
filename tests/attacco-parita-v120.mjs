@@ -148,7 +148,9 @@ try{
   // solo cadeva per qualunque cambiamento del gioco. Le soglie restano le stesse; palle tenute, passaggi e pressing si controllano
   // in ogni partita, le quote sulle due insieme.
   const durata=process.argv.includes('--prima-meta')?2*480:600, parti=[];
-  for(const seme of [57,58]){
+  // v1.74: quattro partite invece di due, due alla volta: con 170 passaggi la quota al centroboa oscilla di 2 punti da sola (la v1.73 fa
+  // dal 7,9 al 9,4% secondo il seme). Le soglie restano quelle.
+  const gioca=async seme=>{
   const Bp=await pagina(seme);
   const partita=await Bp.pg.evaluate(async secondi=>{
     const [E0,R,S,I,SC,SCH,DC]=await Promise.all(['entrate','regole','stato','input','grafica/scena','schemi','difesa-cambi'].map(n=>import('/src/'+n+'.js')));
@@ -202,7 +204,8 @@ try{
   assert.deepEqual(Bp.errori,[]);
   await Bp.pg.close();
   parti.push({seme,...partita});
-  }
+  };
+  for(const coppia of [[57,58],[59,60]])await Promise.all(coppia.map(gioca));
   const ping=P=>P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
   for(const x of parti){
     const T=x.tenute,P=x.passaggi,max=Math.max(...T.map(y=>y.durata)),lunghe=T.filter(y=>y.durata>5);
@@ -214,7 +217,7 @@ try{
   // Prima della v1.20, con la sonda (4 partite contro lo stesso pressing): massimo 16,2 s, 1-2/4-5 il 53%, al centroboa il 7%.
   const T=parti.flatMap(x=>x.tenute),P=parti.flatMap(x=>x.passaggi),max=Math.max(...T.map(x=>x.durata));
   const pingpong=ping(P),centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
-  console.log(`due partite insieme: ${T.length} palle tenute (massimo ${max} s); ${P.length} passaggi: 1-2/4-5 ${pingpong} (${(100*pingpong/P.length).toFixed(1)}%), al centroboa ${centro} (${(100*centro/P.length).toFixed(1)}%)`);
+  console.log(`quattro partite insieme: ${T.length} palle tenute (massimo ${max} s); ${P.length} passaggi: 1-2/4-5 ${pingpong} (${(100*pingpong/P.length).toFixed(1)}%), al centroboa ${centro} (${(100*centro/P.length).toFixed(1)}%)`);
   assert.ok(max<=5.5,`nessuna palla tenuta oltre 5,5 s (massimo ${max} s)`);
   assert.ok(pingpong/P.length<.36,`passaggi 1-2/4-5 sotto il 36% (${pingpong} su ${P.length})`);
   assert.ok(centro/P.length>=.08,`almeno l'8% dei passaggi al centroboa (${centro} su ${P.length})`);

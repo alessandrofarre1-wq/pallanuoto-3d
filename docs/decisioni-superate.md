@@ -1,3 +1,13 @@
+## v1.74 — In ripartenza il marcatore del centroboa arrivava per ultimo; il terzo tocco di CONTRASTA era quasi sempre un fallo semplice
+
+Prima, al recupero, chi marcava il centroboa prendeva il posto del 3 solo se era il più indietro e restava 3 metri dietro il proprio centroboa. Ora, se è già davanti al suo avversario, parte per primo al centro. La prima linea si fermava dietro al difensore: ora gli passa a fianco. Sul tiro rientravano solo il punto e i mezzi: in ripartenza ora rientrano tutti tranne chi ha tirato e i due sulla respinta. Il fallo di chi gioca per fermare una ripartenza era giudicato come un contrasto qualunque: ora è fallo tattico, come per il computer (art. 10.1.5 del regolamento 2026).
+
+La prova `npm run attacco` (scena 6c, posti d’arrivo a uomini pari) giudicava una sola partita con un solo seme. Se in quella partita c’è un’espulsione o la palla si perde, la scena non è più a uomini pari: ora passa al seme dopo, al massimo quattro.
+
+La prova `npm run attacco-parita` contava i passaggi al centroboa in due partite: 13 su 168, contro i 14 richiesti. Su sei partite prima erano l’8,8% e dopo il 10,7%: era il campione troppo piccolo. Ora le partite sono quattro, con le stesse soglie.
+
+Chi si batteva da solo il tiro libero non passava dallo sblocco del portatore (v1.20), perché non può tirare: chiuso in un angolo restava fermo fino a 7,6 s. Ora dopo 2,8 s si libera e passa anche lui, sempre senza tirare.
+
 ## v1.73 — Il centroboa guardava sempre la palla; in pressing il marcatore gli restava a contatto
 
 Prima il centroboa senza palla si girava verso la palla, anche se era all’ala, e il marcatore in pressing gli scivolava intorno a contatto, con il freno del corpo a corpo. Ora il centroboa aspetta di spalle alla porta e il marcatore si stacca, gli gira intorno e poi lo spinge, come nel manuale FIN; resta a contatto solo mentre un altro attaccante entra. Sul fallo in attacco non si allontana più solo chi aveva la palla, ma chiunque le stia sopra. La prova della telecronaca conta 928 estrazioni invece di 672, perché nella sua scena l’Italia guadagna un’espulsione invece di tirare.
