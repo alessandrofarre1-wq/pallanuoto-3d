@@ -9,7 +9,8 @@ import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
 import { avanzaTentativoPortiere, bracciaAbboccate, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
 import { osservaPallaPortiere } from './lettura-portiere.js';
-import { probabilitaPresa, probabilitaTentativo } from './decisione-parata.js';
+import { probabilitaPresa, probabilitaTentativo, tempoReazione } from './decisione-parata.js';
+import { pianoPalombella, probabilitaPalombella } from './palombella-portiere.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
 import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
@@ -20,7 +21,7 @@ import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
-import { CON_PALLA, DISTANZA_CORPI, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -42,7 +43,12 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // La girata usa lo stesso movimento e gli stessi collisori del nuoto ordinario.
   const giroTarget=passoGirata(p);
   if(giroTarget){ const gx=giroTarget.x-p.x,gz=giroTarget.z-p.z,l=Math.hypot(gx,gz)||1;dx=gx/l;dz=gz/l;sprint=false; }
-  const mag=Math.hypot(dx,dz), moving=mag>0.05, swimming=mag>0.5;
+  // v1.77 (DOPO_TIRO): chi ha appena tirato finisce il gesto verso la porta, senza girarsi e senza ripartire subito a nuoto
+  let dopoTiro=p.dopoTiro;
+  if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
+  const chiudeTiro=!!dopoTiro&&dopoTiro.t<DOPO_TIRO.tiene;
+  if(chiudeTiro) sprint=false;
+  const mag=Math.hypot(dx,dz), moving=mag>0.05, swimming=mag>0.5&&!chiudeTiro;
   const hold=ball.holder===p, sp=Math.hypot(p.vx,p.vz);
   // Velocità: tra 60 e 90 di Velocità ci sono circa il 19% di differenza
   let base=1.45*1.08*(0.82+(p.s.vel-40)/59*0.36);    // andatura normale ~1.6 m/s
@@ -81,7 +87,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const staFintando=hold&&p.act?.kind==='fake'&&(!p.act.done||p.charging||p.act.combo||!swimming);
   const passaFronte=gestoAttivo&&p.act.kind==='pass'&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   const riceveFronte=riceve&&!p.isGK&&(primaIntenzione||p!==centroAttacco(p.team))&&Math.abs(goalX(p.team)-p.x)<10;
-  if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
+  if(chiudeTiro){ tfx=dopoTiro.fx; tfz=dopoTiro.fz; }
+  else if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
     // lasciare fermo il corpo invece di proteggere il pallone.
@@ -119,6 +126,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(p.contactT>0) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
   if(lunging) base*=1.35;
+  if(p.slancio) base*=UOMO_MOVIMENTO.slancio;
+  if(chiudeTiro) base*=DOPO_TIRO.spinta;
   if(p.mezzaBracciata>game.time) base*=FIANCO.freno;      // v1.76: tentativo a vuoto sulla palla di chi nuota a fianco
   // La remata segue subito la direzione richiesta. Il corpo la accompagna con una piccola curva, oppure si alza per invertire.
   let ux=dx, uz=dz;
@@ -178,14 +187,14 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // v1.06 (GIRO_TIRO): nel tiro, gesto o carica di TIRO, il corpo si gira al massimo a GIRO_TIRO.velocita (prima 16 rad/s come ogni gesto)
   // v1.11 (FINTA_CARICA): anche per tutta la finta dentro la carica del tiro del computer (p.act.combo), ritorno compreso
   const tiroGira=gestoAttivo&&p.act.kind!=='pass'&&p.act.kind!=='fake'||staFintando||!!p.charging;
-  const omega=Math.min(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce),tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
+  const omega=Math.min(nuotoDiretto?(gestoAttivo?16:11-3*o*veloce):(p.act?16:7.5-4.4*o*veloce),tiroGira||chiudeTiro?GIRO_TIRO.velocita:dopoTiro?DOPO_TIRO.giro:Infinity)*dt;
   const risposta=nuotoDiretto?1-Math.exp(-dt*(gestoAttivo?14:13)):Math.min(1,dt*(p.act?14:9));
   const giro=clamp(diff*risposta,-omega,omega);
   let na=ang+giro;
   // Da distesi il fronte accompagna la velocità effettiva. Il pivot e i gesti
   // possono completare la rotazione appena si torna verticali; niente crawl
   // all'indietro né pallone dietro al corpo durante la frenata.
-  if(!p.isGK&&p.oriz>0.5&&Math.hypot(p.vx,p.vz)>0.3){
+  if(!p.isGK&&!dopoTiro&&p.oriz>0.5&&Math.hypot(p.vx,p.vz)>0.3){
     const avanzamento=Math.atan2(p.vz,p.vx);
     const scarto=Math.atan2(Math.sin(na-avanzamento),Math.cos(na-avanzamento));
     const voluto=avanzamento+clamp(scarto,-Math.PI/3,Math.PI/3);
@@ -390,7 +399,10 @@ function portiereSulTiro(dt){
     if(!lettura)return gk;
     const precedente=t,previsione=stimaArrivoPortiere(gk,lettura),finta=gkFinta(gk,previsione.bersaglio[2]);
     const lob=Math.hypot(lettura.vx,lettura.vz)<12&&(lettura.vy>1.3||lettura.y>1.5);
-    const prob=probabilitaTentativo({riflessi:rif01(gk),stamina:gk.stamina,tempoVolo:lettura.flightT+previsione.residuo,
+    // v1.77: sulla palombella conta se la mano arriva dove scende la palla, non un sorteggio con penalità.
+    const piano=lob&&!ball.rigore?pianoPalombella(gk,lettura,{posizione:clamp((pesata(gk.s.pos)-40)/59,0,1),stamina:gk.stamina,
+      attesa:Math.max(0,tempoReazione(rif01(gk),gk.stamina)+clamp(finta,0,.15)-(lettura.osservazioneAssorbita||0))}):null;
+    const prob=piano?probabilitaPalombella(piano,{sbaglio:Math.max(0,finta)+(ball.sorpresa||0)*.5,difficolta:gk.team.human?1:DIFF_GK()}):probabilitaTentativo({riflessi:rif01(gk),stamina:gk.stamina,tempoVolo:lettura.flightT+previsione.residuo,
       distanzaTiro:ball.distTiro||6,angolo:ball.angoloTiro??1,marcato:ball.marcato||0,
       daFermo:!!ball.daFermo,dopoCambio:!!ball.dopoCambio,liberato:!!ball.liberato,
       tipoTiro:ball.tipoTiro,parataSuperiorita:PARATA_SUP,zPalla:previsione.bersaglio[2],yPalla:previsione.bersaglio[1],
@@ -399,10 +411,11 @@ function portiereSulTiro(dt){
       rigore:!!ball.rigore,fuoriPosto:ball.gkFuoriPosto||0});
     // Il sorteggio sceglie il lato letto, mai una presa. La durata viene
     // limitata sul gesto effettivo, incluso il raccordo se legge il lato errato.
-    // v1.60: dal lato sbagliato va solo il portiere ingannato (finta, rigore, o sorpreso mentre si spostava dall'altra parte).
+    // v1.77 (Ale: «anche se è spiazzato dovrebbe provare a intercettare il tiro, non lanciarsi al lato opposto»): chi ha creduto a una
+    // finta o si stava spostando dall'altra parte si ferma e torna verso la palla, in ritardo e corto. Il lato lo sceglie prima solo sul rigore.
     const versoPalla=Math.sign(previsione.bersaglio[2]-gk.z);
-    const ingannato=!!ball.rigore||finta>0||!!ball.firma||(ball.gkVz0||0)*versoPalla<-PARATA_PORTIERE.contropiede;
-    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,ingannato,caso:rnd(),time:tempoPortieri,precedente,lob,consentiDueMani:!(ball.rigore&&game.arcade),
+    const ingannato=!!ball.rigore,spiazzato=!ingannato&&(finta>0||!!ball.firma||(ball.gkVz0||0)*versoPalla<-PARATA_PORTIERE.contropiede);
+    t=creaTentativoPortiere(gk,lettura,{probabilita:prob,ingannato,spiazzato,caso:rnd(),time:tempoPortieri,precedente,lob,consentiDueMani:!(ball.rigore&&game.arcade),
       osservazioneAssorbita:lettura.osservazioneAssorbita,
       ritardoFinta:Math.max(0,finta)*.2+(ball.deviataInPorta?.08:0)});
     t.revisione=ball.revisioneTiro;

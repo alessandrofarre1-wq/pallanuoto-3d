@@ -14,6 +14,7 @@ import { FINTA_MOVIMENTO, cadenzaFinta } from './finta-movimento.js';
 import { ALZATA, GESTO, clamp, dist, gauss, rnd } from './costanti.js';
 import { aperturaNonPronta, contropiede, manUp, paloUomo, postoPortiere, setteControSei, viciniUomo } from './ia.js';
 import { faseUomo } from './uomo-in-piu.js';
+import { premioUomo } from './uomo-in-piu-movimento.js';
 import { difensoreCentro, leggiCentro } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { centroAttacco, destinatarioEntrata, passaggioChiamato, postoAttacco, registraPassaggioEntrata, uscitaInCorso } from './entrate.js';
@@ -358,6 +359,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     if(taglio) s+=4.5;      // l'entrata riuscita è l'occasione migliore: la palla va lì
     // uomo in più: la fase in corso dello schema chiamato indica a chi dare la palla
     if(sup&&faseUomo(p.team)?.palla===m.i) s+=1.8;
+    if(sup) s+=premioUomo(p,m);      // v1.77: conta il tiro che trova chi riceve
     // Una ricezione che libera un tiro ravvicinato prevale sul semplice appoggio laterale.
     const occasione=aperto>2.1&&dg<8.5&&Math.abs(gx-m.x)/Math.max(0.1,dg)>0.5&&
       (dg<Math.hypot(gx-p.x,p.z)-1||sup&&Math.sign(m.z)!==Math.sign(p.z));
@@ -679,6 +681,7 @@ export function doShoot(p,power,lob,aimZ,o){
   if(o.speciale==='schizzo') ay=clamp(0.12+(ay-0.15)*0.45,0.08,0.5);
   if(p.act) p.act.potenza=power;
   p.effettoTiro={tipo,forza:power,inizio:game.time};
+  if(!p.isGK){ const s=diSchiena(p.act?.kind||tipo),l=Math.hypot(gx-p.x,az-p.z)||1; p.dopoTiro={t:0,atto:p.act||null,fx:s?p.fx:(gx-p.x)/l,fz:s?p.fz:(az-p.z)/l}; }      // v1.77: il corpo resta lì (fisica.js, DOPO_TIRO)
   const profilo=profiloTraiettoria({...origine,gx,ay,az,velocita:spd,lob,rimbalzo:!!o.rimbalzo,gkX:gk.x});
   launch(p,profilo.tx,profilo.ty,profilo.tz,profilo.t,'shot',profilo.giri);
   ball.varianteTiro=variante;

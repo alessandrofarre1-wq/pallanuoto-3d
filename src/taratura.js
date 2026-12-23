@@ -66,6 +66,17 @@ export const VANTAGGIO=Object.freeze({ eta:10, tiro:7, avanti:1, libero:1.8, att
 // primo dei suoi schemi che ha più fasi; ripete = dopo l'ultima fase si ricomincia dalla prima finché dura la superiorità; deciso = per
 // questi secondi dall'inizio di una fase chi deve spostarsi di più di 0,8 m nuota invece di scivolare sulle gambe a metà velocità.
 export const UOMO_SCHEMI=Object.freeze({ auto:2, ripete:true, deciso:2 });
+// MOVIMENTO CON L'UOMO IN PIÙ (v1.77, David Hart «Power up your power play»; uomo-in-piu-movimento.js). Misura prima
+// (`strumenti/sonda-uomo-in-piu.mjs --scene=400`): chi ha la palla faceva 0,45 m (almeno 1 m in 3 tocchi su 100), i due ai pali avevano la linea
+// dalla palla aperta il 30% del tempo e ricevevano 3 passaggi su 100, un tiro su cinque finiva sul muro. passi/raggi/raggiPalo = metri intorno
+// al posto dello schema dove si cerca (chi ha la palla, perimetro, pali); avanti = quanto conta avvicinarsi alla porta con la palla; slancio =
+// quanto è più svelto lo spostamento in verticale con la palla (0,7 → 1,2 m/s); impegna = a questa distanza il difensore è impegnato e la palla
+// parte; tieni = secondi massimi in mano prima di passare; vicino = metri dalla porta sotto cui non si entra con la palla;
+// rivede = secondi fra due scelte; tiro, spazio, linea, compagni, resta = pesi della scelta; corridoio = larghezza che serve al tiro;
+// passaggio/alPalo = quanto pesa nel passaggio il tiro che trova chi riceve; palo = valore del tiro da cui il palo conclude subito;
+// segnale = valore del tiro da cui il compagno ha l’anello oro (Ale in superiorità).
+export const UOMO_MOVIMENTO=Object.freeze({ passi:Object.freeze([1,1.8]), avanti:.3, slancio:1.7, impegna:1.15, tieni:1.2, raggi:Object.freeze([.7,1.4]), raggiPalo:Object.freeze([.7,1.5]), vicino:3, rivede:.25,
+  tiro:2, spazio:.5, linea:1.8, compagni:2, resta:.25, corridoio:.6, lontano:9, passaggio:4, alPalo:3, palo:.4, segnale:.55 });
 // TRANSIZIONE ORDINATA (v0.91, Ale: «a volte in transizione i giocatori si ammassano, ma nelle partite avviene tutto in modo piuttosto
 // ordinato anche perché gli uomini sanno dove devono andare»; manuale FIN pp.51-63: la prima apertura allarga e aiuta a portare la palla,
 // la seconda dà profondità, il marcatore del centro fa da appoggio centrale). Al recupero lontano dalla porta (controfuga organizzata)
@@ -134,6 +145,15 @@ export const SPECIALI=Object.freeze({ colonnello:0.6, schizzo:0.35, qualita:70, 
 // v1.60: portiereFuori 1,3 → 1,5 m. Al centro il portiere ora sta normalmente fino a 1,15 m dalla linea (prima 0,7): non è «fuori».
 export const PALOMBELLA=Object.freeze({ area:6, max:10, angolo:0.6, libero:1.6, durata:1.2, pausa:2, portiereFuori:1.5, fuoriLato:2.2, computer:1.4,
   errore:1.5, erroreAlto:1.2 });
+// IL PORTIERE SULLA PALOMBELLA (v1.77, Ale: «tiro parabilissimo e il portiere non para anche se sta sul palo corretto»). La vede salire e
+// la segue: arretra a «indietro» m/s e si sposta di lato a «lato» m/s (Posizionamento 40 e quanto si aggiunge a 99); spalla, braccio e
+// fianco = metri sull'acqua, portata della mano e mezza larghezza delle spalle; la prende con «avanti» m di spazio davanti al petto, mai a meno di «linea» m dalla porta.
+// Se ci arriva la para con probabilità «presa», che scende a zero quando mancano «margine» m. Scavalcarlo resta possibile solo se è
+// davvero uscito, o con una palla sul palo lontano. corto = quanto allunga il braccio chi la valuta male; anticipo = secondi fra mano
+// pronta e palla; la palla che va fuori di oltre «lascia» m la guarda uscire.
+// Chi arretra non riesce ad alzarsi: dopo «pieno» m all'indietro la spalla sta «basso» m più giù e la presa cala di «perdita». Prima si sorteggiava con una penalità fissa e il braccio restava fermo: 56 gol su 89 passavano a portata di mano.
+export const PALOMBELLA_PORTIERE=Object.freeze({ indietro:[.9,.6], lato:[1.1,.8], spalla:.46, braccio:.82, fianco:.18, comoda:1.05, avanti:.35, linea:.3,
+  mano:.8, quotaMano:.7, pesoDietro:.6, presa:.95, margine:.35, corto:.6, anticipo:.1, lascia:.3, basso:.22, pieno:1, perdita:.35 });
 // USCITA DEL PORTIERE (v0.88): quando chi porta palla è libero verso la porta (nessun difensore di movimento alla sua altezza o più
 // avanti, fino a «dietro» m indietro, entro «corridoio» m dalla linea palla-porta: controfuga, entrata, difensore battuto che insegue)
 // ed è entro «da» m dalla porta, il portiere esce dai pali verso la palla per chiudere l'angolo: base + extra × Uscita (statistica del
@@ -315,6 +335,11 @@ export const TAPPE_SCHEMI=Object.freeze({ tappa:2.4, arrivo:.55, fermo:.65, dura
   ali:Object.freeze({ sopra:3.6, sotto:2.4, profondita:2.6, lato:2.4, arrivo:.8 }),
   giostra:Object.freeze({ entra:[3.6,2.2], scivola:[2.4,-1.8], centro:[2.7,-.4], palo:[2.6,-3], sale:[5,-3.4] }),
   torna:Object.freeze({ entro:9, vicino:2.5, lontano:9, ideale:5, dentro:3.6, fuori:5.4, stringe:.4, finta:1.8 }) });
+// ORDINE DOPO LO SCHEMA (v1.77, entrate.js `riordinaPosti`; Ale: «meglio avere ordine che casino»). Ognuno va al posto più vicino:
+// attraversare l'area davanti alla porta (entro «davanti» m) costa «traversa» m in più, il posto che aveva già vale «resta» m, un mancino
+// preferisce il lato destro («mancino» m). Chi entra e
+// per «bloccato» s non avanza di «avanza» m, vicino alla porta, rinuncia: lo schema finisce e si torna in ordine.
+export const ORDINE=Object.freeze({ davanti:5.2, traversa:4, resta:.8, mancino:1.2, bloccato:.8, avanza:.3 });
 // LA DIFESA LEGGE LO SCHEMA (v1.65, contro la monotonia): quanto è probabile che chi difende lo riconosca alla partenza. «base» più
 // «bravura» per la Difesa media dei marcatori (40-99 → 0-1), più «ripetuto» per ogni volta che lo stesso schema è fra gli ultimi
 // «memoria» di quella squadra. Se lo legge, dopo «reazione» s i marcatori vanno dove il loro uomo riceverà: «porta» m verso la porta e
@@ -455,6 +480,12 @@ export const PRESA={ raggio:0.55, portiere:0.9, alto:1.5 };
 // proteggeva la palla di spalle vicino alla porta si girava fino a 173° in 0,18 s e tirava: 8 tiri su 29 entro 4 m
 // (strumenti/sonda-rotazione-tiro.mjs). Stima, non una misura: in verticale, con la bicicletta, mezzo giro richiede circa mezzo secondo.
 export const GIRO_TIRO=Object.freeze({ velocita:6, libero:0.5 });
+// DOPO IL TIRO (v1.77, Ale con una foto del replay: «Si ripropone ogni tanto questo avvitamento a destra o sinistra dopo il tiro»). Le spalle
+// erano già ferme (v1.49), ma appena partita la palla il gioco mandava chi aveva tirato verso il suo compito e tutto il corpo girava: 17 tiri
+// su 26 oltre 25° entro un secondo, in media fino a 66° (strumenti/sonda-giro-tiro.mjs). Ora per «tiene» s resta verso la porta (di spalle in
+// beduina e sciarpa) e si sposta solo di gambe, a «spinta» della velocità; poi per «raccordo» s gira piano, al massimo «giro» rad/s.
+// Finisce prima se riprende la palla o comincia un altro gesto.
+export const DOPO_TIRO=Object.freeze({ tiene:.85, raccordo:.5, giro:3, spinta:.35 });
 // CARICHE DEL PASSAGGIO E DEL TIRO DI POLSO (v1.11, proposta della v1.09 accettata da Ale nell'ordine di lavoro del 7 dicembre): tempo
 // minimo dal comando al braccio carico, da dritti (s). Prima: passaggio del computer 0,08 s, del giocatore 0,05 s, tiro di polso 0,04 s;
 // il braccio scattava (v1.09, sonda-naturalezza: 1374 scatti della palla nel passaggio in due partite). Da chi nuota disteso si aggiunge
@@ -766,14 +797,17 @@ export const PARATA_PORTIERE = {
   durataMinima: 0.05,
   // v1.60 (Ale: «quando parte il tiro lascia scoperta la porta»): chi legge tardi si tuffa dalla parte giusta, ma parte dopo
   // «ritardoLettura» s (quando la palla passa è al massimo a «fattoTardi» del gesto) e allunga il braccio per «arrivoTardi» della strada;
-  // l'esitazione cresce da «addosso» m di lato in poi. Dal lato sbagliato (arrivo 0,45) va solo chi è stato
-  // ingannato: finta riuscita, rigore, o portiere che si spostava dall'altra parte a più di «contropiede» m/s.
+  // l'esitazione cresce da «addosso» m di lato in poi. Dal lato sbagliato (arrivo 0,45) va solo chi ha scelto prima, sul rigore.
+  // v1.77 (Ale: «anche se è spiazzato dovrebbe provare a intercettare il tiro non lanciarsi al lato opposto»): chi ha creduto a una
+  // finta, o si spostava dall'altra parte a più di «contropiede» m/s, si ferma («ritardo» s in più) e si tuffa verso la palla, ma il
+  // braccio finisce «corto» m prima.
   ritardoLettura: 0.09,
   fattoTardi: 0.05,
   addosso: [0.25,0.6],
   arrivoTardi: 0.8,
   arrivoIngannato: 0.45,
   contropiede: 0.8,
+  spiazzato: Object.freeze({ ritardo:0.09, corto:0.35 }),
   // Dopo un gol o un tiro fuori il tuffo si completa per questi secondi, poi il recupero.
   slancio: 0.14,
   presaLenta: 0.5,
@@ -818,12 +852,14 @@ export const LETTURA_PORTIERE = {
 
 // v0.71: profili di tiro richiesti da Ale. Palombella prima 4,5+d*0,15 m/s
 // (8m: 1,40s/picco3,17m); ora circa 1,02s/picco2,08m con il medesimo spin.
+// v1.77: con il portiere uscito oltre PALOMBELLA.portiereFuori la palla passa a «palombellaSopra» m dove sta lui (a 6,5 m gli passava a
+// 1,1-1,25 m, ad altezza mano); il tempo di volo cresce solo quanto serve, mai oltre palombellaMax. Con il portiere in porta resta tesa.
 // Quadrella nominale dentro il centro-palla utile della porta (±1,389m/0,789m);
 // l'errore personale si aggiunge dopo, senza cambiare Precisione o Potenza.
 // Rimbalzo: primo contatto 0,8–1,5m prima del portiere; risalita dalle forze
 // di de Mestre già in palla.js, senza impulsi. Valori da calibrare nel gioco.
 export const TRAIETTORIE_TIRO={
-  palombellaVelocita:7.8,palombellaMin:0.7,palombellaMax:1.15,
+  palombellaVelocita:7.8,palombellaMin:0.7,palombellaMax:1.15,palombellaSopra:1.5,
   forteDa:0.8,quadrellaZ:1.12,quadrellaLarghezza:0.18,quadrellaY:0.66,quadrellaAltezza:0.10,
   rimbalzoDistanzaMin:6,rimbalzoPrimaPortiere:1.2,rimbalzoPrimaMin:0.9,rimbalzoPrimaPendenza:0.15,rimbalzoTrattoMin:2.2,
   rimbalzoImmersione:0.02,portiereDallaPorta:0.7,

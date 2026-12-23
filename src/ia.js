@@ -12,9 +12,11 @@ import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITM
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema, posizioneLetta } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
+import { acquaLibera, inSpinta, puntoConPalla, tiraDalPalo } from './uomo-in-piu-movimento.js';
 import { doFake, falloSenzaPalla, foul, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
 import { annuncia as notifica } from './cronaca.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, teams } from './stato.js';
+import { passoPalombella } from './palombella-portiere.js';
 import { paloCoperto } from './muro.js';
 import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
 import { aggiornaZona, esceSuUomo, postoZona, tornaAZona } from './zona-mista.js';
@@ -670,6 +672,10 @@ export function attackTarget(p){
   const lead=transizione?[0,99,99,99,99,99,8][p.i]:[0,14,12,12,8,8,4][p.i];
   let f0=f[0], fz=f[1];
   if(ballD-lead>f0) f0=ballD-lead;
+  if(sup&&ballD<9){      // v1.77 (Hart): acqua libera intorno al posto dello schema
+    const l=acquaLibera(p,gx-t.dir*f0,clamp(fz*t.dir,-HW+.5,HW-.5));
+    if(l){ const d=Math.hypot(l.x-p.x,l.z-p.z); return { x:l.x, z:l.z, sprint:d>1.5, deciso:!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&d>0.8 }; }
+  }
   if(sup&&ePalo(f)&&ballD<9) return paloTarget(p,[f0,fz]);
   const x=gx-t.dir*f0,z=clamp(fz*t.dir+(sup?0:Math.sin(game.time*0.6+p.uid)*0.35),-HW+0.5,HW-0.5);
   const a=appoggio(p,x,z,sup),ax=x+(a?a.dx:0),az=z+(a?a.dz:0);
@@ -1113,6 +1119,8 @@ export function gkTarget(p){
     const bersaglio=valida&&(parata.riuscita?parata.bersaglio:parata.bersaglioLetto);
     // v1.18: il tuffo di Ale nel rigore (rigore-arcade.js) conta il suo tempo dal tocco di TIRO, anche prima del tiro
     const reagisce=!!bersaglio&&(parata.tuffo?parata.tempoVolo:ball.flightT-parata.voloInizio)>=parata.reazione;
+    // v1.77: sulla palombella va dove la prende (palombella-portiere.js), con il passo di chi arretra guardando la palla.
+    if(reagisce&&parata.piano)return { x:parata.piano.corpoX, z:clamp(parata.piano.corpoZ,-GW-0.2,GW+0.2), gk:true, tiro:true, tuffo:false, palombella:passoPalombella(pos01(p),p.stamina) };
     // Resta sull'angolo già chiuso durante la lettura; un solo passo
     // ulteriore se la discesa vista è ancora raggiungibile davanti al corpo.
     // v1.60: con il tiro in volo non torna verso la linea; solo sulla palombella che lo scavalca arretra.
@@ -1776,6 +1784,7 @@ export function aiCarrier(p,dt){
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);
   p.target={x:slot.x+t.dir*0.8, z:slot.z, sprint: Math.abs(p.x-slot.x)>6};
+  if(manUp(t)&&dGoal<9&&!p.freeThrow){ const s=puntoConPalla(p,p.target); p.target={x:s.x,z:s.z,sprint:false,slancio:true}; }      // v1.77: con l'uomo in più si muove subito con la palla
   // v0.90 (FINTA_RITMO.scivolo): durante la finta e fino al gesto dopo si resta dritti, al massimo uno scivolamento con la bicicletta
   if(p.act?.kind==='fake'||game.time<(p.fintaPronto||0)){ const dx=p.target.x-p.x, dz=p.target.z-p.z, d=Math.hypot(dx,dz), m=FINTA_RITMO.scivolo;
     if(d>m) p.target={x:p.x+dx/d*m, z:p.z+dz/d*m, sprint:false}; }
@@ -1876,6 +1885,12 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>=0.18){ let vicino=99; for(const o of other(t).players){ if(!o.excluded&&!o.isGK) vicino=Math.min(vicino,dist(o,p)); }
       const m=avantiInVantaggio(p); if(m&&(vicino<VANTAGGIO.attacca||liberoDavanti(m))){ aiPass(p,m); return; } }
     if(davanti>0&&dGoal<=VANTAGGIO.punta+0.6&&ball.holdTime>=0.5&&!slot.unoZero){ p.motivoTiro='vantaggio'; aiShoot(p,0.6+rnd()*0.35,false); return; }
+  }
+  // v1.77 (Hart): chi riceve davanti alla porta con un tiro vero conclude subito
+  if(manUp(t)&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&ball.holdTime>=.06&&game.time-(p.ricevutoT||-9)<1&&tiraDalPalo(p)){
+    p.motivoTiro='palo';const gk=other(t).players[0];
+    if(p.alVolo&&ball.holdTime<.15){ p.alVolo=false;avviaTiroAlVolo(p,.62,null,-Math.sign(gk.z||1)); }else aiShoot(p,.62,false);
+    return;
   }
   // Il palo conclude subito solo nella finestra creata dal passaggio e dalla scelta difensiva.
   // superiorità: nelle partite vere dura circa 15 s (Mondiali 2009): si fa girare palla e si tira dopo almeno 5-6 passaggi di tempo,
@@ -2016,7 +2031,7 @@ export function aiCarrier(p,dt){
   // v0.61 (video della finale olimpica, Ale: «cerchiamo di velocizzare»): sul perimetro la palla resta in mano 0,6-1 s per tocco,
   // nel gioco 1,3 s in media: tempi accorciati di circa un terzo (CIRCOLAZIONE, secondi minimi e variazione per stile)
   const C=CIRCOLAZIONE[manUp(t)?'superiorita':ritmo]||CIRCOLAZIONE.vicini, attesa=C[0]+rnd()*C[1];
-  if(p.freeThrow || tiroLiberoVietato(p) || (press<1.3&&rnd()<0.55) || ball.holdTime>attesa){
+  if(p.freeThrow || tiroLiberoVietato(p) || (press<1.3&&rnd()<0.55) || ball.holdTime>attesa&&!inSpinta(p,press)){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
     if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&dGoal<9.5&&!(p.fakeCount)&&press>1.1&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti

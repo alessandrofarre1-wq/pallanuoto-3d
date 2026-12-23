@@ -4,7 +4,7 @@ import { DIFF, MARK, dist, rnd } from './costanti.js';
 import { ball, ctrl, game, goalX, other } from './stato.js';
 import { schemaSquadra } from './schemi.js';
 import { mosseSchema, tappaAttuale } from './schemi-tappe.js';
-import { ENTRATA, ENTRATE_REATTIVE as E, LETTURA_SCHEMI as L, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa, TAPPE_SCHEMI, pesata } from './taratura.js';
+import { ENTRATA, ENTRATE_REATTIVE as E, ORDINE, LETTURA_SCHEMI as L, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa, TAPPE_SCHEMI, pesata } from './taratura.js';
 import { resetEntrantiCambio } from './difesa-cambi.js';
 
 const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
@@ -254,6 +254,20 @@ export function preparaEntrata(p,passabile){
   if(!scelta)return null;
   t.preparaEntrata={...scelta,p,dovuto,fino:game.time+0.7,possT:game.possT};return scelta.m;
 }
+// v1.77 (Ale: «non riesce a entrare perché non c'è spazio e si crea un'ammucchiata … meglio avere ordine che casino»): finito lo schema
+// ognuno prende il posto libero più comodo da dove si trova. Prima tornava al posto di partenza: chi si era scambiato di lato davanti alla
+// porta la riattraversava subito, con i marcatori in mezzo, e restava incastrato. Il centroboa resta il centroboa.
+export function riordinaPosti(t){
+  const f=posti(t),gx=goalX(t),centro=postoCentro(t),k=[1,2,3,4,5,6].filter(i=>i!==centro&&disponibile(f[i])),s=schemaSquadra(t).attacco,O=ORDINE;
+  if(k.length<2)return;
+  const atl=k.map(i=>f[i]),costo=(p,i)=>{const d=s[i-1][0],z=s[i-1][1],pz=p.z*t.dir,pd=(gx-p.x)*t.dir;
+    return Math.hypot(d-pd,z-pz)+(z*pz<0&&Math.min(d,pd)<O.davanti?O.traversa:0)-(f[i]===p?O.resta:0)-(p.mano==='S'&&z>1?O.mancino:0);};
+  let best=null,bc=Infinity;
+  const prova=(j,usati,scelti,c)=>{if(c>=bc)return;if(j===k.length){bc=c;best=scelti;return;}
+    for(let q=0;q<atl.length;q++)if(!(usati>>q&1))prova(j+1,usati|1<<q,[...scelti,atl[q]],c+costo(atl[q],k[j])+2);};
+  prova(0,0,[],0);
+  if(best)k.forEach((i,j)=>{f[i]=best[j];});
+}
 function scambia(t,a,b){const f=posti(t),ia=f.indexOf(a),ib=f.indexOf(b);if(ia>0&&ib>0)[f[ia],f[ib]]=[f[ib],f[ia]];}
 function inizia(p,tipo,appoggio,side,arrivo=null,schema=null){
   const t=p.team,gx=goalX(t),ala=occupanteAttacco(t,side<0?3:2),esterno=occupanteAttacco(t,side<0?5:4);
@@ -324,10 +338,10 @@ export function aggiornaEntrate(t){
     t.entrataAzione=null;t.rotazioneCentro=null;t.preparaEntrata=null;return;
   }
   if(a){
-    if(a.possT!==game.possT||!disponibile(a.entrante)||game.time-a.t0>E.durata||!a.entrante.cut&&ball.holder!==a.entrante){t.entrataAzione=null;return;}
-    if(a.mosse?.every(m=>m.arrivo!=null&&game.time-m.arrivo>TAPPE_SCHEMI.durata)){
+    if(a.possT!==game.possT||!disponibile(a.entrante)||game.time-a.t0>E.durata||!a.entrante.cut&&ball.holder!==a.entrante){t.entrataAzione=null;if(a.possT===game.possT&&automatico(t))riordinaPosti(t);return;}
+    if(a.mosse?.some(m=>m.bloccato&&m.p!==ball.holder)||a.mosse?.every(m=>m.arrivo!=null&&game.time-m.arrivo>TAPPE_SCHEMI.durata)){
       if(a.entrante.cut?.coordinata)a.entrante.cut=null;
-      t.entrataAzione=null;return;
+      t.entrataAzione=null;riordinaPosti(t);return;
     }
     if(a.entrante.cut){a.entrante.cut.guarda=ball.holder?.team===t?ball.holder:a.appoggio;}
     if(a.ala!==a.entrante&&disponibile(a.ala)){

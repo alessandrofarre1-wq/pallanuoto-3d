@@ -57,8 +57,9 @@ function muoviVerso(p,tg,dt){
   }
   // v1.62: chi raddoppia davanti alla boa si sposta senza perdere di vista la palla (zona-emme.js)
   p.guardaPalla=!!tg.guarda&&d<GUARDA_PALLA;
+  p.slancio=!!tg.slancio&&p.scivolaAI;      // v1.77: con l'uomo in più chi ha la palla si sposta in verticale con una spinta di gambe
   movePlayer(p,mx,mz,sprint,dt);
-  p.guardaPalla=false;
+  p.guardaPalla=p.slancio=false;
 }
 
 // Il permesso di rientro è immediato. Il corpo supera le corde a nuoto prima
