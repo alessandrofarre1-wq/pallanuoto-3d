@@ -36,6 +36,7 @@ import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
 import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
+import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
 import { impiantoPartita } from './dati/impianti.js';
 import { impostaImpianto } from './grafica/impianti.js';
 
@@ -60,7 +61,7 @@ export function vai(v,senzaStoria){
   if(v==='impostazioni') aggiornaPiscina();
   if(v==='squadre') apriSezioneSquadre();
   if(v==='convocazione') disegnaConvocazione();
-  if(v==='bacheca') disegnaBacheca();
+  if(v==='bacheca') disegnaBacheca(); else sezioneBacheca=null;
   if(v==='tattiche') disegnaTattiche();
   if(v==='intervallo') disegnaIntervallo();
   if(v==='pagelle') disegnaPagelle($('pagelleBox'),ultimePagelle?.voti,ultimePagelle?.mio);
@@ -284,6 +285,7 @@ $('scambia').onclick=()=>{ if(!(game.state==='menu'||game.state==='over')) retur
 const CHIAVE_TORNEO='pallanuoto-torneo-', CHIAVE_BACHECA='pallanuoto-bacheca';
 const campagne={};
 let ultimePagelle=null;      // { voti, mio } dell'ultima partita finita (v1.67)
+let sezioneBacheca=null;     // 'trofei' o 'record' (v1.69); null = quella che ha qualcosa da mostrare
 let ultimaCarriera=false, tipoScelto='mondiali', nazionaleScelta='ITA', torneoAttivo=null, partitaTorneo=null, fineTimer=null, cerimoniaTimer=null, memoriaDisponibile=true;
 function leggiJSON(k){ try{ return JSON.parse(leggi(k)); }catch(e){ return null; } }
 function salvaJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ memoriaDisponibile=false; return false; } }
@@ -393,6 +395,12 @@ function preparaSingola(){
   scegliSquadre(scelta[0],scelta[1]);
   document.querySelector('#vImpostazioni h2').textContent='Impostazioni partita';
 }
+// v1.69: la rivincita è una partita singola contro la squadra che ti ha battuto, con la squadra di allora
+function preparaRivincita(mia,avversaria){
+  if(!sq(mia)||!sq(avversaria)) return;
+  preparaSingola(); scegliSquadre(mia,avversaria);
+  document.querySelector('#vImpostazioni h2').textContent=`Rivincita con ${nome(avversaria)}`; vai('impostazioni');
+}
 // CONVOCAZIONE DEL TORNEO (v0.86, Ale: «mettimi tutti e poi scelgo io all'inizio della competizione chi convocare»). Regole World
 // Aquatics del 18 febbraio 2026 (parte sei, appendice: 15 giocatori ai Mondiali, 14 in lista più una riserva); agli Europei 2026 le
 // nazionali ne hanno convocati 15. Il gioco propone i 15 più forti per ruolo (dati/rose.js, listaPartita); si cambiano fino alla prima
@@ -430,12 +438,21 @@ function archiviaTorneo(t){
   salvaJSON(CHIAVE_BACHECA,bacheca);
 }
 function disegnaBacheca(){
+  const sezione=sezioneBacheca||(bacheca.length||!recordAttuali().gare?'trofei':'record'), suRecord=sezione==='record';
+  document.querySelectorAll('#sezioniBacheca [data-bacheca]').forEach(b=>{ const on=b.dataset.bacheca===sezione; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
+  $('bachecaSopra').textContent=suRecord?'PARTITA DOPO PARTITA.':'OGNI PERCORSO RESTA.'; $('bachecaTitolo').textContent=suRecord?'I TUOI RECORD.':'IL TUO PALMARÈS.';
+  $('bachecaTrofei').hidden=suRecord; $('bachecaRecord').hidden=!suRecord;
+  if(suRecord){ disegnaRecord($('bachecaRecord'),nome); return; }
   $('bachecaTrofei').innerHTML=bacheca.length?bacheca.map(t=>`<article class="bacheca-trofeo ${t.medaglia||'senza-medaglia'}"><div class="premio-bacheca">${t.medaglia?coppa(t.tipo,t.medaglia):'<span class="piazzamento-bacheca">'+t.piazzamento+'°</span>'}</div><div><p class="soprattitolo">${COMPETIZIONI[t.tipo].nome} · ${new Date(t.data).toLocaleDateString('it-IT')}</p><h2>${bandiera(t.nazionale)}${nome(t.nazionale)}</h2><p class="premio-nome">${esitoTorneo(t)}</p><details><summary>Il percorso · ${t.percorso.length} partite</summary>${t.percorso.map(p=>`<div class="calendario-riga"><span><small>${faseNome(p.fase)}</small>${sfida(p)}</span><b>${risultato(p)}</b></div>`).join('')}</details></div></article>`).join(''):`<div class="bacheca-vuota">${coppa('mondiali')}<h2>La prima coppa ti aspetta.</h2><p>Completa un torneo per conservare qui nazionale, risultati e medaglie.</p><button type="button" class="azione-secondaria" data-apri-mondiali>Gioca i Mondiali ›</button></div>`;
 }
 document.querySelectorAll('[data-competizione]').forEach(b=>b.onclick=()=>{ tipoScelto=b.dataset.competizione; const C=COMPETIZIONI[tipoScelto].codici; nazionaleScelta=C.includes(scelta[0])?scelta[0]:C.includes('ITA')?'ITA':C.includes('PRO')?'PRO':C[0]; vai('nazionale'); });
 $('menu').addEventListener('click',e=>{
   const continua=e.target.closest('[data-continua]'); if(continua) continuaTorneo(continua.dataset.continua);
   const nazionale=e.target.closest('[data-nazionale]'); if(nazionale){ nazionaleScelta=nazionale.dataset.nazionale; disegnaNazionali(); }
+  // v1.69: sezioni della Bacheca, novità della schermata finale, rivincita contro chi ti ha battuto
+  const sezione=e.target.closest('[data-bacheca]'); if(sezione){ sezioneBacheca=sezione.dataset.bacheca; disegnaBacheca(); }
+  if(e.target.closest('[data-record]')){ sezioneBacheca='record'; vai('bacheca'); }
+  const rivincita=e.target.closest('[data-rivincita]'); if(rivincita) preparaRivincita(rivincita.dataset.mia,rivincita.dataset.rivincita);
   if(e.target.closest('[data-apri-mondiali]')){ tipoScelto='mondiali'; nazionaleScelta=COMPETIZIONI.mondiali.codici.includes(scelta[0])?scelta[0]:'ITA'; vai('nazionale'); }
 });
 $('sorteggiaTorneo').onclick=()=>{
@@ -610,8 +627,11 @@ export function endMatch(){
     salvaTorneo(torneoAttivo); archiviaTorneo(torneoAttivo);
     premiazione=finito(torneoAttivo)&&!!torneoAttivo.medaglia&&!torneoAttivo.premiazioneVista;
   }
-  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>${riquadroMigliore(ultimePagelle.voti)}`;
-  $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':'Rigioca';
+  // v1.69: i record contano ogni partita finita; le novità prendono il posto della frase di circostanza
+  const novita=rigaNovita(registraRecord({ mia:teams[0].codice, avversaria:teams[1].codice, fatti:a, subiti:b, esito:vinto?1:perso?-1:0, rigori:!!rigori, tempo:PERIOD_LEN, quando:new Date().toISOString(),
+    atleti:ultimePagelle.voti.squadre[0].righe.map(r=>({ id:r.id, nome:r.nome, ruolo:r.ruolo, gol:r.prestazione.gol, parate:r.prestazione.parate })) }),nome);
+  $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):novita?'':(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>${riquadroMigliore(ultimePagelle.voti)}${novita}`;
+  $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':perso?'Rivincita':'Rigioca';
   $('rigioca').querySelector('small').textContent=garaC?'Classifica, obiettivi e prossima gara':torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
   const mostraFine=()=>{
     // La premiazione deve cominciare davanti al giocatore, dopo il replay. v1.00: anche durante la diretta del gol sulla sirena che
