@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.66](docs/versioni/v166-suoni.md) gli effetti sonori sono solo registrazioni vere (Ale: «o cerchi dei veri suoni … oppure è meglio che togli tutto»): fischietto, tromba, palla in mano e sull’acqua, legni, boato e applausi, nove file in `public/audio/effetti` con le fonti in `LICENZA.txt`. Mai suoni costruiti dal programma: se un file manca, silenzio. Spariti il bip degli ultimi 5 secondi e le note sul gol. Manca il rumore di fondo della piscina (`audio.js`, `VOLUME`, `npm run telecronaca-audio`, `strumenti/sonda-suoni.mjs`).
+
 Nella [v1.65](docs/versioni/v165-schemi.md) gli schemi a uomini pari liberano davvero un compagno, perché due atleti si incrociano e i marcatori si intralciano. Sono otto, tre alla volta: tagli 3 → 5 e 3 → 1, entrata della 2, uscita del centro, incrocio delle ali, incrocio 1-2, giostra, taglia e torna. Bordo oro sul bottone nel momento giusto, anello oro sul compagno libero e «passa ora». La difesa può leggere lo schema, più facilmente se si ripete. Chi marca nuota anche quando il suo uomo corre di lato verso la porta. L’attacco contro la M aspetta la spiegazione di Ale (`schemi-tappe.js`, `TAPPE_SCHEMI`, `LETTURA_SCHEMI`, `momentoGiusto`, `npm run schemi-tappe`, `strumenti/sonda-schemi-giocatore.mjs`).
 
 Nella [v1.64](docs/versioni/v164-tv-allarga.md) la TV segue subito l’azione, come ha chiesto Ale («allarga l'inquadratura e poi restringila»): al recupero nella propria metà il quadro si apre in circa un secondo su tutta la vasca con le due porte e resta fermo; quando la palla passa la metà campo si stringe, e davanti alla porta c’è la vista ferma di sempre. Una volta per attacco; si riapre solo se la palla torna indietro fuori dal quadro (`TV_FERMA.ampio`, `stringi`, `riapri`, `npm run visuali-partita`, `strumenti/sonda-tv.mjs`).
@@ -197,6 +199,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.
+- Effetti (v1.66): solo registrazioni libere in `public/audio/effetti`, nessun suono costruito; fischi e tromba non si abbassano sotto le voci.
 - IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame senzaInfo/Xing, SHA/byte rigorosi. [Audit](docs/telecronaca/audit-regia-v124.md); qualità acustica e iPhone da validare con Ale.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,

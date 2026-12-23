@@ -11,7 +11,7 @@ import { riservaPer, vesti } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { imboccoPozzetto, sceltaRientro } from './pozzetto.js';
 import { annullaAzione, apriAzione, azioneAperta, chiudiAzione, difensoriDavanti, registraEspulsione, registraFallo, registraGol, registraPallaRubata, registraParata, registraRigore, registraTimeout } from './statistiche.js';
-import { accentoGol, fischioControfallo, whistle } from './audio.js';
+import { boatoGol, fischioControfallo, whistle } from './audio.js';
 import { autoSwitch, resetTap } from './controllo.js';
 import { ARBITRO, BRV, DIFF, EXCL_TIME, FORM, HL, HW, KICK_Z, SHOT_CLOCK, SHOT_RESET, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
@@ -557,7 +557,7 @@ export function goalScored(t){
     annuncia('ripresa','Ripresa dal centro',{squadra:conceding,registro:false});
     deadBall(1.2,null);
   });
-  segnalaGolReplay(replayGol,game.after); accentoGol(replayGol.firma);
+  segnalaGolReplay(replayGol,game.after); boatoGol();
 }
 export function goalThrow(defTeam,text){
   confermaParata();

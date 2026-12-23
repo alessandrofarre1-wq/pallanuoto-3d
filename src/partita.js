@@ -1,6 +1,6 @@
 import { miraComandoZ } from './tiro-comando.js';
 // ================= CICLO DI GIOCO =================
-import { whistle } from './audio.js';
+import { sirena, whistle } from './audio.js';
 import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
 import { DIFF, GW, HL, HW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
 import { movePlayer, separate, tiroInCorsoAllaSirena, updateBall } from './fisica.js';
@@ -203,7 +203,7 @@ export function aggiornaRigoriFinali(dt){
 function chiudiPeriodoSeFinito(){
   if(game.clock>0||game.state!=='play'||game.rigoreDifferito||tiroInCorsoAllaSirena())return false;
   confermaParata();
-  game.clock=0; whistle(0.9); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
+  game.clock=0; whistle(0.9); sirena(true); annullaAzione();      // l'azione interrotta dalla sirena non ha un esito
   if(game.period<4){
     annuncia('fine',`Fine ${game.period}° tempo`,{dettaglio:`${teams[0].short} ${teams[0].score} - ${teams[1].score} ${teams[1].short}`});
     ball.state='dead';

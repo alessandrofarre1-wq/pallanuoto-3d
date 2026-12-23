@@ -1,6 +1,6 @@
 // La sirena ferma i cronometri. Il pallone prosegue dal punto raggiunto,
 // mentre gli avversari guadagnano il diritto alla battuta, senza averlo in mano.
-import { bip, whistle } from './audio.js';
+import { sirena, whistle } from './audio.js';
 import { BRV, HL, HW, clamp, dist } from './costanti.js';
 import { annuncia } from './cronaca.js';
 import { autoBatti, deadBall, giveBall } from './regole.js';
@@ -20,7 +20,7 @@ export function possessoScaduto(){
 export function fischiaScadenza(){
   const squadra=other(game.possTeam),portatore=ball.state==='held'?ball.holder:null;
   chiudiAzione('tempo');
-  whistle(.4);bip(330,.5,.07);
+  whistle(.4);sirena();
   annuncia('possesso',"Tempo d'azione scaduto",{squadra,dettaglio:`palla ${squadra.short}`});
   game.shot=0;fight.active=false;
   if(portatore){

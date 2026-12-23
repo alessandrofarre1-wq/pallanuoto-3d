@@ -101,7 +101,7 @@ Ale chiede una telecronaca più ricca, dinamica e imprevedibile, con i cognomi d
   530.776B MP3, durate1,128–2,472s (totale43,512s). Sidecar `frasi-audio-v102.json`, manifest `audio-v102.json`; solo ID/voce/testo
   esatti, guardie conservate. Base1.011testi intatta più14nuovi=1.025 distinti: non1.025clip. Le4clip e2demo Qwen v1.01 restano
   archivio, non runtime. Nessuna composizione di nomi/numeri; clip assente=>silenzio con diagnosi. Preload esplicito/cache massimo24MiB,
-  unico WebAudio, volume voce separato; attenuare solo effetti decorativi, non fischio/bip. Il piccolo lotto26 usa825caratteri parlati;
+  unico WebAudio, volume voce separato; attenuare solo effetti decorativi, non fischio e tromba. Il piccolo lotto26 usa825caratteri parlati;
   listino0,045USD/1000car, stima prudenziale0,35136USD contando7.808caratteri input, non fattura. Nessuna ulteriore TTS in partita.
   Importer locale `strumenti/importa-audio-telecronaca.mjs`: dry-run di base, `--importa` per file già disponibili, durate/hash/byte
   misurati, lotti immutabili e manifest atomico. Non genera voci né usa rete/chiavi. Nessun service worker/offline garantito al primo
@@ -124,3 +124,11 @@ La finestra del fuori ritmo viene rilevata sul gesto realmente interrotto. Il so
 Un tocco con pallone ancora libero produce il suono fisico, mentre l’esito confermato guida annuncio, statistica e tribuna. Sul rimbalzo della palla l’impatto suona all’ingresso in acqua. La preferenza Effetti sonori è distinta dal volume delle voci; gli urti usano il canale attenuato durante il parlato.
 
 Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia una reazione breve. La regia può anticipare la chiamata della presa rispetto alla circolazione; lo scarico o il fischio chiudono l'occasione. Le voci attingono alle registrazioni locali.
+
+## Effetti sonori: solo registrazioni (v1.66)
+
+- `src/audio.js` suona nove file di `public/audio/effetti` (MP3 mono, picco -3 dB, 120 KB in tutto; fonti e licenze in `LICENZA.txt`). Niente suoni costruiti: se un file manca c’è silenzio. Si caricano al tocco di Gioca, una volta sola.
+- Fischietto: corto sotto 0,3 s (riprese), normale (fallo), lungo da 0,5 s (gol, espulsione, inizio); controfallo corto più normale. Tromba (`sirena`) allo scadere dell’azione e a fine tempo. Fischi e tromba non si abbassano durante le voci.
+- Palla: `urtoAcqua`, `urtoPortiere`, `urtoLegno`, `presaPalla`, dal contatto vero; la velocità decide il volume. Tono leggermente diverso a ogni colpo, a giro fisso, senza il caso della partita.
+- Tribuna: boato sul gol, applausi per parata e fine tempo, qualche battimani con la palla in area; una reazione alla volta.
+- I volumi stanno in `VOLUME`. `node strumenti/sonda-suoni.mjs --mix=file.mp3` conta i suoni di una partita e ne ricostruisce la colonna sonora. Un suono nuovo entra solo se è una registrazione con licenza libera annotata.
