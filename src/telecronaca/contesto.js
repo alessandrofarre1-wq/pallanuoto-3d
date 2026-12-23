@@ -1,4 +1,5 @@
 import { passatoSottoBraccio } from '../replay-firme.js';
+import { finaleTeso } from '../finale.js';
 export { dettaglioGolTecnico } from '../replay-firme.js';
 
 // Snapshot JSON piccoli e indipendenti da Three/DOM. Non conservano riferimenti
@@ -47,6 +48,7 @@ export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null
     &&((ball.state==='held'&&holder&&!holder.isGK)||inPass);
   return frozen({matchId:`match:${generation}`,phase,state:game.state,period:game.period,
     quietAnalysisAllowed:!!quietAnalysisAllowed,
+    tightFinish:finaleTeso(game,teams),      // v1.68: ultimo minuto con il risultato in bilico
     clock:finite(game.clock),shotClock:finite(game.shot),gameTime:finite(game.time),periodLength,
     playedSeconds:Math.max(0,(game.period-1)*periodLength+periodLength-finite(game.clock)),
     score:teams.map(t=>finite(t.score)),possession:game.possTeam?.idx??null,

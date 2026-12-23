@@ -209,9 +209,9 @@ await prova('mixer reale: solo registrazioni; fischio e sirena restano diretti, 
     constructor(){contexts++;this.currentTime=0;this.destination=destination;this.state='running';}
     resume(){}
     createGain(){
-      const gain={value:1,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;},
+      const rampe=[],gain={value:1,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v,t){this.value=v;rampe.push({valore:v,quando:t});},
         exponentialRampToValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;},cancelScheduledValues(){}};
-      const node={gain,connections:[],connect(n){this.connections.push(n);},disconnect(){this.connections=[];}};
+      const node={gain,rampe,connections:[],connect(n){this.connections.push(n);},disconnect(){this.connections=[];}};
       gains.push(node);return node;
     }
     // niente createOscillator né createBuffer: un suono costruito dal programma qui farebbe fallire la prova
@@ -269,11 +269,19 @@ await prova('mixer reale: solo registrazioni; fischio e sirena restano diretti, 
     assert.equal(suono(()=>mixer.apriAttesaTribuna()).length,0,'un solo battimani alla volta');
     mixer.chiudiAttesaTribuna();assert.equal(attesa.gainNode.gain.value,0);assert.ok(attesa.stopTime<=.3);
     attesa.onended();assert.equal(attesa.gainNode,null);
-    const [boato]=suono(()=>mixer.boatoGol());assert.equal(file(boato),'esultanza');
+    const [boato]=suono(()=>mixer.boatoGol()),boatoNormale=boato.gainNode.gain.value;assert.equal(file(boato),'esultanza');
     assert.equal(suono(()=>{mixer.applauso();mixer.apriAttesaTribuna();}).length,0,'le reazioni non si sommano al boato');
     boato.onended();const [bravo]=suono(()=>mixer.applauso(.75));assert.equal(file(bravo),'applauso');
+    // v1.68, finale punto a punto: la stessa registrazione del tifo a ondate, in crescita; non copre applausi e battimani, al gol lascia il posto
+    const [o1,o2,o3]=suono(()=>{mixer.ondataTribuna(.4);mixer.ondataTribuna(.8);mixer.ondataTribuna(.8);});
+    assert.deepEqual([o1,o2].map(file),['esultanza','esultanza']);assert.equal(o3,undefined,'al massimo due ondate insieme');
+    assert.notEqual(o1.da,o2.da,'ogni ondata comincia da un altro punto della registrazione');
+    assert.ok(o1.gainNode.rampe[0].valore<o2.gainNode.rampe[0].valore&&o1.gainNode.rampe[0].quando>=.6,'cresce, non parte di colpo');
+    bravo.onended();const [ancora,vicino]=suono(()=>{mixer.applauso();});assert.equal(file(ancora),'applauso','la parata si sente anche sopra le ondate');assert.equal(vicino,undefined);
+    const [gol]=suono(()=>mixer.boatoGol(1.3));assert.ok(gol.gainNode.gain.value>boatoNormale);assert.equal(o2.gainNode.gain.value,0,'al gol le ondate si spengono');
+    for(const s of [o1,o2,ancora,gol])s.onended();const [bis]=suono(()=>mixer.applauso(.75));
     const primaMuto=gains.length;
-    mixer.abilitaEffetti(false);assert.equal(bravo.gainNode.gain.value,0,'spegnendo gli effetti la tribuna tace');bravo.onended();
+    mixer.abilitaEffetti(false);assert.equal(bis.gainNode.gain.value,0,'spegnendo gli effetti la tribuna tace');bis.onended();
     mixer.whistle();mixer.sirena();mixer.boatoGol();mixer.applauso();mixer.urtoLegno();mixer.apriAttesaTribuna();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');mixer.presaPalla(15);
     assert.equal(gains.length,primaMuto,'effetti spenti senza disattivare il contesto delle voci');
     mixer.abilitaEffetti(true);mixer.getAudioContext().state='suspended';

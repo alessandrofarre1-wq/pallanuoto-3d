@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.68](docs/versioni/v168-finale.md) c’è il finale punto a punto: nell’ultimo minuto del quarto tempo, pari o a un gol, il riquadro del tempo diventa bianco con numeri più grandi e una riga che si consuma (decimi negli ultimi 10 secondi), la tribuna si alza a ondate sempre più forti a ogni attacco e la telecronaca incalza con le frasi già registrate per i finali stretti, prima quasi mai usate. Al fischio finale la tribuna applaude in tutte le partite. La partita non cambia (`finale.js`, `ondataTribuna`, `tightFinish`, `npm run finale`, `strumenti/sonda-suoni.mjs --finale=60`).
+
 Nella [v1.67](docs/versioni/v167-pagelle.md) a fine partita ci sono le pagelle: voto da 4 a 10 a chi è entrato in acqua e migliore in acqua nella schermata finale (tasto «Pagelle»). Gli highlights della partita si chiudono con la sua azione più bella. Il voto è uno solo, anche per la carriera: gol, assist, recuperi, muri, espulsioni guadagnate, parate, falli, palle perse, secondo la durata dei tempi. Il tabellino segue l’atleta nei cambi e non tocca la partita (`voto.js`, `pagelle.js`, `segna` in `statistiche.js`, `npm run pagelle`, `strumenti/sonda-pagelle.mjs`).
 
 Nella [v1.66](docs/versioni/v166-suoni.md) gli effetti sonori sono solo registrazioni vere (Ale: «o cerchi dei veri suoni … oppure è meglio che togli tutto»): fischietto, tromba, palla in mano e sull’acqua, legni, boato e applausi, nove file in `public/audio/effetti` con le fonti in `LICENZA.txt`. Mai suoni costruiti dal programma: se un file manca, silenzio. Spariti il bip degli ultimi 5 secondi e le note sul gol. Manca il rumore di fondo della piscina (`audio.js`, `VOLUME`, `npm run telecronaca-audio`, `strumenti/sonda-suoni.mjs`).
@@ -101,7 +103,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita).
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
@@ -122,7 +124,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale, ferma davanti alla porta dalla v1.59, si allarga al recupero e poi si stringe dalla v1.64), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
-  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
+  oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58); ultimo minuto in bilico con il tempo in chiaro (v1.68). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
   Chiamate in parità (tre a rotazione su otto, bordo oro nel momento giusto, v1.65) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Highlights a fine tempo e a fine partita, saltabili (v1.59); a fine partita chiude l’azione del migliore in acqua, poi schermata finale con «Pagelle» (v1.67). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
@@ -201,7 +203,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ### Telecronaca (`docs/regole/telecronaca.md`)
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.
-- Effetti (v1.66): solo registrazioni libere in `public/audio/effetti`, nessun suono costruito; fischi e tromba non si abbassano sotto le voci.
+- Effetti (v1.66): solo registrazioni libere in `public/audio/effetti`, nessun suono costruito; fischi e tromba non si abbassano sotto le voci. Finale in bilico (v1.68): tifo a ondate e frasi `late_game` per prime.
 - IndexedDB128MiB, RAM12/24MiB; rete solo prepare, warm locale. DurateMP3 dai frame senzaInfo/Xing, SHA/byte rigorosi. [Audit](docs/telecronaca/audit-regia-v124.md); qualità acustica e iPhone da validare con Ale.
 ### Squadre e tornei (`docs/regole/squadre.md`)
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,

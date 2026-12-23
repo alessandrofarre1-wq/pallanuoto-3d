@@ -63,6 +63,17 @@ export function prepareEvent(event, context, now, config, sequence) {
   });
 }
 
+// Finale punto a punto (v1.68): nell'ultimo minuto in bilico la voce incalza. Le pause si accorciano rispetto alla frequenza scelta
+// nelle Opzioni, così chi ha scelto «Discreta» sente comunque meno voce di chi ha scelto «Vivace».
+export const RITMO_FINALE = Object.freeze({ pausa: 0.5, alMinuto: 1.4, passaggi: 0.65 });
+export function regiaDelMomento(settings, context) {
+  if (!settings.naturalEditorial || !context?.tightFinish) return settings;
+  return { ...settings, minGapMs: settings.minGapMs * RITMO_FINALE.pausa,
+    maxPerMinute: Math.round(settings.maxPerMinute * RITMO_FINALE.alMinuto),
+    passCooldownMs: (settings.passCooldownMs ?? 6500) * RITMO_FINALE.passaggi,
+    meaningfulPassCooldownMs: (settings.meaningfulPassCooldownMs ?? 3500) * RITMO_FINALE.passaggi };
+}
+
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Azioni riviste a fine tempo (v1.59): il punteggio, la palla e il periodo di adesso non le smentiscono, perché i loro fatti sono
 // fotografati. Una frase non partita vale solo per la sua azione; una già iniziata può finire finché durano gli highlights.

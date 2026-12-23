@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.67.0",
+  "version": "1.68.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -97,6 +97,7 @@
     "replay-ui": "node tests/replay-ui-v047.mjs",
     "highlights": "node tests/highlights-v159.mjs",
     "pagelle": "node tests/pagelle-v167.mjs",
+    "finale": "node tests/finale-v168.mjs",
     "highlights-voce": "node tests/highlights-voce-v159.mjs",
     "gesti": "node strumenti/gesti-v049.mjs --verifica",
     "nuoto-coerente": "node tests/nuoto-coerente-v050.mjs",

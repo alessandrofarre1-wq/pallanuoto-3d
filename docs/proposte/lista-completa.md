@@ -102,7 +102,7 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 
 **Idee tenute da Ale** (via libera: «Parti anche con … le altre cose che ci eravamo detti di implementare»), una versione per volta:
 - ~~pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella~~ fatto nella v1.67;
-- finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea;
+- ~~finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea~~ fatto nella v1.68;
 - record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto;
 - training center con delle sfide, da definire con Ale.
 

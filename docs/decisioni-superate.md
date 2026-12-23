@@ -1,3 +1,7 @@
+## v1.68 — Tribuna e telecronaca uguali fino alla sirena
+
+Prima l’ultimo minuto in bilico era come gli altri: tabellone uguale, tribuna ferma e la telecronaca che scartava sempre le frasi registrate per i finali stretti, perché la curazione v1.24 le tiene di riserva. Resta di riserva fuori dall’ultimo minuto in bilico. «Movimento: niente lampeggi tranne gli ultimi 5 secondi dell’azione» vale ancora: negli ultimi 10 secondi il cronometro batte (cresce e torna), non lampeggia. Il fischio finale non aveva nessuna reazione della tribuna: ora applausi.
+
 ## v1.67 — Voto della sola carriera e highlights sempre in ordine di gara
 
 Dalla v1.44 il voto contava solo gol, tiri, falli gravi e risultato, e per il portiere 0,12 a parata e 0,15 a gol subito: un portiere nella media restava sotto il 6. Ora è lo stesso delle pagelle (`voto.js`), con assist, recuperi, muri, espulsioni guadagnate, palle perse e falli in attacco; parata 0,25, gol subito 0,18, e i pesi seguono la durata dei tempi. I falli gravi dell’atleta contavano solo dopo un cambio: era un errore. Dalla v1.59 le azioni della partita erano tutte in ordine di gara; ora l’ultima è quella del migliore in acqua. Aggiornate `carriera` (portiere con 12 parate: da 7 a 8,5) e `highlights`.

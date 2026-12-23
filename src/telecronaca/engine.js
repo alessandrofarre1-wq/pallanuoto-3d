@@ -2,7 +2,7 @@ import { createMemory } from './memoria.js';
 import { topicForPhrase } from './argomenti.js';
 import { resolvePhrase, selectPhrase } from './selettore.js';
 import { createScheduler } from './scheduler.js';
-import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, speechDelay, staleReason } from './regia.js';
+import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -113,8 +113,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
+        const ritmo = regiaDelMomento(settings, context);      // v1.68: più serrata nel finale punto a punto
         const selectionSettings = !analysis && critical && settings.protectCriticalEvents
-          ? { ...settings, familyCooldownMs: 0 } : event.highlight ? { ...settings, familyCooldownMs: 0, nameCooldownMs: 7000 } : settings;
+          ? { ...ritmo, familyCooldownMs: 0 } : event.highlight ? { ...settings, familyCooldownMs: 0, nameCooldownMs: 7000 } : ritmo;
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
@@ -157,7 +158,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           if (rejected.size) pool = pool.filter(phrase => !rejected.has(phrase.id));
           if (!selected) break;
           const cadence = settings.naturalEditorial && !analysis && isUrgentEvent(event)
-            ? settings : { ...settings, urgentGapMs: undefined };
+            ? ritmo : { ...ritmo, urgentGapMs: undefined };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
           const utterance = item.pending?.utterance || candidateUtterance(event, selected);
