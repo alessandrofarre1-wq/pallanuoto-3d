@@ -25,6 +25,11 @@ export const PROTEZIONE_TIRO=Object.freeze({ piena:0.35 });
 // per tutta la carica (braccio, rad, attorno all'asse delle spalle) e la spalla che tira arretra (busto, rad, solo verso l'apertura); dal
 // culmine il braccio torna in avanti senza pause e a metà frusta è di nuovo sulla posa registrata. Solo disegno: p.J e p.ballW invariati.
 export const TIRO_FIONDA=Object.freeze({ braccio:0.62, busto:0.30, ritorno:0.5 });
+// v1.79 TIRO FINO AL COSTUME (pose.js, TIRO_COSTUME e T.costume): il braccio che tira si apre indietro con la palla come nella foto di Ale
+// («braccio», rad attorno all'asse delle spalle; «busto», spalla che arretra; «gomito», quanto si distende), il braccio libero si allunga avanti sul pelo dell'acqua
+// («libero», rad verso l'alto; «teso», quanto si distende) e il bacino può salire di «quota» m in più, fino al pelo dell'acqua. Al rilascio tutto torna alla posa registrata.
+export const COSTUME_VISTA=Object.freeze({ braccio:0.62, busto:0.16, gomito:0.55, libero:0.92, teso:0.55, quota:0.155 });
+export const limiteBacinoTiro=(T,alto=-0.16)=>-0.22+(alto+0.22)*clamp(T.alzataTiro||0)+COSTUME_VISTA.quota*clamp(T.costume||0);
 const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4();
 const opposite=n=>n.replace(/left|right|_l$|_r$/g,s=>({left:'right',right:'left',_l:'_r',_r:'_l'})[s]);
 export function campionaPosaRegistrata(tempo,out){
@@ -321,14 +326,34 @@ function pesoFionda(atto){
   if(atto.t<=atto.wind)return ease(atto.t/Math.max(.01,atto.wind));
   return 1-ease((atto.t-atto.wind)/fine);
 }
-function caricaFionda(R,C,p,manoS,atto){
-  const peso=pesoFionda(atto);if(peso<1e-4)return;
+// v1.79: il braccio arretra mentre il corpo sale e torna sulla posa registrata prima del rilascio
+function pesoCostume(atto){
+  const giu=atto.wind+atto.frusta*.9,su=Math.min(giu-.04,Math.max(.08,atto.wind+atto.frusta*.25));
+  return ease(atto.t/su)*(1-ease((atto.t-su)/(giu-su)));
+}
+function caricaFionda(R,C,p,manoS,atto,F=TIRO_FIONDA,peso=pesoFionda(atto)){
+  if(peso<1e-4)return;
   const lato=manoS?-1:1,tronco=C.schiena[0],braccio=C.ossa[manoS?'bracS':'bracD'];
   // la spalla che tira arretra: rotazione del busto verso l'apertura (mai verso la chiusura)
-  tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,-lato*TIRO_FIONDA.busto*peso)));
+  tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,-lato*F.busto*peso)));
   // gomito e mano indietro con la palla: rotazione del braccio attorno all'asse delle spalle, la mano alta passa dietro la testa
   asseSpalle.set(-p.fz,0,p.fx).normalize();
-  braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,TIRO_FIONDA.braccio*peso)));
+  braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,F.braccio*peso)));
+  if(F.gomito)distendi(braccio,C.ossa[manoS?'avamS':'avamD'],C.ossa[manoS?'manoS':'manoD'],F.gomito*peso);
+}
+// distende il gomito: l'avambraccio va verso la linea del braccio («quota» 1 = braccio dritto)
+function distendi(braccio,avam,mano,quota){
+  braccio.getWorldPosition(a);avam.getWorldPosition(b);mano.getWorldPosition(c);
+  c.sub(b).normalize();b.sub(a).normalize();
+  qd.identity().slerp(qf.setFromUnitVectors(c,b),quota);avam.getWorldQuaternion(qc);mondo(avam,qc.premultiply(qd));
+}
+// v1.79: mentre il corpo è fuori dall'acqua il braccio libero spinge avanti, teso, con la mano sul pelo dell'acqua
+function braccioLibero(C,p,manoS,peso){
+  if(peso<1e-4)return;
+  const braccio=C.ossa[manoS?'bracD':'bracS'],avam=C.ossa[manoS?'avamD':'avamS'],mano=C.ossa[manoS?'manoD':'manoS'];
+  asseSpalle.set(-p.fz,0,p.fx).normalize();
+  braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,COSTUME_VISTA.libero*peso)));
+  distendi(braccio,avam,mano,COSTUME_VISTA.teso*peso);
 }
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
@@ -542,6 +567,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     }else s.uscita=null;
   }
   if(atto?.primaIntenzione==='sopraSpalla'&&attivo&&C.schiena.length)caricaFionda(R,C,p,T.manoS,atto);
+  else if(atto?.costume>0&&attivo&&C.schiena.length)caricaFionda(R,C,p,T.manoS,atto,COSTUME_VISTA,atto.costume*pesoCostume(atto));
+  if(T.costume>0&&attivo)braccioLibero(C,p,T.manoS,T.costume);
   // v1.49: anche la torsione (prima solo il tiro normale) scarica la carica fino a trovarsi di fronte alla porta e non gira oltre
   if(atto?.kind==='shot'||atto?.kind==='torsione')s.tiroFrontale=atto;
   else if(attivo||atto||reset)s.tiroFrontale=null;
@@ -554,7 +581,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const O=C.ossa,pv=O.bacino.position;pv.set(0,0,0);
   O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);C.radice.worldToLocal(a);
   pv.set(-(J.sL[2]+J.sR[2])/2/C.scala-a.x,(J.sL[1]+J.sR[1])/2/C.scala-a.y,(J.sL[0]+J.sR[0])/2/C.scala-a.z);
-  O.bacino.getWorldPosition(a);const max=-.22+.06*clamp(T.alzataTiro||0);
+  O.bacino.getWorldPosition(a);const max=limiteBacinoTiro(T);
   if(a.y>max){a.y=max;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   if(s.uscita)pv.lerp(s.bacinoInizioTiro,1-ease(atto.t/Math.max(.01,Math.min(.18,atto.wind+atto.frusta))));
   s.bacinoPrecedente.copy(pv);
