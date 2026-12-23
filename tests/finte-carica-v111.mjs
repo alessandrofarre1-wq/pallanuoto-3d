@@ -98,6 +98,9 @@ const combo = async stile => {
     if (!out.finta) { window.__rndFisso = undefined; return out; }
     const t0 = g.time, testa0 = gk.giuntiVista?.head?.[1] ?? 0; let picco = null, tiro = null, rilascio = null, testaMax = testa0, decisioni = 0, girata = 0, fx = p.fx, fz = p.fz;
     for (let i = 0; i < 150 && !rilascio; i++) {
+      // v1.62: abboccare è una probabilità decisa al culmine dell'accenno. Qui si guarda cosa succede quando il portiere abbocca, quindi
+      // si fissa anche quella decisione: prima dipendeva dall'ordine delle estrazioni e bastava una modifica alla difesa per cambiarla.
+      if (i > 0) window.__rndFisso = !a.done && g.time - t0 > a.wind * 0.8 ? 0.01 : undefined;
       window.__salta(1);
       if (i === 0) window.__rndFisso = undefined;
       if (!picco && a.done) picco = g.time - t0;
