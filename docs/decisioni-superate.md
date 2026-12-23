@@ -1,3 +1,9 @@
+## v1.75 — La zona era una sola, con il marcatore sempre dietro; con un uomo in meno i bassi stavano larghi
+
+Prima nella zona tutti stavano un po’ più larghi, un uomo era «lasciato» e il marcatore del centroboa restava sempre dietro: la palla arrivava al centroboa in 85 attacchi su 100. Ora le zone sono le quattro del manuale FIN: chi torna copre la strada verso il centroboa e poi esce sul tiro, gli altri sono in pressing, e il marcatore passa davanti quando nessuno di chi torna può coprire. Si va incontro anche al tiro dell’uomo «lasciato» (resta lasciato solo nella M). Con un uomo in meno i due bassi si stringevano di più con la palla dalla loro parte: ora di più con la palla dall’altra parte, perché il loro uomo è il più lontano.
+
+La prova `npm run difesa-coordinata` chiedeva che nella zona, dopo uno scambio di marcature, il difensore superato tornasse entro 3,6 m dal nuovo uomo. Ora può anche essere quello che copre la linea del passaggio al centroboa, più lontano dal suo uomo. La prova della telecronaca conta 1.015 estrazioni invece di 988: a 19 secondi l’Ungheria passa a zona 3 e l’azione dell’Italia finisce in un altro modo.
+
 ## v1.74 — In ripartenza il marcatore del centroboa arrivava per ultimo; il terzo tocco di CONTRASTA era quasi sempre un fallo semplice
 
 Prima, al recupero, chi marcava il centroboa prendeva il posto del 3 solo se era il più indietro e restava 3 metri dietro il proprio centroboa. Ora, se è già davanti al suo avversario, parte per primo al centro. La prima linea si fermava dietro al difensore: ora gli passa a fianco. Sul tiro rientravano solo il punto e i mezzi: in ripartenza ora rientrano tutti tranne chi ha tirato e i due sulla respinta. Il fallo di chi gioca per fermare una ripartenza era giudicato come un contrasto qualunque: ora è fallo tattico, come per il computer (art. 10.1.5 del regolamento 2026).

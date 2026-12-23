@@ -117,6 +117,14 @@ try {
   await pg.locator('#vPausa [data-va="tattiche"]').click();
   await pg.locator('#tattichePausa [data-tattica="emergenza"][data-schema="1"]').click();
   const scheda1 = await pg.evaluate(() => { const a = window.__t.S.teams[0]; return { e: a.emergenza, s: a.schema.emergenza, scelta: document.querySelector('#tattichePausa [data-tattica="emergenza"].on')?.dataset.schema }; });
+  // v1.75: scelta la zona compaiono le quattro zone del manuale; la scelta resta nella strategia
+  const zone = async () => pg.evaluate(() => { const a = window.__t.S.teams[0]; return `${document.querySelectorAll('#tattichePausa .tp-zone [data-tattica="zona"]').length}|${a.defPlay}|${a.zonaScelta}|${a.schema.zona}|${document.querySelector('#tattichePausa [data-tattica="zona"].on')?.dataset.schema}`; });
+  const difesaPrima = await pg.evaluate(() => window.__t.S.teams[0].defPlay);
+  await pg.locator('#tattichePausa [data-tattica="difesa"][data-schema="1"]').click(); const zoneAuto = await zone();
+  await pg.locator('#tattichePausa [data-tattica="zona"][data-schema="4"]').click(); const zone4 = await zone();
+  await pg.locator('#tattichePausa [data-tattica="zona"][data-schema="0"]').click();
+  await pg.locator(`#tattichePausa [data-tattica="difesa"][data-schema="${difesaPrima}"]`).click();
+  prova(zoneAuto === '5|1|0|0|0' && zone4 === '5|1|4|4|4', `scelta la zona si decide anche quale: la sceglie il gioco oppure 1, 2, 3 e 4 (${zoneAuto}, ${zone4})`);
   await pg.locator('#tattichePausa [data-tattica="attacco"][data-schema="2"]').click();
   const scheda2 = await pg.evaluate(() => { const a = window.__t.S.teams[0]; return { e: a.emergenza, s: a.schema.emergenza, id: a.schema.id }; });
   prova(scheda1.e === 1 && scheda1.s === 1 && scheda1.scelta === '1', 'nella scheda Tattica si sceglie il rientro come difesa di emergenza');

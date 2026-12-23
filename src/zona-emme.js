@@ -29,7 +29,7 @@ export function treNonTira(p){
   return Math.hypot(goalX(t)-p.x,p.z)>Z.fuori&&game.shot>Z.sirena&&uomoAlTre(t)===p;
 }
 // Un attaccante che taglia o porta palla verso la porta si marca: la zona riprende quando si ferma.
-function entra(u,ogx,dir){ return !!u.cut||-(u.vx||0)*dir>Z.entra&&Math.abs(u.x-ogx)<Z.fuori; }
+export function entra(u,ogx,dir){ return !!u.cut||-(u.vx||0)*dir>Z.entra&&Math.abs(u.x-ogx)<Z.fuori; }
 
 // Con la palla al 3, che la M lascia libero, un'entrata fa uscire su di lui il più vicino dei due che stanno in mezzo. Resta lo stesso
 // finché la palla è lì e per un attimo dopo la fine dell'entrata: niente andirivieni.

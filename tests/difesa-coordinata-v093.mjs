@@ -77,13 +77,14 @@ try{
     function registra(caso,f,bene,dati){out.push({caso,dir:f.dir,mano:f.mano,preset:f.preset,bene:!!bene,...dati});}
     // Una consegna utile ha due estremi: il nuovo marcatore chiude il fuggitivo
     // e il cedente può davvero raggiungere il precedente uomo del compagno.
+    // v1.75: nella zona il cedente può essere quello che copre la linea del passaggio al centroboa (zona-mista.js).
     for(const dir of [1,-1])for(const mano of ['D','S'])for(const preset of [2,1,3]){
       const f=prepara(dir,mano,preset),lasciato=A.uomoDi(f.subentrante),prima=mappa();
       const precondizioni=!f.q.cut&&lunghezza(f.cedente,f.q)>3.4&&lunghezza(f.subentrante,f.q)<1.5&&lunghezza(f.cedente,lasciato)<1;
       decidi();const nuovo=dif.players.find(p=>!p.isGK&&A.uomoDi(p)===f.q),nuovoUomo=A.uomoDi(f.cedente);
       const targetNuovo=nuovo&&A.markTarget(nuovo),targetCedente=A.markTarget(f.cedente);
       registra('sfuggito-senza-taglio',f,precondizioni&&nuovo!==f.cedente&&nuovoUomo!==f.q&&
-        lunghezza(targetNuovo,f.q)<=L.bersaglio&&lunghezza(targetCedente,nuovoUomo)<=(preset===2?L.bersaglio:L.recuperoZona)&&biunivoca()&&dif.defPlay===preset,
+        lunghezza(targetNuovo,f.q)<=L.bersaglio&&(targetCedente.zona==='linea'||lunghezza(targetCedente,nuovoUomo)<=(preset===2?L.bersaglio:L.recuperoZona))&&biunivoca()&&dif.defPlay===preset,
       {precondizioni,prima,dopo:mappa(),subentrante:nuovo?.i,cedente:f.cedente.i,nuovoUomo:nuovoUomo?.i,
         nuovo:nuovo&&bersaglio(nuovo,dir),recupero:bersaglio(f.cedente,dir),biunivoca:biunivoca(),presetFinale:dif.defPlay});
     }
