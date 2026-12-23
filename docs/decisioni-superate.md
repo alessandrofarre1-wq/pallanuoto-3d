@@ -1,3 +1,7 @@
+## v1.71 — Partita singola da sola nella prima riga della home
+
+Prima il riquadro «Partita singola» occupava tutta la larghezza. Ora divide la riga con «Training center», così la home non si allunga e sull’iPhone in verticale restano nello schermo anche i tornei salvati e Informazioni.
+
 ## v1.70 — Tasti sempre sullo schermo del telefono
 
 Prima su un telefono levetta e tasti restavano anche giocando con controller o tastiera, e la fila dell’uomo in più si richiudeva dopo 5 secondi. Ora con controller o tastiera i tasti dell’azione spariscono e la fila resta aperta; con il dito è tutto come prima. View sul controller, prima senza funzione, fa il cambio consigliato.

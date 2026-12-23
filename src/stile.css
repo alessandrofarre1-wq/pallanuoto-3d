@@ -799,8 +799,9 @@ body.touch:not(.senza-tasti) #qte{display:none}
 #vHome .arena i{opacity:.22;filter:blur(3px)}
 .home-titolo{font-size:clamp(36px,6.8vw,82px);line-height:.91;letter-spacing:-.065em;font-weight:950;font-style:italic;margin:0 0 6px}
 .modalita-home{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modalita-home>.m-cta{grid-column:1/-1;min-height:62px}
+.modalita-home>.m-cta{min-height:62px}      /* v1.71: accanto alla partita singola il training center */
 .modalita-home>.m-voce{padding:10px 12px;min-height:76px;gap:10px}
+.modalita-home>.m-cta>i{display:none}
 .modalita-home>.m-voce b{font-size:20px;letter-spacing:-.04em}
 .modalita-home>.m-voce small{font-size:10px;line-height:1.4;color:var(--m-tenue)}
 .modalita-home>.m-voce i{font-size:24px}
@@ -1520,6 +1521,60 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
   #vFine .rc-novita{margin-top:6px;padding:5px 26px 5px 10px;gap:3px} #vFine .rc-novita b{font-size:12.5px} #vFine .rc-novita em{font-size:11px}
   #vBacheca .contenuto-torneo{margin-top:8px} .sezioni-bacheca{margin-bottom:8px} #bachecaSopra{display:none} #bachecaTitolo{font-size:26px;margin:4px 0 10px}
   .rc-colonne{gap:0 20px} .rc-colonne h3{margin-top:12px} .rc-riga>strong{width:44px;font-size:26px} .rc-conti span{padding:6px 4px}
+}
+
+/* ================= TRAINING CENTER (v1.71) ================= */
+#vHome .modalita-home>.m-cta b{font-size:20px;letter-spacing:-.04em;line-height:1.05}
+#vHome .modalita-home>.m-cta .m-play{flex:none;width:32px;height:32px}
+@media (orientation:landscape) and (max-height:430px){ #vHome .modalita-home>.m-cta{min-height:56px} #vHome .modalita-home>.m-cta b{font-size:16px;white-space:nowrap} #vHome .modalita-home>.m-cta small{font-size:8px} }
+@media (orientation:portrait) and (max-width:700px){ #vHome .modalita-home>.m-cta b{font-size:18px} #vHome .modalita-home>.m-cta small,.modo-allenamento small{display:none} .modalita-home>.modo-allenamento{min-height:62px} }
+.sf-gruppi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:6px}
+.sf-gruppi h3{font-size:15px;font-weight:850;color:#fff;margin:12px 0 6px}
+.sf-sfida{display:flex;flex-direction:column;gap:3px;width:100%;min-height:76px;margin-bottom:8px;padding:11px 14px;text-align:left;background:var(--m-pannello)!important;border:1px solid var(--m-linea)!important;border-radius:8px;color:#fff}
+.sf-sfida:active{border-color:var(--h-oro)!important}
+.sf-testa{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sf-testa b{font-size:20px;font-weight:900;letter-spacing:-.03em}
+.sf-cosa{font-size:12.5px;line-height:1.35;color:rgba(235,245,255,.8)}
+.sf-record{font-size:11.5px;color:var(--m-tenue)}
+.sf-record strong{color:#fff;font-weight:850}
+.sf-stelle{display:inline-flex;gap:3px;flex:none}
+.sf-stelle i{width:19px;height:19px;color:rgba(235,245,255,.2)}
+.sf-stelle svg{display:block;width:100%;height:100%;fill:currentColor}
+.sf-stelle i.presa{color:var(--h-oro)}
+.sf-stelle.grandi{gap:10px;margin:6px 0 2px}
+.sf-stelle.grandi i{width:58px;height:58px}
+.sf-stelle.grandi i.presa{animation:sf-stella .5s cubic-bezier(.2,1.6,.4,1) backwards}
+.sf-stelle.grandi i:nth-child(2){animation-delay:.22s!important}
+.sf-stelle.grandi i:nth-child(3){animation-delay:.44s!important}
+@keyframes sf-stella{from{transform:scale(0) rotate(-40deg)}}
+@media (prefers-reduced-motion:reduce){.sf-stelle.grandi i.presa{animation:none}}
+#vSfida{align-items:center;justify-content:center;gap:16px}
+#esitoSfida{text-align:center}
+.sf-esito{font-size:clamp(35px,6vw,64px);font-style:italic;font-weight:950;letter-spacing:-.05em;color:#fff;line-height:1.1;margin:4px 0}
+.sf-riga{margin:4px 0 0;font-size:15px;font-weight:750;color:rgba(235,245,255,.85)}
+.sf-riga.primato{color:var(--h-oro)}
+.sf-manca{margin:4px 0 0;font-size:13px;color:var(--m-tenue)}
+#vPausa.in-sfida :is(#vaiRegistro,#vaiPanchina,#vaiStatistiche){display:none}
+/* in campo: niente punteggio della partita, ma il tentativo e un pallino per ognuno; via time-out e cambi */
+#sfidaPallini{display:flex;align-items:center;gap:5px;padding:0 10px}
+#sfidaPallini[hidden]{display:none}
+#sfidaPallini i{position:relative;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(235,245,255,.35)}
+#sfidaPallini i.adesso{border-color:#fff}
+#sfidaPallini i.preso{background:var(--h-oro);border-color:var(--h-oro)}
+#sfidaPallini i.doppio{box-shadow:0 0 0 2px #0b1d33,0 0 0 3.5px var(--h-oro)}
+#sfidaPallini i.doppio+i{margin-left:3px}
+#sfidaPallini i.perso{border-color:transparent}
+#sfidaPallini i.perso::before,#sfidaPallini i.perso::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:1.5px;background:rgba(235,245,255,.55);transform:translateY(-50%) rotate(45deg)}
+#sfidaPallini i.perso::after{transform:translateY(-50%) rotate(-45deg)}
+body[data-sfida]:not([data-sfida=ultimo]) :is(#score,#clock){display:none}
+body[data-sfida] :is(#tCambi,.tb[data-b="to"]){display:none!important}
+body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta]) :is(#tac,#chiamateAttacco){display:none!important}
+@media (orientation:portrait) and (max-width:700px){ .sf-gruppi{grid-template-columns:1fr} }
+@media (orientation:landscape) and (max-height:430px){
+  #vAllenamento .contenuto-torneo{margin-top:4px} #vAllenamento .titolo-sezione{display:none}
+  .sf-gruppi h3{margin:6px 0 4px} .sf-sfida{min-height:66px;margin-bottom:6px;padding:7px 12px;gap:1px} .sf-testa b{font-size:17px}
+  .sf-stelle.grandi i{width:46px;height:46px}
+  #menu #vSfida.on{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:8px 5vw}
 }
 
 /* ================= CARRIERA (v1.44) ================= */

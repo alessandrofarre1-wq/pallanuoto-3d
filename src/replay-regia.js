@@ -111,7 +111,7 @@ export function presentaReplay(draw,now){
 }
 
 export function registraDirettaReplay(dt,now,disegnato){
-  if(!disegnato||!(['play','stop'].includes(game.state)||(game.state==='over'&&statoReplay()?.fase==='diretta'))||game.rigoriFinali) return;
+  if(!disegnato||!(['play','stop'].includes(game.state)||(game.state==='over'&&statoReplay()?.fase==='diretta'))||game.rigoriFinali||game.sfida) return;
   // Le simulazioni senza GPU non sono filmati: un buco non deve unire due azioni (la clip già fissata resta).
   if(ultimoCampione!==null&&(now-ultimoCampione>120||now<ultimoCampione)) svuotaArchivioReplay();
   ultimoCampione=now;

@@ -22,6 +22,7 @@ import { rumble } from './input.js';
 import { allPlayers, ball, ctrl, fight, game, goalX, other, ownGoalX, setCtrl, teams } from './stato.js';
 import { creaSerieRigori, preparaRigoreFinale as preparaTiroSerie, registraRigoreFinale } from './rigoriFinali.js';
 import { CHIAMATE, avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
+import { esitoGolSfida } from './allenamento.js';
 import { attivaEmergenza, chiudiEmergenza } from './emergenza-boa.js';
 import { aggiornaGiocoFermo, puoMuoversiSuFallo } from './gioco-fermo.js';
 import { postoAttacco, resetDisposizioneTattica } from './entrate.js';
@@ -91,8 +92,8 @@ function fermaOVola(){
   ball.state='dead'; ball.inUscita=Math.hypot(ball.vx,ball.vy,ball.vz)>1.5;
   if(!ball.inUscita){ ball.vx=ball.vy=ball.vz=0; }
 }
-// Le due squadre devono essere già ricollocate prima di ricostruire gli uomini.
-function riallineaRiferimenti(){
+// Le due squadre devono essere già ricollocate prima di ricostruire gli uomini (anche nelle sfide del training center, sfide.js).
+export function riallineaRiferimenti(){
   for(const p of allPlayers){const a=uomoDi(p);p.lagX=a.x;p.lagZ=a.z;if(p.tentativoPortiere)p.tentativoPortiere.attiva=false;}
   ball.tentativoPortiere=null;
 }
@@ -370,8 +371,9 @@ export function preparaProssimoRigoreFinale(){
   const t=teams[tiro.squadra], p=t.players.find(q=>q.num===tiro.num&&!q.isGK);
   azzeraGestiRigori();
   setupPenalty(t,p); game.state='play'; game.after=null;
-  annuncia('rigore',`Rigore ${tiro.indice}${tiro.indice>5?' · oltranza':''}`,{
-    p,dettaglio:`${p.name} · serie ${game.rigoriFinali.gol[0]} – ${game.rigoriFinali.gol[1]}`,durata:2});
+  const sola=game.rigoriFinali.sola;      // v1.71: training center, tira una squadra sola
+  annuncia('rigore',sola?`Rigore ${tiro.indice} di ${sola.totale}`:`Rigore ${tiro.indice}${tiro.indice>5?' · oltranza':''}`,{
+    p,dettaglio:sola?'':`${p.name} · serie ${game.rigoriFinali.gol[0]} – ${game.rigoriFinali.gol[1]}`,durata:sola?1.4:2});
 }
 
 // v0.84 (Ale: «rigore: la palla deve partire dall'acqua e il movimento deve essere continuo, altrimenti controfallo»): chi resta fermo
@@ -405,8 +407,9 @@ export function concludiRigoreFinale(gol,esito){
   if(!gol){ ball.vx=ball.vy=ball.vz=0; ball.inRete=false; }
   for(const q of allPlayers){ q.act=null; q.charging=false; q.chargeT=0; }
   whistle(gol?0.35:0.18);
-  annuncia('rigore',gol?'Gol ai rigori':esito==='tempo'?'Rigore non eseguito':esito==='controfallo'?'Controfallo':'Rigore non trasformato',{
-    p,dettaglio:`${esito==='tempo'?'Sette secondi scaduti · ':esito==='controfallo'?'movimento interrotto · ':''}serie ${serie.gol[0]} – ${serie.gol[1]}${serie.terminati?' · vince '+teams[serie.vincitore].short:''}`,durata:1.8});
+  const parato=serie.sola&&!gol&&esito==='parata';
+  annuncia('rigore',gol?serie.sola?'Gol':'Gol ai rigori':parato?'Parato':esito==='tempo'?'Rigore non eseguito':esito==='controfallo'?'Controfallo':'Rigore non trasformato',{
+    p,dettaglio:serie.sola?(esito==='tempo'?'Sette secondi scaduti':esito==='controfallo'?'movimento interrotto':''):`${esito==='tempo'?'Sette secondi scaduti · ':esito==='controfallo'?'movimento interrotto · ':''}serie ${serie.gol[0]} – ${serie.gol[1]}${serie.terminati?' · vince '+teams[serie.vincitore].short:''}`,durata:1.8});
   return true;
 }
 export function sideOut(){        // WA 18/02/2026, 12.3.1: tiro libero contro l'ultimo tocco; 12.3.1.1: muro su tiro alla difesa
@@ -549,7 +552,7 @@ export function goalScored(t){
   // Anche l'ultimo passo, con il portiere sulla linea, può contenere l'attraversamento.
   if(ball.inRete&&ball.tracciaSottoBraccio)confermaSottoBraccio(ball);
   const replayGol=datiGolReplay(t,motivoLiberatoria);
-  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol,emozioneGol:replayGol.emozioneGol,motivoLiberatoria}});
+  annuncia('gol','Gol',{p:ball.shooter,squadra:t,dettaglio:dettaglioGolTecnico(ball,t),extra:{contestoGol:replayGol.contestoGol,emozioneGol:replayGol.emozioneGol,motivoLiberatoria,...(game.sfida&&{esito:esitoGolSfida(game.sfida,other(t).players[0])})}});
   ball.state='dead';      // la palla prosegue fino in fondo alla rete (fisica.js)
   const conceding=other(t);
   deadBall(2.6,()=>{

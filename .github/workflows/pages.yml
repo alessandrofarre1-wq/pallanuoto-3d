@@ -316,6 +316,7 @@ jobs:
       - run: npm run club-menu -- --no-build
       - run: npm run record
       - run: npm run senza-tasti
+      - run: npm run allenamento
       - run: npm run rigori-finali -- --no-build
       - run: npm run desktop -- --no-build
       - run: npm run home -- --no-build

@@ -208,8 +208,9 @@ function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
 // proprie direzioni anche quando il pallone passa da una formazione all'altra.
 // altezza, alto e basso: altezza dello schermo e pixel dove finisce il tabellone e cominciano i comandi (solo la TV).
 export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,altezza=390,alto=TV_FERMA.alto,basso=altezza*.87}){
-  const nuova=r.modo!==modo||game.time<r.tempo;
-  r.tempo=game.time; r.modo=modo;
+  // v1.71: anche a ogni tentativo del training center si parte già sull'azione, senza scivolarci (game.tagli, sfide.js)
+  const nuova=r.modo!==modo||game.time<r.tempo||r.tagli!==game.tagli;
+  r.tempo=game.time; r.modo=modo; r.tagli=game.tagli;
   if(modo==='tv'){
     return quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova);
   }

@@ -74,7 +74,7 @@ function contenuto(n){
   const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.titolo;
   if(n.palla) det.push(`<span class="a-chi">${pallino(n.palla)}palla ${n.palla.short}</span>`);
   // gol: anche il punteggio aggiornato (il tabellone intanto si illumina)
-  if(n.tipo==='gol') det.push(`<span class="esito">${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}</span>`);
+  if(n.tipo==='gol') det.push(`<span class="esito">${n.extra?.esito||`${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}`}</span>`);
   return `<span class="ico">${ICONE[ICONA_DI[n.tipo]||'info']}</span><span class="tx"><b>${nome}</b>${det.join('')}</span><span class="cnt"></span>`;
 }
 function mostra(n){

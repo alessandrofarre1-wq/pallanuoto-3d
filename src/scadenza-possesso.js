@@ -11,6 +11,7 @@ import { doPass, startAct } from './tiri.js';
 import { CARICHE } from './taratura.js';
 
 export function possessoScaduto(){
+  if(game.sfida)return false;      // v1.71: nel training center il tempo del tentativo lo chiude sfide.js
   if(!game.possTeam||game.clock<=0||game.shot>0||game.penalty||game.rigoreDifferito||ball.afterShot)return false;
   // daTiro può ancora essere impostato dopo una presa. Solo il pallone già
   // partito ha diritto a terminare il tiro, anche se sta rotolando in acqua.

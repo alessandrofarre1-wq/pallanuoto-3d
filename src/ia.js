@@ -1086,7 +1086,8 @@ export function gkTarget(p){
   // esce dai pali verso di lui per chiudere l'angolo; quanto, lo dice la sua Uscita (USCITA_PORTIERE). Chi esce lascia la porta scoperta
   // alla palombella (controfuga.js). Prima restava sempre a 0,7 m.
   { const h=ball.holder;
-    if(h&&h.team!==t&&!h.isGK&&ball.state==='held'){
+    // v1.71: in «Finta e tiro» (gli altri fermi a guardare) resta fra i pali, come su un tiro dal perimetro: è lì che si fa abboccare
+    if(h&&h.team!==t&&!h.isGK&&ball.state==='held'&&!game.sfida?.fermi){
       const dx=h.x-ogx, dz=h.z, d=Math.hypot(dx,dz), U=USCITA_PORTIERE;
       const inPortata=d<U.da&&d>U.distanza+0.7;
       if(inPortata&&liberoVersoPorta(h,t,ogx))p.uscitaPortiere={su:h,fino:game.time+U.tieni};

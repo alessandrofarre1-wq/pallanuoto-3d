@@ -793,3 +793,16 @@ export const TRAIETTORIE_TIRO={
   rimbalzoDistanzaMin:6,rimbalzoPrimaPortiere:1.2,rimbalzoPrimaMin:0.9,rimbalzoPrimaPendenza:0.15,rimbalzoTrattoMin:2.2,
   rimbalzoImmersione:0.02,portiereDallaPorta:0.7,
 };
+// TRAINING CENTER (v1.71, sfide.js): dove comincia ogni tentativo e quanto dura. Posti: [metri dalla porta avversaria, spostamento
+// laterale (+ = destra di chi attacca)]. In secondi di gioco. Le stelle stanno in allenamento.js.
+export const ALLENAMENTO={
+  attesa:[2.4,1.4],      // gioco fermo prima del via: primo tentativo (si legge che cosa fare), gli altri
+  esito:1.5,             // e dopo l'esito, prima di rimettere tutti al posto
+  tiratori:5,            // rigori: a turno i cinque che tirano meglio
+  finta:{ secondi:8, posti:[[5.4,0],[5,2.6],[5,-2.6],[5.8,1.3],[5.8,-1.3]], meta:13.1, larghezza:6 },
+  uomo:{ secondi:18, palla:[4,5], espulsi:[6,4,2,5,3] },
+  // chi porta palla comincia a metà vasca; gli altri difensori inseguono da circa 4 m e chiudono se si perde tempo
+  controfuga:{ secondi:12, due:{ att:[[13,-2.6],[12,3.4]], dif:[[6.6,.6]] }, tre:{ att:[[13.2,0],[11.6,-5],[11.6,5]], dif:[[6.8,-1.7],[6.8,1.7]] },
+    insegue:[[17,0],[17.4,3.2],[17.4,-3.2],[18,6.4],[18,-6.4]], segue:[[19.4,1.6],[19.4,-1.6],[20,5],[20,-5]] },
+  ultimo:{ secondi:20, punteggio:[9,10] },
+};
