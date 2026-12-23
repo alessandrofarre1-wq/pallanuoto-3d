@@ -110,6 +110,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
     parte opposta va solo se ha abboccato a una finta.
   - Braccia: attesa bassa con i palmi aperti. Si alzano solo quando abbocca (`abbocca`, circa 0,75 s): lì si apre il tiro sotto il
     braccio, per Ale e per il computer. Nel rigore resta la posa del rigore.
+- Portiere v1.63 (Ale: «la reattività del portiere dipende dai riflessi … se il portiere scatta sempre subito finirà per parare
+  qualsiasi cosa, anche ciò che è imparabile»; `decisione-parata.js`, numeri in `PARATA_PORTIERE`, prova `npm run portiere-riflessi`,
+  misura `strumenti/sonda-parate.mjs`):
+  - Reazione (`tempoReazione`): da 0,17 s con Riflessi 50 a 0,12 s con 78 e 0,07 s con 99, più la stanchezza (prima 0,10-0,06).
+  - Tiri imparabili (`imparabilita`): conta la velocità che servirebbe al portiere per arrivare sulla palla dopo aver reagito. Fino a
+    2,4 m/s ci arriva se legge bene, da 4,6 m/s in su è quasi sempre gol. Angolo, forza, distanza, posizione e Riflessi pesano insieme.
+    Chi non ci arriva si tuffa lo stesso dalla parte della palla, tardi e corto (v1.60).
+  - Nessuno è perfetto: sui tiri facili al massimo 84-97% (`tetto`). I tiri addosso da vicino si parano un po' di più (`vicino`).
+  - Rigore e palombella hanno la loro misura. Nel rigore arcade la reazione al tuffo comandato resta quella di prima (`RIGORE_ARCADE.reazione`).
 - Portiere: segue il passaggio, para in base a posizione, Riflessi, stanchezza, sorpresa e muro; para meno dopo un cambio di lato,
   in superiorità, dopo una finta o su tiri vicini; mentre l'avversario carica sale con i palmi bassi e aperti (solo disegno, v1.60). Uscita v0.88
   (`USCITA_PORTIERE`, `liberoVersoPorta`): quando chi porta palla è libero verso la porta entro 9 m (nessun difensore di movimento alla

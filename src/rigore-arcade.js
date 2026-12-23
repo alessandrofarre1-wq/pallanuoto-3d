@@ -19,7 +19,8 @@ import { annuncia } from './cronaca.js';
 import { clamp, rnd } from './costanti.js';
 import { maniBassePortiere, tuffaPortiere } from './fisica.js';
 import { inp, pressed, released } from './input.js';
-import { RIGORE_ARCADE as RA, RIGORE_TIRO, PARATA_PORTIERE, pesata } from './taratura.js';
+import { tempoReazione } from './decisione-parata.js';
+import { RIGORE_ARCADE as RA, RIGORE_TIRO, pesata } from './taratura.js';
 import { ball, ctrl, game, goalX, other, setCtrl } from './stato.js';
 import { doShoot, startAct } from './tiri.js';
 
@@ -37,9 +38,8 @@ export function raggioAnello(p,t){
 }
 const nellaPorta=m=>{ m.z=clamp(m.z,-RA.larghezza,RA.larghezza); m.y=clamp(m.y,RA.basso,RA.alto); return m; };
 function puntoNellAnello(m,r){ const a=rnd()*Math.PI*2, d=r*Math.sqrt(rnd()); return {z:m.z+Math.cos(a)*d, y:m.y+Math.sin(a)*d}; }
-// reazione del portiere (stessa formula della parata): con più Riflessi parte prima
-const reazione=gk=>{ const fiato=clamp(gk.stamina??1,0,1);
-  return PARATA_PORTIERE.reazioneMin+PARATA_PORTIERE.reazioneRiflessi*(1-riflessi(gk))+PARATA_PORTIERE.reazioneStanchezza*(1-fiato); };
+// reazione del portiere al tuffo comandato (la stessa di fisica.js tuffaPortiere): con più Riflessi parte prima
+const reazione=gk=>tempoReazione(riflessi(gk),clamp(gk.stamina??1,0,1),RA.reazione);
 
 // Il tiratore del computer: dove (angoli bassi o alti, a volte sopra la testa o a mezza altezza), quanto aspetta, quando rilascia.
 function pianoTiratore(s){

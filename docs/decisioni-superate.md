@@ -1,3 +1,9 @@
+## v1.63 — Portiere che scatta sempre subito e para anche l’imparabile
+
+Dalla v1.60 il portiere reagiva dopo 0,06-0,10 s, quasi uguale per tutti, e la probabilità di parata saliva con la distanza fino al 100%. Per Ale «se il portiere scatta sempre subito finirà per parare qualsiasi cosa, anche ciò che è imparabile». Ora la reazione va da 0,07 a 0,17 s secondo i Riflessi e i tiri che non si possono raggiungere in tempo entrano quasi sempre, anche contro il più forte. Restano lo scatto, il tuffo dalla parte della palla e il posto della v1.60.
+
+La prova `gol-tiri-contesto` chiedeva una parata su un tiro a 1,08 m dal centro, che ora è un gol: la scena usa un tiro a 0,79 m, alla portata del portiere. Nel rigore arcade la reazione resta quella di prima, perché il tuffo lo comanda il dito.
+
 ## v1.62 — Esterni della M un metro sotto la linea del passaggio
 
 Nella v1.61 chi marcava il 2 e il 4 stava a metà strada fra il suo uomo e il 3, ma abbassato verso la porta di 1,2 m con la palla al 3 e di 1,7 m altrove: il passaggio gli correva davanti. Ale ha corretto l’immagine con due frecce («devono proprio stare in mezzo sulla linea del passaggio») e ha mandato la figura di un manuale. Ora stanno sulla linea. Con la palla al 3 sono entro 0,6 m dalla linea il 78% del tempo (prima 3%).

@@ -5,7 +5,7 @@ Bruno Cufino, «Criteri difensivi delle squadre italiane», 17 pagine viste da A
 | Tema | Cosa dice | Nel gioco |
 |---|---|---|
 | Ripartenza | si conclude solo in prima linea (1 contro 0, 2 contro 1, 3 contro 2) o con la copertura già pronta; il 6 contro 5 si tenta sempre, per stancare | sì (`TRANSIZIONE`) |
-| Dopo un 6 contro 5 senza tiro | l’attaccante marcato dalla boa avversaria entra fino ai 2 m e se la porta dietro | da fare, idea per gli schemi della v1.63 |
+| Dopo un 6 contro 5 senza tiro | l’attaccante marcato dalla boa avversaria entra fino ai 2 m e se la porta dietro | da fare, idea per gli schemi della v1.64 |
 | Pressing | boa e perimetro in anticipo, difensori sulla strada della palla con le gambe dalla parte della palla; niente falli che fermano il tempo; chi ha la palla è aggredito durante le entrate | in parte: anticipa solo chi marca la boa, come ha chiesto Ale nella v1.61 |
 | Raddoppio in pressing | se la boa ha preso posizione, chi marca 3 e 4 si abbassa per pochi istanti mentre il marcatore del portatore lo attacca fino al fallo; poi si torna in pressing | da fare |
 | Mezza zona | si raddoppia partendo dall’attaccante con il tiro più debole, con la mano sbagliata per quel lato o più lontano; chi lo marca attacca la palla e dopo il passaggio torna a stringere sulla boa | in parte (`lasciato`, spola) |

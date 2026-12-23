@@ -19,7 +19,7 @@ try{
     window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
     let seme=75,ora=0;
     window.__rafNativo=window.requestAnimationFrame.bind(window);
-    window.__rnd=()=>{seme=(Math.imul(seme,1664525)+1013904223)>>>0;return(seme+.5)/4294967296;};
+    window.__rnd=()=>{if(window.__rndFisso!==undefined)return window.__rndFisso;seme=(Math.imul(seme,1664525)+1013904223)>>>0;return(seme+.5)/4294967296;};
     performance.now=()=>ora;
     window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__pad={buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0]};
@@ -299,6 +299,9 @@ try{
         // Dall'ala il portiere vero stringe sul primo palo durante la carica.
         // Dal centro, con la mira manuale, resta invece fra i due pali.
         if(!leva)p.z=(mano==='D'?3.5:-3.5)*dir;
+        // v1.63: qui si controlla il portiere fermo sul primo palo. Se per caso abbocca alla finta si sposta, e il tiro va (giustamente)
+        // dalla parte che lascia: durante la carica il sorteggio dell'abbocco è fissato al «no».
+        window.__rndFisso=leva?undefined:.999;
         window.__avanza(1);
       },{dir,mano,leva});
       // Si trattiene la levetta anche nel frame in cui si rilascia TIRO.
@@ -317,6 +320,7 @@ try{
       }
       await frame(1);
       const atto=await page.evaluate(()=>{
+        delete window.__rndFisso;
         const H=window.__pallanuoto,p=H.teams[0].players[4],a=p.act;
         return {gesto:a?.kind,mira:a?.miraTiroZ,lato:a?.latoTiroZ,tiene:H.ball.holder===p};
       });

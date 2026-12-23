@@ -307,7 +307,7 @@ export function maniBassePortiere(gk){
 }
 export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false}={}){
   const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente}),{tuffo:true,zPartenza:gk.z});
+  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione}),{tuffo:true,zPartenza:gk.z});
   gk.tentativoPortiere=t; gk.tuffoArcade=t; return t;
 }
 function ricadutaPortiere(gk,t){

@@ -56,7 +56,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo, `sonda-difesa-numeri`
   per la difesa in ogni situazione numerica: liberi vicino alla porta e perché, doppie, falso centro, entrate, 6v5 e 6v4), `sonda-schemi-parita`
   per gli schemi in parità (quanto rende ogni schema per possesso, chi tira, da dove, `--salva=`), `sonda-marcature` per chi difende fra l'uomo e la porta e per i cinque
-  compiti della zona a M (`--difesa=3`: distanza dalla linea del passaggio, uscite sul 3, scarichi a catena, esito delle azioni), `sonda-respinte` per quello che
+  compiti della zona a M (`--difesa=3`: distanza dalla linea del passaggio, uscite sul 3, scarichi a catena, esito delle azioni), `sonda-parate` per quanto para il portiere punto per punto della porta secondo
+  Riflessi, distanza e velocità (venti secondi, senza browser; `--prova=vicino:0.2` prova un numero), `sonda-respinte` per quello che
   succede dopo una respinta del portiere (chi riprende, seconde conclusioni) e le uscite su chi è libero, rigori esclusi), `sonda-parita`
   per le azioni in parità (durata e rischio secondo per secondo per esito, palla in mano prima del passaggio, cambi di lato, giro di
   palla, primo servizio al centroboa, motivi delle espulsioni; `--salva=`, `--unisci=`). Tra due giri da 8 partite c'è qualche punto di variazione:
