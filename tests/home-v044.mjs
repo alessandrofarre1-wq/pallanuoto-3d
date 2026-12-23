@@ -200,7 +200,7 @@ try{
   assert.equal(await page.locator('#tattichePausa .tp-carta').count(),11,'pausa: undici carte');
   assert.equal(await page.locator('#tattichePausa .tp-carta svg').count(),11,'pausa: undici diagrammi');
   assert.match(await page.locator('#tattichePausa .tp-emergenza').textContent(),/SCELTA\s*Zona a M.*SCEGLI\s*Rientro/s,'pausa: difesa di emergenza, zona a M di partenza');
-  assert.match(await page.locator('#tattichePausa').textContent(),/un solo compagno aiuta/,'pausa: un solo aiuto difensivo');
+  assert.match(await page.locator('#tattichePausa').textContent(),/Alcuni si abbassano sul centroboa e poi escono sul tiro/,'pausa: la zona dice chi torna (v1.75, prima «un solo compagno aiuta»)');
   assert.ok(await inVista(page,'#riprendiTattiche'),'pausa: Riprendi sempre visibile');
   if(FOTO) await page.screenshot({path:path.join(fotoDir,'v044-pausa-tattiche-852x393.png'),timeout:120000});
   await page.context().close();assert.deepEqual(errori,[],'nessun errore JavaScript');
