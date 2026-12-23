@@ -1,3 +1,7 @@
+## v1.69 — La Bacheca teneva solo i trofei
+
+Ora ha due sezioni, Trofei e Record. Nella schermata finale della partita singola la frase di circostanza («Bella partita.») lascia il posto alle novità quando ce ne sono, e dopo una sconfitta «Rigioca» si chiama «Rivincita».
+
 ## v1.68 — Tribuna e telecronaca uguali fino alla sirena
 
 Prima l’ultimo minuto in bilico era come gli altri: tabellone uguale, tribuna ferma e la telecronaca che scartava sempre le frasi registrate per i finali stretti, perché la curazione v1.24 le tiene di riserva. Resta di riserva fuori dall’ultimo minuto in bilico. «Movimento: niente lampeggi tranne gli ultimi 5 secondi dell’azione» vale ancora: negli ultimi 10 secondi il cronometro batte (cresce e torna), non lampeggia. Il fischio finale non aveva nessuna reazione della tribuna: ora applausi.
