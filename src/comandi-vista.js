@@ -16,11 +16,11 @@ const DETTAGLI={
       'In porta sul rigore: tuffo troppo presto e ricadi, troppo tardi e non arrivi; se indovini l’angolo pari a due mani.'] } },
   // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in campo restano gli schemi da chiamare
   schemi:{ titolo:'Schemi', righe:{
-    // v1.28: sei schemi in parità, tre alla volta a rotazione tra quelli possibili in quel momento
-    touch:['In attacco, quando non puoi servire il centroboa, compaiono tre schemi alla volta, a rotazione: tagli, entrata, blocco, uscita del centro e taglio dell’ala.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],
+    // v1.65: otto schemi in parità, tre alla volta a rotazione tra quelli possibili in quel momento
+    touch:['In attacco compaiono tre schemi alla volta, a rotazione. Bordo oro: è il momento giusto.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],
     tastiera:['Attacco: Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.','Difesa: Q prende la difesa di emergenza quando compare.','Uomo in più: Q W E i tuoi schemi, 4 la base.'],
     pad:['Attacco: ↑ → ↓ i tre schemi mostrati, nell’ordine · ← il blocco.','Difesa: ↑ prende la difesa di emergenza quando compare.','Uomo in più: ↑ → ↓ i tuoi schemi, ← la base.'],
-    tutti:['Attacco, difesa e difesa di emergenza (zona a M o rientro) si scelgono nella scheda Tattica: prima della gara, in pausa, tra i tempi e nel time-out.'] } }
+    tutti:['Quando un compagno si libera ha un anello oro: premi PASSA senza toccare la levetta. Se ripeti sempre lo stesso schema la difesa lo legge.','Attacco, difesa e difesa di emergenza (zona a M o rientro) si scelgono nella scheda Tattica: prima della gara, in pausa, tra i tempi e nel time-out.'] } }
 };
 let modoAttuale=null;
 function scegliModo(m){

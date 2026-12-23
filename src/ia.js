@@ -9,7 +9,7 @@ import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
-import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema } from './entrate.js';
+import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema, posizioneLetta } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
 import { doFake, falloSenzaPalla, foul, targetDopoFallo, tiroLiberoVietato, timeout } from './regole.js';
@@ -86,7 +86,7 @@ export function startCut(p,dovuto=false,preparato=null){
   const coperto=preparato?.bloccante&&postoAttacco(preparato.bloccante)===6?6:posto;
   if(cover) t.copertura={chi:cover,entrante:p,possT:game.possT,d:Math.max(6.8,schemaSquadra(t).attacco[coperto-1][0]),z:schemaSquadra(t).attacco[coperto-1][1],punto:coperto===6&&!!pronta};
   // Punto di blocco fisso, passaggio a lato e uscita: i due attaccanti non
-  // inseguono lo stesso difensore e non restano uno sopra l'altro dopo il pick.
+  // inseguono lo stesso difensore e non restano uno sopra l'altro dopo il blocco.
   const dif=other(t).players.find(q=>!q.excluded&&!q.isGK&&uomoDi(q)===p);
   t.blocco=null;
   if(dif){
@@ -969,6 +969,7 @@ export function markTarget(p){
   }
   { const r=bersaglioRaddoppio(t,p); if(r) return r; }
   const att=uomoDi(p);
+  { const letta=posizioneLetta(att); if(letta) return letta; }      // v1.65: la difesa ha riconosciuto lo schema
   if(!att||att.excluded) return { x:ogx+t.dir*3.5, z:clamp(ball.z*0.4,-2,2) };
   const boa=centroAttacco(other(t)),cambio=coperturaCambio(p,att,boa,riferimentoPalla(other(t)),uomoDi);
   if(cambio)return cambio.target;
@@ -1215,7 +1216,10 @@ export function aiTarget(p){
     const tg=rientro(p)||markTarget(p),a=uomoDi(p);
     // Un entrante che nuota verso la porta non si segue a mezza velocità
     // con la bicicletta, anche quando il bersaglio è ancora vicino.
-    if(a&&!a.excluded&&!a.uscendo&&a.vx*t.dir<-DIFESA_COORDINATA.nuoto&&Math.abs(a.x-ownGoalX(t))<DIFESA_COORDINATA.zona){
+    // v1.65: conta la velocità verso la porta, non solo in avanti. Prima l'ala che correva lungo i 2 metri verso il centro veniva
+    // seguita sulle gambe e ogni uscita del centro lasciava un uomo solo davanti al portiere.
+    const px=a?ownGoalX(t)-a.x:0,verso=a?(a.vx*px-a.vz*a.z)/(Math.hypot(px,a.z)||1):0;
+    if(a&&!a.excluded&&!a.uscendo&&verso>DIFESA_COORDINATA.nuoto&&Math.abs(px)<DIFESA_COORDINATA.zona){
       tg.deciso=true;tg.nuota=true;
       if((p.x-a.x)*t.dir>DIFESA_COORDINATA.battuto)tg.sprint=true;
     }
@@ -1602,9 +1606,13 @@ function scaricoSottoPressione(p){
   let m=null, mr=SBLOCCO.rischio;
   for(const q of t.players){
     if(q===p||q.isGK||q.excluded||q.uscendo||sostitutoLontano(q)||dist(p,q)<1.2||!laneClear(p,q.x,q.z,t,0.5)) continue;
+    if(q.cut?.coordinata&&!entrataPronta(q)) continue;      // chi fa uno schema a tappe si serve quando si è liberato (entrate.js)
     const r=passLaneRisk(p,q)+0.05*Math.max(0,Math.abs(gx-q.x)-Math.max(Math.abs(gx-p.x),7));      // meglio non tornare oltre il perimetro
     if(r<mr){ mr=r; m=q; }
   }
+  // v1.65: il marcatore che nuota può fermare chi taglia. Prima chi aveva la palla lo aspettava fino a 5,8 s anche a tre metri e con la
+  // linea libera; ora il taglio che non riesce finisce, chi tagliava riceve e chi bloccava esce.
+  if(m?.cut&&!entrataPronta(m)) m.cut=null;
   return !!m&&aiPass(p,m,SBLOCCO.rischio);
 }
 // Sul centro ormai chiuso si muove un solo appoggio. Prima di rischiare

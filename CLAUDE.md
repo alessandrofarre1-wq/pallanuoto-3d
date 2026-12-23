@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.65](docs/versioni/v165-schemi.md) gli schemi a uomini pari liberano davvero un compagno, perché due atleti si incrociano e i marcatori si intralciano. Sono otto, tre alla volta: tagli 3 → 5 e 3 → 1, entrata della 2, uscita del centro, incrocio delle ali, incrocio 1-2, giostra, taglia e torna. Bordo oro sul bottone nel momento giusto, anello oro sul compagno libero e «passa ora». La difesa può leggere lo schema, più facilmente se si ripete. Chi marca nuota anche quando il suo uomo corre di lato verso la porta. L’attacco contro la M aspetta la spiegazione di Ale (`schemi-tappe.js`, `TAPPE_SCHEMI`, `LETTURA_SCHEMI`, `momentoGiusto`, `npm run schemi-tappe`, `strumenti/sonda-schemi-giocatore.mjs`).
+
 Nella [v1.64](docs/versioni/v164-tv-allarga.md) la TV segue subito l’azione, come ha chiesto Ale («allarga l'inquadratura e poi restringila»): al recupero nella propria metà il quadro si apre in circa un secondo su tutta la vasca con le due porte e resta fermo; quando la palla passa la metà campo si stringe, e davanti alla porta c’è la vista ferma di sempre. Una volta per attacco; si riapre solo se la palla torna indietro fuori dal quadro (`TV_FERMA.ampio`, `stringi`, `riapri`, `npm run visuali-partita`, `strumenti/sonda-tv.mjs`).
 
 Nella [v1.63](docs/versioni/v163-riflessi-portiere.md) la reazione del portiere dipende davvero dai Riflessi (0,07 s con 99, 0,17 s con 50, prima quasi uguale per tutti) e i tiri imparabili entrano: conta se, dopo aver reagito, ha il tempo di arrivare sulla palla. Nessuno para tutto nemmeno da lontano; lo scatto e il tuffo della v1.60 restano. Il rigore arcade tiene i suoi tempi (`tempoReazione`, `imparabilita` in `decisione-parata.js`, `PARATA_PORTIERE.imparabile`, `npm run portiere-riflessi`, `strumenti/sonda-parate.mjs`).
@@ -98,7 +100,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
-- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
+- Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `lotta.js` (centroboa), `centroboa.js`,
   `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js` e `schemi.js`.
 - Comandi: `input.js`, `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`.
@@ -118,7 +120,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
   niente fonti (v1.13). Comandi: schede Telefono, Tastiera, Controller, aggiornate a ogni cambio.
-  Chiamate in parità (tre a rotazione) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
+  Chiamate in parità (tre a rotazione su otto, bordo oro nel momento giusto, v1.65) dopo 5,5 s se la boa non è libera. Tattica solo nella sua scheda: in campo piano in uso (tocco
   = scheda) e schemi (v1.17). Highlights a fine tempo e a fine partita, saltabili (v1.59). Menu con statistiche, cambi e tattica a fine tempo e nei time-out, si riparte con Riprendi.
 - Il replay del gol si può saltare dall’esultanza. Il marcatore reagisce al punteggio. Il suo portiere esulta al pareggio o al +1 negli ultimi 30 s del quarto tempo. Sul pareggio negli ultimi 10 s la camera mostra il portiere e la fascia indica chi ha segnato. La regia mostra TV, linea di tiro e porta se dispone di un volo effettivamente registrato. La reazione della panchina chiude la sequenza: sempre nel finale punto a punto, negli altri gol circa una volta su tre, con l’esultanza piena (v1.55).
 - Menu: home con logo C «Flusso», Partita veloce, Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano; v1.58: riquadri di grandezza fissa, ordine alfabetico) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
@@ -163,7 +165,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 m, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
   (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
-  muovono (`UOMO_SCHEMI`); entrate; schemi A/B/C/P, uscita del centro, taglio dell'ala (`SCHEMI_PARITA`), uno alla volta, gli
+  muovono (`UOMO_SCHEMI`); entrate; schemi a tappe con incrocio (v1.65: A, B, C, U, T, I, G, V; `TAPPE_SCHEMI`) e blocco P, uno alla volta, gli
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno
   gli va incontro (`SBLOCCO`), trattenuto 1,5 s prende fallo; boa fronte porta contrastata

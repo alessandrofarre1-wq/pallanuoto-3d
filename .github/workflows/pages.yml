@@ -95,6 +95,7 @@ jobs:
       - uses: ./.github/actions/prepara
       - run: npm run portiere-felino
       - run: npm run portiere-riflessi
+      - run: npm run schemi-tappe
       - run: npm run difesa-posizione
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco

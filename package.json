@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.64.0",
+  "version": "1.65.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -180,6 +180,7 @@
     "telecronaca-voci": "node tests/telecronaca-voci-v121.mjs",
     "portiere-felino": "node tests/portiere-felino-v160.mjs",
     "portiere-riflessi": "node tests/portiere-riflessi-v163.mjs",
+    "schemi-tappe": "node tests/schemi-tappe-v165.mjs",
     "difesa-posizione": "node tests/difesa-posizione-v161.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",

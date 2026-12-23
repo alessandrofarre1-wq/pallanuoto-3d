@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.65 — Schemi a uomini pari che liberano davvero un compagno](versioni/v165-schemi.md).
 - [v1.64 — TV: si allarga al recupero, si stringe davanti alla porta](versioni/v164-tv-allarga.md).
 - [v1.63 — Portiere: contano i Riflessi, i tiri imparabili entrano](versioni/v163-riflessi-portiere.md).
 - [v1.62 — Zona a M come nel disegno di Ale, TV che parte con il possesso](versioni/v162-linea-emme.md).

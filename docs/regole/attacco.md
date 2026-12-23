@@ -78,19 +78,31 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza fonte numerica.
 - Rischio del passaggio (v1.19, consegna punto 09; `passLaneRisk`, `occasioneBoa`): il corridoio si legge al tempo di volo del
   passaggio che partirebbe davvero (`tempoVoloPassaggio`), non più con una sola velocità di circa 10,9 m/s.
-- Schemi in parità v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione»; scelti
-  da Ale: «Uscita del centro», «Taglio dell'ala», «3 alla volta, di quelli che si possono chiamare in quel momento», «anche il
-  computer»; `SCHEMI_PARITA`). Uscita del centro (U): il centroboa si allarga verso la palla (3,1 m dalla porta, 3,8 m di lato) e si
-  porta dietro il marcatore, l'ala del lato debole entra al centro (2,7 m); i due non si incrociano. Il centroboa che si allarga è
-  un'esca: finché non arriva al suo posto non lo si serve, salvo se è libero davanti alla porta (`uscitaInCorso`). Taglio dell'ala (T): l'ala lontana
-  dalla palla taglia lungo i 2 m fino al palo del suo lato, il centroboa si sposta dall'altra parte. Partono subito al tocco, chi ha la
-  palla la tiene e serve chi entra (PASSA neutro lo cerca); alla fine ognuno torna al suo posto. Si mostrano al massimo tre chiamate
-  possibili: una coda nell'ordine di lettura, le mostrate passano in fondo; nello stesso possesso restano le stesse
-  (`chiamateInRotazione`). Computer contro il pressing: il primo schema di ogni possesso segue il giro solito (taglio o blocco) →
-  uscita del centro → taglio dell'ala (`schemaInRotazione`); se quello di turno non si può fare parte il solito. L'uscita del centro
-  il computer la fa solo con il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`):
-  misurata con `strumenti/sonda-schemi-parita.mjs`, quando parte rende molto (circa metà dei possessi in gol contro un quarto senza
-  schemi), così la usa la metà delle volte. Prova `npm run schemi-parita`.
+- Schemi in parità v1.28 e v1.65 (Ale: «vanno messi a disposizione a rotazione», «3 alla volta, di quelli che si possono chiamare in
+  quel momento», «anche il computer»; 22/12: «ci sono ancora pochi schemi a uomini pari … se uno schema viene chiamato nel momento
+  giusto e si passa veramente la palla al giocatore smarcato, le probabilità di fare gol aumentano»; `SCHEMI_PARITA`, `TAPPE_SCHEMI`,
+  `schemi-tappe.js`). Dalla v1.65 chi si muove nuota a tappe e si libera perché incrocia un compagno o cambia direzione: i due marcatori
+  si intralciano davvero, nessun difensore viene rallentato e nessun gol è deciso prima. Con il passaggio d'apertura: **A** taglio 3 → 5
+  e **B** taglio 3 → 1 (l'altra ala incrocia chi taglia e sale al centro; B ora si può chiamare sempre, prima quasi mai), **C** entrata
+  della 2 (attraversa l'area e si scambia con l'ala lontana). Subito al tocco: **U** uscita del centro (il centroboa esce dalla parte
+  dell'ala lontana, che gli passa sotto ed entra al centro), **T** incrocio delle ali, **I** incrocio 1-2 (ala ed esterno lontani dalla
+  palla), **G** giostra (ala della palla al centro, centroboa al palo lontano, l'altra ala sale), **V** taglia e torna (solo contro zona e M).
+  Chi ha la palla la tiene; PASSA senza levetta serve chi si è liberato (`destinatarioEntrata`, `sbocchi`), dopo l'incrocio e non prima.
+  Il centroboa che esce è un'esca: finché non arriva non si serve (`uscitaInCorso`). Alla fine ognuno torna al suo posto. Il blocco P
+  resta sul quarto tasto, fuori dai tre bottoni: libera un uomo una volta su venti.
+- Il momento giusto (v1.65, `momentoGiusto` in `chiamate-attacco.js`): bordo oro sul bottone quando la palla è dove lo schema rende (a un
+  esterno per U, T, I e G; in mano alla 3 per A e B, alla 2 per C; contro zona o M per V; contro la M anche T con la palla al centro) e
+  la difesa non l'ha appena visto. Poi anello oro sul compagno liberato e «passa ora» nella scheda dello schema (`liberatoDalloSchema`).
+- La difesa legge gli schemi (v1.65, contro la monotonia; `LETTURA_SCHEMI`, `difesaLegge`): alla partenza può riconoscere lo schema, più
+  facilmente se i marcatori hanno una buona Difesa e se lo stesso schema è fra gli ultimi tre visti. Allora dopo 0,5 s i marcatori vanno
+  dove il loro uomo riceverà (`posizioneLetta`). Vale per tutte e due le squadre; per il computer che difende conta anche la difficoltà.
+- Computer: contro il pressing il primo schema di ogni possesso segue il giro solito (A, B, C o blocco) → U → T → I → G
+  (`schemaInRotazione`), con la palla a un esterno; se quello di turno non si può fare parte il solito. L'uscita del centro la fa solo con
+  il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`).
+- Il taglio che non riesce finisce (v1.65, `scaricoSottoPressione` in `ia.js`): se chi ha la palla è bloccato da 2,8 s e il marcatore ha
+  fermato chi taglia, chi tagliava si ferma e riceve. Prima la palla poteva restare in mano all'ala fino a 5,8 s (prova `attacco-parita`).
+- Quanto rendono: `strumenti/sonda-schemi-giocatore.mjs` (un giocatore modello chiama, aspetta 0,35 s, serve chi si libera e tira con i
+  comandi veri; `--letta=0|1`). Prove `npm run schemi-tappe` e `npm run schemi-parita`.
 - Ordine e spazi v1.30 (Ale 18/12: «dobbiamo trovare una soluzione definitiva alle ammucchiate ... nelle partite di pallanuoto c'è
   ordine ... se non c'è spazio per muoversi non c'è azione»; «i blocchi ... di solito non vengono fatti insieme»; «i 3 metri vanno
   bene»; `SPAZI`, `spaziaAttacco` in `ia.js`, prova `npm run difesa-spazi`). In parità, ad attacco schierato (non in ripartenza), chi
@@ -101,7 +113,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   3 m anche fra tutti i compagni la palla al centro spariva (prova `attacco-parita`: 3-4 passaggi al centro su 65-85, prima 10 su 69). Uno schema alla volta: già prima un solo taglio con il suo blocco e nessuno
   schema nuovo durante un'entrata; ora il computer non parte con taglio e blocco nemmeno mentre il centro sta ruotando (falso centro).
   Il giocatore comandato da Ale non viene mai spostato.
-- Chiamate manuali v0.94: A3→2→5, B3→4→1 (mano/abilità adeguate), C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.
+- Chiamate manuali v0.94 (movimenti di A, B e C dalla v1.65 qui sopra): A3→2→5, B3→4→1, C2al palo, P blocco e uscita, una per possesso. P prepara prima il bloccante (entro3,2s e6m), l’entrante aspetta e parte soltanto all’arrivo; poi tagliante e uscita sono due sbocchi distinti. La CPU usa P anche dal lato non adatto a iniziare A/C o dopo un primo taglio coperto, senza ripetere P o superare2tentativi; il secondo schema dovuto non viene respinto dalla vecchia pausa12s al rilascio. Il taglio parte al rilascio reale dell’appoggio; perdita/espulsione/scadenza annullano. Nessun cambio dello schema persistente o controllo forzato. PASSA neutro cerca appoggio chiamato, tagliante pronto, poi scelta assistita; una direzione manuale conserva la precedenza. Portiere, aiuti, linea2m e rischio reale restano nel servizio alla boa.
 - La squadra sale per corsie, scaglionata per ruolo: nessuno va tutto sulla palla (richiesta di Ale).
 - Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.
 - Recupero dopo slancio manuale: se il contrasto cambia possessore, si rilegge il comando umano invece di continuare verso il vecchio portatore; niente sfondamento causato da quel bersaglio ormai superato, nessuna immunità generale ai falli.

@@ -286,16 +286,32 @@ export const ENTRATE_REATTIVE={ pressing:1.55, attacco:8.5, appoggio:6.8, fondo:
   // Margine per arresto/arrivo: il corpo si ferma poco prima dell'obiettivo (12 cm),
   // senza restare appena fuori dai 5 m richiesti per decidere il passaggio.
   circolazione:6, passaggi:2, mezzaMetri:1.4, mezzaMin:0.6, mezzaMargine:0.2 };
-// SCHEMI IN PARITÀ v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione»; scelti
-// da Ale «Uscita del centro» e «Taglio dell'ala», «3 alla volta, di quelli che si possono chiamare in quel momento», «anche il computer»;
-// entrate.js e chiamate-attacco.js). Geometria in metri, nessuna probabilità. Uscita del centro: il centroboa si allarga verso la palla
-// fino a uscitaProfondita m dalla porta e uscitaLato m dal centro; l'ala del lato debole entra al centro a centroProfondita m. Taglio
-// dell'ala: l'ala lontana dalla palla taglia lungo i 2 m fino al palo del suo lato (ENTRATE_REATTIVE fondo e palo). Ala «larga»: entro
-// alaProfondita m dalla porta e oltre alaLargo m dal centro; il lato debole lo decide la palla oltre latoPalla m dal centro. offerte =
-// chiamate mostrate insieme ad Ale. Il computer fa l'uscita del centro solo con il centroboa anticipato: marcatore entro anticipo m,
-// dalla parte della palla (sonda-schemi-parita, 8 partite: prima partiva in uno schema su tre, 33 possessi con il 55% in gol; così 16).
-export const SCHEMI_PARITA=Object.freeze({ uscitaProfondita:3.1, uscitaLato:3.8, centroProfondita:2.7, alaProfondita:3.7, alaLargo:3,
-  latoPalla:0.8, offerte:3, anticipo:1.8 });
+// SCHEMI IN PARITÀ v1.28 (Ale: «bisogna aumentare il numero di schemi a uomini pari ... vanno messi a disposizione a rotazione», «3 alla
+// volta, di quelli che si possono chiamare in quel momento», «anche il computer»; entrate.js e chiamate-attacco.js; i movimenti stanno in
+// TAPPE_SCHEMI). Ala «larga»: entro alaProfondita m dalla porta e oltre alaLargo m dal centro; il lato debole lo decide la palla oltre
+// latoPalla m dal centro. offerte = chiamate mostrate insieme ad Ale; dalLato = m di lato da cui la palla rende di più a U, I, T e G
+// (v1.65, «momento giusto»). Il computer fa l'uscita del centro solo con il centroboa anticipato: marcatore entro anticipo m, dalla
+// parte della palla (sonda-schemi-parita, 8 partite: prima partiva in uno schema su tre, 33 possessi con il 55% in gol; così 16).
+export const SCHEMI_PARITA=Object.freeze({ alaProfondita:3.7, alaLargo:3, latoPalla:0.8, offerte:3, anticipo:1.8, dalLato:2.2 });
+
+// SCHEMI A TAPPE v1.65 (schemi-tappe.js; Ale: «ci sono ancora pochi schemi a uomini pari ... se uno schema viene chiamato nel momento
+// giusto e si passa veramente la palla al giocatore smarcato, le probabilità di fare gol aumentano»). Ogni coppia è [metri dalla porta,
+// metri di lato dalla parte dello schema]; tempi in secondi. Geometria scelta con strumenti/sonda-schemi-giocatore.mjs (un giocatore
+// modello che chiama, serve chi si libera dopo 0,35 s e tira). «tappa» = tempo massimo per un punto intermedio; «durata» = dopo quanto
+// lo schema finisce da quando tutti sono arrivati.
+export const TAPPE_SCHEMI=Object.freeze({ tappa:2.4, arrivo:.55, fermo:.65, durata:1.6,
+  taglio:Object.freeze({ dentro:6, fuori:3, dove:[4,2.5], spalla:.55, metaDentro:[2.5,2.2], metaFuori:[4.8,.6], attesaFuori:.2 }),
+  palo:Object.freeze({ sopra:4, sotto:2.6, profondita:2.6, lato:2.5, arrivo:.8 }),
+  incrocio:Object.freeze({ dentro:2, fuori:4, dove:[4.2,3.6], spalla:.55, metaDentro:[3.4,.6], metaFuori:[2.6,3.4], attesaDentro:.4 }),
+  uscita:Object.freeze({ sotto:[2.4,2.2], sopra:[3.9,2.2], centro:[2.7,.2], fuori:[3.6,4.4] }),
+  ali:Object.freeze({ sopra:3.6, sotto:2.4, profondita:2.6, lato:2.4, arrivo:.8 }),
+  giostra:Object.freeze({ entra:[3.6,2.2], scivola:[2.4,-1.8], centro:[2.7,-.4], palo:[2.6,-3], sale:[5,-3.4] }),
+  torna:Object.freeze({ entro:9, vicino:2.5, lontano:9, ideale:5, dentro:3.6, fuori:5.4, stringe:.4, finta:1.8 }) });
+// LA DIFESA LEGGE LO SCHEMA (v1.65, contro la monotonia): quanto è probabile che chi difende lo riconosca alla partenza. «base» più
+// «bravura» per la Difesa media dei marcatori (40-99 → 0-1), più «ripetuto» per ogni volta che lo stesso schema è fra gli ultimi
+// «memoria» di quella squadra. Se lo legge, dopo «reazione» s i marcatori vanno dove il loro uomo riceverà: «porta» m verso la porta e
+// «palla» m verso chi passa. La difficoltà vale per il computer che difende.
+export const LETTURA_SCHEMI=Object.freeze({ base:.16, bravura:.2, ripetuto:.3, memoria:3, massimo:.92, reazione:.5, porta:.45, palla:.5 });
 
 // Servizio alla boa v0.70: qualifiche geometriche del gioco, non dati di frequenza
 // reale. Nessun bonus nuovo al gol: si riusano i punteggi del passaggio già libero.

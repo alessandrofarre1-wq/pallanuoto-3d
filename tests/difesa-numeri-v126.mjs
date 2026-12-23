@@ -38,7 +38,7 @@ function scena(dir=1){
     E:taratura.ENTRATE_REATTIVE,SP:taratura.SCHEMI_PRESSING,M:taratura.MOVIMENTI_ATTACCO,RA:taratura.RITMO_ATTACCO};
   const nomiEntrate=['aggiornaEntrate','appoggioPerSchema','attesaEntrata','attesaSchema','schemaDovuto','segnaSchema',
     'centroAttacco','destinatarioEntrata','occupanteAttacco','occupaPosti','postoAttacco','postoCentro','preparaEntrata',
-    'preparaBloccoAutomatico','preparazioneBlocco','ricezioneAla','targetEntrata'];
+    'preparaBloccoAutomatico','preparazioneBlocco','ricezioneAla','targetEntrata','posizioneLetta'];
   const E=carica('entrate',nomiEntrate,confini);
   Object.assign(confini,E,{centroTarget:p=>({x:12.5*p.team.dir-p.team.dir*2.6,z:0}),
     anticipoTarget:()=>({x:1,z:2}),paloCoperto:h=>Math.sign(h.z)||h.team.dir});

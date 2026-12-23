@@ -118,22 +118,22 @@ try{
         const inizia=passa===app&&E.registraPassaggioEntrata(h,app),a=t.entrataAzione;
         check(`schema ${tipo} ${dir}: parte al servizio reale`,ok&&inizia&&JSON.stringify(prima)===JSON.stringify(foto()));
         if(!a)continue;
-        a.allargata=true;const finale={x:h.cut.x,z:h.cut.z},centro=E.targetEntrata(E.centroAttacco(t)),ala=E.targetEntrata(a.ala);
-        check(`schema ${tipo} ${dir}: tre corridoi distinti`,centro&&ala&&distanza(finale,centro)>2&&distanza(finale,ala)>2);
+        // v1.65: chi taglia e l'ala che incrocia finiscono in due posti lontani e il centroboa lascia libero il corridoio
+        const finali=a.sbocchi.map(q=>a.mosse.find(m=>m.p===q.p).punti.at(-1)),centro=E.targetEntrata(E.centroAttacco(t));
+        check(`schema ${tipo} ${dir}: due sbocchi distinti e centroboa fuori dal corridoio`,finali.length===2&&centro&&distanza(...finali)>2&&finali.every(f=>distanza(f,centro)>1.1));
         const scarico=t.players.find(p=>!p.isGK&&p!==a.appoggio&&p!==a.entrante&&p!==a.ala);
-        palla(scarico);
-        check(`schema ${tipo} ${dir}: sbocco leggibile anche dopo scarico`,E.destinatarioEntrata(scarico,(p,m)=>p===scarico&&m===a.entrante)===a.entrante&&
+        palla(scarico);const solo=(p,m)=>p===scarico&&m===a.entrante;
+        check(`schema ${tipo} ${dir}: prima dell'incrocio non si serve`,E.destinatarioEntrata(scarico,solo)===null);
+        for(const m of a.mosse)m.k=m.punti.length-1;
+        check(`schema ${tipo} ${dir}: sbocco leggibile anche dopo scarico`,E.destinatarioEntrata(scarico,solo)===a.entrante&&
           E.destinatarioEntrata(scarico,()=>false)===null);
         palla(app);G.clock=2;
         check(`schema ${tipo} ${dir}: niente attesa oltre la sirena`,!E.attesaEntrata(app));
       }
       const portatoreP=preparaP(dir),primaP=foto(),offerti=C.opzioniChiamata(t).map(c=>c.id);
-      // v1.28: con centroboa e ala larga al loro posto si possono chiamare anche l'uscita del centro (U) e il taglio dell'ala (T)
+      // v1.28: con centroboa e ala larga al loro posto si possono chiamare anche l'uscita del centro (U) e l'incrocio delle ali (T); v1.65: B sempre
       const vecchie=ids=>ids.filter(id=>'ABCP'.includes(id));
-      check(`P ${dir}: A, C e P senza coppia mancina, più uscita del centro e taglio dell'ala`,vecchie(offerti).length===3&&
-        ['A','C','P','U','T'].every(id=>offerti.includes(id)));
-      t.players[6].mano=t.players[2].mano='S';
-      check(`P ${dir}: anche B con il lato tecnico`,vecchie(C.opzioniChiamata(t).map(c=>c.id)).length===4);
+      check(`P ${dir}: A, B, C e P, più uscita del centro e incrocio delle ali`,vecchie(offerti).length===4&&['U','T'].every(id=>offerti.includes(id)));
       const chiama=C.chiamaAttacco(t,'P'),c=E.chiamataAttuale(t),metri=c?distanza(c.m,c.punto):0;
       A.aggiornaSchemi(t);
       check(`P ${dir}: preparazione prima del taglio`,chiama&&c&&metri>3.2&&!c.p.cut&&E.targetEntrata(c.m)&&
@@ -205,13 +205,15 @@ try{
     },{width,height,safe});
     r.push({nome:`P layout ${width} safe${safe}`,ok:layout.ok,...layout});
   }
+  // v1.65: il blocco non è più fra i tre bottoni a rotazione; resta sui tasti 4, R e 5. Il dito raggiunge il primo dei tre.
   await page.evaluate(()=>{const {U,preparaP}=window.__schemiV094;preparaP(1);U.updateHUD();});
-  const bottone=await page.locator('[data-chiamata="P"]').boundingBox();
-  assert.ok(bottone&&await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('[data-chiamata="P"]'),
-    {x:bottone.x+bottone.width/2,y:bottone.y+bottone.height/2}),'il dito deve raggiungere P nella partita, senza il menu sopra');
-  if(bottone)await page.touchscreen.tap(bottone.x+bottone.width/2,bottone.y+bottone.height/2);
-  r.push(await page.evaluate(()=>{const {S,E}=window.__schemiV094;return{nome:'P chiamata touch reale',ok:E.chiamataAttuale(S.teams[0])?.tipo==='P'&&
-    S.ball.holder===S.teams[0].players[6]&&S.ctrl===S.ball.holder&&document.getElementById('chiamateAttacco').hidden};}));
+  assert.equal(await page.locator('[data-chiamata="P"]').count(),0,'il blocco non occupa un bottone');
+  const primo=page.locator('#chiamateAttacco [data-chiamata]').first(),bottone=await primo.boundingBox(),scelta=await primo.getAttribute('data-chiamata');
+  assert.ok(bottone&&await page.evaluate(({x,y,scelta})=>!!document.elementFromPoint(x,y)?.closest(`[data-chiamata="${scelta}"]`),
+    {x:bottone.x+bottone.width/2,y:bottone.y+bottone.height/2,scelta}),'il dito deve raggiungere lo schema nella partita, senza il menu sopra');
+  await page.touchscreen.tap(bottone.x+bottone.width/2,bottone.y+bottone.height/2);
+  r.push(await page.evaluate(scelta=>{const {S,E}=window.__schemiV094,t=S.teams[0];return{nome:'schema chiamato con il tocco reale: '+scelta,ok:(E.chiamataAttuale(t)?.tipo||t.entrataAzione?.chiamata)===scelta&&
+    S.ball.holder===t.players[6]&&S.ctrl===S.ball.holder&&document.getElementById('chiamateAttacco').hidden};},scelta));
   for(const key of ['r','5']){
     await page.evaluate(()=>{const {U,preparaP}=window.__schemiV094;preparaP(1);U.updateHUD();});
     await page.keyboard.press(key);

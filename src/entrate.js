@@ -1,9 +1,10 @@
 // Entrate in parità: passaggio al vicino, taglio e occupazione dei posti.
 // Gli atleti conservano indice, mano e specialità; cambiano soltanto gli obiettivi di nuoto.
-import { MARK, dist } from './costanti.js';
+import { DIFF, MARK, dist, rnd } from './costanti.js';
 import { ball, ctrl, game, goalX, other } from './stato.js';
 import { schemaSquadra } from './schemi.js';
-import { ENTRATA, ENTRATE_REATTIVE as E, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa } from './taratura.js';
+import { mosseSchema, tappaAttuale } from './schemi-tappe.js';
+import { ENTRATA, ENTRATE_REATTIVE as E, LETTURA_SCHEMI as L, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa, TAPPE_SCHEMI, pesata } from './taratura.js';
 import { resetEntrantiCambio } from './difesa-cambi.js';
 
 const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
@@ -75,28 +76,41 @@ function latoDebole(t){
   return (centroAttacco(t)?.z??0)*t.dir>0?-1:1;
 }
 const alaLarga=p=>profondita(p)<=SPa.alaProfondita&&Math.abs(p.z)>=SPa.alaLargo;
-// Taglio dell'ala: l'ala lontana dalla palla taglia lungo i 2 m verso il palo del suo lato, alle spalle della difesa.
-export function sceltaTaglioAla(t){
-  const h=ball.holder;if(!h||h.team!==t||h.isGK)return null;
-  const side=latoDebole(t),p=occupanteAttacco(t,side>0?2:3);
-  if(!disponibile(p)||p===h||p===ctrl||!alaLarga(p))return null;
-  return {p,side};
+// v1.65 SCHEMI A TAPPE (schemi-tappe.js). U uscita del centro, T incrocio delle ali, I incrocio fra ala ed esterno, G giostra dei tre
+// davanti, V taglia e torna partono subito al tocco; A, B e C dopo il passaggio d'appoggio. h = chi ha la palla quando si parte.
+const SUBITO=['U','T','I','G','V'];
+function mosse(t,tipo,h,dopoAppoggio=false){
+  if(!h||h.team!==t||h.isGK)return null;
+  const gx=goalX(t),debole=latoDebole(t);
+  return mosseSchema(tipo,{h,gx,debole,profondita,alaLarga,lato:p=>p.z*t.dir,punto:(d,z)=>({x:gx-t.dir*d,z:z*t.dir}),
+    alCentro:p=>profondita(p)<=E.centro&&Math.abs(p.z)<=2.2,occupante:i=>occupanteAttacco(t,i),
+    disponibile:p=>disponibile(p)&&p!==h&&(dopoAppoggio||p!==ctrl)});
 }
-// Uscita del centro: il centroboa si allarga verso la palla portandosi dietro il marcatore, l'ala del lato debole entra al centro.
-export function sceltaUscitaCentro(t){
-  const h=ball.holder;if(!h||h.team!==t||h.isGK)return null;
-  const c=centroAttacco(t),side=latoDebole(t),p=occupanteAttacco(t,side>0?2:3);
-  if(!disponibile(c)||c===h||c===ctrl||profondita(c)>E.centro||Math.abs(c.z)>2.2||
-    !disponibile(p)||p===h||p===ctrl||p===c||!alaLarga(p))return null;
-  return {p,c,side};
-}
-// Partono subito, senza il passaggio che apre A, B e C: chi ha la palla la tiene e serve chi entra. Alla fine ognuno torna al suo posto.
+export const sceltaSchema=(t,tipo)=>SUBITO.includes(tipo)?mosse(t,tipo,ball.holder):null;
+// Chi ha la palla la tiene e serve chi si libera. Alla fine ognuno torna al suo posto.
 function avviaSchemaParita(t,tipo,chiamata){
-  const s=tipo==='U'?sceltaUscitaCentro(t):sceltaTaglioAla(t);if(!s)return false;
-  inizia(s.p,tipo,ball.holder,s.side,tipo==='U'?{x:goalX(t)-t.dir*SPa.centroProfondita,z:0}:null);
-  if(tipo==='U')t.entrataAzione.uscente=s.c;
+  const s=sceltaSchema(t,tipo);if(!s)return false;
+  inizia(s.entrante,tipo,ball.holder,s.side,null,s);
   if(chiamata)t.entrataAzione.chiamata=tipo;
   return true;
+}
+// Contro la monotonia: più lo stesso schema si ripete, più è facile che la difesa lo riconosca alla partenza (LETTURA_SCHEMI).
+export const quanteVolte=(t,tipo)=>(other(t).schemiVisti||[]).filter(k=>k===tipo).length;
+function difesaLegge(t,tipo,s){
+  const o=other(t),marcatori=s.mosse.map(m=>difensoreEntrata(m.p)).filter(Boolean);
+  const bravura=marcatori.reduce((n,d)=>n+(pesata(d.s?.dif??70)-40)/59,0)/Math.max(1,marcatori.length);
+  const p=(L.base+L.bravura*bravura+L.ripetuto*quanteVolte(t,tipo))*(o.human?1:DIFF());
+  o.schemiVisti=[...(o.schemiVisti||[]),tipo].slice(-L.memoria);
+  return rnd()<Math.min(L.massimo,p);
+}
+// Dove va chi ha letto lo schema: davanti al punto in cui il suo uomo riceverà, dalla parte della porta e di chi passa.
+export function posizioneLetta(att){
+  const a=att?.team.entrataAzione;
+  if(!a?.letta||ball.holder===att||game.time-a.t0<L.reazione)return null;
+  const m=a.mosse.find(q=>q.p===att);if(!m)return null;
+  const q=m.punti.at(-1),verso=(x,z,k)=>{const l=Math.hypot(x-q.x,z-q.z)||1;return [(x-q.x)/l*k,(z-q.z)/l*k];};
+  const [px,pz]=verso(goalX(att.team),0,L.porta),[bx,bz]=verso(ball.x,ball.z,L.palla);
+  return {x:q.x+px+bx,z:q.z+pz+bz,sprint:true,deciso:true,nuota:true};
 }
 export function preparazioneBlocco(t){
   const c=chiamataAttuale(t);
@@ -139,10 +153,11 @@ export function segnaSchema(t,tipo='taglio'){
   if(c.n===1&&automatico(t)&&other(t).defPlay===2) t.giroSchemi=(t.giroSchemi||0)+1;      // v1.28: giro degli schemi (schemaInRotazione)
 }
 // v1.28 (Ale: gli schemi nuovi a rotazione, «Sì, anche il computer»): contro il pressing in parità il primo schema di ogni possesso
-// segue un giro: quello di prima (taglio con il passaggio o blocco), poi l'uscita del centro, poi il taglio dell'ala. Il giro avanza a
-// ogni primo schema partito contro il pressing; se quello di turno non si può fare parte il solito. L'uscita del centro il computer la
-// fa quando serve davvero: con il centroboa anticipato (il marcatore tra lui e la palla), che così non si può servire.
-const GIRO_SCHEMI=['solito','U','T'];
+// segue un giro: quello di prima (taglio con il passaggio o blocco), poi uno di quelli che partono subito (v1.65: anche l'incrocio 1-2 e
+// la giostra). Il giro avanza a ogni primo schema partito contro il pressing; se quello di turno non si può fare parte il solito.
+// L'uscita del centro il computer la fa quando serve davvero: con il centroboa anticipato (il marcatore tra lui e la palla), che così
+// non si può servire. v1.65: partono con la palla a un esterno (Pos. 2 o 4), dove rendono, come nel «momento giusto» di Ale.
+const GIRO_SCHEMI=['solito','U','T','I','G'];
 function centroAnticipato(t,h){
   const c=centroAttacco(t),d=c&&difensoreEntrata(c);if(!d||!h)return false;
   const r=dist(d,c),l=dist(h,c);
@@ -153,7 +168,7 @@ export function schemaInRotazione(t){
   // un blocco in corso non si cancella (inizia lo azzera)
   if(tipo==='solito'||t.contro||t.blocco||ball.state!=='held'||!h||h.team!==t||h.isGK||h.freeThrow||contatoreSchemi(t).n>0||
     !schemaDovuto(t)||profondita(h)>SP.profondita)return false;
-  if(tipo==='U'&&!centroAnticipato(t,h))return false;
+  if(![4,5].includes(postoAttacco(h))||tipo==='U'&&!centroAnticipato(t,h))return false;
   return valida(t,false,true)&&avviaSchemaParita(t,tipo,false);
 }
 export function preparaBloccoAutomatico(t){
@@ -161,7 +176,7 @@ export function preparaBloccoAutomatico(t){
   if(t.contro&&(!t.human||game.autoplay))return false;      // v1.16: niente blocchi preparati durante la transizione (come aggiornaEntrate)
   const c=contatoreSchemi(t),pos=postoAttacco(ball.holder);
   // Dal punto e dal mezzo destro restano A/B/C come prima scelta. Dall'altro
-  // lato, o dopo un primo taglio non concluso, si può preparare il pick.
+  // lato, o dopo un primo taglio non concluso, si può preparare il blocco.
   // Un tentativo senza arrivo conta comunque: non ricomincia fino alla sirena.
   if(c.ultimoTipo==='P'||c.n===0&&(pos===6||pos===4))return false;
   const scelta=sceltaBlocco(t);return !!scelta&&memorizzaBlocco(t,scelta,true);
@@ -192,19 +207,18 @@ export function chiamataAttuale(t){
 }
 export function chiamaEntrata(t,tipo){
   posti(t);
-  if(!t.human||game.autoplay||!['A','B','C','P','U','T'].includes(tipo)||!valida(t,false,true)||chiamataAttuale(t)||
+  if(!t.human||game.autoplay||!['A','B','C','P',...SUBITO].includes(tipo)||!valida(t,false,true)||chiamataAttuale(t)||
     t.chiamataPossesso?.possT===game.possT&&t.chiamataPossesso.periodo===game.period)return false;
   if(tipo==='P'){
     const scelta=sceltaBlocco(t);if(!scelta)return false;
     return memorizzaBlocco(t,scelta,false);
   }
-  if(tipo==='U'||tipo==='T'){
+  if(SUBITO.includes(tipo)){
     if(!avviaSchemaParita(t,tipo,true))return false;
     t.chiamataPossesso={possT:game.possT,periodo:game.period};return true;
   }
   const p=occupanteAttacco(t,tipo==='C'?4:6),m=occupanteAttacco(t,tipo==='B'?5:tipo==='C'?6:4);
-  const ala=occupanteAttacco(t,2);
-  if(!disponibile(p)||!disponibile(m)||tipo==='B'&&(!disponibile(ala)||!latoTecnico(p,ala)))return false;
+  if(!disponibile(p)||!disponibile(m))return false;
   t.preparaEntrata=null;
   t.chiamataAttacco={tipo,p,m,side:tipo==='A'?-1:1,t0:game.time,fino:game.time+E.durata,possT:game.possT,periodo:game.period};
   t.chiamataPossesso={possT:game.possT,periodo:game.period};
@@ -241,13 +255,18 @@ export function preparaEntrata(p,passabile){
   t.preparaEntrata={...scelta,p,dovuto,fino:game.time+0.7,possT:game.possT};return scelta.m;
 }
 function scambia(t,a,b){const f=posti(t),ia=f.indexOf(a),ib=f.indexOf(b);if(ia>0&&ib>0)[f[ia],f[ib]]=[f[ib],f[ia]];}
-function inizia(p,tipo,appoggio,side,arrivo=null){
+function inizia(p,tipo,appoggio,side,arrivo=null,schema=null){
   const t=p.team,gx=goalX(t),ala=occupanteAttacco(t,side<0?3:2),esterno=occupanteAttacco(t,side<0?5:4);
   const c={coordinata:true,tipo,t0:game.time,phase:0,tratto:tipo==='A'||tipo==='B'?0:1,
     x:gx-t.dir*E.fondo,z:side*E.palo*t.dir,guarda:appoggio};
+  // v1.65: il taglio dopo l'appoggio (A, B, C) si muove a tappe; se manca qualcuno al suo posto resta il taglio dritto di prima
+  if('ABC'.includes(tipo))schema=mosse(t,tipo,appoggio,true);
+  if(schema)arrivo=schema.mosse.find(m=>m.p===p).punti.at(-1);
   if(arrivo){c.x=arrivo.x;c.z=arrivo.z;}
   p.cut=c;p.cutT=game.time;t.copertura=null;t.blocco=null;t.entrataDopo=game.time+ENTRATA.ogni;
   t.entrataAzione={tipo,entrante:p,appoggio,ala,esterno,side,t0:game.time,possT:game.possT,allargata:false};
+  if(schema)Object.assign(t.entrataAzione,{mosse:schema.mosse.map(m=>({...m,k:0,da:game.time,arrivo:null})),sbocchi:schema.sbocchi,
+    uscente:schema.uscente,letta:difesaLegge(t,tipo,schema)});
   segnaSchema(t,tipo);
   if(tipo==='A'||tipo==='B'){
     // 3 entra sul lato opposto, l'esterno copre 3 e l'ala sale nel posto lasciato dall'esterno.
@@ -306,6 +325,10 @@ export function aggiornaEntrate(t){
   }
   if(a){
     if(a.possT!==game.possT||!disponibile(a.entrante)||game.time-a.t0>E.durata||!a.entrante.cut&&ball.holder!==a.entrante){t.entrataAzione=null;return;}
+    if(a.mosse?.every(m=>m.arrivo!=null&&game.time-m.arrivo>TAPPE_SCHEMI.durata)){
+      if(a.entrante.cut?.coordinata)a.entrante.cut=null;
+      t.entrataAzione=null;return;
+    }
     if(a.entrante.cut){a.entrante.cut.guarda=ball.holder?.team===t?ball.holder:a.appoggio;}
     if(a.ala!==a.entrante&&disponibile(a.ala)){
       const d=difensoreEntrata(a.ala),e=a.entrante;
@@ -334,18 +357,16 @@ export function limiteAreaEntrata(p,x,z){
   }
   return {x,z};
 }
-// v1.28 Uscita del centro: il centroboa che si sta allargando è un'esca (Ale: «servi chi entra al centro»); non si serve come boa
-// finché non è arrivato al suo posto, a più di un metro.
+// v1.28 Uscita del centro: il centroboa che esce è un'esca (Ale: «servi chi entra al centro»); non si serve finché non è arrivato.
 export function uscitaInCorso(m){
-  const t=m.team,a=t.entrataAzione;
-  if(!a||a.tipo!=='U'||a.uscente!==m||a.possT!==game.possT||game.time-a.t0>=E.durata)return false;
-  return Math.hypot(goalX(t)-t.dir*SPa.uscitaProfondita-m.x,-a.side*SPa.uscitaLato*t.dir-m.z)>1;
+  const a=m.team.entrataAzione;
+  return !!a&&a.uscente===m&&a.possT===game.possT&&a.mosse.find(q=>q.p===m).arrivo==null;
 }
 // v1.30 (SPAZI): chi fa lo schema in corso (entrata, uscita del centro, taglio dell'ala, chiamata, falso centro) può avvicinarsi ai
 // compagni; gli altri tengono le distanze (ia.js spaziaAttacco).
 export function inSchema(p){
   const t=p.team,a=t.entrataAzione,c=chiamataAttuale(t),r=t.rotazioneCentro;
-  if(a&&a.possT===game.possT&&game.time-a.t0<E.durata&&(p===a.entrante||p===a.appoggio||p===a.uscente))return true;
+  if(a&&a.possT===game.possT&&game.time-a.t0<E.durata&&(p===a.entrante||p===a.appoggio||a.mosse?.some(m=>m.p===p)))return true;
   if(c&&(p===c.p||p===c.m||p===c.copertura))return true;
   return !!r&&r.possT===game.possT&&(p===r.uscente||p===r.boa);
 }
@@ -356,6 +377,12 @@ export function targetEntrata(p){
     if(p===prepara.m)return {...prepara.punto,sprint:true,deciso:true};
     if(p===prepara.p)return {...prepara.partenza};
     if(p===prepara.copertura)return {x:gx-t.dir*8.4,z:0,sprint:true,deciso:true};
+  }
+  const mossa=a&&game.time-a.t0<E.durata&&p!==ball.holder?a.mosse?.find(m=>m.p===p):null;
+  if(mossa){
+    const q=tappaAttuale(mossa,game.time);
+    if(mossa.arrivo!=null&&c?.coordinata&&c.phase===0){c.phase=1;c.t1=game.time;}
+    return {...limiteAreaEntrata(p,q.x,q.z),sprint:q.corre,deciso:q.corre};
   }
   if(c?.coordinata){
     if(game.time-c.t0>E.durata){p.cut=null;return null;}
@@ -368,11 +395,6 @@ export function targetEntrata(p){
   if(a&&game.time-a.t0<E.durata){
     // Il secondo uomo sui due metri lascia la corsia del taglio: non aspetta
     // l'entrante nello stesso fazzoletto. È un obiettivo di nuoto, non un riordino.
-    // v1.28 Uscita del centro: il centroboa si allarga verso la palla, dalla parte opposta a chi entra (i due non si incrociano)
-    if(a.tipo==='U'&&p===a.uscente&&p!==ball.holder){
-      const x=gx-t.dir*SPa.uscitaProfondita,z=-a.side*SPa.uscitaLato*t.dir,lontano=Math.hypot(x-p.x,z-p.z)>1;
-      return {x,z,sprint:lontano,deciso:lontano};
-    }
     if(p===centroAttacco(t)&&p!==a.entrante&&p!==a.appoggio&&p!==ball.holder&&a.tipo!=='D')
       return {...limiteAreaEntrata(p,gx-t.dir*2.7,-a.side*M.spazioCentro*t.dir),deciso:true};
     if(p===a.ala&&p!==a.entrante){
@@ -394,9 +416,11 @@ export function targetEntrata(p){
 }
 export function destinatarioEntrata(p,passabile){
   const a=p.team.entrataAzione;if(!a||a.possT!==game.possT||game.time-a.t0>E.durata)return null;
+  if(a.sbocchi)for(const {p:m,k} of a.sbocchi)
+    if(m!==p&&disponibile(m)&&a.mosse.find(q=>q.p===m).k>=k&&passabile(p,m,false))return m;
   // Uno scarico per evitare il pressing non cancella lo sbocco. La geometria
   // della nuova linea si rivaluta dal portatore attuale, senza passaggi imposti.
-  if(a.entrante!==p&&a.entrante.cut&&passabile(p,a.entrante,true))return a.entrante;
+  if(!a.sbocchi&&a.entrante!==p&&a.entrante.cut&&passabile(p,a.entrante,true))return a.entrante;
   if(a.allargata&&disponibile(a.ala)&&a.ala!==p&&a.ala!==a.entrante&&profondita(a.ala)>2.8&&Math.abs(a.ala.z)<4.15&&passabile(p,a.ala,false))return a.ala;
   return null;
 }

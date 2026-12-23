@@ -38,7 +38,7 @@ function scena(dir=1,portatore=2){
     other:a=>teams[1-a.idx],goalX:a=>12.5*a.dir,ownGoalX:a=>-12.5*a.dir,
     rnd:()=>.99,notifica:()=>{},coperturaCambio:()=>null,bersaglioAiuto:()=>null,pianoAttacco:()=>({chiusura:2}),
     liberoDavanti:()=>false,resetEntrantiCambio:()=>{},laneClear:()=>true,openness:()=>3,
-    centroAttacco:a=>a.players[1],postoAttacco:p=>p.i,inSchema:()=>false,riferimentoPalla:()=>ball,
+    centroAttacco:a=>a.players[1],postoAttacco:p=>p.i,inSchema:()=>false,posizioneLetta:()=>null,riferimentoPalla:()=>ball,
     anticipoTarget:()=>({x:gx-dir*2,z:0}),paloCoperto:q=>Math.sign(q.z)||q.team.dir};
   const A=carica('ia',['paritaPiena','uomoDi','markTarget','raddoppioAttivo','sceltaRaddoppio','spaziaAttacco','contropiede'],confini);
   // i difensori al loro posto (accoppiamenti da MARK), tra il proprio uomo e la porta

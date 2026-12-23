@@ -1,3 +1,11 @@
+## v1.65 — Schemi in parità che non liberavano nessuno
+
+Dalla v1.28 l’uscita del centro e il taglio dell’ala andavano dritti, senza incrociare nessuno («i due non si incrociano»). Misurati con un giocatore modello, solo l’uscita del centro smarcava un uomo, e troppo (55-66% di gol), perché il marcatore seguiva l’ala sulle gambe. Tutti gli altri rendevano come una palla senza schema. Ora il marcatore nuota sul taglio e gli schemi liberano un uomo con un incrocio vero: le prove `schemi-parita`, che volevano centroboa e ala mai a meno di 0,9 m, ora vogliono che si incrocino senza attraversarsi.
+
+Il taglio 3 → 1 (B) si poteva chiamare solo con due mancini o due atleti molto abili, cioè quasi mai; con l’incrocio rende come il 3 → 5 e si chiama sempre. Il blocco (P) esce dai tre bottoni a rotazione perché libera un uomo una volta su venti; resta sul quarto tasto. Aggiornate di conseguenza `chiamate-attacco`, `schemi-v094`, `difesa-numeri`, `difesa-spazi`, `numeri-muro`.
+
+La prova `entrate-integrazione` voleva sempre chiuso il ritorno a chi taglia contro la difesa schierata nello schema B: ora lo chiude soprattutto chi ha letto lo schema, e la scena lo fa leggere. Nella mezza entrata il marcatore parte da 2,25 m dietro invece di 1,25, perché ora nuota e da 1,25 riprendeva l’ala.
+
 ## v1.64 — TV senza zoom e con un solo spostamento fra le porte
 
 Dalla v1.59 la TV aveva due inquadrature e «nessuno zoom»; nella v1.62 lo spostamento partiva 0,4 s dopo il recupero e tirava la palla verso il bordo. Per Ale «non segue l'azione (o la segue in ritardo)», e la soluzione è sua: «allarga l'inquadratura e poi restringila». Ora fra le due porte c’è un quadro largo e fermo su tutta la vasca. Davanti alla porta resta la vista sola della v1.59.

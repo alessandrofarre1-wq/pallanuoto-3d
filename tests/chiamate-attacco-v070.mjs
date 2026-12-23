@@ -63,7 +63,9 @@ try{
     const step=()=>{P.update(1/60);V.interrompiReplay();vista.render(1/60,S.game.time*1000);U.updateHUD();};
     const inputPass=down=>document.querySelector('[data-b="pass"]').dispatchEvent(new TouchEvent(down?'touchstart':'touchend',{bubbles:true,cancelable:true,changedTouches:[]}));
     const ridisegna=()=>{scena.renderer.render=disegna;vista.render(1/60,S.game.time*1000);scena.renderer.render=()=>{};};
-    window.__chiamate={S,P,A,E,T,Q,R,I,V,C,U,vista,setup,step,inputPass,ridisegna};
+    // Mette lo schema da provare fra i tre bottoni di questo possesso (la rotazione è provata in schemi-parita-v128).
+    const mostra=(t,tipo)=>{t.rotazioneChiamate={coda:[tipo,'A','B','C'].filter((id,i,l)=>l.indexOf(id)===i),scelte:[]};U.updateHUD();};
+    window.__chiamate={S,P,A,E,T,Q,R,I,V,C,U,vista,setup,mostra,step,inputPass,ridisegna};
   });
   const offerte=await page.evaluate(()=>{
     const {S,E,C,U,setup}=window.__chiamate,{t,o,h}=setup();const G=S.game;
@@ -87,21 +89,20 @@ try{
     return {presto,tre,visibile,due,mancini,boaAperta,duelloMarginale,propriaMeta,sceltaInViaggio,hintInViaggio,esecuzioneAttende,holder:h.i};
   });
   assert.ok(offerte.presto&&offerte.visibile&&offerte.boaAperta&&offerte.duelloMarginale,'scelte dopo5,5s: assenti su boa davvero libera, presenti nel duello marginale');
-  // v1.28: tra le possibili anche uscita del centro (U) e taglio dell'ala (T), provate in schemi-parita-v128; qui le quattro di prima
-  const vecchie=ids=>ids.filter(id=>'ABCP'.includes(id));
-  assert.deepEqual(new Set(offerte.tre),new Set(['A','B','C']));assert.deepEqual(new Set(vecchie(offerte.due)),new Set(['A','C']));assert.ok(offerte.mancini.includes('B'));
+  // v1.28 e v1.65: gli altri schemi sono provati in schemi-parita-v128 e schemi-tappe-v165; qui quelli con il passaggio d'apertura.
+  // v1.65: B si chiama sempre (prima solo con due mancini o due atleti molto abili, cioè quasi mai)
+  const vecchie=ids=>ids.filter(id=>'ABC'.includes(id));
+  assert.equal(offerte.tre.length,3);for(const ids of [offerte.due,offerte.mancini])assert.deepEqual(new Set(vecchie(ids)),new Set(['A','B','C']));
   assert.ok(offerte.propriaMeta&&offerte.sceltaInViaggio&&offerte.esecuzioneAttende&&offerte.hintInViaggio.startsWith('Avanza'),'dopo5,5s si chiama già nella propria metà, ma lo schema attende l’attacco');
 
   const stabilita=await page.evaluate(()=>{
-    const {S,U,R,setup}=window.__chiamate,{t,o}=setup('B',1,'S');
+    const {S,U,R,setup,mostra}=window.__chiamate,{t,o}=setup('B',1,'S');mostra(t,'B');
     const bottoni=()=>[...document.querySelectorAll('#chiamateAttacco button')];
     const prima=bottoni(), ids=prima.map(b=>b.dataset.chiamata);
     const indice=ids.indexOf('B');
     o.defPlay=1;U.updateHUD();
     const stesseScelte=prima.every((b,i)=>b===bottoni()[i]);
-    for(const i of [2,6]){
-      const p=t.players[i];p.mano='D';p.s.vel=p.s.pre=p.s.frz=70;
-    }
+    t.players[5].uscendo=true;      // chi deve ricevere l'appoggio sta uscendo per un cambio
     U.updateHUD();
     const bloccata=bottoni()[indice]?.disabled===true;
     R.callPlay(indice);
@@ -112,14 +113,14 @@ try{
     return {ids,stesseScelte,bloccata,nessunaChiamata,chiusa,riaperte};
   });
   assert.ok(stabilita.ids.includes('B')&&stabilita.stesseScelte&&stabilita.bloccata&&stabilita.nessunaChiamata,
-    'ordine stabile al cambio di difesa e comando disabilitato sulla mano inadatta');
+    'ordine stabile al cambio di difesa e comando disabilitato se manca chi riceve');
   assert.ok(stabilita.chiusa&&stabilita.riaperte.length>0&&!stabilita.riaperte.includes('B'),
     'alla ricezione successiva si riaprono le proposte lecite');
 
   const scene=[];
   for(const tipo of soloLayout?[]:['A','B','C'])for(const dir of [1,-1]){
     await page.evaluate(({tipo,dir})=>{
-      const {S,setup}=window.__chiamate,s=setup(tipo,dir,tipo==='B'?'S':'D');window.__scenaChiamata=s;
+      const {S,setup,mostra}=window.__chiamate,s=setup(tipo,dir,tipo==='B'?'S':'D');mostra(s.t,tipo);window.__scenaChiamata=s;
       s.prima=S.allPlayers.map(p=>[p.x,p.z]);s.schema=JSON.stringify(s.t.schema);s.difesa=s.t.defPlay;
     },{tipo,dir});
     await page.locator(`[data-chiamata="${tipo}"]`).dispatchEvent('pointerdown',{pointerType:'touch',bubbles:true});

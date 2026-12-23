@@ -1,8 +1,8 @@
 // Chiamate in parità: si sceglie il movimento, il passaggio resta del giocatore.
 // Il tocco non cambia la strategia salvata né la difesa della squadra.
 import { ball, game, goalX, other } from './stato.js';
-import { centroAttacco, chiamataAttuale, chiamaEntrata, latoTecnico, occupanteAttacco, sceltaBlocco, sceltaTaglioAla, sceltaUscitaCentro } from './entrate.js';
-import { occasioneBoa } from './tiri.js';
+import { centroAttacco, chiamataAttuale, chiamaEntrata, occupanteAttacco, postoAttacco, quanteVolte, sceltaBlocco, sceltaSchema } from './entrate.js';
+import { liberatoDalloSchema, occasioneBoa } from './tiri.js';
 import { ENTRATE_REATTIVE as E, SCHEMI_PARITA as SPa } from './taratura.js';
 
 export const CHIAMATE={
@@ -10,29 +10,45 @@ export const CHIAMATE={
   B:{id:'B',nome:'Taglio 3 → 1',breve:'3 → 1',tipo:'Taglio',descrizione:'La Pos. 3 serve la 4 e taglia verso la 1. Lato adatto a mancini o tiratori molto abili.'},
   C:{id:'C',nome:'Entrata 2 al palo',breve:'2 al palo',tipo:'Entrata',descrizione:'La Pos. 2 serve la 3 e attacca il palo; un compagno copre lo spazio lasciato.'},
   P:{id:'P',nome:'Blocco e uscita',breve:'Blocco',tipo:'Uscita',descrizione:'L’ala prepara un blocco per l’esterno del suo lato. Poi scegli il tagliante verso il palo oppure il compagno che esce a ricevere. I numeri indicano i posti attuali, non le calotte.'},
-  // v1.28 (scelti da Ale): partono subito al tocco, senza il passaggio che apre A, B e C
-  U:{id:'U',nome:'Uscita del centro',breve:'Centro',pillola:'Uscita centro',tipo:'Uscita',descrizione:'Il centroboa si allarga verso la palla e si porta dietro il marcatore; l’ala del lato debole entra al centro. Servi chi entra o il centro che esce.'},
-  T:{id:'T',nome:'Taglio dell’ala',breve:'Ala',pillola:'Taglio ala',tipo:'Taglio',descrizione:'L’ala lontana dalla palla taglia lungo i 2 metri verso il palo, alle spalle della difesa. Servila mentre arriva.'},
+  // v1.28 e v1.65: partono subito al tocco, senza il passaggio che apre A, B e C
+  U:{id:'U',nome:'Uscita del centro',breve:'Centro',pillola:'Uscita centro',tipo:'Uscita',avviso:'servi chi entra al centro',descrizione:'Il centroboa esce e incrocia l’ala lontana dalla palla, che entra al centro al suo posto. Servi l’ala appena ha passato l’incrocio.'},
+  T:{id:'T',nome:'Incrocio delle ali',breve:'Ali',pillola:'Incrocio ali',tipo:'Incrocio',avviso:'servi l’ala che sbuca dall’altra parte',descrizione:'Le due ali si scambiano il lato davanti alla porta e i marcatori si intralciano. Servi quella che sbuca libera.'},
+  I:{id:'I',nome:'Incrocio 1-2',breve:'1-2',pillola:'Incrocio 1-2',tipo:'Incrocio',avviso:'servi chi esce libero dall’incrocio',descrizione:'Dalla parte lontana dalla palla l’ala entra e l’esterno scende al suo posto passandole accanto. Servi chi resta libero.'},
+  G:{id:'G',nome:'Giostra',breve:'Giostra',tipo:'Rotazione',avviso:'servi chi entra al centro o il centroboa al palo',descrizione:'L’ala della palla entra al centro, il centroboa scivola al palo lontano e l’altra ala sale. Servi il primo che si libera.'},
+  V:{id:'V',nome:'Taglia e torna',breve:'E torna',pillola:'Taglia e torna',tipo:'Finto taglio',avviso:'servi l’esterno quando torna fuori',descrizione:'Un esterno finge il taglio, si ferma e torna fuori a ricevere per il tiro. Utile contro la zona.'},
 };
-export const avvisoChiamata=id=>id==='P'?'aspetta il blocco, poi scegli chi riceve':id==='U'?'servi chi entra al centro':id==='T'?'servi l’ala che taglia':'prepara l’appoggio';
+export const avvisoChiamata=id=>CHIAMATE[id].avviso||(id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio');
 const disponibile=p=>p&&!p.excluded&&!p.uscendo&&!p.isGK;
 const pari=t=>!t.players.some(p=>p.excluded)&&!other(t).players.some(p=>p.excluded);
 
 export function opzioniChiamata(t){
   if(!t?.human||game.autoplay||game.possTeam!==t||!pari(t))return [];
-  const punto=occupanteAttacco(t,6),destro=occupanteAttacco(t,4),sinistro=occupanteAttacco(t,5),ala=occupanteAttacco(t,2);
+  const punto=occupanteAttacco(t,6),destro=occupanteAttacco(t,4),sinistro=occupanteAttacco(t,5);
   const ids=[];
   if(disponibile(punto)&&disponibile(destro))ids.push('A','C');
-  if(disponibile(punto)&&disponibile(sinistro)&&disponibile(ala)&&latoTecnico(punto,ala))ids.push('B');
+  if(disponibile(punto)&&disponibile(sinistro))ids.push('B');
   if(sceltaBlocco(t))ids.push('P');
-  if(sceltaUscitaCentro(t))ids.push('U');
-  if(sceltaTaglioAla(t))ids.push('T');
-  return ordineLettura(t).filter(id=>ids.includes(id)).map(id=>CHIAMATE[id]);
+  for(const id of ['U','T','I','G','V'])if(sceltaSchema(t,id))ids.push(id);
+  return [...ordineLettura(t),'P'].filter(id=>ids.includes(id)).map(id=>CHIAMATE[id]);
+}
+// v1.65 «IL MOMENTO GIUSTO» (Ale: «se uno schema viene chiamato nel momento giusto ... le probabilità di fare gol aumentano»): la palla è
+// dove lo schema rende di più (a un esterno, Pos. 2 o 4, per U, T, I e G; in mano a chi apre per A, B e C; contro la zona per V) e la difesa non lo ha
+// appena visto. Il bottone ha il bordo oro; gli altri si possono chiamare lo stesso.
+export function momentoGiusto(t,id){
+  const h=ball.holder,emme=other(t).defPlay===3,largo=!!h&&[4,5].includes(postoAttacco(h))&&Math.abs(h.z)>=SPa.dalLato;
+  if(!h||h.team!==t||h.isGK||id==='P'||quanteVolte(t,id))return false;
+  if(id==='V')return emme||other(t).defPlay===1;
+  if(emme)return id==='T'&&!largo;
+  if(id==='A'||id==='B')return postoAttacco(h)===6;
+  if(id==='C')return postoAttacco(h)===4;
+  return largo;
 }
 // La zona invita prima a cercare il palo, il pressing il taglio incrociato.
-// È un ordine di lettura: corridoio e vantaggio restano verificati in campo.
-const ordineLettura=t=>other(t).defPlay===2?['A','B','C','P','U','T']:['C','A','P','B','T','U'];
-// Tre proposte a rotazione per possesso. Durante la scelta ogni posto conserva
+// È un ordine di lettura: corridoio e vantaggio restano verificati in campo. v1.65: contro la M per ora serve soprattutto «taglia e
+// torna» (la zona ha già un uomo su ogni linea di passaggio); contro pressing e uomo «taglia e torna» non libera nessuno e non si offre.
+const LETTURE={ 1:['V','C','T','A','I','G','B','U'], 3:['V','C','T','I','A','B','G','U'] },CONTRO_UOMO=['A','U','T','B','I','G','C'];
+const ordineLettura=t=>LETTURE[other(t).defPlay]||CONTRO_UOMO;
+// Tre proposte a rotazione per possesso (il blocco P resta sul quarto tasto: libera un uomo solo una volta su venti). Durante la scelta ogni posto conserva
 // il suo schema, tappabile solo finché il movimento è praticabile.
 export function chiamateInRotazione(t,possibili=opzioniChiamata(t)){
   if(!possibili.length){
@@ -74,7 +90,7 @@ export function etichettaChiamata(t){
   if(!tipo)return null;
   const breve=CHIAMATE[tipo].pillola||CHIAMATE[tipo].breve;
   if(tipo==='P')return c?`${breve} · prepara il blocco`:`${breve} · scegli chi riceve`;
-  if(!c)return `${breve} · in azione`;
+  if(!c)return `${breve} · ${ball.holder?.team===t&&liberatoDalloSchema(ball.holder)?'passa ora':'in azione'}`;
   if(ball.holder?.team===t&&Math.abs(goalX(t)-ball.holder.x)>E.attacco)return `Avanza · ${breve}`;
   if(ball.holder===c.p)return `${breve} · appoggia alla ${tipo==='A'?2:tipo==='B'?4:3}`;
   return `${breve} · servi la ${tipo==='C'?2:3}`;
