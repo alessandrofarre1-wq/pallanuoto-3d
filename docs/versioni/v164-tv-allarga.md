@@ -1,0 +1,8 @@
+# v1.64 — TV: si allarga al recupero, si stringe davanti alla porta
+Richiesta di Ale: «Sistema per favore l'inquadratura TV perché non segue l'azione (o la segue in ritardo)», con una foto della camera ancora sulla vecchia porta tre secondi dopo il recupero, e la soluzione: «allarga l'inquadratura e poi restringila per calcolare bene i tempi».
+Cosa cambia: appena una squadra recupera palla nella propria metà il quadro si apre su tutta la vasca, con le due porte e tutti i giocatori, e resta fermo. Quando la palla passa la metà campo si stringe e davanti alla porta è già fermo, nella stessa vista di prima. Succede una volta per attacco.
+Si riapre solo se la palla torna indietro fuori dal quadro. Su un lancio lungo aspetta che la palla abbia passato la metà campo. Tolto un secondo ammorbidimento che teneva la camera sempre in ritardo di un terzo di secondo.
+Misure sulla camera disegnata, 3 partite, telefono in orizzontale, v1.61 (quella della foto) → v1.63 → v1.64: la camera si muove dopo 5,4 → 0,8 → 0,3 s; la porta d’attacco è nel quadro dopo 6,2 → 1,5 → 1,0 s; velocità massima 8,5 → 7,4 → 8,1 m/s; attacco schierato con la camera ferma 74 → 96 → 92% del tempo.
+Limiti iPhone: 149.469 triangoli e 60 oggetti disegnati al massimo, come prima.
+Verifiche: lint, `visuali-partita` riscritta per la nuova regola e altre 27 prove collegate verdi in locale (comandi, mira, replay, highlights, tabellone, cambi, impianti, qualità). Aggiornate quattro immagini di riferimento, guardate una per una. La serie completa è nella CI della PR.
+Non fatto: a quadro largo i giocatori sono circa un quinto più piccoli. Se ad Ale sembrano troppo piccoli si può allargare un po’ meno. Il giudizio sulla sensazione spetta ad Ale sull’iPhone.

@@ -107,16 +107,24 @@ function includiControfallo(v,rimessa){
 // da tenere insieme porta, perimetro e ali fuori dai comandi. Solo una palla molto larga (angolo, rimessa, ala sul bordo) allarga un
 // poco il quadro. Fra una porta e l'altra (v1.62, Ale: «si sposta troppo in ritardo nella transizione […] L'obiettivo è seguire il gioco
 // in modo stabile») prima aspettava che la palla passasse di 2,5 m la metà campo, e chi ripartiva era già uscito dal quadro. Adesso
-// parte appena la nuova squadra ha davvero la palla: tiene la palla verso il bordo da cui si riparte e mostra l'acqua davanti. Va solo
-// nel verso dell'attacco, senza zoom e senza tornare indietro sui passaggi, e si ferma sull'inquadratura della porta.
+// parte appena la nuova squadra ha davvero la palla, va solo nel verso dell'attacco senza tornare indietro sui passaggi, e si ferma
+// sull'inquadratura della porta.
+// v1.64 (Ale: «non segue l'azione (o la segue in ritardo)», con la foto della camera ancora sulla vecchia porta 3 s dopo il recupero):
+// «allarga l'inquadratura e poi restringila per calcolare bene i tempi». Al recupero nella propria metà, dopo 0,12 s invece di 0,4, il quadro
+// si apre su tutta la vasca con le due porte e resta fermo; si stringe quando la palla passa la metà campo, così davanti alla porta è già
+// fermo e stretto. Il secondo ammorbidimento che render.js aggiungeva a questo calcolo (altri 0,33 s di ritardo) non c'è più. Misura:
+// strumenti/sonda-tv.mjs.
 export const TV_FERMA=Object.freeze({
   pitch:35.5, fov:36, centro:5.5,          // gradi, gradi, m da metà vasca verso la porta inquadrata
   lontano:-6.2, vicino:5.35,               // z delle ali che stanno fra tabellone e comandi (m)
-  dietro:0.6,                             // in transizione la palla sta a questa quota della mezza inquadratura, dalla parte da cui si riparte
-  conferma:0.4,                           // s di possesso prima di partire: una palla contesa non muove la camera
+  dietro:0.38,                            // in transizione la palla sta a questa quota della mezza inquadratura, dalla parte da cui si riparte
+  conferma:0.12,                          // s di possesso prima di partire: una palla contesa non muove la camera
   largo:7.4, rientro:5.8,                 // |z| a cui la palla molto larga allarga il quadro, e a cui torna quello normale (m)
   largoVicino:Object.freeze([-6.1,9.75]), largoLontano:Object.freeze([-9.8,5.4]),      // z tenute in vista in quei due casi
-  molla:2.0, mollaLarga:2.6,              // rapidità dello spostamento (1/s): circa un secondo e mezzo fra una porta e l'altra
+  ampio:Object.freeze([-7.4,10.4]), ampiezza:14,        // in transizione: z e mezza lunghezza tenute in vista (tutta la vasca con le due porte, m)
+  stringi:1.2, ristringi:3.5,             // m oltre la metà campo a cui si stringe; più avanti se nello stesso attacco la palla era già tornata indietro
+  riapri:0.84,                            // si riapre solo se la palla torna indietro oltre questa quota della mezza inquadratura stretta
+  molla:2.4, mollaLarga:2.6,              // rapidità dello spostamento e dello zoom (1/s): circa un secondo e mezzo
   alto:42                                 // pixel occupati in alto dal tabellone
 });
 // Distanza e punto guardato che portano le due ali esattamente ai margini utili: due equazioni lineari in (cz, d).
@@ -126,17 +134,17 @@ function misuraTV(r,aspect,altezza,alto,basso){
   const T=TV_FERMA,t=Math.tan(T.fov*RAD/2),sin=Math.sin(T.pitch*RAD),cos=Math.cos(T.pitch*RAD);
   const su=1-2*alto/altezza,giu=1-2*basso/altezza;
   const riga=(n,y,z)=>[sin-n*t*cos,-n*t,-n*t*(z*cos+y*sin)-y*cos+z*sin];
-  function quadro(lontano,vicino){
-    const [a1,b1,c1]=riga(su,1.35,lontano),[a2,b2,c2]=riga(giu,-.45,vicino),det=a1*b2-a2*b1;
+  function quadro(lontano,vicino,almeno=0,fondo=giu){
+    const [a1,b1,c1]=riga(su,1.35,lontano),[a2,b2,c2]=riga(fondo,-.45,vicino),det=a1*b2-a2*b1;
     let cz=(c1*b2-c2*b1)/det,d=(a1*c2-a2*c1)/det;
     // Schermi quasi quadrati: si arretra finché porta e metà vasca stanno insieme nel quadro.
-    const minimo=9.6/(t*aspect);
+    const minimo=Math.max(almeno,9.6/(t*aspect));
     if(d<minimo){ d=minimo; cz=(c2-b2*d)/a2; }
     return {cz,d};
   }
-  const base=quadro(T.lontano,T.vicino),mezza=base.d*t*aspect;
+  const base=quadro(T.lontano,T.vicino),mezza=base.d*t*aspect,ampio=quadro(...T.ampio,T.ampiezza/(t*aspect),-.93);
   // Senza comandi touch il quadro arriva quasi al fondo dello schermo: per vedere la palla sul bordo serve qualche decimetro in più.
-  return r.misuraTV={chiave,quadri:{0:base,1:quadro(T.largoVicino[0],T.largoVicino[1]+(giu<-.7?.8:0)),'-1':quadro(...T.largoLontano)},mezza,
+  return r.misuraTV={chiave,quadri:{0:base,1:quadro(T.largoVicino[0],T.largoVicino[1]+(giu<-.7?.8:0)),'-1':quadro(...T.largoLontano)},ampio,mezza,metri:t*aspect,
     centro:Math.max(T.centro,HL+1.1-mezza*.92)};
 }
 // Molla senza rimbalzo: parte da ferma e arriva da ferma, anche se la meta cambia a metà strada.
@@ -158,27 +166,37 @@ function larghezzaAzione(game,ball){
 function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
   if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.tv=null; return null; }
   const T=TV_FERMA,M=misuraTV(r,aspect,altezza,alto,basso),z=larghezzaAzione(game,ball);
-  if(nuova||!r.tv)r.tv={x:{x:0,v:0},z:{x:M.quadri[0].cz,v:0},d:{x:M.quadri[0].d,v:0},largo:0,verso:0,meta:0};
+  if(nuova||!r.tv)r.tv={x:{x:0,v:0},z:{x:M.ampio.cz,v:0},d:{x:M.ampio.d,v:0},largo:0,ampio:true,soglia:T.stringi,verso:0,meta:0};
   const S=r.tv,t=game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
   // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là. Su un passaggio conta dove arriva.
   const contro=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto:null;
   const x=contro?contro.x:passa&&ball.target?ball.target.x:ball.x;
   // Il verso cambia quando la palla è davvero della nuova squadra.
   const sua=!!t&&(!!contro||ball.holder?.team===t||passa)&&game.time-game.possT>=T.conferma;
-  if(t&&t.dir!==S.verso&&(nuova||sua)){ S.verso=t.dir; S.meta=S.x.x; }
+  // Quanto è avanti l'azione: su un lancio conta la più arretrata fra palla e arrivo, così non si stringe con la palla ancora in volo dietro.
+  const avanti=verso=>Math.min(verso*x,verso*ball.x);
+  if(t&&t.dir!==S.verso&&(nuova||sua)){ S.verso=t.dir; S.meta=S.x.x; S.soglia=T.stringi; S.ampio=avanti(t.dir)<T.stringi; }
+  // Una volta stretto resta stretto: si riapre solo se la palla torna indietro tanto da uscirne, e poi aspetta un vero attacco.
+  else if(S.verso&&t?.dir===S.verso){
+    if(S.ampio)S.ampio=!(sua&&avanti(S.verso)>=S.soglia);
+    else if(avanti(S.verso)<M.centro-T.riapri*M.mezza){ S.ampio=true; S.soglia=T.ristringi; }
+  }
+  const mezza=S.ampio?M.ampio.d*M.metri:M.mezza,centro=S.ampio?0:M.centro;      // largo: ferma a metà vasca, si vede tutto
   if(S.verso){
-    const voluta=limita(x+S.verso*T.dietro*M.mezza,-M.centro,M.centro);
-    S.meta=nuova?voluta:S.verso*Math.max(S.verso*S.meta,S.verso*voluta);
+    const voluta=limita(x+S.verso*T.dietro*mezza,-centro,centro);
+    S.meta=nuova?voluta:limita(S.verso*Math.max(S.verso*S.meta,S.verso*voluta),-centro,centro);
     if(nuova)S.x.x=voluta;
   }
   if(Math.abs(z)>T.largo)S.largo=Math.sign(z);
   else if(Math.abs(z)<T.rientro)S.largo=0;
   // La palla resta sempre nel quadro: conta solo per un lancio che attraversa la vasca più in fretta dello spostamento.
   const px=limita(ball.x,-HL-1.5,HL+1.5);      // una palla volata oltre il fondo non trascina la camera fuori dalla vasca
-  const margine=M.mezza*.86*(1-(ball.z-S.z.x)*Math.cos(T.pitch*RAD)/S.d.x),meta=limita(S.meta,px-margine,px+margine);
+  const margine=S.d.x*M.metri*.86*(1-(ball.z-S.z.x)*Math.cos(T.pitch*RAD)/S.d.x),meta=limita(S.meta,px-margine,px+margine);
   molla(S.x,meta,T.molla,dt);
   S.x.x=limita(S.x.x,px-margine*1.05,px+margine*1.05);
-  molla(S.z,M.quadri[S.largo].cz,T.mollaLarga,dt);molla(S.d,M.quadri[S.largo].d,T.mollaLarga,dt);
+  const quadro=S.ampio?M.ampio:M.quadri[S.largo];
+  if(nuova){ S.z.x=quadro.cz;S.d.x=quadro.d; }
+  molla(S.z,quadro.cz,T.mollaLarga,dt);molla(S.d,quadro.d,T.mollaLarga,dt);
   const cx=S.x.x,cz=S.z.x,d=S.d.x,sin=Math.sin(T.pitch*RAD),cos=Math.cos(T.pitch*RAD),q=r.quadro;
   q.fase='tv';q.fov=T.fov;
   q.look[0]=cx;q.look[1]=0;q.look[2]=cz;
