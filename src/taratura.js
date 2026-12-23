@@ -365,16 +365,25 @@ export const MARCATURA=Object.freeze({ reazione:0.3, lettura:0.4, verso:0.5, ava
 // Sonda strumenti/sonda-marcature.mjs, 8 partite, pressing, prima → dopo: fuori posto 18,3 → 14,2% del tempo; sotto 0,4 di energia
 // 26,2 → 19,1%; con l'uomo fermo 11,9 → 7,2%; con l'uomo che ha la palla 16,2 → 11,4%.
 export const POSIZIONE_DIFESA=Object.freeze({ angolo:0.5, reazione:0.3, taglio:1.6, entro:8, fiato:0.6, largo:0.7 });
-// ZONA A M (v1.61, zona-emme.js): «davanti» = metri davanti alla boa di chi marcava il 3; «dietro» = metri dietro la boa di chi la
-// marca, spostato verso il palo lontano dalla palla («incrocio», parte della mezza porta); «spola» = quota della strada fra il 2 (o il
-// 4) e il 3 con la palla al suo uomo, sul suo lato, al 3, sul lato opposto; «giu» = metri verso la porta con la palla al suo uomo, al
-// 3, altrove; «ala» = distanza dall'1 o dal 5, più «debole» con la palla dall'altra parte e fino a «palo» m in più se l'uomo è oltre
-// «vicina»-«lontana» m dalla porta; «basso» = mai più vicino di così alla porta; «boaFuori» e «fuori» = oltre questi metri la boa non è
-// al centro e il 3 è un tiratore da lontano; «entra» = m/s verso la porta oltre i quali si marca a uomo.
-// Chi attacca la M: il 3 non tira da oltre «fuori» finché restano più di «sirena» s, dà la palla ai lati, e negli ultimi «scarico» s
-// la palla non gli torna.
-export const ZONA_EMME=Object.freeze({ davanti:1.15, dietro:0.9, incrocio:0.7, spola:[0.1,0.3,0.5,0.55], giu:[1.1,1.2,1.7], basso:3.4,
-  ala:{stretto:1.4, debole:0.6, vicina:6.5, lontana:8.5, palo:1.8}, boaFuori:5, fuori:5.5, entra:0.8, sirena:1, scarico:7 });
+// ZONA A M (v1.61, zona-emme.js): «davanti» = metri davanti alla boa di chi marcava il 3; «dietro» = metri dietro la boa di chi la marca,
+// dritto fra lei e il portiere; con la palla oltre «spalla» m dal centro (2 e 4) verso il palo lontano («incrocio», parte della mezza
+// porta); «giro» = se è di fianco o davanti di più di «oltre» rad le gira intorno a «largo» m, «passo» rad per volta; «spola» = quota della
+// strada fra il 2 (o il 4) e il 3, sulla linea del passaggio, con la palla al suo uomo, all'ala del suo lato, al 3, sul lato opposto; «giu»
+// = metri verso la porta, solo con la palla al suo uomo (v1.62; prima 1,2 m con la palla al 3 e 1,7 m altrove); «ala» = distanza dall'1 o
+// dal 5, più «debole» con la palla dall'altra parte e fino a «palo» m in più se l'uomo è oltre «vicina»-«lontana» m dalla porta; «basso» =
+// mai più vicino di così alla porta; «boaFuori» e «fuori» = oltre questi metri la boa non è al centro e il 3 è un tiratore da lontano;
+// «entra» = m/s verso la porta oltre i quali si marca a uomo. «aggredisce» (v1.62) = con la palla al 3, su un'entrata, chi dei due in mezzo
+// è entro «raggio» m va a «davanti» m da lui e ci resta «tiene» s dopo. «catena» = chi accompagna un uomo che entra (o è a più di «lontano»
+// m dal suo posto) lo scarica al compagno entro «prende» m, dalla parte della porta («davanti»), se in due risparmiano almeno «guadagno» m;
+// «dietro» = quanto pesa essere superati; «boa» = quanto conta di più chi entra se lo prende chi raddoppia sulla boa; chi ha appena
+// scambiato tiene il nuovo uomo «tieni» s. Il computer passa alla M solo negli ultimi «finale» s dell'azione, con probabilità «voglia»
+// sommate: centroboa forte, chi lo marca non è un difensore di ruolo, chi lo marca ha due falli gravi (manuale mandato da Ale, v1.62;
+// Mondiali 2009: M 6-9% del tempo). Chi attacca la M: il 3 non tira da oltre «fuori» finché restano più di «sirena» s, dà la palla ai lati,
+// e negli ultimi «scarico» s la palla non gli torna.
+export const ZONA_EMME=Object.freeze({ davanti:1.15, dietro:0.9, incrocio:0.7, spalla:2.5, giro:{oltre:0.35, passo:0.9, largo:1.1},
+  spola:[0.1,0.35,0.5,0.5], giu:1.1, basso:3.4, ala:{stretto:1.4, debole:0.6, vicina:6.5, lontana:8.5, palo:1.8}, boaFuori:5, fuori:5.5, entra:0.8, sirena:1, scarico:7,
+  aggredisce:{raggio:4.5, davanti:0.95, tiene:0.6}, catena:{lontano:2, prende:2.4, davanti:0.35, dietro:1.5, guadagno:0.8, boa:2, tieni:1.2},
+  finale:12, voglia:{boaForte:0.3, nonDiRuolo:0.35, dueFalli:0.5} });
 // RADDOPPIO (tasto di Ale): uno solo, chi marca l'uomo meno pericoloso (lontano dalla porta e dalla palla, mai il centroboa) entro
 // «raggio» m da chi ha la palla; si mette tra la palla e la porta, «davanti» m dal portatore e «lato» m dalla parte opposta al suo
 // marcatore; dura al massimo «durata» s e finisce appena la palla cambia mano.

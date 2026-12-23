@@ -6,7 +6,7 @@ export const preferenzeCamera = { visuale:'tv' };
 export function creaRegiaPartita(){
   return {
     modo:null, tempo:-1, direzioneCasa:1, angolo:0, da:0, verso:0, corsa:0, durata:0,
-    latoTV:0, tv:null, misuraTV:null, centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
+    tv:null, misuraTV:null, centroX:0, zonaFrontale:0, distanza:0, apertura:1, velocitaApertura:0, tiroFino:-1, tiratoreX:0, tiratoreZ:0, latoTiro:1,
     quadro:{pos:[0,0,0],look:[0,0,0],fov:40,fase:''}
   };
 }
@@ -104,12 +104,16 @@ function includiControfallo(v,rimessa){
 // TV FERMA (v1.59, Ale: «La telecamera TV mi sta facendo venire il mal di mare. Si muove decisamente troppo. Secondo me deve avere una
 // vista sola nel momento in cui la squadra arriva davanti alla porta avversaria»). Prima posizione e zoom si ricalcolavano a ogni
 // fotogramma da palla, compagni, segnali dell'arbitro e comandi touch. Adesso le inquadrature sono due, una per porta: larghe abbastanza
-// da tenere insieme porta, perimetro e ali fuori dai comandi. La camera si sposta una volta sola, con calma, quando la palla passa
-// dall'altra parte, senza zoom. Solo una palla molto larga (angolo, rimessa, ala sul bordo) allarga un poco il quadro.
+// da tenere insieme porta, perimetro e ali fuori dai comandi. Solo una palla molto larga (angolo, rimessa, ala sul bordo) allarga un
+// poco il quadro. Fra una porta e l'altra (v1.62, Ale: «si sposta troppo in ritardo nella transizione […] L'obiettivo è seguire il gioco
+// in modo stabile») prima aspettava che la palla passasse di 2,5 m la metà campo, e chi ripartiva era già uscito dal quadro. Adesso
+// parte appena la nuova squadra ha davvero la palla: tiene la palla verso il bordo da cui si riparte e mostra l'acqua davanti. Va solo
+// nel verso dell'attacco, senza zoom e senza tornare indietro sui passaggi, e si ferma sull'inquadratura della porta.
 export const TV_FERMA=Object.freeze({
-  pitch:35.4, fov:36, centro:5.5,          // gradi, gradi, m da metà vasca verso la porta inquadrata
+  pitch:35.5, fov:36, centro:5.5,          // gradi, gradi, m da metà vasca verso la porta inquadrata
   lontano:-6.2, vicino:5.35,               // z delle ali che stanno fra tabellone e comandi (m)
-  cambio:2.5,                             // m oltre la metà vasca a cui il quadro passa alla porta dall'altra parte
+  dietro:0.6,                             // in transizione la palla sta a questa quota della mezza inquadratura, dalla parte da cui si riparte
+  conferma:0.4,                           // s di possesso prima di partire: una palla contesa non muove la camera
   largo:7.4, rientro:5.8,                 // |z| a cui la palla molto larga allarga il quadro, e a cui torna quello normale (m)
   largoVicino:Object.freeze([-6.1,9.75]), largoLontano:Object.freeze([-9.8,5.4]),      // z tenute in vista in quei due casi
   molla:2.0, mollaLarga:2.6,              // rapidità dello spostamento (1/s): circa un secondo e mezzo fra una porta e l'altra
@@ -152,20 +156,28 @@ function larghezzaAzione(game,ball){
   return z;
 }
 function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
-  if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.latoTV=0; r.tv=null; return null; }
+  if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.tv=null; return null; }
   const T=TV_FERMA,M=misuraTV(r,aspect,altezza,alto,basso),z=larghezzaAzione(game,ball);
-  if(nuova||!r.tv){ r.latoTV=0; r.tv={x:{x:0,v:0},z:{x:M.quadri[0].cz,v:0},d:{x:M.quadri[0].d,v:0},largo:0}; }
-  const S=r.tv,prima=!r.latoTV;
-  // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là.
-  const x=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto.x:ball.x;
-  if(Math.abs(x)>T.cambio)r.latoTV=Math.sign(x);
-  if(nuova&&prima)S.x.x=r.latoTV*M.centro;
+  if(nuova||!r.tv)r.tv={x:{x:0,v:0},z:{x:M.quadri[0].cz,v:0},d:{x:M.quadri[0].d,v:0},largo:0,verso:0,meta:0};
+  const S=r.tv,t=game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
+  // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là. Su un passaggio conta dove arriva.
+  const contro=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto:null;
+  const x=contro?contro.x:passa&&ball.target?ball.target.x:ball.x;
+  // Il verso cambia quando la palla è davvero della nuova squadra.
+  const sua=!!t&&(!!contro||ball.holder?.team===t||passa)&&game.time-game.possT>=T.conferma;
+  if(t&&t.dir!==S.verso&&(nuova||sua)){ S.verso=t.dir; S.meta=S.x.x; }
+  if(S.verso){
+    const voluta=limita(x+S.verso*T.dietro*M.mezza,-M.centro,M.centro);
+    S.meta=nuova?voluta:S.verso*Math.max(S.verso*S.meta,S.verso*voluta);
+    if(nuova)S.x.x=voluta;
+  }
   if(Math.abs(z)>T.largo)S.largo=Math.sign(z);
   else if(Math.abs(z)<T.rientro)S.largo=0;
   // La palla resta sempre nel quadro: conta solo per un lancio che attraversa la vasca più in fretta dello spostamento.
-  const margine=M.mezza*.86*(1-(ball.z-S.z.x)*Math.cos(T.pitch*RAD)/S.d.x),meta=limita(r.latoTV*M.centro,ball.x-margine,ball.x+margine);
+  const px=limita(ball.x,-HL-1.5,HL+1.5);      // una palla volata oltre il fondo non trascina la camera fuori dalla vasca
+  const margine=M.mezza*.86*(1-(ball.z-S.z.x)*Math.cos(T.pitch*RAD)/S.d.x),meta=limita(S.meta,px-margine,px+margine);
   molla(S.x,meta,T.molla,dt);
-  S.x.x=limita(S.x.x,ball.x-margine*1.05,ball.x+margine*1.05);
+  S.x.x=limita(S.x.x,px-margine*1.05,px+margine*1.05);
   molla(S.z,M.quadri[S.largo].cz,T.mollaLarga,dt);molla(S.d,M.quadri[S.largo].d,T.mollaLarga,dt);
   const cx=S.x.x,cz=S.z.x,d=S.d.x,sin=Math.sin(T.pitch*RAD),cos=Math.cos(T.pitch*RAD),q=r.quadro;
   q.fase='tv';q.fov=T.fov;

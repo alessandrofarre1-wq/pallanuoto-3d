@@ -1,0 +1,9 @@
+# v1.62 — Zona a M come nel disegno di Ale, TV che parte con il possesso
+Richieste di Ale: gli esterni della M «devono proprio stare in mezzo sulla linea del passaggio»; chi marca la boa «proprio dietro, cioè tra la boa e il portiere»; chi raddoppia davanti «deve sempre guardare la palla»; la TV «si sposta troppo in ritardo nella transizione». Più il [manuale](../riferimenti/criteri-difensivi-italiani.md) che ha mandato.
+Zona a M: chi marca 2 e 4 sta a metà della linea del passaggio con il 3. Chi entra si accompagna e si scarica al compagno più vicino, a catena, mentre il più vicino al 3 lo aggredisce. Chi marca la boa cambia spalla solo con la palla a 2 o 4. Il computer usa la M solo negli ultimi 12 s dell'azione.
+Misure della M, prima → dopo: esterni entro 0,6 m dalla linea 3 → 77% del tempo; marcatore dietro la boa (45°) con la palla al 3 77 → 94%; chi raddoppia guarda la palla 53 → 90%; gol per azione 19 → 24%.
+TV: parte appena la nuova squadra ha la palla, va solo in avanti, senza zoom, e si ferma sulla porta. Acqua davanti a chi riparte 11 → 17 m; arriva sulla porta con la palla a metà campo invece che 5 m dopo; in attacco schierato è ferma il 95% del tempo (prima 79%).
+Corretto un difetto trovato misurando: allo scatto iniziale la palla ferma a metà campo poteva partire a 358 m/s, circa una volta ogni otto inizi di tempo.
+Equilibrio in 8 partite: gol a squadra 14,4 (reale 13,3), espulsioni 10,9 (reale 11), superiorità trasformate 51% (reale 52%), 10 voci su 15 nella fascia reale come prima. Passaggi alla boa invariati (11,8%).
+Verifiche: in locale lint e circa 50 prove collegate verdi, con controlli nuovi in `difesa-posizione`, `visuali-partita` e `fisica-acqua`; la serie completa con le otto partite è nella CI della PR.
+Non fatto: come si attacca la zona a M (lo spiega Ale), il raddoppio breve in pressing del manuale. Una volta su circa 1.400 il 3 contrastato di continuo in pressing tiene ancora la palla più di 6 s.

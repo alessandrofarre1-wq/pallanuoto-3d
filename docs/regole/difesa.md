@@ -26,13 +26,24 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   pressing chi marca il centroboa resta fra lui e la palla.
 - Zona a M (v1.61, Ale; `zona-emme.js`, `ZONA_EMME`, stessa prova). «L'obiettivo della M è dare supporto al marcatore di boa quando la
   boa passa davanti.» I compiti seguono il posto dell'attaccante marcato:
-  chi marca il centroboa sta dietro, fra lui e la porta, spostato verso il palo lontano dalla palla (tiro incrociato);
+  chi marca il centroboa sta proprio dietro, fra lui e il portiere; cambia spalla, verso il palo lontano, solo con la palla al 2 o al 4
+  (oltre 2,5 m dal centro), per parare il tiro incrociato (v1.62, Ale il 23/12; prima bastava 1 m). Se si trova di fianco o davanti gli
+  gira intorno largo e deciso (`giro`): dietro entro 45° il 94% del tempo con la palla al 3 (prima 77%);
   chi marca il 3 arretra a 1,15 m davanti al centroboa, sulla linea del passaggio, anche quando il 3 ha la palla: il 3 è l'uomo
-  lasciato e ci si torna solo se entra oltre i 5,5 m;
-  chi marca il 2 e il 4 sta in mezzo, fra il suo uomo e il 3, e fa la spola: chiude il suo uomo quando ha la palla (10% della strada),
-  30% con la palla sull'ala del suo lato, metà strada con la palla al 3 o dall'altra parte;
+  lasciato e ci si torna solo se entra oltre i 5,5 m. Dalla v1.62 guarda sempre la palla, anche mentre si sposta (`guardaPalla`): Ale,
+  «deve sempre guardare la palla in modo da intercettare l'eventuale passaggio alla boa»;
+  chi marca il 2 e il 4 sta in mezzo fra il suo uomo e il 3, proprio sulla linea del passaggio (v1.62, disegno di Ale del 23/12: «devono
+  proprio stare in mezzo sulla linea del passaggio»), e fa la spola: a metà strada con la palla al 3 o dall'altra parte, al 35% con la
+  palla sull'ala del suo lato; quando la palla arriva al suo uomo gli va incontro, fra lui e la porta (1,1 m), e gli copre il tiro;
   chi marca l'1 e il 5 sta stretto (1,4 m, 2 m con la palla dall'altra parte) e scende sul palo se il suo uomo è lontano dalla porta.
-  Chi taglia o porta palla verso la porta si marca a uomo finché non si ferma. Con il raddoppio al suo posto il centroboa non è
+  Chi taglia o porta palla verso la porta si marca a uomo finché non si ferma. Dalla v1.62 (figura mandata da Ale il 23/12, manuale di
+  difesa a zona) l'uomo che entra si accompagna e si scarica al compagno più vicino, a catena (`scaricaEmme`): lo scambio parte se in due
+  si risparmiano almeno 0,8 m, chi riceve è dalla parte della porta ed entro 2,4 m; una consegna alla volta, poi 1,2 s con il nuovo
+  uomo. Con la palla al 3, durante un'entrata, il più vicino dei due che stanno in mezzo lo aggredisce a 0,95 m sulla linea verso chi
+  entra (`aggressore`) e torna in mezzo 0,6 s dopo la fine. Mai il giocatore comandato da Ale. L'uomo che entra verticale può essere
+  preso da chi raddoppia sulla boa, anche con la palla al 3 (figura 11a del manuale). Il computer passa alla M solo negli ultimi 12 s
+  dell'azione, una volta per possesso, più volentieri se chi marca la boa non è un difensore di ruolo o ha due falli gravi, o se la boa
+  è forte (`vogliaEmme` in `ia.js`): 7% del tempo, ai Mondiali 2009 fra 6 e 9%. Con il raddoppio al suo posto il centroboa non è
   servibile (`leggiCentro`). Niente altro aiuto automatico finché nessuno è superato. A palla riconquistata si riparte subito (era già
   così). Prima della v1.61 la M era «due linee»: il marcatore del centroboa stava davanti e 2 e 4 non andavano mai in mezzo.
 - Raddoppio (v1.30, Ale: «i raddoppi non funzionano bene ... entrambi i giocatori che marcano 1 e 2 si mettono a rincorrere 1, tra

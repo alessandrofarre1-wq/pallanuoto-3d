@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.62](docs/versioni/v162-linea-emme.md) nella zona a M chi marca 2 e 4 sta a metà della linea del passaggio con il 3, come nel disegno di Ale; con la palla al suo uomo gli va incontro. Chi entra si accompagna e si scarica al compagno più vicino, a catena, mentre il più vicino al 3 lo aggredisce. Chi marca il centroboa sta proprio dietro di lui e cambia spalla solo con la palla a 2 o 4; chi raddoppia davanti guarda sempre la palla. Il computer usa la M solo negli ultimi 12 s dell’azione. Il 3 del computer non tira nemmeno da bloccato (`scaricaEmme`, `aggressore` in `zona-emme.js`, `vogliaEmme` in `ia.js`, `npm run difesa-posizione`). La TV non aspetta più la metà campo: parte appena la nuova squadra ha la palla, va solo in avanti e si ferma sulla porta (`TV_FERMA`). Corretta la palla che allo scatto iniziale, circa una volta su otto, schizzava via da metà campo (`palla.js`, `SALTO`).
+
 Nella [v1.61](docs/versioni/v161-difesa.md) chi difende a uomo o in pressing torna sempre fra il suo uomo e la porta: se è fuori posto nuota invece di scivolare, da stanco si tiene più largo; solo chi marca il centroboa anticipa. La zona a M ha i cinque compiti di Ale: il centroboa coperto dietro (tiro incrociato) e davanti da chi marcava il 3, chi marca 2 e 4 in mezzo a fare la spola, 1 e 5 stretti o sul palo. Contro la M il computer non tira con il 3 (`zona-emme.js`, `POSIZIONE_DIFESA`, `ZONA_EMME`, `npm run difesa-posizione`).
 
 Nella [v1.60](docs/versioni/v160-portiere.md) il portiere è «quasi un gatto»: posto secondo la palla (0,40-1,15 m dalla linea, prima sempre 0,7), vicino ai pali si muove di gambe in verticale e rivolto alla palla, esce man mano che l’attaccante si avvicina e non torna indietro con il tiro in volo, si tuffa dalla parte della palla anche quando legge male (tardi e corto). Aspetta a mani basse: alza le braccia solo se abbocca a una finta, e lì si apre il tiro sotto il braccio. In ripartenza chi porta palla aggira il difensore dal lato senza compagni (`PORTIERE_FELINO`, `portiere-movimento.js`, `parata-portiere.js`, `npm run portiere-felino`).
@@ -107,7 +109,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Regole in vigore (sintesi; testo completo nel file indicato)
 ### Piattaforma e interfaccia (`docs/regole/interfaccia.md`, `docs/regole/app.md`)
 - Browser, 3D solo Cartoon, contro il computer, stile simulazione. Partita solo in orizzontale («Ruota il dispositivo», gioco
-  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale, ferma davanti alla porta dalla v1.59), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
+  fermo), menu anche in verticale; margini sicuri per notch e Safari. Visuali TV (iniziale, ferma davanti alla porta dalla v1.59, parte con il possesso dalla v1.62), Arena, Dietro la porta e Regia dinamica. Rigore da dietro il tiratore, partita a 1,1, tiro e finte a 1,3 (v1.57, `ritmo.js`).
 - HUD: tabellone ed espulsi in alto a sinistra; giocatore, schemi e cambi a destra; energia «#N Cognome» del selezionato sempre
   visibile; CAMBI in basso al centro solo con un consiglio urgente (44 px); notifiche ai margini (`cronaca.js`); colori fissi:
   oro = tu e azioni richieste, rosso = sanzioni, ciano = servizio. Controfallo come il fallo, con motivo e «palla XXX»; pallone nel tabellone accanto a chi ha la palla (v1.58). Testi essenziali, una riga per voce, dettagli nel riquadro «i»,
@@ -165,7 +167,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   vicini vanno sulla respinta, presa in volo anche dall'attacco, seconda conclusione subito, tap-in entro 2,2 m (`RESPINTA`).
 ### Difesa (`docs/regole/difesa.md`)
 - Consegne a coppie e un solo aiuto di squadra (`difesa-coordinata.js`), mai sul giocatore comandato da Ale; marcature da `MARK`;
-  pressing, zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`); chi è fuori posto nuota fra l'uomo e la porta
+  pressing, zona; M con i cinque compiti di Ale (v1.61, `ZONA_EMME`), 2 e 4 marcati sulla linea del passaggio, scarico a catena, marcatore proprio dietro la boa (v1.62); chi è fuori posto nuota fra l'uomo e la porta
   (`POSIZIONE_DIFESA`); cambio volante avversario coperto; muro con il braccio dalla parte del palo coperto. Centroboa davanti:
   tasto a comparsa per Zona a M o Rientro (scelta nella scheda Tattica) fino al cambio di palla (`emergenza-boa.js`).
   Falso centro: scambio o aiuto (`FALSO_CENTRO`); due in meno: quadrato o triangolo. v1.30: su chi porta palla verso la porta si

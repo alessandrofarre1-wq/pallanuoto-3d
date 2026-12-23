@@ -19,7 +19,7 @@ import { paloCoperto } from './muro.js';
 import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -1282,6 +1282,14 @@ export function passaAZona(t,quale,annuncia){
   t.defPlay=quale; t.lasciato=chiLasciare(t);
   if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
 }
+// Quanto il computer vuole la zona a M (v1.62, manuale mandato da Ale il 23/12: «quando chi marca il centroboa non è un difensore di ruolo,
+// oppure se è già gravato di due falli, oppure quando si preferisce il rischio di subire un tiro alla possibilità di subire
+// un'espulsione»; «quasi sempre ed esclusivamente sul finire dell'azione di attacco»). Il terzo caso qui è un centroboa forte.
+export function vogliaEmme(t,boa){
+  if(!boa||boa.excluded) return 0;
+  const m=t.players.find(d=>!d.isGK&&!d.excluded&&!d.uscendo&&uomoDi(d)===boa),V=ZONA_EMME.voglia;
+  return Math.min(1,((boa.s.frz+boa.s.pot)/2>74?V.boaForte:0)+(m?.scheda&&m.scheda.ruolo!==6?V.nonDiRuolo:0)+(m?.pf>=2?V.dueFalli:0));
+}
 // il computer, mentre difende: pressing all'inizio, zona nella seconda parte dell'azione se il centroboa sta vincendo il duello
 // (o comunque, a volte, negli ultimi secondi, per togliere riferimenti)
 export function aggiornaDifesa(t,dt){
@@ -1293,14 +1301,14 @@ export function aggiornaDifesa(t,dt){
     if((t.defPlay===1||t.defPlay===3)&&(!t.lasciato||game.time>(t.lasciatoT||0))){t.lasciato=chiLasciare(t);t.lasciatoT=game.time+0.8;}
     return;
   }
-  if(t.human||game.possTeam!==other(t)||t.defPlay!==2||game.shot>22||inRientro(t)||manDown(t)) return;
+  if(t.human||game.possTeam!==other(t)||t.defPlay!==2&&t.defPlay!==1||game.shot>22||inRientro(t)||manDown(t)) return;
+  // La M si decide una volta sola, sul finire dell'azione: dalla zona, o al posto della zona
+  const finale=game.shot<=ZONA_EMME.finale&&t.emmeT!==game.possT,emme=()=>{t.emmeT=game.possT;return rnd()<vogliaEmme(t,boa);};
+  if(t.defPlay===1){ if(finale&&emme()) passaAZona(t,3,true); return; }
   const inDifficolta=fight.active&&fight.def&&fight.def.team===t&&fight.v>0.2;
   // Mondiali 2009 (Lupo et al. 2012): pressing 40-60% del tempo, zone 30-65%, zona a M 6-9%: la zona arriva spesso nella seconda
-  // parte dell'azione; la zona a M solo contro un centroboa forte
-  if(inDifficolta||rnd()<dt*0.7){
-    const forte=!boa.excluded&&(boa.s.frz+boa.s.pot)/2>74;
-    passaAZona(t,forte&&rnd()<0.3?3:1,true);
-  }
+  // parte dell'azione, la zona a M solo alla fine (vogliaEmme)
+  if(inDifficolta||rnd()<dt*0.7) passaAZona(t,finale&&emme()?3:1,true);
 }
 // finte personali (v0.55, finte.js): il ritmo tra una finta e l'altra e il seguito dipendono dallo stile del giocatore
 function contestoFintaAlCentro(p,boa){
@@ -1586,7 +1594,7 @@ function sbloccaPortatore(p,dt,dGoal,piano,slot){
   if(s.libero) return false;      // c'è un passaggio sicuro: decide la circolazione
   p.target={x:s.tx,z:s.tz,sprint:false};
   if(ball.holdTime<S.forza||p.act) return false;
-  if(dGoal<S.tiro&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,0,t,0.6)){ p.motivoTiro='sblocco'; aiShoot(p,0.6+rnd()*0.3,false); return true; }
+  if(dGoal<S.tiro&&!treNonTira(p)&&!(p.pressatoUntil>game.time)&&laneClear(p,gx,0,t,0.6)){ p.motivoTiro='sblocco'; aiShoot(p,0.6+rnd()*0.3,false); return true; }
   return scaricoSottoPressione(p);
 }
 function scaricoSottoPressione(p){
@@ -1690,8 +1698,8 @@ export function aiCarrier(p,dt){
   // carico e ha atteso FINTA_RITMO.attesa (tiri.js, p.fintaPronto); la pausa personale della finta intanto scorre
   if(game.time<(p.fintaPronto||0)){ p.decideT-=dt; return; }
   if(p.fakeCount>0&&!p.act?.combo&&giocaDopoFinta(p))return;
-  if(alzaETira(p,dGoal)) return;
   const treControEmme=treNonTira(p);      // v1.61: contro la M il 3 fa girare la palla e non tira da fuori
+  if(!treControEmme&&alzaETira(p,dGoal)) return;
   if(!manUp(t)&&centroAttacco(t)===p&&boaFrontePorta(p)&&!tiroLiberoVietato(p)){
     if(ball.holdTime>=.12&&!(p.pressatoUntil>game.time)){
       p.motivoTiro='boa fronte porta';aiShoot(p,.75,false);
