@@ -115,4 +115,20 @@ for(const dir of [1,-1]){
   assert.ok(G.state==='play'&&f<60*4,`si riprende a giocare (${(f/60).toFixed(1)} s)`);
   assert.ok(allPlayers.every(p=>Number.isFinite(p.x+p.z))&&G.possTeam===dif);casi++;
 }
+// v1.76: palla già raccolta un po' avanti al punto del fallo, con un avversario e un compagno in fila sulla strada (posizioni di una partita
+// vera, trovate dalla prova dei cambi): chi batte non riusciva a tornare indietro e il gioco restava fermo per sempre.
+const FILA={A:[[-11.63,-.92],[-8.333,2.828],[-11.087,1.055],[-9.441,-.743],[-8.781,-1.201],[-8.99,-5.311],[-9.487,.948]],B:[[11.35,-.29],[-8.506,.787],[-7.765,-1.035],[-7.285,2.642],[-8.024,-5.153],[-10.282,1.036],[-8.329,-.541]]};
+for(const dir of [1,-1])for(const indietro of [.205,1.2,2]){
+  const {att,dif}=scena(-dir,3);      // qui batte chi difende: la sua porta è quella vicina
+  FILA.A.forEach(([x,z],i)=>Object.assign(dif.players[i],{x:x*dir,z}));FILA.B.forEach(([x,z],i)=>Object.assign(att.players[i],{x:x*dir,z}));
+  // l'avversario sulla strada marca proprio il compagno che sta dietro: torna sempre lì, spalla contro spalla con chi batte
+  const dietroLui=dif.players[2],suo=uomoDi(att.players[5]);if(suo!==dietroLui)[suo.x,suo.z,dietroLui.x,dietroLui.z]=[dietroLui.x,dietroLui.z,suo.x,suo.z];
+  restituisciSuControfallo(att.players[5],dif.players[6]);const r=G.rimessaLaterale;
+  Object.assign(r,{fase:'recupera',attesa:1.5,raccolta:true,punto:{x:(-9.487-indietro)*dir,z:1.029},battitore:dif.players[6],raccoglitore:dif.players[5],lanciatore:dif.players[5]});
+  Object.assign(B,{state:'dead',holder:null,x:-9.634*dir,z:1.124,y:.15,vx:0,vy:0,vz:0,inUscita:false});
+  let f=0;while(G.state==='stop'&&f++<60*20)update(dt);
+  assert.ok(G.state==='play'&&f<60*6.5,`palla raccolta avanti di ${indietro} m: si riprende a giocare (${(f/60).toFixed(1)} s)`);
+  const b=B.holder;assert.ok(b===dif.players[6]&&(b.x-r.punto.x)*dir<.75,`batte vicino al punto del fallo (${((b.x-r.punto.x)*dir).toFixed(2)} m)`);
+  console.log(`  strada chiusa, ${indietro} m: riprende in ${(f/60).toFixed(1)} s, a ${((b.x-r.punto.x)*dir).toFixed(2)} m`);casi++;
+}
 console.log(`manuale-boa v1.73: ${casi} casi, tutto a posto`);
