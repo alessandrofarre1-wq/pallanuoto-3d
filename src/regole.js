@@ -640,13 +640,16 @@ function probabileGol(d,c){
 //  1-2 pressioni = DISTURBO: il difensore finge di entrare; l'attaccante sotto pressione non può tirare per circa un secondo e si
 //      gira a proteggere la palla (di spalle al difensore); resta una piccola probabilità di rubarla (contrasto pulito);
 //  3 pressioni in 1,5 s = il difensore INSISTE e commette fallo (con il rischio di espulsione o rigore del fallo voluto).
-export const CONTRASTO={ finestra:1.5, fallo:3, pressione:1.1 };
+// v1.77 (respiro): la pressione resta continua se fra un contrasto e il successivo passa al massimo «respiro» s dalla fine dell'effetto. Chi
+// contrastava ogni 1,2 s lasciava un decimo di vuoto e il conto ripartiva sempre: un'ala chiusa teneva palla fino a 6,5 s senza prendersi
+// il fallo (SBLOCCO.fallo).
+export const CONTRASTO={ finestra:1.5, fallo:3, pressione:1.1, respiro:0.25 };
 export function contrasto(d,c){
   if(d.excluded||game.time<d.stunUntil) return false;
   d.colpi=(d.colpi||[]).filter(t=>game.time-t<CONTRASTO.finestra); d.colpi.push(game.time);
   d.fintaC=game.time+0.35;                                     // la mano parte verso la palla (solo disegno)
   if(d.colpi.length>=CONTRASTO.fallo){ d.colpi=[]; d.tackleCD=0; return tackle(d,c,{fallo:true}); }
-  if(c.pressatoDa!==d||!(c.pressatoUntil>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
+  if(c.pressatoDa!==d||!(c.pressatoUntil+CONTRASTO.respiro>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
   c.pressatoUntil=game.time+CONTRASTO.pressione; c.pressatoDa=d;
   return provaFianco(d,c)??tackle(d,c,{soloRuba:true});      // v1.76: chi nuota a fianco cerca la palla con il braccio teso
 }

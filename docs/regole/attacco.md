@@ -29,6 +29,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
   palo tira dopo 0,2 s, anche con il marcatore vicino, prima degli schemi; non se è contrastato, con il tiro libero dentro i 6 m, in
   superiorità o nell'1 contro 0. Prova `npm run attacco-parita`, sonda `strumenti/sonda-decisioni-attacco.mjs`.
+  v1.77: chi contrasta di continuo anche se fra un tocco e l’altro resta un attimo di vuoto non azzera più il conto (`CONTRASTO.respiro` 0,25 s in `regole.js`): un’ala chiusa teneva la palla fino a 6,5 s, ora si prende il fallo dopo 1,5.
 - Sulla respinta e tap-in v1.34 (Ale, 18/12: «Portiere: seconda parata e uscite. Tiri nuovi: tap-in»; `RESPINTA`, `vaSullaRespinta`
   e `sullaRespinta` in `ia.js`, presa in volo in `fisica.js`, `o.tapIn` in `doShoot`). Sul tiro i due attaccanti più vicini alla porta
   entro 4,5 m (non chi tira, non il giocatore di Ale) vanno davanti alla porta a 1,6 m dalla linea, dal loro lato, finché la palla
