@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.77.0",
+  "version": "1.78.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -193,6 +193,7 @@
     "manuale-zone": "node tests/zone-v175.mjs",
     "manuale-fianco": "node tests/palla-a-fianco-v176.mjs",
     "gara-nuova": "node tests/gara-nuova-v176.mjs",
+    "cambi": "node tests/cambi-v178.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "attacco-v177": "node tests/attacco-v177.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",

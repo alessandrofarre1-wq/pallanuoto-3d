@@ -1,3 +1,7 @@
+## v1.78 — La schermata dei cambi era un elenco con un tasto per ogni cambio
+
+«Cambi e panchina» mostrava due elenchi con numeri, ruoli, valutazioni e statistiche di tutti e un consiglio alla volta («Nessun altro cambio consigliato.» alla fine). Ora si chiama «Cambi»: vasca con i visi, un tasto per tutti i consigli che poi diventa «Riprendi». `npm run sezione5` aspettava la vecchia frase: ora controlla la riga dei cambi pronti e il tasto Riprendi. In partita non cambia nulla: il tasto CAMBI fa sempre solo il cambio consigliato.
+
 ## v1.77 — Il tiratore girava via, il portiere restava con il braccio fermo, dopo uno schema si riattraversava l’area
 
 Dopo il tiro le spalle erano ferme dalla v1.49, ma il corpo intero partiva subito verso il compito successivo: 17 tiri su 26 finivano girati di oltre 25° entro un secondo. Ora chi ha tirato resta verso la porta per 0,85 s, si sposta solo di gambe e poi gira piano (`DOPO_TIRO`).

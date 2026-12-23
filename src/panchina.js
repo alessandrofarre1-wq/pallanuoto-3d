@@ -256,7 +256,7 @@ export function aggiornaPanchina(dt, liberi = false) {
 // dove deve andare chi sta uscendo (al posto del suo compito in campo)
 export function obiettivoUscita(p) { const Z = zonaCambi(p.team); return { x: Z.x, z: Z.z, sprint: true }; }
 
-// ---------- consigli per il giocatore (barra dei cambi e schermata Cambi e panchina) ----------
+// ---------- consigli per il giocatore (barra dei cambi e schermata Cambi) ----------
 // Tre motivi, con il più urgente per primo: è stanco; in panchina c'è chi adesso renderebbe di più (valutazione pesata
 // sulla stamina); sta giocando una partita storta (tanti tiri senza gol) o ha 2 falli gravi e rischia di uscire per sempre.
 export const RUOLI_BREVI = ['Portiere', 'Centroboa', 'Ala dx', 'Ala sx', 'Mezzo dx', 'Mezzo sx', 'Punto'];
@@ -291,5 +291,20 @@ export function consigli(t, max = 3) {
   cand.sort((a, b) => b.peso - a.peso);
   const out = [], prese = new Set();
   for (const c of cand) { let g = c.g; if (prese.has(g)) { g = migliorRiserva(t, c.p, new Set([...usate, ...prese])); if (!g) continue; } prese.add(g); out.push({ ...c, g }); if (out.length >= max) break; }
+  return out;
+}
+// v1.78 (Ale: «schiaccio cambia finché non c'è più nessuno da cambiare»): tutti i cambi consigliati in una volta sola. Ogni cambio scelto
+// libera o occupa una riserva, quindi si ripete finché ne resta qualcuno. Chi «rende di più» senza che nessuno sia stanco o a rischio entra
+// solo nel suo tipo di posto (ala con ala, mezzo con mezzo, centroboa e punto): un centroboa non finisce all'ala per pochi punti.
+const tipoPosto = r => r === 1 || r === 6 ? 'c' : r === 2 || r === 3 ? 'a' : 'm';
+export function cambiConsigliati(t) {
+  const vera = t.coda, out = [];
+  try {
+    t.coda = [...(vera || [])];
+    for (let giro = 0; giro < 6; giro++) {
+      const nuovi = consigli(t, 6).filter(c => c.urgente || tipoPosto(c.p.scheda.ruolo) === tipoPosto(c.g.ruolo)); if (!nuovi.length) break;
+      for (const c of nuovi) { out.push(c); t.coda.push({ esce: c.p, entra: c.g }); }
+    }
+  } finally { t.coda = vera; }
   return out;
 }
