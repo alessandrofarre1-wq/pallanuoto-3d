@@ -419,9 +419,16 @@
     <div id="final"></div>
     <div class="h-azioni">
       <button type="button" class="m-cta" id="rigioca"><span class="m-play"></span><span><b>Rigioca</b><small>Stesse squadre</small></span><i>›</i></button>
+      <button type="button" class="m-voce" data-va="pagelle"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span><b>Pagelle</b><small>I voti delle due squadre</small></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="squadre"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambia squadre</b></span><i>›</i></button>
       <button type="button" class="azione-secondaria" data-home>Torna alla home</button>
     </div>
+  </section>
+
+  <!-- PAGELLE (v1.67, dalla fine della partita) -->
+  <section class="vista" id="vPagelle">
+    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Pagelle</h2></header>
+    <div class="contenuto-torneo" id="pagelleBox"></div>
   </section>
 
   <section class="vista" id="vCerimonia" aria-label="Premiazione">

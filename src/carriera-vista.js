@@ -5,9 +5,8 @@ import { $ } from './hud.js';
 import { bandiera } from './dati/bandiere.js';
 import { CHIAVE, RUOLI, STAT_NOMI, aggiungiAtleta, convocati, listaPartita, liste, rosa, squadra, squadre, togliAtleta, tutti } from './dati/rose.js';
 import { formazioni } from './giocatori.js';
-import { stat } from './statistiche.js';
+import { prestazioneDi } from './pagelle.js';
 import { teams } from './stato.js';
-import { PERIOD_LEN } from './costanti.js';
 import { COMPETIZIONI, nomeFase } from './tornei.js';
 import { CARRIERA, CLUB_CARRIERA, classificaA1, convertiCarriera, creaCarriera, esitiCompetizioni, gareStagione, nuovaStagione, progressoObiettivo, prossimaPartita,
   registraGara, schedaAtleta, simulaGara, stagioneTesto, totaliStagione, valutazione } from './carriera.js';
@@ -171,9 +170,7 @@ export function annullaGaraCarriera(){
 export function chiudiGaraCarriera(rigori=null){
   const c=carriera, m=gara; if(!c||!m) return null;
   const t=teams[0], g=t.rosa.find(x=>x.id===c.atleta.id), inCasa=m.casa===t.codice;
-  const minuti=g?.minuti||0, intera=4*PERIOD_LEN/60;
-  const portiere=c.atleta.ruolo===0&&minuti>=intera/2;
-  const prestazione={ gol:g?.gol||0, tiri:g?.tiriP||0, falli:g?.pf||0, minuti, parate:portiere?stat.squadre[0].parate:0, subiti:portiere?teams[1].score:0 };
+  const prestazione=g?prestazioneDi(t,g):null;      // il tabellino personale, lo stesso delle pagelle (v1.67)
   const r=registraGara(c,{ tipo:m.tipo, id:m.id },{ golCasa:inCasa?t.score:teams[1].score, golOspite:inCasa?teams[1].score:t.score,
     ...(rigori?{ rigoriCasa:rigori.gol[inCasa?0:1], rigoriOspite:rigori.gol[inCasa?1:0] }:{}), prestazione });
   annullaGaraCarriera(); salvaCarriera();

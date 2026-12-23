@@ -95,7 +95,7 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
   if (serie) u.el.dataset.serie = 'highlights'; else delete u.el.dataset.serie;
   u.el.setAttribute('aria-label', gol ? 'Gol' : serie ? 'Highlights' : 'Replay del gol');
   u.salta.setAttribute('aria-label', serie ? 'Salta gli highlights' : 'Salta il replay');
-  u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : serie ? 'HIGHLIGHTS' : 'REPLAY';
+  u.Badge.textContent = gol ? (BADGE_GOL[info.contestoGol] || 'GOL') : serie ? info.badge || 'HIGHLIGHTS' : 'REPLAY';
   ripresa = ''; u.Ripresa.textContent = '';
   // Le due tacche storiche rimangono per le tre angolature; una quarta
   // immagine (la panchina) compare solo per il gol che l'ha fatta reagire.

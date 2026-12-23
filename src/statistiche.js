@@ -12,7 +12,15 @@ const nuova=()=>({ azioni:{parita:nuovaAz(),controfuga:nuovaAz(),superiorita:nuo
 export const stat={ squadre:[nuova(),nuova()] };
 const diarioGol=()=>({ultimo:[null,null],ritardo:[0,0],giocato:0,completo:true});
 let golPartita=diarioGol();
-export function azzeraStatistiche(){ stat.squadre=[nuova(),nuova()]; golPartita=diarioGol(); azione=null; ultimaChiusa=null; }
+export function azzeraStatistiche(){ stat.squadre=[nuova(),nuova()]; golPartita=diarioGol(); azione=null; ultimaChiusa=null; ultimoAssist=null; }
+// TABELLINO DI OGNI GIOCATORE (v1.67, pagelle.js): sulla scheda dell'atleta, così segue la persona anche nei cambi. Voci: assist, recuperi
+// (palle rubate e intercettate), muri, conquistate (espulsioni e rigori guadagnati), perse, falliAttacco, parate, subiti. Gol, tiri e
+// falli gravi c'erano già. La serie finale di rigori non conta. Solo osservazione.
+const inSerie=()=>!!game.rigoriFinali&&!game.rigoriFinali.terminati;
+export function segna(p,voce){ const g=p?.scheda; if(!g||inSerie()) return; const tab=g.tab||(g.tab={}); tab[voce]=(tab[voce]||0)+1; }
+// Assist: l'ultimo passaggio, se chi tira lo ha ricevuto da non più di tanti secondi
+const ASSIST=3;
+let ultimoAssist=null;      // { tiratore, compagno }
 const di=t=>stat.squadre[t.idx];
 
 // quanti difensori (portiere escluso) sono più vicini alla porta di chi ha la palla, o gli stanno addosso
@@ -43,7 +51,8 @@ export function tipoDiTiro(p,ball){
   return 'perimetro';
 }
 // in più: tiri da oltre 8 metri, tiri senza nessun difensore tra chi tira e la porta (rigori esclusi)
-export function registraTiro(p,tipo){ const s=di(p.team); s.tiri++; tiroChiude(); if(p.scheda) p.scheda.tiriP=(p.scheda.tiriP||0)+1;      // tiri del giocatore in questa partita (consigli dei cambi)
+export function registraTiro(p,tipo){ const s=di(p.team); s.tiri++; tiroChiude(); if(p.scheda&&!inSerie()) p.scheda.tiriP=(p.scheda.tiriP||0)+1;      // tiri del giocatore in questa partita (consigli dei cambi, pagelle)
+  { const da=p.assistDa; ultimoAssist=tipo!=='rigore'&&p.ricevutoPassaggio&&game.time-(p.ricevutoT??-99)<=ASSIST&&da&&da!==p&&da.team===p.team?{tiratore:p,compagno:da.scheda}:null; }
   const dPorta=Math.hypot(p.team.dir*12.5-p.x,p.z); ball.distTiro=dPorta; if(dPorta>8) s.tiriLontani++;
   if(tipo!=='rigore'&&difensoriDavanti(p)===0) s.tiriSoli++; s.tiriTipo[tipo]++; s.etaPossesso+=game.time-(game.possT||0); const g=p.act?p.act.kind:'altro'; s.gesti[g]=(s.gesti[g]||0)+1; }
 // Chiamata una volta per rete con il tabellone e le statistiche già aggiornati.
@@ -75,6 +84,9 @@ function leggiStoriaGol(t){
 }
 export function registraGol(t,ball){
   const s=di(t); s.gol++; s.inPorta++; golDaTiro(t);
+  segna(other(t).players.find(p=>p.isGK),'subiti');
+  if(ultimoAssist&&ultimoAssist.tiratore===ball.shooter) segna({scheda:ultimoAssist.compagno},'assist');
+  ultimoAssist=null;
   if(ball.shooter&&ball.shooter.team===t){ if(ball.distTiro>8) s.golLontani++; s.passaggiGol+=game.passaggi||0; if((game.passaggi||0)>=2||(game.cambiLato||0)>=1) s.golCostruiti++; }
   const tipo=ball.shooter&&ball.shooter.team===t&&ball.tipoTiro ? ball.tipoTiro : 'perimetro';
   s.golTipo[tipo]++;
@@ -82,15 +94,15 @@ export function registraGol(t,ball){
   if(tipo==='rigore') s.rigoriGol++;
   return leggiStoriaGol(t);
 }
-export function registraParata(att,dif){ di(att).inPorta++; di(dif).parate++; }
+export function registraParata(att,portiere){ di(att).inPorta++; di(portiere.team).parate++; segna(portiere,'parate'); }
 // Denominatore storico: esclusioni avversarie, non opportunità con vantaggio effettivo.
 // v1.06: anche il motivo (interferenza sul tiro libero, fallo su chi palleggia, contrasto...), per le misure; il gioco non lo legge
 export function registraEspulsione(d,origine,motivo){ const s=di(d.team); s.espulsioni++; s[origine==='centro'?'espCentro':origine==='fuga'?'espFuga':'espAltro']++; di(other(d.team)).superiorita++;
   const m=motivo||(origine==='centro'?'lotta al centro':origine==='fuga'?'fallo in controfuga':'contrasto'); s.espMotivi[m]=(s.espMotivi[m]||0)+1; }
 // v1.06: anche quando (nella carica del tiro, nel tiro, con la palla) e perché, per le misure; il gioco non lo legge
 export function registraRigore(t,motivo){ const s=di(t); s.rigori++; if(motivo) s.rigMotivi[motivo]=(s.rigMotivi[motivo]||0)+1; }
-export function registraPallaRubata(t){ di(t).palleRubate++; }
-export function registraIntercetto(t){ di(t).intercetti++; }
+export function registraPallaRubata(d,c){ di(d.team).palleRubate++; segna(d,'recuperi'); segna(c,'perse'); }
+export function registraIntercetto(p,passatore){ di(p.team).intercetti++; segna(p,'recuperi'); if(passatore?.team!==p.team) segna(passatore,'perse'); }
 export function registraFallo(t){ di(t).falli++; }
 export function registraTimeout(t){ di(t).timeout++; }
 export const squadreStat=()=>teams.map(t=>({ nome:t.name, ...di(t) }));

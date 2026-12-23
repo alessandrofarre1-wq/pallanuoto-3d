@@ -9,6 +9,7 @@ import { emettiSegnale } from './telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from './telecronaca/contesto.js';
 import { aggiornaReplay, mostraReplay, nascondiReplay, siglaReplay, staccoHighlights } from './replay-ui.js';
 import { HIGHLIGHTS, aggiungiHighlight, azzeraHighlights, chiudiHighlights, elencoHighlights, meritaHighlight, registraLiberatore, scartaHighlight, scartoDallaPorta, sequenzaHighlights } from './highlights.js';
+import { votoTesto } from './voto.js';
 import { avanzaDepositoReplay, depositaClipReplay, disegnaClipReplay, istanteSchermoReplay, liberaDepositoReplay, preparaClipReplay, richiamaDepositoReplay, ripreseReplay, tempoArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 
 registraLiberatore(a=>liberaDepositoReplay(a.clip));
@@ -120,13 +121,17 @@ const VISTE=Object.freeze({
 });
 let aSchermo=null;      // { id, inizio, durata, info, tagliato, tiro, esito, detto }
 
+const PREMIO='Migliore in acqua';
+const premiata=(q,i)=>!!q.premio&&i===q.azioni.length-1;
+
 function prossima(q){
   while(++q.indice<q.azioni.length){
     const a=q.azioni[q.indice], info={...a.info,vista:VISTE[q.tipo][a.fatti.tipo]};
     if(!a.clip.valida||!richiamaDepositoReplay(a.clip,info)) continue;
     const R=ripreseReplay()[0], e=a.clip.eventi;
     aSchermo={id:q.id,inizio:q.eta,durata:R.secondi,info,tagliato:false,tiro:istanteSchermoReplay(e.rilascio),esito:istanteSchermoReplay(e.gol),detto:0};
-    mostraReplay(a.fascia,'highlights',q.azioni.map((_,i)=>({inizio:i/q.azioni.length})));
+    // v1.67: l'ultima azione della partita è il premio del migliore in acqua, con il suo voto
+    mostraReplay(premiata(q,q.indice)?{...a.fascia,badge:'MIGLIORE IN ACQUA',esito:`${a.fascia.esito} · VOTO ${votoTesto(q.premio.voto)}`}:a.fascia,'highlights',q.azioni.map((_,i)=>({inizio:i/q.azioni.length})));
     return true;
   }
   return false;
@@ -147,15 +152,15 @@ export function presentaHighlights(draw){
   if(q.salta){ fine(); return false; }
   if(!q.avviata){      // prima immagine: la sigla copre lo stacco dalla diretta
     q.avviata=true; aSchermo=null; resetInput();
-    siglaReplay(q.tipo==='partita'?'Highlights della partita':`Highlights ${q.periodo}° tempo`);
+    siglaReplay(premiata(q,0)?PREMIO:q.tipo==='partita'?'Highlights della partita':`Highlights ${q.periodo}° tempo`);
   }
   if(!aSchermo){
     if(q.eta<HIGHLIGHTS.sigla) return false;
     if(!prossima(q)){ fine(); return false; }
   }
   let t=q.eta-aSchermo.inizio;
-  const ultima=q.indice>=q.azioni.length-1;
-  if(!aSchermo.tagliato&&t>=aSchermo.durata-(ultima?HIGHLIGHTS.sigla:HIGHLIGHTS.stacco/2)){ aSchermo.tagliato=true; if(ultima) siglaReplay(); else staccoHighlights(); }
+  const ultima=q.indice>=q.azioni.length-1, premio=premiata(q,q.indice+1);      // la sigla annuncia il premio e chiude il filmato
+  if(!aSchermo.tagliato&&t>=aSchermo.durata-(ultima||premio?HIGHLIGHTS.sigla:HIGHLIGHTS.stacco/2)){ aSchermo.tagliato=true; if(ultima||premio) siglaReplay(premio?PREMIO:''); else staccoHighlights(); }
   if(t>=aSchermo.durata){ if(!prossima(q)){ fine(); return false; } t=0; }
   racconta(q,t);
   const k=Math.min(1,t/aSchermo.durata);

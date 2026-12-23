@@ -100,8 +100,8 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - «Nella zona M ho pure notato che gli esterni di difesa non stanno tanto tra gli attaccanti, ma si incasinano. Nella zona M il difensore di boa, para il tiro incrociato e sta dietro la boa. Il difensore che marcava la posizione 3 arretra e si mette di fronte alla boa per il raddoppio. I giocatori che difendevano su 2 e su 4 si mettono in mezzo rispettivamente tra 2 e 3 e tra 2 e 4 [da leggere: tra 3 e 4], facendo la spola sul giro palla. Chi difende su 1 e 5 tende a stare un po' più stretto sugli attaccanti ma se si allontanano troppo dalla porta, diventando meno pericolosi possono dare una mano a difendere sui pali»;
 - «L'obiettivo della M è dare supporto al marcatore di boa quando la boa passa davanti. La difesa, soprattutto sugli esterni è di sacrificio perché si deve essere molto mobili, inoltre se la squadra in attacco perde palla si parte subito in contropiede, ragion per cui chi attacca la zona M non dovrebbe mai tirare con il 3 perché se sbaglia prende quasi sicuramente contropiede.»
 
-**Idee tenute da Ale, non ancora da costruire:**
-- pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella (il voto esiste già nella carriera, l’azione arriva dagli highlights);
+**Idee tenute da Ale** (via libera: «Parti anche con … le altre cose che ci eravamo detti di implementare»), una versione per volta:
+- ~~pagelle e migliore in acqua: a fine partita un voto a ogni giocatore e il migliore premiato con la sua azione più bella~~ fatto nella v1.67;
 - finale punto a punto: nell’ultimo minuto in bilico pubblico più forte, telecronaca più tesa e tabellone che lo sottolinea;
 - record personali: serie di vittorie, gol in una partita, miglior marcatore, rivincita contro chi ti ha battuto;
 - training center con delle sfide, da definire con Ale.

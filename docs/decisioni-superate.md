@@ -1,3 +1,7 @@
+## v1.67 — Voto della sola carriera e highlights sempre in ordine di gara
+
+Dalla v1.44 il voto contava solo gol, tiri, falli gravi e risultato, e per il portiere 0,12 a parata e 0,15 a gol subito: un portiere nella media restava sotto il 6. Ora è lo stesso delle pagelle (`voto.js`), con assist, recuperi, muri, espulsioni guadagnate, palle perse e falli in attacco; parata 0,25, gol subito 0,18, e i pesi seguono la durata dei tempi. I falli gravi dell’atleta contavano solo dopo un cambio: era un errore. Dalla v1.59 le azioni della partita erano tutte in ordine di gara; ora l’ultima è quella del migliore in acqua. Aggiornate `carriera` (portiere con 12 parate: da 7 a 8,5) e `highlights`.
+
 ## v1.66 — Effetti sonori costruiti dal programma
 
 Dall’inizio fischi, sirena, colpi sulla palla, legni, battimani e note del gol erano costruiti dal programma, «senza file remoti». Per Ale sono «una porcheria»: o suoni veri o niente. Ora sono registrazioni in `public/audio/effetti`; se un file manca c’è silenzio. Tolti il «bip» degli ultimi 5 secondi di possesso (resta il numero che lampeggia) e l’accento musicale sul gol, diverso secondo la firma del marcatore: al loro posto niente e il boato della tribuna. La prova `telecronaca-audio` misurava i suoni costruiti; ora pretende le registrazioni e fallisce se il programma ne costruisce uno.
