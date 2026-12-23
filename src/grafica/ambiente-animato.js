@@ -8,7 +8,7 @@ import {atlanteCostumi} from './costumi.js';
 import {comparsePerReplay} from '../panchina.js';
 import {osservaReplay} from '../replay.js';
 import {ascoltatori} from '../cronaca.js';
-import {apriAttesaTribuna,chiudiAttesaTribuna} from '../audio.js';
+import {applauso,apriAttesaTribuna,chiudiAttesaTribuna} from '../audio.js';
 import {creaAttesaTribuna} from '../attesa-tribuna.js';
 import {ball,game,teams} from '../stato.js';
 let folla=null,arbitro=null,panchine=null;
@@ -39,6 +39,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
   ascoltatori.push((tipo,testo,n)=>{
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
+    if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'?1:.75);      // v1.66: applausi veri
     folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)chiudiAttesaTribuna();});

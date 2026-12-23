@@ -3,7 +3,7 @@ import { manUp, rif01, setteControSei } from './ia.js';
 import { registraIntercetto } from './statistiche.js';
 import { ALZATA, ARBITRO, BRV, DIFF, DIFF_GK, GH, GW, HL, HW, LARGHEZZA_POZZETTO, clamp, dist, rnd } from './costanti.js';
 import { annuncia } from './cronaca.js';
-import { urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
+import { presaPalla, urtoAcqua, urtoLegno, urtoPortiere } from './audio.js';
 import { P as VASCA } from './fisica-palla/parametri.js';
 import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
@@ -564,7 +564,7 @@ export function updateBall(dt){
             }
           }
           ball.raccordoPresa={x:px+(ball.x-px)*frazione,y:py+(ball.y-py)*frazione,z:pz+(ball.z-pz)*frazione,t:game.time};
-          const ab=ball.anticipoBattuto; giveBall(p); if(ab) anticipoBattuto(ab,p); return; }
+          const ab=ball.anticipoBattuto; presaPalla(velocitaUrto); giveBall(p); if(ab) anticipoBattuto(ab,p); return; }
         // v1.34 (RESPINTA): la respinta in volo (portiere, legni, muro) si prende quando passa a portata di mano, da tutte e due le
         // squadre; prima la poteva prendere solo la difesa (intercetto) e l'attacco doveva aspettare che cadesse in acqua
         // (l'attaccante non ferma una palla che sta entrando in porta: palo o respinta che va dentro restano gol)

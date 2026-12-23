@@ -1,3 +1,7 @@
+## v1.66 — Effetti sonori costruiti dal programma
+
+Dall’inizio fischi, sirena, colpi sulla palla, legni, battimani e note del gol erano costruiti dal programma, «senza file remoti». Per Ale sono «una porcheria»: o suoni veri o niente. Ora sono registrazioni in `public/audio/effetti`; se un file manca c’è silenzio. Tolti il «bip» degli ultimi 5 secondi di possesso (resta il numero che lampeggia) e l’accento musicale sul gol, diverso secondo la firma del marcatore: al loro posto niente e il boato della tribuna. La prova `telecronaca-audio` misurava i suoni costruiti; ora pretende le registrazioni e fallisce se il programma ne costruisce uno.
+
 ## v1.65 — Schemi in parità che non liberavano nessuno
 
 Dalla v1.28 l’uscita del centro e il taglio dell’ala andavano dritti, senza incrociare nessuno («i due non si incrociano»). Misurati con un giocatore modello, solo l’uscita del centro smarcava un uomo, e troppo (55-66% di gol), perché il marcatore seguiva l’ala sulle gambe. Tutti gli altri rendevano come una palla senza schema. Ora il marcatore nuota sul taglio e gli schemi liberano un uomo con un incrocio vero: le prove `schemi-parita`, che volevano centroboa e ala mai a meno di 0,9 m, ora vogliono che si incrocino senza attraversarsi.

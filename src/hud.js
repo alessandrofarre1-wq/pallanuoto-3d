@@ -4,7 +4,6 @@ import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
-import { bip } from './audio.js';
 import { aggiorna as aggiornaCronaca } from './cronaca.js';
 import { ball, ctrl, fight, game, teams } from './stato.js';
 import { iconaMano } from './mano.js';
@@ -19,7 +18,7 @@ import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 import { statoArcade } from './rigore-arcade.js';
 export const $ = id => document.getElementById(id);
-let tacKey='', schedaVista=null, ultimoBip=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
+let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
 let schemiAperti=!TOUCH, invitoBattuta=false;
 export function apriSchemi(v){ schemiAperti = v===undefined ? !schemiAperti : (TOUCH ? v : true); }
@@ -52,12 +51,10 @@ export function updateHUD(){
   // v1.58: il pallone nel tabellone sta accanto a chi ha la palla; a gioco fermo, accanto a chi la rimette in gioco
   { const p=serie?null:game.rimessaLaterale?.squadra||game.possTeam, h=$('hud').classList;
     h.toggle('palla-a',p===teams[0]); h.toggle('palla-b',p===teams[1]); }
-  // tempo per l'azione: negli ultimi 5 secondi il numero lampeggia e suona a ogni secondo
+  // tempo per l'azione: negli ultimi 5 secondi il numero lampeggia (v1.66: senza il «bip» costruito)
   { const n=serie?(serie.fase==='tiro'?Math.max(0,Math.ceil(7-serie.tempoTiro)):null):game.possTeam?Math.max(0,Math.ceil(game.shot)):null, el=$('shotclock'), urg=n!==null&&n<=5&&game.state==='play'&&(!game.penalty||!!serie);
     el.title=serie?'Tempo per eseguire il rigore':'Tempo rimasto per il possesso';
-    el.textContent=n===null?'—':n; el.classList.toggle('urg',urg);
-    if(urg&&n>0&&n!==ultimoBip){ bip(n<=2?1320:880); }
-    ultimoBip=urg?n:null; }
+    el.textContent=n===null?'—':n; el.classList.toggle('urg',urg); }
   // tasto a comparsa (v0.88: la PALOMBELLA fuori area, controfuga.js): pillola con il tasto, sul telefono compare il pulsante PALOMB.
   // illuminato (body.palomba); prima era il tocco di TIRO per lo schizzo o il colonnello in controfuga
   { const q=ctrl&&ctrl.qte&&ctrl.qte.tipo==='lob'&&palombellaDisponibile(ctrl)&&

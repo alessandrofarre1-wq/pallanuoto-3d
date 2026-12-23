@@ -202,8 +202,8 @@ await prova('dispose annulla un pre-caricamento e impedisce risurrezioni tardive
   assert.equal(audio.getMetrics().decodedBytes,0);assert.equal(audio.getMetrics().activeSources,0);nonPronta(audio);
 });
 
-await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi attenuabili',async()=>{
-  const precedente=globalThis.window, gains=[], urti=[], destination={kind:'destination'};
+await prova('mixer reale: solo registrazioni; fischio e sirena restano diretti, effetti decorativi attenuabili',async()=>{
+  const precedente=globalThis.window, fetchVero=globalThis.fetch, gains=[], suoni=[], richieste=[], destination={kind:'destination'};
   let contexts=0;
   class AudioContext{
     constructor(){contexts++;this.currentTime=0;this.destination=destination;this.state='running';}
@@ -214,70 +214,88 @@ await prova('mixer reale: fischio e sirena restano diretti, effetti decorativi a
       const node={gain,connections:[],connect(n){this.connections.push(n);},disconnect(){this.connections=[];}};
       gains.push(node);return node;
     }
-    createOscillator(){
-      return {frequency:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){}};
-    }
-    createBuffer(channels,length,sampleRate){
-      assert.equal(channels,1);
-      const data=new Float32Array(length);
-      return {duration:length/sampleRate,getChannelData:()=>data};
+    // niente createOscillator né createBuffer: un suono costruito dal programma qui farebbe fallire la prova
+    async decodeAudioData(bytes){
+      const data=new Float32Array(4410).fill(.5,882);      // 20 ms di silenzio in testa, come un MP3
+      return {nome:new TextDecoder().decode(bytes),duration:.1,sampleRate:44100,getChannelData:()=>data};
     }
     createBufferSource(){
       const source={playbackRate:{value:1},connect(g){this.gainNode=g;},disconnect(){this.gainNode=null;},
-        start(){urti.push(this);},stop(t){this.stopTime=t;}};
+        start(quando,da){this.quando=quando;this.da=da;suoni.push(this);},stop(t){this.stopTime=t;}};
       return source;
     }
   }
+  globalThis.fetch=async url=>{
+    richieste.push(url);const nome=url.split('/').at(-1).replace('.mp3','');
+    return {ok:true,arrayBuffer:async()=>new TextEncoder().encode(nome).buffer};
+  };
   globalThis.window={AudioContext};
   try{
     const mixer=await import('../src/audio.js');
     assert.equal(mixer.getAudioContext(),null);mixer.duckDecorative(false);
     assert.equal(contexts,0,'telecronaca disattivata non apre un contesto');
     mixer.initAudio();assert.equal(contexts,1);assert.equal(gains.length,0);
-    const from=gains.length;mixer.accentoGol();
-    assert.ok(gains.slice(from).every(g=>g.connections[0]===destination),'prima della prima voce percorso originale');
+    // v1.66: gli effetti sono registrazioni; prima che arrivino c'è silenzio, mai un suono costruito
+    mixer.whistle();mixer.urtoAcqua(15,false);assert.equal(suoni.length,0,'file non ancora caricati: silenzio');
+    await mixer.caricaEffetti();
+    assert.equal(richieste.length,9);assert.equal(new Set(richieste).size,9,'ogni file si scarica una volta');
+    assert.ok(richieste.every(u=>/^\.\/audio\/effetti\/[a-z-]+\.mp3$/.test(u)));
+    const suono=f=>{const n=suoni.length;f();return suoni.slice(n);},file=s=>s.buffer.nome;
+    const [prima]=suono(()=>mixer.urtoLegno());
+    assert.equal(prima.gainNode.connections[0],destination,'prima della prima voce percorso originale');
     mixer.duckDecorative(true);const bus=gains.at(-1);
     assert.equal(bus.connections[0],destination);assert.equal(bus.gain.value,.45);
-    let start=gains.length;mixer.whistle();
-    assert.equal(gains[start].connections[0],destination,'il fischio non passa dal ducking');
-    start=gains.length;mixer.bip();
-    assert.equal(gains[start].connections[0],destination,'sirena e segnale cronometro non attenuati');
-    start=gains.length;mixer.accentoGol();mixer.urtoLegno();
-    assert.ok(gains.slice(start).every(g=>g.connections[0]===bus));
-    mixer.urtoAcqua(1,false);
-    assert.equal(urti.length,0,'la palla lenta non genera un colpo');
-    mixer.urtoAcqua(7,false);mixer.urtoAcqua(16,true);mixer.urtoPortiere(12,'mano');mixer.urtoPortiere(12,'torace');
-    assert.equal(urti.length,4);
-    const [acqua,rimbalzo,mano,corpo]=urti;
-    assert.equal(acqua.buffer,rimbalzo.buffer);assert.equal(mano.buffer,corpo.buffer);
-    assert.notEqual(acqua.buffer,mano.buffer);
+    assert.deepEqual([.18,.35,.6].map(l=>file(suono(()=>mixer.whistle(l))[0])),['fischio-corto','fischio','fischio-lungo']);
+    const contro=suono(()=>mixer.fischioControfallo());
+    assert.deepEqual(contro.map(file),['fischio-corto','fischio'],'controfallo: due fischi');
+    assert.ok(contro[1].quando-contro[0].quando>=.3,'il secondo fischio parte dopo il primo');
+    for(const s of [...contro,...suono(()=>mixer.sirena())])
+      assert.equal(s.gainNode.connections[0],destination,'fischi e sirena non passano dal ducking');
+    assert.equal(suono(()=>mixer.urtoAcqua(1,false)).length,0,'la palla lenta non genera un colpo');
+    const urti=suono(()=>{mixer.urtoAcqua(7,false);mixer.urtoAcqua(16,true);mixer.urtoPortiere(12,'mano');mixer.urtoPortiere(12,'torace');mixer.presaPalla(12);mixer.urtoLegno(20,'traversa');});
+    const [acqua,rimbalzo,mano,corpo,presa,legno]=urti;
+    assert.deepEqual(urti.map(file),['acqua','acqua','mano','mano','mano','palo']);
     assert.ok(acqua.gainNode.gain.value<rimbalzo.gainNode.gain.value,'intensità dall’urto reale');
     assert.ok(corpo.playbackRate.value<mano.playbackRate.value);
-    assert.ok(mano.buffer.duration<acqua.buffer.duration&&acqua.buffer.duration<=.181);
+    assert.ok(presa.gainNode.gain.value<mano.gainNode.gain.value,'la presa è più piano della parata');
+    assert.ok(legno.gainNode.gain.value>.4);
     for(const s of urti){
-      const pcm=s.buffer.getChannelData(0);
-      assert.ok(pcm.some(x=>Math.abs(x)>.1)&&pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
+      assert.ok(Math.abs(s.da-.018)<.001,'si salta il silenzio in testa all’MP3');
       const g=s.gainNode;assert.equal(g.connections[0],bus);
       s.onended();assert.equal(s.gainNode,null);assert.equal(g.connections.length,0);
     }
-    mixer.apriAttesaTribuna();mixer.apriAttesaTribuna();
-    assert.equal(urti.length,5,'un unico breve battimani locale');
-    const folla=urti[4],pcm=folla.buffer.getChannelData(0);
-    assert.ok(folla.buffer.duration<=.57&&pcm.length*4<37000);
-    assert.ok(pcm.some(x=>Math.abs(x)>.1)&&pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
-    assert.equal(folla.gainNode.connections[0],bus);
-    mixer.chiudiAttesaTribuna();assert.equal(folla.gainNode.gain.value,0);assert.ok(folla.stopTime<=.07);
-    folla.onended();assert.equal(folla.gainNode,null);
+    const [attesa]=suono(()=>{mixer.apriAttesaTribuna();mixer.apriAttesaTribuna();});
+    assert.equal(file(attesa),'applauso');assert.equal(attesa.gainNode.connections[0],bus);
+    assert.equal(suono(()=>mixer.apriAttesaTribuna()).length,0,'un solo battimani alla volta');
+    mixer.chiudiAttesaTribuna();assert.equal(attesa.gainNode.gain.value,0);assert.ok(attesa.stopTime<=.3);
+    attesa.onended();assert.equal(attesa.gainNode,null);
+    const [boato]=suono(()=>mixer.boatoGol());assert.equal(file(boato),'esultanza');
+    assert.equal(suono(()=>{mixer.applauso();mixer.apriAttesaTribuna();}).length,0,'le reazioni non si sommano al boato');
+    boato.onended();const [bravo]=suono(()=>mixer.applauso(.75));assert.equal(file(bravo),'applauso');
     const primaMuto=gains.length;
-    mixer.abilitaEffetti(false);
-    mixer.whistle();mixer.bip();mixer.accentoGol();mixer.urtoLegno();mixer.apriAttesaTribuna();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');
+    mixer.abilitaEffetti(false);assert.equal(bravo.gainNode.gain.value,0,'spegnendo gli effetti la tribuna tace');bravo.onended();
+    mixer.whistle();mixer.sirena();mixer.boatoGol();mixer.applauso();mixer.urtoLegno();mixer.apriAttesaTribuna();mixer.urtoAcqua(15,false);mixer.urtoPortiere(15,'mano');mixer.presaPalla(15);
     assert.equal(gains.length,primaMuto,'effetti spenti senza disattivare il contesto delle voci');
-    mixer.abilitaEffetti(true);mixer.getAudioContext().state='suspended';mixer.urtoAcqua(15,true);
-    assert.equal(urti.length,5,'un contatto in sospensione non rimane in coda');
+    mixer.abilitaEffetti(true);mixer.getAudioContext().state='suspended';
+    assert.equal(suono(()=>mixer.urtoAcqua(15,true)).length,0,'un contatto in sospensione non rimane in coda');
     mixer.getAudioContext().state='running';
+    await mixer.caricaEffetti();assert.equal(richieste.length,9,'nessun nuovo scaricamento');
     mixer.duckDecorative(false);assert.equal(bus.gain.value,1,'guadagno originale ripristinato');
     assert.equal(contexts,1,'condivide il contesto sbloccato dal gioco');
-  }finally{if(precedente===undefined)delete globalThis.window;else globalThis.window=precedente;}
+  }finally{globalThis.fetch=fetchVero;if(precedente===undefined)delete globalThis.window;else globalThis.window=precedente;}
+});
+
+await prova('effetti: nove registrazioni vere nel gioco, con fonti e licenze',async()=>{
+  const sorgente=await readFile(new URL('../src/audio.js',import.meta.url),'utf8');
+  assert.ok(!/createOscillator|createBuffer\(/.test(sorgente),'nessun suono costruito dal programma');
+  const licenza=await readFile(new URL('../public/audio/effetti/LICENZA.txt',import.meta.url),'utf8');
+  let totale=0;
+  for(const nome of ['fischio-corto','fischio','fischio-lungo','sirena','acqua','mano','palo','esultanza','applauso']){
+    const bytes=await readFile(new URL(`../public/audio/effetti/${nome}.mp3`,import.meta.url));
+    assert.ok(bytes[0]===0xff&&(bytes[1]&0xe0)===0xe0||bytes.toString('latin1',0,3)==='ID3',`${nome}: MP3, che iPhone sa leggere`);
+    assert.ok(licenza.includes(`${nome}.mp3`),`${nome}: fonte dichiarata`);totale+=bytes.length;
+  }
+  assert.ok(totale<200000,`effetti leggeri: ${totale} byte`);
 });
 
 await prova('pacchetto reale: quattro enunciati interi corrispondono al catalogo e ai byte originali',async()=>{
