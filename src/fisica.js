@@ -45,7 +45,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(giroTarget){ const gx=giroTarget.x-p.x,gz=giroTarget.z-p.z,l=Math.hypot(gx,gz)||1;dx=gx/l;dz=gz/l;sprint=false; }
   // v1.77 (DOPO_TIRO): chi ha appena tirato finisce il gesto verso la porta, senza girarsi e senza ripartire subito a nuoto
   let dopoTiro=p.dopoTiro;
-  if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
+  if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||Math.abs(game.time-dopoTiro.ora)>2||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
   const chiudeTiro=!!dopoTiro&&dopoTiro.t<DOPO_TIRO.tiene;
   if(chiudeTiro) sprint=false;
   const mag=Math.hypot(dx,dz), moving=mag>0.05, swimming=mag>0.5&&!chiudeTiro;

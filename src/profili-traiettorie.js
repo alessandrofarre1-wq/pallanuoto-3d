@@ -1,8 +1,8 @@
 // Mira nominale: nessun caso e nessuna modifica allo stato della partita.
 // Rapier applica poi aria, rotazione, acqua e urti al lancio risultante.
 import { PALOMBELLA, TRAIETTORIE_TIRO as T } from './taratura.js';
-import { G } from './costanti.js';
 import { P } from './fisica-palla/parametri.js';
+const G=9.8;      // gravità, come in costanti.js (qui niente altri moduli: la mira resta un calcolo puro)
 
 export function profiloTraiettoria({x,y,z,gx,ay,az,velocita,lob=false,rimbalzo=false,gkX}){
   const dx=gx-x,d=Math.hypot(dx,az-z),dir=Math.sign(dx)||1;

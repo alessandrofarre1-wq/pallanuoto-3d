@@ -681,7 +681,7 @@ export function doShoot(p,power,lob,aimZ,o){
   if(o.speciale==='schizzo') ay=clamp(0.12+(ay-0.15)*0.45,0.08,0.5);
   if(p.act) p.act.potenza=power;
   p.effettoTiro={tipo,forza:power,inizio:game.time};
-  if(!p.isGK){ const s=diSchiena(p.act?.kind||tipo),l=Math.hypot(gx-p.x,az-p.z)||1; p.dopoTiro={t:0,atto:p.act||null,fx:s?p.fx:(gx-p.x)/l,fz:s?p.fz:(az-p.z)/l}; }      // v1.77: il corpo resta lì (fisica.js, DOPO_TIRO)
+  if(!p.isGK){ const s=diSchiena(p.act?.kind||tipo),l=Math.hypot(gx-p.x,az-p.z)||1; p.dopoTiro={t:0,ora:game.time,atto:p.act||null,fx:s?p.fx:(gx-p.x)/l,fz:s?p.fz:(az-p.z)/l}; }      // v1.77: il corpo resta lì (fisica.js, DOPO_TIRO)
   const profilo=profiloTraiettoria({...origine,gx,ay,az,velocita:spd,lob,rimbalzo:!!o.rimbalzo,gkX:gk.x});
   launch(p,profilo.tx,profilo.ty,profilo.tz,profilo.t,'shot',profilo.giri);
   ball.varianteTiro=variante;

@@ -672,7 +672,9 @@ export function attackTarget(p){
   const lead=transizione?[0,99,99,99,99,99,8][p.i]:[0,14,12,12,8,8,4][p.i];
   let f0=f[0], fz=f[1];
   if(ballD-lead>f0) f0=ballD-lead;
-  if(sup&&ballD<9){      // v1.77 (Hart): acqua libera intorno al posto dello schema
+  // v1.77 (Hart): acqua libera intorno al posto dello schema; quando lo schema cambia fase prima si raggiunge il posto nuovo
+  const cambiaFase=sup&&!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&Math.hypot(gx-t.dir*f0-p.x,fz*t.dir-p.z)>.8;
+  if(sup&&ballD<9&&!cambiaFase){
     const l=acquaLibera(p,gx-t.dir*f0,clamp(fz*t.dir,-HW+.5,HW-.5));
     if(l){ const d=Math.hypot(l.x-p.x,l.z-p.z); return { x:l.x, z:l.z, sprint:d>1.5, deciso:!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&d>0.8 }; }
   }
