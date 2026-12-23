@@ -2,9 +2,11 @@
 // Ogni sfida è il gioco vero: stesse regole, stessi avversari, stessi comandi della partita. Qui si mettono gli atleti al posto di
 // partenza, si dà la palla e poi si guarda soltanto com'è finita (gol, palla persa, tempo scaduto); dopo l'esito si ricomincia da capo.
 // - Rigori e In porta usano la serie finale dei tornei (rigoriFinali.js) con una squadra sola che tira.
-// - Le altre di tecnica: pochi atleti davanti alla porta, gli altri restano fermi a metà vasca (game.sfida.fermi, partita.js). Con un
-//   tiro o una ripresa del gioco il tentativo finisce. In Contrasto si difende: conta non far tirare.
-// - Tattica: tutti in acqua, con i cronometri veri. In Uomo in meno e Rientro la palla è degli avversari (S.difendi): il tentativo è
+// - Le altre di tecnica: pochi atleti davanti alla porta (game.sfida.fermi sono gli altri). Con un tiro o una ripresa del gioco il
+//   tentativo finisce. In Contrasto si difende: conta non far tirare.
+// - v1.76 (Ale: «ma nelle sfide perché ogni volta metti tutti i giocatori se ne servono molti di meno?»): chi non serve non è in acqua
+//   (fuoriDallAcqua). Restano tutti solo dove si gioca davvero sei contro sei o sei contro cinque.
+// - Tattica: con i cronometri veri. In Uomo in meno e Rientro la palla è degli avversari (S.difendi): il tentativo è
 //   riuscito quando la palla cambia squadra o finisce il tempo.
 // Fuori dal training center game.sfida è null e niente di questo file si attiva. Posti e tempi: ALLENAMENTO (taratura.js); elenco,
 // stelle e record: allenamento.js.
@@ -43,11 +45,16 @@ function metti(p,[metri,lato],versoPorta=true,t=teams[0]){
   Object.assign(p,{ x, z:lato*t.dir, vx:0, vz:0, fx, fz:0, lagX:x, lagZ:lato*t.dir });
 }
 const portieri=(t=teams[0],fuori=.7,lato=0)=>{ metti(t.players[0],[24.3,0],true,t); metti(other(t).players[0],[fuori,lato],false,t); };
-// Tecnica: chi non serve sta fermo a metà vasca, in due file, e guarda.
-function aGuardare(S,...giocano){
-  const F=A.finta, coppie=teams.map(t=>inCampo(t).filter(p=>!giocano.includes(p)));
-  coppie.forEach((L,i)=>L.forEach((p,j)=>metti(p,[F.meta,-F.larghezza+2*F.larghezza*j/(L.length-1)+i*.8])));
-  S.fermi=new Set(coppie.flat()); S.difesa=2;
+// Chi non serve in questa sfida: non si vede, non si muove e per il gioco è come chi sta uscendo per un cambio (uscendo): nessuno lo
+// marca, gli passa la palla o lo sceglie con CAMBIA. Il punto lontano lo tiene fuori anche da distanze e contatti.
+function fuoriDallAcqua(chi){
+  for(const p of chi) Object.assign(p,{ assente:true, uscendo:true, x:-p.team.dir*3, z:-40-2*p.i-p.team.idx, vx:0, vz:0, oriz:0 });
+}
+const tuttiInAcqua=()=>{ for(const p of allPlayers) if(p.assente) Object.assign(p,{ assente:false, uscendo:false }); };
+// Tecnica: in acqua solo chi gioca e il portiere della porta attaccata (t attacca)
+function soltanto(S,t,...giocano){
+  const via=allPlayers.filter(p=>!giocano.includes(p)&&p!==other(t).players[0]);
+  tuttiInAcqua(); fuoriDallAcqua(via); S.fermi=new Set(via); S.difesa=2;
 }
 // Tattica a uomini pari: come alla ripresa di un time-out (schieraTimeout), ma con la palla già sul perimetro e il portiere in porta.
 // La difesa resta quella del tentativo, a uomo in pressing (2) o a zona (1). La zona a M non c'è: avrà la sua sfida.
@@ -61,8 +68,10 @@ function ripartenza(t,k){
   const C=A.controfuga, tre=k%2===1, scena=tre?C.tre:C.due; portieri(t);
   // chi porta palla: ogni volta un altro; davanti le ali e i mezzi, che sono i più veloci
   const ordine=[2,3,4,5,6,1], giro=ordine.map((_,i)=>t.players[ordine[(i+k)%ordine.length]]), dif=[1,6,4,5,2,3].map(i=>other(t).players[i]);
-  [...scena.att,...C.segue].slice(0,6).forEach((q,i)=>metti(giro[i],q,true,t));
-  [...scena.dif,...C.insegue].slice(0,6).forEach((q,i)=>metti(dif[i],q,i>=scena.dif.length,t));
+  const attacca=giro.slice(0,scena.att.length), difende=dif.slice(0,scena.dif.length+C.insegue.length);
+  scena.att.forEach((q,i)=>metti(giro[i],q,true,t));
+  [...scena.dif,...C.insegue].forEach((q,i)=>metti(dif[i],q,i>=scena.dif.length,t));
+  fuoriDallAcqua(allPlayers.filter(p=>!p.isGK&&!attacca.includes(p)&&!difende.includes(p)));
   return { palla:giro[0], dif, tre };
 }
 const inFuga=t=>{ t.contro={ t0:game.time, fino:game.time+CONTRO.durata, schema:'base' }; };
@@ -79,6 +88,7 @@ const espulsiDi=t=>t.players.filter(p=>p.excluded);
 const tempiEspulsi=(S,t)=>{ for(const p of espulsiDi(t)) p.exclUntil=game.time+S.secondi; };
 // tutti da capo: energia, falli, gesti, consegne. Il tempo di gioco va avanti, così nessun conto lasciato a metà vale ancora.
 function sgombra(){
+  tuttiInAcqua();
   chiudiArcade(); interrompiReplay(); annullaAzione(); svuota();      // anche la scritta «GOL!» del tentativo di prima
   azzeraGara();
   for(const t of teams){ t.timeouts=0; chiudiEmergenza(t); }
@@ -92,14 +102,14 @@ function sgombra(){
 const SCENE={
   finta:{
     prepara(S,k){
-      const F=A.finta, s=migliori(teams[0])[k%A.tiratori]; portieri(); aGuardare(S,s); metti(s,F.posti[k%F.posti.length]); S.pali=true;
+      const F=A.finta, s=migliori(teams[0])[k%A.tiratori]; portieri(); soltanto(S,teams[0],s); metti(s,F.posti[k%F.posti.length]); S.pali=true;
       return s;
     },
   },
   // PASSA a chi è solo dall'altra parte e TIRO mentre la palla arriva: il portiere deve attraversare la porta
   volo:{
     prepara(S,k){
-      const V=A.volo, L=migliori(teams[0]), s=L[k%A.tiratori], m=L[(k+1)%A.tiratori], lato=k%2?-1:1; portieri(); aGuardare(S,s,m);
+      const V=A.volo, L=migliori(teams[0]), s=L[k%A.tiratori], m=L[(k+1)%A.tiratori], lato=k%2?-1:1; portieri(); soltanto(S,teams[0],s,m);
       const [chi,dove]=V.posti[k%V.posti.length]; metti(m,[chi[0],chi[1]*lato]); metti(s,[dove[0],dove[1]*lato]); S.pali=true;
       return m;
     },
@@ -107,14 +117,14 @@ const SCENE={
   // solo verso la porta: il portiere esce per chiudere, o rientra da fuori, e si può scavalcare
   palombella:{
     prepara(S,k){
-      const P=A.palombella, s=migliori(teams[0])[k%A.tiratori]; portieri(teams[0],P.fuori[k%P.fuori.length]); aGuardare(S,s); metti(s,P.posti[k%P.posti.length]);
+      const P=A.palombella, s=migliori(teams[0])[k%A.tiratori]; portieri(teams[0],P.fuori[k%P.fuori.length]); soltanto(S,teams[0],s); metti(s,P.posti[k%P.posti.length]);
       return s;
     },
   },
   // tiro libero subito fuori dai 6 metri: al fischio si alza e si tira in un solo movimento, prima che il portiere torni a posto
   alza:{
     prepara(S,k){
-      const s=migliori(teams[0])[k%A.tiratori], d=teams[1].players[6], [m,z]=A.alza.posti[k%A.alza.posti.length]; portieri(teams[0],.6,A.alza.portiere[k%A.alza.portiere.length]); aGuardare(S,s,d);
+      const s=migliori(teams[0])[k%A.tiratori], d=teams[1].players[6], [m,z]=A.alza.posti[k%A.alza.posti.length]; portieri(teams[0],.6,A.alza.portiere[k%A.alza.portiere.length]); soltanto(S,teams[0],s,d);
       metti(s,[m,z]); metti(d,[m-.95,z*.86],false); S.pali=true; S.autore=d;
       return s;
     },
@@ -122,15 +132,23 @@ const SCENE={
   },
   boa:{
     prepara(S,k){
-      const [t]=teams, b=centroAttacco(t), d=difensoreCentro(b), [m,z,spalla]=A.boa.posti[k%A.boa.posti.length]; portieri(); aGuardare(S,b,d);
+      const [t]=teams, b=centroAttacco(t), d=difensoreCentro(b), [m,z,spalla]=A.boa.posti[k%A.boa.posti.length]; portieri(); soltanto(S,teams[0],b,d);
       metti(b,[m,z],false); metti(d,[m-.85,z+spalla],false);
       return b;
     },
   },
   contrasto:{
     prepara(S,k){
-      const [t,o]=teams, C=A.contrasto, a=migliori(o)[k%A.tiratori], d=t.players[C.chi[k%C.chi.length]], [m,z]=C.posti[k%C.posti.length]; portieri(o); aGuardare(S,a,d);
+      const [t,o]=teams, C=A.contrasto, a=migliori(o)[k%A.tiratori], d=t.players[C.chi[k%C.chi.length]], [m,z]=C.posti[k%C.posti.length]; portieri(o); soltanto(S,o,a,d);
       metti(a,[m,z],true,o); metti(d,[m-1.6,z*.8],false,o); S.mio=d;
+      return a;
+    },
+  },
+  // v1.76: l'avversario scende da solo con la palla e chi difende gli nuota accanto, una volta da una parte e una dall'altra
+  fianco:{
+    prepara(S,k){
+      const [t,o]=teams, F=A.fianco, a=migliori(o)[k%A.tiratori], d=t.players[F.chi[k%F.chi.length]], z=F.corsie[k%F.corsie.length], lato=k%2?-1:1; portieri(o); soltanto(S,o,a,d);
+      metti(a,[F.metri,z],true,o); metti(d,[F.metri+F.dietro,z+lato*F.lato],true,o); S.mio=d; a.stamina=F.fiato;
       return a;
     },
   },
@@ -180,9 +198,8 @@ export function avviaSfida(id){
   teams[0].score=teams[1].score=0;
   sgombra();
   if(id==='rigori'||id==='porta'){
-    const tira=teams[id==='rigori'?0:1]; portieri();
-    for(const t of teams) inCampo(t).forEach((p,j)=>metti(p,[13.1,-6+2.4*j+(t.idx?.8:0)]));
-    riallineaRiferimenti();
+    const tira=teams[id==='rigori'?0:1]; portieri(tira); metti(migliori(tira)[0],[5,0],true,tira);
+    soltanto(game.sfida,tira,migliori(tira)[0]); riallineaRiferimenti();
     Object.assign(game,{ period:1, clock:0, state:'play', rigoriFinali:creaSerieAllenamento(migliori(tira),tira.idx,s.tentativi) });
     annuncia('info',s.nome,{ dettaglio:s.obiettivo, durata:2.4 });
   }else prossimo();
@@ -235,6 +252,8 @@ function osserva(){
   if(!S||S.fase==='finita'||!['play','stop'].includes(game.state)) return;
   const serie=game.rigoriFinali;
   if(serie){
+    // davanti alla porta c'è solo chi tira questo rigore
+    if(serie.tiro&&S.tira!==serie.tiro.num){ S.tira=serie.tiro.num; const t=teams[serie.tiro.squadra]; soltanto(S,t,t.players.find(p=>!p.isGK&&p.num===S.tira)); }
     S.esiti=serie.tentativi.map(r=>+(S.id==='porta'?!r.gol:r.gol)); S.punti=S.esiti.reduce((a,b)=>a+b,0); S.tentativo=S.esiti.length+(serie.fase==='tiro'?1:0);
     if(serie.terminati&&serie.fase==='attesa'&&serie.attesa<=0) concludi();
     return;
@@ -249,7 +268,7 @@ function osserva(){
   if(nuovi>S.espulsi&&(S.id==='controfuga'||S.id==='rientro')) S.fine=Math.max(S.fine,game.time+8);
   S.espulsi=nuovi;
   const scena=SCENE[S.id], finita=scena.finita?scena.finita():game.time>=S.fine;
-  if(finita&&!game.penalty&&!tiroInCorsoAllaSirena()){ chiudiTentativo(+S.difendi,S.difendi?S.id==='contrasto'?'fermato':'resistito':'tempo'); return; }
+  if(finita&&!game.penalty&&!tiroInCorsoAllaSirena()){ chiudiTentativo(+S.difendi,S.difendi?S.fermi?'fermato':'resistito':'tempo'); return; }
   // il cronometro dell'azione segna il tempo del tentativo
   const chi=S.id==='uomo'?o:S.id==='meno'?t:null, resta=chi?Math.max(...espulsiDi(chi).map(p=>p.exclUntil-game.time),0):S.fine-game.time;
   if(S.id!=='ultimo'&&!ball.afterShot) game.shot=Math.max(.02,Number.isFinite(resta)?resta:S.secondi);
@@ -266,7 +285,7 @@ function attacco(S,t,o){
   if(S.tiro!=null&&(game.state==='stop'||game.time-S.tiro>A.respinta)){ chiudiTentativo(0,'persa'); return true; }
   // chi nuota prima di tirare ha battuto il fallo: da lì deve passare, e il tiro libero è andato
   if(S.id==='alza'&&ball.holder?.autobattuta){ chiudiTentativo(0,'battuta'); return true; }
-  // dopo il fallo semplice sulla boa la lotta riprende da dov'era: i compagni sono a metà vasca, non c'è nessuno a cui battere il fallo
+  // dopo il fallo semplice sulla boa la lotta riprende da dov'era: non c'è nessuno a cui battere il fallo
   if(S.id==='boa'&&ball.holder?.freeThrow) ball.holder.freeThrow=false;
   return false;
 }
@@ -286,12 +305,12 @@ function guarda(S,t){
 function difesa(S,t,o){
   const h=ball.holder, tiro=ball.state==='flight'&&ball.kind==='shot'&&ball.shooter?.team===o;
   if(o.score>S.score[1]){ chiudiTentativo(0,'subito'); return true; }
-  if(S.id==='contrasto'){
+  if(S.id==='contrasto'||S.id==='fianco'){
     if(h?.team===t){ chiudiTentativo(2,'rubata'); return true; }
     if(espulsiDi(t).length||game.penalty||game.rigoreDifferito||h?.freeThrow){ chiudiTentativo(0,'fallo'); return true; }
     if(tiro){ chiudiTentativo(0,'tiro'); return true; }
     // l'attaccante è solo: appena ha un attimo senza pressione carica e tira. Un contrasto in tempo ferma anche il tiro in carica
-    if(game.state==='play'&&h&&(!h.act||h.act.done)&&game.time-Math.max(S.t0+A.contrasto.studia,h.pressatoUntil||0)>A.contrasto.respiro) aiShoot(h,.7,false);
+    if(game.state==='play'&&h&&(!h.act||h.act.done)&&(S.id!=='fianco'||Math.abs(goalX(o)-h.x)<A.fianco.tira)&&game.time-Math.max(S.t0+A.contrasto.studia,h.pressatoUntil||0)>A.contrasto.respiro) aiShoot(h,.7,false);
     return false;
   }
   if(game.penalty||game.rigoreDifferito) return false;
@@ -301,7 +320,7 @@ function difesa(S,t,o){
 /** Si lascia il training center (o si torna a una partita vera). */
 export function lasciaSfida(){
   if(!game.sfida) return;
-  chiudiArcade(); interrompiReplay();
+  chiudiArcade(); interrompiReplay(); tuttiInAcqua();
   Object.assign(game,{ sfida:null, rigoriFinali:null, penalty:null, rigoreDifferito:null, after:null, rimessaLaterale:null, fermoFallo:null });
 }
 /** Per il disegno in campo (hud.js): i pallini dei tentativi. */

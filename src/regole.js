@@ -32,6 +32,7 @@ import { scegliRaccoglitore, scegliRicevente } from './restituzione-controfallo.
 import { schemaSquadra } from './schemi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
+import { chiudiDirottata, provaFianco } from './palla-a-fianco.js';
 import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { battiScadenza } from './scadenza-possesso.js';
@@ -172,6 +173,7 @@ export function giveBall(p,ripresaPosizionale=false){
   const changed = game.possTeam!==p.team; if(changed) chiudiAzione('persa');
   const nuovaRipresa=ball.state==='dead';
   const daPassaggio = ball.kind==='pass' && ball.state==='flight' && !changed;
+  const rubataAFianco=chiudiDirottata(p);      // v1.76: palla dirottata nuotando a fianco e ripresa da chi difende
   const ricezione=daPassaggio&&ball.target===p?{p,shooter:ball.shooter,revisione:ball.revisioneTiro}:null;
   ball.state='held'; ball.inUscita=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null; ball.holder=p; ball.holdTime=0; ball.kind=null; ball.target=null; ball.lastTeam=p.team;
   confermaParata();
@@ -218,6 +220,7 @@ export function giveBall(p,ripresaPosizionale=false){
   if(p.team!==teams[0]) autoSwitch(p);
   if(haOsservatori())emettiSegnale('ball_received',{receiver:snapshotPlayer(p),wasSprint:scattoOsservato,
     changed,passRevision:ricezione?.revisione??null});
+  if(rubataAFianco) annuncia('possesso','Palla rubata!',{p});
 }
 export function reenter(p,keepPos){
   const dalPozzetto=p.alPozzetto&&!keepPos;
@@ -645,7 +648,7 @@ export function contrasto(d,c){
   if(d.colpi.length>=CONTRASTO.fallo){ d.colpi=[]; d.tackleCD=0; return tackle(d,c,{fallo:true}); }
   if(c.pressatoDa!==d||!(c.pressatoUntil>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
   c.pressatoUntil=game.time+CONTRASTO.pressione; c.pressatoDa=d;
-  return tackle(d,c,{soloRuba:true});
+  return provaFianco(d,c)??tackle(d,c,{soloRuba:true});      // v1.76: chi nuota a fianco cerca la palla con il braccio teso
 }
 // Da dove nascono le espulsioni (indicazione di Ale, 13/11/2026): circa il 70% dalla lotta tra centroboa e marcatore, il resto da
 // falli tattici o interventi irruenti (moltiplicatori ESPULSIONI in taratura.js, tarati sui Mondiali 2025).

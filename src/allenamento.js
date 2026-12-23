@@ -1,5 +1,5 @@
 // TRAINING CENTER (v1.71, Ale: «training center con delle sfide», divise «in tecnica e tattica»; «parti con le sei sfide»; v1.72:
-// «procedi con le altre sfide»). Manca la sfida contro la zona a M: aspetta che Ale spieghi come si attacca. Qui ci sono
+// «procedi con le altre sfide»; v1.76: Palla a fianco). Manca la sfida contro la zona a M: aspetta che Ale spieghi come si attacca. Qui ci sono
 // solo l'elenco, i punti, le stelle e i record: nessun disegno e nessun numero casuale. Le scene in campo, con le regole della partita
 // vera, stanno in sfide.js; le schermate e il salvataggio in allenamento-vista.js. Distanze e tempi: ALLENAMENTO in taratura.js.
 // stelle: i punti che servono per una, due e tre stelle (misurati con strumenti/sonda-sfide.mjs).
@@ -12,6 +12,7 @@ export const SFIDE=Object.freeze([
   { id:'alza', gruppo:'tecnica', nome:'Alza e tira', cosa:'Dieci tiri liberi da fuori dei 6 metri', obiettivo:'Al fischio TIRO subito: il portiere sta tornando a posto', tentativi:10, massimo:10, stelle:[2,4,6] },
   { id:'boa', gruppo:'tecnica', nome:'Beduina e sciarpa', cosa:'Un gol vale 2, un’espulsione 1', obiettivo:'Spalle alla porta: TIRO prima che ti chiuda', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
   { id:'contrasto', gruppo:'tecnica', nome:'Contrasto', cosa:'Vale 1 se non tira, 2 se rubi la palla', obiettivo:'CONTRASTA con calma: tre tocchi di fila sono fallo', tentativi:10, massimo:20, stelle:[5,8,12], punti:true, difendi:true },
+  { id:'fianco', gruppo:'tecnica', nome:'Palla a fianco', cosa:'Vale 1 se non tira, 2 se rubi la palla', obiettivo:'Nuota alla sua altezza: CONTRASTA quando si accende d’oro', tentativi:10, massimo:20, stelle:[5,9,13], punti:true, difendi:true },
   { id:'uomo', gruppo:'tattica', nome:'Uomo in più', cosa:'Cinque superiorità di 18 secondi', obiettivo:'Segna prima che rientri l’espulso', tentativi:5, massimo:5, stelle:[2,3,4] },
   { id:'meno', gruppo:'tattica', nome:'Uomo in meno', cosa:'Cinque inferiorità di 18 secondi', obiettivo:'Resisti finché rientra l’espulso', tentativi:5, massimo:5, stelle:[1,2,3], difendi:true },
   { id:'controfuga', gruppo:'tattica', nome:'Controfuga', cosa:'Tre volte 2 contro 1, tre volte 3 contro 2', obiettivo:'Segna prima che rientrino', tentativi:6, massimo:6, stelle:[2,3,5] },

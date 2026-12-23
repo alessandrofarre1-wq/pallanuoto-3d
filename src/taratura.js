@@ -592,6 +592,14 @@ export const RIGORI={ dietro:0.27, altri:0.15, voluto:0.3 };
 // CONTR_AI: contrasto del computer (sezione 2): ritmo = tentativi al secondo, insiste = moltiplicatore dopo un tocco recente,
 // fallo + indisciplina × (1 − Disciplina) = probabilità di arrivare al terzo tocco ravvicinato, che è fallo.
 export const CONTR_AI={ ritmo:1.5, insiste:2.0, fallo:0.2, indisciplina:0.4 };
+// FIANCO (v1.76, palla-a-fianco.js; fondamentali di Majoni): palla = metri fra il petto e la palla spinta davanti alla testa; mano = fin
+// dove arriva il braccio teso di chi affianca (bisogna essere alla sua altezza), sotto = tanto vicino da mettere la mano sotto la palla;
+// scoperta = coseno del braccio vicino sotto cui la palla è libera (poco più di metà bracciata); riesce e bravura = probabilità nel momento
+// giusto a pari statistiche e quanto conta la differenza; perde = secondi senza spinta dopo un tentativo a vuoto; voglia = tentativi al
+// secondo del computer nel momento giusto; fallo = quanto resta del fallo tattico cercato da chi può arrivare sulla palla.
+export const FIANCO={ palla:.68, mano:1.12, sotto:.9, fianco:1.35, nuota:.8, paralleli:.5, scoperta:.2, riesce:.5, bravura:1.2, perde:.4,
+  freno:.6, pausa:.35, pausaComputer:.7, anticipo:.12, voglia:2.2, fallo:.35, dura:3,
+  spinta:{ lato:1.7, avanti:.45, su:.7, sorpreso:.55 }, salto:{ tempo:.45, su:2.0, davanti:.75 } };
 
 // ---------- FINTE (finte.js) ----------
 // FIRMA (scelta di Ale: «piccolo vantaggio»): chiudere la finta con il suo seguito tipico entro FIRMA.entro secondi spiazza un po'
@@ -826,7 +834,7 @@ export const ALLENAMENTO={
   attesa:[2.4,1.4],      // gioco fermo prima del via: primo tentativo (si legge che cosa fare), gli altri
   esito:1.5,             // e dopo l'esito, prima di rimettere tutti al posto
   tiratori:5,            // rigori: a turno i cinque che tirano meglio
-  finta:{ secondi:8, posti:[[5.4,0],[5,2.6],[5,-2.6],[5.8,1.3],[5.8,-1.3]], meta:13.1, larghezza:6 },
+  finta:{ secondi:8, posti:[[5.4,0],[5,2.6],[5,-2.6],[5.8,1.3],[5.8,-1.3]] },
   respinta:2.2,          // da soli davanti al portiere: secondi per riprendere la respinta, poi il tentativo è finito
   volo:{ secondi:8, posti:[[[6.4,-4.2],[4.4,2.6]],[[7,-1.5],[4.8,3.2]],[[5.4,-4.6],[5.4,1.8]]] },      // chi passa e chi tira, un lato e poi l'altro
   // chi tira parte da lontano; il portiere comincia già fuori dai pali e poi si muove come in partita
@@ -836,13 +844,16 @@ export const ALLENAMENTO={
   alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.15,-1.15,-1.15,1.15,-1.15,1.15,1.15] },
   boa:{ secondi:8, posti:[[2.6,0,.45],[2.6,0,-.45],[2.8,1.1,-.4],[2.8,-1.1,.4],[2.4,.6,.45]] },      // metri, lato, spalla coperta dal marcatore
   contrasto:{ secondi:10, studia:.7, respiro:.6, posti:[[8.5,0],[8.2,2.6],[8.2,-2.6]], chi:[6,4,5] },      // chi porta palla tira dopo «respiro» s senza pressione
+  // Palla a fianco (v1.76): si parte di lato, alla sua altezza; lui scende già stanco («fiato»: con la palla e senza energia si
+  // nuota più piano, così si può raggiungere); chi porta palla tira quando arriva a «tira» metri
+  fianco:{ secondi:9, metri:14.5, dietro:0, lato:1.2, fiato:.12, corsie:[0,2.4,-2.4,-1.2,1.2], tira:6.5, chi:[4,5,6,2,3] },
   uomo:{ secondi:18, palla:[4,5], espulsi:[6,4,2,5,3] },
   meno:{ secondi:18 },   // stessi posti di Uomo in più, a parti scambiate
   rientro:{ secondi:12 },// stessi posti di Controfuga
   schemi:{ secondi:20, palla:[4,6,5], difesa:[2,2,1,2,1], anticipo:6 },      // la palla parte dalla 2, dalla 3 o dalla 4; difesa 2 = pressing, 1 = zona
   centro:{ secondi:20, palla:[4,5,6], difesa:[2,2,1] },
-  // chi porta palla comincia a metà vasca; gli altri difensori inseguono da circa 4 m e chiudono se si perde tempo
+  // chi porta palla comincia a metà vasca; due difensori inseguono da circa 4 m e chiudono se si perde tempo (v1.76: gli altri non sono in acqua)
   controfuga:{ secondi:12, due:{ att:[[13,-2.6],[12,3.4]], dif:[[6.6,.6]] }, tre:{ att:[[13.2,0],[11.6,-5],[11.6,5]], dif:[[6.8,-1.7],[6.8,1.7]] },
-    insegue:[[17,0],[17.4,3.2],[17.4,-3.2],[18,6.4],[18,-6.4]], segue:[[19.4,1.6],[19.4,-1.6],[20,5],[20,-5]] },
+    insegue:[[17,1.6],[17,-1.6]] },
   ultimo:{ secondi:20, punteggio:[9,10] },
 };

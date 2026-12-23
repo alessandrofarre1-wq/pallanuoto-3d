@@ -20,10 +20,11 @@ import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
 import { statoArcade } from './rigore-arcade.js';
 import { comandoInUso, senzaTasti } from './comando-in-uso.js';
 import { statoSfida } from './sfide.js';
+import { momentoFianco } from './palla-a-fianco.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
-let schemiAperti=!TOUCH, invitoBattuta=false;
+let schemiAperti=!TOUCH, invitoBattuta=false, oraFianco=false;
 // v1.70: con tastiera o controller la fila dell'uomo in più resta aperta, come sul computer
 const conDito=()=>TOUCH&&!senzaTasti();
 export function apriSchemi(v){ schemiAperti = v===undefined ? !schemiAperti : (conDito() ? v : true); }
@@ -102,6 +103,9 @@ export function updateHUD(){
       const b=document.querySelector('.tb[data-b="pass"]');
       if(b)b.setAttribute('aria-label',pronta?'Passa al compagno per battere':difesa?'Contrasta: uno o due tocchi disturbano il portatore, il terzo ravvicinato è fallo':'Passa');
     }
+    // v1.76: bordo oro su CONTRASTA nel momento giusto per togliere la palla a chi nuota a fianco (oro = azione richiesta)
+    { const ora=!!(difesa&&ctrl?.team.human&&!game.autoplay&&momentoFianco(ctrl,ball.holder)), b=ora!==oraFianco&&document.querySelector('.tb[data-b="pass"]');
+      if(b){ oraFianco=ora; b.classList.toggle('ora',ora); } }
     if(invitoBattuta!==pronta){
       invitoBattuta=pronta;
       document.querySelector('#joy span').textContent=pronta?'MUOVI PER BATTERE':'MUOVI';

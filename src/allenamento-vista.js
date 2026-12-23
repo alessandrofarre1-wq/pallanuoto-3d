@@ -15,7 +15,7 @@ function carta(s){
   return `<button type="button" class="sf-sfida" data-sfida="${s.id}"><span class="sf-testa"><b>${s.nome}</b>${stelle(n)}</span><span class="sf-cosa">${s.cosa}</span>
     <span class="sf-record">${x?`Record <strong>${risultato(s,x.record)}</strong>`:'Mai provata'}${prossima?` · ${n+1}ª stella a ${prossima}`:' · tutte le stelle'}</span></button>`;
 }
-// Uscendo da una sfida l'elenco si riapre su quella, senza doverla ricercare fra quindici.
+// Uscendo da una sfida l'elenco si riapre su quella, senza doverla ricercare fra sedici.
 let giocata=null;
 export const ricordaSfida=id=>{ giocata=id; };
 /** La scelta: Tecnica e Tattica. */
