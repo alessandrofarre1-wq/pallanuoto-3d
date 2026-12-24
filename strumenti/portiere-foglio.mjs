@@ -15,7 +15,7 @@ for(const caso of casi){
     for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0});
     const c=A.players[4],e=A.players[5]; const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
     k.x=gx-d*.7;k.z=0; Object.assign(c,{x:gx-d*5.2,z:caso==='scivola'?-5.4:0,fx:d,fz:0}); Object.assign(e,{x:gx-d*5.2,z:5.4,fx:d,fz:0}); R.giveBall(c); const out=[],mis=[];
-    const n=caso==='scivola'?200:150, quando=SCATTI?SCATTI.split(',').map(Number):caso==='scivola'?[60,66,72,78,84,90,96,104,112,120,130,140]:[70,78,84,88,92,96,99,102,106,112,120,130];
+    const n=caso==="scivola"?200:176, quando=SCATTI?SCATTI.split(',').map(Number):caso==='scivola'?[60,66,72,78,84,90,96,104,112,120,130,140]:[70,78,84,88,92,96,99,102,106,112,120,130];
     for(let f=0;f<=n;f++){ via(); g.shot=25; if(g.state!=='play'&&f<90)g.state='play'; c.vx=c.vz=0; e.vx=e.vz=0; c.decideT=e.decideT=9;
       if(caso==='scivola'){ if(f===60)R.giveBall(e); Object.assign(c,{x:gx-d*5.2,z:-5.4});Object.assign(e,{x:gx-d*5.2,z:5.4}); }
       else { Object.assign(c,{x:gx-d*5.2,z:0}); if(f===72){ const T=window.__T; T.launch(c,gx,caso==='alto'?.72:caso==='centro'?.55:.2,caso==='centro'?.1:1.2,.50,'shot',0); Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:1.2,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false}); } }

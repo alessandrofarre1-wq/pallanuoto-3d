@@ -1238,4 +1238,5 @@ Nella v1.37 la tenuta di TIRO non impone più la stessa cadenza a ogni finta. Il
 
 - v1.85, viso del portiere. Dalla v1.04 dopo una parata confermata il portiere faceva il sorriso largo (`euphoria`) per 1,6 s. Ale: «non ho capito perché il portiere sorride». Ora resta concentrato (`focus`) e la prova `mimica-esultanze` controlla questo.
 - v1.85, corpo del portiere. Attesa, spostamento di lato e tuffo disegnati con pose scritte a mano (v1.60) sono sostituiti dai movimenti letti nei video di Ale. Regole di posizione, reazione e parata restano quelle.
-- v1.85, portiere rivolto alla palla. Il corpo disegnato seguiva sempre la palla, anche dietro la porta. Ora il petto si ferma a circa 50 gradi dal campo e la testa fa il resto.
+- v1.85, portiere rivolto alla palla. Il corpo disegnato seguiva sempre la palla, anche dietro la porta. Ora il petto si ferma a circa 50 gradi dal campo e la testa fa il resto, anche con la palla appena raccolta in mano.
+- v1.85, braccio della parata. Il disegno usava sempre la mano scelta dal gioco (`latoMano`), che guarda la palla e non il campo: il braccio poteva passare davanti al collo (Ale: «occhio al braccio destro del portiere»). Ora il disegno sceglie il braccio dalla parte della palla; il gioco e l’esito non cambiano.

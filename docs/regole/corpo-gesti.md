@@ -112,7 +112,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   identico a quello del video»; `grafica/portiere-video.js`, `PORTIERE_VIDEO`, dati in `grafica/dati/portiere-video.js`): attesa, scivolata
   e tuffo sono rotazioni lette nei video, non pose scritte a mano. Vengono dopo tutte le altre pose e non toccano `p.J` né `p.ballW`.
   Il tuffo si fa intero o non si fa, uno per parata, solo se la palla arriva davvero in porta, e finisce sempre; parte guardando il campo
-  (al massimo 20 gradi). Il palmo va sul volume che ferma la palla e il corpo lo accompagna. Fra un movimento e l’altro niente dissolvenza:
+  (al massimo 20 gradi). Il palmo va sul volume che ferma la palla e il corpo lo accompagna.
+  Il gomito sta sotto e di fuori rispetto alla linea fra spalla e mano (Ale: «il gomito è messo in modo innaturale») e il braccio che va sulla
+  palla è quello dalla sua parte (`s.mano`), non sempre quello del gioco; di lato e nel tuffo nessun braccio attraversa il petto (dopo la parata centrale va bene ad Ale com’è). Se
+  raccoglie una palla caduta fra sé e la porta il corpo resta verso il campo e la palla disegnata lo segue (`p.giroVista`). Fra un movimento e l’altro niente dissolvenza:
   la differenza con la posa di prima si scioglie in 0,2-0,34 s, osso per osso. Parate addosso, sopra la testa e in uscita usano ancora le
   braccia del gioco, con le gambe del video. Correzioni di Ale: «la testa è dritta» (gira soltanto), «non è una posa naturale, guarda le
   mani» (polso al massimo a 30 gradi), «il movimento è completamente innaturale» sul portiere di spalle dopo la parata: il petto resta

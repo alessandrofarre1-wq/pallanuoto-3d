@@ -37,22 +37,32 @@ try{
     const v=new V(),w=new V(),u=new V(),qa=new q(),qb=new q(),gambe=['thigh_l','calf_l','thigh_r','calf_r'],busto=['pelvis','spine_01','spine_02','spine_03'];
     const caso=(tipo,verso)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;for(const t of H.teams)t.contro=null;
       for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null});
-      const c=A.players[4],e=A.players[5],esito={tipo,verso,testa:0,polso:0,ginocchio:-9,piede:-9,salto:0,saltoMano:0,petto:1,quando:'',schiena:1,oscilla:[9,-9],posa:{gambe:[],busto:[]},contatto:null,modi:{}};let prima=null;
+      const c=A.players[4],e=A.players[5],esito={tipo,verso,testa:0,polso:0,ginocchio:-9,piede:-9,salto:0,saltoMano:0,gomito:-1,croce:0,petto:1,quando:'',schiena:1,oscilla:[9,-9],posa:{gambe:[],busto:[]},contatto:null,modi:{}};let prima=null;
       const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
       k.x=gx-d*.7;k.z=0;const lato=tipo==='scivola'?-5.4*verso:verso>0?0:-.66;      // la palla parte dalla mano destra: spostato, i due lati sono uguali
       Object.assign(c,{x:gx-d*5.2,z:lato,fx:d,fz:0});Object.assign(e,{x:gx-d*5.2,z:5.4*verso,fx:d,fz:0});R.giveBall(c);
-      for(let f=0;f<=(tipo==='scivola'?170:150);f++){ via();g.shot=25;if(g.state!=='play'&&f<90)g.state='play';c.vx=c.vz=e.vx=e.vz=0;c.decideT=e.decideT=9;Object.assign(c,{x:gx-d*5.2,z:lato});Object.assign(e,{x:gx-d*5.2,z:5.4*verso});
+      for(let f=0;f<=(tipo==='scivola'?170:190);f++){ via();g.shot=25;if(g.state!=='play'&&f<90)g.state='play';c.vx=c.vz=e.vx=e.vz=0;c.decideT=e.decideT=9;Object.assign(c,{x:gx-d*5.2,z:lato});Object.assign(e,{x:gx-d*5.2,z:5.4*verso});
         if(tipo==='scivola'&&f===60)R.giveBall(e);
-        if(tipo!=='scivola'&&f===72){k.z=k.vz=0;Tiri.launch(c,gx,tipo==='alto'?.72:.2,1.2*verso,.5,'shot',0);Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:1.2*verso,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+        if(tipo!=='scivola'&&tipo!=='dietro'&&f===72){k.z=k.vz=0;const zp=tipo==='centro'?.1*verso:1.2*verso;Tiri.launch(c,gx,tipo==='alto'?.72:tipo==='centro'?.55:.2,zp,.5,'shot',0);Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:zp,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+        // la palla cade fra lui e la porta: il gioco lo gira verso la porta, poi la raccoglie
+        if(tipo==='dietro'&&f>=60&&f<=72){const a=(f-60)/12*Math.PI*verso;k.fx=k.team.dir*Math.cos(a);k.fz=Math.sin(a);if(f===72)R.giveBall(k);}
         window.__passo();H.replay.interrompiReplay();if(f<50)continue;
+        if(B.holder===k){const G=k.mesh.g;G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);esito.tiene=Math.min(esito.tiene??1,v.x*k.team.dir/Math.hypot(v.x,v.z));esito.presa=Math.max(esito.presa||0,f>95&&k.ballVistaW?Math.hypot(...K().prese[k.mano==='S'?'S':'D'].getWorldPosition(w).toArray().map((x,i)=>x-k.ballVistaW[i])):0);}
         const C=K(),s=C.portiereVideo,O=C.ossa,G=k.mesh.g,pos=o=>o.getWorldPosition(new V());G.updateWorldMatrix(true,true);if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;
         // testa dritta: quanto il suo asse si scosta dalla verticale
         const nodo=n=>s.nodi[D.ossa.indexOf(n)],ruota=n=>{const x=nodo(n);G.getWorldQuaternion(qb).invert();return x.osso.getWorldQuaternion(new q()).premultiply(qb).multiply(qa.copy(x.riposo).invert());};
         if(s.centro===0){const t=ruota('head');v.set(0,1,0).applyQuaternion(t);esito.testa=Math.max(esito.testa,Math.acos(Math.min(1,v.y))*180/Math.PI);}
-        for(const x of ['D','S']){const a=pos(O['avam'+x]),m=pos(O['mano'+x]),z=pos(s.nocche[x==='D'?0:1]);esito.polso=Math.max(esito.polso,z.sub(m).angleTo(m.clone().sub(a))*180/Math.PI);esito.ginocchio=Math.max(esito.ginocchio,pos(O['gamba'+x]).y);esito.piede=Math.max(esito.piede,pos(O['piede'+x]).y);}
+        for(const x of ['D','S']){const a=pos(O['avam'+x]),m=pos(O['mano'+x]),b=pos(O['brac'+x]);
+          // gomito: di quanto sporge dalla parte sbagliata della linea fra spalla e mano (quella giusta è sotto e di fuori)
+          if(s.mani[x]>.05){const l=m.clone().sub(b).normalize(),g=a.clone().sub(b);g.addScaledVector(l,-g.dot(l));const giusto=b.clone().sub(pos(O[x==='D'?'bracS':'bracD'])).normalize().multiplyScalar(.45);giusto.y-=1;giusto.addScaledVector(l,-giusto.dot(l)).normalize();const w=-g.dot(giusto);if(w>esito.gomito){esito.gomito=w;esito.quandoGomito=f+' '+s.modo+' '+s.mani[x].toFixed(2);}}
+          const z=pos(s.nocche[x==='D'?0:1]);esito.polso=Math.max(esito.polso,z.sub(m).angleTo(m.clone().sub(a))*180/Math.PI);esito.ginocchio=Math.max(esito.ginocchio,pos(O['gamba'+x]).y);esito.piede=Math.max(esito.piede,pos(O['piede'+x]).y);}
+        // un braccio non passa davanti al collo o dentro il petto, nella parata di lato e nel tuffo (quella centrale va bene ad Ale così): gomito dalla sua parte, mano al massimo poco oltre la metà
+        if(s.centro===0){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert()).invert(),metaP=pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5);
+          for(const [x,l] of [['D',1],['S',-1]])for(const [o,quanto] of [['avam',.04],['mano',.2]]){const z=-w.copy(pos(O[o+x])).sub(metaP).applyQuaternion(t).z*l-quanto;if(z>esito.croce){esito.croce=z;esito.quandoCroce=f+' '+s.modo+' '+o+x;}}}
         // mai le spalle al campo, nemmeno quando la palla parata gli finisce dietro; mai una mano dietro la schiena
         if(s.centro===0){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert());v.set(1,0,0).applyQuaternion(t);const verso=v.x*k.team.dir/Math.hypot(v.x,v.z);if(verso<esito.petto){esito.petto=verso;esito.quando=f+' '+s.modo;}
-          t.invert();for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
+          t.invert();
+          for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
         // identità con il video quando nessun raccordo è in corso
         if(s.raccordo===0&&s.modo!=='attesa'){const spec=(s.modo==='tuffo'?s.versoTuffo:s.versoScivola)>0,giro=s.modo==='tuffo'?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
           for(const [nome,lista] of [['gambe',gambe],['busto',busto]])for(const o of lista){const f0=s.modo==='tuffo'?nome==='gambe'||o==='pelvis'?s.faseGambe:s.faseTuffo:s.faseScivola,vero=leggi(s.modo,f0,D.ossa.indexOf(o),spec).premultiply(su);let mio=ruota(o);
@@ -60,24 +70,29 @@ try{
         const ora={};for(const o of ['piedeD','piedeS','gambaD','gambaS','testa','bacino','manoD','manoS'])ora[o]=G.worldToLocal(pos(O[o]));
         if(prima)for(const o in ora){const L=ora[o].distanceTo(prima[o]);if(o.startsWith('mano'))esito.saltoMano=Math.max(esito.saltoMano,L);else esito.salto=Math.max(esito.salto,L);}
         if(s.modo==='attesa'&&s.raccordo===0&&s.parata===0&&tipo!=='scivola'){const y=pos(O.testa).y;esito.oscilla=[Math.min(esito.oscilla[0],y),Math.max(esito.oscilla[1],y)];}
-        prima=ora;const T=k.tentativoPortiere;if(!esito.contatto&&B.contattoPortiere?.punto&&T){u.fromArray(Array.isArray(B.contattoPortiere.punto)?B.contattoPortiere.punto:[B.contattoPortiere.punto.x,B.contattoPortiere.punto.y,B.contattoPortiere.punto.z]);const x=T.latoMano===1?'D':'S';esito.contatto={mano:x,parte:B.contattoPortiere.parte,modo:s.modo,gesto:T.gesto,centro:+s.centro.toFixed(2),cm:100*Math.min(...(T.dueMani?['D','S']:[x]).map(l=>C.prese[l].getWorldPosition(w).distanceTo(u)))};}
+        prima=ora;const T=k.tentativoPortiere;if(!esito.contatto&&B.contattoPortiere?.punto&&T){u.fromArray(Array.isArray(B.contattoPortiere.punto)?B.contattoPortiere.punto:[B.contattoPortiere.punto.x,B.contattoPortiere.punto.y,B.contattoPortiere.punto.z]);const x=(T.dueMani?T.latoMano:s.mano)===1?'D':'S';esito.contatto={mano:x,parte:B.contattoPortiere.parte,modo:s.modo,gesto:T.gesto,centro:+s.centro.toFixed(2),cm:100*Math.min(...(T.dueMani?['D','S']:[x]).map(l=>C.prese[l].getWorldPosition(w).distanceTo(u)))};}
       }
       for(const nome of ['gambe','busto']){const l=esito.posa[nome];esito.posa[nome]=l.length?{n:l.length,medio:l.reduce((a,b)=>a+b,0)/l.length,massimo:Math.max(...l)}:null;}
       return esito; };
     const mioFronte=G=>{G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);return Math.atan2(-v.z,v.x);};
-    const out=[];for(const verso of [1,-1])for(const tipo of ['alto','basso','scivola']){
+    const out=[];for(const verso of [1,-1])for(const tipo of ['centro','alto','basso','scivola','dietro']){
       // il portiere può leggere male il tiro e restare al centro: si tira finché si tuffa
-      let c;for(let i=0;i<8;i++){c=caso(tipo,verso);if(c.modi[tipo==='scivola'?'scivolata':'tuffo']>20&&(tipo==='scivola'||c.contatto?.modo==='tuffo'&&c.contatto.parte==='mano'))break;}out.push(c);}return out; });
+      let c;for(let i=0;i<8;i++){c=caso(tipo,verso);if(tipo==='dietro')break;if(tipo==='centro'){if(c.contatto?.parte==='mano')break;continue;}if(c.modi[tipo==='scivola'?'scivolata':'tuffo']>20&&(tipo==='scivola'||c.contatto?.modo==='tuffo'&&c.contatto.parte==='mano'))break;}out.push(c);}return out; });
   for(const c of r)console.log(JSON.stringify(c,(k,v)=>typeof v==='number'?+v.toFixed(2):v));
   for(const c of r){ const chi=`${c.tipo} ${c.verso>0?'a destra':'a sinistra'}`;
-    assert.ok(c.modi[c.tipo==='scivola'?'scivolata':'tuffo']>8,chi+': il movimento del video si vede');
+    // raccoglie la palla caduta alle sue spalle senza dare la schiena al campo
+    if(c.tiene!==undefined)assert.ok(c.tiene>.4,`${chi}: con la palla in mano il corpo resta verso il campo (${c.tiene.toFixed(2)})`);
+    if(c.tipo==='dietro'){assert.ok(c.tiene!==undefined&&c.presa<.35,`la palla resta in mano (${(c.presa*100).toFixed(0)} cm)`);continue;}
+    if(c.tipo!=='centro')assert.ok(c.modi[c.tipo==='scivola'?'scivolata':'tuffo']>8,chi+': il movimento del video si vede');
     assert.ok(c.testa<2,`${chi}: testa dritta (${c.testa.toFixed(1)}°)`);
     // nella scivolata del video il petto arriva a 80 gradi dal campo (0,17), nel tuffo a 75: mai oltre 84, nemmeno nei raccordi
     assert.ok(c.petto>.1,`${chi}: il petto resta verso il campo (${c.petto.toFixed(2)}, fotogramma ${c.quando})`);
     assert.ok(c.schiena>-.12,`${chi}: nessuna mano dietro la schiena (${(c.schiena*100).toFixed(0)} cm)`);
+    assert.ok(c.gomito<.05,`${chi}: gomito sotto e di fuori (${(c.gomito*100).toFixed(0)} cm dalla parte sbagliata, fotogramma ${c.quandoGomito})`);
+    assert.ok(c.croce<=0,`${chi}: nessun braccio attraversa il petto (${(c.croce*100).toFixed(0)} cm di troppo, fotogramma ${c.quandoCroce})`);
     assert.ok(c.polso<31,`${chi}: polso naturale (${c.polso.toFixed(0)}°)`);
     assert.ok(c.ginocchio<-.05&&c.piede<-.05,`${chi}: gambe sott'acqua (${c.ginocchio.toFixed(2)}, ${c.piede.toFixed(2)})`);
-    assert.ok(c.posa.gambe.n>20&&c.posa.gambe.medio<3&&c.posa.busto.medio<3,`${chi}: gambe e busto come nel video`);
+    if(c.tipo!=='centro')assert.ok(c.posa.gambe.n>20&&c.posa.gambe.medio<3&&c.posa.busto.medio<3,`${chi}: gambe e busto come nel video`);
     assert.ok(c.salto<.33,`${chi}: nessuno scatto (${(c.salto*100).toFixed(0)} cm in un fotogramma)`);
     if(c.tipo!=='scivola'){ // il palmo sta nel volume che ferma la palla (raggio 11 cm), e la palla può averlo toccato fra due fotogrammi
       assert.ok(c.contatto&&c.contatto.cm<16,`${chi}: la mano arriva sulla palla`);assert.ok(c.oscilla[1]-c.oscilla[0]<.06,`${chi}: in attesa la testa sta ferma`); }
