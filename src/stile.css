@@ -497,7 +497,7 @@ body.touch #fps b{font-size:12px}
 .cf-barra{height:5px;border-radius:3px;background:rgba(220,235,255,.3);overflow:hidden}
 .cf-barra i{display:block;height:100%;background:var(--h-oro);border-radius:3px}
 .cf-testo{grid-column:1/-1;text-align:center;font-weight:600;color:rgba(235,245,255,.7);font-size:var(--t-testo)}
-#rosaBox{margin:8px auto 0;width:100%;max-width:640px}
+#rosaBox{margin:8px auto 0;width:100%;max-width:920px}
 /* --- impostazioni: righe con icona e menu a tendina --- */
 .imp{display:flex;flex-direction:column;width:100%;max-width:560px;margin:4px auto 0;border-radius:18px;background:rgba(14,52,120,.72);border:1px solid rgba(150,205,255,.3);overflow:hidden}
 .riga{display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
@@ -595,15 +595,38 @@ body.touch #fps b{font-size:12px}
   .card-sq{padding:6px 46px 6px 10px} .band.grande.tonda{width:44px;height:44px} .cs-lab{font-size:var(--t-testo)}
   .es{width:50px;padding:4px 0} .es .band.tonda{width:28px;height:28px} .passi{display:none}
 }
-/* rosa e figurine (dentro «Rosa e statistiche») */
-#rosa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
-.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 8px;font-size:var(--t-nota);line-height:1.35;position:relative}
-.fig.ris{opacity:.72}
-.fig b{font-size:var(--t-testo)}
-.fig .ov{position:absolute;right:7px;top:5px;font-size:var(--t-titolo);font-weight:800;color:#facc15}
-.fig .st{display:flex;gap:6px;margin-top:3px;font-variant-numeric:tabular-nums}
-.fig .st span{background:rgba(0,0,0,.25);border-radius:4px;padding:1px 4px}
-.fig.camp{border-color:#facc15}
+/* formazione prima della partita (v1.83, rosa-vista.js): lo stesso disegno dei Cambi, i sette davanti alla porta e la panchina; di chi si
+   tocca si legge tutto in uno spazio che c'è sempre, così sotto il dito niente si sposta */
+#rosa{display:grid;gap:12px;margin-top:6px}
+#rosa .pc-squadra{grid-area:auto;height:320px;overflow:hidden}
+#rosa .pc-campo .pc-tondo{filter:drop-shadow(0 2px 4px rgba(2,20,34,.45))}
+.rs-val{font:800 var(--t-testo)/16px system-ui;font-variant-numeric:tabular-nums;color:#ffdf8a;text-shadow:0 1px 3px rgba(2,20,34,.65)}
+#rosa h3{margin:12px 0 6px;font-size:var(--t-nome);font-weight:800}
+.rs-lista{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px}
+#menu .rs-lista .pc-riserva{min-height:104px;padding:8px 1px}
+#menu .rs-lista .rs-altro{min-height:56px}
+#rosa .pc-g.no{opacity:.4}
+#rosa .rs-altro.puo{box-shadow:inset 0 0 0 1px rgba(255,201,60,.55)}#rosa .rs-altro.scelto{box-shadow:inset 0 0 0 2px #ffc93c}
+.rs-spazio{min-height:172px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.rs-rose{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rosa .fm-rosa{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px;border:1px solid var(--m-linea);border-radius:6px;color:#fff;font-size:var(--t-nota);line-height:1.2;text-align:left}
+#rosa .fm-rosa b{font-size:var(--t-testo);color:var(--h-oro)}
+#rosa .fm-rosa.on{border-color:var(--m-ciano);background:#1b5a60}
+#rosa .fm-ripristina{align-self:flex-start;padding:0;color:var(--m-ciano);font-size:var(--t-testo);font-weight:700}
+.rs-chi{display:grid;gap:6px}.rs-chi p{margin:0;font-size:var(--t-testo);line-height:1.3;color:#cfe3ff}
+.rs-nome{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:var(--t-nome)}
+.rs-nome b{min-width:0;font-size:inherit;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-nome strong{flex:none;color:var(--h-oro)}
+.rs-qualita{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rs-qualita span{display:flex;flex-direction:column;min-width:0;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.28);line-height:1.25}
+.rs-qualita small{font-size:var(--t-nota);color:#cfe3ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-qualita b{font-size:var(--t-testo);font-variant-numeric:tabular-nums}
+@media (orientation:portrait) and (max-width:520px){ #rosa .pc-squadra{height:348px}#menu #rosa .pc-campo{--v:46px} }
+@media (orientation:landscape) and (max-height:500px){ #rosa .pc-squadra{height:272px}#menu #rosa .pc-campo{--v:44px;padding:0;gap:0} }
+@media (min-width:700px){
+  #rosa{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+  #rosa h3:first-of-type{margin-top:8px}
+}
+/* le carte dei convocati (tornei) */
+.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px;font-size:var(--t-nota);line-height:1.35}
 
 /* mancino (sezione 4): icona della mano sinistra accanto al nome */
 .manc{display:inline-block;vertical-align:-0.15em;margin-left:.3em;color:var(--h-oro);width:1.05em;height:1.05em}
@@ -655,7 +678,7 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .pc-g.migliore .pc-viso:not(.pc-entra){box-shadow:0 0 0 3px #ffc93c}
 .pc-g.scelto .pc-viso:not(.pc-entra){box-shadow:0 0 0 3px #ffc93c,0 0 18px rgba(255,201,60,.8)}
 .pc-g.no{opacity:.32}
-.pc-nome{max-width:100%;font-size:var(--t-nota);font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(2,20,34,.65)}
+.pc-nome{flex:none;max-width:100%;font-size:var(--t-nota);font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(2,20,34,.65)}
 .pc-testa{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;font-size:var(--t-nome)}
 .pc-testa b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-testa strong{color:#ffc93c}
 #menu .pc-riserva{--v:40px;justify-content:center;border-radius:6px;padding:4px 1px;gap:4px;background:rgba(16,34,46,.6)}
@@ -673,7 +696,7 @@ body.touch:not(.senza-tasti) #qte{display:none}
 }
 @media (min-height:600px){ #menu .pc-campo{--v:70px;width:120px}#menu .pc-riserva{--v:56px}.pc-nome{font-size:var(--t-testo)} }
 @media (min-height:600px) and (orientation:portrait) and (max-width:520px){ #menu .pc-campo{--v:54px;width:92px}#menu .pc-riserva{--v:46px}.pc-nome{font-size:var(--t-nota)} }
-@media (orientation:portrait) and (max-width:520px) and (max-height:760px){ #menu .pc-campo{--v:44px;width:82px;gap:1px}#menu .pc-riserva{--v:36px} }
+@media (orientation:portrait) and (max-width:520px) and (max-height:760px){ #menu .pc-campo{--v:42px;width:82px;gap:0}#menu .pc-riserva{--v:34px;gap:2px} }
 
 /* cambi durante il gioco (pulsante CAMBI, tasto B): il gioco non si ferma */
 /* CAMBI: in basso al centro, fondo trasparente e testo pieno; area di tocco di 44 px. */
@@ -695,25 +718,6 @@ body.touch:not(.senza-tasti) #qte{display:none}
 @media (max-width:720px){ #cambiBox{max-width:calc(100vw - 230px)} }
 
 /* formazione nella schermata Squadre */
-#rosa .fm-aiuto{grid-column:1/-1;margin:2px 0 4px;font-size:var(--t-testo);color:#cfe3ff}
-#rosa .fm-titolo{grid-column:1/-1;font:800 var(--t-testo) system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--h-oro,#f5c542);margin-top:6px}
-#rosa button.fig{font:inherit;color:inherit;text-align:left;cursor:pointer}
-#rosa .fig.scelto{outline:2px solid var(--h-oro,#f5c542)}
-#rosa .fig.puo{outline:1px dashed var(--h-oro,#f5c542)}
-#rosa .fig.altro{opacity:.6}
-#rosa .fig.altro.puo{opacity:.9}
-#rosa .fig small{font-size:var(--t-nota);color:#cfe3ff}
-#rosa .fm-posto{display:block;font-style:normal;font-size:var(--t-nota);text-transform:uppercase;letter-spacing:.05em;color:var(--h-oro,#f5c542)}
-#rosa .fm-rose{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px}      /* v0.88: rose dei tornei */
-#rosa .fm-rose-t{flex-basis:100%;font:800 var(--t-testo) system-ui;text-transform:uppercase;letter-spacing:.06em;color:var(--h-oro,#f5c542)}
-#rosa .fm-rose-t b{color:#fff;font-size:var(--t-testo);margin-left:4px}
-#rosa .fm-rosa{background:none;border:1px solid var(--m-linea);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font-size:var(--t-testo);min-height:36px}
-#rosa .fm-rosa b{margin-left:4px;color:var(--h-oro,#f5c542)}
-#rosa .fm-rosa.on{border-color:var(--m-ciano);background:#1b5a60}
-#rosa .fm-ripristina{grid-column:1/-1;justify-self:start;margin-top:6px;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
-#rosa .fm-dati{display:block;font-size:var(--t-nota);color:#9fc3ef;margin-top:2px}
-#rosa .fm-finta{display:block;font-size:var(--t-nota);color:#ffd479;margin-top:2px}
-#rosa .fm-fonte{font-size:var(--t-nota);color:#9fc3ef}
 
 /* barra dei cambi con nome e cognome, ruolo e valutazione (richiesta di Ale) */
 #cambiBox{max-width:min(640px,calc(100vw - 280px));max-height:calc(100vh - 120px);overflow:auto}
@@ -1189,7 +1193,6 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
 .conv-lista button.fig.on{opacity:1;outline:2px solid var(--h-oro,#f5c542)}
 .conv-lista .fig small{font-size:var(--t-nota);color:#cfe3ff}
 .conv-lista .fm-dati{display:block;font-size:var(--t-nota);color:#9fc3ef;margin-top:2px}
-.conv-lista .fm-finta{display:block;font-size:var(--t-nota);color:#ffd479;margin-top:2px}
 
 /* v1.17 (spunto D): menu tra i tempi e al time-out. In orizzontale statistiche a sinistra, Riprendi, Cambi e Tattica a destra */
 #menu #vIntervallo.on{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"testa azioni" "stat azioni";align-content:center;align-items:start;gap:10px 5vw;padding:max(16px,var(--st)) max(5vw,var(--sr)) max(16px,var(--sb)) max(5vw,var(--sl))}
@@ -1294,7 +1297,7 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
   .rc-colonne{gap:0 20px} .rc-colonne h3{margin-top:12px} .rc-riga>strong{width:44px;font-size:26px} .rc-conti span{padding:6px 4px}
 }
 
-/* ================= TRAINING CENTER (v1.71, quindici sfide dalla v1.72, sedici dalla v1.76) ================= */
+/* ================= TRAINING CENTER (v1.71, quindici sfide dalla v1.72, sedici dalla v1.76, diciassette dalla v1.83) ================= */
 #vHome .modalita-home>.m-cta b{letter-spacing:-.04em;line-height:1.05}
 @media (orientation:landscape) and (max-height:430px){ #vHome .modalita-home>.m-cta b{white-space:nowrap} }
 @media (orientation:portrait) and (max-width:700px){  }

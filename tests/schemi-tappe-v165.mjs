@@ -97,11 +97,12 @@ for(const dir of [1,-1]){
   Object.assign(p,{x:3,z:2.8});assert.equal(tappaAttuale(m,2).corre,false);assert.equal(m.arrivo,2);
   const n={p:{x:0,z:0},k:0,da:0,arrivo:null,punti:[{x:3,z:0,fino:2,r:.5},{x:3,z:3}]};tappaAttuale(n,2.01);assert.equal(n.k,1,'non resta fermo ad aspettare');
 }
-// Il momento giusto: palla larga per U, T, I e G; in mano a chi apre per A, B e C; «taglia e torna» solo contro zona e M; mai se appena visto.
+// Il momento giusto: palla larga per U, T, I e G; in mano a chi apre per A, B e C; «taglia e torna» e il doppio centroboa solo contro la M; mai se appena visto.
 for(const dir of [1,-1]){
   const giusti=(portatore,difesa)=>{scena({dir,portatore,difesa});if(portatore===6)Object.assign(att.players[6],{z:0});return Object.keys(C.CHIAMATE).filter(id=>C.momentoGiusto(att,id)).sort().join('');};
   assert.equal(giusti(5,2),'GITU');assert.equal(giusti(4,2),'CGITU');assert.equal(giusti(6,2),'AB');
-  assert.equal(giusti(6,1),'ABV');assert.equal(giusti(6,3),'TV');assert.equal(giusti(5,3),'V');
+  // v1.83: contro la zona «taglia e torna» fa gol 3-14 volte su 100 e non ha più il bordo oro; gli altri secondo la zona (attacco-difese-v183)
+  assert.equal(giusti(6,1),'AB');assert.equal(giusti(6,3),'TVW');assert.equal(giusti(5,3),'VW');
   scena({dir,portatore:5});dif.schemiVisti=['T'];assert.equal(C.momentoGiusto(att,'T'),false,'appena visto');assert.ok(C.momentoGiusto(att,'U'));
   assert.ok(Math.abs(att.players[5].z)>=SP.dalLato);
 }

@@ -1,8 +1,10 @@
 // TRAINING CENTER (v1.71, Ale: «training center con delle sfide», divise «in tecnica e tattica»; «parti con le sei sfide»; v1.72:
-// «procedi con le altre sfide»; v1.76: Palla a fianco). Manca la sfida contro la zona a M: aspetta che Ale spieghi come si attacca. Qui ci sono
+// «procedi con le altre sfide»; v1.76: Palla a fianco; v1.83: Contro la zona M, «può nascere anche la sfida contro la M»). Qui ci sono
 // solo l'elenco, i punti, le stelle e i record: nessun disegno e nessun numero casuale. Le scene in campo, con le regole della partita
 // vera, stanno in sfide.js; le schermate e il salvataggio in allenamento-vista.js. Distanze e tempi: ALLENAMENTO in taratura.js.
 // stelle: i punti che servono per una, due e tre stelle (misurati con strumenti/sonda-sfide.mjs).
+import { ALLENAMENTO as A } from './taratura.js';
+
 export const SFIDE=Object.freeze([
   { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Segna più rigori che puoi', tentativi:10, massimo:10, stelle:[5,7,9] },
   { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Dieci rigori da parare', obiettivo:'Leggi il braccio e parali', tentativi:10, massimo:10, stelle:[2,4,6] },
@@ -19,6 +21,7 @@ export const SFIDE=Object.freeze([
   { id:'rientro', gruppo:'tattica', nome:'Rientro in difesa', cosa:'Tre volte 1 contro 2, tre volte 2 contro 3', obiettivo:'Non farli segnare: i compagni rientrano', tentativi:6, massimo:6, stelle:[2,3,4], difendi:true },
   { id:'schemi', gruppo:'tattica', nome:'Schemi', cosa:'Un gol vale 1, 2 se nasce dallo schema', obiettivo:'Scegli uno schema e servi chi si libera', tentativi:5, massimo:10, stelle:[1,3,5], punti:true },
   { id:'centro', gruppo:'tattica', nome:'Palla alla boa', cosa:'Gol passando dalla boa 2, espulsione 1', obiettivo:'Servi il centroboa quando è libero', tentativi:6, massimo:12, stelle:[4,6,9], punti:true },
+  { id:'emme', gruppo:'tattica', nome:'Contro la zona M', cosa:'Gol da vicino 2, da lontano o espulsione 1', obiettivo:'Chiama il doppio centroboa, poi fai girare la palla', tentativi:6, massimo:12, stelle:[2,4,6], punti:true },
   { id:'ultimo', gruppo:'tattica', nome:'Ultimo attacco', cosa:'Sotto di un gol, 20 secondi, cinque volte', obiettivo:'Pareggia prima della sirena', tentativi:5, massimo:5, stelle:[1,2,3] },
 ].map(s=>Object.freeze({ ...s, stelle:Object.freeze(s.stelle) })));
 export const GRUPPI=Object.freeze([['tecnica','Tecnica'],['tattica','Tattica']]);
@@ -40,6 +43,7 @@ const GOL={
   boa:()=>[2],
   schemi:S=>S.schema?[2,'dallo schema']:[1,'senza schema'],
   centro:S=>S.dallaBoa?[2]:[0,'non è passata dalla boa'],
+  emme:S=>S.gesto?.metri<A.emme.vicino?[2]:[1,'da lontano'],
 };
 export const valoreGol=(S,portiere)=>GOL[S.id]?.(S,portiere)[0]??1;
 /** Al posto del punteggio della partita, la scritta «GOL!» dice quanto vale nella sfida (regole.js, goalScored). */

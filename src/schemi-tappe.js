@@ -2,7 +2,7 @@
 // direzione. Fino alla v1.64 chi tagliava andava dritto verso la porta e il suo marcatore, sempre fra lui e la porta (v1.61), restava a
 // 80 cm: tolta l'uscita del centro nessuno schema liberava un uomo. Qui solo la geometria (TAPPE_SCHEMI in taratura.js): nessun
 // difensore rallentato, nessuna probabilità di gol. Punti in metri dalla porta e di lato; il lato positivo è quello dello schema.
-import { ORDINE, TAPPE_SCHEMI as S } from './taratura.js';
+import { LETTURA_DIFESA as D, ORDINE, TAPPE_SCHEMI as S } from './taratura.js';
 import { goalX } from './stato.js';
 
 const SPECCHIO=[0,1,3,2,5,4,6];
@@ -64,6 +64,20 @@ const SCHEMI={
     const z=v.lato(p),s=Math.sign(z)||1;
     return esito(s,p,[{p,punti:[{...v.punto(V.dentro,z),fino:V.finta,r:.45},v.punto(V.fuori,z-s*V.stringe)]}],sbocchi([p,1]));
   },
+};
+// v1.83 (lettura-difesa.js; LETTURA_DIFESA in taratura.js). Chi entra passa fuori dalla spalla del suo marcatore e arriva davanti alla porta
+// dalla sua parte; il 3 scivola verso il posto che ha lasciato e si porta dietro il suo marcatore.
+function entraEsce(v,F){
+  const i=v.entra,e=i&&v.occupante(i);if(!e||!v.disponibile(e))return null;
+  const s=i===4?1:-1,tre=v.occupante(6);
+  const mosse=[{p:e,punti:[{...v.punto(F.spalla[0],s*F.spalla[1]),fino:S.tappa,r:S.arrivo},v.punto(F.porta[0],s*F.porta[1])]}];
+  if(v.disponibile(tre))mosse.push({p:tre,punti:[{x:tre.x,z:tre.z,fino:F.attesa,r:0},v.punto(F.tre[0],s*F.tre[1])]});
+  return {s,e,tre,mosse};
+}
+// Contro la M: doppio centroboa. Chi entra resta davanti alla porta, il centroboa gli fa posto, il 3 prende il suo posto.
+SCHEMI.W=v=>{
+  const r=entraEsce(v,D.doppio),c=v.occupante(1);if(!r||!v.disponibile(c)||!v.alCentro(c))return null;
+  return esito(r.s,r.e,[...r.mosse,{p:c,punti:[v.punto(D.doppio.centro[0],r.s*D.doppio.centro[1])]}],sbocchi([r.e,1]),{durata:0,doppio:true});
 };
 function taglio(v,side){
   const r=incrocio(v,side,S.taglio);return r&&esito(side,r.e,r.mosse,sbocchi([r.e,2],[r.b,2]));

@@ -3,7 +3,8 @@
 import { GW, HL, HW, clamp } from './costanti.js';
 import { ball, game, goalX, other } from './stato.js';
 import { difensoreEntrata, postoCentro } from './entrate.js';
-import { CENTRO_PALLA, POSIZIONE_BOA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
+import { doppio } from './lettura-difesa.js';
+import { CENTRO_PALLA, LETTURA_DIFESA, POSIZIONE_BOA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
 
 export const difensoreCentro = boa => difensoreEntrata(boa);
 const unita = (x,z) => { const l=Math.hypot(x,z)||1; return {x:x/l,z:z/l}; };
@@ -51,6 +52,9 @@ export function centroTarget(boa){
   const gx=goalX(boa.team),dir=boa.team.dir,base=boa.team.schema?.attacco?.[postoCentro(boa.team)-1]||[2.6,0];
   const def=difensoreCentro(boa),lettura=leggiCentro(boa,def),lato=lettura.lato||Math.sign(ball.z*dir)||(boa.mano==='S'?-1:1);
   let d=base[0],z=base[1];
+  // v1.83 (lettura-difesa.js): con il doppio centroboa si sta uno per parte; contro la zona ci si tira indietro
+  const coppia=doppio(boa.team);if(coppia){ d=LETTURA_DIFESA.doppio.centro[0];z=coppia.side*LETTURA_DIFESA.doppio.centro[1]; }
+  else if(other(boa.team).defPlay===1)d=Math.max(d,LETTURA_DIFESA.centro);
   const duello=d<=5&&Math.abs(z)<=3.2&&Math.abs(gx-boa.x)<5.2;
   if(duello&&lettura.tipo==='anticipo'){ d=Math.max(d,3.5);z-=lato*0.85; }
   else if(duello&&lettura.tipo==='lato') z-=lato*0.65;

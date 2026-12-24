@@ -58,7 +58,7 @@ function soltanto(S,t,...giocano){
   tuttiInAcqua(); fuoriDallAcqua(via,t); S.fermi=new Set(via); S.difesa=2;
 }
 // Tattica a uomini pari: come alla ripresa di un time-out (schieraTimeout), ma con la palla già sul perimetro e il portiere in porta.
-// La difesa resta quella del tentativo, a uomo in pressing (2) o a zona (1). La zona a M non c'è: avrà la sua sfida.
+// La difesa resta quella del tentativo, in pressing (2), a zona (1) o a M (3).
 function schierati(S,posto,difesa){
   const [t,o]=teams; S.difesa=o.defPlay=difesa; schieraTimeout(t); metti(t.players[0],[24.3,0]); t.players[0].freeThrow=false;
   return occupanteAttacco(t,posto);
@@ -180,6 +180,11 @@ const SCENE={
     prepara:(S,k)=>schierati(S,A.centro.palla[k%A.centro.palla.length],A.centro.difesa[k%A.centro.difesa.length]),
     via:annunciaZona,
   },
+  // v1.83: la zona a M dall'inizio, con le chiamate pronte subito: c'è sempre «Doppio centroboa» (lettura-difesa.js)
+  emme:{
+    prepara:(S,k)=>schierati(S,A.emme.palla[k%A.emme.palla.length],3),
+    via(){ game.possT=game.time-A.schemi.anticipo; passaAZona(teams[1],3,true); },
+  },
   ultimo:{
     prepara(){
       const [t,o]=teams; [t.score,o.score]=A.ultimo.punteggio;
@@ -279,7 +284,7 @@ function attacco(S,t,o){
   guarda(S,t);
   if(t.score>S.score[0]){ chiudiTentativo(valoreGol(S,o.players[0]),'gol'); return true; }
   // boa: un'espulsione o un rigore guadagnati valgono già un punto, come in partita sono metà del suo lavoro
-  if((S.id==='boa'||S.id==='centro')&&(espulsiDi(o).length||game.penalty||game.rigoreDifferito)){ chiudiTentativo(1,'espulsione'); return true; }
+  if((S.id==='boa'||S.id==='centro'||S.id==='emme')&&(espulsiDi(o).length||game.penalty||game.rigoreDifferito)){ chiudiTentativo(1,'espulsione'); return true; }
   if(game.possTeam===o||game.rimessaLaterale?.squadra===o){ chiudiTentativo(0,'persa'); return true; }
   if(!S.fermi) return false;
   // da soli davanti al portiere un tiro non entrato chiude il tentativo: niente angolo, e poco tempo per la respinta
@@ -293,8 +298,9 @@ function attacco(S,t,o){
 // Che cosa si è fatto in questo tentativo: serve a dire quanto vale il gol (allenamento.js, valoreGol).
 function guarda(S,t){
   const h=ball.holder, nostro=ball.shooter?.team===t, tiro=ball.state==='flight'&&ball.kind==='shot'&&nostro;
-  if(tiro){ S.tiro=game.time; if(S.revisione!==ball.revisioneTiro){ S.revisione=ball.revisioneTiro; S.gesto={ volo:!!ball.shooter.act?.primaIntenzione, lob:!!ball.lob }; } }
+  if(tiro){ S.tiro=game.time; if(S.revisione!==ball.revisioneTiro){ S.revisione=ball.revisioneTiro; S.gesto={ volo:!!ball.shooter.act?.primaIntenzione, lob:!!ball.lob, metri:Math.hypot(goalX(t)-ball.shooter.x,ball.shooter.z) }; } }
   else if(h?.team===t) S.tiro=null;
+  if(S.id==='emme'&&h?.team===t) S.libero=liberatoDalloSchema(h);
   if(S.id==='schemi'){
     S.giro=t.rotazioneChiamate;
     if(h?.team===t) S.libero=liberatoDalloSchema(h);

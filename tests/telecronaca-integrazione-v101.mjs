@@ -156,7 +156,9 @@ try {
     // v1.76: 1015 → 968, a 11,5 s il 2 dell'Italia è a fianco del 4 dell'Ungheria: prima il contrasto gli dava la palla, ora è un tentativo
     // sulla bracciata che non riesce e l'azione dell'Ungheria va avanti fino al tiro.
     // v1.77: 968 → 747, a 13,6 s l'Ungheria ha l'uomo in più: i pali restano scaglionati, il 3 si muove con la palla e la fa girare, prima la perdeva con un fallo in attacco.
-    assert.equal(snapshot.rngCalls, 747, 'v1.77: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v1.83: 747 → 883, a 16,6 s il 2 dell'Ungheria, marcato stretto dal pressing, va verso la porta e torna fuori: il passaggio che prima gli
+    // arrivava a 17,6 s non parte e il centroboa, rimasto nei 2 metri dopo la respinta, prende controfallo. Fino a lì le due partite sono identiche.
+    assert.equal(snapshot.rngCalls, 883, 'v1.83: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {

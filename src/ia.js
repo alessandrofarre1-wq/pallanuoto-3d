@@ -24,7 +24,9 @@ import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
 import { aggiornaZona, esceSuUomo, postoZona, tornaAZona } from './zona-mista.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
-import { CIRCOLAZIONE, CONTROFUGA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { aggiornaSmarcamento, targetSmarcamento } from './smarcamento.js';
+import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
+import { CIRCOLAZIONE, CONTROFUGA, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -225,13 +227,14 @@ export function aggiornaSchemi(t){
   }
   aggiornaEntrate(t);
   // v1.28: prima lo schema di turno nel giro (uscita del centro, taglio dell'ala; entrate.js schemaInRotazione), poi il blocco preparato
-  if(game.possTeam===t&&pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaInRotazione(t)||preparaBloccoAutomatico(t);
+  if(game.possTeam===t&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&preparaBloccoAutomatico(t);
   const preparato=preparazioneBlocco(t);
   if(preparato?.pronto&&startCut(preparato.p,true,{bloccante:preparato.m,punto:preparato.punto,copertura:preparato.copertura,chiamata:'P'})){
     t.chiamataAttacco=null;if(!preparato.contata)segnaSchema(t,'P');
   }
   // Tagli e blocchi di parità richiedono tutti i sei giocatori per parte.
   // In 5v5/4v4 restano i posti degli atleti vivi, senza riempire il sesto slot.
+  aggiornaSmarcamento(t);
   for(const p of t.players) if(p.cut&&(p.excluded||p.uscendo||game.time-p.cut.t0>6.4||!paritaPiena(t))) p.cut=null;
   if(game.possTeam!==t){ t.copertura=null; for(const p of t.players) p.cut=null; return; }
   if(t.copertura&&(!(t.copertura.entrante.cut||t.copertura.punto&&t.blocco)||t.copertura.chi.excluded||!t.copertura.punto&&t.copertura.chi===ball.holder)) t.copertura=null;
@@ -245,7 +248,7 @@ export function aggiornaSchemi(t){
     if(q&&q!==h&&q!==ctrl&&!q.excluded&&!q.uscendo&&dist(h,q)>=3&&startCut(q,true)){ segnaSchema(t); st.next=game.time+ENTRATA.ogni; return; }
   }
   // v1.41 (GIRO_PALLA): l'entrata automatica parte dopo il giro di palla, quando la difesa si è spostata
-  if(t.entrataAzione||t.rotazioneCentro||game.time<(t.entrataDopo||0)||!st.entrata||!paritaPiena(t)||!h||h.team!==t||h.isGK||!p||p===h||p===ctrl||p.excluded||p.uscendo||p.cut||game.time<st.next||
+  if(t.entrataAzione||t.rotazioneCentro||doppio(t)||game.time<(t.entrataDopo||0)||!st.entrata||!paritaPiena(t)||!h||h.team!==t||h.isGK||!p||p===h||p===ctrl||p.excluded||p.uscendo||p.cut||game.time<st.next||
     Math.abs(goalX(t)-h.x)>8.5||dist(h,p)<3||t.players.some(q=>q.cut)||!giroCompiuto(t)) return;
   // Entrare dietro il difensore che si è abbassato o quando il lato opposto tiene la palla.
   const def=other(t).players.find(q=>!q.excluded&&!q.isGK&&uomoDi(q)===p);
@@ -649,10 +652,12 @@ export function attackTarget(p){
     else return {x:c.via?.x??c.x,z:c.via?.z??c.z,sprint:c.phase===0,deciso:c.phase===0};
   }
   { const a=appoggioChiesto(p); if(a) return a; }      // v1.20 (SBLOCCO): va incontro al compagno bloccato
+  { const s=targetSmarcamento(p); if(s) return s; }      // v1.83: contro il pressing si stacca con un contromovimento
   let f;
   const sup=manUp(t);
   const s=schemaSquadra(t);
-  f=[...(sup?postiUomoDi(t,p,schemaSquadra(t).superiorita,game.time):s.attacco)[(sup?p.i:postoAttacco(p))-1]];
+  const coppia=sup?null:postoDoppio(p,postoAttacco(p));      // v1.83 (lettura-difesa.js)
+  f=[...(coppia||(sup?postiUomoDi(t,p,schemaSquadra(t).superiorita,game.time):s.attacco)[(sup?p.i:postoAttacco(p))-1])];
   if(!sup&&t.copertura?.chi===p&&(t.copertura.entrante.cut||t.copertura.punto&&t.blocco)) return {x:gx-t.dir*t.copertura.d,z:t.copertura.z*t.dir};
   if(!sup&&centroAttacco(t)===p){
     const tagliante=t.players.find(q=>q!==p&&q.cut)||(t.blocco?.entrante!==p?t.blocco?.entrante:null);
@@ -1331,7 +1336,7 @@ export function pericoloTiro(q){
 export function chiLasciare(dif){
   const att=other(dif),boa=centroAttacco(att); let b=null, bs=1e9;
   // v1.61, Ale: la zona a M lascia il 3; chi lo marcava rientra davanti alla boa
-  if(dif.defPlay===3){ const tre=uomoAlTre(att); if(tre) return tre; }
+  if(dif.defPlay===3){ if(doppio(att)) return null; const tre=uomoAlTre(att); if(tre) return tre; }      // v1.83: con il doppio centroboa la M non può lasciare nessuno
   for(const q of att.players){
     if(q.isGK||q.excluded||q===boa||dif.defPlay===1&&dif.zona&&!tornaAZona(dif,q)) continue;      // v1.75: nella zona si lascia uno di chi torna
     const per=pericoloTiro(q);
@@ -1798,6 +1803,7 @@ export function aiCarrier(p,dt){
   const dGoal=Math.hypot(gx-p.x,p.z);
   p.target={x:slot.x+t.dir*0.8, z:slot.z, sprint: Math.abs(p.x-slot.x)>6};
   if(manUp(t)&&dGoal<9&&!p.freeThrow){ const s=puntoConPalla(p,p.target); p.target={x:s.x,z:s.z,sprint:false,slancio:true}; }      // v1.77: con l'uomo in più si muove subito con la palla
+  { const a=avanzaControZona(p,dGoal); if(a) p.target=a; }      // v1.83: contro la zona si avanza finché non gli escono
   // v0.90 (FINTA_RITMO.scivolo): durante la finta e fino al gesto dopo si resta dritti, al massimo uno scivolamento con la bicicletta
   if(p.act?.kind==='fake'||game.time<(p.fintaPronto||0)){ const dx=p.target.x-p.x, dz=p.target.z-p.z, d=Math.hypot(dx,dz), m=FINTA_RITMO.scivolo;
     if(d>m) p.target={x:p.x+dx/d*m, z:p.z+dz/d*m, sprint:false}; }
@@ -1977,7 +1983,7 @@ export function aiCarrier(p,dt){
     if(m&&m.cut&&entrataPronta(m)&&!sottoPressione&&laneClear(p,m.x,m.z,t,0.55)){ aiPass(p,m); return; }
     // La boa può schermare con il corpo il proprio marcatore e tenere libera
     // la mano. La lettura va confermata al rilascio, prima che arrivi un aiuto.
-    if(m===centroAttacco(t)&&!t.contro&&!sottoPressione&&!dopoFintaRiuscita&&occasioneBoa(p,m,true)&&
+    if(m&&(m===centroAttacco(t)||m===dentroDoppio(t))&&!t.contro&&!sottoPressione&&!dopoFintaRiuscita&&occasioneBoa(p,m,true)&&
       aiPass(p,m,RA.rischioPassaggio,()=>occasioneBoa(p,m,true)))return;
     if(m&&laneClear(p,m.x,m.z,t)&&openness(m)>1.5){
       const md=Math.hypot(gx-m.x,m.z),ma=Math.abs(gx-m.x)/Math.max(0.1,md);

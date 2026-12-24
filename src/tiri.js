@@ -5,6 +5,8 @@ import { Vector3 } from 'three';
 import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 // ================= PASSAGGI E TIRI =================
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
+import { dentroDoppio } from './lettura-difesa.js';
+import { faseSmarcamento } from './smarcamento.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
 import { FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
@@ -25,7 +27,7 @@ import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
-import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, LETTURA_DIFESA, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SMARCAMENTO, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
 import { sceltaInAcqua } from './passaggio-acqua.js';
@@ -285,7 +287,7 @@ const spazioDavantiBoa = m => {
 // portiere restano nel rischio della traiettoria, anche se il proprio uomo è battuto.
 export function occasioneBoa(p,m=centroAttacco(p.team),presaDiPosizione=false){
   if(game.state!=='play'||game.possTeam!==p.team||ball.state!=='held'||ball.holder!==p||manUp(p.team)||
-    p.isGK||!m||m===p||m.isGK||m.excluded||m.uscendo||m!==centroAttacco(p.team)||dist(p,m)>S.passaggio||uscitaInCorso(m))return false;
+    p.isGK||!m||m===p||m.isGK||m.excluded||m.uscendo||m!==centroAttacco(p.team)&&m!==dentroDoppio(p.team)||dist(p,m)>S.passaggio||uscitaInCorso(m))return false;
   const gx=goalX(p.team),dg=Math.hypot(gx-m.x,m.z),prof=(gx-m.x)*p.team.dir,linea=(gx-p.x)*p.team.dir;
   if(dg>S.porta||prof<0||Math.abs(m.z)<S.areaLaterale&&prof<2&&prof<linea-S.lineaPalla||m.cut&&!entrataPronta(m))return false;
   const def=difensoreCentro(m),lettura=leggiCentro(m,def,p);
@@ -321,7 +323,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     const d=dist(p,m); if(d<1.2) continue;
     const dg=Math.hypot(gx-m.x,m.z),risk=passLaneRisk(p,m),linea=laneClear(p,m.x,m.z,p.team,0.55);
     if(!assistita&&(!p.team.human||game.autoplay)&&(!linea||risk>=RITMO_ATTACCO.rischioPassaggio))continue;
-    const interno=(!sup&&centroAttacco(p.team)===m)||(sup&&paloUomo(m));
+    const interno=(!sup&&(centroAttacco(p.team)===m||dentroDoppio(p.team)===m))||(sup&&paloUomo(m));
     const cercaSpalla=interno&&!sup&&!assistita&&!p.isGK&&(!p.team.human||game.autoplay)&&dg<4.5;
     const boaChiara=!sup&&interno&&occasioneBoa(p,m,cercaSpalla);
     // Durante il giro il centro ai due metri si serve per un vantaggio reale.
@@ -338,6 +340,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     // preparando. Un'occasione già aperta prevale comunque sullo schema.
     if(preparaP&&(m===c.p||m===c.m)&&!palese&&!boaChiara)continue;
     if(blocco?.possT===game.possT&&game.time<=blocco.fino&&m===blocco.chi&&!palese&&!boaChiara)continue;
+    const stacca=!assistita&&!sup?faseSmarcamento(m):0;if(stacca===1&&!palese)continue;      // v1.83: mentre finge di entrare non si serve
     if(uscitaInCorso(m)&&!palese)continue;      // v1.28: il centroboa che si allarga nell'uscita del centro è un'esca
     if(m.cut&&!palese&&(!taglio||!linea||risk>0.25)) continue;
     if(interno){
@@ -357,6 +360,7 @@ export function bestPassTarget(p,variabile=true,{assistita=false,escludi=null}={
     if(interno) s+=(1.6+(schema.id==='boa'&&!sup?0.8:0))*(boaChiara||assistita&&!p.isGK?1:attesaCentro(p.team,sup));
     // v0.81: l'ingresso classico al centroboa marcato dietro o al fianco (CENTRO_ATTESA.ingresso)
     if(interno&&!sup&&!boaChiara){ const l=leggiCentro(m,difensoreCentro(m),p); if(l.ricevibile&&(l.tipo==='dietro'||l.tipo==='lato')) s+=CENTRO_ATTESA.ingresso*attesaCentro(p.team,sup); }
+    if(stacca===2) s+=SMARCAMENTO.premio;
     if(taglio) s+=4.5;      // l'entrata riuscita è l'occasione migliore: la palla va lì
     // uomo in più: la fase in corso dello schema chiamato indica a chi dare la palla
     if(sup&&faseUomo(p.team)?.palla===m.i) s+=1.8;
@@ -433,10 +437,19 @@ function distanzaDallaMira(p,m,dx,dz,camera){
 const passabileUmano=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPronta(m))&&
   laneClear(a,m.x,m.z,a.team,.55)&&passLaneRisk(a,m)<.25&&openness(m)>1.1;
 // v1.65: il compagno che lo schema in corso ha appena liberato (anello oro sull'acqua e «passa ora» nella scheda dello schema)
-export const liberatoDalloSchema=p=>p?.team.entrataAzione?.mosse?destinatarioEntrata(p,passabileUmano):null;
+// v1.83: con il doppio centroboa è quello dei due che si può servire adesso, altrimenti l'esterno che la M ha lasciato libero vicino alla porta
+export const liberatoDalloSchema=p=>{
+  const a=p?.team.entrataAzione;if(!p||!a?.mosse&&!p.team.doppio)return null;
+  return a?.mosse&&destinatarioEntrata(p,passabileUmano)||((a?.doppio||dentroDoppio(p.team))&&servibileDoppio(p))||null;
+};
+function servibileDoppio(p){
+  const t=p.team,due=[dentroDoppio(t),centroAttacco(t)].filter(q=>q&&q!==p&&occasioneBoa(p,q,true)).sort((a,b)=>spazioDavantiBoa(b)-spazioDavantiBoa(a))[0];
+  return due||t.players.filter(q=>q!==p&&[4,5].includes(postoAttacco(q))&&Math.hypot(goalX(t)-q.x,q.z)<LETTURA_DIFESA.doppio.tiro&&passabileUmano(p,q,false)&&
+    openness(q)>LETTURA_DIFESA.doppio.libero&&laneClear(q,goalX(t),0,t,.5)).sort((a,b)=>openness(b)-openness(a))[0]||null;
+}
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
-  if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||bestPassTarget(p,false,{assistita:true});
+  if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||p.team.doppio&&liberatoDalloSchema(p)||bestPassTarget(p,false,{assistita:true});
   // Il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione.
   const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<12.5;
   let miraX=ix/il,miraZ=iz/il;

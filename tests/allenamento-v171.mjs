@@ -14,7 +14,7 @@ import { ALLENAMENTO } from '../src/taratura.js';
 const foto=process.argv.find(a=>a.startsWith('--foto='))?.slice(7);if(foto)fs.mkdirSync(foto,{recursive:true});
 
 // ---------- conti ----------
-assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[9,7],'nove sfide di tecnica e sette di tattica (v1.71: tre e tre; v1.76: Palla a fianco)');
+assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[9,8],'nove sfide di tecnica e otto di tattica (v1.71: tre e tre; v1.76: Palla a fianco; v1.83: Contro la zona M)');
 for(const s of SFIDE){
   assert.ok(s.stelle.length===3&&s.stelle[0]>0&&s.stelle[0]<s.stelle[1]&&s.stelle[1]<s.stelle[2]&&s.stelle[2]<=s.massimo,`${s.id}: tre soglie crescenti e raggiungibili`);
   assert.deepEqual([0,s.stelle[0]-1,s.stelle[0],s.stelle[1],s.stelle[2],s.massimo].map(p=>stelleDi(s,p)),[0,0,1,2,3,3]);
@@ -59,9 +59,9 @@ try{
     await page.screenshot({path:path.join(foto,nome+'.png')});await page.evaluate(()=>document.getElementById('fotoProva')?.remove()); };
   await apri();
 
-  // Dalla home con un dito; in orizzontale tre per riga (v1.76: sedici, l'elenco scorre), in verticale una. Bersagli da dito.
+  // Dalla home con un dito; in orizzontale tre per riga (v1.83: diciassette, l'elenco scorre), in verticale una. Bersagli da dito.
   await scatto('home');await page.locator('#vHome [data-va="allenamento"]').tap();assert.equal(await vista(),'allenamento');await page.evaluate(()=>window.__passi(2));
-  assert.equal(await page.locator('.sf-sfida').count(),16);await scatto('scelta');
+  assert.equal(await page.locator('.sf-sfida').count(),17);await scatto('scelta');
   for(const [width,height] of [[844,390],[667,320],[393,852]]){
     await page.setViewportSize({width,height});
     const box=await page.locator('.sf-sfida').evaluateAll(l=>l.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,r:b.right,h:b.height,b:b.bottom,fuori:e.scrollWidth>e.clientWidth+1};}));
@@ -151,7 +151,7 @@ try{
 
   // Tutto resta dopo il ricaricamento, e la partita dopo è quella di sempre
   const salvato=await page.evaluate(()=>JSON.parse(localStorage.getItem('pallanuoto-allenamento-v1')));assert.deepEqual([salvato.sfide.ultimo.record,salvato.sfide.ultimo.volte],[3,1]);
-  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} / 48`));
+  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} / 51`));
   await avvia('controfuga');await esci();await page.locator('#vAllenamento [data-home]').tap();
   assert.deepEqual(await page.evaluate(()=>{ const H=window.__pallanuoto;H.scegliSquadre('ITA','ESP');document.getElementById('goBtn').click();window.__passi(400);
     return [H.game.sfida,H.game.period,H.teams.map(t=>t.score+t.timeouts),document.getElementById('sfidaPallini').hidden,!!document.getElementById('score').offsetParent,H.game.state,H.allPlayers.filter(p=>p.excluded).length]; }),[null,1,[2,2],true,true,'play',0],'la partita vera riparte pulita');
