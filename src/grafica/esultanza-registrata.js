@@ -58,6 +58,9 @@ export const MANI_ESULTANZA=Object.freeze({
   forme:{
     rilassata:{ Thumb:[0.72,0.38,0.58, -0.25,0.88,-0.40, 12,15], Index:[18,25,10,6], Middle:[22,30,12,-6], Ring:[26,34,14,-11], Pinky:[30,36,15,-12] },
     pala:     { Thumb:[0.86,0.18,0.47, -0.15,0.95,-0.27, 4,4],    Index:[0,-7,0,8],   Middle:[2,-7,0,-5],   Ring:[2,-7,0,-12],   Pinky:[-3,-4,0,-15] },
+    // Portiere (v1.85, portiere-video.js): la mano che rema, dita unite e distese; la mano che va sulla palla, dita distese e appena aperte.
+    rema:     { Thumb:[0.84,0.22,0.50, -0.18,0.94,-0.29, 6,5],    Index:[6,2,2,7],    Middle:[8,3,2,-6],   Ring:[9,4,2,-12],    Pinky:[9,6,2,-14] },
+    aperta:   { Thumb:[0.66,0.20,0.72, -0.20,0.93,-0.31, 4,4],    Index:[4,2,2,2],    Middle:[4,2,2,-4],   Ring:[5,2,2,-6],     Pinky:[6,3,2,-4] },
     // Orecchio: dita vicine, falangi distali quasi distese, una lieve concavità
     // crescente verso il mignolo. Il pollice accompagna il bordo della mano.
     coppa:    { Thumb:[0.89,0.12,0.44, -0.22,0.94,-0.27, 11,7],    Index:[6,6,2,7],    Middle:[9,7,3,-7],    Ring:[13,10,3,-12],   Pinky:[17,12,4,-16] },
@@ -201,7 +204,7 @@ function chiusuraClip(s){
 // rotazione dell'osso del dito: riposo, apertura alla prima nocca (attorno a z, verso il mignolo), piega (attorno a x, verso il
 // palmo); la mano sinistra è lo specchio della destra (l'apertura cambia verso, la piega no, come in mani.js)
 const _dir=new THREE.Vector3(),_pad=new THREE.Vector3(),_lato=new THREE.Vector3();
-function formaDito(s,n,out){
+export function formaDito(s,n,out){
   const {lato,nome,k,riposo}=n.dito,M=MANI_ESULTANZA,F=M.forme,ch=s.chiusura[lato],aperta=F[s.base][nome],destinazione=F[ch.forma][nome];
   // la mano che indica: quanto le altre dita sono più chiuse dell'indice (piena da 0,8); l'indice aperto è dritto, il pollice
   // chiuso sta sul medio
