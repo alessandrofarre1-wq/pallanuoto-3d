@@ -64,7 +64,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   palla, primo servizio al centroboa, motivi delle espulsioni; `--salva=`, `--unisci=`). Tra due giri da 8 partite c'è qualche punto di variazione:
   per decidere su differenze di pochi punti servono 16 partite (`--partite=16`) o più campioni (le sonde, `--squadre=ESP,HUN`). Per i movimenti
   `npm run primi-piani` (primi piani e sequenze), `npm run gesti`, `npm run gesti-foglio` (otto gesti da tre lati in sei momenti,
-  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,
+  con misure di gomiti, mani, gambe e compenetrazioni) e i fogli in `strumenti/` (`gesti-acqua-foglio` per dribbling, sforbiciata, passaggio rovesciato, stacco e mezza rotazione, v1.84; `finte-foglio`, `finte-stili-foglio` per gli stili di finta di Ale e il portiere che salta, `lotta-foglio`,
   `esultanze-foglio` per le sette esultanze: bacino, gambe, salti delle ossa, camera e mani che battono l'acqua).
 - **Partite simulate senza immagine**: `H.senzaCorpi` (niente scheletri) e, dalla v1.15, `H.senzaDisegno` (niente preparazione
   del disegno in `render.js`: dettaglio di palla e arbitro, limiti dei giocatori, pubblico) danno la stessa partita fotogramma per

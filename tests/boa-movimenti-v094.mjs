@@ -85,9 +85,10 @@ try{
           verso:via?.verso,avviata,aperta:b.turnedUntil>G.time,
           immutato:prima.every(([x,z],i)=>S.allPlayers[i].x===x&&S.allPlayers[i].z===z)});
       }
-      for(const conLotta of [false,true]){
-        const {b,d}=prepara(dir,mano);d.x=b.x+dir*.1;d.z=b.z+.95;
-        const avviata=C.avviaGirata(b,d),inizio=punto(b),inizioD=punto(d),campioni=[];
+      // v1.84: con il marcatore di fianco c'è anche la mezza rotazione; la girata a nuoto si prova da sola, come quando la mezza non riesce
+      for(const mezza of [false,true])for(const conLotta of [false,true]){
+        const {b,d}=prepara(dir,mano);d.x=b.x+dir*.1;d.z=b.z+.95;if(!mezza)b.mezzaRipensa=G.time+99;else for(let k=0;k<30&&!b.girata;k++){b.mezzaRipensa=0;if(C.avviaGirata(b,d)&&!b.girata.mezza)b.girata=null;}
+        const avviata=!!b.girata||C.avviaGirata(b,d),inizio=punto(b),inizioD=punto(d),campioni=[];
         let maxPasso=0,minD=99,apertaSenzaMuoversi=false,aperta=false,flag=null,precedente=punto(b),
           fineFinestra=0,frameFinestra=0,annullataPrimaDelTermine=false;
         for(let k=0;k<180;k++){
@@ -109,7 +110,7 @@ try{
           }
           if(k%30===0)campioni.push({t:k/60,x:b.x,z:b.z,fx:b.fx,fz:b.fz,corpo:fronteCorpo(b),girata:!!b.girata});
         }
-        movimenti.push({dir,mano,conLotta,avviata,aperta,apertaSenzaMuoversi,maxPasso,minD,flag,campioni,
+        movimenti.push({dir,mano,mezza,conLotta,avviata,aperta,apertaSenzaMuoversi,maxPasso,minD,flag,campioni,
           frameFinestra,annullataPrimaDelTermine,
           difensore:Math.hypot(d.x-inizioD[0],d.z-inizioD[1]),rigReale:!!b.mesh.corpo.ossa.bracD,
           finiti:campioni.every(p=>Object.values(p).filter(v=>typeof v==='number').every(Number.isFinite))});
@@ -222,7 +223,7 @@ try{
   }
   for(const x of r.movimenti){
     assert.ok(x.avviata&&x.aperta&&!x.apertaSenzaMuoversi,'girata fisica prima del fronteporta '+JSON.stringify(x));
-    assert.ok(x.flag.spostamento>.25&&x.flag.vantaggio>.15&&x.maxPasso<.12&&x.minD>=.79,'nessun attraversamento del difensore '+JSON.stringify(x));
+    assert.ok(x.flag.spostamento>.25&&x.flag.vantaggio>(x.mezza?-.05:.15)&&x.maxPasso<.12&&x.minD>=.79,'nessun attraversamento del difensore '+JSON.stringify(x));
     assert.ok(x.rigReale&&x.finiti,'rig originale aggiornato senza valori invalidi');
     if(x.conLotta)assert.ok(x.frameFinestra>=50&&!x.annullataPrimaDelTermine,'la lotta conserva il vantaggio appena conquistato '+JSON.stringify(x));
   }

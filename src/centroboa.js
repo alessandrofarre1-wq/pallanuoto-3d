@@ -1,10 +1,11 @@
 // Lettura geometrica del duello: FIN, Dentro la pallanuoto, PDF pp. 23–37 e 42–50.
 // I numeri di campo restano quelli del gioco; non sono numeri di cuffia.
-import { GW, HL, HW, clamp } from './costanti.js';
-import { ball, game, goalX, other } from './stato.js';
+import { GW, HL, HW, clamp, rnd } from './costanti.js';
+import { ball, fight, game, goalX, other } from './stato.js';
 import { difensoreEntrata, postoCentro } from './entrate.js';
 import { doppio } from './lettura-difesa.js';
-import { CENTRO_PALLA, LETTURA_DIFESA, POSIZIONE_BOA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
+import { sorpresoDalloStacco } from './gesti-acqua.js';
+import { CENTRO_PALLA, LETTURA_DIFESA, MEZZA_ROTAZIONE, POSIZIONE_BOA, ZONA_EMME } from './taratura.js';      // numeri del bilanciamento
 
 export const difensoreCentro = boa => difensoreEntrata(boa);
 const unita = (x,z) => { const l=Math.hypot(x,z)||1; return {x:x/l,z:z/l}; };
@@ -116,6 +117,7 @@ function direttrice(def,boa){
     ball.flightT>=POSIZIONE_BOA.lettura[0]-POSIZIONE_BOA.lettura[1]*(def.st?.def??.5)?{x:ball.tx,z:ball.tz}:ball;
 }
 export function anticipoTarget(def,boa){
+  if(sorpresoDalloStacco(def,boa))return {x:def.x,z:def.z};      // v1.84: guardava la palla, il centroboa si è appena staccato sul dorso
   const g=unita(goalX(boa.team)-boa.x,-boa.z),anticipo=def.team.defPlay===2||def.team.defPlay===1&&!!def.team.zona?.davanti,emme=def.team.defPlay===3,davanti=anticipo&&ball.holder!==boa,P=POSIZIONE_BOA;
   // v1.62, Ale: nella M chi marca la boa sta «proprio dietro, cioè tra la boa e il portiere; al massimo deve cambiare lato (spalla della
   // boa) se la palla ce l'ha 2 o 4 in modo da parare il tiro incrociato»: la spalla è quella lontana dalla palla.
@@ -170,7 +172,8 @@ export function girataAncoraAperta(boa,def){
   // spalle dell'attaccante. Il solo raggio del duello non annulla il vantaggio.
   // Si apre oltre .22; si richiude solo al rientro quasi al fianco (.08),
   // così la stessa posizione che ha appena aperto il giro resta valida.
-  return (dx*g.x+dz*g.z)/Math.max(.001,Math.hypot(dx,dz))>.08;
+  // Dopo una mezza rotazione il marcatore è di fianco, tenuto dalla spalla: si richiude solo se torna davanti (v1.84).
+  return (dx*g.x+dz*g.z)/Math.max(.001,Math.hypot(dx,dz))>(boa.mezzaFino>game.time?-MEZZA_ROTAZIONE.fianco:.08);
 }
 
 // Confrontare i due corridoi prima di impegnarsi. La mano decide soltanto
@@ -199,9 +202,31 @@ export function viaGirata(boa,def){
   return migliore;
 }
 
-export function avviaGirata(boa,def){
+// MEZZA ROTAZIONE (v1.84; FIN 3.2.2 e Mistrangelo): con il marcatore di fianco, o davanti con la palla ormai fra il centroboa e il portiere, non
+// serve girargli intorno. Il centroboa si gira sul posto verso la porta dalla parte opposta, con la spalla libera fra il marcatore e la palla.
+export function mezzaPossibile(boa,def){
+  const M=MEZZA_ROTAZIONE,dx=def.x-boa.x,dz=def.z-boa.z,r=Math.hypot(dx,dz);
+  if(r>1.6||r<.01)return null;
+  const g=unita(goalX(boa.team)-boa.x,-boa.z);
+  if((dx*g.x+dz*g.z)/r>=M.fianco)return null;
+  const verso=-Math.sign(-dx*g.z+dz*g.x)||(boa.mano==='S'?-1:1),x=boa.x-g.z*verso*M.scarto+g.x*M.avanti,z=boa.z+g.x*verso*M.scarto+g.z*M.avanti;
+  return trattoGirataLibero(boa,def,boa,{x,z})&&fronteLibero(boa,x,z)?{x,z,verso}:null;
+}
+export function avviaGirata(boa,def,soloMezza=false){
   if(boa.girata||ball.holder!==boa||boa.act||boa.freeThrow||boa.pressatoUntil>game.time||boa.stunUntil>game.time||!def||def.excluded) return false;
   if(Math.hypot(def.x-boa.x,def.z-boa.z)>1.6) return false;
+  const mezza=boa.mezzaRipensa>game.time?null:mezzaPossibile(boa,def);
+  if(mezza){
+    const M=MEZZA_ROTAZIONE,ux=mezza.x-boa.x,uz=mezza.z-boa.z,l=Math.hypot(ux,uz)||1;
+    boa.mezzaRipensa=game.time+M.ripensa;
+    if(rnd()<clamp(M.riesce+M.forza*(fight.forza||0),.2,.95)){
+      boa.girata={def,inizio:game.time,possT:game.possT,verso:mezza.verso,mezza:true,aperta:false,x0:boa.x,z0:boa.z,x:boa.x+ux/l*1.5,z:boa.z+uz/l*1.5};
+      def.bloccatoSpalla=game.time+M.durata+M.blocca;
+      return true;
+    }
+    // il marcatore tiene: resta la girata a nuoto, la mezza rotazione si riprova fra un attimo
+  }
+  if(soloMezza)return false;
   const via=viaGirata(boa,def);if(!via)return false;
   boa.girata={def,inizio:game.time,possT:game.possT,verso:via.verso,aperta:false,x0:boa.x,z0:boa.z};
   return true;
@@ -214,6 +239,12 @@ export function passoGirata(boa){
   if(ball.holder!==boa||game.possTeam!==boa.team||giro.possT!==game.possT||game.time<giro.inizio||
     game.time-giro.inizio>CENTRO_PALLA.girataDurata||boa.pressatoUntil>game.time||boa.stunUntil>game.time||def.excluded||boa.excluded||boa.uscendo||game.state!=='play'){
     boa.girata=null;return null;
+  }
+  if(giro.mezza){
+    if(game.time-giro.inizio<MEZZA_ROTAZIONE.durata)return {x:giro.x,z:giro.z};
+    boa.girata=null;
+    if(fronteLibero(boa)){ boa.turnedUntil=boa.mezzaFino=game.time+1.1;boa.giroVerso=giro.verso;boa.giroRuotaUntil=boa.turnedUntil;boa.giroRuotaPossT=game.possT; }
+    return null;
   }
   const g=unita(goalX(boa.team)-boa.x,-boa.z),dx=boa.x-def.x,dz=boa.z-def.z,r=Math.hypot(dx,dz)||0.001;
   const superato=(dx*g.x+dz*g.z)/r;

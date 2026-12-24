@@ -30,7 +30,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | 2 | Controfuga: due linee, partenza al centro, copertura sul tiro | fatta nella v1.74 |
 | 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | fatta nella v1.75 |
 | 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | fatta nella v1.76 |
-| 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle; centroboa che ruota, si stacca e tira di mezza rotazione | da fare |
+| 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle; centroboa che ruota, si stacca e tira di mezza rotazione ([sotto](#sezione-5--gesti)) | fatta, [v1.84](../versioni/v184-gesti.md) |
 | 6 | Attacco contro pressing, zone e zona a M ([Litvak, 2025](#sezione-6--attaccare-pressing-zone-e-zona-a-m)) | fatta, [v1.83](../versioni/v183-attacco-difese.md) |
 | 7 | Uomo in più ([Hart](#sezione-7--uomo-in-più)) | fatta nella v1.77 |
 
@@ -48,7 +48,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | Aspetta di spalle alla porta | guardava la palla: di spalle il 29-40% del tempo | di spalle il 45-67% del tempo; si gira quando il passaggio è per lei |
 | Gli esterni portano la palla dal lato che la boa apre | contava solo per le ali | conta per tutti, ad azione costruita |
 | Marcatore tutto davanti: la palla si mette fra la boa e il portiere e la boa tira di fronte | non c’è | da fare |
-| Rovesciamento sul dorso e tiro al volo quando il marcatore anticipa | non c’è | da fare |
+| Rovesciamento sul dorso e tiro al volo quando il marcatore anticipa | non c’è | fatto nella v1.84 |
 
 **Il documento completo di Mistrangelo.** Il 23 dicembre Ale ha mandato «Il centroboa», appunti di Claudio Mistrangelo (Rari Nantes Savona, 40 pagine, 2009), convinto che fosse già stato analizzato. È quasi così: il capitolo del manuale FIN è la versione breve dello stesso testo, con le stesse posizioni e le stesse regole della tabella qui sopra, che restano valide. In più il documento completo spiega:
 
@@ -58,7 +58,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 - con il marcatore di fianco o saltato, il tiro più frequente non è la sciarpa ma la **mezza rotazione** con la spalla libera a proteggere la palla;
 - se l’espulsione arriva mentre la palla è agli esterni, la boa resta libera: va servita subito.
 
-Entrano nella sezione 5 (gesti). Le parti sull’arbitro sono del 2009: vale il regolamento 2026.
+Stacco sul dorso e mezza rotazione sono nella sezione 5 (v1.84). Le parti sull’arbitro sono del 2009: vale il regolamento 2026.
 
 ## Sezione 2 — Controfuga
 
@@ -106,6 +106,21 @@ Con le regole 2026: portare la palla nuotando è «dribbling», senza tenerla in
 
 Misure con `node strumenti/sonda-fianco.mjs --partite=4`, computer contro computer: le palle rubate in tutto passano da 2,4 a 3,1 a squadra. Non sappiamo quanto spesso riesca davvero: «una volta su due a parità di bravura» è una scelta nostra, da provare con Ale.
 
+## Sezione 5 — Gesti
+
+Con le regole 2026: colpire l’avversario con le gambe è fallo grave, quindi la sforbiciata non parte se lui è a meno di 85 cm. Saltare l’avversario portando la palla è «dribbling» (art. 2.18) e chi difende può toccarla. La mezza rotazione usa la spalla, non la mano: trattenere resta fallo.
+
+| Cosa dicono i manuali | Il gioco nella v1.83 | Nella v1.84 |
+|---|---|---|
+| Dribbling (Majoni; FIN: esterno e interno): trazioni di fianco con la palla alta, si gira sul dorso e riparte | chi portava palla girava al largo dell’avversario o passava | con l’avversario fra 0,9 e 1,9 m davanti: il lato lo sceglie chi gioca, oppure l’acqua libera. Riesce poco meno di una volta su due, secondo Velocità, Passaggio e la Difesa dell’altro |
+| Sforbiciata: è un errore non farla con l’avversario alle spalle | non c’era | mezzo secondo di spinta, stacca chi insegue di circa 25 cm in più |
+| Passaggio sul dorso, mezza rovesciata a chi segue | per passare indietro si girava tutto il corpo | verso chi è alle spalle, oltre 130° dal petto se si nuota o si è pressati, oltre 155° da fermi: il corpo resta com’è e la palla passa sopra la testa |
+| Il centroboa anticipato si rovescia sul dorso verso l’acqua libera e chiude al volo (FIN, Mistrangelo) | restava dietro al marcatore | parte dopo mezzo secondo di anticipo; il marcatore, che guarda la palla, se ne accorge dopo 0,2-0,45 s secondo la sua Difesa |
+| Con il marcatore di fianco, mezza rotazione con la spalla libera a proteggere la palla | si girava solo nuotando intorno al marcatore, o faceva una beduina | mezzo secondo per essere fronte alla porta; il marcatore resta un attimo bloccato dietro la spalla |
+| Colpo di blocco prima del tiro di spalle | non c’è | non fatto |
+
+Quanto spesso riescono è una scelta nostra, da provare con Ale: i manuali non lo dicono.
+
 ## I fondamentali di Majoni
 
 | Fondamentale | Nel gioco |
@@ -115,10 +130,10 @@ Misure con `node strumenti/sonda-fianco.mjs --partite=4`, computer contro comput
 | Colonnello e schizzo, tiro e passaggio; tocco al volo («tiro all’americana») | ci sono come tiri (v1.34 per il tocco) |
 | Dirottamento: nuotando a fianco si entra con il braccio teso e si sposta la palla | c’è dalla v1.76 |
 | Levarpalla: a fianco, mano sotto la palla per farla saltare via | c’è dalla v1.76 |
-| Dribbling: tre trazioni di fianco con la palla alta, poi si gira sul dorso e riparte | non c’è |
+| Dribbling: tre trazioni di fianco con la palla alta, poi si gira sul dorso e riparte | c’è dalla v1.84 |
 | Rovesciata | c’è come tiro di chi è di spalle |
-| Mezza rovesciata e passaggio sul dorso a chi segue | non ci sono come passaggi |
-| Sforbiciata con la palla quando l’avversario è alle spalle | non c’è |
+| Mezza rovesciata e passaggio sul dorso a chi segue | c’è dalla v1.84 (passaggio rovesciato) |
+| Sforbiciata con la palla quando l’avversario è alle spalle | c’è dalla v1.84 |
 | Portiere: tensione, vigile, schizzata, parata a due mani | c’è in gran parte (v1.60 e v1.63) |
 
 Errori che Majoni punisce in allenamento, utili come regole per il computer: servire il compagno marcato invece del libero; aspettare la palla fermi; portarla avanti invece di darla al libero; non provare dirottamento o levarpalla quando si è a fianco; andare in fuga o entrare sotto porta senza guardare la palla. Le prime tre si misurano nella sezione 2, la quarta nella 4.

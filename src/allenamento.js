@@ -1,5 +1,6 @@
 // TRAINING CENTER (v1.71, Ale: «training center con delle sfide», divise «in tecnica e tattica»; «parti con le sei sfide»; v1.72:
-// «procedi con le altre sfide»; v1.76: Palla a fianco; v1.83: Contro la zona M, «può nascere anche la sfida contro la M»). Qui ci sono
+// «procedi con le altre sfide»; v1.76: Palla a fianco; v1.83: Contro la zona M, «può nascere anche la sfida contro la M»;
+// v1.84: Dribbling). Qui ci sono
 // solo l'elenco, i punti, le stelle e i record: nessun disegno e nessun numero casuale. Le scene in campo, con le regole della partita
 // vera, stanno in sfide.js; le schermate e il salvataggio in allenamento-vista.js. Distanze e tempi: ALLENAMENTO in taratura.js.
 // stelle: i punti che servono per una, due e tre stelle (misurati con strumenti/sonda-sfide.mjs).
@@ -9,6 +10,7 @@ export const SFIDE=Object.freeze([
   { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Segna più rigori che puoi', tentativi:10, massimo:10, stelle:[5,7,9] },
   { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Dieci rigori da parare', obiettivo:'Leggi il braccio e parali', tentativi:10, massimo:10, stelle:[2,4,6] },
   { id:'finta', gruppo:'tecnica', nome:'Finta e tiro', cosa:'Tu contro il portiere, dieci volte', obiettivo:'Un gol vale 1, 2 se il portiere ha abboccato', tentativi:10, massimo:20, stelle:[6,10,14], punti:true },
+  { id:'dribbling', gruppo:'tecnica', nome:'Dribbling', cosa:'Con il dribbling il gol vale 2', obiettivo:'Vai verso di lui, poi SPRINT da un lato', tentativi:10, massimo:20, stelle:[2,5,9], punti:true },
   { id:'volo', gruppo:'tecnica', nome:'Tiro al volo', cosa:'Un gol vale 1, 2 se tiri al volo', obiettivo:'PASSA, poi TIRO mentre la palla arriva', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
   { id:'palombella', gruppo:'tecnica', nome:'Palombella', cosa:'Un gol vale 1, 2 se scavalchi il portiere', obiettivo:'Avvicinati: PALOMB. quando il portiere è uscito', tentativi:10, massimo:20, stelle:[5,9,13], punti:true },
   { id:'alza', gruppo:'tecnica', nome:'Alza e tira', cosa:'Dieci tiri liberi da fuori dei 6 metri', obiettivo:'Al fischio TIRO subito: il portiere sta tornando a posto', tentativi:10, massimo:10, stelle:[2,4,6] },
@@ -39,6 +41,7 @@ export const portiereAbbocca=(S,portiere)=>(portiere?.abboccaT||0)>=S.t0;
 const GOL={
   finta:(S,portiere)=>portiereAbbocca(S,portiere)?[2]:[1,'senza finta'],
   volo:S=>S.gesto?.volo?[2,'al volo']:[1,'non al volo'],
+  dribbling:S=>S.saltato?[2]:[1,'senza dribbling'],
   palombella:S=>S.gesto?.lob?[2]:[1,'senza palombella'],
   boa:()=>[2],
   schemi:S=>S.schema?[2,'dallo schema']:[1,'senza schema'],

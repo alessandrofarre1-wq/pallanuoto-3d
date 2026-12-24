@@ -10,7 +10,7 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA, STACCO } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema, posizioneLetta } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { avanzaUomo, avviaUomo, ePalo, perimetroUomo, postiUomo, postiUomoDi, scelti as sceltiUomo, trova as trovaUomo, SCELTI_COMPUTER } from './uomo-in-piu.js';
@@ -25,6 +25,7 @@ import { aggiornaZona, esceSuUomo, postoZona, tornaAZona } from './zona-mista.js
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { aggiornaSmarcamento, targetSmarcamento } from './smarcamento.js';
+import { aggiornaStacco, daStacco, scartoComputer, staccoServibile, targetStacco } from './gesti-acqua.js';
 import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
 import { CIRCOLAZIONE, CONTROFUGA, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
@@ -235,6 +236,7 @@ export function aggiornaSchemi(t){
   // Tagli e blocchi di parità richiedono tutti i sei giocatori per parte.
   // In 5v5/4v4 restano i posti degli atleti vivi, senza riempire il sesto slot.
   aggiornaSmarcamento(t);
+  aggiornaStacco(t);      // v1.84
   for(const p of t.players) if(p.cut&&(p.excluded||p.uscendo||game.time-p.cut.t0>6.4||!paritaPiena(t))) p.cut=null;
   if(game.possTeam!==t){ t.copertura=null; for(const p of t.players) p.cut=null; return; }
   if(t.copertura&&(!(t.copertura.entrante.cut||t.copertura.punto&&t.blocco)||t.copertura.chi.excluded||!t.copertura.punto&&t.copertura.chi===ball.holder)) t.copertura=null;
@@ -652,6 +654,7 @@ export function attackTarget(p){
     else return {x:c.via?.x??c.x,z:c.via?.z??c.z,sprint:c.phase===0,deciso:c.phase===0};
   }
   { const a=appoggioChiesto(p); if(a) return a; }      // v1.20 (SBLOCCO): va incontro al compagno bloccato
+  { const s=targetStacco(p); if(s) return s; }      // v1.84: il centroboa anticipato si stacca sul dorso
   { const s=targetSmarcamento(p); if(s) return s; }      // v1.83: contro il pressing si stacca con un contromovimento
   let f;
   const sup=manUp(t);
@@ -1798,6 +1801,10 @@ export function aiCarrier(p,dt){
   if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   // v1.34 (RESPINTA): la respinta ripresa sotto porta si tira subito, anche dal centroboa in lotta
   if((!p.act||p.act.done)&&sullaRespinta(p,Math.hypot(gx-p.x,p.z))){ p.target={x:p.x,z:p.z}; return; }
+  // v1.84 (gesti-acqua.js): servito dopo lo stacco sul dorso si chiude al volo, prima che ricominci la lotta
+  if((!p.act||p.act.done)&&daStacco(p)&&ball.holdTime>=.05&&!p.girata&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&[-1,1].some(l=>laneClear(p,gx,l*GW*.7,t,.5))){
+    p.motivoTiro='stacco sul dorso'; if(avviaTiroAlVolo(p,.62)){ p.target={x:p.x,z:p.z}; return; }
+  }
   if(!manUp(t)&&fight.active&&fight.boa===p){ p.target={x:p.x,z:p.z}; return; }     // il centroboa in lotta decide in boaHold
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);
@@ -1808,10 +1815,14 @@ export function aiCarrier(p,dt){
   if(p.act?.kind==='fake'||game.time<(p.fintaPronto||0)){ const dx=p.target.x-p.x, dz=p.target.z-p.z, d=Math.hypot(dx,dz), m=FINTA_RITMO.scivolo;
     if(d>m) p.target={x:p.x+dx/d*m, z:p.z+dz/d*m, sprint:false}; }
   if(p.act&&!p.act.done) return;
+  // v1.84 (gesti-acqua.js): davanti a un avversario solo il dribbling, con uno alle spalle la sforbiciata; durante il dribbling non si decide
+  // altro. Ad attacco schierato si punta l'uomo solo dopo il giro di palla: prima le azioni si accorciavano di un secondo
+  if(piano.chiusura>RA.chiusura){ const s=scartoComputer(p,dt,!!t.contro||giroCompiuto(t)); if(s){ p.target=s; return; } }
   // v0.85 (Ale: «le finte vicino alla porta sono troppo veloci»): dopo una finta nessun gesto nuovo finché il braccio non è tornato
   // carico e ha atteso FINTA_RITMO.attesa (tiri.js, p.fintaPronto); la pausa personale della finta intanto scorre
   if(game.time<(p.fintaPronto||0)){ p.decideT-=dt; return; }
   if(p.fakeCount>0&&!p.act?.combo&&giocaDopoFinta(p))return;
+  { const m=ball.holdTime>=.12&&staccoServibile(p); if(m&&aiPass(p,m,STACCO.rischio,()=>dist(m,m.team.stacco?.def||m)>.8)) return; }      // v1.84
   const treControEmme=treNonTira(p);      // v1.61: contro la M il 3 fa girare la palla e non tira da fuori
   if(!treControEmme&&alzaETira(p,dGoal)) return;
   if(!manUp(t)&&centroAttacco(t)===p&&boaFrontePorta(p)&&!tiroLiberoVietato(p)){

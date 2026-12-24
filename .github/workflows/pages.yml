@@ -104,6 +104,7 @@ jobs:
       - run: npm run attacco-v177
       - run: npm run passaggi-acqua
       - run: npm run attacco-difese
+      - run: npm run gesti-acqua
       - run: npm run due-contro-due
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco

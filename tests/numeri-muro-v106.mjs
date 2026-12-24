@@ -38,6 +38,7 @@ function scena(dir=1){
     bersaglioAiuto:()=>null,pianoAttacco:()=>({chiusura:2}),liberoDavanti:()=>false,
     resetEntrantiCambio:()=>{},acquaLibera:()=>null,      // v1.77: qui contano i posti dello schema; l'acqua libera intorno ha la sua prova (attacco-v177)
     laneClear:()=>true,openness:()=>3,dueControDue:()=>null,anticipaInAcqua:()=>null,puntoPresaAcqua:()=>null,      // v1.82: hanno le loro prove
+    aggiornaStacco:()=>{},targetStacco:()=>null,daStacco:()=>false,staccoServibile:()=>null,scartoComputer:()=>null,      // v1.84: tests/gesti-acqua-v184.mjs
     aggiornaSmarcamento:()=>{},targetSmarcamento:()=>null,doppio:()=>null,dentroDoppio:()=>null,postoDoppio:()=>null,schemaControDifesa:()=>false,avanzaControZona:()=>null,      // v1.83: tests/attacco-difese-v183.mjs
     E:taratura.ENTRATE_REATTIVE,SP:taratura.SCHEMI_PRESSING,M:taratura.MOVIMENTI_ATTACCO,RA:taratura.RITMO_ATTACCO};
   const nomiEntrate=['aggiornaEntrate','appoggioPerSchema','attesaEntrata','attesaSchema','schemaDovuto','segnaSchema',

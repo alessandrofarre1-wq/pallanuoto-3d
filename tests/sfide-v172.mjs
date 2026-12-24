@@ -160,6 +160,7 @@ try{
 
   // --- Contro la zona M (v1.83): difesa a M dall'inizio, «Doppio centroboa» subito fra i tre; il 3 difeso; da vicino vale 2 ---
   await avvia('emme');s=await S();await scatto('emme');assert.ok(s.palla.mio);assert.equal(s.def,3,'la difesa è a M');
+  await page.evaluate(()=>window.__passi(4));      // i tasti si ridisegnano ogni pochi fotogrammi: al fischio ci sono ancora quelli di prima
   const offerti=await nomi();assert.ok(offerti.includes('W'),'c’è il doppio centroboa: '+offerti);
   const forma=await page.evaluate(()=>{ const {game:G}=window.__pallanuoto,t=window.M.stato.teams[0];
     for(let k=0;k<4;k++){ if(k){ window.__finche(()=>G.sfida.tentativo>k&&G.sfida.fase==='gioco',2400);window.__passi(3); }

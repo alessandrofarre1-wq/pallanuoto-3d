@@ -36,6 +36,7 @@ const MOMENTI={
     ['tiro','Premilo mentre arriva un passaggio per tirare al volo.'],
     ['passa',{ touch:'Indica il compagno con la levetta. Durante una finta scivola con il pollice da TIRO a PASSA.', tastiera:'Indica il compagno con le frecce.', pad:'Indica il compagno con la levetta.' }],
     ['sprint','Ogni tocco allunga lo scatto.'],
+    ['sprint',{ touch:'Con la palla, davanti a un avversario parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.', tastiera:'Con la palla, davanti a un avversario parte il dribbling dal lato delle frecce; con uno alle spalle, la sforbiciata.', pad:'Con la palla, davanti a un avversario parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.' }],
     ['lob',{ touch:'Compare quando il portiere è lontano dai pali.', tastiera:'Solo quando il portiere è lontano dai pali.', pad:'Solo quando il portiere è lontano dai pali.' }],
     ['entrata',{ tastiera:'Punta un compagno con le frecce: nuota verso la porta e gli puoi passare la palla.', pad:'Punta un compagno con la levetta: nuota verso la porta e gli puoi passare la palla.' }],
     ['girata',{ tastiera:'Se ha la palla ed è spalle alla porta, si gira.', pad:'Se ha la palla ed è spalle alla porta, si gira.' }]

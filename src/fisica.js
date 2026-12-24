@@ -22,11 +22,12 @@ import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
-import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { fronteSulDorso, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
+import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
-  if(p!==centroAttacco(p.team)||game.penalty===p||Math.hypot(goalX(p.team)-p.x,p.z)>=4.5||other(p.team).players.some(q=>q.excluded)) return false;
+  if(p.girata?.mezza||p.mezzaFino>game.time&&p.turnedUntil>game.time||p!==centroAttacco(p.team)||game.penalty===p||Math.hypot(goalX(p.team)-p.x,p.z)>=4.5||other(p.team).players.some(q=>q.excluded)) return false;
   const l=leggiCentro(p,difensoreCentro(p),p); return l.spalle||l.addosso;
 }
 // Senza palla si guarda la palla. v1.73, manuale FIN (Mistrangelo): il centroboa ai 2 metri aspetta di spalle alla porta, anche con la
@@ -48,6 +49,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   let dopoTiro=p.dopoTiro;
   if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||Math.abs(game.time-dopoTiro.ora)>2||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
   const chiudeTiro=!!dopoTiro&&dopoTiro.t<DOPO_TIRO.tiene;
+  // v1.84 (gesti-acqua.js): dribbling e sforbiciata danno una spinta; chi nuota sul dorso guarda la palla; il passaggio rovesciato non gira il corpo
+  const spintaScarto=passoScarto(p), scarto=scartoInCorso(p), dorso=suDorso(p), rovescio=!!(p.act&&!p.act.done&&p.act.rovesciato);
+  if(scarto) sprint=true;
   if(chiudeTiro) sprint=false;
   const mag=Math.hypot(dx,dz), moving=mag>0.05, swimming=mag>0.5&&!chiudeTiro;
   const hold=ball.holder===p, sp=Math.hypot(p.vx,p.vz);
@@ -64,20 +68,20 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // v1.19 (LOTTA_FORZA): nel duello al centro il più forte frena l'altro: il marcatore aggira più piano un centroboa forte, il
   // centroboa (anche nella girata) si sposta più piano contro un marcatore forte
   if(fight.active&&fight.forza){ if(p===fight.def) base*=1-LOTTA_FORZA.aggira*Math.max(0,fight.forza); else if(p===fight.boa) base*=1-LOTTA_FORZA.aggira*Math.max(0,-fight.forza); }
-  if(p.charging||(p.act&&!p.act.done&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')) base*=0.35;
+  if(p.charging||(p.act&&!p.act.done&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')) base*=rovescio?ROVESCIATO.nuota:0.35;
   // Corpo verticale ↔ orizzontale: il passaggio è rapido e frequentissimo (ci si alza per ricevere, passare, tirare, guardare,
   // e si riparte subito): circa un quarto di secondo per alzarsi, un decimo in più per distendersi.
   // Il rilascio della levetta frena con una breve remata: resta una piccola inerzia, senza pattinare oltre il punto scelto.
   const lunging=p.lunge>game.time;
   // muro (sezione 3): l'avversario vicino carica il tiro → ci si alza in verticale e lo si guarda in faccia, braccio alto
   const hm=ball.holder, muroOra=!p.isGK&&hm&&hm.team!==p.team&&Math.hypot(hm.x-p.x,hm.z-p.z)<2&&(hm.charging||(hm.act&&!hm.act.done&&hm.act.kind!=='pass'&&hm.act.kind!=='fake'));
-  const gesto=p.charging||(p.act&&!p.act.done&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')||muroOra;
+  const gesto=p.charging||(p.act&&!p.act.done&&!rovescio&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')||muroOra||dorso;
   // chi sta per ricevere un passaggio si alza un attimo prima che la palla arrivi (e continua a scivolare)
   const primaIntenzione=preparaPrimaIntenzione(p);
   const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
   // inversione: per tornare indietro non si fa una curva a U distesi, ci si alza, si gira sul posto e si riparte
   const cosGiro=swimming?(p.fx*dx+p.fz*dz)/mag:1;
-  if(swimming&&!p.isGK&&!lunging){ if(cosGiro<-0.25) p.perno=true; else if(cosGiro>0.45) p.perno=false; } else p.perno=false;
+  if(swimming&&!p.isGK&&!lunging&&!dorso){ if(cosGiro<-0.25){ if(!p.perno) p.pernoDa={t:game.time,x:p.fx,z:p.fz}; p.perno=true; } else if(cosGiro>0.45) p.perno=false; } else p.perno=false;
   const boaAvversario=centroAttacco(other(p.team));
   const difendeCentro=!p.isGK&&boaAvversario&&difensoreCentro(boaAvversario)===p&&!p.team.players.some(q=>q.excluded)&&game.possTeam===other(p.team)&&!boaAvversario.excluded&&
     Math.abs(ownGoalX(p.team)-boaAvversario.x)<5&&Math.hypot(p.x-boaAvversario.x,p.z-boaAvversario.z)<1.8;
@@ -89,6 +93,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const passaFronte=gestoAttivo&&p.act.kind==='pass'&&!p.isGK&&p!==centroAttacco(p.team)&&Math.abs(goalX(p.team)-p.x)<10;
   const riceveFronte=riceve&&!p.isGK&&(primaIntenzione||p!==centroAttacco(p.team))&&Math.abs(goalX(p.team)-p.x)<10;
   if(chiudeTiro){ tfx=dopoTiro.fx; tfz=dopoTiro.fz; }
+  else if(rovescio){ tfx=p.fx; tfz=p.fz; }
+  else if(p.girata?.mezza){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
+  else if(dorso) [tfx,tfz]=fronteSulDorso(p);
   else if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
@@ -121,12 +128,14 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const assetto=obliquo|| (vuoleNuoto?1:0),deltaAssetto=assetto-(p.oriz||0);
   p.oriz=clamp((p.oriz||0)+clamp(deltaAssetto,-dt/ALZATA,dt/(ALZATA+0.1)),0,1);
   // da verticale si riparte subito, ma finché il corpo non è disteso non si spinge a piena forza
-  if(swimming) base*=0.62+0.38*p.oriz;
+  if(swimming) base*=(0.62+0.38*p.oriz)*(dorso?DORSO.spinta:1);
+  base*=spintaScarto;
+  if(p.bloccatoSpalla>game.time) base*=MEZZA_ROTAZIONE.freno;
   const stordito=game.time+(game.rimessaLaterale?.attesa||0)<p.stunUntil;
   if(stordito)base*=0.15;
   p.contactT=(p.contactT||0)-dt;
   const giraBoa=p.giraBoa>game.time&&p!==ctrl;       // v1.73: in pressing il marcatore scivola intorno alla boa (centroboa.js)
-  if(p.contactT>0) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
+  if(p.contactT>0&&!dorso) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
   if(lunging) base*=1.35;
   if(p.slancio) base*=UOMO_MOVIMENTO.slancio;
@@ -136,7 +145,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   let ux=dx, uz=dz;
   if(swimming && !p.isGK && !lunging&&!giroTarget&&!difendeCentro){
     const o=p.oriz*0.18; ux=dx/mag*(1-o)+p.fx*o; uz=dz/mag*(1-o)+p.fz*o;
-    const ul=Math.hypot(ux,uz)||1, af=0.72+0.28*Math.max(0,cosGiro); ux=ux/ul*mag*af; uz=uz/ul*mag*af;
+    const ul=Math.hypot(ux,uz)||1, af=dorso?1:0.72+0.28*Math.max(0,cosGiro);      // sul dorso spingono le gambe, il fronte non conta
+    ux=ux/ul*mag*af; uz=uz/ul*mag*af;
   }
   const tvx=ux*base, tvz=uz*base, tsp=Math.hypot(tvx,tvz);
   // Risposta progressiva ma breve, anche sul cambio di direzione. Il portiere e il duello al centro conservano il loro passo.

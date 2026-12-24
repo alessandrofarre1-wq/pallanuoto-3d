@@ -8,8 +8,8 @@ const server=await createServer({logLevel:'silent',server:{host:'127.0.0.1',port
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 // riquadri con dentro una foto, un giocatore, una squadra o una sfida: la loro altezza la fa quello che mostrano
 const RIQUADRI='.es,.fig,.nazionale-card,.sf-sfida,.uomo-slot,.uomo-carta,.uomo-carta *,.op-visuali button,.continua-torneo,.card-sq,.card-sq *,.cambio-lati,#panchinaBox *,#rosa .pc-g';
-// parole al massimo per schermata, contate su quelle della v1.81 con poco margine; il training center ha una sfida in più (v1.83)
-const PAROLE={home:45,squadre:80,impostazioni:55,club:15,opzioni:55,pausa:45,info:235,bacheca:25,attacco:60,difesa:60,centroboa:45,uomo:75,panchina:45,allenamento:240,'touch-attacco':105,'touch-difesa':70,'touch-rigori':80,'touch-squadra':75,'tastiera-attacco':110,'pad-squadra':95};
+// parole al massimo per schermata, contate su quelle della v1.81 con poco margine; il training center ha una sfida in più (v1.83), SPRINT due usi in più (v1.84)
+const PAROLE={home:45,squadre:80,impostazioni:55,club:15,opzioni:55,pausa:45,info:235,bacheca:25,attacco:60,difesa:60,centroboa:45,uomo:75,panchina:45,allenamento:240,'touch-attacco':105,'touch-difesa':70,'touch-rigori':80,'touch-squadra':75,'tastiera-attacco':122,'pad-squadra':95};
 const INVENTATE=/\b(Mezzo destro|Mezzo sinistro|Punto\b|Ala destra|Ala sinistra|Arco e appoggi|appoggi\b|Falso centro|perimetro|scarico|Strategie|Mai provata)/i;
 try{
   for(const [verso,width,height,largo] of [['in piedi',390,844],['in orizzontale',844,390],['in orizzontale, carattere largo',844,390,true]]){

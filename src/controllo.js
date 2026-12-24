@@ -3,6 +3,8 @@ import { GESTO, dist } from './costanti.js';
 import { angoloPerMira, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { guidaRecupero } from './recupero-difensore.js';
 import { puntoPresaAcqua } from './passaggio-acqua.js';
+import { guidaScarto, iniziaScarto } from './gesti-acqua.js';
+import { mezzaPossibile } from './centroboa.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, prev, released } from './input.js';
@@ -11,7 +13,7 @@ import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './r
 import { fintaDi } from './finte.js';
 import { TIRO_COMANDO, miraComandoZ } from './tiro-comando.js';
 import { aggiornaQte, occasioneControfuga, palombella, palombellaDisponibile, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
-import { ball, ctrl, fight, game, ownGoalX, setCtrl, teams } from './stato.js';
+import { ball, ctrl, fight, game, goalX, ownGoalX, setCtrl, teams } from './stato.js';
 import { avviaTiroAlVolo, diSchiena, doPass, doShoot, humanPassTarget, shotKind, startAct } from './tiri.js';
 import { camera } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
@@ -161,6 +163,7 @@ export function humanControl(p,dt){
   const hasBall = ball.holder===p;
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
+  if(hasBall&&inp.toccoSprint) iniziaScarto(p,ix,iz);      // v1.84: dribbling o sforbiciata
   const scarico=inp.scaricoTouch;
   if(scarico?.p===p&&scarico.possT===game.possT&&tiroTenuto?.p===p&&released('shoot')){
     const mira=direzioneSulCampo(camera,scarico.x,scarico.y,{});
@@ -222,6 +225,9 @@ export function humanControl(p,dt){
     if(!passa&&!lob&&!pressed('legacyShoot')&&!pressed('desktopShoot')&&!pressed('cmd')){ passa=c.kind==='pass'; lob=c.kind==='lob'&&palombellaDisponibile(p); ix=c.x; iz=c.z; }
   }
   if(pressed('cmd') && hasBall && fightOn(p,fight.def) && fight.boa===p && !(p.turnedUntil>game.time)){ girata(p,fight.def); return; }
+  // v1.84: con il marcatore di fianco o davanti basta spingere la levetta verso la porta
+  if(hasBall&&!p.girata&&fight.boa===p&&fightOn(p,fight.def)&&!(p.turnedUntil>game.time)&&!(p.mezzaRipensa>game.time)&&Math.hypot(ix,iz)>.5){
+    const gx=goalX(p.team)-p.x; if((ix*gx-iz*p.z)/(Math.hypot(ix,iz)*Math.hypot(gx,p.z)||1)>.6&&mezzaPossibile(p,fight.def)&&girata(p,fight.def)) return; }
   if(pressed('cmd')){
     if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Entra verso la porta',{p:m}); } }
     else if(ball.holder&&ball.holder.team!==p.team){
@@ -284,6 +290,7 @@ const _g=[0,0];
 export function aiutoGuida(p,ix,iz){
   _g[0]=ix; _g[1]=iz;
   const m=Math.hypot(ix,iz);
+  { const s=guidaScarto(p,ix,iz); if(s){ _g[0]=s[0]; _g[1]=s[1]; return _g; } }      // v1.84: intorno all'avversario, dal lato scelto
   // PASSAGGIO IN ARRIVO E LEVETTA FERMA (v0.57): il ricevente va da solo incontro alla palla, sul punto della sua traiettoria più
   // vicino a lui (con la presa alla mano della v0.56 chi restava fermo se la lasciava sfuggire). v0.79: vale anche con la levetta
   // ancora tenuta nella direzione usata per mirare il passaggio (il comando passa subito a chi riceve: prima nuotava via dalla palla)

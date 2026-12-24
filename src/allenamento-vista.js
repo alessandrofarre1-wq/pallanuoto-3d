@@ -15,7 +15,7 @@ function carta(s){
   const x=salvato.sfide[s.id];
   return `<button type="button" class="sf-sfida" data-sfida="${s.id}"><span class="sf-testa"><b>${s.nome}</b>${stelle(s,x?stelleDi(s,x.record):0)}</span><span class="sf-cosa">${s.cosa}</span>${x?`<span class="sf-record">Record <strong>${risultato(s,x.record)}</strong></span>`:''}</button>`;
 }
-// Uscendo da una sfida l'elenco si riapre su quella, senza doverla ricercare fra diciassette.
+// Uscendo da una sfida l'elenco si riapre su quella, senza doverla ricercare fra diciotto.
 let giocata=null;
 export const ricordaSfida=id=>{ giocata=id; };
 /** La scelta: Tecnica e Tattica. */

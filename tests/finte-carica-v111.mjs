@@ -58,6 +58,8 @@ const prepara = (squadra, umano, stile) => pg.evaluate(({ squadra, umano, stile 
 await prepara(1, false, null);
 const cariche = await pg.evaluate(() => {
   const H = window.__pallanuoto, t = H.teams[1], p = t.players[4], m = t.players[3], out = {};
+  // v1.84: a un compagno alle spalle va il passaggio rovesciato (0,18 s, tests/gesti-acqua-v184.mjs): qui si misura quello normale, di fianco.
+  m.x = p.x; m.z = p.z - 3;
   p.oriz = 0; H.prova.aiPass(p, m); out.dritto = p.act?.kind === 'pass' ? p.act.wind : null; p.act = null;
   p.oriz = 1; H.prova.aiPass(p, m); out.nuoto = p.act?.kind === 'pass' ? p.act.wind : null; p.act = null; p.oriz = 0;
   return out;
