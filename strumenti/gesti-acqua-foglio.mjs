@@ -1,14 +1,14 @@
-// FOGLIO DEI GESTI IN ACQUA (v1.84): dribbling, sforbiciata, passaggio rovesciato, stacco sul dorso e mezza rotazione del centroboa messi in
+// FOGLIO DEI GESTI IN ACQUA (v1.84): dribbling, sforbiciata, passaggio rovesciato, passaggio al compagno più indietro, stacco sul dorso e mezza rotazione del centroboa messi in
 // scena nel gioco vero, con chi serve e basta, e fotografati da due lati in otto momenti. Solo per guardare.
-// Uso: node strumenti/gesti-acqua-foglio.mjs --uscita=<cartella> [--solo=dribbling,stacco] [--porta=4590]
+// Uso: node strumenti/gesti-acqua-foglio.mjs --uscita=<cartella> [--solo=dribbling,stacco] [--porta=4590] [--radice=<copia del progetto>]
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = k => process.argv.find(x => x.startsWith('--' + k + '='))?.slice(k.length + 3);
-const uscita = path.resolve(arg('uscita') || 'docs/immagini'), GESTI = ['dribbling', 'sforbiciata', 'rovesciato', 'rovesciato-fermo', 'stacco', 'mezza', 'dorso'];
+const ROOT = path.resolve(arg('radice') || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const uscita = path.resolve(arg('uscita') || 'docs/immagini'), GESTI = ['dribbling', 'sforbiciata', 'rovesciato', 'indietro', 'stacco', 'mezza', 'dorso'];
 fs.mkdirSync(uscita, { recursive: true });
 const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: +(arg('porta') || 4590), host: '127.0.0.1', strictPort: true, hmr: false, watch: null } }); await server.listen();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -39,7 +39,8 @@ for (const gesto of arg('solo')?.split(',') || GESTI) {
     const vai = (p, x, z, sprint = true) => P.movePlayer ? P.movePlayer(p, x, z, sprint, 1 / 60) : null;
     if (gesto === 'dribbling') { metti(c, gx - d * 9, .5, d, 0, 1, 2.2); metti(q, gx - d * 7.35, .5, -d, 0); R.giveBall(c); c.scarto = null; guida = f => { if (f === 1) { c.scarto = null; let i = 0; while (!(G.scartoInCorso(c)?.riesce) && i++ < 30) { c.scarto = null; G.iniziaScarto(c, d * .8, .6); } } }; momenti = [0, 6, 12, 18, 26, 34, 42, 54]; }
     if (gesto === 'sforbiciata') { metti(c, gx - d * 10, .5, d, 0, 1, 2.2); metti(q, gx - d * 11.3, .6, d, 0, 1, 2.2); R.giveBall(c); guida = f => { if (f === 1) G.iniziaScarto(c, d, 0); }; momenti = [0, 4, 8, 12, 16, 22, 28, 36]; }
-    if (gesto === 'rovesciato' || gesto === 'rovesciato-fermo') { const nuota = gesto === 'rovesciato'; metti(c, gx - d * 8, .5, d, 0, nuota ? 1 : 0, nuota ? 2 : 0); metti(q, gx - d * 6.7, .4, -d, 0); metti(m, gx - d * 12, nuota ? 2.2 : 1.0, d, 0); R.giveBall(c); guida = f => { if (f === 2) P.startAct(c, 'pass', .1, () => P.doPass(c, m), [m.x, m.z]); }; momenti = [0, 7, 12, 17, 22, 27, 33, 42]; }
+    if (gesto === 'rovesciato') { metti(c, gx - d * 8, .5, d, 0, 1, 2); metti(q, gx - d * 6.9, .4, -d, 0); metti(m, gx - d * 12, 2.2, d, 0); R.giveBall(c); A.contro = { t0: g.time, fino: g.time + 9, schema: 'base' }; A.rovesciatoT = undefined; guida = f => { if (f === 2) P.startAct(c, 'pass', .1, () => P.doPass(c, m), [m.x, m.z]); }; momenti = [0, 7, 12, 17, 22, 27, 33, 42]; }
+    if (gesto === 'indietro') { metti(c, gx - d * 2.6, 5.2 * d, d, -1); metti(q, gx - d * 2.1, 4.2 * d, -d, d); metti(m, gx - d * 5.8, 3.8 * d, d, 0); R.giveBall(c); cam = [[-1.9, 3.1 * d, 1.5], [2.2, 2.6 * d, 1.5]]; guida = f => { if (f === 12) P.startAct(c, 'pass', .1, () => P.doPass(c, m), [m.x, m.z]); }; momenti = [0, 13, 17, 21, 25, 29, 34, 42]; }
     if (gesto === 'stacco') { metti(boa, gx - d * 3, .2, -d, 0); metti(def, gx - d * 3.9, .2, -d, 0); metti(m, gx - d * 7.5, 1.5, d, 0); R.giveBall(m); chi = boa; cam = [[1.6, 3, 1.5], [-3, .4, 1.6]]; guida = f => { if (f === 2) { A.stacco = { p: boa, def, lato: 1, x: gx - d * 3.1, z: -1.7, x0: boa.x, z0: boa.z, t0: g.time, possT: g.possT, fine: false, reagisce: g.time + .4 }; } if (f === 34) P.startAct(m, 'pass', .1, () => P.doPass(m, boa), [boa.x, boa.z]); }; momenti = [0, 10, 18, 26, 34, 48, 60, 74]; n = 130; }
     if (gesto === 'mezza') { metti(boa, gx - d * 2.6, 0, -d, 0); metti(def, gx - d * 2.75, -.92, 0, 1); R.giveBall(boa); chi = boa; cam = [[1.4, 3, 1.5], [-3, .4, 1.6]]; momenti = [0, 8, 14, 20, 26, 32, 40, 50]; guida = f => { if (f === 1) { H.fight.active = true; H.fight.boa = boa; H.fight.def = def; H.fight.forza = 1; boa.mezzaRipensa = 0; for (let i = 0; i < 20 && !boa.girata; i++) { boa.mezzaRipensa = 0; window.__C.avviaGirata(boa, def); } } }; }
     if (gesto === 'dorso') { metti(c, gx - d * 6, -2, d, 0); metti(q, gx - d * 4.9, -1.8, -d, 0); metti(m, gx - d * 8, 2.5, d, 0); R.giveBall(m); momenti = [0, 12, 30, 46, 56, 66, 76, 86]; n = 90; guida = f => { if (f === 1) A.smarca = { p: c, h: m, ricevuta: m.ricevutoT, possT: g.possT, t0: g.time, x: c.x, z: c.z, fine: false }; if (A.smarca && g.time - A.smarca.t0 < 1.5) A.smarca.fine = false; }; }

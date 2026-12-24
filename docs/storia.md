@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.89 — Chi passa guarda il compagno](versioni/v189-passaggi-indietro.md).
 - [v1.88 — La parata alta copiata dal video](versioni/v188-parata-alta.md).
 - [v1.87 — Partita meno frenetica](versioni/v187-ritmo.md).
 - [v1.86 — Il braccio del portiere battuto sul palo lontano](versioni/v186-portiere-battuto.md).

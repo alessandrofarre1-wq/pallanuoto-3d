@@ -114,7 +114,7 @@ Con le regole 2026: colpire l’avversario con le gambe è fallo grave, quindi l
 |---|---|---|
 | Dribbling (Majoni; FIN: esterno e interno): trazioni di fianco con la palla alta, si gira sul dorso e riparte | chi portava palla girava al largo dell’avversario o passava | con l’avversario fra 0,9 e 1,9 m davanti: il lato lo sceglie chi gioca, oppure l’acqua libera. Riesce poco meno di una volta su due, secondo Velocità, Passaggio e la Difesa dell’altro |
 | Sforbiciata: è un errore non farla con l’avversario alle spalle | non c’era | mezzo secondo di spinta, stacca chi insegue di circa 25 cm in più |
-| Passaggio sul dorso, mezza rovesciata a chi segue | per passare indietro si girava tutto il corpo | verso chi è alle spalle, oltre 130° dal petto se si nuota o si è pressati, oltre 155° da fermi: il corpo resta com’è e la palla passa sopra la testa |
+| Passaggio sul dorso, mezza rovesciata a chi segue | per passare indietro si girava tutto il corpo | dalla v1.89 solo in controfuga, nuotando con l’avversario addosso, verso chi arriva libero da dietro (prima partiva 147 volte a partita): il corpo resta com’è e la palla passa sopra la testa |
 | Il centroboa anticipato si rovescia sul dorso verso l’acqua libera e chiude al volo (FIN, Mistrangelo) | restava dietro al marcatore | parte dopo mezzo secondo di anticipo; il marcatore, che guarda la palla, se ne accorge dopo 0,2-0,45 s secondo la sua Difesa |
 | Con il marcatore di fianco, mezza rotazione con la spalla libera a proteggere la palla | si girava solo nuotando intorno al marcatore, o faceva una beduina | mezzo secondo per essere fronte alla porta; il marcatore resta un attimo bloccato dietro la spalla |
 | Colpo di blocco prima del tiro di spalle | non c’è | non fatto |

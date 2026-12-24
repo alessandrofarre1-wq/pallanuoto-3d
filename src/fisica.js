@@ -22,7 +22,7 @@ import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
-import { fronteSulDorso, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
+import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
 import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
@@ -96,7 +96,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(rovescio){ tfx=p.fx; tfz=p.fz; }
   else if(p.girata?.mezza){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
   else if(dorso) [tfx,tfz]=fronteSulDorso(p);
-  else if(passaFronte||riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
+  else if(passaFronte) [tfx,tfz]=frontePassaggio(p);      // v1.89: chi passa guarda sempre il compagno
+  else if(riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
     // lasciare fermo il corpo invece di proteggere il pallone.

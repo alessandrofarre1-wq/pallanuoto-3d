@@ -1,0 +1,8 @@
+# v1.89 — Chi passa guarda il compagno
+Richiesta di Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso».
+Perché: dalla v1.84 chi era marcato (un avversario entro 1,4 m, cioè quasi sempre) e aveva il compagno più indietro lanciava sopra la testa senza girarsi. Erano 147 a partita su 1.000 passaggi, soprattutto dalla posizione 5 alla 4 e dalla 1 alla 2.
+Cosa cambia: chi passa si gira finché ha il compagno entro 60 gradi dal petto; busto e testa fanno il resto. Prima, vicino alla porta, il corpo restava sempre verso la porta, anche nei passaggi normali.
+Il passaggio rovesciato resta, raro: solo in controfuga, nuotando con l’avversario addosso, a un compagno libero che arriva da dietro, al massimo uno ogni due minuti per squadra. Vale per il computer e per chi gioca.
+Numeri: passaggi all’indietro da 147 a 6-7 a partita; al rilascio il compagno è sempre davanti al petto o quasi (al massimo 68°, prima 26 passaggi normali a partita oltre 100°). In 12 partite l’equilibrio non cambia: gol 18,0 (prima 18,2), tiri in gol 42% (41), superiorità trasformate 52% (52), palle perse in parità 20% (18, vero 20).
+Prove: `gesti-acqua` controlla la regola nuova e le 35 prove legate ai file cambiati passano. Quattro aggiornate (in `docs/decisioni-superate.md`): il centroboa chiedeva il corpo sempre verso la porta, la telecronaca conta i numeri casuali della partita, doppio centroboa e ripartenza guardavano troppo poche azioni e dipendevano dal caso (con più azioni la v1.88 e la v1.89 danno gli stessi numeri).
+Non fatto: i movimenti di presa e passaggio copiati dai video arrivano con la prossima versione.
