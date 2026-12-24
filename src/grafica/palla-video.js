@@ -43,6 +43,7 @@ export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
   mescola:{ aspetta:0.28, prende:0.14, tiene:0.24, passa:0.12 } });
 export function preparaPallaVideo(R,C){
   const nodi=nodiClip(dati,R,C);
+  for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),daOrma:new Float32Array(6),
     chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,fase:0};
@@ -53,6 +54,13 @@ function aMeta(strada,q,meta,k){
   qd.copy(q).invert().premultiply(meta).normalize();const d=k<1?qd.dot(strada):0;if(d<0||d===0&&qd.w<0)qd.set(-qd.x,-qd.y,-qd.z,-qd.w);strada.copy(qd);
   const l=Math.hypot(qd.x,qd.y,qd.z);if(l<1e-6)return q;
   const angolo=Math.atan2(l,qd.w)*k,sn=Math.sin(angolo)/l;return q.premultiply(qd.set(qd.x*sn,qd.y*sn,qd.z*sn,Math.cos(angolo))).normalize();
+}
+// Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
+const mani=[new THREE.Quaternion(),new THREE.Quaternion()];
+function mescola(s,altra,k){
+  for(const nodo of s.nodi)if(nodo.avam>=0)mani[nodo.lato].copy(s.pose[nodo.avam]).invert().multiply(s.pose[nodo.index]).slerp(qd.copy(altra[nodo.avam]).invert().multiply(altra[nodo.index]),k);
+  for(const nodo of s.nodi)if(!(nodo.avam>=0))s.pose[nodo.index].slerp(altra[nodo.index],k);
+  for(const nodo of s.nodi)if(nodo.avam>=0)s.pose[nodo.index].copy(s.pose[nodo.avam]).multiply(mani[nodo.lato]);
 }
 // Il giro di gambe riparte dal punto più simile a quello in cui sono: cambiando movimento le gambe non saltano.
 function faseVicina(s,nome,specchio){
@@ -115,14 +123,14 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,protegge=0,giro=0,gest
       s.fase=(s.fase+dt*dati.fps/n*corsa)%1;campiona('fronte',s.fase*CLIP.fronte.frames,s.pose,s.orma,lato<0,true);
       if(k>0){
         campiona('protetta',(s.fase+V.fase)*CLIP.protetta.frames,s.altra,s.orma2,lato<0,true);
-        for(let i=0;i<s.pose.length;i++)s.pose[i].slerp(s.altra[i],k);
+        mescola(s,s.altra,k);
         for(let i=0;i<6;i++)s.orma[i]+=(s.orma2[i]-s.orma[i])*k;
       }
     }
   }
   if(s.mix<1){
     s.mix=Math.min(1,s.mix+dt/s.durata);const k=ease(s.mix);
-    for(let i=0;i<s.pose.length;i++)s.pose[i].slerp(s.da[i],1-k);
+    mescola(s,s.da,1-k);
     for(let i=0;i<6;i++)s.orma[i]+=(s.daOrma[i]-s.orma[i])*(1-k);
   }
   // Il corpo intero gira: verso la palla che arriva, verso il compagno a cui passa, oppure finché il petto è dove lo vuole la protezione; da
@@ -144,6 +152,10 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,protegge=0,giro=0,gest
   for(const nodo of s.nodi){
     if(nodo.index===TESTA||nodo.index===COLLO)continue;
     const braccio=BRACCIO.test(nodo.nome),peg=nodo.gamba?pesoGambe:nodo.nome==='pelvis'?pesoAnche:braccio&&nodo.nome.endsWith(libera)?peso*(1-rema):peso;
+    if(nodo.avam>=0){      // la mano segue l'avambraccio appena mosso: fra le due pose il polso resta fra i loro due angoli
+      const av=s.nodi.find(x=>x.index===nodo.avam);qa.copy(s.pose[nodo.avam]).multiply(av.riposo).invert().multiply(qf.copy(s.pose[nodo.index]).multiply(nodo.riposo));
+      nodo.osso.quaternion.copy(aMeta(s.strada[nodo.index],nodo.osso.quaternion,qa,peg)).normalize();continue;
+    }
     qa.copy(s.pose[nodo.index]).multiply(nodo.riposo).premultiply(braccio&&nodo.nome.endsWith(buona)?qr:qg);nodo.osso.parent.getWorldQuaternion(qp).invert();
     nodo.osso.quaternion.copy(qp).multiply(aMeta(s.strada[nodo.index],s.gioco[nodo.index],qa,peg)).normalize();
   }

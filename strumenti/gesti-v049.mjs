@@ -23,16 +23,18 @@ try{
   window.__gesti={H,R,draw,p};
  });
  const righe=[],foto=[];let fotogramma=0;
- for(const mano of ['D','S'])for(const tipo of ['shot','pass','beduina','nuoto']){
-  await page.evaluate(({tipo,mano})=>{
-   const {H,p}=window.__gesti;Object.assign(p,{mano,x:0,z:0,fx:tipo==='beduina'?-1:1,fz:0,vx:tipo==='nuoto'?1.8:0,vz:0,oriz:tipo==='nuoto'?1:0,phase:0,act:null,charging:false,J:null,palmi:null,spina:null,orizPrec:0});
+ // v1.90: chi tira e passa tiene la palla come nel video di Ale e la posa si scioglie mentre carica. Le misure di sempre valgono per il gesto del
+ // gioco da solo (posa del video spenta); «+video» è lo stesso gesto come si vede in partita, e deve arrivare allo stesso caricamento
+ for(const mano of ['D','S'])for(const caso of ['shot','pass','beduina','nuoto','shot+video','pass+video']){const tipo=caso.split('+')[0];
+  await page.evaluate(({tipo,mano,video})=>{
+   const {H,p}=window.__gesti,C=p.mesh.corpo;window.__gesti.posaVideo??=C.pallaVideo;C.pallaVideo=video?window.__gesti.posaVideo:null;if(video)Object.assign(C.pallaVideo,{peso:0,gambe:0,anche:0,stato:null});Object.assign(p,{mano,x:0,z:0,fx:tipo==='beduina'?-1:1,fz:0,vx:tipo==='nuoto'?1.8:0,vz:0,oriz:tipo==='nuoto'?1:0,phase:0,act:null,charging:false,J:null,palmi:null,spina:null,orizPrec:0});
    H.game.time=200;H.game.state='paused';Object.assign(H.ball,{state:tipo==='nuoto'?'free':'held',holder:tipo==='nuoto'?null:p,kind:null,inRete:false,shooter:null,spruzzo:null,x:10,y:.1,z:8,vx:0,vy:0,vz:0});
    if(tipo!=='nuoto')H.prova.startAct(p,tipo,tipo==='pass'?.25:.45,()=>{});
    window.__gesti.a=p.act;window.__gesti.rilasciato=false;
    if(tipo==='shot')p.act.costume=0;      // v1.79: qui si misura il tiro normale, a gomito piegato; quello pieno fino al costume è in npm run tiro-costume
-  },{tipo,mano});
+  },{tipo,mano,video:caso.endsWith('+video')});
   for(let f=0;f<=90;f++){
-   const scatta=filmato&&mano==='D'&&f%2===0;
+   const scatta=filmato&&mano==='D'&&caso===tipo&&f%2===0;
    const r=await page.evaluate(({f,scatta,tipo,mano})=>{
     const {H,R,draw,p,a}=window.__gesti,dt=1/60,t=f*dt;
     if(a){a.t=Math.max(0,t-.2);a.done=t>=.2+a.wind+a.frusta;p.act=t<.2?null:a;
@@ -54,22 +56,25 @@ try{
     return {tipo,mano,t,elbow,wrist,wristSigned,torso,quatError,fase:a?(t<.2?'attesa':!a.done?'carica':p.act?'chiusura':'riposo'):'nuoto',immagine:scatta?R.domElement.toDataURL():undefined};
    },{f,scatta,tipo,mano});
    if(r.immagine){const nome=String(fotogramma++).padStart(4,'0')+'.png';fs.writeFileSync(path.join(out,nome),Buffer.from(r.immagine.split(',')[1],'base64'));foto.push({nome,tipo,t:r.t});delete r.immagine;}
-   righe.push(r);
+   righe.push({...r,tipo:caso});
   }
  }
  const misure={};
- for(const mano of ['D','S'])for(const tipo of ['shot','pass','beduina','nuoto']){
+ for(const mano of ['D','S'])for(const tipo of ['shot','pass','beduina','nuoto','shot+video','pass+video']){
   const a=righe.filter(x=>x.tipo===tipo&&x.mano===mano),range=k=>[Math.min(...a.map(x=>x[k])),Math.max(...a.map(x=>x[k]))];
-  misure[tipo+mano]={gomito:range('elbow'),polso:range('wrist'),polsoConSegno:range('wristSigned'),torsione:range('torso'),quatError:Math.max(...a.map(x=>x.quatError)),carica:a.reduce((best,x)=>Math.abs(x.t-(tipo==='pass'?.45:.65))<Math.abs(best.t-(tipo==='pass'?.45:.65))?x:best),preRilascio:a.filter(x=>x.fase==='carica').at(-1)};
+  misure[tipo+mano]={gomito:range('elbow'),polso:range('wrist'),polsoConSegno:range('wristSigned'),torsione:range('torso'),quatError:Math.max(...a.map(x=>x.quatError)),carica:a.reduce((best,x)=>Math.abs(x.t-(tipo.startsWith('pass')?.45:.65))<Math.abs(best.t-(tipo.startsWith('pass')?.45:.65))?x:best),preRilascio:a.filter(x=>x.fase==='carica').at(-1)};
  }
  fs.writeFileSync(path.join(out,'misure.json'),JSON.stringify({misure,righe,foto,errori:errors},null,2)+'\n');
  if(process.argv.includes('--verifica')){
   for(const mano of ['D','S']){
-   for(const tipo of ['shot','pass','beduina','nuoto']){
+   for(const tipo of ['shot','pass','beduina','nuoto','shot+video','pass+video']){
     const m=misure[tipo+mano];assert.ok(m.quatError<1e-6,'rotazioni unitarie '+tipo+mano);
     assert.ok([...m.gomito,...m.polso,...m.torsione].every(Number.isFinite),'articolazioni finite '+tipo+mano);
     assert.ok(m.gomito[0]>=25&&m.gomito[1]<=175,'gomito entro limiti anatomici '+tipo+mano);
    }
+   for(const tipo of ['shot+video','pass+video'])assert.ok(misure[tipo+mano].polso[1]<80,'dal video il polso non si spezza '+tipo+mano);
+   const dalGioco=righe.filter(x=>x.tipo==='shot'&&x.mano===mano),dalVideo=righe.filter(x=>x.tipo==='shot+video'&&x.mano===mano);
+   dalGioco.forEach((x,i)=>{if(x.t>=.5&&x.fase!=='riposo')for(const k of ['torso','elbow','wrist'])assert.ok(Math.abs(x[k]-dalVideo[i][k])<1.5,`tiro dal video uguale a quello del gioco dal braccio carico alla chiusura: ${k} ${mano} a ${x.t.toFixed(2)} s, ${x[k].toFixed(1)} e ${dalVideo[i][k].toFixed(1)}`);});
    const tiro=misure['shot'+mano],nuoto=misure['nuoto'+mano];
    assert.ok(tiro.carica.elbow>=55&&tiro.carica.elbow<=115,'gomito piegato in carica '+mano);
    assert.ok(Math.max(...tiro.torsione.map(Math.abs))>=25,'torace distinto dal bacino '+mano);

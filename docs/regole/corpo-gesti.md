@@ -121,7 +121,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Restano del gioco: tiri, finte, nuoto, lotta al centro, chi è girato di spalle alla porta, passaggio rovesciato e palla che arriva sotto 0,3 m
   (`PRESA_ACQUA`: la si aspetta con le mani sull’acqua). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
   palla non era ancora ferma in mano: nel tiro al volo la mano deve arretrare presto) e le gambe tornano sotto in 0,22 s per spingere. A posa piena ogni osso
-  riparte dalla strada più corta: prima la tibia si srotolava di quasi un giro all’inizio del tiro. Prova: `npm run palla-video`.
+  riparte dalla strada più corta e la mano si mescola rispetto al suo avambraccio (se no a metà strada il polso si piegava fino a 140°): prima la tibia si srotolava di quasi un giro all’inizio del tiro. Prova: `npm run palla-video`.
 - Portiere dai video v1.85 (Ale: «devi leggere anche il movimento delle mani e poi il movimento del corpo del gioco deve essere
   identico a quello del video»; `grafica/portiere-video.js`, `PORTIERE_VIDEO`, dati in `grafica/dati/portiere-video.js`): attesa, scivolata
   e tuffo sono rotazioni lette nei video, non pose scritte a mano. Vengono dopo tutte le altre pose e non toccano `p.J` né `p.ballW`.
