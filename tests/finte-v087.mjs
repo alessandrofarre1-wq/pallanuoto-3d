@@ -122,7 +122,11 @@ const ultimi = Math.floor(3 / GESTO);
   prova(fine.length === ultimi && Math.abs(attesa.length / 60 - FINTA_RITMO.attesa / GESTO) <= 1 / 60 && dietro,
     `computer: la finta torna alla carica e il braccio resta carico nell'attesa (palla ${Math.max(...[...fine, ...attesa].map(s => s.pallaAvanti)).toFixed(2)} m dietro la testa al massimo, ${attesa.length} fotogrammi di attesa)`); }
 // 3. giocatore che tiene TIRO (posa Plask con la finta sovrapposta)
-controlla('giocatore che tiene TIRO', await finta(true, { largo: 0.9, piegato: false, lato: 0 }), 0.08);
+// v1.90: prima della prima finta la palla è tenuta come nel video, già dietro la testa e con il palmo sotto: si controlla a parte
+{ const serie = await finta(true, { largo: 0.9, piegato: false, lato: 0 }), prima = serie.findIndex(s => s.fase === 'finta'), tenuta = serie.slice(0, prima);
+  prova(prima > 5 && tenuta.every(s => s.pallaAvanti < -0.15 && s.palmoSu > 0.7),
+    `giocatore che tiene TIRO: prima della finta la palla sta dietro la testa sul palmo (${prima} fotogrammi, palmo in su almeno ${Math.min(...tenuta.map(s => s.palmoSu)).toFixed(2)})`);
+  controlla('giocatore che tiene TIRO', serie.slice(prima), 0.08); }
 
 // Il polsino, il palmo e i pannelli del pallone si vedono allineati anche
 // con la sinistra. Misuriamo sulla sfera disegnata in partita.

@@ -9,6 +9,7 @@ import { VIS } from '../scala-grafica.js';
 import { ball, game, ownGoalX } from '../stato.js';
 import { formaDito } from './esultanza-registrata.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
+import { leggiClip, nodiClip } from './clip-video.js';
 
 // Fotogrammi delle clip a 24 al secondo. attesa: quanto accelera la bicicletta quando si sposta (a 1 m/s) e secondi per entrare e uscire.
 // scivolata: parte sopra «da» m/s con almeno «strada» m ancora da fare, finisce sotto «a» m/s; inizio: fra quali fotogrammi può partire
@@ -39,44 +40,21 @@ export const PORTIERE_VIDEO=Object.freeze({
   battuto:{ largo:0.6, davanti:0.4 },      // la palla che gli passa a fianco: quanto di lato, e quanto davanti al petto la può prendere
   spalle:0.9, volta:6, vede:0.6, raccoglie:0.2, volge:0.15, mezzo:0.1, avanti:0.3, testa:{ ferma:0.75, segue:4, palla:1.15, scivolata:0.55, tuffo:0.8, gira:9 },
 });
-const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),vista=new DataView(bytes.buffer),valori=new Float32Array(bytes.length/2);
-for(let i=0;i<valori.length;i++)valori[i]=vista.getInt16(i*2,true)/32767;
-const N=dati.ossa.length,STRIDE=N*4,CLIP=Object.fromEntries(dati.clips.map(c=>[c.nome,c]));
+const {N,CLIP,SPECCHIO,campiona}=leggiClip(dati);
 export const CLIP_PORTIERE=Object.freeze(Object.fromEntries(dati.clips.map(c=>[c.nome,c.frames])));
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},verso=(v,meta,passo)=>v+clamp(meta-v,-passo,passo);
 const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion(),qd=new THREE.Quaternion(),qe=new THREE.Quaternion(),qp=new THREE.Quaternion(),qg=new THREE.Quaternion(),qi=new THREE.Quaternion(),qf=new THREE.Quaternion();
 const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3(),e=new THREE.Vector3(),SU=new THREE.Vector3(0,1,0);
-const opposto=n=>n.replace(/_l$|_r$/,s=>s==='_l'?'_r':'_l');
-
-// Posa di una clip: rotazioni dal riposo in out e orma (spalle e bacino) in misura. giro: la clip ricomincia. specchio: dall'altro lato.
-function campiona(nome,f,out,misura,specchio,giro=false){
-  const clip=CLIP[nome],n=clip.frames;
-  f=giro?((f%n)+n)%n:clamp(f,0,n-1);
-  const i=Math.min(giro?n-1:n-2,Math.floor(f)),j=giro?(i+1)%n:i+1,u=f-i;
-  for(let k=0;k<N;k++){
-    const s=specchio?SPECCHIO[k]:k;
-    qa.fromArray(valori,(clip.offset+i)*STRIDE+s*4);qb.fromArray(valori,(clip.offset+j)*STRIDE+s*4);
-    qa.slerp(qb,u).normalize();if(specchio)qa.set(-qa.x,-qa.y,qa.z,qa.w);
-    out[k].copy(qa);
-  }
-  for(let k=0;k<6;k++)misura[k]=(clip.orma[i*6+k]+(clip.orma[j*6+k]-clip.orma[i*6+k])*u)/1000*(specchio&&k%3===2?-1:1);
-}
-const SPECCHIO=dati.ossa.map(n=>{const i=dati.ossa.indexOf(opposto(n));return i<0?dati.ossa.indexOf(n):i;});
 const TESTA=dati.ossa.indexOf('head'),COLLO=dati.ossa.indexOf('neck_01'),PETTO=dati.ossa.indexOf('spine_03');
 const PADRE=dati.ossa.map(n=>dati.ossa.indexOf(n==='pelvis'?'':n==='spine_01'||/^thigh/.test(n)?'pelvis':n==='spine_02'?'spine_01':n==='spine_03'?'spine_02':n==='neck_01'||/^clav/.test(n)?'spine_03':n==='head'?'neck_01':n.replace(/^upperarm/,'clavicle').replace(/^lowerarm/,'upperarm').replace(/^hand/,'lowerarm').replace(/^calf/,'thigh').replace(/^foot/,'calf')));
 const BASSO=new Set(['pelvis','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r'].map(n=>dati.ossa.indexOf(n)));
 const BRACCIA_L=new Set(['clavicle_l','upperarm_l','lowerarm_l','hand_l'].map(n=>dati.ossa.indexOf(n))),BRACCIA_R=new Set([...BRACCIA_L].map(k=>SPECCHIO[k]));
 const angolo=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const versoTesta=q=>{a.set(1,0,0).applyQuaternion(q);return Math.atan2(-a.z,a.x);};      // di quanto è girata, senza inclinazioni
-const GAMBE=new Set(['thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r']);
 
 // Con il modello in posa di riposo (corpo.js, dopo le esultanze): la rotazione di riposo di ogni osso nel sistema del giocatore.
 export function preparaPortiereVideo(R,C){
-  R.g.updateWorldMatrix(true,true);R.g.getWorldQuaternion(qg).invert();
-  const nodi=dati.ossa.map((nome,index)=>{
-    const osso=C.radice.getObjectByName(nome);if(!osso)throw new Error('Osso richiesto dal portiere mancante: '+nome);
-    return {osso,index,gamba:GAMBE.has(nome),riposo:osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(qg)};
-  });
+  const nodi=nodiClip(dati,R,C);
   const dita=C.esultanzaRegistrata.nodi.filter(n=>n.dito);
   return {nodi,dita,sistema:C.esultanzaRegistrata.sistema,pose:nodi.map(()=>new THREE.Quaternion()),altra:nodi.map(()=>new THREE.Quaternion()),terza:nodi.map(()=>new THREE.Quaternion()),
     uscita:nodi.map(()=>new THREE.Quaternion()),uscitaLocale:nodi.map(()=>new THREE.Quaternion()),locale:nodi.map(()=>new THREE.Quaternion()),resto:nodi.map(()=>new THREE.Quaternion()),scarto:[0,0,0],posto:[0,0,0],

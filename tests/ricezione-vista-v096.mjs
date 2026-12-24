@@ -27,7 +27,8 @@ try{
     const t=H.teams[0],p=t.players[4],da=t.players[6];t.dir=dir;H.teams[1].dir=-dir;
     H.replay.interrompiReplay();Object.assign(H.game,{state:'play',time:98.5,period:1,clock:180,shot:28,possTeam:t,possT:98.5,penalty:null});H.fight.active=false;
     for(const q of H.allPlayers)Object.assign(q,{x:-9*dir,z:8,fx:q.team.dir,fz:0,vx:0,vz:0,act:null,cut:null,charging:false,chargeT:0,oriz:0,orizPrec:0,phase:0,contactT:0,excluded:false,uscendo:false,J:null,palmi:null,giuntiVista:null,bracciaVista:null,spina:null,pesca:null,fintaPronto:0});
-    Object.assign(p,{x:5*dir,z:0,fx:dir,fz:0,mano,scheda:{...p.scheda}});Object.assign(da,{x:p.x-3*dir,z:latoArrivo*3});
+    Object.assign(p,{x:5*dir,z:0,fx:-dir,fz:0,mano,scheda:{...p.scheda}});      // di spalle alla porta: chi la guarda prende la palla come nel video (v1.90, tests/palla-video-v190.mjs)
+    Object.assign(da,{x:p.x-3*dir,z:latoArrivo*3});
     H.regole.giveBall(p);H.__setCtrl(p);p.ricevutoPassaggio=false;H.ball.raccordoPresa=null;
     for(let n=0;n<fps*1.5;n++){H.game.time+=dt;updateRig(p,dt,H.game.time);}
     p.ricevutoT=H.game.time;p.ricevutoPassaggio=riceve;p.daChi=da;

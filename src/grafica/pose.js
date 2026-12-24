@@ -26,6 +26,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
+import { PALLA_VIDEO, applicaPallaVideo, giroProtezione } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
@@ -259,10 +260,10 @@ function specchia(J){
   J.manoS=true;
 }
 //</POSE>
-// v1.09: il dorso disegnato esce in «uscita» secondi ed entra al massimo in «entrata» secondi (il gioco lo fa entrare più piano,
+// v1.09 (0,27 s dalla v1.90, prima 0,3: vale anche per chi stava arretrando): il dorso disegnato esce in «uscita» secondi ed entra al massimo in «entrata» secondi (il gioco lo fa entrare più piano,
 // quindi in entrata il disegno resta identico a prima). Prima usciva in un fotogramma: il busto passava da 33° all'indietro a 27° in
 // avanti in circa 0,1 s (sonda-naturalezza: 41 scatti di inclinazione al minuto).
-export const DORSO_VISTA=Object.freeze({ uscita:0.3, entrata:0.25 });
+export const DORSO_VISTA=Object.freeze({ uscita:0.27, entrata:0.25 });
 const DORSO_CHIAVI=['hip','chest','head','mR','mL'];
 // DORSO DISEGNATO (v1.09): il peso del dorso disegnato segue quello del gioco (T.dorso) con una velocità limitata, così il corpo esce
 // dal dorso in DORSO_VISTA.uscita secondi anche quando il gioco lo spegne in un fotogramma (avversario che riceve vicino, presa,
@@ -576,6 +577,33 @@ function reazioneEsultanza(p) {
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 const MANO_SPALLA=.26;      // v1.87, unità del corpo: più piegato di così il braccio del modello si ribalta
 const PARATA_RIENTRO=0.45;      // secondi per tornare dalla posa della parata a quella del gioco (solo disegno)
+// di spalle alla porta (v1.90): la posa della palla in mano resta quella del gioco
+function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.hypot(x,p.z)||1)<PALLA_VIDEO.spalle; }
+// LA CATENA DEL VIDEO (v1.90, palla-video.js): che cosa sta facendo fra aspettare la palla, prenderla, tenerla e passarla. Restano al gioco:
+// tiri, finte, nuoto, lotta al centro, palla in acqua, tiro al volo, passaggio rovesciato, chi dà le spalle alla porta e chi difende.
+const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
+const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz);
+function azioneVideo(p,T,atto,altro,dt){
+  const tieneLui=ball.holder===p, rp=ball.raccordoPresa;
+  const fuori=altro||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0||p.pesca||T.pallaInAcqua||diSpalle(p);
+  // un gesto resta fino alla fine quello con cui è cominciato: deciso al primo fotogramma
+  if(atto?.kind==='pass'&&atto.catena===undefined)atto.catena=!fuori&&!atto.rovesciato&&(p.oriz||0)<PALLA_VIDEO.dritto;
+  const passa=atto?.catena&&atto.aim&&!p.excluded&&!altro?{t:atto.t,lascia:atto.wind+(atto.frusta||0),verso:versoLocale(p,...atto.aim)}:null;
+  const libero=!fuori&&!atto&&!p.charging, gioca=game.state==='play'||puoMuoversiSuFallo(p);
+  // la presa del video è alta, davanti alla testa: una palla che scende sull'acqua (17 volte su 100) la si aspetta con le mani sull'acqua e poi si
+  // raccoglie con il gesto del gioco (PRESA_ACQUA)
+  const manca=Math.max(0,Math.hypot(ball.x-p.x,ball.z-p.z)-VICINO_PRESA)/Math.max(1,Math.hypot(ball.vx,ball.vz)), quota=ball.y+(ball.vy||0)*manca-4.9*manca*manca;
+  const arriva=libero&&!tieneLui&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&!ball.sullAcqua&&quota>=PRESA_ACQUA.alta&&!T.preparaAlVolo&&!preparaPrimaIntenzione(p);
+  // chi arretra resta sul dorso, chi parte a nuoto non si ferma prima ad aspettare
+  const va=Math.hypot(p.vx||0,p.vz||0), indietro=va>0.22&&(p.vx*p.fx+p.vz*p.fz)<-0.3*va;
+  p.calmoVista=va<0.6&&!indietro?(p.calmoVista||0)+dt:0;
+  const fermo=p.mesh.corpo?.pallaVideo?.stato?va<1:p.calmoVista>0.12;
+  const attacco=(ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null))===p.team;
+  return {tiene:libero&&tieneLui&&!!T.ballHand,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
+    prende:arriva?{manca,verso:versoLocale(p,ball.x,ball.z)}:null,
+    palla:arriva?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
+    aspetta:libero&&!tieneLui&&gioca&&attacco&&fermo&&!indietro&&!pesoSulDorso(p)&&!T.preparaAlVolo,rema:Math.abs(T.scivoloVista||0)};
+}
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
@@ -676,6 +704,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     const gioca=game.state==='play'||puoMuoversiSuFallo(p);
     const scivolo=gioca&&!p.isGK&&!p.excluded&&!p.uscendo&&!(fight.active&&(fight.boa===p||fight.def===p))
       ? scivoloLateraleVista(p,e):0;
+    T.scivoloVista=scivolo;
     // Anche prima del passaggio il compagno che scivola vede chi ha palla.
     // Il collo segue lo sguardo; il corpo può continuare a muoversi di lato.
     if(scivolo&&!hold&&ball.holder?.team===p.team){
@@ -723,13 +752,13 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         k=clamp((PROTEGGI_DIST-od)/0.6,0,1);
         // la spalla della palla (z = lato) ruota verso la direzione opposta all'avversario
         let d=Math.atan2(-la,-av)-Math.atan2(lato,0); while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
-        obiettivoGiro=clamp(d,-PROTEGGI_GIRO,PROTEGGI_GIRO)*k*(1-e); }
+        T.protegge=k; obiettivoGiro=(diSpalle(p)?clamp(d,-PROTEGGI_GIRO,PROTEGGI_GIRO):giroProtezione(d*lato,PROTEGGI_GIRO,(gestoVista.protezione||0)*lato)*lato)*k*(1-e); }
       const giro=rotazioneProtezioneVista(gestoVista,obiettivoGiro,dt);
       if(Math.abs(giro)>0.01){ const c=mix3(V.sL,V.sR,0.5), cs=Math.cos(giro), sn=Math.sin(giro);
         const ruota=v=>{ const x=v[0]-c[0], z=v[2]-c[2]; v[0]=c[0]+x*cs-z*sn; v[2]=c[2]+x*sn+z*cs; };
         for(const key of ['sR','sL','eR','eL','hR','hL']) ruota(V[key]); ruota(V.head);
         // le spalle girano di −giro attorno alla verticale (ruota): la torsione rispetto al bacino ha lo stesso segno (v1.06)
-        T.torsioneVista=(T.torsioneVista||0)-giro*(1-GIRO_BACINO_VISTA); gestoVista.protezioneDisegnata=giro; }
+        T.torsioneVista=(T.torsioneVista||0)-giro*(1-GIRO_BACINO_VISTA); gestoVista.protezioneDisegnata=giro; T.giroProtezione=giro; }
       // Testa verso la porta e collo entro il proprio limite durante la rotazione.
       if(o){ const g=[goalX(p.team)-p.x,-p.z], gl=Math.hypot(g[0],g[1])||1, ga=(g[0]*p.fx+g[1]*p.fz)/gl, gz=(-g[0]*p.fz+g[1]*p.fx)/gl;
         const versoPorta=clamp(Math.atan2(gz,ga),giro-TESTA_GIRO,giro+TESTA_GIRO);
@@ -1114,6 +1143,7 @@ export function updateRig(p,dt,t){
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
+    else applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,atto,!!cinque||tuffo,dt));
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
