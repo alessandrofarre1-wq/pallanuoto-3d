@@ -339,7 +339,9 @@ export const TAPPE_SCHEMI=Object.freeze({ tappa:2.4, arrivo:.55, fermo:.65, dura
   palo:Object.freeze({ sopra:4, sotto:2.6, profondita:2.6, lato:2.5, arrivo:.8 }),
   incrocio:Object.freeze({ dentro:2, fuori:4, dove:[4.2,3.6], spalla:.55, metaDentro:[3.4,.6], metaFuori:[2.6,3.4], attesaDentro:.4 }),
   uscita:Object.freeze({ sotto:[2.4,2.2], sopra:[3.9,2.2], centro:[2.7,.2], fuori:[3.6,4.4] }),
-  ali:Object.freeze({ sopra:3.6, sotto:2.4, profondita:2.6, lato:2.4, arrivo:.8 }),
+  // v1.87: 3,6 e 2,4 → 3,8 tutti e due, chi passa davanti largo «oltre» 1,2 m dalla mezzeria. Con lo scatto più lento quello che passava a 2,4 m
+  // restava fermo contro il centroboa e il suo marcatore. Gol per chiamata su 200: in pressing 34 → 29%, contro la zona 15 → 21%
+  ali:Object.freeze({ sopra:3.8, sotto:3.8, oltre:1.2, profondita:2.6, lato:2.4, arrivo:.8 }),
   giostra:Object.freeze({ entra:[3.6,2.2], scivola:[2.4,-1.8], centro:[2.7,-.4], palo:[2.6,-3], sale:[5,-3.4] }),
   torna:Object.freeze({ entro:9, vicino:2.5, lontano:9, ideale:5, dentro:3.6, fuori:5.4, stringe:.4, finta:1.8 }) });
 // ORDINE DOPO LO SCHEMA (v1.77, entrate.js `riordinaPosti`; Ale: «meglio avere ordine che casino»). Ognuno va al posto più vicino:
@@ -383,6 +385,12 @@ export const SERVIZIO_BOA={ passaggio:8.5, porta:6, spazio:2.1, fronte:.65,
 // INTERCETTO: probabilità che un difensore sulla linea legga il passaggio (base, più «lungo» per i passaggi che volano a lungo).
 // Reale: palla persa in circa il 20% delle azioni in parità (Mondiali 2009). v0.60: 0,09/0,3 → 0,12/0,36; v0.64: base 0,12 → 0,14.
 export const INTERCETTO={ base:0.14, lungo:0.36 };
+// SCATTO e PALLA_APPENA_PRESA (v1.87, Ale con Barceloneta e Ferencváros: «il gioco ora mi sembra molto frenetico»).
+// SCATTO: quanto lo scatto è più veloce del nuoto normale (prima 1,65: il più veloce faceva 50 metri in 17 secondi veri, il primato del
+// mondo è circa 21; ora in 19). PALLA_APPENA_PRESA: nei primi «secondi» dell'azione il computer contrasta e legge i passaggi la metà delle
+// volte, perché una azione su tre finiva entro 8 secondi con la palla già ripersa. Quando è Ale a contrastare non cambia niente.
+export const SCATTO=1.47;
+export const PALLA_APPENA_PRESA={ secondi:9, contrasto:0.5, linea:0.5 };
 // ERRORE_PASSAGGIO (v0.57, Ale: «sono aumentati a dismisura i passaggi sbagliati, anche semplici: qui c'è il meglio del meglio;
 // l'errore può capitare ma deve essere verosimile»): base 1,5 → 1,0, pressione 2,5 → 0,8, disteso 0,6 → 0,3; errore limitato a
 // «limite» deviazioni tipiche.
@@ -606,7 +614,8 @@ export const MIRA={ base:0.52, scala:1.45, curva:3.2, sopra:0.37, globale:1.3 };
 // più in parità: 18,0 espulsioni a squadra, 10,0 dal centro e 2,0 dai contrasti, 16 partite): centro 9 → 5,2, contrasto 0,21 → 0,15;
 // con palleggio e rigori sotto, 16 partite: espulsioni 18,0 → 13,0 a squadra, 66,7% dal centro, procurate nel 21,9% delle azioni in
 // parità (vero 22%). Il totale resta sopra 11 perché le azioni sono 72,5 invece di 50 (il ritmo, da decidere con Ale).
-export const ESPULSIONI={ centro:5.2, contrasto:0.15 };
+// v1.87: centro 5,2 → 6,6, perché con meno contrasti a inizio azione le espulsioni scendevano da 8,6 a 7,7 a squadra.
+export const ESPULSIONI={ centro:6.6, contrasto:0.15 };
 // LOTTA_FASE (v0.56): nei primi secondi di un'azione in parità la squadra si sta schierando e il centroboa non ha preso posizione:
 // espulsioni e falli al centro partono da «minimo» e arrivano al pieno tra «da» e «a» secondi d'azione.
 // v0.59: 5-16 → 8-20 s; v0.60: 10-24 s (espulsioni procurate a 11,8 s di media); v0.64: minimo 0,15 → 0,1, pieno tra 12 e 26 s.
@@ -664,9 +673,9 @@ export const CONTR_AI={ ritmo:1.5, insiste:2.0, fallo:0.2, indisciplina:0.4 };
 // dove arriva il braccio teso di chi affianca (bisogna essere alla sua altezza), sotto = tanto vicino da mettere la mano sotto la palla;
 // scoperta = coseno del braccio vicino sotto cui la palla è libera (poco più di metà bracciata); riesce e bravura = probabilità nel momento
 // giusto a pari statistiche e quanto conta la differenza; perde = secondi senza spinta dopo un tentativo a vuoto; voglia = tentativi al
-// secondo del computer nel momento giusto; fallo = quanto resta del fallo tattico cercato da chi può arrivare sulla palla.
+// secondo del computer nel momento giusto (v1.87: 2,2 → 1,6) e solo su chi porta la palla da almeno «attesa» secondi; fallo = quanto resta del fallo tattico cercato da chi può arrivare sulla palla.
 export const FIANCO={ palla:.68, mano:1.12, sotto:.9, fianco:1.35, nuota:.8, paralleli:.5, scoperta:.2, riesce:.5, bravura:1.2, perde:.4,
-  freno:.6, pausa:.35, pausaComputer:.7, anticipo:.12, voglia:2.2, fallo:.35, dura:3,
+  freno:.6, pausa:.35, pausaComputer:.7, anticipo:.12, attesa:1, voglia:1.6, fallo:.35, dura:3,
   spinta:{ lato:1.7, avanti:.45, su:.7, sorpreso:.55 }, salto:{ tempo:.45, su:2.0, davanti:.75 } };
 
 // ---------- GESTI IN ACQUA (v1.84, gesti-acqua.js; fondamentali di Majoni, manuale FIN, Mistrangelo) ----------
@@ -687,9 +696,9 @@ export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spi
 // STACCO (Mistrangelo: anticipato dal marcatore, il centroboa si rovescia sul dorso verso l'acqua libera e chiude al volo): dopo «attesa» s di
 // anticipo si sposta di «lato» m, al massimo una volta ogni «pausa» s; il marcatore se ne accorge dopo reagisce[0] − reagisce[1] × Difesa s; si
 // serve quando è staccato di «libero» m, con un rischio di intercetto sotto «rischio»; tira = secondi per chiudere al volo dopo la presa.
-export const DORSO=Object.freeze({ spinta:1.2 });
-export const STACCO=Object.freeze({ attesa:.5, dura:1.5, lato:1.7, pausa:12, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.4,.25],
-  libero:.95, rischio:.27, tira:.5 });
+export const DORSO=Object.freeze({ spinta:1.35 });      // v1.87: 1,2 → 1,35, la velocità sul dorso resta quella di prima dello SCATTO più basso
+export const STACCO=Object.freeze({ attesa:.5, dura:1.7, lato:1.7, pausa:12, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.4,.25],
+  libero:.95, rischio:.32, tira:.5 });      // v1.87: dura 1,5 → 1,7, rischio 0,27 → 0,32: prima il passaggio partiva tardi e ne arrivava la metà
 // PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. angolo =
 // gradi da cui vale se si nuota almeno a «corsa» m/s o si ha un avversario entro «pressato» m (primo), o da fermi (secondo); lontano = fin dove arriva; errore e forza rispetto al passaggio normale.
 export const ROVESCIATO=Object.freeze({ angolo:[130,155], pressato:1.4, corsa:1.6, lontano:8, carica:.18, frusta:.13, errore:1.25, forza:.88, nuota:.8 });
@@ -824,7 +833,8 @@ export const TIMEOUT={ finale:120, eta:4, recupero:0.4 };
 // 2,9 m davanti alla propria linea di porta → 1,2 m dietro (la vasca prosegue 2,5 m oltre la linea); zonaMin = il cinque più vicino alla
 // linea di porta (m); velUscita = velocità stimata di chi esce (m/s) per scegliere il punto del cinque: quello in cui il nuovo entrato
 // arriva prima nell'azione (cinque fatto e nuotata fino alla palla).
-export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 1.65, cinque: 0.60, distZona: 11.6, ingresso: 1.2, zonaMin: 1.5, velUscita: 2.4, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
+// v1.87: velUscita 2,4 → 2,15 m/s, il nuoto vero di chi esce con lo scatto più lento: i due al cambio aspettavano fino a 1,7 s, ora 0,2
+export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo: 2, pausaComputer: 55, stancoComputer: 0.34, stancoPozzetto: 0.8, velBordo: 1.65, cinque: 0.60, distZona: 11.6, ingresso: 1.2, zonaMin: 1.5, velUscita: 2.15, transizione: 7, appena: 10, zona: 8.5, stancoLibero: 0.45, liberiMax: 2 };
 // v1.50 (Ale: sulla palla fuori di lato non serve andarla a prendere: chi batte è messo nel punto di uscita, o dietro, anche il
 // portiere, e la panchina gli passa la palla). taglio = secondi di palla che esce prima del taglio; il passaggio dal bordo dura
 // voloMin + voloPerMetro × distanza, fino a voloMax (s). Prima il battitore nuotava fino alla palla e tornava alla corda: 3,5-5,4 s.
@@ -905,7 +915,8 @@ export const PARATA_PORTIERE = {
   // v1.60: chi abbocca a una finta alza le braccia di scatto («su» s), le tiene alte fino a «tiene» e a «fino» è di nuovo basso.
   abbocca:Object.freeze({ su:0.1, tiene:0.5, fino:0.75 }),
   // v1.60: 1,07 → 1,02. Il portiere copre meglio la porta anche quando legge tardi, quindi legge bene un po' meno spesso.
-  letturaBase: 1.02,
+  // v1.87: 1,02 → 1,08. Con azioni più lunghe si tira meglio e i tiri in gol salivano dal 39 al 43% (vero 40%).
+  letturaBase: 1.08,
   vicino: 0.2,
   // v1.63, TIRI IMPARABILI (Ale: «finirà per parare qualsiasi cosa, anche ciò che è imparabile»): conta la strada dal corpo del
   // portiere alla palla (oltre «corpo» m, più la quota sopra «quota» m) divisa per il tempo che resta dopo la sua reazione. Fino a

@@ -6,11 +6,11 @@
 import { dist, rnd } from './costanti.js';
 import { manUp } from './ia.js';
 import { ball, game, goalX, other } from './stato.js';
-import { ACQUA, PASSAGGI, STANCO } from './taratura.js';
+import { ACQUA, PASSAGGI, SCATTO, STANCO } from './taratura.js';
 import { laneClear, openness } from './tiri.js';
 
 // a che velocità nuota chi scatta (stessi numeri di movePlayer in fisica.js)
-const scatto=p=>1.566*1.65*(0.82+((p.s?.vel??70)-40)/59*0.36)*(STANCO+(1-STANCO)*(p.stamina??1));
+const scatto=p=>1.566*SCATTO*(0.82+((p.s?.vel??70)-40)/59*0.36)*(STANCO+(1-STANCO)*(p.stamina??1));
 export const velocitaAcqua=p=>ACQUA.velocita[0]+ACQUA.velocita[1]*p.st.pas;
 const velocitaLancio=p=>ACQUA.lancio[0]+ACQUA.lancio[1]*p.st.pas;
 

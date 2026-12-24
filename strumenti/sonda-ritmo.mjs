@@ -23,7 +23,7 @@ const giocate=await Promise.all(Array.from({length:N},async(_,k)=>{
   await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto',null,{timeout:120000,polling:100});
   const r=await pg.evaluate(([A,B,LEN])=>{
     const H=window.__pallanuoto; H.scegliSquadre(A,B); H.imposta('len',LEN); document.getElementById('goBtn').click();
-    H.game.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{};
+    H.game.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{}; H.senzaCorpi=H.senzaDisegno=true;
     const out={ vivo:0, metri:0, scatto:0, campioni:0, vel:Array(40).fill(0), passaggi:0, tiri:0, cambi:0, azioni:[], stat:H.teams.map(t=>t.players.filter(p=>!p.isGK).reduce((s,p)=>s+p.s.vel,0)/6) };
     window.__logTiri=[]; let detto=[]; H.cronaca.ascoltatori.push((...a)=>{ const e=a[0]; detto.push([H.game.time,e?.testo||e?.text||(typeof a[1]==='string'?a[1]:'')||JSON.stringify(e).slice(0,60)]); if(detto.length>12)detto.shift(); });
     let prima=null, ultimo={}, poss=null, volo=null, cur=null, rec=null, tempo=H.game.time;

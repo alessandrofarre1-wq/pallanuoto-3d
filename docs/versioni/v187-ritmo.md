@@ -1,0 +1,8 @@
+# v1.87 — Partita meno frenetica
+Richiesta di Ale, giocando Barceloneta–Ferencváros: «il gioco ora mi sembra molto frenetico». Misurato prima di toccare: la palla cambiava squadra di continuo, un’azione su tre finiva entro 8 secondi, e lo scatto era più veloce del primato del mondo (50 metri in 17 secondi veri contro circa 21).
+Tre cambiamenti: lo scatto è più lento (moltiplicatore da 1,65 a 1,47, 50 metri in 19 secondi, uguale per tutti); nei primi 9 secondi dell’azione il computer contrasta e legge i passaggi la metà delle volte, così chi recupera palla si schiera; il computer ruba nuotando a fianco solo a chi porta la palla da almeno un secondo. Contrasti e intercetti di Ale restano pieni. Tiri, finte e velocità della partita non cambiano.
+Ritocchi di conseguenza: portiere un filo più attento (lettura da 1,02 a 1,08) ed espulsioni nella lotta al centro un po’ più facili (da 5,2 a 6,6), perché con azioni più lunghe si tirava meglio e si espelleva meno; l’incrocio fra posizione 1 e posizione 5 passa più lontano dal centroboa; nel cambio volante i due arrivano insieme al punto del cinque. Corretto anche uno scatto della mano nella lotta al centro, dopo il fischio.
+Italia–Ungheria, 12 partite, prima → dopo (vero): azioni a partita 80,5 → 72,5 (50); durata in parità 12,6 → 14,1 s (21); palle perse 25,3 → 19,9% (20); tiri 46,4 → 42,8 (33); tiri in gol 39,4 → 39,9% (40); gol 18,3 → 17,1 (13,3); espulsioni 8,6 → 8,4 (11); superiorità trasformate 54,1 → 53,7% (52).
+Barceloneta–Ferencváros, 4 partite: azioni sotto gli 8 secondi dal 35 al 27%, cambi di palla da 4,2 a 3,8 al minuto.
+Prove: PROVE_QUI
+Non fatto: gol, tiri e azioni restano sopra il vero. Se ad Ale sembra ancora frenetico, la prossima leva è la velocità generale (`SPEED`, oggi 1,1).
