@@ -1,6 +1,8 @@
 // ================= IA =================
 import { angoloPerRientro, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
+import { dueControDue, postoDue, sceltaDue } from './due-contro-due.js';
+import { anticipaInAcqua, chiLanciareInAcqua, puntoInCorsa, puntoPresaAcqua } from './passaggio-acqua.js';
 import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFinta } from './centroboa.js';
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
@@ -634,6 +636,7 @@ export function attackTarget(p){
   }
   // La controfuga non continua a imporre i vecchi corridoi ai compagni di un
   // taglio già avviato. Le aperture senza uno schema attivo restano invariate.
+  { const due=dueControDue(t); if(due&&due.due.includes(p)&&!(ball.holder===p&&difensoriDavanti(p)===0)) return postoDue(p,due); }      // v1.82
   { const c=contropiede(t); if(c&&!t.players.some(q=>q.cut)){
       if(ball.holder===p){ if(!(p.pressatoUntil>game.time)) return contropiedePortatore(p); }
       else { const tg=contropiedeTarget(p,c); if(tg) return tg; }
@@ -1256,10 +1259,11 @@ export function aiTarget(p){
     ball.shooter?.team!==p.team&&ball.vx*ball.shooter?.team.dir>0) return gkTarget(p);
   if(p.isGK && setteControSei(p.team) && game.possTeam===p.team) return { x:goalX(p.team)-p.team.dir*8.6, z:2.6, sprint:true };      // 7 contro 6: il portiere sale a fare il settimo attaccante
   if(pallaVagante()){ const v=chiVaSullaPalla(); if(v.chi.has(p)) return { x:v.x, z:v.z, sprint:true }; }
+  { const r=ball.sullAcqua&&anticipaInAcqua(p); if(r) return r; }      // v1.82: passaggio in acqua, ci va chi arriva prima
   if(p.isGK) return gkTarget(p);
   { const r=vaSullaRespinta(p); if(r) return r; }
   const t=p.team;
-  if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p) return {x:ball.tx,z:ball.tz,sprint:true};
+  if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p) return {...(puntoPresaAcqua()||{x:ball.tx,z:ball.tz}),sprint:true};
   const poss = game.possTeam || (ball.lastTeam);
   if(poss===t) return spaziaAttacco(p,attackTarget(p));
   if(poss===other(t)){
@@ -1610,6 +1614,11 @@ function primaApertura(p){
     const o=openness(m); if(o>bo&&laneClear(p,m.x,m.z,t)&&passLaneRisk(p,m)<=0.25){ bo=o; best=m; } }
   return best;
 }
+// v1.82 (Ale): «vede un compagno che ha un vantaggio per nuotare in porta e gli passa la palla in acqua più o meno avanti»
+function lanciaInAcqua(p){
+  const m=chiLanciareInAcqua(p); if(!m) return false;
+  return startAct(p,'pass',CARICHE.passaggio,()=>{ if(puntoInCorsa(p,m)) doPass(p,m); else { p.act=null; p.decideT=.12; p.reazioneT=0; } },[m.x,m.z])!==false;
+}
 function lancioLungo(p){
   const L=TRANSIZIONE.lungo, t=p.team, gx=goalX(t), dp=Math.abs(gx-p.x); let best=null, bs=-Infinity;
   for(const m of t.players){
@@ -1772,6 +1781,7 @@ export function aiCarrier(p,dt){
     p.target={x:p.x,z:p.z};
     if(p.act) return;
     // apertura (v0.54): appena il ricevente è arrivato al suo posto e libero, il portiere gliela dà subito
+    if(ball.holdTime>0.3&&lanciaInAcqua(p)) return;
     if(t.contro&&ball.holdTime>0.45){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura, lancio lungo
     if(t.contro&&ball.holdTime>0.3){ const m=serviApertura(p); if(m){ aiPass(p,m); return; } }      // v1.74: apertura al centro, in corsa
     const r=t.contro?.schema==='centrale'?null:riceventeApertura(t);
@@ -1809,6 +1819,14 @@ export function aiCarrier(p,dt){
   }
   // v0.81: occasione chiara dopo il passaggio (nella controfuga vera restano finta, schizzo e colonnello)
   if(!slot.unoZero&&ball.holdTime>=0.1&&occasioneChiara(p,dGoal)&&!occasioneControfuga(p)){ p.motivoTiro='occasione chiara'; aiShoot(p,0.6+rnd()*0.35,false); return; }
+  // v1.82: due contro due in ripartenza, si decide fra il proprio tiro e quello del compagno; niente palla indietro finché dura
+  { const due=!slot.unoZero&&!tiroLiberoVietato(p)&&dueControDue(t);
+    if(due&&due.due.includes(p)&&ball.holdTime>=0.15){
+      const s=sceltaDue(p,due);
+      if(s==='tiro'){ p.motivoTiro='due contro due'; aiShoot(p,0.6+rnd()*0.35,false); return; }
+      if(s==='passa'&&aiPass(p,due.due.find(q=>q!==p),0.35)) return;
+      if(!(p.pressatoUntil>game.time)) return;
+    } }
   // v1.16: chi esce dal blocco legge la finestra quando la palla gli arriva; se era aperta tira appena ha la palla in mano (0,08 s),
   // anche se intanto un altro difensore entra di qualche centimetro nei 1,6 m di uscitaBloccoPronta (prova attacco-coordinato: con i
   // mezzi a 5,5 m il loro difensore arrivava a 1,598 m proprio in quell'istante e il bloccante libero non tirava più)
@@ -1876,6 +1894,7 @@ export function aiCarrier(p,dt){
   // v0.91 (VANTAGGIO): con più attaccanti che difensori davanti alla porta si punta la porta: tiro senza nessuno davanti, passaggio
   // solo in avanti quando il difensore viene addosso, mai indietro (prima: costruzione e passaggi a chi era più lontano)
   const inVantaggio=!tiroLiberoVietato(p)&&dGoal<9.5&&vantaggioAttacco(t);
+  if(!inVantaggio&&!p.freeThrow&&contropiede(t)&&ball.holdTime>=0.2&&lanciaInAcqua(p)) return;
   if(!p.freeThrow&&contropiede(t)&&ball.holdTime>=0.2){ const m=serviApertura(p); if(m){ aiPass(p,m); return; } }      // v1.74
   if(!inVantaggio&&!p.freeThrow&&contropiede(t)&&ball.holdTime>=0.3){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura
   if(inVantaggio){

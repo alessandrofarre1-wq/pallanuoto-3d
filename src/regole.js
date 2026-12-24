@@ -180,7 +180,8 @@ export function giveBall(p,ripresaPosizionale=false){
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
   p.assistDa=daPassaggio?ball.shooter:null;      // chi gli ha passato davvero la palla (assist, statistiche.js)
-  p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4); p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.servizioFintaT=null; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
+  p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4)&&!ball.sullAcqua; p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.servizioFintaT=null; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
+  ball.sullAcqua=null;
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
   // l'ha battuta riprende da sé una palla persa, deve ancora servire un compagno.
   for(const q of allPlayers){

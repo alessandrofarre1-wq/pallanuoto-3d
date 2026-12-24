@@ -25,9 +25,10 @@ import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
-import { CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
+import { sceltaInAcqua } from './passaggio-acqua.js';
 import { P } from './fisica-palla/parametri.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
 const ultimaFinta = new WeakMap();
@@ -176,7 +177,7 @@ export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   const giri = Number.isFinite(giriVoluti)?giriVoluti:kind==='pass' ? P.giriPassaggio : ty>0.55 ? P.giriPalombella : P.giriTiro;
   const L=velocitaDiLancio(ball.x,ball.y,ball.z,tx,ty,tz,t,giri);
   ball.vx=L.vx; ball.vy=L.vy; ball.vz=L.vz; ball.wx=L.wx; ball.wy=L.wy; ball.wz=L.wz;
-  ball.flightT=0; ball.intercept=new Set(); ball.saveChecked=false; ball.pickupCD=0.3; ball.tipoPassaggio=null; ball.levettaMira=null;
+  ball.flightT=0; ball.intercept=new Set(); ball.saveChecked=false; ball.pickupCD=0.3; ball.tipoPassaggio=null; ball.sullAcqua=null; ball.levettaMira=null;
   ball.skip=false; ball.skipped=false; ball.schizzi=0; ball.daTiro=kind==='shot'; ball.inRete=false; ball.toccoDifesa=null; ball.toccoPortiere=false; ball.ignora=null;
   p.charging=false; p.chargeT=0;
   if(kind==='pass'&&haOsservatori())emettiSegnale('pass_released',Object.freeze({
@@ -532,27 +533,29 @@ export function doPass(p,m){
   // di chi riceve (PASSAGGIO_ALTEZZA, prima 0,45 m: la palla scendeva verso l'acqua)
   // v0.79 (Ale): due modi di passare, morbido sull'acqua vicino al compagno o alto e teso alla mano (tipoPassaggio, PASSAGGI)
   const tipo=tipoPassaggio(p,m,dist(p,m)), morbido=tipo==='morbido';
-  const spd=morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas;
+  const acqua=sceltaInAcqua(p,m);      // v1.82 (Ale): in acqua nell'impostazione tranquilla e davanti a chi scappa in controfuga
+  const spd=acqua?acqua.v:morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas;
   let tx=m.x, tz=m.z; let t=dist(p,m)/spd;
   tx+=m.vx*t*0.8; tz+=m.vz*t*0.8;
   if(morbido){ const ux=p.x-tx, uz=p.z-tz, l=Math.hypot(ux,uz)||1; tx+=ux/l*PASSAGGI.davanti; tz+=uz/l*PASSAGGI.davanti; }      // sull'acqua davanti a lui
+  if(acqua){ const ux=p.x-acqua.x, uz=p.z-acqua.z, l=Math.hypot(ux,uz)||1; tx=acqua.x+ux/l*acqua.scivola; tz=acqua.z+uz/l*acqua.scivola; }      // cade prima e scivola fino a lui
   const d=Math.hypot(tx-p.x,tz-p.z); t=Math.max(0.25,d/spd);
   // v0.56 (taratura, palla persa 9% contro circa 20% delle partite vere): il passaggio fatto con un avversario addosso o da
   // distesi è meno preciso (ERRORE_PASSAGGIO); con la presa alla mano (fisica.js) quello che passa lontano finisce in acqua
   let press=99; for(const o of other(p.team).players){ if(!o.excluded) press=Math.min(press,dist(o,p)); }
   const err=(0.2+(1-p.stamina)*0.5)*(1.25-p.st.pas)*(0.3+d*0.05)*ERRORE_PASSAGGIO.base*
-    (1+ERRORE_PASSAGGIO.pressione*clamp((1.6-press)/1.6,0,1))*(1+ERRORE_PASSAGGIO.disteso*(p.oriz||0))*(morbido?PASSAGGI.errore:1);
+    (1+ERRORE_PASSAGGIO.pressione*clamp((1.6-press)/1.6,0,1))*(1+ERRORE_PASSAGGIO.disteso*(p.oriz||0))*(acqua?acqua.modo==='corsa'?ACQUA.corsa.errore:PASSAGGI.errore:morbido?PASSAGGI.errore:1);
   { const L=ERRORE_PASSAGGIO.limite, g=()=>clamp(gauss(),-L,L); tx+=g()*err; tz+=g()*err; }
   // PALLA AL CENTROBOA (v0.55, Ale: «al centroboa la palla va sempre data davanti e in acqua; poi lui la prende e si gira e tira
   // con una frustata oppure fa una beduina; se gli arriva in mano al volo è perché si è liberato del difensore»): con il marcatore
   // addosso il passaggio arriva basso, in acqua, BOA_DAVANTI m davanti a lui verso chi passa, e un po' più lento; in mano (alto,
   // al volo) solo se si è liberato. Se il difensore era in anticipo (tra palla e centroboa) e la palla passa, resta dietro di lui:
   // vantaggio da sfruttare: la ricezione da sola non assegna rigori o espulsioni.
-  let ty=morbido?PASSAGGI.altezza:PASSAGGIO_ALTEZZA, anticipo=null, tipoFinale=tipo;
+  let ty=acqua?0.06:morbido?PASSAGGI.altezza:PASSAGGIO_ALTEZZA, anticipo=null, tipoFinale=acqua?'acqua':tipo, inAcqua=acqua;
   if(!manUp(p.team)&&centroAttacco(p.team)===m&&!m.isGK&&Math.hypot(goalX(m.team)-m.x,m.z)<6){
     const def=difensoreCentro(m), lett=leggiCentro(m,def,p);
     if(lett.tipo!=='libero'){      // libero = difensore a più di 1,8 m (leggiCentro): si è liberato
-      const ux=p.x-m.x, uz=p.z-m.z, l=Math.hypot(ux,uz)||1; tx=m.x+ux/l*BOA_DAVANTI; tz=m.z+uz/l*BOA_DAVANTI; ty=0.12;
+      const ux=p.x-m.x, uz=p.z-m.z, l=Math.hypot(ux,uz)||1; tx=m.x+ux/l*ACQUA.boa.scivola; tz=m.z+uz/l*ACQUA.boa.scivola; ty=0.06; inAcqua={modo:'boa',x:m.x,z:m.z};      // v1.82: la prende dall'acqua, non in volo
       // v0.79 (Ale: al centroboa si passa morbido sull'acqua): velocità del passaggio morbido
       t=Math.max(0.3,Math.hypot(tx-p.x,tz-p.z)/(PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas)); tipoFinale='morbido';
     }
@@ -560,12 +563,12 @@ export function doPass(p,m){
   }
   registraPassaggioEntrata(p,m);
   registraCircolazione(p,m,openness(p));
-  launch(p,tx,ty,tz,t,'pass'); ball.tipoPassaggio=tipoFinale; ball.anticipoBattuto=anticipo; ball.target=m; ball.tx=tx; ball.tz=tz; ball.dopoFinta=p.fakeUntil>game.time||game.time<(p.fintaFino||0); ball.firma=firma(p,'pass'); if(ball.firma) p.ultimaFintaT=-9;
+  launch(p,tx,ty,tz,t,'pass'); ball.tipoPassaggio=tipoFinale; ball.anticipoBattuto=anticipo; ball.target=m; ball.tx=inAcqua?.x??tx; ball.tz=inAcqua?.z??tz; ball.sullAcqua=inAcqua&&{modo:inAcqua.modo,volo:t,toccata:false}; ball.dopoFinta=p.fakeUntil>game.time||game.time<(p.fintaFino||0); ball.firma=firma(p,'pass'); if(ball.firma) p.ultimaFintaT=-9;
   game.passaggi=(game.passaggi||0)+1; if(Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1)) game.cambiLato=(game.cambiLato||0)+1;
   m.daChi=p; ball.cambioLato=Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1);      // passaggio da un lato all'altro: chi riceve può tirare al volo
   if(p.team===teams[0]){ setCtrl(m);
     // v0.55: suggerimento per il tiro al volo quando il compagno riceve vicino alla porta
-    if(p.team.human&&!m.isGK&&Math.hypot(goalX(m.team)-m.x,m.z)<8) annuncia('avviso','Tocca TIRO: al volo',{durata:0.9}); }
+    if(p.team.human&&!m.isGK&&!inAcqua&&Math.hypot(goalX(m.team)-m.x,m.z)<8) annuncia('avviso','Tocca TIRO: al volo',{durata:0.9}); }
   // Le entrate sono coordinate da aggiornaSchemi: nessun taglio casuale in conflitto con l'editor.
 }
 // Situazione di chi sta per tirare (usata dal tiro e dalle scelte del computer):

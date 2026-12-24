@@ -237,7 +237,7 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
     }
     s.tempo=Math.max(0,esulta.tempo-E.ritardo);s.peso=s.daPeso=ease(s.tempo/E.ingresso);s.eta=0;
   }else{s.eta+=Math.max(0,dt);s.peso=s.daPeso*(1-ease(s.eta/E.uscita));}
-  s.attivo=attivo;
+  s.attivo=attivo; if(attivo) s.parata=!!esulta.parata;
   const peso=s.peso*(1-ease(T.oriz||0));
   if(peso<1e-6||s.clip<0)return false;
   const su=campionaEsultanza(s.clip,s.tempo,s.pose,s.altra)*s.salita*peso;

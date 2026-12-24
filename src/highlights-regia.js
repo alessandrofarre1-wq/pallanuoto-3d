@@ -8,7 +8,7 @@ import { resetInput } from './input.js';
 import { emettiSegnale } from './telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from './telecronaca/contesto.js';
 import { aggiornaReplay, mostraReplay, nascondiReplay, siglaReplay, staccoHighlights } from './replay-ui.js';
-import { HIGHLIGHTS, aggiungiHighlight, azzeraHighlights, chiudiHighlights, elencoHighlights, meritaHighlight, registraLiberatore, scartaHighlight, scartoDallaPorta, sequenzaHighlights } from './highlights.js';
+import { HIGHLIGHTS, aggiungiHighlight, azzeraHighlights, chiudiHighlights, elencoHighlights, meritaHighlight, registraLiberatore, scartaHighlight, scartoDallaPorta, sequenzaHighlights, valutaAzione } from './highlights.js';
 import { votoTesto } from './voto.js';
 import { avanzaDepositoReplay, depositaClipReplay, disegnaClipReplay, istanteSchermoReplay, liberaDepositoReplay, preparaClipReplay, richiamaDepositoReplay, ripreseReplay, tempoArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 
@@ -78,8 +78,11 @@ export function osservaPerHighlights(){
     if(c&&c!==tiro.contatto&&tiro.gk){
       tiro.contatto=c;
       const quando=t-Math.max(0,game.time-c.t), doppia=!!ultimaParata&&ultimaParata.gk===tiro.gk&&quando-ultimaParata.t<DOPPIA;
-      esito('parata',quando,{chi:tiro.gk,contatto:c,fatti:{doppia,velocita:c.velocita,volo:quando-tiro.t,tuffo:Math.abs(c.punto[2]-tiro.gkZ),
-        altezza:c.punto[1],laterale:Math.abs(c.punto[2]),trattenuta:ball.state==='held'&&ball.holder===tiro.gk}});
+      const fatti={doppia,velocita:c.velocita,volo:quando-tiro.t,tuffo:Math.abs(c.punto[2]-tiro.gkZ),
+        altezza:c.punto[1],laterale:Math.abs(c.punto[2]),trattenuta:ball.state==='held'&&ball.holder===tiro.gk};
+      esito('parata',quando,{chi:tiro.gk,contatto:c,fatti});
+      // v1.82: quanto vale questa parata, per l'esultanza del portiere (grafica/esultanza-portiere.js)
+      tiro.gk.grandeParata={t:c.t,contatto:c,valore:valutaAzione({tipo:'parata',...gara(),rigore:tiro.replay.rigore,...fatti})};
       ultimaParata={gk:tiro.gk,t:quando};
     }
     if(legno){ esito(legno,t,{fatti:{velocita:Math.hypot(ball.vx,ball.vy,ball.vz)}}); tiro.legno=true; tiro.chiuso=!!tiro.contatto; }

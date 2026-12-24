@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.81.0",
+  "version": "1.82.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -199,6 +199,9 @@
     "tiro-costume": "node tests/tiro-costume-v179.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "attacco-v177": "node tests/attacco-v177.mjs",
+    "passaggi-acqua": "node tests/passaggi-acqua-v182.mjs",
+    "due-contro-due": "node tests/due-contro-due-v182.mjs",
+    "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",

@@ -125,7 +125,7 @@ export function visoGiocatore(p, dt) {
   const V = p.mesh && p.mesh.corpo && p.mesh.corpo.viso; if (!V) return;
   osserva(p);
   const es=p.mesh.corpo.esultanzaRegistrata;
-  if (es?.attivo && !ball.holder && game.state==='stop' && !p.excluded && !p.uscendo) {
+  if (es?.attivo && (es.parata || !ball.holder && game.state==='stop') && !p.excluded && !p.uscendo) {
     const clip=NOMI_CLIP_ESULTANZA[es.clip];
     if (mimicaEsultanza(V,clip,es)) {
       V.attuale=clip;
