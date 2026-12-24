@@ -25,8 +25,9 @@
 /* in fondo allo schermo resta sempre a portata di dito, anche se la pagina scorre */
 #menu .vista>.m-fondo,#uomoCrea>.m-fondo{position:sticky;bottom:calc(-1 * max(16px,var(--sb)));margin:auto calc(-1 * var(--s2)) calc(-1 * max(16px,var(--sb)));padding:var(--s2) var(--s2) max(10px,var(--sb));z-index:4;background:linear-gradient(180deg,rgba(8,24,34,0),#081822 26%)}
 /* --- voce di menu: nome, che cosa ci si trova, freccia --- */
-#menu .vista:not(#vHome) .m-voce{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--a-voce);padding:8px 14px;border-radius:var(--r);text-align:left}
-#menu .vista:not(#vHome) .m-voce b{font-size:var(--t-nome);font-weight:800;letter-spacing:-.01em;line-height:1.2}
+#menu .vista:not(#vHome) .m-voce{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--a-voce);padding:6px 14px;border-radius:var(--r);text-align:left}
+/* due righe stanno in 52: con un carattere più largo un nome va a capo e il tasto non cresce */
+#menu .vista:not(#vHome) .m-voce b{font-size:var(--t-nome);font-weight:800;letter-spacing:-.01em;line-height:1.1}
 #menu .vista:not(#vHome) .m-voce small{display:block;font-size:var(--t-nota);line-height:1.35;color:var(--m-tenue);white-space:normal;max-width:none;margin-top:1px}
 #menu .vista:not(#vHome) .m-voce>i{font-size:22px;margin-left:auto;font-style:normal;color:var(--m-ciano)}
 #menu .vista:not(#vHome) .m-voce>svg,#menu .vista:not(#vHome) .m-voce>.modo-num{flex:none;width:24px;height:24px;font:800 16px/24px system-ui;font-style:normal;text-align:center;letter-spacing:0}

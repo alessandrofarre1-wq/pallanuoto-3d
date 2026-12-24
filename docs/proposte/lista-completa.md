@@ -114,6 +114,13 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - ritmo: «il gioco ora mi sembra molto frenetico» (Ale, 24 dicembre, giocando Barceloneta–Ferencváros). Misurato: i club non vanno più veloci delle nazionali; dalla v1.57 i passaggi al minuto sono uguali, il nuoto è salito di circa il 6% e la palla cambia squadra dal 7 al 18% più spesso. Prossima versione.
 - passaggio in acqua (Ale, 24 dicembre), non solo alla mano: 1) nell’impostazione dell’attacco, quando il ritmo è tranquillo, ma non sempre; 2) alla boa; 3) in controfuga: chi parte con un vantaggio riceve la palla davanti a sé, né vicino al portiere né troppo lunga. Prossima versione.
 
+**Scelte di Ale del 24 dicembre** («Farei questi»), una versione per volta:
+- passaggi in acqua (impostazione tranquilla, boa, controfuga davanti a chi ha vantaggio) con il **2 contro 2 in ripartenza**; oggi in 2 partite su 2.125 passaggi nessuno viene preso dall’acqua;
+- **esultanza del portiere** dopo una parata;
+- **attacco contro pressing, zone e zona a M** secondo il documento di Litvak, con la sfida contro la M nel Training center;
+- **gesti nuovi**: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata e nuove rotazioni del centroboa;
+- **link da condividere** senza regalare il codice: «vorrei poter condividere un link in sicurezza (nessuno che mi copia il codice in un amen)». Oggi il progetto su GitHub è pubblico; proposta in attesa della sua conferma.
+
 **Tasti sullo schermo con controller e tastiera** (23 dicembre): «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere» — fatto nella v1.70, [rapporto](../versioni/v170-tasti-schermo.md).
 
 ## 3. La nota di Codex sui repository (8/12): analisi

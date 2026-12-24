@@ -44,14 +44,15 @@ const vista = await pg.evaluate(() => {
   const r = { righe: box.querySelectorAll('.pc-g').length, sugg: !!box.querySelector('.pc-cons'), testoSugg: (box.querySelector('.pc-cons') || {}).textContent || '', visibile: document.getElementById('vPanchina').classList.contains('on') };
   const b = box.querySelector('.pc-cons'); if (b) b.click();
   r.coda = (t.coda || []).map(x => `${x.esce.num}->${x.entra.num}`);
-  r.esce = p.num; r.dopoRichiesta = box.querySelector('.pc-ok')?.textContent; r.riprendi = !box.querySelector('.pc-cons') && !!box.querySelector('[data-riprendi]');
+  r.esce = p.num; const q = (t.coda || [])[0], pronti = [...box.querySelectorAll('.pc-campo.cambia')];
+  r.entra = q?.entra.num; r.pronti = pronti.map(e => [+e.dataset.campo, [...e.querySelectorAll('.pc-tondo text')].map(x => +x.textContent)]); r.riprendi = !box.querySelector('.pc-cons') && !!box.querySelector('[data-riprendi]');
   return r;
 });
 prova(vista.visibile && vista.righe === 14, `schermata Panchina dalla pausa: ${vista.righe} giocatori (7 in acqua, 7 riserve)`);
 prova(vista.sugg, `suggerimento per chi è stanco: «${vista.testoSugg.trim()}»`);
 prova(vista.coda.length === 1, `cambio programmato con un tocco: ${vista.coda.join(', ')}`);
-// v1.78: al posto di «Nessun altro cambio consigliato.» la riga dice quanti cambi sono pronti e il tasto diventa «Riprendi»
-prova(/^1 cambio pronto/.test(vista.dopoRichiesta) && vista.riprendi, `il titolare stanco ha già un cambio in attesa: «${vista.dopoRichiesta}»`);
+// v1.81: niente più riga «1 cambio pronto»: sul posto di chi esce ci sono i due numeri, il suo e quello di chi entra, e il tasto diventa «Riprendi»
+prova(vista.pronti.length === 1 && vista.pronti[0][0] === 4 && vista.pronti[0][1].join() === `${vista.esce},${vista.entra}` && vista.riprendi, `il titolare stanco ha già un cambio in attesa: ${JSON.stringify(vista.pronti)}`);
 
 // ---------- cambio volante: chi esce va alla zona, cinque, scambio, il gioco non si ferma ----------
 const volante = await pg.evaluate(() => {
