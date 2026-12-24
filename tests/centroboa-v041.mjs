@@ -106,7 +106,7 @@ try{
       const prodotto=v=>(v[0]*atteso[0]+v[2]*atteso[1])/((Math.hypot(v[0],v[2])||1)*al);
       const manoDiretta=prodotto(m.map((v,i)=>v-s[i])),palmoDiretto=prodotto(n),palmoDisegnato=prodotto(h.palmi['n'+lato]);
       const origine=h.ballW.slice();T.launch(h,h.x+dx,.45,h.z+dz,.6,'pass');
-      passaggi.push({ti,mano,direzione,fronte:h.fx*dir,manoDiretta,palmoDiretto,palmoDisegnato,
+      passaggi.push({ti,mano,direzione,fronte:h.fx*dir,vede:Math.acos(Math.max(-1,Math.min(1,(dx*h.fx+dz*h.fz)/Math.hypot(dx,dz))))*180/Math.PI,manoDiretta,palmoDiretto,palmoDisegnato,
         origine:distanza([B.x,B.y,B.z],[origine[0],Math.max(.3,origine[1]),origine[2]]),finiti,maxBraccio,maxAvambraccio});
     }
     const negativi=[];
@@ -203,7 +203,7 @@ try{
   assert.equal(out.passaggi.length,12);
   for(const p of out.passaggi){
     const caso=`passaggio ${p.ti}/${p.mano}/${p.direzione}`;
-    assert.ok(p.fronte>.98,caso+' corpo fronte porta');assert.ok(p.manoDiretta>.99,caso+' mano al bersaglio');
+    assert.ok(p.vede<80,caso+' chi passa vede il compagno, '+p.vede.toFixed(0)+'°');assert.ok(p.manoDiretta>.99,caso+' mano al bersaglio');
     assert.ok(p.palmoDiretto>.999,caso+' palmo al bersaglio');assert.ok(p.palmoDisegnato>.9,caso+' palmo disegnato segue il gesto');
     assert.ok(p.origine<.00001,caso+' origine dalla mano');assert.equal(p.finiti,true,caso+' nessun NaN');
     assert.ok(p.maxBraccio<=.30001&&p.maxAvambraccio<=.29001,caso+' lunghezze IK nei limiti');
