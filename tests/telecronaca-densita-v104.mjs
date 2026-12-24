@@ -1,5 +1,6 @@
 // Una sola sequenza CPU reale, quattro regie osservative sullo stesso flusso.
-// Durate MP3 misurate; uscita temporizzata, senza simulare la sintesi vocale.
+// Durate MP3 misurate; uscita temporizzata, senza simulare la sintesi vocale. v1.89: tre minuti di gioco e non due, perché nei primi due i
+// soli tiri erano due, tutti e due gol subito, e la voce dice il gol.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -46,7 +47,7 @@ try{
       const engine=createCommentaryEngine({phrases:catalog.phrases,clock,output,config:{autoPump:false,seed:41,...config}});
       return{engine,finish(){if(active&&clock()>=active.end){const a=active;active=null;a.item.playedMs=a.item.duration*1000;a.item.status='completed';a.cb.onEnd();}},summary(){
         const analyst=calls.filter(c=>c.speaker==='analyst'),named=calls.filter(c=>c.kind==='player_name');
-        return{calls,peak,overlaps,missing,spoken:calls.length,callsPerMinute:calls.length/2,
+        return{calls,peak,overlaps,missing,spoken:calls.length,callsPerMinute:calls.length/3,
           speechSeconds:calls.reduce((n,c)=>n+c.playedMs/1000,0),uniqueTexts:new Set(calls.map(c=>c.text)).size,
           nameCalls:named.length,namesHeard:[...new Map(named.map(c=>[c.subjectId,{subjectId:c.subjectId,text:c.text}])).values()],
           completed:calls.filter(c=>c.status==='completed').length,interrupted:calls.filter(c=>c.status==='interrupted').length,
@@ -68,9 +69,9 @@ try{
     },onEvent:e=>{events.push({time:e.time,type:e.type,quiet:e.context.quietAnalysisAllowed});for(const o of observers)o.engine.push(e);}});
     H.game.autoplay=true;H.teams.forEach(t=>{t.human=false;});document.getElementById('goBtn').click();adapter.poll();
     const render=H.renderer.render;H.renderer.render=()=>{};H.senzaCorpi=true;H.senzaDisegno=true;
-    try{for(let i=0;i<7200;i++){window.__raf(++window.__frame*1000/60);if(i%15===0){for(const o of observers)o.finish();adapter.poll();for(const o of observers)o.engine.pump();}}}
+    try{for(let i=0;i<10800;i++){window.__raf(++window.__frame*1000/60);if(i%15===0){for(const o of observers)o.finish();adapter.poll();for(const o of observers)o.engine.pump();}}}
     finally{H.renderer.render=render;adapter.dispose();for(const o of observers)o.engine.dispose();}
-    return{seconds:120,method:'Stessa sequenza CPU120s,quattro regie parallele,seed privato41,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano o misura FPS iPhone',
+    return{seconds:180,method:'Stessa sequenza CPU180s,quattro regie parallele,seed privato41,clock deterministico,durate reali MP3,uscita temporizzata; nessun ascolto umano o misura FPS iPhone',
       events,previous:a.summary(),current:b.summary(),expanded:{...c.summary(),manifestClips:selected.manifest.clips.length,
         namedSubjects:new Set(selected.phrases.filter(p=>p.kind==='player_name').map(p=>p.subject.id)).size},
       repertoire:{...d.summary(),manifestClips:richer.manifest.clips.length,
@@ -105,5 +106,5 @@ try{
   assert.ok(result.repertoire.calls.some(c=>c.phraseId.startsWith('w7v122_')), 'la sequenza reale usa le nuove registrazioni');
   const path=process.argv.find(a=>a.startsWith('--salva='))?.slice(8);if(path)fs.writeFileSync(path,JSON.stringify(result,null,2)+'\n');
   const compact=({calls,...summary})=>summary;
-  console.log('PASS densità120s CPU,uscita temporizzata:',JSON.stringify({previous:compact(result.previous),current:compact(result.current),expanded:compact(result.expanded),repertoire:compact(result.repertoire),score:result.score}));
+  console.log('PASS densità180s CPU,uscita temporizzata:',JSON.stringify({previous:compact(result.previous),current:compact(result.current),expanded:compact(result.expanded),repertoire:compact(result.repertoire),score:result.score}));
 }finally{await browser.close();await server.close();}
