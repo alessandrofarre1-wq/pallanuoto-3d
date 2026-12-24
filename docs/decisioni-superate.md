@@ -1,3 +1,9 @@
+## v1.79 — Nel tiro il bacino restava 16 cm sotto l’acqua; l’icona era l’illustrazione a mezzo busto
+
+Il bacino disegnato non saliva mai oltre 16 cm sotto il pelo dell’acqua. Dalla foto di Ale del 2013: nel tiro da fuori con spazio, forza e fiato arriva al pelo dell’acqua (`TIRO_COSTUME`), ginocchia e piedi sempre sotto. Negli altri tiri il limite resta 16 cm. `npm run gesti` controllava il gomito piegato (55-115°) su ogni tiro: ora lo controlla sul tiro normale, quello pieno (125-172°) è in `npm run tiro-costume`.
+
+L’icona scelta da Ale nella v1.10 (atleta illustrato, calottina blu, palla gialla) lascia il posto al giocatore del gioco nella posa della foto. Titolo e spruzzi in basso sono ancora quelli di allora; la vecchia resta in `dati-sorgente/icone/waterpolo7-approvata.png`.
+
 ## v1.78 — La schermata dei cambi era un elenco con un tasto per ogni cambio
 
 «Cambi e panchina» mostrava due elenchi con numeri, ruoli, valutazioni e statistiche di tutti e un consiglio alla volta («Nessun altro cambio consigliato.» alla fine). Ora si chiama «Cambi»: vasca con i visi, un tasto per tutti i consigli che poi diventa «Riprendi». `npm run sezione5` aspettava la vecchia frase: ora controlla la riga dei cambi pronti e il tasto Riprendi. In partita non cambia nulla: il tasto CAMBI fa sempre solo il cambio consigliato.
