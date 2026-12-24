@@ -178,9 +178,12 @@ prova(firma.piegati > 0.2 && firma.piegati < 0.8 && firma.larghi > 20 && firma.s
 
 // 5. scheda del giocatore: verso e braccio della sua finta
 await pg.evaluate(() => { document.querySelector('[data-va="squadre"]')?.click(); const b = document.getElementById('rosaBox'); if (b) b.open = true; });
-const testi = await pg.evaluate(() => [...document.querySelectorAll('#rosa .fm-finta')].map(e => e.textContent));
+// v1.83: la finta si legge toccando il giocatore (rosa-vista.js); si toccano tutti, uno per volta
+const testi = await pg.evaluate(() => [...window.__pallanuoto.teams[0].rosa].filter(g => g.ruolo).map(g => {
+  const i = window.__pallanuoto.teams[0].players.findIndex(p => p.scheda === g), b = () => document.querySelector(i >= 0 ? `#rosa [data-posto="${i}"]` : `#rosa [data-riserva="${g.id}"]`);
+  b().click(); const t = document.querySelector('#rosa .fm-finta').textContent; b().click(); return t; }));
 // v1.11: la finta mista alterna i due bracci e la scheda lo dice («braccio teso e piegato»)
-prova(testi.length >= 10 && testi.every(t => /^Finta .+ · (da destra a sinistra|da sinistra a destra|avanti e indietro) · braccio (teso|piegato|teso e piegato)$/.test(t)),
+prova(testi.length >= 10 && testi.every(t => /^(Finta .+|Mezza finta), (da destra a sinistra|da sinistra a destra|avanti e indietro), braccio (teso|piegato|teso e piegato)$/.test(t)),
   `scheda: la finta di ognuno con verso e braccio (${testi.length} schede, per esempio «${testi[0]}»)`);
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.join(' | ') : ''}`);
 await browser.close(); await new Promise(r => server.httpServer.close(r));

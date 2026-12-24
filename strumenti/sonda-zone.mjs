@@ -28,12 +28,12 @@ async function pagina(k){
     H.scegliSquadre('ITA','HUN'); H.imposta('len','480'); document.getElementById('goBtn').click();
     G.autoplay=true; setCtrl(null); for(const t of H.teams) t.human=false; H.renderer.render=()=>{}; H.senzaCorpi=H.senzaDisegno=true;
     const vivi=t=>t.players.filter(p=>!p.isGK&&!p.excluded&&!p.uscendo), azioni=[];
-    let A,D,r,s0=0,gol0=0,rev=null,ultimo=null;
+    let A,D,r,azione=null,s0=0,gol0=0,rev=null,ultimo=null;
     const fissa=()=>{ if(meno)return; if(D.defPlay!==difesa){ D.defPlay=difesa; D.lasciato=difesa===1||difesa===3?ia.chiLasciare(D):null; } if(zona)D.zonaScelta=zona; };
     const prepara=n=>{ const {giveBall}=H.regole; window.__semina(base*1000+n*37);
       A=H.teams[n%2]; D=H.teams[1-n%2]; const g=12.5*A.dir, c=()=>(window.__rnd()-.5)*.6;
       H.replay?.interrompiReplay?.(); G.state='play'; G.after=null; G.penalty=null; H.fight.active=false; H.fight.boa=H.fight.def=null; G.period=2; G.clock=400;
-      for(const t of H.teams) Object.assign(t,{cambio:null,coda:[],prossimoControllo:G.time+60,contro:null,occupantiAttacco:null,defPlay:2,blocco:null,copertura:null,schemaStato:null,accoppiamenti:null,difesaCoordinata:null,posti:null,postiT:0,postiAssegnati:null,emmeT:null,zona:null,zonaT:0,uomo:null,vuoleTimeout:false,timeouts:0});
+      for(const t of H.teams) Object.assign(t,{cambio:null,coda:[],prossimoControllo:G.time+60,contro:null,occupantiAttacco:null,defPlay:2,blocco:null,copertura:null,schemaStato:null,accoppiamenti:null,difesaCoordinata:null,entrataAzione:null,rotazioneCentro:null,preparaEntrata:null,chiamataAttacco:null,doppio:null,lettura:null,entrataDopo:0,schemiPossesso:null,posti:null,postiT:0,postiAssegnati:null,emmeT:null,zona:null,zonaT:0,uomo:null,vuoleTimeout:false,timeouts:0});
       for(const q of H.allPlayers) Object.assign(q,{act:null,charging:false,tackleCD:.5,colpi:[],excluded:false,exclUntil:0,alPozzetto:false,puoRientrare:false,uscendo:false,cut:null,fintaPronto:0,fakeUsed:false,fakeCount:0,shootNext:false,stunUntil:0,vx:0,vz:0,freeThrow:false,pressatoUntil:0,stamina:.85,pf:0,sblocco:null});
       const metti=(q,d,z)=>{ q.x=g-A.dir*d; q.z=z*A.dir; q.lagX=q.x; q.lagZ=q.z; };
       // indici degli atleti: 1 centroboa, 2 e 3 ali (posti 1 e 5), 4 e 5 mezzi (2 e 4), 6 punto (3); marca = chi li marca
@@ -43,7 +43,7 @@ async function pagina(k){
       G.possTeam=D; const h=A.players[[6,4,5,2,3][n%5]]; Object.assign(B,{x:h.x,y:.15,z:h.z,vx:0,vz:0}); giveBall(h);
       if(meno){ const x=D.players[1+(n*5)%6]; metti(x,.4,9.4); Object.assign(x,{excluded:true,exclUntil:G.time+18,alPozzetto:false,puoRientrare:false}); G.shot=18; } else G.shot=24;
       fissa(); s0=G.time; gol0=A.score; rev=B.revisioneTiro; ultimo=null;
-      r={n,squadra:n%2,campioni:0,alCentro:0,boaTocca:0,larghezza:0,dentro:0,torna:{},marc:[0,0,0],passaggi:0}; azioni.push(r); };
+      r={n,squadra:n%2,campioni:0,alCentro:0,boaTocca:0,larghezza:0,dentro:0,torna:{},marc:[0,0,0],passaggi:0,schemi:'',doppio:0,dentroTocca:0}; azioni.push(r); };
     const chiudi=e=>{ r.esito=e; r.t=G.time-s0; r=null; };
     let n=0, frame=0; prepara(n++);
     while(frame<60*60*40){
@@ -57,8 +57,9 @@ async function pagina(k){
       if(B.state==='flight'&&B.shooter?.team===A&&(B.kind==='shot'||B.kind==='lob')&&B.daTiro&&rev!==B.revisioneTiro){ rev=B.revisioneTiro; const p=B.shooter; r.tiro={n:numero(posto(p)),boa:p===centro(A),d:Math.hypot(prof(p),p.z),z:Math.abs(p.z),vicino:Math.min(...vivi(D).map(q=>Math.hypot(q.x-p.x,q.z-p.z)))}; r.tiroT=G.time; }
       if(h&&h.team===D||G.possTeam===D){ r.come=r.shot<.4?'tempo':r.volo?'passaggio per '+r.volo:'contrasto o fallo'; chiudi(r.tiro&&G.time-r.tiroT<4?'tiro':'persa'); continue; }
       if(G.time-s0>32||G.state!=='play'&&G.state!=='stop'){ chiudi(r.tiro?'tiro':'fine'); continue; }
+      { const a=A.entrataAzione; if(a&&a!==azione){ azione=a; r.schemi+=a.tipo+(a.letta?'!':''); } if(A.doppio){ r.doppio+=1/60; if(h===A.doppio.dentro&&h!==ultimo?.p)r.dentroTocca++; } }
       r.shot=G.shot; if(B.state==='flight'&&B.kind==='pass'&&B.target?.team===A)r.volo=B.target===centro(A)?6:numero(posto(B.target)); else if(h)r.volo=0;
-      if(h&&h!==ultimo?.p){ if(ultimo)r.passaggi++; ultimo={p:h,boa:h===centro(A)}; if(ultimo.boa)r.boaTocca++; }
+      if(h&&h!==ultimo?.p){ if(ultimo)r.passaggi++; ultimo={p:h,boa:h===centro(A)}; if(ultimo.boa)r.boaTocca++; else if(!h.isGK&&prof(h)>4)(r.spazi??=[]).push(+Math.min(...D.players.filter(q=>!q.isGK&&!q.excluded).map(q=>Math.hypot(q.x-h.x,q.z-h.z))).toFixed(2)); }
       if(G.state!=='play'||!h||h.isGK||frame%6)continue;
       r.campioni++; const boa=centro(A),dif=vivi(D),z=dif.map(q=>q.z); r.larghezza+=Math.max(...z)-Math.min(...z); r.dentro+=dif.filter(q=>Math.hypot(prof(q),q.z)<4.3).length;
       if(meno||!boa)continue;
@@ -81,3 +82,8 @@ console.log(`  difensori larghi ${(somma(R,r=>r.larghezza)/camp).toFixed(1)} m, 
 if(!meno){ const m=[0,1,2].map(i=>somma(R,r=>r.marc[i])),mt=m[0]+m[1]+m[2];
   console.log(`  chi marca il centroboa: davanti ${pc(m[0],mt)}, di fianco ${pc(m[1],mt)}, dietro ${pc(m[2],mt)}`);
   for(const s of ['','p'])console.log(`  ${s?'suo uomo con la palla':'suo uomo senza palla'}: ${[1,2,3,4,5].map(k=>{const v=[0,0,0];for(const r of R){const t=r.torna[k+s];if(t)t.forEach((x,i)=>v[i]+=x);}return v[0]?`${k} a ${(v[1]/v[0]).toFixed(1)} m (dal centroboa ${(v[2]/v[0]).toFixed(1)})`:'';}).filter(Boolean).join(', ')}`); }
+// v1.83: quali schemi partono (! = letto dalla difesa) e come finiscono le azioni che li hanno
+if(!meno){ const nomi=[...new Set(R.flatMap(r=>[...(r.schemi||'').replace(/!/g,'')]))].sort();
+  console.log('  schemi: '+(nomi.map(k=>{ const v=R.filter(r=>r.schemi.includes(k)); return `${k} in ${pc(v.length)} (gol ${pc(v.filter(r=>r.esito==='gol').length,v.length)}, espulsione o rigore ${pc(v.filter(r=>/esp|rig/.test(r.esito)).length,v.length)}, persa ${pc(v.filter(r=>r.esito==='persa').length,v.length)})`; }).join('; ')||'nessuno'));
+  const d=R.filter(r=>r.doppio); if(d.length)console.log(`  doppio centroboa in ${pc(d.length)} delle azioni per ${(somma(d,r=>r.doppio)/d.length).toFixed(1)} s: gol ${pc(d.filter(r=>r.esito==='gol').length,d.length)}, tiri da ${(somma(d.filter(r=>r.tiro),r=>r.tiro.d)/(d.filter(r=>r.tiro).length||1)).toFixed(1)} m, palla al secondo centroboa in ${pc(d.filter(r=>r.dentroTocca).length,d.length)}`); }
+{ const v=R.flatMap(r=>r.spazi||[]).sort((a,b)=>a-b); if(v.length)console.log(`  chi riceve fuori ha il difensore a ${v[v.length>>1].toFixed(1)} m (mediana), a meno di 1 m ${pc(v.filter(x=>x<1).length,v.length)}, oltre 1,8 m ${pc(v.filter(x=>x>1.8).length,v.length)}`); }

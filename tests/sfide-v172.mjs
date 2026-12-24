@@ -19,6 +19,7 @@ assert.deepEqual(vale('volo',{gesto:{volo:true}}),[2,'2 punti · al volo']);asse
 assert.deepEqual(vale('palombella',{gesto:{lob:true}}),[2,'2 punti']);assert.equal(vale('palombella',{gesto:{lob:false}})[0],1);
 assert.deepEqual(vale('schemi',{schema:true}),[2,'2 punti · dallo schema']);assert.equal(vale('schemi')[0],1);
 assert.deepEqual(vale('centro',{dallaBoa:true}),[2,'2 punti']);assert.deepEqual(vale('centro'),[0,'0 punti · non è passata dalla boa']);
+assert.deepEqual(vale('emme',{gesto:{metri:3.4}}),[2,'2 punti']);assert.deepEqual(vale('emme',{gesto:{metri:6.2}}),[1,'1 punto · da lontano']);      // v1.83
 assert.deepEqual(vale('alza'),[1,'1 su 10']);assert.deepEqual(vale('boa'),[2,'2 punti']);
 assert.equal(esitoGolSfida({id:'meno',fase:'gioco',punti:0,totale:5},{},1),'gol subito');assert.equal(esitoGolSfida(null,{}),null,'in partita la scritta resta il punteggio');
 for(const s of SFIDE)assert.ok(s.massimo===s.tentativi*(s.punti?2:1)&&s.cosa.length<=46&&s.obiettivo.length<=60,`${s.id}: massimo giusto e testi corti`);
@@ -156,6 +157,18 @@ try{
   await segna();s=await S();assert.deepEqual(s.esiti,[0]);assert.match(s.cronaca,/non è passata dalla boa/);await prossimo();
   const boa=await page.evaluate(()=>window.M.entrate.centroAttacco(window.M.stato.teams[0]).i);await dai(0,boa);assert.equal((await S()).dallaBoa,true);await segna();assert.deepEqual((await S()).esiti,[0,2]);
   await prossimo();assert.equal((await S()).def,1,'la terza volta la difesa è a zona');await esci();
+
+  // --- Contro la zona M (v1.83): difesa a M dall'inizio, «Doppio centroboa» subito fra i tre; il 3 difeso; da vicino vale 2 ---
+  await avvia('emme');s=await S();await scatto('emme');assert.ok(s.palla.mio);assert.equal(s.def,3,'la difesa è a M');
+  const offerti=await nomi();assert.ok(offerti.includes('W'),'c’è il doppio centroboa: '+offerti);
+  const forma=await page.evaluate(()=>{ const {game:G}=window.__pallanuoto,t=window.M.stato.teams[0];
+    for(let k=0;k<4;k++){ if(k){ window.__finche(()=>G.sfida.tentativo>k&&G.sfida.fase==='gioco',2400);window.__passi(3); }
+      const n=[...document.querySelectorAll('#chiamateAttacco button')].findIndex(b=>b.dataset.chiamata==='W'&&!b.disabled);if(n>=0)window.__tocca(['KeyQ','KeyW','KeyE'][n]);
+      for(let i=0;i<400&&G.sfida.fase==='gioco'&&!t.doppio;i++)window.__passi(1);
+      if(t.doppio)return {volta:k+1,davanti:Math.abs(window.M.stato.goalX(t)-t.doppio.dentro.x)};
+      if(G.sfida.fase==='gioco')window.__pallanuoto.regole.giveBall(window.M.stato.teams[1].players[3]); }
+    return null; });
+  assert.ok(forma&&forma.davanti<4.5,'chi entra resta davanti alla porta: '+JSON.stringify(forma));await esci();
 
   // --- L'elenco si riapre sulla sfida appena giocata; la partita dopo non porta tracce ---
   const carta=await page.locator('.sf-sfida[data-sfida="centro"]').boundingBox();assert.ok(carta.y>=0&&carta.y+carta.height<=390,'la sfida giocata è sotto gli occhi');await page.evaluate(()=>window.__passi(2));if(foto)await page.screenshot({path:path.join(foto,'ritorno.png')});

@@ -4,6 +4,7 @@ import { DIFF, MARK, dist, rnd } from './costanti.js';
 import { ball, ctrl, game, goalX, other } from './stato.js';
 import { schemaSquadra } from './schemi.js';
 import { mosseSchema, tappaAttuale } from './schemi-tappe.js';
+import { chiEntra, doppio, formaDoppio } from './lettura-difesa.js';
 import { ENTRATA, ENTRATE_REATTIVE as E, ORDINE, LETTURA_SCHEMI as L, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa, TAPPE_SCHEMI, pesata } from './taratura.js';
 import { resetEntrantiCambio } from './difesa-cambi.js';
 
@@ -20,7 +21,7 @@ export function resetDisposizioneTattica(t){
   Object.assign(t,{occupantiAttacco:null,occupantiSchema:null,occupantiTempo:null,accoppiamenti:null,
     entrataAzione:null,preparaEntrata:null,rotazioneCentro:null,entrataDopo:0,scambio:null,adattamentoEntrata:null,
     chiamataAttacco:null,chiamataPossesso:null,difesaCoordinata:null,rall:null,rallT:-1,rallFino:0,rallPortatore:null,
-    schemaStato:null,copertura:null,blocco:null,aiutoStato:null,lasciato:null,lasciatoT:0,emmeSu:null,centroT:-1,centroAperto:false});
+    schemaStato:null,copertura:null,blocco:null,aiutoStato:null,lasciato:null,lasciatoT:0,emmeSu:null,doppio:null,lettura:null,smarca:null,centroT:-1,centroAperto:false});
   for(const p of t.players){p.cut=null;p.appoggio=null;}
 }
 function posti(t){
@@ -78,17 +79,18 @@ function latoDebole(t){
 const alaLarga=p=>profondita(p)<=SPa.alaProfondita&&Math.abs(p.z)>=SPa.alaLargo;
 // v1.65 SCHEMI A TAPPE (schemi-tappe.js). U uscita del centro, T incrocio delle ali, I incrocio fra ala ed esterno, G giostra dei tre
 // davanti, V taglia e torna partono subito al tocco; A, B e C dopo il passaggio d'appoggio. h = chi ha la palla quando si parte.
-const SUBITO=['U','T','I','G','V'];
+const SUBITO=['U','T','I','G','V','W'];
 function mosse(t,tipo,h,dopoAppoggio=false){
   if(!h||h.team!==t||h.isGK)return null;
   const gx=goalX(t),debole=latoDebole(t);
-  return mosseSchema(tipo,{h,gx,debole,profondita,alaLarga,lato:p=>p.z*t.dir,punto:(d,z)=>({x:gx-t.dir*d,z:z*t.dir}),
+  if(tipo==='W'&&other(t).defPlay!==3)return null;      // v1.83: solo contro la M
+  return mosseSchema(tipo,{h,gx,debole,entra:tipo==='W'?chiEntra(t):null,profondita,alaLarga,lato:p=>p.z*t.dir,punto:(d,z)=>({x:gx-t.dir*d,z:z*t.dir}),
     alCentro:p=>profondita(p)<=E.centro&&Math.abs(p.z)<=2.2,occupante:i=>occupanteAttacco(t,i),
     disponibile:p=>disponibile(p)&&p!==h&&(dopoAppoggio||p!==ctrl)});
 }
 export const sceltaSchema=(t,tipo)=>SUBITO.includes(tipo)?mosse(t,tipo,ball.holder):null;
 // Chi ha la palla la tiene e serve chi si libera. Alla fine ognuno torna al suo posto.
-function avviaSchemaParita(t,tipo,chiamata){
+export function avviaSchemaParita(t,tipo,chiamata){
   const s=sceltaSchema(t,tipo);if(!s)return false;
   inizia(s.entrante,tipo,ball.holder,s.side,null,s);
   if(chiamata)t.entrataAzione.chiamata=tipo;
@@ -136,10 +138,10 @@ const pressato=p=>{const d=difensoreEntrata(p);return !!d&&(dist(d,p)<E.pressing
 // del lato debole (ia.js `aggiornaSchemi`). Un secondo schema parte SP.intervallo s dopo l'inizio del primo, se non è finito con un tiro
 // e restano almeno SP.tempo s di possesso; al massimo SP.massimo per possesso. Prima lo schema partiva solo se la palla arrivava per caso
 // al punto o al mezzo destro con il portatore pressato.
-const contatoreSchemi=t=>t.schemiPossesso?.possT===game.possT?t.schemiPossesso:(t.schemiPossesso={possT:game.possT,n:0,ultimo:-99,dovutoDa:null});
+export const contatoreSchemi=t=>t.schemiPossesso?.possT===game.possT?t.schemiPossesso:(t.schemiPossesso={possT:game.possT,n:0,ultimo:-99,dovutoDa:null});
 export function schemaDovuto(t){
   const c=contatoreSchemi(t);
-  const ok=automatico(t)&&game.state==='play'&&game.possTeam===t&&other(t).defPlay===2&&pari(t)&&!t.entrataAzione&&!t.rotazioneCentro&&
+  const ok=automatico(t)&&game.state==='play'&&game.possTeam===t&&other(t).defPlay===2&&pari(t)&&!doppio(t)&&!t.entrataAzione&&!t.rotazioneCentro&&
     !t.players.some(p=>p.cut)&&!chiamataAttuale(t)&&Math.min(game.shot,game.clock)>=SP.tempo&&c.n<SP.massimo&&
     (c.n===0?game.time-game.possT>=E.circolazione&&(game.passaggi||0)>=E.passaggi:game.time>=c.ultimo+SP.intervallo);
   if(!ok){ c.dovutoDa=null; return false; }
@@ -188,7 +190,7 @@ export function appoggioPerSchema(p,passabile){
   return null;
 }
 function valida(t,rotazione=false,chiamata=false){return game.state==='play'&&game.possTeam===t&&pari(t)&&(automatico(t)||chiamata||rotazione&&schemaSquadra(t).id==='falso-centro')&&!t.entrataAzione&&!t.rotazioneCentro&&
-  !t.players.some(p=>p.cut)&&(chiamata||game.time>=(t.entrataDopo||0));}
+  !doppio(t)&&!t.players.some(p=>p.cut)&&(chiamata||game.time>=(t.entrataDopo||0));}
 
 // La chiamata umana dispone i compagni e aspetta l'appoggio: non prende il
 // controllo della palla. I riferimenti sono agli atleti che occupano i posti ora.
@@ -280,7 +282,7 @@ function inizia(p,tipo,appoggio,side,arrivo=null,schema=null){
   p.cut=c;p.cutT=game.time;t.copertura=null;t.blocco=null;t.entrataDopo=game.time+ENTRATA.ogni;
   t.entrataAzione={tipo,entrante:p,appoggio,ala,esterno,side,t0:game.time,possT:game.possT,allargata:false};
   if(schema)Object.assign(t.entrataAzione,{mosse:schema.mosse.map(m=>({...m,k:0,da:game.time,arrivo:null})),sbocchi:schema.sbocchi,
-    uscente:schema.uscente,letta:difesaLegge(t,tipo,schema)});
+    uscente:schema.uscente,durata:schema.durata,doppio:schema.doppio,letta:difesaLegge(t,tipo,schema)});
   segnaSchema(t,tipo);
   if(tipo==='A'||tipo==='B'){
     // 3 entra sul lato opposto, l'esterno copre 3 e l'ala sale nel posto lasciato dall'esterno.
@@ -298,6 +300,11 @@ export function registraPassaggioEntrata(p,m){
   const avviata=inizia(p,s.tipo,m,s.side);
   if(avviata&&chiamata){t.entrataAzione.chiamata=s.tipo;t.chiamataAttacco=null;}
   return avviata;
+}
+// v1.83: il doppio centroboa resta fino alla fine dell'azione, se chi entrava è arrivato davanti alla porta. Il 3 ha preso il suo posto.
+function restaDentro(t,a){
+  if(!a.doppio||!disponibile(a.entrante)||profondita(a.entrante)>E.centro)return false;
+  scambia(t,a.entrante,occupanteAttacco(t,6));formaDoppio(t,a.entrante,a.side);return true;
 }
 function mezzaEntrata(t){
   for(const i of [2,3]){
@@ -338,10 +345,10 @@ export function aggiornaEntrate(t){
     t.entrataAzione=null;t.rotazioneCentro=null;t.preparaEntrata=null;return;
   }
   if(a){
-    if(a.possT!==game.possT||!disponibile(a.entrante)||game.time-a.t0>E.durata||!a.entrante.cut&&ball.holder!==a.entrante){t.entrataAzione=null;if(a.possT===game.possT&&automatico(t))riordinaPosti(t);return;}
-    if(a.mosse?.some(m=>m.bloccato&&m.p!==ball.holder)||a.mosse?.every(m=>m.arrivo!=null&&game.time-m.arrivo>TAPPE_SCHEMI.durata)){
+    if(a.possT!==game.possT||!disponibile(a.entrante)||game.time-a.t0>E.durata||!a.entrante.cut&&ball.holder!==a.entrante){t.entrataAzione=null;if(a.possT===game.possT&&!restaDentro(t,a)&&automatico(t))riordinaPosti(t);return;}
+    if(a.mosse?.some(m=>m.bloccato&&m.p!==ball.holder)||a.mosse?.every(m=>m.arrivo!=null&&game.time-m.arrivo>(a.durata??TAPPE_SCHEMI.durata))){
       if(a.entrante.cut?.coordinata)a.entrante.cut=null;
-      t.entrataAzione=null;riordinaPosti(t);return;
+      t.entrataAzione=null;if(!restaDentro(t,a))riordinaPosti(t);return;
     }
     if(a.entrante.cut){a.entrante.cut.guarda=ball.holder?.team===t?ball.holder:a.appoggio;}
     if(a.ala!==a.entrante&&disponibile(a.ala)){

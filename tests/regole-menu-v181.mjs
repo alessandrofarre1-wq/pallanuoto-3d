@@ -7,9 +7,9 @@ import {createServer} from 'vite';
 const server=await createServer({logLevel:'silent',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 // riquadri con dentro una foto, un giocatore, una squadra o una sfida: la loro altezza la fa quello che mostrano
-const RIQUADRI='.es,.fig,.nazionale-card,.sf-sfida,.uomo-slot,.uomo-carta,.uomo-carta *,.op-visuali button,.continua-torneo,.card-sq,.card-sq *,.cambio-lati,#panchinaBox *';
-// parole al massimo per schermata, contate su quelle della v1.81 con poco margine
-const PAROLE={home:45,squadre:80,impostazioni:55,club:15,opzioni:55,pausa:45,info:235,bacheca:25,attacco:60,difesa:60,centroboa:45,uomo:75,panchina:45,allenamento:225,'touch-attacco':105,'touch-difesa':70,'touch-rigori':80,'touch-squadra':75,'tastiera-attacco':110,'pad-squadra':95};
+const RIQUADRI='.es,.fig,.nazionale-card,.sf-sfida,.uomo-slot,.uomo-carta,.uomo-carta *,.op-visuali button,.continua-torneo,.card-sq,.card-sq *,.cambio-lati,#panchinaBox *,#rosa .pc-g';
+// parole al massimo per schermata, contate su quelle della v1.81 con poco margine; il training center ha una sfida in più (v1.83)
+const PAROLE={home:45,squadre:80,impostazioni:55,club:15,opzioni:55,pausa:45,info:235,bacheca:25,attacco:60,difesa:60,centroboa:45,uomo:75,panchina:45,allenamento:240,'touch-attacco':105,'touch-difesa':70,'touch-rigori':80,'touch-squadra':75,'tastiera-attacco':110,'pad-squadra':95};
 const INVENTATE=/\b(Mezzo destro|Mezzo sinistro|Punto\b|Ala destra|Ala sinistra|Arco e appoggi|appoggi\b|Falso centro|perimetro|scarico|Strategie|Mai provata)/i;
 try{
   for(const [verso,width,height,largo] of [['in piedi',390,844],['in orizzontale',844,390],['in orizzontale, carattere largo',844,390,true]]){
@@ -40,6 +40,8 @@ try{
     const home=await guarda('home');
     assert.deepEqual(home.sotto,['Serie A1 e Champions'],'home: un sottotitolo solo, dove il nome non basta');
     for(const v of ['impostazioni','squadre','club','info','bacheca','allenamento','carriera','provatasti','opzioni']) await guarda((await vai(v),v));
+    // formazione (v1.83): aperta, e con un giocatore toccato
+    await vai('squadre');await page.evaluate(()=>{ document.getElementById('rosaBox').open=true; });await guarda('formazione');await clic('#rosa [data-posto="4"]');await guarda('formazione con un giocatore');await clic('#rosa [data-posto="4"]');await page.evaluate(()=>{ document.getElementById('rosaBox').open=false; });
     // opzioni: le visuali si scelgono dalla foto, i suoni con lo stesso interruttore della telecronaca
     await clic('#vOpzioni [data-visuale="arena"]');assert.equal(await page.evaluate(()=>localStorage.getItem('pallanuoto-visuale')),'arena');await clic('#vOpzioni [data-visuale="tv"]');
     assert.ok(await page.locator('#tcScelte').isHidden(),'telecronaca spenta: niente volume né altre scelte');

@@ -353,6 +353,24 @@ export const ORDINE=Object.freeze({ davanti:5.2, traversa:4, resta:.8, mancino:1
 // «palla» m verso chi passa. La difficoltà vale per il computer che difende.
 export const LETTURA_SCHEMI=Object.freeze({ base:.16, bravura:.2, ripetuto:.3, memoria:3, massimo:.92, reazione:.5, porta:.45, palla:.5 });
 
+// L'ATTACCO LEGGE LA DIFESA (v1.83, lettura-difesa.js; principi dal documento di Litvak mandato da Ale, distanze e tempi del gioco). La difesa
+// si riconosce dopo «legge» s; «lato» = m dal centro oltre cui la palla è da una parte; al massimo «massimo» schemi per azione, uno ogni
+// «ogni» s, con almeno «tempo» s da giocare e la palla entro «palla» m dalla porta; «contro» = schemi in ordine di preferenza. Coppie [metri
+// dalla porta, metri di lato]. Doppio centroboa, contro la M: chi entra passa accanto al marcatore («spalla») e si ferma davanti alla porta
+// («porta»), il centroboa si sposta dall'altra parte («centro»), il 3 dopo «attesa» s prende il posto lasciato («tre») e i due fuori stanno in
+// «esterno»; si serve uno dei due al centro oppure chi fuori è libero da «libero» m ed entro «tiro» m dalla porta. «centro» in alto = metri
+// dalla porta del centroboa contro la zona (contro il pressing 2,6). «avanza»: chi riceve contro la zona fra «finoA» e «da» m va avanti di
+// «passo» m per volta finché un difensore non è a meno di «spazio» m davanti a lui.
+export const LETTURA_DIFESA=Object.freeze({ legge:.8, lato:1.2, tempo:5.5, ogni:6, massimo:2, palla:8.5, centro:3.2,
+  contro:Object.freeze({ zona:'IUG', zona2:'IT', emme:'W' }),
+  doppio:Object.freeze({ spalla:[4,3.6], porta:[2.5,1.6], tre:[5.6,2.9], centro:[2.7,-1.3], esterno:[5.6,2.9], attesa:.2, tiro:6.6, libero:2 }),
+  avanza:Object.freeze({ da:8, finoA:4.6, passo:1, spazio:1.6 }) });
+
+// SMARCAMENTO CON IL CONTROMOVIMENTO (v1.83, smarcamento.js; manuale FIN 3.2.1). Chi è marcato a meno di «stretto» m, entro «lontano» m da
+// chi ha la palla e a più di «dentro» m dalla porta, va di «passo» m verso la porta per «dentroT» s e poi torna fuori di «fuori» m oltre il
+// punto di partenza, al massimo «fuoriT» s. Si parte fra «attesa» e «oltre» s dopo la ricezione del compagno. «premio» = quanto pesa nella scelta del passaggio.
+export const SMARCAMENTO=Object.freeze({ stretto:1.7, lontano:7.5, dentro:3.4, palla:10, attesa:.05, oltre:1.2, passo:1.2, dentroT:.45, fuori:.9, fuoriT:.95, premio:1.2 });
+
 // Servizio alla boa v0.70: qualifiche geometriche del gioco, non dati di frequenza
 // reale. Nessun bonus nuovo al gol: si riusano i punteggi del passaggio già libero.
 // Il portiere resta un rischio sulla presa: raggio PRESA.portiere + margine, poi
@@ -919,6 +937,7 @@ export const ALLENAMENTO={
   rientro:{ secondi:12 },// stessi posti di Controfuga
   schemi:{ secondi:20, palla:[4,6,5], difesa:[2,2,1,2,1], anticipo:6 },      // la palla parte dalla 2, dalla 3 o dalla 4; difesa 2 = pressing, 1 = zona
   centro:{ secondi:20, palla:[4,5,6], difesa:[2,2,1] },
+  emme:{ secondi:20, palla:[6,4,5], vicino:5 },      // v1.83: la palla parte dal 3, dal 2 o dal 4; «vicino» = metri dalla porta in cui il gol vale 2
   // chi porta palla comincia a metà vasca; due difensori inseguono da circa 4 m e chiudono se si perde tempo (v1.76: gli altri non sono in acqua)
   controfuga:{ secondi:12, due:{ att:[[13,-2.6],[12,3.4]], dif:[[6.6,.6]] }, tre:{ att:[[13.2,0],[11.6,-5],[11.6,5]], dif:[[6.8,-1.7],[6.8,1.7]] },
     insegue:[[18.6,3.2],[18.6,-3.2]] },

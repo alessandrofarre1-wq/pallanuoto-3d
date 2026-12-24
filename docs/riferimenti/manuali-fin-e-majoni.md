@@ -31,7 +31,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | 3 | Zone 1, 2, 3 e 4: chi si abbassa secondo il lato della palla, difesa più stretta con un uomo in meno | fatta nella v1.75 |
 | 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | fatta nella v1.76 |
 | 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle; centroboa che ruota, si stacca e tira di mezza rotazione | da fare |
-| 6 | Attacco contro pressing, zone e zona a M ([Litvak, 2025](#sezione-6--attaccare-pressing-zone-e-zona-a-m-da-fare)) | da fare |
+| 6 | Attacco contro pressing, zone e zona a M ([Litvak, 2025](#sezione-6--attaccare-pressing-zone-e-zona-a-m)) | fatta, [v1.83](../versioni/v183-attacco-difese.md) |
 | 7 | Uomo in più ([Hart](#sezione-7--uomo-in-più)) | fatta nella v1.77 |
 
 ## Sezione 1 — Centroboa e marcatore
@@ -123,7 +123,9 @@ Misure con `node strumenti/sonda-fianco.mjs --partite=4`, computer contro comput
 
 Errori che Majoni punisce in allenamento, utili come regole per il computer: servire il compagno marcato invece del libero; aspettare la palla fermi; portarla avanti invece di darla al libero; non provare dirottamento o levarpalla quando si è a fianco; andare in fuga o entrare sotto porta senza guardare la palla. Le prime tre si misurano nella sezione 2, la quarta nella 4.
 
-## Sezione 6 — Attaccare pressing, zone e zona a M (da fare)
+## Sezione 6 — Attaccare pressing, zone e zona a M
+
+Nel gioco dalla v1.83 (`lettura-difesa.js`, `smarcamento.js`): due uomini davanti alla porta contro la M senza tiro dal 3; contro le zone centroboa più indietro, avanzata di chi riceve e schemi dal lato lontano dalla palla; contro il pressing lo smarcamento a tempo (FIN 3.2.1). Provata e tolta l’entrata singola dal lato opposto a chi si abbassa: 8-17 gol su 100, meno degli incroci che c’erano già. Restano fuori le zone a trappola, che nel gioco non esistono.
 
 Dal documento di Dustin Litvak per gli allenatori universitari americani (marzo 2025), mandato da Ale il 23 dicembre. A parole nostre. Nelle sue figure l’1 è disegnato a sinistra di chi attacca: prima di usarle va controllato il verso rispetto ai nostri numeri. Vale comunque il principio: entra chi sta dalla parte opposta a chi si è abbassato.
 

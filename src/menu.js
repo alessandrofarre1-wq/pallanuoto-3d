@@ -11,21 +11,20 @@ import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './cos
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
-import { RUOLI, CHIAVE, STAT_NOMI, candidati, club, convocati, eClub, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
+import { candidati, club, convocati, eClub, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
 import { azzeraScelta, disegnaPanchina, quantiCambi } from './panchinaVista.js';
+import { carta, disegnaFormazione } from './rosa-vista.js';
 import { apriRegistro } from './cronaca.js';
 import { kickoff, menuTempiAttivo } from './regole.js';
 import { azzeraGara } from './azzera-gara.js';
 import { game, teams } from './stato.js';
-import { iconaMano } from './mano.js';
-import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
 import { chiamaUomo, passaAZona } from './ia.js';
 import { COMPETIZIONI, classificaGirone, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
-import { applicaSchema, caricaPersonale, nomePosizione } from './schemi.js';
+import { applicaSchema, caricaPersonale } from './schemi.js';
 import { inizializzaEditor } from './tattiche-menu.js';
 import { inizializzaUomo } from './uomo-editor.js';
 import { haUomoInPiu, mostraScheda, pianoScelto, renderTattichePausa } from './tattiche-pausa.js';
@@ -125,27 +124,11 @@ const scelta=['ITA','HUN'];
 let lato=0;                                   // quale card cambia toccando una squadra dell'elenco
 // FORMAZIONE: i 7 che partono in acqua, scelti qui (si possono cambiare quante volte si vuole anche durante la partita:
 // i cambi nella pallanuoto sono illimitati). Tocca un posto e poi un giocatore della panchina (o un altro posto) per scambiarli.
-const POSTI=['Portiere',...[1,2,3,4,5,6].map(i=>nomePosizione(i))];
-let postoScelto=null;
-// dati dei tornei (dal database): gol/tiri e assist per chi gioca, parate per i portieri
-const datiTornei=g=>{ const d=g.dati; if(!d) return '<small class="fm-dati">nessun dato nei tornei</small>';
-  return `<small class="fm-dati">${d.partite} partite · ${d.parate!=null?`parate ${d.parate}/${d.tiriSubiti}`:`${d.gol}/${d.tiri} al tiro · ${d.assist} assist`}</small>`; };
-// finta personale (v0.55, finte.js): si legge nella scheda, così si impara a riconoscere i giocatori (non per i portieri). v0.87: con
-// il marchio di fabbrica del giocatore (firmaFinta), cioè il verso preferito (per un mancino il gesto attraverso il corpo va da
-// sinistra a destra) e il braccio teso o piegato
-const versoScheda=g=>{ const v=firmaFinta(g).verso; return v==='avanti'?'avanti e indietro':(v==='traverso')===(g.mano!=='S')?'da destra a sinistra':'da sinistra a destra'; };
-const fintaScheda=g=>{ if(g.ruolo===0) return ''; const [firma,...altre]=repertorioFinta(g), st=FINTE[firma];
-  // v1.11: la finta mista alterna il braccio teso e quello piegato
-  return `<small class="fm-finta" title="${st.descr}. Altre finte: ${altre.map(k=>FINTE[k].nome).join(', ')}.">Finta ${st.nome} · ${versoScheda(g)} · braccio ${st.mista?'teso e piegato':firmaFinta(g).piegato?'piegato':'teso'}</small>`; };
-// v0.86: chi non è nella lista della partita non ha ancora un numero (si assegna a ogni lista): si mostrano i ruoli e i tornei
-const ruoliScheda=g=>(g.ruoli||[]).filter(r=>r!==g.ruolo).map(r=>RUOLI[r]).join(', ');
-const scheda=(g,extra,fuori)=>`<span class="ov">${g.ovr}</span><b>${fuori?'':`#${g.num} `}${g.nome}${iconaMano(g.mano)}</b><br>${RUOLI[g.ruolo]}${ruoliScheda(g)?` <small>(anche ${ruoliScheda(g)})</small>`:''}${extra||''}${fintaScheda(g)}${datiTornei(g)}`+
-  `<div class="st">${CHIAVE[g.ruolo].map(k=>`<span>${STAT_NOMI[k].slice(0,3).toUpperCase()} ${g.s[k]}</span>`).join('')}</div>`;
+let scelto=null;                             // chi si è toccato (v1.83): in acqua, in panchina o fra gli altri
 // LISTA DELLA PARTITA (v0.86, Ale: «per le rose su partita singola mettimi tutti i giocatori disponibili nella sezione in cui scelgo la
 // squadra; ma per la partita scegli i più forti nel ruolo»): in acqua i 7, in panchina gli altri della lista (14 in tutto) e sotto tutti
-// gli altri disponibili della nazionale (nei tornei gli altri convocati). Toccando un giocatore della panchina e poi uno degli altri li
-// si scambia; «Scelta automatica» torna ai più forti per ruolo (dati/rose.js, listaPartita).
-let riservaScelta=null;
+// gli altri disponibili della nazionale (nei tornei gli altri convocati). Toccandone due si scambiano, da qualunque parte si cominci; «Scelta
+// automatica» torna ai più forti per ruolo (dati/rose.js, listaPartita). Come si vede: rosa-vista.js (v1.83).
 // v0.88: la valutazione della squadra come scende in acqua (dati/rose.js, ratingLista): i 7 della formazione nei loro posti, poi la panchina
 const valutazione=t=>ratingLista([...t.players.map(p=>p.scheda),...t.rosa.filter(g=>!t.players.some(p=>p.scheda===g))]);
 function salvaLista(cod,ids){
@@ -157,44 +140,35 @@ function disegnaRosa(){
   const riserve=R.filter(g=>!inAcqua.includes(g));
   const inTorneo=!!(convocati[t.codice]&&convocati[t.codice].length);
   const altri=candidati(t.codice).filter(g=>!R.includes(g)).sort((a,b)=>b.ovr-a.ovr);
-  if(riservaScelta&&!riserve.includes(riservaScelta)) riservaScelta=null;
-  const aiuto=postoScelto!==null?`Chi mettere come <b>${POSTI[postoScelto]}</b>?`
-    :riservaScelta?`Chi mettere al posto di <b>${riservaScelta.nome}</b>?`
-    :'Tocca un giocatore per cambiarlo.';
-  $('rosa').innerHTML=`<p class="fm-aiuto fm-fonte">In partita ne vanno 14, i più forti per ruolo.</p><p class="fm-aiuto">${aiuto}</p>`+
-    `<div class="fm-titolo">In acqua</div>`+inAcqua.map((g,i)=>`<button type="button" class="fig fm${postoScelto===i?' scelto':''}${g.campione?' camp':''}" data-posto="${i}"><i class="fm-posto">${POSTI[i]}</i>${scheda(g)}</button>`).join('')+
-    `<div class="fm-titolo">Panchina</div>`+riserve.map(g=>{ const ok=postoScelto!==null&&(g.ruolo===0)===(postoScelto===0);
-      return `<button type="button" class="fig ris${ok?' puo':''}${riservaScelta===g?' scelto':''}${g.campione?' camp':''}" data-riserva="${g.id}">${scheda(g)}</button>`; }).join('')+
-    (altri.length?`<div class="fm-titolo">${inTorneo?'Altri convocati':'Altri disponibili'} (${altri.length})</div>`+altri.map(g=>{ const ok=riservaScelta&&(g.ruolo===0)===(riservaScelta.ruolo===0);
-      return `<button type="button" class="fig ris altro${ok?' puo':''}${g.campione?' camp':''}" data-altro="${g.id}">${scheda(g,'',true)}</button>`; }).join(''):'')+
-    `<button type="button" class="fm-ripristina" id="fmRipristina">Scelta automatica: i più forti per ruolo</button>`;
+  if(scelto&&![...R,...altri].includes(scelto)) scelto=null;
+  const F=inAcqua.map(g=>g.id), da=scelto?inAcqua.indexOf(scelto):-1, stessoGruppo=g=>(g.ruolo===0)===(scelto.ruolo===0);
+  const scambiata=(i,g)=>{ const N=[...F], k=N.indexOf(g.id); if(k>=0) N[k]=N[i]; N[i]=g.id; return N; };
+  // chi può prendere il posto di chi: fra acqua e panchina (o due in acqua) se la formazione resta valida; fra panchina e altri un portiere
+  // solo con un portiere, così in lista ne restano due
+  const puo=(g,i=-1)=>{ if(g===scelto) return false; const fuori=altri.includes(g);
+    if(da>=0) return !fuori&&stessoGruppo(g)&&formazioneValida(R,scambiata(da,g));
+    if(altri.includes(scelto)) return i<0&&!fuori&&stessoGruppo(g);
+    return i>=0?stessoGruppo(g)&&formazioneValida(R,scambiata(i,scelto)):fuori&&stessoGruppo(g); };
+  const migliore=da>=0?riserve.filter(g=>puo(g)).sort((a,b)=>(b.ruolo===scelto.ruolo)-(a.ruolo===scelto.ruolo)||b.ovr-a.ovr)[0]:null;
   // ROSE (v0.88, Ale: «possiamo caricare 3 rose diverse per ogni squadra e nella partita singola si può scegliere con quale si vuole
   // giocare, considerando che possono avere una valutazione complessiva diversa»): tutti i disponibili o i convocati di un torneo del
   // database, ognuna con la sua valutazione (dati/rose.js, ratingLista); nei tornei valgono i convocati scelti
-  if(!inTorneo){
-    const chiave=L=>L.map(g=>g.id).sort().join(','), ora=chiave(R);
-    const voci=[{ chiave:'tutti', nome:'Tutti i disponibili', L:listaPartita(tutti(t.codice)) },
-      ...roseTornei(t.codice).map(r=>({ chiave:r.chiave, nome:r.nome, L:listaPartita(r.giocatori) }))];
-    $('rosa').insertAdjacentHTML('afterbegin',`<div class="fm-rose"><span class="fm-rose-t">Rosa · valutazione della squadra <b>${valutazione(t)}</b></span>`+
-      voci.map(v=>`<button type="button" class="fm-rosa${chiave(v.L)===ora?' on':''}" data-rosa="${v.chiave}">${v.nome} <b>${ratingLista(v.L)}</b></button>`).join('')+`</div>`);
-    $('rosa').querySelectorAll('[data-rosa]').forEach(b=>b.onclick=()=>{ const v=voci.find(x=>x.chiave===b.dataset.rosa); if(!v) return;
-      delete formazioni[t.codice]; salva('pallanuoto-formazione3-'+t.codice,''); salvaLista(t.codice,v.chiave==='tutti'?null:v.L.map(g=>g.id));
-      postoScelto=null; riservaScelta=null; applicaSquadre(scelta[0],scelta[1]); aggiornaTabellone(); disegnaRosa(); disegnaSquadre(); });
-  }
-  const ridisegna=()=>{ applicaSquadre(scelta[0],scelta[1]); aggiornaTabellone(); disegnaRosa(); disegnaSquadre(); };
-  const salvaF=F=>{ formazioni[t.codice]=F; salva('pallanuoto-formazione3-'+t.codice,F.join(',')); postoScelto=null; riservaScelta=null; ridisegna(); };
-  const attuale=()=>t.players.map(p=>p.scheda.id);
-  $('rosa').querySelectorAll('[data-posto]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.posto; riservaScelta=null;
-    if(postoScelto===null||postoScelto===i){ postoScelto=postoScelto===i?null:i; disegnaRosa(); return; }
-    const F=attuale(); [F[postoScelto],F[i]]=[F[i],F[postoScelto]];          // scambio tra due posti (il portiere resta portiere)
-    if(formazioneValida(R,F)) salvaF(F); else { postoScelto=i; disegnaRosa(); } });
-  $('rosa').querySelectorAll('[data-riserva]').forEach(b=>b.onclick=()=>{ const g=R.find(x=>x.id===b.dataset.riserva); if(!g) return;
-    if(postoScelto!==null){ const F=attuale(); F[postoScelto]=g.id; if(formazioneValida(R,F)) salvaF(F); return; }
-    riservaScelta=riservaScelta===g?null:g; disegnaRosa(); });
-  $('rosa').querySelectorAll('[data-altro]').forEach(b=>b.onclick=()=>{ const g=altri.find(x=>x.id===b.dataset.altro); if(!g||!riservaScelta) return;
-    if((g.ruolo===0)!==(riservaScelta.ruolo===0)) return;      // un portiere solo con un portiere: in lista restano 2 portieri
-    salvaLista(t.codice,R.map(x=>x===riservaScelta?g.id:x.id)); riservaScelta=null; postoScelto=null; ridisegna(); });
-  $('fmRipristina').onclick=()=>{ delete formazioni[t.codice]; salva('pallanuoto-formazione3-'+t.codice,''); salvaLista(t.codice,null); postoScelto=null; riservaScelta=null; ridisegna(); };
+  const chiave=L=>L.map(g=>g.id).sort().join(','), voci=inTorneo?[]:[{ chiave:'tutti', nome:'Tutti i disponibili', L:listaPartita(tutti(t.codice)) },
+    ...roseTornei(t.codice).map(r=>({ chiave:r.chiave, nome:r.nome, L:listaPartita(r.giocatori) }))];
+  disegnaFormazione($('rosa'),{ sette:inAcqua, riserve, altri, titoloAltri:inTorneo?'Altri convocati':'Altri disponibili', scelto, puo, migliore,
+    rose:voci.length>1?voci.map(v=>({ chiave:v.chiave, nome:v.nome, valore:ratingLista(v.L), attiva:chiave(v.L)===chiave(R) })):[] });
+  const ridisegna=()=>{ scelto=null; applicaSquadre(scelta[0],scelta[1]); aggiornaTabellone(); disegnaRosa(); disegnaSquadre(); };
+  const salvaF=N=>{ formazioni[t.codice]=N; salva('pallanuoto-formazione3-'+t.codice,N.join(',')); ridisegna(); };
+  const scambiaLista=(esce,entra)=>{ salvaLista(t.codice,R.map(x=>x===esce?entra.id:x.id)); ridisegna(); };
+  const automatica=L=>{ delete formazioni[t.codice]; salva('pallanuoto-formazione3-'+t.codice,''); salvaLista(t.codice,L); ridisegna(); };
+  const tocca=(sel,trova)=>$('rosa').querySelectorAll(sel).forEach(b=>b.onclick=()=>{ const [g,i=-1]=trova(b); if(!g) return;
+    if(!scelto||!puo(g,i)){ scelto=scelto===g?null:g; disegnaRosa(); return; }
+    if(da>=0) salvaF(scambiata(da,g)); else if(i>=0) salvaF(scambiata(i,scelto)); else if(altri.includes(g)) scambiaLista(scelto,g); else scambiaLista(g,scelto); });
+  tocca('[data-posto]',b=>[inAcqua[+b.dataset.posto],+b.dataset.posto]);
+  tocca('[data-riserva]',b=>[R.find(x=>x.id===b.dataset.riserva)]);
+  tocca('[data-altro]',b=>[altri.find(x=>x.id===b.dataset.altro)]);
+  $('rosa').querySelectorAll('[data-rosa]').forEach(b=>b.onclick=()=>{ const v=voci.find(x=>x.chiave===b.dataset.rosa); if(v) automatica(v.chiave==='tutti'?null:v.L.map(g=>g.id)); });
+  if($('fmRipristina')) $('fmRipristina').onclick=()=>automatica(null);
 }
 // formazioni e liste ricordate dalle volte precedenti (v0.86: per id; la vecchia chiave per numero non vale più)
 // v1.52: anche i club, ora scelti nella partita singola
@@ -421,7 +395,7 @@ function disegnaConvocazione(){
   $('convContatore').textContent=`${C.size} convocati su ${CONVOCATI.totale} · ${gk} portieri${ok?'':C.size>CONVOCATI.totale?' · troppi':''}`;
   const gruppi=[['Portieri',[0]],['Centroboa',[1]],['Difensori centrali',[6]],['Posizioni 1 e 5',[2,3]],['Posizioni 2 e 4',[4,5]]];
   $('convLista').innerHTML=gruppi.map(([titolo,ruoli])=>{ const G=P.filter(g=>ruoli.includes(g.ruolo)).sort((a,b)=>b.ovr-a.ovr);
-    return G.length?`<div class="fm-titolo">${titolo} (${G.filter(g=>C.has(g.id)).length} su ${G.length})</div>`+G.map(g=>`<button type="button" class="fig${C.has(g.id)?' on':''}${g.campione?' camp':''}" data-conv="${g.id}" aria-pressed="${C.has(g.id)}"${cambiabili?'':' disabled'}>${scheda(g,'',true)}<small class="fm-dati">${(g.convocazioni||[]).map(e=>NOMI_EVENTI[e]||e).join(' · ')}</small></button>`).join(''):''; }).join('');
+    return G.length?`<div class="fm-titolo">${titolo} (${G.filter(g=>C.has(g.id)).length} su ${G.length})</div>`+G.map(g=>`<button type="button" class="fig${C.has(g.id)?' on':''}" data-conv="${g.id}" aria-pressed="${C.has(g.id)}"${cambiabili?'':' disabled'}>${carta(g)}<small class="fm-dati">${(g.convocazioni||[]).map(e=>NOMI_EVENTI[e]||e).join(' · ')}</small></button>`).join(''):''; }).join('');
   $('convLista').querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>{ if(!cambiabili) return; const id=b.dataset.conv, g=P.find(x=>x.id===id);
     if(C.has(id)) C.delete(id);
     else if(C.size<CONVOCATI.totale&&!(g.ruolo===0&&gk>=CONVOCATI.portieriMax)) C.add(id);

@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const arg=(k,d)=>process.argv.find(a=>a.startsWith(`--${k}=`))?.slice(k.length+3)??d;
 const volte=+arg('volte',8), squadra=arg('squadra','ITA'), seme=+arg('seme',23);
-const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,fianco,uomo,meno,controfuga,rientro,schemi,centro,ultimo').split(',');
+const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,fianco,uomo,meno,controfuga,rientro,schemi,centro,emme,ultimo').split(',');
 const root=path.resolve(arg('radice',path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')));
 const server=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
@@ -68,7 +68,7 @@ async function lavora(){
             if(mano&&m&&chiuso&&G.time-P.da>.5){ verso(m.x-s.x,m.z-s.z); P.d=G.time+.08; tieni('KeyD',true); continue; }
             if(d<P.tiro||mano&&G.time-S.t0>9){ verso(0,s.z>0?-1:1); P.k=G.time+(mano?.35:.15); tieni('KeyK',true); continue; }
             verso(gx-s.x,-s.z*.5); tieni('KeyS',Math.floor(G.time*8)%2===0);
-          }else if(['volo','palombella','alza','boa','contrasto','fianco','schemi','centro'].includes(id)&&!A){
+          }else if(['volo','palombella','alza','boa','contrasto','fianco','schemi','centro','emme'].includes(id)&&!A){
             const via=()=>{ for(const k of [...giu]) tieni(k,false); },B=H.ball,h=B.holder,[t,o]=H.teams,gx=t.dir*12.5,gk=o.players[0];
             if(S.fase!=='gioco'||G.state!=='play'){ via(); P=null; continue; }
             P||={da:G.time,lato:c()<.5?-1:1,a:c(),b:c(),prossimo:0};
@@ -109,7 +109,7 @@ async function lavora(){
               const oro=Fi?.momentoFianco(me,h); if(!oro) P.oro=null; else P.oro??=G.time+.22+c()*.1;
               const tocca=mano===2?P.oro&&G.time>=P.oro:mano===1?Fi?.affiancato(me,h)&&G.time>=P.prossimo:Math.hypot(h.x-me.x,h.z-me.z)<1.3&&G.time>=P.prossimo;
               if(tocca&&G.time>P.prossimo){ P.prossimo=G.time+[.3+c()*.6,.6+c()*.4,.35][mano]; tieni('KeyD',true);P.d=G.time+.06; } else if(G.time>(P.d||0)) tieni('KeyD',false);
-            }else if(id==='schemi'||id==='centro'){
+            }else if(id==='schemi'||id==='centro'||id==='emme'){
               if(h?.team!==t){ if(mano===2&&B.target&&B.target===P.per) tieni('KeyK',false); mira(contro); continue; }
               const d=Math.hypot(gx-h.x,h.z),boa=En.centroAttacco(t);
               const tira=()=>{ mira(contro); premi('KeyK',mano===0?.1+P.b*.7:mano===1?.35:.1); };
@@ -117,6 +117,17 @@ async function lavora(){
                 if(h===boa){ if(B.holdTime>(mano?.2:.4+P.a*1.2)) tira(); continue; }
                 // si gira la palla una volta e poi si serve il centro (prima volta: quando capita)
                 if(eta>[.3+P.a*4,.4+P.b*1.5,.3][mano]&&B.holdTime>.2){ verso(boa.x-h.x,boa.z-h.z); premi('KeyD',.08); }
+              }else if(id==='emme'){
+                // prima volta: tira dopo un po' da dove si trova; le altre due mani chiamano il doppio centroboa, girano la palla quando sono
+                // pressate e servono chi ha l'anello oro
+                const vicino=q=>Math.min(...o.players.filter(d=>!d.isGK&&!d.excluded).map(d=>Math.hypot(d.x-q.x,d.z-q.z))),attesa=mano===2?.12:.45;
+                if(mano===0){ if(B.holdTime>1.2+P.a*1.5) tira(); else if(B.holdTime>.5&&P.b<.5&&!P.passata){ P.passata=true;via();premi('KeyD',.08); } continue; }
+                if(!P.schema&&!document.getElementById('chiamateAttacco').hidden&&eta>.3){ const n=[...document.querySelectorAll('#chiamateAttacco button')].findIndex(b=>b.dataset.chiamata==='W'&&!b.disabled); if(n>=0){ via();P.schema=G.time;premi(['KeyQ','KeyW','KeyE'][n],.08);continue; } }
+                if((d<4.6||h===boa||h===t.doppio?.dentro)&&B.holdTime>(mano===2?.12:.35)){ tira(); continue; }
+                if(S.libero&&B.holdTime>attesa){ via();premi('KeyD',.08);continue; }
+                if(B.holdTime>(mano===2?.5:1)&&vicino(h)<1.5){ via();premi('KeyD',.08);continue; }
+                if(d>5&&vicino(h)>1.6) verso(gx-h.x,-h.z); else mira(contro);
+                if(eta>16) tira();
               }else{
                 const chiama=Ch.etichettaChiamata(t)||'';
                 if(S.schema&&B.holdTime>(mano===2?.12:.4)){ tira(); continue; }

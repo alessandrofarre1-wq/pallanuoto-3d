@@ -63,6 +63,29 @@ prova(italia.piuForte.every(x => x.ok), `Italia: i titolari sono i più forti ne
 // 3. schermata Squadre: in acqua, panchina e altri disponibili; scambio e scelta automatica
 await pg.evaluate(() => { document.querySelector('[data-va="squadre"]')?.click(); document.getElementById('rosaBox').open = true; });
 const schermata = await pg.evaluate(() => ({ acqua: document.querySelectorAll('#rosa [data-posto]').length, panchina: document.querySelectorAll('#rosa [data-riserva]').length, altri: document.querySelectorAll('#rosa [data-altro]').length }));
+// v1.83 (Ale, due foto: «Ci sono le valutazioni sovrapposte al testo»): nessun testo sopra un altro, niente tagliato, né in piedi né in orizzontale
+const sovrapposti = sel => pg.evaluate(sel => { const V = [...document.querySelectorAll(sel)].map(b => [...b.querySelectorAll('b,small,strong,text,p,.pc-nome')].filter(e => !e.querySelector('b,small,strong') && !e.closest('.manc') && e.textContent.trim())
+    .map(e => { const n = document.createRange(); n.selectNodeContents(e); return { r: e.tagName === 'text' ? e.getBoundingClientRect() : n.getBoundingClientRect(), t: e.textContent.trim(), tagliato: getComputedStyle(e).overflow === 'hidden' && e.scrollHeight > e.clientHeight + 2 }; }));
+  const male = []; for (const L of V) for (let i = 0; i < L.length; i++) { if (L[i].tagliato) male.push('tagliato: ' + L[i].t); for (let j = 0; j < i; j++) { const a = L[i].r, b = L[j].r; if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) male.push(`${L[j].t} | ${L[i].t}`); } }
+  return { carte: V.filter(L => L.length > 1).length, male }; }, sel);
+const vasca = () => pg.evaluate(() => { const v = document.querySelector('#rosa .pc-squadra').getBoundingClientRect(); return [...document.querySelectorAll('#rosa [data-posto]')].every(b => { const r = b.getBoundingClientRect(); return r.top >= v.top - 1 && r.bottom <= v.bottom + 1 && r.left >= v.left - 14 && r.right <= v.right + 14; }); });
+const misuraPrima = pg.viewportSize();
+for (const [w, h] of [[393, 852], [375, 667], [852, 393], [667, 375]]) {
+  await pg.setViewportSize({ width: w, height: h });
+  const carte = await sovrapposti('#rosa .pc-g'); await pg.locator('#rosa [data-posto="4"]').evaluate(b => b.click());
+  const chi = await sovrapposti('#rosa .rs-chi'), sposta = await vasca(); await pg.locator('#rosa [data-posto="4"]').evaluate(b => b.click());
+  prova(!carte.male.length && carte.carte === italia.disponibili && !chi.male.length && chi.carte === 1 && sposta, `formazione ${w}×${h}: ${carte.carte} giocatori, valutazione mai sopra il testo, i sette dentro la vasca${carte.male.concat(chi.male).slice(0, 3).map(x => ' «' + x + '»').join('')}`);
+}
+await pg.setViewportSize(misuraPrima);
+// si può cominciare da chi esce o da chi entra: acqua ↔ panchina nei due versi, altri ↔ panchina; un portiere solo con un portiere
+const versi = await pg.evaluate(() => {
+  const H = window.__pallanuoto, t = H.teams[0], $ = s => document.querySelector('#rosa ' + s), tocca = s => $(s).click(), R = [];
+  const p = () => t.players[4].scheda.id, r = t.rosa.find(g => g.ruolo === t.players[4].scheda.ruolo && !t.players.some(q => q.scheda === g)) || t.rosa.find(g => g.ruolo && !t.players.some(q => q.scheda === g)), prima = p();
+  tocca('[data-posto="4"]'); R.push(!!$('[data-posto="0"]').classList.contains('no') && document.querySelectorAll('#rosa .migliore').length === 1); tocca(`[data-riserva="${r.id}"]`); R.push(p() === r.id);
+  tocca(`[data-riserva="${prima}"]`); tocca('[data-posto="4"]'); R.push(p() === prima);
+  const a = [...document.querySelectorAll('#rosa [data-altro]')].map(b => b.dataset.altro).find(id => H.rose.tutti('ITA').find(g => g.id === id).ruolo), v = [...document.querySelectorAll('#rosa [data-riserva]')].map(b => b.dataset.riserva).find(id => t.rosa.find(g => g.id === id).ruolo);
+  tocca(`[data-altro="${a}"]`); tocca(`[data-riserva="${v}"]`); R.push(t.rosa.some(g => g.id === a) && !t.rosa.some(g => g.id === v)); $('#fmRipristina').click(); return R; });
+prova(versi.every(Boolean), `formazione: si scambia partendo da chi esce o da chi entra (${versi})`);
 prova(schermata.acqua === 7 && schermata.panchina === 7 && schermata.altri === italia.disponibili - 14, `schermata Squadre: 7 in acqua, 7 in panchina, ${schermata.altri} altri disponibili`);
 const scambio = await pg.evaluate(() => {
   const H = window.__pallanuoto, t = H.teams[0];
@@ -88,6 +111,9 @@ const torneo = await pg.evaluate(() => {
 });
 prova(torneo.n === 15 && torneo.gk >= 2 && torneo.gk <= 3 && torneo.riquadro, `torneo: 15 convocati proposti (${torneo.gk} portieri), riquadro per cambiarli`);
 await pg.locator('#torneoConvocatiApri').click();
+const carteConvocati = await sovrapposti('#convLista .fig');
+prova(!carteConvocati.male.length && carteConvocati.carte > 14, `convocati: ${carteConvocati.carte} carte, valutazione mai sopra il testo${carteConvocati.male.slice(0, 3).join(' · ')}`);
+if (process.argv.includes('--foto')) { await pg.setViewportSize({ width: 393, height: 852 }); await pg.screenshot({ path: process.argv.at(-1) }); await pg.setViewportSize(misuraPrima); }
 const conv = await pg.evaluate(() => {
   const H = window.__pallanuoto, t = H.tornei.esportaSalvataggi().campagne.mondiali, P = H.rose.tutti('ITA');
   const fuori = P.find(g => g.ruolo !== 0 && !t.convocati.includes(g.id)), dentro = P.find(g => g.ruolo !== 0 && t.convocati.includes(g.id));

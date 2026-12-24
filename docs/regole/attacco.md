@@ -9,7 +9,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   una finta. La dà al 2, al 4 o a chi è libero; negli ultimi 7 s dell'azione la palla non gli torna. Se l'azione finisce e non c'è
   nessuno, la appoggia nell'angolo. Può tirare solo se il tempo di gioco finisce prima dell'azione (niente contropiede da subire), con
   l'uomo in più o in ripartenza. Dalla v1.62 non tira nemmeno quando è bloccato senza passaggi («sblocco») o con il tiro libero da fuori:
-  con le due linee chiuse serve le ali. Il giocatore comandato da Ale tira quando vuole. Gli altri modi di attaccare la M: da chiedere ad Ale.
+  con le due linee chiuse serve le ali. Il giocatore comandato da Ale tira quando vuole. Come si attacca la M: doppio centroboa, [sotto](#leggere-la-difesa-v183-litvak).
 - Attacco in parità con uno scopo v1.20 (Ale, 10/12: «rimangono con la palla in mano per 5 o 10 secondi senza passarla, soprattutto
   1 e 5. Oppure se la passano tra 1 e 2 o 4 e 5, senza provocare nessuna reazione sulla difesa»; «passaggi a giocatori che sono appena
   entrati dal cambio con dei retro passaggi di metri»; «ricevono sotto porta e non tirano e la rimandano al compagno indietro»). Ad
@@ -88,12 +88,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   e **B** taglio 3 → 1 (l'altra ala incrocia chi taglia e sale al centro; B ora si può chiamare sempre, prima quasi mai), **C** entrata
   della 2 (attraversa l'area e si scambia con l'ala lontana). Subito al tocco: **U** uscita del centro (il centroboa esce dalla parte
   dell'ala lontana, che gli passa sotto ed entra al centro), **T** incrocio delle ali, **I** incrocio 1-2 (ala ed esterno lontani dalla
-  palla), **G** giostra (ala della palla al centro, centroboa al palo lontano, l'altra ala sale), **V** taglia e torna (solo contro zona e M).
+  palla), **G** giostra (ala della palla al centro, centroboa al palo lontano, l'altra ala sale), **V** taglia e torna (solo contro zona e M); dalla v1.83 **W** doppio centroboa (solo contro la M).
   Chi ha la palla la tiene; PASSA senza levetta serve chi si è liberato (`destinatarioEntrata`, `sbocchi`), dopo l'incrocio e non prima.
   Il centroboa che esce è un'esca: finché non arriva non si serve (`uscitaInCorso`). Alla fine ognuno torna al suo posto. Il blocco P
   resta sul quarto tasto, fuori dai tre bottoni: libera un uomo una volta su venti.
 - Il momento giusto (v1.65, `momentoGiusto` in `chiamate-attacco.js`): bordo oro sul bottone quando la palla è dove lo schema rende (a un
-  esterno per U, T, I e G; in mano alla 3 per A e B, alla 2 per C; contro zona o M per V; contro la M anche T con la palla al centro) e
+  esterno per U, T, I e G; in mano alla 3 per A e B, alla 2 per C; contro la M per V e W, e T con la palla al centro; contro le zone I, U e G, con la zona 2 e la palla al 2 solo I e T, v1.83) e
   la difesa non l'ha appena visto. Poi anello oro sul compagno liberato e «passa ora» nella scheda dello schema (`liberatoDalloSchema`).
 - La difesa legge gli schemi (v1.65, contro la monotonia; `LETTURA_SCHEMI`, `difesaLegge`): alla partenza può riconoscere lo schema, più
   facilmente se i marcatori hanno una buona Difesa e se lo stesso schema è fra gli ultimi tre visti. Allora dopo 0,5 s i marcatori vanno
@@ -239,6 +239,16 @@ Restano subito: il centroboa libero o fronte porta, l'occasione chiara e palese,
 La spalla protetta rimane un’opzione per il servizio anche dopo aver completato il giro del perimetro, se il passaggio è libero e il secondo difensore non chiude.
 
 Durante una girata, la boa del computer può arrivare fronte porta mentre il marcatore le scivola al fianco. Se ha già guadagnato spazio nuotando e vede lo specchio libero, può tirare in quell’istante. Un difensore sulla linea può chiudere la conclusione. Quando la boa è comandata dal giocatore, il momento del tiro resta manuale.
+
+## Leggere la difesa (v1.83, Litvak)
+
+Ale, 24/12: «Attacco contro pressing, zone e zona M: è la parte del documento di Litvak». Principi a parole nostre in [riferimenti](../riferimenti/manuali-fin-e-majoni.md#sezione-6--attaccare-pressing-zone-e-zona-a-m); numeri in `LETTURA_DIFESA` e `SMARCAMENTO`. Cambiano solo i posti: nessuna probabilità di gol aggiunta.
+
+- **Zona a M, doppio centroboa** (W, `lettura-difesa.js`): entra il 2 o il 4 lontano dalla palla (con la palla al 3 quello dalla parte dove il centroboa non è) e si ferma a 2,5 m dalla porta; il centroboa si sposta dall’altra parte; il 3 prende il posto lasciato e non tira. Restano così fino alla fine dell’azione. Chi marca il 2 e il 4 si abbassa davanti ai due al centro, tranne quando la palla è al suo uomo. Il computer lo sceglie da solo 0,8 s dopo aver riconosciuto la M. Si serve uno dei due al centro o chi fuori è libero entro 6,6 m; PASSA senza levetta fa lo stesso.
+- **Zone 1-4**: il centroboa sta ad almeno 3,2 m dalla porta; chi riceve fra 8 e 4,6 m avanza finché un difensore non gli esce (`avanzaControZona`); gli schemi I, U e G partono con la palla al 2 o al 4, finito il giro palla, al massimo due per azione. Con la zona 2 e la palla al 2 il centroboa è coperto davanti: solo I e T.
+- **Pressing e a uomo** (`smarcamento.js`, FIN 3.2.1): il compagno vicino a chi ha la palla, se è marcato a meno di 1,7 m, va verso la porta per 0,45 s e poi torna fuori: è il momento del passaggio. Uno alla volta, una volta per ricezione. Il difensore ha i suoi tempi di sempre. Spazio di chi riceve fuori da 1,2 a 1,5 m.
+- Bottoni: quando si aprono, contro zona e M uno dei tre è sempre uno schema utile lì; finché si possono toccare non cambiano posto.
+- Misure: `strumenti/sonda-zone.mjs --difesa=1.1…1.4|2|3` (computer), `strumenti/sonda-schemi-giocatore.mjs` (chi gioca), prova `npm run attacco-difese`.
 
 ## Passaggio in acqua (v1.82, Ale)
 

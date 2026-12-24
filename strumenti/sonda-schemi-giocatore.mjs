@@ -5,7 +5,7 @@
 // I comandi arrivano da un finto controller (levetta, PASSA, TIRO) letto da input.js come quello vero, con la camera TV ferma. Per ogni
 // schema e difesa: quante volte si apre un uomo, dopo quanto, tiri e gol. --letta=1: la difesa riconosce sempre lo schema, 0: mai.
 // Uso: node strumenti/sonda-schemi-giocatore.mjs [--prove=40] [--schemi=A,B,C,P,U,T,I,G,V] [--difese=2,1,3] [--paralleli=4] [--letta=0|1]
-//      [--salva=file.json] [--radice=cartella]
+//      [--salva=file.json] [--radice=cartella]  (difesa 1.1, 1.2, 1.3, 1.4 = le quattro zone)
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
@@ -45,7 +45,7 @@ async function pagina(){
         Object.assign(team,{coda:[],cambio:null,prossimoControllo:Infinity,contro:null,timeouts:0,fugaFino:0,postiT:-1,postiAssegnati:null,rotazioneChiamate:null,
           giroSchemi:0,schemiPossesso:null,uomo:null,uomoPossT:null,schemaStato:{possT:G.possT,schema:team.schema,next:Infinity,entrata:0}});
       }
-      o.defPlay=difesa;
+      o.defPlay=Math.floor(difesa);o.zonaScelta=Math.round(difesa%1*10)||null;o.zona=null;
       for(const p of S.allPlayers){
         Object.assign(p,{excluded:false,uscendo:false,act:null,charging:false,chargeT:0,cut:null,girata:null,oriz:0,stamina:.85,pf:0,pressatoUntil:0,pressatoDa:null,
           stunUntil:0,tackleCD:1,colpi:[],areaT:0,freeThrow:false,turnedUntil:0,fakeUntil:0,ricevutoInEntrata:false,ricevutoPassaggio:false,alVolo:false,shootNext:false,
@@ -67,12 +67,12 @@ async function pagina(){
     const tocca=k=>{premi[k]=true;step();step();premi[k]=false;step();};
     // chi si è smarcato grazie allo schema: tagliante o ala che sale (destinatarioEntrata), tagliante o uscita del blocco (destinatarioBlocco)
     const passabile=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||T.entrataPronta(m))&&T.laneClear(a,m.x,m.z,a.team,.55)&&T.passLaneRisk(a,m)<.25&&T.openness(m)>1.1;
-    const smarcato=(t,p,visti)=>{const a=E.destinatarioEntrata(p,passabile)||A.destinatarioBlocco(p);if(a)return a;
+    const smarcato=(t,p,visti)=>{const a=E.destinatarioEntrata(p,passabile)||A.destinatarioBlocco(p)||(t.doppio?T.liberatoDalloSchema(p):null);if(a)return a;
       return t.players.find(m=>visti.has(m)&&m!==p&&!m.isGK&&passabile(p,m,!!m.cut)&&T.liberoDavanti(m))||null;};
     window.__modello=({schema,difesa,da,a,reazione,letta})=>{
       const out=[];
       for(let k=da;k<a;k++){
-        window.__seme=k*7919+difesa*101+17;
+        window.__seme=k*7919+Math.floor(difesa)*101+17;
         const portatore={A:6,B:6,C:4}[schema]??[5,4,6][k%3];
         const {t,o,h}=setup({dir:k%2?1:-1,portatore,difesa});o.schemiVisti=null;
         const r={portatore,schema,difesa,k,chiamato:false,aperto:null,ruolo:null,passato:false,ricevuto:false,tiro:false,gol:false,metri:null,spazio:null,persa:false},gol0=t.score,visti=new Set();
@@ -112,7 +112,14 @@ async function pagina(){
             chi=smarcato(t,p,visti);
             // tempo umano: lo vede libero, poi tocca; se intanto si è richiuso o la palla ha cambiato mano, ricomincia a guardare
             if(chi&&reazione){if(r.visto!==chi.uid){r.visto=chi.uid;r.vistoT=G.time;r.primo??=+(G.time-r.t0).toFixed(1);}if(G.time-r.vistoT<reazione)continue;}else if(!chi)r.visto=null;
-            if(!chi){if(G.time-r.t0>7.5)break;continue;}
+            // v1.83, doppio centroboa: se nessuno dei due è libero si avanza con la palla finché un difensore esce; arrivati vicino si tira
+            if(!chi&&schema==='W'&&G.time-r.t0>2.2){const gx=S.goalX(t)-p.x,l=Math.hypot(gx,p.z);if(l<5&&T.openness(p)>1.2){r.daSolo=true;r.metri=+l.toFixed(1);r.spazio=+T.openness(p).toFixed(1);premi.x=premi.z=0;
+              premi.shoot=true;for(let i=0;i<27&&B.holder===p;i++)step();premi.shoot=false;step();fase='tira';continue;}premi.x=gx/l;premi.z=-p.z/l;}else if(schema==='W')premi.x=premi.z=0;
+            // chi è pressato la dà al compagno più libero e si continua: contro la M la palla deve girare
+            if(!chi&&schema==='W'&&T.openness(p)<1.35&&G.time-(r.giraT??-9)>.5&&B.state==='held'){
+              const q=t.players.filter(m=>m!==p&&!m.isGK&&[2,3,4,5,6].includes(E.postoAttacco(m))&&m!==t.doppio?.dentro&&m!==x?.entrante&&passabile(p,m,false)&&T.openness(m)>1.6).sort((a,b)=>T.openness(b)-T.openness(a))[0];
+              if(q){r.giraT=G.time;const d=Math.hypot(q.x-p.x,q.z-p.z);premi.x=(q.x-p.x)/d;premi.z=(q.z-p.z)/d;tocca('pass');premi.x=premi.z=0;continue;}}
+            if(!chi){if(G.time-r.t0>9)break;continue;}
             r.aperto=+(G.time-r.t0).toFixed(1);const z=t.entrataAzione;r.ruolo=chi===(z?.entrante||b?.entrante)?'entrante':chi===z?.uscente?'uscente':chi===b?.chi?'blocco':'altro';
           }
           const bersaglio=T.humanPassTarget(p,0,0,{camera:cam});r.assist=bersaglio===chi;r.passato=true;
@@ -130,9 +137,9 @@ await Promise.all(Array.from({length:PAR},async()=>{const pg=await pagina();for(
 await browser.close();await server.close();
 const salva=arg('salva','');if(salva)fs.writeFileSync(salva,JSON.stringify(esiti)+'\n');
 const pc=(n,d)=>`${Math.round(100*n/Math.max(1,d))}%`.padStart(5),med=l=>{const s=l.filter(Number.isFinite).sort((a,b)=>a-b);return s.length?s[s.length>>1].toFixed(1):'—';};
-const NOME=['a uomo','a zona','in pressing','a M'];
+const NOME=['a uomo','a zona','in pressing','a M'],nome=d=>NOME[Math.floor(d)]+(d%1?' '+Math.round(d%1*10):'');
 for(const d of DIFESE){
-  console.log(`\nDifesa ${NOME[d]}: schema, prove, parte, si apre un uomo, dopo s, riceve, tira, GOL per schema, gol per tiro, m dalla porta, spazio, palla persa; gol nel momento giusto e no`);
+  console.log(`\nDifesa ${nome(d)}: schema, prove, parte, si apre un uomo, dopo s, riceve, tira, GOL per schema, gol per tiro, m dalla porta, spazio, palla persa; gol nel momento giusto e no`);
   for(const s of [...SCHEMI,'senza']){const l=esiti.filter(r=>r.difesa===d&&r.schema===s&&(s==='senza'||r.chiamato));if(!l.length){console.log(`  ${s}: mai possibile`);continue;}
     const n=q=>l.filter(q).length;
     const ruoli={};for(const r of l)if(r.ruolo)ruoli[r.ruolo]=(ruoli[r.ruolo]||0)+1;

@@ -12,12 +12,14 @@ import { GW, clamp, dist } from './costanti.js';
 import { centroAttacco, postoAttacco } from './entrate.js';
 import { numeroPosizione } from './schemi.js';
 import { manUp, uomoDi } from './ia.js';
+import { doppio } from './lettura-difesa.js';
 import { ball, ctrl, game, goalX, other, ownGoalX } from './stato.js';
 import { ZONA_EMME as Z } from './taratura.js';
 
 const presente=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
 export const numeroInAttacco=p=>numeroPosizione(postoAttacco(p));
 export function uomoAlTre(att){
+  if(doppio(att))return null;      // v1.83: con il doppio centroboa al 3 non c'è più nessuno
   const boa=centroAttacco(att);
   return att.players.find(p=>presente(p)&&p!==boa&&numeroInAttacco(p)===3)||null;
 }
@@ -76,6 +78,15 @@ export function postoEmme(p,u,h){
   if(!presente(u)||u===boa||entra(u,ogx,dir))return null;
   const prof=q=>(q.x-ogx)*dir,punto=(d,z)=>({x:ogx+dir*d,z}),n=numeroInAttacco(u);
   const px=h?h.x:ball.x,pz=h?h.z:ball.z,palla={x:px,z:pz};
+  // v1.83, doppio centroboa: nessuno da lasciare libero. Chi marca i due esterni esce sul suo uomo se ha la palla, altrimenti si abbassa
+  // davanti a quello dei due al centro che gli è più vicino, sulla linea del passaggio.
+  const coppia=doppio(att);
+  if(coppia&&n!==1&&n!==5){
+    if(u===h||u===coppia.dentro||prof(u)<Z.basso)return null;
+    const c=[boa,coppia.dentro].filter(presente).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(!c||c===h)return null;
+    const dx=palla.x-c.x,dz=palla.z-c.z,l=Math.hypot(dx,dz)||1,r=Math.min(Z.davanti,l*.5);
+    return {...punto(clamp(prof(c)+dx*dir/l*r,1.4,6),c.z+dz/l*r),emme:'davanti',guarda:true};
+  }
   if(n===3){
     if(!presente(boa)||prof(boa)>Z.boaFuori||Math.abs(boa.z)>3.2||prof(u)<Z.fuori)return null;
     // Davanti alla boa, sulla linea del passaggio, sempre con gli occhi sulla palla (Ale: «in modo da intercettare l'eventuale passaggio»). Il compagno che la marca è dall'altra parte.
