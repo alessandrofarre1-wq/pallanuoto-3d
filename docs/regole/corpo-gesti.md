@@ -12,7 +12,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Tiro fino al costume (v1.79, `TIRO_COSTUME` in `grafica/pose.js`, foto di Ale del 2013: «il giocatore per tirare sale fino al costume»): dai 4,5 m in su, senza un avversario entro 1 m (tutto da 1,7 m), con fiato oltre il 30-55% e, per chi gioca, carica oltre il 55-85%, il bacino sale al pelo dell’acqua; braccio che tira indietro quasi teso (140°), mano libera avanti sul pelo dell’acqua, schizzo ai fianchi (evento `costume`). La quota si decide alla partenza del gesto e non cambia. Marcati, stanchi, vicini, tiro di polso e rigore restano come prima. Solo disegno: `p.J`, `p.ballW` e lancio identici. Prova: `npm run tiro-costume`.
 - Corpi e palla non si compenetrano; gambe mai fuori dall'acqua (bacino disegnato al massimo 22 cm sotto il pelo, 0 nel tiro fino al costume, 16 negli altri tiri da
   fuori). Scatto 1,47 volte il nuoto normale (v1.87, `SCATTO`; prima 1,65). Stanchezza al massimo −18% di velocità, con la palla −7%; il pressing stanca 0,008 al secondo (`PRESSING_CONSUMO`).
-- Dorso di attesa v1.09 (consegna di Codex, «raccordi nuoto/verticale»; `DORSO_VISTA`, `dorsoVista` in `grafica/pose.js`, solo
+- Dorso di attesa v1.09 (dalla v1.90 solo per chi arretra: chi aspetta fermo sta dritto come nel video; consegna di Codex, «raccordi nuoto/verticale»; `DORSO_VISTA`, `dorsoVista` in `grafica/pose.js`, solo
   disegno): il dorso disegnato esce in 0,3 s anche quando il gioco lo spegne in un fotogramma (presa, partenza a nuoto, avversario
   che riceve vicino) ed entra al massimo in 0,25 s; con un passaggio in arrivo si scioglie mentre la mano va incontro alla palla.
   `computePose` (regione POSE, impronta controllata da `gesti-fluidi` e `tiro-visuale`) resta intatta: i ritocchi stanno fuori.
@@ -109,6 +109,19 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Giocatori dai video v1.90 (Ale: «devi legare questo movimento con gli altri che sono raccolti nel video … legandoli tra loro avrai dei
+  movimenti fluidi e naturali»; `grafica/palla-video.js`, `PALLA_VIDEO`, `CATENA_VIDEO`, dati in `grafica/dati/palla-video.js`). Un solo
+  pallanuotista, letto fotogramma per fotogramma: aspetta → prende → tiene (`fronte` da libero, `protetta` con l’avversario vicino) → passa →
+  aspetta. Vale da dritti (assetto sotto 0,4; chi arriva a nuoto comincia la presa già da 0,7, così la mano ha il tempo di salire). `azioneVideo` in
+  `grafica/pose.js` dice che cosa sta facendo; `p.J`, `p.ballW`, presa, tempi e lancio non cambiano e la palla disegnata sta sul palmo.
+  Correzioni di Ale: «Guarda che è messo male» sul polso (mano sotto la palla, dita all’indietro, si piega solo all’indietro); «la gamba non è dritta ma
+  piegata. Solo che da questa prospettiva non lo vedi»; «Attenzione alla gamba destra» (lo stinco va indietro, non di lato); «Questi movimenti non
+  sono naturali. Sia delle gambe che delle braccia» (piedi larghi al massimo come nel pezzo ripreso di fronte, mai tutte e due le gambe in fuori, dopo il
+  rilascio la mano va avanti). **Solo pezzi con pallanuotisti uomini.**
+  Restano del gioco: tiri, finte, nuoto, lotta al centro, chi è girato di spalle alla porta, passaggio rovesciato e palla che arriva sotto 0,3 m
+  (`PRESA_ACQUA`: la si aspetta con le mani sull’acqua). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
+  palla non era ancora ferma in mano: nel tiro al volo la mano deve arretrare presto) e le gambe tornano sotto in 0,22 s per spingere. A posa piena ogni osso
+  riparte dalla strada più corta: prima la tibia si srotolava di quasi un giro all’inizio del tiro. Prova: `npm run palla-video`.
 - Portiere dai video v1.85 (Ale: «devi leggere anche il movimento delle mani e poi il movimento del corpo del gioco deve essere
   identico a quello del video»; `grafica/portiere-video.js`, `PORTIERE_VIDEO`, dati in `grafica/dati/portiere-video.js`): attesa, scivolata
   e tuffo sono rotazioni lette nei video, non pose scritte a mano. Vengono dopo tutte le altre pose e non toccano `p.J` né `p.ballW`.

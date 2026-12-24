@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.90](docs/versioni/v190-movimenti-video.md) chi gioca in acqua si muove come il pallanuotista del primo video di Ale, con i movimenti legati fra loro: aspetta → prende → tiene (petto girato e mano libera avanti se è marcato) → passa → aspetta (Ale: «legandoli tra loro avrai dei movimenti fluidi e naturali»). Regole: mano sotto la palla e polso piegato solo all’indietro, testa dritta, gambe che si alternano e mai aperte tutte e due, dopo il passaggio la mano finisce avanti. **Dai video si usano solo i pezzi con pallanuotisti uomini.** Tiri, finte, nuoto, centroboa di spalle e palla raccolta dall’acqua restano del gioco. Solo disegno (`grafica/palla-video.js`, `CATENA_VIDEO`, `azioneVideo` in `grafica/pose.js`, `npm run palla-video`).
+
 Nella [v1.89](docs/versioni/v189-passaggi-indietro.md) spariscono i passaggi all’indietro senza guardare (Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso»). Bastava essere marcati, cioè quasi sempre: 147 a partita, soprattutto dalla posizione 5 alla 4 e dalla 1 alla 2. Ora chi passa si gira finché ha il compagno entro 60° dal petto (`PASSAGGI.guarda`, `frontePassaggio`). Il passaggio rovesciato resta raro: solo in controfuga, nuotando con l’avversario addosso, a chi arriva libero da dietro, al massimo uno ogni due minuti per squadra (`ROVESCIATO`, `npm run gesti-acqua`).
 
 Nella [v1.88](docs/versioni/v188-parata-alta.md) la parata alta è copiata dal video di Ale come attesa, scivolata e tuffo: gambe a forbice, spalla che sale, braccio libero giù sull’acqua; con due mani il busto resta dritto (clip `alta`). Finita la parata il corpo torna alla nuotata in 0,45 s e si gira piano, senza scatti (`PARATA_RIENTRO` in `grafica/pose.js`, `s.volge`). Portiere uscito e tiro che gli passa accanto: il braccio non gli copre più la faccia. Solo disegno (`npm run portiere-video`, `strumenti/portiere-foglio.mjs`).
@@ -153,7 +155,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Comandi: `input.js`, `comando-in-uso.js` (dito, tastiera o controller), `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `rosa-vista.js` (formazione prima della partita, v1.83), `tattica-vista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `record-vista.js`, `allenamento-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`, `menu-regole.css` (misure dei menu).
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
-  `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `portiere-video.js` (movimenti del portiere copiati dai video), `esultanza-registrata.js` con `dati/esultanze-v12.js`, `esultanza-portiere.js`, `gesti-acqua-vista.js` (v1.84)
+  `replay.js`, `replay-deposito.js`, `replay-camera.js`, `portiere-video.js`, `palla-video.js` e `clip-video.js` (movimenti copiati dai video, dati in `grafica/dati/`), `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `portiere-video.js` (movimenti del portiere copiati dai video), `esultanza-registrata.js` con `dati/esultanze-v12.js`, `esultanza-portiere.js`, `gesti-acqua-vista.js` (v1.84)
   (primo piano ed esultanze), `dintorni.js`, `impianti.js` e `impianti-sale.js` (sei piscine), `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
 - Telecronaca: `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
@@ -202,6 +204,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
   parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`),
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
+- Dritto in acqua, dalla v1.90 (`CATENA_VIDEO`): aspetta, prende, tiene, protegge e passa sono copiati dal video di Ale; una palla che arriva sotto 0,3 m si raccoglie con il gesto del gioco.
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
 - Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).

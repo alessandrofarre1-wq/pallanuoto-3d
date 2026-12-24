@@ -81,3 +81,6 @@ FONDO_F['MR'].update({84:(.42,30),86:(.37,40),87:(.34,40),88:(.31,50),89:(.27,60
 FONDO_F['GR']={36:(.20,0),84:(.30,0),86:(.30,15),88:(.28,25),91:(.25,40),96:(.23,40),102:(.20,10),105:(.18,0),123:(.18,0)}
 POLSO=dict(l=(-.35,.45),r=(-.85,1.2))
 LISCIO=26.
+
+# Nel pezzo 3,0-6,3 s, visto davanti, i piedi non stanno mai più larghi di 1,2 lunghezze di stinco (ginocchia 0,95): vale anche mentre aspetta e passa.
+LARGO=(.95,1.2)

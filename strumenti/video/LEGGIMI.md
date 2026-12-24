@@ -14,3 +14,15 @@ video `v1.mp4`…`v5.mp4` (registrazioni di Ale: **mai nel progetto**, nemmeno u
 
 `out/posa-*.npz` sono le due letture usate (solo numeri). Python: numpy, scipy, opencv, jax, mediapipe. Nel gioco si controlla con
 `npm run portiere-video` e si guarda con `strumenti/portiere-foglio.mjs`.
+
+## La catena dei giocatori (v1.90)
+
+Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **solo i pezzi con pallanuotisti uomini** (Ale, 24/12): primo video 3,0-8,6 s
+(palla in mano) e 9,35-14,5 s (due compagni che si passano la palla: aspetta, prende, tiene, passa, aspetta).
+
+1. `leggi3.py` (con `sagoma3.py`, `lente3.py`): sagoma e prime articolazioni con lo sfondo preso da altri tratti dello stesso video.
+2. `chiavi_v1a.py` (fronte), `chiavi_v1b.py` (protetta), `chiavi_v1c.py` (catena): articolazioni corrette a occhio, mani comprese.
+3. `adatta3.py` per le prime due, `adatta4.py` per la catena. Di fianco non si vede quanto si aprono gambe e braccia: `PRIMA` prende la larghezza dal
+   pezzo ripreso di fronte e `LARGO` non lascia ginocchia e piedi più larghi di lì; `LISCIO` tiene lontani gli scatti.
+4. `mostra3.py` e `mostra4.py`: corpo del gioco sopra al video. `larghezza.py` e `gambe-lato.py`: larghezza e salti delle gambe, in numeri.
+5. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.

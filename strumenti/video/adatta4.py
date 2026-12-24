@@ -97,11 +97,12 @@ def costo(p,fase,con=True):
         L+=60*(jnp.maximum(-G_[:,3]-.12,0)**2).mean()+60*(jnp.maximum(G_[:,9]-.72,0)**2).mean()      # dalla parte della palla lo stinco rientra sotto il corpo, dall'altra esce poco
         L+=40*(jnp.maximum(-G_[:,3]+jnp.maximum(G_[:,9],0)-.62,0)**2).mean()                          # mai tutte e due in fuori insieme
         L+=60*(jnp.maximum(.06-G_[:,6],0)**2).mean()+60*(jnp.maximum(.06+G_[:,0],0)**2).mean()      # le cosce non si incrociano
+        gin_=G_[:,6]-G_[:,0]; L+=80*(jnp.maximum(gin_-LARGO[0],0)**2).mean()+80*(jnp.maximum(gin_+G_[:,9]-G_[:,3]-LARGO[1],0)**2).mean()      # ginocchia e piedi mai più larghi che in quel pezzo
         L+=6*(jnp.maximum(((R[1:]-R[:-1])**2).sum((-1,-2))-.7,0)**2).sum(-1).mean()      # nessun osso gira più di 34 gradi fra due fotogrammi (24 al secondo)
     for l,q in (('l',PG[0]),('r',PG[1])):      # piega minima del ginocchio letta a occhio (gradi), dove la prospettiva non la mostra
         L+=40*(jnp.maximum(q-jnp.abs(p['gin_'+l][:,0]),0)**2).mean(); k=((P[:,I['calf_'+l]]-P[:,I['thigh_'+l]])*fb).sum(-1); c=((P[:,I['foot_'+l]]-P[:,I['calf_'+l]])*fb).sum(-1); L+=80*((q>.3)*(jnp.maximum(getattr(MM,'GIN_AV',.12)-k,0)**2+jnp.maximum(c+.05,0)**2)).mean()
     return L
-PESO_P=getattr(MM,'PESO_PRIMA',6.); rip_n=np.array(rip)
+LARGO=getattr(MM,'LARGO',(9.,9.)); PESO_P=getattr(MM,'PESO_PRIMA',6.); rip_n=np.array(rip)
 def prima():
     if not hasattr(MM,'PRIMA'): return None
     o=[]
