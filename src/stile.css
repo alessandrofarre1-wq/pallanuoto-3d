@@ -619,17 +619,13 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .tb.premi{border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}
 
-/* cambi (v1.78): la vasca con i sette al loro posto, la panchina a fianco, un tasto solo in fondo */
+/* cambi (v1.78, v1.81): i sette a semicerchio davanti alla porta con il portiere più indietro, la panchina a fianco, un tasto solo in fondo */
 #menu #vPanchina{overflow:hidden}
 #menu #vPanchina>#panchinaBox{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;width:100%;max-width:1180px;margin:0 auto}
-.pc-vasca{position:relative;min-height:0;border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,#38a9c9,#1c7fa8 60%,#14658d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 40px rgba(4,34,56,.45)}
-.pc-linee{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
-.pc-linee path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:7 6;opacity:.55}
-.pc-linee.dritta{display:none}
-.pc-linee .meta{stroke:#fff}.pc-linee .due{stroke:#ff6b6b}.pc-linee .sei{stroke:#ffd75e}
-.pc-porta{position:absolute;top:36%;height:28%;width:7px;border:2px solid #fff;background:rgba(255,255,255,.18)}
-.pc-porta.dx{right:0;border-right:0}.pc-porta.sx{left:0;border-left:0}
-.pc-pozzetto{position:absolute;left:0;bottom:0;width:8%;height:9%;border:solid #ff6b6b;border-width:2px 2px 0 0;border-radius:0 6px 0 12px;background:rgba(255,107,107,.28)}
+.pc-squadra{position:relative;min-height:0}
+.pc-arco{position:absolute;inset:0;width:100%;height:100%}
+.pc-arco path{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2;vector-effect:non-scaling-stroke}.pc-arco .ve{display:none}
+.pc-porta{position:absolute;right:-5px;top:36%;height:28%;width:7px;border:2px solid rgba(255,255,255,.75);border-right:0}
 #menu .pc-g{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent}
 #menu .pc-campo{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:92px;padding:2px 0;--v:46px}
 .pc-coppia{position:relative;display:flex;justify-content:center}
@@ -637,7 +633,7 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .pc-viso{display:block;width:var(--v);height:var(--v);flex:none;border-radius:50%}
 .pc-tondo{display:block;width:100%;height:100%;overflow:visible;--e:#3ddc84}
 .pc-tondo.medio{--e:#ffc93c}.pc-tondo.stanco{--e:#ff5b5f}
-.pc-fondo{fill:#0b2536;stroke:rgba(4,20,34,.75);stroke-width:9}
+.pc-fondo{fill:#0b2536;stroke:#2f4657;stroke-width:9}
 .pc-energia{fill:none;stroke:var(--e);stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 50px}
 .pc-disco{fill:#f4f8fa}.pc-tondo.portiere .pc-disco{fill:#d92f3a}
 .pc-tondo text{font:900 46px system-ui;letter-spacing:-.04em;fill:#0b1d33;text-anchor:middle;dominant-baseline:central}.pc-tondo.portiere text{fill:#fff}
@@ -648,8 +644,13 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .pc-campo.cambia .pc-entra{width:var(--v);height:var(--v)}
 .pc-campo.cambia .pc-entra::after{content:'✓'}
 .pc-campo.cambia .pc-nome{color:#ffdf8a}
-.pc-falli{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);display:flex;gap:2px}
-.pc-falli i{width:7px;height:7px;border-radius:50%;background:#ff3d43;box-shadow:0 0 0 1.5px #0b1d33}
+.pc-falli{display:flex;align-items:center;gap:3px;height:10px}.pc-falli b{margin-left:3px;font:800 var(--t-nota)/10px system-ui;color:#ff8a8d}
+.pc-falli i{width:7px;height:7px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.38)}
+.pc-falli .si{background:#ff4a50;border-color:#ff4a50}
+/* il voto fin qui, nell'angolo del tondo: verde chi va bene, rosso chi va male */
+.pc-voto{position:absolute;left:50%;top:-3px;margin-left:calc(var(--v)*-.5 - 15px);min-width:26px;box-sizing:border-box;padding:0 4px;border-radius:5px;background:#33495a;color:#fff;font:800 var(--t-nota)/16px system-ui;text-align:center;box-shadow:0 0 0 2px #0a1c28}
+.pc-voto.bene{background:#1f9d5b}.pc-voto.male{background:#c8353b}
+.pc-coppia:has(.pc-entra) .pc-voto{margin-left:calc(var(--v)*-.86 - 10px)}.pc-campo.cambia .pc-voto{margin-left:calc(var(--v)*-.14 - 17px)}
 .pc-g.puo .pc-viso:not(.pc-entra){box-shadow:0 0 0 2px rgba(255,201,60,.55)}
 .pc-g.migliore .pc-viso:not(.pc-entra){box-shadow:0 0 0 3px #ffc93c}
 .pc-g.scelto .pc-viso:not(.pc-entra){box-shadow:0 0 0 3px #ffc93c,0 0 18px rgba(255,201,60,.8)}
@@ -658,10 +659,8 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .pc-testa{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;font-size:var(--t-nome)}
 .pc-testa b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-testa strong{color:#ffc93c}
 #menu .pc-riserva{--v:40px;justify-content:center;border-radius:6px;padding:4px 1px;gap:4px;background:rgba(16,34,46,.6)}
-/* dove gioca: una vasca piccola con il punto acceso al suo posto, girata come quella grande */
 .pc-sotto{display:flex;align-items:center;gap:5px;font-size:var(--t-nota)}
-.pc-posto{position:relative;width:26px;height:16px;border-radius:2px;background:#1c7fa8;box-shadow:inset -2px 0 0 #fff}
-.pc-posto i{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffc93c}
+.pc-posto{display:flex}.pc-posto svg{width:30px;height:19px;fill:rgba(255,255,255,.34)}.pc-posto .qui{fill:#ffc93c}.pc-posto .ve{display:none}
 .pc-lato{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
 .pc-lista{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,132px);gap:6px 4px;align-content:start}
 .pc-azioni{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:var(--s1)}
@@ -670,11 +669,10 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .pc-cons em{font:900 14px/22px system-ui;min-width:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;background:#0b1d33;color:#ffc93c;text-align:center}
 @media (orientation:portrait){
   #menu #vPanchina>#panchinaBox{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) auto;gap:10px}
-  #menu .pc-campo{left:var(--vx);top:var(--vy)}.pc-linee{display:none}.pc-linee.dritta{display:block}
-  .pc-pozzetto{left:auto;right:0;width:13%;height:6%;border-width:2px 0 0 2px;border-radius:6px 0 12px 0}
-  .pc-porta{top:auto;left:36%;width:28%;height:7px}.pc-porta.dx{top:0;right:auto;border:2px solid #fff;border-top:0}.pc-porta.sx{bottom:0;left:36%;border:2px solid #fff;border-bottom:0}
+  #menu .pc-campo{left:var(--vx);top:var(--vy)}.pc-arco .or{display:none}.pc-arco .ve{display:block}
+  .pc-porta{right:auto;left:36%;top:-8px;width:28%;height:7px;border:2px solid rgba(255,255,255,.75);border-top:0}
   #menu .pc-azioni .m-cta{flex:1}
-  .pc-posto{width:16px;height:22px;box-shadow:inset 0 2px 0 #fff}.pc-posto i{left:var(--vx);top:var(--vy)}
+  .pc-posto .or{display:none}.pc-posto .ve{display:block;width:20px;height:24px}
 }
 @media (min-height:600px){ #menu .pc-campo{--v:70px;width:120px}#menu .pc-riserva{--v:56px}.pc-nome{font-size:var(--t-testo)} }
 @media (min-height:600px) and (orientation:portrait) and (max-width:520px){ #menu .pc-campo{--v:54px;width:92px}#menu .pc-riserva{--v:46px}.pc-nome{font-size:var(--t-nota)} }

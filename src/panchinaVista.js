@@ -1,17 +1,20 @@
 // Schermata «Cambi» (dalla pausa e fra un tempo e l'altro). v1.78 (Ale: «appena vedo un giocatore stanco, metto in pausa, vado sulla schermata
-// dei cambi e schiaccio cambia finché non c'è più nessuno da cambiare»): la vasca con i sette al loro posto e un tasto solo che fa tutti i
-// cambi consigliati e poi diventa «Riprendi». v1.81 (Ale: «tutti i giocatori sono uguali … userei una forma semplificata e non 3D», «si deve
-// capire in modo intuitivo e non perché le spieghi»): ogni giocatore è un tondo con il suo numero, l'anello è l'energia che resta, i puntini
-// rossi i falli gravi. Si può partire da chi esce o da chi entra: resta acceso solo chi va bene. Nessuna istruzione scritta.
+// dei cambi e schiaccio cambia finché non c'è più nessuno da cambiare»): i sette al loro posto e un tasto solo che fa tutti i cambi
+// consigliati e poi diventa «Riprendi». v1.81 (Ale: «tutti i giocatori sono uguali … userei una forma semplificata», «anziché usare lo
+// sfondo della piscina puoi usare semplicemente il semicerchio con il portiere un po' indietro. Così … puoi inserire le info utili a capire
+// se il cambio ha senso»): ogni giocatore è un tondo con il suo numero; l'anello è l'energia che resta, i tre puntini i falli gravi, nell'angolo
+// il voto della partita fin qui, quello delle pagelle. Si può partire da chi esce o da chi entra: resta acceso solo chi va bene.
 import { PANCHINA, RUOLI_BREVI, annullaRichiesta, cambiConsigliati, chiediCambio, consiglioInGioco, valoreAdesso } from './panchina.js';
-import { teams } from './stato.js';
+import { game, teams } from './stato.js';
 import { annuncia } from './cronaca.js';
+import { haAgito, prestazioneDi } from './pagelle.js';
+import { votoPartita, votoTesto } from './voto.js';
 let esce = null, entra = null;      // scelta a mano: il giocatore in acqua (corpo) oppure la riserva (scheda)
-// posto in vasca (percentuali): si attacca verso destra, con il telefono in verticale verso l'alto; indici come in formazione (0 portiere … 6 = posizione 3)
-const POSTI = [[10, 50], [86, 50], [80, 85], [80, 15], [59, 83], [59, 17], [41, 50]];
-const POSTI_VERTICALE = [[50, 88], [50, 12], [85, 21], [15, 21], [83, 46], [17, 46], [50, 61]];
+// a semicerchio davanti alla porta da attaccare, il portiere più indietro (percentuali; con il telefono in verticale si attacca verso
+// l'alto); indici come in formazione (0 portiere … 6 = posizione 3)
+const POSTI = [[9, 50], [73, 50], [88, 83], [88, 17], [53, 76], [53, 24], [33, 50]];
+const POSTI_VERTICALE = [[50, 89], [50, 14], [85, 13], [15, 13], [79, 43], [21, 43], [50, 60]];
 const luogo = i => { const [x, y] = POSTI[i], [vx, vy] = POSTI_VERTICALE[i]; return `--x:${x}%;--y:${y}%;--vx:${vx}%;--vy:${vy}%`; };
-const POZZETTO = '--x:8%;--y:86%;--vx:85%;--vy:88%';      // l'espulso si vede dov'è: nell'angolo dietro la sua linea di porta
 const energia = s => Math.round((s ?? 1) * 100);
 const tono = v => v < PANCHINA.stanco * 100 ? 'stanco' : v < 65 ? 'medio' : '';
 const pulito = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,20 +25,27 @@ function tondo(g, stamina, cls = '') {
   return `<span class="pc-viso ${cls}"><svg class="pc-tondo ${tono(v)}${g.ruolo === 0 ? ' portiere' : ''}" viewBox="0 0 100 100" aria-hidden="true"><circle class="pc-fondo" cx="50" cy="50" r="45"/>`
     + `<circle class="pc-energia" cx="50" cy="50" r="45" stroke-dasharray="${(GIRO * v / 100).toFixed(1)} ${GIRO.toFixed(1)}"/><circle class="pc-disco" cx="50" cy="50" r="37"/><text x="50" y="51">${g.num}</text></svg></span>`;
 }
-const falli = n => n ? `<span class="pc-falli" aria-label="${n} falli gravi">${'<i></i>'.repeat(Math.min(3, n))}</span>` : '';
-const VASCA = `<svg class="pc-linee" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V60" class="meta"/><path d="M92 0V60M8 0V60" class="due"/><path d="M76 0V60M24 0V60" class="sei"/></svg><svg class="pc-linee dritta" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30H100" class="meta"/><path d="M0 4.8H100M0 55.2H100" class="due"/><path d="M0 14.4H100M0 45.6H100" class="sei"/></svg><i class="pc-porta sx"></i><i class="pc-porta dx"></i><i class="pc-pozzetto"></i>`;
+// tre puntini, uno per fallo grave: al terzo si esce; accanto, a chi è fuori per un'espulsione, i secondi che mancano
+const falli = (n, fuori = 0) => `<span class="pc-falli" role="img" aria-label="${n} falli gravi su 3">${[1, 2, 3].map(k => `<i${k <= n ? ' class="si"' : ''}></i>`).join('')}${fuori ? `<b>${fuori}″</b>` : ''}</span>`;
+// il voto fin qui (senza il risultato, che c'è solo alla fine); chi non ha ancora fatto niente non ce l'ha
+export function votoAdesso(t, g) { const q = prestazioneDi(t, g); return haAgito(q) ? votoPartita(q, 0, g.ruolo) : null; }
+function voto(t, g) { const v = votoAdesso(t, g); return v == null ? '' : `<em class="pc-voto${v >= 7 ? ' bene' : v <= 5 ? ' male' : ''}" aria-label="voto ${votoTesto(v)}">${votoTesto(v)}</em>`; }
+const PORTA = '<svg class="pc-arco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="or" d="M88 11C40 11 33 30 33 44S40 77 88 77"/><path class="ve" d="M15 9C15 46 30 56 50 56S85 46 85 9"/></svg><i class="pc-porta"></i>';
+// dove gioca una riserva: lo stesso semicerchio in piccolo, con il suo posto acceso
+const mini = (posti, w, h, i, cls) => `<svg class="${cls}" viewBox="0 0 ${w} ${h}">${posti.map(([x, y], k) => `<circle cx="${x * w / 100}" cy="${y * h / 100}" r="${k === i ? 14 : 8}"${k === i ? ' class="qui"' : ''}/>`).join('')}</svg>`;
+const POSTINI = POSTI.map((_, i) => `<span class="pc-posto" title="${RUOLI_BREVI[i]}">${mini(POSTI, 160, 100, i, 'or')}${mini(POSTI_VERTICALE, 100, 120, i, 've')}</span>`);
 const bloccato = p => p.excluded && p.pf >= 3;      // terzo fallo grave: esce comunque, entra la riserva in automatico
 const adatti = (p, g) => !g.fuori && !bloccato(p) && (g.ruolo === 0) === p.isGK;
-function pedina(p, coda, cons, migliore) {
+function pedina(t, p, coda, cons, migliore) {
   const g = p.scheda, q = coda.find(x => x.esce === p), c = q ? null : cons.find(x => x.p === p), e = q?.entra || c?.g;
   const luce = entra ? !q && adatti(p, entra) ? ' puo' : ' no' : bloccato(p) || esce && esce !== p ? ' no' : '';
-  return `<button type="button" class="pc-g pc-campo${esce === p ? ' scelto' : ''}${q ? ' cambia' : c ? ' proposta' : ''}${luce}${entra && p === migliore ? ' migliore' : ''}" data-campo="${p.i}" style="${p.excluded ? POZZETTO : luogo(p.i)}" aria-label="${pulito(g.nomeIntero || g.nome)}, energia ${energia(p.stamina)}%${q ? `, esce per ${pulito(e.nome)}` : c ? `, consigliato ${pulito(e.nome)}` : ''}">`
-    + `<span class="pc-coppia">${tondo(g, p.stamina)}${e ? tondo(e, e.stamina, 'pc-entra') : ''}${falli(q ? e.pf : p.pf)}</span><span class="pc-nome">${pulito(q ? e.nome : g.nome)}</span></button>`;
+  return `<button type="button" class="pc-g pc-campo${esce === p ? ' scelto' : ''}${q ? ' cambia' : c ? ' proposta' : ''}${luce}${entra && p === migliore ? ' migliore' : ''}" data-campo="${p.i}" style="${luogo(p.i)}" aria-label="${pulito(g.nomeIntero || g.nome)}, energia ${energia(p.stamina)}%${q ? `, esce per ${pulito(e.nome)}` : c ? `, consigliato ${pulito(e.nome)}` : ''}">`
+    + `<span class="pc-coppia">${tondo(g, p.stamina)}${e ? tondo(e, e.stamina, 'pc-entra') : ''}${voto(t, q ? e : g)}</span><span class="pc-nome">${pulito(q ? e.nome : g.nome)}</span>${falli(q ? e.pf || 0 : p.pf, p.excluded && !bloccato(p) ? Math.max(1, Math.ceil(p.exclUntil - game.time)) : 0)}</button>`;
 }
-function riserva(g, coda, migliore) {
+function riserva(t, g, coda, migliore) {
   const q = coda.some(x => x.entra === g), ok = esce && !q && adatti(esce, g);
   return `<button type="button" class="pc-g pc-riserva${ok ? ' puo' : esce || g.fuori || q || entra && entra !== g ? ' no' : ''}${entra === g ? ' scelto' : ''}${ok && g === migliore ? ' migliore' : ''}" data-riserva="${g.num}" aria-label="${pulito(g.nomeIntero || g.nome)}, ${RUOLI_BREVI[g.ruolo]}, energia ${energia(g.stamina)}%">`
-    + `<span class="pc-coppia">${tondo(g, g.stamina)}${falli(g.fuori ? 3 : g.pf)}</span><span class="pc-nome">${pulito(g.nome)}</span><span class="pc-sotto"><span class="pc-posto" style="${luogo(g.ruolo)}" title="${RUOLI_BREVI[g.ruolo]}"><i></i></span><b>${g.ovr}</b></span></button>`;
+    + `<span class="pc-coppia">${tondo(g, g.stamina)}${voto(t, g)}</span><span class="pc-nome">${pulito(g.nome)}</span>${g.fuori || g.pf ? falli(g.fuori ? 3 : g.pf) : '<span class="pc-falli"></span>'}<span class="pc-sotto">${POSTINI[g.ruolo]}<b>${g.ovr}</b></span></button>`;
 }
 export function disegnaPanchina() {
   const t = teams[0], box = document.getElementById('panchinaBox'); if (!box || !t.rosa) return;
@@ -54,8 +64,8 @@ export function disegnaPanchina() {
   const azione = n
     ? `<button type="button" class="m-cta corta pc-cons" data-tutti><span><b>${stanchi ? (n === 1 ? 'Cambia lo stanco' : 'Cambia gli stanchi') : n === 1 ? 'Fai il cambio consigliato' : 'Fai i cambi consigliati'}</b></span><em>${n}</em></button>`
     : `<button type="button" class="m-cta corta pc-riprendi" data-riprendi><span class="m-play"></span><span><b>Riprendi</b></span></button>`;
-  box.innerHTML = `<div class="pc-vasca">${VASCA}${t.players.map(p => pedina(p, coda, cons, daTogliere)).join('')}</div>`
-    + `<div class="pc-lato">${testa}<div class="pc-lista">${riserve.map(g => riserva(g, coda, migliore)).join('')}</div></div>`
+  box.innerHTML = `<div class="pc-squadra">${PORTA}${t.players.map(p => pedina(t, p, coda, cons, daTogliere)).join('')}</div>`
+    + `<div class="pc-lato">${testa}<div class="pc-lista">${riserve.map(g => riserva(t, g, coda, migliore)).join('')}</div></div>`
     + `<div class="pc-azioni">${coda.length ? '<button type="button" class="azione-secondaria" data-azzera>Annulla</button>' : ''}${azione}</div>`;
   const tocca = (q, fa) => box.querySelectorAll(q).forEach(b => { b.onclick = () => { if (fa(b) !== false) disegnaPanchina(); }; });
   const scambia = (p, g) => { if (chiediCambio(t, p, g)) esce = entra = null; };
