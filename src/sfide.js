@@ -107,6 +107,14 @@ const SCENE={
       return s;
     },
   },
+  // v1.84: uno contro uno verso la porta, con l'avversario davanti
+  dribbling:{
+    prepara(S,k){
+      const [t,o]=teams, D=A.dribbling, s=migliori(t)[k%A.tiratori], d=o.players[D.chi[k%D.chi.length]], z=D.corsie[k%D.corsie.length]; portieri(); soltanto(S,t,s,d);
+      metti(s,[D.metri,z]); metti(d,[D.metri-D.avanti,z*.8],false);
+      return s;
+    },
+  },
   // PASSA a chi è solo dall'altra parte e TIRO mentre la palla arriva: il portiere deve attraversare la porta
   volo:{
     prepara(S,k){
@@ -307,6 +315,7 @@ function guarda(S,t){
     else if(ball.state==='flight'&&ball.kind==='pass'&&nostro&&S.libero&&ball.target===S.libero) S.schema=true;
   }
   if(S.id==='centro'&&h&&h===centroAttacco(t)) S.dallaBoa=true;
+  if(S.id==='dribbling'&&h?.team===t&&h.scarto?.tipo==='dribbling'&&h.scarto.t0>=S.t0&&h.scarto.deciso&&h.scarto.riesce) S.saltato=true;
 }
 // La palla è degli avversari: si finisce con un gol subito, con la palla recuperata o con il tempo.
 function difesa(S,t,o){

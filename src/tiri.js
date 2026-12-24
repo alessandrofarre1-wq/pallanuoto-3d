@@ -7,6 +7,7 @@ import { direzioneSulloSchermo } from './grafica/direzione-camera.js';
 import { azioneAperta, registraTiro, tipoDiTiro } from './statistiche.js';
 import { dentroDoppio } from './lettura-difesa.js';
 import { faseSmarcamento } from './smarcamento.js';
+import { staccoDi, staccoServibile, vaRovesciato } from './gesti-acqua.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
 import { FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
@@ -27,7 +28,7 @@ import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
-import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, LETTURA_DIFESA, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, SMARCAMENTO, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_TIRO, LETTURA_DIFESA, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ROVESCIATO, SMARCAMENTO, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
 import { sceltaInAcqua } from './passaggio-acqua.js';
@@ -45,7 +46,9 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   // v1.57 (GESTO): wind, frusta e recupero sono secondi del gesto, che in tiri e finte corre più del gioco; alzata e giro del corpo
   // restano al ritmo della partita, quindi qui valgono di più
   const passo=kind==='pass'?1:GESTO;
-  if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
+  const rovesciato=kind==='pass'&&vaRovesciato(p,aim);      // v1.84: verso chi sta dietro si lancia senza raddrizzarsi e senza girarsi
+  if(rovesciato) wind=Math.max(wind,ROVESCIATO.carica);
+  else if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
   // v1.06 (GIRO_TIRO, Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): nel tiro il
   // corpo si gira verso il bersaglio a velocità naturale (fisica.js) e la carica aspetta il giro oltre GIRO_TIRO.libero, che fa il busto
   // nel gesto. Prima chi era di spalle vicino alla porta si girava di 180° in 0,2 s e tirava.
@@ -77,7 +80,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
     if(st.ferma) ferma=FINTA_DIETRO.ferma;
     recupero=(FINTA_MOVIMENTO.recupero+A.ritorno*largo)*cadenza+ferma;
   }
-  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? 0.09 : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
+  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? (rovesciato?ROVESCIATO.frusta:0.09) : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
   let pronto;
   if(kind==='fake'){
     // strumenti e prove possono fissare anche il lato (window.__formaFinta.lato: 0 avanti e indietro, 1 di lato attraverso il corpo,
@@ -100,7 +103,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const suRigore=kind==='shot'&&game.penalty===p;
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
-  p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
   // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
@@ -439,6 +442,7 @@ const passabileUmano=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPro
 // v1.65: il compagno che lo schema in corso ha appena liberato (anello oro sull'acqua e «passa ora» nella scheda dello schema)
 // v1.83: con il doppio centroboa è quello dei due che si può servire adesso, altrimenti l'esterno che la M ha lasciato libero vicino alla porta
 export const liberatoDalloSchema=p=>{
+  const s=p&&staccoServibile(p);if(s)return s;      // v1.84: il centroboa che si è staccato sul dorso
   const a=p?.team.entrataAzione;if(!p||!a?.mosse&&!p.team.doppio)return null;
   return a?.mosse&&destinatarioEntrata(p,passabileUmano)||((a?.doppio||dentroDoppio(p.team))&&servibileDoppio(p))||null;
 };
@@ -449,7 +453,7 @@ function servibileDoppio(p){
 }
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
-  if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||p.team.doppio&&liberatoDalloSchema(p)||bestPassTarget(p,false,{assistita:true});
+  if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||staccoServibile(p)||p.team.doppio&&liberatoDalloSchema(p)||bestPassTarget(p,false,{assistita:true});
   // Il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione.
   const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<12.5;
   let miraX=ix/il,miraZ=iz/il;
@@ -545,9 +549,10 @@ export function doPass(p,m){
   // v0.55 (Ale: «ad alti livelli il palleggio è alto, teso e veloce»): 11-15,5 m/s (prima 8,5-12) e arrivo alla mano alzata
   // di chi riceve (PASSAGGIO_ALTEZZA, prima 0,45 m: la palla scendeva verso l'acqua)
   // v0.79 (Ale): due modi di passare, morbido sull'acqua vicino al compagno o alto e teso alla mano (tipoPassaggio, PASSAGGI)
-  const tipo=tipoPassaggio(p,m,dist(p,m)), morbido=tipo==='morbido';
-  const acqua=sceltaInAcqua(p,m);      // v1.82 (Ale): in acqua nell'impostazione tranquilla e davanti a chi scappa in controfuga
-  const spd=acqua?acqua.v:morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas;
+  const rovesciato=!!p.act?.rovesciato, stacco=staccoDi(m);      // v1.84: rovesciato, più lento e meno preciso; al centroboa sul dorso alla mano, per il tiro al volo
+  const tipo=stacco?'teso':tipoPassaggio(p,m,dist(p,m)), morbido=tipo==='morbido';
+  const acqua=stacco||rovesciato?null:sceltaInAcqua(p,m);      // v1.82 (Ale): in acqua nell'impostazione tranquilla e davanti a chi scappa in controfuga
+  const spd=(acqua?acqua.v:morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas)*(rovesciato?ROVESCIATO.forza:1);
   let tx=m.x, tz=m.z; let t=dist(p,m)/spd;
   tx+=m.vx*t*0.8; tz+=m.vz*t*0.8;
   if(morbido){ const ux=p.x-tx, uz=p.z-tz, l=Math.hypot(ux,uz)||1; tx+=ux/l*PASSAGGI.davanti; tz+=uz/l*PASSAGGI.davanti; }      // sull'acqua davanti a lui
@@ -557,7 +562,7 @@ export function doPass(p,m){
   // distesi è meno preciso (ERRORE_PASSAGGIO); con la presa alla mano (fisica.js) quello che passa lontano finisce in acqua
   let press=99; for(const o of other(p.team).players){ if(!o.excluded) press=Math.min(press,dist(o,p)); }
   const err=(0.2+(1-p.stamina)*0.5)*(1.25-p.st.pas)*(0.3+d*0.05)*ERRORE_PASSAGGIO.base*
-    (1+ERRORE_PASSAGGIO.pressione*clamp((1.6-press)/1.6,0,1))*(1+ERRORE_PASSAGGIO.disteso*(p.oriz||0))*(acqua?acqua.modo==='corsa'?ACQUA.corsa.errore:PASSAGGI.errore:morbido?PASSAGGI.errore:1);
+    (1+ERRORE_PASSAGGIO.pressione*clamp((1.6-press)/1.6,0,1))*(1+ERRORE_PASSAGGIO.disteso*(p.oriz||0))*(acqua?acqua.modo==='corsa'?ACQUA.corsa.errore:PASSAGGI.errore:morbido?PASSAGGI.errore:1)*(rovesciato?ROVESCIATO.errore:1);
   { const L=ERRORE_PASSAGGIO.limite, g=()=>clamp(gauss(),-L,L); tx+=g()*err; tz+=g()*err; }
   // PALLA AL CENTROBOA (v0.55, Ale: «al centroboa la palla va sempre data davanti e in acqua; poi lui la prende e si gira e tira
   // con una frustata oppure fa una beduina; se gli arriva in mano al volo è perché si è liberato del difensore»): con il marcatore
@@ -565,7 +570,7 @@ export function doPass(p,m){
   // al volo) solo se si è liberato. Se il difensore era in anticipo (tra palla e centroboa) e la palla passa, resta dietro di lui:
   // vantaggio da sfruttare: la ricezione da sola non assegna rigori o espulsioni.
   let ty=acqua?0.06:morbido?PASSAGGI.altezza:PASSAGGIO_ALTEZZA, anticipo=null, tipoFinale=acqua?'acqua':tipo, inAcqua=acqua;
-  if(!manUp(p.team)&&centroAttacco(p.team)===m&&!m.isGK&&Math.hypot(goalX(m.team)-m.x,m.z)<6){
+  if(!stacco&&!manUp(p.team)&&centroAttacco(p.team)===m&&!m.isGK&&Math.hypot(goalX(m.team)-m.x,m.z)<6){
     const def=difensoreCentro(m), lett=leggiCentro(m,def,p);
     if(lett.tipo!=='libero'){      // libero = difensore a più di 1,8 m (leggiCentro): si è liberato
       const ux=p.x-m.x, uz=p.z-m.z, l=Math.hypot(ux,uz)||1; tx=m.x+ux/l*ACQUA.boa.scivola; tz=m.z+uz/l*ACQUA.boa.scivola; ty=0.06; inAcqua={modo:'boa',x:m.x,z:m.z};      // v1.82: la prende dall'acqua, non in volo

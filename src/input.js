@@ -114,6 +114,7 @@ export function pollInput(){
     n.shoot=n.legacyShoot=n.desktopShoot=false;
   }
   // v1.56: i tocchi del dito si contano in secondi veri, non in secondi di gioco
+  n.toccoSprint=n.sprint&&!sprintGrezzo;      // v1.84: il tocco, non lo scatto che ne segue (dribbling e sforbiciata)
   n.sprint=aggiornaSprint(n.sprint,game.time/SPEED)&&!(ctrl&&ctrl.stamina<0.06);
   if(sprintBtn) sprintBtn.classList.toggle('scatto',n.sprint);
   const l=Math.hypot(n.x,n.z); if(l>1){ n.x/=l; n.z/=l; }

@@ -669,6 +669,34 @@ export const FIANCO={ palla:.68, mano:1.12, sotto:.9, fianco:1.35, nuota:.8, par
   freno:.6, pausa:.35, pausaComputer:.7, anticipo:.12, voglia:2.2, fallo:.35, dura:3,
   spinta:{ lato:1.7, avanti:.45, su:.7, sorpreso:.55 }, salto:{ tempo:.45, su:2.0, davanti:.75 } };
 
+// ---------- GESTI IN ACQUA (v1.84, gesti-acqua.js; fondamentali di Majoni, manuale FIN, Mistrangelo) ----------
+// Stime di gioco: i manuali descrivono i gesti ma non danno frequenze.
+// DRIBBLING: avversario davanti fra «da» e «a» m, entro «davanti» (coseno) dalla direzione di chi porta palla; giro = angolo fra la levetta e
+// l'avversario: sotto il primo il lato lo sceglie l'acqua libera, oltre il secondo si va altrove; dura «durata» s, dopo «esito» si vede se l'avversario
+// è saltato: allora resta «ferma» s senza spinta. riesce, bravura e incontro = probabilità a pari statistiche, peso della differenza e aggiunta
+// se l'avversario viene incontro; persa = quando non riesce, quante volte la mano arriva sulla palla. pausa = secondi fra due gesti;
+// computer = tentativi al secondo quando ha davanti un avversario solo, ad almeno «computerDa» m; saltato l'uomo va in porta ancora per «prosegue» s,
+// fino a «tiro» m.
+export const DRIBBLING=Object.freeze({ da:.9, a:1.9, davanti:.5, giro:[.14,1.4], durata:.85, esito:.22, spinta:1.3, fianco:1.15, ferma:.5,
+  riesce:.55, bravura:.9, incontro:.15, limiti:[.15,.88], persa:.4, pausa:3, fiato:.02,
+  altri:2.3, computer:.8, computerDa:1.25, prosegue:.7, tiro:4.6 });
+// SFORBICIATA (Majoni: lo sbaglio è non farla quando l'avversario è alle spalle): colpo di gambe che stacca chi insegue fra «da» e «a» m.
+// Più vicino di «da» le gambe lo toccherebbero: non parte (2026: colpire l'avversario è fallo grave).
+export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spinta:1.3, pausa:2.5, fiato:.03, computer:.6 });
+// DORSO: spinta sul dorso rispetto allo scivolamento in verticale (circa 1,9 m/s con lo scatto, a stile libero 2,6).
+// STACCO (Mistrangelo: anticipato dal marcatore, il centroboa si rovescia sul dorso verso l'acqua libera e chiude al volo): dopo «attesa» s di
+// anticipo si sposta di «lato» m, al massimo una volta ogni «pausa» s; il marcatore se ne accorge dopo reagisce[0] − reagisce[1] × Difesa s; si
+// serve quando è staccato di «libero» m, con un rischio di intercetto sotto «rischio»; tira = secondi per chiudere al volo dopo la presa.
+export const DORSO=Object.freeze({ spinta:1.2 });
+export const STACCO=Object.freeze({ attesa:.5, dura:1.5, lato:1.7, pausa:5, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.45,.25],
+  libero:.95, rischio:.27, tira:.5 });
+// PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. angolo =
+// gradi da cui vale se si nuota almeno a «corsa» m/s o si ha un avversario entro «pressato» m (primo), o da fermi (secondo); lontano = fin dove arriva; errore e forza rispetto al passaggio normale.
+export const ROVESCIATO=Object.freeze({ angolo:[130,155], pressato:1.4, corsa:1.6, lontano:8, carica:.18, frusta:.13, errore:1.25, forza:.88, nuota:.8 });
+// MEZZA ROTAZIONE del centroboa (FIN 3.2.2, Mistrangelo): con il marcatore di fianco o davanti si gira con la spalla libera fra lui e la palla.
+// fianco = coseno fra marcatore e porta sotto cui è «di fianco»; il marcatore resta bloccato dalla spalla per «blocca» s (rallentato a «freno»).
+export const MEZZA_ROTAZIONE=Object.freeze({ da:.2, fianco:.72, durata:.5, scarto:.45, avanti:.3, blocca:.5, freno:.45, riesce:.72, forza:.4, ripensa:.8 });
+
 // ---------- FINTE (finte.js) ----------
 // FIRMA (scelta di Ale: «piccolo vantaggio»): chiudere la finta con il suo seguito tipico entro FIRMA.entro secondi spiazza un po'
 // di più portiere e difensori (sorpresa del tiro, passaggio più difficile da intercettare: × intercetto).
@@ -920,6 +948,8 @@ export const ALLENAMENTO={
   esito:1.5,             // e dopo l'esito, prima di rimettere tutti al posto
   tiratori:5,            // rigori: a turno i cinque che tirano meglio
   finta:{ secondi:8, posti:[[5.4,0],[5,2.6],[5,-2.6],[5.8,1.3],[5.8,-1.3]] },
+  // Dribbling (v1.84): chi porta palla parte da «metri», l'avversario gli sta «avanti» m più vicino alla porta
+  dribbling:{ secondi:9, metri:11, avanti:3.2, corsie:[0,2.2,-2.2,1.1,-1.1], chi:[6,4,5,2,3] },
   respinta:2.2,          // da soli davanti al portiere: secondi per riprendere la respinta, poi il tentativo è finito
   volo:{ secondi:8, posti:[[[6.4,-4.2],[4.4,2.6]],[[7,-1.5],[4.8,3.2]],[[5.4,-4.6],[5.4,1.8]]] },      // chi passa e chi tira, un lato e poi l'altro
   // chi tira parte da lontano; il portiere comincia già fuori dai pali e poi si muove come in partita

@@ -14,7 +14,7 @@ import { ALLENAMENTO } from '../src/taratura.js';
 const foto=process.argv.find(a=>a.startsWith('--foto='))?.slice(7);if(foto)fs.mkdirSync(foto,{recursive:true});
 
 // ---------- conti ----------
-assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[9,8],'nove sfide di tecnica e otto di tattica (v1.71: tre e tre; v1.76: Palla a fianco; v1.83: Contro la zona M)');
+assert.deepEqual(GRUPPI.map(([g])=>SFIDE.filter(s=>s.gruppo===g).length),[10,8],'dieci sfide di tecnica e otto di tattica (v1.71: tre e tre; v1.76: Palla a fianco; v1.83: Contro la zona M; v1.84: Dribbling)');
 for(const s of SFIDE){
   assert.ok(s.stelle.length===3&&s.stelle[0]>0&&s.stelle[0]<s.stelle[1]&&s.stelle[1]<s.stelle[2]&&s.stelle[2]<=s.massimo,`${s.id}: tre soglie crescenti e raggiungibili`);
   assert.deepEqual([0,s.stelle[0]-1,s.stelle[0],s.stelle[1],s.stelle[2],s.massimo].map(p=>stelleDi(s,p)),[0,0,1,2,3,3]);
@@ -59,9 +59,9 @@ try{
     await page.screenshot({path:path.join(foto,nome+'.png')});await page.evaluate(()=>document.getElementById('fotoProva')?.remove()); };
   await apri();
 
-  // Dalla home con un dito; in orizzontale tre per riga (v1.83: diciassette, l'elenco scorre), in verticale una. Bersagli da dito.
+  // Dalla home con un dito; in orizzontale tre per riga (v1.84: diciotto, l'elenco scorre), in verticale una. Bersagli da dito.
   await scatto('home');await page.locator('#vHome [data-va="allenamento"]').tap();assert.equal(await vista(),'allenamento');await page.evaluate(()=>window.__passi(2));
-  assert.equal(await page.locator('.sf-sfida').count(),17);await scatto('scelta');
+  assert.equal(await page.locator('.sf-sfida').count(),18);await scatto('scelta');
   for(const [width,height] of [[844,390],[667,320],[393,852]]){
     await page.setViewportSize({width,height});
     const box=await page.locator('.sf-sfida').evaluateAll(l=>l.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,r:b.right,h:b.height,b:b.bottom,fuori:e.scrollWidth>e.clientWidth+1};}));

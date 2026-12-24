@@ -27,6 +27,7 @@ import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
+import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
 import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
@@ -288,7 +289,7 @@ function dorsoVista(p,T,dt,t){
     presa=ease(clamp(1-Math.hypot(bx,bz)/(vel*0.45),0,1));
     pallaL=[(bx*p.fx+bz*p.fz)/VIS, ball.y/VIS, (-bx*p.fz+bz*p.fx)/VIS];
   }
-  const dPrima=p.dorsoVista??dg, dVoluto=Math.max(dg*(1-presa),th||hold?0:arretraDopoFallo(p));
+  const dPrima=p.dorsoVista??dg, dVoluto=Math.max(dg*(1-presa),th||hold?0:Math.max(arretraDopoFallo(p),pesoSulDorso(p)*(1-presa)));      // v1.84: anche smarcamento e stacco
   const dv=dVoluto>=dPrima?Math.min(dVoluto,dPrima+dt/DORSO_VISTA.entrata):Math.max(dVoluto,dPrima-dt/DORSO_VISTA.uscita);
   p.dorsoVista=dv;
   if(Math.abs(dv-dg)<=1e-4) return null;
@@ -650,6 +651,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       braccio(s,mano,hint,palmo,recupera?-0.10+0.12*(-sn):0.12+0.22*sn,e);
     }
   }
+  if(hold&&e>0.001) posaScarto(p,V,T,braccio);      // v1.84: dribbling e sforbiciata
   const kind=a?.kind||(p.charging?shotKind(p):null), th=kind?(THROW[kind]||THROW.shot):null;
   // v1.09: nel gesto con la palla protetta la rotazione della protezione si scioglie fino al rilascio (residuoProtezioneVista), per
   // tutto il gesto: prima valeva solo sotto 0,7 di assetto e un passaggio che partiva da mezzo disteso la perdeva in un fotogramma
@@ -834,6 +836,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(-s,add3(bassa,[.20,-.17,-.32*s]),[0,-1,-s],[.1,-1,-.2*s],.18,peso);
       }
     }
+    bracciaSulDorso(p,V,T,braccio,t);      // v1.84
     posaManoFianco(p,V,T,braccio);      // v1.76: braccio teso sulla palla di chi nuota a fianco
     return V;
   }
@@ -856,9 +859,10 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   if(kind==='pass'&&a?.aim){
     const dx=a.aim[0]-p.x, dz=a.aim[1]-p.z, av=dx*p.fx+dz*p.fz, laM=-dx*p.fz+dz*p.fx;
     angPass=Math.atan2(laM*lato,av);      // nel sistema del destro: positivo = dalla parte del braccio che passa
+    if(a.rovesciato){ angPass=angoloRovesciato(angPass); sollevaRovesciato(V,e,carica*(1-rientra)); }      // v1.84
     const k=(angPass<0?PASSAGGIO_VISTA.opposto:PASSAGGIO_VISTA.stesso)*carica*(1-rientra);
-    giroPass=clamp(-angPass*k,-PASSAGGIO_VISTA.max,PASSAGGIO_VISTA.max);
-    T.testaGiro=clamp(-Math.atan2(laM,av),-PASSAGGIO_VISTA.testa,PASSAGGIO_VISTA.testa)*carica*(1-rientra);
+    giroPass=a.rovesciato?giroRovesciato(angPass)*carica*(1-rientra):clamp(-angPass*k,-PASSAGGIO_VISTA.max,PASSAGGIO_VISTA.max);
+    T.testaGiro=a.rovesciato?clamp(-angPass*lato,-ROVESCIATO_VISTA.testa,ROVESCIATO_VISTA.testa)*carica*(1-rientra):clamp(-Math.atan2(laM,av),-PASSAGGIO_VISTA.testa,PASSAGGIO_VISTA.testa)*carica*(1-rientra);
   }
   // v0.99: beduina e sciarpa hanno una loro linea del tempo (schiena-vista.js): busto, braccio, palmo e polso coordinati
   const sv=gestoSchiena(kind)?posaSchiena(kind,th,faseSchiena(p,a,game.time)):null;
@@ -1117,7 +1121,7 @@ export function updateRig(p,dt,t){
     presa.getWorldScale(_scalaPresa);
     const giaFuori=(C.distanzeSuperficiePrese?.[lato]||0)*Math.abs(_scalaPresa.x);
     _mano.addScaledVector(_normalePresa,Math.max(0,raggioVistaPalla-giaFuori));
-    const dg=T.ballDavanti||0, dPrima=p.davantiPalla??dg, passo=dtG/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), c=p.fx, sn=-p.fz;
+    const dg=(T.ballDavanti||0)*(1-(T.pallaAlzata||0)), dPrima=p.davantiPalla??dg, passo=dtG/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), c=p.fx, sn=-p.fz;
     p.davantiPalla=dv;
     const avanti=Jv.head[0]+0.30, fianco=Jv.head[2];
     p.ballVistaW=[_mano.x*(1-dv)+(p.x+VIS*(avanti*c+fianco*sn))*dv,
@@ -1148,7 +1152,7 @@ export function updateRig(p,dt,t){
   // per la pesca (v0.63): quanto la palla è in acqua davanti alla testa e dove, nel sistema del giocatore. v1.09: dove la palla è
   // davvero disegnata (da mezzo disteso sta tra la mano e il punto davanti alla testa, e in nuotata la mano la spinge): la pesca parte
   // da lì e la mano va a prenderla lì (prima partiva sempre dal punto davanti alla testa e la palla saltava fino a 20 cm)
-  p.davantiVista=T.ballHand?(T.ballDavanti||0):0;
+  p.davantiVista=T.ballHand?(T.ballDavanti||0)*(1-(T.pallaAlzata||0)):0;
   if(p.davantiVista>0){ const b=p.ballVistaW, c=p.fx, sn=-p.fz, dx=b?b[0]-p.x:0, dz=b?b[2]-p.z:0;
     p.pallaDavantiLocale=b?[(dx*c-dz*sn)/VIS,b[1]/VIS,(dx*sn+dz*c)/VIS]:[Jv.head[0]+0.30,0.05,Jv.head[2]]; }
   if(T.rigoreAcqua){ p.davantiVista=1; p.pallaDavantiLocale=T.rigoreAcqua; }      // v0.84: il rigore parte dalla palla in acqua (pesca)

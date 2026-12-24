@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 const arg=(k,d)=>process.argv.find(a=>a.startsWith(`--${k}=`))?.slice(k.length+3)??d;
 const volte=+arg('volte',8), squadra=arg('squadra','ITA'), seme=+arg('seme',23);
-const quali=arg('sfide','rigori,porta,finta,volo,palombella,alza,boa,contrasto,fianco,uomo,meno,controfuga,rientro,schemi,centro,emme,ultimo').split(',');
+const quali=arg('sfide','rigori,porta,finta,dribbling,volo,palombella,alza,boa,contrasto,fianco,uomo,meno,controfuga,rientro,schemi,centro,emme,ultimo').split(',');
 const root=path.resolve(arg('radice',path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')));
 const server=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0,strictPort:true,hmr:false,watch:null}});
 await server.listen();
@@ -68,7 +68,7 @@ async function lavora(){
             if(mano&&m&&chiuso&&G.time-P.da>.5){ verso(m.x-s.x,m.z-s.z); P.d=G.time+.08; tieni('KeyD',true); continue; }
             if(d<P.tiro||mano&&G.time-S.t0>9){ verso(0,s.z>0?-1:1); P.k=G.time+(mano?.35:.15); tieni('KeyK',true); continue; }
             verso(gx-s.x,-s.z*.5); tieni('KeyS',Math.floor(G.time*8)%2===0);
-          }else if(['volo','palombella','alza','boa','contrasto','fianco','schemi','centro','emme'].includes(id)&&!A){
+          }else if(['dribbling','volo','palombella','alza','boa','contrasto','fianco','schemi','centro','emme'].includes(id)&&!A){
             const via=()=>{ for(const k of [...giu]) tieni(k,false); },B=H.ball,h=B.holder,[t,o]=H.teams,gx=t.dir*12.5,gk=o.players[0];
             if(S.fase!=='gioco'||G.state!=='play'){ via(); P=null; continue; }
             P||={da:G.time,lato:c()<.5?-1:1,a:c(),b:c(),prossimo:0};
@@ -78,7 +78,15 @@ async function lavora(){
             if(P.k){ if(P.mira) mira(P.mira); if(G.time>=P.fine){ tieni(P.k,false);P.k=null;P.pausa=G.time+.12; } continue; }
             if(G.time<(P.pausa||0)) continue;
             const eta=G.time-P.da;
-            if(id==='volo'){
+            if(id==='dribbling'){
+              // prima volta: dritto in porta, SPRINT a caso; discreta: SPRINT quando gli è vicino, da un lato a caso; pratica: da circa un metro e mezzo, dalla parte dove c'è più acqua
+              if(h?.team!==t) continue;
+              const q=o.players.find(p=>!p.isGK&&!S.fermi.has(p)&&!p.excluded),d=Math.hypot(gx-h.x,h.z),l=q?Math.hypot(q.x-h.x,q.z-h.z):9,avanti=q&&(q.x-h.x)*t.dir>.2,lato=mano===2?-Math.sign(q?.z||P.lato):P.lato;
+              if(d<(mano?5.2:6+P.a)&&(!avanti||l>1.6||eta>6)){ mira(contro);premi('KeyK',mano?.3:.1+P.b*.5);continue; }
+              const vicino=avanti&&l<[1.9,2,1.75][mano]&&l>[0,.8,1.1][mano];
+              if(vicino&&mano) verso(gx-h.x,-h.z*.3+lato*Math.abs(gx-h.x)*.9); else verso(gx-h.x,-h.z*.5);
+              if(mano===0?G.time>=P.prossimo:vicino&&G.time>=P.prossimo){ P.prossimo=G.time+(mano===0?.3+c()*.5:.6);premi('KeyS',.07); }
+            }else if(id==='volo'){
               if(h?.team===t&&!P.pass){ if(eta>.3+P.a*.6){ P.pass=G.time;P.chi=h;premi('KeyD',.08); } continue; }
               if(P.pass&&!P.tiro){ mira(contro); if(mano===0?G.time-P.pass>.3+P.b*1.4:B.state==='flight'&&G.time-P.pass>.15+P.b*.2){ P.tiro=1;premi('KeyK',mano===0?.1+P.b*.4:.12); } }
             }else if(id==='palombella'){

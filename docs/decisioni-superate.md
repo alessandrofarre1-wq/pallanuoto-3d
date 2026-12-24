@@ -1,3 +1,9 @@
+## v1.84 — Chi passava indietro si girava, il centroboa anticipato aspettava
+
+Per passare a chi stava alle spalle chi portava palla girava prima tutto il corpo (v0.79); ora, se nuota o è pressato, lancia sopra la testa senza girarsi. Con un avversario davanti il computer lo aggirava al largo o passava: ora prova anche il dribbling. Il centroboa con il marcatore davanti restava fermo ad aspettare: ora si stacca sul dorso e chiude al volo. Con il marcatore di fianco si girava solo nuotandogli intorno o faceva una beduina: ora c’è anche la mezza rotazione. SPRINT con la palla, prima solo scatto, con un avversario vicino fa anche dribbling e sforbiciata.
+
+Prove aggiornate: `allenamento` (18 sfide), `regole-menu` (la schermata dei comandi da tastiera può avere 122 parole invece di 110, per i due usi nuovi di SPRINT).
+
 ## v1.83 — L’attacco faceva le stesse cose contro ogni difesa
 
 Contro la zona a M il computer girava la palla fuori e tirava da 6 metri; per il gioco «Taglia e torna» era lo schema giusto contro zona e M. Misurato con un giocatore modello, contro le zone fa gol 3-14 volte su 100, meno degli incroci: contro la zona non ha più il bordo oro e la sua descrizione non dice più «Serve soprattutto contro la zona». Contro la M c’è il doppio centroboa. «L’attacco contro la M aspetta la spiegazione di Ale» (v1.65, v1.72) non vale più: Ale ha indicato il documento di Litvak.

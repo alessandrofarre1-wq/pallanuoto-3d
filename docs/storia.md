@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.84 — Gesti nuovi: dribbling, sforbiciata, passaggio rovesciato, stacco sul dorso, mezza rotazione](versioni/v184-gesti.md).
 - [v1.83 — Attacco contro pressing, zone e zona M, formazione rifatta](versioni/v183-attacco-difese.md).
 - [v1.82 — Passaggi in acqua, 2 contro 2 in ripartenza ed esultanza del portiere](versioni/v182-passaggi-acqua.md).
 - [v1.81 — Schermate più semplici, con le stesse misure](versioni/v181-schermate.md).

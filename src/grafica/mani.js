@@ -74,7 +74,7 @@ export function presaFintaPolso(C,p,T,memoria,stile,dt){
 export function aggiornaMani(mani,p,T,dt){
   if(!mani)return;
   const dominante=T.manoS?'S':'D';
-  let tiene=T.ballHand?(1-limita(T.ballDavanti||0))*(1-limita(T.pescaPalla||0)):0;
+  let tiene=T.ballHand?(1-limita((T.ballDavanti||0)*(1-(T.pallaAlzata||0))))*(1-limita(T.pescaPalla||0)):0;
   const atto=p.act;
   if(atto&&atto.kind!=='fake'){
     const frusta=atto.frusta||.09,progresso=(atto.t-atto.wind)/frusta;

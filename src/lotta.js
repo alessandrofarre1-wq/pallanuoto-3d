@@ -8,11 +8,11 @@ import { inp } from './input.js';
 import { annunciaControfallo, ESPULSIONI, restituisciSuControfallo, exclude, foul, giveBall, tackle, tiroLiberoVietato } from './regole.js';
 import { ball, ctrl, fight, game, goalX, other } from './stato.js';
 import { diSchiena, elevazione, laneClear, shotKind } from './tiri.js';
-import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro } from './centroboa.js';
+import { avviaGirata, boaFrontePorta, difensoreCentro, girataAncoraAperta, leggiCentro, mezzaPossibile } from './centroboa.js';
 import { centroAttacco, specialistaBoa } from './entrate.js';
 import { fineGiro, pianoAttacco } from './ritmo-attacco.js';
 import { azioneAperta, chiudiAzione, segna } from './statistiche.js';
-import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, GIRO_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CENTRO_PALLA, CENTRO_SENZA_PALLA, FINE_AZIONE, GIRO_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA, MEZZA_ROTAZIONE, SBLOCCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CENTRO_PALLA, CENTRO_SENZA_PALLA, LOTTA_FASE, LOTTA_FORZA, LOTTA_PALLA };
 export const boaDef = t => difensoreCentro(centroAttacco(t));
 // FORZA NEL DUELLO (v1.19, LOTTA_FORZA in taratura.js): spinta 0-1 di ciascuno (Forza, peso, equilibrio, specialità) e vantaggio
@@ -89,6 +89,7 @@ export function boaHold(b,d,dt){
     // Durante l'aggiramento il marcatore può scivolare al fianco: se la boa
     // ha già mosso il corpo e vede lo specchio, può concludere da lì.
     const g=b.girata;
+    if(g.mezza)return;      // v1.84: la mezza rotazione si finisce, poi si tira fronte alla porta
     if(!vietato&&(b===ctrl||Math.hypot(b.x-g.x0,b.z-g.z0)<=.25||!boaFrontePorta(b)))return;
     b.girata=null;
   }
@@ -142,6 +143,8 @@ export function boaHold(b,d,dt){
   }
   // L'uscita del pallone si legge dalla spalla impegnata. Un difensore
   // schiacciato sulla schiena non chiude automaticamente entrambi i pali.
+  // v1.84: marcatore di fianco o davanti, mezza rotazione appena la palla è sotto controllo
+  if(fight.holdT>MEZZA_ROTAZIONE.da&&b.pressatoUntil<=game.time&&b.stunUntil<=game.time&&!(b.mezzaRipensa>game.time)&&mezzaPossibile(b,d)&&girata(b,d)) return;
   fight.decT-=dt; if(fight.decT>0) return;
   fight.decT=0.45+rnd()*0.4;
   const C=CENTRO_PALLA, stretto=b.pressatoUntil>game.time||b.stunUntil>game.time;
