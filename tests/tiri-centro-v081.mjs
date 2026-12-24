@@ -72,8 +72,9 @@ const decide = await pg.evaluate(() => {
     // trasformerebbe in un'espulsione (il marcatore si avvicina di qualche centimetro in un fotogramma)
     boa.x = gx - s * 2.4; boa.z = 0.3 + 0.1 * n; def.x = boa.x + s * 1.4; def.z = boa.z;
     if (H.ball.holder !== boa) H.regole.giveBall(boa);
-    window.__salta(20);      // orientamento di spalle
-    boa.x = gx - s * 2.4; boa.z = 0.3 + 0.1 * n; def.x = boa.x + s * 1.4; def.z = boa.z;
+    // orientamento di spalle; le distanze si tengono a ogni fotogramma: lasciato libero, il marcatore arrivava a 1,13 m e il fallo lo toglieva
+    // dall'acqua prima della scelta (dalla v1.87 l'arbitro fischia di più al centro, ESPULSIONI.centro)
+    for (let k = 0; k < 20; k++) { window.__salta(1); boa.x = gx - s * 2.4; boa.z = 0.3 + 0.1 * n; def.x = boa.x + s * 1.4; def.z = boa.z; }
     { const az = H.v046.azioneAperta(); if (az) az.t0 = H.game.time; }      // lotta appena cominciata
     // nessuna girata partita e nessun disturbo del marcatore nei fotogrammi di preparazione: si misura solo la scelta del tiro
     Object.assign(boa, { act: null, girata: null, turnedUntil: 0, pressatoUntil: 0, pressatoDa: null, freeThrow: false });
