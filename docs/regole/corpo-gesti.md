@@ -9,7 +9,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   per chi marca; dritto a gioco fermo); in nuotata corpo orizzontale appena sotto la superficie con onda «a serpente».
 - Alzata in 0,25 s, distensione poco di più, transizioni sempre continue; controllo preciso con una piccola inerzia; il corpo si
   piega nelle curve (testa e spalle guidano, bacino e gambe seguono); bicicletta da fermi; braccia morbide, mai «a cavalletta».
-- Corpi e palla non si compenetrano; gambe mai fuori dall'acqua (bacino disegnato al massimo 22 cm sotto il pelo, 16 nel tiro da
+- Tiro fino al costume (v1.79, `TIRO_COSTUME` in `grafica/pose.js`, foto di Ale del 2013: «il giocatore per tirare sale fino al costume»): dai 4,5 m in su, senza un avversario entro 1 m (tutto da 1,7 m), con fiato oltre il 30-55% e, per chi gioca, carica oltre il 55-85%, il bacino sale al pelo dell’acqua; braccio che tira indietro quasi teso (140°), mano libera avanti sul pelo dell’acqua, schizzo ai fianchi (evento `costume`). La quota si decide alla partenza del gesto e non cambia. Marcati, stanchi, vicini, tiro di polso e rigore restano come prima. Solo disegno: `p.J`, `p.ballW` e lancio identici. Prova: `npm run tiro-costume`.
+- Corpi e palla non si compenetrano; gambe mai fuori dall'acqua (bacino disegnato al massimo 22 cm sotto il pelo, 0 nel tiro fino al costume, 16 negli altri tiri da
   fuori). Stanchezza al massimo −18% di velocità, con la palla −7%; il pressing stanca 0,008 al secondo (`PRESSING_CONSUMO`).
 - Dorso di attesa v1.09 (consegna di Codex, «raccordi nuoto/verticale»; `DORSO_VISTA`, `dorsoVista` in `grafica/pose.js`, solo
   disegno): il dorso disegnato esce in 0,3 s anche quando il gioco lo spegne in un fotogramma (presa, partenza a nuoto, avversario

@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.79](docs/versioni/v179-tiro-costume.md) chi tira da fuori con spazio, forza e fiato esce dall’acqua fino al costume, come Ale nella sua foto del 2013: bacino al pelo dell’acqua (prima 16 cm sotto), braccio indietro quasi teso, mano libera avanti sull’acqua, schizzo ai fianchi. Marcati, stanchi, vicini, tiro di polso e rigore restano bassi. Solo disegno: palla e lancio identici. L’icona è il giocatore del gioco in quella posa, con il titolo di prima; la foto non è nel progetto (`TIRO_COSTUME` in `grafica/pose.js`, `COSTUME_VISTA` in `grafica/tiro-plask-vista.js`, `strumenti/icone-pwa.mjs`, `npm run tiro-costume`).
+
 Nella [v1.78](docs/versioni/v178-cambi.md) la schermata dei cambi è la vasca con i visi: i sette al loro posto con l’energia, accanto a chi conviene cambiare il viso di chi entrerebbe, un tasto solo che prepara tutti i cambi e poi diventa «Riprendi» (prima un tocco per ogni cambio). A mano si tocca chi esce e poi chi entra; i numeri solo per chi si tocca. Il criterio vale per tutte le schermate: prima l’uso, poi la completezza (`panchinaVista.js`, `grafica/ritratti.js`, `cambiConsigliati`, `npm run cambi`).
 
 Nella [v1.77](docs/versioni/v177-ordine-e-portiere.md) quattro correzioni dalle foto di Ale. Dopo il tiro il corpo intero resta verso la porta per 0,85 s e poi gira piano: prima partiva subito e sembrava avvitarsi (`DOPO_TIRO`, `strumenti/sonda-giro-tiro.mjs`). Il portiere segue la palombella per tutto il volo e la prende se ci arriva; spiazzato va tardi e corto, ma sempre verso la palla (`palombella-portiere.js`, `npm run portiere-palla`). Finito uno schema ognuno prende il posto libero più comodo e chi è bloccato rinuncia: ammucchiate dall’8 all’1% (`riordinaPosti`, `ORDINE`). Uomo in più dal documento di Hart: chi riceve avanza dove vede più porta, gli altri cercano acqua libera, anello oro sul compagno con un tiro vero; superiorità trasformate dal 43 al 55%, reale 52 (`uomo-in-piu-movimento.js`, `UOMO_MOVIMENTO`, `npm run attacco-v177`).
@@ -152,7 +154,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Menu: home con logo C «Flusso», Partita veloce, Training center (v1.71, sedici sfide dalla v1.76, in acqua solo chi serve), Mondiali, Europei, Carriera (v1.44, nel club dalla v1.48), Club (v1.46: A1 e Champions), Bacheca (Trofei e Record, v1.69), Comandi, Informazioni (con la versione dalla v1.51); Squadre (v1.52: sezioni Nazionali, Champions League, Serie A1; nazionali e club non si incontrano; v1.58: riquadri di grandezza fissa, ordine alfabetico) → Impostazioni (durata, difficoltà, arbitro, piscina v1.47) → Gioca.
 - App: installabile da Android e iPhone (istruzioni in Informazioni), senza service worker né offline; dalla schermata Home la home
   in verticale ha il logo sotto l’orologio (v1.51) e sta nella parte che si vede, `100dvh` (v1.53); tutte le schermate partono sotto la fascia sfocata (v1.56); la radice chiede lo schermo intero e Opzioni → Prova del tocco misura il dito (v1.54);
-  icona illustrata scelta da Ale (`public/pwa/`).
+  icona con il giocatore del gioco nella posa della foto di Ale (v1.79, `public/pwa/`).
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta (carica 0,15 s); tenuto = finte continue nel proprio
   repertorio, potenza piena in 0,9 s, tiro al rilascio; anello oro e PRONTO, nessuna barra né minigioco, nessun tiro automatico.
@@ -170,6 +172,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Tiro 20-25 m/s, frusta 166-189 ms, gomito alto, mancini allo specchio; posa Plask di Ale per tiro standard e tenuta (bacino al
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
+- Tiro fino al costume (v1.79, `TIRO_COSTUME`): da fuori, con spazio e fiato, il bacino sale al pelo dell’acqua; ginocchia e piedi sempre sotto.
 - Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
   suo lato; dalla v1.77 anche il corpo intero resta verso la porta 0,85 s (`DOPO_TIRO`); tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
 - Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato (dalla v1.60 solo dopo una finta a cui il portiere abbocca).

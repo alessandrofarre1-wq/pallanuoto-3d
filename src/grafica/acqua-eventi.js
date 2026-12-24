@@ -133,6 +133,10 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
     case 'elevazione':     // il busto esce: anello e qualche goccia ai lati
       lancia(3 + 5 * k, x, 0.05, z, 0.8 + 1.0 * k, 1.1, 0, 0, 0.035);
       spawnFoam(x, z, 0.25 + 0.15 * k, 0.7); break;
+    case 'costume':        // v1.79: il corpo esce fino al costume nel tiro pieno: spinta delle gambe, ventaglio dietro e gocce attorno ai fianchi
+      lancia(7 + 9 * k, x, 0.04, z, 1.5 + 1.1 * k, 0.75, dx * 0.9, dz * 0.9, 0.04 + 0.012 * k);
+      spawnFoam(x, z, 0.34 + 0.14 * k, 0.8);
+      spawnFoam(x + dx * 0.3, z + dz * 0.3, 0.2 + 0.12 * k, 0.7); break;
     case 'ricaduta':       // il busto ricade dopo il tiro: schizzo verticale breve e anello
       lancia(5 + 9 * k, x, 0.05, z, 1.4 + 1.6 * k, 0.9, 0, 0, 0.04 + 0.01 * k);
       spawnFoam(x, z, 0.3 + 0.2 * k, 0.9); break;

@@ -432,6 +432,25 @@ export const PALMO_PALLA=[0.85,0.5,0.1];
 // v0.61: alzata del tiro da fuori (unità del corpo, ×1,45 = metri: 0,12 = 17 cm in più) da ALZATA_TIRO.da metri dalla porta,
 // piena dopo altri ALZATA_TIRO.rampa metri; salto di preparazione del portiere (su, mani rispetto alle spalle, entro quanti metri)
 export const ALZATA_TIRO={ su:0.12, da:5, rampa:2 };
+// v1.79 TIRO FINO AL COSTUME (Ale, con una sua foto del 2013: «il giocatore per tirare sale fino al costume»): chi tira a piena potenza con
+// il tempo e lo spazio per farlo esce dall’acqua fino al costume, con il braccio teso indietro. «su» quanto sale in più il corpo (unità del
+// corpo; il limite del bacino e il braccio sono COSTUME_VISTA in tiro-plask-vista.js), «da»/«rampa» distanza dalla porta, «spazio» metri dall’avversario più vicino fra cui passa da niente a tutto, «fiato» stamina, «potenza» carica del
+// tiro di chi gioca. Chi è marcato, stanco, vicino alla porta o tira di polso resta basso come prima. Solo disegno.
+export const TIRO_COSTUME=Object.freeze({ su:0.17, da:4.5, rampa:1.5, spazio:[1.0,1.7], fiato:[0.3,0.55], potenza:[0.55,0.85] });
+const rampa=(v,[a,b])=>ease(clamp((v-a)/(b-a),0,1));
+// quota di TIRO_COSTUME per questo tiro: si decide alla partenza del gesto e non cambia fino alla fine
+export function quotaCostume(p,a){
+  if(a.costume!==undefined) return a.costume;
+  if(p.isGK||a.caricaRigore!=null) return a.costume=0;      // il rigore ha il suo gesto (rigore-vista.js)
+  const C=TIRO_COSTUME, porta=Math.hypot(12.5*p.team.dir-p.x,p.z); let vicino=9;
+  for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente) vicino=Math.min(vicino,Math.hypot(q.x-p.x,q.z-p.z));
+  return a.costume=rampa(porta,[C.da,C.da+C.rampa])*rampa(vicino,C.spazio)*rampa(p.stamina??1,C.fiato)*(a.potenza?rampa(a.potenza,C.potenza):1);
+}
+// salita durante la carica e l’inizio della frusta, poi giù con il braccio: 0 → 1 → 0 nel tempo del gesto
+export function tempoCostume(a){
+  const su=Math.max(0.11,a.wind+a.frusta*0.5), giu=a.wind+a.frusta, da=a.potenza?0:Math.min(0.08,su*0.35);      // da fermo prima ci si raddrizza, poi si sale
+  return ease(clamp((a.t-da)/(su-da),0,1))*(1-0.35*ease(clamp((a.t-su)/Math.max(0.01,giu-su),0,1)))*(1-ease(clamp((a.t-giu)/0.30,0,1)));
+}
 // TIRO IN AVANTI (v1.49, Ale): tiri verso la porta in cui il corpo, dopo il rilascio, va solo in avanti; busto = rotazione del busto
 // al rilascio (rad, come il tiro normale dalla v0.55). Beduina, sciarpa e rovesciata (di spalle) hanno la loro rotazione.
 export const TIRO_AVANTI=Object.freeze({ tiri:Object.freeze(['shot','torsione','polso','lob','colonnello','schizzo']), busto:0.035 });
@@ -569,7 +588,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  T.alzataTiro=0;T.preparaAlVolo=false;
+  T.alzataTiro=0;T.costume=0;T.preparaAlVolo=false;
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
   const chiusura=arrivoPresa>=0?1-ease(clamp(arrivoPresa/.24,0,1)):0;
   const parata=p.isGK&&(!hold||chiusura>0)&&p.tentativoPortiere;
@@ -877,6 +896,10 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     const giaAlto=a.primaIntenzione==='sopraSpalla'&&a.t<.22?1-ease(a.t/.22):0;
     const k=Math.max(giaAlto,lontano*carica*(1-0.7*chiude)),su=ALZATA_TIRO.su*k+.10*giaAlto;
     if(su>0) for(const j of JK) V[j][1]+=su;
+    const c=giaAlto?0:quotaCostume(p,a)*tempoCostume(a);
+    if(c>0){ for(const j of JK) V[j][1]+=TIRO_COSTUME.su*c; T.costume=c;
+      // la spinta delle gambe si vede: un ventaglio d’acqua dietro il corpo, una volta sola a metà salita
+      if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
     T.alzataTiro=k;      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
   let off=finta?gestoFinta.mano:tt>=0&&a

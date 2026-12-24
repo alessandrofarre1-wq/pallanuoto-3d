@@ -3,6 +3,10 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Icona v1.79 — il giocatore del gioco nella posa della foto di Ale
+
+- Ale: «l'icona del gioco può essere questa immagine stilizzata con lo stile del gioco». `strumenti/icone-pwa.mjs` compone il modello 3D (`dati-sorgente/icone/waterpolo7-tiro-atleta.png`, fondo trasparente, calottina bianca 7, costume dell’Italia) con fondo, acqua e la fascia del titolo dell’illustrazione v1.10. Stessi nomi e misure dei file; nell’adattiva Android tutto sta nel cerchio del 40%. La foto non entra nel progetto. L’icona già installata su iPhone cambia solo togliendola e rimettendola.
+
 ## Home in verticale dalla schermata Home v1.51, v1.53
 
 - v1.56 (Ale: «la regola che hai utilizzato nella homepage la devi usare in tutte le schermate, così evito di avere i tasti dove c’è quella trasparenza»): in verticale, dall’app di iPhone, `--zona-su` (margine più 30 px, almeno 88) è la quota da cui si disegna. Tutte le schermate del menu cominciano lì e lì tagliano il contenuto che scorre, così nessun tasto passa sotto la sfocatura; «Salta» della premiazione sta alla stessa quota. `--fondo` vale 34 px (la linea Home) se la pagina arriva in fondo allo schermo e 0 se iOS la lascia corta. In orizzontale non cambia nulla. Prova in `tests/home-v044.mjs`: 19 schermate a 393×793 e 393×852.
@@ -11,7 +15,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - v1.51: prima la home in verticale risultava più alta della schermata, il contenuto si spingeva in alto e il logo finiva sotto l'orologio, dove iOS sfoca (foto di Ale su iPhone 14 Pro); ora parte dall'alto.
 - In verticale il logo parte da `--logo-su`: almeno 28 px o il margine sicuro più 8, e dalla schermata Home il margine più 30 px, almeno 88 px. Il giocatore parte 50 px sotto, il pulsante delle opzioni è allineato al logo; se lo spazio non basta la home scorre invece di spingere il logo in alto. Il sopratitolo è «SCEGLI LA SQUADRA.», valido anche per club e carriera. Su idea di Ale la riga «Prototipo v1.xx» non sta più in fondo alla home ma in fondo a Informazioni («Versione»; resta anche nella pausa): in verticale tutto scende di circa 30 px, in orizzontale la griglia della home ha due righe (logo, scelte). Prova: `tests/home-v044.mjs`, caso «dalla schermata Home» (pagina alta 793 px e menu alto 852, come sul telefono; con 0, 1, 2 e 4 tornei salvati e la scelta squadre).
 
-## Icona app v1.10 — illustrazione scelta da Ale
+## Icona app v1.10 — illustrazione scelta da Ale (superata dalla v1.79, resta la fascia del titolo)
 
 - Base main e9458b0/PR92, package1.10.0. Nuova icona con pallanuotista, impugnatura corretta sulla foto di Ale e titolo WATERPOLO7, dall'ultima proposta scelta per l'integrazione. Sorgente PNG conservata in dati-sorgente/icone; nessuna nuova generazione. [Rapporto](docs/versioni/v110-icona-app.md).
 - Favicon32, Apple180, PWA192/512 e Android adattiva512 in public/pwa/waterpolo7-*.png; vecchi PNG rimossi, generatore Playwright aggiornato senza nuove dipendenze. Artwork intero ridotto nell'adattiva per conservare volto, palla e titolo nella zona sicura. Totale pubblicato886.358byte, sorgente1.961.929byte esclusa dalla build.

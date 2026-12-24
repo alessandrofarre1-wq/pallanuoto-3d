@@ -10,7 +10,7 @@ import riservaIndici from './modelli/riserva-indici.json';
 import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { preparaMani } from './mani.js';
-import { preparaTiroRegistrato } from './tiro-plask-vista.js';
+import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
 import { preparaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
@@ -468,7 +468,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
   // sotto il pelo dell'acqua (il corpo si abbassa di quel poco, senza scatti).
   // v0.61 (Mandić, Varga): nel tiro forte da fuori si esce quasi fino ai fianchi: il limite sale fino a BACINO_TIRO (ginocchia e
   // piedi restano comunque sotto, sottoIlPelo); T.alzataTiro viene da pose.js (0 fuori dal tiro da fuori)
-  const limiteBacino=-0.22+(BACINO_TIRO+0.22)*Math.max(0,Math.min(1,T.alzataTiro||0));
+  const limiteBacino=limiteBacinoTiro(T,BACINO_TIRO);
   O.bacino.getWorldPosition(_b);
   if(!T.angoloTuffo&&_b.y>limiteBacino){ _b.y=limiteBacino; O.bacino.parent.worldToLocal(_b); pv.copy(_b); }
   // --- gambe: bicicletta (calcio a rana alternato) da verticali, battuta a gambe unite da distesi, con passaggio continuo ---
