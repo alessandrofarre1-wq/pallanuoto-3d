@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.80 — Il rigore si gioca con un gesto](versioni/v180-rigore-gesto.md).
 - [v1.79 — Il tiro sale fino al costume, e la nuova icona](versioni/v179-tiro-costume.md).
 - [v1.78 — Schermata dei cambi: la vasca, i visi, un tasto solo](versioni/v178-cambi.md).
 - [v1.77 — Corpo fermo dopo il tiro, palombella parata, entrate ordinate, uomo in più](versioni/v177-ordine-e-portiere.md).

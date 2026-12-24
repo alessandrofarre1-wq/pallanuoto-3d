@@ -619,7 +619,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const attoRigore=a?.caricaRigore!=null?a:null;
   if ((game.penalty===p&&hold)||attoRigore) {
     const tenuto=game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0);
-    posaRigore(V,T,tenuto,attoRigore,braccio,L1,L2);
+    posaRigore(V,T,tenuto,attoRigore,braccio,L1,L2,game.arcade?.s===p?game.arcade.vista:null);
     return V;
   }
   // v1.60: chi abbocca a una finta scatta su con le braccia alte (stessi punti di creaAttesaPortiere) e torna subito basso.

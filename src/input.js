@@ -11,6 +11,7 @@ import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
+import { alzaDito, annullaGesto, appoggiaDito, levettaDestra, leggiRigore, muoviDito } from './gesto-rigore.js';
 import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
@@ -57,7 +58,7 @@ export function resetInput(){
   for(const k in keys) keys[k]=false;
   for(const k in touch.btn) touch.btn[k]=false;
   touch.x=touch.z=0;
-  ditoTiro=scaricoTouch=null;
+  ditoTiro=scaricoTouch=null; annullaGesto();
   if(resetJoystick) resetJoystick();
   // Un cambio di finestra non equivale al rilascio volontario di TIRO/PASSA.
   inp={x:0,z:0}; prev=inp; inputEpoch++;
@@ -94,6 +95,7 @@ export function pollInput(){
     const am=Math.hypot(ax,az);
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
     const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;
+    if(gp.mapping==='standard'&&levettaDestra(gp.axes[2]||0,gp.axes[3]||0)) n.shoot=true;      // v1.80: nel rigore la levetta destra carica il braccio e lo lancia
     if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6))n.to=true;
     if(b(0))n.pass=true; if(b(2))n.shoot=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true;
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
@@ -102,6 +104,7 @@ export function pollInput(){
     break;
   }
   n.x+=touch.x; n.z+=touch.z;
+  { const g=leggiRigore(performance.now()); if(g.tieni) n.shoot=true; n.gesto=g.punto; n.fermoRigore=g.fermo; }
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
   if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
   n.legacyShoot=n.shoot;
@@ -153,6 +156,13 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
     knob.style.transform='translate('+(dx*jc.corsa)+'px,'+(dy*jc.corsa)+'px)'; };
   // v1.70: un tocco sull'acqua rimette levetta e tasti, prima che la levetta qui sotto prenda lo stesso dito. Schemi e cambi no.
   document.addEventListener('touchstart',e=>{ if(senzaTasti()&&e.target===renderer.domElement) usaComando('dito'); },{capture:true,passive:true});
+  // v1.80: durante il rigore il dito, dovunque si appoggi, fa il gesto del tiro o del tuffo (gesto-rigore.js) e non arriva a levetta e tasti
+  { const suGioco=t=>t.target===renderer.domElement||joy.contains(t.target)||!!t.target.closest?.('.tb[data-b="shoot"]');
+    const prendi=(e,f)=>{ let preso=false; for(const t of e.changedTouches) if(f(t)) preso=true; if(preso){ e.preventDefault(); e.stopPropagation(); } };
+    document.addEventListener('touchstart',e=>prendi(e,t=>suGioco(t)&&appoggiaDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
+    document.addEventListener('touchmove',e=>prendi(e,t=>muoviDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
+    document.addEventListener('touchend',e=>prendi(e,t=>alzaDito(t.identifier,performance.now())),{capture:true,passive:false});
+    document.addEventListener('touchcancel',e=>prendi(e,t=>alzaDito(t.identifier,performance.now()+1e4)),{capture:true,passive:false}); }
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
       if(jid!==null) break;

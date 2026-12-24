@@ -1,30 +1,34 @@
 // RIGORE ARCADE (v1.18, spunto H). Ale: «Per il rigore devi cambiare inquadratura e far vedere solo la porta. Se sono in difesa devo
 // controllare il portiere e se sono in attacco il tiratore. Devo usare i comandi per indicare al portiere dove parare e al tiratore dove
 // tirare. Creiamo una versione arcade in cui bisogna fare qualcosa per essere precisi e segnare o parare. Poi una volta effettuato il tiro
-// la visuale torna ad essere quella normale.» Il punto bianco indica dove mirare; il tempo di rilascio determina la precisione (anche nella serie
-// finale dei tornei), e quando tocca parare Ale comanda il portiere (dove e quando si tuffa). Il 10/12 sul portiere: «studia meglio la
+// la visuale torna ad essere quella normale.» Dalla v1.80 niente punto bianco (Ale: «mi sembra troppo semplice»): si tira e si para con un
+// gesto del dito o della levetta destra (gesto-rigore.js), oppure con la direzione tenuta sulla tastiera. Vale anche nella serie finale dei
+// tornei, e quando tocca parare Ale comanda il portiere (dove e quando si tuffa). Il 10/12 sul portiere: «studia meglio la
 // posizione tra mani basse e alte, è una questione di riflessi [...] può parare basso o alto, sopra la testa o negli angoli; la maggior
 // parte delle volte si tira negli angoli bassi o alti, ma se il portiere intuisce l'angolo potrebbe parare anche a due mani».
 //
 // Vale in ogni rigore in cui c'è la squadra di Ale (non nelle partite del computer da solo, che restano come prima). Numeri in
 // RIGORE_ARCADE; il gesto del portiere è in fisica.js (maniBassePortiere, tuffaPortiere).
-// - Tira Ale: la levetta muove un punto sulla porta; tenendo TIRO il margine di errore diminuisce fino alla carica piena (PRONTO), poi si
-//   riallarga; il tiro può discostarsi dal punto scelto entro questo raggio. Tenere oltre RIGORE_TIRO.fermo dalla carica piena resta
-//   controfallo. Il portiere del computer aspetta con le mani basse, intuisce (o no) lato e altezza e parte quando la carica è quasi
+// - Tira Ale: tenendo il dito (o TIRO) il margine di errore diminuisce fino alla carica piena (PRONTO), poi si riallarga; il lancio del dito
+//   sceglie l'angolo e un lancio lento o storto allarga il margine. Aspettare di vedere dove va il portiere si può, ma si rischia: tenere
+//   oltre RIGORE_TIRO.fermo dalla carica piena, o partire e fermarsi a metà, è controfallo. Il portiere del computer aspetta con le mani basse, intuisce (o no) lato e altezza e parte quando la carica è quasi
 //   piena: chi rilascia prima lo sorprende, ma con maggiore imprecisione.
-// - Para Ale: la levetta sceglie il punto, TIRO (TUFFO) fa partire il portiere. Il tiratore del computer tira quasi sempre negli angoli,
-//   aspetta, carica e rilascia; se vede il portiere partire molto prima cambia lato.
+// - Para Ale: il gesto sceglie l'angolo e fa partire il portiere. Il tiratore del computer tira quasi sempre negli angoli, aspetta, carica e
+//   rilascia; se vede il portiere partire molto prima cambia lato. Poco prima del tiro il suo braccio dice dove va (A.vista, disegnato in
+//   grafica/rigore-vista.js): con più Riflessi del portiere si vede prima.
 // L'inquadratura sulla porta (grafica/render.js) dura finché la palla parte; il resto (rete, parata, rimbalzo) è quello di sempre.
 import { annuncia } from './cronaca.js';
-import { clamp, rnd } from './costanti.js';
+import { SPEED, clamp, rnd } from './costanti.js';
 import { maniBassePortiere, tuffaPortiere } from './fisica.js';
+import { comandoInUso } from './comando-in-uso.js';
+import { puntoDaGesto } from './gesto-rigore.js';
 import { inp, pressed, released } from './input.js';
 import { tempoReazione } from './decisione-parata.js';
 import { RIGORE_ARCADE as RA, RIGORE_TIRO, pesata } from './taratura.js';
 import { ball, ctrl, game, goalX, other, setCtrl } from './stato.js';
 import { doShoot, startAct } from './tiri.js';
 
-const CARICA=0.9;
+const CARICA=0.9, TOCCO=0.2;
 export const arcadeAttivo=s=>!game.autoplay&&!!(s?.team?.human||s&&other(s.team).human);
 const tra=a=>a[0]+rnd()*(a[1]-a[0]);
 const riflessi=gk=>clamp((pesata(gk.s?.rif??70)-40)/59,0,1);
@@ -64,13 +68,20 @@ function sceltaPortiere(P,indizio){
   return {z:(P.lato?lato:lato?-lato:P.latoCaso)*1.12,y:alto?.70:.24};
 }
 
+const GUIDA={
+  tiro:{ dito:['Rigore: tieni il dito, poi lancialo verso l’angolo','svelto e dritto, ad anello pieno'],
+    tastiera:['Rigore: tieni TIRO e la freccia dell’angolo','rilascia quando leggi PRONTO'],
+    pad:['Rigore: levetta destra indietro, poi verso l’angolo','lanciala quando leggi PRONTO'] },
+  parata:{ dito:['Para: guarda il braccio, lancia il dito verso l’angolo','presto ricadi, tardi non arrivi'],
+    tastiera:['Para: guarda il braccio, freccia dell’angolo e TUFFO','presto ricadi, tardi non arrivi'],
+    pad:['Para: guarda il braccio, levetta destra verso l’angolo','presto ricadi, tardi non arrivi'] } };
 function avvia(s){
   const gk=other(s.team).players[0], ruolo=s.team.human?'tiro':'parata';
   game.arcade={ s, gk, ruolo, fase:'mira', mira:{z:0,y:0.45}, tenuto:0, tuffoT:null, lancioT:null, ctrlPrima:ctrl,
-    tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, cambioLato:false, dueMani:false };
+    sporco:0, vista:{ lato:0, alto:0, k:0 }, tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, cambioLato:false, dueMani:false };
   gk.portiereManuale=true; maniBassePortiere(gk);
-  if(ruolo==='tiro'){ setCtrl(s); annuncia('avviso','Rigore: muovi il mirino e tieni TIRO',{p:s,dettaglio:'rilascia quando leggi PRONTO',durata:2.4}); }
-  else { setCtrl(gk); annuncia('avviso','Para il rigore: scegli il punto, TUFFO al tiro',{p:gk,dettaglio:'presto ricadi, tardi non arrivi',durata:2.4}); }
+  const [testo,dettaglio]=GUIDA[ruolo][comandoInUso()]||GUIDA[ruolo].dito;
+  setCtrl(ruolo==='tiro'?s:gk); annuncia('avviso',testo,{p:ruolo==='tiro'?s:gk,dettaglio,durata:2.4});
 }
 export function chiudiArcade(){ chiudi(); }
 function chiudi(){
@@ -98,7 +109,7 @@ export function seguiArcade(){
     if(B.ruolo==='tiro'&&B.tuffoT==null&&letto?.attiva&&!letto.arcade&&!letto.inAttesaLettura){
       B.tuffoT=game.time;B.dueMani=letto.dueMani;
     }
-    if(B.ruolo==='parata'&&B.tuffoT==null&&pressed('shoot')) tuffa(B,B.mira,false);      // tuffo in ritardo: una mano, si prova lo stesso
+    if(B.ruolo==='parata'&&B.tuffoT==null&&(pressed('shoot')||inp.gesto)){ scegliAngolo(B); tuffa(B,B.mira,false); }      // tuffo in ritardo: una mano, si prova lo stesso
     if(!(ball.state==='flight'&&(ball.kind==='shot'||ball.kind==='rebound'))||game.time-B.lancioT>1.5) chiudi();
   }
 }
@@ -115,15 +126,24 @@ function tuffa(A,m,consentiDueMani){
   A.dueMani=tuffaPortiere(gk,[gk.x-A.s.team.dir*0.35,m.y,m.z],{dueMani:consentiDueMani}).dueMani;
 }
 function tira(A,s,m=A.mira){
-  const r=raggioAnello(s,A.tenuto), punto=puntoNellAnello(m,r), pw=clamp(s.chargeT/CARICA,0.5,1);
+  // conta il momento in cui il lancio comincia, non quello in cui il dito si alza
+  const inizio=Math.max(Math.min(A.tenuto,CARICA),A.tenuto-(inp.gesto?.durata||0)*SPEED), r=raggioAnello(s,inizio)*(1+A.sporco), punto=puntoNellAnello(m,r), pw=clamp(s.chargeT/CARICA,0.5,1);
   A.rilascio={r,mira:{...m},punto,t:game.time};
   startAct(s,'shot',0,()=>doShoot(s,pw,false,null,{mira:punto}),null,m.z);
 }
-function muoviMira(A,dt){
-  // levetta sullo schermo: l'inquadratura guarda la porta da dietro il tiratore, quindi destra = z·dir, su = più alto
-  A.mira.z+=(inp.schermoX||0)*A.s.team.dir*RA.velocita[0]*dt;
-  A.mira.y-=(inp.schermoY||0)*RA.velocita[1]*dt;
-  nellaPorta(A.mira);
+// L'inquadratura guarda la porta da dietro il tiratore: destra sullo schermo = z·dir. Frecce e levetta sinistra dicono l'angolo con la
+// direzione tenuta, che resta in mente quando si lascia; il gesto (dito, levetta destra) porta anche la sua precisione.
+function scegliAngolo(A){
+  const x=inp.schermoX||0, su=-(inp.schermoY||0), g=inp.gesto; let p=null;
+  if(g){ p=g; A.sporco=g.errore; }
+  else if(Math.hypot(x,su)>.35){ p=puntoDaGesto(x,su); A.sporco=0; }
+  if(p){ A.mira.z=p.x*A.s.team.dir; A.mira.y=p.y; nellaPorta(A.mira); }
+}
+// Il braccio del tiratore del computer dice dove va: comincia RA.leggi secondi prima del tiro e segue il bersaglio anche se cambia lato.
+function mostraIntenzione(A,dt){
+  const P=A.tiratore, v=A.vista, m=A.rilascio?.mira??P.bersaglio, prima=RA.leggi[0]+(RA.leggi[1]-RA.leggi[0])*riflessi(A.gk);
+  const u=A.s.act?1:A.s.charging?clamp((A.tenuto-(P.durata-prima))/.14,0,1):0, k=Math.min(1,dt*16);
+  v.k+=(u-v.k)*k; v.lato+=(clamp(m.z*A.s.team.dir/1.1,-1,1)-v.lato)*k; v.alto+=(clamp((m.y-.45)/.25,-1,1)-v.alto)*k;
 }
 // Il tiratore deve impartire il comando entro 7 s. Si conclude anche un
 // tocco dato all'ultimo istante, quando resta da raccogliere il pallone.
@@ -137,7 +157,7 @@ export function tempoRigoreFinale(s,tempo){
 export function aggiornaArcade(dt,{scaduto='tira'}={}){
   const A=game.arcade, s=A?.s;
   if(!A||A.fase!=='mira'||ball.holder!==s) return null;
-  if(!(A.ruolo==='parata'&&A.tuffoT!=null)) muoviMira(A,dt);      // dopo il tuffo il punto non si sposta più
+  if(A.ruolo==='parata'?A.tuffoT==null:!s.act) scegliAngolo(A);      // dopo il proprio tuffo o il proprio tiro l'angolo non cambia più
   if(A.ruolo==='tiro'){
     setCtrl(s);
     if(!s.act){
@@ -147,8 +167,12 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
         A.indizio={lato:Math.abs(A.mira.z)<RA.mezzaZ[0]?0:Math.sign(A.mira.z),alto:A.mira.y>=.47};
       }
       if(A.tuffoT==null&&A.indizio&&A.tenuto>=CARICA-A.portiere.anticipo)tuffa(A,sceltaPortiere(A.portiere,A.indizio),true);
-      if(s.charging&&inp.shoot&&A.tenuto>CARICA+RIGORE_TIRO.fermo) return 'controfallo';
-      if(s.charging&&released('shoot')){ tira(A,s); return null; }
+      if(s.charging&&inp.shoot&&(A.tenuto>CARICA+RIGORE_TIRO.fermo||inp.fermoRigore)) return 'controfallo';
+      if(s.charging&&released('shoot')){
+        // un tocco senza lancio non è un tiro: il braccio torna giù e si ricomincia
+        if(A.tenuto<TOCCO&&!inp.gesto&&comandoInUso()==='dito'){ s.charging=false; s.chargeT=0; A.tenuto=0; return null; }
+        tira(A,s); return null;
+      }
       if(scaduto==='tira'&&game.penT>7){ tira(A,s); return null; }
     }
     if(scaduto==='perso'&&tempoRigoreFinale(s,game.penT))return 'tempo';
@@ -156,8 +180,8 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
   }
   // para Ale: tuffo al tocco di TIRO; il tiratore del computer segue il suo piano
   setCtrl(A.gk);
-  if(A.tuffoT==null&&pressed('shoot')) tuffa(A,A.mira,true);
-  const P=A.tiratore;
+  if(A.tuffoT==null&&(pressed('shoot')||inp.gesto)) tuffa(A,A.mira,true);
+  const P=A.tiratore; mostraIntenzione(A,dt);
   if(!s.act){
     if(!s.charging&&game.penT>=P.attesa){ s.charging=true; s.chargeT=0; A.tenuto=0; }
     if(s.charging){

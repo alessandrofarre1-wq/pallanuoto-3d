@@ -112,13 +112,13 @@ export async function provaFrecciaStamina(pg, foto) {
       if(H.arcade.stato()?.fase!=='mira')return;
       rigore=sprite.visible;
       const mira=scene.getObjectByName('mira-sulla-porta');
-      miraRigore=mira?.visible ? mira.material.name : null;
+      miraRigore=!!mira?.visible;
     });
     return {replay,rigore,miraRigore};
   });
   assert.equal(pause.replay,false,'nel disegno del replay la freccia scompare');
   assert.equal(pause.rigore,false,'nella mira del rigore arcade la freccia scompare');
-  assert.equal(pause.miraRigore,'punto-rigore','la mira del rigore usa il punto bianco');
+  assert.equal(pause.miraRigore,false,'v1.80: nel rigore niente punto sulla porta, l’angolo lo dà il gesto');
   if(foto) await writeFile(path.join(foto,'misure.json'),JSON.stringify({misure,pause},null,2));
   console.log('✓ CAMBIA touch seleziona #'+misure[0].num+' '+misure[0].nome+', tre fasce stamina su sprite e HUD, 14 numeri sulle cuffie, freccia assente in replay/rigore.');
 }

@@ -252,6 +252,7 @@ jobs:
       - run: npm run timeout -- --no-build
       - run: npm run rigore -- --no-build
       - run: npm run rigore-arcade -- --no-build
+      - run: npm run rigore-gesto
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -131,18 +131,19 @@ async function lavora(){
               }
             }
           }else if(A?.fase==='mira'){
-            const err=[.32,.14,.06][mano], [zx,yx]=[A.mira.z,A.mira.y];
+            const err=[.32,.14,.06][mano];
             P||={z:(c()<.5?-1:1)*[.6,1.05,1.2][mano]+gauss()*err*.5,y:(c()<.5?[.35,.24,.2]:[.55,.66,.74])[mano],inizio:ora+.4+c()*.5,tieni:.9+gauss()*err*1.3,ritardo:.02+gauss()*err*.9};
             if(id!=='porta'){
-              const d=A.s.team.dir,ex=(P.z-zx)*d,ey=yx-P.y;
-              tieni('ArrowRight',ex>.06);tieni('ArrowLeft',ex<-.06);tieni('ArrowUp',ey<-.04);tieni('ArrowDown',ey>.04);
+              // v1.80: la direzione tenuta al rilascio è l'angolo della porta (il gesto del dito fa lo stesso, gesto-rigore.js)
+              const d=A.s.team.dir;tieni('ArrowRight',P.z*d>0);tieni('ArrowLeft',P.z*d<0);tieni('ArrowUp',P.y>.45);
               tieni('KeyK',ora>P.inizio&&ora<P.inizio+P.tieni);
             }else{
-              // in porta: sceglie un angolo (chi ha pratica guarda il braccio e azzecca più spesso il lato) e si tuffa intorno al rilascio
-              const vero=A.tiratore.bersaglio; P.giusto??=c()<[.5,.55,.65][mano];
-              const z=P.giusto?Math.sign(vero.z)*1.05:-Math.sign(vero.z)*1.05,d=A.s.team.dir,ex=(z-zx)*d,ey=yx-P.y;
-              tieni('ArrowRight',ex>.06);tieni('ArrowLeft',ex<-.06);tieni('ArrowUp',ey<-.04);tieni('ArrowDown',ey>.04);
-              if(A.s.charging&&P.via===undefined) P.via=ora+A.tiratore.durata+P.ritardo;
+              // in porta: prima volta e discreta tirano a indovinare intorno al rilascio; chi ha pratica legge il braccio (A.vista) in 0,3-0,5 s,
+              // sbagliando lato 15 volte su 100
+              const v=A.vista,d=A.s.team.dir; P.sbaglia??=c()<.15; P.caso??=c()<.5?-1:1; P.reazione??=.33+c()*.22;
+              if(mano===2){ if(v.k>.5&&P.via===undefined){ P.via=ora+P.reazione;P.lato=Math.abs(v.lato)<.35?0:Math.sign(v.lato)*(P.sbaglia?-1:1);P.su=v.alto>0; } }
+              else{ P.lato=P.caso;P.su=P.y>.45;if(A.s.charging&&P.via===undefined) P.via=ora+A.tiratore.durata+P.ritardo; }
+              const pronto=P.via!==undefined&&ora>P.via-.05;tieni('ArrowRight',pronto&&P.lato>0);tieni('ArrowLeft',pronto&&P.lato<0);tieni('ArrowUp',pronto&&P.lato&&P.su);
               tieni('KeyK',P.via!==undefined&&ora>P.via&&ora<P.via+.1);
             }
           }else for(const k of [...giu]) tieni(k,false);

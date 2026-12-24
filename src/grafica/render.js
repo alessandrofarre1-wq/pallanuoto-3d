@@ -9,7 +9,7 @@ import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-pa
 import { updateRig } from './pose.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
-import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, miraTiro, mirino, passMark, puntoRigore, renderer, ring, scene, shadow, updateFoam } from './scena.js';
+import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
@@ -176,17 +176,13 @@ export function render(dt,now){
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  // Sul rigore entrambe le azioni indicano con un punto la mira effettiva sulla linea di porta.
   const AR=statoArcade(), arcade=AR?.fase==='mira';
   freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
   if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
-  mirino.visible=false; mirino.material=arcade?puntoRigore:miraTiro; mirino.layers.set(arcade?1:0);
-  if(arcade){
-    if(!(AR.ruolo==='parata'&&AR.tuffo)){
-      mirino.visible=true; mirino.position.set(AR.gx,AR.mira.y,AR.mira.z);
-    }
-  } else if(ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
+  // (nel rigore dalla v1.80 nessun punto sulla porta: si tira e si para con il gesto, gesto-rigore.js)
+  mirino.visible=false;
+  if(!arcade&&ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
     const gk=teams[1-ctrl.team.idx].players[0];
     const potenza=ctrl.charging?prontezzaTiro(ctrl):(ctrl.act?.potenza||0);
     const tipo=ctrl.charging?'shot':ctrl.act?.kind||'shot',forte=game.penalty!==ctrl&&potenza>=TIRO.forteDa&&!['lob','polso','torsione','schizzo','colonnello'].includes(tipo);
@@ -219,10 +215,6 @@ export function render(dt,now){
   }
   applicaCamera(dt,arcade,AR);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);
-  if(arcade&&mirino.visible){
-    // Il disco occupa 44/64 della tela da 14 px CSS, anche al primo frame del cambio di camera.
-    mirino.scale.setScalar(28/(innerHeight*camera.projectionMatrix.elements[5]));
-  }
   renderer.info.reset();
   if(!presentaReplay(disegnaScena,now)){
     disegnaScena();
