@@ -72,7 +72,7 @@ try{
       const s=avvia(tipo,dir),{t,h,m}=s;if(tipo==='A'&&dir===1)scatta('A-1-appoggio-rilasciato');let primo=false,secondo=false,maxStep=0,prima={x:h.x,z:h.z};
       for(let n=0;n<280;n++){
         step(t,true);if(tipo==='A'&&dir===1&&n===55)scatta('A-2-taglio-e-scalata');maxStep=Math.max(maxStep,Math.hypot(h.x-prima.x,h.z-prima.z));prima={x:h.x,z:h.z};
-        if(B.holder===m)primo=true;if(B.holder===h){secondo=!!h.ricevutoInEntrata;if(tipo==='A'&&dir===1)scatta('A-3-ricezione-fisica');break;}
+        if(B.holder===m)primo=true;if(B.holder===h||h.ricevutoInEntrata){secondo=!!h.ricevutoInEntrata;if(tipo==='A'&&dir===1)scatta('A-3-ricezione-fisica');break;}      // v1.87: chi ha ricevuto può servire nello stesso passo l'altro compagno liberato
       }
       risultati[tipo+dir]={gesto:s.gesto,tipo:s.tipo,partito:s.partito,primo,secondo,profondita:(12.5*dir-h.x)*dir,z:h.z*dir,maxStep,posti:t.occupantiAttacco.slice(1).map(p=>p.i),identita:h.i,mano:h.mano};
     }

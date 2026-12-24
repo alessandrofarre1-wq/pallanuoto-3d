@@ -103,11 +103,15 @@ prova(s4b.tiro && s4b.tiro.t <= 3.5 && indietro4b.length === 0 && (s4b.tiro.da =
 // l'Ungheria recupera palla vicino alla propria porta con l'ala destra (Pos. 1) a sinistra e l'ala sinistra (Pos. 5) a destra, come dopo
 // una zona: nessuno attraversa la vasca, i posti vanno a chi è già dalla parte giusta, ali e mezzi non nuotano affiancati e nessuno
 // resta intorno a chi porta palla (decisione di Ale della v0.58)
-const tr = await pg.evaluate(() => {
+// v1.87: una scena sola passava o cadeva per il sorteggio di quella partita (un compagno entro 2,5 m c'era nel 43% degli istanti anche
+// prima: è la distanza di 2,4 m che i compagni tengono, TRANSIZIONE.separa). Si ripete otto volte con sorteggi diversi ed energia piena,
+// e il limite è sotto quella distanza: nessuno entro 2 m, in nessuna delle otto (su 24: prima due scene con un compagno addosso, ora nessuna)
+const semina = n => pg.evaluate(n => { let a = n; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }, n);
+const dopoZona = () => pg.evaluate(() => {
   const H = window.__pallanuoto, g = H.game, b = H.ball, att = H.teams[1], dif = H.teams[0], gx = 12.5 * att.dir;
   H.replay?.interrompiReplay?.(); g.state = 'play'; g.after = null; g.penalty = null; g.autoplay = true; H.fight.active = false;
   for (const t of H.teams) t.human = false;
-  for (const q of H.allPlayers) Object.assign(q, { act: null, charging: false, tackleCD: 99, colpi: [], excluded: false, uscendo: false, cut: null, fintaPronto: 0, fakeUsed: false, fakeCount: 0, shootNext: false, stunUntil: 0, vx: 0, vz: 0, freeThrow: false, pressatoUntil: 0 });
+  for (const q of H.allPlayers) Object.assign(q, { act: null, charging: false, tackleCD: 99, colpi: [], excluded: false, uscendo: false, cut: null, fintaPronto: 0, fakeUsed: false, fakeCount: 0, shootNext: false, stunUntil: 0, vx: 0, vz: 0, freeThrow: false, pressatoUntil: 0, stamina: 1 });
   const metti = (q, [d, z]) => { q.x = gx - att.dir * d; q.z = z * att.dir; };
   // posti in metri dalla porta da attaccare [d, z], z positivo = destra guardando quella porta
   const A = { 1: [17, 0.3], 2: [21, -5], 3: [21, 5], 4: [20, 2], 5: [19.5, -2.4], 6: [22.6, 0.4] };
@@ -132,21 +136,24 @@ const tr = await pg.evaluate(() => {
       const v = att.players.filter(q => !q.isGK && q !== b.holder);
       for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) out.minCoppia = Math.min(out.minCoppia, Math.hypot(v[i].x - v[j].x, v[i].z - v[j].z));
       const h = b.holder; const bd = Math.abs(gx - b.x);
-      if (h && h.team === att && bd > 12) { out.campioni++; if (v.some(q => Math.hypot(q.x - h.x, q.z - h.z) < 2.5)) out.intorno++; }
+      if (h && h.team === att && bd > 12) { out.campioni++; if (v.some(q => Math.hypot(q.x - h.x, q.z - h.z) < 2)) out.intorno++; }
     }
   }
   for (const q of att.players) if (!q.isGK && Math.sign(z0[q.i]) !== 0 && Math.abs(z0[q.i]) > 3 && Math.sign(zDi(q)) !== Math.sign(z0[q.i])) out.attraversa.push(q.i);
   out.minCoppia = +out.minCoppia.toFixed(2);
   return out;
 });
+const giri = []; for (let n = 0; n < 8; n++) { await semina(1000 + n * 77); giri.push(await dopoZona()); }
+const tr = giri.find(g => !g.contro || g.attraversa.length) || giri.reduce((a, g) => g.minCoppia < a.minCoppia ? g : a);      // la peggiore delle otto
 prova(tr.contro && tr.attraversa.length === 0, `ripartenza dopo una zona: nessuno attraversa la vasca (${tr.attraversa.length ? 'attraversano gli atleti ' + tr.attraversa.join(', ') : 'ognuno resta dalla sua parte'}; posti dopo 0,5 s ${JSON.stringify(tr.posti)})`);
-prova(tr.minCoppia > 1.6, `in viaggio nessuna coppia di compagni affiancata (distanza minima tra due compagni senza palla dopo 1,5 s: ${tr.minCoppia} m)`);
-prova(tr.campioni > 0 && tr.intorno / tr.campioni < 0.2, `nessuno resta intorno a chi porta palla (un compagno entro 2,5 m in ${tr.intorno} istanti su ${tr.campioni})`);
+prova(tr.minCoppia > 1.6, `in viaggio nessuna coppia di compagni affiancata (distanza minima tra due compagni senza palla dopo 1,5 s, in otto ripartenze: ${tr.minCoppia} m)`);
+const visti = giri.filter(g => g.campioni);
+prova(visti.length >= 6 && visti.every(g => g.intorno / g.campioni < 0.2), `nessuno resta intorno a chi porta palla (un compagno entro 2 m in ${giri.map(g => g.intorno + ' su ' + g.campioni).join(', ')} istanti)`);
 
 // 6. v1.14 (K): ripartenza dell'Ungheria dalla propria metà; posti in metri dalla porta da attaccare [d, z], z positivo = destra
 // guardando quella porta. Si registra ogni 0,25 s la posizione di chi occupa ogni posto (numeri di schemi.js: 1 ala destra, 2 mezzo
 // destro, 4 mezzo sinistro, 5 ala sinistra, 6 centroboa, 3 punto).
-const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloGrave = null) => pg.evaluate(([A, D, palla, esce, secondi, finoAllaFine, falloGrave]) => {
+const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloGrave = null, difesaFerma = false) => pg.evaluate(([A, D, palla, esce, secondi, finoAllaFine, falloGrave, difesaFerma]) => {
   const H = window.__pallanuoto, g = H.game, b = H.ball, att = H.teams[1], dif = H.teams[0], gx = 12.5 * att.dir;
   H.replay?.interrompiReplay?.(); g.state = 'play'; g.after = null; g.penalty = null; g.autoplay = true; H.fight.active = false;
   for (const t of H.teams) { t.human = false; t.cambio = null; t.coda = []; t.prossimoControllo = g.time + 99; }
@@ -155,13 +162,14 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloG
   for (const q of att.players) if (!q.isGK) metti(q, A[q.i]);
   for (const q of dif.players) if (!q.isGK) metti(q, D[q.i]);
   att.players[0].x = -gx + att.dir * 0.7; att.players[0].z = 0; dif.players[0].x = gx - att.dir * 0.7; dif.players[0].z = 0;
+  if (difesaFerma) for (const q of dif.players) if (!q.isGK) q.stunUntil = g.time + 99;
   att.occupantiAttacco = null;
   const recupera = att.players[palla]; Object.assign(b, { x: recupera.x, y: .15, z: recupera.z });
   g.possTeam = dif; H.regole.giveBall(recupera);
   if (esce) att.players[esce].uscendo = true;      // cambio volante appena cominciato: va alla zona dei cambi
   const NUM = [null, 6, 1, 5, 2, 4, 3], num = q => NUM[att.occupantiAttacco?.indexOf(q)] ?? 0;
   const primoEvento = H.cronaca.registro.length;
-  const out = { contro: !!att.contro, sup0: H.prova.inSuperiorita(att), campioni: [], primo: null }, c0 = att.contro;
+  const out = { contro: !!att.contro, sup0: H.prova.inSuperiorita(att), campioni: [], primo: null, liberi: 0, inAnticipo: 0, aspetta: 0, scatta: 0 }, c0 = att.contro; let pressato = -99, chi = null, daK = 0, daD = 0;
   const tg = q => H.prova.attackTarget(q), posto = q => { const t = tg(q); return t?.posto ? { d: Math.abs(gx - t.posto.x), z: t.posto.z * att.dir } : null; };
   for (const q of att.players) tg(q);      // il primo calcolo assegna i posti del recupero (contropiede → assegnaPostiRipartenza)
   out.primo = Object.fromEntries(att.players.filter(q => !q.isGK).map(q => [num(q), { posto: posto(q), sprint: !!tg(q)?.sprint, palla: q === b.holder }]));
@@ -172,7 +180,16 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloG
       const h = b.holder, vicino = dif.players.filter(q => !q.isGK).sort((x, y) => Math.hypot(x.x - h.x, x.z - h.z) - Math.hypot(y.x - h.x, y.z - h.z))[0];
       H.regole.exclude(vicino, h, 'trattiene'); falloGrave = null;
     }
-    if (b.holder && b.holder.team !== att) break;
+    if (b.holder && b.holder.team !== att || g.penalty) break;      // il rigore chiude la ripartenza: tutti fuori dall'area e uno ai 5 metri
+    // con un difensore entro TRANSIZIONE.inseguito m chi porta palla non aspetta nessuno (glielo ruberebbe): qui si contano gli istanti in cui
+    // un esterno libero da mezzo secondo ci è entrato a nuoto con la prima linea ancora indietro (se la riceve già lì, scaricata dal centroboa,
+    // è al suo posto e va bene)
+    { const h = b.holder; if (h && dif.players.some(q => !q.isGK && !q.excluded && Math.hypot(q.x - h.x, q.z - h.z) < 2)) pressato = k;
+      if (h !== chi) { chi = h; daK = k; daD = Math.abs(gx - b.x); }
+      if (h && att.contro && [2, 3, 4].includes(num(h)) && k - pressato > 30 && k - daK > 30 && !H.prova.inSuperiorita(att)) { out.liberi++;
+        if (daD >= 7 && Math.abs(gx - b.x) < 7 && att.players.some(q => !q.isGK && [1, 5, 6].includes(num(q)) && Math.abs(gx - q.x) > 3.5)) out.inAnticipo++;
+        const ultimo = Math.max(...att.players.filter(q => !q.isGK && [1, 5, 6].includes(num(q))).map(q => Math.abs(gx - q.x)));      // il più indietro della prima linea
+        if (ultimo > 4 && Math.abs(gx - b.x) - ultimo < 4) { out.aspetta++; if (h.sprinting) out.scatta++; } } }
     if (k % 15 === 14) out.campioni.push({ t: (k + 1) / 60, contro: !!att.contro, palla: Math.abs(gx - b.x), tiro: b.state === 'flight' && b.kind !== 'pass',
       q: att.players.filter(q => !q.isGK).map(q => ({ i: q.i, n: num(q), d: Math.abs(gx - q.x), z: q.z * att.dir, palla: q === b.holder, esce: !!q.uscendo })) });
     if (finoAllaFine && !att.contro && out.campioni.length && !out.campioni[out.campioni.length - 1].contro) break;
@@ -182,7 +199,7 @@ const ripartenza = (A, D, palla, esce, secondi = 4, finoAllaFine = false, falloG
   out.possessoMantenuto = g.possTeam === att;
   out.espulsioni = H.cronaca.registro.slice(primoEvento).filter(e => e.tipo === 'espulsione');
   return out;
-}, [A, D, palla, esce, secondi, finoAllaFine, falloGrave]);
+}, [A, D, palla, esce, secondi, finoAllaFine, falloGrave, difesaFerma]);
 { // 6a. ala destra (Pos. 1) e mezzo destro (Pos. 2) recuperano nella stessa corsia, a 0,4 m di lato: in 2,5 s l'ala va larga
   const r = await ripartenza({ 1: [16, -1], 2: [19.5, 3.0], 3: [19, -4.5], 4: [21, 3.4], 5: [21.5, -2.5], 6: [22, 0.5] },
     { 1: [15, -0.6], 2: [18.5, 4.2], 3: [18, -4], 4: [19.6, 2.2], 5: [20.5, -2], 6: [21, 0] }, 5, null);
@@ -223,27 +240,28 @@ const ripartenzaSeiPari = (falloGrave = null) => ripartenza({ 1: [17, 0.5], 2: [
   prova(!!vicino && vicino.t <= 5, `ripartenza con superiorità: la palla arriva in porta (dentro i 6 m o tiro) in ${vicino ? vicino.t.toFixed(2) + ' s' : 'più di 6 s'}`);
 }
 
-// 6c. Partita indipendente, con tutte le normali decisioni di gioco e arbitro:
-// la ripartenza resta in parità fino alla conclusione. Lo stesso seme parte da zero. v1.74: se in quella partita l'arbitro espelle qualcuno
-// o la palla si perde, la scena non è più a uomini pari e si passa al seme dopo (al massimo quattro): i posti si giudicano solo in parità
+// 6c. Con tutte le normali decisioni di gioco e arbitro, la ripartenza resta in parità fino alla conclusione. v1.87: non più una partita sola
+// (passava o cadeva per il sorteggio) ma otto; valgono quelle rimaste sei contro sei con la palla sempre a chi riparte (v1.74), almeno tre.
+// La regola della palla che aspetta è quella intera: chi viene da 2, 3 o 4 entra nei 7 m solo con la prima linea già ai 2 metri, salvo un
+// difensore entro 2 m da lui (TRANSIZIONE.inseguito). I posti alla fine si giudicano quando la squadra ha finito di schierarsi: se prima si
+// tira o si segna la transizione non è finita
 {
-  let r;
-  for (let seme = 11; seme < 15; seme++) {
-    await pg.evaluate(v => sessionStorage.setItem('seme', v), seme); await iniziaPartita(); r = await ripartenzaSeiPari();
-    if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) break;
-  }
-  // chi viene dal perimetro (2, 3, 4) porta la palla dentro i 7 m solo con la prima linea già ai 2 metri (la palla lanciata a un'ala
-  // libera può arrivarci prima: è un vantaggio)
-  const perimetro = r.campioni.filter(c => c.palla < 7 && c.q.some(q => q.palla && [2, 3, 4].includes(q.n)));
-  const a7 = perimetro.find(c => [1, 5, 6].some(n => c.q.find(q => q.n === n)?.d > 3.5)) || perimetro[0], fine = r.campioni.find(c => !c.contro);
-  const prima = a7 && [1, 5, 6].map(n => a7.q.find(q => q.n === n)).filter(Boolean);
-  const dentro = r.campioni.find(c => c.palla < 7 && c.q.some(q => q.palla)), aPrima = dentro?.q.find(q => q.palla && [1, 5, 6].includes(q.n));
-  const fuori = fine ? fine.q.filter(q => !q.esce && !IN_POSTO[q.n]?.(q.d)).map(q => `${q.n} a ${q.d.toFixed(1)} m`) : ['nessun campione'];
-  const senza = Object.entries(r.primo).filter(([, v]) => !v.palla), posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
-  prova(r.contro && !r.sup0 && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
-    `ripartenza senza superiorità: i posti d'arrivo sono quelli indicati da Ale (${posti})`);
-  prova(prima ? prima.length === 3 && prima.every(q => q.d <= 3.5) : !!aPrima, `ripartenza senza superiorità: quando il perimetro porta la palla dentro i 7 m la prima linea è già ai 2 metri (${prima ? `a ${a7.t.toFixed(2)} s: ` + prima.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ') : aPrima ? `la palla ci è arrivata con un passaggio a ${aPrima.n}, libero ai ${aPrima.d.toFixed(1)} m` : 'la palla non è mai arrivata dentro i 7 m'})`);
-  prova(fine && r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0 && fuori.length === 0, `ripartenza senza superiorità: alla fine della transizione (${fine?.t.toFixed(2)} s, ${r.fineMotivo}) ognuno è al suo posto (${fuori.length ? 'fuori posto: ' + fuori.join(', ') : fine.q.map(q => `${q.n} a ${q.d.toFixed(1)} m`).join(', ')})`);
+  const buone = [];
+  for (let n = 0; n < 8; n++) { await semina(5000 + n * 131); const r = await ripartenzaSeiPari(); if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) buone.push(r); }
+  const r = buone[0], senza = r ? Object.entries(r.primo).filter(([, v]) => !v.palla) : [], posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
+  prova(buone.length >= 3 && buone.every(r => r.contro && !r.sup0) && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
+    `ripartenza senza superiorità (${buone.length} su 8 rimaste in parità): i posti d'arrivo sono quelli indicati da Ale (${posti})`);
+  // l'esterno con la palla è libero (la difesa, ferma, è tutta davanti alla sua porta) e la prima linea gli nuota poco più avanti: senza
+  // aspettarla entrerebbe nei 7 m insieme a lei
+  const attese = [];
+  for (let n = 0; n < 4; n++) { await semina(9000 + n * 57); attese.push(await ripartenza({ 1: [14, 0.3], 2: [13.5, 5.5], 3: [13.5, -5.5], 4: [14.8, 2.8], 5: [16, -3], 6: [17, 0] },
+    { 1: [3, 0], 2: [3.5, 3], 3: [3.5, -3], 4: [4.5, 1.5], 5: [4.5, -1.5], 6: [5, 0] }, 4, null, 8, true, null, true)); }
+  prova(attese.reduce((a, r) => a + r.liberi, 0) >= 120 && [...buone, ...attese].every(r => r.inAnticipo === 0), `ripartenza senza superiorità: un esterno libero non nuota con la palla dentro i 7 m prima che la prima linea sia ai 2 metri (nelle partite ${buone.map(r => r.inAnticipo + ' istanti su ' + r.liberi).join(', ')}; con la difesa lontana ${attese.map(r => r.inAnticipo + ' su ' + r.liberi).join(', ')})`);
+  const tot = c => attese.reduce((a, r) => a + r[c], 0);
+  prova(tot('aspetta') >= 120 && tot('scatta') === 0, `ripartenza senza superiorità: finché la prima linea non è arrivata l'esterno libero non scatta con la palla (${tot('scatta')} istanti di scatto su ${tot('aspetta')})`);
+  const schierate = buone.filter(r => r.fineMotivo === 'schierata').map(r => r.campioni.find(c => !c.contro)).filter(Boolean);
+  const fuori = schierate.flatMap(c => c.q.filter(q => !q.esce && !IN_POSTO[q.n]?.(q.d)).map(q => `${q.n} a ${q.d.toFixed(1)} m`));
+  prova(schierate.length >= 2 && !fuori.length, `ripartenza senza superiorità: alla fine della transizione ognuno è al suo posto (${schierate.length} squadre schierate, dopo ${schierate.map(c => c.t.toFixed(1)).join(', ')} s${fuori.length ? '; fuori posto: ' + fuori.join(', ') : ''})`);
 }
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.join(' | ') : ''}`);
 await browser.close(); await new Promise(r => server.httpServer.close(r));
