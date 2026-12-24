@@ -1337,7 +1337,7 @@ export function chiLasciare(dif){
 }
 export function passaAZona(t,quale,annuncia){
   t.defPlay=quale; aggiornaZona(t,riferimentoPalla(other(t)),pericoloTiro); t.lasciato=chiLasciare(t);
-  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona a M':t.zona?`zona ${t.zona.n}`:'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
+  if(annuncia&&t.lasciato) notifica('avviso',`${t.short}: ${quale===3?'zona M':t.zona?`zona ${t.zona.n}`:'zona'}`,{dettaglio:`si lascia tirare il #${t.lasciato.num} (pos. ${numeroPosizione(postoAttacco(t.lasciato))})`,durata:1.6});
 }
 // Quanto il computer vuole la zona a M (v1.62, manuale mandato da Ale il 23/12: «quando chi marca il centroboa non è un difensore di ruolo,
 // oppure se è già gravato di due falli, oppure quando si preferisce il rischio di subire un tiro alla possibilità di subire

@@ -18,6 +18,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./pwa/waterpolo7-apple-180.png">
 <link rel="stylesheet" href="./src/stile.css">
+<link rel="stylesheet" href="./src/menu-regole.css">
 </head>
 <body>
 <!-- tabellone: un pezzo unico. Squadre ai lati (sigla, cuffia, segno «tu» sulla propria), punteggio al centro, tempo e
@@ -33,7 +34,7 @@
 <div id="espulsioni" aria-label="Espulsioni in corso"><div class="esp" id="espA"></div><div class="esp" id="espB"></div></div>
 <div id="tac"></div>
 <div id="chiamateAttacco" role="group" aria-label="Chiama uno schema di attacco" hidden></div>
-<button type="button" id="emergenzaBoa" hidden><small>Centroboa davanti</small><b>Zona a M</b><kbd>Q</kbd></button>
+<button type="button" id="emergenzaBoa" hidden><small>Centroboa davanti</small><b>Zona M</b><kbd>Q</kbd></button>
 <!-- notifica degli eventi: sotto il tabellone, mai al centro del campo -->
 <div id="cronaca" class="cr"></div>
 <div id="qte" aria-live="assertive"></div>
@@ -80,12 +81,12 @@
       <h1 class="home-titolo">CONQUISTA<br> LA COPPA.</h1>
       <div id="continuaTornei" aria-label="Tornei salvati"></div>
       <div class="modalita-home">
-        <button type="button" class="m-cta" data-va="squadre"><span class="m-play"></span><span><b>Partita singola</b><small>Una sfida, quattro tempi</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-allenamento" data-va="allenamento"><span class="modo-num">★</span><span><b>Training center</b><small>Sedici sfide, tre stelle l’una</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-torneo" data-competizione="mondiali"><span class="modo-num">01</span><span><b>Mondiali</b><small>Scegli fra 24 nazionali</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-torneo" data-competizione="europei"><span class="modo-num">02</span><span><b>Europei</b><small>Due fasi a gironi · un solo titolo</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-torneo" data-va="carriera"><span class="modo-num">03</span><span><b>Carriera</b><small>Crea il tuo atleta e fallo crescere</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-torneo" data-va="club"><span class="modo-num">04</span><span><b>Club</b><small>Serie A1 e Champions League</small></span><i>›</i></button>
+        <button type="button" class="m-cta" data-va="squadre"><span class="m-play"></span><span><b>Partita singola</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-allenamento" data-va="allenamento"><span class="modo-num">★</span><span><b>Training center</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-competizione="mondiali"><span class="modo-num">01</span><span><b>Mondiali</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-competizione="europei"><span class="modo-num">02</span><span><b>Europei</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-va="carriera"><span class="modo-num">03</span><span><b>Carriera</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-va="club"><span class="modo-num">04</span><span><b>Club</b><small>Serie A1 e Champions</small></span><i>›</i></button>
       </div>
       <nav class="home-link" aria-label="Altre sezioni"><button type="button" data-va="bacheca">Bacheca <span id="numeroTrofei">0</span></button><button type="button" data-va="comandi">Comandi</button><button type="button" data-va="info">Informazioni</button></nav>
     </div>
@@ -94,24 +95,20 @@
   <section class="vista" id="vNazionale">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2 id="nazionaleTitolo">Scegli la nazionale</h2></header>
     <div class="contenuto-torneo">
-      <p class="soprattitolo" id="nazionaleSopra">UNA NAZIONALE. TUTTO IL TORNEO.</p><h1 class="titolo-sezione">I TUOI COLORI.</h1>
-      <p class="testo-tenue" id="formulaTorneo"></p>
       <div id="slotEsistente"></div>
       <div id="nazionaliTorneo" class="nazionali-torneo" aria-label="Nazionali partecipanti"></div>
-      <p class="nota-torneo" id="nazionaleScelta" aria-live="polite"></p>
-      <button type="button" class="m-cta corta" id="sorteggiaTorneo"><span><b>Sorteggia i gironi</b><small>Le scelte e il sorteggio saranno salvati</small></span><i>›</i></button>
+      <details class="tn-formula"><summary>Come funziona</summary><p id="formulaTorneo"></p></details>
     </div>
+    <div class="m-fondo"><button type="button" class="m-cta corta" id="sorteggiaTorneo"><span><b>Sorteggia i gironi</b></span><i>›</i></button></div>
   </section>
 
   <section class="vista" id="vClub">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Club</h2></header>
     <div class="contenuto-torneo">
-      <p class="soprattitolo">STAGIONE 2026-27</p><h1 class="titolo-sezione">SCEGLI LA COMPETIZIONE.</h1>
       <div class="modalita-home club-scelta">
-        <button type="button" class="m-voce modo-torneo" data-competizione="a1"><span class="modo-num">A1</span><span><b>Serie A1</b><small>14 club · stagione regolare e play-off scudetto</small></span><i>›</i></button>
-        <button type="button" class="m-voce modo-torneo" data-competizione="champions"><span class="modo-num">CL</span><span><b>Champions League</b><small>16 club · gironi, quarti a gironi, Final Four</small></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-competizione="a1"><span class="modo-num">A1</span><span><b>Serie A1</b></span><i>›</i></button>
+        <button type="button" class="m-voce modo-torneo" data-competizione="champions"><span class="modo-num">CL</span><span><b>Champions League</b></span><i>›</i></button>
       </div>
-      <p class="nota-torneo">Rose dalle pagine Wikipedia dei club. Chi gioca in nazionale porta le sue statistiche; per gli altri sono stimate dal livello del club.</p>
     </div>
   </section>
 
@@ -125,7 +122,7 @@
     <div class="contenuto-torneo">
       <div class="torneo-intestazione"><div><p class="soprattitolo" id="torneoFase"></p><h1 class="titolo-sezione" id="torneoNazionale"></h1></div><div id="torneoCoppa" aria-hidden="true"></div></div>
       <div class="torneo-prossima" id="torneoProssima"></div>
-      <div class="torneo-azioni"><button type="button" class="m-cta corta" id="torneoGioca"><span class="m-play"></span><span><b>Gioca la prossima</b></span><i>›</i></button><button type="button" class="strategia-accesso" id="btStrategieTorneo"><span class="strategia-icona" aria-hidden="true">⌘</span><span><b>Strategie</b><small id="schemaTorneo">Prepara il piano partita</small></span><i aria-hidden="true">›</i></button><button type="button" class="strategia-accesso uomo-accesso" id="btUomoTorneo"><span class="strategia-icona" aria-hidden="true">6c5</span><span><b>Uomo in più</b><small id="uomoRiepTorneo">I tuoi 3 schemi</small></span><i aria-hidden="true">›</i></button><button type="button" class="azione-secondaria" id="simulaBronzo" hidden>Simula la finale per il bronzo</button></div>
+      <div class="torneo-azioni"><button type="button" class="m-cta corta" id="torneoGioca"><span class="m-play"></span><span><b>Gioca la prossima</b></span><i>›</i></button><button type="button" class="m-voce" id="btStrategieTorneo"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16.5l3.5-4 3 2L17 9M14 8.5h3.2v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tattica</b></span><i>›</i></button><button type="button" class="azione-secondaria" id="simulaBronzo" hidden>Simula la finale per il bronzo</button></div>
       <p class="nota-torneo" id="torneoNota" aria-live="polite"></p>
       <div class="torneo-convocati" id="torneoConvocati"></div>
       <div class="torneo-percorso" id="torneoPercorso"></div>
@@ -146,7 +143,7 @@
 
   <section class="vista" id="vBacheca">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>La tua bacheca</h2></header>
-    <div class="contenuto-torneo"><div class="seg sezioni-bacheca" id="sezioniBacheca" role="tablist" aria-label="Sezioni della bacheca"><button type="button" role="tab" data-bacheca="trofei">Trofei</button><button type="button" role="tab" data-bacheca="record">Record</button></div><p class="soprattitolo" id="bachecaSopra">OGNI PERCORSO RESTA.</p><h1 class="titolo-sezione" id="bachecaTitolo">IL TUO PALMARÈS.</h1><div id="bachecaTrofei" class="bacheca-trofei"></div><div id="bachecaRecord" hidden></div></div>
+    <div class="contenuto-torneo"><div class="seg sezioni-bacheca" id="sezioniBacheca" role="tablist" aria-label="Sezioni della bacheca"><button type="button" role="tab" data-bacheca="trofei">Trofei</button><button type="button" role="tab" data-bacheca="record">Record</button></div><div id="bachecaTrofei" class="bacheca-trofei"></div><div id="bachecaRecord" hidden></div></div>
   </section>
 
   <!-- PASSO 1: SQUADRE -->
@@ -163,130 +160,77 @@
     <div class="elenco-sq" id="elencoSq" aria-label="Squadre della sezione"></div>
     </div>
     <div class="confronto" id="confronto"></div>
-    <details id="rosaBox"><summary>Formazione: i 14 della partita e tutti i disponibili</summary><div id="rosa"></div></details>
-    <div class="m-fondo con-strategie"><button type="button" class="strategia-accesso" id="btStrategieSquadre"><span class="strategia-icona" aria-hidden="true">⌘</span><span><b>Strategie</b><small id="schemaSquadre">Prepara il piano partita</small></span><i aria-hidden="true">›</i></button><button type="button" class="strategia-accesso uomo-accesso" id="btUomoSquadre"><span class="strategia-icona" aria-hidden="true">6c5</span><span><b>Uomo in più</b><small id="uomoRiepSquadre">I tuoi 3 schemi</small></span><i aria-hidden="true">›</i></button><button type="button" class="m-cta corta" data-va="impostazioni"><span><b>Continua</b></span><i>›</i></button></div>
+    <details id="rosaBox"><summary>Formazione</summary><div id="rosa"></div></details>
+    <div class="m-fondo con-strategie"><button type="button" class="m-voce" id="btStrategieSquadre"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16.5l3.5-4 3 2L17 9M14 8.5h3.2v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tattica</b></span><i>›</i></button><button type="button" class="m-cta corta" data-va="impostazioni"><span><b>Continua</b></span><i>›</i></button></div>
   </section>
 
   <!-- PASSO 2: IMPOSTAZIONI DELLA PARTITA (facoltative) -->
   <section class="vista" id="vImpostazioni">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Impostazioni partita</h2></header>
     <ol class="passi"><li class="fatto"><i>✓</i><span>Squadre</span></li><li class="on"><i>2</i><span>Impostazioni</span></li><li class=""><i>3</i><span>Gioca</span></li></ol>
-    <div class="imp"><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4l2.6 1.6M9.5 3h5M12 3v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><label for="selLen">Durata tempo</label><span class="tendina"><select id="selLen"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="480">8 min</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="13" width="3.6" height="7" rx="1" fill="currentColor"/><rect x="10.2" y="9" width="3.6" height="11" rx="1" fill="currentColor"/><rect x="16.4" y="4" width="3.6" height="16" rx="1" fill="currentColor"/></svg></span><label for="selDiff">Difficoltà IA</label><span class="tendina"><select id="selDiff"><option value="0">Facile</option><option value="1" selected>Normale</option><option value="2">Difficile</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><path d="M2.5 11.5a6.5 6.5 0 0 0 13 1.2h5.3V8.3H9.3A6.5 6.5 0 0 0 2.5 11.5z" fill="currentColor"/><circle cx="9" cy="12" r="2.2" fill="#0b2a55"/></svg></span><label for="selArb">Arbitro</label><span class="tendina"><select id="selArb"><option value="0.65">Permissivo</option><option value="1" selected>Normale</option><option value="1.4">Fiscale</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 9v6M19 9v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 18c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0 3.2-1.2 4.8 0 3.2 1.2 4.6 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><label for="selPiscina">Piscina<small id="notaPiscina"></small></label><span class="tendina"><select id="selPiscina"><option value="mare" selected>Sul mare</option><option value="sera">Di sera</option><option value="palazzetto">Palazzetto</option><option value="arena">Grande arena</option><option value="stadio">Stadio del nuoto</option><option value="storica">Piscina storica</option></select></span></div></div>
-    <div class="m-fondo con-strategie"><button type="button" class="strategia-accesso" id="btStrategieImpostazioni"><span class="strategia-icona" aria-hidden="true">⌘</span><span><b>Strategie</b><small id="schemaImpostazioni">Prepara il piano partita</small></span><i aria-hidden="true">›</i></button><button type="button" class="strategia-accesso uomo-accesso" id="btUomoImpostazioni"><span class="strategia-icona" aria-hidden="true">6c5</span><span><b>Uomo in più</b><small id="uomoRiepImpostazioni">I tuoi 3 schemi</small></span><i aria-hidden="true">›</i></button><button type="button" class="m-cta corta" id="goBtn"><span class="m-play"></span><span><b>Gioca</b></span></button></div>
+    <div class="imp"><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4l2.6 1.6M9.5 3h5M12 3v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><label for="selLen">Durata di ogni tempo</label><span class="tendina"><select id="selLen"><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="480">8 min</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><rect x="4" y="13" width="3.6" height="7" rx="1" fill="currentColor"/><rect x="10.2" y="9" width="3.6" height="11" rx="1" fill="currentColor"/><rect x="16.4" y="4" width="3.6" height="16" rx="1" fill="currentColor"/></svg></span><label for="selDiff">Difficoltà</label><span class="tendina"><select id="selDiff"><option value="0">Facile</option><option value="1" selected>Normale</option><option value="2">Difficile</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><path d="M2.5 11.5a6.5 6.5 0 0 0 13 1.2h5.3V8.3H9.3A6.5 6.5 0 0 0 2.5 11.5z" fill="currentColor"/><circle cx="9" cy="12" r="2.2" fill="#0b2a55"/></svg></span><label for="selArb">Arbitro</label><span class="tendina"><select id="selArb"><option value="0.65">Permissivo</option><option value="1" selected>Normale</option><option value="1.4">Fiscale</option></select></span></div><div class="riga"><span class="ri"><svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 9v6M19 9v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 18c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0 3.2-1.2 4.8 0 3.2 1.2 4.6 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><label for="selPiscina">Piscina<small id="notaPiscina"></small></label><span class="tendina"><select id="selPiscina"><option value="mare" selected>Sul mare</option><option value="sera">Di sera</option><option value="palazzetto">Palazzetto</option><option value="arena">Grande arena</option><option value="stadio">Stadio del nuoto</option><option value="storica">Piscina storica</option></select></span></div></div>
+    <div class="m-fondo con-strategie"><button type="button" class="m-voce" id="btStrategieImpostazioni"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16.5l3.5-4 3 2L17 9M14 8.5h3.2v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tattica</b></span><i>›</i></button><button type="button" class="m-cta corta" id="goBtn"><span class="m-play"></span><span><b>Gioca</b></span></button></div>
   </section>
 
-  <!-- STRATEGIE: i posti modificati qui vengono usati dai compagni in partita. -->
+  <!-- TATTICA PRIMA DELLA GARA (v1.81): la stessa scheda della pausa (tattica-vista.js); la lavagna per spostare i giocatori sta sotto, chiusa. -->
   <section class="vista" id="vStrategie" aria-labelledby="strategieTitolo">
-    <header class="m-testa schema-testa"><button type="button" class="m-icona" id="schemaIndietro" aria-label="Annulla e torna indietro">‹</button><div><p class="soprattitolo">PREPARAZIONE PARTITA</p><h2 id="strategieTitolo">Strategie</h2></div><button type="button" class="m-cta schema-salva" id="schemaSalva"><span><b>Salva e torna</b></span><span aria-hidden="true">✓</span></button></header>
-    <div class="schema-editor">
-      <div class="schema-barra">
-        <label class="schema-campo schema-preset">Piano di partenza<select id="schemaPreset" aria-describedby="schemaDescrizione"></select></label>
-        <label class="schema-campo schema-nome">Nome della strategia<input id="schemaNome" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
-        <button type="button" class="azione-secondaria" id="schemaNuova">＋ Nuova</button><button type="button" class="azione-secondaria" id="schemaRipristina" title="Ripristina la strategia salvata">Ripristina</button><button type="button" class="azione-secondaria" id="btUomoStrategie">6c5 · Schemi uomo in più ›</button>
-      </div>
-      <div class="schema-riga-nota"><p id="schemaDescrizione"></p><span id="schemaStato"></span></div>
+    <header class="m-testa"><button type="button" class="m-icona" id="schemaIndietro" aria-label="Indietro">‹</button><h2 id="strategieTitolo">Tattica</h2></header>
+    <div class="tp-contenuto">
       <p id="schemaMessaggio" class="schema-messaggio" role="status" aria-live="polite" hidden></p>
-      <div class="schema-griglia">
-        <section class="schema-lavagna">
-          <div class="schema-lavagna-testa"><div class="schema-fasi" role="tablist" aria-label="Situazione di attacco"><button type="button" role="tab" id="schemaParita" aria-controls="schemaPannello" aria-selected="true" data-fase-schema="attacco">Parità <small>6 c 6</small></button><button type="button" role="tab" id="schemaSuperiorita" aria-controls="schemaPannello" aria-selected="false" data-fase-schema="superiorita">Superiorità <small>6 c 5</small></button></div><span class="schema-porta-label">PORTA AVVERSARIA ↑</span></div>
-          <div id="schemaPannello" role="tabpanel" aria-labelledby="schemaParita"><svg id="schemaPiscina" viewBox="0 0 600 350" aria-label="Lavagna tattica: seleziona e trascina uno dei sei posti" role="group"></svg></div>
-          <p class="schema-aiuto-lavagna">Porta avversaria in alto. Pos. = posizione, # = calotta.</p>
-        </section>
-        <section class="schema-posizione" aria-labelledby="schemaPosizioneTitolo">
-          <p class="soprattitolo" id="schemaFaseCorrente">PARITÀ · 6 CONTRO 6</p><h3 id="schemaPosizioneTitolo">Scegli il tuo spazio.</h3>
-          <label class="schema-campo">Posto tattico<select id="schemaGiocatore"></select></label>
-          <div class="schema-coordinate"><label class="schema-campo">Dalla porta <span>(metri)</span><input type="number" id="schemaDistanza" min="1" max="10" step="0.1" inputmode="decimal" aria-describedby="schemaVincoli"></label><label class="schema-campo">Lato <span>(metri)</span><input type="number" id="schemaLarghezza" min="-8.8" max="8.8" step="0.1" inputmode="decimal" aria-describedby="schemaVincoli"></label></div>
-          <p id="schemaVincoli" class="schema-spiegazione">Lato: − sinistra, + destra.</p>
-          <div class="schema-ruolo-compito"><span id="schemaRuoloNumero">Pos. 6</span><p id="schemaRuoloCompito"></p></div>
-        </section>
-        <section class="schema-compiti" aria-labelledby="schemaCompitiTitolo"><p class="soprattitolo">ATTACCO</p><h3 id="schemaCompitiTitolo">Entrata e copertura</h3><label class="schema-campo">Chi entra senza palla<select id="schemaEntrata"></select></label><p id="schemaCompiti" class="schema-spiegazione"></p><label class="schema-campo schema-circolazione">Circolazione della palla<select id="schemaPassaggi"><option value="vicini">Appoggi vicini</option><option value="equilibrati">Equilibrata</option><option value="rapidi">Cambi di lato rapidi</option></select></label><p class="schema-spiegazione" id="schemaPassaggiNota"></p></section>
-        <section class="schema-difesa" aria-labelledby="schemaDifesaTitolo"><p class="soprattitolo">DIFESA</p><h3 id="schemaDifesaTitolo">Proteggi il centro.</h3><label class="schema-campo">Sistema difensivo<select id="schemaDifesa"></select></label><p class="schema-spiegazione" id="schemaDifesaNota"></p><label class="schema-campo" id="schemaZonaCampo">Chi torna verso il centroboa<select id="schemaZona"><option value="0">La sceglie il gioco</option><option value="1">Zona 1 · tornano 1, 2 e 3</option><option value="2">Zona 2 · torna solo il 2</option><option value="3">Zona 3 · tornano 2, 3 e 4</option><option value="4">Zona 4 · tornano 3 e 4</option></select></label><label class="schema-campo">Se il centroboa passa davanti<select id="schemaEmergenza"><option value="3">Zona a M</option><option value="1">Rientro</option></select></label><p class="schema-spiegazione" id="schemaEmergenzaNota"></p><fieldset class="schema-aiuti"><legend>Chi può aiutare sul boa</legend><div id="schemaAiuti"></div></fieldset><p class="schema-spiegazione">Nella zona chi torna lo decide il tipo di zona. Nelle altre difese aiuta un solo compagno alla volta, poi torna sul suo uomo.</p></section>
-      </div>
-      <p class="schema-persistenza">Vale dalla prossima partita, anche nei tornei.</p>
+      <div id="tatticaPrima"></div>
+      <section class="tp-modifica" id="schemaModifica" aria-labelledby="schemaModificaTitolo" hidden>
+        <h3 id="schemaModificaTitolo"></h3>
+        <div class="schema-editor">
+          <div class="schema-griglia">
+            <div class="schema-lavagna">
+              <div class="seg" role="tablist" aria-label="Situazione di attacco"><button type="button" role="tab" id="schemaParita" aria-controls="schemaPannello" aria-selected="true" data-fase-schema="attacco">Sei contro sei</button><button type="button" role="tab" id="schemaSuperiorita" aria-controls="schemaPannello" aria-selected="false" data-fase-schema="superiorita">Con l’uomo in più</button></div>
+              <div id="schemaPannello" role="tabpanel" aria-labelledby="schemaParita"><svg id="schemaPiscina" viewBox="0 0 600 350" aria-label="Lavagna: tocca un giocatore e trascinalo" role="group"></svg></div>
+            </div>
+            <div class="schema-scelte">
+              <label class="schema-campo">Nome del piano<input id="schemaNome" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+              <label class="schema-campo">Chi entra verso la porta<select id="schemaEntrata"></select></label>
+              <label class="schema-campo">A chi si passa la palla<select id="schemaPassaggi"><option value="vicini">Quasi sempre al compagno vicino</option><option value="equilibrati">Al vicino, ma anche dall’altro lato</option><option value="rapidi">Più spesso dall’altro lato</option></select></label>
+              <button type="button" class="azione-secondaria" id="schemaRipristina">Annulla le modifiche</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
+    <div class="m-fondo"><button type="button" class="m-cta corta" id="schemaSalva"><span><b>Fatto</b></span></button></div>
   </section>
 
-  <!-- UOMO IN PIÙ (v0.44): scelta di massimo 3 schemi e creazione di schemi a fasi -->
+  <!-- UOMO IN PIÙ (v0.44, testi e misure v1.81): scelta di massimo 3 schemi e schemi nuovi, un passo alla volta -->
   <section class="vista" id="vUomo" aria-labelledby="uomoTitolo">
-    <header class="m-testa schema-testa"><button type="button" class="m-icona" id="uomoIndietro" aria-label="Torna indietro">‹</button><div><p class="soprattitolo">PREPARAZIONE PARTITA · 6 CONTRO 5</p><h2 id="uomoTitolo">Uomo in più</h2></div></header>
-    <div id="uomoElenco">
-      <p class="uomo-intro">Scegli fino a <b>3 schemi</b>: con l’uomo in più compaiono in alto e li chiami con un tocco.</p>
-      <p class="uomo-intro">Posti del <b>4–2</b>, porta in alto: 1 e 4 sui 2 m, 2 e 3 ai 5 m, 5 e 6 ai pali.</p>
-      <div id="uomoScelti" class="uomo-scelti" aria-label="Schemi scelti"></div>
-      <div class="uomo-azioni"><button type="button" class="m-cta corta" id="uomoNuovo"><span><b>＋ Crea uno schema</b></span></button></div>
+    <header class="m-testa"><button type="button" class="m-icona" id="uomoIndietro" aria-label="Torna indietro">‹</button><h2 id="uomoTitolo">Uomo in più</h2></header>
+    <div id="uomoElenco" class="tp-contenuto">
+      <div id="uomoScelti" class="uomo-scelti" role="tablist" aria-label="I tre schemi da chiamare in partita"></div>
       <div id="uomoLista" class="uomo-lista"></div>
     </div>
-    <div id="uomoCrea" hidden>
-      <div class="uomo-crea-barra">
-        <label class="schema-campo uomo-nome">Nome dello schema<input id="uomoNome" type="text" maxlength="36" autocomplete="off" spellcheck="false"></label><label class="schema-campo uomo-sigla">Sigla in partita<input id="uomoSigla" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="es. 4-2 sx"></label>
-        <div class="schema-fasi uomo-fasi" id="uomoFasi" role="tablist" aria-label="Fasi dello schema"></div>
-        <button type="button" class="azione-secondaria" id="uomoAggiungiFase">＋ Fase</button><button type="button" class="azione-secondaria" id="uomoTogliFase">− Fase</button>
-      </div>
+    <div id="uomoCrea" class="tp-contenuto" hidden>
       <div class="uomo-crea-griglia">
-        <div class="uomo-lavagna"><svg id="uomoPiscina" viewBox="0 0 600 350" role="group" aria-label="Lavagna: trascina i sei posti della fase"></svg>
-          <p class="schema-aiuto-lavagna">Trascina i posti. In giallo i pali, tratteggio = fase prima, frecce = movimento.</p></div>
+        <div class="uomo-lavagna">
+          <div class="uomo-crea-barra">
+            <div class="seg" id="uomoFasi" role="tablist" aria-label="Movimenti dello schema"></div>
+            <button type="button" class="azione-secondaria" id="uomoAggiungiFase" aria-label="Aggiungi un movimento">+</button><button type="button" class="azione-secondaria" id="uomoTogliFase" aria-label="Togli questo movimento">−</button>
+          </div>
+          <svg id="uomoPiscina" viewBox="0 0 600 350" role="group" aria-label="Lavagna: trascina i sei giocatori dove devono stare"></svg></div>
         <div class="uomo-crea-lato">
-          <p class="uomo-ruolo" id="uomoRuolo"></p>
-          <label class="schema-campo">Durata della fase<select id="uomoDurata"></select></label>
-          <p class="schema-spiegazione" id="uomoDurataNota"></p>
-          <label class="schema-campo">Palla a<select id="uomoPalla"></select></label>
-          <p class="schema-spiegazione">Chi riceve la palla in questa fase.</p>
+          <label class="schema-campo uomo-nome">Nome dello schema<input id="uomoNome" type="text" maxlength="36" autocomplete="off" spellcheck="false"></label><label class="schema-campo uomo-sigla">Nome sul tasto<input id="uomoSigla" type="text" maxlength="10" autocomplete="off" spellcheck="false" placeholder="es. 4-2 sx"></label>
+          <label class="schema-campo">Durata<select id="uomoDurata"></select></label>
+          <label class="schema-campo">A chi va la palla<select id="uomoPalla"></select></label>
           <p id="uomoMessaggio" class="schema-messaggio" role="status" aria-live="polite" hidden></p>
-          <div class="uomo-bottoni"><button type="button" class="m-cta corta" id="uomoSalva"><span><b>Salva schema</b></span></button><button type="button" class="azione-secondaria" id="uomoAnnulla">Annulla</button></div>
         </div>
       </div>
+      <div class="m-fondo"><button type="button" class="azione-secondaria" id="uomoElimina" hidden>Elimina</button><button type="button" class="azione-secondaria" id="uomoAnnulla">Esci senza salvare</button><button type="button" class="m-cta corta" id="uomoSalva"><span><b>Salva lo schema</b></span></button></div>
     </div>
   </section>
 
-  <!-- COMANDI (v1.13, Ale: «le descrizioni sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori dettagli»):
-       una scheda per telefono, tastiera e controller; i dettagli si aprono con «i» (comandi-vista.js) -->
+  <!-- COMANDI (v1.81): quattro momenti della partita, e per ognuno i soli tasti che servono; frasi e tasti in comandi-vista.js -->
   <section class="vista" id="vComandi" data-modo="touch">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Comandi</h2></header>
-    <div class="seg cm-modi" role="tablist" aria-label="Tipo di comandi"><button type="button" role="tab" data-modo="touch">Touch</button><button type="button" role="tab" data-modo="tastiera">Tastiera</button><button type="button" role="tab" data-modo="pad">Controller</button></div>
-    <img class="cm-foto" data-per="touch" src="./src/immagini/comandi.webp" alt="Comandi a schermo su telefono in orizzontale" decoding="async">
-    <ul class="comandi" data-per="touch">
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div><b>Levetta</b><p>Appoggia il pollice nella metà sinistra e trascina per nuotare.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 8.5c4.5 2.5 10.5 2.5 15 0M4.5 15.5c4.5-2.5 10.5-2.5 15 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><div><b>TIRO</b><p>Tocca: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: TIRO">i</button></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>PASSA</b><p>Al compagno verso cui spingi la levetta.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>CONTRASTA</b><p>In difesa. Il terzo tocco di fila è fallo.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="17.5" cy="6" r="2.2" fill="currentColor"/><path d="M3 15.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M3 19.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0M7 11.5l4.5-3.5 3.5 2.5 3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>SPRINT</b><p>A tocchi: più tocchi, scatto più lungo.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M19 9a7 7 0 0 0-12.5-2.5M5 15a7 7 0 0 0 12.5 2.5M6 3v4h4M18 21v-4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>CAMBIA</b><p>Il compagno più vicino alla palla.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><path d="M3 18C6 6 16 4 21 15M17.5 14.5l3.5.8.7-3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>PALOMB.</b><p>Compare se il portiere è fuori dai pali.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="18" cy="7" r="2.5" fill="currentColor"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/><path d="M8 8.5l3 7M16 8.5l-3 7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg></span><div><b>Schemi</b><p>Tre a rotazione in attacco; tasto d’emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
-      <li><span class="ci ci-testo">T.O.</span><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
-      <li><span class="ci"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><div><b>Pausa</b><p>In alto a destra: cambi, tattica ed eventi.</p></div></li>
-    </ul>
-    <ul class="comandi cm-tasti" data-per="tastiera">
-      <li><kbd>↑ ↓ ← →</kbd><div><b>Nuota</b><p class="solo-touch">I tasti sullo schermo spariscono: tocca l’acqua per riaverli.</p></div></li>
-      <li><kbd>Spazio</kbd><div><b>Tiro</b><p>Premi: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: Tiro">i</button></li>
-      <li><kbd>D</kbd><div><b>Passa · contrasta</b><p>Con le frecce indichi il compagno.</p></div></li>
-      <li><kbd>L</kbd><div><b>Palombella</b><p>Quando compare.</p></div></li>
-      <li><kbd>S</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
-      <li><kbd>C</kbd><div><b>Cambia</b><p>Il compagno più vicino alla palla.</p></div></li>
-      <li><kbd>F</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
-      <li><kbd>Q W E 4</kbd><div><b>Schemi</b><p>Q W E i tre mostrati, 4 blocco; Q emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
-      <li><kbd>R</kbd><div><b>Blocco e uscita</b><p>Quando è disponibile.</p></div></li>
-      <li><kbd>B</kbd><div><b>Cambio consigliato</b><p>Quando compare CAMBI.</p></div></li>
-      <li><kbd>T</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
-      <li><kbd>P · Esc</kbd><div><b>Pausa</b></div></li>
-    </ul>
-    <ul class="comandi cm-tasti" data-per="pad">
-      <li><kbd>Levetta</kbd><div><b>Nuota</b><p class="solo-touch">I tasti sullo schermo spariscono: tocca l’acqua per riaverli.</p></div></li>
-      <li><kbd>X</kbd><div><b>Tiro</b><p>Premi: tiro rapido. Tieni: finte, poi rilascia.</p></div><button type="button" class="cm-piu" data-dett="tiro" aria-label="Dettagli: Tiro">i</button></li>
-      <li><kbd>A</kbd><div><b>Passa · contrasta</b></div></li>
-      <li><kbd>Y</kbd><div><b>Palombella</b><p>Quando compare.</p></div></li>
-      <li><kbd>B</kbd><div><b>Taglio · raddoppio</b><p>Taglio in attacco, girata alla boa, raddoppio in difesa.</p></div></li>
-      <li><kbd>LB</kbd><div><b>Cambia</b></div></li>
-      <li><kbd>RB · RT</kbd><div><b>Sprint</b><p>A tocchi.</p></div></li>
-      <li><kbd>Croce</kbd><div><b>Schemi</b><p>↑ → ↓ i tre mostrati, ← blocco; ↑ emergenza sulla boa.</p></div><button type="button" class="cm-piu" data-dett="schemi" aria-label="Dettagli: Schemi">i</button></li>
-      <li><kbd>LT</kbd><div><b>Time-out</b><p>Quando hai la palla.</p></div></li>
-      <li><kbd>View</kbd><div><b>Cambio consigliato</b><p>Quando compare CAMBI.</p></div></li>
-      <li><kbd>Start</kbd><div><b>Pausa</b></div></li>
-    </ul>
-    <button type="button" class="cm-prova" data-per="pad" data-va="provatasti">Prova dei tasti ›</button>
-    <div class="cm-dett" id="cmDett" role="dialog" aria-modal="true" aria-labelledby="cmDettTitolo" hidden>
-      <div class="cm-dett-box"><b id="cmDettTitolo"></b><ul id="cmDettTesto"></ul><button type="button" class="m-cta corta" id="cmDettChiudi"><span><b>Ho capito</b></span></button></div>
-    </div>
+    <div class="seg cm-momenti" role="tablist" aria-label="Momento della partita"><button type="button" role="tab" data-momento="attacco">Attacco</button><button type="button" role="tab" data-momento="difesa">Difesa</button><button type="button" role="tab" data-momento="rigori">Rigori</button><button type="button" role="tab" data-momento="squadra">Schemi e cambi</button></div>
+    <ul class="comandi" id="cmElenco"></ul>
+    <div class="cm-fondo"><span id="cmConCosa">Stai giocando con</span><div class="seg cm-modi" role="group" aria-labelledby="cmConCosa"><button type="button" data-modo="touch">Telefono</button><button type="button" data-modo="tastiera">Tastiera</button><button type="button" data-modo="pad">Controller</button></div></div>
   </section>
 
   <!-- INFORMAZIONI -->
@@ -296,9 +240,8 @@
       <h3>Installa sul telefono</h3>
       <div class="pwa-installazione">
         <div id="pwaGuida">
-          <p>Apri il gioco dall'icona sulla Home per giocare senza la barra degli indirizzi e gli strumenti del browser.</p>
-          <p><b>Android · Chrome:</b> menu ⋮ → Installa app, oppure Aggiungi a schermata Home → Installa. Scegli l'installazione dell'app quando disponibile.</p>
-          <p><b>iPhone · Safari:</b> Condividi → Aggiungi alla schermata Home → Aggiungi. Se compare, lascia attivo Apri come app web.</p>
+          <p><b>iPhone, con Safari:</b> Condividi → Aggiungi alla schermata Home → Aggiungi.</p>
+          <p><b>Android, con Chrome:</b> menu ⋮ → Installa app.</p>
         </div>
         <button type="button" class="m-cta corta" id="pwaInstalla" hidden>Installa WATERPOLO 7</button>
         <p id="pwaStato" role="status" aria-live="polite"></p>
@@ -306,60 +249,60 @@
       </div>
       <h3>Regole in breve</h3>
       <ul>
-        <li><b>Sette contro sette</b>: sei giocatori e un portiere per squadra, quattro tempi.</li>
-        <li><b>28 secondi</b> per tirare; 18 dopo un'espulsione, un tiro d'angolo o un rimbalzo ripreso dall'attacco.</li>
-        <li><b>Espulsione</b>: 18 secondi fuori; la squadra avversaria gioca con l'uomo in più («6 contro 5»).</li>
-        <li><b>Controfallo</b>: fallo di chi attacca, per esempio il centroboa che spinge il marcatore. La palla passa agli avversari.</li>
-        <li><b>Rigore</b> dai 5 metri per un fallo grave su un'occasione da gol vicino alla porta.</li>
-        <li><b>Area dei 2 metri</b>: un attaccante non può stare davanti alla palla dentro l'area.</li>
-        <li><b>Tiro libero</b>: dentro i 6 metri si passa o si esce oltre i 6; fuori dai 6 si può tirare subito.</li>
-        <li><b>Time-out</b>: due a partita, solo quando la tua squadra ha la palla.</li>
+        <li><b>Squadre:</b> sei giocatori e un portiere, per quattro tempi.</li>
+        <li><b>Possesso:</b> 28 secondi per tirare; 18 dopo un’espulsione, un tiro d’angolo o un rimbalzo ripreso da chi attacca.</li>
+        <li><b>Espulsione:</b> 18 secondi fuori. Al terzo fallo grave non si rientra più.</li>
+        <li><b>Controfallo:</b> fallo di chi attacca, la palla passa agli avversari.</li>
+        <li><b>Rigore:</b> dai 5 metri, per un fallo grave su un’occasione da gol.</li>
+        <li><b>Area dei 2 metri:</b> chi attacca non può entrarci prima della palla.</li>
+        <li><b>Tiro libero:</b> da dentro i 6 metri non si può tirare subito in porta.</li>
+        <li><b>Time-out:</b> due a partita, solo con la palla.</li>
       </ul>
       <h3>Suggerimenti</h3>
       <ul>
-        <li>Muovi la palla: il portiere para meno dopo un passaggio che cambia lato.</li>
-        <li>Tira da vicino e libero: da lontano, o con il difensore a braccio alto davanti, l'errore cresce.</li>
-        <li>In difesa ruba palla di lato o davanti: da dietro rischi l'espulsione.</li>
-        <li>Lo sprint stanca: chi è stanco nuota e tira peggio.</li>
-        <li>Con l'uomo in più fai girare la palla in fretta verso il lato libero.</li>
+        <li>Il portiere para meno dopo un passaggio che cambia lato.</li>
+        <li>In difesa ruba la palla di lato o davanti: da dietro rischi l’espulsione.</li>
+        <li>Lo sprint stanca, e chi è stanco nuota e tira peggio.</li>
       </ul>
       <h3>Versione</h3>
       <p class="info-versione" id="sub">Prototipo</p>
     </div>
   </section>
 
-  <!-- OPZIONI (generali e avanzate) -->
+  <!-- OPZIONI (v1.81): la visuale si sceglie guardandola; le prove tecniche stanno chiuse in fondo -->
   <section class="vista" id="vOpzioni">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Opzioni</h2></header>
-    <div class="imp">
-      <div class="riga">
-        <label for="selVisuale">Visuale di gioco <small id="descrizioneVisuale"></small></label>
-        <span class="tendina"><select id="selVisuale">
-          <option value="tv" data-descrizione="Segue l’azione dal bordo vasca." selected>TV</option>
-          <option value="arena" data-descrizione="Entrambe le porte, l’arbitro e le tribune.">Arena</option>
-          <option value="porta" data-descrizione="Dalla tua porta, segue la metà campo in cui si gioca.">Dietro la porta</option>
-          <option value="regia" data-descrizione="Cambia inquadratura con la fase di gioco.">Regia dinamica</option>
-        </select></span>
-      </div>
-      <div class="riga">
-        <label for="selQualita"><span id="etichettaQualita">Qualità grafica</span><small id="livelloQualita"></small></label>
-        <span class="tendina"><select id="selQualita" aria-labelledby="etichettaQualita" aria-describedby="livelloQualita">
-          <option value="auto" selected>Automatica</option>
-          <option value="fluida">Fluida</option>
-          <option value="bilanciata">Bilanciata</option>
-          <option value="alta">Alta</option>
-        </select></span>
-      </div>
-      <div class="riga">
-        <label for="selEffetti">Effetti sonori</label>
-        <span class="tendina"><select id="selEffetti">
-          <option value="1" selected>Attivi</option>
-          <option value="0">Spenti</option>
-        </select></span>
-      </div>
-      <div class="riga avanzata"><label>Contatore FPS <small>per le prove di fluidità</small></label><div class="seg"><button type="button" class="on" data-fps="0">No</button><button type="button" data-fps="1">Sì</button></div></div>
-      <div class="riga"><label>Controller <small>premi ogni tasto e guarda cosa arriva al gioco</small></label><div class="seg"><button type="button" data-va="provatasti" id="vaiProvaTasti">Prova dei tasti</button></div></div>
-      <div class="riga"><label>Schermo e tocco <small>tocca le linee: la croce deve comparire sotto il dito</small></label><div class="seg"><button type="button" id="vaiProvaTocco">Prova del tocco</button></div></div>
+    <div class="op">
+      <section class="op-gruppo largo" aria-labelledby="opVisuale">
+        <h3 id="opVisuale">Visuale</h3>
+        <div class="op-visuali" role="group" aria-labelledby="opVisuale">
+          <button type="button" data-visuale="tv" aria-pressed="false"><img src="./src/immagini/visuale-tv.webp" alt="" width="320" height="148" decoding="async"><b>TV</b></button>
+          <button type="button" data-visuale="arena" aria-pressed="false"><img src="./src/immagini/visuale-arena.webp" alt="" width="320" height="148" decoding="async"><b>Arena</b></button>
+          <button type="button" data-visuale="porta" aria-pressed="false"><img src="./src/immagini/visuale-porta.webp" alt="" width="320" height="148" decoding="async"><b>Dietro la porta</b></button>
+          <button type="button" data-visuale="regia" aria-pressed="false"><img src="./src/immagini/visuale-regia.webp" alt="" width="320" height="148" decoding="async"><b>Regia dinamica</b><small>Cambia inquadratura da sola.</small></button>
+        </div>
+        <select id="selVisuale" hidden aria-hidden="true"><option value="tv" selected>TV</option><option value="arena">Arena</option><option value="porta">Dietro la porta</option><option value="regia">Regia dinamica</option></select>
+      </section>
+      <section class="op-gruppo" id="opAudio" aria-labelledby="opAudioTitolo">
+        <h3 id="opAudioTitolo">Audio</h3>
+        <label class="op-riga"><span><b>Suoni della piscina</b></span><input type="checkbox" class="op-si" id="selEffetti" role="switch" checked></label>
+      </section>
+      <section class="op-gruppo" aria-labelledby="etichettaQualita">
+        <h3 id="etichettaQualita">Grafica</h3>
+        <div class="op-riga"><span><b>Dettaglio</b></span>
+          <span class="tendina"><select id="selQualita" aria-labelledby="etichettaQualita">
+            <option value="auto" selected>Automatico</option>
+            <option value="fluida">Basso</option>
+            <option value="bilanciata">Medio</option>
+            <option value="alta">Alto</option>
+          </select></span></div>
+      </section>
+      <details class="op-gruppo largo" id="opProve">
+        <summary>Se qualcosa non funziona</summary>
+        <div class="op-riga"><span><b>Schermo</b></span><button type="button" class="azione-secondaria" id="vaiProvaTocco">Prova il tocco</button></div>
+        <div class="op-riga"><span><b>Controller</b></span><button type="button" class="azione-secondaria" data-va="provatasti" id="vaiProvaTasti">Prova i tasti</button></div>
+        <label class="op-riga"><span><b>Fotogrammi al secondo</b></span><input type="checkbox" class="op-si" id="opFps" role="switch"></label>
+      </details>
     </div>
   </section>
 
@@ -367,7 +310,6 @@
   <section class="vista" id="vProvaTasti">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Prova dei tasti</h2></header>
     <div class="info prova-pad">
-      <p>Premi un tasto alla volta: si accende quello che arriva al gioco, con il suo comando.</p>
       <div id="provaPadStato" aria-live="off"></div>
     </div>
   </section>
@@ -378,16 +320,14 @@
     <div class="pausa-punteggio" id="pausaPunteggio"></div>
     <div class="h-azioni">
       <button type="button" class="m-cta" id="riprendi"><span class="m-play"></span><span><b>Riprendi</b></span><i>›</i></button>
-      <button type="button" class="m-voce" id="vaiRegistro"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Eventi della partita</b><small>gol, falli, espulsioni, cambi</small></span><i>›</i></button>
-      <button type="button" class="m-voce" data-va="panchina" id="vaiPanchina"><svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="2.6" fill="currentColor"/><circle cx="16" cy="7.5" r="2.6" fill="currentColor"/><path d="M3.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M11.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M2.5 17.5h19M5 17.5v3M19 17.5v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Cambi</b><small data-cambi></small></span><i>›</i></button>
-      <button type="button" class="m-voce" data-va="intervallo" id="vaiStatistiche"><span class="modo-num">≡</span><span><b>Statistiche</b><small>Tiri, parate, superiorità, marcatori</small></span><i>›</i></button>
-      <button type="button" class="m-voce" data-va="tattiche"><span class="modo-num">↗</span><span><b>Tattiche</b><small>Prepara attacco e difesa</small></span><i>›</i></button>
+      <button type="button" class="m-voce" id="vaiRegistro"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Eventi della partita</b></span><i>›</i></button>
+      <button type="button" class="m-voce" data-va="panchina" id="vaiPanchina"><svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="2.6" fill="currentColor"/><circle cx="16" cy="7.5" r="2.6" fill="currentColor"/><path d="M3.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M11.5 15.5c0-2.4 2-4 4.5-4s4.5 1.6 4.5 4M2.5 17.5h19M5 17.5v3M19 17.5v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Cambi</b></span><em class="m-numero" data-cambi hidden></em><i>›</i></button>
+      <button type="button" class="m-voce" data-va="intervallo" id="vaiStatistiche"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span><b>Statistiche</b></span><i>›</i></button>
+      <button type="button" class="m-voce" data-va="tattiche"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16.5l3.5-4 3 2L17 9M14 8.5h3.2v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tattica</b></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="comandi"><svg viewBox="0 0 24 24"><path d="M7 7.5h10a5.5 5.5 0 0 1 0 11c-1.8 0-2.8-1-3.6-2.1h-2.8C9.8 17.5 8.8 18.5 7 18.5a5.5 5.5 0 0 1 0-11z" fill="currentColor"/><path d="M7.5 10.5v4M5.5 12.5h4" stroke="#0b2a55" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1.2" fill="#0b2a55"/><circle cx="18" cy="14" r="1.2" fill="#0b2a55"/></svg><span><b>Comandi</b></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="opzioni"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6l1.8 1.4-2 3.4-2.1-.8a7.6 7.6 0 0 1-1.9 1.1l-.3 2.3h-3.9l-.4-2.3a7.6 7.6 0 0 1-1.9-1.1l-2.1.8-2-3.4 1.8-1.4a7.7 7.7 0 0 1 0-2.2L1.8 9.6l2-3.4 2.1.8a7.6 7.6 0 0 1 1.9-1.1l.4-2.3h3.9l.3 2.3c.7.3 1.3.6 1.9 1.1l2.1-.8 2 3.4-1.8 1.4c.1.7.1 1.5 0 2.2z" fill="currentColor"/></svg><span><b>Opzioni</b></span><i>›</i></button>
-      <button type="button" class="azione-secondaria esci-partita" id="esciPartita">Esci dalla gara e torna alla home</button>
-      <p class="nota-torneo pausa-salvataggio" id="pausaSalvataggio"></p>
+      <button type="button" class="azione-secondaria esci-partita" id="esciPartita">Esci dalla gara</button>
     </div>
-    <div class="h-versione versione-pausa">Prototipo</div>
   </section>
 
   <!-- TRA I TEMPI E NEL TIME-OUT (v1.17): statistiche, cambi e tattica; si riparte con un tasto -->
@@ -397,17 +337,17 @@
       <div class="iv-stat" id="intervalloStat"></div>
       <div class="h-azioni iv-azioni">
         <button type="button" class="m-cta" id="riprendiIntervallo"><span class="m-play"></span><span><b>Riprendi</b></span><i>›</i></button>
-        <button type="button" class="m-voce" data-va="panchina"><svg viewBox="0 0 24 24"><path d="M5 9h12.5l-3-3M19 15H6.5l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambi</b><small data-cambi></small></span><i>›</i></button>
-        <button type="button" class="m-voce" data-va="tattiche"><span class="modo-num">↗</span><span><b>Tattica</b><small>Attacco, difesa, centroboa davanti</small></span><i>›</i></button>
-        <button type="button" class="azione-secondaria" id="intervalloAltro">Altre voci della pausa</button>
+        <button type="button" class="m-voce" data-va="panchina"><svg viewBox="0 0 24 24"><path d="M5 9h12.5l-3-3M19 15H6.5l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambi</b></span><em class="m-numero" data-cambi hidden></em><i>›</i></button>
+        <button type="button" class="m-voce" data-va="tattiche"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 16.5l3.5-4 3 2L17 9M14 8.5h3.2v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Tattica</b></span><i>›</i></button>
+        <button type="button" class="azione-secondaria" id="intervalloAltro">Pausa</button>
       </div>
     </div>
   </section>
 
   <section class="vista" id="vTattiche">
-    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Tattiche</h2></header>
-    <div class="contenuto-torneo tp-contenuto"><p class="soprattitolo">LA PARTITA È IN PAUSA</p><h1 class="titolo-sezione">SCEGLI COME GIOCARE.</h1><div id="tattichePausa"></div></div>
-    <div class="tp-riprendi"><span>La gara resta ferma mentre scegli.</span><button type="button" class="m-cta corta" id="riprendiTattiche"><span class="m-play"></span><span><b>Riprendi</b></span><i aria-hidden="true">›</i></button></div>
+    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Tattica</h2></header>
+    <div class="tp-contenuto"><div id="tattichePausa"></div></div>
+    <div class="m-fondo"><button type="button" class="m-cta corta" id="riprendiTattiche"><span class="m-play"></span><span><b>Riprendi</b></span></button></div>
   </section>
 
   <!-- PANCHINA (dalla pausa) -->
@@ -421,8 +361,8 @@
     <div class="h-logo piccolo" id="logoFine"></div>
     <div id="final"></div>
     <div class="h-azioni">
-      <button type="button" class="m-cta" id="rigioca"><span class="m-play"></span><span><b>Rigioca</b><small>Stesse squadre</small></span><i>›</i></button>
-      <button type="button" class="m-voce" data-va="pagelle"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span><b>Pagelle</b><small>I voti delle due squadre</small></span><i>›</i></button>
+      <button type="button" class="m-cta" id="rigioca"><span class="m-play"></span><span><b>Rigioca</b></span><i>›</i></button>
+      <button type="button" class="m-voce" data-va="pagelle"><svg viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span><b>Pagelle</b></span><i>›</i></button>
       <button type="button" class="m-voce" data-va="squadre"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cambia squadre</b></span><i>›</i></button>
       <button type="button" class="azione-secondaria" data-home>Torna alla home</button>
     </div>

@@ -11,7 +11,7 @@ const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
 const automatico=t=>!t.human||game.autoplay;
 const pari=t=>!t.players.some(p=>p.excluded)&&!other(t).players.some(p=>p.excluded);
 const profondita=p=>(goalX(p.team)-p.x)*p.team.dir;
-const specialita=p=>p.scheda?.ruolo??(p.role==='Centroboa'?1:p.role==='Punto'?6:p.i);
+const specialita=p=>p.scheda?.ruolo??(p.role==='Centroboa'?1:p.role==='Difensore centrale'?6:p.i);
 export const specialistaBoa=p=>specialita(p)===1;
 // Soltanto quando le regole ricollocano tutti i giocatori: le mappe dell'azione
 // precedente non descrivono più quei posti. Un recupero in gioco vivo le conserva.

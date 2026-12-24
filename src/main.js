@@ -23,6 +23,7 @@ import { centroAttacco, postoAttacco } from './entrate.js';
 import { PALOMBELLA, SPECIALI, occasioneControfuga, occasionePalombella, portiereFuori, sceltaTiroArea } from './controfuga.js';
 import { controllaInterferenza, ARBITRI } from './regole.js';
 import './stile.css';
+import './menu-regole.css';      // v1.81: misure uguali per i tasti e i testi di tutti i menu, dopo stile.css
 import './grafica/scena.js';
 import './giocatori.js';
 import './hud.js';
@@ -30,8 +31,6 @@ import * as input from './input.js';
 import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, comparseVisibili, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
-import { collegaRitratti } from './panchinaVista.js';
-import * as ritratti from './grafica/ritratti.js';
 import { SPEED, PERIOD_LEN, HL } from './costanti.js';
 import { render } from './grafica/render.js';
 import { reazioneAllaParata } from './grafica/espressioni.js';
@@ -53,7 +52,6 @@ import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/
 import { qualitaVisiva } from './grafica/qualita.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
-collegaRitratti(ritratti);      // v1.78: i visi della schermata dei cambi
 preparaAmbienteAnimato(scene,PZ).catch(e=>console.error('Ambiente animato',e));
 let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"

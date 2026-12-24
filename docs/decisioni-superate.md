@@ -1,3 +1,13 @@
+## v1.81 — Schermate con misure e parole diverse una dall’altra, visi nei cambi, icona con il modello del gioco
+
+Ogni schermata aveva le sue altezze, i suoi testi e i suoi colori; ora le decide `src/menu-regole.css` e `npm run regole-menu` le controlla. Superate anche: i nomi che il gioco si era inventato per posti e piani (Mezzo destro, Mezzo sinistro, Punto, Ala, Arco e appoggi, Falso centro nelle scritte): per Ale «non ti devi inventare le cose»; i sottotitoli che dicevano lo stato («Mai provata», «Nessuno da cambiare»); il riquadro «i» di Comandi e la foto con i tasti (v1.13); le nove lavagne in pausa; le caselle con i metri; le caselle da spuntare per chi aiuta sul centroboa; i tasti Scegli e Togli dell’uomo in più, ora tre posti da riempire; «Prima stella con N», ora i punti sotto le stelle; il piano «Pali in movimento», che non faceva ciò che diceva il nome.
+
+I visi 3D nella schermata Cambi (v1.78) erano tutti uguali e Ale lo notava. Al loro posto un tondo con il numero e l’energia intorno (una prima versione con la calottina disegnata per Ale era «brutta»), a semicerchio con la porta in alto anche con il telefono in orizzontale (prima si attaccava verso destra), con falli gravi e voto fin qui. `grafica/ritratti.js` è stato tolto.
+
+L’icona della v1.79, il giocatore 3D nella posa della foto, lascia il posto a quella illustrata della v1.10: «in questa la posa non è plastica e sembra una marionetta».
+
+Le prove che leggevano le vecchie scritte (`posizioni`, `schemi-parita`, `entrate`, `tornei-menu`, `carriera-menu`, `record`, `allenamento`, `cambi`, `menu`, `comandi-tablet`, `qualita-telefono`, `telecronaca-integrazione`, `tattica-campo`, `uomo`, `strategie`, `home`, `chiamate-attacco`) ora leggono le nuove; quello che controllano del gioco è rimasto uguale.
+
 ## v1.80 — Nel rigore un punto bianco si muoveva sulla porta con la levetta
 
 Dalla v1.18 la levetta spostava un punto bianco sulla porta e si rilasciava TIRO a carica piena; in porta il punto indicava dove tuffarsi e il lato si poteva solo indovinare. Per Ale «mi sembra troppo semplice». Ora si lancia il dito verso l’angolo, il punto non c’è più e in porta si legge il braccio di chi tira (`RIGORE_GESTO`, `RIGORE_ARCADE.leggi`). Le prove `rigore-arcade`, `rigori-finali` e `freccia-stamina` aspettavano il punto bianco: ora controllano che non ci sia; con le frecce la direzione tenuta è direttamente l’angolo della porta.

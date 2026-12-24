@@ -259,7 +259,7 @@ export function obiettivoUscita(p) { const Z = zonaCambi(p.team); return { x: Z.
 // ---------- consigli per il giocatore (barra dei cambi e schermata Cambi) ----------
 // Tre motivi, con il più urgente per primo: è stanco; in panchina c'è chi adesso renderebbe di più (valutazione pesata
 // sulla stamina); sta giocando una partita storta (tanti tiri senza gol) o ha 2 falli gravi e rischia di uscire per sempre.
-export const RUOLI_BREVI = ['Portiere', 'Centroboa', 'Ala dx', 'Ala sx', 'Mezzo dx', 'Mezzo sx', 'Punto'];
+export const RUOLI_BREVI = ['Portiere', 'Centroboa', 'Posizione 1', 'Posizione 5', 'Posizione 2', 'Posizione 4', 'Difensore'];
 export const valoreAdesso = (ovr, stamina) => ovr * (0.8 + 0.2 * (stamina ?? 1));
 function migliorRiserva(t, p, usate) {
   let best = null, bv = -1e9;

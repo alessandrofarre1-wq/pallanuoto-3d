@@ -27,7 +27,7 @@ try{
   assert.equal(await page.locator('#nazionaliTorneo [data-nazionale]').count(),24);
   const nomiSchede=await page.locator('#nazionaliTorneo [data-nazionale] b').allTextContents();      // v1.58 (Ale): ordine alfabetico, non per forza
   assert.deepEqual(nomiSchede,[...nomiSchede].sort((a,b)=>a.localeCompare(b,'it')),'schede dei tornei in ordine alfabetico');
-  assert.match(await page.locator('#formulaTorneo').textContent(),/24 nazionali disponibili · 16 al torneo/);
+  assert.match(await page.locator('#formulaTorneo').textContent(),/16 nazionali in quattro gironi/);      // v1.81: dentro «Come funziona»
   for(const codice of ['FRA','MLT']){
     await page.locator(`[data-nazionale="${codice}"]`).click();
     assert.equal(await page.locator(`[data-nazionale="${codice}"]`).getAttribute('aria-pressed'),'true');

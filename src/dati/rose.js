@@ -31,7 +31,7 @@ const NOMI={
   SGP:['Lee','Tan','Ang','Chow','Loh','Koh','Goh','Ooi','Yu','Sim','Chiam','Lim','Wong'],
   RSA:['Madi','Neill','Rezelman','Pike','Card','Stewart','Evezard','Rodda','Jordaan','Molyneux','Spencer','Le Roux','Laurence'],
 };
-export const RUOLI=['Portiere','Centroboa','Ala destra','Ala sinistra','Mezzo destro','Mezzo sinistro','Punto'];
+export const RUOLI=['Portiere','Centroboa','Posizione 1','Posizione 5','Posizione 2','Posizione 4','Difensore centrale'];
 export const STAT_NOMI={ vel:'Velocità', res:'Resistenza', pot:'Potenza', pre:'Precisione', pas:'Passaggio', vis:'Visione', dif:'Difesa', dis:'Disciplina', frz:'Forza',
   rif:'Riflessi', pos:'Posizione', usc:'Uscita', rig:'Rigori' };
 // profilo del ruolo: quanto ogni statistica si scosta dalla media della squadra

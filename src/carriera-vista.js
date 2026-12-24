@@ -48,8 +48,7 @@ const sfida=p=>`<span class="carriera-sfida">${bandiera(p.casa)} ${nome(p.casa)}
 function disegnaCreazione(){
   const naz=[...squadre].sort((a,b)=>a.nome.localeCompare(b.nome,'it'));
   $('carrieraContenuto').innerHTML=`
-    <p class="soprattitolo">DALLA SERIE A1 ALLA NAZIONALE</p><h1 class="titolo-sezione">CREA IL TUO ATLETA.</h1>
-    <p class="testo-tenue">Si parte a ${CARRIERA.eta} anni con statistiche basse. Gioca la Serie A1 con il tuo club, la Champions League se il club è qualificato e con la nazionale Europei, Mondiali e Olimpiadi, secondo l’anno.</p>
+    <h1 class="titolo-sezione">CREA IL TUO ATLETA.</h1>
     <form class="carriera-form" id="carrieraForm" autocomplete="off">
       <label>Nome<input id="carNome" maxlength="18" required placeholder="Nome"></label>
       <label>Cognome<input id="carCognome" maxlength="18" required placeholder="Cognome"></label>
@@ -58,7 +57,7 @@ function disegnaCreazione(){
       <label>Numero<select id="carNumero">${Array.from({length:15},(_,i)=>`<option${i+1===9?' selected':''}>${i+1}</option>`).join('')}</select></label>
       <label>Nazionale<select id="carNazionale">${naz.map(q=>`<option value="${q.codice}"${q.codice==='ITA'?' selected':''}>${q.nome}</option>`).join('')}</select></label>
       <label>Club di Serie A1<select id="carClub">${opzioniClub('PRO')}</select></label>
-      <button type="submit" class="m-cta corta"><span><b>Inizia la carriera</b><small>Stagione ${stagioneTesto(CARRIERA.annoInizio)} · campionato, coppe e nazionale</small></span><i>›</i></button>
+      <button type="submit" class="m-cta corta"><span><b>Inizia la carriera</b></span><i>›</i></button>
     </form>`;
   $('carrieraForm').onsubmit=e=>{
     e.preventDefault();
@@ -72,10 +71,10 @@ function disegnaConversione(){
   const a=carriera.atleta;
   $('carrieraContenuto').innerHTML=`
     <p class="soprattitolo">LA CARRIERA CONTINUA NEL CLUB</p><h1 class="titolo-sezione">${bandiera(carriera.nazionale)} #${a.num} ${a.nome} ${a.cognome}</h1>
-    <p class="testo-tenue">Ora la carriera si gioca con un club di Serie A1, la Champions League e la nazionale. ${a.nome} tiene livello, statistiche e stagioni giocate: scegli il club.</p>
+    <p class="testo-tenue">Ora la carriera si gioca in un club di Serie A1: scegli il tuo.</p>
     <form class="carriera-form" id="carrieraConverti" autocomplete="off">
       <label>Club di Serie A1<select id="carClub">${opzioniClub('PRO')}</select></label>
-      <button type="submit" class="m-cta corta"><span><b>Continua nel club</b><small>Stagione ${stagioneTesto(CARRIERA.annoInizio)}</small></span><i>›</i></button>
+      <button type="submit" class="m-cta corta"><span><b>Continua nel club</b></span><i>›</i></button>
     </form>`;
   $('carrieraConverti').onsubmit=e=>{ e.preventDefault(); carriera=convertiCarriera(carriera,$('carClub').value); salvaCarriera(); disegnaCarriera(); };
 }
@@ -86,12 +85,12 @@ function sezioneFine(c){
       <h2>${E.trofei.length?E.trofei.map(t=>t.titolo).join(' · '):E.esiti.map(e=>`${e.nome}: ${esitoTesto(e,c)}`).join(' · ')}</h2>
       <p class="testo-tenue">${E.raggiunti.length} obiettivi su ${c.obiettivi.length} · ${c.atleta.ruolo===0?`${T.parate} parate`:`${T.gol} gol`} · voto medio ${virgola(T.voto)} · bonus ${E.bonus} esperienza</p></div></div>
     <form class="carriera-form carriera-mercato" id="carrieraMercato"><label>Club della stagione ${succ}<select id="carrieraClub">${opzioniClub(c.club)}</select></label>
-      <button type="submit" class="m-cta corta" id="carrieraStagione"><span class="m-play"></span><span><b>Inizia la stagione ${succ}</b><small>Un anno in più, nuovi calendari</small></span><i>›</i></button></form>`;
+      <button type="submit" class="m-cta corta" id="carrieraStagione"><span class="m-play"></span><span><b>Inizia la stagione ${succ}</b></span><i>›</i></button></form>`;
 }
 function sezioneProssima(c,m){
   const p=m.partita, a=c.atleta, conClub=m.squadra===c.club;
   return `<div class="torneo-prossima"><div><p class="soprattitolo">${etichettaGara(m.tipo,p).toUpperCase()}</p><h2>${bandiera(p.casa)}<span>${nome(p.casa)}</span><i>VS</i><span>${nome(p.ospite)}</span>${bandiera(p.ospite)}</h2></div><span class="tag-tu">TU: #${a.num} · ${conClub?'CLUB':'NAZIONALE'}</span></div>
-    <div class="torneo-azioni"><button type="button" class="m-cta corta" id="carrieraGioca"><span class="m-play"></span><span><b>Gioca la prossima</b><small>Sei titolare, il voto è tuo</small></span><i>›</i></button>
+    <div class="torneo-azioni"><button type="button" class="m-cta corta" id="carrieraGioca"><span class="m-play"></span><span><b>Gioca la prossima</b></span><i>›</i></button>
       <button type="button" class="azione-secondaria" id="carrieraSimula">Simula la gara · senza voto né esperienza</button></div>
     ${ultimaSimulata?`<p class="nota-torneo" id="carrieraSimulata">${ultimaSimulata}</p>`:''}`;
 }
@@ -122,7 +121,7 @@ export function disegnaCarriera(){
         ${c.bacheca.length?`<h3 class="etichetta-sezione">Bacheca · ${c.bacheca.length}</h3><div class="carriera-obiettivi carriera-bacheca">${c.bacheca.map(t=>`<div class="fatto ${t.medaglia}"><span>${bandiera(t.squadra)}</span><span>${t.titolo}</span><b>${t.stagione}</b></div>`).join('')}</div>`:''}
         ${c.storico.length?`<h3 class="etichetta-sezione">Stagioni passate</h3>${c.storico.map(s=>`<div class="calendario-riga"><span><small>${s.anno?stagioneTesto(s.anno):`Stagione ${s.stagione}`} · ${s.eta} anni · OVR ${s.valutazione}</small><span class="carriera-sfida">${s.soloNazionale?`${bandiera(s.nazionale)} ${s.posto}° posto con la nazionale`:`${bandiera(s.club)} ${nome(s.club)} · ${s.raggiunti}/${s.obiettivi} obiettivi`}</span></span><b>${a.ruolo===0?s.parate+' parate':s.gol+' gol'} · ${virgola(s.voto)}</b></div>`).join('')}`:''}</section>
     </div>
-    <p class="nota-torneo">Carriera salvata automaticamente dopo ogni gara. <button type="button" class="link-carriera" id="carrieraNuova">Nuova carriera</button></p>`;
+    <p class="nota-torneo"><button type="button" class="link-carriera" id="carrieraNuova">Nuova carriera</button></p>`;
   if($('carrieraGioca')) $('carrieraGioca').onclick=preparaGaraCarriera;
   if($('carrieraSimula')) $('carrieraSimula').onclick=()=>{
     const r=simulaGara(carriera); if(!r) return;

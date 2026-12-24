@@ -9,14 +9,14 @@ import { azzeraStatistiche, stat } from './statistiche.js';
 import { abilitaEffetti, initAudio } from './audio.js';
 import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './costanti.js';
 import { preferenzeCamera } from './grafica/visuali-partita.js';
-import { impostaQualita, preferenzaQualita, qualitaVisiva } from './grafica/qualita.js';
+import { impostaQualita, preferenzaQualita } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
 import { RUOLI, CHIAVE, STAT_NOMI, candidati, club, convocati, eClub, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
-import { azzeraScelta, disegnaPanchina, riepilogoCambi } from './panchinaVista.js';
+import { azzeraScelta, disegnaPanchina, quantiCambi } from './panchinaVista.js';
 import { apriRegistro } from './cronaca.js';
 import { kickoff, menuTempiAttivo } from './regole.js';
 import { azzeraGara } from './azzera-gara.js';
@@ -25,13 +25,13 @@ import { iconaMano } from './mano.js';
 import { FINTE, firmaFinta, repertorioFinta } from './finte.js';
 import { chiamaUomo, passaAZona } from './ia.js';
 import { COMPETIZIONI, classificaGirone, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
-import { applicaSchema, caricaSchema, copiaSchema, nomePosizione } from './schemi.js';
-import { inizializzaEditor, aggiornaRiepilogoStrategia } from './tattiche-menu.js';
-import { aggiornaRiepilogoUomo, inizializzaUomo } from './uomo-editor.js';
-import { renderTattichePausa } from './tattiche-pausa.js';
+import { applicaSchema, caricaPersonale, nomePosizione } from './schemi.js';
+import { inizializzaEditor } from './tattiche-menu.js';
+import { inizializzaUomo } from './uomo-editor.js';
+import { haUomoInPiu, mostraScheda, pianoScelto, renderTattichePausa } from './tattiche-pausa.js';
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriProvaTocco } from './prova-tocco.js';
-import { apriComandi, chiudiDettagliComandi } from './comandi-vista.js';
+import { apriComandi } from './comandi-vista.js';
 import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
@@ -65,16 +65,15 @@ export function vai(v,senzaStoria){
   if(v==='squadre') apriSezioneSquadre();
   if(v==='convocazione') disegnaConvocazione();
   if(v==='bacheca') disegnaBacheca(); else sezioneBacheca=null;
-  if(v==='tattiche') disegnaTattiche();
+  if(v==='tattiche'){ mostraScheda(game.possTeam&&game.possTeam!==teams[0]?'difesa':'attacco'); disegnaTattiche(); }      // v1.81: si apre su quello che sta succedendo in acqua
   if(v==='intervallo') disegnaIntervallo();
   if(v==='pagelle') disegnaPagelle($('pagelleBox'),ultimePagelle?.voti,ultimePagelle?.mio);
   if(v==='squadre') disegnaSquadre();
-  if(v==='squadre'||v==='torneo'||v==='impostazioni'){ aggiornaRiepilogoStrategia(); aggiornaRiepilogoUomo(); }
   if(v==='panchina') disegnaPanchina();
-  if(v==='pausa'||v==='intervallo') document.querySelectorAll('[data-cambi]').forEach(e=>{ e.textContent=riepilogoCambi(); e.classList.toggle('serve',/da cambiare$/.test(e.textContent)&&!/^Nessuno/.test(e.textContent)); });
+  if(v==='pausa'||v==='intervallo'){ const n=quantiCambi(); document.querySelectorAll('[data-cambi]').forEach(e=>{ e.textContent=n; e.hidden=!n; e.title=n===1?'1 giocatore da cambiare':n+' giocatori da cambiare'; }); }
   else azzeraScelta();
   if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
-  if(v==='comandi') apriComandi(); else chiudiDettagliComandi();
+  if(v==='comandi') apriComandi();
 }
 function indietro(){ vai(storia.pop()||(game.state==='paused'?'pausa':game.state==='over'?'fine':'home'),true); }
 document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.va==='squadre') preparaSingola(); vai(b.dataset.va); }));
@@ -85,23 +84,17 @@ inizializzaUomo({apri:()=>vai('uomo'),torna:()=>indietro()});
 inizializzaCarriera({ vai, scegliSquadre:(a,b)=>scegliSquadre(a,b), prepara:()=>{ torneoAttivo=null; partitaTorneo=null; game.torneoMatch=null; game.torneo=false; game.state='menu'; } });
 
 // ---------- impostazioni: valori di prima, ricordati per la prossima volta ----------
-function gruppo(attr,applica,chiave){
-  const bottoni=[...document.querySelectorAll(`[data-${attr}]`)];
-  const scegli=v=>{ for(const x of bottoni) x.classList.toggle('on',x.dataset[attr]===v); applica(v); if(chiave) salva(chiave,v); };
-  for(const b of bottoni) b.onclick=()=>scegli(b.dataset[attr]);
-  const v=chiave&&leggi(chiave); if(v&&bottoni.some(x=>x.dataset[attr]===v)) scegli(v);
-}
 function scegliVisuale(v){
   preferenzeCamera.visuale=v;
-  $('descrizioneVisuale').textContent=$('selVisuale').selectedOptions[0].dataset.descrizione;
+  for(const b of document.querySelectorAll('[data-visuale]')){ const on=b.dataset.visuale===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
 }
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
-  effetti:['selEffetti',v=>abilitaEffetti(v==='1'),'pallanuoto-effetti'],
   arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'],
   // v1.47: la piscina scelta vale per la partita veloce e si monta alla partenza (newMatch), non a ogni tocco della tendina
   piscina:['selPiscina',()=>{},'pallanuoto-piscina'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
 export function imposta(nome,valore){
+  if(nome==='effetti'){ $('selEffetti').checked=String(valore)==='1'; $('selEffetti').onchange(); return; }
   if(!TENDINE[nome]) return;
   const [id,applica,chiave]=TENDINE[nome], sel=$(id);
   if(![...sel.options].some(o=>o.value===String(valore))) return;
@@ -115,14 +108,17 @@ for(const [nome,[id,applica,chiave]] of Object.entries(TENDINE)){
 const selettoreQualita=$('selQualita');
 function aggiornaOpzioneQualita(){
   selettoreQualita.value=preferenzaQualita();
-  $('livelloQualita').textContent=selettoreQualita.value==='auto' ? `Ora in modalità ${qualitaVisiva.livello}` : '';
 }
 selettoreQualita.onchange=()=>{
   impostaQualita(selettoreQualita.value);
   aggiornaOpzioneQualita();
 };
-gruppo('fps',v=>setFps(v==='1'),null);
-if(fpsIniziale()) document.querySelector('[data-fps="1"]').click();
+for(const b of document.querySelectorAll('[data-visuale]')) b.onclick=()=>imposta('visuale',b.dataset.visuale);
+// v1.81: acceso o spento si sceglie sempre con lo stesso interruttore
+$('selEffetti').onchange=()=>{ const v=$('selEffetti').checked?'1':'0'; abilitaEffetti(v==='1'); salva('pallanuoto-effetti',v); };
+$('selEffetti').checked=leggi('pallanuoto-effetti')!=='0'; abilitaEffetti($('selEffetti').checked);
+$('opFps').onchange=()=>setFps($('opFps').checked);
+if(fpsIniziale()){ $('opFps').checked=true; setFps(true); }
 
 // ---------- squadre ----------
 const scelta=['ITA','HUN'];
@@ -165,7 +161,7 @@ function disegnaRosa(){
   const aiuto=postoScelto!==null?`Chi mettere come <b>${POSTI[postoScelto]}</b>?`
     :riservaScelta?`Chi mettere al posto di <b>${riservaScelta.nome}</b>?`
     :'Tocca un giocatore per cambiarlo.';
-  $('rosa').innerHTML=`<p class="fm-aiuto fm-fonte">${inTorneo?'I tuoi convocati.':'I giocatori della nazionale.'} In partita ne vanno 14, i più forti per ruolo.</p><p class="fm-aiuto">${aiuto}</p>`+
+  $('rosa').innerHTML=`<p class="fm-aiuto fm-fonte">In partita ne vanno 14, i più forti per ruolo.</p><p class="fm-aiuto">${aiuto}</p>`+
     `<div class="fm-titolo">In acqua</div>`+inAcqua.map((g,i)=>`<button type="button" class="fig fm${postoScelto===i?' scelto':''}${g.campione?' camp':''}" data-posto="${i}"><i class="fm-posto">${POSTI[i]}</i>${scheda(g)}</button>`).join('')+
     `<div class="fm-titolo">Panchina</div>`+riserve.map(g=>{ const ok=postoScelto!==null&&(g.ruolo===0)===(postoScelto===0);
       return `<button type="button" class="fig ris${ok?' puo':''}${riservaScelta===g?' scelto':''}${g.campione?' camp':''}" data-riserva="${g.id}">${scheda(g)}</button>`; }).join('')+
@@ -324,18 +320,19 @@ function disegnaHome(){
   }).join('');
   $('numeroTrofei').textContent=bacheca.filter(t=>t.medaglia).length;
 }
+const FORMULE={
+  a1:'14 club, andata e ritorno. Una gara pari finisce ai rigori: 2 punti a chi vince, 1 a chi perde. Le prime 8 giocano i play-off scudetto.',
+  champions:'16 club in quattro gironi, andata e ritorno. Le prime due passano ai gironi dei quarti, poi c’è la Final Four.',
+  mondiali:'16 nazionali in quattro gironi. Le prime vanno ai quarti, le seconde e le terze agli spareggi.',
+  europei:'16 nazionali in quattro gironi. Le prime tre passano alla seconda fase, poi semifinali e finali.'
+};
 function disegnaNazionali(){
   const c=COMPETIZIONI[tipoScelto], attuale=campagne[tipoScelto];
   $('nazionaleTitolo').textContent=c.nome;
   // v1.46: per i club la stessa schermata sceglie la squadra e avvia la stagione (calendario e gironi veri)
-  $('nazionaleSopra').textContent=c.club?'UN CLUB. TUTTA LA STAGIONE.':'UNA NAZIONALE. TUTTO IL TORNEO.';
   $('sorteggiaTorneo').querySelector('b').textContent=c.club?'Inizia la stagione':'Sorteggia i gironi';
-  $('sorteggiaTorneo').querySelector('small').textContent=c.club?'Calendario e risultati saranno salvati':'Le scelte e il sorteggio saranno salvati';
-  $('formulaTorneo').textContent=tipoScelto==='a1'?'14 club · andata e ritorno, niente pareggi: rigori con 2 punti a chi vince e 1 a chi perde. Le prime 8 ai play-off scudetto: quarti e semifinali al meglio delle 3 gare, finale al meglio delle 5.'
-    :tipoScelto==='champions'?'16 club in quattro gironi veri, andata e ritorno. Le prime due ai gironi dei quarti, poi la Final Four.'
-    :tipoScelto==='mondiali'?'24 nazionali disponibili · 16 al torneo. Quattro gironi: le prime ai quarti, seconde e terze agli spareggi.':'16 nazionali · quattro gironi. Le prime tre alla seconda fase, poi semifinali e finali.';
+  $('formulaTorneo').textContent=FORMULE[tipoScelto];
   $('nazionaliTorneo').innerHTML=perNome(c.codici).map(cod=>`<button type="button" class="nazionale-card${cod===nazionaleScelta?' on':''}" data-nazionale="${cod}" aria-pressed="${cod===nazionaleScelta}">${bandiera(cod,'band',true)}<span><b>${nome(cod)}</b><small>${c.club?sq(cod).citta:cod} · ${sq(cod).forza} OVR</small></span></button>`).join('');
-  $('nazionaleScelta').textContent=`Giocherai con ${nome(nazionaleScelta)}. Le altre partite sono simulate.`;
   $('slotEsistente').innerHTML=attuale?`<div class="slot-esistente"><span>${finito(attuale)?'Ultimo torneo':'Torneo salvato'}: <b>${nome(attuale.nazionale)}</b> · ${finito(attuale)?esitoTorneo(attuale):faseNome(attuale.fase)}</span><button type="button" data-continua="${tipoScelto}">${finito(attuale)?'Rivedi':'Continua'} ›</button></div>`:'';
 }
 export function creaCampagna(tipo,nazionale,seme){
@@ -366,11 +363,11 @@ function disegnaTorneo(){
   $('simulaBronzo').hidden=!m||m.fase!=='bronzo';
   if(!t.convocati) t.convocati=convocatiAutomatici(t.nazionale);      // tornei salvati prima della v0.86
   { const P=tutti(t.nazionale), C=P.filter(g=>t.convocati.includes(g.id)), cambiabili=!giocataDalla(t);
-    $('torneoConvocati').innerHTML=`<span>Convocati: <b>${C.length}</b> · ${C.filter(g=>g.ruolo===0).length} portieri</span><button type="button" id="torneoConvocatiApri">${cambiabili?'Scegli i convocati':'Vedi i convocati'}</button><small>${cambiabili?`Prima della prima partita scegli i ${CONVOCATI.totale} tra tutti i ${P.length} disponibili della nazionale; poi a ogni partita ne vanno in lista 14.`:'La convocazione vale per tutto il torneo: a ogni partita ne vanno in lista 14.'}</small>`;
+    $('torneoConvocati').innerHTML=`<span>Convocati: <b>${C.length}</b> · ${C.filter(g=>g.ruolo===0).length} portieri</span><button type="button" class="azione-secondaria" id="torneoConvocatiApri">${cambiabili?'Scegli i convocati':'Vedi i convocati'}</button>`;
     $('torneoConvocatiApri').onclick=()=>vai('convocazione'); }
-  $('torneoNota').textContent=memoriaDisponibile?(finale?'Percorso registrato nella bacheca.':t.eliminatoDalTitolo?'Resta una medaglia: gioca o simula la finale per il bronzo.':'Sorteggio e risultati salvati automaticamente dopo ogni gara.'): 'La memoria del browser non è disponibile: i progressi restano solo in questa sessione.';
+  $('torneoNota').textContent=memoriaDisponibile?(finale?'':t.eliminatoDalTitolo?'Resta una medaglia: gioca o simula la finale per il bronzo.':''): 'La memoria del browser non è disponibile: i progressi restano solo in questa sessione.';
   const fasi=t.tipo==='a1'?['campionato','playoff_quarti','playoff_semifinali','playoff_finale']:t.tipo==='champions'?['gironi','quarti_gironi','semifinali','finale']:t.tipo==='mondiali'?['gironi','spareggi','quarti','semifinali','finale']:['gironi','seconda_fase','semifinali','finale'];
-  $('torneoPercorso').innerHTML=fasi.map(f=>`<div class="tappa${t.fase===f?' attuale':''}"><b>${faseNome(f)}</b><small>${t.partite.filter(p=>p.fase===f&&(p.casa===t.nazionale||p.ospite===t.nazionale)&&p.golCasa!=null).length} gare completate</small></div>`).join('');
+  $('torneoPercorso').innerHTML=fasi.map(f=>`<div class="tappa${t.fase===f?' attuale':''}"><b>${faseNome(f)}</b></div>`).join('');
   $('torneoGruppi').innerHTML=Object.entries(t.gruppi).map(([g,codici])=>{
     const righe=classificaGirone(t,g);
     return `<article class="girone${codici.includes(t.nazionale)?' tuo-girone':''}"><h4>${g==='A1'?'CLASSIFICA':`GIRONE ${g}`}${codici.includes(t.nazionale)?`<span>${COMPETIZIONI[t.tipo].club?'LA TUA SQUADRA':'LA TUA NAZIONALE'}</span>`:''}</h4><table><thead><tr><th scope="col">${COMPETIZIONI[t.tipo].club?'Squadra':'Nazionale'}</th><th scope="col">G</th><th scope="col">DR</th><th scope="col">PT</th></tr></thead><tbody>${righe.map((r,i)=>`<tr class="${r.codice===t.nazionale?'riga-tu':''}"><th scope="row"><span>${i+1}</span>${bandiera(r.codice)} ${nome(r.codice)}</th><td>${r.giocate}</td><td>${r.differenzaReti>0?'+':''}${r.differenzaReti}</td><td><b>${r.punti}</b></td></tr>`).join('')}</tbody></table></article>`;
@@ -422,7 +419,7 @@ function disegnaConvocazione(){
   const ok=C.size===CONVOCATI.totale&&gk>=CONVOCATI.portieriMin&&gk<=CONVOCATI.portieriMax;
   $('convTesto').textContent=`${nome(t.nazionale)} · ${COMPETIZIONI[t.tipo].nome}: scegline ${CONVOCATI.totale}, con ${CONVOCATI.portieriMin} o ${CONVOCATI.portieriMax} portieri.${cambiabili?'':' Il torneo è cominciato: non si cambia più.'}`;
   $('convContatore').textContent=`${C.size} convocati su ${CONVOCATI.totale} · ${gk} portieri${ok?'':C.size>CONVOCATI.totale?' · troppi':''}`;
-  const gruppi=[['Portieri',[0]],['Centroboa',[1]],['Difensori e punto',[6]],['Ali',[2,3]],['Mezzi',[4,5]]];
+  const gruppi=[['Portieri',[0]],['Centroboa',[1]],['Difensori centrali',[6]],['Posizioni 1 e 5',[2,3]],['Posizioni 2 e 4',[4,5]]];
   $('convLista').innerHTML=gruppi.map(([titolo,ruoli])=>{ const G=P.filter(g=>ruoli.includes(g.ruolo)).sort((a,b)=>b.ovr-a.ovr);
     return G.length?`<div class="fm-titolo">${titolo} (${G.filter(g=>C.has(g.id)).length} su ${G.length})</div>`+G.map(g=>`<button type="button" class="fig${C.has(g.id)?' on':''}${g.campione?' camp':''}" data-conv="${g.id}" aria-pressed="${C.has(g.id)}"${cambiabili?'':' disabled'}>${scheda(g,'',true)}<small class="fm-dati">${(g.convocazioni||[]).map(e=>NOMI_EVENTI[e]||e).join(' · ')}</small></button>`).join(''):''; }).join('');
   $('convLista').querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>{ if(!cambiabili) return; const id=b.dataset.conv, g=P.find(x=>x.id===id);
@@ -444,10 +441,9 @@ function archiviaTorneo(t){
 function disegnaBacheca(){
   const sezione=sezioneBacheca||(bacheca.length||!recordAttuali().gare?'trofei':'record'), suRecord=sezione==='record';
   document.querySelectorAll('#sezioniBacheca [data-bacheca]').forEach(b=>{ const on=b.dataset.bacheca===sezione; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  $('bachecaSopra').textContent=suRecord?'PARTITA DOPO PARTITA.':'OGNI PERCORSO RESTA.'; $('bachecaTitolo').textContent=suRecord?'I TUOI RECORD.':'IL TUO PALMARÈS.';
   $('bachecaTrofei').hidden=suRecord; $('bachecaRecord').hidden=!suRecord;
   if(suRecord){ disegnaRecord($('bachecaRecord'),nome); return; }
-  $('bachecaTrofei').innerHTML=bacheca.length?bacheca.map(t=>`<article class="bacheca-trofeo ${t.medaglia||'senza-medaglia'}"><div class="premio-bacheca">${t.medaglia?coppa(t.tipo,t.medaglia):'<span class="piazzamento-bacheca">'+t.piazzamento+'°</span>'}</div><div><p class="soprattitolo">${COMPETIZIONI[t.tipo].nome} · ${new Date(t.data).toLocaleDateString('it-IT')}</p><h2>${bandiera(t.nazionale)}${nome(t.nazionale)}</h2><p class="premio-nome">${esitoTorneo(t)}</p><details><summary>Il percorso · ${t.percorso.length} partite</summary>${t.percorso.map(p=>`<div class="calendario-riga"><span><small>${faseNome(p.fase)}</small>${sfida(p)}</span><b>${risultato(p)}</b></div>`).join('')}</details></div></article>`).join(''):`<div class="bacheca-vuota">${coppa('mondiali')}<h2>La prima coppa ti aspetta.</h2><p>Completa un torneo per conservare qui nazionale, risultati e medaglie.</p><button type="button" class="azione-secondaria" data-apri-mondiali>Gioca i Mondiali ›</button></div>`;
+  $('bachecaTrofei').innerHTML=bacheca.length?bacheca.map(t=>`<article class="bacheca-trofeo ${t.medaglia||'senza-medaglia'}"><div class="premio-bacheca">${t.medaglia?coppa(t.tipo,t.medaglia):'<span class="piazzamento-bacheca">'+t.piazzamento+'°</span>'}</div><div><p class="soprattitolo">${COMPETIZIONI[t.tipo].nome} · ${new Date(t.data).toLocaleDateString('it-IT')}</p><h2>${bandiera(t.nazionale)}${nome(t.nazionale)}</h2><p class="premio-nome">${esitoTorneo(t)}</p><details><summary>Il percorso · ${t.percorso.length} partite</summary>${t.percorso.map(p=>`<div class="calendario-riga"><span><small>${faseNome(p.fase)}</small>${sfida(p)}</span><b>${risultato(p)}</b></div>`).join('')}</details></div></article>`).join(''):`<div class="bacheca-vuota">${coppa('mondiali')}<p>Non hai ancora vinto un trofeo.</p><button type="button" class="azione-secondaria" data-apri-mondiali>Gioca i Mondiali ›</button></div>`;
 }
 document.querySelectorAll('[data-competizione]').forEach(b=>b.onclick=()=>{ tipoScelto=b.dataset.competizione; const C=COMPETIZIONI[tipoScelto].codici; nazionaleScelta=C.includes(scelta[0])?scelta[0]:C.includes('ITA')?'ITA':C.includes('PRO')?'PRO':C[0]; vai('nazionale'); });
 $('menu').addEventListener('click',e=>{
@@ -494,10 +490,10 @@ function preparaPausa(){
   const rigori=game.rigoriFinali;
   // v1.71: nel training center la pausa ha solo quello che serve
   $('vPausa').classList.toggle('in-sfida',!!game.sfida);
-  $('esciPartita').textContent=game.sfida?'Esci dalla sfida':'Esci dalla gara e torna alla home';
-  if(game.sfida){ const S=statoSfida(); $('pausaPunteggio').innerHTML=`<p class="soprattitolo">TRAINING CENTER</p><div class="pausa-squadre"><b>${S.nome}</b></div><p class="testo-tenue">${Math.max(1,S.tentativo)} di ${S.totale}</p>`; $('pausaSalvataggio').textContent='Uscendo, questa prova non conta per il record.'; return; }
+  $('esciPartita').textContent=game.sfida?'Esci dalla sfida':'Esci dalla gara';
+  if(game.sfida){ const S=statoSfida(); $('pausaPunteggio').innerHTML=`<p class="soprattitolo">TRAINING CENTER</p><div class="pausa-squadre"><b>${S.nome}</b></div><p class="testo-tenue">${Math.max(1,S.tentativo)} di ${S.totale}</p>`; return; }
   $('pausaPunteggio').innerHTML=`<p class="soprattitolo">${torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'PARTITA SINGOLA'}</p><div class="pausa-squadre">${bandiera(teams[0].codice)}<b>${teams[0].short} <strong>${teams[0].score} – ${teams[1].score}</strong> ${teams[1].short}</b>${bandiera(teams[1].codice)}</div><div class="pausa-cronometri"><span><small>${game.period}° TEMPO</small><b>${fmt(game.clock)}</b></span><span><small>POSSESSO ${game.possTeam?.short||'—'}</small><b>${game.possTeam?Math.ceil(game.shot)+' s':'—'}</b></span>${rigori?`<span><small>SERIE DI RIGORI</small><b>${rigori.gol[0]} – ${rigori.gol[1]}</b></span>`:''}</div>`;
-  $('pausaSalvataggio').textContent=torneoAttivo?'I risultati delle gare concluse sono salvati. Uscendo, questa gara ripartirà dall’inizio.':'Uscendo perderai questa gara. Puoi riprenderla finché resti in pausa.';
+ 
 }
 // v1.17 (spunto C): dalla pillola della tattica in campo alla scheda Tattica, a gioco fermo; Indietro porta alla pausa
 export function apriTatticaInCampo(){
@@ -550,16 +546,18 @@ function disegnaTattiche(){
   renderTattichePausa(teams[0]);
 }
 $('tattichePausa').onclick=e=>{
+  const tab=e.target.closest('[data-scheda-tattica]'); if(tab){ mostraScheda(tab.dataset.schedaTattica); disegnaTattiche(); return; }
   const b=e.target.closest('[data-tattica]'); if(!b||game.state!=='paused') return;
   const t=teams[0], i=+b.dataset.schema;
   if(b.dataset.tattica==='uomo'){
-    if(game.possTeam!==t||!teams[1].players.some(p=>p.excluded)) return;
+    if(!haUomoInPiu(t)) return;
     chiamaUomo(t,i<3?i:-1);
   }
   else if(b.dataset.tattica==='attacco'){
-    const difesa=t.defPlay, emergenza=t.emergenza, zona=t.zonaScelta||0;
-    applicaSchema(t,b.dataset.schema==='personale'?caricaSchema():copiaSchema(['arco','entrata','incrocio','boa'][i]));
-    t.defPlay=difesa; t.schema.difesa=difesa; t.emergenza=t.schema.emergenza=emergenza; t.zonaScelta=t.schema.zona=zona;
+    // l'attacco cambia, la difesa resta quella scelta
+    const difesa=t.defPlay, emergenza=t.emergenza, zona=t.zonaScelta||0, aiuti=t.schema?.aiuti;
+    if(!applicaSchema(t,pianoScelto(b.dataset.schema,caricaPersonale()))) return;
+    t.defPlay=difesa; t.schema.difesa=difesa; t.emergenza=t.schema.emergenza=emergenza; t.zonaScelta=t.schema.zona=zona; if(aiuti) t.schema.aiuti=aiuti;
   }
   else if(b.dataset.tattica==='zona'){ t.zonaScelta=[1,2,3,4].includes(i)?i:0; if(t.schema) t.schema.zona=t.zonaScelta; }
   else if(b.dataset.tattica==='emergenza'){ t.emergenza=i===1?1:3; if(t.schema) t.schema.emergenza=t.emergenza; }
@@ -654,8 +652,7 @@ export function endMatch(){
   const novita=rigaNovita(registraRecord({ mia:teams[0].codice, avversaria:teams[1].codice, fatti:a, subiti:b, esito:vinto?1:perso?-1:0, rigori:!!rigori, tempo:PERIOD_LEN, quando:new Date().toISOString(),
     atleti:ultimePagelle.voti.squadre[0].righe.map(r=>({ id:r.id, nome:r.nome, ruolo:r.ruolo, gol:r.prestazione.gol, parate:r.prestazione.parate })) }),nome);
   $('final').innerHTML=`<p class="soprattitolo">${garaC?`CARRIERA · ${garaC.etichetta.toUpperCase()}`:torneoAttivo?`${COMPETIZIONI[torneoAttivo.tipo].nome} · ${faseNome(partitaTorneo?.fase)}`:'FISCHIO FINALE'}</p><div class="fin-esito">${vinto?'Vittoria!':perso?'Sconfitta':'Pareggio'}</div><div class="fin-punteggio">${bandiera(teams[0].codice)}<b>${teams[0].name} ${a} – ${b} ${teams[1].name}</b>${bandiera(teams[1].codice)}</div>${rigori?`<div class="fin-rigori">Rigori: ${rigori.gol[0]} – ${rigori.gol[1]}</div>`:''}<div class="fin-nota">${rigaCarriera?rigaCarriera:torneoAttivo?(finito(torneoAttivo)?esitoTorneo(torneoAttivo):'Risultato salvato. Scopri la prossima avversaria.'):novita?'':(vinto?'Bella partita.':perso?'La prossima sfida ti aspetta.':'Una sfida alla pari.')}</div>${riquadroMigliore(ultimePagelle.voti)}${novita}`;
-  $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al centro torneo':perso?'Rivincita':'Rigioca';
-  $('rigioca').querySelector('small').textContent=garaC?'Classifica, obiettivi e prossima gara':torneoAttivo?(finito(torneoAttivo)?'Classifiche e percorso':'Risultati e prossima gara'):'Stesse squadre';
+  $('rigioca').querySelector('b').textContent=garaC?'Vai alla carriera':torneoAttivo?'Vai al torneo':perso?'Rivincita':'Rigioca';
   const mostraFine=()=>{
     // La premiazione deve cominciare davanti al giocatore, dopo il replay. v1.00: anche durante la diretta del gol sulla sirena che
     // precede il replay (2,4 s; prima 1,2 s, finita prima di questo primo controllo). eta>0: la diretta scorre davvero.
@@ -689,6 +686,6 @@ for(const t of Object.values(campagne)) archiviaTorneo(t);
 vai('home',true);
 
 // versione del prototipo (da package.json, vedi vite.config.js): in home e in pausa, così si vede quando il gioco si aggiorna
-for(const el of document.querySelectorAll('#sub, .versione-pausa')) el.textContent='Prototipo v'+__VERSIONE__;
+for(const el of document.querySelectorAll('#sub')) el.textContent='Prototipo v'+__VERSIONE__;
 // v1.54: prova del tocco nelle Opzioni (prova-tocco.js)
 $('vaiProvaTocco')?.addEventListener('click',apriProvaTocco);

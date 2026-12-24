@@ -6,18 +6,18 @@ import { liberatoDalloSchema, occasioneBoa } from './tiri.js';
 import { ENTRATE_REATTIVE as E, SCHEMI_PARITA as SPa } from './taratura.js';
 
 export const CHIAMATE={
-  A:{id:'A',nome:'Taglio 3 → 5',breve:'3 → 5',tipo:'Taglio',descrizione:'La Pos. 3 serve la 2 e taglia verso la 5. Leggi il tagliante o l’ala che sale.'},
-  B:{id:'B',nome:'Taglio 3 → 1',breve:'3 → 1',tipo:'Taglio',descrizione:'La Pos. 3 serve la 4 e taglia verso la 1. Lato adatto a mancini o tiratori molto abili.'},
-  C:{id:'C',nome:'Entrata 2 al palo',breve:'2 al palo',tipo:'Entrata',descrizione:'La Pos. 2 serve la 3 e attacca il palo; un compagno copre lo spazio lasciato.'},
-  P:{id:'P',nome:'Blocco e uscita',breve:'Blocco',tipo:'Uscita',descrizione:'L’ala prepara un blocco per l’esterno del suo lato. Poi scegli il tagliante verso il palo oppure il compagno che esce a ricevere. I numeri indicano i posti attuali, non le calotte.'},
+  A:{id:'A',nome:'Taglio 3 → 5',breve:'3 → 5',tipo:'Taglio',avviso:'passa la palla al 2',descrizione:'Il 3 passa la palla al 2 e nuota verso la porta, dalla parte del 5. Passa a lui se si libera, oppure al 5 che si alza.'},
+  B:{id:'B',nome:'Taglio 3 → 1',breve:'3 → 1',tipo:'Taglio',avviso:'passa la palla al 4',descrizione:'Il 3 passa la palla al 4 e nuota verso la porta, dalla parte dell’1. Riesce meglio con un mancino o con un tiratore molto abile.'},
+  C:{id:'C',nome:'Entrata 2 al palo',breve:'2 al palo',tipo:'Entrata',avviso:'passa la palla al 3',descrizione:'Il 2 passa la palla al 3 e nuota verso il palo. Un compagno copre il posto che ha lasciato.'},
+  P:{id:'P',nome:'Blocco e uscita',breve:'Blocco',tipo:'Uscita',descrizione:'L’1 o il 5 blocca il difensore del compagno vicino. Poi scegli tu a chi passare: a chi va verso il palo o a chi esce a ricevere.'},
   // v1.28 e v1.65: partono subito al tocco, senza il passaggio che apre A, B e C
-  U:{id:'U',nome:'Uscita del centro',breve:'Centro',pillola:'Uscita centro',tipo:'Uscita',avviso:'servi chi entra al centro',descrizione:'Il centroboa esce e incrocia l’ala lontana dalla palla, che entra al centro al suo posto. Servi l’ala appena ha passato l’incrocio.'},
-  T:{id:'T',nome:'Incrocio delle ali',breve:'Ali',pillola:'Incrocio ali',tipo:'Incrocio',avviso:'servi l’ala che sbuca dall’altra parte',descrizione:'Le due ali si scambiano il lato davanti alla porta e i marcatori si intralciano. Servi quella che sbuca libera.'},
-  I:{id:'I',nome:'Incrocio 1-2',breve:'1-2',pillola:'Incrocio 1-2',tipo:'Incrocio',avviso:'servi chi esce libero dall’incrocio',descrizione:'Dalla parte lontana dalla palla l’ala entra e l’esterno scende al suo posto passandole accanto. Servi chi resta libero.'},
-  G:{id:'G',nome:'Giostra',breve:'Giostra',tipo:'Rotazione',avviso:'servi chi entra al centro o il centroboa al palo',descrizione:'L’ala della palla entra al centro, il centroboa scivola al palo lontano e l’altra ala sale. Servi il primo che si libera.'},
-  V:{id:'V',nome:'Taglia e torna',breve:'E torna',pillola:'Taglia e torna',tipo:'Finto taglio',avviso:'servi l’esterno quando torna fuori',descrizione:'Un esterno finge il taglio, si ferma e torna fuori a ricevere per il tiro. Utile contro la zona.'},
+  U:{id:'U',nome:'Uscita del centro',breve:'Centro',pillola:'Uscita centro',tipo:'Uscita',avviso:'servi chi entra al centro',descrizione:'Il centroboa esce e si incrocia con l’1 o con il 5, quello lontano dalla palla, che entra al centro al suo posto. Passagli la palla appena si sono incrociati.'},
+  T:{id:'T',nome:'Incrocio 1-5',breve:'1-5',pillola:'Incrocio 1-5',tipo:'Incrocio',avviso:'servi chi sbuca dall’altra parte',descrizione:'L’1 e il 5 si scambiano il lato davanti alla porta e i loro marcatori si intralciano. Passa la palla a chi resta libero.'},
+  I:{id:'I',nome:'Incrocio 1-2',breve:'1-2',pillola:'Incrocio 1-2',tipo:'Incrocio',avviso:'servi chi esce libero dall’incrocio',descrizione:'Dalla parte lontana dalla palla due compagni si scambiano il posto passandosi accanto: uno entra e l’altro esce. Passa la palla a chi resta libero.'},
+  G:{id:'G',nome:'Rotazione 1-5-6',breve:'1-5-6',tipo:'Rotazione',avviso:'servi chi entra al centro o il centroboa al palo',descrizione:'L’1 o il 5, quello dalla parte della palla, entra al centro. Il centroboa si sposta al palo lontano e l’altro compagno sale. Passa la palla al primo che si libera.'},
+  V:{id:'V',nome:'Taglia e torna',breve:'E torna',pillola:'Taglia e torna',tipo:'Finto taglio',avviso:'servi l’esterno quando torna fuori',descrizione:'Un compagno finge di nuotare verso la porta, si ferma e torna fuori a ricevere per il tiro. Serve soprattutto contro la zona.'},
 };
-export const avvisoChiamata=id=>CHIAMATE[id].avviso||(id==='P'?'aspetta il blocco, poi scegli chi riceve':'prepara l’appoggio');
+export const avvisoChiamata=id=>CHIAMATE[id].avviso||'aspetta il blocco, poi scegli chi riceve';
 const disponibile=p=>p&&!p.excluded&&!p.uscendo&&!p.isGK;
 const pari=t=>!t.players.some(p=>p.excluded)&&!other(t).players.some(p=>p.excluded);
 
@@ -92,6 +92,6 @@ export function etichettaChiamata(t){
   if(tipo==='P')return c?`${breve} · prepara il blocco`:`${breve} · scegli chi riceve`;
   if(!c)return `${breve} · ${ball.holder?.team===t&&liberatoDalloSchema(ball.holder)?'passa ora':'in azione'}`;
   if(ball.holder?.team===t&&Math.abs(goalX(t)-ball.holder.x)>E.attacco)return `Avanza · ${breve}`;
-  if(ball.holder===c.p)return `${breve} · appoggia alla ${tipo==='A'?2:tipo==='B'?4:3}`;
-  return `${breve} · servi la ${tipo==='C'?2:3}`;
+  if(ball.holder===c.p)return `${breve} · passa al ${tipo==='A'?2:tipo==='B'?4:3}`;
+  return `${breve} · passa al ${tipo==='C'?2:3}`;
 }

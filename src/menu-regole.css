@@ -1,0 +1,248 @@
+/* ================= REGOLE DEI MENU (v1.81) =================
+   Ale: «Anche la proporzione dei tasti nelle schermate in cui metti informazioni devono essere le stesse. Non ha senso che uno lo fai
+   piccolo e l'altro enorme. … ti devi mettere delle regole, altrimenti sembra tutto diverso.»
+   Questo file viene dopo stile.css e decide da solo misure e testi di tutte le schermate dei menu: una schermata nuova non ne inventa altre.
+   Le regole scritte per esteso stanno in docs/regole/interfaccia.md; le controlla `npm run regole-menu`.
+     Tasti   una voce che porta avanti (principale, voce di menu): --a-voce. Tutto il resto che si tocca: --a-tasto.
+     Testi   titolo della schermata, nome di una voce, frase, nota. Quattro misure e basta.
+     Colori  ciano pieno = il passo avanti (uno solo per schermata); ciano leggero = la scelta fatta; bordo = si può toccare. */
+#menu{
+  --a-voce:52px; --a-tasto:44px; --r:6px; --s1:6px; --s2:12px; --s3:20px;
+  --t-titolo:19px; --t-nome:16px; --t-testo:13px; --t-nota:11px; --t-grande:26px;
+}
+/* --- testata --- */
+#menu .m-testa{grid-template-columns:var(--a-tasto) 1fr var(--a-tasto);min-height:var(--a-tasto);margin-bottom:var(--s2)}
+#menu .m-testa h2{font-size:var(--t-titolo);font-weight:800;letter-spacing:-.02em;text-align:center}
+#menu .m-testa .m-icona{width:var(--a-tasto);height:var(--a-tasto);font-size:30px}
+/* --- il passo avanti: uno per schermata --- */
+#menu .vista:not(#vHome) .m-cta{min-height:var(--a-voce);padding:8px 16px;gap:12px;border-radius:var(--r)}
+#menu .vista:not(#vHome) .m-cta b{font-size:var(--t-nome);font-weight:900;letter-spacing:-.01em}
+#menu .vista:not(#vHome) .m-cta small{font-size:var(--t-nota)}
+#menu .vista:not(#vHome) .m-cta>i{font-size:22px}
+#menu .vista:not(#vHome) .m-cta .m-play{width:26px;height:26px}
+#menu .vista:not(#vHome) .m-cta .m-play::after{left:10px;top:7px;border-left-width:9px;border-top-width:6px;border-bottom-width:6px}
+#menu .m-fondo .m-cta{flex:0 1 320px;width:100%;max-width:320px;margin:0}
+/* in fondo allo schermo resta sempre a portata di dito, anche se la pagina scorre */
+#menu .vista>.m-fondo,#uomoCrea>.m-fondo{position:sticky;bottom:calc(-1 * max(16px,var(--sb)));margin:auto calc(-1 * var(--s2)) calc(-1 * max(16px,var(--sb)));padding:var(--s2) var(--s2) max(10px,var(--sb));z-index:4;background:linear-gradient(180deg,rgba(8,24,34,0),#081822 26%)}
+/* --- voce di menu: nome, che cosa ci si trova, freccia --- */
+#menu .vista:not(#vHome) .m-voce{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--a-voce);padding:6px 14px;border-radius:var(--r);text-align:left}
+/* due righe stanno in 52: con un carattere più largo un nome va a capo e il tasto non cresce */
+#menu .vista:not(#vHome) .m-voce b{font-size:var(--t-nome);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+#menu .vista:not(#vHome) .m-voce small{display:block;font-size:var(--t-nota);line-height:1.35;color:var(--m-tenue);white-space:normal;max-width:none;margin-top:1px}
+#menu .vista:not(#vHome) .m-voce>i{font-size:22px;margin-left:auto;font-style:normal;color:var(--m-ciano)}
+#menu .vista:not(#vHome) .m-voce>svg,#menu .vista:not(#vHome) .m-voce>.modo-num{flex:none;width:24px;height:24px;font:800 16px/24px system-ui;font-style:normal;text-align:center;letter-spacing:0}
+/* --- tasto normale, scelta fra poche cose, tendina, casella da scrivere --- */
+#menu .azione-secondaria{min-height:var(--a-tasto);padding:8px 14px;border-radius:var(--r);font-size:var(--t-testo);font-weight:750}
+#menu .azione-secondaria:disabled{opacity:.4;cursor:default}
+#menu .seg{border-radius:var(--r);padding:0;gap:0;background:#0a1f2b;border:1px solid var(--m-linea);overflow:hidden}
+#menu .seg button{flex:1 1 auto;min-height:var(--a-tasto);padding:0 12px;border-radius:0;font-size:var(--t-testo)!important;font-weight:750!important;color:#b9d1dc!important;text-align:center}
+#menu .seg button+button{border-left:1px solid var(--m-linea)!important}
+#menu .seg button:is(.on,[aria-selected="true"]){background:#1b5a60!important;color:#fff!important;box-shadow:inset 0 -3px var(--m-ciano)}
+#menu .tendina select,#menu .schema-campo :is(input,select){min-height:var(--a-tasto);border:1px solid #536f7b;border-radius:var(--r);background-color:#0a202d;color:#f4faff;font:700 var(--t-testo) system-ui,-apple-system,sans-serif}
+/* --- testi --- */
+#menu .soprattitolo{font-size:var(--t-nota)}
+
+/* ================= SCHEDA TATTICA (tattica-vista.js), uguale prima della gara e in pausa ================= */
+#menu .tp-contenuto{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s2)}
+.tp-scheda{display:flex;flex-direction:column;gap:var(--s2)}
+.tp-quando{display:flex;align-items:center;gap:10px;color:var(--m-tenue);font-size:var(--t-grande)}.tp-quando i{font-style:normal;line-height:1}
+.tp-ombra{fill:none;stroke:#87adbf;stroke-width:1.2;stroke-dasharray:2 2}
+.tp-quando svg{width:96px;height:64px;flex:none;border-radius:4px;background:#0c3445}.tp-quando text{font:850 9px system-ui;fill:#e6f3f7}
+.tp-tasto{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:var(--a-tasto);min-width:150px;padding:4px 18px;box-sizing:border-box;border:2px solid var(--h-oro);border-radius:var(--r);background:rgba(10,30,46,.9);color:#fff}
+.tp-tasto small{font-size:var(--t-nota);font-weight:700;color:var(--h-oro)}.tp-tasto b{font-size:var(--t-testo);font-weight:800}
+.tp-corpo{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr) minmax(200px,1fr);gap:16px;align-items:start}
+.tp-voci{display:flex;flex-direction:column;gap:var(--s1)}
+#menu .tp-carta{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--a-tasto);padding:6px 12px;border:1px solid var(--m-linea);border-radius:var(--r);background:#0d2430;color:#dcebf1;text-align:left;cursor:pointer}
+#menu .tp-carta b{font-size:var(--t-testo);font-weight:750;line-height:1.25}
+#menu .tp-carta>i{flex:none;margin-left:auto;width:16px;height:16px;border-radius:50%;border:2px solid #57727f}
+#menu .tp-carta.on{background:#1b5a60;border-color:var(--m-ciano);color:#fff}
+#menu .tp-carta.on>i{border-color:var(--m-ciano);background:radial-gradient(circle,var(--m-ciano) 0 4px,transparent 5px)}
+.tp-lavagna{min-width:0}.tp-lavagna svg{display:block;width:100%;height:auto}
+.tp-lavagna figcaption{font-size:var(--t-testo);font-weight:750;color:var(--m-ciano);margin-bottom:4px}
+.tp-spiega h3{font-size:var(--t-nome);font-weight:850;line-height:1.2;margin-bottom:6px}
+.tp-spiega p{font-size:var(--t-testo);line-height:1.5;color:#d2e3e9}
+.tp-zone{margin-top:14px;padding-top:12px;border-top:1px solid var(--m-linea);display:flex;flex-direction:column;gap:8px}
+.tp-zone h4{font-size:var(--t-testo);font-weight:800}
+#menu .tp-zone .seg button{padding:0 6px;min-width:36px}
+.tp-acqua{fill:#0c3445;stroke:#6eb8c5;stroke-width:.6}.tp-porta{fill:none;stroke:#eff8fa;stroke-width:2}
+.tp-linee{fill:none;stroke:#87b9c7;stroke-opacity:.4;stroke-width:.6;stroke-dasharray:3 4}
+.tp-giocatore{fill:#eef9fa;stroke:#c5edf0;stroke-width:.8}.tp-avversario{fill:#0d2634;stroke:#87adbf;stroke-width:1.3}
+.tp-lavagna text{fill:#082431;font:850 8px system-ui}.tp-lavagna text.tp-numero-avversario{fill:#e6f3f7}
+.tp-appoggi{fill:none;stroke:#7ce9df;stroke-width:1.1;stroke-dasharray:3 3;opacity:.5}
+.tp-freccia{fill:none;stroke:#ffdb92;stroke-width:1.6;stroke-dasharray:3 2}
+.tp-marcatura{fill:none;stroke:#80b7c6;stroke-width:.9;stroke-dasharray:2 2}.tp-palla{fill:#ffd76a;stroke:#6d561c;stroke-width:.5}
+/* il piano fatto da Ale e chi aiuta: compaiono sotto quando si toccano le loro voci */
+.tp-modifica{scroll-margin-top:8px;border:1px solid var(--m-linea);border-radius:var(--r);background:#0d2430}
+.tp-modifica>h3{font-size:var(--t-nome);font-weight:850;line-height:1.25;padding:12px 14px 8px}
+.tp-lato{display:flex;flex-direction:column;gap:var(--s1)}.tp-lato>.m-voce{flex:none}.tp-spiega{margin-bottom:6px}
+.schema-editor{padding:4px 14px 14px;display:flex;flex-direction:column;gap:var(--s2)}
+#schemaModificaNota{font-size:var(--t-testo);line-height:1.5;color:#d2e3e9}
+.schema-campo{display:flex;flex-direction:column;gap:5px;font-size:var(--t-testo);font-weight:700;color:#c8dce5;min-width:0;line-height:1.3}
+#menu .schema-campo :is(input,select){width:100%;padding:0 10px;box-shadow:none;user-select:text;-webkit-user-select:text;color-scheme:dark}
+#menu .schema-campo input:disabled{opacity:.55}
+#menu .schema-campo :is(input,select):focus-visible{outline:2px solid var(--m-ciano);outline-offset:2px}
+.schema-griglia{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);gap:16px;align-items:start}
+.schema-lavagna,.schema-scelte{min-width:0;display:flex;flex-direction:column;gap:10px}
+.schema-messaggio{font-size:var(--t-testo);font-weight:650;line-height:1.5;color:#ffdda9;background:#4b3527;border:1px solid #b38652;padding:10px 12px;border-radius:var(--r)}
+#schemaPiscina{width:100%;height:auto;display:block;overflow:visible;touch-action:none!important}#schemaPiscina *{touch-action:none!important}
+.schema-misura{fill:#d4eeee;opacity:.85;font:700 11px system-ui}
+#schemaPiscina [data-schema-ruolo]{cursor:grab;outline:none}#schemaPiscina [data-schema-ruolo]:active{cursor:grabbing}
+.schema-posto-ombra{fill:#041a2480}.schema-posto{fill:#f1f7f8;stroke:#fff;stroke-width:2}
+#schemaPiscina [data-schema-ruolo]>text{fill:#102b39;font:900 19px system-ui;pointer-events:none}
+#schemaPiscina .scelto .schema-posto{fill:var(--m-ciano);stroke:#eeffff;stroke-width:3}
+#schemaPiscina .entra:not(.scelto) .schema-posto{stroke:#ffda84;stroke-width:4}
+#schemaPiscina [data-schema-ruolo]:focus-visible .schema-posto{stroke:#ffcf68;stroke-width:5}
+.tp-freccia.aiuta{stroke-width:2;stroke-dasharray:none}
+.tp-aiuto{cursor:pointer;outline:none}.tp-aiuto .tocco{fill:transparent}
+.tp-aiuto circle:last-child{fill:#eef9fa;stroke:#ffdb92;stroke-width:1.6;stroke-dasharray:3 2}.tp-aiuto.on circle:last-child{fill:#ffc93c;stroke:#fff;stroke-dasharray:none}
+.tp-aiuto:focus-visible circle:last-child{stroke:#fff;stroke-width:2.6}
+#menu .m-voce[aria-expanded=true]>i{transform:rotate(90deg)}
+#menu .m-voce[aria-expanded=true]{background:#1b5a60!important;border-color:var(--m-ciano)!important}
+@media (orientation:landscape) and (max-height:520px){
+  #menu .m-testa{margin-bottom:var(--s1)}
+  /* il titolo dice già a che punto si è: lo spazio serve alle squadre */
+  #menu .passi{display:none}
+  /* telefono in orizzontale: le tre domande stanno accanto al titolo, così piano, lavagna e spiegazione si vedono insieme */
+  #menu :is(#vStrategie,#vTattiche) .m-testa{grid-template-columns:var(--a-tasto) auto 1fr;gap:12px}
+  .tp-scheda>.tp-schede{align-self:flex-end;width:min(460px,60%);margin-top:calc(-1 * (var(--a-tasto) + var(--s1)));position:relative;z-index:2}
+}
+@media (orientation:portrait){
+  .tp-corpo,.schema-griglia{grid-template-columns:1fr}
+  #menu .tp-schede button{padding:0 4px;line-height:1.15}
+}
+
+/* ================= UOMO IN PIÙ (uomo-editor.js) ================= */
+.uomo-scelti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);position:sticky;top:0;z-index:2;margin:0 calc(-1 * var(--s2));padding:4px var(--s2) var(--s2);background:linear-gradient(180deg,#081822 88%,rgba(8,24,34,0))}
+@media (orientation:landscape) and (max-height:520px){ #menu .uomo-slot .uomo-mini,#menu .uomo-vuoto{max-width:104px} }
+#menu .uomo-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:6px;border:1px solid var(--m-linea);border-radius:var(--r);background:var(--m-pannello);color:#fff;text-align:center}
+#menu .uomo-slot[aria-selected=true]{border-color:var(--m-ciano);box-shadow:0 0 0 2px var(--m-ciano);background:#1b5a60}
+.uomo-slot .uomo-mini,.uomo-vuoto{width:100%;max-width:170px;aspect-ratio:600/350}
+.uomo-vuoto{border:2px dashed var(--m-linea);border-radius:4px;box-sizing:border-box}
+.uomo-slot b{max-width:100%;min-height:1.3em;font-size:var(--t-testo);font-weight:750;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uomo-tasto{position:absolute;top:0;left:0;min-width:26px;height:26px;border-radius:var(--r) 0 var(--r) 0;background:#fff;color:#0b1d33;font-size:var(--t-nome);font-weight:900;line-height:26px;text-align:center}
+.uomo-slot[aria-selected=true] .uomo-tasto{background:var(--m-ciano)}
+.uomo-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--s2)}
+#menu .uomo-carta{position:relative;display:block;min-width:0;border:1px solid var(--m-linea);border-radius:var(--r);background:var(--m-pannello);color:#fff}
+#menu .uomo-carta.presa{border-color:var(--m-ciano)}
+#menu .uomo-carta.qui{box-shadow:0 0 0 2px var(--m-ciano)}
+.uomo-carta.qui .uomo-tasto{background:var(--m-ciano)}
+#menu .uomo-metti{display:block;width:100%;height:100%;padding:6px;text-align:left;color:#fff}
+.uomo-metti b{display:flex;align-items:center;min-height:var(--a-tasto);padding-right:44px;font-size:var(--t-testo);font-weight:750;line-height:1.25}
+.uomo-mini{width:100%;height:auto;border-radius:4px;display:block}
+#menu .uomo-matita{position:absolute;right:0;bottom:0;width:var(--a-tasto);height:calc(var(--a-tasto) + 6px);display:grid;place-items:center}
+.uomo-matita svg{width:20px;height:20px;fill:none;stroke:var(--m-ciano);stroke-width:2;stroke-linejoin:round}
+#menu .uomo-nuovo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border-style:dashed;background:transparent;text-align:center;font-size:var(--t-testo)}
+.uomo-nuovo span{font-size:var(--t-grande);line-height:1;color:var(--m-ciano)}.uomo-nuovo b{font-weight:750}
+#menu :is(#uomoAggiungiFase,#uomoTogliFase){width:var(--a-tasto);padding:0;font-size:var(--t-nome)}
+.maniglie{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+[data-schema-ruolo]:not(.scelto) .maniglie{display:none}
+.uomo-crea-barra{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2)}
+.uomo-crea-griglia{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);gap:16px;align-items:start}
+.uomo-lavagna svg{width:100%;height:auto;display:block;touch-action:none;border-radius:var(--r)}
+.uomo-lavagna g[data-uomo-ruolo]{cursor:grab}
+.uomo-crea-lato{display:flex;flex-direction:column;gap:var(--s2)}
+.uomo-ruolo{font-size:var(--t-testo);font-weight:750;color:var(--m-ciano)}
+
+/* ================= COMANDI (comandi-vista.js): il tasto com'è in campo e una frase intera ================= */
+#menu .cm-momenti{width:100%;max-width:760px;margin:0 auto var(--s2)}
+#menu .comandi{list-style:none;width:100%;max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr}
+.comandi li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--m-linea)}
+.comandi li:first-child{border-top:0}
+.comandi li.cm-nota{display:block;color:var(--m-tenue)}
+.comandi p{font-size:var(--t-testo);line-height:1.5;color:#d2e3e9}.comandi p+p{margin-top:4px}
+.comandi b{display:block;font-size:var(--t-testo);font-weight:800;color:#fff}
+.comandi kbd{justify-self:stretch;display:flex;align-items:center;justify-content:center;min-height:36px;padding:4px 8px;border-radius:18px;border:2px solid var(--c,#e9eef5);background:#0a1f2b;color:var(--c,#e9eef5);font:800 var(--t-testo)/1.15 system-ui,-apple-system,sans-serif;text-align:center}
+.cm-fondo{width:100%;max-width:760px;margin:auto auto 0;padding-top:16px;display:flex;align-items:center;gap:var(--s2);font-size:var(--t-testo);color:var(--m-tenue)}
+.cm-fondo>span{flex:none}#menu .cm-modi{flex:1;max-width:420px}
+
+/* ================= OPZIONI ================= */
+#menu .op{width:100%;max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:var(--s3) var(--s3);align-items:start}
+.op-gruppo{min-width:0}.op-gruppo.largo{grid-column:1/-1}
+.op-gruppo>h3{font-size:var(--t-nome);font-weight:800;margin-bottom:var(--s1)}
+.op-visuali{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1)}
+#menu .op-visuali button{display:flex;flex-direction:column;text-align:left;border:1px solid var(--m-linea);border-radius:var(--r);background:#0d2430;color:#dcebf1;overflow:hidden;padding:0 0 10px;cursor:pointer}
+#menu .op-visuali button.on{border-color:var(--m-ciano);background:#1b5a60;color:#fff;box-shadow:0 0 0 1px var(--m-ciano)}
+.op-visuali img{display:block;width:100%;height:auto;aspect-ratio:320/148;object-fit:cover}
+.op-visuali b{font-size:var(--t-testo);font-weight:750;margin:8px 10px 2px}
+.op-visuali small{font-size:var(--t-nota);line-height:1.4;margin:0 10px;color:var(--m-tenue)}.op-visuali .on small{color:#d6eef0}
+.op-riga{display:flex;align-items:center;gap:var(--s2);min-height:var(--a-voce);padding:6px 0;border-top:1px solid var(--m-linea)}
+.op-riga>span:first-child{flex:1;min-width:0}
+.op-riga b{display:block;font-size:var(--t-testo);font-weight:750}
+.op-riga small{display:block;font-size:var(--t-nota);line-height:1.4;color:var(--m-tenue)}
+.op-riga>.azione-secondaria{flex:none}
+#menu .op-gruppo .tendina select{width:128px;min-width:0}
+.op-gruppo>summary{min-height:var(--a-tasto);display:flex;align-items:center;font-size:var(--t-testo);font-weight:750;color:var(--m-ciano);cursor:pointer}
+.op-gruppo>summary::before{content:'›';width:16px;font-size:20px;line-height:1;transition:transform .15s}.op-gruppo[open]>summary::before{transform:rotate(90deg) translate(2px,4px)}
+/* acceso o spento: sempre lo stesso interruttore */
+#menu .op-si{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:52px;height:30px;margin:7px 0;border-radius:15px;background:#0a1f2b;border:1px solid #536f7b;cursor:pointer}
+#menu .op-si::before{content:'';position:absolute;inset:-8px 0}
+#menu .op-si::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#8fa6b1;transition:transform .15s}
+#menu .op-si:checked{background:#1b5a60;border-color:var(--m-ciano)}#menu .op-si:checked::after{transform:translateX(22px);background:var(--m-ciano)}
+#menu .op-si:focus-visible{outline:3px solid var(--m-ciano);outline-offset:3px}
+#menu .op-riga input[type=range]{width:128px;min-height:var(--a-tasto);accent-color:var(--m-ciano)}
+.tc-opzioni>.azione-secondaria{display:inline-flex;align-items:center;margin-top:var(--s1);text-decoration:none}
+#tcStato{font-size:var(--t-nota);color:var(--m-tenue);min-height:1.4em}
+
+/* ================= LE ALTRE SCHERMATE: stesse misure ================= */
+/* titolone di una schermata e frase sopra: grande una volta sola, mai mezzo telefono */
+#menu .titolo-sezione,#menu .bacheca-vuota h2,#menu .sf-esito{font-size:var(--t-grande);line-height:1.1}
+/* home: le sei porte del gioco hanno tutte la stessa altezza e lo stesso testo */
+#vHome .modalita-home{grid-auto-rows:1fr}
+#vHome .modalita-home>:is(.m-cta,.m-voce){min-height:var(--a-voce);padding:8px 12px;gap:10px}
+#vHome .modalita-home>:is(.m-cta,.m-voce) b{font-size:var(--t-nome);line-height:1.1}
+#vHome .modalita-home>:is(.m-cta,.m-voce) small{font-size:var(--t-nota)}
+/* sottotitolo su una riga sola: con un carattere più largo andava a capo, tutte le porte crescevano e l'ultima fila usciva dallo schermo */
+#vHome .modalita-home>.m-voce>span{min-width:0}
+#vHome .modalita-home>.m-voce small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* poco spazio (iPhone piccolo con la barra di Safari, oppure tre o quattro tornei da continuare): le porte scendono a 44 */
+@media (orientation:landscape) and (max-height:340px){ #vHome .modalita-home>:is(.m-cta,.m-voce){min-height:var(--a-tasto);padding-block:3px} }
+#vHome:has(.continua-torneo:nth-child(3)) .modalita-home>:is(.m-cta,.m-voce){min-height:var(--a-tasto);padding-block:3px}
+#vHome .modalita-home>.m-cta .m-play{width:26px;height:26px}
+#vHome .modalita-home>.m-cta .m-play::after{left:10px;top:7px;border-left-width:9px;border-top-width:6px;border-bottom-width:6px}
+#vHome .modalita-home .modo-num{flex:none;width:26px;text-align:center}
+#vHome .home-link button{min-height:var(--a-tasto);padding:0 12px 0 0;font-size:var(--t-testo)!important}
+#menu .m-angolo{width:var(--a-tasto);height:var(--a-tasto)}
+/* pausa: in orizzontale le voci stanno su due colonne, così si vedono tutte */
+#vPausa .h-azioni .m-cta,#vPausa .h-azioni .m-voce{min-height:var(--a-voce)}
+.m-numero{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--h-oro);color:#0b1d33;font:800 var(--t-testo)/24px system-ui,sans-serif;text-align:center}
+.m-numero[hidden]{display:none}
+.m-numero:not([hidden])+i{margin-left:0!important}
+.m-voce>.m-numero:not([hidden]){margin-left:auto}
+@media (orientation:landscape){
+  #menu #vPausa.on{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+  #vPausa .h-azioni{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);max-width:560px;justify-self:end}
+  #vPausa .h-azioni>:is(.m-cta,.esci-partita){grid-column:1/-1}
+}
+/* caselle da compilare e tasti piccoli rimasti delle vecchie schermate */
+#menu .carriera-form :is(input,select){min-height:var(--a-tasto);border-radius:var(--r)}
+#menu :is(.fm-rosa,.fm-ripristina,#rosaBox summary,.link-carriera,.calendario-fase>summary){min-height:var(--a-tasto)}
+
+/* tasti in fondo alla schermata: tutti alti uguali, anche quando stanno in fila */
+#menu .m-fondo{align-items:center;gap:var(--s1)}
+#menu .m-fondo>.azione-secondaria{min-height:var(--a-voce);white-space:nowrap}
+#menu .m-fondo>*{flex:0 1 auto}
+#menu .con-strategie>.m-voce{flex:0 1 220px;width:auto;min-width:0}
+#menu .torneo-azioni>*{flex:1 1 200px;width:auto;max-width:none}
+
+/* ================= SCHERMI STRETTI ================= */
+@media (max-width:640px){
+  #menu .op{grid-template-columns:1fr}
+  .op-visuali{grid-template-columns:1fr 1fr}
+  .uomo-crea-griglia{grid-template-columns:1fr}
+  .comandi li{grid-template-columns:100px minmax(0,1fr);gap:12px}
+  #menu .cm-momenti button{padding:0 6px}
+  .cm-fondo{flex-wrap:wrap}#menu .cm-modi{flex:1 1 100%;max-width:none}
+}
+
+/* scelta della nazionale o del club: il tasto per partire è sempre in vista */
+.tn-formula{margin:var(--s2) 0}
+:is(.tn-formula,#rosaBox)>summary{min-height:var(--a-tasto);display:flex;align-items:center;color:var(--m-ciano);font-size:var(--t-testo);font-weight:700;cursor:pointer}
+.tn-formula p{margin:0 0 var(--s2);font-size:var(--t-testo);line-height:1.5}
+.sf-record::first-letter{text-transform:uppercase}
+#tcScelte[hidden],#tcStato[hidden]{display:none}
+@media (orientation:portrait) and (max-width:640px){
+  #vHome .modalita-home .modo-num{display:none}
+  .club-scelta{grid-template-columns:1fr}
+}
+/* le voci che in una sfida non servono */
+#menu #vPausa.in-sfida :is(#vaiRegistro,#vaiPanchina,#vaiStatistiche){display:none}

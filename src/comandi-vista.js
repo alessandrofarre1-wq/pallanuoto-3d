@@ -1,58 +1,105 @@
-// Schermata «Comandi» (v1.13). Ale: «le descrizioni sono essenziali e nel caso ci sono degli overlay se vuoi dare maggiori
-// dettagli»: una riga per comando, nelle schede Telefono, Tastiera e Controller; il resto in un riquadro che si apre con «i».
+// Schermata «Comandi» (v1.81). Ale: «basta considerare quali sono i testi essenziali. Tendi a descrivere troppo le cose». Quattro momenti
+// della partita; per ognuno il tasto com'è in campo e una frase che dice solo quello che non si vede dal nome. Ogni frase va controllata sul
+// gioco: controllo.js (tasti), gesto-rigore.js e rigore-arcade.js (rigori), chiamate-attacco.js (schemi), emergenza-boa.js, input.js.
 import { comandoInUso } from './comando-in-uso.js';
+import { EMERGENZE } from './emergenza-boa.js';
+import { game, teams } from './stato.js';
 const $=id=>document.getElementById(id);
-const DETTAGLI={
-  tiro:{ titolo:'Tiro', righe:{
-    touch:['Per passare durante una finta, mira con la levetta e fai scivolare il pollice da TIRO a PASSA. Sollevalo su PASSA.','Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
-      'Rigore: tieni il dito sull’acqua, l’anello si riempie; poi lancialo verso l’angolo, svelto e dritto. Se ti fermi a metà è controfallo.',
-      'In porta sul rigore: guarda spalle, gomito e mano di chi tira e lancia il dito verso l’angolo. Un tocco: resti al centro.'],
-    tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.',
-      'Rigore: tieni Spazio o K e rilascia su PRONTO con la freccia verso l’angolo. Su e di lato insieme: angolo alto.',
-      'In porta sul rigore: guarda il braccio di chi tira, poi freccia verso l’angolo e Spazio o K.'],
-    pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.',
-      'Rigore: levetta destra indietro per caricare, poi spingila verso l’angolo. Oppure tieni X e rilascia con la levetta sinistra verso l’angolo.',
-      'In porta sul rigore: guarda il braccio di chi tira e spingi la levetta destra verso l’angolo.'],
-    tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
-      'Mira sul lato che il portiere sta lasciando. Se abbocca alla finta alza le braccia: da vicino puoi tirare sotto il braccio.',
-      'Per spezzare il ritmo, rilascia il tasto del tiro mentre il braccio rientra dalla finta.',
-      'Tiro libero dentro i 6 m: passa. Fuori puoi tirare subito, senza fermarti.',
-      'In porta sul rigore: tuffo troppo presto e ricadi, troppo tardi e non arrivi; se indovini l’angolo pari a due mani.'] } },
-  // v1.17 (spunto C di Ale): attacco e difesa si scelgono solo nella scheda Tattica; in campo restano gli schemi da chiamare
-  schemi:{ titolo:'Schemi', righe:{
-    // v1.65: otto schemi in parità, tre alla volta a rotazione tra quelli possibili in quel momento
-    touch:['In attacco compaiono tre schemi alla volta, a rotazione. Bordo oro: è il momento giusto.','Se il centroboa ti passa davanti compare il tasto della difesa di emergenza.','ATT o DIF in alto apre la scheda Tattica.'],
-    tastiera:['Attacco: Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.','Difesa: Q prende la difesa di emergenza quando compare.','Uomo in più: Q W E i tuoi schemi, 4 la base.','Sul telefono schemi e cambi si possono anche toccare: restano sullo schermo.'],
-    pad:['Attacco: ↑ → ↓ i tre schemi mostrati, nell’ordine · ← il blocco.','Difesa: ↑ prende la difesa di emergenza quando compare.','Uomo in più: ↑ → ↓ i tuoi schemi, ← la base.','Sul telefono schemi e cambi si possono anche toccare: restano sullo schermo.'],
-    tutti:['Quando un compagno si libera ha un anello oro: premi PASSA senza toccare la levetta. Se ripeti sempre lo stesso schema la difesa lo legge.','Attacco, difesa e difesa di emergenza (zona a M o rientro) si scelgono nella scheda Tattica: prima della gara, in pausa, tra i tempi e nel time-out.'] } }
+
+// colore del tasto: gli stessi dei tasti in partita (stile.css, --tb-c)
+const TASTI={
+  nuota:   { nome:'Nuoto', touch:'LEVETTA', tastiera:'Frecce', pad:'Levetta' },
+  tiro:    { nome:'Tiro', touch:'TIRO', tastiera:'Spazio', pad:'X', colore:'#ff8a1f' },
+  passa:   { nome:'Passaggio', touch:'PASSA', tastiera:'D', pad:'A', colore:'#6d86ff' },
+  contrasta:{ nome:'Contrasto', touch:'CONTRASTA', tastiera:'D', pad:'A', colore:'#ff7cc8' },
+  sprint:  { nome:'Scatto', touch:'SPRINT', tastiera:'S', pad:'RB o RT', colore:'#4fe393' },
+  lob:     { nome:'Palombella', touch:'PALOMB.', tastiera:'L', pad:'Y', colore:'#c7a0ff' },
+  cambia:  { nome:'Cambio di giocatore', touch:'CAMBIA', tastiera:'C', pad:'LB' },
+  entrata: { nome:'Fai entrare un compagno', tastiera:'F', pad:'B' },
+  girata:  { nome:'Fai girare il centroboa', tastiera:'F', pad:'B' },
+  aiuto:   { nome:'Raddoppio', tastiera:'F', pad:'B' },
+  emergenza:{ nome:'Difesa sul centroboa', touch:'ZONA M', tastiera:'Q', pad:'Croce su', colore:'#ffc93c' },
+  tiri:    { touch:'TIRI TU', tastiera:'TIRI TU', pad:'TIRI TU', colore:'#ff8a1f' },
+  porta:   { touch:'IN PORTA', tastiera:'IN PORTA', pad:'IN PORTA', colore:'#c7a0ff' },
+  schemi:  { nome:'Schemi', touch:'SCHEMI', tastiera:'Q W E', pad:'Croce', colore:'#5cc8ff' },
+  blocco:  { nome:'Blocco', tastiera:'4', pad:'Croce a sinistra', colore:'#5cc8ff' },
+  cambi:   { nome:'Cambio consigliato', touch:'CAMBI', tastiera:'B', pad:'View', colore:'#ffc93c' },
+  timeout: { nome:'Time-out', touch:'T.O.', tastiera:'T', pad:'LT' },
+  tattica: { touch:'ATT · DIF', tastiera:'ATT · DIF', pad:'ATT · DIF' },
+  pausa:   { nome:'Pausa', touch:'II', tastiera:'P', pad:'Start' }
 };
-let modoAttuale=null;
-function scegliModo(m){
-  modoAttuale=m;
-  const v=$('vComandi'); v.dataset.modo=m;
-  for(const b of v.querySelectorAll('.cm-modi [data-modo]')){ const on=b.dataset.modo===m; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }
+// Una frase uguale per tutti è un testo; se cambia con il comando è { touch, tastiera, pad }; se manca, per quel comando la riga non serve.
+const MOMENTI={
+  attacco:[
+    ['nuota',{ touch:'Trascina il pollice sulla metà sinistra dello schermo per nuotare.' }],
+    ['tiro',{ touch:'Tocca per un tiro rapido. Tieni premuto per fintare e caricare, poi solleva il dito.', tastiera:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.', pad:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.' }],
+    ['tiro','Premilo mentre arriva un passaggio per tirare al volo.'],
+    ['passa',{ touch:'Indica il compagno con la levetta. Durante una finta scivola con il pollice da TIRO a PASSA.', tastiera:'Indica il compagno con le frecce.', pad:'Indica il compagno con la levetta.' }],
+    ['sprint','Ogni tocco allunga lo scatto.'],
+    ['lob',{ touch:'Compare quando il portiere è lontano dai pali.', tastiera:'Solo quando il portiere è lontano dai pali.', pad:'Solo quando il portiere è lontano dai pali.' }],
+    ['entrata',{ tastiera:'Punta un compagno con le frecce: nuota verso la porta e gli puoi passare la palla.', pad:'Punta un compagno con la levetta: nuota verso la porta e gli puoi passare la palla.' }],
+    ['girata',{ tastiera:'Se ha la palla ed è spalle alla porta, si gira.', pad:'Se ha la palla ed è spalle alla porta, si gira.' }]
+  ],
+  difesa:[
+    ['contrasta','Disturba chi ha la palla. Il terzo tocco di fila è fallo.'],
+    ['contrasta',{ touch:'Quando il tasto è oro puoi rubare la palla nuotando a fianco.', tastiera:'Quando l’anello sulla palla è oro puoi rubarla nuotando a fianco.', pad:'Quando l’anello sulla palla è oro puoi rubarla nuotando a fianco.' }],
+    ['cambia','Passi al compagno più vicino alla palla.'],
+    ['aiuto','Un compagno viene ad aiutarti su chi ha la palla.'],
+    ['emergenza',{ touch:'Compare quando il centroboa avversario ti passa davanti: la squadra torna a chiuderlo.', tastiera:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.', pad:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.' }]
+  ],
+  rigori:[
+    ['tiri',{ touch:'Tieni il dito finché l’anello è pieno, poi lancialo verso l’angolo.', tastiera:'Tieni premuto Spazio e lascialo su PRONTO con la freccia verso l’angolo.', pad:'Tira indietro la levetta destra e su PRONTO spingila verso l’angolo.' }],
+    ['tiri',{ touch:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.', tastiera:'Con la freccia in su il tiro è alto.', pad:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.' }],
+    ['porta','Guarda il braccio di chi tira: con la mano bassa il tiro è alto.'],
+    ['porta',{ touch:'Lancia il dito verso l’angolo per tuffarti. Con un tocco resti al centro.', tastiera:'Premi Spazio con la freccia verso l’angolo per tuffarti.', pad:'Spingi la levetta destra verso l’angolo per tuffarti.' }]
+  ],
+  squadra:[
+    ['schemi',{ touch:'Toccane uno quando attacchi. Con il bordo oro è il momento giusto.', tastiera:'Chiamano i tre schemi in alto, nell’ordine. Con il bordo oro è il momento giusto.', pad:'Su, destra e giù chiamano i tre schemi in alto. Con il bordo oro è il momento giusto.' }],
+    ['blocco','Un compagno blocca un difensore, poi scegli a chi passare.'],
+    ['passa',{ touch:'Senza toccare la levetta, la palla va al compagno con l’anello oro.', tastiera:'Senza toccare le frecce, la palla va al compagno con l’anello oro.', pad:'Senza toccare la levetta, la palla va al compagno con l’anello oro.' }],
+    ['cambi','Fa entrare la riserva consigliata.'],
+    ['timeout','Due a partita, quando hai la palla.'],
+    ['tattica','Tocca per cambiare tattica.'],
+    ['pausa',{ touch:'Ferma la partita.' }]
+  ]
+};
+const testo=([,frase],modo)=>typeof frase==='string'?frase:frase[modo]||'';
+let modo='touch', momento='attacco';
+function disegna(){
+  const v=$('vComandi'); v.dataset.modo=modo; v.dataset.momento=momento;
+  for(const b of v.querySelectorAll('[data-modo]')) if(b!==v){ const on=b.dataset.modo===modo; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
+  for(const b of v.querySelectorAll('[data-momento]')) if(b!==v){ const on=b.dataset.momento===momento; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); }
+  const ul=$('cmElenco'); ul.replaceChildren();
+  let prima='';
+  for(const voce of MOMENTI[momento]){
+    const T=TASTI[voce[0]], t=testo(voce,modo); if(!T[modo]||!t&&!(modo!=='touch'&&T.nome)) continue;      // «Nuoto» o «Pausa» si capiscono dal nome
+    const p=document.createElement('p'); p.textContent=t;
+    if(prima===voce[0]){ if(t) ul.lastElementChild.lastElementChild.append(p); continue; }      // lo stesso tasto fa due cose: una riga sola
+    const li=document.createElement('li'), k=document.createElement('kbd'), d=document.createElement('div');
+    li.dataset.tasto=prima=voce[0]; k.textContent=voce[0]==='emergenza'&&modo==='touch'?EMERGENZE[teams[0].emergenza===1?1:3].nome.toUpperCase():T[modo]; if(T.colore) k.style.setProperty('--c',T.colore);
+    // sul telefono il nome è già scritto sul tasto; «Y» o «F» da soli non dicono che cosa fanno
+    if(modo!=='touch'&&T.nome){ const b=document.createElement('b'); b.textContent=T.nome; d.append(b); }
+    if(t) d.append(p); li.append(k,d); ul.append(li);
+  }
+  if(modo==='pad'&&momento==='squadra'){
+    const li=document.createElement('li'); li.className='cm-nota'; const b=document.createElement('button');
+    b.type='button'; b.className='azione-secondaria cm-prova'; b.textContent='Prova i tasti'; b.onclick=()=>$('vaiProvaTasti').click(); li.append(b); ul.append(li);
+  }
 }
-function apriDettagli(chiave){
-  const d=DETTAGLI[chiave]; if(!d) return;
-  $('cmDettTitolo').textContent=d.titolo;
-  const ul=$('cmDettTesto'); ul.replaceChildren();
-  for(const r of [...(d.righe[modoAttuale]||[]),...d.righe.tutti]){ const li=document.createElement('li'); li.textContent=r; ul.append(li); }
-  $('cmDett').hidden=false; $('cmDettChiudi').focus({preventScroll:true});
-}
-export function chiudiDettagliComandi(){ const el=$('cmDett'); if(el) el.hidden=true; }
-// all'apertura la scheda giusta: il controller se è collegato, il telefono se lo schermo è touch, altrimenti la tastiera
+// All'apertura: il comando con cui si sta giocando e, in pausa, il momento in cui ci si è fermati.
 export function apriComandi(){
   let pad=false; try{ pad=[...(navigator.getGamepads?navigator.getGamepads():[])].some(g=>g&&g.connected); }catch(e){ pad=false; }
   const uso=comandoInUso();      // v1.70: chi gioca con la tastiera su un tablet trova la sua scheda
-  scegliModo(uso!=='dito'?uso:pad?'pad':document.body.classList.contains('touch')?'touch':'tastiera');
-  chiudiDettagliComandi();
+  modo=uso!=='dito'?uso:pad?'pad':document.body.classList.contains('touch')?'touch':'tastiera';
+  momento=game.state!=='paused'?'attacco':game.arcade||game.rigoriFinali?'rigori':game.possTeam&&game.possTeam!==teams[0]?'difesa':'attacco';
+  disegna();
 }
 const v=$('vComandi');
 if(v){
-  for(const b of v.querySelectorAll('.cm-modi [data-modo]')) b.addEventListener('click',()=>scegliModo(b.dataset.modo));
-  for(const b of v.querySelectorAll('[data-dett]')) b.addEventListener('click',()=>apriDettagli(b.dataset.dett));
-  $('cmDettChiudi').addEventListener('click',chiudiDettagliComandi);
-  $('cmDett').addEventListener('click',e=>{ if(e.target===e.currentTarget) chiudiDettagliComandi(); });
-  addEventListener('keydown',e=>{ if(e.code==='Escape'&&!$('cmDett').hidden){ e.stopPropagation(); chiudiDettagliComandi(); } },true);
+  v.addEventListener('click',e=>{
+    const m=e.target.closest('.cm-modi [data-modo]'), q=e.target.closest('.cm-momenti [data-momento]');
+    if(m) modo=m.dataset.modo; else if(q) momento=q.dataset.momento; else return;
+    disegna();
+  });
   apriComandi();
 }

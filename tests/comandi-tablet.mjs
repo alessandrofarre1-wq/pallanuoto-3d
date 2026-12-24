@@ -211,7 +211,7 @@ try{
             if(id==='vPanchina'){
               await tocca('#panchinaBox [data-campo="2"]');
               assert.ok(await pg.locator('#panchinaBox [data-campo="2"].scelto').isVisible(),'scelta in panchina');
-            }else assert.ok(await pg.locator('#selVisuale').isVisible(),'scelta visuale');
+            }else assert.ok(await pg.locator('#vOpzioni [data-visuale="tv"]').isVisible(),'scelta visuale');
             await tocca('#'+id+' [data-indietro]');
           }
           await tocca('#riprendi');assert.equal(await pg.evaluate(()=>window.__pallanuoto.game.state),'play');

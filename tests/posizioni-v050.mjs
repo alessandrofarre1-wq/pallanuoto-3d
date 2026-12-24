@@ -12,7 +12,7 @@ const interni=[1,2,3,4,5,6], numeriParita=[6,1,5,2,4,3], numeriSuperiorita=[5,1,
 for(const [sup,attesi] of [[false,numeriParita],[true,numeriSuperiorita]]){
   assert.deepEqual(interni.map(i=>numeroPosizione(i,sup)),attesi,'numeri distinti per parità e superiorità');
   assert.equal(new Set(attesi).size,6,'ogni posizione ha un solo numero');
-  for(const i of interni) assert.ok(nomePosizione(i,sup).startsWith(`Pos. ${attesi[i-1]} · `),'nome e numero concordano');
+  for(const i of interni) assert.ok(nomePosizione(i,sup).startsWith(`Posizione ${attesi[i-1]} · `),'nome e numero concordano');
 }
 assert.equal(numeroPosizione(0),null,'il portiere non occupa una posizione di movimento');
 assert.equal(numeroPosizione(7,true),null,'nessuna posizione inventata per indice assente');
@@ -63,7 +63,7 @@ for(const schema of LIBRERIA){
 }
 assert.equal(JSON.stringify(LIBRERIA.map(({id,fasi})=>({id,fasi}))),tutti,'il disegno non modifica gli schemi');
 assert.equal(LIBRERIA.find(s=>s.id==='uscivola5').nome,'Uscita del 4','ID storico conservato con nome corretto');
-assert.equal(LIBRERIA.find(s=>s.id==='urot1').nome,'Rotazione verso Pos. 5','destinatario coerente con la nuova posizione');
+assert.equal(LIBRERIA.find(s=>s.id==='urot1').nome,'Rotazione verso il 5','destinatario coerente con la nuova posizione');
 
 // DOM minimo per verificare valori interni del selettore e identità della lavagna.
 const nodi=new Map();
@@ -77,8 +77,8 @@ globalThis.document={
 inizializzaUomo({apri(){},torna(){}});
 const opzioni=[...nodi.get('uomoPalla').innerHTML.matchAll(/<option value="(\d+)">([^<]+)<\/option>/g)];
 assert.deepEqual(opzioni.map(o=>Number(o[1])),[0,2,4,5,3,1,6],'opzioni ordinate per UI con valori interni conservati');
-assert.deepEqual(opzioni.slice(1).map(o=>Number(o[2].match(/^Pos\. (\d+)/)[1])),interni,'selettore da Pos. 1 a Pos. 6');
-nodi.get('uomoNuovo').onclick();
+assert.deepEqual(opzioni.slice(1).map(o=>Number(o[2].match(/^Posizione (\d+)/)[1])),interni,'selettore dalla posizione 1 alla 6');
+nodi.get('uomoLista').onclick({target:{closest:s=>s==='[data-azione]'?{dataset:{azione:'nuovo'}}:null}});      // v1.81: «Crea uno schema tuo» è una carta della libreria
 const giocatori=[...nodi.get('uomoPiscina').innerHTML.matchAll(/<g data-uomo-ruolo="(\d+)"[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g)];
 assert.equal(giocatori.length,6);
 for(const g of giocatori){

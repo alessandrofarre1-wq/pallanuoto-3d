@@ -79,13 +79,13 @@ const partita = await pg.evaluate(() => {
   // Pausa 6c5: le carte chiamano gli schemi a fasi, senza sostituire il piano della parità.
   const pianoPrima = JSON.stringify(t.schema);
   H.pausa(); document.querySelector('#vPausa [data-va="tattiche"]').click();
-  const lavagna = document.querySelector('#tattichePausa .tp-lavagne figure');
+  const lavagna = document.querySelector('#tattichePausa .tp-lavagna');
   r.pausa = {
     nomi: [...document.querySelectorAll('#tattichePausa [data-tattica="uomo"] b')].map(e => e.textContent),
     fase: lavagna.querySelector('figcaption').textContent,
     posti: [...lavagna.querySelectorAll('svg g')].map(e => e.getAttribute('transform')),
     attesi: sc.fasi[1].posti.map(([d, z]) => `translate(${120 + z * 12} ${13 + d * 13})`),
-    compiti: lavagna.querySelector('p').textContent,
+    compiti: document.querySelector('#tattichePausa .tp-spiega').textContent,
     carteParita: document.querySelectorAll('#tattichePausa [data-tattica="attacco"]').length,
   };
   document.querySelector('#tattichePausa [data-tattica="uomo"][data-schema="0"]').click();
@@ -107,8 +107,8 @@ prova(partita.fase1 === 1 && partita.cambioDopo >= partita.durata - 0.02 && part
 prova(partita.dopoF2 < partita.inizioF2 - 0.3, `e i compagni vanno ai nuovi posti (${partita.inizioF2.toFixed(2)} → ${partita.dopoF2.toFixed(2)} m)`);
 prova(partita.palo5 && !partita.palo6, 'pali riconosciuti dalla fase in corso: il mezzo sinistro entrato sul palo è palo, il punto uscito no');
 prova(/3-3›4-2 2\/2/.test(partita.barraDopo), `la barra indica la fase in corso («${partita.barraDopo.slice(0, 90)}»)`);
-prova(partita.pausa.nomi.includes('3-3 che diventa 4-2') && partita.pausa.carteParita === 0 && /fase 2\/2/.test(partita.pausa.fase), 'pausa 6c5: mostra i propri schemi e la fase reale, senza carte della parità');
-prova(JSON.stringify(partita.pausa.posti) === JSON.stringify(partita.pausa.attesi) && /Sui pali: Pos\. 5, Pos\. 3\./.test(partita.pausa.compiti), 'pausa 6c5: lavagna e pali corrispondono ai posti della seconda fase con la numerazione del 4–2');
+prova(partita.pausa.nomi.includes('3-3 che diventa 4-2') && partita.pausa.carteParita === 0 && /^Movimento 2 di 2$/.test(partita.pausa.fase), 'pausa 6c5: mostra i propri schemi e la fase reale, senza carte della parità');
+prova(JSON.stringify(partita.pausa.posti) === JSON.stringify(partita.pausa.attesi) && /3-3 che diventa 4-2/.test(partita.pausa.compiti) && partita.pausa.compiti.split(/\s+/).length < 20, `pausa 6c5: la lavagna mostra i posti della seconda fase, con poche parole («${partita.pausa.compiti}»)`);
 prova(partita.pausa.chiamato === 'u42' && partita.pausa.riparte === 0 && partita.pausa.base === null && partita.pausa.pianoConservato, 'pausa 6c5: scelta e ritorno alla base funzionano senza cambiare il piano prepartita');
 prova(partita.base === null && partita.finito === null, 'tasto 4 = 4-2 base; a superiorità finita lo schema si spegne');
 
@@ -136,19 +136,23 @@ pm.setDefaultTimeout(150000); pm.on('pageerror', e => errori.push(e.message));
 await pm.goto(server.resolvedUrls.local[0]);
 await pm.waitForFunction('window.__pallanuoto && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
 await pm.locator('#vHome .m-cta').click();
-await pm.locator('#btUomoSquadre').click();
+await pm.locator('#btStrategieSquadre').click(); await pm.locator('#btUomoStrategie').click();      // v1.81: dentro Tattica
 await pm.waitForTimeout(400);
 const vista = await pm.evaluate(() => ({ on: document.getElementById('vUomo').classList.contains('on'), carte: document.querySelectorAll('#uomoLista [data-uomo]').length,
   scelti: [...document.querySelectorAll('#uomoScelti [data-scelto]')].map(e => e.dataset.scelto) }));
-prova(vista.on && vista.carte >= 6 && vista.scelti.length === 3, `sezione «Uomo in più» dalla schermata Squadre: ${vista.carte} schemi, ${vista.scelti.length} scelti (${vista.scelti.join(', ')})`);
+prova(vista.on && vista.carte >= 6 && vista.scelti.length === 3, `sezione «Uomo in più» dentro Tattica: ${vista.carte} schemi, ${vista.scelti.length} scelti (${vista.scelti.join(', ')})`);
 if (process.argv.includes('--foto')) await pm.screenshot({ path: path.join(ROOT, 'docs/immagini/uomo-in-piu-libreria.png') });
-// il quarto schema non entra finché non se ne toglie uno
-const pieno = await pm.evaluate(() => ({ disattivo: document.querySelector('#uomoLista [data-uomo="u33"] [data-azione="scegli"]').disabled, n: document.querySelectorAll('#uomoScelti [data-scelto]').length }));
-prova(pieno.disattivo && pieno.n === 3, 'con 3 schemi scelti il pulsante «Scegli» degli altri è spento: un quarto non entra');
-await pm.locator('#uomoScelti [data-scelto="u42"] [data-azione="togli"]').click();
-await pm.locator('#uomoLista [data-uomo="u33"] [data-azione="scegli"]').click();
-const scambio = await pm.evaluate(() => [...document.querySelectorAll('#uomoScelti [data-scelto]')].map(e => e.dataset.scelto));
-prova(scambio.length === 3 && scambio.includes('u33') && !scambio.includes('u42'), `togliendone uno si può scegliere un altro (${scambio.join(', ')})`);
+// v1.81, tre posti: lo schema toccato va nel posto acceso; quello che era in un altro posto si scambia, senza frasi né tasti spenti
+const posti = () => pm.evaluate(() => ({ scelti: [...document.querySelectorAll('#uomoScelti [data-posto]')].map(e => e.dataset.scelto), acceso: [...document.querySelectorAll('#uomoScelti [data-posto]')].findIndex(e => e.getAttribute('aria-selected') === 'true'),
+  numeri: Object.fromEntries([...document.querySelectorAll('#uomoLista [data-uomo] .uomo-tasto')].map(e => [e.closest('[data-uomo]').dataset.uomo, +e.textContent])), frasi: document.getElementById('uomoElenco').innerText.split(/\s+/).length }));
+const metti = id => pm.locator(`#uomoLista [data-uomo="${id}"] [data-azione="scegli"]`).click();
+const inizio = await posti();
+prova(inizio.acceso === 0 && inizio.scelti.every((id, i) => inizio.numeri[id] === i + 1), `il primo posto è acceso e il numero sullo schema dice dove sta (${JSON.stringify(inizio.numeri)})`);
+await metti('u33'); const scambio = await posti();
+prova(scambio.scelti[0] === 'u33' && scambio.scelti.length === 3 && !scambio.scelti.includes(inizio.scelti[0]) && scambio.scelti[2] === inizio.scelti[2], `nel posto acceso entra lo schema toccato (${scambio.scelti.join(', ')})`);
+await metti(scambio.scelti[2]); const girato = await posti();
+prova(girato.scelti[0] === scambio.scelti[2] && girato.scelti[2] === 'u33', `uno schema già scelto scambia il posto (${girato.scelti.join(', ')})`);
+await pm.locator('#uomoScelti [data-posto="2"]').click(); prova((await posti()).acceso === 2, 'toccando un posto si accende quello');
 // creazione: nuovo schema a due fasi, sposto un giocatore nella seconda fase e salvo
 await pm.locator('#uomoNuovo').click();
 await pm.locator('#uomoNome').fill('Mio rombo');
@@ -169,12 +173,18 @@ const salvato = await pm.evaluate(() => {
   return p && { id: p.id, sigla: p.sigla, fasi: p.fasi.length, palla: p.fasi[1].palla, mosso: JSON.stringify(p.fasi[0].posti[5]) !== JSON.stringify(p.fasi[1].posti[5]), inLista: !!document.querySelector(`#uomoLista [data-uomo="${p.id}"]`) };
 });
 prova(!!salvato && salvato.sigla === 'Rombo' && salvato.fasi === 2 && salvato.palla === 6 && salvato.mosso && salvato.inLista, `schema nuovo salvato con 2 fasi, il punto spostato nella seconda e la palla a lui (${JSON.stringify(salvato)})`);
-if (salvato) { await pm.locator('#uomoScelti [data-scelto="u33"] [data-azione="togli"]').click(); await pm.locator(`#uomoLista [data-uomo="${salvato.id}"] [data-azione="scegli"]`).click(); }
+if (salvato) await metti(salvato.id);
 await pm.reload();
 await pm.waitForFunction('window.__pallanuoto && window.__pallanuoto.modelloPronto', null, { timeout: 60000, polling: 100 });
 const dopo = await pm.evaluate(() => ({ personali: window.__pallanuoto.uomo.personali().map(s => s.nome), scelti: window.__pallanuoto.uomo.scelti().map(s => s.nome) }));
 prova(dopo.personali.includes('Mio rombo'), `dopo aver ricaricato lo schema personale resta (${dopo.personali.join(', ')})`);
 prova(dopo.scelti.length === 3 && dopo.scelti.includes('Mio rombo'), `scelti dopo il ricaricamento, compreso lo schema nuovo: ${dopo.scelti.join(', ')}`);
+// la matita apre lo schema: il proprio si modifica o si elimina, quelli pronti si copiano
+await pm.locator('#vHome .m-cta').click(); await pm.locator('#btStrategieSquadre').click(); await pm.locator('#btUomoStrategie').click();
+await pm.locator('#uomoLista [data-uomo="u42"] .uomo-matita').click();
+const copia = await pm.evaluate(() => [document.getElementById('uomoNome').value, document.getElementById('uomoElimina').hidden]); await pm.locator('#uomoAnnulla').click();
+pm.on('dialog', d => d.accept()); await pm.locator(`#uomoLista [data-uomo="${salvato?.id}"] .uomo-matita`).click(); const mio = await pm.locator('#uomoElimina').isVisible(); await pm.locator('#uomoElimina').click();
+const tolto = await posti(); prova(/\(mio\)$/.test(copia[0]) && copia[1] && mio && tolto.scelti.filter(Boolean).length === 2 && tolto.acceso === 2, `matita ed elimina; il posto vuoto si accende da solo (${tolto.scelti.join(', ')})`);
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.slice(0, 3).join(' | ') : ''}`);
 await browser.close(); server.httpServer.close();
 console.log(ok ? '\nUomo in più: tutte le prove superate' : '\nUomo in più: prove NON superate');
