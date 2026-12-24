@@ -14,7 +14,7 @@ import { mimicaEsultanza, preparaMimica } from './mimica-esultanza.js';
 // ogni espressione muove TUTTO il viso (sopracciglia, occhi, guance, naso, bocca, mento), non solo la bocca.
 // Forme: _d / _s = lato destro / sinistro del personaggio.
 export const ESPRESSIONI = {
-  focus:        { sopracciglia_giu: 0.75, sopracciglia_aggrottate: 0.35, occhi_stretti: 0.3, labbra_strette: 0.7, mento_su: 0.6, bocca_giu: 0.25 },     // determinato
+  focus:        { sopracciglia_giu: 0.75, sopracciglia_aggrottate: 0.35, occhi_stretti: 0.3, labbra_strette: 0.7, mento_su: 0.6, bocca_giu: 0.6 },     // determinato
   effort:       { sopracciglia_aggrottate: 0.8, sopracciglia_giu: 0.3, occhi_stretti: 0.85, naso_arricciato: 0.6, guance_su: 0.6, labbro_su: 0.55,
                   bocca_larga: 0.9, bocca_aperta: 0.06 },                                                                                         // sforzo: denti stretti
   anger:        { sopracciglia_aggrottate: 1, sopracciglia_giu: 0.5, occhi_stretti: 0.55, naso_arricciato: 1, guance_su: 0.5, bocca_aperta: 0.75,

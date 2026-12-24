@@ -1204,7 +1204,7 @@ export function updateRig(p,dt,t){
     p.parataFatta=!!urto&&game.time>=urto.t&&game.time-urto.t<.15&&(ball.toccoDifesa===p.team||ball.holder===p);
     if(p.parataFatta&&urto!==p.ultimoSpruzzoParata){
       p.ultimoSpruzzoParata=urto;
-      evento('parata',...urto.punto,1);
+      evento('parata',...urto.punto,1,ball.vx*.25,ball.vz*.25);
     }
   }
   // espressione del viso (solo se il modello ha le forme del viso: vedi espressioni.js)

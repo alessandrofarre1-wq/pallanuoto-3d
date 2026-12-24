@@ -157,9 +157,10 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
                            // salgono al massimo una ventina di centimetri: il viso del primo piano resta libero), anello
       lancia(3 + 7 * k, x, y+0.03, z, 0.6 + 0.8 * k, 1.5, 0, 0, 0.035 + 0.01 * k);
       spawnFoam(x, z, 0.16 + 0.12 * k, 0.65); break;
-    case 'parata':         // nel punto delle mani del portiere
-      lancia(4 + 8 * k, x, Math.min(y, 0.4), z, 1.2 + 1.2 * k, 1.0, 0, 0, 0.04);
-      spawnFoam(x, z, 0.25 + 0.15 * k, 0.8); break;
+    case 'parata': {       // dove la mano tocca la palla. In alto poche gocce fini che la seguono (v1.85): prima nascevano a 40 cm, davanti al viso
+      const alto = clamp((y - 0.25) / 0.35, 0, 1);
+      lancia((4 + 8 * k) * (1 - 0.6 * alto), x, y, z, (1.2 + 1.2 * k) * (1 - 0.6 * alto), 1.0 - 0.5 * alto, dx * alto, dz * alto, 0.04 - 0.01 * alto);
+      if (alto < 1) spawnFoam(x, z, (0.25 + 0.15 * k) * (1 - 0.5 * alto), 0.8); break; }
     case 'palla': {        // impatto della palla: più forte arriva, più acqua; radente = spruzzo allungato in avanti e basso
       const l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
       if (radente) lancia(3 + 11 * k, x, 0.03, z, 0.6 + 1.2 * k, 0.35, ux * (1.5 + 3 * k), uz * (1.5 + 3 * k), 0.035 + 0.015 * k);

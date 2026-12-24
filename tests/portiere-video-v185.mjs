@@ -82,6 +82,10 @@ try{
     if(c.tipo!=='scivola'){ // il palmo sta nel volume che ferma la palla (raggio 11 cm), e la palla può averlo toccato fra due fotogrammi
       assert.ok(c.contatto&&c.contatto.cm<16,`${chi}: la mano arriva sulla palla`);assert.ok(c.oscilla[1]-c.oscilla[0]<.06,`${chi}: in attesa la testa sta ferma`); }
   }
+  // lo schizzo nasce dove la mano tocca la palla: su una parata alta nessuna goccia parte davanti al viso
+  const gocce=await page.evaluate(async()=>{const A=await import('/src/grafica/acqua-eventi.js'),m=A.gocceMesh.instanceMatrix.array,a=A.gocceMesh.geometry.attributes.aAlfa.array;
+    for(let i=0;i<120;i++)A.aggiornaGocce(1/60);A.evento('parata',3,1.05,0,1);A.aggiornaGocce(1/600);const y=[];for(let i=0;i<a.length;i++)if(a[i]>0)y.push(m[i*16+13]);return y;});
+  assert.ok(gocce.length>2&&gocce.length<9&&Math.min(...gocce)>.95,`schizzo della parata alta dalla mano: ${gocce.length} gocce da ${Math.min(...gocce).toFixed(2)} m`);
   assert.deepEqual(errori,[]);
   console.log('PASS portiere dal video: attesa, scivolata e tuffo ai due lati');
 }finally{ await browser.close();await server.close(); }

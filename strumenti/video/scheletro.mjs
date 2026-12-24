@@ -1,0 +1,10 @@
+// Scheletro e pelle del giocatore del gioco, per adattarli a un video (adatta.py). Uso: node strumenti/video/scheletro.mjs <cartella di lavoro>/out/scheletro.json
+import { chromium } from 'playwright'; import { createServer } from 'vite'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const server=await createServer({root:ROOT,logLevel:'error',server:{port:0,host:'127.0.0.1',strictPort:true,hmr:false,watch:null}}); await server.listen();
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const pg=await browser.newPage({viewport:{width:320,height:180}}); pg.on('pageerror',e=>console.log('errore',e.message));
+await pg.goto(server.resolvedUrls.local[0]); await pg.waitForFunction('window.__pallanuoto && window.__pallanuoto.modelloPronto',null,{timeout:120000,polling:100});
+const d=await pg.evaluate(()=>{ const H=window.__pallanuoto; H.scegliSquadre('ITA','HUN'); const k=H.teams[1].players[0].mesh.corpo; let m=null; k.radice.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o;}); const S=m.skeleton,g=m.geometry,V=k.radice.position.constructor;
+  const bones=S.bones.map((b,i)=>({n:b.name,p:S.bones.indexOf(b.parent),bind:S.boneInverses[i].clone().invert().elements.slice()}));
+  return {scala:k.scala,bindMatrix:m.bindMatrix.elements.slice(),bones,pos:[...g.attributes.position.array].map(x=>+x.toFixed(5)),tipo:g.attributes.skinWeight.array.constructor.name,norm:g.attributes.skinWeight.normalized,si:[...g.attributes.skinIndex.array],sw:[...g.attributes.skinWeight.array],idx:[...g.index.array],ossa:Object.fromEntries(Object.entries(k.ossa).map(([n,o])=>[n,o.name]))}; });
+fs.writeFileSync(process.argv[2],JSON.stringify(d)); console.log(d.scala,d.bones.length,d.pos.length/3,d.idx.length/3,d.tipo,d.norm); console.log(d.bones.map(b=>b.n+'<'+(d.bones[b.p]?.n||'-')).join(' ')); console.log(JSON.stringify(d.ossa)); await browser.close();await server.close();process.exit(0);

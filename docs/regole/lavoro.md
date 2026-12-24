@@ -80,6 +80,9 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   scratchpad, poi ingrandimenti a 8-15 fotogrammi al secondo dei momenti chiave; le registrazioni a 60 fps permettono di misurare
   tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle
   regole, `curl` sì.
+- **Movimenti copiati dai video (v1.85)**: un movimento reale non si ridisegna, si legge e si mette sulle ossa del gioco con
+  `strumenti/video/` (passi in `LEGGIMI.md`); video e fotogrammi restano fuori dal progetto. Poi si guarda da più lati, anche dopo la fine
+  del gesto: è lì che Ale ha trovato gli errori.
 - **Ambiente**: npm funziona, cdnjs no; Blender si usa come modulo Python (`pip install bpy`) per i modelli
   (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui (nella
   v1.04 l'ha chiesto per bocca e denti del pacchetto v12: prove del modello in `rig-mani-v073`, nessuna prova delle espressioni).

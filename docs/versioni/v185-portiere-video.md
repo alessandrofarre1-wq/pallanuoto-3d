@@ -1,0 +1,8 @@
+# v1.85 — Il portiere si muove come nei video di Ale
+Richiesta di Ale, con cinque video: «il movimento del corpo del gioco deve essere identico a quello del video altrimenti non abbiamo ottenuto nulla». Il movimento non è ridisegnato: è letto fotogramma per fotogramma, mani comprese, e messo sulle ossa del gioco.
+Tre movimenti: attesa a gambe larghe che pedalano, scivolata di lato lungo la porta, tuffo con la gamba che spinge. Lettura: scarto medio dal video 0,9-1,0 cm sui punti; nel gioco gambe e busto uguali alla lettura fuori dai raccordi.
+Dalle correzioni di Ale: testa dritta che gira soltanto; polso mai oltre 30 gradi; gamba di spinta un po’ piegata; dopo la parata il petto resta verso il campo (al massimo 84 gradi), nessun braccio dietro la schiena, niente tuffi su palle già fuori.
+Il portiere non sorride più. Dopo una parata sorrideva apposta per poco, ma nella serie dei rigori l’orologio della partita è fermo e il sorriso restava fino alla fine: ora resta concentrato, e le espressioni finiscono anche a orologio fermo. Sulla parata alta lo schizzo non gli copre più il viso: nasce dalla mano, prima partiva a 40 cm dall’acqua.
+Solo disegno: partita simulata identica alla v1.84. Al massimo 146.364 triangoli e 53 oggetti nelle foto di prova.
+Prove: nuova `portiere-video` (due lati, tre movimenti), aggiornata `mimica-esultanze`; suite del portiere, `telecronaca-integrazione` (1628) e `aspetto` verdi in locale. Serie completa nella PR.
+Non fatto: parate sopra la testa e addosso, che usano ancora le braccia di prima; tutti gli altri movimenti dei video, uno alla volta con lo stesso metodo (`strumenti/video/LEGGIMI.md`).

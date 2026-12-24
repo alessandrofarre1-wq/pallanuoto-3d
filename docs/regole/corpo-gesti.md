@@ -108,6 +108,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Portiere dai video v1.85 (Ale: «devi leggere anche il movimento delle mani e poi il movimento del corpo del gioco deve essere
+  identico a quello del video»; `grafica/portiere-video.js`, `PORTIERE_VIDEO`, dati in `grafica/dati/portiere-video.js`): attesa, scivolata
+  e tuffo sono rotazioni lette nei video, non pose scritte a mano. Vengono dopo tutte le altre pose e non toccano `p.J` né `p.ballW`.
+  Il tuffo si fa intero o non si fa, uno per parata, solo se la palla arriva davvero in porta, e finisce sempre; parte guardando il campo
+  (al massimo 20 gradi). Il palmo va sul volume che ferma la palla e il corpo lo accompagna. Fra un movimento e l’altro niente dissolvenza:
+  la differenza con la posa di prima si scioglie in 0,2-0,34 s, osso per osso. Parate addosso, sopra la testa e in uscita usano ancora le
+  braccia del gioco, con le gambe del video. Correzioni di Ale: «la testa è dritta» (gira soltanto), «non è una posa naturale, guarda le
+  mani» (polso al massimo a 30 gradi), «il movimento è completamente innaturale» sul portiere di spalle dopo la parata: il petto resta
+  verso il campo (`spalle`), gira la testa, nessun braccio passa dietro la schiena (`apriBraccio`).
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
