@@ -18,9 +18,9 @@ const sbocchi=(...l)=>l.map(([p,k])=>({p,k}));      // si servono dopo la tappa 
 const esito=(side,entrante,r,liberi,altro={})=>({side,entrante,mosse:r,sbocchi:liberi,...altro});
 
 // a e b si scambiano il lato davanti alla porta: a passa più in alto, b più in basso.
-function scambio(v,side,a,b,{sopra,sotto,profondita,lato,arrivo}){
-  const gira=(p,d,z)=>({p,punti:[{...v.punto(d,0),fino:S.tappa,r:arrivo},v.punto(profondita,z)]});
-  return esito(side,a,[gira(a,sopra,-side*lato),gira(b,sotto,side*lato)],sbocchi([a,1],[b,1]));
+function scambio(v,side,a,b,{sopra,sotto,profondita,lato,arrivo,oltre=0}){
+  const gira=(p,d,z,da=0)=>({p,punti:[{...v.punto(d,da),fino:S.tappa,r:arrivo},v.punto(profondita,z)]});
+  return esito(side,a,[gira(a,sopra,-side*lato,-side*oltre),gira(b,sotto,side*lato)],sbocchi([a,1],[b,1]));
 }
 const SCHEMI={
   // Dopo l'appoggio la Pos. 3 taglia verso l'ala lontana dalla palla; l'altra ala le incrocia davanti e sale al centro.

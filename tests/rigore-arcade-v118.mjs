@@ -199,8 +199,10 @@ const serie = (anticipo, n, mira = 'giusto', confronto = null) => pg.evaluate(({
   }
   return out; }, { anticipo, n, mira, confronto });
 const conta = (l, k) => l.filter(x => x[k]).length, segni = l => l.map(x => (x.cambio ? 'c' : '') + (x.ricaduta ? 'r' : '') + (x.gol ? 'G' : x.bloccata ? 'B' : x.parata ? 'P' : 'F')).join(' ');
-const giusto=await serie(0.1,10,'giusto',[]), piani=giusto.map(x=>x.ingresso);
-const nessuno=await serie(null,8,'giusto',piani),presto=await serie(0.45,8,'giusto',piani);
+// v1.87: il tuffo troppo presto si giudica su 26 rigori invece di 8. Su 26 il risultato è lo stesso prima e dopo il nuovo ritmo (12 ricadute, 22-23
+// gol), ma con 8 bastava una sequenza di tiri diversa per passare da 4 a 3 ricadute. Le soglie sono nella stessa proporzione, arrotondate in su.
+const campione=await serie(0.1,26,'giusto',[]),giusto=campione.slice(0,10),piani=campione.map(x=>x.ingresso);
+const nessuno=await serie(null,8,'giusto',piani),presto=await serie(0.45,26,'giusto',piani);
 const tardi=await serie(-0.2,6,'giusto',piani),lato=await serie(0.1,6,'lato',piani);
 console.log(`  (G gol, P parata, B bloccata a due mani, F fuori; c cambio di lato, r ricaduta)\n  tuffo giusto: ${segni(giusto)}\n  nessun tuffo: ${segni(nessuno)}\n  0,45 s troppo presto: ${segni(presto)}\n  0,2 s in ritardo: ${segni(tardi)}\n  lato sbagliato: ${segni(lato)}`);
 const tutti = [...giusto, ...nessuno, ...presto, ...tardi, ...lato];
@@ -213,7 +215,7 @@ const angolati=giusto.filter(x=>Math.abs(x.intento?.lato)>.65);
 prova(angolati.length>=3&&angolati.every(x=>!x.intento.dueMani&&!x.due&&x.intento.latoMano===Math.sign(x.intento.lato)),
   `B6a. sui ${angolati.length} tuffi negli angoli usa la mano del lato scelto`);
 prova(conta(nessuno, 'gol') >= 7, `B7. senza tuffo: ${conta(nessuno, 'gol')} gol su 8`);
-prova(conta(presto, 'gol') >= 5 && conta(presto, 'ricaduta') >= 4, `B8. troppo presto il portiere ricade con le mani alte: ${conta(presto, 'gol')} gol su 8, ${conta(presto, 'ricaduta')} ricadute`);
+prova(conta(presto, 'gol') >= 17 && conta(presto, 'ricaduta') >= 10, `B8. troppo presto il portiere ricade con le mani alte: ${conta(presto, 'gol')} gol su 26, ${conta(presto, 'ricaduta')} ricadute`);
 prova(conta(tardi, 'gol') >= 5, `B9. troppo tardi non arriva: ${conta(tardi, 'gol')} gol su 6`);
 prova(conta(lato, 'gol') >= 5, `B10. lato sbagliato: ${conta(lato, 'gol')} gol su 6`);
 prova(tutti.every(x => x.ctrlDopo !== false && x.chiuso), 'B11. partito il tiro il comando torna al giocatore di prima; finito il rigore il portiere torna a muoversi da solo');

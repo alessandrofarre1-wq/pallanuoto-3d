@@ -124,7 +124,7 @@ try{
       for(let i=0;i<fps;i++)passo(p,0,0,{fresco:true,dt:dd});ritmi.push({fps,distanza:p.x,arresto:p.x-x});
     }
     const sprint=prepara();for(let i=0;i<180;i++)passo(sprint,1,0,{sprint:true,fresco:true});
-    const scatto={velocita:Math.hypot(sprint.vx,sprint.vz),attesa:base(sprint)*1.65};
+    const scatto={velocita:Math.hypot(sprint.vx,sprint.vz),attesa:base(sprint)*1.47};      // SCATTO, v1.87
     const energie=[];
     for(const res of [40,99])for(const modo of ['sprint','normale','fermo']){
       const p=prepara();p.s.res=res;p.stamina=.7;for(let i=0;i<720;i++)passo(p,modo==='fermo'?0:1,0,{sprint:modo==='sprint'});

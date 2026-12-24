@@ -119,7 +119,8 @@ export function scegliZonaCambio(t, p) {
   for (let m = PANCHINA.zonaMin; m <= PANCHINA.distZona + 1e-6; m += .5) {
     const x = xZona(t, m), entra = .85 + Math.abs(x - ingresso.x) / PANCHINA.velBordo;
     const esce = Math.hypot(p.x - x, p.z - zz) / PANCHINA.velUscita;
-    const c = Math.max(entra, esce) + Math.abs(azione - m) / PANCHINA.velUscita;
+    // v1.87: a parità di tempo il punto dove i due arrivano insieme, così nessuno aspetta fermo
+    const c = Math.max(entra, esce) + Math.abs(azione - m) / PANCHINA.velUscita + Math.abs(entra - esce) * .15;
     if (c < costo - 1e-9) { costo = c; migliore = x; }
   }
   return migliore;

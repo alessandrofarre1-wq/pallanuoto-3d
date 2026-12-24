@@ -574,6 +574,7 @@ function reazioneEsultanza(p) {
   return tempo===null ? esultaParata(p) : {tempo,gol:teams[0].score+teams[1].score};      // v1.82: il portiere dopo una parata difficile
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
+const MANO_SPALLA=.26;      // v1.87, unità del corpo: più piegato di così il braccio del modello si ribalta
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
@@ -1071,6 +1072,14 @@ export function updateRig(p,dt,t){
     for(const key of ['eR','eL','hR','hL']){ const v=Jv[key]; if(!v) continue; const a=B[key];
       if(!a||Math.hypot(a[0]-v[0],a[1]-v[1],a[2]-v[2])>3){ B[key]=v.slice(); continue; }
       a[0]+=(v[0]-a[0])*kb; a[1]+=(v[1]-a[1])*kb; a[2]+=(v[2]-a[2])*kb; v[0]=a[0]; v[1]=a[1]; v[2]=a[2]; }
+    // v1.87: nella lotta al centro la mano che dal corpo dell'altro tornava davanti attraversava la propria spalla e il braccio si
+    // ribaltava (19 cm in un fotogramma al fischio): ci passa sotto, mai più vicina di MANO_SPALLA. La mano della palla resta com'è.
+    if(p.lottaVivaW>0&&!atto&&!p.charging)for(const l of ['R','L']){
+      if(ball.holder===p&&l===(p.mano==='S'?'L':'R'))continue;
+      const S=Jv['s'+l], h=B['h'+l], x=h[0]-S[0], y=h[1]-S[1], z=h[2]-S[2], d=Math.hypot(x,y,z);
+      if(d>=MANO_SPALLA) continue;
+      const giu=y-(MANO_SPALLA-d), n=MANO_SPALLA/(Math.hypot(x,giu,z)||1), v=Jv['h'+l];
+      h[0]=S[0]+x*n; h[1]=S[1]+giu*n; h[2]=S[2]+z*n; v[0]=h[0]; v[1]=h[1]; v[2]=h[2]; }
     p.pallaAcquaVista=(p.pallaAcquaVista||0)+((T.pallaInAcqua||0)-(p.pallaAcquaVista||0))*kb; T.pallaInAcqua=p.pallaAcquaVista; }
   { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);

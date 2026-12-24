@@ -91,7 +91,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   palla), **G** giostra (ala della palla al centro, centroboa al palo lontano, l'altra ala sale), **V** taglia e torna (solo contro zona e M); dalla v1.83 **W** doppio centroboa (solo contro la M).
   Chi ha la palla la tiene; PASSA senza levetta serve chi si è liberato (`destinatarioEntrata`, `sbocchi`), dopo l'incrocio e non prima.
   Il centroboa che esce è un'esca: finché non arriva non si serve (`uscitaInCorso`). Alla fine ognuno torna al suo posto. Il blocco P
-  resta sul quarto tasto, fuori dai tre bottoni: libera un uomo una volta su venti.
+  resta sul quarto tasto, fuori dai tre bottoni: libera un uomo una volta su venti. Dalla v1.87 in **T** i due passano a 3,8 m, uno al centro e uno largo:
+  a 2,4 m, con lo scatto più lento, il secondo restava fermo contro il centroboa e il suo marcatore.
 - Il momento giusto (v1.65, `momentoGiusto` in `chiamate-attacco.js`): bordo oro sul bottone quando la palla è dove lo schema rende (a un
   esterno per U, T, I e G; in mano alla 3 per A e B, alla 2 per C; contro la M per V e W, e T con la palla al centro; contro le zone I, U e G, con la zona 2 e la palla al 2 solo I e T, v1.83) e
   la difesa non l'ha appena visto. Poi anello oro sul compagno liberato e «passa ora» nella scheda dello schema (`liberatoDalloSchema`).

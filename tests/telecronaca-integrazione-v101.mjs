@@ -161,7 +161,9 @@ try {
     // v1.84: 883 → 1628, a 7,2 s il 3 dell'Ungheria riparte con un avversario vicino e valuta sforbiciata e dribbling: 4 estrazioni in più prima
     // del primo passaggio (7,8 s), che esce un po' diverso. Fino a lì le due partite sono identiche; poi l'Ungheria tiene la palla per 22 s
     // invece di tirare a 14,6 e a 24,6 il suo centroboa si stacca sul dorso.
-    assert.equal(snapshot.rngCalls, 1628, 'v1.84: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v1.87: 1628 → 995, lo scatto più lento: allo scatto iniziale il 3 dell'Ungheria arriva sulla palla a 4,7 s invece che a 4,2. Le posizioni
+    // sono diverse dal primo fotogramma di gioco; l'Ungheria fa girare la palla e segna con il centroboa a 17,9 s, prima aveva ancora la palla.
+    assert.equal(snapshot.rngCalls, 995, 'v1.87: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {
