@@ -126,7 +126,7 @@ try{
       return out;
     },tipo);
     const nome=`${tipo==='U'?'uscita del centro':'incrocio delle ali'} ${dir}`;
-    check(`${nome}: parte subito al tocco, bottoni nascosti`,r.partito&&r.nascoste&&r.hint===`${tipo==='U'?'Uscita centro':'Incrocio ali'} · in azione`,{hint:r.hint});
+    check(`${nome}: parte subito al tocco, bottoni nascosti`,r.partito&&r.nascoste&&r.hint===`${tipo==='U'?'Uscita centro':'Incrocio 1-5'} · in azione`,{hint:r.hint});
     check(`${nome}: entra l’ala del lato debole`,r.entranteAla&&r.latoDebole&&(tipo==='T'||r.uscente));
     check(`${nome}: chi ha la palla la tiene, nessun passaggio automatico`,r.tieneLaPalla);
     check(`${nome}: arriva`,!!r.arrivo&&r.arrivo.f<270,{arrivo:r.arrivo});

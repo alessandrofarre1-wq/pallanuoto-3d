@@ -13,8 +13,8 @@ import { ball, fight, game } from './stato.js';
 // se il centroboa perde la posizione per un istante (niente tasto che lampeggia)
 const PRONTO=0.3, CALMO=1.2;
 export const EMERGENZE=Object.freeze({
-  3:{ nome:'Zona a M', dettaglio:'il 3 rientra davanti alla boa' },
-  1:{ nome:'Rientro', dettaglio:'un compagno rientra sul centroboa' }
+  3:{ nome:'Zona M', dettaglio:'chi marca il 3 torna davanti al centroboa' },
+  1:{ nome:'Rientro', dettaglio:'la squadra torna a zona sul centroboa' }
 });
 const stato={ t:null, pericoloDa:-1, calmoDa:-1, offerta:false, possT:-1 };
 

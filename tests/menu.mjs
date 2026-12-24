@@ -145,19 +145,19 @@ for (const [tel, vp] of Object.entries(TELEFONI)) {
   nota(pausa.stato === 'paused' && pausa.vista === 'pausa' && pausa.ruota === 'none', 'pausa: schermata di pausa (anche in verticale, senza avviso di rotazione)');
   await foto(pg, `${tel}-6-pausa`);
   await pg.tap('#vPausa [data-va="comandi"]');
-  nota(await pg.evaluate(() => document.querySelectorAll('.comandi li').length) >= 9, 'comandi: raggiungibili anche dalla pausa');
+  nota(await pg.evaluate(() => document.querySelectorAll('#cmElenco li').length) >= 4, 'comandi: raggiungibili anche dalla pausa');
   await foto(pg, `${tel}-4-comandi`);
   await pg.tap('#vComandi [data-indietro]'); await pg.tap('#vPausa [data-va="opzioni"]');
   const visuale=pg.locator('#selVisuale');
   nota(await visuale.inputValue()==='tv', 'visuale TV iniziale anche con preferenza obsoleta');
   for(const modo of ['arena','porta','regia']){
-    await visuale.selectOption(modo);
+    await pg.tap(`#vOpzioni [data-visuale="${modo}"]`);
     nota(await pg.evaluate(()=>localStorage.getItem('pallanuoto-visuale'))===modo, `visuale dalla pausa: ${modo} salvata`);
   }
   await foto(pg, `${tel}-5-opzioni`);
   const effetti=pg.locator('#selEffetti');
-  nota(await effetti.inputValue()==='1','gli effetti di vasca sono attivi nella prima partita');
-  await effetti.selectOption('0');
+  nota(await effetti.isChecked(),'gli effetti di vasca sono attivi nella prima partita');
+  await pg.tap('#selEffetti');
   await pg.tap('#vOpzioni [data-indietro]'); await pg.tap('#riprendi');
   nota(await pg.evaluate(() => window.__pallanuoto.game.state !== 'paused' && document.getElementById('menu').style.display === 'none'), 'riprendi: si torna in partita');
   if(tel==='iphone-orizzontale'){
@@ -165,7 +165,7 @@ for (const [tel, vp] of Object.entries(TELEFONI)) {
     await pg.waitForFunction(()=>!!window.__pallanuoto, null, {timeout:60000,polling:100});
     await pg.tap('#vHome [data-va="opzioni"]');
     nota(await visuale.inputValue()==='regia', 'dopo il riavvio Regia dinamica è ancora selezionata dalla home');
-    nota(await effetti.inputValue()==='0','dopo il riavvio gli effetti restano spenti');
+    nota(!await effetti.isChecked(),'dopo il riavvio gli effetti restano spenti');
   }
   if (pg.errori.length) nota(false, `errori: ${pg.errori.slice(0, 2).join(' | ')}`);
   await pg.context().close();

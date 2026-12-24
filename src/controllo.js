@@ -222,7 +222,7 @@ export function humanControl(p,dt){
   }
   if(pressed('cmd') && hasBall && fightOn(p,fight.def) && fight.boa===p && !(p.turnedUntil>game.time)){ girata(p,fight.def); return; }
   if(pressed('cmd')){
-    if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Taglio',{p:m}); } }
+    if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Entra verso la porta',{p:m}); } }
     else if(ball.holder&&ball.holder.team!==p.team){
       // v1.30: raddoppia chi marca l'uomo meno pericoloso, non il più vicino (ia.js sceltaRaddoppio); finisce quando la palla cambia mano
       const b=sceltaRaddoppio(p.team,ball.holder);

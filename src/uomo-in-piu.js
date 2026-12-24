@@ -6,7 +6,6 @@
 // numero casuale qui dentro: il computer sceglie lo schema in `ia.js` con `rnd`.
 //
 // Coordinate come nel resto del gioco (costanti.js, FORM_UP): [distanza dalla porta avversaria, lato (+ = destra di chi attacca)].
-// Ruoli (indice 1-6, come ROLES senza il portiere): 1 centroboa, 2 ala destra, 3 ala sinistra, 4 mezzo destro, 5 mezzo sinistro, 6 punto.
 // I numeri mostrati sono quelli del 4-2 iniziale scelti da Ale: interni 1..6 → Pos. 5, 1, 4, 2, 3, 6.
 // Seguono il giocatore nelle rotazioni, non sono numeri di calottina. Indici, coordinate e palla restano interni.
 // Le fonti Mistrangelo usano una numerazione diversa (perimetro 1-5 e pali P1/P5): i titoli qui usano quella di Ale.
@@ -15,7 +14,6 @@ import { UOMO_SCHEMI, pesata } from './taratura.js';
 
 export const MAX_SCELTI = 3, MAX_FASI = 4, MAX_PERSONALI = 24, MAX_SIGLA = 10;
 export const DURATE = [1.5, 2.5, 3.5, 5];      // secondi per fase (dopo l'ultima si ricomincia dalla prima; uno schema di una sola fase resta fermo lì)
-export const RUOLI_UP = ['Centroboa', 'Ala destra', 'Ala sinistra', 'Mezzo destro', 'Mezzo sinistro', 'Punto'];
 const KEY = 'pallanuoto-uomo-v044';
 
 const P42 = FORM_UP.slice(1).map(p => [...p]);                                   // 4-2 classico (il posto base del gioco)
@@ -25,39 +23,39 @@ const P33 = [[2.1, 0], [2.0, 4.4], [2.0, -4.4], [4.6, 3.4], [4.6, -3.4], [6.5, 0
 
 export const LIBRERIA = [
   { id: 'u42', sigla: '4-2', nome: '4-2 classico', fonte: 'Mistrangelo, fig. 1',
-    descrizione: 'Sui 2 metri: Pos. 1 e 4 larghe, Pos. 5 e 6 ai pali. Pos. 2 e 3 tirano dai 5 metri. La palla gira fino al compagno libero.',
+    descrizione: 'L’1 e il 4 stanno larghi sui 2 metri, il 5 e il 6 ai pali, il 2 e il 3 ai 5 metri per tirare. La palla gira finché un compagno resta libero.',
     fasi: [fase(P42, 5)] },
   { id: 'u33', sigla: '3-3', nome: '3-3', fonte: 'Mistrangelo, fig. 2',
-    descrizione: 'Pos. 1, 4 e 5 sui 2 metri; Pos. 2, 3 e 6 fuori. Più appoggi per il tiro da lontano, con la Pos. 5 davanti alla porta.',
+    descrizione: 'L’1, il 4 e il 5 stanno sui 2 metri, con il 5 davanti alla porta. Il 2, il 3 e il 6 restano fuori: sono in tre per il tiro da lontano.',
     fasi: [fase(P33, 5)] },
   { id: 'u33-42', sigla: '3-3›4-2', nome: '3-3 che diventa 4-2', fonte: 'Mistrangelo, fig. 3',
-    descrizione: 'Si parte in 3-3: la Pos. 3 entra sul palo sinistro, la Pos. 5 scivola a destra e la Pos. 6 scende ai 5 metri.',
+    descrizione: 'Si parte con tre compagni sui 2 metri e tre fuori. Poi il 3 entra sul palo sinistro, il 5 si sposta a destra e il 6 scende ai 5 metri.',
     fasi: [fase(P33, 2.5), fase([[2.1, 1.75], [2.0, 5.4], [2.0, -5.4], [5.2, 2.5], [2.1, -1.75], [5.2, -2.5]], 5, 4)] },
   { id: 'u42-33', sigla: '4-2›3-3', nome: '4-2 che diventa 3-3', fonte: 'Mistrangelo, fig. 4',
-    descrizione: 'Dal 4-2 la Pos. 4 esce ai 5 metri, le Pos. 5 e 6 scivolano a sinistra e la Pos. 3 sale al centro, fuori.',
+    descrizione: 'Si parte con quattro compagni sui 2 metri e due fuori. Poi il 4 esce ai 5 metri, il 5 e il 6 si spostano a sinistra e il 3 va al centro, fuori.',
     fasi: [fase(P42, 2.5), fase([[2.1, 0], [2.0, 4.4], [4.6, -3.4], [4.6, 3.4], [6.5, 0], [2.0, -4.4]], 5, 3)] },
-  { id: 'urot1', sigla: 'Rotaz. 5', nome: 'Rotazione verso Pos. 5', fonte: 'Mistrangelo, fig. 5',
-    descrizione: 'Dal 4-2 verso il 3-3: la Pos. 6 scivola sul lato sinistro e la Pos. 5 si offre al passaggio vicino alla porta.',
+  { id: 'urot1', sigla: 'Rotaz. 5', nome: 'Rotazione verso il 5', fonte: 'Mistrangelo, fig. 5',
+    descrizione: 'Il 6 si sposta sul lato sinistro e il 5 si offre per ricevere la palla vicino alla porta.',
     fasi: [fase(P42, 2.5), fase([[2.1, 0.6], [2.0, 5.4], [4.4, -4.0], [4.6, 3.6], [6.4, -0.5], [2.0, -3.9]], 5, 1)] },
   { id: 'u42-33-42', sigla: 'Doppio lato', nome: '4-2 → 3-3 → 4-2 dall’altro lato', fonte: 'Mistrangelo, fig. 6',
-    descrizione: 'La Pos. 6 esce ai 5 metri, la Pos. 5 scivola dall’altro lato e la Pos. 2 entra sul palo destro: due cambi di lato per la difesa.',
+    descrizione: 'Il 6 esce ai 5 metri, il 5 passa dall’altro lato e il 2 entra sul palo destro. La difesa deve cambiare lato due volte.',
     fasi: [fase(P42, 2),
       fase([[2.1, 0], [2.0, 4.6], [2.0, -4.6], [4.6, 3.4], [6.5, 0], [4.6, -3.4]], 2.5),
       fase([[2.1, -1.75], [2.0, 5.4], [2.0, -5.4], [2.1, 1.75], [5.2, 2.5], [5.2, -2.5]], 5, 4)] },
   { id: 'uscivola5', sigla: 'Uscita 4', nome: 'Uscita del 4', fonte: 'Mistrangelo, terza puntata, fig. 20-21',
-    descrizione: 'Nel 6 contro 5 la Pos. 4, esterno sinistro sui 2 metri, esce per tirare; la Pos. 6 scivola sulla linea senza uscire e obbliga il difensore centrale a scegliere.',
+    descrizione: 'Il 4, che è sui 2 metri a sinistra, esce per tirare. Il 6 si sposta lungo la linea e costringe il difensore al centro a scegliere chi marcare.',
     fasi: [fase(P42, 2), fase([[2.1, 1.75], [2.0, 5.4], [3.6, -5.0], [4.8, 3.2], [5.0, -1.2], [2.0, -3.7]], 5, 3)] },
-  { id: 'utasca', sigla: 'Tasca dx', nome: 'Rotazione con la tasca', fonte: 'Manuale USA Water Polo 2021, 6x5 «4-2»',
-    descrizione: 'Dal 4-2 si ruota a destra: la Pos. 3 va al centro, la Pos. 2 si allarga e la Pos. 1 sale «in tasca» tra i 2 e i 5 metri per tirare.',
+  { id: 'utasca', sigla: 'Rotaz. dx', nome: 'Rotazione verso destra', fonte: 'Manuale USA Water Polo 2021, 6x5 «4-2»',
+    descrizione: 'La squadra ruota verso destra: il 3 va al centro, il 2 si allarga e l’1 sale fra i 2 e i 5 metri per tirare.',
     fasi: [fase(P42, 2.5), fase([[2.1, 1.75], [3.4, 4.6], [2.0, -5.4], [4.8, 5.4], [5.6, 0], [2.1, -1.75]], 5, 2)] },
-  { id: 'u33-entra', sigla: '3-3 entra', nome: '3-3 con entrata della Pos. 1', fonte: 'Manuale USA Water Polo 2021, 6x5 «1 in, 2 down»',
-    descrizione: 'Dal 3-3 la palla va alla Pos. 6; la Pos. 1 entra sul palo destro, la Pos. 5 scivola sul sinistro e la Pos. 2 scende larga: due 2 contro 1 in alto.',
+  { id: 'u33-entra', sigla: '3-3 entra', nome: '3-3 con entrata dell’1', fonte: 'Manuale USA Water Polo 2021, 6x5 «1 in, 2 down»',
+    descrizione: 'La palla va al 6. L’1 entra sul palo destro, il 5 si sposta sul sinistro e il 2 scende largo: davanti alla porta si creano due situazioni di 2 contro 1.',
     fasi: [fase(P33, 2.5, 6), fase([[2.1, -1.8], [2.1, 1.8], [2.0, -4.6], [2.4, 4.9], [5.2, -2.5], [5.6, 1.0]], 5)] },
   // v0.58, dal video di Ale (finale olimpica Parigi 2024, Serbia–Croazia, gol croato a 7:14 del 2° tempo): dal 4-2 la Pos. 6 esce al
   // centro dei 5 metri e la Pos. 5 si sposta al centro della porta; palla 4 → 1 attraverso la porta («rischioso, ma a quei livelli si
   // fa spesso», Ale), poi 1 → 2 e passaggio lungo che scavalca il 6 fino alla Pos. 3, lasciata libera dalla difesa: tiro sul primo palo
   { id: 'u6esce', sigla: 'Esce il 6', nome: 'Uscita del 6 (4-2 › 3-3)', fonte: 'Finale olimpica 2024, Serbia–Croazia (video di Ale)',
-    descrizione: 'Dal 4-2 la Pos. 6 esce al centro dei 5 metri e la Pos. 5 va al centro della porta. La palla attraversa: 4 → 1 → 2 e poi il passaggio lungo alla Pos. 3, che tira subito.',
+    descrizione: 'Il 6 esce al centro dei 5 metri e il 5 va davanti alla porta. La palla va dal 4 all’1, poi al 2 e da lì, con un passaggio lungo, al 3 che tira subito.',
     fasi: [fase(P42, 1.5, 2),
       fase([[2.1, 0], [2.0, 4.6], [2.0, -4.6], [4.8, 3.4], [4.8, -3.4], [5.6, 0]], 2.5, 4),
       fase([[2.1, 0], [2.0, 4.6], [2.0, -4.6], [4.8, 3.4], [4.8, -3.4], [5.6, 0]], 5, 5)] },

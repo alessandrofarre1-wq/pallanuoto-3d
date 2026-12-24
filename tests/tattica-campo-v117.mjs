@@ -93,7 +93,7 @@ try {
     F.active = false; a.defPlay = 2; a.difesaBase = null; a.emergenza = 3;
     return r;
   });
-  prova(emergenza.subito === null && emergenza.dopo === 3 && emergenza.vista === 'Zona a M', `il tasto compare dopo 0,3 s di centroboa davanti, con la zona a M (${emergenza.subito}, ${emergenza.dopo}, «${emergenza.vista}»)`);
+  prova(emergenza.subito === null && emergenza.dopo === 3 && emergenza.vista === 'Zona M', `il tasto compare dopo 0,3 s di centroboa davanti, con la zona a M (${emergenza.subito}, ${emergenza.dopo}, «${emergenza.vista}»)`);
   prova(emergenza.anticipo === null, 'con il marcatore ancora davanti al centroboa il tasto non compare');
   prova(emergenza.uomoSenzaPalla === null && emergenza.uomoConPalla === 3, 'a uomo il tasto arriva solo con la palla al centroboa');
   prova(emergenza.giaM === null, 'già in zona a M il tasto non compare');
@@ -115,20 +115,25 @@ try {
   // 3. scheda Tattica: difesa di emergenza
   await pg.evaluate(() => window.__t.M.togglePause());
   await pg.locator('#vPausa [data-va="tattiche"]').click();
+  const domanda = async q => pg.locator(`#tattichePausa [data-scheda-tattica="${q}"]`).click();      // v1.81: una domanda alla volta
+  await domanda('centroboa');
   await pg.locator('#tattichePausa [data-tattica="emergenza"][data-schema="1"]').click();
   const scheda1 = await pg.evaluate(() => { const a = window.__t.S.teams[0]; return { e: a.emergenza, s: a.schema.emergenza, scelta: document.querySelector('#tattichePausa [data-tattica="emergenza"].on')?.dataset.schema }; });
   // v1.75: scelta la zona compaiono le quattro zone del manuale; la scelta resta nella strategia
   const zone = async () => pg.evaluate(() => { const a = window.__t.S.teams[0]; return `${document.querySelectorAll('#tattichePausa .tp-zone [data-tattica="zona"]').length}|${a.defPlay}|${a.zonaScelta}|${a.schema.zona}|${document.querySelector('#tattichePausa [data-tattica="zona"].on')?.dataset.schema}`; });
   const difesaPrima = await pg.evaluate(() => window.__t.S.teams[0].defPlay);
+  await domanda('difesa');
   await pg.locator('#tattichePausa [data-tattica="difesa"][data-schema="1"]').click(); const zoneAuto = await zone();
   await pg.locator('#tattichePausa [data-tattica="zona"][data-schema="4"]').click(); const zone4 = await zone();
   await pg.locator('#tattichePausa [data-tattica="zona"][data-schema="0"]').click();
   await pg.locator(`#tattichePausa [data-tattica="difesa"][data-schema="${difesaPrima}"]`).click();
   prova(zoneAuto === '5|1|0|0|0' && zone4 === '5|1|4|4|4', `scelta la zona si decide anche quale: la sceglie il gioco oppure 1, 2, 3 e 4 (${zoneAuto}, ${zone4})`);
+  await domanda('attacco');
   await pg.locator('#tattichePausa [data-tattica="attacco"][data-schema="2"]').click();
   const scheda2 = await pg.evaluate(() => { const a = window.__t.S.teams[0]; return { e: a.emergenza, s: a.schema.emergenza, id: a.schema.id }; });
   prova(scheda1.e === 1 && scheda1.s === 1 && scheda1.scelta === '1', 'nella scheda Tattica si sceglie il rientro come difesa di emergenza');
   prova(scheda2.id === 'incrocio' && scheda2.e === 1 && scheda2.s === 1, 'cambiando attacco la difesa di emergenza scelta resta');
+  await domanda('centroboa');
   await pg.locator('#tattichePausa [data-tattica="emergenza"][data-schema="3"]').click();
   await pg.locator('#riprendiTattiche').click();
 
@@ -151,10 +156,10 @@ try {
   const panchina = await pg.evaluate(() => document.getElementById('menu').dataset.vista + '|' + document.querySelectorAll('#panchinaBox .pc-g').length);
   await pg.locator('#vPanchina [data-indietro]').click();
   await pg.locator('#vIntervallo [data-va="tattiche"]').click();
-  const tattica = await pg.evaluate(() => document.getElementById('menu').dataset.vista + '|' + document.querySelectorAll('#tattichePausa .tp-carta').length);
+  const tattica = await pg.evaluate(() => document.getElementById('menu').dataset.vista + '|' + document.querySelectorAll('#tattichePausa [data-scheda-tattica]').length);
   await pg.locator('#vTattiche [data-indietro]').click();
   const tornato = await pg.evaluate(() => document.getElementById('menu').dataset.vista);
-  prova(panchina.startsWith('panchina|') && +panchina.split('|')[1] >= 14 && tattica === 'tattiche|11' && tornato === 'intervallo', `dal menu si fanno i cambi e si cambia la tattica, e si torna al menu (${panchina}, ${tattica}, ${tornato})`);
+  prova(panchina.startsWith('panchina|') && +panchina.split('|')[1] >= 14 && tattica === 'tattiche|3' && tornato === 'intervallo', `dal menu si fanno i cambi e si cambia la tattica, e si torna al menu (${panchina}, ${tattica}, ${tornato})`);
   await pg.locator('#riprendiIntervallo').click();
   const ripresa = await pg.evaluate(() => { const G = window.__t.S.game, s = G.state; window.__salta(200); return { s, dopo: G.state }; });
   prova(ripresa.s === 'countdown' && ripresa.dopo === 'play', `Riprendi: conto alla rovescia e poi si gioca (${ripresa.s} → ${ripresa.dopo})`);

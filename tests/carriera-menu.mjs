@@ -38,7 +38,7 @@ try{
   await page.locator('#carrieraForm button[type=submit]').click();
   assert.equal(await page.locator('#carrieraGioca').count(),1,'centro carriera con la prossima gara');
   let testo=await contenuto();
-  assert.match(testo,/STAGIONE 2026-27 · 18 ANNI · MEZZO DESTRO/);assert.match(testo,/Mario Rossi/);assert.match(testo,/SERIE A1 · GIORNATA 1 DI 26/);
+  assert.match(testo,/STAGIONE 2026-27 · 18 ANNI · POSIZIONE 2/);assert.match(testo,/Mario Rossi/);assert.match(testo,/SERIE A1 · GIORNATA 1 DI 26/);
   assert.match(testo,/Serie A1.*Champions League.*Mondiali/s,'la stagione: A1, Champions e Mondiali con la nazionale');
   const prima=await salvata();
   assert.equal(prima.versione,2);assert.equal(prima.club,'BRE');assert.equal(prima.atleta.cognome,'Rossi');

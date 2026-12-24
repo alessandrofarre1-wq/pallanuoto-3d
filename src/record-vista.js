@@ -35,7 +35,7 @@ const riga=(titolo,valore,chi,gara,nome)=>`<div class="rc-riga"><strong>${valore
 /** La sezione «Record» della Bacheca. nome: dal codice della squadra al nome. */
 export function disegnaRecord(contenitore,nome){
   const r=record, M=classificaMarcatori(r), nm=c=>esc(nome(c));
-  if(!r.gare){ contenitore.innerHTML='<div class="bacheca-vuota"><h2>Ancora nessun record.</h2><p>Finisci una partita: qui trovi vittorie di fila, gol, parate, i tuoi marcatori e le squadre da battere.</p></div>'; return; }
+  if(!r.gare){ contenitore.innerHTML='<div class="bacheca-vuota"><p>I record compaiono dopo la prima partita.</p></div>'; return; }
   const da=r.rivincite.map(x=>`<div class="rc-sfida">${bandiera(x.avversaria)}<span><b>${nm(x.avversaria)}</b><em>${x.volte>1?`Ti ha battuto ${x.volte} volte, l’ultima `:'Ti ha battuto '}${x.subiti}-${x.fatti}${x.rigori?' ai rigori':''}</em></span><button type="button" data-rivincita="${esc(x.avversaria)}" data-mia="${esc(x.mia)}">Rivincita</button></div>`).join('');
   contenitore.innerHTML=`<div class="rc-conti"><span><b>${r.gare}</b>${r.gare===1?'partita':'partite'}</span><span><b>${r.vinte}</b>${r.vinte===1?'vinta':'vinte'}</span><span><b>${r.pari}</b>${r.pari===1?'pareggiata':'pareggiate'}</span><span><b>${r.perse}</b>${r.perse===1?'persa':'perse'}</span></div>
     <div class="rc-colonne"><section><h3>Primati</h3>

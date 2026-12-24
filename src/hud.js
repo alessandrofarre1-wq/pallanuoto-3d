@@ -114,8 +114,8 @@ export function updateHUD(){
   if(ctrl){
     { const sup=game.possTeam===ctrl.team&&manUp(ctrl.team);
       const posto=!sup&&game.possTeam===ctrl.team?postoAttacco(ctrl):ctrl.i;
-      const posizione=ctrl.isGK?'Portiere':!sup&&ctrl.i===6&&game.possTeam&&game.possTeam!==ctrl.team?'Pos. 3 · Difensore del centroboa':nomePosizione(posto,sup);
-      const t=`<span class="posto">${ctrl.isGK?'POR':`Pos. ${numeroPosizione(posto,sup)}`}</span><span class="identita">#${ctrl.num} ${ctrl.name}${iconaMano(ctrl.mano)}</span><span class="ruolo"> · ${posizione.replace(/^Pos\. \d+ · /,'')}${sup?' · 6c5':''}</span>${ctrl.sprinting?' <span class="sp">⚡</span>':''}`;
+      const posizione=ctrl.isGK?'Portiere':!sup&&ctrl.i===6&&game.possTeam&&game.possTeam!==ctrl.team?'Posizione 3 · Difensore centrale':nomePosizione(posto,sup);
+      const t=`<span class="posto">${ctrl.isGK?'POR':`Pos. ${numeroPosizione(posto,sup)}`}</span><span class="identita">#${ctrl.num} ${ctrl.name}${iconaMano(ctrl.mano)}</span><span class="ruolo"> · ${posizione.replace(/^Posizione \d+ · /,'')}${sup?' · 6c5':''}</span>${ctrl.sprinting?' <span class="sp">⚡</span>':''}`;
       $('pname').setAttribute('aria-label',`Calotta ${ctrl.num}, ${ctrl.name}. ${posizione}${sup?', uomo in più':''}`);
       if($('pname').innerHTML!==t) $('pname').innerHTML=t; }
     if(ctrl.scheda!==schedaVista){ schedaVista=ctrl.scheda; const s=ctrl.s; $('pstat').innerHTML=`<b>${ctrl.ovr}</b> · `+CHIAVE[ctrl.i].map(k=>`${STAT_NOMI[k].slice(0,3).toUpperCase()} ${s[k]}`).join(' · ')+` · mano ${ctrl.mano==='S'?'sinistra':'destra'}`; }

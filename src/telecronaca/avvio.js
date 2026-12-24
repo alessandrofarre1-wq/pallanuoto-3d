@@ -47,17 +47,19 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   let status = 'Spenta', events = [], errors = [], polls = 0, cpuMs = 0, maxCpuMs = 0;
   const perf = [];
   const panel = document.createElement('section');
-  panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni';
-  panel.innerHTML = `<h3>Telecronaca · Algieba e Orus</h3>
-    <label class="tc-riga"><span>Voci registrate <small>Azioni, passaggi e commento tecnico</small></span><input id="tcAttiva" type="checkbox"></label>
-    <label class="tc-riga" for="tcVolume">Volume <input id="tcVolume" type="range" min="0" max="100" step="5"></label>
-    <label class="tc-riga" for="tcFrequenza">Frequenza <select id="tcFrequenza"><option value="discreta">Discreta</option><option value="normale">Normale</option><option value="vivace">Vivace</option></select></label>
-    <p id="tcStato" role="status" aria-live="polite"></p>
-    <a class="azione-secondaria" href="./telecronaca-demo-v123.html">Ascolta Algieba e Orus ›</a>`;
-  document.querySelector('#vOpzioni .imp')?.append(panel);
+  panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni op-blocco';
+  panel.innerHTML = `<label class="op-riga"><span><b>Telecronaca</b></span><input class="op-si" id="tcAttiva" type="checkbox" role="switch"></label>
+    <div id="tcScelte" hidden>
+      <label class="op-riga" for="tcVolume"><span><b>Volume</b></span><input id="tcVolume" type="range" min="0" max="100" step="5"></label>
+      <label class="op-riga" for="tcFrequenza"><span><b>Quanto parlano</b></span><span class="tendina"><select id="tcFrequenza"><option value="discreta">Poco</option><option value="normale">Il giusto</option><option value="vivace">Molto</option></select></span></label>
+      <p id="tcStato" role="status" aria-live="polite"></p>
+    </div>
+    <a class="azione-secondaria" href="./telecronaca-demo-v123.html">Ascolta le due voci</a>`;
+  document.querySelector('#opAudio')?.append(panel);
+  const scelte = panel.querySelector('#tcScelte');
   const toggle = panel.querySelector('#tcAttiva'), volume = panel.querySelector('#tcVolume');
   const frequency = panel.querySelector('#tcFrequenza'), note = panel.querySelector('#tcStato');
-  toggle.checked = preferences.enabled; volume.value = String(preferences.volume * 100); frequency.value = preferences.frequency;
+  toggle.checked = preferences.enabled; scelte.hidden = !preferences.enabled; volume.value = String(preferences.volume * 100); frequency.value = preferences.frequency;
   let debugEl;
   if (diagnostic) {
     const details = document.createElement('details');
@@ -68,7 +70,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   }
   function report(error) { errors.push(String(error?.message || error)); errors = errors.slice(-12); }
   function save() { try { storage?.setItem(CHIAVE, JSON.stringify(preferences)); } catch { /* Non blocca il gioco. */ } }
-  function show(message) { status = message; note.textContent = message; }
+  // Sotto le scelte compare solo quello che non va: lo stato di sempre resta nella diagnosi.
+  function show(message, problema = false) { status = message; note.textContent = problema ? message : ''; note.hidden = !problema; }
   function renderDebug() {
     if (!debugEl?.parentElement.open) return;
     const debug = runtime?.engine.getDebug();
@@ -135,7 +138,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
                   changing.engine.dispose(); changing.audio.dispose();
                   Object.assign(changing, bundle(), { updating: false });
                   changing.adapter.poll(); prepare();
-                } catch (error) { changing.updating = false; report(error); show('Voci non disponibili. La partita continua.'); }
+                } catch (error) { changing.updating = false; report(error); show('Le voci non si sono caricate.', true); }
               });
             }
             return;
@@ -154,9 +157,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       });
       runtime = { ...bundle(), adapter }; poll();
       timer = setInterval(poll, 250);
-      show('Algieba e Orus attivi. Copertura limitata alle frasi registrate.');
+      show('Le voci sono pronte.');
       prepare();
-    })().catch(error => { report(error); show('Voci non disponibili. La partita continua.'); }).finally(() => {
+    })().catch(error => { report(error); show('Le voci non si sono caricate.', true); }).finally(() => {
       loading = null;
       if (!disposed && preferences.enabled && generation !== token && !runtime) activate();
     });
@@ -167,14 +170,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const audio = runtime.audio;
     audio.prepare().then(metrics => {
       if (!disposed && preferences.enabled && runtime?.audio === audio) show(metrics.cachedClips
-        ? metrics.complete === false
-          ? `Audio parzialmente pronto: ${metrics.availableClips ?? metrics.cachedClips} registrazioni disponibili.`
-          : `Algieba e Orus pronti: ${metrics.availableClips ?? metrics.cachedClips} registrazioni per questa partita.`
-        : 'Audio non disponibile: la partita continua.');
-    }).catch(error => { if (runtime?.audio === audio) { report(error); show('Audio non disponibile: la partita continua.'); } });
+        ? `${metrics.complete === false ? 'Audio parzialmente pronto' : 'Algieba e Orus pronti'}: ${metrics.availableClips ?? metrics.cachedClips} registrazioni.`
+        : 'Le voci non si sono caricate.', !metrics.cachedClips);
+    }).catch(error => { if (runtime?.audio === audio) { report(error); show('Le voci non si sono caricate.', true); } });
   }
   function changeEnabled() {
-    preferences.enabled = toggle.checked; save();
+    preferences.enabled = toggle.checked; scelte.hidden = !toggle.checked; save();
     if (preferences.enabled) { initAudio(); activate(); }
     else {
       token++; clearInterval(timer); timer = null;

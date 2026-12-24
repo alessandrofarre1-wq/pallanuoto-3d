@@ -9,7 +9,7 @@ export const GH = 0.9;         // altezza traversa sull'acqua
 export { VIS } from './scala-grafica.js';
 export const BRV = 0.15;       // quota storica della posa; raggio fisico in fisica-palla/parametri
 export const SHOT_CLOCK = 28, SHOT_RESET = 18, EXCL_TIME = 18;  // artt. 4.1.1, 8.12, 9.3
-export const ROLES = ['Portiere','Centroboa','Ala destra','Ala sinistra','Mezzo destro','Mezzo sinistro','Punto'];
+export const ROLES = ['Portiere','Centroboa','Posizione 1','Posizione 5','Posizione 2','Posizione 4','Difensore centrale'];
 // posizioni d'attacco: [distanza dalla porta avversaria, spostamento laterale (+ = destra)]
 // arco (semicerchio 3-3) con il centroboa al centro, sui 2 metri
 // le ali stanno dentro i 2 metri ma fuori dall'area di porta (che arriva a 2 m oltre i pali): lì possono ricevere e tirare
@@ -29,7 +29,7 @@ export const DEF_DOWN = [[1.8,0],[3.6,1.5],[3.6,-1.5],[1.9,2.7],[1.9,-2.7]];
 // di quella a cinque e lasciava sempre scoperto il lato sinistro.
 export const DEF_DOWN4 = [[2.0,1.9],[2.0,-1.9],[4.2,1.8],[4.2,-1.8]];
 export const DEF_DOWN3 = [[2.0,1.7],[2.0,-1.7],[4.2,0]];
-export const ATK = ['Arco','Entrata','Incrocio','Palla al boa'], DEFN = ['A uomo','Zona','Pressing','Zona a M'];
+export const ATK = ['Giro palla','Entrata','Incrocio','Palla al centroboa'], DEFN = ['A uomo','Zona','Pressing','Zona M'];
 // marcature a uomo per zona di campo: ogni difensore prende l'attaccante che gioca dal suo lato;
 // il punto marca il centroboa (e viceversa)
 export const MARK = [0,6,3,2,5,4,1];

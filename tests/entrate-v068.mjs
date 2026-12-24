@@ -201,7 +201,7 @@ try{
   for(const dir of [1,-1])assert.equal(r['mezzaBordo'+dir].taglio,null,'margine reale di arresto: il taglio non si esaurisce appena fuori dalla finestra di ricezione');
   assert.deepEqual(r.mano,{debole:false,mancina:true,abile:true});
   for(const dir of [1,-1]){const x=r['mismatch'+dir];assert.ok(x.partito&&x.centro&&x.attesa&&x.uscita&&x.boaDentro&&x.forteSegue&&x.deboleSuBoa&&x.schema&&x.identita,'rotazione vera boa e identità/accoppiamenti '+dir);assert.ok(x.massimo<.1);}
-  for(const dir of [1,-1]){const x=r['preset'+dir];assert.equal(x.nome,'Falso centro');assert.ok(Object.entries(x).filter(([k])=>k!=='nome').every(([,v])=>v),'preset da lavagna, rotazione umana e primo accoppiamento persistente '+dir);}
+  for(const dir of [1,-1]){const x=r['preset'+dir];assert.equal(x.nome,'Il 3 fa il centroboa');assert.ok(Object.entries(x).filter(([k])=>k!=='nome').every(([,v])=>v),'preset da lavagna, rotazione umana e primo accoppiamento persistente '+dir);}
   assert.ok(Object.values(r.recupero).every(Boolean),'recupero senza riordino o blocco');assert.ok(r.area.vietata&&r.area.limite>=2,'linea palla e area');
   assert.deepEqual(errors,[]);console.log('Entrate v0.68: scene A/B/C/D, copertura/consegna, mani, campo e mismatch PASS');
 }finally{await browser.close();await server.close();}

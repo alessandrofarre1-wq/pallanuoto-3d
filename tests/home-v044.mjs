@@ -39,7 +39,7 @@ try{
   for(const [width,height] of [[393,852],[852,393],[667,320],[667,300]]){
     const page=touchPage;await page.setViewportSize({width,height});
     assert.match(await page.locator('#vHome .home-titolo').textContent(),/CONQUISTA\s+LA COPPA/,'home: obiettivo sportivo chiaro');
-    assert.match(await page.locator('#vHome [data-competizione="mondiali"] small').textContent(),/24 nazionali/,'home: nazionali disponibili ai Mondiali');
+    assert.equal(await page.locator('#vHome [data-competizione="mondiali"] small').count(),0,'home: a «Mondiali» basta il nome (v1.81)');
     for(const [sl,sr,st,sb] of height>width?[[0,0,0,0],[0,0,59,34]]:[[0,0,0,0],[44,44,0,21],[59,0,0,21]]){
       await page.evaluate(values=>{
         for(const [name,value] of Object.entries(values)) document.documentElement.style.setProperty(name,value+'px');
@@ -101,7 +101,7 @@ try{
     const radice=await page.evaluate(()=>({min:document.documentElement.getBoundingClientRect().height,regola:getComputedStyle(document.documentElement).minHeight,alto:innerHeight,scroll:document.scrollingElement.scrollHeight}));
     assert.ok(/^min\(/.test(radice.regola)&&Math.abs(radice.min-radice.alto)<=1&&radice.scroll<=radice.alto+1,'dalla Home: radice alta quanto lo schermo, pagina ferma '+JSON.stringify(radice));
     await page.evaluate(async()=>(await import('/src/menu.js')).vai('opzioni'));
-    await page.locator('#vaiProvaTocco').click();
+    await page.locator('#opProve>summary').click();await page.locator('#vaiProvaTocco').click();
     assert.ok(await page.locator('#provaTocco').isVisible(),'prova del tocco: si apre');
     await page.touchscreen.tap(120,300);
     const tocco=await page.evaluate(()=>{const c=document.querySelector('#provaTocco .pt-croce'),o=c.querySelector('i').getBoundingClientRect(),v=c.querySelector('b').getBoundingClientRect();
@@ -162,49 +162,42 @@ try{
     assert.equal(await page.locator('#vHome .h-versione').count(),0,'home: niente riga della versione');
     assert.match(await page.locator('#vInfo #sub').textContent(),/^Prototipo v\d+\.\d+$/,'Informazioni: versione del prototipo');
   }
-  // v1.13: schede Telefono, Tastiera e Controller con testi brevi; i dettagli in un riquadro che si apre con «i»
+  // v1.81: quattro momenti della partita, per ogni tasto una frase breve; il comando si riconosce da solo
   await touchPage.locator('#vHome [data-va="comandi"]').click();
   assert.equal(await touchPage.locator('#vComandi').getAttribute('data-modo'),'touch','touch: si apre la scheda Telefono');
-  assert.ok(await touchPage.locator('#vComandi [data-per="tastiera"]').first().isHidden(),'touch: le istruzioni della tastiera sono nascoste');
-  assert.ok(await touchPage.locator('#vComandi ul[data-per="touch"]').isVisible(),'touch: istruzioni a schermo visibili');
-  assert.match(await touchPage.locator('#vComandi ul[data-per="touch"]').textContent(),/Tocca: tiro rapido\. Tieni: finte, poi rilascia\./,'istruzione touch: tocco per il tiro rapido, pressione lunga per le finte');
-  assert.doesNotMatch(await touchPage.locator('#vComandi ul[data-per="touch"]').textContent(),/TAGLIO/,'touch: niente tasto TAGLIO (tolto dal touch)');
-  await touchPage.locator('#vComandi ul[data-per="touch"] [data-dett="tiro"]').click();
-  assert.match(await touchPage.locator('#cmDett').textContent(),/tiro al volo.*Tiro libero dentro i 6 m/s,'touch: i dettagli del tiro si aprono');
-  await touchPage.locator('#cmDettChiudi').click();
-  assert.ok(await touchPage.locator('#cmDett').isHidden(),'touch: i dettagli si chiudono');
+  const righe=async p=>p.locator('#cmElenco li').evaluateAll(l=>l.map(e=>e.innerText.replace(/\s+/g,' ').trim()));
+  const attacco=(await righe(touchPage)).join('\n');
+  assert.match(attacco,/TIRO Tocca per un tiro rapido\..*tirare al volo/,'touch: tiro rapido, finte e tiro al volo');
+  assert.doesNotMatch(attacco,/TAGLIO|Spazio/,'touch: niente tasto TAGLIO (tolto dal touch) né tastiera');
+  await touchPage.locator('#vComandi [data-momento="rigori"]').click();
+  assert.match((await righe(touchPage)).join('\n'),/TIRI TU .*anello.*IN PORTA .*braccio/s,'touch: i rigori si tirano e si parano con il gesto');
   await touchPage.context().close();
   const page=await apri({width:852,height:393},false);
   await page.locator('#vHome [data-va="comandi"]').click();
   assert.equal(await page.locator('#vComandi').getAttribute('data-modo'),'tastiera','desktop: si apre la scheda Tastiera');
-  assert.match(await page.locator('#vComandi ul[data-per="tastiera"]').textContent(),/Spazio.*rilascia.*D.*Q W E 4/s,'tastiera: tiro, passaggio e schemi');
-  assert.ok(await page.locator('#vComandi ul[data-per="touch"]').isHidden(),'desktop: le istruzioni touch sono nascoste');
-  await page.locator('#vComandi ul[data-per="tastiera"] [data-dett="schemi"]').click();
-  // v1.17 (spunto C): in campo solo gli schemi da chiamare e la difesa di emergenza; la tattica nella scheda Tattica
+  assert.match((await righe(page)).join('\n'),/Spazio Tiro.*D Passaggio/s,'tastiera: tiro e passaggio');
+  await page.locator('#vComandi [data-momento="squadra"]').click();
   // v1.28: Q W E chiamano le tre chiamate mostrate a rotazione (non più A, B, C fissi), 4 o R il blocco
-  assert.match(await page.locator('#cmDett').textContent(),/Q W E i tre schemi mostrati, nell’ordine · 4 o R il blocco.*Q prende la difesa di emergenza.*scheda Tattica/s,'tastiera: i dettagli degli schemi');
-  await page.keyboard.press('Escape');
-  assert.ok(await page.locator('#cmDett').isHidden(),'tastiera: Esc chiude i dettagli');
-  await page.locator('#vComandi .cm-modi [data-modo="pad"]').click();
-  assert.match(await page.locator('#vComandi ul[data-per="pad"]').textContent(),/X.*Tiro.*A.*Passa/s,'controller: scheda con tiro e passaggio');
+  assert.match((await righe(page)).join('\n'),/Q W E Schemi.*4 Blocco/s,'tastiera: schemi e blocco');
+  await page.locator('#vComandi .cm-modi [data-modo="pad"]').click();await page.locator('#vComandi [data-momento="attacco"]').click();
+  assert.match((await righe(page)).join('\n'),/X Tiro.*A Passaggio/s,'controller: scheda con tiro e passaggio');
   await page.locator('#vComandi [data-indietro]').click();
   await page.locator('#vHome .m-cta').click();await page.locator('#btStrategieSquadre').click();
-  await page.locator('#schemaDifesa').selectOption('1');
-  assert.match(await page.locator('#schemaDifesaNota').textContent(),/lascia più spazio al tiro da fuori/,'editor: mostra il costo della zona selezionata');
-  await page.locator('#schemaEntrata').selectOption('4');
-  assert.match(await page.locator('#schemaCompiti').textContent(),/uno alla volta/,'editor: una sola entrata con copertura');
+  await page.locator('#tatticaPrima [data-scheda-tattica="difesa"]').click();await page.locator('#tatticaPrima [data-tattica="difesa"][data-schema="1"]').click();
+  assert.match(await page.locator('#tatticaPrima .tp-spiega').textContent(),/Chi tira da fuori ha più spazio/,'tattica: la zona dice che cosa costa');
   await page.locator('#schemaIndietro').click();await page.locator('#vSquadre .m-cta').click();await page.locator('#goBtn').click();
   await page.evaluate(()=>window.__pallanuoto.pausa());
   await page.locator('#vPausa [data-va="tattiche"]').click();
-  // v1.17: alle nove carte (quattro attacchi, piano prepartita, quattro difese) si aggiungono le due della difesa di emergenza
-  assert.equal(await page.locator('#tattichePausa .tp-carta').count(),11,'pausa: undici carte');
-  assert.equal(await page.locator('#tattichePausa .tp-carta svg').count(),11,'pausa: undici diagrammi');
-  assert.match(await page.locator('#tattichePausa .tp-emergenza').textContent(),/SCELTA\s*Zona a M.*SCEGLI\s*Rientro/s,'pausa: difesa di emergenza, zona a M di partenza');
-  assert.match(await page.locator('#tattichePausa').textContent(),/Alcuni si abbassano sul centroboa e poi escono sul tiro/,'pausa: la zona dice chi torna (v1.75, prima «un solo compagno aiuta»)');
+  // v1.81: una domanda alla volta (attacco, difesa, centroboa davanti), con una lavagna sola e la spiegazione della voce scelta
+  assert.equal(await page.locator('#tattichePausa [data-scheda-tattica]').count(),3,'pausa: tre domande');
+  assert.equal(await page.locator('#tattichePausa svg').count(),1,'pausa: una lavagna');
+  await page.locator('#tattichePausa [data-scheda-tattica="centroboa"]').click();
+  assert.deepEqual(await page.locator('#tattichePausa .tp-carta').allInnerTexts(),['Zona M','Rientro'],'pausa: le due difese quando il centroboa passa davanti');
+  assert.match(await page.locator('#tattichePausa .tp-carta.on').innerText(),/Zona M/,'pausa: zona M di partenza');
   assert.ok(await inVista(page,'#riprendiTattiche'),'pausa: Riprendi sempre visibile');
   if(FOTO) await page.screenshot({path:path.join(fotoDir,'v044-pausa-tattiche-852x393.png'),timeout:120000});
   await page.context().close();assert.deepEqual(errori,[],'nessun errore JavaScript');
-  console.log('PASS UI v0.44: home, margini sicuri, comandi touch/tastiera, compiti e nove lavagne.');
+  console.log('PASS UI v0.44: home, margini sicuri, comandi touch/tastiera e tattica.');
 }finally{
   await browser.close();if(server) await server.close();
 }

@@ -21,24 +21,25 @@ try{
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'strategie');
   const numeriLavagna=()=>page.locator('#schemaPiscina [data-schema-ruolo] > text').allTextContents();
   assert.deepEqual(await numeriLavagna(),['6','1','5','2','4','3'],'parità: numeri richiesti sui posti interni, senza rinumerare il motore');
-  assert.match(await page.locator('#schemaGiocatore option[value="6"]').textContent(),/Pos\. 3 · Centro/);
-  assert.match(await page.locator('.schema-aiuto-lavagna').first().textContent(),/Pos\. = posizione, # = calotta/);
-  await page.locator('#schemaPreset').selectOption('entrata');
+  // v1.81: si sceglie un piano, si apre «Fai un piano tuo» e si trascinano i giocatori (niente più caselle dei metri)
+  const nomi=()=>page.locator('#schemaPiscina [data-schema-ruolo] title').allTextContents();
+  assert.match((await nomi())[5],/^Posizione 3 · /);
+  const trascina=async(i,d,z)=>{
+    const p=await page.evaluate(([i,d,z])=>{ const svg=document.getElementById('schemaPiscina');svg.scrollIntoView({block:'start'});const m=svg.getScreenCTM(),q=(x,y)=>{const a=new DOMPoint(x,y).matrixTransform(m);return [a.x,a.y];};
+      const g=svg.querySelector(`[data-schema-ruolo="${i}"]`).transform.baseVal[0].matrix;return {da:q(g.e,g.f),a:q(300+z*29.8,28+d*29)}; },[i,d,z]);
+    await page.mouse.move(...p.da);await page.mouse.down();await page.mouse.move(...p.a,{steps:3});await page.mouse.up();
+  };
+  await page.locator('#tatticaPrima [data-tattica="attacco"][data-schema="1"]').click();
+  await page.locator('#tatticaPrima [data-apri="schemaModifica"]').click();
+  await trascina(4,6.9,5.3);
   await page.locator('#schemaNome').fill('Taglio Ale');
-  await page.locator('#schemaGiocatore').selectOption('4');
-  for(const [id,value] of [['schemaDistanza','6.9'],['schemaLarghezza','5.3']]){
-    await page.locator('#'+id).fill(value);await page.locator('#'+id).dispatchEvent('change');
-  }
   await page.locator('#schemaSuperiorita').click();
   assert.deepEqual(await numeriLavagna(),['5','1','4','2','3','6'],'6c5: convenzione diversa e destra della porta invariata');
-  assert.match(await page.locator('#schemaGiocatore option[value="5"]').textContent(),/Pos\. 3 · Esterno sinistro · 5 m/);
-  await page.locator('#schemaGiocatore').selectOption('6');
-  for(const [id,value] of [['schemaDistanza','2.7'],['schemaLarghezza','-2.4']]){
-    await page.locator('#'+id).fill(value);await page.locator('#'+id).dispatchEvent('change');
-  }
+  assert.match((await nomi())[4],/^Posizione 3 · /);
+  await trascina(6,2.7,-2.4);
   await page.locator('#schemaEntrata').selectOption('5');
-  await page.locator('#schemaDifesa').selectOption('1');
   await page.locator('#schemaPassaggi').selectOption('vicini');
+  await page.locator('#tatticaPrima [data-scheda-tattica="difesa"]').click();await page.locator('#tatticaPrima [data-tattica="difesa"][data-schema="1"]').click();
   await page.locator('#schemaSalva').click();
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'squadre');
   const salvata=await page.evaluate(()=>JSON.parse(localStorage.getItem('pallanuoto-schema-v041')));
@@ -47,7 +48,9 @@ try{
   assert.equal(salvata.entrata,5);assert.equal(salvata.difesa,1);
   await page.reload();await pronta();
   await page.locator('#vHome .m-cta').click();
-  assert.match(await page.locator('#schemaSquadre').textContent(),/Taglio Ale/);
+  await page.locator('#btStrategieSquadre').click();
+  assert.match(await page.locator('#tatticaPrima .tp-carta.on').textContent(),/Taglio Ale/);
+  await page.locator('#schemaIndietro').click();
   await page.locator('#vSquadre .m-cta').click();await page.locator('#goBtn').click();
   assert.deepEqual(await page.evaluate(()=>window.__pallanuoto.teams[0].schema),salvata,'newMatch conserva il piano salvato');
   const campo=await page.evaluate(()=>{
@@ -69,7 +72,7 @@ try{
   await page.locator('#vPausa [data-va="tattiche"]').click();
   const personale=page.locator('#tattichePausa [data-tattica="attacco"][data-schema="personale"]');
   assert.match(await personale.textContent(),/Taglio Ale/);
-  assert.ok(await page.locator('#tattichePausa svg').count()>=9,'tattiche spiegate con diagrammi');
+  assert.equal(await page.locator('#tattichePausa svg').count(),1,'una lavagna sola, quella del piano scelto');
   await page.locator('#tattichePausa [data-tattica="attacco"][data-schema="2"]').click();
   assert.equal(await page.evaluate(()=>window.__pallanuoto.teams[0].schema.id),'incrocio');
   await personale.click();

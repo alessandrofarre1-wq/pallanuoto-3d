@@ -101,6 +101,7 @@
     "finale": "node tests/finale-v168.mjs",
     "record": "node tests/record-v169.mjs",
     "allenamento": "node tests/allenamento-v171.mjs",
+    "regole-menu": "node tests/regole-menu-v181.mjs",
     "sfide": "node tests/sfide-v172.mjs",
     "senza-tasti": "node tests/senza-tasti-v170.mjs",
     "highlights-voce": "node tests/highlights-voce-v159.mjs",

@@ -154,7 +154,7 @@ try{
       await page.reload(); await pronto(page); await apriOpzioni();
       assert.equal(await selettore.inputValue(),modo,'Preferenza conservata al riavvio');
     }
-    await page.locator('#selVisuale').selectOption('arena',{force:true});
+    await page.locator('#vOpzioni [data-visuale="arena"]').evaluate(b=>b.click());
     await page.locator('#vOpzioni [data-indietro]').dispatchEvent('click');
     await page.locator('#vHome [data-va=squadre]').dispatchEvent('click');
     await page.evaluate(()=>window.__pallanuoto.scegliSquadre('ITA','USA'));

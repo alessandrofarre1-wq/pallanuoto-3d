@@ -152,7 +152,7 @@ try{
     scene.push(r);
     console.log('SCENA',JSON.stringify(r));
     assert.ok(r.nascoste&&r.coda===tipo&&!r.primaTaglio&&r.controllo&&r.nessunSalto,'il tocco chiama senza spostare atleti o prendere la palla '+tipo+dir);
-    assert.ok(r.hint.includes('appoggia alla '+(tipo==='A'?2:tipo==='B'?4:3)),'il portatore vede il vicino da servire, non se stesso '+tipo+dir);
+    assert.ok(r.hint.includes('passa al '+(tipo==='A'?2:tipo==='B'?4:3)),'il portatore vede il vicino da servire, non se stesso '+tipo+dir);
     assert.ok(r.ancoraPrimaDelRilascio&&r.rilascio&&r.appoggioRiceve,'appoggio umano effettivo e partenza al rilascio '+tipo+dir);
     assert.ok(r.ritorno&&r.ricezione,'il giocatore serve il tagliante pronto con il secondo PASSA '+tipo+dir);
     assert.ok(r.schema&&r.difesa&&r.maxPasso<.12,'schema e difesa conservati, nuoto continuo '+tipo+dir);

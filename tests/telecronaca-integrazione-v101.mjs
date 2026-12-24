@@ -224,8 +224,8 @@ try {
       assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.length, 28);
       assert.equal(prepared.availableClips, clipCount + selected.nameClips.length, 'sono disponibili 2300 frasi e i soli 28 cognomi convocati');
       assert.equal(prepared.availableClips, 2328);
-      assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Algieba e Orus'));
-      assert.ok((await page.locator('#telecronacaOpzioni').innerText()).includes('Azioni, passaggi e commento tecnico'));
+      // v1.81: nelle Opzioni solo le scelte; sotto compare una riga solo se le voci non si caricano
+      assert.equal(await page.locator('#tcStato').isHidden(), true, 'niente messaggi di stato quando tutto funziona');
       const beforeNetwork = audioRequests.length;
       await context.setOffline(true);
       await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0,

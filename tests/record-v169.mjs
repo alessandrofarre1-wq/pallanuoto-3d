@@ -73,7 +73,7 @@ try{
   };
   // prima di giocare: la Bacheca parte dai trofei e i record sono vuoti
   await page.locator('#vHome [data-va="bacheca"]').click();assert.ok(await page.locator('#bachecaTrofei').isVisible());
-  await page.locator('[data-bacheca="record"]').click();assert.match(await page.locator('#bachecaRecord').innerText(),/Ancora nessun record/);
+  await page.locator('[data-bacheca="record"]').click();assert.match(await page.locator('#bachecaRecord').innerText(),/dopo la prima partita/);
   await page.locator('#vBacheca [data-indietro]').click();assert.equal(await vista(),'home');
 
   await partita(7,9,3,['ITA','HUN']);

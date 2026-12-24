@@ -9,10 +9,10 @@ import { sospendiPad } from './input.js';
 
 // mappatura standard del W3C (https://w3c.github.io/gamepad/#remapping) e comandi di input.js
 export const TASTI_STANDARD=Object.freeze([
-  ['A','Passa'], ['B','Taglio · girata · raddoppio'], ['X','Tiro'], ['Y','Palombella'], ['LB','Cambia'], ['RB','Sprint'],
+  ['A','Passa'], ['B','Entrata · raddoppio'], ['X','Tiro'], ['Y','Palombella'], ['LB','Cambia'], ['RB','Sprint'],
   ['LT','Time-out'], ['RT','Sprint'], ['View · Opzioni','Cambio consigliato'], ['Menu · Start','Pausa'], ['L3 (levetta sinistra premuta)','—'],
-  ['R3 (levetta destra premuta)','—'], ['Croce su','Schema A · emergenza sulla boa'], ['Croce giù','Schema C'], ['Croce sinistra','Schema P · blocco'],
-  ['Croce destra','Schema B'], ['Home · tasto del controller','—']
+  ['R3 (levetta destra premuta)','—'], ['Croce su','Primo schema · difesa sul centroboa'], ['Croce giù','Terzo schema'], ['Croce sinistra','Blocco'],
+  ['Croce destra','Secondo schema'], ['Home · tasto del controller','—']
 ]);
 export const LEVETTE_STANDARD=Object.freeze([['Levetta sinistra ↔','Nuoto'], ['Levetta sinistra ↕','Nuoto'], ['Levetta destra ↔','—'], ['Levetta destra ↕','—']]);
 
@@ -35,7 +35,7 @@ function disegna(){
   }
   ultimi=ultimi.slice(0,8);
   if(!pads.length){
-    box.innerHTML='<p class="pp-vuoto">Nessun controller. Collegalo (Bluetooth o cavo) e premi un tasto qualsiasi: il browser lo mostra solo dopo il primo tasto.</p>';
+    box.innerHTML='<p class="pp-vuoto">Collega il controller e premi un tasto.</p>';
     return;
   }
   box.innerHTML=pads.map((gp,k)=>{
@@ -45,7 +45,7 @@ function disegna(){
       return `<div class="pp-asse" data-i="${i}"><span>${i} · ${n}${c!=='—'?' ('+c+')':''}</span><div class="pp-barra"><i style="left:${Math.round((v+1)*50)}%"></i></div><b>${fmt(v)}</b></div>`; }).join('');
     return `<div class="pp-pad"><h3>${k===0?'Controller usato dal gioco':'Altro controller (il gioco usa il primo)'}</h3>
       <p class="pp-nome">${gp.id.replace(/[<>&]/g,'')}</p>
-      <p class="pp-info">Mappatura ${gp.mapping==='standard'?'standard: nomi dei tasti affidabili':'non standard: i nomi dei tasti possono non corrispondere'} · ${gp.buttons.length} tasti · ${gp.axes.length} assi</p>
+      <p class="pp-info">Mappatura ${gp.mapping==='standard'?'standard':'non standard, i nomi possono essere sbagliati'} · ${gp.buttons.length} tasti · ${gp.axes.length} assi</p>
       <div class="pp-tasti">${tasti}</div><div class="pp-assi">${assi}</div></div>`;
   }).join('')+`<div class="pp-ultimi"><h3>Ultimi tasti premuti</h3>${ultimi.length?'<ol>'+ultimi.map(u=>`<li>${u}</li>`).join('')+'</ol>':'<p>Premi un tasto alla volta.</p>'}</div>`;
 }
