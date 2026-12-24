@@ -5,5 +5,5 @@ Zone 1-4: il centroboa sta più indietro, chi riceve avanza finché non gli esco
 Pressing: chi è marcato stretto va verso la porta e poi torna fuori a ricevere (manuale FIN 3.2.1). Ricezioni con il difensore a meno di 1 m dal 36 al 17%; i gol restano uguali.
 Training center: diciassettesima sfida, «Contro la zona M». Gol da vicino 2, da lontano o espulsione 1.
 Formazione prima della partita: come i Cambi, sette in vasca con la valutazione sotto il nome; il resto si legge toccando un giocatore. Stessa cura per i convocati. Nei Cambi «Cambi consigliati» e la valutazione di chi è in acqua.
-Prove: `attacco-difese`; `rose` e `cambi` controllano che nessun testo sia sopra un altro. Serie completa e numeri delle partite nella PR.
+Prove: `attacco-difese`; `rose` e `cambi` controllano che nessun testo sia sopra un altro. Dodici partite ITA–HUN: 18,3 gol a squadra (prima 20,2, realtà 13,3), tiri a segno 42 su 100. Serie completa nella PR.
 Non fatto: difese a trappola di Litvak (nel gioco non ci sono), gesti nuovi (v1.84), ritmo.
