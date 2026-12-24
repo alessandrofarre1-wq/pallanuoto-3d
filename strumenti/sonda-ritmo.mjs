@@ -1,7 +1,7 @@
 // Sonda (v1.85, Ale: «sto giocando con il Barceloneta e il Ferencvaros ma il gioco ora mi sembra molto frenetico»): quanto corre una partita.
 // Partite computer contro computer, tempi da 8 minuti. In secondi veri (SPEED): metri al minuto a testa, velocità, quanto si scatta, quante
 // cose succedono in un minuto (passaggi, tiri, cambi di possesso). In secondi di gioco: transizione e attacco schierato, e come finiscono.
-// Uso: node strumenti/sonda-ritmo.mjs [--squadre=BAR,FTC] [--dist=dist] [--porta=4490] [--partite=2] [--seme=33]
+// Uso: node strumenti/sonda-ritmo.mjs [--squadre=BAR,FTC] [--dist=dist] [--porta=4490] [--partite=2] [--seme=33] [--tempo=480] [--dettagli]
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import path from 'node:path';
@@ -21,10 +21,11 @@ const giocate=await Promise.all(Array.from({length:N},async(_,k)=>{
   },seme0+k*7);
   await pg.goto(server.resolvedUrls.local[0]);
   await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallanuoto.modelloPronto',null,{timeout:120000,polling:100});
-  const r=await pg.evaluate(([A,B])=>{
-    const H=window.__pallanuoto; H.scegliSquadre(A,B); H.imposta('len','480'); document.getElementById('goBtn').click();
+  const r=await pg.evaluate(([A,B,LEN])=>{
+    const H=window.__pallanuoto; H.scegliSquadre(A,B); H.imposta('len',LEN); document.getElementById('goBtn').click();
     H.game.autoplay=true; for(const t of H.teams) t.human=false; H.renderer.render=()=>{};
     const out={ vivo:0, metri:0, scatto:0, campioni:0, vel:Array(40).fill(0), passaggi:0, tiri:0, cambi:0, azioni:[], stat:H.teams.map(t=>t.players.filter(p=>!p.isGK).reduce((s,p)=>s+p.s.vel,0)/6) };
+    window.__logTiri=[]; let detto=[]; H.cronaca.ascoltatori.push((...a)=>{ const e=a[0]; detto.push([H.game.time,e?.testo||e?.text||(typeof a[1]==='string'?a[1]:'')||JSON.stringify(e).slice(0,60)]); if(detto.length>12)detto.shift(); });
     let prima=null, ultimo={}, poss=null, volo=null, cur=null, rec=null, tempo=H.game.time;
     for(let i=0;i<60*60*45&&H.game.state!=='over';i++){
       window.__passo(); const ball0=H.ball; const G=H.game,ball=H.ball,dt=G.time-tempo; tempo=G.time;
@@ -37,19 +38,20 @@ const giocate=await Promise.all(Array.from({length:N},async(_,k)=>{
         if(ball.state!=='flight')volo=null;
         if(ball.holder&&ball.holder.team!==poss){ if(poss)out.cambi++; poss=ball.holder.team; }
       } else prima=null;
-      if(ball0.kind==='shot'&&ball0.shooter)ultimo.motivo=(ball0.shooter.motivoTiro||'altro')+(ball0.shooter.rebound?' respinta':'')+(Math.abs(ball0.shooter.x-ball0.shooter.team.dir*12.5)<4?' da vicino':'');
+      if(window.__logTiri.length){ ultimo.motivo=window.__logTiri.at(-1).m; window.__logTiri.length=0; }
       const az=H.v046.azioneAperta();
       if(az!==cur||rec&&!az){
         if(rec){ rec.durata=G.time-rec.t0; const u=H.v046.ultimaAzioneChiusa(); rec.fine=u&&u.a.t0===rec.t0?u.esito:'annullata';
-          rec.come=ultimo.volo&&G.time-ultimo.t<1.6?'passaggio '+(ultimo.contro?'in transizione':'ad attacco schierato'):'in mano '+(ultimo.contro?'in transizione':'ad attacco schierato'); rec.motivo=ultimo.motivo; out.azioni.push(rec); }
+          rec.come=ultimo.volo&&G.time-ultimo.t<1.6?'passaggio '+(ultimo.contro?'in transizione':'ad attacco schierato'):'in mano '+(ultimo.contro?'in transizione':'ad attacco schierato'); rec.motivo=ultimo.motivo; rec.chi=ultimo.chi; rec.stato=ultimo.stati; rec.detto=detto.filter(x=>G.time-x[0]<1).map(x=>x[1]).join(' | '); out.azioni.push(rec); }
         cur=az; rec=az?{tipo:az.tipo,t0:az.t0,arrivo:null,x0:null,dopo:out.azioni.at(-1)?.fine}:null;
       }
-      if(rec&&az){ rec.tipo=az.tipo; const h=ball.holder; if(h?.team===az.t){ const dx=Math.abs(az.t.dir*12.5-h.x); rec.x0??=dx; if(rec.arrivo===null&&dx<10)rec.arrivo=G.time-rec.t0; rec.tiratore=dx; ultimo={volo:false,t:G.time,contro:!!az.t.contro}; }
-        else if(ball.state==='flight'&&ball.kind==='pass'&&ball.shooter?.team!==az.t.other)ultimo={...ultimo,volo:true,t:G.time};
+      if(rec&&az){ rec.tipo=az.tipo; const h=ball.holder; if(h?.team===az.t){ const dx=Math.abs(az.t.dir*12.5-h.x); rec.x0??=dx; if(rec.arrivo===null&&dx<10)rec.arrivo=G.time-rec.t0; rec.tiratore=dx; ultimo={volo:false,t:G.time,contro:!!az.t.contro,chi:h.idx===1||h===az.t.players[1]?'centroboa':h.isGK?'portiere':'esterno',stati:'mano'}; }
+        else if(ball.state==='flight'&&ball.kind==='pass'&&ball.shooter?.team!==az.t.other)ultimo={...ultimo,volo:true,t:G.time,stati:'passaggio'};
+        else if(ball.state==='free'&&!/libera$/.test(ultimo.stati||''))ultimo={...ultimo,stati:(ultimo.stati||'')+' > libera'};
  }
     }
     return out;
-  },[A,B]);
+  },[A,B,arg('tempo','480')]);
   await pg.close(); return r;
 }));
 await browser.close(); server.httpServer.close();
@@ -70,5 +72,6 @@ for(const [nome,da,a] of [['meno di 8 s',0,8],['8-16 s',8,16],['16-22 s',16,22],
 const conta=(v,k)=>Object.entries(v.reduce((o,x)=>(o[x[k]]=(o[x[k]]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]).map(([n,q])=>`${n} ${f(q/par.length*100)}%`).join(' · ');
 console.log('palle perse: '+conta(par.filter(a=>a.fine==='persa'),'come'));
 console.log('   entro 8 s: '+conta(par.filter(a=>a.fine==='persa'&&a.durata<8),'come')+' · l’azione prima finiva con: '+conta(par.filter(a=>a.fine==='persa'&&a.durata<8),'dopo'));
+if(process.argv.includes('--dettagli')){ const u=par.filter(a=>a.fine==='persa'); for(const x of u)x.tutto=`${x.chi} · ${x.stato} · ${x.come.replace('passaggio ','').replace('in mano ','')} · ${x.detto||'-'}`; console.log(conta(u,'tutto').split(' · ').join(' · ').replace(/%( ·|$)/g,'%\n')); }
 console.log('tiri entro 8 s: '+conta(par.filter(a=>a.fine==='tiro'&&a.durata<8),'motivo'));
 console.log('tiri fra 8 e 18 s: '+conta(par.filter(a=>a.fine==='tiro'&&a.durata>=8&&a.durata<18),'motivo'));
