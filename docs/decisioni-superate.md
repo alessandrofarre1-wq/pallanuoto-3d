@@ -2,7 +2,9 @@
 
 Per passare a chi stava alle spalle chi portava palla girava prima tutto il corpo (v0.79); ora, se nuota o è pressato, lancia sopra la testa senza girarsi. Con un avversario davanti il computer lo aggirava al largo o passava: ora prova anche il dribbling. Il centroboa con il marcatore davanti restava fermo ad aspettare: ora si stacca sul dorso e chiude al volo. Con il marcatore di fianco si girava solo nuotandogli intorno o faceva una beduina: ora c’è anche la mezza rotazione. SPRINT con la palla, prima solo scatto, con un avversario vicino fa anche dribbling e sforbiciata.
 
-Prove aggiornate: `allenamento` (18 sfide), `regole-menu` (la schermata dei comandi da tastiera può avere 122 parole invece di 110, per i due usi nuovi di SPRINT).
+La prima misura con il computer che puntava l’uomo in ogni momento dava azioni più corte di un secondo e 21,4 gol a squadra invece di 18,3: ora lo fa solo dopo il giro di palla o in ripartenza, e di rado.
+
+Prove aggiornate, ognuna per una scelta nuova: `allenamento` (18 sfide, 54 stelle); `sfide` (i tasti degli schemi si leggono dopo quattro fotogrammi, quando sono stati ridisegnati); `regole-menu` (la schermata dei comandi da tastiera può avere 122 parole invece di 110, per i due usi nuovi di SPRINT); `finte-carica` (il compagno sta di fianco: a uno alle spalle ora va il passaggio rovesciato); `boa-movimenti` (la girata a nuoto si misura a parte dalla mezza rotazione); `attacco-difese` (contro la M il tiro vietato al 3 è quello da fuori: chi è entrato e ha preso posto dentro può tirare); `telecronaca-integrazione` (la partita campione cambia da 7,2 s, vedi il commento nella prova).
 
 ## v1.83 — L’attacco faceva le stesse cose contro ogni difesa
 

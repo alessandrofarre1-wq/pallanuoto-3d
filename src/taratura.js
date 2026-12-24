@@ -677,9 +677,9 @@ export const FIANCO={ palla:.68, mano:1.12, sotto:.9, fianco:1.35, nuota:.8, par
 // se l'avversario viene incontro; persa = quando non riesce, quante volte la mano arriva sulla palla. pausa = secondi fra due gesti;
 // computer = tentativi al secondo quando ha davanti un avversario solo, ad almeno «computerDa» m; saltato l'uomo va in porta ancora per «prosegue» s,
 // fino a «tiro» m.
-export const DRIBBLING=Object.freeze({ da:.9, a:1.9, davanti:.5, giro:[.14,1.4], durata:.85, esito:.22, spinta:1.3, fianco:1.15, ferma:.5,
+export const DRIBBLING=Object.freeze({ da:.9, a:1.9, davanti:.5, giro:[.14,1.4], durata:.85, esito:.22, spinta:1.3, fianco:1.15, ferma:.75,
   riesce:.55, bravura:.9, incontro:.15, limiti:[.15,.88], persa:.4, pausa:3, fiato:.02,
-  altri:2.3, computer:.8, computerDa:1.25, prosegue:.7, tiro:4.6 });
+  altri:2.3, computer:.3, computerDa:1.25, prosegue:.7, tiro:4.6 });
 // SFORBICIATA (Majoni: lo sbaglio è non farla quando l'avversario è alle spalle): colpo di gambe che stacca chi insegue fra «da» e «a» m.
 // Più vicino di «da» le gambe lo toccherebbero: non parte (2026: colpire l'avversario è fallo grave).
 export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spinta:1.3, pausa:2.5, fiato:.03, computer:.6 });

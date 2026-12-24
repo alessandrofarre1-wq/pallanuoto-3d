@@ -10,7 +10,7 @@ export const SFIDE=Object.freeze([
   { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Segna più rigori che puoi', tentativi:10, massimo:10, stelle:[5,7,9] },
   { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Dieci rigori da parare', obiettivo:'Leggi il braccio e parali', tentativi:10, massimo:10, stelle:[2,4,6] },
   { id:'finta', gruppo:'tecnica', nome:'Finta e tiro', cosa:'Tu contro il portiere, dieci volte', obiettivo:'Un gol vale 1, 2 se il portiere ha abboccato', tentativi:10, massimo:20, stelle:[6,10,14], punti:true },
-  { id:'dribbling', gruppo:'tecnica', nome:'Dribbling', cosa:'Con il dribbling il gol vale 2', obiettivo:'Vai verso di lui, poi SPRINT da un lato', tentativi:10, massimo:20, stelle:[4,8,12], punti:true },
+  { id:'dribbling', gruppo:'tecnica', nome:'Dribbling', cosa:'Con il dribbling il gol vale 2', obiettivo:'Vai verso di lui, poi SPRINT da un lato', tentativi:10, massimo:20, stelle:[3,6,10], punti:true },
   { id:'volo', gruppo:'tecnica', nome:'Tiro al volo', cosa:'Un gol vale 1, 2 se tiri al volo', obiettivo:'PASSA, poi TIRO mentre la palla arriva', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
   { id:'palombella', gruppo:'tecnica', nome:'Palombella', cosa:'Un gol vale 1, 2 se scavalchi il portiere', obiettivo:'Avvicinati: PALOMB. quando il portiere è uscito', tentativi:10, massimo:20, stelle:[5,9,13], punti:true },
   { id:'alza', gruppo:'tecnica', nome:'Alza e tira', cosa:'Dieci tiri liberi da fuori dei 6 metri', obiettivo:'Al fischio TIRO subito: il portiere sta tornando a posto', tentativi:10, massimo:10, stelle:[2,4,6] },

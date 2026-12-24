@@ -212,18 +212,21 @@ export function mezzaPossibile(boa,def){
   const verso=-Math.sign(-dx*g.z+dz*g.x)||(boa.mano==='S'?-1:1),x=boa.x-g.z*verso*M.scarto+g.x*M.avanti,z=boa.z+g.x*verso*M.scarto+g.z*M.avanti;
   return trattoGirataLibero(boa,def,boa,{x,z})&&fronteLibero(boa,x,z)?{x,z,verso}:null;
 }
-export function avviaGirata(boa,def){
+export function avviaGirata(boa,def,soloMezza=false){
   if(boa.girata||ball.holder!==boa||boa.act||boa.freeThrow||boa.pressatoUntil>game.time||boa.stunUntil>game.time||!def||def.excluded) return false;
   if(Math.hypot(def.x-boa.x,def.z-boa.z)>1.6) return false;
   const mezza=boa.mezzaRipensa>game.time?null:mezzaPossibile(boa,def);
   if(mezza){
     const M=MEZZA_ROTAZIONE,ux=mezza.x-boa.x,uz=mezza.z-boa.z,l=Math.hypot(ux,uz)||1;
     boa.mezzaRipensa=game.time+M.ripensa;
-    if(rnd()>=clamp(M.riesce+M.forza*(fight.forza||0),.2,.95))return false;      // il marcatore tiene: ci riprova fra un attimo
-    boa.girata={def,inizio:game.time,possT:game.possT,verso:mezza.verso,mezza:true,aperta:false,x0:boa.x,z0:boa.z,x:boa.x+ux/l*1.5,z:boa.z+uz/l*1.5};
-    def.bloccatoSpalla=game.time+M.durata+M.blocca;
-    return true;
+    if(rnd()<clamp(M.riesce+M.forza*(fight.forza||0),.2,.95)){
+      boa.girata={def,inizio:game.time,possT:game.possT,verso:mezza.verso,mezza:true,aperta:false,x0:boa.x,z0:boa.z,x:boa.x+ux/l*1.5,z:boa.z+uz/l*1.5};
+      def.bloccatoSpalla=game.time+M.durata+M.blocca;
+      return true;
+    }
+    // il marcatore tiene: resta la girata a nuoto, la mezza rotazione si riprova fra un attimo
   }
+  if(soloMezza)return false;
   const via=viaGirata(boa,def);if(!via)return false;
   boa.girata={def,inizio:game.time,possT:game.possT,verso:via.verso,aperta:false,x0:boa.x,z0:boa.z};
   return true;

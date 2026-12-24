@@ -73,7 +73,7 @@ for(const dir of [1,-1]){
 // ---------- passaggio rovesciato ----------
 for(const dir of [1,-1]){
   const c=att.players[4],m=att.players[5],lancia=(posto,v,avv)=>{vasca({dir});metti(c,[8,0],1,v);metti(m,posto);if(avv)metti(dif.players[6],avv,-1);palla(c);T.startAct(c,'pass',.08,()=>T.doPass(c,m),[m.x,m.z]);return c.act;};
-  assert.ok(lancia([12,1],2.2).rovesciato,'chi nuota e lancia a chi sta dietro');assert.ok(lancia([12,1],0,[6.9,0]).rovesciato,'chi è pressato');
+  assert.ok(lancia([12,1],2.2).rovesciato,'chi nuota e lancia a chi sta dietro');assert.equal(c.act.wind,R.carica,'carica più lunga di un passaggio da dritto');assert.ok(lancia([12,1],0,[6.9,0]).rovesciato,'chi è pressato');
   assert.ok(!lancia([12,3.5],0).rovesciato,'da fermo e libero si gira');assert.ok(lancia([12,.6],0).rovesciato,'proprio alle spalle');
   assert.ok(!lancia([8,4],2.2).rovesciato,'di fianco è il passaggio di sempre');assert.ok(!lancia([5,1],2.2).rovesciato,'in avanti pure');assert.ok(!lancia([17,1],2.2).rovesciato,'troppo lontano');
   lancia([12,1],2.2);const fx=c.fx,fz=c.fz;let f=0;while(B.state==='held'&&f++<60){movePlayer(c,dir,0,true,passo);G.time+=passo;T.updateActs(passo);}

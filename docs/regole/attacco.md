@@ -272,11 +272,11 @@ Nei manuali non c’è una soluzione scritta per il due contro due: larghezza e 
 
 Il computer usa gli stessi gesti di chi gioca (`gesti-acqua.js`), con le stesse probabilità.
 
-- Dribbling: uno contro uno, con acqua libera da un lato (nessun altro avversario entro 2,3 m) e mai negli ultimi secondi. Se riesce va verso la porta per 0,7 s prima di decidere altro.
+- Dribbling: uno contro uno, con acqua libera da un lato (nessun altro avversario entro 2,3 m), in ripartenza oppure ad attacco schierato dopo il giro di palla, mai negli ultimi secondi. Senza questo limite le azioni si accorciavano di un secondo e i gol salivano da 18,3 a 21,4 a squadra. Se riesce va verso la porta per 0,7 s prima di decidere altro.
 - Sforbiciata: quando un avversario lo insegue da dietro e davanti è libero.
 - Passaggio rovesciato: quando il compagno scelto è alle spalle.
 - Stacco sul dorso del centroboa, solo a uomini pari ad attacco schierato, senza schemi o entrate in corso: anticipato da mezzo secondo e con la palla fra 3 e 8,5 m, si sposta di 1,7 m dove c’è acqua, una volta ogni 5 s. Quando è staccato di 0,95 m con il passaggio libero ha l’anello oro; chi lo serve gli passa alla mano e lui chiude al volo, prima che ricominci la lotta. Il centroboa guidato da chi gioca non parte da solo.
-- Mezza rotazione: provata appena il centroboa controlla la palla, se il marcatore è di fianco.
+- Mezza rotazione: provata appena il centroboa controlla la palla, se il marcatore è di fianco. Se il marcatore la tiene, resta la girata a nuoto di prima.
 
 ## Centroboa ad attacco schierato (v1.73, manuale FIN)
 

@@ -151,7 +151,7 @@ try{
 
   // Tutto resta dopo il ricaricamento, e la partita dopo è quella di sempre
   const salvato=await page.evaluate(()=>JSON.parse(localStorage.getItem('pallanuoto-allenamento-v1')));assert.deepEqual([salvato.sfide.ultimo.record,salvato.sfide.ultimo.volte],[3,1]);
-  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} / 51`));
+  await apri();await page.locator('#vHome [data-va="allenamento"]').tap();assert.match(await page.locator('.sf-sfida[data-sfida="ultimo"]').innerText(),/3 su 5/);assert.match(await page.locator('#allenamentoBox').innerText(),new RegExp(`${stelleTotali(salvatoValido(salvato))} / 54`));
   await avvia('controfuga');await esci();await page.locator('#vAllenamento [data-home]').tap();
   assert.deepEqual(await page.evaluate(()=>{ const H=window.__pallanuoto;H.scegliSquadre('ITA','ESP');document.getElementById('goBtn').click();window.__passi(400);
     return [H.game.sfida,H.game.period,H.teams.map(t=>t.score+t.timeouts),document.getElementById('sfidaPallini').hidden,!!document.getElementById('score').offsetParent,H.game.state,H.allPlayers.filter(p=>p.excluded).length]; }),[null,1,[2,2],true,true,'play',0],'la partita vera riparte pulita');

@@ -144,7 +144,7 @@ export function boaHold(b,d,dt){
   // L'uscita del pallone si legge dalla spalla impegnata. Un difensore
   // schiacciato sulla schiena non chiude automaticamente entrambi i pali.
   // v1.84: marcatore di fianco o davanti, mezza rotazione appena la palla è sotto controllo
-  if(fight.holdT>MEZZA_ROTAZIONE.da&&b.pressatoUntil<=game.time&&b.stunUntil<=game.time&&!(b.mezzaRipensa>game.time)&&mezzaPossibile(b,d)&&girata(b,d)) return;
+  if(fight.holdT>MEZZA_ROTAZIONE.da&&b.pressatoUntil<=game.time&&b.stunUntil<=game.time&&!(b.mezzaRipensa>game.time)&&mezzaPossibile(b,d)&&girata(b,d,true)) return;
   fight.decT-=dt; if(fight.decT>0) return;
   fight.decT=0.45+rnd()*0.4;
   const C=CENTRO_PALLA, stretto=b.pressatoUntil>game.time||b.stunUntil>game.time;
@@ -168,8 +168,8 @@ function scaricaRipresa(b,dt){
   fight.decT=.2;
   scaricoCentro(b);
 }
-export function girata(b,d){
-  if(!avviaGirata(b,d)) return false;
+export function girata(b,d,soloMezza=false){
+  if(!avviaGirata(b,d,soloMezza)) return false;
   annuncia('info','Girata: cerca lo spazio',{p:b});
   return true;
 }

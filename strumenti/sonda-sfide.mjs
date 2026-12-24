@@ -85,7 +85,8 @@ async function lavora(){
               if(d<(mano?5.2:6+P.a)&&(!avanti||l>1.6||eta>6)){ mira(contro);premi('KeyK',mano?.3:.1+P.b*.5);continue; }
               const vicino=avanti&&l<[1.9,2,1.75][mano]&&l>[0,.8,1.1][mano];
               if(vicino&&mano) verso(gx-h.x,-h.z*.3+lato*Math.abs(gx-h.x)*.9); else verso(gx-h.x,-h.z*.5);
-              if(mano===0?G.time>=P.prossimo:vicino&&G.time>=P.prossimo){ P.prossimo=G.time+(mano===0?.3+c()*.5:.6);premi('KeyS',.07); }
+              const saltato=mano&&h.scarto?.deciso&&h.scarto.riesce&&h.scarto.t0>=S.t0;      // saltato l'uomo si nuota forte verso la porta
+              if(mano===0||saltato?G.time>=P.prossimo:vicino&&G.time>=P.prossimo){ P.prossimo=G.time+(mano===0?.3+c()*.5:saltato?.2:.6);premi('KeyS',.07); }
             }else if(id==='volo'){
               if(h?.team===t&&!P.pass){ if(eta>.3+P.a*.6){ P.pass=G.time;P.chi=h;premi('KeyD',.08); } continue; }
               if(P.pass&&!P.tiro){ mira(contro); if(mano===0?G.time-P.pass>.3+P.b*1.4:B.state==='flight'&&G.time-P.pass>.15+P.b*.2){ P.tiro=1;premi('KeyK',mano===0?.1+P.b*.4:.12); } }
