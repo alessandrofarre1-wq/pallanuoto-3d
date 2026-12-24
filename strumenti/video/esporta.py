@@ -29,10 +29,10 @@ def chiudi(R,X,p):   # fotogrammi 0..p dove p deve coincidere con 0: la differen
         d=Ro.from_matrix(R[0,b]@R[p,b].T).as_rotvec()
         for k in range(p+1): R[k,b]=Ro.from_rotvec(d*k/p).as_matrix()@R[k,b]
     e=X[0]-X[p]; X+=np.arange(p+1)[:,None]/p*e; return R[:p],X[:p]
-Ra,Pa,_=leggi('out/posa-v3-27.4.npz'); Rb,Pb,_=leggi('out/posa-v2-11.7.npz'); Xa,Xb=orma(Ra,Pa),orma(Rb,Pb); Ra,Rb=morbido(polsi(Ra),.14),morbido(polsi(Rb),.22)
+Ra,Pa,_=leggi('out/posa-v3-27.4.npz'); Rb,Pb,_=leggi('out/posa-v2-11.7.npz'); Rc,Pc,_=leggi('out/posa-v3-11.6.npz'); Xa,Xb,Xc=orma(Ra,Pa),orma(Rb,Pb),orma(Rc,Pc); Ra,Rb,Rc=morbido(polsi(Ra),.14),morbido(polsi(Rb),.22),morbido(polsi(Rc),.2)
 att=chiudi(Ra[1:14],Xa[1:14],12); passi=chiudi(Rb[1:11],Xb[1:11],9)
 clips=[]; Q=[]; off=0
-for nome,(R,X) in (('attesa',att),('scivolata',(Rb[14:34],Xb[14:34])),('tuffo',(Ra[16:47],Xa[16:47]))):
+for nome,(R,X) in (('attesa',att),('scivolata',(Rb[14:34],Xb[14:34])),('tuffo',(Ra[16:47],Xa[16:47])),('alta',(Rc[5:34],Xc[5:34]))):
     q=np.stack([[quat(R[f,b]) for b in range(R.shape[1])] for f in range(len(R))])
     for f in range(1,len(q)):
         s=np.sign((q[f]*q[f-1]).sum(-1)); s[s==0]=1; q[f]*=s[:,None]

@@ -116,13 +116,17 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Il gomito sta sotto e di fuori rispetto alla linea fra spalla e mano (Ale: «il gomito è messo in modo innaturale») e il braccio che va sulla
   palla è quello dalla sua parte (`s.mano`), non sempre quello del gioco; di lato e nel tuffo nessun braccio attraversa il petto (dopo la parata centrale va bene ad Ale com’è). Se
   raccoglie una palla caduta fra sé e la porta il corpo resta verso il campo e la palla disegnata lo segue (`p.giroVista`). Fra un movimento e l’altro niente dissolvenza:
-  la differenza con la posa di prima si scioglie in 0,2-0,34 s, osso per osso. Parate addosso, sopra la testa e in uscita usano ancora le
+  la differenza con la posa di prima si scioglie in 0,2-0,34 s, osso per osso. Parate addosso e in uscita usano ancora le
   braccia del gioco, con le gambe del video. Correzioni di Ale: «la testa è dritta» (gira soltanto), «non è una posa naturale, guarda le
   mani» (polso al massimo a 30 gradi), «il movimento è completamente innaturale» sul portiere di spalle dopo la parata: il petto resta
   verso il campo (`spalle`), gira la testa, nessun braccio passa dietro la schiena (`apriBraccio`).
   Battuto (v1.86, `s.battuto`: la parata non riuscirà, oppure la palla lo ha già superato di lato): la mano non segue più quella del gioco, che gira
   con il portiere verso la palla in porta e finiva sulla faccia. Il braccio completa il tuffo, il busto resta com’era alla partenza e gira la testa.
   Per decidere se tuffarsi conta anche dove la palla gli passa di fianco, non solo il punto più avanti dove la legge.
+  Parata alta (v1.88, clip `alta`, `PORTIERE_VIDEO.alta`): sulla palla davanti a lui sopra 0,48 m sale come nel video, gambe a forbice, spalla che sale con il braccio, l’altro
+  braccio giù sull’acqua; con due mani (`s.due`) busto dritto e ogni braccio con il movimento del suo lato. La mano va sulla palla come nelle altre parate. Una palla già passata
+  sopra la testa non fa partire né salita né tuffo. Finita la parata giunture e assetto tornano a quelli del gioco in 0,45 s (`PARATA_RIENTRO`) e, se riparte a nuoto verso la palla
+  dietro di lui, il corpo si gira piano (`s.volge`). Limiti della prova: spalle meno di 28 gradi, testa e piedi meno di 32 cm in un fotogramma.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
