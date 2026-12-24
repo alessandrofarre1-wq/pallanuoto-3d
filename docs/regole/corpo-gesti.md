@@ -120,6 +120,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   braccia del gioco, con le gambe del video. Correzioni di Ale: «la testa è dritta» (gira soltanto), «non è una posa naturale, guarda le
   mani» (polso al massimo a 30 gradi), «il movimento è completamente innaturale» sul portiere di spalle dopo la parata: il petto resta
   verso il campo (`spalle`), gira la testa, nessun braccio passa dietro la schiena (`apriBraccio`).
+  Battuto (v1.86, `s.battuto`: la parata non riuscirà, oppure la palla lo ha già superato di lato): la mano non segue più quella del gioco, che gira
+  con il portiere verso la palla in porta e finiva sulla faccia. Il braccio completa il tuffo, il busto resta com’era alla partenza e gira la testa.
+  Per decidere se tuffarsi conta anche dove la palla gli passa di fianco, non solo il punto più avanti dove la legge.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
