@@ -183,7 +183,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   30%); nel tiro il corpo gira al massimo a 6 rad/s; beduina e sciarpa con la loro linea del tempo; rigore con la palla in acqua
   dietro.
 - Tiro fino al costume (v1.79, `TIRO_COSTUME`): da fuori, con spazio e fiato, il bacino sale al pelo dell’acqua; ginocchia e piedi sempre sotto.
-- Gesti in acqua (v1.84): dribbling 0,85 s (riesce poco meno di una volta su due, secondo le statistiche; se no palla persa o si resta frenati), sforbiciata mai a meno di 85 cm, passaggio rovesciato oltre 130° dal petto, stacco sul dorso e mezza rotazione del centroboa.
+- Gesti in acqua (v1.84): dribbling 0,85 s (riesce circa 4 volte su 10, secondo le statistiche; se no palla persa o si resta frenati), sforbiciata mai a meno di 85 cm, passaggio rovesciato oltre 130° dal petto, stacco sul dorso e mezza rotazione del centroboa.
 - Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
   suo lato; dalla v1.77 anche il corpo intero resta verso la porta 0,85 s (`DOPO_TIRO`); tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
 - Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato (dalla v1.60 solo dopo una finta a cui il portiere abbocca).

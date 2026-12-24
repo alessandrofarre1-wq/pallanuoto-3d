@@ -688,7 +688,7 @@ export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spi
 // anticipo si sposta di «lato» m, al massimo una volta ogni «pausa» s; il marcatore se ne accorge dopo reagisce[0] − reagisce[1] × Difesa s; si
 // serve quando è staccato di «libero» m, con un rischio di intercetto sotto «rischio»; tira = secondi per chiudere al volo dopo la presa.
 export const DORSO=Object.freeze({ spinta:1.2 });
-export const STACCO=Object.freeze({ attesa:.5, dura:1.5, lato:1.7, pausa:5, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.45,.25],
+export const STACCO=Object.freeze({ attesa:.5, dura:1.5, lato:1.7, pausa:12, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.4,.25],
   libero:.95, rischio:.27, tira:.5 });
 // PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. angolo =
 // gradi da cui vale se si nuota almeno a «corsa» m/s o si ha un avversario entro «pressato» m (primo), o da fermi (secondo); lontano = fin dove arriva; errore e forza rispetto al passaggio normale.
