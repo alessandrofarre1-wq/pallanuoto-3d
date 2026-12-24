@@ -29,6 +29,7 @@ try{
    H.game.time=200;H.game.state='paused';Object.assign(H.ball,{state:tipo==='nuoto'?'free':'held',holder:tipo==='nuoto'?null:p,kind:null,inRete:false,shooter:null,spruzzo:null,x:10,y:.1,z:8,vx:0,vy:0,vz:0});
    if(tipo!=='nuoto')H.prova.startAct(p,tipo,tipo==='pass'?.25:.45,()=>{});
    window.__gesti.a=p.act;window.__gesti.rilasciato=false;
+   if(tipo==='shot')p.act.costume=0;      // v1.79: qui si misura il tiro normale, a gomito piegato; quello pieno fino al costume è in npm run tiro-costume
   },{tipo,mano});
   for(let f=0;f<=90;f++){
    const scatta=filmato&&mano==='D'&&f%2===0;

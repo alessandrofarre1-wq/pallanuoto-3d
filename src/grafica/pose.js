@@ -441,14 +441,15 @@ const rampa=(v,[a,b])=>ease(clamp((v-a)/(b-a),0,1));
 // quota di TIRO_COSTUME per questo tiro: si decide alla partenza del gesto e non cambia fino alla fine
 export function quotaCostume(p,a){
   if(a.costume!==undefined) return a.costume;
+  if(p.isGK||a.caricaRigore!=null) return a.costume=0;      // il rigore ha il suo gesto (rigore-vista.js)
   const C=TIRO_COSTUME, porta=Math.hypot(12.5*p.team.dir-p.x,p.z); let vicino=9;
   for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente) vicino=Math.min(vicino,Math.hypot(q.x-p.x,q.z-p.z));
   return a.costume=rampa(porta,[C.da,C.da+C.rampa])*rampa(vicino,C.spazio)*rampa(p.stamina??1,C.fiato)*(a.potenza?rampa(a.potenza,C.potenza):1);
 }
 // salita durante la carica e l’inizio della frusta, poi giù con il braccio: 0 → 1 → 0 nel tempo del gesto
 export function tempoCostume(a){
-  const su=Math.max(0.11,a.wind+a.frusta*0.4), giu=a.wind+a.frusta;
-  return ease(clamp(a.t/su,0,1))*(1-0.35*ease(clamp((a.t-su)/Math.max(0.01,giu-su),0,1)))*(1-ease(clamp((a.t-giu)/0.30,0,1)));
+  const su=Math.max(0.11,a.wind+a.frusta*0.5), giu=a.wind+a.frusta, da=a.potenza?0:Math.min(0.08,su*0.35);      // da fermo prima ci si raddrizza, poi si sale
+  return ease(clamp((a.t-da)/(su-da),0,1))*(1-0.35*ease(clamp((a.t-su)/Math.max(0.01,giu-su),0,1)))*(1-ease(clamp((a.t-giu)/0.30,0,1)));
 }
 // TIRO IN AVANTI (v1.49, Ale): tiri verso la porta in cui il corpo, dopo il rilascio, va solo in avanti; busto = rotazione del busto
 // al rilascio (rad, come il tiro normale dalla v0.55). Beduina, sciarpa e rovesciata (di spalle) hanno la loro rotazione.
