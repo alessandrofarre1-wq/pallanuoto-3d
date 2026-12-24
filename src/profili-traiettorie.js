@@ -1,11 +1,18 @@
 // Mira nominale: nessun caso e nessuna modifica allo stato della partita.
 // Rapier applica poi aria, rotazione, acqua e urti al lancio risultante.
-import { TRAIETTORIE_TIRO as T } from './taratura.js';
+import { PALOMBELLA, TRAIETTORIE_TIRO as T } from './taratura.js';
 import { P } from './fisica-palla/parametri.js';
+const G=9.8;      // gravità, come in costanti.js (qui niente altri moduli: la mira resta un calcolo puro)
 
 export function profiloTraiettoria({x,y,z,gx,ay,az,velocita,lob=false,rimbalzo=false,gkX}){
   const dx=gx-x,d=Math.hypot(dx,az-z),dir=Math.sign(dx)||1;
-  if(lob)return {tx:gx,ty:ay,tz:az,t:Math.min(T.palombellaMax,Math.max(T.palombellaMin,d/T.palombellaVelocita)),giri:P.giriPalombella,rimbalzo:false};
+  if(lob){
+    let t=Math.max(T.palombellaMin,d/T.palombellaVelocita);
+    // v1.77: chi vede il portiere uscito gliela fa passare sopra la mano.
+    const u=Number.isFinite(gkX)&&(gx-gkX)*dir>PALOMBELLA.portiereFuori?(gkX-x)/(dx||1):0;
+    if(u>.05&&u<.95)t=Math.max(t,Math.sqrt(Math.max(0,T.palombellaSopra-y-(ay-y)*u)/(G*.5*u*(1-u))));
+    return {tx:gx,ty:ay,tz:az,t:Math.min(T.palombellaMax,t),giri:P.giriPalombella,rimbalzo:false};
+  }
   // Si mira il primo contatto con l'acqua, non la linea di porta. Il raggio
   // della palla e la penetrazione iniziano la portanza già prima del bersaglio.
   // Da troppo vicino manca lo spazio per scendere senza un angolo eccessivo.

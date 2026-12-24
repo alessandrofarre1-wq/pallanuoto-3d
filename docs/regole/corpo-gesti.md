@@ -107,7 +107,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   - Uscita: avanza mentre l'attaccante si avvicina, tutto fuori a 5,5 m (`piena`); dura ancora 0,6 s se un difensore passa davanti
     (`tieni`). Con il tiro in volo non torna verso la linea. È «fuori dai pali» per la palombella oltre 1,5 m (prima 1,3).
   - Tuffo: scatto subito dopo la reazione; anche sulla lettura sbagliata parte dalla parte della palla, in ritardo e corto. Dalla
-    parte opposta va solo se ha abboccato a una finta.
+    parte opposta non va più nemmeno se ha abboccato (v1.77).
   - Braccia: attesa bassa con i palmi aperti. Si alzano solo quando abbocca (`abbocca`, circa 0,75 s): lì si apre il tiro sotto il
     braccio, per Ale e per il computer. Nel rigore resta la posa del rigore.
 - Portiere v1.63 (Ale: «la reattività del portiere dipende dai riflessi … se il portiere scatta sempre subito finirà per parare
@@ -135,6 +135,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Quando il sorteggio dice che non ci arriva, corpo e braccio vanno comunque verso la palla e restano corti (lo stesso arrivo ridotto
   del tentativo sbagliato); prima andava dalla parte opposta come su un tiro letto male. Dalla v1.60 vale anche sui tiri tesi, salvo dopo una finta riuscita. Gol
   invariati (sonda di 54 palombelle: 34/33). Prova `npm run palombella-portiere`.
+- Portiere sulla palombella v1.77 (Ale, con due foto: «Tiro parabilissimo e il portiere non para anche se sta sul palo corretto»;
+  `palombella-portiere.js`, `PALOMBELLA_PORTIERE`, prova `npm run portiere-palla`, misura `strumenti/sonda-palombella-portiere.mjs`):
+  rilegge la palla per tutto il volo, sceglie il punto della parabola dove ci arriva meglio e alza il braccio quando la palla arriva. Conta
+  dove sta: a 1 m dalla linea ne entrano da 0 a 3 su 100 di quelle nello specchio (prima 36-39), a 2,2 m da 25 a 42, a 3 m più o meno la metà. Con il
+  portiere uscito oltre 1,5 m chi tira la alza quanto basta a passargli sopra la mano (`palombellaSopra`).
+- Portiere spiazzato v1.77 (Ale: «anche se è spiazzato dovrebbe provare a intercettare il tiro, non lanciarsi al lato opposto»): dopo una finta,
+  in controfuga o su un tiro di firma reagisce 0,09 s dopo e resta 0,35 m corto (`PARATA_PORTIERE.spiazzato`), ma va sempre dalla parte della
+  palla. Il lato si sceglie solo nel rigore.
 - Portiere v0.71: il sorteggio decide il tentativo, non una presa senza contatto. Sagoma numerica condivisa con il disegno, sweep3D e reazione/velocità delle mani limitate; corpo/testa respingono, le prese ravvicinate richiedono la mano e sono rare. Stesse regole per le due squadre. Proporzioni v0.72: campo25×20m, porta3×0,90m e palla22,12cm nello stesso mondo. Scala delle giuntureVIS1,45→1,10: modello base2,547→1,932m in bind, profili individuali conservati. Sagoma/mani del portiere, palla sul palmo, ombra e contatto acqua seguono il corpo. Il punto fisico di lancio segue necessariamente la nuova altezza; tempi e velocità del tiro conservati.
 - Traiettorie v0.71: palombella più tesa (CPU dopo una finta, nessun nuovo obbligo umano); forte alto verso le quadrelle con rotazione da tiro, mirino nominale coerente e suono sordo solo su urto reale palo/traversa. Rimbalzo mirato prima del portiere dalla fisica dell’acqua, solo con distanza/spazio adatti. Parametri in `TRAIETTORIE_TIRO`. Il corpo del portiere segue la stessa lettura delle mani, anche sui tiri deviati ancora in arrivo; aspetta la propria reazione e non anticipa il lato vero. Fattore rigore0,41→0,7 per la sola lettura, non per assegnare una parata:188/240gol nel controllo,78,3%; coefficienti globali di precisione/potenza conservati.
 - Tiro classico v0.72: gambe asimmetriche con perno controlaterale e dominante arretrata, anche che anticipano il braccio, core e mano libera (spazzata→trazione), gomito alto. Solo disegno su ossa esistenti; posa fisica, polso/frusta e tempi conservati. Fonte Solum2008 nel rapporto; non è un riferimento regolamentare.
@@ -169,6 +177,10 @@ Sul passaggio al perimetro, se il giocatore prepara un tiro di prima, il corpo s
 Prima del rigore il braccio è disteso e morbido sul pelo dell’acqua, con la mano appoggiata sopra il pallone galleggiante. All’avvio del gesto la mano scorre sulla superficie esterna del pallone, dal lato fino a sotto, mentre l’acqua lo sostiene. Spalla e gomito accompagnano la presa. Il gomito si piega per portare la palla sopra e dietro la testa, poi si distende gradualmente nella frustata e la mano prosegue verso la porta dopo il distacco. Il comando governa la mira e il rilascio. Il gesto usa il tempo effettivo della pressione e del tiro anche nella serie finale.
 
 Quando si toccano più atleti, ogni giocatore può recuperare al massimo 2,4 metri di separazione per secondo. Il battitore fermato dal fischio conserva il posto. Sul contatto ordinario o sulla lotta fra boa e marcatore rimane la ripartizione dello spostamento secondo la forza.
+
+## Corpo fermo dopo il tiro nella v1.77
+
+Ale, con una foto del replay: «Si ripropone ogni tanto questo avvitamento a destra o sinistra dopo il tiro». Le spalle erano già ferme dalla v1.49, ma il corpo intero partiva verso il compito successivo. Per 0,85 s dal rilascio chi ha tirato resta verso il punto del tiro (di spalle in beduina e sciarpa) e si sposta solo di gambe, al 35% della velocità; per altri 0,5 s gira piano, al massimo 3 rad/s. Finisce subito se riprende la palla o comincia un altro gesto (`DOPO_TIRO`, `p.dopoTiro` in `fisica.js`; prova `npm run attacco-v177`, misura in partite vere `strumenti/sonda-giro-tiro.mjs`: scarto massimo medio da 69° a 17° nel primo secondo).
 
 ## Tiro in avanti e tiro al volo a fionda nella v1.49
 

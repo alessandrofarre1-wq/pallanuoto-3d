@@ -13,6 +13,7 @@ import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, frec
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
+import { liberoConUomoInPiu } from '../uomo-in-piu-movimento.js';
 import { momentoFianco } from '../palla-a-fianco.js';
 import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
@@ -205,7 +206,7 @@ export function render(dt,now){
     }
     if(m){
       // v1.65: anello oro, più grande e che pulsa, sul compagno appena liberato dallo schema: è il momento di passare
-      const libero=game.state==='play'&&m===liberatoDalloSchema(ctrl);
+      const libero=game.state==='play'&&(m===liberatoDalloSchema(ctrl)||liberoConUomoInPiu(ctrl,m));      // v1.77: anche con l'uomo in più
       passMark.visible=true; passMark.position.set(m.x,0.03,m.z);
       passMark.material.color.setHex(libero?0xfacc15:0xffffff); passMark.material.opacity=libero?1:0.6;
       passMark.scale.setScalar(libero?1.45+Math.sin(game.time*9)*0.12:1);

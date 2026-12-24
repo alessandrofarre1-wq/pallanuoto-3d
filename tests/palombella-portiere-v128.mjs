@@ -17,7 +17,9 @@ for(const dir of [1,-1])for(const lato of [1,-1])for(const lob of [true,false]){
   const zPalla=t.bersaglio[2]-g.z;
   assert.ok(Math.abs(zPalla)>.3,'la palla passa di lato al portiere');
   const prima=mani(t);
-  for(let i=1;i<=48;i++){b.flightT=i/60;avanzaTentativoPortiere(t,g,b,10+i/60);}
+  // v1.77: la palombella si segue per tutto il volo e il braccio si alza quando la palla arriva: la palla della prova deve volare davvero.
+  const da={...b};
+  for(let i=1;i<=48;i++){const u=i/60;b.flightT=u;if(lob)Object.assign(b,{x:da.x+da.vx*u,y:da.y+da.vy*u-4.905*u*u,z:da.z+da.vz*u,vy:da.vy-9.81*u});avanzaTentativoPortiere(t,g,b,10+u);}
   const dopo=mani(t);
   // la mano che si è spostata di più di lato
   const spost=[0,1].map(k=>dopo[k][2]-prima[k][2]).sort((a,c)=>Math.abs(c)-Math.abs(a))[0];

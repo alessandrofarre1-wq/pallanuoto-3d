@@ -1,7 +1,8 @@
 // Sagoma e tentativo del portiere: stessi punti per urti e disegno.
 // Nessuna lettura del rig, della qualità grafica o del caso: il sorteggio è un input.
 import { G, HL, VIS } from './costanti.js';
-import { PARATA_PORTIERE as P, pesata } from './taratura.js';
+import { PARATA_PORTIERE as P, PALOMBELLA_PORTIERE as L, pesata } from './taratura.js';
+import { pianoPalombella } from './palombella-portiere.js';
 import { tempoReazione } from './decisione-parata.js';
 
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -81,6 +82,19 @@ function aggiornaSagoma(t,gk){
   mondo(S[24].centro,J.hR,gk,c,s);mondo(S[25].centro,J.hL,gk,c,s);
 }
 const durataGesto=t=>t.durataBraccio*(t.riuscita?1:1.2);
+// Quando parte il braccio: subito dopo la reazione; sulla palombella (v1.77) in tempo per trovarsi pronto quando la palla arriva.
+const partenza=t=>t.piano?t.parte??Math.max(t.reazione,t.arrivo-durataGesto(t)-L.anticipo):t.reazione;
+const letturaGk=gk=>({posizione:clamp((pesata(gk.s?.pos??70)-40)/59,0,1),stamina:clamp(gk.stamina??1,0,1)});
+// v1.77: la palombella si guarda per tutto il volo. Finché il braccio è giù sceglie il punto migliore; poi il corpo resta lì e la mano
+// continua a seguire la palla.
+function seguiPalombella(t,gk,B){
+  const tempo=Math.max(0,(B.flightT||0)-t.voloInizio);
+  if(t.parte===undefined&&tempo>=partenza(t))t.parte=tempo;
+  const piano=pianoPalombella(gk,B,{...letturaGk(gk),attesa:Math.max(0,t.reazione-tempo),corpoX:t.parte===undefined?null:t.piano.corpoX});
+  if(!piano)return;
+  if(t.parte===undefined)t.arretra=Math.max(t.arretra,piano.arretra);
+  t.piano=piano;t.arrivo=tempo+piano.t;punto(t.bersaglio,piano.x,piano.y,piano.z);t.bersaglioLetto=t.riuscita?null:t.bersaglio;
+}
 function disegnaTentativo(t,gk,B){
   const tempo=Math.max(0,(B.flightT||0)-t.voloInizio),n=Math.hypot(gk.fx||0,gk.fz||0);
   const c=n>1e-9?gk.fx/n:-(gk.team?.dir||1),s=n>1e-9?gk.fz/n:0;t.fx=c;t.fz=s;
@@ -99,17 +113,19 @@ function disegnaTentativo(t,gk,B){
   // butta dalla parte della palla, ma parte dopo e non ci arriva.
   if(!t.riuscita&&!t.bersaglioLetto){
     const lato=t.lob||!t.ingannato?0:-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c;
-    t.bersaglioLetto=[t.bersaglio[0]+2*lato*s,t.bersaglio[1],t.bersaglio[2]-2*lato*c];
+    // v1.77: lo spiazzato va dalla parte della palla, ma il suo tuffo finisce prima («corto» m).
+    const manca=t.spiazzato?-Math.sign(-(t.bersaglio[0]-gk.x)*s+(t.bersaglio[2]-gk.z)*c)*P.spiazzato.corto:-2*lato;
+    t.bersaglioLetto=[t.bersaglio[0]-manca*s,t.bersaglio[1],t.bersaglio[2]+manca*c];
   }
   const bersaglio=t.riuscita?t.bersaglio:t.bersaglioLetto;
   const dx=bersaglio[0]-gk.x,dz=bersaglio[2]-gk.z;
   const lz=clamp((-dx*s+dz*c)/VIS,-1.25/VIS,1.25/VIS),ly=clamp(bersaglio[1],.12,1.5)/VIS;
   // Anche una risposta fortunata richiede un tempo fisico per muovere il braccio.
   const durata=durataGesto(t);
-  const q=scatto((tempo-t.reazione)/durata),arrivo=q*(t.riuscita?1:t.ingannato||t.lob?P.arrivoIngannato:P.arrivoTardi);
+  const via=partenza(t),q=scatto((tempo-via)/durata),arrivo=q*(t.riuscita?1:t.piano?(t.piano.fuori?0:L.corto):t.ingannato||t.lob?P.arrivoIngannato:P.arrivoTardi);
   const alto=t.gesto==='sopraTesta'||t.gesto==='alto',basso=t.gesto==='basso'||t.gesto==='uscitaBassa';
-  const salita=ease((tempo-t.reazione*.4)/P.salita);
-  const quotaBusto=t.quotaBusto;
+  const salita=ease((tempo-(t.piano?Math.max(t.reazione*.4,via-P.salita*.6):t.reazione*.4))/P.salita);
+  const quotaBusto=t.quotaBusto-(t.piano?L.basso/VIS*t.arretra:0);
   const lift=t.liftInizio+(quotaBusto-t.liftInizio)*salita+(alto?.055:basso?-.105:0)*arrivo;
   const lean=t.leanInizio*(1-ease(tempo/.18))+clamp(lz/.7,-1,1)*arrivo*P.inclinazione,J=t.giunti;
   t.progresso=arrivo;t.lift=lift;t.lean=lean;
@@ -127,7 +143,7 @@ function disegnaTentativo(t,gk,B){
     const k=arrivo,z=attiva?lz+(due?.09*lato:0):S[2]+.40*lato;
     const inizio=t.giuntiInizio,px=inizio?inizio[mano][0]-inizio[spalla][0]:.14,
       py=inizio?inizio[mano][1]-inizio[spalla][1]:.34,pz=inizio?inizio[mano][2]-inizio[spalla][2]:.36*lato;
-    const avanti=attiva?(uscita?.46:.24):(uscita?.32:.12),quota=attiva?ly:Math.min(S[1]-.06,.14);
+    const avanti=attiva?(uscita?.46:t.piano?clamp((dx*c+dz*s)/VIS,.02,.42):.24):(uscita?.32:.12),quota=attiva?ly:Math.min(S[1]-.06,.14);
     punto(H,S[0]+px+(avanti-S[0]-px)*k,S[1]+py+(quota-S[1]-py)*k,S[2]+pz+(z-S[2]-pz)*k);
     braccio(S,H,J[gomito],lato);
   }
@@ -147,7 +163,7 @@ function limitaVelocita(t,gk,B){
   for(let giro=0;giro<4;giro++){
     // Dopo questi raccordi le mani sono ferme: includere mezzo secondo anche
     // per un gesto breve diluiva i picchi dell'IK in corde di oltre 5 ms.
-    const fine=Math.max(.18,t.reazione*.4+P.salita,t.reazione+durataGesto(t)),dt=fine/96;
+    const fine=Math.max(.18,t.reazione*.4+P.salita,partenza(t)+durataGesto(t)),dt=fine/96;
     prova.flightT=t.voloInizio;disegnaTentativo(t,gk,prova);
     const r=t.sfere[24].centro.slice(),l=t.sfere[25].centro.slice(),picchi=[];let massimo=0;
     for(let i=1;i<=96;i++){
@@ -193,7 +209,7 @@ export function stimaArrivoPortiere(gk,B,fronte=.35){
 }
 // In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
 // non la palla viva con velocità e destinazione note al simulatore.
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true,tempi}){
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true,spiazzato=false,tempi}){
   let {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
@@ -208,22 +224,27 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   const uscita=successo&&anticipata&&B.vy-G*anticipata.residuo<-.3&&anticipata.bersaglio[1]>.025&&anticipata.bersaglio[1]<.37&&
     Math.abs(-(anticipata.bersaglio[0]-gk.x)*s+(anticipata.bersaglio[2]-gk.z)*c)<1.02;
   if(uscita)({residuo,bersaglio}=anticipata);
-  const laterale=-(bersaglio[0]-gk.x)*s+(bersaglio[2]-gk.z)*c,distLato=Math.abs(laterale);
+  const reazione=Math.max(0,tempoReazione(rif,stamina,tempi)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita));
+  const piano=lob?pianoPalombella(gk,B,{...letturaGk(gk),attesa:reazione}):null;
+  if(piano){residuo=piano.t;bersaglio=[piano.x,piano.y,piano.z];}
+  // Sulla palombella il lato è quello che resta da coprire con la mano dopo essersi spostato con il corpo.
+  const corpoX=piano?piano.corpoX:gk.x,corpoZ=piano?piano.corpoZ:gk.z;
+  const laterale=-(bersaglio[0]-corpoX)*s+(bersaglio[2]-corpoZ)*c,distLato=Math.abs(laterale);
   const gesto=ricaduta?'ricaduta':uscita?'uscitaBassa':bersaglio[1]>.59&&distLato<.30?'sopraTesta':
     bersaglio[1]>.55?'alto':bersaglio[1]<.30?'basso':'laterale';
   // v1.60: sulla palla addosso anche chi è stato ingannato resta davanti alla palla, non si toglie dalla porta.
-  ingannato=ingannato&&distLato>P.addosso[1];
+  ingannato=ingannato&&distLato>P.addosso[1];spiazzato=spiazzato&&!successo&&!lob&&distLato>P.addosso[1];
   const latoMano=distLato<.035?(gk.mano==='S'?-1:1):Math.sign(laterale)*(successo||lob||!ingannato?1:-1);
   const velocitaLaterale=-(gk.vx||0)*s+(gk.vz||0)*c;
   const stabile=Math.abs(velocitaLaterale)<.95&&ritardoFinta<.055&&stamina>.40;
   const dueMani=!ricaduta&&consentiDueMani&&successo&&!uscita&&distLato<.49&&stabile&&residuo>.15&&caso/probabilita<.46;
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,tempoVolo:Math.max(0,B.flightT||0),
-    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,ingannato:!!ingannato,
+    probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,ingannato:!!ingannato,spiazzato:!!spiazzato,
     gesto,latoMano,dueMani,ricaduta,passoUscita:uscita?passo:0,aperturaUscita:apertura,xUscita:valido?precedente.xUscita:gk.x,
     arrivoStimato:Math.max(0,B.flightT||0)+residuo,
     // L'acquisizione visiva fa già parte della risposta: il tiro libero non
     // paga una seconda reazione dopo il campione iniziale a60Hz.
-    reazione:Math.max(0,tempoReazione(rif,stamina,tempi)+clamp(ritardoFinta,0,.15)-Math.max(0,osservazioneAssorbita)),
+    reazione,
     durataBraccio:P.durataMinima,
     // Sopra la testa si sale quanto serve: la palla va presa con le mani, non con il viso. Da vicino manca il tempo e il corpo fa muro.
     quotaBusto:ricaduta?.16:gesto==='sopraTesta'&&residuo>.28?clamp((bersaglio[1]-.36)/VIS-.16,.2,P.quotaBusto+.04):P.quotaBusto,
@@ -232,6 +253,7 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
     bersaglio,
     giunti:Object.fromEntries(GIUNTI.map(k=>[k,nuovoVettore()])),sfere:nuoveSfere(),sferePrima:nuoveSfere(),_a:nuovoVettore(),_b:nuovoVettore()};
   Object.defineProperty(t,'voloInizio',{value:Math.max(0,B.flightT||0),enumerable:true});
+  if(piano){t.piano=piano;t.arretra=piano.arretra;t.arrivo=piano.t;t.bersaglio=bersaglio.slice();if(!t.riuscita)t.bersaglioLetto=t.bersaglio;}
   // La durata dipende dalla strada da percorrere e dalla velocità massima,
   // mai dal poco tempo rimasto prima dell'arrivo del pallone.
   disegnaTentativo(t,gk,{...B,flightT:t.voloInizio});
@@ -242,7 +264,8 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   t.durataBraccio=Math.max(P.durataMinima,1.25*strada/P.velocitaMano);t.riuscita=riuscita;
   // Chi legge tardi esita: quando la palla passa ha fatto al massimo «fattoTardi» del gesto, anche su un tiro lento.
   // Sulla palla addosso non c'è un lato da leggere: resta il riflesso.
-  if(!riuscita&&!t.lob&&!t.ingannato){
+  if(t.spiazzato)t.reazione+=P.spiazzato.ritardo;
+  else if(!riuscita&&!t.lob&&!t.ingannato){
     const esita=clamp((distLato-P.addosso[0])/(P.addosso[1]-P.addosso[0]),0,1);
     t.reazione+=esita*Math.max(P.ritardoLettura,residuo-P.fattoTardi*durataGesto(t)-t.reazione);
   }
@@ -317,6 +340,6 @@ export function avanzaTentativoPortiere(t,gk,B,time){
   if(!t.attiva||gk.excluded||gk.uid!==t.gid||gk.num!==t.num||gk.scheda!==t.scheda||time<t.time-1e-8||
     t.fine===undefined&&volo<t.tempoVolo-1e-8){t.attiva=false;return false;}
   copiaSfere(t.sfere,t.sferePrima);
-  if(t.fine!==undefined)disegnaRecupero(t,gk,time);else disegnaTentativo(t,gk,B);
+  if(t.fine!==undefined)disegnaRecupero(t,gk,time);else {if(t.piano&&!t.inAttesaLettura&&Number.isFinite(B.vx))seguiPalombella(t,gk,B);disegnaTentativo(t,gk,B);}
   t.time=time;t.tempoVolo=volo;return true;
 }

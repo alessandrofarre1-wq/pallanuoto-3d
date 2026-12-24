@@ -32,7 +32,7 @@ La v1.73 (centroboa e marcatore) è stata ricontrollata con lo stesso metro: rig
 | 4 | Palla rubata nuotando a fianco: dirottamento e levarpalla | fatta nella v1.76 |
 | 5 | Gesti: dribbling, stacco sul dorso, passaggio rovesciato, sforbiciata con l’avversario alle spalle; centroboa che ruota, si stacca e tira di mezza rotazione | da fare |
 | 6 | Attacco contro pressing, zone e zona a M ([Litvak, 2025](#sezione-6--attaccare-pressing-zone-e-zona-a-m-da-fare)) | da fare |
-| 7 | Uomo in più ([Hart](#sezione-7--uomo-in-più-da-fare)) | da fare |
+| 7 | Uomo in più ([Hart](#sezione-7--uomo-in-più)) | fatta nella v1.77 |
 
 ## Sezione 1 — Centroboa e marcatore
 
@@ -130,9 +130,11 @@ Dal documento di Dustin Litvak per gli allenatori universitari americani (marzo 
 - **Contro la zona a M**: un’ala passa dall’altra parte e si guarda se il suo difensore la segue; il 2 o il 4 entra e si resta con due uomini davanti alla porta, cercando il compagno libero nei due triangoli; si sposta la difesa da una parte e si apre l’altra. Non tirare presto dal 3: finire da vicino, con qualcuno pronto a coprire.
 - **Contro le zone a trappola** (lasciano la palla da una parte e chiudono lì): si porta la palla presto dove vogliono, poi si rovescia subito il lato, con movimento immediato dall’altra parte.
 
-## Sezione 7 — Uomo in più (da fare)
+## Sezione 7 — Uomo in più
 
 Da David Hart, «Power up your power play», mandato da Ale il 23 dicembre. È di qualche anno fa e parla di 20 secondi: vale il regolamento 2026, 18 secondi. Nel gioco si trasforma il 43-45% delle superiorità, nella realtà il 52%.
+
+Nel gioco dalla v1.77 (`uomo-in-piu-movimento.js`): i primi tre punti e il tre contro due sul palo. Restano fuori i tiri a rimbalzo dalle ali, l’inganno dello sguardo e i pali a 3 metri.
 
 - **Chi ha la palla si muove subito**, avanti, di lato o indietro: costringe il difensore a lasciare il suo posto e apre linee che la sola finta non apre.
 - **Minaccia sempre il tiro**: guarda porta e portiere appena riceve, prima di passare.

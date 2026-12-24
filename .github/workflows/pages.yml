@@ -101,6 +101,7 @@ jobs:
       - run: npm run manuale-controfuga
       - run: npm run manuale-zone
       - run: npm run manuale-fianco
+      - run: npm run attacco-v177
       - run: npm run portiere-percezione
       - run: npm run numeri-gioco
       - run: npm run difesa-numeri
@@ -108,6 +109,7 @@ jobs:
       - run: npm run pressing-giocatore
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
+      - run: npm run portiere-palla
       - run: npm run gol-tiri-regole
       - run: npm run traiettorie
       - run: npm run tiro-visuale

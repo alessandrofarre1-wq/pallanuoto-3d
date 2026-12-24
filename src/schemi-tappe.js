@@ -2,7 +2,8 @@
 // direzione. Fino alla v1.64 chi tagliava andava dritto verso la porta e il suo marcatore, sempre fra lui e la porta (v1.61), restava a
 // 80 cm: tolta l'uscita del centro nessuno schema liberava un uomo. Qui solo la geometria (TAPPE_SCHEMI in taratura.js): nessun
 // difensore rallentato, nessuna probabilità di gol. Punti in metri dalla porta e di lato; il lato positivo è quello dello schema.
-import { TAPPE_SCHEMI as S } from './taratura.js';
+import { ORDINE, TAPPE_SCHEMI as S } from './taratura.js';
+import { goalX } from './stato.js';
 
 const SPECCHIO=[0,1,3,2,5,4,6];
 // Due compagni si incontrano in `dove` e passano spalla a spalla: `dentro` dalla parte della porta. I loro marcatori si intralciano.
@@ -74,6 +75,10 @@ export const mosseSchema=(tipo,v)=>SCHEMI[tipo]?.(v)??null;
 export function tappaAttuale(m,ora){
   let q=m.punti[m.k];
   if(m.k<m.punti.length-1&&(Math.hypot(q.x-m.p.x,q.z-m.p.z)<q.r||ora-m.da>=q.fino)){m.k++;m.da=ora;q=m.punti[m.k];}
+  // v1.77 (Ale: «non riesce a entrare perché non c'è spazio e si crea un'ammucchiata»): davanti alla porta chi non avanza più rinuncia
+  const d=Math.hypot(q.x-m.p.x,q.z-m.p.z);
+  if(m.misura!==m.k||d<m.minima-ORDINE.avanza){m.misura=m.k;m.minima=d;m.minimaT=ora;}
+  if(m.arrivo==null&&ora-m.minimaT>ORDINE.bloccato&&d>S.fermo&&Math.abs(goalX(m.p.team)-m.p.x)<ORDINE.davanti&&Math.abs(m.p.z)<3.6)m.bloccato=true;
   const ultima=m.k===m.punti.length-1;
   if(ultima&&m.arrivo==null&&Math.hypot(q.x-m.p.x,q.z-m.p.z)<S.fermo)m.arrivo=ora;
   return {x:q.x,z:q.z,corre:m.arrivo==null&&(q.r>0||ultima)};

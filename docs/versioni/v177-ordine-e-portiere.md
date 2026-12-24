@@ -1,0 +1,9 @@
+# v1.77 — Corpo fermo dopo il tiro, palombella parata, entrate ordinate, uomo in più
+Richieste di Ale (con foto): «Si ripropone ogni tanto questo avvitamento … dopo il tiro»; «Tiro parabilissimo e il portiere non para»; «anche se è spiazzato dovrebbe provare a intercettare il tiro»; «meglio avere ordine che casino»; e la sezione 7 dei manuali, «Uomo in più» (David Hart), con le regole 2026.
+Dopo il tiro: le spalle erano già ferme, ma il corpo intero partiva verso il compito successivo. Ora chi ha tirato resta verso la porta per 0,85 s e poi gira piano (`DOPO_TIRO`): scarto medio nel primo secondo da 69° a 17°.
+Palombella: il portiere alzava il braccio troppo presto e lo teneva fermo. Ora segue la palla per tutto il volo: vicino alla linea ne entrano 0-3 su 100 di quelle nello specchio (prima 36-39); se è uscito 3 metri, circa la metà. Portiere spiazzato: tardi e corto, ma sempre verso la palla.
+Entrate: finito lo schema ognuno prende il posto libero più comodo, senza riattraversare l’area; chi resta bloccato rinuncia. Ammucchiate dall’8 all’1% del tempo. Gli schemi rendono quasi come prima (taglio 26 → 28 gol su 100, entrata della 2 38 → 25).
+Uomo in più: chi riceve avanza dove vede più porta, gli altri cercano acqua libera, i due ai pali concludono; anello oro sul compagno con un tiro vero.
+Otto partite ITA–HUN, prima e dopo: superiorità trasformate 42,9 → 55,2% (reale 52), gol 16,2 → 17,3, tiri 40,0 → 43,3, espulsioni 9,6 → 10,2 (reale 11), palla persa 22,0 → 21,4%.
+Prove in locale: `npm run attacco-v177` (nuova, 26 casi), `npm run portiere-palla` (nuova), le altre 33 dei numeri del gioco e 24 di tiro, tattica, sfide, replay, rigore e telecronaca, tutte a posto; aggiornate alcune attese ([perché](../decisioni-superate.md)). Esito della serie completa nella PR.
+Non fatto: tiri a rimbalzo dalle ali, inganno dello sguardo e pali a 3 metri (Hart); entrata della 2 meno redditizia, in cambio dell’ordine.

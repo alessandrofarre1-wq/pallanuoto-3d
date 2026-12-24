@@ -29,6 +29,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   porta (`SOTTO_PORTA`, `sottoPorta`): chi non è il centroboa e riceve entro 5 m con angolo almeno 0,45 e una linea libera verso un
   palo tira dopo 0,2 s, anche con il marcatore vicino, prima degli schemi; non se è contrastato, con il tiro libero dentro i 6 m, in
   superiorità o nell'1 contro 0. Prova `npm run attacco-parita`, sonda `strumenti/sonda-decisioni-attacco.mjs`.
+  v1.77: chi contrasta di continuo anche se fra un tocco e l’altro resta un attimo di vuoto non azzera più il conto (`CONTRASTO.respiro` 0,25 s in `regole.js`): un’ala chiusa teneva la palla fino a 6,5 s, ora si prende il fallo dopo 1,5.
 - Sulla respinta e tap-in v1.34 (Ale, 18/12: «Portiere: seconda parata e uscite. Tiri nuovi: tap-in»; `RESPINTA`, `vaSullaRespinta`
   e `sullaRespinta` in `ia.js`, presa in volo in `fisica.js`, `o.tapIn` in `doShoot`). Sul tiro i due attaccanti più vicini alla porta
   entro 4,5 m (non chi tira, non il giocatore di Ale) vanno davanti alla porta a 1,6 m dalla linea, dal loro lato, finché la palla
@@ -175,6 +176,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
     porta (prima finiva con la palla ai 5,5 m, dove ora stanno i mezzi).
   - Supera la scelta v0.67 per la prima linea e il rimorchio (prima scattava solo chi guadagnava un vantaggio sul difensore e la prima
     linea arrivava ai 2 metri insieme alla palla). Misure nel rapporto della v1.16.
+- Uomo in più v1.77 (David Hart, «Power up your power play», mandato da Ale; `uomo-in-piu-movimento.js`, `UOMO_MOVIMENTO`, prova `npm run
+  attacco-v177`, misura `strumenti/sonda-uomo-in-piu.mjs`): intorno ai posti dello schema, chi riceve avanza subito in verticale dove vede più porta e
+  passa quando un difensore gli esce incontro (al massimo dopo 1,2 s); gli altri cinque cercano acqua libera insieme, ogni 0,25 s, dove il
+  passaggio arriva; la palla va a chi può tirare meglio, anche ai due ai pali, che concludono appena la prendono. Nessuno senza palla davanti alla
+  porta entro i 2 metri (regole 2026). I due ai pali restano scaglionati come dalla v0.41: esce quello dalla parte della palla, l’altro sta sulla
+  linea dei 2 metri (`paloTarget`, `UOMO_MOVIMENTO.scagliona`). Al cambio di fase si arriva prima al posto nuovo e poi si cerca acqua libera. Per Ale l’anello diventa oro sul compagno con un tiro vero. Mai mosso il giocatore comandato.
+- Ordine dopo uno schema in parità v1.77 (Ale: «si crea un'ammucchiata … meglio avere ordine che casino»; `riordinaPosti`, `ORDINE`, misura
+  `strumenti/sonda-ammucchiata.mjs`): finito lo schema ognuno prende il posto libero più comodo senza riattraversare l’area davanti alla porta; chi
+  entra e per 0,8 s non avanza più rinuncia e lo schema finisce. Ammucchiate dall’8 all’1% del tempo ad attacco schierato.
 - Superiorità: schemi a fasi (libreria di 10, il giocatore ne sceglie 3), «quick» in 3 superiorità su 10, tiro al volo dopo il cambio
   di lato; occasioni chiare dai 7 s (prima solo subito dopo un cambio di lato); chi vede poca porta (l'ala sui 2 metri) non tira al
   volo e passa a chi ne vede di più (`SUPERIORITA`). Uomo in più che si muove v0.92 (Ale: «sull'uomo in più quasi non fanno schemi e

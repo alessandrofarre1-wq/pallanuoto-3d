@@ -1,3 +1,15 @@
+## v1.77 — Il tiratore girava via, il portiere restava con il braccio fermo, dopo uno schema si riattraversava l’area
+
+Dopo il tiro le spalle erano ferme dalla v1.49, ma il corpo intero partiva subito verso il compito successivo: 17 tiri su 26 finivano girati di oltre 25° entro un secondo. Ora chi ha tirato resta verso la porta per 0,85 s, si sposta solo di gambe e poi gira piano (`DOPO_TIRO`).
+
+Sulla palombella il portiere alzava subito il braccio verso il primo punto letto e lo teneva lì mentre arretrava: 56 gol su 89 passavano a portata di mano. Ora rilegge la palla per tutto il volo e il braccio parte quando arriva. `npm run palombella-portiere` teneva la palla ferma nell’aria mentre passava il tempo: ora la fa volare davvero, le verifiche sono le stesse.
+
+Il portiere spiazzato (finta, tiro in controfuga, tiro di firma) poteva buttarsi dalla parte opposta alla palla: era una regola della v1.60. Ora va sempre verso la palla, tardi e corto. La scelta del lato resta solo nel rigore.
+
+Finito uno schema ognuno tornava al posto di partenza. Dopo «entrata della 2» le due ali riattraversavano l’area davanti alla porta con i marcatori in mezzo. Ora ognuno prende il posto libero più comodo (`riordinaPosti`), e chi resta bloccato davanti alla porta per 0,8 s rinuncia.
+
+Con l’uomo in più chi riceveva stava fermo e i due ai pali aspettavano sul loro posto. Ora chi ha la palla avanza dove vede più porta e gli altri cercano acqua libera (`UOMO_MOVIMENTO`). La prova della telecronaca conta 773 estrazioni invece di 968: a 13,6 secondi l’Ungheria fa girare la palla con l’uomo in più, prima la perdeva con un fallo in attacco. `npm run numeri-gioco` prova i soli posti dello schema, senza l’acqua libera, che ha la sua prova (`npm run attacco-v177`).
+
 ## v1.76 — Nelle sfide c’erano sempre tutti e quattordici; il contrasto era uguale da ogni parte
 
 Nel training center chi non serviva stava fermo a metà vasca e guardava. Ale: «Ma nelle sfide perché ogni volta metti tutti i giocatori se ne servono molti di meno?». Ora in acqua c’è solo chi serve; in Controfuga e Rientro rientrano due difensori invece di cinque e non ci sono più i quattro compagni che seguivano da lontano. Le prove `npm run allenamento` e `npm run sfide` contavano gli atleti fermi: ora contano quelli in acqua.

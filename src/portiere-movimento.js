@@ -20,7 +20,10 @@ export function muoviPortiere(p,tg,dt){
   // Appena la palla parte si pianta sulle gambe: lo spostamento che stava facendo non lo porta via dal tiro.
   const svelto=tuffo||tg.tiro,spinta=svelto?F.spintaTuffo:F.spinta,frena=svelto?F.frenaTuffo:F.frena;
   const v=d>.004?Math.min(massima,Math.sqrt(2*frena*d)):0;
-  let vx=avvicina(p.vx||0,d>0?dx/d*v:0,spinta*dt),vz=avvicina(p.vz||0,d>0?dz/d*v:0,spinta*dt);
+  let mx=d>0?dx/d*v:0,mz=d>0?dz/d*v:0;
+  // v1.77: sulla palombella arretra e si sposta con due passi diversi, guardando la palla (prima tornava sulla linea alla velocità del tuffo).
+  if(tg.palombella){const {indietro,lato}=tg.palombella;mx=Math.sign(dx)*Math.min(indietro,Math.sqrt(2*frena*Math.abs(dx)));mz=Math.sign(dz)*Math.min(lato,Math.sqrt(2*frena*Math.abs(dz)));}
+  let vx=avvicina(p.vx||0,mx,spinta*dt),vz=avvicina(p.vz||0,mz,spinta*dt);
   // Mai oltre il punto scelto per effetto del passo di calcolo.
   if(Math.abs(vx*dt)>Math.abs(dx)&&vx*dx>0)vx=dx/dt;
   if(Math.abs(vz*dt)>Math.abs(dz)&&vz*dz>0)vz=dz/dt;

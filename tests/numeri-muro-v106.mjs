@@ -36,7 +36,8 @@ function scena(dir=1){
     other:a=>teams[1-a.idx],goalX:a=>12.5*a.dir,ownGoalX:a=>-12.5*a.dir,
     rnd:()=>{casuali++;return .99;},notifica:()=>{},coperturaCambio:()=>null,
     bersaglioAiuto:()=>null,pianoAttacco:()=>({chiusura:2}),liberoDavanti:()=>false,
-    resetEntrantiCambio:()=>{},laneClear:()=>true,openness:()=>3,
+    resetEntrantiCambio:()=>{},acquaLibera:()=>null,      // v1.77: qui contano i posti dello schema; l'acqua libera intorno ha la sua prova (attacco-v177)
+    laneClear:()=>true,openness:()=>3,
     E:taratura.ENTRATE_REATTIVE,SP:taratura.SCHEMI_PRESSING,M:taratura.MOVIMENTI_ATTACCO,RA:taratura.RITMO_ATTACCO};
   const nomiEntrate=['aggiornaEntrate','appoggioPerSchema','attesaEntrata','attesaSchema','schemaDovuto','segnaSchema',
     'centroAttacco','destinatarioEntrata','occupanteAttacco','occupaPosti','postoAttacco','postoCentro','preparaEntrata',
