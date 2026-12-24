@@ -25,6 +25,7 @@ import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
+import { applicaPortiereVideo } from './portiere-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
@@ -994,6 +995,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     T.torsioneVista=(T.torsioneVista||0)-residuo*(1-GIRO_BACINO_VISTA); gestoVista.protezioneDisegnata=residuo; }
   return V;
 }
+// Direzione del corpo disegnato (il portiere non dà le spalle al campo, portiere-video.js): serve solo alla palla disegnata.
+function fronteVista(p){const g=p.giroVista||0,c=p.fx,s=-p.fz;return g?[c*Math.cos(g)-s*Math.sin(g),s*Math.cos(g)+c*Math.sin(g)]:[c,s];}
 export function updateRig(p,dt,t){
   const R=p.mesh;
   // CORPO CHE SI PIEGA. La direzione del giocatore (p.fx, p.fz) è quella di testa e spalle; petto, bacino e gambe la seguono
@@ -1093,6 +1096,8 @@ export function updateRig(p,dt,t){
     }
     aggiornaMani(R.corpo.mani,p,T,dtG); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dtG);
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
+    if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
+      braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
@@ -1121,7 +1126,7 @@ export function updateRig(p,dt,t){
     presa.getWorldScale(_scalaPresa);
     const giaFuori=(C.distanzeSuperficiePrese?.[lato]||0)*Math.abs(_scalaPresa.x);
     _mano.addScaledVector(_normalePresa,Math.max(0,raggioVistaPalla-giaFuori));
-    const dg=(T.ballDavanti||0)*(1-(T.pallaAlzata||0)), dPrima=p.davantiPalla??dg, passo=dtG/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), c=p.fx, sn=-p.fz;
+    const dg=(T.ballDavanti||0)*(1-(T.pallaAlzata||0)), dPrima=p.davantiPalla??dg, passo=dtG/DAVANTI_VISTA, dv=T.pescaGesto?0:clamp(dg,dPrima-passo,dPrima+passo), [c,sn]=fronteVista(p);
     p.davantiPalla=dv;
     const avanti=Jv.head[0]+0.30, fianco=Jv.head[2];
     p.ballVistaW=[_mano.x*(1-dv)+(p.x+VIS*(avanti*c+fianco*sn))*dv,
@@ -1153,13 +1158,13 @@ export function updateRig(p,dt,t){
   // davvero disegnata (da mezzo disteso sta tra la mano e il punto davanti alla testa, e in nuotata la mano la spinge): la pesca parte
   // da lì e la mano va a prenderla lì (prima partiva sempre dal punto davanti alla testa e la palla saltava fino a 20 cm)
   p.davantiVista=T.ballHand?(T.ballDavanti||0)*(1-(T.pallaAlzata||0)):0;
-  if(p.davantiVista>0){ const b=p.ballVistaW, c=p.fx, sn=-p.fz, dx=b?b[0]-p.x:0, dz=b?b[2]-p.z:0;
+  if(p.davantiVista>0){ const b=p.ballVistaW, [c,sn]=fronteVista(p), dx=b?b[0]-p.x:0, dz=b?b[2]-p.z:0;
     p.pallaDavantiLocale=b?[(dx*c-dz*sn)/VIS,b[1]/VIS,(dx*sn+dz*c)/VIS]:[Jv.head[0]+0.30,0.05,Jv.head[2]]; }
   if(T.rigoreAcqua){ p.davantiVista=1; p.pallaDavantiLocale=T.rigoreAcqua; }      // v0.84: il rigore parte dalla palla in acqua (pesca)
   // contatto con l'acqua (scena.js), dove il corpo disegnato attraversa la superficie: attorno alle spalle da fermi, attorno a
   // testa e spalle in nuotata (il resto del corpo è sotto). Più forte quanto più ci si muove: da fermi, con la sola bicicletta,
   // resta un bordo leggero; cresce quando ci si alza (tiro, parata, lotta) e con la velocità; onda davanti a chi nuota veloce.
-  const sp=Math.hypot(p.vx,p.vz), vel=clamp(sp/1.6,0,1), e=T.oriz||0, c=p.fx, sn=-p.fz;
+  const sp=Math.hypot(p.vx,p.vz), vel=clamp(sp/1.6,0,1), e=T.oriz||0, [c,sn]=fronteVista(p);
   { const mx=(Jv.sL[0]+Jv.sR[0])/2*(1-e)+(Jv.head[0]+Jv.chest[0])/2*e, mz=(Jv.sL[2]+Jv.sR[2])/2*(1-e)+(Jv.head[2]+Jv.chest[2])/2*e;
     const i=p.iContatto??(p.iContatto=allPlayers.indexOf(p)), sforzo=clamp((J.chest[1]+0.06)/0.26,0,1);
     const forza=(1-e)*(0.22+0.5*sforzo+0.3*vel)+e*(0.3+0.6*vel);
@@ -1189,7 +1194,7 @@ export function updateRig(p,dt,t){
   // elevazione e ricaduta del busto (tiro, parata, muro): dalla velocità con cui il petto sale o scende
   { const yP=VIS*J.chest[1], vy=p.pettoY===undefined?0:(yP-p.pettoY)/Math.max(dt,1e-3); p.pettoY=yP;
     if(vy>0.9&&!p.salito){ p.salito=true; evento('elevazione',p.x,0,p.z,clamp(vy/2.2,0.2,1)); }
-    else if(vy<-0.9&&p.salito){ p.salito=false; evento('ricaduta',p.x+p.fx*0.2,0,p.z+p.fz*0.2,clamp(-vy/2,0.2,1)); }
+    else if(vy<-0.9&&p.salito){ p.salito=false; evento('ricaduta',p.x+p.fx*(p.isGK?0:0.2),0,p.z+p.fz*(p.isGK?0:0.2),clamp(-vy/2,0.2,p.isGK?0.25:1)); }      // portiere: schizzo basso, non davanti al viso
     else if(Math.abs(vy)<0.1&&yP<0.05) p.salito=false; }
   // lotta al centro: acqua mossa tra i due corpi
   if(fight.active&&p===fight.boa){ p.lottaT=(p.lottaT||0)-dt; if(p.lottaT<=0){ p.lottaT=0.35; const d=fight.def;
@@ -1201,7 +1206,7 @@ export function updateRig(p,dt,t){
     p.parataFatta=!!urto&&game.time>=urto.t&&game.time-urto.t<.15&&(ball.toccoDifesa===p.team||ball.holder===p);
     if(p.parataFatta&&urto!==p.ultimoSpruzzoParata){
       p.ultimoSpruzzoParata=urto;
-      evento('parata',...urto.punto,1);
+      evento('parata',...urto.punto,1,ball.vx*.25,ball.vz*.25);
     }
   }
   // espressione del viso (solo se il modello ha le forme del viso: vedi espressioni.js)

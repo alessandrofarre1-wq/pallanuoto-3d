@@ -1,0 +1,359 @@
+// PORTIERE COPIATO DAL VIDEO (v1.85). Ale: «il movimento del corpo del gioco deve essere identico a quello del video», mani comprese.
+// Tre movimenti letti fotogramma per fotogramma e messi sulle ossa del gioco (dati/portiere-video.js): attesa (gambe a bicicletta
+// larga e braccia che remano sott'acqua, un giro ogni mezzo secondo), scivolata di lato e tuffo verso il palo.
+// Solo disegno: p.J, p.ballW, posto, velocità e parata restano quelli di prima. Nella parata la mano che va sulla palla finisce
+// comunque sul volume che la ferma davvero (parata-portiere.js): il corpo viene dal video, il punto d'arrivo dal gioco.
+import * as THREE from 'three';
+import dati from './dati/portiere-video.js';
+import { VIS } from '../scala-grafica.js';
+import { ball, game, ownGoalX } from '../stato.js';
+import { formaDito } from './esultanza-registrata.js';
+import { raggioVistaPalla } from './dimensioni-palla.js';
+
+// Fotogrammi delle clip a 24 al secondo. attesa: quanto accelera la bicicletta quando si sposta (a 1 m/s) e secondi per entrare e uscire.
+// scivolata: parte sopra «da» m/s con almeno «strada» m ancora da fare, finisce sotto «a» m/s; inizio: fra quali fotogrammi può partire
+// (il più vicino alla posa del momento) e fine. Se la strada è lunga arriva una seconda spinta, da uno dei fotogrammi di «ancora».
+// raccordo: secondi per passare da un movimento all'altro partendo dalla posa in cui si trova il corpo; gambe: quante volte la velocità
+// vera possono andare al massimo le gambe del tuffo quando il tiro è vicinissimo.
+// tuffo: a metà fra «lato»[0] e [1] metri (unità del corpo) di distanza laterale si tuffa, sotto para sul posto; partito, il tuffo non
+// torna a metà strada; «inizio» =
+// fotogrammi da cui può partire, «stacco» = quando parte il braccio, «disteso» = braccio in fondo su un tiro alto e su uno basso;
+// «ricade» = fin dove il corpo ricade di fianco prima di rimettersi in attesa.
+// specchio e sopra: si tuffa solo sulle palle che arrivano in porta a meno di tanto dal centro e dall'acqua (m); fronte: quanto può
+// essere girato dal campo quando si tuffa (rad), perché lo si fa lungo la linea di porta.
+// slancio e indietro: metri che il corpo disegnato può fare verso la palla o lontano da lei per averci il braccio disteso («braccio» =
+// parte dell'apertura); polso: piega massima della mano (rad); tocco e mani: secondi di contatto e secondi per lasciare il punto della parata;
+// anticipo: quanto il braccio è già partito mentre il portiere legge il tiro.
+// testa (Ale: «attenzione a non far muovere troppo la testa», «la testa è dritta»): mai inclinata; nell'attesa guarda la palla e resta
+// ferma mentre il corpo pedala; di lato e nel tuffo si gira solo in parte, con un movimento solo («gira» = rapidità).
+// spalle: di quanto il busto può girarsi dal campo per seguire la palla (rad), volta: a che velocità; vede: sotto questa distanza dalla palla non cambia più
+// direzione (m); raccoglie: secondi per tornare alla direzione del gioco dopo aver tenuto la palla; mezzo: quanto una mano può passare la metà del petto e avanti: quanto sta davanti al petto (m); testa.palla: quanto gira in più la testa.
+// bacino, ginocchio, piede: quote massime nel mondo (m); nel video il bacino arriva a 16 cm sotto il pelo dell'acqua.
+export const PORTIERE_VIDEO=Object.freeze({
+  attesa:{ corsa:0.35, entra:0.22, esce:0.14, vicino:3.4 },
+  scivolata:{ da:0.9, a:0.6, strada:0.45, inizio:[1,6], ancora:[4,9], fine:18, entra:0.12, esce:0.24, ritmo:1.6 },
+  tuffo:{ lato:[0.32,0.6], inizio:[1,5], stacco:6.5, disteso:[15,19], quota:[0.62,0.25], ricade:25, specchio:2.3, sopra:1.5, fronte:0.35, entra:0.1, esce:0.3, gambe:1.8 },
+  raccordo:{ attesa:0.34, scivolata:0.26, ancora:0.24, tuffo:0.2 },
+  bacino:-0.16, bacinoAttesa:-0.22, ginocchio:-0.10, piede:-0.12, slancio:0.4, indietro:0.28, braccio:0.9, polso:0.52, mani:0.3, tocco:0.08, anticipo:0.3,
+  spalle:0.9, volta:6, vede:0.6, raccoglie:0.2, mezzo:0.1, avanti:0.3, testa:{ ferma:0.75, segue:4, palla:1.15, scivolata:0.55, tuffo:0.8, gira:9 },
+});
+const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),vista=new DataView(bytes.buffer),valori=new Float32Array(bytes.length/2);
+for(let i=0;i<valori.length;i++)valori[i]=vista.getInt16(i*2,true)/32767;
+const N=dati.ossa.length,STRIDE=N*4,CLIP=Object.fromEntries(dati.clips.map(c=>[c.nome,c]));
+export const CLIP_PORTIERE=Object.freeze(Object.fromEntries(dati.clips.map(c=>[c.nome,c.frames])));
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},verso=(v,meta,passo)=>v+clamp(meta-v,-passo,passo);
+const qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),qc=new THREE.Quaternion(),qd=new THREE.Quaternion(),qe=new THREE.Quaternion(),qp=new THREE.Quaternion(),qg=new THREE.Quaternion(),qi=new THREE.Quaternion(),qf=new THREE.Quaternion();
+const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3(),e=new THREE.Vector3(),SU=new THREE.Vector3(0,1,0);
+const opposto=n=>n.replace(/_l$|_r$/,s=>s==='_l'?'_r':'_l');
+
+// Posa di una clip: rotazioni dal riposo in out e orma (spalle e bacino) in misura. giro: la clip ricomincia. specchio: dall'altro lato.
+function campiona(nome,f,out,misura,specchio,giro=false){
+  const clip=CLIP[nome],n=clip.frames;
+  f=giro?((f%n)+n)%n:clamp(f,0,n-1);
+  const i=Math.min(giro?n-1:n-2,Math.floor(f)),j=giro?(i+1)%n:i+1,u=f-i;
+  for(let k=0;k<N;k++){
+    const s=specchio?SPECCHIO[k]:k;
+    qa.fromArray(valori,(clip.offset+i)*STRIDE+s*4);qb.fromArray(valori,(clip.offset+j)*STRIDE+s*4);
+    qa.slerp(qb,u).normalize();if(specchio)qa.set(-qa.x,-qa.y,qa.z,qa.w);
+    out[k].copy(qa);
+  }
+  for(let k=0;k<6;k++)misura[k]=(clip.orma[i*6+k]+(clip.orma[j*6+k]-clip.orma[i*6+k])*u)/1000*(specchio&&k%3===2?-1:1);
+}
+const SPECCHIO=dati.ossa.map(n=>{const i=dati.ossa.indexOf(opposto(n));return i<0?dati.ossa.indexOf(n):i;});
+const TESTA=dati.ossa.indexOf('head'),COLLO=dati.ossa.indexOf('neck_01'),PETTO=dati.ossa.indexOf('spine_03');
+const PADRE=dati.ossa.map(n=>dati.ossa.indexOf(n==='pelvis'?'':n==='spine_01'||/^thigh/.test(n)?'pelvis':n==='spine_02'?'spine_01':n==='spine_03'?'spine_02':n==='neck_01'||/^clav/.test(n)?'spine_03':n==='head'?'neck_01':n.replace(/^upperarm/,'clavicle').replace(/^lowerarm/,'upperarm').replace(/^hand/,'lowerarm').replace(/^calf/,'thigh').replace(/^foot/,'calf')));
+const BASSO=new Set(['pelvis','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r'].map(n=>dati.ossa.indexOf(n)));
+const angolo=x=>Math.atan2(Math.sin(x),Math.cos(x));
+const versoTesta=q=>{a.set(1,0,0).applyQuaternion(q);return Math.atan2(-a.z,a.x);};      // di quanto è girata, senza inclinazioni
+const GAMBE=new Set(['thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r']);
+
+// Con il modello in posa di riposo (corpo.js, dopo le esultanze): la rotazione di riposo di ogni osso nel sistema del giocatore.
+export function preparaPortiereVideo(R,C){
+  R.g.updateWorldMatrix(true,true);R.g.getWorldQuaternion(qg).invert();
+  const nodi=dati.ossa.map((nome,index)=>{
+    const osso=C.radice.getObjectByName(nome);if(!osso)throw new Error('Osso richiesto dal portiere mancante: '+nome);
+    return {osso,index,gamba:GAMBE.has(nome),riposo:osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(qg)};
+  });
+  const dita=C.esultanzaRegistrata.nodi.filter(n=>n.dito);
+  return {nodi,dita,sistema:C.esultanzaRegistrata.sistema,pose:nodi.map(()=>new THREE.Quaternion()),altra:nodi.map(()=>new THREE.Quaternion()),terza:nodi.map(()=>new THREE.Quaternion()),
+    uscita:nodi.map(()=>new THREE.Quaternion()),uscitaLocale:nodi.map(()=>new THREE.Quaternion()),locale:nodi.map(()=>new THREE.Quaternion()),resto:nodi.map(()=>new THREE.Quaternion()),scarto:[0,0,0],posto:[0,0,0],
+    prese:{D:new THREE.Vector3(),S:new THREE.Vector3()},
+    orma:new Float32Array(6),chi:null,testaPosto:new THREE.Vector3(),nocche:C.esultanzaRegistrata.noccheMedio,...azzera({})};
+}
+function azzera(s){return Object.assign(s,{peso:0,modo:'attesa',fase:0,scivola:0,faseScivola:0,versoScivola:0,giroScivola:0,tuffo:0,giroTesta:0,fronte:0,gira:0,guarda:null,sceltaMano:null,manoLetta:false,mano:1,dalla:1,fronteTuffo:null,postoPronto:false,
+  faseTuffo:0,faseGambe:0,inizioTuffo:0,versoTuffo:0,parata:0,centro:0,tentativo:null,raccordo:0,durata:0,cambio:0,pronta:false,mani:{D:0,S:0}});}
+
+// Il fotogramma di una clip con le gambe più vicine a quelle di adesso.
+function piuVicino(s,nome,da,a,specchio,giro=false){
+  let scelto=da,minimo=Infinity;
+  for(let f=da;f<=a;f++){
+    campiona(nome,f,s.terza,s.orma,specchio,giro);let costo=0;
+    for(const k of BASSO)costo+=1-Math.abs(s.uscita[k].dot(s.terza[k]));
+    if(costo<minimo){minimo=costo;scelto=f;}
+  }
+  return scelto;
+}
+function passaA(s,modo,durata){s.modo=modo;s.cambio=durata;}
+
+// Quale movimento e a che punto: dai dati del gioco di questo istante, senza numeri casuali.
+function avanza(s,p,dt,libero,braccia){
+  const V=PORTIERE_VIDEO,S=V.scivolata,U=V.tuffo,W=V.raccordo,fx=Math.cos(s.fronte),fz=-Math.sin(s.fronte),vl=-(p.vx||0)*fz+(p.vz||0)*fx;
+  s.peso=verso(s.peso,libero?1:0,dt/(libero?V.attesa.entra:V.attesa.esce));
+  s.fase=(s.fase+dt*dati.fps*(1+V.attesa.corsa*clamp(Math.abs(vl))))%CLIP.attesa.frames;
+  const t=p.tentativoPortiere,vivo=libero&&t?.attiva&&(!t.piano||t.parte!==undefined||t.fine!==undefined)?t:null,letto=vivo&&!vivo.inAttesaLettura?vivo:null,strada=-(p.stradaX||0)*fz+(p.stradaZ||0)*fx;
+  // una palla già uscita, ferma o che si allontana dalla porta non si para: niente tuffi a vuoto
+  const porta=ownGoalX(p.team),corre=(ball.vx||0)*Math.sign(porta),tempoPorta=(porta-ball.x)/(ball.vx||1),
+    minaccia=ball.state==='flight'&&corre>1&&tempoPorta>0&&Math.abs(ball.z+(ball.vz||0)*tempoPorta)<V.tuffo.specchio&&ball.y+(ball.vy||0)*tempoPorta-4.9*tempoPorta*tempoPorta<V.tuffo.sopra;
+  // una palombella o una palla che spiove: finché non parte verso di lei il portiere si sposta come sempre
+  // Quale braccio (Ale, 24/12: «occhio al braccio destro»): il gioco sceglie la mano guardando la palla, il corpo disegnato guarda il campo. Se la
+  // palla è dall'altra parte del petto va l'altro braccio, così nessun braccio passa davanti al collo. Si decide quando comincia e quando ha letto il tiro
+  if(vivo&&(vivo.bersaglioLetto||vivo.bersaglio)&&(s.sceltaMano!==vivo||letto&&!s.manoLetta)){
+    const B=vivo.bersaglioLetto||vivo.bersaglio,f=(p.team.dir>0?0:Math.PI)+clamp(angolo(s.fronte-(p.team.dir>0?0:Math.PI)),-U.fronte,U.fronte),cx=Math.cos(f),cz=-Math.sin(f);
+    const lato=(-(B[0]-p.x)*cz+(B[2]-p.z)*cx)/VIS,sbaglia=vivo.ingannato||vivo.spiazzato,concorda=p.fx*cx+p.fz*cz>=0?1:-1;
+    s.sceltaMano=vivo;s.manoLetta=!!letto;s.mano=vivo.latoMano===0?0:sbaglia?vivo.latoMano*concorda:Math.abs(lato)>V.mezzo?Math.sign(lato):vivo.latoMano*concorda;
+  }
+  // tuffo: quanto di lato va la palla decide se si tuffa o para sul posto
+  let meta=0;
+  if(letto&&!letto.ricaduta){
+    const B=letto.bersaglioLetto||letto.bersaglio,lato=(-(B[0]-p.x)*fz+(B[2]-p.z)*fx)/VIS,centrale=letto.gesto==='sopraTesta'||letto.gesto==='uscitaBassa';
+    if(!centrale&&!letto.piano?.fuori)meta=ease((Math.abs(lato)-U.lato[0])/(U.lato[1]-U.lato[0]))*(letto.dueMani?.5:1);
+    const alto=ease((B[1]/VIS-U.quota[1])/(U.quota[0]-U.quota[1])),disteso=U.disteso[1]+(U.disteso[0]-U.disteso[1])*alto,aperto=letto.fine===undefined;
+    // un tuffo solo per parata, e un altro se cambia lato prima di allungarsi
+    if(aperto&&meta>=.5&&minaccia&&(s.tentativo!==letto||s.modo==='tuffo'&&s.versoTuffo!==s.mano&&s.faseTuffo<U.stacco)){
+      s.versoTuffo=s.mano;s.tentativo=letto;s.inizioTuffo=s.faseTuffo=s.faseGambe=piuVicino(s,'tuffo',U.inizio[0],U.inizio[1],s.versoTuffo>0);passaA(s,'tuffo',W.tuffo);
+    }
+    if(s.modo==='tuffo'&&s.tentativo===letto){
+      const tempo=letto.tempoVolo-letto.voloInizio,via=letto.piano?letto.parte??Infinity:letto.reazione,durata=letto.durataBraccio*(letto.riuscita?1:1.2);
+      const k=aperto?tempo<via?s.inizioTuffo+(U.stacco-s.inizioTuffo)*clamp(tempo/Math.max(.05,Number.isFinite(via)?via:.3)):U.stacco+(disteso-U.stacco)*clamp((tempo-via)/durata):0;
+      s.faseTuffo=Math.max(s.faseTuffo,k);if(s.faseTuffo>=disteso-.01||!aperto)s.faseTuffo+=dt*dati.fps;      // disteso: poi il corpo ricade a velocità vera
+      if(aperto&&letto.progresso>.5)s.faseTuffo=Math.min(s.faseTuffo,disteso+3);      // la palla deve ancora arrivare: braccio alto
+    }else if(s.modo==='tuffo')s.faseTuffo+=dt*dati.fps;
+  }else if(s.modo==='tuffo')s.faseTuffo+=dt*dati.fps;
+  s.faseGambe=Math.min(s.faseTuffo,s.faseGambe+dt*dati.fps*U.gambe);
+  // toccata o passata la palla, il tuffo si completa fino al fotogramma «ricade» e poi si torna in attesa
+  if(s.modo==='tuffo'&&(!libero||s.faseTuffo>=U.ricade||s.faseTuffo<U.stacco&&ball.state!=='flight')){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
+  // scivolata
+  if(s.modo==='scivolata'){
+    if(letto||!libero||Math.abs(vl)<S.a||vl*s.versoScivola<0){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
+    else if((s.faseScivola+=dt*dati.fps*clamp(Math.abs(vl)/S.ritmo,.7,1.25))>=S.fine){s.faseScivola=piuVicino(s,'scivolata',S.ancora[0],S.ancora[1],s.versoScivola>0);s.cambio=W.ancora;}
+  }else if(s.modo==='attesa'&&!vivo&&libero&&Math.abs(vl)>S.da&&strada*vl>0&&Math.abs(strada)>S.strada){
+    s.versoScivola=Math.sign(vl);s.faseScivola=piuVicino(s,'scivolata',S.inizio[0],S.inizio[1],s.versoScivola>0);passaA(s,'scivolata',W.scivolata);
+  }
+  // si distende lungo la linea di porta, con il petto al campo, anche quando guarda la palla dall'altro lato
+  if(s.modo==='scivolata')s.giroScivola=angolo((p.team.dir>0?0:Math.PI)-s.fronte);
+  s.scivola=verso(s.scivola,s.modo==='scivolata'?1:0,dt/(s.modo==='scivolata'?S.entra:S.esce));
+  const largo=s.modo==='tuffo'?1:0;s.tuffo=verso(s.tuffo,largo,dt/(largo>s.tuffo?U.entra:U.esce));
+  // parata: quota e fianco delle spalle dal gioco; centro: parate addosso, sopra la testa e in uscita, disegnate dalle braccia del gioco
+  s.parata=verso(s.parata,vivo?1:0,dt/(vivo?.09:.25));
+  s.centro=verso(s.centro,braccia||letto&&s.modo!=='tuffo'&&(s.mano===letto.latoMano||letto.dueMani)&&(letto.fine===undefined?minaccia||s.centro>.5:game.time-letto.fine<V.tocco)?1:0,dt/(letto||braccia?.1:.2));
+  return letto;
+}
+
+// La posa del momento nel sistema del giocatore (s.uscita) e dove stanno le spalle: il movimento in corso più quello che resta della posa di
+// prima, che si scioglie in «raccordo» secondi. Ogni osso si raccorda rispetto al precedente: il ginocchio si piega e basta.
+const UNO=new THREE.Quaternion();
+function componi(s,p,dt,palla){
+  const V=PORTIERE_VIDEO,m=s.orma,P=s.pose,fronte=s.fronte;let quota,fianco,avanti=0,giro=clamp(palla,-V.testa.palla,V.testa.palla);
+  if(s.modo!=='scivolata'){campiona('attesa',s.fase,P,m,false,true);quota=m[1];fianco=(m[2]-m[5])/2;}
+  if(s.modo==='scivolata'){
+    campiona('scivolata',s.faseScivola,P,m,s.versoScivola>0);const g=s.giroScivola||0,z=(m[2]-m[5])/2;
+    giro=(versoTesta(P[TESTA])+g)*V.testa.scivolata;qf.setFromAxisAngle(SU,g);for(const q of P)q.premultiply(qf);quota=m[1];fianco=z*Math.cos(g);avanti=z*Math.sin(g);
+  }
+  if(s.modo==='tuffo'){      // resta girato com'era alla partenza: il giocatore che intanto si volta verso la palla respinta non lo fa avvitare
+    if(s.fronteTuffo===null){const campo=p.team.dir>0?0:Math.PI;s.fronteTuffo=campo+clamp(angolo(fronte-campo),-V.tuffo.fronte,V.tuffo.fronte);}
+    const g=angolo(s.fronteTuffo-fronte),destra=s.versoTuffo>0;
+    campiona('tuffo',s.faseGambe,s.terza,m,destra);campiona('tuffo',s.faseTuffo,s.altra,m,destra);qf.setFromAxisAngle(SU,g);
+    giro=versoTesta(s.altra[TESTA])*V.testa.tuffo+g;
+    for(let k=0;k<N;k++)P[k].copy((BASSO.has(k)?s.terza:s.altra)[k]).premultiply(qf);
+  }else s.fronteTuffo=null;
+  // testa sempre dritta: gira soltanto, verso la palla (il fronte del giocatore) nell'attesa, in parte dove guarda il portiere del video
+  s.giroTesta+=(giro-s.giroTesta)*(1-Math.exp(-dt*V.testa.gira));
+  const L=s.locale;for(let k=0;k<N;k++){L[k].copy(P[k]);if(PADRE[k]>=0)L[k].premultiply(qa.copy(P[PADRE[k]]).invert());}
+  if(s.cambio>0&&s.pronta){
+    for(let k=0;k<N;k++){s.resto[k].copy(s.uscitaLocale[k]).multiply(qa.copy(L[k]).invert());if(s.resto[k].w<0)s.resto[k].set(-s.resto[k].x,-s.resto[k].y,-s.resto[k].z,-s.resto[k].w);}
+    s.scarto=[s.posto[0]-quota,s.posto[1]-fianco,s.posto[2]-avanti];s.raccordo=s.durata=s.cambio;
+  }
+  s.cambio=0;s.pronta=true;s.raccordo=Math.max(0,s.raccordo-dt);
+  const w=s.raccordo>0?ease(s.raccordo/s.durata):0;
+  if(w>0){for(let k=0;k<N;k++)L[k].premultiply(qa.copy(UNO).slerp(s.resto[k],w));quota+=s.scarto[0]*w;fianco+=s.scarto[1]*w;avanti+=s.scarto[2]*w;}
+  const O=s.uscita;for(let k=0;k<N;k++){s.uscitaLocale[k].copy(L[k]);O[k].copy(L[k]);if(PADRE[k]>=0)O[k].premultiply(O[PADRE[k]]);}
+  O[TESTA].setFromAxisAngle(SU,s.giroTesta);O[COLLO].copy(O[PETTO]).slerp(O[TESTA],.5);
+  apriBraccio(O,'_l');apriBraccio(O,'_r');
+  s.posto=[quota,fianco,avanti];return s.posto;
+}
+// Un braccio non passa dietro la schiena (Ale, 24/12): più la mano è vicina al corpo, più resta davanti.
+function apriBraccio(O,lato){
+  const v=lato==='_r'?1:-1,B=dati.ossa.indexOf('upperarm'+lato),A=dati.ossa.indexOf('lowerarm'+lato),M=dati.ossa.indexOf('hand'+lato);
+  qa.copy(O[PETTO]).invert();
+  a.set(0,0,v).applyQuaternion(O[B]).applyQuaternion(qa);
+  if(a.x<-.72){b.copy(a);a.x=0;a.setLength(.694);a.x=-.72;giraVerso(O,[B,A,M],b,a);a.set(0,0,v).applyQuaternion(O[B]).applyQuaternion(qa);}
+  b.set(0,0,v).applyQuaternion(O[A]).applyQuaternion(qa);
+  const fuori=.19+(a.z*.3+b.z*.27)*v,minimo=(-.24*ease((fuori-.12)/.3)-a.x*.3)/.27;      // fuori: quanto la mano è larga dal centro del petto (m)
+  if(b.x<minimo){const x=clamp(minimo,-1,.9);c.copy(b);b.x=0;if(b.lengthSq()<1e-6)b.set(0,-1,0);b.setLength(Math.sqrt(1-x*x));b.x=x;giraVerso(O,[A,M],c,b);}
+}
+// ruota le ossa indicate portando la direzione da in quella verso, date nel sistema del petto
+function giraVerso(O,ossa,da,versoDove){
+  qd.setFromUnitVectors(da.normalize(),versoDove.normalize());qc.copy(O[PETTO]).multiply(qd).multiply(qb.copy(O[PETTO]).invert());
+  for(const k of ossa)O[k].premultiply(qc);
+}
+
+function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
+function abbassa(osso,figlio,y){
+  osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
+  const L=a.distanceTo(b),prima=b.sub(a).normalize(),dy=clamp((y-a.y)/L,-1,1),h=Math.hypot(prima.x,prima.z);
+  if(h<1e-6)c.set(0,-1,0);else c.set(prima.x*Math.sqrt(1-dy*dy)/h,dy,prima.z*Math.sqrt(1-dy*dy)/h);
+  qd.setFromUnitVectors(prima,c);osso.getWorldQuaternion(qc).premultiply(qd);mondo(osso,qc);return true;
+}
+const spalla=new THREE.Vector3(),gomito=new THREE.Vector3(),polso=new THREE.Vector3(),meta=new THREE.Vector3(),presaV=new THREE.Vector3(),palla=new THREE.Vector3();
+// Il palmo sul volume che ferma la palla (come portaPalmoSullaSagoma in corpo.js): braccio e avambraccio girano il minimo, il gomito
+// resta dal suo lato e la mano tiene l'orientamento del video. Restituisce quanto è vicina la palla (0-1).
+function bersaglioMano(T,lato){
+  const t=T.parataSagoma,sfera=t.sfere[lato===1?24:25];meta.fromArray(sfera.centro);
+  if(!T.puntoPallaParata)return 0;
+  palla.fromArray(T.puntoPallaParata).sub(meta);
+  const dist=palla.length(),vicino=THREE.MathUtils.smoothstep(.70-dist,0,.44);
+  if(dist>0&&vicino>0)meta.addScaledVector(palla,vicino*Math.min(sfera.raggio,Math.max(0,dist-raggioVistaPalla+.003))/dist);
+  return THREE.MathUtils.smoothstep(.95-dist,0,.5);
+}
+// Il polso non si spezza (Ale, 24/12: «non è una posa naturale, guarda le mani»): la mano segue l'avambraccio e si piega al massimo di «polso».
+const nocca=new THREE.Vector3();
+function raddrizzaPolso(avam,mano,medio,massimo){
+  avam.getWorldPosition(a);mano.getWorldPosition(b);medio.getWorldPosition(nocca);
+  a.subVectors(b,a).normalize();nocca.sub(b).normalize();
+  const ang=nocca.angleTo(a);if(ang<=massimo)return;
+  c.crossVectors(nocca,a);if(c.lengthSq()<1e-8)return;
+  qd.setFromAxisAngle(c.normalize(),ang-massimo);mano.getWorldQuaternion(qc).premultiply(qd);mondo(mano,qc);
+}
+// Il gomito sta sotto e di fuori rispetto alla linea fra spalla e mano (Ale, 24/12: «il gomito è messo in modo innaturale»), e il braccio
+// ruota su se stesso finché l'avambraccio si piega dalla parte giusta. fuori: verso l'esterno della spalla; peso: quanto conta il bersaglio.
+const BRACCIO={D:dati.ossa.indexOf('upperarm_r'),S:dati.ossa.indexOf('upperarm_l')},miraV=new THREE.Vector3(),fuoriV=new THREE.Vector3(),davanti=new THREE.Vector3(),qk=new THREE.Quaternion();
+function giraBraccio(brac,avam,mano,bersaglio,riposo,altra,peso){
+  brac.getWorldPosition(spalla);avam.getWorldPosition(gomito);mano.getWorldPosition(polso);
+  const l1=spalla.distanceTo(gomito),l2=gomito.distanceTo(polso);
+  e.copy(bersaglio).sub(spalla);const dist=clamp(e.length(),.12,l1+l2-.002),dir=e.normalize();
+  c.copy(gomito).sub(spalla);c.addScaledVector(dir,-c.dot(dir));if(c.lengthSq()<1e-7)c.set(0,-1,0).addScaledVector(dir,dir.y);c.normalize();
+  altra.getWorldPosition(fuoriV);fuoriV.subVectors(spalla,fuoriV).normalize().multiplyScalar(.45);fuoriV.y-=1;fuoriV.addScaledVector(dir,-fuoriV.dot(dir)).normalize();
+  c.lerp(fuoriV,peso);if(c.lengthSq()<1e-4)c.copy(fuoriV);c.addScaledVector(dir,-c.dot(dir)).normalize();
+  const avanti=(l1*l1-l2*l2+dist*dist)/(2*dist),alto=Math.sqrt(Math.max(0,l1*l1-avanti*avanti));
+  avam.getWorldQuaternion(qk);d.copy(polso).sub(gomito).normalize();
+  b.copy(gomito).sub(spalla).normalize();a.copy(dir).multiplyScalar(avanti).addScaledVector(c,alto).normalize();
+  qd.setFromUnitVectors(b,a);brac.getWorldQuaternion(qc).premultiply(qd);
+  // giro del braccio sul suo asse: a riposo il gomito si piega in avanti
+  davanti.set(1,0,0).applyQuaternion(qa.copy(qc).multiply(qb.copy(riposo).invert()));davanti.addScaledVector(a,-davanti.dot(a)).normalize();
+  b.copy(c).multiplyScalar(-1);b.addScaledVector(a,-b.dot(a)).normalize();
+  const giro=Math.atan2(e.crossVectors(davanti,b).dot(a),davanti.dot(b))*ease((alto/l1-.08)/.3)*peso;
+  qc.premultiply(qd.setFromAxisAngle(a,giro));mondo(brac,qc);
+  avam.getWorldPosition(gomito);a.copy(bersaglio).sub(spalla).setLength(dist).add(spalla).sub(gomito).normalize();
+  mondo(avam,qc.copy(qk).premultiply(qd.setFromUnitVectors(d,a)));
+}
+// Il punto della mano segue il busto disegnato, non la direzione del gioco che gira di scatto quando la palla gli passa sopra.
+function dalCorpo(R,s,v,verso_){
+  R.g.getWorldPosition(a);
+  if(verso_<0)return v.sub(a).applyAxisAngle(SU,-s.fronte);
+  return v.applyAxisAngle(SU,s.fronte).add(a);
+}
+// Una mano non passa dall'altra parte del petto e non finisce dentro il corpo: sotto la testa sta davanti di almeno «avanti» metri.
+function davantiAlPetto(v,lato,V,quanto){
+  if(v.z*lato<-V.mezzo)v.z+=(-V.mezzo*lato-v.z)*quanto;
+  const largo=1-ease((v.z*lato-.2)/.2),sotto=1-ease((v.y-.75)/.2),x=V.avanti*largo*sotto;if(largo*sotto>0&&v.x<x)v.x+=(x-v.x)*quanto;
+}
+function allungaBraccio(R,C,s,lato,peso,tuffo,corpo){
+  const V=PORTIERE_VIDEO,x=lato===1?'D':'S',O=C.ossa,brac=O['brac'+x],avam=O['avam'+x],mano=O['mano'+x],presa=C.prese[x],medio=s.nocche[lato===1?0:1];
+  if(!presa)return;
+  if(peso>.001){
+    // dove deve andare il palmo: gira attorno alla spalla restando disteso, non taglia dritto verso il corpo
+    presa.getWorldPosition(presaV);brac.getWorldPosition(spalla);presaV.sub(spalla);meta.sub(spalla);
+    const da=presaV.length(),fino=meta.length();qd.setFromUnitVectors(presaV.normalize(),d.copy(meta).normalize());
+    meta.copy(presaV).applyQuaternion(qa.copy(UNO).slerp(qd,peso)).multiplyScalar(da+(fino-da)*peso).add(spalla);presa.getWorldPosition(presaV);
+    if(corpo){      // il corpo va con il braccio: si allunga verso la palla lontana e resta un passo indietro da quella vicina, a braccio disteso
+      brac.getWorldPosition(spalla);avam.getWorldPosition(gomito);mano.getWorldPosition(polso);
+      const portata=spalla.distanceTo(gomito)+gomito.distanceTo(polso)+presaV.distanceTo(polso);e.copy(meta).sub(spalla);
+      const largo=Math.hypot(e.x,e.z),passo=q=>Math.sqrt(Math.max(0,q*q*portata*portata-e.y*e.y));
+      const manca=largo>passo(.97)?Math.min(V.slancio,largo-passo(.97)):-tuffo*Math.min(V.indietro,Math.max(0,passo(V.braccio)-largo));
+      if(largo>1e-4){R.g.position.x+=e.x/largo*manca*peso;R.g.position.z+=e.z/largo*manca*peso;}
+      if(e.y>portata*.95)R.g.position.y+=Math.min(.12,e.y-portata*.95)*peso;
+      R.g.updateWorldMatrix(true,true);
+    }
+    // la mano segue l'avambraccio: il palmo si sposta con lei, pochi passi bastano per arrivare sul punto
+    for(let giro=0;giro<4;giro++){
+      presa.getWorldPosition(presaV);mano.getWorldPosition(polso);d.copy(meta).sub(presaV).add(polso);
+      giraBraccio(brac,avam,mano,miraV.copy(d),s.nodi[BRACCIO[x]].riposo,O['brac'+(lato===1?'S':'D')],peso);raddrizzaPolso(avam,mano,medio,V.polso);
+    }
+  }else raddrizzaPolso(avam,mano,medio,V.polso);
+}
+// Dita: unite e distese quando la mano rema, aperte e distese nella mano che va sulla palla (come nel video, da 28,6 s).
+const maniForma={chiusura:{D:{altre:0,indice:0,forma:'pugno'},S:{altre:0,indice:0,forma:'pugno'}},base:'rema',sistema:null};
+const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'avamS',hR:'manoD',hL:'manoS',kR:'gambaD',kL:'gambaS',fR:'piedeD',fL:'piedeS'};
+
+// J: le giunture disegnate (Jv), aggiornate dal modello. impegnato: ha la palla, passa o cambia; braccia: le alza su una finta (le
+// disegna il gioco, le gambe restano quelle del video).
+export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,tiene=false}={}){
+  const C=R.corpo,s=C?.portiereVideo;p.giroVista=0;if(!s||!p.isGK)return false;
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){azzera(s);s.chi=chi;s.scheda=p.scheda;}
+  const V=PORTIERE_VIDEO,libero=!impegnato&&!p.excluded&&!p.uscendo&&(T.oriz||0)<.25&&Math.abs(p.x-ownGoalX(p.team))<V.attesa.vicino;
+  // Un portiere non dà le spalle al campo (Ale, 24/12): se la palla gli finisce dietro o di fianco il busto si ferma a «spalle» e gira la testa
+  // Anche quando raccoglie una palla caduta fra sé e la porta: gira il corpo intero, palla in mano compresa (p.giroVista per la palla disegnata).
+  R.g.getWorldQuaternion(qg);let vero=versoTesta(qg);const campo=p.team.dir>0?0:Math.PI,vicino_=Math.abs(p.x-ownGoalX(p.team))<V.attesa.vicino;
+  tiene=tiene&&vicino_&&!p.excluded&&!p.uscendo&&(T.oriz||0)<.25;
+  if(tiene&&s.gira===0)s.fronte=vero+angolo(s.fronte-vero)*(s.pronta?ease(s.peso):0);
+  s.gira=tiene?1:Math.max(0,s.gira-dt/V.raccoglie);
+  const bx=ball.x-p.x,bz=ball.z-p.z,lontana=Math.hypot(bx,bz);
+  // guarda la palla, da vicino (sopra la testa, addosso) tiene l'ultima direzione
+  if(!s.pronta||s.guarda===null||tiene)s.guarda=vero;else if(lontana>V.vede)s.guarda=Math.atan2(-bz,bx);
+  const storto=angolo(s.guarda-campo);
+  if(Math.abs(storto)<2.4)s.dalla=Math.sign(storto)||1;
+  const voluto=campo+(Math.abs(storto)<V.spalle?storto:V.spalle*(s.dalla||1)),manca=angolo(voluto-s.fronte);
+  s.fronte=s.pronta||s.gira>0?s.fronte+clamp(manca*(1-Math.exp(-dt*14)),-V.volta*dt,V.volta*dt):voluto;
+  if(s.gira>0){
+    p.giroVista=angolo(s.fronte-vero)*ease(s.gira);R.g.rotateOnWorldAxis(SU,p.giroVista);R.g.updateWorldMatrix(true,true);
+    R.g.getWorldQuaternion(qg);vero=versoTesta(qg);
+  }
+  const letto=avanza(s,p,dt,libero,braccia),peso=ease(s.peso)*(1-ease((T.oriz||0)/.4));
+  if(peso<1e-4){s.pronta=false;s.mani.D=s.mani.S=0;return false;}
+  const scivola=ease(s.scivola),tuffo=ease(s.tuffo),alto=peso*(1-ease(s.centro)*(1-tuffo)*(1-ease((Math.abs(storto)-V.spalle)/.5))),parata=ease(s.parata);
+  const [quota,largo,lungo]=componi(s,p,dt,angolo(s.guarda-s.fronte)),torce=s.fronte-vero,fianco=largo*Math.cos(torce)-lungo*Math.sin(torce),avanti=lungo*Math.cos(torce)+largo*Math.sin(torce);
+  if(tuffo>0&&p.tentativoPortiere?.attiva){R.g.position.x+=(p.x-R.g.position.x)*tuffo;R.g.position.z+=(p.z-R.g.position.z)*tuffo;R.g.updateWorldMatrix(true,true);}
+  R.g.getWorldQuaternion(qg).multiply(qf.setFromAxisAngle(SU,torce));
+  for(const n of s.nodi){
+    const w=n.gamba?peso:alto;if(w<=0)continue;
+    qa.copy(s.uscita[n.index]).multiply(n.riposo).premultiply(qg);
+    n.osso.parent.getWorldQuaternion(qp).invert();qa.premultiply(qp).normalize();n.osso.quaternion.slerp(qa,w);
+  }
+  // spalle: nell'attesa e nella scivolata alla quota del video, nella parata dove le mette il gioco; il bacino sale al massimo come nel video
+  const O=C.ossa,pv=O.bacino.position,vx=(J.sL[0]+J.sR[0])/2,vy=(J.sL[1]+J.sR[1])/2,vz=(J.sL[2]+J.sR[2])/2,k=alto*(1-parata);
+  pv.set(0,0,0);O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);C.radice.worldToLocal(a);
+  pv.set(-(vz+(fianco-vz)*k)/C.scala-a.x,(vy+(quota-vy)*k)/C.scala-a.y,(vx+(avanti-vx)*k)/C.scala-a.z);
+  // la testa resta ferma mentre le gambe pedalano: è il corpo che si muove sotto
+  const calma=k*(1-scivola)*V.testa.ferma;
+  O.testa.getWorldPosition(a);R.g.worldToLocal(a);
+  if(!s.postoPronto||calma<.02){s.testaPosto.copy(a);s.postoPronto=true;}else s.testaPosto.lerp(a,1-Math.exp(-dt*V.testa.segue));
+  if(calma>.02){a.sub(s.testaPosto).multiplyScalar(-calma/C.scala);pv.x-=a.z;pv.y+=a.y;pv.z+=a.x;}
+  const limite=V.bacinoAttesa+(V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola)*peso;
+  O.bacino.getWorldPosition(a);if(a.y>limite){a.y=limite;O.bacino.parent.worldToLocal(a);pv.copy(a);}
+  // mani della parata sul volume che ferma la palla; finita la parata il braccio torna da dove si trova
+  const t=T.parataSagoma&&p.tentativoPortiere?.attiva&&p.tentativoPortiere===T.parataSagoma?T.parataSagoma:null,cambia=!!t&&!t.dueMani&&s.sceltaMano===t&&s.mano===-t.latoMano,attiva=t?(cambia?s.mano:t.latoMano)||1:s.versoTuffo||1,aperta=t&&(t.fine===undefined||game.time-t.fine<V.tocco);
+  const pronto=aperta&&letto&&Number.isFinite(t.reazione)?V.anticipo*ease((t.tempoVolo-t.voloInizio)/Math.max(.05,t.reazione)):0,q=aperta?Math.max(pronto,ease((t.progresso||0)/.9)):0;
+  for(const lato of [attiva,-attiva]){
+    const x=lato===1?'D':'S';let voluto=0;
+    if(t){const vicino=cambia&&lato!==attiva?0:bersaglioMano(T,cambia?-lato:lato)*(aperta?1:0);voluto=cambia&&lato!==attiva?0:Math.max(1-alto,vicino,letto&&(lato===attiva||t.dueMani)?q:0);if(voluto>0)dalCorpo(R,s,s.prese[x].copy(meta),-1);}
+    s.mani[x]=Math.max(voluto,s.mani[x]-dt/V.mani);
+    meta.copy(s.prese[x]);davantiAlPetto(meta,lato,V,1-ease(s.centro)*(1-tuffo));dalCorpo(R,s,meta,1);allungaBraccio(R,C,s,lato,ease(s.mani[x])*(t?1:peso),lato===attiva&&!t?.dueMani?tuffo:0,lato===attiva);
+  }
+  for(const [coscia,gamba,piede,punta] of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS]]){
+    piede.getWorldQuaternion(qi);
+    const c1=abbassa(coscia,gamba,V.ginocchio),c2=abbassa(gamba,piede,V.piede);if(c1||c2)mondo(piede,qi);
+    punta.quaternion.slerp(punta===O.puntaD?C.riposo.puntaD:C.riposo.puntaS,peso);
+  }
+  // mani
+  maniForma.sistema=s.sistema;
+  for(const n of s.dita){
+    const aperta=tuffo*(s.versoTuffo===(n.dito.lato==='D'?1:-1)?ease((s.faseTuffo-9)/3):0);
+    maniForma.base='rema';formaDito(maniForma,n,qa);
+    if(aperta>0){maniForma.base='aperta';qa.slerp(formaDito(maniForma,n,qb),aperta);}
+    n.osso.quaternion.slerp(qa,alto);
+  }
+  R.g.updateWorldMatrix(true,true);
+  for(const [key,osso]of Object.entries(visuali)){O[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
+  C.schiena.at(-1).getWorldPosition(a);R.g.worldToLocal(a);J.chest[0]=a.x;J.chest[1]=a.y;J.chest[2]=a.z;
+  return true;
+}

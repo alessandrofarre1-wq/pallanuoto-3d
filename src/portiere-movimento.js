@@ -12,11 +12,12 @@ const avvicina=(v,meta,passo)=>v+Math.max(-passo,Math.min(passo,meta-v));
 // Vero se il movimento è stato fatto qui; falso se il portiere è lontano dai pali e torna a nuoto.
 export function muoviPortiere(p,tg,dt){
   const linea=ownGoalX(p.team),dentro=(x,z)=>Math.abs(x-linea)<F.porta&&Math.abs(z)<F.lato;
-  if(!dentro(p.x,p.z)||!dentro(tg.x,tg.z)||setteControSei(p.team)||ball.holder===p)return false;
+  if(!dentro(p.x,p.z)||!dentro(tg.x,tg.z)||setteControSei(p.team)||ball.holder===p){p.stradaX=p.stradaZ=0;return false;}
   const fresco=.75+.25*p.stamina,tuffo=!!tg.tuffo;
   const massima=(tuffo?F.tuffo[0]+F.tuffo[1]*rif01(p):1.1+1.3*pos01(p))*fresco;
   // Nel tuffo la spinta è tutta di lato: la profondità resta quella dell'uscita già presa, salvo un passo avanti o la palombella.
   const dx=tg.x-p.x,dz=tg.z-p.z,d=Math.hypot(dx,dz);
+  p.stradaX=dx;p.stradaZ=dz;      // quanto gli resta da fare: serve solo al disegno (grafica/portiere-video.js)
   // Appena la palla parte si pianta sulle gambe: lo spostamento che stava facendo non lo porta via dal tiro.
   const svelto=tuffo||tg.tiro,spinta=svelto?F.spintaTuffo:F.spinta,frena=svelto?F.frenaTuffo:F.frena;
   const v=d>.004?Math.min(massima,Math.sqrt(2*frena*d)):0;

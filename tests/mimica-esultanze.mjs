@@ -139,8 +139,10 @@ const controllaParata=(confermata)=>{
   if(confermata){
     reazioneAllaParata('parata','Parata!',{p:portiere,extra:{esitoConfermato:true}});
     visoGiocatore(portiere,1/60);visoGiocatore(tiratore,1/60);
-    assert.equal(portiere.mesh.corpo.viso.attuale,'euphoria');
+    assert.equal(portiere.mesh.corpo.viso.attuale,'focus');      // v1.85: il portiere non sorride dopo una parata, resta concentrato
     assert.equal(tiratore.mesh.corpo.viso.attuale,'disappointed');
+    for(let i=0;i<60*3;i++)visoGiocatore(tiratore,1/60);      // nella serie dei rigori game.time è fermo: l'espressione finisce lo stesso
+    assert.notEqual(tiratore.mesh.corpo.viso.attuale,'disappointed');
   }else{
     Object.assign(ball,{inRete:true,state:'dead'});Object.assign(game,{state:'stop',timer:1.6});
     visoGiocatore(portiere,1/60);visoGiocatore(tiratore,1/60);
