@@ -1,0 +1,88 @@
+// v1.85, portiere copiato dai video di Ale: nel gioco vero, nel browser, il corpo disegnato è quello letto nel video (gambe e busto entro
+// pochi gradi), il petto resta verso il campo, la testa resta dritta, i polsi non si spezzano, ginocchia e piedi restano sott'acqua, la mano arriva sulla palla, niente
+// scatti fra un movimento e l'altro, ai due lati della porta. Solo disegno: la partita non cambia. Uso: npm run portiere-video
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+import dati from '../src/grafica/dati/portiere-video.js';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi=x=>x*180/Math.PI;
+
+// --- Dati: ossa, quaternioni e giro dell'attesa che si chiude
+const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
+const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['attesa','scivolata','tuffo']);
+assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
+for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
+for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);assert.equal(dati.ossa[0],'pelvis');}
+const giro=dati.clips[0];let passo=0,chiusura=0;
+for(let k=0;k<n;k++){for(let f=1;f<giro.frames;f++)passo=Math.max(passo,fra((giro.offset+f)*n*4+k*4,(giro.offset+f-1)*n*4+k*4));chiusura=Math.max(chiusura,fra(giro.offset*n*4+k*4,(giro.offset+giro.frames-1)*n*4+k*4));}
+assert.ok(chiusura<=passo*1.1,`il giro dell'attesa si chiude: ${chiusura.toFixed(0)}° contro ${passo.toFixed(0)}°`);
+
+const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errori=[];
+try{
+  const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(240000);page.on('pageerror',e=>errori.push(e.message));
+  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+    window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
+  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
+  const r=await page.evaluate(async()=>{ const H=window.__pallanuoto,St=await import('/src/stato.js'),Tiri=await import('/src/tiri.js'),THREE=await import('/node_modules/.vite/deps/three.js').catch(()=>null)||{},{default:D}=await import('/src/grafica/dati/portiere-video.js');
+    H.renderer.render=()=>{};H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();H.game.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;for(let i=0;i<240;i++)window.__passo();
+    const A=H.teams[0],B=H.ball,R=H.regole,g=H.game,d=A.dir,gx=12.5*d,k=H.teams[1].players[0],K=()=>k.mesh.corpo,V=k.mesh.g.position.clone().constructor,q=k.mesh.g.quaternion.clone().constructor;
+    const bytes=Uint8Array.from(atob(D.packed),c=>c.charCodeAt(0)),I=new Int16Array(bytes.buffer),N=D.ossa.length,altro=D.ossa.map(n=>D.ossa.indexOf(n.replace(/_l$|_r$/,x=>x==='_l'?'_r':'_l')));
+    const clip=Object.fromEntries(D.clips.map(c=>[c.nome,c]));
+    const leggi=(nome,f,osso,specchio)=>{const c=clip[nome],s=specchio?altro[osso]:osso,i=Math.floor(f),l=h=>{const o=((c.offset+Math.min(h,c.frames-1))*N+s)*4;return new q(I[o],I[o+1],I[o+2],I[o+3]).normalize();},x=l(i).slerp(l(i+1),f-i);return specchio?new q(-x.x,-x.y,x.z,x.w):x;};
+    const v=new V(),w=new V(),u=new V(),qa=new q(),qb=new q(),gambe=['thigh_l','calf_l','thigh_r','calf_r'],busto=['pelvis','spine_01','spine_02','spine_03'];
+    const caso=(tipo,verso)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;for(const t of H.teams)t.contro=null;
+      for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null});
+      const c=A.players[4],e=A.players[5],esito={tipo,verso,testa:0,polso:0,ginocchio:-9,piede:-9,salto:0,saltoMano:0,petto:1,quando:'',schiena:1,oscilla:[9,-9],posa:{gambe:[],busto:[]},contatto:null,modi:{}};let prima=null;
+      const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
+      k.x=gx-d*.7;k.z=0;const lato=tipo==='scivola'?-5.4*verso:verso>0?0:-.66;      // la palla parte dalla mano destra: spostato, i due lati sono uguali
+      Object.assign(c,{x:gx-d*5.2,z:lato,fx:d,fz:0});Object.assign(e,{x:gx-d*5.2,z:5.4*verso,fx:d,fz:0});R.giveBall(c);
+      for(let f=0;f<=(tipo==='scivola'?170:150);f++){ via();g.shot=25;if(g.state!=='play'&&f<90)g.state='play';c.vx=c.vz=e.vx=e.vz=0;c.decideT=e.decideT=9;Object.assign(c,{x:gx-d*5.2,z:lato});Object.assign(e,{x:gx-d*5.2,z:5.4*verso});
+        if(tipo==='scivola'&&f===60)R.giveBall(e);
+        if(tipo!=='scivola'&&f===72){k.z=k.vz=0;Tiri.launch(c,gx,tipo==='alto'?.72:.2,1.2*verso,.5,'shot',0);Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:1.2*verso,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+        window.__passo();H.replay.interrompiReplay();if(f<50)continue;
+        const C=K(),s=C.portiereVideo,O=C.ossa,G=k.mesh.g,pos=o=>o.getWorldPosition(new V());G.updateWorldMatrix(true,true);if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;
+        // testa dritta: quanto il suo asse si scosta dalla verticale
+        const nodo=n=>s.nodi[D.ossa.indexOf(n)],ruota=n=>{const x=nodo(n);G.getWorldQuaternion(qb).invert();return x.osso.getWorldQuaternion(new q()).premultiply(qb).multiply(qa.copy(x.riposo).invert());};
+        if(s.centro===0){const t=ruota('head');v.set(0,1,0).applyQuaternion(t);esito.testa=Math.max(esito.testa,Math.acos(Math.min(1,v.y))*180/Math.PI);}
+        for(const x of ['D','S']){const a=pos(O['avam'+x]),m=pos(O['mano'+x]),z=pos(s.nocche[x==='D'?0:1]);esito.polso=Math.max(esito.polso,z.sub(m).angleTo(m.clone().sub(a))*180/Math.PI);esito.ginocchio=Math.max(esito.ginocchio,pos(O['gamba'+x]).y);esito.piede=Math.max(esito.piede,pos(O['piede'+x]).y);}
+        // mai le spalle al campo, nemmeno quando la palla parata gli finisce dietro; mai una mano dietro la schiena
+        if(s.centro===0){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert());v.set(1,0,0).applyQuaternion(t);const verso=v.x*k.team.dir/Math.hypot(v.x,v.z);if(verso<esito.petto){esito.petto=verso;esito.quando=f+' '+s.modo;}
+          t.invert();for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
+        // identità con il video quando nessun raccordo è in corso
+        if(s.raccordo===0&&s.modo!=='attesa'){const spec=(s.modo==='tuffo'?s.versoTuffo:s.versoScivola)>0,giro=s.modo==='tuffo'?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
+          for(const [nome,lista] of [['gambe',gambe],['busto',busto]])for(const o of lista){const f0=s.modo==='tuffo'?nome==='gambe'||o==='pelvis'?s.faseGambe:s.faseTuffo:s.faseScivola,vero=leggi(s.modo,f0,D.ossa.indexOf(o),spec).premultiply(su);let mio=ruota(o);
+            mio=mio.premultiply(new q().setFromAxisAngle(new V(0,1,0),mioFronte(G)-(s.modo==='tuffo'?s.fronteTuffo:s.fronte)));esito.posa[nome].push(mio.angleTo(vero)*180/Math.PI);}}
+        const ora={};for(const o of ['piedeD','piedeS','gambaD','gambaS','testa','bacino','manoD','manoS'])ora[o]=G.worldToLocal(pos(O[o]));
+        if(prima)for(const o in ora){const L=ora[o].distanceTo(prima[o]);if(o.startsWith('mano'))esito.saltoMano=Math.max(esito.saltoMano,L);else esito.salto=Math.max(esito.salto,L);}
+        if(s.modo==='attesa'&&s.raccordo===0&&s.parata===0&&tipo!=='scivola'){const y=pos(O.testa).y;esito.oscilla=[Math.min(esito.oscilla[0],y),Math.max(esito.oscilla[1],y)];}
+        prima=ora;const T=k.tentativoPortiere;if(!esito.contatto&&B.contattoPortiere?.punto&&T){u.fromArray(Array.isArray(B.contattoPortiere.punto)?B.contattoPortiere.punto:[B.contattoPortiere.punto.x,B.contattoPortiere.punto.y,B.contattoPortiere.punto.z]);const x=T.latoMano===1?'D':'S';esito.contatto={mano:x,parte:B.contattoPortiere.parte,modo:s.modo,gesto:T.gesto,centro:+s.centro.toFixed(2),cm:100*Math.min(...(T.dueMani?['D','S']:[x]).map(l=>C.prese[l].getWorldPosition(w).distanceTo(u)))};}
+      }
+      for(const nome of ['gambe','busto']){const l=esito.posa[nome];esito.posa[nome]=l.length?{n:l.length,medio:l.reduce((a,b)=>a+b,0)/l.length,massimo:Math.max(...l)}:null;}
+      return esito; };
+    const mioFronte=G=>{G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);return Math.atan2(-v.z,v.x);};
+    const out=[];for(const verso of [1,-1])for(const tipo of ['alto','basso','scivola']){
+      // il portiere può leggere male il tiro e restare al centro: si tira finché si tuffa
+      let c;for(let i=0;i<8;i++){c=caso(tipo,verso);if(c.modi[tipo==='scivola'?'scivolata':'tuffo']>20&&(tipo==='scivola'||c.contatto?.modo==='tuffo'&&c.contatto.parte==='mano'))break;}out.push(c);}return out; });
+  for(const c of r)console.log(JSON.stringify(c,(k,v)=>typeof v==='number'?+v.toFixed(2):v));
+  for(const c of r){ const chi=`${c.tipo} ${c.verso>0?'a destra':'a sinistra'}`;
+    assert.ok(c.modi[c.tipo==='scivola'?'scivolata':'tuffo']>8,chi+': il movimento del video si vede');
+    assert.ok(c.testa<2,`${chi}: testa dritta (${c.testa.toFixed(1)}°)`);
+    // nella scivolata del video il petto arriva a 80 gradi dal campo (0,17), nel tuffo a 75: mai oltre 84, nemmeno nei raccordi
+    assert.ok(c.petto>.1,`${chi}: il petto resta verso il campo (${c.petto.toFixed(2)}, fotogramma ${c.quando})`);
+    assert.ok(c.schiena>-.12,`${chi}: nessuna mano dietro la schiena (${(c.schiena*100).toFixed(0)} cm)`);
+    assert.ok(c.polso<31,`${chi}: polso naturale (${c.polso.toFixed(0)}°)`);
+    assert.ok(c.ginocchio<-.05&&c.piede<-.05,`${chi}: gambe sott'acqua (${c.ginocchio.toFixed(2)}, ${c.piede.toFixed(2)})`);
+    assert.ok(c.posa.gambe.n>20&&c.posa.gambe.medio<3&&c.posa.busto.medio<3,`${chi}: gambe e busto come nel video`);
+    assert.ok(c.salto<.33,`${chi}: nessuno scatto (${(c.salto*100).toFixed(0)} cm in un fotogramma)`);
+    if(c.tipo!=='scivola'){ // il palmo sta nel volume che ferma la palla (raggio 11 cm), e la palla può averlo toccato fra due fotogrammi
+      assert.ok(c.contatto&&c.contatto.cm<16,`${chi}: la mano arriva sulla palla`);assert.ok(c.oscilla[1]-c.oscilla[0]<.06,`${chi}: in attesa la testa sta ferma`); }
+  }
+  assert.deepEqual(errori,[]);
+  console.log('PASS portiere dal video: attesa, scivolata e tuffo ai due lati');
+}finally{ await browser.close();await server.close(); }
+process.exit(0);

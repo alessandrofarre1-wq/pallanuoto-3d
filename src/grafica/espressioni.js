@@ -63,8 +63,8 @@ export function aggiornaViso(V, nome, intensita, dt) {
 }
 
 // MOMENTI: espressioni a tempo, avviate da cambiamenti di stato che il gioco ha già (nessuna regola nuova)
-const momento = new WeakMap();      // giocatore → { nome, k, fino }
-const segna = (p, nome, k, durata, gol=false) => { if (p) momento.set(p, { nome, k, fino: game.time + durata, gol }); };
+const momento = new WeakMap();      // giocatore → { nome, k, fino, resta }; resta: secondi disegnati, perché nella serie dei rigori game.time è fermo
+const segna = (p, nome, k, durata, gol=false) => { if (p) momento.set(p, { nome, k, fino: game.time + durata, resta: durata * 1.3, gol }); };
 const fermoDelGol = () => game.state==='stop' && ball.inRete && !ball.holder;
 let golPrima = false; const esclusoPrima = new WeakMap();
 
@@ -73,7 +73,7 @@ let golPrima = false; const esclusoPrima = new WeakMap();
 export function reazioneAllaParata(tipo, testo, evento) {
   if (tipo!=='parata' || !evento?.extra?.esitoConfermato || !evento.p?.isGK) return;
   const portiere=evento.p, tiratore=ball.shooter;
-  segna(portiere,'euphoria',.8,1.6);
+  segna(portiere,'focus',1,1.6);      // resta concentrato (Ale, 24/12: «non ho capito perché il portiere sorride»); la gioia è nell'esultanza vera
   if (tiratore && tiratore.team!==portiere.team) segna(tiratore,'disappointed',.9,1.8);
 }
 function osserva(p) {
@@ -96,7 +96,7 @@ function osserva(p) {
 // quale espressione adesso: prima i momenti, poi gli stati continui
 //  - sforzo: gesto di tiro o passaggio in corso (p.act), tiro in carica (p.charging), lotta al centro (fight), sprint (p.sprinting)
 //  - occhiolino: chi ha appena fatto una finta riuscita (p.fakeUntil)
-//  - concentrazione (determinato): chi ha la palla, e il portiere quando la palla è a meno di 8 m dalla sua porta
+//  - concentrazione (determinato): chi ha la palla, e il portiere quando la palla è a meno di 8 m dalla sua porta, quando para e nei rigori
 //  - dopo il gol, finché la partita non riprende: esultanza lieve per chi ha segnato, delusione per gli altri
 export function espressioneDi(p) {
   if (!p || !p.team) return [null, 0];
@@ -109,7 +109,8 @@ export function espressioneDi(p) {
     }
     momento.delete(p);
   }
-  else if (m && game.time < m.fino) return [m.nome, m.k];
+  else if (m && game.time < m.fino && m.resta > 0) return [m.nome, m.k];
+  if (p.isGK && (game.penalty || p.tentativoPortiere?.attiva)) return ['focus', 1];      // in porta mai denti in vista: sembrano un sorriso
   if (game.state !== 'play') return [null, 0];
   if (p.fakeUntil > game.time) return ['wink', 1];      // finta riuscita (regole.js): occhiolino
   if ((p.act && !p.act.done) || p.charging) return ['effort', 1];
@@ -124,6 +125,7 @@ export function espressioneDi(p) {
 export function visoGiocatore(p, dt) {
   const V = p.mesh && p.mesh.corpo && p.mesh.corpo.viso; if (!V) return;
   osserva(p);
+  const m=momento.get(p); if (m) m.resta-=dt;
   const es=p.mesh.corpo.esultanzaRegistrata;
   if (es?.attivo && (es.parata || !ball.holder && game.state==='stop') && !p.excluded && !p.uscendo) {
     const clip=NOMI_CLIP_ESULTANZA[es.clip];
