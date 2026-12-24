@@ -33,7 +33,9 @@ export function leggiGesto(punti,scala=1){
 // ---- dito, uno solo ----
 let dito=null, pronto=null, levetta=null;
 const lato=()=>Math.min(innerWidth,innerHeight)/390;
-const inMira=()=>game.arcade?.fase==='mira'&&!(game.arcade.ruolo==='parata'&&game.arcade.tuffoT!=null)&&!game.arcade.s.act?game.arcade.ruolo:null;
+// chi para può partire anche a braccio già lanciato o con la palla in volo: tardi, ma il portiere si muove
+const inMira=()=>{ const A=game.arcade; if(!A||game.state!=='play') return null;
+  return A.ruolo==='parata'?A.tuffoT==null?'parata':null:A.fase==='mira'&&!A.s.act?'tiro':null; };
 function concludi(g){ if(!g) return; const p=puntoDaGesto(g.destra,g.alto,g.forza); pronto={ x:p.x, y:p.y, errore:g.errore, durata:g.durata||0 }; }
 export function appoggiaDito(id,x,y,t){ const ruolo=inMira(); if(!ruolo||dito) return false; dito={ id, ruolo, punti:[{x,y,t}], mosso:t, partito:null }; mostra(); return true; }
 export function muoviDito(id,x,y,t){

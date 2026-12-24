@@ -713,9 +713,9 @@ export const RIGORE_ARCADE={ anello:0.8, minimo:0.1, precisione:1, stanchezza:0.
   reazione:[0.05,0.08],
   tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
   // v1.80: quanto prima del tiro il braccio del computer dice dove va, da Riflessi bassi ad alti (s): spalle, gomito e mano. Misura con chi
-  // reagisce come una persona (0,3-0,5 s, lato sbagliato 15 volte su 100), 240 rigori a prova: [0,40, 0,52] ne para il 13%, [0,48, 0,58] il
-  // 29%, [0,50, 0,62] il 40%, [0,56, 0,64] il 51%; a indovinare circa il 25%, nella realtà non ne entrano 20-23 su 100
-  leggi:[0.5,0.62],
+  // reagisce come una persona (0,3-0,5 s, lato sbagliato 15 volte su 100), 60 rigori per ogni valore: con Riflessi 60, 75, 85 e 95 ne para il
+  // 35, 37, 48 e 55%; con [0,50, 0,62] il 48-57% per tutti; a indovinare circa il 25%, nella realtà non ne entrano 20-23 su 100
+  leggi:[0.42,0.55],
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
 // GESTO DEL RIGORE (v1.80, gesto-rigore.js): il movimento del dito al posto del punto bianco. Pixel riferiti a uno schermo alto 390, tempi in
 // millisecondi veri. minimo = sotto non è un gesto; pieno = lunghezza che arriva nell'angolo; svelto = pixel al secondo di un lancio preciso;

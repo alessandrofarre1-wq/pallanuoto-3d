@@ -28,7 +28,7 @@ try{
     window.__rigore=(sq,dir=1)=>{ const t=H.teams[sq],g=H.game;window.__dito('touchend',0,0);H.replay?.interrompiReplay?.();H.cronaca.svuota();H.teams[0].dir=dir;H.teams[1].dir=-dir;g.autoplay=false;
       Object.assign(g,{state:'play',after:null,penalty:null,rigoriFinali:null,rimessaLaterale:null,menuTempi:null,clock:300,shot:28});
       for(const q of H.allPlayers)Object.assign(q,{act:null,excluded:false,charging:false,chargeT:0,freeThrow:false,stamina:1});
-      window.__passi(1);if(g.arcade)throw new Error('rigore di prima ancora aperto');g.state='play';
+      for(let i=0;i<150&&(i<1||g.arcade);i++)window.__passi(1);if(g.arcade)throw new Error('rigore di prima ancora aperto');H.replay?.interrompiReplay?.();g.after=null;g.state='play';
       H.regole.setupPenalty(t,t.players[4]);g.state='play';g.timer=0;g.after=null;window.__passi(2);return g.arcade; };
     window.__dito=(tipo,x,y)=>{ const t=new Touch({identifier:7,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(tipo,{bubbles:true,cancelable:true,changedTouches:[t],touches:tipo==='touchend'?[]:[t]})); };
     // lancio del dito: gradi (0 = destra, 90 = in su), pixel, fotogrammi, curva in pixel
@@ -73,6 +73,8 @@ try{
       out['centro '+dir]=tuffo(dir,()=>{window.__dito('touchstart',400,200);window.__passi(4);window.__dito('touchend',400,200);}); }
     // parte senza aspettare che il dito si alzi
     { const A=window.__rigore(1);A.tiratore.attesa=3;window.__passi(20);window.__dito('touchstart',500,200);window.__lancia(500,200,170,70,4,0,false);window.__passi(1);out.subito=A.tuffoT!=null;window.__dito('touchend',430,190);window.__passi(1); }
+    // anche a braccio già lanciato e con la palla in volo il portiere si muove dalla parte del dito
+    out.tardi=[0,1].map(volo=>{ const A=window.__rigore(1);let n=0;while(!(volo?H.ball.state==='flight':A.s.act)&&n++<400)window.__passi(1);window.__dito('touchstart',500,200);window.__lancia(500,200,8,90,4);return A.tuffoPunto?+(A.tuffoPunto.z*A.s.team.dir).toFixed(2):null; });
     const pad=(x,y)=>({index:0,mapping:'standard',axes:[0,0,x,y],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});
     window.__pad=pad(0,0);out.padTuffo=tuffo(1,()=>{window.__pad=pad(.9,-.3);window.__passi(1);});window.__pad=pad(0,0);
     { const A=window.__rigore(0);window.__passi(10);window.__pad=pad(0,.95);window.__passi(54);const pronto=H.arcade.stato().pronto;window.__pad=pad(-.8,-.6);window.__passi(2);out.padTiro={pronto,x:+(A.rilascio?.mira.z*A.s.team.dir).toFixed(2),y:+A.rilascio?.mira.y.toFixed(2)};window.__pad=null; }
@@ -81,6 +83,7 @@ try{
     H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));return out; });
   for(const dir of [1,-1]){ const a=porta['alto sinistra '+dir],b=porta['basso destra '+dir],c=porta['centro '+dir];
     assert.ok(a&&a.x<-.7&&a.y>.55,'tuffo alto a sinistra '+JSON.stringify(porta));assert.ok(b&&b.x>.7&&b.y<.35,'tuffo basso a destra '+JSON.stringify(porta));assert.ok(c&&Math.abs(c.x)<.05&&c.due,'un tocco resta al centro con due mani '+JSON.stringify(porta)); }
+  assert.ok(porta.tardi.every(x=>x>.6),'il tuffo in ritardo parte comunque '+JSON.stringify(porta.tardi));
   assert.ok(porta.subito,'il portiere parte mentre il dito si muove');assert.ok(porta.padTuffo?.x>.7&&porta.padTiro.pronto&&porta.padTiro.x<-.9&&porta.padTiro.y>.4,'levetta destra '+JSON.stringify(porta));
   assert.ok(porta.frecce.x>.9&&porta.frecce.y<.32,'freccia tenuta al rilascio '+JSON.stringify(porta.frecce));
   // ---- D. il braccio dice dove tira ----
@@ -89,7 +92,7 @@ try{
       let n=0;while(!(s.charging&&A.tenuto>=P.durata-prima-1e-9)&&n++<400)window.__passi(1);
       s.mesh.g.updateWorldMatrix(true,true);const v=s.ballVistaW,r={x:(v[2]-s.z)*s.team.dir,y:v[1],k:A.vista.k,fisica:(s.J[mano==='S'?'hL':'hR']).map((q,i)=>q-(i===1?s.J.hip[1]:0))};gk.s=vecchi;s.mano=m0;H.game.penalty=null;window.__passi(2);return r; };
     for(const dir of [1,-1])for(const mano of ['D','S']){ const g=(z,y,p=.04,rif=80,spento)=>gioca(dir,mano,rif,z,y,p,spento),bs=g(-1.1,.2),as=g(-1.1,.7),bd=g(1.1,.2),ad=g(1.1,.7),no=g(1.1,.7,.04,80,true);
-      out.push({dir,mano,lato:+Math.min(bd.x-bs.x,ad.x-as.x).toFixed(3),alto:+Math.min(bs.y-as.y,bd.y-ad.y).toFixed(3),presto:+gioca(dir,mano,95,1.1,.2,.42).k.toFixed(2),lenti:+gioca(dir,mano,45,1.1,.2,.42).k.toFixed(2),nulla:+gioca(dir,mano,95,1.1,.2,.75).k.toFixed(2),
+      out.push({dir,mano,lato:+Math.min(bd.x-bs.x,ad.x-as.x).toFixed(3),alto:+Math.min(bs.y-as.y,bd.y-ad.y).toFixed(3),presto:+gioca(dir,mano,95,1.1,.2,.35).k.toFixed(2),lenti:+gioca(dir,mano,45,1.1,.2,.35).k.toFixed(2),nulla:+gioca(dir,mano,95,1.1,.2,.75).k.toFixed(2),
         scarto:Math.max(...no.fisica.map((v,i)=>Math.abs(v-ad.fisica[i])))}); }
     return out; });
   for(const b of braccio){ const n=JSON.stringify(b);assert.ok(b.lato>.12,'la palla si sposta dalla parte del tiro · '+n);assert.ok(b.alto>.06,'mano bassa per il tiro alto · '+n);

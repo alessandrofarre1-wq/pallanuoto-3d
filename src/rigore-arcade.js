@@ -157,7 +157,7 @@ export function tempoRigoreFinale(s,tempo){
 export function aggiornaArcade(dt,{scaduto='tira'}={}){
   const A=game.arcade, s=A?.s;
   if(!A||A.fase!=='mira'||ball.holder!==s) return null;
-  if(!(A.ruolo==='parata'&&A.tuffoT!=null)&&!s.act) scegliAngolo(A);      // dopo il tuffo o il tiro l'angolo non cambia più
+  if(A.ruolo==='parata'?A.tuffoT==null:!s.act) scegliAngolo(A);      // dopo il proprio tuffo o il proprio tiro l'angolo non cambia più
   if(A.ruolo==='tiro'){
     setCtrl(s);
     if(!s.act){
