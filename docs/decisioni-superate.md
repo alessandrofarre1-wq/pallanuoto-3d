@@ -4,7 +4,7 @@ Contro la zona a M il computer girava la palla fuori e tirava da 6 metri; per il
 
 Nella schermata delle squadre ogni giocatore era una carta con posizione, nome, ruolo, finta, tornei e tre statistiche, e la valutazione finiva sopra il testo. Ora si vedono numero, nome e valutazione; il resto si legge toccando. Tolte le frasi di istruzione e il contorno oro dei «campioni», che si confondeva con la scelta. Nei Cambi «Cambia gli stanchi» è diventato «Cambi consigliati» (Ale: «non vuol dire nulla»).
 
-Prove aggiornate: `schemi-tappe` (bordo oro di V e W), `allenamento` (17 sfide, 51 stelle), `finte-mano` (la finta si legge toccando il giocatore), `cambi` (si contano le parole, non i numeri), `regole-menu` (una sfida in più: 240 parole).
+Prove aggiornate: `schemi-tappe` (bordo oro di V e W), `allenamento` (17 sfide, 51 stelle), `finte-mano` (la finta si legge toccando il giocatore), `cambi` (si contano le parole, non i numeri), `regole-menu` (una sfida in più: 240 parole); `telecronaca-integrazione` (la partita campione cambia a 16,6 s per lo smarcamento contro il pressing: 883 numeri estratti, prima 747).
 
 ## v1.82 — Tutti i passaggi arrivavano alla mano del compagno
 
