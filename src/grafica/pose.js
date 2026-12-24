@@ -575,11 +575,18 @@ function reazioneEsultanza(p) {
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 const MANO_SPALLA=.26;      // v1.87, unità del corpo: più piegato di così il braccio del modello si ribalta
+const PARATA_RIENTRO=0.35;      // secondi per tornare dalla posa della parata a quella del gioco (solo disegno)
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
   // Copie: i palmi smussati della posa originale non diventano stato della nuova animazione.
   T.nR=T.nR.slice(); T.nL=T.nL.slice();
+  // v1.88: finita la parata il corpo si distende nel nuoto poco alla volta. Prima, se il portiere era già ripartito, le gambe saltavano di un
+  // metro in un fotogramma: da corpo dritto (la posa della parata) a corpo disteso
+  { const r=p.rientroParata;
+    if(r&&!p.tentativoPortiere?.attiva){ r.w-=dt/PARATA_RIENTRO;
+      if(r.w<=0||r.num!==p.num||p.excluded||game.state==='countdown') p.rientroParata=null;
+      else { const u=ease(r.w); T.oriz=(T.oriz||0)*(1-u); for(const [key,q] of Object.entries(r.giunti)){ const v=V[key]; for(let i=0;i<3;i++)v[i]+=(q[i]-v[i])*u; } } } }
   const e=T.oriz||0, hold=ball.holder===p, lato=T.manoS?-1:1;
   gestoVista.protezioneDisegnata=0;      // v1.09: la rotazione della protezione davvero disegnata in questo fotogramma (gesto-vista.js)
   // PRESA_ACQUA: alla presa di una palla bassa davanti, la pesca parte dal punto della presa (sistema del giocatore, unità del corpo)
@@ -603,7 +610,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       const v=V[key],peso=hold?chiusura:1;
       for(let i=0;i<3;i++)v[i]+=(q[i]-v[i])*peso;
     }
-    orientaManiPortiere(T,parata);
+    orientaManiPortiere(T,parata); p.rientroParata={giunti:parata.giunti,w:hold?chiusura:1,num:p.num};
     const urto=ball.contattoPortiere;
     if(urto?.parte==='mano'&&game.time>=urto.t&&(hold||game.time-urto.t<.15))T.puntoPallaParata=urto.punto;
     else if(!parata.inAttesaLettura&&ball.state==='flight'&&parata.fine===undefined)T.puntoPallaParata=[ball.x,ball.y,ball.z];

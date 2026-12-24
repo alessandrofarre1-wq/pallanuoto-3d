@@ -37,7 +37,7 @@ try{
     const v=new V(),w=new V(),u=new V(),qa=new q(),qb=new q(),gambe=['thigh_l','calf_l','thigh_r','calf_r'],busto=['pelvis','spine_01','spine_02','spine_03'],davanti=['sopra','centro','petto'];
     const caso=(tipo,verso)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;for(const t of H.teams)t.contro=null;
       for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null});
-      const c=A.players[4],e=A.players[5],esito={tipo,verso,testa:0,polso:0,ginocchio:-9,piede:-9,salto:0,saltoMano:0,gomito:-1,croce:0,petto:1,quando:'',schiena:1,oscilla:[9,-9],posa:{gambe:[],busto:[]},contatto:null,modi:{}};let prima=null;
+      const c=A.players[4],e=A.players[5],esito={tipo,verso,testa:0,polso:0,ginocchio:-9,piede:-9,salto:0,saltoMano:0,gomito:-1,croce:0,petto:1,quando:'',schiena:1,oscilla:[9,-9],posa:{gambe:[],busto:[]},contatto:null,modi:{},giro:0,scatto:0};let prima=null,girava=null,dalPrima=null,nuota=-99;
       const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
       k.x=gx-d*.7;k.z=0;const lato=tipo==='scivola'?-5.4*verso:verso>0?0:-.66;      // la palla parte dalla mano destra: spostato, i due lati sono uguali
       Object.assign(c,{x:gx-d*5.2,z:lato,fx:d,fz:0});Object.assign(e,{x:gx-d*5.2,z:5.4*verso,fx:d,fz:0});R.giveBall(c);
@@ -47,8 +47,14 @@ try{
         // la palla cade fra lui e la porta: il gioco lo gira verso la porta, poi la raccoglie
         if(tipo==='dietro'&&f>=60&&f<=72){const a=(f-60)/12*Math.PI*verso;k.fx=k.team.dir*Math.cos(a);k.fz=Math.sin(a);if(f===72)R.giveBall(k);}
         window.__passo();H.replay.interrompiReplay();if(f<50)continue;
-        if(B.holder===k){const G=k.mesh.g;G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);esito.tiene=Math.min(esito.tiene??1,v.x*k.team.dir/Math.hypot(v.x,v.z));esito.presa=Math.max(esito.presa||0,f>95&&k.ballVistaW?Math.hypot(...K().prese[k.mano==='S'?'S':'D'].getWorldPosition(w).toArray().map((x,i)=>x-k.ballVistaW[i])):0);}
-        const C=K(),s=C.portiereVideo,O=C.ossa,G=k.mesh.g,pos=o=>o.getWorldPosition(new V());G.updateWorldMatrix(true,true);if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;
+        if((k.oriz||0)>=.25)nuota=f;      // arrivato a nuoto sulla palla fra lui e la porta: mezzo secondo per rimettersi verso il campo
+        if(B.holder===k&&f-nuota>30){const G=k.mesh.g;G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);esito.tiene=Math.min(esito.tiene??1,v.x*k.team.dir/Math.hypot(v.x,v.z));esito.presa=Math.max(esito.presa||0,f>95&&k.ballVistaW?Math.hypot(...K().prese[k.mano==='S'?'S':'D'].getWorldPosition(w).toArray().map((x,i)=>x-k.ballVistaW[i])):0);}
+        const C=K(),s=C.portiereVideo,O=C.ossa,G=k.mesh.g,pos=o=>o.getWorldPosition(new V());G.updateWorldMatrix(true,true);
+        // quanto girano le spalle in un fotogramma, anche quando riparte a nuoto verso la palla caduta dietro di lui
+        w.copy(pos(O.bracD)).sub(pos(O.bracS));if(Math.hypot(w.x,w.z)>.2){const r=Math.atan2(-w.z,w.x),g=girava===null?0:Math.abs(Math.atan2(Math.sin(r-girava),Math.cos(r-girava)))*180/Math.PI;girava=r;if(g>esito.giro){esito.giro=g;esito.quandoGiro=f+' '+s.modo+' '+s.peso.toFixed(2);}}else girava=null;
+        // e quanto si spostano testa e piedi rispetto al bacino: dalla parata al nuoto senza passare di colpo da corpo dritto a corpo disteso
+        const dal={};for(const o of ['testa','piedeD','piedeS']){dal[o]=pos(O[o]).sub(pos(O.bacino));const L=dalPrima?dal[o].distanceTo(dalPrima[o]):0;if(L>esito.scatto){esito.scatto=L;esito.quandoScatto=f+' '+s.modo+' '+o;}}dalPrima=dal;
+        if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;
         // testa dritta: quanto il suo asse si scosta dalla verticale
         const nodo=n=>s.nodi[D.ossa.indexOf(n)],ruota=n=>{const x=nodo(n);G.getWorldQuaternion(qb).invert();return x.osso.getWorldQuaternion(new q()).premultiply(qb).multiply(qa.copy(x.riposo).invert());};
         if(s.centro===0){const t=ruota('head');v.set(0,1,0).applyQuaternion(t);esito.testa=Math.max(esito.testa,Math.acos(Math.min(1,v.y))*180/Math.PI);}
@@ -82,6 +88,9 @@ try{
   for(const c of r){ const chi=`${c.tipo} ${c.verso>0?'a destra':'a sinistra'}`;
     // raccoglie la palla caduta alle sue spalle senza dare la schiena al campo
     if(c.tiene!==undefined)assert.ok(c.tiene>.4,`${chi}: con la palla in mano il corpo resta verso il campo (${c.tiene.toFixed(2)})`);
+    // v1.88: prima, ripartendo a nuoto, mezzo giro in due fotogrammi (82°) e le gambe da dritte a distese in uno (136 cm)
+    assert.ok(c.giro<28,`${chi}: il corpo gira con continuità (${c.giro.toFixed(0)}° in un fotogramma, ${c.quandoGiro})`);
+    assert.ok(c.scatto<.32,`${chi}: gambe e testa senza scatti (${(c.scatto*100).toFixed(0)} cm in un fotogramma, ${c.quandoScatto})`);
     if(c.tipo==='dietro'){assert.ok(c.tiene!==undefined&&c.presa<.35,`la palla resta in mano (${(c.presa*100).toFixed(0)} cm)`);continue;}
     if(c.tipo!=='petto')assert.ok(c.modi[{scivola:'scivolata',sopra:'alta',centro:'alta'}[c.tipo]||'tuffo']>8,chi+': il movimento del video si vede');
     assert.ok(c.testa<2,`${chi}: testa dritta (${c.testa.toFixed(1)}°)`);
