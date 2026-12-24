@@ -16,7 +16,7 @@ import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
-import { azzeraScelta, disegnaPanchina } from './panchinaVista.js';
+import { azzeraScelta, disegnaPanchina, riepilogoCambi } from './panchinaVista.js';
 import { apriRegistro } from './cronaca.js';
 import { kickoff, menuTempiAttivo } from './regole.js';
 import { azzeraGara } from './azzera-gara.js';
@@ -71,6 +71,7 @@ export function vai(v,senzaStoria){
   if(v==='squadre') disegnaSquadre();
   if(v==='squadre'||v==='torneo'||v==='impostazioni'){ aggiornaRiepilogoStrategia(); aggiornaRiepilogoUomo(); }
   if(v==='panchina') disegnaPanchina();
+  if(v==='pausa'||v==='intervallo') document.querySelectorAll('[data-cambi]').forEach(e=>{ e.textContent=riepilogoCambi(); e.classList.toggle('serve',/da cambiare$/.test(e.textContent)&&!/^Nessuno/.test(e.textContent)); });
   else azzeraScelta();
   if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
   if(v==='comandi') apriComandi(); else chiudiDettagliComandi();

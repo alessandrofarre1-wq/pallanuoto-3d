@@ -645,35 +645,66 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .tb.premi{border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}
 
-/* panchina (sezione 5) */
-#panchinaBox{display:flex;flex-direction:column;gap:8px;padding:0 4px 18px}
-#panchinaBox h3{margin:10px 2px 2px;font-size:14px;color:var(--h-oro);letter-spacing:.04em;text-transform:uppercase}
-#panchinaBox h3 small{text-transform:none;letter-spacing:0;color:var(--h-tenue);font-weight:600;margin-left:6px}
-.pc-lista{display:flex;flex-direction:column;gap:5px}
-.pc-g{display:grid;grid-template-columns:34px minmax(0,1.6fr) minmax(0,1.3fr) 120px auto;align-items:center;gap:10px;text-align:left;width:100%;
-  background:rgba(12,32,62,.78);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 10px;color:#fff;font:inherit;cursor:pointer}
-.pc-g.scelto{border-color:var(--h-oro);box-shadow:0 0 0 2px var(--h-oro)}
-.pc-g.puo{border-color:rgba(255,200,60,.6)}
-.pc-g.no{opacity:.45}
-.pc-num{font:900 18px/1 system-ui;text-align:center;color:var(--h-oro)}
-.pc-nome{font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-nome small{display:block;font-weight:600;color:var(--h-tenue);font-size:12px}
-.pc-stat{font-size:12px;color:#cfe3ff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-stam{display:flex;align-items:center;gap:6px}
-.pc-bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
-.pc-bar i{display:block;height:100%;background:#4ade80}
-.pc-bar.medio i{background:#facc15}.pc-bar.stanco i{background:#ef4444}
-.pc-pct{font-size:12px;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
-.pc-tag{font-style:normal;font-size:11px;font-weight:900;background:var(--h-oro);color:#0b1e3a;border-radius:6px;padding:2px 6px}
-.pc-tag.rosso{background:#ef4444;color:#fff}
-.pc-sugg,.pc-coda{display:flex;flex-direction:column;gap:5px;background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.5);border-radius:10px;padding:8px 10px}
-.pc-sugg b,.pc-coda b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--h-oro)}
-.pc-cons{text-align:left;background:none;border:0;color:#fff;font:inherit;font-weight:700;padding:4px 0;cursor:pointer}
-.pc-cons em{font-style:normal;background:var(--h-oro);color:#0b1e3a;border-radius:6px;padding:2px 8px;margin-left:8px;font-weight:900}
-.pc-coda span{font-weight:700}
-.pc-x{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;margin-left:6px;cursor:pointer}
-.pc-nota{font-size:12px;color:var(--h-tenue);margin:6px 2px 0}
-@media (max-width:720px){ .pc-g{grid-template-columns:28px minmax(0,1.5fr) 96px auto} .pc-stat{display:none} }
+/* cambi (v1.78): la vasca con i sette al loro posto, la panchina a fianco, un tasto solo in fondo */
+#menu #vPanchina{overflow:hidden}
+#menu #vPanchina>#panchinaBox{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;width:100%;max-width:1180px;margin:0 auto}
+.pc-vasca{position:relative;min-height:0;border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,#38a9c9,#1c7fa8 60%,#14658d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 40px rgba(4,34,56,.45)}
+.pc-linee{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+.pc-linee path{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:7 6;opacity:.55}
+.pc-linee.dritta{display:none}
+.pc-linee .meta{stroke:#fff}.pc-linee .due{stroke:#ff6b6b}.pc-linee .sei{stroke:#ffd75e}
+.pc-porta{position:absolute;top:36%;height:28%;width:7px;border:2px solid #fff;background:rgba(255,255,255,.18)}
+.pc-porta.dx{right:0;border-right:0}.pc-porta.sx{left:0;border-left:0}
+#menu .pc-g{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent}
+#menu .pc-campo{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:92px;padding:2px 0;--v:46px}
+.pc-coppia{position:relative;display:flex;justify-content:center}
+.pc-viso{position:relative;display:block;width:var(--v);height:var(--v);border-radius:50%;background:#17465f;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 3px 8px rgba(2,20,34,.4);flex:none}
+.pc-viso canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;opacity:0}
+.pc-viso.ritratto canvas{opacity:1}
+.pc-viso b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 17px/1 system-ui}
+.pc-viso.ritratto b{inset:auto auto -3px -5px;min-width:18px;height:16px;padding:0 3px;border-radius:8px;background:#07131d;font-size:10.5px;box-sizing:border-box}
+.pc-entra{width:calc(var(--v)*.76);height:calc(var(--v)*.76);margin-left:-8px;align-self:flex-end;box-shadow:0 0 0 2px #ffc93c;opacity:.92}
+.pc-entra::after{content:'↑';position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;background:#ffc93c;color:#0b1e3a;font:900 11px/15px system-ui;text-align:center}
+.pc-campo.cambia .pc-viso:not(.pc-entra){filter:grayscale(.9) brightness(.7)}
+.pc-campo.cambia .pc-entra{width:var(--v);height:var(--v);margin-left:-16px;opacity:1}
+.pc-campo.cambia .pc-entra::after{content:'✓'}
+.pc-g.scelto .pc-viso:not(.pc-entra){box-shadow:0 0 0 3px #ffc93c,0 0 16px rgba(255,201,60,.7);filter:none}
+.pc-nome{max-width:100%;font:750 11.5px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(2,20,34,.65)}
+.pc-nome em{font-style:normal;color:#ffdf8a}
+.pc-bar{display:block;width:44px;height:5px;border-radius:3px;background:rgba(4,20,34,.55);overflow:hidden}
+.pc-bar i{display:block;height:100%;background:#3ddc84}
+.pc-bar.medio i{background:#ffc93c}.pc-bar.stanco i{background:#ff5b5f}
+.pc-g.no{opacity:.4}
+.pc-tag{position:absolute;top:-5px;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 9.5px/1 system-ui;background:#ff5b5f;color:#fff;border-radius:6px;padding:2px 5px}
+.pc-lato{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.pc-testa{min-height:46px;display:flex;flex-direction:column;justify-content:center;gap:2px;position:relative}
+.pc-testa b{font:800 14.5px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-testa small{font:600 11px/1.2 system-ui;color:var(--m-tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-lista{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,132px);gap:6px 4px;align-content:start}
+#menu .pc-riserva{--v:38px;justify-content:center;border-radius:10px;padding:3px 1px;background:rgba(16,34,46,.6)}
+#menu .pc-riserva .pc-nome{font-size:10.5px;letter-spacing:-.02em}
+#menu .pc-riserva small{font:600 9.5px/1.1 system-ui;letter-spacing:-.02em;color:var(--m-tenue);white-space:nowrap}
+#menu .pc-riserva small b{color:#fff}
+#menu .m-voce small.serve{color:#ffc93c}
+.pc-riserva .pc-bar{width:34px;height:4px}
+#menu .pc-riserva.puo{background:rgba(24,60,78,.95);box-shadow:inset 0 0 0 1px rgba(255,201,60,.55)}
+#menu .pc-riserva.migliore{box-shadow:inset 0 0 0 2px #ffc93c}
+.pc-azioni{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:46px}
+.pc-stato,.pc-ok{margin-right:auto;font:650 12.5px/1.25 system-ui;color:#d3e4ec}
+#menu .pc-azioni .m-cta{width:auto;min-width:min(270px,46vw);max-width:none;min-height:46px;margin:0;padding:6px 16px;gap:10px;justify-content:center}
+#menu .pc-azioni .m-cta b{font-size:16.5px}
+.pc-cons em{font:900 14px/22px system-ui;min-width:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;background:#0b1d33;color:#ffc93c;text-align:center}
+#menu .pc-x{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);font:700 13px system-ui;color:#fff}
+.pc-testa .pc-x{position:absolute;right:0;top:0}
+@media (orientation:portrait){
+  #menu #vPanchina>#panchinaBox{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) auto;gap:10px}
+  #menu .pc-campo{left:var(--vx);top:var(--vy)}.pc-linee{display:none}.pc-linee.dritta{display:block}
+  .pc-porta{top:auto;left:36%;width:28%;height:7px}.pc-porta.dx{top:0;right:auto;border:2px solid #fff;border-top:0}.pc-porta.sx{bottom:0;left:36%;border:2px solid #fff;border-bottom:0}
+  .pc-azioni{flex-wrap:wrap}.pc-stato,.pc-ok{flex:1 1 100%;min-height:16px}#menu .pc-azioni .m-cta{flex:1;min-height:52px}
+}
+@media (min-height:600px){ #menu .pc-campo{--v:64px;width:120px}#menu .pc-riserva{--v:52px}.pc-nome,#menu .pc-riserva .pc-nome{font-size:13px}.pc-bar{width:60px;height:6px}#menu .pc-riserva small{font-size:11px} }
+@media (min-height:600px) and (orientation:portrait) and (max-width:520px){ #menu .pc-campo{--v:50px;width:88px}#menu .pc-riserva{--v:44px}.pc-nome,#menu .pc-riserva .pc-nome{font-size:11.5px} }
+@media (orientation:portrait) and (max-width:520px) and (max-height:760px){ #menu .pc-campo{--v:40px;width:82px;gap:1px}#menu .pc-riserva{--v:36px}.pc-bar{height:5px} }
 
 /* cambi durante il gioco (pulsante CAMBI, tasto B): il gioco non si ferma */
 /* CAMBI: in basso al centro, fondo trasparente e testo pieno; area di tocco di 44 px. */
@@ -726,10 +757,6 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .cr-info{display:flex;align-items:center;gap:5px;font:600 11px system-ui;color:#cfe3ff}
 .cr-info b{color:var(--h-oro);font-size:12px}
 .cr-consigli .cr-cons{flex-direction:column;align-items:flex-start;gap:1px}
-.pc-cons{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%}
-.pc-cons small{display:block;font-weight:600;color:#ffd77a;font-size:12px;margin-top:2px}
-.pc-cons span b{color:#fff}
-.pc-ok{color:#cfe3ff;font-weight:600}
 @media (max-width:720px){ #cambiBox{max-width:calc(100vw - 200px)} .cr-griglia{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))} }
 /* barra compatta: tre colonne, schede basse */
 #cambiBox{padding:6px 30px 6px 8px;gap:4px;max-width:min(700px,calc(100vw - 250px))}
@@ -737,7 +764,6 @@ body.touch:not(.senza-tasti) #qte{display:none}
 .cr-griglia .cr-g{padding:3px 7px;gap:0}
 .cr-nome{font-size:12px}.cr-info{font-size:10.5px}
 .cr-consigli{gap:4px}.cr-consigli .cr-cons{padding:3px 8px}
-.pc-cons strong{color:#fff}
 /* pulsante CAMBI: mostra il cambio consigliato (oro) e lo esegue con un tocco */
 #tCambi{max-width:min(300px,calc(100vw - 440px - var(--sl) - var(--sr)))}
 #tCambi .tc-testo{display:flex;flex-direction:column;line-height:1.1;min-width:0}
@@ -1263,7 +1289,7 @@ body.vista-porta #tac:has(.chip.up.lab){top:calc(88px + var(--st));right:calc(8p
 @media (max-height:360px){ #tac:has(.chip.up){gap:2px} #tac .chip.up{padding:2px 8px;font-size:10.5px;max-width:200px} }
 
 /* v0.44 (Ale): il pulsante dei cambi compare solo quando serve davvero (stanco o 2 falli gravi) o mentre un cambio è in corso;
-   le proposte non urgenti restano nella schermata Cambi e panchina della pausa (e nel tasto B) */
+   le proposte non urgenti restano nella schermata Cambi della pausa (e nel tasto B) */
 #tCambi:not([data-stato="consiglio"]):not([data-stato="corso"]){display:none}
 
 /* Nome/ruolo restano temporanei; l'energia del selezionato rimane visibile.

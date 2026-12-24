@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.78 — Schermata dei cambi: la vasca, i visi, un tasto solo](versioni/v178-cambi.md).
 - [v1.77 — Corpo fermo dopo il tiro, palombella parata, entrate ordinate, uomo in più](versioni/v177-ordine-e-portiere.md).
 - [v1.76 — Palla rubata nuotando a fianco, sfide con solo chi serve](versioni/v176-palla-a-fianco.md).
 - [v1.75 — Zone 1, 2, 3 e 4, uomo in meno più stretto](versioni/v175-zone.md).

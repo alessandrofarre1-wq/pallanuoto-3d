@@ -28,7 +28,7 @@ await pg.evaluate(() => { document.querySelector('#rosa [data-posto="2"]').click
 await pg.evaluate(() => { window.__salta(40); window.__raf(performance.now() + 16); });
 await pg.waitForTimeout(400);
 await pg.screenshot({ path: path.join(ROOT, 'docs/immagini/cambi-in-gioco.png') });
-// menu di pausa e schermata «Cambi e panchina»
+// menu di pausa e schermata «Cambi»
 await pg.evaluate(() => { const H = window.__pallanuoto; H.teams[0].players[1].scheda.tiriP = 5; H.teams[0].players[1].scheda.gol = 0; H.pausa(); });
 await pg.waitForTimeout(600);
 await pg.screenshot({ path: path.join(ROOT, 'docs/immagini/pausa.png') });

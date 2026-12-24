@@ -30,6 +30,8 @@ import * as input from './input.js';
 import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, comparseVisibili, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
+import { collegaRitratti } from './panchinaVista.js';
+import * as ritratti from './grafica/ritratti.js';
 import { SPEED, PERIOD_LEN, HL } from './costanti.js';
 import { render } from './grafica/render.js';
 import { reazioneAllaParata } from './grafica/espressioni.js';
@@ -51,6 +53,7 @@ import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/
 import { qualitaVisiva } from './grafica/qualita.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
+collegaRitratti(ritratti);      // v1.78: i visi della schermata dei cambi
 preparaAmbienteAnimato(scene,PZ).catch(e=>console.error('Ambiente animato',e));
 let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"

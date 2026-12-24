@@ -242,7 +242,7 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   const apri=e=>{ e.preventDefault(); for(const k in touch.btn) touch.btn[k]=false; touch.x=touch.z=0;
     document.querySelectorAll('.tb.on').forEach(b=>b.classList.remove('on')); apriRegistro(); };
   $('tLog').addEventListener('click',apri); $('tLog').addEventListener('touchstart',apri,{passive:false});
-  // cambio consigliato durante il gioco: un tocco e parte (per scegliere: pausa → Cambi e panchina)
+  // cambio consigliato durante il gioco: un tocco e parte (per scegliere: pausa → Cambi)
   const cambi=e=>{ e.preventDefault(); cambioRapido(); };
   $('tCambi').addEventListener('click',cambi); $('tCambi').addEventListener('touchstart',cambi,{passive:false});
   const chiudi=e=>{ e.preventDefault(); chiudiRegistro(); };
