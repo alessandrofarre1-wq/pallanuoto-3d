@@ -673,9 +673,10 @@ export function attackTarget(p){
   let f0=f[0], fz=f[1];
   if(ballD-lead>f0) f0=ballD-lead;
   // v1.77 (Hart): acqua libera intorno al posto dello schema; quando lo schema cambia fase prima si raggiunge il posto nuovo
-  const cambiaFase=sup&&!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&Math.hypot(gx-t.dir*f0-p.x,fz*t.dir-p.z)>.8;
+  const cambiaFase=sup&&!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&Math.hypot(gx-t.dir*f0-p.x,fz*t.dir-p.z)>.35;
   if(sup&&ballD<9&&!cambiaFase){
-    const l=acquaLibera(p,gx-t.dir*f0,clamp(fz*t.dir,-HW+.5,HW-.5));
+    const palo=ePalo(f),s=palo?paloTarget(p,[f0,fz]):{ x:gx-t.dir*f0, z:clamp(fz*t.dir,-HW+.5,HW-.5) };      // i due pali restano scaglionati: dalla parte della palla si esce, l'altro sta sulla linea
+    const l=acquaLibera(p,s.x,s.z,palo);
     if(l){ const d=Math.hypot(l.x-p.x,l.z-p.z); return { x:l.x, z:l.z, sprint:d>1.5, deciso:!!t.uomo&&game.time-t.uomo.tf<UOMO_SCHEMI.deciso&&d>0.8 }; }
   }
   if(sup&&ePalo(f)&&ballD<9) return paloTarget(p,[f0,fz]);

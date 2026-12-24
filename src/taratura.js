@@ -72,10 +72,11 @@ export const UOMO_SCHEMI=Object.freeze({ auto:2, ripete:true, deciso:2 });
 // al posto dello schema dove si cerca (chi ha la palla, perimetro, pali); avanti = quanto conta avvicinarsi alla porta con la palla; slancio =
 // quanto è più svelto lo spostamento in verticale con la palla (0,7 → 1,2 m/s); impegna = a questa distanza il difensore è impegnato e la palla
 // parte; tieni = secondi massimi in mano prima di passare; vicino = metri dalla porta sotto cui non si entra con la palla;
+// scagliona = quanto i due pali possono cambiare profondità cercando acqua (uno esce, l'altro resta sulla linea);
 // rivede = secondi fra due scelte; tiro, spazio, linea, compagni, resta = pesi della scelta; corridoio = larghezza che serve al tiro;
 // passaggio/alPalo = quanto pesa nel passaggio il tiro che trova chi riceve; palo = valore del tiro da cui il palo conclude subito;
 // segnale = valore del tiro da cui il compagno ha l’anello oro (Ale in superiorità).
-export const UOMO_MOVIMENTO=Object.freeze({ passi:Object.freeze([1,1.8]), avanti:.3, slancio:1.7, impegna:1.15, tieni:1.2, raggi:Object.freeze([.7,1.4]), raggiPalo:Object.freeze([.7,1.5]), vicino:3, rivede:.25,
+export const UOMO_MOVIMENTO=Object.freeze({ passi:Object.freeze([1,1.8]), avanti:.3, slancio:1.7, impegna:1.15, tieni:1.2, raggi:Object.freeze([.7,1.4]), raggiPalo:Object.freeze([.7,1.5]), scagliona:.3, vicino:3, rivede:.25,
   tiro:2, spazio:.5, linea:1.8, compagni:2, resta:.25, corridoio:.6, lontano:9, passaggio:4, alPalo:3, palo:.4, segnale:.55 });
 // TRANSIZIONE ORDINATA (v0.91, Ale: «a volte in transizione i giocatori si ammassano, ma nelle partite avviene tutto in modo piuttosto
 // ordinato anche perché gli uomini sanno dove devono andare»; manuale FIN pp.51-63: la prima apertura allarga e aiuta a portare la palla,
