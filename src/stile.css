@@ -633,16 +633,14 @@ body.touch:not(.senza-tasti) #qte{display:none}
 #menu .pc-g{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent}
 #menu .pc-campo{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:92px;padding:2px 0;--v:46px}
 .pc-coppia{position:relative;display:flex;justify-content:center}
-/* v1.81: il giocatore è la sua calotta con il numero; l'anello è l'energia che resta */
+/* v1.81: il giocatore è un tondo con il numero; l'anello è l'energia che resta */
 .pc-viso{display:block;width:var(--v);height:var(--v);flex:none;border-radius:50%}
-.pc-calotta{display:block;width:100%;height:100%;overflow:visible;--e:#3ddc84}
-.pc-calotta.medio{--e:#ffc93c}.pc-calotta.stanco{--e:#ff5b5f}
+.pc-tondo{display:block;width:100%;height:100%;overflow:visible;--e:#3ddc84}
+.pc-tondo.medio{--e:#ffc93c}.pc-tondo.stanco{--e:#ff5b5f}
 .pc-fondo{fill:#0b2536;stroke:rgba(4,20,34,.75);stroke-width:9}
 .pc-energia{fill:none;stroke:var(--e);stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 50px}
-.pc-cuffia,.pc-orecchio{fill:#f4f8fa;stroke:#9db4c0;stroke-width:2}
-.pc-fori{stroke:#7d95a2;stroke-width:4;stroke-linecap:round}
-.pc-calotta text{font:900 33px system-ui;fill:#0b1d33;text-anchor:middle;dominant-baseline:central}
-.pc-calotta.portiere :is(.pc-cuffia,.pc-orecchio){fill:#d92f3a;stroke:#8e1820}.pc-calotta.portiere text{fill:#fff}.pc-calotta.portiere .pc-fori{stroke:#7a141b}
+.pc-disco{fill:#f4f8fa}.pc-tondo.portiere .pc-disco{fill:#d92f3a}
+.pc-tondo text{font:900 46px system-ui;letter-spacing:-.04em;fill:#0b1d33;text-anchor:middle;dominant-baseline:central}.pc-tondo.portiere text{fill:#fff}
 /* chi entrerebbe: più piccolo, accanto, con la freccia oro; a cambio pronto i due si scambiano il posto */
 .pc-entra{position:relative;width:calc(var(--v)*.72);height:calc(var(--v)*.72);margin-left:-9px;align-self:flex-end;box-shadow:0 0 0 2px #ffc93c;transition:width .2s,height .2s}
 .pc-entra::after{content:'↑';position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#ffc93c;color:#0b1e3a;font:900 12px/16px system-ui;text-align:center}

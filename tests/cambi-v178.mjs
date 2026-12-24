@@ -1,5 +1,5 @@
-// Schermata dei cambi: la vasca e un tasto solo (v1.78, Ale: «schiaccio cambia finché non c'è più nessuno da cambiare»); ognuno è la sua
-// calotta con il numero, l'anello è l'energia, i puntini i falli gravi, nessuna istruzione scritta (v1.81).
+// Schermata dei cambi: la vasca e un tasto solo (v1.78, Ale: «schiaccio cambia finché non c'è più nessuno da cambiare»); ognuno è un
+// tondo con il numero, l'anello è l'energia, i puntini i falli gravi, nessuna istruzione scritta (v1.81).
 // Con tre stanchi, uno a due falli e uno che renderebbe meno di una riserva: un tocco mette in coda tutti i cambi, non ne resta nessuno, il
 // tasto diventa «Riprendi» e riparte la partita. Poi scelta a mano e annullamento. Tutto dentro lo schermo su telefono (due versi) e tablet.
 // Uso: npm run cambi
@@ -22,10 +22,10 @@ try{
     const figli=H.scena?.children.length;const r={riga:document.querySelector('#vaiPanchina [data-cambi]').textContent,figli};document.getElementById('vaiPanchina').click();return r; });
   assert.match(pausa.riga,/^\d$/,'dalla pausa si vede subito se serve: '+pausa.riga);
   const leggi=()=>page.evaluate(()=>{ const box=document.getElementById('panchinaBox'),t=window.__pallanuoto.teams[0],Q=s=>[...box.querySelectorAll(s)];
-    return {campo:Q('[data-campo]').length,riserve:Q('[data-riserva]').length,calotte:Q('.pc-campo>.pc-coppia>.pc-viso:not(.pc-entra) .pc-calotta text,.pc-riserva .pc-calotta text').map(e=>+e.textContent),numeri:t.players.map(p=>p.num).concat(t.rosa.filter(g=>!g.inAcqua).map(g=>g.num)),energia:Q('.pc-campo .pc-viso:not(.pc-entra) .pc-energia').map(e=>Math.round(parseFloat(e.getAttribute('stroke-dasharray'))/2.8274)),falli:Q('.pc-campo').map(e=>e.querySelectorAll('.pc-falli i').length),proposte:Q('.pc-campo.proposta').length,pronti:Q('.pc-campo.cambia').length,
+    return {campo:Q('[data-campo]').length,riserve:Q('[data-riserva]').length,numeriVisti:Q('.pc-campo>.pc-coppia>.pc-viso:not(.pc-entra) .pc-tondo text,.pc-riserva .pc-tondo text').map(e=>+e.textContent),numeri:t.players.map(p=>p.num).concat(t.rosa.filter(g=>!g.inAcqua).map(g=>g.num)),energia:Q('.pc-campo .pc-viso:not(.pc-entra) .pc-energia').map(e=>Math.round(parseFloat(e.getAttribute('stroke-dasharray'))/2.8274)),falli:Q('.pc-campo').map(e=>e.querySelectorAll('.pc-falli i').length),proposte:Q('.pc-campo.proposta').length,pronti:Q('.pc-campo.cambia').length,
       coda:(t.coda||[]).map(x=>({esce:x.esce.num,entra:x.entra.num,re:x.esce.scheda.ruolo,ri:x.entra.ruolo})),tasto:box.querySelector('.pc-azioni .m-cta').innerText.replace(/\s+/g,' ').trim(),parole:box.innerText.split(/\s+/).length}; });
   const prima=await leggi();
-  assert.equal(prima.campo,7,'sette in vasca');assert.equal(prima.riserve,7,'sette in panchina');assert.deepEqual([...prima.calotte].sort(),[...prima.numeri].sort(),'ognuno è la sua calotta con il numero');
+  assert.equal(prima.campo,7,'sette in vasca');assert.equal(prima.riserve,7,'sette in panchina');assert.deepEqual([...prima.numeriVisti].sort(),[...prima.numeri].sort(),'ognuno è il suo numero');
   assert.deepEqual(prima.energia,[100,34,100,41,100,45,100],'l’anello è l’energia');assert.deepEqual(prima.falli,[0,0,0,0,2,0,0],'due puntini rossi a chi ha due falli gravi');
   assert.equal(prima.proposte,4,'tre stanchi e uno a due falli, ognuno con chi entrerebbe: '+prima.proposte);assert.equal(prima.tasto,'Fai i cambi consigliati 4');
   assert.ok(prima.parole<55,'poche parole sullo schermo: '+prima.parole);
@@ -52,7 +52,7 @@ try{
   await page.locator('.pc-riserva.migliore').click();assert.equal((await leggi()).coda.length,1);
   await page.locator('[data-campo="6"]').click();assert.equal((await leggi()).coda.length,0);
   // oppure partendo da chi entra: si accende chi può lasciargli il posto
-  await page.locator('[data-riserva]:has(.pc-calotta:not(.portiere))').first().click();
+  await page.locator('[data-riserva]:has(.pc-tondo:not(.portiere))').first().click();
   const entra=await luci();assert.equal(entra.campo,6,'sei in acqua a cui può dare il cambio');assert.equal(entra.migliore,1);assert.ok(entra.portiereInAcqua);
   await page.locator('[data-campo="0"]').click();assert.equal((await leggi()).coda.length,0,'il portiere non esce per un giocatore di movimento');
   await page.locator('.pc-campo.migliore').click();assert.equal((await leggi()).coda.length,1);await page.locator('[data-azzera]').click();
@@ -60,5 +60,5 @@ try{
   const gioco=await page.evaluate(()=>{ window.__passo(3);const H=window.__pallanuoto;return {stato:H.game.state,menu:document.getElementById('menu').style.display,coda:H.teams[0].coda.length,chiamate:H.renderer.info.render.calls,triangoli:H.renderer.info.render.triangles}; });
   assert.notEqual(gioco.stato,'paused','Riprendi fa ripartire la partita');assert.equal(gioco.menu,'none');assert.ok(gioco.chiamate<100&&gioco.triangoli<150000,'limiti iPhone: '+JSON.stringify(gioco));
   assert.deepEqual(errori,[]);
-  console.log(`OK cambi: 14 calotte, ${prima.parole} parole, 4 cambi con un tocco, cinque schermi, ${gioco.chiamate} oggetti disegnati`);
+  console.log(`OK cambi: 14 numeri, ${prima.parole} parole, 4 cambi con un tocco, cinque schermi, ${gioco.chiamate} oggetti disegnati`);
 }finally{ await browser.close();await server.close(); }
