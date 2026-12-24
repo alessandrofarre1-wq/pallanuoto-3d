@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.82](docs/versioni/v182-passaggi-acqua.md) c’è il passaggio in acqua, nelle tre situazioni dette da Ale: impostazione tranquilla (non sempre), centroboa marcato, controfuga davanti a chi ha un vantaggio, mai vicino al portiere né troppo lungo. La palla cade, scivola e dopo il tocco è di chi arriva prima; con PASSA sceglie il gioco (`passaggio-acqua.js`, `ACQUA`, `ball.sullAcqua`, `npm run passaggi-acqua`). Il 2 contro 2 in ripartenza si gioca: larghi, incrocio ai 7,5 m, tira chi vede la porta, 30 gol su 100 invece di 3; i manuali non danno una soluzione, è una scelta nostra (`due-contro-due.js`, `DUE_CONTRO_DUE`, `npm run due-contro-due`, `strumenti/sonda-due-contro-due.mjs`). Il portiere esulta dopo una parata difficile, a pericolo passato, circa tre volte a partita; solo disegno (`grafica/esultanza-portiere.js`, `npm run esultanza-portiere`). Il codice privato con il link protetto è rimandato da Ale a quando il gioco sarà più avanti.
+
 Nella [v1.81](docs/versioni/v181-schermate.md) tutte le schermate dei menu hanno le stesse regole (`src/menu-regole.css`, `npm run regole-menu`): 52 le voci e il tasto che porta avanti, 44 il resto, quattro misure di testo, un solo tasto pieno. **Testi: se una cosa si può far vedere niente frase; se il nome basta niente sottotitolo; mai lo stato, mai nomi inventati** (solo manuale FIN, Ale o il numero della posizione). Tattica, Uomo in più (tre posti da riempire), Comandi e Opzioni rifatte (`tattica-vista.js`); nei Cambi i sette a semicerchio, ognuno un tondo con numero, energia, falli gravi e voto fin qui (`votoAdesso`), al posto dei visi tutti uguali. Torna l’icona illustrata della v1.10: quella con il modello del gioco per Ale «sembra una marionetta». La partita non cambia.
 
 Nella [v1.80](docs/versioni/v180-rigore-gesto.md) il rigore si gioca con un gesto: niente punto bianco sulla porta (Ale: «mi sembra troppo semplice»). Chi tira tiene il dito, attorno si riempie l’anello, poi lo lancia verso l’angolo; svelto e dritto è preciso, fermarsi a metà è controfallo. In porta si legge il braccio di chi tira (palla e spalle dalla parte del tiro, mano bassa = tiro alto, prima con più Riflessi) e si lancia il dito da quella parte. Controller: levetta destra indietro e poi verso l’angolo; tastiera: freccia e tasto. I risultati restano quelli di prima (`gesto-rigore.js`, `RIGORE_GESTO`, `RIGORE_ARCADE.leggi`, `npm run rigore-gesto`).
@@ -133,11 +135,11 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`palombella-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `zona-mista.js` (zone 1-4), `palla-a-fianco.js` (dirottamento e levarpalla), `lotta.js` (centroboa), `centroboa.js`,
-  `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js`, `uomo-in-piu-movimento.js` e `schemi.js`.
+  `tiri.js` (gesti, tiri, passaggi), `finte.js`, `muro.js`, `controfuga.js`, `uomo-in-piu.js`, `uomo-in-piu-movimento.js`, `passaggio-acqua.js` (v1.82), `due-contro-due.js` (ripartenza, v1.82) e `schemi.js`.
 - Comandi: `input.js`, `comando-in-uso.js` (dito, tastiera o controller), `controllo.js`, `prova-tasti.js` e `prova-tocco.js` (Opzioni). Interfaccia: `hud.js`, `cronaca.js`, `menu.js`, `panchinaVista.js`, `tattica-vista.js`, `tattiche-*.js`,
   `uomo-editor.js`, `replay*.js`, `highlights*.js`, `tornei.js`, `carriera-vista.js`, `pagelle-vista.js`, `record-vista.js`, `allenamento-vista.js`, `rigoriFinali.js`, `index.html`, `stile.css`, `menu-regole.css` (misure dei menu).
 - Grafica (`grafica/`): `scena.js`, `pose.js` (giunture e gesti), `corpo.js` (ossa del modello), `modello.js`, `espressioni.js`,
-  `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`
+  `replay.js`, `replay-deposito.js`, `replay-camera.js`, `visuali-partita.js`, `esultanza-vista.js`, `corpo-hd.js`, `esultanza-registrata.js` con `dati/esultanze-v12.js`, `esultanza-portiere.js`
   (primo piano ed esultanze), `dintorni.js`, `impianti.js` e `impianti-sale.js` (sei piscine), `sottacqua.js`, `acqua-eventi.js`, `arena.js`, `costumi.js`, `render.js`, `qualita.js`;
   `ambiente-animato.js`, `pubblico-3d.js`, `limiti-disegno.js`, `inquadratura-arbitro.js` e `arbitro.js` (asset di contorno di Ale).
 - Telecronaca: `telecronaca/` (dal contesto ai segnali, regia, audio); catalogo in `telecronaca/dati/` (originale in
@@ -180,7 +182,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Tiro in avanti (v1.49, `TIRO_AVANTI`): dopo il rilascio spalle e anche non passano il fronte verso il braccio libero, mano dal
   suo lato; dalla v1.77 anche il corpo intero resta verso la porta 0,85 s (`DOPO_TIRO`); tiro al volo a fionda (`TIRO_FIONDA`): dopo la presa la mano arretra con la palla e riparte senza pause.
 - Tiro teso di Ale e del computer: si può sfruttare il lato lasciato dal portiere, la ricaduta dopo una finta o sospendere il caricamento prima del rilascio. Il gol sotto braccio si riconosce dove la palla passa effettivamente sotto un tratto del braccio alzato (dalla v1.60 solo dopo una finta a cui il portiere abbocca).
-- Passaggio morbido sull'acqua o teso alla mano (`PASSAGGI`), al compagno puntato sullo schermo (boa: cono 11°); presa alla mano.
+- Passaggio alla mano, morbido o teso (`PASSAGGI`), oppure in acqua (v1.82, `ACQUA`), al compagno puntato sullo schermo (boa: cono 11°).
 - Finte: 0,16 + 0,18 + 0,36 s minimi; 2–3 gesti per atleta, nove stili, cinque di Ale
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
   parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`),
@@ -197,7 +199,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Ripartenza e controfuga per corsie e posti (`TRANSIZIONE`): schema d'apertura anche con un cambio volante, corsie prese subito,
   senza scambi di lato tra compagni alla stessa altezza. Transizioni di Ale (v1.16): con una superiorità chiara si va in
   porta su tre corsie; senza, prima linea che scatta ai 2 m, palla che la aspetta, fine con tutti ai posti dell'attacco schierato
-  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; partenza al centro di chi marcava la boa e seconda linea a 4,7 m (v1.74, `CONTROFUGA`); lancio lungo, 1 contro 0 fino a 5,4 m; superiorità con schemi che si
+  (1, 6, 5 ai 2 m; 2 e 4 a 5,5 m; 3 a 7 m), niente tagli prima; partenza al centro di chi marcava la boa e seconda linea a 4,7 m (v1.74, `CONTROFUGA`); lancio lungo, 1 contro 0 fino a 5,4 m, palla in acqua davanti a chi scappa e 2 contro 2 con l'incrocio (v1.82); superiorità con schemi che si
   muovono (`UOMO_SCHEMI`) e acqua libera intorno ai posti (v1.77, `UOMO_MOVIMENTO`); entrate; schemi a tappe con incrocio (v1.65: A, B, C, U, T, I, G, V; `TAPPE_SCHEMI`; alla fine posti riordinati, v1.77) e blocco P, uno alla volta, gli
   altri a 3 m da chi ha la palla (`SPAZI`); blocchi con uscita; centroboa di spalle nella lotta; forza nel duello (`LOTTA_FORZA`).
 - Parità (v1.20): ala servita solo se tira o serve la boa (`PASSAGGI_SCOPO`); il marcato stretto va al perimetro, un compagno

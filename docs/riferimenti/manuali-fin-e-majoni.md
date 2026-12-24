@@ -76,6 +76,8 @@ Misure con `node strumenti/sonda-controfuga.mjs --scene=40`: 160 recuperi prepar
 | Sul tiro, chi ha finito il suo compito comincia a rientrare | rientravano solo punto e mezzi | tutti tranne chi ha tirato e i due sulla respinta |
 | Negli ultimi 7-8 metri 3-4 giocatori già sulla linea dei 2 metri | 0,4 in media | 0,7 a uomini pari, nessuno con la superiorità: resta lontano dal manuale, perché palla e compagni arrivano insieme |
 
+Due contro due (v1.82): FIN, Majoni e Litvak non danno una soluzione. Il gioco usa i loro principi, larghezza e incrocio davanti ai difensori; distanze e tempi sono una scelta nostra.
+
 ## Sezione 3 — Difesa di squadra
 
 Misure con `node strumenti/sonda-zone.mjs`: attacchi preparati uguali per ogni difesa, 120 prima e 100 dopo, ITA–HUN.

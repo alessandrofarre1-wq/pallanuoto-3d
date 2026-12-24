@@ -6,6 +6,7 @@ import { passoGesto } from '../ritmo.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { aperturaUscitaPortiere, bracciaAbboccate } from '../parata-portiere.js';
 import { orientaManiPortiere } from './portiere-vista.js';
+import { esultaParata } from './esultanza-portiere.js';
 import { aggiornaNumero, muoviCorpo, incontraPalmoCambio } from './corpo.js';
 import { setSeg } from './modello.js';
 import { contatto } from './scena.js';
@@ -568,7 +569,7 @@ function reazioneEsultanza(p) {
   }
   // Supporta anche la posa isolata del marcatore nelle prove delle clip.
   const tempo=tempoEsultanza(p);
-  return tempo===null ? null : {tempo,gol:teams[0].score+teams[1].score};
+  return tempo===null ? esultaParata(p) : {tempo,gol:teams[0].score+teams[1].score};      // v1.82: il portiere dopo una parata difficile
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 function articolaVista(p,J,T,t,gestoVista,dt,a){

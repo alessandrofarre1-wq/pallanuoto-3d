@@ -114,8 +114,12 @@ try{
   await finche(20,false,"D.G.period===4&&D.G.state==='play'",'la partita simulata non si ferma');
   assert.equal(await page.evaluate(()=>window.__hl.HL.highlightsInCorso()),false);
   // Fine partita: il meglio di tutta la gara, poi la schermata finale
-  await page.evaluate(()=>{ window.__hl.G.clock=Math.min(window.__hl.G.clock,4); });
-  await finche(20,true,"D.HL.sequenzaHighlights()?.tipo==='partita'||D.G.rigoriFinali",'highlights della partita');
+  // v1.82: chi è il migliore dipende dalla partita, e può non avere un gol o una parata fra le azioni tenute. Allora la prova gliene intesta
+  // una già registrata: il premio si controlla sempre, con qualunque andamento della gara.
+  await page.evaluate(async()=>{ window.__hl.G.clock=Math.min(window.__hl.G.clock,4);const {pagelle}=await import('/src/pagelle.js'),D=window.__hl;
+    D.intesta=()=>{ const m=pagelle().migliore,L=D.HL.elencoHighlights().filter(a=>a.confermata&&a.clip.valida&&['gol','parata'].includes(a.fatti.tipo));
+      if(m&&L.length&&!L.some(a=>a.fascia.squadra===m.sigla&&a.fascia.numero===m.num)) Object.assign(L[0].fascia,{squadra:m.sigla,numero:m.num,nome:m.nome}); return false; }; });
+  await finche(20,true,"D.G.state!=='over'&&D.intesta()||D.HL.sequenzaHighlights()?.tipo==='partita'||D.G.rigoriFinali",'highlights della partita');
   const finale=await page.evaluate(()=>{ const s=window.__hl.HL.sequenzaHighlights();return s&&{premio:s.premio,fascia:s.azioni.at(-1).fascia,tipo:s.azioni.at(-1).fatti.tipo,periodi:s.azioni.map(a=>a.periodo),valide:s.azioni.every(a=>a.clip.valida),stato:window.__hl.G.state}; });
   if(finale){
     assert.equal(finale.stato,'over');assert.ok(finale.valide);assert.ok(finale.periodi.some(p=>p<3),'dentro ci sono anche i primi tempi: '+finale.periodi);

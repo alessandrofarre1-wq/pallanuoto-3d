@@ -21,7 +21,8 @@ import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
-import { UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { sullAcqua } from './passaggio-acqua.js';
+import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, FIANCO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -98,6 +99,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(p.act?.aim&&(gestoAttivo||staFintando||!moving)){ tfx=p.act.aim[0]-p.x; tfz=p.act.aim[1]-p.z; }
   else if(p.turnedUntil>game.time&&!moving){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
   else if(p.charging){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(diSchiena(shotKind(p))){ tfx=-tfx; tfz=-tfz; } }
+  // v1.82: chi raccoglie un passaggio dall'acqua non gira il corpo dietro agli ultimi centimetri della palla (il centroboa perderebbe le spalle alla porta)
+  else if(ball.sullAcqua&&ball.target===p&&ball.state==='flight'&&Math.hypot(ball.x-p.x,ball.z-p.z)<ACQUA.fronte){ tfx=p.fx; tfz=p.fz; }
   else if(muroOra){ tfx=hm.x-p.x; tfz=hm.z-p.z; }
   else if(difendeCentro||p.guardaPalla&&!hold){ tfx=ball.x-p.x;tfz=ball.z-p.z; }
   // scivolamento in verticale (v0.53): ci si sposta di lato o all'indietro con la bicicletta guardando la palla
@@ -531,6 +534,19 @@ export function updateBall(dt){
         fuoriDalFondo(l.att); return;
       }
     }
+    // v1.82: un passaggio arrivato sull'acqua lo prende chi ci arriva prima; se nessuno ci va diventa una palla vagante
+    if(ball.sullAcqua&&ball.kind==='pass'&&(e.inAcqua||e.acqua)) ball.sullAcqua.toccata=true;
+    if(sullAcqua()){
+      let primo=null,meno=9;
+      for(const p of allPlayers){ if(p.excluded||fuoriPerCambio(p)||game.time<p.stunUntil||nonLaRiprende(p)||p===ball.shooter&&ball.flightT<ball.sullAcqua.volo+0.6) continue;
+        const d=distSegmento(p.x,p.z,px,pz,ball.x,ball.z); if(d<(p.isGK?PRESA.portiere:p===ball.target?PRESA.raggio+0.1:PRESA.raggio)&&d<meno){ meno=d; primo=p; } }
+      if(primo){
+        ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
+        if(primo.team!==ball.lastTeam){ registraIntercetto(primo,ball.shooter); giveBall(primo); annuncia('possesso','Intercetto!',{p:primo}); return; }
+        const ab=primo===ball.target&&ball.anticipoBattuto; presaPalla(velocitaUrto); giveBall(primo); if(ab) anticipoBattuto(ab,primo); return;
+      }
+      if(ball.flightT>ball.sullAcqua.volo+2.5||ball.target?.excluded) ball.state='free';
+    }
     // intercetti, muri e ricezione
     if(ball.y<1.35){
       const tiroEffettivo=ball.kind==='shot'||ball.kind==='rebound'&&ball.deviataInPorta&&!ball.toccoPortiere&&ball.shooter&&ball.vx*ball.shooter.team.dir>0;
@@ -574,7 +590,7 @@ export function updateBall(dt){
         // (PRESA.raggio dal corpo, sul tratto percorso in questo fotogramma), non più entro 0,85 m dal centro del corpo, che
         // faceva saltare la palla disegnata di circa un metro verso la mano. Il passaggio che passa più lontano non si
         // ferma: va avanti, cade in acqua e diventa una palla vagante
-        if(ball.kind==='pass' && p===ball.target && ball.flightT>0.15 && ball.y<PRESA.alto && distSegmento(p.x,p.z,px,pz,ball.x,ball.z)<(p.isGK?PRESA.portiere:PRESA.raggio)){
+        if(ball.kind==='pass' && !ball.sullAcqua && p===ball.target && ball.flightT>0.15 && ball.y<PRESA.alto && distSegmento(p.x,p.z,px,pz,ball.x,ball.z)<(p.isGK?PRESA.portiere:PRESA.raggio)){
           // Su un tiro preparato il passaggio deve arrivare al lato della
           // mano. La normale presa a 55 cm dal corpo, sull'altro fianco,
           // poteva anticipare di due o tre fotogrammi l'arrivo al tiratore.
@@ -603,7 +619,7 @@ export function updateBall(dt){
     // acqua (palla.js calcola le forze; qui solo la regola): la palla che esce dall'acqua dopo averla toccata ha fatto uno
     // schizzo e resta in volo (il portiere la legge peggio); quella che resta in acqua e rallenta diventa vagante
     if(e.acqua && e.acqua.tipo==='schizzo'){ if((ball.schizzi=(ball.schizzi||0)+1)<=2 && ball.kind==='shot'){ ball.skipped=true;ball.revisioneTiro=(ball.revisioneTiro||0)+1;ball.deviataInPorta=true;ball.rimbalzoOsservato={x:ball.x,y:ball.y,z:ball.z,t:game.time}; } }
-    else if(e.inAcqua && ball.vy<=0.5 && ball.flightT>0.1 && Math.hypot(ball.vx,ball.vz)<4){ ball.state='free'; ball.pickupCD=0.1; }
+    else if(e.inAcqua && ball.vy<=0.5 && ball.flightT>0.1 && Math.hypot(ball.vx,ball.vz)<4 && !sullAcqua()){ ball.state='free'; ball.pickupCD=0.1; }
     if(ball.state==='flight' && Math.abs(ball.z)>HW+0.2){ sideOut(); return; }
     if(ball.state==='flight' && Math.abs(ball.x)>HL+1.2){ ball.state='free'; ball.vx*=0.2; ball.vz*=0.2; }
   }

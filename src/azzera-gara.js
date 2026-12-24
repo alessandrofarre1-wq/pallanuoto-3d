@@ -10,8 +10,8 @@ import { allPlayers, ball, fight, teams } from './stato.js';
 // grandi del cronometro ripartito da zero (il portiere «in uscita», la zona da non rivedere, i cambi del computer fermi per minuti).
 // Li controlla tests/gara-nuova-v176.mjs: un tempo nuovo va aggiunto qui.
 const RICORDI={
-  atleta:['spinta','libera','dopoTiro','uscitaPortiere','abboccaT','fintaLato','ultimoSpruzzoParata','letturaDa','fuoriPostoDa','giraBoa','copreLungo','provaLiberato','fintaC','pressatoDal','falloT','autoBattutaT','effettoTiro','alzaTiraT','sblocco','ultimaFintaT','servizioFintaT','letturaPallaPortiere','autobattuta','pesca','allontanaFallo','spintaCentroVista','anticipoSuperatoT','daRespinta','giroRuotaUntil','giroRuotaPossT','saltoFinta'],
-  squadra:['prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT','cambio','rallDue','falsoCentro'],
+  atleta:['parataDaFesteggiare','grandeParata','spinta','libera','dopoTiro','uscitaPortiere','abboccaT','fintaLato','ultimoSpruzzoParata','letturaDa','fuoriPostoDa','giraBoa','copreLungo','provaLiberato','fintaC','pressatoDal','falloT','autoBattutaT','effettoTiro','alzaTiraT','sblocco','ultimaFintaT','servizioFintaT','letturaPallaPortiere','autobattuta','pesca','allontanaFallo','spintaCentroVista','anticipoSuperatoT','daRespinta','giroRuotaUntil','giroRuotaPossT','saltoFinta'],
+  squadra:['dueDue','prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT','cambio','rallDue','falsoCentro'],
   palla:['dirottata','scappata','ultimoSuonoLegno','contattoPortiere','tentativoPortiere','tracciaSottoBraccio','rimbalzoOsservato'],
   lotta:['possT'],
 };
@@ -32,7 +32,7 @@ export function azzeraGara(){
   }
   // Strategia scelta prima della gara: i posti restano relativi alla porta anche al cambio campo.
   applicaSchema(teams[0],caricaSchema());
-  Object.assign(ball,{kind:null,target:null,shooter:null,afterShot:false,flightT:0,saveChecked:false,holdTime:0,shotPower:0,lob:false,raccordoVista:null,raccordoPresa:null,inRete:false,daTiro:false,inUscita:false,rigore:false,cambioLato:false,toccoDifesa:null,ignora:null,skip:false,skipped:false,schizzi:0,lastTeam:null,wx:0,wy:0,wz:0}); ball.intercept.clear();
+  Object.assign(ball,{kind:null,target:null,shooter:null,afterShot:false,flightT:0,saveChecked:false,holdTime:0,shotPower:0,lob:false,raccordoVista:null,raccordoPresa:null,sullAcqua:null,inRete:false,daTiro:false,inUscita:false,rigore:false,cambioLato:false,toccoDifesa:null,ignora:null,skip:false,skipped:false,schizzi:0,lastTeam:null,wx:0,wy:0,wz:0}); ball.intercept.clear();
   Object.assign(fight,{active:false,v:0,boa:null,def:null,holdT:0,decT:0,foamT:0,stato:null,apertura:0,ricevibile:false});
   resetTap();
 }

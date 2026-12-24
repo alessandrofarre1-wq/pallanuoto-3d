@@ -1,3 +1,13 @@
+## v1.82 — Tutti i passaggi arrivavano alla mano del compagno
+
+Dalla v0.79 il passaggio «morbido» finiva vicino all’acqua ma chi riceveva lo prendeva comunque in volo: su 2.125 passaggi di due partite nessuno era preso dall’acqua, nemmeno al centroboa. Ora in tre situazioni, dette da Ale, la palla cade sull’acqua e la si prende da lì (`ACQUA`). Il passaggio morbido resta per i casi in mezzo (passaggio rapido, avversario non lontanissimo).
+
+In controfuga il portiere e chi porta palla passavano sempre alla mano; ora, se il compagno ha un vantaggio, la palla va davanti a lui.
+
+Nel due contro due in ripartenza i due andavano ai posti dell’attacco schierato, spesso dalla stessa parte, e la palla tornava indietro (gol 3 volte su 100). Ora si allargano, si incrociano e tira chi vede la porta.
+
+Le due esultanze registrate del portiere si vedevano solo sui gol decisivi; ora anche dopo una parata difficile.
+
 ## v1.81 — Schermate con misure e parole diverse una dall’altra, visi nei cambi, icona con il modello del gioco
 
 Ogni schermata aveva le sue altezze, i suoi testi e i suoi colori; ora le decide `src/menu-regole.css` e `npm run regole-menu` le controlla. Superate anche: i nomi che il gioco si era inventato per posti e piani (Mezzo destro, Mezzo sinistro, Punto, Ala, Arco e appoggi, Falso centro nelle scritte): per Ale «non ti devi inventare le cose»; i sottotitoli che dicevano lo stato («Mai provata», «Nessuno da cambiare»); il riquadro «i» di Comandi e la foto con i tasti (v1.13); le nove lavagne in pausa; le caselle con i metri; le caselle da spuntare per chi aiuta sul centroboa; i tasti Scegli e Togli dell’uomo in più, ora tre posti da riempire; «Prima stella con N», ora i punti sotto le stelle; il piano «Pali in movimento», che non faceva ciò che diceva il nome.

@@ -240,6 +240,24 @@ La spalla protetta rimane un’opzione per il servizio anche dopo aver completat
 
 Durante una girata, la boa del computer può arrivare fronte porta mentre il marcatore le scivola al fianco. Se ha già guadagnato spazio nuotando e vede lo specchio libero, può tirare in quell’istante. Un difensore sulla linea può chiudere la conclusione. Quando la boa è comandata dal giocatore, il momento del tiro resta manuale.
 
+## Passaggio in acqua (v1.82, Ale)
+
+Ale, 24/12: «attualmente i passaggi avvengono sempre con il passaggio alla mano del compagno. Ma nella pallanuoto esiste anche il passaggio in acqua in tre situazioni». La palla cade sull’acqua, scivola rallentando e la si prende da lì; dopo che ha toccato l’acqua è di chi ci arriva prima, avversari e portiere compresi (`passaggio-acqua.js`, `ACQUA` in `taratura.js`, `ball.sullAcqua`).
+
+- **Impostazione tranquilla** («ma non è sempre corretto»): ad attacco schierato, chi passa tiene la palla da almeno 0,6 s e non ha nessuno addosso, restano più di 10 s, il compagno è quasi fermo a 2,5-7,5 m. Alla mano di prima intenzione, con un avversario entro 0,9 m dalla linea, con l’uomo in più, sul tiro libero, a chi entra e a chi può tirare subito. Il computer lo fa in poco più di metà di questi casi. Per Ale vale lo stesso con PASSA: sceglie il gioco.
+- **Centroboa marcato**: la palla scende davanti a lui dalla parte di chi passa e la prende dall’acqua. Se è libero di tirare resta alla mano.
+- **Controfuga**: a chi nuota verso la porta senza nessuno davanti, la palla va da 1,2 a 5,2 m più avanti. Mai a meno di 4,4 m dalla porta e mai dove il portiere arriva prima («il portiere esce e la recupera»); mai così lunga da restare ferma ad aspettarlo oltre 0,9 s («il vantaggio si annulla»); mai con chi insegue a portata di braccio.
+- Dall’acqua niente tiro al volo. Se nessuno ci va, dopo 2,5 s è una palla vagante. Prova `npm run passaggi-acqua`, misure `strumenti/sonda-tipi-passaggio.mjs --tempo=240`.
+
+## Due contro due in ripartenza (v1.82)
+
+Nei manuali non c’è una soluzione scritta per il due contro due: larghezza e incrocio vengono dai principi FIN, il resto è una scelta nostra da provare con Ale (`due-contro-due.js`, `DUE_CONTRO_DUE`).
+
+- Si riconosce entro 12 s dal recupero e fra 12 e 4,5 m dalla porta, se il terzo attaccante è almeno 2 m più indietro e il terzo difensore 1,5 m. Una volta per azione, per 6 s al massimo; finisce se la palla si perde o rientra un altro difensore.
+- I due si allargano, uno per parte. A 7,5 m dalla porta si incrociano: chi è senza palla passa davanti (mai entro i 2 metri), i due difensori si intralciano.
+- Tira chi vede la porta: chi ha la palla, oppure il compagno se ha superato il suo uomo. Niente palla indietro finché dura.
+- Situazioni preparate uguali (`strumenti/sonda-due-contro-due.mjs`): gol 3% prima, circa 30% ora; senza incrocio 18%.
+
 ## Centroboa ad attacco schierato (v1.73, manuale FIN)
 
 Senza palla e entro 5 m il centroboa aspetta di spalle alla porta (`frontePalla` in `fisica.js`, `POSIZIONE_BOA.spalle`): si gira verso la palla solo quando il passaggio è per lui. In superiorità resta come prima. Ad azione costruita chi ha la palla preferisce il compagno da cui la boa si serve, se il marcatore gli copre la linea (`latoAperto` in `tiri.js`, `POSIZIONE_BOA.lato`): la palla va dal lato che la boa apre. Prova `npm run manuale-boa`. Confronto completo con i due manuali e sezioni ancora da fare in `docs/riferimenti/manuali-fin-e-majoni.md`.

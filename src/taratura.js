@@ -123,6 +123,12 @@ export const TRANSIZIONE=Object.freeze({ lineaPeso:0.6, mancino:0.8, resta:0.5, 
 // SUPERIORITÀ SU DUE LINEE: 1, 6 e 5 ai 2 metri, 2 e 4 a «seconda» m (a «lato» m dal centro), il 3 a «ultimo» m; prima 2, 4 e 3 andavano ai
 // posti dell'attacco schierato (5,5 e 7 m). In triangolo, così nessun difensore ne marca due.
 export const CONTROFUGA=Object.freeze({ apre:0.3, energia:0.35, battuto:0.4, servito:0.8, dietro:1.5, stacco:1.6, arrivo:8.5, lungo:14, primaLibera:1.1, primaLato:2, seconda:4.7, lato:2.4, ultimo:6.3, varco:1.7, largo:4.4, eta:12, lineaPeso:2, incrocioD:1.6, rientra:1.5, aggiraDa:6, aggiraLato:1.5 });
+// DUE CONTRO DUE IN RIPARTENZA (v1.82, due-contro-due.js). Si riconosce entro «eta» s dal recupero, con la palla fra «fino» e «da» m dalla porta,
+// il terzo attaccante almeno «terzo» m e il terzo difensore almeno «terzoDifende» m dietro la palla. Larghi «largo» m dal centro; a «incrocia» m si
+// scambiano il lato: chi ha la palla arriva a «conclude» m e a «stretto» dal centro, l'altro a «sottoPorta» m e «palo» dal centro. Tira chi vale
+// di più (valoreTiro, 0-1): da solo sopra «basta», negli ultimi «ultimo» s sopra «bastaFine»; si passa se il compagno vale «meglio» in più.
+export const DUE_CONTRO_DUE=Object.freeze({ eta:12, da:12, fino:4.5, terzo:2, terzoDifende:1.5, durata:6, largo:2.8, incrocia:7.5, conclude:4.6, stretto:1.2,
+  sottoPorta:3, palo:2, tiro:6.8, corridoio:0.5, basta:0.55, bastaFine:0.35, ultimo:1.2, meglio:0.05, riceve:0.8, superato:0.3, riceveSuperato:0.45, rischio:0.3 });
 // TIRI SPECIALI IN CONTROFUGA (v0.31, prima scritti in controfuga.js): tasto a comparsa per il giocatore e scelta del computer.
 // durata e pausa del tasto (s); sotto «vicino» m colonnello, sopra schizzo; tra «min» e «max» m dalla porta; il computer arriva fino a
 // «maxComputer». v0.81 (Ale: «troppi tiri a schizzo e colonnello»): solo nella controfuga vera, entro «eta» s dal recupero della
@@ -472,6 +478,18 @@ export const SPAZI=Object.freeze({ portatore:3 });
 // «libero» m: la palla gli arriva in mano e può tirare subito, anche al volo; vale anche per il centroboa che si è liberato, v0.55).
 // Al centroboa marcato il passaggio resta in acqua davanti a lui, con la velocità del morbido.
 export const PASSAGGI={ morbido:[6.5,2.5], altezza:0.12, davanti:0.3, errore:0.6, ultimi:8, lungo:8, lato:6, transizione:10, corridoio:0.9, tiro:6.5, libero:1.5 };
+// PASSAGGIO IN ACQUA (v1.82, Ale 24/12; passaggio-acqua.js). La palla cade sull'acqua e scivola ancora 1-1,5 m rallentando (misurato con la
+// fisica del gioco). «velocita» = base + ×Passaggio m/s, più lento di quello alla mano perché il ritmo è tranquillo; «lancio» in controfuga.
+// CALMA: almeno «tempo» s da giocare, lungo «metri», chi passa entro «schierato» m dalla porta e con «chiPassa» m liberi (Ale «chiPassaUomo»), chi riceve quasi
+// fermo («fermo» m/s) con «riceve» m; Ale non lo riceve in acqua dove può tirare (libero di «puoTirare» entro «tiro» m); il computer lo fa
+// «volte» su uno. CORSA: nessun difensore a meno di «strada» m dalla linea fra lui e la porta; punto davanti a chi nuota, da «poco» a «avanti» m, mai a meno di «porta» m dalla porta; lui ci arriva prima dei
+// difensori di «margine» s e del portiere di «margineGK», al massimo «attesa» s dopo la palla. «fronte»: m dalla palla entro cui chi la
+// raccoglie non gira più il corpo.
+export const ACQUA=Object.freeze({ velocita:[5.4,1.6], lancio:[7.5,2.5], fronte:1.3,
+  calma:Object.freeze({ tempo:10, metri:[2.5,7.5], schierato:10, chiPassa:0.7, chiPassaUomo:1.3,tenuta:.6, fermo:1.2, riceve:0.75, puoTirare:1.5, tiro:6.5, volte:0.55, scivola:1.1 }),
+  boa:Object.freeze({ scivola:0.8 }),
+  corsa:Object.freeze({ strada:2.2, corpo:0.85, discesa:2.6, porta:4.4, nuota:0.7, minimo:3, lungo:18, dietro:1, eta:14, avantiDi:2.5, avanti:5.2, poco:1.2, attesa:0.9, stringe:0.6, margine:0.15,
+    margineGK:0.4, braccia:0.9, legge:0.35, uscita:7.5, scivola:1.1, errore:0.8 }) });
 // PRESA del passaggio: distanza orizzontale massima dal corpo (braccio teso verso la palla) e altezza massima della palla.
 // v0.56: alla mano 0,5 m (prima 0,85 m dal centro del corpo); v0.57: 0,5 → 0,55, il portiere arriva più lontano (due mani, tuffo).
 export const PRESA={ raggio:0.55, portiere:0.9, alto:1.5 };

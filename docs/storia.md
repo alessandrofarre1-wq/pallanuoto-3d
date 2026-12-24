@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.82 — Passaggi in acqua, 2 contro 2 in ripartenza ed esultanza del portiere](versioni/v182-passaggi-acqua.md).
 - [v1.81 — Schermate più semplici, con le stesse misure](versioni/v181-schermate.md).
 - [v1.80 — Il rigore si gioca con un gesto](versioni/v180-rigore-gesto.md).
 - [v1.79 — Il tiro sale fino al costume, e la nuova icona](versioni/v179-tiro-costume.md).

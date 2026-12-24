@@ -2,6 +2,7 @@
 import { GESTO, dist } from './costanti.js';
 import { angoloPerMira, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { guidaRecupero } from './recupero-difensore.js';
+import { puntoPresaAcqua } from './passaggio-acqua.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
 import { inp, inputEpoch, pressed, prev, released } from './input.js';
@@ -288,6 +289,13 @@ export function aiutoGuida(p,ix,iz){
   // ancora tenuta nella direzione usata per mirare il passaggio (il comando passa subito a chi riceve: prima nuotava via dalla palla)
   const mira=ball.levettaMira, ml=mira?Math.hypot(mira.x,mira.z):0;
   const comeFerma=m<0.3||(ml>0&&ball.target===p&&(ix*mira.x+iz*mira.z)/(m*ml)>0.82);
+  // v1.82: sul passaggio in acqua si va al punto in cui la palla arriva, poi sulla palla
+  const acqua=ball.state==='flight'&&ball.kind==='pass'&&ball.target===p?puntoPresaAcqua():null;
+  if(comeFerma&&acqua){
+    const dx=acqua.x-p.x, dz=acqua.z-p.z, d=Math.hypot(dx,dz);
+    if(d>0.2){ const k=Math.min(1,d/0.6); _g[0]=dx/d*k; _g[1]=dz/d*k; } else { _g[0]=_g[1]=0; }
+    return _g;
+  }
   if(comeFerma&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
     const vx=ball.vx, vz=ball.vz, v2=vx*vx+vz*vz||1, u=Math.max(0,((p.x-ball.x)*vx+(p.z-ball.z)*vz)/v2);
     const dx=ball.x+vx*u-p.x, dz=ball.z+vz*u-p.z, d=Math.hypot(dx,dz);
@@ -305,7 +313,7 @@ export function aiutoGuida(p,ix,iz){
   let tx=null, tz=0;
   const h=ball.holder;
   if(pallaVagante()){ const tt=Math.min(0.6,dist(p,ball)/3); tx=ball.x+ball.vx*tt; tz=ball.z+ball.vz*tt; }
-  else if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){ tx=ball.tx; tz=ball.tz; }
+  else if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){ tx=acqua?.x??ball.tx; tz=acqua?.z??ball.tz; }
   else if(h&&h.team!==p.team&&!h.isGK&&dist(p,h)<7){ tx=h.x; tz=h.z; }
   if(tx===null) return _g;
   const dx=tx-p.x, dz=tz-p.z, d=Math.hypot(dx,dz); if(d<0.25) return _g;
