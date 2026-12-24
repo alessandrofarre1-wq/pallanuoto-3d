@@ -683,8 +683,8 @@ export const PRESSING_CONSUMO=0.008;
 export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // RIGORE ARCADE (v1.18, spunto H; Ale il 7/12: «va bene il mirino che si stringe con TIRO al momento giusto»; rigore-arcade.js). Numeri di
 // gioco; riferimento reale: nei grandi tornei internazionali segna il 77-80% dei rigori (Lupo e altri, mondiali 2007-2009 e sei
-// tornei; Int. J. Perf. Analysis in Sport 11(2), 2011). Con la squadra di Ale l'inquadratura va sulla porta e il punto si sceglie con
-// la levetta (velocita m/s, larga e alta).
+// tornei; Int. J. Perf. Analysis in Sport 11(2), 2011). Con la squadra di Ale l'inquadratura va sulla porta e l'angolo si sceglie con un
+// gesto (RIGORE_GESTO, v1.80; prima un punto bianco mosso con la levetta).
 // - Tiro: tenendo TIRO l'anello si stringe da «anello» m al minimo in 0,9 s (carica piena, PRONTO), poi si riallarga fino al
 //   controfallo (RIGORE_TIRO.fermo); la palla va in un punto a caso dentro l'anello. Minimo «minimo» m con Precisione 90 e fiato pieno,
 //   +«precisione» volte ogni 30 punti in meno, +«stanchezza» volte da fiato pieno a vuoto.
@@ -702,7 +702,7 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 //   Se il tiratore la sorprende, legge il volo da due posizioni visibili come su azione.
 //   Misura v1.18 (sonda, Ale che tira negli angoli a PRONTO senza guardare il portiere): con il lato indovinato e il tuffo in anticipo
 //   il portiere para circa 6 volte su 10; con intuitoLato 0,45-0,6 Ale segnava il 50-73%, con 0,35-0,5 l'82% su 140 tiri.
-export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisione:1, stanchezza:0.8, riallarga:0.7,
+export const RIGORE_ARCADE={ anello:0.8, minimo:0.1, precisione:1, stanchezza:0.8, riallarga:0.7,
   larghezza:1.42, alto:0.84, basso:0.14,
   attesa:[0.9,2.4], ritmo:0.14, lettura:0.3, cambioLato:0.85,
   angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
@@ -711,7 +711,19 @@ export const RIGORE_ARCADE={ velocita:[2.4,1.4], anello:0.8, minimo:0.1, precisi
   // v1.63: reazione al tuffo comandato, i valori di prima (nelle azioni ora dipende di più dai Riflessi: PARATA_PORTIERE).
   reazione:[0.05,0.08],
   tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
+  // v1.80: quanto prima del tiro il braccio del computer dice dove va, da Riflessi bassi ad alti (s): spalle, gomito e mano. Misura con chi
+  // reagisce come una persona (0,3-0,5 s, lato sbagliato 15 volte su 100), 240 rigori a prova: [0,40, 0,52] ne para il 13%, [0,48, 0,58] il
+  // 29%, [0,50, 0,62] il 40%, [0,56, 0,64] il 51%; a indovinare circa il 25%, nella realtà non ne entrano 20-23 su 100
+  leggi:[0.5,0.62],
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
+// GESTO DEL RIGORE (v1.80, gesto-rigore.js): il movimento del dito al posto del punto bianco. Pixel riferiti a uno schermo alto 390, tempi in
+// millisecondi veri. minimo = sotto non è un gesto; pieno = lunghezza che arriva nell'angolo; svelto = pixel al secondo di un lancio preciso;
+// storto e massimo = quanto si allarga l'errore (1 = il doppio) per un movimento curvo o lento; pausa = dito fermo prima di alzarsi, nessun
+// lancio; fermo = partito e fermato a metà, controfallo; tuffo = parte del gesto pieno a cui il portiere parte; angolo = gradi fra angolo
+// basso e alto; sopra = gradi oltre i quali si va sopra la testa; vicino/largo = metri dal centro con un gesto corto e pieno;
+// quota/mezza = altezza dell'angolo basso, di quello alto e del gesto corto.
+export const RIGORE_GESTO=Object.freeze({ finestra:260, minimo:22, pieno:105, svelto:420, storto:3, massimo:1.4, pausa:120, fermo:350, tuffo:.45,
+  angolo:Object.freeze([20,42]), sopra:Object.freeze([62,84]), vicino:.45, largo:1.16, quota:Object.freeze([.2,.7]), mezza:.42 });
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
 // tira, su corsie fino a «larghezza» m dal centro. Prima tutti sulla linea dei 6 metri.

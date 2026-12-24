@@ -246,15 +246,10 @@ export function aggiornaFreccia(energia) {
   freccia.scale.setScalar(36/(innerHeight*camera.projectionMatrix.elements[5]));
 }
 // mirino sulla porta: mostra dove andrà il tiro mentre lo si carica (come nel riferimento)
-export const miraTiro = new THREE.SpriteMaterial({depthTest:false,transparent:true,map:canvasTex(64,64,(x,w,h)=>{
+const miraTiro = new THREE.SpriteMaterial({depthTest:false,transparent:true,map:canvasTex(64,64,(x,w,h)=>{
   for(const [colore,spessore] of [['#0b1d33',9],['#fff',4]]){ x.strokeStyle=colore; x.lineWidth=spessore; x.lineCap='round';
     x.beginPath(); x.arc(w/2,h/2,20,0,7); x.stroke();
     for(const [a,b,c,d] of [[w/2,3,w/2,17],[w/2,h-3,w/2,h-17],[3,h/2,17,h/2],[w-3,h/2,w-17,h/2]]){ x.beginPath(); x.moveTo(a,b); x.lineTo(c,d); x.stroke(); } } })});
-export const puntoRigore = new THREE.SpriteMaterial({name:'punto-rigore',transparent:true,depthTest:false,
-  depthWrite:false,toneMapped:false,fog:false,sizeAttenuation:false,map:canvasTex(64,64,ctx=>{
-    ctx.beginPath(); ctx.arc(32,32,22,0,Math.PI*2); ctx.fillStyle='#182a3a'; ctx.fill();
-    ctx.beginPath(); ctx.arc(32,32,16.5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-  })});
 export const mirino = new THREE.Sprite(miraTiro);
 mirino.name='mira-sulla-porta';
 mirino.scale.set(0.8,0.8,1); mirino.renderOrder=6; mirino.visible=false; scene.add(mirino);

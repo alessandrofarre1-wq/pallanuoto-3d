@@ -110,8 +110,7 @@ Riferimento per v1.60, v1.61 e v1.65: i [fotogrammi di Serbia–Italia 2026](../
 - ~~ammucchiata dopo un’entrata, palombella parabile che entrava, portiere spiazzato che si buttava dal lato opposto, avvitamento dopo il tiro~~ (foto di Ale, 23 dicembre) fatti nella v1.77.
 - ~~schermata dei cambi più bella e funzionale~~ (Ale, 23 dicembre: «non ha neanche senso che ci sia un wall of text») fatta nella v1.78. Principio per tutte le schermate: prima usabili, poi complete; da applicare anche a Tattica, Opzioni e Comandi.
 - ~~tiro con il corpo fuori dall’acqua fino al costume~~ (Ale, 23 dicembre, con una sua foto del 2013: «il giocatore per tirare sale fino al costume») e icona dalla stessa posa: fatti nella v1.79.
-- icona del gioco dalla stessa posa, nello stile cartoon del gioco: due prove, senza calottina come nella foto e con la calottina.
-- rigore con un gesto al posto del punto bianco, per chi tira e per chi para (Ale, 23 dicembre: «mi sembra troppo semplice»); risultati uguali. Proposta fatta, si aspetta la scelta di Ale.
+- ~~rigore con un gesto al posto del punto bianco, per chi tira e per chi para~~ (Ale, 23 dicembre: «mi sembra troppo semplice»), risultati uguali: fatto nella v1.80, Ale deve provarlo sull’iPhone.
 
 **Tasti sullo schermo con controller e tastiera** (23 dicembre): «non devono sparire tutti i tasti. La selezione dello schema di uomo in più o a uomini pari o il cambio volante devono rimanere» — fatto nella v1.70, [rapporto](../versioni/v170-tasti-schermo.md).
 

@@ -5,11 +5,14 @@ const $=id=>document.getElementById(id);
 const DETTAGLI={
   tiro:{ titolo:'Tiro', righe:{
     touch:['Per passare durante una finta, mira con la levetta e fai scivolare il pollice da TIRO a PASSA. Sollevalo su PASSA.','Anello oro e PRONTO: potenza piena.','Tocca TIRO mentre arriva il passaggio: tiro al volo.',
-      'Rigore: la levetta sposta il punto bianco. Rilascia TIRO su PRONTO. In porta TIRO diventa TUFFO.'],
+      'Rigore: tieni il dito sull’acqua, l’anello si riempie; poi lancialo verso l’angolo, svelto e dritto. Se ti fermi a metà è controfallo.',
+      'In porta sul rigore: guarda spalle, gomito e mano di chi tira e lancia il dito verso l’angolo. Un tocco: resti al centro.'],
     tastiera:['Anello oro e PRONTO: potenza piena.','K mentre arriva il passaggio: tiro al volo.',
-      'Rigore: le frecce spostano il punto bianco. Rilascia Spazio o K su PRONTO. In porta è il tuffo.'],
+      'Rigore: tieni Spazio o K e rilascia su PRONTO con la freccia verso l’angolo. Su e di lato insieme: angolo alto.',
+      'In porta sul rigore: guarda il braccio di chi tira, poi freccia verso l’angolo e Spazio o K.'],
     pad:['Anello oro e PRONTO: potenza piena.','X mentre arriva il passaggio: tiro al volo.',
-      'Rigore: la levetta sposta il punto bianco. Rilascia X su PRONTO. In porta X è il tuffo.'],
+      'Rigore: levetta destra indietro per caricare, poi spingila verso l’angolo. Oppure tieni X e rilascia con la levetta sinistra verso l’angolo.',
+      'In porta sul rigore: guarda il braccio di chi tira e spingi la levetta destra verso l’angolo.'],
     tutti:['Vicino alla porta il tiro lo sceglie il giocatore: lo leggi sotto TIRO.',
       'Mira sul lato che il portiere sta lasciando. Se abbocca alla finta alza le braccia: da vicino puoi tirare sotto il braccio.',
       'Per spezzare il ritmo, rilascia il tasto del tiro mentre il braccio rientra dalla finta.',

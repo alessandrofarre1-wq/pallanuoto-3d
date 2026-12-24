@@ -1,3 +1,7 @@
+## v1.80 — Nel rigore un punto bianco si muoveva sulla porta con la levetta
+
+Dalla v1.18 la levetta spostava un punto bianco sulla porta e si rilasciava TIRO a carica piena; in porta il punto indicava dove tuffarsi e il lato si poteva solo indovinare. Per Ale «mi sembra troppo semplice». Ora si lancia il dito verso l’angolo, il punto non c’è più e in porta si legge il braccio di chi tira (`RIGORE_GESTO`, `RIGORE_ARCADE.leggi`). Le prove `rigore-arcade`, `rigori-finali` e `freccia-stamina` aspettavano il punto bianco: ora controllano che non ci sia; con le frecce la direzione tenuta è direttamente l’angolo della porta.
+
 ## v1.79 — Nel tiro il bacino restava 16 cm sotto l’acqua; l’icona era l’illustrazione a mezzo busto
 
 Il bacino disegnato non saliva mai oltre 16 cm sotto il pelo dell’acqua. Dalla foto di Ale del 2013: nel tiro da fuori con spazio, forza e fiato arriva al pelo dell’acqua (`TIRO_COSTUME`), ginocchia e piedi sempre sotto. Negli altri tiri il limite resta 16 cm. `npm run gesti` controllava il gomito piegato (55-115°) su ogni tiro: ora lo controlla sul tiro normale, quello pieno (125-172°) è in `npm run tiro-costume`.

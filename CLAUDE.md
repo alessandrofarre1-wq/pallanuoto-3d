@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.80](docs/versioni/v180-rigore-gesto.md) il rigore si gioca con un gesto: niente punto bianco sulla porta (Ale: «mi sembra troppo semplice»). Chi tira tiene il dito, attorno si riempie l’anello, poi lo lancia verso l’angolo; svelto e dritto è preciso, fermarsi a metà è controfallo. In porta si legge il braccio di chi tira (palla e spalle dalla parte del tiro, mano bassa = tiro alto, prima con più Riflessi) e si lancia il dito da quella parte. Controller: levetta destra indietro e poi verso l’angolo; tastiera: freccia e tasto. I risultati restano quelli di prima (`gesto-rigore.js`, `RIGORE_GESTO`, `RIGORE_ARCADE.leggi`, `npm run rigore-gesto`).
+
 Nella [v1.79](docs/versioni/v179-tiro-costume.md) chi tira da fuori con spazio, forza e fiato esce dall’acqua fino al costume, come Ale nella sua foto del 2013: bacino al pelo dell’acqua (prima 16 cm sotto), braccio indietro quasi teso, mano libera avanti sull’acqua, schizzo ai fianchi. Marcati, stanchi, vicini, tiro di polso e rigore restano bassi. Solo disegno: palla e lancio identici. L’icona è il giocatore del gioco in quella posa, con il titolo di prima; la foto non è nel progetto (`TIRO_COSTUME` in `grafica/pose.js`, `COSTUME_VISTA` in `grafica/tiro-plask-vista.js`, `strumenti/icone-pwa.mjs`, `npm run tiro-costume`).
 
 Nella [v1.78](docs/versioni/v178-cambi.md) la schermata dei cambi è la vasca con i visi: i sette al loro posto con l’energia, accanto a chi conviene cambiare il viso di chi entrerebbe, un tasto solo che prepara tutti i cambi e poi diventa «Riprendi» (prima un tocco per ogni cambio). A mano si tocca chi esce e poi chi entra; i numeri solo per chi si tocca. Il criterio vale per tutte le schermate: prima l’uso, poi la completezza (`panchinaVista.js`, `grafica/ritratti.js`, `cambiConsigliati`, `npm run cambi`).
@@ -125,7 +127,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `gesto-rigore.js` (dito e levetta destra nel rigore), `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`palombella-portiere.js`/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `zona-mista.js` (zone 1-4), `palla-a-fianco.js` (dirottamento e levarpalla), `lotta.js` (centroboa), `centroboa.js`,
@@ -162,7 +164,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s veri
   è controfallo (alza e tira). Tiro al volo (TIRO mentre la palla arriva o subito dopo PASSA, v1.72), PASSA anticipato negli ultimi 0,2 s, colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore arcade (v1.18, anche nella serie;
-  `RIGORE_ARCADE`): levetta = mirino, TIRO tenuto stringe l'anello, si rilascia stretto; in porta TIRO è TUFFO.
+  `RIGORE_ARCADE`) con il gesto (v1.80, `RIGORE_GESTO`): si tiene il dito e lo si lancia verso l'angolo; in porta si legge il braccio e si lancia il dito da quella parte.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella; S sprint; C cambia; F comando avanzato; Q/W/E chiamate mostrate
   (Q in difesa: emergenza sulla boa); 4 e R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica, View = cambio consigliato; Opzioni → Prova dei tasti. Con tastiera o controller via levetta e tasti dell’azione, mai schemi e cambi (v1.70).
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)

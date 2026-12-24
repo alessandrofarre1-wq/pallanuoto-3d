@@ -37,25 +37,9 @@ await pg.waitForFunction('window.__pallanuoto && window.__raf && window.__pallan
 let ok = true; const prova = (bene, testo) => { console.log(`${bene ? '✓' : '✗'} ${testo}`); if (!bene) ok = false; };
 // Ogni scena ha già presentato il fotogramma. Salvarlo non deve avanzare il gioco e cambiare i tiri del campione.
 const foto = async nome => { if (FOTO) await pg.screenshot({ path: path.join(FOTO, nome + '.png') }); };
-async function verificaPunto(nome) {
-  const d=await pg.evaluate(()=>{
-    const H=window.__pallanuoto, A=H.arcade.stato();
-    const punto=H.ball3d.parent.getObjectByName('mira-sulla-porta'), mat=punto.material;
-    const c=mat.map.image, row=c.getContext('2d').getImageData(0,c.height/2,c.width,1).data;
-    let bianchi=0, disegnati=0;
-    for(let i=0;i<row.length;i+=4){
-      if(row[i+3]<128)continue;
-      disegnati++;
-      if(Math.min(row[i],row[i+1],row[i+2])>245)bianchi++;
-    }
-    const scala=punto.scale.y*H.camera.projectionMatrix.elements[5]*innerHeight/2/c.height;
-    const a=punto.position.clone().project(H.camera);
-    return {visibile:punto.visible&&mat.name==='punto-rigore'&&!mat.sizeAttenuation,
-      errore:punto.position.distanceTo(H.camera.position.clone().set(A.gx,A.mira.y,A.mira.z)),
-      diametro:disegnati*scala,bianco:bianchi*scala,css:[(a.x+1)*innerWidth/2,(1-a.y)*innerHeight/2]};
-  });
-  prova(d.visibile&&d.errore<1e-6&&d.diametro>=8&&d.diametro<=11&&d.bianco>=6&&d.bianco<=d.diametro-1,
-    `${nome}: punto bianco ${d.bianco.toFixed(1)} px, con bordo ${d.diametro.toFixed(1)} px, centro (${d.css.map(v=>v.toFixed(1)).join(', ')}) px sulla mira effettiva`);
+// v1.80: niente punto sulla porta, l'angolo lo dà il gesto (rigore-gesto-v180.mjs)
+async function senzaPunto(nome) {
+  prova(await pg.evaluate(()=>!window.__pallanuoto.ball3d.parent.getObjectByName('mira-sulla-porta').visible), `${nome}: nessun punto sulla porta`);
 }
 await pg.evaluate(() => { const H = window.__pallanuoto; H.scegliSquadre('ITA', 'HUN'); document.getElementById('goBtn').click(); window.__salta(420);
   // aiuti della prova: punto della porta sullo schermo (-1..1) e rigore pulito per la squadra indicata
@@ -89,23 +73,22 @@ const a0 = await pg.evaluate(() => { const H = window.__pallanuoto, avviato = wi
   const A = H.game.arcade, s = A.s, gx = A.s.team.dir * 12.5, b = document.querySelector('.tb[data-b="shoot"]');
   const nascosto = q => getComputedStyle(document.querySelector(q)).display === 'none';
   return { avviato, ruolo: A.ruolo, fase: A.fase, ctrl: H.ctrl === s, classe: document.body.classList.contains('rigore-arcade'),
-    passa: nascosto('.tb[data-b="pass"]'), sprint: nascosto('.tb[data-b="sprint"]'), cambia: nascosto('.tb[data-b="sw"]'), tiro: !nascosto('.tb[data-b="shoot"]'),
+    levetta: nascosto('#joy'), passa: nascosto('.tb[data-b="pass"]'), sprint: nascosto('.tb[data-b="sprint"]'), cambia: nascosto('.tb[data-b="sw"]'), tiro: !nascosto('.tb[data-b="shoot"]'),
     etichetta: b.querySelector('b').textContent + ' · ' + b.querySelector('small').textContent,
     fov: +H.camera.fov.toFixed(1), centro: window.__schermo(gx, 0.45, 0), pali: [window.__schermo(gx, 0.45, -1.5), window.__schermo(gx, 0.45, 1.5)],
     tiratore: window.__schermo(s.x, 0.3, s.z), mira: window.__schermo(gx, A.mira.y, A.mira.z) }; });
-prova(a0.avviato && a0.ruolo === 'tiro' && a0.fase === 'mira' && a0.ctrl, `A1. rigore di Ale: si gioca con il mirino (${a0.ruolo}, ${a0.fase})`);
-prova(a0.classe && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · tieni premuto$/.test(a0.etichetta), `A2. restano solo levetta e TIRO («${a0.etichetta}»)`);
+prova(a0.avviato && a0.ruolo === 'tiro' && a0.fase === 'mira' && a0.ctrl, `A1. rigore di Ale: si gioca dal dischetto con il gesto (${a0.ruolo}, ${a0.fase})`);
+prova(a0.classe && a0.levetta && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · tieni e lancia$/.test(a0.etichetta), `A2. resta solo TIRO («${a0.etichetta}»)`);
 const largo = Math.abs(a0.pali[1].x - a0.pali[0].x);
 prova(a0.fov < 30 && Math.abs(a0.centro.x) < 0.25 && Math.abs(a0.centro.y) < 0.5 && largo > 0.5 && Math.abs(a0.tiratore.x) < 1 && Math.abs(a0.tiratore.y) < 1,
   `A3. inquadratura sulla porta: porta al centro (${a0.centro.x}, ${a0.centro.y}), larga ${largo.toFixed(2)} dello schermo, tiratore in vista, fov ${a0.fov}`);
 await foto('rigore-tiro-mira');
-await verificaPunto('Tiratore, prima di caricare');
-const a1 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, gx = A.s.team.dir * 12.5, z0 = A.mira.z, y0 = A.mira.y, s0 = window.__schermo(gx, y0, z0);
-  window.__tasto('keydown', 'ArrowRight'); window.__salta(20); window.__tasto('keyup', 'ArrowRight');
-  window.__tasto('keydown', 'ArrowUp'); window.__salta(10); window.__tasto('keyup', 'ArrowUp'); window.__salta(1);
-  const s1 = window.__schermo(gx, A.mira.y, A.mira.z);
-  return { dz: +(A.mira.z - z0).toFixed(2), dy: +(A.mira.y - y0).toFixed(2), dx: +(s1.x - s0.x).toFixed(3), dsy: +(s1.y - s0.y).toFixed(3), ancora: H.game.penalty === A.s && !A.s.act }; });
-prova(a1.ancora && Math.abs(a1.dz) > 0.5 && a1.dx > 0.05 && a1.dy > 0.15 && a1.dsy > 0.02, `A4. la levetta muove il mirino come sullo schermo: destra → a destra (${a1.dx}), su → più alto (${a1.dsy}); ${a1.dz} m di lato, ${a1.dy} m in altezza`);
+await senzaPunto('Tiratore, prima di caricare');
+const a1 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, gx = A.s.team.dir * 12.5, c = window.__schermo(gx, .45, 0), punto = () => { const p = window.__schermo(gx, A.mira.y, A.mira.z); return { z: +Math.abs(A.mira.z).toFixed(2), y: +A.mira.y.toFixed(2), dx: +(p.x - c.x).toFixed(3) }; };
+  window.__tasto('keydown', 'ArrowRight'); window.__salta(2); const destra = punto(); window.__tasto('keydown', 'ArrowUp'); window.__salta(2); const alto = punto();
+  window.__tasto('keyup', 'ArrowRight'); window.__tasto('keyup', 'ArrowUp'); window.__salta(5); return { destra, alto, resta: punto(), ancora: H.game.penalty === A.s && !A.s.act }; });
+prova(a1.ancora && a1.destra.dx > 0.1 && a1.destra.z > 1 && a1.destra.y < .35 && a1.alto.dx > 0.1 && a1.alto.y > .6 && a1.resta.y === a1.alto.y && a1.resta.z === a1.alto.z,
+  `A4. le frecce scelgono l'angolo come sullo schermo: destra → basso a destra, destra e su → alto a destra (${JSON.stringify(a1)})`);
 const a2 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, st = () => H.arcade.stato(), r = [];
   window.__tasto('keydown', 'KeyK');
   for (let i = 0; i < 54; i++) { window.__salta(1); r.push(st().raggio); }
@@ -115,7 +98,7 @@ const a2 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.a
 prova(a2.inizio > 0.6 && a2.meta < a2.inizio && a2.fine <= a2.minimo + 0.02 && a2.sempreGiu, `A5. tenendo TIRO la dispersione si riduce: ${a2.inizio} → ${a2.meta} → ${a2.fine} m (minimo del tiratore ${a2.minimo})`);
 prova(a2.pronto && a2.etichetta === 'PRONTO' && a2.oro, `A6. alla carica piena PRONTO e tasto oro («${a2.etichetta}»)`);
 await foto('rigore-tiro-pronto');
-await verificaPunto('Tiratore, dopo lo spostamento e la carica');
+await senzaPunto('Tiratore, dopo lo spostamento e la carica');
 const a3 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, s = A.s;
   // il portiere del computer lontano dalla linea del tiro: si misura dove entra la palla
   const gk = H.teams[1].players[0]; gk.z = -Math.sign(A.mira.z) * 1.2;
@@ -157,7 +140,7 @@ prova(b0.ruolo === 'parata' && b0.ctrl && b0.manuale && /^TUFFO · /.test(b0.eti
 prova(b0.ancora && b0.fov < 30 && Math.abs(b0.centro.x) < 0.25, `B2. stessa inquadratura sulla porta, il tiratore non ha ancora tirato (${b0.centro.x})`);
 prova(b0.attesa && b0.mani && b0.mani.every(y => y < b0.spalle - 0.02), `B3. il portiere aspetta con le mani basse sull'acqua (mani ${b0.mani}, spalle ${b0.spalle})`);
 await foto('rigore-parata');
-await verificaPunto('Portiere, scelta del tuffo');
+await senzaPunto('Portiere, scelta del tuffo');
 // B0 osserva solo l'attesa. Il suo tiratore sarà anche il primo a battere nella serie:
 // chiudiamo la scena attraverso il motore prima di chiedergli un nuovo rigore.
 await pg.evaluate(()=>{
@@ -262,7 +245,7 @@ prova(doppie>0&&inAsse.every(q=>!q.bloccata||q.intento?.dueMani),
 const c0 = await pg.evaluate(() => { const H = window.__pallanuoto, avviato = window.__rigore(1, { autoplay: true }); const s = H.game.penalty; let tiro = false;
   for (let i = 0; i < 60 * 3 && !tiro; i++) { window.__salta(1); tiro = H.ball.shooter === s && H.ball.kind === 'shot'; }
   return { avviato, arcade: !!H.game.arcade, tiro, t: +H.game.penT.toFixed(2) }; });
-prova(!c0.avviato && !c0.arcade && c0.tiro && c0.t < 2.2, `C1. computer contro computer: rigore di sempre, senza mirino (tiro a ${c0.t} s)`);
+prova(!c0.avviato && !c0.arcade && c0.tiro && c0.t < 2.2, `C1. computer contro computer: rigore di sempre, senza gesto (tiro a ${c0.t} s)`);
 await pg.evaluate(() => { window.__salta(150); window.__pallanuoto.replay?.interrompiReplay?.(); });
 const c1 = await pg.evaluate(() => { const H = window.__pallanuoto, R = H.renderer, misura = () => { R.info.reset(); H.__ridisegna(); return { calls: R.info.render.calls, tri: R.info.render.triangles }; };
   window.__rigore(0); window.__salta(30); window.__conDisegno(); const tiro = misura();

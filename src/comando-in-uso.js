@@ -20,4 +20,4 @@ const TASTI=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Key
   'Digit1','Digit2','Digit3','Digit4','Digit5','Escape']);
 export const tastoDelGioco=e=>TASTI.has(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey;
 // Una levetta un po' storta a riposo non è un comando: serve metà corsa, oppure un tasto premuto.
-export const padMosso=gp=>gp.buttons.some(b=>b?.pressed)||Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.5;
+export const padMosso=gp=>gp.buttons.some(b=>b?.pressed)||Math.hypot(gp.axes[0]||0,gp.axes[1]||0)>.5||gp.mapping==='standard'&&Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.5;
