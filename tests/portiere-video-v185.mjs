@@ -97,11 +97,31 @@ try{
     if(c.tipo!=='scivola'){ // il palmo sta nel volume che ferma la palla (raggio 11 cm), e la palla può averlo toccato fra due fotogrammi
       assert.ok(c.contatto&&c.contatto.cm<16,`${chi}: la mano arriva sulla palla`);assert.ok(c.oscilla[1]-c.oscilla[0]<.06,`${chi}: in attesa la testa sta ferma`); }
   }
+  // v1.86, battuto sul palo lontano (Ale: «il braccio rimane bloccato e si sovrappone con il corpo e la faccia»): da quando la palla gli arriva fino a
+  // 0,7 s dopo il gol l'avambraccio resta lontano dalla testa e il petto non gira verso la porta. Prima il braccio finiva a 17-30 cm e ci restava
+  const battuto=await page.evaluate(async()=>{ const H=window.__pallanuoto,Tiri=await import('/src/tiri.js'),A=H.teams[0],B=H.ball,R=H.regole,g=H.game,d=A.dir,gx=12.5*d,k=H.teams[1].players[0],c=A.players[4],V=k.mesh.g.position.constructor;
+    const pos=n=>k.mesh.corpo.ossa[n].getWorldPosition(new V()),out=[];
+    for(const [zT,zM,yM] of [[3.5,-1.3,.6],[-3.5,1.3,.6],[2,-1.3,.6],[-2,1.3,.35]]){ let e=null;
+      for(let prova=0;prova<12&&!(e?.gol&&e.gol<82);prova++){      // gol pulito, non una palla deviata che entra dopo
+        H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;for(const t of H.teams)t.contro=null;B.tentativoPortiere=null;
+        for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null});
+        k.x=gx-d*.7;k.z=zT*.12;Object.assign(c,{x:gx-d*5.2,z:zT,fx:d,fz:0});R.giveBall(c);e={zT,testa:9,quando:0,petto:1,gol:0};
+        for(let f=0;f<=150&&(!e.gol||f<e.gol+38);f++){ let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}
+          g.shot=25;if(g.state!=='play'&&f<=60)g.state='play';c.vx=c.vz=0;c.decideT=9;Object.assign(c,{x:gx-d*5.2,z:zT});
+          if(f===60){Tiri.launch(c,gx,yM,zM,.34,'shot',0);Object.assign(B,{distTiro:Math.hypot(5.2,zT),tipoTiro:'perimetro',crossZ:zM,shotPower:.9,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+          window.__passo();H.replay.interrompiReplay();if(f<69)continue;if(!e.gol&&g.state!=='play')e.gol=f;k.mesh.g.updateWorldMatrix(true,true);
+          const t=pos('testa');for(const x of ['D','S']){const a=pos('avam'+x),m=pos('mano'+x);for(let u=0;u<=1;u+=.125){const L=t.distanceTo(a.clone().lerp(m,u));if(L<e.testa){e.testa=L;e.quando=f;}}}
+          if(k.mesh.corpo.portiereVideo.modo==='tuffo')e.petto=Math.min(e.petto,Math.cos(k.mesh.corpo.portiereVideo.fronte-(k.team.dir>0?0:Math.PI))); } }
+      out.push(e); }
+    return out; });
+  for(const e of battuto){ const chi=`gol sul palo lontano da ${e.zT} m`;console.log(JSON.stringify(e,(k,v)=>typeof v==='number'?+v.toFixed(2):v));
+    assert.ok(e.gol&&e.gol<82,`${chi}: la palla entra`);assert.ok(e.testa>.36,`${chi}: braccio lontano dalla faccia (${(e.testa*100).toFixed(0)} cm, fotogramma ${e.quando}, gol al ${e.gol})`);
+    assert.ok(e.petto>.8,`${chi}: nel tuffo il petto resta verso il campo (${e.petto.toFixed(2)})`); }
   // lo schizzo nasce dove la mano tocca la palla: su una parata alta nessuna goccia parte davanti al viso
   const gocce=await page.evaluate(async()=>{const A=await import('/src/grafica/acqua-eventi.js'),m=A.gocceMesh.instanceMatrix.array,a=A.gocceMesh.geometry.attributes.aAlfa.array;
     for(let i=0;i<120;i++)A.aggiornaGocce(1/60);A.evento('parata',3,1.05,0,1);A.aggiornaGocce(1/600);const y=[];for(let i=0;i<a.length;i++)if(a[i]>0)y.push(m[i*16+13]);return y;});
   assert.ok(gocce.length>2&&gocce.length<9&&Math.min(...gocce)>.95,`schizzo della parata alta dalla mano: ${gocce.length} gocce da ${Math.min(...gocce).toFixed(2)} m`);
   assert.deepEqual(errori,[]);
-  console.log('PASS portiere dal video: attesa, scivolata e tuffo ai due lati');
+  console.log('PASS portiere dal video: attesa, scivolata, tuffo e gol sul palo lontano ai due lati');
 }finally{ await browser.close();await server.close(); }
 process.exit(0);
