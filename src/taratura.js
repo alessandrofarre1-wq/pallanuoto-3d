@@ -613,7 +613,7 @@ export const MIRA={ base:0.52, scala:1.45, curva:3.2, sopra:0.37, globale:1.3 };
 // 6,5 → 9 (la lotta piena arriva ancora più tardi), contrasto 0,24 → 0,21. v1.06 (senza le espulsioni per interferenza si gioca di
 // più in parità: 18,0 espulsioni a squadra, 10,0 dal centro e 2,0 dai contrasti, 16 partite): centro 9 → 5,2, contrasto 0,21 → 0,15;
 // con palleggio e rigori sotto, 16 partite: espulsioni 18,0 → 13,0 a squadra, 66,7% dal centro, procurate nel 21,9% delle azioni in
-// parità (vero 22%). Il totale resta sopra 11 perché le azioni sono 72,5 invece di 50 (il ritmo, da decidere con Ale).
+// parità (vero 22%). Il totale resta sopra 11 perché le azioni sono 73 invece di 50 (il ritmo, da decidere con Ale).
 // v1.87: centro 5,2 → 6,6, perché con meno contrasti a inizio azione le espulsioni scendevano da 8,6 a 7,7 a squadra.
 export const ESPULSIONI={ centro:6.6, contrasto:0.15 };
 // LOTTA_FASE (v0.56): nei primi secondi di un'azione in parità la squadra si sta schierando e il centroboa non ha preso posizione:
