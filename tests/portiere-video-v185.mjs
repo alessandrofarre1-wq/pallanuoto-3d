@@ -88,7 +88,7 @@ try{
   for(const c of r){ const chi=`${c.tipo} ${c.verso>0?'a destra':'a sinistra'}`;
     // raccoglie la palla caduta alle sue spalle senza dare la schiena al campo
     if(c.tiene!==undefined)assert.ok(c.tiene>.4,`${chi}: con la palla in mano il corpo resta verso il campo (${c.tiene.toFixed(2)})`);
-    // v1.88: prima, ripartendo a nuoto, mezzo giro in due fotogrammi (82°) e le gambe da dritte a distese in uno (136 cm)
+    // v1.88: prima, ripartendo a nuoto, fino a 46° in un fotogramma e le gambe da dritte a distese in uno (174 cm)
     assert.ok(c.giro<28,`${chi}: il corpo gira con continuità (${c.giro.toFixed(0)}° in un fotogramma, ${c.quandoGiro})`);
     assert.ok(c.scatto<.32,`${chi}: gambe e testa senza scatti (${(c.scatto*100).toFixed(0)} cm in un fotogramma, ${c.quandoScatto})`);
     if(c.tipo==='dietro'){assert.ok(c.tiene!==undefined&&c.presa<.35,`la palla resta in mano (${(c.presa*100).toFixed(0)} cm)`);continue;}
@@ -110,21 +110,23 @@ try{
   // 0,7 s dopo il gol l'avambraccio resta lontano dalla testa e il petto non gira verso la porta. Prima il braccio finiva a 17-30 cm e ci restava
   const battuto=await page.evaluate(async()=>{ const H=window.__pallanuoto,Tiri=await import('/src/tiri.js'),A=H.teams[0],B=H.ball,R=H.regole,g=H.game,d=A.dir,gx=12.5*d,k=H.teams[1].players[0],c=A.players[4],V=k.mesh.g.position.constructor;
     const pos=n=>k.mesh.corpo.ossa[n].getWorldPosition(new V()),out=[];
-    for(const [zT,zM,yM] of [[3.5,-1.3,.6],[-3.5,1.3,.6],[2,-1.3,.6],[-2,1.3,.35]]){ let e=null;
-      for(let prova=0;prova<12&&!(e?.gol&&e.gol<82);prova++){      // gol pulito, non una palla deviata che entra dopo
+    for(const [zT,zM,yM] of [[3.5,-1.3,.6],[-3.5,1.3,.6],[2,-1.3,.6],[-2,1.3,.35],[2,-1.3,.6],[1,-1.2,.7],[-1,1.2,.7],[1,-1.2,.7]]){ let e=null;
+      for(let prova=0;prova<12&&!(e?.gol&&!e.tocco);prova++){      // gol pulito, non una palla che lui ha deviato e che entra lo stesso
         H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;for(const t of H.teams)t.contro=null;B.tentativoPortiere=null;
         for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null});
-        k.x=gx-d*.7;k.z=zT*.12;Object.assign(c,{x:gx-d*5.2,z:zT,fx:d,fz:0});R.giveBall(c);e={zT,testa:9,quando:0,petto:1,gol:0};
+        k.x=gx-d*.7;k.z=zT*.12;Object.assign(c,{x:gx-d*5.2,z:zT,fx:d,fz:0});R.giveBall(c);e={zT,testa:9,dopo:9,quando:0,petto:1,gol:0};
         for(let f=0;f<=150&&(!e.gol||f<e.gol+38);f++){ let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}
           g.shot=25;if(g.state!=='play'&&f<=60)g.state='play';c.vx=c.vz=0;c.decideT=9;Object.assign(c,{x:gx-d*5.2,z:zT});
           if(f===60){Tiri.launch(c,gx,yM,zM,.34,'shot',0);Object.assign(B,{distTiro:Math.hypot(5.2,zT),tipoTiro:'perimetro',crossZ:zM,shotPower:.9,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
-          window.__passo();H.replay.interrompiReplay();if(f<69)continue;if(!e.gol&&g.state!=='play')e.gol=f;k.mesh.g.updateWorldMatrix(true,true);
-          const t=pos('testa');for(const x of ['D','S']){const a=pos('avam'+x),m=pos('mano'+x);for(let u=0;u<=1;u+=.125){const L=t.distanceTo(a.clone().lerp(m,u));if(L<e.testa){e.testa=L;e.quando=f;}}}
+          window.__passo();H.replay.interrompiReplay();if(f>60&&!e.gol&&B.contattoPortiere?.punto)e.tocco=1;if(f<69)continue;if(!e.gol&&g.state!=='play')e.gol=f;k.mesh.g.updateWorldMatrix(true,true);
+          const t=pos('testa');for(const x of ['D','S']){const a=pos('avam'+x),m=pos('mano'+x);for(let u=0;u<=1;u+=.125){const L=t.distanceTo(a.clone().lerp(m,u));if(e.gol)e.dopo=Math.min(e.dopo,L);if(L<e.testa){e.testa=L;e.quando=f;}}}
           if(k.mesh.corpo.portiereVideo.modo==='tuffo')e.petto=Math.min(e.petto,Math.cos(k.mesh.corpo.portiereVideo.fronte-(k.team.dir>0?0:Math.PI))); } }
       out.push(e); }
     return out; });
   for(const e of battuto){ const chi=`gol sul palo lontano da ${e.zT} m`;console.log(JSON.stringify(e,(k,v)=>typeof v==='number'?+v.toFixed(2):v));
-    assert.ok(e.gol&&e.gol<82,`${chi}: la palla entra`);assert.ok(e.testa>.36,`${chi}: braccio lontano dalla faccia (${(e.testa*100).toFixed(0)} cm, fotogramma ${e.quando}, gol al ${e.gol})`);
+    assert.ok(e.gol&&e.gol<82&&!e.tocco,`${chi}: la palla entra senza che la tocchi`);assert.ok(e.dopo>.36,`${chi}: dopo il gol il braccio è lontano dalla faccia (${(e.dopo*100).toFixed(0)} cm)`);
+    // mentre cerca la palla la mano gli va davanti; con il portiere uscito di due metri nella v1.86 l'avambraccio passava a 17-26 cm dal centro della testa
+    assert.ok(e.testa>.33,`${chi}: il braccio che cerca la palla non copre la faccia (${(e.testa*100).toFixed(0)} cm, fotogramma ${e.quando}, gol al ${e.gol})`);
     assert.ok(e.petto>.8,`${chi}: nel tuffo il petto resta verso il campo (${e.petto.toFixed(2)})`); }
   // lo schizzo nasce dove la mano tocca la palla: su una parata alta nessuna goccia parte davanti al viso
   const gocce=await page.evaluate(async()=>{const A=await import('/src/grafica/acqua-eventi.js'),m=A.gocceMesh.instanceMatrix.array,a=A.gocceMesh.geometry.attributes.aAlfa.array;

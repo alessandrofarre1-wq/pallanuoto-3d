@@ -575,7 +575,7 @@ function reazioneEsultanza(p) {
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 const MANO_SPALLA=.26;      // v1.87, unità del corpo: più piegato di così il braccio del modello si ribalta
-const PARATA_RIENTRO=0.35;      // secondi per tornare dalla posa della parata a quella del gioco (solo disegno)
+const PARATA_RIENTRO=0.45;      // secondi per tornare dalla posa della parata a quella del gioco (solo disegno)
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }

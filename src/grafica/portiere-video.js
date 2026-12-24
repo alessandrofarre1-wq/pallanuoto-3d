@@ -30,7 +30,7 @@ import { raggioVistaPalla } from './dimensioni-palla.js';
 // direzione (m); raccoglie: secondi per tornare alla direzione del gioco dopo aver tenuto la palla; volge: secondi in cui il corpo intero prende il giro quando riparte a nuoto; mezzo: quanto una mano può passare la metà del petto e avanti: quanto sta davanti al petto (m); testa.palla: quanto gira in più la testa.
 // bacino, ginocchio, piede: quote massime nel mondo (m); nel video il bacino arriva a 16 cm sotto il pelo dell'acqua.
 export const PORTIERE_VIDEO=Object.freeze({
-  attesa:{ corsa:0.35, entra:0.22, esce:0.3, vicino:3.4 },
+  attesa:{ corsa:0.35, entra:0.22, esce:0.4, vicino:3.4 },
   scivolata:{ da:0.9, a:0.6, strada:0.45, inizio:[1,6], ancora:[4,9], fine:18, entra:0.12, esce:0.24, ritmo:1.6 },
   tuffo:{ lato:[0.32,0.6], inizio:[1,5], stacco:6.5, disteso:[15,19], quota:[0.62,0.25], ricade:25, specchio:2.3, sopra:1.5, fronte:0.25, entra:0.1, esce:0.3, gambe:1.8 },
   alta:{ quota:0.48, inizio:[0,4], stacco:7, disteso:[15,11], alto:[0.8,0.5], ricade:26, entra:0.1, esce:0.25, gambe:1.8 },
@@ -131,7 +131,7 @@ function avanza(s,p,dt,libero,braccia){
     if(aperto&&meta>=.5&&minaccia&&(s.tentativo!==letto||s.modo==='tuffo'&&s.versoTuffo!==s.mano&&s.faseTuffo<U.stacco)){
       s.versoTuffo=s.mano;s.tentativo=letto;s.inizioTuffo=s.faseTuffo=s.faseGambe=piuVicino(s,'tuffo',U.inizio[0],U.inizio[1],s.versoTuffo>0);passaA(s,'tuffo',W.tuffo);
     }
-    // palla alta davanti a lui: sale in verticale spingendo con le gambe, con un braccio o con tutti e due (v1.87)
+    // palla alta davanti a lui: sale in verticale spingendo con le gambe, con un braccio o con tutti e due (v1.88)
     if(aperto&&meta<.5&&minaccia&&s.tentativo!==letto&&s.modo!=='tuffo'&&letto.gesto!=='uscitaBassa'&&B[1]>V.alta.quota){
       s.due=!!letto.dueMani||s.mano===0;s.versoTuffo=s.mano||letto.latoMano||1;s.tentativo=letto;s.inizioTuffo=s.faseTuffo=s.faseGambe=piuVicino(s,'alta',V.alta.inizio[0],V.alta.inizio[1],s.versoTuffo<0);passaA(s,'alta',W.alta);
     }

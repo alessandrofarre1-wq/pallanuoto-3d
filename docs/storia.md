@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.88 — La parata alta copiata dal video](versioni/v188-parata-alta.md).
 - [v1.87 — Partita meno frenetica](versioni/v187-ritmo.md).
 - [v1.86 — Il braccio del portiere battuto sul palo lontano](versioni/v186-portiere-battuto.md).
 - [v1.85 — Il portiere si muove come nei video di Ale](versioni/v185-portiere-video.md).

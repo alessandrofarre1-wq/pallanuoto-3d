@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.88](docs/versioni/v188-parata-alta.md) la parata alta è copiata dal video di Ale come attesa, scivolata e tuffo: gambe a forbice, spalla che sale, braccio libero giù sull’acqua; con due mani il busto resta dritto (clip `alta`). Finita la parata il corpo torna alla nuotata in 0,45 s e si gira piano, senza scatti (`PARATA_RIENTRO` in `grafica/pose.js`, `s.volge`). Portiere uscito e tiro che gli passa accanto: il braccio non gli copre più la faccia. Solo disegno (`npm run portiere-video`, `strumenti/portiere-foglio.mjs`).
+
 Nella [v1.87](docs/versioni/v187-ritmo.md) la partita è meno frenetica (Ale, con Barceloneta e Ferencváros). Lo scatto è più lento per tutti (`SCATTO` 1,47, era 1,65), nei primi 9 secondi dell’azione il computer contrasta e legge i passaggi la metà delle volte (`PALLA_APPENA_PRESA`) e ruba a fianco solo a chi porta la palla da almeno un secondo. Azioni a partita da 82 a 73, durata da 12,4 a 13,9 s, palle perse dal 27 al 19% (vero 20). Tiri, finte e `SPEED` 1,1 restano; se non basta la prossima leva è `SPEED` (`strumenti/sonda-ritmo.mjs`).
 
 Nella [v1.86](docs/versioni/v186-portiere-battuto.md) il portiere battuto sul palo lontano non si ritrova più il braccio sulla faccia (Ale: «rimane bloccato e si sovrappone con il corpo e la faccia»): se non ci arriva completa il tuffo del video con il braccio disteso verso il palo, il petto resta al campo e solo la testa segue la palla in porta. Solo disegno (`s.battuto`, `PORTIERE_VIDEO.battuto`, `npm run portiere-video`).
@@ -200,7 +202,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
-- Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata e tuffo copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).
+- Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).
 - Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; parte prima o dopo secondo i Riflessi e non arriva sui tiri imparabili (v1.63); contano anche posizione, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili; salta sulla finta dietro la testa; segue la palombella fino alla mano e spiazzato va comunque verso la palla (v1.77); sulla palla vagante esce solo se
   arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
