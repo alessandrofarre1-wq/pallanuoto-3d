@@ -3,10 +3,12 @@
 // sette al loro posto, il viso e la fatica; accanto a chi conviene cambiare c'è il viso di chi entrerebbe; un tasto solo fa tutti i cambi
 // consigliati e poi diventa «Riprendi». Per scegliere a mano si tocca chi esce e poi chi entra: i dati compaiono solo per chi si tocca.
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
-import { mostraViso, preparaVisi } from './grafica/ritratti.js';
 import { PANCHINA, RUOLI_BREVI, annullaRichiesta, cambiConsigliati, chiediCambio, consiglioInGioco, valoreAdesso } from './panchina.js';
 import { game, teams } from './stato.js';
 import { annuncia } from './cronaca.js';
+// i ritratti vengono dalla grafica (grafica/ritratti.js, collegati in main.js): senza grafica, come nelle prove dei numeri, resta il numero
+let ritratti = { preparaVisi() {}, mostraViso: () => false };
+export function collegaRitratti(r) { ritratti = r; }
 let sel = null;      // giocatore in acqua scelto per uscire
 // posto in vasca (percentuali): si attacca verso destra, con il telefono in verticale verso l'alto; indici come in formazione (0 portiere … 6 punto)
 const POSTI = [[10, 50], [86, 50], [80, 85], [80, 15], [59, 83], [59, 17], [41, 50]];
@@ -53,8 +55,8 @@ export function disegnaPanchina() {
     + `<div class="pc-lato">${testa}<div class="pc-lista">${riserve.map(g => riserva(t, g, coda, migliore)).join('')}</div></div>`
     + `<div class="pc-azioni"><span class="${n ? 'pc-stato' : 'pc-ok'}">${stato}</span>${coda.length ? '<button type="button" class="pc-x" data-azzera>Annulla</button>' : ''}${azione}</div>`;
   box.classList.toggle('sceglie', !!sel);
-  preparaVisi(t, tutti);
-  box.querySelectorAll('[data-viso]').forEach(c => { if (mostraViso(c, t, t.rosa.find(g => g.num === +c.dataset.viso))) c.parentElement.classList.add('ritratto'); });
+  ritratti.preparaVisi(t, tutti);
+  box.querySelectorAll('[data-viso]').forEach(c => { if (ritratti.mostraViso(c, t, t.rosa.find(g => g.num === +c.dataset.viso))) c.parentElement.classList.add('ritratto'); });
   const tocca = (q, fa) => box.querySelectorAll(q).forEach(b => { b.onclick = () => { if (fa(b) !== false) disegnaPanchina(); }; });
   tocca('[data-campo]', b => { const p = t.players[+b.dataset.campo]; if (bloccato(p)) return false; sel = sel === p ? null : p; });
   tocca('[data-riserva]', b => { if (!sel) return false; if (chiediCambio(t, sel, t.rosa.find(x => x.num === +b.dataset.riserva))) sel = null; });
