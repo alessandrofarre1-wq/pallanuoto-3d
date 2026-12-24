@@ -2,7 +2,7 @@
 
 Ogni schermata aveva le sue altezze, i suoi testi e i suoi colori; ora le decide `src/menu-regole.css` e `npm run regole-menu` le controlla. Superate anche: i nomi che il gioco si era inventato per posti e piani (Mezzo destro, Mezzo sinistro, Punto, Ala, Arco e appoggi, Falso centro nelle scritte): per Ale «non ti devi inventare le cose»; i sottotitoli che dicevano lo stato («Mai provata», «Nessuno da cambiare»); il riquadro «i» di Comandi e la foto con i tasti (v1.13); le nove lavagne in pausa; le caselle con i metri; le caselle da spuntare per chi aiuta sul centroboa; i tasti Scegli e Togli dell’uomo in più, ora tre posti da riempire; «Prima stella con N», ora i punti sotto le stelle; il piano «Pali in movimento», che non faceva ciò che diceva il nome.
 
-I visi 3D nella schermata Cambi (v1.78) erano tutti uguali e Ale lo notava. Al loro posto un tondo con il numero e l’energia intorno (una prima versione con la calottina disegnata per Ale era «brutta»), a semicerchio e senza lo sfondo della piscina, con falli gravi e voto fin qui. `grafica/ritratti.js` è stato tolto.
+I visi 3D nella schermata Cambi (v1.78) erano tutti uguali e Ale lo notava. Al loro posto un tondo con il numero e l’energia intorno (una prima versione con la calottina disegnata per Ale era «brutta»), a semicerchio con la porta in alto anche con il telefono in orizzontale (prima si attaccava verso destra), con falli gravi e voto fin qui. `grafica/ritratti.js` è stato tolto.
 
 L’icona della v1.79, il giocatore 3D nella posa della foto, lascia il posto a quella illustrata della v1.10: «in questa la posa non è plastica e sembra una marionetta».
 
