@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.87 — Partita meno frenetica](versioni/v187-ritmo.md).
 - [v1.86 — Il braccio del portiere battuto sul palo lontano](versioni/v186-portiere-battuto.md).
 - [v1.85 — Il portiere si muove come nei video di Ale](versioni/v185-portiere-video.md).
 - [v1.84 — Gesti nuovi: dribbling, sforbiciata, passaggio rovesciato, stacco sul dorso, mezza rotazione](versioni/v184-gesti.md).

@@ -23,7 +23,7 @@ import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
 import { fronteSulDorso, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
-import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -58,7 +58,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // Velocità: tra 60 e 90 di Velocità ci sono circa il 19% di differenza
   let base=1.45*1.08*(0.82+(p.s.vel-40)/59*0.36);    // andatura normale ~1.6 m/s
   const canSprint=sprint&&p.stamina>0.05&&swimming;
-  if(canSprint) base*=1.65;                          // sprint ~2.6 m/s da fresco
+  if(canSprint) base*=SCATTO;                        // sprint ~2.4 m/s da fresco
   p.sprinting=canSprint;
   // v0.54 (Ale: «il giocatore con la palla che nuota è quasi fermo»): la stanchezza toglie al massimo il 18%
   // (prima il 40%, e i compagni del computer arrivavano spesso a stamina zero già nel primo minuto);
@@ -585,7 +585,7 @@ export function updateBall(dt){
           const dopoFinta=(ball.kind==='pass'&&ball.dopoFinta?0.6:1)*(ball.kind==='pass'&&ball.firma?FIRMA.intercetto:1);
           // v0.60 (taratura): palle perse in parità 8% contro circa 20% delle partite vere; base 0,09 → 0,12, passaggio lungo 0,3 → 0,36
           const versoBoa=ball.target&&ball.target===centroAttacco(ball.target.team)&&Math.abs(goalX(ball.target.team)-ball.target.x)<5&&!manUp(ball.target.team);
-          const letto=(INTERCETTO.base+INTERCETTO.lungo*clamp((ball.flightT-0.2)/0.7,0,1)+(ball.shooter?(pesata(p.s.dif)-pesata(ball.shooter.s.pas))/59*0.12:0))*(p.team.defPlay===2?1.15:1)*(versoBoa?1.3:1)*dopoFinta;
+          const letto=(INTERCETTO.base+INTERCETTO.lungo*clamp((ball.flightT-0.2)/0.7,0,1)+(ball.shooter?(pesata(p.s.dif)-pesata(ball.shooter.s.pas))/59*0.12:0))*(p.team.defPlay===2?1.15:1)*(versoBoa?1.3:1)*dopoFinta*(p!==ctrl&&game.time-(game.possT||0)<PALLA_APPENA_PRESA.secondi?PALLA_APPENA_PRESA.linea:1);
           const pr=(tiroEffettivo?muro:clamp(letto,0.04,0.5))*(0.6+0.6*p.st.def)*(p.team.human?1:DIFF());
           if(rnd()<pr){
             if(tiroEffettivo){

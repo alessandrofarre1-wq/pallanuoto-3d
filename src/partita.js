@@ -26,7 +26,7 @@ import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
 import { imboccoPozzetto, obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
 import { aggiornaGiocoFermo } from './gioco-fermo.js';
 import { muoviPortiere } from './portiere-movimento.js';
-import { CONTR_AI, FIANCO, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
+import { CONTR_AI, FIANCO, PALLA_APPENA_PRESA, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
 export { CONTR_AI, PRESSING_CONSUMO };
 const GUARDA_PALLA=3;      // m dal posto: da più lontano ci arriva a nuoto
 // Stessa risposta di nuoto e scivolamento nel gioco vivo e durante un tiro libero.
@@ -364,11 +364,11 @@ function passo(dt){
         // il computer difende con la stessa logica: prova a rubare quando la palla è esposta e non arriva da dietro; chi ha poca
         // Disciplina ci prova anche quando non dovrebbe; in controfuga, superato, spende il fallo per fermare l'azione
         const c=ball.holder, lato=latoContrasto(p,c), palla=pallaEsposta(c), dis=(pesata(p.s.dis)-40)/59;
-        const fuga=contropiedeAperto(c);
+        const fuga=contropiedeAperto(c), respiro=game.time-(game.possT||0)<PALLA_APPENA_PRESA.secondi?PALLA_APPENA_PRESA.contrasto:1;      // v1.87
         // v1.76 (Majoni): chi gli nuota a fianco, alla sua altezza, cerca la palla nel momento giusto della bracciata, non il corpo
         const fianco=affiancato(p,c);
         if(fuga && rnd()<dt*(fianco?FIANCO.fallo:1)*(1.2+1.2*(pesata(p.s.dif)-40)/59)) tackle(p,c,{voluto:true,origine:'fuga'});
-        else if(fianco&&pallaScoperta(c,fianco)){ if(rnd()<dt*FIANCO.voglia*(.5+(pesata(p.s.dif)-40)/59)&&(p.colpi||[]).filter(t=>game.time-t<1.5).length<2) contrasto(p,c); }
+        else if(fianco&&pallaScoperta(c,fianco)){ if(ball.holdTime>FIANCO.attesa&&rnd()<dt*FIANCO.voglia*(.5+(pesata(p.s.dif)-40)/59)&&(p.colpi||[]).filter(t=>game.time-t<1.5).length<2) contrasto(p,c); }
         else {
           const voglia=(lato==='dietro'?0.25+0.9*(1-dis):1)*(palla==='alzata'?0.3+0.8*(1-dis):palla==='palleggio'?1.4:1);
           // stessa regola del giocatore: disturbo a tocchi; il terzo tocco ravvicinato è fallo, e il computer insiste di rado
@@ -376,7 +376,7 @@ function passo(dt){
           const recenti=(p.colpi||[]).filter(t=>game.time-t<1.5).length;
           const finale=intensitaContrastoFinale(p,c,lato,palla);
           // (tarato sulla v0.28: circa 30 falli e 12-13 espulsioni per squadra a partita, come prima del contrasto a tocchi)
-          if(rnd()<dt*CONTR_AI.ritmo*finale.ritmo*(recenti>=1?CONTR_AI.insiste:1)*voglia*(p.team.defPlay===2?1.2:1) && (recenti<2 || rnd()<CONTR_AI.fallo+finale.fallo+CONTR_AI.indisciplina*(1-dis))) contrasto(p,c);
+          if(rnd()<dt*respiro*CONTR_AI.ritmo*finale.ritmo*(recenti>=1?CONTR_AI.insiste:1)*voglia*(p.team.defPlay===2?1.2:1) && (recenti<2 || rnd()<CONTR_AI.fallo+finale.fallo+CONTR_AI.indisciplina*(1-dis))) contrasto(p,c);
         }
       }
       if(game.state!=='play') return;
