@@ -307,11 +307,12 @@ body.touch.senza-tasti #qte.on{transform:none}
 .tb.pri b{font-size:10px}
 .tb.sec{width:46px;height:46px}
 .tb.sec small{display:none}
+.tb[data-b="gk"] b{letter-spacing:0} body:not(.touch-tablet) .tb[data-b="gk"] b{font-size:8px}
 /* v0.78 (Ale): ogni comando ha il suo colore, su bordo e icona, per riconoscerlo a colpo d'occhio. Oro resta «premuto/azione
    richiesta», rosso le sanzioni e ciano il servizio: i tasti usano altri colori (CAMBIA resta neutro) */
 .tb[data-b="shoot"]{--tb-c:#ff8a1f}
 .tb[data-b="pass"]{--tb-c:#6d86ff}
-.tb[data-b="lob"]{--tb-c:#c7a0ff}
+.tb:is([data-b="lob"],[data-b="gk"]){--tb-c:#c7a0ff}
 .tb[data-b="sprint"]{--tb-c:#4fe393}
 .tb[data-b="sw"]{--tb-c:#e9eef5}
 body.in-difesa .tb[data-b="pass"]{--tb-c:#ff7cc8}
@@ -333,7 +334,7 @@ body.in-difesa .tb[data-b="pass"].ora:not(.on){--tb-c:var(--h-oro);box-shadow:0 
 body.touch .tb[data-b="shoot"]{right:calc(16px + var(--sr));bottom:calc(80px + var(--sb))}
 body.touch .tb[data-b="pass"]{right:calc(88px + var(--sr));bottom:calc(14px + var(--sb))}
 body.touch .tb[data-b="sprint"]{right:calc(22px + var(--sr));bottom:calc(8px + var(--sb))}
-body.touch .tb[data-b="lob"]{right:calc(95px + var(--sr));bottom:calc(90px + var(--sb))}
+body.touch .tb:is([data-b="lob"],[data-b="gk"]){right:calc(95px + var(--sr));bottom:calc(90px + var(--sb))}
 body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var(--sb))}
 /* Rigore: resta solo TIRO (TUFFO quando para Ale); gli altri tasti e la levetta tornano dopo il tiro. v1.80: il dito, dovunque si
    appoggi, tira o para con il suo movimento (gesto-rigore.js): anello di carica attorno al dito e scia del lancio */
@@ -555,7 +556,7 @@ body.touch #fps b{font-size:12px}
 #vPausa,#vFine{align-items:center;justify-content:center;gap:16px}
 .pausa-punteggio,.fin-punteggio{display:flex;align-items:center;gap:10px;font-size:var(--t-titolo);flex-wrap:wrap;justify-content:center}
 .pausa-punteggio span{width:100%;text-align:center;font-size:var(--t-testo);color:rgba(235,245,255,.65)}
-#final{text-align:center}
+#final{text-align:center;max-width:100%}
 .fin-esito{font-size:30px;font-weight:900;color:var(--h-oro);letter-spacing:.02em}
 .fin-nota{font-size:var(--t-testo);color:rgba(235,245,255,.65);margin-top:4px}
 /* --- orizzontale (schermo basso): home su due colonne (giocatore a sinistra, logo e pulsanti a destra) --- */
@@ -639,7 +640,8 @@ body.touch #fps b{font-size:12px}
 #qte small{font-weight:700;opacity:.8;margin-left:.4em}
 @keyframes qteBatte{to{box-shadow:0 0 0 7px rgba(255,200,60,.15),0 4px 14px rgba(0,0,0,.35)}}
 body.touch:not(.senza-tasti) #qte{display:none}
-.tb.premi{border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
+body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;box-shadow:0 0 0 2px #c7a0ff;animation:none}
+:is(.tb.premi,body.esce-ora .tb[data-b="gk"]){border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}
 
 /* cambi (v1.78, v1.81): i sette a semicerchio davanti alla porta con il portiere più indietro, la panchina a fianco, un tasto solo in fondo */
@@ -1047,7 +1049,7 @@ body.vista-porta #tac:has(.chip.up.lab){top:calc(88px + var(--st));right:calc(8p
    registro degli eventi spostato nel menu di pausa (il T.O. resta sempre a schermo) */
 #player{opacity:1}
 #player.vis{opacity:1}
-body:not(.palomba) .tb[data-b="lob"]{display:none}      /* v0.88: la palombella è un tasto a comparsa */
+body:not(.palomba) .tb[data-b="lob"],body:not(.esce-portiere) .tb[data-b="gk"]{display:none}      /* v0.88: la palombella è un tasto a comparsa */
 #tLog{display:none}
 
 /* ===== Replay del gol (v0.47): informazioni ai margini, campo libero al centro ===== */
@@ -1163,7 +1165,7 @@ body.touch-tablet{
 body.touch-tablet .tb[data-b="shoot"]{right:var(--t-destra);bottom:var(--t-fila-alta)}
 body.touch-tablet .tb[data-b="sprint"]{right:calc(var(--t-destra) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-base)}
 body.touch-tablet .tb[data-b="pass"]{right:var(--t-colonna);bottom:var(--t-base)}
-body.touch-tablet .tb[data-b="lob"]{right:calc(var(--t-colonna) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-fila-alta)}
+body.touch-tablet .tb:is([data-b="lob"],[data-b="gk"]){right:calc(var(--t-colonna) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-fila-alta)}
 body.touch-tablet .tb[data-b="sw"]{right:calc(var(--t-colonna) + var(--t-principale) + var(--t-spazio));bottom:var(--t-base)}
 .touch-tablet #chiamateAttacco{bottom:var(--t-riga-schemi);width:var(--t-centro);gap:8px}
 .touch-tablet #chiamateAttacco button{min-height:52px}
@@ -1255,7 +1257,7 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
 .pg-info summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--m-ciano)}
 .pg-info p{margin:0;line-height:1.45;max-width:70ch}
 @media (orientation:portrait) and (max-width:700px){ .pg-squadre{grid-template-columns:1fr} }
-@media (max-width:360px){ .pg-c1{width:22px} .pg-c2{width:38px} .pg-tabella thead th{font-size:var(--t-nota)} .pg-tabella tbody th{font-size:var(--t-testo)} }
+@media (max-width:360px){ .pg-migliore{gap:8px;padding:9px 10px} .pg-voto{font-size:26px} .pg-c1{width:22px} .pg-c2{width:38px} .pg-tabella thead th{font-size:var(--t-nota)} .pg-tabella tbody th{font-size:var(--t-testo)} }
 @media (orientation:landscape) and (max-height:430px){
   #vFine .pg-migliore{margin-top:8px;padding:6px 10px;gap:8px} #vFine .pg-chi b{font-size:14px} #vFine .pg-voto{font-size:25px}
   .pg-tabella th,.pg-tabella td{padding:3px 3px}

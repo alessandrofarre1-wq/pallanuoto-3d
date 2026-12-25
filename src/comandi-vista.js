@@ -14,6 +14,7 @@ const TASTI={
   contrasta:{ nome:'Contrasto', touch:'CONTRASTA', tastiera:'D', pad:'A', colore:'#ff7cc8' },
   sprint:  { nome:'Scatto', touch:'SPRINT', tastiera:'S', pad:'RB o RT', colore:'#4fe393' },
   lob:     { nome:'Palombella', touch:'PALOMB.', tastiera:'L', pad:'Y', colore:'#c7a0ff' },
+  portiere:{ nome:'Portiere', touch:'PORTIERE', tastiera:'L', pad:'Y', colore:'#c7a0ff' },
   cambia:  { nome:'Cambio di giocatore', touch:'CAMBIA', tastiera:'C', pad:'LB' },
   entrata: { nome:'Fai entrare un compagno', tastiera:'F', pad:'B' },
   girata:  { nome:'Fai girare il centroboa', tastiera:'F', pad:'B' },
@@ -44,6 +45,7 @@ const MOMENTI={
   difesa:[
     ['contrasta','Disturba chi ha la palla. Il terzo tocco di fila è fallo.'],
     ['contrasta',{ touch:'Quando il tasto è oro puoi rubare la palla nuotando a fianco.', tastiera:'Quando l’anello sulla palla è oro puoi rubarla nuotando a fianco.', pad:'Quando l’anello sulla palla è oro puoi rubarla nuotando a fianco.' }],
+    ['portiere',{ touch:'Esce sulla palla: toccalo quando è oro.', tastiera:'Esce sulla palla: premi quando è oro.', pad:'Esce sulla palla: premi quando è oro.' }],
     ['cambia','Passi al compagno più vicino alla palla.'],
     ['aiuto','Un compagno viene ad aiutarti su chi ha la palla.'],
     ['emergenza',{ touch:'Compare quando il centroboa avversario ti passa davanti: la squadra torna a chiuderlo.', tastiera:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.', pad:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.' }]

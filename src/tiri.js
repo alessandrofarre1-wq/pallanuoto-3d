@@ -115,7 +115,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
 // Il tiratore sul perimetro prepara la presa alla quota del pallone in arrivo.
 // Guarda la porta anche se in distinta è il centroboa uscito dai 2 m.
 export function preparaPrimaIntenzione(p){
-  if(ball.state!=='flight'||ball.kind!=='pass'||ball.target!==p||p.isGK)return false;
+  if(ball.state!=='flight'||ball.kind!=='pass'||ball.target!==p||p.isGK||ball.sullAcqua?.modo==='corsa')return false;      // v1.91: sul lancio in acqua si nuota
   const d=Math.hypot(goalX(p.team)-p.x,p.z);
   if(d<RESPINTA.tapIn||d>=10)return false;
   if(!p.voloPronto){

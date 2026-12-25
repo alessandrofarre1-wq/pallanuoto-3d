@@ -24,8 +24,8 @@ async function pagina(senza=false){
 const gara=page=>page.evaluate(()=>{ const H=window.__pallanuoto,G=H.game,B=H.ball,parate=new Map(),visti=new Set();let impronta=0,male=0,massimo=0,disegna=-1;
   H.cronaca.ascoltatori.push((tipo,_t,n)=>{ if(tipo==='parata'&&n?.extra?.esitoConfermato){ disegna=G.time+7;parate.set(n.p.grandeParata?.contatto||{},{v:n.p.grandeParata?.valore||0,t:G.time}); } });
   // Ogni parata qui vale come difficile (il valore ha i suoi casi sotto): così la prova non dipende da come va questa partita. Si ferma dopo
-  // quattro parate; gli scheletri si disegnano solo dopo le parate, il resto è più svelto
-  for(let i=0;i<60*700&&G.time<700&&!(parate.size>=4&&G.time>disegna);i++){ H.senzaCorpi=G.time>disegna;window.__passo();
+  // quattro parate; gli scheletri si disegnano solo dopo le parate e i replay dei gol si saltano (v1.91), così il tempo della prova è gioco
+  for(let i=0;i<60*700&&G.time<700&&!(parate.size>=4&&G.time>disegna);i++){ H.senzaCorpi=G.time>disegna;window.__passo();H.replay.interrompiReplay();
     for(const t of H.teams){ const g=t.players[0].grandeParata; if(g) g.valore=90; }
     if(i%30===0) for(const p of H.allPlayers) impronta=(impronta*31+Math.round(p.x*1e6)+Math.round(p.z*1e6)*7+Math.round(B.x*1e6)*3+G.time*1000)%1e15;
     for(const t of H.teams){ const p=t.players[0],es=p.mesh?.corpo?.esultanzaRegistrata,f=p.parataDaFesteggiare;

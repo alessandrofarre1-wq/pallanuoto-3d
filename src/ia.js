@@ -2,6 +2,7 @@
 import { angoloPerRientro, avviaPallaInAngolo } from './palla-in-angolo.js';
 import { azioneAperta, difensoriDavanti } from './statistiche.js';
 import { dueControDue, postoDue, sceltaDue } from './due-contro-due.js';
+import { targetUscita } from './uscita-portiere.js';
 import { anticipaInAcqua, chiLanciareInAcqua, puntoInCorsa, puntoPresaAcqua } from './passaggio-acqua.js';
 import { ARBITRO, DEF_DOWN, DEF_DOWN3, DEF_DOWN4, FORM, GW, HW, KICK_Z, MARK, SHOT_CLOCK, clamp, dist, rnd } from './costanti.js';
 import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFinta } from './centroboa.js';
@@ -1267,6 +1268,7 @@ export function aiTarget(p){
     ball.shooter?.team!==p.team&&ball.vx*ball.shooter?.team.dir>0) return gkTarget(p);
   if(p.isGK && setteControSei(p.team) && game.possTeam===p.team) return { x:goalX(p.team)-p.team.dir*8.6, z:2.6, sprint:true };      // 7 contro 6: il portiere sale a fare il settimo attaccante
   if(pallaVagante()){ const v=chiVaSullaPalla(); if(v.chi.has(p)) return { x:v.x, z:v.z, sprint:true }; }
+  if(p.isGK&&p.team.uscita){ const r=targetUscita(p); if(r) return r; }      // v1.91: mandato fuori da Ale
   { const r=ball.sullAcqua&&anticipaInAcqua(p); if(r) return r; }      // v1.82: passaggio in acqua, ci va chi arriva prima
   if(p.isGK) return gkTarget(p);
   { const r=vaSullaRespinta(p); if(r) return r; }

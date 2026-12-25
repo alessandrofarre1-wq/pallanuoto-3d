@@ -70,6 +70,21 @@ for (const [nome, viewport] of [['iPhone 14', { width: 844, height: 390 }], ['iP
   const tutti = [...Object.values(att.colori), dif.colori.pass];
   prova(tutti.length === 6 && new Set(tutti).size === 6, `${nome}: sei colori diversi (${tutti.join(' ')})`);
   prova(tutti.every(c => /^#[0-9a-f]{6}$/i.test(c) && Object.values(RISERVATI).every(r => distanza(rgb(c), rgb(r)) > 60)), `${nome}: nessun tasto usa l'oro, il rosso o il ciano dell'interfaccia`);
+  // v1.91: PORTIERE prende il posto di PALOMB. quando un avversario è scappato; il dito comanda l'uscita e il tasto sparisce
+  const esce = await pg.evaluate(() => {
+    const H = window.__pallanuoto, G = H.game, B = H.ball, [D, A] = H.teams, dir = A.dir, gx = 12.5 * dir, b = document.querySelector('.tb[data-b="gk"]'), lob = document.querySelector('.tb[data-b="lob"]');
+    const vis = el => getComputedStyle(el).display !== 'none', r = { prima: vis(b) };
+    const metti = (q, d, z, v = 0) => Object.assign(q, { x: gx - dir * d, z: z * dir, vx: dir * v, vz: 0, oriz: v ? 1 : 0, act: null, stunUntil: 0, excluded: false });
+    A.players.slice(1).forEach((q, i) => metti(q, 20 + i * .6, -5 + i * 2)); D.players.slice(1).forEach((q, i) => metti(q, 21 + i * .5, -5.5 + i * 2.1));
+    const m = A.players[4], p = A.players[5]; metti(A.players[0], 24.3, 0); metti(p, 18.5, -1); metti(m, 10, 2, 2); metti(D.players[2], 12.6, 2.3, 2); metti(D.players[0], .8, 0);
+    G.possTeam = D; Object.assign(B, { x: p.x, z: p.z, vx: 0, vz: 0 }); H.regole.giveBall(p); p.decideT = 2; window.__salta(6);
+    const q = b.getBoundingClientRect(); document.body.classList.add('palomba'); const l = lob.getBoundingClientRect(); document.body.classList.remove('palomba');
+    Object.assign(r, { mostra: vis(b), stessoPosto: Math.hypot(q.x - l.x, q.y - l.y, q.width - l.width) < 1, testo: b.textContent.trim(), sopra: b.contains(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)), colore: getComputedStyle(b).getPropertyValue('--tb-c').trim() });
+    const tocco = tipo => b.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier: 3, target: b })] }));
+    tocco('touchstart'); window.__salta(2); r.uscita = D.uscita?.p === D.players[0]; tocco('touchend'); window.__salta(2); r.sparito = !vis(b); return r;
+  });
+  prova(!esce.prima && esce.mostra && esce.sopra && esce.stessoPosto && esce.testo === 'PORTIERE' && esce.colore === att.colori.lob, `${nome}: con un avversario scappato compare PORTIERE, dove in attacco c'è PALOMB. (${JSON.stringify(esce)})`);
+  prova(esce.uscita && esce.sparito, `${nome}: un tocco manda fuori il portiere e il tasto sparisce`);
   const ancora = await stato('attacco');
   prova(ancora.passa && !ancora.contrasta, `${nome}: tornata la palla, il tasto torna PASSA`);
   if (nome === 'iPhone 14') {

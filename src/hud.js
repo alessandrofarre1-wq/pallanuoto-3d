@@ -4,6 +4,7 @@ import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
+import { uscitaGiusta, uscitaOfferta } from './uscita-portiere.js';
 import { aggiorna as aggiornaCronaca, annuncia } from './cronaca.js';
 import { FINALE_TESO, finaleTeso } from './finale.js';
 import { ball, ctrl, fight, game, teams } from './stato.js';
@@ -79,8 +80,12 @@ export function updateHUD(){
   // illuminato (body.palomba); prima era il tocco di TIRO per lo schizzo o il colonnello in controfuga
   { const q=ctrl&&ctrl.qte&&ctrl.qte.tipo==='lob'&&palombellaDisponibile(ctrl)&&
       (!ctrl.act||ctrl.act.done||ctrl.act.kind==='fake')?ctrl.qte:null, el=$('qte'), b=document.querySelector('.tb[data-b="lob"]');
-    const t=q?`Palombella!<small>(${comandoInUso()==='pad'?'Y':'L'}) · il portiere è fuori dai pali</small>`:"";
-    if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=t; el.classList.toggle('on',!!q); }
+    // v1.91: stesso posto e stesso comando in difesa, quando un avversario è scappato: il portiere esce sulla palla in acqua (uscita-portiere.js)
+    const esce=!q&&uscitaOfferta(teams[0]), oro=esce&&uscitaGiusta(teams[0]), tasto=comandoInUso()==='pad'?'Y':'L';
+    const t=q?`Palombella!<small>(${tasto}) · il portiere è fuori dai pali</small>`:esce?`Fai uscire il portiere<small>(${tasto})</small>`:"";
+    if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=t; el.classList.toggle('on',!!t); }
+    if(document.body.classList.contains('esce-portiere')!==esce) document.body.classList.toggle('esce-portiere',esce);
+    if(document.body.classList.contains('esce-ora')!==oro) document.body.classList.toggle('esce-ora',oro);      // oro: il portiere arriva primo
     if(document.body.classList.contains('palomba')!==!!q) document.body.classList.toggle('palomba',!!q);
     if(b){ const on=!!q; if(b.classList.contains('premi')!==on) b.classList.toggle('premi',on); } }
   // Nome/ruolo per 3 s al cambio manuale e all'inizio; l'energia del selezionato

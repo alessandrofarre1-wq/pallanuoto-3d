@@ -83,6 +83,10 @@ for(const dir of [1,-1]){
     assert.ok(Math.abs(gx-q.x)>=ACQUA.corsa.porta,'mai vicino al portiere');
     doPass(p,m);assert.equal(B.sullAcqua?.modo,'corsa');
     const r=segui(m,[m,D.players[2],D.players[0]]);assert.ok(r.chi===m,'ci arriva lui, non chi insegue né il portiere');assert.ok(Math.abs(m.x-gx)<13.5-3,'e intanto ha guadagnato acqua');casi++; }
+  { // v1.91: nuota disteso finché la prende; prima si raddrizzava all'arrivo e la palla gli scivolava via davanti
+    const {p,m}=fuga(13.5);p.team.players.forEach(q=>q.team.human=false);doPass(p,m);B.cambioLato=true;let lento=9,seduto=1;
+    for(let t=0;t<5&&B.state==='flight';t+=dt){G.time+=dt;const q=puntoPresaAcqua(),dx=q.x-m.x,dz=q.z-m.z,l=Math.hypot(dx,dz);movePlayer(m,l>.15?dx/l:0,l>.15?dz/l:0,true,dt);updateBall(dt);if(t>.5&&l>.3){lento=Math.min(lento,Math.hypot(m.vx,m.vz));seduto=Math.min(seduto,m.oriz);}}
+    assert.ok(B.holder===m&&lento>1.9&&seduto>.9,`nuota sulla palla (minimo ${lento.toFixed(2)} m/s, disteso ${seduto.toFixed(2)})`);casi++; }
   { const {p,m,D,gx}=fuga(13.5);Object.assign(D.players[3],{x:gx-dir*6.5,z:2.4*dir});assert.ok(!puntoInCorsa(p,m),'un difensore davanti: nessun vantaggio, niente lancio');casi++; }
   { const {p,m}=fuga(13.5,1.2);assert.ok(!puntoInCorsa(p,m),'chi insegue a portata di braccio: niente vantaggio');casi++; }
   { const {p,m}=fuga(5);assert.ok(!puntoInCorsa(p,m),'troppo vicino alla porta: la prenderebbe il portiere');casi++; }

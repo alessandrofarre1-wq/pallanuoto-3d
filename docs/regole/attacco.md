@@ -257,7 +257,7 @@ Ale, 24/12: «attualmente i passaggi avvengono sempre con il passaggio alla mano
 
 - **Impostazione tranquilla** («ma non è sempre corretto»): ad attacco schierato, chi passa tiene la palla da almeno 0,6 s e non ha nessuno addosso, restano più di 10 s, il compagno è quasi fermo a 2,5-7,5 m. Alla mano di prima intenzione, con un avversario entro 0,9 m dalla linea, con l’uomo in più, sul tiro libero, a chi entra e a chi può tirare subito. Il computer lo fa in poco più di metà di questi casi. Per Ale vale lo stesso con PASSA: sceglie il gioco.
 - **Centroboa marcato**: la palla scende davanti a lui dalla parte di chi passa e la prende dall’acqua. Se è libero di tirare resta alla mano.
-- **Controfuga**: a chi nuota verso la porta senza nessuno davanti, la palla va da 1,2 a 5,2 m più avanti. Mai a meno di 4,4 m dalla porta e mai dove il portiere arriva prima («il portiere esce e la recupera»); mai così lunga da restare ferma ad aspettarlo oltre 0,9 s («il vantaggio si annulla»); mai con chi insegue a portata di braccio.
+- **Controfuga**: a chi nuota verso la porta senza nessuno davanti, la palla va da 1,2 a 5,2 m più avanti. Mai a meno di 4,4 m dalla porta e mai dove il portiere arriva prima («il portiere esce e la recupera»); mai così lunga da restare ferma ad aspettarlo oltre 0,9 s («il vantaggio si annulla»); mai con chi insegue a portata di braccio. Dalla v1.91 chi è scappato resta disteso e nuota sulla palla finché la prende (prima si raddrizzava 0,3 s prima dell’arrivo, scendeva da 2,3 a 1,4 m/s e la palla gli scivolava via).
 - Dall’acqua niente tiro al volo. Se nessuno ci va, dopo 2,5 s è una palla vagante. Prova `npm run passaggi-acqua`, misure `strumenti/sonda-tipi-passaggio.mjs --tempo=240`.
 
 ## Due contro due in ripartenza (v1.82)
