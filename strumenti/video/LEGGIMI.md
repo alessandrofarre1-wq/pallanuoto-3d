@@ -36,4 +36,6 @@ Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **sol
 8. Raccoglie la palla dall’acqua (v1.95): terzo video da 11,6 s, il portiere ripreso di fronte. `chiavi_v3b.py` rilegge braccio e mani con la profondità (di fronte
    non si vede: la mano parte mezzo metro avanti e finisce appena dietro la testa) e prende le gambe da `chiavi_su.py`; la sagoma è quella di `v3-11.6`, copiata con il
    nome `sagoma2-v3b-11.6.npz`. Poi `adatta4.py v3b 11.6 chiavi_v3b 1800`; vanno nel gioco i fotogrammi 0-11.
-9. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+9. Presa alta (v1.96): quarto video da 32,4 s, l’uomo che arriva a nuoto. `chiavi_v4c.py` (la mano libera è frenata: letta un fotogramma sì e uno no scattava),
+   `prepara_v4c.py`, poi `adatta4.py v4c 32.4 chiavi_v4c 1800`; vanno nel gioco i fotogrammi 4-32 (tocca la palla al 18 del video, 14 del movimento).
+10. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.

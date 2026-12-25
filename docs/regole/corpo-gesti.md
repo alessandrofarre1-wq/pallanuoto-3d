@@ -109,6 +109,13 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Presa alta v1.96 (`ALTA_VIDEO` in `grafica/palla-video.js`, clip `alta`): quarto video, 32,6-33,7 s, ripreso di lato, 29 fotogrammi. Vale per un passaggio
+  alto (sopra 0,3 m) che arriva di lato o da dietro, dalla parte del braccio che prende (oltre 0,8 rad); da davanti resta `prende`. Il corpo sale con le gambe quanto serve perché la mano, a braccio teso, arrivi alla palla (la tocca al
+  fotogramma 14), poi il gomito si piega e la palla resta sopra la spalla.
+- Parte a nuoto con la palla in mano v1.96 (`RIPARTE_MANO` e `portaDavanti` in `grafica/pose.js`, `accompagnaPalla` in `grafica/palla-video.js`): la mano porta la palla dalla spalla
+  all’acqua in 0,36 s girando attorno alla testa e la lascia aprendo il braccio, non tirandolo in linea retta. Se intanto comincia un gesto la palla torna alla mano in 0,08 s.
+- Niente salti in un fotogramma v1.96: il giro di chi protegge la palla si scioglie fra 0,4 e 0,7 di inclinazione; chi ha passato e si gira tiene il busto dalla parte in cui era; le
+  gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 9 m/s (`BRACCIA_SMUSSO.svelta`). Prova: `npm run presa-alta`.
 - Raccoglie la palla dall’acqua v1.95 (`RACCOGLIE_VIDEO` in `grafica/palla-video.js`, clip `raccoglie`, `azioneVideo` in `grafica/pose.js`): terzo video, 11,6-12,1 s, ripreso di
   fronte, 12 fotogrammi. Vale per un passaggio che arriva sotto 0,3 m (`PRESA_ACQUA.alta`) a chi è dritto e quasi fermo (sotto 0,75 m/s), non per il lancio in acqua in
   controfuga. Il braccio si allunga da 0,36 s prima; al fotogramma 2,5 la mano è sulla palla, poi ci passa sotto e la alza. Il corpo gira perché la mano ci arrivi (al
