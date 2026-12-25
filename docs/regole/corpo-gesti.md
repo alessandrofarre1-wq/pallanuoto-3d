@@ -109,6 +109,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Si alza dal nuoto v1.93 (`grafica/alza-video.js`, `ALZA_VIDEO`, clip `alza`): quarto video, 14,4-15,3 s. Una gamba resta distesa dietro, l’altra passa piegata
+  sotto il corpo e si stende; il busto si raddrizza dopo le gambe. Parte quando l’assetto scende dopo aver nuotato (oltre 0,85), dalla posa in cui il corpo è
+  davvero, a 1,5 volte il video perché nel gioco ci si alza in 0,25 s. Se il corpo gira, bacino e gambe seguono le spalle in ritardo (al massimo 1,3 rad, il
+  bacino il 65%) e resta dietro la gamba dalla parte in cui si gira. Cambiano solo bacino, schiena e gambe: spalle, testa e braccia restano dove le mette il gioco.
+  Bacino, ginocchia e piedi restano sotto il pelo dell’acqua. Vale anche per chi prende e per chi passa; no per lotta al centro, dorso, tiro, rigore, espulso
+  e cambio volante. Dopo la preparazione al tiro al volo senza tiro il corpo scende in 0,3 s (`VOLO_SCENDE` in `grafica/pose.js`). Prova: `npm run alza-video`.
 - Avanza con la palla in mano v1.92 (`AVANZA_VIDEO` in `grafica/palla-video.js`, clip `avanza`): quarto video, un pallanuotista che va avanti a mezzo metro al
   secondo. Un giro di 12 fotogrammi: forbice di gambe, mano libera che tira l’acqua, palla che va e viene. Si mescola con la palla tenuta fra 0,25 e 0,45 m/s
   in avanti (almeno il 70% della velocità dove guarda), a pari gambe (`fase`), in circa 0,3 s; il ritmo delle gambe segue la velocità, 0,8-1,15 volte il video.

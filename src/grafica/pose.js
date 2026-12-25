@@ -576,6 +576,7 @@ function reazioneEsultanza(p) {
 }
 const esultanzaRegistrata=p=>!!p.mesh?.corpo?.esultanzaRegistrata&&!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi);
 const MANO_SPALLA=.26;      // v1.87, unità del corpo: più piegato di così il braccio del modello si ribalta
+const VOLO_SCENDE=0.3;      // secondi per tornare giù dopo essersi alzato a prendere al volo, se poi non tira (solo disegno)
 const PARATA_RIENTRO=0.45;      // secondi per tornare dalla posa della parata a quella del gioco (solo disegno)
 // di spalle alla porta (v1.90): la posa della palla in mano resta quella del gioco
 function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.hypot(x,p.z)||1)<PALLA_VIDEO.spalle; }
@@ -603,7 +604,8 @@ function azioneVideo(p,T,atto,altro,dt){
   return {tiene:libero&&tieneLui&&!!T.ballHand,avanza:avanti>.7*va?avanti:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
     prende:arriva?{manca,verso:versoLocale(p,ball.x,ball.z)}:null,
     palla:arriva?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
-    aspetta:libero&&!tieneLui&&gioca&&attacco&&fermo&&!indietro&&!pesoSulDorso(p)&&!T.preparaAlVolo,rema:Math.abs(T.scivoloVista||0)};
+    aspetta:libero&&!tieneLui&&gioca&&attacco&&fermo&&!indietro&&!pesoSulDorso(p)&&!T.preparaAlVolo,rema:Math.abs(T.scivoloVista||0),
+    alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)};      // v1.93: anche chi passa appena smette di nuotare
 }
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
@@ -628,7 +630,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  T.alzataTiro=0;T.costume=0;T.preparaAlVolo=false;
+  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.preparaAlVolo=false;
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
   const chiusura=arrivoPresa>=0?1-ease(clamp(arrivoPresa/.24,0,1)):0;
   const parata=p.isGK&&(!hold||chiusura>0)&&p.tentativoPortiere;
@@ -840,12 +842,19 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       const anticipo=presaVolo?1:ease(clamp(1-Math.hypot(dx,dz)/(velocita*.55),0,1));
       for(const j of JK)V[j][1]+=.22*anticipo;
       V.hip[0]+=(V.chest[0]-V.hip[0])*.85*anticipo;
-      T.alzataTiro=anticipo;T.preparaAlVolo=anticipo>0;
+      T.alzataTiro=anticipo;T.preparaAlVolo=anticipo>0;gestoVista.saleVolo=anticipo;gestoVista.scendeVolo=1;
       const s=p.mano==='S'?-1:1,sp=V[s<0?'sL':'sR'],d=Math.hypot(dx,dz)||1;
       const av=(dx*p.fx+dz*p.fz)/d,fianco=(-dx*p.fz+dz*p.fx)/d;
       const altezza=clamp(palla.y/VIS-sp[1]-.06,-.24,.57);
       braccio(s,add3(sp,[.07+.15*av,altezza,.035*s+.16*fianco]),[-.18,.08,s],[av,.40,fianco],-.12,anticipo);
       braccio(-s,add3(V[s<0?'sR':'sL'],[.20,-.16,-.28*s]),[0,-1,-s],[.1,-1,-.2*s],.18,anticipo);
+    }
+    // v1.93: se poi non tira al volo il corpo scende poco alla volta. Prima cadeva di 22 cm in un fotogramma, subito dopo la presa.
+    else if(gestoVista.scendeVolo>0){
+      gestoVista.scendeVolo=p.act?.primaIntenzione?0:Math.max(0,gestoVista.scendeVolo-dt/VOLO_SCENDE);
+      const resta=gestoVista.saleVolo*ease(gestoVista.scendeVolo);T.saleVolo=resta;T.alzataTiro=resta;
+      for(const j of JK)V[j][1]+=.22*resta;
+      V.hip[0]+=(V.chest[0]-V.hip[0])*.85*resta;
     }
     // La posa fisica prepara la destra prima di una presa. Il mancino anticipa
     // invece la palla con la sinistra, la stessa mano che la terrà dopo il tocco.
@@ -944,7 +953,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     if(c>0){ for(const j of JK) V[j][1]+=TIRO_COSTUME.su*c; T.costume=c;
       // la spinta delle gambe si vede: un ventaglio d’acqua dietro il corpo, una volta sola a metà salita
       if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
-    T.alzataTiro=k;      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
+    T.alzataTiro=Math.max(k,T.saleVolo);      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
   let off=finta?gestoFinta.mano:tt>=0&&a
     ? frustaVista(gestoVista.off,caricata,rilascio,ACCOMPAGNA[kind]||th.F,tt,fr)

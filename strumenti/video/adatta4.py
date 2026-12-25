@@ -75,7 +75,7 @@ def costo(p,fase,con=True):
         C=sei(p['cos_'+l]); sg=1. if l=='l' else -1.; giu=C[...,1]*-1; L+=30*(jnp.maximum(-giu[:,2]-.45,0)**2).mean()+30*(jnp.maximum(-sg*giu[:,0]-.25,0)**2).mean()+2.5*(jnp.maximum(-(C[:,:,2]*jnp.array([sg*.5,0.,1.])).sum(-1)+.1,0)**2).mean()
         B=sei(p['bra_'+l]); L+=.5*(jnp.maximum(-B[:,1,1]+.0,0)**2).mean()
     L+=1.*(p['sch']**2).mean()*3+8*(jnp.maximum(jnp.abs(p['sch'])-.7,0)**2).mean()*3+.5*(p['col']**2).mean()*.6+10*(jnp.maximum(jnp.abs(p['col'])-1.0,0)**2).mean()
-    L+=8*(g['k']-1.05)**2+200*(g['s']/MM.S0-1)**2+sum(w*((m[k][:,2]-z)**2).mean() for k,(z,w) in getattr(MM,'FONDO',{}).items())+sum((w*(m[k][:,2]-z)**2).mean() for k,(z,w) in FF.items())+.05*(p['rad'][:,2]**2).mean()
+    L+=getattr(MM,'PESO_K',8.)*(g['k']-getattr(MM,'K0',1.05))**2+getattr(MM,'PESO_S',200.)*(g['s']/MM.S0-1)**2+sum(w*((m[k][:,2]-z)**2).mean() for k,(z,w) in getattr(MM,'FONDO',{}).items())+sum((w*(m[k][:,2]-z)**2).mean() for k,(z,w) in FF.items())+.05*(p['rad'][:,2]**2).mean()
     # orientamenti: la destra del corpo resta orizzontale anche quando il corpo si piega in avanti
     def destra(b): r=R[:,I[b],:,0]*-1; r=r*jnp.array([1.,0.,1.]); return r/(jnp.linalg.norm(r,axis=-1,keepdims=True)+1e-6)
     L+=9*((destra('spine_03')-DX[1])**2).sum(-1).mean()+9*((destra('pelvis')-DX[2])**2).sum(-1).mean()+20*((R[:,I['head'],:,2]-VT)**2).sum(-1).mean()+60*((R[:,I['head'],:,1]-SUT)**2).sum(-1).mean()      # testa dritta: gira ma non si inclina di lato (Ale, 24/12)

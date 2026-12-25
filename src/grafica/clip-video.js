@@ -33,3 +33,11 @@ export function nodiClip(dati,R,C){
     return {osso,index,nome,gamba:GAMBE.test(nome),riposo:osso.getWorldQuaternion(new THREE.Quaternion()).premultiply(inverso)};
   });
 }
+// Da q a meta per la parte k, dallo stesso lato del fotogramma prima (strada: la rotazione di allora, tutta zero all'inizio). Con la posa piena la
+// strada non si vede: si riparte dalla più corta, se no la tibia restava avvolta di quasi un giro e all'inizio del tiro si srotolava. Cambia q.
+const qd=new THREE.Quaternion();
+export function aMeta(strada,q,meta,k){
+  qd.copy(q).invert().premultiply(meta).normalize();const d=k<1?qd.dot(strada):0;if(d<0||d===0&&qd.w<0)qd.set(-qd.x,-qd.y,-qd.z,-qd.w);strada.copy(qd);
+  const l=Math.hypot(qd.x,qd.y,qd.z);if(l<1e-6)return q;
+  const angolo=Math.atan2(l,qd.w)*k,sn=Math.sin(angolo)/l;return q.premultiply(qd.set(qd.x*sn,qd.y*sn,qd.z*sn,Math.cos(angolo))).normalize();
+}
