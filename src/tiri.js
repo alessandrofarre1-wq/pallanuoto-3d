@@ -47,7 +47,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   // restano al ritmo della partita, quindi qui valgono di più
   const passo=kind==='pass'?1:GESTO;
   const rovesciato=kind==='pass'&&vaRovesciato(p,aim);      // v1.84: verso chi sta dietro si lancia senza raddrizzarsi e senza girarsi
-  if(rovesciato) wind=Math.max(wind,ROVESCIATO.carica);
+  if(rovesciato){ wind=Math.max(wind,ROVESCIATO.carica); p.team.rovesciatoT=game.time; }
   else if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
   // v1.06 (GIRO_TIRO, Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): nel tiro il
   // corpo si gira verso il bersaglio a velocità naturale (fisica.js) e la carica aspetta il giro oltre GIRO_TIRO.libero, che fa il busto

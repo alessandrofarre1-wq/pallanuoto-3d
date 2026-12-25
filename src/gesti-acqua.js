@@ -3,7 +3,7 @@
 // dorso verso l'acqua libera). Nessun tasto nuovo: ogni gesto parte nel momento in cui serve.
 //  - SPRINT con la palla e un avversario davanti: DRIBBLING, dal lato della levetta (dritta: dove c'è più acqua);
 //  - SPRINT con la palla e l'avversario alle spalle: SFORBICIATA;
-//  - PASSA verso chi sta dietro: PASSAGGIO ROVESCIATO, senza girare il corpo;
+//  - PASSA in controfuga verso chi arriva libero da dietro, con l'avversario addosso: PASSAGGIO ROVESCIATO, senza girare il corpo (raro, v1.89);
 //  - chi torna fuori dal contromovimento e il centroboa anticipato nuotano SUL DORSO guardando la palla.
 // Regole 2026: chi nuota con la palla non la «tiene» (2.18), quindi ostacolarlo resta espulsione; le gambe non toccano mai l'avversario.
 import { DIFF, HW, clamp, dist, rnd } from './costanti.js';
@@ -15,7 +15,7 @@ import { doppio } from './lettura-difesa.js';
 import { faseSmarcamento } from './smarcamento.js';
 import { laneClear, passLaneRisk } from './tiri.js';
 import { pallaDirottata } from './palla-a-fianco.js';
-import { DRIBBLING as D, PRESA, ROVESCIATO as R, SERVIZIO_BOA, SFORBICIATA as F, STACCO as S, pesata } from './taratura.js';
+import { DRIBBLING as D, PASSAGGI, PRESA, ROVESCIATO as R, SERVIZIO_BOA, SFORBICIATA as F, STACCO as S, pesata } from './taratura.js';
 
 const avversari=p=>other(p.team).players.filter(q=>!q.isGK&&!q.excluded&&!q.uscendo);
 const nuotaConLaPalla=p=>ball.holder===p&&game.state==='play'&&!game.penalty&&!p.isGK&&!p.excluded&&!p.uscendo&&!p.freeThrow&&!p.charging&&
@@ -175,12 +175,21 @@ export function daStacco(p){
 }
 
 // ---------- PASSAGGIO ROVESCIATO ----------
-// Il compagno è dietro: chi nuota o è pressato lancia all'indietro senza girarsi, da fermi solo se è proprio alle spalle.
+// Raro (v1.89): in controfuga, chi nuota con l'avversario addosso lascia la palla a chi arriva libero da dietro. In tutti gli altri casi chi passa
+// si gira e guarda il compagno (frontePassaggio).
 export function vaRovesciato(p,aim){
-  if(!aim||p.isGK||p.freeThrow||game.penalty||fight.active&&fight.boa===p) return false;
+  if(!aim||p.isGK||p.freeThrow||game.penalty||!p.team.contro||fight.active&&fight.boa===p) return false;
+  if((p.oriz||0)<.5||Math.hypot(p.vx,p.vz)<R.corsa||game.time-(p.team.rovesciatoT??-99)<R.pausa) return false;
   const dx=aim[0]-p.x,dz=aim[1]-p.z,d=Math.hypot(dx,dz); if(d<1.5||d>R.lontano) return false;
   // con la levetta già verso il compagno il corpo ha appena cominciato a girare: vale il verso in cui nuotava
   const v=p.pernoDa&&game.time-p.pernoDa.t<.3?p.pernoDa:{ x:p.fx, z:p.fz }, a=Math.acos(clamp((v.x*dx+v.z*dz)/d,-1,1))*180/Math.PI;
-  let press=99; for(const q of avversari(p)) press=Math.min(press,dist(q,p));
-  return a>R.angolo[press<R.pressato||(p.oriz||0)>.5&&Math.hypot(p.vx,p.vz)>R.corsa?0:1];
+  if(a<R.angolo) return false;
+  let press=99,libero=99; for(const q of avversari(p)){ press=Math.min(press,dist(q,p)); libero=Math.min(libero,Math.hypot(q.x-aim[0],q.z-aim[1])); }
+  return press<R.pressato&&libero>R.libero;
+}
+/** Verso di chi passa (v1.89): la porta se così vede il compagno, se no si gira quanto basta per averlo entro PASSAGGI.guarda gradi dal petto. */
+export function frontePassaggio(p){
+  const gx=goalX(p.team)-p.x,gz=-p.z,aim=p.act?.aim; if(!aim) return [gx,gz];
+  const mx=aim[0]-p.x,mz=aim[1]-p.z,a=Math.atan2(gx*mz-gz*mx,gx*mx+gz*mz),oltre=Math.abs(a)-PASSAGGI.guarda*Math.PI/180; if(oltre<=0) return [gx,gz];
+  const g=Math.sign(a)*oltre,c=Math.cos(g),s=Math.sin(g); return [gx*c-gz*s,gx*s+gz*c];
 }

@@ -503,7 +503,8 @@ export const SPAZI=Object.freeze({ portatore:3 });
 // m dalla linea del passaggio e al compagno libero in posizione di tiro (entro «tiro» m dalla porta, nessun avversario entro
 // «libero» m: la palla gli arriva in mano e può tirare subito, anche al volo; vale anche per il centroboa che si è liberato, v0.55).
 // Al centroboa marcato il passaggio resta in acqua davanti a lui, con la velocità del morbido.
-export const PASSAGGI={ morbido:[6.5,2.5], altezza:0.12, davanti:0.3, errore:0.6, ultimi:8, lungo:8, lato:6, transizione:10, corridoio:0.9, tiro:6.5, libero:1.5 };
+// guarda (v1.89): gradi dal petto entro cui chi passa vicino alla porta ha il compagno; se è più indietro si gira finché lo vede (frontePassaggio).
+export const PASSAGGI={ morbido:[6.5,2.5], altezza:0.12, davanti:0.3, errore:0.6, ultimi:8, lungo:8, lato:6, transizione:10, corridoio:0.9, tiro:6.5, libero:1.5, guarda:60 };
 // PASSAGGIO IN ACQUA (v1.82, Ale 24/12; passaggio-acqua.js). La palla cade sull'acqua e scivola ancora 1-1,5 m rallentando (misurato con la
 // fisica del gioco). «velocita» = base + ×Passaggio m/s, più lento di quello alla mano perché il ritmo è tranquillo; «lancio» in controfuga.
 // CALMA: almeno «tempo» s da giocare, lungo «metri», chi passa entro «schierato» m dalla porta e con «chiPassa» m liberi (Ale «chiPassaUomo»), chi riceve quasi
@@ -699,9 +700,11 @@ export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spi
 export const DORSO=Object.freeze({ spinta:1.35 });      // v1.87: 1,2 → 1,35, la velocità sul dorso resta quella di prima dello SCATTO più basso
 export const STACCO=Object.freeze({ attesa:.5, dura:1.7, lato:1.7, pausa:12, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.4,.25],
   libero:.95, rischio:.32, tira:.5 });      // v1.87: dura 1,5 → 1,7, rischio 0,27 → 0,32: prima il passaggio partiva tardi e ne arrivava la metà
-// PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. angolo =
-// gradi da cui vale se si nuota almeno a «corsa» m/s o si ha un avversario entro «pressato» m (primo), o da fermi (secondo); lontano = fin dove arriva; errore e forza rispetto al passaggio normale.
-export const ROVESCIATO=Object.freeze({ angolo:[130,155], pressato:1.4, corsa:1.6, lontano:8, carica:.18, frusta:.13, errore:1.25, forza:.88, nuota:.8 });
+// PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. Dalla v1.89
+// (Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso») è un gesto raro: solo in controfuga, nuotando almeno a «corsa» m/s con un
+// avversario entro «pressato» m, verso un compagno oltre «angolo» gradi dal petto, entro «lontano» m e senza avversari entro «libero» m, e non
+// prima di «pausa» secondi dall'ultimo della squadra. Prima bastava essere marcati: 147 a partita. errore e forza rispetto al passaggio normale.
+export const ROVESCIATO=Object.freeze({ angolo:140, pressato:1.3, corsa:1.6, lontano:7, libero:1.8, pausa:120, carica:.18, frusta:.13, errore:1.25, forza:.88, nuota:.8 });
 // MEZZA ROTAZIONE del centroboa (FIN 3.2.2, Mistrangelo): con il marcatore di fianco o davanti si gira con la spalla libera fra lui e la palla.
 // fianco = coseno fra marcatore e porta sotto cui è «di fianco»; il marcatore resta bloccato dalla spalla per «blocca» s (rallentato a «freno»).
 export const MEZZA_ROTAZIONE=Object.freeze({ da:.2, fianco:.72, durata:.5, scarto:.45, avanti:.3, blocca:.5, freno:.45, riesce:.72, forza:.4, ripensa:.8 });

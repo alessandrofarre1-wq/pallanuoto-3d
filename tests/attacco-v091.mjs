@@ -26,7 +26,7 @@ const pg = await browser.newPage({ viewport: { width: 844, height: 390 } });
 const errori = []; pg.on('pageerror', e => errori.push(e.message));
 await pg.addInitScript(() => {
   window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
-  let a = +sessionStorage.getItem('seme') || 11; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  window.__seme = +sessionStorage.getItem('seme') || 11; window.__rnd = () => { const a = window.__seme = window.__seme + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   let now = 0; performance.now = () => now; window.requestAnimationFrame = cb => { window.__raf = cb; return 1; };
   window.__logTiri = []; window.__salta = n => {
     // Questa prova legge decisioni e coordinate, non pixel. Conserva RAF e rig
@@ -107,6 +107,8 @@ prova(s4b.tiro && s4b.tiro.t <= 3.5 && indietro4b.length === 0 && (s4b.tiro.da =
 // prima: è la distanza di 2,4 m che i compagni tengono, TRANSIZIONE.separa). Si ripete otto volte con sorteggi diversi ed energia piena,
 // e il limite è sotto quella distanza: nessuno entro 2 m, in nessuna delle otto (su 24: prima due scene con un compagno addosso, ora nessuna)
 const semina = n => pg.evaluate(n => { let a = n; window.__rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }, n);
+// v1.89: il gioco prende __rnd una volta sola, quando si carica: semina() non cambia il caso, che continua dalle scene di prima. seme() sì
+const seme = n => pg.evaluate(n => { window.__seme = n; }, n);
 const dopoZona = () => pg.evaluate(() => {
   const H = window.__pallanuoto, g = H.game, b = H.ball, att = H.teams[1], dif = H.teams[0], gx = 12.5 * att.dir;
   H.replay?.interrompiReplay?.(); g.state = 'play'; g.after = null; g.penalty = null; g.autoplay = true; H.fight.active = false;
@@ -241,16 +243,18 @@ const ripartenzaSeiPari = (falloGrave = null) => ripartenza({ 1: [17, 0.5], 2: [
 }
 
 // 6c. Con tutte le normali decisioni di gioco e arbitro, la ripartenza resta in parità fino alla conclusione. v1.87: non più una partita sola
-// (passava o cadeva per il sorteggio) ma otto; valgono quelle rimaste sei contro sei con la palla sempre a chi riparte (v1.74), almeno tre.
+// (passava o cadeva per il sorteggio) ma otto, dalla v1.89 sedici, ognuna con il suo seme: la squadra finisce di schierarsi prima dei 12 s in
+// 8 su 29 con la v1.88 e in 7 su 30 con la v1.89 (se no la transizione finisce a tempo). Il centroboa ha il posto a 2,6 m e per il gioco è
+// arrivato entro 1 m (TRANSIZIONE.schierata); valgono quelle rimaste sei contro sei con la palla sempre a chi riparte (v1.74), almeno sei.
 // La regola della palla che aspetta è quella intera: chi viene da 2, 3 o 4 entra nei 7 m solo con la prima linea già ai 2 metri, salvo un
 // difensore entro 2 m da lui (TRANSIZIONE.inseguito). I posti alla fine si giudicano quando la squadra ha finito di schierarsi: se prima si
 // tira o si segna la transizione non è finita
 {
   const buone = [];
-  for (let n = 0; n < 8; n++) { await semina(5000 + n * 131); const r = await ripartenzaSeiPari(); if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) buone.push(r); }
+  for (let n = 0; n < 16; n++) { await seme(5000 + n * 131); const r = await ripartenzaSeiPari(); if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) buone.push(r); }
   const r = buone[0], senza = r ? Object.entries(r.primo).filter(([, v]) => !v.palla) : [], posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
-  prova(buone.length >= 3 && buone.every(r => r.contro && !r.sup0) && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
-    `ripartenza senza superiorità (${buone.length} su 8 rimaste in parità): i posti d'arrivo sono quelli indicati da Ale (${posti})`);
+  prova(buone.length >= 6 && buone.every(r => r.contro && !r.sup0) && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
+    `ripartenza senza superiorità (${buone.length} su 16 rimaste in parità): i posti d'arrivo sono quelli indicati da Ale (${posti})`);
   // l'esterno con la palla è libero (la difesa, ferma, è tutta davanti alla sua porta) e la prima linea gli nuota poco più avanti: senza
   // aspettarla entrerebbe nei 7 m insieme a lei
   const attese = [];
@@ -259,9 +263,10 @@ const ripartenzaSeiPari = (falloGrave = null) => ripartenza({ 1: [17, 0.5], 2: [
   prova(attese.reduce((a, r) => a + r.liberi, 0) >= 120 && [...buone, ...attese].every(r => r.inAnticipo === 0), `ripartenza senza superiorità: un esterno libero non nuota con la palla dentro i 7 m prima che la prima linea sia ai 2 metri (nelle partite ${buone.map(r => r.inAnticipo + ' istanti su ' + r.liberi).join(', ')}; con la difesa lontana ${attese.map(r => r.inAnticipo + ' su ' + r.liberi).join(', ')})`);
   const tot = c => attese.reduce((a, r) => a + r[c], 0);
   prova(tot('aspetta') >= 120 && tot('scatta') === 0, `ripartenza senza superiorità: finché la prima linea non è arrivata l'esterno libero non scatta con la palla (${tot('scatta')} istanti di scatto su ${tot('aspetta')})`);
+  if (process.argv.includes('--dettagli')) console.log(buone.length, buone.map(r => r.fineMotivo + ' ' + (r.campioni.find(c => !c.contro)?.t ?? '-')).join('; '));
   const schierate = buone.filter(r => r.fineMotivo === 'schierata').map(r => r.campioni.find(c => !c.contro)).filter(Boolean);
-  const fuori = schierate.flatMap(c => c.q.filter(q => !q.esce && !IN_POSTO[q.n]?.(q.d)).map(q => `${q.n} a ${q.d.toFixed(1)} m`));
-  prova(schierate.length >= 2 && !fuori.length, `ripartenza senza superiorità: alla fine della transizione ognuno è al suo posto (${schierate.length} squadre schierate, dopo ${schierate.map(c => c.t.toFixed(1)).join(', ')} s${fuori.length ? '; fuori posto: ' + fuori.join(', ') : ''})`);
+  const fuori = schierate.flatMap(c => c.q.filter(q => !q.esce && !(q.n === 6 ? q.d <= 3.7 : IN_POSTO[q.n]?.(q.d))).map(q => `${q.n} a ${q.d.toFixed(1)} m`));
+  prova(schierate.length >= 3 && !fuori.length, `ripartenza senza superiorità: alla fine della transizione ognuno è al suo posto (${schierate.length} squadre schierate, dopo ${schierate.map(c => c.t.toFixed(1)).join(', ')} s${fuori.length ? '; fuori posto: ' + fuori.join(', ') : ''})`);
 }
 prova(errori.length === 0, `nessun errore nella pagina${errori.length ? ': ' + errori.join(' | ') : ''}`);
 await browser.close(); await new Promise(r => server.httpServer.close(r));

@@ -40,7 +40,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Gesti in acqua (v1.84; logica `gesti-acqua.js`, disegno `grafica/gesti-acqua-vista.js`, foglio `strumenti/gesti-acqua-foglio.mjs`; fonti FIN e Majoni, [sezione 5](../riferimenti/manuali-fin-e-majoni.md#sezione-5--gesti)). Il disegno sta nello strato visuale: `p.J`, `p.ballW` e regione POSE invariati.
   - Dribbling (`DRIBBLING`, `SCARTO_VISTA`): palla alta dal lato opposto all’avversario, giro sul dorso e ripartenza in 0,85 s. L’esito si decide dopo 0,22 s: se riesce l’avversario resta fermo 0,75 s (mai quello guidato da chi gioca, che continua a muoversi), se no o si perde la palla (4 volte su 10) o si resta frenati.
   - Sforbiciata (`SFORBICIATA`): colpo di gambe a forbice, mai con l’avversario a meno di 0,85 m.
-  - Passaggio rovesciato (`ROVESCIATO`, `ROVESCIATO_VISTA`): il braccio va sopra la testa, busto e nuoto non si girano; arriva fino a 8 m, un po’ meno preciso e meno forte, sempre alla mano.
+  - Passaggio rovesciato (`ROVESCIATO`, `ROVESCIATO_VISTA`): il braccio va sopra la testa, busto e nuoto non si girano; arriva fino a 7 m, un po’ meno preciso e meno forte, sempre alla mano. Raro dalla v1.89: 147 a partita erano troppi (Ale).
+  - Chi passa guarda il compagno (v1.89, `frontePassaggio`, `PASSAGGI.guarda`): vicino alla porta il corpo resta verso la porta se il compagno è entro 60° dal petto, altrimenti gira quanto basta per averlo lì. Busto e testa fanno il resto.
   - Stacco sul dorso (`STACCO`, `DORSO`): il centroboa spinge con le gambe a circa 1,9 m/s guardando la palla; il contatto con il marcatore non lo frena.
   - Mezza rotazione (`MEZZA_ROTAZIONE`): 0,5 s, solo se il marcatore non è fra il centroboa e la porta.
 - Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore

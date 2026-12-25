@@ -15,7 +15,7 @@ const A=await import('../src/gesti-acqua.js');
 const C=await import('../src/centroboa.js');
 const T=await import('../src/tiri.js');
 const {update}=await import('../src/partita.js');
-const {DRIBBLING:D,SFORBICIATA:F,STACCO:S,ROVESCIATO:R,MEZZA_ROTAZIONE:M}=await import('../src/taratura.js');
+const {DRIBBLING:D,SFORBICIATA:F,STACCO:S,ROVESCIATO:R,MEZZA_ROTAZIONE:M,PASSAGGI}=await import('../src/taratura.js');
 applicaSquadre('ITA','HUN');
 const [att,dif]=teams,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),passo=1/60;
 // tutti fermi e lontani; chi serve si mette al suo posto: [metri dalla porta, lato]
@@ -71,14 +71,23 @@ for(const dir of [1,-1]){
   assert.ok(con.d>senza.d+.2);assert.ok(con.min>=F.da-.05);
 }
 // ---------- passaggio rovesciato ----------
+// v1.89 (Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso»): solo in controfuga, nuotando con l'avversario addosso, verso chi
+// arriva libero da dietro, e non più di uno ogni due minuti. In tutti gli altri casi chi passa si gira e ha il compagno davanti agli occhi.
 for(const dir of [1,-1]){
-  const c=att.players[4],m=att.players[5],lancia=(posto,v,avv)=>{vasca({dir});metti(c,[8,0],1,v);metti(m,posto);if(avv)metti(dif.players[6],avv,-1);palla(c);T.startAct(c,'pass',.08,()=>T.doPass(c,m),[m.x,m.z]);return c.act;};
-  assert.ok(lancia([12,1],2.2).rovesciato,'chi nuota e lancia a chi sta dietro');assert.equal(c.act.wind,R.carica,'carica più lunga di un passaggio da dritto');assert.ok(lancia([12,1],0,[6.9,0]).rovesciato,'chi è pressato');
-  assert.ok(!lancia([12,3.5],0).rovesciato,'da fermo e libero si gira');assert.ok(lancia([12,.6],0).rovesciato,'proprio alle spalle');
-  assert.ok(!lancia([8,4],2.2).rovesciato,'di fianco è il passaggio di sempre');assert.ok(!lancia([5,1],2.2).rovesciato,'in avanti pure');assert.ok(!lancia([17,1],2.2).rovesciato,'troppo lontano');
-  lancia([12,1],2.2);const fx=c.fx,fz=c.fz;let f=0;while(B.state==='held'&&f++<60){movePlayer(c,dir,0,true,passo);G.time+=passo;T.updateActs(passo);}
+  const c=att.players[4],m=att.players[5],lancia=(posto,v,avv,o={})=>{vasca({dir});att.contro=o.contro===false?null:{t0:G.time,fino:G.time+9,schema:'base'};att.rovesciatoT=undefined;metti(c,[8,0],1,v);metti(m,posto);if(avv)metti(dif.players[6],avv,-1);if(o.copre)metti(dif.players[5],o.copre,1);palla(c);T.startAct(c,'pass',.08,()=>T.doPass(c,m),[m.x,m.z]);return c.act;};
+  const vicino=[7.1,.3]; assert.ok(lancia([12,1],2.2,vicino).rovesciato,'in controfuga, marcato, a chi arriva libero da dietro');assert.equal(c.act.wind,R.carica,'carica più lunga di un passaggio da dritto');
+  assert.ok(!lancia([12,1],2.2,vicino,{contro:false}).rovesciato,'ad attacco schierato si gira e guarda');assert.ok(!lancia([12,1],2.2).rovesciato,'senza nessuno addosso si gira');
+  assert.ok(!lancia([12,1],0,vicino).rovesciato,'da fermo si gira');assert.ok(!lancia([12,1],2.2,vicino,{copre:[12.6,1.6]}).rovesciato,'non a chi è marcato');
+  assert.ok(!lancia([8,4],2.2,vicino).rovesciato,'di fianco è il passaggio di sempre');assert.ok(!lancia([5,1],2.2,vicino).rovesciato,'in avanti pure');assert.ok(!lancia([17,1],2.2,vicino).rovesciato,'troppo lontano');
+  lancia([12,1],2.2,vicino);const fx=c.fx,fz=c.fz;assert.ok(!A.vaRovesciato(c,[m.x,m.z]),'uno ogni due minuti');let f=0;while(B.state==='held'&&f++<60){movePlayer(c,dir,0,true,passo);G.time+=passo;T.updateActs(passo);}
   assert.ok(angolo(fx,fz,c.fx,c.fz)<5&&c.oriz>.8,'il corpo non si gira e non si raddrizza');assert.ok(B.state==='flight'&&B.target===m&&(B.vx*dir)<0,'la palla va indietro, al compagno');
 }
+// chi passa guarda: al rilascio il compagno è entro PASSAGGI.guarda gradi dal petto (più il margine del giro ancora in corso), da fermo e nuotando
+{ let max=0; for(const dir of [1,-1])for(const [chi,posto] of [[[2.4,5.4],[5.6,3.9]],[[2.4,-5.4],[5.6,-3.9]],[[6,0],[9,1.5]],[[5.6,3.9],[7.2,0]],[[3,1],[7,-1]]])for(const v of [0,2])for(const avv of [null,.9]){
+  const c=att.players[4],m=att.players[5];vasca({dir});att.contro=null;metti(c,chi,1,v);metti(m,posto);if(avv)metti(dif.players[6],[chi[0]-avv,chi[1]],-1);palla(c);T.startAct(c,'pass',.08,()=>T.doPass(c,m),[m.x,m.z]);
+  let f=0;while(B.state==='held'&&f++<60){movePlayer(c,v?dir:0,0,!!v,passo);G.time+=passo;T.updateActs(passo);}
+  assert.equal(B.state,'flight');const a=angolo(c.fx,c.fz,m.x-c.x,m.z-c.z);max=Math.max(max,a);assert.ok(a<PASSAGGI.guarda+20,`compagno davanti agli occhi: ${a.toFixed(0)}° da ${chi} a ${posto}, ${v} m/s`); }
+  console.log(`passaggi verso chi sta dietro: al rilascio il compagno è al massimo a ${max.toFixed(0)}° dal petto`); }
 // ---------- stacco sul dorso del centroboa ----------
 {
   let partiti=0,serviti=0,presi=0,alVolo=0,staccati=0,guarda=0,frames=0;const N=40;
