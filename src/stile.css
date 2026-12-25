@@ -556,7 +556,7 @@ body.touch #fps b{font-size:12px}
 #vPausa,#vFine{align-items:center;justify-content:center;gap:16px}
 .pausa-punteggio,.fin-punteggio{display:flex;align-items:center;gap:10px;font-size:var(--t-titolo);flex-wrap:wrap;justify-content:center}
 .pausa-punteggio span{width:100%;text-align:center;font-size:var(--t-testo);color:rgba(235,245,255,.65)}
-#final{text-align:center}
+#final{text-align:center;max-width:100%}
 .fin-esito{font-size:30px;font-weight:900;color:var(--h-oro);letter-spacing:.02em}
 .fin-nota{font-size:var(--t-testo);color:rgba(235,245,255,.65);margin-top:4px}
 /* --- orizzontale (schermo basso): home su due colonne (giocatore a sinistra, logo e pulsanti a destra) --- */
@@ -1257,7 +1257,7 @@ body.touch-tablet #tac,body.touch-tablet #player,body.touch-tablet #player.vis{r
 .pg-info summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--m-ciano)}
 .pg-info p{margin:0;line-height:1.45;max-width:70ch}
 @media (orientation:portrait) and (max-width:700px){ .pg-squadre{grid-template-columns:1fr} }
-@media (max-width:360px){ .pg-c1{width:22px} .pg-c2{width:38px} .pg-tabella thead th{font-size:var(--t-nota)} .pg-tabella tbody th{font-size:var(--t-testo)} }
+@media (max-width:360px){ .pg-migliore{gap:8px;padding:9px 10px} .pg-voto{font-size:26px} .pg-c1{width:22px} .pg-c2{width:38px} .pg-tabella thead th{font-size:var(--t-nota)} .pg-tabella tbody th{font-size:var(--t-testo)} }
 @media (orientation:landscape) and (max-height:430px){
   #vFine .pg-migliore{margin-top:8px;padding:6px 10px;gap:8px} #vFine .pg-chi b{font-size:14px} #vFine .pg-voto{font-size:25px}
   .pg-tabella th,.pg-tabella td{padding:3px 3px}
