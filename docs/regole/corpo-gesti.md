@@ -109,6 +109,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Avanza con la palla in mano v1.92 (`AVANZA_VIDEO` in `grafica/palla-video.js`, clip `avanza`): quarto video, un pallanuotista che va avanti a mezzo metro al
+  secondo. Un giro di 12 fotogrammi: forbice di gambe, mano libera che tira l’acqua, palla che va e viene. Si mescola con la palla tenuta fra 0,25 e 0,45 m/s
+  in avanti (almeno il 70% della velocità dove guarda), a pari gambe (`fase`), in circa 0,3 s; il ritmo delle gambe segue la velocità, 0,8-1,15 volte il video.
+  Di lato la mano libera rema (v1.90), all’indietro resta la palla tenuta.
 - Giocatori dai video v1.90 (Ale: «devi legare questo movimento con gli altri che sono raccolti nel video … legandoli tra loro avrai dei
   movimenti fluidi e naturali»; `grafica/palla-video.js`, `PALLA_VIDEO`, `CATENA_VIDEO`, dati in `grafica/dati/palla-video.js`). Un solo
   pallanuotista, letto fotogramma per fotogramma: aspetta → prende → tiene (`fronte` da libero, `protetta` con l’avversario vicino) → passa →

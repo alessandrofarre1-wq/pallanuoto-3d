@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.92 — Avanza con la palla in mano come nel video](versioni/v192-avanza-palla.md).
 - [v1.91 — Il portiere esce a comando sulla palla in acqua](versioni/v191-uscita-portiere.md).
 - [v1.90 — Aspetta, prende, tiene e passa come nel video](versioni/v190-movimenti-video.md).
 - [v1.89 — Chi passa guarda il compagno](versioni/v189-passaggi-indietro.md).

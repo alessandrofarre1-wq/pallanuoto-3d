@@ -599,7 +599,8 @@ function azioneVideo(p,T,atto,altro,dt){
   p.calmoVista=va<0.6&&!indietro?(p.calmoVista||0)+dt:0;
   const fermo=p.mesh.corpo?.pallaVideo?.stato?va<1:p.calmoVista>0.12;
   const attacco=(ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null))===p.team;
-  return {tiene:libero&&tieneLui&&!!T.ballHand,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
+  const avanti=p.vx*p.fx+p.vz*p.fz;      // v1.92: va dove guarda, non di lato né indietro
+  return {tiene:libero&&tieneLui&&!!T.ballHand,avanza:avanti>.7*va?avanti:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
     prende:arriva?{manca,verso:versoLocale(p,ball.x,ball.z)}:null,
     palla:arriva?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
     aspetta:libero&&!tieneLui&&gioca&&attacco&&fermo&&!indietro&&!pesoSulDorso(p)&&!T.preparaAlVolo,rema:Math.abs(T.scivoloVista||0)};

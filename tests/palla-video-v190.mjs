@@ -1,6 +1,7 @@
 // v1.90, la catena copiata dal video di Ale (aspetta → prende → tiene → passa → aspetta): nel gioco vero, nel browser, il corpo è quello letto nel video, il polso
 // si piega solo all'indietro (Ale: «attenzione al polso»), il ginocchio dietro è piegato (Ale: «la gamba non è dritta ma piegata»), gambe
 // sott'acqua, palla dalla parte opposta all'avversario, mancino allo specchio, niente scatti entrando e uscendo dal passaggio e dal tiro.
+// v1.92: chi va verso la porta con la palla in mano ha la forbice di gambe e la palla che va e viene del quarto video; di lato no.
 // Solo disegno: la posizione vera della palla è identica senza la posa del video. Uso: npm run palla-video
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -13,7 +14,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro delle gambe che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);let passo=0,chiude=0;
   for(let k=0;k<n;k++){const o=f=>((c.offset+f)*n+k)*4;for(let f=1;f<c.frames;f++)passo=Math.max(passo,fra(o(f),o(f-1)));chiude=Math.max(chiude,fra(o(0),o(c.frames-1)));}
@@ -55,20 +56,20 @@ try{
     const caso=(nome,mano,dove,gesto)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;A.contro=N.contro=null;
       for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,sta:1,ricevutoPassaggio:null});
       const X=gx-d*6.5,lato=mano==='S'?-1:1,z={davanti:[1.19,0],palla:[0,1.19],libera:[0,-1.19],dietro:[-1.19,0]}[dove],E={nome,posa:0,polsoLato:0,polso:[99,-99],ginocchio:[180,0],sotto:-9,salto:0,palla:9,mano:0,testa:0,pieno:0};let prima=null;c.mano=mano;
-      const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==m&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}
-        Object.assign(c,{x:X,z:0,vx:0,vz:0});Object.assign(e,gesto==='passa'?{x:X+d*3,z:4.4,vx:0,vz:0}:{x:X+d*1.5,z:5,vx:0,vz:0});Object.assign(m,z?{x:X+d*z[0],z:d*z[1]*lato,vx:0,vz:0}:{x:X+d*9,z:8,vx:0,vz:0});c.decideT=e.decideT=m.decideT=9;};
+      const via=(f=0)=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==m&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}
+        const va=dove==='avanza'?[f>=40&&f<100?.55:0,0]:dove==='di lato'?[0,f>=40?.55:0]:[0,0];Object.assign(c,{x:X-d*1.2*(dove==='avanza')+d*va[0]*Math.max(0,f-40)/60,z:0,vx:va[0]*d,vz:va[1]});Object.assign(e,gesto==='passa'?{x:X+d*3,z:4.4,vx:0,vz:0}:{x:X+d*1.5,z:5,vx:0,vz:0});Object.assign(m,z?{x:X+d*z[0],z:d*z[1]*lato,vx:0,vz:0}:{x:X+d*9,z:8,vx:0,vz:0});c.decideT=e.decideT=m.decideT=9;};
       Object.assign(c,{fx:d,fz:0});via();H.regole.giveBall(c);A.human=true;St.setCtrl(c);
-      for(let f=0;f<(/^passa/.test(gesto)?230:gesto?150:130);f++){ via();g.shot=25;if(g.state!=='play'&&f<100)g.state='play';St.setCtrl(c);if(!gesto||f<100)Object.assign(c,{fx:d,fz:0});
+      for(let f=0;f<(/^passa/.test(gesto)?230:gesto?150:130);f++){ via(f);g.shot=25;if(g.state!=='play'&&f<100)g.state='play';St.setCtrl(c);if(!gesto||f<100)Object.assign(c,{fx:d,fz:0});
         if(f===100&&/^passa/.test(gesto))Tiri.startAct(c,'pass',.12,()=>Tiri.doPass(c,e),[e.x,e.z]);if(f===100&&gesto==='tira')Tiri.startAct(c,'shot',.2,()=>Tiri.doShoot(c,.9,false,1),[gx,1]);
         window.__passo();H.replay.interrompiReplay();G.updateWorldMatrix(true,true);
         if(f<20)continue;
         // continuità: mani e piedi rispetto al corpo, in un fotogramma fino al rilascio (il giocatore che si gira è del gioco)
         const b=pos(O.bacino),dal={},gira=G.getWorldQuaternion(new q()).invert();for(const o of ['manoD','manoS','piedeD','piedeS','testa']){dal[o]=pos(O[o]).sub(b).applyQuaternion(gira);const L=prima&&f<=122?dal[o].distanceTo(prima[o]):0;if(L>E.salto){E.salto=L;E.quando=`${o} ${f}`;}}prima=dal;
         if(/^passa/.test(gesto)&&f>=100)catena(E,f,mano);
-        if(s.peso<1||s.gambe<1||f<60||gesto&&f>=100)continue;E.pieno++;
-        const S=mano==='S',giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert(),k=dove?1:0;
-        for(const nodo of s.nodi){if(/head|neck/.test(nodo.nome))continue;const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),i=nodo.index;
-          const clip=(k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),a=grado(vero.angleTo(clip));if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
+        E.avanti=Math.max(E.avanti??0,s.avanti);if(f>=125)E.fermo=s.avanti;if(s.peso<1||s.gambe<1||f<60||gesto&&f>=100||dove==='avanza'&&f>=100)continue;E.pieno++;
+        const S=mano==='S',giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert(),k=z?1:0,va=dove==='avanza';
+        for(const nodo of s.nodi){if(/head|neck/.test(nodo.nome)||dove==='di lato'&&nodo.nome.endsWith(S?'_r':'_l')&&/arm|hand/.test(nodo.nome))continue;/* di lato la mano libera rema */const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),i=nodo.index;
+          const clip=(va?leggi('avanza',(s.fase+.37)*D.clips.at(-1).frames,i,S):k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),a=grado(vero.angleTo(clip));if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
         // polso della mano che tiene la palla: quanto si piega di lato e quanto all'indietro
         const M=S?'S':'D',av=pos(O['mano'+M]).sub(pos(O['avam'+M])).normalize(),dito=pos(C.radice.getObjectByName((S?'left':'right')+'HandMiddle1')).sub(pos(O['mano'+M])).normalize(),pal=C.normaliPrese[M].clone().applyQuaternion(C.prese[M].getWorldQuaternion(new q())).normalize();
         pal.addScaledVector(dito,-pal.dot(dito)).normalize();const fianco=new V().crossVectors(pal,dito);E.polsoLato=Math.max(E.polsoLato,Math.abs(grado(Math.asin(av.dot(fianco)))));const ind=grado(Math.atan2(av.dot(pal),av.dot(dito)));E.polso=[Math.min(E.polso[0],ind),Math.max(E.polso[1],ind)];
@@ -77,9 +78,13 @@ try{
         const P=M,gin=piega(O['cos'+P]||O['coscia'+P]||O['gamba'+P].parent,O['gamba'+P],O['piede'+P]);E.ginocchio=[Math.min(E.ginocchio[0],gin),Math.max(E.ginocchio[1],gin)];
         for(const o of ['gambaD','gambaS','piedeD','piedeS'])E.sotto=Math.max(E.sotto,pos(O[o]).y);
         const T=s.nodi.find(x=>x.nome==='head'),t=T.osso.getWorldQuaternion(new q()).premultiply(base).multiply(T.riposo.clone().invert());E.testa=Math.max(E.testa,grado(new V(0,1,0).applyQuaternion(t).angleTo(new V(0,1,0))));
-        if(dove){const h=pos(O.testa);E.palla=Math.min(E.palla,Math.hypot(w.x-m.x,w.z-m.z)-Math.hypot(h.x-m.x,h.z-m.z));} }
+        if(z){const h=pos(O.testa);E.palla=Math.min(E.palla,Math.hypot(w.x-m.x,w.z-m.z)-Math.hypot(h.x-m.x,h.z-m.z));} }
       E.lasciata=B.holder!==c;return E; };
     const out=[];for(const mano of ['D','S']){for(const dove of [null,'davanti','palla','libera','dietro'])out.push(caso(`${mano} ${dove||'libero'}`,mano,dove));for(const gesto of ['passa','passa sull’acqua','tira'])out.push(caso(`${mano} ${gesto}`,mano,'davanti',gesto));}
+    // in fondo (v1.92): i casi della catena partono dallo stesso punto della nuotata di prima. L'alzata dal nuoto del gioco, a seconda della gambata, sposta
+    // già da sola il piede fino a 21 cm in un fotogramma: si toglie con il movimento «arriva a nuoto, si alza e prende»
+    for(const mano of ['D','S'])for(const dove of ['avanza','di lato'])out.push(caso(`${mano} ${dove}`,mano,dove));
+    for(const mano of ['D','S'])out.push(caso(`${mano} avanza e passa`,mano,'avanza','passa'));
     return out; });
   const t=(x,k=0)=>(+x).toFixed(k);
   for(const o of r){ console.log(`${o.nome}: posa ${t(o.posa,1)}° (${o.osso}), polso di lato ${t(o.polsoLato)}° indietro ${o.polso.map(x=>t(x)).join('-')}°, ginocchio ${o.ginocchio.map(x=>t(x)).join('-')}°, gambe ${t(o.sotto*100)} cm, testa ${t(o.testa,1)}°, palla ${t(o.palla*100)} cm oltre la testa, ${t(o.sopra*100)} cm sopra il palmo, salto ${t(o.salto*100)} cm (${o.quando}), fotogrammi ${o.pieno}`);
@@ -90,7 +95,8 @@ try{
     assert.ok(o.ginocchio[0]>80,o.nome+': il ginocchio dalla parte della palla resta piegato');
     assert.ok(o.sotto<-.15,o.nome+': ginocchia e piedi sott’acqua');
     assert.ok(o.testa<5,o.nome+': testa dritta');
-    assert.ok(o.palla>(/palla$/.test(o.nome)?-.05:.35),o.nome+': la palla sta dalla parte opposta all’avversario');
+    if(/avanza/.test(o.nome))assert.ok(o.avanti===1&&(o.catena||o.fermo===0),o.nome+': il movimento del video arriva tutto e finisce quando si ferma');else assert.equal(o.avanti,0,o.nome+': chi non va avanti non lo fa');
+    if(!/avanza|di lato$/.test(o.nome))assert.ok(o.palla>(/palla$/.test(o.nome)?-.05:.35),o.nome+': la palla sta dalla parte opposta all’avversario');
     assert.ok(o.salto<.18,o.nome+': niente scatti');
     if(/passa|tira/.test(o.nome))assert.ok(o.lasciata,o.nome+': la palla parte');
     if(o.catena){ const k=o.catena,basso=/acqua/.test(o.nome),ordine=k.prende.filter((x,i)=>i||x);
