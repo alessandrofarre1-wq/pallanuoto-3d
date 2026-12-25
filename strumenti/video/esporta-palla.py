@@ -20,10 +20,12 @@ Xd[:,[0,3]]-=np.polyval(np.polyfit(np.arange(len(Xd)),Xd[:,3],1),np.arange(len(X
 # decide il gioco (protezione, palla che arriva): il giro del bacino si smorza lungo la schiena
 Re,Pe,de=leggi2('out/posa-v4b-14.4.npz',-90); Re=morbido(Re,.16); Xe=orma(Re,Pe); Re,Xe=Re[2-de:22-de].copy(),Xe[2-de:22-de].copy()
 def giro_su(M): q=quat(M); return 2*np.arctan2(q[1],q[3])
-for f in range(len(Re)):
-    g=giro_su(Re[f,0]); g=(g+np.pi)%(2*np.pi)-np.pi
-    for b,k in (('spine_01',.66),('spine_02',.33),('spine_03',0.)):
-        i=OSSA.index(b); Re[f,i]=Ro.from_rotvec([0,g*k-giro_su(Re[f,i]),0]).as_matrix()@Re[f,i]
+def dritto_petto(R):
+    for f in range(len(R)):
+        g=giro_su(R[f,0]); g=(g+np.pi)%(2*np.pi)-np.pi
+        for b,k in (('spine_01',.66),('spine_02',.33),('spine_03',0.)):
+            i=OSSA.index(b); R[f,i]=Ro.from_rotvec([0,g*k-giro_su(R[f,i]),0]).as_matrix()@R[f,i]
+dritto_petto(Re)
 ALZA=(('alza',(Re,Xe)),)
 # quinto video, due uomini: chi marca, dritto, con le mani avanti sull'avversario (27,9-29,2 s, specchiato). Un giro di gambe in 23 fotogrammi (8-31)
 Rf,Pf,df=leggi2('out/posa-v5-27.9.npz',-90); Rf=morbido(Rf,.16); Xf=orma(Rf,Pf)
@@ -36,8 +38,11 @@ Rg,Pg,dg=leggi2('out/posa-v3b-11.6.npz',0); Rg=morbido(Rg,.16); Xg=orma(Rg,Pg); 
 # quarto video, di lato: arriva a nuoto, sale con le gambe e prende la palla in alto (32,57-33,74 s). La mano la tocca al 14, a braccio teso; al 18
 # il gomito è a L e la palla sopra la spalla, poi il corpo riscende. Guarda a destra dello schermo; la palla gli arriva da dietro, dalla parte della mano.
 Rh,Ph,dh=leggi2('out/posa-v4c-32.4.npz',-90); Rh=morbido(Rh,.16); Xh=orma(Rh,Ph); ALTA=(('alta',(Rh[4-dh:33-dh],Xh[4-dh:33-dh])),)
+# primo video, di lato e specchiato: da dritto parte a nuoto (17,66-18,58 s). La gamba destra spinge indietro (0-5), le ginocchia si piegano mentre il busto va
+# giù in avanti (8-10), sforbiciata (12-16), corpo lungo (18-20). Ripresa una donna, posa sulle ossa del pallanuotista del gioco (Ale, 25/12).
+Ri,Pi,di=leggi2('out/posa-v1d-17.45.npz',-90); Ri=morbido(Ri,.16); Xi=orma(Ri,Pi); Ri,Xi=Ri[5-di:28-di].copy(),Xi[5-di:28-di].copy(); dritto_petto(Ri); PARTE=(('parte',(Ri,Xi)),)
 clips=[];Q=[];off=0
-for nome,(R,X) in (('fronte',A),('protetta',B))+CATENA+AVANZA+ALZA+MARCA+RACCOGLIE+ALTA:
+for nome,(R,X) in (('fronte',A),('protetta',B))+CATENA+AVANZA+ALZA+MARCA+RACCOGLIE+ALTA+PARTE:
     q=np.stack([[quat(R[f,b]) for b in range(R.shape[1])] for f in range(len(R))])
     for f in range(1,len(q)): s=np.sign((q[f]*q[f-1]).sum(-1)); s[s==0]=1; q[f]*=s[:,None]
     Q.append(q); clips.append(dict(nome=nome,frames=len(q),offset=off,orma=[int(round(v*1000)) for v in X.ravel()])); off+=len(q)

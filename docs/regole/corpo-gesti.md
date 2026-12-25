@@ -129,6 +129,13 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
   e non ci entrano. Ogni braccio che il gioco tiene sopra la spalla (muro, mano verso la palla, contrasto) resta del gioco; se il corpo salta a murare la posa sale
   con lui. Vale anche per chi arretra sotto 1 m/s. No per lotta al centro, gesti, espulso, cambio volante, rigore, chi va sul dorso. Prova: `npm run marca-video`.
+- Parte a nuoto v1.97 (`PARTE_VIDEO` in `grafica/alza-video.js`, clip `parte`): primo video, 17,45-18,7 s. Una gamba spinge verso il fondo e indietro, le ginocchia
+  si raccolgono mentre il busto va giù in avanti, poi la sforbiciata. Comincia quando l’assetto passa 0,1 venendo da dritto (sotto 0,2), dalla posa in cui il
+  corpo è, a 1,4 volte il video; il petto è quello della bracciata del gioco. Se cambia idea le gambe si fermano dove sono. No con un gesto, come `alza`.
+- Braccia fra in piedi e nuoto v1.97 (`grafica/bracciata-vista.js`, `BRACCIATA_VISTA`; Ale, con la foto: «Attenzione qui con il braccio e il gomito»): le mani vanno
+  tutte e due avanti e ogni braccio entra nella bracciata solo quando la sua mano è davanti, quindi una resta lunga e l’altra tira per prima. Chi si alza dal nuoto
+  porta le mani davanti, passando di fuori. La mano dietro la spalla con il gomito in basso davanti non si deve vedere. La bracciata del gioco (`p.phase`, da cui
+  dipende la palla rubata a fianco) non cambia. Prova: `npm run parte-video`.
 - Si alza dal nuoto v1.93 (`grafica/alza-video.js`, `ALZA_VIDEO`, clip `alza`): quarto video, 14,4-15,3 s. Una gamba resta distesa dietro, l’altra passa piegata
   sotto il corpo e si stende; il busto si raddrizza dopo le gambe. Parte quando l’assetto scende dopo aver nuotato (oltre 0,85), dalla posa in cui il corpo è
   davvero, a 1,5 volte il video perché nel gioco ci si alza in 0,25 s. Se il corpo gira, bacino e gambe seguono le spalle in ritardo (al massimo 1,3 rad, il
@@ -147,7 +154,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Correzioni di Ale: «Guarda che è messo male» sul polso (mano sotto la palla, dita all’indietro, si piega solo all’indietro); «la gamba non è dritta ma
   piegata. Solo che da questa prospettiva non lo vedi»; «Attenzione alla gamba destra» (lo stinco va indietro, non di lato); «Questi movimenti non
   sono naturali. Sia delle gambe che delle braccia» (piedi larghi al massimo come nel pezzo ripreso di fronte, mai tutte e due le gambe in fuori, dopo il
-  rilascio la mano va avanti). **Solo pezzi con pallanuotisti uomini.**
+  rilascio la mano va avanti). **Vanno bene anche i pezzi con pallanuotiste** (Ale, 25/12, al posto della regola del 24/12), ma ogni movimento si mette sulle
+  misure del corpo del gioco e con la forza e la velocità di un uomo: «per ora, stiamo facendo un gioco in cui giocano uomini».
   Restano del gioco: tiri, finte, nuoto, lotta al centro, chi è girato di spalle alla porta, passaggio rovesciato (la palla
   che arriva sotto 0,3 m dalla v1.95 ha il suo movimento). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
   palla non era ancora ferma in mano: nel tiro al volo la mano deve arretrare presto) e le gambe tornano sotto in 0,22 s per spingere. A posa piena ogni osso

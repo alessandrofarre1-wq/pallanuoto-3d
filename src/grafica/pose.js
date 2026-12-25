@@ -34,6 +34,7 @@ import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
 import { chiudiSpintaCentro, lottaViva } from './lotta-vista.js';
+import { bracciaDavanti } from './bracciata-vista.js';
 import { posaTuffoCambio, altezzaTuffoCambio, pesoCinque } from './cambio-volante-vista.js';
 //<POSE>
 export const L1=0.30, L2=0.29;
@@ -738,6 +739,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       braccio(s,mano,hint,palmo,recupera?-0.10+0.12*(-sn):0.12+0.22*sn,e);
     }
   }
+  if(!p.isGK) bracciaDavanti(p,V,e,!hold&&!a&&!p.charging&&!p.excluded,dt,braccio);      // v1.97: fra in piedi e nuoto
   if(hold&&e>0.001) posaScarto(p,V,T,braccio);      // v1.84: dribbling e sforbiciata
   const kind=a?.kind||(p.charging?shotKind(p):null), th=kind?(THROW[kind]||THROW.shot):null;
   // v1.09: nel gesto con la palla protetta la rotazione della protezione si scioglie fino al rilascio (residuoProtezioneVista), per

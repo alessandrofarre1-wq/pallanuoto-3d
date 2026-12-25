@@ -131,7 +131,7 @@ export function accompagnaPalla(R,T,J,punto,k){
 // rema: quanto la mano libera sta spingendo l'acqua di lato (0-1, gioco); alza: può alzarsi dal nuoto come nel video.
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=false;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -157,7 +157,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   const nuota=1-ease((T.oriz||0)/assetto(s.stato)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
   // chi smette di nuotare si alza come nel video (v1.93): busto e gambe, sotto a quello che fanno le braccia
   const L=s.alza;R.g.getWorldQuaternion(L.base).multiply(qf.setFromAxisAngle(SU,-s.psi*peso));
-  const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP.alza,campiona,dati.fps)*(s.stato==='alta'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento
+  const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps)*(s.stato==='alta'&&L.nome==='alza'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito
   if(peso<1e-4&&pesoGambe<1e-4&&pesoAnche<1e-4){
     if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);if(!pesoAlza)return false;
     applicaAlza(R,C,L,pesoAlza,campiona);aggiornaGiunture(R,C,J);return true;

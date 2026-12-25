@@ -17,7 +17,8 @@ video `v1.mp4`…`v5.mp4` (registrazioni di Ale: **mai nel progetto**, nemmeno u
 
 ## La catena dei giocatori (v1.90)
 
-Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **solo i pezzi con pallanuotisti uomini** (Ale, 24/12): primo video 3,0-8,6 s
+Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Dal 25/12 vanno bene anche i pezzi con pallanuotiste (Ale): i punti si leggono in proporzione e la posa si
+trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità sono quelle di un uomo. Primo video 3,0-8,6 s
 (palla in mano) e 9,35-14,5 s (due compagni che si passano la palla: aspetta, prende, tiene, passa, aspetta).
 
 1. `leggi3.py` (con `sagoma3.py`, `lente3.py`): sagoma e prime articolazioni con lo sfondo preso da altri tratti dello stesso video.
@@ -38,4 +39,7 @@ Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **sol
    nome `sagoma2-v3b-11.6.npz`. Poi `adatta4.py v3b 11.6 chiavi_v3b 1800`; vanno nel gioco i fotogrammi 0-11.
 9. Presa alta (v1.96): quarto video da 32,4 s, l’uomo che arriva a nuoto. `chiavi_v4c.py` (la mano libera è frenata: letta un fotogramma sì e uno no scattava),
    `prepara_v4c.py`, poi `adatta4.py v4c 32.4 chiavi_v4c 1800`; vanno nel gioco i fotogrammi 4-32 (tocca la palla al 18 del video, 14 del movimento).
-10. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+10. Parte a nuoto (v1.97): primo video da 17,45 s, fotogrammi specchiati. `griglia6.py` li ingrandisce con la griglia, `chiavi_v1d.py` (`FONDO_F`: di fianco non si
+    vede quanto ginocchia e piedi vengono verso chi guarda, si danno a mano), `prepara_v1d.py`, poi `adatta4.py v1d 17.45 chiavi_v1d 1500`; vanno nel gioco i
+    fotogrammi 5-27. Le braccia non si copiano dalla posa: la regola letta dal video sta in `src/grafica/bracciata-vista.js`.
+11. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
