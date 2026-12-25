@@ -109,6 +109,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Raccoglie la palla dall’acqua v1.95 (`RACCOGLIE_VIDEO` in `grafica/palla-video.js`, clip `raccoglie`, `azioneVideo` in `grafica/pose.js`): terzo video, 11,6-12,1 s, ripreso di
+  fronte, 12 fotogrammi. Vale per un passaggio che arriva sotto 0,3 m (`PRESA_ACQUA.alta`) a chi è dritto e quasi fermo (sotto 0,75 m/s), non per il lancio in acqua in
+  controfuga. Il braccio si allunga da 0,36 s prima; al fotogramma 2,5 la mano è sulla palla, poi ci passa sotto e la alza. Il corpo gira perché la mano ci arrivi (al
+  massimo 1,5 rad, 5 rad/s) e torna mentre la alza: finché è girato più di 0,35 rad la palla sale piano, così non passa davanti alla faccia. La mano lascia il video al
+  massimo di 40 cm; il punto della presa lo ricorda il movimento, perché quello del gioco sparisce dopo un decimo di secondo. Se il corpo non è ancora nella posa del
+  video vale la pesca di prima. `RIPARTE_ACQUA` in `grafica/pose.js`: chi riparte a nuoto entro 0,4 s non la alza, la palla gira attorno alla testa ad almeno 27 cm e
+  arriva davanti in 0,26 s; la mano la lascia e si apre di lato per la bracciata. Una palla che scende sull’acqua non fa più alzare il braccio del tiro al volo
+  (`attendeAlVolo`): il computer non la tira mai di prima. Prova: `npm run raccoglie-video`.
 - Chi difende dritto v1.94 (`MARCA_VIDEO` in `grafica/palla-video.js`, clip `marca`, `marcaVideo` in `grafica/pose.js`): quinto video, 27,9-29,2 s, un giro di 23
   fotogrammi. Comincia con un avversario entro 1,5 m e finisce oltre 1,9; lontano da tutti e fermo vale `aspetta`. Il corpo si gira verso di lui al massimo di
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
@@ -133,8 +141,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   piegata. Solo che da questa prospettiva non lo vedi»; «Attenzione alla gamba destra» (lo stinco va indietro, non di lato); «Questi movimenti non
   sono naturali. Sia delle gambe che delle braccia» (piedi larghi al massimo come nel pezzo ripreso di fronte, mai tutte e due le gambe in fuori, dopo il
   rilascio la mano va avanti). **Solo pezzi con pallanuotisti uomini.**
-  Restano del gioco: tiri, finte, nuoto, lotta al centro, chi è girato di spalle alla porta, passaggio rovesciato e palla che arriva sotto 0,3 m
-  (`PRESA_ACQUA`: la si aspetta con le mani sull’acqua). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
+  Restano del gioco: tiri, finte, nuoto, lotta al centro, chi è girato di spalle alla porta, passaggio rovesciato (la palla
+  che arriva sotto 0,3 m dalla v1.95 ha il suo movimento). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
   palla non era ancora ferma in mano: nel tiro al volo la mano deve arretrare presto) e le gambe tornano sotto in 0,22 s per spingere. A posa piena ogni osso
   riparte dalla strada più corta e la mano si mescola rispetto al suo avambraccio (se no a metà strada il polso si piegava fino a 140°): prima la tibia si srotolava di quasi un giro all’inizio del tiro. Prova: `npm run palla-video`.
 - Portiere dai video v1.85 (Ale: «devi leggere anche il movimento delle mani e poi il movimento del corpo del gioco deve essere

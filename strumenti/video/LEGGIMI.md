@@ -33,4 +33,7 @@ Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **sol
 7. Chi difende (v1.94): quinto video da 27,9 s, l’uomo con la calotta gialla, fotogrammi specchiati. `griglia5.py` li ingrandisce con una griglia per leggere i punti,
    `chiavi_v5a.py`, `prepara_v5a.py` (sagoma dallo sfondo piatto dell’acqua), poi `adatta4.py v5 27.9 chiavi_v5a 2500`; il giro va dal fotogramma 8 al 31.
    `FUORI` nelle chiavi dice quanto possono uscire di lato gli stinchi: di fianco non si vede.
-8. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+8. Raccoglie la palla dall’acqua (v1.95): terzo video da 11,6 s, il portiere ripreso di fronte. `chiavi_v3b.py` rilegge braccio e mani con la profondità (di fronte
+   non si vede: la mano parte mezzo metro avanti e finisce appena dietro la testa) e prende le gambe da `chiavi_su.py`; la sagoma è quella di `v3-11.6`, copiata con il
+   nome `sagoma2-v3b-11.6.npz`. Poi `adatta4.py v3b 11.6 chiavi_v3b 1800`; vanno nel gioco i fotogrammi 0-11.
+9. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
