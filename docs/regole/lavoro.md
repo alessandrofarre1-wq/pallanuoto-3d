@@ -82,7 +82,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   regole, `curl` sì.
 - **Movimenti copiati dai video (v1.85)**: un movimento reale non si ridisegna, si legge e si mette sulle ossa del gioco con
   `strumenti/video/` (passi in `LEGGIMI.md`); video e fotogrammi restano fuori dal progetto. Poi si guarda da più lati, anche dopo la fine
-  del gesto: è lì che Ale ha trovato gli errori. Dalla v1.90: solo pezzi con pallanuotisti uomini, movimenti legati fra loro, e dove la
+  del gesto: è lì che Ale ha trovato gli errori. Dalla v1.90: anche i pezzi con pallanuotiste (dalla v1.97), sempre tarati su un corpo da uomo, movimenti legati fra loro, e dove la
   ripresa è di fianco la larghezza di gambe e braccia si prende da un pezzo ripreso di fronte (`PRIMA` e `LARGO` nelle chiavi).
 - **Ambiente**: npm funziona, cdnjs no; Blender si usa come modulo Python (`pip install bpy`) per i modelli
   (`strumenti/blender/`). Per le espressioni del viso Ale ha chiesto di non aggiungere né eseguire prove se non lo chiede lui (nella
