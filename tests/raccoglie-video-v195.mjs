@@ -1,0 +1,55 @@
+// v1.95, la palla che arriva bassa si raccoglie come nel terzo video di Ale: la mano arriva sopra la palla sull'acqua, le gira sotto, il gomito fa la L e
+// la palla sale sopra la spalla. In una partita vera del computer si guardano tutte le prese basse di chi è dritto: quante hanno il movimento, se la mano
+// è sulla palla alla presa e sotto la palla mentre sale, il gomito sotto la mano, la palla mai davanti alla faccia, mani e piedi senza scatti. Chi la
+// prende e riparte subito a nuoto la lascia sull'acqua davanti a sé: non gli sale più fino alla faccia. Solo disegno. Uso: npm run raccoglie-video
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),errori=[];
+const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
+const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+  const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(400000);page.on('pageerror',e=>errori.push(e.message));
+  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+    window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
+  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
+  const r=await page.evaluate(async()=>{
+    const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,B=H.ball,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
+    H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
+    const OSSA=['piedeD','piedeS','manoD','manoS','bacino','avamD','avamS','testa','bracD','bracS'],prese=[];let prec=null,ora=null;const prima=new Map();
+    for(let i=0;i<60*240;i++){
+      window.__passo();H.replay.interrompiReplay();const h=B.holder,rp=B.raccordoPresa;
+      const leggi=p=>{const O=p.mesh.corpo.ossa;p.mesh.g.updateWorldMatrix(true,true);return Object.fromEntries(OSSA.map(k=>[k,O[k].getWorldPosition(new V())]));};
+      if(h&&h!==prec&&!h.isGK&&h.mesh.corpo&&G.state==='play'&&rp&&rp.y<.3&&(h.oriz||0)<.05&&!h.act&&!h.charging&&!(h.lottaVivaW>0)){
+        ora={p:h,num:h.num,t:G.time,i,video:0,riparte:false,mano:9,palmo:[],gomito:[],faccia:9,alta:-9,vel:[],salto:0,addosso:false};prese.push(ora); }
+      prec=h;
+      if(ora&&(B.holder!==ora.p||G.state!=='play'||ora.p.act||ora.p.charging||i-ora.i>45))ora=null;
+      if(ora){ const p=ora.p,q=leggi(p),s=p.mesh.corpo.pallaVideo,C=p.mesh.corpo,sf=p.mano==='S'?'S':'D',w=new V(...p.ballVistaW),palmo=C.prese[sf].getWorldPosition(new V());
+        const k=i-ora.i,o=p.oriz||0;if(k<24&&o>.3)ora.riparte=true;
+        if(s.stato==='raccoglie'||s.stato==='prende')ora.video++;
+        if(k<=1)ora.mano=Math.min(ora.mano,palmo.distanceTo(w));
+        // quanto la palla passa vicino al centro della testa (una palla presa proprio addosso non conta)
+        const viso=w.distanceTo(q.testa);if(k===0)ora.addosso=viso<.25;ora.faccia=Math.min(ora.faccia,viso);ora.alta=Math.max(ora.alta,w.y);
+        if(s.stato==='raccoglie'&&s.f>5.5&&s.peso>.95&&o<.05){ora.palmo.push(w.y-palmo.y);ora.gomito.push(q['mano'+sf].y-q['avam'+sf].y);}
+        const a=prima.get(p);if(a&&a.i===i-1&&a.num===p.num){for(const x of ['piedeD','piedeS','manoD','manoS'])ora.vel.push(q[x].clone().sub(q.bacino).distanceTo(a.q[x].clone().sub(a.q.bacino))*60);ora.salto=Math.max(ora.salto,w.distanceTo(a.w));}
+        prima.set(p,{i,num:p.num,q,w});
+      }
+    }
+    return prese.map(e=>({i:e.i,video:e.video,riparte:e.riparte,mano:e.mano,palmo:e.palmo.length?Math.min(...e.palmo):null,gomito:e.gomito.length?Math.min(...e.gomito):null,addosso:e.addosso,faccia:e.faccia,alta:e.alta,vel:Math.max(0,...e.vel),salto:e.salto}));
+  });
+  const n=(x,k=2)=>x==null?'-':(+x).toFixed(k);
+  for(const e of r)console.log(`${e.i}: ${e.riparte?'riparte a nuoto':'resta'}, movimento del video ${e.video} fotogrammi, mano a ${n(e.mano)} m dalla palla alla presa, palmo sotto di ${n(e.palmo)}, gomito sotto la mano di ${n(e.gomito)}, palla a ${n(e.faccia)} dalla testa e alta ${n(e.alta)}, mani e piedi ${n(e.vel,1)} m/s, salto della palla ${n(e.salto)}`);
+  const resta=r.filter(e=>!e.riparte),via=r.filter(e=>e.riparte&&!e.addosso),video=resta.filter(e=>e.video>7),alzate=video.filter(e=>e.palmo!=null),max=(a,k)=>Math.max(...a.map(e=>e[k])),min=(a,k)=>Math.min(...a.map(e=>e[k]));
+  assert.ok(resta.length>=12&&video.length>=.85*resta.length,`chi resta la raccoglie con il movimento del video: ${video.length} su ${resta.length}`);
+  assert.ok(max(video,'mano')<.15,`alla presa la mano è sulla palla: ${n(max(video,'mano'))} m`);
+  assert.ok(alzate.length>=9&&min(alzate,'palmo')>.05,`mentre sale la mano sta sotto la palla: ${n(min(alzate,'palmo'))} m`);
+  assert.ok(min(alzate,'gomito')>.08,`il gomito sta sotto la mano: ${n(min(alzate,'gomito'))} m`);
+  assert.ok(max(alzate,'alta')>.7&&min(video,'faccia')>.36,`la palla sale sopra la spalla senza passare davanti alla faccia: ${n(min(video,'faccia'))} m`);
+  assert.ok(max(video,'vel')<10,`mani e piedi senza scatti: ${n(max(video,'vel'),1)} m/s`);
+  assert.ok(via.length>=5&&min(via,'faccia')>.23,`chi riparte a nuoto non se la porta alla faccia: ${n(min(via,'faccia'))} m`);
+  assert.ok(max([...video,...via],'salto')<.24,`la palla non salta: ${n(max([...video,...via],'salto'))} m`);
+  assert.deepEqual(errori,[]);console.log('OK LA PALLA SI RACCOGLIE COME NEL VIDEO');
+}finally{await browser.close();await server.close();}

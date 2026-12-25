@@ -14,12 +14,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro delle gambe che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza','alza','marca']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza','alza','marca','raccoglie']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);let passo=0,chiude=0;
   for(let k=0;k<n;k++){const o=f=>((c.offset+f)*n+k)*4;for(let f=1;f<c.frames;f++)passo=Math.max(passo,fra(o(f),o(f-1)));chiude=Math.max(chiude,fra(o(0),o(c.frames-1)));}
   assert.ok(passo<55,`${c.nome}: nessun osso gira più di 55° fra due fotogrammi del video, ${passo.toFixed(0)}°`);
-  if(!['prende','passa','alza'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
+  if(!['prende','passa','alza','raccoglie'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
 
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errori=[];
@@ -49,8 +49,9 @@ try{
       if(s.stato==='passa'&&s.peso===1&&s.gambe===1&&s.mix===1&&!(c.oriz>0)){K.pieni=(K.pieni||0)+1;const giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert();
         for(const nodo of s.nodi){if(/head|neck|clavicle|arm|hand/.test(nodo.nome))continue;const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),x=D.clips.find(k=>k.nome==='passa');
           K.posa=Math.max(K.posa,grado(vero.angleTo(s.f>=x.frames-1?leggi('passa',x.frames-1,nodo.index,mano==='S'):leggi('passa',s.f,nodo.index,mano==='S').premultiply(giro.clone()))));}}
-      const g2=e.mesh.g,o2=e.mesh.corpo.ossa;g2.updateWorldMatrix(true,true);const b=pos(o2.bacino),via=g2.getWorldQuaternion(new q()).invert(),dal={};for(const o of ['manoD','manoS','piedeD','piedeS'])dal[o]=pos(o2[o]).sub(b).applyQuaternion(via);
-      if(K.ultimo)for(const o in dal){const L=dal[o].distanceTo(K.ultimo[o]);if(L>K.salto){K.salto=L;K.quando=`${o} ${f} ${r.stato}`;}}K.ultimo=dal;
+      const g2=e.mesh.g,o2=e.mesh.corpo.ossa;g2.updateWorldMatrix(true,true);const b=pos(o2.bacino),via=g2.getWorldQuaternion(new q()).invert(),dal={},acqua={};for(const o of ['manoD','manoS','piedeD','piedeS']){acqua[o]=pos(o2[o]).sub(b);dal[o]=acqua[o].clone().applyQuaternion(via);}
+      // uno scatto si vede sia rispetto al giocatore sia nell'acqua: se il gioco gira il giocatore e la figura resta ferma verso la palla (v1.95) conta l'acqua
+      if(K.ultimo)for(const o in dal){const L=Math.min(dal[o].distanceTo(K.ultimo[o]),acqua[o].distanceTo(K.acqua[o]));if(L>K.salto){K.salto=L;K.quando=`${o} ${f} ${r.stato}`;}}K.ultimo=dal;K.acqua=acqua;
       if(B.holder===e&&K.presa===9&&e.ballVistaW)K.presa=pos(e.mesh.corpo.prese[e.mano==='S'?'S':'D']).distanceTo(new V(...e.ballVistaW)); };
     // avversario: davanti, dalla parte della palla, dall'altra, dietro; oppure nessuno. gesto: passaggio o tiro al fotogramma 100
     const caso=(nome,mano,dove,gesto)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;A.contro=N.contro=null;
@@ -100,9 +101,9 @@ try{
     assert.ok(o.salto<.18,o.nome+': niente scatti');
     if(/passa|tira/.test(o.nome))assert.ok(o.lasciata,o.nome+': la palla parte');
     if(o.catena){ const k=o.catena,basso=/acqua/.test(o.nome),ordine=k.prende.filter((x,i)=>i||x);
-      console.log(`  la catena: chi passa ${k.passa.map(x=>x||'nuota').join(' → ')}, chi riceve ${ordine.map(x=>x||'raccoglie').join(' → ')}; corpo di chi passa a ${t(k.posa,1)}° dal video in ${k.pieni} fotogrammi, palla a ${t(k.presa*100)} cm dal palmo alla presa, salto ${t(k.salto*100)} cm (${k.quando})`);
+      console.log(`  la catena: chi passa ${k.passa.map(x=>x||'nuota').join(' → ')}, chi riceve ${ordine.map(x=>x||'nuota').join(' → ')}; corpo di chi passa a ${t(k.posa,1)}° dal video in ${k.pieni} fotogrammi, palla a ${t(k.presa*100)} cm dal palmo alla presa, salto ${t(k.salto*100)} cm (${k.quando})`);
       assert.equal(k.passa[0],'passa',o.nome+': chi passa fa il passaggio del video');assert.ok(k.pieni>=15&&k.posa<1,o.nome+': il corpo di chi passa è quello letto nel video');
-      if(basso)assert.deepEqual(ordine,['aspetta',null,'tiene'],o.nome+': la palla sull’acqua si aspetta con le mani sull’acqua e poi si raccoglie');
+      if(basso){assert.deepEqual(ordine.filter(x=>x!=='aspetta'),['raccoglie','tiene'],o.nome+': la palla sull’acqua si raccoglie e si alza senza interruzioni');assert.ok(k.presa<.16,o.nome+': la mano è sulla palla quando la prende');}
       else{assert.deepEqual(ordine,['prende','tiene'],o.nome+': dalla presa al possesso senza interruzioni');assert.ok(k.presa<.16,o.nome+': la mano tocca la palla quando la prende');}
       assert.ok(k.salto<.2,o.nome+': mani e piedi di chi riceve senza scatti'); }
   }
