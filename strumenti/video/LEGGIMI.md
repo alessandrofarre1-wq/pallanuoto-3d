@@ -25,4 +25,6 @@ Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **sol
 3. `adatta3.py` per le prime due, `adatta4.py` per la catena. Di fianco non si vede quanto si aprono gambe e braccia: `PRIMA` prende la larghezza dal
    pezzo ripreso di fronte e `LARGO` non lascia ginocchia e piedi più larghi di lì; `LISCIO` tiene lontani gli scatti.
 4. `mostra3.py` e `mostra4.py`: corpo del gioco sopra al video. `larghezza.py` e `gambe-lato.py`: larghezza e salti delle gambe, in numeri.
-5. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+5. Avanza con la palla in mano (v1.92): quarto video da 5,4 s, `chiavi_v4a.py`, `adatta4.py v4 5.4 chiavi_v4a 2500`; il giro va dal fotogramma 9 al 21 e la strada
+   fatta si toglie. La palla copre la mano: il polso si ricava dalla palla.
+6. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.

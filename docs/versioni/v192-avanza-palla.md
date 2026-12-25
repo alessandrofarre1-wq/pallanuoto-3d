@@ -1,0 +1,8 @@
+# v1.92 — Avanza con la palla in mano come nel video
+Richiesta di Ale: «devi legare questo movimento con gli altri che sono raccolti nel video … legandoli tra loro avrai dei movimenti fluidi e naturali»; «se questo lavoro riusciamo a farlo per tutti i movimenti ripresi nei video guadagniamo sul realismo».
+Cosa cambia: chi va verso la porta con la palla in mano ora fa il movimento di un pallanuotista del quarto video: una forbice di gambe ogni mezzo secondo, corpo inclinato in avanti, mano libera distesa sull’acqua, palla che va e viene insieme alla spinta. Prima si spostava con le gambe di chi sta fermo.
+Come si lega: entra poco a poco quando comincia ad avanzare e sparisce quando si ferma; di lato e all’indietro resta la palla tenuta della v1.90. Da lì partono passaggio, tiro e finte come prima. I mancini allo specchio.
+Anche l’inizio del passaggio è un po’ più morbido: la mano libera non scatta più quando si passa mentre si avanza.
+Numeri: corpo a 1,6 cm in media dai punti letti nel video, sagoma sovrapposta al 68%; in 4 minuti di partita si vede 33 volte, un quarto del tempo con la palla in mano; mani e piedi mai oltre 17 cm in un fotogramma. Solo disegno: partita identica alla v1.91.
+Prove: `npm run palla-video` controlla anche chi avanza, chi si sposta di lato e chi passa avanzando, con le due mani. La serie completa gira nella CI della PR.
+Non fatto: chi arriva a nuoto si alza ancora con il movimento del gioco, che sposta i piedi in fretta: è il prossimo da copiare (quarto video). Nessun pallanuotista uomo, nei cinque video, raccoglie la palla dall’acqua: serve un filmato.
