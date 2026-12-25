@@ -27,4 +27,7 @@ Stesso metodo, con uno sfondo che cambia e una ripresa di fianco. Si usano **sol
 4. `mostra3.py` e `mostra4.py`: corpo del gioco sopra al video. `larghezza.py` e `gambe-lato.py`: larghezza e salti delle gambe, in numeri.
 5. Avanza con la palla in mano (v1.92): quarto video da 5,4 s, `chiavi_v4a.py`, `adatta4.py v4 5.4 chiavi_v4a 2500`; il giro va dal fotogramma 9 al 21 e la strada
    fatta si toglie. La palla copre la mano: il polso si ricava dalla palla.
-6. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+6. Si alza dal nuoto (v1.93): quarto video da 14,4 s, l’uomo con la calotta blu. `chiavi_v4b.py`, `prepara_v4b.py` (ritaglio ingrandito e sagoma), poi
+   `adatta4.py v4b 14.4 chiavi_v4b 2500`; vanno nel gioco i fotogrammi 2-21. La scala va presa da cosce e tibie che si vedono intere e tenuta ferma
+   (`S0`, `PESO_S`, `K0`, `PESO_K`): se cresce, le gambe sembrano aprirsi verso chi guarda e non è vero.
+7. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.

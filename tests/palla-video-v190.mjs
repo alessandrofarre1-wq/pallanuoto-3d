@@ -14,12 +14,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro delle gambe che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza','alza']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);let passo=0,chiude=0;
   for(let k=0;k<n;k++){const o=f=>((c.offset+f)*n+k)*4;for(let f=1;f<c.frames;f++)passo=Math.max(passo,fra(o(f),o(f-1)));chiude=Math.max(chiude,fra(o(0),o(c.frames-1)));}
   assert.ok(passo<55,`${c.nome}: nessun osso gira più di 55° fra due fotogrammi del video, ${passo.toFixed(0)}°`);
-  if(!['prende','passa'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
+  if(!['prende','passa','alza'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
 
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errori=[];
@@ -69,7 +69,7 @@ try{
         E.avanti=Math.max(E.avanti??0,s.avanti);if(f>=125)E.fermo=s.avanti;if(s.peso<1||s.gambe<1||f<60||gesto&&f>=100||dove==='avanza'&&f>=100)continue;E.pieno++;
         const S=mano==='S',giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert(),k=z?1:0,va=dove==='avanza';
         for(const nodo of s.nodi){if(/head|neck/.test(nodo.nome)||dove==='di lato'&&nodo.nome.endsWith(S?'_r':'_l')&&/arm|hand/.test(nodo.nome))continue;/* di lato la mano libera rema */const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),i=nodo.index;
-          const clip=(va?leggi('avanza',(s.fase+.37)*D.clips.at(-1).frames,i,S):k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),a=grado(vero.angleTo(clip));if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
+          const clip=(va?leggi('avanza',(s.fase+.37)*D.clips.find(x=>x.nome==='avanza').frames,i,S):k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),a=grado(vero.angleTo(clip));if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
         // polso della mano che tiene la palla: quanto si piega di lato e quanto all'indietro
         const M=S?'S':'D',av=pos(O['mano'+M]).sub(pos(O['avam'+M])).normalize(),dito=pos(C.radice.getObjectByName((S?'left':'right')+'HandMiddle1')).sub(pos(O['mano'+M])).normalize(),pal=C.normaliPrese[M].clone().applyQuaternion(C.prese[M].getWorldQuaternion(new q())).normalize();
         pal.addScaledVector(dito,-pal.dot(dito)).normalize();const fianco=new V().crossVectors(pal,dito);E.polsoLato=Math.max(E.polsoLato,Math.abs(grado(Math.asin(av.dot(fianco)))));const ind=grado(Math.atan2(av.dot(pal),av.dot(dito)));E.polso=[Math.min(E.polso[0],ind),Math.max(E.polso[1],ind)];
