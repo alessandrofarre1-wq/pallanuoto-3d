@@ -6,5 +6,5 @@ Senza toccarlo il portiere fa come prima. Il computer rischia di più quel lanci
 Corretto un difetto della v1.82: chi è scappato si raddrizzava all’arrivo della palla, rallentava e la palla gli scivolava via davanti. Ora ci nuota sopra.
 Numeri (controfughe preparate): il tasto diventa oro in circa 3 lanci su 10 e lo resta 0,8 s; toccato entro 0,4 s la prende il portiere 9 volte su 10, dopo 0,6 s 8 su 10; se non è oro 2 su 10. Senza toccarlo i gol sono 44 ogni 100 controfughe, prima 42. In partita il tasto compare da 2 a 5 volte in quattro tempi da 4 minuti.
 Equilibrio in 12 partite fra computer: gol 16,9 a squadra (prima 18,0), tiri in gol 38% (42), superiorità trasformate 46% (52), palle perse in parità 16% (20): differenze nella variazione normale di 12 partite.
-Prove: nuova `npm run uscita-portiere`; `passaggi-acqua` controlla anche la nuotata sulla palla, `comandi-interfaccia` il tasto sullo schermo. CI: CI_ESITO
+Prove: nuova `npm run uscita-portiere`; `passaggi-acqua` controlla anche la nuotata sulla palla, `comandi-interfaccia` il tasto sullo schermo. La serie completa gira nella CI della PR.
 Non fatto: una sfida nel Training center per provarlo quando si vuole; in «Rientro in difesa» il tasto non compare, perché lì la palla arriva sempre alla mano.
