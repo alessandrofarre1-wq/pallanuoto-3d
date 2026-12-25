@@ -43,3 +43,8 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     vede quanto ginocchia e piedi vengono verso chi guarda, si danno a mano), `prepara_v1d.py`, poi `adatta4.py v1d 17.45 chiavi_v1d 1500`; vanno nel gioco i
     fotogrammi 5-27. Le braccia non si copiano dalla posa: la regola letta dal video sta in `src/grafica/bracciata-vista.js`.
 11. `esporta-palla.py src/grafica/dati/palla-video.js`: rotazioni per il gioco. Prova: `npm run palla-video`.
+12. Duello al centro (v1.98), dai video del 25/12 sul difensore centrale (qui `c2.mp4`, marcatura davanti, e `c4.mp4`, cambio di lato a nuoto): `chiavi_c2a.py` (centroboa di
+    fronte, 7,11-9,44 s), `chiavi_c2b.py` (marcatore di fianco, 17,33-18,67 s), `chiavi_c4a.py` (cambio di lato, 16,29-18,62 s). `prepara_c.py <video> <chiavi> <nome>` fa
+    ritaglio e sagoma, `adatta6.py` è `adatta4.py` più `BUSTO` (verso della testa e della spalla destra, per chi è sdraiato) e accetta le anche incerte (`'?'`).
+    `esporta-duello.py src/grafica/dati/duello-video.js`: chiude i giri di gambe, liscia, apre le ginocchia troppo chiuse e riporta davanti al petto le braccia del centroboa
+    (di fronte, un braccio avanti e uno dietro hanno la stessa sagoma). Il giro su sé stesso del marcatore si toglie: lo decide il gioco. Prova: `npm run duello-video`.

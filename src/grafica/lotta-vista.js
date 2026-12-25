@@ -154,8 +154,10 @@ export function lottaViva(p,V,T,t,dt){
     const B=locale(p,r.P), Bp=[B[0]-scarto[k][0],B[1]-scarto[k][1],B[2]-scarto[k][2]];
     if(peso>0.001) compiti.push({s,bersaglio:Bp,gomito:r.G,indietro:sono==='boa'?clamp((dietro-0.3)/0.4,0,1):0,peso});
   }
+  p.lottaMani={R:0,L:0};      // quanto ogni mano lavora qui: il resto è del movimento copiato dai video (duello-video.js)
   for(const c of compiti){
     const suff=c.s>0?'R':'L', S=V['s'+suff], k=w*c.peso;
+    p.lottaMani[suff]=c.peso;
     const h=mix3(V['h'+suff],c.bersaglio,k), piega=ik(S,h,L1,L2,c.gomito);
     V['e'+suff]=piega[0]; V['h'+suff]=piega[1];
     const n=norma(mix3(norma([c.bersaglio[0]-S[0],c.bersaglio[1]-S[1],c.bersaglio[2]-S[2]]),[-0.97,-0.24,0],c.indietro));
@@ -190,6 +192,7 @@ export function lottaViva(p,V,T,t,dt){
     const k=O.peso*w*.78;
     if(k>.001&&!sciarpa){
       const libera=manoPalla>0?'R':'L', S=V['s'+libera];
+      p.lottaMani[libera]=Math.max(p.lottaMani[libera],O.peso);
       const presa=[S[0]+(O.x*p.fx+O.z*p.fz)*.34,S[1]+.10,
         S[2]+(-O.x*p.fz+O.z*p.fx)*.34+manoPalla*.08];
       const catena=ik(S,mix3(V['h'+libera],presa,k),L1,L2,[-.10,-1,manoPalla*.65]);

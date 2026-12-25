@@ -1,9 +1,9 @@
 # fotogrammi di un video con una griglia per leggere i punti: griglia6.py v1 da a passo x0 y0 x1 y1 zoom out colonne [specchia]
 import cv2,sys,numpy as np
 v=sys.argv[1]; a,b=float(sys.argv[2]),float(sys.argv[3]); p=int(sys.argv[4]); x0,y0,x1,y1=map(int,sys.argv[5:9]); z=float(sys.argv[9]); out=sys.argv[10]; col=int(sys.argv[11]); sp=len(sys.argv)>12
-c=cv2.VideoCapture(v+'.mp4'); c.set(cv2.CAP_PROP_POS_MSEC,(a-.3)*1000); im=[]; k=0
+c=cv2.VideoCapture(v+'.mp4'); im=[]; n=-1      # si conta dal primo fotogramma: dopo un salto il numero del lettore può essere sbagliato
 while True:
-    n=int(c.get(cv2.CAP_PROP_POS_FRAMES)); t=c.get(cv2.CAP_PROP_POS_MSEC)/1000; r,f=c.read()
+    n+=1; t=c.get(cv2.CAP_PROP_POS_MSEC)/1000; r,f=c.read()
     if not r or t>b+1e-3: break
     if t<a-1e-3 or n%p: continue
     if sp: f=f[:,::-1]

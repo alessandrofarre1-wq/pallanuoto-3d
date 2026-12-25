@@ -81,7 +81,7 @@ export function preparaPallaVideo(R,C){
 }
 // Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
 const mani=[new THREE.Quaternion(),new THREE.Quaternion()];
-function mescola(s,altra,k){
+export function mescola(s,altra,k){
   for(const nodo of s.nodi)if(nodo.avam>=0)mani[nodo.lato].copy(s.pose[nodo.avam]).invert().multiply(s.pose[nodo.index]).slerp(qd.copy(altra[nodo.avam]).invert().multiply(altra[nodo.index]),k);
   for(const nodo of s.nodi)if(!(nodo.avam>=0))s.pose[nodo.index].slerp(altra[nodo.index],k);
   for(const nodo of s.nodi)if(nodo.avam>=0)s.pose[nodo.index].copy(s.pose[nodo.avam]).multiply(mani[nodo.lato]);
@@ -93,9 +93,9 @@ function faseVicina(s,nome,specchio){
   return meglio;
 }
 const direzioneMondo=new THREE.Quaternion(),spalla=new THREE.Vector3(),gomito=new THREE.Vector3(),polso=new THREE.Vector3(),asse=new THREE.Vector3(),nuovoGomito=new THREE.Vector3(),meta=new THREE.Vector3(),u1=new THREE.Vector3(),u2=new THREE.Vector3();
-function giraMondo(osso,rot){osso.getWorldQuaternion(qa).premultiply(rot);osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(qa)).normalize();osso.updateWorldMatrix(false,true);}
+export function giraMondo(osso,rot){osso.getWorldQuaternion(qa).premultiply(rot);osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(qa)).normalize();osso.updateWorldMatrix(false,true);}
 // Porta il polso verso il punto (mondo) piegando gomito e spalla dal loro lato; la mano gira con l'avambraccio, quindi il polso resta quello del video.
-function portaPolso(O,s,punto){
+export function portaPolso(O,s,punto){
   const brac=O['brac'+s],avam=O['avam'+s],mano=O['mano'+s];
   brac.getWorldPosition(spalla);avam.getWorldPosition(gomito);mano.getWorldPosition(polso);
   const l1=gomito.distanceTo(spalla),l2=polso.distanceTo(gomito);meta.copy(punto).sub(spalla);const d=clamp(meta.length(),.45*(l1+l2),.985*(l1+l2));meta.normalize();
@@ -104,7 +104,7 @@ function portaPolso(O,s,punto){
   u1.copy(gomito).sub(spalla).normalize();u2.copy(nuovoGomito).sub(spalla).normalize();giraMondo(brac,direzioneMondo.setFromUnitVectors(u1,u2));
   avam.getWorldPosition(gomito);mano.getWorldPosition(polso);u1.copy(polso).sub(gomito).normalize();u2.copy(spalla).addScaledVector(meta,d).sub(gomito).normalize();giraMondo(avam,direzioneMondo.setFromUnitVectors(u1,u2));
 }
-function aggiornaGiunture(R,C,J){
+export function aggiornaGiunture(R,C,J){
   for(const [key,osso]of Object.entries(visuali)){C.ossa[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
   C.schiena.at(-1).getWorldPosition(a);R.g.worldToLocal(a);J.chest[0]=a.x;J.chest[1]=a.y;J.chest[2]=a.z;
 }
