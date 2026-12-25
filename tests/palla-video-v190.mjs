@@ -14,12 +14,12 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro delle gambe che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza','alza','marca','raccoglie']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['fronte','protetta','aspetta','prende','passa','avanza','alza','marca','raccoglie','alta']);assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);let passo=0,chiude=0;
   for(let k=0;k<n;k++){const o=f=>((c.offset+f)*n+k)*4;for(let f=1;f<c.frames;f++)passo=Math.max(passo,fra(o(f),o(f-1)));chiude=Math.max(chiude,fra(o(0),o(c.frames-1)));}
   assert.ok(passo<55,`${c.nome}: nessun osso gira più di 55° fra due fotogrammi del video, ${passo.toFixed(0)}°`);
-  if(!['prende','passa','alza','raccoglie'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
+  if(!['prende','passa','alza','raccoglie','alta'].includes(c.nome))assert.ok(chiude<=passo*1.1,`${c.nome}: il giro delle gambe si chiude, ${chiude.toFixed(0)}° contro ${passo.toFixed(0)}°`);}
 
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errori=[];

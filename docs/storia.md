@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.96 — La palla presa in alto e portata in acqua con la mano](versioni/v196-presa-alta.md).
 - [v1.95 — La palla si alza dall’acqua come nel video](versioni/v195-palla-dall-acqua.md).
 - [v1.94 — Chi difende si muove come nel video](versioni/v194-marca-video.md).
 - [v1.93 — Si alza dal nuoto come nel video](versioni/v193-alzata-nuoto.md).
