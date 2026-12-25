@@ -94,8 +94,8 @@ def costo(p,fase,con=True):
     if PRIMA is not None:      # LARGHEZZA DELLE GAMBE: di fianco non si vede; si prende dallo stesso gesto visto davanti e di tre quarti (3,0-6,3 s, giocatore uomo)
         G_=jnp.concatenate([jnp.einsum('nji,nj->ni',BA,P[:,I[b+l]]-P[:,I[a_+l]])/jnp.linalg.norm(rip_n[I[b+l]]-rip_n[I[a_+l]]) for l in 'rl' for a_,b in (('thigh_','calf_'),('calf_','foot_'))],1)
         for o_ in (0,6): d2=((G_[:,None,o_:o_+6]-PRIMA[None,:,o_:o_+6])**2).sum(-1); L+=PESO_P*jnp.mean(ru(jnp.sqrt(-jax.nn.logsumexp(-d2/.08,axis=1)*.08+.35),.6))
-        L+=60*(jnp.maximum(-G_[:,3]-.12,0)**2).mean()+60*(jnp.maximum(G_[:,9]-.72,0)**2).mean()      # dalla parte della palla lo stinco rientra sotto il corpo, dall'altra esce poco
-        L+=40*(jnp.maximum(-G_[:,3]+jnp.maximum(G_[:,9],0)-.62,0)**2).mean()                          # mai tutte e due in fuori insieme
+        L+=60*(jnp.maximum(-G_[:,3]-getattr(MM,"FUORI",(.12,.72,.62))[0],0)**2).mean()+60*(jnp.maximum(G_[:,9]-getattr(MM,"FUORI",(.12,.72,.62))[1],0)**2).mean()      # dalla parte della palla lo stinco rientra sotto il corpo, dall'altra esce poco
+        L+=40*(jnp.maximum(-G_[:,3]+jnp.maximum(G_[:,9],0)-getattr(MM,"FUORI",(.12,.72,.62))[2],0)**2).mean()                          # mai tutte e due in fuori insieme
         L+=60*(jnp.maximum(.06-G_[:,6],0)**2).mean()+60*(jnp.maximum(.06+G_[:,0],0)**2).mean()      # le cosce non si incrociano
         gin_=G_[:,6]-G_[:,0]; L+=80*(jnp.maximum(gin_-LARGO[0],0)**2).mean()+80*(jnp.maximum(gin_+G_[:,9]-G_[:,3]-LARGO[1],0)**2).mean()      # ginocchia e piedi mai più larghi che in quel pezzo
         L+=6*(jnp.maximum(((R[1:]-R[:-1])**2).sum((-1,-2))-.7,0)**2).sum(-1).mean()      # nessun osso gira più di 34 gradi fra due fotogrammi (24 al secondo)

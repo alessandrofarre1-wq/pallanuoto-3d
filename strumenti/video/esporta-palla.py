@@ -25,12 +25,18 @@ for f in range(len(Re)):
     for b,k in (('spine_01',.66),('spine_02',.33),('spine_03',0.)):
         i=OSSA.index(b); Re[f,i]=Ro.from_rotvec([0,g*k-giro_su(Re[f,i]),0]).as_matrix()@Re[f,i]
 ALZA=(('alza',(Re,Xe)),)
+# quinto video, due uomini: chi marca, dritto, con le mani avanti sull'avversario (27,9-29,2 s, specchiato). Un giro di gambe in 23 fotogrammi (8-31)
+Rf,Pf,df=leggi2('out/posa-v5-27.9.npz',-90); Rf=morbido(Rf,.16); Xf=orma(Rf,Pf)
+# fra 24 e 26 la gamba destra passa dietro in due fotogrammi (il piede a 5 m/s, tutto il resto sotto 2,5): lo stesso giro su sei
+G=[OSSA.index(o+'_r') for o in ('thigh','calf','foot')]
+for _ in range(6): Rm=morbido(Rf[:,G],.5); Rf[np.ix_(range(21-df,30-df),G)]=Rm[21-df:30-df]
+MARCA=(('marca',chiudi(Rf[8-df:],Xf[8-df:],23)),)
 clips=[];Q=[];off=0
-for nome,(R,X) in (('fronte',A),('protetta',B))+CATENA+AVANZA+ALZA:
+for nome,(R,X) in (('fronte',A),('protetta',B))+CATENA+AVANZA+ALZA+MARCA:
     q=np.stack([[quat(R[f,b]) for b in range(R.shape[1])] for f in range(len(R))])
     for f in range(1,len(q)): s=np.sign((q[f]*q[f-1]).sum(-1)); s[s==0]=1; q[f]*=s[:,None]
     Q.append(q); clips.append(dict(nome=nome,frames=len(q),offset=off,orma=[int(round(v*1000)) for v in X.ravel()])); off+=len(q)
     p=OSSA.index('spine_03'); g=np.degrees(np.arctan2(R[:,p][:,2,0],R[:,p][:,0,0])); b=np.degrees(np.arctan2(R[:,0][:,2,0],R[:,0][:,0,0])); h=np.degrees(np.arctan2(R[:,13][:,2,0],R[:,13][:,0,0]))
     print(nome,'petto',g.mean().round(1),'bacino',b.mean().round(1),'testa',h.mean().round(1),'spalle (su)',X[:,1].min().round(3),X[:,1].max().round(3),'bacino (su)',X[:,4].mean().round(3),'giuntura fine-inizio gradi',np.degrees(np.max(np.linalg.norm(Ro.from_matrix(R[0]@R[-1].transpose(0,2,1)).as_rotvec(),axis=1))).round(1))
 Q=np.concatenate(Q); b=base64.b64encode(np.round(Q*32767).astype('<i2').tobytes()).decode(); print(Q.shape,len(b)//1024,'KB')
-open(sys.argv[1],'w').write("// Palla in mano copiata dal primo video di Ale (24/12/2026): giunture lette fotogramma per fotogramma e adattate alle ossa del gioco\n// (strumenti/video/). fronte: palla tenuta, corpo dritto e gambe a bicicletta; protetta: petto girato dalla parte della palla, mano\n// libera avanti. aspetta, prende, passa: due compagni che si passano la palla, dallo stesso giocatore (prende: tocca la palla al\n// fotogramma 11; passa: la lascia a 8,5). avanza (v1.92, quarto video): va avanti a mezzo metro al secondo, forbice delle gambe e palla\n// che va e viene. alza (v1.93, quarto video): da disteso nel nuoto a dritto, una gamba resta dietro e l'altra passa piegata sotto il corpo e si stende\n// (petto senza giro). Un giro di gambe ogni 0,45-0,6 s circa. Formato come portiere-video.js. Sistema del giocatore: sguardo in avanti (x).\nexport default "+json.dumps(dict(fps=24.6,ossa=OSSA,clips=clips,packed=b),separators=(',',':'))+";\n")
+open(sys.argv[1],'w').write("// Palla in mano copiata dal primo video di Ale (24/12/2026): giunture lette fotogramma per fotogramma e adattate alle ossa del gioco\n// (strumenti/video/). fronte: palla tenuta, corpo dritto e gambe a bicicletta; protetta: petto girato dalla parte della palla, mano\n// libera avanti. aspetta, prende, passa: due compagni che si passano la palla, dallo stesso giocatore (prende: tocca la palla al\n// fotogramma 11; passa: la lascia a 8,5). avanza (v1.92, quarto video): va avanti a mezzo metro al secondo, forbice delle gambe e palla\n// che va e viene. alza (v1.93, quarto video): da disteso nel nuoto a dritto, una gamba resta dietro e l'altra passa piegata sotto il corpo e si stende\n// (petto senza giro). marca (v1.94, quinto video): chi difende, dritto, mani avanti sull'avversario; una gamba si stende mentre l'altra si raccoglie\n// dietro, un giro in quasi un secondo. Un giro di gambe ogni 0,45-0,6 s circa. Formato come portiere-video.js. Sistema del giocatore: sguardo in avanti (x).\nexport default "+json.dumps(dict(fps=24.6,ossa=OSSA,clips=clips,packed=b),separators=(',',':'))+";\n")

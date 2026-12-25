@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.93.0",
+  "version": "1.94.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -207,6 +207,7 @@
     "portiere-video": "node tests/portiere-video-v185.mjs",
     "palla-video": "node tests/palla-video-v190.mjs",
     "alza-video": "node tests/alza-video-v193.mjs",
+    "marca-video": "node tests/marca-video-v194.mjs",
     "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",

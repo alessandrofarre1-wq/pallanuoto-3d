@@ -92,7 +92,15 @@ export async function provaFrecciaStamina(pg, foto) {
     assert.equal(r.barra,'rgb('+rgb.join(', ')+')'); assert.equal(r.hud,'#'+r.num+' '+r.nome);
     assert.ok(r.sprite&&r.ancorata&&r.bordo>0&&r.avorio>0&&r.scuro>0,'corpo scelto, freccia avorio, bordo della stamina e filetto scuro');
     assert.deepEqual(r.dimensione,[64,64]); assert.equal(r.cuffie,14); assert.equal(r.dischi,0);
-    r.spessorePx = await misuraBordo(pg,r);
+    // v1.94: il bordo è spesso poco più di un pixel, quindi la misura cambia da 1,0 a 1,9 secondo dove cade la freccia fra un pixel e l'altro.
+    // Si sposta la freccia di un ottavo di pixel per volta e si tiene la media; i limiti sono quelli di prima.
+    const fasi=[];
+    for(let k=0;k<8;k++){
+      await pg.evaluate(k=>{const H=window.__pallanuoto,scena=H.ctrl.mesh.g.parent,s=scena.getObjectByName('freccia-selezionato');s.center.y=.08+k/8/13.6;H.renderer.render(scena,H.camera);},k);
+      fasi.push(await misuraBordo(pg,r));
+    }
+    await pg.evaluate(()=>{const H=window.__pallanuoto,scena=H.ctrl.mesh.g.parent;scena.getObjectByName('freccia-selezionato').center.y=.08;H.renderer.render(scena,H.camera);});
+    r.spessorePx = fasi.reduce((a,b)=>a+b,0)/fasi.length;
     assert.ok(r.spessorePx >= .75 && r.spessorePx <= 1.5, 'bordino visibile e sottile sullo schermo: '+r.spessorePx+' px');
     assert.ok(r.calls<100&&r.tri<150000); misure.push(r);
     if(foto) await pg.screenshot({path:path.join(foto,percentuale+'.png')});

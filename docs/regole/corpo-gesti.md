@@ -109,6 +109,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   polso e solo polso 55, di bomba 50, di spalla 35), «liberato» 0,8 e anche l'occasione palese (libero davanti al portiere tra 5 e 6,5 m)
   a 0,6. Chi ha fintato per tirare e ha fatto abboccare qualcuno non scarica più solo perché ha un difensore vicino: tira; la finta
   seguita dal passaggio resta con la «finta e scarico» dello stile, sotto pressione o verso un compagno in netto vantaggio.
+- Chi difende dritto v1.94 (`MARCA_VIDEO` in `grafica/palla-video.js`, clip `marca`, `marcaVideo` in `grafica/pose.js`): quinto video, 27,9-29,2 s, un giro di 23
+  fotogrammi. Comincia con un avversario entro 1,5 m e finisce oltre 1,9; lontano da tutti e fermo vale `aspetta`. Il corpo si gira verso di lui al massimo di
+  1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
+  e non ci entrano. Ogni braccio che il gioco tiene sopra la spalla (muro, mano verso la palla, contrasto) resta del gioco; se il corpo salta a murare la posa sale
+  con lui. Vale anche per chi arretra sotto 1 m/s. No per lotta al centro, gesti, espulso, cambio volante, rigore, chi va sul dorso. Prova: `npm run marca-video`.
 - Si alza dal nuoto v1.93 (`grafica/alza-video.js`, `ALZA_VIDEO`, clip `alza`): quarto video, 14,4-15,3 s. Una gamba resta distesa dietro, l’altra passa piegata
   sotto il corpo e si stende; il busto si raddrizza dopo le gambe. Parte quando l’assetto scende dopo aver nuotato (oltre 0,85), dalla posa in cui il corpo è
   davvero, a 1,5 volte il video perché nel gioco ci si alza in 0,25 s. Se il corpo gira, bacino e gambe seguono le spalle in ritardo (al massimo 1,3 rad, il
