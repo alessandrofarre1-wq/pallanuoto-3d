@@ -582,6 +582,7 @@ const PARATA_RIENTRO=0.45;      // secondi per tornare dalla posa della parata a
 function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.hypot(x,p.z)||1)<PALLA_VIDEO.spalle; }
 // LA CATENA DEL VIDEO (v1.90, palla-video.js): che cosa sta facendo fra aspettare la palla, prenderla, tenerla e passarla. Restano al gioco:
 // tiri, finte, nuoto, lotta al centro, palla in acqua, tiro al volo, passaggio rovesciato, chi dà le spalle alla porta e chi difende.
+const SOPRA_TESTA=0.38;      // unità del corpo: riferimento della freccia sopra l'osso della testa
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
 const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz);
 // CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
@@ -1174,7 +1175,9 @@ export function updateRig(p,dt,t){
     setSeg(R.thR,J.hip,J.kR); setSeg(R.snR,J.kR,J.fR); setSeg(R.thL,J.hip,J.kL); setSeg(R.snL,J.kL,J.fL);
     R.head.position.set(J.head[0],J.head[1],J.head[2]);
   }
-  R.spr.position.set(Jv.head[0],Jv.head[1]+0.3,Jv.head[2]);
+  // la freccia del giocatore scelto sta sempre alla stessa altezza sopra la testa disegnata (v1.94): con i movimenti copiati dai video scendeva di 8 cm
+  if(R.corpo&&!window.__pallanuoto?.senzaCorpi){ R.g.worldToLocal(R.corpo.ossa.testa.getWorldPosition(R.spr.position)); R.spr.position.y+=SOPRA_TESTA; }
+  else R.spr.position.set(Jv.head[0],Jv.head[1]+0.3,Jv.head[2]);
   // posizione della palla in mano / davanti al nuotatore (coordinate mondo)
   let l=null;
   const mh=T.manoS?J.hL:J.hR;      // mancino: palla nella mano sinistra

@@ -1,7 +1,7 @@
 // v1.94, chi difende dritto si muove come il giocatore del quinto video di Ale: girato verso l'avversario, mani avanti su di lui, una gamba che si stende
 // mentre l'altra si raccoglie dietro. In una partita vera del computer si guardano tutti i difensori dritti: quanti hanno il movimento, se sono girati
 // verso l'avversario, se le mani gli arrivano addosso senza entrare nel corpo, se il braccio che il gioco alza per murare resta alzato, piedi sempre
-// sott'acqua e niente scatti. Chi è lontano da tutti aspetta come chi attacca. Solo disegno. Uso: npm run marca-video
+// sott'acqua e niente scatti; la freccia del giocatore scelto non scende sulla calotta. Chi è lontano da tutti aspetta come chi attacca. Solo disegno. Uso: npm run marca-video
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,13 +20,14 @@ try{
     const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,B=H.ball,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
     const OSSA=['piedeD','piedeS','manoD','manoS','bacino'],{MARCA_VIDEO:M}=await import('/src/grafica/palla-video.js'),visti=new Map(),piedi=[],mani=[],girati=[],distanza=[];
-    let ultimo=-9,dritti=0,col=0,alzati=0,su=0,dentro=0,contatti=0,vicini=0,addosso=0,alto=-9,soli=0,aspetta=0;
+    let ultimo=-9,dritti=0,col=0,alzati=0,su=0,dentro=0,contatti=0,vicini=0,addosso=0,alto=-9,soli=0,aspetta=0,frecciaMin=9,frecciaMax=-9;
     const seg=(a,b,p)=>{const ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()));return p.distanceTo(ab.multiplyScalar(t).add(a));};
     for(let i=0;i<60*110;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play')continue;const salto=i!==ultimo+1;ultimo=i;const attacca=B.holder?.team;
       for(const p of H.allPlayers){
         if(p.isGK||p.excluded||!p.mesh.corpo)continue;
-        const C=p.mesh.corpo,O=C.ossa,s=C.pallaVideo,m=visti.get(p);p.mesh.g.updateWorldMatrix(true,true);const q=OSSA.map(k=>O[k].getWorldPosition(new V()));
+        const C=p.mesh.corpo,O=C.ossa,s=C.pallaVideo,m=visti.get(p);p.mesh.g.updateWorldMatrix(true,true);const q=OSSA.map(k=>O[k].getWorldPosition(new V())),su1=p.mesh.spr.position.y-p.mesh.g.worldToLocal(O.testa.getWorldPosition(new V())).y;
+        frecciaMin=Math.min(frecciaMin,su1);frecciaMax=Math.max(frecciaMax,su1);
         let o=null,d=9;for(const x of H.allPlayers)if(x.team!==p.team&&!x.excluded&&!x.isGK){const e=Math.hypot(x.x-p.x,x.z-p.z);if(e<d){d=e;o=x;}}
         const marca=s.stato==='marca'&&s.peso>.99&&s.mix===1,da=marca?(m?.da||0)+1:0;
         // difende, dritto da un po', senza gesti: quasi sempre con il movimento del video
@@ -45,7 +46,7 @@ try{
       }
     }
     const el=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:NaN;
-    return {dritti,col:col/dritti,soli,aspetta:aspetta/soli,girati:el(girati,.9)*57.3,vicini,addosso:addosso/vicini,dentro:dentro/contatti,alzati,su:su/alzati,alto,piedi50:el(piedi,.5),piedi99:el(piedi,.99),mani99:el(mani,.99),mani999:el(mani,.999)};
+    return {dritti,col:col/dritti,soli,aspetta:aspetta/soli,girati:el(girati,.9)*57.3,vicini,addosso:addosso/vicini,dentro:dentro/contatti,alzati,su:su/alzati,alto,freccia:(frecciaMax-frecciaMin)*100,piedi50:el(piedi,.5),piedi99:el(piedi,.99),mani99:el(mani,.99),mani999:el(mani,.999)};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(3)}`).join(' · '));
   assert.ok(r.dritti>1500&&r.col>.95,`chi difende dritto vicino a un avversario ha il movimento del video: ${(r.col*100).toFixed(0)}% di ${r.dritti}`);
@@ -55,6 +56,7 @@ try{
   assert.ok(r.dentro<.005,`le mani non entrano nel suo corpo: ${(r.dentro*100).toFixed(2)}%`);
   assert.ok(r.alzati>300&&r.su>.98,`il braccio alzato a murare resta alzato: ${(r.su*100).toFixed(0)}% di ${r.alzati}`);
   assert.ok(r.alto<-.3,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
+  assert.ok(r.freccia<1,`la freccia del giocatore scelto resta alla stessa altezza sopra la testa: cambia di ${r.freccia.toFixed(1)} cm`);
   assert.ok(r.piedi50<3.2&&r.piedi99<10,`gambe senza scatti: ${r.piedi50.toFixed(1)} di solito, ${r.piedi99.toFixed(1)} m/s nei casi peggiori`);
   assert.ok(r.mani99<12&&r.mani999<17,`mani senza scatti: ${r.mani99.toFixed(1)} e ${r.mani999.toFixed(1)} m/s nei casi peggiori`);
   assert.deepEqual(errori,[]);console.log('OK CHI DIFENDE SI MUOVE COME NEL VIDEO');
