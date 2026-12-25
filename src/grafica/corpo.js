@@ -14,6 +14,7 @@ import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
 import { preparaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { preparaPortiereVideo } from './portiere-video.js';
 import { preparaPallaVideo } from './palla-video.js';
+import { preparaDuello } from './duello-video.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
 
@@ -177,6 +178,7 @@ function attaccaFumetto(R,colori,num,seme){
   K.esultanzaRegistrata=preparaEsultanzaRegistrata(R,K);      // v1.04: esultanze del pacchetto v12
   K.portiereVideo=preparaPortiereVideo(R,K);                  // v1.85: portiere copiato dai video
   K.pallaVideo=preparaPallaVideo(R,K);                        // v1.90: palla in mano e protetta copiate dal video
+  K.duello=preparaDuello(R,K);                                // v1.98: centroboa e marcatore copiati dai video
   return K;
 }
 // R = "manichino" del giocatore creato in modello.js; colori = { costume, calottina, paraorecchie, testo }

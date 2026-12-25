@@ -1,0 +1,9 @@
+# v1.98 — Il duello al centro come nei video
+Richiesta di Ale, con quattro video sul difensore centrale: «Combinandoli avrai la lotta al centro vera e propria». Durante il lavoro: «La mano va rivolta verso la palla, per intercettarla» e «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture».
+Marcatore: è disteso di fianco, testa vicina al centroboa, bacino e gambe lontani, petto verso il campo. Il braccio alto punta la palla con il palmo aperto davanti a lei, quello di sotto sta sul busto del centroboa.
+Cambio di lato, dal quarto video: raccoglie le ginocchia, passa con una bracciata quasi a pancia sotto girandogli al largo, ributta giù le gambe dall’altra parte e solo dopo rialza il braccio.
+Centroboa: sta seduto a gambe larghe che si danno il cambio, busto dritto, una mano sul marcatore e l’altra aperta sull’acqua. Tiri, girate, sciarpa, beduina e mano che chiede la palla restano del gioco.
+Taratura: tutto sulle misure di un uomo; scarto medio della lettura 0,8-0,9 cm.
+Numeri, in due partite: i corpi si compenetravano di oltre 3 cm nell’81% dei momenti di lotta, ora nel 14 e nel 28%, quasi sempre braccia che si incrociano; braccia del centroboa dietro la schiena fino a 76 gradi, ora 47. Solo disegno: la partita è identica a prima.
+Prove in locale: nuova `npm run duello-video` e altre 26 legate a centroboa, movimenti, prese, tiri, replay e sfide, tutte passate. `npm run acqua-effetti` (non gira nella CI) resta rossa su un caso, la palla fra le gocce del tiro a schizzo: 81% invece di 90. Era già rossa sulla v1.97 (88%); giudica un solo fotogramma, e con cinque gocce casuali diverse la media è 90% prima e 92% ora.
+Non fatto: il cambio di lato con la girata quando il centroboa trattiene (terzo video) e quello con il salto, che Ale deve ancora mandare; il lavoro del centroboa arriva con i suoi video.

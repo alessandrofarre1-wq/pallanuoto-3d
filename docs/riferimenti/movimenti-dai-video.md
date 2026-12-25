@@ -14,11 +14,12 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Portiere: scivolate fra le posizioni | scivolata (v1.85) | con salto, da palo a palo |
 | Portiere: tuffo, angoli alti e bassi, due mani | tuffo (v1.85), parata alta (v1.88) | due mani, addosso, ritorno al posto |
 | Portiere: passaggio, avanza con la palla | uscita (v1.91) | rilancio e avanzata |
+| Centroboa: seduto con il marcatore addosso | duello al centro (v1.98) | |
 | Centroboa: riceve, si gira e protegge | gesti disegnati (v1.84, v1.45) | dal video |
 | Attacco: stacco sul dorso, palla di lato | gesti disegnati (v1.84) | dal video |
 | Difesa: distesi davanti a chi ha la palla | chi difende dritto (v1.94) | distesi, con il braccio alto |
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
-| Marcatore del centroboa: da un lato all’altro passando con le anche | gesti disegnati (v1.73) | prossimo: tre video arrivati il 25/12 (anche, girata, marcatura davanti) |
+| Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
 
 ## Marcatore del centroboa, primo video (25/12)
 Che cosa si legge. Chi difende sta disteso di fianco, con il bacino lontano dal centroboa, e spinge con le gambe a bicicletta. La mano interna sta
@@ -36,3 +37,12 @@ Il centroboa resta seduto a gambe larghe, una mano sul marcatore e l’altra ape
 ## Cambio di lato con la girata (25/12)
 Si usa quando il centroboa trattiene. Dalla posizione sulla linea del passaggio chi difende si gira su se stesso lontano dalla presa, con un braccio che passa
 sopra l’acqua, spinge con una gambata a rana per fare più strada, poi rimette il bacino alto e la mano sull’avversario dall’altro lato. Circa due secondi.
+
+## Cambio di lato a nuoto (25/12)
+Come gli altri due, ma per passare dall’altra parte c’è una bracciata a stile libero forte: si stacca un poco dal centroboa e prende il posto nuotando. Dalla presa di
+fianco raccoglie le ginocchia, il braccio alto passa sopra l’acqua, il corpo è quasi a pancia sotto e disteso; poi si gira a ginocchia raccolte guardando il campo,
+rimette bacino e gambe dall’altra parte e per ultimo rialza il braccio. Circa 2,3 secondi nel video, 1,5 nel gioco. È il cambio di lato usato nella v1.98.
+
+## Che cosa si è usato nella v1.98
+Presa di fianco dal video della marcatura davanti (un uomo), una spinta di gambe ogni 0,6 s. Centroboa dallo stesso video, un giro di gambe in 1,75 s. Cambio di lato dal
+video a nuoto (pallanuotiste, adattato al corpo di un uomo). In più, da Ale: mano alta rivolta verso la palla, corpi che non si compenetrano, giunture naturali.

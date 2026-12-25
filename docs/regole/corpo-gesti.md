@@ -124,6 +124,16 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   video vale la pesca di prima. `RIPARTE_ACQUA` in `grafica/pose.js`: chi riparte a nuoto entro 0,4 s non la alza, la palla gira attorno alla testa ad almeno 27 cm e
   arriva davanti in 0,26 s; la mano la lascia e si apre di lato per la bracciata. Una palla che scende sull’acqua non fa più alzare il braccio del tiro al volo
   (`attendeAlVolo`): il computer non la tira mai di prima. Prova: `npm run raccoglie-video`.
+- Duello al centro v1.98 (`grafica/duello-video.js`, `DUELLO_VIDEO`, dati in `grafica/dati/duello-video.js`): copiato da quattro video sul difensore centrale, sopra a
+  `LOTTA_VIVA`, che continua a dare ritmo, spinte e distanza fra i due. Vale finché la lotta disegnata è viva e nessuno dei due fa un gesto (tiro, girata, sciarpa,
+  beduina, contrasto). Marcatore (`fianco`): disteso di fianco, testa verso il centroboa, petto verso il campo; davanti ha le gambe verso la palla, di fianco di fianco,
+  dietro mai verso il portiere (`gambe`). Braccio alto (`mira`; Ale: «La mano va rivolta verso la palla, per intercettarla»): punta la palla, palmo verso di lei, polso
+  piegato indietro al massimo di 54 gradi, gomito in basso, mai attraverso la testa del centroboa. Cambia lato (`cambio`) solo quando è passato davvero dall’altra parte
+  e girando al largo (`largo`): mai sopra il centroboa. Centroboa (`seduto`): busto e gambe del video; restano del gioco la mano con la palla, quella che chiede il
+  passaggio e la spinta prima della girata.
+  **Corpi e giunture** (Ale: «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture»): il marcatore si allarga fino a 28 cm se testa, busto
+  o braccia si toccano (`scosta`); le mani si fermano sulla superficie del busto dell’altro (`corpo`, `spalla`); il gomito gira dove non entra; il centroboa non porta il
+  braccio dietro la schiena (`dietro`); collo e ginocchia non passano i limiti di una persona. Prova: `npm run duello-video`.
 - Chi difende dritto v1.94 (`MARCA_VIDEO` in `grafica/palla-video.js`, clip `marca`, `marcaVideo` in `grafica/pose.js`): quinto video, 27,9-29,2 s, un giro di 23
   fotogrammi. Comincia con un avversario entro 1,5 m e finisce oltre 1,9; lontano da tutti e fermo vale `aspetta`. Il corpo si gira verso di lui al massimo di
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
