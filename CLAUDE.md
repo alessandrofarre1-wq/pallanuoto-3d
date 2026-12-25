@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v1.94](docs/versioni/v194-marca-video.md) chi difende dritto si muove come il giocatore del quinto video di Ale: girato verso l’avversario, le due mani avanti su di lui, una gamba che si stende mentre l’altra si raccoglie dietro (prima braccia e gambe larghe ai lati, verso la palla). Marca con un avversario entro 1,5 m, lontano da tutti aspetta come chi attacca; il braccio alzato a murare resta del gioco; con l’avversario alle spalle il corpo resta verso la palla. La lotta al centro tiene i suoi gesti. Solo disegno (`grafica/palla-video.js`, `MARCA_VIDEO`, `marcaVideo` in `grafica/pose.js`, `npm run marca-video`).
+
 Nella [v1.93](docs/versioni/v193-alzata-nuoto.md) chi smette di nuotare si raddrizza come il pallanuotista del quarto video di Ale: una gamba resta distesa dietro, l’altra passa piegata sotto il corpo e si stende (prima cadevano insieme, di scatto). Parte dalla posizione in cui è davvero; se si gira, le spalle vanno per prime e bacino e gambe seguono. Vale anche per chi si alza per prendere o passare; centroboa in lotta, dorso e tiro tengono i loro gesti. Chi si prepara al volo e non tira scende in 0,3 s, prima di 22 cm in un fotogramma. Solo disegno (`grafica/alza-video.js`, `ALZA_VIDEO`, `VOLO_SCENDE` in `grafica/pose.js`, `npm run alza-video`).
 
 Nella [v1.92](docs/versioni/v192-avanza-palla.md) chi va verso la porta con la palla in mano si muove come un pallanuotista del quarto video di Ale: forbice di gambe ogni mezzo secondo, corpo in avanti, mano libera sull’acqua, palla che va e viene con la spinta. Entra e sparisce poco a poco secondo la velocità in avanti; di lato e all’indietro resta la palla tenuta della v1.90. Solo disegno (`AVANZA_VIDEO` in `grafica/palla-video.js`, `npm run palla-video`). Per la palla raccolta dall’acqua manca un filmato.
@@ -210,7 +212,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   (larga, a raffica, mista, dietro la testa, solo polso); palmo al cielo dietro la testa, in giù davanti; dopo una finta il gesto
   parte a braccio carico più 0,2 s; il computer finta nella carica del tiro dal perimetro con tempo (`FINTA_CARICA`),
   dopo una finta riuscita tira; finta e poi passa solo il 15% delle volte che scarica (`FINTA_SCARICO`).
-- Dritto in acqua, dalla v1.90 (`CATENA_VIDEO`): aspetta, prende, tiene, protegge, avanza (v1.92), passa e si alza dal nuoto (v1.93) sono copiati dai video di Ale; una palla che arriva sotto 0,3 m si raccoglie con il gesto del gioco.
+- Dritto in acqua, dalla v1.90 (`CATENA_VIDEO`): aspetta, prende, tiene, protegge, avanza (v1.92), passa, si alza dal nuoto (v1.93) e marca (v1.94) sono copiati dai video di Ale; una palla che arriva sotto 0,3 m si raccoglie con il gesto del gioco.
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
 - Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).

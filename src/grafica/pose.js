@@ -26,7 +26,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
-import { PALLA_VIDEO, applicaPallaVideo, giroProtezione } from './palla-video.js';
+import { MARCA_VIDEO, PALLA_VIDEO, applicaPallaVideo, giroProtezione } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
@@ -584,7 +584,17 @@ function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.
 // tiri, finte, nuoto, lotta al centro, palla in acqua, tiro al volo, passaggio rovesciato, chi dà le spalle alla porta e chi difende.
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
 const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz);
-function azioneVideo(p,T,atto,altro,dt){
+// CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
+// fermo aspetta come chi attacca. Ogni braccio che il gioco tiene alzato (muro, mano verso la palla, contrasto) resta com'è.
+function marcaVideo(p,T,J,atto,altro,fermo){
+  if(altro||atto||p.charging||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0) return null;
+  let o=null, od=MARCA_VIDEO.vicino[p.mesh.corpo?.pallaVideo?.stato==='marca'?1:0];
+  for(const q of allPlayers){ if(q.team===p.team||q.excluded||q.assente||q.isGK) continue; const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<od){ od=d; o=q; } }
+  const [da,a]=MARCA_VIDEO.alzato, libero=s=>1-ease(clamp((J['h'+s][1]-J['s'+s][1]-da)/(a-da),0,1));
+  const mani=[p.fintaC>game.time?0:libero('R'),libero('L')];
+  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso:o?versoLocale(p,o.x,o.z):0,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale)};
+}
+function azioneVideo(p,T,J,atto,altro,dt){
   const tieneLui=ball.holder===p, rp=ball.raccordoPresa;
   const fuori=altro||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0||p.pesca||T.pallaInAcqua||diSpalle(p);
   // un gesto resta fino alla fine quello con cui è cominciato: deciso al primo fotogramma
@@ -600,11 +610,12 @@ function azioneVideo(p,T,atto,altro,dt){
   p.calmoVista=va<0.6&&!indietro?(p.calmoVista||0)+dt:0;
   const fermo=p.mesh.corpo?.pallaVideo?.stato?va<1:p.calmoVista>0.12;
   const attacco=(ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null))===p.team;
+  const eretto=gioca&&!tieneLui&&!pesoSulDorso(p)&&!T.preparaAlVolo, pronto=eretto&&!indietro, marca=eretto&&!attacco&&(!indietro||va<MARCA_VIDEO.arretra)?marcaVideo(p,T,J,atto,altro,fermo):null;
   const avanti=p.vx*p.fx+p.vz*p.fz;      // v1.92: va dove guarda, non di lato né indietro
   return {tiene:libero&&tieneLui&&!!T.ballHand,avanza:avanti>.7*va?avanti:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
     prende:arriva?{manca,verso:versoLocale(p,ball.x,ball.z)}:null,
     palla:arriva?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
-    aspetta:libero&&!tieneLui&&gioca&&attacco&&fermo&&!indietro&&!pesoSulDorso(p)&&!T.preparaAlVolo,rema:Math.abs(T.scivoloVista||0),
+    aspetta:pronto&&fermo&&(attacco?libero:marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
     alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)};      // v1.93: anche chi passa appena smette di nuotare
 }
 function articolaVista(p,J,T,t,gestoVista,dt,a){
@@ -1153,7 +1164,7 @@ export function updateRig(p,dt,t){
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
-    else applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,atto,!!cinque||tuffo,dt));
+    else applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt));
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt); } }
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);

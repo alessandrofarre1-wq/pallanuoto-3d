@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v1.94 — Chi difende si muove come nel video](versioni/v194-marca-video.md).
 - [v1.93 — Si alza dal nuoto come nel video](versioni/v193-alzata-nuoto.md).
 - [v1.92 — Avanza con la palla in mano come nel video](versioni/v192-avanza-palla.md).
 - [v1.91 — Il portiere esce a comando sulla palla in acqua](versioni/v191-uscita-portiere.md).
