@@ -370,6 +370,7 @@ jobs:
       - run: npm run finale
       - run: npm run esultanze-originali -- --no-build
       - run: npm run portiere-video
+      - run: npm run palla-video
       - run: npm run esultanza-portiere
       - run: npm run aspetto -- --no-build --solo-gioco
       - uses: actions/upload-artifact@v4

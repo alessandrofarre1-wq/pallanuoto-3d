@@ -26,6 +26,9 @@ try{
   const H=window.__pallanuoto,{updateRig}=await import('/src/grafica/pose.js'),{render}=await import('/src/grafica/render.js');
   const scenes=[],foto=[];
   let scene=0;
+  // v1.90: come nel video gira il corpo intero, non solo il petto: la rotazione del busto si misura nel sistema del giocatore. Il limite di
+  // 3,1 rad/s è quello della v1.88 misurata nello stesso modo (3,05); prima si misurava rispetto all’osso sotto (2,2)
+  const nelGiocatore=(o,g)=>{const q=g.getWorldQuaternion(o.quaternion.clone()).invert();return q.multiply(o.getWorldQuaternion(o.quaternion.clone()));};
   const qdist=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((v,x,i)=>v+x*b[i],0))));
   for(const fps of [30,60,120])for(const mano of ['D','S'])for(const dir of [1,-1])for(const tipo of ['passa-fianco','scambio-vicino','fischio']){
    const dt=1/fps,N=2*fps,time=100+scene++*10, t=H.teams[0],other=H.teams[1],p=t.players[4],d=other.players[4],d2=other.players[5];
@@ -45,7 +48,7 @@ try{
      d2.x=p.x+dir*.1;d2.z=-dir*(1.35-x);
     }
    };
-   const sample=()=>{p.mesh.g.updateWorldMatrix(true,true);const C=p.mesh.corpo,O=C.ossa,s=mano==='D'?'D':'S';return {spalle:[O.bracD.quaternion.toArray(),O.bracS.quaternion.toArray()],torace:C.schiena.at(-1).quaternion.toArray(),ball:p.ballVistaW?.slice(),mano:O['mano'+s].getWorldPosition(p.mesh.g.position.clone()).toArray(),shoulders:[p.giuntiVista.sR.slice(),p.giuntiVista.sL.slice()],fisica:{J:structuredClone(p.J),ballW:p.ballW?.slice()}};};
+   const sample=()=>{p.mesh.g.updateWorldMatrix(true,true);const C=p.mesh.corpo,O=C.ossa,s=mano==='D'?'D':'S';return {spalle:[O.bracD.quaternion.toArray(),O.bracS.quaternion.toArray()],torace:nelGiocatore(C.schiena.at(-1),p.mesh.g).toArray(),ball:p.ballVistaW?.slice(),mano:O['mano'+s].getWorldPosition(p.mesh.g.position.clone()).toArray(),shoulders:[p.giuntiVista.sR.slice(),p.giuntiVista.sL.slice()],fisica:{J:structuredClone(p.J),ballW:p.ballW?.slice()}};};
    place(0);for(let n=0;n<fps*1.5;n++){H.game.time+=dt;updateRig(p,dt,H.game.time);}
    const iniziale=sample();
    let last=iniziale,maxTorace=0,maxSpalle=0,maxPalla=0,maxJ=0,frameMax=0;
@@ -78,7 +81,8 @@ try{
  for(const s of result.scenes){
   s.fisicaSHA256=createHash('sha256').update(JSON.stringify(s.frames.map(f=>f.fisica))).digest('hex');
   s.frames=s.frames.filter(f=>[0,s.fps-1,s.fps,s.fps+6,s.fps*1.5,s.fps*2].includes(f.i)).map(({fisica,...f})=>f);
-  s.ok=s.maxTorace*s.fps<2.2&&s.maxSpalle*s.fps<12&&s.maxPalla*s.fps<3.5&&s.maxJ*s.fps<2&&(s.tipo==='fischio'?s.escursione<.05:s.escursione>.1);
+  s.ok=s.maxTorace*s.fps<3.1&&s.maxSpalle*s.fps<12&&s.maxPalla*s.fps<3.5&&s.maxJ*s.fps<2&&(s.tipo==='fischio'?s.escursione<.1:      // il busto accompagna le gambe di circa 5 gradi, come nel video
+    s.escursione>.1);
  }
  result.errori=errors;
  result.foto=result.foto.map(f=>{

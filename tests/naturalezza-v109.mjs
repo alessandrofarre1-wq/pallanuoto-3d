@@ -1,7 +1,7 @@
 // v1.09 (consegna di Codex, punto 1 «movimenti e orientamento»: giri della protezione, raccordi nuoto/verticale, preparazione e
 // passaggio; «servono sequenze vere, non soltanto un limite numerico»: le sequenze di partita sono in strumenti/sequenza-naturalezza.mjs).
 // Tre cambi di posa che il disegno faceva in uno o due fotogrammi, in scene ferme nei due versi e con le due mani:
-//  1) DORSO: chi aspetta il passaggio seduto sul dorso riceve la palla, parte a nuotare o si trova addosso l'avversario che l'ha
+//  1) DORSO: chi arretra seduto sul dorso riceve la palla, parte a nuotare o si trova addosso l'avversario che l'ha
 //     appena presa; a ogni fotogramma si misura l'inclinazione dell'asse bacino–testa del modello (DORSO_VISTA);
 //  2) PALLA DAVANTI ALLA TESTA: chi nuota con la palla davanti passa o tira; si misura la palla disegnata nel sistema del giocatore
 //     durante la carica: quanto si sposta in un fotogramma e quanto cambia di colpo la sua velocità (PESCA, DAVANTI_VISTA); poi un
@@ -89,14 +89,15 @@ try{
     const maxPasso=(l,f)=>{ let m=0; for(let i=1;i<l.length;i++) m=Math.max(m,f(l[i],l[i-1])); return m; };
     const srotola=a=>{ const o=[a[0]]; for(let i=1;i<a.length;i++) o.push(o[i-1]+giro(a[i]-a[i-1])); return o; };
 
-    // 1) DORSO: il terzo uomo del perimetro aspetta, il compagno con la palla è a 6 m; dopo 1,5 s seduto sul dorso cambia qualcosa
+    // 1) DORSO: il terzo uomo del perimetro arretra piano, il compagno con la palla è a 6 m; dopo 1,5 s seduto sul dorso cambia qualcosa
+    // (v1.90: chi aspetta fermo sta come nel video, dritto con le mani avanti; sul dorso resta chi arretra)
     const dorso=[];
     for(const uscita of ['presa','nuoto','marcatura'])for(const dir of [1,-1])for(const mano of ['D','S']){
       const {t,o}=prepara(dir), p=t.players[4], h=t.players[1];
       Object.assign(p,{x:dir*3,z:4*dir,mano,fx:dir,fz:0}); Object.assign(h,{x:dir*3,z:-2*dir});
       tieni(h,t);
       let fisica=0, prima=null; const serie=[];
-      for(let n=0;n<90;n++){ const m=fotogramma(p,false,[0,0]); fisica=Math.max(fisica,m.fisica); if(n===88) serie.push(m); if(n===89) prima=m; }
+      for(let n=0;n<90;n++){ Object.assign(p,{vx:-.23*dir,vz:0,x:p.x-.23*dir*dt}); const m=fotogramma(p,false,null); fisica=Math.max(fisica,m.fisica); if(n===88) serie.push(m); if(n===89) prima=m; }
       if(uscita==='presa') tieni(p,t);
       if(uscita==='marcatura'){ const a=o.players[2]; Object.assign(a,{x:p.x+dir*1.2,z:p.z,fx:-dir,fz:0}); tieni(a,o); }
       serie.push(prima);

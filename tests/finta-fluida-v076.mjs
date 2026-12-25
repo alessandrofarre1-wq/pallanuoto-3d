@@ -143,7 +143,7 @@ try{
         const t=H.game.time-inizio;
         if(t<=1.2+1e-6){
           campioniAvvio.push(campione);
-          profiloAvvio.push({t,carica:p.chargeT,gesto:a?.kind||'carica',attoT:a?.t??null,done:a?.done||false,miraPorta:campione.miraPorta,
+          profiloAvvio.push({t,flessione:campione.flessione,carica:p.chargeT,gesto:a?.kind||'carica',attoT:a?.t??null,done:a?.done||false,miraPorta:campione.miraPorta,
             maxPasso:Object.fromEntries(Object.keys(campione.rot).map(n=>[n,angolo(campione.rot[n],prima.rot[n])])),
             passoMano:distanza(campione.mano,prima.mano)});
         }
@@ -222,8 +222,14 @@ try{
     verifica(m.avvio.frames===73&&Math.abs(m.avvio.durata-1.2)<1e-6,id+': avvio completo dalla pressione a 1.2s');
     verifica(m.avvio.maxPasso.anca<.12&&m.avvio.maxPasso.torso<.12,id+': continuità anca/torso fin dalla prima pressione');
     verifica(m.avvio.passoMano<.16,id+': mano senza scatto durante avvio');
-    if(stile==='polsoTeso')verifica(m.avvio.flessioneMin > -40 && m.avvio.flessioneMax < 35,
-      id+': la prima alzata, la prima frusta e le pause mantengono il polso entro la flessione prevista');
+    // v1.90: la palla tenuta è quella del video (mano sotto la palla, polso piegato all'indietro). La finta deve portare il polso nel suo
+    // intervallo entro 0,06 s dal suo inizio, senza passare oltre la presa e senza scatti; da lì in poi non ne esce più.
+    if(stile==='polsoTeso'){
+      const prova=m.avvio.profilo.slice(1),parte=prova.findIndex(f=>f.gesto==='fake'),dopo=prova.slice(parte+4),angoli=prova.map(f=>f.flessione);
+      verifica(parte>0&&dopo.every(f=>f.flessione>-40&&f.flessione<35),
+        id+': la prima frusta e le pause mantengono il polso entro la flessione prevista');
+      verifica(angoli.slice(0,parte+4).every((v,i)=>v>-80&&v<35&&(!i||Math.abs(v-angoli[i-1])<12)),id+': il polso lascia la presa del video senza scatti');
+    }
     m.avvio.limitiBraccio={};m.avvio.rapportiBraccio={};
     for(const n of ['braccio','avambraccio','mano']){
       const steady=Math.max(...m.cicli.map(c=>c.maxPasso[n]));
