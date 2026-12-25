@@ -103,6 +103,7 @@ jobs:
       - run: npm run manuale-fianco
       - run: npm run attacco-v177
       - run: npm run passaggi-acqua
+      - run: npm run uscita-portiere
       - run: npm run attacco-difese
       - run: npm run gesti-acqua
       - run: npm run due-contro-due

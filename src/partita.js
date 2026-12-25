@@ -11,6 +11,7 @@ import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
 import { richiediHighlights } from './highlights.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
+import { aggiornaUscita } from './uscita-portiere.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
 import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, contropiedeAperto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { affiancato, pallaScoperta } from './palla-a-fianco.js';
@@ -385,6 +386,7 @@ function passo(dt){
   separate(null,dt);
   if(game.state!=='play')return;
   updateFight(dt);
+  aggiornaUscita(teams[0]);        // v1.91: tasto per mandare fuori il portiere sul passaggio in acqua in controfuga
   aggiornaEmergenza(teams[0]);      // v1.17: tasto della difesa di emergenza quando il centroboa passa davanti (solo lettura)
   if(game.state!=='play') return;
   // area di porta (art. 8.2.8): dalla linea di porta ai 2 metri, fino a 2 m oltre ciascun palo. La regola vale SOLO qui dentro:

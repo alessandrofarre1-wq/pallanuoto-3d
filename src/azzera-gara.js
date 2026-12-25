@@ -11,7 +11,7 @@ import { allPlayers, ball, fight, teams } from './stato.js';
 // Li controlla tests/gara-nuova-v176.mjs: un tempo nuovo va aggiunto qui.
 const RICORDI={
   atleta:['parataDaFesteggiare','grandeParata','spinta','libera','dopoTiro','uscitaPortiere','abboccaT','fintaLato','ultimoSpruzzoParata','letturaDa','fuoriPostoDa','giraBoa','copreLungo','provaLiberato','fintaC','pressatoDal','falloT','autoBattutaT','effettoTiro','alzaTiraT','sblocco','ultimaFintaT','servizioFintaT','letturaPallaPortiere','autobattuta','pesca','allontanaFallo','spintaCentroVista','anticipoSuperatoT','daRespinta','giroRuotaUntil','giroRuotaPossT','saltoFinta','scarto','pernoDa','mezzaRipensa','mezzaFino','bloccatoSpalla'],
-  squadra:['rovesciatoT','stacco','anticipatoDal','dueDue','prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT','cambio','rallDue','falsoCentro'],
+  squadra:['uscita','rovesciatoT','stacco','anticipatoDal','dueDue','prossimoControllo','schemiPossesso','uomo','uomoPossT','uomoT0','uomoScelta','appoggioChiesto','zona','emmeT','cambio','rallDue','falsoCentro'],
   palla:['dirottata','scappata','ultimoSuonoLegno','contattoPortiere','tentativoPortiere','tracciaSottoBraccio','rimbalzoOsservato'],
   lotta:['possT'],
 };

@@ -6,13 +6,17 @@
 import { dist, rnd } from './costanti.js';
 import { manUp } from './ia.js';
 import { ball, game, goalX, other } from './stato.js';
-import { ACQUA, PASSAGGI, SCATTO, STANCO } from './taratura.js';
+import { ACQUA, PASSAGGI, SCATTO, STANCO, USCITA_COMANDO } from './taratura.js';
 import { laneClear, openness } from './tiri.js';
 
 // a che velocità nuota chi scatta (stessi numeri di movePlayer in fisica.js)
-const scatto=p=>1.566*SCATTO*(0.82+((p.s?.vel??70)-40)/59*0.36)*(STANCO+(1-STANCO)*(p.stamina??1));
+export const scatto=p=>1.566*SCATTO*(0.82+((p.s?.vel??70)-40)/59*0.36)*(STANCO+(1-STANCO)*(p.stamina??1));
 export const velocitaAcqua=p=>ACQUA.velocita[0]+ACQUA.velocita[1]*p.st.pas;
 const velocitaLancio=p=>ACQUA.lancio[0]+ACQUA.lancio[1]*p.st.pas;
+
+// v1.91: il portiere di Ale esce quando lo manda lui (uscita-portiere.js); il computer lì rischia di più, ma se lo vede già fuori non lancia
+export const portiereAComando=t=>!!t?.human&&!game.autoplay;
+const uscito=o=>!!o.team.uscita&&game.time-o.team.uscita.t0>USCITA_COMANDO.vede;
 
 // 1) IMPOSTAZIONE: ad attacco schierato, con tempo e senza nessuno addosso a chi passa, la palla può arrivare sull'acqua davanti al compagno.
 // Mai di prima intenzione, mai con un avversario vicino alla linea, mai a chi può tirare subito (vuole la palla in mano) e, per il computer,
@@ -48,7 +52,7 @@ export function puntoInCorsa(p,m){
         const fa=Math.min(1,scatto(o)*volo/(da||1)), ox=o.x+(x-o.x)*fa, oz=o.z+(z-o.z)*fa, dx=(p.x-x)/lungo, dz=(p.z-z)/lungo;
         const u=Math.max(0,Math.min(C.discesa,(ox-x)*dx+(oz-z)*dz)); if(Math.hypot(x+dx*u-ox,z+dz*u-oz)<C.corpo) return false;
       }
-      return o.isGK ? Math.max(0,da-C.braccia)/scatto(o)+C.legge>arrivo+C.margineGK : Math.max(0,da-0.5)/scatto(o)+0.15>arrivo+C.margine;
+      return o.isGK ? Math.max(0,da-C.braccia)/scatto(o)+(uscito(o)?0:C.legge)>arrivo+C.margineGK-(portiereAComando(o.team)&&!uscito(o)?USCITA_COMANDO.rischio:0) : Math.max(0,da-0.5)/scatto(o)+0.15>arrivo+C.margine;
     });
     if(primo) return { x, z, volo, L };
   }

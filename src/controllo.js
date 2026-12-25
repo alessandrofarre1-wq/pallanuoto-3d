@@ -7,7 +7,8 @@ import { guidaScarto, iniziaScarto } from './gesti-acqua.js';
 import { mezzaPossibile } from './centroboa.js';
 import { annuncia } from './cronaca.js';
 import { closestTo, pallaVagante, sceltaRaddoppio, startCut } from './ia.js';
-import { inp, inputEpoch, pressed, prev, released } from './input.js';
+import { inp, inputEpoch, pressed, prev, released, rumble } from './input.js';
+import { comandaUscita } from './uscita-portiere.js';
 import { fightOn, girata } from './lotta.js';
 import { contrasto, controfalloTiroLibero, doFake, tiroLiberoVietato } from './regole.js';
 import { fintaDi } from './finte.js';
@@ -155,6 +156,9 @@ export function updateCtrl(){
   const ht=teams[0];
   if(ball.holder&&ball.holder.team===ht){ setCtrl(ball.holder); return; }
   if(!ctrl){ autoSwitch(ball);if(!ctrl)return; }
+  if(pressed('lob')&&comandaUscita(ht)){      // v1.91: L, Y o il tasto PORTIERE
+    rumble(60,.3); const m=ctrl.isGK&&piuVicinoAllaPalla(ht,ctrl); if(m) setCtrl(m);      // se stavi guidando lui, passi a un compagno
+  }
   if(pressed('sw')){ const best=piuVicinoAllaPalla(ht,ctrl); if(best){ setCtrl(best); cambioManualeT=game.time; return; } }
   if(ctrl.excluded) autoSwitch(ball);
   if(!game.scattando&&ball.state==='free'&&game.time-cambioManualeT>1.5&&ctrl!==closestTo(ht,ball)&&dist(ctrl,ball)>3) autoSwitch(ball);

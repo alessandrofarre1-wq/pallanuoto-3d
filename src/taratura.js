@@ -505,6 +505,13 @@ export const SPAZI=Object.freeze({ portatore:3 });
 // Al centroboa marcato il passaggio resta in acqua davanti a lui, con la velocità del morbido.
 // guarda (v1.89): gradi dal petto entro cui chi passa vicino alla porta ha il compagno; se è più indietro si gira finché lo vede (frontePassaggio).
 export const PASSAGGI={ morbido:[6.5,2.5], altezza:0.12, davanti:0.3, errore:0.6, ultimi:8, lungo:8, lato:6, transizione:10, corridoio:0.9, tiro:6.5, libero:1.5, guarda:60 };
+// USCITA A COMANDO (v1.91, Ale: «un tasto per far uscire il portiere nel caso di passaggio in acqua in controfuga»; uscita-portiere.js).
+// rischio = secondi in meno di vantaggio sul portiere che bastano al computer per lanciare quando in porta c'è quello di Ale (i gol a chi
+// non tocca il tasto restano quasi quelli di prima: 44 contro 42 su 100 controfughe preparate); vede = dopo quanti secondi chi passa si accorge che il
+// portiere è uscito; incontro = metri dalla linea a cui arriva se la palla non è ancora partita, e attesa = per quanti secondi; fuori = massimo in
+// metri dalla linea; spinta = quanto in fretta parte (1/s, gli altri 2,2); resta = secondi di tasto dopo l'occasione; eta = secondi dal recupero.
+// TASTO ORO: portata = metri dal punto in cui la palla tocca l'acqua entro i quali chi è scappato la prende subito (sonda: sotto 1,6 quasi sempre lui).
+export const USCITA_COMANDO=Object.freeze({ rischio:0.55, vede:0.35, incontro:3, attesa:1.6, fuori:7, spinta:8, resta:0.35, eta:14, portata:1.75 });
 // PASSAGGIO IN ACQUA (v1.82, Ale 24/12; passaggio-acqua.js). La palla cade sull'acqua e scivola ancora 1-1,5 m rallentando (misurato con la
 // fisica del gioco). «velocita» = base + ×Passaggio m/s, più lento di quello alla mano perché il ritmo è tranquillo; «lancio» in controfuga.
 // CALMA: almeno «tempo» s da giocare, lungo «metri», chi passa entro «schierato» m dalla porta e con «chiPassa» m liberi (Ale «chiPassaUomo»), chi riceve quasi

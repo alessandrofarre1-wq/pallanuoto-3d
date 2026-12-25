@@ -23,7 +23,7 @@ import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
-import { ACQUA, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -78,7 +78,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const gesto=p.charging||(p.act&&!p.act.done&&!rovescio&&p.act.kind!=='colonnello'&&p.act.kind!=='schizzo')||muroOra||dorso;
   // chi sta per ricevere un passaggio si alza un attimo prima che la palla arrivi (e continua a scivolare)
   const primaIntenzione=preparaPrimaIntenzione(p);
-  const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
+  // v1.91: sul lancio in acqua in controfuga chi è scappato ci nuota sopra. Prima si raddrizzava 0,3 s prima dell'arrivo, come per una palla alla mano,
+  // scendeva da 2,3 a 1,4 m/s e la palla gli scivolava via davanti
+  const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&ball.sullAcqua?.modo!=='corsa'&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
   // inversione: per tornare indietro non si fa una curva a U distesi, ci si alza, si gira sul posto e si riparte
   const cosGiro=swimming?(p.fx*dx+p.fz*dz)/mag:1;
   if(swimming&&!p.isGK&&!lunging&&!dorso){ if(cosGiro<-0.25){ if(!p.perno) p.pernoDa={t:game.time,x:p.fx,z:p.fz}; p.perno=true; } else if(cosGiro>0.45) p.perno=false; } else p.perno=false;
@@ -161,7 +163,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else ritmo=tsp>sp?1.5:1.25;
   if(stordito||p.contactT>0) ritmo=Math.max(ritmo,2.6);
   if(giraBoa) ritmo=Math.max(ritmo,POSIZIONE_BOA.giro.scatto);
-  if(p.isGK) ritmo=Math.max(ritmo,2.2);            // il portiere si muove di gambe, a scatti brevi
+  if(p.isGK) ritmo=Math.max(ritmo,p.team.uscita?.p===p?USCITA_COMANDO.spinta:2.2);            // il portiere si muove di gambe, a scatti brevi; v1.91: mandato fuori parte con una spinta
   // L'esponenziale e l'integrale dello spostamento mantengono la stessa frenata a 30, 60 e 120 Hz.
   const a=nuotoDiretto?1-Math.exp(-dt*ritmo):Math.min(1,dt*ritmo),vx0=p.vx,vz0=p.vz;
   p.vx+=(tvx-p.vx)*a; p.vz+=(tvz-p.vz)*a;

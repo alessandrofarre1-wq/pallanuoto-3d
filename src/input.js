@@ -106,6 +106,7 @@ export function pollInput(){
   n.x+=touch.x; n.z+=touch.z;
   { const g=leggiRigore(performance.now()); if(g.tieni) n.shoot=true; n.gesto=g.punto; n.fermoRigore=g.fermo; }
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
+  if(touch.btn.gk) n.lob=true;      // v1.91: PORTIERE sta dove in attacco c'è PALOMB. ed è lo stesso comando (L, Y)
   if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
   n.legacyShoot=n.shoot;
   n.shoot=n.shoot||n.desktopShoot;  // HUD e rigori leggono il comando TIRO comune.

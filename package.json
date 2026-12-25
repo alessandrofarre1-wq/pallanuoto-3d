@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.90.0",
+  "version": "1.91.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -202,6 +202,7 @@
     "attacco-difese": "node tests/attacco-difese-v183.mjs",
     "gesti-acqua": "node tests/gesti-acqua-v184.mjs",
     "passaggi-acqua": "node tests/passaggi-acqua-v182.mjs",
+    "uscita-portiere": "node tests/uscita-portiere-v191.mjs",
     "due-contro-due": "node tests/due-contro-due-v182.mjs",
     "portiere-video": "node tests/portiere-video-v185.mjs",
     "palla-video": "node tests/palla-video-v190.mjs",
