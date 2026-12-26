@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.00 — Braccia e gambe senza scatti](versioni/v200-arti-lisci.md).
 - [v1.99 — Movimenti fluidi e cambio di lato con le anche](versioni/v199-fluido-anche.md).
 - [v1.98 — Il duello al centro come nei video](versioni/v198-duello-centro.md).
 - [v1.97 — Chi parte a nuoto spinge, si raccoglie e si distende](versioni/v197-parte-a-nuoto.md).

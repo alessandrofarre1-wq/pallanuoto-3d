@@ -120,7 +120,8 @@ export function preparaGestoVista(p,a,hold,gameTime,dt,renderTime,resetForzato=f
   s.x=p.x;s.z=p.z;s.hold=hold;
   return s;
 }
-export function raccordaGestoVista(s,V,T){
+// braccia (v2.00): se c'è, corregge la strada di mani e gomiti (pose.js, raccordoBraccia) dopo quella retta
+export function raccordaGestoVista(s,V,T,braccia=null){
   // al primo fotogramma del raccordo: quanto si sposta la giuntura che cambia di più tra la posa di prima e quella nuova
   if(s.misuraRaccordo){
     s.misuraRaccordo=false;
@@ -128,8 +129,9 @@ export function raccordaGestoVista(s,V,T){
       s.raccordoD=Math.max(s.raccordoD,Math.min(s.raccordoLimite??s.raccordoD,RACCORDO_VISTA.massimo,d/RACCORDO_VISTA.velocita)); }
   }
   if(s.valida&&s.raccordoD>0&&s.raccordoT<s.raccordoD){
-    const k=ease(s.raccordoT/s.raccordoD);
+    const k=ease(s.raccordoT/s.raccordoD),meta=braccia?{sR:V.sR.slice(),sL:V.sL.slice(),hR:V.hR.slice(),hL:V.hL.slice(),eR:V.eR.slice(),eL:V.eL.slice()}:null;
     for(const key of GIUNTI_GESTO_VISTA)for(let i=0;i<3;i++)V[key][i]=s.da[key][i]+(V[key][i]-s.da[key][i])*k;
+    if(braccia)braccia(V,s.da,meta,k);
     T.torsioneVista=s.daTw+((T.torsioneVista||0)-s.daTw)*k;
     T.polsoR=s.daWr+((T.polsoR||0)-s.daWr)*k;T.polsoL=s.daWl+((T.polsoL||0)-s.daWl)*k;
   }

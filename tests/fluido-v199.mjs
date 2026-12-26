@@ -35,12 +35,13 @@ const esito=spawnSync(process.execPath,[path.join(root,'strumenti/sonda-fluido.m
 assert.equal(esito.status,0,'la sonda dei movimenti arriva in fondo');
 const r=JSON.parse(fs.readFileSync(file,'utf8')),M=r.movimenti;
 // [che cosa, valore, numero della v1.98 (stessa partita, 240 s), soglia]
+// v2.00: soglie più strette per gomiti, ginocchia e piedi (prima 320, 130 e 75; in nuotata 330 e 60), dopo arti-lisci.js: i valori sono 69, 45, 25, 23 e 10
 const righe=[
   ['salti della testa al minuto',r.salti.testa,133,40],
   ['salti del bacino al minuto',r.salti.bacino,181,90],
-  ['salti dei gomiti al minuto',r.salti.gomito,508,320],
-  ['salti delle ginocchia al minuto',r.salti.ginocchio,207,130],
-  ['salti dei piedi al minuto',r.salti.piede,120,75],
+  ['salti dei gomiti al minuto',r.salti.gomito,508,130],
+  ['salti delle ginocchia al minuto',r.salti.ginocchio,207,85],
+  ['salti dei piedi al minuto',r.salti.piede,120,50],
   ['su e giù della testa al secondo',r.inversioni.testa,7.1,5.8],
   ['su e giù del bacino al secondo',r.inversioni.bacino,6.9,5.8],
   ['strappi nel giro del corpo al minuto',r.giro.strappi,34,16],
@@ -48,7 +49,7 @@ const righe=[
 ];
 // per movimento, solo se nella partita si è visto abbastanza a lungo
 const mov=(nome,minuti,voci)=>{const m=M[nome];if(m&&m.minuti>=minuti)for(const [testo,valore,prima,soglia] of voci(m))righe.push([`${nome}: ${testo}`,valore,prima,soglia]);};
-mov('nuoto',3,m=>[['salti del bacino al minuto',m.salti.bacino,28,40],['salti delle ginocchia al minuto',m.salti.ginocchio,104,60],['salti dei gomiti al minuto',m.salti.gomito,663,330]]);
+mov('nuoto',3,m=>[['salti del bacino al minuto',m.salti.bacino,28,40],['salti delle ginocchia al minuto',m.salti.ginocchio,104,30],['salti dei gomiti al minuto',m.salti.gomito,663,60]]);
 mov('palla marca',1,m=>[['su e giù della testa al secondo',m.inversioni.testa,17.5,9.5],['salti della testa al minuto',m.salti.testa,412,45]]);
 mov('duello def fianco',.3,m=>[['su e giù della testa al secondo',m.inversioni.testa,16,10.5],['salti della testa al minuto',m.salti.testa,1498,60]]);
 mov('portiere scivolata',.2,m=>[['salti della testa al minuto',m.salti.testa,864,80]]);

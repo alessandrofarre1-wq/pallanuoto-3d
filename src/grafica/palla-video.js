@@ -57,9 +57,10 @@ export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
 // Chi difende: vicino: metri entro cui mette le mani sull'avversario e oltre cui le toglie; arretra: m/s all'indietro entro cui marca ancora, più svelto va sul dorso; gira e velocita: quanto si volta verso di lui (rad, rad/s); dietro: se è
 // alle sue spalle (rad) non si volta: il corpo resta verso la palla;
 // alzato: di quanto la mano del gioco sta sopra la spalla (da metà a niente del video, unità del corpo); mani: secondi per cambiare un braccio;
-// tocca: metri fra la mano e il corpo dell'avversario entro cui ci arriva tutta e oltre cui lascia stare; corpo: quanto sta il polso dal centro del busto di lui (m); arriva: m/s;
+// tocca: metri fra la mano e il corpo dell'avversario entro cui ci arriva tutta e oltre cui lascia stare; corpo: quanto sta il polso dal centro del busto di lui (m); arriva: prontezza della molla che ce la porta (1/s; fino alla v1.99 una velocità fissa di 2,2 m/s);
 // sale: da quanto sopra il petto il corpo che salta a murare si alza anche nella posa del video.
-export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:3, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.36,0.6], corpo:0.27, arriva:2.2, sale:0.02 });
+// gomito (v2.00): rad/s con cui il gomito del braccio che marca può girare attorno alla linea spalla-mano (vedi portaPolso).
+export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:3, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.36,0.6], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
 // Raccoglie la palla dall'acqua: tocco: fotogramma in cui la mano è sulla palla; prima: secondi prima che arrivi in cui allunga il braccio; calmo:
 // m/s oltre cui non la alza (sta ripartendo a nuoto: la palla resta davanti alla testa); braccio: da che parte sta la mano nel video (rad, dalla sua
 // parte); gira e velocita: quanto porta avanti la spalla per arrivarci (rad, rad/s); mano: di quanto la mano può lasciare il video per arrivare sulla palla (m);
@@ -77,7 +78,7 @@ export function preparaPallaVideo(R,C){
   for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),da:q(),gioco:q(),mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),daOrma:new Float32Array(6),
-    chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],su:0,sale:0,quota:0,rema:0};
+    chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],toccaV:[new THREE.Vector3(),new THREE.Vector3()],gomiti:[{asse:new THREE.Vector3(),vivo:false},{asse:new THREE.Vector3(),vivo:false}],su:0,sale:0,quota:0,rema:0};
 }
 // Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
 const mani=[new THREE.Quaternion(),new THREE.Quaternion()];
@@ -95,14 +96,31 @@ function faseVicina(s,nome,specchio){
 const direzioneMondo=new THREE.Quaternion(),spalla=new THREE.Vector3(),gomito=new THREE.Vector3(),polso=new THREE.Vector3(),asse=new THREE.Vector3(),nuovoGomito=new THREE.Vector3(),meta=new THREE.Vector3(),u1=new THREE.Vector3(),u2=new THREE.Vector3();
 export function giraMondo(osso,rot){osso.getWorldQuaternion(qa).premultiply(rot);osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(qa)).normalize();osso.updateWorldMatrix(false,true);}
 // Porta il polso verso il punto (mondo) piegando gomito e spalla dal loro lato; la mano gira con l'avambraccio, quindi il polso resta quello del video.
-export function portaPolso(O,s,punto){
+// memoria (v2.00): quando il braccio è quasi in linea con il punto, da che parte sta il gomito non è definito e cambiava da un fotogramma all'altro (30 cm in un
+// fotogramma). Con la memoria {asse, vivo, rif, passo} il gomito gira attorno alla linea spalla-punto al massimo di «passo» rad per fotogramma rispetto a dov'era
+// (ricordato nel sistema di «rif», il giocatore) e, se la parte non è chiara (meno di GOMITO_PORTATO.corto), resta dov'era. Risponde «vero» finché il gomito non
+// ha raggiunto la parte che vorrebbe la posa: chi chiama continua a chiamarla, anche senza spostare il polso, finché risponde «falso».
+export const GOMITO_PORTATO=Object.freeze({ corto:0.04 });
+const primaAsse=new THREE.Vector3(),qm=new THREE.Quaternion();
+export function portaPolso(O,s,punto,memoria=null){
   const brac=O['brac'+s],avam=O['avam'+s],mano=O['mano'+s];
   brac.getWorldPosition(spalla);avam.getWorldPosition(gomito);mano.getWorldPosition(polso);
-  const l1=gomito.distanceTo(spalla),l2=polso.distanceTo(gomito);meta.copy(punto).sub(spalla);const d=clamp(meta.length(),.45*(l1+l2),.985*(l1+l2));meta.normalize();
-  asse.copy(gomito).sub(spalla);asse.addScaledVector(meta,-asse.dot(meta));if(asse.lengthSq()<1e-8)return;asse.normalize();
+  const l1=gomito.distanceTo(spalla),l2=polso.distanceTo(gomito),ora=polso.distanceTo(spalla);meta.copy(punto).sub(spalla);
+  const d=clamp(meta.length(),Math.min(ora,.45*(l1+l2)),Math.max(ora,.985*(l1+l2)));meta.normalize();
+  asse.copy(gomito).sub(spalla);asse.addScaledVector(meta,-asse.dot(meta));const chiaro=asse.length();let indietro=false;
+  if(chiaro>=1e-4)asse.multiplyScalar(1/chiaro);
+  if(memoria?.vivo){
+    primaAsse.copy(memoria.asse).applyQuaternion(memoria.rif.getWorldQuaternion(qm));primaAsse.addScaledVector(meta,-primaAsse.dot(meta));
+    if(primaAsse.lengthSq()>1e-6){
+      primaAsse.normalize();const incerto=chiaro<GOMITO_PORTATO.corto,voluto=incerto?0:Math.atan2(meta.dot(u1.crossVectors(primaAsse,asse)),primaAsse.dot(asse)),giro=clamp(voluto,-memoria.passo,memoria.passo);
+      asse.copy(primaAsse).multiplyScalar(Math.cos(giro)).addScaledVector(u1.crossVectors(meta,primaAsse),Math.sin(giro));indietro=incerto||Math.abs(voluto-giro)>1e-3;
+    }else if(chiaro<1e-4)return false;
+  }else if(chiaro<1e-4)return false;
+  if(memoria){memoria.asse.copy(asse).applyQuaternion(memoria.rif.getWorldQuaternion(qm).invert());memoria.vivo=true;}
   const x=(l1*l1-l2*l2+d*d)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x));nuovoGomito.copy(spalla).addScaledVector(meta,x).addScaledVector(asse,y);
   u1.copy(gomito).sub(spalla).normalize();u2.copy(nuovoGomito).sub(spalla).normalize();giraMondo(brac,direzioneMondo.setFromUnitVectors(u1,u2));
   avam.getWorldPosition(gomito);mano.getWorldPosition(polso);u1.copy(polso).sub(gomito).normalize();u2.copy(spalla).addScaledVector(meta,d).sub(gomito).normalize();giraMondo(avam,direzioneMondo.setFromUnitVectors(u1,u2));
+  return indietro;
 }
 export function aggiornaGiunture(R,C,J){
   for(const [key,osso]of Object.entries(visuali)){C.ossa[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
@@ -131,7 +149,7 @@ export function accompagnaPalla(R,T,J,punto,k){
 // rema: quanto la mano libera sta spingendo l'acqua di lato (0-1, gioco); alza: può alzarsi dal nuoto come nel video.
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -158,8 +176,9 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   // chi smette di nuotare si alza come nel video (v1.93): busto e gambe, sotto a quello che fanno le braccia
   const L=s.alza;R.g.getWorldQuaternion(L.base).multiply(qf.setFromAxisAngle(SU,-s.psi*peso));
   const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps)*(s.stato==='alta'&&L.nome==='alza'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito
+  s.pesoGambe=pesoGambe;                // v2.00: per arti-lisci.js (le gambe mosse per intero da un movimento del video restano esatte)
   if(peso<1e-4&&pesoGambe<1e-4&&pesoAnche<1e-4){
-    if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);if(!pesoAlza)return false;
+    if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;if(!pesoAlza)return false;
     applicaAlza(R,C,L,pesoAlza,campiona);aggiornaGiunture(R,C,J);return true;
   }
   const passo=dt*dati.fps*K.ritmo,mov=s.stato;
@@ -248,16 +267,21 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   if(pesoAlza)applicaAlza(R,C,L,pesoAlza,campiona);
   // chi marca: le mani arrivano sul busto dell'avversario, nel punto più vicino a dove le porta il video
   for(const i of [0,1]){
-    const sf=i?'S':'D',Q=mov==='marca'&&marca?.corpo,T1=s.tocca[i];spostamento.set(0,0,0);if(!Q&&T1.lengthSq()<1e-6)continue;
+    const sf=i?'S':'D',Q=mov==='marca'&&marca?.corpo,T1=s.tocca[i];spostamento.set(0,0,0);if(!Q&&T1.lengthSq()<1e-6&&!s.gomiti[i].vivo){s.toccaV[i].set(0,0,0);continue;}
     O['mano'+sf].getWorldPosition(b);
     if(Q){
       const M=MARCA_VIDEO;Q.bacino.getWorldPosition(u1);u2.addVectors(Q.bracD.getWorldPosition(meta),Q.bracS.getWorldPosition(asse)).multiplyScalar(.5);
       asse.subVectors(u2,u1);u1.addScaledVector(asse,clamp(meta.subVectors(b,u1).dot(asse)/(asse.lengthSq()||1)));
       spostamento.subVectors(u1,b);const d=spostamento.length(),x=Math.max(0,d-M.corpo);spostamento.multiplyScalar(d>1e-3?x/d*(1-ease((x-M.tocca[0])/(M.tocca[1]-M.tocca[0]))):0);
     }
-    const tiene1=peso*ease(s.mani[i]);spostamento.multiplyScalar(tiene1).sub(T1);const passo1=MARCA_VIDEO.arriva*dt;if(spostamento.length()>passo1)spostamento.setLength(passo1);T1.add(spostamento);
+    // v2.00: la mano va sull'avversario come una molla smorzata (MARCA_VIDEO.arriva, 1/s): prima ci andava a velocità fissa, partendo e fermandosi di colpo
+    const tiene1=peso*ease(s.mani[i]),G=s.gomiti[i],V1=s.toccaV[i],w=MARCA_VIDEO.arriva,ex=Math.exp(-w*dt);
+    spostamento.multiplyScalar(tiene1);T1.sub(spostamento);u1.copy(V1).addScaledVector(T1,w);V1.addScaledVector(u1,-w*dt).multiplyScalar(ex);T1.addScaledVector(u1,dt).multiplyScalar(ex).add(spostamento);
     if(T1.length()>tiene1*.6)T1.setLength(tiene1*.6);
-    if(T1.lengthSq()>1e-6){portaPolso(O,sf,b.add(T1));R.g.updateWorldMatrix(true,true);}
+    // v2.00: il gomito gira attorno alla linea spalla-mano con un limite (portaPolso): finita la spinta della mano continua finché ha raggiunto la posa. Il limite
+    // si allenta, a spinta finita, quando la posa del video esce o il braccio torna al gioco, così non trattiene il braccio che poi nuota o si alza
+    const spinta=T1.lengthSq()>1e-6;
+    if(spinta||G.vivo){G.rif=R.g;G.passo=MARCA_VIDEO.gomito*dt/(spinta?1:Math.max(tiene1*tiene1,1e-3));if(!portaPolso(O,sf,spinta?b.add(T1):b,G)&&!spinta)G.vivo=false;R.g.updateWorldMatrix(true,true);}
   }
   // la mano va incontro alla palla: nel video arriva sempre da davanti, nel gioco da ogni parte
   s.incontro=0;
