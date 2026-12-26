@@ -4,6 +4,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUD
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
 ## Grafica
+- Nelle piscine coperte la mappa dei riflessi tiene conto di finestre e lampade dell’impianto. Viene precalcolata al cambio del campo. Pietra, gradini, telai, tavole e battigia usano i materiali e gli atlanti condivisi della scena. Le ombre di contatto seguono gli elementi dell’edificio.
+- Il rilievo di volto e corpo viene calcolato sul modello condiviso quando si carica. Le finiture di pelle, calotta e accappatoio usano i materiali del giocatore anche nei primi piani. Il limite per i dispositivi mobili resta inferiore a 100 chiamate di disegno e 150.000 triangoli per fotogramma.
 - Un solo modello per i pallanuotisti (il concept di Ale, v2 con espressioni; viso con i denti del pacchetto v12 dalla v1.04), colorato per squadra; aspetto dal database (pelle,
   capelli, barba, altezza, corporatura); calottine: squadra del giocatore bianca, computer blu scuro, portieri rossi; costumi con
   bandiera (nei club lo stemma disegnato dal gioco, v1.46); numero sulla cuffia; niente loghi veri di squadre o marchi.

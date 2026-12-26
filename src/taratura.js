@@ -178,7 +178,7 @@ export const USCITA_PORTIERE=Object.freeze({ da:9, base:1.0, extra:1.4, distanza
 // - porta: entro questi metri dalla linea si muove sempre in verticale guardando la palla, mai a nuoto;
 // - spinta e frena: accelerazione di gambe in m/s² quando si piazza e quando parte il tiro; tuffo = velocità di lato
 //   in m/s con Riflessi 40 e quanto si aggiunge a 99 (prima 1,6 + 2,2). Stime di gioco, non misure.
-// v2.04 (Ale, video del 26/12: «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le braccia e non è normale»): nuota = metri
+// v2.05 (Ale, video del 26/12: «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le braccia e non è normale»): nuota = metri
 // dal suo posto oltre i quali ci va a stile libero come gli altri, anche di lato (dallo scatto iniziale sono 3,75 m; fra un palo e l'altro, nel
 // gioco, non più di 2,7: lì resta in verticale); arriva = metri dal posto a cui si rialza e finisce di gambe.
 export const PORTIERE_FELINO=Object.freeze({ posto:[0.4,1.15], uomoInMeno:0.8, angolo:[0.3,0.75], vicino:0.35, porta:3.4, lato:3.2,

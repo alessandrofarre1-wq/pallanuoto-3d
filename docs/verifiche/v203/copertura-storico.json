@@ -1,0 +1,778 @@
+{
+  "schede": 1209,
+  "registrazioni": 1209,
+  "byteArchivio": 51566676,
+  "episodiDistinti": 761,
+  "schedePerAmbito": {
+    "nazionali": 581,
+    "serieA1": 176,
+    "championsLeague": 426,
+    "leggende": 26
+  },
+  "metodologia": "Ogni coppia distinta viene valutata dal selettore di produzione con le rose complete e con la formazione automatica iniziale, panchina compresa. Per ogni scheda si verifica una finestra di diretta tranquilla con il risolutore del motore. Nelle schede personali il giocatore viene collocato fra i sette in acqua come portatore della palla; il limite di frequenza e la quiete di gioco determinano quali note vengono effettivamente ascoltate. A1 e Champions indicano le squadre iscritte nel database di gioco. Le amichevoli di club comprendono tutte le coppie. I salvataggi con convocazioni personalizzate possono cambiare la copertura.",
+  "tuttiConvocabili": 1209,
+  "listaAutomatica": 1161,
+  "schedePersonali": 277,
+  "individuiDistinti": 218,
+  "schedePerRosePersonalizzate": 48,
+  "schedeInammissibili": [],
+  "ambitiErrati": [],
+  "competizioni": {
+    "nazionali": {
+      "squadre": 24,
+      "coppie": 276,
+      "schedeInPartita": {
+        "convocabili": {
+          "minimo": 14,
+          "mediana": 34,
+          "massimo": 64
+        },
+        "listaAutomatica": {
+          "minimo": 13,
+          "mediana": 32,
+          "massimo": 52
+        }
+      },
+      "byteMp3StoriciInPartita": {
+        "minimo": 572732,
+        "mediana": 1238656,
+        "massimo": 1838384
+      }
+    },
+    "amichevoliClub": {
+      "squadre": 28,
+      "coppie": 378,
+      "schedeInPartita": {
+        "convocabili": {
+          "minimo": 13,
+          "mediana": 28,
+          "massimo": 62
+        },
+        "listaAutomatica": {
+          "minimo": 13,
+          "mediana": 28,
+          "massimo": 60
+        }
+      },
+      "byteMp3StoriciInPartita": {
+        "minimo": 599156,
+        "mediana": 1306272,
+        "massimo": 2804240
+      }
+    },
+    "serieA1": {
+      "squadre": 14,
+      "coppie": 91,
+      "schedeInPartita": {
+        "convocabili": {
+          "minimo": 21,
+          "mediana": 24,
+          "massimo": 62
+        },
+        "listaAutomatica": {
+          "minimo": 21,
+          "mediana": 24,
+          "massimo": 60
+        }
+      },
+      "dellaCompetizioneConListaAutomatica": {
+        "minimo": 21,
+        "mediana": 24,
+        "massimo": 25
+      },
+      "byteMp3StoriciInPartita": {
+        "minimo": 970716,
+        "mediana": 1144004,
+        "massimo": 2804240
+      }
+    },
+    "championsLeague": {
+      "squadre": 16,
+      "coppie": 120,
+      "schedeInPartita": {
+        "convocabili": {
+          "minimo": 13,
+          "mediana": 34,
+          "massimo": 62
+        },
+        "listaAutomatica": {
+          "minimo": 13,
+          "mediana": 34,
+          "massimo": 60
+        }
+      },
+      "dellaCompetizioneConListaAutomatica": {
+        "minimo": 13,
+        "mediana": 32,
+        "massimo": 41
+      },
+      "byteMp3StoriciInPartita": {
+        "minimo": 599156,
+        "mediana": 1574968,
+        "massimo": 2804240
+      }
+    },
+    "leggende": {
+      "squadre": 5,
+      "coppie": 10,
+      "schedeInPartita": {
+        "convocabili": {
+          "minimo": 7,
+          "mediana": 9,
+          "massimo": 15
+        },
+        "listaAutomatica": {
+          "minimo": 7,
+          "mediana": 9,
+          "massimo": 15
+        }
+      },
+      "byteMp3StoriciInPartita": {
+        "minimo": 226676,
+        "mediana": 344076,
+        "massimo": 583764
+      }
+    }
+  },
+  "esempioItaliaUngheria": {
+    "convocabili": 64,
+    "listaAutomatica": 52,
+    "diretti": 2,
+    "personali": 30,
+    "byteMp3Storici": 1838384
+  },
+  "incrociAmbiti": {
+    "ITA-PRO": 0,
+    "ITA-RN09": 0,
+    "PRO-PR07": 0
+  },
+  "squadre": [
+    {
+      "codice": "ESP",
+      "nome": "Spagna",
+      "ambito": "nazionale",
+      "convocabili": 24,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 25,
+      "conAvversarioSpecifico": 16,
+      "personaliConvocabili": 15,
+      "personaliListaAutomatica": 12
+    },
+    {
+      "codice": "HUN",
+      "nome": "Ungheria",
+      "ambito": "nazionale",
+      "convocabili": 26,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 30,
+      "conAvversarioSpecifico": 21,
+      "personaliConvocabili": 20,
+      "personaliListaAutomatica": 15
+    },
+    {
+      "codice": "GRE",
+      "nome": "Grecia",
+      "ambito": "nazionale",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 24,
+      "conAvversarioSpecifico": 19,
+      "personaliConvocabili": 14,
+      "personaliListaAutomatica": 10
+    },
+    {
+      "codice": "SRB",
+      "nome": "Serbia",
+      "ambito": "nazionale",
+      "convocabili": 27,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 29,
+      "conAvversarioSpecifico": 18,
+      "personaliConvocabili": 19,
+      "personaliListaAutomatica": 12
+    },
+    {
+      "codice": "CRO",
+      "nome": "Croazia",
+      "ambito": "nazionale",
+      "convocabili": 34,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 23,
+      "conAvversarioSpecifico": 21,
+      "personaliConvocabili": 13,
+      "personaliListaAutomatica": 7
+    },
+    {
+      "codice": "MNE",
+      "nome": "Montenegro",
+      "ambito": "nazionale",
+      "convocabili": 25,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 19,
+      "conAvversarioSpecifico": 18,
+      "personaliConvocabili": 10,
+      "personaliListaAutomatica": 6
+    },
+    {
+      "codice": "ITA",
+      "nome": "Italia",
+      "ambito": "nazionale",
+      "convocabili": 25,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 32,
+      "conAvversarioSpecifico": 20,
+      "personaliConvocabili": 22,
+      "personaliListaAutomatica": 15
+    },
+    {
+      "codice": "USA",
+      "nome": "Stati Uniti",
+      "ambito": "nazionale",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 18,
+      "conAvversarioSpecifico": 14,
+      "personaliConvocabili": 9,
+      "personaliListaAutomatica": 9
+    },
+    {
+      "codice": "JPN",
+      "nome": "Giappone",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 20,
+      "conAvversarioSpecifico": 11,
+      "personaliConvocabili": 11,
+      "personaliListaAutomatica": 11
+    },
+    {
+      "codice": "ROU",
+      "nome": "Romania",
+      "ambito": "nazionale",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 19,
+      "conAvversarioSpecifico": 20,
+      "personaliConvocabili": 10,
+      "personaliListaAutomatica": 10
+    },
+    {
+      "codice": "CAN",
+      "nome": "Canada",
+      "ambito": "nazionale",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 20,
+      "conAvversarioSpecifico": 10,
+      "personaliConvocabili": 11,
+      "personaliListaAutomatica": 11
+    },
+    {
+      "codice": "BRA",
+      "nome": "Brasile",
+      "ambito": "nazionale",
+      "convocabili": 19,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 13,
+      "conAvversarioSpecifico": 8,
+      "personaliConvocabili": 4,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "AUS",
+      "nome": "Australia",
+      "ambito": "nazionale",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 21,
+      "conAvversarioSpecifico": 11,
+      "personaliConvocabili": 12,
+      "personaliListaAutomatica": 9
+    },
+    {
+      "codice": "CHN",
+      "nome": "Cina",
+      "ambito": "nazionale",
+      "convocabili": 24,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 13,
+      "conAvversarioSpecifico": 11,
+      "personaliConvocabili": 4,
+      "personaliListaAutomatica": 4
+    },
+    {
+      "codice": "SGP",
+      "nome": "Singapore",
+      "ambito": "nazionale",
+      "convocabili": 22,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 6,
+      "conAvversarioSpecifico": 5,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "RSA",
+      "nome": "Sudafrica",
+      "ambito": "nazionale",
+      "convocabili": 22,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 11,
+      "conAvversarioSpecifico": 10,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "FRA",
+      "nome": "Francia",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 14,
+      "conAvversarioSpecifico": 19,
+      "personaliConvocabili": 5,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "GEO",
+      "nome": "Georgia",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 10,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 3
+    },
+    {
+      "codice": "NED",
+      "nome": "Paesi Bassi",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 15,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 3
+    },
+    {
+      "codice": "SVK",
+      "nome": "Slovacchia",
+      "ambito": "nazionale",
+      "convocabili": 14,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 14,
+      "conAvversarioSpecifico": 12,
+      "personaliConvocabili": 5,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "SLO",
+      "nome": "Slovenia",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 8,
+      "conAvversarioSpecifico": 7,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "TUR",
+      "nome": "Turchia",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 11,
+      "conAvversarioSpecifico": 11,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "MLT",
+      "nome": "Malta",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 13,
+      "conAvversarioSpecifico": 13,
+      "personaliConvocabili": 4,
+      "personaliListaAutomatica": 4
+    },
+    {
+      "codice": "ISR",
+      "nome": "Israele",
+      "ambito": "nazionale",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 10,
+      "conAvversarioSpecifico": 8,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "PRO",
+      "nome": "Pro Recco",
+      "ambito": "club",
+      "convocabili": 18,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 30,
+      "conAvversarioSpecifico": 29,
+      "personaliConvocabili": 7,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "BRE",
+      "nome": "AN Brescia",
+      "ambito": "club",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 29,
+      "conAvversarioSpecifico": 24,
+      "personaliConvocabili": 5,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "SAV",
+      "nome": "RN Savona",
+      "ambito": "club",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 13,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "POS",
+      "nome": "CN Posillipo",
+      "ambito": "club",
+      "convocabili": 16,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 3,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "TRI",
+      "nome": "Pallanuoto Trieste",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 2,
+      "personaliConvocabili": 1,
+      "personaliListaAutomatica": 1
+    },
+    {
+      "codice": "QUI",
+      "nome": "SC Quinto",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 1,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "DEA",
+      "nome": "De Akker Bologna",
+      "ambito": "club",
+      "convocabili": 16,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 2,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "RVN",
+      "nome": "Roma Vis Nova",
+      "ambito": "club",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 1,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "OLR",
+      "nome": "Olympic Roma",
+      "ambito": "club",
+      "convocabili": 16,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 11,
+      "conAvversarioSpecifico": 1,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "CNA",
+      "nome": "Canottieri Napoli",
+      "ambito": "club",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 1,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "ORT",
+      "nome": "CC Ortigia",
+      "ambito": "club",
+      "convocabili": 19,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 8,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "TEL",
+      "nome": "Telimar Palermo",
+      "ambito": "club",
+      "convocabili": 18,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 1,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "CHI",
+      "nome": "Chiavari Nuoto",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 10,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "LAZ",
+      "nome": "Lazio Nuoto",
+      "ambito": "club",
+      "convocabili": 18,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 12,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "OLY",
+      "nome": "Olympiacos",
+      "ambito": "club",
+      "convocabili": 20,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 15,
+      "conAvversarioSpecifico": 29,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "JAD",
+      "nome": "Jadran Herceg Novi",
+      "ambito": "club",
+      "convocabili": 25,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 18,
+      "conAvversarioSpecifico": 23,
+      "personaliConvocabili": 5,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "SAB",
+      "nome": "CN Sabadell",
+      "ambito": "club",
+      "convocabili": 22,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 13,
+      "conAvversarioSpecifico": 19,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "HAN",
+      "nome": "Waspo 98 Hannover",
+      "ambito": "club",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 13,
+      "conAvversarioSpecifico": 27,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "RAD",
+      "nome": "Radnički Kragujevac",
+      "ambito": "club",
+      "convocabili": 21,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 16,
+      "conAvversarioSpecifico": 17,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "ORA",
+      "nome": "CSM Oradea",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 11,
+      "conAvversarioSpecifico": 17,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "BAR",
+      "nome": "Atlètic-Barceloneta",
+      "ambito": "club",
+      "convocabili": 19,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 19,
+      "conAvversarioSpecifico": 29,
+      "personaliConvocabili": 6,
+      "personaliListaAutomatica": 5
+    },
+    {
+      "codice": "MLA",
+      "nome": "HAVK Mladost",
+      "ambito": "club",
+      "convocabili": 22,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 8,
+      "conAvversarioSpecifico": 13,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "NOV",
+      "nome": "Novi Beograd",
+      "ambito": "club",
+      "convocabili": 15,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 19,
+      "conAvversarioSpecifico": 28,
+      "personaliConvocabili": 6,
+      "personaliListaAutomatica": 6
+    },
+    {
+      "codice": "SPL",
+      "nome": "Jadran Split",
+      "ambito": "club",
+      "convocabili": 18,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 16,
+      "conAvversarioSpecifico": 23,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 3
+    },
+    {
+      "codice": "FTC",
+      "nome": "Ferencváros",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 22,
+      "conAvversarioSpecifico": 29,
+      "personaliConvocabili": 9,
+      "personaliListaAutomatica": 7
+    },
+    {
+      "codice": "MAR",
+      "nome": "CN Marseille",
+      "ambito": "club",
+      "convocabili": 17,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 17,
+      "conAvversarioSpecifico": 25,
+      "personaliConvocabili": 4,
+      "personaliListaAutomatica": 4
+    },
+    {
+      "codice": "PAN",
+      "nome": "Panathinaikos",
+      "ambito": "club",
+      "convocabili": 26,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 5,
+      "conAvversarioSpecifico": 6,
+      "personaliConvocabili": 0,
+      "personaliListaAutomatica": 0
+    },
+    {
+      "codice": "STE",
+      "nome": "Steaua București",
+      "ambito": "club",
+      "convocabili": 19,
+      "atletiListaAutomatica": 14,
+      "soloQuestaSquadra": 16,
+      "conAvversarioSpecifico": 17,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 3
+    },
+    {
+      "codice": "PE88",
+      "nome": "Sisley Pescara 1987–88",
+      "ambito": "leggenda",
+      "convocabili": 13,
+      "atletiListaAutomatica": 13,
+      "soloQuestaSquadra": 4,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 3,
+      "personaliListaAutomatica": 3
+    },
+    {
+      "codice": "PS05",
+      "nome": "Posillipo 2004–05",
+      "ambito": "leggenda",
+      "convocabili": 13,
+      "atletiListaAutomatica": 13,
+      "soloQuestaSquadra": 5,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "PR07",
+      "nome": "Pro Recco 2006–07",
+      "ambito": "leggenda",
+      "convocabili": 13,
+      "atletiListaAutomatica": 13,
+      "soloQuestaSquadra": 4,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 2,
+      "personaliListaAutomatica": 2
+    },
+    {
+      "codice": "PB11",
+      "nome": "Partizan Belgrado 2010–11",
+      "ambito": "leggenda",
+      "convocabili": 13,
+      "atletiListaAutomatica": 13,
+      "soloQuestaSquadra": 3,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 1,
+      "personaliListaAutomatica": 1
+    },
+    {
+      "codice": "RN09",
+      "nome": "Rari Nantes Cagliari 2009–10",
+      "ambito": "leggenda",
+      "convocabili": 15,
+      "atletiListaAutomatica": 13,
+      "soloQuestaSquadra": 10,
+      "conAvversarioSpecifico": 0,
+      "personaliConvocabili": 6,
+      "personaliListaAutomatica": 6
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import { PORTIERE_FELINO as F } from './taratura.js';
 
 const avvicina=(v,meta,passo)=>v+Math.max(-passo,Math.min(passo,meta-v));
 
-// v2.04: il portiere lontano dal suo posto ci torna a stile libero. Comincia oltre «nuota» metri e, una volta disteso, continua fino ad «arriva»:
+// v2.05: il portiere lontano dal suo posto ci torna a stile libero. Comincia oltre «nuota» metri e, una volta disteso, continua fino ad «arriva»:
 // la memoria è il corpo stesso (p.oriz), così non resta niente da azzerare. Mai con la palla in mano, su un tiro o con il portiere di movimento.
 export const portiereANuoto=(p,tg,d)=>!tg.tiro&&!tg.tuffo&&!tg.palombella&&ball.holder!==p&&!setteControSei(p.team)&&(d>F.nuota||d>F.arriva&&(p.oriz||0)>0.5);
 // Vero se il movimento è stato fatto qui; falso se il portiere è lontano dai pali e torna a nuoto.

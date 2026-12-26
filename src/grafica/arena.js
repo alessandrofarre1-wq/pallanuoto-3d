@@ -75,10 +75,22 @@ function atlanteArena(pubblicoPacchetto){
     cella('bordo',0,0,()=>{
       // Lastre chiare: fuga incassata, labbro verso il sole e pietra puntinata.
       x.fillStyle='#899c9e'; x.fillRect(0,0,256,256);
-      const lastre=['#c2c2b9','#c9c7bc','#bfc1ba','#c8c8be'];
+      const lastre=['#c4c0af','#c9c6b7','#c0bfae','#c7c5b6'];
       for(let r=0;r<4;r++) for(let c=0;c<4;c++){
         const sx=c*64, sy=r*64;
         x.fillStyle=lastre[(c*3+r*r)%4]; x.fillRect(sx+1,sy+1,62,62);
+        // Spazzolatura della pietra e piccole inclusioni lungo la venatura.
+        // Continuiamo a campionare un solo colore dall’atlante anche sul telefono.
+        const striatura=x.createLinearGradient(sx,sy+64,sx+64,sy);
+        striatura.addColorStop(0,'rgba(118,109,91,.18)');
+        striatura.addColorStop(.53,'rgba(244,239,222,.07)');
+        striatura.addColorStop(1,'rgba(244,239,222,.23)');
+        x.fillStyle=striatura;x.fillRect(sx+1,sy+1,62,62);
+        for(let v=0;v<9;v++){
+          const u=(v*19+c*5+r*13)%49, h=(v*13+c*11+r*7)%57;
+          x.fillStyle=v%3?'rgba(152,140,119,.30)':'rgba(242,236,215,.54)';
+          x.fillRect(sx+u+4,sy+h+3,4+v%6,1);
+        }
         x.fillStyle='rgba(255,255,245,.38)'; x.fillRect(sx+1,sy+1,62,1); x.fillRect(sx+1,sy+1,1,62);
         x.fillStyle='rgba(48,73,78,.17)'; x.fillRect(sx+2,sy+62,61,1);
       }
@@ -569,8 +581,11 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
           vec2 distanza=abs(pos)-uVascaArena;
           float bordo=max(distanza.x,distanza.y);
           float lungo=distanza.x>distanza.y?pos.y:pos.x;
-          float fascia=1.42+0.29*sin(1.7*lungo)+0.14*sin(3.2*lungo+0.8*bordo);
-          bagnato=1.0-smoothstep(fascia-0.32,fascia+0.18,bordo);
+          // L’umido si spezza dove il pavimento asciuga, con una transizione
+          // larga rispetto alle fughe. Sulle piastrelle asciutte il riflesso si perde.
+          float fascia=1.48+0.44*sin(0.69*lungo)+0.20*sin(2.84*lungo+0.93*bordo);
+          bagnato=1.0-smoothstep(fascia-0.63,fascia+0.64,bordo);
+          bagnato*=0.83+0.17*cos(3.7*bordo-0.91*lungo);
           diffuseColor.rgb*=mix(vec3(1.0),vec3(0.65,0.73,0.75),bagnato);
         }`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -590,7 +605,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey=()=>'arena-atlante-v131';
+  m.customProgramCacheKey=()=>'arena-atlante-pietra-umida';
   m.forceSinglePass=true;
   // v1.47: i seggiolini prendono i colori dell'impianto (tre tinte per settore, come le poltrone di sempre) e i cartelloni la sua
   // tavolozza. Si ricolorano solo i vertici delle scocche e la striscia dei cartelloni: stessa mesh, nessuna chiamata in più.

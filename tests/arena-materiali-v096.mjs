@@ -76,7 +76,9 @@ const esponente=shader.fragmentShader.indexOf('material.specularShininess=vFinit
 const intensita=shader.fragmentShader.indexOf('material.specularColor*=vFinitura.y;');
 const luci=shader.fragmentShader.indexOf('#include <lights_fragment_begin>');
 assert.ok(inizializza>=0&&inizializza<esponente&&esponente<intensita&&intensita<luci,'finiture applicate dopo l’inizializzazione e prima delle luci');
-assert.equal(m.customProgramCacheKey(),'arena-atlante-v131','la fascia bagnata usa lo shader dell’arena aggiornata');
+assert.equal(m.customProgramCacheKey(),'arena-atlante-pietra-umida','la variante di pietra umida ha una propria chiave shader');
+assert.match(shader.fragmentShader,/bagnato=1\.0-smoothstep\(fascia[^;]+bordo\);/, 'la fascia di transizione segue la distanza dal bordo');
+assert.match(shader.fragmentShader,/material\.specularShininess\+=bagnato\*/, 'la superficie bagnata concentra il riflesso');
 assert.deepEqual(shader.uniforms.uVascaArena.value.toArray(),[15,12.5],'la fascia bagnata parte dal limite fisico della vasca');
 
 const nuovaScena=new THREE.Scene(),conPacchetto=creaArena(nuovaScena,15,12.5,{pubblicoPacchetto:true});

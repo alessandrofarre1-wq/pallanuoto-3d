@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -177,7 +177,8 @@
     "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs",
     "telecronaca-dati": "node tests/telecronaca-dati-v101.mjs",
     "telecronaca-core": "node tests/telecronaca-core-v101.mjs",
-    "telecronaca-audio": "node tests/telecronaca-audio-v101.mjs",
+    "telecronaca-composizioni-browser": "node tests/telecronaca-composizioni-audio-v203.mjs && node tests/telecronaca-mix-v203.mjs && node tests/telecronaca-chiusure-v203.mjs",
+    "telecronaca-audio": "node tests/telecronaca-audio-v101.mjs && node tests/telecronaca-composizioni-v203.mjs && node tests/telecronaca-storico-v203.mjs && node tests/telecronaca-nomi-v203.mjs",
     "telecronaca-integrazione": "node tests/telecronaca-integrazione-v101.mjs",
     "telecronaca-catalogo": "node strumenti/prepara-telecronaca.mjs --check",
     "telecronaca-adapter": "node tests/telecronaca-adapter-v101.mjs",
@@ -192,7 +193,7 @@
     "telecronaca-demo": "node strumenti/prepara-demo-telecronaca.mjs --check",
     "telecronaca-voci": "node tests/telecronaca-voci-v121.mjs",
     "portiere-felino": "node tests/portiere-felino-v160.mjs",
-    "portiere-nuota": "node tests/portiere-nuota-v204.mjs",
+    "portiere-nuota": "node tests/portiere-nuota-v205.mjs",
     "portiere-riflessi": "node tests/portiere-riflessi-v163.mjs",
     "schemi-tappe": "node tests/schemi-tappe-v165.mjs",
     "difesa-posizione": "node tests/difesa-posizione-v161.mjs",

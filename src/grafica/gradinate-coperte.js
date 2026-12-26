@@ -17,6 +17,23 @@ function campione(x,[a,b,w,h],chiaro,scuro){
     x.fillRect(a+grana(k+91)*w,b+grana(k+62)*h,1+grana(k)*3,1);
   }
 }
+function rilievoGradone(x,[a,b,w,h],pedata){
+  // In entrambe le UV il bordo alto dell’immagine è l’angolo incassato.
+  // La pedata si scurisce davanti all’alzata successiva, l’alzata sotto il naso.
+  const ombra=x.createLinearGradient(0,b,0,b+h);
+  ombra.addColorStop(0,pedata?'rgba(54,48,41,.37)':'rgba(55,51,48,.43)');
+  ombra.addColorStop(pedata?.38:.23,'rgba(77,68,58,.10)');
+  ombra.addColorStop(.74,'rgba(80,71,63,0)');
+  ombra.addColorStop(1,pedata?'rgba(255,244,218,.36)':'rgba(91,80,68,.10)');
+  x.fillStyle=ombra;x.fillRect(a,b,w,h);
+  // Ogni lastra prefabbricata occupa 2,4 metri sulla gradinata intera.
+  for(let i=1;i<20;i++){
+    const sx=a+w*i/20;
+    x.fillStyle='rgba(78,70,61,.38)';x.fillRect(sx,b,2,h);
+    x.fillStyle='rgba(255,246,225,.35)';x.fillRect(sx+2,b,1,h);
+  }
+  if(pedata){x.fillStyle='rgba(250,238,215,.53)';x.fillRect(a,b+h-2,w,2);}
+}
 function postiColorati(x,[a,b,w,h],chiaro,scuro,interaFila=false){
   // Scocche separate da 53 cm. La parte vuota sopra le spalle conserva
   // la trasparenza, anche quando si guarda verso il gradone retrostante.
@@ -37,6 +54,8 @@ export function dipingiGradinateCoperte(x,impianto){
   const torino=impianto==='monumentale';
   campione(x,PIETRA,torino?'#ddd7c9':'#d7c3a2',torino?'#c9c4b8':'#c9b392');
   for(const zona of [FRONTE,FORI,FORI_SFALSATI]) campione(x,zona,torino?'#b8b2a7':'#bba583',torino?'#cec9bf':'#c8b392');
+  rilievoGradone(x,PIETRA,true);
+  for(const zona of [FRONTE,FORI,FORI_SFALSATI]) rilievoGradone(x,zona,false);
   // Piccole bocche rettangolari scure forate nelle alzate, discontinue
   // e sfalsate fra le file come sulle due tribune fotografate.
   for(const [zona,offset] of [[FORI,.18],[FORI_SFALSATI,.68]]){

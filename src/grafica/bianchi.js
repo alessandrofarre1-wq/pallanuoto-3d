@@ -81,11 +81,17 @@ function dipingiOblo(x){
     const px=a+(X1-cx)*scalaX, py=b+(H-QUOTA_OBLO)*scalaY;
     x.save();x.translate(px,py);x.scale(scalaX,scalaY);
     const disco=(r,colore)=>{x.beginPath();x.arc(0,0,r,0,Math.PI*2);x.fillStyle=colore;x.fill();};
-    disco(RAGGIO_OBLO+.11,'#8e9282');
+    const strombatura=x.createLinearGradient(-1.3,-1.7,1.3,1.7);
+    strombatura.addColorStop(0,'#73776d');strombatura.addColorStop(.42,'#868c81');
+    strombatura.addColorStop(.72,'#b4b6a6');strombatura.addColorStop(1,'#e1ddc2');
+    disco(RAGGIO_OBLO+.16,strombatura);
     const cielo=x.createLinearGradient(0,-RAGGIO_OBLO,0,RAGGIO_OBLO);
     cielo.addColorStop(0,'#f5f8ee');cielo.addColorStop(.47,'#e4f2f4');cielo.addColorStop(1,'#c7e0e0');
     disco(RAGGIO_OBLO,cielo);
     x.beginPath();x.arc(0,0,RAGGIO_OBLO,0,2*Math.PI);x.clip();
+    const ombra=x.createRadialGradient(.08,.13,1.42,.08,.13,2.01);
+    ombra.addColorStop(0,'rgba(66,78,76,0)');ombra.addColorStop(1,'rgba(65,75,72,.54)');
+    disco(RAGGIO_OBLO,ombra);
     for(const q of [-1,0,1])tratto(x,q*.90,-2,q*.90,2,'#acbabb',.032);
     for(const q of [-.65,.52])tratto(x,-2,q,2,q,'#b3c2c0',.032);
     x.restore();

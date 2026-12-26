@@ -22,7 +22,38 @@ const PIETRA=0xe0dace, ACCIAIO=0x9caab0;
 const distanza=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 
 function pannello(c,a,b,d,e,colore,cella='pietra'){
-  c.muro(quad(a,b,d,e),cella,colore,2,2,distanza(a,b),distanza(b,d));
+  return c.muro(quad(a,b,d,e),cella,colore,2,2,distanza(a,b),distanza(b,d));
+}
+// Il piano è campionato in metri lungo e attraverso le tavole. Lo stesso rettangolo
+// dell’atlante serve anche alla fascia verticale, senza stirarla su tutta la banchina.
+function pontile(c,x,z,w,d){
+  const g=new THREE.BoxGeometry(w,.44,d), pos=g.attributes.position, norm=g.attributes.normal, uv=g.attributes.uv;
+  for(let i=0;i<pos.count;i++){
+    const px=pos.getX(i), pz=pos.getZ(i);
+    const sx=w>d?px:pz, di=w>d?pz:px;
+    const u=Math.abs(norm.getY(i))>.5?sx:Math.abs(norm.getX(i))>.5?pz:px;
+    const v=Math.abs(norm.getY(i))>.5?di:pos.getY(i);
+    uv.setXY(i,u/3.2,v/1.6);
+  }
+  // Il legno posa sul calpestio a .30 m. Risolve la coincidenza fra le due facce.
+  g.translate(x,.093,z);c.muro(g,'legno',0xcabb9d,1,1);
+}
+function tavolePontile(x,w){
+  const assi=['#bba786','#c7b397','#b5a58b','#c4b8a0','#b6a48a','#c8b79c','#bdac90','#c0b49f'];
+  x.fillStyle='#756f62';x.fillRect(0,0,w,w);
+  const h=w/assi.length;
+  for(let i=0;i<assi.length;i++){
+    const sy=i*h, testa=w*rumore(i+4);
+    x.fillStyle=assi[i];x.fillRect(0,sy+1,w,h-1);
+    x.fillStyle='rgba(248,233,200,.55)';x.fillRect(0,sy+1,w,1);
+    for(let n=0;n<6;n++){
+      const u=w*rumore(i*11+n+19),v=sy+3+rumore(i*17+n+33)*(h-6);
+      x.strokeStyle=n%2?'rgba(105,88,68,.24)':'rgba(248,232,206,.4)';
+      x.lineWidth=.85;x.beginPath();x.moveTo(u-20,v);x.quadraticCurveTo(u,v-1.6,u+24,v);x.stroke();
+    }
+    x.fillStyle='rgba(80,77,65,.58)';x.fillRect(testa,sy+1,1,h-1);
+    for(const dy of [4,h-3])x.fillRect(testa+3,sy+dy,1.3,1.3);
+  }
 }
 function solido(c,x,y,z,w,h,d,colore,cella='pietra'){
   scatola(c,w,h,d,x,y,z,cella,colore,2);
@@ -104,7 +135,15 @@ function dipingiVetriForo(x){
   // L'intonaco e il fregio usano lo stesso ramo di illuminazione, così il
   // bordo della pittura si perde nella parete senza diventare una targa.
   x.fillStyle=BASE_FREGIO; x.fillRect(1300,201,216,140);
-  x.fillStyle='#eee8db'; x.fillRect(1535,201,220,140);
+  x.fillStyle='#e6dfcf'; x.fillRect(1535,201,220,140);
+  // Travertino della torre e degli spalti. Vene sottili sulla medesima pietra dei
+  // frontalini, con pori allungati visibili solo quando la camera si avvicina.
+  const [sx,sy,sw,sh]=TRAVERTINO_FORO;
+  for(let i=0;i<175;i++){
+    const u=sx+sw*rumore(i+15),v=sy+sh*rumore(i+19);
+    x.fillStyle=i%3?'rgba(142,126,107,.21)':'rgba(255,249,225,.75)';
+    x.fillRect(u,v,1+rumore(i+44)*6,1);
+  }
   for(const {zona:[a,b,w,h]} of Object.values(FIGURE_FORO)){
     x.fillStyle=BASE_FREGIO;x.fillRect(a-3,b-3,w+6,h+6);
   }
@@ -122,7 +161,16 @@ function dipingiVetriForo(x){
     x.fillStyle='rgba(255,255,255,.15)';
     x.beginPath();x.moveTo(a+i*134,b);x.lineTo(a+i*134+36,b);x.lineTo(a+i*134-50,b+h);x.lineTo(a+i*134-70,b+h);x.fill();
   }
-  for(let i=0;i<=7;i++){x.fillStyle='#637676';x.fillRect(a+i*w/7-2.6,b,5.2,h);}
+  // Spallette in ombra e luce radente del traverso. Sono dentro il vano già mappato.
+  const sguincio=x.createLinearGradient(0,b,0,b+h*.23);
+  sguincio.addColorStop(0,'rgba(49,56,59,.53)');sguincio.addColorStop(1,'rgba(62,74,79,0)');
+  x.fillStyle=sguincio;x.fillRect(a,b,w,h*.23);
+  for(let i=0;i<=7;i++){
+    const xf=a+i*w/7;
+    x.fillStyle='rgba(59,73,78,.17)';x.fillRect(xf+2,b,7,h);
+    x.fillStyle='#d2d3bf';x.fillRect(xf-4,b,2,h);
+    x.fillStyle='#586866';x.fillRect(xf-2,b,5,h);
+  }
   for(let i=0;i<=4;i++){x.fillStyle='#708484';x.fillRect(a,b+i*h/4-1.6,w,3.2);}
   x.restore();
   // La finestratura raccolta sotto il fregio di fronte ai tuffi ha tre
@@ -174,7 +222,7 @@ function soffittoForo(c){
   }
 }
 function torreForo(c){
-  const centrale=-18.25, base=.39, altezza=10.4, pietra=0xfff9ed;
+  const centrale=-18.25, base=.315, altezza=10.4, pietra=0xfff9ed;
   for(const z of [-1.57,1.57]){
     // Montanti a sezione piena: il basamento si allarga verso il bordo e
     // il pannello posteriore resta aperto, come nella foto frontale della torre.
@@ -215,8 +263,40 @@ function torreForo(c){
     }
   }
 }
+const SALA_FORO={X:25,ZN:-25.3,ZS:17.5,H:12.92};
+function ombreForo(materiale){
+  const configuraDintorni=materiale.onBeforeCompile;
+  const chiaveDintorni=materiale.customProgramCacheKey();
+  materiale.customProgramCacheKey=()=>chiaveDintorni+'-luce-architettonica';
+  const {X,ZN,ZS,H}=SALA_FORO;
+  materiale.onBeforeCompile=shader=>{
+    configuraDintorni(shader);
+    // Le parti dipinte sono senza luci dinamiche. Usiamo le stesse coordinate
+    // sul fregio e sul suo muro: la luce del vano attraversa il disegno senza stacchi.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if(vTipo == 0 || vTipo == 1){
+        vec2 pareti = vec2(${X.toFixed(2)} - abs(vDintorni.x),
+          min(vDintorni.z - (${ZN}), ${ZS} - vDintorni.z));
+        float muro = 1.0 - smoothstep(0.35, 2.8, min(pareti.x, pareti.y));
+        float angolo = 1.0 - smoothstep(0.0, 4.2, max(pareti.x, pareti.y));
+        float sottoCornice = smoothstep(${H}-2.6, ${H}-0.06, vDintorni.y);
+        float piede = 1.0 - smoothstep(0.30, 2.2, vDintorni.y);
+        float ombra = muro * (0.25*sottoCornice + 0.19*piede) + 0.20*angolo;
+        if(vDintorni.y < 0.36){
+          // I montanti della torre e quelli delle grandi finestre si appoggiano
+          // al pavimento. La penombra si dissolve entro il primo metro e mezzo.
+          vec2 torre = abs(vec2(vDintorni.x+19.0, abs(vDintorni.z)-1.78)) - vec2(.93,.26);
+          ombra += 0.46*(1.0-smoothstep(0.0,1.35,length(max(torre,0.0))));
+          float pilastro = abs(mod(vDintorni.x+4.11,8.22)-4.11);
+          ombra += 0.18*(1.0-smoothstep(0.0,1.5,pilastro))*(1.0-smoothstep(.35,2.4,pareti.y));
+        }
+        outgoingLight *= vec3(1.0) - clamp(ombra,0.0,0.58)*vec3(1.0,.95,.83);
+      }
+      #include <opaque_fragment>`);
+  };
+}
 function foro(c){
-  const X=25, ZN=-25.3, ZS=17.5, H=12.92;
+  const {X,ZN,ZS,H}=SALA_FORO;
   // Il bordo dell’arena copre già la fascia sud; i tratti aggiuntivi di
   // pavimento servono alle spalle delle gradinate e dietro la testata.
   pavimento(c,c.PX,c.PZ,[X,ZN,c.PZ+7.3],'pietra',0xd1cdc3,3);
@@ -326,10 +406,10 @@ function sella(c,extra){
     lastraMare(extra,s*x,s*R,-z,z,-.035);
   }
   // Un pontile sottile per arbitro e tavolo. I piccoli spalti laterali poggiano sui cassoni.
-  solido(c,0,.08,-z-2.0,45,.44,3.8,0xb7a586,'legno');
-  solido(c,0,.08,z+2,45,.44,3.8,0xb7a586,'legno');
+  pontile(c,0,-z-2.0,45,3.8);
+  pontile(c,0,z+2,45,3.8);
   for(const s of [-1,1]){
-    solido(c,s*19.4,.08,0,6.8,.44,26.8,0xb7a586,'legno');
+    pontile(c,s*19.4,0,6.8,26.8);
     for(let i=-16;i<=16;i+=4) solido(c,i,-.15,s*(z+3.83),2.75,.46,.74,0x3c5965);
   }
   for(const [x,z] of [[-32,-37],[39,-27]]) barca(c,x,z,1.30);
@@ -349,14 +429,22 @@ function rivaPoetto(c,extra){
   const riva=[[-25,-114],[-12,-110],[2,-107],[16,-104],[32,-98],[46,-90],
     [60,-79],[68,-66],[75,-51],[81,-35],[91,-16],[104,7],[119,25]];
   const chiaro=new THREE.Color(0x56c2bb), profondo=new THREE.Color(0x24779c);
+  const sabbiaBagnata=new THREE.Color(0xac9474), sabbiaUmida=new THREE.Color(0xd0bda0), sabbiaAsciutta=new THREE.Color(0xe9dcc4);
+  function arenile(a,b,d,e,riva,margine){
+    const faccia=pannello(c,a,b,d,e,0xffffff), pos=faccia.attributes.position, colori=faccia.attributes.color;
+    for(let i=0;i<pos.count;i++){
+      const tinta=pos.getY(i)<(a[1]+d[1])/2?riva:margine;
+      colori.setXYZ(i,tinta.r,tinta.g,tinta.b);
+    }
+  }
   for(let i=1;i<riva.length;i++){
     const [xa,za]=riva[i-1],[xb,zb]=riva[i], d=Math.hypot(xb-xa,zb-za);
     const dx=-(zb-za)/d, dz=(xb-xa)/d;
     // Tre larghezze convergono al piede del capo e crescono verso la spiaggia a destra.
     const punto=(j,x,z,m,y)=>[x+dx*m*Math.min(1,j/6),y,z+dz*m*Math.min(1,j/6)];
     const a=[xa,-.08,za],b=[xb,-.08,zb],as=punto(i-1,xa,za,-1.7,.1),bs=punto(i,xb,zb,-1.7,.1);
-    pannello(c,a,b,bs,as,0xc0ad8e);
-    pannello(c,as,bs,[xb+2,1.0,-117],[xa+2,1.0,-117],0xe9dcc4);
+    arenile(a,b,bs,as,sabbiaBagnata,sabbiaUmida);
+    arenile(as,bs,[xb+2,1.0,-117],[xa+2,1.0,-117],sabbiaUmida,sabbiaAsciutta);
     const fondale=quad(a,b,punto(i,xb,zb,11,-.023),punto(i-1,xa,za,11,-.023));
     const pos=fondale.attributes.position, colori=[];
     for(let k=0;k<pos.count;k++){
@@ -501,11 +589,12 @@ export function creaPiscinaItaliana(scene,id,PX,PZ,tempo){
     campoLibero:['foro-italico','bianchi','monumentale','scandone'].includes(id),
     vicino:atlanteVicino(CELLE,{
       pietra:intonaco('#edebe6',13),ceramica:piastrelle('#efece4','#c0bbb2',32,25),
-      metallo:lamiera('#eff0ee','#d7ddda'),legno:lamiera('#efe4cf','#d5c6ac'),
+      metallo:lamiera('#eff0ee','#d7ddda'),legno:tavolePontile,
     }),nome:'Impianto — '+nomeImpianto(id),
   });
   if(id==='sella') impianto.userData.panoramaPronto=caricaPoetto(impianto.material.map,SFONDO);
   if(id==='foro-italico'){
+    ombreForo(impianto.material);
     const mappa=impianto.material.map;
     impianto.userData.panoramaPronto=caricaFregioForo(mappa,FACCIATA).then(caricata=>{
       if(caricata) estraiFigureForo(mappa);

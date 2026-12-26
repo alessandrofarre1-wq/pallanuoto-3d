@@ -16,7 +16,7 @@ export function misuraComandiDiretta(){
     fascia.rigaSchemi=riga?.width?riga:null;
     fascia.testata=testata.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.top>=0&&r.bottom<innerHeight*.32);
     // v1.59: dove comincia la riga degli schemi anche quando è nascosta. La TV ferma la conosce in anticipo e non si sposta quando compare.
-    // v2.04: gli schemi sono nella riga in basso e CAMBI in quella sopra; la TV tiene libera la più alta delle due, come prima.
+    // v2.05: gli schemi sono nella riga in basso e CAMBI in quella sopra; la TV tiene libera la più alta delle due, come prima.
     const tablet=document.body.classList.contains('touch-tablet');
     const sotto=Math.max(...[scelte,cambi].map(e=>e?parseFloat(getComputedStyle(e).bottom):NaN).filter(Number.isFinite));
     fascia.fondoTV=innerHeight-(Number.isFinite(sotto)?sotto:60)-(tablet?52:44);

@@ -1,3 +1,4 @@
+import { emettiSegnale } from './telecronaca/segnali.js';
 // Regia del replay: osserva il gol, senza cambiare tiri, probabilità o cronometri.
 import { ball, game, teams } from './stato.js';
 import { firmaDelGol, rilascioDelMarcatore } from './replay-firme.js';
@@ -99,7 +100,10 @@ export function osservaReplay(){
 }
 
 export function interrompiReplay(){ if(sessione) sessione.consumato=true; salto=false; }
-export function richiediSaltoReplay(){ const s=statoReplay(); if(s&&(s.fase==='replay'||s.esultanza)) salto=true; }
+export function richiediSaltoReplay(){
+  const s=statoReplay();
+  if(!salto&&s&&(s.fase==='replay'||s.esultanza)){salto=true;emettiSegnale('user_replay_skip');}
+}
 export function impostaDurataReplay(azione,panchina){
   if(sessione&&!sessione.consumato){ sessione.azione=azione; sessione.panchina=panchina; }
 }

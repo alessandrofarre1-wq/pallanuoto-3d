@@ -122,8 +122,10 @@ export function preferFreshTopics(candidates, history, now, config) {
   const cooldown = topicCooldownFor(config, candidates[0]?.phrase.speaker);
   if (!cooldown || !candidates.length) return candidates;
   const lastUse = new Map();
-  for (const item of history) if (item.topic && Number.isFinite(item.time)) {
-    lastUse.set(item.topic, Math.max(lastUse.get(item.topic) ?? -Infinity, item.time));
+  for (const call of history) {
+    for (const item of call.parts ?? [call]) if (item.topic && Number.isFinite(item.time)) {
+      lastUse.set(item.topic, Math.max(lastUse.get(item.topic) ?? -Infinity, item.time));
+    }
   }
   const ranked = candidates.map(candidate => {
     const topic = topicForPhrase(candidate.phrase);

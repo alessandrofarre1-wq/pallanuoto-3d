@@ -1,9 +1,12 @@
 // Audio della telecronaca: soltanto frasi intere già prodotte e asset locali.
 // La factory non apre contesti, non scarica file e non installa listener o timer.
+import { PRECEDENZA, fineRegistrazione } from './chiusura.js';
+import { COMPOSITION_GAP_MS } from './regia.js';
 import { createCommentaryAudioStore, MAX_PERSISTENT_AUDIO_BYTES } from './audio-store.js';
 const MAX_DECODED_BYTES=24*1024*1024;
 const MAX_ENCODED_BYTES=12*1024*1024;
-const keyOf=u=>JSON.stringify([u?.speaker,u?.text]);
+// Due letture recitate della stessa parola devono puntare a registrazioni distinte.
+const keyOf=u=>JSON.stringify(u?.audioId ? [u.speaker,u.text,u.audioId] : [u?.speaker,u?.text]);
 const audioError=(reason,name='Error')=>Object.assign(new Error(reason),{name});
 const level=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(1,Number(v))):0.8;
 
@@ -18,7 +21,7 @@ function localAsset(path,baseURL){
 }
 
 /**
- * utterance: {text, speaker}; ricerca esatta, senza concatenazioni o fallback TTS.
+ * Ogni parte è una registrazione esatta del manifest nella voce richiesta.
  * duck(active) attenua soltanto gli effetti decorativi. Non deve cambiare la voce.
  * prepare({signal}?) è l'unico percorso di rete; l'UI lo chiama dopo
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
@@ -40,7 +43,7 @@ export function createCommentaryAudio({
   const encodedBudget=Math.min(MAX_ENCODED_BYTES,Number.isFinite(maxEncodedBytes)?Math.max(0,maxEncodedBytes):MAX_ENCODED_BYTES);
   const timeout=Number.isFinite(prepareTimeoutMs)?Math.max(1,prepareTimeoutMs):45000;
   const counts={downloads:0,cacheHits:0,played:0,stopped:0,errors:0,skipped:0,decodes:0,evictions:0,
-    encodedEvictions:0,localReads:0,persistentErrors:0};
+    encodedEvictions:0,localReads:0,persistentErrors:0,fullBoundaryEnds:0,silenceBoundaryEnds:0,urgentFades:0};
   let gainLevel=level(volume),decodedBytes=0,prepared=false,disposed=false;
   let encodedBytes=0,largestEncodedBytes=0,decodeInputBytes=0,reservedDecodedBytes=0;
   let peakDecodedBytes=0,peakReservedDecodedBytes=0,peakEncodedBytes=0,cacheEpoch=0;
@@ -77,10 +80,9 @@ export function createCommentaryAudio({
   }
   function reserveDecoded(size){
     if(!Number.isFinite(size)||size<=0||size>budget)return false;
-    const activeKey=active?keyOf(active.clip):null;
     for(const [key,buffer] of cache){
       if(decodedBytes+size<=budget)break;
-      if(key===activeKey)continue;
+      if(active?.keys.includes(key))continue;
       cache.delete(key);decodedBytes-=buffer.length*buffer.numberOfChannels*4;counts.evictions++;
     }
     return decodedBytes+size<=budget;
@@ -251,7 +253,7 @@ export function createCommentaryAudio({
     }finally{processingQueue=false;}
   }
   let warmOrder=0;
-  function warm(utterance){
+  function warmOne(utterance){
     const key=keyOf(utterance);
     if(disposed||!rotatingCache||!available(key)||failures.has(key))return Promise.resolve(false);
     if(cache.has(key)){touch(key);return Promise.resolve(true);}
@@ -266,7 +268,19 @@ export function createCommentaryAudio({
     queueMicrotask(processWarmQueue);
     return promise;
   }
+  // Anche con IndexedDB freddo tutti i componenti passano per la stessa
+  // coda seriale e per gli stessi limiti RAM delle chiamate singole.
+  function warm(utterance){
+    const first=utterance?.parts?.[0];
+    return warmOne(first?{...first,priority:utterance.priority}:utterance);
+  }
   function canPlay(utterance){
+    if(!utterance?.parts) return canPlayOne(utterance);
+    if(utterance.parts.length!==2||utterance.parts.some(part=>part.speaker!==utterance.speaker))return 'invalid-composition';
+    const tail=canPlayOne(utterance.parts[1]);
+    return tail===true||tail==='clip-not-ready'?canPlayOne(utterance.parts[0]):tail;
+  }
+  function canPlayOne(utterance){
     if(disposed) return 'disposed';
     if(gainLevel===0) return 'muted';
     const key=keyOf(utterance);
@@ -277,19 +291,28 @@ export function createCommentaryAudio({
     if(!cache.has(key)) return failures.get(key)||(rotatingCache&&available(key)?'clip-not-ready':'not-ready');
     return true;
   }
+  function releaseSource(record,stopSource){
+    if(record.source){
+      record.source.onended=null;
+      if(stopSource) try{ record.source.stop(); }catch(e){ /* già terminata o avvio fallito */ }
+      try{ record.source.disconnect(); }catch(e){ /* ripulita comunque */ }
+      try{ record.source.buffer=null; }catch(e){ /* alcune implementazioni conservano il buffer fino al rilascio del nodo */ }
+      record.source=null;
+      record.envelope?.disconnect(); record.envelope=null;
+    }
+  }
   function finish(record,reason,error){
     if(!record||record.closed) return;
     record.closed=true;
     if(active===record) active=null;
-    if(record.source){
-      record.source.onended=null;
-      if(reason!=='ended') try{ record.source.stop(); }catch(e){ /* già terminata o avvio fallito */ }
-      try{ record.source.disconnect(); }catch(e){ /* ripulita comunque */ }
-      try{ record.source.buffer=null; }catch(e){ /* alcune implementazioni conservano il buffer fino al rilascio del nodo */ }
-    }
+    clearTimeout(record.timer);
+    releaseSource(record,reason!=='ended');
     if(record.ducked){ record.ducked=false; try{ duck(false); }catch(e){ debug('duck-error',{active:false}); } }
     if(error){ counts.errors++; debug('play-error',{clipId:record.clip.id,reason:error.message}); callback(record.onError,error); }
     else if(record.started){
+      if(reason==='cesura' || reason==='ended' && record.endingMode==='intera')counts.fullBoundaryEnds++;
+      if(reason==='ended' && record.endingMode==='pausa')counts.silenceBoundaryEnds++;
+      if(reason==='ended' && record.endingMode==='sfumata')counts.urgentFades++;
       if(reason!=='ended') counts.stopped++;
       debug('play-end',{clipId:record.clip.id,reason}); callback(record.onEnd,{reason,clipId:record.clip.id});
     }
@@ -298,14 +321,62 @@ export function createCommentaryAudio({
     playGeneration++;
     finish(active,reason);
   }
-  function play(utterance,{onEnd,onError}={}){
+  function play(utterance,{onEnd,onError,onPart,allowPart}={}){
     const allowed=canPlay(utterance);
     if(allowed!==true){ counts.skipped++; debug('play-skipped',{reason:allowed}); callback(onError,audioError(allowed)); return {stop(){}}; }
-    const generation=++playGeneration,ctx=context(),clip=clips.get(keyOf(utterance));
+    const generation=++playGeneration,ctx=context();
+    const keys=(utterance.parts??[utterance]).map(keyOf);
     finish(active,'replaced');
     // Un callback può avviare una nuova richiesta: vince l'ultima chiamata.
     if(generation!==playGeneration){ callback(onError,audioError('superseded')); return {stop(){}}; }
-    const record={clip,onEnd,onError,source:null,started:false,closed:false,ducked:false};
+    const record={clip:clips.get(keys[0]),keys,onEnd,onError,source:null,timer:null,started:false,closed:false,ducked:false,
+      envelope:null,partAt:0,closing:null,stopAt:Infinity};
+    function finishAtBoundary(precedenza='fine'){
+      if(record.closed||record.closing&&PRECEDENZA[record.closing]>=PRECEDENZA[precedenza])return;
+      record.closing=precedenza;
+      if(!record.source){finish(record,'cesura');return;}
+      const time=ctx.currentTime,buffer=record.source.buffer;
+      const {modo,posizione}=fineRegistrazione(buffer,Math.max(0,time-record.partAt),precedenza);
+      const stopAt=record.partAt+posizione;
+      if(stopAt>=record.stopAt)return;
+      record.stopAt=stopAt;record.endingMode=modo;
+      debug('finish-planned',{clipId:record.clip.id,mode:modo,positionMs:Math.round(posizione*1000),
+        delayMs:Math.max(0,Math.round((stopAt-time)*1000))});
+      if(modo==='intera')return;
+      const gain=record.envelope.gain;
+      const from=Math.max(time,stopAt-(modo==='sfumata'?.035:.008));
+      gain.cancelScheduledValues(time);
+      gain.setValueAtTime(1,from);gain.linearRampToValueAtTime(0,Math.max(from,stopAt));
+      record.source.stop(stopAt);
+    }
+    function startPart(index){
+      if(record.closed)return;
+      const key=keys[index],clip=clips.get(key);
+      try{
+        if(ctx.state!=='running')throw audioError('context-not-running');
+        if(index>0&&(allowPart?.(index)===false||!cache.has(key))){
+          finish(record,'tail-skipped');return;
+        }
+        const buffer=cache.get(key);
+        if(!buffer)throw audioError('clip-not-ready');
+        record.clip=clip;
+        const source=ctx.createBufferSource();
+        record.source=source;
+        source.buffer=buffer;touch(key);
+        record.envelope=ctx.createGain();
+        source.connect(record.envelope);record.envelope.connect(voiceGain);
+        source.onended=()=>{
+          if(record.closed||record.source!==source)return;
+          if(record.closing||index+1===keys.length){finish(record,'ended');return;}
+          releaseSource(record,false);
+          record.timer=setTimeout(()=>startPart(index+1),COMPOSITION_GAP_MS);
+        };
+        record.partAt=ctx.currentTime;source.start();
+        record.started=true;counts.played++;counts.cacheHits++;
+        if(index>0)callback(onPart,index);
+        debug('play-start',{clipId:clip.id,speaker:clip.speaker});
+      }catch(error){finish(record,'error',error);}
+    }
     try{
       if(!ctx||ctx.state!=='running') throw audioError('context-not-running');
       if(gainContext!==ctx){
@@ -313,15 +384,16 @@ export function createCommentaryAudio({
         voiceGain=ctx.createGain(); gainContext=ctx;
         voiceGain.gain.value=gainLevel; voiceGain.connect(ctx.destination);
       }
-      record.source=ctx.createBufferSource(); record.source.buffer=cache.get(keyOf(utterance));touch(keyOf(utterance));
-      record.source.connect(voiceGain); record.source.onended=()=>finish(record,'ended');
       active=record;
       record.ducked=true; duck(true);
-      record.started=true;
-      try{ record.source.start(); }catch(e){ record.started=false; throw e; }
-      counts.played++; counts.cacheHits++; debug('play-start',{clipId:clip.id,speaker:clip.speaker});
+      startPart(0);
+      // Il secondo decode corre durante la prima frase. Un archivio freddo
+      // non ritarda l'annuncio del gol, né interrompe un tiro per attendere I/O.
+      if(!record.closed&&keys.length>1&&!cache.has(keys[1])){
+        void warmOne({...utterance.parts[1],priority:utterance.priority});
+      }
     }catch(e){ finish(record,'error',e); }
-    return {stop:()=>finish(record,'stopped')};
+    return {stop:()=>finish(record,'stopped'),finishAtBoundary};
   }
   function setVolume(value){
     gainLevel=level(value);
@@ -460,8 +532,12 @@ export function createCommentaryAudio({
   // Lettura pura: serve alla regia per non iniziare una frase che il replay
   // interromperebbe. Il manifest misura già anche le clip ancora compresse.
   function durationMs(utterance){
+    if(utterance?.parts){
+      const durations=utterance.parts.map(durationMs);
+      return durations.every(Number.isFinite)?durations.reduce((sum,value)=>sum+value,0)+COMPOSITION_GAP_MS*(durations.length-1):null;
+    }
     const key=keyOf(utterance),seconds=cache.get(key)?.duration??clips.get(key)?.duration;
     return Number.isFinite(seconds)&&seconds>0?seconds*1000:null;
   }
-  return {canPlay,play,prepare,warm,setVolume,stop,dispose,getMetrics,durationMs};
+  return {supportsCompositions:true,canPlay,play,prepare,warm,setVolume,stop,dispose,getMetrics,durationMs};
 }

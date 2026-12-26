@@ -1,0 +1,341 @@
+{
+  "misura": "Chromium con WebGL software e touch emulato. Geometria e chiamate di un singolo fotogramma, senza stima degli FPS reali. Nelle quattordici viste dell’impianto il contatore dopo il secondo render identico è diviso per due.",
+  "impianti": {
+    "prima": {
+      "foro-italico-architettura": {
+        "chiamate": 44,
+        "triangoli": 129397,
+        "texture": 52
+      },
+      "foro-italico-tv": {
+        "chiamate": 57,
+        "triangoli": 146264,
+        "texture": 70
+      },
+      "bianchi-architettura": {
+        "chiamate": 46,
+        "triangoli": 119908,
+        "texture": 70
+      },
+      "bianchi-tv": {
+        "chiamate": 57,
+        "triangoli": 146246,
+        "texture": 70
+      },
+      "monumentale-architettura": {
+        "chiamate": 41,
+        "triangoli": 135685,
+        "texture": 70
+      },
+      "monumentale-tv": {
+        "chiamate": 56,
+        "triangoli": 146034,
+        "texture": 70
+      },
+      "scandone-architettura": {
+        "chiamate": 47,
+        "triangoli": 136131,
+        "texture": 74
+      },
+      "scandone-tv": {
+        "chiamate": 56,
+        "triangoli": 145828,
+        "texture": 74
+      },
+      "stadio-roma-architettura": {
+        "chiamate": 52,
+        "triangoli": 143230,
+        "texture": 74
+      },
+      "stadio-roma-tv": {
+        "chiamate": 54,
+        "triangoli": 146284,
+        "texture": 74
+      },
+      "sella-architettura": {
+        "chiamate": 24,
+        "triangoli": 49262,
+        "texture": 74
+      },
+      "sella-tv": {
+        "chiamate": 55,
+        "triangoli": 145878,
+        "texture": 74
+      },
+      "su-siccu-architettura": {
+        "chiamate": 43,
+        "triangoli": 135945,
+        "texture": 74
+      },
+      "su-siccu-tv": {
+        "chiamate": 54,
+        "triangoli": 146306,
+        "texture": 74
+      }
+    },
+    "dopo": {
+      "foro-italico-architettura": {
+        "chiamate": 44,
+        "triangoli": 129397,
+        "texture": 52
+      },
+      "foro-italico-tv": {
+        "chiamate": 57,
+        "triangoli": 146264,
+        "texture": 70
+      },
+      "bianchi-architettura": {
+        "chiamate": 46,
+        "triangoli": 119908,
+        "texture": 70
+      },
+      "bianchi-tv": {
+        "chiamate": 57,
+        "triangoli": 146246,
+        "texture": 70
+      },
+      "monumentale-architettura": {
+        "chiamate": 41,
+        "triangoli": 135685,
+        "texture": 70
+      },
+      "monumentale-tv": {
+        "chiamate": 56,
+        "triangoli": 146034,
+        "texture": 70
+      },
+      "scandone-architettura": {
+        "chiamate": 47,
+        "triangoli": 136131,
+        "texture": 74
+      },
+      "scandone-tv": {
+        "chiamate": 56,
+        "triangoli": 145828,
+        "texture": 74
+      },
+      "stadio-roma-architettura": {
+        "chiamate": 52,
+        "triangoli": 143230,
+        "texture": 74
+      },
+      "stadio-roma-tv": {
+        "chiamate": 54,
+        "triangoli": 146284,
+        "texture": 74
+      },
+      "sella-architettura": {
+        "chiamate": 24,
+        "triangoli": 49262,
+        "texture": 74
+      },
+      "sella-tv": {
+        "chiamate": 55,
+        "triangoli": 145878,
+        "texture": 74
+      },
+      "su-siccu-architettura": {
+        "chiamate": 43,
+        "triangoli": 135945,
+        "texture": 74
+      },
+      "su-siccu-tv": {
+        "chiamate": 54,
+        "triangoli": 146306,
+        "texture": 74
+      }
+    }
+  },
+  "formati": [
+    {
+      "device": "telefono",
+      "view": "foro-tv",
+      "viewport": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "calls": 52,
+      "triangles": 140863,
+      "textures": 65,
+      "geometries": 37,
+      "pos": [
+        0,
+        11.935773436526016,
+        19.79596185263516
+      ]
+    },
+    {
+      "device": "tablet",
+      "view": "monumentale-tv",
+      "viewport": [
+        1280,
+        800
+      ],
+      "buffer": [
+        1280,
+        800
+      ],
+      "calls": 57,
+      "triangles": 147327,
+      "textures": 65,
+      "geometries": 37,
+      "pos": [
+        0,
+        15.37627585164662,
+        22.423168300357435
+      ]
+    }
+  ],
+  "atleti": {
+    "prima": {
+      "diretta": {
+        "calls": 59,
+        "tri": 147429,
+        "geometry": 39,
+        "textures": 66,
+        "camera": [
+          5.324107440420173,
+          10.057299539391439,
+          16.224823686134318
+        ],
+        "face": [
+          9.034256769670106,
+          0.3038828038065583,
+          -0.034240776748466734
+        ],
+        "score": [
+          0,
+          0
+        ],
+        "time": 102.31666666666653,
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      },
+      "esultanza": {
+        "calls": 40,
+        "tri": 138645,
+        "geometry": 41,
+        "textures": 67,
+        "camera": [
+          5.495094016375143,
+          10.014913214378383,
+          16.141452953661776
+        ],
+        "face": [
+          9.027210288507145,
+          0.22352866320154835,
+          0.0005024215442735083
+        ],
+        "score": [
+          1,
+          0
+        ],
+        "time": 102.71666666666651,
+        "mode": "diretta",
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      },
+      "replay": {
+        "calls": 56,
+        "tri": 145443,
+        "geometry": 41,
+        "textures": 78,
+        "camera": [
+          5.499576615729864,
+          10.014110059226645,
+          16.139873207522687
+        ],
+        "face": [
+          9.026032658396206,
+          0.22837204136130548,
+          0.0005920501165578244
+        ],
+        "score": [
+          1,
+          0
+        ],
+        "time": 102.71666666666651,
+        "mode": "replay",
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      }
+    },
+    "dopo": {
+      "diretta": {
+        "calls": 59,
+        "tri": 147429,
+        "geometry": 39,
+        "textures": 66,
+        "camera": [
+          5.324107440420173,
+          10.057299539391439,
+          16.224823686134318
+        ],
+        "face": [
+          9.034256769670106,
+          0.3038828038065583,
+          -0.034240776748466734
+        ],
+        "score": [
+          0,
+          0
+        ],
+        "time": 102.31666666666653,
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      },
+      "esultanza": {
+        "calls": 40,
+        "tri": 138645,
+        "geometry": 41,
+        "textures": 67,
+        "camera": [
+          5.495094016375143,
+          10.014913214378383,
+          16.141452953661776
+        ],
+        "face": [
+          9.027210288507145,
+          0.22352866320154835,
+          0.0005024215442735083
+        ],
+        "score": [
+          1,
+          0
+        ],
+        "time": 102.71666666666651,
+        "mode": "diretta",
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      },
+      "replay": {
+        "calls": 56,
+        "tri": 145443,
+        "geometry": 41,
+        "textures": 78,
+        "camera": [
+          5.499576615729864,
+          10.014110059226645,
+          16.139873207522687
+        ],
+        "face": [
+          9.026032658396206,
+          0.22837204136130548,
+          0.0005920501165578244
+        ],
+        "score": [
+          1,
+          0
+        ],
+        "time": 102.71666666666651,
+        "mode": "replay",
+        "material": "MeshPhysicalMaterial",
+        "programs": 24
+      }
+    }
+  }
+}

@@ -1,11 +1,14 @@
+import { PRECEDENZA } from './chiusura.js';
+
 // Un solo output attivo. I token invalidano anche callback tardive dopo stop/reset.
-export function createScheduler({ output, clock, onDebug = () => {}, onFinish = () => {} }) {
+export function createScheduler({ output, clock, onDebug = () => {}, onFinish = () => {}, onPart = () => {}, allowPart = () => true }) {
   let active = null, serial = 0, disposed = false;
   const report = (reason, detail = {}) => onDebug({ reason, ...detail });
   function finish(token, reason, error) {
     if (!active || active.token !== token) return;
     const previous = active;
     active = null;
+    reason = previous.ending && reason === 'ended' ? previous.ending : reason;
     report(reason, { eventId: previous.utterance.eventId, phraseId: previous.utterance.phraseId, error: error ? String(error) : undefined });
     onFinish(previous.utterance, reason);
   }
@@ -28,6 +31,8 @@ export function createScheduler({ output, clock, onDebug = () => {}, onFinish = 
     try {
       handle = output.play(utterance, {
         onEnd: () => finish(token, 'ended'),
+        allowPart: index => active?.token === token && allowPart(utterance, index, active.startedAt),
+        onPart: index => { if (active?.token === token) onPart(utterance, index); },
         onError: error => {
           if (!returning) synchronousFailure = error || 'output-error';
           finish(token, 'output-error', error);
@@ -51,6 +56,14 @@ export function createScheduler({ output, clock, onDebug = () => {}, onFinish = 
     else if (serial !== token) { try { handle.stop(); } catch { /* output già annullato */ } }
     return { ok: true };
   }
+  function finishAtBoundary(reason, urgency) {
+    if (!active) return;
+    if (typeof active.handle?.finishAtBoundary !== 'function') { stop(reason); return; }
+    if (active.urgency && PRECEDENZA[active.urgency] >= PRECEDENZA[urgency]) return;
+    active.ending = reason; active.urgency = urgency;
+    try { active.handle.finishAtBoundary(urgency); }
+    catch { stop(reason); }
+  }
   function stop(reason = 'stopped') {
     const previous = active;
     active = null; serial++;
@@ -60,7 +73,7 @@ export function createScheduler({ output, clock, onDebug = () => {}, onFinish = 
     onFinish(previous.utterance, reason);
   }
   return {
-    start, stop, availability,
+    start, stop, availability, finishAtBoundary,
     getActive: () => active ? { utterance: active.utterance, startedAt: active.startedAt } : null,
     dispose() { stop('disposed'); disposed = true; },
   };
