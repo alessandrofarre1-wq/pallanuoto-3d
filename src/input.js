@@ -205,17 +205,17 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   document.addEventListener('touchend',e=>toccoMira(e,alzaDito),{passive:false});
   document.addEventListener('touchcancel',e=>toccoMira(e,cancellaDito),{passive:false});
   // Mouse e penna usano la stessa proiezione. Il touch è già gestito sopra.
-  vasca.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch'||e.button!==0||!appoggiaDito('p'+e.pointerId,e.clientX,e.clientY))return;
+  document.addEventListener('pointerdown',e=>{
+    if(e.target!==vasca||e.pointerType==='touch'||e.button!==0||!appoggiaDito('p'+e.pointerId,e.clientX,e.clientY))return;
     usaComando('dito');
     if(e.isTrusted)vasca.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
-  vasca.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')muoviDito('p'+e.pointerId,e.clientX,e.clientY);});
-  vasca.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')alzaDito('p'+e.pointerId,e.clientX,e.clientY);});
+  document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')muoviDito('p'+e.pointerId,e.clientX,e.clientY);});
+  document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')alzaDito('p'+e.pointerId,e.clientX,e.clientY);});
   const annullaPuntatore=e=>{if(e.pointerType!=='touch')cancellaDito('p'+e.pointerId);};
-  vasca.addEventListener('pointercancel',annullaPuntatore);
-  vasca.addEventListener('lostpointercapture',annullaPuntatore);
+  document.addEventListener('pointercancel',annullaPuntatore);
+  document.addEventListener('lostpointercapture',annullaPuntatore);
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
       if(game.arcade||jid!==null) break;

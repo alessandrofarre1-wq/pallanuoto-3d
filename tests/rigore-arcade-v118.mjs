@@ -212,7 +212,7 @@ prova(tutti.every(x => x.ctrlDopo !== false && x.chiuso), 'B11. il comando resta
 
 // tira Ale negli angoli a piena potenza contro il portiere del computer (riferimento reale: 77-80% di rigori segnati; con 140 tiri della
 // sonda l'82%). Su 30 tiri si accetta dal 57% al 93%: il portiere non le para tutte e Ale non le segna tutte.
-const a6 = await pg.evaluate(() => { const H = window.__pallanuoto, out = []; let s0 = 4242; window.__impostaSemeRigore(s0); const caso = () => (s0 = s0 * 16807 % 2147483647) / 2147483647;
+const a6 = await pg.evaluate(() => { const H = window.__pallanuoto, out = [],disegno=H.senzaDisegno; H.senzaDisegno=true; let s0 = 4242; window.__impostaSemeRigore(s0); const caso = () => (s0 = s0 * 16807 % 2147483647) / 2147483647;
   for (let k = 0; k < 30; k++) {
     window.__rigore(0); const A = H.game.arcade, t = H.teams[0], prima = t.score;
     A.mira.z = (caso() < 0.5 ? -1 : 1) * (1 + caso() * 0.25); A.mira.y = caso() < 0.5 ? 0.2 + caso() * 0.1 : 0.62 + caso() * 0.14;
@@ -222,6 +222,7 @@ const a6 = await pg.evaluate(() => { const H = window.__pallanuoto, out = []; le
     out.push({ gol: e.gol, tuffo: A.tuffoT != null, segno: (P.centro ? 'm' : P.lato ? (P.altezza ? 'L' : 'l') : 'x') + (e.gol ? 'G' : e.parata ? 'P' : 'F') });
     window.__salta(150); H.replay?.interrompiReplay?.();
   }
+  H.senzaDisegno=disegno;
   return { gol: out.filter(x => x.gol).length, tuffi: out.filter(x => x.tuffo).length, n: out.length, segni: out.map(x => x.segno).join(' ') }; });
 console.log(`  (portiere: L lato e altezza intuiti, l solo il lato, x lato sbagliato, m resta al centro)\n  tiri di Ale: ${a6.segni}`);
 prova(a6.gol >= 17 && a6.gol <= 28 && a6.tuffi === a6.n, `A12. tiri di Ale negli angoli a piena potenza: ${a6.gol} gol su ${a6.n} (${Math.round(a6.gol / a6.n * 100)}%), il portiere del computer si tuffa sempre`);
