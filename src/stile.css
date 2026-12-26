@@ -1000,7 +1000,7 @@ body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;b
   /* v1.53: dalla schermata Home si vedono solo 100dvh (schermo meno 59 px): lo spazio sopra il titolo si misura su quello e non
      sull'altezza grande di Safari; con tre o quattro tornei salvati la home si stringe ancora un po' e resta nello schermo */
   html.ios-installata #vHome .h-azioni{padding-top:clamp(110px,22dvh,230px)}
-  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .h-azioni{padding-top:clamp(96px,20dvh,210px);gap:8px}
+  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .h-azioni{padding-top:clamp(96px,20dvh,210px);gap:6px}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:var(--t-testo)}.nazionale-card .band{width:30px;height:30px}

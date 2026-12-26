@@ -170,7 +170,9 @@ try{
   assert.match(attacco,/TIRO Tocca per un tiro rapido\..*tirare al volo/,'touch: tiro rapido, finte e tiro al volo');
   assert.doesNotMatch(attacco,/TAGLIO|Spazio/,'touch: niente tasto TAGLIO (tolto dal touch) né tastiera');
   await touchPage.locator('#vComandi [data-momento="rigori"]').click();
-  assert.match((await righe(touchPage)).join('\n'),/TIRI TU .*anello.*IN PORTA .*braccio/s,'touch: i rigori si tirano e si parano con il gesto');
+  const rigori=(await righe(touchPage)).join('\n');
+  assert.match(rigori,/TIRI TU .*Trascina il pallone.*angolo/s,'touch: dal pallone all’angolo scelto');
+  assert.match(rigori,/IN PORTA .*braccio.*Scorri piano.*tuffarti/s,'touch: leggere il tiratore, spostarsi e tuffarsi');
   await touchPage.context().close();
   const page=await apri({width:852,height:393},false);
   await page.locator('#vHome [data-va="comandi"]').click();
