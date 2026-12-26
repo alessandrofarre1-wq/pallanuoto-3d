@@ -78,7 +78,11 @@ function passaA(s,modo,durata){s.modo=modo;s.cambio=durata;}
 
 // Quale movimento e a che punto: dai dati del gioco di questo istante, senza numeri casuali.
 function avanza(s,p,dt,libero,braccia){
-  const V=PORTIERE_VIDEO,S=V.scivolata,U=V.tuffo,W=V.raccordo,fx=Math.cos(s.fronte),fz=-Math.sin(s.fronte),vl=-(p.vx||0)*fz+(p.vz||0)*fx;
+  const V=PORTIERE_VIDEO,S=V.scivolata,U=V.tuffo,W=V.raccordo,fx=Math.cos(s.fronte),fz=-Math.sin(s.fronte);
+  const A=game.arcade,prontoRigore=A?.gk===p&&A.ruolo==='parata'&&A.fase==='mira'&&A.tuffoT==null;
+  // Sul rigore il passo è breve e vincolato alla linea: la gambata segue
+  // la traslazione realmente compiuta, anche prima di impegnare le mani.
+  const vl=prontoRigore?(A.passoPortiere||0)*fx:-(p.vx||0)*fz+(p.vz||0)*fx;
   s.peso=verso(s.peso,libero?1:0,dt/(libero?V.attesa.entra:V.attesa.esce));
   const vola=s.modo==='tuffo'||s.modo==='alta';s.fase=(s.fase+dt*dati.fps*(1+V.attesa.corsa*clamp(Math.abs(vl))))%CLIP.attesa.frames;
   const t=p.tentativoPortiere,vivo=libero&&t?.attiva&&(!t.piano||t.parte!==undefined||t.fine!==undefined)?t:null,letto=vivo&&!vivo.inAttesaLettura?vivo:null,strada=-(p.stradaX||0)*fz+(p.stradaZ||0)*fx;
@@ -126,9 +130,9 @@ function avanza(s,p,dt,libero,braccia){
   if((s.modo==='tuffo'||s.modo==='alta')&&(!libero||s.faseTuffo>=V[s.modo].ricade||s.faseTuffo<V[s.modo].stacco&&ball.state!=='flight')){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
   // scivolata
   if(s.modo==='scivolata'){
-    if(letto||!libero||Math.abs(vl)<S.a||vl*s.versoScivola<0){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
+    if(letto||!libero||Math.abs(vl)<(prontoRigore?.12:S.a)||vl*s.versoScivola<0){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
     else if((s.faseScivola+=dt*dati.fps*clamp(Math.abs(vl)/S.ritmo,.7,1.25))>=S.fine){s.faseScivola=piuVicino(s,'scivolata',S.ancora[0],S.ancora[1],s.versoScivola>0);s.cambio=W.ancora;}
-  }else if(s.modo==='attesa'&&!vivo&&libero&&Math.abs(vl)>S.da&&strada*vl>0&&Math.abs(strada)>S.strada){
+  }else if(s.modo==='attesa'&&libero&&(prontoRigore?Math.abs(vl)>.25:!vivo&&Math.abs(vl)>S.da&&strada*vl>0&&Math.abs(strada)>S.strada)){
     s.versoScivola=Math.sign(vl);s.faseScivola=piuVicino(s,'scivolata',S.inizio[0],S.inizio[1],s.versoScivola>0);passaA(s,'scivolata',W.scivolata);
   }
   // si distende lungo la linea di porta, con il petto al campo, anche quando guarda la palla dall'altro lato

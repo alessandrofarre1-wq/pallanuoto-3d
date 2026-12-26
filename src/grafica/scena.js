@@ -48,7 +48,14 @@ export const PX=15, PZ=12.5, DEPTH=2.2;
 export const aggiornaOmbreAcqua=creaOmbreAcqua(scene,-DEPTH+.05);
 // Ceramica a moduli da 25 cm. Le linee e le T sono smaltate nello stesso materiale.
 const fondo = canvasTex(256,256,tileDraw('#62b1d0','#4f91a9'),PX,PZ);
-box(PX*2,0.1,PZ*2,materialeFondo(fondo,PX-2),0,-DEPTH,0);
+const fondoVasca=box(PX*2,0.1,PZ*2,materialeFondo(fondo,PX-2),0,-DEPTH,0);
+// Sotto il campo in mare la luce attraversa la stessa colonna d’acqua del nuotatore.
+const fondoCeramico=fondoVasca.material;
+let sabbiaMarina;
+export function fondaleMarino(attivo){
+  if(attivo&&!sabbiaMarina) sabbiaMarina=sottAcqua(new THREE.MeshBasicMaterial({color:0x9eae99}),{luci:'0.3',chiave:'fondaleMarino'});
+  fondoVasca.material=attivo?sabbiaMarina:fondoCeramico;
+}
 export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,256,tileDraw('#92ccdf','#6597a8'))}));
 {
   // La stessa densità di piastrelle sui lati da 25 e 30 m e in verticale.
@@ -209,7 +216,7 @@ creaCorde(scene,PX,PZ);
 export function makeGoal(sign){
   return creaPorta(scene,sign);
 }
-makeGoal(1); makeGoal(-1);
+export const porte={1:makeGoal(1),[-1]:makeGoal(-1)};
 
 // palla + ombra + anello del giocatore controllato
 export const ball3d = new THREE.Mesh(new THREE.SphereGeometry(raggioVistaPalla,32,24),materialePallone());

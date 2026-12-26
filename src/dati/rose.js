@@ -9,6 +9,7 @@ import dati from './squadre.json';
 import MANI from './mancini.json';
 import DB from './rose-db.json';
 import CLUB from './club.json';
+import { LEGGENDE } from './leggende.js';
 import { profiliSquadra } from '../aspetto.js';
 import { LISTA, listaPartita as sceltaLista } from './lista-partita.js';
 import { pesata } from '../taratura.js';
@@ -70,6 +71,15 @@ export function tutti(codice){
     const m=MANI[`${codice}-${g.num}`], mano=m==='sinistra'?'S':m==='destra'?'D':g.mano;
     return { ...g, numDb:g.num, numStimatoDb:!!g.numStimato, mano, s:{ ...g.s }, ovr:ovr(g.s,g.ruolo) };
   }),codice);
+  const storica=leggendePerCodice.get(codice);
+  if(storica){
+    const giocatori=storica.giocatori.map(g=>{
+      const s=stimate(g.livello,g.ruolo);
+      for(const [chiave,delta] of Object.entries(g.correzioni||{})) s[chiave]=lim(s[chiave]+delta);
+      return {...g,s,ovr:ovr(s,g.ruolo)};
+    });
+    return disponibili[codice]=profiliSquadra(giocatori,codice);
+  }
   if(clubPerCodice.has(codice)) return disponibili[codice]=profiliSquadra(giocatoriClub(clubPerCodice.get(codice)),codice);
   return disponibili[codice]=generata(codice);
 }
@@ -79,7 +89,9 @@ export function tutti(codice){
 // senza fonte (solo Hannover) restano «da completare».
 export const club=CLUB.club;
 const clubPerCodice=new Map(club.map(c=>[c.codice,c]));
-export const eClub=codice=>clubPerCodice.has(codice);
+const leggendePerCodice=new Map(LEGGENDE.map(c=>[c.codice,c]));
+export const leggenda=codice=>leggendePerCodice.get(codice);
+export const eClub=codice=>clubPerCodice.has(codice)||leggendePerCodice.has(codice);
 let dbPerId=null;
 const stimate=(base,ruolo)=>{ const s={};
   for(const st of ['vel','res','pot','pre','pas','vis','dif','dis','frz']) s[st]=lim(base+PROFILO[ruolo][st]);
@@ -131,7 +143,16 @@ export const candidati=codice=>{ const P=tutti(codice), c=convocati[codice]; ret
 export function rosa(codice){
   const C=candidati(codice), a=liste[codice];
   const scelta=a&&a.length?C.filter(g=>a.includes(g.id)):null;
-  return numeriLista(scelta&&scelta.length===a.length&&listaValida(scelta)?listaPartita(scelta,scelta.length):listaPartita(C));
+  if(scelta&&scelta.length===a.length&&listaValida(scelta)) return numeriLista(listaPartita(scelta,scelta.length));
+  const storico=leggenda(codice);
+  if(storico?.formazione){
+    const convocazione=C.filter(g=>g.inRosa13);
+    const sette=storico.formazione.map(num=>convocazione.find(g=>g.numDb===num));
+    if(sette.every(Boolean)&&listaValida(convocazione)){
+      return numeriLista([...sette,...convocazione.filter(g=>!sette.includes(g))]);
+    }
+  }
+  return numeriLista(listaPartita(C));
 }
 // VALUTAZIONE DELLA SQUADRA (v0.88, Ale: «le valutazioni delle squadre dipendono dai giocatori che le compongono; se seleziono i più
 // forti da una rosa allargata, la squadra dovrebbe essere valutata meglio»): media delle valutazioni della lista della partita, con i 7
@@ -181,6 +202,6 @@ function generata(codice){
 }
 export const squadre=dati.squadre;
 // scheda della squadra per menu e partita: le nazionali da squadre.json, i club con i colori sociali (costume nel primo colore)
-const schedeClub=new Map(club.map(c=>[c.codice,{ codice:c.codice, nome:c.nome, forza:c.forza, club:true, citta:c.citta, nazione:c.nazione, piscina:c.piscina,
+const schedeClub=new Map([...club,...LEGGENDE].map(c=>[c.codice,{ codice:c.codice, nome:c.nome, forza:c.forza, club:true, citta:c.citta, nazione:c.nazione, piscina:c.piscina,
   coloriBandiera:c.colori, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], competizioni:c.competizioni }]));
 export const squadra=codice=>dati.squadre.find(x=>x.codice===codice)||schedeClub.get(codice);

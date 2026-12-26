@@ -23,7 +23,10 @@ export function creaSuperficie(larghezza, profondita, tempo){
   }
   const materiale=new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{ uTempo:tempo, uCieloOrizzonte:{value:new THREE.Vector3(0.72,0.86,0.94)}, uCieloZenit:{value:new THREE.Vector3(0.18,0.42,0.68)}, uLuceSole:{value:new THREE.Vector3(1.0,0.94,0.79)}, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio?.getRenderTarget().texture??null}, uMatrice:{value:matrice}, uConRiflesso:{value:0}, uOttica:otticaVasca, uDettaglio:{value:1} },
+    uniforms:{ uTempo:tempo, uCieloOrizzonte:{value:new THREE.Vector3(0.72,0.86,0.94)}, uCieloZenit:{value:new THREE.Vector3(0.18,0.42,0.68)}, uLuceSole:{value:new THREE.Vector3(1.0,0.94,0.79)}, uSemivasca:{value:new THREE.Vector2(larghezza/2,profondita/2)}, uRiflesso:{value:specchio?.getRenderTarget().texture??null}, uMatrice:{value:matrice}, uConRiflesso:{value:0},
+      uCartaSala:{value:null}, uAsseSala:{value:0}, uPareteSala:{value:new THREE.Vector4()},
+      uAltezzeSala:{value:new THREE.Vector3()}, uCartaNegativa:{value:new THREE.Vector4()}, uCartaPositiva:{value:new THREE.Vector4()},
+      uOttica:otticaVasca, uDettaglio:{value:1} },
     vertexShader:`
       uniform float uTempo;
       uniform mat4 uMatrice;
@@ -67,6 +70,32 @@ export function creaSuperficie(larghezza, profondita, tempo){
         return (1.0-smoothstep(0.0,0.04+sfocatura,distanza))*0.075/(0.04+sfocatura)
               *(1.0-smoothstep(8.0,12.0,t));
       }
+      uniform sampler2D uCartaSala;
+      uniform float uAsseSala;
+      uniform vec4 uPareteSala, uCartaNegativa, uCartaPositiva;
+      uniform vec3 uAltezzeSala;
+      // Sul touch si rilegge l'atlante già in memoria. Asse 1: testate lungo x.
+      // Asse 2: pareti lunghe a z costante. Nessuna seconda ripresa della scena.
+      vec3 riflessoSala(vec3 ambiente, vec3 r){
+        bool testate=uAsseSala<1.5;
+        vec2 pos=testate?vMondo.xz:vMondo.zx;
+        vec2 dir=testate?r.xz:r.zx;
+        float lato=sign(dir.x);
+        vec4 carta=lato<0.0?uCartaNegativa:uCartaPositiva;
+        if(carta.z==0.0 || abs(dir.x)<0.015) return ambiente;
+        float t=(lato*uPareteSala.x-pos.x)/dir.x;
+        float vOrizz=(pos.y+t*dir.y-uPareteSala.y)/uPareteSala.z;
+        float quota=vMondo.y+t*r.y;
+        float cima=mix(uAltezzeSala.z,uAltezzeSala.y,abs(vOrizz));
+        if(t<=0.0 || abs(vOrizz)>=1.0 || quota<=uAltezzeSala.x || quota>=cima) return ambiente;
+        float u=0.5+0.5*vOrizz*(testate?lato:-lato);
+        float v=(quota-uAltezzeSala.x)/(uAltezzeSala.z-uAltezzeSala.x);
+        vec2 uv=carta.xy+vec2(fract(u*uPareteSala.w),v)*carta.zw;
+        vec3 parete=texture2D(uCartaSala,uv).rgb;
+        float margine=(1.0-smoothstep(0.96,1.0,abs(vOrizz)))
+                    *smoothstep(0.0,0.28,min(cima-quota,quota-uAltezzeSala.x));
+        return mix(ambiente,parete,0.86*margine);
+      }
       void main(){
         vec2 p=vMondo.xz;
         vec2 fasi=fasiVasca(p,uTempo);
@@ -109,8 +138,12 @@ export function creaSuperficie(larghezza, profondita, tempo){
         if(uConRiflesso>0.5){
           vec2 uv=vRiflesso.xy/vRiflesso.w+pendenza*0.03;
           ambiente=mix(ambiente,texture2D(uRiflesso,clamp(uv,0.002,0.998)).rgb,0.82);
-        }else if(uDettaglio>=2.0){
-          ambiente=mix(ambiente,vec3(1.38,1.36,1.27),riflessoPorta(vMondo,R));
+        }else{
+          if(uDettaglio>=1.0 && uAsseSala>0.0){
+            vec3 normaleMedia=normalize(vec3(-0.27*pendenza.x,1.0,-0.27*pendenza.y));
+            ambiente=riflessoSala(ambiente,reflect(-V,normaleMedia));
+          }
+          if(uDettaglio>=2.0) ambiente=mix(ambiente,vec3(1.38,1.36,1.27),riflessoPorta(vMondo,R));
         }
         // La luce trasmessa arriva già dai corpi e dal fondo. Componiamo
         // il solo velo e la luce riflessa senza applicare Fresnel due volte.
@@ -147,4 +180,21 @@ export function creaSuperficie(larghezza, profondita, tempo){
   };
   superficie.userData.dispose=()=>{specchio?.dispose();specchio?.geometry.dispose();};
   return superficie;
+}
+
+// piano e centro sono in metri. Le carte usano gli stessi rettangoli, in pixel
+// dall'alto, che l'impianto assegna fisicamente alle pareti.
+export function impostaParetiRiflesse(uniformi,mappa,parete){
+  uniformi.uCartaSala.value=parete?mappa:null;
+  uniformi.uAsseSala.value=parete?.asse||0;
+  if(!parete)return;
+  const {piano,centro,semilato,ripetizioni=1,base,gronda,colmo}=parete;
+  uniformi.uPareteSala.value.set(piano,centro,semilato,ripetizioni);
+  uniformi.uAltezzeSala.value.set(base,gronda,colmo);
+  const {width,height}=mappa.image;
+  for(const [uniforme,area] of [[uniformi.uCartaNegativa,parete.negativa],[uniformi.uCartaPositiva,parete.positiva]]){
+    if(!area){uniforme.value.set(0,0,0,0);continue;}
+    const [x,y,w,h]=area;
+    uniforme.value.set((x+.5)/width,1-(y+h-.5)/height,(w-1)/width,(h-1)/height);
+  }
 }

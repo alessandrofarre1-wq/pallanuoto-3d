@@ -1,6 +1,7 @@
 // Node puro: la finitura cambia i riflessi, con geometria/UV e atlante originali.
 // La compilazione WebGL e le fotografie restano nelle prove grafiche integrate.
 // Uso: node tests/arena-materiali-v096.mjs
+import './gradinate-coperte.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
@@ -123,6 +124,30 @@ for(const p of postiTridimensionali().filter(p=>p.ry!==0)){
   }
 }
 assert.equal(appoggi,4*postiTridimensionali().filter(p=>p.ry!==0).length,'due triangoli per ciascuna faccia della scocca');
+// Il campo in mare e le piscine con tetto proprio scelgono solo i triangoli utili.
+const arenaGioco=conPacchetto.geometry;
+conPacchetto.userData.mostraStruttura(true,true);
+const selezione=arenaGioco.index;
+assert.ok(selezione.count<gradoni.position.count&&arenaGioco.drawRange.start>0,'pontile: pensilina e bordo rimossi');
+for(let i=1;i<selezione.count;i++) assert.ok(selezione.getX(i)>selezione.getX(i-1),'ordine dei vertici conservato');
+conPacchetto.userData.mostraStruttura(true,false);
+assert.equal(arenaGioco.drawRange.start,0,'piscina: bordo presente');
+assert.equal(arenaGioco.index,selezione,'indice riutilizzato');
+conPacchetto.userData.mostraStruttura(true,false,'foro-italico');
+assert.ok(arenaGioco.index.count<selezione.count,'Foro coperto: testate libere per torre e porte');
+assert.equal(arenaGioco.drawRange.start,0,'bordo storico presente lungo entrambi i lati');
+const sedieVisibili=Array.from(arenaGioco.index.array).filter(
+  i=>gradoni.aFinitura.getY(i)===Math.fround(seduta[1]));
+assert.ok(sedieVisibili.length>0,'sedie in panchina presenti');
+assert.ok(sedieVisibili.every(i=>gradoni.position.getZ(i)>-17),'nessuno schienale di stadio sui gradoni in pietra');
+const indiciForo=arenaGioco.index.count;
+conPacchetto.userData.mostraStruttura(true,false,'bianchi');
+assert.ok(arenaGioco.index.count>indiciForo&&arenaGioco.index.count<selezione.count,
+  'Bianchi: una sola tribuna con i propri seggiolini');
+conPacchetto.userData.mostraStruttura(true,false,'due-lati');
+assert.ok(arenaGioco.index.count<indiciForo,'Scandone: restano bordo e panchine, tutti i gradoni sono di proprietà della sala');
+conPacchetto.userData.mostraStruttura(false,false);
+assert.equal(arenaGioco.index,null,'arena originale ripristinata');
 conPacchetto.geometry.dispose();conPacchetto.material.map.dispose();conPacchetto.material.dispose();
 g.dispose(); m.map.dispose(); m.dispose();
 console.log(`OK: arena 1 mesh / 2192 triangoli / atlante 1024²; ${tessere.size} tessere con finitura; buffer SHA256 ${sha256}; hook Phong compatibile.`);

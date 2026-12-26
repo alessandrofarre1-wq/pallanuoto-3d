@@ -1,4 +1,4 @@
-// Impianti (v1.47): sei tipi, piscina di casa per ogni club, Final Four ed Europei nella grande arena, Mondiali e Olimpiadi nello
+// Impianti: sei tipi e otto ambientazioni italiane, piscina di casa per ogni club, Final Four ed Europei nella grande arena, Mondiali e Olimpiadi nello
 // stadio del nuoto, altre gare con una nazionale di casa sempre nello stesso tipo, partita veloce dalla tendina (la carriera v1.48 usa le competizioni).
 // Uso: node tests/impianti-dati.mjs
 import assert from 'node:assert/strict';
@@ -11,7 +11,9 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 // ---------- elenco ----------
 const id=IMPIANTI.map(i=>i.id);
-assert.deepEqual(id,['mare','sera','palazzetto','arena','stadio','storica'],'sei impianti nell’ordine della tendina');
+assert.deepEqual(id,['mare','sera','palazzetto','arena','stadio','storica','foro-italico','stadio-roma','bianchi','monumentale','scandone','sciorba','sella','su-siccu'],'ordine del catalogo della partita veloce');
+assert.equal(new Set(IMPIANTI.map(i=>i.nome)).size,id.length,'nomi riconoscibili e distinti');
+assert.match(IMPIANTI.find(i=>i.id==='sella').descrizione,/fantasia/);
 assert.equal(IMPIANTO_PREDEFINITO,'mare','senza scelta si gioca nella piscina di sempre');
 for(const i of IMPIANTI){
   assert.ok(i.nome&&i.descrizione,`${i.id}: nome e descrizione`);
@@ -19,14 +21,8 @@ for(const i of IMPIANTI){
   assert.equal(nomeImpianto(i.id),i.nome,`${i.id}: nome`);
 }
 assert.equal(impiantoValido('wembley'),false,'un impianto sconosciuto non vale');
-// niente nomi di città o di piscine vere (regola v1.14): solo tipi
-for(const i of IMPIANTI) assert.ok(!/recco|napoli|genova|roma|budapest|belgrado|atene|pireo|barcellona|spalato|savona/i.test(i.nome+i.descrizione),`${i.id}: nessun nome di città`);
-
-// ---------- la tendina della partita veloce ----------
-const tendina=html.match(/<select id="selPiscina">([\s\S]*?)<\/select>/);
-assert.ok(tendina,'tendina Piscina nelle impostazioni');
-const opzioni=[...tendina[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)].map(m=>[m[1],m[2]]);
-assert.deepEqual(opzioni,IMPIANTI.map(i=>[i.id,i.nome]),'la tendina elenca i sei impianti con i loro nomi');
+// Il menu riempie la tendina dal catalogo all’avvio. L’ordine delle option viene verificato in partita.
+assert.match(html,/<select id="selPiscina">/, 'tendina Piscina nelle impostazioni');
 
 // ---------- club ----------
 const codici=CLUB.map(c=>c.codice);
@@ -34,7 +30,7 @@ assert.equal(codici.length,28,'28 club');
 assert.deepEqual(Object.keys(IMPIANTO_CLUB).sort(),[...codici].sort(),'ogni club ha la sua piscina di casa, nessun codice in più');
 for(const c of codici) assert.ok(impiantoValido(IMPIANTO_CLUB[c]),`${c}: tipo valido`);
 const usati=new Set(Object.values(IMPIANTO_CLUB));
-assert.equal(usati.size,6,'nei club si vedono tutti e sei gli impianti');
+assert.ok(usati.has('bianchi')&&usati.has('scandone'),'i club giocano anche negli impianti italiani');
 assert.equal(IMPIANTO_CLUB.PRO,'mare','la Pro Recco resta nella piscina di sempre');
 
 // ---------- competizioni ----------

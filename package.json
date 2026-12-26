@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -73,12 +73,14 @@
     "qualita-telefono": "node tests/grafica-arena.mjs",
     "regia-tiro": "node tests/regia-tiro.mjs",
     "tornei": "node tests/tornei.mjs",
+    "leggende": "node tests/leggende.mjs",
     "competizioni-club": "node tests/competizioni-club.mjs",
     "tornei-menu": "node tests/tornei-menu.mjs",
     "carriera": "node tests/carriera.mjs",
     "carriera-menu": "node tests/carriera-menu.mjs",
     "club-menu": "node tests/club-menu.mjs",
     "impianti-dati": "node tests/impianti-dati.mjs",
+    "foro-pavimento": "node tests/foro-pavimento.mjs",
     "impianti": "node tests/impianti.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",

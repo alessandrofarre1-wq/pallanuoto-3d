@@ -1,14 +1,16 @@
 // Un solo atlante locale per le bandiere sui costumi: stessi SVG del menu, nessun oggetto 3D aggiunto.
-// v1.46: anche gli stemmi dei club (dati/club.json) nello stesso atlante 1024×1024: 6 colonne × 9 righe, celle di 170×113 pixel.
+// Nazionali, club e formazioni storiche condividono la stessa texture 1024×1024.
 import * as THREE from 'three';
 import { bandiera } from '../dati/bandiere.js';
 import dati from '../dati/squadre.json';
 import CLUB from '../dati/club.json';
+import { LEGGENDE } from '../dati/leggende.js';
 
-const LATO=1024, COLONNE=6, RIGHE=9, LARGHEZZA=170, ALTEZZA=113, DISEGNO_L=160, DISEGNO_A=106;
+const LATO=1024, COLONNE=6;
 const elenco=[...dati.squadre.map(s=>({ codice:s.codice, costume:s.costume })),
-  ...CLUB.club.map(c=>({ codice:c.codice, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], club:true }))];
-if(elenco.length>COLONNE*RIGHE) throw new Error('Atlante dei costumi pieno');
+  ...[...CLUB.club,...LEGGENDE].map(c=>({ codice:c.codice, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], club:true }))];
+const RIGHE=Math.ceil(elenco.length/COLONNE), LARGHEZZA=Math.floor(LATO/COLONNE), ALTEZZA=Math.floor(LATO/RIGHE);
+const DISEGNO_A=Math.min(ALTEZZA-6,106), DISEGNO_L=Math.round(DISEGNO_A*1.5);
 const tela=document.createElement('canvas'); tela.width=tela.height=LATO;
 const ctx=tela.getContext('2d');
 ctx.fillStyle='#fff'; ctx.fillRect(0,0,LATO,LATO);
@@ -34,4 +36,4 @@ export const costumiPronti=Promise.all(elenco.map((s,i)=>new Promise((resolve,re
   };
   img.onerror=()=>reject(new Error(`Bandiera sul costume non caricata: ${s.codice}`));
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(bandiera(s.codice).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
-}))).then(()=>Object.freeze({ nazionali:dati.squadre.length, club:CLUB.club.length, larghezza:LATO, altezza:LATO, colonne:COLONNE, righe:RIGHE }));
+}))).then(()=>Object.freeze({ nazionali:dati.squadre.length, club:CLUB.club.length, leggende:LEGGENDE.length, larghezza:LATO, altezza:LATO, colonne:COLONNE, righe:RIGHE }));

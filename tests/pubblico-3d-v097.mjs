@@ -185,6 +185,25 @@ const camere=[
 ];
 function camera(dati){const c=new THREE.PerspectiveCamera(dati.fov,844/390,.1,200);c.position.set(...dati.pos);c.lookAt(...dati.look);c.updateMatrixWorld(true);return c;}
 function costoScena(){let triangoli=0,chiamate=0;scene.traverseVisible(n=>{if(!n.isMesh||n.isInstancedMesh&&n.count===0)return;triangoli+=(n.geometry.index?n.geometry.index.count:n.geometry.getAttribute('position').count)/3*(n.isInstancedMesh?n.count:1);chiamate++;});return {triangoli,chiamate};}
+prova('matrici del pubblico sui due lati e ritorno alla tribuna originale',()=>{
+  const cam=camera({pos:[0,28,58],look:[0,1,0],fov:74});
+  function postiInGPU(){
+    pubblico.prepara(cam,390);const z=[],m=new THREE.Matrix4();
+    pubblico.root.traverseVisible(o=>{
+      if(!o.isInstancedMesh||!o.name.startsWith('Tifosi 3D')) return;
+      for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);z.push(m.elements[14]);}
+    });
+    return z.sort((a,b)=>a-b);
+  }
+  const iniziali=postiInGPU();
+  assert.ok(iniziali.length>0&&iniziali.every(z=>z<16),'lato della TV libero nel mare');
+  scene.userData.disposizioneTribune='due-lati';
+  const napoli=postiInGPU();
+  assert.ok(napoli.some(z=>z>17)&&napoli.some(z=>z< -17),'spettatori veri su entrambi i lati lunghi');
+  assert.ok(napoli.every(z=>Math.abs(z)>17),'testate sgombre');
+  scene.userData.disposizioneTribune='normale';
+  assert.deepEqual(postiInGPU(),iniziali,'le matrici in GPU tornano ai posti effettivi');
+});
 const misure=[];
 for(const dati of camere)for(const base of [{triangoli:0,chiamate:0},{triangoli:130000,chiamate:30}])for(const evento of ['idle','attesa','gol'])prova(`${dati.nome}/${base.triangoli}/${evento}: budget reale`,()=>{
   pubblico.aggiorna(5);

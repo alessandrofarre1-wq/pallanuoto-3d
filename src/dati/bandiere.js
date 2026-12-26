@@ -1,6 +1,7 @@
 // Bandiere delle 24 nazionali in SVG, con gli elementi distintivi semplificati.
 // Servono al menu e al tabellone; pesano pochi byte e non si scarica nessuna immagine.
 import CLUB from './club.json';
+import { LEGGENDE } from './leggende.js';
 const R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const strisceO = (...c) => c.map((col, i) => R(0, i * 40 / c.length, 60, 40 / c.length + 0.3, col)).join('');
 const strisceV = (...c) => c.map((col, i) => R(i * 60 / c.length, 0, 60 / c.length + 0.3, 40, col)).join('');
@@ -33,7 +34,7 @@ const DISEGNI = {
 };
 // STEMMI DEI CLUB (v1.46): disegni originali del gioco con i colori sociali e la sigla, non i loghi ufficiali
 const luminosita = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
-for (const c of CLUB.club) {
+for (const c of [...CLUB.club,...LEGGENDE]) {
   const [a, b] = c.colori, testo = luminosita(a) > 0.62 ? '#14213D' : '#FFFFFF';
   DISEGNI[c.codice] = () => R(0, 0, 60, 40, a) + `<path d="M0 40L60 4V40z" fill="${b}"/><circle cx="30" cy="20" r="13" fill="${a}" stroke="${b}" stroke-width="2.6"/>` +
     `<text x="30" y="24" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" text-anchor="middle" fill="${testo}">${c.codice}</text>`;

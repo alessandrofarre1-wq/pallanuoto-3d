@@ -78,7 +78,7 @@ const a0 = await pg.evaluate(() => { const H = window.__pallanuoto, avviato = wi
     fov: +H.camera.fov.toFixed(1), centro: window.__schermo(gx, 0.45, 0), pali: [window.__schermo(gx, 0.45, -1.5), window.__schermo(gx, 0.45, 1.5)],
     tiratore: window.__schermo(s.x, 0.3, s.z), mira: window.__schermo(gx, A.mira.y, A.mira.z) }; });
 prova(a0.avviato && a0.ruolo === 'tiro' && a0.fase === 'mira' && a0.ctrl, `A1. rigore di Ale: si gioca dal dischetto con il gesto (${a0.ruolo}, ${a0.fase})`);
-prova(a0.classe && a0.levetta && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · tieni e lancia$/.test(a0.etichetta), `A2. resta solo TIRO («${a0.etichetta}»)`);
+prova(a0.classe && a0.levetta && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · palla → porta$/.test(a0.etichetta), `A2. resta solo TIRO («${a0.etichetta}»)`);
 const largo = Math.abs(a0.pali[1].x - a0.pali[0].x);
 prova(a0.fov < 30 && Math.abs(a0.centro.x) < 0.25 && Math.abs(a0.centro.y) < 0.5 && largo > 0.5 && Math.abs(a0.tiratore.x) < 1 && Math.abs(a0.tiratore.y) < 1,
   `A3. inquadratura sulla porta: porta al centro (${a0.centro.x}, ${a0.centro.y}), larga ${largo.toFixed(2)} dello schermo, tiratore in vista, fov ${a0.fov}`);
@@ -108,13 +108,13 @@ const a3 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.a
   H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));      // v1.70: qui si tira con la tastiera, che toglie i tasti; il dito sull'acqua li rimette
   window.__salta(3); window.__conDisegno();      // il pannello si aggiorna ogni 0,05 s
   const fov = +H.camera.fov.toFixed(1), fase = H.game.arcade?.fase || null, classe = document.body.classList.contains('rigore-arcade');
-  const crossZ = H.ball.crossZ, esito = window.__esito(0);
-  return { gesto: volo, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito,
+  const crossZ = H.ball.crossZ, esito = window.__esito(0); window.__salta(3);
+  return { gesto: volo, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito, fovDopo:H.camera.fov,
     passa: getComputedStyle(document.querySelector('.tb[data-b="pass"]')).display !== 'none' }; });
 prova(a3.gesto && a3.d <= a3.r + 1e-6 && Math.abs(a3.crossZ - a3.punto.z) < 1e-6, `A7. al rilascio il tiro resta entro la dispersione prevista (${a3.d} m dal punto scelto, massimo ${a3.r} m)`);
 const scarto = a3.esito.piano ? Math.hypot(a3.esito.piano.z - a3.punto.z, a3.esito.piano.y - a3.punto.y) : null;
 prova(scarto !== null && scarto < 0.3, `A8. la palla arriva sulla linea di porta nel punto scelto (scarto ${scarto?.toFixed(2)} m, ${a3.esito.gol ? 'gol' : 'non gol'})`);
-prova(a3.fov > 30 && a3.fase !== 'mira' && !a3.classe && a3.passa, `A9. partito il tiro la regia torna quella di sempre (fov ${a3.fov}) e tornano gli altri tasti`);
+prova(a3.fov<30 && a3.fase==='volo' && a3.classe && a3.fovDopo>30 && a3.passa, `A9. la regia segue il volo fino all’esito e poi torna in campo (fov ${a3.fov}) e tornano gli altri tasti`);
 await pg.evaluate(() => { window.__salta(60); window.__pallanuoto.replay?.interrompiReplay?.(); });
 const a4 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(0); const s = H.game.penalty, gk = H.teams[1].players[0];
   window.__tasto('keydown', 'KeyK'); for (let i = 0; i < 60 * 1.6 && H.game.penalty; i++) window.__salta(1); window.__tasto('keyup', 'KeyK');
@@ -131,13 +131,15 @@ prova(a5.tiro && a5.t > 7, `A11. senza toccare nulla, dopo 7 s il tiro parte da 
 await pg.evaluate(() => { window.__salta(150); window.__pallanuoto.replay?.interrompiReplay?.(); });
 
 // ---------------- B. para Ale ----------------
-const b0 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(1); window.__salta(20); window.__conDisegno();
+const b0 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(1);
+  H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));
+  window.__salta(20); window.__conDisegno();
   const A = H.game.arcade, gk = H.teams[0].players[0], b = document.querySelector('.tb[data-b="shoot"]'), T = gk.tentativoPortiere;
   const mani = T ? [T.giunti.hR[1], T.giunti.hL[1]].map(v => +v.toFixed(3)) : null, spalle = T ? +T.giunti.sR[1].toFixed(3) : null;
   return { ruolo: A?.ruolo, ctrl: H.ctrl === gk, manuale: gk.portiereManuale, etichetta: b.querySelector('b').textContent + ' · ' + b.querySelector('small').textContent,
-    ancora: H.ball.holder === A.s, fov: +H.camera.fov.toFixed(1), centro: window.__schermo(A.s.team.dir * 12.5, 0.45, 0), attesa: !!T?.arcade && !!T?.inAttesaLettura, mani, spalle }; });
+    ancora: H.ball.holder === A.s, fov: +H.camera.fov.toFixed(1), dietro:(H.camera.position.x-A.gk.x)*A.s.team.dir>0, tiratore:window.__schermo(A.s.x,.45,A.s.z), portiere:window.__schermo(A.gk.x,.45,A.gk.z), attesa: !!T?.arcade && !!T?.inAttesaLettura, mani, spalle }; });
 prova(b0.ruolo === 'parata' && b0.ctrl && b0.manuale && /^TUFFO · /.test(b0.etichetta), `B1. rigore contro: Ale comanda il portiere e TIRO diventa TUFFO («${b0.etichetta}»)`);
-prova(b0.ancora && b0.fov < 30 && Math.abs(b0.centro.x) < 0.25, `B2. stessa inquadratura sulla porta, il tiratore non ha ancora tirato (${b0.centro.x})`);
+prova(b0.ancora && b0.dietro && [b0.tiratore,b0.portiere].every(q=>Math.abs(q.x)<.9&&Math.abs(q.y)<.9), 'B2. da dietro il portiere si vedono la preparazione del tiratore e la spinta in porta');
 prova(b0.attesa && b0.mani && b0.mani.every(y => y < b0.spalle - 0.02), `B3. il portiere aspetta con le mani basse sull'acqua (mani ${b0.mani}, spalle ${b0.spalle})`);
 await foto('rigore-parata');
 await senzaPunto('Portiere, scelta del tuffo');
@@ -153,6 +155,7 @@ await pg.evaluate(()=>{
 // serie di rigori contro: anticipo del tuffo rispetto al braccio del tiratore che parte in avanti (s); null = nessun tuffo.
 // mira: 'giusto' sul bersaglio del tiratore, 'lato' sul lato opposto
 const serie = (anticipo, n, mira = 'giusto', confronto = null) => pg.evaluate(({ anticipo, n, mira, confronto }) => { const H = window.__pallanuoto, out = [];
+  const disegno=H.senzaDisegno; H.senzaDisegno=true;
   for (let k = 0; k < n; k++) {
     if(confronto)window.__impostaSemeRigore(118+k*7919);
     window.__rigore(1); const A = H.game.arcade, P = A.tiratore, gk = H.teams[0].players[0];
@@ -179,7 +182,7 @@ const serie = (anticipo, n, mira = 'giusto', confronto = null) => pg.evaluate(({
       }
       if (premuto) window.__tasto('keyup', 'KeyK');
       if (!partito && H.ball.state === 'flight' && H.ball.kind === 'shot') {
-        partito = true; ctrlDopo = H.ctrl !== gk;
+        partito = true; ctrlDopo = H.ctrl === gk;
         if(mira==='inAsse'){
           // Sonda calibrata dopo il rilascio del vero tiratore: una traiettoria
           // esattamente sul piano di simmetria dei palmi permette di verificare
@@ -197,7 +200,7 @@ const serie = (anticipo, n, mira = 'giusto', confronto = null) => pg.evaluate(({
     window.__salta(150); H.replay?.interrompiReplay?.(); window.__salta(5);
     out.at(-1).chiuso = !H.game.arcade && !gk.portiereManuale;
   }
-  return out; }, { anticipo, n, mira, confronto });
+  H.senzaDisegno=disegno;return out; }, { anticipo, n, mira, confronto });
 const conta = (l, k) => l.filter(x => x[k]).length, segni = l => l.map(x => (x.cambio ? 'c' : '') + (x.ricaduta ? 'r' : '') + (x.gol ? 'G' : x.bloccata ? 'B' : x.parata ? 'P' : 'F')).join(' ');
 // v1.87: il tuffo troppo presto si giudica su 26 rigori invece di 8. Su 26 il risultato è lo stesso prima e dopo il nuovo ritmo (12 ricadute, 22-23
 // gol), ma con 8 bastava una sequenza di tiri diversa per passare da 4 a 3 ricadute. Le soglie sono nella stessa proporzione, arrotondate in su.
@@ -218,7 +221,7 @@ prova(conta(nessuno, 'gol') >= 7, `B7. senza tuffo: ${conta(nessuno, 'gol')} gol
 prova(conta(presto, 'gol') >= 17 && conta(presto, 'ricaduta') >= 10, `B8. troppo presto il portiere ricade con le mani alte: ${conta(presto, 'gol')} gol su 26, ${conta(presto, 'ricaduta')} ricadute`);
 prova(conta(tardi, 'gol') >= 5, `B9. troppo tardi non arriva: ${conta(tardi, 'gol')} gol su 6`);
 prova(conta(lato, 'gol') >= 5, `B10. lato sbagliato: ${conta(lato, 'gol')} gol su 6`);
-prova(tutti.every(x => x.ctrlDopo !== false && x.chiuso), 'B11. partito il tiro il comando torna al giocatore di prima; finito il rigore il portiere torna a muoversi da solo');
+prova(tutti.every(x => x.ctrlDopo !== false && x.chiuso), 'B11. il comando resta al portiere durante il volo, poi il gioco torna al controllo normale');
 
 // tira Ale negli angoli a PRONTO contro il portiere del computer (riferimento reale: 77-80% di rigori segnati; con 140 tiri della
 // sonda l'82%). Su 30 tiri si accetta dal 57% al 93%: il portiere non le para tutte e Ale non le segna tutte.
