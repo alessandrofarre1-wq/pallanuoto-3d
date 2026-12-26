@@ -47,7 +47,7 @@ const posillipo=squadra({
   atleta(13,'Giancarlo','Agrillo',[porta],77),
   atleta(4,'Fabrizio','Buonocore',[centro,quattro],84),
   atleta(5,'Christos','Afroudakis',[cinque,quattro],84,{nazione:'GRE'}),
-  atleta(6,'Maurizio','Felugo',[due,centro,quattro],86,{correzioni:{pas:6,vis:6}}),
+  atleta(6,'Maurizio','Felugo',[due,centro,quattro],86,{idAspetto:'PS05-maurizio-felugo',correzioni:{pas:6,vis:6}}),
   atleta(7,'Andrea','Scotti Galletta',[centro,quattro],82),
   atleta(8,'Valentino','Gallo',[uno,due],82,{mano:'S'}),
   atleta(9,'Boris','Zloković',[boa],89,{nazione:'SCG'}),
@@ -67,8 +67,8 @@ const recco=squadra({
   atleta(3,'Norbert','Madaras',[uno,due],91,{nazione:'HUN',mano:'S'}),
   atleta(4,'Andrea','Mangiante',[centro,quattro],85),
   atleta(5,'Tamás','Kásás',[quattro,centro,cinque],93,{nazione:'HUN',correzioni:{vis:4,pas:3}}),
-  atleta(6,'Vladimir','Vujasinović',[centro,quattro],92,{nazione:'SRB'}),
-  atleta(7,'Maurizio','Felugo',[due,centro,quattro],87,{correzioni:{pas:6,vis:6}}),
+  atleta(6,'Vladimir','Vujasinović',[centro,quattro],92,{nazione:'SRB',idAspetto:'PR07-vladimir-vujasinovic'}),
+  atleta(7,'Maurizio','Felugo',[due,centro,quattro],87,{idAspetto:'PS05-maurizio-felugo',correzioni:{pas:6,vis:6}}),
   atleta(8,'Alberto','Angelini',[cinque,quattro],89),
   atleta(9,'Daniele','Bettini',[centro,quattro],82),
   atleta(10,'Alessandro','Calcaterra',[boa],91),
@@ -92,7 +92,7 @@ const partizan=squadra({
   atleta(8,'Aleksandar','Radović',[due,centro],85,{nazione:'MNE'}),
   atleta(9,'Dušan','Mandić',[uno,due],77,{mano:'S',notaStorica:'Aveva sedici anni al momento della finale.'}),
   atleta(10,'Stefan','Mitrović',[cinque,quattro],87),
-  atleta(11,'Vladimir','Vujasinović',[centro,quattro],90),
+  atleta(11,'Vladimir','Vujasinović',[centro,quattro],90,{idAspetto:'PR07-vladimir-vujasinovic'}),
   atleta(12,'Miloš','Ćuk',[due,centro],82),
   atleta(13,'Stefan','Živojinović',[porta],79)
 ]);

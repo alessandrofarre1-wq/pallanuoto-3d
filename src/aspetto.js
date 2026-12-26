@@ -44,7 +44,7 @@ const CAPELLI_DOC = { nero: 'nero', castano_scuro: 'castano_scuro', castano: 'ca
 // profilo visivo di una scheda della rosa. tentativo > 0 = rigenerare i soli valori generati (per evitare doppioni nella squadra)
 export function profiloVisivo(g, codice, tentativo = 0) {
   const id = g.id || `${codice}-${g.num}-${g.nomeCompleto || g.nome}`;
-  const r = generatore(`${id}|aspetto|v${VERSIONE_ASPETTO}|${tentativo}`);
+  const r = generatore(`${g.idAspetto || id}|aspetto|v${VERSIONE_ASPETTO}|${tentativo}`);
   const gr = GRUPPO[codice] || 'mista', D = g.aspetto || {}, fonte = D.fonte || 'documentato';
   const meta = {};
   // altezza → scala del corpo (±5%: si vede la differenza senza rompere pose e immersione)
@@ -82,12 +82,13 @@ export function profiloVisivo(g, codice, tentativo = 0) {
 export function profiliSquadra(rosa, codice) {
   const visti = new Set();
   // v0.86: prima chi era nella rosa di 13 usata fino alla v0.85 (inRosa13), così il loro aspetto non cambia; poi gli altri disponibili
-  for (const g of [...rosa].sort((a, b) => (b.inRosa13 ? 1 : 0) - (a.inRosa13 ? 1 : 0) || String(a.id || a.num).localeCompare(String(b.id || b.num)))) {
+  // Le identità condivise da più stagioni fissano il volto prima di differenziare i compagni.
+  for (const g of [...rosa].sort((a, b) => Number(!!b.idAspetto) - Number(!!a.idAspetto) || (b.inRosa13 ? 1 : 0) - (a.inRosa13 ? 1 : 0) || String(a.id || a.num).localeCompare(String(b.id || b.num)))) {
     // v1.46: nei club ogni giocatore ha l'aspetto della sua nazionalità (g.nazione); nelle nazionali è la squadra stessa
     const naz = g.nazione || codice;
     let p = profiloVisivo(g, naz), k = 0;
     const firma = q => `${q.skinTone}|${q.hairColor}|${q.beardStyle}|${q.bodyBuild}`;
-    while (visti.has(firma(p)) && k < 8) p = profiloVisivo(g, naz, ++k);
+    while (!g.idAspetto && visti.has(firma(p)) && k < 8) p = profiloVisivo(g, naz, ++k);
     visti.add(firma(p)); g.profilo = p;
   }
   return rosa;

@@ -220,7 +220,10 @@ function disegnaSquadre(){
     const l=+c.dataset.lato, q=sq(scelta[l]);
     c.classList.toggle('on',l===lato);
     c.querySelector('.cs-band').innerHTML=bandiera(q.codice,'band grande',true);
-    c.querySelector('.cs-nome').textContent=q.nome;
+    const stagione=leggenda(q.codice)?.stagione;
+    const nomeBreve=stagione&&q.nome.endsWith(' '+stagione)?q.nome.slice(0,-stagione.length-1):q.nome;
+    c.querySelector('.cs-nome').textContent=nomeBreve;
+    c.querySelector('.cs-lab').textContent=(l===0?'La tua squadra':'Avversaria')+(stagione?' · '+stagione:'');
     // v0.88 (Ale: «le valutazioni delle squadre dipendono dai giocatori che le compongono»): il Rating viene dai 14 della partita,
     // come scendono in acqua (formazione scelta compresa)
     c.querySelector('.cs-rating').innerHTML=`Rating <b>${valutazione(teams[l])}</b>`;

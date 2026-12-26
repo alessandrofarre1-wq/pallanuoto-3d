@@ -38,6 +38,18 @@ assert.equal(tutti('PS05').find(g=>g.nome==='Agrillo').ruolo,0);
 assert.deepEqual(tutti('PR07').filter(g=>g.ruolo===0).map(g=>g.nome),['Tempesti']);
 assert.deepEqual(tutti('PB11').filter(g=>g.ruolo===0).map(g=>g.nome),['Soro','Živojinović']);
 
+// La scheda e i voti appartengono alla stagione, ma il viso e le proporzioni sono della persona.
+for(const [nome,prima,dopo] of [['Maurizio Felugo','PS05','PR07'],['Vladimir Vujasinović','PR07','PB11']]){
+  const edizioni=[prima,dopo].map(c=>tutti(c).find(g=>g.nomeIntero===nome));
+  assert.notEqual(edizioni[0].id,edizioni[1].id);
+  const tratti=edizioni.map(g=>{
+    const {playerId,...profilo}=g.profilo;
+    assert.equal(playerId,g.id);
+    return profilo;
+  });
+  assert.deepEqual(tratti[0],tratti[1],nome+' deve mantenere la stessa identità visiva');
+}
+
 const cagliari=leggenda('RN09'), disponibili=tutti('RN09'), base=rosa('RN09');
 assert.equal(cagliari.allenatore,'Curreli');
 assert.equal(cagliari.impianto,'su-siccu');
