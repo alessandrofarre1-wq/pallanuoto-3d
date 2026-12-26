@@ -368,6 +368,7 @@ jobs:
       - run: npm run ambiente-animato
       - run: npm run costumi -- --no-build
       - run: npm run impianti -- --no-build
+      - run: npm run pregara
       - run: npm run replay -- --no-build
       - run: npm run highlights
       - run: npm run pagelle

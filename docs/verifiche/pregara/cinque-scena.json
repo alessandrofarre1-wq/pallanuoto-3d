@@ -1,0 +1,58 @@
+{
+  "metodo": "Coreografia della scena campionata a 60 Hz da 44 a 48 s, più istanti esatti ai due lati del taglio. Le distanze riguardano i bersagli delle mani nella cattura adattata alla scena. Per la prova delle superfici dei palmi sul modello renderizzato si vedano le verifiche articolari.",
+  "scena": "cinque",
+  "inizioSecondi": 44,
+  "durataSecondi": 4,
+  "frequenzaHz": 60,
+  "campioniDiScena": 241,
+  "passaggioDiCameraSecondi": 45.925,
+  "massimoPassoOrizzontaleCmPerFotogramma": 3.13,
+  "camminate": [
+    "07_01",
+    "35_01"
+  ],
+  "formatiRose": [
+    [
+      13,
+      13
+    ],
+    [
+      7,
+      13
+    ]
+  ],
+  "incontri": [
+    {
+      "saluto": "alto",
+      "atletiCMU": [
+        "20_11",
+        "21_11"
+      ],
+      "postoInRosa": 4,
+      "secondiDellaRipresa": 1.925,
+      "secondoDelContatto": 45.083333333333336,
+      "quotaBersaglioDalPavimentoMetri": 1.861,
+      "distanzaBersagliCm": {
+        "primaDi200ms": 99.5,
+        "alContatto": 0.1,
+        "dopo200ms": 62.64
+      }
+    },
+    {
+      "saluto": "basso",
+      "atletiCMU": [
+        "20_12",
+        "21_12"
+      ],
+      "postoInRosa": 6,
+      "secondiDellaRipresa": 2.0416666666666665,
+      "secondoDelContatto": 46.75833333333333,
+      "quotaBersaglioDalPavimentoMetri": 1,
+      "distanzaBersagliCm": {
+        "primaDi200ms": 69.9,
+        "alContatto": 0.1,
+        "dopo200ms": 16.46
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "metodo": "Campionamento in Three.js delle ossa del modello GLB del pallanuotista a 60 Hz in Chromium. Due atleti della rosa italiana, con gamba di appoggio opposta. Le quote sono in coordinate mondo. La superficie delle mani viene dal punto di presa e dalla normale del modello. Per le tibie si interpola anche il segmento ginocchio–caviglia contro la faccia verticale della coperta in ciascun fotogramma.",
+  "riproduzione": "npm run pregara (controllo articolare in tests/pregara-bordo.mjs)",
+  "campioneHz": 60,
+  "copertaMetri": 0.31,
+  "bordoMetriZ": 12.5,
+  "fotogrammiFinali": 844,
+  "prima": {
+    "atleta": "Nicosia",
+    "escursionePunteDuranteCaricoCm": {
+      "D": 55.226,
+      "S": 55.35
+    },
+    "escursionePreseInTrazioneCm": {
+      "D": 13.714,
+      "S": 13.754
+    },
+    "scavalcamentoGinocchioRispettoAllaCopertaCm": {
+      "D": -55.1,
+      "S": 40.6
+    },
+    "massimoSpostamentoBacinoRisalitaCmPerFotogramma": 51.18,
+    "massimoSpostamentoPuntaRisalitaCmPerFotogramma": 78.1
+  },
+  "dopo": [
+    {
+      "atleta": "Nicosia",
+      "gambaAvanti": "S",
+      "fotogrammi": 422,
+      "escursionePunteDuranteCaricoCm": {
+        "D": 0.0,
+        "S": 0.0
+      },
+      "escursioneSuperficiPalmariInTrazioneCm": {
+        "D": 0.0,
+        "S": 0.0
+      },
+      "ingressoNelPianoAcquaSecondiDalloStaccoTV": {
+        "palmoD": 1.35,
+        "palmoS": 1.35,
+        "testa": 1.383,
+        "torace": 1.4,
+        "ginocchioD": 1.467,
+        "piedeD": 1.533,
+        "puntaD": 1.55
+      },
+      "altezzaSulCiglioCm": {
+        "ginocchio": {
+          "D": 15.9,
+          "S": 17.2
+        },
+        "piede": {
+          "D": 19.3,
+          "S": 22.3
+        },
+        "punta": {
+          "D": 9.9,
+          "S": 9.0
+        }
+      },
+      "minimoMargineTibiaSulCiglioCm": {
+        "D": 15.8,
+        "S": 17.1
+      },
+      "massimoSpostamentoBacinoRisalitaCmPerFotogramma": 2.77,
+      "massimoSpostamentoPuntaRisalitaCmPerFotogramma": 6.97,
+      "massimoSpostamentoPalmoNelRaccordoAllaNuotataCmPerFotogramma": 6.28
+    },
+    {
+      "atleta": "Bruni",
+      "gambaAvanti": "D",
+      "fotogrammi": 422,
+      "escursionePunteDuranteCaricoCm": {
+        "D": 0.0,
+        "S": 0.0
+      },
+      "escursioneSuperficiPalmariInTrazioneCm": {
+        "D": 0.0,
+        "S": 0.0
+      },
+      "ingressoNelPianoAcquaSecondiDalloStaccoTV": {
+        "palmoD": 1.967,
+        "palmoS": 1.967,
+        "testa": 2.017,
+        "torace": 2.05,
+        "ginocchioD": 2.133,
+        "piedeD": 2.2,
+        "puntaD": 2.217
+      },
+      "altezzaSulCiglioCm": {
+        "ginocchio": {
+          "D": 16.1,
+          "S": 15.3
+        },
+        "piede": {
+          "D": 22.5,
+          "S": 19.8
+        },
+        "punta": {
+          "D": 9.3,
+          "S": 10.4
+        }
+      },
+      "minimoMargineTibiaSulCiglioCm": {
+        "D": 16.1,
+        "S": 15.2
+      },
+      "massimoSpostamentoBacinoRisalitaCmPerFotogramma": 2.56,
+      "massimoSpostamentoPuntaRisalitaCmPerFotogramma": 6.44,
+      "massimoSpostamentoPalmoNelRaccordoAllaNuotataCmPerFotogramma": 7.22
+    }
+  ],
+  "gruppo": {
+    "secondiNellaScena": 1.5,
+    "scena": "tuffo",
+    "squadra": 0,
+    "avanzamentoPercentualeDeiQuattroViciniInquadrati": [
+      19,
+      78,
+      100,
+      36
+    ],
+    "ordine": "Posti progressivi i=3,4,5,6 della prima rosa. Il gesto arriva al 100% in nuotata."
+  },
+  "tavolaFotografica": {
+    "provenienza": "Le quattro immagini di confronto sono fotogrammi della camera di gioco; i dettagli in basso provengono da una camera laterale di verifica sullo stesso modello.",
+    "primaSecondiDallAvvioDelPregara": {
+      "tuffo": 17.4,
+      "risalita": 33.0
+    },
+    "dopoSecondiDallAvvioDelPregara": {
+      "tuffo": 17.3,
+      "risalita": 32.96
+    },
+    "dettagliRisalitaPercentualeDelGesto": [
+      33,
+      51,
+      67,
+      94
+    ]
+  }
+}

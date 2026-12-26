@@ -5,6 +5,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
+## Presentazione della partita
+
+Le due voci usano il calendario della modalità, le rose schierate e precedenti documentati per quella coppia di squadre. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta.
+
 ## Composizione delle chiamate italiane
 
 La regia può unire due registrazioni intere della stessa voce quando i due dettagli appartengono alla stessa azione. Sul passaggio il cognome deve corrispondere al ricevitore, sul tiro al tiratore. Le due parti attraversano separatamente i controlli su fatti, identità, disponibilità e durata. Se nel frattempo cambia l’azione, la regia può fermarsi alla prima parte. Una pausa o un gol possono interrompere la sequenza. La memoria conta le parti effettivamente iniziate. Dopo aver usato le formulazioni preferite, la regia può scegliere una riserva inedita con lo stesso tema, gli stessi fatti richiesti e lo stesso valore informativo. Il repertorio usa i file vocali già installati e il sistema di ascolto offline della partita.

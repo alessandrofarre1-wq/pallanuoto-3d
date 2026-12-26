@@ -2,6 +2,8 @@ import * as replay from './replay.js';
 import { aggiornaScenaSonora, sospendiScenaSonora } from './audio.js';
 import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
+import './pregara.css';
+import { aggiornaPregara, chiudiPregara, collegaPregara, pregaraAttivo, sospendiPregara, statoPregara } from './pregara.js';
 import { diagnosticaReplay } from './grafica/replay.js';
 import { chiudiPresentazioneReplay } from './replay-regia.js';
 import { avanzaHighlights, chiudiHighlights, elencoHighlights, highlightsAttivi, highlightsInCorso, osservaHighlights, richiediHighlights, trattieniMondoHighlights } from './highlights.js';
@@ -58,7 +60,7 @@ let last=performance.now(), hudT=1;
 // tornando da un'altra app i primi fotogrammi sono lunghi: non devono contare come "dispositivo lento"
 // uscendo dall'app (o cambiando scheda) a partita in corso il gioco va in pausa: al ritorno si riprende dal menu
 document.addEventListener('visibilitychange',()=>{ qualitaVisiva.reset(); last=performance.now();
-  if(document.hidden){ replay.interrompiReplay(); chiudiPresentazioneReplay(); }
+  if(document.hidden){ sospendiPregara(); replay.interrompiReplay(); chiudiPresentazioneReplay(); }
   if(document.hidden && ['play','stop','countdown'].includes(game.state)){ cronaca.chiudiRegistro(); togglePause(); } });
 // il gioco è solo in orizzontale: in verticale resta fermo sotto la schermata "Ruota il dispositivo" (stile.css) e riparte da
 // solo appena si gira il telefono
@@ -75,6 +77,15 @@ function loop(now){
   const raw=Math.min(0.1,frameMs/1000); last=now;
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
   document.body.classList.toggle('gioco',inPartita);
+  if(pregaraAttivo()){
+    if(document.hidden||verticale()){
+      sospendiScenaSonora(); sospendiPregara();
+    }else{
+      aggiornaScenaSonora('pregara',impiantoAttuale(),ball,camera.matrixWorld.elements);
+      aggiornaPregara(raw);
+    }
+    requestAnimationFrame(loop); return;
+  }
   if(verticale()&&inPartita){ sospendiScenaSonora(); replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
@@ -131,5 +142,7 @@ const telecronaca = installaTelecronaca({
     return () => { const i = cronaca.ascoltatori.indexOf(listener); if (i >= 0) cronaca.ascoltatori.splice(i, 1); };
   },
 });
+collegaPregara(telecronaca,input.resetInput);
+window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);
