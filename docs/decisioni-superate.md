@@ -1,3 +1,7 @@
+## v2.05 — Il passaggio dal menu alla contesa
+
+In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.
+
 ## v2.04 — Diretta, tribuna e materiali degli impianti
 
 La regia può abbinare due battute preregistrate della stessa voce a un fatto osservato. I cognomi precedentemente autonomi possono accompagnare il gesto del rispettivo giocatore. La regola audio v1.66 prevedeva soltanto registrazioni d’archivio. I campioni originali prodotti su fal.ai entrano ora nel gioco come MP3 locali con provenienza documentata.

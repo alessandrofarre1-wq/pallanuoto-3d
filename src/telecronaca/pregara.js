@@ -6,7 +6,7 @@ const dataISO = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
 const gol = n => Number.isSafeInteger(n) && n >= 0;
 const nomiGare = { a1: 'Serie A1', champions: 'Champions League', mondiali: 'Mondiali', europei: 'Europei', olimpiadi: 'Olimpiadi' };
 const fontiWeb = a => Array.isArray(a) && a.length > 0 && a.every(s => typeof s === 'string' && /^https:\/\/[^/\s]+\//.test(s));
-const giocatori = t => (t?.rosa || []).filter(p => p?.id && p.nome && !p.senzaNome);
+const giocatori = t => Array.isArray(t?.rosa) ? t.rosa.filter(p => p?.id && p.nome && !p.senzaNome) : [];
 
 export function dataPregara(dati) {
   const adesso = dataISO(dati.al) ? dati.al : new Date().toISOString().slice(0, 10);
@@ -81,7 +81,8 @@ function prossimaDocumentata(dati, competizione, codici, nome) {
 }
 
 export function creaScalettaPregara(dati = {}, archivio = {}) {
-  const { teams = [], carriera, valutazioni = [], variante = 0 } = dati;
+  const { carriera, valutazioni = [], variante = 0 } = dati;
+  const teams = Array.isArray(dati.teams) ? dati.teams : [];
   const al = dataPregara(dati);
   const codici = teams.map(codice), nome = c => teams.find(t => codice(t) === c)?.name || dati.nomeSquadra?.(c) || c;
   const fatti = [], cues = [];
@@ -100,7 +101,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     const titolari = t.players?.map(p => convocati.find(g => g.id === p?.scheda?.id)).filter(Boolean);
     const g = [...(titolari?.length ? titolari : convocati)].filter(g => Number.isFinite(g.ovr)).sort((a, b) => b.ovr - a.ovr)[0];
     return g && indica('giocatore', { squadra: codice(t), identity: codice(t) + ':' + g.id, nome: g.nomeIntero || g.nome,
-      testo: nome(codice(t)) + ' · ' + (g.nomeIntero || g.nome), fonte: 'formazione', valutazione: g.ovr });
+      testo: nome(codice(t)) + ' · ' + (g.nomeIntero || g.nome), fonte: titolari?.length ? 'formazione' : 'rosa', titolare: !!titolari?.length, valutazione: g.ovr });
   });
   let pronostico;
   if (valutazioni.length === 2 && valutazioni.every(x => Number.isFinite(x) && x > 0)) {
@@ -145,7 +146,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const notizia = varianteDi(notizie), mercato = notizia && indica(notizia.variant === 'notiziaConfermata' ? 'trasferimento' : 'indiscrezione',
     { testo: notizia.text, fonte: notizia.fonti, data: notizia.data, squadra: notizia.teamCode });
   registra('saluto', 'tribuna', 0, 6, [prendi('saluto')]);
-  registra('risposta', 'tribuna', 1, 10.1, [prendi('risposta')], null, { facoltativo: true });
+  registra('risposta', 'tribuna', 1, 10.1, [prendi('risposta')]);
   const squadreAudio = [nomeAudio(codici[0], 'prima'), nomeAudio(codici[1], 'seconda')];
   registra('ingresso', 'ingresso', 6, 14, squadreAudio.every(Boolean) ? squadreAudio : [prendi('ingresso')]);
   if (scheda) registra('precedente', 'secco', 11, 20, [storia.clip], scheda, { episodio: storia });
@@ -162,7 +163,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (!cues.some(c => c.id === id)) registra(id, scena, da, entro, principali, r);
   }
   if (risultato) aggiungiRisultato(risultato, 'risultato', 'acqua', 19, 32);
-  const esterna = (dati.rumors || []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
+  const esterna = (Array.isArray(dati.rumors) ? dati.rumors : []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
     && dataISO(n.data) && dataISO(n.scadenza) && n.data <= al && al <= n.scadenza && fontiWeb(n.fonti)
     && teams.some(t => giocatori(t).some(g => codice(t) + ':' + g.id === n.identity)));
   const soggetto = esterna && teams.flatMap(t => giocatori(t).map(g => ({ identity: codice(t) + ':' + g.id, nome: g.nomeIntero || g.nome })))
@@ -179,14 +180,22 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (risultato) registra('notizia', 'uscita', 31, 40, [notizia], mercato);
     else registra('notizia', 'acqua', 19, 31, [notizia], mercato);
   }
+  if (!risultato && !mercato && storia) {
+    const altraStoria = varianteDi(schede.filter(s => s.family !== storia.family && s.storia.giocatore));
+    if (altraStoria) registra('atletaArchivio', 'acqua', 19, 31, [altraStoria.clip], {
+      tipo: 'archivio', testo: altraStoria.text, fonte: altraStoria.fonti, data: altraStoria.storia.data,
+    }, { episodio: altraStoria, soloVivace: true });
+  }
   registra('acqua', 'acqua', 19, 31, [prendi('riscaldamento')], null, { facoltativo: true });
   const altra = ultime.find(r => r.competizione !== risultato?.competizione);
   if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 'uscita', 31, 39);
   if (prossima && !cues.some(c => c.scena === 'uscita')) registra('calendario', 'uscita', 31, 39,
     [prendi('calendario', 'prossima'), prendi('competizione', prossima.competizione), nomeAudio(prossima.casa, 'prima'), nomeAudio(prossima.ospite, 'seconda')], prossima);
   const presenti = gioc.filter(g => persona(g));
-  registra('presentazione', 'presentazione', 35, 44, [prendi('presentazione'), ...presenti.map(persona)], presenti.length
-    ? { testo: presenti.map(p => p.nome).join(' · ') } : null);
+  const osservati = presenti.length === 2 && presenti.every(p => p.titolare);
+  const protagonisti = presenti.length ? { fonte: osservati ? 'formazione' : 'rosa',
+    testo: presenti.map(p => p.nome + (osservati ? ' (' + p.valutazione + ')' : '')).join(' · ') } : null;
+  registra('presentazione', 'presentazione', 35, 44, [prendi('presentazione', 'standard'), ...presenti.map(persona)], protagonisti);
   registra('cinque', 'cinque', 42, 48, [prendi('cinque')], null, { facoltativo: true });
   if (pronostico) {
     const previsione = pronostico.favorita ? prendi('pronostico', 'favorita', { teamCode: pronostico.favorita }) : prendi('pronostico', 'equilibrio');

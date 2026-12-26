@@ -60,7 +60,8 @@ export function avviaPregara(dati, alFischio) {
   document.getElementById('pregaraTV').hidden = false;
   document.getElementById('pregaraSalta').focus({ preventScroll: true });
   mostraGrafica(stato, momentoPregara(0));
-  import('./grafica/pregara.js').then(scena => {
+  import('./grafica/pregara.js').then(async scena => {
+    await scena.preparaAccappatoi();
     if (corrente !== stato) return;
     stato.scena = scena;
     scena.apriScenaPregara(dati);
@@ -91,6 +92,7 @@ export function aggiornaPregara(dt) {
   voci?.aggiornaVociPregara(istante);
   stato.scena.disegnaScenaPregara({ ...istante, dt });
   stato.secondi = Math.min(DURATA_PREGARA, stato.secondi + Math.max(0, dt));
+  if (stato.secondi === DURATA_PREGARA) chiudiPregara();
 }
 
 export function sospendiPregara() { if (corrente) voci?.pausaVociPregara(); }

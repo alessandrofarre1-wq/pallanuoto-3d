@@ -70,7 +70,7 @@ try {
     ]);
     const ctx = new AudioContext(); await ctx.resume();
     const duck = [], emesse = [], chiamate = [];
-    const audio = createCommentaryAudio({ getContext: () => ctx, manifest: { clips: [] }, rotatingCache: true, encodedStore: null, volume: .55,
+    const audio = createCommentaryAudio({ getContext: () => ctx, manifest: { clips: [] }, rotatingCache: true, volume: .55,
       duck: value => duck.push(value), onDebug: e => { if (e.type === 'play-start') emesse.push(e.clipId); } });
     await audio.prepare();
     const voci = creaVociPregara({ piano, audio, onCue: c => chiamate.push(c.id) });
@@ -88,10 +88,16 @@ try {
     const limiteAudio = ctx.currentTime + cue.durata + 5, bloccato = performance.now() + 45000;
     while (referto.getDebug().attiva && ctx.currentTime < limiteAudio && performance.now() < bloccato) await new Promise(resolve => setTimeout(resolve, 20));
     const completa = !referto.getDebug().attiva;
-    referto.chiudi(); audio.dispose(); await ctx.close();
+    referto.chiudi(); audio.dispose();
+    const offline = createCommentaryAudio({ getContext: () => ctx, manifest: { clips: [] },
+      rotatingCache: true, fetcher: () => { throw Error('offline'); } });
+    await offline.prepare();
+    const daDisco = await offline.preparaClip(cue.parti[0]), richiesteOffline = offline.getMetrics().downloads;
+    offline.dispose(); await ctx.close();
     return { chiamate, emesse: emesse.slice(0, primaDelReferto), duck: duckIniziale, attiva, pausa, fine,
-      completa, tabellino: emesse.slice(primaDelReferto) };
+      completa, daDisco, richiesteOffline, tabellino: emesse.slice(primaDelReferto) };
   }, { piano });
+  assert.equal(esito.daDisco, true); assert.equal(esito.richiesteOffline, 0);
   assert.equal(esito.completa, true, 'Referto incompleto: ' + JSON.stringify(esito.tabellino));
   assert.deepEqual(esito.tabellino, recente.parti.map(p => p.id));
   assert.deepEqual(esito.chiamate, ['saluto', 'ingresso']);

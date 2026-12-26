@@ -181,6 +181,14 @@ export function createCommentaryAudio({
       return storeCall(()=>store.get(identity(clip)));
     },()=>{localKeys.add(key);},localKeys.has(key));
   }
+  async function writeLocal(key,clip,bytes,check){
+    if(!storeWritable)return;
+    try{
+      const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
+      if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
+      else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
+    }catch(error){check();storeWritable=false;storeError(error);}
+  }
   async function decodeWarm(job){
     const check=()=>!disposed&&job.epoch===cacheEpoch&&!job.closed;
     if(!check())return false;
@@ -425,7 +433,7 @@ export function createCommentaryAudio({
           const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache'});
           check();
           if(!response?.ok||response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin))return false;
-          await encodedInput(clip,check,()=>response.arrayBuffer(),()=>{},true);
+          await encodedInput(clip,check,()=>response.arrayBuffer(),bytes=>writeLocal(key,clip,bytes,check),true);
         }
       }
       check();failures.delete(key);
@@ -478,14 +486,7 @@ export function createCommentaryAudio({
           if(!response?.ok) throw audioError('http-error');
           if(response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin)) throw audioError('unsafe-redirect');
           if(rotatingCache){
-            await encodedInput(clip,check,()=>response.arrayBuffer(),async bytes=>{
-              if(!storeWritable)return;
-              try{
-                const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
-                if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
-                else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
-              }catch(error){check();storeWritable=false;storeError(error);}
-            });
+            await encodedInput(clip,check,()=>response.arrayBuffer(),bytes=>writeLocal(key,clip,bytes,check));
             failures.delete(key);
             return;
           }

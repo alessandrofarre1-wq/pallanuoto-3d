@@ -11,7 +11,8 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
         if (chiusa) return;
         if (caricati.has(clip.id)) continue;
         caricati.add(clip.id);
-        await audio.preparaClip(clip, { signal: chiusura.signal });
+        try { await audio.preparaClip(clip, { signal: chiusura.signal }); }
+        catch { /* Una registrazione assente non deve bloccare la scena seguente. */ }
       }
     }
   }
@@ -58,8 +59,8 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     if (attiva) { attiva = null; audio.stop('pregara-pausa'); }
   }
   function chiudi() { if (!chiusa) { chiusa = true; chiusura.abort(); pausa(); } }
-  const inFrequenza = piano.cues.filter(c => !c.facoltativo || frequenza !== 'discreta');
+  const inFrequenza = piano.cues.filter(c => (!c.facoltativo || frequenza !== 'discreta') && (!c.soloVivace || frequenza === 'vivace'));
   piano = { ...piano, cues: inFrequenza };
-  const pronto = prepara().catch(() => {});
+  const pronto = prepara();
   return { aggiorna, pausa, chiudi, pronto, getDebug: () => ({ scena: istante?.fase, attiva: attiva?.id, ascoltate: [...usati] }) };
 }
