@@ -235,8 +235,6 @@ function aggiornaEmergenzaVista(){
   const el=$('emergenzaBoa'); if(!el) return;
   const q=emergenzaOfferta(teams[0]), visibile=q!=null;
   el.hidden=!visibile; document.body.classList.toggle('emergenza-visibile',visibile);
-  const stato=$('tCambi')?.dataset.stato;
-  el.classList.toggle('sopra-cambi',stato==='consiglio'||stato==='corso');
   if(!visibile||emergenzaKey===String(q)) return;
   emergenzaKey=String(q);
   el.querySelector('b').textContent=EMERGENZE[q].nome;

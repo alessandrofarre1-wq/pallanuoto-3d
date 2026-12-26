@@ -279,6 +279,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
+  - Lontano dal suo posto nuota (v2.04, Ale: «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le braccia
+    e non è normale»): oltre 3 m (`nuota`) si distende a stile libero e guarda dove va; si rialza a 1,2 m (`arriva`) e finisce di
+    gambe. Dallo scatto d'inizio sono 3,75 m: disteso in 0,3 s, al suo posto in 2,1-2,2 s (prima 2,0 s, in piedi). Fra i pali non
+    cambia niente: lì non è mai a più di 2,7 m dal posto. Non vale con la palla in mano, sul tiro, sulla palombella e quando sale
+    in attacco come settimo uomo (`portiereANuoto`, prova `npm run portiere-nuota`).
   - Uscita: avanza mentre l'attaccante si avvicina, tutto fuori a 5,5 m (`piena`); dura ancora 0,6 s se un difensore passa davanti
     (`tieni`). Con il tiro in volo non torna verso la linea. È «fuori dai pali» per la palombella oltre 1,5 m (prima 1,3).
   - Tuffo: scatto subito dopo la reazione; anche sulla lettura sbagliata parte dalla parte della palla, in ritardo e corto. Dalla

@@ -1,3 +1,9 @@
+## v2.04 — Schemi sopra i cambi, portiere che torna in piedi
+
+I riquadri degli schemi stavano nella riga alta al centro (60 px dal fondo) e CAMBI in quella bassa (8 px), con il tasto dell’emergenza sulla boa che saliva sopra CAMBI (`sopra-cambi`). Ale, dal video del 26/12: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti». Ora schemi, emergenza e lotta al centro stanno nella riga bassa e CAMBI in quella sopra; se su un telefono stretto gli schemi vanno su due righe, CAMBI sale sopra la seconda. La TV tiene libera la stessa fascia di prima. Le attese di `tests/comandi-tablet.mjs` sono cambiate di conseguenza (CAMBI sopra gli schemi e sopra l’aiuto difensivo).
+
+Il portiere lontano dal suo posto scivolava di lato in piedi, senza mai nuotare (v1.60: «non nuota mai»): dopo lo scatto d’inizio faceva così 3,75 m lungo la linea di porta. Ale: «raggiunge la porta senza nuotare con le braccia e non è normale». Ora oltre 3 m nuota a stile libero e si rialza a 1,2 m; fra i pali resta in verticale come nella v1.60.
+
 ## v2.03 — Chi nuotava e riceveva da dietro non si girava
 
 Chi nuotava verso la porta e riceveva alla mano un passaggio da dietro continuava a nuotare fino a 0,3 s dall’arrivo, si alzava, prendeva la palla senza girarsi e ripartiva dopo 0,25 s. Ora, in ripartenza e a più di 10 m dalla porta, con almeno 0,4 s di volo, fa il giro con la palla (Ale, 26/12): si alza al lancio (0,8 s prima dell’arrivo), la mira del passaggio conta su 0,4 della sua velocità invece di 0,8, resta dritto 0,6 s dopo la presa e in tutto questo tempo il fronte del gioco resta fermo: il corpo lo gira il disegno. Senza questo il gioco girava il corpo da solo verso un punto d’arrivo appena dietro, e il giro disegnato tornava indietro.

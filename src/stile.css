@@ -213,7 +213,9 @@ body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#emergenzaBoa,#player,#cronaca,#
 /* ---------- schemi: in alto a sinistra (chiusi mostrano solo lo schema in uso; oro = scelta attiva) ---------- */
 #tac{position:fixed;top:calc(44px + var(--st));right:calc(100px + var(--sr));display:flex;gap:4px;z-index:9;flex-wrap:wrap;justify-content:flex-start;max-width:min(40vw,420px)}
 /* Chiamate in parità: una scelta durante l'azione, poi il campo torna libero. */
-#chiamateAttacco{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(60px + var(--sb));transform:translateX(-50%);width:min(330px,calc(100vw - 440px - var(--sl) - var(--sr)));display:flex;flex-wrap:wrap;gap:5px;z-index:9}
+/* v2.04 (Ale: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti»): riga in basso per schemi,
+   emergenza e lotta al centro, che non compaiono mai insieme; CAMBI nella riga sopra */
+#chiamateAttacco{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);width:min(330px,calc(100vw - 440px - var(--sl) - var(--sr)));display:flex;flex-wrap:wrap;gap:5px;z-index:9}
 #schemaZonaCampo[hidden],#chiamateAttacco[hidden]{display:none}
 #chiamateAttacco button:disabled{opacity:.52;cursor:default}
 #chiamateAttacco button{box-sizing:border-box;flex:1 0 60px;min-width:44px;min-height:44px;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(10,30,46,.88);border:1px solid var(--h-ciano);border-radius:var(--h-r);color:var(--h-testo);font:700 12px system-ui;line-height:1.2;touch-action:manipulation;cursor:pointer}
@@ -227,7 +229,6 @@ body.chiamate-visibili #fight{display:none!important}
 /* v1.17: tasto a comparsa della difesa di emergenza (centroboa davanti), oro come le azioni richieste, 44 px */
 #emergenzaBoa{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:9;box-sizing:border-box;min-width:150px;min-height:44px;padding:4px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(10,30,46,.9);border:2px solid var(--h-oro);border-radius:var(--h-r);color:var(--h-testo);font:700 12px system-ui;line-height:1.2;box-shadow:0 0 0 3px rgba(255,200,60,.32),var(--h-ombra);touch-action:manipulation;cursor:pointer}
 #emergenzaBoa[hidden]{display:none}
-#emergenzaBoa.sopra-cambi{bottom:calc(60px + var(--sb))}
 #emergenzaBoa small{text-transform:uppercase;font-size:8.5px;letter-spacing:.08em;color:var(--h-oro)}
 #emergenzaBoa b{font-size:14px;white-space:nowrap}
 #emergenzaBoa kbd{position:absolute;right:6px;top:4px;font:700 9px system-ui;color:var(--h-tenue)}
@@ -262,7 +263,7 @@ body.touch #pname .ruolo{display:none}
 #pstat{font-size:11px;color:var(--h-tenue);margin-top:2px;font-variant-numeric:tabular-nums}
 #pstat b{color:var(--h-oro)}
 /* lotta al centro: sopra CAMBI, senza sovrapporsi ai comandi laterali */
-#fight{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(62px + var(--sb));transform:translateX(-50%);width:min(210px,calc(100vw - 440px - var(--sl) - var(--sr)));background:var(--h-bg);border:1px solid var(--h-linea);border-radius:var(--h-r);padding:4px 9px 6px;font-size:10.5px;font-weight:700;z-index:6;pointer-events:none;display:none;box-shadow:var(--h-ombra)}
+#fight{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);width:min(210px,calc(100vw - 440px - var(--sl) - var(--sr)));background:var(--h-bg);border:1px solid var(--h-linea);border-radius:var(--h-r);padding:4px 9px 6px;font-size:10.5px;font-weight:700;z-index:6;pointer-events:none;display:none;box-shadow:var(--h-ombra)}
 body.vista-porta #fight{left:calc(8px + var(--sl));top:46%;bottom:auto;transform:translateY(-50%);width:clamp(112px,17vw,160px);box-sizing:border-box}
 body.vista-porta #fight .fl{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
 body.vista-porta #fight #fstato{grid-column:1/-1;grid-row:1}
@@ -651,6 +652,7 @@ body.touch #fps b{font-size:12px}
 #qte small{font-weight:700;opacity:.8;margin-left:.4em}
 @keyframes qteBatte{to{box-shadow:0 0 0 7px rgba(255,200,60,.15),0 4px 14px rgba(0,0,0,.35)}}
 body.touch:not(.senza-tasti) #qte{display:none}
+body.chiamate-visibili #qte{bottom:calc(var(--sb,0px) + 112px)}      /* v2.04: gli schemi ora stanno nella riga in basso */
 body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;box-shadow:0 0 0 2px #c7a0ff;animation:none}
 :is(.tb.premi,body.esce-ora .tb[data-b="gk"]){border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}
@@ -713,7 +715,7 @@ body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;b
 
 /* cambi durante il gioco (pulsante CAMBI, tasto B): il gioco non si ferma */
 /* CAMBI: in basso al centro, fondo trasparente e testo pieno; area di tocco di 44 px. */
-#tCambi{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);height:44px;padding:0 10px;border-radius:var(--h-r);background:rgba(12,27,48,.52);border:1px solid var(--h-linea);z-index:8;display:flex;align-items:center;gap:5px;color:var(--h-testo);box-shadow:var(--h-ombra);cursor:pointer;font:800 11px system-ui}
+#tCambi{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(60px + var(--sb) + clamp(0px,(630px - 100vw + var(--sl) + var(--sr))*1000,49px));transform:translateX(-50%);height:44px;padding:0 10px;border-radius:var(--h-r);background:rgba(12,27,48,.52);border:1px solid var(--h-linea);z-index:8;display:flex;align-items:center;gap:5px;color:var(--h-testo);box-shadow:var(--h-ombra);cursor:pointer;font:800 11px system-ui}
 #tCambi svg{width:18px;height:18px;flex:none}
 #cambiBox{position:fixed;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);max-width:min(560px,calc(100vw - 300px));display:none;flex-direction:column;gap:5px;
   background:rgba(10,28,58,.88);border:1px solid var(--h-linea);border-radius:12px;padding:8px 34px 8px 10px;z-index:12;box-shadow:var(--h-ombra);color:#fff;font:600 12px system-ui}
@@ -1157,7 +1159,7 @@ body.touch-tablet{
   --t-colonna:calc(var(--t-destra) + var(--t-principale) + var(--t-spazio));
   --t-gruppo:calc(var(--t-lato) + 2 * var(--t-principale) + 2 * var(--t-spazio) + var(--t-secondario));
   --t-centro:min(390px,calc(100vw - var(--sl) - var(--sr) - 2 * var(--t-gruppo) - 24px));
-  --t-riga-schemi:calc(var(--t-base) + 62px);
+  --t-riga-cambi:calc(var(--t-base) + 62px);
 }
 .touch-tablet #joy{
   left:calc(var(--sl) + var(--t-lato));bottom:var(--t-base);width:var(--t-leva);height:var(--t-leva);
@@ -1178,15 +1180,15 @@ body.touch-tablet .tb[data-b="sprint"]{right:calc(var(--t-destra) + (var(--t-pri
 body.touch-tablet .tb[data-b="pass"]{right:var(--t-colonna);bottom:var(--t-base)}
 body.touch-tablet .tb:is([data-b="lob"],[data-b="gk"]){right:calc(var(--t-colonna) + (var(--t-principale) - var(--t-secondario)) / 2);bottom:var(--t-fila-alta)}
 body.touch-tablet .tb[data-b="sw"]{right:calc(var(--t-colonna) + var(--t-principale) + var(--t-spazio));bottom:var(--t-base)}
-.touch-tablet #chiamateAttacco{bottom:var(--t-riga-schemi);width:var(--t-centro);gap:8px}
+.touch-tablet #chiamateAttacco{bottom:var(--t-base);width:var(--t-centro);gap:8px}
 .touch-tablet #chiamateAttacco button{min-height:52px}
 .touch-tablet #chiamateAttacco small,.touch-tablet #emergenzaBoa small{font-size:10px}
 .touch-tablet #chiamateAttacco b,.touch-tablet #emergenzaBoa b{font-size:15px}
-.touch-tablet #tCambi{bottom:var(--t-base);height:52px;max-width:var(--t-centro);padding-inline:14px}
+.touch-tablet #tCambi{bottom:var(--t-riga-cambi);height:52px;max-width:var(--t-centro);padding-inline:14px}
 .touch-tablet #tCambi b{font-size:15px}
 .touch-tablet #tCambi small{font-size:11px}
 .touch-tablet #emergenzaBoa{bottom:var(--t-base);min-height:52px;max-width:var(--t-centro)}
-.touch-tablet #emergenzaBoa.sopra-cambi,.touch-tablet:not(.vista-porta) #fight{bottom:var(--t-riga-schemi)}
+.touch-tablet:not(.vista-porta) #fight{bottom:var(--t-base)}
 .touch-tablet #tPause,.touch-tablet .tb.ang{right:var(--t-destra);width:46px;height:46px}
 .touch-tablet .tb.ang{top:calc(var(--st) + 67px)}
 .touch-tablet .tb.ang b{font-size:12px}
