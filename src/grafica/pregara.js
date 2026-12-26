@@ -9,6 +9,8 @@ import { quotaSuperficie, tempoAcqua } from './sottacqua.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { animaFigurante } from './pregara-animazioni.js';
 import { posizionaPregara, preparaFiguranti, preparaScambi, sincronizzaCinque } from './pregara-coreografia.js';
+import { preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
+export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
 
 let regia=null;
@@ -49,13 +51,14 @@ function creaAttrezzatura(){
       diffuseColor=vec4(.78,.93,.97,.45*anello*schiuma);`);
   };
   const increspature=nuovoLotto(suolo,scie,32,'Contatti d’acqua · pregara');
-  const palloni=nuovoLotto(ball3d.geometry,ball3d.material,6,'Palloni delle stazioni di riscaldamento');
+  const palloni=nuovoLotto(ball3d.geometry,ball3d.material,8,'Palloni delle stazioni di riscaldamento');
   const gocce=nuovoLotto(new THREE.IcosahedronGeometry(1,0),new THREE.MeshBasicMaterial({color:0xc2ecf6,transparent:true,opacity:.66,depthWrite:false}),200,'Spruzzi dei tuffi');
   return {ombre,increspature,palloni,gocce};
 }
 function nascondi(o){if(o&&!regia.visibili.has(o)){regia.visibili.set(o,o.visible);o.visible=false;}}
 export function apriScenaPregara({teams}){
   chiudiScenaPregara();
+  void preparaAccappatoi();
   const root=new THREE.Group();root.name='Pregara';root.userData.pregara=true;
   const squadre=teams.map(preparaFiguranti),persone=squadre.flat();
   regia={root,squadre,persone,visibili:new Map(),acqua:tempoAcqua.value,ultimaFase:null,voli:new Map(),
@@ -72,19 +75,37 @@ function istanza(lotto,x,y,z,sx,sz=sx,angolo=0){
   trasformazione.position.set(x,y,z);trasformazione.rotation.set(0,angolo,0);trasformazione.scale.set(sx,1,sz);trasformazione.updateMatrix();
   lotto.setMatrixAt(lotto.count++,trasformazione.matrix);
 }
-function spruzzoTuffo(p){
-  const eta=(p.tuffo-.58)*1.75;
-  if(eta<=0||eta>.54)return;
-  const lotto=attrezzatura.gocce;
-  for(let i=0;i<7;i++){
+const manoTuffo=new THREE.Vector3(),altraManoTuffo=new THREE.Vector3();
+function spruzzoTuffo(p,tempo){
+  const k=p.tuffo,prese=p.mesh.corpo?.prese;
+  if(!prese?.D||!prese.S)return false;
+  prese.D.getWorldPosition(manoTuffo);prese.S.getWorldPosition(altraManoTuffo);
+  if(altraManoTuffo.y<manoTuffo.y)manoTuffo.copy(altraManoTuffo);
+  const precedente=p.contattoTuffo;
+  if(!precedente||precedente.fase!==p.faseBordo||k<precedente.k)p.contattoTuffo={fase:p.faseBordo,k,tempo,ultimo:manoTuffo.clone(),impatto:null};
+  const frame=p.contattoTuffo;
+  const h=manoTuffo.y-quotaSuperficie(manoTuffo.x,manoTuffo.z);
+  if(!frame.impatto&&k>.4&&frame.h>0&&h<=0){
+    const fra=frame.h/(frame.h-h);
+    frame.impatto=frame.ultimo.clone().lerp(manoTuffo,fra);
+    frame.inizio=frame.tempo+(tempo-frame.tempo)*fra;
+  }
+  frame.k=k;frame.tempo=tempo;frame.h=h;frame.ultimo.copy(manoTuffo);
+  if(!frame.impatto)return k<.85;
+  const eta=tempo-frame.inizio;
+  if(eta>.58)return false;
+  const {x,z}=frame.impatto,lotto=attrezzatura.gocce;
+  istanza(attrezzatura.increspature,x,quotaSuperficie(x,z)+.027,z,.26+2.03*eta,.23+1.53*eta,.23*p.i);
+  for(let i=0;i<7&&lotto.count<lotto.instanceMatrix.count;i++){
     const angolo=p.i*1.618+i*2.40,oriz=.36+.18*(i%3),salita=1.38+.23*(i%4);
-    const y=.035+salita*eta-4.9*eta*eta;
+    const y=quotaSuperficie(x,z)+.035+salita*eta-4.9*eta*eta;
     if(y<.01)continue;
     const r=(.022+.004*(i%3))*(1-eta*.86);
-    trasformazione.position.set(p.x+Math.cos(angolo)*oriz*(.14+eta),y,11.38+Math.sin(angolo)*oriz*(.14+eta));
+    trasformazione.position.set(x+Math.cos(angolo)*oriz*(.14+eta),y,z+Math.sin(angolo)*oriz*(.14+eta));
     trasformazione.scale.set(r,1.36*r,r);trasformazione.rotation.set(0,angolo,0);trasformazione.updateMatrix();
     lotto.setMatrixAt(lotto.count++,trasformazione.matrix);
   }
+  return true;
 }
 function centroMano(p,mano,destinazione){
   const C=p.mesh.corpo,osso=C?.prese[mano];
@@ -121,16 +142,26 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
     g.visible=p.visibile&&frustum.intersectsSphere(sfera);
     const animaPalla=p.gesto==='tiro'||p.gesto==='portiere'||p.gesto==='passaggio';
     if(!g.visible&&!animaPalla)continue;
+    vestiFigurante(p,fase,sfera.center.distanceTo(camera.position));
     animaFigurante(p,secondi,Math.min(.1,Math.max(0,dt)));
-    if(g.visible&&p.tuffo!==null)spruzzoTuffo(p);
+    const contattoInCorso=g.visible&&p.tuffo!==null&&spruzzoTuffo(p,secondi);
     if(p.secco){istanza(attrezzatura.ombre,p.x+.11,.327,p.z-.10,.66,.92,-Math.atan2(p.fz,p.fx));}
-    else if(p.visibile&&fase!=='linea'){
+    else if(p.visibile&&!contattoInCorso&&fase!=='linea'){
       const ondula=.93+.10*Math.sin(secondi*5+p.uid),nuota=p.oriz>.5;
       const x=p.x-(nuota?.32:0)*p.fx,z=p.z-(nuota?.32:0)*p.fz;
       istanza(attrezzatura.increspature,x,quotaSuperficie(x,z)+.023,z,(nuota?1.52:.82)*ondula,.75*ondula,-Math.atan2(p.fz,p.fx));
     }
   }
   disegnaPalloni(scambi);
+  for(const p of persone){
+    if(!p.conduce)continue;
+    // La bracciata spinge il pallone libero davanti alla testa. L'onda ne
+    // determina la linea di galleggiamento, come nel motore della partita.
+    const battuta=Math.sin(secondi*6.5+p.uid),distanza=.72+.075*battuta;
+    const x=p.x+p.fx*distanza-p.fz*battuta*.032,z=p.z+p.fz*distanza+p.fx*battuta*.032;
+    const y=quotaSuperficie(x,z)+quotaGalleggiamentoVistaPalla+.012*(1+battuta);
+    istanza(attrezzatura.palloni,x,y,z,1,1,secondi*1.6+p.uid);
+  }
   for(const m of Object.values(attrezzatura)){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}
   const h=renderer.domElement.clientHeight||innerHeight;
   const seduti=fase==='linea'&&progresso>=.72;

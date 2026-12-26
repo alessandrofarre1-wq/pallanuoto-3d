@@ -1,10 +1,10 @@
 import { Quaternion, Vector3 } from 'three';
 import { aggiornaMani } from './mani.js';
+import { aggiornaViso } from './espressioni.js';
 import { muoviCorpo, incontraPalmoCambio } from './corpo.js';
-import { altezzaTuffoCambio, posaTuffoCambio } from './cambio-volante-vista.js';
+import { animaBordo } from './pregara-bordo.js';
 import { computePose, ik, L1, L2 } from './pose.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
-import { dolce } from './pregara-coreografia.js';
 
 const v = new Vector3(), q = new Quaternion(), avantiModello = new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI/2);
 function braccio(J,lato,x,y,z,normale=[0,-1,0],hint=[0,-1,.55]){
@@ -13,20 +13,27 @@ function braccio(J,lato,x,y,z,normale=[0,-1,0],hint=[0,-1,.55]){
   J['n'+n]=[normale[0],normale[1],lato*normale[2]];
 }
 function posaSulBordo(p,t){
-  const fase=t*5.2+p.i*.68+p.team.idx*.37;
+  const passo=p.distanzaPassi!==null;
+  const fase=(passo?p.distanzaPassi*(2*Math.PI)/(1.49+.035*(p.i%5)):t*(5.28+.13*((p.i*3+p.team.idx)%5)))
+    +p.i*2.39996+p.team.idx*.91;
   const marcia=p.gesto==='cammina'?p.passata:0, skip=p.gesto==='ginocchia'?1:0;
-  const carico=p.gesto==='risalita'?1-dolce((p.uscita-.75)/.25):0;
-  const busto=.11*marcia+.34*carico+.045*Math.sin(fase)*skip;
-  const giro=p.gesto==='torsione'?.47*Math.sin(t*2.35+p.i):.075*marcia*Math.sin(fase);
+  const busto=.11*marcia+.045*Math.sin(fase)*skip;
+  const incontro=p.incontro;
+  const giro=p.gesto==='torsione'?.47*Math.sin(t*2.35+p.i):.075*marcia*Math.sin(fase)+(incontro?.spalle||0);
   const saluta=p.gesto==='saluto',respira=saluta?.011*Math.sin(t*2.7+p.i):0;
   const J={hip:[-busto,-.52,0],chest:[0,respira,0],head:[.02,.20,0],oriz:1,angoloTuffo:1e-8,
-    testaGiro:saluta?.13*Math.sin(.85*t+p.i*2):0};
+    testaGiro:incontro?incontro.testa:saluta?.17*Math.sin(.85*t+p.i*2):marcia*.09*Math.sin(.93*t+p.uid)};
+  if(incontro)J.piega={petto:0,bacino:-.75*incontro.spalle,gambe:0};
   for(const lato of [1,-1]){
     const n=lato>0?'R':'L',a=fase+(lato>0?0:Math.PI),s=Math.sin(a), solleva=Math.max(0,s);
     J['s'+n]=[lato*.20*Math.sin(giro),.025*marcia*Math.cos(a),lato*.20*Math.cos(giro)];
-    const ginocchio=marcia*(.13+.19*s)+skip*(.09+.29*solleva)+.22*carico;
-    J['k'+n]=[J.hip[0]+ginocchio,-.89+skip*.23*solleva+.13*carico,lato*.105];
-    J['f'+n]=[J.hip[0]+.29*s*marcia-.09*skip-.13*carico,-1.30+.13*solleva*marcia+.22*solleva*skip+.15*carico,lato*.12];
+    const ginocchio=marcia*(.13+.19*s)+skip*(.09+.29*solleva);
+    J['k'+n]=[J.hip[0]+ginocchio,-.89+skip*.23*solleva,lato*.105];
+    // La fase dipende dai metri percorsi: anche nel rallentamento davanti
+    // al compagno il piede di appoggio attraversa il suolo alla velocità del corpo.
+    const arco=passo?Math.asin(.96*s)/Math.asin(.96):s;
+    const alzata=passo?Math.max(0,Math.cos(a)):solleva;
+    J['f'+n]=[J.hip[0]+.34*arco*marcia-.09*skip,-1.30+.13*alzata*marcia+.22*solleva*skip,lato*.12];
     if(p.gesto==='spalle'){
       const a=t*2.2+p.i*.71+(lato<0?.35:0);
       braccio(J,lato,.33*Math.sin(a),-.04+.43*Math.cos(a),.22,[.1,-.8,.4],[-.25,.04,.86]);
@@ -35,7 +42,15 @@ function posaSulBordo(p,t){
       const k=p.saluto;braccio(J,lato,.10+.13*k,-.50+.99*k,.07+.08*k+.085*k*Math.sin(t*7.7+p.i),[.9,-.3+.35*k,.08]);
     }else if(saluta&&p.i%3===1&&lato===-1)braccio(J,lato,.16,-.37,-.07,[.12,-.15,-1]);
     else if(saluta&&p.i%3===2&&lato===1)braccio(J,lato,.21,-.37+.20*p.saluto,-.11,[.1,-.28,-1]);
-    else braccio(J,lato,.055-.23*s*marcia+.17*skip,-.50+.15*marcia+.16*skip,.075+.015*Math.cos(a),[.1,-.12,-1]);
+    else if(marcia>0){
+      // Il gomito arretra, il polso rimane accanto alla coscia. Un piccolo
+      // arco esterno lascia spazio alle dita anche al termine dell'oscillazione.
+      const avanti=.12-.15*s*marcia,altezza=-.50+.065*(1-s)*marcia,esterno=.16+.035*(1+s);
+      const carica=lato===1&&incontro?incontro.carica:0;
+      braccio(J,lato,avanti+(.18-avanti)*carica,altezza+(.21-altezza)*carica,
+        esterno+(.084-esterno)*carica,[.08+.31*carica,-.28+.32*carica,-1+1.81*carica],
+        [-.65+.42*carica,-.42-.27*carica,.25+.39*carica]);
+    }else braccio(J,lato,.055+.17*skip,-.50+.16*skip,.09+.015*Math.cos(a),[.1,-.12,-1]);
   }
   return J;
 }
@@ -52,24 +67,15 @@ export function animaFigurante(p,t,dt){
   const R=p.mesh;if(!R.corpo)return;
   R.g.position.set(p.x,p.secco?0:p.quota,p.z);R.g.rotation.set(0,-Math.atan2(p.fz,p.fx),0);
   let J;
-  if(p.secco){J=posaSulBordo(p,t);muoviCorpo(R,J,J,dt);appoggiaPiedi(R,p.gesto==='risalita'?.31:p.quota);}
+  if(p.tuffo!==null||p.uscita!==null){
+    p.phase=t*5.2+p.i*1.83;p.orizPrec=p.oriz;
+    const nuoto=p.tuffo!==null&&p.tuffo>.85?computePose(p,0,t):null;
+    J=animaBordo(p,dt,nuoto,muoviCorpo,braccio);
+  }else if(p.secco){J=posaSulBordo(p,t);muoviCorpo(R,J,J,dt);appoggiaPiedi(R,p.quota);}
   else{
     // La bracciata, la bicicletta e la catena del tiro sono quelle della partita.
     p.phase=t*(p.gesto==='scatto'?6.5:4.7)+p.i*1.83;p.orizPrec=p.oriz;
     J=computePose(p,0,t);
-    if(p.tuffo!==null&&p.tuffo<1)posaTuffoCambio(p.tuffo,J,J);
-    if(p.gesto==='risalita'){
-      // I due palmi arrivano sulla cimasa prima di sollevare il busto. La spinta
-      // abbassa i polsi rispetto alle spalle; un ginocchio passa sul bordo per primo.
-      const k=p.uscita,pianta=dolce(k/.28),spingi=dolce((k-.27)/.49);
-      J.hip[0]-=.12*pianta;J.chest[0]+=.09*pianta;J.angoloTuffo=.12*(1-spingi)+.015;
-      R.g.position.y=.10*pianta+1.00*spingi;
-      for(const lato of [1,-1])braccio(J,lato,
-        Math.max(.07,Math.min(.49,(12.62-p.z)/1.10)),Math.max(-.49,Math.min(.36,(.39-R.g.position.y)/1.1)),.05,[0,-1,.05]);
-      J.oriz=dolce((k-.31)/.36);
-      J.kR=[.32,-.53,.14];J.fR=[.12,-.70,.13];
-      J.kL=[-.18,-.82,-.12];J.fL=[-.30,-1.15,-.12];
-    }
     if(p.gesto==='capitano'||p.gesto==='cerchio'){
       const parla=p.gesto==='capitano', accento=(1+Math.sin(t*3.1))*.5;
       if(parla){braccio(J,1,.29,.12+.23*accento,.13,[.6,-.65,.18]);J.testaGiro=.24*Math.sin(t*1.4);}
@@ -84,11 +90,13 @@ export function animaFigurante(p,t,dt){
       R.g.position.y+=altezza;
     }
     muoviCorpo(R,J,J,dt);
-    if(p.tuffo!==null)altezzaTuffoCambio(p.tuffo,R);
     if(p.gesto==='tiro')applicaTiroRegistrato(R,p,J,J,{hold:!p.act?.done,gesto:p.act,gameTime:t,protezioneGesto:0},dt);
   }
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
-  if(p.pesoCinque>.65)J.alzato=true;
+  if(p.incontro?.cenno)R.corpo.ossa.testa.rotateX(.106*p.incontro.cenno);
+  const cennoAlCompagno=p.incontro?p.incontro.guarda*(.18+.075*Math.sin(p.uid)):0;
+  const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
+  aggiornaViso(R.corpo.viso,'celebrate',cennoAlCompagno+alPubblico,dt);
   aggiornaMani(R.corpo.mani,p,J,dt);
   if(p.pesoCinque>0)incontraPalmoCambio(R,p,p.cinque,p.pesoCinque,dt);
   R.g.updateWorldMatrix(true,true);

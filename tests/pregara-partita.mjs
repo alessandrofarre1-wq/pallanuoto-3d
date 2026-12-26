@@ -13,6 +13,7 @@ try {
   const page = await browser.newPage({ viewport:{ width:844, height:390 }, isMobile:true, hasTouch:true });
   const errors = [], audio = [], cdp = foto && await page.context().newCDPSession(page);
   page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type()==='error' && /shader|WebGLProgram/i.test(m.text())) errors.push(m.text()); });
   page.on('request', r => { if (r.url().includes('/audio/telecronaca/')) audio.push(r.url()); });
   page.on('dialog', d => d.accept());
   await page.addInitScript(() => {
@@ -57,14 +58,27 @@ try {
       for(let i=0;H.pregara.stato()?.secondi<target&&i<640;i++)window.avanzaImmaginiPregara(1);
       window.avanzaImmaginiPregara(1,true);
       const fase=H.pregara.stato()?.fase, info=H.renderer.info.render;
+      let root=H.ball3d; while(root.parent)root=root.parent;
+      const attori=root.getObjectByName('Pregara').children.filter(o=>o.userData.pregaraNumero&&o.visible);
+      const vestiti=attori.filter(o=>{
+        const abito=o.getObjectByName('Accappatoio di rappresentanza');
+        if(!abito?.visible)return false;
+        const corpo=abito.parent.children.find(m=>m!==abito&&m.isSkinnedMesh);
+        if(!corpo || abito.skeleton!==corpo.skeleton)throw Error('La veste deve usare le ossa del giocatore');
+        return true;
+      });
       return {fase,stato:H.game.state,chiamate:info.calls,triangoli:info.triangles,
+        visibili:attori.length,accappatoi:vestiti.length,
         saltoVisibile:!document.getElementById('pregaraTV').hidden,
         nomi:fase==='presentazione'?document.querySelectorAll('#pregaraFormazione li').length:0};
     },target);
     assert.equal(dato.stato,'pregara');
     assert.equal(dato.fase,fase.fase);
     assert.ok(dato.saltoVisibile&&dato.chiamate>0&&dato.triangoli>0);
+    if(fase.fase==='ingresso')assert.ok(dato.accappatoi>0&&dato.accappatoi<dato.visibili);
+    if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);
+    if(['tuffo','rientro','acqua','cerchio','linea'].includes(fase.fase))assert.equal(dato.accappatoi,0);
     misure.push(dato);
     if(foto) {
       const scatto=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:85,fromSurface:true});

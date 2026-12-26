@@ -1,6 +1,9 @@
 // Coordinate in metri della vasca reale. I gruppi si preparano nella propria metà;
 // il corridoio positivo è il bordo libero, di fronte alle panchine e alla tribuna.
 import { HL } from '../costanti.js';
+import { posizioneBordo } from './pregara-bordo.js';
+import { passoDelSaluto } from './pregara-cinque.js';
+export { sincronizzaCinque } from './pregara-cinque.js';
 
 const tau = Math.PI * 2;
 const bordo = 12.5;
@@ -43,42 +46,34 @@ const postoPresentazione=(p)=>[fila(p),bordo+.67+p.team.idx*.89];
 export function posizionaPregara(p,fase,u,t){
   const verso=p.team.dir,lato=-verso, onda=Math.sin(t*2.6+p.uid)*.025;
   const [xFila,zFila]=postoPresentazione(p);
-  p.tiene=false;p.gesto='fermo';p.secco=true;p.pesoCinque=0;p.tuffo=null;p.uscita=null;p.act=null;p.oriz=0;
+  p.distanzaPassi=null;p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.pesoCinque=0;p.incontro=p.cinque=p.cinqueCambio=null;p.tuffo=null;p.uscita=null;p.act=null;p.oriz=0;
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   const ritardo=(p.i%5)*.069+p.team.idx*.035;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){
     const arriva=dolce(u);p.x=xFila+lato*(1-arriva)*5.35;p.z=bordo+.85;
-    p.gesto='cammina';p.passata=1-dolce((u-.83)/.17);orienta(p,verso,0);
+    p.gesto='cammina';p.distanzaPassi=5.35*arriva;p.passata=Math.min(1,5.6*u*(1-u));orienta(p,verso,0);
   }else if(fase==='secco'){
     p.z=bordo+.85;p.gesto=['spalle','ginocchia','torsione'][p.i%3];orienta(p,.18*verso,-1);
   }else if(fase==='tuffo'||fase==='rientro'){
-    const postCinque=fase==='rientro', k=limita((u-ritardo)/.66);
-    p.x=postCinque?xFila+verso*(1.60+(p.n-1)*.90):xFila;
-    p.z=mix(postCinque?zFila:bordo+.85,bordo+.26,dolce(k/.21))-3.10*dolce((k-.18)/.82);
-    orienta(p,0,-1);p.tuffo=k;p.secco=k<.07;p.quota=p.secco?.31:0;p.gesto=k>=.98?'nuoto':'tuffo';p.oriz=dolce((k-.2)/.55);
+    const x=fase==='rientro'?xFila+verso*(1.60+(p.n-1)*.90):xFila;
+    posizioneBordo(p,fase,u,x);
   }else if(fase==='acqua'){
     const sec=u*12,[x,z,ruolo]=stazione(p,sec);p.x=x;p.z=z;p.quota=onda;p.secco=false;p.gesto=ruolo;
     if(ruolo==='scatto'){
       const a=sec*.60+[4,5,8,9].indexOf(p.i)*.84;orienta(p,lato*2.07*Math.cos(a),-.222*Math.sin(a));
-      p.oriz=.88;p.vx=2*p.fx;p.vz=2*p.fz;
+      p.oriz=.88;p.conduce=p.i===4;p.vx=2*p.fx;p.vz=2*p.fz;
     }else if(ruolo==='passaggio'){
       const da=p.i===2||p.i===6;const gemello={...p,i:p.i+(da?1:-1)};const [dx,dz]=stazione(gemello,sec);orienta(p,dx-x,dz-z);
     }else orienta(p,ruolo==='portiere'?verso:lato,ruolo==='attesa'?-.3:0);
   }else if(fase==='uscita'){
-    const k=limita((u-ritardo)/.67);p.uscita=k;p.x=xFila;
-    p.z=k<.29?mix(bordo-1.42,bordo-.38,dolce(k/.29)):
-      k<.73?mix(bordo-.38,bordo+.15,dolce((k-.29)/.44)):mix(bordo+.15,bordo+.66,dolce((k-.73)/.27));
-    p.secco=k>=.75;p.oriz=1-dolce(k/.33);p.gesto='risalita';
-    orienta(p,0,1);p.quota=0;
+    posizioneBordo(p,fase,u,xFila);
   }else if(fase==='presentazione'){
     const chiamata=2*u-p.team.idx,attesa=.12+((p.i*7+2)%13)*.045;
     p.gesto='saluto';p.saluto=dolce((chiamata-attesa)/.21)*(1-dolce((chiamata-attesa-.30)/.24));
     p.z=mix(bordo+.66,zFila,dolce(u/.2));orienta(p,.11*verso,1);
   }else if(fase==='cinque'){
-    // Due file parallele, entrambe con la mano destra verso l'altra squadra.
-    // Un passo per incontro; il saluto viene sincronizzato dalla distanza reale dei due palmi.
-    p.x=xFila+verso*(1.60+(p.n-1)*.90)*u;p.gesto='cammina';p.passata=1;orienta(p,verso,0);
+    passoDelSaluto(p,u,xFila);
   }else if(fase==='cerchio'||fase==='linea'){
     const [cx,cz]=cerchio(p);p.x=cx;p.z=cz;p.quota=onda;p.secco=false;
     const versoCentro=p.capitano?[verso,.38*Math.sin(t*.8)]:[-verso*(HL-2.7)-cx,-cz];
@@ -115,13 +110,4 @@ export function preparaScambi(squadre,secondi){
     }
   }
   return scambi;
-}
-export function sincronizzaCinque(squadre){
-  for(let squadra=0;squadra<2;squadra++)for(const p of squadre[squadra]){
-    let altro=null,dist=Infinity;
-    for(const q of squadre[1-squadra])if(Math.abs(p.x-q.x)<dist){dist=Math.abs(p.x-q.x);altro=q;}
-    if(!altro)continue;
-    p.pesoCinque=1-dolce((dist-.13)/.32);
-    p.cinque={mano:1,altro,punto:{x:(p.x+altro.x)/2,y:1.79,z:(p.z+altro.z)/2}};
-  }
 }

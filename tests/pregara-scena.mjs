@@ -17,12 +17,28 @@ const capitani=cast.map(gruppo=>gruppo.find(p=>p.capitano));
 assert.deepEqual(capitani.map(p=>[p.scheda.nomeIntero,p.scheda.num]),[['Luca Terrosu',3],['Luca Terrosu',3]]);
 assert.equal(tutti.length,26);
 let tempo=0,incontri=0,palloni=0,aBraccia=0;
+const gestiSaluto=new Map(tutti.map(p=>[p,{prima:false,dopo:false,contatti:0}]));
+
 for(const {fase,durata} of FASI_PREGARA){
   for(let f=0;f<=120;f++){
     const u=f/120,t=tempo+u*durata;
     for(const p of tutti){posizionaPregara(p,fase,u,t);assert.ok([p.x,p.z,p.fx,p.fz].every(Number.isFinite));}
+    if((fase==='tuffo'||fase==='rientro')&&f===60)for(const squadra of cast){
+      const alternaGesti=squadra.some((_,i)=>{
+        const vicini=squadra.slice(i,i+4);
+        return vicini.some(p=>p.tuffo<=.34)&&vicini.some(p=>p.tuffo>=.68&&p.tuffo<=.83)&&vicini.some(p=>p.tuffo>=.98);
+      });
+      assert.ok(alternaGesti,'A metà inquadratura quattro vicini mostrano carico, ingresso e nuoto');
+    }
     if(fase==='cinque'){
       sincronizzaCinque(cast);
+      for(const p of tutti){
+        const {davanti,testa,carica}=p.incontro,stato=gestiSaluto.get(p);
+        assert.equal(p.cinque.altro.i,p.i);
+        if(davanti>.70&&davanti<1.6&&testa<-.4&&p.pesoCinque===0)stato.prima=true;
+        if(davanti<-.36&&davanti>-.76&&testa<-.62&&carica>0)stato.dopo=true;
+        if(p.pesoCinque===1){stato.contatti++;assert.ok(testa<-1.42&&carica>.9);}
+      }
       for(const p of tutti.filter(p=>p.pesoCinque===1)){
         assert.equal(p.cinque.altro.cinque.altro,p);assert.deepEqual(p.cinque.punto,p.cinque.altro.cinque.punto);
         assert.ok(Math.abs(p.x-p.cinque.punto.x)<.07);assert.ok(Math.abs(p.z-p.cinque.punto.z)<.5);incontri++;
@@ -31,6 +47,7 @@ for(const {fase,durata} of FASI_PREGARA){
     if(fase==='acqua'){
       const gesti=new Set(tutti.map(p=>p.gesto));
       for(const tipo of ['scatto','tiro','portiere','passaggio'])assert.ok(gesti.has(tipo));
+      for(const squadra of cast){assert.equal(squadra.filter(p=>p.conduce).length,1);assert.ok(squadra.find(p=>p.conduce).gesto==='scatto');}
       for(const p of tutti.filter(p=>p.gesto==='scatto'))assert.ok(Math.abs(p.z)<=10&&Math.sign(p.x)===-p.team.dir&&Math.abs(p.x)<12.5);
       const scambi=preparaScambi(cast,u*durata);assert.equal(scambi.length,6);
       for(const r of scambi){
@@ -54,10 +71,30 @@ for(const {fase,durata} of FASI_PREGARA){
   }
   tempo+=durata;
 }
-assert.ok(incontri>130&&palloni>180&&aBraccia>250);
+for(const saluto of gestiSaluto.values()){
+  assert.ok(saluto.prima&&saluto.dopo,'Ogni coppia si riconosce prima del cinque e mentre si supera');
+  assert.ok(saluto.contatti>=1&&saluto.contatti<=3,'Il palmo incontra il compagno senza restare appiccicato');
+}
+const angoloPrecedente=new Map();
+for(let frame=0;frame<=360;frame++){
+  const u=frame/360;
+  for(const p of tutti)posizionaPregara(p,'cinque',u,42+6*u);
+  sincronizzaCinque(cast);
+  for(const p of tutti){
+    const angolo=p.incontro.testa;
+    if(angoloPrecedente.has(p))assert.ok(Math.abs(angolo-angoloPrecedente.get(p))<.082,'Il collo deve accompagnare il passo senza uno scatto di ritorno');
+    angoloPrecedente.set(p,angolo);
+  }
+}
+const spaiato=cast[1].at(-1);
+for(const p of tutti)posizionaPregara(p,'cinque',.86,47.16);
+sincronizzaCinque([cast[0].slice(0,-1),cast[1]]);
+assert.equal(spaiato.pesoCinque,0);
+assert.equal(spaiato.cinque,null);
+assert.ok(palloni>180&&aBraccia>250);
 assert.equal(JSON.stringify(squadre),originali,'La coreografia deve lasciare intatti gli oggetti dei convocati');
 const normali=postiTridimensionali(),pieni=postiTridimensionali(true);
 assert.equal(normali.length,130);assert.ok(pieni.length>490);
 assert.equal(new Set(postiSuDueTribune(pieni).map(p=>[p.x,p.y,p.z,p.ry].join())).size,pieni.length);
 for(let tipo=0;tipo<4;tipo++)assert.ok(pieni.filter(p=>p.tipo===tipo).length<=160);
-console.log(`Pregara: ${FASI_PREGARA.length} scene, ${incontri} coppie di palmi verificate nei frame di contatto, ${palloni} voli e ${aBraccia} prese nei frame del riscaldamento, ${pieni.length} posti di tribuna.`);
+console.log(`Pregara: ${FASI_PREGARA.length} scene, ${gestiSaluto.size/2} coppie, ${incontri} palmi verificati nei frame di contatto, ${palloni} voli e ${aBraccia} prese nei frame del riscaldamento, ${pieni.length} posti di tribuna.`);

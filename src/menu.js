@@ -630,8 +630,8 @@ function aggiornaPiscina(){
   sel.disabled=automatica;
   mostraNotaPiscina(sel.value,automatica);
 }
-export function newMatch(conPregara=true){
-  chiudiAllenamento(); azzeraReplay();
+export function newMatch(conPregara=false){
+  chiudiPregara(); chiudiAllenamento(); azzeraReplay();
   annullaSchermateFinali();
   if(partitaTorneo&&torneoAttivo){
     game.torneoMatch={id:partitaTorneo.id,tipo:torneoAttivo.tipo,nazionale:torneoAttivo.nazionale};
