@@ -75,6 +75,15 @@ function costruttore(celle){
     // parte illuminata, ripetuta nella cella dell'atlante vicino ogni «passo» metri (le scatole chiuse restano con le facce fuori)
     muro(g,cella,colore,passoU=2,passoV=passoU,larg=1,alt=1){ return pezzo(orienta(g),cella,colore,{su:larg/passoU,sv:alt/passoV}); },
     dipinto(g,zona,colore=0xffffff,fuoriDa=null){ dipinti.push(parte(inZona(fuoriDa?orienta(g,fuoriDa,true):orienta(g),zona),T.lontano,colore)); return g; },
+    torreInTestata(costruisci){
+      const torre=costruttore(celle);
+      costruisci(torre);
+      for(const g of torre.parti()){
+        const tipi=g.getAttribute('aTipo');
+        tipi.array.fill(tipi.getX(0)===T.vicino?T.torreVicina:T.torreDipinta);
+        dipinti.push(g);
+      }
+    },
     cielo(){ dipinti.push(parte(triangoloCielo(),T.cielo)); },
     parti(){ return [...pezzi.map(g=>parte(g,T.vicino)),...dipinti]; },
   };

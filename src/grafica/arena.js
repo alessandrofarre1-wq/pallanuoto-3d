@@ -604,26 +604,28 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
   arena.userData.primoVerticeTribune=verticiBordo;
   const configurazioni=new Map();
-  arena.userData.mostraStruttura=(coperturaPropria,inMare,soloTribunaLunga=false)=>{
+  arena.userData.mostraStruttura=(coperturaPropria,inMare,disposizione='normale')=>{
     const g=arena.geometry;
     // Un indice alternativo riusa tutti gli attributi, mantenendo la geometria
     // originale non indicizzata per il mare e le altre cinque tipologie.
-    if(coperturaPropria&&!configurazioni.has(soloTribunaLunga)){
+    if(coperturaPropria&&!configurazioni.has(disposizione)){
       const indici=[];
       // Al Foro le scocche sul lato lungo lasciano posto ai gradoni in
       // travertino; le sedie indipendenti in panchina restano disponibili.
-      const esclusiForo=new Set();
-      if(soloTribunaLunga) for(const {inizio,n} of sedieEFariTribuna){
-        for(let i=inizio;i<inizio+n;i++) esclusiForo.add(i);
+      const esclusiPietra=new Set();
+      if(disposizione==='foro-italico'||disposizione==='due-lati') for(const {inizio,n} of sedieEFariTribuna){
+        for(let i=inizio;i<inizio+n;i++) esclusiPietra.add(i);
       }
       for(let i=0;i<g.attributes.position.count;i++){
         if(i>=inizioPensilina&&i<finePensilina) continue;
-        if(soloTribunaLunga&&((i>=inizioTestate&&i<fineTestate)||esclusiForo.has(i))) continue;
+        if(disposizione!=='normale'&&i>=inizioTestate&&i<fineTestate) continue;
+        if(disposizione==='due-lati'&&i>=verticiBordo&&i<fineTribunaNord) continue;
+        if(esclusiPietra.has(i)) continue;
         indici.push(i);
       }
-      configurazioni.set(soloTribunaLunga,new THREE.Uint16BufferAttribute(indici,1));
+      configurazioni.set(disposizione,new THREE.Uint16BufferAttribute(indici,1));
     }
-    g.setIndex(coperturaPropria?configurazioni.get(soloTribunaLunga):null);
+    g.setIndex(coperturaPropria?configurazioni.get(disposizione):null);
     // In mare si conservano soltanto le tribune basse di testata sui pontili.
     g.setDrawRange(inMare?fineTribunaNord-(finePensilina-inizioPensilina):0,Infinity);
   };

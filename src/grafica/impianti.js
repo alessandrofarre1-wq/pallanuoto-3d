@@ -2,6 +2,10 @@
 // o una delle sale generiche. Gli impianti italiani hanno architettura propria; in mare
 // il bordo vasca diventa un pontile e il fondale si vede attraverso l’acqua.
 import { arena, acqua, dintorni, fondaleMarino, luceCielo, PX, PZ, renderer, scene, sun } from './scena.js';
+import { impostaParetiRiflesse } from './superficie.js';
+import { PARETE_BIANCHI } from './bianchi.js';
+import { VETRATA_MONUMENTALE as VETRATA } from './monumentale.js';
+import { TESTATE_SCANDONE } from './scandone.js';
 import { creaDintorni } from './dintorni.js';
 import { creaPiscinaItaliana, COSTRUISCI_PISCINA } from './piscine-italiane.js';
 import { creaSala } from './impianti-sale.js';
@@ -74,14 +78,24 @@ export const GRAFICA_IMPIANTI=Object.freeze({
   ...TIPI,
   'foro-italico':{...TIPI.storica, cielo:[0xf6f5eb,0x645f52,1.42], sole:[0xfffcf3,2.38], sedute:[0x9b9f99,0xb9bcb4,0xa7a69d]},
   'stadio-roma':{...TIPI.stadio, sedute:[0x6498bd,0x3072ad,0xd6e0e5]},
-  bianchi:{...TIPI.palazzetto, sedute:[0xc85645,0x1b477d,0xc45e51]},
-  monumentale:{...TIPI.stadio, sedute:[0x597c6d,0x798273,0xdac6a5]},
+  bianchi:{...TIPI.palazzetto, sedute:[0x953839,0xb64d47,0x8e3233]},
+  monumentale:{...TIPI.palazzetto, cielo:[0xf6f7ee,0x495c58,1.35], sole:[0xfffcf1,2.18], sedute:[0xe6e5dc,0xcacfc7,0xf5f2e7]},
   scandone:{...TIPI.palazzetto, sedute:[0x1684b8,0x4288ad,0xcddbe3]},
   sciorba:{...TIPI.stadio, sedute:[0x5b8598,0x4c718d,0x88afba]},
   sella:{...MARE, acqua:{...MARE.acqua, orizzonte:[0.65,0.85,0.88]}, sedute:[0x718c9c,0x427493,0xc7d7da]},
   'su-siccu':{...MARE, sedute:[0xac4945,0x334f79,0xc6ceca]},
 });
 
+const paretiRiflesse={
+  monumentale:{asse:2, piano:VETRATA.z, centro:(VETRATA.xMin+VETRATA.xMax)/2, semilato:(VETRATA.xMax-VETRATA.xMin)/2,
+    ripetizioni:VETRATA.ripetizioni, base:VETRATA.yMin, gronda:VETRATA.yMax, colmo:VETRATA.yMax,
+    negativa:VETRATA.zona, positiva:VETRATA.zona},
+  bianchi:{asse:2, piano:PARETE_BIANCHI.piano, centro:PARETE_BIANCHI.centro, semilato:PARETE_BIANCHI.mezzaLarghezza,
+    base:PARETE_BIANCHI.base, gronda:PARETE_BIANCHI.colmo, colmo:PARETE_BIANCHI.colmo, positiva:PARETE_BIANCHI.rettangolo},
+  scandone:{asse:1, piano:TESTATE_SCANDONE.est.x, centro:0, semilato:TESTATE_SCANDONE.mezzaLarghezza,
+    base:TESTATE_SCANDONE.base, gronda:TESTATE_SCANDONE.gronda, colmo:TESTATE_SCANDONE.colmo,
+    negativa:TESTATE_SCANDONE.ovest.rettangolo, positiva:TESTATE_SCANDONE.est.rettangolo},
+};
 let attuale=IMPIANTO_PREDEFINITO, oggetto=dintorni;
 export const impiantoAttuale=()=>attuale;
 
@@ -101,10 +115,12 @@ export function impostaImpianto(id){
   else oggetto=id==='sera'?creaDintorni(scene,PX,PZ,tempoAcqua,{sera:true}):creaSala(scene,id,PX,PZ,tempoAcqua);
   const inVasca=id!=='sella';
   scene.userData.campoInMare=!inVasca;
-  scene.userData.soloTribunaLunga=id==='foro-italico';
+  scene.userData.soloTribunaLunga=id==='foro-italico'||id==='bianchi';
+  const disposizione=id==='scandone'||id==='monumentale'?'due-lati':scene.userData.soloTribunaLunga?id:'normale';
+  scene.userData.disposizioneTribune=disposizione;
   fondaleMarino(!inVasca);
   scene.getObjectByName('Pareti della vasca').visible=inVasca;
-  arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca,scene.userData.soloTribunaLunga);
+  arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca,disposizione);
   luceCielo.color.setHex(g.cielo[0]); luceCielo.groundColor.setHex(g.cielo[1]); luceCielo.intensity=g.cielo[2];
   sun.color.setHex(g.sole[0]); sun.intensity=g.sole[1];
   const r=scene.userData.riempimento; if(r){ r.color.setHex(g.riempimento[0]); r.intensity=g.riempimento[1]; }
@@ -112,7 +128,9 @@ export function impostaImpianto(id){
   scene.fog.color.setHex(g.nebbia[0]); scene.fog.near=g.nebbia[1]; scene.fog.far=g.nebbia[2];
   renderer.setClearColor(g.sfondo,1);
   rigeneraAmbiente(renderer,scene,g.toni);
-  const u=acqua.material.uniforms; vec(u.uCieloOrizzonte,g.acqua.orizzonte); vec(u.uCieloZenit,g.acqua.zenit); vec(u.uLuceSole,g.acqua.sole);
+  const u=acqua.material.uniforms;
+  impostaParetiRiflesse(u,oggetto.material.map,paretiRiflesse[id]);
+  vec(u.uCieloOrizzonte,g.acqua.orizzonte); vec(u.uCieloZenit,g.acqua.zenit); vec(u.uLuceSole,g.acqua.sole);
   arena.userData.tingiSedute?.(g.sedute); arena.userData.dipingiCartelloni?.(g.cartelloni);
   attuale=id;
   return attuale;

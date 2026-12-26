@@ -547,7 +547,7 @@ function oggettiVicini(PX,PZ){
 // righe dei mipmap ai bordi delle tessere); 1 lontano (dipinto: niente luci, nebbia e toni, la foschia è già nei colori); 2 mare (onde
 // con normali analitiche, turchese vicino agli scogli, riflesso del cielo radente; la nebbia lo sfuma all'orizzonte); 3 cielo (un triangolo
 // a tutto schermo sul piano lontano, come lo sfondo che sostituisce: panorama dipinto nella fascia libera dell’atlante lontano).
-export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3});
+export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3,torreVicina:4,torreDipinta:5});
 const COLORE_MARE=0x17557f;
 function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
   const bx=PX+7.3, bz=PZ+7.3, R=NASTRI.paese.r;
@@ -569,6 +569,15 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
       .replace('#include <begin_vertex>','#include <begin_vertex>\nint tipoDintorni=int(aTipo+0.5); vTipo=tipoDintorni; vRettangolo=aRettangolo;')
       .replace('#include <project_vertex>',`#include <project_vertex>
       vDintorni=(modelMatrix*vec4(transformed,1.0)).xyz;
+      #ifdef SALA
+      // Le torri dei tuffi sono oltre la linea di fondo ovest. Se la camera
+      // dietro porta guarda in campo, anche le pedane escono dallo spaccato.
+      if(tipoDintorni>=${TIPI_DINTORNI.torreVicina}){
+        vTipo=tipoDintorni-${TIPI_DINTORNI.torreVicina};
+        if(cameraPosition.x<-${PX.toFixed(2)} && viewMatrix[0][2]<-0.25)
+          gl_Position=vec4(2.0,2.0,2.0,1.0);
+      }
+      #endif
       if(tipoDintorni==3){
         // cielo: un triangolo che copre lo schermo sul piano lontano (profondità 1, dove nessun altro ha disegnato), con la
         // direzione del raggio di vista ricostruita dalla camera

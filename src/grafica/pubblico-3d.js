@@ -2,7 +2,7 @@
 // le figure lontane usano le stesse pose su geometrie 3D con meno triangoli.
 import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {postiTridimensionali} from './posti-pubblico.js';
+import {postiSuDueTribune,postiTridimensionali} from './posti-pubblico.js';
 export {postiTridimensionali};
 import {abitoPubblico,materialePubblico} from './materiale-pubblico.js';
 const UP=new THREE.Vector3(0,1,0),UNIT=new THREE.Vector3(1,1,1);
@@ -104,7 +104,8 @@ function preparaGPU(asset,geometria,capacita,comuni){
 export function creaPubblico3D(scene,manifest,caricati){
   const root=new THREE.Group();root.name='Pubblico 3D — GLB di Ale';root.userData.pubblico3D=true;scene.add(root);
   const comuni={uTempo:{value:0},uInizio:{value:-100},uPrimaInizio:{value:0},uEvento:{value:0},uPrima:{value:0},uSquadra:{value:-1},uSquadraPrima:{value:-1},uOrigine:{value:0},uPrimaOrigine:{value:0},uTurno:{value:0},uPrimaTurno:{value:0}};
-  const posti=postiTridimensionali().map((p,i)=>{
+  const postiOriginari=postiTridimensionali();
+  const posti=postiOriginari.map((p,i)=>{
     const q=new THREE.Quaternion().setFromAxisAngle(UP,p.ry),m=new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y,p.z),q,UNIT);
     return {...p,id:i,variante:(i*17+Math.floor(p.fase*37))%12,matrice:m,centro:new THREE.Vector3(p.x,p.y+1.1,p.z),livello:-1};
   });
@@ -131,6 +132,22 @@ export function creaPubblico3D(scene,manifest,caricati){
     const a=assets[p.tipo];
     p.abito=abitoPubblico(p,p.id,a.dati);
     p.matriceModello=new THREE.Matrix4().multiplyMatrices(p.matrice,a.baseMatrix);
+  }
+  let dueTribune=false,postiSuiLati;
+  function adattaTribune(entrambiILati){
+    if(dueTribune===entrambiILati) return;
+    dueTribune=entrambiILati;
+    if(dueTribune) postiSuiLati??=postiSuDueTribune(postiOriginari);
+    const destinazioni=dueTribune?postiSuiLati:postiOriginari;
+    const q=new THREE.Quaternion(), pos=new THREE.Vector3();
+    for(const [i,p] of posti.entries()){
+      const {x,y,z,ry}=destinazioni[i];Object.assign(p,{x,y,z,ry});
+      p.centro.set(x,y+1.1,z);p.matrice.compose(pos.set(x,y,z),q.setFromAxisAngle(UP,ry),UNIT);
+      p.matriceModello.multiplyMatrices(p.matrice,assets[p.tipo].baseMatrix);
+    }
+    // I batch possono contenere gli stessi oggetti-persona nel nuovo
+    // impianto: per questo cambio ricarica una volta le matrici in GPU.
+    for(const a of assets)for(const b of a.batches)b.caricati.length=0;
   }
   function vicino(asset){
     const model=clone(asset.gltf.scene),originale=asset.livelli.find(l=>l.nome==='original');
@@ -190,12 +207,13 @@ export function creaPubblico3D(scene,manifest,caricati){
   }
   function prepara(camera,altezza,costoBase={triangoli:0,chiamate:0},profilo='bilanciata'){
     const tribuna=TRIBUNA[profilo];
+    adattaTribune(scene.userData.disposizioneTribune==='due-lati');
     pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pv);inv.copy(camera.matrixWorldInverse);
     for(const a of assets){for(const b of a.batches){b.posti.length=0;b.mesh.count=0;}for(const c of a.pool){c.usato=false;c.obj.visible=false;}}
     const visibili=[];
     for(const p of posti){
       if(scene.userData.campoInMare&&p.ry===0)continue; // a Poetto il lato lungo è aperto sul mare
-      if(scene.userData.soloTribunaLunga&&p.ry!==0)continue; // al Foro i tuffi e gli accessi restano liberi
+      if(scene.userData.soloTribunaLunga&&p.ry!==0)continue; // Foro e Bianchi: testate libere
       const a=assets[p.tipo],c=a.dati.clips[clipDi(p,comuni.uEvento.value,comuni.uSquadra.value,a,comuni.uTurno.value)];
       if(c.bounds){
         box.min.fromArray(c.bounds.min);box.max.fromArray(c.bounds.max);

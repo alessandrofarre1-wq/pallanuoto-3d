@@ -34,7 +34,9 @@ try{
       const luoghi=s.children.filter(o=>/^(Dintorni|Impianto)/.test(o.name)), emi=s.children.find(o=>o.isHemisphereLight);
       const tri=o=>(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;
       const arena=s.children.find(o=>o.name.startsWith('Arena —')), pareti=s.getObjectByName('Pareti della vasca');
-      return { bordo:arena.geometry.drawRange.start<arena.userData.primoVerticeTribune, pareti:pareti.visible, attuale:H.impianti.attuale(), luoghi:luoghi.map(o=>o.name), triangoli:luoghi.map(tri),
+      const riflesso=s.getObjectByName('Superficie della vasca').material.uniforms;
+      return { asseRiflesso:riflesso.uAsseSala.value, cartaRiflessa:riflesso.uCartaSala.value===luoghi[0]?.material.map,
+        bordo:arena.geometry.drawRange.start<arena.userData.primoVerticeTribune, pareti:pareti.visible, attuale:H.impianti.attuale(), luoghi:luoghi.map(o=>o.name), triangoli:luoghi.map(tri),
         cielo:[emi.color.getHex(),emi.groundColor.getHex(),+emi.intensity.toFixed(3)],
         direzionali:s.children.filter(o=>o.isDirectionalLight).map(l=>[l.color.getHex(),+l.intensity.toFixed(3)]),
         nebbia:[s.fog.color.getHex(),s.fog.near,s.fog.far], esposizione:H.renderer.toneMappingExposure, ambiente:s.environmentIntensity,
@@ -86,8 +88,8 @@ try{
   if(out){
     const inquadrature={
       'foro-italico':[[12.6,4.35,1.1],[-22.4,5.25,.1]], 'stadio-roma':[[14,7.8,11],[-16,4.5,-18]],
-      bianchi:[[12,4.8,9],[-21,4.7,-20]], monumentale:[[-13,4.9,9],[8,5.2,-17]],
-      scandone:[[-12,4.4,8],[9,4.6,-21]], sciorba:[[10,3.8,8],[-8,4.6,-20]],
+      bianchi:[[13.7,7.15,-15.8],[-13.2,3.8,11.3]], monumentale:[[13.8,4.6,-7.2],[-19,5.1,1.3]],
+      scandone:[[9,4.2,3.3],[-25,5.2,-4]], sciorba:[[10,3.8,8],[-8,4.6,-20]],
       sella:[[-5.5,4.2,5],[6,3.4,-38]], 'su-siccu':[[13,4.3,9],[-24,3.8,-9]],
     };
     for(const [id,vista] of Object.entries(inquadrature)){
@@ -121,6 +123,87 @@ try{
       });
       assert.equal(dipinto,true,id+': decorazione locale decodificata e dipinta sull’atlante');
     }
+    if(id==='foro-italico'||id==='monumentale'){
+      // Stessa scena e stesso istante: il controcampo guarda la torre,
+      // la camera del portiere guarda il gioco da dietro quelle stesse pedane.
+      const spaccato=await page.evaluate(()=>{
+        const H=window.__pallanuoto;
+        let scena=H.ball3d;while(scena.parent) scena=scena.parent;
+        const luogo=scena.children.find(o=>o.name.startsWith('Impianto')), intera=luogo.geometry;
+        const tipo=intera.attributes.aTipo, senzaTorre=intera.clone(), indici=[];
+        const n=intera.index?.count??tipo.count;
+        for(let i=0;i<n;i++){
+          const v=intera.index?intera.index.getX(i):i;
+          if(tipo.getX(v)<4)indici.push(v);
+        }
+        senzaTorre.setIndex(indici);
+        const camera=H.camera.clone(), stampa=document.createElement('canvas');
+        stampa.width=240;stampa.height=Math.round(240/camera.aspect);
+        const ctx=stampa.getContext('2d',{willReadFrequently:true});
+        function fotogramma(geometria){
+          luogo.geometry=geometria;H.renderer.render(scena,camera);
+          ctx.drawImage(H.renderer.domElement,0,0,stampa.width,stampa.height);
+          return ctx.getImageData(0,0,stampa.width,stampa.height).data;
+        }
+        function confronto(posizione,bersaglio,fov){
+          camera.position.set(...posizione);camera.lookAt(...bersaglio);camera.fov=fov;
+          camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+          const prima=fotogramma(intera), dopo=fotogramma(senzaTorre);
+          let differenti=0, acqua=0;
+          for(let i=0;i<prima.length;i+=4){
+            if(Math.abs(prima[i]-dopo[i])+Math.abs(prima[i+1]-dopo[i+1])+Math.abs(prima[i+2]-dopo[i+2])>18)differenti++;
+            if(prima[i+2]>prima[i]+40&&prima[i+1]>prima[i]+10)acqua++;
+          }
+          return {differenti,acqua:acqua*4/prima.length};
+        }
+        try{
+          return {fronte:confronto([2.4,4.0,1.0],[-22.4,5.25,.1],50),
+            campo:confronto([-25.6,7.3,0],[.5,.1,0],40),vertici:n-indici.length};
+        }finally{
+          luogo.geometry=intera;senzaTorre.dispose();H.__ridisegna();
+        }
+      });
+      assert.ok(spaccato.vertici>0&&spaccato.fronte.differenti>25,id+': torre visibile dalla vasca '+JSON.stringify(spaccato));
+      assert.ok(spaccato.campo.differenti<3&&spaccato.campo.acqua>.30,id+': tuffi fuori dal quadro dietro porta '+JSON.stringify(spaccato));
+    }
+    if(id==='scandone'||id==='monumentale'){
+      // La geometria delle due tribune è simile, l'atlante dell'impianto
+      // deve però arrivare al materiale: alla Scandone blu/rosso, a Torino bianco.
+      const colori=await page.evaluate(()=>{
+        let scena=window.__pallanuoto.ball3d;while(scena.parent) scena=scena.parent;
+        const carta=scena.children.find(o=>o.name.startsWith('Impianto')).material.map.image;
+        const x=carta.getContext('2d'), blu=x.getImageData(157,761,890,1).data;
+        const rosso=x.getImageData(1091,761,940,1).data, tab=x.getImageData(1234,530,1,1).data;
+        const conta=(d,colore)=>{
+          let n=0;
+          for(let i=0;i<d.length;i+=4) if(d[i+3]>220&&colore(d[i],d[i+1],d[i+2]))n++;
+          return n;
+        };
+        return {blu:conta(blu,(r,g,b)=>b>r+35&&g>r+18),rosso:conta(rosso,(r,g,b)=>r>g+32&&r>b+25),
+          bianco:conta(blu,(r,g,b)=>Math.min(r,g,b)>184&&Math.max(r,g,b)-Math.min(r,g,b)<35),tabellone:tab[3]>220&&Math.max(...tab.slice(0,3))<70};
+      });
+      if(id==='scandone') assert.ok(colori.blu>400&&colori.rosso>400&&colori.tabellone,'Napoli: settori blu e rossi e tabellone nell’atlante');
+      else assert.ok(colori.bianco>320&&colori.blu===0,'Torino: poltroncine bianche sui due lati');
+    }
+    if(id==='monumentale'){
+      const testata=await page.evaluate(()=>{
+        let scena=window.__pallanuoto.ball3d;while(scena.parent) scena=scena.parent;
+        const p=scena.children.find(o=>o.name.startsWith('Impianto')).geometry.attributes.position;
+        const pedane=new Set(), finestre=new Set();
+        for(let i=0;i<p.count;i+=3){
+          const vertici=[i,i+1,i+2], z=vertici.map(j=>p.getZ(j)), y=p.getY(i);
+          // Piani calpestabili che si sporgono dalla torre e ne attraversano l’asse.
+          if(vertici.every(j=>p.getX(j)>-24&&p.getX(j)<-17&&Math.abs(p.getY(j)-y)<.005)&&
+            Math.min(...z)<-1&&Math.max(...z)>1&&Math.abs(Math.round(y)-y)<.025)pedane.add(Math.round(y));
+          // I finestroni scendono quasi alla loggia e arrivano sopra la pedana alta.
+          const quote=vertici.map(j=>p.getY(j));
+          if(vertici.every(j=>p.getX(j)<-28.5&&Math.abs(p.getZ(j))>5&&Math.abs(p.getZ(j))<14)&&
+            Math.min(...quote)<4&&Math.max(...quote)>11)finestre.add(Math.sign(z[0]));
+        }
+        return {pedane:[...pedane].sort((a,b)=>a-b),finestre:[...finestre].sort((a,b)=>a-b)};
+      });
+      assert.deepEqual(testata,{pedane:[3,5,10],finestre:[-1,1]},'Torino: torre a 3, 5 e 10 m tra i due finestroni di testata');
+    }
     if(id==='foro-italico'){
       // Legge la mesh già montata: solo le due testate usano grandi gruppi figurati.
       const muri=await page.evaluate(()=>{
@@ -150,6 +233,9 @@ try{
     assert.ok(stato.triangoli[0]<=triangoliMare,`${id}: ${stato.triangoli[0]} triangoli, non più dei dintorni del mare (${triangoliMare})`);
     assert.equal(stato.bordo,id!=='sella',id+' bordo o pontili');
     assert.equal(stato.pareti,id!=='sella',id+' vasca o mare aperto');
+    const asseRiflesso={scandone:1,bianchi:2,monumentale:2}[id]||0;
+    assert.equal(stato.asseRiflesso,asseRiflesso,id+' orientamento della parete riflessa');
+    assert.equal(stato.cartaRiflessa,asseRiflesso!==0,id+' il riflesso usa la parete dell’impianto attivo');
     misure[id]={triangoli:stato.triangoli[0]};
     for(const v of VISTE){
       await page.evaluate(v=>{ const s=document.getElementById('selVisuale'); s.value=v; s.dispatchEvent(new Event('change',{bubbles:true})); },v);

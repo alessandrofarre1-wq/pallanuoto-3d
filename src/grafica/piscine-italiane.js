@@ -9,12 +9,16 @@ import fotoPoetto from './paesaggi/poetto.webp?inline';
 import foroFregio from './paesaggi/foro-italico-fregio.webp?inline';
 import { caricatoreImmagineAtlante } from './immagine-atlante.js';
 import { dipingiPavimentoForo, pavimentoForo } from './foro-pavimento.js';
+import { monumentale as salaMonumentale, dipingiMonumentale } from './monumentale.js';
+import { bianchi, dipingiBianchi } from './bianchi.js';
+import { architetturaScandone, dipingiScandone } from './scandone.js';
+import { gradinateCoperte, dipingiGradinateCoperte } from './gradinate-coperte.js';
 import { nomeImpianto } from '../dati/impianti.js';
 
 const CELLE={ pietra:[0,0], ceramica:[1,0], metallo:[2,0], legno:[3,0] };
 const VETRI=[2,2,2044,188], TRIBUNA=[2,200,2044,144], FACCIATA=[2,354,2044,216], SFONDO=[2,582,2044,258];
 const SOFFITTO=[2,843,2044,16];
-const PIETRA=0xe0dace, ACCIAIO=0x9caab0, LEGNO=0xbc916d;
+const PIETRA=0xe0dace, ACCIAIO=0x9caab0;
 const distanza=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 
 function pannello(c,a,b,d,e,colore,cella='pietra'){
@@ -36,14 +40,6 @@ function parete(c,x1,z1,x2,z2,y1,y2,zona){
 function gradinata(c,a,b,d,e){ c.dipinto(quad(a,b,d,e),TRIBUNA); }
 function piano(c,y,xa,xb,za,zb,colore,cella='pietra'){
   pannello(c,[xa,y,za],[xb,y,za],[xb,y,zb],[xa,y,zb],colore,cella);
-}
-function murature(c,X,Z,quota,colore){
-  for(const z of [-Z,Z]) pannello(c,[-X,0,z],[X,0,z],[X,quota,z],[-X,quota,z],colore);
-  for(const x of [-X,X]) pannello(c,[x,0,-Z],[x,0,Z],[x,quota,Z],[x,quota,-Z],colore);
-}
-function sala(c,X,Z,quota,colore){
-  pavimento(c,c.PX,c.PZ,[X,-Z,Z],'ceramica',PIETRA,2);
-  murature(c,X,Z,quota,colore);
 }
 function torreTuffi(c,x,z,colore){
   solido(c,x,5,z,1.3,10,1.85,colore);
@@ -256,7 +252,7 @@ function foro(c){
       c.dipinto(quad([a,y,davanti],[b,y,davanti],[b,h,davanti],[a,h,davanti]),INTONACO_FORO,0xd0cdc6);
     }
   }
-  soffittoForo(c);torreForo(c);pavimentoForo(c,VETRI);
+  soffittoForo(c);c.torreInTestata(torreForo);pavimentoForo(c,VETRI);
   return 12.9;
 }
 
@@ -284,59 +280,12 @@ function stadioRoma(c){
   sfondoPanoramico(c,-69,95,16);
   return 0;
 }
-function bianchi(c){
-  sala(c,31,27.7,12.7,0xe7dcb6);
-  for(const z of [-27.64,27.64]){
-    parete(c,-30,z,30,z,5.6,10.9,FACCIATA);
-    gradinata(c,[-20,1,z*.90],[20,1,z*.90],[20,5.5,z*.99],[-20,5.5,z*.99]);
-  }
-  for(const x of [-30.93,30.93]) parete(c,x,-26,x,26,6.1,10.9,FACCIATA);
-  c.dipinto(quad([-31,12.8,-27.7],[31,12.8,-27.7],[31,12.8,27.7],[-31,12.8,27.7]),SOFFITTO);
-  for(let x=-28;x<=28;x+=7) {
-    solido(c,x,12.45,0,.42,.55,55.4,0xdfd5bc);
-    for(const z of [-13,-3,9]) solido(c,x+.25,12.1,z,.66,.12,3,0xf5edce);
-  }
-  piano(c,.34,-30,-24,-23,-10,0x48a7bb);
-  torreTuffi(c,-26,-23,0xd4c19b);
-  return 12.5;
-}
 function monumentale(c){
-  pavimento(c,c.PX,c.PZ,[36,-37,32],'ceramica',0xd3c09d,2);
-  // Campate lamellari scoperte in estate. I piedritti in legno si incurvano sulle spalle.
-  const profilo=[[-24,.35],[-23.2,6],[-20,9.8],[-13,12.8],[0,14.4],[13,12.8],[20,9.8],[23.2,6],[24,.35]];
-  for(let x=-27;x<=27;x+=9){
-    for(let j=1;j<profilo.length;j++){
-      const [za,ya]=profilo[j-1],[zb,yb]=profilo[j];
-      trave(c,[x,ya,za],[x,yb,zb],.34,.52,LEGNO,'legno');
-    }
-  }
-  for(const z of [-20,20]) solido(c,0,9.75,z,55,.15,.25,0x9c7959,'legno');
-  // Club house del Fortino: corpo basso in muratura, aperture in sequenza.
-  solido(c,0,3,-32,37,5.6,6,0xc0a37d);
-  parete(c,-17,-28.94,17,-28.94,1.05,4.95,FACCIATA);
-  solido(c,0,5.82,-32,38,.22,6.8,0x967351);
-  sfondoPanoramico(c,-67,90,16);
-  return 13;
+  gradinateCoperte(c,'monumentale');
+  return salaMonumentale(c);
 }
 function scandone(c){
-  sala(c,36,32,14.4,0xb6b8b2);
-  // La pianta ellittica è indipendente dai bordi rettangolari della vasca.
-  const n=28;
-  for(let i=0;i<n;i++){
-    const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;
-    const punto=(ang,rx,rz,y)=>[Math.cos(ang)*rx,y,Math.sin(ang)*rz];
-    const settore=[TRIBUNA[0]+(i%8)*250,TRIBUNA[1],250,TRIBUNA[3]];
-    c.dipinto(quad(punto(a,26.3,25.0,1),punto(b,26.3,25.0,1),punto(b,33.8,30,7.8),punto(a,33.8,30,7.8)),settore);
-  }
-  for(const s of [-1,1]){
-    parete(c,-35,s*31.92,35,s*31.92,8.1,12.0,VETRI);
-    c.dipinto(quad([-36,12.4,s*32],[36,12.4,s*32],[36,16.3,0],[-36,16.3,0]),SOFFITTO);
-  }
-  for(let x=-32;x<=32;x+=8) for(const s of [-1,1]){
-    trave(c,[x,12.2,32*s],[x,16.13,0],.26,.49,0xdddcd6);
-    trave(c,[x,11.4,32*s],[x,15.1,0],.16,.19,0xa9aea9);
-  }
-  return 12;
+  gradinateCoperte(c,'scandone');return architetturaScandone(c);
 }
 function sciorba(c){
   pavimento(c,c.PX,c.PZ,[35,-35,31],'ceramica',0xd5d8ce,2);
@@ -483,18 +432,6 @@ function tracciato(x,punti,colore,chiuso=true,spessore=1){
   if(chiuso){x.closePath(); x.fillStyle=colore; x.fill();}
   else{x.strokeStyle=colore; x.lineWidth=spessore; x.stroke();}
 }
-function oblo(x){
-  const [rx,ry,w,h]=FACCIATA;
-  x.fillStyle='#d9c99f'; x.fillRect(rx,ry,w,h);
-  for(let i=0;i<13;i++){
-    const a=rx+w*(i+.5)/13,b=ry+h*.52,r=h*.25;
-    x.fillStyle='#9d927d'; x.beginPath();x.arc(a,b,r+5,0,2*Math.PI);x.fill();
-    const g=x.createLinearGradient(a-r,b-r,a+r,b+r);g.addColorStop(0,'#e4f2eb');g.addColorStop(.65,'#abd4da');g.addColorStop(1,'#73aab9');
-    x.fillStyle=g;x.beginPath();x.arc(a,b,r,0,2*Math.PI);x.fill();
-    x.fillStyle='#ece6d0'; x.fillRect(a-2,b-r,4,r*2);x.fillRect(a-r,b-2,r*2,4);
-  }
-  x.fillStyle='#ada181';x.fillRect(rx,ry+h-12,w,6);
-}
 function alberi(x,profilo,pini){
   for(let i=0;i<112;i++){
     const a=i/111*2048, y=profilo(a)+3, altezza=(pini?19:8)+rumore(i*31+12)*(pini?22:14);
@@ -528,7 +465,14 @@ function paesaggio(x,id){
 function dipingiAtlante(id){
   const c=tela(2048,1024), x=pennello(c);
   dipingiCielo(x);
-  if(['foro-italico','bianchi','sciorba','scandone'].includes(id)){
+  if(id==='scandone'){
+    dipingiScandone(x);dipingiGradinateCoperte(x,id);return c;
+  }
+  if(id==='bianchi'){dipingiBianchi(x);return c;}
+  if(id==='monumentale'){
+    dipingiMonumentale(x);dipingiGradinateCoperte(x,id);return c;
+  }
+  if(['foro-italico','sciorba'].includes(id)){
     const [rx,ry,w,h]=SOFFITTO;
     x.fillStyle=id==='foro-italico'?'#d8d1c5':'#c4cdca'; x.fillRect(rx,ry,w,h);
     for(let i=0;i<w;i+=id==='foro-italico'?253:65){
@@ -540,12 +484,10 @@ function dipingiAtlante(id){
     x.fillStyle=BASE_FREGIO;x.fillRect(0,345,2048,236);
   }else{
     finestre(x,VETRI,16,{telaio:'#a5b1ad',vetro:'#92bbc2',cielo:'#e1eded',montanti:2});
-    const sedile=id==='bianchi'?'#b15549':id==='scandone'?'#538cac':'#7998ac';
+    const sedile='#7998ac';
     folla(x,TRIBUNA,{righe:10,sedile,seme:17,densita:.64,maglie:['#31526d','#c3c6b8','#a78872','#adb6a6','#9a7660']});
   }
-  if(id==='bianchi') oblo(x);
-  if(id==='monumentale') finestre(x,FACCIATA,11,{telaio:'#c9ae85',vetro:'#698785',cielo:'#b7c8ba',arco:true,montanti:1});
-  if(['stadio-roma','monumentale','sciorba','su-siccu'].includes(id)) paesaggio(x,id);
+  if(['stadio-roma','sciorba','su-siccu'].includes(id)) paesaggio(x,id);
   return c;
 }
 const caricaPoetto=caricatoreImmagineAtlante(fotoPoetto);
