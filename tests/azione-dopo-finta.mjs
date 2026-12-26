@@ -128,7 +128,9 @@ function possessoCPU(){
     Object.assign(s,{human:false,dir:s===t?1:-1,defPlay:2,atkPlay:0,timeouts:0,nextDrive:125,entrataDopo:125,prossimoControllo:125});
   }
   const attacco=[[-11.8,0],[9.5,0],[10.3,5.6],[10.3,-5.6],[6,2.5],[6.2,-4.2],[4.4,0]];
-  const difesa=[[11.85,0],[5.3,-.25],[10.45,-4.55],[10.5,4.6],[7.3,-3.6],[7.55,3.37],[10.45,-.12]];
+  // v2.06: chi marca il portatore parte a 2,4 m da lui (prima 1,8). Il computer non finta più con un avversario a meno di 1,5 m (FINTA_MOTIVO): prima
+  // questa finta cominciava con lui a 1,26 m, adesso a 1,8
+  const difesa=[[11.85,0],[5.3,-.25],[10.45,-4.55],[10.5,4.6],[7.3,-3.6],[8.1,3.6],[10.45,-.12]];
   for(const p of allPlayers){
     const [x,z]=(p.team===t?attacco:difesa)[p.i];
     Object.assign(p,{x,z,fx:p.team.dir,fz:0,vx:0,vz:0,dx:0,dz:0,act:null,excluded:false,uscendo:false,
