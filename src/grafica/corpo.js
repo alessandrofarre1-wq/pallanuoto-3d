@@ -17,6 +17,7 @@ import { preparaPallaVideo } from './palla-video.js';
 import { preparaDuello } from './duello-video.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
+import { cavitaAtleta, superficiePelle } from './rilievo-atleta.js';
 
 const SPALLE=0.40;                       // distanza tra le spalle nel sistema di pose.js: da qui si ricava la scala del modello
 const inAttesa=[];
@@ -56,6 +57,7 @@ function preparaFumetto(scena){
   }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals();
   if(maglia.geometry.attributes.position.count!==riservaIndici.vertici || maglia.geometry.index.count/3!==riservaIndici.triangoliOriginali) throw new Error('Rigenerare gli indici della riserva per il nuovo modello');
+  maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
   baseF={ scena, geometriaRiserva, scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material, numeroGeo:g };
 }
@@ -75,19 +77,21 @@ function attaccaFumetto(R,colori,num,seme){
   const mat=new THREE.MeshPhysicalMaterial({
     map:baseF.materiale.map, normalMap:baseF.materiale.normalMap,
     color:baseF.materiale.color, side:baseF.materiale.side,
-    roughness:0.45, metalness:0, clearcoat:0.45, clearcoatRoughness:0.27,
-    envMapIntensity:0.65,
+    roughness:0.49, metalness:0, clearcoat:0.42, clearcoatRoughness:0.26,
+    envMapIntensity:0.80,
   });
   const u={ uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uGonfia:{value:0} };      // aspetto del giocatore (src/aspetto.js)
   mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,u);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float _scuro; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying vec3 vRiposo;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vScuro=_scuro; vRiposo=position;\n'
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float _scuro; attribute float cavitaAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying float vCavita; varying vec3 vRiposo;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vScuro=_scuro; vCavita=cavitaAtleta; vRiposo=position;\n'
         // corporatura: busto, braccia e gambe un po\' più pieni o più asciutti (non testa, mani e piedi)
         +'{ float massa=(1.0-smoothstep(1.36,1.44,position.y))*smoothstep(0.08,0.22,position.y)*(1.0-smoothstep(0.55,0.70,abs(position.x))); transformed+=normal*uGonfia*massa; }');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying vec3 vRiposo;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle)
       .replace('#include <map_fragment>',`#include <map_fragment>
         vec3 finitura=vec3(0.0,1.0,0.0); // scarto di rugosità, intensità del velo d'acqua, scarto di rugosità del velo
+        float altezzaDettaglio=0.0;
+        float cornea=0.0;
         { vec3 c=diffuseColor.rgb; float lum=dot(c,vec3(0.3,0.5,0.2)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
           // dentro cuffia e costume tutto prende il colore di squadra: il blu tiene le sue luci e ombre, il 7 dipinto (bianco) e il
           // suo bordo vengono coperti a tinta piena
@@ -97,27 +101,44 @@ function attaccaFumetto(R,colori,num,seme){
           // Due cuciture seguono la curvatura della calotta nella posa di riposo.
           // La trama sparisce appena la cucitura diventa più piccola di un pixel.
           float improntaCuffia=fwidth(vRiposo.x);
-          float bordoPannello=abs(abs(vRiposo.x+0.004)-0.053);
+          float lineaPannello=mix(.041,.060,smoothstep(-.16,.06,vRiposo.z));
+          float bordoPannello=abs(abs(vRiposo.x+0.004)-lineaPannello);
           float cucitura=(1.0-smoothstep(0.0005,0.0018+0.5*improntaCuffia,bordoPannello))
                         *(1.0-smoothstep(0.002,0.006,improntaCuffia));
-          c=mix(c,uCal*ombra*(1.0-0.18*cucitura),zc);
+          c=mix(c,uCal*ombra*(1.0-0.22*cucitura)*(1.0-.17*vCavita),zc);
           // Bandiera grande su davanti e dietro, solidale al tessuto mentre bacino e gambe si muovono.
           // Coordinate dalla posa di riposo: non cambiano con altezza, mano dominante, lato o sostituzioni.
           if(zs>0.5){
             vec2 uvCostume=clamp(vec2((vRiposo.x+0.175)/0.35,(vRiposo.y-0.83)/0.19),0.0,1.0);
             uvCostume.x=mix(1.0-uvCostume.x,uvCostume.x,step(-0.015,vRiposo.z));
             vec3 bandieraCostume=texture2D(uCostumi,uBandiera.xy+uvCostume*uBandiera.zw).rgb;
-            c=bandieraCostume*ombra;
+            c=bandieraCostume*ombra*(1.0-.22*vCavita);
           }
           float pelle=(1.0-max(zc,zs))*(1.0-zb)*smoothstep(0.25,0.45,(mx-mn)/max(mx,0.001));
-          diffuseColor.rgb=mix(c,c*uTono,pelle);
+          diffuseColor.rgb=mix(c,pelleAtleta(c*uTono,vCavita),pelle);
           // La pelle di braccia e spalle restituisce un riflesso concentrato;
           // cuffia e slip in tessuto lo allargano. La plastica dei paraorecchie
           // rimane più lucida. Le maschere sono le stesse della tinta del GLB.
           float tronco=pelle*(1.0-smoothstep(1.45,1.48,vQuota));
-          finitura=mix(finitura,vec3(-0.035,1.12,-0.055),tronco);
-          finitura=mix(finitura,vec3(0.19,0.31,0.16),zc);
-          finitura=mix(finitura,vec3(0.13,0.40,0.10),zs);
+          // Il velo sulla pelle segue i volumi del modello. Nelle pieghe il
+          // riflesso si allarga, sulle spalle prende la luce del bordo vasca.
+          finitura=mix(finitura,vec3(-.085+.095*vCavita,1.20-.38*vCavita,-.06+.10*vCavita),tronco);
+          finitura=mix(finitura,vec3(.17,.33,.15),zc);
+          finitura=mix(finitura,vec3(.035,.57,.075),zs);
+          // Zona degli occhi misurata sull'atlante. L'iride e il bianco
+          // conservano il disegno originale e seguono i morph delle palpebre.
+          float latoOcchio=abs(vRiposo.x+.004);
+          float occhi=smoothstep(.018,.027,latoOcchio)*(1.-smoothstep(.056,.067,latoOcchio))
+            *smoothstep(1.627,1.634,vQuota)*(1.-smoothstep(1.652,1.658,vQuota))
+            *smoothstep(.047,.056,vRiposo.z)*(1.-pelle)*(1.-max(zc,zb));
+          vec2 posIride=coordinateIride(abs(vRiposo.x+.0045),vQuota);
+          if(vRiposo.z>.047 && max(zc,zb)<.5)diffuseColor.rgb=irideAtleta(diffuseColor.rgb,posIride);
+          cornea=occhi*(1.-smoothstep(.4,1.18,dot(posIride,posIride)));
+          finitura=mix(finitura,vec3(-.22,1.24,-.12),occhi);
+          // Nel primo piano il pigmento dell'atlante orienta appena la luce
+          // sulle pieghe e sulle palpebre. Le stampe del costume restano piatte.
+          float vicino=1.-smoothstep(.002,.012,max(improntaCuffia,fwidth(vQuota)));
+          altezzaDettaglio=vicino*(pelle*.0032*sqrt(max(lum,0.))-.0010*cucitura*zc+.0024*cornea);
           float paraorecchie=zb*(1.0-num)*smoothstep(1.56,1.61,vQuota)*smoothstep(0.065,0.09,abs(vRiposo.x));
           finitura=mix(finitura,vec3(-0.12,0.96,-0.065),paraorecchie);
           // sopracciglia del colore dei capelli del giocatore (sotto la cuffia i capelli non si vedono)
@@ -134,10 +155,22 @@ function attaccaFumetto(R,colori,num,seme){
             diffuseColor.rgb=mix(diffuseColor.rgb,uCapelli*0.7,pelo*forza); }
           // bocca del viso v12 (v1.04, dato _bocca): da 1 a 1,4 l'interno, dal fondo scuro al bordo delle labbra; 2-3 i denti.
           // Colori del pacchetto di Ale (materiali bocca_interno e denti, con i colori dei vertici dell'interno).
-          if(vBocca>1.5) diffuseColor.rgb=vec3(0.96,0.93,0.85);
+          if(vBocca>1.5) diffuseColor.rgb=vec3(.79,.76,.69)*(1.-.15*vCavita);
           else if(vBocca>0.5) diffuseColor.rgb=vec3(0.55,0.17,0.16)*mix(0.392,1.0,clamp((vBocca-1.0)/0.4,0.0,1.0));
           else if(!gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        vec3 dxAtleta=dFdx(-vViewPosition), dyAtleta=dFdy(-vViewPosition);
+        vec3 txAtleta=cross(dyAtleta,normal), tyAtleta=cross(normal,dxAtleta);
+        float detAtleta=dot(dxAtleta,txAtleta);
+        vec3 gradAtleta=(dFdx(altezzaDettaglio)*txAtleta+dFdy(altezzaDettaglio)*tyAtleta)
+                       *sign(detAtleta)/max(abs(detAtleta),1.e-8);
+        normal=normalize(normal-gradAtleta/(1.+3.*length(gradAtleta)));`)
+      .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+        #ifdef USE_CLEARCOAT
+          clearcoatNormal=normalize(mix(clearcoatNormal,normal,cornea));
+        #endif`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor+=finitura.x;')
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-.42*vCavita;')
       .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
           material.clearcoat*=finitura.y;

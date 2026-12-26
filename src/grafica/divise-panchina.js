@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cavitaAtleta, superficiePelle } from './rilievo-atleta.js';
 
 // Una texture per tutti i numeri, disegnati sulle due tempie della calotta.
 // Il margine di ciascuna cella lascia aria intorno anche a un numero di due cifre.
@@ -27,6 +28,7 @@ function superficie(mesh, accappatoio) {
   const src=mesh.geometry, g=new THREE.BufferGeometry(), at=src.attributes;
   for(const key of ['position','normal','uv'])g.setAttribute(key,attributoFloat(at[key]));
   g.setIndex(src.index);
+  g.setAttribute('cavitaAtleta',cavitaAtleta(g));
   for(const [key,pose] of Object.entries(src.morphAttributes))g.morphAttributes[key]=pose.map(attributoFloat);
   g.morphTargetsRelative=src.morphTargetsRelative;
   const count=at.position.count;
@@ -42,7 +44,7 @@ function superficie(mesh, accappatoio) {
       const u=at.uv1.getX(i),quota=at._riposoy.getX(i);
       // Sullo slip l'UV è orientata davanti/dietro, al centro della calotta
       // serve la distanza simmetrica dalla fronte, già prima dell'interpolazione.
-      disegno.setXYZW(i,quota>1.47?Math.abs(u-.5):u,at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
+      disegno.setXYZW(i,quota>1.47?Math.abs(u-.5):u,quota>1.47?Math.abs((u-.5)*.35+.0045):at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
       volto.setXYZW(i,at._volto.getX(i),at._volto.getY(i),at._bocca.getX(i),at._riposoy.getX(i));
     }
   }
@@ -90,10 +92,12 @@ export function creaDivisePanchina(atleta,bandiere) {
       sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
         attribute vec4 zonaPanca, disegnoPanca, tonoNumero, trattiPanca;
         attribute vec4 voltoPanca;
+        attribute float cavitaAtleta;
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
-        varying vec4 vVolto;`)
+        varying vec4 vVolto;
+        varying float vCavita;`)
         .replace('#include <begin_vertex>',`#include <begin_vertex>
-        vZona=zonaPanca; vDisegno=disegnoPanca; vGiocatore=tonoNumero; vTratti=trattiPanca; vVolto=voltoPanca;`);
+        vZona=zonaPanca; vDisegno=disegnoPanca; vGiocatore=tonoNumero; vTratti=trattiPanca; vVolto=voltoPanca; vCavita=cavitaAtleta;`);
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
         uniform vec3 tessutoPanca, calottaPanca, calottaPortierePanca, testoPanca;
         uniform vec4 toppaPanca;
@@ -101,9 +105,12 @@ export function creaDivisePanchina(atleta,bandiere) {
         uniform sampler2D bandierePanca, atletaPanca, numeriPanca;
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
         varying vec4 vVolto;
+        varying float vCavita;
+        ${superficiePelle}
         bool inToppa(vec2 uv) { return all(greaterThanEqual(uv,vec2(0.))) && all(lessThanEqual(uv,vec2(1.))); }
         vec3 bandiera(vec2 uv) { return texture2D(bandierePanca,toppaPanca.xy+clamp(uv,0.,1.)*toppaPanca.zw).rgb; }`)
         .replace('#include <map_fragment>',`
+          float rugositaAtleta=.51+.07*vCavita;
           if(vZona.w<-.5){
             // Le ombre della cintura e la trama del risvolto sono quelle
             // del modello Fal. La tinta della squadra colora il filato.
@@ -124,10 +131,11 @@ export function creaDivisePanchina(atleta,bandiere) {
             float tessuto=max(blu,(1.-pelleCalda)*smoothstep(.18,.7,vZona.y+numero));
             float cuffia=max(blu,(1.-pelleCalda)*smoothstep(.22,.75,vZona.x+numero)*(1.-smoothstep(.2,.65,vZona.z)*(1.-numero)));
             if(vVolto.w>.74 && vVolto.w<1.10 && tessuto>.015) {
-              c=mix(c*vGiocatore.rgb,bandiera(vDisegno.xy)*mix(1.,ombra,.24),tessuto);
+              c=mix(c*vGiocatore.rgb,bandiera(vDisegno.xy)*mix(1.,ombra,.24)*(1.-.22*vCavita),tessuto);
             }else if(vVolto.w>1.47 && cuffia>.015){
               bool portiere=vGiocatore.w<0.;
-              vec3 tinta=(portiere?calottaPortierePanca:calottaPanca)*ombra;
+              vec3 tinta=(portiere?calottaPortierePanca:calottaPanca)*ombra*(1.-.17*vCavita);
+              rugositaAtleta=.66;
               if(inToppa(vDisegno.zw)){
                 float n=abs(vGiocatore.w);
                 vec2 cella=vec2(mod(n,8.),7.-floor(n/8.));
@@ -141,11 +149,12 @@ export function creaDivisePanchina(atleta,bandiere) {
             }else if(vZona.z<.5){
               float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
               float pelle=smoothstep(.25,.45,(mx-mn)/max(mx,.001));
-              c*=mix(vec3(1.),vGiocatore.rgb,pelle);
+              c=mix(c,pelleAtleta(c*vGiocatore.rgb,vCavita),pelle);
+              c=irideAtleta(c,coordinateIride(vDisegno.y,vVolto.w));
               c=mix(c,vTratti.rgb*(.55+1.6*lum),.9*smoothstep(.3,.7,vVolto.x));
               c=mix(c,vTratti.rgb*.7,clamp(vVolto.y,0.,1.)*max(vTratti.w,0.)*.19*pelle);
-            }
-            if(vVolto.z>1.5)c=vec3(.96,.93,.85);
+            }else rugositaAtleta=.36;
+            if(vVolto.z>1.5)c=vec3(.79,.76,.69)*(1.-.15*vCavita);
             else if(vVolto.z>.5)c=vec3(.55,.17,.16)*mix(.392,1.,clamp((vVolto.z-1.)/.4,0.,1.));
             diffuseColor.rgb=c;
           }`)
@@ -155,14 +164,16 @@ export function creaDivisePanchina(atleta,bandiere) {
           }`)
         .replace('#include <roughnessmap_fragment>',`
           float roughnessFactor=roughness;
+          if(vZona.w>=-.5)roughnessFactor=rugositaAtleta;
           if(vZona.w<-.5){
             roughnessFactor=rugositaVeste;
             #ifdef USE_ROUGHNESSMAP
               roughnessFactor*=texture2D(roughnessMap,vRoughnessMapUv).g;
             #endif
-          }`);
+          }`)
+        .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-.38*vCavita;');
     };
-    materiale.customProgramCacheKey=()=> 'divisa-panchina-4';
+    materiale.customProgramCacheKey=()=> 'divisa-panchina-5';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // La larghezza della texture per istanza viene fissata al primo setMorphAt.

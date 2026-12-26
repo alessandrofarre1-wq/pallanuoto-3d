@@ -127,7 +127,7 @@ export function impostaImpianto(id){
   scene.environmentIntensity=g.ambiente; renderer.toneMappingExposure=g.esposizione;
   scene.fog.color.setHex(g.nebbia[0]); scene.fog.near=g.nebbia[1]; scene.fog.far=g.nebbia[2];
   renderer.setClearColor(g.sfondo,1);
-  rigeneraAmbiente(renderer,scene,g.toni);
+  rigeneraAmbiente(renderer,scene,g.toni,id);
   const u=acqua.material.uniforms;
   impostaParetiRiflesse(u,oggetto.material.map,paretiRiflesse[id]);
   vec(u.uCieloOrizzonte,g.acqua.orizzonte); vec(u.uCieloZenit,g.acqua.zenit); vec(u.uLuceSole,g.acqua.sole);
