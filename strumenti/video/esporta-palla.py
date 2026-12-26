@@ -43,6 +43,7 @@ Rh,Ph,dh=leggi2('out/posa-v4c-32.4.npz',-90); Rh=morbido(Rh,.16); Xh=orma(Rh,Ph)
 Ri,Pi,di=leggi2('out/posa-v1d-17.45.npz',-90); Ri=morbido(Ri,.16); Xi=orma(Ri,Pi); Ri,Xi=Ri[5-di:28-di].copy(),Xi[5-di:28-di].copy(); dritto_petto(Ri); PARTE=(('parte',(Ri,Xi)),)
 clips=[];Q=[];off=0
 for nome,(R,X) in (('fronte',A),('protetta',B))+CATENA+AVANZA+ALZA+MARCA+RACCOGLIE+ALTA+PARTE:
+    R,X=fluido(R,X,nome in ('fronte','protetta','aspetta','avanza','marca'))
     q=np.stack([[quat(R[f,b]) for b in range(R.shape[1])] for f in range(len(R))])
     for f in range(1,len(q)): s=np.sign((q[f]*q[f-1]).sum(-1)); s[s==0]=1; q[f]*=s[:,None]
     Q.append(q); clips.append(dict(nome=nome,frames=len(q),offset=off,orma=[int(round(v*1000)) for v in X.ravel()])); off+=len(q)

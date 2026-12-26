@@ -115,7 +115,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Parte a nuoto con la palla in mano v1.96 (`RIPARTE_MANO` e `portaDavanti` in `grafica/pose.js`, `accompagnaPalla` in `grafica/palla-video.js`): la mano porta la palla dalla spalla
   all’acqua in 0,36 s girando attorno alla testa e la lascia aprendo il braccio, non tirandolo in linea retta. Se intanto comincia un gesto la palla torna alla mano in 0,08 s.
 - Niente salti in un fotogramma v1.96: il giro di chi protegge la palla si scioglie fra 0,4 e 0,7 di inclinazione; chi ha passato e si gira tiene il busto dalla parte in cui era; le
-  gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 9 m/s (`BRACCIA_SMUSSO.svelta`). Prova: `npm run presa-alta`.
+  gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 8 m/s (`BRACCIA_SMUSSO.svelta`, 9 fino alla v1.98). Prova: `npm run presa-alta`.
 - Raccoglie la palla dall’acqua v1.95 (`RACCOGLIE_VIDEO` in `grafica/palla-video.js`, clip `raccoglie`, `azioneVideo` in `grafica/pose.js`): terzo video, 11,6-12,1 s, ripreso di
   fronte, 12 fotogrammi. Vale per un passaggio che arriva sotto 0,3 m (`PRESA_ACQUA.alta`) a chi è dritto e quasi fermo (sotto 0,75 m/s), non per il lancio in acqua in
   controfuga. Il braccio si allunga da 0,36 s prima; al fotogramma 2,5 la mano è sulla palla, poi ci passa sotto e la alza. Il corpo gira perché la mano ci arrivi (al
@@ -134,6 +134,28 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   **Corpi e giunture** (Ale: «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture»): il marcatore si allarga fino a 28 cm se testa, busto
   o braccia si toccano (`scosta`); le mani si fermano sulla superficie del busto dell’altro (`corpo`, `spalla`); il gomito gira dove non entra; il centroboa non porta il
   braccio dietro la schiena (`dietro`); collo e ginocchia non passano i limiti di una persona. Prova: `npm run duello-video`.
+  **Cambio di lato con le anche (v1.99, `anche`)**: quando il marcatore è davanti al centroboa (`davanti`) non passa a nuoto: la testa resta dov’è e il bacino le gira
+  attorno, con il tempo del video (`giroAnche`). Il marcatore gira su se stesso mentre passa (prima la nuca verso chi guarda, poi il profilo, poi il viso) e le gambe si
+  raccolgono sotto il corpo; dal fotogramma `appoggia` la mano che finirà sotto sta già sul centroboa, e il braccio alto torna verso la palla dal fotogramma `mira.dal`.
+  Dagli otto fotogrammi segnati da Ale (26/12: pose «innaturali», braccio «accartocciato» e che sembra «staccato dal resto del corpo»): i suoi tratti sulle braccia sono
+  punti certi, da che parte è girato il bacino lo decidono i limiti delle anche e non la lettura a occhio, il corpo non affonda quando il braccio sale (`altezza`).
+- **Movimenti fluidi v1.99** (Ale, 26/12: «devi evitare il "saltellamento"», «togliere i "salti" e "tremori", il movimento deve essere sempre fluido»). Regole d’oro di
+  ogni movimento: niente compenetrazioni nello stesso corpo o fra corpi vicini; giunture mai oltre i limiti di una persona; niente saltellamento. Che cosa le tiene:
+  - dati dei video (`fluido` in `strumenti/video/esporta.py`, usata dai tre esportatori): rotazioni filtrate con [-1 4 10 4 -1]/16, altezze e spostamenti di spalle e
+    bacino con la mediana di tre e poi [1 2 1]/4; nei movimenti che ricominciano il filtro passa anche dalla fine all’inizio. Prima l’altezza andava a zig-zag fino a
+    3,7 cm di media da un fotogramma all’altro (parata alta), ora al massimo 0,5;
+  - fra due fotogrammi del video (`campiona` in `grafica/clip-video.js`) la posa segue una curva che passa per gli stessi fotogrammi (Catmull-Rom sui quattro vicini),
+    non più una linea retta: ai fotogrammi interi è identica;
+  - gomito in nuotata (`GOMITO_NUOTO` in `grafica/pose.js`): dietro, dove il braccio è piegato, comincia a salire mentre la mano finisce di spingere (prima 20 cm in
+    tre fotogrammi all’uscita dall’acqua); a metà recupero, dove la mano passa a due palmi dalla spalla, gira attorno alla linea spalla-mano con un piccolo ritardo
+    (`segue`), senza lo scattino di 5 cm che faceva a ogni bracciata;
+  - gomito nei raccordi (`gomitoGraduale`): quando una posa del disegno entra per gradi il gomito gira attorno alla linea spalla-mano quanto la mano si sposta, passando
+    di fuori; prima prendeva subito il posto nuovo (40 cm in un fotogramma per chi smetteva di nuotare, gomiti che seguivano la bracciata in chi era quasi dritto);
+  - giro del corpo (`GIRO_VISTA`): il corpo disegnato segue il fronte del gioco come una molla smorzata (`molla` 26 al secondo), quindi parte e si ferma piano; torna
+    esatto in 0,3 s (`esatto`) per chi ha la palla, fa un gesto o carica il tiro, aspetta un passaggio, ha la palla libera entro 1,6 m (`vicino`) o sta in porta, e
+    quando lo lascia la molla riparte da lì con la stessa velocità. Petto, bacino e gambe disegnati vengono dietro a questo giro (`p.spinaV`), non al fronte del
+    gioco: se no scattavano dalla parte opposta. Il fronte del gioco (`p.fx`, `p.fz`), `p.piega` e `p.curva` non cambiano.
+  Misura: `npm run sonda-fluido` (salti e inversioni per movimento); prova: `npm run fluido`.
 - Chi difende dritto v1.94 (`MARCA_VIDEO` in `grafica/palla-video.js`, clip `marca`, `marcaVideo` in `grafica/pose.js`): quinto video, 27,9-29,2 s, un giro di 23
   fotogrammi. Comincia con un avversario entro 1,5 m e finisce oltre 1,9; lontano da tutti e fermo vale `aspetta`. Il corpo si gira verso di lui al massimo di
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,

@@ -4,7 +4,9 @@
 //    Una mano sul marcatore, l'altra aperta sull'acqua;
 //  - il marcatore non sta in piedi: è sdraiato di fianco, testa vicina al centroboa, bacino e gambe lontani, il braccio di sopra alto sulla linea del
 //    passaggio e quello di sotto su di lui. Il petto guarda il campo;
-//  - per cambiare lato raccoglie le ginocchia, passa con una bracciata quasi a pancia sotto, ributta giù le gambe dall'altra parte e solo dopo rialza il braccio.
+//  - per cambiare lato raccoglie le ginocchia, passa con una bracciata quasi a pancia sotto, ributta giù le gambe dall'altra parte e solo dopo rialza il braccio;
+//  - se è davanti al centroboa (v1.99, con i fotogrammi segnati da Ale) cambia lato passando con le anche: la testa resta dov'è e il bacino le gira attorno dalla
+//    parte del campo; il ginocchio di sopra va verso il centroboa con il tallone raccolto sotto, l'altra gamba fa la «V», poi calciano una dopo l'altra dal lato nuovo.
 // Solo disegno, sopra alla posa del gioco e alla lotta di lotta-vista.js: posizioni, contatti, p.J e p.ballW non cambiano. La mano della palla, quella che
 // chiede il passaggio e quella appoggiata sull'altro restano del gioco. Un gesto, una girata o un tiro sciolgono la posa.
 import * as THREE from 'three';
@@ -16,12 +18,16 @@ import { aggiornaGiunture, giraMondo, mescola, portaPolso } from './palla-video.
 
 // entra, esce, gesto: secondi per prendere e lasciare la posa (gesto: quando comincia un tiro, una girata, un contrasto); lotta: quanto deve essere viva la
 // lotta del gioco per cominciare e per restare; ritmo: secondi di video per secondo di gioco, tenendo la posizione (duro: di più quando si spinge) e cambiando lato.
-export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lotta:[0.3,0.12], ritmo:{ seduto:1, fianco:1, cambio:1.6 }, mescola:0.22,
+export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lotta:[0.3,0.12], ritmo:{ seduto:1, fianco:1, cambio:1.6, anche:1.4 }, mescola:0.22,
   // verso del corpo del marcatore: gradi fra il campo e le sue gambe, visti dal centroboa. Davanti a lui le gambe vanno verso la palla (30), di fianco di fianco (90),
   // dietro restano di lato e non puntano la porta (130). cambia: di quanto deve passare dall'altra parte (seno) prima di cambiare lato; gira: rad/s; largo: quanto può scostarsi (rad)
   // dalla linea che va via dal centroboa
-  gambe:[30,90,130], cambia:0.22, gira:[2.6,4.2], largo:1.5, campo:0.8,
+  // davanti: da quanto davanti al centroboa (coseno) il cambio di lato si fa con le anche invece che a nuoto; appoggia: fotogramma del cambio con le anche dal
+  // quale il braccio che finirà sotto si appoggia già al centroboa (nel video gli gira attorno mentre le gambe passano)
+  gambe:[30,90,130], cambia:0.22, gira:[2.6,4.2], largo:1.5, campo:0.8, davanti:0.25, appoggia:9,
   testa:[0.7,2.1], svelta:5,        // quanto la testa può girarsi dalla parte del petto (rad: di più il collo non arriva) e con che velocità
+  omero:{ dietro:0.5, alto:0.35 },   // il braccio dietro la schiena: seno dell'angolo oltre il piano del petto (0,5 = 30 gradi), e quanto meno se il braccio è alzato
+  collo:0.95,                       // rad: quanto il collo si piega in tutto dal verso del petto. Sdraiato di fianco il marcatore porta la testa inclinata, non dritta su un corpo orizzontale
   // le mani sull'altro: distanza del polso dall'asse del busto (m), braccio comodo (m), quanto in alto (m) e fin dove verso le spalle (parte
   // del busto: più su ci sarebbe la testa), da dove ci arrivano e da dove no, m/s, quanto dietro la schiena (seno) può andare
   // il braccio del centroboa e da dove lascia perdere
@@ -30,18 +36,21 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lott
   // il braccio alto (Ale: «la mano va rivolta verso la palla, per intercettarla»): steso verso la palla, palmo aperto davanti a lei. su: quanto sta alto (rad; di più se la
   // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
   // svelto: rad/s
-  mira:{su:[.5,1.15],steso:.93,lati:[.35,2.95],polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:46},
+  mira:{su:[.5,1.15],steso:.93,lati:[.35,2.95],polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:{cambio:46,anche:39}},
   sotto:-0.13 });                  // m: caviglie e ginocchia restano sotto il pelo dell'acqua
 const {CLIP,campiona,indice}=leggiClip(dati), D=DUELLO_VIDEO, G=Math.PI/180;
+const CAMBI={cambio:true,anche:true};      // i due modi di cambiare lato: a nuoto e con le anche. Si fanno una volta, dall'inizio alla fine
+// quanta parte del giro attorno alla testa è fatta al fotogramma f del cambio con le anche (0-1)
+const giroAnche=f=>{const g=CLIP.anche.giro,i=clamp(Math.floor(f),0,g.length-2),u=clamp(f-i,0,1);return (g[i]+(g[i+1]-g[i])*u)/1000;};
 export const CLIP_DUELLO=Object.freeze(Object.fromEntries(dati.clips.map(c=>[c.nome,c.frames])));
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},verso=(v,meta,passo)=>v+clamp(meta-v,-passo,passo),angolo=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const TESTA=indice('head'),SU=new THREE.Vector3(0,1,0),GIU=new THREE.Vector3(0,-1,0),BRACCIO=/^(clavicle|upperarm|lowerarm|hand)_/;
+const TESTA=indice('head'),COLLO=indice('neck_01'),PETTO=indice('spine_03'),SU=new THREE.Vector3(0,1,0),GIU=new THREE.Vector3(0,-1,0),BRACCIO=/^(clavicle|upperarm|lowerarm|hand)_/;
 const qa=new THREE.Quaternion(),qp=new THREE.Quaternion(),qb=new THREE.Quaternion(),qt=new THREE.Quaternion(),qf=new THREE.Quaternion(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e=new THREE.Vector3(),prima=new THREE.Vector3(),u=new THREE.Vector3(),v=new THREE.Vector3(),w=new THREE.Vector3(),z=new THREE.Vector3(),polsi=[new THREE.Vector3(),new THREE.Vector3()];
 
 export function preparaDuello(R,C){
   const nodi=nodiClip(dati,R,C);for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
-  return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),
+  return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),altezza:0,altoDa:0,
     chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
 }
 // il giro di gambe riparte dal punto più simile a dove sono
@@ -51,7 +60,7 @@ function faseVicina(s,nome,specchio){
   return meglio;
 }
 function passa(s,stato,specchio){
-  if(s.peso>0&&s.stato){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.mix=0;s.f=stato==='cambio'?0:faseVicina(s,stato,specchio);}
+  if(s.peso>0&&s.stato){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.altoDa=s.altezza;s.mix=0;s.f=CAMBI[stato]?0:faseVicina(s,stato,specchio);}
   else{s.mix=1;s.f=0;}
   s.stato=stato;s.specchio=specchio;
 }
@@ -82,10 +91,12 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
     if(ruolo==='def'){
       const A=attorno(o,p);
       if(!s.stato){s.lato=A.dove<0?-1:1;passa(s,'fianco',s.lato<0);s.giro=null;}
-      else if(s.stato==='fianco'&&s.mix===1&&Math.sin(A.dove)*s.lato<-D.cambia){s.lato=-s.lato;passa(s,'cambio',s.lato<0);}
+      else if(s.stato==='fianco'&&s.mix===1&&Math.sin(A.dove)*s.lato<-D.cambia){s.lato=-s.lato;s.via0=s.via;passa(s,Math.cos(A.dove)>D.davanti?'anche':'cambio',s.lato<0);}
       // verso delle gambe, contato da «lontano dal centroboa»: così il corpo gira sempre al largo e non gli passa mai sopra
-      const via=angolo(A.campo+s.lato*gambe(A.dove*s.lato<-Math.PI/2?Math.PI:A.dove*s.lato)-A.lui),meta=clamp(via,-D.largo,D.largo),gira=D.gira[s.stato==='cambio'?1:0]*dt;
-      if(s.giro===null||s.peso===0)s.via=meta;else s.via+=clamp((meta-s.via)*(1-Math.exp(-dt*7)),-gira,gira);
+      const via=angolo(A.campo+s.lato*gambe(A.dove*s.lato<-Math.PI/2?Math.PI:A.dove*s.lato)-A.lui),meta=clamp(via,-D.largo,D.largo),gira=D.gira[CAMBI[s.stato]?1:0]*dt;
+      if(s.giro===null||s.peso===0)s.via=meta;
+      else if(s.stato==='anche')s.via=s.via0+(meta-s.via0)*giroAnche(s.f);      // le gambe girano attorno alla testa con il tempo del video
+      else s.via+=clamp((meta-s.via)*(1-Math.exp(-dt*7)),-gira,gira);
       s.giro=angolo(A.lui+s.via+Math.PI);      // verso della testa, nel mondo (x,z)
     }else{
       const lato=-(o.x-p.x)*p.fz+(o.z-p.z)*p.fx,sp=s.stato&&Math.abs(lato)<.25?s.specchio:lato<0;      // nel video il marcatore è alla sua destra
@@ -97,9 +108,10 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   if(s.peso===0){s.stato=null;for(const q of s.strada)q.set(0,0,0,0);return false;}
   const peso=ease(s.peso),def=s.ruolo==='def',n=CLIP[s.stato].frames;
   s.f+=dt*dati.fps*D.ritmo[s.stato];
-  if(s.stato==='cambio'){if(s.f>=n-1&&vivo)passa(s,'fianco',s.specchio);}else s.f%=n;
-  campiona(s.stato,s.f,s.pose,s.orma,s.specchio,s.stato!=='cambio');
-  if(s.mix<1){s.mix=Math.min(1,s.mix+dt/D.mescola);mescola(s,s.da,1-ease(s.mix));}
+  if(CAMBI[s.stato]){if(s.f>=n-1&&vivo)passa(s,'fianco',s.specchio);}else s.f%=n;
+  campiona(s.stato,s.f,s.pose,s.orma,s.specchio,!CAMBI[s.stato]);
+  s.altezza=s.orma[1];      // quanto stanno sotto il pelo dell'acqua le spalle: da un movimento all'altro passa piano come le giunture, se no il corpo saltava su e giù di 18 cm in un fotogramma
+  if(s.mix<1){s.mix=Math.min(1,s.mix+dt/D.mescola);mescola(s,s.da,1-ease(s.mix));s.altezza+=(s.altoDa-s.altezza)*(1-ease(s.mix));}
   const O=C.ossa;R.g.updateWorldMatrix(true,true);
   O.testa.getWorldQuaternion(qt);O.manoD.getWorldPosition(polsi[0]);O.manoS.getWorldPosition(polsi[1]);
   O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);prima.copy(a).add(b).multiplyScalar(.5);
@@ -121,13 +133,18 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   // la testa resta dritta: il centroboa guarda dove guardava, il marcatore la palla fin dove il collo arriva
   if(def){
     const nt=s.nodi[TESTA];a.set(1,0,0).applyQuaternion(qa.copy(qt).multiply(qf.copy(nt.riposo).invert()));let g=angolo(Math.atan2(a.z,a.x)-s.giro)*(s.specchio?-1:1);if(g<-1.75)g+=2*Math.PI;
-    if(s.stato==='cambio'){a.set(1,0,0).applyQuaternion(s.pose[TESTA]);g=Math.atan2(a.z,a.x);}else g=clamp(g,...D.testa)*(s.specchio?-1:1);s.testa=vivo&&s.peso>=1?s.testa+clamp(angolo(g-s.testa),-D.svelta*dt,D.svelta*dt):g;
+    if(CAMBI[s.stato]){a.set(1,0,0).applyQuaternion(s.pose[TESTA]);g=Math.atan2(a.z,a.x);}else g=clamp(g,...D.testa)*(s.specchio?-1:1);s.testa=vivo&&s.peso>=1?s.testa+clamp(angolo(g-s.testa),-D.svelta*dt,D.svelta*dt):g;
     qt.slerp(qa.setFromAxisAngle(SU,-s.giro-s.testa).multiply(nt.riposo),peso);
+    // il collo: dal petto alla testa non più di D.collo in tutto, metà alla base del collo e metà alla testa (Ale, 26/12: niente giunture ad angoli estremi)
+    const pe=s.nodi[PETTO],nc=s.nodi[COLLO];pe.osso.getWorldQuaternion(qp).multiply(qf.copy(pe.riposo).invert());qa.copy(qp).multiply(nt.riposo);      // qa: la testa se il collo fosse dritto
+    const ang=2*Math.acos(Math.min(1,Math.abs(qa.dot(qt))));if(ang>D.collo)qt.copy(qf.copy(qa).slerp(qt,D.collo/ang));
+    qf.copy(qp).multiply(nc.riposo);qb.copy(qa).invert().premultiply(qt);qa.set(0,0,0,1).slerp(qb,.5).multiply(qf);      // la base del collo fa metà della piega
+    nc.osso.getWorldQuaternion(qf).slerp(qa,peso);nc.osso.parent.getWorldQuaternion(qp).invert();nc.osso.quaternion.copy(qp.multiply(qf)).normalize();nc.osso.updateWorldMatrix(false,true);
   }
   O.testa.parent.getWorldQuaternion(qp).invert();O.testa.quaternion.copy(qp.multiply(qt)).normalize();
   // le spalle: il centroboa dov'erano, il marcatore sopra al suo punto di gioco e alla quota del video
   R.g.updateWorldMatrix(true,true);O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);
-  if(def){R.g.getWorldPosition(b);b.y=s.orma[1]*VIS;const fuori=s.giro+Math.PI-s.via;b.x+=Math.cos(fuori)*s.scosta;b.z+=Math.sin(fuori)*s.scosta;prima.lerp(b,peso);}
+  if(def){R.g.getWorldPosition(b);b.y=s.altezza*VIS;const fuori=s.giro+Math.PI-s.via;b.x+=Math.cos(fuori)*s.scosta;b.z+=Math.sin(fuori)*s.scosta;prima.lerp(b,peso);}
   const padre=O.bacino.parent;padre.worldToLocal(a);padre.worldToLocal(prima);O.bacino.position.add(prima.sub(a));R.g.updateWorldMatrix(true,true);
   sottoAcqua(O,'D',peso);sottoAcqua(O,'S',peso);
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,peso);O.puntaS?.quaternion.slerp(C.riposo.puntaS,peso);
@@ -136,16 +153,25 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
     const k=1-ease(s.mani[i])*peso,sf=i?'S':'D';if(k<.01)continue;O['mano'+sf].getWorldPosition(a);if(a.distanceToSquared(polsi[i])<1e-6)continue;portaPolso(O,sf,a.lerp(polsi[i],k));
   }
   const Q=vivo?o?.mesh?.corpo?.ossa:null;
-  if(def){scostati(s,O,Q,dt);tieni(s,O,Q&&s.stato==='fianco'?s.specchio?'D':'S':null,Q,dt,peso,true);miraPalla(s,C,Q,dt,peso,vivo);}
+  if(def){scostati(s,O,Q,dt);tieni(s,O,Q&&(s.stato==='fianco'||s.stato==='anche'&&s.f>=D.appoggia)?s.specchio?'D':'S':null,Q,dt,peso,true);miraPalla(s,C,Q,dt,peso,vivo);spalle(O,peso);}
   else{tieni(s,O,Q&&suo!==palla&&!p.spintaCentroVista?s.specchio?'S':'D':null,Q,dt,peso*ease(s.mani[suo]),false);for(const i of [0,1])if(i!==palla)apri(s,O,i,Q,dt,peso);}
   R.g.updateWorldMatrix(true,true);aggiornaGiunture(R,C,J);
   return true;
+}
+// Le spalle del marcatore, dopo tutto il resto: il braccio non va dietro la schiena più di quanto arriva una persona, meno ancora se è alzato (Ale, 26/12: il braccio
+// sembrava staccato dal corpo). Si riporta in avanti fino al limite girando solo la spalla: gomito e mano lo seguono.
+function spalle(O,peso){
+  O.bracD.getWorldPosition(u);O.bracS.getWorldPosition(v);w.subVectors(u,v).normalize();e.addVectors(u,v).multiplyScalar(.5).sub(O.bacino.getWorldPosition(z)).normalize();z.crossVectors(e,w).normalize();      // e: verso la testa, z: avanti del petto
+  for(const sf of 'DS'){
+    const brac=O['brac'+sf];brac.getWorldPosition(a);O['avam'+sf].getWorldPosition(b).sub(a).normalize();const troppo=-b.dot(z)-(D.omero.dietro-D.omero.alto*Math.max(0,b.dot(e)));if(troppo<=0)continue;
+    giraMondo(brac,qf.setFromUnitVectors(b,c.copy(b).addScaledVector(z,troppo*peso).normalize()));
+  }
 }
 // Il braccio alto sulla linea del passaggio: punta la palla con il palmo verso di lei, gomito sotto la linea fra spalla e mano. Nel cambio di lato torna su alla fine.
 function miraPalla(s,C,Q,dt,peso,vivo){
   if(s.mira===0)s.alto=s.specchio?'S':'D';      // il braccio che era alto finisce di scendere prima che l'altro salga
   const M=D.mira,O=C.ossa,sf=s.alto,brac=O['brac'+sf],avam=O['avam'+sf],mano=O['mano'+sf],presa=C.prese?.[sf],suo=sf===(s.specchio?'S':'D');
-  s.mira=verso(s.mira,vivo&&suo&&(s.stato==='fianco'||s.stato==='cambio'&&s.f>M.dal)?1:0,dt/M.entra);if(s.mira===0||!presa)return;
+  s.mira=verso(s.mira,vivo&&suo&&(s.stato==='fianco'||CAMBI[s.stato]&&s.f>M.dal[s.stato])?1:0,dt/M.entra);if(s.mira===0||!presa)return;
   const k=ease(s.mira)*peso,seg=sf==='S'?-1:1;brac.getWorldPosition(a);b.set(ball.x,Math.max(0,ball.y)*VIS,ball.z).sub(a);const piano=Math.hypot(b.x,b.z);
   let g=angolo(Math.atan2(b.z,b.x)-s.giro)*seg;if(g<-1.75)g+=2*Math.PI;g=clamp(g+M.largo,...M.lati);
   if(Q){Q.testa.getWorldPosition(e).sub(a);const lontano=Math.hypot(e.x,e.z);if(lontano<1)g=clamp(Math.max(g,angolo(Math.atan2(e.z,e.x)-s.giro)*seg+Math.atan2(M.testa,lontano)),...M.lati);}      // non attraverso la testa del centroboa
@@ -171,7 +197,7 @@ function gomitoVerso(brac,avam,mano,dir){
   if(w.lengthSq()<1e-6||u.lengthSq()<1e-4)return;w.normalize();u.normalize();giraMondo(brac,qa.setFromAxisAngle(v,Math.atan2(z.crossVectors(w,u).dot(v),w.dot(u))));
 }
 // Una mano sull'altro, senza entrarci: il marcatore tiene quella di sotto sul busto del centroboa, il centroboa la sua sulla spalla bassa del marcatore. Mentre si cambia lato
-// (quale: null) le mani sono della bracciata.
+// (quale: null) le mani sono della bracciata; passando con le anche, quella che finirà sotto si appoggia a lui già durante il passaggio.
 function tieni(s,O,quale,Q,dt,peso,sulBusto){
   if(quale&&s.mano!==quale&&s.tocca.lengthSq()<1e-5)s.mano=quale;
   const brac=O['brac'+s.mano],avam=O['avam'+s.mano],mano=O['mano'+s.mano];c.set(0,0,0);mano.getWorldPosition(b);

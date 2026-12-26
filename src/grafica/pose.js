@@ -262,6 +262,40 @@ function specchia(J){
   J.manoS=true;
 }
 //</POSE>
+// IL CORPO GIRA SENZA STRAPPI (v1.99, Ale 26/12: «il movimento deve essere sempre fluido»). Nel gioco il fronte parte e si ferma di colpo (da fermo a 600 gradi
+// al secondo in un fotogramma) e ogni tanto gira da una parte e subito dall'altra; braccia e gambe, lontane dall'asse, lo fanno vedere come uno scatto. Il corpo
+// disegnato segue quel fronte come una molla smorzata: parte piano, arriva piano, e un cambio di idea di un decimo di secondo quasi non si vede. Chi ha la palla,
+// chi fa un gesto, chi aspetta un passaggio e il portiere restano sul fronte esatto del gioco, perché la mano deve essere dove il gioco mette la palla.
+// molla: prontezza (1/s; a 8 rad/s il disegno resta indietro di 2*8/molla rad); esatto: secondi per passare al fronte esatto (in 0,12 s il bacino di chi nuota
+// faceva uno scattino ogni volta che stava per ricevere la palla); vicino: metri dalla palla libera entro cui il corpo è già esatto, per raccoglierla.
+export const GIRO_VISTA=Object.freeze({ molla:26, esatto:0.3, vicino:1.6 });
+function giroVista(p,meta,dt,nuovo,esatto){
+  const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0});
+  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=meta; s.v=0; s.d=0; s.k=esatto?1:0; return meta; }
+  const gira=Math.atan2(Math.sin(meta-s.m),Math.cos(meta-s.m))/dt; s.m=meta;                                            // quanto gira il fronte del gioco adesso
+  s.k=clamp(s.k+(esatto?dt:-dt)/GIRO_VISTA.esatto,0,1);
+  // sul fronte esatto la molla resta attaccata al gioco, con la sua velocità (media di pochi fotogrammi): quando lo lascia riparte da lì, senza gradino
+  if(s.k>=1){ s.a=meta; s.v+=(gira-s.v)*0.35; s.d=0; return meta; }
+  const w=GIRO_VISTA.molla, e0=Math.atan2(Math.sin(s.a-meta),Math.cos(s.a-meta)), c=s.v+w*e0, x=Math.exp(-w*dt);      // molla smorzata critica, passo esatto
+  s.a=meta+(e0+c*dt)*x; s.v=(s.v-c*w*dt)*x;
+  s.d=Math.atan2(Math.sin(s.a-meta),Math.cos(s.a-meta))*(1-ease(s.k));      // quanto il disegno è girato rispetto al gioco
+  return meta+s.d;
+}
+// GOMITO CHE GIRA CON LA MANO (v1.99, Ale 26/12: «togliere i "salti" e "tremori", il movimento deve essere sempre fluido»). Quando una posa del disegno entra
+// per gradi (peso k da 0 a 1) la mano si spostava per gradi ma il gomito prendeva subito il posto della posa nuova: chi smetteva di nuotare con un braccio nel
+// recupero se lo trovava sotto la spalla nel fotogramma dopo (40 cm), e chi era quasi dritto e appena inclinato aveva i gomiti che seguivano la bracciata.
+// Ora il gomito gira attorno alla linea spalla-mano dalla parte dov'era a quella nuova, quanto dice k; se le due parti sono opposte passa di fuori, mai
+// attraverso il busto. Le lunghezze di braccio e avambraccio restano quelle. s: +1 braccio destro, -1 sinistro.
+export function gomitoGraduale(S,H,prima,dopo,k,s){
+  let ax=H[0]-S[0], ay=H[1]-S[1], az=H[2]-S[2]; const d=Math.hypot(ax,ay,az); if(d<1e-4||!prima) return dopo; ax/=d; ay/=d; az/=d;
+  const fuori=v=>{ const x=v[0]-S[0], y=v[1]-S[1], z=v[2]-S[2], t=x*ax+y*ay+z*az; return [x-ax*t,y-ay*t,z-az*t,t]; };
+  const n=fuori(dopo), o=fuori(prima), rn=Math.hypot(n[0],n[1],n[2]), ro=Math.hypot(o[0],o[1],o[2]); if(rn<1e-4||ro<1e-4) return dopo;
+  const ox=o[0]/ro, oy=o[1]/ro, oz=o[2]/ro, cx=ay*oz-az*oy, cy=az*ox-ax*oz, cz=ax*oy-ay*ox;      // c: un quarto di giro da «prima» attorno alla linea
+  let giro=Math.atan2((n[0]*cx+n[1]*cy+n[2]*cz)/rn,(n[0]*ox+n[1]*oy+n[2]*oz)/rn);
+  if(Math.abs(giro)>2.6&&(oz*Math.cos(giro/2)+cz*Math.sin(giro/2))*s<0) giro-=Math.sign(giro)*2*Math.PI;
+  const g=giro*k, cs=Math.cos(g), sn=Math.sin(g);
+  return [S[0]+ax*n[3]+(ox*cs+cx*sn)*rn, S[1]+ay*n[3]+(oy*cs+cy*sn)*rn, S[2]+az*n[3]+(oz*cs+cz*sn)*rn];
+}
 // v1.09 (0,27 s dalla v1.90, prima 0,3: vale anche per chi stava arretrando): il dorso disegnato esce in «uscita» secondi ed entra al massimo in «entrata» secondi (il gioco lo fa entrare più piano,
 // quindi in entrata il disegno resta identico a prima). Prima usciva in un fotogramma: il busto passava da 33° all'indietro a 27° in
 // avanti in circa 0,1 s (sonda-naturalezza: 41 scatti di inclinazione al minuto).
@@ -532,7 +566,9 @@ export const RIPARTE_MANO=Object.freeze({ porta:0.36, scende:0.12, lascia:[0.75,
 export const ESULTA={ su:0.08, alto:0.48, pugno:0.07, ritmo:2.2 };
 export const PALMO_ACCOMPAGNA=[0.85,-0.35,-0.1];
 // palla tenuta alta (solo disegno): mano sopra il gomito, gomito in fuori all'altezza della spalla (angolo di circa 90°)
-export const BRACCIA_SMUSSO={ base:14, gesto:40, svelta:9 };      // velocità di smussamento delle braccia disegnate (1/s); svelta: quanto al massimo si sposta la mano senza un gesto (m/s)
+// prima: seno della bracciata da cui, dietro, il gomito comincia a salire (la mano spinge ancora); giro: quanto seno dura la salita
+export const GOMITO_NUOTO=Object.freeze({ prima:0.45, giro:0.9, segue:18 });
+export const BRACCIA_SMUSSO={ base:14, gesto:40, svelta:8 };      // velocità di smussamento delle braccia disegnate (1/s); svelta: quanto al massimo si sposta la mano senza un gesto (m/s; 9 fino alla v1.98)
 export const BOA_ACQUA=[0.40,-0.06,0.08];
 export const HOLD_VISTA=[-0.02,0.42,0.21], GOMITO_FUORI=[-0.1,-0.1,1], PROTEGGI_DIST=1.8, PROTEGGI_GIRO=1.2, TESTA_GIRO=1.1;
 // v1.06 (Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): quanto del giro delle
@@ -594,7 +630,8 @@ function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.
 // tiri, finte, nuoto, lotta al centro, palla in acqua, tiro al volo, passaggio rovesciato, chi dà le spalle alla porta e chi difende.
 const SOPRA_TESTA=0.38;      // unità del corpo: riferimento della freccia sopra l'osso della testa
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
-const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz);
+// v1.99: l'angolo è rispetto al corpo disegnato, che può essere un po' indietro rispetto al fronte del gioco (GIRO_VISTA): chi aspetta la palla la guarda davvero
+const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0);
 // CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
 // fermo aspetta come chi attacca. Ogni braccio che il gioco tiene alzato (muro, mano verso la palla, contrasto) resta com'è.
 function marcaVideo(p,T,J,atto,altro,fermo){
@@ -704,7 +741,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   const braccio=(s,mano,hint,n,polso,k=1)=>{
     const suff=s>0?'R':'L', spalla=V['s'+suff];
     const h=mix3(V['h'+suff],mano,k), piega=ik(spalla,h,L1,L2,hint);
-    V['e'+suff]=piega[0]; V['h'+suff]=piega[1];
+    V['e'+suff]=k<1?gomitoGraduale(spalla,piega[1],V['e'+suff],piega[0],k,s):piega[0]; V['h'+suff]=piega[1];
     T['n'+suff]=mix3(T['n'+suff],n,k); T['polso'+suff]=T['polso'+suff]*(1-k)+polso*k;
   };
   const attoRigore=a?.caricaRigore!=null?a:null;
@@ -734,12 +771,19 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       spalla[0]+=e*0.018*cs; spalla[1]+=e*0.025*Math.max(0,-sn)+e*0.03*cs;      // v0.55: rollio delle spalle con la bracciata
       const ingresso=hold?0:0.035*Math.pow(Math.max(0,cs),6);
       const mano=add3(spalla,[0.10+(hold?0.40:0.44)*cs*corta+ingresso,recupera?-0.08*sn:-0.28*sn,s*(0.04+(recupera?-0.14*sn:0.04*sn))]);
-      const alto=ease(clamp((-sn+0.12)/0.3,0,1));
+      // v1.99 (Ale: «togliere i "salti"»): dietro, dove il braccio è piegato, il gomito saliva da sotto a sopra in tre fotogrammi (20 cm). Ora comincia a
+      // salire mentre la mano finisce di spingere e arriva in alto a recupero avviato; davanti, a braccio disteso, resta com'era.
+      const alto=ease(clamp(cs<0?(-sn+GOMITO_NUOTO.prima)/GOMITO_NUOTO.giro:(-sn+0.12)/0.3,0,1));
       const hint=mix3([-0.1,0.1,s],[-0.45,1,s*0.65],alto);
       const palmo=recupera?[-0.35,-0.05,s*0.9]:[-0.75,-0.65,s*0.08];
       braccio(s,mano,hint,palmo,recupera?-0.10+0.12*(-sn):0.12+0.22*sn,e);
+      // v1.99: a metà recupero la mano passa a due palmi dalla spalla e il gomito, che gira attorno alla linea spalla-mano, faceva uno scattino di 5 cm a ogni
+      // bracciata (avanti, indietro, di lato in tre fotogrammi). Ora attorno a quella linea segue con un piccolo ritardo (segue = prontezza, 1/s)
+      { const G=p.gomitoNuoto||(p.gomitoNuoto={}), key=s>0?'eR':'eL';
+        if(G[key]) V[key]=gomitoGraduale(spalla,V[s>0?'hR':'hL'],G[key],V[key],1-Math.exp(-dt*GOMITO_NUOTO.segue),s);
+        G[key]=V[key].slice(); }
     }
-  }
+  } else if(p.gomitoNuoto) p.gomitoNuoto=null;
   if(!p.isGK) bracciaDavanti(p,V,e,!hold&&!a&&!p.charging&&!p.excluded,dt,braccio);      // v1.97: fra in piedi e nuoto
   if(hold&&e>0.001) posaScarto(p,V,T,braccio);      // v1.84: dribbling e sforbiciata
   const kind=a?.kind||(p.charging?shotKind(p):null), th=kind?(THROW[kind]||THROW.shot):null;
@@ -1113,12 +1157,21 @@ export function updateRig(p,dt,t){
   // ciascuno con un piccolo ritardo, così in curva la colonna si piega verso l'interno e le gambe vengono dietro come una coda.
   // In linea retta i ritardi si annullano e il corpo resta disteso. Più la curva è stretta e veloce, più il corpo si piega.
   const ry=Math.atan2(-p.fz,p.fx), S=p.spina||(p.spina={petto:ry,bacino:ry,gambe:ry});
-  const segui=(k,tau,max)=>{ let d=S[k]-ry; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+  const segui=(k,tau,max,S,ry)=>{ let d=S[k]-ry; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
     if(Math.abs(d)>2.2) d=0;                                   // spostamento improvviso (ripresa del gioco): niente piega
     d*=Math.exp(-dt/tau); d=clamp(d,-max,max); S[k]=ry+d; return d; };
   const disteso=p.excluded&&p.alPozzetto?0:(p.oriz||0), forza=0.45+0.55*clamp(Math.hypot(p.vx,p.vz)/1.4,0,1);
-  const dPet=segui('petto',0.07,0.3), dBac=segui('bacino',0.17+0.05*disteso,0.42+0.3*disteso), dGam=segui('gambe',0.3+0.1*disteso,0.6+0.5*disteso);
+  const dPet=segui('petto',0.07,0.3,S,ry), dBac=segui('bacino',0.17+0.05*disteso,0.42+0.3*disteso,S,ry), dGam=segui('gambe',0.3+0.1*disteso,0.6+0.5*disteso,S,ry);
   p.piega={ petto:dPet*forza, bacino:dBac*forza, gambe:dGam*forza };
+  // v1.99: il corpo disegnato gira come una molla dietro al fronte del gioco (GIRO_VISTA). Petto, bacino e gambe disegnati vengono dietro a quel giro, non al fronte
+  // del gioco: se no, quando il gioco gira di colpo e il disegno no, bacino e gambe scattavano dalla parte opposta. p.piega e p.curva restano quelle del gioco.
+  // Tutti e tre gli angoli: il ripristino dopo il replay passa dal quaternione e Three.js lo riscrive come
+  // Euler; con la direzione oltre ±90° diventa (π, π-y, π). Impostando solo .y il corpo restava capovolto
+  // e girato (v0.51, video e diagnosi di Ale su iPhone: corpo contro moto fino al 35% dopo i replay).
+  const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
+  const rv=giroVista(p,ry,dt,resetVista,ball.holder===p||!!p.act||!!p.charging||p.isGK||(ball.state==='flight'&&ball.target===p)||(!ball.holder&&Math.hypot(ball.x-p.x,ball.z-p.z)<GIRO_VISTA.vicino));
+  const SV=resetVista||!p.spinaV?(p.spinaV={petto:rv+dPet,bacino:rv+dBac,gambe:rv+dGam}):p.spinaV;
+  const vPet=segui('petto',0.07,0.3,SV,rv), vBac=segui('bacino',0.17+0.05*disteso,0.42+0.3*disteso,SV,rv), vGam=segui('gambe',0.3+0.1*disteso,0.6+0.5*disteso,SV,rv);
   // v1.96: chi si ferma di colpo contro un altro perde velocità in un istante: le gambe disegnate ci arrivano in un decimo di secondo, non in un fotogramma
   const velVista=p.velVista=(p.velVista??0)+(clamp(Math.hypot(p.vx,p.vz)/1.4,0,1)-(p.velVista??0))*(1-Math.exp(-dt/0.1)), forzaVista=0.45+0.55*velVista;
   p.curva=clamp(dBac*forza/0.5,-1,1);                          // > 0 = sta girando a destra
@@ -1129,7 +1182,7 @@ export function updateRig(p,dt,t){
   { const vel=velVista, presa=p.presaVista=(p.presaVista??0)+((p.contactT>0?1:0)-(p.presaVista??0))*(1-Math.exp(-dt/0.1)), ph=p.phase||0;
     const A=disteso*(ONDA.nuoto*vel+ONDA.presa*presa), Av=(1-disteso)*ONDA.presa*0.6*presa, pv=t*9+p.uid;
     const o=k=>A*Math.sin(ph-ONDA.ritardo*k)+Av*Math.sin(pv-1.1*k);
-    T.piega={ petto:dPet*forzaVista+o(0)*0.35, bacino:dBac*forzaVista+o(1), gambe:dGam*forzaVista+o(2)*1.45 }; }
+    T.piega={ petto:vPet*forzaVista+o(0)*0.35, bacino:vBac*forzaVista+o(1), gambe:vGam*forzaVista+o(2)*1.45 }; }
   const Jnuovo=!p.J;
   if(Jnuovo){ p.J={}; for(const k of JK) p.J[k]=T[k].slice(); p.dorsoS=null; }
   // v1.57: in tiri e finte l'orologio del gesto corre più della partita (tiri.js act.passo). Giunture, palmi, raccordi e braccia seguono
@@ -1161,11 +1214,7 @@ export function updateRig(p,dt,t){
   { const N=p.palmi||(p.palmi={nR:T.nR.slice(),nL:T.nL.slice()}), kp=1-Math.exp(-dtG*(p.act?24:10));
     for(const key of ['nR','nL']){ const a=N[key], b=T[key]; a[0]+=(b[0]-a[0])*kp; a[1]+=(b[1]-a[1])*kp; a[2]+=(b[2]-a[2])*kp; }
     T.nR=N.nR; T.nL=N.nL; }
-  // Tutti e tre gli angoli: il ripristino dopo il replay passa dal quaternione e Three.js lo riscrive come
-  // Euler; con la direzione oltre ±90° diventa (π, π-y, π). Impostando solo .y il corpo restava capovolto
-  // e girato (v0.51, video e diagnosi di Ale su iPhone: corpo contro moto fino al 35% dopo i replay).
-  R.g.position.set(p.x,0,p.z); R.g.rotation.set(0,Math.atan2(-p.fz,p.fx),0);
-  const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
+  R.g.position.set(p.x,0,p.z); R.g.rotation.set(0,rv,0);
   const atto=attoDisegnato(p,ball.holder===p);
   const gestoVista=preparaGestoVista(p,atto,ball.holder===p,game.time,dtG,t,resetVista);
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
