@@ -180,7 +180,7 @@ function verificaIncontro(teams, completo) {
 // Anche quando entrambe le clip esistono, un incipit ribattuto, una seconda
 // identità o un dato non osservato devono escludere l'accostamento.
 function guardieDellaCoppia() {
-  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, nomi, teams: squadre.filter(t => t.codice === 'ITA') }).phrases);
+  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, nomi, diretta: json('src/telecronaca/dati/diretta207.json'), teams: squadre.filter(t => t.codice === 'ITA') }).phrases);
   const perId = new Map(frasi.map(p => [p.id, p]));
   const cerca = id => { assert.ok(perId.has(id), id); return perId.get(id); };
   const alternative = indiceComposizioni(frasi), componi = creaCompositore(frasi);
@@ -197,6 +197,9 @@ function guardieDellaCoppia() {
   e.facts = [...phrase.requiredFacts];
   assert.equal(componi({ phrase, accetta, random: () => 0 }), null);
   const nome = frasi.find(p => p.kind === 'player_name' && p.event === 'pass');
+  assert.ok(haCoda(nome.id, 'diretta207_01_2')); // «Bruni. Riceve sull'arco.»
+  assert.ok(haCoda('diretta207_04_3', nome.id)); // «Scarico sul perimetro. Bruni.»
+  assert.equal(haCoda(nome.id, 'diretta207_02_1'), false); // «Apre» descrive il passatore.
   const direzione = cerca('w7v104_pass_play_by_play_006');
   const passaggio = { type: 'pass', facts: direzione.requiredFacts, subjectIds: { receiver: 'ITA:altro' } };
   const soloNome = q => q === nome && eligiblePhrase(q, passaggio, memoria, 0, regia, [], true).ok;

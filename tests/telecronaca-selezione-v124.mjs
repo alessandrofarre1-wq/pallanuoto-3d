@@ -259,4 +259,21 @@ check('esaurite le preferite, passa a una riserva inedita con lo stesso fatto e 
   assert.ok(preferred.includes(choose(pool, event, memory, 260000).phrase), 'disattivabile nella regia');
 });
 
+check('tra due letture vere del passaggio usa la meno sentita, mantenendo il servizio alla boa', () => {
+  const fuori = curated.find(p => p.id === 'w7v122_pass_perimetro_01');
+  const giro = curated.find(p => p.requiredFacts?.includes('pass.circulationEstablished')
+    && p.event === 'pass' && p.speaker === 'play_by_play');
+  const centro = curated.find(p => p.requiredFacts?.includes('pass.centerReception')
+    && p.event === 'pass' && p.speaker === 'play_by_play');
+  const memory = createMemory(), pool = [fuori, giro, centro];
+  const e = { type: 'pass', facts: [...fuori.requiredFacts, ...giro.requiredFacts] };
+  const configDiretta = { config: REGIA };
+  const prima = choose(pool, e, memory, 0, configDiretta).phrase;
+  assert.ok([fuori, giro].includes(prima));
+  remember(memory, prima, 0);
+  const seconda = choose(pool, e, memory, 140000, configDiretta).phrase;
+  assert.equal(seconda, prima === giro ? fuori : giro);
+  const interno = { ...e, facts: [...e.facts, ...centro.requiredFacts] };
+  assert.equal(choose(pool, interno, memory, 145000, configDiretta).phrase, centro);
+});
 console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);

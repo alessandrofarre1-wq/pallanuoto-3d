@@ -291,7 +291,8 @@ body.usa-tastiera #chiamateAttacco button:nth-child(3)::after{content:'E'} body.
 body.usa-pad #chiamateAttacco button:nth-child(1)::after{content:'↑'} body.usa-pad #chiamateAttacco button:nth-child(2)::after{content:'→'}
 body.usa-pad #chiamateAttacco button:nth-child(3)::after{content:'↓'} body.usa-pad #tCambi::after{content:'View'}
 body.usa-pad #emergenzaBoa kbd{font-size:0} body.usa-pad #emergenzaBoa kbd::after{content:'↑';font-size:11px}
-body.touch.senza-tasti #qte{left:auto;right:calc(16px + var(--sr));transform:scale(.9);transform-origin:100% 100%}
+body.touch.senza-tasti #qte{left:auto;right:calc(16px + var(--sr));max-width:min(210px,calc(26vw - var(--sr)));box-sizing:border-box;white-space:normal;transform:scale(.9);transform-origin:100% 100%}
+body.touch.senza-tasti #qte small{display:block;margin-left:0}
 body.touch.senza-tasti #qte.on{transform:none}
 #joy{position:fixed;left:calc(18px + var(--sl));bottom:calc(16px + var(--sb));width:118px;height:118px;border-radius:50%;background:rgba(12,27,48,.35);border:1.5px solid rgba(255,255,255,.55);z-index:8;opacity:.55;transition:opacity .15s}
 #joy.on{opacity:1}

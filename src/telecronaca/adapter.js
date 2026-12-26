@@ -164,7 +164,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       if(Number.isFinite(goalX)){
         const before=Math.abs(goalX-from.x),after=Math.abs(goalX-to.x);
         if(after>=6)facts.push('pass.perimeterReception');
-        if(inZonaCentrale(to,goalX))facts.push('pass.centerReception');
+        if(inZonaCentrale(to,goalX)){
+          facts.push('pass.centerReception');
+          if(to.identity && teamOf(state,to.team)?.players?.[1]?.identity===to.identity)facts.push('pass.centerForwardReceived');
+        }
+        if(inZonaCentrale(from,goalX)&&after>=6)facts.push('pass.returnedFromCenter');
         if(before<=4.2&&after>=6)facts.push('pass.returnedOutside');
       }
       emit('pass',{actor:lastPass.shooter,receiver:payload.receiver,team:payload.receiver.team,

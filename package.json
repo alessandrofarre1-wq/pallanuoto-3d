@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -256,7 +256,7 @@
     "telecronaca-voci-v123": "node tests/telecronaca-voci-v123.mjs",
     "telecronaca-demo-v123": "node strumenti/prepara-demo-v123.mjs --check",
     "telecronaca-editoriale": "node tests/telecronaca-editoriale-v124.mjs",
-    "telecronaca-selezione": "node tests/telecronaca-selezione-v124.mjs",
+    "telecronaca-selezione": "node tests/telecronaca-selezione-v124.mjs && node tests/diretta-registrazioni.mjs",
     "telecronaca-urgenza": "node tests/telecronaca-urgenza-v124.mjs",
     "telecronaca-flusso": "node tests/telecronaca-flusso-v124.mjs"
   },

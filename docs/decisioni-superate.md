@@ -1,3 +1,7 @@
+## v2.08 — Scelta delle battute sui passaggi
+
+La vecchia selezione tornava alle stesse formule sul perimetro mentre altre letture, compatibili con la ricezione osservata, rimanevano fuori dalla rotazione. La regia tiene conto di quello che gli spettatori hanno già sentito durante l’intera partita.
+
 ## v2.07 — Finte del computer ovunque
 
 Il computer poteva fintare prima di passare fino a 9,5 m dalla porta, con un difensore a 1,1 m e senza guardare dove era girato (v0.55, v1.13); nella carica del tiro fino a 9 m (v1.11); da libero e nell’1 contro 0 senza nessun controllo. In quattro partite 20 finte su 41 a partita non avevano motivo e 26 finivano in un passaggio. Ora tutte passano da una regola sola (`finta-motivo.js`, `FINTA_MOTIVO`): entro 8 m, corpo verso la porta, nessuno entro 1,5 m, qualcuno da spostare. `FINTA_CARICA.lontano` 9 → 8; `FINTA_SCARICO` resta 0,15.
