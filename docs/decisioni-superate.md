@@ -1,4 +1,4 @@
-## v2.02 — Chi nuotava e riceveva da dietro non si girava
+## v2.03 — Chi nuotava e riceveva da dietro non si girava
 
 Chi nuotava verso la porta e riceveva alla mano un passaggio da dietro continuava a nuotare fino a 0,3 s dall’arrivo, si alzava, prendeva la palla senza girarsi e ripartiva dopo 0,25 s. Ora, in ripartenza e a più di 10 m dalla porta, con almeno 0,4 s di volo, fa il giro con la palla (Ale, 26/12): si alza al lancio (0,8 s prima dell’arrivo), la mira del passaggio conta su 0,4 della sua velocità invece di 0,8, resta dritto 0,6 s dopo la presa e in tutto questo tempo il fronte del gioco resta fermo: il corpo lo gira il disegno. Senza questo il gioco girava il corpo da solo verso un punto d’arrivo appena dietro, e il giro disegnato tornava indietro.
 

@@ -56,7 +56,7 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     `out/posa-c2c-4.24.npz`. Va nel gioco con `esporta-duello.py`.
 14. Lisciatura (v1.99): `fluido(R,X,giro)` in `esporta.py` toglie lo zig-zag fra un fotogramma e il vicino da rotazioni e altezze; la usano `esporta.py`,
     `esporta-palla.py` e `esporta-duello.py` su ogni movimento (`giro` per quelli che ricominciano). Prova: `npm run fluido`.
-15. Giro con la palla (v2.02): video «nuota, riceve da dietro e gira per proteggere la palla» (uno dei quattordici del 26/12), due ripetizioni fra 1,9 e 10,9 s.
+15. Giro con la palla (v2.03): video «nuota, riceve da dietro e gira per proteggere la palla» (uno dei quattordici del 26/12), due ripetizioni fra 1,9 e 10,9 s.
     Non è stato adattato lo scheletro: dal video si sono letti i tempi e l’ordine dei gesti (si ferma e raccoglie le ginocchia 0,5-0,7 s prima della presa, la testa
     gira per prima, mezzo giro in circa 0,5 s, presa in alto, il giro continua dalla stessa parte, riparte a nuoto 0,6 s dopo la presa). Nel gioco il giro è una
     rotazione continua del corpo (`src/grafica/giro-vista.js`) sopra i movimenti già copiati: alzata dal nuoto (v1.93), presa alta (v1.96), parte a nuoto (v1.97).

@@ -1,4 +1,4 @@
-// GIRO CON LA PALLA, DISEGNO (v2.02, video di Ale del 26/12; il gioco decide chi lo fa in giro-ricezione.js). Chi nuota e riceve alla mano da dietro gira su
+// GIRO CON LA PALLA, DISEGNO (v2.03, video di Ale del 26/12; il gioco decide chi lo fa in giro-ricezione.js). Chi nuota e riceve alla mano da dietro gira su
 // sé stesso tutta la figura: verso la palla mentre arriva (la prende davanti a sé, come nel primo video), poi avanti dalla stessa parte finché è di nuovo
 // rivolto dove va il gioco: in tutto un giro intero. Va per prima la testa, poi le spalle; bacino e gambe vengono dietro (la piega del busto e le gambe che
 // restano indietro le fanno già pose.js, alza-video.js e arti-lisci.js quando la figura gira). Il fronte del gioco non cambia: p.fx, p.fz e p.ballW restano

@@ -555,7 +555,7 @@ export function doPass(p,m){
   const acqua=stacco||rovesciato?null:sceltaInAcqua(p,m);      // v1.82 (Ale): in acqua nell'impostazione tranquilla e davanti a chi scappa in controfuga
   const spd=(acqua?acqua.v:morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas)*(rovesciato?ROVESCIATO.forza:1);
   let tx=m.x, tz=m.z; let t=dist(p,m)/spd;
-  // v2.02: chi farà il giro con la palla (giro-ricezione.js) si alza al lancio e rallenta subito: la mira lo aspetta più indietro (GIRO_RICEZIONE.anticipo)
+  // v2.03: chi farà il giro con la palla (giro-ricezione.js) si alza al lancio e rallenta subito: la mira lo aspetta più indietro (GIRO_RICEZIONE.anticipo)
   const giro=tipo==='teso'&&!acqua&&!rovesciato&&!stacco?giroPossibile(p,m,t):0, conta=giro?GIRO_RICEZIONE.anticipo:0.8;
   tx+=m.vx*t*conta; tz+=m.vz*t*conta;
   if(morbido){ const ux=p.x-tx, uz=p.z-tz, l=Math.hypot(ux,uz)||1; tx+=ux/l*PASSAGGI.davanti; tz+=uz/l*PASSAGGI.davanti; }      // sull'acqua davanti a lui
@@ -587,7 +587,7 @@ export function doPass(p,m){
   launch(p,tx,ty,tz,t,'pass'); ball.tipoPassaggio=tipoFinale; ball.anticipoBattuto=anticipo; ball.target=m; ball.tx=inAcqua?.x??tx; ball.tz=inAcqua?.z??tz; ball.sullAcqua=inAcqua&&{modo:inAcqua.modo,volo:t,toccata:false}; ball.dopoFinta=p.fakeUntil>game.time||game.time<(p.fintaFino||0); ball.firma=firma(p,'pass'); if(ball.firma) p.ultimaFintaT=-9;
   game.passaggi=(game.passaggi||0)+1; if(Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1)) game.cambiLato=(game.cambiLato||0)+1;
   m.daChi=p; ball.cambioLato=Math.abs(p.z-m.z)>5&&Math.sign(p.z||1)!==Math.sign(m.z||1);      // passaggio da un lato all'altro: chi riceve può tirare al volo
-  avviaGiro(m,giro,t);      // v2.02: chi nuota e la riceve da dietro si gira a prenderla
+  avviaGiro(m,giro,t);      // v2.03: chi nuota e la riceve da dietro si gira a prenderla
   if(p.team===teams[0]){ setCtrl(m);
     // v0.55: suggerimento per il tiro al volo quando il compagno riceve vicino alla porta
     if(p.team.human&&!m.isGK&&!inAcqua&&Math.hypot(goalX(m.team)-m.x,m.z)<8) annuncia('avviso','Tocca TIRO: al volo',{durata:0.9}); }

@@ -1,4 +1,4 @@
-// v2.02, giro con la palla (video di Ale del 26/12). Ale: «di solito è un movimento che viene fatto da chi riceve o dal portiere o dal compagno per andare
+// v2.03, giro con la palla (video di Ale del 26/12). Ale: «di solito è un movimento che viene fatto da chi riceve o dal portiere o dal compagno per andare
 // in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Gioco vero con la palla vera: chi nuota
 // verso la porta e riceve alla mano una palla che arriva da dietro si alza al lancio, si gira a guardarla, la prende in alto, finisce il giro dalla stessa
 // parte e riparte a nuoto. Si controlla quando lo fa e quando no, che la prenda sempre, che il giro disegnato sia continuo (mai indietro, mai uno scatto),

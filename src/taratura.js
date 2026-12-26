@@ -524,7 +524,7 @@ export const ACQUA=Object.freeze({ velocita:[5.4,1.6], lancio:[7.5,2.5], fronte:
   boa:Object.freeze({ scivola:0.8 }),
   corsa:Object.freeze({ strada:2.2, corpo:0.85, discesa:2.6, porta:4.4, nuota:0.7, minimo:3, lungo:18, dietro:1, eta:14, avantiDi:2.5, avanti:5.2, poco:1.2, attesa:0.9, stringe:0.6, margine:0.15,
     margineGK:0.4, braccia:0.9, legge:0.35, uscita:7.5, scivola:1.1, errore:0.8 }) });
-// GIRO CON LA PALLA (v2.02, giro-ricezione.js; video di Ale del 26/12). Chi nuota verso la porta e riceve alla mano da dietro, in ripartenza, si gira verso
+// GIRO CON LA PALLA (v2.03, giro-ricezione.js; video di Ale del 26/12). Chi nuota verso la porta e riceve alla mano da dietro, in ripartenza, si gira verso
 // la palla, la prende e finisce il giro prima di ripartire. dietro: rad fra il suo fronte e chi passa oltre cui la palla «arriva da dietro» (2 rad = 115°);
 // proprioDietro: oltre, gira dalla parte del braccio che prende; volo: secondi minimi di volo perché ci sia il tempo di girarsi (nel video 0,5 s per il
 // mezzo giro prima della presa; con 0,4 s sono circa 9 passaggi a partita, misurati con strumenti/sonda-giro.mjs); disteso e nuota: assetto e m/s verso la

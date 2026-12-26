@@ -11,7 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
-- [v2.02 — Il giro con la palla](versioni/v202-giro-palla.md).
+- [v2.03 — Il giro con la palla](versioni/v203-giro-palla.md).
 - [v2.01 — Il duello dai cinque metri, le piscine italiane e le squadre Leggenda](versioni/v201-rigori-piscine-leggende.md).
 - [v2.00 — Braccia e gambe senza scatti](versioni/v200-arti-lisci.md).
 - [v1.99 — Movimenti fluidi e cambio di lato con le anche](versioni/v199-fluido-anche.md).

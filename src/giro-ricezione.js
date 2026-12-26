@@ -1,4 +1,4 @@
-// GIRO CON LA PALLA (v2.02, dai video di Ale del 26/12; Ale: «di solito è un movimento che viene fatto da chi riceve o dal portiere o dal compagno per
+// GIRO CON LA PALLA (v2.03, dai video di Ale del 26/12; Ale: «di solito è un movimento che viene fatto da chi riceve o dal portiere o dal compagno per
 // andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla»). Chi nuota verso la porta e
 // riceve alla mano un passaggio lungo che gli arriva da dietro si alza subito, si gira verso la palla, la prende davanti a sé, finisce il giro dalla
 // stessa parte e riparte a nuoto. Si decide una volta sola, al lancio, e si ricorda su chi riceve (p.giroPresa): il gioco legge i due tempi

@@ -29,7 +29,7 @@ export function preparaAlza(nodi){
 function comincia(s,nome,gira,campiona){
   s.passo=0;      // v2.00: quanto si stava inclinando il busto è da misurare di nuovo (applicaAlza)
   const nuovo=s.peso===0;s.nome=nome;s.attiva=true;s.f=MOVIMENTI[nome].parte||0;s.mix=0;s.ferma=false;s.nuovo=nuovo;
-  s.gira=nome==='alza'&&s.giroAtteso?s.giroAtteso:gira;      // v2.02: chi si alza per il giro con la palla sa già da che parte girerà, anche se il giro è appena cominciato
+  s.gira=nome==='alza'&&s.giroAtteso?s.giroAtteso:gira;      // v2.03: chi si alza per il giro con la palla sa già da che parte girerà, anche se il giro è appena cominciato
   for(const q of s.strada)q.set(0,0,0,0);
   if(nuovo){s.ritardo=0;for(const q of s.strada2)q.set(0,0,0,0);}
   else{s.da.forEach((q,i)=>q.copy(s.vista[i]));if(nome==='parte')scegliGamba(s,campiona);}

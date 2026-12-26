@@ -20,7 +20,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Difesa: distesi davanti a chi ha la palla | chi difende dritto (v1.94) | distesi, con il braccio alto |
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
 | Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
-| Attacco: nuota, riceve da dietro e gira per proteggere la palla | giro con la palla (v2.02), presa alta (v1.96), parte a nuoto (v1.97) | |
+| Attacco: nuota, riceve da dietro e gira per proteggere la palla | giro con la palla (v2.03), presa alta (v1.96), parte a nuoto (v1.97) | |
 | Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | palla protetta ferma (v1.90) | lo scivolamento all’indietro (letto il 26/12) |
 
 ## Marcatore del centroboa, primo video (25/12)
@@ -53,7 +53,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 
 ## Quando si usano i movimenti dei video d’attacco (Ale, 26/12)
 - **Giro con la palla** (nuota, riceve da dietro e gira su sé stesso per proteggerla): «di solito è un movimento che viene fatto da chi riceve o dal portiere o
-  dal compagno per andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Nel gioco dalla v2.02.
+  dal compagno per andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Nel gioco dalla v2.03.
 - **Scivolamento di fianco** (ci si sposta distesi di lato guardando la palla, poi ginocchia sotto le anche e ci si alza a ricevere): «viene usato per effettuare
   il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Da fare (v2.03).
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
@@ -64,7 +64,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
 le ginocchia si raccolgono verso la pancia; prende la palla in alto; continua a girare dalla stessa parte finché dà la schiena a chi guarda (in tutto un giro quasi
 intero), posa la palla sull’acqua davanti a sé e riparte a nuoto. Tempi letti: fermo e raccolto 0,5-0,7 s prima della presa, mezzo giro in circa 0,5 s, riparte a
-nuoto 0,6 s dopo la presa. Nel gioco dalla v2.02 (`giro-ricezione.js`, `grafica/giro-vista.js`): il giro lo decide il gioco e lo disegna una rotazione continua del corpo
+nuoto 0,6 s dopo la presa. Nel gioco dalla v2.03 (`giro-ricezione.js`, `grafica/giro-vista.js`): il giro lo decide il gioco e lo disegna una rotazione continua del corpo
 sopra i movimenti che c’erano già (alzata, presa alta, ripartenza); le gambe si raccolgono sotto il corpo mentre gira.
 
 ## Scivolamento all’indietro per proteggere la palla (26/12)

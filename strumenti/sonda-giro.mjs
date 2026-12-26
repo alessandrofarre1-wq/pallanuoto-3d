@@ -1,4 +1,4 @@
-// Sonda (v2.02): quante volte, in partita, chi nuota verso la porta riceve alla mano una palla che arriva da dietro, e quante volte fa il giro con la palla
+// Sonda (v2.03): quante volte, in partita, chi nuota verso la porta riceve alla mano una palla che arriva da dietro, e quante volte fa il giro con la palla
 // del video di Ale (GIRO_RICEZIONE, giro-ricezione.js): se la prende, quanto rallenta, quando riparte.
 // Partite computer contro computer. Per ogni passaggio alla mano a un giocatore di movimento: da dove arriva rispetto al fronte di chi riceve, se nuota,
 // se è una ripartenza, quanto dura il volo, quanto è vicino il difensore, se la prende, quanto resta dritto dopo la presa e che cosa fa.

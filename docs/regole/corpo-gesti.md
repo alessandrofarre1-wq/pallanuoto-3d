@@ -116,7 +116,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   all’acqua in 0,36 s girando attorno alla testa e la lascia aprendo il braccio, non tirandolo in linea retta. Se intanto comincia un gesto la palla torna alla mano in 0,08 s.
 - Niente salti in un fotogramma v1.96: il giro di chi protegge la palla si scioglie fra 0,4 e 0,7 di inclinazione; chi ha passato e si gira tiene il busto dalla parte in cui era; le
   gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 8 m/s (`BRACCIA_SMUSSO.svelta`, 9 fino alla v1.98). Prova: `npm run presa-alta`.
-- Giro con la palla v2.02 (`GIRO_PRESA_VISTA` in `grafica/giro-vista.js`, agganci in `updateRig`, `versoLocale` e `azioneVideo` di `grafica/pose.js`): chi nuota verso
+- Giro con la palla v2.03 (`GIRO_PRESA_VISTA` in `grafica/giro-vista.js`, agganci in `updateRig`, `versoLocale` e `azioneVideo` di `grafica/pose.js`): chi nuota verso
   la porta e riceve alla mano da dietro (quando lo decide il gioco: `docs/regole/attacco.md`) gira tutto il corpo verso la palla mentre vola, la prende in alto di
   fronte, continua dalla stessa parte fino a un giro intero e riparte a nuoto; se alla presa ha girato meno di 1,6 rad torna indietro per la strada corta. Il giro è
   una rotazione sola e continua del corpo disegnato, sommata al fronte del gioco, che in quel tempo resta fermo: al massimo 6,5 rad/s verso la palla e 8 rad/s dopo la
@@ -132,7 +132,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   (22 casi: portiere e compagno, due porte, destri e mancini, due lati, palla proprio dietro, 30, 60 e 120 fotogrammi al secondo; giro mai indietro e senza scatti,
   misurato sul numero del giro e sulla figura disegnata; mano a 0,35 m dalla palla alla presa e sulla palla dopo 0,12 s; palla lontana dalla testa; mani e piedi
   sotto 16 m/s rispetto al bacino; poi lancio lungo, palla intercettata, fotogrammi lenti e gioco fermo).
-- Gambe sott’acqua senza scatti v2.02 (`grafica/arti-lisci.js`): quando la molla delle gambe porterebbe un piede sopra il limite (v2.00) la gamba intera gira attorno
+- Gambe sott’acqua senza scatti v2.03 (`grafica/arti-lisci.js`): quando la molla delle gambe porterebbe un piede sopra il limite (v2.00) la gamba intera gira attorno
   all’anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov’è. Prima andava verso la posa esatta fino al punto in cui il piede
   tornava sotto: con la gamba rimasta indietro di lato e la posa esatta già al limite quel punto era la posa esatta intera, e la gamba ci saltava in un fotogramma
   (40 cm nel giro con la palla). Il piede resta sotto il limite in tutti i movimenti (`npm run alza-video`: −0,22 m).

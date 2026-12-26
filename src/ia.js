@@ -1809,7 +1809,7 @@ export function aiCarrier(p,dt){
     p.motivoTiro='stacco sul dorso'; if(avviaTiroAlVolo(p,.62)){ p.target={x:p.x,z:p.z}; return; }
   }
   if(!manUp(t)&&fight.active&&fight.boa===p){ p.target={x:p.x,z:p.z}; return; }     // il centroboa in lotta decide in boaHold
-  // v2.02 (giro-ricezione.js): chi ha appena preso la palla girandosi finisce il giro prima di passare o tirare, salvo a tempo quasi scaduto (dell'azione o del periodo)
+  // v2.03 (giro-ricezione.js): chi ha appena preso la palla girandosi finisce il giro prima di passare o tirare, salvo a tempo quasi scaduto (dell'azione o del periodo)
   if(giroDopo(p)&&(!p.act||p.act.done)&&tempo>GIRO_RICEZIONE.fretta){ p.target={x:p.x+t.dir*2,z:p.z,sprint:false}; return; }
   const slot=attackTarget(p);
   const dGoal=Math.hypot(gx-p.x,p.z);

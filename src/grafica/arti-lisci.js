@@ -56,7 +56,7 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     if(S.scarto[l*2]+S.scarto[l*2+1]<1e-4)continue;
     const coscia=O[ossa[l*2][0]],gamba=O[ossa[l*2+1][0]],piede=O[PIEDI[l]],limite=Math.max(piedi[l],ARTI_LISCI.fondo)+1e-4;
     coscia.updateWorldMatrix(false,true);if(piede.getWorldPosition(punto).y<=limite)continue;
-    // v2.02: la gamba intera gira attorno all'anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov'è. Prima andava verso la
+    // v2.03: la gamba intera gira attorno all'anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov'è. Prima andava verso la
     // posa chiesta fino al punto in cui il piede tornava sotto: se era rimasta indietro di lato (il corpo che gira) e la posa chiesta era già al limite, quel
     // punto era la posa chiesta intera, e la gamba ci saltava in un fotogramma (0,4 m nel giro con la palla)
     coscia.getWorldPosition(anca);d.subVectors(punto,anca);

@@ -251,7 +251,7 @@ Ale, 24/12: «Attacco contro pressing, zone e zona M: è la parte del documento 
 - Bottoni: quando si aprono, contro zona e M uno dei tre è sempre uno schema utile lì; finché si possono toccare non cambiano posto.
 - Misure: `strumenti/sonda-zone.mjs --difesa=1.1…1.4|2|3` (computer), `strumenti/sonda-schemi-giocatore.mjs` (chi gioca), prova `npm run attacco-difese`.
 
-## Giro con la palla (v2.02, Ale)
+## Giro con la palla (v2.03, Ale)
 
 Ale, 26/12: «di solito è un movimento che viene fatto da chi riceve o dal portiere o dal compagno per andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Regole in `giro-ricezione.js`, numeri in `GIRO_RICEZIONE` (`taratura.js`).
 

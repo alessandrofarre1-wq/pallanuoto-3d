@@ -155,7 +155,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   let presa='prende',fianco=0;
   if(prende){
     fianco=prende.verso*lato;if(fianco<-2.3)fianco+=2*Math.PI;const gia=s.stato==='alta';
-    presa=prende.frontale?'prende':(gia||s.stato==='prende')&&prende.manca<A.deciso?s.stato:fianco>A.lato-(gia?A.incerto:0)?'alta':'prende';      // v2.02 frontale: si sta girando verso la palla (giro-vista.js)
+    presa=prende.frontale?'prende':(gia||s.stato==='prende')&&prende.manca<A.deciso?s.stato:fianco>A.lato-(gia?A.incerto:0)?'alta':'prende';      // v2.03 frontale: si sta girando verso la palla (giro-vista.js)
     if(presa==='alta'&&!gia&&prende.manca>A.prima)prende=null;else s.quota=prende.quota;
   }
   const assetto=x=>x==='prende'||x==='alta'?K.prende.dritto:V.dritto,dritto=(p.oriz||0)<assetto(prende?'prende':'');      // chi smette di nuotare prende la posa quando è quasi dritto, non mentre si alza
@@ -175,7 +175,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   const nuota=1-ease((T.oriz||0)/assetto(s.stato)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
   // chi smette di nuotare si alza come nel video (v1.93): busto e gambe, sotto a quello che fanno le braccia
   const L=s.alza;R.g.getWorldQuaternion(L.base).multiply(qf.setFromAxisAngle(SU,-s.psi*peso));
-  L.giroAtteso=p.giroPV?p.giroPV.dir:0;      // v2.02: il giro con la palla (giro-vista.js) dice alle gambe da che parte si gira
+  L.giroAtteso=p.giroPV?p.giroPV.dir:0;      // v2.03: il giro con la palla (giro-vista.js) dice alle gambe da che parte si gira
   const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps)*(s.stato==='alta'&&L.nome==='alza'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito
   s.pesoGambe=pesoGambe;                // v2.00: per arti-lisci.js (le gambe mosse per intero da un movimento del video restano esatte)
   if(peso<1e-4&&pesoGambe<1e-4&&pesoAnche<1e-4){
