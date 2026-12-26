@@ -24,11 +24,11 @@ try{
       for(const l of ['D','S']){o['brac'+l]=[w('brac'+l),w('avam'+l)];o['avam'+l]=[w('avam'+l),w('mano'+l)];o['coscia'+l]=[w('coscia'+l),w('gamba'+l)];o['gamba'+l]=[w('gamba'+l),w('piede'+l)];}return o;};
     const dist=([p1,q1],[p2,q2])=>{const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b,cl=x=>Math.max(0,Math.min(1,x));
       let s=den>1e-9?cl((b*f-c*e)/den):0,t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a);}else if(t>1){t=1;s=cl((b-c)/a);}return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));};
-    let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map();
+    let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),A={cosce:[],gomito:[],testa:[],dietro:[],scatto:[],dentro:0,n:0};
     for(let i=0;i<60*110;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'||!F.active){era=null;visti.clear();continue;}const salto=i!==ultimo+1;ultimo=i;
       const b=F.boa,d=F.def,B=b?.mesh?.corpo,M=d?.mesh?.corpo;if(!B||!M)continue;const sb=B.duello,sd=M.duello;
-      if(sd.stato==='cambio'&&era!=='cambio')cambi++;era=sd.stato;
+      if(sd.stato==='cambio'&&era!=='cambio')cambi++;if(sd.stato==='anche'&&era!=='anche')anche++;era=sd.stato;
       if((d.lottaVivaW||0)<.6)continue;
       b.mesh.g.updateWorldMatrix(true,true);d.mesh.g.updateWorldMatrix(true,true);const pb=pezzi(b),pd=pezzi(d);
       // le spinte: mani e piedi senza scatti
@@ -41,6 +41,13 @@ try{
       for(const [p,P,C] of [[d,pd,M],[b,pb,B]]){const dir=k=>P[k][1].clone().sub(P[k][0]).normalize(),avanti=dir('busto').cross(P.bracD[0].clone().sub(P.bracS[0]).normalize()).normalize(),nt=C.duello.nodi.find(x=>x.nome==='head');
         for(const l of ['D','S']){if(p!==H.ball.holder)schiena.push(-gr(Math.asin(dir('brac'+l).dot(avanti))));ginocchio.push(gr(dir('coscia'+l).angleTo(dir('gamba'+l))));}
         collo.push(gr(new V(1,0,0).applyQuaternion(C.ossa.testa.getWorldQuaternion(new Q()).multiply(nt.riposo.clone().invert())).angleTo(avanti)));}
+      // v1.99, il cambio di lato con le anche: le regole d'oro di Ale misurate sul corpo disegnato (niente spaccata, braccio mai accartocciato né dietro la schiena,
+      // testa fuori dall'acqua e senza scatti, corpi che non si compenetrano)
+      if(sd.stato==='anche'){const dir=k=>pd[k][1].clone().sub(pd[k][0]).normalize(),avanti=dir('busto').cross(pd.bracD[0].clone().sub(pd.bracS[0]).normalize()).normalize(),t=pd.testa[0];
+        A.n++;A.cosce.push(gr(dir('cosciaD').angleTo(dir('cosciaS'))));A.testa.push(t.y);if(max>.03)A.dentro++;
+        for(const l of ['D','S']){A.gomito.push(gr(dir('brac'+l).angleTo(dir('avam'+l))));A.dietro.push(-gr(Math.asin(dir('brac'+l).dot(avanti))));}
+        if(testaPrima&&testaPrima.i===i-1&&testaPrima.v)A.scatto.push(t.clone().sub(testaPrima.t).multiplyScalar(60).sub(testaPrima.v).length());
+        testaPrima={i,t:t.clone(),v:testaPrima&&testaPrima.i===i-1?t.clone().sub(testaPrima.t).multiplyScalar(60):null};}
       if(sd.stato==='fianco'&&sd.mira===1){
         const l=sd.alto,spalla=pd['brac'+l][0],mano=pd['avam'+l][1],palla=new V(H.ball.x,Math.max(0,H.ball.y)*1.1,H.ball.z),a=mano.clone().sub(spalla),v=palla.clone().sub(spalla);
         mira.push(Math.abs(gr(Math.atan2(a.x*v.z-a.z*v.x,a.x*v.x+a.z*v.z))));su.push(mano.y);palmo.push(M.normaliPrese[l].clone().applyQuaternion(M.prese[l].getWorldQuaternion(new Q())).dot(palla.sub(mano).normalize()));
@@ -49,11 +56,16 @@ try{
       const g=Math.sign(pb.cosciaD[1].y-pb.cosciaS[1].y);if(Math.abs(pb.cosciaD[1].y-pb.cosciaS[1].y)>.08&&g!==primaGin){scambi++;primaGin=g;}
     }
     const el=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:NaN;
-    return {lotta,insieme:insieme/lotta,cambi,misti,dentro:dentro/misti,mira50:el(mira,.5),mira90:el(mira,.9),palmo50:el(palmo,.5),su10:el(su,.1),disteso:el(disteso,.1),testaVicina:el(testaVicina,.1),sopra,schiena95:el(schiena,.95),collo95:el(collo,.95),ginocchio:el(ginocchio,1),alto,scambi:scambi/(misti/60),mani99:el(mani,.99),piedi99:el(piedi,.99)};
+    return {lotta,insieme:insieme/lotta,cambi,anche,ancheFot:A.n,ancheCosce:el(A.cosce,1),ancheGomito:el(A.gomito,1),ancheDietro:el(A.dietro,1),ancheTesta:el(A.testa,0),ancheScatto:el(A.scatto,1),ancheDentro:A.dentro/(A.n||1),misti,dentro:dentro/misti,mira50:el(mira,.5),mira90:el(mira,.9),palmo50:el(palmo,.5),su10:el(su,.1),disteso:el(disteso,.1),testaVicina:el(testaVicina,.1),sopra,schiena95:el(schiena,.95),collo95:el(collo,.95),ginocchio:el(ginocchio,1),alto,scambi:scambi/(misti/60),mani99:el(mani,.99),piedi99:el(piedi,.99)};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(3)}`).join(' · '));
   assert.ok(r.lotta>500&&r.insieme>.9,`nella lotta i due hanno il movimento dei video: ${(r.insieme*100).toFixed(0)}% di ${r.lotta}`);
-  assert.ok(r.cambi>=2,`il marcatore cambia lato: ${r.cambi} volte`);
+  assert.ok(r.cambi+r.anche>=2,`il marcatore cambia lato: ${r.cambi} volte a nuoto, ${r.anche} con le anche`);
+  // v1.99: davanti al centroboa il cambio di lato si fa con le anche, e il corpo resta naturale (regole d'oro di Ale del 26/12)
+  assert.ok(r.anche>=1&&r.ancheFot>=30,`il marcatore passa con le anche: ${r.anche} volte, ${r.ancheFot} fotogrammi`);
+  assert.ok(r.ancheCosce<140&&r.ancheGomito<135&&r.ancheDietro<55,`passando con le anche niente spaccata né braccio accartocciato o dietro la schiena: cosce ${r.ancheCosce.toFixed(0)}, gomito ${r.ancheGomito.toFixed(0)}, braccio dietro ${r.ancheDietro.toFixed(0)} gradi`);
+  assert.ok(r.ancheTesta>-.03&&r.ancheScatto<2.5,`passando con le anche la testa resta fuori dall'acqua e non scatta: ${r.ancheTesta.toFixed(2)} m, ${r.ancheScatto.toFixed(1)} m/s da un fotogramma all'altro`);
+  assert.ok(r.ancheDentro<.25,`passando con le anche i due corpi non si compenetrano: ${(r.ancheDentro*100).toFixed(0)}% dei momenti oltre 3 cm`);
   assert.ok(r.sopra>.3,`nel cambio di lato gira al largo, il bacino non passa sopra il centroboa: ${r.sopra.toFixed(2)} m`);
   assert.ok(r.disteso>.8&&r.testaVicina>.1,`il marcatore è disteso, testa verso il centroboa e gambe lontane: ${r.disteso.toFixed(2)}, ${r.testaVicina.toFixed(2)} m`);
   assert.ok(r.mira50<15&&r.mira90<60,`il braccio alto punta la palla: ${r.mira50.toFixed(0)} gradi di solito, ${r.mira90.toFixed(0)} nei casi peggiori`);

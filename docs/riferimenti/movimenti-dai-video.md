@@ -43,6 +43,12 @@ Come gli altri due, ma per passare dall’altra parte c’è una bracciata a sti
 fianco raccoglie le ginocchia, il braccio alto passa sopra l’acqua, il corpo è quasi a pancia sotto e disteso; poi si gira a ginocchia raccolte guardando il campo,
 rimette bacino e gambe dall’altra parte e per ultimo rialza il braccio. Circa 2,3 secondi nel video, 1,5 nel gioco. È il cambio di lato usato nella v1.98.
 
+## Cambio di lato con le anche, letto con Ale (26/12)
+Stesso video della marcatura davanti. Ale ha segnato otto fotogrammi con tratti colorati (verde chi difende, rosso il centroboa). Che cosa si legge: chi difende gira
+su se stesso mentre passa: prima si vede la nuca, poi il profilo, poi il viso, e alla fine ha la testa davanti a quella del centroboa. A metà passaggio il busto punta
+via da chi guarda e sale di circa 35 gradi; una coscia va di lato con la gamba in giù, l’altra scende con il tallone raccolto in alto. Alla fine il busto è inclinato
+di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
+
 ## Che cosa si è usato nella v1.98
 Presa di fianco dal video della marcatura davanti (un uomo), una spinta di gambe ogni 0,6 s. Centroboa dallo stesso video, un giro di gambe in 1,75 s. Cambio di lato dal
 video a nuoto (pallanuotiste, adattato al corpo di un uomo). In più, da Ale: mano alta rivolta verso la palla, corpi che non si compenetrano, giunture naturali.

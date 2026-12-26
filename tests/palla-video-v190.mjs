@@ -40,7 +40,11 @@ try{
     H.renderer.render=()=>{};H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();H.game.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;for(let i=0;i<240;i++)window.__passo();
     H.game.autoplay=false;const A=H.teams[0],N=H.teams[1],B=H.ball,g=H.game,d=A.dir,gx=12.5*d,c=A.players[4],e=A.players[5],m=N.players[5],G=c.mesh.g,C=c.mesh.corpo,s=C.pallaVideo,O=C.ossa,V=G.position.constructor,q=G.quaternion.constructor;
     const I=new Int16Array(Uint8Array.from(atob(D.packed),x=>x.charCodeAt(0)).buffer),n=D.ossa.length,altro=D.ossa.map(x=>D.ossa.indexOf(x.replace(/_l$|_r$/,y=>y==='_l'?'_r':'_l')));
-    const leggi=(clip,f,osso,specchio)=>{const k=D.clips.find(x=>x.nome===clip),z=specchio?altro[osso]:osso;f=((f%k.frames)+k.frames)%k.frames;const i=Math.floor(f),l=h=>{const o=((k.offset+h%k.frames)*n+z)*4;return new q(I[o],I[o+1],I[o+2],I[o+3]).normalize();},x=l(i).slerp(l(i+1),f-i);return specchio?new q(-x.x,-x.y,x.z,x.w):x;};
+    // v1.99: fra due fotogrammi del video il gioco non va più in linea retta ma su una curva che passa per gli stessi fotogrammi (Catmull-Rom sui quattro
+    // vicini); qui la stessa curva è rifatta dai dati, senza usare il codice del gioco. giro: il movimento ricomincia da capo
+    const leggi=(clip,f,osso,specchio,giro=true)=>{const k=D.clips.find(x=>x.nome===clip),z=specchio?altro[osso]:osso,F=k.frames,ix=h=>giro?((h%F)+F)%F:Math.max(0,Math.min(F-1,h));f=giro?((f%F)+F)%F:Math.max(0,Math.min(F-1,f));
+      const i=Math.min(giro?F-1:F-2,Math.floor(f)),u=f-i,l=h=>{const o=((k.offset+ix(h))*n+z)*4;return [I[o],I[o+1],I[o+2],I[o+3]];},P=[l(i-1),l(i),l(i+1),l(i+2)],W=[(-u*u*u+2*u*u-u)/2,(3*u*u*u-5*u*u+2)/2,(-3*u*u*u+4*u*u+u)/2,(u*u*u-u*u)/2],x=new q(0,0,0,0);
+      P.forEach((p,j)=>{const v=(p[0]*P[1][0]+p[1]*P[1][1]+p[2]*P[1][2]+p[3]*P[1][3]<0?-1:1)*W[j];x.x+=v*p[0];x.y+=v*p[1];x.z+=v*p[2];x.w+=v*p[3];});x.normalize();return specchio?new q(-x.x,-x.y,x.z,x.w):x;};
     const pos=o=>o.getWorldPosition(new V()),grado=x=>x*180/Math.PI,piega=(a,b,c)=>grado(pos(b).sub(pos(a)).angleTo(pos(c).sub(pos(b))));
     // LA CATENA: chi passa e chi riceve, dal gesto fino all'attesa. Ordine dei movimenti, corpo letto nel video, palla sul palmo alla presa,
     // mani e piedi senza scatti
@@ -48,7 +52,7 @@ try{
       for(const [k,x] of [['passa',s],['prende',r]]){const v=x.peso>.5?x.stato:null;if(K[k].at(-1)!==v)K[k].push(v);}
       if(s.stato==='passa'&&s.peso===1&&s.gambe===1&&s.mix===1&&!(c.oriz>0)){K.pieni=(K.pieni||0)+1;const giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert();
         for(const nodo of s.nodi){if(/head|neck|clavicle|arm|hand/.test(nodo.nome))continue;const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),x=D.clips.find(k=>k.nome==='passa');
-          K.posa=Math.max(K.posa,grado(vero.angleTo(s.f>=x.frames-1?leggi('passa',x.frames-1,nodo.index,mano==='S'):leggi('passa',s.f,nodo.index,mano==='S').premultiply(giro.clone()))));}}
+          K.posa=Math.max(K.posa,grado(vero.angleTo(s.f>=x.frames-1?leggi('passa',x.frames-1,nodo.index,mano==='S',false):leggi('passa',s.f,nodo.index,mano==='S',false).premultiply(giro.clone()))));}}
       const g2=e.mesh.g,o2=e.mesh.corpo.ossa;g2.updateWorldMatrix(true,true);const b=pos(o2.bacino),via=g2.getWorldQuaternion(new q()).invert(),dal={},acqua={};for(const o of ['manoD','manoS','piedeD','piedeS']){acqua[o]=pos(o2[o]).sub(b);dal[o]=acqua[o].clone().applyQuaternion(via);}
       // uno scatto si vede sia rispetto al giocatore sia nell'acqua: se il gioco gira il giocatore e la figura resta ferma verso la palla (v1.95) conta l'acqua
       if(K.ultimo)for(const o in dal){const L=Math.min(dal[o].distanceTo(K.ultimo[o]),acqua[o].distanceTo(K.acqua[o]));if(L>K.salto){K.salto=L;K.quando=`${o} ${f} ${r.stato}`;}}K.ultimo=dal;K.acqua=acqua;

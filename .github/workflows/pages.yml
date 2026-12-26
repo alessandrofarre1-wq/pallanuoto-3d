@@ -374,6 +374,7 @@ jobs:
       - run: npm run palla-video
       - run: npm run alza-video
       - run: npm run duello-video
+      - run: npm run fluido
       - run: npm run parte-video
       - run: npm run marca-video
       - run: npm run raccoglie-video

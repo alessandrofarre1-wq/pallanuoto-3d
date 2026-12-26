@@ -48,3 +48,11 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     ritaglio e sagoma, `adatta6.py` è `adatta4.py` più `BUSTO` (verso della testa e della spalla destra, per chi è sdraiato) e accetta le anche incerte (`'?'`).
     `esporta-duello.py src/grafica/dati/duello-video.js`: chiude i giri di gambe, liscia, apre le ginocchia troppo chiuse e riporta davanti al petto le braccia del centroboa
     (di fronte, un braccio avanti e uno dietro hanno la stessa sagoma). Il giro su sé stesso del marcatore si toglie: lo decide il gioco. Prova: `npm run duello-video`.
+13. Cambio di lato con le anche (v1.99), stesso video `c2.mp4` da 4,24 s, con gli otto fotogrammi segnati da Ale (verde il marcatore, rosso il centroboa).
+    `fogli-da-segnare.py` prepara i fogli da mandare ad Ale quando una lettura è incerta, `tratti.py` legge i suoi tratti colorati e dà i punti in pixel.
+    `chiavi_c2c.py`: i polsi dai tratti di Ale sono punti certi; `GIRO` dice da che parte guarda la testa (letto sulle teste ingrandite); `PESO_ROLLIO` basso lascia
+    decidere ai limiti delle anche da che parte è girato il bacino; `COMPATTO` piega gli arti che si vedono corti invece di puntarli verso chi guarda; `LIMITI`
+    stringe anca e spalla. `adatta7.py c2c 4.24 chiavi_c2c 2200` (`SUF` = suffisso dei file scritti) è `adatta6.py` con questi limiti; il risultato è
+    `out/posa-c2c-4.24.npz`. Va nel gioco con `esporta-duello.py`.
+14. Lisciatura (v1.99): `fluido(R,X,giro)` in `esporta.py` toglie lo zig-zag fra un fotogramma e il vicino da rotazioni e altezze; la usano `esporta.py`,
+    `esporta-palla.py` e `esporta-duello.py` su ogni movimento (`giro` per quelli che ricominciano). Prova: `npm run fluido`.

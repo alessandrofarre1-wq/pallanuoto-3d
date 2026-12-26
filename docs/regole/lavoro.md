@@ -52,7 +52,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   `--porta=` per girare in sottofondo), sonde in `strumenti/` (`sonda-tiri` anche per gesto, `sonda-tipi-passaggio`, `sonda-azioni`, `sonda-superiorita`, `sonda-entrate`, `sonda-scatti`,
   `misura-azione-v053`, `sonda-passaggi`, `sonda-ripartenza`, `sonda-ripartenza-partite` (ripartenze in partite intere: coppie vicine,
   incroci, passaggi, 2 contro 1 e 3 contro 2, posti e motivo alla fine della transizione; `--salva=`/`--confronta=`), `traccia-ripartenze` (ripartenze disegnate dall'alto in SVG e JSON), `foglio-tiro-v061`, `sonda-polsi` per i salti dell'avambraccio in partita,
-  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma, `sonda-naturalezza` per giri, sfarfallio e scatti del corpo
+  `sequenza-schiena` per beduina e sciarpa fotogramma per fotogramma, `sonda-fluido` (`npm run sonda-fluido`, v1.99: salti, salti forti e inversioni in altezza di testa, bacino, gomiti, ginocchia, mani e piedi per ogni movimento, strappi nel giro del corpo; `--json=`/`--confronta=`), `sonda-naturalezza` per giri, sfarfallio e scatti del corpo
   disegnato in partita, `sequenza-naturalezza` per rivedere da vicino un momento della partita vera, prima e dopo, `sonda-difesa-numeri`
   per la difesa in ogni situazione numerica: liberi vicino alla porta e perché, doppie, falso centro, entrate, 6v5 e 6v4), `sonda-schemi-parita`
   per gli schemi in parità (quanto rende ogni schema per possesso, chi tira, da dove, `--salva=`), `sonda-schemi-giocatore` per quanto rende uno schema chiamato da un giocatore modello con i comandi veri (circa 40 secondi con
