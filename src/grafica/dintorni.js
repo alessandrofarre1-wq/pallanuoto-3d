@@ -547,7 +547,7 @@ function oggettiVicini(PX,PZ){
 // righe dei mipmap ai bordi delle tessere); 1 lontano (dipinto: niente luci, nebbia e toni, la foschia è già nei colori); 2 mare (onde
 // con normali analitiche, turchese vicino agli scogli, riflesso del cielo radente; la nebbia lo sfuma all'orizzonte); 3 cielo (un triangolo
 // a tutto schermo sul piano lontano, come lo sfondo che sostituisce: panorama dipinto nella fascia libera dell’atlante lontano).
-export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3,torreVicina:4,torreDipinta:5});
+export const TIPI_DINTORNI=Object.freeze({vicino:0,lontano:1,mare:2,cielo:3,torreVicina:4,torreDipinta:5,condottoVicino:6,condottoDipinto:7});
 const COLORE_MARE=0x17557f;
 function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
   const bx=PX+7.3, bz=PZ+7.3, R=NASTRI.paese.r;
@@ -559,6 +559,7 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
   // lontana (visuale Arena o Porta, tablet) li guarda dal di fuori, spariscono come in uno spaccato e la vasca resta in vista.
   // Con il soffitto basso (palazzetto) anche travi e lampade appese spariscono quando la camera sale sopra il tetto.
   if(sala) m.defines={SALA:'',...(sala.mareAperto?{MARE_APERTO:''}:{}),...(sala.tetto?{TETTO_SALA:sala.tetto.toFixed(1)}:{})};
+  if(sala?.campoLibero) m.defines.CAMPO_LIBERO='';
   m.userData.mappaVicina=vicino;
   m.onBeforeCompile=sh=>{
     sh.uniforms.uTempo=tempo; sh.uniforms.mappaVicina={value:vicino};
@@ -572,11 +573,21 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
       #ifdef SALA
       // Le torri dei tuffi sono oltre la linea di fondo ovest. Se la camera
       // dietro porta guarda in campo, anche le pedane escono dallo spaccato.
-      if(tipoDintorni>=${TIPI_DINTORNI.torreVicina}){
+      if(tipoDintorni==${TIPI_DINTORNI.torreVicina} || tipoDintorni==${TIPI_DINTORNI.torreDipinta}){
         vTipo=tipoDintorni-${TIPI_DINTORNI.torreVicina};
         if(cameraPosition.x<-${PX.toFixed(2)} && viewMatrix[0][2]<-0.25)
           gl_Position=vec4(2.0,2.0,2.0,1.0);
       }
+      #ifdef TETTO_SALA
+      // I condotti longitudinali sono sospesi ai due lati. Il condotto
+      // del lato camera resta fuori anche ai margini del campo TV.
+      if(tipoDintorni==${TIPI_DINTORNI.condottoVicino} || tipoDintorni==${TIPI_DINTORNI.condottoDipinto}){
+        vTipo=tipoDintorni-${TIPI_DINTORNI.condottoVicino};
+        float lato=sign(vDintorni.z);
+        if(cameraPosition.y>TETTO_SALA-4.0 && cameraPosition.z*lato>${PZ.toFixed(2)} && viewMatrix[2][2]*lato>0.25)
+          gl_Position=vec4(2.0,2.0,2.0,1.0);
+      }
+      #endif
       #endif
       if(tipoDintorni==3){
         // cielo: un triangolo che copre lo schermo sul piano lontano (profondità 1, dove nessun altro ha disegnato), con la
@@ -597,6 +608,16 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
       #endif
       #ifdef TETTO_SALA
       if(vTipo<2&&cameraPosition.y>TETTO_SALA&&vDintorni.y>TETTO_SALA-2.0) discard;
+      #endif
+      #ifdef CAMPO_LIBERO
+      // I condotti e le costole della volta possono attraversare la linea di
+      // vista anche con la camera ancora sotto il tetto. Prolunghiamo il raggio
+      // fino al pelo dell'acqua e apriamo lo spaccato dove coprirebbe il campo.
+      float dislivello=cameraPosition.y-vDintorni.y;
+      if(vTipo<2 && vDintorni.y>0.4 && dislivello>0.0){
+        vec2 impatto=vDintorni.xz*cameraPosition.y-cameraPosition.xz*vDintorni.y;
+        if(all(lessThan(abs(impatto),vec2(${(PX+1.5).toFixed(2)},${(PZ+1.5).toFixed(2)})*dislivello))) discard;
+      }
       #endif
       if(vTipo==0){
         sampledDiffuseColor=textureGrad(mappaVicina,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw,dxDintorni*vRettangolo.zw,dyDintorni*vRettangolo.zw);
@@ -666,7 +687,7 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
       .replace('#include <tonemapping_fragment>','vec3 coloreDipinto=gl_FragColor.rgb;\n#include <tonemapping_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreDipinto;')
       .replace('#include <fog_fragment>','vec3 coloreSenzaNebbia=gl_FragColor.rgb;\n#include <fog_fragment>\nif(vTipo==1||vTipo==3) gl_FragColor.rgb=coloreSenzaNebbia;');
   };
-  m.customProgramCacheKey=()=>`dintorni-v125-${bx}-${bz}${sera?'-sera':''}${sala?'-sala':''}${sala?.tetto?'-'+sala.tetto:''}${sala?.mareAperto?'-golfo':''}`;
+  m.customProgramCacheKey=()=>`dintorni-v125-${bx}-${bz}${sera?'-sera':''}${sala?'-sala':''}${sala?.tetto?'-'+sala.tetto:''}${sala?.mareAperto?'-golfo':''}${sala?.campoLibero?'-campo':''}`;
   return m;
 }
 
@@ -722,9 +743,9 @@ export function creaDintorni(scene,PX,PZ,tempo,{sera=false}={}){
 
 // v1.47: gli altri impianti (grafica/impianti-sale.js) riusano lo stesso materiale e le stesse quattro parti, con atlanti propri:
 // un solo oggetto e una sola chiamata come i dintorni del mare, quindi i limiti del telefono restano quelli di prima.
-export function creaDintorniDa(scene,PX,PZ,tempo,{parti,lontano,vicino,nome,tetto=0,mareAperto=false}){
+export function creaDintorniDa(scene,PX,PZ,tempo,{parti,lontano,vicino,nome,tetto=0,mareAperto=false,campoLibero=false}){
   const geometria=mergeGeometries(parti); parti.forEach(g=>g.dispose());
-  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(lontano),vicino:texture(vicino)},tempo,PX,PZ,false,{tetto,mareAperto}));
+  const dintorni=new THREE.Mesh(geometria,materialeDintorni({lontano:texture(lontano),vicino:texture(vicino)},tempo,PX,PZ,false,{tetto,mareAperto,campoLibero}));
   dintorni.name=nome; dintorni.renderOrder=3;
   scene.add(dintorni);
   return dintorni;

@@ -9,6 +9,7 @@
 // Uso: node tests/impianti.mjs [--no-build] [--foto=<cartella>] [--seme=N] [--impianto=id] [--dist=<cartella>]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { misuraCampoInTV } from './impianti-vista-tv.mjs';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { IMPIANTI, IMPIANTO_CLUB } from '../src/dati/impianti.js';
@@ -135,7 +136,7 @@ try{
         const n=intera.index?.count??tipo.count;
         for(let i=0;i<n;i++){
           const v=intera.index?intera.index.getX(i):i;
-          if(tipo.getX(v)<4)indici.push(v);
+          if(tipo.getX(v)!==4&&tipo.getX(v)!==5)indici.push(v);
         }
         senzaTorre.setIndex(indici);
         const camera=H.camera.clone(), stampa=document.createElement('canvas');
@@ -246,6 +247,12 @@ try{
     assert.equal(stato.asseRiflesso,asseRiflesso,id+' orientamento della parete riflessa');
     assert.equal(stato.cartaRiflessa,asseRiflesso!==0,id+' il riflesso usa la parete dell’impianto attivo');
     misure[id]={triangoli:stato.triangoli[0]};
+    if(['foro-italico','bianchi','monumentale','scandone'].includes(id)){
+      const campo=await page.evaluate(misuraCampoInTV);
+      assert.ok(campo.campioni>2000&&campo.coperti/campo.campioni<.01,
+        id+': campo visibile in TV sotto la volta '+JSON.stringify(campo));
+      misure[id].campoTV=campo;
+    }
     if(dettagliSpaccato)misure[id].spaccato=dettagliSpaccato;
     for(const v of VISTE){
       await page.evaluate(v=>{ const s=document.getElementById('selVisuale'); s.value=v; s.dispatchEvent(new Event('change',{bubbles:true})); },v);

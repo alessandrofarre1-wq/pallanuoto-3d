@@ -108,15 +108,16 @@ function tetto(c){
     }
   }
   for(const x of [-21.75,-7.25,7.25,21.75])nervatura(c,x);
-  for(const s of [-1,1]){
-    const z=s*20.55,y=12.99;
-    const g=new THREE.CylinderGeometry(.50,.50,56.9,10,1,true);
-    g.rotateZ(Math.PI/2);g.translate(0,y,z);c.muro(g,'metallo',0x9ca99e);
-    for(const x of [-21.75,-7.25,7.25,21.75]){
-      for(const dz of [-.32,.32]) {
-        const u=z+dz;
-        lastra(c,[x-.057,y+.37,u],[x+.057,y+.37,u],[x+.057,14.36,u],[x-.057,14.36,u],0x819188);
-      }
+  for(const lato of [-1,1])c.condottoLaterale(parte=>condotto(parte,lato));
+}
+function condotto(c,lato){
+  const z=lato*20.55,y=12.99;
+  const g=new THREE.CylinderGeometry(.50,.50,56.9,10,1,true);
+  g.rotateZ(Math.PI/2);g.translate(0,y,z);c.muro(g,'metallo',0x9ca99e);
+  for(const x of [-21.75,-7.25,7.25,21.75]){
+    for(const dz of [-.32,.32]){
+      const u=z+dz;
+      lastra(c,[x-.057,y+.37,u],[x+.057,y+.37,u],[x+.057,14.36,u],[x-.057,14.36,u],0x819188);
     }
   }
 }

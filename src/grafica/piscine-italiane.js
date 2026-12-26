@@ -498,6 +498,7 @@ export function creaPiscinaItaliana(scene,id,PX,PZ,tempo){
   c.cielo();
   const impianto=creaDintorniDa(scene,PX,PZ,tempo,{
     parti:[...c.parti(),...extra],lontano:dipingiAtlante(id),tetto,mareAperto:id==='sella',
+    campoLibero:['foro-italico','bianchi','monumentale','scandone'].includes(id),
     vicino:atlanteVicino(CELLE,{
       pietra:intonaco('#edebe6',13),ceramica:piastrelle('#efece4','#c0bbb2',32,25),
       metallo:lamiera('#eff0ee','#d7ddda'),legno:lamiera('#efe4cf','#d5c6ac'),
