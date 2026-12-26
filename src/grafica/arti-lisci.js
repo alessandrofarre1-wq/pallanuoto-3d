@@ -9,18 +9,24 @@ import * as THREE from 'three';
 // svelte); torna: prontezza con cui si chiude la distanza dalla posa chiesta quando l'arto diventa esatto (1/s: in 0,1 s ne resta un decimo); video: peso
 // delle gambe di un movimento copiato dai video oltre il quale le gambe sono esatte; fondo: la molla non porta un piede più su di così (m rispetto al pelo
 // dell'acqua), a meno che ci sia già la posa esatta: le gambe non escono dall'acqua; salto: spostamento del corpo in un fotogramma (m) oltre il quale si
-// ricomincia da capo, senza molla (un giocatore rimesso al suo posto)
-export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5 });
+// ricomincia da capo, senza molla (un giocatore rimesso al suo posto); gomito: la molla non piega il gomito più di così (rad, 0 = braccio teso), a meno che lo
+// chieda la posa: 130°, la piega più stretta che fa portaPolso; apre: rad/s con cui si riapre un gomito più piegato di così, perché non scatti
+export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5, gomito:2.27, apre:6 });
 // la spalla e il ginocchio rispetto all'osso prima; la coscia rispetto alla vasca, così non salta se il bacino cambia inclinazione di colpo e non conta da che
 // parte è girata la figura (i movimenti del video la girano e contro-girano le ossa: il corpo resta dov'è, la figura no)
 const GRUPPI={ braccia:[['bracD',false],['avamD',false],['bracS',false],['avamS',false]], gambe:[['cosciaD',true],['gambaD',false],['cosciaS',true],['gambaS',false]] };
 const PIEDI=['piedeD','piedeS'];
+// GOMITO (v2.05): indice dell'avambraccio in GRUPPI.braccia → spalla, gomito e polso dello stesso braccio
+const GOMITI={1:['bracD','avamD','manoD'],3:['bracS','avamS','manoS']};
+const dir=new THREE.Vector3();
+// quanto è piegato il gomito (rad, 0 = teso) con l'avambraccio girato di q rispetto al braccio; lascia in «dir» il verso dell'avambraccio
+const piega=(q,G)=>dir.copy(G.giu).applyQuaternion(q).angleTo(G.su);
 const qd=new THREE.Quaternion(),qp=new THREE.Quaternion(),voluto=new THREE.Quaternion(),r=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3(),punto=new THREE.Vector3(),anca=new THREE.Vector3(),asse=new THREE.Vector3();
 // rotazione → vettore (asse per angolo, la strada più corta) e ritorno
 const vettore=(q,v)=>{if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const l=Math.hypot(q.x,q.y,q.z);if(l<1e-9)return v.set(0,0,0);const a=2*Math.atan2(l,q.w)/l;return v.set(q.x*a,q.y*a,q.z*a);};
 const rotazione=(v,q)=>{const a=v.length();if(a<1e-9)return q.set(0,0,0,1);const s=Math.sin(a/2)/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2));};
 const Q=ossa=>ossa.map(()=>new THREE.Quaternion()),V=ossa=>ossa.map(()=>new THREE.Vector3());
-const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),scarto:ossa.map(()=>0)});
+const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),scarto:ossa.map(()=>0),gomiti:null});
 // R: figura del giocatore; quale: 'braccia' o 'gambe'; libero: l'arto può restare un attimo indietro; ora: tempo del disegno; daCapo: la scena è cambiata di
 // colpo (cambio di inquadratura, giocatore spostato): l'arto riparte dalla posa chiesta, come quando manca un fotogramma
 export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
@@ -30,10 +36,19 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
   const continua=!daCapo&&fermo&&dt>0&&ora-S.ora>=0&&ora-S.ora<.2,era=S.libero;S.ora=ora;S.libero=libero&&continua;
   const w=ARTI_LISCI[S.libero?quale:'torna'],ex=Math.exp(-w*dt);
   if(gambe)R.g.updateWorldMatrix(true,true);
+  else if(!S.gomiti){      // una volta per corpo: il verso del braccio visto dall'osso prima dell'avambraccio e quello dell'avambraccio visto da sé stesso
+    R.g.updateWorldMatrix(true,true);S.gomiti={};
+    for(const [i,[spalla,gomito,polso]] of Object.entries(GOMITI)){
+      O[spalla].getWorldPosition(punto);O[gomito].getWorldPosition(anca);O[polso].getWorldPosition(d);
+      S.gomiti[i]={prima:0,su:new THREE.Vector3().subVectors(anca,punto).normalize().applyQuaternion(O[gomito].parent.getWorldQuaternion(qp).invert()),
+        giu:new THREE.Vector3().subVectors(d,anca).normalize().applyQuaternion(O[gomito].getWorldQuaternion(qp).invert())};
+    }
+  }
   const piedi=gambe&&continua?PIEDI.map(n=>O[n].getWorldPosition(punto).y):null;
   ossa.forEach(([nome,vasca],i)=>{
     const osso=O[nome],q=S.q[i],v=S.v[i],t=S.t[i],p=S.p[i];S.scarto[i]=0;
     if(vasca)osso.getWorldQuaternion(voluto);else voluto.copy(osso.quaternion);
+    const G=S.gomiti?.[i],chiesta=G?piega(voluto,G):0,prima=G?G.prima:0;if(G)G.prima=chiesta;      // prima: la piega disegnata un fotogramma fa; se la molla non lavora è quella della posa
     if(!continua){q.copy(voluto);t.copy(voluto);v.set(0,0,0);p.set(0,0,0);return;}
     // di quanto è girata la posa chiesta in questo fotogramma, e a che velocità. Fra questa velocità e quella del fotogramma prima vale la più piccola: se la
     // posa cambia di colpo in un fotogramma solo, quella non è una velocità
@@ -47,6 +62,14 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     // la distanza dalla posa chiesta si chiude come una molla smorzata al limite, passo esatto (come ASSETTO_VISTA in pose.js)
     b.copy(v).addScaledVector(r,w);v.addScaledVector(b,-w*dt).multiplyScalar(ex);r.addScaledVector(b,dt).multiplyScalar(ex);S.scarto[i]=r.length();
     q.copy(rotazione(r,qd).multiply(voluto)).normalize();
+    // GOMITO (v2.05): l'avambraccio rimasto indietro mentre la piega cambia verso passava per una piega più stretta di quella di partenza e di quella
+    // d'arrivo (il marcatore di boa nel cambio di lato con le anche: 152° con la posa che ne chiedeva 130). La molla non piega più di quanto chiede la posa,
+    // o di «gomito» se la posa chiede meno, e un gomito già più piegato si riapre a «apre» rad/s, senza scatti: quello che avanza si toglie raddrizzando l'avambraccio
+    if(G){
+      const tetto=Math.max(chiesta,ARTI_LISCI.gomito,prima-ARTI_LISCI.apre*dt),ora=piega(q,G);
+      if(ora>tetto&&asse.crossVectors(dir,G.su).lengthSq()>1e-8)q.premultiply(qd.setFromAxisAngle(asse.normalize(),ora-tetto)).normalize();
+      G.prima=Math.min(ora,tetto);
+    }
     if(vasca){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(q)).normalize();osso.updateWorldMatrix(false,true);}
     else osso.quaternion.copy(q);
   });

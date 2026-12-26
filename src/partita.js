@@ -26,7 +26,7 @@ import { doShoot, startAct, updateActs, updateRecuperi } from './tiri.js';
 import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
 import { imboccoPozzetto, obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
 import { aggiornaGiocoFermo } from './gioco-fermo.js';
-import { muoviPortiere } from './portiere-movimento.js';
+import { muoviPortiere, portiereANuoto } from './portiere-movimento.js';
 import { CONTR_AI, FIANCO, PALLA_APPENA_PRESA, PRESSING_CONSUMO, pesata } from './taratura.js';      // contrasto del computer (sezione 2) e fatica del pressing: numeri del bilanciamento
 export { CONTR_AI, PRESSING_CONSUMO };
 const GUARDA_PALLA=3;      // m dal posto: da più lontano ci arriva a nuoto
@@ -50,9 +50,10 @@ function muoviVerso(p,tg,dt){
   } else p.scivolaAI=false;
   // v0.67: chi è lontano dal suo posto (oltre 4 m) scatta da solo, tranne nelle transizioni quando il posto dice «nuota» (SCATTI):
   // prima la regola dei 4 m faceva scattare tutti in ripartenza e in rientro fino a stamina 0,35, la soglia dei cambi
-  const sprint = tg.gk ? false : ((tg.sprint && d>0.6) || (!tg.nuota && d>4 && p.stamina>0.35));
-  if(tg.gk&&muoviPortiere(p,tg,dt))return;
-  if(tg.gk){ // lontano dai pali torna a nuoto; spostamento laterale del portiere: di posizione (lento o svelto secondo Posizione) oppure in tuffo (Riflessi); stanco è più lento
+  const aNuoto=!!tg.gk&&portiereANuoto(p,tg,d);      // v2.05: il portiere lontano dal suo posto nuota, non scivola in piedi
+  const sprint = tg.gk ? aNuoto : ((tg.sprint && d>0.6) || (!tg.nuota && d>4 && p.stamina>0.35));
+  if(tg.gk&&!aNuoto&&muoviPortiere(p,tg,dt))return;
+  if(tg.gk&&!aNuoto){ // lontano dai pali torna a nuoto; spostamento laterale del portiere: di posizione (lento o svelto secondo Posizione) oppure in tuffo (Riflessi); stanco è più lento
     const fresco=0.75+0.25*p.stamina, sp=(tg.tuffo ? 1.6+2.2*rif01(p) : 1.1+1.3*pos01(p))*fresco; p.z+=clamp(tg.z-p.z,-sp*dt,sp*dt); mz=0;
     if(tg.avanti){p.x+=clamp(dx,-sp*dt,sp*dt);mx=0;}
   }
