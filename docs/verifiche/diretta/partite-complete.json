@@ -1,0 +1,377 @@
+{
+  "metodo": "Due partite CPU dello stesso motore (quattro tempi da 180 s) riprodotte nelle due regie a parità di eventi, contesti, seed delle voci 41 e frequenza normale. Uscita temporizzata con durate degli MP3 locali e codice di fine frase sui PCM decodificati. Si conta la seconda clip di un intervento soltanto quando il callback di avvio è stato accettato. Il provino dal campo è invece un’acquisizione a tempo reale dell’uscita Web Audio del gioco.",
+  "partite": {
+    "ITA": {
+      "prima": {
+        "punteggio": [
+          7,
+          5
+        ],
+        "interventi": 265,
+        "interventiDistinti": 219,
+        "piuRipetuti": [
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 8
+          },
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 6
+          },
+          {
+            "testo": "Prosegue la circolazione.",
+            "volte": 4
+          },
+          {
+            "testo": "Servito il compagno.",
+            "volte": 4
+          },
+          {
+            "testo": "Il giro del pallone prosegue.",
+            "volte": 4
+          }
+        ],
+        "frammentiPronunciati": 308,
+        "frammentiDistinti": 217,
+        "frammentiRicorrenti": [
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 8
+          },
+          {
+            "testo": "Pallone sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Prosegue la circolazione.",
+            "volte": 6
+          },
+          {
+            "testo": "Il giro del pallone prosegue.",
+            "volte": 5
+          }
+        ],
+        "frammentiSenzaNomiRicorrenti": [
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 8
+          },
+          {
+            "testo": "Pallone sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Prosegue la circolazione.",
+            "volte": 6
+          },
+          {
+            "testo": "Il giro del pallone prosegue.",
+            "volte": 5
+          }
+        ],
+        "cognomiSoli": 25,
+        "cronacheConNuoveRegistrazioni": 0,
+        "nuoveRegistrazioniEseguite": 0,
+        "nuoviMP3Distinti": 0,
+        "golEmessi": 12,
+        "tipiDiGol": [
+          "deficit_reduced",
+          "goal",
+          "lead_change",
+          "maximum_lead",
+          "penalty_goal"
+        ],
+        "golChiamati": 12,
+        "fasiConPassaggio": 140,
+        "passaggiDistinti": 97,
+        "vociStoriche": 8
+      },
+      "dopo": {
+        "punteggio": [
+          7,
+          5
+        ],
+        "interventi": 267,
+        "interventiDistinti": 222,
+        "piuRipetuti": [
+          {
+            "testo": "Pallone in mano a chi sta fuori.",
+            "volte": 4
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 3
+          },
+          {
+            "testo": "Di mano in mano.",
+            "volte": 3
+          },
+          {
+            "testo": "Prosegue il giro palla.",
+            "volte": 3
+          },
+          {
+            "testo": "Il passaggio trova il compagno.",
+            "volte": 3
+          }
+        ],
+        "frammentiPronunciati": 306,
+        "frammentiDistinti": 226,
+        "frammentiRicorrenti": [
+          {
+            "testo": "Pallone in mano a chi sta fuori.",
+            "volte": 4
+          },
+          {
+            "testo": "Ferrero!",
+            "volte": 4
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 3
+          },
+          {
+            "testo": "Angyal.",
+            "volte": 3
+          },
+          {
+            "testo": "Riceve il passaggio e controlla.",
+            "volte": 3
+          }
+        ],
+        "frammentiSenzaNomiRicorrenti": [
+          {
+            "testo": "Pallone in mano a chi sta fuori.",
+            "volte": 4
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 3
+          },
+          {
+            "testo": "Riceve il passaggio e controlla.",
+            "volte": 3
+          },
+          {
+            "testo": "Di mano in mano.",
+            "volte": 3
+          },
+          {
+            "testo": "La palla passa ancora di mano.",
+            "volte": 3
+          }
+        ],
+        "cognomiSoli": 21,
+        "cronacheConNuoveRegistrazioni": 68,
+        "nuoveRegistrazioniEseguite": 68,
+        "nuoviMP3Distinti": 49,
+        "golEmessi": 12,
+        "tipiDiGol": [
+          "deficit_reduced",
+          "goal",
+          "lead_change",
+          "maximum_lead",
+          "penalty_goal"
+        ],
+        "golChiamati": 12,
+        "fasiConPassaggio": 146,
+        "passaggiDistinti": 107,
+        "vociStoriche": 8
+      }
+    },
+    "PRO": {
+      "prima": {
+        "punteggio": [
+          4,
+          6
+        ],
+        "interventi": 262,
+        "interventiDistinti": 211,
+        "piuRipetuti": [
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 7
+          },
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 7
+          },
+          {
+            "testo": "Pallone sul perimetro.",
+            "volte": 6
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 5
+          },
+          {
+            "testo": "Il giro del pallone prosegue.",
+            "volte": 5
+          }
+        ],
+        "frammentiPronunciati": 307,
+        "frammentiDistinti": 210,
+        "frammentiRicorrenti": [
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Pallone sul perimetro.",
+            "volte": 7
+          },
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 7
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 5
+          },
+          {
+            "testo": "Ferrero.",
+            "volte": 5
+          }
+        ],
+        "frammentiSenzaNomiRicorrenti": [
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 8
+          },
+          {
+            "testo": "Pallone sul perimetro.",
+            "volte": 7
+          },
+          {
+            "testo": "Palla fuori, trova il compagno.",
+            "volte": 7
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 5
+          },
+          {
+            "testo": "Il giro del pallone prosegue.",
+            "volte": 5
+          }
+        ],
+        "cognomiSoli": 26,
+        "cronacheConNuoveRegistrazioni": 0,
+        "nuoveRegistrazioniEseguite": 0,
+        "nuoviMP3Distinti": 0,
+        "golEmessi": 10,
+        "tipiDiGol": [
+          "deficit_reduced",
+          "goal",
+          "lead_change",
+          "maximum_lead",
+          "penalty_goal"
+        ],
+        "golChiamati": 10,
+        "fasiConPassaggio": 135,
+        "passaggiDistinti": 93,
+        "vociStoriche": 8
+      },
+      "dopo": {
+        "punteggio": [
+          4,
+          6
+        ],
+        "interventi": 257,
+        "interventiDistinti": 215,
+        "piuRipetuti": [
+          {
+            "testo": "Si prosegue con gli scambi.",
+            "volte": 3
+          },
+          {
+            "testo": "Servito il compagno.",
+            "volte": 3
+          },
+          {
+            "testo": "Il passaggio trova il compagno.",
+            "volte": 3
+          },
+          {
+            "testo": "Si gioca sul perimetro.",
+            "volte": 3
+          },
+          {
+            "testo": "Fa girare la palla.",
+            "volte": 3
+          }
+        ],
+        "frammentiPronunciati": 309,
+        "frammentiDistinti": 223,
+        "frammentiRicorrenti": [
+          {
+            "testo": "Ferrero.",
+            "volte": 4
+          },
+          {
+            "testo": "Nuovo scambio nella manovra.",
+            "volte": 4
+          },
+          {
+            "testo": "Pallone in mano a chi sta fuori.",
+            "volte": 3
+          },
+          {
+            "testo": "Si prosegue con gli scambi.",
+            "volte": 3
+          },
+          {
+            "testo": "Servito il compagno.",
+            "volte": 3
+          }
+        ],
+        "frammentiSenzaNomiRicorrenti": [
+          {
+            "testo": "Nuovo scambio nella manovra.",
+            "volte": 4
+          },
+          {
+            "testo": "Pallone in mano a chi sta fuori.",
+            "volte": 3
+          },
+          {
+            "testo": "Si prosegue con gli scambi.",
+            "volte": 3
+          },
+          {
+            "testo": "Servito il compagno.",
+            "volte": 3
+          },
+          {
+            "testo": "Un appoggio sul perimetro.",
+            "volte": 3
+          }
+        ],
+        "cognomiSoli": 20,
+        "cronacheConNuoveRegistrazioni": 67,
+        "nuoveRegistrazioniEseguite": 70,
+        "nuoviMP3Distinti": 49,
+        "golEmessi": 10,
+        "tipiDiGol": [
+          "deficit_reduced",
+          "goal",
+          "lead_change",
+          "maximum_lead",
+          "penalty_goal"
+        ],
+        "golChiamati": 10,
+        "fasiConPassaggio": 131,
+        "passaggiDistinti": 98,
+        "vociStoriche": 8
+      }
+    }
+  }
+}

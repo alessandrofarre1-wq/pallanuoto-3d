@@ -1,3 +1,4 @@
+import diretta from './dati/diretta207.json' with { type: 'json' };
 import curazione from './dati/curazione-v124.js';
 import { topicForPhrase } from './argomenti.js';
 
@@ -9,6 +10,12 @@ for (const { ids, ...metadata } of curazione) {
     if (perId.has(id)) throw new Error('Curazione editoriale duplicata: ' + id);
     perId.set(id, Object.freeze(metadata));
   }
+}
+
+for (const frase of diretta.phrases) {
+  perId.set(frase.id, Object.freeze({ matchEligible: true, editorialTier: 'preferred',
+    editorialValue: frase.editorialValue, editorialKind: frase.speaker === 'analyst' ? 'mechanism' : 'action',
+    editorialReason: 'incisione-diretta', semanticGroup: topicForPhrase(frase) }));
 }
 
 export function metadatiEditoriali(phrase) {

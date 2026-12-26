@@ -1,0 +1,4 @@
+# v2.08 · Telecronaca durante la partita
+Algieba e Orus hanno 96 nuove registrazioni italiane su fal.ai, per tre minuti di voce. Entrano sulla ricezione in boa, sul giro palla, sui cambi di lato, sui duelli, sulle riprese e sui gol che cambiano la gara. Ogni battuta ha testo, voce, file locale e fatti di partita che ne autorizzano l’uso.
+La regia tiene conto di quello che si è già sentito, anche quando due frasi corrette dipendono da combinazioni diverse di fatti. La ricezione del centroboa richiede che il giocatore che occupa quel ruolo abbia preso la palla in zona centrale.
+Su due partite CPU complete di quattro tempi da tre minuti, a parità di azioni, il frammento più frequente scende da otto ascolti a quattro in entrambe. Italia–Ungheria passa da 217 a 226 frammenti distinti e Pro Recco–Brescia da 210 a 223. Tutti i 22 gol ricevono la chiamata. [Confronto sulle due partite](../verifiche/diretta/partite-complete.json)

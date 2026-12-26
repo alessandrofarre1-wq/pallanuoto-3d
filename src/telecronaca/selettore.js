@@ -139,6 +139,18 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       const pericolo = pool.filter(c => c.phrase.delivery === 'pericolo');
       if (pericolo.length) pool = pericolo;
     } else pool = chooseNames(pool);
+    if (config.rotatePassCalls && event.type === 'pass' && pool[0]?.phrase.speaker === 'play_by_play'
+        && pool.every(c => c.phrase.kind !== 'player_name')) {
+      // Sullo stesso possesso possono essere veri più dettagli. Fra le letture
+      // verificate dello sviluppo usa prima quelle sentite meno, anche quando
+      // una era di riserva. Un appoggio generico non copre il servizio al centro.
+      const tecniche = pool.filter(c => isMeaningfulPassPhrase(c.phrase));
+      const alCentro = tecniche.filter(c => c.phrase.requiredFacts.some(f => f === 'pass.centerReception' || f === 'pass.returnedOutside'));
+      const coerenti = alCentro.length ? alCentro : tecniche.length ? tecniche : pool;
+      const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
+      const minimo = Math.min(...coerenti.map(usi));
+      pool = coerenti.filter(c => usi(c) === minimo);
+    }
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(preferTightFinish(pool));
     const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));
     if (preferredPasses.length) pool = preferredPasses;
