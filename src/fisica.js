@@ -22,8 +22,9 @@ import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
 import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
+import { aggiornaGiro, giroDopo, giroInVolo } from './giro-ricezione.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
-import { ACQUA, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -80,7 +81,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const primaIntenzione=preparaPrimaIntenzione(p);
   // v1.91: sul lancio in acqua in controfuga chi è scappato ci nuota sopra. Prima si raddrizzava 0,3 s prima dell'arrivo, come per una palla alla mano,
   // scendeva da 2,3 a 1,4 m/s e la palla gli scivolava via davanti
-  const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&ball.sullAcqua?.modo!=='corsa'&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*0.3;
+  // v2.03: chi fa il giro con la palla si alza prima (GIRO_RICEZIONE.prima), per avere il tempo di girarsi verso la palla
+  aggiornaGiro(p);
+  const riceve=primaIntenzione||ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&ball.sullAcqua?.modo!=='corsa'&&Math.hypot(ball.tx-ball.x,ball.tz-ball.z)<Math.hypot(ball.vx,ball.vz)*(giroInVolo(p)?GIRO_RICEZIONE.prima:0.3);
   // inversione: per tornare indietro non si fa una curva a U distesi, ci si alza, si gira sul posto e si riparte
   const cosGiro=swimming?(p.fx*dx+p.fz*dz)/mag:1;
   if(swimming&&!p.isGK&&!lunging&&!dorso){ if(cosGiro<-0.25){ if(!p.perno) p.pernoDa={t:game.time,x:p.fx,z:p.fz}; p.perno=true; } else if(cosGiro>0.45) p.perno=false; } else p.perno=false;
@@ -99,6 +102,8 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(p.girata?.mezza){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
   else if(dorso) [tfx,tfz]=fronteSulDorso(p);
   else if(passaFronte) [tfx,tfz]=frontePassaggio(p);      // v1.89: chi passa guarda sempre il compagno
+  // v2.03: nel giro con la palla il corpo lo gira il disegno (grafica/giro-vista.js); il fronte del gioco resta quello di prima anche se si sposta verso la palla
+  else if(giroInVolo(p)||giroDopo(p)){ tfx=p.fx; tfz=p.fz; }
   else if(riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
@@ -126,7 +131,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // richiede la remata in verticale, non il crawl contro la direzione di marcia.
   const fronteRichiesto=Math.hypot(tfx,tfz)||1;
   const nuotoCoerente=!moving||(tfx*dx+tfz*dz)/(fronteRichiesto*mag)>0.5;
-  const vuoleNuoto=swimming && !gesto && !riceve && !p.perno&&!giroTarget&&nuotoCoerente;
+  const vuoleNuoto=swimming && !gesto && !riceve && !p.perno&&!giroTarget&&nuotoCoerente&&!giroDopo(p);      // v2.03: presa la palla finisce il giro, poi riparte
   const obliquo=difendeCentro&&!gesto&&!riceve?0.48:0;
   const assetto=obliquo|| (vuoleNuoto?1:0),deltaAssetto=assetto-(p.oriz||0);
   p.oriz=clamp((p.oriz||0)+clamp(deltaAssetto,-dt/ALZATA,dt/(ALZATA+0.1)),0,1);

@@ -15,12 +15,12 @@ export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.
 // parte è girata la figura (i movimenti del video la girano e contro-girano le ossa: il corpo resta dov'è, la figura no)
 const GRUPPI={ braccia:[['bracD',false],['avamD',false],['bracS',false],['avamS',false]], gambe:[['cosciaD',true],['gambaD',false],['cosciaS',true],['gambaS',false]] };
 const PIEDI=['piedeD','piedeS'];
-const qd=new THREE.Quaternion(),qp=new THREE.Quaternion(),voluto=new THREE.Quaternion(),r=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3(),punto=new THREE.Vector3();
+const qd=new THREE.Quaternion(),qp=new THREE.Quaternion(),voluto=new THREE.Quaternion(),r=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3(),punto=new THREE.Vector3(),anca=new THREE.Vector3(),asse=new THREE.Vector3();
 // rotazione → vettore (asse per angolo, la strada più corta) e ritorno
 const vettore=(q,v)=>{if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const l=Math.hypot(q.x,q.y,q.z);if(l<1e-9)return v.set(0,0,0);const a=2*Math.atan2(l,q.w)/l;return v.set(q.x*a,q.y*a,q.z*a);};
 const rotazione=(v,q)=>{const a=v.length();if(a<1e-9)return q.set(0,0,0,1);const s=Math.sin(a/2)/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2));};
 const Q=ossa=>ossa.map(()=>new THREE.Quaternion()),V=ossa=>ossa.map(()=>new THREE.Vector3());
-const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),esatto:Q(ossa),liscio:Q(ossa),scarto:ossa.map(()=>0)});
+const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),scarto:ossa.map(()=>0)});
 // R: figura del giocatore; quale: 'braccia' o 'gambe'; libero: l'arto può restare un attimo indietro; ora: tempo del disegno; daCapo: la scena è cambiata di
 // colpo (cambio di inquadratura, giocatore spostato): l'arto riparte dalla posa chiesta, come quando manca un fotogramma
 export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
@@ -33,7 +33,6 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
   const piedi=gambe&&continua?PIEDI.map(n=>O[n].getWorldPosition(punto).y):null;
   ossa.forEach(([nome,vasca],i)=>{
     const osso=O[nome],q=S.q[i],v=S.v[i],t=S.t[i],p=S.p[i];S.scarto[i]=0;
-    S.esatto[i].copy(osso.quaternion);
     if(vasca)osso.getWorldQuaternion(voluto);else voluto.copy(osso.quaternion);
     if(!continua){q.copy(voluto);t.copy(voluto);v.set(0,0,0);p.set(0,0,0);return;}
     // di quanto è girata la posa chiesta in questo fotogramma, e a che velocità. Fra questa velocità e quella del fotogramma prima vale la più piccola: se la
@@ -57,9 +56,15 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     if(S.scarto[l*2]+S.scarto[l*2+1]<1e-4)continue;
     const coscia=O[ossa[l*2][0]],gamba=O[ossa[l*2+1][0]],piede=O[PIEDI[l]],limite=Math.max(piedi[l],ARTI_LISCI.fondo)+1e-4;
     coscia.updateWorldMatrix(false,true);if(piede.getWorldPosition(punto).y<=limite)continue;
-    S.liscio[l*2].copy(coscia.quaternion);S.liscio[l*2+1].copy(gamba.quaternion);
-    const metti=c=>{coscia.quaternion.copy(S.liscio[l*2]).slerp(S.esatto[l*2],c);gamba.quaternion.copy(S.liscio[l*2+1]).slerp(S.esatto[l*2+1],c);coscia.updateWorldMatrix(false,true);return piede.getWorldPosition(punto).y;};
-    let giu=0,su=1;for(let n=0;n<6;n++){const c=(giu+su)/2;if(metti(c)>limite)giu=c;else su=c;}
-    metti(su);coscia.getWorldQuaternion(S.q[l*2]);S.q[l*2+1].copy(gamba.quaternion);
+    // v2.03: la gamba intera gira attorno all'anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov'è. Prima andava verso la
+    // posa chiesta fino al punto in cui il piede tornava sotto: se era rimasta indietro di lato (il corpo che gira) e la posa chiesta era già al limite, quel
+    // punto era la posa chiesta intera, e la gamba ci saltava in un fotogramma (0,4 m nel giro con la palla)
+    coscia.getWorldPosition(anca);d.subVectors(punto,anca);
+    const lunga=d.length(),piano=Math.hypot(d.x,d.z);if(piano<1e-4)continue;      // gamba in verticale: più giù di così non va
+    const su=Math.atan2(d.y,piano),vuole=Math.asin(Math.max(-1,Math.min(1,(limite-anca.y)/lunga)));if(vuole>=su)continue;
+    qd.setFromAxisAngle(asse.set(-d.z/piano,0,d.x/piano),vuole-su);      // asse orizzontale, di traverso alla gamba
+    coscia.getWorldQuaternion(voluto);coscia.parent.getWorldQuaternion(qp).invert();
+    coscia.quaternion.copy(qp.multiply(qd.multiply(voluto))).normalize();coscia.updateWorldMatrix(false,true);
+    coscia.getWorldQuaternion(S.q[l*2]);S.q[l*2+1].copy(gamba.quaternion);
   }
 }
