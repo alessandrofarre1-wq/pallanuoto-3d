@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { passoGesto } from '../ritmo.js';
 import { FINTA_DIETRO } from '../taratura.js';
+import { fintaSenzaMotivo } from '../finta-motivo.js';
 import { aperturaUscitaPortiere, bracciaAbboccate } from '../parata-portiere.js';
 import { orientaManiPortiere } from './portiere-vista.js';
 import { esultaParata } from './esultanza-portiere.js';
@@ -777,7 +778,9 @@ function azioneVideo(p,T,J,atto,altro,dt){
   const eretto=gioca&&!tieneLui&&!pesoSulDorso(p)&&!T.preparaAlVolo, pronto=eretto&&!indietro, marca=eretto&&!attacco&&(!indietro||va<MARCA_VIDEO.arretra)?marcaVideo(p,T,J,atto,altro,fermo):null;
   const avanti=p.vx*p.fx+p.vz*p.fz;      // v1.92: va dove guarda, non di lato né indietro
   const restoGiro=arriva?restoGiroAllArrivo(p,manca):null;      // v2.03: chi fa il giro con la palla la prende davanti a sé; la presa si gira solo di quello che il giro non fa in tempo a fare
-  return {tiene:libero&&tieneLui&&!!T.ballHand,avanza:avanti>.7*va?avanti:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
+  // v2.07: la palla va e viene, avanzando, solo dove una finta avrebbe un motivo (finta-motivo.js): entro la distanza di tiro, verso la porta, a braccio libero
+  const tiene=libero&&tieneLui&&!!T.ballHand;
+  return {tiene,avanza:avanti>.7*va?avanti:0,pompa:tiene&&fintaSenzaMotivo(p)===null?1:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
     prende:arriva?{manca,verso:restoGiro??versoLocale(p,ball.x,ball.z),quota:quota/VIS,frontale:restoGiro!==null}:null,
     raccoglie:bassa||libero&&raccolta?{manca:bassa?Math.max(.001,manca):0,verso:raccolta&&rp?versoLocale(p,rp.x,rp.z):versoLocale(p,ball.x+ball.vx*manca,ball.z+ball.vz*manca)}:null,
     palla:arriva||bassa?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
@@ -1006,7 +1009,11 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     }
     const via=gestoVista.riparte;
     if(via&&!via.mano){ const Q=RIPARTE_ACQUA, suo=hold&&T.ballHand&&ball.raccordoPresa?.t===via.t&&!p.act&&!p.charging&&!(T.pallaInAcqua>0);
-      if(suo&&!via.parte&&e>Q.da&&game.time-via.t<Q.entro){ const x=via.Pl[0]-V.head[0], z=via.Pl[2]-V.head[2]; Object.assign(via,{parte:true,w:T.pescaPalla||0,r:Math.hypot(x,z),a:Math.atan2(z,x)}); p.pesca=null; }
+      if(suo&&!via.parte&&e>Q.da&&game.time-via.t<Q.entro){
+        // v2.07: il giro attorno alla testa parte da dove la palla è disegnata adesso, non dal punto della presa: con i movimenti dei video la mano l'ha già
+        // alzata, e tornava al punto della presa in tre fotogrammi (fino a 36 cm in uno)
+        const b=p.ballVistaW; if(b){ const [c,sn]=fronteVista(p), dx=b[0]-p.x, dz=b[2]-p.z; via.Pl=[(dx*c-dz*sn)/VIS,b[1]/VIS,(dx*sn+dz*c)/VIS]; }
+        const x=via.Pl[0]-V.head[0], z=via.Pl[2]-V.head[2]; Object.assign(via,{parte:true,w:T.pescaPalla||0,r:Math.hypot(x,z),a:Math.atan2(z,x)}); p.pesca=null; }
       via.w=clamp(via.w+(suo&&via.parte&&e>Q.da/2&&e<.98?dt/.05:-dt/Q.sfuma),0,1);
       if(!hold||p.act||p.charging||!via.parte&&game.time-via.t>=Q.entro||via.parte&&!via.w) gestoVista.riparte=null;
       else if(via.parte){ via.q=Math.min(1,via.q+dt/Q.porta);

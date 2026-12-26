@@ -579,8 +579,29 @@ export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
 // nella carica (7% con le finte separate). Quote circa ×1,4 (prima dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di
 // bomba 0,35, di spalla 0,25), «liberato» 0,5 → 0,8 e nuovo motivo «occasione palese» 0,6 (libero davanti al portiere tra 5 e 6,5 m:
 // la finta fa saltare il portiere). Restano fuori l'occasione chiara dopo il passaggio (si tira subito, v0.81) e la controfuga.
+// LA FINTA HA UN MOTIVO (v2.07, Ale dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»; «un giocatore finta
+// portando la palla davanti alla testa ma non ha alcun senso»). La finta è la minaccia di un tiro: il computer la fa solo se il tiro è
+// credibile e c'è qualcuno da spostare. Vale per ogni finta del computer (nella carica, separata, prima dello scarico, da libero, 1 contro
+// 0: finta-motivo.js); chi è comandato da Ale finta quando vuole.
+//  - lontano: oltre questa distanza dalla porta (m) non si finta. 8 m = il posto più lontano dell'attacco schierato (il 3 a 7 m) più un
+//    metro. Nella misura di prima (4 partite ITA-HUN, 364 tiri) da oltre 8 m partiva il 6% dei tiri del computer (21) e nessuna delle 12
+//    finte da oltre 9 m era seguita da un tiro. Prima: 9 m nella carica, 9,5 m prima dello scarico.
+//  - spazio: il braccio è libero se nessun avversario di movimento è più vicino di così (m). 1,5 m = la distanza entro cui il difensore che
+//    non abbocca prova a rubare la palla (regole.js doFake): un braccio più lo slancio. Prima dello scarico bastavano 1,1 m: in 4 partite
+//    62 finte con un difensore fra 1,0 e 1,5 m, seguite da 14 palle perse o fischi e da un solo tiro. Più vicino la palla si protegge o
+//    si passa. Vale anche per chi è sotto contrasto.
+//  - giro: il corpo è verso la porta entro questo angolo (rad, 69°), come già nella finta nella carica.
+//  - angolo: la finta che non viene da una scelta di tiro (prima dello scarico) vuole anche la porta in vista: distanza in lunghezza
+//    divisa per la distanza dalla porta almeno questo (0,5 = 60° dall'asse, come il tiro di fine azione). L'ala sui 2 metri che deve
+//    solo passare non minaccia nessuno.
+//  - muroAvanti, muroLato: chi si sposta con la finta è un difensore davanti entro questi metri in avanti e di lato (distanza da muro,
+//    gli stessi della serie di finte nella carica) oppure il portiere.
+//  - palo, corridoio: il portiere si sposta se è libera una linea verso il centro della porta o verso un punto a «palo» m dal centro
+//    (mezzo metro dentro il palo, porta di 3 m), larga «corridoio» m per parte (come nell'alza e tira).
+// Stime dal gioco, non misure di partite vere.
+export const FINTA_MOTIVO=Object.freeze({ lontano:8, spazio:1.5, giro:1.2, angolo:0.5, muroAvanti:3.2, muroLato:1.1, palo:1, corridoio:0.55 });
 export const FINTA_CARICA=Object.freeze({ motivi:Object.freeze({ pazienza:1, libero:1, superiorita:1, 'nessuno davanti':1, 'fine azione':1, liberato:0.8, 'occasione palese':0.6 }),
-  lontano:9, spazio:1.5, tempo:3, tempoSerie:5, muroAvanti:3.2, muroLato:1.1, giro:1.2, ritorno:0.5, tiro:0.1,
+  lontano:FINTA_MOTIVO.lontano, spazio:FINTA_MOTIVO.spazio, tempo:3, tempoSerie:5, muroAvanti:FINTA_MOTIVO.muroAvanti, muroLato:FINTA_MOTIVO.muroLato, giro:FINTA_MOTIVO.giro, ritorno:0.5, tiro:0.1,
   quota:Object.freeze({ dietro:0.95, mista:0.7, raffica:0.7, larga:0.7, polsoTeso:0.55, polso:0.55, mezza:0.75, bomba:0.5, spalla:0.35 }) });
 // FINTA CON LA PALLA DIETRO LA TESTA (v1.11, Ale: «chi utilizza dei movimenti portando la palla dietro la testa e poi avanti (quasi
 // bloccando la palla prima del tiro per far "saltare il portiere")»; stile «dietro» in finte.js): il braccio va avanti come nel tiro e
@@ -600,6 +621,9 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // FINTA PRIMA DELLO SCARICO (v0.55, aiCarrier): chi sta per passare vicino alla porta (entro 9,5 m, con almeno 1,1 m di spazio) prima
 // finta «FINTA_SCARICO» volte su uno. v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi
 // si passa la palla anziché tirare»): 0,3 → 0,15, e mai durante un tiro libero (il gesto va fatto senza fermarsi).
+// v2.07 (FINTA_MOTIVO): la quota resta 0,15, ma solo dove il tiro è una minaccia vera (entro 8 m, corpo verso la porta, nessuno entro
+// 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
+// 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;
 export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED });
 
