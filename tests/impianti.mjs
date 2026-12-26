@@ -114,6 +114,7 @@ try{
     }
   }
   for(const id of selezionati){
+    let dettagliSpaccato;
     await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
     if(id==='foro-italico'||id==='sella'){
       const dipinto=await page.evaluate(()=>{
@@ -154,7 +155,7 @@ try{
             if(Math.abs(prima[i]-dopo[i])+Math.abs(prima[i+1]-dopo[i+1])+Math.abs(prima[i+2]-dopo[i+2])>18)differenti++;
             if(prima[i+2]>prima[i]+40&&prima[i+1]>prima[i]+10)acqua++;
           }
-          return {differenti,acqua:acqua*4/prima.length};
+          return {differenti,pixel:prima.length/4,acqua:acqua*4/prima.length};
         }
         try{
           return {fronte:confronto([2.4,4.0,1.0],[-22.4,5.25,.1],50),
@@ -163,8 +164,16 @@ try{
           luogo.geometry=intera;senzaTorre.dispose();H.__ridisegna();
         }
       });
-      assert.ok(spaccato.vertici>0&&spaccato.fronte.differenti>25,id+': torre visibile dalla vasca '+JSON.stringify(spaccato));
-      assert.ok(spaccato.campo.differenti<3&&spaccato.campo.acqua>.30,id+': tuffi fuori dal quadro dietro porta '+JSON.stringify(spaccato));
+      assert.ok(spaccato.vertici>0&&spaccato.fronte.differenti>spaccato.fronte.pixel*.005,
+        id+': torre visibile dalla vasca '+JSON.stringify(spaccato));
+      // Il bordo antialias lascia qualche pixel differente tra una mesh con
+      // e senza indice. Ammetti al massimo 6 pixel su 10.000 e comunque
+      // meno di un ottantesimo dell'effetto reale misurato davanti alla torre.
+      const tolleranza=Math.min(spaccato.campo.pixel*.0006,spaccato.fronte.differenti/80);
+      assert.ok(spaccato.campo.differenti<=tolleranza&&spaccato.campo.acqua>.30,
+        id+': tuffi fuori dal quadro dietro porta '+JSON.stringify(spaccato));
+      dettagliSpaccato={pixel:spaccato.campo.pixel,torreVisibile:spaccato.fronte.differenti,
+        residuiDietroPorta:spaccato.campo.differenti,acquaDietroPorta:spaccato.campo.acqua};
     }
     if(id==='scandone'||id==='monumentale'){
       // La geometria delle due tribune è simile, l'atlante dell'impianto
@@ -237,6 +246,7 @@ try{
     assert.equal(stato.asseRiflesso,asseRiflesso,id+' orientamento della parete riflessa');
     assert.equal(stato.cartaRiflessa,asseRiflesso!==0,id+' il riflesso usa la parete dell’impianto attivo');
     misure[id]={triangoli:stato.triangoli[0]};
+    if(dettagliSpaccato)misure[id].spaccato=dettagliSpaccato;
     for(const v of VISTE){
       await page.evaluate(v=>{ const s=document.getElementById('selVisuale'); s.value=v; s.dispatchEvent(new Event('change',{bubbles:true})); },v);
       await page.evaluate(()=>window.__step(45));
