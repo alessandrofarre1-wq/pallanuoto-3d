@@ -340,6 +340,10 @@ body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var
    appoggi, tira o para con il suo movimento (gesto-rigore.js): anello di carica attorno al dito e scia del lancio */
 body.rigore-arcade :is(#joy,.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
 body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
+#guidaRigore:not([hidden]){position:fixed;left:calc(var(--sl) + 15px);bottom:calc(var(--sb) + 16px);z-index:6;pointer-events:none;max-width:min(310px,64vw);padding:8px 13px;border-left:3px solid #ffc95e;border-radius:4px 11px 11px 4px;background:#08263be8;color:#fff;line-height:1.28}
+#guidaRigore b,#guidaRigore span{display:block}
+#guidaRigore b{color:#ffd47b;font-size:10px;letter-spacing:.11em}
+#guidaRigore span{margin-top:2px;font-size:clamp(12px,1.5vw,15px)}
 #gestoRigore{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #gestoRigore.via{transition:opacity .35s}
 #gestoRigore .gr-scia{stroke:#fff;stroke-opacity:.75;stroke-width:5}
@@ -477,9 +481,9 @@ body.touch #fps b{font-size:12px}
 /* in orizzontale (schermo basso) le sezioni stanno in colonna a sinistra delle bandiere: stessa altezza di prima, Continua resta nello schermo */
 @media (orientation:landscape) and (max-height:520px){
   .duello,.scelta-sq{max-width:760px}
-  .scelta-sq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-top:8px}
-  .scelta-sq .sezioni-sq{flex-direction:column}
-  .scelta-sq .sezioni-sq button{min-height:0;font-size:var(--t-nota)!important;padding:0 12px;text-align:left}
+  .scelta-sq{display:grid;grid-template-columns:clamp(146px,23vw,192px) minmax(0,1fr);gap:6px;margin-top:8px}
+  .scelta-sq .sezioni-sq{display:grid;grid-template-columns:1fr 1fr}
+  .scelta-sq .sezioni-sq button{min-height:44px;font-size:var(--t-nota)!important;padding:2px 4px;line-height:1.15;white-space:normal}
   .scelta-sq .elenco-sq{margin:0}
 }
 /* v1.52: l'elenco scorre di lato ma lascia scorrere anche la pagina in verticale (prima pan-x soltanto: dal dito sulle bandiere la
@@ -544,6 +548,7 @@ body.touch #fps b{font-size:12px}
 .info ul{list-style:none;border-radius:6px;background:rgba(15,36,49,.9);border:1px solid var(--m-linea);overflow:hidden;margin-bottom:14px}
 .info li{padding:10px 14px;font-size:var(--t-testo);line-height:1.4;color:rgba(235,245,255,.88)}
 .info li+li{border-top:1px solid rgba(150,205,255,.15)}
+.info .credito-foto{display:inline-flex;align-items:center;min-height:44px;color:var(--m-ciano);font-size:var(--t-testo)}
 .info li b{color:#fff}
 /* Installazione nelle Informazioni; nessun controllo aggiuntivo sul campo. */
 .pwa-installazione{padding:14px;border:1px solid var(--m-linea);border-radius:6px;background:rgba(15,36,49,.9);margin-bottom:18px}
@@ -995,7 +1000,7 @@ body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;b
   /* v1.53: dalla schermata Home si vedono solo 100dvh (schermo meno 59 px): lo spazio sopra il titolo si misura su quello e non
      sull'altezza grande di Safari; con tre o quattro tornei salvati la home si stringe ancora un po' e resta nello schermo */
   html.ios-installata #vHome .h-azioni{padding-top:clamp(110px,22dvh,230px)}
-  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .h-azioni{padding-top:clamp(96px,20dvh,210px);gap:8px}
+  html.ios-installata #vHome:is([data-salvati="3"],[data-salvati="4"]) .h-azioni{padding-top:clamp(96px,20dvh,210px);gap:6px}
   #vHome::after{height:63%;background:linear-gradient(180deg,transparent,#07131dbf 20%,#07131d 70%);z-index:2}
   .nazionali-torneo{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .nazionale-card{min-height:66px!important}.nazionale-card b{font-size:var(--t-testo)}.nazionale-card .band{width:30px;height:30px}
@@ -1381,3 +1386,10 @@ body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta],[data-sfida=vo
 .carriera-calendario{margin-top:8px}
 .carriera-sfida{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:600px){.carriera-mercato{grid-template-columns:1fr}.carriera-classifica td:nth-child(4),.carriera-classifica th:nth-child(4),.carriera-classifica td:nth-child(5),.carriera-classifica th:nth-child(5){display:none}}
+
+#storiaLeggenda{width:100%;max-width:640px;margin:6px auto}
+#storiaLeggenda summary{cursor:pointer;font-size:var(--t-testo);font-weight:700}
+.storia-club{font-size:var(--t-testo);line-height:1.45}
+.storia-club p{margin:6px 0}
+.elenco-sq .es-storica{width:128px;padding-inline:5px;align-self:center;justify-content:center;min-height:84px}
+.es-storica span{font-size:var(--t-nota);line-height:1.15}

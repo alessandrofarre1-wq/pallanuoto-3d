@@ -314,12 +314,16 @@ function passo(dt){
   for(const t of teams) aggiornaSchemi(t);
   for(const t of teams) aggiornaDifesa(t,dt);
   aggiornaPanchina(dt);      // stamina delle riserve e cambi volanti (panchina.js)
-  updateCtrl();
+  // Un tuffo sul rigore è comandato da chi gioca. Durante il volo anche
+  // il busto deve seguire la scelta, come già fanno le braccia.
+  const duello=game.arcade, portiereInVolo=duello?.fase==='volo'&&duello.ruolo==='parata'?duello.gk:null;
+  if(!portiereInVolo)updateCtrl();
   for(const p of allPlayers){
     if(p.excluded) continue;
     if(game.sfida?.fermi?.has(p)&&p!==ctrl){ movePlayer(p,0,0,false,dt); continue; }      // v1.71: «Finta e tiro», uno contro il portiere
     p.tackleCD-=dt;
     if(attraversaVarco(p,dt))continue;
+    if(p===portiereInVolo){muoviVerso(p,aiTarget(p),dt);continue;}
     if(p===ctrl){
       humanControl(p,dt);
       if(game.state!=='play') return;

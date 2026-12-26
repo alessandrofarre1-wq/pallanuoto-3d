@@ -384,6 +384,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     pezzo(new THREE.PlaneGeometry(PX*2+14.6,0.3),'cemento',0,0.15,s*(PZ+7.3));
     pezzo(new THREE.PlaneGeometry(PZ*2+14.6,0.3),'cemento',s*(PX+7.3),0.15,0,0,Math.PI/2);
   }
+  const verticiBordo=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Pedata e alzata sono geometria vera; le corsie d'accesso lasciano vuoti nel pubblico.
   const file=8, larghezza=44, fronte=-PZ-5.4, passo=0.82, salita=0.52;
   for(let r=0;r<file;r++){
@@ -407,6 +408,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   for(const x of [-7.5,7.5]) pezzo(new THREE.PlaneGeometry(1.25,0.35),'accesso',x,4.83,fronte-file*passo+0.09);
   scatola(larghezza,0.7,0.16,'parapetto',0,4.82,fronte-file*passo);
   scatola(larghezza,0.09,0.25,'cimasa',0,5.22,fronte-file*passo);
+  const inizioPensilina=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Una pensilina arretrata dà scala all'impianto e un profilo riconoscibile
   // alla tribuna. Non copre la vasca né si mette davanti alla regia di gioco.
   {
@@ -430,6 +432,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     // Fascia del bordo coperto, inclinata come la struttura sopra il pubblico.
     pezzo(new THREE.PlaneGeometry(44.8,.32),'parapetto',0,6.52,davanti+.025);
   }
+  const finePensilina=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Due corrimani continui e montanti negli accessi: i gradini hanno una
   // funzione leggibile e il pubblico non diventa una parete piatta.
   for(const x of [-8.23,8.23]){
@@ -447,11 +450,13 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     pezzo(lato,'cemento',x,0,fronte);
   }
   pezzo(new THREE.PlaneGeometry(larghezza,file*salita),'cemento',0,0.3+file*salita/2,fronte-file*passo);
+  const fineTribunaNord=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Cartelloni in una struttura con copertina, piedini e retro; nessun testo
   // sospeso nell'aria. I pannelli di testata stanno fuori dalla vasca.
   pezzo(new THREE.PlaneGeometry(32,0.96),'cartelloni',0,0.91,-PZ-2.8);
   scatola(32,.06,.16,'acciaio',0,1.42,-PZ-2.84);
   for(const x of [-15,-7.5,0,7.5,15]) scatola(.11,.20,.48,'scuro',x,.4,-PZ-2.98);
+  const inizioTestate=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   for(const s of [-1,1]){
     pezzo(new THREE.PlaneGeometry(14.4,.9),'cartelloni',s*(PX+1.35),.87,-1.2,0,-s*Math.PI/2);
     scatola(.15,.05,14.4,'acciaio',s*(PX+1.36),1.35,-1.2);
@@ -487,6 +492,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       pezzo(lato,'cemento',s*fronteX,base,z);
     }
   }
+  const fineTestate=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Due panchine e tavolo degli ufficiali, fuori dal corridoio lungo la vasca.
   for(const s of [-1,1]){
     const x=s*PANCA.centroX, z=-PZ-PANCA.zDalBordo;
@@ -523,9 +529,11 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     if(!pubblicoPacchetto)ufficiale(s*5.6,-PZ-1.05);
     // Proiettori sulle spalle delle tribune, con pannelli chiari nell'atlante:
     // silhouette sportiva senza aggiungere luci o passaggi di render.
+    const inizioProiettore=pezzi.length;
     scatola(.12,5.9,.12,'acciaio',s*21.8,3.25,fronte-1.1);
     scatola(1.5,.67,.18,'scuro',s*21.8,6.28,fronte-1.1);
     for(const dx of [-.5,0,.5]) pezzo(new THREE.PlaneGeometry(.40,.48),'cimasa',s*21.8+dx,6.28,fronte-.99,.25);
+    for(const g of pezzi.slice(inizioProiettore)) g.userData.proiettore=true;
   }
   // Ingresso gara, fascia antiscivolo e targhe di profondità scandiscono il
   // ponte lungo la camera, mantenendo libero il corridoio a bordo vasca.
@@ -586,9 +594,41 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   m.forceSinglePass=true;
   // v1.47: i seggiolini prendono i colori dell'impianto (tre tinte per settore, come le poltrone di sempre) e i cartelloni la sua
   // tavolozza. Si ricolorano solo i vertici delle scocche e la striscia dei cartelloni: stessa mesh, nessuna chiamata in più.
-  const scocche=[]; let inizio=0;
-  for(const g of pezzi){ const n=g.attributes.position.count; if(g.userData.scocca) scocche.push({inizio,n,...g.userData.scocca}); inizio+=n; }
+  const scocche=[], sedieEFariTribuna=[]; let inizio=0;
+  for(const g of pezzi){
+    const n=g.attributes.position.count;
+    if(g.userData.scocca) scocche.push({inizio,n,...g.userData.scocca});
+    if((g.userData.scocca&&inizio>=verticiBordo&&inizio<inizioPensilina)||g.userData.proiettore) sedieEFariTribuna.push({inizio,n});
+    inizio+=n;
+  }
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
+  arena.userData.primoVerticeTribune=verticiBordo;
+  const configurazioni=new Map();
+  arena.userData.mostraStruttura=(coperturaPropria,inMare,disposizione='normale')=>{
+    const g=arena.geometry;
+    // Un indice alternativo riusa tutti gli attributi, mantenendo la geometria
+    // originale non indicizzata per il mare e le altre cinque tipologie.
+    if(coperturaPropria&&!configurazioni.has(disposizione)){
+      const indici=[];
+      // Al Foro le scocche sul lato lungo lasciano posto ai gradoni in
+      // travertino; le sedie indipendenti in panchina restano disponibili.
+      const esclusiPietra=new Set();
+      if(disposizione==='foro-italico'||disposizione==='due-lati') for(const {inizio,n} of sedieEFariTribuna){
+        for(let i=inizio;i<inizio+n;i++) esclusiPietra.add(i);
+      }
+      for(let i=0;i<g.attributes.position.count;i++){
+        if(i>=inizioPensilina&&i<finePensilina) continue;
+        if(disposizione!=='normale'&&i>=inizioTestate&&i<fineTestate) continue;
+        if(disposizione==='due-lati'&&i>=verticiBordo&&i<fineTribunaNord) continue;
+        if(esclusiPietra.has(i)) continue;
+        indici.push(i);
+      }
+      configurazioni.set(disposizione,new THREE.Uint16BufferAttribute(indici,1));
+    }
+    g.setIndex(coperturaPropria?configurazioni.get(disposizione):null);
+    // In mare si conservano soltanto le tribune basse di testata sui pontili.
+    g.setDrawRange(inMare?fineTribunaNord-(finePensilina-inizioPensilina):0,Infinity);
+  };
   arena.userData.tingiSedute=tinte=>{
     const colori=tinte.map(c=>new THREE.Color(c)), attributo=arena.geometry.attributes.color, a=attributo.array;
     for(const {inizio,n,settore,ombra} of scocche){
@@ -603,7 +643,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   return arena;
 }
 
-let telaioPorta, retePorta, materialeTelaio, materialeRete;
+let telaioPorta, frontePorta, retePorta, materialeTelaio, materialeRete;
 function preparaPorta(){
   const pezzi=[];
   const aggiungi=(g,x,y,z,rx=0,ry=0,rz=0,c=0xffffff)=>pezzi.push(colora(trasforma(g,x,y,z,rx,ry,rz),c));
@@ -646,9 +686,15 @@ function preparaPorta(){
     for(const x of [0.04,0.77]) aggiungi(new THREE.BoxGeometry(0.04,0.065,0.105),x,GH-0.01,z,0,0,0,0xe1e8e7);
   }
   aggiungi(new THREE.BoxGeometry(0.08,0.08,GW*2+0.16),0,GH+0.04,0);
+  const verticiFronte=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   tubo([0.8,0.04,-GW-0.04],[0.8,0.04,GW+0.04]);
   tubo([0.8,GH-0.015,-GW-0.04],[0.8,GH-0.015,GW+0.04]);
   telaioPorta=unisci(pezzi);
+  // Solo per la camera alle spalle del portiere. Mantiene i pali e la
+  // traversa di gioco; i due tubi posteriori stanno davanti all'obiettivo.
+  frontePorta=new THREE.BufferGeometry();
+  for(const [nome,attributo] of Object.entries(telaioPorta.attributes))frontePorta.setAttribute(nome,attributo);
+  frontePorta.setDrawRange(0,verticiFronte);
   materialeTelaio=sottAcqua(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,shininess:65}));
   const texture=tela(256,256,x=>{
     // Fra due nodi il cordino flette di pochi millimetri, con la costa in luce.
@@ -688,6 +734,12 @@ function preparaPorta(){
   // lontana diventava un pannello pieno. La copertura conserva i fili vicini.
   materialeRete=sottAcqua(new THREE.MeshLambertMaterial({map:texture,color:0xeaf4ec,side:THREE.DoubleSide,alphaTest:0.35,alphaToCoverage:true}));
   materialeRete.forceSinglePass=true;
+}
+
+export function apriReteAllaCamera(porta,aperta){
+  const [telaio,rete]=porta.children;
+  telaio.geometry=aperta?frontePorta:telaioPorta;
+  rete.visible=!aperta;
 }
 
 export function creaPorta(scene,sign){

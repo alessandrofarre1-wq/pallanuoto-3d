@@ -11,7 +11,7 @@ import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
-import { alzaDito, annullaGesto, appoggiaDito, levettaDestra, leggiRigore, muoviDito } from './gesto-rigore.js';
+import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, levettaDestra, leggiRigore, muoviDito } from './gesto-rigore.js';
 import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
@@ -104,7 +104,7 @@ export function pollInput(){
     break;
   }
   n.x+=touch.x; n.z+=touch.z;
-  { const g=leggiRigore(performance.now()); if(g.tieni) n.shoot=true; n.gesto=g.punto; n.fermoRigore=g.fermo; }
+  { const g=leggiRigore(performance.now()); if(g.tieni) n.shoot=true; n.gesto=g.punto; n.fermoRigore=g.fermo; n.posturaRigore=g.postura; }
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
   if(touch.btn.gk) n.lob=true;      // v1.91: PORTIERE sta dove in attacco c'è PALOMB. ed è lo stesso comando (L, Y)
   if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
@@ -163,8 +163,8 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
     const prendi=(e,f)=>{ let preso=false; for(const t of e.changedTouches) if(f(t)) preso=true; if(preso){ e.preventDefault(); e.stopPropagation(); } };
     document.addEventListener('touchstart',e=>prendi(e,t=>suGioco(t)&&appoggiaDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
     document.addEventListener('touchmove',e=>prendi(e,t=>muoviDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
-    document.addEventListener('touchend',e=>prendi(e,t=>alzaDito(t.identifier,performance.now())),{capture:true,passive:false});
-    document.addEventListener('touchcancel',e=>prendi(e,t=>alzaDito(t.identifier,performance.now()+1e4)),{capture:true,passive:false}); }
+    document.addEventListener('touchend',e=>prendi(e,t=>alzaDito(t.identifier,performance.now(),t.clientX,t.clientY)),{capture:true,passive:false});
+    document.addEventListener('touchcancel',e=>prendi(e,t=>cancellaDito(t.identifier)),{capture:true,passive:false}); }
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
       if(jid!==null) break;

@@ -18,7 +18,7 @@ import { postoAttacco } from './entrate.js';
 import { etichettaChiamata, momentoGiusto, offertaChiamate } from './chiamate-attacco.js';
 import { prontezzaTiro } from './tiro-comando.js';
 import { palombellaDisponibile, sceltaTiroArea } from './controfuga.js';
-import { statoArcade } from './rigore-arcade.js';
+import { guidaRigore, statoArcade } from './rigore-arcade.js';
 import { comandoInUso, senzaTasti } from './comando-in-uso.js';
 import { statoSfida } from './sfide.js';
 import { momentoFianco } from './palla-a-fianco.js';
@@ -142,15 +142,22 @@ export function updateHUD(){
     const scelta=ctrl&&ball.holder===ctrl&&game.state==='play'?sceltaTiroArea(ctrl):null;
     const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:'tocco: polso';
     // Sul rigore PRONTO segnala il momento più preciso; l'angolo lo dà il gesto (gesto-rigore.js)
-    const AR=statoArcade(), arcade=AR?.fase==='mira', para=arcade&&AR.ruolo==='parata';
+    const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot')), para=arcade&&AR.ruolo==='parata';
     if(document.body.classList.contains('rigore-arcade')!==arcade) document.body.classList.toggle('rigore-arcade',arcade);
+    const guida=$('guidaRigore');
+    guida.hidden=!arcade||game.state!=='play'||AR.fase!=='mira'||!!AR.s.act||!!AR.tuffo;
+    if(!guida.hidden){
+      const capo=para?'IN PORTA · 5 M':'AL TIRO · 5 M', istruzione=guidaRigore(AR.ruolo);
+      if(guida.firstElementChild.textContent!==capo)guida.firstElementChild.textContent=capo;
+      if(guida.lastElementChild.textContent!==istruzione)guida.lastElementChild.textContent=istruzione;
+    }
     const nome=btn.querySelector('b'), titolo=para?'TUFFO':'TIRO'; if(nome&&nome.textContent!==titolo) nome.textContent=titolo;
     const dito=comandoInUso()==='dito';
-    const testo=para?(AR.tuffo?'tuffo!':dito?'lancia il dito':'freccia e tocca'):arcade?(AR.carica?(AR.pronto?'PRONTO':'carica'):dito?'tieni e lancia':'tieni premuto'):label;
+    const testo=para?(AR.tuffo?'tuffo!':dito?'scatta di lato':'freccia e tocca'):arcade?(AR.carica?(AR.pronto?'PRONTO':'carica'):dito?'palla → porta':'tieni premuto'):label;
     btn.classList.toggle('massimo',arcade?!!AR.pronto:max);
     const small=btn.querySelector('small'); if(small.textContent!==testo) small.textContent=testo;
     const stato=arcade?(AR.pronto?'PRONTO':AR.carica?'Il braccio si carica':''):carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
-    const aria=para?'Tuffo: guarda il braccio e lancia il dito verso l’angolo':arcade?'Rigore: tieni premuto e lancia il dito verso l’angolo quando leggi PRONTO':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
+    const aria=para?'Parata: scivola lungo la linea e tuffati verso il pallone':arcade?'Rigore: lancia il pallone nel punto della porta che scegli':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
     if(btn.getAttribute('aria-label')!==aria) btn.setAttribute('aria-label',aria);
     if($('tiroStato').textContent!==stato) $('tiroStato').textContent=stato;
   }

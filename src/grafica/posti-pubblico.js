@@ -34,3 +34,16 @@ export function postiTridimensionali(){
   for(const verso of [-1,1])for(const r of [0,2])fila(verso<0?3:4,r,-1.75,12.9,verso);
   return posti;
 }
+
+// Due lati lunghi a Napoli e a Torino. Rimangono 130 persone: gli stessi modelli,
+// abiti e reazioni cambiano posto senza caricare un'altra folla. I gruppi
+// hanno spaziature diverse sulle due tribune, separate dai vani delle scale.
+export function postiSuDueTribune(posti){
+  const nord=posti.filter(p=>p.ry===0);
+  return posti.map((p,i)=>{
+    const sud=i%2===1, fila=nord[(Math.floor(i/2)*37+(sud?11:0))%nord.length];
+    const r=Math.round((fila.y-.3)/.52)-1;
+    const dalCampo=17.9+r*.82+(p.seduto?.19+bacino[p.tipo]:.10);
+    return {x:fila.x,y:fila.y,z:sud?dalCampo:-dalCampo,ry:sud?Math.PI:0};
+  });
+}

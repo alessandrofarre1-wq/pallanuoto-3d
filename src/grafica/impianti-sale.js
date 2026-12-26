@@ -71,10 +71,21 @@ function orienta(g,verso=CENTRO,fuori=false){
 }
 function costruttore(celle){
   const {pezzi,pezzo}=preparaPezzi(celle), dipinti=[];
+  function arredo(costruisci,vicino,dipinto){
+    const elemento=costruttore(celle);
+    costruisci(elemento);
+    for(const g of elemento.parti()){
+      const tipi=g.getAttribute('aTipo');
+      tipi.array.fill(tipi.getX(0)===T.vicino?vicino:dipinto);
+      dipinti.push(g);
+    }
+  }
   return {
     // parte illuminata, ripetuta nella cella dell'atlante vicino ogni «passo» metri (le scatole chiuse restano con le facce fuori)
     muro(g,cella,colore,passoU=2,passoV=passoU,larg=1,alt=1){ return pezzo(orienta(g),cella,colore,{su:larg/passoU,sv:alt/passoV}); },
     dipinto(g,zona,colore=0xffffff,fuoriDa=null){ dipinti.push(parte(inZona(fuoriDa?orienta(g,fuoriDa,true):orienta(g),zona),T.lontano,colore)); return g; },
+    torreInTestata(costruisci){ arredo(costruisci,T.torreVicina,T.torreDipinta); },
+    condottoLaterale(costruisci){ arredo(costruisci,T.condottoVicino,T.condottoDipinto); },
     cielo(){ dipinti.push(parte(triangoloCielo(),T.cielo)); },
     parti(){ return [...pezzi.map(g=>parte(g,T.vicino)),...dipinti]; },
   };
@@ -385,3 +396,5 @@ export const SALE=Object.freeze({ palazzetto, arena:grandeArena, storica, stadio
 export function creaSala(scene,tipo,PX,PZ,tempo){
   return creaDintorniDa(scene,PX,PZ,tempo,SALE[tipo](PX,PZ));
 }
+
+export { quad, costruttore, pavimento, scatola, atlanteVicino, piastrelle, intonaco, lamiera, folla, finestre };

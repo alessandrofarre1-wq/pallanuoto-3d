@@ -93,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/prepara
+      - run: npm run leggende
       - run: npm run portiere-felino
       - run: npm run portiere-riflessi
       - run: npm run schemi-tappe
@@ -129,6 +130,7 @@ jobs:
       - run: npm run arbitro-eventi
       - run: npm run arbitro-dettaglio
       - run: npm run arena-materiali
+      - run: npm run foro-pavimento
       - run: npm run difesa-cambi
       - run: npm run rientro-posizioni -- --salva=tests/screenshot/rientro-v096.json
       - run: npm run posizioni
