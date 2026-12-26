@@ -2974,5 +2974,12 @@
     "registrazioniAvviate": 5,
     "errori": 0,
     "sorgentiAllaFine": 0
+  },
+  "provaDurataNativa": {
+    "metodo": "Decodifica delle letture di tiro e pericolo nel vero OfflineAudioContext di Chromium, mono a 24 kHz. Durata del buffer sul clock del dispositivo, comprendente il parlato effettivo dopo la gestione del padding MP3.",
+    "fileDecodificati": 1708,
+    "massimoMs": 1390,
+    "fileOltre1400ms": 0,
+    "scostamentoMassimoDalManifestMs": 0
   }
 }
