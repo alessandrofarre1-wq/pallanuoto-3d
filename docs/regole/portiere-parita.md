@@ -23,7 +23,7 @@ Se ha già accorciato l'angolo e vede che il pallone scenderà a portata, può p
 
 ### Rigori dai cinque metri (v2.02)
 
-La camera guarda la porta da dietro il tiratore in entrambi i ruoli. Il portiere controllato dal giocatore aspetta sulla linea a mani basse. Il suo cerchietto indica dove vuole tuffarsi. Può cambiare scelta fino al distacco del pallone. A quel punto parte il tentativo con i riflessi e la portata del portiere. Il tiratore del computer sceglie il proprio bersaglio prima di conoscere la decisione di chi para.
+La camera guarda la porta da dietro il tiratore in entrambi i ruoli. Il portiere controllato dal giocatore aspetta sulla linea a mani basse. Il suo cerchietto indica dove vuole tuffarsi. Può cambiare scelta fino al distacco del pallone. Al distacco parte la spinta. Il tempo passato sullo stesso settore permette al portiere di prepararsi sulla linea. Una correzione di lato o altezza all’ultimo istante richiede il suo tempo di reazione. Il tiratore del computer sceglie il proprio bersaglio prima di conoscere la decisione di chi para.
 
 Contro un tiratore umano, il portiere del computer coglie un indizio su lato e altezza dopo 0,24 s di carica. Può anticipare o reagire al volo. Un tuffo angolato si esegue a una mano. Per una presa a due mani occorrono un bersaglio raggiungibile da entrambe e il contatto effettivo con la palla. Una respinta può restare in gioco. [Prova di partita](../../tests/rigore-arcade-v118.mjs)
 

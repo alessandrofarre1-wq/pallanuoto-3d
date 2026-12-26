@@ -53,7 +53,7 @@ const MOMENTI={
   rigori:[
     ['tiri',{ touch:'Tocca la porta per mirare. Premi TIRO quando l’anello si stringe per essere preciso.', tastiera:'Mira con le frecce o clicca sulla porta. Premi Spazio o K quando l’anello si stringe.', pad:'Mira con la levetta sinistra. Premi X o quadrato quando l’anello si stringe.' }],
     ['tiri','Tieni premuto per dosare la forza, poi rilascia per tirare.'],
-    ['porta',{ touch:'Tocca il punto dove vuoi tuffarti. Puoi cambiare scelta finché parte il tiro.', tastiera:'Sposta il cerchietto con le frecce o clicca sulla porta. Il portiere si tuffa quando parte il tiro.', pad:'Sposta il cerchietto con la levetta sinistra. Il portiere si tuffa quando parte il tiro.' }]
+    ['porta',{ touch:'Tocca la porta dove vuoi tuffarti. Puoi cambiare angolo fino al tiro.', tastiera:'Sposta il cerchietto con le frecce o clicca sulla porta. Il portiere si tuffa quando parte il tiro.', pad:'Sposta il cerchietto con la levetta sinistra. Il portiere si tuffa quando parte il tiro.' }]
   ],
   squadra:[
     ['schemi',{ touch:'Toccane uno quando attacchi. Con il bordo oro è il momento giusto.', tastiera:'Chiamano i tre schemi in alto, nell’ordine. Con il bordo oro è il momento giusto.', pad:'Su, destra e giù chiamano i tre schemi in alto. Con il bordo oro è il momento giusto.' }],

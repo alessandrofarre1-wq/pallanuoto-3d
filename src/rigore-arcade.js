@@ -60,7 +60,7 @@ export function guidaRigore(ruolo){return GUIDA[ruolo][comandoInUso()]||GUIDA[ru
 function avvia(s){
   const gk=other(s.team).players[0], ruolo=s.team.human?'tiro':'parata';
   game.arcade={ s, gk, ruolo, fase:'mira', mira:{z:0,y:0.45}, tenuto:0, tuffoT:null, lancioT:null, ctrlPrima:ctrl,
-    tempoMira:0, precisioneFissata:null, vista:{ lato:0, alto:0, k:0 }, tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, dueMani:false };
+    tempoMira:0, settoreTuffo:null, attesaSulSettore:0, precisioneFissata:null, vista:{ lato:0, alto:0, k:0 }, tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, dueMani:false };
   gk.portiereManuale=true; maniBassePortiere(gk);
   setCtrl(ruolo==='tiro'?s:gk);
 }
@@ -105,7 +105,7 @@ export function rigoreArcade(s){
 function tuffa(A,m,consentiDueMani){
   const gk=A.gk; A.tuffoT=game.time; A.tuffoPunto={z:m.z,y:m.y};
   // il punto sta sul piano del portiere, poco davanti a lui (come la lettura del tiro)
-  A.dueMani=tuffaPortiere(gk,[gk.x-A.s.team.dir*0.35,m.y,m.z],{dueMani:consentiDueMani}).dueMani;
+  A.dueMani=tuffaPortiere(gk,[gk.x-A.s.team.dir*0.35,m.y,m.z],{dueMani:consentiDueMani, preparazione:A.ruolo==='parata'?A.attesaSulSettore:0}).dueMani;
 }
 function tira(A,s,m=A.mira){
   const umano=A.ruolo==='tiro';
@@ -133,6 +133,14 @@ function aggiornaMira(A,dt){
     A.mira.y-=(inp.schermoY||0)*RA.miraVerticale*dt;
   }
   nellaPorta(A.mira);
+  if(A.ruolo==='parata'){
+    // Un portiere che ha già scelto un angolo può preparare la spinta senza
+    // lasciare la linea. Cambiare lato o altezza richiede una nuova lettura.
+    const lato=Math.abs(A.mira.z)<.45?0:Math.sign(A.mira.z);
+    const settore=2*lato+(A.mira.y>.48?1:0);
+    A.attesaSulSettore=settore===A.settoreTuffo?A.attesaSulSettore+dt:0;
+    A.settoreTuffo=settore;
+  }
 }
 // Il braccio del tiratore del computer dice dove va: comincia RA.leggi secondi prima del tiro e segue il bersaglio fino al distacco.
 function mostraIntenzione(A,dt){
