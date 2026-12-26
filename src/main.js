@@ -1,4 +1,5 @@
 import * as replay from './replay.js';
+import { aggiornaScenaSonora, sospendiScenaSonora } from './audio.js';
 import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
 import { diagnosticaReplay } from './grafica/replay.js';
@@ -67,15 +68,21 @@ const verticale=()=>innerHeight>innerWidth, menuEl=document.getElementById('menu
 // risoluzione, piscina o misure dello schermo. Ridisegnarla a ogni fotogramma non si vedeva e sul telefono rubava tempo allo
 // scorrimento delle schermate.
 let firmaDietroMenu='';
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiScenaSonora();});
+window.addEventListener('pagehide',sospendiScenaSonora);
 function loop(now){
   const frameMs=now-last;
   const raw=Math.min(0.1,frameMs/1000); last=now;
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
   document.body.classList.toggle('gioco',inPartita);
-  if(verticale()&&inPartita){ replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
+  if(verticale()&&inPartita){ sospendiScenaSonora(); replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
-  const ritmo=replay.osservaReplay()?1:(window.__ritmo??SPEED);
+  const faseReplay=replay.osservaReplay()?.fase;
+  const inDiretta=inPartita&&!highlightsAttivi()&&faseReplay!=='replay'&&
+    (game.state==='play'||game.state==='countdown'||game.state==='stop');
+  aggiornaScenaSonora(game.state==='over'?'over':inDiretta&&game.state,impiantoAttuale(),ball,camera.matrixWorld.elements);
+  const ritmo=faseReplay?1:(window.__ritmo??SPEED);
   replay.avanzaTempoReplay(raw*ritmo);
   const saltati=replay.eseguiSaltoReplay(update);
   if(saltati){ input.resetInput(); cronaca.tick(saltati); }
@@ -117,7 +124,7 @@ window.__pallanuoto = { qualita:qualitaVisiva, imposta, impianti:{ imposta:impos
 kickoff(); game.state='menu';
 cronaca.ascoltatori.push(reazioneAllaParata);
 const telecronaca = installaTelecronaca({
-  readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN, halfLength: HL,
+  readState: () => ({ game, ball, teams, stat: statPartita, azione: azioneAperta()?.tipo, periodLength: PERIOD_LEN, halfLength: HL,
     replay: replay.osservaReplay(), generation: replay.generazioneReplay, highlight: osservaHighlights() }),
   subscribeAnnouncements(listener) {
     cronaca.ascoltatori.push(listener);

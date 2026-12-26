@@ -7,6 +7,7 @@
 // Regole di visibilità: zona protetta attorno alla palla, meno effetti secondari quando ci sono tanti giocatori vicini alla palla,
 // tetti a numero, dimensione, opacità e durata. Solo disegno: si usa rndGrafica, mai il caso del gioco.
 import * as THREE from 'three';
+import { bracciataInAcqua } from '../audio.js';
 import { ball, allPlayers } from '../stato.js';
 import { clamp, rndGrafica } from '../costanti.js';
 import { ball3d, scene, spawnFoam } from './scena.js';
@@ -116,6 +117,7 @@ export function aggiornaGocce(dt) {
 // ---------- eventi ----------
 // tipo, punto (x,y,z in metri), intensità 0..1, direzione del moto (dx,dz) facoltativa; radente = palla che sfiora l'acqua
 export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false) {
+  if(tipo==='bracciata')bracciataInAcqua(x,z,intensita);
   const k = clamp(intensita, 0, 1) * attenuazione(x, z, tipo);
   if (k < 0.03) return;
   switch (tipo) {

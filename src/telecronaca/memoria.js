@@ -21,6 +21,7 @@ function cooldownForFamily(config, family) {
 
 export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } = {}) {
   const limit = Number.isFinite(historyLimit) ? Math.max(1, Math.min(DEFAULT_HISTORY_LIMIT, Math.floor(historyLimit))) : DEFAULT_HISTORY_LIMIT;
+  let heardCounts;
   let history = [], initialSeed = seedNumber(seed), randomState = initialSeed;
 
   function random() {
@@ -33,19 +34,24 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
 
   function record(utterance, now) {
     if (!utterance || !Number.isFinite(now)) return false;
+    const first = utterance.parts?.[0] ?? utterance;
+    heardCounts = null;
     history.push(Object.freeze({
       id: utterance.id,
       eventId: utterance.eventId,
       eventType: utterance.eventType ?? utterance.sourceEvent?.type ?? utterance.event,
-      phraseId: utterance.phraseId,
-      text: utterance.text,
+      phraseId: first.phraseId,
+      text: first.text,
       priority: utterance.priority,
-      family: utterance.family,
-      speaker: utterance.speaker,
-      intensity: utterance.intensity,
-      topic: typeof utterance.topic === 'string' ? utterance.topic : null,
-      kind: utterance.kind,
-      subjectId: utterance.subjectId,
+      period: utterance.context?.period,
+      family: first.family,
+      speaker: first.speaker,
+      intensity: first.intensity,
+      topic: typeof first.topic === 'string' ? first.topic : null,
+      ...(utterance.parts ? { parts: Object.freeze([Object.freeze({ ...first, time: now })]) } : {}),
+      kind: first.kind,
+      ...(first.audioId ? { audioId: first.audioId, delivery: first.delivery } : {}),
+      subjectId: first.subjectId,
       chainId: utterance.chainId,
       time: now,
     }));
@@ -53,23 +59,61 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     return true;
   }
 
+  // L'output conferma l'attacco della seconda clip. Un fischio, una pausa o
+  // un gol nella cesura non consumano la variante in coda.
+  function recordPart(utterance, index, now) {
+    const last = history.at(-1), part = utterance.parts?.[index];
+    if (!part || !last?.parts || last.id !== utterance.id || last.parts.length !== index) return;
+    heardCounts = null;
+    const parts = Object.freeze([...last.parts, Object.freeze({ ...part, time: now })]);
+    history[history.length - 1] = Object.freeze({ ...last, parts, text: parts.map(item => item.text).join(' ') });
+  }
+
+  // L'indice conta l'MP3 effettivamente ascoltato, incluse due frasi
+  // editoriali diverse che puntano allo stesso testo della stessa voce.
+  const heardKey = (speaker, texts) => JSON.stringify([speaker, ...texts]);
+  function timesHeard(speaker, texts) {
+    if (!heardCounts) {
+      heardCounts = new Map();
+      const count = key => heardCounts.set(key, (heardCounts.get(key) ?? 0) + 1);
+      for (const call of history) {
+        const heard = call.parts ?? [call];
+        for (const part of heard) count(heardKey(call.speaker, [part.text]));
+        if (heard.length > 1) count(heardKey(call.speaker, heard.map(part => part.text)));
+      }
+    }
+    return heardCounts.get(heardKey(speaker, texts)) ?? 0;
+  }
+
   function canUse(phrase, now, config = {}) {
     if (!phrase || !Number.isFinite(now)) return { ok: false, reason: 'invalid-cooldown-query' };
     const phraseWait = Number.isFinite(phrase.cooldownMs) ? Math.max(0, phrase.cooldownMs)
       : Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
     const family = phrase.family || phrase.event;
-    const familyWait = cooldownForFamily(config, family);
-    const passWait = config.naturalEditorial && phrase.event === 'pass' && phrase.speaker === 'play_by_play'
+    const pass = config.naturalEditorial && phrase.event === 'pass' && phrase.speaker === 'play_by_play';
+    const familyWait = pass && Number.isFinite(config.passFamilyCooldownMs)
+      ? Math.min(cooldownForFamily(config, family), config.passFamilyCooldownMs) : cooldownForFamily(config, family);
+    const passWait = pass
       ? isMeaningfulPassPhrase(phrase) ? config.meaningfulPassCooldownMs ?? 3500 : config.passCooldownMs ?? 6500 : 0;
     for (let index = history.length - 1; index >= 0; index--) {
       const previous = history[index], elapsed = now - previous.time;
-      if (phrase.kind === 'player_name' && previous.kind === 'player_name'
-          && (config.naturalEditorial || previous.subjectId === phrase.subject?.id)
-          && elapsed < (config.nameCooldownMs ?? 12000)) return { ok: false, reason: 'name-cooldown' };
       if (previous.eventType === 'pass' && previous.speaker === 'play_by_play'
           && elapsed < passWait) return { ok: false, reason: 'pass-cadence' };
-      if (previous.phraseId === phrase.id && elapsed < phraseWait) return { ok: false, reason: 'phrase-cooldown' };
-      if (previous.family === family && elapsed < familyWait) return { ok: false, reason: 'family-cooldown' };
+      for (const part of previous.parts ?? [previous]) {
+        const sincePart = now - part.time;
+        // «Tira!» e l'esito appartengono alla stessa azione: dopo il gol il
+        // nome può risuonare in esultanza anche se era stato appena chiamato.
+        const primaDelGol = phrase.delivery === 'gol' && part.kind === 'player_name' && part.delivery !== 'gol';
+        const pericoloDopoAppoggio = phrase.delivery === 'pericolo' && previous.eventType === 'pass' && part.kind === 'player_name'
+          && (!part.delivery || part.delivery === 'ricezione');
+        const attesaNome = config.nameCooldownMs ?? 12000;
+        if (!primaDelGol && phrase.kind === 'player_name' && part.kind === 'player_name'
+            && (config.naturalEditorial || part.subjectId === phrase.subject?.id)
+            && sincePart < (pericoloDopoAppoggio ? Math.min(2700, attesaNome) : attesaNome)) return { ok: false, reason: 'name-cooldown' };
+        if ((part.phraseId === phrase.id || !primaDelGol && !pericoloDopoAppoggio && part.text === phrase.text && part.speaker === phrase.speaker)
+            && sincePart < phraseWait) return { ok: false, reason: 'phrase-cooldown' };
+        if (part.family === family && sincePart < familyWait) return { ok: false, reason: 'family-cooldown' };
+      }
     }
     return { ok: true, reason: null };
   }
@@ -84,8 +128,8 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
   function reset(nextSeed = initialSeed) {
     initialSeed = seedNumber(nextSeed);
     randomState = initialSeed;
-    history = [];
+    history = []; heardCounts = null;
   }
 
-  return Object.freeze({ record, canUse, getHistory: () => Object.freeze(history.slice()), getStats, reset, random });
+  return Object.freeze({ record, recordPart, canUse, timesHeard, getHistory: () => Object.freeze(history.slice()), getStats, reset, random });
 }

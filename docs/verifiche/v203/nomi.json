@@ -1,0 +1,2985 @@
+{
+  "metodo": "Rose complete usate dal gioco, con panchina e riserve. Per ogni identità e situazione sono state interrogate le reali guardie del selettore e verificati byte, SHA256 e durata dell'MP3. I numeri indicano posti nelle rose, perciò la stessa persona convocabile per club e nazionale è presente con due identità di partita. Alcuni club partecipano sia alla A1 sia alla Champions e sono contati una sola volta nel totale. Il gol chiama prima l'esito e poi il marcatore. Le chiamate effettive dipendono anche dallo spazio lasciato dalla voce precedente e dalla durata dell’azione. Le due colonne brevi contano le letture entro 1.400 ms che competono quando la regia predilige una chiamata pronta e breve. Tutte le letture più lunghe sono indicate per squadra.",
+  "file": {
+    "preesistenti": 477,
+    "aggiunti": 2943,
+    "totale": 3420,
+    "perLettura": {
+      "ricezione": 858,
+      "pericolo": 854,
+      "tiro": 854,
+      "gol": 854
+    },
+    "byte": 29048924
+  },
+  "globale": {
+    "squadre": 57,
+    "posti": 1059,
+    "senzaNome": 12,
+    "identitaNominate": 1047,
+    "idonee": {
+      "ricezione": 1047,
+      "pericolo": 1047,
+      "tiro": 1047,
+      "gol": 1047
+    },
+    "conTiroBreve": 1047,
+    "conPericoloBreve": 1047
+  },
+  "categorie": {
+    "nazionali": {
+      "squadre": 24,
+      "posti": 482,
+      "senzaNome": 0,
+      "identitaNominate": 482,
+      "idonee": {
+        "ricezione": 482,
+        "pericolo": 482,
+        "tiro": 482,
+        "gol": 482
+      },
+      "conTiroBreve": 482,
+      "conPericoloBreve": 482
+    },
+    "a1": {
+      "squadre": 14,
+      "posti": 237,
+      "senzaNome": 0,
+      "identitaNominate": 237,
+      "idonee": {
+        "ricezione": 237,
+        "pericolo": 237,
+        "tiro": 237,
+        "gol": 237
+      },
+      "conTiroBreve": 237,
+      "conPericoloBreve": 237
+    },
+    "champions": {
+      "squadre": 16,
+      "posti": 306,
+      "senzaNome": 12,
+      "identitaNominate": 294,
+      "idonee": {
+        "ricezione": 294,
+        "pericolo": 294,
+        "tiro": 294,
+        "gol": 294
+      },
+      "conTiroBreve": 294,
+      "conPericoloBreve": 294
+    },
+    "leggende": {
+      "squadre": 5,
+      "posti": 67,
+      "senzaNome": 0,
+      "identitaNominate": 67,
+      "idonee": {
+        "ricezione": 67,
+        "pericolo": 67,
+        "tiro": 67,
+        "gol": 67
+      },
+      "conTiroBreve": 67,
+      "conPericoloBreve": 67
+    }
+  },
+  "squadre": [
+    {
+      "codice": "ESP",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 24,
+      "senzaNome": 0,
+      "identitaNominate": 24,
+      "idonee": {
+        "ricezione": 24,
+        "pericolo": 24,
+        "tiro": 24,
+        "gol": 24
+      },
+      "conTiroBreve": 24,
+      "conPericoloBreve": 24,
+      "identita": [
+        "ESP:p_e59f08c78abd4a7b",
+        "ESP:p_87777865c790988e",
+        "ESP:p_12e6248c9051a9c5",
+        "ESP:p_b20c96ce3a568f96",
+        "ESP:p_775776bd5d8fde8a",
+        "ESP:p_56318a0bc3b20a7d",
+        "ESP:p_c31d5a8d106baa71",
+        "ESP:p_5d92ae0cf4340e4d",
+        "ESP:p_b9db9825f90c93e2",
+        "ESP:p_b1ebc5878a0753c6",
+        "ESP:p_da7a57a727a8a2a6",
+        "ESP:p_72c40a98157aa82d",
+        "ESP:p_ff99ac23b3a10a2b",
+        "ESP:p_bc32ad0c4d2ba4bd",
+        "ESP:p_83448979ddf02659",
+        "ESP:p_cc9d61fbf3373b0d",
+        "ESP:p_9d013b840fd07d1d",
+        "ESP:p_e09cc00c58422f86",
+        "ESP:p_db8be42a5c3a3e4a",
+        "ESP:p_2f74fd7503412d29",
+        "ESP:p_ee28723cbb40fffc",
+        "ESP:p_c4b7985bb0a34dbd",
+        "ESP:p_2060441098f12a4b",
+        "ESP:p_37f1551c23a32076"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "HUN",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 26,
+      "senzaNome": 0,
+      "identitaNominate": 26,
+      "idonee": {
+        "ricezione": 26,
+        "pericolo": 26,
+        "tiro": 26,
+        "gol": 26
+      },
+      "conTiroBreve": 26,
+      "conPericoloBreve": 26,
+      "identita": [
+        "HUN:p_556d816c7152b27a",
+        "HUN:p_c43d17308ec9eeac",
+        "HUN:p_03529c53b86d944b",
+        "HUN:p_332d9585a71119cd",
+        "HUN:p_4955d61c5b5148b0",
+        "HUN:p_9efc4284b6e6032e",
+        "HUN:p_e16a3d29cfdbd18f",
+        "HUN:p_53fc3cd4935ff8b9",
+        "HUN:p_1ba073e2345d6c81",
+        "HUN:p_ed86b62fe160b08d",
+        "HUN:p_8becf09b9d85192f",
+        "HUN:p_6dfdfd7aae3fed38",
+        "HUN:p_39283141f30c8d60",
+        "HUN:p_a525ff4f44e8bfdb",
+        "HUN:p_7ccf33569014803c",
+        "HUN:p_e5bb53040a036e81",
+        "HUN:p_fcbaa97a65a421c2",
+        "HUN:p_8583eaabbce6db2b",
+        "HUN:p_3df0727e303639ae",
+        "HUN:p_81bc538cb9a6222f",
+        "HUN:p_fed7e6ed1ca7e26b",
+        "HUN:p_1c48dcab7b49b51a",
+        "HUN:p_0b919e4a0cce8931",
+        "HUN:p_8bbe861f3228b1b2",
+        "HUN:p_3e259bcd5e9ecc0d",
+        "HUN:p_69b9cff518df0bf9"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "GRE",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "GRE:p_c6fadbd9695bb305",
+        "GRE:p_8f29a81a0e2b466f",
+        "GRE:p_6b267d9890d9aabb",
+        "GRE:p_dfe22f3626decfc7",
+        "GRE:p_5fed519ac41d4101",
+        "GRE:p_8dc281d2fb36208a",
+        "GRE:p_217acd669f4030a2",
+        "GRE:p_7f24aaad7b4ffe63",
+        "GRE:p_c53c8a0d35291453",
+        "GRE:p_1de63d7a9f44cede",
+        "GRE:p_ebc35c1c7a5b31e8",
+        "GRE:p_96aa375c388ea32d",
+        "GRE:p_018271557d6df5aa",
+        "GRE:p_763fefc8e062811e",
+        "GRE:p_80da13f83961d478",
+        "GRE:p_b3eb180824541179",
+        "GRE:p_436d565818f98371",
+        "GRE:p_aee704704476cc5d",
+        "GRE:p_539f0c2303ad0e8c",
+        "GRE:p_fded1e4214bc960f"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SRB",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 27,
+      "senzaNome": 0,
+      "identitaNominate": 27,
+      "idonee": {
+        "ricezione": 27,
+        "pericolo": 27,
+        "tiro": 27,
+        "gol": 27
+      },
+      "conTiroBreve": 27,
+      "conPericoloBreve": 27,
+      "identita": [
+        "SRB:p_e27584be6ece2e22",
+        "SRB:p_67e9c436e2391fb2",
+        "SRB:p_343a5d5c92ebfa1d",
+        "SRB:p_aa2475b54c29cde4",
+        "SRB:p_ba5942279a9b08eb",
+        "SRB:p_4e17408a940eb513",
+        "SRB:p_6b0d33954dd408fd",
+        "SRB:p_338a553868800bfb",
+        "SRB:p_a94cdb0779510375",
+        "SRB:p_e6fcac8aeffe60dc",
+        "SRB:p_df4bf5b5e7e8d7bb",
+        "SRB:p_cd2613528c07bb13",
+        "SRB:p_ac25a666b769108c",
+        "SRB:p_64cc786a95f07ec5",
+        "SRB:p_c70f22cf072036cf",
+        "SRB:p_05046b75e06028fd",
+        "SRB:p_c06ebd1f0b2e4bdb",
+        "SRB:p_faddb620ba708f7f",
+        "SRB:p_48b286bdec0d0ba1",
+        "SRB:p_9e3642aa74171072",
+        "SRB:p_19227e22d5ddc737",
+        "SRB:p_7738190783cae96f",
+        "SRB:p_dbe6f0ce9cab9ac1",
+        "SRB:p_c82941be91a156ec",
+        "SRB:p_4a7322a90c290702",
+        "SRB:p_0b1793ae71e8061c",
+        "SRB:p_217d4052ba534750"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "CRO",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 34,
+      "senzaNome": 0,
+      "identitaNominate": 34,
+      "idonee": {
+        "ricezione": 34,
+        "pericolo": 34,
+        "tiro": 34,
+        "gol": 34
+      },
+      "conTiroBreve": 34,
+      "conPericoloBreve": 34,
+      "identita": [
+        "CRO:p_634d0f404ba7964c",
+        "CRO:p_b5832a190e95c2e3",
+        "CRO:p_09abd2024bbd6919",
+        "CRO:p_52659044050fef28",
+        "CRO:p_81254f230b0ce3f7",
+        "CRO:p_ccbe95665b8bae96",
+        "CRO:p_2ed037e8d47b593b",
+        "CRO:p_7c9992c3ccb52da5",
+        "CRO:p_6ded73de02867a1d",
+        "CRO:p_f3e57d0062f6877e",
+        "CRO:p_24d5a5e68fef806c",
+        "CRO:p_00f62a22a816410f",
+        "CRO:p_d817d1fb12bec1f3",
+        "CRO:p_a155a24431137de7",
+        "CRO:p_2b54c663cd0f3d8a",
+        "CRO:p_879288be9b6a266f",
+        "CRO:p_7f68eb7854c7c812",
+        "CRO:p_bc826be8d41cf295",
+        "CRO:p_8f6f1370f53274de",
+        "CRO:p_032fc6967324641f",
+        "CRO:p_3637c601ccdeffb8",
+        "CRO:p_7696ca1808b4b2b7",
+        "CRO:p_8a90435d72ba5274",
+        "CRO:p_3d16b3c41d49bcdf",
+        "CRO:p_ca032855affdad85",
+        "CRO:p_316bd1eb58725a39",
+        "CRO:p_7a27db235292decd",
+        "CRO:p_62e62be7ee6eda23",
+        "CRO:p_c11671007b27e03d",
+        "CRO:p_25d9f1990e1d1d4d",
+        "CRO:p_e0257be1534fa1ff",
+        "CRO:p_1fe3e86b943d7c7c",
+        "CRO:p_972a90e0c74daa80",
+        "CRO:p_1ce3daed98c606ed"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "MNE",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 25,
+      "senzaNome": 0,
+      "identitaNominate": 25,
+      "idonee": {
+        "ricezione": 25,
+        "pericolo": 25,
+        "tiro": 25,
+        "gol": 25
+      },
+      "conTiroBreve": 25,
+      "conPericoloBreve": 25,
+      "identita": [
+        "MNE:p_6ea4f8edf5826612",
+        "MNE:p_47663eeded415291",
+        "MNE:p_16ff95aeeca76e1e",
+        "MNE:p_1c262d6472cdb9af",
+        "MNE:p_eaf72a9493c234fa",
+        "MNE:p_cf7788460cb3500b",
+        "MNE:p_89b96d2e916ce1a9",
+        "MNE:p_4a24281484882e0d",
+        "MNE:p_843b196b3d2d5620",
+        "MNE:p_5e3af4c12dd6cff3",
+        "MNE:p_2b26c9e345bd1625",
+        "MNE:p_52f127447d09e4d8",
+        "MNE:p_a4c010e1256cb830",
+        "MNE:p_4de10fceb825d975",
+        "MNE:p_a9b4ffa696b0cb7a",
+        "MNE:p_bb95419f107e75cb",
+        "MNE:p_1b55e1ec72acce9c",
+        "MNE:p_2caf0542cca62423",
+        "MNE:p_65cc2c2b6440218f",
+        "MNE:p_e3c58a33eaa6eefb",
+        "MNE:p_2e999f7c7efb41d1",
+        "MNE:p_26136dc62a0ecc9b",
+        "MNE:p_c9a31516fbd4af9c",
+        "MNE:p_c46423b94fad23b2",
+        "MNE:p_2e752cb056796ffc"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "ITA",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 25,
+      "senzaNome": 0,
+      "identitaNominate": 25,
+      "idonee": {
+        "ricezione": 25,
+        "pericolo": 25,
+        "tiro": 25,
+        "gol": 25
+      },
+      "conTiroBreve": 25,
+      "conPericoloBreve": 25,
+      "identita": [
+        "ITA:p_d08b6b54507b0d09",
+        "ITA:p_8ffeda23a9878d1a",
+        "ITA:p_1d4c42c35a972e70",
+        "ITA:p_da2c30aeb9fd636e",
+        "ITA:p_561579055dfadae9",
+        "ITA:p_fce4dfe9b86b47cc",
+        "ITA:p_cd8b769afef1996b",
+        "ITA:p_891f06ffbf6bf958",
+        "ITA:p_976bc572133f1e67",
+        "ITA:p_9430f3c79ba2b5c2",
+        "ITA:p_df8cbd03374547a7",
+        "ITA:p_1b8e7dda0094582f",
+        "ITA:p_cd41d775fa55c267",
+        "ITA:p_620512f49b9060b1",
+        "ITA:p_5eaf30af78b04f5e",
+        "ITA:p_fd84d8ffa43f6538",
+        "ITA:p_42fbf62d668fed8c",
+        "ITA:p_4fd0e5ad402bf04b",
+        "ITA:p_fa7722c573913bbf",
+        "ITA:p_cc4524ea4dbc244e",
+        "ITA:p_0a11d8ea2909d6ad",
+        "ITA:p_0aa39bccd84b8281",
+        "ITA:p_89a1b2763834db83",
+        "ITA:p_e143d8f4205c7f90",
+        "ITA:p_823b2fd2c29fb9b6"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "USA",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "USA:p_e90a0ecd728e9b97",
+        "USA:p_104c36befc8c8c0b",
+        "USA:p_3eb412b319d8b9e0",
+        "USA:p_f1030d407e7891ca",
+        "USA:p_88ab83c3d76e7cb1",
+        "USA:p_19e37b0951327d97",
+        "USA:p_c4b5f2337141aa27",
+        "USA:p_9a1a5f1a21620817",
+        "USA:p_5eb6c3a567b401a7",
+        "USA:p_5427e7f90c60156e",
+        "USA:p_6de09632932c6ec1",
+        "USA:p_bac455eb2dc7de6f",
+        "USA:p_d5ba7d565a850667",
+        "USA:p_d116cd249d23988a",
+        "USA:p_f2163f4ff580fef6",
+        "USA:p_d11dd5ff31dae835",
+        "USA:p_185605fb3c5a7397",
+        "USA:p_d9dcd270fe74600c",
+        "USA:p_5b124c9549f6d250",
+        "USA:p_7ce07cba9852294e"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "JPN",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "JPN:p_e98a75bfcb11b246",
+        "JPN:p_e38440b515d194f7",
+        "JPN:p_febd7f7aa1012e26",
+        "JPN:p_0ef59c441dd15d9e",
+        "JPN:p_f018e3e9a7e9bac4",
+        "JPN:p_f7149cbfaa7031ce",
+        "JPN:p_86b145723434ed83",
+        "JPN:p_a681e2cf6ee9be6f",
+        "JPN:p_2a64a4b53730da58",
+        "JPN:p_48a22aa12c9c91b3",
+        "JPN:p_6268e938ae9e5b25",
+        "JPN:p_3c24f6be35fc31b4",
+        "JPN:p_fd2f189a45c5fbe1",
+        "JPN:p_1f6c148d8b9b5570",
+        "JPN:p_dd53804f75d0b0db"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "ROU",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "ROU:p_9cef7ba6c9eb6b32",
+        "ROU:p_62d78c6bdfeeadc9",
+        "ROU:p_b8348ea48bcd6e42",
+        "ROU:p_22be79c9b47304f2",
+        "ROU:p_21028072bd67e55d",
+        "ROU:p_cf44493b5e2650c5",
+        "ROU:p_3f1554907db7c4aa",
+        "ROU:p_93f9fe5d66db8d51",
+        "ROU:p_1403f7c0aea2a348",
+        "ROU:p_0bac8c4bf80ed9b7",
+        "ROU:p_a1455046488092ea",
+        "ROU:p_a0c1e574c250d03f",
+        "ROU:p_f13d9ec6b2d47e21",
+        "ROU:p_66ae63b1fb45462c",
+        "ROU:p_1c628d8ab7ae2dd9",
+        "ROU:p_de174e5120e65286",
+        "ROU:p_242bcb492eb6edde",
+        "ROU:p_99703b7100d00194",
+        "ROU:p_11e0212c85b089e9",
+        "ROU:p_b699791b13ca6db6"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "CAN",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "CAN:p_010c95005b8d44e0",
+        "CAN:p_6777bb4dfa3d00d4",
+        "CAN:p_754a73a594f06f51",
+        "CAN:p_d576f406dba9509c",
+        "CAN:p_38a167868a150815",
+        "CAN:p_4f005f63a7b1f37b",
+        "CAN:p_65a2fa9ea2c95e46",
+        "CAN:p_1ad4503fe2927ded",
+        "CAN:p_2eb25a1d2e9205b6",
+        "CAN:p_3f1264aa7b32e903",
+        "CAN:p_96c1014ad8c620b7",
+        "CAN:p_db7eab0f9140a688",
+        "CAN:p_468a69c6314ed9f2",
+        "CAN:p_852a1e792888b132",
+        "CAN:p_f3410147e7caf2f5",
+        "CAN:p_77343bdfcf0c8180",
+        "CAN:p_c0651a8915280a6e",
+        "CAN:p_e0fa43fd67640c51",
+        "CAN:p_4a6dd9165f3fa043",
+        "CAN:p_ed9cb15baacd6124"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "BRA",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 19,
+      "senzaNome": 0,
+      "identitaNominate": 19,
+      "idonee": {
+        "ricezione": 19,
+        "pericolo": 19,
+        "tiro": 19,
+        "gol": 19
+      },
+      "conTiroBreve": 19,
+      "conPericoloBreve": 19,
+      "identita": [
+        "BRA:p_b126bd837fa9127b",
+        "BRA:p_b398c1e871b584e4",
+        "BRA:p_bb35a59a8e8bcb5c",
+        "BRA:p_7dd4042d171be96a",
+        "BRA:p_510a90870b97d7bc",
+        "BRA:p_8bb5d5f5e6aa1fd3",
+        "BRA:p_2aeea1477c9db63e",
+        "BRA:p_a73db8bd16af560d",
+        "BRA:p_96bfd66b280cdd23",
+        "BRA:p_685ef5b2d80cc43f",
+        "BRA:p_53bce24c77c73d98",
+        "BRA:p_ffc8d7b46056f240",
+        "BRA:p_f042b5bef8146a51",
+        "BRA:p_068d0b83cfb4d37c",
+        "BRA:p_97b7c2a84db46ed6",
+        "BRA:p_72085b06a9d032a4",
+        "BRA:p_3fd1778f9b6c2a28",
+        "BRA:p_b9d2fdc8edd00413",
+        "BRA:p_1d0bcd328b334f51"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "AUS",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "AUS:p_2861fb3cbf41be4b",
+        "AUS:p_eb5c1c27c1cf1694",
+        "AUS:p_0336799073597f39",
+        "AUS:p_1df3ac844f56fc61",
+        "AUS:p_e4171852bdcdd2e8",
+        "AUS:p_2c5000d098b94fca",
+        "AUS:p_1aa59485a6445150",
+        "AUS:p_1552b172e2208c00",
+        "AUS:p_c6116fe4b2e6fe84",
+        "AUS:p_5a31f8e40e8183c1",
+        "AUS:p_e1cb8ae60defd2a9",
+        "AUS:p_8d9e966a07f5b7ea",
+        "AUS:p_0b4e2afb696e4951",
+        "AUS:p_65507ed70f8faf7e",
+        "AUS:p_e32d5cc491ef58fa",
+        "AUS:p_8dcc9439ef5d2ddb",
+        "AUS:p_59dbd8cdb4b03e77",
+        "AUS:p_709e64f441d25d43",
+        "AUS:p_deb974cfdeb05ffd",
+        "AUS:p_389b75bf3a073c87"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "CHN",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 24,
+      "senzaNome": 0,
+      "identitaNominate": 24,
+      "idonee": {
+        "ricezione": 24,
+        "pericolo": 24,
+        "tiro": 24,
+        "gol": 24
+      },
+      "conTiroBreve": 24,
+      "conPericoloBreve": 24,
+      "identita": [
+        "CHN:p_170e54cba4d310c4",
+        "CHN:p_5d09c31fbd5d8d6e",
+        "CHN:p_74a8f73a786a73af",
+        "CHN:p_90e383c2a4ec8512",
+        "CHN:p_1e7b4d459502922b",
+        "CHN:p_26727436c0b53a1a",
+        "CHN:p_ae0110ecb4e826d0",
+        "CHN:p_6db51163156a290b",
+        "CHN:p_441885eacf32a2b0",
+        "CHN:p_f2269d1710864ada",
+        "CHN:p_71b97107fed4315f",
+        "CHN:p_2dda4ea3ac8f1b59",
+        "CHN:p_f6f8ca1ae0a2592a",
+        "CHN:p_cce746986ca78997",
+        "CHN:p_9d6389637484e54b",
+        "CHN:p_084888825548a3a3",
+        "CHN:p_db05831a7881d668",
+        "CHN:p_4bcbf7e3e50c775c",
+        "CHN:p_498c363df6d66915",
+        "CHN:p_39364007020d3e70",
+        "CHN:p_9b4339651c11aabf",
+        "CHN:p_c8e5a8312c7ee1cb",
+        "CHN:p_661f5c9d872d2855",
+        "CHN:p_fd190cef425c4171"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SGP",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 22,
+      "senzaNome": 0,
+      "identitaNominate": 22,
+      "idonee": {
+        "ricezione": 22,
+        "pericolo": 22,
+        "tiro": 22,
+        "gol": 22
+      },
+      "conTiroBreve": 22,
+      "conPericoloBreve": 22,
+      "identita": [
+        "SGP:p_1377487b1bd06270",
+        "SGP:p_8c5c1a32f99a09c7",
+        "SGP:p_425a722d48d4e6dc",
+        "SGP:p_fb6bd435a0fc410d",
+        "SGP:p_2a298a67ba692890",
+        "SGP:p_4bbe33aecb814d95",
+        "SGP:p_74cd6db67015819b",
+        "SGP:p_20087016be4f441a",
+        "SGP:p_adfcd936da6bce84",
+        "SGP:p_cde1140f1dcd2ff5",
+        "SGP:p_92761be627bfbfc5",
+        "SGP:p_e1de56d419931dfb",
+        "SGP:p_291a57eaa26a832c",
+        "SGP:p_738a12fa5b66da4b",
+        "SGP:p_6c62e9dfe1b646ab",
+        "SGP:p_f4bbe326738df38c",
+        "SGP:p_dddc1a1928257490",
+        "SGP:p_86c5bc6630905eaf",
+        "SGP:p_99c038811c402d42",
+        "SGP:p_6a3235e0ca3a6b52",
+        "SGP:p_74947ef353e339e2",
+        "SGP:p_796290e3df30f9d8"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "RSA",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 22,
+      "senzaNome": 0,
+      "identitaNominate": 22,
+      "idonee": {
+        "ricezione": 22,
+        "pericolo": 22,
+        "tiro": 22,
+        "gol": 22
+      },
+      "conTiroBreve": 22,
+      "conPericoloBreve": 22,
+      "identita": [
+        "RSA:p_541e677997788a31",
+        "RSA:p_a19406d005cbe834",
+        "RSA:p_e1194aa179b64ca8",
+        "RSA:p_d149bac98b23a5d4",
+        "RSA:p_2bee4d303c1343f2",
+        "RSA:p_c0f8bd33d085eb0f",
+        "RSA:p_574a0d0ec8e93bed",
+        "RSA:p_53e4db1313598d24",
+        "RSA:p_6436b15b824119c6",
+        "RSA:p_c30cd4171426d9b1",
+        "RSA:p_cfce32f8ca8546c9",
+        "RSA:p_7e6e2526a3a01391",
+        "RSA:p_3447b25f7fd221d2",
+        "RSA:p_b03e418cb3ca1b51",
+        "RSA:p_bbe037327e34bfb0",
+        "RSA:p_f546dee68cb02ce3",
+        "RSA:p_da74d276f1b9485d",
+        "RSA:p_9a19ced76b279d76",
+        "RSA:p_241bbdd609863efc",
+        "RSA:p_46d1792b441f8a28",
+        "RSA:p_444d3133ea3cafa1",
+        "RSA:p_d3cda910c3fca739"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "FRA",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "FRA:euro2026_FRA_1",
+        "FRA:euro2026_FRA_3",
+        "FRA:euro2026_FRA_4",
+        "FRA:euro2026_FRA_6",
+        "FRA:euro2026_FRA_7",
+        "FRA:euro2026_FRA_9",
+        "FRA:euro2026_FRA_5",
+        "FRA:euro2026_FRA_2",
+        "FRA:euro2026_FRA_8",
+        "FRA:euro2026_FRA_10",
+        "FRA:euro2026_FRA_11",
+        "FRA:euro2026_FRA_12",
+        "FRA:euro2026_FRA_13",
+        "FRA:euro2026_FRA_14",
+        "FRA:euro2026_FRA_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "GEO",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "GEO:euro2026_GEO_1",
+        "GEO:euro2026_GEO_7",
+        "GEO:euro2026_GEO_4",
+        "GEO:euro2026_GEO_5",
+        "GEO:euro2026_GEO_6",
+        "GEO:euro2026_GEO_9",
+        "GEO:euro2026_GEO_3",
+        "GEO:euro2026_GEO_2",
+        "GEO:euro2026_GEO_8",
+        "GEO:euro2026_GEO_10",
+        "GEO:euro2026_GEO_11",
+        "GEO:euro2026_GEO_12",
+        "GEO:euro2026_GEO_13",
+        "GEO:euro2026_GEO_14",
+        "GEO:euro2026_GEO_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "NED",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "NED:euro2026_NED_1",
+        "NED:euro2026_NED_2",
+        "NED:euro2026_NED_7",
+        "NED:euro2026_NED_5",
+        "NED:euro2026_NED_6",
+        "NED:euro2026_NED_8",
+        "NED:euro2026_NED_9",
+        "NED:euro2026_NED_3",
+        "NED:euro2026_NED_4",
+        "NED:euro2026_NED_10",
+        "NED:euro2026_NED_11",
+        "NED:euro2026_NED_12",
+        "NED:euro2026_NED_13",
+        "NED:euro2026_NED_14",
+        "NED:euro2026_NED_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SVK",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 14,
+      "senzaNome": 0,
+      "identitaNominate": 14,
+      "idonee": {
+        "ricezione": 14,
+        "pericolo": 14,
+        "tiro": 14,
+        "gol": 14
+      },
+      "conTiroBreve": 14,
+      "conPericoloBreve": 14,
+      "identita": [
+        "SVK:euro2026_SVK_1",
+        "SVK:euro2026_SVK_4",
+        "SVK:euro2026_SVK_3",
+        "SVK:euro2026_SVK_12",
+        "SVK:euro2026_SVK_6",
+        "SVK:euro2026_SVK_5",
+        "SVK:euro2026_SVK_2",
+        "SVK:euro2026_SVK_7",
+        "SVK:euro2026_SVK_8",
+        "SVK:euro2026_SVK_9",
+        "SVK:euro2026_SVK_10",
+        "SVK:euro2026_SVK_11",
+        "SVK:euro2026_SVK_13",
+        "SVK:euro2026_SVK_14"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SLO",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "SLO:euro2026_SLO_1",
+        "SLO:euro2026_SLO_3",
+        "SLO:euro2026_SLO_2",
+        "SLO:euro2026_SLO_6",
+        "SLO:euro2026_SLO_7",
+        "SLO:euro2026_SLO_4",
+        "SLO:euro2026_SLO_10",
+        "SLO:euro2026_SLO_5",
+        "SLO:euro2026_SLO_8",
+        "SLO:euro2026_SLO_9",
+        "SLO:euro2026_SLO_11",
+        "SLO:euro2026_SLO_12",
+        "SLO:euro2026_SLO_13",
+        "SLO:euro2026_SLO_14",
+        "SLO:euro2026_SLO_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "TUR",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "TUR:euro2026_TUR_1",
+        "TUR:euro2026_TUR_3",
+        "TUR:euro2026_TUR_4",
+        "TUR:euro2026_TUR_9",
+        "TUR:euro2026_TUR_10",
+        "TUR:euro2026_TUR_11",
+        "TUR:euro2026_TUR_5",
+        "TUR:euro2026_TUR_2",
+        "TUR:euro2026_TUR_6",
+        "TUR:euro2026_TUR_7",
+        "TUR:euro2026_TUR_8",
+        "TUR:euro2026_TUR_12",
+        "TUR:euro2026_TUR_13",
+        "TUR:euro2026_TUR_14",
+        "TUR:euro2026_TUR_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "MLT",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "MLT:euro2026_MLT_1",
+        "MLT:euro2026_MLT_6",
+        "MLT:euro2026_MLT_2",
+        "MLT:euro2026_MLT_7",
+        "MLT:euro2026_MLT_8",
+        "MLT:euro2026_MLT_9",
+        "MLT:euro2026_MLT_4",
+        "MLT:euro2026_MLT_3",
+        "MLT:euro2026_MLT_5",
+        "MLT:euro2026_MLT_10",
+        "MLT:euro2026_MLT_11",
+        "MLT:euro2026_MLT_12",
+        "MLT:euro2026_MLT_13",
+        "MLT:euro2026_MLT_14",
+        "MLT:euro2026_MLT_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "ISR",
+      "categorie": [
+        "nazionali"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "ISR:euro2026_ISR_1",
+        "ISR:euro2026_ISR_5",
+        "ISR:euro2026_ISR_8",
+        "ISR:euro2026_ISR_3",
+        "ISR:euro2026_ISR_2",
+        "ISR:euro2026_ISR_10",
+        "ISR:euro2026_ISR_7",
+        "ISR:euro2026_ISR_4",
+        "ISR:euro2026_ISR_6",
+        "ISR:euro2026_ISR_9",
+        "ISR:euro2026_ISR_11",
+        "ISR:euro2026_ISR_12",
+        "ISR:euro2026_ISR_13",
+        "ISR:euro2026_ISR_14",
+        "ISR:euro2026_ISR_15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PRO",
+      "categorie": [
+        "a1",
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 18,
+      "senzaNome": 0,
+      "identitaNominate": 18,
+      "idonee": {
+        "ricezione": 18,
+        "pericolo": 18,
+        "tiro": 18,
+        "gol": 18
+      },
+      "conTiroBreve": 18,
+      "conPericoloBreve": 18,
+      "identita": [
+        "PRO:p_d08b6b54507b0d09",
+        "PRO:p_c11671007b27e03d",
+        "PRO:club-PRO-3",
+        "PRO:p_cd8b769afef1996b",
+        "PRO:p_fd84d8ffa43f6538",
+        "PRO:club-PRO-6",
+        "PRO:club-PRO-7",
+        "PRO:p_e143d8f4205c7f90",
+        "PRO:p_891f06ffbf6bf958",
+        "PRO:p_cc9d61fbf3373b0d",
+        "PRO:club-PRO-11",
+        "PRO:p_fce4dfe9b86b47cc",
+        "PRO:p_e5bb53040a036e81",
+        "PRO:p_1d4c42c35a972e70",
+        "PRO:p_8ffeda23a9878d1a",
+        "PRO:p_7f68eb7854c7c812",
+        "PRO:p_42fbf62d668fed8c",
+        "PRO:club-PRO-18"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "BRE",
+      "categorie": [
+        "a1",
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "BRE:p_fa7722c573913bbf",
+        "BRE:club-BRE-2",
+        "BRE:club-BRE-3",
+        "BRE:club-BRE-4",
+        "BRE:p_df8cbd03374547a7",
+        "BRE:p_da2c30aeb9fd636e",
+        "BRE:p_561579055dfadae9",
+        "BRE:club-BRE-8",
+        "BRE:p_81bc538cb9a6222f",
+        "BRE:club-BRE-10",
+        "BRE:club-BRE-11",
+        "BRE:euro2026_MLT_8",
+        "BRE:p_9430f3c79ba2b5c2",
+        "BRE:euro2026_NED_3",
+        "BRE:club-BRE-15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SAV",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "SAV:p_cd41d775fa55c267",
+        "SAV:club-SAV-2",
+        "SAV:club-SAV-3",
+        "SAV:club-SAV-4",
+        "SAV:club-SAV-5",
+        "SAV:club-SAV-6",
+        "SAV:club-SAV-7",
+        "SAV:club-SAV-8",
+        "SAV:club-SAV-9",
+        "SAV:club-SAV-10",
+        "SAV:club-SAV-11",
+        "SAV:club-SAV-12",
+        "SAV:club-SAV-13",
+        "SAV:club-SAV-14",
+        "SAV:p_620512f49b9060b1",
+        "SAV:club-SAV-16",
+        "SAV:club-SAV-17",
+        "SAV:club-SAV-18",
+        "SAV:p_2060441098f12a4b",
+        "SAV:club-SAV-20"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "POS",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 16,
+      "senzaNome": 0,
+      "identitaNominate": 16,
+      "idonee": {
+        "ricezione": 16,
+        "pericolo": 16,
+        "tiro": 16,
+        "gol": 16
+      },
+      "conTiroBreve": 16,
+      "conPericoloBreve": 16,
+      "identita": [
+        "POS:club-POS-1",
+        "POS:club-POS-2",
+        "POS:club-POS-3",
+        "POS:club-POS-4",
+        "POS:club-POS-5",
+        "POS:p_38a167868a150815",
+        "POS:club-POS-7",
+        "POS:club-POS-8",
+        "POS:club-POS-9",
+        "POS:club-POS-10",
+        "POS:club-POS-11",
+        "POS:club-POS-12",
+        "POS:club-POS-13",
+        "POS:p_1b8e7dda0094582f",
+        "POS:p_df4bf5b5e7e8d7bb",
+        "POS:club-POS-16"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "TRI",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "TRI:p_b126bd837fa9127b",
+        "TRI:club-TRI-2",
+        "TRI:club-TRI-3",
+        "TRI:club-TRI-4",
+        "TRI:club-TRI-5",
+        "TRI:club-TRI-6",
+        "TRI:club-TRI-7",
+        "TRI:club-TRI-8",
+        "TRI:club-TRI-9",
+        "TRI:club-TRI-10",
+        "TRI:club-TRI-11",
+        "TRI:club-TRI-12",
+        "TRI:club-TRI-13",
+        "TRI:p_0aa39bccd84b8281",
+        "TRI:club-TRI-15",
+        "TRI:club-TRI-16",
+        "TRI:club-TRI-17"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "QUI",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "QUI:p_e98a75bfcb11b246",
+        "QUI:club-QUI-2",
+        "QUI:club-QUI-3",
+        "QUI:club-QUI-4",
+        "QUI:club-QUI-5",
+        "QUI:club-QUI-6",
+        "QUI:club-QUI-7",
+        "QUI:club-QUI-8",
+        "QUI:club-QUI-9",
+        "QUI:club-QUI-10",
+        "QUI:club-QUI-11",
+        "QUI:club-QUI-12",
+        "QUI:club-QUI-13",
+        "QUI:club-QUI-14",
+        "QUI:club-QUI-15",
+        "QUI:club-QUI-16",
+        "QUI:club-QUI-17"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "DEA",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 16,
+      "senzaNome": 0,
+      "identitaNominate": 16,
+      "idonee": {
+        "ricezione": 16,
+        "pericolo": 16,
+        "tiro": 16,
+        "gol": 16
+      },
+      "conTiroBreve": 16,
+      "conPericoloBreve": 16,
+      "identita": [
+        "DEA:club-DEA-1",
+        "DEA:club-DEA-2",
+        "DEA:club-DEA-3",
+        "DEA:club-DEA-4",
+        "DEA:club-DEA-5",
+        "DEA:club-DEA-6",
+        "DEA:p_4fd0e5ad402bf04b",
+        "DEA:club-DEA-8",
+        "DEA:p_510a90870b97d7bc",
+        "DEA:club-DEA-10",
+        "DEA:club-DEA-11",
+        "DEA:club-DEA-12",
+        "DEA:club-DEA-13",
+        "DEA:club-DEA-14",
+        "DEA:club-DEA-15",
+        "DEA:club-DEA-16"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "RVN",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "RVN:club-RVN-1",
+        "RVN:club-RVN-2",
+        "RVN:p_5eaf30af78b04f5e",
+        "RVN:club-RVN-4",
+        "RVN:club-RVN-5",
+        "RVN:club-RVN-6",
+        "RVN:club-RVN-7",
+        "RVN:club-RVN-8",
+        "RVN:euro2026_MLT_12",
+        "RVN:p_0336799073597f39",
+        "RVN:club-RVN-11",
+        "RVN:club-RVN-12",
+        "RVN:club-RVN-13",
+        "RVN:club-RVN-14",
+        "RVN:club-RVN-15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "OLR",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 16,
+      "senzaNome": 0,
+      "identitaNominate": 16,
+      "idonee": {
+        "ricezione": 16,
+        "pericolo": 16,
+        "tiro": 16,
+        "gol": 16
+      },
+      "conTiroBreve": 16,
+      "conPericoloBreve": 16,
+      "identita": [
+        "OLR:p_823b2fd2c29fb9b6",
+        "OLR:club-OLR-2",
+        "OLR:club-OLR-3",
+        "OLR:club-OLR-4",
+        "OLR:club-OLR-5",
+        "OLR:club-OLR-6",
+        "OLR:club-OLR-7",
+        "OLR:club-OLR-8",
+        "OLR:club-OLR-9",
+        "OLR:club-OLR-10",
+        "OLR:club-OLR-11",
+        "OLR:club-OLR-12",
+        "OLR:club-OLR-13",
+        "OLR:club-OLR-14",
+        "OLR:club-OLR-15",
+        "OLR:club-OLR-16"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "CNA",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "CNA:club-CNA-1",
+        "CNA:club-CNA-2",
+        "CNA:club-CNA-3",
+        "CNA:club-CNA-4",
+        "CNA:club-CNA-5",
+        "CNA:club-CNA-6",
+        "CNA:club-CNA-7",
+        "CNA:club-CNA-8",
+        "CNA:club-CNA-9",
+        "CNA:club-CNA-10",
+        "CNA:club-CNA-11",
+        "CNA:euro2026_GEO_7",
+        "CNA:club-CNA-13",
+        "CNA:club-CNA-14",
+        "CNA:club-CNA-15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "ORT",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 19,
+      "senzaNome": 0,
+      "identitaNominate": 19,
+      "idonee": {
+        "ricezione": 19,
+        "pericolo": 19,
+        "tiro": 19,
+        "gol": 19
+      },
+      "conTiroBreve": 19,
+      "conPericoloBreve": 19,
+      "identita": [
+        "ORT:club-ORT-1",
+        "ORT:club-ORT-2",
+        "ORT:club-ORT-3",
+        "ORT:club-ORT-4",
+        "ORT:club-ORT-5",
+        "ORT:euro2026_NED_11",
+        "ORT:club-ORT-7",
+        "ORT:euro2026_GEO_11",
+        "ORT:club-ORT-9",
+        "ORT:club-ORT-10",
+        "ORT:club-ORT-11",
+        "ORT:club-ORT-12",
+        "ORT:club-ORT-13",
+        "ORT:club-ORT-14",
+        "ORT:club-ORT-15",
+        "ORT:club-ORT-16",
+        "ORT:club-ORT-17",
+        "ORT:club-ORT-18",
+        "ORT:club-ORT-19"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "TEL",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 18,
+      "senzaNome": 0,
+      "identitaNominate": 18,
+      "idonee": {
+        "ricezione": 18,
+        "pericolo": 18,
+        "tiro": 18,
+        "gol": 18
+      },
+      "conTiroBreve": 18,
+      "conPericoloBreve": 18,
+      "identita": [
+        "TEL:club-TEL-1",
+        "TEL:club-TEL-2",
+        "TEL:club-TEL-3",
+        "TEL:club-TEL-4",
+        "TEL:club-TEL-5",
+        "TEL:club-TEL-6",
+        "TEL:club-TEL-7",
+        "TEL:club-TEL-8",
+        "TEL:club-TEL-9",
+        "TEL:club-TEL-10",
+        "TEL:club-TEL-11",
+        "TEL:club-TEL-12",
+        "TEL:club-TEL-13",
+        "TEL:club-TEL-14",
+        "TEL:club-TEL-15",
+        "TEL:euro2026_GEO_14",
+        "TEL:club-TEL-17",
+        "TEL:club-TEL-18"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "CHI",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "CHI:club-CHI-1",
+        "CHI:club-CHI-2",
+        "CHI:club-CHI-3",
+        "CHI:club-CHI-4",
+        "CHI:p_5eaf30af78b04f5e",
+        "CHI:club-CHI-6",
+        "CHI:club-CHI-7",
+        "CHI:club-CHI-8",
+        "CHI:club-CHI-9",
+        "CHI:club-CHI-10",
+        "CHI:club-CHI-11",
+        "CHI:club-CHI-12",
+        "CHI:club-CHI-13",
+        "CHI:club-CHI-14",
+        "CHI:club-CHI-15",
+        "CHI:club-CHI-16",
+        "CHI:club-CHI-17"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "LAZ",
+      "categorie": [
+        "a1"
+      ],
+      "squadre": 1,
+      "posti": 18,
+      "senzaNome": 0,
+      "identitaNominate": 18,
+      "idonee": {
+        "ricezione": 18,
+        "pericolo": 18,
+        "tiro": 18,
+        "gol": 18
+      },
+      "conTiroBreve": 18,
+      "conPericoloBreve": 18,
+      "identita": [
+        "LAZ:club-LAZ-1",
+        "LAZ:club-LAZ-2",
+        "LAZ:club-LAZ-3",
+        "LAZ:club-LAZ-4",
+        "LAZ:club-LAZ-5",
+        "LAZ:club-LAZ-6",
+        "LAZ:club-LAZ-7",
+        "LAZ:club-LAZ-8",
+        "LAZ:club-LAZ-9",
+        "LAZ:club-LAZ-10",
+        "LAZ:club-LAZ-11",
+        "LAZ:club-LAZ-12",
+        "LAZ:club-LAZ-13",
+        "LAZ:p_e32d5cc491ef58fa",
+        "LAZ:club-LAZ-15",
+        "LAZ:club-LAZ-16",
+        "LAZ:club-LAZ-17",
+        "LAZ:club-LAZ-18"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "OLY",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 20,
+      "senzaNome": 0,
+      "identitaNominate": 20,
+      "idonee": {
+        "ricezione": 20,
+        "pericolo": 20,
+        "tiro": 20,
+        "gol": 20
+      },
+      "conTiroBreve": 20,
+      "conPericoloBreve": 20,
+      "identita": [
+        "OLY:p_fded1e4214bc960f",
+        "OLY:p_018271557d6df5aa",
+        "OLY:club-OLY-3",
+        "OLY:p_a525ff4f44e8bfdb",
+        "OLY:p_ca032855affdad85",
+        "OLY:p_539f0c2303ad0e8c",
+        "OLY:club-OLY-7",
+        "OLY:p_5fed519ac41d4101",
+        "OLY:p_b3eb180824541179",
+        "OLY:club-OLY-10",
+        "OLY:p_ebc35c1c7a5b31e8",
+        "OLY:p_1de63d7a9f44cede",
+        "OLY:p_7a27db235292decd",
+        "OLY:club-OLY-14",
+        "OLY:p_879288be9b6a266f",
+        "OLY:club-OLY-16",
+        "OLY:club-OLY-17",
+        "OLY:p_8dc281d2fb36208a",
+        "OLY:club-OLY-19",
+        "OLY:club-OLY-20"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "JAD",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 25,
+      "senzaNome": 0,
+      "identitaNominate": 25,
+      "idonee": {
+        "ricezione": 25,
+        "pericolo": 25,
+        "tiro": 25,
+        "gol": 25
+      },
+      "conTiroBreve": 25,
+      "conPericoloBreve": 25,
+      "identita": [
+        "JAD:p_6ea4f8edf5826612",
+        "JAD:p_a4c010e1256cb830",
+        "JAD:club-JAD-3",
+        "JAD:club-JAD-4",
+        "JAD:p_1c262d6472cdb9af",
+        "JAD:p_26136dc62a0ecc9b",
+        "JAD:club-JAD-7",
+        "JAD:euro2026_MLT_2",
+        "JAD:club-JAD-9",
+        "JAD:club-JAD-10",
+        "JAD:club-JAD-11",
+        "JAD:p_4a24281484882e0d",
+        "JAD:p_52f127447d09e4d8",
+        "JAD:p_1b55e1ec72acce9c",
+        "JAD:club-JAD-15",
+        "JAD:p_16ff95aeeca76e1e",
+        "JAD:club-JAD-17",
+        "JAD:club-JAD-18",
+        "JAD:p_89b96d2e916ce1a9",
+        "JAD:club-JAD-20",
+        "JAD:club-JAD-21",
+        "JAD:p_67e9c436e2391fb2",
+        "JAD:p_e3c58a33eaa6eefb",
+        "JAD:p_12e6248c9051a9c5",
+        "JAD:euro2026_SVK_5"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SAB",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 22,
+      "senzaNome": 0,
+      "identitaNominate": 22,
+      "idonee": {
+        "ricezione": 22,
+        "pericolo": 22,
+        "tiro": 22,
+        "gol": 22
+      },
+      "conTiroBreve": 22,
+      "conPericoloBreve": 22,
+      "identita": [
+        "SAB:p_e09cc00c58422f86",
+        "SAB:club-SAB-2",
+        "SAB:club-SAB-3",
+        "SAB:club-SAB-4",
+        "SAB:club-SAB-5",
+        "SAB:club-SAB-6",
+        "SAB:club-SAB-7",
+        "SAB:club-SAB-8",
+        "SAB:club-SAB-9",
+        "SAB:p_b1ebc5878a0753c6",
+        "SAB:p_83448979ddf02659",
+        "SAB:club-SAB-12",
+        "SAB:club-SAB-13",
+        "SAB:club-SAB-14",
+        "SAB:club-SAB-15",
+        "SAB:club-SAB-16",
+        "SAB:club-SAB-17",
+        "SAB:club-SAB-18",
+        "SAB:club-SAB-19",
+        "SAB:club-SAB-20",
+        "SAB:club-SAB-21",
+        "SAB:p_9a1a5f1a21620817"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "HAN",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 12,
+      "identitaNominate": 3,
+      "idonee": {
+        "ricezione": 3,
+        "pericolo": 3,
+        "tiro": 3,
+        "gol": 3
+      },
+      "conTiroBreve": 3,
+      "conPericoloBreve": 3,
+      "identita": [
+        "HAN:club-HAN-1",
+        "HAN:club-HAN-2",
+        "HAN:club-HAN-3"
+      ],
+      "postiSenzaNome": [
+        "HAN:club-HAN-4",
+        "HAN:club-HAN-5",
+        "HAN:club-HAN-6",
+        "HAN:club-HAN-7",
+        "HAN:club-HAN-8",
+        "HAN:club-HAN-9",
+        "HAN:club-HAN-10",
+        "HAN:club-HAN-11",
+        "HAN:club-HAN-12",
+        "HAN:club-HAN-13",
+        "HAN:club-HAN-14",
+        "HAN:club-HAN-15"
+      ],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "RAD",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 21,
+      "senzaNome": 0,
+      "identitaNominate": 21,
+      "idonee": {
+        "ricezione": 21,
+        "pericolo": 21,
+        "tiro": 21,
+        "gol": 21
+      },
+      "conTiroBreve": 21,
+      "conPericoloBreve": 21,
+      "identita": [
+        "RAD:p_c82941be91a156ec",
+        "RAD:p_48b286bdec0d0ba1",
+        "RAD:club-RAD-3",
+        "RAD:club-RAD-4",
+        "RAD:club-RAD-5",
+        "RAD:p_9e3642aa74171072",
+        "RAD:p_aa2475b54c29cde4",
+        "RAD:club-RAD-8",
+        "RAD:club-RAD-9",
+        "RAD:p_6b0d33954dd408fd",
+        "RAD:p_338a553868800bfb",
+        "RAD:club-RAD-12",
+        "RAD:euro2026_GEO_3",
+        "RAD:club-RAD-14",
+        "RAD:club-RAD-15",
+        "RAD:club-RAD-16",
+        "RAD:club-RAD-17",
+        "RAD:euro2026_GEO_6",
+        "RAD:p_c70f22cf072036cf",
+        "RAD:p_7738190783cae96f",
+        "RAD:club-RAD-21"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "ORA",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "ORA:p_c82941be91a156ec",
+        "ORA:p_9cef7ba6c9eb6b32",
+        "ORA:club-ORA-3",
+        "ORA:p_a1455046488092ea",
+        "ORA:club-ORA-5",
+        "ORA:club-ORA-6",
+        "ORA:p_cf44493b5e2650c5",
+        "ORA:club-ORA-8",
+        "ORA:club-ORA-9",
+        "ORA:club-ORA-10",
+        "ORA:club-ORA-11",
+        "ORA:club-ORA-12",
+        "ORA:p_c9a31516fbd4af9c",
+        "ORA:club-ORA-14",
+        "ORA:p_62d78c6bdfeeadc9",
+        "ORA:club-ORA-16",
+        "ORA:club-ORA-17"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "BAR",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 19,
+      "senzaNome": 0,
+      "identitaNominate": 19,
+      "idonee": {
+        "ricezione": 19,
+        "pericolo": 19,
+        "tiro": 19,
+        "gol": 19
+      },
+      "conTiroBreve": 19,
+      "conPericoloBreve": 19,
+      "identita": [
+        "BAR:p_e59f08c78abd4a7b",
+        "BAR:p_ee28723cbb40fffc",
+        "BAR:p_775776bd5d8fde8a",
+        "BAR:p_03529c53b86d944b",
+        "BAR:p_72c40a98157aa82d",
+        "BAR:p_fed7e6ed1ca7e26b",
+        "BAR:p_87777865c790988e",
+        "BAR:p_89a1b2763834db83",
+        "BAR:p_b20c96ce3a568f96",
+        "BAR:p_b9db9825f90c93e2",
+        "BAR:p_2861fb3cbf41be4b",
+        "BAR:club-BAR-12",
+        "BAR:club-BAR-13",
+        "BAR:p_2f74fd7503412d29",
+        "BAR:club-BAR-15",
+        "BAR:club-BAR-16",
+        "BAR:club-BAR-17",
+        "BAR:p_bc32ad0c4d2ba4bd",
+        "BAR:p_0a11d8ea2909d6ad"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "MLA",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 22,
+      "senzaNome": 0,
+      "identitaNominate": 22,
+      "idonee": {
+        "ricezione": 22,
+        "pericolo": 22,
+        "tiro": 22,
+        "gol": 22
+      },
+      "conTiroBreve": 22,
+      "conPericoloBreve": 22,
+      "identita": [
+        "MLA:club-MLA-1",
+        "MLA:club-MLA-2",
+        "MLA:club-MLA-3",
+        "MLA:club-MLA-4",
+        "MLA:club-MLA-5",
+        "MLA:club-MLA-6",
+        "MLA:club-MLA-7",
+        "MLA:club-MLA-8",
+        "MLA:p_8f6f1370f53274de",
+        "MLA:club-MLA-10",
+        "MLA:club-MLA-11",
+        "MLA:euro2026_GEO_3",
+        "MLA:club-MLA-13",
+        "MLA:club-MLA-14",
+        "MLA:club-MLA-15",
+        "MLA:club-MLA-16",
+        "MLA:euro2026_GEO_7",
+        "MLA:club-MLA-18",
+        "MLA:club-MLA-19",
+        "MLA:club-MLA-20",
+        "MLA:club-MLA-21",
+        "MLA:club-MLA-22"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "NOV",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "NOV:p_823b2fd2c29fb9b6",
+        "NOV:p_217acd669f4030a2",
+        "NOV:p_343a5d5c92ebfa1d",
+        "NOV:p_4a7322a90c290702",
+        "NOV:p_4a24281484882e0d",
+        "NOV:p_e6fcac8aeffe60dc",
+        "NOV:p_47663eeded415291",
+        "NOV:p_ba5942279a9b08eb",
+        "NOV:p_4e17408a940eb513",
+        "NOV:p_ac25a666b769108c",
+        "NOV:p_a94cdb0779510375",
+        "NOV:club-NOV-12",
+        "NOV:p_dbe6f0ce9cab9ac1",
+        "NOV:club-NOV-14",
+        "NOV:club-NOV-15"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "SPL",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 18,
+      "senzaNome": 0,
+      "identitaNominate": 18,
+      "idonee": {
+        "ricezione": 18,
+        "pericolo": 18,
+        "tiro": 18,
+        "gol": 18
+      },
+      "conTiroBreve": 18,
+      "conPericoloBreve": 18,
+      "identita": [
+        "SPL:club-SPL-1",
+        "SPL:club-SPL-2",
+        "SPL:p_8a90435d72ba5274",
+        "SPL:p_3637c601ccdeffb8",
+        "SPL:club-SPL-5",
+        "SPL:club-SPL-6",
+        "SPL:club-SPL-7",
+        "SPL:p_1aa59485a6445150",
+        "SPL:p_2caf0542cca62423",
+        "SPL:club-SPL-10",
+        "SPL:club-SPL-11",
+        "SPL:club-SPL-12",
+        "SPL:club-SPL-13",
+        "SPL:p_f3e57d0062f6877e",
+        "SPL:club-SPL-15",
+        "SPL:club-SPL-16",
+        "SPL:p_8583eaabbce6db2b",
+        "SPL:p_1ce3daed98c606ed"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "FTC",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "FTC:club-FTC-1",
+        "FTC:p_faddb620ba708f7f",
+        "FTC:p_332d9585a71119cd",
+        "FTC:p_c53c8a0d35291453",
+        "FTC:p_8bbe861f3228b1b2",
+        "FTC:p_cc4524ea4dbc244e",
+        "FTC:p_1ba073e2345d6c81",
+        "FTC:p_9efc4284b6e6032e",
+        "FTC:p_8becf09b9d85192f",
+        "FTC:p_53fc3cd4935ff8b9",
+        "FTC:p_5d92ae0cf4340e4d",
+        "FTC:p_1c48dcab7b49b51a",
+        "FTC:p_e16a3d29cfdbd18f",
+        "FTC:club-FTC-14",
+        "FTC:p_4955d61c5b5148b0",
+        "FTC:p_0b919e4a0cce8931",
+        "FTC:p_ed86b62fe160b08d"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "MAR",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 17,
+      "senzaNome": 0,
+      "identitaNominate": 17,
+      "idonee": {
+        "ricezione": 17,
+        "pericolo": 17,
+        "tiro": 17,
+        "gol": 17
+      },
+      "conTiroBreve": 17,
+      "conPericoloBreve": 17,
+      "identita": [
+        "MAR:p_65cc2c2b6440218f",
+        "MAR:p_a525ff4f44e8bfdb",
+        "MAR:club-MAR-3",
+        "MAR:p_843b196b3d2d5620",
+        "MAR:euro2026_FRA_6",
+        "MAR:euro2026_FRA_9",
+        "MAR:euro2026_FRA_4",
+        "MAR:p_9d013b840fd07d1d",
+        "MAR:club-MAR-9",
+        "MAR:club-MAR-10",
+        "MAR:club-MAR-11",
+        "MAR:club-MAR-12",
+        "MAR:club-MAR-13",
+        "MAR:club-MAR-14",
+        "MAR:club-MAR-15",
+        "MAR:club-MAR-16",
+        "MAR:euro2026_NED_2"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PAN",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 26,
+      "senzaNome": 0,
+      "identitaNominate": 26,
+      "idonee": {
+        "ricezione": 26,
+        "pericolo": 26,
+        "tiro": 26,
+        "gol": 26
+      },
+      "conTiroBreve": 26,
+      "conPericoloBreve": 26,
+      "identita": [
+        "PAN:club-PAN-1",
+        "PAN:club-PAN-2",
+        "PAN:club-PAN-3",
+        "PAN:club-PAN-4",
+        "PAN:club-PAN-5",
+        "PAN:club-PAN-6",
+        "PAN:club-PAN-7",
+        "PAN:p_976bc572133f1e67",
+        "PAN:club-PAN-9",
+        "PAN:p_4f005f63a7b1f37b",
+        "PAN:club-PAN-11",
+        "PAN:club-PAN-12",
+        "PAN:club-PAN-13",
+        "PAN:club-PAN-14",
+        "PAN:club-PAN-15",
+        "PAN:club-PAN-16",
+        "PAN:club-PAN-17",
+        "PAN:club-PAN-18",
+        "PAN:club-PAN-19",
+        "PAN:club-PAN-20",
+        "PAN:club-PAN-21",
+        "PAN:club-PAN-22",
+        "PAN:club-PAN-23",
+        "PAN:club-PAN-24",
+        "PAN:club-PAN-25",
+        "PAN:club-PAN-26"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "STE",
+      "categorie": [
+        "champions"
+      ],
+      "squadre": 1,
+      "posti": 19,
+      "senzaNome": 0,
+      "identitaNominate": 19,
+      "idonee": {
+        "ricezione": 19,
+        "pericolo": 19,
+        "tiro": 19,
+        "gol": 19
+      },
+      "conTiroBreve": 19,
+      "conPericoloBreve": 19,
+      "identita": [
+        "STE:p_f13d9ec6b2d47e21",
+        "STE:club-STE-2",
+        "STE:p_21028072bd67e55d",
+        "STE:p_242bcb492eb6edde",
+        "STE:p_99703b7100d00194",
+        "STE:p_b8348ea48bcd6e42",
+        "STE:club-STE-7",
+        "STE:club-STE-8",
+        "STE:p_de174e5120e65286",
+        "STE:p_3f1554907db7c4aa",
+        "STE:p_93f9fe5d66db8d51",
+        "STE:club-STE-12",
+        "STE:p_b699791b13ca6db6",
+        "STE:p_66ae63b1fb45462c",
+        "STE:club-STE-15",
+        "STE:club-STE-16",
+        "STE:p_1403f7c0aea2a348",
+        "STE:euro2026_MLT_12",
+        "STE:club-STE-19"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PE88",
+      "categorie": [
+        "leggende"
+      ],
+      "squadre": 1,
+      "posti": 13,
+      "senzaNome": 0,
+      "identitaNominate": 13,
+      "idonee": {
+        "ricezione": 13,
+        "pericolo": 13,
+        "tiro": 13,
+        "gol": 13
+      },
+      "conTiroBreve": 13,
+      "conPericoloBreve": 13,
+      "identita": [
+        "PE88:PE88-piero-ballerini",
+        "PE88:PE88-marco-d-altrui",
+        "PE88:PE88-andrea-papa",
+        "PE88:PE88-nello-rapini",
+        "PE88:PE88-manuel-estiarte",
+        "PE88:PE88-amedeo-pomilio",
+        "PE88:PE88-alberto-battinelli",
+        "PE88:PE88-fabrizio-salonia",
+        "PE88:PE88-antonio-montanaro",
+        "PE88:PE88-paolo-malara",
+        "PE88:PE88-dario-bertazzoli",
+        "PE88:PE88-franco-di-fulvio",
+        "PE88:PE88-enrico-mundula"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PS05",
+      "categorie": [
+        "leggende"
+      ],
+      "squadre": 1,
+      "posti": 13,
+      "senzaNome": 0,
+      "identitaNominate": 13,
+      "idonee": {
+        "ricezione": 13,
+        "pericolo": 13,
+        "tiro": 13,
+        "gol": 13
+      },
+      "conTiroBreve": 13,
+      "conPericoloBreve": 13,
+      "identita": [
+        "PS05:PS05-fabio-violetti",
+        "PS05:PS05-francesco-postiglione",
+        "PS05:PS05-giancarlo-agrillo",
+        "PS05:PS05-fabrizio-buonocore",
+        "PS05:PS05-christos-afroudakis",
+        "PS05:PS05-maurizio-felugo",
+        "PS05:PS05-andrea-scotti-galletta",
+        "PS05:PS05-valentino-gallo",
+        "PS05:PS05-boris-zlokovic",
+        "PS05:PS05-ratko-stritof",
+        "PS05:PS05-luigi-di-costanzo",
+        "PS05:PS05-carlo-silipo",
+        "PS05:PS05-fabio-bencivenga"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PR07",
+      "categorie": [
+        "leggende"
+      ],
+      "squadre": 1,
+      "posti": 13,
+      "senzaNome": 0,
+      "identitaNominate": 13,
+      "idonee": {
+        "ricezione": 13,
+        "pericolo": 13,
+        "tiro": 13,
+        "gol": 13
+      },
+      "conTiroBreve": 13,
+      "conPericoloBreve": 13,
+      "identita": [
+        "PR07:PR07-stefano-tempesti",
+        "PR07:PR07-pietro-figlioli",
+        "PR07:PR07-norbert-madaras",
+        "PR07:PR07-andrea-mangiante",
+        "PR07:PR07-tamas-kasas",
+        "PR07:PR07-vladimir-vujasinovic",
+        "PR07:PR07-maurizio-felugo",
+        "PR07:PR07-alberto-angelini",
+        "PR07:PR07-daniele-bettini",
+        "PR07:PR07-alessandro-calcaterra",
+        "PR07:PR07-leonardo-sottani",
+        "PR07:PR07-arnaldo-deserti",
+        "PR07:PR07-goran-fiorentini"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "PB11",
+      "categorie": [
+        "leggende"
+      ],
+      "squadre": 1,
+      "posti": 13,
+      "senzaNome": 0,
+      "identitaNominate": 13,
+      "idonee": {
+        "ricezione": 13,
+        "pericolo": 13,
+        "tiro": 13,
+        "gol": 13
+      },
+      "conTiroBreve": 13,
+      "conPericoloBreve": 13,
+      "identita": [
+        "PB11:PB11-slobodan-soro",
+        "PB11:PB11-theodoros-chatzitheodorou",
+        "PB11:PB11-nikola-ra-en",
+        "PB11:PB11-milos-korolija",
+        "PB11:PB11-milan-aleksic",
+        "PB11:PB11-dusko-pijetlovic",
+        "PB11:PB11-andrija-prlainovic",
+        "PB11:PB11-aleksandar-radovic",
+        "PB11:PB11-dusan-mandic",
+        "PB11:PB11-stefan-mitrovic",
+        "PB11:PB11-vladimir-vujasinovic",
+        "PB11:PB11-milos-cuk",
+        "PB11:PB11-stefan-zivojinovic"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    },
+    {
+      "codice": "RN09",
+      "categorie": [
+        "leggende"
+      ],
+      "squadre": 1,
+      "posti": 15,
+      "senzaNome": 0,
+      "identitaNominate": 15,
+      "idonee": {
+        "ricezione": 15,
+        "pericolo": 15,
+        "tiro": 15,
+        "gol": 15
+      },
+      "conTiroBreve": 15,
+      "conPericoloBreve": 15,
+      "identita": [
+        "RN09:RN09-dimitri-dugin",
+        "RN09:RN09-andrea-diana",
+        "RN09:RN09-luca-terrosu",
+        "RN09:RN09-andrea-rinaldi",
+        "RN09:RN09-luca-diana",
+        "RN09:RN09-roberto-angius",
+        "RN09:RN09-federico-loddo",
+        "RN09:RN09-daniele-calli",
+        "RN09:RN09-andrea-mattesini",
+        "RN09:RN09-alessandro-farre",
+        "RN09:RN09-nenci",
+        "RN09:RN09-nicola-pisano",
+        "RN09:RN09-dinel-stemate",
+        "RN09:RN09-giammario-dore",
+        "RN09:RN09-alessandro-loi"
+      ],
+      "postiSenzaNome": [],
+      "mancanti": {
+        "ricezione": [],
+        "pericolo": [],
+        "tiro": [],
+        "gol": []
+      },
+      "oltre1400ms": {
+        "tiro": [],
+        "pericolo": []
+      }
+    }
+  ],
+  "provaWebAudio": {
+    "file": "kovacs.mp3",
+    "sha256": "2861fee583bd4619bb1550325da732d5088544df6d076b8490e13a653bb0950d",
+    "durataS": 4.584,
+    "metodo": "Quattro eventi veri della partita CPU Italia–Ungheria col seme 41. Il catalogo mirato del browser comprende le quattro registrazioni di Kovacs e la chiamata di gol. Stesso ID in vasca, controlli delle registrazioni e clock di ciascuna azione. Le pause tra gli episodi sono accorciate nel campione audio.",
+    "eventi": [
+      {
+        "aAlSecondo": 79,
+        "evento": "match:1:47",
+        "azione": "pass",
+        "portatore": "HUN:p_c43d17308ec9eeac",
+        "testo": "Kovacs.",
+        "tono": "ricezione",
+        "registrazione": "w7v121_name_aa2ec24feb39:pass:HUN:p_c43d17308ec9eeac",
+        "partiAscoltate": [
+          "Kovacs."
+        ]
+      },
+      {
+        "aAlSecondo": 84.15,
+        "evento": "match:1:51",
+        "azione": "pass",
+        "portatore": "HUN:p_c43d17308ec9eeac",
+        "testo": "Kovacs…",
+        "tono": "pericolo",
+        "registrazione": "w7nome_pericolo_aa2ec24feb3951",
+        "partiAscoltate": [
+          "Kovacs…"
+        ]
+      },
+      {
+        "aAlSecondo": 132.833,
+        "evento": "match:1:89",
+        "azione": "shot",
+        "portatore": "HUN:p_c43d17308ec9eeac",
+        "testo": "Kovacs!",
+        "tono": "tiro",
+        "registrazione": "w7nome_tiro_aa2ec24feb3951",
+        "partiAscoltate": [
+          "Kovacs!"
+        ]
+      },
+      {
+        "aAlSecondo": 314.567,
+        "evento": "match:1:205",
+        "azione": "maximum_lead",
+        "portatore": "HUN:p_c43d17308ec9eeac",
+        "testo": "Pallone in fondo alla rete! Kovacs!",
+        "tono": "gol",
+        "registrazione": "w7nome_gol_aa2ec24feb3951",
+        "partiAscoltate": [
+          "Pallone in fondo alla rete!",
+          "Kovacs!"
+        ]
+      }
+    ],
+    "registrazioniAvviate": 5,
+    "errori": 0,
+    "sorgentiAllaFine": 0
+  },
+  "provaDurataNativa": {
+    "metodo": "Decodifica delle letture di tiro e pericolo nel vero OfflineAudioContext di Chromium, mono a 24 kHz. Durata del buffer sul clock del dispositivo, comprendente il parlato effettivo dopo la gestione del padding MP3.",
+    "fileDecodificati": 1708,
+    "massimoMs": 1390,
+    "fileOltre1400ms": 0,
+    "scostamentoMassimoDalManifestMs": 0
+  }
+}

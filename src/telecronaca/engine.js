@@ -1,18 +1,30 @@
 import { createMemory } from './memoria.js';
 import { topicForPhrase } from './argomenti.js';
-import { resolvePhrase, selectPhrase } from './selettore.js';
+import { creaCompositore } from './composizioni.js';
+import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
+import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
+import { COMPOSITION_GAP_MS, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
 export function createCommentaryEngine({ phrases = [], clock = () => 0, output, config = {}, onDebug, onWake } = {}) {
   let settings = { ...DEFAULT_CONFIG, ...config };
   const catalog = immutableSnapshot(phrases);
+  const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
+  const byId = compose ? new Map(catalog.map(p => [p.id, p])) : null;
+  const letture = new Map();
+  for (const p of catalog) {
+    if (!p.delivery || !p.subject) continue;
+    const key = `${p.event}:${p.subject.id}`;
+    if (!letture.has(key)) letture.set(key, []);
+    letture.get(key).push(p);
+  }
   const memory = createMemory({ historyLimit: settings.historyLimit, seed: settings.seed });
   let context = immutableSnapshot({}), queue = [], debug = [], enabled = true, paused = false, disposed = false;
   let sequence = 0, utteranceSequence = 0, lastNow = 0, lastFinishedAt = null, pumping = false, seen = new Map();
-  let contextObservedAt = 0;
+  let contextObservedAt = 0, lastReceptionId = null;
+  const heardHistoryNotes = [];
   const limit = (value, maximum) => Math.max(1, Math.min(maximum, Math.floor(Number(value) || maximum)));
   const wake = () => { if (!disposed && enabled && !paused) { try { onWake?.(); } catch { /* Il gioco continua. */ } } };
   function now() {
@@ -26,10 +38,31 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (debug.length > limit(settings.debugLimit, 128)) debug.splice(0, debug.length - limit(settings.debugLimit, 128));
     try { onDebug?.(entry); } catch { /* La diagnosi non può fermare la telecronaca. */ }
   }
-  const scheduler = createScheduler({ output, clock: now, onDebug: report, onFinish: () => {
-    lastFinishedAt = now();
-    if (settings.naturalEditorial && queue.some(item => isGoalEvent(item.event))) wake();
-  } });
+  const scheduler = createScheduler({ output, clock: now, onDebug: report,
+    allowPart: (utterance, index, startedAt) => {
+      const event = utterance.sourceEvent, time = now(), analysis = utterance.speaker === 'analyst';
+      if (!event.highlight && event.type === 'pass' && lastReceptionId != null && event.id !== lastReceptionId) return false;
+      if (staleReason(event, context, time, settings, { analysis, continuing: true })) return false;
+      const duration = durationMs(utterance.parts[index]);
+      return duration > 0 && duration <= availableWindow(event, time, analysis, startedAt);
+    },
+    onPart: (utterance, index) => {
+      memory.recordPart(utterance, index, now());
+      report({ reason: 'part-played', eventId: utterance.eventId, phraseId: utterance.parts[index].phraseId, text: utterance.parts[index].text });
+    },
+    onFinish: () => {
+      lastFinishedAt = now();
+      if (settings.naturalEditorial && queue.some(item => settings.naturalEndings ? isUrgentEvent(item.event) : isGoalEvent(item.event))) wake();
+    },
+  });
+  function yieldVoice(reason, urgency = 'fine') {
+    if (settings.naturalEndings) scheduler.finishAtBoundary(reason, urgency);
+    else scheduler.stop(reason);
+  }
+  function precedence(event) {
+    if (isGoalEvent(event)) return 'gol';
+    return isUrgentEvent(event) ? 'azione' : 'fine';
+  }
   function clear(reason) {
     scheduler.stop(reason);
     if (queue.length) report({ reason, dropped: queue.length });
@@ -56,30 +89,78 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     });
     const active = scheduler.getActive();
     if (active) {
-      if (replayFocus(active.utterance.sourceEvent)) { scheduler.stop('replay-focus'); return; }
-      if (active.utterance.speaker === 'analyst' && active.utterance.sourceEvent.context.phase === 'live'
+      if (replayFocus(active.utterance.sourceEvent)) { yieldVoice('replay-focus'); return; }
+      if (active.utterance.speaker === 'analyst' && active.utterance.eventType !== EVENTO_STORICO && active.utterance.sourceEvent.context.phase === 'live'
           && context.phase === 'live' && context.quietAnalysisAllowed === false) {
-        scheduler.stop('analysis-window-closed');
+        yieldVoice('analysis-window-closed');
         return;
       }
       const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true, analysis: active.utterance.speaker === 'analyst' });
       // Finisce la sillaba della chiamata breve «Tira!», massimo220ms. Il gol
       // resta primo in coda e parte alla fine reale, senza tagliare una parola.
-      if (reason && !(reason === 'stale-score' && shortShotTail(active, time))) scheduler.stop(reason);
+      if (reason === 'stale-match') scheduler.stop(reason);
+      else if (reason && !(reason === 'stale-score' && shortShotTail(active, time))) {
+        yieldVoice(reason, reason === 'stale-score' || reason === 'stale-shootout-score' ? 'gol' : 'fine');
+      }
     }
+  }
+  function recordedPart(phrase, text) {
+    return Object.freeze({ phraseId: phrase.id, text, speaker: phrase.speaker, intensity: phrase.intensity,
+      kind: phrase.kind, ...(phrase.audioId ? { audioId: phrase.audioId, delivery: phrase.delivery } : {}), subjectId: phrase.subject?.id, topic: topicForPhrase(phrase), family: phrase.family || phrase.event });
+  }
+  function durationMs(utterance) {
+    try { return output?.durationMs?.(utterance) ?? null; } catch { return null; }
   }
   function candidateUtterance(event, selected) {
     const phrase = selected.phrase;
-    return immutableSnapshot({
+    return Object.freeze({
+      ...recordedPart(phrase, selected.text),
       id: `${event.context.matchId ?? 'match'}:${++utteranceSequence}`,
-      eventId: event.id, eventType: event.type, phraseId: phrase.id, text: selected.text,
-      speaker: phrase.speaker, intensity: phrase.intensity,
-      kind: phrase.kind, subjectId: phrase.subject?.id,
-      topic: topicForPhrase(phrase),
-      context: event.context, chainId: event.chainId, priority: phrase.speaker === 'analyst' ? Math.min(event.priority, 50) : event.priority,
-      expiresAt: event.expiresAt, family: phrase.family || phrase.event,
-      sourceEvent: event,
+      eventId: event.id, eventType: event.type, context: event.context, chainId: event.chainId,
+      priority: phrase.speaker === 'analyst' ? Math.min(event.priority, 50) : event.priority,
+      expiresAt: event.expiresAt, sourceEvent: event,
     });
+  }
+  function availableWindow(event, time, analysis, startedAt = time) {
+    let ms = compositionWindowMs(event) - Math.max(0, time - startedAt);
+    if (Number.isFinite(event.maxDurationMs)) ms = Math.min(ms, event.maxDurationMs - Math.max(0, time - event.time));
+    if (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay')) {
+      if (!Number.isFinite(context.replay?.remainingMs)) return 0;
+      const margin = Number.isFinite(settings.replayMarginMs) ? Math.max(0, settings.replayMarginMs) : 220;
+      ms = Math.min(ms, context.replay.remainingMs - Math.max(0, time - contextObservedAt) - margin);
+    }
+    return ms;
+  }
+  function composedUtterance(base, phrase, selectionSettings, time) {
+    const event = base.sourceEvent;
+    if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
+    const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
+    if (!(duration > 0) || duration + COMPOSITION_GAP_MS >= window) return base;
+    const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
+    function tonoDisponibile(candidate) {
+      const key = `${candidate.event}:${candidate.subject.id}`;
+      return letture.get(key)?.some(p => (p.relevance || 0) > (candidate.relevance || 0) && accetta(p));
+    }
+    function accetta(candidate) {
+      if (parts.has(candidate)) return true;
+      if (candidate.speaker !== base.speaker) return false;
+      if (candidate.kind === 'player_name' && candidate.subject && tonoDisponibile(candidate)) return false;
+      const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
+      if (!eligible.ok) return false;
+      const part = recordedPart(candidate, eligible.text), length = durationMs(part);
+      if (!(length > 0) || duration + COMPOSITION_GAP_MS + length > window) return false;
+      const reason = scheduler.availability(part);
+      if (reason && reason !== 'clip-not-ready') return false;
+      parts.set(candidate, part);
+      return true;
+    }
+    const pair = compose({ phrase, event, accetta, random: memory.random,
+      usi: p => memory.timesHeard(base.speaker, [p.text]),
+      usiCoppia: pair => memory.timesHeard(base.speaker, pair.map(p => p.text)),
+    });
+    if (pair?.length !== 2 || !pair.includes(phrase) || !pair.every(accetta)) return base;
+    const recordings = Object.freeze(pair.map(p => parts.get(p)));
+    return Object.freeze({ ...base, parts: recordings, text: recordings.map(p => p.text).join(' ') });
   }
   function pump() {
     if (disposed || !enabled || paused || pumping || context.phase === 'menu') return null;
@@ -91,6 +172,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       sortQueue();
       for (let index = 0; index < queue.length; index++) {
         const item = queue[index], event = item.event;
+        const historical = event.type === EVENTO_STORICO;
+        if (historical && (queue.length !== 1 || !finestraStoricaValida(event, context))) {
+          queue.splice(index--, 1); report({ reason: 'history-window-closed', eventId: event.id }); continue;
+        }
         const analysisLimit = Number.isFinite(settings.maxAnalysesPerChain) ? Math.max(0, settings.maxAnalysesPerChain) : Infinity;
         const analyses = memory.getHistory().filter(h => h.speaker === 'analyst' && h.chainId === event.chainId).length;
         if ((item.analysis || event.type === 'replay') && analyses >= analysisLimit) {
@@ -109,7 +194,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? memory.random() < settings.replayAnalystChance : stats.analyst < stats.total * ratio;
         }
         const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
-        let analysis = item.analysis || linkedReplay;
+        let analysis = historical || item.analysis || linkedReplay;
         // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
@@ -120,10 +205,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
         let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        if (historical) pool = pool.filter(phrase => schedaStoricaAmmessa(phrase, context, heardHistoryNotes, time, settings.historyFrequency));
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
           if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
-          const availability = scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
+          const availability = scheduler.availability(recordedPart(phrase, resolved.text));
           return !availability || availability === 'clip-not-ready' && typeof output?.warm === 'function';
         })) {
           analysis = false;
@@ -138,8 +224,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
             const resolved = resolvePhrase(phrase, event);
             if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
-            const utterance = { phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker };
-            if (scheduler.availability(utterance)) return false;
+            const utterance = recordedPart(phrase, resolved.text);
+            const availability = scheduler.availability(utterance);
+            // Anche il nome recitato breve può entrare dalla cache locale.
+            // Se il rilascio o il portatore cambiano durante il decode, decade.
+            if (availability && !(phrase.delivery && availability === 'clip-not-ready' && output?.warm)) return false;
             const duration = output?.durationMs?.(utterance);
             return Number.isFinite(duration) && duration > 0 && duration <= 1400;
           });
@@ -152,6 +241,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
               || !memory.canUse(item.pending.selected.phrase, time, selectionSettings).ok)) item.pending = null;
           const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
             speaker: analysis ? 'analyst' : undefined,
+            relevance: historical ? phrase => preferenzaStorica(phrase, context, heardHistoryNotes, settings.recentHistoryEpisodes) : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
           // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
           // ciascuna clip mancante nella ricerca del fallback audio.
@@ -161,7 +251,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? ritmo : { ...ritmo, urgentGapMs: undefined };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
-          const utterance = item.pending?.utterance || candidateUtterance(event, selected);
+          const base = item.pending?.base ?? candidateUtterance(event, selected);
+          let utterance = item.pending?.utterance ?? composedUtterance(base, selected.phrase, selectionSettings, time);
+          // Una coppia in attesa può non entrare più nel replay dopo il decode.
+          if (utterance.parts) {
+            const partnerCooling = item.pending && utterance.parts.some(part => part.phraseId !== selected.phrase.id
+              && !memory.canUse(byId.get(part.phraseId), time, selectionSettings).ok);
+            if (partnerCooling || durationMs(utterance) > availableWindow(event, time, analysis)) utterance = base;
+          }
           // Una frase più lunga del tempo che manca all'esito coprirebbe il momento da commentare.
           if (Number.isFinite(event.maxDurationMs)) {
             let duration;
@@ -186,19 +283,33 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
                 durationMs: duration, remainingMs: remaining }); continue;
             }
           }
-          const unavailable = scheduler.availability(utterance);
+          let unavailable = scheduler.availability(utterance);
+          if (utterance.parts && unavailable === 'clip-not-ready' && isUrgentEvent(event) && !scheduler.availability(base)) {
+            // Un nome introduttivo ancora freddo non ritarda l'esito già pronto.
+            utterance = base;
+            unavailable = null;
+          }
+          if (utterance.parts && unavailable && unavailable !== 'clip-not-ready') {
+            utterance = base;
+            unavailable = scheduler.availability(base);
+          }
           if (unavailable === 'clip-not-ready' && typeof output?.warm === 'function') {
             // Il candidato resta lo stesso durante la decodifica locale. Non si
             // favoriscono le sole varianti già in cache, né si aggiorna il TTL.
-            if (!item.pending) item.pending = { selected, utterance, warming: false };
+            if (!item.pending || item.pending.utterance !== utterance) item.pending = { selected, utterance, base, warming: false };
             if (!item.pending.warming) {
               const pending = item.pending; pending.warming = true;
               report({ reason: 'clip-warming', eventId: event.id, phraseId: selected.phrase.id });
               const failed = error => {
                 if (disposed || !queue.includes(item) || item.pending !== pending) return;
-                (item.failedClips ||= new Set()).add(selected.phrase.id); item.pending = null;
+                if (utterance.parts) item.pending = { selected, base, utterance: base, warming: false };
+                else {
+                  (item.failedClips ||= new Set()).add(selected.phrase.id);
+                  item.pending = null;
+                }
                 report({ reason: 'clip-warm-failed', eventId: event.id, phraseId: selected.phrase.id,
                   error: error ? String(error) : undefined });
+                wake();
               };
               try { Promise.resolve(output.warm(utterance)).then(ok => {
                 if (!ok) failed();
@@ -222,9 +333,13 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             continue;
           }
           memory.record(utterance, time);
+          if (historical) {
+            heardHistoryNotes.push({ ...memory.getHistory().at(-1), playedSeconds: context.playedSeconds, storia: selected.phrase.storia });
+            settings.onHistoricalNote?.(selected.phrase);
+          }
           queue.splice(index, 1);
-          report({ reason: 'played', eventId: event.id, phraseId: utterance.phraseId, speaker: utterance.speaker,
-            text: utterance.text, priority: utterance.priority, chainId: utterance.chainId,
+          report({ reason: 'played', eventId: event.id, phraseId: utterance.parts?.[0].phraseId ?? utterance.phraseId, speaker: utterance.speaker,
+            text: utterance.parts?.[0].text ?? utterance.text, priority: utterance.priority, chainId: utterance.chainId,
             context: { score: event.context.score, period: event.context.period, clock: event.context.clock, phase: event.context.phase } });
           // B resta sullo stesso fatto/catena. Solo l'analisi di principio dopo
           // un passaggio ha una finestra propria, mai il play-by-play del tiro.
@@ -259,6 +374,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     const prepared = prepareEvent(event, context, time, settings, ++sequence);
     const reason = staleReason(prepared, context, time, settings);
     if (reason) { report({ reason, eventId: prepared.id }); return false; }
+    if (!prepared.highlight && prepared.type === 'pass' && prepared.facts.includes('pass.receptionConfirmed')) {
+      lastReceptionId = prepared.id;
+    }
     seen.set(prepared.id, true);
     if (seen.size > 256) seen.delete(seen.keys().next().value);
     // Le azioni riviste arrivano una dopo l'altra: la voce finisce la frase e poi commenta l'ultima cosa che si vede.
@@ -271,19 +389,23 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     }
     const active = scheduler.getActive()?.utterance;
     if (settings.naturalEditorial && isUrgentEvent(prepared) && active?.sourceEvent.type === 'pass') {
-      scheduler.stop('ordinary-action-interrupt');
+      yieldVoice('ordinary-action-interrupt', precedence(prepared));
     }
+    if (active?.parts && [active.sourceEvent.type, ...active.sourceEvent.alternativeTypes].includes('shot')
+        && ['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'throw_in', 'block'].includes(prepared.type)
+        && !shortShotTail(scheduler.getActive(), time)) yieldVoice('shot-outcome-interrupt', precedence(prepared));
     if (active?.speaker === 'analyst' && context.phase === 'live'
         && (prepared.type === 'shot' || prepared.alternativeTypes.includes('shot') || (prepared.priority >= 50 && prepared.priority < 75))) {
-      scheduler.stop('action-interrupt');
+      yieldVoice('action-interrupt', precedence(prepared));
     }
+    if (prepared.type !== EVENTO_STORICO) queue = queue.filter(item => item.event.type !== EVENTO_STORICO);
     if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
-      scheduler.stop('priority-interrupt');
+      yieldVoice('priority-interrupt', precedence(prepared));
     }
     if (isGoalEvent(prepared)) {
       if (active && (active.speaker === 'analyst' || active.priority < prepared.priority)
-          && !shortShotTail(scheduler.getActive(), time)) scheduler.stop('goal-interrupt');
+          && !shortShotTail(scheduler.getActive(), time)) yieldVoice('goal-interrupt', precedence(prepared));
       queue = queue.filter(item => {
         const drop = item.analysis || item.event.priority <= 40;
         if (drop) report({ reason: 'superseded-by-goal', eventId: item.event.id });
@@ -306,14 +428,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   function reset(matchId) {
     if (disposed) return;
-    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0;
+    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0; lastReceptionId = null; heardHistoryNotes.length = 0;
     memory.reset(settings.seedPerMatch ? `${settings.seed}:${matchId}` : settings.seed); lastFinishedAt = null;
     context = immutableSnapshot({ matchId });
     contextObservedAt = now();
     report({ reason: 'reset', matchId });
   }
   return Object.freeze({
-    push, setContext, pump, reset,
+    push, setContext, pump, reset, clear,
     setEnabled(value) { if (disposed) return; enabled = !!value; if (!enabled) clear('disabled'); },
     setPaused(value) { if (disposed) return; paused = !!value; if (paused) clear('paused'); },
     configure(next = {}) {

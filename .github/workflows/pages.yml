@@ -172,6 +172,7 @@ jobs:
         with:
           browser: true
           dist: true
+      - run: npm run telecronaca-composizioni-browser
       - run: npm run telecronaca-densita
       - run: npm run telecronaca-integrazione -- --no-build
       - run: npm run telecronaca-cache-browser -- --salva=tests/screenshot/telecronaca-cache-v122.json
