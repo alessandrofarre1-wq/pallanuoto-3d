@@ -8,7 +8,7 @@ const polso=new Vector3();
 // cambia: niente misure del DOM nel ciclo della camera.
 export function misuraComandiDiretta(){
   const elementi=[...document.querySelectorAll('#joy, #chiamateAttacco, #fight, #tCambi, #emergenzaBoa, #touch .tb:not(.ang)')];
-  const testata=[...document.querySelectorAll('#hud, #player, #tac')], scelte=document.getElementById('chiamateAttacco');
+  const testata=[...document.querySelectorAll('#hud, #player, #tac')], scelte=document.getElementById('chiamateAttacco'), cambi=document.getElementById('tCambi');
   const fascia={larghezza:0,altezza:0,rettangoli:[],testata:[]};
   const aggiorna=()=>{
     fascia.larghezza=innerWidth;fascia.altezza=innerHeight;
@@ -16,7 +16,9 @@ export function misuraComandiDiretta(){
     fascia.rigaSchemi=riga?.width?riga:null;
     fascia.testata=testata.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.top>=0&&r.bottom<innerHeight*.32);
     // v1.59: dove comincia la riga degli schemi anche quando è nascosta. La TV ferma la conosce in anticipo e non si sposta quando compare.
-    const tablet=document.body.classList.contains('touch-tablet'),sotto=scelte?parseFloat(getComputedStyle(scelte).bottom):NaN;
+    // v2.05: gli schemi sono nella riga in basso e CAMBI in quella sopra; la TV tiene libera la più alta delle due, come prima.
+    const tablet=document.body.classList.contains('touch-tablet');
+    const sotto=Math.max(...[scelte,cambi].map(e=>e?parseFloat(getComputedStyle(e).bottom):NaN).filter(Number.isFinite));
     fascia.fondoTV=innerHeight-(Number.isFinite(sotto)?sotto:60)-(tablet?52:44);
     fascia.altoTV=tablet?Math.max(42,...fascia.testata.map(r=>r.bottom+4)):42;
     fascia.rettangoli=elementi.map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.top>innerHeight*.28);

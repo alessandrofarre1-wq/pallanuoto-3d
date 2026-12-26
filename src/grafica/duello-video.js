@@ -32,6 +32,9 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lott
   // del busto: più su ci sarebbe la testa), da dove ci arrivano e da dove no, m/s, quanto dietro la schiena (seno) può andare
   // il braccio del centroboa e da dove lascia perdere
   corpo:0.225, comodo:0.36, sopra:0.12, spalla:0.72, tocca:[0.42,0.75], arriva:2.4, dietro:[0.45,0.8],
+  // v2.05, la mano si ritira se il braccio non trova una strada libera: quanto entra nell'altro prima di ritirarsi (m), quanto spazio vuole per tornare (m), in quanto si
+  // ritira e in quanto torna (s)
+  ritira:{dentro:0.012, libero:0.05, via:0.25, torna:0.6},
   scosta:[0.28,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
   // il braccio alto (Ale: «la mano va rivolta verso la palla, per intercettarla»): steso verso la palla, palmo aperto davanti a lei. su: quanto sta alto (rad; di più se la
   // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
@@ -51,7 +54,7 @@ export function preparaDuello(R,C){
   const nodi=nodiClip(dati,R,C);for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),altezza:0,altoDa:0,
-    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
+    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,ritira:0,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
 }
 // il giro di gambe riparte dal punto più simile a dove sono
 function faseVicina(s,nome,specchio){
@@ -82,7 +85,7 @@ function sottoAcqua(O,l,peso){
 // J: le giunture disegnate (Jv), aggiornate dal modello. Dopo tutti gli altri movimenti del corpo.
 export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   const C=R.corpo,s=C?.duello;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi){s.chi=chi;s.peso=0;s.stato=null;s.scosta=0;s.tocca.set(0,0,0);}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi){s.chi=chi;s.peso=0;s.stato=null;s.scosta=0;s.ritira=0;s.tocca.set(0,0,0);}
   const o=p.lottaCon,w=p.lottaVivaW||0,vivo=!!o&&!gesto&&!p.excluded&&w>D.lotta[s.peso>0?1:0];
   if(!vivo&&s.peso===0){s.stato=null;return false;}
   if(vivo){
@@ -213,20 +216,23 @@ function tieni(s,O,quale,Q,dt,peso,sulBusto){
     let k=1-ease((quanto-D.corpo-D.tocca[0])/(D.tocca[1]-D.tocca[0]));
     if(!sulBusto){O.bracD.getWorldPosition(u);O.bracS.getWorldPosition(v);w.subVectors(u,v).normalize();z.addVectors(u,v).multiplyScalar(.5).sub(O.bacino.getWorldPosition(v)).normalize();z.cross(w).normalize();      // z: avanti del petto
       brac.getWorldPosition(u);k*=1-ease((-v.copy(c).add(b).sub(u).normalize().dot(z)-D.dietro[0])/(D.dietro[1]-D.dietro[0]));}
-    c.multiplyScalar(k);
+    c.multiplyScalar(k*(1-ease(s.ritira)));
   }
   c.multiplyScalar(peso).sub(s.tocca);const passo=D.arriva*dt;if(c.length()>passo)c.setLength(passo);s.tocca.add(c);
   if(s.tocca.lengthSq()<1e-6)return;
   portaPolso(O,s.mano,b.add(s.tocca));O.bracD.getWorldPosition(e);O.bracS.getWorldPosition(a);e.sub(a).multiplyScalar(s.mano==='D'?.6:-.6);e.y-=.4;qf.copy(brac.quaternion);
   gomitoVerso(brac,avam,mano,e);
   if(Q){      // il gomito gira attorno alla linea fra spalla e mano fin dove il braccio non entra nell'altro
-    pezzi(Q,suoi);brac.getWorldPosition(braccio.a);mano.getWorldPosition(avambraccio.b);avam.getWorldPosition(polsi[0]);z.subVectors(avambraccio.b,braccio.a).normalize();let meglio=Infinity,meta=0;
+    pezzi(Q,suoi);brac.getWorldPosition(braccio.a);mano.getWorldPosition(avambraccio.b);avam.getWorldPosition(polsi[0]);z.subVectors(avambraccio.b,braccio.a).normalize();let meglio=Infinity,meta=0,dentro=0,spazio=0;
     for(const g of GOMITI){
-      braccio.b.copy(polsi[0]).sub(braccio.a).applyAxisAngle(z,g).add(braccio.a);avambraccio.a.copy(braccio.b);let costo=Math.abs(g)*.012+Math.abs(g-s.gomito)*.006;
-      for(const n of suoi)costo+=Math.max(0,braccio.r+n.r-distanza(braccio,n))+Math.max(0,avambraccio.r+n.r-distanza(avambraccio,n));
-      if(costo<meglio){meglio=costo;meta=g;}
+      braccio.b.copy(polsi[0]).sub(braccio.a).applyAxisAngle(z,g).add(braccio.a);avambraccio.a.copy(braccio.b);let costo=Math.abs(g)*.012+Math.abs(g-s.gomito)*.006,entra=0,largo=Infinity;
+      for(const n of suoi){const su=distanza(braccio,n)-braccio.r-n.r,giu=distanza(avambraccio,n)-avambraccio.r-n.r;entra+=Math.max(0,-su)+Math.max(0,-giu);largo=Math.min(largo,su,giu);}
+      costo+=entra;if(costo<meglio){meglio=costo;meta=g;dentro=entra;spazio=largo;}
     }
     s.gomito=verso(s.gomito,meta,D.svelta*dt);
+    // v2.05: se nemmeno girando il gomito il braccio resta fuori dall'altro (le braccia dei due che si incrociano), la mano si ritira verso la posa del filmato e
+    // torna sull'altro quando c'è spazio; in mezzo resta dov'è, così non va avanti e indietro
+    const T=D.ritira;s.ritira=dentro>T.dentro?Math.min(1,s.ritira+dt/T.via):spazio>T.libero?Math.max(0,s.ritira-dt/T.torna):s.ritira;
   }
   brac.getWorldPosition(a);mano.getWorldPosition(b).sub(a).normalize();giraMondo(brac,qa.setFromAxisAngle(b,s.gomito));
   brac.quaternion.copy(qf.slerp(brac.quaternion,clamp(s.tocca.length()/.1,0,1)*peso));brac.updateWorldMatrix(false,true);
