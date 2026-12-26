@@ -1,8 +1,12 @@
-## v2.06 — Il passaggio dal menu alla contesa
+## v2.09 — Il passaggio dal menu alla contesa
 
 In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.
 
 La prima prova mostrava la presentazione in costume e le due file che si incrociavano guardando avanti. Le squadre ora si presentano in accappatoio e i giocatori seguono l’avversario con lo sguardo mentre si incrociano. Le due coppie usano le traiettorie registrate di due interpreti. Nel tuffo il busto punta già verso l’acqua allo stacco. Il montaggio passa direttamente dal riscaldamento in acqua alla presentazione. Il gruppo si stringe davanti al capitano con distanze e tempi di arrivo individuali.
+
+## v2.06 — Marcatore di boa che si rialzava e si ridistendeva
+
+Il marcatore di boa disteso di fianco prendeva la posa del video fotogramma per fotogramma (v1.98), con uno scatto del petto di 13° a ogni giro di gambe, e la lasciava appena la lotta disegnata calava o il duello del gioco si spegneva: si rialzava 9,8 volte al minuto e 4,6 volte al minuto si ridistendeva entro 2 s. Ora il busto segue un’onda sola per spinta e lui resta disteso finché i due sono vicini nella stessa azione (`DUELLO_VIDEO.tiene`); `DUELLO_VIDEO.entra` 0,6 → 0,8 s, `esce` 0,45 → 0,6. La mano appoggiata all’altro si ritirava in 0,25 s (v2.05): ora in 0,12, e il braccio del centroboa si apre già mentre la sua mano si ritira (prima solo a mano tornata).
 
 ## v2.05 — Schemi sopra i cambi, portiere che torna in piedi
 
