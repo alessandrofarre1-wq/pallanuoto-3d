@@ -137,6 +137,9 @@ try {
       assert.ok(spinta.every(r=>Math.abs(r['superficie'+s][1]-coperta)<.03 && r['superficie'+s][2]>=bordo), 'Mano '+s+' fuori appoggio');
       const mano=ingresso('palmo'+s),testa=ingresso('testa'),torace=ingresso('torace'),piede=ingresso('punta'+s);
       assert.ok(mano>=0 && mano<testa && testa<torace && torace<piede, 'Ordine d’ingresso in acqua, lato '+s);
+      const raccordo=tra(tuffo,.80,1),palmo='palmo'+s;
+      assert.ok(raccordo.slice(1).every((r,i)=>distanza(r[palmo],raccordo[i][palmo])<.12),
+        'Il palmo '+s+' scatta nel raccordo tra il tuffo e la prima bracciata');
       for (const [nome,dest] of [['ginocchio',primaGinocchio],['piede',primoPiede]]) {
         const i=uscita.findIndex(r=>r[nome+s][2]>=bordo);
         assert.ok(i>0 && uscita[i][nome+s][1]>=coperta+.04,'In risalita '+nome+' '+s+' attraversa il bordo sotto il piano');

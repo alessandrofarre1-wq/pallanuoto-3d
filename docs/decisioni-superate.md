@@ -2,6 +2,8 @@
 
 In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.
 
+La prima prova mostrava la presentazione in costume e le due file che si incrociavano guardando avanti. Le squadre ora si presentano in accappatoio e i giocatori seguono il compagno con lo sguardo prima e dopo il cinque. I tuffi e la risalita usano gli appoggi effettivi sul bordo.
+
 ## v2.04 — Diretta, tribuna e materiali degli impianti
 
 La regia può abbinare due battute preregistrate della stessa voce a un fatto osservato. I cognomi precedentemente autonomi possono accompagnare il gesto del rispettivo giocatore. La regola audio v1.66 prevedeva soltanto registrazioni d’archivio. I campioni originali prodotti su fal.ai entrano ora nel gioco come MP3 locali con provenienza documentata.

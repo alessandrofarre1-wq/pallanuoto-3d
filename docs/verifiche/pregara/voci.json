@@ -1,0 +1,238 @@
+{
+  "durata": 63.03056689342404,
+  "spento": 0,
+  "scaletta": [
+    [
+      "saluto",
+      3.83
+    ],
+    [
+      "risposta",
+      3.43
+    ],
+    [
+      "ingresso",
+      2.85
+    ],
+    [
+      "precedente",
+      6.36
+    ],
+    [
+      "risultato",
+      9.35
+    ],
+    [
+      "acqua",
+      3.91
+    ],
+    [
+      "presentazione",
+      5.5
+    ],
+    [
+      "cinque",
+      2.47
+    ],
+    [
+      "pronostico",
+      3.41
+    ],
+    [
+      "cerchio",
+      3.46
+    ],
+    [
+      "sprint",
+      3.69
+    ]
+  ],
+  "eventi": [
+    {
+      "id": "saluto",
+      "da": 0.499,
+      "scena": "tribuna",
+      "testo": "Benvenuti alla partita. Ci siamo anche noi, pronti a raccontarvela.",
+      "clip": [
+        "pregara_saluto_standard_02"
+      ]
+    },
+    {
+      "id": "risposta",
+      "da": 4.621,
+      "scena": "tribuna",
+      "testo": "Ciao a tutti. Oggi terrei d’occhio soprattutto il duello ai due metri.",
+      "clip": [
+        "pregara_risposta_standard_02"
+      ]
+    },
+    {
+      "id": "ingresso",
+      "da": 8.249,
+      "scena": "ingresso",
+      "testo": "Da una parte, l’Italia. Ed ecco l’Ungheria.",
+      "clip": [
+        "pregara_squadra_ita_prima",
+        "pregara_squadra_hun_seconda"
+      ]
+    },
+    {
+      "id": "precedente",
+      "da": 11.291,
+      "scena": "secco",
+      "testo": "Queste due nazionali si sono affrontate all’Europeo in Croazia del duemilaventiquattro. In quella partita vinse l’Italia, dodici a sette.",
+      "clip": [
+        "storico_sfida_zagabria_hun_ita_0116_hun"
+      ]
+    },
+    {
+      "id": "risultato",
+      "da": 19.02,
+      "scena": "acqua",
+      "testo": "Mondiali · Ungheria 12–9 Serbia",
+      "clip": [
+        "pregara_competizione_mondiali_01",
+        "pregara_squadra_hun_nome",
+        "pregara_risultati_vittoria_02",
+        "pregara_punteggio_primo_12",
+        "pregara_punteggio_secondo_09",
+        "pregara_risultati_avversaria_02",
+        "pregara_squadra_srb_nome"
+      ]
+    },
+    {
+      "id": "presentazione",
+      "da": 35.08,
+      "scena": "presentazione",
+      "testo": "Lorenzo Bruni · Benedek Batizi",
+      "clip": [
+        "pregara_presentazione_standard_02",
+        "w7v121_name_c17068149010",
+        "w7v121_name_f90deb4e461d"
+      ]
+    },
+    {
+      "id": "cinque",
+      "da": 42.048,
+      "scena": "cinque",
+      "testo": "I compagni si danno il cinque, uno dopo l’altro.",
+      "clip": [
+        "pregara_cinque_standard_02"
+      ]
+    },
+    {
+      "id": "pronostico",
+      "da": 51.049,
+      "scena": "cerchio",
+      "testo": "Ungheria favorita · 76–84",
+      "clip": [
+        "pregara_pronostico_hun"
+      ]
+    },
+    {
+      "id": "sprint",
+      "da": 58.009,
+      "scena": "linea",
+      "testo": "Le squadre prendono posizione per la prima palla. Pronti allo sprint.",
+      "clip": [
+        "pregara_sprint_standard_02"
+      ]
+    }
+  ],
+  "native": [
+    {
+      "da": 0.499,
+      "durata": 3.83,
+      "fine": 4.331
+    },
+    {
+      "da": 4.621,
+      "durata": 3.43,
+      "fine": 8.06
+    },
+    {
+      "da": 8.249,
+      "durata": 1.6,
+      "fine": 9.851
+    },
+    {
+      "da": 9.999,
+      "durata": 1.11,
+      "fine": 11.111
+    },
+    {
+      "da": 11.279,
+      "durata": 6.31,
+      "fine": 17.589
+    },
+    {
+      "da": 19.02,
+      "durata": 1.36,
+      "fine": 20.39
+    },
+    {
+      "da": 20.468,
+      "durata": 0.81,
+      "fine": 21.281
+    },
+    {
+      "da": 21.42,
+      "durata": 2.12,
+      "fine": 23.699
+    },
+    {
+      "da": 23.87,
+      "durata": 0.73,
+      "fine": 24.61
+    },
+    {
+      "da": 24.668,
+      "durata": 0.64,
+      "fine": 25.31
+    },
+    {
+      "da": 25.408,
+      "durata": 2.25,
+      "fine": 27.661
+    },
+    {
+      "da": 27.809,
+      "durata": 0.6,
+      "fine": 28.43
+    },
+    {
+      "da": 35.08,
+      "durata": 3.9,
+      "fine": 38.98
+    },
+    {
+      "da": 39.12,
+      "durata": 0.49,
+      "fine": 39.61
+    },
+    {
+      "da": 39.75,
+      "durata": 0.71,
+      "fine": 40.461
+    },
+    {
+      "da": 42.04,
+      "durata": 2.47,
+      "fine": 44.51
+    },
+    {
+      "da": 51.049,
+      "durata": 3.41,
+      "fine": 54.457
+    },
+    {
+      "da": 58.009,
+      "durata": 3.69,
+      "fine": 61.71
+    }
+  ],
+  "errori": [],
+  "attiveAllaFine": 0,
+  "pcm": 22433280,
+  "compresso": 12555936
+}

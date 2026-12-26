@@ -1,0 +1,89 @@
+{
+  "metodo": "Partita aperta dal menu in Chromium su renderer SwiftShader. Fotogrammi nativi WebGL 680×384, profilo fluida. Le prime due righe della tavola usano le due camere del gioco. Le tre immagini in basso sono controcampi di ispezione sulla stessa scena e sullo stesso rig. Per misurare gli sguardi confrontiamo la normale del volto con la direzione verso la testa del compagno. Le misure sono riferite alle due coppie campionate.",
+  "rose": [
+    14,
+    14
+  ],
+  "campioneHz": 60,
+  "secondiDiScena": 6,
+  "coppie": [
+    {
+      "postoInFila": 4,
+      "secondiContatto": 43.579,
+      "minimaDistanzaPalmiCentimetri": 0.0,
+      "massimaRotazioneTestaGradiPerFotogramma": 3.39,
+      "massimaTraslazionePalmoMetriPerFotogramma": 0.126,
+      "foto": [
+        {
+          "istante": 43.312,
+          "palmiCentimetri": 27.84,
+          "sguardoVersoIlCompagnoGradi": [
+            5.35,
+            5.7
+          ],
+          "chiamate": 61,
+          "triangoli": 85623
+        },
+        {
+          "istante": 43.579,
+          "palmiCentimetri": 0.0,
+          "sguardoVersoIlCompagnoGradi": [
+            9.9,
+            9.76
+          ],
+          "chiamate": 59,
+          "triangoli": 83468
+        },
+        {
+          "istante": 43.812,
+          "palmiCentimetri": 93.41,
+          "sguardoVersoIlCompagnoGradi": [
+            24.1,
+            23.97
+          ],
+          "chiamate": 60,
+          "triangoli": 86375
+        }
+      ]
+    },
+    {
+      "postoInFila": 9,
+      "secondiContatto": 45.609,
+      "minimaDistanzaPalmiCentimetri": 0.0,
+      "massimaRotazioneTestaGradiPerFotogramma": 3.22,
+      "massimaTraslazionePalmoMetriPerFotogramma": 0.138,
+      "foto": [
+        {
+          "istante": 45.342,
+          "palmiCentimetri": 29.49,
+          "sguardoVersoIlCompagnoGradi": [
+            5.95,
+            5.65
+          ],
+          "chiamate": 61,
+          "triangoli": 87045
+        },
+        {
+          "istante": 45.609,
+          "palmiCentimetri": 0.0,
+          "sguardoVersoIlCompagnoGradi": [
+            9.89,
+            9.92
+          ],
+          "chiamate": 61,
+          "triangoli": 82703
+        },
+        {
+          "istante": 45.842,
+          "palmiCentimetri": 72.12,
+          "sguardoVersoIlCompagnoGradi": [
+            24.32,
+            24.23
+          ],
+          "chiamate": 61,
+          "triangoli": 86571
+        }
+      ]
+    }
+  ]
+}

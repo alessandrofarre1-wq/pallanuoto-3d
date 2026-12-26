@@ -96,6 +96,7 @@ try {
   await esci(); await impostazioni(); await clic('#giocaConPregara'); await clic('#pregaraSalta');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   await esci(); await impostazioni(); await clic('#goBtn');
+  assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.pregara.stato()),null);
   assert.deepEqual(errors,[]);
   assert.deepEqual(audio,[],'Con telecronaca spenta la presentazione non scarica voci');
