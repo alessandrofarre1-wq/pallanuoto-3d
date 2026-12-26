@@ -8,7 +8,7 @@ import { aMeta } from './clip-video.js';
 // a quella del video. Chi si ferma di solito si gira anche verso la palla, di 85 gradi in mezzo secondo: le gambe partono da dove sono nell'acqua e
 // raggiungono il corpo già sotto, invece di girargli dietro distese come una pala. Prima girano le spalle, poi il bacino con le gambe (segue: secondi di
 // ritardo; torce: quanto al massimo, rad; bacino: la sua parte), e resta dietro la gamba dalla parte in cui si gira; esce: per passare a quello che fa dopo, fine: da quanto prima; gira: rad in un fotogramma oltre i quali si sta girando; via: se comincia un gesto; nuota: assetto oltre il quale stava nuotando.
-export const ALZA_VIDEO=Object.freeze({ ritmo:1.5, entra:0.34, esce:0.3, fine:0.12, segue:0.15, torce:1.3, bacino:0.65, gira:0.03, via:0.18, nuota:0.85 });
+export const ALZA_VIDEO=Object.freeze({ ritmo:1.5, ritmoGiro:2.2, entra:0.34, esce:0.3, fine:0.12, segue:0.15, segueGiro:0.06, torce:1.3, bacino:0.65, gira:0.03, via:0.18, nuota:0.85 });
 // PARTE A NUOTO (v1.97): il contrario, altrettanto frequente. Prima le gambe passavano da sotto a dietro in un quinto di secondo, distese. Nel video una
 // gamba spinge verso il fondo e indietro, le ginocchia si piegano mentre il busto va giù in avanti, poi la sforbiciata lo manda via disteso.
 // parte: fotogramma da cui comincia; dritto: assetto sotto il quale era in piedi nell'acqua; da: assetto da cui sta partendo; il petto è quello del gioco.
@@ -23,12 +23,14 @@ const qa=new THREE.Quaternion(),qp=new THREE.Quaternion(),qt=new THREE.Quaternio
 const a=new THREE.Vector3(),b=new THREE.Vector3(),prima=new THREE.Vector3();
 export function preparaAlza(nodi){
   const usati=nodi.filter(n=>n.gamba||n.nome in TRONCO);
-  return {nodi:usati,petto:nodi.find(n=>n.nome==='spine_03'),pose:nodi.map(()=>new THREE.Quaternion()),adesso:usati.map(()=>new THREE.Quaternion()),da:usati.map(()=>new THREE.Quaternion()),vista:usati.map(()=>new THREE.Quaternion()),nome:'alza',nuovo:false,ferma:false,gira:0,mix:1,ritardo:0,verso:null,strada:usati.map(()=>new THREE.Quaternion(0,0,0,0)),strada2:usati.map(()=>new THREE.Quaternion(0,0,0,0)),base:new THREE.Quaternion(),orma:new Float32Array(6),f:0,peso:0,attiva:false,specchio:false,nuotava:false,dritta:false,assetto:0,spinta:usati.map(()=>new THREE.Quaternion()),passo:0,dt:0,vecchio:9};
+  return {nodi:usati,petto:nodi.find(n=>n.nome==='spine_03'),pose:nodi.map(()=>new THREE.Quaternion()),adesso:usati.map(()=>new THREE.Quaternion()),da:usati.map(()=>new THREE.Quaternion()),vista:usati.map(()=>new THREE.Quaternion()),nome:'alza',nuovo:false,ferma:false,gira:0,giroAtteso:0,mix:1,ritardo:0,verso:null,strada:usati.map(()=>new THREE.Quaternion(0,0,0,0)),strada2:usati.map(()=>new THREE.Quaternion(0,0,0,0)),base:new THREE.Quaternion(),orma:new Float32Array(6),f:0,peso:0,attiva:false,specchio:false,nuotava:false,dritta:false,assetto:0,spinta:usati.map(()=>new THREE.Quaternion()),passo:0,dt:0,vecchio:9};
 }
 // Comincia un movimento. Da fermo le gambe partono da dove sono disegnate in questo fotogramma (applicaAlza), dopo gli altri movimenti dei video.
 function comincia(s,nome,gira,campiona){
   s.passo=0;      // v2.00: quanto si stava inclinando il busto è da misurare di nuovo (applicaAlza)
-  const nuovo=s.peso===0;s.nome=nome;s.attiva=true;s.f=MOVIMENTI[nome].parte||0;s.mix=0;s.ferma=false;s.nuovo=nuovo;s.gira=gira;for(const q of s.strada)q.set(0,0,0,0);
+  const nuovo=s.peso===0;s.nome=nome;s.attiva=true;s.f=MOVIMENTI[nome].parte||0;s.mix=0;s.ferma=false;s.nuovo=nuovo;
+  s.gira=nome==='alza'&&s.giroAtteso?s.giroAtteso:gira;      // v2.02: chi si alza per il giro con la palla sa già da che parte girerà, anche se il giro è appena cominciato
+  for(const q of s.strada)q.set(0,0,0,0);
   if(nuovo){s.ritardo=0;for(const q of s.strada2)q.set(0,0,0,0);}
   else{s.da.forEach((q,i)=>q.copy(s.vista[i]));if(nome==='parte')scegliGamba(s,campiona);}
 }
@@ -49,10 +51,11 @@ export function tempoAlza(s,assetto,puo,dt,clip,campiona,fps){
   else if(s.dritta&&risale&&assetto>PARTE_VIDEO.da){s.dritta=false;if(puo)comincia(s,'parte',gira,campiona);}
   const A=MOVIMENTI[s.nome],fine=clip[s.nome].frames-1;
   if(s.nome==='parte')s.nodi.forEach((n,i)=>{if(!n.gamba)s.da[i].premultiply(qt.setFromAxisAngle(SU,gira));});      // chi parte dopo una girata: il busto gira con lui, solo le gambe restano indietro
-  s.ritardo=Math.max(-A.torce,Math.min(A.torce,s.ritardo-gira))*Math.exp(-dt/A.segue);
+  s.ritardo=Math.max(-A.torce,Math.min(A.torce,s.ritardo-gira))*Math.exp(-dt/(s.giroAtteso&&A.segueGiro||A.segue));
   if(s.attiva&&(!puo||(s.nome==='alza'?risale:scende))){s.attiva=false;s.svelta=!puo;s.ferma=s.nome==='parte'&&scende;if(s.nome==='parte'&&assetto<PARTE_VIDEO.dritto)s.dritta=true;}      // ha cambiato idea: le gambe non finiscono di distendersi
-  if(s.attiva||s.peso>0&&!s.ferma)s.f=Math.min(fine,s.f+dt*fps*A.ritmo);
-  if(s.attiva&&s.f>=fine-A.fine*fps*A.ritmo){s.attiva=false;s.svelta=false;}
+  const ritmo=s.giroAtteso&&A.ritmoGiro||A.ritmo;
+  if(s.attiva||s.peso>0&&!s.ferma)s.f=Math.min(fine,s.f+dt*fps*ritmo);
+  if(s.attiva&&s.f>=fine-A.fine*fps*ritmo){s.attiva=false;s.svelta=false;}
   s.mix=Math.min(1,s.mix+dt/A.entra);
   // v2.00: il busto da cui si parte continua a inclinarsi come si inclinava alla partenza (s.spinta in s.passo secondi, vedi applicaAlza), sempre meno:
   // quanto vale a metà di questo fotogramma, così in tutto fa la stessa strada con pochi o con tanti fotogrammi al secondo

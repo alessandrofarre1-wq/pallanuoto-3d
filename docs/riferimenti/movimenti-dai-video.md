@@ -1,7 +1,7 @@
 # Movimenti dei video di Ale: che cosa c’è nel gioco e che cosa manca
 
 Elenco mandato da Ale il 25/12/2026, in cinque capitoli. I video restano fuori dal progetto: qui ci sono solo i movimenti, con parole nostre.
-Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimento è tarato su un uomo. Finte: solo se Ale lo chiede.
+Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimento è tarato su un uomo. Finte: dal 26/12 si prendono dai video (Ale: «ce ne sono di diversi tipi quindi si può creare la giusta variabilità»); prima erano escluse.
 
 | Movimento | Nel gioco | Da fare |
 |---|---|---|
@@ -20,7 +20,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Difesa: distesi davanti a chi ha la palla | chi difende dritto (v1.94) | distesi, con il braccio alto |
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
 | Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
-| Attacco: nuota, riceve da dietro e gira per proteggere la palla | presa alta (v1.96), parte a nuoto (v1.97) | il giro intero dopo la presa (letto il 26/12) |
+| Attacco: nuota, riceve da dietro e gira per proteggere la palla | giro con la palla (v2.02), presa alta (v1.96), parte a nuoto (v1.97) | |
 | Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | palla protetta ferma (v1.90) | lo scivolamento all’indietro (letto il 26/12) |
 
 ## Marcatore del centroboa, primo video (25/12)
@@ -51,11 +51,21 @@ su se stesso mentre passa: prima si vede la nuca, poi il profilo, poi il viso, e
 via da chi guarda e sale di circa 35 gradi; una coscia va di lato con la gamba in giù, l’altra scende con il tallone raccolto in alto. Alla fine il busto è inclinato
 di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 
+## Quando si usano i movimenti dei video d’attacco (Ale, 26/12)
+- **Giro con la palla** (nuota, riceve da dietro e gira su sé stesso per proteggerla): «di solito è un movimento che viene fatto da chi riceve o dal portiere o
+  dal compagno per andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Nel gioco dalla v2.02.
+- **Scivolamento di fianco** (ci si sposta distesi di lato guardando la palla, poi ginocchia sotto le anche e ci si alza a ricevere): «viene usato per effettuare
+  il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Da fare (v2.03).
+- **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
+  avere più visuale». Da fare (v2.04).
+- **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Da fare (v2.05).
+
 ## Nuoto, ricezione da dietro e giro (26/12)
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
 le ginocchia si raccolgono verso la pancia; prende la palla in alto; continua a girare dalla stessa parte finché dà la schiena a chi guarda (in tutto un giro quasi
-intero), posa la palla sull’acqua davanti a sé e riparte a nuoto. Presa alta e ripartenza ci sono già (v1.96, v1.97); manca il giro intero, che chiede anche al
-gioco di decidere quando farlo. Non ancora usato.
+intero), posa la palla sull’acqua davanti a sé e riparte a nuoto. Tempi letti: fermo e raccolto 0,5-0,7 s prima della presa, mezzo giro in circa 0,5 s, riparte a
+nuoto 0,6 s dopo la presa. Nel gioco dalla v2.02 (`giro-ricezione.js`, `grafica/giro-vista.js`): il giro lo decide il gioco e lo disegna una rotazione continua del corpo
+sopra i movimenti che c’erano già (alzata, presa alta, ripartenza); le gambe si raccolgono sotto il corpo mentre gira.
 
 ## Scivolamento all’indietro per proteggere la palla (26/12)
 Attaccante e difensore uno di fronte all’altro. L’attaccante ha la palla sott’acqua nella mano, il braccio libero disteso a pelo d’acqua verso il difensore, il busto

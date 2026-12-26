@@ -26,6 +26,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
+import { giroPresaVista, restoGiroAllArrivo, testaGiroPresa } from './giro-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
@@ -720,7 +721,8 @@ function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.
 const SOPRA_TESTA=0.38;      // unità del corpo: riferimento della freccia sopra l'osso della testa
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
 // v1.99: l'angolo è rispetto al corpo disegnato, che può essere un po' indietro rispetto al fronte del gioco (GIRO_VISTA): chi aspetta la palla la guarda davvero
-const versoLocale=(p,x,z)=>Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0);
+// v2.02: e alla figura che fa il giro con la palla (giro-vista.js); lì l'angolo torna fra -π e π
+const versoLocale=(p,x,z)=>{ const a=Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0), g=p.giroPV?.g; return g?Math.atan2(Math.sin(a+g),Math.cos(a+g)):a; };
 // CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
 // fermo aspetta come chi attacca. Ogni braccio che il gioco tiene alzato (muro, mano verso la palla, contrasto) resta com'è.
 function marcaVideo(p,T,J,atto,altro,fermo){
@@ -774,8 +776,9 @@ function azioneVideo(p,T,J,atto,altro,dt){
   const attacco=(ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null))===p.team;
   const eretto=gioca&&!tieneLui&&!pesoSulDorso(p)&&!T.preparaAlVolo, pronto=eretto&&!indietro, marca=eretto&&!attacco&&(!indietro||va<MARCA_VIDEO.arretra)?marcaVideo(p,T,J,atto,altro,fermo):null;
   const avanti=p.vx*p.fx+p.vz*p.fz;      // v1.92: va dove guarda, non di lato né indietro
+  const restoGiro=arriva?restoGiroAllArrivo(p,manca):null;      // v2.02: chi fa il giro con la palla la prende davanti a sé; la presa si gira solo di quello che il giro non fa in tempo a fare
   return {tiene:libero&&tieneLui&&!!T.ballHand,avanza:avanti>.7*va?avanti:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
-    prende:arriva?{manca,verso:versoLocale(p,ball.x,ball.z),quota:quota/VIS}:null,
+    prende:arriva?{manca,verso:restoGiro??versoLocale(p,ball.x,ball.z),quota:quota/VIS,frontale:restoGiro!==null}:null,
     raccoglie:bassa||libero&&raccolta?{manca:bassa?Math.max(.001,manca):0,verso:raccolta&&rp?versoLocale(p,rp.x,rp.z):versoLocale(p,ball.x+ball.vx*manca,ball.z+ball.vz*manca)}:null,
     palla:arriva||bassa?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
     aspetta:pronto&&fermo&&(attacco?libero:marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
@@ -939,6 +942,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       // teso dietro la testa, dalla parte opposta all'avversario (resta sul lato del braccio che la tiene)
       let o=null,od=PROTEGGI_DIST;
       for(const q of allPlayers){ if(q.team===p.team||q.excluded||q.isGK) continue; const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<od){ od=d; o=q; } }
+      if(p.giroPV) o=null;      // v2.02: chi sta facendo il giro con la palla la protegge girando tutto il corpo (giro-vista.js)
       // v0.55 (Ale: «posizione del braccio totalmente innaturale; il corpo e la testa devono essere girati»): per proteggere la
       // palla NON si stende il braccio dietro la schiena a busto fermo; si GIRANO spalle, busto e testa, mettendo la spalla libera
       // verso l'avversario e la palla dall'altra parte, con il braccio di lato e in alto (rotazione fino a PROTEGGI_GIRO rad)
@@ -1062,7 +1066,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     }
     // La posa fisica prepara la destra prima di una presa. Il mancino anticipa
     // invece la palla con la sinistra, la stessa mano che la terrà dopo il tocco.
-    if(!hold&&!T.preparaAlVolo&&!p.isGK&&p.mano==='S'&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
+    // v2.02: non nel giro con la palla (giro-vista.js): lì il corpo disegnato gira e la palla, per il fronte del gioco, è dietro la schiena; la mano la porta la presa del video
+    if(!hold&&!T.preparaAlVolo&&!p.isGK&&p.mano==='S'&&!p.giroPV&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p){
       const dx=ball.x-p.x, dz=ball.z-p.z, velocita=Math.hypot(ball.vx,ball.vz)||1;
       const peso=ease(clamp(1-Math.hypot(dx,dz)/(velocita*.45),0,1))*(1-e);
       if(peso>0){
@@ -1269,7 +1274,9 @@ export function updateRig(p,dt,t){
   // e girato (v0.51, video e diagnosi di Ale su iPhone: corpo contro moto fino al 35% dopo i replay).
   const nuovaVista=!p.giuntiVista||game.state==='countdown';      // corpo mai disegnato o partita che ricomincia: anche l'ultimo passo (arti-lisci.js) riparte da capo
   const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
-  const rv=giroVista(p,ry,dt,resetVista,ball.holder===p||!!p.act||!!p.charging||p.isGK||(ball.state==='flight'&&ball.target===p)||(!ball.holder&&Math.hypot(ball.x-p.x,ball.z-p.z)<GIRO_VISTA.vicino));
+  // v2.02: chi fa il giro con la palla gira tutta la figura in più rispetto al gioco (giro-vista.js); petto, bacino e gambe vengono dietro come per ogni giro
+  const giroPalla=p.isGK?0:giroPresaVista(p,dt,nuovaVista); if(!p.isGK) p.giroVista=giroPalla;
+  const rv=giroPalla+giroVista(p,ry,dt,resetVista,ball.holder===p||!!p.act||!!p.charging||p.isGK||(ball.state==='flight'&&ball.target===p)||(!ball.holder&&Math.hypot(ball.x-p.x,ball.z-p.z)<GIRO_VISTA.vicino));
   const SV=resetVista||!p.spinaV?(p.spinaV={petto:rv+dPet,bacino:rv+dBac,gambe:rv+dGam}):p.spinaV;
   const vPet=segui('petto',0.07,0.3,SV,rv), vBac=segui('bacino',0.17+0.05*disteso,0.42+0.3*disteso,SV,rv), vGam=segui('gambe',0.3+0.1*disteso,0.6+0.5*disteso,SV,rv);
   // v1.96: chi si ferma di colpo contro un altro perde velocità in un istante: le gambe disegnate ci arrivano in un decimo di secondo, non in un fotogramma
@@ -1351,7 +1358,8 @@ export function updateRig(p,dt,t){
       h[0]=S[0]+x*n; h[1]=S[1]+giu*n; h[2]=S[2]+z*n; v[0]=h[0]; v[1]=h[1]; v[2]=h[2]; }
     p.pallaAcquaVista=(p.pallaAcquaVista||0)+((T.pallaInAcqua||0)-(p.pallaAcquaVista||0))*kb; T.pallaInAcqua=p.pallaAcquaVista; }
   gomitoSenzaSalti(p,Jv,dtG,resetVista||parataCondivisa||!!T.gestoRigore||p.isGK,p.act||p.charging?(p.mano==='S'?'L':'R'):null);
-  { const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
+  { const tg=testaGiroPresa(p); if(tg!==null) T.testaGiro=tg;      // v2.02: nel giro con la palla la testa precede il corpo
+    const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
   if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const stile=T.gestoRigore?null:atto?.kind==='fake'?(atto.stileFinta||stileFinta(p.scheda)):p.charging&&!p.act?stileFinta(p.scheda):null;
