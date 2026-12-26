@@ -11,7 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
-- [v2.03 — Telecronaca italiana e suoni da bordo vasca](versioni/v203-telecronaca-suoni.md).
+- [v2.03 — Telecronaca in diretta, tribuna, piscine e giocatori](versioni/v203-telecronaca-suoni.md).
 - [v2.02 — La stessa porta per entrambi, precisione e forza del rigore](versioni/v202-rigore-angolo-precisione.md).
 - [v2.01 — Il duello dai cinque metri, le piscine italiane e le squadre Leggenda](versioni/v201-rigori-piscine-leggende.md).
 - [v2.00 — Braccia e gambe senza scatti](versioni/v200-arti-lisci.md).

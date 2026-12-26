@@ -43931,22 +43931,22 @@
       "subjectIds": [
         "NED:euro2026_NED_15"
       ],
-      "duration": 1.46,
-      "url": "./audio/telecronaca/nomi-interpretati/36/w7nome_tiro_88e9d3d2df699d.mp3",
-      "bytes": 12288,
-      "sha256": "aaea52404131e9a55f652b3e3479ad4c73c0b6d82daf265531e68460929fca10",
+      "duration": 1.25,
+      "url": "./audio/telecronaca/nomi-interpretati/r2/36/w7nome_tiro_88e9d3d2df699d.mp3",
+      "bytes": 10752,
+      "sha256": "664951413f4693b64d808167e171b17ba529aa59c099b0d47a3c6eb6627360a6",
       "codec": "mp3",
       "channels": 1,
       "sampleRate": 24000,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2b34d-1522-78a3-b47b-f6b06d7db511",
-        "sha256": "d46cf75720f6e88e78f393be2fab5b2e3b2413a12d30d623c44de78694068ae8"
+        "requestId": "01a2b356-ea58-7620-ac86-eb1a2f424125",
+        "sha256": "c02c22fb38a3aaf5c9da5c21f4a6b426eb74d1e0f594c0f80654300561ff5d46"
       },
       "normalization": {
         "method": "EBU R128, guadagno lineare",
         "integratedLufs": -18.0,
-        "truePeakDbTP": -5.64
+        "truePeakDbTP": -2.17
       }
     },
     {
@@ -44026,22 +44026,22 @@
         "ESP:p_bc32ad0c4d2ba4bd",
         "BAR:p_bc32ad0c4d2ba4bd"
       ],
-      "duration": 1.47,
-      "url": "./audio/telecronaca/nomi-interpretati/30/w7nome_tiro_71a66d385e7cad.mp3",
-      "bytes": 12480,
-      "sha256": "fc69f0c675fc2e99e5707715c5bffc7048c350c1ee494f4df8877af79159b7c0",
+      "duration": 1.16,
+      "url": "./audio/telecronaca/nomi-interpretati/r2/30/w7nome_tiro_71a66d385e7cad.mp3",
+      "bytes": 9984,
+      "sha256": "8ff17c3b5b1a696d64cca29f513a3fb53feba9027805fc12f76fd7422bf04802",
       "codec": "mp3",
       "channels": 1,
       "sampleRate": 24000,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2b34d-1043-7052-9cbe-8469f33333d7",
-        "sha256": "96ccaefebbea3b359c098dbb941293d6b2855da74622ba6690feb3628c53ac38"
+        "requestId": "01a2b356-ea57-72a2-920a-4152c0ff0768",
+        "sha256": "060f47c074c2299327502d4f6b29120173fbef4997fb595951f9c9139b3a506b"
       },
       "normalization": {
         "method": "EBU R128, guadagno lineare",
         "integratedLufs": -18.0,
-        "truePeakDbTP": -5.91
+        "truePeakDbTP": -3.45
       }
     },
     {
@@ -53690,22 +53690,22 @@
       "subjectIds": [
         "MNE:p_2b26c9e345bd1625"
       ],
-      "duration": 1.43,
-      "url": "./audio/telecronaca/nomi-interpretati/c0/w7nome_pericolo_101b9f2bdfcf52.mp3",
-      "bytes": 12096,
-      "sha256": "e70d4ab04099e1ec3ee15226151f2f407dc4ee40cf3b33d77ef31f4e3e7aaa78",
+      "duration": 0.67,
+      "url": "./audio/telecronaca/nomi-interpretati/r2/c0/w7nome_pericolo_101b9f2bdfcf52.mp3",
+      "bytes": 5952,
+      "sha256": "f4a5ebed23e3de938518f43dc633b8f7709ec4f29370ce555ebe74f4465b9389",
       "codec": "mp3",
       "channels": 1,
       "sampleRate": 24000,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2b34e-d85b-7ed2-9b59-9699bbc40397",
-        "sha256": "9f4e0b05a3ad835d6effa8bfa7559a9878fbc8e1d56add276b5e2e15bd30317e"
+        "requestId": "01a2b356-ea5f-7041-9a8a-14dc0147d544",
+        "sha256": "0d7cfbd494789e5d36d0df193aa069425a74a94eabc10d861c840e10e8b5c8a1"
       },
       "normalization": {
         "method": "EBU R128, guadagno lineare",
-        "integratedLufs": -18.0,
-        "truePeakDbTP": -4.2
+        "integratedLufs": -20.11,
+        "truePeakDbTP": -1.7
       }
     },
     {
@@ -59880,22 +59880,22 @@
       "subjectIds": [
         "CHN:p_498c363df6d66915"
       ],
-      "duration": 1.44,
-      "url": "./audio/telecronaca/nomi-interpretati/7d/w7nome_pericolo_59e414b6569a6a.mp3",
-      "bytes": 12096,
-      "sha256": "35cbc10d735bda8725f35f6d5cda0cd2bb432176ffd2e450f39bad9246253aad",
+      "duration": 0.76,
+      "url": "./audio/telecronaca/nomi-interpretati/r2/7d/w7nome_pericolo_59e414b6569a6a.mp3",
+      "bytes": 6720,
+      "sha256": "f0ee1c7de5fa565c9f2c9cfb2595e9394ea6416a283c5d59ceae14e2753f0290",
       "codec": "mp3",
       "channels": 1,
       "sampleRate": 24000,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2b34f-bf45-73b3-9a3e-6933f821afb4",
-        "sha256": "9f7f24567050ee4f89d9b5e5817eb5f25b1f1b1f580f7bdf9d036bc7cf6ea583"
+        "requestId": "01a2b356-ea9e-7ae1-b5b5-103facf8db3b",
+        "sha256": "bae2fc04ab198f7b6c2cd44f4aba7e552a0265c06213d74d825b025826fb9b74"
       },
       "normalization": {
         "method": "EBU R128, guadagno lineare",
         "integratedLufs": -18.0,
-        "truePeakDbTP": -7.11
+        "truePeakDbTP": -5.12
       }
     },
     {
@@ -74763,22 +74763,22 @@
       "subjectIds": [
         "NED:euro2026_NED_8"
       ],
-      "duration": 1.47,
-      "url": "./audio/telecronaca/nomi-interpretati/04/w7nome_tiro_6d9d4def0c3a29.mp3",
-      "bytes": 12480,
-      "sha256": "fc340507b09459ca01be62880c15764049c2dde43b56adc02ff6b8dcead3c20b",
+      "duration": 1.07,
+      "url": "./audio/telecronaca/nomi-interpretati/r2/04/w7nome_tiro_6d9d4def0c3a29.mp3",
+      "bytes": 9216,
+      "sha256": "1c5813d72e1aaa6722c410e30fb9f008b390eb7453cd8db58b4dc085268b4313",
       "codec": "mp3",
       "channels": 1,
       "sampleRate": 24000,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2b352-569a-7211-b107-cb1d873b6434",
-        "sha256": "aa4cdfd18a5ede30b6ac04d4f3187e18cfd9bebe8958f008b28971cf6436b335"
+        "requestId": "01a2b356-eaa1-7473-9aef-ddc5b8e53701",
+        "sha256": "74ae192fc0f9c5d10f84c25aba35380a9acca708bf268f60145cc04b53aeb090"
       },
       "normalization": {
         "method": "EBU R128, guadagno lineare",
         "integratedLufs": -18.0,
-        "truePeakDbTP": -6.79
+        "truePeakDbTP": -4.38
       }
     },
     {

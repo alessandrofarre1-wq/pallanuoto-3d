@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Nella [v2.03](docs/versioni/v203-telecronaca-suoni.md) due frammenti vocali possono descrivere insieme la stessa azione. I suoni distinguono il bordo vasca dal mare, il contatto col pallone dalla bracciata e il crescendo del pubblico dal boato. Fischietto, segnale del tavolo e reazioni di tribuna hanno campioni dedicati. [Regole audio](docs/regole/telecronaca.md).
+Nella [v2.03](docs/versioni/v203-telecronaca-suoni.md) la diretta compone le chiamate delle azioni e può raccontare precedenti e statistiche documentate per nazionali, Serie A1, Champions e Leggende. Il cognome ha letture distinte per ricezione, pericolo, tiro e gol. La tribuna sfuma durante la voce e reagisce a gol, parate e superiorità. Riflessi, materiali degli impianti e finiture degli atleti sono tarati anche sulle inquadrature da telefono e tablet. [Regole audio](docs/regole/telecronaca.md) · [Regole grafiche](docs/regole/grafica.md).
 
 Nella [v2.02](docs/versioni/v202-rigore-angolo-precisione.md) chi tira e chi para condividono la camera da dietro il tiratore. TIRO blocca la precisione alla pressione e dosa la forza durante la tenuta. In porta basta scegliere il punto del tuffo.
 

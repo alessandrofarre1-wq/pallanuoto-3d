@@ -349,6 +349,31 @@ await prova('pacchetto reale: quattro enunciati interi corrispondono al catalogo
   }
 });
 
+await prova('sul clock del device un gol sfuma per 35 ms sul parlato oppure per 8 ms nella pausa', async () => {
+  for (const [mode, amplitude, fadeMs] of [['sfumata', .2, 35], ['pausa', 0, 8]]) {
+    const samples = new Float32Array(2000).fill(amplitude);
+    const decoded = { duration: 2, sampleRate: 1000, length: 2000, numberOfChannels: 1, getChannelData: () => samples };
+    const { audio, context, log } = ambiente({ decode: () => decoded });
+    await audio.prepare();
+    const handle = audio.play(frase), source = log.sources.at(-1);
+    const envelope = source.connections[0].gain, ramps = [];
+    envelope.setValueAtTime = (value, time) => ramps.push({ value, time });
+    envelope.linearRampToValueAtTime = (value, time) => ramps.push({ value, time });
+    let deviceStop;
+    source.stop = at => { deviceStop = at; };
+    context.currentTime += .11;
+    handle.finishAtBoundary('gol');
+    const plan = log.debug.findLast(entry => entry.type === 'finish-planned');
+    assert.equal(plan.mode, mode);
+    assert.ok(deviceStop > context.currentTime);
+    assert.ok(deviceStop - context.currentTime <= (mode === 'sfumata' ? .39 : .48));
+    assert.deepEqual(ramps.map(r => r.value), [1, 0]);
+    assert.equal(Math.round((ramps[1].time - ramps[0].time) * 1000), fadeMs);
+    assert.equal(ramps[1].time, deviceStop, 'lo zero e lo stop avvengono sullo stesso campione');
+    source.finish(); audio.dispose();
+  }
+});
+
 await prova('stessa grafia, quattro registrazioni effettive e quattro buffer distinti', async () => {
   const tones = ['ricezione', 'pericolo', 'tiro', 'gol'].map((delivery, i) =>
     clip(delivery, { text: 'Bruni.', speaker: 'play_by_play', audioId: delivery }, `./audio/nome-${i}.mp3`));

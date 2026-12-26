@@ -1,6 +1,8 @@
-## v2.03 — Telecronaca composta e suoni di vasca
+## v2.03 — Diretta, tribuna e materiali degli impianti
 
 La regia può abbinare due battute preregistrate della stessa voce a un fatto osservato. I cognomi precedentemente autonomi possono accompagnare il gesto del rispettivo giocatore. La regola audio v1.66 prevedeva soltanto registrazioni d’archivio. I campioni originali prodotti su fal.ai entrano ora nel gioco come MP3 locali con provenienza documentata.
+
+Il doppio ambiente d’acqua provato all’inizio della v2.03 faceva sentire onde anche durante l’azione. Ora il fondo continuo è il brusio della tribuna e l’acqua si sente sui gesti. I cambi ordinari di possesso lasciano chiudere la voce iniziata. La prima prova comprendeva 27 interventi sulle nazionali e due racconti per gara. Ora le schede coprono anche le competizioni dei club e le Leggende. Entrano nei possessi tranquilli della diretta con frequenza regolabile. I cognomi precedentemente registrati con una sola intonazione possono essere recitati sul gesto effettivo. Nelle vasche coperte le aperture dell’edificio orientano i riflessi sulle superfici lucide.
 
 ## v2.02 — Angolo del tuffo, direzione e precisione
 

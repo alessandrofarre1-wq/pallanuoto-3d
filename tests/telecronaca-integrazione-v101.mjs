@@ -61,6 +61,19 @@ function checkCacheBudgets(audio) {
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
   assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 128 MiB su disco');
 }
+// Il primo avvio salva oltre 2.300 MP3 in IndexedDB. Il tempo totale dipende
+// dal disco del runner, a differenza dei limiti per la singola richiesta audio.
+async function attendiArchivio(page, rosterKey = null) {
+  try {
+    await page.waitForFunction(key => {
+      const debug = window.__pallanuoto.telecronaca.getDebug();
+      return (!key || debug.rosterKey === key) && debug.audio?.prepared;
+    }, rosterKey, { timeout: 150000, polling: 200 });
+  } catch (error) {
+    const { audio, errors } = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+    throw new Error(`Preparazione archivio: ${JSON.stringify({ audio, errors })}`, { cause: error });
+  }
+}
 async function settleAudio(page) {
   // Il clock finto non avanza durante la decodifica reale: la prova attende il
   // completamento fuori dal callback fisico, poi lascia pompare la regia.
@@ -117,7 +130,7 @@ async function open(enabled, search) {
     };
     localStorage.setItem('waterpolo7-telecronaca-v1', JSON.stringify({ enabled, volume: .8, frequency: 'normale' }));
   }, enabled);
-  await page.goto(server.resolvedUrls.local[0] + search);
+  await page.goto(server.resolvedUrls.local[0] + search, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__raf, null, { timeout: 60000, polling: 100 });
   if (enabled) await page.evaluate(() => window.__pallanuoto.telecronaca?.ready());
   return { page, context, errors, audioRequests, externalRequests };
@@ -192,8 +205,7 @@ try {
         document.getElementById('tcAttiva').click();
       });
       await page.evaluate(() => window.__pallanuoto.telecronaca.ready());
-      await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared,
-        null, { timeout: 60000, polling: 100 });
+      await attendiArchivio(page);
       const activated = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
       assert.equal(activated.audio.availableClips, selected.clips.length, 'le Opzioni preparano i file compressi e i soli cognomi convocati');
       assert.ok(activated.audio.cachedClips > 0 && activated.audio.cachedClips < activated.audio.availableClips, 'la preparazione decodifica solo una parte del repertorio');
@@ -214,7 +226,7 @@ try {
       assert.ok(samplesMs.every(value => Number.isFinite(value) && value >= 0));
       const pollTiming = { clock: 'native-performance.now', scope: 'synchronous-commentary-poll', samples: samplesMs.length, samplesMs,
         p95Ms: sortedMs[Math.ceil(sortedMs.length * .95) - 1], maxMs: sortedMs.at(-1), totalMs: samplesMs.reduce((sum, value) => sum + value, 0) };
-      await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared, null, { timeout: 60000, polling: 100 });
+      await attendiArchivio(page);
       const prepared = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
       assert.equal(prepared.manifestClips, selected.clips.length); assert.equal(prepared.availableClips, selected.clips.length);
       assert.ok(prepared.cachedClips > 0 && prepared.cachedClips < prepared.availableClips, 'il repertorio completo non è tenuto tutto in PCM');
@@ -383,8 +395,7 @@ try {
       assert.equal(disabled.engine, undefined, 'disattivazione rimuove motore e osservatori');
       await page.evaluate(() => window.__pallanuoto.telecronaca.setEnabled(true));
       await page.evaluate(() => window.__pallanuoto.telecronaca.ready());
-      await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio?.prepared,
-        null, { timeout: 60000, polling: 100 });
+      await attendiArchivio(page);
       assert.equal((await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug())).errors.length, 0);
       const saved = await page.evaluate(() => {
         const H = window.__pallanuoto;
@@ -402,9 +413,7 @@ try {
       });
       const nextPack = packFor(nextRoster);
       assert.notEqual(nextPack.rosterKey, saved.rosterKey, 'sono cambiate entrambe le nazionali a menu');
-      await page.waitForFunction(key => {
-        const d = window.__pallanuoto.telecronaca.getDebug(); return d.rosterKey === key && d.audio?.prepared;
-      }, nextPack.rosterKey, { timeout: 60000, polling: 100 });
+      await attendiArchivio(page, nextPack.rosterKey);
       const changed = await page.evaluate(() => {
         const H = window.__pallanuoto;
         return { debug: H.telecronaca.getDebug(), tournaments: H.tornei.esportaSalvataggi(),

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 import { LEGGENDE } from '../src/dati/leggende.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
@@ -83,14 +85,45 @@ const rari = LEGGENDE.find(t => t.codice === 'RN09');
 const ungherese = nazione.HUN.find(p => p.id === 'p_c43d17308ec9eeac');
 const rosa = [{ codice: 'RN09', rosa: rari.giocatori }, { codice: 'HUN', rosa: [ungherese] }];
 const archivio = catalogoPartita({ nomi: originali, nomiInterpretati: incisi, teams: rosa });
+// Tutti gli MP3 e ogni atleta disponibile (anche fuori dal sette o dai
+// convocati automatici): perdere una lettura in qualunque club deve fallire.
+for (const c of [...originali.clips, ...incisi.clips]) {
+  const bytes = readFileSync(new URL('../public/' + c.url.slice(2), import.meta.url));
+  assert.equal(bytes.length, c.bytes, c.id);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), c.sha256, c.id);
+  if (c.delivery === 'tiro' || c.delivery === 'pericolo') {
+    assert.ok(c.duration > 0 && c.duration <= 1.4, 'fuori dalla finestra breve: ' + c.id);
+  }
+}
+const server = await createServer({ root: fileURLToPath(new URL('../', import.meta.url)),
+  server: { middlewareMode: true }, logLevel: 'error' });
+try {
+  const { tutti, club } = await server.ssrLoadModule('/src/dati/rose.js');
+  const codici = [...Object.keys(nazione), ...club.map(c => c.codice), ...LEGGENDE.map(t => t.codice)];
+  for (const codice of codici) {
+    const lista = tutti(codice), squadra = { codice, rosa: lista };
+    const catalogo = catalogoPartita({ nomi: originali, nomiInterpretati: incisi, teams: [squadra] });
+    for (const giocatore of lista) {
+      const id = codice + ':' + giocatore.id;
+      const letture = catalogo.phrases.filter(p => p.subject.id === id);
+      if (giocatore.senzaNome) { assert.equal(letture.length, 0, id); continue; }
+      for (const [tono, event, who, fatti] of [
+        ['ricezione', 'pass', 'receiver', pass],
+        ['pericolo', 'pass', 'receiver', [...pass, 'pass.centerReception']],
+        ['tiro', 'shot', 'shooter', ['shot.actualRelease','shot.shooterSnapshot']],
+        ['gol', 'goal', 'shooter', rete],
+      ]) {
+        assert.ok(letture.some(p => (p.delivery || 'ricezione') === tono
+          && resolvePhrase(p, { type: event, subjectIds: { [who]: id }, facts: fatti }).ok), id + ' / ' + tono);
+      }
+    }
+  }
+} finally { await server.close(); }
 for (const identity of ['HUN:p_c43d17308ec9eeac', 'RN09:RN09-andrea-mattesini', 'RN09:RN09-andrea-diana', 'RN09:RN09-luca-diana']) {
   const letture = archivio.phrases.filter(p => p.subject?.id === identity && (p.delivery || p.event === 'pass'));
   assert.deepEqual(new Set(letture.map(p => p.delivery || 'ricezione')), new Set(prove));
   for (const p of letture) {
     const registrazione = archivio.manifest.clips.find(c => c.id === p.clipId);
-    const bytes = readFileSync(new URL('../public/' + registrazione.url.slice(2), import.meta.url));
-    assert.equal(bytes.length, registrazione.bytes);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'), registrazione.sha256);
     if (identity.includes('diana')) assert.match(registrazione.spokenName, identity.includes('andrea-') ? /^Andrea Diana$/ : /^Luca Diana$/);
   }
 }
