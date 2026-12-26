@@ -7,10 +7,9 @@ import * as THREE from 'three';
 import { HL, clamp } from '../costanti.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { updateRig } from './pose.js';
-import { apriReteAllaCamera } from './arena.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
-import { animateWater, aggiornaFreccia, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, porte, renderer, ring, scene, shadow, updateFoam } from './scena.js';
+import { animateWater, aggiornaFreccia, aggiornaMirinoRigore, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
@@ -29,7 +28,7 @@ import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
 import { statoArcade } from '../rigore-arcade.js';
 import { collegaVistaRigore } from '../gesto-rigore.js';
 
-collegaVistaRigore(camera,ball3d,renderer.domElement);
+collegaVistaRigore(camera,renderer.domElement);
 let ultimoPortatore=null, ultimoRaccordo=null, ultimaPresa=null, tempoUltimaPresa=-Infinity;
 const rotazionePresa=new THREE.Quaternion(), rotazioneRelativa=new THREE.Quaternion();
 const ultimoCentro=new THREE.Vector3(), scartoRilascio=new THREE.Vector3();
@@ -184,7 +183,6 @@ export function render(dt,now){
   freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
   if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
-  // (nel rigore dalla v1.80 nessun punto sulla porta: si tira e si para con il gesto, gesto-rigore.js)
   mirino.visible=false;
   if(!arcade&&ctrl&&ball.holder===ctrl&&!ctrl.isGK&&game.state==='play'&&(ctrl.charging||(ctrl.act&&!ctrl.act.done&&ctrl.act.kind!=='pass'&&ctrl.act.kind!=='fake'))){
     const gk=teams[1-ctrl.team.idx].players[0];
@@ -218,12 +216,12 @@ export function render(dt,now){
     passMark.material.color.setHex(0xfacc15); passMark.material.opacity=1; passMark.scale.setScalar(.9);
   }
   applicaCamera(dt,arcade,AR);
+  const scegli=arcade&&game.state==='play'&&AR.fase==='mira'&&(AR.ruolo==='parata'?!AR.tuffo:!AR.s.act);
+  aggiornaMirinoRigore(scegli?AR:null);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);
   renderer.info.reset();
   if(!presentaReplay(disegnaScena,now)){
-    const vicina=arcade&&AR.ruolo==='parata'&&porte[AR.s.team.dir];
-    if(vicina)apriReteAllaCamera(vicina,true);
-    try { disegnaScena(); } finally { if(vicina)apriReteAllaCamera(vicina,false); }
+    disegnaScena();
     registraDirettaReplay(dt,now,renderer.info.render.calls>0||!!window.__pallanuoto?.replay?.forzaRegistrazione);
   }
 }
@@ -247,19 +245,11 @@ function applicaCamera(dt,arcade,AR){
   let fovVoluta,kFov;
   if(arcade){
     const d=AR.s.team.dir, lato=AR.s.mano==='S'?-1:1;
-    if(AR.ruolo==='parata'){
-      // Sopra e alle spalle della porta. Il bersaglio basso mantiene in
-      // quadro testa, spalle e mani anche durante la spinta laterale.
-      camPos.set(AR.gx+d*3.1,2.12,-d*.42);
-      camLook.set(AR.gx-d*2.00,.08,0);
-      fovVoluta=Math.max(40,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/7)/camera.aspect)));
-    }else{
-      camPos.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato);
-      camLook.set(AR.gx,RIGORE_VISTA.guarda,0);
-      // In verticale si conservano almeno 36° orizzontali: anche la
-      // palla nella mano esterna deve restare raggiungibile col pollice.
-      fovVoluta=Math.max(RIGORE_VISTA.fov,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/10)/camera.aspect)));
-    }
+    // La stessa vista dalla spalla di chi tira vale anche per chi difende:
+    // il punto scelto resta nello stesso posto sullo schermo fino all’esito.
+    camPos.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato);
+    camLook.set(AR.gx,RIGORE_VISTA.guarda,0);
+    fovVoluta=Math.max(RIGORE_VISTA.fov,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/10)/camera.aspect)));
     kFov=1;
   } else {
     const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,

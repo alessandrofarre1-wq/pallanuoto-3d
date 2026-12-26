@@ -643,7 +643,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   return arena;
 }
 
-let telaioPorta, frontePorta, retePorta, materialeTelaio, materialeRete;
+let telaioPorta, retePorta, materialeTelaio, materialeRete;
 function preparaPorta(){
   const pezzi=[];
   const aggiungi=(g,x,y,z,rx=0,ry=0,rz=0,c=0xffffff)=>pezzi.push(colora(trasforma(g,x,y,z,rx,ry,rz),c));
@@ -686,15 +686,9 @@ function preparaPorta(){
     for(const x of [0.04,0.77]) aggiungi(new THREE.BoxGeometry(0.04,0.065,0.105),x,GH-0.01,z,0,0,0,0xe1e8e7);
   }
   aggiungi(new THREE.BoxGeometry(0.08,0.08,GW*2+0.16),0,GH+0.04,0);
-  const verticiFronte=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   tubo([0.8,0.04,-GW-0.04],[0.8,0.04,GW+0.04]);
   tubo([0.8,GH-0.015,-GW-0.04],[0.8,GH-0.015,GW+0.04]);
   telaioPorta=unisci(pezzi);
-  // Solo per la camera alle spalle del portiere. Mantiene i pali e la
-  // traversa di gioco; i due tubi posteriori stanno davanti all'obiettivo.
-  frontePorta=new THREE.BufferGeometry();
-  for(const [nome,attributo] of Object.entries(telaioPorta.attributes))frontePorta.setAttribute(nome,attributo);
-  frontePorta.setDrawRange(0,verticiFronte);
   materialeTelaio=sottAcqua(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,shininess:65}));
   const texture=tela(256,256,x=>{
     // Fra due nodi il cordino flette di pochi millimetri, con la costa in luce.
@@ -734,12 +728,6 @@ function preparaPorta(){
   // lontana diventava un pannello pieno. La copertura conserva i fili vicini.
   materialeRete=sottAcqua(new THREE.MeshLambertMaterial({map:texture,color:0xeaf4ec,side:THREE.DoubleSide,alphaTest:0.35,alphaToCoverage:true}));
   materialeRete.forceSinglePass=true;
-}
-
-export function apriReteAllaCamera(porta,aperta){
-  const [telaio,rete]=porta.children;
-  telaio.geometry=aperta?frontePorta:telaioPorta;
-  rete.visible=!aperta;
 }
 
 export function creaPorta(scene,sign){

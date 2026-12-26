@@ -6,6 +6,7 @@ semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provar
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
 Nella [v2.03](docs/versioni/v203-giro-palla.md) chi nuota verso la porta in ripartenza e riceve alla mano da dietro fa il giro con la palla, come nel video di Ale e quando ha detto lui («viene fatto da chi riceve o dal portiere o dal compagno per andare in controfuga … se il giocatore non si gira rischia di non vederla»): si alza al lancio, si gira verso la palla mentre vola, la prende in alto, finisce il giro dalla stessa parte e riparte a nuoto. Circa 9 volte a partita, 3 dal portiere; palla presa 37 volte su 37. Il giro lo finiscono tutti prima di passare o tirare (0,6 s): a chi gioca PASSA toccato intanto parte appena finito, e TIRO toccato subito dopo PASSA dà il tiro al volo di sempre, senza giro. Nel giro il corpo lo gira solo il disegno e le gambe si raccolgono sotto il corpo. Ale ha detto anche quando si usano gli altri movimenti dei video ([tabella](docs/riferimenti/movimenti-dai-video.md)): scivolamento di fianco per il tiro al volo (v2.03), scivolamento all’indietro per passare senza pressing (v2.04), finte dai video (v2.05) (`giro-ricezione.js`, `GIRO_RICEZIONE`, `grafica/giro-vista.js`, `npm run giro-ricezione`, `npm run sonda-giro`).
+Nella [v2.02](docs/versioni/v202-rigore-angolo-precisione.md) chi tira e chi para condividono la camera da dietro il tiratore. TIRO blocca la precisione alla pressione e dosa la forza durante la tenuta. In porta basta scegliere il punto del tuffo.
 
 Nella [v2.01](docs/versioni/v201-rigori-piscine-leggende.md) il rigore si gioca dalla parte del tiratore o del portiere. Le impostazioni della partita comprendono otto impianti italiani, tra cui la Monumentale coperta di Torino con la torre dei tuffi, la Bianchi con gli oblò e la Scandone con la testata vetrata. La partita singola offre le squadre Leggenda, con rose e stagioni proprie.
 
@@ -209,6 +210,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   è controfallo (alza e tira). Tiro al volo (TIRO mentre la palla arriva o subito dopo PASSA, v1.72), PASSA anticipato negli ultimi 0,2 s, nel giro con la palla PASSA e TIRO aspettano la fine del giro (v2.03), colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore arcade (v1.18, anche nella serie;
   `RIGORE_ARCADE`) con il gesto (v1.80, `RIGORE_GESTO`): si tiene il dito e lo si lancia verso l'angolo; in porta si legge il braccio e si lancia il dito da quella parte.
+  è controfallo (alza e tira). Tiro al volo (TIRO mentre la palla arriva o subito dopo PASSA, v1.72), PASSA anticipato negli ultimi 0,2 s, colonnello e
+  schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore dai cinque metri (anche nella serie, `RIGORE_ARCADE`). Il cerchietto indica il bersaglio. Chi tira preme TIRO quando l’anello si stringe e rilascia alla forza scelta. Chi para sceglie il punto fino al distacco della palla.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella (in difesa uscita del portiere, v1.91); S sprint; C cambia; F comando avanzato; Q/W/E chiamate mostrate
   (Q in difesa: emergenza sulla boa); 4 e R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica, View = cambio consigliato; Opzioni → Prova dei tasti. Con tastiera o controller via levetta e tasti dell’azione, mai schemi e cambi (v1.70).
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
@@ -238,8 +241,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).
 - Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; parte prima o dopo secondo i Riflessi e non arriva sui tiri imparabili (v1.63); contano anche posizione, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili; salta sulla finta dietro la testa; segue la palombella fino alla mano e spiazzato va comunque verso la palla (v1.77); sulla palla vagante esce solo se
-  arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
-  = ricade, tardi = non arriva, angolo intuito = due mani.
+  arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore il portiere attende a mani basse. Alla partenza della palla si tuffa verso il cerchietto scelto dal giocatore. La presa richiede il contatto di entrambe le mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
 - Circolazione con 0,4-0,7 s di palla in mano, giro sul perimetro (`GIRO_PALLA`), servizio al centroboa con linea utile anche durante la costruzione, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.

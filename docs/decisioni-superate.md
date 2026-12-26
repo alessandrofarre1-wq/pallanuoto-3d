@@ -5,6 +5,9 @@ Chi nuotava verso la porta e riceveva alla mano un passaggio da dietro continuav
 Il computer che aveva appena preso la palla poteva passarla dopo 0,2 s (9 giri su 35 in quattro partite): ora finisce il giro (0,6 s), salvo con meno di 2,5 s di azione o di tempo. Anche chi gioca finisce il giro: prima PASSA o TIRO toccati appena presa la palla partivano subito, con il corpo disegnato ancora di spalle; ora PASSA e PALOMB. partono appena finito il giro e TIRO se è ancora tenuto. Sul passaggio del giro la levetta non sposta più chi riceve mentre la palla vola (prima, tenuta di lato, gli faceva perdere la palla), e il tiro al volo vale solo se TIRO è toccato subito dopo PASSA: annulla il giro.
 
 Solo disegno, ma vale per tutti i movimenti: la regola «gambe sott’acqua» della v2.00 cercava il punto esatto in cui il piede tornava sotto il limite; ora la gamba gira attorno all’anca solo verso il basso, quanto basta (`arti-lisci.js`), perché la ricerca faceva saltare la gamba in un fotogramma. Il mancino che aspetta la palla nel giro non allunga più la mano in anticipo. Le finte dai video non sono più escluse: Ale le ha chieste il 26/12.
+## v2.02 — Angolo del tuffo, direzione e precisione
+
+Nella v2.01 il portiere vedeva il tiratore dalle spalle della porta, si spostava sulla linea e comandava il momento del tuffo. Ora entrambi guardano la porta da dietro il tiratore. La scelta del punto guida il tuffo al distacco, la pressione di TIRO fissa la precisione e la durata dosa la forza. [Rapporto v2.02](versioni/v202-rigore-angolo-precisione.md).
 
 ## v2.01 — Rigori, impianti italiani e squadre storiche
 

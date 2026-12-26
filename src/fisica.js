@@ -333,7 +333,7 @@ function gkFinta(gk,zOsservata){
 // muove troppo tardi semplicemente non para; può parare basso o alto, sopra la testa o negli angoli, e se intuisce l'angolo anche a
 // due mani»). Vale per il portiere di Ale e per quello del computer, con gli stessi numeri (RIGORE_ARCADE):
 // - attesa con le mani basse sull'acqua: il portiere può ancora spingersi di lato;
-// - TUFFO (o la scelta del computer): parte dopo la sua reazione (Riflessi, fiato) e porta le mani nel punto scelto alla velocità di
+// - Il tuffo verso il punto scelto parte dopo la sua reazione (Riflessi, fiato) e porta le mani nel punto scelto alla velocità di
 //   braccio dei portieri (PARATA_PORTIERE), alzandosi dall'acqua; se parte prima che la palla lasci la mano ha intuito l'angolo e ci
 //   può usare due mani su una palla meno angolata;
 // - disteso resta al massimo RA.tenuta secondi, poi ricade con le mani alte vicino al corpo: da lì non arriva più negli angoli.
@@ -348,9 +348,9 @@ export function maniBassePortiere(gk){
   const t=tuffoArcade(creaAttesaPortiere(gk,fermo(gk.x,0,gk.z),{time:tempoPortieri,basse:true}));
   gk.tentativoPortiere=t; gk.tuffoArcade=null; return t;
 }
-export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false}={}){
+export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false,preparazione=0}={}){
   const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione}),{tuffo:true,zPartenza:gk.z});
+  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione,osservazioneAssorbita:preparazione}),{tuffo:true,zPartenza:gk.z});
   gk.tentativoPortiere=t; gk.tuffoArcade=t; return t;
 }
 function ricadutaPortiere(gk,t){
@@ -387,8 +387,7 @@ function portiereSulTiro(dt){
     }
   }
   if(!arriva)return gk&&gk.tentativoPortiere?.attiva?gk:null;
-  // Portiere comandato da Ale nel rigore arcade: niente lettura automatica. Con il tuffo vale il suo gesto; senza, il corpo resta fermo
-  // ma è comunque un ostacolo per la palla.
+  // Sul rigore il bersaglio scelto guida le mani. Il contatto fisico col pallone decide la parata.
   if(gk.portiereManuale){
     if(gk.tuffoArcade?.attiva){if(disteso(gk.tuffoArcade))ricadutaPortiere(gk,gk.tuffoArcade);ball.tentativoPortiere=gk.tuffoArcade;return gk;}
     let a=ball.tentativoPortiere;

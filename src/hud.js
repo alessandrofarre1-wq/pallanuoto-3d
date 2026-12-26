@@ -141,23 +141,29 @@ export function updateHUD(){
     // colonnello in controfuga); altrimenti il tocco è il polso
     const scelta=ctrl&&ball.holder===ctrl&&game.state==='play'?sceltaTiroArea(ctrl):null;
     const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:'tocco: polso';
-    // Sul rigore PRONTO segnala il momento più preciso; l'angolo lo dà il gesto (gesto-rigore.js)
-    const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot')), para=arcade&&AR.ruolo==='parata';
-    if(document.body.classList.contains('rigore-arcade')!==arcade) document.body.classList.toggle('rigore-arcade',arcade);
-    const guida=$('guidaRigore');
-    guida.hidden=!arcade||game.state!=='play'||AR.fase!=='mira'||!!AR.s.act||!!AR.tuffo;
-    if(!guida.hidden){
-      const capo=para?'IN PORTA · 5 M':'AL TIRO · 5 M', istruzione=guidaRigore(AR.ruolo);
+    const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
+    const para=arcade&&AR.ruolo==='parata';
+    const scegli=arcade&&game.state==='play'&&AR.fase==='mira'&&(para?!AR.tuffo:!AR.s.act);
+    const caricaRigore=scegli&&!para&&AR.carica, forza=caricaRigore?Math.round(AR.potenza*100):0;
+    document.body.classList.toggle('rigore-arcade',arcade);
+    document.body.classList.toggle('rigore-mira-tiro',scegli&&!para);
+    const guida=$('guidaRigore'), barra=$('forzaRigore');
+    guida.hidden=!scegli;
+    if(scegli){
+      const capo=para?'IN PORTA · 5 M':'AL TIRO · 5 M';
+      const istruzione=caricaRigore?`Forza ${forza}% · Rilascia per tirare`:guidaRigore(AR.ruolo);
       if(guida.firstElementChild.textContent!==capo)guida.firstElementChild.textContent=capo;
-      if(guida.lastElementChild.textContent!==istruzione)guida.lastElementChild.textContent=istruzione;
+      if(guida.children[1].textContent!==istruzione)guida.children[1].textContent=istruzione;
     }
-    const nome=btn.querySelector('b'), titolo=para?'TUFFO':'TIRO'; if(nome&&nome.textContent!==titolo) nome.textContent=titolo;
-    const dito=comandoInUso()==='dito';
-    const testo=para?(AR.tuffo?'tuffo!':dito?'scatta di lato':'freccia e tocca'):arcade?(AR.carica?(AR.pronto?'PRONTO':'carica'):dito?'palla → porta':'tieni premuto'):label;
-    btn.classList.toggle('massimo',arcade?!!AR.pronto:max);
+    barra.hidden=!caricaRigore;
+    if(barra.value!==forza)barra.value=forza;
+    const testo=arcade?(caricaRigore?`${forza}%`:'Tieni premuto'):label;
+    btn.classList.toggle('massimo',arcade?caricaRigore&&forza===100:max);
+    btn.classList.toggle('carica-rigore',caricaRigore);
+    if(caricaRigore) btn.style.setProperty('--forza-rigore',forza+'%');
     const small=btn.querySelector('small'); if(small.textContent!==testo) small.textContent=testo;
-    const stato=arcade?(AR.pronto?'PRONTO':AR.carica?'Il braccio si carica':''):carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
-    const aria=para?'Parata: scivola lungo la linea e tuffati verso il pallone':arcade?'Rigore: lancia il pallone nel punto della porta che scegli':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
+    const stato=arcade?(caricaRigore?'Precisione fissata. Rilascia per tirare.':''):carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
+    const aria=arcade?'Rigore. Premi per fissare la precisione, tieni premuto per la forza e rilascia per tirare.':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
     if(btn.getAttribute('aria-label')!==aria) btn.setAttribute('aria-label',aria);
     if($('tiroStato').textContent!==stato) $('tiroStato').textContent=stato;
   }

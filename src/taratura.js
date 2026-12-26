@@ -777,17 +777,12 @@ export const PRESSING_CONSUMO=0.008;
 // serie finale il rigore è sbagliato). Prima si poteva tenere la carica fino a 7 s.
 // Mezzo secondo vero del dito, qualunque sia il ritmo della partita (v1.57).
 export const RIGORE_TIRO={ fermo:0.5*SPEED };
-// RIGORE ARCADE (v1.18, spunto H; Ale il 7/12: «va bene il mirino che si stringe con TIRO al momento giusto»; rigore-arcade.js). Numeri di
-// gioco; riferimento reale: nei grandi tornei internazionali segna il 77-80% dei rigori (Lupo e altri, mondiali 2007-2009 e sei
-// tornei; Int. J. Perf. Analysis in Sport 11(2), 2011). Con la squadra di Ale l'inquadratura va sulla porta e l'angolo si sceglie con un
-// gesto (RIGORE_GESTO, v1.80; prima un punto bianco mosso con la levetta).
-// - Tiro: tenendo TIRO l'anello si stringe da «anello» m al minimo in 0,9 s (carica piena, PRONTO), poi si riallarga fino al
-//   controfallo (RIGORE_TIRO.fermo); la palla va in un punto a caso dentro l'anello. Minimo «minimo» m con Precisione 90 e fiato pieno,
-//   +«precisione» volte ogni 30 punti in meno, +«stanchezza» volte da fiato pieno a vuoto.
-// - Il computer che tira (Ale: «la maggior parte delle volte si tira negli angoli bassi o alti»): angoli nel «angoli» dei casi (z in
-//   angoloZ, basso o alto), sopra la testa del portiere in «sopraTesta», il resto a mezza altezza; aspetta tra attesa[0] e attesa[1] s,
-//   carica fino a 0,9 s ± «ritmo» s (meno con più Precisione); se vede partire il portiere almeno «lettura» s prima di caricare il
-//   braccio in avanti cambia lato con probabilità fino a «cambioLato».
+// CINQUE METRI. Nelle rilevazioni internazionali la conversione è circa il 77–80%
+// (Lupo e altri, Int. J. Perf. Analysis in Sport 11(2), 2011). I parametri
+// interattivi sono tarature di gioco: dispersione in metri, velocità del
+// mirino in metri per secondo di simulazione, un ciclo visivo in 1,5 s reali.
+// TIRO aggancia la precisione alla pressione e dosa la potenza fino al rilascio.
+// Il portiere sceglie un angolo e parte quando il pallone lascia la mano.
 // - Portiere (Ale: «se alza le mani troppo presto non riesce a muoversi verso il punto in cui dovrebbe impattare la palla, se si muove
 //   troppo tardi semplicemente non para»; fisica.js tuffaPortiere): aspetta con le mani basse; parte con la reazione e la velocità
 //   di braccio dei portieri (PARATA_PORTIERE); disteso resta al massimo «tenuta» s, poi in «ricaduta» s torna con le mani alte
@@ -798,9 +793,9 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 //   Se il tiratore la sorprende, legge il volo da due posizioni visibili come su azione.
 //   Misura v1.18 (sonda, Ale che tira negli angoli a PRONTO senza guardare il portiere): con il lato indovinato e il tuffo in anticipo
 //   il portiere para circa 6 volte su 10; con intuitoLato 0,45-0,6 Ale segnava il 50-73%, con 0,35-0,5 l'82% su 140 tiri.
-export const RIGORE_ARCADE={ anello:0.8, minimo:0.1, precisione:1, stanchezza:0.8, riallarga:0.7,
+export const RIGORE_ARCADE={ anello:0.55, minimo:0.08, precisione:1, stanchezza:0.8, periodoPrecisione:1.5*SPEED, miraLaterale:2.8, miraVerticale:1.15,
   larghezza:1.42, alto:0.84, basso:0.14,
-  attesa:[0.9,2.4], ritmo:0.14, lettura:0.3, cambioLato:0.85,
+  attesa:[0.9,2.4], ritmo:0.14,
   angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
   sopraZ:0.25, sopraY:[0.72,0.84],
   // v1.60: tenuta 0,25 → 0,34. Il tuffo arriva 0,09 s prima (PARATA_PORTIERE), la ricaduta resta allo stesso istante.
@@ -812,14 +807,6 @@ export const RIGORE_ARCADE={ anello:0.8, minimo:0.1, precisione:1, stanchezza:0.
   // 35, 37, 48 e 55%; con [0,50, 0,62] il 48-57% per tutti; a indovinare circa il 25%, nella realtà non ne entrano 20-23 su 100
   leggi:[0.42,0.55],
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
-// GESTO DEL RIGORE (v1.80, gesto-rigore.js): il movimento del dito al posto del punto bianco. Pixel riferiti a uno schermo alto 390, tempi in
-// millisecondi veri. minimo = sotto non è un gesto; pieno = lunghezza che arriva nell'angolo; svelto = pixel al secondo di un lancio preciso;
-// storto e massimo = quanto si allarga l'errore (1 = il doppio) per un movimento curvo o lento; pausa = dito fermo prima di alzarsi, nessun
-// lancio; fermo = partito e fermato a metà, controfallo; tuffo = parte del gesto pieno a cui il portiere parte; angolo = gradi fra angolo
-// basso e alto; sopra = gradi oltre i quali si va sopra la testa; vicino/largo = metri dal centro con un gesto corto e pieno;
-// quota/mezza = altezza dell'angolo basso, di quello alto e del gesto corto.
-export const RIGORE_GESTO=Object.freeze({ finestra:260, minimo:22, pieno:105, svelto:420, storto:3, massimo:1.4, pausa:120, fermo:350, tuffo:.45,
-  angolo:Object.freeze([20,42]), sopra:Object.freeze([62,84]), vicino:.45, largo:1.16, quota:Object.freeze([.2,.7]), mezza:.42 });
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
 // tira, su corsie fino a «larghezza» m dal centro. Prima tutti sulla linea dei 6 metri.
