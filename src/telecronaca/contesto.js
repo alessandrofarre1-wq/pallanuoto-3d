@@ -35,7 +35,7 @@ export function snapshotShot(ball){
     shooter:replay?{name:replay.nome||null,code:replay.squadra??null,num:replay.numero??null}:null});
 }
 // highlight (v1.59): l'azione che si sta rivedendo a fine tempo o a fine partita; la gara è ferma e non è una pausa qualunque.
-export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null,generation=0,halfLength=null,highlight=null}){
+export function snapshotMatch({game,ball,teams,stat,azione,periodLength=180,replay=null,generation=0,halfLength=null,highlight=null}){
   const shootout=game.rigoriFinali;
   // v1.71: nel training center non si commenta (dieci volte la stessa azione): restano fischi, palla e tribuna
   const phase=game.state==='menu'||game.sfida?'menu':game.state==='paused'?'pause':highlight?'highlights':replay?.fase==='replay'?'replay':game.state==='over'&&!replay?'ended':game.state==='stop'?'pause':'live';
@@ -47,8 +47,28 @@ export function snapshotMatch({game,ball,teams,stat,periodLength=180,replay=null
   const quietAnalysisAllowed=phase==='live'&&game.state==='play'&&!shootout&&!closeFinal&&game.shot>=12&&game.clock>=12
     &&team&&Number.isFinite(halfLength)&&Number.isFinite(team.dir)&&Math.abs(halfLength*team.dir-bx)>6.5&&!nearby
     &&((ball.state==='held'&&holder&&!holder.isGK)||inPass);
+  // La parentesi storica si apre nel tratto tranquillo della diretta. Al
+  // portiere può arrivare il pallone dopo una rimessa; davanti alla porta,
+  // in controfuga, in superiorità o durante una carica la parola resta ad A.
+  const garaAperta = !replay && !highlight && !shootout && !game.sfida && !game.penalty && !game.rigoreDifferito
+    && !closeFinal && game.clock >= 15 && !ball.inRete && !ball.inUscita;
+  const parita = azione !== 'controfuga' && azione !== 'superiorita' && !teams.some(t => t.players.some(p => p.excluded));
+  const lontano = team && Number.isFinite(team.dir) && Number.isFinite(halfLength) && Number.isFinite(bx)
+    && Math.abs(halfLength * team.dir - bx) > 8.5;
+  const ricevente = ball.target;
+  const passaggioSicuro = inPass && team && ball.shooter?.team === team && ricevente?.team === team
+    && !ricevente.excluded && Number.isFinite(ricevente.x) && Number.isFinite(ricevente.z)
+    && Math.abs(halfLength * team.dir - ricevente.x) > 8.5
+    && !teams.some(t => t !== team && t.players.some(p => !p.excluded && Math.hypot(p.x - ricevente.x, p.z - ricevente.z) < 3));
+  const portatoreLibero = ball.state === 'held' && holder && holder.team === team && !holder.charging && !holder.act && !holder.freeThrow;
+  const costruzione = phase === 'live' && game.state === 'play' && game.shot >= 15 && parita && lontano
+    && !nearby && (portatoreLibero || passaggioSicuro);
+  const attesa = phase === 'pause' && game.state === 'stop' && game.timer >= 0.5
+    && (game.cambiLiberi && ball.state === 'dead' || parita && lontano && holder?.freeThrow && ball.state === 'held');
+  const historyWindow = garaAperta && costruzione ? 'quiet' : garaAperta && attesa ? 'restart' : null;
   return frozen({matchId:`match:${generation}`,phase,state:game.state,period:game.period,
-    quietAnalysisAllowed:!!quietAnalysisAllowed,
+    quietAnalysisAllowed:!!quietAnalysisAllowed,historyWindow,
+    competition:['a1','champions'].includes(game.torneoMatch?.tipo) ? game.torneoMatch.tipo : null,
     tightFinish:finaleTeso(game,teams),      // v1.68: ultimo minuto con il risultato in bilico
     clock:finite(game.clock),shotClock:finite(game.shot),gameTime:finite(game.time),periodLength,
     playedSeconds:Math.max(0,(game.period-1)*periodLength+periodLength-finite(game.clock)),

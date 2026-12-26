@@ -133,10 +133,23 @@ Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia
 
 - Il fischietto ha tre emissioni distinte. Le riprese usano la breve, i falli ordinari la media e gol, espulsioni e avvio la lunga. Il controfallo usa due fischi. Il segnale del tavolo e il fischio arrivano direttamente al volume di partita, anche mentre parlano le voci.
 - La presa, la parata, lo schizzo radente e il montante seguono l’urto del pallone. La forza dell’urto regola il livello. Le bracciate si sentono al rientro della mano nell’acqua, entro cinque metri dalla palla, al massimo una ogni 310 millisecondi.
-- La vasca e il mare hanno due ambienti stereo distinti. La tribuna trattiene il fiato sulla ricezione al centro, applaude una parata, incita dopo un’espulsione e nei finali punto a punto ed esplode sul gol. Il boato chiude il crescendo. Gli effetti sportivi e il fondo si abbassano insieme quando entra una voce.
+- In ogni campo il fondo continuo è il brusio della tribuna. Le bracciate e gli schizzi seguono i contatti in acqua. Il pubblico trattiene il fiato sulla ricezione al centro, applaude una parata, incita in superiorità ed esplode sul gol.
+- Durante una battuta il mixer porta pubblico e bracciate al 15% del loro livello e i contatti del pallone al 48%. Il volume resta abbassato fra i due frammenti di una chiamata e risale gradualmente dopo l’ultima parola.
 - Tutti gli effetti arrivano da MP3 locali. La provenienza dei campioni e gli identificativi delle produzioni originali su fal.ai sono in [LICENZA.txt](../../public/audio/effetti/LICENZA.txt).
 
 ## Finale punto a punto (v1.68)
 
 - `tightFinish` nel contesto (`finaleTeso`): ultimo minuto, squadre pari o a un gol. `regiaDelMomento` accorcia le pause (metà), alza il tetto al minuto (per 1,4) e le attese fra passaggi (0,65) rispetto alla frequenza scelta nelle Opzioni.
 - `preferTightFinish` (`selettore.js`): fra le frasi del telecronista vengono prima quelle con il fatto `late_game`, che la curazione v1.24 tiene di riserva. Le guardie sui fatti restano: «Niente pareggio su questo tiro» esce solo se il portiere è avanti di uno.
+
+## Precedenti e protagonisti in diretta
+
+La regia può raccontare un precedente fra le squadre in acqua, un risultato storico o una statistica del giocatore in possesso. Ogni scheda porta data, fonte e identificativi di squadra e, quando pertinente, dell’atleta. Nazionali, club moderni e Leggende hanno archivi distinti. Nei club conta la competizione in corso e per le Leggende conta anche la stagione rappresentata. Il download comprende le voci pertinenti alla gara.
+
+La storia entra durante una circolazione tranquilla o in attesa di una ripresa. Con la frequenza normale devono passare almeno 48 secondi di gioco e 45 secondi reali dalla precedente. I massimi per gara sono quattro, otto o dodici alle tre frequenze. La regia alterna le squadre, riserva spazio alla cronaca d’azione e ricorda gli ultimi 32 episodi ascoltati fra più partite.
+
+Su un cambio di possesso la parte già iniziata può chiudersi. Prima della seconda parte la regia controlla ancora chi ha la palla e lo stato dell’azione. Sul gol cerca la fine della parola o una pausa vicina e può sfumare la voce per dare subito il risultato. Il comando esplicito di silenzio o uscita dal replay ha effetto immediato.
+
+## Letture dei nomi
+
+L’identità del convocato determina il nome e il fatto di gioco determina la lettura. Il passaggio arrivato sul perimetro, il servizio pericoloso al centro, il rilascio del tiro e il gol confermato dispongono di interpretazioni diverse. Dopo un gol viene annunciato prima l’esito. I due Diana del Cagliari si distinguono con il nome di battesimo. Club e nazionali possono condividere il file quando l’identità e la lettura coincidono. Le posizioni prive di un nome documentato restano affidate alla cronaca dell’azione. Ogni nuova lettura associa il file locale a uno o più `subjectIds` e a una sola situazione (`ricezione`, `pericolo`, `tiro` o `gol`). Le due esclamazioni di tiro e gol possono avere lo stesso testo. Conservano identificativi audio diversi, così la cache riproduce la presa giusta.

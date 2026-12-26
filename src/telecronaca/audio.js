@@ -1,10 +1,12 @@
 // Audio della telecronaca: soltanto frasi intere già prodotte e asset locali.
 // La factory non apre contesti, non scarica file e non installa listener o timer.
+import { PRECEDENZA, fineRegistrazione } from './chiusura.js';
 import { COMPOSITION_GAP_MS } from './regia.js';
 import { createCommentaryAudioStore, MAX_PERSISTENT_AUDIO_BYTES } from './audio-store.js';
 const MAX_DECODED_BYTES=24*1024*1024;
 const MAX_ENCODED_BYTES=12*1024*1024;
-const keyOf=u=>JSON.stringify([u?.speaker,u?.text]);
+// Due letture recitate della stessa parola devono puntare a registrazioni distinte.
+const keyOf=u=>JSON.stringify(u?.audioId ? [u.speaker,u.text,u.audioId] : [u?.speaker,u?.text]);
 const audioError=(reason,name='Error')=>Object.assign(new Error(reason),{name});
 const level=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(1,Number(v))):0.8;
 
@@ -41,7 +43,7 @@ export function createCommentaryAudio({
   const encodedBudget=Math.min(MAX_ENCODED_BYTES,Number.isFinite(maxEncodedBytes)?Math.max(0,maxEncodedBytes):MAX_ENCODED_BYTES);
   const timeout=Number.isFinite(prepareTimeoutMs)?Math.max(1,prepareTimeoutMs):45000;
   const counts={downloads:0,cacheHits:0,played:0,stopped:0,errors:0,skipped:0,decodes:0,evictions:0,
-    encodedEvictions:0,localReads:0,persistentErrors:0};
+    encodedEvictions:0,localReads:0,persistentErrors:0,fullBoundaryEnds:0,silenceBoundaryEnds:0,urgentFades:0};
   let gainLevel=level(volume),decodedBytes=0,prepared=false,disposed=false;
   let encodedBytes=0,largestEncodedBytes=0,decodeInputBytes=0,reservedDecodedBytes=0;
   let peakDecodedBytes=0,peakReservedDecodedBytes=0,peakEncodedBytes=0,cacheEpoch=0;
@@ -296,6 +298,7 @@ export function createCommentaryAudio({
       try{ record.source.disconnect(); }catch(e){ /* ripulita comunque */ }
       try{ record.source.buffer=null; }catch(e){ /* alcune implementazioni conservano il buffer fino al rilascio del nodo */ }
       record.source=null;
+      record.envelope?.disconnect(); record.envelope=null;
     }
   }
   function finish(record,reason,error){
@@ -307,6 +310,9 @@ export function createCommentaryAudio({
     if(record.ducked){ record.ducked=false; try{ duck(false); }catch(e){ debug('duck-error',{active:false}); } }
     if(error){ counts.errors++; debug('play-error',{clipId:record.clip.id,reason:error.message}); callback(record.onError,error); }
     else if(record.started){
+      if(reason==='cesura' || reason==='ended' && record.endingMode==='intera')counts.fullBoundaryEnds++;
+      if(reason==='ended' && record.endingMode==='pausa')counts.silenceBoundaryEnds++;
+      if(reason==='ended' && record.endingMode==='sfumata')counts.urgentFades++;
       if(reason!=='ended') counts.stopped++;
       debug('play-end',{clipId:record.clip.id,reason}); callback(record.onEnd,{reason,clipId:record.clip.id});
     }
@@ -323,7 +329,26 @@ export function createCommentaryAudio({
     finish(active,'replaced');
     // Un callback può avviare una nuova richiesta: vince l'ultima chiamata.
     if(generation!==playGeneration){ callback(onError,audioError('superseded')); return {stop(){}}; }
-    const record={clip:clips.get(keys[0]),keys,onEnd,onError,source:null,timer:null,started:false,closed:false,ducked:false};
+    const record={clip:clips.get(keys[0]),keys,onEnd,onError,source:null,timer:null,started:false,closed:false,ducked:false,
+      envelope:null,partAt:0,closing:null,stopAt:Infinity};
+    function finishAtBoundary(precedenza='fine'){
+      if(record.closed||record.closing&&PRECEDENZA[record.closing]>=PRECEDENZA[precedenza])return;
+      record.closing=precedenza;
+      if(!record.source){finish(record,'cesura');return;}
+      const time=ctx.currentTime,buffer=record.source.buffer;
+      const {modo,posizione}=fineRegistrazione(buffer,Math.max(0,time-record.partAt),precedenza);
+      const stopAt=record.partAt+posizione;
+      if(stopAt>=record.stopAt)return;
+      record.stopAt=stopAt;record.endingMode=modo;
+      debug('finish-planned',{clipId:record.clip.id,mode:modo,positionMs:Math.round(posizione*1000),
+        delayMs:Math.max(0,Math.round((stopAt-time)*1000))});
+      if(modo==='intera')return;
+      const gain=record.envelope.gain;
+      const from=Math.max(time,stopAt-(modo==='sfumata'?.035:.008));
+      gain.cancelScheduledValues(time);
+      gain.setValueAtTime(1,from);gain.linearRampToValueAtTime(0,Math.max(from,stopAt));
+      record.source.stop(stopAt);
+    }
     function startPart(index){
       if(record.closed)return;
       const key=keys[index],clip=clips.get(key);
@@ -338,14 +363,15 @@ export function createCommentaryAudio({
         const source=ctx.createBufferSource();
         record.source=source;
         source.buffer=buffer;touch(key);
-        source.connect(voiceGain);
+        record.envelope=ctx.createGain();
+        source.connect(record.envelope);record.envelope.connect(voiceGain);
         source.onended=()=>{
           if(record.closed||record.source!==source)return;
-          if(index+1===keys.length){finish(record,'ended');return;}
+          if(record.closing||index+1===keys.length){finish(record,'ended');return;}
           releaseSource(record,false);
           record.timer=setTimeout(()=>startPart(index+1),COMPOSITION_GAP_MS);
         };
-        source.start();
+        record.partAt=ctx.currentTime;source.start();
         record.started=true;counts.played++;counts.cacheHits++;
         if(index>0)callback(onPart,index);
         debug('play-start',{clipId:clip.id,speaker:clip.speaker});
@@ -367,7 +393,7 @@ export function createCommentaryAudio({
         void warmOne({...utterance.parts[1],priority:utterance.priority});
       }
     }catch(e){ finish(record,'error',e); }
-    return {stop:()=>finish(record,'stopped')};
+    return {stop:()=>finish(record,'stopped'),finishAtBoundary};
   }
   function setVolume(value){
     gainLevel=level(value);

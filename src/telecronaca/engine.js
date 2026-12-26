@@ -2,6 +2,7 @@ import { createMemory } from './memoria.js';
 import { topicForPhrase } from './argomenti.js';
 import { creaCompositore } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
+import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
 import { COMPOSITION_GAP_MS, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
@@ -12,10 +13,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const catalog = immutableSnapshot(phrases);
   const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
   const byId = compose ? new Map(catalog.map(p => [p.id, p])) : null;
+  const letture = new Map();
+  for (const p of catalog) {
+    if (!p.delivery || !p.subject) continue;
+    const key = `${p.event}:${p.subject.id}`;
+    if (!letture.has(key)) letture.set(key, []);
+    letture.get(key).push(p);
+  }
   const memory = createMemory({ historyLimit: settings.historyLimit, seed: settings.seed });
   let context = immutableSnapshot({}), queue = [], debug = [], enabled = true, paused = false, disposed = false;
   let sequence = 0, utteranceSequence = 0, lastNow = 0, lastFinishedAt = null, pumping = false, seen = new Map();
   let contextObservedAt = 0, lastReceptionId = null;
+  const heardHistoryNotes = [];
   const limit = (value, maximum) => Math.max(1, Math.min(maximum, Math.floor(Number(value) || maximum)));
   const wake = () => { if (!disposed && enabled && !paused) { try { onWake?.(); } catch { /* Il gioco continua. */ } } };
   function now() {
@@ -43,9 +52,17 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     },
     onFinish: () => {
       lastFinishedAt = now();
-      if (settings.naturalEditorial && queue.some(item => isGoalEvent(item.event))) wake();
+      if (settings.naturalEditorial && queue.some(item => settings.naturalEndings ? isUrgentEvent(item.event) : isGoalEvent(item.event))) wake();
     },
   });
+  function yieldVoice(reason, urgency = 'fine') {
+    if (settings.naturalEndings) scheduler.finishAtBoundary(reason, urgency);
+    else scheduler.stop(reason);
+  }
+  function precedence(event) {
+    if (isGoalEvent(event)) return 'gol';
+    return isUrgentEvent(event) ? 'azione' : 'fine';
+  }
   function clear(reason) {
     scheduler.stop(reason);
     if (queue.length) report({ reason, dropped: queue.length });
@@ -72,21 +89,24 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     });
     const active = scheduler.getActive();
     if (active) {
-      if (replayFocus(active.utterance.sourceEvent)) { scheduler.stop('replay-focus'); return; }
-      if (active.utterance.speaker === 'analyst' && active.utterance.sourceEvent.context.phase === 'live'
+      if (replayFocus(active.utterance.sourceEvent)) { yieldVoice('replay-focus'); return; }
+      if (active.utterance.speaker === 'analyst' && active.utterance.eventType !== EVENTO_STORICO && active.utterance.sourceEvent.context.phase === 'live'
           && context.phase === 'live' && context.quietAnalysisAllowed === false) {
-        scheduler.stop('analysis-window-closed');
+        yieldVoice('analysis-window-closed');
         return;
       }
       const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true, analysis: active.utterance.speaker === 'analyst' });
       // Finisce la sillaba della chiamata breve «Tira!», massimo220ms. Il gol
       // resta primo in coda e parte alla fine reale, senza tagliare una parola.
-      if (reason && !(reason === 'stale-score' && shortShotTail(active, time))) scheduler.stop(reason);
+      if (reason === 'stale-match') scheduler.stop(reason);
+      else if (reason && !(reason === 'stale-score' && shortShotTail(active, time))) {
+        yieldVoice(reason, reason === 'stale-score' || reason === 'stale-shootout-score' ? 'gol' : 'fine');
+      }
     }
   }
   function recordedPart(phrase, text) {
     return Object.freeze({ phraseId: phrase.id, text, speaker: phrase.speaker, intensity: phrase.intensity,
-      kind: phrase.kind, subjectId: phrase.subject?.id, topic: topicForPhrase(phrase), family: phrase.family || phrase.event });
+      kind: phrase.kind, ...(phrase.audioId ? { audioId: phrase.audioId, delivery: phrase.delivery } : {}), subjectId: phrase.subject?.id, topic: topicForPhrase(phrase), family: phrase.family || phrase.event });
   }
   function durationMs(utterance) {
     try { return output?.durationMs?.(utterance) ?? null; } catch { return null; }
@@ -113,13 +133,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   function composedUtterance(base, phrase, selectionSettings, time) {
     const event = base.sourceEvent;
-    if (!settings.composeCalls || !compose) return base;
+    if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
     const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
     if (!(duration > 0) || duration + COMPOSITION_GAP_MS >= window) return base;
     const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
+    function tonoDisponibile(candidate) {
+      const key = `${candidate.event}:${candidate.subject.id}`;
+      return letture.get(key)?.some(p => (p.relevance || 0) > (candidate.relevance || 0) && accetta(p));
+    }
     function accetta(candidate) {
       if (parts.has(candidate)) return true;
       if (candidate.speaker !== base.speaker) return false;
+      if (candidate.kind === 'player_name' && candidate.subject && tonoDisponibile(candidate)) return false;
       const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
       if (!eligible.ok) return false;
       const part = recordedPart(candidate, eligible.text), length = durationMs(part);
@@ -147,6 +172,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       sortQueue();
       for (let index = 0; index < queue.length; index++) {
         const item = queue[index], event = item.event;
+        const historical = event.type === EVENTO_STORICO;
+        if (historical && (queue.length !== 1 || !finestraStoricaValida(event, context))) {
+          queue.splice(index--, 1); report({ reason: 'history-window-closed', eventId: event.id }); continue;
+        }
         const analysisLimit = Number.isFinite(settings.maxAnalysesPerChain) ? Math.max(0, settings.maxAnalysesPerChain) : Infinity;
         const analyses = memory.getHistory().filter(h => h.speaker === 'analyst' && h.chainId === event.chainId).length;
         if ((item.analysis || event.type === 'replay') && analyses >= analysisLimit) {
@@ -165,7 +194,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? memory.random() < settings.replayAnalystChance : stats.analyst < stats.total * ratio;
         }
         const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
-        let analysis = item.analysis || linkedReplay;
+        let analysis = historical || item.analysis || linkedReplay;
         // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
@@ -176,10 +205,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
         let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        if (historical) pool = pool.filter(phrase => schedaStoricaAmmessa(phrase, context, heardHistoryNotes, time, settings.historyFrequency));
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
           if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
-          const availability = scheduler.availability({ phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker });
+          const availability = scheduler.availability(recordedPart(phrase, resolved.text));
           return !availability || availability === 'clip-not-ready' && typeof output?.warm === 'function';
         })) {
           analysis = false;
@@ -194,8 +224,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
             const resolved = resolvePhrase(phrase, event);
             if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
-            const utterance = { phraseId: phrase.id, text: resolved.text, speaker: phrase.speaker };
-            if (scheduler.availability(utterance)) return false;
+            const utterance = recordedPart(phrase, resolved.text);
+            const availability = scheduler.availability(utterance);
+            // Anche il nome recitato breve può entrare dalla cache locale.
+            // Se il rilascio o il portatore cambiano durante il decode, decade.
+            if (availability && !(phrase.delivery && availability === 'clip-not-ready' && output?.warm)) return false;
             const duration = output?.durationMs?.(utterance);
             return Number.isFinite(duration) && duration > 0 && duration <= 1400;
           });
@@ -208,6 +241,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
               || !memory.canUse(item.pending.selected.phrase, time, selectionSettings).ok)) item.pending = null;
           const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
             speaker: analysis ? 'analyst' : undefined,
+            relevance: historical ? phrase => preferenzaStorica(phrase, context, heardHistoryNotes, settings.recentHistoryEpisodes) : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
           // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
           // ciascuna clip mancante nella ricerca del fallback audio.
@@ -299,6 +333,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             continue;
           }
           memory.record(utterance, time);
+          if (historical) {
+            heardHistoryNotes.push({ ...memory.getHistory().at(-1), playedSeconds: context.playedSeconds, storia: selected.phrase.storia });
+            settings.onHistoricalNote?.(selected.phrase);
+          }
           queue.splice(index, 1);
           report({ reason: 'played', eventId: event.id, phraseId: utterance.parts?.[0].phraseId ?? utterance.phraseId, speaker: utterance.speaker,
             text: utterance.parts?.[0].text ?? utterance.text, priority: utterance.priority, chainId: utterance.chainId,
@@ -351,22 +389,23 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     }
     const active = scheduler.getActive()?.utterance;
     if (settings.naturalEditorial && isUrgentEvent(prepared) && active?.sourceEvent.type === 'pass') {
-      scheduler.stop('ordinary-action-interrupt');
+      yieldVoice('ordinary-action-interrupt', precedence(prepared));
     }
     if (active?.parts && [active.sourceEvent.type, ...active.sourceEvent.alternativeTypes].includes('shot')
         && ['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'throw_in', 'block'].includes(prepared.type)
-        && !shortShotTail(scheduler.getActive(), time)) scheduler.stop('shot-outcome-interrupt');
+        && !shortShotTail(scheduler.getActive(), time)) yieldVoice('shot-outcome-interrupt', precedence(prepared));
     if (active?.speaker === 'analyst' && context.phase === 'live'
         && (prepared.type === 'shot' || prepared.alternativeTypes.includes('shot') || (prepared.priority >= 50 && prepared.priority < 75))) {
-      scheduler.stop('action-interrupt');
+      yieldVoice('action-interrupt', precedence(prepared));
     }
+    if (prepared.type !== EVENTO_STORICO) queue = queue.filter(item => item.event.type !== EVENTO_STORICO);
     if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
-      scheduler.stop('priority-interrupt');
+      yieldVoice('priority-interrupt', precedence(prepared));
     }
     if (isGoalEvent(prepared)) {
       if (active && (active.speaker === 'analyst' || active.priority < prepared.priority)
-          && !shortShotTail(scheduler.getActive(), time)) scheduler.stop('goal-interrupt');
+          && !shortShotTail(scheduler.getActive(), time)) yieldVoice('goal-interrupt', precedence(prepared));
       queue = queue.filter(item => {
         const drop = item.analysis || item.event.priority <= 40;
         if (drop) report({ reason: 'superseded-by-goal', eventId: item.event.id });
@@ -389,14 +428,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   function reset(matchId) {
     if (disposed) return;
-    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0; lastReceptionId = null;
+    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0; lastReceptionId = null; heardHistoryNotes.length = 0;
     memory.reset(settings.seedPerMatch ? `${settings.seed}:${matchId}` : settings.seed); lastFinishedAt = null;
     context = immutableSnapshot({ matchId });
     contextObservedAt = now();
     report({ reason: 'reset', matchId });
   }
   return Object.freeze({
-    push, setContext, pump, reset,
+    push, setContext, pump, reset, clear,
     setEnabled(value) { if (disposed) return; enabled = !!value; if (!enabled) clear('disabled'); },
     setPaused(value) { if (disposed) return; paused = !!value; if (paused) clear('paused'); },
     configure(next = {}) {

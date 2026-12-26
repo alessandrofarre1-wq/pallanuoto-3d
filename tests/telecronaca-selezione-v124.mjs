@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { FAMIGLIE, FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { isMeaningfulPassPhrase, topicForPhrase } from '../src/telecronaca/argomenti.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
@@ -154,6 +155,20 @@ check('un giro di scambi ordinari non aggira il budget variando testo o ricevito
   }
   assert.ok(times.length >= 3 && times.length <= 5, times.join(','));
   for (let index = 1; index < times.length; index++) assert.ok(times[index] - times[index - 1] >= 6500);
+});
+
+check('Poco, Il giusto e Molto danno spazi diversi alle ricezioni reali dopo un passaggio', () => {
+  const variants = curated.filter(p => p.matchEligible && p.event === 'pass' && p.speaker === 'play_by_play'
+    && p.family === 'v104:pass' && !isMeaningfulPassPhrase(p) && p.requiredFacts.every(f => passFacts.includes(f)));
+  assert.ok(variants.length >= 2);
+  const event = { type: 'pass', facts: passFacts };
+  for (const [mode, times] of [['discreta', [false, false, true]], ['normale', [false, true, true]], ['vivace', [true, true, true]]]) {
+    const memory = createMemory({ seed: 39 });
+    remember(memory, variants[0], 0);
+    const options = { config: { ...REGIA, ...FREQUENZE[mode], familyCooldownMs: FAMIGLIE } };
+    assert.deepEqual([3100, 4100, 6500].map(t => !!choose([variants[1]], event, memory, t, options)), times);
+    assert.equal(choose([variants[1]], { ...event, facts: [] }, memory, 7000, options), null, 'ricezione non confermata');
+  }
 });
 
 check('B alterna temi freschi prima del valore entro la stessa fascia editoriale', () => {

@@ -18,18 +18,23 @@ assert.deepEqual(leggiPreferenze({ getItem: () => '{"enabled":true,"volume":9,"f
 const manifest = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/audio-v123.json', import.meta.url), 'utf8'));
 const catalog = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url), 'utf8'));
 const names = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/nomi-audio-v121.json', import.meta.url), 'utf8'));
+const leggiJSON = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
+const nomiInterpretati = leggiJSON('../src/telecronaca/dati/nomi-interpretati.json');
+const storico = { schedeStoriche: leggiJSON('../src/telecronaca/dati/schede-storiche.json'),
+  audioStorico: leggiJSON('../src/telecronaca/dati/audio-storico.json'),
+  nazionali: leggiJSON('../src/dati/squadre.json').squadre.map(squadra => squadra.codice) };
 const phrases = catalog.phrases;
 const recorded = frasiRegistrate(phrases, manifest.clips);
 assert.equal(recorded.length, manifest.clips.length, 'ogni registrazione runtime ha una frase intera esatta');
 assert.ok(recorded.every(p => manifest.clips.some(c => c.phraseId === p.id && c.speaker === p.speaker && c.text === p.text)));
-const audioKey = c => JSON.stringify([c.speaker, c.text]);
+const audioKey = c => JSON.stringify([c.speaker, c.text, c.audioId ?? null]);
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
-  const selected = catalogoPartita({ catalog, manifest, nomi: names, teams });
+  const selected = catalogoPartita({ catalog, manifest, nomi: names, nomiInterpretati, teams, ...storico });
   const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
-  assert.ok(selected.phrases.every(p => clips.some(c => c.speaker === p.speaker && c.text === p.text)),
+  assert.ok([...selected.phrases,...selected.storiche].every(p => clips.some(c => audioKey(c) === audioKey(p))),
     'nessun testo privo di registrazione entra nel catalogo attivo');
-  return { ...selected, clips, nameClips: clips.filter(c => /\/v121-nomi\//.test(c.url)),
+  return { ...selected, clips, nameClips: clips.filter(c => c.event === 'player_name'),
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
@@ -217,21 +222,21 @@ try {
       checkCacheBudgets(prepared);
       assert.equal(prepared.complete, true, 'tutto il repertorio della partita è disponibile offline');
       assert.equal(prepared.storeStatus, 'available');
-      assert.equal(prepared.persistentClips, selected.clips.length, 'tutti i 2300 enunciati e i 28 nomi sono preparati su disco');
+      assert.equal(prepared.persistentClips, selected.clips.length, 'enunciati, nomi convocati e schede pertinenti sono preparati su disco');
       assert.ok(prepared.encodedEvictions > 0, 'il libro completo supera la RAM compressa e viene gestito dal disco');
       assert.ok(prepared.decodedBytes > 0 && prepared.decodedBytes <= 24 * 1024 * 1024);
       assert.ok(prepared.peakDecodedBytes <= 24 * 1024 * 1024);
       assert.ok(prepared.encodedBytes > 0 && prepared.encodedBytes <= 12 * 1024 * 1024);
       assert.equal(audioRequests.length, selected.clips.length, 'prepare scarica frasi e soli cognomi dei28 convocati');
-      assert.ok(audioRequests.every(url => /\/audio\/telecronaca\/(?:v10[24]|v121(?:-nomi)?|v12[23])\//.test(url)), 'solo registrazioni locali Algieba/Orus');
+      assert.ok(audioRequests.every(url => url.startsWith(new URL('audio/telecronaca/', server.resolvedUrls.local[0]).href)), 'solo registrazioni del pacchetto locale');
       const expectedURLs = selected.clips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href).sort();
       assert.deepEqual(audioRequests.slice().sort(), expectedURLs, 'nessun cognome di altre nazionali viene precaricato');
       const initialDebug = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
       assert.equal(initialDebug.rosterKey, selected.rosterKey);
       assert.deepEqual(initialDebug.nameSubjectIds.slice().sort(), selected.nameSubjectIds);
-      assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.length, 28);
-      assert.equal(prepared.availableClips, clipCount + selected.nameClips.length, 'sono disponibili 2300 frasi e i soli 28 cognomi convocati');
-      assert.equal(prepared.availableClips, 2328);
+      assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.filter(c => !c.delivery).length, 28);
+      assert.equal(prepared.availableClips, clipCount + selected.nameClips.length + selected.storiche.length, 'solo nomi e storie pertinenti alla partita');
+      assert.ok(selected.storiche.length > 0 && selected.storiche.length < storico.audioStorico.clips.length);
       // v1.81: nelle Opzioni solo le scelte; sotto compare una riga solo se le voci non si caricano
       assert.equal(await page.locator('#tcStato').isHidden(), true, 'niente messaggi di stato quando tutto funziona');
       const beforeNetwork = audioRequests.length;
@@ -250,16 +255,17 @@ try {
         }, attempt);
         action.debug = await settleAudio(page);
         const active = action.debug.engine.active;
-        if (active?.kind === 'player_name') {
-          assert.equal(active.sourceEvent.type, 'shot'); assert.equal(active.subjectId, action.expectedId);
+        const heard = active && action.debug.memory.history.findLast(entry => entry.id === active.id);
+        const name = (heard?.parts ?? [heard]).find(part => part?.kind === 'player_name');
+        if (name) {
+          assert.equal(active.sourceEvent.type, 'shot'); assert.equal(name.subjectId, action.expectedId);
           assert.equal(active.sourceEvent.subjectIds.shooter, action.expectedId, 'il cognome appartiene al tiratore congelato, non al corpo riusato');
           assert.ok(active.sourceEvent.facts.includes('shot.actualRelease'));
-          const clip = names.clips.find(c => c.text === active.text && c.speaker === active.speaker
-            && c.subjectIds.includes(action.expectedId));
-          assert.ok(clip); assert.equal(active.phraseId, `${clip.phraseId}:shot:${action.expectedId}`);
+          const clip = selected.nameClips.find(c => audioKey(c) === audioKey(name) && c.subjectIds.includes(action.expectedId));
+          assert.ok(clip); assert.equal(name.phraseId, `${clip.phraseId}:shot:${action.expectedId}`);
           assert.equal(action.debug.audio.activeSources, 1, 'il cognome ha una sorgente WebAudio realmente avviata');
-          spokenName = { eventId: active.eventId, phraseId: active.phraseId, text: active.text,
-            speaker: active.speaker, subjectId: active.subjectId, sourceType: active.sourceEvent.type };
+          spokenName = { eventId: active.eventId, phraseId: name.phraseId, text: name.text,
+            speaker: name.speaker, subjectId: name.subjectId, sourceType: active.sourceEvent.type };
         }
         await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0,
           null, { timeout: 60000, polling: 100 });
@@ -321,8 +327,11 @@ try {
       assert.equal(replayEvent.facts.includes('shot.gesture.sciarpa'), false);
       const eligibleTechnical = recorded.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.requiredFacts.some(f => f.startsWith('shot.'))
         && p.requiredFacts.every(fact => replayEvent.facts.includes(fact)));
-      const spokenAnalysis = recorded.find(p => p.id === replayPlayed.phraseId);
-      assert.ok(spokenAnalysis.requiredFacts.every(fact => replayEvent.facts.includes(fact)), 'la clip Orus usa soltanto fatti verificati');
+      for (const part of replay.engine.active?.parts ?? [replayPlayed]) {
+        const analysis = recorded.find(p => p.id === part.phraseId);
+        assert.ok(analysis?.requiredFacts.every(fact => replayEvent.facts.includes(fact)),
+          'ogni parte della chiamata di Orus usa soltanto fatti verificati');
+      }
       assert.ok(eligibleTechnical.length > 0);
       assert.ok(eligibleTechnical.some(p => p.id === replayPlayed.phraseId), 'Orus analizza la conclusione effettiva con la nuova registrazione tecnica');
       assert.equal(replay.engine.active?.speaker, 'analyst'); assert.equal(replay.audio.activeSources, 1);
@@ -406,8 +415,7 @@ try {
       assert.deepEqual(changed.storage, saved.storage, 'preferenze, formazioni e salvataggi non vengono cancellati');
       assert.equal(changed.selected, 'CRO,SRB'); assert.deepEqual(changed.bodyIds, saved.bodyIds);
       assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.availableClips, nextPack.clips.length);
-      assert.equal(changed.debug.audio.availableClips, clipCount + nextPack.nameClips.length);
-      assert.equal(changed.debug.audio.availableClips, 2328); assert.equal(nextPack.nameClips.length, 28);
+      assert.equal(changed.debug.audio.availableClips, clipCount + nextPack.nameClips.length + nextPack.storiche.length); assert.ok(nextPack.nameClips.length >= 28);
       checkCacheBudgets(changed.debug.audio);
       assert.equal(changed.debug.audio.complete, true);
       assert.equal(changed.debug.audio.persistentClips, nextPack.clips.length);
@@ -419,8 +427,10 @@ try {
       const newRequests = audioRequests.slice(beforeRosterRequests);
       const allowedNextURLs = new Set(nextPack.clips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href));
       assert.ok(newRequests.every(url => allowedNextURLs.has(url)), 'la nuova cache non richiede cognomi di altre nazionali');
-      assert.deepEqual(newRequests.filter(url => /\/v121-nomi\//.test(url)).sort(),
-        nextPack.nameClips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href).sort(),
+      const nextNameURLs = nextPack.nameClips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href);
+      const downloaded = new Set(audioRequests.slice(0, beforeRosterRequests));
+      assert.deepEqual(newRequests.filter(url => nextNameURLs.includes(url)).sort(),
+        nextNameURLs.filter(url => !downloaded.has(url)).sort(),
         'vengono richiesti soltanto i file dei nuovi cognomi convocati');
       if (names.clips.length) assert.equal(nextPack.nameSubjectIds.length, 28, 'i477file globali coprono soltanto i28nomi selezionati');
       else assert.equal(changed.debug.audio.cachedClips, prepared.cachedClips, 'in attesa dei nomi la nuova rosa mantiene le registrazioni disponibili');

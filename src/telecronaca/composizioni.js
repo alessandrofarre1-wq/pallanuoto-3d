@@ -1,6 +1,8 @@
 // Ogni pezzo è una registrazione intera. Le coppie hanno un ordine editoriale:
 // una seconda informazione, oppure il nome del protagonista esattamente legato al gesto.
 // Le liste per ID distinguono anche il soggetto sottinteso («riceve» / «serve»).
+import { isGoalEvent } from './regia.js';
+
 const elenchi = new Map();
 function elenco(ruolo, prefisso, suffissi) {
   for (const suffisso of suffissi.split(' ')) {
@@ -126,10 +128,12 @@ function ruoli(p) {
   if (p.kind === 'player_name') {
     if (p.event === 'pass' && p.subject?.role === 'receiver') return ['ricevitore'];
     if (p.event === 'shot' && p.subject?.role === 'shooter') return ['tiratore'];
+    if (p.event === 'goal' && p.delivery === 'gol' && p.subject?.role === 'shooter') return ['marcatore'];
     return [];
   }
   const gruppi = [...elenchi.get(p.id) || []];
   if (p.speaker === 'play_by_play') {
+    if (p.requiredFacts?.includes('goal.confirmed') && isGoalEvent({ type: p.event })) gruppi.push('annuncioGol');
     if ((p.event === 'shot' || p.event === 'shot_beduina' || p.event === 'shot_lob') && gesti.has(p.semanticGroup)) gruppi.push('tiro');
     if (p.event === 'save' && p.semanticGroup === 'save:generica' && !gruppi.includes('vantaggioSalvo')) gruppi.push('intervento');
     if (p.event === 'save' && ['save:presa', 'save:respinta'].includes(p.semanticGroup)) gruppi.push('tecnicaParata');
@@ -149,7 +153,7 @@ function ruoli(p) {
 
 const sequenze = [
   ['percorso', 'zona'], ['percorso', 'controllo'], ['lunghezza', 'altraSponda'], ['ricevitore', 'riceve'], ['destinazione', 'ricevitore'],
-  ['origine', 'gestoBreve'], ['tiratore', 'tiro'], ['intervento', 'dopoParata'], ['tecnicaParata', 'vantaggioSalvo'], ['rete', 'tabellone'],
+  ['origine', 'gestoBreve'], ['tiratore', 'tiro'], ['intervento', 'dopoParata'], ['tecnicaParata', 'vantaggioSalvo'], ['rete', 'tabellone'], ['annuncioGol', 'marcatore'],
   ['espulsione', 'pozzetto'], ['controfallo', 'possessoPerso'], ['controfalloBreve', 'perditaAlFischio'], ['fischioFinale', 'ripresaFallo'],
   ['rigore', 'scartoAlRigore'], ['cinqueMetri', 'margineRigore'], ['tempoFinito', 'scartoAllaPausa'], ['panchina', 'scartoAlTimeout'],
   ['soloGestoReplay', 'distanzaReplay'], ['gestoReplay', 'posizioneReplay'],

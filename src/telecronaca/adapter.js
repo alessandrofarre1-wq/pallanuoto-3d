@@ -34,7 +34,7 @@ function technicalShotFacts(shot,shooter){
  * returns an unsubscribe function. Neither callback is allowed to throw into
  * the match. poll is called by the integration timer, never from RAF.
  */
-export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=>performance.now(),
+export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onReplaySkipped=()=>{},now=()=>performance.now(),
   readState=()=>null,subscribeAnnouncements=()=>()=>{},onDebug=()=>{}}={}){
   let state=null,sequence=0,disposed=false,fullHistory=false,previousScore=null;
   let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
@@ -365,7 +365,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},now=()=
   });
   const removeNative=subscribeAnnouncements(native);
   const removeSignals=ascoltaSegnali(safe((type,payload)=>{
-    if(type==='shot_released')shotReleased(payload);
+    if(type==='user_pause')read();
+    else if(type==='user_replay_skip')onReplaySkipped();
+    else if(type==='shot_released')shotReleased(payload);
     else if(type==='pass_released'){lastPass=frozen(payload);lastShot=null;}
     else if(type==='ball_received')ballReceived(payload);
     else if(type==='highlight')highlightMoment(payload);

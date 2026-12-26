@@ -5,11 +5,12 @@ const puoSuonare=()=>effettiAttivi&&actx?.state==='running'&&!globalThis.documen
 const VOLUME={
   'fischio-corto':.43, fischio:.40, 'fischio-lungo':.37, tabellone:.43,
   acqua:.48, rimbalzo:.47, montante:.53, parata:.59, presa:.31, 'presa-2':.31,
-  'bracciata-1':.39, 'bracciata-2':.39, bordovasca:.25, bordomare:.25,
+  'bracciata-1':.39, 'bracciata-2':.39, 'pubblico-fondo':.26,
   gol:.69, esultanza:.58, applauso:.74, tensione:.48, incitamento:.89,
 };
 const registrazioni=new Map(), attive=new Set();
-let caricamento=null, decorativeBus=null;
+const SUONI_DI_FONDO=new Set(['pubblico-fondo','tensione','incitamento','applauso','esultanza','gol','bracciata-1','bracciata-2']);
+let caricamento=null, busAmbiente=null, busPalla=null, voceAttiva=false;
 export const getAudioContext=()=>actx;
 function inizioDelSuono(buffer){
   const dati=buffer.getChannelData(0);
@@ -29,18 +30,28 @@ export function caricaEffetti(){
     }catch(e){console.warn('Effetto sonoro non caricato',e);}
   })).then(()=>{if(registrazioni.size<Object.keys(VOLUME).length)caricamento=null;});
 }
-function busDecorativo(){
-  if(!decorativeBus){
-    decorativeBus=actx.createGain();
-    decorativeBus.connect(actx.destination);
-  }
-  return decorativeBus;
+function nuovoBus(volumeDuranteLaVoce){
+  const bus=actx.createGain();
+  bus.gain.value=voceAttiva?volumeDuranteLaVoce:1;
+  bus.connect(actx.destination);
+  return bus;
 }
-export function duckDecorative(active){
-  if(!actx||!active&&!decorativeBus)return;
-  const gain=busDecorativo().gain,t=actx.currentTime;
-  gain.cancelScheduledValues(t);
-  gain.setTargetAtTime(active ? .45 : 1,t,active ? .04 : .24);
+function canaleEffetto(nome){
+  if(SUONI_DI_FONDO.has(nome))return busAmbiente??=nuovoBus(.15);
+  return busPalla??=nuovoBus(.48);
+}
+function sfumaDuranteLaVoce(bus,volume,attiva){
+  if(!bus)return;
+  const gain=bus.gain,t=actx.currentTime;
+  if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(t);
+  else {gain.cancelScheduledValues(t);gain.setValueAtTime(gain.value,t);}
+  // Una breve attesa al rilascio evita che le gradinate risalgano fra due interventi vicini.
+  gain.setTargetAtTime(attiva?volume:1,t+(attiva?0:.10),attiva ? .017 : .20);
+}
+export function duckDecorative(attiva){
+  voceAttiva=attiva;
+  sfumaDuranteLaVoce(busAmbiente,.15,attiva);
+  sfumaDuranteLaVoce(busPalla,.48,attiva);
 }
 const TONI=[1,.986,1.012,.994,1.018];
 let giroToni=0;
@@ -49,7 +60,7 @@ function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0,pa
   if(!r||!puoSuonare())return null;
   const fonte=actx.createBufferSource(),livello=actx.createGain();
   const stereo=pan&&actx.createStereoPanner?actx.createStereoPanner():null;
-  const suono={fonte,livello},dest=diretto?actx.destination:busDecorativo();
+  const suono={fonte,livello},dest=diretto?actx.destination:canaleEffetto(nome);
   fonte.buffer=r.buffer; fonte.loop=loop;
   fonte.playbackRate.value=loop?1:tono*TONI[giroToni++%TONI.length];
   const da=actx.currentTime+ritardo,ampiezza=VOLUME[nome]*volume;
@@ -110,21 +121,23 @@ export function presaPalla(velocita){
 
 // Il fondo segue l'impianto. Un rientro della mano vicino alla palla emerge dal fondo
 // solo quando il precedente ha avuto spazio. Le coordinate della camera seguono anche il cambio campo.
-let fondo=null,nomeFondo=null,bracciate=false,ultimaBracciata=-Infinity,numeroBracciata=0;
+let fondo=null,livelloFondo=0,bracciate=false,ultimaBracciata=-Infinity,numeroBracciata=0;
 let palla=null,destra=null;
-const MARE=new Set(['mare','sella','su-siccu']);
-const APERTI=new Set(['stadio','stadio-roma','sciorba']);
+const APERTI=new Set(['mare','sella','su-siccu','stadio','stadio-roma','sciorba']);
 export function sospendiScenaSonora(){
   for(const voce of attive)sfuma(voce,.09);
-  fondo=null;nomeFondo=null;bracciate=false;ultimaBracciata=-Infinity;
+  fondo=null;livelloFondo=0;bracciate=false;ultimaBracciata=-Infinity;
 }
 export function aggiornaScenaSonora(stato,impianto,posizionePalla,matriceCamera){
   if(!puoSuonare()||!stato){if(fondo||bracciate||attive.size)sospendiScenaSonora();return;}
   bracciate=stato==='play';palla=posizionePalla;destra=matriceCamera;
-  if(stato==='over'){sfuma(fondo,.65);fondo=null;nomeFondo=null;return;}
-  const nome=MARE.has(impianto)?'bordomare':'bordovasca';
-  if(nome!==nomeFondo){sfuma(fondo,.55);fondo=null;nomeFondo=nome;}
-  if(!fondo)fondo=suona(nome,{volume:APERTI.has(impianto) ? .64 : 1,loop:true,salita:.75});
+  if(stato==='over'){sfuma(fondo,.65);fondo=null;livelloFondo=0;return;}
+  const volume=APERTI.has(impianto) ? .68 : 1;
+  if(!fondo)fondo=suona('pubblico-fondo',{volume,loop:true,salita:.75});
+  else if(livelloFondo!==volume){
+    fondo.livello.gain.setTargetAtTime(VOLUME['pubblico-fondo']*volume,actx.currentTime,.25);
+  }
+  livelloFondo=volume;
 }
 export function bracciataInAcqua(x,z,intensita){
   if(!bracciate||!palla||!puoSuonare()||actx.currentTime-ultimaBracciata<.31)return;

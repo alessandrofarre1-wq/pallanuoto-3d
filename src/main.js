@@ -124,7 +124,7 @@ window.__pallanuoto = { qualita:qualitaVisiva, imposta, impianti:{ imposta:impos
 kickoff(); game.state='menu';
 cronaca.ascoltatori.push(reazioneAllaParata);
 const telecronaca = installaTelecronaca({
-  readState: () => ({ game, ball, teams, stat: statPartita, periodLength: PERIOD_LEN, halfLength: HL,
+  readState: () => ({ game, ball, teams, stat: statPartita, azione: azioneAperta()?.tipo, periodLength: PERIOD_LEN, halfLength: HL,
     replay: replay.osservaReplay(), generation: replay.generazioneReplay, highlight: osservaHighlights() }),
   subscribeAnnouncements(listener) {
     cronaca.ascoltatori.push(listener);

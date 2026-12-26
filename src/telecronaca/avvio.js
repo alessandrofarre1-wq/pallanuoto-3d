@@ -4,14 +4,14 @@ import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
 import { isUrgentEvent } from './regia.js';
 
 export const FREQUENZE = Object.freeze({
-  discreta: { minGapMs: 1700, analystGapMs: 2800, maxPerMinute: 12 },
-  normale: { minGapMs: 750, analystGapMs: 1600, maxPerMinute: 22 },
-  vivace: { minGapMs: 450, analystGapMs: 1200, maxPerMinute: 28 },
+  discreta: { historyFrequency: 'discreta', passCooldownMs: 6500, meaningfulPassCooldownMs: 3500, passFamilyCooldownMs: 5000, nameCooldownMs: 12000, minGapMs: 1700, analystGapMs: 2800, maxPerMinute: 12 },
+  normale: { historyFrequency: 'normale', minGapMs: 650, analystGapMs: 1350, maxPerMinute: 25, passCooldownMs: 3900, meaningfulPassCooldownMs: 2600, passFamilyCooldownMs: 3000, nameCooldownMs: 8500 },
+  vivace: { historyFrequency: 'vivace', minGapMs: 450, analystGapMs: 1050, maxPerMinute: 30, passCooldownMs: 2800, meaningfulPassCooldownMs: 1900, passFamilyCooldownMs: 2300, nameCooldownMs: 6500 },
 });
 export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000,
   'v121:nome:pass': 5000, 'v121:nome:shot': 3000, 'v121:nome:save': 4000 });
 export const REGIA = Object.freeze({
-  composeCalls: true, rotateEquivalentCalls: true,
+  composeCalls: true, rotateEquivalentCalls: true, naturalEndings: true,
   protectCriticalEvents: true, preferReplayAnalysis: true, preferTechnicalReplay: true, maxAnalysesPerChain: 1,
   fitReplayWindow: true, replayMarginMs: 220,
   topicCooldownMs: Object.freeze({ analyst: 45000, play_by_play: 8000, default: 0 }),
@@ -47,6 +47,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   let runtime = null, loading = null, disposed = false, timer = null, wakeTimer = null, token = 0;
   let status = 'Spenta', events = [], errors = [], polls = 0, cpuMs = 0, maxCpuMs = 0;
   const perf = [];
+  let memoriaStorica;
   const panel = document.createElement('section');
   panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni op-blocco';
   panel.innerHTML = `<label class="op-riga"><span><b>Telecronaca</b></span><input class="op-si" id="tcAttiva" type="checkbox" role="switch"></label>
@@ -85,7 +86,14 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   function poll() {
     if (!runtime || !preferences.enabled || disposed) return;
     const start = performance.now();
-    try { runtime.adapter.poll(); runtime.engine.pump(); }
+    try {
+      runtime.adapter.poll();
+      if (!runtime.updating) {
+        const proposta = runtime.proponiStoria(runtime.adapter.getSnapshot(), clock());
+        if (proposta) runtime.engine.push(proposta);
+        runtime.engine.pump();
+      }
+    }
     catch (error) { report(error); runtime.engine.setPaused(true); show('Telecronaca sospesa: consulta la diagnosi.'); }
     const cost = performance.now() - start;
     polls++; cpuMs += cost; maxCpuMs = Math.max(maxCpuMs, cost);
@@ -105,26 +113,30 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, { catalogoPartita, chiaveRosa }, { applicaCurazione }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche, memoriaEpisodi }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/nomi-audio-v121.json'), import('./catalogo-partita.js'),
-        import('./editoriale.js'),
+        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
+        import('./editoriale.js'), import('./storico.js'), import('./dati/schede-storiche.json'),
+        import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
+      memoriaStorica ??= memoriaEpisodi(storage);
       function bundle() {
-        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, nomi: names.default, teams: readState()?.teams });
+        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, teams: readState()?.teams,
+          schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
+          club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
           manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
-        const engine = createCommentaryEngine({ phrases: applicaCurazione(selected.phrases), clock, output: audio, onWake: requestPump,
+        const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...selected.storiche], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nei timer indipendenti.
-          config: { autoPump: false, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
+          config: { autoPump: false, recentHistoryEpisodes: memoriaStorica.recenti, onHistoricalNote: memoriaStorica.ascoltata, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
             replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
-        return { engine, audio, rosterKey: selected.rosterKey, matchId: null,
+        return { engine, audio, proponiStoria: creaProposteStoriche(selected.storiche), rosterKey: selected.rosterKey, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
       }
-      const adapter = createCommentaryAdapter({ now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
+      const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.clear('replay-skipped'), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
         onContext(context) {
           if (!runtime) return;
           if (runtime.rosterKey !== chiaveRosa(readState()?.teams)) {

@@ -202,7 +202,7 @@ await prova('dispose annulla un pre-caricamento e impedisce risurrezioni tardive
   assert.equal(audio.getMetrics().decodedBytes,0);assert.equal(audio.getMetrics().activeSources,0);nonPronta(audio);
 });
 
-const campioniEffetti=['fischio-corto','fischio','fischio-lungo','tabellone','acqua','rimbalzo','montante','parata','presa','presa-2','bracciata-1','bracciata-2','bordovasca','bordomare','gol','esultanza','applauso','tensione','incitamento'];
+const campioniEffetti=['fischio-corto','fischio','fischio-lungo','tabellone','acqua','rimbalzo','montante','parata','presa','presa-2','bracciata-1','bracciata-2','pubblico-fondo','gol','esultanza','applauso','tensione','incitamento'];
 await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti decorativi attenuabili',async()=>{
   const precedente=globalThis.window, fetchVero=globalThis.fetch, gains=[], suoni=[], richieste=[], destination={kind:'destination'};
   let contexts=0;
@@ -248,7 +248,7 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     const [prima]=suono(()=>mixer.urtoLegno()),bus=prima.gainNode.connections[0];
     assert.notEqual(bus,destination,'anche un effetto già in corso segue la voce');
     mixer.duckDecorative(true);
-    assert.equal(bus.connections[0],destination);assert.equal(bus.gain.value,.45);
+    assert.equal(bus.connections[0],destination);assert.equal(bus.gain.value,.48);
     assert.deepEqual([.18,.35,.6].map(l=>file(suono(()=>mixer.whistle(l))[0])),['fischio-corto','fischio','fischio-lungo']);
     const contro=suono(()=>mixer.fischioControfallo());
     assert.deepEqual(contro.map(file),['fischio-corto','fischio'],'controfallo: due fischi');
@@ -270,7 +270,8 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     }
     assert.equal(file(suono(()=>mixer.presaPalla(13))[0]),'presa-2','seconda presa distinta');
     const [attesa]=suono(()=>{mixer.apriAttesaTribuna();mixer.apriAttesaTribuna();});
-    assert.equal(file(attesa),'tensione');assert.equal(attesa.gainNode.connections[0],bus);
+    assert.equal(file(attesa),'tensione');const ambiente=attesa.gainNode.connections[0];assert.notEqual(ambiente,bus);
+    assert.equal(ambiente.gain.value,.15,'anche il pubblico avviato a frase in corso arretra di oltre 16 dB');
     assert.equal(suono(()=>mixer.apriAttesaTribuna()).length,0,'un solo battimani alla volta');
     mixer.chiudiAttesaTribuna();assert.equal(attesa.gainNode.gain.value,0);assert.ok(attesa.stopTime<=.3);
     attesa.onended();assert.equal(attesa.gainNode,null);
@@ -288,20 +289,20 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
 
     const camera=[1,0,0,0,0,1,0,0,0], palla={x:1,z:0};
     const scena=(stato,id='bianchi')=>mixer.aggiornaScenaSonora(stato,id,palla,camera);
-    const [fondo]=suono(()=>{scena('play');scena('play');});assert.equal(file(fondo),'bordovasca');
-    assert.equal(fondo.loop,true);assert.equal(fondo.da,0);assert.equal(fondo.gainNode.connections[0],bus);
+    const [fondo]=suono(()=>{scena('play');scena('play');});assert.equal(file(fondo),'pubblico-fondo');
+    assert.equal(fondo.loop,true);assert.equal(fondo.da,0);assert.equal(fondo.gainNode.connections[0],ambiente);
     const colpi=suono(()=>{mixer.bracciataInAcqua(8,0,1);mixer.bracciataInAcqua(1,0,.7);mixer.bracciataInAcqua(1,0,.8);});
     assert.deepEqual(colpi.map(file),['bracciata-1'],'solo il contatto vicino e distanziato nel tempo');
     mixer.getAudioContext().currentTime=.4;
     const [laterale]=suono(()=>mixer.bracciataInAcqua(2,0,.8));
     assert.equal(file(laterale),'bracciata-2');
-    const pan=laterale.gainNode.connections[0];assert.ok(pan.pan.value>0);assert.equal(pan.output,bus);
+    const pan=laterale.gainNode.connections[0];assert.ok(pan.pan.value>0);assert.equal(pan.output,ambiente);
     laterale.onended();assert.equal(pan.output,null);
     assert.equal(suono(()=>scena('stop')).length,0);
     mixer.getAudioContext().currentTime=1;
     assert.equal(suono(()=>mixer.bracciataInAcqua(1,0,1)).length,0,'il nuoto tace durante le interruzioni');
-    const [mare]=suono(()=>scena('play','sella'));assert.equal(file(mare),'bordomare');assert.ok(fondo.stopTime>1);
-    scena(false);assert.ok(mare.stopTime<=1.1);assert.equal(suono(()=>mixer.bracciataInAcqua(1,0,1)).length,0);
+    assert.equal(suono(()=>scena('play','sella')).length,0,'in mare resta il brusio di tribuna');
+    scena(false);assert.ok(fondo.stopTime<=1.1);assert.equal(suono(()=>mixer.bracciataInAcqua(1,0,1)).length,0);
     const [bis]=suono(()=>mixer.applauso(.75));
     const [finale]=suono(()=>mixer.ondataTribuna(1,true));
     assert.equal(file(finale),'incitamento');assert.ok(finale.quando>mixer.getAudioContext().currentTime+.5);
@@ -314,7 +315,7 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     assert.equal(suono(()=>mixer.urtoAcqua(15,true)).length,0,'un contatto in sospensione non rimane in coda');
     mixer.getAudioContext().state='running';
     await mixer.caricaEffetti();assert.equal(richieste.length,campioniEffetti.length,'nessun nuovo scaricamento');
-    mixer.duckDecorative(false);assert.equal(bus.gain.value,1,'guadagno originale ripristinato');
+    mixer.duckDecorative(false);assert.equal(bus.gain.value,1,'guadagno originale ripristinato');assert.equal(ambiente.gain.value,1);
     assert.equal(contexts,1,'condivide il contesto sbloccato dal gioco');
   }finally{globalThis.fetch=fetchVero;if(precedente===undefined)delete globalThis.window;else globalThis.window=precedente;}
 });
@@ -346,6 +347,23 @@ await prova('pacchetto reale: quattro enunciati interi corrispondono al catalogo
     assert.equal(bytes.length,entry.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),entry.sha256);
     assert.ok(entry.duration>0&&entry.duration<15,'durata del piccolo pacchetto misurata');
   }
+});
+
+await prova('stessa grafia, quattro registrazioni effettive e quattro buffer distinti', async () => {
+  const tones = ['ricezione', 'pericolo', 'tiro', 'gol'].map((delivery, i) =>
+    clip(delivery, { text: 'Bruni.', speaker: 'play_by_play', audioId: delivery }, `./audio/nome-${i}.mp3`));
+  let i = 0;
+  const { audio, log } = ambiente({ manifest: manifest(...tones), decode: () => buffer(25 * ++i) });
+  await audio.prepare();
+  assert.equal(log.fetches.length, 4);
+  for (const [index, take] of tones.entries()) {
+    assert.equal(audio.durationMs(take), (index + 1) * 1000);
+    audio.play(take);
+    assert.equal(log.sources.at(-1).buffer.duration, index + 1);
+    log.sources.at(-1).finish();
+  }
+  nonPronta(audio, { ...tones[0], audioId: 'altra-voce' });
+  assert.equal(log.peak, 1); audio.dispose();
 });
 
 console.log(`PASS telecronaca audio v1.01: ${casi} casi mock, clip intere/offline, mixer, race, budget e abort; nessun browser`);

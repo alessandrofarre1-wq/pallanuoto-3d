@@ -86,7 +86,7 @@ export function eligiblePhrase(phrase, event, memory, now, config, history, inCo
   return eligible.ok ? result : eligible;
 }
 
-export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject } = {}) {
+export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject, relevance } = {}) {
   if (!event || !memory || !Number.isFinite(now)) return null;
   const candidates = [], types = eventTypes(event), history = memory.getHistory();
   for (const phrase of phrases) {
@@ -135,7 +135,10 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     // passaggi il ricevitore corretto compete anche con cambio lato e lancio.
     const nearGoal = pool.some(candidate => candidate.phrase.event === 'pass'
       && candidate.phrase.requiredFacts?.some(fact => ['pass.centerReception', 'pass.returnedOutside'].includes(fact)));
-    if (!nearGoal) pool = chooseNames(pool);
+    if (nearGoal) {
+      const pericolo = pool.filter(c => c.phrase.delivery === 'pericolo');
+      if (pericolo.length) pool = pericolo;
+    } else pool = chooseNames(pool);
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(preferTightFinish(pool));
     const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));
     if (preferredPasses.length) pool = preferredPasses;
@@ -152,11 +155,11 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   }
   // Fra temi freschi, il replay privilegia il gesto realmente documentato.
   // Un semplice massimo vantaggio non copre automaticamente l'analisi del tiro.
-  const rank = c => (Number(c.phrase.relevance) || 0)
+  const rank = c => (Number(relevance ? relevance(c.phrase) : c.phrase.relevance) || 0)
     + (!config.naturalEditorial && config.preferTechnicalReplay && event.type === 'replay' && c.phrase.speaker === 'analyst'
       && c.phrase.requiredFacts?.some(f => f.startsWith('shot.')) ? 1 : 0);
-  const relevance = Math.max(...pool.map(rank));
-  pool = pool.filter(c => rank(c) === relevance);
+  const bestRelevance = Math.max(...pool.map(rank));
+  pool = pool.filter(c => rank(c) === bestRelevance);
   if (!semantic && !config.naturalEditorial) pool = chooseNames(pool);
   if (config.naturalEditorial) {
     const bestType = Math.min(...pool.map(candidate => candidate.typeRank));
