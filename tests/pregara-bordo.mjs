@@ -42,7 +42,7 @@ try {
   const piediAvanti=new Set();
   // Le due persone hanno gambe di spinta opposte e tempi di preparazione diversi.
   for (const indice of cartella ? [0] : [0,1]) {
-    const { fasi, immagini, nome } = await page.evaluate(async ({ conFoto, sceneBordo, indice }) => {
+    const { fasi, immagini, nome, regia } = await page.evaluate(async ({ conFoto, sceneBordo, indice }) => {
       const { preparaFiguranti, posizionaPregara } = await import('/src/grafica/pregara-coreografia.js');
       const { SEMILARGHEZZA_VASCA, quotaBordo }=await import('/src/grafica/profilo-bordo.js');
       const { animaFigurante } = await import('/src/grafica/pregara-animazioni.js');
@@ -175,13 +175,81 @@ try {
           immagini.push({ nome:fase+'-'+String(Math.round(pose[foto++]*100)).padStart(2,'0'), jpeg:renderer.domElement.toDataURL('image/jpeg',.9) });
         }
       }
-      return {fasi,immagini,nome:atleta.scheda.nome};
+      const { PerspectiveCamera }=await import('/node_modules/three/build/three.module.js');
+      const { inquadraPregara }=await import('/src/grafica/pregara-camera.js');
+      const cameraProva=new PerspectiveCamera(), vertice=v.clone();
+      const pesi=pelle.geometry.getAttribute('skinWeight'), ossa=pelle.geometry.getAttribute('skinIndex');
+      const ossaCapo=pelle.skeleton.bones.map(osso=>{
+        for(let o=osso;o;o=o.parent)if(o===O.testa)return true;
+        return false;
+      });
+      const capo=usati.filter(i=>{
+        let peso=0;
+        for(let j=0;j<4;j++)if(ossaCapo[ossa.getComponent(i,j)])peso+=pesi.getComponent(i,j);
+        return peso>.35;
+      });
+      if(capo.length<10)throw Error('Manca la superficie della testa con calotta e paraorecchie');
+      // Lo stesso soggetto tuffa verso -Z dalle due metà della vasca. La sua
+      // posizione X cambia segno, le coordinate di naso e orecchie restano
+      // quelle del modello indossato. Il resto della fila parte sfalsato.
+      const primo=preparaFiguranti({...squadra,idx:0,dir:1})[0];
+      primo.scheda=atleta.scheda;primo.mesh=rig;
+      const formato=[4/3,16/10,19.5/9],regia=[];
+      const misure=()=>({margine:10,inquadratura:0});
+      const raggio=Math.hypot(rotelle.max.z,rotelle.max.y),puntiCapo=capo.map(()=>v.clone());
+      for(const {fase,durata,inizio} of sceneBordo){
+        const prove=formato.flatMap(aspect=>[1,-1].map(segno=>({aspect,segno,...misure()})));
+        for(let frame=0;frame<=60*durata;frame++){
+          const u=frame/(60*durata);
+          posizionaPregara(primo,fase,u,inizio+frame/60);
+          animaFigurante(primo,inizio+frame/60,1/60);
+          rig.g.updateMatrixWorld(true);
+          for(let i=0;i<capo.length;i++)pelle.getVertexPosition(capo[i],puntiCapo[i]).applyMatrix4(pelle.matrixWorld);
+          for(const prova of prove){
+            cameraProva.aspect=prova.aspect;
+            inquadraPregara(cameraProva,fase,u,false,primo.x*prova.segno);
+            for(const p of puntiCapo){
+              vertice.copy(p);vertice.x+=primo.x*(prova.segno-1);
+              vertice.project(cameraProva);
+              prova.inquadratura=Math.max(prova.inquadratura,Math.abs(vertice.x),Math.abs(vertice.y));
+            }
+            // Ogni corda si trova su una retta. Nel piano trasversale, i
+            // raggi dalla lente ai bordi estremi del rullo formano un cono.
+            // La prova considera pieno anche lo spazio tra rulli consecutivi.
+            for(const [asse,centro,livello] of [['z',laterale.z,laterale.y],['x',fondo.x,fondo.y],['x',-fondo.x,fondo.y]]){
+              const occhi=cameraProva.position,l=centro-occhi[asse],h=livello-occhi.y,d=Math.hypot(l,h);
+              let basso=Infinity,alto=-Infinity,profMax=0;
+              for(const p of puntiCapo){
+                const x=p[asse]+(asse==='x'?primo.x*(prova.segno-1):0)-occhi[asse],y=p.y-occhi.y;
+                const profondita=(x*l+y*h)/d;
+                profMax=Math.max(profMax,profondita);
+                const normale=(y*l-x*h)/d;
+                basso=Math.min(basso,normale);alto=Math.max(alto,normale);
+              }
+              if(profMax<d-raggio)continue; // la testa è interamente davanti ai rulli
+              const distanza=Math.max(0,basso,-alto);
+              const margine=distanza-raggio*profMax/Math.sqrt(d*d-raggio*raggio);
+              prova.margine=Math.min(prova.margine,margine);
+            }
+          }
+        }
+        regia.push({fase,prove});
+      }
+      return {fasi,immagini,nome:atleta.scheda.nome,regia};
     }, { conFoto:Boolean(cartella), sceneBordo, indice });
     const misure=process.argv.find(arg=>arg.startsWith('--dati='))?.slice(7);
     if (misure) writeFileSync(indice===0?misure:misure.replace(/(\.json)?$/,'.'+indice+'.json'),JSON.stringify(fasi));
     if (cartella) {
       for (const {nome,jpeg} of immagini) writeFileSync(join(cartella,nome+'.jpg'),Buffer.from(jpeg.split(',')[1],'base64'));
       writeFileSync(join(cartella,'pose.json'),JSON.stringify(fasi));
+    }
+    for(const {fase,prove} of regia){
+      for(const prova of prove){
+        assert.ok(prova.inquadratura<1, 'La calotta esce dal quadro durante '+fase+' '+JSON.stringify(prova));
+        assert.ok(prova.margine>.025, 'Una corda copre il volto durante '+fase+' '+JSON.stringify(prova));
+      }
+      const m=Math.min(...prove.map(p=>p.margine));
+      console.log(nome+' · '+fase+' · volto e paraorecchie nel quadro sui due lati a 4:3, 16:10 e 19,5:9; margine ottico minimo '+m.toFixed(3)+' m al livello del volto');
     }
     const bordo=SEMILARGHEZZA_VASCA, coperta=CIMASA[3][1];
     const tra=(righe,inizio,fine)=>righe.filter(r=>r.locale>=inizio&&r.locale<=fine);

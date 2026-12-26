@@ -32,9 +32,9 @@
   {
     "fase": "tuffo",
     "stato": "pregara",
-    "chiamate": 53,
-    "triangoli": 99513,
-    "visibili": 14,
+    "chiamate": 51,
+    "triangoli": 132943,
+    "visibili": 15,
     "accappatoi": 0,
     "saltoVisibile": true,
     "nomi": 0
@@ -44,16 +44,6 @@
     "stato": "pregara",
     "chiamate": 51,
     "triangoli": 132597,
-    "visibili": 14,
-    "accappatoi": 0,
-    "saltoVisibile": true,
-    "nomi": 0
-  },
-  {
-    "fase": "uscita",
-    "stato": "pregara",
-    "chiamate": 50,
-    "triangoli": 131893,
     "visibili": 14,
     "accappatoi": 0,
     "saltoVisibile": true,
@@ -82,9 +72,9 @@
   {
     "fase": "rientro",
     "stato": "pregara",
-    "chiamate": 67,
-    "triangoli": 94713,
-    "visibili": 25,
+    "chiamate": 35,
+    "triangoli": 127973,
+    "visibili": 6,
     "accappatoi": 0,
     "saltoVisibile": true,
     "nomi": 0
@@ -102,9 +92,9 @@
   {
     "fase": "linea",
     "stato": "pregara",
-    "chiamate": 49,
-    "triangoli": 132333,
-    "visibili": 14,
+    "chiamate": 59,
+    "triangoli": 136529,
+    "visibili": 22,
     "accappatoi": 0,
     "saltoVisibile": true,
     "nomi": 0

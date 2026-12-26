@@ -134,7 +134,8 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
   const scambi=fase==='acqua'?preparaScambi(squadre,progresso*12):[];
   for(const m of Object.values(attrezzatura))m.count=0;
-  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare);animateWater(regia.acqua+secondi);
+  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,fase==='rientro'||fase==='tuffo'?squadre[0]?.[0]?.x:undefined);
+  animateWater(regia.acqua+secondi);
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const p of persone){
     const g=p.mesh.g;sfera.center.set(p.x,p.secco?.98:.25,p.z);

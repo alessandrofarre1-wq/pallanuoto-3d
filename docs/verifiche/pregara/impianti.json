@@ -1,6 +1,6 @@
 {
-  "metodo": "Partita singola aperta dal menu. Tredici istanti delle undici fasi del prepartita per impianto, tra cui entrata e presentazione con accappatoio e i contatti del cinque alto e di quello basso sincronizzati con le due registrazioni ottiche della Carnegie Mellon University, veri disegni WebGL senza acquisizione delle immagini. Il contatore di Three.js viene letto subito dopo ogni render. I massimi si riferiscono agli istanti campionati.",
-  "ambiente": "Chromium con SwiftShader, vista mobile orizzontale emulata",
+  "metodo": "Partita singola aperta dal menu. Tredici istanti delle dieci fasi del prepartita per impianto, tra cui entrata e presentazione con accappatoio e i contatti del cinque alto e di quello basso sincronizzati con le due registrazioni ottiche della Carnegie Mellon University, invii WebGL con rasterizzazione dei pixel disattivata per contare la geometria a parità di vista e qualità. Il contatore di Three.js viene letto subito dopo ogni render. I massimi si riferiscono agli istanti campionati.",
+  "ambiente": "Chromium con WebGL software, vista mobile orizzontale emulata",
   "profilo": "fluida",
   "squadre": [
     "ITA",
@@ -13,7 +13,7 @@
   "width": 844,
   "height": 390,
   "dpr": 1,
-  "moduloDiProduzione": "pregara-BiEVbaRz.js",
+  "moduloDiProduzione": "pregara-DsUisier.js",
   "numeroImpianti": 14,
   "numeroFotogrammi": 182,
   "limiti": {
@@ -22,20 +22,20 @@
     "obiettivoPubblico": 149500
   },
   "massimoChiamate": {
-    "impianto": "monumentale",
-    "fase": "rientro",
-    "secondi": 49.5,
-    "chiamate": 74,
-    "triangoli": 142967,
-    "spettatori": 151
+    "impianto": "scandone",
+    "fase": "presentazione",
+    "secondi": 34.2,
+    "chiamate": 73,
+    "triangoli": 145734,
+    "spettatori": 217
   },
   "massimoTriangoli": {
     "impianto": "scandone",
-    "fase": "tuffo",
-    "secondi": 17.1,
-    "chiamate": 47,
-    "triangoli": 149481,
-    "spettatori": 99
+    "fase": "ingresso",
+    "secondi": 8.5,
+    "chiamate": 68,
+    "triangoli": 148316,
+    "spettatori": 195
   },
   "impianti": [
     {
@@ -68,16 +68,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 93359,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110659,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101889,
-          "spettatori": 12
+          "triangoli": 110673,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -87,52 +87,52 @@
           "spettatori": 181
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108793,
-          "spettatori": 118
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110639,
+          "spettatori": 295
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 109141,
           "spettatori": 307
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 97030,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107691,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 97089,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 99029,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 67,
           "triangoli": 134887,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 51,
-          "triangoli": 112691,
+          "triangoli": 112707,
           "spettatori": 280
         }
       ]
@@ -167,16 +167,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 93359,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110659,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101889,
-          "spettatori": 12
+          "triangoli": 110665,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -186,52 +186,52 @@
           "spettatori": 181
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 109093,
-          "spettatori": 119
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110641,
+          "spettatori": 295
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 109141,
           "spettatori": 307
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 97036,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107691,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 97089,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 99029,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 67,
           "triangoli": 134887,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 51,
-          "triangoli": 112701,
+          "triangoli": 112709,
           "spettatori": 280
         }
       ]
@@ -266,16 +266,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92474,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110256,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101004,
-          "spettatori": 12
+          "triangoli": 110390,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -285,52 +285,52 @@
           "spettatori": 184
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108808,
-          "spettatori": 118
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110172,
+          "spettatori": 298
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108796,
           "spettatori": 310
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96633,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 53,
           "triangoli": 107286,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96204,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98144,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 136802,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 52,
-          "triangoli": 112298,
+          "triangoli": 112304,
           "spettatori": 282
         }
       ]
@@ -365,16 +365,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92596,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110258,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101126,
-          "spettatori": 12
+          "triangoli": 110392,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -384,52 +384,52 @@
           "spettatori": 183
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108330,
-          "spettatori": 119
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110294,
+          "spettatori": 298
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108738,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96753,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107288,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96326,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98266,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 136924,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 51,
-          "triangoli": 112286,
+          "triangoli": 112304,
           "spettatori": 282
         }
       ]
@@ -464,16 +464,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92531,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110193,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101061,
-          "spettatori": 12
+          "triangoli": 110321,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -483,52 +483,52 @@
           "spettatori": 184
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108265,
-          "spettatori": 119
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110231,
+          "spettatori": 298
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 62,
           "triangoli": 108795,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96692,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107343,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96261,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98201,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 136859,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
-          "chiamate": 52,
-          "triangoli": 112355,
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112251,
           "spettatori": 282
         }
       ]
@@ -563,16 +563,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92626,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110288,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101156,
-          "spettatori": 12
+          "triangoli": 110420,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -582,52 +582,52 @@
           "spettatori": 183
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108960,
-          "spettatori": 118
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110324,
+          "spettatori": 298
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108768,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96663,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107318,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96356,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98296,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 136954,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 51,
-          "triangoli": 112328,
+          "triangoli": 112334,
           "spettatori": 282
         }
       ]
@@ -662,16 +662,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 37,
-          "triangoli": 52731,
-          "spettatori": 0
+          "chiamate": 51,
+          "triangoli": 110023,
+          "spettatori": 154
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
-          "chiamate": 40,
-          "triangoli": 53261,
-          "spettatori": 0
+          "chiamate": 51,
+          "triangoli": 110433,
+          "spettatori": 191
         },
         {
           "fase": "acqua",
@@ -681,51 +681,51 @@
           "spettatori": 183
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
+          "fase": "tuffo",
+          "secondi": 18.4,
           "chiamate": 50,
-          "triangoli": 108933,
-          "spettatori": 73
+          "triangoli": 110311,
+          "spettatori": 263
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108871,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96762,
           "spettatori": 311
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 55,
           "triangoli": 107255,
           "spettatori": 150
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 61,
-          "triangoli": 86097,
-          "spettatori": 0
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98953,
+          "spettatori": 150
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 48,
           "triangoli": 60045,
           "spettatori": 30
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
-          "chiamate": 52,
+          "secondi": 57.93,
+          "chiamate": 51,
           "triangoli": 112449,
           "spettatori": 281
         }
@@ -761,16 +761,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92737,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110279,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101267,
-          "spettatori": 12
+          "triangoli": 110407,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -780,53 +780,53 @@
           "spettatori": 183
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108471,
-          "spettatori": 119
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110379,
+          "spettatori": 297
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108879,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96778,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107429,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96467,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98407,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 137065,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
-          "chiamate": 51,
-          "triangoli": 112439,
-          "spettatori": 282
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112399,
+          "spettatori": 281
         }
       ]
     },
@@ -860,16 +860,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 37,
-          "triangoli": 52593,
-          "spettatori": 0
+          "chiamate": 51,
+          "triangoli": 109885,
+          "spettatori": 154
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
-          "chiamate": 40,
-          "triangoli": 53123,
-          "spettatori": 0
+          "chiamate": 51,
+          "triangoli": 110415,
+          "spettatori": 191
         },
         {
           "fase": "acqua",
@@ -879,51 +879,51 @@
           "spettatori": 184
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
+          "fase": "tuffo",
+          "secondi": 18.4,
           "chiamate": 50,
-          "triangoli": 108495,
-          "spettatori": 72
+          "triangoli": 110295,
+          "spettatori": 263
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 62,
           "triangoli": 108853,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96740,
           "spettatori": 311
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 55,
           "triangoli": 107117,
           "spettatori": 150
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 61,
-          "triangoli": 85959,
-          "spettatori": 0
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98815,
+          "spettatori": 150
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 48,
           "triangoli": 59907,
           "spettatori": 30
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
-          "chiamate": 51,
+          "secondi": 57.93,
+          "chiamate": 50,
           "triangoli": 112369,
           "spettatori": 282
         }
@@ -932,8 +932,8 @@
     {
       "id": "monumentale",
       "nome": "Stadio Monumentale · Torino",
-      "massimoChiamate": 74,
-      "massimoTriangoli": 148835,
+      "massimoChiamate": 71,
+      "massimoTriangoli": 147908,
       "scatti": [
         {
           "fase": "tribuna",
@@ -959,16 +959,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 47,
-          "triangoli": 148787,
-          "spettatori": 99
+          "chiamate": 52,
+          "triangoli": 110211,
+          "spettatori": 101
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
-          "chiamate": 53,
-          "triangoli": 148835,
-          "spettatori": 93
+          "chiamate": 52,
+          "triangoli": 109625,
+          "spettatori": 122
         },
         {
           "fase": "acqua",
@@ -978,52 +978,52 @@
           "spettatori": 184
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 112145,
-          "spettatori": 57
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 49,
+          "triangoli": 109709,
+          "spettatori": 162
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 71,
           "triangoli": 147908,
           "spettatori": 217
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 29,
           "triangoli": 96144,
           "spettatori": 180
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 55,
           "triangoli": 106951,
           "spettatori": 87
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 74,
-          "triangoli": 142967,
-          "spettatori": 151
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98649,
+          "spettatori": 87
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 48,
           "triangoli": 57627,
           "spettatori": 19
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 54,
-          "triangoli": 112303,
+          "triangoli": 112307,
           "spettatori": 265
         }
       ]
@@ -1031,8 +1031,8 @@
     {
       "id": "scandone",
       "nome": "Felice Scandone · Napoli",
-      "massimoChiamate": 74,
-      "massimoTriangoli": 149481,
+      "massimoChiamate": 73,
+      "massimoTriangoli": 148316,
       "scatti": [
         {
           "fase": "tribuna",
@@ -1058,16 +1058,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 47,
-          "triangoli": 149481,
-          "spettatori": 99
+          "chiamate": 52,
+          "triangoli": 110005,
+          "spettatori": 101
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
-          "chiamate": 53,
-          "triangoli": 148629,
-          "spettatori": 93
+          "chiamate": 52,
+          "triangoli": 110319,
+          "spettatori": 122
         },
         {
           "fase": "acqua",
@@ -1077,50 +1077,50 @@
           "spettatori": 185
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
+          "fase": "tuffo",
+          "secondi": 18.4,
           "chiamate": 50,
-          "triangoli": 111039,
-          "spettatori": 57
+          "triangoli": 109503,
+          "spettatori": 162
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 73,
           "triangoli": 145734,
           "spettatori": 217
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 29,
           "triangoli": 95938,
           "spettatori": 180
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 55,
           "triangoli": 106745,
           "spettatori": 87
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 74,
-          "triangoli": 139161,
-          "spettatori": 151
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98443,
+          "spettatori": 87
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 48,
           "triangoli": 57421,
           "spettatori": 19
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 54,
           "triangoli": 112223,
           "spettatori": 265
@@ -1157,16 +1157,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 93129,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110551,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101659,
-          "spettatori": 12
+          "triangoli": 110679,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -1176,52 +1176,52 @@
           "spettatori": 182
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108563,
-          "spettatori": 118
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110467,
+          "spettatori": 296
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 62,
           "triangoli": 109031,
           "spettatori": 307
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96924,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107581,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96859,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98799,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 67,
           "triangoli": 134657,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 52,
-          "triangoli": 112583,
+          "triangoli": 112601,
           "spettatori": 280
         }
       ]
@@ -1256,16 +1256,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 47,
-          "triangoli": 92727,
-          "spettatori": 10
+          "chiamate": 48,
+          "triangoli": 109071,
+          "spettatori": 46
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
-          "chiamate": 52,
-          "triangoli": 101257,
-          "spettatori": 12
+          "chiamate": 49,
+          "triangoli": 109349,
+          "spettatori": 46
         },
         {
           "fase": "acqua",
@@ -1275,52 +1275,52 @@
           "spettatori": 46
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
+          "fase": "tuffo",
+          "secondi": 18.4,
           "chiamate": 47,
-          "triangoli": 107177,
+          "triangoli": 109961,
           "spettatori": 46
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 69,
           "triangoli": 107837,
           "spettatori": 46
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 35,
           "triangoli": 96556,
           "spettatori": 37
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 51,
           "triangoli": 104707,
           "spettatori": 46
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 65,
-          "triangoli": 96457,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 33,
+          "triangoli": 98705,
+          "spettatori": 46
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 136259,
           "spettatori": 37
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
+          "secondi": 57.93,
           "chiamate": 54,
-          "triangoli": 111927,
+          "triangoli": 111939,
           "spettatori": 81
         }
       ]
@@ -1355,16 +1355,16 @@
         {
           "fase": "tuffo",
           "secondi": 17.1,
-          "chiamate": 48,
-          "triangoli": 92759,
-          "spettatori": 10
+          "chiamate": 52,
+          "triangoli": 110301,
+          "spettatori": 200
         },
         {
           "fase": "tuffo",
           "secondi": 17.37,
           "chiamate": 53,
-          "triangoli": 101289,
-          "spettatori": 12
+          "triangoli": 110429,
+          "spettatori": 237
         },
         {
           "fase": "acqua",
@@ -1374,53 +1374,53 @@
           "spettatori": 183
         },
         {
-          "fase": "uscita",
-          "secondi": 33.24,
-          "chiamate": 50,
-          "triangoli": 108493,
-          "spettatori": 119
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110401,
+          "spettatori": 297
         },
         {
           "fase": "presentazione",
-          "secondi": 38.2,
+          "secondi": 34.2,
           "chiamate": 61,
           "triangoli": 108901,
           "spettatori": 309
         },
         {
           "fase": "cinque",
-          "secondi": 45.083333333333336,
+          "secondi": 41.083333333333336,
           "chiamate": 30,
           "triangoli": 96800,
           "spettatori": 348
         },
         {
           "fase": "cinque",
-          "secondi": 46.75833333333333,
+          "secondi": 42.75833333333333,
           "chiamate": 54,
           "triangoli": 107451,
           "spettatori": 196
         },
         {
           "fase": "rientro",
-          "secondi": 49.5,
-          "chiamate": 66,
-          "triangoli": 96489,
-          "spettatori": 4
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98429,
+          "spettatori": 196
         },
         {
           "fase": "cerchio",
-          "secondi": 53.8,
+          "secondi": 49.8,
           "chiamate": 68,
           "triangoli": 137087,
           "spettatori": 67
         },
         {
           "fase": "linea",
-          "secondi": 61.93,
-          "chiamate": 51,
-          "triangoli": 112461,
-          "spettatori": 282
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112421,
+          "spettatori": 281
         }
       ]
     }

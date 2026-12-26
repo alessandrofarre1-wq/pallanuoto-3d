@@ -126,5 +126,19 @@
         }
       ]
     }
-  ]
+  ],
+  "verificaInquadrature": {
+    "metodo": "Per ogni vertice legato alla testa, compresi naso e paraorecchie, si controllano la proiezione nel fotogramma e la distanza dal fascio di raggi tra la lente e le corde davanti al soggetto. Il volume continuo che racchiude i rulli include sia gli intervalli di cavo sia le estremità. I margini sono misurati sul piano del volto.",
+    "latiDiCampo": 2,
+    "formati": [
+      "4:3",
+      "16:10",
+      "19,5:9"
+    ],
+    "fotogrammiPerScena": 181,
+    "distanzaMinimaProiezioneM": {
+      "tuffo": 0.044,
+      "rientro": 0.071
+    }
+  }
 }
