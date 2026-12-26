@@ -158,6 +158,44 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
     quando lo lascia la molla riparte da lì con la stessa velocità. Petto, bacino e gambe disegnati vengono dietro a questo giro (`p.spinaV`), non al fronte del
     gioco: se no scattavano dalla parte opposta. Il fronte del gioco (`p.fx`, `p.fz`), `p.piega` e `p.curva` non cambiano.
   Misura: `npm run sonda-fluido` (salti e inversioni per movimento); prova: `npm run fluido`.
+- **Movimenti fluidi v2.00** (Ale, 26/12 sera: «rivedi anche i movimenti che sono già passati nel gioco»). Secondo passo, tutto nel disegno:
+  - assetto disegnato (`ASSETTO_VISTA`, `assettoVista` in `grafica/pose.js`): fra in piedi e disteso il gioco passa a velocità fissa e cambia verso di colpo; il
+    disegno lo segue come una molla smorzata (`molla` 26 al secondo, circa 0,08 s), così gambe, bracciata e altezza non hanno spigoli a ogni frenata;
+  - pose che valgono solo da dritti (`SFUMA_DISTESO`): le mani larghe di chi sta in piedi e la palla tenuta alta si spengono fra 0,45 e 0,7 di assetto; prima
+    finivano a 0,7 con ancora un quarto del loro peso e la mano faceva 10 cm in un fotogramma ogni volta che uno partiva a nuoto;
+  - frenata breve (`BRACCIATA_VISTA.smette` in `grafica/bracciata-vista.js`): chi rallenta porta le mani davanti solo se scende sotto 0,5 di assetto (prima 0,97):
+    chi gira stretto continua a nuotare; il braccio che è tutto dietro ci mette fino al doppio (`dietro`). Chi sta per ricevere la palla le porta davanti
+    subito, come fino alla v1.99 (`pronto` 0,97, senza rallentare): la mano deve arrivare alla palla in tempo;
+  - mano che gira attorno alla spalla (`MANO_ATTORNO`, `manoAttorno`): una posa che entra per gradi non porta più la mano in linea retta se la retta passa a meno
+    di 24 cm dalla spalla, dove il gomito non ha una parte sua. Non vale per chi sta per ricevere la palla: quella mano va dritta, con i tempi del volo;
+  - gomito che non cambia parte di colpo (`GOMITO_GIRO`, `gomitoSenzaSalti`): attorno alla linea spalla-mano il gomito gira al massimo a 16 rad/s e, se è quasi
+    sulla linea, resta dalla parte dov’era; non vale per gesti, tiri, portiere;
+  - palla lasciata da chi parte a nuoto (`RIPARTE_MANO.davanti`, `attesa`): la mano lascia la palla quando la bracciata di quel braccio arriva davanti (o dopo
+    3,2 tempi), non più a tempo con la bracciata dietro;
+  - chi marca (`grafica/palla-video.js`): la mano va sull’avversario come una molla (`MARCA_VIDEO.arriva` 16 al secondo; prima a 2,2 m/s fissi) e il gomito del
+    braccio portato gira al massimo a 9 rad/s attorno alla linea spalla-mano e ricorda la sua parte (`portaPolso` con la memoria, `GOMITO_PORTATO`);
+  - gomito che non cambia parte di colpo, anche nei gesti: durante tiro, passaggio, finta e carica la regola qui sopra vale per il braccio libero (prima per
+    nessuno dei due); il braccio della palla resta con i suoi tempi;
+  - raccordo dei gesti attorno alla spalla (`RACCORDO_ATTORNO`, `raccordoBraccia` in `grafica/pose.js`, chiamata da `raccordaGestoVista`): quando comincia o
+    finisce un gesto la mano non va più in linea retta se la retta passa vicino alla spalla (chi passa nuotando, con la mano dietro al fianco e la palla davanti
+    alla testa): le gira attorno di fuori e il gomito gira con lei attorno alla linea spalla-mano, sempre nello stesso verso. Prima il gomito faceva fino a 60 cm
+    in un fotogramma;
+  - arti lisci (`grafica/arti-lisci.js`, `ARTI_LISCI`, `lisciaArti`): ultimo passo sul modello. Un arto libero segue la posa come una molla smorzata
+    (`braccia` 24 al secondo, circa 0,08 s di ritardo; `gambe` 40, circa 0,05 s), così uno scatto rimasto a monte diventa un movimento continuo. Un arto che
+    deve essere esatto si muove proprio come chiede la posa, senza ritardo, e la distanza che aveva nel momento in cui è diventato esatto si chiude da sola
+    (`torna` 40 al secondo: in un decimo di secondo ne resta un decimo); quando torna libero prosegue con la velocità che aveva. Esatte sono le braccia di chi
+    ha la palla o sta per riceverla, fa un gesto o carica il tiro, raccoglie la palla, batte un rigore; braccia e gambe nel cambio volante, nel tuffo del
+    portiere e nelle esultanze; le gambe mosse per intero da un movimento copiato dai video (peso oltre `video` 0,98: restano quelle del video; per il
+    portiere quando il suo movimento è al completo). Le braccia del portiere non si toccano. Spalla, gomito e ginocchio si lisciano rispetto all’osso prima,
+    la coscia rispetto alla vasca: i movimenti del video girano la figura e contro-girano le ossa, e rispetto alla figura la gamba faceva un salto finto.
+    La molla non porta un piede più su di `fondo` (25 cm sotto il pelo dell’acqua), a meno che ci sia già la posa esatta: le gambe non escono dall’acqua.
+    Vale anche a gioco fermo: al fischio l’arto continua come andava (prima ogni molla del disegno ripartiva da capo e la mano faceva uno scatto). Da capo
+    solo se il corpo è nuovo, alla partenza, dopo 0,2 s senza disegno o se il corpo si sposta di più di `salto` (0,5 m) in un fotogramma;
+  - assetto disegnato di chi deve essere puntuale (`ASSETTO_VISTA.torna`): chi ha la palla, fa un gesto o sta per riceverla ha l’assetto disegnato che si
+    muove proprio come quello del gioco. Con la molla, chi riceveva il passaggio nuotando si alzava quattro fotogrammi dopo e la mano doveva recuperare
+    (24 cm in un fotogramma invece di 19).
+  Restano, perché lì la mano deve essere esatta: l’inizio dei passaggi e dei tiri fatti nuotando (la mano va a prendere la palla dall’acqua in un decimo di
+  secondo), la presa alta e la palla raccolta. Il bacino ha ancora 47 scatti al minuto, quasi tutti quando un movimento copiato dai video entra o esce.
 - Chi difende dritto v1.94 (`MARCA_VIDEO` in `grafica/palla-video.js`, clip `marca`, `marcaVideo` in `grafica/pose.js`): quinto video, 27,9-29,2 s, un giro di 23
   fotogrammi. Comincia con un avversario entro 1,5 m e finisce oltre 1,9; lontano da tutti e fermo vale `aspetta`. Il corpo si gira verso di lui al massimo di
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
@@ -166,6 +204,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Parte a nuoto v1.97 (`PARTE_VIDEO` in `grafica/alza-video.js`, clip `parte`): primo video, 17,45-18,7 s. Una gamba spinge verso il fondo e indietro, le ginocchia
   si raccolgono mentre il busto va giù in avanti, poi la sforbiciata. Comincia quando l’assetto passa 0,1 venendo da dritto (sotto 0,2), dalla posa in cui il
   corpo è, a 1,4 volte il video; il petto è quello della bracciata del gioco. Se cambia idea le gambe si fermano dove sono. No con un gesto, come `alza`.
+  Dalla v2.00 il busto da cui parte continua a inclinarsi come si stava inclinando nel fotogramma prima, sempre meno, per 0,12 s (`prosegue`; oltre `spinta`,
+  9 rad al secondo, non era un movimento e parte fermo come prima; il conto è a tempo, uguale con pochi o tanti fotogrammi al secondo), e mentre è già partito
+  non ricomincia da capo. Vale quando il movimento del video parte da zero: chi riparte mentre un altro movimento sta ancora uscendo comincia dalla posa
+  disegnata, ferma, come prima. Le gambe partono ferme dalla posa in cui sono. Prova: `npm run naturalezza` (dorso → nuoto: la velocità dell’inclinazione
+  non cambia di oltre 3° da un fotogramma all’altro).
 - Braccia fra in piedi e nuoto v1.97 (`grafica/bracciata-vista.js`, `BRACCIATA_VISTA`; Ale, con la foto: «Attenzione qui con il braccio e il gomito»): le mani vanno
   tutte e due avanti e ogni braccio entra nella bracciata solo quando la sua mano è davanti, quindi una resta lunga e l’altra tira per prima. Chi si alza dal nuoto
   porta le mani davanti, passando di fuori. La mano dietro la spalla con il gomito in basso davanti non si deve vedere. La bracciata del gioco (`p.phase`, da cui

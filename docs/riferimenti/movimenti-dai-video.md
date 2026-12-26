@@ -20,6 +20,8 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Difesa: distesi davanti a chi ha la palla | chi difende dritto (v1.94) | distesi, con il braccio alto |
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
 | Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
+| Attacco: nuota, riceve da dietro e gira per proteggere la palla | presa alta (v1.96), parte a nuoto (v1.97) | il giro intero dopo la presa (letto il 26/12) |
+| Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | palla protetta ferma (v1.90) | lo scivolamento all’indietro (letto il 26/12) |
 
 ## Marcatore del centroboa, primo video (25/12)
 Che cosa si legge. Chi difende sta disteso di fianco, con il bacino lontano dal centroboa, e spinge con le gambe a bicicletta. La mano interna sta
@@ -48,6 +50,22 @@ Stesso video della marcatura davanti. Ale ha segnato otto fotogrammi con tratti 
 su se stesso mentre passa: prima si vede la nuca, poi il profilo, poi il viso, e alla fine ha la testa davanti a quella del centroboa. A metà passaggio il busto punta
 via da chi guarda e sale di circa 35 gradi; una coscia va di lato con la gamba in giù, l’altra scende con il tallone raccolto in alto. Alla fine il busto è inclinato
 di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
+
+## Nuoto, ricezione da dietro e giro (26/12)
+Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
+le ginocchia si raccolgono verso la pancia; prende la palla in alto; continua a girare dalla stessa parte finché dà la schiena a chi guarda (in tutto un giro quasi
+intero), posa la palla sull’acqua davanti a sé e riparte a nuoto. Presa alta e ripartenza ci sono già (v1.96, v1.97); manca il giro intero, che chiede anche al
+gioco di decidere quando farlo. Non ancora usato.
+
+## Scivolamento all’indietro per proteggere la palla (26/12)
+Attaccante e difensore uno di fronte all’altro. L’attaccante ha la palla sott’acqua nella mano, il braccio libero disteso a pelo d’acqua verso il difensore, il busto
+a circa 45 gradi. Poi alza la palla in alto e indietro, lontano dal difensore, con il braccio disteso; il braccio libero resta avanti a tenerlo a distanza; le gambe
+lavorano larghe, una avanti e una indietro. Il difensore tiene un braccio alzato. Nel gioco c’è la palla protetta da fermi (v1.90); manca lo scivolare all’indietro,
+che è un movimento del gioco e non solo del disegno. Non ancora usato.
+
+## Video piccoli (26/12)
+Otto dei quattordici video arrivati il 25/12 (anche «riceve, scivola, gira e passa al centro», guardato il 26/12) hanno gli atleti alti circa 110 punti: mani e polsi non si leggono con sicurezza. Servono i fotogrammi segnati da Ale
+(tratti colorati), come per il cambio di lato con le anche.
 
 ## Che cosa si è usato nella v1.98
 Presa di fianco dal video della marcatura davanti (un uomo), una spinta di gambe ogni 0,6 s. Centroboa dallo stesso video, un giro di gambe in 1,75 s. Cambio di lato dal
