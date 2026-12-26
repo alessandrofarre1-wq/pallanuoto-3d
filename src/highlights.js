@@ -1,3 +1,4 @@
+import { emettiSegnale } from './telecronaca/segnali.js';
 // HIGHLIGHTS (v1.59, Ale: «Sarebbe bello avere alla fine di ogni tempo un replay con gli highlights (tipo i gol, le parate più
 // spettacolari, i "quasi" gol)»). Qui stanno le scelte: quali azioni valgono, quante se ne tengono e in che ordine si rivedono.
 // Le immagini le conserva grafica/replay-deposito.js, le mostra highlights-regia.js. Solo osservazione: non consuma numeri casuali e
@@ -128,4 +129,8 @@ export function chiudiHighlights(){
   const finita=sequenza; sequenza=null; richiesta=null;
   if(finita) sfoltisci();
 }
-export function saltaHighlights(){ if(sequenza) sequenza.salta=true; return !!sequenza; }
+export function saltaHighlights(){
+  if(!sequenza)return false;
+  if(!sequenza.salta){sequenza.salta=true;emettiSegnale('user_replay_skip');}
+  return true;
+}

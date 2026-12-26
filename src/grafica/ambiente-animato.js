@@ -31,7 +31,7 @@ function fischioFinale(){
   if(!appena)return;
   const serie=game.rigoriFinali, scarto=teams[0].score-teams[1].score, vince=serie?.vincitore??(scarto>0?0:scarto<0?1:-1);
   const teso=!!serie||Math.abs(scarto)<=FINALE_TESO.scarto;
-  applauso(1); if(teso)ondataTribuna(1);
+  applauso(1); if(teso)ondataTribuna(1,true);
   folla.tifo(teso&&vince>=0?3:2,vince,0,teso?5:3);
 }
 export async function preparaAmbienteAnimato(scene,semiVascaZ){
@@ -56,6 +56,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
   ascoltatori.push((tipo,testo,n)=>{
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
+    if(tipo==='espulsione')ondataTribuna(.65);
     if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'||tifo.acceso()?1:.75);      // v1.66: applausi veri
     folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
   });

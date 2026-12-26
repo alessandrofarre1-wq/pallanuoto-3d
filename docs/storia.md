@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.04 — Telecronaca in diretta, tribuna, piscine e giocatori](versioni/v204-telecronaca-suoni.md).
 - [v2.03 — Il giro con la palla](versioni/v203-giro-palla.md).
 - [v2.02 — La stessa porta per entrambi, precisione e forza del rigore](versioni/v202-rigore-angolo-precisione.md).
 - [v2.01 — Il duello dai cinque metri, le piscine italiane e le squadre Leggenda](versioni/v201-rigori-piscine-leggende.md).

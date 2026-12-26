@@ -1,3 +1,4 @@
+import { emettiSegnale } from './telecronaca/segnali.js';
 import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 import { highlightsInCorso, richiediHighlights, saltaHighlights } from './highlights.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
@@ -478,6 +479,7 @@ export function togglePause(){
   if(game.state==='menu'||game.state==='over') return;
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
   game.prevState=game.state; game.state='paused'; game.motivoPausa=null;
+  emettiSegnale('user_pause');
   preparaPausa(); apriMenu('pausa');
 }
 function preparaPausa(){

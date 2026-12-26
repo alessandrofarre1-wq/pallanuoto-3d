@@ -8,6 +8,7 @@ import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { REGIA, FAMIGLIE, FREQUENZE } from '../src/telecronaca/avvio.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
+import { isMeaningfulPassPhrase } from '../src/telecronaca/argomenti.js';
 import { isUrgentEvent, staleReason } from '../src/telecronaca/regia.js';
 import { measureMp3Frames } from '../strumenti/assembla-telecronaca-v123.mjs';
 
@@ -161,7 +162,11 @@ for (const result of [before, after]) {
 }
 assert.ok(after.metrics.ordinaryPasses < before.metrics.ordinaryPasses, 'meno ricezioni ordinarie a parita di eventi');
 const passCalls = after.calls.filter(call => call.eventType === 'pass');
-for (let index = 1; index < passCalls.length; index++) assert.ok(passCalls[index].time - passCalls[index - 1].time >= REGIA.passCooldownMs, 'cadenza trasversale dei passaggi');
+for (let i = 1; i < passCalls.length; i++) {
+  const wait = isMeaningfulPassPhrase({ event: 'pass', requiredFacts: passCalls[i].requiredFacts })
+    ? FREQUENZE.normale.meaningfulPassCooldownMs : FREQUENZE.normale.passCooldownMs;
+  assert.ok(passCalls[i].time - passCalls[i - 1].time >= wait, 'cadenza trasversale dei passaggi');
+}
 assert.ok(!before.calls.some(call => call.eventId === 'tiro-durante-passaggio'), 'baseline: tiro coperto dalla ricezione');
 const shot = after.calls.find(call => call.eventId === 'tiro-durante-passaggio');
 assert.equal(shot?.time, 160, 'tiro chiamato durante il volo di350ms');
@@ -179,7 +184,7 @@ assert.ok(analysis[0].requiredFacts.some(fact => fact === 'power_play_goal' || f
 assert.ok(!analysis[0].requiredFacts.includes('shot.rightHandedAtRelease'), 'B non si limita alla mano destra');
 const named = after.calls.filter(call => call.kind === 'player_name');
 assert.ok(named.length > 0, 'i nomi registrati restano disponibili');
-for (let index = 1; index < named.length; index++) assert.ok(named[index].time - named[index - 1].time >= 12000, 'pausa nominale globale');
+for (let index = 1; index < named.length; index++) assert.ok(named[index].time - named[index - 1].time >= FREQUENZE.normale.nameCooldownMs, 'pausa nominale globale');
 const result = { method: 'Fixture pubblica controllata, stessi eventi e seme41, catalogo/nomi v123, Normale e REGIA di produzione; baseline naturalEditorial:false, senza curazione/urgentGap. Pump250ms in entrambe; risveglio immediato urgente solo v124. Clock finto, durate dai frame MP3 reali con SHA256/byte verificati. Tutte le clip pronte: non verifica cache, browser, partita, resa acustica o iPhone.',
   durationMs: endTime, fixture, measuredMp3: measured.size, before, after };
 const save = process.argv.find(argument => argument.startsWith('--salva='))?.slice(8);
