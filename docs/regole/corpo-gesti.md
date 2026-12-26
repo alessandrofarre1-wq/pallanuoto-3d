@@ -204,6 +204,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Parte a nuoto v1.97 (`PARTE_VIDEO` in `grafica/alza-video.js`, clip `parte`): primo video, 17,45-18,7 s. Una gamba spinge verso il fondo e indietro, le ginocchia
   si raccolgono mentre il busto va giù in avanti, poi la sforbiciata. Comincia quando l’assetto passa 0,1 venendo da dritto (sotto 0,2), dalla posa in cui il
   corpo è, a 1,4 volte il video; il petto è quello della bracciata del gioco. Se cambia idea le gambe si fermano dove sono. No con un gesto, come `alza`.
+  Dalla v2.00 il busto da cui parte continua a inclinarsi come si stava inclinando nel fotogramma prima, sempre meno, per 0,12 s (`prosegue`; oltre `spinta`,
+  9 rad al secondo, non era un movimento e parte fermo come prima; il conto è a tempo, uguale con pochi o tanti fotogrammi al secondo), e mentre è già partito
+  non ricomincia da capo. Vale quando il movimento del video parte da zero: chi riparte mentre un altro movimento sta ancora uscendo comincia dalla posa
+  disegnata, ferma, come prima. Le gambe partono ferme dalla posa in cui sono. Prova: `npm run naturalezza` (dorso → nuoto: la velocità dell’inclinazione
+  non cambia di oltre 3° da un fotogramma all’altro).
 - Braccia fra in piedi e nuoto v1.97 (`grafica/bracciata-vista.js`, `BRACCIATA_VISTA`; Ale, con la foto: «Attenzione qui con il braccio e il gomito»): le mani vanno
   tutte e due avanti e ogni braccio entra nella bracciata solo quando la sua mano è davanti, quindi una resta lunga e l’altra tira per prima. Chi si alza dal nuoto
   porta le mani davanti, passando di fuori. La mano dietro la spalla con il gomito in basso davanti non si deve vedere. La bracciata del gioco (`p.phase`, da cui

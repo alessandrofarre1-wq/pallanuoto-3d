@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import dati from './dati/palla-video.js';
 import { aMeta, leggiClip, nodiClip } from './clip-video.js';
-import { preparaAlza, tempoAlza, applicaAlza } from './alza-video.js';
+import { preparaAlza, tempoAlza, applicaAlza, ricordaAlza } from './alza-video.js';
 
 // entra ed esce: secondi per prendere e lasciare la posa del video; gesto: parte del gesto entro cui si scioglie, prima che la palla lasci la
 // mano; carica: secondi quando tiene premuto TIRO; gambe: le gambe cambiano con più calma; spinta: ma per spingere in un gesto tornano subito sotto; volo: come
@@ -149,7 +149,7 @@ export function accompagnaPalla(R,T,J,punto,k){
 // rema: quanto la mano libera sta spingendo l'acqua di lato (0-1, gioco); alza: può alzarsi dal nuoto come nel video.
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -178,7 +178,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps)*(s.stato==='alta'&&L.nome==='alza'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito
   s.pesoGambe=pesoGambe;                // v2.00: per arti-lisci.js (le gambe mosse per intero da un movimento del video restano esatte)
   if(peso<1e-4&&pesoGambe<1e-4&&pesoAnche<1e-4){
-    if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;if(!pesoAlza)return false;
+    if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;if(!pesoAlza){ricordaAlza(L);return false;}
     applicaAlza(R,C,L,pesoAlza,campiona);aggiornaGiunture(R,C,J);return true;
   }
   const passo=dt*dati.fps*K.ritmo,mov=s.stato;
@@ -264,7 +264,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
   pv.set(-vz/C.scala-a.x,(vy+(s.orma[1]+s.su+s.sale-vy)*peso)/C.scala-a.y,vx/C.scala-a.z);
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,pesoGambe);O.puntaS?.quaternion.slerp(C.riposo.puntaS,pesoGambe);
   R.g.updateWorldMatrix(true,true);
-  if(pesoAlza)applicaAlza(R,C,L,pesoAlza,campiona);
+  if(pesoAlza)applicaAlza(R,C,L,pesoAlza,campiona);else ricordaAlza(L);
   // chi marca: le mani arrivano sul busto dell'avversario, nel punto più vicino a dove le porta il video
   for(const i of [0,1]){
     const sf=i?'S':'D',Q=mov==='marca'&&marca?.corpo,T1=s.tocca[i];spostamento.set(0,0,0);if(!Q&&T1.lengthSq()<1e-6&&!s.gomiti[i].vivo){s.toccaV[i].set(0,0,0);continue;}
