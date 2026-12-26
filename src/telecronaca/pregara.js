@@ -1,3 +1,12 @@
+import { FASI_PREGARA, DURATA_PREGARA } from '../pregara.js';
+
+const inizio = {};
+let trascorso = 0;
+for (const { fase, durata } of FASI_PREGARA) {
+  inizio[fase] = trascorso;
+  trascorso += durata;
+}
+
 // La scaletta legge il referto salvato e le rose che entreranno davvero in acqua.
 // Non avanza il calendario, non interroga il mercato e non usa il caso della partita.
 const codice = squadra => squadra?.codice || squadra?.short;
@@ -145,11 +154,13 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     && (c.variant !== 'notiziaIndiscrezione' || c.scadenza && /indiscrezion|potrebbe|non.{0,12}confermat|secondo|accostat/i.test(c.text)));
   const notizia = varianteDi(notizie), mercato = notizia && indica(notizia.variant === 'notiziaConfermata' ? 'trasferimento' : 'indiscrezione',
     { testo: notizia.text, fonte: notizia.fonti, data: notizia.data, squadra: notizia.teamCode });
-  registra('saluto', 'tribuna', 0, 6, [prendi('saluto')]);
-  registra('risposta', 'tribuna', 1, 10.1, [prendi('risposta')]);
+  // Il saluto apre la trasmissione. La risposta e i nomi possono proseguire
+  // sull'ingresso in vasca anche quando il primo MP3 arriva in ritardo.
+  registra('saluto', 'tribuna', inizio.tribuna, inizio.ingresso + 2.5, [prendi('saluto')], null, { apertura: true });
+  registra('risposta', 'tribuna', 1, inizio.secco + 2, [prendi('risposta')], null, { apertura: true, dopo: 'saluto' });
   const squadreAudio = [nomeAudio(codici[0], 'prima'), nomeAudio(codici[1], 'seconda')];
-  registra('ingresso', 'ingresso', 6, 14, squadreAudio.every(Boolean) ? squadreAudio : [prendi('ingresso')]);
-  if (scheda) registra('precedente', 'secco', 11, 20, [storia.clip], scheda, { episodio: storia });
+  registra('ingresso', 'ingresso', inizio.ingresso, inizio.acqua, squadreAudio.every(Boolean) ? squadreAudio : [prendi('ingresso')], null, { apertura: true });
+  if (scheda) registra('precedente', 'secco', inizio.secco, inizio.acqua + 2, [storia.clip], scheda, { episodio: storia });
   const risultato = ultime[0];
   function aggiungiRisultato(r, id, scena, da, entro) {
     const v = r.rigori ? (r.esito === 'vittoria' ? 'rigoriVittoria' : 'rigoriSconfitta') : r.esito;
@@ -162,7 +173,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (avversaria.every(Boolean)) registra(id, scena, da, entro, [...principali, ...avversaria], r);
     if (!cues.some(c => c.id === id)) registra(id, scena, da, entro, principali, r);
   }
-  if (risultato) aggiungiRisultato(risultato, 'risultato', 'acqua', 19, 32);
+  if (risultato) aggiungiRisultato(risultato, 'risultato', 'acqua', inizio.acqua, inizio.presentazione + 1);
   const esterna = (Array.isArray(dati.rumors) ? dati.rumors : []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
     && dataISO(n.data) && dataISO(n.scadenza) && n.data <= al && al <= n.scadenza && fontiWeb(n.fonti)
     && teams.some(t => giocatori(t).some(g => codice(t) + ':' + g.id === n.identity)));
@@ -173,36 +184,36 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   if (movimento) {
     const nomeGiocatore = persona(movimento);
     const annuncio = varianteDi(clip.filter(c => c.phase === 'mercato' && c.variant === 'confermato' && (nomeGiocatore || !c.text.endsWith('…'))));
-    registra('trasferimento', 'uscita', 31, 37, nomeGiocatore ? [annuncio, nomeGiocatore] : [nomeAudio(movimento.a), annuncio], movimento);
+    registra('trasferimento', 'rientro', inizio.rientro, inizio.linea, nomeGiocatore ? [annuncio, nomeGiocatore] : [nomeAudio(movimento.a), annuncio], movimento);
   }
-  else if (voce && persona(voce)) registra('indiscrezione', 'uscita', 31, 37, [prendi('mercato', 'indiscrezione'), persona(voce)], voce);
+  else if (voce && persona(voce)) registra('indiscrezione', 'rientro', inizio.rientro, inizio.linea, [prendi('mercato', 'indiscrezione'), persona(voce)], voce);
   else if (mercato) {
-    if (risultato) registra('notizia', 'uscita', 31, 40, [notizia], mercato);
-    else registra('notizia', 'acqua', 19, 31, [notizia], mercato);
+    if (risultato) registra('notizia', 'rientro', inizio.rientro, inizio.linea, [notizia], mercato);
+    else registra('notizia', 'acqua', inizio.acqua, inizio.presentazione, [notizia], mercato);
   }
   if (!risultato && !mercato && storia) {
     const altraStoria = varianteDi(schede.filter(s => s.family !== storia.family && s.storia.giocatore));
-    if (altraStoria) registra('atletaArchivio', 'acqua', 19, 31, [altraStoria.clip], {
+    if (altraStoria) registra('atletaArchivio', 'acqua', inizio.acqua, inizio.presentazione, [altraStoria.clip], {
       tipo: 'archivio', testo: altraStoria.text, fonte: altraStoria.fonti, data: altraStoria.storia.data,
     }, { episodio: altraStoria, soloVivace: true });
   }
-  registra('acqua', 'acqua', 19, 31, [prendi('riscaldamento')], null, { facoltativo: true });
+  registra('acqua', 'acqua', inizio.acqua, inizio.presentazione, [prendi('riscaldamento')], null, { facoltativo: true });
   const altra = ultime.find(r => r.competizione !== risultato?.competizione);
-  if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 'uscita', 31, 39);
-  if (prossima && !cues.some(c => c.scena === 'uscita')) registra('calendario', 'uscita', 31, 39,
+  if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 'rientro', inizio.rientro, inizio.linea);
+  if (prossima && !cues.some(c => c.scena === 'rientro')) registra('calendario', 'rientro', inizio.rientro, inizio.linea,
     [prendi('calendario', 'prossima'), prendi('competizione', prossima.competizione), nomeAudio(prossima.casa, 'prima'), nomeAudio(prossima.ospite, 'seconda')], prossima);
   const presenti = gioc.filter(g => persona(g));
   const osservati = presenti.length === 2 && presenti.every(p => p.titolare);
   const protagonisti = presenti.length ? { fonte: osservati ? 'formazione' : 'rosa',
     testo: presenti.map(p => p.nome + (osservati ? ' (' + p.valutazione + ')' : '')).join(' · ') } : null;
-  registra('presentazione', 'presentazione', 35, 44, [prendi('presentazione', 'standard'), ...presenti.map(persona)], protagonisti);
+  registra('presentazione', 'presentazione', inizio.presentazione, inizio.cinque, [prendi('presentazione', 'standard'), ...presenti.map(persona)], protagonisti);
   // Il saluto è tra avversari. La voce può chiudere sull'inizio del rientro.
-  registra('cinque', 'cinque', 44, 48.25, [prendi('cinque', 'traAvversari')], null, { facoltativo: true });
+  registra('cinque', 'cinque', inizio.cinque, inizio.rientro + .25, [prendi('cinque', 'traAvversari')], null, { facoltativo: true });
   if (pronostico) {
     const previsione = pronostico.favorita ? prendi('pronostico', 'favorita', { teamCode: pronostico.favorita }) : prendi('pronostico', 'equilibrio');
-    registra('pronostico', 'cerchio', 51, 58.8, [previsione], pronostico);
+    registra('pronostico', 'cerchio', inizio.cerchio, inizio.linea + .8, [previsione], pronostico);
   }
-  registra('cerchio', 'cerchio', 51, 58, [prendi('cerchio')], null, { facoltativo: true });
-  registra('sprint', 'linea', 58, 62.9, [prendi('sprint')]);
+  registra('cerchio', 'cerchio', inizio.cerchio, inizio.linea, [prendi('cerchio')], null, { facoltativo: true });
+  registra('sprint', 'linea', inizio.linea, DURATA_PREGARA - .1, [prendi('sprint')]);
   return { fatti, cues };
 }

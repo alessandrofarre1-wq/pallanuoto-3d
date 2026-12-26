@@ -1,107 +1,130 @@
 {
-  "metodo": "Campionamento dei vertici deformati del modello di partita rispetto alle stesse superfici disegnate nella vasca. Le prove seguono entrambi i lati e due atleti con gambe di appoggio opposte. Le distanze delle mani e delle suole sono riferite alle superfici e riportate in millimetri. I tempi della risalita decorrono dall’apertura della sua inquadratura.",
+  "metodo": "Campionamento dei vertici deformati del GLB di partita e delle sue articolazioni, dalla preparazione del tuffo alla prima bracciata. Entrambe le squadre percorrono la zona libera compresa fra le corde di fondo. Per i margini, i rulli reali e i tratti di cavo tra loro sono racchiusi in un volume continuo della stessa sezione rettangolare massima.",
   "comando": "node tests/pregara-bordo.mjs",
-  "numeroPose": 844,
-  "riferimento": "Sezione disegnata della sponda, distanza orizzontale dal filo dell’acqua",
-  "profiloM": {
-    "fronte": [
-      0,
-      0.33
-    ],
-    "fineSmusso": [
-      0.035,
-      0.365
-    ],
-    "fineCimasa": [
-      0.4,
-      0.365
-    ],
-    "griglia": [
-      0.42,
-      0.62,
-      0.37
-    ],
-    "pavimento": 0.3
+  "superficiM": {
+    "peloAcqua": 0,
+    "cimasa": 0.365,
+    "griglia": 0.37,
+    "pianoVasca": 0.3
   },
   "campionamentoHz": 60,
+  "numeroPose": 1076,
   "atleti": [
     {
-      "nome": "Nicosia",
-      "campioniTuffo": 181,
-      "campioniUscita": 241,
-      "voloS": 0.183,
-      "peggiorIngressoNelSolidoMm": {
-        "tuffo": 0.0,
-        "uscita": 0.168
-      },
-      "suoleInCaricoMm": {
-        "D": [
-          5.121,
-          5.121
-        ],
-        "S": [
-          7.876,
-          10.987
-        ]
-      },
-      "distanzaManiCimasaInCaricoMm": {
-        "D": [
-          -0.168,
-          4.408
-        ],
-        "S": [
-          7.261,
-          7.315
-        ]
-      },
-      "risalitaS": {
-        "primoPiedeTraIPalmi": 2.233,
-        "treAppoggi": 0.233,
-        "rilascioPalmi": {
-          "D": 2.483,
-          "S": 2.467
+      "profilo": "Nicosia",
+      "scalaStaturaDiProva": 0.95,
+      "scene": [
+        {
+          "scena": "tuffo",
+          "pose": 256,
+          "voloS": 0.167,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.117,
+            "ultimoPiede": 0.35
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.241,
+            "fondo": 9.88
+          },
+          "calottaSottoIlRulloM": 0.611,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.066,
+            "bacino": 0.063,
+            "palmoD": 0.097,
+            "palmoS": 0.097,
+            "ginocchioD": 0.08,
+            "ginocchioS": 0.076,
+            "puntaD": 0.078,
+            "puntaS": 0.077
+          }
         },
-        "secondoPiedeSullaGriglia": 2.7
-      }
+        {
+          "scena": "rientro",
+          "pose": 256,
+          "voloS": 0.167,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.117,
+            "ultimoPiede": 0.35
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.241,
+            "fondo": 0.434
+          },
+          "calottaSottoIlRulloM": 0.628,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.066,
+            "bacino": 0.063,
+            "palmoD": 0.097,
+            "palmoS": 0.097,
+            "ginocchioD": 0.078,
+            "ginocchioS": 0.071,
+            "puntaD": 0.078,
+            "puntaS": 0.077
+          }
+        }
+      ]
     },
     {
-      "nome": "Bruni",
-      "campioniTuffo": 181,
-      "campioniUscita": 241,
-      "voloS": 0.2,
-      "peggiorIngressoNelSolidoMm": {
-        "tuffo": 0.0,
-        "uscita": 0.0
-      },
-      "suoleInCaricoMm": {
-        "D": [
-          9.19,
-          12.811
-        ],
-        "S": [
-          2.732,
-          2.732
-        ]
-      },
-      "distanzaManiCimasaInCaricoMm": {
-        "D": [
-          0.156,
-          4.536
-        ],
-        "S": [
-          7.462,
-          7.475
-        ]
-      },
-      "risalitaS": {
-        "primoPiedeTraIPalmi": 2.883,
-        "treAppoggi": 0.25,
-        "rilascioPalmi": {
-          "D": 3.15,
-          "S": 3.133
+      "profilo": "Bruni",
+      "scalaStaturaDiProva": 1.05,
+      "scene": [
+        {
+          "scena": "tuffo",
+          "pose": 282,
+          "voloS": 0.15,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.15,
+            "ultimoPiede": 0.45
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.155,
+            "fondo": 7.073
+          },
+          "calottaSottoIlRulloM": 0.447,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.054,
+            "bacino": 0.054,
+            "palmoD": 0.087,
+            "palmoS": 0.082,
+            "ginocchioD": 0.072,
+            "ginocchioS": 0.065,
+            "puntaD": 0.069,
+            "puntaS": 0.069
+          }
         },
-        "secondoPiedeSullaGriglia": 3.383
-      }
+        {
+          "scena": "rientro",
+          "pose": 282,
+          "voloS": 0.15,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.15,
+            "ultimoPiede": 0.467
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.154,
+            "fondo": 1.375
+          },
+          "calottaSottoIlRulloM": 0.438,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.054,
+            "bacino": 0.054,
+            "palmoD": 0.086,
+            "palmoS": 0.082,
+            "ginocchioD": 0.082,
+            "ginocchioS": 0.072,
+            "puntaD": 0.069,
+            "puntaS": 0.069
+          }
+        }
+      ]
     }
   ]
 }

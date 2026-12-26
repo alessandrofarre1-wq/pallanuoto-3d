@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { DURATA_PREGARA, momentoPregara } from '../src/pregara.js';
+import { creaVociPregara } from '../src/telecronaca/voci-pregara.js';
 import { creaScalettaPregara } from '../src/telecronaca/pregara.js';
 const manifest = JSON.parse(await readFile(new URL('../src/telecronaca/dati/audio-pregara.json', import.meta.url)));
 const atleta = { id: 'mio', nome: 'Test', nomeIntero: 'Marco Test', carriera: true, ovr: 75 };
@@ -22,11 +24,39 @@ const piano = creaScalettaPregara({ ...dati, rumors: [indiscrezione] }, manifest
 assert.equal(JSON.stringify(dati), prima);
 const saluti = [0, 1, 2, 3].map(variante => {
   const cue = creaScalettaPregara({ ...dati, variante }, manifest).cues.find(c => c.id === 'cinque');
-  assert.equal(cue.da, 44);
-  assert.ok(cue.da + cue.durata <= 48);
+  assert.equal(momentoPregara(cue.da).fase, 'cinque');
+  assert.equal(momentoPregara(cue.da + cue.durata).fase, 'cinque');
   return cue.parti[0].id;
 });
 assert.deepEqual([...new Set(saluti)], ['pregara_cinque_standard_01', 'pregara_cinque_standard_04']);
+assert.ok(piano.cues.every(c => momentoPregara(c.da)?.fase === c.scena && c.entro <= DURATA_PREGARA));
+// Primo download lento: la seconda voce già in cache aspetta il benvenuto.
+// Nessuno stacco di camera può fermare una frase o invertire l'apertura.
+const [saluto, risposta, nomiClub] = piano.cues.slice(0, 3);
+assert.notEqual(saluto.speaker, risposta.speaker);
+assert.deepEqual(nomiClub.parti.map(p => p.teamCode), ['PRO', 'BRE']);
+const nazionali = creaScalettaPregara({ teams: [{ short: 'ITA' }, { short: 'HUN' }] }, manifest);
+assert.deepEqual(nazionali.cues.find(c => c.id === 'ingresso').parti.map(p => p.teamCode), ['ITA', 'HUN']);
+const apertura = [], riscalda = [];
+let ora = 0, pronto = false, termina, stop = 0;
+const regia = creaVociPregara({
+  piano, clock: () => ora * 1000, onCue: c => apertura.push(c.id),
+  audio: {
+    canPlay: p => p === saluto.parti[0] && !pronto ? 'clip-not-ready' : true,
+    preparaClip: async () => {}, warm: async p => riscalda.push(p.id),
+    play: (_, { onEnd }) => { termina = () => onEnd({ reason: 'ended' }); },
+    stop: () => { stop++; },
+  },
+});
+const avanza = secondi => { ora = secondi; regia.aggiorna(momentoPregara(ora)); };
+avanza(1.1); assert.deepEqual(apertura, []); assert.deepEqual(riscalda, [saluto.parti[0].id]);
+pronto = true; avanza(2.4); avanza(6); assert.deepEqual(apertura, ['saluto']);
+ora = 2.4 + saluto.durata; termina(); avanza(ora + .25);
+assert.deepEqual(apertura, ['saluto', 'risposta']);
+ora += risposta.durata; termina(); avanza(ora + .25);
+assert.deepEqual(apertura, ['saluto', 'risposta', 'ingresso']); assert.equal(stop, 0);
+regia.chiudi(); avanza(26); assert.equal(stop, 1);
+assert.deepEqual(apertura, ['saluto', 'risposta', 'ingresso']);
 const trova = tipo => piano.fatti.find(f => f.tipo === tipo);
 assert.equal(trova('pronostico').favorita, 'PRO');
 assert.equal(trova('giocatore').identity, identita);
@@ -107,7 +137,7 @@ try {
   assert.equal(esito.daDisco, true); assert.equal(esito.richiesteOffline, 0);
   assert.equal(esito.completa, true, 'Referto incompleto: ' + JSON.stringify(esito.tabellino));
   assert.deepEqual(esito.tabellino, recente.parti.map(p => p.id));
-  assert.deepEqual(esito.chiamate, ['saluto', 'ingresso']);
+  assert.deepEqual(esito.chiamate, ['saluto', 'risposta']);
   assert.equal(esito.attiva.activeSources, 1); assert.equal(esito.attiva.volume, .55);
   assert.equal(esito.pausa.activeSources, 0); assert.equal(esito.fine.activeSources, 0);
   assert.deepEqual(esito.duck, [true, false, true, false]);

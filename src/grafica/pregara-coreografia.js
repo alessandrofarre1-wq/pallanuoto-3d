@@ -21,12 +21,21 @@ export function preparaFiguranti(t) {
     mano:g.mano||'D',st:{sht:.85},stamina:1,comparsa:true,phase:i*2.39+t.idx,fx:t.dir,fz:0,z:0,x:0}));
 }
 function fila(p) { return -p.team.dir*(.8+p.i*.90); }
-function cerchio(p) {
-  const x=-p.team.dir*(HL-2.7), z=0;
-  if(p.capitano)return [x,z];
-  const a=tau*p.postoCerchio/(p.n-1)+p.team.idx*.24;
-  const r=Math.max(1.65,(p.n-1)*.86/tau);
-  return [x+r*Math.cos(a),z+r*Math.sin(a)];
+function cerchio(p, secondi) {
+  const x = -p.team.dir*(HL-2.7);
+  if (p.capitano) return [x, 0];
+  const posto = p.postoCerchio, passo = tau/(p.n-1);
+  const seme = p.i*2.39+p.team.idx;
+  const angolo = passo*(posto+.11*Math.sin(seme)) + p.team.idx*.24;
+  const raggio = Math.max(1.65, (p.n-1)*.86/tau) + .21*Math.sin(seme*1.41+.6);
+  // Due o tre compagni chiudono il gruppo con gli ultimi colpi di gambe.
+  const arriva = posto%5 === (p.team.idx+1);
+  const u = limita((secondi-.18*(posto%4))/(1.65+.19*(posto%4)));
+  const residuo = arriva ? (.75+.18*Math.cos(seme))*(1-dolce(u)) : 0;
+  p.spintaCerchio = arriva ? 4*u*(1-u) : 0;
+  const deriva = .033*Math.sin(secondi*1.1+seme);
+  return [x+(raggio+residuo+deriva)*Math.cos(angolo),
+    (raggio*.94+residuo+deriva)*Math.sin(angolo)];
 }
 // Stazioni distinte. Portiere e tiratore lavorano sulla propria porta; la fascia
 // vicina è riservata ai passaggi e le corsie lontane agli scatti paralleli.
@@ -46,34 +55,29 @@ const postoPresentazione=(p)=>[fila(p),bordo+.67+p.team.idx*.89];
 // Il posto più vicino alla camera lascia acqua e pedana libere ai due lati.
 // Chi ha già finito attraversa il fondo dell'inquadratura verso la stazione successiva.
 function scenaAlBordo(p, fase, u, lato) {
-  const uscita = fase === 'uscita';
-  const protagonista = uscita ? 1 : 0;
   if (p.i >= 3 && p.i % 3 === 0) {
-    if (uscita) {
-      camminaSulBordo(p, lato*(3.8+p.i*.68), bordo+2.35+.18*(p.i%2), lato, u*3.2);
-    } else {
-      p.x = lato*(2.8+p.i*.58);
-      p.z = 8.6-.23*(p.i%5)-2.5*u;
-      p.secco = false;
-      p.oriz = .88;
-      p.quota = .014*Math.sin(6*u+p.i);
-      p.gesto = 'scatto';
-      p.fx = 0;
-      p.fz = -1;
-      p.vz = -1.1;
-    }
+    const ultimoNuotatore=3*Math.floor((p.n-1)/3);
+    const passo=Math.min(.58,(HL-1.10-2.8)/ultimoNuotatore);
+    p.x = lato*(2.8+p.i*passo);
+    p.z = 8.6-.23*(p.i%5)-2.5*u;
+    p.secco = false;
+    p.oriz = .88;
+    p.quota = .014*Math.sin(6*u+p.i);
+    p.gesto = 'scatto';
+    p.fx = 0;
+    p.fz = -1;
+    p.vz = -1.1;
     return;
   }
   const altriAlCiglio = p.n-1-Math.floor((p.n-1)/3);
-  const posto = p.i-Number(p.i>protagonista)-Math.floor(p.i/3);
-  const x = p.i === protagonista ? 2.10 : 4.85+posto*7.55/Math.max(1,altriAlCiglio-1);
-  const anticipo = uscita && p.i>1 ? [.92,-.74,1.35,-1.10][(p.i+p.team.idx)%4] : 0;
-  posizioneBordo(p, fase, u+anticipo/4, lato*x);
+  const posto = p.i-Number(p.i>0)-Math.floor(p.i/3);
+  const x = p.i === 0 ? 2.10 : 4.85+posto*(HL-1.10-4.85)/Math.max(1,altriAlCiglio-1);
+  posizioneBordo(p, fase, u, lato*x);
 }
 export function posizionaPregara(p,fase,u,t){
   const verso=p.team.dir,lato=-verso, onda=Math.sin(t*2.6+p.uid)*.025;
   const [xFila,zFila]=postoPresentazione(p);
-  p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.uscita=null;p.act=null;p.oriz=0;
+  p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.act=null;p.oriz=0;
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   const ritardo=(p.i%5)*.069+p.team.idx*.035;
   if(fase==='tribuna'){p.visibile=false;return;}
@@ -84,7 +88,8 @@ export function posizionaPregara(p,fase,u,t){
   }else if(fase==='tuffo'){
     scenaAlBordo(p,fase,u,lato);
   }else if(fase==='rientro'){
-    posizioneBordo(p,fase,u,xFila+verso*(1.60+(p.n-1)*.90));
+    const passo=Math.min(.90,(HL-1.10-.80)/Math.max(1,p.n-1));
+    posizioneBordo(p,fase,u,verso*(.80+(p.n-1-p.i)*passo));
   }else if(fase==='acqua'){
     const sec=u*12,[x,z,ruolo]=stazione(p,sec);p.x=x;p.z=z;p.quota=onda;p.secco=false;p.gesto=ruolo;
     if(ruolo==='scatto'){
@@ -93,8 +98,7 @@ export function posizionaPregara(p,fase,u,t){
     }else if(ruolo==='passaggio'){
       const da=p.i===2||p.i===6;const gemello={...p,i:p.i+(da?1:-1)};const [dx,dz]=stazione(gemello,sec);orienta(p,dx-x,dz-z);
     }else orienta(p,ruolo==='portiere'?verso:lato,ruolo==='attesa'?-.3:0);
-  }else if(fase==='uscita'){
-    scenaAlBordo(p,fase,u,lato);
+
   }else if(fase==='presentazione'){
     const chiamata=2*u-p.team.idx,attesa=.12+((p.i*7+2)%13)*.045;
     p.gesto='saluto';p.saluto=dolce((chiamata-attesa)/.21)*(1-dolce((chiamata-attesa-.30)/.24));
@@ -102,14 +106,18 @@ export function posizionaPregara(p,fase,u,t){
   }else if(fase==='cinque'){
     passoDelSaluto(p,u);
   }else if(fase==='cerchio'||fase==='linea'){
-    const [cx,cz]=cerchio(p);p.x=cx;p.z=cz;p.quota=onda;p.secco=false;
+    const [cx,cz]=cerchio(p,fase==='cerchio'?7*u:7);p.x=cx;p.z=cz;p.quota=onda;p.secco=false;p.oriz=.24*(p.spintaCerchio||0);
     const versoCentro=p.capitano?[verso,.38*Math.sin(t*.8)]:[-verso*(HL-2.7)-cx,-cz];
     orienta(p,...versoCentro);p.gesto=p.capitano?'capitano':'cerchio';
     if(fase==='linea'){
       const k=dolce((u-ritardo*.28)/.76), meta=p.titolare||{x:lato*(HL+1.55),z:-bordo+.50};
       p.x=k===1?meta.x:mix(cx,meta.x,k);p.z=k===1?meta.z:mix(cz,meta.z,k);p.oriz=.92*Math.sin(Math.PI*k);p.gesto='nuoto';
       const dx=meta.x-cx,dz=meta.z-cz, punta=dolce((u-.65)/.29);
-      orienta(p,mix(dx,verso*Math.max(1,Math.hypot(dx,dz)),punta),dz*(1-punta));
+      const partenza=Math.atan2(p.fz,p.fx), arrivo=Math.atan2(dz,dx);
+      const giro=Math.atan2(Math.sin(arrivo-partenza),Math.cos(arrivo-partenza));
+      const rotta=partenza+giro*dolce((u-ritardo*.28)/.24);
+      const ritorno=Math.atan2(Math.sin(Math.atan2(0,verso)-rotta),Math.cos(Math.atan2(0,verso)-rotta));
+      orienta(p,Math.cos(rotta+punta*ritorno),Math.sin(rotta+punta*ritorno));
       // Il secondo campo totale mostra i sette già schierati. Le riserve
       // hanno lasciato il cerchio verso le panchine sul lato negativo di z.
       if(!p.titolare&&u>=.72)p.visibile=false;

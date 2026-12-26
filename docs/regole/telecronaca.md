@@ -159,3 +159,7 @@ Su un cambio di possesso la parte già iniziata può chiudersi. Prima della seco
 ## Letture dei nomi
 
 L’identità del convocato determina il nome e il fatto di gioco determina la lettura. Il passaggio arrivato sul perimetro, il servizio pericoloso al centro, il rilascio del tiro e il gol confermato dispongono di interpretazioni diverse. Dopo un gol viene annunciato prima l’esito. I due Diana del Cagliari si distinguono con il nome di battesimo. Club e nazionali possono condividere il file quando l’identità e la lettura coincidono. Le posizioni prive di un nome documentato restano affidate alla cronaca dell’azione. Ogni nuova lettura associa il file locale a uno o più `subjectIds` e a una sola situazione (`ricezione`, `pericolo`, `tiro` o `gol`). Le due esclamazioni di tiro e gol possono avere lo stesso testo. Conservano identificativi audio diversi, così la cache riproduce la presa giusta.
+
+## Apertura della diretta
+
+La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squadre. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.

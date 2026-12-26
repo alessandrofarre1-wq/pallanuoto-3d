@@ -11,7 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
-- [v2.06 — Il prepartita televisivo dal bordo vasca alla linea di fondo](versioni/v206-pregara.md).
+- [v2.09 — Il prepartita televisivo dal bordo vasca alla linea di fondo](versioni/v209-pregara.md).
 - [v2.05 — Schemi sotto i cambi e portiere che torna a nuoto](versioni/v205-schemi-portiere.md).
 - [v2.04 — Telecronaca in diretta, tribuna, piscine e giocatori](versioni/v204-telecronaca-suoni.md).
 - [v2.03 — Il giro con la palla](versioni/v203-giro-palla.md).

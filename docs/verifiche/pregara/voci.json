@@ -1,25 +1,28 @@
 {
-  "metodo": "Regia di gioco eseguita in Chromium con le preferenze predefinite, Italia–Ungheria e risultato salvato Ungheria–Serbia 12–9. Un AudioWorklet cattura il solo canale delle due voci in tempo reale. Ciascun avvio e fine sono rilevati sul clock di Web Audio. Il provino MP3 contiene 63 s di PCM codificati senza normalizzazione.",
+  "metodo": "Regia di gioco eseguita in Chromium per l’amichevole Italia–Ungheria con i sette titolari e le valutazioni della formazione predefinita. Il benvenuto è la prima chiamata di un profilo nuovo con telecronaca attiva a frequenza normale. Un AudioWorklet cattura il solo canale delle due voci in tempo reale. Ciascun avvio e fine sono rilevati sul clock di Web Audio. Il provino MP3 contiene 59 s di PCM codificati senza normalizzazione.",
   "volumeTelecronaca": 0.8,
-  "campioniPCM": 2778300,
-  "durataPCM": 63.0,
-  "piccoPCM_dBFS": -4.18,
-  "rmsPCM_dBFS": -22.31,
+  "campioniPCM": 2601900,
+  "durataPCM": 59.0,
+  "piccoPCM_dBFS": -4.25,
+  "rmsPCM_dBFS": -23.11,
   "interventiAvviati": 9,
-  "registrazioniRiprodotte": 18,
-  "durataDelleRegistrazioniSecondi": 40.87,
-  "intervalloMinimoFraRegistrazioniSecondi": 0.038,
+  "registrazioniRiprodotte": 12,
+  "durataDelleRegistrazioniSecondi": 33.37,
+  "intervalloMinimoFraRegistrazioniSecondi": 0.139,
   "frequenza": 44100,
-  "durata": 64.07836734693878,
-  "spento": 0,
+  "durata": 59.33859410430839,
+  "voti": [
+    76,
+    84
+  ],
   "scaletta": [
     [
       "saluto",
-      3.83
+      3.89
     ],
     [
       "risposta",
-      3.43
+      4.82
     ],
     [
       "ingresso",
@@ -27,23 +30,23 @@
     ],
     [
       "precedente",
-      6.36
+      3.648
     ],
     [
-      "risultato",
-      9.35
+      "atletaArchivio",
+      3.672
     ],
     [
       "acqua",
-      3.91
+      3.36
     ],
     [
       "presentazione",
-      5.5
+      5.51
     ],
     [
       "cinque",
-      3.88
+      3.41
     ],
     [
       "pronostico",
@@ -51,199 +54,193 @@
     ],
     [
       "cerchio",
-      3.46
+      4.49
     ],
     [
       "sprint",
-      3.69
+      3.06
     ]
   ],
   "eventi": [
     {
       "id": "saluto",
-      "da": 0.29,
+      "da": 0.131,
       "scena": "tribuna",
-      "testo": "Benvenuti alla partita. Ci siamo anche noi, pronti a raccontarvela.",
+      "testo": "Un saluto da bordo vasca, ben ritrovati. Le squadre stanno per entrare.",
       "clip": [
-        "pregara_saluto_standard_02"
+        "pregara_saluto_standard_01"
+      ],
+      "battute": [
+        "Un saluto da bordo vasca, ben ritrovati. Le squadre stanno per entrare."
       ]
     },
     {
       "id": "risposta",
-      "da": 4.328,
+      "da": 4.299,
       "scena": "tribuna",
-      "testo": "Ciao a tutti. Oggi terrei d’occhio soprattutto il duello ai due metri.",
+      "testo": "Un saluto anche da parte mia. Sono curioso di vedere chi comincerà a pressare alto.",
       "clip": [
-        "pregara_risposta_standard_02"
+        "pregara_risposta_standard_01"
+      ],
+      "battute": [
+        "Un saluto anche da parte mia. Sono curioso di vedere chi comincerà a pressare alto."
       ]
     },
     {
       "id": "ingresso",
-      "da": 7.988,
+      "da": 9.329,
       "scena": "ingresso",
       "testo": "Da una parte, l’Italia. Ed ecco l’Ungheria.",
       "clip": [
         "pregara_squadra_ita_prima",
         "pregara_squadra_hun_seconda"
+      ],
+      "battute": [
+        "Da una parte, l’Italia.",
+        "Ed ecco l’Ungheria."
       ]
     },
     {
       "id": "precedente",
-      "da": 11.038,
+      "da": 12.428,
       "scena": "secco",
-      "testo": "Queste due nazionali si sono affrontate all’Europeo in Croazia del duemilaventiquattro. In quella partita vinse l’Italia, dodici a sette.",
+      "testo": "A Parigi, Italia e Ungheria chiusero sul nove pari. Ai rigori passò l’Ungheria.",
       "clip": [
-        "storico_sfida_zagabria_hun_ita_0116_hun"
+        "storico_ita_hun_parigi"
+      ],
+      "battute": [
+        "A Parigi, Italia e Ungheria chiusero sul nove pari. Ai rigori passò l’Ungheria."
       ]
     },
     {
-      "id": "risultato",
-      "da": 19.02,
+      "id": "acqua",
+      "da": 19.008,
       "scena": "acqua",
-      "testo": "Mondiali · Ungheria 12–9 Serbia",
+      "testo": "Qualche bracciata per sciogliersi. È il primo contatto con l’acqua.",
       "clip": [
-        "pregara_competizione_mondiali_01",
-        "pregara_squadra_hun_nome",
-        "pregara_risultati_vittoria_02",
-        "pregara_punteggio_primo_12",
-        "pregara_punteggio_secondo_09",
-        "pregara_risultati_avversaria_02",
-        "pregara_squadra_srb_nome"
+        "pregara_riscaldamento_standard_01"
+      ],
+      "battute": [
+        "Qualche bracciata per sciogliersi. È il primo contatto con l’acqua."
       ]
     },
     {
       "id": "presentazione",
-      "da": 35.039,
+      "da": 31.031,
       "scena": "presentazione",
-      "testo": "Lorenzo Bruni · Benedek Batizi",
+      "testo": "Lorenzo Bruni (80) · Benedek Batizi (86)",
       "clip": [
-        "pregara_presentazione_standard_02",
+        "pregara_presentazione_standard_01",
         "w7v121_name_c17068149010",
         "w7v121_name_f90deb4e461d"
+      ],
+      "battute": [
+        "È il momento delle presentazioni. Uno sguardo ai giocatori che vedremo in vasca.",
+        "Bruni.",
+        "Batizi."
       ]
     },
     {
       "id": "cinque",
-      "da": 44.028,
+      "da": 40.049,
       "scena": "cinque",
-      "testo": "Passano in fila, palmo contro palmo. È l’ultimo saluto prima di cominciare.",
+      "testo": "Le mani si incontrano a bordo vasca. Un cinque e si va.",
       "clip": [
-        "pregara_cinque_standard_04"
+        "pregara_cinque_standard_01"
+      ],
+      "battute": [
+        "Le mani si incontrano a bordo vasca. Un cinque e si va."
       ]
     },
     {
       "id": "pronostico",
-      "da": 51.037,
+      "da": 47.029,
       "scena": "cerchio",
       "testo": "Ungheria favorita · 76–84",
       "clip": [
         "pregara_pronostico_hun"
+      ],
+      "battute": [
+        "Per qualità della rosa, la mia scelta è questa. Ungheria."
       ]
     },
     {
       "id": "sprint",
-      "da": 58.018,
+      "da": 54.001,
       "scena": "linea",
-      "testo": "Le squadre prendono posizione per la prima palla. Pronti allo sprint.",
+      "testo": "E ora occhi a centrovasca. Sta per partire lo sprint.",
       "clip": [
-        "pregara_sprint_standard_02"
+        "pregara_sprint_standard_01"
+      ],
+      "battute": [
+        "E ora occhi a centrovasca. Sta per partire lo sprint."
       ]
     }
   ],
   "native": [
     {
-      "da": 0.29,
-      "durata": 3.83,
-      "fine": 4.13
+      "da": 0.131,
+      "durata": 3.89,
+      "fine": 4.029
     },
     {
-      "da": 4.328,
-      "durata": 3.43,
-      "fine": 7.819
+      "da": 4.299,
+      "durata": 4.82,
+      "fine": 9.12
     },
     {
-      "da": 7.988,
+      "da": 9.329,
       "durata": 1.6,
-      "fine": 9.59
+      "fine": 10.931
     },
     {
-      "da": 9.718,
+      "da": 11.07,
       "durata": 1.11,
-      "fine": 10.829
+      "fine": 12.19
     },
     {
-      "da": 11.038,
-      "durata": 6.31,
-      "fine": 17.348
+      "da": 12.428,
+      "durata": 3.6,
+      "fine": 16.03
     },
     {
-      "da": 19.02,
-      "durata": 1.36,
-      "fine": 20.399
+      "da": 19.008,
+      "durata": 3.36,
+      "fine": 22.37
     },
     {
-      "da": 20.509,
-      "durata": 0.81,
-      "fine": 21.328
+      "da": 31.031,
+      "durata": 3.91,
+      "fine": 34.949
     },
     {
-      "da": 21.449,
-      "durata": 2.12,
-      "fine": 23.58
-    },
-    {
-      "da": 23.679,
-      "durata": 0.73,
-      "fine": 24.41
-    },
-    {
-      "da": 24.448,
-      "durata": 0.64,
-      "fine": 25.089
-    },
-    {
-      "da": 25.208,
-      "durata": 2.25,
-      "fine": 27.519
-    },
-    {
-      "da": 27.62,
-      "durata": 0.6,
-      "fine": 28.23
-    },
-    {
-      "da": 35.039,
-      "durata": 3.9,
-      "fine": 38.94
-    },
-    {
-      "da": 39.068,
+      "da": 35.1,
       "durata": 0.49,
-      "fine": 39.558
+      "fine": 35.59
     },
     {
-      "da": 39.758,
+      "da": 35.73,
       "durata": 0.71,
-      "fine": 40.469
+      "fine": 36.441
     },
     {
-      "da": 44.028,
-      "durata": 3.88,
-      "fine": 47.958
-    },
-    {
-      "da": 51.037,
+      "da": 40.04,
       "durata": 3.41,
-      "fine": 54.448
+      "fine": 43.459
     },
     {
-      "da": 58.018,
-      "durata": 3.69,
-      "fine": 61.759
+      "da": 47.029,
+      "durata": 3.41,
+      "fine": 50.44
+    },
+    {
+      "da": 54.001,
+      "durata": 3.06,
+      "fine": 57.069
     }
   ],
   "errori": [],
   "attiveAllaFine": 0,
-  "pcm": 22568640,
-  "compresso": 12555936
+  "pcm": 21226560,
+  "compresso": 12567244
 }

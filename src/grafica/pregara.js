@@ -145,7 +145,7 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
     animaFigurante(p,secondi,Math.min(.1,Math.max(0,dt)));
     const contattoInCorso=g.visible&&p.tuffo!==null&&spruzzoTuffo(p,secondi);
     if(p.secco){istanza(attrezzatura.ombre,p.x+.11,.327,p.z-.10,.66,.92,-Math.atan2(p.fz,p.fx));}
-    else if(p.visibile&&!contattoInCorso&&fase!=='linea'){
+    else if(p.visibile&&!contattoInCorso&&fase!=='linea'&&(p.tuffo===null||p.primaBracciata>.70)){
       const ondula=.93+.10*Math.sin(secondi*5+p.uid),nuota=p.oriz>.5;
       const x=p.x-(nuota?.32:0)*p.fx,z=p.z-(nuota?.32:0)*p.fz;
       istanza(attrezzatura.increspature,x,quotaSuperficie(x,z)+.023,z,(nuota?1.52:.82)*ondula,.75*ondula,-Math.atan2(p.fz,p.fx));
@@ -168,6 +168,7 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(regia.panca)regia.panca.visible=seduti;
   preparaTribunaPregara(camera,h,stimacostoScena(scene,camera),dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);
   renderer.info.reset();renderer.render(scene,camera);regia.ultimaFase=fase;
+  return renderer.domElement;
 }
 export function chiudiScenaPregara(){
   if(!regia)return;

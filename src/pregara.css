@@ -11,3 +11,7 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
 #pregaraFormazione li b { color: #8ee6e3; margin-right: 4px; font-variant-numeric: tabular-nums; }
 @media (orientation:portrait) { #pregaraTV { visibility: hidden; } }
 #pregaraNotizia { position: absolute; bottom: max(6vh,env(safe-area-inset-bottom)); left: max(5vw,env(safe-area-inset-left)); margin: 0; max-width: min(58ch,76vw); padding: 8px 14px; color: #fff; background: #0b2236ec; border-left: 3px solid #64e6df; font-size: clamp(13px,1.9vw,19px); line-height: 1.3; }
+
+#pregaraRaccordo, #pregaraVelatura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#pregaraRaccordo[hidden], #pregaraVelatura[hidden] { display: none; }
+#pregaraVelatura { background: #081822; }

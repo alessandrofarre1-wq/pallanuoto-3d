@@ -13,7 +13,7 @@ Gli indici partono da zero sul primo campione acquisito. I due bacini percorrono
 
 Il filmato di riferimento proietta gli 83 marcatori fisici dei due attori dai file Vicon C3D della CMU. Ciascuna ripresa è mostrata a velocità reale e poi al rallentatore. Il punto chiaro segue il marcatore dorsale della mano destra. Nel cinque alto i due marcatori delle mani si avvicinano a 53 mm a 1,075 s. Nel basso il marcatore di una mano passa a 64 mm da quello sul polso opposto a 0,783 s. I marcatori sono fissati sulla pelle e presentano distanze diverse dai centri articolari dei BVH usati nel gioco. [Filmato delle due catture](./riferimento-cmu.mp4) · [C3D originale del cinque alto](https://web.archive.org/web/20260613062216id_/http://mocap.cs.cmu.edu/subjects/20/20_11.c3d) · [C3D originale del cinque basso](https://web.archive.org/web/20260613054235id_/http://mocap.cs.cmu.edu/subjects/20/20_12.c3d) · [Sistema ottico della CMU](https://web.archive.org/web/20261217202808/http://mocap.cs.cmu.edu/info.php)
 
-Nel filmato della partita Italia–Ungheria le due coppie si incrociano dal secondo 44 al secondo 48 della presentazione. Il cinque alto precede quello basso. L’estratto mantiene la velocità reale e i due tagli della telecamera del gioco. [I due gesti sui giocatori in partita](./saluto-mocap.mp4)
+Nel filmato della partita Italia–Ungheria le due coppie si incrociano dal secondo 40 al secondo 44 della presentazione. Il cinque alto precede quello basso. L’estratto mantiene la velocità reale e i due tagli della telecamera del gioco. [I due gesti sui giocatori in partita](./saluto-mocap.mp4)
 
 ## Fonte e permesso d’uso
 

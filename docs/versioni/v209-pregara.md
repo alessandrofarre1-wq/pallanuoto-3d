@@ -1,0 +1,7 @@
+# v2.09 · Prima del fischio
+**Gioca** apre 59 secondi di prepartita nell’impianto scelto. **Salta il prepartita**, **Al fischio d’inizio** e **Rivincita** portano al conto alla rovescia.
+Dal pubblico si passa all’ingresso, poi al riscaldamento sul bordo e in acqua. Una breve dissolvenza al buio porta direttamente alla presentazione delle squadre in accappatoio. [Filmato dal gioco](../verifiche/pregara/prepartita.mp4)
+Il tuffo parte dalle gambe. Le mani entrano prima della testa, poi il corpo scivola sotto la corsia prima della prima bracciata. [Ripresa di riferimento](../verifiche/pregara/bordo-fonti.md) · [Misure sul modello](../verifiche/pregara/bordo.json)
+Sul bordo le squadre si incrociano per il cinque alto e quello basso. Davanti alla porta alcuni compagni sono già raccolti attorno al capitano mentre gli ultimi si avvicinano. La camera si alza quando il gruppo si scioglie. [I due saluti](../verifiche/pregara/mocap.md)
+Le due voci danno il benvenuto, annunciano le squadre e proseguono attraverso i cambi di camera. Nell’amichevole Italia–Ungheria si sentono nove interventi con dodici registrazioni complete. Le formazioni rispecchiano i sette scelti nella partita. [Ascolta il commento](../verifiche/pregara/telecronaca.mp3) · [Tempi delle battute](../verifiche/pregara/voci.json)
+La verifica dal menu controlla le dieci fasi, le transizioni, il salto e la partenza immediata. [Misure dal menu](../verifiche/pregara/dal-menu.json) · [Conteggi di disegno nelle piscine](../verifiche/pregara/impianti.json)

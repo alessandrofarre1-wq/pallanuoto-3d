@@ -38,14 +38,17 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     if (chiusa || !Number.isFinite(momento?.secondi)) return;
     sospesa = false; istante = momento;
     if (attiva || clock() - terminata < 240) return;
-    const { secondi, fase } = istante;
-    const candidate = piano.cues.filter(c => !usati.has(c.id) && c.scena === fase && c.da <= secondi
-      && c.entro - secondi >= c.durata + .1);
-    const cue = candidate.find(pronta);
+    const { secondi } = istante;
+    // Le voci seguono il tempo della partita. Lo stacco di camera può cadere
+    // dentro una battuta o fra le due voci dello stesso scambio.
+    const candidate = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || usati.has(c.dopo))
+      && c.da <= secondi && c.entro - secondi >= c.durata + .1);
+    const apertura = candidate.find(c => c.apertura);
+    const cue = apertura ? (pronta(apertura) ? apertura : null) : candidate.find(pronta);
     if (!cue) {
       // Una registrazione di fine presentazione può essere stata espulsa
       // mentre si scaldavano le voci della partita. Recupero solo in finestra.
-      for (const p of candidate[0]?.parti || []) {
+      for (const p of (apertura || candidate[0])?.parti || []) {
         if (audio.canPlay(p) !== 'clip-not-ready' || clock() < (ritenti.get(p.id) || 0)) continue;
         ritenti.set(p.id, clock() + 500);
         void audio.warm({ ...p, priority: 110 });

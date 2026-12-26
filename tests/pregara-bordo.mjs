@@ -13,7 +13,8 @@ const cartella = process.argv.find(arg => arg.startsWith('--foto='))?.slice(7);
 if (cartella) mkdirSync(cartella, { recursive:true });
 const server = await createServer({ logLevel:'error', server:{ host:'127.0.0.1', port:0, hmr:false, watch:null } });
 await server.listen();
-const browser = await chromium.launch({ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio'] });
+const args=cartella?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--disable-gpu'];
+const browser=await chromium.launch({args:[...args,'--mute-audio']});
 try {
   const page = await browser.newPage({ viewport:{ width:720, height:440 }, deviceScaleFactor:1 });
   await page.addInitScript(() => {
@@ -35,9 +36,10 @@ try {
   let inizioFase = 0;
   const sceneBordo = [];
   for (const { fase, durata } of FASI_PREGARA) {
-    if (fase === 'tuffo' || fase === 'uscita') sceneBordo.push({ fase, durata, inizio:inizioFase });
+    if (fase === 'tuffo' || fase === 'rientro') sceneBordo.push({ fase, durata, inizio:inizioFase });
     inizioFase += durata;
   }
+  const piediAvanti=new Set();
   // Le due persone hanno gambe di spinta opposte e tempi di preparazione diversi.
   for (const indice of cartella ? [0] : [0,1]) {
     const { fasi, immagini, nome } = await page.evaluate(async ({ conFoto, sceneBordo, indice }) => {
@@ -57,11 +59,14 @@ try {
         const { rosa, squadra:schedaSquadra }=await import('/src/dati/rose.js');
         const { profiloCostume }=await import('/src/grafica/costumi.js');
         const convocati=rosa('ITA');
-        squadra={ ...schedaSquadra('ITA'), idx:0, dir:1, rosa:convocati, players:convocati.slice(0,7).map(scheda=>({ scheda })),
+        squadra={ ...schedaSquadra('ITA'), idx:indice, dir:indice===0?1:-1, rosa:convocati, players:convocati.slice(0,7).map(scheda=>({ scheda })),
           calottina:{cal:0xfbfbf7,testo:'#222'}, profiloCostume:profiloCostume('ITA') };
         ({ Group:Gruppo }=await import('/node_modules/three/build/three.module.js'));
       }
       const atleta = preparaFiguranti(squadra)[indice];
+      // Limiti di statura supportati da src/aspetto.js; le due squadre
+      // coprono anche gli estremi di ritmo e lunghezza dell’ingresso.
+      if(!conFoto)atleta.scheda={...atleta.scheda,profilo:{...atleta.scheda.profilo,heightScale:indice?1.05:.95}};
       atleta.num = atleta.scheda.num;
       const colori = { costume:squadra.costume, profiloCostume:squadra.profiloCostume,
         calottina:atleta.isGK?0xd62828:squadra.calottina.cal, paraorecchie:atleta.isGK?0xf2f2ee:squadra.calottina.cal,
@@ -76,7 +81,35 @@ try {
         for (const p of window.__pallanuoto.allPlayers) p.mesh.g.visible=false;
         scena.renderer.setPixelRatio(1);
       }
-      const C = rig.corpo, O = C.ossa, v = rig.g.position.clone(), normale=v.clone(), scala=v.clone(), q=rig.g.quaternion.clone();
+      const { creaCorde }=await import('/src/grafica/arena.js');
+      const corde=creaCorde(new Gruppo(),15,SEMILARGHEZZA_VASCA);
+      const matrice=corde.matrix.clone();
+      corde.geometry.computeBoundingBox();
+      const rotelle=corde.geometry.boundingBox;
+      let laterale,fondo;
+      for(let i=0;i<corde.count;i++){
+        corde.getMatrixAt(i,matrice);
+        const m=matrice.elements;
+        if(Math.abs(m[0])>1 && m[14]>0)laterale={z:m[14],y:m[13]};
+        if(Math.abs(m[2])>1 && m[14]>0 && m[12]>0)fondo={x:m[12],y:m[13]};
+      }
+      if(!laterale||!fondo)throw Error('Mancano le corde del campo');
+      function margineFune(trasversale,verticale){
+        // Anche gli spazi liberi fra rulli sono trattati come rulli pieni.
+        return Math.hypot(Math.max(0,Math.abs(trasversale)-rotelle.max.z),
+          Math.max(0,Math.abs(verticale)-rotelle.max.y));
+      }
+      for(const idx of [0,1]){
+        const team={...squadra,idx,dir:idx===0?1:-1};
+        for(const p of preparaFiguranti(team))for(const {fase} of sceneBordo){
+          for(let fotogramma=0;fotogramma<=180;fotogramma+=6){
+            posizionaPregara(p,fase,fotogramma/180,fotogramma/60);
+            if(fondo.x-Math.abs(p.x)<.90)throw Error('Traiettoria troppo vicina alla fune di fondo: '+p.scheda.nome);
+            if(p.tuffo===null && laterale.z-p.z<1.38)throw Error('Nuotatore a pelo d’acqua nella corsia');
+          }
+        }
+      }
+      const C = rig.corpo, O = C.ossa, v = rig.g.position.clone();
       const punti = { spallaD:O.bracD,spallaS:O.bracS,gomitoD:O.avamD,gomitoS:O.avamS,testa:O.testa, torace:C.radice.getObjectByName('spine_03'), bacino:O.bacino,
         ginocchioD:O.gambaD, ginocchioS:O.gambaS, piedeD:O.piedeD, piedeS:O.piedeS,
         puntaD:O.puntaD, puntaS:O.puntaS, palmoD:C.prese.D, palmoS:C.prese.S };
@@ -89,44 +122,48 @@ try {
       function misura(fase, u, t) {
         posizionaPregara(atleta, fase, u, t);
         animaFigurante(atleta, t, 1/60);
-        const r = { u, locale:atleta.tuffo??atleta.uscita??u };
+        const r = { u, locale:atleta.tempoTuffo, bracciata:atleta.primaBracciata, margineLaterale:Infinity, margineFondo:Infinity,
+          sottoCalotta:10, calottaSullaFune:false };
         for (const [nome, osso] of Object.entries(punti)) r[nome]=osso.getWorldPosition(v).toArray();
-        for (const lato of ['D','S']) {
-          const presa=C.prese[lato];
-          normale.copy(C.normaliPrese[lato]).applyQuaternion(presa.getWorldQuaternion(q));
-          presa.getWorldPosition(v).addScaledVector(normale, -C.distanzeSuperficiePrese[lato]*presa.getWorldScale(scala).x);
-          r['superficie'+lato]=v.toArray();
-        }
         {
           rig.g.updateMatrixWorld(true);
-          r.suolaD=r.suolaS=r.pelleManoD=r.pelleManoS=r.margineCiglio=Infinity;
-          r.distaccoPiedeD=r.distaccoPiedeS=r.distaccoManoD=r.distaccoManoS=10;
+          r.margineCiglio=Infinity;
+          r.distaccoPiedeD=r.distaccoPiedeS=10;
           for(const i of usati){
-            pelle.localToWorld(pelle.getVertexPosition(i,v));
+            pelle.getVertexPosition(i,v).applyMatrix4(pelle.matrixWorld);
             const d=v.z-SEMILARGHEZZA_VASCA,dislivello=v.y-quotaBordo(Math.max(0,d));
             r.margineCiglio=Math.min(r.margineCiglio,Math.max(-d,dislivello));
+            r.margineLaterale=Math.min(r.margineLaterale,margineFune(v.z-laterale.z,v.y-laterale.y));
+            r.margineFondo=Math.min(r.margineFondo,margineFune(Math.abs(v.x)-fondo.x,v.y-fondo.y));
+            if(rif.getY(i)>1.65 && Math.abs(v.z-laterale.z)<rotelle.max.z){
+              r.calottaSullaFune=true;
+              r.sottoCalotta=Math.min(r.sottoCalotta,laterale.y-rotelle.max.y-v.y);
+            }
             const x=rif.getX(i), lato=x<0?'D':'S';
-            if(rif.getY(i)<.10){
-              r['suola'+lato]=Math.min(r['suola'+lato],v.y);
-              if(d>=0)r['distaccoPiede'+lato]=Math.min(r['distaccoPiede'+lato],dislivello);
-            }
-            if(Math.abs(x)>.72){
-              r['pelleMano'+lato]=Math.min(r['pelleMano'+lato],v.y);
-              if(d>=0)r['distaccoMano'+lato]=Math.min(r['distaccoMano'+lato],dislivello);
-            }
+            if(rif.getY(i)<.10 && d>=0)r['distaccoPiede'+lato]=Math.min(r['distaccoPiede'+lato],dislivello);
           }
         }
         return r;
       }
-      const istanti = { tuffo:[.08,.24,.42,.55,.72,.83], uscita:[.14,.33,.51,.67,.78,.94] };
+      const istanti=[.08,.24,.42,.55,.72,.83,1.05,1.60,1.9];
       for (const { fase, inizio, durata } of sceneBordo) {
-        const pose = istanti[fase];
-        for (let i=0;i<24;i++) misura(fase,0,inizio);
+        const pose=istanti;
+        // I compagni partono sfalsati. Seguiamo anche chi ha iniziato prima
+        // dello stacco TV, fino alla prima bracciata completamente in superficie.
+        let primoFrame;
+        for(let frame=-180;frame<=180;frame++){
+          posizionaPregara(atleta,fase,frame/(60*durata),inizio);
+          if(atleta.tempoTuffo>0){primoFrame=frame-1;break;}
+        }
+        if(primoFrame===undefined)throw Error('Manca lo stacco del '+fase);
+        for (let i=0;i<12;i++) animaFigurante(atleta,inizio,1/60);
+
         const righe = fasi[fase] = [];
         let foto=0;
-        for (let frame=0;frame<=60*durata;frame++) {
+        for (let frame=primoFrame;frame<=primoFrame+6*60;frame++) {
           const t=inizio+frame/60, r=misura(fase,frame/(60*durata),t);
           righe.push(r);
+          if(r.bracciata===1)break;
           if (!conFoto || foto>=pose.length || r.locale<pose[foto]) continue;
           const {camera, renderer, scene, animateWater}=scena;
           camera.fov=35;
@@ -147,87 +184,45 @@ try {
       writeFileSync(join(cartella,'pose.json'),JSON.stringify(fasi));
     }
     const bordo=SEMILARGHEZZA_VASCA, coperta=CIMASA[3][1];
-    const {tuffo,uscita}=fasi;
     const tra=(righe,inizio,fine)=>righe.filter(r=>r.locale>=inizio&&r.locale<=fine);
     const distanza=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
     const escursione=(righe,punto)=>Math.max(...righe.flatMap(r=>righe.map(s=>distanza(r[punto],s[punto]))));
-    const ingresso=punto=>tuffo.findIndex(r=>r.locale>.35 && r[punto][1]<0);
-    const carico=tra(tuffo,.06,.30), spinta=tra(uscita,.29,.78);
-    // L'atleta ruota prima di lasciare la sponda. L'ordine di ingresso da
-    // solo passava anche con il vecchio volo di quasi sette decimi.
-    const alluceLibero = tuffo.findIndex(r=>['D','S'].every(s=>r['distaccoPiede'+s]>.015));
-    const primoContatto = Math.min(ingresso('palmoD'),ingresso('palmoS'));
-    assert.ok(alluceLibero>0 && primoContatto>alluceLibero);
-    const stacco=tuffo[alluceLibero], voloSecondi=(primoContatto-alluceLibero)/60;
-    assert.ok(stacco.torace[1]<stacco.bacino[1]-.08 && stacco.testa[1]<stacco.torace[1],
-      'Il busto dirige le braccia verso la superficie mentre termina la spinta');
-    assert.ok(voloSecondi>=.08 && voloSecondi<=.31,'Volo dalla cimasa: '+voloSecondi.toFixed(3)+' s');
-    const ultimaPunta=Math.max(ingresso('puntaD'),ingresso('puntaS'));
-    assert.ok((ultimaPunta-primoContatto)/60>.25,'Anche e piedi seguono le braccia nell’acqua');
-    function altezzaSulCiglio(a,b) {
-      if ((a[2]-bordo)*(b[2]-bordo)>0 || a[2]===b[2]) return Infinity;
-      const quota=(bordo-a[2])/(b[2]-a[2]);
-      return a[1]+quota*(b[1]-a[1]);
-    }
-    for (const s of ['D','S']) {
-      assert.ok(carico.every(r=>Math.abs(r['distaccoPiede'+s])<.014),'La suola '+s+' deve essere caricata sulla cimasa prima dello stacco');
-      assert.ok(escursione(carico,'punta'+s)<.015, 'Punta '+s+' scivola durante il carico');
-      assert.ok(carico.every(r=>Math.abs(r['punta'+s][1]-coperta)<.065 && r['punta'+s][2]>=bordo), 'Punta '+s+' fuori appoggio');
-      assert.ok(tuffo.every(r=>r['punta'+s][2]<bordo || r['punta'+s][1]>=coperta),
-        'La punta '+s+' attraversa la coperta durante lo stacco');
-      assert.ok(escursione(spinta,'superficie'+s)<.015, 'Palmo '+s+' scivola sulla coperta');
-      assert.ok(spinta.every(r=>Math.abs(r['superficie'+s][1]-coperta)<.03 && r['superficie'+s][2]>=bordo), 'Mano '+s+' fuori appoggio');
-      const angoloGomito=r=>{
-        const e=r['gomito'+s],a=r['spalla'+s].map((x,i)=>x-e[i]),b=r['palmo'+s].map((x,i)=>x-e[i]);
-        return Math.acos(Math.max(-1,Math.min(1,a.reduce((n,x,i)=>n+x*b[i],0)/(Math.hypot(...a)*Math.hypot(...b)))));
-      };
-      const flesso=Math.min(...tra(uscita,.30,.62).map(angoloGomito)),esteso=Math.max(...tra(uscita,.74,.85).map(angoloGomito));
-      assert.ok(esteso-flesso>.44, 'Il gomito '+s+' deve estendersi mentre il peso passa sul primo piede');
-      const mano=ingresso('palmo'+s),testa=ingresso('testa'),torace=ingresso('torace'),piede=ingresso('punta'+s);
-      assert.ok(mano>=0 && mano<testa && testa<torace && torace<piede, 'Ordine d’ingresso in acqua, lato '+s);
-      const distensione=tra(tuffo,.58,.82),ginocchio='ginocchio'+s;
-      assert.ok(distensione.slice(1).every((r,i)=>distanza(r[ginocchio],distensione[i][ginocchio])<.12),
-        'Il ginocchio '+s+' cambia lato durante la transizione dall’appoggio alla gamba distesa');
-      const raccordo=tra(tuffo,.80,1),palmo='palmo'+s;
-      assert.ok(raccordo.slice(1).every((r,i)=>distanza(r[palmo],raccordo[i][palmo])<.12),
-        'Il palmo '+s+' scatta nel raccordo tra il tuffo e la prima bracciata');
-      for (const nome of ['ginocchio','piede']) {
-        const i=uscita.findIndex(r=>r[nome+s][2]>=bordo);
-        assert.ok(i>0 && uscita[i][nome+s][1]>=coperta+.04,'In risalita '+nome+' '+s+' attraversa il bordo sotto il piano');
+    const angolo=(a,e,b)=>{
+      const u=a.map((x,i)=>x-e[i]), v=b.map((x,i)=>x-e[i]);
+      return Math.acos(Math.max(-1,Math.min(1,u.reduce((n,x,i)=>n+x*v[i],0)/(Math.hypot(...u)*Math.hypot(...v)))));
+    };
+    for(const [fase,righe] of Object.entries(fasi)){
+      const iniziale=righe[0];
+      piediAvanti.add(iniziale.puntaD[2]<iniziale.puntaS[2]?'D':'S');
+      const carico=tra(righe,.06,.30),ingresso=punto=>righe.findIndex(r=>r.locale>.35 && r[punto][1]<0);
+      const stacco=righe.findIndex(r=>['D','S'].every(s=>r['distaccoPiede'+s]>.015));
+      const mani=Math.min(ingresso('palmoD'),ingresso('palmoS')),volo=(mani-stacco)/60;
+      const margine=Math.min(...righe.map(r=>r.margineLaterale)), sotto=Math.min(...righe.map(r=>r.sottoCalotta));
+      assert.ok(stacco>0 && volo>=.08 && volo<=.31,'Durata del volo dopo la spinta '+volo);
+      assert.ok(margine>.11,'Pelle del GLB troppo vicina ai rulli della corsia laterale: '+margine);
+      assert.ok(righe.some(r=>r.calottaSullaFune) && sotto>.18,'La calotta deve passare sotto la vera fune: '+sotto);
+      assert.ok(righe.every(r=>r.margineFondo>.25),'La pelle tocca la corsia di fondo');
+      assert.ok(righe.at(-1).bracciata===1 && righe.at(-1).testa[1]>-.18,'La bracciata deve riprendere oltre la corsia');
+      assert.ok(righe.every(r=>r.margineCiglio>-.003),'La pelle attraversa la cimasa');
+      for(const lato of ['D','S']){
+        const punta='punta'+lato;
+        assert.ok(carico.every(r=>Math.abs(r['distaccoPiede'+lato])<.014),'La suola perde il contatto');
+        assert.ok(escursione(carico,punta)<.015 && carico.every(r=>r[punta][2]>=bordo && Math.abs(r[punta][1]-coperta)<.065),
+          'La punta scivola prima della spinta');
+        const mano=ingresso('palmo'+lato),testa=ingresso('testa'),torace=ingresso('torace'),piede=ingresso(punta);
+        assert.ok(mano>=0 && mano<testa && testa<torace && torace<piede && (piede-mano)/60>.25,'Sequenza di ingresso');
+        const gomito=r=>angolo(r['spalla'+lato],r['gomito'+lato],r['palmo'+lato]);
+        const carica=Math.min(...tra(righe,.30,.48).map(gomito)),estende=Math.max(...tra(righe,.58,.82).map(gomito));
+        assert.ok(estende-carica>.40,'Il gomito segue un pendolo rigido: '+(estende-carica));
       }
-      const tibia=Math.min(...uscita.map(r=>altezzaSulCiglio(r['ginocchio'+s],r['piede'+s])));
-      assert.ok(uscita.filter(r=>r['punta'+s][2]>=bordo).every(r=>r['punta'+s][1]>=coperta), 'La punta '+s+' attraversa la coperta');
-      assert.ok(tibia>=coperta+.03, 'Durante la risalita la tibia '+s+' interseca la banchina a y='+tibia.toFixed(3));
-    }
-    const suPiastrella=distacco=>Math.abs(distacco)<.018;
-    function piedeTraLeMani(r,lato){
-      const punta=r['punta'+lato], mani=[r.superficieD,r.superficieS];
-      const [sinistra,destra]=mani.map(p=>p[0]).sort((a,b)=>a-b);
-      return suPiastrella(r['distaccoPiede'+lato]) && punta[2]>bordo+.10 &&
-        punta[0]>sinistra+.055 && punta[0]<destra-.055 &&
-        mani.every(p=>Math.abs(p[2]-punta[2])<.075);
-    }
-    const inAppoggio=lato=>uscita.findIndex(r=>r.locale>.55 && piedeTraLeMani(r,lato));
-    const davanti=inAppoggio('D')>=0?'D':'S',dietro=davanti==='D'?'S':'D';
-    const primo=inAppoggio(davanti);
-    assert.ok(primo>0,'Il piede deve entrare sul bordo fra i palmi');
-    const treAppoggi=uscita.slice(primo).filter(r=>piedeTraLeMani(r,davanti) &&
-      suPiastrella(r.distaccoManoD) && suPiastrella(r.distaccoManoS));
-    assert.ok(treAppoggi.length>=9,'La spinta delle due mani si sovrappone al carico del primo piede');
-    const secondo=uscita.findIndex((r,i)=>i>primo && r['punta'+dietro][2]>bordo+.40 && suPiastrella(r['distaccoPiede'+dietro]));
-    assert.ok(secondo>primo,'L’altra gamba deve raggiungere la piastrella dopo il trasferimento');
-    assert.ok(uscita.slice(primo).every(r=>['D','S'].some(s=>r['punta'+s][2]>bordo && suPiastrella(r['distaccoPiede'+s]))),
-      'Almeno una pianta sostiene il corpo fino alla posizione eretta');
-    assert.ok(escursione(uscita.slice(primo+2,secondo),'punta'+davanti)<.020, 'Il primo piede scivola prima del cambio di carico');
-    for(const fase of [tuffo,uscita])assert.ok(Math.min(...fase.map(r=>r.margineCiglio))>-.003,'La pelle del GLB penetra la cimasa, lo smusso o la griglia');
-    for (const [fase, righe] of Object.entries(fasi)) {
-      for (const punto of ['testa','bacino','palmoD','palmoS','puntaD','puntaS']) {
+      for(const punto of ['testa','bacino','palmoD','palmoS','ginocchioD','ginocchioS','puntaD','puntaS']){
         const passo=Math.max(...righe.slice(1).map((r,i)=>distanza(r[punto],righe[i][punto])));
-        assert.ok(passo<.19, fase+' '+punto+' si sposta di '+passo.toFixed(3)+' m in un fotogramma a 60 Hz');
+        assert.ok(passo<.15,fase+' '+punto+' si sposta di '+passo.toFixed(3)+' m in un fotogramma a 60 Hz');
       }
+      console.log(nome+' · '+fase+' · '+righe.length+' pose a 60 Hz; volo '+volo.toFixed(2)+' s, distanza minima della pelle dai rulli '+margine.toFixed(2)+' m, calotta sotto la fune di '+sotto.toFixed(2)+' m');
     }
-    console.log(nome+' · Carico, ingresso in acqua, appoggi in risalita e continuità verificati su '+(tuffo.length+uscita.length)+' pose del GLB.');
   }
+  if(!cartella)assert.equal(piediAvanti.size,2,'La prova copre il piede avanzato destro e sinistro');
 } finally {
   await browser.close();
   await server.close();

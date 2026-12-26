@@ -3,7 +3,7 @@ import { aggiornaMani } from './mani.js';
 import { aggiornaViso } from './espressioni.js';
 import { muoviCorpo } from './corpo.js';
 import { applicaIncontro } from './incontro-registrato.js';
-import { animaBordo, distendiPolliciInAppoggio } from './pregara-bordo.js';
+import { animaBordo } from './pregara-bordo.js';
 import { computePose, ik, L1, L2 } from './pose.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 
@@ -56,9 +56,9 @@ export function animaFigurante(p,t,dt){
   }
   R.g.position.set(p.x,p.secco?0:p.quota,p.z);R.g.rotation.set(0,-Math.atan2(p.fz,p.fx),0);
   let J;
-  if(p.tuffo!==null||p.uscita!==null){
+  if(p.tuffo!==null){
     p.phase=t*5.2+p.i*1.83;p.orizPrec=p.oriz;
-    const nuoto=p.tuffo!==null&&p.tuffo>.85?computePose(p,0,t):null;
+    const nuoto=p.primaBracciata>0?computePose(p,0,t):null;
     J=animaBordo(p,dt,nuoto,muoviCorpo,braccio);
   }else if(p.secco){J=posaSulBordo(p,t);muoviCorpo(R,J,J,dt);appoggiaPiedi(R,p.quota);}
   else{
@@ -68,7 +68,15 @@ export function animaFigurante(p,t,dt){
     if(p.gesto==='capitano'||p.gesto==='cerchio'){
       const parla=p.gesto==='capitano', accento=(1+Math.sin(t*3.1))*.5;
       if(parla){braccio(J,1,.29,.12+.23*accento,.13,[.6,-.65,.18]);J.testaGiro=.24*Math.sin(t*1.4);}
-      else{braccio(J,1,.14,.015,.44);braccio(J,-1,.14,.012,.44);}
+      else{
+        const ritmo=t*(1.9+(p.i%3)*.14)+p.i*2.39+p.team.idx;
+        const ampiezza=.036+.060*(p.spintaCerchio||0);
+        for(const lato of [-1,1]){
+          const fase=ritmo+lato*.8;
+          braccio(J,lato,.14+ampiezza*Math.sin(fase),.018+.018*Math.cos(fase),.43+.06*Math.cos(fase));
+        }
+        J.testaGiro=.065*Math.sin(ritmo*.45);
+      }
     }
     if(p.tiene&&!p.act){braccio(J,p.mano==='S'?-1:1,.20,.32,.16,[.20,.95,.15]);}
     if(p.riceve>0){
@@ -84,8 +92,6 @@ export function animaFigurante(p,t,dt){
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
   aggiornaViso(R.corpo.viso,'celebrate',alPubblico,dt);
-  if(p.uscita!==null && p.uscita<.90) J.alzato=true; // dita distese durante l’appoggio dei palmi
   aggiornaMani(R.corpo.mani,p,J,dt);
-  if(p.uscita!==null)distendiPolliciInAppoggio(R.corpo,p.uscita);
   R.g.updateWorldMatrix(true,true);
 }

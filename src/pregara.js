@@ -1,8 +1,9 @@
+import { raccordiPregara } from './pregara-raccordi.js';
 // Il film usa il tempo reale. Il primo countdown resta già schierato e fermo
 // finché il gioco riprende, anche saltando mentre si carica la scena.
 export const FASI_PREGARA = Object.freeze([
   ['tribuna', 6], ['ingresso', 5], ['secco', 5], ['tuffo', 3],
-  ['acqua', 12], ['uscita', 4], ['presentazione', 9], ['cinque', 4],
+  ['acqua', 12], ['presentazione', 9], ['cinque', 4],
   ['rientro', 3], ['cerchio', 7], ['linea', 5],
 ].map(([fase, durata]) => Object.freeze({ fase, durata })));
 export const DURATA_PREGARA = FASI_PREGARA.reduce((totale, fase) => totale + fase.durata, 0);
@@ -30,6 +31,10 @@ function mostraGrafica(stato, istante) {
   const presentazione = istante.fase === 'presentazione';
   const lato = istante.progresso < 0.5 ? 0 : 1;
   const chiave = presentazione ? istante.fase + lato : istante.fase;
+  const durata = FASI_PREGARA[istante.indice].durata;
+  const locale = presentazione ? (istante.progresso * 2 % 1) * durata / 2 : istante.progresso * durata;
+  const fine = (presentazione ? durata / 2 : durata) - locale;
+  box.style.opacity = String(Math.min(1, locale / .24, fine / .20));
   if (stato.grafica === chiave) return;
   stato.grafica = chiave;
   const apertura = istante.fase === 'tribuna';
@@ -54,6 +59,7 @@ function mostraGrafica(stato, istante) {
 export function avviaPregara(dati, alFischio) {
   if (corrente) chiudiPregara();
   const stato = { dati, alFischio, secondi: 0, grafica: null, scena: null, pronto: false };
+  stato.raccordi = raccordiPregara();
   corrente = stato;
   azzeraComandi?.();
   document.body.classList.add('pregara');
@@ -90,8 +96,9 @@ export function aggiornaPregara(dt) {
     document.getElementById('pregaraNotizia').hidden = true;
   }
   voci?.aggiornaVociPregara(istante);
-  stato.scena.disegnaScenaPregara({ ...istante, dt });
+  const superficie = stato.scena.disegnaScenaPregara({ ...istante, dt });
   stato.secondi = Math.min(DURATA_PREGARA, stato.secondi + Math.max(0, dt));
+  stato.raccordi.aggiorna(istante, FASI_PREGARA[istante.indice].durata, momentoPregara(stato.secondi), superficie);
   if (stato.secondi === DURATA_PREGARA) chiudiPregara();
 }
 
@@ -106,6 +113,7 @@ export function chiudiPregara() {
   } finally {
     try { voci?.chiudiVociPregara(); }
     finally {
+      stato.raccordi.chiudi();
       document.getElementById('pregaraTV').hidden = true;
       document.getElementById('pregaraNotizia').hidden = true;
       document.body.classList.remove('pregara');

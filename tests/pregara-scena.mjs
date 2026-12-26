@@ -49,7 +49,7 @@ for(const {fase,durata} of FASI_PREGARA){
       const capitano=gruppo.find(p=>p.capitano);
       for(const p of gruppo.filter(p=>p!==capitano)){
         const dx=capitano.x-p.x,dz=capitano.z-p.z,dist=Math.hypot(dx,dz);
-        assert.ok(dist>=1.64&&dist<2.1);assert.ok((p.fx*dx+p.fz*dz)/dist>.99999);
+        assert.ok(dist>1.25&&dist<3.1);assert.ok((p.fx*dx+p.fz*dz)/dist>.99999);
       }
     }
     if(fase==='linea'&&u===1)for(const p of tutti){
@@ -58,6 +58,31 @@ for(const {fase,durata} of FASI_PREGARA){
     }
   }
   tempo+=durata;
+}
+assert.equal(tempo,59);
+assert.ok(!FASI_PREGARA.some(f=>f.fase==='uscita'));
+for(const squadra of squadre)for(const numero of [7,13]){
+  const gruppo=preparaFiguranti({...squadra,rosa:squadra.rosa.slice(0,numero)});
+  const forma=(fase,u,t)=>gruppo.map(p=>{
+    posizionaPregara(p,fase,u,t);
+    return {x:p.x,z:p.z,fx:p.fx,fz:p.fz};
+  });
+  const a=forma('cerchio',0,47), b=forma('cerchio',1,54);
+  const c=gruppo.findIndex(p=>p.capitano);
+  const compagni=b.filter((_,i)=>i!==c);
+  const raggi=compagni.map(p=>Math.hypot(p.x-b[c].x,p.z-b[c].z));
+  const angoli=compagni.map(p=>Math.atan2(p.z-b[c].z,p.x-b[c].x)).sort((x,y)=>x-y);
+  const intervalli=angoli.map((v,i)=>(angoli[(i+1)%angoli.length]-v+Math.PI*2)%(Math.PI*2));
+  assert.ok(Math.max(...raggi)-Math.min(...raggi)>.20 && Math.max(...intervalli)-Math.min(...intervalli)>.05);
+  const spostamenti=b.map((p,i)=>Math.hypot(p.x-a[i].x,p.z-a[i].z));
+  assert.ok(spostamenti.some(v=>v>.45)&&spostamenti.filter(v=>v<.10).length>=4);
+  for(const [i,p] of b.entries())for(const vicino of b.slice(i+1))assert.ok(Math.hypot(p.x-vicino.x,p.z-vicino.z)>.53);
+  // La nuotata aggiorna phase sul modello a ogni render. L'assetto del gruppo
+  // deve dipendere dal posto del giocatore anche dopo un fotogramma disegnato.
+  gruppo.forEach((p,i)=>{p.phase=48*7+i;});
+  assert.deepEqual(forma('cerchio',1,54),b);
+  const linea=forma('linea',0,54);
+  for(const [i,p] of b.entries())assert.ok(Math.hypot(p.x-linea[i].x,p.z-linea[i].z,p.fx-linea[i].fx,p.fz-linea[i].fz)<.00001);
 }
 assert.ok(palloni>180&&aBraccia>250);
 assert.equal(JSON.stringify(squadre),originali,'La coreografia deve lasciare intatti gli oggetti dei convocati');
@@ -71,7 +96,7 @@ const sceneSaluto=[
   {tipo:'alto', atleti:['20_11','21_11'], indice:3, origine:[-3,13.8], durata:1.925, attoreCasa:1},
   {tipo:'basso', atleti:['20_12','21_12'], indice:5, origine:[3,13.8], durata:245/120, attoreCasa:0},
 ];
-const inizio=44, durata=4, taglio=sceneSaluto[0].durata;
+const inizio=FASI_PREGARA.slice(0,FASI_PREGARA.findIndex(f=>f.fase==='cinque')).reduce((t,f)=>t+f.durata,0), durata=4, taglio=sceneSaluto[0].durata;
 const cammini=new Set([campionaCammino(0,0).tipo,campionaCammino(1,0).tipo]);
 const presso=(a,b,tol=1e-7)=>Math.abs(a-b)<tol;
 assert.equal(momentoPregara(inizio-1/120).fase,'presentazione');
@@ -150,7 +175,7 @@ for(const p of tutti){
 }
 const rapporto=process.argv.find(arg=>arg.startsWith('--rapporto='))?.slice(11);
 if(rapporto)writeFileSync(rapporto,JSON.stringify({
-  metodo:'Coreografia della scena campionata a 60 Hz da 44 a 48 s, più istanti esatti ai due lati del taglio. Le distanze riguardano i bersagli delle mani nella cattura adattata alla scena. Per la prova delle superfici dei palmi sul modello renderizzato si vedano le verifiche articolari.',
+  metodo:'Coreografia della scena campionata a 60 Hz da 40 a 44 s, più istanti esatti ai due lati del taglio. Le distanze riguardano i bersagli delle mani nella cattura adattata alla scena. Per la prova delle superfici dei palmi sul modello renderizzato si vedano le verifiche articolari.',
   scena:'cinque',inizioSecondi:inizio,durataSecondi:durata,frequenzaHz:60,campioniDiScena:durata*60+1,passaggioDiCameraSecondi:inizio+taglio,
   massimoPassoOrizzontaleCmPerFotogramma:+(100*massimoPasso).toFixed(2),camminate:[...cammini],formatiRose:[[13,13],[7,13]],incontri:prove
 },null,2)+'\n');

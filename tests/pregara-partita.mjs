@@ -52,6 +52,21 @@ try {
   const prima=await partita(), misure=[];
   let inizio=0;
   for (const [indice, fase] of FASI_PREGARA.entries()) {
+    if(indice>0 && fase.fase!=='linea'){
+      const transizione=await page.evaluate(inizio=>{
+        const H=window.__pallanuoto;
+        while(H.pregara.stato().secondi<inizio-.14)window.avanzaImmaginiPregara(1);
+        // Il fotogramma uscente viene dal vero WebGL come nella partita.
+        while(H.pregara.stato().secondi<inizio+.14)window.avanzaImmaginiPregara(1,true);
+        const foto=document.getElementById('pregaraRaccordo'), velo=document.getElementById('pregaraVelatura');
+        const attivo=foto.hidden?velo:foto;
+        const pixel=foto.hidden?null:foto.getContext('2d').getImageData(foto.width>>1,foto.height>>1,1,1).data;
+        return {id:attivo.id,visibile:!attivo.hidden,opacita:+attivo.style.opacity,pixel:pixel?Array.from(pixel):null};
+      },inizio);
+      assert.equal(transizione.id,fase.fase==='presentazione'?'pregaraVelatura':'pregaraRaccordo');
+      assert.ok(transizione.visibile && transizione.opacita>0 && transizione.opacita<1);
+      if(transizione.pixel)assert.ok(transizione.pixel[3]>0 && transizione.pixel.slice(0,3).some(c=>c>0));
+    }
     const target=inizio+fase.durata*.5;
     const dato=await page.evaluate(target=>{
       const H=window.__pallanuoto;
@@ -79,6 +94,7 @@ try {
     if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);
     if(['tuffo','rientro','acqua','cerchio','linea'].includes(fase.fase))assert.equal(dato.accappatoi,0);
+    assert.ok(await page.locator('#pregaraRaccordo').isHidden() && await page.locator('#pregaraVelatura').isHidden());
     misure.push(dato);
     if(foto) {
       const scatto=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:85,fromSurface:true});
@@ -101,5 +117,5 @@ try {
   assert.deepEqual(errors,[]);
   assert.deepEqual(audio,[],'Con telecronaca spenta la presentazione non scarica voci');
   if(foto)writeFileSync(join(foto,'misure.json'),JSON.stringify(misure,null,2)+'\n');
-  console.log('PASS prepartita: undici fasi, rose, cronometri, salto e avvio diretto.',JSON.stringify(misure));
+  console.log('PASS prepartita: dieci fasi, rose, cronometri, salto e avvio diretto.',JSON.stringify(misure));
 } finally { await browser.close(); await server.httpServer.close(); }
