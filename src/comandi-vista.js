@@ -51,7 +51,7 @@ const MOMENTI={
     ['emergenza',{ touch:'Compare quando il centroboa avversario ti passa davanti: la squadra torna a chiuderlo.', tastiera:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.', pad:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.' }]
   ],
   rigori:[
-    ['tiri',{ touch:'Trascina il pallone dall’acqua al punto della porta dove vuoi tirare.', tastiera:'Tieni premuto Spazio e lascialo su PRONTO con la freccia verso l’angolo.', pad:'Tira indietro la levetta destra e su PRONTO spingila verso l’angolo.' }],
+    ['tiri',{ touch:'Trascina il pallone dall’acqua verso l’angolo che vuoi colpire.', tastiera:'Tieni premuto Spazio e lascialo su PRONTO con la freccia verso l’angolo.', pad:'Tira indietro la levetta destra e su PRONTO spingila verso l’angolo.' }],
     ['tiri',{ touch:'Più rapido il gesto, più forte il tiro. Fermarsi a metà è controfallo.', tastiera:'Con la freccia in su il tiro è alto.', pad:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.' }],
     ['porta','Guarda il braccio di chi tira: con la mano bassa il tiro è alto.'],
     ['porta',{ touch:'Scorri piano sulla linea. Scatta verso l’angolo per tuffarti, tocca per il centro.', tastiera:'Scivola con le frecce. Premi Spazio con la direzione del tuffo.', pad:'Muoviti con la sinistra, spingi la destra verso l’angolo per tuffarti.' }]

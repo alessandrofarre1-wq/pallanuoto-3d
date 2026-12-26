@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import { creaDintorniDa, dipingiCielo, hashDintorni as rumore, parte, pennello, tela, TIPI_DINTORNI } from './dintorni.js';
 import { atlanteVicino, costruttore, finestre, folla, intonaco, lamiera, pavimento, piastrelle, quad, scatola } from './impianti-sale.js';
+// Promontorio: «Sella del Diavolo.jpg» di Redef87, Wikimedia Commons, CC BY-SA 4.0.
+// Ritaglio, scontorno e colori adattati con la stessa licenza. Vedi public/licenze/poetto.txt.
+import fotoPoetto from './paesaggi/poetto.webp?inline';
 import { nomeImpianto } from '../dati/impianti.js';
 
 const CELLE={ pietra:[0,0], ceramica:[1,0], metallo:[2,0], legno:[3,0] };
@@ -195,18 +198,65 @@ function sella(c,extra){
     lastraMare(extra,-R,R,s*z,s*R,-.035);
     lastraMare(extra,s*x,s*R,-z,z,-.035);
   }
-  // Pontili tecnici per arbitro, panchine e gradinate temporanee. Le testate restano aperte al mare.
+  // Un pontile sottile per arbitro e tavolo. I piccoli spalti laterali poggiano sui cassoni.
+  solido(c,0,.08,-z-2.0,45,.44,3.8,0xb7a586,'legno');
+  solido(c,0,.08,z+2,45,.44,3.8,0xb7a586,'legno');
   for(const s of [-1,1]){
-    solido(c,0,.09,s*(z+5.8),46,.41,11,0xac9575,'legno');
-    solido(c,s*20,.10,0,6.3,.4,25.3,0xa48f70,'legno');
-    for(let i=-16;i<=16;i+=4) solido(c,i,-.15,s*(z+11.1),2.7,.45,.7,0x3c5965);
+    solido(c,s*19.4,.08,0,6.8,.44,26.8,0xb7a586,'legno');
+    for(let i=-16;i<=16;i+=4) solido(c,i,-.15,s*(z+3.83),2.75,.46,.74,0x3c5965);
   }
-  // I galleggianti sostengono anche la fila posteriore della tribuna.
-  solido(c,0,.04,-23.9,45.4,.65,4.5,0xa08c71,'legno');
-  for(let i=-21;i<=21;i+=3.5) solido(c,i,-.14,-26,2.92,.68,.72,0x365466);
-  for(const [x,z] of [[-24,-36],[30,-29]]) barca(c,x,z,1.30);
-  parete(c,-89,-92,96,-92,-.55,35,SFONDO);
+  for(const [x,z] of [[-32,-37],[39,-27]]) barca(c,x,z,1.30);
+  rivaPoetto(c,extra);
+  // Un unico nastro curvo con UV continui. La costa digrada al mare su
+  // entrambe le estremità, anche inquadrando la baia da dietro la porta.
+  const settori=20;
+  for(let i=0;i<settori;i++){
+    const a=(-52+i*172/settori)*Math.PI/180, b=(-52+(i+1)*172/settori)*Math.PI/180;
+    parete(c,120*Math.sin(a),-120*Math.cos(a),120*Math.sin(b),-120*Math.cos(b),-.36,44,
+      [SFONDO[0]+SFONDO[2]*i/settori,SFONDO[1],SFONDO[2]/settori,SFONDO[3]]);
+  }
   return 0;
+}
+function rivaPoetto(c,extra){
+  // La battigia curva verso il primo piano sulla destra. Ovest resta acqua fino all’orizzonte.
+  const riva=[[-25,-114],[-12,-110],[2,-107],[16,-104],[32,-98],[46,-90],
+    [60,-79],[68,-66],[75,-51],[81,-35],[91,-16],[104,7],[119,25]];
+  const chiaro=new THREE.Color(0x56c2bb), profondo=new THREE.Color(0x24779c);
+  for(let i=1;i<riva.length;i++){
+    const [xa,za]=riva[i-1],[xb,zb]=riva[i], d=Math.hypot(xb-xa,zb-za);
+    const dx=-(zb-za)/d, dz=(xb-xa)/d;
+    // Tre larghezze convergono al piede del capo e crescono verso la spiaggia a destra.
+    const punto=(j,x,z,m,y)=>[x+dx*m*Math.min(1,j/6),y,z+dz*m*Math.min(1,j/6)];
+    const a=[xa,-.08,za],b=[xb,-.08,zb],as=punto(i-1,xa,za,-1.7,.1),bs=punto(i,xb,zb,-1.7,.1);
+    pannello(c,a,b,bs,as,0xc0ad8e);
+    pannello(c,as,bs,[xb+2,1.0,-117],[xa+2,1.0,-117],0xe9dcc4);
+    const fondale=quad(a,b,punto(i,xb,zb,11,-.023),punto(i-1,xa,za,11,-.023));
+    const pos=fondale.attributes.position, colori=[];
+    for(let k=0;k<pos.count;k++){
+      const distanza=(pos.getX(k)-xa)*dx+(pos.getZ(k)-za)*dz;
+      const col=chiaro.clone().lerp(profondo,Math.min(1,Math.max(0,distanza/(11*Math.min(1,i/6)))));
+      colori.push(col.r,col.g,col.b);
+    }
+    fondale.setAttribute('color',new THREE.Float32BufferAttribute(colori,3)); extra.push(parte(fondale,TIPI_DINTORNI.mare));
+  }
+  // Ombra dei pini e chioschi bassi arretrati. Alcuni alberi delle barche sono visibili sul fondo.
+  for(const [x,z] of [[8,-111],[32,-106],[37,-104],[46,-102],[50,-104],[62,-94],[68,-92],[78,-79],[81,-81],[90,-60],[94,-59]]){
+    const altezza=1.55+rumore(x)*1.8;
+    trave(c,[x,.4,z],[x+.26,altezza,z-.17],.14,.11,0x897965,'legno');
+    if(x===37||x===78){
+      for(let i=0;i<5;i++){
+        const a=i*2*Math.PI/5;
+        trave(c,[x+.26,altezza,z-.17],[x+Math.cos(a)*1.02,altezza-.37,z+Math.sin(a)*1.02],.10,.15,0x748156);
+      }
+    }else{
+      const chioma=new THREE.IcosahedronGeometry(1,0);chioma.scale(1.05+rumore(x)*.32,.68+rumore(x+12)*.4,1);
+      chioma.rotateY(x);chioma.translate(x+.16,altezza,z);c.muro(chioma,'pietra',0x727d5d);
+    }
+  }
+  for(const [x,z] of [[48,-96],[74,-84]]){
+    solido(c,x,1.2,z,4.7,1.9,2.1,0xe3e1cf);solido(c,x,2.23,z,5.4,.16,2.8,0xf3edda);
+  }
+  for(const [x,z] of [[-13,-104],[-10,-102],[3,-102]]) trave(c,[x,0,z],[x+.07,3.6,z],.085,.10,0x9ca5a0);
 }
 function suSiccu(c,extra){
   pavimento(c,c.PX,c.PZ,[33,-28,28],'pietra',0xd2c7af,2);
@@ -304,43 +354,7 @@ function alberi(x,profilo,pini){
 function paesaggio(x,id){
   const [rx,ry,w,h]=SFONDO;
   x.save(); x.beginPath();x.rect(rx,ry,w,h);x.clip();x.translate(rx,ry);
-  if(id==='sella'){
-    // Il punto di vista dal mare separa il torrione calcareo, la sella e la
-    // sommità tabulare. La vegetazione copre le pendici meno ripide.
-    const costa=[[0,253],[180,242],[280,222],[430,203],[540,166],[660,129],[790,113],[905,92],[930,47],
-      [956,37],[969,42],[976,61],[983,88],[1012,103],[1093,116],[1140,108],[1210,75],[1275,62],[1350,61],
-      [1410,53],[1448,65],[1476,97],[1520,118],[1534,157],[1584,167],[1616,202],[1704,215],[1800,247],[2048,253]];
-    const cresta=[];
-    for(let i=1;i<costa.length;i++){
-      const [x0,y0]=costa[i-1],[x1,y1]=costa[i], n=Math.max(2,Math.ceil(Math.abs(x1-x0)/5));
-      for(let j=0;j<n;j++){const t=j/n;cresta.push([x0+t*(x1-x0),y0+t*(y1-y0)+2.5*rumore(i*971+j)]);}
-    }
-    cresta.push(costa[costa.length-1]);
-    tracciato(x,[...cresta,[w,h],[0,h]],'#adb1a0');
-    // La roccia esposta è più chiara vicino agli strapiombi, poi passa alla macchia.
-    const foto=x.createImageData(w,h);
-    let indice=0;
-    for(let u=0;u<w;u++){
-      while(indice<cresta.length-2&&cresta[indice+1][0]<u) indice++;
-      const [xa,ya]=cresta[indice],[xb,yb]=cresta[indice+1];
-      const y0=ya+(yb-ya)*(u-xa)/(xb-xa||1);
-      const parete=Math.max(0,1-Math.abs(u-954)/72,1-Math.abs(u-1398)/160);
-      for(let v=Math.ceil(y0);v<h;v++){
-        const profondita=(v-y0)/(h-y0), ghiaia=rumore(u*809+v);
-        const bosco=Math.sin(u*.030+v*.083)*.14+Math.cos(u*.081-v*.097)*.09+Math.sin(u*.014-v*.14)*.09;
-        const macchia=Math.max(0,Math.min(1,(profondita+bosco+ghiaia*.18-(.21+parete*.60))/.23));
-        const piega=Math.sin(u*.041+v*.019)*.4+Math.cos(u*.087+v*.031)*.2+Math.sin(u*.011-v*.059)*.2+ghiaia*.22;
-        const j=(v*w+u)*4;
-        const roccia=17*piega+(parete-.3)*15;
-        foto.data[j]=(180+roccia)*(1-macchia)+(101+18*piega)*macchia;
-        foto.data[j+1]=(178+roccia)*(1-macchia)+(118+18*piega)*macchia;
-        foto.data[j+2]=(158+roccia)*(1-macchia)+(94+16*piega)*macchia;
-        foto.data[j+3]=255;
-      }
-    }
-    // putImageData ignora le trasformazioni correnti del canvas.
-    x.putImageData(foto,rx,ry);
-  }else{
+  {
     const citta=id==='su-siccu', liguria=id==='sciorba';
     const profilo=a=>citta?147-40*Math.cos((a-430)/380)-22*Math.sin(a/217):
       liguria?113+28*Math.sin(a/183)+44*Math.sin(a/319)-12*Math.cos(a/73):179-25*Math.sin(a/372)+12*Math.cos(a/211);
@@ -375,18 +389,36 @@ function dipingiAtlante(id){
   if(id==='foro-italico') fregio(x);
   if(id==='bianchi') oblo(x);
   if(id==='monumentale') finestre(x,FACCIATA,11,{telaio:'#c9ae85',vetro:'#698785',cielo:'#b7c8ba',arco:true,montanti:1});
-  if(['stadio-roma','monumentale','sciorba','sella','su-siccu'].includes(id)) paesaggio(x,id);
+  if(['stadio-roma','monumentale','sciorba','su-siccu'].includes(id)) paesaggio(x,id);
   return c;
+}
+// Il WebP è incluso nel bundle. La decodifica avviene una sola volta, anche senza rete.
+let immaginePoetto;
+function caricaPoetto(mappa){
+  if(!immaginePoetto){
+    const img=new Image(); img.src=fotoPoetto;
+    immaginePoetto=img.decode().then(()=>img,()=>null);
+  }
+  let valida=true;
+  const rimuovi=()=>{valida=false;};
+  mappa.addEventListener('dispose',rimuovi);
+  return immaginePoetto.then(img=>{
+    mappa.removeEventListener('dispose',rimuovi);
+    if(!img||!valida)return;
+    const x=pennello(mappa.image); x.drawImage(img,...SFONDO); mappa.needsUpdate=true;
+  });
 }
 export function creaPiscinaItaliana(scene,id,PX,PZ,tempo){
   const c={...costruttore(CELLE),PX,PZ}, extra=[];
   const tetto=COSTRUISCI_PISCINA[id](c,extra);
   c.cielo();
-  return creaDintorniDa(scene,PX,PZ,tempo,{
-    parti:[...c.parti(),...extra],lontano:dipingiAtlante(id),tetto,
+  const impianto=creaDintorniDa(scene,PX,PZ,tempo,{
+    parti:[...c.parti(),...extra],lontano:dipingiAtlante(id),tetto,mareAperto:id==='sella',
     vicino:atlanteVicino(CELLE,{
       pietra:intonaco('#edebe6',13),ceramica:piastrelle('#efece4','#c0bbb2',32,25),
       metallo:lamiera('#eff0ee','#d7ddda'),legno:lamiera('#efe4cf','#d5c6ac'),
     }),nome:'Impianto — '+nomeImpianto(id),
   });
+  if(id==='sella') impianto.userData.panoramaPronto=caricaPoetto(impianto.material.map);
+  return impianto;
 }

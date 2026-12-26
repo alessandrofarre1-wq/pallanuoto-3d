@@ -481,9 +481,9 @@ body.touch #fps b{font-size:12px}
 /* in orizzontale (schermo basso) le sezioni stanno in colonna a sinistra delle bandiere: stessa altezza di prima, Continua resta nello schermo */
 @media (orientation:landscape) and (max-height:520px){
   .duello,.scelta-sq{max-width:760px}
-  .scelta-sq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;margin-top:8px}
-  .scelta-sq .sezioni-sq{flex-direction:column}
-  .scelta-sq .sezioni-sq button{min-height:0;font-size:var(--t-nota)!important;padding:0 12px;text-align:left}
+  .scelta-sq{display:grid;grid-template-columns:clamp(146px,23vw,192px) minmax(0,1fr);gap:6px;margin-top:8px}
+  .scelta-sq .sezioni-sq{display:grid;grid-template-columns:1fr 1fr}
+  .scelta-sq .sezioni-sq button{min-height:44px;font-size:var(--t-nota)!important;padding:2px 4px;line-height:1.15;white-space:normal}
   .scelta-sq .elenco-sq{margin:0}
 }
 /* v1.52: l'elenco scorre di lato ma lascia scorrere anche la pagina in verticale (prima pan-x soltanto: dal dito sulle bandiere la
@@ -548,6 +548,7 @@ body.touch #fps b{font-size:12px}
 .info ul{list-style:none;border-radius:6px;background:rgba(15,36,49,.9);border:1px solid var(--m-linea);overflow:hidden;margin-bottom:14px}
 .info li{padding:10px 14px;font-size:var(--t-testo);line-height:1.4;color:rgba(235,245,255,.88)}
 .info li+li{border-top:1px solid rgba(150,205,255,.15)}
+.info .credito-foto{display:inline-flex;align-items:center;min-height:44px;color:var(--m-ciano);font-size:var(--t-testo)}
 .info li b{color:#fff}
 /* Installazione nelle Informazioni; nessun controllo aggiuntivo sul campo. */
 .pwa-installazione{padding:14px;border:1px solid var(--m-linea);border-radius:6px;background:rgba(15,36,49,.9);margin-bottom:18px}

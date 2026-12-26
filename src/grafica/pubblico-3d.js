@@ -194,6 +194,7 @@ export function creaPubblico3D(scene,manifest,caricati){
     for(const a of assets){for(const b of a.batches){b.posti.length=0;b.mesh.count=0;}for(const c of a.pool){c.usato=false;c.obj.visible=false;}}
     const visibili=[];
     for(const p of posti){
+      if(scene.userData.campoInMare&&p.ry===0)continue; // a Poetto il lato lungo è aperto sul mare
       const a=assets[p.tipo],c=a.dati.clips[clipDi(p,comuni.uEvento.value,comuni.uSquadra.value,a,comuni.uTurno.value)];
       if(c.bounds){
         box.min.fromArray(c.bounds.min);box.max.fromArray(c.bounds.max);

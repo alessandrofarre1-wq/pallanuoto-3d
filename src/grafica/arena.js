@@ -450,6 +450,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     pezzo(lato,'cemento',x,0,fronte);
   }
   pezzo(new THREE.PlaneGeometry(larghezza,file*salita),'cemento',0,0.3+file*salita/2,fronte-file*passo);
+  const fineTribunaNord=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Cartelloni in una struttura con copertina, piedini e retro; nessun testo
   // sospeso nell'aria. I pannelli di testata stanno fuori dalla vasca.
   pezzo(new THREE.PlaneGeometry(32,0.96),'cartelloni',0,0.91,-PZ-2.8);
@@ -604,7 +605,8 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       senzaPensilina=new THREE.Uint16BufferAttribute(indici,1);
     }
     g.setIndex(coperturaPropria?senzaPensilina:null);
-    g.setDrawRange(inMare?verticiBordo:0,Infinity);
+    // In mare si conservano soltanto le tribune basse di testata sui pontili.
+    g.setDrawRange(inMare?fineTribunaNord-(finePensilina-inizioPensilina):0,Infinity);
   };
   arena.userData.tingiSedute=tinte=>{
     const colori=tinte.map(c=>new THREE.Color(c)), attributo=arena.geometry.attributes.color, a=attributo.array;

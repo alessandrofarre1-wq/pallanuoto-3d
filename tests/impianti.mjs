@@ -6,7 +6,7 @@
 // La partita usa un seme fisso (--seme=N per provarne altri): con Math.random la regia inquadrava ogni volta un'azione diversa e
 // la quota d'acqua cambiava da un giro all'altro (35% una volta su GitHub). Se la vasca non è in vista la foto va in
 // tests/screenshot/impianti/, nell'artefatto della CI.
-// Uso: node tests/impianti.mjs [--no-build] [--foto=<cartella>] [--seme=N]
+// Uso: node tests/impianti.mjs [--no-build] [--foto=<cartella>] [--seme=N] [--impianto=id] [--dist=<cartella>]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -19,7 +19,9 @@ const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-u
 const out=process.argv.find(a=>a.startsWith('--foto='))?.slice(7), seme=+(process.argv.find(a=>a.startsWith('--seme='))?.slice(7)||1);
 const cartellaErrori='tests/screenshot/impianti';
 if(out)fs.mkdirSync(out,{recursive:true});
-const ID=IMPIANTI.map(i=>i.id), VISTE=['tv','arena','porta','regia'];
+const ID=IMPIANTI.map(i=>i.id), singolo=process.argv.find(a=>a.startsWith('--impianto='))?.slice(11);
+if(singolo) assert.ok(ID.includes(singolo),'impianto da verificare presente nel catalogo');
+const selezionati=singolo?[singolo]:ID, VISTE=['tv','arena','porta','regia'];
 try{
   const context=await browser.newContext({viewport:{width:667,height:375},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   await context.addInitScript(seme=>{
@@ -54,8 +56,9 @@ try{
       return { calls:r.calls, triangoli:r.triangles, acqua:n/(84*39) };
     };
   },seme);
-  const page=await context.newPage(),errori=[];
-  page.on('pageerror',e=>{errori.push(e.message);console.error(e.stack);});
+  let page=await context.newPage();
+  const errori=[], registraErrore=e=>{errori.push(e.message);console.error(e.stack);};
+  page.on('pageerror',registraErrore);
   const foto=async(nome,cartella=out)=>{ if(!cartella) return; fs.mkdirSync(cartella,{recursive:true}); const d=await page.evaluate(()=>{const H=window.__pallanuoto;H.__ridisegna();return H.renderer.domElement.toDataURL('image/png');}); fs.writeFileSync(`${cartella}/${nome}.png`,Buffer.from(d.split(',')[1],'base64')); };
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
@@ -85,13 +88,15 @@ try{
       'foro-italico':[[9,4.7,9],[-24,4.7,-1]], 'stadio-roma':[[14,7.8,11],[-16,4.5,-18]],
       bianchi:[[12,4.8,9],[-21,4.7,-20]], monumentale:[[-13,4.9,9],[8,5.2,-17]],
       scandone:[[-12,4.4,8],[9,4.6,-21]], sciorba:[[10,3.8,8],[-8,4.6,-20]],
-      sella:[[-12,5.5,6],[24,4.0,-29]], 'su-siccu':[[13,4.3,9],[-24,3.8,-9]],
+      sella:[[-5.5,4.2,5],[6,3.4,-38]], 'su-siccu':[[13,4.3,9],[-24,3.8,-9]],
     };
     for(const [id,vista] of Object.entries(inquadrature)){
+      if(!selezionati.includes(id)) continue;
       await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
-      const d=await page.evaluate(([posizione,mira])=>{
+      const d=await page.evaluate(async([posizione,mira])=>{
         const H=window.__pallanuoto, camera=H.camera.clone();
         let scena=H.ball3d; while(scena.parent) scena=scena.parent;
+        await scena.children.find(o=>o.userData.panoramaPronto)?.userData.panoramaPronto;
         camera.position.set(...posizione); camera.lookAt(...mira);
         camera.fov=61; camera.updateProjectionMatrix(); H.renderer.render(scena,camera);
         return H.renderer.domElement.toDataURL('image/jpeg',.93);
@@ -99,7 +104,7 @@ try{
       fs.writeFileSync(out+'/'+id+'-impianto.jpg',Buffer.from(d.split(',')[1],'base64'));
     }
   }
-  for(const id of ID){
+  for(const id of selezionati){
     await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
     const stato=await page.evaluate(()=>window.__leggi());
     assert.equal(stato.attuale,id); assert.equal(stato.luoghi.length,1,`${id}: un solo oggetto per i dintorni`);
@@ -126,12 +131,14 @@ try{
   const tornato=await page.evaluate(()=>window.__leggi());
   for(const k of ['luoghi','triangoli','cielo','direzionali','nebbia','esposizione','ambiente','sfondo'])
     assert.deepEqual(tornato[k],iniziale[k],`sul mare di nuovo: ${k} come all’avvio`);
-  const giro=async()=>{ for(const id of [...ID.slice(1),'mare']) await page.evaluate(id=>{ window.__pallanuoto.impianti.imposta(id); window.__pallanuoto.__ridisegna(); },id); return (await page.evaluate(()=>window.__leggi())).memoria; };
+  const giro=async()=>{ for(const id of [...selezionati.filter(id=>id!=='mare'),'mare']) await page.evaluate(id=>{ window.__pallanuoto.impianti.imposta(id); window.__pallanuoto.__ridisegna(); },id); return (await page.evaluate(()=>window.__leggi())).memoria; };
   const primo=await giro(), secondo=await giro();
   assert.deepEqual(secondo,primo,`due giri degli impianti: memoria ferma (${JSON.stringify(primo)})`);
 
   // ---------- competizione: piscina della squadra di casa, tendina bloccata ----------
-  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});   // sul server di GitHub il «load» dopo sei impianti superava i 30 s
+  await page.close(); // libera il contesto WebGL e conserva il salvataggio nella stessa sessione
+  page=await context.newPage(); page.on('pageerror',registraErrore);
+  await page.goto(server.resolvedUrls.local[0],{waitUntil:'commit',timeout:120000});
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   await page.locator('#vHome [data-va="club"]').click();
   await page.locator('#vClub [data-competizione="a1"]').click();
@@ -152,5 +159,5 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('pallanuoto-piscina')),'storica','la scelta della partita veloce resta quella');
 
   assert.deepEqual(errori,[],'nessun errore nella pagina');
-  console.log(`impianti: ok (${ID.length} impianti × ${VISTE.length} visuali, seme ${seme}, A1 in casa di ${tendina.casa}: ${tendina.valore})`);
+  console.log(`impianti: ok (${selezionati.length} impianti × ${VISTE.length} visuali, seme ${seme})`);
 }finally{ await browser.close(); await new Promise(r=>server.httpServer.close(r)); }

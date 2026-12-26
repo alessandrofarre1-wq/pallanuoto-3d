@@ -58,13 +58,18 @@ function miraSullaPorta(x,y){
   if(t<=0)return null;
   return {x:clamp((origin.z+t*direction.z)*A.s.team.dir,-2,2),y:clamp(origin.y+t*direction.y,.08,1.35)};
 }
-function concludi(g){
+function concludi(g,contatto=null){
   if(!g)return;
-  const p=dito?.dallaPalla?miraSullaPorta(dito.ultimo.x,dito.ultimo.y):puntoDaGesto(g.destra,g.alto,g.forza);
+  // Il tuffo comincia appena riconosciuta la spinta. Su uno schermo ad alta
+  // frequenza il dito a quel punto ha fatto pochi centimetri: lo slancio
+  // si legge anche dalla velocità, altrimenti gli angoli restano irraggiungibili.
+  const spinta=contatto?.ruolo==='parata'
+    ?Math.max(g.forza,clamp((g.velocita/RG.svelto-.45)/.85,0,1)):g.forza;
+  const p=contatto?.dallaPalla?miraSullaPorta(contatto.ultimo.x,contatto.ultimo.y):puntoDaGesto(g.destra,g.alto,spinta);
   if(!p)return;
   rigorePronto=game.arcade;
   pronto={x:p.x,y:p.y,errore:g.errore,durata:g.durata||0};
-  if(dito?.dallaPalla)pronto.frusta=clamp(g.velocita/1000,0,1);
+  if(contatto?.dallaPalla)pronto.frusta=clamp(g.velocita/1000,0,1);
 }
 export function appoggiaDito(id,x,y,t){
   const ruolo=inMira();if(!ruolo||dito)return false;
@@ -83,7 +88,7 @@ export function muoviDito(id,x,y,t){
   const g=leggiGesto(p,lato());
   if(dito.ruolo==='parata'){
     const dx=x-dito.inizio.x, dy=y-dito.inizio.y;
-    if(g&&g.forza>=RG.tuffo&&g.velocita>=RG.svelto*.78){concludi(g);chiudiDito();}
+    if(g&&g.forza>=RG.tuffo&&g.velocita>=RG.svelto*.78){concludi(g,dito);chiudiDito();}
     else if(Math.abs(dx)>Math.abs(dy))dito.postura=clamp(dx/(85*lato()),-1,1);
   }else if(g&&g.velocita>=RG.svelto&&g.alto>0)dito.partito??=t;
   return true;
@@ -93,8 +98,8 @@ export function alzaDito(id,t,x,y){
   if(Number.isFinite(x)&&Number.isFinite(y))muoviDito(id,x,y,t);
   if(!dito)return true;
   const g=t-dito.mosso<RG.pausa?leggiGesto(dito.punti,lato()):null;
-  if(dito.ruolo==='tiro')concludi(g);
-  else if(g&&g.velocita>=RG.svelto*.78)concludi(g);
+  if(dito.ruolo==='tiro')concludi(g,dito);
+  else if(g&&g.velocita>=RG.svelto*.78)concludi(g,dito);
   else if(t-dito.inizio.t<250&&Math.hypot(dito.ultimo.x-dito.inizio.x,dito.ultimo.y-dito.inizio.y)<RG.minimo*lato()){
     rigorePronto=game.arcade;pronto={x:0,y:RG.mezza,errore:0};
   }

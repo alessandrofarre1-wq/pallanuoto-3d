@@ -100,6 +100,7 @@ export function impostaImpianto(id){
   else if(Object.hasOwn(COSTRUISCI_PISCINA,id)) oggetto=creaPiscinaItaliana(scene,id,PX,PZ,tempoAcqua);
   else oggetto=id==='sera'?creaDintorni(scene,PX,PZ,tempoAcqua,{sera:true}):creaSala(scene,id,PX,PZ,tempoAcqua);
   const inVasca=id!=='sella';
+  scene.userData.campoInMare=!inVasca;
   fondaleMarino(!inVasca);
   scene.getObjectByName('Pareti della vasca').visible=inVasca;
   arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca);

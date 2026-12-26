@@ -63,9 +63,13 @@ export function posaRigore(V,T,tenuto,atto,braccio,braccioSup,avambraccio,indizi
   // Spalle quasi frontali al fischio. Il gomito arretra caricando e il busto
   // torna in asse mentre il braccio passa sopra la spalla.
   const dritto=-lato*(.05+.28*morbida((u-.15)/.47))*(1-morbida((u-.65)/.35));
-  // Finita la lettura del caricamento, le spalle tornano per gradi verso la
-  // porta. Alla distensione resta il polso a indirizzare il tiro.
-  const segnale=(indizio?.k||0)*peso*(1-morbida((u-.75)/.25)), verso=(indizio?.lato||0)*segnale, alto=(indizio?.alto||0)*segnale, ang=dritto-.34*verso;
+  // Spalla e braccio suggeriscono il lato durante la raccolta. Al comando
+  // la scapola rientra per al più 0,55 rad/s, qualunque sia la durata della
+  // frustata. Mano e gomito conservano l'indizio leggibile dal portiere.
+  const segnale=(indizio?.k||0)*peso, verso=(indizio?.lato||0)*segnale, alto=(indizio?.alto||0)*segnale;
+  const accenno=.16*(atto?(indizio?.scaricoSpalla??verso):verso);
+  const t=atto?.t||0, rientro=.55*(t-.05*(1-Math.exp(-t/.05)));
+  const ang=dritto-Math.sign(accenno)*Math.max(0,Math.abs(accenno)-rientro);
   const cx=(V.sR[0]+V.sL[0])/2, cz=(V.sR[2]+V.sL[2])/2;
   for (const s of [1,-1]) {
     const sp=V['s'+segno(s)];

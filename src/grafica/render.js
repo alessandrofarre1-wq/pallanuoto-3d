@@ -174,13 +174,13 @@ export function render(dt,now){
   shadow.material.opacity=.35-altezzaPalla*.075;
   // Preparazione del tiro: lo stesso anello sul pelo dell'acqua si schiarisce
   // fino al pronto e resta stabile mentre si tiene premuto, anche durante le finte.
-  const prepara=!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ball.holder===ctrl&&ctrl.charging&&game.state==='play');
+  const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
+  const prepara=!arcade&&!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ball.holder===ctrl&&ctrl.charging&&game.state==='play');
   const prontezza=prepara?prontezzaTiro(ctrl):0;
   ring.visible=prepara;
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
   freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
   if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
@@ -252,13 +252,13 @@ function applicaCamera(dt,arcade,AR){
       // quadro testa, spalle e mani anche durante la spinta laterale.
       camPos.set(AR.gx+d*3.1,2.12,-d*.42);
       camLook.set(AR.gx-d*2.00,.08,0);
-      fovVoluta=camera.aspect<1?THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/7)/camera.aspect)):40;
+      fovVoluta=Math.max(40,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/7)/camera.aspect)));
     }else{
       camPos.set(AR.gx-d*RIGORE_VISTA.distanza,RIGORE_VISTA.altezza,-d*lato*RIGORE_VISTA.lato);
       camLook.set(AR.gx,RIGORE_VISTA.guarda,0);
       // In verticale si conservano almeno 36° orizzontali: anche la
       // palla nella mano esterna deve restare raggiungibile col pollice.
-      fovVoluta=camera.aspect<1?Math.max(46,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/10)/camera.aspect))):RIGORE_VISTA.fov;
+      fovVoluta=Math.max(RIGORE_VISTA.fov,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/10)/camera.aspect)));
     }
     kFov=1;
   } else {

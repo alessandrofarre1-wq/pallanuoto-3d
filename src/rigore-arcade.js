@@ -116,6 +116,9 @@ function tira(A,s,m=A.mira){
   const pw=diretto ? .65+.35*gesto.frusta : clamp(s.chargeT/CARICA,0.5,1);
   const r=diretto?raggioAnello(s,CARICA)*(1.12+.55*gesto.frusta**2+A.sporco):raggioAnello(s,inizio)*(1+A.sporco);
   const punto=puntoNellAnello(m,r);
+  // La spalla rientra da dove era al comando: un aggiustamento tardivo
+  // della direzione agisce sul polso, senza riportare indietro il busto.
+  A.vista.scaricoSpalla=A.vista.k*A.vista.lato;
   A.vista.polso=clamp(m.z*A.s.team.dir/5,-.35,.35);
   A.rilascio={r,mira:{...m},punto,potenza:pw,diretto,t:game.time};
   startAct(s,'shot',0,()=>doShoot(s,pw,false,null,{mira:punto}),null,m.z);
