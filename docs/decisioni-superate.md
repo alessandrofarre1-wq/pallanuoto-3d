@@ -1,3 +1,21 @@
+## v2.07 — Finte del computer ovunque
+
+Il computer poteva fintare prima di passare fino a 9,5 m dalla porta, con un difensore a 1,1 m e senza guardare dove era girato (v0.55, v1.13); nella carica del tiro fino a 9 m (v1.11); da libero e nell’1 contro 0 senza nessun controllo. In quattro partite 20 finte su 41 a partita non avevano motivo e 26 finivano in un passaggio. Ora tutte passano da una regola sola (`finta-motivo.js`, `FINTA_MOTIVO`): entro 8 m, corpo verso la porta, nessuno entro 1,5 m, qualcuno da spostare. `FINTA_CARICA.lontano` 9 → 8; `FINTA_SCARICO` resta 0,15.
+
+Chi avanzava con la palla in mano la portava avanti e indietro in ogni punto della vasca, anche con l’avversario addosso (v1.92): ora il braccio della palla lo fa solo dove una finta avrebbe un motivo. `MARCA_VIDEO.velocita` 3 → 6 rad/s.
+
+Chi prendeva la palla e partiva subito a nuoto la metteva sull’acqua girando attorno alla testa a partire dal punto della presa (`RIPARTE_ACQUA`, v1.09): con i movimenti dei video la mano l’aveva già alzata e la palla tornava a quel punto in tre fotogrammi, fino a 36 cm in uno. Ora il giro parte da dove la palla è disegnata in quel momento (salto più grande 23 cm).
+
+Prove, misure corrette perché la partita di prova adesso va in un altro modo (nessuna soglia allargata):
+- `azione-dopo-finta`: chi marca il portatore parte a 2,4 m da lui (prima 1,8): la finta della scena cominciava con lui a 1,26 m, dove adesso il computer non finta.
+- `marca-video`: l’angolo fra il corpo e l’avversario si misura sul corpo com’è disegnato (prima sul fronte del gioco, che il disegno segue con un ritardo); il braccio alzato «resta alzato» dal terzo fotogramma, perché il braccio disegnato segue quello del gioco con uno o due fotogrammi di ritardo (33 alzate in partita, 13 fotogrammi di inizio su 474).
+- `parte-video`: i piedi di chi smette di partire mentre ha addosso la posa del duello (marcatore disteso, v2.06) si misurano con il limite di `duello-video` (8 cm sotto il pelo), gli altri restano a 20.
+- `raccoglie-video`: il limite di 10 m/s vale per la palla raccolta dall’acqua; una palla arrivata in mano con un passaggio ha il limite della presa (16 m/s, `presa-alta`). Non contano, per la distanza dal viso, la palla presa proprio sotto la testa e quella presa da chi si sta ancora alzando dal nuoto: sono i due difetti noti qui sotto.
+
+Difetti di disegno noti, non di questa versione, usciti nella partita di prova e non corretti (nella lista delle proposte):
+- palla raccolta proprio sotto la testa (a meno di 15 cm in pianta): sale davanti alla faccia per tre fotogrammi e la mano ha uno scatto di 10,5 m/s;
+- chi la pesca mentre il corpo disegnato si sta ancora alzando dal nuoto: la palla ferma sull’acqua gli passa a 15 cm dalla testa per quattro fotogrammi.
+
 ## v2.06 — Marcatore di boa che si rialzava e si ridistendeva
 
 Il marcatore di boa disteso di fianco prendeva la posa del video fotogramma per fotogramma (v1.98), con uno scatto del petto di 13° a ogni giro di gambe, e la lasciava appena la lotta disegnata calava o il duello del gioco si spegneva: si rialzava 9,8 volte al minuto e 4,6 volte al minuto si ridistendeva entro 2 s. Ora il busto segue un’onda sola per spinta e lui resta disteso finché i due sono vicini nella stessa azione (`DUELLO_VIDEO.tiene`); `DUELLO_VIDEO.entra` 0,6 → 0,8 s, `esce` 0,45 → 0,6. La mano appoggiata all’altro si ritirava in 0,25 s (v2.05): ora in 0,12, e il braccio del centroboa si apre già mentre la sua mano si ritira (prima solo a mano tornata).

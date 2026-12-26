@@ -160,6 +160,7 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
 | Striscioni senza nomi di luoghi (Ale, 9/12: «Quella piscina non è un luogo»; non «RECCO») | «MILANO» → «FAIR PLAY» | **fatto v1.14** |
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
+| Due difetti di disegno rari usciti nelle prove della v2.07: palla raccolta sotto la testa che sale davanti alla faccia; palla pescata da chi si sta alzando dal nuoto che gli sfiora la testa | misurati in `raccoglie-video`, descritti in `decisioni-superate.md` | da fare |
 
 ## Cosa serve da Ale
 - E: l'ok al costo delle nuove voci e chi le fa.

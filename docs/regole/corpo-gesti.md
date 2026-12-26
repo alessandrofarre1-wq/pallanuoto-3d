@@ -135,6 +135,21 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Gomito mai più piegato della posa v2.05 (`grafica/arti-lisci.js`, `ARTI_LISCI.gomito` 130°, `apre`): braccio e avambraccio seguono la posa ognuno con la sua molla; quando
   la piega del gomito cambia verso l’avambraccio rimasto indietro passava per una piega più stretta (152° nel cambio di lato con le anche). La molla non piega
   più di quanto chiede la posa, o di 130° se la posa chiede meno, e un gomito troppo piegato si riapre senza scatti.
+- Finte con un motivo v2.07 (Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»; `finta-motivo.js`, `FINTA_MOTIVO` in
+  `taratura.js`). La finta è la minaccia di un tiro: il computer la comincia solo entro 8 m dalla porta (`lontano`), con il corpo verso la porta entro 69°
+  (`giro`), senza avversari di movimento entro 1,5 m e non sotto contrasto (`spazio`), e se c’è qualcuno da spostare: un difensore davanti a distanza da
+  muro (3,2 m in avanti, 1,1 di lato) oppure il portiere con una linea libera verso la porta. Chi deve solo passare finta soltanto con la porta in vista
+  (`angolo`). A porta vuota si tira. Vale per tutte le finte del computer (nella carica, prima del tiro, prima di passare, da libero, 1 contro 0); le quote
+  per stile e «finta e poi passa» a 0,15 restano. Chi è comandato da Ale finta quando vuole. Prova `npm run finte-motivo`.
+- Palla ferma dove la finta non ha motivo v2.07 (`pompa` in `azioneVideo`, `grafica/pose.js`; `grafica/palla-video.js`): chi avanza con la palla in mano
+  la porta avanti e indietro come nel quarto video solo dove una finta avrebbe un motivo (la stessa regola del gioco, `fintaSenzaMotivo`). Altrove il
+  braccio della palla la tiene alta e ferma, o protetta dalla parte opposta all’avversario; gambe, busto e mano libera avanzano come nel video. Prima lo
+  faceva ovunque: a metà campo sembrava una finta e con il difensore alle spalle la palla passava bassa davanti al viso (il secondo 40 del video di Ale).
+  Prova `npm run avanza-palla`.
+- Chi prende e parte subito a nuoto v2.07 (`RIPARTE_ACQUA` in `grafica/pose.js`): la palla va sull’acqua davanti alla testa partendo da dove è disegnata in
+  quel momento, non dal punto della presa; prima, con la mano del video già alzata, scattava di 36 cm in un fotogramma.
+- Chi marca dritto gira il corpo più svelto v2.07 (`MARCA_VIDEO.velocita` 6 rad/s, prima 3): con l’attaccante che tiene la palla ferma a un braccio il
+  fronte del gioco di chi lo marca cambia in fretta, e il corpo disegnato restava girato fino a 38° dall’avversario un decimo del tempo; ora 20°.
 - Marcatore di boa disteso senza scatti v2.06 (Ale, dal video del 26/12: in pressing «si muove in modo un po' scattoso»; `troncoLento`,
   `DUELLO_VIDEO.tiene`, `nuota`, `onde`, `entra`, `esce`). Disteso di fianco, bacino, schiena, clavicole e collo seguono la media del giro di gambe più
   un’onda sola per spinta: nel giro letto dal video il petto aveva uno scatto di 13° in 0,12 s, ripetuto a ogni giro. Braccia e gambe restano quelle del

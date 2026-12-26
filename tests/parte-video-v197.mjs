@@ -19,7 +19,7 @@ try{
   const r=await page.evaluate(async()=>{
     const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
-    const OSSA=['piedeD','piedeS','gambaD','gambaS','cosciaD','cosciaS'],visti=new Map(),assetti=new Map(),mossi=new Map(),partenze=[];let ultimo=-9,alto=-9,spalle=0,storti=0,giocati=0;
+    const OSSA=['piedeD','piedeS','gambaD','gambaS','cosciaD','cosciaS'],visti=new Map(),assetti=new Map(),mossi=new Map(),partenze=[];let ultimo=-9,alto=-9,altoDuello=-9,spalle=0,storti=0,giocati=0;
     const piega=(q,k)=>{const c=q[2+k].clone().sub(q[4+k]),t=q[k].clone().sub(q[2+k]);return c.angleTo(t)*180/Math.PI;};      // 0: gamba dritta
     for(let i=0;i<60*100;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play')continue;const salto=i!==ultimo+1;ultimo=i;
@@ -34,7 +34,7 @@ try{
         m.min=Math.min(m.min,o);
         if(!m.a&&m.min<.1&&o>.12&&o>m.o)m.a={t:0,max:0,peso:0,su:false,atto:p.act?.kind||null,raccolte:0,lunghe:180,larghe:0};
         if(m.a){const a=m.a,mio=L.nome==='parte'&&L.peso>0;a.t++;a.max=Math.max(a.max,...[0,1].map(k=>q[k].distanceTo(m.q[k])*60));a.su||=o>.9;
-          if(mio){a.peso=Math.max(a.peso,L.peso);alto=Math.max(alto,q[0].y,q[1].y);const g=[piega(q,0),piega(q,1)];
+          if(mio){a.peso=Math.max(a.peso,L.peso);if(p.mesh.corpo.duello?.peso>0)altoDuello=Math.max(altoDuello,q[0].y,q[1].y);else alto=Math.max(alto,q[0].y,q[1].y);const g=[piega(q,0),piega(q,1)];
             if(L.f<12)a.raccolte=Math.max(a.raccolte,Math.min(...g));else{a.lunghe=Math.min(a.lunghe,...g);a.larghe=Math.max(a.larghe,q[0].distanceTo(q[1]));}
             const s=O.bracD.getWorldPosition(new V()).add(O.bracS.getWorldPosition(new V())).multiplyScalar(.5),J=p.giuntiVista,f=p.mesh.g.localToWorld(new V((J.sL[0]+J.sR[0])/2,(J.sL[1]+J.sR[1])/2,(J.sL[2]+J.sR[2])/2));spalle=Math.max(spalle,Math.hypot(s.x-f.x,s.z-f.z));}
           if(a.t>=36||a.su&&o<.5){if(a.su)partenze.push(a);m.a=null;m.min=o;}}
@@ -42,7 +42,7 @@ try{
       }
     }
     const el=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))],piedi=partenze.map(a=>a.max),col=partenze.filter(a=>a.peso===1);
-    return {partenze:partenze.length,col:col.length/partenze.length,tiri:partenze.filter(a=>a.atto==='shot'&&a.peso>0).length,mediana:el(piedi,.5),p90:el(piedi,.9),raccolte:el(col.map(a=>a.raccolte),.25),lunghe:el(col.map(a=>a.lunghe),.75),larghe:el(col.map(a=>a.larghe),.25),alto,spalle,storti:storti/giocati*1000};
+    return {partenze:partenze.length,col:col.length/partenze.length,tiri:partenze.filter(a=>a.atto==='shot'&&a.peso>0).length,mediana:el(piedi,.5),p90:el(piedi,.9),raccolte:el(col.map(a=>a.raccolte),.25),lunghe:el(col.map(a=>a.lunghe),.75),larghe:el(col.map(a=>a.larghe),.25),alto,altoDuello,spalle,storti:storti/giocati*1000};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(2)}`).join(' · '));
   assert.ok(r.partenze>120,`in cento secondi si parte a nuoto molte volte: ${r.partenze}`);
@@ -52,6 +52,8 @@ try{
   assert.ok(r.raccolte>75,`mentre il busto va giù le ginocchia si raccolgono tutte e due: ${r.raccolte.toFixed(0)} gradi`);
   assert.ok(r.lunghe<20&&r.larghe>.45,`poi la sforbiciata: una gamba lunga (${r.lunghe.toFixed(0)} gradi) e i piedi lontani (${r.larghe.toFixed(2)} m)`);
   assert.ok(r.alto<-.2,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
+  // v2.07: chi smette di partire mentre è disteso sul centroboa ha le gambe della posa del duello, con una gamba vicina al pelo dell'acqua: lì vale il limite di duello-video
+  assert.ok(r.altoDuello<-.08,`anche con la posa del duello addosso: ${r.altoDuello.toFixed(2)} m`);
   assert.ok(r.spalle<.06,`le spalle restano dove le mette il gioco: ${(r.spalle*100).toFixed(1)} cm`);
   // la foto di Ale: chi partiva con un braccio dietro lo piegava al contrario; prima 17 volte ogni mille figure
   assert.ok(r.storti<4,`niente braccio piegato al contrario: ${r.storti.toFixed(1)} ogni mille`);
