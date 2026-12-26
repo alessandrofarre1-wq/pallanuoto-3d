@@ -19,6 +19,7 @@ import { avviaTiroAlVolo, diSchiena, doPass, doShoot, humanPassTarget, shotKind,
 import { camera } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
+import { annullaGiro, giroDopo, miraDaGiro } from './giro-ricezione.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
@@ -29,6 +30,11 @@ let passaggioRicezione=null;
 let tiroTenuto=null, desktopPass=null;
 // v1.72: TIRO toccato subito dopo PASSA, mentre la palla è ancora in mano a chi passa, vale per il compagno che la riceve (tiro al volo).
 let voloDopoPassa=null;
+// v2.03: chi sta finendo il giro con la palla (giro-ricezione.js). tiro: TIRO è stato premuto durante il giro, con la palla in mano, ed è ancora tenuto:
+// al primo passo dopo il giro comincia a caricare
+let attesaGiro=null;
+// comando avanzato con la palla: entra il compagno puntato con la levetta
+function chiamaEntrata(p){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Entra verso la porta',{p:m}); } }
 function annullaTiroTenuto(){
   if(tiroTenuto){
     const p=tiroTenuto.p;
@@ -70,7 +76,7 @@ function presaVicina(p){
 }
 function verificaIntenzione(){
   if(intenzione && (game.state!=='play'||game.penalty||ctrl!==intenzione.p||ball.holder!==intenzione.p||
-    game.possT!==intenzione.possT||intenzione.p.act!==intenzione.act||inputEpoch!==intenzione.epoch||game.time>intenzione.fino)) intenzione=null;
+    game.possT!==intenzione.possT||(!intenzione.giro&&intenzione.p.act!==intenzione.act)||inputEpoch!==intenzione.epoch||game.time>intenzione.fino)) intenzione=null;
   if(passaggioRicezione){
     const c=passaggioRicezione;
     if(!validaRicezione(c)||pressed('shoot')||pressed('lob')||pressed('cmd')||pressed('desktopPass')||
@@ -82,8 +88,8 @@ function verificaIntenzione(){
 }
 // Restituisce true soltanto mentre possiede il gesto: un'altra azione non si
 // interrompe per un vecchio rilascio. Finta e tiro condividono la stessa tenuta.
-function aggiornaTiroTenuto(p,dt,passa,lob){
-  if(pressed('shoot')&&tiroLecito(p)&&(!p.act||p.act.done)){
+function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
+  if((pressed('shoot')||dopoGiro&&inp.shoot)&&tiroLecito(p)&&(!p.act||p.act.done)){
     tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
       prossimaFinta:game.time+TIRO_COMANDO.primaFinta/GESTO,act:null,
       // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
@@ -167,7 +173,7 @@ export function humanControl(p,dt){
   const hasBall = ball.holder===p;
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
-  if(hasBall&&inp.toccoSprint) iniziaScarto(p,ix,iz);      // v1.84: dribbling o sforbiciata
+  if(hasBall&&inp.toccoSprint&&!giroDopo(p)) iniziaScarto(p,ix,iz);      // v1.84: dribbling o sforbiciata (v2.03: non mentre finisce il giro con la palla)
   const scarico=inp.scaricoTouch;
   if(scarico?.p===p&&scarico.possT===game.possT&&tiroTenuto?.p===p&&released('shoot')){
     const mira=direzioneSulCampo(camera,scarico.x,scarico.y,{});
@@ -209,7 +215,22 @@ export function humanControl(p,dt){
   const palombaIndicata=p.qte?.tipo==='lob';
   if(hasBall&&tiroLecito(p)) aggiornaQte(p); else p.qte=null;
   if(lob&&!(hasBall&&(palombaIndicata||p.qte?.tipo==='lob')&&palombellaDisponibile(p))) lob=false;
-  if(aggiornaTiroTenuto(p,dt,passa,lob))return;
+  // v2.03 (giro-ricezione.js): presa la palla girandosi, anche chi gioca finisce il giro (GIRO_RICEZIONE.dopo) prima di passare o tirare: a metà giro è
+  // di spalle al compagno e alla porta. PASSA e PALOMB. toccati intanto partono appena finito, come il comando anticipato; TIRO se è ancora tenuto
+  if(hasBall&&giroDopo(p)){
+    if(attesaGiro?.p!==p) attesaGiro={p,tiro:false};
+    if(pressed('shoot')) attesaGiro.tiro=true; else if(!inp.shoot) attesaGiro.tiro=false;
+    if(p===ctrl&&game.state==='play'&&!game.penalty){
+      if(passa||lob) intenzione={p,giro:true,possT:game.possT,epoch:inputEpoch,kind:passa?'pass':'lob',x:ix,z:iz,fino:p.giroPresa.fino+0.24};
+      // TIRO toccato dopo PASSA: tiro al volo di chi riceverà, come quando il passaggio è già in corso (v1.72)
+      else if(intenzione?.giro&&intenzione.kind==='pass'&&pressed('legacyShoot')) intenzione.volo=true;
+      if(pressed('cmd')) chiamaEntrata(p);      // l'entrata del compagno non aspetta: non usa il corpo di chi gira
+    }
+    return;
+  }
+  // un passaggio chiesto durante il giro viene prima della carica: TIRO ancora tenuto vale allora per chi riceve, come sempre
+  const dopoGiro=attesaGiro?.p===p&&attesaGiro.tiro&&hasBall&&!intenzione; attesaGiro=null;
+  if(aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro))return;
   // Come il rilascio di TIRO, PALOMB. può chiudere la propria finta subito.
   // I passaggi e i tiri già preparati nascondono il tasto: non promettere un
   // comando che rimarrebbe ignorato finché un altro gesto possiede la palla.
@@ -226,14 +247,15 @@ export function humanControl(p,dt){
   if(intenzione){
     const c=intenzione; intenzione=null;
     // Un comando nuovo sostituisce quello anticipato; altrimenti si usa la direzione del tocco.
-    if(!passa&&!lob&&!pressed('legacyShoot')&&!pressed('desktopShoot')&&!pressed('cmd')){ passa=c.kind==='pass'; lob=c.kind==='lob'&&palombellaDisponibile(p); ix=c.x; iz=c.z; }
+    if(!passa&&!lob&&!pressed('legacyShoot')&&!pressed('desktopShoot')&&!pressed('cmd')){ passa=c.kind==='pass'; lob=c.kind==='lob'&&palombellaDisponibile(p); ix=c.x; iz=c.z;
+      if(passa&&c.volo) voloDopoPassa={da:p,possT:game.possT,fino:game.time+1}; }
   }
   if(pressed('cmd') && hasBall && fightOn(p,fight.def) && fight.boa===p && !(p.turnedUntil>game.time)){ girata(p,fight.def); return; }
   // v1.84: con il marcatore di fianco o davanti basta spingere la levetta verso la porta
   if(hasBall&&!p.girata&&fight.boa===p&&fightOn(p,fight.def)&&!(p.turnedUntil>game.time)&&!(p.mezzaRipensa>game.time)&&Math.hypot(ix,iz)>.5){
     const gx=goalX(p.team)-p.x; if((ix*gx-iz*p.z)/(Math.hypot(ix,iz)*Math.hypot(gx,p.z)||1)>.6&&mezzaPossibile(p,fight.def)&&girata(p,fight.def)) return; }
   if(pressed('cmd')){
-    if(hasBall){ const m=humanPassTarget(p,inp.x,inp.z,{camera}); if(m&&!m.isGK){ startCut(m); annuncia('avviso','Entra verso la porta',{p:m}); } }
+    if(hasBall) chiamaEntrata(p);
     else if(ball.holder&&ball.holder.team!==p.team){
       // v1.30: raddoppia chi marca l'uomo meno pericoloso, non il più vicino (ia.js sceltaRaddoppio); finisce quando la palla cambia mano
       const b=sceltaRaddoppio(p.team,ball.holder);
@@ -272,6 +294,9 @@ export function humanControl(p,dt){
     if(inArrivo&&(pressed('legacyShoot')||chiesto)) p.voloTocco=game.time;
     if(inArrivo) voloDopoPassa=null;
     p.voloPronto = inArrivo && (inp.legacyShoot || game.time-(p.voloTocco||-9)<1.5);
+    // v2.03: sul passaggio del giro con la palla chi riceve si gira verso la palla, di spalle alla porta: il tiro al volo chiesto subito dopo il lancio
+    // annulla il giro (giro-ricezione.js), chiesto più tardi non si arma
+    if(p.voloPronto&&!annullaGiro(p)){ p.voloPronto=false; p.voloTocco=-9; }
     const h=ball.holder;
     const contrasta=pressed('pass')||pressed('desktopPass');
     if(contrasta && h && fightOn(p,h)){ p.aggrT=game.time+0.8; annuncia('avviso','Trattieni il centroboa…',{durata:0.7}); }
@@ -299,7 +324,9 @@ export function aiutoGuida(p,ix,iz){
   // vicino a lui (con la presa alla mano della v0.56 chi restava fermo se la lasciava sfuggire). v0.79: vale anche con la levetta
   // ancora tenuta nella direzione usata per mirare il passaggio (il comando passa subito a chi riceve: prima nuotava via dalla palla)
   const mira=ball.levettaMira, ml=mira?Math.hypot(mira.x,mira.z):0;
-  const comeFerma=m<0.3||(ml>0&&ball.target===p&&(ix*mira.x+iz*mira.z)/(m*ml)>0.82);
+  // v2.03: sul passaggio del giro con la palla chi riceve si ferma a girarsi, e la mira conta su questo (GIRO_RICEZIONE.anticipo): va incontro alla
+  // palla comunque sia tenuta la levetta. Prima, spingendo verso la porta, superava il punto d'arrivo e la palla gli passava dietro
+  const comeFerma=m<0.3||(ml>0&&ball.target===p&&(ix*mira.x+iz*mira.z)/(m*ml)>0.82)||miraDaGiro(p);
   // v1.82: sul passaggio in acqua si va al punto in cui la palla arriva, poi sulla palla
   const acqua=ball.state==='flight'&&ball.kind==='pass'&&ball.target===p?puntoPresaAcqua():null;
   if(comeFerma&&acqua){

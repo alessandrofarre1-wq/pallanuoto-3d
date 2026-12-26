@@ -383,6 +383,7 @@ jobs:
       - run: npm run marca-video
       - run: npm run raccoglie-video
       - run: npm run presa-alta
+      - run: npm run giro-ricezione
       - run: npm run esultanza-portiere
       - run: npm run aspetto -- --no-build --solo-gioco
       - uses: actions/upload-artifact@v4

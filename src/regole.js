@@ -33,6 +33,7 @@ import { schemaSquadra } from './schemi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
 import { chiudiDirottata, provaFianco } from './palla-a-fianco.js';
+import { giroAllaPresa } from './giro-ricezione.js';
 import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { battiScadenza } from './scadenza-possesso.js';
@@ -180,6 +181,7 @@ export function giveBall(p,ripresaPosizionale=false){
   // quando e come è arrivata la palla: un tiro subito dopo un passaggio che ha cambiato lato trova il portiere fuori posto
   p.ricevutoT=game.time; p.ricevutoCambio=!!ball.cambioLato; p.ricevutoPassaggio=daPassaggio; if(!daPassaggio) p.ricevutoCambio=false;
   p.assistDa=daPassaggio?ball.shooter:null;      // chi gli ha passato davvero la palla (assist, statistiche.js)
+  giroAllaPresa(p,!!ricezione);      // v2.03: da qui finisce il giro con la palla (giro-ricezione.js)
   p.decideT=0.4+rnd()*0.4; p.alVolo=rnd()<(ball.cambioLato||ball.dopoFinta?0.8:0.4)&&!ball.sullAcqua; p.ricevutoDopoFinta=!!ball.dopoFinta&&daPassaggio; ball.cambioLato=false; ball.dopoFinta=false; p.ricevutoInEntrata=!!p.cut&&daPassaggio; p.cut=null; p.act=null; p.fakeCount=0; p.ultimaFintaT=-9; p.servizioFintaT=null; p.ultimaFintaStile=null; p.ultimoLatoFinta=0; p.fintaPronto=0; p.fakeUsed=false; p.shootNext=false; p.fakeUntil=0; p.scaricoDopoFinta=false;
   ball.sullAcqua=null;
   // La ricezione di un altro atleta chiude il vincolo dell'autobattuta. Se chi
@@ -609,6 +611,7 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   whistle(0.22); rumble(120,0.5); registraFallo(d.team);
   preparaAllontanamento(d,c);
   c.act=null; c.charging=false; c.chargeT=0; c.freeThrow=true; c.autobattuta=null;c.decideT=0.25;
+  c.giroPresa=null;      // v2.03: il fischio chiude anche il giro con la palla (il tempo è fermo nel fischio: alla ripresa chi batte aspettava ancora la fine del giro)
   // v1.13: la pressione del contrasto (CONTRASTO.pressione) finisce con il fischio. Il tempo è fermo nel fischio e chi batteva restava
   // «pressato» alla ripresa: niente tiro (startAct lo rifiuta), quindi niente alza e tira (sonda: 2 tiri su 90 riprese con la linea libera)
   c.pressatoUntil=0; c.pressatoDa=null;
