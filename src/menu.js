@@ -11,7 +11,7 @@ import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './cos
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
-import { candidati, club, convocati, eClub, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
+import { candidati, club, convocati, eClub, leggenda, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
@@ -37,7 +37,8 @@ import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
 import { disegnaAllenamento, disegnaEsitoSfida, registraProva, ricordaSfida, ultimaSfida } from './allenamento-vista.js';
 import { avviaSfida, lasciaSfida, quandoFinisce, statoSfida } from './sfide.js';
-import { impiantoPartita } from './dati/impianti.js';
+import { IMPIANTI, IMPIANTO_CLUB, IMPIANTO_PREDEFINITO, impiantoPartita } from './dati/impianti.js';
+import { LEGGENDE } from './dati/leggende.js';
 import { impostaImpianto } from './grafica/impianti.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
@@ -87,10 +88,11 @@ function scegliVisuale(v){
   preferenzeCamera.visuale=v;
   for(const b of document.querySelectorAll('[data-visuale]')){ const on=b.dataset.visuale===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
 }
+for(const i of IMPIANTI) $('selPiscina').add(new Option(i.nome,i.id));
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
   arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'],
   // v1.47: la piscina scelta vale per la partita veloce e si monta alla partenza (newMatch), non a ogni tocco della tendina
-  piscina:['selPiscina',()=>{},'pallanuoto-piscina'] };
+  piscina:['selPiscina',mostraNotaPiscina,'pallanuoto-piscina'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
 export function imposta(nome,valore){
   if(nome==='effetti'){ $('selEffetti').checked=String(valore)==='1'; $('selEffetti').onchange(); return; }
@@ -172,25 +174,26 @@ function disegnaRosa(){
 }
 // formazioni e liste ricordate dalle volte precedenti (v0.86: per id; la vecchia chiave per numero non vale più)
 // v1.52: anche i club, ora scelti nella partita singola
-for(const q of [...squadre,...club]){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
+for(const q of [...squadre,...club,...LEGGENDE]){ const v=leggi('pallanuoto-formazione3-'+q.codice); if(v) formazioni[q.codice]=v.split(',');
   const l=leggi('pallanuoto-lista-'+q.codice); if(l) liste[q.codice]=l.split(','); }
 const sq=c=>squadra(c);      // v1.46: nazionali e club
 export function scegliSquadre(a,b){
-  if(a===b) b=squadre.find(q=>q.codice!==a).codice;
+  if(a===b) b=(leggenda(a)?LEGGENDE:eClub(a)?club:squadre).find(q=>q.codice!==a).codice;
   scelta[0]=a; scelta[1]=b; applicaSquadre(a,b); aggiornaTabellone(); disegnaRosa(); disegnaSquadre();
-  if(eClub(a)===eClub(b)) ultimaCoppia[eClub(a)?'club':'nazionali']=[a,b];
+  if(gruppoSquadra(a)===gruppoSquadra(b)) ultimaCoppia[gruppoSquadra(a)]=[a,b];
   salva('pallanuoto-squadre',a+','+b);
 }
-// v1.52 (Ale): la partita singola ha tre sezioni, Nazionali, Champions League e Serie A1; l'elenco mostra quella scelta e resta
+// La partita singola separa nazionali, club moderni e stagioni storiche. La sezione scelta resta
 // tale passando da una squadra all'altra. Nazionali e club non si incontrano: scegliendo un club contro una nazionale (o il
 // contrario) anche l'altra squadra cambia: torna l'ultima scelta di quel tipo o, la prima volta, la prima squadra della sezione.
-const SEZIONI_SQ={ nazionali:()=>squadre.map(q=>q.codice), champions:()=>COMPETIZIONI.champions.codici, a1:()=>COMPETIZIONI.a1.codici };
+const SEZIONI_SQ={ nazionali:()=>squadre.map(q=>q.codice), champions:()=>COMPETIZIONI.champions.codici, a1:()=>COMPETIZIONI.a1.codici, leggende:()=>LEGGENDE.map(q=>q.codice) };
 let sezioneSq='nazionali';
-const ultimaCoppia={ nazionali:null, club:null };
+const gruppoSquadra=c=>leggenda(c)?'leggende':eClub(c)?'club':'nazionali';
+const ultimaCoppia={ nazionali:null, club:null, leggende:null };
 const codiciSezione=k=>SEZIONI_SQ[k]().filter(c=>sq(c));
 // v1.58 (Ale: «metterei le squadre in ordine alfabetico e non in base alla valutazione»): a schermo vale l'ordine di quello che si
 // legge, la sigla nella striscia (anche per le frecce) e il nome nelle schede dei tornei. Gli elenchi per forza restano ai sorteggi
-const perSigla=k=>codiciSezione(k).sort((a,b)=>a.localeCompare(b,'it'));
+const perSigla=k=>codiciSezione(k).sort((a,b)=>k==='leggende'?sq(a).nome.localeCompare(sq(b).nome,'it'):a.localeCompare(b,'it'));
 const perNome=codici=>codici.filter(c=>sq(c)).sort((a,b)=>sq(a).nome.localeCompare(sq(b).nome,'it'));
 // la striscia porta in vista la squadra scelta, con quella accanto, se è fuori dal bordo
 function mostraScelta(){
@@ -207,7 +210,7 @@ function metti(l,codice){
   if(codice===scelta[1-l]) return scegliSquadre(scelta[1],scelta[0]);      // già presa dall'altra parte: si scambiano
   let altra=scelta[1-l];
   if(eClub(codice)!==eClub(altra)){
-    const prima=ultimaCoppia[eClub(codice)?'club':'nazionali']?.[1-l];
+    const prima=ultimaCoppia[gruppoSquadra(codice)]?.[1-l];
     altra=prima&&prima!==codice&&sq(prima)?prima:codiciSezione(sezioneDi(codice)).find(c=>c!==codice);
   }
   scegliSquadre(l===0?codice:altra,l===1?codice:altra);
@@ -227,7 +230,21 @@ function disegnaSquadre(){
   $('confronto').innerHTML=`<span class="cf-sig">${a.codice}</span><div class="cf-barra"><i style="width:${Math.max(8,Math.min(92,50+d*4))}%"></i></div><span class="cf-sig">${b.codice}</span>`+
     `<span class="cf-testo">${Math.abs(d)<=1?'Partita equilibrata':(d>0?a.nome:b.nome)+' favorita'+(Math.abs(d)>=6?' di molto':'')}</span>`;
   $('sezioniSq').querySelectorAll('[data-sezione]').forEach(b=>{ const on=b.dataset.sezione===sezioneSq; b.classList.toggle('on',on); b.setAttribute('aria-selected',String(on)); });
-  $('elencoSq').innerHTML=perSigla(sezioneSq).map(sq).map(q=>`<button type="button" class="es${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}" title="${q.nome}">${bandiera(q.codice,'band',true)}<span>${q.codice}</span></button>`).join('');
+  $('elencoSq').innerHTML=perSigla(sezioneSq).map(sq).map(q=>`<button type="button" class="es${sezioneSq==='leggende'?' es-storica':''}${q.codice===scelta[lato]?' on':''}${q.codice===scelta[1-lato]?' altra':''}" data-sq="${q.codice}" title="${q.nome}">${bandiera(q.codice,'band',true)}<span>${sezioneSq==='leggende'?q.nome:q.codice}</span></button>`).join('');
+  const storico=leggenda(scelta[lato]), riquadro=$('storiaLeggenda');
+  if(riquadro.dataset.squadra!==scelta[lato]){
+    riquadro.dataset.squadra=scelta[lato];
+    riquadro.open=false;
+    riquadro.hidden=!storico;
+    if(storico){
+      riquadro.querySelector('summary').textContent=storico.nome+' · Scheda storica';
+      const testi=[storico.palmares,storico.allenatore&&'Allenatore · '+storico.allenatore,
+        storico.nota,...storico.archivio,'Le valutazioni sono stime di gioco.'];
+      riquadro.querySelector('.storia-club').replaceChildren(...testi.filter(Boolean).map(testo=>{
+        const p=document.createElement('p'); p.textContent=testo; return p;
+      }));
+    }
+  }
   mostraScelta();
 }
 document.querySelectorAll('.card-sq').forEach(c=>{
@@ -555,7 +572,7 @@ $('esciPartita').onclick=()=>{
 function impiantoDellaGara(){
   if(partitaTorneo&&torneoAttivo) return impiantoPartita({ tipo:torneoAttivo.tipo, fase:partitaTorneo.fase, casa:partitaTorneo.casa });
   const g=garaCarriera(); if(g) return impiantoPartita({ tipo:g.tipo, fase:g.fase, casa:g.casa }); // v1.48: la competizione vera della carriera
-  return impiantoPartita({ scelta:$('selPiscina').value });
+  return impiantoPartita({ scelta:piscinaSingola() });
 }
 // ---------- training center (v1.71) ----------
 // Si gioca con la squadra scelta nella partita singola, sempre contro la stessa avversaria e a difficoltà e arbitro normali, così i
@@ -580,12 +597,19 @@ quandoFinisce(esito=>{
 });
 $('riprovaSfida').onclick=()=>{ const id=ultimaSfida(); if(id) allenati(id); };
 $('altreSfide').onclick=()=>{ chiudiAllenamento(); game.state='menu'; apriMenu('allenamento'); };
+function piscinaSingola(){
+  const salvata=leggi('pallanuoto-piscina');
+  if(IMPIANTI.some(i=>i.id===salvata)) return salvata;
+  return leggenda(scelta[0])?.impianto||IMPIANTO_CLUB[scelta[0]]||IMPIANTO_PREDEFINITO;
+}
+function mostraNotaPiscina(id,automatica=false){
+  $('notaPiscina').textContent=automatica?'Decisa dalla competizione':id==='sella'?'Campo immaginario':id==='su-siccu'?'Campo storico sul porto':'';
+}
 function aggiornaPiscina(){
   const sel=$('selPiscina'), automatica=!!(partitaTorneo&&torneoAttivo)||!!garaCarriera();
-  if(automatica) sel.value=impiantoDellaGara();
-  else{ const v=leggi('pallanuoto-piscina'); if([...sel.options].some(o=>o.value===v)) sel.value=v; }
+  sel.value=impiantoDellaGara();
   sel.disabled=automatica;
-  $('notaPiscina').textContent=automatica?'Decisa dalla competizione':'';
+  mostraNotaPiscina(sel.value,automatica);
 }
 export function newMatch(){
   chiudiAllenamento(); azzeraReplay();

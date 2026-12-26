@@ -19,7 +19,7 @@ function finta(g) {
 }
 // chi si è toccato: chi è, dove gioca, che cosa sa fare
 export const dettaglio = g => `<div class="rs-chi"><div class="rs-nome"><b>${pulito(g.nomeIntero || g.nome)}${iconaMano(g.mano)}</b><strong>${g.ovr}</strong></div>`
-  + `<p>${ruoli(g).join(', ')}</p>${qualita(g)}${finta(g)}${tornei(g)}</div>`;
+  + `<p>${ruoli(g).join(', ')}</p>${g.notaStorica?'<p>'+pulito(g.notaStorica)+'</p>':''}${qualita(g)}${finta(g)}${tornei(g)}</div>`;
 // la carta dei convocati: nome e valutazione sulla stessa riga, mai una sopra l'altra
 export const carta = g => { const altri = ruoli(g).slice(1); return `<span class="rs-nome"><b>${pulito(g.nome)}${iconaMano(g.mano)}</b><strong>${g.ovr}</strong></span>${altri.length ? `<small>anche ${altri.join(', ')}</small>` : ''}${qualita(g)}`; };
 

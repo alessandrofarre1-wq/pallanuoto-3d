@@ -93,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/prepara
+      - run: npm run leggende
       - run: npm run portiere-felino
       - run: npm run portiere-riflessi
       - run: npm run schemi-tappe

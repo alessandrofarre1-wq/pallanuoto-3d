@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "1.99.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -73,6 +73,7 @@
     "qualita-telefono": "node tests/grafica-arena.mjs",
     "regia-tiro": "node tests/regia-tiro.mjs",
     "tornei": "node tests/tornei.mjs",
+    "leggende": "node tests/leggende.mjs",
     "competizioni-club": "node tests/competizioni-club.mjs",
     "tornei-menu": "node tests/tornei-menu.mjs",
     "carriera": "node tests/carriera.mjs",

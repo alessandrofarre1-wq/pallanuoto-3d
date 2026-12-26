@@ -83,6 +83,45 @@ try{
   assert.match(cl,/Champions League/);assert.match(cl,/GIRONE B/);assert.match(cl,/Pro Recco/);assert.match(cl,/Radnički/);
   await scatta('centro-champions');
   assert.ok(await page.evaluate(()=>window.__pallanuoto.tornei.esportaSalvataggi().campagne.a1),'la stagione di A1 resta salvata');
+  // Dalla pagina iniziale una seconda visita apre la partita singola.
+  // Le rose storiche e la scelta dell'impianto arrivano fino alla gara.
+  await page.reload();
+  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100});
+  await page.locator('#vHome [data-va="squadre"]').click();
+  await page.locator('[data-sezione="leggende"]').click();
+  const storiche=page.locator('#elencoSq [data-sq]');
+  assert.equal(await storiche.count(),5,'campioni di quattro edizioni e Rari Nantes Cagliari');
+  await page.locator('[data-sq="RN09"]').click();
+  await scatta('leggende-selezione');
+  await page.locator('#storiaLeggenda summary').click();
+  const storia=await page.locator('#storiaLeggenda').innerText();
+  assert.match(storia,/Curreli/);
+  assert.match(storia,/2010[–/-](?:20)?11/);
+  assert.match(storia,/A2/);
+  await page.locator('#storiaLeggenda summary').click();
+  await page.locator('#vSquadre [data-va="impostazioni"]').click();
+  assert.equal(await page.locator('#selPiscina').inputValue(),'su-siccu','campo della Rari Nantes Cagliari');
+  await page.locator('#goBtn').click();
+  const storica=await page.evaluate(()=>{
+    const H=window.__pallanuoto;
+    window.__step(180);
+    const t=H.teams[0];
+    return {codice:t.codice, avversaria:H.teams[1].codice, piscina:H.impianti.attuale(),
+      giocatori:t.players.map(p=>p.scheda.nomeIntero), rosa:t.rosa.map(g=>[g.num,g.nome]),
+      portiere:t.players[0].scheda.nomeIntero, costume:t.profiloCostume.codice};
+  });
+  assert.equal(storica.codice,'RN09');
+  assert.equal(storica.piscina,'su-siccu');
+  assert.equal(storica.costume,'RN09');
+  assert.notEqual(storica.codice,storica.avversaria);
+  assert.ok(storica.giocatori.includes('Roberto Angius'));
+  assert.ok(storica.giocatori.includes('Alessandro Farre'));
+  assert.equal(storica.portiere,'Dimitri Dugin');
+  assert.ok(storica.rosa.some(([n,nome])=>n===13&&nome.includes('Stemate')));
+  assert.equal(new Set(storica.rosa.map(([n])=>n)).size,storica.rosa.length);
+  assert.ok(storica.rosa.every(([,nome])=>!['Panico','Del Giudice'].includes(nome)));
+  await scatta('cagliari-su-siccu');
+  console.log('PASS Leggende: rosa 2009–10 della Rari Nantes, scheda storica e partita a Su Siccu');
   assert.deepEqual(errori,[],'nessun errore nella pagina');
   console.log('PASS club nel menu: Serie A1 con la Pro Recco (rosa del club, stemmi, giornata registrata e simulata), Champions League con il Brescia nel girone B');
 }finally{ await browser.close(); await new Promise(r=>server.httpServer.close(r)); }
