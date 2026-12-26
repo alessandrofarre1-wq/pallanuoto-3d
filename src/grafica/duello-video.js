@@ -32,7 +32,7 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lott
   // del busto: più su ci sarebbe la testa), da dove ci arrivano e da dove no, m/s, quanto dietro la schiena (seno) può andare
   // il braccio del centroboa e da dove lascia perdere
   corpo:0.225, comodo:0.36, sopra:0.12, spalla:0.72, tocca:[0.42,0.75], arriva:2.4, dietro:[0.45,0.8],
-  // v2.04, la mano si ritira se il braccio non trova una strada libera: quanto entra nell'altro prima di ritirarsi (m), quanto spazio vuole per tornare (m), in quanto si
+  // v2.05, la mano si ritira se il braccio non trova una strada libera: quanto entra nell'altro prima di ritirarsi (m), quanto spazio vuole per tornare (m), in quanto si
   // ritira e in quanto torna (s)
   ritira:{dentro:0.012, libero:0.05, via:0.25, torna:0.6},
   scosta:[0.28,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
@@ -230,7 +230,7 @@ function tieni(s,O,quale,Q,dt,peso,sulBusto){
       costo+=entra;if(costo<meglio){meglio=costo;meta=g;dentro=entra;spazio=largo;}
     }
     s.gomito=verso(s.gomito,meta,D.svelta*dt);
-    // v2.04: se nemmeno girando il gomito il braccio resta fuori dall'altro (le braccia dei due che si incrociano), la mano si ritira verso la posa del filmato e
+    // v2.05: se nemmeno girando il gomito il braccio resta fuori dall'altro (le braccia dei due che si incrociano), la mano si ritira verso la posa del filmato e
     // torna sull'altro quando c'è spazio; in mezzo resta dov'è, così non va avanti e indietro
     const T=D.ritira;s.ritira=dentro>T.dentro?Math.min(1,s.ritira+dt/T.via):spazio>T.libero?Math.max(0,s.ritira-dt/T.torna):s.ritira;
   }

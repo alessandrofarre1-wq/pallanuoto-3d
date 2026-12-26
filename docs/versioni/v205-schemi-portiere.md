@@ -1,4 +1,4 @@
-# v2.04 — Schemi sotto i cambi e portiere che torna a nuoto
+# v2.05 — Schemi sotto i cambi e portiere che torna a nuoto
 Richiesta di Ale, dal video di una partita del 26/12: «secondo me i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti» e «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le braccia e non è normale».
 Schemi: i tre riquadri, il tasto dell’emergenza sulla boa e la lotta al centro stanno nella riga in basso al centro; CAMBI in quella sopra. Su un telefono stretto, dove gli schemi vanno su due righe, CAMBI sale sopra la seconda. La TV tiene libera la stessa fascia di prima, così l’inquadratura non cambia (`stile.css`, `hud.js`, `grafica/fascia-touch.js`).
 Portiere: lontano più di 3 m dal suo posto si distende e nuota a stile libero guardando dove va, si rialza a 1,2 m e finisce di gambe; fra i pali resta in verticale come nella v1.60 (lì non è mai a più di 2,7 m). Non vale con la palla in mano, sul tiro, sulla palombella e da settimo uomo (`portiereANuoto` in `portiere-movimento.js`, `PORTIERE_FELINO.nuota` e `arriva`, `muoviVerso` in `partita.js`).

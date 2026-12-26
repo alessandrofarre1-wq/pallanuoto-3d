@@ -68,7 +68,7 @@ function controllaTablet(tasti,v,profilo){
       assert.ok(Math.hypot(vx,vy)>a.hitW/2,profilo+' pulsante su '+b.id+' / '+a.id);
     }
   }
-  for(const b of Object.values(tasti).filter(k=>k.id.startsWith('schema')))assert.ok(tasti.cambi.giu<b.su,profilo+' CAMBI sopra gli schemi (v2.04)');
+  for(const b of Object.values(tasti).filter(k=>k.id.startsWith('schema')))assert.ok(tasti.cambi.giu<b.su,profilo+' CAMBI sopra gli schemi (v2.05)');
 }
 
 try{
@@ -171,7 +171,7 @@ try{
         });
         r.difesa=await pg.evaluate(geometrie);
         assert.equal(await pg.locator('.tb[data-b="pass"] b.et-contrasta').isVisible(),true,p.id+' CONTRASTA in difesa');
-        if(!prima&&p.tablet)assert.ok(r.difesa.cambi.giu<r.difesa.emergenza.su&&r.difesa.emergenza.centro,p.id+' CAMBI sopra l’aiuto difensivo (v2.04)');
+        if(!prima&&p.tablet)assert.ok(r.difesa.cambi.giu<r.difesa.emergenza.su&&r.difesa.emergenza.centro,p.id+' CAMBI sopra l’aiuto difensivo (v2.05)');
         await pg.evaluate(()=>{
           const H=window.__pallanuoto,p=H.teams[0].players[2];
           H.regole.giveBall(p);H.__setCtrl(p);window.__passiTablet(2);

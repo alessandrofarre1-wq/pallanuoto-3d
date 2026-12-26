@@ -1,4 +1,4 @@
-// v2.04, il portiere torna in porta a nuoto (video di Ale del 26/12). Ale: «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le
+// v2.05, il portiere torna in porta a nuoto (video di Ale del 26/12). Ale: «il portiere dopo lo scatto iniziale raggiunge la porta senza nuotare con le
 // braccia e non è normale». Partita vera dal fischio d'inizio: i due portieri partono a 3,75 m dal centro della porta, si distendono, nuotano verso il loro
 // posto, si rialzano a PORTIERE_FELINO.arriva metri e finiscono di gambe; poi, fra i pali, restano in verticale come prima. Uso: npm run portiere-nuota
 import assert from 'node:assert/strict';

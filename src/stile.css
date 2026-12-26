@@ -213,7 +213,7 @@ body:not(.gioco) :is(#hud,#tac,#chiamateAttacco,#emergenzaBoa,#player,#cronaca,#
 /* ---------- schemi: in alto a sinistra (chiusi mostrano solo lo schema in uso; oro = scelta attiva) ---------- */
 #tac{position:fixed;top:calc(44px + var(--st));right:calc(100px + var(--sr));display:flex;gap:4px;z-index:9;flex-wrap:wrap;justify-content:flex-start;max-width:min(40vw,420px)}
 /* Chiamate in parità: una scelta durante l'azione, poi il campo torna libero. */
-/* v2.04 (Ale: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti»): riga in basso per schemi,
+/* v2.05 (Ale: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti»): riga in basso per schemi,
    emergenza e lotta al centro, che non compaiono mai insieme; CAMBI nella riga sopra */
 #chiamateAttacco{position:fixed;left:calc((100vw + var(--sl) - var(--sr))/2);bottom:calc(8px + var(--sb));transform:translateX(-50%);width:min(330px,calc(100vw - 440px - var(--sl) - var(--sr)));display:flex;flex-wrap:wrap;gap:5px;z-index:9}
 #schemaZonaCampo[hidden],#chiamateAttacco[hidden]{display:none}
@@ -652,7 +652,7 @@ body.touch #fps b{font-size:12px}
 #qte small{font-weight:700;opacity:.8;margin-left:.4em}
 @keyframes qteBatte{to{box-shadow:0 0 0 7px rgba(255,200,60,.15),0 4px 14px rgba(0,0,0,.35)}}
 body.touch:not(.senza-tasti) #qte{display:none}
-body.chiamate-visibili #qte{bottom:calc(var(--sb,0px) + 112px)}      /* v2.04: gli schemi ora stanno nella riga in basso */
+body.chiamate-visibili #qte{bottom:calc(var(--sb,0px) + 112px)}      /* v2.05: gli schemi ora stanno nella riga in basso */
 body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;box-shadow:0 0 0 2px #c7a0ff;animation:none}
 :is(.tb.premi,body.esce-ora .tb[data-b="gk"]){border-color:var(--h-oro)!important;background:rgba(255,200,60,.28)!important;box-shadow:0 0 0 3px var(--h-oro),0 0 18px rgba(255,200,60,.6);animation:qteBatte .5s ease-in-out infinite alternate}
 .tb.premi small{color:var(--h-oro);font-weight:900}

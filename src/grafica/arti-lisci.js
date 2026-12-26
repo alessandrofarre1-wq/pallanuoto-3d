@@ -16,7 +16,7 @@ export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.
 // parte è girata la figura (i movimenti del video la girano e contro-girano le ossa: il corpo resta dov'è, la figura no)
 const GRUPPI={ braccia:[['bracD',false],['avamD',false],['bracS',false],['avamS',false]], gambe:[['cosciaD',true],['gambaD',false],['cosciaS',true],['gambaS',false]] };
 const PIEDI=['piedeD','piedeS'];
-// GOMITO (v2.04): indice dell'avambraccio in GRUPPI.braccia → spalla, gomito e polso dello stesso braccio
+// GOMITO (v2.05): indice dell'avambraccio in GRUPPI.braccia → spalla, gomito e polso dello stesso braccio
 const GOMITI={1:['bracD','avamD','manoD'],3:['bracS','avamS','manoS']};
 const dir=new THREE.Vector3();
 // quanto è piegato il gomito (rad, 0 = teso) con l'avambraccio girato di q rispetto al braccio; lascia in «dir» il verso dell'avambraccio
@@ -62,7 +62,7 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     // la distanza dalla posa chiesta si chiude come una molla smorzata al limite, passo esatto (come ASSETTO_VISTA in pose.js)
     b.copy(v).addScaledVector(r,w);v.addScaledVector(b,-w*dt).multiplyScalar(ex);r.addScaledVector(b,dt).multiplyScalar(ex);S.scarto[i]=r.length();
     q.copy(rotazione(r,qd).multiply(voluto)).normalize();
-    // GOMITO (v2.04): l'avambraccio rimasto indietro mentre la piega cambia verso passava per una piega più stretta di quella di partenza e di quella
+    // GOMITO (v2.05): l'avambraccio rimasto indietro mentre la piega cambia verso passava per una piega più stretta di quella di partenza e di quella
     // d'arrivo (il marcatore di boa nel cambio di lato con le anche: 152° con la posa che ne chiedeva 130). La molla non piega più di quanto chiede la posa,
     // o di «gomito» se la posa chiede meno, e un gomito già più piegato si riapre a «apre» rad/s, senza scatti: quello che avanza si toglie raddrizzando l'avambraccio
     if(G){

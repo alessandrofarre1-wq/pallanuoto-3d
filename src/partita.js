@@ -50,7 +50,7 @@ function muoviVerso(p,tg,dt){
   } else p.scivolaAI=false;
   // v0.67: chi è lontano dal suo posto (oltre 4 m) scatta da solo, tranne nelle transizioni quando il posto dice «nuota» (SCATTI):
   // prima la regola dei 4 m faceva scattare tutti in ripartenza e in rientro fino a stamina 0,35, la soglia dei cambi
-  const aNuoto=!!tg.gk&&portiereANuoto(p,tg,d);      // v2.04: il portiere lontano dal suo posto nuota, non scivola in piedi
+  const aNuoto=!!tg.gk&&portiereANuoto(p,tg,d);      // v2.05: il portiere lontano dal suo posto nuota, non scivola in piedi
   const sprint = tg.gk ? aNuoto : ((tg.sprint && d>0.6) || (!tg.nuota && d>4 && p.stamina>0.35));
   if(tg.gk&&!aNuoto&&muoviPortiere(p,tg,dt))return;
   if(tg.gk&&!aNuoto){ // lontano dai pali torna a nuoto; spostamento laterale del portiere: di posizione (lento o svelto secondo Posizione) oppure in tuffo (Riflessi); stanco è più lento

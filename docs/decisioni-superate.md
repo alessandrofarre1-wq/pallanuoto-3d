@@ -1,4 +1,4 @@
-## v2.04 — Schemi sopra i cambi, portiere che torna in piedi
+## v2.05 — Schemi sopra i cambi, portiere che torna in piedi
 
 I riquadri degli schemi stavano nella riga alta al centro (60 px dal fondo) e CAMBI in quella bassa (8 px), con il tasto dell’emergenza sulla boa che saliva sopra CAMBI (`sopra-cambi`). Ale, dal video del 26/12: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti». Ora schemi, emergenza e lotta al centro stanno nella riga bassa e CAMBI in quella sopra; se su un telefono stretto gli schemi vanno su due righe, CAMBI sale sopra la seconda. La TV tiene libera la stessa fascia di prima. Le attese di `tests/comandi-tablet.mjs` sono cambiate di conseguenza (CAMBI sopra gli schemi e sopra l’aiuto difensivo).
 
