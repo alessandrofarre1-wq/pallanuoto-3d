@@ -1,65 +1,70 @@
-// I saluti si svolgono a coppie. La distanza firmata distingue un compagno
-// che si sta avvicinando da uno che è appena passato davanti alla spalla.
-const limita = v => Math.max(0, Math.min(1, v));
-const sfuma = v => { const u = limita(v); return u*u*(3-2*u); };
+import { CAMMINI_REGISTRATI, INCONTRI_REGISTRATI, campionaCammino, campionaIncontro } from './incontro-registrato.js';
 
-export function passoDelSaluto(p, progresso, xFila) {
+// Due passaggi ripresi dalla stessa sponda. Il secondo gruppo si incontra
+// qualche metro più avanti. Il taglio avviene quando il primo ha già sfilato.
+const incontri = [
+  { tipo:'alto', indice:3, x:-3, z:13.8 },
+  { tipo:'basso', indice:5, x:3, z:13.8 },
+];
+export const DURATA_SALUTI = 4;
+const taglio = () => INCONTRI_REGISTRATI.alto.durata;
+export function quadroSaluto(progresso) {
+  const t = progresso * DURATA_SALUTI;
+  const secondo = t >= taglio();
+  const incontro = incontri[Number(secondo)];
+  const tempo = t - (secondo ? taglio() : 0);
+  return { ...incontro, progresso:Math.min(1, tempo / INCONTRI_REGISTRATI[incontro.tipo].durata) };
+}
+
+// Calcola la traslazione dai metri percorsi dal tallone nella registrazione.
+// Il punto fisso dell'ancoraggio può essere l'ingresso, il taglio o l'uscita.
+export function camminaSulBordo(p, x, z, direzione, secondi) {
+  const variante = (p.i+p.team.idx) % CAMMINI_REGISTRATI.length;
+  const fase = (p.i*.381+p.team.idx*.243) % CAMMINI_REGISTRATI[variante].durata;
+  const inizio = campionaCammino(variante, fase);
+  const s = campionaCammino(variante, fase+secondi);
+  p.registrazione = s;
+  p.rotazioneIncontro = direzione < 0 ? Math.PI : 0;
+  p.x = x + direzione*(s.x-inizio.x);
+  p.z = z + direzione*(s.z-inizio.z);
+  p.fx = direzione*s.fx;
+  p.fz = direzione*s.fz;
+  p.gesto = 'cammina';
+}
+
+export function passoDelSaluto(p, progresso) {
+  const tempo = progresso * DURATA_SALUTI;
   const direzione = p.team.dir;
-  const percorso = 1.60 + (p.n-1)*.90;
-  const normale = xFila + direzione*percorso*progresso;
-  const aiCapi = sfuma(progresso/.12)*sfuma((1-progresso)/.12);
-  const vicino = Math.exp(-normale*normale/8);
-  const ritmo = Math.sin(progresso*2*Math.PI + p.uid*.77);
-  // Rallenta per il saluto e riallunga il passo dopo aver superato il compagno.
-  // Il primo e l'ultimo appoggio combaciano con la fase precedente e successiva.
-  p.x = normale - aiCapi*vicino*.58*Math.tanh(normale/1.26)
-    + .065*ritmo*Math.sin(Math.PI*progresso)**2;
-  p.distanzaPassi = (p.x-xFila)*direzione;
-  p.passata = .93 - .19*vicino + .055*ritmo;
+  const incontro = incontri.find(c => c.indice === p.i);
   p.gesto = 'cammina';
   p.fx = direzione;
   p.fz = 0;
-}
-
-function guardaEAlza(p, altro, punto) {
-  const davanti = (altro.x-p.x)*p.team.dir;
-  const distanzaLato = Math.abs(altro.z-p.z);
-  const anticipo = 2.40+.21*Math.sin(p.uid);
-  const guarda = sfuma((anticipo-davanti)/.88)*sfuma((davanti+4.40)/4.05);
-  const angolo = Math.atan2(distanzaLato, davanti);
-  const carica = sfuma((1.38-davanti)/.95)*sfuma((davanti+.88)/.70);
-  const peso = sfuma((.58-davanti)/.51)*sfuma((davanti+.44)/.37);
-  // Dopo il contatto si accompagna il passaggio con le spalle senza forzare
-  // il collo oltre la sua escursione. Il bacino resta rivolto lungo la corsia.
-  p.incontro = {
-    guarda, carica, davanti,
-    testa: -guarda*Math.min(angolo, 1.95),
-    spalle: -guarda*Math.min(.44*angolo,.67),
-    cenno: sfuma((.72-davanti)/.50)*sfuma((davanti+.25)/.53),
-  };
-  p.pesoCinque = peso;
-  p.cinque = { mano:1, altro, punto };
-  // Il controllore delle falangi della partita apre soltanto la destra.
-  if(carica>.18)p.cinqueCambio = { mano:1, u:.50 };
-}
-
-export function sincronizzaCinque([casa, ospiti]) {
-  const coppie = Math.min(casa.length,ospiti.length);
-  for(let i=0;i<coppie;i++){
-    const a=casa[i], b=ospiti[i];
-    const punto = { x:(a.x+b.x)/2, y:1.75+.065*Math.sin(i*2.39), z:(a.z+b.z)/2 };
-    guardaEAlza(a,b,punto);
-    guardaEAlza(b,a,punto);
-  }
-  // Una formazione può presentare più riserve dell'altra. Chi chiude la
-  // fila riconosce l'ultimo avversario senza tendere un palmo senza risposta.
-  for(const [propri,altri] of [[casa,ospiti],[ospiti,casa]]){
-    const ultimo=altri.at(-1);
-    if(!ultimo)continue;
-    for(let i=coppie;i<propri.length;i++){
-      const p=propri[i];
-      guardaEAlza(p,ultimo,null);
-      p.cinque=null;p.cinqueCambio=null;p.pesoCinque=0;p.incontro.carica=0;
+  if (incontro) {
+    const { tipo, x, z } = incontro;
+    // Chi arriva dalla metà sinistra continua verso destra anche dopo il taglio.
+    const attore = Number(tipo === 'alto' ? direzione > 0 : direzione < 0);
+    const t = tempo - (tipo === 'basso' ? taglio() : 0);
+    const durata = INCONTRI_REGISTRATI[tipo].durata;
+    // L'ultima frazione di fotogramma completa la seconda inquadratura.
+    const locale = Math.max(0, Math.min(durata, t));
+    const campione = campionaIncontro(tipo, attore, locale);
+    p.x = x + campione.x;
+    p.z = z + campione.z;
+    if (t >= 0 && (t < durata || tipo === 'basso')) {
+      p.registrazione = campione;
+      p.fx = campione.fx;
+      p.fz = campione.fz;
+      return;
     }
+    camminaSulBordo(p, p.x, p.z, direzione, t-locale);
+  } else {
+    // Atleti che hanno già incrociato le squadre e compagni in arrivo.
+    // L'intervallo tra i due gruppi lascia visibili le mani in primo piano.
+    const ordine = p.i - Number(p.i>3) - Number(p.i>5);
+    const passati = ordine % 2 === 0;
+    const posto = Math.floor(ordine/2);
+    const x = direzione*(passati ? 1 : -1)*(8+posto*1.14);
+    const z = 13.8-direzione*(.49+.08*Math.sin(p.i*1.9));
+    camminaSulBordo(p, x, z, direzione, tempo-2);
   }
 }

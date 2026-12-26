@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
 import { LEGGENDE } from '../src/dati/leggende.js';
 import { postiSuDueTribune, postiTridimensionali } from '../src/grafica/posti-pubblico.js';
 
 globalThis.window ??= {};
-const { posizionaPregara, preparaFiguranti, sincronizzaCinque, preparaScambi } = await import('../src/grafica/pregara-coreografia.js');
-const { FASI_PREGARA } = await import('../src/pregara.js');
+const { posizionaPregara, preparaFiguranti, preparaScambi } = await import('../src/grafica/pregara-coreografia.js');
+const { FASI_PREGARA, momentoPregara } = await import('../src/pregara.js');
+const { campionaIncontro, campionaCammino, INCONTRI_REGISTRATI } = await import('../src/grafica/incontro-registrato.js');
+const { quadroSaluto } = await import('../src/grafica/pregara-cinque.js');
 const cagliari=LEGGENDE.find(s=>s.codice==='RN09');
 const squadre=Array.from({length:2},(_,idx)=>{
   const rosa=cagliari.giocatori.slice(0,13).map(g=>({...g,ovr:g.livello})),dir=idx?-1:1;
@@ -16,8 +19,7 @@ const cast=squadre.map(preparaFiguranti),tutti=cast.flat();
 const capitani=cast.map(gruppo=>gruppo.find(p=>p.capitano));
 assert.deepEqual(capitani.map(p=>[p.scheda.nomeIntero,p.scheda.num]),[['Luca Terrosu',3],['Luca Terrosu',3]]);
 assert.equal(tutti.length,26);
-let tempo=0,incontri=0,palloni=0,aBraccia=0;
-const gestiSaluto=new Map(tutti.map(p=>[p,{prima:false,dopo:false,contatti:0}]));
+let tempo=0,palloni=0,aBraccia=0;
 
 for(const {fase,durata} of FASI_PREGARA){
   for(let f=0;f<=120;f++){
@@ -29,20 +31,6 @@ for(const {fase,durata} of FASI_PREGARA){
         return vicini.some(p=>p.tuffo<=.34)&&vicini.some(p=>p.tuffo>=.68&&p.tuffo<=.83)&&vicini.some(p=>p.tuffo>=.98);
       });
       assert.ok(alternaGesti,'A metà inquadratura quattro vicini mostrano carico, ingresso e nuoto');
-    }
-    if(fase==='cinque'){
-      sincronizzaCinque(cast);
-      for(const p of tutti){
-        const {davanti,testa,carica}=p.incontro,stato=gestiSaluto.get(p);
-        assert.equal(p.cinque.altro.i,p.i);
-        if(davanti>.70&&davanti<1.6&&testa<-.4&&p.pesoCinque===0)stato.prima=true;
-        if(davanti<-.36&&davanti>-.76&&testa<-.62&&carica>0)stato.dopo=true;
-        if(p.pesoCinque===1){stato.contatti++;assert.ok(testa<-1.42&&carica>.9);}
-      }
-      for(const p of tutti.filter(p=>p.pesoCinque===1)){
-        assert.equal(p.cinque.altro.cinque.altro,p);assert.deepEqual(p.cinque.punto,p.cinque.altro.cinque.punto);
-        assert.ok(Math.abs(p.x-p.cinque.punto.x)<.07);assert.ok(Math.abs(p.z-p.cinque.punto.z)<.5);incontri++;
-      }
     }
     if(fase==='acqua'){
       const gesti=new Set(tutti.map(p=>p.gesto));
@@ -71,30 +59,99 @@ for(const {fase,durata} of FASI_PREGARA){
   }
   tempo+=durata;
 }
-for(const saluto of gestiSaluto.values()){
-  assert.ok(saluto.prima&&saluto.dopo,'Ogni coppia si riconosce prima del cinque e mentre si supera');
-  assert.ok(saluto.contatti>=1&&saluto.contatti<=3,'Il palmo incontra il compagno senza restare appiccicato');
-}
-const angoloPrecedente=new Map();
-for(let frame=0;frame<=360;frame++){
-  const u=frame/360;
-  for(const p of tutti)posizionaPregara(p,'cinque',u,42+6*u);
-  sincronizzaCinque(cast);
-  for(const p of tutti){
-    const angolo=p.incontro.testa;
-    if(angoloPrecedente.has(p))assert.ok(Math.abs(angolo-angoloPrecedente.get(p))<.082,'Il collo deve accompagnare il passo senza uno scatto di ritorno');
-    angoloPrecedente.set(p,angolo);
-  }
-}
-const spaiato=cast[1].at(-1);
-for(const p of tutti)posizionaPregara(p,'cinque',.86,47.16);
-sincronizzaCinque([cast[0].slice(0,-1),cast[1]]);
-assert.equal(spaiato.pesoCinque,0);
-assert.equal(spaiato.cinque,null);
 assert.ok(palloni>180&&aBraccia>250);
 assert.equal(JSON.stringify(squadre),originali,'La coreografia deve lasciare intatti gli oggetti dei convocati');
 const normali=postiTridimensionali(),pieni=postiTridimensionali(true);
 assert.equal(normali.length,130);assert.ok(pieni.length>490);
 assert.equal(new Set(postiSuDueTribune(pieni).map(p=>[p.x,p.y,p.z,p.ry].join())).size,pieni.length);
 for(let tipo=0;tipo<4;tipo++)assert.ok(pieni.filter(p=>p.tipo===tipo).length<=160);
-console.log(`Pregara: ${FASI_PREGARA.length} scene, ${gestiSaluto.size/2} coppie, ${incontri} palmi verificati nei frame di contatto, ${palloni} voli e ${aBraccia} prese nei frame del riscaldamento, ${pieni.length} posti di tribuna.`);
+// Il tempo è quello delle due acquisizioni originali, comprese l'ultima
+// mezza posa a 120 Hz e la piccola coda del secondo piano prima del tuffo.
+const sceneSaluto=[
+  {tipo:'alto', atleti:['20_11','21_11'], indice:3, origine:[-3,13.8], durata:1.925, attoreCasa:1},
+  {tipo:'basso', atleti:['20_12','21_12'], indice:5, origine:[3,13.8], durata:245/120, attoreCasa:0},
+];
+const inizio=44, durata=4, taglio=sceneSaluto[0].durata;
+const cammini=new Set([campionaCammino(0,0).tipo,campionaCammino(1,0).tipo]);
+const presso=(a,b,tol=1e-7)=>Math.abs(a-b)<tol;
+assert.equal(momentoPregara(inizio-1/120).fase,'presentazione');
+assert.equal(momentoPregara(inizio).fase,'cinque');
+assert.equal(momentoPregara(inizio+durata-1/120).fase,'cinque');
+assert.equal(momentoPregara(inizio+durata).fase,'rientro');
+
+function posaSulBordo(gruppi,t){
+  const u=t/durata;
+  for(const p of gruppi.flat())posizionaPregara(p,'cinque',u,inizio+t);
+  const c=sceneSaluto[t>=taglio?1:0];
+  const quadro=quadroSaluto(u);
+  assert.equal(quadro.tipo,c.tipo,'La camera segue la coppia che si sta salutando');
+  assert.equal(quadro.indice,c.indice);
+  const locale=Math.min(c.durata,t-(c.tipo==='alto'?0:taglio));
+  const attivi=[];
+  for(const p of gruppi.flat()){
+    const s=p.registrazione;
+    assert.ok(p.visibile&&p.secco&&p.z>=12.5,'I convocati restano sul bordo');
+    if(p.i!==c.indice){
+      assert.ok(cammini.has(s?.tipo),'Gli altri atleti proseguono con una camminata registrata');
+      continue;
+    }
+    const attore=p.team.idx===0?c.attoreCasa:1-c.attoreCasa;
+    assert.equal(s?.tipo,c.tipo);
+    assert.equal(s.attore,attore);
+    assert.ok(presso(s.tempo,locale),'Le due persone conservano il tempo della registrazione');
+    const rif=campionaIncontro(c.tipo,attore,locale);
+    assert.ok(presso(p.x,c.origine[0]+rif.x)&&presso(p.z,c.origine[1]+rif.z),
+      'La coppia conserva la posizione relativa della ripresa su un solo punto del bordo');
+    assert.ok(presso(p.fx,rif.fx)&&presso(p.fz,rif.fz));
+    const [x,y,z]=s.mano;
+    attivi.push([p.x+x,p.quota+s.y+s.a.dy+y,p.z+z]);
+  }
+  assert.equal(attivi.length,2,'Una sola coppia alla volta in entrambi i piani');
+  const [a,b]=attivi;
+  return {distanza:Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),altezza:(a[1]+b[1])/2};
+}
+
+const partenze=new Map(),posizioniPrecedenti=new Map();
+let massimoPasso=0;
+for(let frame=0;frame<=durata*60;frame++){
+  posaSulBordo(cast,frame/60);
+  for(const p of tutti){
+    const prima=posizioniPrecedenti.get(p);
+    if(prima)massimoPasso=Math.max(massimoPasso,Math.hypot(p.x-prima[0],p.z-prima[1]));
+    posizioniPrecedenti.set(p,[p.x,p.z]);
+    if(p.i===3||p.i===5)continue;
+    if(frame===0)partenze.set(p,p.x);
+    if(frame===durata*60)assert.ok(Math.abs(p.x-partenze.get(p))>2,'La fila continua a passare durante i due saluti');
+  }
+}
+assert.ok(massimoPasso<.065,'Nessun atleta salta di posizione passando dalla camminata al saluto o al taglio di camera');
+for(const t of [taglio-1e-5,taglio,taglio+1e-5])posaSulBordo(cast,t);
+// Una rosa di soli sette convocati incontra quella da tredici. I sei atleti
+// in più restano nella propria fila durante entrambe le inquadrature.
+const castAsimmetrico=[cast[0].slice(0,7),cast[1]];
+for(const t of [.5,taglio,3.8])posaSulBordo(castAsimmetrico,t);
+const prove=sceneSaluto.map(c=>{
+  const meta=INCONTRI_REGISTRATI[c.tipo];
+  assert.deepEqual(meta.attori,c.atleti);
+  assert.ok(presso(meta.durata,c.durata),'Nessuna accelerazione o pausa fra i campioni');
+  const istante=(c.tipo==='alto'?0:taglio)+meta.contatto;
+  const prima=posaSulBordo(cast,istante-.20),tocco=posaSulBordo(cast,istante),dopo=posaSulBordo(cast,istante+.20);
+  assert.ok(tocco.distanza<.015,'I bersagli delle due mani si incontrano sullo stesso fotogramma');
+  assert.ok(prima.distanza>.12&&dopo.distanza>.12,'Le mani si avvicinano e si separano');
+  return {saluto:c.tipo,atletiCMU:c.atleti,postoInRosa:c.indice+1,secondiDellaRipresa:meta.durata,
+    secondoDelContatto:inizio+istante,quotaBersaglioDalPavimentoMetri:+(tocco.altezza-.31).toFixed(3),
+    distanzaBersagliCm:{primaDi200ms:+(100*prima.distanza).toFixed(2),alContatto:+(100*tocco.distanza).toFixed(2),dopo200ms:+(100*dopo.distanza).toFixed(2)}};
+});
+assert.ok(prove[0].quotaBersaglioDalPavimentoMetri-prove[1].quotaBersaglioDalPavimentoMetri>.55,
+  'Il cinque basso incontra il palmo a una quota distinta da quello alto');
+for(const p of tutti){
+  posizionaPregara(p,'rientro',0,inizio+durata);
+  assert.equal(p.registrazione,null,'I saluti terminano prima del tuffo');
+}
+const rapporto=process.argv.find(arg=>arg.startsWith('--rapporto='))?.slice(11);
+if(rapporto)writeFileSync(rapporto,JSON.stringify({
+  metodo:'Coreografia della scena campionata a 60 Hz da 44 a 48 s, più istanti esatti ai due lati del taglio. Le distanze riguardano i bersagli delle mani nella cattura adattata alla scena. Per la prova delle superfici dei palmi sul modello renderizzato si vedano le verifiche articolari.',
+  scena:'cinque',inizioSecondi:inizio,durataSecondi:durata,frequenzaHz:60,campioniDiScena:durata*60+1,passaggioDiCameraSecondi:inizio+taglio,
+  massimoPassoOrizzontaleCmPerFotogramma:+(100*massimoPasso).toFixed(2),camminate:[...cammini],formatiRose:[[13,13],[7,13]],incontri:prove
+},null,2)+'\n');
+console.log(`Pregara: ${FASI_PREGARA.length} scene, alto e basso registrati, ${palloni} voli e ${aBraccia} prese nei frame del riscaldamento, ${pieni.length} posti di tribuna.`);

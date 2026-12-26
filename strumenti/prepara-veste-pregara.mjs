@@ -63,6 +63,16 @@ function legatura(x, y, z) {
 for (const node of scena.listChildren().filter(n => n.getMesh())) {
   const primitive = node.getMesh().listPrimitives()[0], pos = primitive.getAttribute('POSITION');
   const js = new Uint16Array(pos.getCount()*4), ws = new Float32Array(js.length);
+  const asseManica = pos.getArray();
+  for(let i=0;i<pos.getCount();i++){
+    const x=asseManica[3*i], lato=x<0?'r':'l';
+    const gomito=giunture['lowerarm_'+lato].luogo.x;
+    const polso=giunture['hand_'+lato].luogo.x;
+    const u=limita((x-gomito)/(polso-gomito));
+    // Il tessuto segue l'avambraccio. Il centro del risvolto arretra di
+    // cinque centimetri al polso e si raccorda alla manica fino al gomito.
+    asseManica[3*i]-=Math.sign(x)*.052*u*u*(3-2*u);
+  }
   for (let i=0;i<pos.getCount();i++) {
     for (const [k,[osso,peso]] of legatura(...pos.getElement(i,[])).entries()) {
       js[4*i+k]=osso; ws[4*i+k]=peso;

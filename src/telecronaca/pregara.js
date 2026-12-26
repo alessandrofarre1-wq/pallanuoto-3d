@@ -196,7 +196,8 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const protagonisti = presenti.length ? { fonte: osservati ? 'formazione' : 'rosa',
     testo: presenti.map(p => p.nome + (osservati ? ' (' + p.valutazione + ')' : '')).join(' · ') } : null;
   registra('presentazione', 'presentazione', 35, 44, [prendi('presentazione', 'standard'), ...presenti.map(persona)], protagonisti);
-  registra('cinque', 'cinque', 42, 48, [prendi('cinque')], null, { facoltativo: true });
+  // Il saluto è tra avversari. La voce può chiudere sull'inizio del rientro.
+  registra('cinque', 'cinque', 44, 48.25, [prendi('cinque', 'traAvversari')], null, { facoltativo: true });
   if (pronostico) {
     const previsione = pronostico.favorita ? prendi('pronostico', 'favorita', { teamCode: pronostico.favorita }) : prendi('pronostico', 'equilibrio');
     registra('pronostico', 'cerchio', 51, 58.8, [previsione], pronostico);

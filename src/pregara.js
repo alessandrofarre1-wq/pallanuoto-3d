@@ -2,7 +2,7 @@
 // finché il gioco riprende, anche saltando mentre si carica la scena.
 export const FASI_PREGARA = Object.freeze([
   ['tribuna', 6], ['ingresso', 5], ['secco', 5], ['tuffo', 3],
-  ['acqua', 12], ['uscita', 4], ['presentazione', 7], ['cinque', 6],
+  ['acqua', 12], ['uscita', 4], ['presentazione', 9], ['cinque', 4],
   ['rientro', 3], ['cerchio', 7], ['linea', 5],
 ].map(([fase, durata]) => Object.freeze({ fase, durata })));
 export const DURATA_PREGARA = FASI_PREGARA.reduce((totale, fase) => totale + fase.durata, 0);

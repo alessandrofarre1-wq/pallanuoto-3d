@@ -1,5 +1,16 @@
 {
-  "durata": 63.03056689342404,
+  "metodo": "Regia di gioco eseguita in Chromium con le preferenze predefinite, Italia–Ungheria e risultato salvato Ungheria–Serbia 12–9. Un AudioWorklet cattura il solo canale delle due voci in tempo reale. Ciascun avvio e fine sono rilevati sul clock di Web Audio. Il provino MP3 contiene 63 s di PCM codificati senza normalizzazione.",
+  "volumeTelecronaca": 0.8,
+  "campioniPCM": 2778300,
+  "durataPCM": 63.0,
+  "piccoPCM_dBFS": -4.18,
+  "rmsPCM_dBFS": -22.31,
+  "interventiAvviati": 9,
+  "registrazioniRiprodotte": 18,
+  "durataDelleRegistrazioniSecondi": 40.87,
+  "intervalloMinimoFraRegistrazioniSecondi": 0.038,
+  "frequenza": 44100,
+  "durata": 64.07836734693878,
   "spento": 0,
   "scaletta": [
     [
@@ -32,7 +43,7 @@
     ],
     [
       "cinque",
-      2.47
+      3.88
     ],
     [
       "pronostico",
@@ -50,7 +61,7 @@
   "eventi": [
     {
       "id": "saluto",
-      "da": 0.499,
+      "da": 0.29,
       "scena": "tribuna",
       "testo": "Benvenuti alla partita. Ci siamo anche noi, pronti a raccontarvela.",
       "clip": [
@@ -59,7 +70,7 @@
     },
     {
       "id": "risposta",
-      "da": 4.621,
+      "da": 4.328,
       "scena": "tribuna",
       "testo": "Ciao a tutti. Oggi terrei d’occhio soprattutto il duello ai due metri.",
       "clip": [
@@ -68,7 +79,7 @@
     },
     {
       "id": "ingresso",
-      "da": 8.249,
+      "da": 7.988,
       "scena": "ingresso",
       "testo": "Da una parte, l’Italia. Ed ecco l’Ungheria.",
       "clip": [
@@ -78,7 +89,7 @@
     },
     {
       "id": "precedente",
-      "da": 11.291,
+      "da": 11.038,
       "scena": "secco",
       "testo": "Queste due nazionali si sono affrontate all’Europeo in Croazia del duemilaventiquattro. In quella partita vinse l’Italia, dodici a sette.",
       "clip": [
@@ -102,7 +113,7 @@
     },
     {
       "id": "presentazione",
-      "da": 35.08,
+      "da": 35.039,
       "scena": "presentazione",
       "testo": "Lorenzo Bruni · Benedek Batizi",
       "clip": [
@@ -113,16 +124,16 @@
     },
     {
       "id": "cinque",
-      "da": 42.048,
+      "da": 44.028,
       "scena": "cinque",
-      "testo": "I compagni si danno il cinque, uno dopo l’altro.",
+      "testo": "Passano in fila, palmo contro palmo. È l’ultimo saluto prima di cominciare.",
       "clip": [
-        "pregara_cinque_standard_02"
+        "pregara_cinque_standard_04"
       ]
     },
     {
       "id": "pronostico",
-      "da": 51.049,
+      "da": 51.037,
       "scena": "cerchio",
       "testo": "Ungheria favorita · 76–84",
       "clip": [
@@ -131,7 +142,7 @@
     },
     {
       "id": "sprint",
-      "da": 58.009,
+      "da": 58.018,
       "scena": "linea",
       "testo": "Le squadre prendono posizione per la prima palla. Pronti allo sprint.",
       "clip": [
@@ -141,98 +152,98 @@
   ],
   "native": [
     {
-      "da": 0.499,
+      "da": 0.29,
       "durata": 3.83,
-      "fine": 4.331
+      "fine": 4.13
     },
     {
-      "da": 4.621,
+      "da": 4.328,
       "durata": 3.43,
-      "fine": 8.06
+      "fine": 7.819
     },
     {
-      "da": 8.249,
+      "da": 7.988,
       "durata": 1.6,
-      "fine": 9.851
+      "fine": 9.59
     },
     {
-      "da": 9.999,
+      "da": 9.718,
       "durata": 1.11,
-      "fine": 11.111
+      "fine": 10.829
     },
     {
-      "da": 11.279,
+      "da": 11.038,
       "durata": 6.31,
-      "fine": 17.589
+      "fine": 17.348
     },
     {
       "da": 19.02,
       "durata": 1.36,
-      "fine": 20.39
+      "fine": 20.399
     },
     {
-      "da": 20.468,
+      "da": 20.509,
       "durata": 0.81,
-      "fine": 21.281
+      "fine": 21.328
     },
     {
-      "da": 21.42,
+      "da": 21.449,
       "durata": 2.12,
-      "fine": 23.699
+      "fine": 23.58
     },
     {
-      "da": 23.87,
+      "da": 23.679,
       "durata": 0.73,
-      "fine": 24.61
+      "fine": 24.41
     },
     {
-      "da": 24.668,
+      "da": 24.448,
       "durata": 0.64,
-      "fine": 25.31
+      "fine": 25.089
     },
     {
-      "da": 25.408,
+      "da": 25.208,
       "durata": 2.25,
-      "fine": 27.661
+      "fine": 27.519
     },
     {
-      "da": 27.809,
+      "da": 27.62,
       "durata": 0.6,
-      "fine": 28.43
+      "fine": 28.23
     },
     {
-      "da": 35.08,
+      "da": 35.039,
       "durata": 3.9,
-      "fine": 38.98
+      "fine": 38.94
     },
     {
-      "da": 39.12,
+      "da": 39.068,
       "durata": 0.49,
-      "fine": 39.61
+      "fine": 39.558
     },
     {
-      "da": 39.75,
+      "da": 39.758,
       "durata": 0.71,
-      "fine": 40.461
+      "fine": 40.469
     },
     {
-      "da": 42.04,
-      "durata": 2.47,
-      "fine": 44.51
+      "da": 44.028,
+      "durata": 3.88,
+      "fine": 47.958
     },
     {
-      "da": 51.049,
+      "da": 51.037,
       "durata": 3.41,
-      "fine": 54.457
+      "fine": 54.448
     },
     {
-      "da": 58.009,
+      "da": 58.018,
       "durata": 3.69,
-      "fine": 61.71
+      "fine": 61.759
     }
   ],
   "errori": [],
   "attiveAllaFine": 0,
-  "pcm": 22433280,
+  "pcm": 22568640,
   "compresso": 12555936
 }

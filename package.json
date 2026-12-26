@@ -82,7 +82,7 @@
     "impianti-dati": "node tests/impianti-dati.mjs",
     "foro-pavimento": "node tests/foro-pavimento.mjs",
     "impianti": "node tests/impianti.mjs",
-    "pregara": "node tests/pregara-scena.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs",
+    "pregara": "node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",

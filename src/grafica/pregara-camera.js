@@ -1,4 +1,5 @@
 import { dolce } from './pregara-coreografia.js';
+import { quadroSaluto } from './pregara-cinque.js';
 
 // Tagli televisivi: le accelerazioni sono ai capi del carrello. Le camere
 // restano sotto la copertura anche nelle sale storiche più basse.
@@ -8,7 +9,6 @@ const posizioni={
   secco:[[2.4,2.25,17.1],[4.4,2.01,17.35],[4.25,1.34,13.4],[5.3,1.36,13.4],42],
   tuffo:[[-9.35,1.66,10.65],[-8.62,1.32,9.78],[-5.72,1.12,12.58],[-5.64,.15,10.43],43],
   uscita:[[-8.35,1.82,10.17],[-7.85,2.07,10.53],[-4.55,.28,12.15],[-4.47,1.25,13.05],43],
-  cinque:[[-2.24,3.10,13.33],[-1.98,3.04,13.42],[.02,1.72,13.61],[.04,1.71,13.62],34],
   rientro:[[10.65,1.75,10.22],[9.54,1.30,9.10],[6.78,1.09,12.75],[6.60,.14,10.45],43],
   cerchio:[[-5.9,3.8,5.25],[-7.6,3.25,4.7],[-9.6,.19,0],[-9.8,.22,-.15],45],
   linea:[[.55,7.3,13.75],[.40,9.65,15.75],[0,0,.4],[0,-.10,.65],65],
@@ -25,10 +25,12 @@ export function inquadraPregara(camera,fase,progresso,inMare=false){
     quadro=[[-11.2*lato,2.38,18.55],[-6.3*lato,2.25,18.25],[-7.75*lato,1.30,13.43],[-3.9*lato,1.33,13.43],40];
   }
   if(fase==='cinque'){
-    if(progresso<.53)u=progresso/.53;
-    else{
-      u=(progresso-.53)/.47;
-      quadro=[[2.36,3.14,13.90],[2.12,3.03,13.81],[-.04,1.71,13.61],[.02,1.71,13.62],34];
+    const { tipo, x, z, progresso: locale } = quadroSaluto(progresso);
+    u = locale;
+    if(tipo==='alto'){
+      quadro=[[x-1.42,2.31,z+3.03],[x-1.24,2.30,z+2.99],[x-.06,1.67,z],[x+.08,1.73,z],32];
+    }else{
+      quadro=[[x-2.37,2.07,z+2.55],[x-2.22,2.10,z+2.50],[x+.05,1.48,z],[x-.06,1.50,z],32];
     }
   }
   if(fase==='acqua'){

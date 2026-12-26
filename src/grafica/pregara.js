@@ -8,7 +8,7 @@ import { gocceMesh } from './acqua-eventi.js';
 import { quotaSuperficie, tempoAcqua } from './sottacqua.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { animaFigurante } from './pregara-animazioni.js';
-import { posizionaPregara, preparaFiguranti, preparaScambi, sincronizzaCinque } from './pregara-coreografia.js';
+import { posizionaPregara, preparaFiguranti, preparaScambi } from './pregara-coreografia.js';
 import { preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
 export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
@@ -132,7 +132,6 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(!regia)return;
   const cambio=fase!==regia.ultimaFase,{persone,squadre}=regia;
   for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
-  if(fase==='cinque')sincronizzaCinque(squadre);
   const scambi=fase==='acqua'?preparaScambi(squadre,progresso*12):[];
   for(const m of Object.values(attrezzatura))m.count=0;
   inquadraPregara(camera,fase,progresso,scene.userData.campoInMare);animateWater(regia.acqua+secondi);

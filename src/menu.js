@@ -485,7 +485,7 @@ window.addEventListener('keydown',e=>{
 },true);
 $('riprendi').onclick=()=>$('goBtn').click();
 $('riprendiTattiche').onclick=()=>$('goBtn').click();
-$('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else $('giocaConPregara').click(); };
+$('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else gioca(false); };
 export function togglePause(){
   if(chiudiPregara()) return;
   if(saltaHighlights()) return;      // v1.59: Pausa durante gli highlights porta avanti, come Salta

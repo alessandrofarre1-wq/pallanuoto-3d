@@ -12,10 +12,10 @@
   {
     "fase": "ingresso",
     "stato": "pregara",
-    "chiamate": 65,
-    "triangoli": 134391,
-    "visibili": 20,
-    "accappatoi": 12,
+    "chiamate": 60,
+    "triangoli": 132898,
+    "visibili": 17,
+    "accappatoi": 11,
     "saltoVisibile": true,
     "nomi": 0
   },
@@ -72,10 +72,10 @@
   {
     "fase": "cinque",
     "stato": "pregara",
-    "chiamate": 60,
-    "triangoli": 87323,
-    "visibili": 20,
-    "accappatoi": 20,
+    "chiamate": 56,
+    "triangoli": 131367,
+    "visibili": 14,
+    "accappatoi": 14,
     "saltoVisibile": true,
     "nomi": 0
   },

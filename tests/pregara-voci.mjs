@@ -20,6 +20,13 @@ const identita = 'PRO:mio', indiscrezione = { stato: 'indiscrezione', data: '202
 const prima = JSON.stringify(dati);
 const piano = creaScalettaPregara({ ...dati, rumors: [indiscrezione] }, manifest);
 assert.equal(JSON.stringify(dati), prima);
+const saluti = [0, 1, 2, 3].map(variante => {
+  const cue = creaScalettaPregara({ ...dati, variante }, manifest).cues.find(c => c.id === 'cinque');
+  assert.equal(cue.da, 44);
+  assert.ok(cue.da + cue.durata <= 48);
+  return cue.parti[0].id;
+});
+assert.deepEqual([...new Set(saluti)], ['pregara_cinque_standard_01', 'pregara_cinque_standard_04']);
 const trova = tipo => piano.fatti.find(f => f.tipo === tipo);
 assert.equal(trova('pronostico').favorita, 'PRO');
 assert.equal(trova('giocatore').identity, identita);

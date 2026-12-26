@@ -2,8 +2,7 @@
 // il corridoio positivo è il bordo libero, di fronte alle panchine e alla tribuna.
 import { HL } from '../costanti.js';
 import { posizioneBordo } from './pregara-bordo.js';
-import { passoDelSaluto } from './pregara-cinque.js';
-export { sincronizzaCinque } from './pregara-cinque.js';
+import { camminaSulBordo, passoDelSaluto } from './pregara-cinque.js';
 
 const tau = Math.PI * 2;
 const bordo = 12.5;
@@ -46,13 +45,12 @@ const postoPresentazione=(p)=>[fila(p),bordo+.67+p.team.idx*.89];
 export function posizionaPregara(p,fase,u,t){
   const verso=p.team.dir,lato=-verso, onda=Math.sin(t*2.6+p.uid)*.025;
   const [xFila,zFila]=postoPresentazione(p);
-  p.distanzaPassi=null;p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.pesoCinque=0;p.incontro=p.cinque=p.cinqueCambio=null;p.tuffo=null;p.uscita=null;p.act=null;p.oriz=0;
+  p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.uscita=null;p.act=null;p.oriz=0;
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   const ritardo=(p.i%5)*.069+p.team.idx*.035;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){
-    const arriva=dolce(u);p.x=xFila+lato*(1-arriva)*5.35;p.z=bordo+.85;
-    p.gesto='cammina';p.distanzaPassi=5.35*arriva;p.passata=Math.min(1,5.6*u*(1-u));orienta(p,verso,0);
+    camminaSulBordo(p,xFila,bordo+.85+.07*Math.sin(p.i),verso,(u-1)*5);
   }else if(fase==='secco'){
     p.z=bordo+.85;p.gesto=['spalle','ginocchia','torsione'][p.i%3];orienta(p,.18*verso,-1);
   }else if(fase==='tuffo'||fase==='rientro'){
@@ -73,7 +71,7 @@ export function posizionaPregara(p,fase,u,t){
     p.gesto='saluto';p.saluto=dolce((chiamata-attesa)/.21)*(1-dolce((chiamata-attesa-.30)/.24));
     p.z=mix(bordo+.66,zFila,dolce(u/.2));orienta(p,.11*verso,1);
   }else if(fase==='cinque'){
-    passoDelSaluto(p,u,xFila);
+    passoDelSaluto(p,u);
   }else if(fase==='cerchio'||fase==='linea'){
     const [cx,cz]=cerchio(p);p.x=cx;p.z=cz;p.quota=onda;p.secco=false;
     const versoCentro=p.capitano?[verso,.38*Math.sin(t*.8)]:[-verso*(HL-2.7)-cx,-cz];
