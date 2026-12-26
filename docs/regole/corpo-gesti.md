@@ -132,6 +132,16 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   (22 casi: portiere e compagno, due porte, destri e mancini, due lati, palla proprio dietro, 30, 60 e 120 fotogrammi al secondo; giro mai indietro e senza scatti,
   misurato sul numero del giro e sulla figura disegnata; mano a 0,35 m dalla palla alla presa e sulla palla dopo 0,12 s; palla lontana dalla testa; mani e piedi
   sotto 16 m/s rispetto al bacino; poi lancio lungo, palla intercettata, fotogrammi lenti e gioco fermo).
+- Gomito mai più piegato della posa v2.04 (`grafica/arti-lisci.js`, `ARTI_LISCI.gomito` 130°, `apre`): braccio e avambraccio seguono la posa ognuno con la sua molla; quando
+  la piega del gomito cambia verso l’avambraccio rimasto indietro passava per una piega più stretta (152° nel cambio di lato con le anche). La molla non piega
+  più di quanto chiede la posa, o di 130° se la posa chiede meno, e un gomito troppo piegato si riapre senza scatti.
+- Mano che si ritira v2.04 (`DUELLO_VIDEO.ritira` in `grafica/duello-video.js`): nel duello al centro la mano appoggiata all’altro torna verso la posa del
+  filmato se nemmeno girando il gomito il braccio resta fuori dal corpo dell’altro (le braccia dei due che si incrociano), e ci torna quando c’è spazio.
+- Mani di chi marca dritto v2.04 (`MARCA_VIDEO.tocca` 0,5-0,75 m, prima 0,36-0,6): con l’avversario davanti a meno di un metro le mani gli arrivano addosso sei volte
+  su dieci (prima una su quattro).
+- Presa con un passaggio corto v2.04 (`grafica/palla-video.js`): la posa della presa entra in 0,26 s, oppure nel tempo che manca all’arrivo della palla se è
+  meno (0,12-0,15 s di volo), ma mai in meno di 0,1 s (`CATENA_VIDEO.prende.svelta`): alla presa la mano è sulla palla anche lì. Chi smette di
+  prenderla in alto mentre si sta ancora alzando ridà le gambe al movimento con cui si alza in 0,25 s (`stringe`), non di colpo.
 - Gambe sott’acqua senza scatti v2.03 (`grafica/arti-lisci.js`): quando la molla delle gambe porterebbe un piede sopra il limite (v2.00) la gamba intera gira attorno
   all’anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov’è. Prima andava verso la posa esatta fino al punto in cui il piede
   tornava sotto: con la gamba rimasta indietro di lato e la posa esatta già al limite quel punto era la posa esatta intera, e la gamba ci saltava in un fotogramma

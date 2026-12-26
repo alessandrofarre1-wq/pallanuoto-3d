@@ -50,9 +50,9 @@ export const AVANZA_VIDEO=Object.freeze({ da:0.25, pieno:0.45, passo:0.54, segue
 // prende: secondi prima del tocco in cui comincia (con un volo più corto parte da più avanti), quanto si gira verso la palla (rad) e di quanto
 // la mano può lasciare la posa del video per andarle incontro (m); entra e dritto: chi arriva a nuoto comincia già mentre si alza, così la mano
 // ha il tempo di salire dall'acqua alla palla. passa: quanto la figura gira verso il compagno (rad), quanto del resto lo fa il
-// braccio, rad/s. mescola: secondi per passare da un movimento all'altro. ritmo: secondi di video per secondo di gioco.
+// braccio, rad/s. svelta (v2.04): con un passaggio corto la posa entra nel tempo che manca all'arrivo, ma non in meno di così (s); stringe: secondi in cui chi smette di prenderla in alto mentre si alza ridà le gambe al movimento con cui si alza. mescola: secondi per passare da un movimento all'altro. ritmo: secondi di video per secondo di gioco.
 export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
-  prende:{ prima:0.42, entra:0.26, dritto:0.7, gira:1.5, velocita:4, mano:0.34, vicino:0.16, dopo:5 }, passa:{ gira:1.15, braccio:0.6, velocita:5 },
+  prende:{ prima:0.42, entra:0.26, svelta:0.1, stringe:0.25, dritto:0.7, gira:1.5, velocita:4, mano:0.34, vicino:0.16, dopo:5 }, passa:{ gira:1.15, braccio:0.6, velocita:5 },
   mescola:{ aspetta:0.28, prende:0.14, alta:0.16, raccoglie:0.16, tiene:0.24, passa:0.16, marca:0.3 } });
 // Chi difende: vicino: metri entro cui mette le mani sull'avversario e oltre cui le toglie; arretra: m/s all'indietro entro cui marca ancora, più svelto va sul dorso; gira e velocita: quanto si volta verso di lui (rad, rad/s); dietro: se è
 // alle sue spalle (rad) non si volta: il corpo resta verso la palla;
@@ -60,7 +60,9 @@ export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
 // tocca: metri fra la mano e il corpo dell'avversario entro cui ci arriva tutta e oltre cui lascia stare; corpo: quanto sta il polso dal centro del busto di lui (m); arriva: prontezza della molla che ce la porta (1/s; fino alla v1.99 una velocità fissa di 2,2 m/s);
 // sale: da quanto sopra il petto il corpo che salta a murare si alza anche nella posa del video.
 // gomito (v2.00): rad/s con cui il gomito del braccio che marca può girare attorno alla linea spalla-mano (vedi portaPolso).
-export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:3, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.36,0.6], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
+// v2.04: «tocca» da 0,36-0,6 a 0,5-0,75 m. Con l'avversario davanti a meno di un metro le mani gli arrivavano addosso una volta su tre o su quattro (36% nella
+// partita di prova della v2.03, 24% in quella della v2.04, che dopo lo scatto d'inizio va in un altro modo): adesso arrivano anche da un po' più lontano.
+export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:3, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.5,0.75], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
 // Raccoglie la palla dall'acqua: tocco: fotogramma in cui la mano è sulla palla; prima: secondi prima che arrivi in cui allunga il braccio; calmo:
 // m/s oltre cui non la alza (sta ripartendo a nuoto: la palla resta davanti alla testa); braccio: da che parte sta la mano nel video (rad, dalla sua
 // parte); gira e velocita: quanto porta avanti la spalla per arrivarci (rad, rad/s); mano: di quanto la mano può lasciare il video per arrivare sulla palla (m);
@@ -149,7 +151,7 @@ export function accompagnaPalla(R,T,J,punto,k){
 // rema: quanto la mano libera sta spingendo l'acqua di lato (0-1, gioco); alza: può alzarsi dal nuoto come nel video.
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.sale=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.sale=s.cede=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -170,13 +172,20 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,protegge=0,gi
     else s.f=0;
     s.stato=stato;
   }
-  s.peso=verso(s.peso,attivo?1:0,dt/(attivo?PRESE[stato]?K.prende.entra:V.entra:gesto?clamp(gesto*(s.stato==='tiene'?V.gesto:V.volo),V.esce,1):V.esce));
+  // v2.04: con un passaggio corto la posa della presa entra più svelta, quanto serve per essere intera quando la palla arriva (prima, con la palla in volo per
+  // 0,12-0,15 s, alla presa era a metà e la mano restava a 0,4-0,8 m dalla palla), ma mai in meno di K.prende.svelta secondi: il corpo non scatta
+  const svelta=attivo&&prende&&PRESE[stato]?Math.min(dt/K.prende.svelta,(1-s.peso)*dt/Math.max(prende.manca,dt)):0;
+  s.peso=verso(s.peso,attivo?1:0,Math.max(svelta,dt/(attivo?PRESE[stato]?K.prende.entra:V.entra:gesto?clamp(gesto*(s.stato==='tiene'?V.gesto:V.volo),V.esce,1):V.esce)));
   s.anche=verso(s.anche,attivo?1:0,dt/V.gambe);s.gambe=verso(s.gambe,attivo?1:0,dt/(!attivo&&gesto?V.spinta:V.gambe));
   const nuota=1-ease((T.oriz||0)/assetto(s.stato)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
   // chi smette di nuotare si alza come nel video (v1.93): busto e gambe, sotto a quello che fanno le braccia
   const L=s.alza;R.g.getWorldQuaternion(L.base).multiply(qf.setFromAxisAngle(SU,-s.psi*peso));
   L.giroAtteso=p.giroPV?p.giroPV.dir:0;      // v2.03: il giro con la palla (giro-vista.js) dice alle gambe da che parte si gira
-  const pesoAlza=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps)*(s.stato==='alta'&&L.nome==='alza'?1-pesoGambe:1);      // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito
+  // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito. v2.04: se smette di prenderla prima di essere
+  // dritto (il passaggio non è più per lui) le ridà un po' alla volta: in un fotogramma il corpo scendeva di 8-11 cm
+  const tempo=tempoAlza(L,T.oriz||0,alza,dt,CLIP,campiona,dati.fps),cede=s.stato==='alta'&&L.nome==='alza'?pesoGambe:0;
+  s.cede=cede>=(s.cede||0)||L.nome!=='alza'?cede:Math.max(cede,s.cede-dt/K.prende.stringe);
+  const pesoAlza=tempo*(1-s.cede);
   s.pesoGambe=pesoGambe;                // v2.00: per arti-lisci.js (le gambe mosse per intero da un movimento del video restano esatte)
   if(peso<1e-4&&pesoGambe<1e-4&&pesoAnche<1e-4){
     if(!attivo)s.stato=null;for(const q of s.strada)q.set(0,0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;if(!pesoAlza){ricordaAlza(L);return false;}

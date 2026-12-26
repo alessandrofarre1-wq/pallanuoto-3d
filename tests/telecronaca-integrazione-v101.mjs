@@ -164,7 +164,9 @@ try {
     // v1.87: 1628 → 995, lo scatto più lento: allo scatto iniziale il 3 dell'Ungheria arriva sulla palla a 4,7 s invece che a 4,2. Le posizioni
     // sono diverse dal primo fotogramma di gioco; l'Ungheria fa girare la palla e segna con il centroboa a 17,9 s, prima aveva ancora la palla.
     // v1.89: 995 → 1212, chi passa si gira verso il compagno: la palla parte da un punto un po' diverso e le azioni dopo cambiano.
-    assert.equal(snapshot.rngCalls, 1212, 'v1.89: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v2.04: 1212 → 1261, il portiere torna in porta a nuoto dopo lo scatto d'inizio: nei primi 2 s è in un punto un po' diverso e guarda lungo la
+    // linea di porta; le azioni dopo cambiano.
+    assert.equal(snapshot.rngCalls, 1261, 'v2.04: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {
