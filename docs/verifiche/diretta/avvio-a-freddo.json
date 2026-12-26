@@ -1,0 +1,214 @@
+{
+  "metodo": "Due profili Chromium nuovi, frequenza normale e volume voce 0,8. Partita Pro Recco–Brescia CPU, stessa formazione e seme 41 per gioco e selettore. Il gioco e la telecronaca avanzano sui loro timer nativi e i passi del motore sono fissati a 1/60 s. Durante ogni finestra di 70 s un AudioWorklet cattura il mix mono 44,1 kHz diretto agli altoparlanti. I modelli visivi, il pannello delle notifiche e l’input fisico sono esclusi. Effetti partita, gradinate, arbitro, osservatori del campo, due voci, ducking e cache restano quelli del gioco. Le letture nuove sono contate dalla memoria delle parti effettivamente avviate, non dal testo di una seconda clip soltanto prenotata.",
+  "prima": {
+    "durataSecondi": 70,
+    "punteggioAllaFine": [
+      1,
+      1
+    ],
+    "interventiAvviati": 24,
+    "partiAvviate": 28,
+    "interventiConNuoviMP3": 0,
+    "nuoviMP3Avviati": 0,
+    "nuoviMP3Distinti": 0,
+    "primaNuovaRegistrazione": null,
+    "cognomiAvviati": 1,
+    "osservazioni": [
+      {
+        "secondo": 0,
+        "disponibili": 0,
+        "totale": 2568,
+        "emessi": 0
+      },
+      {
+        "secondo": 10,
+        "disponibili": 249,
+        "totale": 2568,
+        "emessi": 3
+      },
+      {
+        "secondo": 20,
+        "disponibili": 670,
+        "totale": 2568,
+        "emessi": 7
+      },
+      {
+        "secondo": 30,
+        "disponibili": 1083,
+        "totale": 2568,
+        "emessi": 11
+      },
+      {
+        "secondo": 40,
+        "disponibili": 1508,
+        "totale": 2568,
+        "emessi": 15
+      },
+      {
+        "secondo": 50,
+        "disponibili": 1846,
+        "totale": 2568,
+        "emessi": 19
+      },
+      {
+        "secondo": 60,
+        "disponibili": 2165,
+        "totale": 2568,
+        "emessi": 23
+      },
+      {
+        "secondo": 70,
+        "disponibili": 2568,
+        "totale": 2568,
+        "emessi": 28
+      }
+    ],
+    "downloadEffettuati": 2568,
+    "erroriAudio": 0,
+    "erroriRegia": [],
+    "MP3DisponibiliAllaFine": 2568,
+    "memoriaPCMAlPicco": 21551428,
+    "memoriaCompressaAlPicco": 12558096,
+    "chiusureAllaFineDellaBattuta": 1,
+    "chiusureInPausa": 0,
+    "sfumatureUrgenti": 2,
+    "trascrizioneEffettiva": [
+      "Si riparte per un nuovo tempo.",
+      "Pallone conquistato allo scatto.",
+      "Si prosegue con gli scambi. Un appoggio sul perimetro.",
+      "Fa girare la palla.",
+      "Dal centro si torna sul perimetro.",
+      "Prosegue la circolazione. Palla dentro, il compagno la controlla.",
+      "Servito il compagno.",
+      "Fallo in attacco, pallone agli avversari.",
+      "Palla fuori, trova il compagno.",
+      "Nuovo scambio nella manovra.",
+      "Si appoggia al compagno.",
+      "L’arbitro fischia fallo.",
+      "Pallone sul perimetro.",
+      "Continua a girare il pallone.",
+      "Fallo fischiato.",
+      "Il giro del pallone prosegue.",
+      "Poco tempo per concludere!",
+      "Prosegue la circolazione.",
+      "A segno con questa conclusione. Va davanti grazie a questo gol.",
+      "L'appoggio esterno trova il compagno.",
+      "La palla cambia versante.",
+      "C'è un'espulsione temporanea. L'arbitro manda un giocatore al pozzetto.",
+      "Il passaggio trova il compagno.",
+      "Leinweber!"
+    ]
+  },
+  "dopo": {
+    "durataSecondi": 70,
+    "punteggioAllaFine": [
+      1,
+      1
+    ],
+    "interventiAvviati": 25,
+    "partiAvviate": 29,
+    "interventiConNuoviMP3": 11,
+    "nuoviMP3Avviati": 11,
+    "nuoviMP3Distinti": 11,
+    "primaNuovaRegistrazione": {
+      "secondi": 7.219,
+      "testo": "La prende allo sprint."
+    },
+    "cognomiAvviati": 4,
+    "osservazioni": [
+      {
+        "secondo": 0,
+        "disponibili": 0,
+        "totale": 2568,
+        "emessi": 0
+      },
+      {
+        "secondo": 10,
+        "disponibili": 331,
+        "totale": 2568,
+        "emessi": 3
+      },
+      {
+        "secondo": 20,
+        "disponibili": 1054,
+        "totale": 2568,
+        "emessi": 8
+      },
+      {
+        "secondo": 30,
+        "disponibili": 1477,
+        "totale": 2568,
+        "emessi": 11
+      },
+      {
+        "secondo": 40,
+        "disponibili": 1811,
+        "totale": 2568,
+        "emessi": 14
+      },
+      {
+        "secondo": 50,
+        "disponibili": 2209,
+        "totale": 2568,
+        "emessi": 20
+      },
+      {
+        "secondo": 60,
+        "disponibili": 2568,
+        "totale": 2568,
+        "emessi": 24
+      },
+      {
+        "secondo": 70,
+        "disponibili": 2568,
+        "totale": 2568,
+        "emessi": 29
+      }
+    ],
+    "downloadEffettuati": 2568,
+    "erroriAudio": 0,
+    "erroriRegia": [],
+    "MP3DisponibiliAllaFine": 2568,
+    "memoriaPCMAlPicco": 22235524,
+    "memoriaCompressaAlPicco": 12554236,
+    "chiusureAllaFineDellaBattuta": 3,
+    "chiusureInPausa": 0,
+    "sfumatureUrgenti": 0,
+    "trascrizioneEffettiva": [
+      "Si riparte per un nuovo tempo.",
+      "La prende allo sprint.",
+      "Pallone in mano a chi sta fuori.",
+      "Fischio. Palla a chi attacca.",
+      "Prosegue la circolazione.",
+      "Scarico sul perimetro.",
+      "Ferrero… Riceve al centro.",
+      "Servito il compagno.",
+      "Cambia il possesso, c'è fallo in attacco.",
+      "Patchaliev.",
+      "Si prosegue con gli scambi.",
+      "Si appoggia al compagno.",
+      "L'arbitro assegna il fallo.",
+      "Il giro del pallone prosegue. Il compagno la prende fuori.",
+      "Carnesecchi.",
+      "Può battere da lì.",
+      "Di mano in mano.",
+      "Bisogna andare al tiro!",
+      "Nuovo scambio nella manovra.",
+      "Segna, ora il vantaggio è suo. Granados!",
+      "Nel girone europeo dell’autunno duemilaventisei, il Brescia perse in casa sedici a tredici contro la Pro Recco.",
+      "Giocatore espulso dall’arbitro. Il fischio manda un uomo al pozzetto.",
+      "Lasciano viaggiare il pallone.",
+      "Tira!",
+      "A segno con la superiorità numerica!"
+    ]
+  },
+  "sha256CatalogoMisurato": "e0ae87364701b27c3be9e957d8f7fb1fe5f80643c47ac54940fa266330afb9ac",
+  "estrattoProReccoBrescia": {
+    "daSecondi": 33.0,
+    "aSecondi": 66.0,
+    "durataPCMSecondi": 33.0,
+    "piccoPrimaDellaCodificaDbFS": -4.45,
+    "campioniInSaturazione": 0,
+    "sha256": "998d2fbfc2d53e0e22570245079e7ba8da39ee0e76e8687ce862d10d32ba0e0a"
+  }
+}

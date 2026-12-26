@@ -12,7 +12,7 @@ for (const { ids, ...metadata } of curazione) {
 }
 
 export function metadatiEditoriali(phrase) {
-  const metadata = perId.get(phrase?.id) || {
+  const metadata = perId.get(phrase?.id) || phrase?.curazione || {
     matchEligible: typeof phrase?.id === 'string' && phrase?.speaker === 'play_by_play',
     editorialTier: phrase?.speaker === 'analyst' ? 'archive' : 'reserve',
     editorialValue: 0,

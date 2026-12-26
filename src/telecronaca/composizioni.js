@@ -33,6 +33,15 @@ elenco('destinazione', azione + 'pass_lungo_centro_', '02 03 06');
 elenco('destinazione', azione + 'pass_ritorno_esterno_', '03 06');
 elenco('destinazione', azione + 'pass_ritorno_esterno_lungo_', '01 06');
 
+// Le nuove chiamate distinguono chi riceve da chi ha fatto viaggiare la palla.
+// «Riceve sull'arco» segue il nome, «Scarico sul perimetro» può precederlo.
+elenco('riceve', 'diretta207_', '01_2');
+elenco('destinazione', 'diretta207_', '02_1 02_4 03_1 03_2 04_1 04_3 06_2 06_3');
+elenco('percorso', 'diretta207_', '02_1 02_2 05_1 05_2 05_3 05_4');
+elenco('zona', 'diretta207_', '01_1 01_2 01_3 03_1 03_2 03_3 03_4');
+elenco('lunghezza', 'diretta207_', '06_1 06_3');
+elenco('altraSponda', 'diretta207_', '02_4');
+
 // Due particolari indipendenti del passaggio: percorso/circolazione e punto di arrivo.
 elenco('percorso', 'w7v104_pass_play_by_play_', '003 005 006');
 elenco('percorso', 'w7v122_pass_', 'cambio_lato_02 cambio_lato_03 circolazione_03 circolazione_04');

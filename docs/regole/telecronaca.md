@@ -163,3 +163,7 @@ L’identità del convocato determina il nome e il fatto di gioco determina la l
 ## Apertura della diretta
 
 La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squadre. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
+
+## Varietà durante il possesso
+
+Sul perimetro più letture possono descrivere la stessa ricezione. La regia mantiene i fatti che rendono la chiamata specifica (boa, scarico, cambio di lato o lancio) e dà spazio alle formulazioni meno ascoltate. La formazione in acqua identifica il centroboa. Le nuove letture preregistrate di Algieba e Orus si trovano nel pacchetto della diretta e si attivano con le preferenze audio della partita.

@@ -12,6 +12,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.09 — Il prepartita televisivo dal bordo vasca alla linea di fondo](versioni/v209-pregara.md).
+- [v2.08 — Varietà della telecronaca durante la partita](versioni/v208-telecronaca-diretta.md).
 - [v2.06 — Marcatore di boa senza scatti](versioni/v206-marcatore-boa.md).
 - [v2.05 — Schemi sotto i cambi e portiere che torna a nuoto](versioni/v205-schemi-portiere.md).
 - [v2.04 — Telecronaca in diretta, tribuna, piscine e giocatori](versioni/v204-telecronaca-suoni.md).
