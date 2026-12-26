@@ -1457,7 +1457,7 @@ function fintaNellaCarica(p,power){
   const F=FINTA_CARICA, t=p.team, peso=F.motivi[p.motivoTiro]||0;
   if(p.isGK||p.fakeCount||p.freeThrow||game.penalty===p||!peso||tiroLiberoVietato(p)) return false;
   if(pianoAttacco(t).chiusura<F.tempo||diSchiena(shotKind(p))) return false;
-  // v2.05 (FINTA_MOTIVO, finta-motivo.js): entro 8 m dalla porta (prima 9), braccio libero (nessuno entro 1,5 m, non sotto contrasto), corpo
+  // v2.07 (FINTA_MOTIVO, finta-motivo.js): entro 8 m dalla porta (prima 9), braccio libero (nessuno entro 1,5 m, non sotto contrasto), corpo
   // verso la porta e, di nuovo, qualcuno da spostare: un difensore davanti a distanza da muro o il portiere con una linea libera
   if(!fintaHaMotivo(p)) return false;
   const gx=goalX(t), ax=gx-p.x, az=-p.z, l=Math.hypot(ax,az)||1;
@@ -1911,7 +1911,7 @@ export function aiCarrier(p,dt){
   // fino a 3,2 + 2,8 s, e con i compagni marcati stretti lo schema non partiva e la palla restava ferma
   if(piano.chiusura>RA.chiusura&&attesaEntrata(p)&&!(p.pressatoUntil>game.time)&&ball.holdTime<SBLOCCO.attesa)return;
   // 1 contro 0 in controfuga: dentro i 5 metri una finta per far saltare il portiere, poi lo scivolamento e il tiro
-  // v2.05 (FINTA_MOTIVO): non con chi insegue a un braccio né girato dall'altra parte: lì si tira
+  // v2.07 (FINTA_MOTIVO): non con chi insegue a un braccio né girato dall'altra parte: lì si tira
   if(piano.chiusura>RA.chiusura&&slot.unoZero&&dGoal<VANTAGGIO.unoZero&&!p.fakeUsed&&!tiroLiberoVietato(p)&&fintaHaMotivo(p)&&rnd()<dt*3){ p.fakeUsed=true; p.shootNext=true; p.decideT=0.45; startAct(p,'fake',0.1,()=>doFake(p)); return; }
   if(tempo>RA.chiusura&&aiControfuga(p,dt)) return;      // controfuga: schizzo o colonnello
   if(tempo>RA.chiusura&&aiPalombella(p,dt)) return;      // v0.88: palombella fuori area con il portiere fuori dai pali
@@ -2064,7 +2064,7 @@ export function aiCarrier(p,dt){
       // poi si tira, oppure si finta e si scarica»): fino a tre, dopo la finta quasi una volta su due la palla va al compagno che si è
       // liberato («finta e scarico»). Prima la finta separata veniva per prima, e la finta nella carica restava quasi senza occasioni.
       aiShoot(p,0.55+rnd()*0.45,false,()=>{ const f=fintaDi(p);
-        if(p.fakeCount||piano.chiusura<=5||!fintaHaMotivo(p)||rnd()>=0.5) return false;      // v2.05 (FINTA_MOTIVO): senza un motivo si tira e basta
+        if(p.fakeCount||piano.chiusura<=5||!fintaHaMotivo(p)||rnd()>=0.5) return false;      // v2.07 (FINTA_MOTIVO): senza un motivo si tira e basta
         p.motivoTiro=null; p.fakeUsed=true; p.shootNext=true; p.scaricoDopoFinta=rnd()<f.scarico; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return true; },aim);
       return;
     }
@@ -2079,7 +2079,7 @@ export function aiCarrier(p,dt){
   const C=CIRCOLAZIONE[manUp(t)?'superiorita':ritmo]||CIRCOLAZIONE.vicini, attesa=C[0]+rnd()*C[1];
   if(p.freeThrow || tiroLiberoVietato(p) || (press<1.3&&rnd()<0.55) || ball.holdTime>attesa&&!inSpinta(p,press)){
     // finta prima dello scarico vicino alla porta (v0.55): sposta i difensori, poi il passaggio parte dalla regola «finta e scarico»
-    // v2.05 (FINTA_MOTIVO; Ale: «fintano a metà campo senza motivo»): solo dove il tiro è una minaccia vera, cioè entro 8 m (prima 9,5), con
+    // v2.07 (FINTA_MOTIVO; Ale: «fintano a metà campo senza motivo»): solo dove il tiro è una minaccia vera, cioè entro 8 m (prima 9,5), con
     // nessuno entro 1,5 m (prima 1,1: lì la palla si protegge o si passa), il corpo verso la porta, la porta in vista e qualcuno da spostare
     if(piano.chiusura>RA.chiusura&&!p.freeThrow&&!tiroLiberoVietato(p)&&!manUp(t)&&!(p.fakeCount)&&fintaHaMotivo(p,{vista:true})&&rnd()<FINTA_SCARICO){ const f=fintaDi(p); p.scaricoDopoFinta=true; pausaFinta(p,f); startAct(p,'fake',f.wind*(0.8+rnd()*0.4),()=>doFake(p)); return; }
     if(inVantaggio){ const m=avantiInVantaggio(p); if(m){ aiPass(p,m); return; } return; }      // v0.91: in vantaggio solo in avanti

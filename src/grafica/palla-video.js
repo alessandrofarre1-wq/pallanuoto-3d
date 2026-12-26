@@ -46,7 +46,7 @@ export function giroProtezione(d,massimo,prima=0){
 }
 // Chi avanza: da: m/s in avanti da cui comincia a cambiare; pieno: quando è tutto quello del video; passo: velocità del pallanuotista nel video;
 // segue: rapidità con cui cambia; fase: quanto la clip è avanti rispetto a quella di fronte, a pari gambe; ritmo: quanto può andare più piano o più svelto.
-// v2.05 (Ale, video del 26/12: «fintano a metà campo senza motivo», «finta portando la palla davanti alla testa ma non ha alcun senso»):
+// v2.07 (Ale, video del 26/12: «fintano a metà campo senza motivo», «finta portando la palla davanti alla testa ma non ha alcun senso»):
 // la palla che va e viene di chi avanza si legge come una finta (34 cm ogni mezzo secondo, 184 volte a partita contro 41 finte vere, 94
 // volte lontano dalla porta o con un avversario a un braccio). Il braccio della palla fa quel movimento solo dove una finta ha un motivo
 // («pompa», da pose.js con la regola del gioco, finta-motivo.js); altrove resta quello della palla tenuta o protetta, mentre gambe, busto
@@ -67,7 +67,7 @@ export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
 // gomito (v2.00): rad/s con cui il gomito del braccio che marca può girare attorno alla linea spalla-mano (vedi portaPolso).
 // v2.05: «tocca» da 0,36-0,6 a 0,5-0,75 m. Con l'avversario davanti a meno di un metro le mani gli arrivavano addosso una volta su tre o su quattro (36% nella
 // partita di prova della v2.03, 24% in quella della v2.05, che dopo lo scatto d'inizio va in un altro modo): adesso arrivano anche da un po' più lontano.
-export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:3, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.5,0.75], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
+export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:6, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.5,0.75], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
 // Raccoglie la palla dall'acqua: tocco: fotogramma in cui la mano è sulla palla; prima: secondi prima che arrivi in cui allunga il braccio; calmo:
 // m/s oltre cui non la alza (sta ripartendo a nuoto: la palla resta davanti alla testa); braccio: da che parte sta la mano nel video (rad, dalla sua
 // parte); gira e velocita: quanto porta avanti la spalla per arrivarci (rad, rad/s); mano: di quanto la mano può lasciare il video per arrivare sulla palla (m);
@@ -94,7 +94,7 @@ export function mescola(s,altra,k){
   for(const nodo of s.nodi)if(!(nodo.avam>=0))s.pose[nodo.index].slerp(altra[nodo.index],k);
   for(const nodo of s.nodi)if(nodo.avam>=0)s.pose[nodo.index].copy(s.pose[nodo.avam]).multiply(mani[nodo.lato]);
 }
-// v2.05: nella posa «altra» il braccio della palla (clavicola, braccio, avambraccio e mano dalla parte «buona») torna per «k» quello della posa
+// v2.07: nella posa «altra» il braccio della palla (clavicola, braccio, avambraccio e mano dalla parte «buona») torna per «k» quello della posa
 // corrente; la mano rispetto al suo avambraccio, come in mescola.
 const BRACCIO_PALLA=/^(clavicle|upperarm|lowerarm|hand)_/;
 export function tieniBraccio(s,altra,buona,k){
@@ -236,7 +236,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
       }
       if(w>0){
         campiona('avanza',(s.fase+Z.fase)*CLIP.avanza.frames,s.altra,s.orma2,lato<0,true);
-        if(s.pompa<1)tieniBraccio(s,s.altra,lato>0?'_r':'_l',1-ease(s.pompa));      // v2.05: senza un motivo per fintare la palla resta tenuta
+        if(s.pompa<1)tieniBraccio(s,s.altra,lato>0?'_r':'_l',1-ease(s.pompa));      // v2.07: senza un motivo per fintare la palla resta tenuta
         mescola(s,s.altra,w);
         for(let i=0;i<6;i++)s.orma[i]+=(s.orma2[i]-s.orma[i])*w;
       }

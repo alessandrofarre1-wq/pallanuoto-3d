@@ -1,4 +1,4 @@
-// v2.05: la finta del computer ha sempre un motivo (FINTA_MOTIVO in taratura.js, finta-motivo.js).
+// v2.07: la finta del computer ha sempre un motivo (FINTA_MOTIVO in taratura.js, finta-motivo.js).
 // Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo».
 // La finta è la minaccia di un tiro: il computer la comincia solo entro la distanza di tiro (8 m), con il corpo verso la porta (69°), a
 // braccio libero (nessun avversario di movimento entro 1,5 m, non sotto contrasto) e con qualcuno da spostare (un difensore davanti a
@@ -7,7 +7,7 @@
 //    al tiro (v1.13: il tiro fintato è frequente); «finta e poi passa» resta raro.
 // 2. La regola, caso per caso (fintaSenzaMotivo): lontano, addosso, sotto contrasto, girato, angolo, nessuno da spostare.
 // 3. Chi è comandato dal giocatore finta quando vuole: controllo.js non passa dalla regola.
-// Uso: node tests/finte-motivo-v205.mjs [--tempi=6] [--stampa]
+// Uso: node tests/finte-motivo-v207.mjs [--tempi=6] [--stampa]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { avviaMotoreNode } from './motore-node.mjs';

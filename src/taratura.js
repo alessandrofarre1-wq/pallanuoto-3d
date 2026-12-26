@@ -579,7 +579,7 @@ export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
 // nella carica (7% con le finte separate). Quote circa ×1,4 (prima dietro 0,85, mezza 0,55, larga/raffica/mista 0,5, di polso 0,4, di
 // bomba 0,35, di spalla 0,25), «liberato» 0,5 → 0,8 e nuovo motivo «occasione palese» 0,6 (libero davanti al portiere tra 5 e 6,5 m:
 // la finta fa saltare il portiere). Restano fuori l'occasione chiara dopo il passaggio (si tira subito, v0.81) e la controfuga.
-// LA FINTA HA UN MOTIVO (v2.05, Ale dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»; «un giocatore finta
+// LA FINTA HA UN MOTIVO (v2.07, Ale dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»; «un giocatore finta
 // portando la palla davanti alla testa ma non ha alcun senso»). La finta è la minaccia di un tiro: il computer la fa solo se il tiro è
 // credibile e c'è qualcuno da spostare. Vale per ogni finta del computer (nella carica, separata, prima dello scarico, da libero, 1 contro
 // 0: finta-motivo.js); chi è comandato da Ale finta quando vuole.
@@ -621,7 +621,7 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // FINTA PRIMA DELLO SCARICO (v0.55, aiCarrier): chi sta per passare vicino alla porta (entro 9,5 m, con almeno 1,1 m di spazio) prima
 // finta «FINTA_SCARICO» volte su uno. v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi
 // si passa la palla anziché tirare»): 0,3 → 0,15, e mai durante un tiro libero (il gesto va fatto senza fermarsi).
-// v2.05 (FINTA_MOTIVO): la quota resta 0,15, ma solo dove il tiro è una minaccia vera (entro 8 m, corpo verso la porta, nessuno entro
+// v2.07 (FINTA_MOTIVO): la quota resta 0,15, ma solo dove il tiro è una minaccia vera (entro 8 m, corpo verso la porta, nessuno entro
 // 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
 // 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;

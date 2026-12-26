@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.6.0",
+  "version": "2.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -145,8 +145,8 @@
     "tiro-avanti": "node tests/tiro-avanti.mjs",
     "naturalezza": "node tests/naturalezza-v109.mjs",
     "finte-carica": "node tests/finte-carica-v111.mjs",
-    "finte-motivo": "node tests/finte-motivo-v206.mjs",
-    "avanza-palla": "node tests/avanza-palla-v206.mjs",
+    "finte-motivo": "node tests/finte-motivo-v207.mjs",
+    "avanza-palla": "node tests/avanza-palla-v207.mjs",
     "sonda-naturalezza": "node strumenti/sonda-naturalezza.mjs",
     "sequenza-naturalezza": "node strumenti/sequenza-naturalezza.mjs",
     "mani-esultanze-foglio": "node strumenti/mani-esultanze-foglio.mjs",

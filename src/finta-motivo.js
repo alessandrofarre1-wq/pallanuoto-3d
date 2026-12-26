@@ -1,4 +1,4 @@
-// LA FINTA HA UN MOTIVO (v2.05, FINTA_MOTIVO in taratura.js). Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza
+// LA FINTA HA UN MOTIVO (v2.07, FINTA_MOTIVO in taratura.js). Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza
 // motivo». La finta è la minaccia di un tiro: il computer la comincia solo se il tiro è credibile (distanza di tiro, corpo verso la porta,
 // braccio libero) e se c'è qualcuno da spostare (il portiere, con una linea libera verso la porta, oppure un difensore davanti a distanza
 // da muro). Con un avversario a un braccio la palla si protegge o si passa. Qui passano tutte le finte del computer (ia.js); chi è

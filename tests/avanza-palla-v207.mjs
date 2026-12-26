@@ -1,4 +1,4 @@
-// v2.05: la palla tenuta in mano non «finta» da sola. Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»;
+// v2.07: la palla tenuta in mano non «finta» da sola. Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»;
 // «a 40 secondi dalla partenza del video un giocatore finta portando la palla davanti alla testa ma non ha alcun senso».
 // Non erano finte del gioco: era il disegno di chi avanza con la palla in mano (grafica/palla-video.js, movimento «avanza» della v1.92), che
 // fa andare e venire la palla di 30-50 cm ogni mezzo secondo, all'altezza del viso, ovunque e anche con un avversario a un braccio.
@@ -9,7 +9,7 @@
 // 3. Con un difensore a 1 m alle spalle (il caso del secondo 40) o davanti: palla ferma, alta, dalla parte opposta a lui.
 // 4. Passando la linea degli 8 m il braccio cambia senza scatti.
 // 5. Chi è comandato dal giocatore finta ancora dove vuole, anche a metà campo.
-// Uso: node tests/avanza-palla-v205.mjs [--no-build] [--dist=<build>]
+// Uso: node tests/avanza-palla-v207.mjs [--no-build] [--dist=<build>]
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
