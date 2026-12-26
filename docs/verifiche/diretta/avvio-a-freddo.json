@@ -6,15 +6,12 @@
       1,
       1
     ],
-    "interventiAvviati": 23,
+    "interventiAvviati": 24,
     "partiAvviate": 28,
-    "interventiConNuoviMP3": 1,
-    "nuoviMP3Avviati": 1,
-    "nuoviMP3Distinti": 1,
-    "primaNuovaRegistrazione": {
-      "secondi": 51.429,
-      "testo": "Di mano in mano. Riceve al centro."
-    },
+    "interventiConNuoviMP3": 0,
+    "nuoviMP3Avviati": 0,
+    "nuoviMP3Distinti": 0,
+    "primaNuovaRegistrazione": null,
     "cognomiAvviati": 1,
     "osservazioni": [
       {
@@ -25,74 +22,81 @@
       },
       {
         "secondo": 10,
-        "disponibili": 332,
+        "disponibili": 249,
         "totale": 2568,
         "emessi": 3
       },
       {
         "secondo": 20,
-        "disponibili": 722,
+        "disponibili": 670,
         "totale": 2568,
         "emessi": 7
       },
       {
         "secondo": 30,
-        "disponibili": 1257,
+        "disponibili": 1083,
         "totale": 2568,
         "emessi": 11
       },
       {
         "secondo": 40,
-        "disponibili": 1766,
+        "disponibili": 1508,
         "totale": 2568,
         "emessi": 15
       },
       {
         "secondo": 50,
-        "disponibili": 2397,
+        "disponibili": 1846,
         "totale": 2568,
         "emessi": 19
       },
       {
         "secondo": 60,
+        "disponibili": 2165,
+        "totale": 2568,
+        "emessi": 23
+      },
+      {
+        "secondo": 70,
         "disponibili": 2568,
         "totale": 2568,
-        "emessi": 22
+        "emessi": 28
       }
     ],
     "downloadEffettuati": 2568,
     "erroriAudio": 0,
     "erroriRegia": [],
     "MP3DisponibiliAllaFine": 2568,
-    "memoriaPCMAlPicco": 21616512,
-    "memoriaCompressaAlPicco": 12559852,
+    "memoriaPCMAlPicco": 21551428,
+    "memoriaCompressaAlPicco": 12558096,
     "chiusureAllaFineDellaBattuta": 1,
     "chiusureInPausa": 0,
-    "sfumatureUrgenti": 0,
+    "sfumatureUrgenti": 2,
     "trascrizioneEffettiva": [
       "Si riparte per un nuovo tempo.",
       "Pallone conquistato allo scatto.",
-      "Nuovo scambio nella manovra. Pallone sul perimetro.",
-      "Servito il compagno.",
-      "Dal centro si torna sul perimetro.",
-      "Prosegue la circolazione. Riceve al centro.",
+      "Si prosegue con gli scambi. Un appoggio sul perimetro.",
       "Fa girare la palla.",
-      "Controfallo, cambia il possesso.",
+      "Dal centro si torna sul perimetro.",
+      "Prosegue la circolazione. Palla dentro, il compagno la controlla.",
+      "Servito il compagno.",
+      "Fallo in attacco, pallone agli avversari.",
       "Palla fuori, trova il compagno.",
-      "Si prosegue con gli scambi.",
+      "Nuovo scambio nella manovra.",
       "Si appoggia al compagno.",
-      "Arriva il fischio: fallo.",
-      "Il giro del pallone prosegue. Un appoggio sul perimetro.",
+      "L’arbitro fischia fallo.",
+      "Pallone sul perimetro.",
       "Continua a girare il pallone.",
-      "Fischiato un fallo.",
-      "Ancora fuori, un compagno riceve.",
-      "Di mano in mano.",
-      "Rete, si rompe la parità!",
-      "Nel girone europeo dell’autunno duemilaventisei, il Brescia perse in casa sedici a tredici contro la Pro Recco.",
-      "C'è un'espulsione temporanea. Un giocatore deve raggiungere il pozzetto.",
-      "La palla passa ancora di mano. Ferrero.",
-      "Tira!",
-      "A segno con la superiorità numerica!"
+      "Fallo fischiato.",
+      "Il giro del pallone prosegue.",
+      "Poco tempo per concludere!",
+      "Prosegue la circolazione.",
+      "A segno con questa conclusione. Va davanti grazie a questo gol.",
+      "L'appoggio esterno trova il compagno.",
+      "La palla cambia versante.",
+      "C'è un'espulsione temporanea. L'arbitro manda un giocatore al pozzetto.",
+      "Il passaggio trova il compagno.",
+      "Leinweber!"
     ]
   },
   "dopo": {
@@ -101,14 +105,14 @@
       1,
       1
     ],
-    "interventiAvviati": 23,
-    "partiAvviate": 26,
-    "interventiConNuoviMP3": 12,
-    "nuoviMP3Avviati": 12,
-    "nuoviMP3Distinti": 12,
+    "interventiAvviati": 25,
+    "partiAvviate": 29,
+    "interventiConNuoviMP3": 11,
+    "nuoviMP3Avviati": 11,
+    "nuoviMP3Distinti": 11,
     "primaNuovaRegistrazione": {
-      "secondi": 7.248,
-      "testo": "Sua la palla dello scatto!"
+      "secondi": 7.219,
+      "testo": "La prende allo sprint."
     },
     "cognomiAvviati": 4,
     "osservazioni": [
@@ -120,82 +124,91 @@
       },
       {
         "secondo": 10,
-        "disponibili": 194,
+        "disponibili": 331,
         "totale": 2568,
-        "emessi": 2
+        "emessi": 3
       },
       {
         "secondo": 20,
-        "disponibili": 468,
+        "disponibili": 1054,
         "totale": 2568,
-        "emessi": 6
+        "emessi": 8
       },
       {
         "secondo": 30,
-        "disponibili": 773,
+        "disponibili": 1477,
         "totale": 2568,
-        "emessi": 9
+        "emessi": 11
       },
       {
         "secondo": 40,
-        "disponibili": 1179,
+        "disponibili": 1811,
         "totale": 2568,
-        "emessi": 13
+        "emessi": 14
       },
       {
         "secondo": 50,
-        "disponibili": 1681,
+        "disponibili": 2209,
         "totale": 2568,
-        "emessi": 17
+        "emessi": 20
       },
       {
         "secondo": 60,
-        "disponibili": 2417,
+        "disponibili": 2568,
         "totale": 2568,
-        "emessi": 21
+        "emessi": 24
+      },
+      {
+        "secondo": 70,
+        "disponibili": 2568,
+        "totale": 2568,
+        "emessi": 29
       }
     ],
     "downloadEffettuati": 2568,
     "erroriAudio": 0,
     "erroriRegia": [],
     "MP3DisponibiliAllaFine": 2568,
-    "memoriaPCMAlPicco": 21960964,
-    "memoriaCompressaAlPicco": 12571564,
-    "chiusureAllaFineDellaBattuta": 2,
+    "memoriaPCMAlPicco": 22235524,
+    "memoriaCompressaAlPicco": 12554236,
+    "chiusureAllaFineDellaBattuta": 3,
     "chiusureInPausa": 0,
     "sfumatureUrgenti": 0,
     "trascrizioneEffettiva": [
-      "Sua la palla dello scatto!",
-      "Lasciano viaggiare il pallone.",
-      "Fallo semplice, resta all'attacco.",
-      "Fa girare la palla.",
-      "Apre dall'altra parte.",
-      "Ferrero…",
-      "Si torna a giocare fuori.",
-      "Controfallo, si gira il gioco.",
-      "Patchaliev.",
+      "Si riparte per un nuovo tempo.",
+      "La prende allo sprint.",
+      "Pallone in mano a chi sta fuori.",
+      "Fischio. Palla a chi attacca.",
       "Prosegue la circolazione.",
-      "Ancora uno scambio.",
-      "Può battere da lì.",
-      "Carnesecchi. Riceve sull'arco.",
+      "Scarico sul perimetro.",
+      "Ferrero… Riceve al centro.",
       "Servito il compagno.",
-      "L'arbitro assegna il fallo.",
-      "Di mano in mano.",
-      "Sono gli ultimi secondi per provarci.",
-      "Va davanti grazie a questo gol. Granados!",
-      "Nella finale scudetto del 2022, il Brescia era sotto dieci a otto a un tempo dalla fine. Contro la Pro Recco riuscì a vincere tredici a dodici.",
-      "È espulsione. L'arbitro manda un giocatore al pozzetto.",
+      "Cambia il possesso, c'è fallo in attacco.",
+      "Patchaliev.",
       "Si prosegue con gli scambi.",
+      "Si appoggia al compagno.",
+      "L'arbitro assegna il fallo.",
+      "Il giro del pallone prosegue. Il compagno la prende fuori.",
+      "Carnesecchi.",
+      "Può battere da lì.",
+      "Di mano in mano.",
+      "Bisogna andare al tiro!",
+      "Nuovo scambio nella manovra.",
+      "Segna, ora il vantaggio è suo. Granados!",
+      "Nel girone europeo dell’autunno duemilaventisei, il Brescia perse in casa sedici a tredici contro la Pro Recco.",
+      "Giocatore espulso dall’arbitro. Il fischio manda un uomo al pozzetto.",
+      "Lasciano viaggiare il pallone.",
       "Tira!",
-      "È rete con un giocatore in più."
+      "A segno con la superiorità numerica!"
     ]
   },
+  "sha256CatalogoMisurato": "e0ae87364701b27c3be9e957d8f7fb1fe5f80643c47ac54940fa266330afb9ac",
   "estrattoProReccoBrescia": {
-    "daSecondi": 33.55,
-    "aSecondi": 66.65,
-    "durataPCMSecondi": 33.1,
-    "piccoPrimaDellaCodificaDbFS": -4.04,
+    "daSecondi": 33.0,
+    "aSecondi": 66.0,
+    "durataPCMSecondi": 33.0,
+    "piccoPrimaDellaCodificaDbFS": -4.45,
     "campioniInSaturazione": 0,
-    "sha256": "95211b4b8f6ba4221444c7a2ac3b52f81956f8e1aacde0965f18cd61e49d1ffa"
+    "sha256": "998d2fbfc2d53e0e22570245079e7ba8da39ee0e76e8687ce862d10d32ba0e0a"
   }
 }

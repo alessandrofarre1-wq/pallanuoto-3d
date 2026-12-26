@@ -2575,14 +2575,14 @@
       "speaker": "play_by_play",
       "text": "Occhio alla boa, ha ricevuto!",
       "voice": "Algieba",
-      "duration": 1.8,
-      "bytes": 21932,
-      "sha256": "8a7d50aaa5b6614311e08a53d54a9f46bdb6c00aee8fc37c727930a2f4c04511",
+      "duration": 1.968,
+      "bytes": 23948,
+      "sha256": "57f41e591a7e14158a947ffae9163328060fc904a79e7ffd4ac4e10846094997",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "url": "./audio/telecronaca/diretta207/diretta207_03_4.mp3",
-      "requestId": "01a2b416-3434-77c3-a517-3000866cda80"
+      "requestId": "01a2b430-5ba9-7633-9828-81355aad63cb"
     },
     {
       "id": "diretta207_04_1",
@@ -2783,14 +2783,14 @@
       "speaker": "play_by_play",
       "text": "Può battere da lì.",
       "voice": "Algieba",
-      "duration": 0.768,
-      "bytes": 9548,
-      "sha256": "04827a169a40e60e109ba73dc4aca07196956517a78fcd33790f2f8963856d9c",
+      "duration": 1.08,
+      "bytes": 13292,
+      "sha256": "a483b85d89e7d4a062bd76a63b9dd0b6f7f0a12637157807fe969bfd64cf37be",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "url": "./audio/telecronaca/diretta207/diretta207_07_1.mp3",
-      "requestId": "01a2b416-47ec-7223-a240-3974983ab90d"
+      "requestId": "01a2b430-5be7-7fd0-b17e-60459291abb5"
     },
     {
       "id": "diretta207_07_2",

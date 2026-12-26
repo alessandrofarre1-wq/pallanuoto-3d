@@ -56,9 +56,6 @@ assert.equal(manifest.clips.length, clipCount, 'ogni enunciato ha una sola regis
 assert.equal(catalog.phrases.length, clipCount, 'tutti i 2300 testi entrano nel catalogo registrato');
 assert.equal(recorded.length, clipCount, 'nessuna delle 2300 frasi perde la propria clip esatta');
 assert.equal(names.clips.length, 477, 'lotto finale completo dei cognomi, filtrato per partita');
-const phraseIds = (event, speaker) => new Set(manifest.clips.filter(c => c.event === event && c.speaker === speaker).map(c => c.phraseId));
-const playedFor = (debug, event, speaker) => debug.engine.log.findLast(entry => entry.reason === 'played'
-  && entry.speaker === speaker && phraseIds(event, speaker).has(entry.phraseId));
 if (!process.argv.includes('--no-build')) await build({ logLevel: 'warn' });
 assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
   'Build dist assente: eseguire npm run build prima del test con --no-build.');
@@ -105,6 +102,11 @@ async function settleAudio(page) {
 }
 const playedAt = (debug, eventId, speaker) => debug.engine.log.findLast(e => e.reason === 'played'
   && e.eventId === eventId && e.speaker === speaker);
+function riprodottaPerEvento(debug, evento, speaker, catalogo) {
+  if (!evento) return null;
+  const played = playedAt(debug, evento.id, speaker);
+  return played && catalogo.some(p => p.id === played.phraseId && p.event === evento.type && p.speaker === speaker) ? played : null;
+}
 async function open(enabled, search) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors = [], audioRequests = [], externalRequests = [];
@@ -355,8 +357,7 @@ try {
         });
         replay = await settleAudio(page);
         replayEvent = replay.events.findLast(event => event.type === 'replay');
-        const candidate = playedFor(replay, 'replay', 'analyst');
-        if (candidate?.eventId === replayEvent?.id) replayPlayed = candidate;
+        replayPlayed = riprodottaPerEvento(replay, replayEvent, 'analyst', selected.phrases);
       }
       if (!replayPlayed) console.log('DIAGNOSI replay', JSON.stringify({ phase: replay.engine.context.phase, events: replay.events.map(e => [e.id,e.type,e.context.phase]), log: replay.engine.log.slice(-15), memory: replay.memory, audio: replay.audio }));
       assert.ok(replayPlayed, 'Orus risponde durante il replay con una registrazione locale');
@@ -367,10 +368,10 @@ try {
         'il replay conserva il tiro da fuori: '+JSON.stringify({facts:replayEvent.facts,shot:replayEvent.shot}));
       assert.equal(replayEvent.facts.includes('shot.actualCloseRangeOrigin'), false);
       assert.equal(replayEvent.facts.includes('shot.gesture.sciarpa'), false);
-      const eligibleTechnical = recorded.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.requiredFacts.some(f => f.startsWith('shot.'))
+      const eligibleTechnical = selected.phrases.filter(p => p.event === 'replay' && p.speaker === 'analyst' && p.requiredFacts.some(f => f.startsWith('shot.'))
         && p.requiredFacts.every(fact => replayEvent.facts.includes(fact)));
       for (const part of replay.engine.active?.parts ?? [replayPlayed]) {
-        const analysis = recorded.find(p => p.id === part.phraseId);
+        const analysis = selected.phrases.find(p => p.id === part.phraseId);
         assert.ok(analysis?.requiredFacts.every(fact => replayEvent.facts.includes(fact)),
           'ogni parte della chiamata di Orus usa soltanto fatti verificati');
       }
@@ -405,7 +406,8 @@ try {
           H.telecronaca.poll(); return H.telecronaca.getDebug();
         }, type);
         debug = await settleAudio(page);
-        const event = debug.events.findLast(event => event.type === type), played = playedFor(debug, type, 'play_by_play');
+        const event = debug.events.findLast(event => event.type === type);
+        const played = riprodottaPerEvento(debug, event, 'play_by_play', selected.phrases);
         assert.ok(event, `evento nativo ${type} osservato`);
         assert.ok(played && played.eventId === event.id, `${type} riproduce la registrazione Algieba del fatto corrente`);
         nativePlayed.push(played);
