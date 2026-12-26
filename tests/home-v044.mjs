@@ -28,7 +28,7 @@ async function apri(viewport,touch=true){
     performance.now=()=>0;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
   });
   const page=await context.newPage();page.on('pageerror',e=>errori.push(e.message));
-  await page.goto(url);await pronta(page);
+  await page.goto(url,{waitUntil:'domcontentloaded'});await pronta(page);
   // Le schermate provate hanno un fondo opaco. Il canvas coperto non serve alle foto DOM;
   // nasconderlo evita di aspettare il compositore WebGL dopo ogni rotazione simulata.
   await page.addStyleTag({content:'canvas{display:none!important} *{animation:none!important;transition:none!important}'});
@@ -171,8 +171,8 @@ try{
   assert.doesNotMatch(attacco,/TAGLIO|Spazio/,'touch: niente tasto TAGLIO (tolto dal touch) né tastiera');
   await touchPage.locator('#vComandi [data-momento="rigori"]').click();
   const rigori=(await righe(touchPage)).join('\n');
-  assert.match(rigori,/TIRI TU .*Trascina il pallone.*angolo/s,'touch: dal pallone all’angolo scelto');
-  assert.match(rigori,/IN PORTA .*braccio.*Scorri piano.*tuffarti/s,'touch: leggere il tiratore, spostarsi e tuffarsi');
+  assert.match(rigori,/TIRI TU .*Tocca la porta.*TIRO.*anello.*forza.*rilascia/s,'touch: mira, precisione e potenza');
+  assert.match(rigori,/IN PORTA .*Tocca il punto.*cambiare scelta.*parte il tiro/s,'touch: il portiere può correggere il punto prima del tiro');
   await touchPage.context().close();
   const page=await apri({width:852,height:393},false);
   await page.locator('#vHome [data-va="comandi"]').click();

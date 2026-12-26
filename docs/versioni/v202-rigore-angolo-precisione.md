@@ -1,0 +1,6 @@
+# v2.02 — La stessa porta per entrambi, precisione e forza del rigore
+La camera resta dietro il tiratore sia quando batti sia quando pari. La porta e il volo del pallone sono visibili dalla stessa prospettiva in partita, in allenamento e nella serie finale.
+Da portiere scegli l’angolo con il cerchietto bianco. Puoi correggerlo fino a quando la palla lascia la mano del tiratore. Il portiere si tuffa al distacco e la parata dipende dal contatto.
+Da tiratore posizioni il bersaglio. Premi TIRO quando l’anello è stretto per fissare la precisione, tieni per dosare la forza e rilascia per tirare. Il principio del tempismo alla pressione si ispira ai rigori descritti da EA. [FIFA 23 Gameplay Deep Dive, Penalty Kicks](https://web.archive.org/web/20230117070840/https://www.ea.com/games/fifa/fifa-23/news/pitch-notes-fifa-23-gameplay-deep-dive).
+La prova fisica copre i quattro angoli e il tiro sopra la testa nei due versi del campo. In Chromium la serie alterna tiro e parata e azzera il bersaglio prima del rigore successivo. Verificati mouse con tastiera, controller simulato e tocco emulato.
+Su telefono 844 × 390 e tablet 1280 × 800 emulati, camera e proiezione coincidono nei due ruoli su entrambe le porte. [Confronto fra tiro, carica e parata](../verifiche/v202/rigori.jpg).

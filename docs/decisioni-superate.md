@@ -1,3 +1,7 @@
+## v2.02 — Angolo del tuffo, direzione e precisione
+
+Nella v2.01 il portiere vedeva il tiratore dalle spalle della porta, si spostava sulla linea e comandava il momento del tuffo. Ora entrambi guardano la porta da dietro il tiratore. La scelta del punto guida il tuffo al distacco, la pressione di TIRO fissa la precisione e la durata dosa la forza. [Rapporto v2.02](versioni/v202-rigore-angolo-precisione.md).
+
 ## v2.01 — Rigori, impianti italiani e squadre storiche
 
 Al rigore il portiere ha una visuale dedicata e può scegliere la posizione prima della parata. Oltre ai sei scenari originali, Ale ha chiesto sette luoghi riconoscibili e un campo immaginario sotto la Sella del Diavolo. Per Torino le sei foto di Ale identificano la Monumentale coperta. La prima ricostruzione estiva col Fortino rappresentava un altro impianto. Per le stagioni storiche si conservano la provenienza delle rose e la distinzione fra dati d’archivio e valutazioni di gioco. [Rapporto v2.01](versioni/v201-rigori-piscine-leggende.md).

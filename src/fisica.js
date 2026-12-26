@@ -328,7 +328,7 @@ function gkFinta(gk,zOsservata){
 // muove troppo tardi semplicemente non para; può parare basso o alto, sopra la testa o negli angoli, e se intuisce l'angolo anche a
 // due mani»). Vale per il portiere di Ale e per quello del computer, con gli stessi numeri (RIGORE_ARCADE):
 // - attesa con le mani basse sull'acqua: il portiere può ancora spingersi di lato;
-// - TUFFO (o la scelta del computer): parte dopo la sua reazione (Riflessi, fiato) e porta le mani nel punto scelto alla velocità di
+// - Il tuffo verso il punto scelto parte dopo la sua reazione (Riflessi, fiato) e porta le mani nel punto scelto alla velocità di
 //   braccio dei portieri (PARATA_PORTIERE), alzandosi dall'acqua; se parte prima che la palla lasci la mano ha intuito l'angolo e ci
 //   può usare due mani su una palla meno angolata;
 // - disteso resta al massimo RA.tenuta secondi, poi ricade con le mani alte vicino al corpo: da lì non arriva più negli angoli.
@@ -382,8 +382,7 @@ function portiereSulTiro(dt){
     }
   }
   if(!arriva)return gk&&gk.tentativoPortiere?.attiva?gk:null;
-  // Portiere comandato da Ale nel rigore arcade: niente lettura automatica. Con il tuffo vale il suo gesto; senza, il corpo resta fermo
-  // ma è comunque un ostacolo per la palla.
+  // Sul rigore il bersaglio scelto guida le mani. Il contatto fisico col pallone decide la parata.
   if(gk.portiereManuale){
     if(gk.tuffoArcade?.attiva){if(disteso(gk.tuffoArcade))ricadutaPortiere(gk,gk.tuffoArcade);ball.tentativoPortiere=gk.tuffoArcade;return gk;}
     let a=ball.tentativoPortiere;

@@ -336,21 +336,27 @@ body.touch .tb[data-b="pass"]{right:calc(88px + var(--sr));bottom:calc(14px + va
 body.touch .tb[data-b="sprint"]{right:calc(22px + var(--sr));bottom:calc(8px + var(--sb))}
 body.touch .tb:is([data-b="lob"],[data-b="gk"]){right:calc(95px + var(--sr));bottom:calc(90px + var(--sb))}
 body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var(--sb))}
-/* Rigore: resta solo TIRO (TUFFO quando para Ale); gli altri tasti e la levetta tornano dopo il tiro. v1.80: il dito, dovunque si
-   appoggi, tira o para con il suo movimento (gesto-rigore.js): anello di carica attorno al dito e scia del lancio */
+/* Sul rigore il tocco in vasca indica un punto della porta. Solo chi tira usa anche TIRO. */
 body.rigore-arcade :is(#joy,.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
-body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
-#guidaRigore:not([hidden]){position:fixed;left:calc(var(--sl) + 15px);bottom:calc(var(--sb) + 16px);z-index:6;pointer-events:none;max-width:min(310px,64vw);padding:8px 13px;border-left:3px solid #ffc95e;border-radius:4px 11px 11px 4px;background:#08263be8;color:#fff;line-height:1.28}
+body.rigore-arcade:not(.rigore-mira-tiro) .tb[data-b="shoot"]{display:none!important}
+body.rigore-mira-tiro:not(.touch) #touch{display:block}
+body.rigore-mira-tiro.senza-tasti:not(.touch) #touch .tb[data-b="shoot"]{display:flex!important}
+body.rigore-mira-tiro:not(.touch) #tPause{display:none}
+body.rigore-mira-tiro:not(.touch) .tb[data-b="shoot"]{right:calc(24px + var(--sr));bottom:calc(32px + var(--sb));cursor:pointer}
+body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro);touch-action:none;user-select:none}
+body.rigore-mira-tiro .tb.carica-rigore{background:#173449;color:#fff}
+body.rigore-mira-tiro .tb.carica-rigore small{color:#ffdc91;font-size:clamp(10px,1vw,13px)}
+.tb.carica-rigore::after{content:'';position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(#ffce68 var(--forza-rigore),#172a39 var(--forza-rigore));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#guidaRigore:not([hidden]){position:fixed;left:calc(var(--sl) + 15px);bottom:calc(var(--sb) + 16px);z-index:6;pointer-events:none;max-width:min(330px,62vw);padding:8px 13px;border-left:3px solid #ffc95e;border-radius:4px 11px 11px 4px;background:#08263be8;color:#fff;line-height:1.28}
 #guidaRigore b,#guidaRigore span{display:block}
 #guidaRigore b{color:#ffd47b;font-size:10px;letter-spacing:.11em}
-#guidaRigore span{margin-top:2px;font-size:clamp(12px,1.5vw,15px)}
-#gestoRigore{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#gestoRigore.via{transition:opacity .35s}
-#gestoRigore .gr-scia{stroke:#fff;stroke-opacity:.75;stroke-width:5}
-#gestoRigore .gr-base{stroke:#0b1d33;stroke-opacity:.45;stroke-width:7}
-#gestoRigore .gr-anello{stroke:#fff;stroke-width:5;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
-#gestoRigore.pronto :is(.gr-anello,.gr-scia){stroke:var(--h-oro);stroke-opacity:1}
-body.rigore-arcade:not(.touch) #tiroStato:not(:empty){position:static;display:block;width:auto;height:auto;margin:3px 0 0;clip-path:none;color:var(--h-oro);font-weight:700}
+#guidaRigore span{margin-top:2px;font-size:clamp(12px,1.5vw,15px);font-variant-numeric:tabular-nums}
+#forzaRigore:not([hidden]){display:block;margin-top:6px;width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;background:#3a5261;color:#ffce68}
+#forzaRigore::-webkit-progress-bar{background:#3a5261}
+#forzaRigore::-webkit-progress-value{background:#ffce68}
+#forzaRigore::-moz-progress-bar{background:#ffce68}
+body.replay #guidaRigore,body:not(.gioco) #guidaRigore{visibility:hidden}
 /* T.O.: quadrato piccolo sotto la pausa (comando raro) */
 .tb.ang{right:calc(10px + var(--sr));top:calc(52px + var(--st));width:36px;height:30px;border-radius:8px;background:var(--h-bg);border:1px solid var(--h-linea)}
 .tb.ang::before{border-radius:8px;inset:-6px}

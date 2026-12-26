@@ -11,7 +11,7 @@ import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
-import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, levettaDestra, leggiRigore, muoviDito } from './gesto-rigore.js';
+import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, leggiMiraRigore, muoviDito, rigoreInMira } from './gesto-rigore.js';
 import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
@@ -26,6 +26,7 @@ addEventListener('keydown',e=>{
   const pausaReplay=e.target?.closest?.('#replayOverlay')&&['Escape','KeyP'].includes(e.code);
   if((editing(e)&&!pausaReplay)||e.isComposing||(e.repeat&&!keys[e.code])) return;
   if(tastoDelGioco(e)) passaA('tastiera');
+  if((e.code==='Space'||e.code==='KeyK')&&!e.repeat)iniziaPressioneRigore();
   keys[e.code]=true;
   if(['KeyR','Digit5'].includes(e.code)&&!e.repeat&&game.state==='play'&&chiamaAttacco(teams[0],'P'))
     annuncia('avviso','Blocco e uscita: aspetta il blocco, poi scegli chi riceve',{durata:1.4,registro:false});
@@ -33,7 +34,10 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyB' && !e.repeat && ['play','stop','countdown'].includes(game.state)) cambioRapido();      // cambio consigliato, subito
   if((e.code==='Escape'||e.code==='KeyP') && !e.repeat){ if(registroAperto()) chiudiRegistro(); else togglePause(); }
 });
-addEventListener('keyup',e=>{ keys[e.code]=false; });
+addEventListener('keyup',e=>{
+  keys[e.code]=false;
+  if(e.code==='Space'||e.code==='KeyK')finisciPressioneRigore();
+});
 export const touch={x:0,z:0,btn:{}}; let sprintBtn=null, resetJoystick=null;
 // SPRINT A TOCCHI (richiesta di Ale): lo scatto dura finché si continua a premere ripetutamente. Ogni tocco allunga lo scatto;
 // più tocchi nell'ultimo secondo, più dura ognuno (da 0,3 a 0,9 s). Smettendo di premere si torna alla velocità normale.
@@ -50,15 +54,40 @@ export let inp={x:0,z:0}, prev={x:0,z:0}, padStart=false;
 export let inputEpoch=0;
 let ditoTiro=null, scaricoTouch=null;
 let faseInput=game.state;
-let tiroDaRilasciare=false;
+let tiroPadDaRilasciare=false;
+function primoPad(){
+  for(const pad of navigator.getGamepads?.()??[])if(pad)return pad;
+  return null;
+}
+let contattoTiroRigore=null, pressioneRigore=null, toccoTiroRigore=null;
+function rigoreDaTirare(){
+  const A=rigoreInMira();
+  return A?.ruolo==='tiro'?A:null;
+}
+// Conserva anche un tocco completo tra due fotogrammi. Tastiera, mouse e dito
+// condividono TIRO: il rilascio di una sorgente non conclude la carica di un'altra.
+function iniziaPressioneRigore(){
+  if(!inp.shoot&&!keys.Space&&!keys.KeyK&&!touch.btn.shoot)pressioneRigore=rigoreDaTirare();
+}
+function finisciPressioneRigore(){
+  if(!pressioneRigore||keys.Space||keys.KeyK||touch.btn.shoot)return;
+  if(pressioneRigore===rigoreDaTirare())toccoTiroRigore=pressioneRigore;
+  pressioneRigore=null;
+}
 export function resetInput(){
   // Il controller resta fisicamente premuto anche dopo blur/pausa. Quel tasto
   // deve tornare neutro prima di poter iniziare un nuovo tiro.
-  tiroDaRilasciare=tiroDaRilasciare||!!inp.shoot||!!keys.Space||!!keys.KeyK||!!touch.btn.shoot;
+  tiroPadDaRilasciare=!!primoPad()?.buttons[2]?.pressed;
   for(const k in keys) keys[k]=false;
   for(const k in touch.btn) touch.btn[k]=false;
   touch.x=touch.z=0;
-  ditoTiro=scaricoTouch=null; annullaGesto();
+  ditoTiro=scaricoTouch=contattoTiroRigore=pressioneRigore=toccoTiroRigore=null;
+  annullaGesto();
+  const A=game.arcade;
+  if(A?.ruolo==='tiro'&&A.fase==='mira'&&!A.s.act){
+    A.tenuto=0; A.precisioneFissata=null; A.indizio=null;
+    A.s.charging=false; A.s.chargeT=0;
+  }
   if(resetJoystick) resetJoystick();
   // Un cambio di finestra non equivale al rilascio volontario di TIRO/PASSA.
   inp={x:0,z:0}; prev=inp; inputEpoch++;
@@ -72,7 +101,10 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInpu
 // v1.11: mentre è aperta la prova dei tasti nelle Opzioni (prova-tasti.js) il controller non comanda il gioco: Start non riprende la
 // partita in pausa. Alla chiusura un Start ancora premuto va prima rilasciato.
 let padSospeso=false, padCambi=false;
-export function sospendiPad(s){ padSospeso=!!s; padStart=true; }
+export function sospendiPad(s){
+  padSospeso=!!s; padStart=true;
+  if(!padSospeso)tiroPadDaRilasciare=!!primoPad()?.buttons[2]?.pressed;
+}
 export function pollInput(){
   if(faseInput==='play'&&game.state!=='play') resetInput();
   faseInput=game.state;
@@ -87,33 +119,31 @@ export function pollInput(){
   // a D del passaggio. Cinque Shift di fila aprono i «tasti permanenti» del sistema, che il gioco non può impedire.
   n.sprint=!!keys.KeyS; n.shoot=!!keys.KeyK; n.lob=!!keys.KeyL; n.sw=!!keys.KeyC; n.cmd=!!keys.KeyF; n.to=!!keys.KeyT;
   n.p1=!!(keys.KeyQ||keys.Digit1); n.p2=!!(keys.KeyW||keys.Digit2); n.p3=!!(keys.KeyE||keys.Digit3); n.p4=!!keys.Digit4;
-  const pads=padSospeso?[]:navigator.getGamepads?navigator.getGamepads():[];
-  for(const gp of pads){
-    if(!gp) continue;
+  const gp=padSospeso?null:primoPad();
+  const tiroPad=!!gp?.buttons[2]?.pressed;
+  if(!tiroPad)tiroPadDaRilasciare=false;
+  if(tiroPad&&!tiroPadDaRilasciare)n.shoot=true;
+  if(gp){
     if(padMosso(gp)) passaA('pad');
     const ax=gp.axes[0]||0, az=gp.axes[1]||0;
     const am=Math.hypot(ax,az);
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
     const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;
-    if(gp.mapping==='standard'&&levettaDestra(gp.axes[2]||0,gp.axes[3]||0)) n.shoot=true;      // v1.80: nel rigore la levetta destra carica il braccio e lo lancia
     if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6))n.to=true;
-    if(b(0))n.pass=true; if(b(2))n.shoot=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true;
+    if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true;
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
     // v1.70: View è il cambio consigliato, come B sulla tastiera
     if(b(8)&&!padCambi&&['play','stop','countdown'].includes(game.state)) cambioRapido(); padCambi=!!b(8);
-    break;
   }
   n.x+=touch.x; n.z+=touch.z;
-  { const g=leggiRigore(performance.now()); if(g.tieni) n.shoot=true; n.gesto=g.punto; n.fermoRigore=g.fermo; n.posturaRigore=g.postura; }
+  n.miraRigore=leggiMiraRigore();
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
   if(touch.btn.gk) n.lob=true;      // v1.91: PORTIERE sta dove in attacco c'è PALOMB. ed è lo stesso comando (L, Y)
   if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
   n.legacyShoot=n.shoot;
   n.shoot=n.shoot||n.desktopShoot;  // HUD e rigori leggono il comando TIRO comune.
-  if(tiroDaRilasciare){
-    if(!n.shoot)tiroDaRilasciare=false;
-    n.shoot=n.legacyShoot=n.desktopShoot=false;
-  }
+  n.toccoTiroRigore=!!toccoTiroRigore&&toccoTiroRigore===rigoreDaTirare()&&!n.shoot;
+  pressioneRigore=toccoTiroRigore=null;
   // v1.56: i tocchi del dito si contano in secondi veri, non in secondi di gioco
   n.toccoSprint=n.sprint&&!sprintGrezzo;      // v1.84: il tocco, non lo scatto che ne segue (dribbling e sforbiciata)
   n.sprint=aggiornaSprint(n.sprint,game.time/SPEED)&&!(ctrl&&ctrl.stamina<0.06);
@@ -125,7 +155,12 @@ export function pollInput(){
   inp=n;
 }
 addEventListener('gamepadconnected',()=>annuncia('avviso','Controller collegato',{durata:1.5}));
-addEventListener('gamepaddisconnected',()=>{ if(comandoInUso()==='pad') usaComando('dito'); });
+addEventListener('gamepaddisconnected',()=>{
+  if(comandoInUso()==='pad'){
+    if(rigoreDaTirare())resetInput();
+    usaComando('dito');
+  }
+});
 export function rumble(ms,mag){
   try{ for(const g of (navigator.getGamepads?navigator.getGamepads():[])){
     if(g&&g.vibrationActuator&&g.vibrationActuator.playEffect){ g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:mag,weakMagnitude:mag*0.6}); break; } } }catch(e){}
@@ -158,16 +193,32 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
     knob.style.transform='translate('+(dx*jc.corsa)+'px,'+(dy*jc.corsa)+'px)'; };
   // v1.70: un tocco sull'acqua rimette levetta e tasti, prima che la levetta qui sotto prenda lo stesso dito. Schemi e cambi no.
   document.addEventListener('touchstart',e=>{ if(senzaTasti()&&e.target===renderer.domElement) usaComando('dito'); },{capture:true,passive:true});
-  // v1.80: durante il rigore il dito, dovunque si appoggi, fa il gesto del tiro o del tuffo (gesto-rigore.js) e non arriva a levetta e tasti
-  { const suGioco=t=>t.target===renderer.domElement||joy.contains(t.target)||!!t.target.closest?.('.tb[data-b="shoot"]');
-    const prendi=(e,f)=>{ let preso=false; for(const t of e.changedTouches) if(f(t)) preso=true; if(preso){ e.preventDefault(); e.stopPropagation(); } };
-    document.addEventListener('touchstart',e=>prendi(e,t=>suGioco(t)&&appoggiaDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
-    document.addEventListener('touchmove',e=>prendi(e,t=>muoviDito(t.identifier,t.clientX,t.clientY,performance.now())),{capture:true,passive:false});
-    document.addEventListener('touchend',e=>prendi(e,t=>alzaDito(t.identifier,performance.now(),t.clientX,t.clientY)),{capture:true,passive:false});
-    document.addEventListener('touchcancel',e=>prendi(e,t=>cancellaDito(t.identifier)),{capture:true,passive:false}); }
+  // Un dito sul campo mira, un altro può tenere TIRO. I touch mantengono il proprio target iniziale.
+  const vasca=renderer.domElement;
+  const toccoMira=(e,azione)=>{
+    for(const t of e.changedTouches){
+      if(t.target===vasca&&azione(t.identifier,t.clientX,t.clientY)&&e.cancelable)e.preventDefault();
+    }
+  };
+  document.addEventListener('touchstart',e=>toccoMira(e,appoggiaDito),{passive:false});
+  document.addEventListener('touchmove',e=>toccoMira(e,muoviDito),{passive:false});
+  document.addEventListener('touchend',e=>toccoMira(e,alzaDito),{passive:false});
+  document.addEventListener('touchcancel',e=>toccoMira(e,cancellaDito),{passive:false});
+  // Mouse e penna usano la stessa proiezione. Il touch è già gestito sopra.
+  vasca.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0||!appoggiaDito('p'+e.pointerId,e.clientX,e.clientY))return;
+    usaComando('dito');
+    if(e.isTrusted)vasca.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  vasca.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')muoviDito('p'+e.pointerId,e.clientX,e.clientY);});
+  vasca.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')alzaDito('p'+e.pointerId,e.clientX,e.clientY);});
+  const annullaPuntatore=e=>{if(e.pointerType!=='touch')cancellaDito('p'+e.pointerId);};
+  vasca.addEventListener('pointercancel',annullaPuntatore);
+  vasca.addEventListener('lostpointercapture',annullaPuntatore);
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
-      if(jid!==null) break;
+      if(game.arcade||jid!==null) break;
       const tg=t.target;
       if(tg!==renderer.domElement && !joy.contains(tg)) continue;
       if(t.clientX>innerWidth*0.5) continue;
@@ -209,7 +260,35 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   document.querySelectorAll('.tb').forEach(b=>{
     const k=b.dataset.b;
     if(k==='sprint') sprintBtn=b;      // sprint a tocchi: il pulsante resta acceso (classe «scatto») finché lo scatto dura
+    function premiTiroRigore(id){
+      if(!rigoreDaTirare()||contattoTiroRigore!==null)return false;
+      iniziaPressioneRigore();
+      contattoTiroRigore=id; touch.btn.shoot=true; b.classList.add('on');
+      return true;
+    }
+    function rilasciaTiroRigore(){
+      contattoTiroRigore=null; touch.btn.shoot=false; b.classList.remove('on');
+      finisciPressioneRigore();
+    }
+    if(k==='shoot'){
+      b.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='touch'||e.button!==0||!premiTiroRigore('p'+e.pointerId))return;
+        if(e.isTrusted)b.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      b.addEventListener('pointerup',e=>{
+        if(e.pointerType!=='touch'&&contattoTiroRigore==='p'+e.pointerId)rilasciaTiroRigore();
+      });
+      const cancella=e=>{if(e.pointerType!=='touch'&&contattoTiroRigore==='p'+e.pointerId)resetInput();};
+      b.addEventListener('pointercancel',cancella);
+      b.addEventListener('lostpointercapture',cancella);
+    }
     b.addEventListener('touchstart',e=>{
+      if(k==='shoot'&&game.arcade){
+        e.preventDefault();
+        for(const t of e.changedTouches)if(b.contains(t.target))premiTiroRigore(t.identifier);
+        return;
+      }
       e.preventDefault();touch.btn[k]=true;b.classList.add('on');
       if(k==='shoot'&&!ditoTiro&&ctrl&&ball.holder===ctrl&&game.state==='play'&&!game.penalty){
         const t=Array.from(e.changedTouches).find(tocco=>b.contains(tocco.target));
@@ -234,6 +313,10 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
     if(k==='shoot')b.addEventListener('touchmove',e=>{e.preventDefault();sopraPassa(e);},{passive:false});
     const up=e=>{
       e.preventDefault();
+      if(k==='shoot'&&contattoTiroRigore!==null){
+        if(Array.from(e.changedTouches).some(t=>t.identifier===contattoTiroRigore))rilasciaTiroRigore();
+        return;
+      }
       if(k==='shoot'&&ditoTiro){
         if(!sopraPassa(e))return;
         if(ditoTiro.pulsante){
@@ -245,7 +328,11 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
       touch.btn[k]=false;b.classList.remove('on');
     };
     b.addEventListener('touchend',up,{passive:false});
-    b.addEventListener('touchcancel',e=>{ e.preventDefault();resetInput(); },{passive:false});
+    b.addEventListener('touchcancel',e=>{
+      if(e.cancelable)e.preventDefault();
+      if(k==='shoot'&&contattoTiroRigore!==null&&!Array.from(e.changedTouches).some(t=>t.identifier===contattoTiroRigore))return;
+      resetInput();
+    },{passive:false});
   });
   $('tPause').addEventListener('touchstart',e=>{ e.preventDefault(); togglePause(); },{passive:false});
 }
