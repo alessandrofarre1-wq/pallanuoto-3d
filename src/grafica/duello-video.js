@@ -144,7 +144,8 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   O.testa.parent.getWorldQuaternion(qp).invert();O.testa.quaternion.copy(qp.multiply(qt)).normalize();
   // le spalle: il centroboa dov'erano, il marcatore sopra al suo punto di gioco e alla quota del video
   R.g.updateWorldMatrix(true,true);O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);
-  if(def){R.g.getWorldPosition(b);b.y=s.altezza*VIS;const fuori=s.giro+Math.PI-s.via;b.x+=Math.cos(fuori)*s.scosta;b.z+=Math.sin(fuori)*s.scosta;prima.lerp(b,peso);}
+  // chi viene spinto via cede di spalla e va giù (lotta-vista.js): la quota del filmato scende con lui, se no la spinta non si vedeva
+  if(def){R.g.getWorldPosition(b);b.y=(s.altezza+(p.spintaCentroVista?.quota||0))*VIS;const fuori=s.giro+Math.PI-s.via;b.x+=Math.cos(fuori)*s.scosta;b.z+=Math.sin(fuori)*s.scosta;prima.lerp(b,peso);}
   const padre=O.bacino.parent;padre.worldToLocal(a);padre.worldToLocal(prima);O.bacino.position.add(prima.sub(a));R.g.updateWorldMatrix(true,true);
   sottoAcqua(O,'D',peso);sottoAcqua(O,'S',peso);
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,peso);O.puntaS?.quaternion.slerp(C.riposo.puntaS,peso);

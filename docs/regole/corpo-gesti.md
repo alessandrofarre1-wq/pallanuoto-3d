@@ -139,6 +139,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   raccolgono sotto il corpo; dal fotogramma `appoggia` la mano che finirà sotto sta già sul centroboa, e il braccio alto torna verso la palla dal fotogramma `mira.dal`.
   Dagli otto fotogrammi segnati da Ale (26/12: pose «innaturali», braccio «accartocciato» e che sembra «staccato dal resto del corpo»): i suoi tratti sulle braccia sono
   punti certi, da che parte è girato il bacino lo decidono i limiti delle anche e non la lettura a occhio, il corpo non affonda quando il braccio sale (`altezza`).
+  Quando il centroboa lo spinge via (`chiudiSpintaCentro` in `lotta-vista.js`) il marcatore cede di spalla e va giù anche nel duello dei video: la quota del
+  filmato scende con la spinta (`spintaCentroVista.quota`).
 - **Movimenti fluidi v1.99** (Ale, 26/12: «devi evitare il "saltellamento"», «togliere i "salti" e "tremori", il movimento deve essere sempre fluido»). Regole d’oro di
   ogni movimento: niente compenetrazioni nello stesso corpo o fra corpi vicini; giunture mai oltre i limiti di una persona; niente saltellamento. Che cosa le tiene:
   - dati dei video (`fluido` in `strumenti/video/esporta.py`, usata dai tre esportatori): rotazioni filtrate con [-1 4 10 4 -1]/16, altezze e spostamenti di spalle e

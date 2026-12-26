@@ -241,6 +241,7 @@ export function chiudiSpintaCentro(p,V,T,dt){
   const mano=a.mano;
   const piega=a.autore ? .045*carico-.055*recupero : .13*carico+.045*recupero;
   const quota=a.autore ? .035*carico : -.085*carico;
+  a.quota=quota;      // v1.99: la legge anche il duello copiato dai video (duello-video.js), che tiene le spalle alla quota del filmato
   for(const key of ['chest','head','sL','sR']){
     const j=V[key],leva=key==='head'?1.18:1;
     j[0]+=avanti*piega*leva;j[2]+=lato*piega*leva;j[1]+=quota*leva;
