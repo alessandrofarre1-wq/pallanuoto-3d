@@ -1,3 +1,7 @@
+## v2.06 — Marcatore di boa che si rialzava e si ridistendeva
+
+Il marcatore di boa disteso di fianco prendeva la posa del video fotogramma per fotogramma (v1.98), con uno scatto del petto di 13° a ogni giro di gambe, e la lasciava appena la lotta disegnata calava o il duello del gioco si spegneva: si rialzava 9,8 volte al minuto e 4,6 volte al minuto si ridistendeva entro 2 s. Ora il busto segue un’onda sola per spinta e lui resta disteso finché i due sono vicini nella stessa azione (`DUELLO_VIDEO.tiene`); `DUELLO_VIDEO.entra` 0,6 → 0,8 s, `esce` 0,45 → 0,6. La mano appoggiata all’altro si ritirava in 0,25 s (v2.05): ora in 0,12, e il braccio del centroboa si apre già mentre la sua mano si ritira (prima solo a mano tornata).
+
 ## v2.05 — Schemi sopra i cambi, portiere che torna in piedi
 
 I riquadri degli schemi stavano nella riga alta al centro (60 px dal fondo) e CAMBI in quella bassa (8 px), con il tasto dell’emergenza sulla boa che saliva sopra CAMBI (`sopra-cambi`). Ale, dal video del 26/12: «i riquadri degli schemi devono essere più in basso rispetto ai cambi perché sono più frequenti». Ora schemi, emergenza e lotta al centro stanno nella riga bassa e CAMBI in quella sopra; se su un telefono stretto gli schemi vanno su due righe, CAMBI sale sopra la seconda. La TV tiene libera la stessa fascia di prima. Le attese di `tests/comandi-tablet.mjs` sono cambiate di conseguenza (CAMBI sopra gli schemi e sopra l’aiuto difensivo).
