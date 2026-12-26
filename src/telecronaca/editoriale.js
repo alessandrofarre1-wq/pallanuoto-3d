@@ -1,4 +1,3 @@
-import diretta from './dati/diretta207.json' with { type: 'json' };
 import curazione from './dati/curazione-v124.js';
 import { topicForPhrase } from './argomenti.js';
 
@@ -12,14 +11,8 @@ for (const { ids, ...metadata } of curazione) {
   }
 }
 
-for (const frase of diretta.phrases) {
-  perId.set(frase.id, Object.freeze({ matchEligible: true, editorialTier: 'preferred',
-    editorialValue: frase.editorialValue, editorialKind: frase.speaker === 'analyst' ? 'mechanism' : 'action',
-    editorialReason: 'incisione-diretta', semanticGroup: topicForPhrase(frase) }));
-}
-
 export function metadatiEditoriali(phrase) {
-  const metadata = perId.get(phrase?.id) || {
+  const metadata = perId.get(phrase?.id) || phrase?.curazione || {
     matchEligible: typeof phrase?.id === 'string' && phrase?.speaker === 'play_by_play',
     editorialTier: phrase?.speaker === 'analyst' ? 'archive' : 'reserve',
     editorialValue: 0,

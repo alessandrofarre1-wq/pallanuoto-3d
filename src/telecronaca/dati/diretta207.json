@@ -18,7 +18,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:perimetro",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_01_2",
@@ -37,7 +43,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:perimetro",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_01_3",
@@ -56,7 +68,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:perimetro",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_01_4",
@@ -75,7 +93,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:perimetro",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_02_1",
@@ -94,7 +118,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_02_2",
@@ -113,7 +143,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_02_3",
@@ -132,7 +168,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_02_4",
@@ -151,7 +193,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_03_1",
@@ -171,7 +219,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:centro",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_03_2",
@@ -191,7 +245,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:centro",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_03_3",
@@ -211,7 +271,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:centro",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_03_4",
@@ -231,7 +297,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:centro",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_04_1",
@@ -249,7 +321,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_04_2",
@@ -267,7 +345,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_04_3",
@@ -285,7 +369,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_04_4",
@@ -304,7 +394,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_05_1",
@@ -323,7 +419,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 5
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 5,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_05_2",
@@ -342,7 +444,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 5
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 5,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_05_3",
@@ -361,7 +469,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 5
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 5,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_05_4",
@@ -380,7 +494,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 5
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 5,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_06_1",
@@ -399,7 +519,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_06_2",
@@ -418,7 +544,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_06_3",
@@ -437,7 +569,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_06_4",
@@ -456,7 +594,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_07_1",
@@ -473,7 +617,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "fallo:semplice",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_07_2",
@@ -490,7 +640,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "fallo:semplice",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_07_3",
@@ -507,7 +663,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "fallo:semplice",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_07_4",
@@ -524,7 +686,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "fallo:semplice",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_08_1",
@@ -542,7 +710,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goalkeeper:restart",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_08_2",
@@ -560,7 +734,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goalkeeper:restart",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_08_3",
@@ -578,7 +758,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goalkeeper:restart",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_08_4",
@@ -596,7 +782,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goalkeeper:restart",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_09_1",
@@ -614,7 +806,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "substitution:completed",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_09_2",
@@ -632,7 +830,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "substitution:completed",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_09_3",
@@ -650,7 +854,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "substitution:completed",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_09_4",
@@ -668,7 +878,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "substitution:completed",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_10_1",
@@ -687,7 +903,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "interception",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_10_2",
@@ -706,7 +928,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "interception",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_10_3",
@@ -725,7 +953,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "interception",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_10_4",
@@ -744,7 +978,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "interception",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_11_1",
@@ -764,7 +1004,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "center:steal",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_11_2",
@@ -784,7 +1030,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "center:steal",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_11_3",
@@ -804,7 +1056,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "center:steal",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_11_4",
@@ -824,7 +1082,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "center:steal",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_12_1",
@@ -842,7 +1106,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "possesso:breve",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_12_2",
@@ -860,7 +1130,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "possesso:breve",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_12_3",
@@ -878,7 +1154,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "possesso:breve",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_12_4",
@@ -896,7 +1178,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "possesso:breve",
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_13_1",
@@ -915,7 +1203,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_13_2",
@@ -934,7 +1228,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_13_3",
@@ -953,7 +1253,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_13_4",
@@ -972,7 +1278,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:cambio:lato",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_14_1",
@@ -991,7 +1303,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_14_2",
@@ -1010,7 +1328,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_14_3",
@@ -1029,7 +1353,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_14_4",
@@ -1048,7 +1378,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:circolazione",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_15_1",
@@ -1067,7 +1403,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_15_2",
@@ -1086,7 +1428,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_15_3",
@@ -1105,7 +1453,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_15_4",
@@ -1124,7 +1478,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "pass:lungo",
-      "editorialValue": 6
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_16_1",
@@ -1144,7 +1504,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "espulsione",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_16_2",
@@ -1164,7 +1530,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "espulsione",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_16_3",
@@ -1184,7 +1556,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "espulsione",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_16_4",
@@ -1204,7 +1582,13 @@
       "mode": "guarded",
       "cooldownMs": 90000,
       "semanticGroup": "espulsione",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_17_1",
@@ -1222,7 +1606,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_17_2",
@@ -1240,7 +1630,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_17_3",
@@ -1258,7 +1654,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_17_4",
@@ -1276,7 +1678,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_18_1",
@@ -1296,7 +1704,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_18_2",
@@ -1316,7 +1730,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_18_3",
@@ -1336,7 +1756,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_18_4",
@@ -1356,7 +1782,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 8
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_19_1",
@@ -1377,7 +1809,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "vantaggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_19_2",
@@ -1398,7 +1836,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "vantaggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_19_3",
@@ -1419,7 +1863,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "vantaggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_19_4",
@@ -1440,7 +1890,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "vantaggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_20_1",
@@ -1461,7 +1917,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pareggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_20_2",
@@ -1482,7 +1944,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pareggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_20_3",
@@ -1503,7 +1971,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pareggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_20_4",
@@ -1524,7 +1998,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "pareggio_finale_gol",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_21_1",
@@ -1544,7 +2024,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goal:parziale",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_21_2",
@@ -1564,7 +2050,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goal:parziale",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_21_3",
@@ -1584,7 +2076,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goal:parziale",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_21_4",
@@ -1604,7 +2102,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "goal:parziale",
-      "editorialValue": 9
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_22_1",
@@ -1621,7 +2125,13 @@
       "bindings": {},
       "mode": "allow",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_22_2",
@@ -1638,7 +2148,13 @@
       "bindings": {},
       "mode": "allow",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_22_3",
@@ -1655,7 +2171,13 @@
       "bindings": {},
       "mode": "allow",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_22_4",
@@ -1672,7 +2194,13 @@
       "bindings": {},
       "mode": "allow",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_23_1",
@@ -1690,7 +2218,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "shot:clock:violation",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_23_2",
@@ -1708,7 +2242,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "shot:clock:violation",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_23_3",
@@ -1726,7 +2266,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "shot:clock:violation",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_23_4",
@@ -1744,7 +2290,13 @@
       "mode": "guarded",
       "cooldownMs": 45000,
       "semanticGroup": "shot:clock:violation",
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_24_1",
@@ -1761,7 +2313,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_24_2",
@@ -1778,7 +2336,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_24_3",
@@ -1795,7 +2359,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     },
     {
       "id": "diretta207_24_4",
@@ -1812,7 +2382,13 @@
       "bindings": {},
       "mode": "guarded",
       "cooldownMs": 45000,
-      "editorialValue": 7
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
     }
   ],
   "clips": [

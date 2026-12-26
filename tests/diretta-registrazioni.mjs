@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import diretta from '../src/telecronaca/dati/diretta207.json' with { type: 'json' };
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { resolvePhrase } from '../src/telecronaca/selettore.js';
 
+const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta207.json', import.meta.url), 'utf8'));
 const {phrases, manifest} = catalogoPartita({diretta});
 const abilitate = applicaCurazione(phrases);
 assert.equal(abilitate.length, diretta.clips.length);

@@ -7,6 +7,16 @@
           7,
           5
         ],
+        "formuleRavvicinate": {
+          "ripetizioniEntro60s": 5,
+          "intervalloMinimoSecondi": 47.75,
+          "frammentoDelMinimo": "Palla fuori, trova il compagno."
+        },
+        "cognomiRavvicinati": {
+          "ripetizioniEntro60s": 8,
+          "intervalloMinimoSecondi": 2.12,
+          "frammentoDelMinimo": "Batizi!"
+        },
         "interventi": 265,
         "interventiDistinti": 219,
         "piuRipetuti": [
@@ -99,6 +109,16 @@
           7,
           5
         ],
+        "formuleRavvicinate": {
+          "ripetizioniEntro60s": 1,
+          "intervalloMinimoSecondi": 59.0,
+          "frammentoDelMinimo": "Nuovo scambio nella manovra."
+        },
+        "cognomiRavvicinati": {
+          "ripetizioniEntro60s": 8,
+          "intervalloMinimoSecondi": 2.12,
+          "frammentoDelMinimo": "Batizi!"
+        },
         "interventi": 267,
         "interventiDistinti": 222,
         "piuRipetuti": [
@@ -193,6 +213,16 @@
           4,
           6
         ],
+        "formuleRavvicinate": {
+          "ripetizioniEntro60s": 5,
+          "intervalloMinimoSecondi": 48.25,
+          "frammentoDelMinimo": "Palla fuori, trova il compagno."
+        },
+        "cognomiRavvicinati": {
+          "ripetizioniEntro60s": 13,
+          "intervalloMinimoSecondi": 2.25,
+          "frammentoDelMinimo": "Alesiani!"
+        },
         "interventi": 262,
         "interventiDistinti": 211,
         "piuRipetuti": [
@@ -285,6 +315,16 @@
           4,
           6
         ],
+        "formuleRavvicinate": {
+          "ripetizioniEntro60s": 1,
+          "intervalloMinimoSecondi": 51.5,
+          "frammentoDelMinimo": "Prosegue la circolazione."
+        },
+        "cognomiRavvicinati": {
+          "ripetizioniEntro60s": 4,
+          "intervalloMinimoSecondi": 2.27,
+          "frammentoDelMinimo": "Zalanki!"
+        },
         "interventi": 257,
         "interventiDistinti": 215,
         "piuRipetuti": [
