@@ -79,3 +79,13 @@ export function preparaPubblico(camera,altezza,costoBase={chiamate:0,triangoli:0
 }
 export function arbitroSegnala(){return !!arbitro?.diagnosi().segnale;}
 export function preparaArbitro(camera,altezza){arbitro?.prepara(camera,altezza);}
+
+// La folla del pregara usa le sue tribune e il budget del dispositivo. Avanza
+// solo le animazioni visive: gli eventi, l'arbitro e il tifo della gara ripartono al via.
+export function preparaTribunaPregara(camera,altezza,costo,dt,applauso=false,inPanchina=false){
+  if(!folla)return;
+  if(applauso)folla.tifo(2,-1,0,3.8);
+  const riserve=inPanchina&&panchine?.prepara(camera,altezza,costo,teams,comparsePerReplay,false,true);
+  const base=riserve?{chiamate:costo.chiamate+riserve.chiamate,triangoli:costo.triangoli+riserve.triangoli}:costo;
+  folla.aggiorna(dt);folla.prepara(camera,altezza,base,qualitaVisiva.livello,true);
+}

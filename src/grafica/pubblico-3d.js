@@ -104,11 +104,13 @@ function preparaGPU(asset,geometria,capacita,comuni){
 export function creaPubblico3D(scene,manifest,caricati){
   const root=new THREE.Group();root.name='Pubblico 3D — GLB di Ale';root.userData.pubblico3D=true;scene.add(root);
   const comuni={uTempo:{value:0},uInizio:{value:-100},uPrimaInizio:{value:0},uEvento:{value:0},uPrima:{value:0},uSquadra:{value:-1},uSquadraPrima:{value:-1},uOrigine:{value:0},uPrimaOrigine:{value:0},uTurno:{value:0},uPrimaTurno:{value:0}};
-  const postiOriginari=postiTridimensionali();
-  const posti=postiOriginari.map((p,i)=>{
+  const originariPartita=postiTridimensionali();
+  const preparaPosti=elenco=>elenco.map((p,i)=>{
     const q=new THREE.Quaternion().setFromAxisAngle(UP,p.ry),m=new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y,p.z),q,UNIT);
     return {...p,id:i,variante:(i*17+Math.floor(p.fase*37))%12,matrice:m,centro:new THREE.Vector3(p.x,p.y+1.1,p.z),livello:-1};
   });
+  const postiPartita=preparaPosti(originariPartita);
+  let postiOriginari=originariPartita,posti=postiPartita;
   const assets=manifest.models.map((dati,i)=>{
     const {gltf,palette}=caricati[i];gltf.scene.updateMatrixWorld(true);const livelli=dati.levels.map(l=>{
       const nodo=gltf.scene.getObjectByName(l.node);if(!nodo?.isSkinnedMesh)throw Error('LOD pubblico mancante: '+l.node);
@@ -123,17 +125,26 @@ export function creaPubblico3D(scene,manifest,caricati){
     const altezza=originale.geometry.boundingBox.max.y;
     const asset={dati,gltf,palette,livelli,materiale,altezza,gruppi,tuttePose,baseMatrix:originale.nodo.matrixWorld.clone(),bind:new THREE.Matrix4().fromArray(dati.bindMatrix),bindInv:new THREE.Matrix4().fromArray(dati.bindMatrixInverse),batches:[],pool:[]};
     for(const nome of ['far180-profile','far300-profile','mid1200']){
-      const livello=livelli.find(l=>l.nome===nome),mesh=preparaGPU(asset,livello.geometry,posti.length,comuni);
+      const livello=livelli.find(l=>l.nome===nome),mesh=preparaGPU(asset,livello.geometry,Math.max(posti.length,160),comuni);
       mesh.name='Tifosi 3D '+dati.nome+' '+nome;root.add(mesh);asset.batches.push({nome,livello,mesh,posti:[],caricati:[]});
     }
     return asset;
   });
-  for(const p of posti){
-    const a=assets[p.tipo];
-    p.abito=abitoPubblico(p,p.id,a.dati);
-    p.matriceModello=new THREE.Matrix4().multiplyMatrices(p.matrice,a.baseMatrix);
+  function vestiPosti(elenco){
+    for(const p of elenco){
+      const a=assets[p.tipo];
+      p.abito=abitoPubblico(p,p.id,a.dati);
+      p.matriceModello=new THREE.Matrix4().multiplyMatrices(p.matrice,a.baseMatrix);
+    }
   }
-  let dueTribune=false,postiSuiLati;
+  vestiPosti(posti);
+  let dueTribune=false,postiSuiLati,originariPregara,postiPregara,apertura=false;
+  function cambiaPubblico(piena){
+    if(piena===apertura)return;
+    if(piena&&!postiPregara){originariPregara=postiTridimensionali(true);postiPregara=preparaPosti(originariPregara);vestiPosti(postiPregara);}
+    posti=piena?postiPregara:postiPartita;postiOriginari=piena?originariPregara:originariPartita;
+    appoggi=posti.filter(p=>p.seduto&&p.tipo===3);postiSuiLati=null;dueTribune=null;apertura=piena;
+  }
   function adattaTribune(entrambiILati){
     if(dueTribune===entrambiILati) return;
     dueTribune=entrambiILati;
@@ -159,7 +170,8 @@ export function creaPubblico3D(scene,manifest,caricati){
     const mixer=new THREE.AnimationMixer(model),azioni=asset.gltf.animations.map(c=>mixer.clipAction(c).setLoop(THREE.LoopRepeat,Infinity));
     return {obj,mesh,mixer,azioni,usato:false};
   }
-  const appoggi=posti.filter(p=>p.seduto&&p.tipo===3),pedane=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.046,.21),new THREE.MeshLambertMaterial({color:0xaab9c2}),appoggi.length);
+  let appoggi=posti.filter(p=>p.seduto&&p.tipo===3);
+  const pedane=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.046,.21),new THREE.MeshLambertMaterial({color:0xaab9c2}),160);
   pedane.name='Poggiapiedi 3D';pedane.frustumCulled=false;pedane.count=0;root.add(pedane);
   const frustum=new THREE.Frustum(),pv=new THREE.Matrix4(),inv=new THREE.Matrix4(),v=new THREE.Vector3(),sphere=new THREE.Sphere(new THREE.Vector3(),1.7),box=new THREE.Box3();
   let tempo=0,fino=0,datiUltimi={persone:posti.length,visibili:0,triangoli:0,chiamate:0,qualitaRidotta:0};
@@ -205,7 +217,8 @@ export function creaPubblico3D(scene,manifest,caricati){
     tempo+=Math.max(0,dt);comuni.uTempo.value=tempo;
     if(comuni.uEvento.value&&tempo>=fino)cambiaReazione(0,-1,comuni.uOrigine.value);
   }
-  function prepara(camera,altezza,costoBase={triangoli:0,chiamate:0},profilo='bilanciata'){
+  function prepara(camera,altezza,costoBase={triangoli:0,chiamate:0},profilo='bilanciata',piena=false){
+    cambiaPubblico(piena);
     const tribuna=TRIBUNA[profilo];
     adattaTribune(scene.userData.disposizioneTribune==='due-lati');
     pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pv);inv.copy(camera.matrixWorldInverse);
