@@ -32,9 +32,9 @@
   {
     "fase": "tuffo",
     "stato": "pregara",
-    "chiamate": 66,
-    "triangoli": 114187,
-    "visibili": 25,
+    "chiamate": 65,
+    "triangoli": 111359,
+    "visibili": 24,
     "accappatoi": 0,
     "saltoVisibile": true,
     "nomi": 0
@@ -83,7 +83,7 @@
     "fase": "rientro",
     "stato": "pregara",
     "chiamate": 67,
-    "triangoli": 97329,
+    "triangoli": 97303,
     "visibili": 26,
     "accappatoi": 0,
     "saltoVisibile": true,
