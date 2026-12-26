@@ -456,6 +456,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   pezzo(new THREE.PlaneGeometry(32,0.96),'cartelloni',0,0.91,-PZ-2.8);
   scatola(32,.06,.16,'acciaio',0,1.42,-PZ-2.84);
   for(const x of [-15,-7.5,0,7.5,15]) scatola(.11,.20,.48,'scuro',x,.4,-PZ-2.98);
+  const inizioTestate=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   for(const s of [-1,1]){
     pezzo(new THREE.PlaneGeometry(14.4,.9),'cartelloni',s*(PX+1.35),.87,-1.2,0,-s*Math.PI/2);
     scatola(.15,.05,14.4,'acciaio',s*(PX+1.36),1.35,-1.2);
@@ -491,6 +492,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
       pezzo(lato,'cemento',s*fronteX,base,z);
     }
   }
+  const fineTestate=pezzi.reduce((n,g)=>n+g.attributes.position.count,0);
   // Due panchine e tavolo degli ufficiali, fuori dal corridoio lungo la vasca.
   for(const s of [-1,1]){
     const x=s*PANCA.centroX, z=-PZ-PANCA.zDalBordo;
@@ -527,9 +529,11 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     if(!pubblicoPacchetto)ufficiale(s*5.6,-PZ-1.05);
     // Proiettori sulle spalle delle tribune, con pannelli chiari nell'atlante:
     // silhouette sportiva senza aggiungere luci o passaggi di render.
+    const inizioProiettore=pezzi.length;
     scatola(.12,5.9,.12,'acciaio',s*21.8,3.25,fronte-1.1);
     scatola(1.5,.67,.18,'scuro',s*21.8,6.28,fronte-1.1);
     for(const dx of [-.5,0,.5]) pezzo(new THREE.PlaneGeometry(.40,.48),'cimasa',s*21.8+dx,6.28,fronte-.99,.25);
+    for(const g of pezzi.slice(inizioProiettore)) g.userData.proiettore=true;
   }
   // Ingresso gara, fascia antiscivolo e targhe di profondità scandiscono il
   // ponte lungo la camera, mantenendo libero il corridoio a bordo vasca.
@@ -590,21 +594,36 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   m.forceSinglePass=true;
   // v1.47: i seggiolini prendono i colori dell'impianto (tre tinte per settore, come le poltrone di sempre) e i cartelloni la sua
   // tavolozza. Si ricolorano solo i vertici delle scocche e la striscia dei cartelloni: stessa mesh, nessuna chiamata in più.
-  const scocche=[]; let inizio=0;
-  for(const g of pezzi){ const n=g.attributes.position.count; if(g.userData.scocca) scocche.push({inizio,n,...g.userData.scocca}); inizio+=n; }
+  const scocche=[], sedieEFariTribuna=[]; let inizio=0;
+  for(const g of pezzi){
+    const n=g.attributes.position.count;
+    if(g.userData.scocca) scocche.push({inizio,n,...g.userData.scocca});
+    if((g.userData.scocca&&inizio>=verticiBordo&&inizio<inizioPensilina)||g.userData.proiettore) sedieEFariTribuna.push({inizio,n});
+    inizio+=n;
+  }
   const arena=new THREE.Mesh(unisci(pezzi),m); arena.name='Arena — gradoni, pubblico, bordo e ufficiali'; scene.add(arena);
   arena.userData.primoVerticeTribune=verticiBordo;
-  let senzaPensilina;
-  arena.userData.mostraStruttura=(coperturaPropria,inMare)=>{
+  const configurazioni=new Map();
+  arena.userData.mostraStruttura=(coperturaPropria,inMare,soloTribunaLunga=false)=>{
     const g=arena.geometry;
     // Un indice alternativo riusa tutti gli attributi, mantenendo la geometria
     // originale non indicizzata per il mare e le altre cinque tipologie.
-    if(coperturaPropria&&!senzaPensilina){
+    if(coperturaPropria&&!configurazioni.has(soloTribunaLunga)){
       const indici=[];
-      for(let i=0;i<g.attributes.position.count;i++) if(i<inizioPensilina||i>=finePensilina) indici.push(i);
-      senzaPensilina=new THREE.Uint16BufferAttribute(indici,1);
+      // Al Foro le scocche sul lato lungo lasciano posto ai gradoni in
+      // travertino; le sedie indipendenti in panchina restano disponibili.
+      const esclusiForo=new Set();
+      if(soloTribunaLunga) for(const {inizio,n} of sedieEFariTribuna){
+        for(let i=inizio;i<inizio+n;i++) esclusiForo.add(i);
+      }
+      for(let i=0;i<g.attributes.position.count;i++){
+        if(i>=inizioPensilina&&i<finePensilina) continue;
+        if(soloTribunaLunga&&((i>=inizioTestate&&i<fineTestate)||esclusiForo.has(i))) continue;
+        indici.push(i);
+      }
+      configurazioni.set(soloTribunaLunga,new THREE.Uint16BufferAttribute(indici,1));
     }
-    g.setIndex(coperturaPropria?senzaPensilina:null);
+    g.setIndex(coperturaPropria?configurazioni.get(soloTribunaLunga):null);
     // In mare si conservano soltanto le tribune basse di testata sui pontili.
     g.setDrawRange(inMare?fineTribunaNord-(finePensilina-inizioPensilina):0,Infinity);
   };

@@ -72,7 +72,7 @@ const TIPI=Object.freeze({
 
 export const GRAFICA_IMPIANTI=Object.freeze({
   ...TIPI,
-  'foro-italico':{...TIPI.storica, sedute:[0x65727a,0xd3c2a6,0xb4a690]},
+  'foro-italico':{...TIPI.storica, cielo:[0xf6f5eb,0x645f52,1.42], sole:[0xfffcf3,2.38], sedute:[0x9b9f99,0xb9bcb4,0xa7a69d]},
   'stadio-roma':{...TIPI.stadio, sedute:[0x6498bd,0x3072ad,0xd6e0e5]},
   bianchi:{...TIPI.palazzetto, sedute:[0xc85645,0x1b477d,0xc45e51]},
   monumentale:{...TIPI.stadio, sedute:[0x597c6d,0x798273,0xdac6a5]},
@@ -101,9 +101,10 @@ export function impostaImpianto(id){
   else oggetto=id==='sera'?creaDintorni(scene,PX,PZ,tempoAcqua,{sera:true}):creaSala(scene,id,PX,PZ,tempoAcqua);
   const inVasca=id!=='sella';
   scene.userData.campoInMare=!inVasca;
+  scene.userData.soloTribunaLunga=id==='foro-italico';
   fondaleMarino(!inVasca);
   scene.getObjectByName('Pareti della vasca').visible=inVasca;
-  arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca);
+  arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca,scene.userData.soloTribunaLunga);
   luceCielo.color.setHex(g.cielo[0]); luceCielo.groundColor.setHex(g.cielo[1]); luceCielo.intensity=g.cielo[2];
   sun.color.setHex(g.sole[0]); sun.intensity=g.sole[1];
   const r=scene.userData.riempimento; if(r){ r.color.setHex(g.riempimento[0]); r.intensity=g.riempimento[1]; }

@@ -132,6 +132,13 @@ for(let i=1;i<selezione.count;i++) assert.ok(selezione.getX(i)>selezione.getX(i-
 conPacchetto.userData.mostraStruttura(true,false);
 assert.equal(arenaGioco.drawRange.start,0,'piscina: bordo presente');
 assert.equal(arenaGioco.index,selezione,'indice riutilizzato');
+conPacchetto.userData.mostraStruttura(true,false,true);
+assert.ok(arenaGioco.index.count<selezione.count,'Foro coperto: testate libere per torre e porte');
+assert.equal(arenaGioco.drawRange.start,0,'bordo storico presente lungo entrambi i lati');
+const sedieVisibili=Array.from(arenaGioco.index.array).filter(
+  i=>gradoni.aFinitura.getY(i)===Math.fround(seduta[1]));
+assert.ok(sedieVisibili.length>0,'sedie in panchina presenti');
+assert.ok(sedieVisibili.every(i=>gradoni.position.getZ(i)>-17),'nessuno schienale di stadio sui gradoni in pietra');
 conPacchetto.userData.mostraStruttura(false,false);
 assert.equal(arenaGioco.index,null,'arena originale ripristinata');
 conPacchetto.geometry.dispose();conPacchetto.material.map.dispose();conPacchetto.material.dispose();

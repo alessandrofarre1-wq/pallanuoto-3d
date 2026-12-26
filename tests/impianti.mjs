@@ -85,7 +85,7 @@ try{
   await page.evaluate(()=>window.__step(120));
   if(out){
     const inquadrature={
-      'foro-italico':[[9,4.7,9],[-24,4.7,-1]], 'stadio-roma':[[14,7.8,11],[-16,4.5,-18]],
+      'foro-italico':[[12.6,4.35,1.1],[-22.4,5.25,.1]], 'stadio-roma':[[14,7.8,11],[-16,4.5,-18]],
       bianchi:[[12,4.8,9],[-21,4.7,-20]], monumentale:[[-13,4.9,9],[8,5.2,-17]],
       scandone:[[-12,4.4,8],[9,4.6,-21]], sciorba:[[10,3.8,8],[-8,4.6,-20]],
       sella:[[-5.5,4.2,5],[6,3.4,-38]], 'su-siccu':[[13,4.3,9],[-24,3.8,-9]],
@@ -94,18 +94,57 @@ try{
       if(!selezionati.includes(id)) continue;
       await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
       const d=await page.evaluate(async([posizione,mira])=>{
-        const H=window.__pallanuoto, camera=H.camera.clone();
+        const H=window.__pallanuoto;
         let scena=H.ball3d; while(scena.parent) scena=scena.parent;
         await scena.children.find(o=>o.userData.panoramaPronto)?.userData.panoramaPronto;
-        camera.position.set(...posizione); camera.lookAt(...mira);
-        camera.fov=61; camera.updateProjectionMatrix(); H.renderer.render(scena,camera);
-        return H.renderer.domElement.toDataURL('image/jpeg',.93);
+        // Lo stesso istante e il normale aggiornamento camera/persone, così
+        // anche i tifosi che rientrano nell'inquadratura vengono disegnati.
+        const precedente=H.vista, ora=window.__f*1000/60;
+        try{
+          H.vista={pos:posizione,look:mira,fov:61};
+          window.__raf(ora);
+          return H.renderer.domElement.toDataURL('image/jpeg',.93);
+        }finally{
+          H.vista=precedente;window.__raf(ora);
+        }
       },vista);
       fs.writeFileSync(out+'/'+id+'-impianto.jpg',Buffer.from(d.split(',')[1],'base64'));
     }
   }
   for(const id of selezionati){
     await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
+    if(id==='foro-italico'||id==='sella'){
+      const dipinto=await page.evaluate(()=>{
+        let scena=window.__pallanuoto.ball3d;
+        while(scena.parent) scena=scena.parent;
+        return scena.children.find(o=>o.userData.panoramaPronto)?.userData.panoramaPronto;
+      });
+      assert.equal(dipinto,true,id+': decorazione locale decodificata e dipinta sull’atlante');
+    }
+    if(id==='foro-italico'){
+      // Legge la mesh già montata: solo le due testate usano grandi gruppi figurati.
+      const muri=await page.evaluate(()=>{
+        let scena=window.__pallanuoto.ball3d;
+        while(scena.parent) scena=scena.parent;
+        const {position,uv,aTipo}=scena.children.find(o=>o.userData.panoramaPronto).geometry.attributes;
+        const pareti=new Set(), laterali=[];
+        for(let i=0;i<position.count;i+=3){
+          if(aTipo.getX(i)!==1)continue;
+          const vertici=[i,i+1,i+2];
+          const u=vertici.reduce((v,j)=>v+uv.getX(j),0)*2048/3;
+          const v=(1-vertici.reduce((v,j)=>v+uv.getY(j),0)/3)*1024;
+          // Fregio fra 354 e 570 px, figure singole accanto al campione del soffitto.
+          if(!(v>354&&v<570)&&!(u>1003&&v>585&&v<832))continue;
+          if(vertici.every(j=>position.getX(j)<-24.8))pareti.add('tuffi');
+          else if(vertici.every(j=>position.getX(j)>24.8))pareti.add('opposta');
+          else for(const j of vertici)laterali.push([position.getX(j),position.getY(j),position.getZ(j)]);
+        }
+        return {pareti:[...pareti].sort(),laterali};
+      });
+      assert.deepEqual(muri.pareti,['opposta','tuffi'],'mosaici grandi sulle due testate');
+      assert.ok(muri.laterali.length&&muri.laterali.every(([x,y,z])=>x<-21&&y>9&&z<-25),
+        'sul lato finestrato: solo il piccolo gruppo in alto vicino alla pedana');
+    }
     const stato=await page.evaluate(()=>window.__leggi());
     assert.equal(stato.attuale,id); assert.equal(stato.luoghi.length,1,`${id}: un solo oggetto per i dintorni`);
     assert.ok(stato.triangoli[0]<=triangoliMare,`${id}: ${stato.triangoli[0]} triangoli, non più dei dintorni del mare (${triangoliMare})`);

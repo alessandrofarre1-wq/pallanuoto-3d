@@ -80,6 +80,7 @@
     "carriera-menu": "node tests/carriera-menu.mjs",
     "club-menu": "node tests/club-menu.mjs",
     "impianti-dati": "node tests/impianti-dati.mjs",
+    "foro-pavimento": "node tests/foro-pavimento.mjs",
     "impianti": "node tests/impianti.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
