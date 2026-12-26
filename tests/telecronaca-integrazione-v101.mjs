@@ -148,10 +148,16 @@ try {
       const save = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
       if (save) await page.screenshot({ path: save.replace(/\.png$/, '-senza-parametri.png'), animations: 'disabled' });
     }
-    const snapshot = await page.evaluate(() => {
+    await page.evaluate(() => {
       const H = window.__pallanuoto;
       H.scegliSquadre('ITA', 'HUN'); H.game.autoplay = true; H.teams.forEach(t => { t.human = false; });
       window.__setSeed(); document.getElementById('goBtn').click(); H.telecronaca?.poll();
+    });
+    // La simulazione comprime trenta secondi in un’unica chiamata sincrona.
+    // Lascia lavorare IndexedDB e l’audio prima di bloccare il thread con i 1.800 frame.
+    if (enabled) await attendiArchivio(page);
+    const snapshot = await page.evaluate(() => {
+      const H = window.__pallanuoto;
       window.__step(1800); H.telecronaca?.poll();
       H.__ridisegna();
       return { rngCalls: window.__randomCalls, state: H.game.state, clock: H.game.clock, period: H.game.period,
@@ -312,6 +318,15 @@ try {
         goal = await settleAudio(page);
         const goalEvent = goal.events.findLast(event => event.facts.includes('goal.confirmed'));
         assert.ok(goalEvent, 'annuncio nativo del gol tradotto');
+        // La voce del tiro può ancora chiudere l'ultima sillaba. Attendiamo
+        // l'annuncio di questo gol sul vero clock Web Audio, mantenendo fermo il replay.
+        await page.waitForFunction(id => {
+          const tc = window.__pallanuoto.telecronaca;
+          tc.poll();
+          return tc.getDebug().engine.log.some(e => e.reason === 'played'
+            && e.eventId === id && e.speaker === 'play_by_play');
+        }, goalEvent.id, { timeout: 5000, polling: 20 });
+        goal = await settleAudio(page);
         goalPlayed = playedAt(goal, goalEvent.id, 'play_by_play');
         assert.ok(goalPlayed && goalPlayed.eventId === goalEvent.id, 'gol reale passa a una variante Algieba registrata');
         assert.equal(audioRequests.length, beforeNetwork, 'nessun download per commentare il gol');
