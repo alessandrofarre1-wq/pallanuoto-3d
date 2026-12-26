@@ -1,5 +1,5 @@
-// Impianti nel gioco (v1.47) su un iPhone in orizzontale: la tendina Piscina monta l'impianto alla partenza; ognuno dei sei
-// impianti, in tutte e quattro le visuali, resta sotto i limiti di Ale (<100 chiamate, <150.000 triangoli) con la vasca in vista
+// Impianti nel gioco (v1.47) su un iPhone in orizzontale: la tendina Piscina monta l'impianto alla partenza; ogni
+// impianto, in tutte e quattro le visuali, resta sotto i limiti di Ale (<100 chiamate, <150.000 triangoli) con la vasca in vista
 // (la camera lontana non resta chiusa dietro una parete o un soffitto); un solo oggetto per i dintorni, mai più triangoli di quelli
 // del mare; il ritorno «Sul mare» rimette l'oggetto, le luci e i colori di sempre; due giri completi non lasciano geometrie o
 // immagini in memoria. Nelle competizioni la piscina la decide la squadra di casa e la tendina è bloccata.
@@ -12,8 +12,9 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { IMPIANTI, IMPIANTO_CLUB } from '../src/dati/impianti.js';
-if(!process.argv.includes('--no-build')) await build({logLevel:'warn'});
-const server=await preview({preview:{host:'127.0.0.1',port:4396}});
+const outDir=process.argv.find(a=>a.startsWith('--dist='))?.slice(7)||'dist';
+if(!process.argv.includes('--no-build')) await build({logLevel:'warn',build:{outDir}});
+const server=await preview({build:{outDir},preview:{host:'127.0.0.1',port:4396}});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const out=process.argv.find(a=>a.startsWith('--foto='))?.slice(7), seme=+(process.argv.find(a=>a.startsWith('--seme='))?.slice(7)||1);
 const cartellaErrori='tests/screenshot/impianti';
@@ -30,7 +31,8 @@ try{
       const H=window.__pallanuoto; let s=H.ball3d; while(s.parent) s=s.parent;
       const luoghi=s.children.filter(o=>/^(Dintorni|Impianto)/.test(o.name)), emi=s.children.find(o=>o.isHemisphereLight);
       const tri=o=>(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;
-      return { attuale:H.impianti.attuale(), luoghi:luoghi.map(o=>o.name), triangoli:luoghi.map(tri),
+      const arena=s.children.find(o=>o.name.startsWith('Arena —')), pareti=s.getObjectByName('Pareti della vasca');
+      return { bordo:arena.geometry.drawRange.start<arena.userData.primoVerticeTribune, pareti:pareti.visible, attuale:H.impianti.attuale(), luoghi:luoghi.map(o=>o.name), triangoli:luoghi.map(tri),
         cielo:[emi.color.getHex(),emi.groundColor.getHex(),+emi.intensity.toFixed(3)],
         direzionali:s.children.filter(o=>o.isDirectionalLight).map(l=>[l.color.getHex(),+l.intensity.toFixed(3)]),
         nebbia:[s.fog.color.getHex(),s.fog.near,s.fog.far], esposizione:H.renderer.toneMappingExposure, ambiente:s.environmentIntensity,
@@ -66,7 +68,7 @@ try{
   await page.locator('#vHome .m-cta').click(); await page.locator('#vSquadre .m-cta').click();
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'impostazioni');
   assert.equal(await page.locator('#selPiscina').isDisabled(),false,'partita veloce: la tendina si usa');
-  assert.deepEqual(await page.locator('#selPiscina option').evaluateAll(o=>o.map(x=>x.value)),ID,'sei impianti nella tendina');
+  assert.deepEqual(await page.locator('#selPiscina option').evaluateAll(o=>o.map(x=>x.value)),ID,'catalogo completo nella tendina');
   await page.selectOption('#selPiscina','storica');
   assert.equal(await page.evaluate(()=>localStorage.getItem('pallanuoto-piscina')),'storica','la scelta resta salvata');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.impianti.attuale()),'mare','la tendina da sola non monta niente');
@@ -75,14 +77,35 @@ try{
   assert.equal(storica.attuale,'storica','alla partenza la piscina scelta');
   assert.equal(storica.luoghi.length,1); assert.match(storica.luoghi[0],/storica/);
 
-  // ---------- i sei impianti in tutte le visuali ----------
+  // ---------- gli impianti in tutte le visuali ----------
   const misure={}, triangoliMare=iniziale.triangoli[0];
   await page.evaluate(()=>window.__step(120));
+  if(out){
+    const inquadrature={
+      'foro-italico':[[9,4.7,9],[-24,4.7,-1]], 'stadio-roma':[[14,7.8,11],[-16,4.5,-18]],
+      bianchi:[[12,4.8,9],[-21,4.7,-20]], monumentale:[[-13,4.9,9],[8,5.2,-17]],
+      scandone:[[-12,4.4,8],[9,4.6,-21]], sciorba:[[10,3.8,8],[-8,4.6,-20]],
+      sella:[[-12,5.5,6],[24,4.0,-29]], 'su-siccu':[[13,4.3,9],[-24,3.8,-9]],
+    };
+    for(const [id,vista] of Object.entries(inquadrature)){
+      await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
+      const d=await page.evaluate(([posizione,mira])=>{
+        const H=window.__pallanuoto, camera=H.camera.clone();
+        let scena=H.ball3d; while(scena.parent) scena=scena.parent;
+        camera.position.set(...posizione); camera.lookAt(...mira);
+        camera.fov=61; camera.updateProjectionMatrix(); H.renderer.render(scena,camera);
+        return H.renderer.domElement.toDataURL('image/jpeg',.93);
+      },vista);
+      fs.writeFileSync(out+'/'+id+'-impianto.jpg',Buffer.from(d.split(',')[1],'base64'));
+    }
+  }
   for(const id of ID){
     await page.evaluate(id=>window.__pallanuoto.impianti.imposta(id),id);
     const stato=await page.evaluate(()=>window.__leggi());
     assert.equal(stato.attuale,id); assert.equal(stato.luoghi.length,1,`${id}: un solo oggetto per i dintorni`);
     assert.ok(stato.triangoli[0]<=triangoliMare,`${id}: ${stato.triangoli[0]} triangoli, non più dei dintorni del mare (${triangoliMare})`);
+    assert.equal(stato.bordo,id!=='sella',id+' bordo o pontili');
+    assert.equal(stato.pareti,id!=='sella',id+' vasca o mare aperto');
     misure[id]={triangoli:stato.triangoli[0]};
     for(const v of VISTE){
       await page.evaluate(v=>{ const s=document.getElementById('selVisuale'); s.value=v; s.dispatchEvent(new Event('change',{bubbles:true})); },v);
@@ -105,7 +128,7 @@ try{
     assert.deepEqual(tornato[k],iniziale[k],`sul mare di nuovo: ${k} come all’avvio`);
   const giro=async()=>{ for(const id of [...ID.slice(1),'mare']) await page.evaluate(id=>{ window.__pallanuoto.impianti.imposta(id); window.__pallanuoto.__ridisegna(); },id); return (await page.evaluate(()=>window.__leggi())).memoria; };
   const primo=await giro(), secondo=await giro();
-  assert.deepEqual(secondo,primo,`due giri dei sei impianti: memoria ferma (${JSON.stringify(primo)})`);
+  assert.deepEqual(secondo,primo,`due giri degli impianti: memoria ferma (${JSON.stringify(primo)})`);
 
   // ---------- competizione: piscina della squadra di casa, tendina bloccata ----------
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:60000});   // sul server di GitHub il «load» dopo sei impianti superava i 30 s

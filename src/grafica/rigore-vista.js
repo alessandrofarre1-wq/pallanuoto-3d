@@ -63,7 +63,9 @@ export function posaRigore(V,T,tenuto,atto,braccio,braccioSup,avambraccio,indizi
   // Spalle quasi frontali al fischio. Il gomito arretra caricando e il busto
   // torna in asse mentre il braccio passa sopra la spalla.
   const dritto=-lato*(.05+.28*morbida((u-.15)/.47))*(1-morbida((u-.65)/.35));
-  const segnale=(indizio?.k||0)*peso, verso=(indizio?.lato||0)*segnale, alto=(indizio?.alto||0)*segnale, ang=dritto-.34*verso;
+  // Finita la lettura del caricamento, le spalle tornano per gradi verso la
+  // porta. Alla distensione resta il polso a indirizzare il tiro.
+  const segnale=(indizio?.k||0)*peso*(1-morbida((u-.75)/.25)), verso=(indizio?.lato||0)*segnale, alto=(indizio?.alto||0)*segnale, ang=dritto-.34*verso;
   const cx=(V.sR[0]+V.sL[0])/2, cz=(V.sR[2]+V.sL[2])/2;
   for (const s of [1,-1]) {
     const sp=V['s'+segno(s)];
@@ -92,7 +94,10 @@ export function posaRigore(V,T,tenuto,atto,braccio,braccioSup,avambraccio,indizi
   const gomitoAlto=morbida((u-.33)/.23), latoGomito=Math.sin(giro);
   const gomito=[(-.08-.77*latoGomito)*(1-gomitoAlto)-.16*gomitoAlto,
     Math.cos(giro)*(1-gomitoAlto)+.49*gomitoAlto,lato*((-.07-.58*latoGomito)*(1-gomitoAlto)+gomitoAlto)];
-  braccio(lato,polso,gomito,[avanti,verticale,.07*lato],
+  // Solo al rilascio il palmo si orienta verso l'angolo scelto ai cinque
+  // metri. Il gomito passa sopra la spalla e il busto prosegue in avanti.
+  const polsoLaterale=(indizio?.polso||0)*morbida((u-.77)/.19)*peso;
+  braccio(lato,polso,gomito,[avanti,verticale,.07*lato+polsoLaterale],
     .05-.10*alzata+.20*morbida((u-.89)/.31),peso);
   braccio(-lato,[libera[0]+.26-.10*morbida(u),-.03-.075*alzata,libera[2]-lato*(.24+.07*alzata)],
     [0,-1,-lato*.65],[0,-1,-lato*.1],.13,peso);

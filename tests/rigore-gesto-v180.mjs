@@ -67,14 +67,14 @@ try{
   assert.deepEqual(qualita.fermo,{prima:true,penalty:false,tipo:'controfallo',tiro:false},'partito e fermato a metà: controfallo');
   // ---- C. in porta, controller e frecce ----
   const porta=await page.evaluate(()=>{ const H=window.__pallanuoto,out={};
-    const tuffo=(dir,fa)=>{ const A=window.__rigore(1,dir);A.tiratore.attesa=3;window.__passi(20);fa();window.__passi(1);const q=A.tuffoPunto;return q?{x:+(q.z*A.s.team.dir).toFixed(2),y:+q.y.toFixed(2),due:A.dueMani}:null; };
+    const tuffo=(dir,fa)=>{ const A=window.__rigore(1,dir);A.tiratore.attesa=3;window.__passi(20);fa();window.__passi(1);const q=A.tuffoPunto;return q?{x:window.__schermo(A.gk.x,q.y,q.z)[0]-window.__schermo(A.gk.x,q.y,0)[0],y:+q.y.toFixed(2),due:A.dueMani}:null; };
     for(const dir of [1,-1]){ out['alto sinistra '+dir]=tuffo(dir,()=>{window.__dito('touchstart',500,200);window.__lancia(500,200,140,110,5);});
       out['basso destra '+dir]=tuffo(dir,()=>{window.__dito('touchstart',200,200);window.__lancia(200,200,5,110,5);});
       out['centro '+dir]=tuffo(dir,()=>{window.__dito('touchstart',400,200);window.__passi(4);window.__dito('touchend',400,200);}); }
     // parte senza aspettare che il dito si alzi
     { const A=window.__rigore(1);A.tiratore.attesa=3;window.__passi(20);window.__dito('touchstart',500,200);window.__lancia(500,200,170,70,4,0,false);window.__passi(1);out.subito=A.tuffoT!=null;window.__dito('touchend',430,190);window.__passi(1); }
     // anche a braccio già lanciato e con la palla in volo il portiere si muove dalla parte del dito
-    out.tardi=[0,1].map(volo=>{ const A=window.__rigore(1);let n=0;while(!(volo?H.ball.state==='flight':A.s.act)&&n++<400)window.__passi(1);window.__dito('touchstart',500,200);window.__lancia(500,200,8,90,4);return A.tuffoPunto?+(A.tuffoPunto.z*A.s.team.dir).toFixed(2):null; });
+    out.tardi=[0,1].map(volo=>{ const A=window.__rigore(1);let n=0;while(!(volo?H.ball.state==='flight':A.s.act)&&n++<400)window.__passi(1);window.__dito('touchstart',500,200);window.__lancia(500,200,8,90,4);return A.tuffoPunto?window.__schermo(A.gk.x,.45,A.tuffoPunto.z)[0]-window.__schermo(A.gk.x,.45,0)[0]:null; });
     const pad=(x,y)=>({index:0,mapping:'standard',axes:[0,0,x,y],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});
     window.__pad=pad(0,0);out.padTuffo=tuffo(1,()=>{window.__pad=pad(.9,-.3);window.__passi(1);});window.__pad=pad(0,0);
     { const A=window.__rigore(0);window.__passi(10);window.__pad=pad(0,.95);window.__passi(54);const pronto=H.arcade.stato().pronto;window.__pad=pad(-.8,-.6);window.__passi(2);out.padTiro={pronto,x:+(A.rilascio?.mira.z*A.s.team.dir).toFixed(2),y:+A.rilascio?.mira.y.toFixed(2)};window.__pad=null; }
@@ -82,10 +82,94 @@ try{
     { const A=window.__rigore(0);window.__passi(10);tasto('keydown','KeyK');window.__passi(50);tasto('keydown','ArrowRight');window.__passi(4);tasto('keyup','KeyK');window.__passi(1);tasto('keyup','ArrowRight');out.frecce={x:+(A.rilascio?.mira.z*A.s.team.dir).toFixed(2),y:+A.rilascio?.mira.y.toFixed(2)}; }
     H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));return out; });
   for(const dir of [1,-1]){ const a=porta['alto sinistra '+dir],b=porta['basso destra '+dir],c=porta['centro '+dir];
-    assert.ok(a&&a.x<-.7&&a.y>.55,'tuffo alto a sinistra '+JSON.stringify(porta));assert.ok(b&&b.x>.7&&b.y<.35,'tuffo basso a destra '+JSON.stringify(porta));assert.ok(c&&Math.abs(c.x)<.05&&c.due,'un tocco resta al centro con due mani '+JSON.stringify(porta)); }
-  assert.ok(porta.tardi.every(x=>x>.6),'il tuffo in ritardo parte comunque '+JSON.stringify(porta.tardi));
-  assert.ok(porta.subito,'il portiere parte mentre il dito si muove');assert.ok(porta.padTuffo?.x>.7&&porta.padTiro.pronto&&porta.padTiro.x<-.9&&porta.padTiro.y>.4,'levetta destra '+JSON.stringify(porta));
+    assert.ok(a&&a.x<-.25&&a.y>.55,'tuffo alto a sinistra '+JSON.stringify(porta));assert.ok(b&&b.x>.25&&b.y<.35,'tuffo basso a destra '+JSON.stringify(porta));assert.ok(c&&Math.abs(c.x)<.05&&c.due,'un tocco resta al centro con due mani '+JSON.stringify(porta)); }
+  assert.ok(porta.tardi.every(x=>x>.25),'il tuffo in ritardo parte comunque '+JSON.stringify(porta.tardi));
+  assert.ok(porta.subito,'il portiere parte mentre il dito si muove');assert.ok(porta.padTuffo?.x>.25&&porta.padTiro.pronto&&porta.padTiro.x<-.9&&porta.padTiro.y>.4,'levetta destra '+JSON.stringify(porta));
   assert.ok(porta.frecce.x>.9&&porta.frecce.y<.32,'freccia tenuta al rilascio '+JSON.stringify(porta.frecce));
+  // Dall'immagine della palla al punto scelto sulla rete in entrambe le porte.
+  const duelli=await page.evaluate(()=>{
+    const H=window.__pallanuoto,esiti=[];
+    function pixel(x,y,z){
+      const p=window.__schermo(x,y,z);
+      return [(p[0]+1)*innerWidth/2,(1-p[1])*innerHeight/2];
+    }
+    for(const dir of [1,-1]){
+      const A=window.__rigore(0,dir);window.__passi(18);
+      const b=H.ball3d.position,da=pixel(b.x,b.y,b.z),a=pixel(dir*12.5,.71,dir*1.04);
+      window.__dito('touchstart',...da);window.__passi(6);
+      for(let i=1;i<=9;i++){
+        window.__dito('touchmove',da[0]+(a[0]-da[0])*i/9,da[1]+(a[1]-da[1])*i/9);
+        window.__passi(1);
+      }
+      window.__dito('touchend',...a);window.__passi(1);
+      const r=A.rilascio;
+      esiti.push({raggiungibile:da[0]>28&&da[0]<innerWidth-28&&da[1]>40&&da[1]<innerHeight-30,diretto:r?.diretto,z:r?.mira.z*dir,y:r?.mira.y,pw:r?.potenza});
+    }
+    const A=window.__rigore(1);
+    A.tiratore.attesa=5;
+    const z=A.gk.z,schermoZ=()=>window.__schermo(A.gk.x,.42,A.gk.z)[0];
+    const prima=schermoZ();
+    window.__dito('touchstart',300,265);
+    for(let i=1;i<=40;i++){window.__dito('touchmove',300+2*i,265);window.__passi(1);}
+    const laterale=schermoZ()-prima, gambata=A.gk.mesh.corpo.portiereVideo.modo;
+    window.__dito('touchend',380,265);window.__passi(1);
+    const libero=A.tuffoT==null;
+    window.__dito('touchstart',380,265);window.__lancia(380,265,38,120,5);
+    return {tiri:esiti,laterale,gambata,passo:Math.abs(A.gk.z-z),libero,tuffo:A.tuffoT!=null};
+  });
+  assert.ok(duelli.tiri.every(t=>t.raggiungibile&&t.diretto&&Math.abs(t.z-1.04)<.02&&Math.abs(t.y-.71)<.02&&t.pw>.65),
+    'il lancio dal pallone arriva al punto della rete scelto col dito in entrambe le porte '+JSON.stringify(duelli));
+  assert.ok(duelli.libero&&duelli.gambata==='scivolata'&&duelli.passo>.10&&duelli.laterale>.04&&duelli.tuffo,
+    'prima si scivola sulla linea, poi si può ancora parare '+JSON.stringify(duelli));
+  // Si devono vedere le braccia reali del portiere, anche all'estensione.
+  const inquadrature=await page.evaluate(()=>{
+    const H=window.__pallanuoto,out=[];
+    for(const dir of [-1,1]){
+      const A=window.__rigore(1,dir);A.tiratore.attesa=3;window.__passi(20);
+      const ossa=A.gk.mesh.corpo.ossa;
+      function misura(){
+        const punti=['testa','bracD','bracS','manoD','manoS'].map(nome=>{
+          const p=ossa[nome].getWorldPosition(H.camera.position.clone()).project(H.camera);
+          return [p.x,p.y];
+        });
+        return punti.every(([x,y])=>Math.abs(x)<.90&&Math.abs(y)<.88);
+      }
+      out.push(misura());window.__dito('touchstart',430,210);
+      window.__lancia(430,210,dir>0?45:135,130,6);window.__passi(13);out.push(misura());
+    }
+    return out;
+  });
+  assert.ok(inquadrature.every(Boolean),'testa, spalle e mani dentro al quadro in attesa e nel tuffo');
+  // Un'interruzione di Android (es. tendina di sistema) annulla il dito senza tirare.
+  const annullato=await page.evaluate(()=>{
+    const A=window.__rigore(0);window.__passi(15);
+    window.__dito('touchstart',450,220);window.__passi(22);
+    window.__dito('touchcancel',450,220);window.__passi(12);
+    return !A.rilascio&&!A.s.charging&&!A.s.act&&window.__pallanuoto.game.arcade===A;
+  });
+  assert.ok(annullato,'touchcancel ripristina la battuta');
+  // La sfera deve essere realmente toccabile e la bocca di porta visibile anche
+  // su tablet e quando si ruota il telefono, senza inviare eventi fuori dallo schermo.
+  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+    await page.setViewportSize(viewport);
+    const visibili=await page.evaluate(()=>{
+      const H=window.__pallanuoto,A=window.__rigore(0);window.__passi(25);
+      const b=H.ball3d.position,porta=12.5*A.s.team.dir;
+      const punti=[window.__schermo(b.x,b.y,b.z),window.__schermo(porta,.9,1.5),window.__schermo(porta,.9,-1.5)];
+      return punti.every(([x,y])=>Math.abs(x)<.94&&Math.abs(y)<.88);
+    });
+    assert.ok(visibili,'pallone e pali sullo schermo '+JSON.stringify(viewport));
+  }
+  await page.setViewportSize({width:844,height:390});
+  // Senza un indizio laterale entrambi i lati estratti dal piano CPU devono
+  // raggiungere il tuffo vero: un valore -1 non è un flag booleano.
+  const intuito=await page.evaluate(()=>[-1,1].map(lato=>{
+    const A=window.__rigore(0);A.portiere.centro=false;A.portiere.latoCaso=lato;
+    window.__dito('touchstart',420,250);window.__passi(58);
+    const z=A.tuffoPunto?.z;window.__dito('touchend',420,250);window.__passi(1);
+    return Math.sign(z);
+  }));
+  assert.deepEqual(intuito,[-1,1],'il portiere può partire da entrambi i lati senza indizio laterale');
   // ---- D. il braccio dice dove tira ----
   const braccio=await page.evaluate(()=>{ const H=window.__pallanuoto,out=[];
     const gioca=(dir,mano,rif,z,y,prima,spento)=>{ window.__seme(77);const A=window.__rigore(1,dir),P=A.tiratore,s=A.s,gk=A.gk,vecchi=gk.s,m0=s.mano;gk.s={...gk.s,rif};s.mano=mano;P.bersaglio={z:z*s.team.dir,y};P.attesa=.5;P.durata=.95;if(spento)Object.defineProperty(A,'vista',{get:()=>({lato:0,alto:0,k:0}),configurable:true});
@@ -99,14 +183,14 @@ try{
     assert.ok(b.presto>b.lenti+.25&&b.nulla<.05,'con più Riflessi si vede prima, e non troppo presto · '+n);assert.ok(b.scarto<.01,'solo disegno: la palla del gioco è la stessa · '+n); }
   // ---- E. quanto si segna e quanto si para ----
   const N=+(process.argv.find(a=>a.startsWith('--rigori='))||'').slice(9)||(misura?100:40);
-  const conti=await page.evaluate(({N})=>{ const H=window.__pallanuoto;let c0=4242;const caso=()=>(c0=c0*16807%2147483647)/2147483647,fine=()=>{window.__passi(6);H.replay?.interrompiReplay?.();};window.__seme(4242);
+  const conti=await page.evaluate(({N})=>{ const H=window.__pallanuoto;H.senzaDisegno=true;let c0=4242;const caso=()=>(c0=c0*16807%2147483647)/2147483647,fine=()=>{window.__passi(6);H.replay?.interrompiReplay?.();};window.__seme(4242);
     const tira=scelta=>{ let gol=0;for(let k=0;k<N;k++){ const A=window.__rigore(0,k%2?1:-1);window.__passi(20);const lato=caso()<.5?1:-1,su=caso()<.5?8+caso()*8:42+caso()*10;let verso=lato;
         window.__dito('touchstart',420,250);window.__passi(scelta?1:51);if(scelta){ let n=0;while(A.tuffoT==null&&A.tenuto<1.12&&n++<90)window.__passi(1);window.__passi(18+Math.floor(caso()*12));const q=A.tuffoPunto;if(q&&Math.abs(q.z)>.3)verso=-Math.sign(q.z*A.s.team.dir);if(A.tenuto<.85)window.__passi(Math.ceil((.85-A.tenuto)*60)); }
         window.__lancia(420,250,verso>0?su:180-su,115,5);if(window.__esito(0)==='gol')gol++;fine(); }return gol/N; };
     // in porta: a indovinare (parte 0,1 s prima del tiro da un lato a caso) o leggendo il braccio come una persona: 0,3-0,5 s per reagire, lato sbagliato 15 volte su 100
     const para=(legge,rif)=>{ let p=0;for(let k=0;k<N;k++){ const A=window.__rigore(1,k%2?1:-1),P=A.tiratore,vecchi=A.gk.s;A.gk.s={...vecchi,rif};let visto=null,n=0,fatto=false;const pronti=18+Math.floor(caso()*12),sbaglia=caso()<.15;
         while(H.ball.holder===A.s&&n++<500){ if(!fatto){ const v=A.vista;if(legge){ if(v.k>.5)visto??=n;if(visto!=null&&n-visto>=pronti){ fatto=true; } }else if(A.s.charging&&A.tenuto>=P.durata-.1)fatto=true;
-            if(fatto){ const lato=legge?(Math.abs(v.lato)<.35?0:Math.sign(v.lato)*(sbaglia?-1:1)):caso()<.5?1:-1,alto=legge?v.alto>0:caso()<.5;window.__dito('touchstart',420,250);if(lato)window.__lancia(420,250,lato>0?(alto?45:8):(alto?135:172),110,4);else{window.__passi(3);window.__dito('touchend',420,250);} } }
+            if(fatto){ const lato=legge?(Math.abs(v.lato)<.35?0:-Math.sign(v.lato)*(sbaglia?-1:1)):caso()<.5?1:-1,alto=legge?v.alto>0:caso()<.5;window.__dito('touchstart',420,250);if(lato)window.__lancia(420,250,lato>0?(alto?45:8):(alto?135:172),110,4);else{window.__passi(3);window.__dito('touchend',420,250);} } }
           window.__passi(1); }
         if(window.__esito(1)!=='gol')p++;A.gk.s=vecchi;fine(); }return p/N; };
     return {segna:tira(false),segnaAspettando:tira(true),indovina:para(false,75),legge:para(true,75),leggeForte:para(true,95)}; },{N});

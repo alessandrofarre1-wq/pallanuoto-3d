@@ -340,6 +340,10 @@ body.touch .tb[data-b="sw"]{right:calc(164px + var(--sr));bottom:calc(10px + var
    appoggi, tira o para con il suo movimento (gesto-rigore.js): anello di carica attorno al dito e scia del lancio */
 body.rigore-arcade :is(#joy,.tb:not([data-b="shoot"]),#tac,#chiamateAttacco,#emergenzaBoa,#tCambi,#fight){display:none!important}
 body.rigore-arcade .tb[data-b="shoot"]{--tb-c:var(--h-oro)}
+#guidaRigore:not([hidden]){position:fixed;left:calc(var(--sl) + 15px);bottom:calc(var(--sb) + 16px);z-index:6;pointer-events:none;max-width:min(310px,64vw);padding:8px 13px;border-left:3px solid #ffc95e;border-radius:4px 11px 11px 4px;background:#08263be8;color:#fff;line-height:1.28}
+#guidaRigore b,#guidaRigore span{display:block}
+#guidaRigore b{color:#ffd47b;font-size:10px;letter-spacing:.11em}
+#guidaRigore span{margin-top:2px;font-size:clamp(12px,1.5vw,15px)}
 #gestoRigore{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #gestoRigore.via{transition:opacity .35s}
 #gestoRigore .gr-scia{stroke:#fff;stroke-opacity:.75;stroke-width:5}
@@ -1381,3 +1385,10 @@ body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta],[data-sfida=vo
 .carriera-calendario{margin-top:8px}
 .carriera-sfida{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media (max-width:600px){.carriera-mercato{grid-template-columns:1fr}.carriera-classifica td:nth-child(4),.carriera-classifica th:nth-child(4),.carriera-classifica td:nth-child(5),.carriera-classifica th:nth-child(5){display:none}}
+
+#storiaLeggenda{width:100%;max-width:640px;margin:6px auto}
+#storiaLeggenda summary{cursor:pointer;font-size:var(--t-testo);font-weight:700}
+.storia-club{font-size:var(--t-testo);line-height:1.45}
+.storia-club p{margin:6px 0}
+.elenco-sq .es-storica{width:128px;padding-inline:5px;align-self:center;justify-content:center;min-height:84px}
+.es-storica span{font-size:var(--t-nota);line-height:1.15}

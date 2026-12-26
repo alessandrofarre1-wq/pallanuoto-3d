@@ -51,10 +51,10 @@ const MOMENTI={
     ['emergenza',{ touch:'Compare quando il centroboa avversario ti passa davanti: la squadra torna a chiuderlo.', tastiera:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.', pad:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.' }]
   ],
   rigori:[
-    ['tiri',{ touch:'Tieni il dito finché l’anello è pieno, poi lancialo verso l’angolo.', tastiera:'Tieni premuto Spazio e lascialo su PRONTO con la freccia verso l’angolo.', pad:'Tira indietro la levetta destra e su PRONTO spingila verso l’angolo.' }],
-    ['tiri',{ touch:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.', tastiera:'Con la freccia in su il tiro è alto.', pad:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.' }],
+    ['tiri',{ touch:'Trascina il pallone dall’acqua al punto della porta dove vuoi tirare.', tastiera:'Tieni premuto Spazio e lascialo su PRONTO con la freccia verso l’angolo.', pad:'Tira indietro la levetta destra e su PRONTO spingila verso l’angolo.' }],
+    ['tiri',{ touch:'Più rapido il gesto, più forte il tiro. Fermarsi a metà è controfallo.', tastiera:'Con la freccia in su il tiro è alto.', pad:'In diagonale il tiro è alto. Se ti fermi a metà è controfallo.' }],
     ['porta','Guarda il braccio di chi tira: con la mano bassa il tiro è alto.'],
-    ['porta',{ touch:'Lancia il dito verso l’angolo per tuffarti. Con un tocco resti al centro.', tastiera:'Premi Spazio con la freccia verso l’angolo per tuffarti.', pad:'Spingi la levetta destra verso l’angolo per tuffarti.' }]
+    ['porta',{ touch:'Scorri piano sulla linea. Scatta verso l’angolo per tuffarti, tocca per il centro.', tastiera:'Scivola con le frecce. Premi Spazio con la direzione del tuffo.', pad:'Muoviti con la sinistra, spingi la destra verso l’angolo per tuffarti.' }]
   ],
   squadra:[
     ['schemi',{ touch:'Toccane uno quando attacchi. Con il bordo oro è il momento giusto.', tastiera:'Chiamano i tre schemi in alto, nell’ordine. Con il bordo oro è il momento giusto.', pad:'Su, destra e giù chiamano i tre schemi in alto. Con il bordo oro è il momento giusto.' }],

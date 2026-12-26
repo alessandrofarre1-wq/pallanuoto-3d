@@ -385,3 +385,5 @@ export const SALE=Object.freeze({ palazzetto, arena:grandeArena, storica, stadio
 export function creaSala(scene,tipo,PX,PZ,tempo){
   return creaDintorniDa(scene,PX,PZ,tempo,SALE[tipo](PX,PZ));
 }
+
+export { quad, costruttore, pavimento, scatola, atlanteVicino, piastrelle, intonaco, lamiera, folla, finestre };

@@ -1,3 +1,7 @@
+## v2.01 — Rigori, impianti italiani e squadre storiche
+
+Al rigore il portiere ha una visuale dedicata e può scegliere la posizione prima della parata. Oltre ai sei scenari originali, Ale ha chiesto sette luoghi riconoscibili e un campo immaginario sotto la Sella del Diavolo. Per le stagioni storiche si conservano la provenienza delle rose e la distinzione fra dati d’archivio e valutazioni di gioco. [Rapporto v2.01](versioni/v201-rigori-piscine-leggende.md).
+
 ## v1.84 — Chi passava indietro si girava, il centroboa anticipato aspettava
 
 Per passare a chi stava alle spalle chi portava palla girava prima tutto il corpo (v0.79); ora, se nuota o è pressato, lancia sopra la testa senza girarsi. Con un avversario davanti il computer lo aggirava al largo o passava: ora prova anche il dribbling. Il centroboa con il marcatore davanti restava fermo ad aspettare: ora si stacca sul dorso e chiude al volo. Con il marcatore di fianco si girava solo nuotandogli intorno o faceva una beduina: ora c’è anche la mezza rotazione. SPRINT con la palla, prima solo scatto, con un avversario vicino fa anche dribbling e sforbiciata.

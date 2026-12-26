@@ -55,6 +55,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   ogni competizione, trofei e medaglie in bacheca (scudetto, Champions League, oro/argento/bronzo con la nazionale), stagione nello
   storico, scelta del club per l’anno dopo. Le carriere della v1.44 continuano nel club scelto (`convertiCarriera`: livello,
   statistiche e stagioni passate restano).
+- Le squadre Leggenda si scelgono in partita singola. Ogni scheda identifica una stagione e riporta il contesto sportivo. Nella Rari Nantes Cagliari 2009–10 i nomi attribuiti al solo 2010–11 si leggono nella scheda storica. Le valutazioni sono stime per il gioco. [Rapporto v2.01](../versioni/v201-rigori-piscine-leggende.md).
 - Club e competizioni dei club (v1.46, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
   League»; scelte: rose vere dal web, formato vero, a tappe). 28 club: i 14 della Serie A1 2026-27 e i 16 della Champions League
   2026-27 (European Aquatics), Recco e Brescia in entrambe; dati in `src/dati/club.json`, copia delle rose lette in

@@ -1,11 +1,9 @@
-// Impianti della partita (v1.47, Ale 20/12: «creare diverse piscine così cambiano location»). Sei luoghi: la piscina sul mare di
-// sempre, la stessa al tramonto, il palazzetto di città, la grande arena al buio con i fari, la piscina storica con la volta e lo
-// stadio del nuoto all'aperto. Vasca, bordo, tribuna, panchine e acqua sono sempre quelli; cambiano i dintorni (un solo oggetto,
-// impianti-sale.js), le luci, la luce riflessa, la foschia, il cielo che si specchia nell'acqua, i seggiolini e i cartelloni.
-// «Sul mare» usa i numeri e l'oggetto di sempre: la partita di prova e le foto di riferimento non cambiano.
-// Il cambio si fa a gioco fermo, prima di una partita (menu.js); non aggiunge chiamate né triangoli oltre ai limiti del telefono.
-import { arena, acqua, dintorni, luceCielo, PX, PZ, renderer, scene, sun } from './scena.js';
+// Scelta dell’ambientazione a gioco fermo. Le tipologie originali usano i dintorni sul mare
+// o una delle sale generiche. Gli impianti italiani hanno architettura propria; in mare
+// il bordo vasca diventa un pontile e il fondale si vede attraverso l’acqua.
+import { arena, acqua, dintorni, fondaleMarino, luceCielo, PX, PZ, renderer, scene, sun } from './scena.js';
 import { creaDintorni } from './dintorni.js';
+import { creaPiscinaItaliana, COSTRUISCI_PISCINA } from './piscine-italiane.js';
 import { creaSala } from './impianti-sale.js';
 import { rigeneraAmbiente, TONI_MARE } from './illuminazione.js';
 import { TAVOLOZZA_CARTELLONI } from './arena.js';
@@ -19,7 +17,7 @@ const MARE=Object.freeze({
   acqua:{orizzonte:[0.72,0.86,0.94],zenit:[0.18,0.42,0.68],sole:[1.0,0.94,0.79]},
   sedute:[0x3e718c,0x68a6ab,0x59899e], cartelloni:TAVOLOZZA_CARTELLONI,
 });
-export const GRAFICA_IMPIANTI=Object.freeze({
+const TIPI=Object.freeze({
   mare:MARE,
   // Tramonto: sole basso e caldo, cielo viola, riflessi arancio sull'acqua, foschia blu.
   sera:Object.freeze({ ...MARE,
@@ -72,6 +70,18 @@ export const GRAFICA_IMPIANTI=Object.freeze({
   }),
 });
 
+export const GRAFICA_IMPIANTI=Object.freeze({
+  ...TIPI,
+  'foro-italico':{...TIPI.storica, sedute:[0x65727a,0xd3c2a6,0xb4a690]},
+  'stadio-roma':{...TIPI.stadio, sedute:[0x6498bd,0x3072ad,0xd6e0e5]},
+  bianchi:{...TIPI.palazzetto, sedute:[0xc85645,0x1b477d,0xc45e51]},
+  monumentale:{...TIPI.stadio, sedute:[0x597c6d,0x798273,0xdac6a5]},
+  scandone:{...TIPI.palazzetto, sedute:[0x1684b8,0x4288ad,0xcddbe3]},
+  sciorba:{...TIPI.stadio, sedute:[0x5b8598,0x4c718d,0x88afba]},
+  sella:{...MARE, acqua:{...MARE.acqua, orizzonte:[0.65,0.85,0.88]}, sedute:[0x718c9c,0x427493,0xc7d7da]},
+  'su-siccu':{...MARE, sedute:[0xac4945,0x334f79,0xc6ceca]},
+});
+
 let attuale=IMPIANTO_PREDEFINITO, oggetto=dintorni;
 export const impiantoAttuale=()=>attuale;
 
@@ -87,7 +97,12 @@ export function impostaImpianto(id){
   const g=GRAFICA_IMPIANTI[id];
   scene.remove(oggetto); libera(oggetto);
   if(id==='mare'){ oggetto=dintorni; scene.add(dintorni); }
+  else if(Object.hasOwn(COSTRUISCI_PISCINA,id)) oggetto=creaPiscinaItaliana(scene,id,PX,PZ,tempoAcqua);
   else oggetto=id==='sera'?creaDintorni(scene,PX,PZ,tempoAcqua,{sera:true}):creaSala(scene,id,PX,PZ,tempoAcqua);
+  const inVasca=id!=='sella';
+  fondaleMarino(!inVasca);
+  scene.getObjectByName('Pareti della vasca').visible=inVasca;
+  arena.userData.mostraStruttura(Object.hasOwn(COSTRUISCI_PISCINA,id),!inVasca);
   luceCielo.color.setHex(g.cielo[0]); luceCielo.groundColor.setHex(g.cielo[1]); luceCielo.intensity=g.cielo[2];
   sun.color.setHex(g.sole[0]); sun.intensity=g.sole[1];
   const r=scene.userData.riempimento; if(r){ r.color.setHex(g.riempimento[0]); r.intensity=g.riempimento[1]; }

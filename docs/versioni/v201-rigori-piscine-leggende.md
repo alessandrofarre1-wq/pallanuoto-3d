@@ -1,0 +1,6 @@
+# v2.01 — Rigori, piscine italiane e squadre Leggenda
+Ale ha chiesto di rifare l’esperienza del rigore per entrambi i ruoli, riconoscere otto impianti e giocare con rose storiche reali, compresa la Rari Nantes Cagliari di Curreli.
+Da tiratore si può portare il dito dalla palla al punto scelto della rete. Il portiere guarda il tiratore dalla porta, può coprire un lato e sceglie quando intervenire. In entrambe le inquadrature si vede il volo del pallone.
+In Impostazioni partita si scelgono i due impianti di Roma, Bruno Bianchi, Stadio Monumentale, Scandone, Sciorba e i due campi di Cagliari. Il campo sotto la Sella del Diavolo è immaginario.
+In Partita singola → Leggende si trovano Sisley Pescara 1987–88, Posillipo 2004–05, Pro Recco 2006–07, Partizan Belgrado 2010–11 e Rari Nantes Cagliari 2009–10. Sono 67 schede con valutazioni stimate. I dati di Cagliari provengono da Ale, con le rotazioni 2010–11 in archivio. [Fonti delle rose](../leggende.md) · [Riferimenti degli impianti](../verifiche/piscine-italiane.md).
+Le prove locali verificano la partita della Rari Nantes a Su Siccu, rose e cambi, direzioni dei comandi e rigori finali fino all’oltranza. I controlli delle quattro visuali misurano il carico grafico di ogni impianto.

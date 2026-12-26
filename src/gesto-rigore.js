@@ -1,12 +1,9 @@
-// IL GESTO DEL RIGORE (v1.80, Ale: «un punto bianco che si sposta per individuare dove parare o tirare mi sembra troppo semplice»). Niente
-// punto sulla porta: si tira e si para con il movimento del dito, dovunque sullo schermo (o con la levetta destra del controller).
-// - Tira Ale: si appoggia il dito e si tiene (il braccio si carica, l'anello attorno al dito si riempie), poi si lancia il dito verso
-//   l'angolo. La direzione è l'angolo della porta, un movimento corto resta vicino al portiere; svelto e dritto è preciso, lento o storto
-//   allarga l'errore. Partire e fermarsi a metà è controfallo, come nella realtà.
-// - Para Ale: si guarda il braccio di chi tira e si lancia il dito verso l'angolo: il portiere parte subito.
-// Qui si legge solo il movimento; cosa ne segue è in rigore-arcade.js. I numeri sono in RIGORE_GESTO (taratura.js).
+// Dal pallone alla porta: la fine del trascinamento determina il punto di mira.
+// Altrove in campo resta disponibile il lancio relativo. In porta un movimento
+// lento permette di scivolare sulla linea e una spinta rapida comanda il tuffo.
+import { Raycaster, Vector2, Vector3 } from 'three';
 import { clamp } from './costanti.js';
-import { game } from './stato.js';
+import { game, goalX } from './stato.js';
 import { RIGORE_GESTO as RG } from './taratura.js';
 
 const dolce=(a,b,x)=>{ const k=clamp((x-a)/(b-a),0,1); return k*k*(3-2*k); };
@@ -31,33 +28,86 @@ export function leggiGesto(punti,scala=1){
 }
 
 // ---- dito, uno solo ----
-let dito=null, pronto=null, levetta=null;
+let dito=null, pronto=null, rigorePronto=null, levetta=null;
 const lato=()=>Math.min(innerWidth,innerHeight)/390;
 // chi para può partire anche a braccio già lanciato o con la palla in volo: tardi, ma il portiere si muove
 const inMira=()=>{ const A=game.arcade; if(!A||game.state!=='play') return null;
   return A.ruolo==='parata'?A.tuffoT==null?'parata':null:A.fase==='mira'&&!A.s.act?'tiro':null; };
-function concludi(g){ if(!g) return; const p=puntoDaGesto(g.destra,g.alto,g.forza); pronto={ x:p.x, y:p.y, errore:g.errore, durata:g.durata||0 }; }
-export function appoggiaDito(id,x,y,t){ const ruolo=inMira(); if(!ruolo||dito) return false; dito={ id, ruolo, punti:[{x,y,t}], mosso:t, partito:null }; mostra(); return true; }
+const raggio=new Raycaster(), ndc=new Vector2(), schermo=new Vector3();
+// Il renderer collega la stessa camera e la stessa sfera che vede chi gioca.
+let inquadratura=null;
+export function collegaVistaRigore(camera,pallone,tela){
+  inquadratura={camera,pallone,tela};
+}
+function prendePalla(x,y){
+  if(!inquadratura)return false;
+  const {camera,pallone,tela}=inquadratura, r=tela.getBoundingClientRect();
+  schermo.copy(pallone.position).project(camera);
+  const sx=r.left+(schermo.x+1)*r.width/2, sy=r.top+(1-schermo.y)*r.height/2;
+  return schermo.z<1&&Math.hypot(x-sx,y-sy)<=Math.max(28,32*lato());
+}
+// La porta è un piano verticale. Si usa la camera dell'ultimo fotogramma
+// così l'arrivo del dito significa lo stesso su entrambi i lati della vasca.
+function miraSullaPorta(x,y){
+  const {camera,tela}=inquadratura, A=game.arcade, r=tela.getBoundingClientRect();
+  ndc.set(2*(x-r.left)/r.width-1,1-2*(y-r.top)/r.height);
+  raggio.setFromCamera(ndc,camera);
+  const {origin,direction}=raggio.ray;
+  if(Math.abs(direction.x)<.001)return null;
+  const t=(goalX(A.s.team)-origin.x)/direction.x;
+  if(t<=0)return null;
+  return {x:clamp((origin.z+t*direction.z)*A.s.team.dir,-2,2),y:clamp(origin.y+t*direction.y,.08,1.35)};
+}
+function concludi(g){
+  if(!g)return;
+  const p=dito?.dallaPalla?miraSullaPorta(dito.ultimo.x,dito.ultimo.y):puntoDaGesto(g.destra,g.alto,g.forza);
+  if(!p)return;
+  rigorePronto=game.arcade;
+  pronto={x:p.x,y:p.y,errore:g.errore,durata:g.durata||0};
+  if(dito?.dallaPalla)pronto.frusta=clamp(g.velocita/1000,0,1);
+}
+export function appoggiaDito(id,x,y,t){
+  const ruolo=inMira();if(!ruolo||dito)return false;
+  const primo={x,y,t};
+  dito={id,ruolo,rigore:game.arcade,inizio:primo,ultimo:primo,punti:[primo],mosso:t,partito:null,
+    dallaPalla:ruolo==='tiro'&&prendePalla(x,y),postura:0};
+  mostra();return true;
+}
 export function muoviDito(id,x,y,t){
-  if(dito?.id!==id) return false;
-  const p=dito.punti, u=p.at(-1); if(Math.hypot(x-u.x,y-u.y)<.5) return true;
-  p.push({x,y,t}); if(p.length>90) p.shift(); dito.mosso=t;
+  if(dito?.id!==id)return false;
+  const p=dito.punti,u=dito.ultimo;
+  if(Math.hypot(x-u.x,y-u.y)<.5)return true;
+  dito.ultimo={x,y,t};p.push(dito.ultimo);
+  if(p.length>90)p.shift();
+  dito.mosso=t;
   const g=leggiGesto(p,lato());
-  // il portiere parte appena il movimento è chiaro, senza aspettare che il dito si alzi
-  if(dito.ruolo==='parata'){ if(g&&g.forza>=RG.tuffo){ concludi(g); chiudiDito(); } }
-  else if(g&&g.velocita>=RG.svelto&&g.alto>0) dito.partito??=t;
+  if(dito.ruolo==='parata'){
+    const dx=x-dito.inizio.x, dy=y-dito.inizio.y;
+    if(g&&g.forza>=RG.tuffo&&g.velocita>=RG.svelto*.78){concludi(g);chiudiDito();}
+    else if(Math.abs(dx)>Math.abs(dy))dito.postura=clamp(dx/(85*lato()),-1,1);
+  }else if(g&&g.velocita>=RG.svelto&&g.alto>0)dito.partito??=t;
   return true;
 }
-// restituisce true se il dito alzato era quello del rigore
-export function alzaDito(id,t){
-  if(dito?.id!==id) return false;
-  if(t-dito.mosso<RG.pausa) concludi(leggiGesto(dito.punti,lato()));
-  // in porta un tocco senza movimento è restare al centro con le due mani
-  if(!pronto&&dito.ruolo==='parata'&&t-dito.punti[0].t<250) pronto={ x:0, y:RG.mezza, errore:0 };
-  chiudiDito(); return true;
+export function alzaDito(id,t,x,y){
+  if(dito?.id!==id)return false;
+  if(Number.isFinite(x)&&Number.isFinite(y))muoviDito(id,x,y,t);
+  if(!dito)return true;
+  const g=t-dito.mosso<RG.pausa?leggiGesto(dito.punti,lato()):null;
+  if(dito.ruolo==='tiro')concludi(g);
+  else if(g&&g.velocita>=RG.svelto*.78)concludi(g);
+  else if(t-dito.inizio.t<250&&Math.hypot(dito.ultimo.x-dito.inizio.x,dito.ultimo.y-dito.inizio.y)<RG.minimo*lato()){
+    rigorePronto=game.arcade;pronto={x:0,y:RG.mezza,errore:0};
+  }
+  chiudiDito();return true;
 }
-function chiudiDito(){ if(dito) sfuma(); dito=null; }
-export function annullaGesto(){ dito=pronto=levetta=null; if(vista) vista.g.style.opacity=0; }
+export function cancellaDito(id){
+  if(dito?.id!==id)return false;
+  if(dito.ruolo==='tiro'&&game.arcade===dito.rigore){game.arcade.s.charging=false;game.arcade.s.chargeT=0;game.arcade.tenuto=0;}
+  chiudiDito();return true;
+}
+function chiudiDito(){if(dito)sfuma();dito=null;}
+export function annullaGesto(){if(dito)cancellaDito(dito.id);
+  pronto=rigorePronto=levetta=null;if(vista)vista.g.style.opacity=0;}
 // ---- levetta destra del controller: indietro carica, poi una spinta verso l'angolo; in porta basta la spinta ----
 export function levettaDestra(x,y){
   const ruolo=inMira(), m=Math.hypot(x,y); if(!ruolo){ levetta=null; return false; }
@@ -72,10 +122,10 @@ export function levettaDestra(x,y){
 }
 // Letto una volta per fotogramma da pollInput: tieni = il braccio resta carico; punto = gesto concluso; fermo = partito e fermato a metà
 export function leggiRigore(t){
-  if(!inMira()&&dito) chiudiDito();
-  const punto=pronto; pronto=null;
+  if(dito&&(dito.rigore!==game.arcade||!inMira()))chiudiDito();
+  const punto=rigorePronto===game.arcade?pronto:null; pronto=rigorePronto=null;
   const fermo=!!dito&&dito.ruolo==='tiro'&&dito.partito!=null&&t-dito.mosso>RG.fermo;
-  disegna(); return { tieni:dito?.ruolo==='tiro', punto, fermo };
+  disegna(); return {tieni:dito?.ruolo==='tiro', punto, fermo, postura:dito?.ruolo==='parata'?dito.postura:0};
 }
 
 // ---- disegno: anello di carica attorno al dito e scia del movimento ----
