@@ -2,7 +2,7 @@
 
 In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.
 
-La prima prova mostrava la presentazione in costume e le due file che si incrociavano guardando avanti. Le squadre ora si presentano in accappatoio e i giocatori seguono il compagno con lo sguardo prima e dopo il cinque. I tuffi e la risalita usano gli appoggi effettivi sul bordo.
+La prima prova mostrava la presentazione in costume e le due file che si incrociavano guardando avanti. Le squadre ora si presentano in accappatoio e i giocatori seguono l’avversario con lo sguardo mentre si incrociano. Le due coppie usano le traiettorie registrate di due interpreti. Nel tuffo il busto punta già verso l’acqua allo stacco. In risalita il giocatore porta il piede sul bordo mentre le mani sostengono ancora il peso.
 
 ## v2.04 — Diretta, tribuna e materiali degli impianti
 

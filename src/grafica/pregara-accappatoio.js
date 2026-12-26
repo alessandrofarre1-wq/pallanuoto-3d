@@ -53,6 +53,7 @@ function corpoSottoAccappatoio(geo) {
     const x=Math.abs(pos.getX(i)), y=pos.getY(i), z=pos.getZ(i);
     if (y>.55 && y<1.22 && x<.25) return true;
     if (y>1.17 && y<1.43 && x<.27 && (z<.03 || x>.12 || y<1.28)) return true;
+    if (x>.123 && x<.151 && y>1.425 && y<1.480 && z<.015) return true;
     return y>1.23 && y<1.59 && x>.145 && x<.65;
   }
   for (let k=0;k<indici.length;k+=3) {

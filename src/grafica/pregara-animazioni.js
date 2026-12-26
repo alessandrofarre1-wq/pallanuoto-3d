@@ -3,7 +3,7 @@ import { aggiornaMani } from './mani.js';
 import { aggiornaViso } from './espressioni.js';
 import { muoviCorpo } from './corpo.js';
 import { applicaIncontro } from './incontro-registrato.js';
-import { animaBordo } from './pregara-bordo.js';
+import { animaBordo, distendiPolliciInAppoggio } from './pregara-bordo.js';
 import { computePose, ik, L1, L2 } from './pose.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 
@@ -84,6 +84,8 @@ export function animaFigurante(p,t,dt){
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
   aggiornaViso(R.corpo.viso,'celebrate',alPubblico,dt);
+  if(p.uscita!==null && p.uscita<.90) J.alzato=true; // dita distese durante l’appoggio dei palmi
   aggiornaMani(R.corpo.mani,p,J,dt);
+  if(p.uscita!==null)distendiPolliciInAppoggio(R.corpo,p.uscita);
   R.g.updateWorldMatrix(true,true);
 }

@@ -1,3 +1,4 @@
+import { SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 // Coordinate in metri della vasca reale. I gruppi si preparano nella propria metà;
 // il corridoio positivo è il bordo libero, di fronte alle panchine e alla tribuna.
 import { HL } from '../costanti.js';
@@ -5,7 +6,7 @@ import { posizioneBordo } from './pregara-bordo.js';
 import { camminaSulBordo, passoDelSaluto } from './pregara-cinque.js';
 
 const tau = Math.PI * 2;
-const bordo = 12.5;
+const bordo = SEMILARGHEZZA_VASCA;
 export const limita = v => Math.max(0, Math.min(1, v));
 export const dolce = v => { const k = limita(v); return k * k * (3 - 2 * k); };
 const mix = (a,b,u) => a+(b-a)*u;
@@ -42,6 +43,33 @@ export function stazione(p,tempo) {
   return [s*(3.25+(i-10)*1.78),1.85+1.05*Math.cos(i),'attesa'];
 }
 const postoPresentazione=(p)=>[fila(p),bordo+.67+p.team.idx*.89];
+// Il posto più vicino alla camera lascia acqua e pedana libere ai due lati.
+// Chi ha già finito attraversa il fondo dell'inquadratura verso la stazione successiva.
+function scenaAlBordo(p, fase, u, lato) {
+  const uscita = fase === 'uscita';
+  const protagonista = uscita ? 1 : 0;
+  if (p.i >= 3 && p.i % 3 === 0) {
+    if (uscita) {
+      camminaSulBordo(p, lato*(3.8+p.i*.68), bordo+2.35+.18*(p.i%2), lato, u*3.2);
+    } else {
+      p.x = lato*(2.8+p.i*.58);
+      p.z = 8.6-.23*(p.i%5)-2.5*u;
+      p.secco = false;
+      p.oriz = .88;
+      p.quota = .014*Math.sin(6*u+p.i);
+      p.gesto = 'scatto';
+      p.fx = 0;
+      p.fz = -1;
+      p.vz = -1.1;
+    }
+    return;
+  }
+  const altriAlCiglio = p.n-1-Math.floor((p.n-1)/3);
+  const posto = p.i-Number(p.i>protagonista)-Math.floor(p.i/3);
+  const x = p.i === protagonista ? 2.10 : 4.85+posto*7.55/Math.max(1,altriAlCiglio-1);
+  const anticipo = uscita && p.i>1 ? [.92,-.74,1.35,-1.10][(p.i+p.team.idx)%4] : 0;
+  posizioneBordo(p, fase, u+anticipo/4, lato*x);
+}
 export function posizionaPregara(p,fase,u,t){
   const verso=p.team.dir,lato=-verso, onda=Math.sin(t*2.6+p.uid)*.025;
   const [xFila,zFila]=postoPresentazione(p);
@@ -53,9 +81,10 @@ export function posizionaPregara(p,fase,u,t){
     camminaSulBordo(p,xFila,bordo+.85+.07*Math.sin(p.i),verso,(u-1)*5);
   }else if(fase==='secco'){
     p.z=bordo+.85;p.gesto=['spalle','ginocchia','torsione'][p.i%3];orienta(p,.18*verso,-1);
-  }else if(fase==='tuffo'||fase==='rientro'){
-    const x=fase==='rientro'?xFila+verso*(1.60+(p.n-1)*.90):xFila;
-    posizioneBordo(p,fase,u,x);
+  }else if(fase==='tuffo'){
+    scenaAlBordo(p,fase,u,lato);
+  }else if(fase==='rientro'){
+    posizioneBordo(p,fase,u,xFila+verso*(1.60+(p.n-1)*.90));
   }else if(fase==='acqua'){
     const sec=u*12,[x,z,ruolo]=stazione(p,sec);p.x=x;p.z=z;p.quota=onda;p.secco=false;p.gesto=ruolo;
     if(ruolo==='scatto'){
@@ -65,7 +94,7 @@ export function posizionaPregara(p,fase,u,t){
       const da=p.i===2||p.i===6;const gemello={...p,i:p.i+(da?1:-1)};const [dx,dz]=stazione(gemello,sec);orienta(p,dx-x,dz-z);
     }else orienta(p,ruolo==='portiere'?verso:lato,ruolo==='attesa'?-.3:0);
   }else if(fase==='uscita'){
-    posizioneBordo(p,fase,u,xFila);
+    scenaAlBordo(p,fase,u,lato);
   }else if(fase==='presentazione'){
     const chiamata=2*u-p.team.idx,attesa=.12+((p.i*7+2)%13)*.045;
     p.gesto='saluto';p.saluto=dolce((chiamata-attesa)/.21)*(1-dolce((chiamata-attesa-.30)/.24));

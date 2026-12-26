@@ -2,8 +2,14 @@
 // in metri sull'acqua. Piedi e palmi usano le lunghezze del GLB indossato.
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-export const BORDO_PREGARA = Object.freeze({ z: 12.5, coperta: .31 });
+import { CIMASA, GRIGLIA, SEMILARGHEZZA_VASCA, quotaBordo } from './profilo-bordo.js';
+
+export const BORDO_PREGARA = Object.freeze({ z: SEMILARGHEZZA_VASCA, coperta: CIMASA[3][1] });
 const { z: bordo, coperta } = BORDO_PREGARA;
+// Le traiettorie del bacino e delle caviglie sono espresse per il dislivello di 31 cm
+// della ricostruzione video. Nel contatto le adattiamo alla sezione disegnata.
+const riferimentoRipresa=.31;
+const alzaCimasa=coperta-riferimentoRipresa;
 const limita = k => Math.min(1, Math.max(0, k));
 const sfuma = (k,a,b) => {const u=limita((k-a)/(b-a));return u*u*(3-2*u);};
 const mix = (a,b,u) => a+(b-a)*u;
@@ -22,36 +28,56 @@ function curva(tabella,k,colonna){
   return (2*u-3)*u2*a[colonna]+a[colonna]+(3-2*u)*u2*b[colonna]
     +h*(u*(1-u)*(1-u)*pendenza(i)-u2*(1-u)*pendenza(i+1));
 }
-// Tempo locale, avanzamento dell'anca dal ciglio, altezza anca, angolo
-// del busto dalla verticale. Prima della spinta l'anca arretra e scende.
+// Tima Miroshnichenko, Pexels 6011929, ingresso dal bordo a 25 fps. Il tempo locale
+// conserva le fasi tra 0,52 e 2,40 s della ripresa. L'avanzamento si misura
+// dal ciglio; l'anca scende dalla spinta all'ingresso. Gli appoggi sono
+// adattati al profilo della cimasa. L'ultima parte raccorda la nuotata del gioco.
 const volo=[
-  [0,-.22,1.20,.12],[.12,-.29,1.08,.32],[.26,-.39,.89,.82],[.36,-.09,1.11,1.05],
-  [.44,.22,1.31,1.25],[.52,.60,1.34,1.46],[.61,.99,1.05,1.71],[.70,1.39,.46,1.99],
-  [.79,1.76,-.13,1.93],[.88,2.04,-.44,1.68],[1,2.47,-.40,1.49],
+  [0,-.20,1.20,.12],[.12,-.20,1.18,.24],[.24,-.20,1.12,.66],
+  [.34,-.16,1.06,1.08],[.405,-.11,1.02,1.39],[.47,.05,1.01,1.58],
+  [.53,.27,1.00,1.82],[.595,.52,.97,2.08],[.64,.75,.91,2.19],
+  [.69,.99,.76,2.24],[.75,1.27,.50,2.27],[.80,1.49,.21,2.35],
+  [.85,1.69,-.13,2.36],[.9,1.87,-.39,2.17],[1,2.19,-.40,1.49],
 ];
+// Angolo del polso dalla verticale discendente, negativo dietro la spalla.
+// Al massimo del pendolo (1,12–1,16 s) le braccia sono all'altezza
+// delle spalle. La rotazione in avanti precede il rilascio degli alluci.
+const pendolo=[
+  [0,.40],[.12,.10],[.20,-.44],[.28,-1.34],[.34,-1.56],
+  [.39,-.61],[.455,.72],[.53,1.12],[.605,1.15],[.69,1.02],[.80,.88],[1,1.47],
+];
+// Femore e tibia proiettati nel piano sagittale: le caviglie restano
+// sotto l'anca quando cedono gli alluci, poi raggiungono la sua quota
+// all'ingresso del capo e la superano quando il bacino entra in acqua.
+const gambeTuffo=[
+  [0,.10,-.14],[.34,.82,-.95],[.48,.46,-1.02],[.58,-.38,-1.11],
+  [.64,-.71,-1.17],[.69,-1.02,-1.27],[.73,-1.29,-1.48],
+  [.77,-1.63,-1.79],[.81,-1.98,-2.14],[.85,-2.26,-2.34],[1,-1.64,-1.74],
+];
+// Riferimenti visivi Kindel Media (Pexels 8686098, 4,10–5,75 s, e
+// 8686097, 10,20–12,18 s). Nella spinta i palmi portano il peso; il
+// busto passa sui polsi e si ripiega per far entrare un piede fra le mani.
 const emersione=[
-  [0,-1.14,-.38,.66],[.15,-.65,-.33,.58],[.28,-.43,-.29,.50],[.36,-.40,-.22,.50],
-  [.48,-.32,-.04,.55],[.58,-.22,.19,.64],[.68,-.08,.40,.73],[.76,.10,.55,.72],
-  [.86,.33,.79,.51],[.94,.52,1.08,.30],[1,.63,1.20,.12],
+  [0,-1.14,-.38,.66],[.15,-.65,-.27,.58],[.25,-.44,-.19,.45],[.34,-.41,-.19,.44],
+  [.43,-.37,-.012,.52],[.52,-.32,.30,.77],[.60,-.245,.49,1.08],[.64,-.20,.61,1.30],
+  [.68,-.15,.70,1.51],[.74,-.08,.79,1.67],[.79,-.025,.82,1.73],[.84,.022,.83,1.72],
+  [.865,.080,.85,1.65],[.90,.22,.93,1.28],[.95,.42,1.09,.61],[1,.63,1.20,.12],
+];
+// Traiettorie delle caviglie fino al contatto, poi delle punte in appoggio.
+// La prima pianta rimane ferma mentre la gamba posteriore passa il ciglio.
+const arrivoDelleMani=[
+  [0,-.64,-.22],[.055,-.51,-.14],[.11,-.25,.12],[.17,-.045,.39],
+  [.22,.18,.41],[.28,.30,.326],
 ];
 const piedeAvanti=[
-  [0,-.70,-1.08],[.36,-.71,-.97],[.48,-.63,-.50],[.58,-.45,-.08],
-  [.65,-.25,.17],[.72,-.10,.40],[.79,.16,.51],[.85,.38,.45],[1,.50,.42],
+  [0,-1.17,-1.15],[.30,-.69,-1.12],[.43,-.61,-.94],[.52,-.43,-.55],
+  [.58,-.41,-.24],[.64,-.36,.06],[.68,-.22,.31],[.72,-.11,.51],
+  [.75,.09,.46],[.78,.30,.335],[.945,.30,.335],[.973,.39,.39],[1,.51,.335],
 ];
 const piedeDietro=[
-  [0,-1.38,-1.13],[.38,-.88,-1.02],[.58,-.74,-.70],[.72,-.61,-.27],
-  [.82,-.32,.08],[.88,-.10,.36],[.93,.13,.51],[1,.75,.42],
-];
-// Il ginocchio passa all'esterno del fianco prima di scavalcare la cimasa.
-// Spingerlo direttamente avanti mentre la caviglia è ancora bassa lo farebbe
-// attraversare la parete. Distanza dal ciglio, altezza, distanza laterale.
-const ginocchioAvanti=[
-  [.32,-.32,-.60,.18],[.43,-.26,-.33,.27],[.51,-.20,.06,.47],[.58,-.07,.38,.53],
-  [.64,.05,.51,.51],[.72,.16,.51,.46],[.80,.34,.50,.40],[.89,.52,.65,.27],[1,.68,.77,.14],
-];
-const ginocchioDietro=[
-  [.50,-.52,-.37,.17],[.63,-.43,-.05,.25],[.76,-.22,.19,.37],
-  [.83,-.06,.40,.37],[.89,.14,.56,.34],[.95,.38,.64,.22],[1,.72,.74,.15],
+  [0,-1.35,-1.19],[.32,-.81,-1.11],[.50,-.73,-.69],[.63,-.71,-.34],
+  [.73,-.56,-.11],[.79,-.39,.12],[.845,-.13,.46],[.88,.12,.53],
+  [.91,.47,.44],[.935,.61,.335],[1,.61,.335],
 ];
 function carattere(p){return (p.i*7+p.team.idx*3)%11;}
 // L'inquadratura prende il gruppo in corso d'opera. Anche in un tratto di
@@ -69,23 +95,22 @@ export function posizioneBordo(p,fase,u,x){
   p.corsaBordo=uscita?1:.91+tipo*.018;
   const oltre=uscita?0:Math.max(0,secondi-gesto);
   p.z=bordo+verso*(curva(tabella,k,1)*p.corsaBordo+oltre*.95);
-  p.quota=curva(tabella,k,2);p.angoloBordo=curva(tabella,k,3);
+  p.quota=curva(tabella,k,2)+alzaCimasa*(uscita?sfuma(k,.03,.19):1-sfuma(k,.64,.84));p.angoloBordo=curva(tabella,k,3);
   if(!uscita){
-    p.quota+=(tipo-5)*.014*Math.sin(Math.PI*sfuma(k,.36,.78));
-    p.angoloBordo+=(tipo-5)*.022*Math.sin(Math.PI*sfuma(k,.36,.86));
-    p.tuffo=k;p.uscita=null;p.secco=k<.365;p.oriz=sfuma(k,.29,.61);p.gesto=k>=.91?'nuoto':'tuffo';
+    p.quota+=(tipo-5)*.004*Math.sin(Math.PI*sfuma(k,.36,.78));
+    p.angoloBordo+=(tipo-5)*.007*Math.sin(Math.PI*sfuma(k,.36,.86));
+    p.tuffo=k;p.uscita=null;p.secco=k<.635;p.oriz=sfuma(k,.29,.61);p.gesto=k>=.91?'nuoto':'tuffo';
   }else{
     p.uscita=k;p.tuffo=null;p.secco=k>.86;p.oriz=1-sfuma(k,.06,.36);p.gesto='risalita';
   }
 }
 
-const su=new Vector3(0,1,0),giu=new Vector3(0,-1,0),asseModello=new Quaternion().setFromAxisAngle(su,Math.PI/2);
+const trasversale=new Vector3(1,0,0),su=new Vector3(0,1,0),giu=new Vector3(0,-1,0),asseModello=new Quaternion().setFromAxisAngle(su,Math.PI/2);
 const qa=new Quaternion(),qb=new Quaternion(),qFine=new Quaternion(),m=new Matrix4(),m2=new Matrix4();
 const ossaBraccia=['bracD','avamD','manoD','bracS','avamS','manoS'];
 const presaPrecedente=ossaBraccia.map(()=>new Quaternion());
 const presaRichiesta=ossaBraccia.map(()=>new Quaternion());
 const a=new Vector3(),b=new Vector3(),c=new Vector3(),d=new Vector3(),e=new Vector3(),f=new Vector3(),direzione=new Vector3(),gomito=new Vector3();
-const pernoGinocchio=new Vector3(),cosciaVera=new Vector3(),ginocchioVero=new Vector3(),cavigliaVera=new Vector3(),dalGinocchio=new Vector3();
 const bersaglio=new Vector3(),bersaglioPolso=new Vector3(),guida=new Vector3(),offset=new Vector3(),normale=new Vector3();
 function orientaOsso(osso,q){osso.parent.getWorldQuaternion(qa).invert();osso.quaternion.copy(qa.multiply(q));}
 function versoOsso(osso,figlio,meta){
@@ -116,6 +141,12 @@ function ditoPiatto(C,p,sigla){
 function palmoSulBordo(R,p,sigla,lato,peso){
   if(peso<=0)return;
   const C=R.corpo,O=C.ossa,mano=O['mano'+sigla],presa=C.prese[sigla];
+  const arrivo=p.uscita<.28;
+  const braccio=O['brac'+sigla],avambraccio=O['avam'+sigla];
+  if(arrivo){
+    presaPrecedente[0].copy(braccio.quaternion);presaPrecedente[1].copy(avambraccio.quaternion);
+    presaPrecedente[2].copy(mano.quaternion);
+  }
   const qPiatta=ditoPiatto(C,p,sigla);
   mano.getWorldQuaternion(qb);qb.slerp(qPiatta,peso);qFine.copy(qb);
   orientaOsso(mano,qFine);
@@ -123,43 +154,66 @@ function palmoSulBordo(R,p,sigla,lato,peso){
   presa.getWorldScale(a);const r=(C.distanzeSuperficiePrese[sigla]||0)*a.x;
   presa.getWorldPosition(offset).addScaledVector(normale,-r);
   mano.getWorldPosition(bersaglioPolso);offset.sub(bersaglioPolso);
-  coordinate(p,.105+(lato>0?.025:0),coperta+.012,lato*.235,bersaglio).sub(offset);
-  bersaglioPolso.lerp(bersaglio,peso);guida.set(-p.fz*lato*.62,-.52,-p.fz*.82);
-  catena(O['brac'+sigla],O['avam'+sigla],mano,bersaglioPolso,guida);
+  const oltreCiglio=(arrivo?curva(arrivoDelleMani,p.uscita,1):.30)+(lato>0?.015:0);
+  const altezza=arrivo?curva(arrivoDelleMani,p.uscita,2)+alzaCimasa*sfuma(p.uscita,.03,.19):quotaBordo(oltreCiglio)+.016;
+  coordinate(p,oltreCiglio,altezza,lato*.235,bersaglio).sub(offset);
+  bersaglioPolso.lerp(bersaglio,peso);
+  const salita=sfuma(p.uscita,.56,.74), piega=sfuma(p.uscita,.09,.22);
+  guida.set(-p.fz*lato*mix(1.15,.72,piega),mix(.14,mix(1.05,-.36,salita),piega),-p.fz*mix(.20,.82,piega));
+  catena(braccio,avambraccio,mano,bersaglioPolso,guida);
   orientaOsso(mano,qFine);
+  if(arrivo){
+    for(const [i,osso] of [braccio,avambraccio,mano].entries())
+      osso.quaternion.slerp(presaPrecedente[i],1-sfuma(p.uscita,0,.15));
+  }
+}
+// Il pollice del GLB in riposo è in opposizione alle altre dita. Con la
+// mano aperta in appoggio si allarga sul piano, portando la falange fuori
+// da sotto il palmo. Conserviamo l’apertura laterale propria delle mani.
+export function distendiPolliciInAppoggio(C,k){
+  const peso=sfuma(k,.09,.19)*(1-sfuma(k,.84,.93));
+  if(peso<=0 || !C.mani)return;
+  for(const mano of C.mani){
+    const pollice=mano.dita.find(dito=>dito.nome==='Thumb');
+    if(!pollice)continue;
+    for(let i=0;i<2;i++){
+      const osso=pollice.ossa[i],prossimo=pollice.ossa[i+1];
+      osso.getWorldPosition(d);prossimo.getWorldPosition(e);e.sub(d);
+      f.copy(e);f.y=Math.max(e.y,.10*Math.hypot(e.x,e.z));
+      bersaglio.copy(d).add(e.lerp(f,peso));
+      versoOsso(osso,prossimo,bersaglio);
+    }
+  }
 }
 function pianta(R,p,sigla,lato,x,y,peso,piano,avanti){
   if(peso<=0)return;
   const O=R.corpo.ossa,piede=O['piede'+sigla],punta=O['punta'+sigla];
-  piede.getWorldQuaternion(qb);qFine.copy(R.g.quaternion).multiply(asseModello);qb.slerp(qFine,piano*peso);qFine.copy(qb);
+  piede.getWorldQuaternion(qb);qFine.copy(R.g.quaternion).multiply(asseModello);
+  if(p.tuffo!==null){
+    const tallone=.92*sfuma(p.tuffo,.32,.64);
+    qFine.premultiply(qa.setFromAxisAngle(trasversale,p.fz*tallone));
+  }
+  qb.slerp(qFine,piano*peso);qFine.copy(qb);
   orientaOsso(piede,qFine);
   piede.getWorldPosition(offset);punta.getWorldPosition(a);offset.sub(a);
   // x e y identificano la punta solo quando la pianta è appoggiata:
   // durante la risalita la traiettoria intermedia guida invece la caviglia.
-  coordinate(p,x,y,lato*.122,bersaglio).addScaledVector(offset,piano);
+  const ampiezza=p.uscita!==null && avanti ? .122-.059*sfuma(p.uscita,.45,.72)*(1-sfuma(p.uscita,.945,1)) : .122;
+  coordinate(p,x,y,lato*ampiezza,bersaglio).addScaledVector(offset,piano);
   piede.getWorldPosition(a);bersaglio.lerp(a,1-peso);guida.set(-p.fz*lato*.13,.08,p.fz);
+  if(p.tuffo!==null){
+    // Il ginocchio passa dalla verticale alla gamba distesa dietro senza
+    // cambiare lato rispetto alla retta anca–caviglia durante il rilascio.
+    O['coscia'+sigla].getWorldPosition(a);
+    const spostamento=(bersaglio.z-a.z)*p.fz,dislivello=bersaglio.y-a.y;
+    guida.set(-p.fz*lato*.045,spostamento,-dislivello*p.fz).normalize();
+  }
   if(p.uscita!==null){
-    const k=p.uscita,tab=avanti?ginocchioAvanti:ginocchioDietro;
-    const apri=avanti?sfuma(k,.31,.52):sfuma(k,.55,.72);
-    if(apri>0){
-      const coscia=O['coscia'+sigla],tibia=O['gamba'+sigla];
-      coscia.getWorldPosition(cosciaVera);tibia.getWorldPosition(ginocchioVero);piede.getWorldPosition(cavigliaVera);
-      const femore=cosciaVera.distanceTo(ginocchioVero),stinco=ginocchioVero.distanceTo(cavigliaVera);
-      coordinate(p,curva(tab,k,1),curva(tab,k,2),lato*curva(tab,k,3),pernoGinocchio).sub(cosciaVera).normalize();
-      guida.lerp(pernoGinocchio,apri);
-      const termina=avanti?sfuma(k,.77,.88):sfuma(k,.86,.96);
-      const piega=avanti?sfuma(k,.44,.69):sfuma(k,.67,.87);
-      const indietro=mix(-.51,-.97,piega),verticale=mix(-.84,-.055,piega);
-      dalGinocchio.set(p.fz*lato*.19,verticale,p.fz*indietro).normalize();
-      cavigliaVera.copy(cosciaVera).addScaledVector(pernoGinocchio,femore).addScaledVector(dalGinocchio,stinco);
-      bersaglio.lerp(cavigliaVera,apri*(1-termina));
-      // L'avampiede passa più in basso della caviglia. Si alza sopra lo
-      // spigolo e torna a posarsi nel punto prescelto sulle piastrelle.
-      if(avanti)bersaglio.y+=.080*Math.sin(Math.PI*sfuma(k,.72,.875));
-      // Finito lo scavalcamento la gamba torna a flettersi in avanti,
-      // mentre la pianta conserva il proprio punto sul pavimento.
-      if(termina>0)guida.lerp(dalGinocchio.set(-p.fz*lato*.14,.12,p.fz),termina);
-    }
+    const k=p.uscita;
+    // Il ginocchio passa sul lato del petto mentre il piede entra tra i
+    // palmi. La gamba posteriore rimane in acqua fino al cambio di carico.
+    const raccogli=avanti?sfuma(k,.37,.59)*(1-sfuma(k,.76,.88)):sfuma(k,.57,.74)*(1-sfuma(k,.85,.96));
+    guida.set(-p.fz*lato*(.16+.63*raccogli),.1+.36*raccogli,p.fz*(1-.38*raccogli));
   }
   catena(O['coscia'+sigla],O['gamba'+sigla],piede,bersaglio,guida);
   orientaOsso(piede,qFine);
@@ -173,20 +227,19 @@ function posaBordo(p,nuoto,braccio){
     J['s'+s]=[alterna,0,offset];
     let x,y,z;
     if(uscita){
-      const cerca=sfuma(k,0,.24),lascia=sfuma(k,.60,.83);
+      const cerca=sfuma(k,0,.24),lascia=sfuma(k,.79,.96);
       x=mix(.16,.42,cerca)*(1-lascia)+.085*lascia;y=mix(-.29,.06,cerca)*(1-lascia)-.53*lascia;z=.055;
     }else{
-      const raccogli=sfuma(k,0,.24),allunga=sfuma(k,.24,.47);
-      x=mix(.08-.35*raccogli,.55*sa,allunga);y=mix(-.50+.15*raccogli,.55*ca,allunga);z=mix(.07,-.12,allunga);
+      const angolo = curva(pendolo,k+(lato>0?.010:-.010)*Math.sin(Math.PI*k),1);
+      const unisci=sfuma(k,.40,.65);
+      x=.56*Math.sin(angolo);y=-.56*Math.cos(angolo);z=mix(.08,-.14,unisci);
     }
     braccio(J,lato,x-alterna,y,z,[uscita?0:.18,-1,0],[-.42,-.45,.44]);
     J['morbido'+s]=0;J['polso'+s]=0;
     let coscia,gamba;
     if(uscita){coscia=.09+.82*Math.sin(Math.PI*k);gamba=-.18-.53*Math.sin(Math.PI*k);}
     else{
-      const estendi=sfuma(k,.27,.54),raccolta=sfuma(k,0,.23);
-      coscia=mix(.10+.99*raccolta,-ang+.16,estendi);
-      gamba=mix(-.14-1.10*raccolta,-ang-.12,estendi);
+      coscia=curva(gambeTuffo,k,1);gamba=curva(gambeTuffo,k,2);
     }
     J['k'+s]=[J.hip[0]+.37*Math.sin(coscia),J.hip[1]-.37*Math.cos(coscia),lato*.105];
     J['f'+s]=[J['k'+s][0]+.43*Math.sin(gamba),J['k'+s][1]-.43*Math.cos(gamba),lato*.12];
@@ -227,13 +280,21 @@ export function animaBordo(p,dt,nuoto,muoviCorpo,braccio){
   for(const lato of [1,-1]){
     const s=lato===1?'D':'S',avanti=lato===preferita;
     if(uscita){
-      const contatto=sfuma(k,.08,.28)*(1-sfuma(k,avanti?.60:.64,avanti?.75:.80));
+      const contatto=sfuma(k,0,.12)*(1-sfuma(k,avanti?.845:.855,avanti?.945:.955));
       palmoSulBordo(R,p,s,lato,contatto);
-      const tab=avanti?piedeAvanti:piedeDietro,piatto=sfuma(k,avanti?.77:.88,avanti?.85:.96);
-      pianta(R,p,s,lato,curva(tab,k,1),mix(curva(tab,k,2),coperta+.025,piatto),sfuma(k,.22,.52),piatto,avanti);
+      const tab=avanti?piedeAvanti:piedeDietro,piatto=sfuma(k,avanti?.66:.83,avanti?.78:.935);
+      const distanza=curva(tab,k,1), rialzo=alzaCimasa*sfuma(k,avanti?.46:.68,avanti?.62:.835);
+      // A fine passo il piede copre la griglia, anche se la punta ne supera il margine.
+      const griglia=(GRIGLIA.quota-coperta)*sfuma(distanza,.33,.41);
+      pianta(R,p,s,lato,distanza,curva(tab,k,2)+rialzo+(.024+griglia)*piatto,sfuma(k,.22,.52),piatto,avanti);
     }else{
-      const piantato=1-sfuma(k,avanti?.355:.33,avanti?.44:.42);
-      pianta(R,p,s,lato,avanti?-.045:-.205,coperta+.025,piantato,1);
+      // Nell'ultimo appoggio il tallone è già alto. L'alluce lascia lo
+      // stesso punto in avanti e in alto, prima che le gambe si distendano.
+      const stacca=sfuma(k,avanti?.623:.60,.79),lascia=1-sfuma(k,.695,.765);
+      // Ruotando il tallone, il contatto scorre dal metatarso alla pelle
+      // delle dita. Il piede avanti sporge già sullo smusso della cimasa.
+      const arco=(avanti?.050:.080)*Math.sin(.92*sfuma(k,.32,.64));
+      pianta(R,p,s,lato,(avanti?-.045:-.205)+.21*stacca,coperta+.049+arco+.35*stacca,lascia,1);
     }
   }
   return J;

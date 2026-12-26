@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GH, GW, HL, HW, LARGHEZZA_POZZETTO, rndGrafica } from '../costanti.js';
 import { sottAcqua } from './sottacqua.js';
 import { ombraPensilina } from './ombra-pensilina.js';
+import { CIMASA, GRIGLIA, QUOTA_PIANO_VASCA } from './profilo-bordo.js';
 import { PANCA, xSedia } from './riserve-panchina.js';
 
 const Y=new THREE.Vector3(0,1,0);
@@ -374,7 +375,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   }
   // Tre superfici per lato: fronte, smusso e appoggio. La cimasa non è più un foglio sospeso.
   function cimasa(lunghezza,x,z,ry){
-    const profilo=[[0,0.23],[0,0.33],[0.035,0.365],[0.4,0.365]], pos=[], uv=[];
+    const profilo=CIMASA, pos=[], uv=[];
     for(let i=0;i<profilo.length-1;i++){
       const [za,ya]=profilo[i], [zb,yb]=profilo[i+1], a=-lunghezza/2, b=lunghezza/2;
       pos.push(a,ya,za,b,ya,za,b,yb,zb,a,ya,za,b,yb,zb,a,yb,zb);
@@ -387,12 +388,12 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     pezzo(g,'cimasa',x,0,z,0,ry);
   }
   for(const s of [-1,1]){
-    piano(PX*2+14.6,7,'bordo',0,0.3,s*(PZ+3.8));
-    piano(7,PZ*2+0.6,'bordo',s*(PX+3.8),0.3,0);
+    piano(PX*2+14.6,7,'bordo',0,QUOTA_PIANO_VASCA,s*(PZ+3.8));
+    piano(7,PZ*2+0.6,'bordo',s*(PX+3.8),QUOTA_PIANO_VASCA,0);
     cimasa(PX*2+0.8,0,s*PZ,s>0?0:Math.PI);
     cimasa(PZ*2,s*PX,0,s*Math.PI/2);
-    piano(PX*2+1.1,0.20,'griglia',0,0.37,s*(PZ+0.52));
-    piano(0.20,PZ*2+0.6,'griglia',s*(PX+0.52),0.37,0);
+    piano(PX*2+1.1,GRIGLIA.larghezza,'griglia',0,GRIGLIA.quota,s*(PZ+GRIGLIA.centro));
+    piano(GRIGLIA.larghezza,PZ*2+0.6,'griglia',s*(PX+GRIGLIA.centro),GRIGLIA.quota,0);
     pezzo(new THREE.PlaneGeometry(PX*2+14.6,0.3),'cemento',0,0.15,s*(PZ+7.3));
     pezzo(new THREE.PlaneGeometry(PZ*2+14.6,0.3),'cemento',s*(PX+7.3),0.15,0,0,Math.PI/2);
   }

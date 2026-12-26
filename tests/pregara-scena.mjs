@@ -27,7 +27,7 @@ for(const {fase,durata} of FASI_PREGARA){
     for(const p of tutti){posizionaPregara(p,fase,u,t);assert.ok([p.x,p.z,p.fx,p.fz].every(Number.isFinite));}
     if((fase==='tuffo'||fase==='rientro')&&f===60)for(const squadra of cast){
       const alternaGesti=squadra.some((_,i)=>{
-        const vicini=squadra.slice(i,i+4);
+        const vicini=squadra.slice(i,i+4).filter(p=>p.tuffo!==null);
         return vicini.some(p=>p.tuffo<=.34)&&vicini.some(p=>p.tuffo>=.68&&p.tuffo<=.83)&&vicini.some(p=>p.tuffo>=.98);
       });
       assert.ok(alternaGesti,'A metà inquadratura quattro vicini mostrano carico, ingresso e nuoto');
