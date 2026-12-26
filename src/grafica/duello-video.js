@@ -12,13 +12,20 @@
 import * as THREE from 'three';
 import dati from './dati/duello-video.js';
 import { VIS, clamp } from '../costanti.js';
-import { ball } from '../stato.js';
+import { ball, fight, game, goalX } from '../stato.js';
 import { aMeta, leggiClip, nodiClip } from './clip-video.js';
 import { aggiornaGiunture, giraMondo, mescola, portaPolso } from './palla-video.js';
 
 // entra, esce, gesto: secondi per prendere e lasciare la posa (gesto: quando comincia un tiro, una girata, un contrasto); lotta: quanto deve essere viva la
 // lotta del gioco per cominciare e per restare; ritmo: secondi di video per secondo di gioco, tenendo la posizione (duro: di più quando si spinge) e cambiando lato.
-export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lotta:[0.3,0.12], ritmo:{ seduto:1, fianco:1, cambio:1.6, anche:1.4 }, mescola:0.22,
+// v2.06 (Ale, 26/12, con il suo video: il marcatore di boa in pressing «si muove in modo un po' scattoso»): entra ed esce erano 0,6 e 0,45 s: il marcatore
+// si stendeva in mezzo secondo vero e si rialzava in meno di quattro decimi, dieci volte al minuto. tiene: il marcatore già disteso resta disteso finché
+// lui e il centroboa sono gli stessi, nella stessa azione, a meno di tanti metri l'uno dall'altro e il centroboa a meno di tanti dalla porta e dal centro
+// (il duello del gioco comincia a 1,8, 5 e 3,2 m: un po' di più, così non si rialza e si ridistende sul confine); nuota: assetto del gioco oltre il quale il marcatore sta nuotando e la tenuta si scioglie: da lì vale la
+// regola di prima, finché la lotta disegnata non riparte (chi si alza dal nuoto non resta disteso: alza-video). Prima si rialzava appena
+// il centroboa dava due bracciate, lui restava mezzo metro indietro o la palla arrivava a un'ala sulla linea dei 2 metri, e si ridistendeva subito dopo: cinque
+// volte al minuto. onde: quante onde per giro di gambe tiene il tronco del marcatore disteso di fianco (vedi troncoLento)
+export const DUELLO_VIDEO=Object.freeze({ entra:0.8, esce:0.6, gesto:0.25, lotta:[0.3,0.12], tiene:[2.1,5.5,3.6], nuota:0.6, onde:1, ritmo:{ seduto:1, fianco:1, cambio:1.6, anche:1.4 }, mescola:0.22,
   // verso del corpo del marcatore: gradi fra il campo e le sue gambe, visti dal centroboa. Davanti a lui le gambe vanno verso la palla (30), di fianco di fianco (90),
   // dietro restano di lato e non puntano la porta (130). cambia: di quanto deve passare dall'altra parte (seno) prima di cambiare lato; gira: rad/s; largo: quanto può scostarsi (rad)
   // dalla linea che va via dal centroboa
@@ -34,14 +41,14 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.6, esce:0.45, gesto:0.25, lott
   corpo:0.225, comodo:0.36, sopra:0.12, spalla:0.72, tocca:[0.42,0.75], arriva:2.4, dietro:[0.45,0.8],
   // v2.05, la mano si ritira se il braccio non trova una strada libera: quanto entra nell'altro prima di ritirarsi (m), quanto spazio vuole per tornare (m), in quanto si
   // ritira e in quanto torna (s)
-  ritira:{dentro:0.012, libero:0.05, via:0.25, torna:0.6},
+  ritira:{dentro:0.012, libero:0.05, via:0.12, torna:0.6},
   scosta:[0.28,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
   // il braccio alto (Ale: «la mano va rivolta verso la palla, per intercettarla»): steso verso la palla, palmo aperto davanti a lei. su: quanto sta alto (rad; di più se la
   // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
   // svelto: rad/s
   mira:{su:[.5,1.15],steso:.93,lati:[.35,2.95],polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:{cambio:46,anche:39}},
   sotto:-0.13 });                  // m: caviglie e ginocchia restano sotto il pelo dell'acqua
-const {CLIP,campiona,indice}=leggiClip(dati), D=DUELLO_VIDEO, G=Math.PI/180;
+const {CLIP,campiona,indice,SPECCHIO}=leggiClip(dati), D=DUELLO_VIDEO, G=Math.PI/180;
 const CAMBI={cambio:true,anche:true};      // i due modi di cambiare lato: a nuoto e con le anche. Si fanno una volta, dall'inizio alla fine
 // quanta parte del giro attorno alla testa è fatta al fotogramma f del cambio con le anche (0-1)
 const giroAnche=f=>{const g=CLIP.anche.giro,i=clamp(Math.floor(f),0,g.length-2),u=clamp(f-i,0,1);return (g[i]+(g[i+1]-g[i])*u)/1000;};
@@ -50,11 +57,32 @@ const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);},verso=(v,meta,passo)=>v+clamp
 const TESTA=indice('head'),COLLO=indice('neck_01'),PETTO=indice('spine_03'),SU=new THREE.Vector3(0,1,0),GIU=new THREE.Vector3(0,-1,0),BRACCIO=/^(clavicle|upperarm|lowerarm|hand)_/;
 const qa=new THREE.Quaternion(),qp=new THREE.Quaternion(),qb=new THREE.Quaternion(),qt=new THREE.Quaternion(),qf=new THREE.Quaternion(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e=new THREE.Vector3(),prima=new THREE.Vector3(),u=new THREE.Vector3(),v=new THREE.Vector3(),w=new THREE.Vector3(),z=new THREE.Vector3(),polsi=[new THREE.Vector3(),new THREE.Vector3()];
 
+// IL TRONCO DEL MARCATORE DISTESO DI FIANCO (v2.06). Nel giro di gambe letto dal video (15 fotogrammi, 0,55 s) il petto ha uno scatto di 13 gradi in giù e ritorno in
+// tre fotogrammi, 0,12 s: un tronco in acqua non lo fa, è la lettura del video. Ripetuto a ogni giro mandava la testa su e giù di 10 cm quasi sette volte al
+// secondo, mentre le spalle del video salgono e scendono di 4 cm una volta sola. Bacino, schiena, clavicole e collo seguono la media del giro più le prime «onde»
+// (una: su e giù una volta per spinta di gambe); braccia e gambe restano quelle del video, fotogramma per fotogramma.
+const TRONCO=['pelvis','spine_01','spine_02','spine_03','clavicle_l','clavicle_r','neck_01'].map(indice),POSTO=new Map(TRONCO.map((k,i)=>[k,i]));
+const ONDE=(()=>{
+  const n=CLIP.fianco.frames,pose=dati.ossa.map(()=>new THREE.Quaternion()),orma=new Float32Array(6),K=TRONCO.map(()=>new Float32Array(4+8*D.onde)),primo=[];
+  for(let f=0;f<n;f++){
+    campiona('fianco',f,pose,orma,false,true);
+    TRONCO.forEach((k,i)=>{const q=pose[k],x=[q.x,q.y,q.z,q.w];if(!f)primo[i]=x;const sg=(x[0]*primo[i][0]+x[1]*primo[i][1]+x[2]*primo[i][2]+x[3]*primo[i][3]<0?-1:1)/n;      // q e -q sono la stessa rotazione
+      for(let c=0;c<4;c++){K[i][c]+=sg*x[c];for(let h=1;h<=D.onde;h++){const an=2*Math.PI*h*f/n;K[i][8*h-4+c]+=2*sg*x[c]*Math.cos(an);K[i][8*h+c]+=2*sg*x[c]*Math.sin(an);}}});
+  }
+  return K;
+})();
+function troncoLento(s){
+  for(const k of TRONCO){
+    const K=ONDE[POSTO.get(s.specchio?SPECCHIO[k]:k)],q=s.pose[k];let x=K[0],y=K[1],z=K[2],w=K[3];
+    for(let h=1;h<=D.onde;h++){const an=2*Math.PI*h*s.f/CLIP.fianco.frames,co=Math.cos(an),si=Math.sin(an),o=8*h-4;x+=K[o]*co+K[o+4]*si;y+=K[o+1]*co+K[o+5]*si;z+=K[o+2]*co+K[o+6]*si;w+=K[o+3]*co+K[o+7]*si;}
+    q.set(x,y,z,w).normalize();if(s.specchio)q.set(-q.x,-q.y,q.z,q.w);      // dall'altro lato come in clip-video.js
+  }
+}
 export function preparaDuello(R,C){
   const nodi=nodiClip(dati,R,C);for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),altezza:0,altoDa:0,
-    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,ritira:0,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
+    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,ritira:0,sciolto:false,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
 }
 // il giro di gambe riparte dal punto più simile a dove sono
 function faseVicina(s,nome,specchio){
@@ -85,8 +113,15 @@ function sottoAcqua(O,l,peso){
 // J: le giunture disegnate (Jv), aggiornate dal modello. Dopo tutti gli altri movimenti del corpo.
 export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   const C=R.corpo,s=C?.duello;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi){s.chi=chi;s.peso=0;s.stato=null;s.scosta=0;s.ritira=0;s.tocca.set(0,0,0);}
-  const o=p.lottaCon,w=p.lottaVivaW||0,vivo=!!o&&!gesto&&!p.excluded&&w>D.lotta[s.peso>0?1:0];
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi){s.chi=chi;s.peso=0;s.stato=null;s.scosta=0;s.ritira=0;s.sciolto=false;s.tocca.set(0,0,0);}
+  // v2.06: il marcatore già disteso resta disteso finché sono gli stessi due nella stessa azione, vicini (D.tiene), il centroboa non si è girato e lui non ha
+  // nuotato, non è stato fermato dal fischio e la sua squadra non è in inferiorità: la lotta disegnata che si spegne per un attimo (lotta-vista.js) o il duello
+  // del gioco che si ferma perché la palla è a un'ala vicino alla linea di porta (lotta.js) non bastano più a farlo rialzare
+  const B=fight.boa,w=p.lottaVivaW||0;if((p.oriz||0)>=D.nuota)s.sciolto=true;else if(s.peso===0||w>D.lotta[0])s.sciolto=false;
+  const regge=s.peso>0&&s.ruolo==='def'&&!!B&&fight.def===p&&game.state==='play'&&!game.penalty&&game.possTeam===B.team&&fight.possT===game.possT&&
+    !B.girata&&!(B.turnedUntil>game.time)&&!B.excluded&&!B.uscendo&&!(game.time<p.stunUntil)&&!p.team.players.some(q=>q.excluded)&&!s.sciolto&&
+    Math.hypot(B.x-p.x,B.z-p.z)<D.tiene[0]&&Math.abs(goalX(B.team)-B.x)<D.tiene[1]&&Math.abs(B.z)<D.tiene[2];
+  const o=p.lottaCon||(regge?B:null),vivo=!!o&&!gesto&&!p.excluded&&(w>D.lotta[s.peso>0?1:0]||regge);
   if(!vivo&&s.peso===0){s.stato=null;return false;}
   if(vivo){
     const ruolo=p.lottaRuolo;
@@ -112,7 +147,7 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   const peso=ease(s.peso),def=s.ruolo==='def',n=CLIP[s.stato].frames;
   s.f+=dt*dati.fps*D.ritmo[s.stato];
   if(CAMBI[s.stato]){if(s.f>=n-1&&vivo)passa(s,'fianco',s.specchio);}else s.f%=n;
-  campiona(s.stato,s.f,s.pose,s.orma,s.specchio,!CAMBI[s.stato]);
+  campiona(s.stato,s.f,s.pose,s.orma,s.specchio,!CAMBI[s.stato]);if(s.stato==='fianco')troncoLento(s);
   s.altezza=s.orma[1];      // quanto stanno sotto il pelo dell'acqua le spalle: da un movimento all'altro passa piano come le giunture, se no il corpo saltava su e giù di 18 cm in un fotogramma
   if(s.mix<1){s.mix=Math.min(1,s.mix+dt/D.mescola);mescola(s,s.da,1-ease(s.mix));s.altezza+=(s.altoDa-s.altezza)*(1-ease(s.mix));}
   const O=C.ossa;R.g.updateWorldMatrix(true,true);
@@ -241,7 +276,7 @@ const GOMITI=[-1.75,-1.4,-1.05,-.7,-.35,0,.35,.7,1.05,1.4,1.75];
 // Le braccia del centroboa che non stanno sul marcatore si aprono di lato finché non gli entrano dentro.
 function apri(s,O,i,Q,dt,peso){
   const sf=i?'S':'D',brac=O['brac'+sf],avam=O['avam'+sf],mano=O['mano'+sf],segno=i?1:-1;let meta=0;
-  if(Q&&!(s.mano===sf&&s.tocca.lengthSq()>4e-4)){
+  if(Q&&(s.ritira>0||!(s.mano===sf&&s.tocca.lengthSq()>4e-4))){      // v2.06: anche mentre la mano appoggiata si ritira, non solo quando è tornata
     pezzi(Q,suoi);brac.getWorldPosition(braccio.a);avam.getWorldPosition(polsi[0]).sub(braccio.a);mano.getWorldPosition(polsi[1]).sub(braccio.a);let meglio=Infinity;
     for(const g of APERTE){
       braccio.b.copy(polsi[0]).applyAxisAngle(SU,segno*g).add(braccio.a);avambraccio.a.copy(braccio.b);avambraccio.b.copy(polsi[1]).applyAxisAngle(SU,segno*g).add(braccio.a);let costo=Math.abs(g-s.aperto[i])*.01+g*.01;
