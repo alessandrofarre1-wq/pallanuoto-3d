@@ -135,6 +135,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Gomito mai più piegato della posa v2.05 (`grafica/arti-lisci.js`, `ARTI_LISCI.gomito` 130°, `apre`): braccio e avambraccio seguono la posa ognuno con la sua molla; quando
   la piega del gomito cambia verso l’avambraccio rimasto indietro passava per una piega più stretta (152° nel cambio di lato con le anche). La molla non piega
   più di quanto chiede la posa, o di 130° se la posa chiede meno, e un gomito troppo piegato si riapre senza scatti.
+- Marcatore di boa disteso senza scatti v2.06 (Ale, dal video del 26/12: in pressing «si muove in modo un po' scattoso»; `troncoLento`,
+  `DUELLO_VIDEO.tiene`, `nuota`, `onde`, `entra`, `esce`). Disteso di fianco, bacino, schiena, clavicole e collo seguono la media del giro di gambe più
+  un’onda sola per spinta: nel giro letto dal video il petto aveva uno scatto di 13° in 0,12 s, ripetuto a ogni giro. Braccia e gambe restano quelle del
+  video. Il marcatore già disteso resta disteso finché lui e il centroboa sono gli stessi nella stessa azione, a meno di 2,1 m l’uno dall’altro, con il
+  centroboa entro 5,5 m dalla porta e 3,6 dal centro, non girato; se si mette a nuotare (assetto oltre 0,6) torna la regola di prima. Si stende in 0,8 s
+  e si rialza in 0,6 (prima 0,6 e 0,45). Con il marcatore che resta disteso, nel cambio di lato con le anche la mano appoggiata si ritira in 0,12 s (prima
+  0,25, `DUELLO_VIDEO.ritira.via`) e il braccio del centroboa si apre già mentre la sua mano si ritira. Solo disegno. Prova `npm run marcatore-boa`, misura
+  `strumenti/sonda-marcatore.mjs`.
 - Mano che si ritira v2.05 (`DUELLO_VIDEO.ritira` in `grafica/duello-video.js`): nel duello al centro la mano appoggiata all’altro torna verso la posa del
   filmato se nemmeno girando il gomito il braccio resta fuori dal corpo dell’altro (le braccia dei due che si incrociano), e ci torna quando c’è spazio.
 - Mani di chi marca dritto v2.05 (`MARCA_VIDEO.tocca` 0,5-0,75 m, prima 0,36-0,6): con l’avversario davanti a meno di un metro le mani gli arrivano addosso sei volte

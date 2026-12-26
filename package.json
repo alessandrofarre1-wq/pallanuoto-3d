@@ -213,6 +213,7 @@
     "palla-video": "node tests/palla-video-v190.mjs",
     "alza-video": "node tests/alza-video-v193.mjs",
     "duello-video": "node tests/duello-video-v198.mjs",
+    "marcatore-boa": "node tests/marcatore-boa-v206.mjs",
     "fluido": "node tests/fluido-v199.mjs",
     "parte-video": "node tests/parte-video-v197.mjs",
     "marca-video": "node tests/marca-video-v194.mjs",
