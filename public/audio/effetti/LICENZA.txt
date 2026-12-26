@@ -1,38 +1,47 @@
 EFFETTI SONORI DEL GIOCO
 
+Campioni generati per la partita con ElevenLabs Sound Effects V3 su fal.ai
+Modello https://fal.ai/models/elevenlabs/sound-effects/v3
+
+I nuovi campioni sono filtrati e montati per il gioco. I due ambienti hanno
+una giunzione incrociata di 550 ms già incorporata. Le tribune sono stereo.
+I suoni puntuali e i tre fischi sono mono. Per il gol sono stati miscelati
+anche applauso.mp3 ed esultanza.mp3. Quest'ultima registrazione entra anche
+nel nuovo applauso, insieme a due tribune generate separatamente.
+
+File                        Richieste di generazione fal.ai
+fischio-corto.mp3           01a2b310-9a75-7c03-a08f-bac6fbcdf21f
+fischio.mp3                 01a2b310-9aaf-7ee0-a7d9-0b4c0c57c3cf
+fischio-lungo.mp3           01a2b310-9a43-7a50-9a0a-0f3c9458a2a1
+bordovasca.mp3              01a2b308-680d-75b2-a7c5-5090f38c94c7
+bordomare.mp3               01a2b30c-9323-7d10-81d1-c70585d22f61
+presa.mp3                   01a2b308-67a3-7982-bbf2-192c3934f6e2
+presa-2.mp3                 01a2b308-67a3-7982-bbf2-192c3934f6e2
+bracciata-1.mp3             01a2b308-67d8-7841-9a82-7d3c65062792
+bracciata-2.mp3             01a2b309-ea45-7182-bc8a-f6f044f211b3, 01a2b308-67d8-7841-9a82-7d3c65062792
+parata.mp3                  01a2b308-67e8-7142-b7f3-ccab217cef96
+rimbalzo.mp3                01a2b309-2346-7621-8d2b-bdceb417cdd4
+montante.mp3                01a2b309-22b3-7111-970d-4e841e737c13
+tabellone.mp3               01a2b309-22a1-71f3-8e4c-bbcaa75085d6
+tensione.mp3                01a2b308-67e3-7083-a1de-14a08e63fb5f
+gol.mp3                     01a2b308-6792-73e1-bb66-346770954d1e
+applauso.mp3                01a2b312-6711-79d2-bdc7-e9af390f5c10, 01a2b311-0e26-7373-9275-a367856eee50
+incitamento.mp3             01a2b311-0e1d-7e70-8891-67ac6b417f58, 01a2b311-e341-7de3-95d2-73322e1027bc, 01a2b312-6711-79d2-bdc7-e9af390f5c10
+
+Registrazioni della raccolta earshot
+
 Suoni ricavati da registrazioni vere, tutte di pubblico dominio (CC0 1.0), nella rielaborazione della raccolta
 «earshot» di Leon Lin (licenza MIT, https://github.com/Leonxlnx/earshot; pacchetto npm @storytype/sounds-earshot 1.6.1).
 Per il gioco sono state tagliate, portate allo stesso volume e, dove indicato, cambiate di durata o di tono.
-
-fischio-corto.mp3, fischio.mp3, fischio-lungo.mp3 (corto e lungo: stesso fischio, durata cambiata)
-  "Referee whistle sound.wav" by Rosa-Orenes256 (CC0 1.0), https://freesound.org/people/Rosa-Orenes256/sounds/538422/
-
-sirena.mp3 (tono abbassato)
-  "Recent Car Horn #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/recent-car-horn-2-s0258.html
-  "Horn #12" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/horn-12-s3505.html
-  "Horn #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/horn-3-s3506.html
-  "Car horn #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/car-horn-4-s0260.html
-  "Recent car horn #1" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/recent-car-horn-1-s0257.html
 
 acqua.mp3
   "Tiny Splash (by dslrguide)" by dslrguide (CC0 1.0), https://freesound.org/people/dslrguide/sounds/321490
   "Splash-eau-goudron1.wav (by rombart)" by rombart (CC0 1.0), https://freesound.org/people/rombart/sounds/186748
 
-mano.mp3
-  "Ball Kicked" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/ball-kicked-s1044.html
-
-palo.mp3
-  "Balloon against wall #2" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/balloon-against-wall-2-s1826.html
-
 esultanza.mp3
   "Crowd Cheering" by SoundsExciting (CC0 1.0), https://freesound.org/people/SoundsExciting/sounds/365132/
   "Medium crowd cheering 02" by misjoc (CC0 1.0), https://freesound.org/people/misjoc/sounds/400586/
   "Short Crowd Cheer 2.flac" by qubodup (CC0 1.0), https://freesound.org/people/qubodup/sounds/182572/
-
-applauso.mp3
-  "Applause concert bar #5" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/applause-concert-bar-5-s2483.html
-  "Applause Concert Bar #4" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/applause-concert-bar-4-s2482.html
-  "Applause concert bar #3" by BigSoundBank (bigsoundbank.com) (CC0 1.0), https://bigsoundbank.com/applause-concert-bar-3-s2481.html
 
 -----
 

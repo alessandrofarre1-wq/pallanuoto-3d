@@ -43,6 +43,13 @@ export function resolvePhrase(phrase, event) {
   return { ok: true, text };
 }
 
+// Il valore editoriale distingue le formulazioni riuscite. Per ammettere
+// una riserva al loro posto occorrono lo stesso contenuto e la stessa enfasi.
+function equivalentInformation({ phrase: p }) {
+  return JSON.stringify([p.event, p.speaker, topicForPhrase(p), p.editorialKind, p.relevance ?? 0,
+    p.editorialMinLead ?? 0, p.intensity, p.subject?.role, p.subject?.id, [...(p.requiredFacts ?? [])].sort()]);
+}
+
 function preferredSpeaker(memory, config) {
   const ratio = Number.isFinite(config.analystRatio) ? Math.min(1, Math.max(0, config.analystRatio)) : 0.3;
   const stats = memory.getStats();
@@ -52,6 +59,33 @@ function preferredSpeaker(memory, config) {
   return memory.random() < chance ? 'analyst' : 'play_by_play';
 }
 
+// Anche la seconda registrazione deve essere giustificata dall'azione reale.
+export function eligiblePhrase(phrase, event, memory, now, config, history, inComposition = false) {
+  if (config.naturalEditorial && phrase.matchEligible === false) return { ok: false, reason: 'editorial-archive' };
+  if (config.naturalEditorial && !inComposition && phrase.kind === 'player_name'
+      && !['pass', 'shot'].includes(event.type)
+      && !(event.type.startsWith('shot_') && event.alternativeTypes?.includes('shot'))) {
+    return { ok: false, reason: 'name-without-outcome' };
+  }
+  if (config.naturalEditorial && Number.isFinite(phrase.editorialMinLead)) {
+    const score = event.context?.score;
+    if (!Array.isArray(score) || score.length !== 2 || !score.every(value => Number.isFinite(value) && value >= 0)
+        || Math.abs(score[0] - score[1]) < phrase.editorialMinLead) return { ok: false, reason: 'editorial-min-lead' };
+  }
+  const result = resolvePhrase(phrase, event);
+  if (!result.ok) return result;
+  if (config.naturalEditorial && phrase.speaker === 'analyst' && event.chainId != null
+      && ['observed_fact', 'match_context'].includes(phrase.editorialKind)) {
+    const topic = topicForPhrase(phrase);
+    if (topic && history.some(previous => previous.speaker === 'play_by_play'
+        && previous.chainId === event.chainId && (previous.topic === topic || previous.parts?.some(part => part.topic === topic)))) {
+      return { ok: false, reason: 'editorial-repeat-fact' };
+    }
+  }
+  const eligible = memory.canUse(phrase, now, config);
+  return eligible.ok ? result : eligible;
+}
+
 export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject } = {}) {
   if (!event || !memory || !Number.isFinite(now)) return null;
   const candidates = [], types = eventTypes(event), history = memory.getHistory();
@@ -59,41 +93,9 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     const typeRank = types.indexOf(phrase?.event);
     if (typeRank < 0) continue;
     if (speaker && phrase.speaker !== speaker) continue;
-    if (config.naturalEditorial && phrase.matchEligible === false) {
-      onReject?.(phrase, 'editorial-archive');
-      continue;
-    }
-    if (config.naturalEditorial && phrase.kind === 'player_name'
-        && !['pass', 'shot'].includes(event.type)
-        && !(event.type.startsWith('shot_') && event.alternativeTypes?.includes('shot'))) {
-      onReject?.(phrase, 'name-without-outcome');
-      continue;
-    }
-    if (config.naturalEditorial && Number.isFinite(phrase.editorialMinLead)) {
-      const score = event.context?.score;
-      if (!Array.isArray(score) || score.length !== 2 || !score.every(value => Number.isFinite(value) && value >= 0)
-          || Math.abs(score[0] - score[1]) < phrase.editorialMinLead) {
-        onReject?.(phrase, 'editorial-min-lead');
-        continue;
-      }
-    }
-    const result = resolvePhrase(phrase, event);
+    const result = eligiblePhrase(phrase, event, memory, now, config, history);
     if (!result.ok) {
       onReject?.(phrase, result.reason);
-      continue;
-    }
-    if (config.naturalEditorial && phrase.speaker === 'analyst' && event.chainId != null
-        && ['observed_fact', 'match_context'].includes(phrase.editorialKind)) {
-      const topic = topicForPhrase(phrase);
-      if (topic && history.some(previous => previous.speaker === 'play_by_play'
-          && previous.chainId === event.chainId && previous.topic === topic)) {
-        onReject?.(phrase, 'editorial-repeat-fact');
-        continue;
-      }
-    }
-    const eligible = memory.canUse(phrase, now, config);
-    if (!eligible.ok) {
-      onReject?.(phrase, eligible.reason);
       continue;
     }
     candidates.push({ phrase, text: result.text, typeRank });
@@ -162,7 +164,16 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   }
   // Sacchetto mescolato privato: prima le varianti meno usate della famiglia
   // compatibile. Le guardie restano il primo filtro; nessun fatto dal testo.
-  const uses = c => history.filter(h => h.phraseId === c.phrase.id || h.text === c.text).length;
+  const uses = c => history.filter(h => h.parts ? h.parts.some(p => p.phraseId === c.phrase.id || p.text === c.text)
+    : h.phraseId === c.phrase.id || h.text === c.text).length;
+  if (config.naturalEditorial && config.rotateEquivalentCalls && pool.every(c => c.phrase.editorialTier === 'preferred'
+      && c.phrase.kind !== 'player_name' && memory.timesHeard(c.phrase.speaker, [c.text]) > 0)) {
+    const information = new Set(pool.map(equivalentInformation));
+    const unheard = candidates.filter(c => c.phrase.matchEligible === true && c.phrase.kind !== 'player_name'
+      && ['preferred', 'reserve'].includes(c.phrase.editorialTier) && information.has(equivalentInformation(c))
+      && memory.timesHeard(c.phrase.speaker, [c.text]) === 0);
+    if (unheard.length) pool = preferEditorialValue(preferEditorialTier(unheard));
+  }
   const fewest = Math.min(...pool.map(uses));
   pool = pool.filter(c => uses(c) === fewest);
   return pool[Math.floor(memory.random() * pool.length)];

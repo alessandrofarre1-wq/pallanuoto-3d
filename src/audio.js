@@ -1,19 +1,16 @@
-// ================= AUDIO =================
-// v1.66: solo registrazioni vere, in public/audio/effetti (fonti e licenze in LICENZA.txt). Nessun suono costruito dal programma:
-// se un file manca o non si è ancora caricato c'è silenzio, mai un sostituto finto.
+// Effetti di partita. Le sorgenti e la lavorazione dei campioni sono in public/audio/effetti/LICENZA.txt.
 export let actx=null;
 let effettiAttivi=true;
-export function abilitaEffetti(attivi){ effettiAttivi=attivi; if(attivi) caricaEffetti(); else fermaTribuna(); }
 const puoSuonare=()=>effettiAttivi&&actx?.state==='running'&&!globalThis.document?.hidden;
-// Le registrazioni e il loro volume. I file hanno tutti lo stesso picco (-3 dB): qui si decide quanto pesa ciascuno in partita.
 const VOLUME={
-  'fischio-corto':.24, fischio:.24, 'fischio-lungo':.24, sirena:.24,
-  acqua:.5, mano:.34, palo:.5, esultanza:.6, applauso:.3,
+  'fischio-corto':.43, fischio:.40, 'fischio-lungo':.37, tabellone:.43,
+  acqua:.48, rimbalzo:.47, montante:.53, parata:.59, presa:.31, 'presa-2':.31,
+  'bracciata-1':.39, 'bracciata-2':.39, bordovasca:.25, bordomare:.25,
+  gol:.69, esultanza:.58, applauso:.74, tensione:.48, incitamento:.89,
 };
-const registrazioni=new Map();
-let caricamento=null;
-// L'MP3 può cominciare con qualche centesimo di silenzio, diverso da un telefono all'altro: si parte dal primo suono vero,
-// altrimenti il colpo sulla palla arriverebbe in ritardo.
+const registrazioni=new Map(), attive=new Set();
+let caricamento=null, decorativeBus=null;
+export const getAudioContext=()=>actx;
 function inizioDelSuono(buffer){
   const dati=buffer.getChannelData(0);
   let picco=0;
@@ -21,117 +18,142 @@ function inizioDelSuono(buffer){
   const primo=dati.findIndex(x=>Math.abs(x)>picco*.02);
   return Math.max(0,primo/buffer.sampleRate-.002);
 }
-// Circa 120 KB in tutto, una volta sola. Un file non arrivato si riprova alla partita dopo.
 export function caricaEffetti(){
   if(!effettiAttivi||!actx?.decodeAudioData)return Promise.resolve();
   return caricamento||=Promise.all(Object.keys(VOLUME).filter(nome=>!registrazioni.has(nome)).map(async nome=>{
-    const r=await fetch(`./audio/effetti/${nome}.mp3`);
-    if(!r.ok)throw Error(`effetto ${nome}: ${r.status}`);
-    const buffer=await actx.decodeAudioData(await r.arrayBuffer());
-    registrazioni.set(nome,{buffer,inizio:inizioDelSuono(buffer)});
-  }).map(p=>p.catch(e=>console.warn('Effetto sonoro non caricato',e)))).then(()=>{
-    if(registrazioni.size<Object.keys(VOLUME).length)caricamento=null;
-  });
+    try{
+      const r=await fetch(`./audio/effetti/${nome}.mp3`);
+      if(!r.ok)throw Error(`effetto ${nome}: ${r.status}`);
+      const buffer=await actx.decodeAudioData(await r.arrayBuffer());
+      registrazioni.set(nome,{buffer,inizio:inizioDelSuono(buffer)});
+    }catch(e){console.warn('Effetto sonoro non caricato',e);}
+  })).then(()=>{if(registrazioni.size<Object.keys(VOLUME).length)caricamento=null;});
 }
-// La telecronaca usa lo stesso contesto sbloccato dal gesto Gioca. Il bus degli
-// effetti decorativi nasce al primo intervento della voce o della tribuna.
-// Fischi e sirena restano diretti.
-let decorativeBus=null,decorativeContext=null;
-export const getAudioContext=()=>actx;
 function busDecorativo(){
-  if(decorativeContext!==actx){
-    decorativeBus?.disconnect(); decorativeBus=null; decorativeContext=actx;
-  }
   if(!decorativeBus){
-    decorativeBus=actx.createGain(); decorativeBus.gain.value=1;
+    decorativeBus=actx.createGain();
     decorativeBus.connect(actx.destination);
   }
   return decorativeBus;
 }
 export function duckDecorative(active){
   if(!actx||!active&&!decorativeBus)return;
-  try{
-    busDecorativo();
-    const t=actx.currentTime;
-    decorativeBus.gain.cancelScheduledValues(t);
-    decorativeBus.gain.setTargetAtTime(active?0.45:1,t,0.04);
-  }catch(e){}
+  const gain=busDecorativo().gain,t=actx.currentTime;
+  gain.cancelScheduledValues(t);
+  gain.setTargetAtTime(active ? .45 : 1,t,active ? .04 : .24);
 }
-const decorativeDestination=()=>decorativeContext===actx&&decorativeBus||actx.destination;
-// Lo stesso fischio identico ogni volta suona finto: il tono cambia di poco, a giro fisso (niente caso della partita).
-const TONI=[1,.985,1.012,.994,1.02];
+const TONI=[1,.986,1.012,.994,1.018];
 let giroToni=0;
-function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0}={}){
+function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0,pan=0,loop=false}={}){
   const r=registrazioni.get(nome);
   if(!r||!puoSuonare())return null;
-  try{
-    const fonte=actx.createBufferSource(),livello=actx.createGain();
-    fonte.buffer=r.buffer;
-    fonte.playbackRate.value=tono*TONI[giroToni++%TONI.length];
-    livello.gain.value=VOLUME[nome]*volume;
-    if(salita){      // la voce della tribuna che cresce invece di partire di colpo
-      const da=actx.currentTime+ritardo;
-      livello.gain.setValueAtTime(0,da); livello.gain.linearRampToValueAtTime(VOLUME[nome]*volume,da+salita);
-    }
-    fonte.connect(livello); livello.connect(diretto?actx.destination:decorativeDestination());
-    fonte.onended=()=>{ fonte.disconnect(); livello.disconnect(); };
-    fonte.start(actx.currentTime+ritardo,r.inizio+salta);
-    return {fonte,livello};
-  }catch{ return null; }
-}
-export function initAudio(){
-  try{ if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); } if(actx&&actx.resume) actx.resume(); }catch(e){}
-  caricaEffetti();
-}
-
-// Il fischietto dell'arbitro: tre fischi, corto per le riprese, normale per il fallo, lungo per gol, espulsioni e inizio.
-export function whistle(len=0.35,ritardo=0){
-  suona(len<.3?'fischio-corto':len<.5?'fischio':'fischio-lungo',{ritardo,diretto:true});
-}
-// v1.56: il controfallo si riconosce anche a orecchio, con due fischi (uno breve e uno più lungo); il fallo semplice ne ha uno solo
-export function fischioControfallo(){ whistle(.14); whistle(.34,.34); }
-// La tromba del tavolo: tempo d'azione scaduto e fine del tempo.
-export function sirena(lunga=false){ suona('sirena',{tono:lunga?.94:1,diretto:true}); }
-
-// Pallone: ogni colpo nasce dall'urto vero e la forza decide il volume.
-const forza=(v,minima,piena)=>Math.min(1,Math.max(0,(v-minima)/(piena-minima)));
-export function urtoLegno(velocita=20,tipo='palo'){ suona('palo',{volume:.2+.8*forza(velocita,3,22),tono:tipo==='traversa'?.8:.9}); }
-export function urtoAcqua(velocita,radente){
-  const f=forza(velocita,2,20); if(f>0)suona('acqua',{volume:f,tono:(radente?1.12:.92)+.1*f});
-}
-export function urtoPortiere(velocita,parte){
-  const f=forza(velocita,2,20); if(f>0)suona('mano',{volume:.25+.75*f,tono:parte==='mano'?1.08:.8});
-}
-// La presa di un passaggio: più piano di una parata.
-export function presaPalla(velocita){
-  const f=forza(velocita,3,22); if(f>0)suona('mano',{volume:.12+.4*f,tono:1.2});
-}
-
-// ---- Tribuna ----
-let voci=[];      // reazioni in corso: { fonte, livello, attesa, onda }
-function tribuna(nome,opzioni,{attesa=false,onda=false}={}){
-  const s=suona(nome,opzioni); if(!s)return null;
-  const v={...s,attesa,onda},fine=s.fonte.onended;
-  voci.push(v);
-  s.fonte.onended=()=>{ voci=voci.filter(x=>x!==v); fine(); };
-  return v;
+  const fonte=actx.createBufferSource(),livello=actx.createGain();
+  const stereo=pan&&actx.createStereoPanner?actx.createStereoPanner():null;
+  const suono={fonte,livello},dest=diretto?actx.destination:busDecorativo();
+  fonte.buffer=r.buffer; fonte.loop=loop;
+  fonte.playbackRate.value=loop?1:tono*TONI[giroToni++%TONI.length];
+  const da=actx.currentTime+ritardo,ampiezza=VOLUME[nome]*volume;
+  livello.gain.value=ampiezza;
+  if(salita){livello.gain.setValueAtTime(0,da);livello.gain.linearRampToValueAtTime(ampiezza,da+salita);}
+  fonte.connect(livello);
+  if(stereo){stereo.pan.value=pan;livello.connect(stereo);stereo.connect(dest);}
+  else livello.connect(dest);
+  fonte.onended=()=>{
+    attive.delete(suono);fonte.disconnect();livello.disconnect();stereo?.disconnect();
+  };
+  fonte.start(da,loop?0:Math.min(r.inizio+salta,r.buffer.duration*.85));
+  attive.add(suono);
+  return suono;
 }
 function sfuma(v,secondi){
-  try{ const t=actx.currentTime; v.livello.gain.setTargetAtTime(0,t,secondi/4); v.fonte.stop(t+secondi); }catch{}
+  if(!v||v.inChiusura)return;
+  v.inChiusura=true;
+  const t=actx.currentTime,g=v.livello.gain;
+  if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(t);
+  else {g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);}
+  g.setTargetAtTime(0,t,secondi/4);
+  v.fonte.stop(t+secondi);
 }
-function fermaTribuna(){ for(const v of voci)sfuma(v,.12); }
-// Il gol: l'esplosione della tribuna, un attimo dopo il fischio. Mai rigiocata nel replay. Più forte nel finale punto a punto (v1.68).
-export function boatoGol(volume=1){ chiudiAttesaTribuna(); for(const v of voci)if(v.onda)sfuma(v,.6); tribuna('esultanza',{ritardo:.12,volume}); }
-// Applausi per una parata o la fine del tempo; non si sommano fra loro.
-export function applauso(volume=1){ if(!voci.some(v=>!v.attesa&&!v.onda))tribuna('applauso',{volume}); }
-// Palla in area: qualche battimani dal settore vicino, che si spegne appena l'occasione finisce.
-export function apriAttesaTribuna(volume=.45){ if(!voci.some(v=>!v.onda))tribuna('applauso',{volume},{attesa:true}); }
-export function chiudiAttesaTribuna(){ for(const v of voci)if(v.attesa)sfuma(v,.25); }
-// Finale punto a punto (v1.68): la stessa registrazione del tifo, più piano e in crescita, a ondate. Al massimo due insieme; ogni
-// ondata comincia da un altro punto della registrazione, così non si riconosce la ripetizione.
-const PARTENZE=[0,1.1,.5,1.6];
-let giroOnde=0;
-export function ondataTribuna(volume){
-  if(voci.filter(v=>v.onda).length>=2)return;
-  tribuna('esultanza',{volume,salita:.7,salta:PARTENZE[giroOnde++%PARTENZE.length]},{onda:true});
+export function initAudio(){
+  try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}actx?.resume?.()?.catch(()=>{});}
+  catch{return;}
+  caricaEffetti();
+}
+export function abilitaEffetti(attivi){
+  effettiAttivi=attivi;
+  if(attivi)caricaEffetti();else sospendiScenaSonora();
+}
+
+export function whistle(len=.35,ritardo=0){
+  suona(len<.3?'fischio-corto':len<.5?'fischio':'fischio-lungo',{ritardo,diretto:true});
+}
+export function fischioControfallo(){whistle(.14);whistle(.34,.34);}
+export function sirena(lunga=false){suona('tabellone',{tono:lunga ? .94 : 1,diretto:true});}
+
+const forza=(v,minima,piena)=>Math.min(1,Math.max(0,(v-minima)/(piena-minima)));
+export function urtoLegno(velocita=20,tipo='palo'){
+  suona('montante',{volume:.2+.8*forza(velocita,3,22),tono:tipo==='traversa' ? .94 : 1});
+}
+export function urtoAcqua(velocita,radente){
+  const f=forza(velocita,2,20);
+  if(f>0)suona(radente?'rimbalzo':'acqua',{volume:f,tono:.95+.07*f});
+}
+export function urtoPortiere(velocita,parte){
+  const f=forza(velocita,2,20);
+  if(f>0)suona('parata',{volume:.25+.75*f,tono:parte==='mano'?1:.86});
+}
+let numeroPresa=0;
+export function presaPalla(velocita){
+  const f=forza(velocita,3,22);
+  if(f>0&&puoSuonare())suona(numeroPresa++%2?'presa-2':'presa',{volume:.27+.65*f});
+}
+
+// Il fondo segue l'impianto. Un rientro della mano vicino alla palla emerge dal fondo
+// solo quando il precedente ha avuto spazio. Le coordinate della camera seguono anche il cambio campo.
+let fondo=null,nomeFondo=null,bracciate=false,ultimaBracciata=-Infinity,numeroBracciata=0;
+let palla=null,destra=null;
+const MARE=new Set(['mare','sella','su-siccu']);
+const APERTI=new Set(['stadio','stadio-roma','sciorba']);
+export function sospendiScenaSonora(){
+  for(const voce of attive)sfuma(voce,.09);
+  fondo=null;nomeFondo=null;bracciate=false;ultimaBracciata=-Infinity;
+}
+export function aggiornaScenaSonora(stato,impianto,posizionePalla,matriceCamera){
+  if(!puoSuonare()||!stato){if(fondo||bracciate||attive.size)sospendiScenaSonora();return;}
+  bracciate=stato==='play';palla=posizionePalla;destra=matriceCamera;
+  if(stato==='over'){sfuma(fondo,.65);fondo=null;nomeFondo=null;return;}
+  const nome=MARE.has(impianto)?'bordomare':'bordovasca';
+  if(nome!==nomeFondo){sfuma(fondo,.55);fondo=null;nomeFondo=nome;}
+  if(!fondo)fondo=suona(nome,{volume:APERTI.has(impianto) ? .64 : 1,loop:true,salita:.75});
+}
+export function bracciataInAcqua(x,z,intensita){
+  if(!bracciate||!palla||!puoSuonare()||actx.currentTime-ultimaBracciata<.31)return;
+  const dx=x-palla.x,dz=z-palla.z,distanza=Math.hypot(dx,dz);
+  if(distanza>=5||intensita<.28)return;
+  const pan=destra?Math.max(-.55,Math.min(.55,(dx*destra[0]+dz*destra[8])*.14)):0;
+  if(suona(numeroBracciata%2?'bracciata-2':'bracciata-1',{
+    volume:(.24+.65*intensita)*(1-distanza/5),pan
+  })){ultimaBracciata=actx.currentTime;numeroBracciata++;}
+}
+
+// Il crescendo al centro lascia spazio alla voce delle gradinate nel finale.
+// Sul gol si spengono entrambi prima del boato.
+let reazione=null,attesa=null,onda=null,numeroGol=0;
+function presente(v){return v&&attive.has(v)&&!v.inChiusura;}
+export function chiudiAttesaTribuna(){sfuma(attesa,.23);attesa=null;}
+export function boatoGol(volume=1){
+  chiudiAttesaTribuna();sfuma(onda,.24);sfuma(reazione,.25);
+  reazione=suona(numeroGol++%3===2?'esultanza':'gol',{ritardo:.12,volume});
+}
+export function applauso(volume=1){
+  if(presente(reazione))return;
+  chiudiAttesaTribuna();sfuma(onda,.24);reazione=suona('applauso',{volume});
+}
+export function apriAttesaTribuna(volume=.45){
+  if(!presente(reazione)&&!presente(attesa)&&!presente(onda))attesa=suona('tensione',{volume,salita:.26});
+}
+export function ondataTribuna(volume,finale=false){
+  if(presente(onda)||presente(reazione)&&!finale)return;
+  chiudiAttesaTribuna();
+  onda=suona('incitamento',{volume:finale?volume*.72:.48+.60*volume,ritardo:finale ? .65 : 0,salita:.7});
 }

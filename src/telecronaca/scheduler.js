@@ -1,5 +1,5 @@
 // Un solo output attivo. I token invalidano anche callback tardive dopo stop/reset.
-export function createScheduler({ output, clock, onDebug = () => {}, onFinish = () => {} }) {
+export function createScheduler({ output, clock, onDebug = () => {}, onFinish = () => {}, onPart = () => {}, allowPart = () => true }) {
   let active = null, serial = 0, disposed = false;
   const report = (reason, detail = {}) => onDebug({ reason, ...detail });
   function finish(token, reason, error) {
@@ -28,6 +28,8 @@ export function createScheduler({ output, clock, onDebug = () => {}, onFinish = 
     try {
       handle = output.play(utterance, {
         onEnd: () => finish(token, 'ended'),
+        allowPart: index => active?.token === token && allowPart(utterance, index, active.startedAt),
+        onPart: index => { if (active?.token === token) onPart(utterance, index); },
         onError: error => {
           if (!returning) synchronousFailure = error || 'output-error';
           finish(token, 'output-error', error);

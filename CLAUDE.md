@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.03](docs/versioni/v203-telecronaca-suoni.md) due frammenti vocali possono descrivere insieme la stessa azione. I suoni distinguono il bordo vasca dal mare, il contatto col pallone dalla bracciata e il crescendo del pubblico dal boato. Fischietto, segnale del tavolo e reazioni di tribuna hanno campioni dedicati. [Regole audio](docs/regole/telecronaca.md).
+
 Nella [v2.02](docs/versioni/v202-rigore-angolo-precisione.md) chi tira e chi para condividono la camera da dietro il tiratore. TIRO blocca la precisione alla pressione e dosa la forza durante la tenuta. In porta basta scegliere il punto del tuffo.
 
 Nella [v2.01](docs/versioni/v201-rigori-piscine-leggende.md) il rigore si gioca dalla parte del tiratore o del portiere. Le impostazioni della partita comprendono otto impianti italiani, tra cui la Monumentale coperta di Torino con la torre dei tuffi, la Bianchi con gli oblò e la Scandone con la testata vetrata. La partita singola offre le squadre Leggenda, con rose e stagioni proprie.
@@ -77,7 +79,7 @@ Nella [v1.68](docs/versioni/v168-finale.md) c’è il finale punto a punto: nell
 
 Nella [v1.67](docs/versioni/v167-pagelle.md) a fine partita ci sono le pagelle: voto da 4 a 10 a chi è entrato in acqua e migliore in acqua nella schermata finale (tasto «Pagelle»). Gli highlights della partita si chiudono con la sua azione più bella. Il voto è uno solo, anche per la carriera: gol, assist, recuperi, muri, espulsioni guadagnate, parate, falli, palle perse, secondo la durata dei tempi. Il tabellino segue l’atleta nei cambi e non tocca la partita (`voto.js`, `pagelle.js`, `segna` in `statistiche.js`, `npm run pagelle`, `strumenti/sonda-pagelle.mjs`).
 
-Nella [v1.66](docs/versioni/v166-suoni.md) gli effetti sonori sono solo registrazioni vere (Ale: «o cerchi dei veri suoni … oppure è meglio che togli tutto»): fischietto, tromba, palla in mano e sull’acqua, legni, boato e applausi, nove file in `public/audio/effetti` con le fonti in `LICENZA.txt`. Mai suoni costruiti dal programma: se un file manca, silenzio. Spariti il bip degli ultimi 5 secondi e le note sul gol. Manca il rumore di fondo della piscina (`audio.js`, `VOLUME`, `npm run telecronaca-audio`, `strumenti/sonda-suoni.mjs`).
+Nella [v1.66](docs/versioni/v166-suoni.md) sono entrati gli effetti preregistrati al posto dei suoni sintetizzati durante la partita. La v2.03 aggiunge produzioni originali su fal.ai, con la provenienza di ogni campione in `public/audio/effetti/LICENZA.txt`.
 
 Nella [v1.65](docs/versioni/v165-schemi.md) gli schemi a uomini pari liberano davvero un compagno, perché due atleti si incrociano e i marcatori si intralciano. Sono otto, tre alla volta: tagli 3 → 5 e 3 → 1, entrata della 2, uscita del centro, incrocio delle ali, incrocio 1-2, giostra, taglia e torna. Bordo oro sul bottone nel momento giusto, anello oro sul compagno libero e «passa ora». La difesa può leggere lo schema, più facilmente se si ripete. Chi marca nuota anche quando il suo uomo corre di lato verso la porta. Contro la M dalla v1.83 c’è il doppio centroboa (`schemi-tappe.js`, `TAPPE_SCHEMI`, `LETTURA_SCHEMI`, `momentoGiusto`, `npm run schemi-tappe`, `strumenti/sonda-schemi-giocatore.mjs`).
 

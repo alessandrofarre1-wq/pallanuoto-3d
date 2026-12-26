@@ -11,6 +11,7 @@ export const FREQUENZE = Object.freeze({
 export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000,
   'v121:nome:pass': 5000, 'v121:nome:shot': 3000, 'v121:nome:save': 4000 });
 export const REGIA = Object.freeze({
+  composeCalls: true, rotateEquivalentCalls: true,
   protectCriticalEvents: true, preferReplayAnalysis: true, preferTechnicalReplay: true, maxAnalysesPerChain: 1,
   fitReplayWindow: true, replayMarginMs: 220,
   topicCooldownMs: Object.freeze({ analyst: 45000, play_by_play: 8000, default: 0 }),

@@ -221,4 +221,27 @@ check('la nuova preferenza conserva il comportamento storico quando disattivata'
   assert.equal(choose([exact, alternative], event, undefined, 0, { config: { ...config, naturalEditorial: false } }).phrase.id, exact.id);
 });
 
+check('esaurite le preferite, passa a una riserva inedita con lo stesso fatto e la stessa enfasi', () => {
+  const preferred = curated.filter(p => ['w7v104_pass_play_by_play_004', 'w7v122_pass_perimetro_02'].includes(p.id));
+  const reserve = curated.find(p => p.id === 'w7v122_pass_perimetro_01');
+  const facts = [...reserve.requiredFacts, 'pass.circulationEstablished'];
+  const event = { type: 'pass', facts };
+  const different = [
+    { ...reserve, id: 'piu-fatti', text: 'Sviluppo diverso.', requiredFacts: facts },
+    { ...reserve, id: 'enfasi', text: 'Enfasi diversa.', intensity: 'high' },
+    { ...reserve, id: 'tema', text: 'Tema diverso.', semanticGroup: 'pass:circolazione' },
+    { ...reserve, id: 'archivio', text: 'Archiviata.', matchEligible: false },
+  ].map(p => ({ ...p, editorialValue: 99 }));
+  const pool = [...preferred, reserve, ...different], memory = createMemory(), rotating = { config: { ...config, rotateEquivalentCalls: true } };
+  for (const now of [0, 130000]) {
+    const selected = choose(pool, event, memory, now, rotating).phrase;
+    assert.ok(preferred.includes(selected));
+    assert.equal(memory.timesHeard(selected.speaker, [selected.text]), 0);
+    remember(memory, selected, now);
+  }
+  assert.equal(choose(pool, event, memory, 260000, rotating).phrase, reserve);
+  assert.ok(preferred.includes(choose([...preferred, ...different], event, memory, 260000, rotating).phrase));
+  assert.ok(preferred.includes(choose(pool, event, memory, 260000).phrase), 'disattivabile nella regia');
+});
+
 console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);

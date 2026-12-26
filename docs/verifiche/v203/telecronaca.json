@@ -1,0 +1,1310 @@
+{
+  "incontro": "Italia–Ungheria",
+  "secondi": 360,
+  "semePartita": 41,
+  "semeRegia": 41,
+  "impostazione": "Il giusto",
+  "base": "da249e08581381b7416a9d41064b4ff638e4dcce",
+  "metodo": "Stessa partita CPU e stesse osservazioni di punteggio, possesso e rose standard. Uscita temporizzata con i tempi degli MP3 locali. La seconda parte viene contata solo quando arriva il suo turno e risulta ancora pertinente.",
+  "eventiOsservati": 238,
+  "punteggioFinale": [
+    2,
+    5
+  ],
+  "prima": {
+    "totale": 90,
+    "distinte": 65,
+    "secondePartiIniziate": 0,
+    "golRaccontati": 7,
+    "chiamate": [
+      {
+        "s": 3.0,
+        "evento": "period_start",
+        "parti": [
+          "Inizia una nuova frazione."
+        ]
+      },
+      {
+        "s": 7.75,
+        "evento": "sprint_won",
+        "parti": [
+          "Conquistato il primo possesso."
+        ]
+      },
+      {
+        "s": 10.25,
+        "evento": "pass",
+        "parti": [
+          "Pallone sul perimetro."
+        ]
+      },
+      {
+        "s": 18.5,
+        "evento": "pass",
+        "parti": [
+          "Angyal."
+        ]
+      },
+      {
+        "s": 20.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Arriva il fischio: fallo."
+        ]
+      },
+      {
+        "s": 25.25,
+        "evento": "pass",
+        "parti": [
+          "Il gioco cambia sponda."
+        ]
+      },
+      {
+        "s": 30.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fischio, fallo semplice."
+        ]
+      },
+      {
+        "s": 32.5,
+        "evento": "shot_clock_low",
+        "parti": [
+          "Il possesso sta per finire."
+        ]
+      },
+      {
+        "s": 35.0,
+        "evento": "pass",
+        "parti": [
+          "La palla cambia versante."
+        ]
+      },
+      {
+        "s": 38.25,
+        "evento": "shot_clock_violation",
+        "parti": [
+          "Scadenza dell'azione, palla agli avversari."
+        ]
+      },
+      {
+        "s": 42.5,
+        "evento": "pass",
+        "parti": [
+          "Lancio riuscito, palla al compagno."
+        ]
+      },
+      {
+        "s": 49.25,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo, si riparte da qui."
+        ]
+      },
+      {
+        "s": 51.25,
+        "evento": "pass",
+        "parti": [
+          "Ferrero."
+        ]
+      },
+      {
+        "s": 56.5,
+        "evento": "pass",
+        "parti": [
+          "Torna fuori e trova il compagno."
+        ]
+      },
+      {
+        "s": 59.0,
+        "evento": "offensive_foul",
+        "parti": [
+          "Il fischio toglie palla a chi attacca."
+        ]
+      },
+      {
+        "s": 64.0,
+        "evento": "pass",
+        "parti": [
+          "Angyal."
+        ]
+      },
+      {
+        "s": 71.5,
+        "evento": "pass",
+        "parti": [
+          "Continua a girare il pallone."
+        ]
+      },
+      {
+        "s": 73.75,
+        "evento": "substitution_completed",
+        "parti": [
+          "La sostituzione è stata fatta."
+        ]
+      },
+      {
+        "s": 77.5,
+        "evento": "pass",
+        "parti": [
+          "Cambia lato."
+        ]
+      },
+      {
+        "s": 83.25,
+        "evento": "pass",
+        "parti": [
+          "La palla cambia versante."
+        ]
+      },
+      {
+        "s": 84.9,
+        "evento": "shot",
+        "parti": [
+          "Da vicino cerca la rete."
+        ]
+      },
+      {
+        "s": 85.07,
+        "evento": "lead_change",
+        "parti": [
+          "Segna e passa davanti!"
+        ]
+      },
+      {
+        "s": 91.0,
+        "evento": "pass",
+        "parti": [
+          "Ferrero."
+        ]
+      },
+      {
+        "s": 96.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "L’arbitro fischia fallo."
+        ]
+      },
+      {
+        "s": 98.25,
+        "evento": "pass",
+        "parti": [
+          "Fa girare la palla."
+        ]
+      },
+      {
+        "s": 103.75,
+        "evento": "pass",
+        "parti": [
+          "Il gioco cambia sponda."
+        ]
+      },
+      {
+        "s": 109.75,
+        "evento": "exclusion",
+        "parti": [
+          "C'è un'espulsione temporanea."
+        ]
+      },
+      {
+        "s": 112.25,
+        "evento": "pass",
+        "parti": [
+          "Cassia."
+        ]
+      },
+      {
+        "s": 117.25,
+        "evento": "substitution_completed",
+        "parti": [
+          "C'è una sostituzione in questa fase."
+        ]
+      },
+      {
+        "s": 118.17,
+        "evento": "equalizer",
+        "parti": [
+          "La rete arriva con l'uomo in più."
+        ]
+      },
+      {
+        "s": 124.0,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 129.0,
+        "evento": "exclusion",
+        "parti": [
+          "È espulsione."
+        ]
+      },
+      {
+        "s": 131.85,
+        "evento": "shot_timing_disruption",
+        "parti": [
+          "Prova il polso verso la porta."
+        ]
+      },
+      {
+        "s": 133.2,
+        "evento": "lead_change",
+        "parti": [
+          "Palla in rete mentre c'è superiorità numerica."
+        ]
+      },
+      {
+        "s": 138.75,
+        "evento": "pass",
+        "parti": [
+          "Cassia."
+        ]
+      },
+      {
+        "s": 145.25,
+        "evento": "pass",
+        "parti": [
+          "Un appoggio sul perimetro."
+        ]
+      },
+      {
+        "s": 150.5,
+        "evento": "interception",
+        "parti": [
+          "Intercettato il pallone in movimento."
+        ]
+      },
+      {
+        "s": 152.75,
+        "evento": "pass",
+        "parti": [
+          "Kovacs."
+        ]
+      },
+      {
+        "s": 160.1,
+        "evento": "shot_lob",
+        "parti": [
+          "La palombella!"
+        ]
+      },
+      {
+        "s": 163.75,
+        "evento": "pass",
+        "parti": [
+          "Pallone sul perimetro."
+        ]
+      },
+      {
+        "s": 168.75,
+        "evento": "pass",
+        "parti": [
+          "Da lontano trova il compagno."
+        ]
+      },
+      {
+        "s": 171.0,
+        "evento": "substitution_completed",
+        "parti": [
+          "La squadra cambia un giocatore."
+        ]
+      },
+      {
+        "s": 173.75,
+        "evento": "pass",
+        "parti": [
+          "Dal centro si torna sul perimetro."
+        ]
+      },
+      {
+        "s": 176.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fischiato un fallo."
+        ]
+      },
+      {
+        "s": 179.0,
+        "evento": "pass",
+        "parti": [
+          "Passaggio lungo."
+        ]
+      },
+      {
+        "s": 185.75,
+        "evento": "pass",
+        "parti": [
+          "Gianazza."
+        ]
+      },
+      {
+        "s": 186.62,
+        "evento": "shot_timing_disruption",
+        "parti": [
+          "Tira!"
+        ]
+      },
+      {
+        "s": 187.25,
+        "evento": "save",
+        "parti": [
+          "Il portiere ferma il tentativo respingendolo."
+        ]
+      },
+      {
+        "s": 187.57,
+        "evento": "equalizer",
+        "parti": [
+          "È entrata, e il risultato è pari."
+        ]
+      },
+      {
+        "s": 193.25,
+        "evento": "pass",
+        "parti": [
+          "Un appoggio sul perimetro."
+        ]
+      },
+      {
+        "s": 201.25,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 203.75,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo fischiato."
+        ]
+      },
+      {
+        "s": 207.0,
+        "evento": "pass",
+        "parti": [
+          "Cambia lato."
+        ]
+      },
+      {
+        "s": 207.19,
+        "evento": "shot",
+        "parti": [
+          "Ci prova!"
+        ]
+      },
+      {
+        "s": 207.45,
+        "evento": "lead_change",
+        "parti": [
+          "Rete, si rompe la parità!"
+        ]
+      },
+      {
+        "s": 214.75,
+        "evento": "pass",
+        "parti": [
+          "Condemi."
+        ]
+      },
+      {
+        "s": 218.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fischio, fallo semplice."
+        ]
+      },
+      {
+        "s": 221.4,
+        "evento": "shot",
+        "parti": [
+          "Ora tira verso la porta."
+        ]
+      },
+      {
+        "s": 225.25,
+        "evento": "period_end",
+        "parti": [
+          "Si chiude qui il periodo."
+        ]
+      },
+      {
+        "s": 230.75,
+        "evento": "period_start",
+        "parti": [
+          "Comincia il periodo."
+        ]
+      },
+      {
+        "s": 235.5,
+        "evento": "sprint_won",
+        "parti": [
+          "Preso il pallone dello scatto."
+        ]
+      },
+      {
+        "s": 237.5,
+        "evento": "pass",
+        "parti": [
+          "Nagy Akos."
+        ]
+      },
+      {
+        "s": 245.0,
+        "evento": "pass",
+        "parti": [
+          "Riceve al centro."
+        ]
+      },
+      {
+        "s": 245.37,
+        "evento": "shot",
+        "parti": [
+          "Gira il busto e lascia il tiro."
+        ]
+      },
+      {
+        "s": 245.5,
+        "evento": "maximum_lead",
+        "parti": [
+          "La palla entra, il gol c'è."
+        ]
+      },
+      {
+        "s": 252.75,
+        "evento": "pass",
+        "parti": [
+          "Condemi."
+        ]
+      },
+      {
+        "s": 259.5,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 264.75,
+        "evento": "offensive_foul",
+        "parti": [
+          "Controfallo, il pallone va dall'altra parte."
+        ]
+      },
+      {
+        "s": 269.5,
+        "evento": "pass",
+        "parti": [
+          "Vigvari Vendel."
+        ]
+      },
+      {
+        "s": 275.25,
+        "evento": "pass",
+        "parti": [
+          "Da lontano trova il compagno."
+        ]
+      },
+      {
+        "s": 277.5,
+        "evento": "interception",
+        "parti": [
+          "La difesa prende questo pallone in transito."
+        ]
+      },
+      {
+        "s": 280.75,
+        "evento": "pass",
+        "parti": [
+          "Passaggio lungo."
+        ]
+      },
+      {
+        "s": 282.5,
+        "evento": "substitution_completed",
+        "parti": [
+          "La squadra cambia un giocatore."
+        ]
+      },
+      {
+        "s": 288.0,
+        "evento": "pass",
+        "parti": [
+          "Carnesecchi."
+        ]
+      },
+      {
+        "s": 291.5,
+        "evento": "offensive_foul",
+        "parti": [
+          "Fallo in attacco, palla agli avversari."
+        ]
+      },
+      {
+        "s": 295.75,
+        "evento": "pass",
+        "parti": [
+          "Un appoggio sul perimetro."
+        ]
+      },
+      {
+        "s": 302.25,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo, si riparte da qui."
+        ]
+      },
+      {
+        "s": 304.25,
+        "evento": "pass",
+        "parti": [
+          "Nagy Adam."
+        ]
+      },
+      {
+        "s": 310.0,
+        "evento": "pass",
+        "parti": [
+          "Lancio riuscito, palla al compagno."
+        ]
+      },
+      {
+        "s": 314.44,
+        "evento": "shot",
+        "parti": [
+          "Ci prova da pochi metri."
+        ]
+      },
+      {
+        "s": 314.57,
+        "evento": "maximum_lead",
+        "parti": [
+          "È finita dentro, gol."
+        ]
+      },
+      {
+        "s": 317.0,
+        "evento": "substitution_completed",
+        "parti": [
+          "La sostituzione è stata fatta."
+        ]
+      },
+      {
+        "s": 319.0,
+        "evento": "timeout",
+        "parti": [
+          "La panchina ha ottenuto il timeout."
+        ]
+      },
+      {
+        "s": 323.25,
+        "evento": "pass",
+        "parti": [
+          "Pallone sul perimetro."
+        ]
+      },
+      {
+        "s": 329.75,
+        "evento": "pass",
+        "parti": [
+          "Il gioco cambia sponda."
+        ]
+      },
+      {
+        "s": 336.75,
+        "evento": "pass",
+        "parti": [
+          "Ferrero."
+        ]
+      },
+      {
+        "s": 342.5,
+        "evento": "center_steal",
+        "parti": [
+          "La difesa recupera palla nel confronto al centro."
+        ]
+      },
+      {
+        "s": 345.5,
+        "evento": "pass",
+        "parti": [
+          "Un appoggio sul perimetro."
+        ]
+      },
+      {
+        "s": 352.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo fischiato."
+        ]
+      },
+      {
+        "s": 354.0,
+        "evento": "pass",
+        "parti": [
+          "Da lontano trova il compagno."
+        ]
+      }
+    ]
+  },
+  "dopo": {
+    "totale": 91,
+    "distinte": 87,
+    "secondePartiIniziate": 13,
+    "golRaccontati": 7,
+    "chiamate": [
+      {
+        "s": 3.0,
+        "evento": "period_start",
+        "parti": [
+          "Inizia una nuova frazione."
+        ]
+      },
+      {
+        "s": 7.75,
+        "evento": "sprint_won",
+        "parti": [
+          "Conquistato il primo possesso."
+        ]
+      },
+      {
+        "s": 10.25,
+        "evento": "pass",
+        "parti": [
+          "Pallone sul perimetro.",
+          "Burian."
+        ]
+      },
+      {
+        "s": 18.5,
+        "evento": "pass",
+        "parti": [
+          "Cambia lato."
+        ]
+      },
+      {
+        "s": 20.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fischiato un fallo."
+        ]
+      },
+      {
+        "s": 25.25,
+        "evento": "pass",
+        "parti": [
+          "La palla cambia versante."
+        ]
+      },
+      {
+        "s": 30.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fischio, fallo semplice."
+        ]
+      },
+      {
+        "s": 32.5,
+        "evento": "shot_clock_low",
+        "parti": [
+          "Ultimi secondi per questa azione."
+        ]
+      },
+      {
+        "s": 34.75,
+        "evento": "pass",
+        "parti": [
+          "Il gioco cambia sponda."
+        ]
+      },
+      {
+        "s": 38.25,
+        "evento": "shot_clock_violation",
+        "parti": [
+          "Infrazione di possesso, palla agli avversari."
+        ]
+      },
+      {
+        "s": 42.5,
+        "evento": "pass",
+        "parti": [
+          "Nuovo scambio nella manovra.",
+          "Carnesecchi."
+        ]
+      },
+      {
+        "s": 49.25,
+        "evento": "ordinary_foul",
+        "parti": [
+          "L’arbitro fischia fallo."
+        ]
+      },
+      {
+        "s": 51.5,
+        "evento": "pass",
+        "parti": [
+          "Prosegue la circolazione.",
+          "Un appoggio sul perimetro."
+        ]
+      },
+      {
+        "s": 57.0,
+        "evento": "offensive_foul",
+        "parti": [
+          "Il controfallo chiude la manovra.",
+          "Il fischio toglie palla a chi attacca."
+        ]
+      },
+      {
+        "s": 61.25,
+        "evento": "pass",
+        "parti": [
+          "Angyal.",
+          "Riceve sul perimetro e controlla."
+        ]
+      },
+      {
+        "s": 67.75,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 71.75,
+        "evento": "substitution_completed",
+        "parti": [
+          "C'è una sostituzione in questa fase."
+        ]
+      },
+      {
+        "s": 74.0,
+        "evento": "pass",
+        "parti": [
+          "Torna fuori e trova il compagno."
+        ]
+      },
+      {
+        "s": 77.75,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Arriva il fischio: fallo."
+        ]
+      },
+      {
+        "s": 80.25,
+        "evento": "pass",
+        "parti": [
+          "Palla sull'altra sponda, scambio riuscito."
+        ]
+      },
+      {
+        "s": 84.75,
+        "evento": "shot_clock_low",
+        "parti": [
+          "Il possesso sta per finire."
+        ]
+      },
+      {
+        "s": 85.07,
+        "evento": "lead_change",
+        "parti": [
+          "Il pallone è dentro, la parità è spezzata."
+        ]
+      },
+      {
+        "s": 91.0,
+        "evento": "pass",
+        "parti": [
+          "La ricezione tiene il gioco all’esterno."
+        ]
+      },
+      {
+        "s": 96.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo fischiato."
+        ]
+      },
+      {
+        "s": 101.5,
+        "evento": "pass",
+        "parti": [
+          "Il giro del pallone prosegue."
+        ]
+      },
+      {
+        "s": 109.0,
+        "evento": "pass",
+        "parti": [
+          "Ferrero."
+        ]
+      },
+      {
+        "s": 109.75,
+        "evento": "exclusion",
+        "parti": [
+          "È espulsione.",
+          "Un giocatore deve raggiungere il pozzetto."
+        ]
+      },
+      {
+        "s": 116.5,
+        "evento": "pass",
+        "parti": [
+          "Si appoggia al compagno."
+        ]
+      },
+      {
+        "s": 117.89,
+        "evento": "shot",
+        "parti": [
+          "Tira!"
+        ]
+      },
+      {
+        "s": 118.17,
+        "evento": "equalizer",
+        "parti": [
+          "Gol, la superiorità produce una rete!"
+        ]
+      },
+      {
+        "s": 124.0,
+        "evento": "pass",
+        "parti": [
+          "Vigvari Vendel."
+        ]
+      },
+      {
+        "s": 129.0,
+        "evento": "exclusion",
+        "parti": [
+          "Fuori per espulsione temporanea."
+        ]
+      },
+      {
+        "s": 131.25,
+        "evento": "pass",
+        "parti": [
+          "Servito il compagno."
+        ]
+      },
+      {
+        "s": 131.85,
+        "evento": "shot_timing_disruption",
+        "parti": [
+          "Prova il polso verso la porta."
+        ]
+      },
+      {
+        "s": 133.2,
+        "evento": "lead_change",
+        "parti": [
+          "A segno durante l'uomo in più.",
+          "Con questo centro si va al comando."
+        ]
+      },
+      {
+        "s": 138.75,
+        "evento": "pass",
+        "parti": [
+          "Cassia.",
+          "Riceve lontano dalla porta."
+        ]
+      },
+      {
+        "s": 145.25,
+        "evento": "pass",
+        "parti": [
+          "L'appoggio esterno trova il compagno."
+        ]
+      },
+      {
+        "s": 150.5,
+        "evento": "interception",
+        "parti": [
+          "La difesa arriva sul pallone e lo prende."
+        ]
+      },
+      {
+        "s": 153.0,
+        "evento": "pass",
+        "parti": [
+          "Il servizio raggiunge la parte opposta."
+        ]
+      },
+      {
+        "s": 160.1,
+        "evento": "shot_lob",
+        "parti": [
+          "Nagy Adam."
+        ]
+      },
+      {
+        "s": 163.75,
+        "evento": "pass",
+        "parti": [
+          "Il compagno riceve sul perimetro."
+        ]
+      },
+      {
+        "s": 168.75,
+        "evento": "pass",
+        "parti": [
+          "Da lontano trova il compagno."
+        ]
+      },
+      {
+        "s": 171.0,
+        "evento": "substitution_completed",
+        "parti": [
+          "La sostituzione è stata fatta."
+        ]
+      },
+      {
+        "s": 173.75,
+        "evento": "pass",
+        "parti": [
+          "Dal centro si torna sul perimetro."
+        ]
+      },
+      {
+        "s": 176.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo, si riparte da qui."
+        ]
+      },
+      {
+        "s": 179.0,
+        "evento": "pass",
+        "parti": [
+          "Passaggio lungo."
+        ]
+      },
+      {
+        "s": 185.75,
+        "evento": "pass",
+        "parti": [
+          "Il passaggio trova il compagno."
+        ]
+      },
+      {
+        "s": 186.62,
+        "evento": "shot_timing_disruption",
+        "parti": [
+          "Gianazza."
+        ]
+      },
+      {
+        "s": 187.02,
+        "evento": "save",
+        "parti": [
+          "Il tentativo è fermato con una deviazione."
+        ]
+      },
+      {
+        "s": 187.57,
+        "evento": "equalizer",
+        "parti": [
+          "A segno, le squadre sono di nuovo appaiate!"
+        ]
+      },
+      {
+        "s": 193.25,
+        "evento": "pass",
+        "parti": [
+          "Il compagno prende palla all'esterno."
+        ]
+      },
+      {
+        "s": 201.25,
+        "evento": "pass",
+        "parti": [
+          "Si prosegue con gli scambi."
+        ]
+      },
+      {
+        "s": 203.5,
+        "evento": "ordinary_foul",
+        "parti": [
+          "L’arbitro segnala il fallo."
+        ]
+      },
+      {
+        "s": 207.0,
+        "evento": "pass",
+        "parti": [
+          "Si sposta il gioco sul lato opposto."
+        ]
+      },
+      {
+        "s": 207.19,
+        "evento": "shot",
+        "parti": [
+          "Batizi."
+        ]
+      },
+      {
+        "s": 207.45,
+        "evento": "lead_change",
+        "parti": [
+          "A segno con questa conclusione.",
+          "Va davanti grazie a questo gol."
+        ]
+      },
+      {
+        "s": 214.75,
+        "evento": "pass",
+        "parti": [
+          "Nuovo scambio nella manovra."
+        ]
+      },
+      {
+        "s": 218.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "L'arbitro ferma tutto: fallo."
+        ]
+      },
+      {
+        "s": 221.4,
+        "evento": "shot",
+        "parti": [
+          "Iocchi Gratta."
+        ]
+      },
+      {
+        "s": 225.25,
+        "evento": "period_end",
+        "parti": [
+          "Si va alla pausa tra i tempi."
+        ]
+      },
+      {
+        "s": 230.75,
+        "evento": "period_start",
+        "parti": [
+          "Comincia il periodo."
+        ]
+      },
+      {
+        "s": 235.5,
+        "evento": "sprint_won",
+        "parti": [
+          "Pallone conquistato allo scatto."
+        ]
+      },
+      {
+        "s": 238.0,
+        "evento": "pass",
+        "parti": [
+          "La palla arriva al compagno."
+        ]
+      },
+      {
+        "s": 245.0,
+        "evento": "pass",
+        "parti": [
+          "Batizi."
+        ]
+      },
+      {
+        "s": 245.37,
+        "evento": "shot",
+        "parti": [
+          "Ci prova da pochi metri."
+        ]
+      },
+      {
+        "s": 245.5,
+        "evento": "maximum_lead",
+        "parti": [
+          "Segna, il tiro è in rete.",
+          "Questa squadra raggiunge il suo margine più largo."
+        ]
+      },
+      {
+        "s": 252.75,
+        "evento": "pass",
+        "parti": [
+          "Si prosegue con gli scambi.",
+          "Pallone sul perimetro."
+        ]
+      },
+      {
+        "s": 259.5,
+        "evento": "pass",
+        "parti": [
+          "La palla passa ancora di mano."
+        ]
+      },
+      {
+        "s": 264.75,
+        "evento": "offensive_foul",
+        "parti": [
+          "Fallo in attacco, palla agli avversari."
+        ]
+      },
+      {
+        "s": 269.5,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 275.25,
+        "evento": "pass",
+        "parti": [
+          "Lancio riuscito, palla al compagno."
+        ]
+      },
+      {
+        "s": 277.5,
+        "evento": "interception",
+        "parti": [
+          "La palla è della difesa, intercetto."
+        ]
+      },
+      {
+        "s": 280.75,
+        "evento": "pass",
+        "parti": [
+          "Raccolto il lancio del compagno."
+        ]
+      },
+      {
+        "s": 283.0,
+        "evento": "substitution_completed",
+        "parti": [
+          "La squadra cambia un giocatore."
+        ]
+      },
+      {
+        "s": 288.0,
+        "evento": "pass",
+        "parti": [
+          "Il passaggio attraversa la vasca."
+        ]
+      },
+      {
+        "s": 291.5,
+        "evento": "offensive_foul",
+        "parti": [
+          "Controfallo, il pallone va dall'altra parte."
+        ]
+      },
+      {
+        "s": 295.75,
+        "evento": "pass",
+        "parti": [
+          "Un appoggio sul perimetro.",
+          "Vigvari Vendel."
+        ]
+      },
+      {
+        "s": 302.25,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Fallo semplice, arriva il fischio."
+        ]
+      },
+      {
+        "s": 305.0,
+        "evento": "pass",
+        "parti": [
+          "Lancio raccolto, continua il possesso."
+        ]
+      },
+      {
+        "s": 310.0,
+        "evento": "pass",
+        "parti": [
+          "Passaggio lungo.",
+          "Il compagno raccoglie palla sulla sponda opposta."
+        ]
+      },
+      {
+        "s": 314.44,
+        "evento": "shot",
+        "parti": [
+          "Kovacs."
+        ]
+      },
+      {
+        "s": 314.57,
+        "evento": "maximum_lead",
+        "parti": [
+          "È dentro, c’è la rete!"
+        ]
+      },
+      {
+        "s": 316.75,
+        "evento": "substitution_completed",
+        "parti": [
+          "La sostituzione è fatta."
+        ]
+      },
+      {
+        "s": 319.0,
+        "evento": "timeout",
+        "parti": [
+          "La panchina ha ottenuto il timeout."
+        ]
+      },
+      {
+        "s": 323.25,
+        "evento": "pass",
+        "parti": [
+          "Palla fuori, trova il compagno."
+        ]
+      },
+      {
+        "s": 329.75,
+        "evento": "pass",
+        "parti": [
+          "Pallone da una parte all'altra."
+        ]
+      },
+      {
+        "s": 336.75,
+        "evento": "pass",
+        "parti": [
+          "Ferrero."
+        ]
+      },
+      {
+        "s": 342.5,
+        "evento": "center_steal",
+        "parti": [
+          "La difesa recupera palla nel confronto al centro."
+        ]
+      },
+      {
+        "s": 345.5,
+        "evento": "pass",
+        "parti": [
+          "Prosegue la circolazione."
+        ]
+      },
+      {
+        "s": 352.0,
+        "evento": "ordinary_foul",
+        "parti": [
+          "Un fallo semplice in questa azione."
+        ]
+      },
+      {
+        "s": 355.25,
+        "evento": "pass",
+        "parti": [
+          "Fa girare la palla."
+        ]
+      }
+    ]
+  }
+}

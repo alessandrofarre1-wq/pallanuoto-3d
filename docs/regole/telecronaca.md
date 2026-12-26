@@ -3,6 +3,10 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Composizione delle chiamate italiane
+
+La regia può unire due registrazioni intere della stessa voce quando i due dettagli appartengono alla stessa azione. Sul passaggio il cognome deve corrispondere al ricevitore, sul tiro al tiratore. Le due parti attraversano separatamente i controlli su fatti, identità, disponibilità e durata. Se nel frattempo cambia l’azione, la regia può fermarsi alla prima parte. Una pausa o un gol possono interrompere la sequenza. La memoria conta le parti effettivamente iniziate. Dopo aver usato le formulazioni preferite, la regia può scegliere una riserva inedita con lo stesso tema, gli stessi fatti richiesti e lo stesso valore informativo. Il repertorio usa i file vocali già installati e il sistema di ascolto offline della partita.
+
 ## v1.59 — la voce sugli highlights
 
 Solo registrazioni già presenti, nessuna nuova produzione. A gara ferma, nella fase `highlights`, l’osservatore riceve due momenti per azione dalle immagini (`emettiSegnale('highlight', …)`): il tiro, circa mezzo secondo prima del rilascio, e l’esito, quando si vede. La chiamata del tiro si sceglie solo se finisce prima dell’esito (`maxDurationMs`). I fatti sono quelli fotografati al momento dell’azione, quindi pareggio, vantaggio, rigore e tipo di gesto restano veri. Una frase non partita vale solo per la sua azione; una già iniziata può finire finché durano gli highlights. Salta la ferma. Per i tiri fuori di poco si commenta solo la conclusione, perché manca una frase registrata sull’esito. Prova `npm run highlights-voce`: catalogo e durate vere, 24 serie, esiti 96 su 96.
@@ -125,14 +129,12 @@ Un tocco con pallone ancora libero produce il suono fisico, mentre l’esito con
 
 Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia una reazione breve. La regia può anticipare la chiamata della presa rispetto alla circolazione; lo scarico o il fischio chiudono l'occasione. Le voci attingono alle registrazioni locali.
 
-## Effetti sonori: solo registrazioni (v1.66)
+## Suoni della partita
 
-- `src/audio.js` suona nove file di `public/audio/effetti` (MP3 mono, picco -3 dB, 120 KB in tutto; fonti e licenze in `LICENZA.txt`). Niente suoni costruiti: se un file manca c’è silenzio. Si caricano al tocco di Gioca, una volta sola.
-- Fischietto: corto sotto 0,3 s (riprese), normale (fallo), lungo da 0,5 s (gol, espulsione, inizio); controfallo corto più normale. Tromba (`sirena`) allo scadere dell’azione e a fine tempo. Fischi e tromba non si abbassano durante le voci.
-- Palla: `urtoAcqua`, `urtoPortiere`, `urtoLegno`, `presaPalla`, dal contatto vero; la velocità decide il volume. Tono leggermente diverso a ogni colpo, a giro fisso, senza il caso della partita.
-- Tribuna: boato sul gol, applausi per parata e fine tempo, qualche battimani con la palla in area; una reazione alla volta. Dalla v1.68 applausi anche al fischio finale, con un boato se la partita era in bilico.
-- Finale punto a punto (v1.68, `creaTifoFinale`, `TIFO_FINALE`, `ondataTribuna`): la registrazione del tifo a ondate, a ogni nuovo attacco e almeno ogni 8 s (3 s negli ultimi 10), forza da 0,35 a 0,85, in crescita di 0,7 s, al massimo due insieme; si spengono al gol. `sonda-suoni.mjs --finale=60 --mix=file.mp3` le fa ascoltare.
-- I volumi stanno in `VOLUME`. `node strumenti/sonda-suoni.mjs --mix=file.mp3` conta i suoni di una partita e ne ricostruisce la colonna sonora. Un suono nuovo entra solo se è una registrazione con licenza libera annotata.
+- Il fischietto ha tre emissioni distinte. Le riprese usano la breve, i falli ordinari la media e gol, espulsioni e avvio la lunga. Il controfallo usa due fischi. Il segnale del tavolo e il fischio arrivano direttamente al volume di partita, anche mentre parlano le voci.
+- La presa, la parata, lo schizzo radente e il montante seguono l’urto del pallone. La forza dell’urto regola il livello. Le bracciate si sentono al rientro della mano nell’acqua, entro cinque metri dalla palla, al massimo una ogni 310 millisecondi.
+- La vasca e il mare hanno due ambienti stereo distinti. La tribuna trattiene il fiato sulla ricezione al centro, applaude una parata, incita dopo un’espulsione e nei finali punto a punto ed esplode sul gol. Il boato chiude il crescendo. Gli effetti sportivi e il fondo si abbassano insieme quando entra una voce.
+- Tutti gli effetti arrivano da MP3 locali. La provenienza dei campioni e gli identificativi delle produzioni originali su fal.ai sono in [LICENZA.txt](../../public/audio/effetti/LICENZA.txt).
 
 ## Finale punto a punto (v1.68)
 

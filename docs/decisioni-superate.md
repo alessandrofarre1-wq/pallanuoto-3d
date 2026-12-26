@@ -1,3 +1,7 @@
+## v2.03 — Telecronaca composta e suoni di vasca
+
+La regia può abbinare due battute preregistrate della stessa voce a un fatto osservato. I cognomi precedentemente autonomi possono accompagnare il gesto del rispettivo giocatore. La regola audio v1.66 prevedeva soltanto registrazioni d’archivio. I campioni originali prodotti su fal.ai entrano ora nel gioco come MP3 locali con provenienza documentata.
+
 ## v2.02 — Angolo del tuffo, direzione e precisione
 
 Nella v2.01 il portiere vedeva il tiratore dalle spalle della porta, si spostava sulla linea e comandava il momento del tuffo. Ora entrambi guardano la porta da dietro il tiratore. La scelta del punto guida il tuffo al distacco, la pressione di TIRO fissa la precisione e la durata dosa la forza. [Rapporto v2.02](versioni/v202-rigore-angolo-precisione.md).

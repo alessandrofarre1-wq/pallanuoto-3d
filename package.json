@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -175,7 +175,8 @@
     "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs",
     "telecronaca-dati": "node tests/telecronaca-dati-v101.mjs",
     "telecronaca-core": "node tests/telecronaca-core-v101.mjs",
-    "telecronaca-audio": "node tests/telecronaca-audio-v101.mjs",
+    "telecronaca-composizioni-browser": "node tests/telecronaca-composizioni-audio-v203.mjs",
+    "telecronaca-audio": "node tests/telecronaca-audio-v101.mjs && node tests/telecronaca-composizioni-v203.mjs",
     "telecronaca-integrazione": "node tests/telecronaca-integrazione-v101.mjs",
     "telecronaca-catalogo": "node strumenti/prepara-telecronaca.mjs --check",
     "telecronaca-adapter": "node tests/telecronaca-adapter-v101.mjs",

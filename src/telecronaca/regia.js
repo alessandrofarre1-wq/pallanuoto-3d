@@ -9,6 +9,15 @@ export const DEFAULT_CONFIG = Object.freeze({
   queueLimit: 24, historyLimit: 256, debugLimit: 128, seed: 1,
 });
 
+// Una cesura breve fra registrazioni complete, già dotate delle proprie pause.
+export const COMPOSITION_GAP_MS = 80;
+export function compositionWindowMs(event) {
+  if (event.type === 'shot' || event.type.startsWith('shot_') || event.alternativeTypes?.includes('shot')) return 2400;
+  if (event.type === 'pass') return 3600;
+  if (['replay', 'timeout', 'match_end', 'match_end_draw'].includes(event.type)) return 6800;
+  return 4500;
+}
+
 const GOALS = new Set([
   'goal', 'equalizer', 'late_equalizer', 'lead_change', 'lead_extended',
   'deficit_reduced', 'maximum_lead', 'scoring_run', 'comeback',
@@ -77,17 +86,19 @@ export function regiaDelMomento(settings, context) {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Azioni riviste a fine tempo (v1.59): il punteggio, la palla e il periodo di adesso non le smentiscono, perché i loro fatti sono
 // fotografati. Una frase non partita vale solo per la sua azione; una già iniziata può finire finché durano gli highlights.
-function staleHighlight(event, current, now, playing) {
+function staleHighlight(event, current, now, playing, continuing) {
   if (event.context?.matchId != null && current.matchId != null && event.context.matchId !== current.matchId) return 'stale-match';
   if (current.phase !== 'highlights') return 'stale-highlight';
   if (playing) return null;
-  return now >= event.expiresAt ? 'expired' : current.highlight?.id !== event.highlight ? 'stale-highlight' : null;
+  return !continuing && now >= event.expiresAt ? 'expired' : current.highlight?.id !== event.highlight ? 'stale-highlight' : null;
 }
-export function staleReason(event, current, now, config, { playing = false, analysis = false } = {}) {
-  if (event.highlight) return staleHighlight(event, current, now, playing);
+export function staleReason(event, current, now, config, { playing = false, analysis = false, continuing = false } = {}) {
+  if (event.highlight) return staleHighlight(event, current, now, playing, continuing);
   // Il TTL limita l’avvio: una frase già iniziata può concludersi, salvo contesto
   // superato, pausa o interruzione prioritaria. Non si taglia una parola al TTL.
-  if (!playing && now >= event.expiresAt) return 'expired';
+  // Alla giunzione la chiamata è già iniziata. Si ricontrollano comunque il
+  // destinatario, il volo, l'azione rivista e tutti gli altri fatti attuali.
+  if (!playing && !continuing && now >= event.expiresAt) return 'expired';
   const before = event.context || {};
   if (before.matchId != null && current.matchId != null && before.matchId !== current.matchId) return 'stale-match';
   if (before.score && current.score && !same(before.score, current.score)) return 'stale-score';
@@ -115,6 +126,8 @@ export function staleReason(event, current, now, config, { playing = false, anal
     if (current.closedReplayChainId === event.chainId || (current.phase === 'replay'
         && Object.hasOwn(current, 'replayChainId') && current.replayChainId !== event.chainId)) return 'stale-replay';
   }
+  if (continuing && event.type === 'pass' && (current.ball?.freeThrow || current.phase !== 'live'
+      || current.state && current.state !== 'play')) return 'stale-pass';
   if (!playing && event.type === 'pass' && event.facts?.includes('pass.centerReception')) {
     const holder = current.ball?.holder, goalX = current.teams?.find(t => t.idx === holder?.team)?.goalX;
     if (current.phase !== 'live' || current.state && current.state !== 'play' || current.ball?.freeThrow
