@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.02](docs/versioni/v202-rigore-angolo-precisione.md) chi tira e chi para condividono la camera da dietro il tiratore. TIRO blocca la precisione alla pressione e dosa la forza durante la tenuta. In porta basta scegliere il punto del tuffo.
+
 Nella [v2.01](docs/versioni/v201-rigori-piscine-leggende.md) il rigore si gioca dalla parte del tiratore o del portiere. Le impostazioni della partita comprendono otto impianti italiani, tra cui la Monumentale coperta di Torino con la torre dei tuffi, la Bianchi con gli oblò e la Scandone con la testata vetrata. La partita singola offre le squadre Leggenda, con rose e stagioni proprie.
 
 Nella [v2.00](docs/versioni/v200-arti-lisci.md) braccia e gambe non scattano più (Ale: «rivedi anche i movimenti che sono già passati nel gioco»). Ultimo passo sul modello: braccia e gambe libere seguono la posa come una molla, con 0,08 e 0,05 s di ritardo, anche a gioco fermo (`grafica/arti-lisci.js`); restano esatte le braccia di chi ha la palla, fa un gesto o sta per riceverla e le gambe mosse per intero da un movimento dei video. Il disegno segue l’assetto fra in piedi e disteso come una molla (`ASSETTO_VISTA`), le pose di chi sta dritto si spengono per gradi quando parte a nuoto (`SFUMA_DISTESO`), chi frena poco continua a nuotare, il busto di chi parte a nuoto non si ferma più per un attimo (`PARTE_VIDEO.prosegue`), il gomito non cambia parte di colpo (`GOMITO_GIRO`, `MARCA_VIDEO.gomito`) e la mano che va da dietro a davanti gira attorno alla spalla, anche quando comincia un gesto (`MANO_ATTORNO`, `RACCORDO_ATTORNO`). In 4 minuti, salti al minuto per giocatore: gomiti da 212 a 65, mani da 150 a 34, ginocchia da 82 a 39, piedi da 44 a 23. Resta brusco l’inizio dei passaggi fatti nuotando. Solo disegno: partita identica (`npm run fluido`, `npm run sonda-fluido`). Unita dopo la v2.01: il gioco mostra 2.01, il numero più alto.
@@ -205,8 +207,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo; oro = momento giusto per rubare a fianco, v1.76), PALOMB. solo quando compare (in difesa al suo posto PORTIERE, v1.91: il portiere esce sulla palla in acqua in controfuga; oro = arriva primo), SPRINT a tocchi (con la palla: dribbling con un avversario davanti, sforbiciata con uno alle spalle, v1.84), CAMBIA al più
   vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s veri
   è controfallo (alza e tira). Tiro al volo (TIRO mentre la palla arriva o subito dopo PASSA, v1.72), PASSA anticipato negli ultimi 0,2 s, colonnello e
-  schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore arcade (v1.18, anche nella serie;
-  `RIGORE_ARCADE`) con il gesto (v1.80, `RIGORE_GESTO`): si tiene il dito e lo si lancia verso l'angolo; in porta si legge il braccio e si lancia il dito da quella parte.
+  schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore dai cinque metri (anche nella serie, `RIGORE_ARCADE`). Il cerchietto indica il bersaglio. Chi tira preme TIRO quando l’anello si stringe e rilascia alla forza scelta. Chi para sceglie il punto fino al distacco della palla.
 - Tastiera: frecce; Spazio/K tiro; D passa/contrasto; L palombella (in difesa uscita del portiere, v1.91); S sprint; C cambia; F comando avanzato; Q/W/E chiamate mostrate
   (Q in difesa: emergenza sulla boa); 4 e R/5 blocco; T time-out; B cambio consigliato; P/Esc pausa. Controller con la stessa logica, View = cambio consigliato; Opzioni → Prova dei tasti. Con tastiera o controller via levetta e tasti dell’azione, mai schemi e cambi (v1.70).
 ### Nuoto, corpo e gesti (`docs/regole/corpo-gesti.md`)
@@ -235,8 +236,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).
 - Portiere: posto secondo la palla e movimenti in verticale (v1.60, `PORTIERE_FELINO`), mani basse salvo quando abbocca; parte prima o dopo secondo i Riflessi e non arriva sui tiri imparabili (v1.63); contano anche posizione, stanchezza, sorpresa e muro; esce su chi è libero verso la porta (`USCITA_PORTIERE`);
   legge il tiro da posizioni visibili; salta sulla finta dietro la testa; segue la palombella fino alla mano e spiazzato va comunque verso la palla (v1.77); sulla palla vagante esce solo se
-  arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore arcade mani basse; tuffo presto
-  = ricade, tardi = non arriva, angolo intuito = due mani.
+  arriva prima dell'attaccante, se no resta per la seconda parata (`RESPINTA`). Nel rigore il portiere attende a mani basse. Alla partenza della palla si tuffa verso il cerchietto scelto dal giocatore. La presa richiede il contatto di entrambe le mani.
 ### Attacco del computer (`docs/regole/attacco.md`)
 - Circolazione con 0,4-0,7 s di palla in mano, giro sul perimetro (`GIRO_PALLA`), servizio al centroboa con linea utile anche durante la costruzione, occasioni chiare
   tirate subito, uomo libero servito per primo; tiro di fine azione negli ultimi 4,5 s; finali con urgenza e time-out.

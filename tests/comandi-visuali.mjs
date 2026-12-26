@@ -17,7 +17,7 @@ globalThis.addEventListener=()=>{};
 let pad=null;
 Object.defineProperty(navigator,'getGamepads',{value:()=>pad?[pad]:[]});
 const stub=new Map([
-  ['grafica/scena.js','export const camera=globalThis.cameraDiProva, renderer={}, spawnFoam=()=>{};'],
+  ['grafica/scena.js','export const camera=globalThis.cameraDiProva, renderer={domElement:document.getElementById("campo")}, spawnFoam=()=>{};'],
   ['grafica/modello.js','export const makePlayerMesh=()=>({g:{visible:true}}),coloraGiocatore=()=>{};'],
   ['grafica/costumi.js','export const profiloCostume=()=>({});'],
   ['hud.js','export const $=document.getElementById,apriSchemi=()=>{};'],
@@ -95,7 +95,7 @@ for(const dir of [1,-1]){
     }
     // La porta del rigore arcade usa invece le due coordinate del mirino.
     ball.holder=portatore;portatore.charging=false;
-    game.arcade={s:portatore,fase:'mira',ruolo:'tiro',mira:{y:.45,z:0}};
+    game.arcade={s:portatore,fase:'mira',ruolo:'tiro',mira:{y:.45,z:0},tempoMira:0};
     comando('frecce',1,-1);aggiornaArcade(1/60);
     assert.ok(game.arcade.mira.y>.45&&game.arcade.mira.z*dir>0);
     game.arcade=null;

@@ -33,9 +33,9 @@ const {azzeraStatistiche}=await import('../src/statistiche.js');
 const {applicaSchema,copiaSchema}=await import('../src/schemi.js');
 const {giveBall,setupPenalty}=await import('../src/regole.js');
 const {launch}=await import('../src/tiri.js');
-const {updateBall}=await import('../src/fisica.js');
+const {updateBall,tuffaPortiere}=await import('../src/fisica.js');
 const {inp,prev}=await import('../src/input.js');
-const {rigoreArcade,aggiornaArcade,seguiArcade}=await import('../src/rigore-arcade.js');
+const {rigoreArcade,seguiArcade}=await import('../src/rigore-arcade.js');
 const {update}=await import('../src/partita.js');
 const {gkTarget}=await import('../src/ia.js');
 const {profiloTraiettoria}=await import('../src/profili-traiettorie.js');
@@ -83,10 +83,11 @@ function prepara(dir,{z=0,y=.65,dist=6.5,vel=13,anticipo=null,avanza=.7,semeTiro
     dif.human=true;setupPenalty(att,p);gkx=gk.x;
     Object.assign(inp,{x:0,z:0,schermoX:0,schermoY:0,shoot:false});Object.assign(prev,inp);
     assert.ok(rigoreArcade(p));G.arcade.mira={y,z:miraZ*dir};
-    if(anticipo>=0){
-      inp.shoot=true;aggiornaArcade(dt);
-      assert.ok(gk.tuffoArcade&&G.arcade.tuffoT!==null,'il tasto TUFFO avvia il gesto');
-      primoTuffo=gk.tuffoArcade;inp.shoot=false;
+    if(anticipo>0){
+      // Sonda fisica del portiere CPU che può anticipare: la partenza in
+      // ricaduta usa il medesimo gesto, indipendentemente dai comandi umani.
+      tuffaPortiere(gk,[gk.x-dir*.35,y,miraZ*dir],{dueMani:true});
+      primoTuffo=gk.tuffoArcade;
       for(let i=0;i<Math.round(anticipo/dt);i++){
         G.time+=dt;updateBall(dt);
         maxUscitaDallaLinea=Math.max(maxUscitaDallaLinea,Math.abs(gk.x-gx));
@@ -105,7 +106,11 @@ function prepara(dir,{z=0,y=.65,dist=6.5,vel=13,anticipo=null,avanza=.7,semeTiro
   launch(p,...arrivo,volo,'shot',giri);
   if(portiereFuori)gk.z=4;
   Object.assign(B,{distTiro:dist,tipoTiro:'perimetro',crossZ:z*dir,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:0,gkVz0:deriva,gkFuoriPosto:0,sorpresa:0,lob:false,rimbalzo:!!rimbalzo});
-  if(anticipo!==null)seguiArcade();
+  if(anticipo===0){
+    assert.equal(G.arcade.tuffoT,null,'scegliere il punto non anticipa la spinta');
+    seguiArcade();primoTuffo=gk.tuffoArcade;
+    assert.equal(G.arcade.tuffoT,G.arcade.lancioT,'la spinta segue il distacco');
+  }
   return {att,gk,primoTuffo,ricaduta,xGK:gkx,zRilascio:gk.z,maxUscitaDallaLinea};
 }
 function tiro(dir,opts){
@@ -113,7 +118,7 @@ function tiro(dir,opts){
   let campioniRicaduta=0,spintaSecondaria=0;
   let tuffo=null, maniNelContatto=0,esito='in volo', rimbalzo=null,salito=false,tempo=0;
   for(let i=0;i<120;i++){
-    if(opts.anticipo<0&&opts.anticipo!=null&&!s.primoTuffo&&i*dt>=-opts.anticipo){inp.shoot=true;seguiArcade();s.primoTuffo=gk.tuffoArcade;inp.shoot=false;}
+    if(opts.anticipo<0&&opts.anticipo!=null&&!s.primoTuffo&&i*dt>=-opts.anticipo){tuffaPortiere(gk,[gk.x-dir*.35,opts.y,(opts.miraZ??opts.z)*dir],{dueMani:true});s.primoTuffo=gk.tuffoArcade;}
     if(opts.rimbalzo&&!opts.portiereFuori){ update(dt); } else { G.time+=dt;updateBall(dt); }
     tempo=(i+1)*dt;
     if(!rimbalzo&&B.skipped){rimbalzo={t:(i+1)*dt,punto:[B.x,B.y,B.z]};}
@@ -153,10 +158,10 @@ console.log(`Portiere CPU: ${dati.length} tiri, ${contatti.length} contatti. Al 
 
 const speciali=[];
 for(const dir of [-1,1]){
- for(const z of [-1.04,0,1.04])for(const y of [.18,.74])speciali.push(tiro(dir,{z,y,anticipo:.12,dist:5,vel:17.5}));
+ for(const z of [-1.04,0,1.04])for(const y of [.18,.74])speciali.push(tiro(dir,{z,y,anticipo:0,dist:5,vel:17.5}));
  for(const anticipo of [-.65,-.18])speciali.push(tiro(dir,{dist:5,vel:17.5,z:1.04,y:.74,anticipo}));
- for(const anticipo of [.12,.88])speciali.push(tiro(dir,{dist:5,vel:17.5,z:1.04,miraZ:-1.04,y:.74,anticipo}));
- for(let n=911;n<927;n++)speciali.push(tiro(dir,{dist:5,vel:17.5,z:0,y:.74,anticipo:.12,semeTiro:Math.imul(n,0x9e3779b1)>>>0}));
+ for(const anticipo of [0,.88])speciali.push(tiro(dir,{dist:5,vel:17.5,z:1.04,miraZ:-1.04,y:.74,anticipo}));
+ for(let n=911;n<927;n++)speciali.push(tiro(dir,{dist:5,vel:17.5,z:0,y:.74,anticipo:0,semeTiro:Math.imul(n,0x9e3779b1)>>>0}));
  speciali.push(tiro(dir,{z:.82,y:.34}));
  for(const condizione of [{},{stamina:.2},{deriva:2.1},{fintato:true}])speciali.push(tiro(dir,{z:0,y:.48,semeTiro:Math.imul(913,0x9e3779b1)>>>0,...condizione}));
  for(const y of [.86,1.02,1.9])speciali.push(tiro(dir,{z:0,y}));
@@ -183,9 +188,9 @@ if(!prima){
         assert.equal(q.dueMani,false);
         assert.deepEqual(q.maniFisiche,[mano],'la mano anatomica giusta incontra la palla');
       }
-      const manuale=prove.find(q=>settore(q,z,y)&&q.anticipo===.12&&q.condizione.miraZ===undefined);
+      const manuale=prove.find(q=>settore(q,z,y)&&q.anticipo===0&&q.condizione.miraZ===undefined);
       assert.equal(Math.abs(manuale.inizioGK),Math.abs(goalX(teams[0])),'il centro del portiere parte sulla linea nel vero rigore');
-      assert.deepEqual(manuale.maniFisiche,[mano],'il comando TUFFO può raggiungere ognuno dei quattro angoli');
+      assert.deepEqual(manuale.maniFisiche,[mano],'il portiere può raggiungere ognuno dei quattro angoli');
       assert.equal(manuale.dueMani,false);
     }
     const centrali=dati.filter(q=>q.dir===dir&&q.bersaglio[0]===0);
@@ -194,7 +199,7 @@ if(!prima){
     for(const q of [...centrali,...prove].filter(q=>q.esito==='presa')){
       assert.equal(q.doppiaRegistrata,q.dueMani&&q.maniNelContatto===2,'la presa registrata corrisponde al contatto dei due palmi nello stesso istante');
     }
-    const centraliArcade=prove.filter(q=>settore(q,0,.74)&&q.anticipo===.12);
+    const centraliArcade=prove.filter(q=>settore(q,0,.74)&&q.anticipo===0);
     assert.ok(centraliArcade.some(q=>q.dueMani&&q.maniNelContatto===2));
     assert.ok(centraliArcade.some(q=>q.esito==='presa'&&q.doppiaRegistrata),'una presa a due mani è effettivamente ottenibile sul rigore');
     assert.ok(centraliArcade.some(q=>!q.dueMani&&q.maniNelContatto===1));
@@ -240,5 +245,5 @@ if(!prima){
     assert.ok(larga.rimbalzo&&larga.salito&&larga.parte===null);
     assert.notEqual(larga.scelta,'uscitaBassa','il gesto anticipato è riservato a palloni arrivabili');
   }
-  console.log(`Verificati ${speciali.length} casi appaiati: tuffo manuale, lettura del centro, mani sopra il capo, uscita e rimbalzo in entrambe le direzioni.`);
+  console.log(`Verificati ${speciali.length} casi appaiati: angolo del tuffo, lettura del centro, mani sopra il capo, uscita e rimbalzo in entrambe le direzioni.`);
 }

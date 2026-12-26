@@ -260,6 +260,42 @@ const miraTiro = new THREE.SpriteMaterial({depthTest:false,transparent:true,map:
 export const mirino = new THREE.Sprite(miraTiro);
 mirino.name='mira-sulla-porta';
 mirino.scale.set(0.8,0.8,1); mirino.renderOrder=6; mirino.visible=false; scene.add(mirino);
+// Il bersaglio del rigore resta leggibile anche contro i pali e sull’acqua.
+// La tacca di direzione mantiene la dimensione sullo schermo; il secondo anello
+// appartiene solo al tiratore e segue la precisione fino alla pressione di TIRO.
+function simboloRigore(pieno,bordo){
+  const map=canvasTex(64,64,ctx=>{
+    ctx.beginPath(); ctx.arc(32,32,24,0,Math.PI*2);
+    ctx.strokeStyle='#0a1c29'; ctx.lineWidth=bordo; ctx.stroke();
+    if(pieno){ ctx.fillStyle='#fff'; ctx.fill(); }
+    else { ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.stroke(); }
+  });
+  return new THREE.SpriteMaterial({map,transparent:true,sizeAttenuation:false,
+    depthTest:false,depthWrite:false,toneMapped:false,fog:false});
+}
+const puntoRigore=simboloRigore(true,10), cerchioRigore=simboloRigore(false,16);
+const precisioneRigore=new THREE.Sprite(simboloRigore(false,12));
+precisioneRigore.name='anello-precisione-rigore';
+precisioneRigore.layers.set(1); precisioneRigore.renderOrder=7; precisioneRigore.visible=false;
+mirino.add(precisioneRigore);
+export function aggiornaMirinoRigore(A){
+  if(!A){
+    if(mirino.material!==miraTiro){ mirino.material=miraTiro; mirino.layers.set(0); }
+    precisioneRigore.visible=false;
+    return;
+  }
+  const para=A.ruolo==='parata', diametro=para?18:8;
+  mirino.visible=true;
+  mirino.layers.set(1); mirino.material=para?cerchioRigore:puntoRigore;
+  mirino.position.set(A.gx,A.mira.y,A.mira.z);
+  mirino.scale.setScalar(2*diametro/(renderer.domElement.clientHeight*camera.projectionMatrix.elements[5]));
+  precisioneRigore.visible=!para;
+  if(!para){
+    const anello=14+26*(1-A.precisione);
+    precisioneRigore.scale.setScalar(anello/diametro);
+    precisioneRigore.material.color.setHex(A.carica?0xffdb82:0xffffff);
+  }
+}
 export const passMark = new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));
 passMark.rotation.x=Math.PI/2; scene.add(passMark);
 export function setDpr(v){ dpr=v; }
