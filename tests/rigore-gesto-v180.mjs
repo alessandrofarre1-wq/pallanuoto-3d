@@ -149,29 +149,42 @@ try{
     return !A.rilascio&&!A.s.charging&&!A.s.act&&window.__pallanuoto.game.arcade===A;
   });
   assert.ok(annullato,'touchcancel ripristina la battuta');
-  // La sfera deve essere realmente toccabile e la bocca di porta visibile anche
-  // su tablet e quando si ruota il telefono, senza inviare eventi fuori dallo schermo.
-  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
-    await page.setViewportSize(viewport);
-    await page.waitForFunction(()=>Math.abs(window.__pallanuoto.camera.aspect-innerWidth/innerHeight)<.001,null,{polling:50});
-    const visibili=await page.evaluate(()=>{
-      const H=window.__pallanuoto,A=window.__rigore(0);window.__passi(25);
-      const b=H.ball3d.position,porta=12.5*A.s.team.dir;
-      const punti=[window.__schermo(b.x,b.y,b.z),window.__schermo(porta,.9,1.5),window.__schermo(porta,.9,-1.5)];
-      return punti.every(([x,y])=>Math.abs(x)<.94&&Math.abs(y)<.88);
-    });
-    assert.ok(visibili,'pallone e pali sullo schermo '+JSON.stringify(viewport));
-  }
+  // Un tablet in orizzontale deve lasciare margine a palla e pali.
+  // Il gioco sospende deliberatamente i passi quando il telefono viene
+  // ruotato in verticale; al ritorno deve esserci ancora lo stesso rigore.
+  await page.setViewportSize({width:1280,height:800});
+  await page.waitForFunction(()=>Math.abs(window.__pallanuoto.camera.aspect-innerWidth/innerHeight)<.001,null,{polling:50});
+  const visibili=await page.evaluate(()=>{
+    const H=window.__pallanuoto,A=window.__rigore(0);window.__passi(25);
+    window.__primaRotazione={A,tempo:H.game.penT};
+    const b=H.ball3d.position,porta=12.5*A.s.team.dir;
+    const punti=[window.__schermo(b.x,b.y,b.z),window.__schermo(porta,.9,1.5),window.__schermo(porta,.9,-1.5)];
+    return punti.every(([x,y])=>Math.abs(x)<.94&&Math.abs(y)<.88);
+  });
+  assert.ok(visibili,'pallone e pali sul tablet');
+  await page.setViewportSize({width:390,height:844});
+  const sospeso=await page.evaluate(()=>{
+    window.__passi(60);const H=window.__pallanuoto;
+    return H.game.arcade===window.__primaRotazione.A&&H.game.penT===window.__primaRotazione.tempo;
+  });
   await page.setViewportSize({width:844,height:390});
+  const ripreso=await page.evaluate(()=>{
+    window.__passi(12);const H=window.__pallanuoto;
+    return H.game.arcade===window.__primaRotazione.A&&H.game.penT>window.__primaRotazione.tempo;
+  });
+  assert.ok(sospeso&&ripreso,'girando il telefono si conserva il rigore');
   // Senza un indizio laterale entrambi i lati estratti dal piano CPU devono
   // raggiungere il tuffo vero: un valore -1 non è un flag booleano.
   const intuito=await page.evaluate(()=>[-1,1].map(lato=>{
     const A=window.__rigore(0);A.portiere.centro=false;A.portiere.latoCaso=lato;
-    window.__dito('touchstart',420,250);window.__passi(58);
-    const z=A.tuffoPunto?.z;window.__dito('touchend',420,250);window.__passi(1);
-    return Math.sign(z);
+    A.portiere.anticipo=.20;window.__passi(20);
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'}));
+    for(let i=0;i<95&&A.tuffoT==null;i++)window.__passi(1);
+    const z=A.tuffoPunto?.z;
+    window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'}));window.__passi(1);
+    return [A.indizio?.lato,Math.sign(z)];
   }));
-  assert.deepEqual(intuito,[-1,1],'il portiere può partire da entrambi i lati senza indizio laterale');
+  assert.deepEqual(intuito,[[0,-1],[0,1]],'il portiere può partire da entrambi i lati senza indizio laterale');
   // ---- D. il braccio dice dove tira ----
   const braccio=await page.evaluate(()=>{ const H=window.__pallanuoto,out=[];
     const gioca=(dir,mano,rif,z,y,prima,spento)=>{ window.__seme(77);const A=window.__rigore(1,dir),P=A.tiratore,s=A.s,gk=A.gk,vecchi=gk.s,m0=s.mano;gk.s={...gk.s,rif};s.mano=mano;P.bersaglio={z:z*s.team.dir,y};P.attesa=.5;P.durata=.95;if(spento)Object.defineProperty(A,'vista',{get:()=>({lato:0,alto:0,k:0}),configurable:true});
