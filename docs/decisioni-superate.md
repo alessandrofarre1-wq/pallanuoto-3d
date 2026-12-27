@@ -6,6 +6,7 @@ Fino alla v2.18 nel tiro teso il braccio seguiva dall’inizio alla fine la regi
 - La prima stesura girava la spalla fino a 47° oltre il limite della guida delle giunture. Non si è allargata la guida (per il tiro della pallanuoto non si è trovato un numero): la frusta ora non gira la spalla più che nella posa caricata della registrazione. Quella posa, in alcuni tiri, è già oltre il limite (fino a 137° contro 100): la guida la segna come prima, e più spesso, perché la mano parte piano e resta lì più a lungo (22% delle pose del tiro, prima 12%).
 - La prima stesura apriva la mano troppo presto e il palmo allo stacco non era più quello della registrazione (22° di scarto). Ora le dita cominciano un attimo prima, il polso solo dallo stacco.
 - Nel controtempo la mano continuava a muoversi di un niente durante la pausa: ora la posa della pausa è ripetuta identica.
+- La prova `palla-video` chiedeva che nessuna mano si spostasse di 18 cm in un fotogramma, tiro compreso. Con la mano più veloce proprio allo stacco quella che tira ne fa 19 (nella prova: 8, 13, 18, 19 e poi 12, 8, 6: è la frusta, non uno scatto). Per la mano che tira, durante il tiro, la prova ora chiede meno di 24 cm e una variazione sotto gli 8 cm fra un fotogramma e l’altro, così un salto vero si vede ancora; per l’altra mano, i piedi, la testa e gli altri gesti resta 18.
 
 ## v2.18 — Da dietro il marcatore girava sempre a nuoto
 

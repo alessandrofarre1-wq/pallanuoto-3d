@@ -60,7 +60,7 @@ try{
     // avversario: davanti, dalla parte della palla, dall'altra, dietro; oppure nessuno. gesto: passaggio o tiro al fotogramma 100
     const caso=(nome,mano,dove,gesto)=>{ H.replay.interrompiReplay();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time});H.fight.active=false;A.contro=N.contro=null;
       for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,sta:1,ricevutoPassaggio:null});
-      const X=gx-d*6.5,lato=mano==='S'?-1:1,z={davanti:[1.19,0],palla:[0,1.19],libera:[0,-1.19],dietro:[-1.19,0]}[dove],E={nome,posa:0,polsoLato:0,polso:[99,-99],ginocchio:[180,0],sotto:-9,salto:0,palla:9,mano:0,testa:0,pieno:0};let prima=null;c.mano=mano;
+      const X=gx-d*6.5,lato=mano==='S'?-1:1,z={davanti:[1.19,0],palla:[0,1.19],libera:[0,-1.19],dietro:[-1.19,0]}[dove],E={nome,posa:0,polsoLato:0,polso:[99,-99],ginocchio:[180,0],sotto:-9,salto:0,frusta:0,strappo:0,passo:null,palla:9,mano:0,testa:0,pieno:0};let prima=null;c.mano=mano;
       const via=(f=0)=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==m&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}
         const va=dove==='avanza'?[f>=40&&f<100?.55:0,0]:dove==='di lato'?[0,f>=40?.55:0]:[0,0];Object.assign(c,{x:X-d*1.2*(dove==='avanza')+d*va[0]*Math.max(0,f-40)/60,z:0,vx:va[0]*d,vz:va[1]});Object.assign(e,gesto==='passa'?{x:X+d*3,z:4.4,vx:0,vz:0}:{x:X+d*1.5,z:5,vx:0,vz:0});Object.assign(m,z?{x:X+d*z[0],z:d*z[1]*lato,vx:0,vz:0}:{x:X+d*9,z:8,vx:0,vz:0});c.decideT=e.decideT=m.decideT=9;};
       Object.assign(c,{fx:d,fz:0});via();H.regole.giveBall(c);A.human=true;St.setCtrl(c);
@@ -68,8 +68,11 @@ try{
         if(f===100&&/^passa/.test(gesto))Tiri.startAct(c,'pass',.12,()=>Tiri.doPass(c,e),[e.x,e.z]);if(f===100&&gesto==='tira')Tiri.startAct(c,'shot',.2,()=>Tiri.doShoot(c,.9,false,1),[gx,1]);
         window.__passo();H.replay.interrompiReplay();G.updateWorldMatrix(true,true);
         if(f<20)continue;
-        // continuità: mani e piedi rispetto al corpo, in un fotogramma fino al rilascio (il giocatore che si gira è del gioco)
-        const b=pos(O.bacino),dal={},gira=G.getWorldQuaternion(new q()).invert();for(const o of ['manoD','manoS','piedeD','piedeS','testa']){dal[o]=pos(O[o]).sub(b).applyQuaternion(gira);const L=prima&&f<=122?dal[o].distanceTo(prima[o]):0;if(L>E.salto){E.salto=L;E.quando=`${o} ${f}`;}}prima=dal;
+        // continuità: mani e piedi rispetto al corpo, in un fotogramma fino al rilascio (il giocatore che si gira è del gioco). Nel tiro la mano
+        // che tira ha la sua misura: dalla v2.19 allo stacco ha la velocità massima (STACCO_TIRO), quindi conta che acceleri senza strappi
+        const b=pos(O.bacino),dal={},gira=G.getWorldQuaternion(new q()).invert();for(const o of ['manoD','manoS','piedeD','piedeS','testa']){dal[o]=pos(O[o]).sub(b).applyQuaternion(gira);const L=prima&&f<=122?dal[o].distanceTo(prima[o]):0;
+          if(gesto==='tira'&&o==='mano'+mano&&c.act?.kind==='shot'){E.frusta=Math.max(E.frusta,L);if(E.passo!=null)E.strappo=Math.max(E.strappo,Math.abs(L-E.passo));E.passo=L;}
+          else if(L>E.salto){E.salto=L;E.quando=`${o} ${f}`;}}prima=dal;
         if(/^passa/.test(gesto)&&f>=100)catena(E,f,mano);
         E.avanti=Math.max(E.avanti??0,s.avanti);if(f>=125)E.fermo=s.avanti;if(s.peso<1||s.gambe<1||f<60||gesto&&f>=100||dove==='avanza'&&f>=100)continue;E.pieno++;
         const S=mano==='S',giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert(),k=z?1:0,va=dove==='avanza';
@@ -103,6 +106,7 @@ try{
     if(/avanza/.test(o.nome))assert.ok(o.avanti===1&&(o.catena||o.fermo===0),o.nome+': il movimento del video arriva tutto e finisce quando si ferma');else assert.equal(o.avanti,0,o.nome+': chi non va avanti non lo fa');
     if(!/avanza|di lato$/.test(o.nome))assert.ok(o.palla>(/palla$/.test(o.nome)?-.05:.35),o.nome+': la palla sta dalla parte opposta all’avversario');
     assert.ok(o.salto<.18,o.nome+': niente scatti');
+    assert.ok(o.frusta<.24&&o.strappo<.08,`${o.nome}: la mano che tira accelera senza strappi (${t(o.frusta*100)} cm per fotogramma, variazione ${t(o.strappo*100)} cm)`);
     if(/passa|tira/.test(o.nome))assert.ok(o.lasciata,o.nome+': la palla parte');
     if(o.catena){ const k=o.catena,basso=/acqua/.test(o.nome),ordine=k.prende.filter((x,i)=>i||x);
       console.log(`  la catena: chi passa ${k.passa.map(x=>x||'nuota').join(' → ')}, chi riceve ${ordine.map(x=>x||'nuota').join(' → ')}; corpo di chi passa a ${t(k.posa,1)}° dal video in ${k.pieni} fotogrammi, palla a ${t(k.presa*100)} cm dal palmo alla presa, salto ${t(k.salto*100)} cm (${k.quando})`);
