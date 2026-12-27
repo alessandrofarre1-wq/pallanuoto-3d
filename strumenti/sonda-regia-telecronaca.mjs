@@ -49,6 +49,7 @@ page.on('request', request => { if (new URL(request.url()).origin !== new URL(se
 try {
   await page.addInitScript(({ seedValue, impronte, lunghezze, senzaGpu, senzaDisegno }) => {
     if (senzaGpu) {
+      localStorage.setItem('pallanuoto-qualita', 'fluida');
       // Il primo fotogramma può compilare migliaia di shader nel renderer
       // software. Disattiva subito lo stesso disegno che la sonda esclude in gara.
       Object.defineProperty(window, '__pallanuoto', {
@@ -248,7 +249,7 @@ try {
   });
   const summary = { label, squadre, partenza: fromCold ? 'durante il caricamento' : 'archivio completo', capturedWallSeconds: (output.endedAt - initial.traceStartedAt) / 1000,
     realTime: true, realAudioContext: true, nativeRafPreserved: true, drawingDisabled: withoutDrawing,
-    gpuDisabled: withoutGpu, source: 'existing dist, no build by this probe',
+    gpuDisabled: withoutGpu, qualitaGrafica: withoutGpu ? 'fluida' : 'automatica', source: 'existing dist, no build by this probe',
     gameSeconds: output.final.gameTime, score: output.final.score, spoken: clips.length,
     voices: Object.fromEntries(['play_by_play', 'analyst'].map(voice => [voice, clips.filter(c => c.speaker === voice).length])),
     completed: clips.filter(c => c.completed).length, cut: clips.filter(c => c.cut).length,
