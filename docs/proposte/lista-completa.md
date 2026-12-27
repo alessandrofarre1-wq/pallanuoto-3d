@@ -160,6 +160,7 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Esultanza del portiere dopo una parata | proposta aperta (punto 14) | poi |
 | Striscioni senza nomi di luoghi (Ale, 9/12: «Quella piscina non è un luogo»; non «RECCO») | «MILANO» → «FAIR PLAY» | **fatto v1.14** |
 | Opzione del replay: completo, breve, spento | proposta aperta | poi, con D |
+| Finte dai video ancora da copiare dopo la v2.10: la finta mentre si scivola (in verticale e in orizzontale) e un disegno apposta per «finta e passa al centro»; difetti delle finte di sempre misurati e non toccati (braccio del computer che scatta a fine finta, corpo che affonda all’inizio con TIRO tenuto, corpo del computer che sale di 22 cm a ogni finta) | `finte-video`, [v2.10](../versioni/v210-finte-video.md) | da fare |
 | Due difetti di disegno rari usciti nelle prove della v2.07: palla raccolta sotto la testa che sale davanti alla faccia; palla pescata da chi si sta alzando dal nuoto che gli sfiora la testa | misurati in `raccoglie-video`, descritti in `decisioni-superate.md` | da fare |
 
 ## Cosa serve da Ale

@@ -135,6 +135,17 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Gomito mai più piegato della posa v2.05 (`grafica/arti-lisci.js`, `ARTI_LISCI.gomito` 130°, `apre`): braccio e avambraccio seguono la posa ognuno con la sua molla; quando
   la piega del gomito cambia verso l’avambraccio rimasto indietro passava per una piega più stretta (152° nel cambio di lato con le anche). La molla non piega
   più di quanto chiede la posa, o di 130° se la posa chiede meno, e un gomito troppo piegato si riapre senza scatti.
+- Varianti delle finte dai video v2.10 (Ale, 26/12: «prendile da questi video: ce ne sono di diversi tipi quindi si può creare la giusta variabilità»;
+  `grafica/finta-varianti-vista.js`, `VARIANTI_FINTA`, `PER_STILE`, `npm run finte-video`). Dentro gli stili larga, bomba, mezza, raffica e mista la finta si
+  disegna in quattro modi in più, letti sul pallanuotista in primo piano del video delle finte varie: di lato (il braccio si apre di fianco a circa 40° sopra
+  l’acqua e torna passando sopra la testa), larga e bassa (braccio teso di fianco fin quasi all’acqua, spalla che scende), corta (gomito piegato, palla giù
+  davanti alla spalla), con l’addome (la palla scende, il corpo affonda con le ginocchia raccolte, gambata a rana, corpo su e braccio in verticale). Ogni atleta
+  le alterna al disegno di sempre partendo da un punto deciso dal suo id, senza caso; la stessa variante non capita due volte di fila. Le due di lato non si usano
+  quando la finta del gioco va attraverso il corpo. Di polso, di spalla, solo polso e dietro la testa restano come sono. Ogni variante parte dalla carica dello
+  stile e ci torna entro l’80% del recupero; palla sempre nella presa, mano mai sotto 0,07 sull’acqua, gomito sotto la linea spalla-mano, braccio libero che rema
+  in avanti sull’acqua, ginocchia e piedi sotto. Nella gambata a rana i piedi restano sotto le ginocchia o più dentro. La ricaduta del corpo del computer dopo il
+  culmine si distende sul ritorno (prima tutta in un fotogramma) e a fine finta il braccio torna in carica alla velocità del gesto. Solo disegno: tempi, effetto,
+  `p.ballW` e caso non cambiano.
 - Finte con un motivo v2.07 (Ale, dal video del 26/12: «a volte i giocatori fintano a metà campo senza motivo»; `finta-motivo.js`, `FINTA_MOTIVO` in
   `taratura.js`). La finta è la minaccia di un tiro: il computer la comincia solo entro 8 m dalla porta (`lontano`), con il corpo verso la porta entro 69°
   (`giro`), senza avversari di movimento entro 1,5 m e non sotto contrasto (`spazio`), e se c’è qualcuno da spostare: un difensore davanti a distanza da

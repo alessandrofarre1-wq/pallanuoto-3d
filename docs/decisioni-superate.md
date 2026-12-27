@@ -1,3 +1,7 @@
+## v2.10 — Finte tutte uguali dentro lo stesso stile
+
+Ogni stile di finta aveva un solo disegno: due atleti con lo stesso stile fintavano allo stesso modo (v0.85, v1.29). Dalla v2.10 gli stili larga, bomba, mezza, raffica e mista alternano al disegno di sempre due o tre varianti prese dai video di Ale (di lato, larga e bassa, corta, con l’addome). Solo nelle varianti: il braccio disegnato può girare a 6-7,5 rad/s (le finte di sempre 3,3-3,9); la ricaduta del corpo del computer al culmine, prima tutta in un fotogramma (8,4-9,7 cm), si distende sul ritorno (2,9-3,6 cm); a fine finta il braccio torna in carica alla velocità del gesto invece di saltarci (0,33 → 0,07 m in un fotogramma). Tempi ed effetto delle finte non cambiano.
+
 ## v2.09 — Il passaggio dal menu alla contesa
 
 In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.

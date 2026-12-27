@@ -221,16 +221,21 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
   // Nel breve intervallo fra due finte il computer ha già concluso l'atto
   // fisico, ma mostra ancora la presa carica nella posa disegnata.
   const polsoInAttesa=T.miraFintaX!=null&&memoria.gesto?.kind==='fake';
-  const limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa);
-  const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging);
+  // v2.10: finita una variante presa dai video (T.fintaVelocita), nell'attesa il braccio raggiunge la posa di carica con la stessa velocità del gesto,
+  // invece di saltarci nel primo fotogramma (nelle finte di sempre resta com'era)
+  const dopoVariante=T.fintaVelocita>0&&memoria.gesto?.kind==='fake'&&!p.act&&!p.charging;
+  const limita=s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa||dopoVariante);
+  const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging)&&!dopoVariante;
   const finta=memoria.gesto;
   // Nei richiami veloci il braccio deve tornare in carica mentre il palmo si
   // rigira sotto la palla. Limitiamo l'ampiezza angolare al secondo per entrambi.
   const ritorno=finta?.kind==='fake'&&finta.done&&!p.charging&&!T.fintaPolsoTeso;
   const durata=ritorno?Math.max(.15,(finta.recupero??.36)-(finta.ferma||0)):0;
-  const velocitaBraccio=ritorno?Math.max(FINTA_BRACCIO,Math.min(3.9,
-    (1.05+.33*(finta.largo??.5))/durata)):FINTA_BRACCIO;
-  const velocitaPolso=Math.min(9.4,FINTA_POLSO*velocitaBraccio/FINTA_BRACCIO);
+  // v2.10: una variante presa dai video fa più strada negli stessi tempi (T.fintaVelocita, finta-varianti-vista.js)
+  // (spalla e gomito; il polso tiene il suo passo di sempre)
+  const velocitaSolita=ritorno?Math.max(FINTA_BRACCIO,Math.min(3.9,(1.05+.33*(finta.largo??.5))/durata)):FINTA_BRACCIO;
+  const velocitaBraccio=Math.max(T.fintaVelocita||0,velocitaSolita);
+  const velocitaPolso=Math.min(9.4,FINTA_POLSO*velocitaSolita/FINTA_BRACCIO);
   if(!guida||!limita)s.manoAvanti=null;
   R.g.getWorldQuaternion(qg);
   const braccio=lato==='S'?s.braccioS:s.braccioD;
