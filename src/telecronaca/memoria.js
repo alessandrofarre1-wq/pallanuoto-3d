@@ -72,20 +72,30 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
   // L'indice conta l'MP3 effettivamente ascoltato, incluse due frasi
   // editoriali diverse che puntano allo stesso testo della stessa voce.
   const heardKey = (speaker, texts) => JSON.stringify([speaker, ...texts]);
-  function timesHeard(speaker, texts) {
-    if (!heardCounts) {
-      heardCounts = new Map();
-      const count = key => heardCounts.set(key, (heardCounts.get(key) ?? 0) + 1);
-      for (const call of history) {
-        const heard = call.parts ?? [call];
-        for (const part of heard) count(heardKey(call.speaker, [part.text]));
-        if (heard.length > 1) count(heardKey(call.speaker, heard.map(part => part.text)));
-      }
+  const parole = testo => testo.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function indicizzaAscolti() {
+    if (heardCounts) return;
+    heardCounts = { parti: new Map(), chiamate: new Map() };
+    const conta = (indice, chiave) => indice.set(chiave, (indice.get(chiave) ?? 0) + 1);
+    for (const call of history) {
+      const parti = call.parts ?? [call], testi = parti.map(p => p.text);
+      for (const testo of testi) conta(heardCounts.parti, heardKey(call.speaker, [testo]));
+      if (testi.length > 1) conta(heardCounts.parti, heardKey(call.speaker, testi));
+      conta(heardCounts.chiamate, heardKey(call.speaker, testi.map(parole)));
     }
-    return heardCounts.get(heardKey(speaker, texts)) ?? 0;
+  }
+  function timesHeard(speaker, texts) {
+    indicizzaAscolti();
+    return heardCounts.parti.get(heardKey(speaker, texts)) ?? 0;
+  }
+  // Il cognome pronunciato da solo e quello dentro una frase sono chiamate
+  // distinte. Cambiare l'intonazione non cambia le parole già ascoltate.
+  function chiamateAscoltate(speaker, testi) {
+    indicizzaAscolti();
+    return heardCounts.chiamate.get(heardKey(speaker, testi.map(parole))) ?? 0;
   }
 
-  function canUse(phrase, now, config = {}) {
+  function canUse(phrase, now, config = {}, inComposition = false) {
     if (!phrase || !Number.isFinite(now)) return { ok: false, reason: 'invalid-cooldown-query' };
     const phraseWait = Number.isFinite(phrase.cooldownMs) ? Math.max(0, phrase.cooldownMs)
       : Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
@@ -106,7 +116,10 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
         const primaDelGol = phrase.delivery === 'gol' && part.kind === 'player_name' && part.delivery !== 'gol';
         const pericoloDopoAppoggio = phrase.delivery === 'pericolo' && previous.eventType === 'pass' && part.kind === 'player_name'
           && (!part.delivery || part.delivery === 'ricezione');
-        const attesaNome = config.nameCooldownMs ?? 12000;
+        const intervallo = config.nameCooldownMs ?? 12000;
+        const altroRicevitore = inComposition && pass && previous.eventType === 'pass'
+          && part.subjectId && phrase.subject?.id && part.subjectId !== phrase.subject.id;
+        const attesaNome = altroRicevitore ? Math.min(intervallo, config.passCooldownMs ?? 6500) : intervallo;
         if (!primaDelGol && phrase.kind === 'player_name' && part.kind === 'player_name'
             && (config.naturalEditorial || part.subjectId === phrase.subject?.id)
             && sincePart < (pericoloDopoAppoggio ? Math.min(2700, attesaNome) : attesaNome)) return { ok: false, reason: 'name-cooldown' };
@@ -131,5 +144,5 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     history = []; heardCounts = null;
   }
 
-  return Object.freeze({ record, recordPart, canUse, timesHeard, getHistory: () => Object.freeze(history.slice()), getStats, reset, random });
+  return Object.freeze({ record, recordPart, canUse, timesHeard, chiamateAscoltate, getHistory: () => Object.freeze(history.slice()), getStats, reset, random });
 }

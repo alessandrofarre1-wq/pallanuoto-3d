@@ -82,7 +82,7 @@ export function eligiblePhrase(phrase, event, memory, now, config, history, inCo
       return { ok: false, reason: 'editorial-repeat-fact' };
     }
   }
-  const eligible = memory.canUse(phrase, now, config);
+  const eligible = memory.canUse(phrase, now, config, inComposition);
   return eligible.ok ? result : eligible;
 }
 
@@ -111,6 +111,17 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     const names = candidates.filter(c => c.phrase.kind === 'player_name');
     const general = candidates.filter(c => c.phrase.kind !== 'player_name');
     const share = config.naturalEditorial && event.type === 'pass' ? config.passNameShare ?? config.nameShare ?? 0.4 : config.nameShare ?? 0.4;
+    if (config.rotatePassCalls && event.type === 'pass' && share > 0 && share < 1 && names.length && general.length) {
+      // Quando sono veri sia il nome sia un appoggio ordinario, alterna anche
+      // ciò che l'ascoltatore ha già sentito da solo. Un nome appena usato
+      // in una frase non equivale a una seconda chiamata del solo cognome.
+      const sviluppi = general.filter(c => isMeaningfulPassPhrase(c.phrase));
+      if (!sviluppi.length) {
+        const meno = gruppo => Math.min(...gruppo.map(c => memory.chiamateAscoltate(c.phrase.speaker, [c.text])));
+        const nomi = meno(names), azioni = meno(general);
+        if (nomi !== azioni) return nomi < azioni ? names : general;
+      }
+    }
     return names.length && general.length ? memory.random() < share ? names : general : candidates;
   }
   // v1.68: nell'ultimo minuto in bilico vengono prima le registrazioni nate per il finale stretto («Niente pareggio su questo tiro
@@ -150,6 +161,10 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
       const minimo = Math.min(...coerenti.map(usi));
       pool = coerenti.filter(c => usi(c) === minimo);
+      const autonome = c => memory.chiamateAscoltate(c.phrase.speaker, [c.text]);
+      const menoDaSole = Math.min(...pool.map(autonome));
+      pool = pool.filter(c => autonome(c) === menoDaSole);
+      if (semantic) pool = preferFreshTopics(pool, history, now, config);
     }
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(preferTightFinish(pool));
     const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));

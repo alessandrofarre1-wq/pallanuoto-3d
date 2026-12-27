@@ -1,6 +1,6 @@
 ## v2.12 — Dal riscaldamento alla partenza
 
-Nella v2.09 il riscaldamento in acqua durava dodici secondi su tre piani. Ora dura sei secondi su due piani. Il saluto prosegue dopo il contatto e il capitano può incitare i compagni dalla circonferenza. I cartelli di contesto sono leggibili anche con le voci spente.
+Nella v2.09 il riscaldamento in acqua durava dodici secondi su tre piani. Ora dura sei secondi su due piani. Il saluto prosegue dopo il contatto e il capitano può incitare i compagni dalla circonferenza. I cartelli di contesto sono leggibili anche con le voci spente. Prima la rotazione dei passaggi pesava gli usi delle singole registrazioni. La diretta tiene ora conto anche delle parole della chiamata che il giocatore ha effettivamente ascoltato.
 
 ## v2.11 — Palla protetta solo da fermi; tre difetti noti del disegno
 

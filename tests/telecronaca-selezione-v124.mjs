@@ -4,6 +4,7 @@ import { FAMIGLIE, FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { isMeaningfulPassPhrase, topicForPhrase } from '../src/telecronaca/argomenti.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
+import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { selectPhrase } from '../src/telecronaca/selettore.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url))).phrases;
@@ -275,5 +276,57 @@ check('tra due letture vere del passaggio usa la meno sentita, mantenendo il ser
   assert.equal(seconda, prima === giro ? fuori : giro);
   const interno = { ...e, facts: [...e.facts, ...centro.requiredFacts] };
   assert.equal(choose(pool, interno, memory, 145000, configDiretta).phrase, centro);
+});
+check('il ricevitore sentito da solo non copre una frase ascoltata soltanto in coppia', () => {
+  const ordinary = { ...curated.find(p => p.id === 'w7v104_pass_play_by_play_002'), cooldownMs: 0 };
+  const ricevitore = name('uno');
+  const evento = { type: 'pass', facts: passFacts, subjectIds: { receiver: 'uno' } };
+  for (const seed of [1, 17, 41, 73]) {
+    const m = createMemory({ seed });
+    const prima = { phraseId: ordinary.id, speaker: ordinary.speaker, text: ordinary.text };
+    const seconda = { phraseId: ricevitore.id, speaker: ricevitore.speaker, text: ricevitore.text,
+      kind: ricevitore.kind, subjectId: ricevitore.subject.id };
+    const coppia = { id: 'frase-e-nome', eventType: 'pass', parts: [prima, seconda] };
+    m.record(coppia, 0);
+    // Fino all'attacco effettivo del secondo pezzo si è udita solo la prima.
+    assert.equal(m.chiamateAscoltate(ordinary.speaker, [ordinary.text]), 1);
+    m.recordPart(coppia, 1, 350);
+    assert.equal(m.chiamateAscoltate(ordinary.speaker, [ordinary.text]), 0);
+    assert.equal(m.chiamateAscoltate(ordinary.speaker, [ordinary.text, ricevitore.text]), 1);
+    remember(m, ricevitore, 15000);
+    assert.equal(m.chiamateAscoltate(ricevitore.speaker, ['MANHERCZ!']), 1);
+    assert.equal(choose([ricevitore, name('due'), ordinary], evento, m, 150000, { config: REGIA }).phrase.id, ordinary.id);
+    // In composizione il secondo nome può seguire prima solo se è un altro
+    // ricevitore. Rimangono tanto la cadenza dei passaggi quanto quella del singolo nome.
+    const frequenza = { ...REGIA, ...FREQUENZE.normale, familyCooldownMs: 0 };
+    assert.equal(m.canUse(name('due'), 19500, frequenza, true).ok, true);
+    assert.equal(m.canUse(name('due'), 19500, frequenza).ok, false);
+    assert.equal(m.canUse(ricevitore, 19500, frequenza, true).ok, false);
+    m.reset(seed); assert.equal(m.chiamateAscoltate(ordinary.speaker, [ordinary.text, ricevitore.text]), 0);
+  }
+});
+check('dopo due chiamate isolate la diretta collega il nome del ricevitore al gesto verificato', () => {
+  const frase = { ...curated.find(p => p.id === 'w7v123_v123_azione_pass_ricezione_01'), cooldownMs: 0 };
+  const singola = { ...frase, id: 'singola', text: 'Fa girare la palla.', editorialValue: 99 };
+  const ricevitore = name('uno');
+  for (const seed of [1, 17, 41, 73]) {
+    const lette = [];
+    let ora = 0, fine;
+    const engine = createCommentaryEngine({ phrases: [singola, frase, ricevitore], clock: () => ora,
+      config: { ...REGIA, seed, autoPump: false, passNameShare: 0, analystRatio: 0 },
+      output: { supportsCompositions: true, canPlay: () => true, durationMs: () => 600,
+        play(c, cb) { lette.push((c.parts || [c]).map(p => p.text)); fine = cb; return {stop() {}}; } } });
+    engine.setContext({ matchId: 'rotazione', phase: 'live', state: 'play', period: 1, score: [0, 0] });
+    for (const [i, id] of ['altro', 'altro', 'uno'].entries()) {
+      ora = 130000 * i;
+      engine.push({ type: 'pass', id: 'ricezione-' + i, subjectIds: { receiver: id }, facts: frase.requiredFacts });
+      engine.pump();
+      assert.equal(lette.length, i + 1);
+      if (lette[i].length === 2) fine.onPart(1);
+      fine.onEnd({ reason: 'ended' });
+    }
+    assert.deepEqual(lette, [[singola.text], [frase.text], [ricevitore.text, frase.text]]);
+    engine.dispose();
+  }
 });
 console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);
