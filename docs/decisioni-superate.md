@@ -1,3 +1,11 @@
+## v2.22 — Il braccio del difensore saliva tardi e ricadeva subito; il portiere aspettava la palla alla quota dell’attesa
+
+Ale, sulle azioni di partite vere: «puoi vedere oltre all'attaccante e al tiro: 1) come si comporta il portiere 2) come si comporta il difensore».
+
+- **Difensore.** La posa dice «alto a murare quando l’avversario tira, a metà quando lo marca», ma in partita, fra le condizioni della posa (1,7 m, non girato) e lo smusso delle braccia, quando la palla partiva la mano era sopra i 35 cm in 2 tiri su 12, e appena partita la palla il braccio ricadeva (27 cm nei dieci fotogrammi dopo). Dalla v2.22 la guardia alta dello strato visivo (`GUARDIA_ALTA`) lo alza svelto e lo tiene su finché la palla è passata. La posa non è stata toccata.
+- **Provato e scartato**: il braccio alto anche quando l’avversario tiene soltanto la palla in posizione di tiro, e, con il tiro libero fuori dai 6 metri, già prima del gesto (ma chi ha fatto fallo deve allontanarsi senza alzare il braccio). Il computer tiene la palla 0,4-0,7 s per passaggio: il braccio andava su e giù 21 volte al minuto, più di metà sotto i 0,4 s. Resta a metà altezza, come prima, finché l’avversario non carica, tira o finta.
+- **Portiere.** «Aspetta a mani basse» (v1.60) resta, ma la quota non è più quella dell’attesa fino alla partenza della palla: mentre l’avversario carica sale di 14 cm. Una prima stesura toglieva la quota in più appena cominciava la parata: la testa scendeva di 5 cm e risaliva; ora se ne va in 0,3 s.
+
 ## v2.21 — L’alza e tira era il tiro normale, e la palla partiva dal punto di tutti i tiri
 
 Fino alla v2.20 l’alza e tira (v1.13) usava il gesto del tiro teso con una carica corta. Ale: «Fai un'altra versione del tiro emulando completamente il movimento […] La potremmo utilizzare come alza e tiro, quindi non come tiro normale». Dalla v2.21 ha il suo gesto (`docs/regole/corpo-gesti.md`).

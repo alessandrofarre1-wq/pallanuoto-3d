@@ -131,3 +131,20 @@ Chi marca un avversario che scivola all’indietro con la palla protetta lo segu
 ## Chi scivola di fianco (v2.13)
 
 Chi marca un giocatore che scivola di fianco per il tiro al volo guardava la palla: resta dov’era per 1,3 − 0,45 × Difesa secondi (`SCIVOLO_FIANCO.reagisce`, circa 0,9 s per i difensori delle nazionali più forti; per lo stacco del centroboa 0,4 − 0,25 × Difesa), poi lo insegue. Non vale per il giocatore comandato da chi gioca. Nel video chi marca collabora: il tempo non si può misurare, è scelto perché il tiro al volo ci sia. Quando e come si scivola: [attacco](attacco.md).
+
+## Guardia alta davanti a chi tira (v2.22)
+
+Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).
+
+È solo disegno (`GUARDIA_ALTA` e `guardiaAlta` in `grafica/pose.js`): la probabilità di murare resta quella di `fisica.js`, e la partita è identica.
+
+- **Quando**: il difensore è entro 1,7 m (`vicino`) da chi ha la palla, dalla parte della porta (`fianco`: può stare anche un po’ di lato), e l’avversario carica, tira o finta, è dritto (`dritto`), guarda la porta (`verso`), è entro 8 m dalla porta (`entro`; 9,5 con il tiro libero, `libero`) e ha la palla in mano e non sull’acqua (`acqua`). Vale per tutto il tempo in cui chi gioca tiene TIRO e per le finte del computer nella carica.
+- **Quando no**: su chi tiene soltanto la palla (provato: il braccio andava su e giù a ogni passaggio, 21 volte al minuto contro 1,2); sul portiere; da espulsi o uscendo; nella lotta con un attaccante (lì le braccia sono del duello); mentre chi ha la palla la raccoglie dall’acqua; da distesi a nuoto; mentre chi ha fatto fallo si allontana in dorso (regole 2026: si allontana senza alzare il braccio).
+- **Quale braccio**: quello che sceglie il muro (`braccioMuro` in `muro.js`), dalla parte del palo coperto. Se il difensore si gira e il braccio cambia, il nuovo sale da capo.
+- **Tempi**: sale in 0,3 s (`sale`), resta alto 0,3 s dopo l’ultimo momento valido se la palla è in volo verso la porta (`dopo`), scende in 0,4 s (`scende`). A braccio già alto tutti i limiti sono più larghi di `tiene`, così non va su e giù quando la situazione è al limite.
+- **Corpo**: con il braccio in guardia il busto sta dritto e la mano è aperta (come nel muro); la mano va 74 cm sopra la spalla (`mano`).
+- Lo stato `guardiaVista` del giocatore si azzera a ogni gara (`RICORDI` in `azzera-gara.js`).
+
+Numeri dopo: mano sopra i 35 cm allo stacco in 4 su 12 tiri, in media a 27 cm; negli altri il difensore arriva a nuoto e si sta ancora alzando, è nella lotta con un altro attaccante, o il tiro è di polso da sotto. Nella scena di prova, con il difensore già al suo posto: 63 cm allo stacco del tiro, 60 nell’alza e tira. Prova `npm run guardia-alta`, sonda `strumenti/sonda-difesa-tiro.mjs`.
+
+Non ancora nel gioco: dopo lo stacco il difensore va con la mano verso la palla; il secondo difensore arriva con il braccio già alto.

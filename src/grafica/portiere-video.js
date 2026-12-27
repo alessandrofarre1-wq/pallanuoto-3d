@@ -39,6 +39,10 @@ export const PORTIERE_VIDEO=Object.freeze({
   raccordo:{ alta:0.18, attesa:0.34, scivolata:0.26, ancora:0.24, tuffo:0.2 },
   bacino:-0.16, bacinoAttesa:-0.22, ginocchio:-0.10, piede:-0.12, slancio:0.4, indietro:0.28, braccio:0.9, polso:0.52, mani:0.3, tocco:0.08, anticipo:0.3,
   battuto:{ largo:0.6, davanti:0.4 },      // la palla che gli passa a fianco: quanto di lato, e quanto davanti al petto la può prendere
+  // v2.22 (Ale, sulle azioni di partite vere: «puoi vedere […] come si comporta il portiere»): mentre l'avversario carica il tiro il portiere sale insieme al
+  // suo braccio, con le braccia larghe e basse come nell'attesa, e da lì parte. Prima restava alla quota dell'attesa finché la palla non era partita (testa a
+  // 10 cm sull'acqua, poi 44 nella parata). su: metri in più; sale e scende: secondi
+  prepara:{ su:0.14, sale:0.25, scende:0.3 },
   spalle:0.9, volta:6, vede:0.6, raccoglie:0.2, volge:0.15, mezzo:0.1, avanti:0.3, testa:{ ferma:0.75, segue:4, palla:1.15, scivolata:0.55, tuffo:0.8, gira:9 },
 });
 const {N,CLIP,SPECCHIO,campiona}=leggiClip(dati);
@@ -294,7 +298,7 @@ const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'av
 
 // J: le giunture disegnate (Jv), aggiornate dal modello. impegnato: ha la palla, passa o cambia; braccia: le alza su una finta (le
 // disegna il gioco, le gambe restano quelle del video).
-export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,tiene=false}={}){
+export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,tiene=false,prepara=false}={}){
   const C=R.corpo,s=C?.portiereVideo;p.giroVista=0;if(!s||!p.isGK)return false;
   const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){azzera(s);s.chi=chi;s.scheda=p.scheda;}
   const V=PORTIERE_VIDEO,libero=!impegnato&&!p.excluded&&!p.uscendo&&(T.oriz||0)<.25&&Math.abs(p.x-ownGoalX(p.team))<V.attesa.vicino;
@@ -339,7 +343,12 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
   O.testa.getWorldPosition(a);R.g.worldToLocal(a);
   if(!s.postoPronto||calma<.02){s.testaPosto.copy(a);s.postoPronto=true;}else s.testaPosto.lerp(a,1-Math.exp(-dt*V.testa.segue));
   if(calma>.02){a.sub(s.testaPosto).multiplyScalar(-calma/C.scala);pv.x-=a.z;pv.y+=a.y;pv.z+=a.x;}
-  const limite=V.bacinoAttesa+Math.max((V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso,RILANCIO_PORTIERE.quota*(T.rilancio||0));      // v2.17: chi rilancia subito dopo la presa sale già mentre la posa del video se ne va
+  // v2.22: sale con il braccio di chi tira (prepara). Partita la palla la quota in più se ne va piano mentre comincia la parata: tolta di colpo, la testa
+  // scendeva di 5 cm e poi risaliva
+  s.prepara=verso(s.prepara||0,prepara&&libero?1:0,dt/(prepara?V.prepara.sale:V.prepara.scende));
+  const sale=V.prepara.su*ease(s.prepara)*alto;
+  pv.y+=sale/VIS/C.scala;
+  const limite=V.bacinoAttesa+Math.max((V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso,RILANCIO_PORTIERE.quota*(T.rilancio||0))+sale;      // v2.17: chi rilancia subito dopo la presa sale già mentre la posa del video se ne va
   O.bacino.getWorldPosition(a);if(a.y>limite){a.y=limite;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   // mani della parata sul volume che ferma la palla; finita la parata il braccio torna da dove si trova
   const t=T.parataSagoma&&p.tentativoPortiere?.attiva&&p.tentativoPortiere===T.parataSagoma?T.parataSagoma:null,cambia=!!t&&!t.dueMani&&s.sceltaMano===t&&s.mano===-t.latoMano,attiva=t?(cambia?s.mano:t.latoMano)||1:s.versoTuffo||1,aperta=t&&(t.fine===undefined||game.time-t.fine<V.tocco);
