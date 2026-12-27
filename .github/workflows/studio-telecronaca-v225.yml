@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 jobs:
-  partita:
+  controlli:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -97,6 +97,84 @@ jobs:
         run: |
           npm run build
           npm run telecronaca-integrazione -- --no-build
+  partita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32fd825bcae2255dd6b912d0966ce69bad0c585d
+          persist-credentials: false
+          path: gioco
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            produzione/v223
+            lavorazione/v223
+            lavorazione/v225
+          persist-credentials: false
+          path: studio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gioco/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-1839-incisioni-italiane
+          run-id: 52163667122
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-esiti-del-tiratore-ultimi
+          run-id: 52172819238
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-portieri-in-diretta
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-riletture
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-punteggi-di-gara
+          run-id: 52171287885
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-912-squadre-v225
+          run-id: 52171087413
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-esiti-del-tiratore
+          run-id: 52172197254
+          github-token: ${{ github.token }}
+          path: incisioni
+      - name: Prepara il banco di prova
+        working-directory: gioco
+        run: |
+          npm ci --no-audit --no-fund
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy
+          npx playwright install chromium
+      - name: Associa i file alle azioni e conta i testi autonomi fuori replay
+        working-directory: gioco
+        run: bash ../studio/lavorazione/v225/operazioni/prepara.sh ../studio ../incisioni
+      - name: Costruisci la versione del gioco da registrare
+        working-directory: gioco
+        run: npm run build
       - name: Acquisisci due partite CPU in Chromium
         working-directory: gioco
         run: |
@@ -137,7 +215,7 @@ jobs:
             ${{ runner.temp }}/partite/
           if-no-files-found: ignore
   consegna:
-    needs: partita
+    needs: [controlli, partita]
     runs-on: ubuntu-latest
     permissions:
       contents: write
