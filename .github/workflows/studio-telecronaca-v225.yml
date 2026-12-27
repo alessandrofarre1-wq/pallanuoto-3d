@@ -141,7 +141,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -158,3 +158,7 @@ jobs:
           commit_verificato="$(git rev-parse FETCH_HEAD)"
           test "$(git rev-parse "$commit_verificato^")" = 32fd825bcae2255dd6b912d0966ce69bad0c585d
           git push origin "$commit_verificato:refs/heads/codex/telecronaca-10000-in-partita"
+      - name: Avvia i controlli ordinari del repository sul ramo verificato
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref codex/telecronaca-10000-in-partita
