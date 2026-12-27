@@ -19,7 +19,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Attacco: stacco sul dorso, palla di lato | gesti disegnati (v1.84) | dal video |
 | Difesa: distesi davanti a chi ha la palla | chi difende dritto (v1.94) | distesi, con il braccio alto |
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
-| Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
+| Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto, con le anche e con il salto | duello al centro (v1.98), con le anche (v1.99), con il salto (v2.18) | con la girata (video letto, è il prossimo) |
 | Attacco: nuota, riceve da dietro e gira per proteggere la palla | giro con la palla (v2.03), presa alta (v1.96), parte a nuoto (v1.97) | |
 | Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | scivolamento all’indietro (v2.11, solo il computer), palla protetta ferma (v1.90) | |
 
@@ -35,6 +35,15 @@ Chi difende si mette davanti al centroboa, dal lato della palla, mentre gli este
 interna dietro sull’avversario e il braccio esterno steso fuori dall’acqua verso il passaggio. Quando la palla cambia lato raccoglie le gambe, passa davanti al
 petto del centroboa e le distende dall’altra parte: circa due secondi, poi si ferma lì. Serve contro i centroboa grandi e forti, per non restare presi dietro.
 Il centroboa resta seduto a gambe larghe, una mano sul marcatore e l’altra aperta sull’acqua, e gira il busto verso di lui.
+
+## Cambio di lato con il salto (27/12)
+Ale: «serve quando il difensore in pressing finisce dietro all'attaccante e quindi prova ad anticiparlo con quel movimento». Invece di appoggiarsi al centroboa per
+passare con le anche, chi difende fa una gambata a rana esplosiva e salta svelto dall’altra parte; finito il salto rimette anche e gambe nella posizione di difesa,
+sulla linea del passaggio. Meglio con tutte e due le mani fuori dall’acqua, così è pulito. Letto fotogramma per fotogramma da una ripresa a pelo d’acqua (metà sopra
+e metà sotto): disteso sul fianco con la testa sul centroboa, raccoglie i talloni e si alza sul busto (spalle 27 cm fuori), gambata, si lancia disteso a pancia sotto
+con le braccia avanti, scivola, raccoglie le ginocchia girandosi e ributta le gambe dall’altra parte. Circa 2,4 secondi nel video, 1,8 nel gioco (v2.18).
+La girata, sotto, è letta e ancora da fare: lì il marcatore porta il braccio di sopra all’indietro sull’acqua come a dorso, rotola passando per la schiena e solo poi
+gira le gambe dal lato nuovo.
 
 ## Cambio di lato con la girata (25/12)
 Si usa quando il centroboa trattiene. Dalla posizione sulla linea del passaggio chi difende si gira su se stesso lontano dalla presa, con un braccio che passa

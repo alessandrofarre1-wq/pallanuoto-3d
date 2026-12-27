@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.17.0",
+  "version": "2.18.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,6 +24,7 @@
     "finte-mano-foglio": "node strumenti/finte-mano-foglio.mjs",
     "sonda-finte": "node strumenti/sonda-finte.mjs",
     "sonda-fluido": "node strumenti/sonda-fluido.mjs",
+    "sonda-giunture": "node strumenti/sonda-giunture.mjs",
     "finte-forme": "node strumenti/finte-forme-foglio.mjs",
     "finte-stili": "node strumenti/finte-stili-foglio.mjs",
     "rose": "node tests/rose-v086.mjs",
@@ -217,6 +218,7 @@
     "palla-video": "node tests/palla-video-v190.mjs",
     "alza-video": "node tests/alza-video-v193.mjs",
     "duello-video": "node tests/duello-video-v198.mjs",
+    "giunture": "node tests/giunture-v218.mjs",
     "marcatore-boa": "node tests/marcatore-boa-v206.mjs",
     "fluido": "node tests/fluido-v199.mjs",
     "parte-video": "node tests/parte-video-v197.mjs",
