@@ -87,6 +87,24 @@ giaDestro.record({id:'s0',eventType:'shot',phraseId:destro.id,text:destro.text,s
 assert.equal(scegliTiro(eventoTiro,[destro,semplice],giaDestro),semplice);
 assert.equal(scegliTiro(eventoTiro,[destro],giaDestro),destro);
 
+// Anche come prima parte di una frase composta la spiegazione della
+// regola si conta una volta. E il possesso in più appartiene alla stessa
+// azione anche quando i segnali di passaggio, tiro e gol hanno ID diversi.
+const falloSei={...battutaTiro,id:'sei',event:'ordinary_foul',text:'Fallo fuori dai sei. Può tirare direttamente.',requiredFacts:['foul.outsideSix']};
+const falloSemplice={...falloSei,id:'fischio',text:'Può battere, c’è fallo.',requiredFacts:['foul.ordinaryConfirmed'],editorialValue:7};
+const fischio={type:'ordinary_foul',facts:['foul.ordinaryConfirmed','foul.outsideSix']};
+const dopoFallo=createMemory();
+assert.equal(scegliTiro(fischio,[falloSei,falloSemplice],dopoFallo),falloSei);
+dopoFallo.record({id:'f',eventType:'ordinary_foul',phraseId:'sei',text:falloSei.text,speaker:'play_by_play',
+  parts:[{phraseId:'sei',text:falloSei.text,speaker:'play_by_play'}]},1000);
+assert.equal(scegliTiro(fischio,[falloSei,falloSemplice],dopoFallo),falloSemplice);
+const uomoInPiu={...semplice,id:'superiorita',text:'Tiro in superiorità!',requiredFacts:['shot.attackingNumericalAdvantage']};
+const inPiu={...eventoTiro,facts:[...eventoTiro.facts,'shot.attackingNumericalAdvantage']};
+const dopoEspulsione=createMemory();
+dopoEspulsione.record({id:'e',eventType:'exclusion',phraseId:'sei-cinque',text:'Sono in sei contro cinque!',speaker:'play_by_play'},176000);
+assert.equal(scegliTiro(inPiu,[semplice,uomoInPiu],dopoEspulsione),semplice);
+assert.equal(eligiblePhrase(uomoInPiu,inPiu,dopoEspulsione,180000,{rotateDecisiveCalls:true},dopoEspulsione.getHistory(),true).ok,false);
+
 const leggi = nome => JSON.parse(readFileSync(new URL('../src/telecronaca/dati/'+nome+'.json',import.meta.url)));
 const originali = [leggi('raccordi218'),leggi('diretta-estesa218'),leggi('azioni-decisive')];
 const possibili = dettagliDiEsito(originali.flatMap(v=>v.phrases));
