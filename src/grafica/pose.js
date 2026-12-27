@@ -24,7 +24,7 @@ import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccorda
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
-import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA } from './tiro-plask-vista.js';
+import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA, eAlzaTira, tenutaAlzaTira, spazioAlza, ALZA_TIRA_VISTA } from './tiro-plask-vista.js';
 import { RILANCIO_PORTIERE, rilancioPortiere, braccioRilancio, liberoRilancio } from './rilancio-portiere.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
@@ -573,11 +573,22 @@ export const ALZATA_TIRO={ su:0.12, da:5, rampa:2 };
 // tiro di chi gioca. Chi è marcato, stanco, vicino alla porta o tira di polso resta basso come prima. Solo disegno.
 export const TIRO_COSTUME=Object.freeze({ su:0.17, da:4.5, rampa:1.5, spazio:[1.0,1.7], fiato:[0.3,0.55], potenza:[0.55,0.85] });
 const rampa=(v,[a,b])=>ease(clamp((v-a)/(b-a),0,1));
+// quanto è lontano l'avversario che sta davanti a chi tira, lungo il tiro (m; 9 se non c'è): nell'alza e tira decide quanto si allunga il braccio
+// libero e quanto ci si lascia cadere in avanti dopo lo stacco
+function avversarioDavanti(p){
+  let avanti=9; for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente&&!q.isGK){ const dx=q.x-p.x, dz=q.z-p.z, lungo=dx*p.fx+dz*p.fz; if(lungo>0&&Math.abs(dx*p.fz-dz*p.fx)<0.8) avanti=Math.min(avanti,lungo); }
+  return avanti;
+}
 // quota di TIRO_COSTUME per questo tiro: si decide alla partenza del gesto e non cambia fino alla fine
 export function quotaCostume(p,a){
   if(a.costume!==undefined) return a.costume;
   if(p.isGK||a.caricaRigore!=null) return a.costume=0;      // il rigore ha il suo gesto (rigore-vista.js)
   const C=TIRO_COSTUME, porta=Math.hypot(12.5*p.team.dir-p.x,p.z); let vicino=9;
+  // v2.23: nell'alza e tira si sale fino al costume anche con il difensore addosso (è lui che ha appena fatto fallo)
+  if(eAlzaTira(p,a)){
+    a.alzaAvanti=avversarioDavanti(p);
+    return a.costume=rampa(p.stamina??1,C.fiato);      // conta solo il fiato: è un gesto solo, anche lasciando TIRO presto
+  }
   for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente) vicino=Math.min(vicino,Math.hypot(q.x-p.x,q.z-p.z));
   return a.costume=rampa(porta,[C.da,C.da+C.rampa])*rampa(vicino,C.spazio)*rampa(p.stamina??1,C.fiato)*(a.potenza?rampa(a.potenza,C.potenza):1);
 }
@@ -842,7 +853,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.rilancio=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
+  if(!p.charging&&!p.act){ p.alzaTenuta=0; p.alzaSchizzo=false; }      // v2.23: la salita dell'alza e tira tenuto vale solo per il gesto che segue subito
+  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.pendeAlza=0;T.alzaSpazio=null;T.rilancio=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
   portaDavanti(p,V,T,gestoVista,hold,e,dt);
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
   const chiusura=arrivoPresa>=0?1-ease(clamp(arrivoPresa/.24,0,1)):0;
@@ -1208,11 +1220,25 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     const giaAlto=a.primaIntenzione==='sopraSpalla'&&a.t<.22?1-ease(a.t/.22):0;
     const k=Math.max(giaAlto,lontano*carica*(1-0.7*chiude)),su=ALZATA_TIRO.su*k+.10*giaAlto;
     if(su>0) for(const j of JK) V[j][1]+=su;
-    const c=giaAlto?0:quotaCostume(p,a)*tempoCostume(a);
+    // v2.23: nell'alza e tira tenuto da chi gioca il corpo è già salito mentre teneva TIRO (sotto): il gesto riparte da quella quota e non da zero
+    const alza=eAlzaTira(p,a);
+    if(alza&&a.alzaDa===undefined){ a.alzaDa=p.alzaTenuta||0; if(p.alzaSchizzo) a.costumeSchizzo=true; }
+    const c=giaAlto?0:quotaCostume(p,a)*(alza&&a.alzaDa>0?Math.max(tempoCostume(a),a.alzaDa*(1-ease(clamp((a.t-a.wind-a.frusta)/0.30,0,1)))):tempoCostume(a));
     if(c>0){ for(const j of JK) V[j][1]+=TIRO_COSTUME.su*c; T.costume=c;
       // la spinta delle gambe si vede: un ventaglio d’acqua dietro il corpo, una volta sola a metà salita
       if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
     T.alzataTiro=Math.max(k,T.saleVolo);      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
+  }
+  // v2.23 ALZA E TIRA TENUTO: chi gioca tiene TIRO con il tiro libero (niente finte: è già il gesto). Mentre tiene, il corpo sale fino al costume
+  // come nel gesto del computer; se lascia subito sale nella frusta. Solo disegno.
+  if(!a&&tenutaAlzaTira(p,T)){
+    const lvl=p.alzaTenuta=ease(clamp((p.chargeT||0)/ALZA_TIRA_VISTA.carica,0,1)), c=rampa(p.stamina??1,TIRO_COSTUME.fiato)*lvl;
+    // la stessa salita del tiro da fuori (ALZATA_TIRO), che nel gesto arriva con la carica: qui la carica è il tasto tenuto
+    const su=ALZATA_TIRO.su*lvl*(p.team?clamp((Math.hypot(12.5*p.team.dir-p.x,p.z)-ALZATA_TIRO.da)/ALZATA_TIRO.rampa,0,1):1);
+    if(su>0) for(const j of JK) V[j][1]+=su;
+    if(c>0){ for(const j of JK) V[j][1]+=TIRO_COSTUME.su*c; T.costume=c; T.alzataTiro=Math.max(T.alzataTiro||0,lvl);
+      T.alzaSpazio=spazioAlza({alzaAvanti:avversarioDavanti(p)});      // il braccio libero si allunga già mentre tiene, quanto farà nel gesto: al rilascio non scatta
+      if(c>0.45&&!p.alzaSchizzo){ p.alzaSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(c,0.3,1),-p.fx,-p.fz); } }
   }
   let off=finta?gestoFinta.mano:tt>=0&&a
     ? frustaVista(gestoVista.off,caricata,rilascio,ACCOMPAGNA[kind]||th.F,tt,fr)

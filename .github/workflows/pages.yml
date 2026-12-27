@@ -199,6 +199,7 @@ jobs:
       - run: npm run rotazione-tiro
       - run: npm run tiro-avanti
       - run: npm run stacco
+      - run: npm run alza-tira
       - run: npm run tiro-costume
       - run: npm run naturalezza
       - run: npm run finte-carica

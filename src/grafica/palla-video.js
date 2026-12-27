@@ -32,7 +32,7 @@ export const PALLA_VIDEO=Object.freeze({ entra:0.3, esce:0.165, gesto:0.85, cari
 const {CLIP,campiona,indice}=leggiClip(dati);
 export const CLIP_PALLA=Object.freeze(Object.fromEntries(dati.clips.map(c=>[c.nome,c.frames])));
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x);},verso=(v,meta,passo)=>v+clamp(meta-v,-passo,passo);
-const qa=new THREE.Quaternion(),qg=new THREE.Quaternion(),qp=new THREE.Quaternion(),qt=new THREE.Quaternion(),qf=new THREE.Quaternion(),qd=new THREE.Quaternion(),qb=new THREE.Quaternion(),qr=new THREE.Quaternion(),spostamento=new THREE.Vector3(),BRACCIO=/^(upperarm|lowerarm|hand)_/;
+const qPende=new THREE.Quaternion(),avantiPende=new THREE.Vector3(),qa=new THREE.Quaternion(),qg=new THREE.Quaternion(),qp=new THREE.Quaternion(),qt=new THREE.Quaternion(),qf=new THREE.Quaternion(),qd=new THREE.Quaternion(),qb=new THREE.Quaternion(),qr=new THREE.Quaternion(),spostamento=new THREE.Vector3(),BRACCIO=/^(upperarm|lowerarm|hand)_/;
 const a=new THREE.Vector3(),b=new THREE.Vector3(),SU=new THREE.Vector3(0,1,0),TESTA=indice('head'),COLLO=indice('neck_01');
 const giroMarca=v=>{const M=MARCA_VIDEO,[da,a]=M.dietro;return clamp(v,-M.gira,M.gira)*(1-ease((Math.abs(v)-da)/(a-da)));};
 const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'avamS',hR:'manoD',hL:'manoS',kR:'gambaD',kL:'gambaS',fR:'piedeD',fL:'piedeS'};
@@ -308,6 +308,9 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // direzioni lontane quasi mezzo giro la più corta cambia da un fotogramma all'altro
   R.g.updateWorldMatrix(true,true);
   for(const nodo of s.nodi)nodo.osso.getWorldQuaternion(s.gioco[nodo.index]);
+  // v2.23: nell'alza e tira tutto il corpo è inclinato di fianco attorno alla linea del tiro (tiro-plask-vista.js). Le gambe del video qui si scrivono
+  // rispetto alla vasca: senza questo restavano dritte sotto un bacino inclinato di 40° e l'anca si apriva fino a 50° oltre la guida delle giunture
+  const pende=T.pendeAlza||0;if(pende)qPende.setFromAxisAngle(avantiPende.set(p.fx||1,0,p.fz||0).normalize(),pende);
   for(const nodo of s.nodi){
     if(nodo.index===TESTA||nodo.index===COLLO)continue;
     const braccio=BRACCIO.test(nodo.nome),peg=nodo.gamba?pesoGambe:nodo.nome==='pelvis'?pesoAnche:braccio?peso*ease(s.mani[nodo.nome.endsWith('_r')?0:1])*(nodo.nome.endsWith(libera)?1-s.rema:1):peso;
@@ -315,7 +318,8 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
       const av=s.nodi.find(x=>x.index===nodo.avam);qa.copy(s.pose[nodo.avam]).multiply(av.riposo).invert().multiply(qf.copy(s.pose[nodo.index]).multiply(nodo.riposo));
       nodo.osso.quaternion.copy(aMeta(s.strada[nodo.index],nodo.osso.quaternion,qa,peg)).normalize();continue;
     }
-    qa.copy(s.pose[nodo.index]).multiply(nodo.riposo).premultiply(braccio&&nodo.nome.endsWith(buona)?qr:qg);nodo.osso.parent.getWorldQuaternion(qp).invert();
+    qa.copy(s.pose[nodo.index]).multiply(nodo.riposo).premultiply(braccio&&nodo.nome.endsWith(buona)?qr:qg);if(pende&&nodo.gamba)qa.premultiply(qPende);
+    nodo.osso.parent.getWorldQuaternion(qp).invert();
     nodo.osso.quaternion.copy(qp).multiply(aMeta(s.strada[nodo.index],s.gioco[nodo.index],qa,peg)).normalize();
   }
   // la testa resta dritta e guarda dove guardava: la porta con un avversario vicino, la palla che arriva, il compagno a cui passa

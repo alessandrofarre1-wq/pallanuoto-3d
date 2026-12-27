@@ -10,7 +10,7 @@ import { faseSmarcamento } from './smarcamento.js';
 import { staccoDi, staccoServibile, vaRovesciato } from './gesti-acqua.js';
 import { scivoloDi, scivoloServibile } from './scivolo-fianco.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
-import { FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
+import { ALZA_TIRA, FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
@@ -105,7 +105,9 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const suRigore=kind==='shot'&&game.penalty===p;
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
-  p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0}; p.charging=false; p.chargeT=0;
+  p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0,
+    // v2.23: tiro diretto di chi ha il tiro libero = alza e tira, con il suo gesto e il suo punto di stacco (puntoStacco)
+    alzaTira:!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione')}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
   // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
@@ -142,6 +144,8 @@ export function avviaTiroAlVolo(p,potenza,aimZ=null,miraTiroZ=null){
 }
 // tiri del centroboa spalle alla porta
 export const diSchiena = kind => kind==='beduina'||kind==='sciarpa'||kind==='rovesciata';
+// gesto che sta lasciando la palla: l'interferenza fischiata in quell'istante toglie p.act, ma la palla parte lo stesso da quel gesto
+let rilascio=null;
 export function updateActs(dt){
   for(const t of teams){
     const gk=t.players[0];
@@ -151,7 +155,7 @@ export function updateActs(dt){
   for(const p of allPlayers){
     const a=p.act; if(!a) continue;
     a.t+=dt*(a.passo||1);
-    if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play'){controllaInterferenza(p);a.fn();} }
+    if(!a.done && a.t>=a.wind+a.frusta){ a.done=true; if(ball.holder===p && game.state==='play'){controllaInterferenza(p);rilascio={p,a};try{a.fn();}finally{rilascio=null;}} }
     // v1.11 (FINTA_CARICA, ia.js): nella finta dentro la carica il tiro parte da solo a metà del ritorno del braccio, senza una nuova
     // decisione; se nel frattempo il tiro non è più possibile (pressione, possesso perso) il computer torna a decidere
     const poi=a.poi;
@@ -169,6 +173,15 @@ export function updateRecuperi(dt){
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }
+// DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira (v2.23) dal punto in cui la mano disegnata la lascia:
+// fuori dalla parte del braccio e più in basso, perché tutto il corpo è inclinato da quella parte (ALZA_TIRA.stacco in taratura.js).
+export function puntoStacco(p){
+  const W=p.ballW,a=p.act||(rilascio?.p===p?rilascio.a:null);
+  if(!W||!a?.alzaTira||a.kind==='pass')return W||null;
+  const S=ALZA_TIRA.stacco,f=clamp(((p.stamina??1)-S.fiato[0])/(S.fiato[1]-S.fiato[0]),0,1);
+  const l=Math.hypot(p.fx,p.fz)||1,fx=p.fx/l,fz=p.fz/l,fuori=(p.mano==='S'?-1:1)*S.fuori;
+  return [W[0]+fx*S.avanti-fz*fuori,S.su[0]+S.su[1]*f,W[2]+fz*S.avanti+fx*fuori];
+}
 export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   ball.tiroReplay=null; ball.raccordoPresa=null;
   ball.varianteTiro=null; ball.sottoBraccioConfermato=false; ball.tracciaSottoBraccio=null;
@@ -176,7 +189,8 @@ export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   ball.costoTentativoPortiere=false; ball.deviataInPorta=false;
   ball.revisioneTiro=(ball.revisioneTiro||0)+1;
   ball.state='flight'; ball.holder=null; ball.kind=kind; ball.shooter=p; ball.lastTeam=p.team;
-  if(p.ballW){ ball.x=p.ballW[0]; ball.y=Math.max(0.3,p.ballW[1]); ball.z=p.ballW[2]; }
+  const W=kind==='pass'?p.ballW:puntoStacco(p);
+  if(W){ ball.x=W[0]; ball.y=Math.max(0.3,W[1]); ball.z=W[2]; }
   else { ball.x=p.x+p.fx*0.25; ball.z=p.z+p.fz*0.25; ball.y=1.0; }
   const vista=p.ballVistaW;
   ball.raccordoVista=vista?.every(Number.isFinite)?{origine:[ball.x,ball.y,ball.z],x:vista[0]-ball.x,y:vista[1]-ball.y,z:vista[2]-ball.z,durata:Math.min(0.08,Math.max(1/60,t*0.25))}:null;
@@ -664,7 +678,7 @@ export function doShoot(p,power,lob,aimZ,o){
   // Velocità al rilascio, 22,8 ± 2,4 m/s a tutta forza per il tiro classico.
   const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);
   const spd = vMax*(0.5+0.5*power)*(0.75+0.25*p.stamina)*(o.torsione?0.92:1);
-  const origine=p.ballW?{x:p.ballW[0],y:Math.max(0.3,p.ballW[1]),z:p.ballW[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
+  const W0=puntoStacco(p),origine=W0?{x:W0[0],y:Math.max(0.3,W0[1]),z:W0[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
   const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione && !o.tapIn;      // v1.34: il tap-in non è un tiro teso
   const tiroTeso=gestoOrdinario && !o.rimbalzo;
   const inAzione=p.act && ball.holder===p && !p.freeThrow && !p.isGK && !gk.excluded;

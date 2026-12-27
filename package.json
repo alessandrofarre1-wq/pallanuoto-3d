@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.22.0",
+  "version": "2.23.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -147,6 +147,7 @@
     "rotazione-tiro": "node tests/rotazione-tiro.mjs",
     "tiro-avanti": "node tests/tiro-avanti.mjs",
     "stacco": "node tests/stacco-v220.mjs",
+    "alza-tira": "node tests/alza-tira-v223.mjs",
     "naturalezza": "node tests/naturalezza-v109.mjs",
     "finte-carica": "node tests/finte-carica-v111.mjs",
     "finte-motivo": "node tests/finte-motivo-v207.mjs",

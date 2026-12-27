@@ -25,7 +25,7 @@ try{
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'){coda=[];chi=null;if(vivo&&vivo.dopo.length<3)vivo=null;continue;}
       if(B.state==='held'&&B.holder?.mesh?.corpo&&!B.holder.isGK){if(chi!==B.holder){chi=B.holder;coda=[];}coda.push(leggi(chi,i));if(coda.length>22)coda.shift();}
       else if(B.state==='flight'&&B.kind==='shot'&&chi&&B.shooter===chi&&!vivo&&coda.length>6&&coda[coda.length-1].i===i-1){
-        vivo={i,num:chi.num,squadra:chi.team?.code,mano:chi.mano,x:chi.x,z:chi.z,fx:chi.fx,fz:chi.fz,lob:!!B.lob,target:B.target&&[B.target.x,B.target.y,B.target.z],prima:coda.slice(),dopo:[],p:chi};coda=[];}
+        vivo={i,motivo:chi.motivoTiro||'',libero:!!chi.freeThrow,num:chi.num,squadra:chi.team?.code,mano:chi.mano,x:chi.x,z:chi.z,fx:chi.fx,fz:chi.fz,lob:!!B.lob,target:B.target&&[B.target.x,B.target.y,B.target.z],prima:coda.slice(),dopo:[],p:chi};coda=[];}
       if(vivo){if(B.state==='flight'&&B.shooter===vivo.p&&vivo.dopo.length<12)vivo.dopo.push(leggi(vivo.p,i));else{delete vivo.p;tiri.push(vivo);vivo=null;chi=null;}}
       else if(B.state!=='held')chi=null;
       if(scatta&&i>=scatta-prima&&i<=scatta+dopo){
@@ -44,14 +44,14 @@ for(const T of r.tiri){
   const gomito=q=>ang(sub(g(q),s(q)),sub(m(q),g(q))),n=T.prima.length,a=T.prima[n-4],dtm=(u.t-a.t)||1e-6;
   const vm=sub(m(u),m(a)).map(x=>x/dtm),d1=T.dopo[0],d4=T.dopo[Math.min(4,T.dopo.length-1)],vp=sub(d4.gioco,d1.gioco).map(x=>x/((d4.t-d1.t)||1e-6));
   const dir=uni([vp[0],0,vp[2]]),fine=T.dopo[T.dopo.length-1],segue=sub(m(fine),m(u));
-  righe.push({i:T.i,num:T.num,sq:T.squadra,mano:L,lob:T.lob,gomito:gomito(u),gomito3:gomito(a),alta:m(u)[1],spalla:s(u)[1],testa:u.testa[1],bacino:u.bacino[1],avanti:dot(sub(m(u),s(u)),dir),vMano:lung(vm),vPalla:lung(vp),
+  righe.push({i:T.i,motivo:T.motivo,num:T.num,sq:T.squadra,mano:L,lob:T.lob,gomito:gomito(u),gomito3:gomito(a),alta:m(u)[1],spalla:s(u)[1],testa:u.testa[1],bacino:u.bacino[1],avanti:dot(sub(m(u),s(u)),dir),vMano:lung(vm),vPalla:lung(vp),
     scarto:ang(vm,vp),scartoPiano:ang([vm[0],0,vm[2]],[vp[0],0,vp[2]]),saleMano:gr(Math.atan2(vm[1],Math.hypot(vm[0],vm[2]))),salePalla:gr(Math.atan2(vp[1],Math.hypot(vp[0],vp[2]))),
     salto:lung(sub(d1.palla,u.palla)),passo:lung(vp)*(d1.t-u.t),segueAvanti:dot(segue,dir),segueSu:segue[1],segueScarto:ang(segue,vp),manoPalla:T.dopo.slice(0,6).map(q=>lung(sub(q.palla,m(q))).toFixed(2)).join(' '),
     fase:u.at!==undefined?(u.at-u.wind)/(u.frusta||1):NaN,tempi:[u.wind,u.frusta]});
 }
 const f=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'  .';
 console.log('quadro  #  mano gomito(-3)  manoY spallaY testaY bacinoY  avanti  vMano vPalla  scarto piano  saleMano salePalla  salto/passo  segue av/su/scarto  mano-palla dopo');
-for(const x of righe)console.log(String(x.i).padStart(6),String(x.num).padStart(2),x.sq,x.mano,x.lob?'lob':'   ',f(x.gomito,0).padStart(4),'('+f(x.gomito3,0)+')',f(x.alta).padStart(6),f(x.spalla).padStart(6),f(x.testa).padStart(6),f(x.bacino).padStart(6),f(x.avanti).padStart(6),f(x.vMano,1).padStart(6),f(x.vPalla,1).padStart(6),f(x.scarto,0).padStart(6),f(x.scartoPiano,0).padStart(5),f(x.saleMano,0).padStart(7),f(x.salePalla,0).padStart(7),' ',f(x.salto),'/',f(x.passo),' ',f(x.segueAvanti),f(x.segueSu),f(x.segueScarto,0).padStart(4),' ',x.manoPalla);
+for(const x of righe)console.log(String(x.i).padStart(6),x.motivo==='alza e tira'?'AT':'  ',String(x.num).padStart(2),x.sq,x.mano,x.lob?'lob':'   ',f(x.gomito,0).padStart(4),'('+f(x.gomito3,0)+')',f(x.alta).padStart(6),f(x.spalla).padStart(6),f(x.testa).padStart(6),f(x.bacino).padStart(6),f(x.avanti).padStart(6),f(x.vMano,1).padStart(6),f(x.vPalla,1).padStart(6),f(x.scarto,0).padStart(6),f(x.scartoPiano,0).padStart(5),f(x.saleMano,0).padStart(7),f(x.salePalla,0).padStart(7),' ',f(x.salto),'/',f(x.passo),' ',f(x.segueAvanti),f(x.segueSu),f(x.segueScarto,0).padStart(4),' ',x.manoPalla);
 const med=k=>{const v=righe.filter(x=>!x.lob).map(x=>x[k]).filter(Number.isFinite).sort((a,b)=>a-b);return v.length?v[v.length>>1]:NaN;};
 console.log(`\n${righe.length} tiri (${righe.filter(x=>x.lob).length} palombelle) · mediane dei tiri tesi: gomito ${f(med('gomito'),0)}° · mano a ${f(med('alta'))} m (spalla ${f(med('spalla'))}, testa ${f(med('testa'))}, bacino ${f(med('bacino'))}) · mano ${f(med('avanti'))} m davanti alla spalla · mano ${f(med('vMano'),1)} m/s, palla ${f(med('vPalla'),1)} m/s · fra dove va la mano e dove va la palla ${f(med('scarto'),0)}° (in piano ${f(med('scartoPiano'),0)}°) · la mano sale di ${f(med('saleMano'),0)}°, la palla di ${f(med('salePalla'),0)}° · dopo, la mano avanza di ${f(med('segueAvanti'))} m e sale di ${f(med('segueSu'))} m`);
 if(scatta&&opz('foto')){fs.mkdirSync(path.dirname(opz('foto')),{recursive:true});r.foto.forEach(q=>fs.writeFileSync(opz('foto').replace(/\.jpg$/,'')+`-${q.i}-${q.st}.jpg`,Buffer.from(q.u.split(',')[1],'base64')));console.log('foto',r.foto.length);}
