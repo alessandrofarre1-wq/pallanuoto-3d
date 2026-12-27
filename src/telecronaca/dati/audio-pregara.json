@@ -717,7 +717,7 @@
       "phase": "pronostico",
       "variant": "casa",
       "url": "./audio/telecronaca/pregara/pronostico/pregara_pronostico_casa_01_84f9a54a.mp3",
-      "duration": 5.0,
+      "duration": 5,
       "bytes": 40704,
       "sha256": "84f9a54ae27a83031359d834cfd9e822b49f2f1ea4fd8fb120b3e1b31dfbb06e",
       "channels": 1,
@@ -1289,7 +1289,7 @@
       "phase": "risultati",
       "variant": "rigoriVittoria",
       "url": "./audio/telecronaca/pregara/risultati/pregara_risultati_rigorivittoria_01_18ff5592.mp3",
-      "duration": 3.0,
+      "duration": 3,
       "bytes": 24576,
       "sha256": "18ff5592458c21e88a33af62eb3e9aabaf0dbb2885b1e06b84035695aac2a62c",
       "channels": 1,
@@ -9432,6 +9432,116 @@
       },
       "phase": "dossier",
       "variant": "benvenuto"
+    },
+    {
+      "id": "pregara221_ultimo_incrocio",
+      "phraseId": "pregara221_ultimo_incrocio",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "L’ultimo confronto diretto finì…",
+      "url": "./audio/telecronaca/pregara/referti/pregara221_ultimo_incrocio.mp3",
+      "duration": 2.328,
+      "bytes": 28268,
+      "sha256": "9621ac03af0528a612c7c923f9de2503211b9ead35bf06bf55428c23c5174ab4",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b8ab-cbb4-77c0-b88a-e4810c3d3a96",
+        "sha256": "4e69914e34fce4132940b5138e1b4572d9dfadb9bdcdac233f85258ce51a3df2"
+      },
+      "phase": "referto",
+      "variant": "incrocio"
+    },
+    {
+      "id": "pregara221_incrocio_rigori",
+      "phraseId": "pregara221_incrocio_rigori",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "L’ultima volta si decise ai rigori. La serie finì…",
+      "url": "./audio/telecronaca/pregara/referti/pregara221_incrocio_rigori.mp3",
+      "duration": 3.528,
+      "bytes": 42668,
+      "sha256": "5c0b031b5a422e1a722117645d0429c626699334c6862db055ee61e318c4ba71",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b8ab-cbb4-7ec2-b3d7-8c99f7ae183c",
+        "sha256": "b8eadacc7659a48309b6c3785ef66ab0dddc16f9a0add7932a4c62449d641fdd"
+      },
+      "phase": "referto",
+      "variant": "incrocioRigori"
+    },
+    {
+      "id": "pregara221_ultima_gara",
+      "phraseId": "pregara221_ultima_gara",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nell’ultima gara, il risultato fu…",
+      "url": "./audio/telecronaca/pregara/referti/pregara221_ultima_gara.mp3",
+      "duration": 2.568,
+      "bytes": 31148,
+      "sha256": "3a1ac843a8e10d8daffca5d10fcb9ab439462bc459812f5342a66bf94cd5e26a",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b8ab-cbb0-7222-b808-b4371a127d99",
+        "sha256": "7c1e042829b539480fdbfacea17bfbac1d77478d8b8e99a8ba09f47fb201ff63"
+      },
+      "phase": "referto",
+      "variant": "recente"
+    },
+    {
+      "id": "pregara221_altra_gara",
+      "phraseId": "pregara221_altra_gara",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Quella gara finì…",
+      "url": "./audio/telecronaca/pregara/referti/pregara221_altra_gara.mp3",
+      "duration": 1.2,
+      "bytes": 14732,
+      "sha256": "2254066acdeae6130e5d08c387726decafb736c54fac388935cc32fa2e892ba5",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b8ab-cbae-7b33-b6c6-af72798cd631",
+        "sha256": "922f61dfa9e3f96aee2b942485101e01f7e1127b575cac36572788394723dded"
+      },
+      "phase": "referto",
+      "variant": "altraGara"
+    },
+    {
+      "id": "pregara221_serie",
+      "phraseId": "pregara221_serie",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Ai rigori finì…",
+      "url": "./audio/telecronaca/pregara/referti/pregara221_serie.mp3",
+      "duration": 1.344,
+      "bytes": 16460,
+      "sha256": "32e96dc4a662bb310fca512d94ce55c1159b95d59680061fd6760b7582ab0b16",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b8ab-cbb2-7350-920e-003ca1e1c1e5",
+        "sha256": "88ec74f5e1be1210c83c707757b8add3ef3d003599ba2422a30d1f0803c5768c"
+      },
+      "phase": "referto",
+      "variant": "serie"
     }
   ]
 }
