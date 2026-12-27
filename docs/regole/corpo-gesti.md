@@ -457,6 +457,16 @@ Richiesta di Ale: dopo il tiro il corpo non si chiude né a destra né a sinistr
 
 Nel tiro al volo dal perimetro (`TIRO_FIONDA`) la mano va incontro al pallone come nella v1.43. Al contatto continua indietro con la palla per tutta la carica del gioco: il braccio ruota fino a 0,62 rad attorno all’asse delle spalle e la spalla che tira arretra di 0,30 rad, solo verso l’apertura. Così la mano arriva a circa 46 cm dietro la linea delle spalle, contro i 22 della carica registrata. Dal culmine il braccio torna in avanti senza fermarsi e a metà frusta è di nuovo sulla posa registrata. Tempi del gioco, punto di rilascio e partita restano quelli di prima. `npm run tiro-avanti` misura i 24 tiri dopo il rilascio e i quattro tiri al volo ricevuti da un passaggio.
 
+## Lo stacco della palla nella v2.19
+
+Richiesta di Ale, con cinque azioni di partite vere: «vorrei che il tiro fosse più realista, non tanto per la fisica della palla ma per quando la palla si stacca dalla mano e quindi viene definita la traiettoria»; poi «Attenzione alle dita della mano». Vale per il tiro teso normale, tenuto e in torsione di chi non è portiere; tiro di polso, rigore, palombella, colonnello, schizzo, beduina, sciarpa e passaggi restano com’erano. Solo disegno (`STACCO_TIRO`, `staccoBraccio`, `manoAperta` in `grafica/tiro-plask-vista.js`): la palla del gioco, il tiro e i tempi non cambiano.
+
+- **La strada del braccio**: dalla mano com’è disegnata all’inizio della frusta, il gomito parte per primo, la mano sale sopra e fuori dalla spalla, la palla si stacca a braccio quasi teso (mai bloccato) davanti alla testa; poi la mano prosegue verso la porta dal suo lato e scende. I punti della strada sono scritti rispetto alla spalla che tira e alla linea del tiro, in lunghezze di braccio.
+- **Il tempo**: la mano parte piano e allo stacco ha la velocità massima di tutta la frusta, nella direzione della palla; dopo frena. La strada è misurata in lunghezza, così la mano non rallenta dove la curva gira. Con il controtempo (accenna, frena, riparte) l’accenno parte subito e nella pausa la mano è ferma del tutto.
+- **Il palmo e le dita**: fino allo stacco il palmo è quello della registrazione di Ale; a palla partita il polso si piega appena in avanti e le dita si distendono in 0,06 s (prima restavano chiuse sulla palla che non c’era più).
+- **La spalla**: la frusta non gira la spalla più che nella posa caricata della registrazione, né oltre il limite della guida delle giunture se la posa caricata sta sotto: quando succederebbe, il gomito gira attorno alla linea spalla-mano e la mano resta dov’è (`misuraBraccio` in `grafica/giunture.js`).
+- Prova `npm run stacco` (senza browser, con il modello vero e le due mani); misura in partita `npm run sonda-stacco -- <secondi> <seme> [--tabella=N] [--scatta=<quadro> --foto=<prefisso>]`.
+
 ## Mani del portiere nella v1.43
 
 Su un tiro angolato parte il braccio del lato letto dal portiere. La spinta delle gambe porta il palmo verso il tiro alto o basso e il braccio opposto cerca appoggio. Sul tiro centrale alto il gesto sale sopra la calotta. Solo una traiettoria che permette una chiusura centrale controllabile porta entrambe le mani sullo stesso pallone. Dopo la presa la mano di aiuto si libera gradualmente, così il portiere può rilanciare.

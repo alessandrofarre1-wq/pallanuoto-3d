@@ -47,6 +47,13 @@ function piegaGira(sotto,sopra){
 }
 const ellisse=(x,y,a,b)=>1/Math.hypot(x/a,y/b);           // limite in una direzione a metà fra due (in avanti e di lato, indietro e di lato)
 
+// Il solo braccio, per chi costruisce un movimento e vuole restare nei limiti mentre lo costruisce (tiro-plask-vista.js): quanto gira su se stesso, quanto è
+// alto e quanto è piegato il gomito, con le stesse misure di `misuraGiunture`. `petto` = quaternione [x,y,z,w]; i punti sono nel mondo
+export function misuraBraccio(petto,lato,spalla,gomito,mano){
+  const vp=arto(assi(petto),lato),a=vp(uni(sub(gomito,spalla))),f=vp(uni(sub(mano,gomito)));
+  return {gira:attorno(a,porta([0,0,1],a,[0,1,0]),tolto(f,a)),alto:acosg(a[2]),gomito:acosg(dot(a,f))};
+}
+
 // Legge lo scheletro disegnato di un giocatore (corpo.js): posizioni delle giunture e orientamento di bacino, petto, testa e mani, nel mondo
 export function leggiCorpo(C){
   const O=C.ossa,pos={},p=o=>{const v=o.getWorldPosition(o.position.clone());return [v.x,v.y,v.z];},q=o=>{const k=o.getWorldQuaternion(o.quaternion.clone());return [k.x,k.y,k.z,k.w];};

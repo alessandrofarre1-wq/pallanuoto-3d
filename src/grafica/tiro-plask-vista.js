@@ -7,6 +7,7 @@ import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
 import { restoProtezioneVista, tempoFrustaVista } from './gesto-vista.js';
+import { GIUNTURE, misuraBraccio } from './giunture.js';
 const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
 const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
 const N=dati.bones.length,STRIDE=N*4,CONTROL=dati.frames*STRIDE;
@@ -380,6 +381,131 @@ export function gestoRilancio(R,p,manoS,F,indietro,alto,dx,dz){
     distendi(braccio,O[manoS?'avamD':'avamS'],O[manoS?'manoD':'manoS'],F.teso*alto);
   }
 }
+// STACCO DELLA PALLA (v2.19, Ale: «vorrei che il tiro fosse più realista … per quando la palla si stacca dalla mano e quindi viene definita la
+// traiettoria»). Nella ripresa registrata il braccio che tira è fuori dall'inquadratura proprio nella frusta (source.gap): quel tratto era una
+// semplice interpolazione, con la mano che frenava prima dello stacco e il braccio che cadeva subito dopo. Dal rallentatore di una partita vera
+// mandato da Ale: il gomito guida, il braccio si distende in alto e in fuori, la mano passa nel punto dello stacco alla velocità massima e
+// lungo la linea del tiro; poi il braccio resta teso verso la porta e scende con il corpo. Punti della mano rispetto alla spalla che tira, in
+// lunghezze di braccio: [avanti lungo il tiro, su, in fuori]. Solo disegno: p.J, p.ballW e il lancio non cambiano.
+export const STACCO_TIRO=Object.freeze({
+  gomito:[-0.22,0.66,0.46], alto:[-0.02,0.83,0.44], stacco:[0.34,0.85,0.34],
+  segue:[0.56,0.76,0.28], punta:[0.78,0.58,0.18], porta:[0.86,0.46,0.10],
+  parte:0.2, potenza:3.5,      // legge del tempo nella frusta: parte piano, allo stacco la mano ha la velocità massima
+  accenno:[0.4,1.5],           // con il controtempo (accenna, frena, riparte: `tempoFrustaVista`) l'accenno deve vedersi: la mano parte subito
+  ingresso:0.3,                // quota della frusta in cui il braccio passa dalla posa registrata a questa
+  resta:0.38,                  // quota del recupero in cui il braccio resta verso la porta; poi torna alla posa registrata
+  teso:0.992,                  // distanza massima spalla-mano (in lunghezze di braccio): il gomito non si blocca mai dritto
+  poloFrusta:[0.05,-0.6,0.8], poloDopo:[0.2,-0.95,0.25],      // da che parte sta il gomito: in fuori e sotto la linea spalla-mano
+  // a palla partita la mano si apre (Ale: «Attenzione alle dita della mano»: quelle della ripresa restavano chiuse ad artiglio): polso appena
+  // piegato in avanti (rad), falangi quasi distese (rad per falange), in «apre» secondi: le dita cominciano un attimo prima dello stacco,
+  // il polso dallo stacco (lì il palmo è ancora quello della ripresa)
+  polso:0.30, dita:[0.06,0.10,0.05], apre:0.06
+});
+const asseDita=new THREE.Vector3(1,0,0);
+function manoAperta(C,s,lato,k,kPolso){
+  if(k<1e-4)return;
+  const polso=s.polsi?.[lato],mano=C.ossa['mano'+lato],dita=C.mani?.find(m=>m.lato===lato)?.dita;
+  if(polso&&kPolso>1e-4)mano.quaternion.slerp(qa.copy(polso.neutra).multiply(qd.setFromAxisAngle(polso.asse,STACCO_TIRO.polso)),kPolso);
+  if(dita)for(const d of dita)for(let i=0;i<3;i++)d.ossa[i].quaternion.slerp(qa.copy(d.riposo[i]).multiply(qd.setFromAxisAngle(asseDita,STACCO_TIRO.dita[i])),k);
+}
+const stX=new THREE.Vector3(),stS=new THREE.Vector3(),stE=new THREE.Vector3(),stH=new THREE.Vector3(),stF=new THREE.Vector3(),stR=new THREE.Vector3(),stV=new THREE.Vector3(),stW=new THREE.Vector3(),stP=new THREE.Vector3();
+const stQ4=new THREE.Quaternion();
+const stQ1=new THREE.Quaternion(),stQ2=new THREE.Quaternion(),stQ3=new THREE.Quaternion();
+// curva per i punti dati (parametro = lunghezza delle corde), con la tangente imposta nel punto dello stacco
+function curvaStacco(P,L,tang,iStacco,l,out){
+  let i=0;while(i<P.length-2&&l>L[i+1])i++;
+  const h=L[i+1]-L[i],u=h>1e-9?Math.max(0,Math.min(1,(l-L[i])/h)):0,u2=u*u,u3=u2*u;
+  for(let k=0;k<3;k++){
+    const m=j=>j===iStacco?tang[k]:j===0?(P[1][k]-P[0][k])/(L[1]-L[0]||1):j===P.length-1?0:(P[j+1][k]-P[j-1][k])/(L[j+1]-L[j-1]||1);
+    out[k]=(2*u3-3*u2+1)*P[i][k]+(u3-2*u2+u)*h*m(i)+(-2*u3+3*u2)*P[i+1][k]+(u3-u2)*h*m(i+1);
+  }
+  return out;
+}
+const stPunto=[0,0,0],stPolo=[0,0,0],stPrec=[0,0,0],TANGENTE=[1,0,0],STRADA=96;
+export function staccoBraccio(R,p,T,s){
+  const C=R.corpo,atto=p.act,K=STACCO_TIRO;
+  if(!atto||(atto.kind!=='shot'&&atto.kind!=='torsione')||p.isGK||T.gestoRigore||!C){if(s)s.stacco=null;return 0;}
+  const tt=tempoFrustaVista(atto),D=atto.frusta||.175,rec=atto.recupero??.36;
+  if(tt<0){s.stacco=null;return 0;}
+  const lato=T.manoS?-1:1,O=C.ossa,brac=O[T.manoS?'bracS':'bracD'],avam=O[T.manoS?'avamS':'avamD'],mano=O[T.manoS?'manoS':'manoD'];
+  // il controtempo ferma la frusta per qualche fotogramma: il braccio resta proprio com'era disegnato (le correzioni a monte finiscono di
+  // assestarsi anche a mano ferma, e qui farebbero girare ancora il polso)
+  const fermo=s.stacco?.atto===atto&&s.stacco.tt===tt?s.stacco:null;
+  if(fermo){brac.quaternion.copy(fermo.qB);avam.quaternion.copy(fermo.qA);mano.quaternion.copy(fermo.qM);return fermo.peso;}
+  brac.getWorldPosition(stS);avam.getWorldPosition(stE);mano.getWorldPosition(stH);
+  const L1=stS.distanceTo(stE),L2=stE.distanceTo(stH),Lf=L1+L2;
+  // linea del tiro: dalla spalla al punto mirato sulla porta (se il gesto non ha una mira, davanti al corpo)
+  if(atto.miraTiroZ!=null&&p.team)stF.set(12.5*p.team.dir-stS.x,0,atto.miraTiroZ-stS.z);else stF.set(p.fx,0,p.fz);
+  if(!(stF.lengthSq()>1e-6))stF.set(1,0,0).applyQuaternion(R.g.getWorldQuaternion(stQ1)).setY(0);      // senza mira né fronte: davanti al corpo disegnato
+  stF.normalize();stR.set(-stF.z,0,stF.x).multiplyScalar(lato);
+  const pettoOsso=C.schiena.find(o=>o.name==='spine_03')||C.schiena[C.schiena.length-1],latoG=T.manoS?'S':'D';
+  pettoOsso.getWorldQuaternion(stQ4);const qPetto=[stQ4.x,stQ4.y,stQ4.z,stQ4.w],arr=v=>[v.x,v.y,v.z];
+  if(s.stacco?.atto!==atto){
+    // quanto gira già la spalla nella posa caricata della ripresa: la frusta non la fa girare di più
+    const M0=misuraBraccio(qPetto,latoG,arr(stS),arr(stE),arr(stH));
+    const giro0=M0.gomito>30&&M0.gomito<165&&M0.alto<GIUNTURE.spalla.finoA?Math.abs(M0.gira):0;
+    // la curva parte dalla mano com'è disegnata all'inizio della frusta
+    stV.copy(stH).sub(stS).divideScalar(Lf);
+    const P=[[stV.dot(stF),stV.y,stV.dot(stR)],K.gomito,K.alto,K.stacco,K.segue,K.punta,K.porta],L=[0];
+    for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]));
+    // strada fatta lungo la curva per ogni valore del parametro: la mano segue la legge del tempo anche dove la curva, da sola, rallenterebbe
+    const N=STRADA,A=new Float32Array(N+1);curvaStacco(P,L,TANGENTE,3,0,stPrec);
+    for(let i=1;i<=N;i++){curvaStacco(P,L,TANGENTE,3,L[6]*i/N,stPunto);A[i]=A[i-1]+Math.hypot(stPunto[0]-stPrec[0],stPunto[1]-stPrec[1],stPunto[2]-stPrec[2]);stPrec[0]=stPunto[0];stPrec[1]=stPunto[1];stPrec[2]=stPunto[2];}
+    const k3=L[3]/L[6]*N,i3=Math.min(N-1,Math.floor(k3));
+    s.stacco={atto,P,L,A,Aw:A[i3]+(A[i3+1]-A[i3])*(k3-i3),giro0,tt:null,peso:0,qB:new THREE.Quaternion(),qA:new THREE.Quaternion(),qM:new THREE.Quaternion()};
+  }
+  const {P,L,A}=s.stacco,Lw=s.stacco.Aw,La=A[STRADA]-Lw;
+  let l,dopo=0;
+  const [parte,potenza]=atto.arrestoCarica?K.accenno:[K.parte,K.potenza];
+  if(tt<=D){const u=tt/D;l=Lw*(parte*u+(1-parte)*Math.pow(u,potenza));}
+  else{
+    // dopo lo stacco la mano prosegue alla stessa velocità e rallenta fino a puntare la porta
+    const v0=Lw*(parte+(1-parte)*potenza)/D;dopo=tt-D;l=Lw+La*(1-Math.exp(-dopo*v0/La));
+  }
+  // dalla strada fatta al parametro della curva
+  let iA=0;while(iA<STRADA-1&&A[iA+1]<l)iA++;
+  const passoA=A[iA+1]-A[iA];
+  curvaStacco(P,L,TANGENTE,3,L[6]*(iA+(passoA>1e-9?clamp((l-A[iA])/passoA):0))/STRADA,stPunto);
+  const lung=Math.hypot(stPunto[0],stPunto[1],stPunto[2]),riduci=lung>K.teso?K.teso/lung:1;
+  stH.copy(stS).addScaledVector(stF,stPunto[0]*riduci*Lf).addScaledVector(stR,stPunto[2]*riduci*Lf);stH.y+=stPunto[1]*riduci*Lf;
+  const kPolo=ease(dopo/.10);for(let k=0;k<3;k++)stPolo[k]=K.poloFrusta[k]+(K.poloDopo[k]-K.poloFrusta[k])*kPolo;
+  stP.set(0,0,0).addScaledVector(stF,stPolo[0]).addScaledVector(stR,stPolo[2]);stP.y+=stPolo[1];
+  // due ossa: il gomito sta nel piano spalla-mano-polo
+  stV.copy(stH).sub(stS);const d=Math.max(1e-4,Math.min(stV.length(),Lf*.9995));stV.normalize();
+  const lungo=(L1*L1-L2*L2+d*d)/(2*d),alto=Math.sqrt(Math.max(0,L1*L1-lungo*lungo));
+  stP.addScaledVector(stV,-stP.dot(stV));if(stP.lengthSq()<1e-8)stP.set(0,-1,0).addScaledVector(stV,stV.y);stP.normalize();
+  stW.copy(stS).addScaledVector(stV,lungo).addScaledVector(stP,alto);      // gomito voluto
+  // GUIDA DELLE GIUNTURE: la spalla non gira su se stessa oltre il suo limite, o oltre quanto girava già nella posa caricata della ripresa. Se
+  // serve, il gomito ruota attorno alla linea spalla-mano (la mano resta dov'è) finché rientra. Dove la guida non misura (gomito quasi disteso,
+  // braccio molto alto) la correzione sfuma.
+  {
+    const limite=Math.max(GIUNTURE.spalla.gira,s.stacco.giro0),S3=arr(stS),H3=arr(stH);
+    const prova=f=>{stX.copy(stW).sub(stS).applyAxisAngle(stV,f).add(stS);return misuraBraccio(qPetto,latoG,S3,arr(stX),H3);};
+    const M=prova(0),vale=clamp((M.gomito-30)/15)*clamp((GIUNTURE.spalla.finoA+5-M.alto)/10);
+    if(vale>0&&Math.abs(M.gira)>limite){
+      const verso=Math.abs(prova(.12).gira)<Math.abs(prova(-.12).gira)?1:-1;
+      let f0=0,e0=Math.abs(M.gira)-limite,f1=verso*.12,e1=Math.abs(prova(f1).gira)-limite;
+      for(let i=0;i<5&&Math.abs(e1)>.5&&Math.abs(e1-e0)>1e-6;i++){const f2=Math.max(-1.3,Math.min(1.3,f1-e1*(f1-f0)/(e1-e0)));f0=f1;e0=e1;f1=f2;e1=Math.abs(prova(f1).gira)-limite;}
+      stX.copy(stW).sub(stS).applyAxisAngle(stV,f1*vale).add(stS);stW.copy(stX);
+    }
+  }
+  const peso=ease(Math.min(1,tt/(D*K.ingresso)))*(1-ease((dopo-rec*K.resta)/Math.max(.02,rec*(1-K.resta))));
+  const aperta=ease((tt-D+K.apre/3)/K.apre);
+  if(peso<1e-4){manoAperta(C,s,T.manoS?'S':'D',aperta,ease((tt-D)/K.apre));s.stacco.tt=null;return 0;}
+  // il palmo resta quello della ripresa fino allo stacco (è lui che tiene la palla): cambia solo la strada del braccio
+  stQ1.copy(brac.quaternion);stQ2.copy(avam.quaternion);mano.getWorldQuaternion(stQ3);
+  stE.sub(stS).normalize();stV.copy(stW).sub(stS).normalize();
+  brac.getWorldQuaternion(qc);mondo(brac,qc.premultiply(qd.setFromUnitVectors(stE,stV)));
+  avam.getWorldPosition(stE);mano.getWorldPosition(stV).sub(stE).normalize();stW.copy(stH).sub(stE).normalize();
+  avam.getWorldQuaternion(qc);mondo(avam,qc.premultiply(qd.setFromUnitVectors(stV,stW)));
+  if(peso<1){
+    const braccio=qa.copy(brac.quaternion),avambraccio=qb.copy(avam.quaternion);
+    brac.quaternion.slerpQuaternions(stQ1,braccio,peso);avam.quaternion.slerpQuaternions(stQ2,avambraccio,peso);
+  }
+  mondo(mano,stQ3);manoAperta(C,s,T.manoS?'S':'D',aperta,ease((tt-D)/K.apre));
+  const m=s.stacco;m.tt=tt;m.peso=peso;m.qB.copy(brac.quaternion);m.qA.copy(avam.quaternion);m.qM.copy(mano.quaternion);
+  return peso;
+}
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
   const L=a.distanceTo(b),old=b.sub(a).normalize(),dy=Math.max(-1,Math.min(1,(y-a.y)/L)),h=Math.hypot(old.x,old.z);
@@ -507,6 +633,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   }
   if(peso<1e-6){
     s.tiroFrontale=null;
+    staccoBraccio(R,p,T,s);
     accompagnaBraccio(R,p,T,s,memoria,dt);
     indirizzaRilascio(C,p,T,memoria);
     s.bacinoPrecedente.copy(C.ossa.bacino.position);
@@ -610,6 +737,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   if(a.y>max){a.y=max;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   if(s.uscita)pv.lerp(s.bacinoInizioTiro,1-ease(atto.t/Math.max(.01,Math.min(.18,atto.wind+atto.frusta))));
   s.bacinoPrecedente.copy(pv);
+  staccoBraccio(R,p,T,s);
   accompagnaBraccio(R,p,T,s,memoria,dt);
   indirizzaRilascio(C,p,T,memoria);
   for(const [thigh,knee,foot,toe,fq,tq]of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD,s.footD,s.toeD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS,s.footS,s.toeS]]){

@@ -1,3 +1,12 @@
+## v2.19 — Nella frusta il braccio seguiva solo la registrazione
+
+Fino alla v2.18 nel tiro teso il braccio seguiva dall’inizio alla fine la registrazione di Ale, dove però il braccio che tira esce dall’inquadratura proprio attorno allo stacco: lì il gioco univa le due pose vicine. Misurato in partita, la mano toccava 12-13 m/s a metà frusta e allo stacco era già scesa a 6-7: la palla partiva da una mano che frenava, e dopo le dita restavano chiuse. Dalla v2.19 attorno allo stacco il braccio fa la strada letta al rallentatore nelle partite vere mandate da Ale (`STACCO_TIRO`); prima e dopo resta la registrazione.
+
+- La regola della v1.49 resta: dopo lo stacco la mano sta dal suo lato e il corpo va solo in avanti. Resta anche il palmo della registrazione fino allo stacco (la prova `tiro-registrato` lo chiede entro pochi gradi).
+- La prima stesura girava la spalla fino a 47° oltre il limite della guida delle giunture. Non si è allargata la guida (per il tiro della pallanuoto non si è trovato un numero): la frusta ora non gira la spalla più che nella posa caricata della registrazione. Quella posa, in alcuni tiri, è già oltre il limite (fino a 137° contro 100): la guida la segna come prima, e più spesso, perché la mano parte piano e resta lì più a lungo (22% delle pose del tiro, prima 12%).
+- La prima stesura apriva la mano troppo presto e il palmo allo stacco non era più quello della registrazione (22° di scarto). Ora le dita cominciano un attimo prima, il polso solo dallo stacco.
+- Nel controtempo la mano continuava a muoversi di un niente durante la pausa: ora la posa della pausa è ripetuta identica.
+
 ## v2.18 — Da dietro il marcatore girava sempre a nuoto
 
 Fino alla v2.17 chi marcava il centroboa, se non gli era davanti, cambiava lato solo a nuoto, girandogli al largo. Dalla v2.18, quando è un passaggio a portare la palla dall’altra parte, salta come nel video di Ale del 27/12 (`DUELLO_VIDEO.salto`); con la palla in mano a qualcuno gira ancora a nuoto.

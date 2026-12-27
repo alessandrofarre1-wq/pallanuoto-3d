@@ -87,6 +87,26 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
   serve il centro. Nel gioco: giro palla, finte con un motivo (v2.07), «finta e poi passa» al 15% per scelta di Ale, servizio al centroboa.
 - I 14 video arrivati il 25/12 sono tutti passati.
 
+## Cinque azioni di partite vere (27/12)
+Ale: «vorrei che il tiro fosse più realista, non tanto per la fisica della palla ma per quando la palla si stacca dalla mano e quindi viene definita la traiettoria»;
+poi «puoi vedere oltre all'attaccante e al tiro: 1) come si comporta il portiere 2) come si comporta il difensore». Sono riprese TV, alcune al rallentatore: una
+girata di schiena da fuori («può essere una power move - non è così frequente»), due volte il fallo subito con alza e tira da fuori, un tiro da fuori, una serie di
+finte con tiro a rimbalzo. Nel progetto non entra nessun fotogramma: solo quello che si è letto.
+- **Lo stacco della palla** (nel gioco dalla v2.19): il gomito parte per primo, la mano sale sopra e fuori dalla spalla, la palla lascia la mano a braccio quasi
+  teso davanti alla testa; lì la mano ha la velocità massima e va dove va la palla. Dopo, il braccio prosegue teso verso la porta con la mano aperta e il corpo cade
+  in avanti sull’acqua.
+- **Alza e tira** (da fare, versione a parte; Ale: «Fai un'altra versione del tiro emulando completamente il movimento […] La potremmo utilizzare come alza e tiro,
+  quindi non come tiro normale»): la mano prende la palla sull’acqua davanti; il corpo gira la spalla opposta verso la porta e sale con una gambata; la palla va
+  indietro bassa di lato e poi su dietro la spalla a braccio quasi teso; frusta. In tempo vero dalla palla sull’acqua allo stacco passano circa 0,3 secondi (nel
+  gioco carica e frusta fanno circa 0,33).
+- **Portiere** (da confrontare con il gioco): aspetta basso, testa e spalle fuori, mani in acqua e braccia larghe; sale insieme al braccio di chi tira, sempre a
+  braccia larghe e basse; sul tiro va con un braccio solo, lungo e basso di lato, e il corpo lo segue. Sulle finte sale a poco a poco e su una salta con due braccia:
+  il tiro a rimbalzo parte mentre è su o sta ricadendo. A palla passata gira la testa a guardarla in rete.
+- **Difensore** (da confrontare con il gioco): molto vicino, fra chi tira e la porta, dritto, con un braccio teso in alto dalla parte del braccio di chi tira per
+  tutto il caricamento e per tutte le finte; lo abbassa solo quando la palla è passata. Un secondo difensore arriva con il braccio già alto. Lontano dalla palla i
+  difensori tengono gli attaccanti sulla linea dei 2 metri.
+- La girata di schiena da fuori non è ancora stata letta.
+
 ## Nuoto, ricezione da dietro e giro (26/12)
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
 le ginocchia si raccolgono verso la pancia; prende la palla in alto; continua a girare dalla stessa parte finché dà la schiena a chi guarda (in tutto un giro quasi
