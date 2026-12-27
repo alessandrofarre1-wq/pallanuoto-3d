@@ -31,6 +31,7 @@ jobs:
           python3 ../studio/lavorazione/v225/operazioni/squadre.py .
           python3 ../studio/lavorazione/v225/operazioni/primi-nomi.py .
           npm ci --no-audit --no-fund
+          npm run lint
           node tests/telecronaca-eventi-v123.mjs
           node tests/telecronaca-esiti-nominali-v225.mjs
           node tests/telecronaca-precarico-nomi-v225.mjs
