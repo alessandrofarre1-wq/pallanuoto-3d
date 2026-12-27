@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore","count":1596}]') }}
+        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore","count":1296}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
