@@ -23,7 +23,7 @@ try{
     // v2.05: si gioca finché ci sono le prese che la prova chiede qui sotto (12 di chi resta, 9 con la palla alzata, 5 di chi riparte), al massimo 480 s.
     // Prima erano 240 s fissi: nella partita di prova, che dopo lo scatto d'inizio adesso va in un altro modo, in 240 s chi resta ne faceva 8
     for(let i=0;i<60*480;i++){
-      if(i>=60*240&&i%60===0){const fatte=prese.filter(e=>i-e.i>45),resta=fatte.filter(e=>!e.riparte);if(resta.length>=12&&resta.filter(e=>e.video>7&&e.palmo.length).length>=9&&fatte.filter(e=>e.riparte&&!e.addosso&&!e.sale).length>=5)break;}
+      if(i>=60*240&&i%60===0){const fatte=prese.filter(e=>i-e.i>45),resta=fatte.filter(e=>!e.riparte);if(resta.length>=12&&resta.filter(e=>e.video>7&&e.palmo.length).length>=9&&fatte.filter(e=>e.riparte&&!e.addosso).length>=5)break;}
       window.__passo();H.replay.interrompiReplay();const h=B.holder,rp=B.raccordoPresa;
       const leggi=p=>{const O=p.mesh.corpo.ossa;p.mesh.g.updateWorldMatrix(true,true);return Object.fromEntries(OSSA.map(k=>[k,O[k].getWorldPosition(new V())]));};
       if(h&&h!==prec&&!h.isGK&&h.mesh.corpo&&G.state==='play'&&rp&&rp.y<.3&&(h.oriz||0)<.05&&!h.act&&!h.charging&&!(h.lottaVivaW>0)){
@@ -45,7 +45,7 @@ try{
   });
   const n=(x,k=2)=>x==null?'-':(+x).toFixed(k);
   for(const e of r)console.log(`${e.i}: ${e.riparte?'riparte a nuoto':'resta'}, movimento del video ${e.video} fotogrammi, mano a ${n(e.mano)} m dalla palla alla presa, palmo sotto di ${n(e.palmo)}, gomito sotto la mano di ${n(e.gomito)}, palla a ${n(e.faccia)} dalla testa e alta ${n(e.alta)}, mani e piedi ${n(e.vel,1)} m/s, salto della palla ${n(e.salto)}`);
-  const resta=r.filter(e=>!e.riparte),via=r.filter(e=>e.riparte&&!e.addosso&&!e.sale),video=resta.filter(e=>e.video>7),alzate=video.filter(e=>e.palmo!=null),max=(a,k)=>Math.max(...a.map(e=>e[k])),min=(a,k)=>Math.min(...a.map(e=>e[k]));
+  const resta=r.filter(e=>!e.riparte),via=r.filter(e=>e.riparte&&!e.addosso),video=resta.filter(e=>e.video>7),alzate=video.filter(e=>e.palmo!=null),max=(a,k)=>Math.max(...a.map(e=>e[k])),min=(a,k)=>Math.min(...a.map(e=>e[k]));
   assert.ok(resta.length>=12&&video.length>=.85*resta.length,`chi resta la raccoglie con il movimento del video: ${video.length} su ${resta.length}`);
   assert.ok(max(video,'mano')<.15,`alla presa la mano è sulla palla: ${n(max(video,'mano'))} m`);
   assert.ok(alzate.length>=9&&min(alzate,'palmo')>.05,`mentre sale la mano sta sotto la palla: ${n(min(alzate,'palmo'))} m`);
@@ -60,8 +60,8 @@ try{
   // presa-alta). La presa sotto la testa è il difetto noto di sopra
   const acqua=libere.filter(e=>e.volo<=e.video/2),volo=libere.filter(e=>e.volo>e.video/2);
   assert.ok(max(acqua,'vel')<10&&(!volo.length||max(volo,'vel')<16),`mani e piedi senza scatti: ${n(max(acqua,'vel'),1)} m/s dall'acqua${volo.length?`, ${n(max(volo,'vel'),1)} con la presa`:''}`);
-  // v2.07: non conta chi la prende mentre il corpo disegnato si sta ancora alzando dal nuoto (movimento «alza» oltre metà): ha la testa bassa sull'acqua e la palla
-  // ferma, che la mano del gioco sta pescando, gli passa a 15 cm dalla testa per quattro fotogrammi. Difetto noto in docs/decisioni-superate.md
+  // v2.11: contano di nuovo tutti, anche chi la prende mentre il corpo disegnato si sta ancora alzando dal nuoto (la v2.07 li lasciava fuori: testa bassa
+  // sull'acqua e palla ferma che gli passava a 15 cm). Ora la palla che non è nella mano resta a 28 cm dal centro della testa (PALLA_VISO in grafica/pose.js)
   assert.ok(via.length>=5&&min(via,'faccia')>.23,`chi riparte a nuoto non se la porta alla faccia: ${n(min(via,'faccia'))} m`);
   assert.ok(max([...video,...via],'salto')<.24,`la palla non salta: ${n(max([...video,...via],'salto'))} m`);
   assert.deepEqual(errori,[]);console.log('OK LA PALLA SI RACCOGLIE COME NEL VIDEO');

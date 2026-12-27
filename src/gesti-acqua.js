@@ -188,8 +188,9 @@ export function vaRovesciato(p,aim){
   return press<R.pressato&&libero>R.libero;
 }
 /** Verso di chi passa (v1.89): la porta se così vede il compagno, se no si gira quanto basta per averlo entro PASSAGGI.guarda gradi dal petto. */
-export function frontePassaggio(p){
-  const gx=goalX(p.team)-p.x,gz=-p.z,aim=p.act?.aim; if(!aim) return [gx,gz];
+// v2.11: «verso» = un punto a cui si pensa di passare prima che il gesto parta (chi torna dritto dopo lo scivolamento all'indietro, scivola-indietro.js)
+export function frontePassaggio(p,verso){
+  const gx=goalX(p.team)-p.x,gz=-p.z,aim=verso||p.act?.aim; if(!aim) return [gx,gz];
   const mx=aim[0]-p.x,mz=aim[1]-p.z,a=Math.atan2(gx*mz-gz*mx,gx*mx+gz*mz),oltre=Math.abs(a)-PASSAGGI.guarda*Math.PI/180; if(oltre<=0) return [gx,gz];
   const g=Math.sign(a)*oltre,c=Math.cos(g),s=Math.sin(g); return [gx*c-gz*s,gx*s+gz*c];
 }

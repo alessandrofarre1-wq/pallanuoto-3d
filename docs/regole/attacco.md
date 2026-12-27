@@ -209,9 +209,22 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Entrate reattive v0.68 (`entrate.js`): contro pressing stretto3→2→taglio verso5, specchio3→4→1 con mano/abilità adeguate,2 al palo e mezze entrate1/5 solo con testa avanti e marcatore vicino poco reattivo. Il taglio parte al rilascio reale dell’appoggio; il portatore sceglie fra entrante libero, ala che sale3,25m se il suo difensore stringe, oppure circolazione. A/B/C dopo almeno6s e2passaggi, senza interrompere la controfuga; dopo fallo recente si può partire subito. Resta pausa12s fra entrate automatiche; comandi manuali conservati. Vale anche dopo un fallo e la sua ripresa. Niente premio automatico al gol o al rigore.
 - Atleta, posto e accoppiamento sono distinti: `occupantiAttacco`/`postoAttacco`, `centroAttacco`, `accoppiamenti.uomini`. Dopo il taglio si coprono i posti nuotando; alla perdita palla si rientra dalle coordinate raggiunte. Preset **Falso centro**: non specialista al centro, uscita per trascinare il marcatore forte, attesa del corridoio e subentro della boa vera. La CPU legge una disposizione/situazione già presente; non costruisce da zero la preparazione del falso centro. Lo schema salvato non cambia. HUD con posto attuale e #calotta distinta.
 
+### Scivolamento all’indietro con la palla protetta (v2.11, Ale)
+
+Ale, 26/12: «questo movimento viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell'avversario, in modo da avere più visuale». Regola in `puoScivolare` (`scivola-indietro.js`), numeri in `INDIETRO` (`taratura.js`).
+
+- **Chi**: ha la palla in mano da almeno 1 s (`attesa`), è dritto, non sta facendo un gesto, una finta, uno scarto o un giro. Mai il portiere, il centroboa (chi occupa il posto al centro o è in lotta), il giocatore comandato da chi gioca, chi ha un tiro libero; mai in un rigore o in una sfida del training center.
+- **Situazione**: uomini pari, attacco schierato (mai in ripartenza o controfuga), almeno 6 s sui 28 secondi e sul tempo, fra 3,5 e 10 m dalla linea di porta (`porta`).
+- **Chi lo marca**: l’avversario più vicino sta fra 0,5 m (`addosso`) e 1,5 m (`vicino`, lo stesso numero sotto cui il computer non finta), dalla parte della porta e davanti al petto. Se è dietro o lontano, niente.
+- **Acqua libera**: il punto d’arrivo, 1 m più indietro in linea con chi lo marca, sta a più di 0,7 m dal bordo, senza altri avversari entro 1,15 m né compagni entro 1,3 m.
+- **Quante volte**: una prova per palla tenuta; quando può lo fa 3 volte su 10 (`computer`), le altre resta a proteggerla; almeno 4 s fra due nella stessa azione (`pausa`); costa il 3% di fiato. Circa 14 a partita.
+- **Come**: 1 m in 0,9-1 s (punta 1,4 m/s, rallenta dal 60% della strada), sempre rivolto a chi lo marca; 0,5 s per tornare dritto (`torna`), prima non passa; poi per 0,9 s cerca il passaggio: al centroboa con rischio accettato 0,3, se no il migliore; se non c’è decide come sempre. Tira solo con le regole di sempre.
+- **Palla**: finché scivola rubargliela riesce 0,12 volte il solito (`ruba`); falli ed espulsioni invariati; chi marca segue subito e non viene mai fermato. Nel video, tornando dritto, la palla viene premuta sott’acqua: nel gioco no, è fallo.
+- Misure: `npm run sonda-indietro` (4 partite fra computer), prova `npm run scivola-indietro`.
+
 ### Finte del computer solo con un motivo (v2.07)
 
-Il computer finta solo dove il tiro è una minaccia vera: entro 8 m, corpo verso la porta, nessun avversario entro 1,5 m, e un difensore davanti o il portiere da spostare; chi deve solo passare finta soltanto con la porta in vista. Con un avversario a un braccio la palla si protegge o si passa. Testo completo in [corpo-gesti](corpo-gesti.md) («Finte con un motivo»), numeri in `FINTA_MOTIVO`.
+Il computer finta solo dove il tiro è una minaccia vera: entro 8 m, corpo verso la porta, nessun avversario entro 1,5 m, e un difensore davanti o il portiere da spostare; chi deve solo passare finta soltanto con la porta in vista. Con un avversario a un braccio la palla si protegge, si passa oppure si scivola all’indietro (v2.11, qui sopra). Testo completo in [corpo-gesti](corpo-gesti.md) («Finte con un motivo»), numeri in `FINTA_MOTIVO`.
 
 ### Finte contro il muro (v1.29)
 

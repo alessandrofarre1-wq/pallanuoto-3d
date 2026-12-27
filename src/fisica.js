@@ -23,6 +23,7 @@ import { centroAttacco } from './entrate.js';
 import { nonLaRiprende } from './palla-a-fianco.js';
 import { sullAcqua } from './passaggio-acqua.js';
 import { aggiornaGiro, giroDopo, giroInVolo } from './giro-ricezione.js';
+import { fronteScivolo, passoScivolo, scivoloDietro } from './scivola-indietro.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
 import { ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
@@ -52,6 +53,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const chiudeTiro=!!dopoTiro&&dopoTiro.t<DOPO_TIRO.tiene;
   // v1.84 (gesti-acqua.js): dribbling e sforbiciata danno una spinta; chi nuota sul dorso guarda la palla; il passaggio rovesciato non gira il corpo
   const spintaScarto=passoScarto(p), scarto=scartoInCorso(p), dorso=suDorso(p), rovescio=!!(p.act&&!p.act.done&&p.act.rovesciato);
+  const spintaScivolo=passoScivolo(p), scivolo=scivoloDietro(p);      // v2.11: scivolamento all'indietro con la palla protetta
   if(scarto) sprint=true;
   if(chiudeTiro) sprint=false;
   const mag=Math.hypot(dx,dz), moving=mag>0.05, swimming=mag>0.5&&!chiudeTiro;
@@ -105,6 +107,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // v2.03: nel giro con la palla il corpo lo gira il disegno (grafica/giro-vista.js); il fronte del gioco resta quello di prima anche se si sposta verso la palla
   else if(giroInVolo(p)||giroDopo(p)){ tfx=p.fx; tfz=p.fz; }
   else if(riceveFronte){ tfx=goalX(p.team)-p.x;tfz=-p.z; }
+  // v2.11 (scivola-indietro.js): chi scivola all'indietro con la palla resta rivolto a chi lo marca: non si gira di spalle (è appena andato via da lui per
+  // vedere) e non si volta dove scivola; mentre torna dritto guarda il compagno a cui pensa di passare
+  else if(scivolo) [tfx,tfz]=fronteScivolo(p,scivolo);
   else if(hold&&!moving&&!gestoAttivo&&!staFintando&&!p.isGK&&game.penalty!==p&&p.pressatoUntil>game.time&&p.pressatoDa&&sp<1){
     // Una sola rotazione angolare: il blend di due vettori opposti poteva
     // lasciare fermo il corpo invece di proteggere il pallone.
@@ -138,6 +143,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // da verticale si riparte subito, ma finché il corpo non è disteso non si spinge a piena forza
   if(swimming) base*=(0.62+0.38*p.oriz)*(dorso?DORSO.spinta:1);
   base*=spintaScarto;
+  base*=spintaScivolo;      // v2.11: la spinta delle gambe nello scivolamento all'indietro con la palla
   if(p.bloccatoSpalla>game.time) base*=MEZZA_ROTAZIONE.freno;
   const stordito=game.time+(game.rimessaLaterale?.attesa||0)<p.stunUntil;
   if(stordito)base*=0.15;

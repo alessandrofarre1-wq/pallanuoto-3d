@@ -205,7 +205,9 @@ try {
     // v1.89: 995 → 1212, chi passa si gira verso il compagno: la palla parte da un punto un po' diverso e le azioni dopo cambiano.
     // v2.05: 1212 → 1261, il portiere torna in porta a nuoto dopo lo scatto d'inizio: nei primi 2 s è in un punto un po' diverso e guarda lungo la
     // linea di porta; le azioni dopo cambiano.
-    assert.equal(snapshot.rngCalls, 1261, 'v2.05: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v2.11: 1261 → 1018, scivolamento all'indietro con la palla protetta: chi ha la palla ed è pressato davanti tira a sorte se scivolare
+    // (INDIETRO.computer): dalla prima palla tenuta sotto pressing le estrazioni cambiano e le azioni dopo vanno in un altro modo.
+    assert.equal(snapshot.rngCalls, 1018, 'v2.11: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {

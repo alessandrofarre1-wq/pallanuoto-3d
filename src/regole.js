@@ -34,7 +34,8 @@ import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
 import { chiudiDirottata, provaFianco } from './palla-a-fianco.js';
 import { giroAllaPresa } from './giro-ricezione.js';
-import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
+import { scivoloDietro } from './scivola-indietro.js';
+import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INDIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { battiScadenza } from './scadenza-possesso.js';
 export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
@@ -693,8 +694,11 @@ export function tackle(d,c,o){
   // Chi protegge la palla (corpo in mezzo: difensore alle spalle, o palla tenuta lontana) non si deruba quasi mai.
   // Si ruba soprattutto il palleggio preso di lato in controfuga e la palla tenuta troppo a lungo sotto pressione.
   const aLungo=clamp((ball.holdTime-3)/3,0,1);
+  // v2.11 (scivola-indietro.js): chi scivola all'indietro tiene la palla a braccio teso dalla parte lontana, con il corpo e il braccio libero in mezzo:
+  // rubargliela è difficile come a chi ha il difensore alle spalle (INDIETRO.ruba). Falli ed espulsioni restano quelli di chi contrasta da davanti
+  const lontana=scivoloDietro(c)?INDIETRO.ruba:1;
   const pRuba=clamp(0.021*(lato==='davanti'?1:lato==='lato'?1.1:0.12)*(palla==='palleggio'?(lato==='lato'?2.4:1.5):palla==='appoggiata'?0.8+1.6*aLungo:0.2)
-    *clamp(1+1.4*diff,0.45,1.8)*(press?1.2:1)*(o.stealMul||1),0.004,0.4);
+    *clamp(1+1.4*diff,0.45,1.8)*(press?1.2:1)*(o.stealMul||1)*lontana,0.004,0.4);
   const pFallo=clamp(0.27*(lato==='dietro'?1.9:lato==='lato'?1:0.75)*(palla==='alzata'?1.6:1)*(0.6+0.4*fDis)*(press?1.2:1),0.05,0.7);
   const r=rnd();
   if(r<pRuba){ registraPallaRubata(d,c); giveBall(d); annuncia('possesso','Palla rubata!',{p:d}); return 'rubata'; }

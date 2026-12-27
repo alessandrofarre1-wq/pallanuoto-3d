@@ -746,6 +746,28 @@ export const SFORBICIATA=Object.freeze({ da:.85, a:2, dietro:-.3, durata:.5, spi
 export const DORSO=Object.freeze({ spinta:1.35 });      // v1.87: 1,2 → 1,35, la velocità sul dorso resta quella di prima dello SCATTO più basso
 export const STACCO=Object.freeze({ attesa:.5, dura:1.7, lato:1.7, pausa:12, palla:[3,8.5], profondita:[2.3,4.6], acqua:1.15, reagisce:[.4,.25],
   libero:.95, rischio:.32, tira:.5 });      // v1.87: dura 1,5 → 1,7, rischio 0,27 → 0,32: prima il passaggio partiva tardi e ne arrivava la metà
+// SCIVOLAMENTO ALL'INDIETRO CON LA PALLA PROTETTA (v2.11, scivola-indietro.js; video del 26/12, dove due giocatori lo ripetono tre volte, e parole di Ale:
+// «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell'avversario, in modo da avere più visuale»). I manuali non lo misurano:
+// metri e secondi sono letti dal video, il resto sono stime di gioco misurate con strumenti/sonda-indietro.mjs.
+// vicino: m entro cui chi marca è «a un braccio» (lo stesso di FINTA_MOTIVO.spazio: lì il computer non finta); addosso: più vicino di così i corpi si toccano,
+// non c'è acqua per partire; davanti: coseno entro cui chi marca sta dalla parte della porta e davanti al petto (chi si è già girato di spalle protegge la
+// palla con il corpo); dritto: assetto sotto cui è in verticale; porta: da quanti a quanti m dalla linea di porta (il perimetro: più sotto si tira).
+// metri e durata: quanta acqua guadagna e in quanto (nel video il bacino fa 0,75 m in 1,05 s fra abbassare la palla e la scivolata, e altri 0,35-0,45 m
+// mentre le gambe tornano sotto; la testa 1,3 m; deciso con Ale: circa 1 m in circa 1 s); oltre: secondi in più dopo cui smette comunque (qualcuno lo ferma).
+// spinta: velocità rispetto allo scivolamento in verticale di sempre (lì circa 0,7 m/s: con 2 il bacino va a 1,3 m/s, nel video la testa 1,3 di media e 2 di
+// punta; UOMO_MOVIMENTO.slancio è 1,7); frena e arriva: da che parte della strada rallenta e fino a quanto della spinta (le gambe tornano sotto il corpo);
+// carota: m a cui sta il punto verso cui scivola (sotto 1 m non cerca strade intorno agli altri).
+// torna: secondi per tornare dritto sopra le anche con la palla di nuovo alta, prima dei quali non passa (nota del video: subito dopo lo scivolamento si torna
+// dritti con le gambe svelte e le ginocchia verso l'addome, «altrimenti il passaggio non è buono»; nel video 1,1 s, ma lì aspetta che il compagno gli torni
+// sotto per ripetere); passa: secondi in cui cerca il passaggio, prima al centroboa; rischio: rischio di intercetto accettato per il centroboa.
+// attesa: secondi con la palla in mano prima di pensarci (prima guarda se c'è un passaggio; con 0,5 i momenti buoni erano 65 a partita, troppi: con 1 sono
+// circa 38); computer: quante volte su uno lo fa quando può (le altre resta a proteggerla: è anche il confronto della sonda; con 0,3 sono circa 13
+// scivolamenti a partita, uno ogni tre attacchi schierati); pausa: secondi fra due nella stessa azione; fiato: quanto costa (come la sforbiciata).
+// bordo, acqua e compagni: m liberi dal bordo, dagli altri avversari e dai compagni nel punto d'arrivo (acqua come STACCO.acqua, compagni come il dribbling).
+// ruba: per quanto si moltiplica la probabilità di rubare la palla a chi scivola (0,12 è lo stesso numero di chi contrasta da dietro in regole.js: la palla
+// sta dalla parte lontana, a un braccio; falli ed espulsioni restano quelli di sempre e chi marca non viene mai fermato).
+export const INDIETRO=Object.freeze({ vicino:1.5, addosso:.5, davanti:.5, dritto:.4, porta:Object.freeze([3.5,10]), metri:1, durata:1, oltre:.25,
+  spinta:2, frena:.6, arriva:.5, carota:.9, torna:.5, passa:.9, rischio:.3, attesa:1, computer:.3, pausa:4, fiato:.03, bordo:.7, acqua:1.15, compagni:1.3, ruba:.12 });
 // PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. Dalla v1.89
 // (Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso») è un gesto raro: solo in controfuga, nuotando almeno a «corsa» m/s con un
 // avversario entro «pressato» m, verso un compagno oltre «angolo» gradi dal petto, entro «lontano» m e senza avversari entro «libero» m, e non

@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.10.0",
+  "version": "2.11.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -225,6 +225,8 @@
     "presa-alta": "node tests/presa-alta-v196.mjs",
     "giro-ricezione": "node tests/giro-ricezione-v203.mjs",
     "sonda-giro": "node strumenti/sonda-giro.mjs",
+    "scivola-indietro": "node tests/scivola-indietro-v211.mjs",
+    "sonda-indietro": "node strumenti/sonda-indietro.mjs",
     "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
