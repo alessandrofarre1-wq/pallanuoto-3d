@@ -8,9 +8,11 @@ import { animateWater, ball3d, camera, contatti, freccia, mirino, passMark, rend
 import { gocceMesh } from './acqua-eventi.js';
 import { quotaSuperficie, tempoAcqua } from './sottacqua.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
+import { ESULTANZA_HD } from './esultanza-vista.js';
 import { animaFigurante } from './pregara-animazioni.js';
 import { dolce, posizionaPregara, preparaFiguranti, preparaScambi } from './pregara-coreografia.js';
-import { preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
+import { DURATA_RISCALDAMENTO } from './pregara-esercizi.js';
+import { dettaglioInquadratura, preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
 export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
 import { raccordaCameraContesa } from './render.js';
@@ -63,7 +65,7 @@ export function apriScenaPregara({teams}){
   void preparaAccappatoi();
   const root=new THREE.Group();root.name='Pregara';root.userData.pregara=true;
   const squadre=teams.map(preparaFiguranti),persone=squadre.flat();
-  regia={root,squadre,persone,visibili:new Map(),acqua:tempoAcqua.value,ultimaFase:null,voli:new Map(),
+  regia={root,squadre,persone,visibili:new Map(),acqua:tempoAcqua.value,ultimaFase:null,voli:new Map(),inQuadro:[],
     pos:camera.position.clone(),q:camera.quaternion.clone(),fov:camera.fov};
   for(const t of teams)for(const p of t.players)nascondi(p.mesh.g);
   for(const o of [ball3d,shadow,ring,mirino,passMark,freccia,schiuma,contatti,gocceMesh])nascondi(o);
@@ -157,45 +159,67 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(!regia)return;
   const cambio=fase!==regia.ultimaFase,{persone,squadre}=regia;
   for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
-  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*6):[];
+  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*DURATA_RISCALDAMENTO):[];
   for(const m of Object.values(attrezzatura))m.count=0;
   inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,fase==='rientro'||fase==='tuffo'?squadre[0]?.[0]?.x:undefined,squadre[0][0].team.dir);
   if(fase==='linea')raccordaCameraContesa(dolce((progresso-.54)/.43),dt);
   animateWater(regia.acqua+secondi);
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  regia.inQuadro.length=0;
   for(const p of persone){
     const g=p.mesh.g;sfera.center.set(p.x,p.secco?.98:.25,p.z);
     g.visible=p.visibile&&frustum.intersectsSphere(sfera);
     const animaPalla=p.gesto==='tiro'||p.gesto==='portiere'||p.gesto==='passaggio';
     if(!g.visible&&!animaPalla)continue;
-    vestiFigurante(p,fase,sfera.center.distanceTo(camera.position));
+    vestiFigurante(p,fase);
+    if(g.visible && p.mesh.corpo){
+      punto.copy(sfera.center).project(camera);
+      // Importa la grandezza sullo schermo: due compagni in secondo piano
+      // non sottraggono dettaglio alle mani e ai visi al centro del saluto.
+      const distanza=sfera.center.distanceTo(camera.position);
+      p.altezzaInQuadro=1.8*camera.projectionMatrix.elements[5]/(2*Math.max(1,distanza));
+      p.rilievoInQuadro=p.altezzaInQuadro/(1+.70*punto.x*punto.x+.26*punto.y*punto.y);
+      regia.inQuadro.push(p);
+    }
     animaFigurante(p,secondi,Math.min(.1,Math.max(0,dt)));
-    if(fase==='acqua' && g.visible && p.gesto==='scatto' && (p.i===4 || p.i===5)) ascoltaNuoto(p,cambio);
-    else if(p.altezzaMani) p.altezzaMani=null;
+
     const contattoInCorso=g.visible&&p.tuffo!==null&&spruzzoTuffo(p,secondi);
     if(p.secco){istanza(attrezzatura.ombre,p.x+.11,.327,p.z-.10,.66,.92,-Math.atan2(p.fz,p.fx));}
-    else if(p.visibile&&!contattoInCorso&&fase!=='linea'&&(p.tuffo===null||p.primaBracciata>.70)){
-      const ondula=.93+.10*Math.sin(secondi*5+p.uid),nuota=p.oriz>.5;
-      const x=p.x-(nuota?.32:0)*p.fx,z=p.z-(nuota?.32:0)*p.fz;
-      istanza(attrezzatura.increspature,x,quotaSuperficie(x,z)+.023,z,(nuota?1.52:.82)*ondula,.75*ondula,-Math.atan2(p.fz,p.fx));
+    else if(g.visible&&!contattoInCorso&&(p.tuffo===null||p.primaBracciata>.70)){
+      const andatura=THREE.MathUtils.clamp(Math.hypot(p.vx,p.vz)/1.8,0,1);
+      if(fase==='linea'&&andatura<.05)continue;
+      const ondula=.93+.10*Math.sin(secondi*5+p.uid);
+      const spinta=(fase==='linea'||fase==='cerchio')?andatura:(p.oriz>.5?1:0);
+      const x=p.x-.33*spinta*p.fx,z=p.z-.33*spinta*p.fz;
+      istanza(attrezzatura.increspature,x,quotaSuperficie(x,z)+.023,z,(.82+.75*spinta)*ondula,(.62+.16*spinta)*ondula,-Math.atan2(p.fz,p.fx));
     }
   }
   disegnaPalloni(scambi);
-  for(const p of persone){
-    if(!p.conduce)continue;
-    // La bracciata spinge il pallone libero davanti alla testa. L'onda ne
-    // determina la linea di galleggiamento, come nel motore della partita.
-    const battuta=Math.sin(secondi*6.5+p.uid),distanza=.72+.075*battuta;
-    const x=p.x+p.fx*distanza-p.fz*battuta*.032,z=p.z+p.fz*distanza+p.fx*battuta*.032;
-    const y=quotaSuperficie(x,z)+quotaGalleggiamentoVistaPalla+.012*(1+battuta);
-    istanza(attrezzatura.palloni,x,y,z,1,1,secondi*1.6+p.uid);
-  }
   for(const m of Object.values(attrezzatura)){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}
   const h=renderer.domElement.clientHeight||innerHeight;
-  const seduti=fase==='linea'&&persone.every(p=>p.titolare||!p.visibile);
+  const seduti=fase==='rientro'||fase==='cerchio'||fase==='linea';
   if(!regia.panca){regia.panca=scene.getObjectByName('Panchine delle nazionali');nascondi(regia.panca);}
   if(regia.panca)regia.panca.visible=seduti;
-  preparaTribunaPregara(camera,h,stimacostoScena(scene,camera),dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);
+  const costo=stimacostoScena(scene,camera);
+  regia.inQuadro.sort((a,b)=>b.rilievoInQuadro-a.rilievoInQuadro);
+  let microfoni=0;
+  for(const p of regia.inQuadro){
+    const scatta=fase==='acqua'&&p.gesto==='scatto'&&p.postoEsercizio<2;
+    const nuotaInLinea=(fase==='cerchio'||fase==='linea')&&p.oriz>.45&&Math.hypot(p.vx,p.vz)>.35;
+    if((scatta||nuotaInLinea)&&microfoni<2){
+      ascoltaNuoto(p,cambio||p.ultimoAscolto!==regia.ultimoFrame);
+      p.ultimoAscolto=secondi;microfoni++;
+    }
+    const desiderato=p.altezzaInQuadro>.34?2:p.altezzaInQuadro>.13?1:0;
+    for(let livello=desiderato;livello>0;livello--){
+      // Lo stesso tetto del primo piano del marcatore lascia margine a
+      // panchina e pubblico. Il cambio di geometria non aggiunge una draw.
+      const extra=dettaglioInquadratura(p,livello,ESULTANZA_HD.limite-costo.triangoli);
+      if(extra>0){costo.triangoli+=extra;break;}
+    }
+  }
+  regia.ultimoFrame=secondi;
+  preparaTribunaPregara(camera,h,costo,dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);
   renderer.info.reset();renderer.render(scene,camera);regia.ultimaFase=fase;
   return renderer.domElement;
 }

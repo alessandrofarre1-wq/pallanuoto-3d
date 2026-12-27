@@ -38,10 +38,8 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
       },
       onError() { if (attiva === cue) attiva = null; },
     });
-    if (i === 0 && attiva === cue) {
-      if (cue.episodio) onEpisodio?.(cue.episodio);
-      onCue?.(cue);
-    }
+    if (attiva === cue && prima.id === cue.episodio?.id) onEpisodio?.(cue.episodio);
+    if (i === 0 && attiva === cue) onCue?.(cue);
   }
   function aggiorna(momento) {
     if (chiusa || !Number.isFinite(momento?.secondi)) return;
@@ -77,7 +75,7 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
   function chiudi() { if (!chiusa) { chiusa = true; chiusura.abort(); pausa(); } }
   const inFrequenza = piano.cues.filter(c => (!c.facoltativo || frequenza !== 'discreta') && (!c.soloVivace || frequenza === 'vivace'));
   // A parità di precedenza serviamo prima la battuta che scade per prima.
-  // La regia pesa una notizia verificata più di una descrizione generica.
+  // Il precedente, il risultato e la classifica hanno finestre distinte.
   piano = { ...piano, cues: inFrequenza.slice().sort((a, b) => b.priorita - a.priorita || a.entro - b.entro) };
   const pronto = prepara();
   return { aggiorna, pausa, chiudi, pronto, getDebug: () => ({ scena: istante?.fase, attiva: attiva?.id, ascoltate: [...usati] }) };

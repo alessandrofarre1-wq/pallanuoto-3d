@@ -1,6 +1,19 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cavitaAtleta, superficiePelle } from './rilievo-atleta.js';
+
+// Panchina e presentazione vestono lo stesso tessuto fal.ai. Il GLB e le
+// texture Rodin del primo piano si caricano una volta per entrambe le scene.
+let atletaPanchina;
+export function caricaAtletaPanchina() {
+  atletaPanchina ??= new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb').catch(errore=>{
+    atletaPanchina=null;
+    console.warn('Caricamento atleta in panchina',errore);
+    return null;
+  });
+  return atletaPanchina;
+}
 
 // Una texture per tutti i numeri, disegnati sulle due tempie della calotta.
 // Il margine di ciascuna cella lascia aria intorno anche a un numero di due cifre.

@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {creaPubblico3D} from './pubblico-3d.js';
 import {qualitaVisiva} from './qualita.js';
 import {creaArbitro} from './arbitro.js';
+import {caricaAtletaPanchina} from './divise-panchina.js';
 import {creaPanchine} from './riserve-panchina.js';
 import {atlanteCostumi} from './costumi.js';
 import {comparsePerReplay} from '../panchina.js';
@@ -40,7 +41,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
     fetch(base+'folla3d/manifest.json').then(r=>{if(!r.ok)throw Error('Caricamento pubblico 3D');return r.json();}),
     new GLTFLoader().loadAsync(base+'arbitro.glb'),
     new GLTFLoader().loadAsync(base+'arbitro-corpo-originale.glb'),
-    new GLTFLoader().loadAsync(base+'panchina-atleta.glb').catch(e=>{console.warn('Caricamento atleta in panchina',e);return null;}),
+    caricaAtletaPanchina(),
   ]);
   const caricati=await Promise.all(dati.models.map(async m=>{
     const [gltf,b]=await Promise.all([new GLTFLoader().loadAsync(base+'folla3d/'+m.file),fetch(base+'folla3d/'+m.palette.file).then(r=>{if(!r.ok)throw Error('Pose pubblico 3D');return r.arrayBuffer();})]);

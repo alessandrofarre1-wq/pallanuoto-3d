@@ -1,4 +1,5 @@
-import { FASI_PREGARA, DURATA_PREGARA } from '../pregara-tempi.js';
+import { FASI_PREGARA, DURATA_PREGARA, momentoPregara } from '../pregara-tempi.js';
+import { dossierPregara } from './dossier-pregara.js';
 import { pausaFraIncisioni } from './regia.js';
 import { notizieMercato } from './dati/mercato-pregara.js';
 
@@ -107,6 +108,33 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const indica = (tipo, f) => { const fatto = { tipo, ...f }; fatti.push(fatto); return fatto; };
   const partita = dati.partita, competizione = dati.competizione || partita?.tipo || dati.torneo?.tipo;
   const risultati = risultatiPregara({ ...dati, partita, competizione }, codici, nome);
+  const dellaGara = risultati.filter(r => r.competizione === competizione);
+  const perSquadra = codici.map(c => dellaGara.filter(r => r.casa === c || r.ospite === c));
+  const gare = Math.min(5, ...perSquadra.map(partite => partite.length));
+  let forma;
+  if (gare) {
+    const righe = perSquadra.map((partite, i) => {
+      const c = codici[i];
+      let fatti = 0, subiti = 0;
+      for (const r of partite.slice(0, gare)) {
+        const casa = r.casa === c;
+        fatti += casa ? r.golCasa : r.golOspite;
+        subiti += casa ? r.golOspite : r.golCasa;
+      }
+      return { codice: c, fatti: fatti / gare, subiti: subiti / gare };
+    });
+    forma = indica('forma', { competizione, nomeCompetizione: nomiGare[competizione] || competizione,
+      fonte: dellaGara[0].fonte, gare, righe });
+  }
+  // Il reparto è quello in cui il giocatore parte oggi: una riserva promossa
+  // titolare conta nel posto assegnato e non in quello naturale della scheda.
+  const profili = teams.map(t => {
+    const posti = Array.from({ length: 7 }, (_, i) => t.players?.find(p => p.i === i)?.scheda?.ovr);
+    if (!posti.every(v => Number.isFinite(v) && v > 0 && v <= 100)) return null;
+    const perimetro = Math.round(posti.slice(2, 6).reduce((somma, v) => somma + v, 0) / 4);
+    return { codice: codice(t), valori: [posti[0], posti[6], posti[1], perimetro] };
+  });
+  const reparti = profili.every(Boolean) && indica('reparti', { righe: profili, fonte: 'valutazioni-titolari' });
   const recenti = risultati.filter((r, i, a) => a.findIndex(v => v.competizione === r.competizione && v.squadra === r.squadra && v.diretto === r.diretto) === i);
   const ultime = recenti.filter(r => risultati.find(p => p.competizione === r.competizione
     && (p.casa === r.squadra || p.ospite === r.squadra)) === r);
@@ -146,32 +174,30 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const prendi = (phase, variant, campi = {}) => varianteDi(clip.filter(c => c.phase === phase && (variant == null || c.variant === variant)
     && Object.entries(campi).every(([k, v]) => c[k] === v)));
   const nomeAudio = (c, v = 'nome') => prendi('squadra', v, { teamCode: c });
-  const registra = (id, scena, da, entro, parti, fatto, extra = {}) => {
-    if (!parti.length || parti.some(p => !p)) return;
-    const durata = parti.reduce((tot, p, i) => tot + p.duration + (i ? pausaPartiPregara(parti[i - 1], p) : 0), 0);
+  const durataParti = parti => parti.reduce((tot, p, i) => tot + p.duration + (i ? pausaPartiPregara(parti[i - 1], p) : 0), 0);
+  const registra = (id, da, entro, parti, fatto, extra = {}) => {
+    if (!parti.length || parti.some(p => !p) || !fatto && !extra.saluto) return;
+    const durata = durataParti(parti);
     if (durata > entro - da - .12) return;
-    cues.push({ id, scena, da, entro, parti, durata, priorita: extra.apertura ? 100 : fatto ? 65 : 35, speaker: parti[0].speaker, testo: fatto?.testo || parti.map(c => c.text).join(' '), fatto, ...extra });
+    cues.push({ id, scena: momentoPregara(da).fase, da, entro, parti, durata, priorita: 65,
+      speaker: parti[0].speaker, testo: fatto?.testo || parti.map(c => c.text).join(' '), fatto, ...extra });
   };
   const persona = g => archivio.nomi?.get(g?.identity);
+  const identita = new Set(teams.flatMap(t => giocatori(t).map(g => codice(t) + ':' + g.id)));
   const fontiStorie = dati.storieLocali?.(al) ?? archivio.storiche ?? [];
-  const audioStorie = new Map((archivio.storiche || []).map(s => [s.id, s.clip]));
-  const schede = fontiStorie.filter(s => dataISO(s?.storia?.data) && s.storia.data <= al && fontiWeb(s.fonti)
-    && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c)));
-  const recentiStoria = dati.episodiRecenti || [];
-  const scegliStoria = elenco => {
-    const nuove = elenco.filter(s => !recentiStoria.includes(s.family));
-    return varianteDi(nuove.length ? nuove : elenco);
-  };
-  const dirette = schede.filter(s => s.storia.squadre.length > 1);
-  const preferite = dirette.length ? dirette : schede.filter(s => s.storia.competizione === competizione);
-  const storia = scegliStoria(preferite.length ? preferite : schede);
-  const profilo = scegliStoria(schede.filter(s => s.family !== storia?.family && s.storia.giocatore));
-  const mettiStoria = s => s && indica('archivio', { id: s.id, testo: s.text, fonte: s.fonti, data: s.storia.data,
+  const audioStorie = new Map((archivio.storiche || []).filter(s => s.clip?.text === s.text).map(s => [s.id, s.clip]));
+  // Le schede concepite per l'azione a volte indicano il portatore con
+  // «questa squadra». In studio il soggetto deve capirsi a occhi chiusi.
+  const daStudio = s => s?.text && !/con la calotta di questa squadra|\b(?:da|a|di) (?:il|lo|i|gli) |\b(Singapore) \1\b/iu.test(s.text);
+  const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data <= al && fontiWeb(s.fonti)
+    && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
+    && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
+  const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante });
+  const fattoStoria = s => indica('archivio', { id: s.id, testo: s.text, fonte: s.fonti, data: s.storia.data,
     squadre: s.storia.squadre, identity: s.storia.giocatore });
-  const scheda = mettiStoria(storia), schedaAtleta = mettiStoria(profilo);
+  const episodi = storie.map(s => ({ storia: s, fatto: fattoStoria(s), registrazione: audioStorie.get(s.id) }));
   // Un'indiscrezione registrata ha una fonte, una data e una scadenza. La
   // presenza del giocatore in una rosa diversa non costituisce una notizia.
-  const identita = new Set(teams.flatMap(t => giocatori(t).map(g => codice(t) + ':' + g.id)));
   const stagione = Number.isInteger(carriera?.anno) ? carriera.anno + '-' + String(carriera.anno + 1).slice(-2) : dati.stagione;
   const notizie = notizieMercato.filter(c => ['notiziaConfermata', 'notiziaIndiscrezione'].includes(c.variant)
     && codici.includes(c.teamCode) && fontiWeb(c.fonti) && dataISO(c.data) && c.data <= al
@@ -181,34 +207,33 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     && (c.variant !== 'notiziaIndiscrezione' || c.scadenza && /indiscrezion|potrebbe|non.{0,12}confermat|secondo|accostat/i.test(c.text)));
   const notizia = varianteDi(notizie), mercato = notizia && indica(notizia.variant === 'notiziaConfermata' ? 'trasferimento' : 'indiscrezione',
     { testo: notizia.text, fonte: notizia.fonti, data: notizia.data, squadra: notizia.teamCode });
-  // Il saluto apre la trasmissione. La risposta e i nomi possono proseguire
-  // sull'ingresso in vasca anche quando il primo MP3 arriva in ritardo.
-  registra('saluto', 'tribuna', inizio.tribuna, inizio.ingresso + 2.5, [prendi('saluto')], null, { apertura: true });
-  registra('risposta', 'tribuna', 1, inizio.secco + 2, [prendi('risposta')], null, { apertura: true, dopo: 'saluto' });
-  const coppia = varianteDi(clip.filter(c => c.phase === 'ingresso' && c.variant === 'coppia'
-    && c.teamCodes?.length === 2 && codici.every(t => c.teamCodes.includes(t))));
-  const squadreAudio = coppia ? [coppia] : [nomeAudio(codici[0], 'prima'), nomeAudio(codici[1], 'seconda')];
-  registra('ingresso', 'ingresso', inizio.ingresso, inizio.acqua, squadreAudio.every(Boolean) ? squadreAudio : [prendi('ingresso', 'standard')], null, { apertura: true });
-  const incrocio = recenti.find(r => r.diretto);
-  if (incrocio) {
-    const margine = Math.abs(incrocio.golCasa - incrocio.golOspite);
-    const lettura = prendi('precedente', margine === 0 ? 'pari' : margine === 1 ? 'stretto' : 'altro');
-    registra('incrocio', 'secco', inizio.secco, inizio.acqua + 4, [lettura], incrocio, { priorita: 85 });
-  } else if (scheda) {
-    registra('precedente', 'secco', inizio.secco, inizio.acqua + 4, [audioStorie.get(storia.id)], scheda, { episodio: storia, priorita: 85 });
-  }
-  const risultato = ultime.find(r => r !== incrocio);
-  // La regia mostra le squadre, i gol e gli eventuali rigori in ordine di referto.
-  // Al microfono si legge il particolare della gara in un'unica presa.
-  function aggiungiRisultato(r, id, scena, da, entro) {
+  // Il benvenuto è l'unico intervento privo di un fatto. Da qui in avanti
+  // l'ordine è editoriale: ogni frase può proseguire attraverso i tagli del film.
+  const benvenuti = clip.filter(c => c.variant === 'benvenuto'
+    || ['pregara_saluto_standard_02', 'pregara_saluto_standard_03'].includes(c.id));
+  registra('saluto', 0, 9.5, [varianteDi(benvenuti)], null, { apertura: true, saluto: true, priorita: 100 });
+  const nomiGara = [nomeAudio(codici[0], 'prima'), nomeAudio(codici[1], 'seconda')];
+  const torneoAudio = prendi('competizione', competizione);
+  // La voce della competizione serve soltanto se la modalità la identifica.
+  if (competizione && torneoAudio) nomiGara.push(torneoAudio);
+  const incontro = indica('incontro', { fonte: 'partita', squadre: codici, testo: codici.map(nome).join(' – ') });
+  registra('incontro', 1, 16, nomiGara, incontro, { apertura: true, priorita: 95 });
+
+  const incrocio = recenti.find(r => r.diretto), risultato = ultime.find(r => r !== incrocio);
+  const altra = ultime.find(r => risultato && r !== incrocio && r.competizione !== risultato.competizione);
+  function aggiungiRisultato(r, id, da, entro) {
     const lettura = prendi('referto', r.rigori ? 'rigori' : 'altro');
-    if (!lettura || cues.some(c => c.parti.includes(lettura))) return;
     const valori = r.rigori ? [r.rigoriCasa, r.rigoriOspite] : [r.golCasa, r.golOspite];
     const cifre = valori.map((value, i) => prendi('punteggio', i ? 'secondo' : 'primo', { value }));
-    if (cifre.every(Boolean)) registra(id, scena, da, entro, [lettura, ...cifre], r);
-    if (!cues.some(c => c.id === id)) registra(id, scena, da, entro, [lettura], r);
+    // Chi ascolta deve poter attribuire il punteggio senza guardare il cartello.
+    // Senza i nomi delle due squadre o le due cifre il referto resta in grafica.
+    registra(id, da, entro, [nomeAudio(r.casa), nomeAudio(r.ospite), lettura, ...cifre], r, { priorita: 84 });
   }
-  if (risultato) aggiungiRisultato(risultato, 'risultato', 'acqua', inizio.acqua, inizio.presentazione + 5);
+  if (incrocio) {
+    const margine = Math.abs(incrocio.golCasa - incrocio.golOspite);
+    registra('incrocio', 6, 25, [prendi('precedente', margine === 0 ? 'pari' : margine === 1 ? 'stretto' : 'altro')], incrocio, { priorita: 91 });
+  }
+  if (risultato) aggiungiRisultato(risultato, 'risultato', 17, 40);
   const esterna = (Array.isArray(dati.rumors) ? dati.rumors : []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
     && dataISO(n.data) && dataISO(n.scadenza) && n.data <= al && al <= n.scadenza && fontiWeb(n.fonti)
     && teams.some(t => giocatori(t).some(g => codice(t) + ':' + g.id === n.identity)));
@@ -218,58 +243,74 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     fonte: esterna.fonti, testo: 'Indiscrezione · ' + soggetto.nome + ' accostato a ' + nome(esterna.a) });
   if (movimento) {
     const nomeGiocatore = persona(movimento);
-    const annuncio = varianteDi(clip.filter(c => c.phase === 'mercato' && c.variant === 'confermato' && (nomeGiocatore || !c.text.endsWith('…'))));
-    registra('trasferimento', 'rientro', inizio.rientro, inizio.linea - 3, nomeGiocatore ? [annuncio, nomeGiocatore] : [nomeAudio(movimento.a), annuncio], movimento);
+    const annuncio = varianteDi(clip.filter(c => c.phase === 'mercato' && c.variant === 'confermato' && !c.text.endsWith('…')));
+    if (nomeGiocatore) registra('trasferimento', 28, DURATA_PREGARA - 9,
+      [nomeAudio(movimento.a), annuncio, nomeGiocatore], movimento, { priorita: 89 });
+  } else if (voce && persona(voce)) registra('indiscrezione', 28, DURATA_PREGARA - 9,
+    [prendi('mercato', 'indiscrezione'), persona(voce)], voce, { priorita: 88 });
+  else if (mercato) registra('notizia', 28, DURATA_PREGARA - 9,
+    [clip.find(c => c.id === notizia.id && c.text === notizia.text)], mercato, { priorita: 88 });
+  if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 36, DURATA_PREGARA - 7);
+  if (prossima) {
+    const impegno = prendi('competizione', prossima.competizione);
+    registra('calendario', DURATA_PREGARA - 16, DURATA_PREGARA - .6,
+      [prendi('calendario', 'prossima'), nomeAudio(prossima.casa), nomeAudio(prossima.ospite), ...(impegno ? [impegno] : [])],
+      prossima, { priorita: 60, facoltativo: true });
   }
-  else if (voce && persona(voce)) registra('indiscrezione', 'rientro', inizio.rientro, inizio.linea - 3, [prendi('mercato', 'indiscrezione'), persona(voce)], voce);
-  else if (mercato) {
-    const lettura = clip.find(c => c.id === notizia.id && c.text === notizia.text);
-    registra('notizia', 'presentazione', inizio.presentazione + 2, inizio.rientro, [lettura], mercato, { priorita: 70 });
+  const registrazioni = episodi.filter(e => e.registrazione);
+  const domande = clip.filter(c => c.phase === 'dossier' && c.variant === 'domanda');
+  let domandeUsate = 0;
+  for (const [i, e] of registrazioni.slice(0, 5).entries()) {
+    const da = [5, 15, 25, 37, 47][i];
+    const entro = Math.min(DURATA_PREGARA - .6, da + (i === 0 ? 21 : 24));
+    const mirata = domande.find(c => c.scheda === e.storia.id);
+    // Due scambi tra cronisti bastano. Negli altri intervalli si entra
+    // direttamente nel racconto, anche se la partita ha molti precedenti.
+    let gancio;
+    if (domandeUsate < 2) {
+      if (mirata) gancio = mirata;
+      else if (!i && e.storia.storia.squadre.length === 2) {
+        gancio = varianteDi(clip.filter(c => ['pregara_risultati_precedente_01', 'pregara_risultati_precedente_03'].includes(c.id)));
+      }
+      else if (e.fatto.identity) gancio = prendi('dossier', 'persona');
+      else if (!i && ['club', 'leggenda'].includes(e.storia.storia.ambito)) gancio = prendi('dossier', 'club');
+    }
+    const conDomanda = gancio && durataParti([gancio, e.registrazione]) < entro - da - .12;
+    if (conDomanda) domandeUsate++;
+    registra('storia' + (i + 1), da, entro, conDomanda ? [gancio, e.registrazione] : [e.registrazione], e.fatto,
+      { episodio: e.storia, priorita: 81 - i * 2, facoltativo: i === 4 });
   }
-  if (schedaAtleta && !movimento && !mercato && !voce) {
-    // Una storia personale può accompagnare la sfilata e concludersi sul
-    // primo piano del cinque, senza dover descrivere ogni gesto sul bordo.
-    registra('atletaArchivio', 'presentazione', inizio.presentazione + 2, inizio.rientro,
-      [audioStorie.get(profilo.id)], schedaAtleta, { episodio: profilo, priorita: 70 });
-  }
-  registra('acqua', 'acqua', inizio.acqua, inizio.presentazione + 1, [prendi('riscaldamento')], null, { facoltativo: true });
-  const altra = ultime.find(r => risultato && r !== incrocio && r.competizione !== risultato.competizione);
-  if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 'rientro', inizio.rientro, inizio.linea - 3);
   if (classifica) {
     const [a, b] = classifica.righe, scarto = Math.abs(a.punti - b.punti);
     const variante = !scarto ? 'pari' : scarto === 1 ? 'unPunto' : Math.min(a.posizione, b.posizione) === 1 ? 'primato' : null;
-    if (variante) registra('classifica', 'rientro', inizio.rientro, inizio.linea - 3,
-      [prendi('classifica', variante)], classifica, { priorita: 60 });
+    if (variante) registra('classifica', 36, DURATA_PREGARA - 3,
+      [prendi('classifica', variante)], classifica, { priorita: 87 });
   }
-  if (prossima && !cues.some(c => c.scena === 'rientro')) registra('calendario', 'rientro', inizio.rientro, inizio.linea - 3,
-    [prendi('calendario', 'prossima')], prossima);
-  const presenti = gioc.filter(g => persona(g));
-  const osservati = presenti.length === 2 && presenti.every(p => p.titolare);
-  const protagonisti = presenti.length ? { fonte: osservati ? 'formazione' : 'rosa',
-    testo: presenti.map(p => p.nome).join(' · ') } : null;
-  // Il lancio del cronista introduce la notizia che racconterà la seconda
-  // voce. Un elenco di cognomi interposto la farebbe sembrare scollegata.
-  const contributo = cues.some(c => c.id === 'atletaArchivio' || c.id === 'notizia');
-  const presentazione = [prendi('presentazione', 'standard'), ...(contributo ? [] : presenti.map(persona))];
-  registra('presentazione', 'presentazione', inizio.presentazione, inizio.cinque + 3, presentazione,
-    contributo ? null : protagonisti, { priorita: 78 });
-  // Dopo il racconto sull'atleta il cinque resta al pubblico e alle due file.
-  registra('cinque', 'cinque', inizio.cinque, inizio.rientro + .25, [prendi('cinque', 'traAvversari')],
-    null, { facoltativo: true, soloVivace: contributo });
   if (pronostico) {
     const previsione = pronostico.favorita ? prendi('pronostico', 'favorita', { teamCode: pronostico.favorita }) : prendi('pronostico', 'equilibrio');
-    registra('pronostico', 'rientro', inizio.rientro + .12, inizio.linea - 3, [previsione], pronostico, { priorita: 48 });
+    registra('pronostico', DURATA_PREGARA - 12, DURATA_PREGARA - .35, [previsione], pronostico, { priorita: 55 });
   }
-  registra('cerchio', 'cerchio', inizio.cerchio, inizio.linea - 3, [prendi('cerchio')], null, { facoltativo: true });
-  registra('sprint', 'linea', inizio.linea + .45, DURATA_PREGARA - .35, [prendi('sprint')], null, { priorita: 95 });
 
-  const cartelli = [];
+  // Il cartello contiene solo colonne del referto. La frase incisa e la sua
+  // durata appartengono alla voce e non entrano nella sovrimpressione.
+  const campi = {
+    forma: ['righe','gare','competizione','nomeCompetizione'], reparti: ['righe'],
+    risultato: ['casa','ospite','golCasa','golOspite','rigori','rigoriCasa','rigoriOspite','diretto'],
+    giocatore: ['squadra','identity','nome'], classifica: ['righe'],
+    pronostico: ['valutazioni'], calendario: ['casa','ospite','competizione'],
+  };
+  const cartelli = [], mostrati = new Set();
   function cartello(da, entro, opzioni) {
-    const fatto = opzioni.find(f => f && !cartelli.some(v => v.fatto === f));
-    if (fatto) cartelli.push({ da, entro, fatto });
+    const f = opzioni.find(v => v && !mostrati.has(v));
+    if (!f) return;
+    mostrati.add(f);
+    const fatto = { tipo: f.tipo };
+    for (const k of campi[f.tipo]) fatto[k] = f[k];
+    if (f.tipo === 'calendario') fatto.competizione = nomiGare[f.competizione] || f.competizione;
+    cartelli.push({ da, entro, fatto });
   }
-  cartello(inizio.ingresso + .7, inizio.tuffo - .25, [incrocio, classifica, scheda, risultato, gioc[0]]);
-  cartello(inizio.acqua + .25, inizio.presentazione - .25, [risultato, schedaAtleta, movimento, mercato, gioc[1]]);
-  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [movimento, mercato, voce, altra, classifica, prossima, pronostico, schedaAtleta]);
+  cartello(inizio.ingresso + .45, inizio.secco - .85, [incrocio, classifica, risultato, gioc[0], pronostico]);
+  cartello(inizio.secco - .65, inizio.tuffo - .15, [forma, reparti, risultato, gioc[1], classifica, pronostico]);
+  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [altra, prossima, classifica, pronostico, gioc[0]]);
   return { fatti, cues, cartelli };
 }

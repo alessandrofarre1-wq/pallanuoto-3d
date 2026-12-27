@@ -104,6 +104,10 @@ try {
         for(const p of preparaFiguranti(team))for(const {fase} of sceneBordo){
           for(let fotogramma=0;fotogramma<=180;fotogramma+=6){
             posizionaPregara(p,fase,fotogramma/180,fotogramma/60);
+            if(!p.visibile){
+              if(fase!=='rientro'||p.titolare)throw Error('Manca un tuffatore in campo');
+              continue; // le riserve sono già sulle sedie della panchina
+            }
             if(fondo.x-Math.abs(p.x)<.90)throw Error('Traiettoria troppo vicina alla fune di fondo: '+p.scheda.nome);
             if(p.tuffo===null && laterale.z-p.z<1.38)throw Error('Nuotatore a pelo d’acqua nella corsia');
           }
@@ -234,6 +238,32 @@ try {
           }
         }
         regia.push({fase,prove});
+      }
+      if(!conFoto){
+        // Dopo la presa del servizio il braccio resta sulla stessa mano
+        // all'innesto della clip. Misuriamo i palmi veri, una volta per lato.
+        const { preparaScambi }=await import('/src/grafica/pregara-coreografia.js');
+        const { DURATA_RISCALDAMENTO }=await import('/src/grafica/pregara-esercizi.js');
+        const gruppo=preparaFiguranti({...squadra,idx:0,dir:1});
+        function inAcqua(t){
+          for(const p of gruppo)posizionaPregara(p,'acqua',t/DURATA_RISCALDAMENTO,19+t);
+          return preparaScambi([gruppo],t)[1];
+        }
+        const tiratore=inAcqua(7.5).da;
+        tiratore.mesh=rig;tiratore.num=tiratore.scheda.num;tiratore.mano=indice?'S':'D';
+        const palmo=rig.corpo.prese[tiratore.mano],prima=v.clone();
+        let raccordo=0,frusta=0,preso=false;
+        for(let frame=0;frame<=114;frame++){
+          const t=6.25+frame/60,scambio=inAcqua(t);
+          animaFigurante(tiratore,19+t,1/60);
+          palmo.getWorldPosition(v);
+          const d=v.distanceTo(prima);
+          if(t>7.23&&t<7.30)raccordo=Math.max(raccordo,d);
+          if(t>7.77&&t<=7.95)frusta+=d;
+          if(t>7.01&&t<7.12)preso ||= scambio.aChi===tiratore&&scambio.volo===1&&tiratore.tiene;
+          prima.copy(v);
+        }
+        if(!preso||raccordo>.10||frusta<.55||frusta>1.65)throw Error('Presa e rilascio del tiro con '+tiratore.mano+': '+JSON.stringify({preso,raccordo,frusta}));
       }
       return {fasi,immagini,nome:atleta.scheda.nome,regia};
     }, { conFoto:Boolean(cartella), sceneBordo, indice });

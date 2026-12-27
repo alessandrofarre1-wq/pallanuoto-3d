@@ -1,3 +1,7 @@
+## v2.15 — I sette titolari tornano in acqua
+
+Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano dati sintetici prima del tuffo.
+
 ## v2.13 — Dopo il giro palla i movimenti partivano subito
 
 Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centroboa partivano subito. Dalla v2.13 aspettano fino a 0,9 s (`SCIVOLO_FIANCO.precede`) se fuori qualcuno è marcato stretto, e finché un compagno scivola di fianco (`scivoloPrecede`). Chi ha la palla non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.

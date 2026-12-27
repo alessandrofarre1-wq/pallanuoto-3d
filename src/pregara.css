@@ -17,6 +17,43 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
   font-family: system-ui,sans-serif;
   box-shadow: 0 2px 8px #04142242;
 }
+#pregaraGrafica:is([data-tipo="forma"],[data-tipo="reparti"]) {
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.ptv-pannello-confronto {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: clamp(8px,1.8vh,14px) clamp(12px,1.6vw,22px);
+  border: 1px solid #6fa4ac68;
+  border-radius: 4px 10px 4px 4px;
+  background: linear-gradient(118deg,#112f3efc 0%,#0d2433fc 48%,#102333fa 100%);
+  box-shadow: 0 3px 15px #04142255;
+  overflow: hidden;
+  animation: ptv-entra .32s cubic-bezier(.16,.76,.25,1) both;
+}
+.ptv-pannello-confronto::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(112deg,#71ded0 0% 50%,#132b38 50% 51%,#f3bf70 51% 100%);
+}
+#pregaraGrafica[data-uscita] .ptv-pannello-confronto { animation: ptv-esci .25s ease-in both; }
+@keyframes ptv-entra {
+  from { opacity: 0; transform: translateX(-8px); clip-path: inset(0 90% 0 0); }
+  to { opacity: 1; transform: translateX(0); clip-path: inset(0); }
+}
+@keyframes ptv-esci {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pregaraGrafica .ptv-pannello-confronto, #pregaraGrafica[data-uscita] .ptv-pannello-confronto { animation: none; }
+}
 .ptv-occhiello { color: #a7e4df; font-size: clamp(11px,1.23vw,15px); line-height: 1.16; font-weight: 650; }
 .ptv-titolo, .ptv-squadra strong { display: block; font-size: clamp(16px,2.1vw,27px); line-height: 1.18; }
 .ptv-titolo { margin-top: 2px; }
@@ -34,7 +71,6 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
 .ptv-sigla { color: #f4d184; font-size: .86em; text-decoration: none; }
 .ptv-risultato { margin-top: 3px; font-size: clamp(14px,1.8vw,22px); }
 .ptv-risultato b { flex: none; padding: 1px .4em; color: #092533; background: #a7e4df; font-variant-numeric: tabular-nums; }
-.ptv-testo { margin: 3px 0 0; max-width: 46ch; font-size: clamp(13px,1.55vw,19px); line-height: 1.3; }
 .ptv-dettaglio { display: block; margin-top: 3px; color: #d3e2e8; font-size: clamp(11px,1.3vw,16px); }
 @media (max-width:660px) { #pregaraFormazione { grid-template-columns: repeat(3,auto); column-gap: 8px; } }
 @media (orientation:portrait) { #pregaraTV { visibility: hidden; } }
@@ -42,3 +78,42 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
 #pregaraRaccordo, #pregaraVelatura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #pregaraRaccordo[hidden], #pregaraVelatura[hidden] { display: none; }
 #pregaraVelatura { background: #081822; }
+
+.ptv-confronto {
+  --casa: #7de6d7;
+  --ospite: #ffcd80;
+  width: clamp(280px, 36vw, 435px);
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.ptv-confronto caption { padding: 0 0 .45em; text-align: left; }
+.ptv-testata { display: flex; align-items: baseline; justify-content: space-between; gap: .55em; }
+.ptv-testata .ptv-titolo { margin: 0; color: #fff; font-size: clamp(17px, 2.15vw, 27px); line-height: 1.03; font-weight: 780; letter-spacing: -.035em; }
+.ptv-testata .ptv-dettaglio { margin: 0; max-width: 43%; color: #c1d5df; font-size: clamp(10px, 1.12vw, 13px); line-height: 1.12; text-align: right; text-wrap: balance; }
+.ptv-identita { padding: 0; color: var(--casa); text-align: left; vertical-align: middle; background: linear-gradient(90deg, #1d5158, #16363f); border-inline-start: 3px solid var(--casa); }
+.ptv-identita:last-child { color: var(--ospite); text-align: right; background: linear-gradient(90deg, #2c3437, #51483a); border-inline-start: 1px solid #142b39; border-inline-end: 3px solid var(--ospite); }
+.ptv-nome-squadra { display: flex; gap: .48em; align-items: center; padding: .38em .52em; }
+.ptv-identita:last-child .ptv-nome-squadra { flex-direction: row-reverse; }
+.ptv-emblema { display: grid; flex: none; align-items: center; }
+.ptv-marchio { display: block; width: clamp(20px, 2.55vw, 32px); height: auto; }
+.ptv-nome { min-width: 0; flex: 1; font-size: clamp(12px, 1.45vw, 17px); line-height: 1.09; font-weight: 725; overflow-wrap: anywhere; text-wrap: balance; }
+.ptv-stagione { white-space: nowrap; }
+.ptv-confronto tbody tr { border-bottom: 1px solid #617c894d; }
+.ptv-confronto tbody tr:last-child { border-bottom: 0; }
+.ptv-confronto tbody th { padding: .32em .55em; color: #d3e2e8; font-size: clamp(11px, 1.25vw, 15px); line-height: 1.08; font-weight: 580; }
+.ptv-confronto tbody td { padding: .16em 0; }
+.ptv-confronto tbody tr:first-child > * { padding-top: .33em; }
+.ptv-dato { display: grid; grid-template-columns: minmax(0, 1fr) 3.2ch; column-gap: .35em; align-items: center; font-size: clamp(16px, 1.95vw, 24px); }
+.ptv-dato .ptv-valore { grid-column: 2; grid-row: 1; text-align: right; color: #f0fffc; line-height: 1; letter-spacing: -.035em; font-weight: 780; }
+.ptv-dato .ptv-traccia { grid-column: 1; grid-row: 1; display: block; height: clamp(4px, .7vh, 6px); background: #4a636c; }
+.ptv-confronto td:last-child .ptv-dato { grid-template-columns: 3.2ch minmax(0, 1fr); }
+.ptv-confronto td:last-child .ptv-valore { grid-column: 1; text-align: left; color: #fff6e9; }
+.ptv-confronto td:last-child .ptv-traccia { grid-column: 2; }
+.ptv-barra { display: block; height: 100%; margin-left: auto; background-color: var(--casa); transform-origin: right center; }
+.ptv-confronto td:last-child .ptv-barra { margin-left: 0; background-color: var(--ospite); transform-origin: left center; }
+@keyframes ptv-riempi-confronto { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ptv-confronto .ptv-barra { animation: ptv-riempi-confronto 380ms cubic-bezier(.20,.75,.22,1) var(--ritardo-riga,0ms) backwards; }
+}

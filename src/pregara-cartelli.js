@@ -1,3 +1,5 @@
+import { infograficaForma, profiloSquadre } from './pregara-infografica.js';
+
 // Un solo cartello alla volta. I volti e i palmi del cinque, l'apertura del
 // cerchio e la linea di fondo restano visibili fino alla contesa.
 function elemento(tag, classe, testo) {
@@ -54,12 +56,9 @@ function formazione(dati, lato) {
   return allenatore ? [riga, lista, elemento('small', 'ptv-dettaglio', 'Allenatore · ' + allenatore)] : [riga, lista];
 }
 
-const titoliNotizie = {
-  classifica: 'Classifica prima della gara', archivio: 'Dall’archivio', calendario: 'Prossima partita', trasferimento: 'Mercato',
-  indiscrezione: 'Indiscrezione di mercato', protagonisti: 'Giocatori da seguire',
-};
-
-function notizia(dati, fatto) {
+function schedaGara(dati, fatto) {
+  if (fatto.tipo === 'forma') return infograficaForma(dati, fatto);
+  if (fatto.tipo === 'reparti') return profiloSquadre(dati, fatto);
   const nome = codice => dati.teams.find(t => t.codice === codice)?.name || dati.nomeSquadra?.(codice) || codice;
   if (fatto.tipo === 'risultato' && Number.isInteger(fatto.golCasa) && Number.isInteger(fatto.golOspite)) {
     const punteggio = elemento('div', 'ptv-risultato');
@@ -84,36 +83,54 @@ function notizia(dati, fatto) {
       lista.append(elemento('b', 'ptv-numero', r.posizione + 'ª'), elemento('strong', '', nome(r.codice)),
         elemento('span', '', r.punti + ' pt'), elemento('small', '', r.giocate + (r.giocate === 1 ? ' gara' : ' gare')));
     }
-    return [elemento('div', 'ptv-occhiello', titoliNotizie.classifica), lista];
+    return [elemento('div', 'ptv-occhiello', 'Classifica prima della gara'), lista];
   }
-  if (fatto.tipo === 'pronostico') {
-    const squadre = dati.teams.map((t, i) => t.name + ' ' + fatto.valutazioni[i]);
-    return [elemento('div', 'ptv-occhiello', 'Valori delle formazioni'),
-      elemento('strong', 'ptv-titolo', squadre.join('  /  ')),
-      elemento('small', 'ptv-dettaglio', fatto.favorita ? nome(fatto.favorita) + ' favorita' : 'Confronto equilibrato')];
+  if (fatto.tipo === 'pronostico' || fatto.tipo === 'calendario') {
+    const calendario = fatto.tipo === 'calendario';
+    const squadre = calendario ? [fatto.casa, fatto.ospite] : dati.teams.map(t => t.codice);
+    const righe = squadre.map((codice, i) => {
+      const riga = elemento('div', 'ptv-squadra');
+      riga.append(elemento('strong', '', nome(codice)));
+      if (!calendario) riga.append(elemento('b', 'ptv-classifica', fatto.valutazioni[i]));
+      return riga;
+    });
+    const titolo = calendario ? 'Prossima partita · ' + fatto.competizione : 'Valori delle formazioni';
+    return [elemento('div', 'ptv-occhiello', titolo), ...righe];
   }
-  return [elemento('div', 'ptv-occhiello', titoliNotizie[fatto.tipo] || 'Prima del fischio'),
-    elemento('p', 'ptv-testo', fatto.testo)];
+  return [];
 }
 
 export function disegnaCartelloPregara(stato, istante) {
   const { fase, progresso, secondi } = istante;
   const lato = progresso < .5 ? 0 : 1;
-  let chiave = null, contenuto;
+  let chiave = null, contenuto, confronto = false, inUscita = false;
   if (fase === 'tribuna') {
     chiave = 'apertura'; contenuto = apertura;
   } else if (fase === 'presentazione') {
     chiave = 'formazione' + lato; contenuto = formazione;
   } else if (fase !== 'cinque' && fase !== 'linea' && (fase !== 'cerchio' || progresso < .55)) {
-    const fatto = secondi < stato.notizia?.entro ? stato.notizia.fatto :
-      stato.piano?.cartelli?.find(f => secondi >= f.da && secondi < f.entro)?.fatto;
-    if (fatto) { chiave = fatto; contenuto = notizia; }
+    const spazio = stato.piano?.cartelli?.find(f => secondi >= f.da && secondi < f.entro);
+    if (spazio) {
+      chiave = spazio.fatto;
+      contenuto = schedaGara;
+      confronto = chiave.tipo === 'forma' || chiave.tipo === 'reparti';
+      inUscita = confronto && spazio.entro - secondi <= .26;
+    }
   }
-  if (chiave === stato.grafica) return;
+  if (chiave === stato.grafica && inUscita === stato.inUscita) return;
   const box = document.getElementById('pregaraGrafica');
+  if (inUscita) box.dataset.uscita = '';
+  else delete box.dataset.uscita;
+  stato.inUscita = inUscita;
+  if (chiave === stato.grafica) return;
   stato.grafica = chiave;
-  box.hidden = !contenuto;
-  if (!contenuto) return;
+  const nodi = contenuto?.(stato.dati, typeof chiave === 'string' ? lato : chiave) || [];
+  if (confronto && nodi.length) {
+    const pannello = elemento('div', 'ptv-pannello-confronto');
+    pannello.append(...nodi);
+    box.replaceChildren(pannello);
+  } else box.replaceChildren(...nodi);
+  box.hidden = !nodi.length;
+  if (box.hidden) { delete box.dataset.tipo; return; }
   box.dataset.tipo = typeof chiave === 'string' ? chiave : chiave.tipo;
-  box.replaceChildren(...contenuto(stato.dati, typeof chiave === 'string' ? lato : chiave));
 }

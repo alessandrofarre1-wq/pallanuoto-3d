@@ -48140,6 +48140,153 @@
         "sha256": "4a7a9e420ac55f2b4821434f3f4cc59bef987bda96fe388c1dc4a41682dfd0e7"
       },
       "url": "./audio/telecronaca/storico/lotti/bf6a348f474928eeba67/clips/storico_a1_20250429_savona_pro_recco_minimo.mp3"
+    },
+    {
+      "id": "storico_dossier_italia_fukuoka",
+      "phraseId": "storico_dossier_italia_fukuoka",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Fukuoka l’Italia arrivò quinta senza perdere nemmeno una partita nei quattro tempi. Bastò la sconfitta ai rigori contro la Serbia per tenerla fuori dalle semifinali.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_italia_fukuoka.mp3",
+      "duration": 9.888,
+      "bytes": 99164,
+      "sha256": "31a3458eb73f12c9bb0e310460d025c4933f0c19e9c343d3787d813a18e95b95",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-89da-74d2-af3a-8b838f24de06",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "87c7bfeee7dad5a6e118ea02fb3e2342286b98a1257f94c52e4df9b437508153"
+      }
+    },
+    {
+      "id": "storico_dossier_ungheria_vogel",
+      "phraseId": "storico_dossier_ungheria_vogel",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Nella finale mondiale di Fukuoka, Soma Vogel aveva già fatto otto parate. Poi, nella serie che diede l’oro all’Ungheria, respinse altri tre rigori.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_ungheria_vogel.mp3",
+      "duration": 9.36,
+      "bytes": 93884,
+      "sha256": "1b2d6c2deb2655cf6a3b9f29f15d8e98cdb8169fba4fa061dd384dacc9e57b6a",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-89dc-7313-b69e-da796028e27c",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "2776c6a9b707586247b6397e2dbde3df6365360a0ab1ba4b24bb2051aac8e756"
+      }
+    },
+    {
+      "id": "storico_dossier_croazia_buric",
+      "phraseId": "storico_dossier_croazia_buric",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Cinque secondi. Tanto mancava alla sirena quando Burić pareggiò contro l’Italia a Doha. La Croazia sarebbe diventata campione del mondo ai rigori.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_croazia_buric.mp3",
+      "duration": 8.808,
+      "bytes": 88364,
+      "sha256": "00e23d7c86a3b670cbac37f3a70307de253abf6cfbe42470498e7027759f0868",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-89db-7a81-a450-492be1b0c58e",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "37dffd770264b27859a815c5656e64b3e04b602b404c5419034bac68b8515b07"
+      }
+    },
+    {
+      "id": "storico_dossier_savona_mare",
+      "phraseId": "storico_dossier_savona_mare",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "I primi pallanotisti del Savona si allenavano in mare. Per il primo campionato dovettero aspettare il millenovecentocinquantaquattro e la piscina di Albissola Marina.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_savona_mare.mp3",
+      "duration": 8.832,
+      "bytes": 88604,
+      "sha256": "e752ac90350d5fec8b6ba3c251954bc51b5782b25d644c106b6b6d6f3fe17c4c",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-8a19-79d2-a7ae-a45ab09213af",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "6ea21cdd88834566b2170c5339db91bc001b6b0f6d6633e812524f72719acb77"
+      }
+    },
+    {
+      "id": "storico_dossier_posillipo_silipo",
+      "phraseId": "storico_dossier_posillipo_silipo",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Sei secondi separarono il Posillipo dalla sconfitta alla Scandone. Carlo Silipo segnò il sette pari, poi ai supplementari arrivò la coppa.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_posillipo_silipo.mp3",
+      "duration": 8.16,
+      "bytes": 81884,
+      "sha256": "d5446cbef548817eb2ee14fa57b684314eb26fa1e03553088cd424686820e3e4",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-8a15-7d53-94ee-55a06024b19f",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "1ca2614079dc4fdf3c710398faaf6cf1ae91c19d66b3b2974b5d5cd542d24e0c"
+      }
+    },
+    {
+      "id": "storico_dossier_recco_superiorita",
+      "phraseId": "storico_dossier_recco_superiorita",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Nella finale europea di Milano il Recco sfruttò appena tre superiorità su dodici. Lo Jug ne trasformò sette. Eppure la coppa andò ai liguri, nove a otto.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_recco_superiorita.mp3",
+      "duration": 9.648,
+      "bytes": 96764,
+      "sha256": "670058c2706eb7a232b3321e87c8a6bf7568973c9908510f73041165ed223575",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b69e-8a18-7443-a747-2d717ca75972",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "4cd9b1a937bf21cb4698455401ac387a74d70b6ec90a06cbbe67a719904b996c"
+      }
+    },
+    {
+      "id": "storico_dossier_cagliari_centesimo",
+      "phraseId": "storico_dossier_cagliari_centesimo",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "La Rari Nantes Cagliari festeggiò il centenario con un calendario tutto suo. Pensate che nel millenovecentonove erano stati sei appassionati di mare a fondare la società.",
+      "url": "./audio/telecronaca/storico/dossier/storico_dossier_cagliari_centesimo.mp3",
+      "duration": 10.008,
+      "bytes": 100364,
+      "sha256": "d47c78f02b4f7504a2da47404066632b110a1d469a792e7227b8aa60a859ce5f",
+      "sampleRate": 24000,
+      "channels": 1,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b6a6-a1c9-7ce0-a13d-b0dc6cceaab1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "db2c64533f3951af98ba9627f24ea0c1e5b4002fda1b4b54d8a88892c2fbade5"
+      }
     }
   ]
 }

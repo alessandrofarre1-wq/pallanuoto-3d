@@ -18,20 +18,54 @@ const access = (tipo, array) => uscita.createAccessor().setType(tipo).setArray(a
 const modello = corpo.getRoot().listMeshes()[0].listPrimitives()[0];
 const P = modello.getAttribute('POSITION').getArray(), N = modello.getAttribute('NORMAL').getArray();
 const skin = corpo.getRoot().listSkins()[0], ossa = skin.listJoints();
-const giunture = Object.fromEntries(ossa.map(o => {
-  const luogo = new Vector3(), rotazione = new Quaternion();
-  new Matrix4().fromArray(o.getWorldMatrix()).decompose(luogo, rotazione, new Vector3());
-  return [o.getName(), { luogo, rotazione }];
+const matrici = () => ossa.map(o => new Matrix4().fromArray(o.getWorldMatrix()));
+const giuntiDa = mondo => Object.fromEntries(ossa.map((o,i) => {
+  const luogo=new Vector3(),rotazione=new Quaternion();
+  mondo[i].decompose(luogo,rotazione,new Vector3());
+  return [o.getName(),{luogo,rotazione}];
 }));
-await aggiungiVesti({ stoffa, pose: [{ P, N, giunture, seduto: false }], documento: uscita, scena, access,
-  nomi: [], corpo: { pos: P, indici: Array.from(modello.getIndices().getArray()) } });
+const riposo=matrici(), giunture=giuntiDa(riposo);
+const indici = modello.getAttribute('JOINTS_0'), pesi = modello.getAttribute('WEIGHTS_0');
+const indiceOsso = nome => ossa.findIndex(o => o.getName() === nome);
+
+// Il cartamodello della panchina prende forma sul corpo già posato. Lo
+// misuriamo anche nella posa A naturale del capo, con le maniche pendenti.
+const rotazioni=ossa.map(o=>o.getRotation().slice());
+function orienta(nome,figlio,verso){
+  const osso=ossa[indiceOsso(nome)], a=new Matrix4().fromArray(osso.getWorldMatrix());
+  const b=new Matrix4().fromArray(ossa[indiceOsso(figlio)].getWorldMatrix());
+  const di=new Vector3().setFromMatrixPosition(b).sub(new Vector3().setFromMatrixPosition(a)).normalize();
+  const genitore=new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(osso.getParentNode().getWorldMatrix()));
+  const rot=new Quaternion().setFromUnitVectors(di,verso.normalize()).multiply(new Quaternion().setFromRotationMatrix(a));
+  osso.setRotation(genitore.invert().multiply(rot).toArray());
+}
+for(const [lato,segno] of [['l',1],['r',-1]]){
+  orienta('upperarm_'+lato,'lowerarm_'+lato,new Vector3(segno*.42,-.90,.12));
+  orienta('lowerarm_'+lato,'hand_'+lato,new Vector3(segno*.36,-.86,.26));
+}
+const naturale=matrici(), pelle= naturale.map((m,i)=>m.clone().multiply(riposo[i].clone().invert()));
+ossa.forEach((o,i)=>o.setRotation(rotazioni[i]));
+function trasforma(giunti,pesi){
+  const mat=new Matrix4(), e=mat.elements;e.fill(0);
+  for(let k=0;k<4;k++)if(pesi[k]){
+    const osso=pelle[giunti[k]].elements;
+    for(let i=0;i<16;i++)e[i]+=pesi[k]*osso[i];
+  }
+  return mat;
+}
+const posizioneA=new Float32Array(P.length), normaliA=new Float32Array(N.length);
+for(let i=0;i<P.length/3;i++){
+  const m=trasforma(indici.getElement(i,[]),pesi.getElement(i,[]));
+  new Vector3().fromArray(P,3*i).applyMatrix4(m).toArray(posizioneA,3*i);
+  new Vector3().fromArray(N,3*i).transformDirection(m).toArray(normaliA,3*i);
+}
+await aggiungiVesti({ stoffa, pose:[{P,N,giunture,seduto:false},{P:posizioneA,N:normaliA,giunture:giuntiDa(naturale),seduto:false}],
+  documento:uscita,scena,access,nomi:['maniche_distese'],corpo:{pos:P,indici:Array.from(modello.getIndices().getArray())} });
 const copiati = copyToDocument(uscita, corpo, [skin]), nuovaSkin = copiati.get(skin);
 for (const osso of ossa) if (!ossa.includes(osso.getParentNode())) scena.addChild(copiati.get(osso));
 
 // Sui risvolti e sulle maniche riprendiamo la legatura del punto più vicino
 // del corpo in posa a T. Le due falde seguono entrambe le cosce al centro.
-const indici = modello.getAttribute('JOINTS_0'), pesi = modello.getAttribute('WEIGHTS_0');
-const indiceOsso = nome => ossa.findIndex(o => o.getName() === nome);
 const vertici = Array.from({ length: P.length / 3 }, (_, i) => ({
   x: P[3*i], y: P[3*i+1], z: P[3*i+2], giunti: indici.getElement(i, []), pesi: pesi.getElement(i, []),
 }));
@@ -78,6 +112,24 @@ for (const node of scena.listChildren().filter(n => n.getMesh())) {
       js[4*i+k]=osso; ws[4*i+k]=peso;
     }
   }
+  const target=primitive.listTargets()[0], d=target.getAttribute('POSITION').getArray(), dn=target.getAttribute('NORMAL').getArray();
+  const normali=primitive.getAttribute('NORMAL').getArray();
+  const morbida=x=>{const t=limita(x);return t*t*(3-2*t);};
+  for(let i=0;i<pos.getCount();i++){
+    const punto=new Vector3().fromArray(asseManica,3*i), x=Math.abs(punto.x);
+    const manica=morbida((x-.10)/.12)*morbida((.66-x)/.14)*morbida((punto.y-1.10)/.16);
+    if(!manica)continue;
+    const inversa=trasforma(js.subarray(4*i,4*i+4),ws.subarray(4*i,4*i+4)).invert();
+    const naturale=punto.clone().add(new Vector3().fromArray(d,3*i)).applyMatrix4(inversa);
+    const n=new Vector3().fromArray(normali,3*i);
+    const nNaturale=n.clone().add(new Vector3().fromArray(dn,3*i)).transformDirection(inversa);
+    punto.lerp(naturale,manica).toArray(asseManica,3*i);
+    n.lerp(nNaturale,manica).normalize().toArray(normali,3*i);
+  }
+  const temporanei=target.listAttributes();
+  primitive.removeTarget(target);target.dispose();
+  for(const accessore of temporanei)accessore.dispose();
+  node.getMesh().setExtras({}).setWeights([]);
   primitive.setAttribute('_TESSUTO',null).setAttribute('JOINTS_0',access('VEC4',js)).setAttribute('WEIGHTS_0',access('VEC4',ws));
   node.setSkin(nuovaSkin);
 }

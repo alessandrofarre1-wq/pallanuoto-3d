@@ -75,20 +75,33 @@ try {
       const fase=H.pregara.stato()?.fase, info=H.renderer.info.render;
       let root=H.ball3d; while(root.parent)root=root.parent;
       const attori=root.getObjectByName('Pregara').children.filter(o=>o.userData.pregaraNumero&&o.visible);
+      let primiPiani=0;
+      const panca=root.getObjectByName('Riserve 0 primo piano');
       const vestiti=attori.filter(o=>{
         const abito=o.getObjectByName('Accappatoio di rappresentanza');
         if(!abito?.visible)return false;
         const corpo=abito.parent.children.find(m=>m!==abito&&m.isSkinnedMesh);
         if(!corpo || abito.skeleton!==corpo.skeleton)throw Error('La veste deve usare le ossa del giocatore');
+        if(corpo.geometry.userData.altaDefinizione && abito.geometry.index.count/3===2884){
+          if(!panca || abito.material.map!==panca.material.map || abito.material.normalMap!==panca.material.normalMap ||
+            abito.material.roughnessMap!==panca.material.roughnessMap || abito.material.map.image.width<1024)
+            throw Error('Nel primo piano devono esserci le stesse mappe Rodin della panchina');
+          primiPiani++;
+        }
         return true;
       });
+      if(['rientro','cerchio','linea'].includes(fase)){
+        const titolari=new Set(H.teams.flatMap(t=>t.players.map(p=>'Pregara · '+(p.scheda.nome||p.num))));
+        if(!root.getObjectByName('Panchine delle nazionali')?.visible || attori.some(g=>!titolari.has(g.name)))
+          throw Error('Riserve e titolari si sovrappongono tra rientro e contesa');
+      }
       const grafica=document.getElementById('pregaraGrafica'), rett=grafica.getBoundingClientRect();
       if(!grafica.hidden){
         if(rett.left<0 || rett.right>innerWidth || rett.top<0 || rett.bottom>innerHeight || grafica.scrollWidth>grafica.clientWidth+1)
           throw Error('Cartello fuori dal campo visibile '+fase);
       }
       return {fase,stato:H.game.state,chiamate:info.calls,triangoli:info.triangles,
-        visibili:attori.length,accappatoi:vestiti.length,
+        visibili:attori.length,accappatoi:vestiti.length,primiPiani,
         cartello:grafica.hidden ? null : grafica.dataset.tipo,testo:grafica.hidden ? '' : grafica.textContent,
         saltoVisibile:!document.getElementById('pregaraTV').hidden,
         nomi:fase==='presentazione'?document.querySelectorAll('#pregaraFormazione li').length:0};
@@ -101,17 +114,26 @@ try {
       const squadre=await page.evaluate(()=>window.__pallanuoto.teams.map(t=>t.name));
       for(const nome of squadre)assert.ok(dato.testo.includes(nome));
     }
-    if(fase.fase==='ingresso' || fase.fase==='acqua')assert.ok(dato.cartello && dato.testo,'scheda della gara leggibile anche a telecronaca spenta');
-    if(fase.fase==='cinque' || fase.fase==='linea')assert.equal(dato.cartello,null);
+    if(fase.fase==='ingresso' || fase.fase==='secco')assert.ok(dato.cartello && dato.testo,'scheda della gara leggibile anche a telecronaca spenta');
+    if(['tuffo','acqua','cinque','linea'].includes(fase.fase))assert.equal(dato.cartello,null);
+    if(fase.fase==='secco')assert.equal(dato.cartello,'reparti','Nel prepartita di una singola partita si possono leggere i valori dei titolari');
     if(fase.fase==='ingresso')assert.ok(dato.accappatoi>0&&dato.accappatoi<dato.visibili);
     if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);
+    if(fase.fase==='cinque'||fase.fase==='presentazione')assert.ok(dato.primiPiani>0,'corpo HD con veste da primo piano durante '+fase.fase);
+    assert.ok(dato.chiamate<100 && dato.triangoli<150000,'budget mobile in '+fase.fase);
     if(['tuffo','rientro','acqua','cerchio','linea'].includes(fase.fase))assert.equal(dato.accappatoi,0);
     assert.ok(await page.locator('#pregaraRaccordo').isHidden() && await page.locator('#pregaraVelatura').isHidden());
     misure.push(dato);
     if(foto) {
       const scatto=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:85,fromSurface:true});
       writeFileSync(join(foto,String(indice+1).padStart(2,'0')+'-'+fase.fase+'.jpg'),Buffer.from(scatto.data,'base64'));
+    }
+    if(fase.fase==='acqua'){
+      await page.evaluate(target=>{
+        while(window.__pallanuoto.pregara.stato().secondi<target)window.avanzaImmaginiPregara(1);
+      },inizio+7.94);
+      assert.ok(await page.locator('#pregaraGrafica').isHidden(),'Il cartello lascia vedere il rilascio del tiro');
     }
     inizio+=fase.durata;
   }
@@ -122,18 +144,28 @@ try {
     let ultimo;
     // Fotogramma realmente presentato, prima che la scena cinematografica
     // restituisca la camera al ciclo di disegno del conto alla rovescia.
-    H.renderer.render=(_scena,cam)=>{ultimo={pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov};};
+    H.renderer.render=(scena,cam)=>{
+      const visibili=scena.getObjectByName('Pregara').children.filter(g=>g.userData.pregaraNumero&&g.visible);
+      ultimo={pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov,
+        atleti:visibili.map(g=>({nome:g.name,numero:g.userData.pregaraNumero,x:g.position.x,z:g.position.z}))};
+    };
     try{for(let i=0;H.pregara.stato()&&i<70;i++)window.avanzaImmaginiPregara(1,true);}
     finally{H.renderer.render=render;}
     return ultimo;
   });
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   assert.deepEqual(await partita(),prima);
-  const primaCamera=await page.evaluate(()=>{
+  assert.ok(ultimaCamera.atleti.length>=7,'Il campo largo include i titolari prima del passaggio alla partita');
+  const primaCamera=await page.evaluate(visibili=>{
     window.avanzaImmaginiPregara(1);
-    const cam=window.__pallanuoto.camera;
+    const H=window.__pallanuoto, cam=H.camera;
+    for(const g of visibili){
+      const presente=H.allPlayers.some(p=>p.mesh.g.visible && g.numero===p.num &&
+        g.nome==='Pregara · '+(p.scheda.nome||p.num) && Math.hypot(g.x-p.mesh.g.position.x,g.z-p.mesh.g.position.z)<.025);
+      if(!presente)throw Error('La calotta cambia posizione al conto alla rovescia: '+g.nome);
+    }
     return {pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov};
-  });
+  },ultimaCamera.atleti);
   const distanza=Math.hypot(...primaCamera.pos.map((v,i)=>v-ultimaCamera.pos[i]));
   const angolo=2*Math.acos(Math.min(1,Math.abs(primaCamera.rot.reduce((s,v,i)=>s+v*ultimaCamera.rot[i],0))));
   assert.ok(distanza<.1&&angolo<.01&&Math.abs(primaCamera.fov-ultimaCamera.fov)<.08,
