@@ -393,6 +393,7 @@ jobs:
       - run: npm run fluido
       - run: npm run parte-video
       - run: npm run marca-video
+      - run: npm run guardia-alta
       - run: npm run raccoglie-video
       - run: npm run presa-alta
       - run: npm run giro-ricezione

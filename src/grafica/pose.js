@@ -826,6 +826,41 @@ function azioneVideo(p,T,J,atto,altro,dt){
 // quarto del loro peso: la mano faceva 10 cm in un fotogramma ogni volta che un giocatore partiva a nuoto. Ora si spengono fra «da» e 0,7.
 export const SFUMA_DISTESO=Object.freeze({ da:0.45, a:0.7 });
 const sfumaDisteso=e=>1-ease(clamp((e-SFUMA_DISTESO.da)/(SFUMA_DISTESO.a-SFUMA_DISTESO.da),0,1));
+// v2.24: l'avversario sta caricando un tiro entro la distanza a cui il portiere si prepara (le stesse condizioni di PREPARA_GK nella posa): il portiere del
+// video sale con lui (portiere-video.js). Non nel rigore, che ha il suo modo
+function preparaPortiere(p){
+  const h=ball.holder;
+  return !!h&&h.team!==p.team&&game.state==='play'&&!game.penalty&&(h.charging||(h.act&&!h.act.done&&PREPARA_GK.tiri.includes(h.act.kind)))&&Math.abs(h.x+12.5*p.team.dir)<PREPARA_GK.entro;
+}
+// v2.24 GUARDIA ALTA DEL DIFENSORE (solo disegno; Ale, sulle azioni di partite vere: «puoi vedere […] come si comporta il difensore»). Nelle partite vere chi
+// difende davanti a chi tira sta dritto con un braccio teso in alto da quando l'avversario alza la palla, per tutto il caricamento e per tutte le finte, e lo
+// abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva appena partita la palla: misurato in partita, allo stacco la mano era
+// sopra i 35 cm in 2 tiri su 12 (in media a 11 cm). Qui il braccio sale svelto appena l'avversario carica, tira o finta, resta alto finché la palla è
+// passata, ed è lo stesso braccio del muro (muro.js). Non quando l'avversario tiene soltanto la palla: provato, il braccio andava su e giù a ogni passaggio
+// (21 volte al minuto). Non mentre chi ha fatto fallo si allontana in dorso.
+// vicino: metri dal portatore; entro e libero: metri dalla porta entro cui può tirare (libero: con il tiro libero); verso: quanto deve essere rivolto alla
+// porta; fianco: quanto il difensore può stare di lato (coseno fra lui e la porta visti da chi ha la palla); dritto: assetto oltre cui sta nuotando; acqua:
+// quota di palla in acqua oltre cui non conta; tiene: di quanto si allargano tutti questi limiti a braccio già alto; sale, dopo, scende: secondi per alzarlo,
+// quanto resta alto a palla partita, e per riabbassarlo; mano: dove sta la mano dalla spalla (come il muro)
+export const GUARDIA_ALTA=Object.freeze({ vicino:1.7, entro:8, libero:9.5, verso:0.3, fianco:-0.2, dritto:0.3, acqua:0.5, tiene:0.25, sale:0.3, dopo:0.3, scende:0.4, mano:[0.16,0.74,0.08] });
+function guardiaAlta(p,e,dt){
+  const G=GUARDIA_ALTA, s=p.guardiaVista||(p.guardiaVista={w:0,braccio:1,fino:-1,squadra:null}), h=ball.holder;
+  let su=false;
+  if(h&&h!==p&&h.team!==p.team&&!p.isGK&&!h.isGK&&!p.excluded&&!p.uscendo&&game.state==='play'&&!p.act&&!p.charging&&!(p.lottaVivaW>0)){
+    const dx=goalX(h.team)-h.x, dz=-h.z, dg=Math.hypot(dx,dz)||1, px=p.x-h.x, pz=p.z-h.z, pd=Math.hypot(px,pz), hf=Math.hypot(h.fx,h.fz)||1;
+    const tira=h.charging||(h.act&&!h.act.done&&h.act.kind!=='pass');      // carica, tira o finta: è il momento del muro del gioco
+    const gia=s.w>.5?G.tiene:0;      // a braccio già alto i limiti sono più larghi: non va su e giù quando la situazione è al limite
+    su=tira&&pd<G.vicino+gia&&Math.abs(dx)<(h.freeThrow?G.libero:G.entro)+gia&&(h.fx*dx+h.fz*dz)/(dg*hf)>G.verso-gia&&px*dx+pz*dz>(G.fianco-gia)*pd*dg&&(h.oriz||0)<G.dritto+gia&&!(h.pallaAcquaVista>G.acqua+gia)&&!h.pesca&&!(h.lottaVivaW>0);
+    // il braccio è quello che sceglie il muro in questo momento; se cambia (il difensore si è girato) il nuovo sale da capo
+    if(su){ const b=braccioMuro(p,h)==='D'?1:-1; if(b!==s.braccio){ s.braccio=b; s.w=0; } s.fino=game.time+G.dopo; s.squadra=h.team; }
+  }
+  // a palla partita il braccio resta alto finché è passata
+  const resta=su||(game.time<s.fino&&game.state==='play'&&ball.state==='flight'&&ball.kind!=='pass'&&ball.shooter?.team===s.squadra);
+  s.w=clamp(s.w+(resta?dt/G.sale:-dt/G.scende),0,1);
+  // non da distesi, e non mentre chi ha fatto fallo si allontana in dorso (regole 2026: si allontana senza alzare il braccio)
+  const peso=ease(s.w)*(1-clamp(e*2,0,1))*(1-arretraDopoFallo(p));
+  return peso>1e-3?{braccio:s.braccio,peso}:null;
+}
 function articolaVista(p,J,T,t,gestoVista,dt,a){
   const V=p.giuntiVista||(p.giuntiVista={});
   for(const key of JK){ const q=J[key],v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]; v[1]=q[1]; v[2]=q[2]; }
@@ -1137,6 +1172,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
         braccio(-s,add3(bassa,[.20,-.17,-.32*s]),[0,-1,-s],[.1,-1,-.2*s],.18,peso);
       }
     }
+    // v2.24: guardia alta davanti a chi carica, tira o finta (GUARDIA_ALTA)
+    if(T.guardia){ const {braccio:g,peso}=T.guardia, M=GUARDIA_ALTA.mano; braccio(g,add3(V[g>0?'sR':'sL'],[M[0],M[1],M[2]*g]),[0,-.3,g],[1,.1,0],T[g>0?'polsoR':'polsoL']||0,peso); }
     bracciaSulDorso(p,V,T,braccio,t);      // v1.84
     posaManoFianco(p,V,T,braccio);      // v1.76: braccio teso sulla palla di chi nuota a fianco
     return V;
@@ -1415,6 +1452,7 @@ export function updateRig(p,dt,t){
   const gestoVista=preparaGestoVista(p,atto,ball.holder===p,game.time,dtG,t,resetVista);
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
+  T.guardia=guardiaAlta(p,T.oriz||0,dt); if(T.guardia?.peso>.3) T.alzato=true;      // v2.24: con il braccio in guardia il busto sta dritto e la mano è aperta
   const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dtG,atto),T,t,dt);
   chiudiSpintaCentro(p,vista,T,dt);
   if(p.isGK)alzaRilancio(p,vista,T);      // v2.17: il portiere che rilancia lungo esce dall'acqua fino al costume
@@ -1468,7 +1506,7 @@ export function updateRig(p,dt,t){
     aggiornaMani(R.corpo.mani,p,T,dtG); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dtG);
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
-      braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
+      braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria,prepara:preparaPortiere(p)});
     if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.17: braccio indietro con la palla, mano libera avanti
     else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco

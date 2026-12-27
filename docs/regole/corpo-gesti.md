@@ -480,6 +480,14 @@ Richiesta di Ale: «Fai un'altra versione del tiro emulando completamente il mov
 - **Guida delle giunture**: nel gesto braccia e busto stanno dentro i limiti (resta quello che era già oltre nella posa d’attesa da cui si parte). Le gambe, sott’acqua, la passano di al massimo 14° per qualche fotogramma mentre il corpo si inclina tenendo TIRO.
 - Prova `npm run alza-tira` (job `tiro`; scene: destro, mancino, stanco, TIRO tenuto, e il tiro normale che non cambia); con `-- --misura --quadri` stampa le misure fotogramma per fotogramma.
 
+## Il portiere sale con chi tira nella v2.24
+
+Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il portiere»): il portiere aspetta basso, con le braccia larghe e le mani in acqua, e mentre l’avversario porta la palla dietro sale insieme al suo braccio, sempre a mani basse; da lì va sulla palla. Nel gioco restava alla quota dell’attesa (testa a 10 cm sull’acqua) finché la palla non era partita, poi saliva tutto in una volta.
+
+Dalla v2.24 (`PORTIERE_VIDEO.prepara` in `grafica/portiere-video.js`, `preparaPortiere` in `grafica/pose.js`), mentre l’avversario carica un tiro o lo esegue entro la distanza a cui il portiere si prepara (le stesse condizioni di `PREPARA_GK`), il portiere del video sale di 14 cm (`su`) in 0,25 s (`sale`): testa da 10 a circa 24 cm quando la palla parte. Le mani restano basse (la regola della v1.60 non cambia: le alza solo se abbocca a una finta). Partita la palla la quota in più se ne va in 0,3 s (`scende`) mentre comincia la parata: tolta di colpo, la testa scendeva di 5 cm e poi risaliva. Non vale nel rigore, che ha il suo modo. È solo disegno: reazione, parata e posto restano quelli di prima.
+
+Non ancora nel gioco: sulle finte il portiere sale a poco a poco; sul tiro va con un braccio solo, lungo e basso di lato.
+
 ## Mani del portiere nella v1.43
 
 Su un tiro angolato parte il braccio del lato letto dal portiere. La spinta delle gambe porta il palmo verso il tiro alto o basso e il braccio opposto cerca appoggio. Sul tiro centrale alto il gesto sale sopra la calotta. Solo una traiettoria che permette una chiusura centrale controllabile porta entrambe le mani sullo stesso pallone. Dopo la presa la mano di aiuto si libera gradualmente, così il portiere può rilanciare.

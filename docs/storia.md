@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.24 — Difensore e portiere mentre l’avversario tira](versioni/v224-difesa-sul-tiro.md).
 - [v2.23 — L’alza e tira dalle partite vere](versioni/v223-alza-tira.md).
 - [v2.22 — La voce di chi tira, segna e para](versioni/v222-telecronaca-in-vasca.md).
 - [v2.20 — Lo stacco della palla nel tiro](versioni/v220-stacco-palla.md).
