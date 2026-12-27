@@ -515,6 +515,9 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
   // girandosi da verticali le gambe cambiano ritmo e ampiezza (è la bicicletta che fa ruotare il corpo)
   C.fase+=dt*(5.2+6.5*sforzo)*(1+0.6*curva*(1-e));
   const amp=(0.85+0.45*sforzo)*(1+0.3*curva*(1-e));
+  // v2.12 (scivolo-vista.js): chi scivola di fianco ha la gamba di sopra lunga verso dove va e quella di sotto piegata che calcia; le direzioni di cosce
+  // e gambe, nel sistema del giocatore, le prepara scivolo-vista.js in T.fianco
+  const fianco=T.fianco,pesoFianco=fianco?.k||0;
   for(const lato of [1,-1]){
     const pesoTiro=tiro?.peso||0,dominante=lato===(T.manoS?-1:1),spinta=tiro?.spinta||0;
     // gambe sfasate di mezzo ciclo (Kawai 2026); la spinta in fuori (ginocchio che si estende) è più rapida del rientro:
@@ -534,6 +537,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
       if(qGambe)_gambaTiro.applyQuaternion(qGambe);
       _d.lerp(_gambaTiro,pesoTiro).normalize();
     }
+    if(pesoFianco>0){ const g=lato>0?fianco.cosciaD:fianco.cosciaS; _d.lerp(_gambaTiro.set(g[0],g[1],g[2]).applyQuaternion(_qg),pesoFianco).normalize(); }
     if(!T.angoloTuffo)sottoIlPelo(coscia,gamba,_d,0.10);
     punta(coscia,gamba,_d);
     // sotto il ginocchio: il piede gira in cerchio (verso opposto tra destra e sinistra, mezzo giro di ritardo)
@@ -545,6 +549,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
       if(qGambe)_gambaTiro.applyQuaternion(qGambe);
       _d.lerp(_gambaTiro,pesoTiro).normalize();
     }
+    if(pesoFianco>0){ const g=lato>0?fianco.gambaD:fianco.gambaS; _d.lerp(_gambaTiro.set(g[0],g[1],g[2]).applyQuaternion(_qg),pesoFianco).normalize(); }
     if(!T.angoloTuffo)sottoIlPelo(gamba,piede,_d,0.12);
     punta(gamba,piede,_d);
     // in battuta il piede si distende in linea con la gamba; nella bicicletta il piede resta quasi orizzontale e si inclina
@@ -558,6 +563,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
           }else _gambaTiro.set(.95,-.16,lato*.05).normalize().applyQuaternion(_qg);      // piede perno verso la porta
           _d2.lerp(_gambaTiro,pesoTiro).normalize();
         }
+        if(pesoFianco>0&&lato===fianco.lato)_d2.lerp(_d,pesoFianco).normalize();      // la gamba lunga ha il piede disteso
         punta(piede,puntaP,_d2,(1-e)*0.6); }
       if(e>0.05) punta(piede,puntaP,_d,e*0.8);
     }

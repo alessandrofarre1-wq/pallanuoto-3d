@@ -127,3 +127,7 @@ Quando il difensore umano spinge la levetta verso la propria porta e ha un attac
 ## Chi scivola all’indietro con la palla (v2.11)
 
 Chi marca un avversario che scivola all’indietro con la palla protetta lo segue subito e non viene mai fermato. Finché l’altro scivola la palla è dalla parte lontana e rubarla riesce 0,12 volte il solito (`INDIETRO.ruba`, lo stesso numero di chi contrasta da dietro); falli ed espulsioni invariati. Quando e come si scivola: [attacco](attacco.md).
+
+## Chi scivola di fianco (v2.12)
+
+Chi marca un giocatore che scivola di fianco per il tiro al volo guardava la palla: resta dov’era per 1,3 − 0,45 × Difesa secondi (`SCIVOLO_FIANCO.reagisce`, circa 0,9 s per i difensori delle nazionali più forti; per lo stacco del centroboa 0,4 − 0,25 × Difesa), poi lo insegue. Non vale per il giocatore comandato da chi gioca. Nel video chi marca collabora: il tempo non si può misurare, è scelto perché il tiro al volo ci sia. Quando e come si scivola: [attacco](attacco.md).

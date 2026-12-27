@@ -209,6 +209,20 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Entrate reattive v0.68 (`entrate.js`): contro pressing stretto3→2→taglio verso5, specchio3→4→1 con mano/abilità adeguate,2 al palo e mezze entrate1/5 solo con testa avanti e marcatore vicino poco reattivo. Il taglio parte al rilascio reale dell’appoggio; il portatore sceglie fra entrante libero, ala che sale3,25m se il suo difensore stringe, oppure circolazione. A/B/C dopo almeno6s e2passaggi, senza interrompere la controfuga; dopo fallo recente si può partire subito. Resta pausa12s fra entrate automatiche; comandi manuali conservati. Vale anche dopo un fallo e la sua ripresa. Niente premio automatico al gol o al rigore.
 - Atleta, posto e accoppiamento sono distinti: `occupantiAttacco`/`postoAttacco`, `centroAttacco`, `accoppiamenti.uomini`. Dopo il taglio si coprono i posti nuotando; alla perdita palla si rientra dalle coordinate raggiunte. Preset **Falso centro**: non specialista al centro, uscita per trascinare il marcatore forte, attesa del corridoio e subentro della boa vera. La CPU legge una disposizione/situazione già presente; non costruisce da zero la preparazione del falso centro. Lo schema salvato non cambia. HUD con posto attuale e #calotta distinta.
 
+### Scivolamento di fianco per il tiro al volo (v2.12, Ale)
+
+Ale, 26/12: «questo è un movimento che viene usato per effettuare il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Regola in `scivolo-fianco.js`, numeri in `SCIVOLO_FIANCO` (`taratura.js`).
+
+- **Parte se**: attacco schierato a uomini pari, non contro la zona a M (a uomo, in pressing e nelle zone 1-4 sì); per il computer dopo il giro palla e fuori dalla costruzione, per i compagni di chi gioca dopo 10 s d’azione (`eta`); restano almeno 5 s d’azione e di tempo (`resta`); una volta per azione e almeno 12 s dopo lo scivolamento precedente della stessa squadra (`pausa`); ci si prova in 8 azioni su 10 (`voglia`).
+- **Chi**: posizioni da 1 a 5, non il centroboa, non chi ha la palla, non chi è comandato da chi gioca; a 4,5-8 m dalla porta, a 3,2-9 m da chi ha la palla, con un avversario entro 1,7 m (`stretto`).
+- **Dove**: il punto d’arrivo è a 1,6 m di lato (`lato`), con la linea di passaggio libera (rischio sotto 0,32), gli altri avversari a più di 1,15 m, i compagni a più di 1,6 m, la porta in vista (`vede` 0,55 e una linea di tiro libera: 1 e 5 fermi sui 2 metri restano fuori) e la strada verso chi ha la palla (`versoPalla`).
+- **Chi ha la palla**: la tiene da almeno 0,1 s, non sta facendo un gesto, non batte un tiro libero, non ha un avversario entro 1 m (`pressato`); aspetta il compagno fino a 0,3 s dopo che si è alzato (`intesa`) e non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.
+- **Non parte**: prima del giro palla; contro la M; con un uomo in più o in meno; in controfuga; durante entrata, blocco, schema chiamato, taglio, rotazione del centro, smarcamento, stacco del centroboa, appoggio chiesto; se fuori nessuno è marcato stretto.
+- **Precedenza**: dal primo momento libero dopo il giro, per 0,9 s (`precede`) entrate, blocchi, schemi, smarcamenti e stacco aspettano, solo se fuori qualcuno è marcato stretto; aspettano anche mentre un compagno scivola (`scivoloPrecede`).
+- **Come va**: disteso al massimo 1,7 s (`dura`), finisce prima se arriva a 0,3 m dal punto o se parte il passaggio; spinta 1,15 (circa 1 m/s). Si serve alla mano dagli ultimi 0,3 m (`servi`) se chi lo marca è a più di 1 m (`libero`). Aspetta dritto 1 s (`aspetta`), poi torna al posto.
+- **Tiro al volo**: entro 0,5 s dalla presa (`tira`), se chi lo marca è oltre 1 m e la copertura è sotto 0,75 (`marcato`); se no tiene la palla come dopo ogni altra ricezione.
+- Misure: `npm run sonda-scivolo` (4 partite fra computer), prova `npm run scivolo-fianco`.
+
 ### Scivolamento all’indietro con la palla protetta (v2.11, Ale)
 
 Ale, 26/12: «questo movimento viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell'avversario, in modo da avere più visuale». Regola in `puoScivolare` (`scivola-indietro.js`), numeri in `INDIETRO` (`taratura.js`).

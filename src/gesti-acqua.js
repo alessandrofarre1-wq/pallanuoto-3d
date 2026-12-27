@@ -15,6 +15,7 @@ import { doppio } from './lettura-difesa.js';
 import { faseSmarcamento } from './smarcamento.js';
 import { laneClear, passLaneRisk } from './tiri.js';
 import { pallaDirottata } from './palla-a-fianco.js';
+import { scivoloPrecede } from './scivolo-fianco.js';
 import { DRIBBLING as D, PASSAGGI, PRESA, ROVESCIATO as R, SERVIZIO_BOA, SFORBICIATA as F, STACCO as S, pesata } from './taratura.js';
 
 const avversari=p=>other(p.team).players.filter(q=>!q.isGK&&!q.excluded&&!q.uscendo);
@@ -143,6 +144,7 @@ export function aggiornaStacco(t){
     return;
   }
   if(!valido||b===ctrl||ball.state!=='held'||h?.team!==t||h===b||h.isGK||h.freeThrow){ t.anticipatoDal=undefined; return; }
+  if(scivoloPrecede(t)) return;      // v2.12: non mentre un compagno scivola di fianco (scivolo-fianco.js)
   const def=difensoreCentro(b),prof=(goalX(t)-b.x)*t.dir;
   if(!def||def.stunUntil>game.time||dist(def,b)>1.6||prof<S.profondita[0]-.4||prof>5||Math.abs(b.z)>3||leggiCentro(b,def,h).tipo!=='anticipo'){ t.anticipatoDal=undefined; return; }
   t.anticipatoDal??=game.time;

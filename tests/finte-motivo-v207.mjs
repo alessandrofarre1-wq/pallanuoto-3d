@@ -7,13 +7,15 @@
 //    al tiro (v1.13: il tiro fintato è frequente); «finta e poi passa» resta raro.
 // 2. La regola, caso per caso (fintaSenzaMotivo): lontano, addosso, sotto contrasto, girato, angolo, nessuno da spostare.
 // 3. Chi è comandato dal giocatore finta quando vuole: controllo.js non passa dalla regola.
-// Uso: node tests/finte-motivo-v207.mjs [--tempi=6] [--stampa]
+// Uso: node tests/finte-motivo-v207.mjs [--tempi=24] [--stampa]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
 const opzione = k => process.argv.find(s => s.startsWith('--' + k + '='))?.slice(k.length + 3);
-const tempi = Number(opzione('tempi') || 6), stampa = process.argv.includes('--stampa');
+// v2.12: 24 tempi invece di 6. Con sei tempi le finte sono una decina e bastava una partita che va in un altro modo per scendere sotto la soglia
+// (3 in 6 tempi con lo scivolamento di fianco, 30 in 24: la media vera è 1,25 per tempo); le soglie per tempo restano quelle
+const tempi = Number(opzione('tempi') || 24), stampa = process.argv.includes('--stampa');
 globalThis.window = globalThis;
 let seme = 203;
 window.__rnd = () => { seme = (seme + 0x6d2b79f5) | 0; let r = Math.imul(seme ^ (seme >>> 15), 1 | seme); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };

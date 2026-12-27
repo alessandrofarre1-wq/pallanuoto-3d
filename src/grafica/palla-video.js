@@ -57,7 +57,7 @@ export const AVANZA_VIDEO=Object.freeze({ da:0.25, pieno:0.45, passo:0.54, segue
 // ha il tempo di salire dall'acqua alla palla. passa: quanto la figura gira verso il compagno (rad), quanto del resto lo fa il
 // braccio, rad/s. svelta (v2.05): con un passaggio corto la posa entra nel tempo che manca all'arrivo, ma non in meno di così (s); stringe: secondi in cui chi smette di prenderla in alto mentre si alza ridà le gambe al movimento con cui si alza. mescola: secondi per passare da un movimento all'altro. ritmo: secondi di video per secondo di gioco.
 export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
-  prende:{ prima:0.42, entra:0.26, svelta:0.1, stringe:0.25, dritto:0.7, gira:1.5, velocita:4, mano:0.34, vicino:0.16, dopo:5 }, passa:{ gira:1.15, braccio:0.6, velocita:5 },
+  prende:{ prima:0.42, entra:0.26, svelta:0.1, stringe:0.25, dritto:0.7, breve:0.2, nuota:0.95, gira:1.5, velocita:4, mano:0.34, vicino:0.16, dopo:5 }, passa:{ gira:1.15, braccio:0.6, velocita:5 },
   mescola:{ aspetta:0.28, prende:0.14, alta:0.16, raccoglie:0.16, tiene:0.24, passa:0.16, marca:0.3 } });
 // Chi difende: vicino: metri entro cui mette le mani sull'avversario e oltre cui le toglie; arretra: m/s all'indietro entro cui marca ancora, più svelto va sul dorso; gira e velocita: quanto si volta verso di lui (rad, rad/s); dietro: se è
 // alle sue spalle (rad) non si volta: il corpo resta verso la palla;
@@ -164,7 +164,7 @@ export function accompagnaPalla(R,T,J,punto,k){
 // rema: quanto la mano libera sta spingendo l'acqua di lato (0-1, gioco); alza: può alzarsi dal nuoto come nel video.
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.sale=s.cede=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.breve=s.arrivava=false;s.sale=s.cede=0;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -173,7 +173,11 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     presa=prende.frontale?'prende':(gia||s.stato==='prende')&&prende.manca<A.deciso?s.stato:fianco>A.lato-(gia?A.incerto:0)?'alta':'prende';      // v2.03 frontale: si sta girando verso la palla (giro-vista.js)
     if(presa==='alta'&&!gia&&prende.manca>A.prima)prende=null;else s.quota=prende.quota;
   }
-  const assetto=x=>x==='prende'||x==='alta'?K.prende.dritto:V.dritto,dritto=(p.oriz||0)<assetto(prende?'prende':'');      // chi smette di nuotare prende la posa quando è quasi dritto, non mentre si alza
+  // v2.12: chi nuota e riceve un passaggio corto (la palla arriva in meno di K.prende.breve secondi) comincia la presa già mentre si alza, da K.prende.nuota
+  // di assetto: prima aspettava di essere quasi dritto e la mano saliva dall'acqua alla palla in quattro fotogrammi (20 m/s)
+  // (si decide a ogni passaggio: chi ha già cominciato la presa da dritto resta com'è; finita la presa, o sparita la posa, si riparte da capo)
+  const inPresa=(s.stato==='prende'||s.stato==='alta')&&s.peso>0;s.breve=prende?!!s.arrivava&&!!s.breve||!inPresa&&prende.manca<K.prende.breve:inPresa&&!!s.breve;s.arrivava=!!prende;
+  const assetto=x=>x==='prende'||x==='alta'?(s.breve?K.prende.nuota:K.prende.dritto):V.dritto,dritto=(p.oriz||0)<assetto(prende?'prende':'');      // chi smette di nuotare prende la posa quando è quasi dritto, non mentre si alza
   // quale movimento: quelli cominciati si finiscono (la mano che accompagna la palla, la palla presa che va indietro) se il gioco non chiede altro
   let stato=!dritto?null:passa?'passa':prende?presa:raccoglie?'raccoglie':tiene?(PRESE[s.stato]&&s.f<CLIP[s.stato].frames-1?s.stato:'tiene'):aspetta||marca?(s.stato==='passa'&&s.f<CLIP.passa.frames-1?'passa':marca?'marca':'aspetta'):null;
   const attivo=!!stato;

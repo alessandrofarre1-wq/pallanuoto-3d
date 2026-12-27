@@ -149,6 +149,9 @@ try{
     const mezze=[];
     for(const dir of [1,-1])for(const mano of ['D','S']){
       const {t,o}=setup(dir),p=t.players[2],h=t.players[6],esterno=t.players[4];
+      // v2.12: in questa scena lo scivolamento di fianco, che viene prima delle entrate, ha già avuto il suo momento (una volta per azione): senza, a destra
+      // scivolava l'esterno, riceveva e tirava al volo, e la mezza entrata che qui si misura non partiva (la sua prova è scivolo-fianco)
+      t.scivolo=null;t.scivoloNota={possT:G.possT,vuole:false,fino:0,poi:0};
       // Nessuna sovrapposizione iniziale fra i rientranti: altrimenti separate()
       // corregge la fixture al primo fotogramma, falsando la misura sui 14 atleti.
       for(const q of o.players)if(!q.isGK)put(q,23,4+q.i*.9,dir);

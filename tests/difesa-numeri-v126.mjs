@@ -35,6 +35,8 @@ function scena(dir=1){
     rnd:()=>{casuali++;return .99;},notifica:()=>{},coperturaCambio:()=>null,
     bersaglioAiuto:()=>null,tornaAZona:()=>false,pianoAttacco:()=>({chiusura:2}),liberoDavanti:()=>false,
     resetEntrantiCambio:()=>{},laneClear:()=>true,openness:()=>3,
+    aggiornaScivolo:()=>{},attesaScivolo:()=>false,chiamaScivolo:()=>{},daScivolo:()=>false,scivoloServibile:()=>null,targetScivolo:()=>null,
+    sorpresoDalloScivolo:()=>false,scivoloDi:()=>null,scivoloPrecede:()=>false,suFianco:()=>false,      // v2.12: qui nessuno scivola di fianco (scivolo-fianco.js)
     E:taratura.ENTRATE_REATTIVE,SP:taratura.SCHEMI_PRESSING,M:taratura.MOVIMENTI_ATTACCO,RA:taratura.RITMO_ATTACCO};
   const nomiEntrate=['aggiornaEntrate','appoggioPerSchema','attesaEntrata','attesaSchema','schemaDovuto','segnaSchema',
     'centroAttacco','destinatarioEntrata','occupanteAttacco','occupaPosti','postoAttacco','postoCentro','preparaEntrata',

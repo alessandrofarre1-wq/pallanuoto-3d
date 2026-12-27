@@ -768,6 +768,29 @@ export const STACCO=Object.freeze({ attesa:.5, dura:1.7, lato:1.7, pausa:12, pal
 // sta dalla parte lontana, a un braccio; falli ed espulsioni restano quelli di sempre e chi marca non viene mai fermato).
 export const INDIETRO=Object.freeze({ vicino:1.5, addosso:.5, davanti:.5, dritto:.4, porta:Object.freeze([3.5,10]), metri:1, durata:1, oltre:.25,
   spinta:2, frena:.6, arriva:.5, carota:.9, torna:.5, passa:.9, rischio:.3, attesa:1, computer:.3, pausa:4, fiato:.03, bordo:.7, acqua:1.15, compagni:1.3, ruba:.12 });
+// SCIVOLAMENTO DI FIANCO PER IL TIRO AL VOLO (v2.12, scivolo-fianco.js; video di Ale del 26/12 con la sua indicazione: «questo è un movimento che viene usato
+// per effettuare il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira»). Nel video scivola disteso di fianco per 1,3-1,9 m a
+// 0,7-1,1 m/s, poi in circa mezzo secondo riporta le gambe sotto le anche, si mette dritto e alto e prende la palla 0,5-0,7 s dopo aver cominciato ad alzarsi.
+// lato: metri di scivolamento; dura: secondi al massimo disteso (finisce prima se arriva a meno di «arrivo» m dal punto); spinta: quanto è più svelto dello
+// scivolamento in verticale (0,9 → circa 1 m/s); aspetta: secondi in cui resta dritto ad aspettare la palla, poi torna al suo posto; stretto: metri entro cui
+// l'avversario più vicino lo «marca stretto»; porta e palla: metri dalla porta e da chi ha la palla fra cui si fa; acqua: metri liberi dagli altri avversari
+// nel punto d'arrivo (a metà strada bastano i due terzi); compagni: metri dai compagni; vede: quanto di fronte alla porta dev'essere il punto d'arrivo
+// (distanza dalla linea di porta divisa per la distanza dalla porta, 1 = di fronte) perché la porta «si veda», insieme a una linea di tiro libera verso
+// un palo: le posizioni 1 e 5 ferme sui 2 metri restano sotto; via e mano: quanto conta nella scelta del
+// lato allontanarsi dal marcatore (via, per metro) e andare dalla parte del braccio che tira; versoPalla: quanto almeno la strada deve andare verso chi ha
+// la palla (coseno; nel video le anche vanno verso chi passa: il marcatore resta dalla parte lontana e non taglia né il passaggio né il tiro); reagisce: il marcatore se ne accorge dopo reagisce[0] −
+// reagisce[1] × Difesa s (circa 0,9 s con i difensori delle nazionali più forti: nel video il marcatore collabora e non si può misurare; con 0,6 s tornava a
+// 1,1 m alla presa e il tiro al volo non c'era quasi mai, con 0,9 s è a 1,4 m); libero: metri dal marcatore sotto cui non si serve e non si tira al volo; rischio: rischio di intercetto sotto cui si serve (come
+// STACCO); marcato: quanto può essere coperto (tiri.js situazioneTiro, 0-1) perché tiri al volo; tira: secondi dopo la presa entro cui tira al volo;
+// pausa: secondi fra due scivolamenti della stessa squadra (e mai due nella stessa azione); voglia: in quante azioni, dopo il giro palla, ci si prova;
+// eta: secondi d'azione dopo cui lo fanno i compagni di chi gioca, che non ha un giro palla da finire; resta: secondi d'azione o di tempo sotto cui non
+// si comincia; ogni: secondi fra due controlli; servi: metri dal punto d'arrivo sotto cui chi ha la palla può già servirlo (nel video il passaggio parte
+// mentre si alza); intesa: secondi dopo che si è alzato in cui chi ha la palla lo aspetta ancora senza farla girare; pressato: metri sotto cui un
+// avversario addosso a chi ha la palla gli toglie l'attesa; precede: secondi, dal primo momento libero dopo il giro palla, in cui gli altri movimenti
+// (entrate, blocchi, schemi, smarcamenti, stacco) aspettano che un compagno provi a scivolare, e solo se fuori qualcuno è marcato stretto (con 3 s i tiri
+// costruiti calavano: dopo il giro restano una decina di secondi d'azione). Misure: strumenti/sonda-scivolo.mjs.
+export const SCIVOLO_FIANCO=Object.freeze({ lato:1.6, dura:1.7, arrivo:.3, spinta:1.15, aspetta:1, stretto:1.7, porta:Object.freeze([4.5,8]), palla:Object.freeze([3.2,9]), acqua:1.15,
+  compagni:1.6, vede:.55, via:.6, versoPalla:.25, mano:.15, reagisce:Object.freeze([1.3,.45]), libero:1, rischio:.32, marcato:.75, tira:.5, pausa:12, voglia:.8, eta:10, resta:5, ogni:.3, servi:.3, intesa:.3, pressato:1, precede:.9 });
 // PASSAGGIO ROVESCIATO (Majoni «mezza rovesciata», «passaggio sul dorso»): verso chi sta dietro si lancia senza girare il corpo. Dalla v1.89
 // (Ale: «Vedo troppi retro passaggi no-look che non hanno molto senso») è un gesto raro: solo in controfuga, nuotando almeno a «corsa» m/s con un
 // avversario entro «pressato» m, verso un compagno oltre «angolo» gradi dal petto, entro «lontano» m e senza avversari entro «libero» m, e non

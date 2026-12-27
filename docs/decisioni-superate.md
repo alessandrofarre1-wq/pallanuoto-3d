@@ -1,3 +1,17 @@
+## v2.12 — Dopo il giro palla i movimenti partivano subito
+
+Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centroboa partivano subito. Dalla v2.12 aspettano fino a 0,9 s (`SCIVOLO_FIANCO.precede`) se fuori qualcuno è marcato stretto, e finché un compagno scivola di fianco (`scivoloPrecede`). Chi ha la palla non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.
+
+- Chi marca un giocatore che scivola di fianco resta dov’era per 1,3 − 0,45 × Difesa secondi: fuori dal centroboa (stacco sul dorso, v1.84) non c’era niente di simile.
+- Due cose dette prima di leggere bene il video e cambiate, da confermare con Ale: «prima la testa, le gambe seguono» → nel video vanno avanti anche e gambe e la testa resta indietro; «1,5 m in 1,5 s e 1 s per alzarsi» → 1,3 m in 1,2 s e circa 0,5 s per alzarsi.
+- `telecronaca-integrazione`: le estrazioni fissate restano 1018: nelle 1.800 iterazioni della prova lo scivolamento di fianco non cambia nessuna estrazione.
+- Salita alla presa del tiro al volo: per chi si alza dal fianco parte da zero e dura 0,17 s; per tutti gli altri resta com’era (parte già a metà, secondo la distanza della palla).
+- `RICORDI.squadra` in `azzera-gara.js` ha anche `scivolo` e `scivoloNota`.
+- Chi nuota e riceve alla mano un passaggio corto (palla in arrivo in meno di 0,2 s) cominciava la presa in alto solo quando era quasi dritto (assetto sotto 0,7): la mano saliva dall’acqua alla palla in quattro fotogrammi, a 20 m/s. Ora comincia già mentre si alza, da 0,95 di assetto (`CATENA_VIDEO.prende.breve` e `nuota`): alla presa 12 m/s. Difetto vecchio, uscito nella partita di prova che ora va in un altro modo.
+- `schemi-parita` e le scene della mezza entrata di `entrate-integrazione` dicono che lo scivolamento di fianco in quell’azione ha già avuto il suo momento (`scivoloNota`): guardano gli schemi e l’entrata con una chiamata sola, e ora lo scivolamento viene prima. Senza, nella scena della mezza entrata l’esterno scivolava, riceveva e tirava al volo.
+- `finte-motivo` gioca 24 tempi invece di 6: le finte del computer passano da 6,3 a 5,0 a partita (38 e 30 in 24 tempi; chi tira al volo dopo lo scivolamento non finta) e con sei tempi il conto, 3, finiva sotto la soglia per caso. Le soglie per tempo restano quelle: almeno una finta per tempo, almeno 8 tiri su 100 dopo una finta (ora 12).
+- `marca-video`: se nei 110 s di partita i fotogrammi con il braccio alzato a murare non sono ancora più di 300, la prova continua fino a 170 s al massimo (nella partita di adesso erano 268, tutti con il braccio su). Le soglie restano quelle.
+
 ## v2.11 — Palla protetta solo da fermi; tre difetti noti del disegno
 
 Con un avversario a un braccio il computer aveva due scelte, proteggere la palla o passare (v2.07). Dalla v2.11 sono tre: può anche scivolare all’indietro di 1 m con la palla protetta e poi passare (`INDIETRO`). Lo fa solo il computer: il movimento sposta il giocatore e cambia chi ruba la palla, quindi non è solo disegno e per il giocatore comandato da chi gioca servirebbe un comando.
