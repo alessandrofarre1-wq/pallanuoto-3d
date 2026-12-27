@@ -70,6 +70,7 @@ function verificaIncontro(teams, completo) {
     subscribeAnnouncements: f => { notifica = f; return () => {}; }, onDebug: e => { if (e.reason === 'adapter-error') errori.push(e.message); } });
   let primaCoppia = false;
   function conta(tipo, soloNome = false) {
+    assert.deepEqual(errori, [], 'osservazione dell’evento ' + tipo);
     assert.equal(corrente?.type, tipo);
     if(completo)certificatore.registra(corrente);
     if (soloRepertorio) { controlli.add(tipo); return; }
@@ -173,7 +174,9 @@ function verificaIncontro(teams, completo) {
         state.ball = { state: 'dead', inGoal: true, shot: { ...shot, bounced: gesto === 'polso' || gesto === 'torsione',
           goalkeeperTouch: i % 3 === 0, defenderTouch: i % 3 === 1 } };
         state.state = 'goal'; state.phase = 'pause'; state.score[team]++;
-        notifica('gol', null, { squadra: { idx: team } }); conta(corrente.type);
+        notifica('gol', null, { squadra: { idx: team } });
+        assert.ok(corrente.facts.includes('goal.confirmed'), 'gol confermato sul ' + state.score.join('-'));
+        conta(corrente.type);
         state.phase = 'replay'; state.replay = { phase: 'replay', id: i + 1, remainingMs: 7500 };
         observer.poll(); conta('replay');
         state.replay = null; state.state = 'play'; state.phase = 'live';
